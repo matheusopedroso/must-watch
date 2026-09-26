@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "filmtoday-1276"
+  },
+  "targets": {
+    "filmtoday-1276": {
+      "hosting": {
+        "mustwatch": [
+          "mustwatch-app"
+        ]
+      }
+    }
+  }
+}

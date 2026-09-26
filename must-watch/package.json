@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy:teste": "npm run build && firebase hosting:channel:deploy teste --only mustwatch",
+    "deploy": "npm run build && firebase deploy --only hosting:mustwatch"
   },
   "dependencies": {
     "@vueuse/core": "^15.0.0",

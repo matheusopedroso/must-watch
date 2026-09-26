@@ -1,0 +1,332 @@
+/* ═══ ESTILOS GLOBAIS ═══
+   Só o que vale para o app inteiro fica aqui.
+   Estilos de cada tela/componente ficam dentro do próprio arquivo .vue (<style scoped>). */
+
+:root {
+  --ink: #14100a;
+  --ink-2: #1f1810;
+  --ink-3: #2a2013;
+  --cream: #f6efdd;
+  --gold: #e8b84b;
+  --teal: #6fa8a0;
+  --muted: #a79a83;
+  --display: 'Bodoni Moda', Georgia, serif;
+  --ui: 'Archivo', system-ui, -apple-system, sans-serif;
+  --nav-h: 76px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--ui);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+select,
+input,
+textarea {
+  font-size: 16px; /* evita o zoom automático no iPhone */
+}
+
+/* feixe de luz de projetor + granulado de filme */
+.beam {
+  position: fixed;
+  top: -8vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140vw;
+  height: 80vh;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(232, 184, 75, 0.2), rgba(232, 184, 75, 0) 70%);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  filter: blur(48px);
+}
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.wrap {
+  position: relative;
+  z-index: 2;
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
+}
+
+/* mensagem de estado (vazio, erro, em construção) */
+.estado {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+}
+.estado h2 {
+  font-family: var(--display);
+  color: var(--cream);
+  font-size: 1.4rem;
+  margin: 0 0 8px;
+}
+.estado p {
+  font-size: 13.5px;
+  line-height: 1.7;
+  max-width: 36ch;
+  margin: 0 auto;
+}
+
+/* botão de contorno reaproveitado em várias telas */
+.btn-contorno {
+  flex: 0 0 auto;
+  background: none;
+  border: 1px solid rgba(244, 237, 224, 0.2);
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+}
+.btn-contorno:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ═══ PEÇAS REAPROVEITADAS EM VÁRIAS TELAS ═══ */
+
+/* bloco cinza animado enquanto algo carrega */
+.esqueleto {
+  background: linear-gradient(100deg, var(--ink-2) 30%, var(--ink-3) 50%, var(--ink-2) 70%);
+  background-size: 240% 100%;
+  animation: brilho 1.3s linear infinite;
+}
+@keyframes brilho {
+  to {
+    background-position: -240% 0;
+  }
+}
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* chips de filtro (Tudo / Filmes / Séries, diretores...) */
+.chip {
+  flex: 0 0 auto;
+  background: rgba(244, 237, 224, 0.04);
+  border: 1px solid rgba(244, 237, 224, 0.14);
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 9px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.18s,
+    color 0.18s,
+    border-color 0.18s;
+}
+.chip:hover {
+  color: var(--cream);
+  border-color: rgba(244, 237, 224, 0.28);
+}
+.chip.ativo {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #231803;
+  font-weight: 700;
+}
+
+/* título pequeno de seção */
+.secao-titulo {
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+  margin: 4px 0 16px;
+}
+
+/* ═══ PEÇAS REAPROVEITADAS EM VÁRIOS COMPONENTES ═══ */
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes brilho {
+  to {
+    background-position: -240% 0;
+  }
+}
+
+/* bloco "carregando" */
+.esqueleto {
+  background: linear-gradient(100deg, var(--ink-2) 30%, var(--ink-3) 50%, var(--ink-2) 70%);
+  background-size: 240% 100%;
+  animation: brilho 1.3s linear infinite;
+}
+
+/* botões redondos sobre o pôster (coração e lista) */
+.botao-redondo {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 16, 10, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition:
+    transform 0.15s,
+    background 0.2s;
+  z-index: 2;
+}
+.botao-redondo:hover {
+  transform: scale(1.1);
+}
+.botao-redondo:active {
+  transform: scale(0.9);
+}
+.botao-redondo svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.botao-redondo.grande {
+  width: 40px;
+  height: 40px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+.botao-redondo.grande svg {
+  width: 19px;
+  height: 19px;
+}
+.botao-redondo.on {
+  background: rgba(232, 184, 75, 0.25);
+}
+
+/* botões de ação em pílula */
+.btn {
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 12px 20px;
+  border-radius: 999px;
+  text-decoration: none;
+  display: inline-block;
+  border: 0;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    background 0.15s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn-ouro {
+  background: var(--gold);
+  color: #231803;
+}
+.btn-contorno-claro {
+  background: none;
+  color: var(--cream);
+  border: 1px solid rgba(244, 237, 224, 0.26);
+}
+.btn-contorno-claro:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.btn-hoje {
+  background: none;
+  color: var(--gold);
+  border: 1px solid rgba(232, 184, 75, 0.45);
+}
+.btn-hoje.feito {
+  background: var(--gold);
+  color: #231803;
+}
+.btn-antes {
+  background: none;
+  color: var(--teal);
+  border: 1px solid rgba(111, 168, 160, 0.4);
+}
+.btn-antes.feito {
+  background: var(--teal);
+  color: #0e1a18;
+}
+
+/* chips de filtro */
+.chip {
+  flex: 0 0 auto;
+  background: rgba(244, 237, 224, 0.04);
+  border: 1px solid rgba(244, 237, 224, 0.14);
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.18s,
+    color 0.18s,
+    border-color 0.18s;
+}
+.chip:hover {
+  color: var(--cream);
+}
+.chip.ativo {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #231803;
+  font-weight: 700;
+}
