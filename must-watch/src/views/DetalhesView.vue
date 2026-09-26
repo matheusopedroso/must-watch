@@ -753,12 +753,13 @@ h1 {
   .hero-inner { grid-template-columns: 1fr; gap: 20px; align-items: center; }
   .poster-wrap { width: min(190px, 54vw); margin: 0 auto; }
   .poster { width: 100%; }
-  .hero-info { text-align: center; }
-  .hero-meta, .hero-actions { justify-content: center; }
+  .hero-info { text-align: left; }
+  .hero-meta, .hero-actions { justify-content: flex-start; }
   .top-grid { grid-template-columns: 1fr; gap: 24px; }
-  .onde-assistir { text-align: center; }
-  .tags { justify-content: center; }
-  .acoes-secundarias { justify-content: center; }
+  .onde-assistir { text-align: left; }
+  .tags { justify-content: flex-start; }
+  .acoes-secundarias { justify-content: flex-start; }
+  .acoes-secundarias .btn-ouro { text-align: center; }
   .elenco { grid-template-columns: 1fr; }
 }
 

@@ -57,7 +57,7 @@ const temExtra = computed(() => grupos.value.some((g) => g.lista.some((x) => x.e
 .linha {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 8px;
   flex-wrap: wrap;
   margin-bottom: 8px;
@@ -105,7 +105,7 @@ const temExtra = computed(() => grupos.value.some((g) => g.lista.some((x) => x.e
 .vazio {
   font-size: 11px;
   color: var(--muted);
-  text-align: center;
+  text-align: left;
   margin: 4px 0 0;
 }
 </style>
