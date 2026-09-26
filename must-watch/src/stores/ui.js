@@ -52,6 +52,12 @@ export const useUiStore = defineStore('ui', () => {
     lembrar(midia)
     abrirNaUrl('ver', midia.chave)
   }
+  /* troca o título mostrado no modal sem criar uma entrada nova no "voltar" (usado pelo Trocar da Sessão) */
+  function trocarDetalhes(midia) {
+    lembrar(midia)
+    router.replace({ query: { ...router.currentRoute.value.query, ver: midia.chave } })
+  }
+
   /* sem mídia = abre o modal só para criar uma lista nova */
   function abrirSalvar(midia = null) {
     if (midia) lembrar(midia)
@@ -69,5 +75,15 @@ export const useUiStore = defineStore('ui', () => {
     timer = setTimeout(() => (avisoVisivel.value = false), 2400)
   }
 
-  return { lembrar, obter, abrirDetalhes, abrirSalvar, fechar, aviso, avisoVisivel, avisar }
+  return {
+    lembrar,
+    obter,
+    abrirDetalhes,
+    trocarDetalhes,
+    abrirSalvar,
+    fechar,
+    aviso,
+    avisoVisivel,
+    avisar,
+  }
 })

@@ -4,6 +4,7 @@ import CartaoMidia from './CartaoMidia.vue'
 defineProps({
   midias: { type: Array, default: () => [] },
   esqueletos: { type: Number, default: 0 }, // > 0 mostra cartões "carregando"
+  destaque: { type: String, default: null }, // chave do cartão que deve "pulsar"
 })
 </script>
 
@@ -15,7 +16,13 @@ defineProps({
         <div class="esqueleto linha-esq"></div>
       </div>
     </template>
-    <CartaoMidia v-for="m in midias" v-else :key="m.chave" :midia="m" />
+    <CartaoMidia
+      v-for="m in midias"
+      v-else
+      :key="m.chave"
+      :midia="m"
+      :class="{ destaque: m.chave === destaque }"
+    />
   </div>
 </template>
 

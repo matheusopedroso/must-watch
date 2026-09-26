@@ -1,22 +1,367 @@
 <script setup>
-import { computed } from 'vue'
-import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import { ref, computed, watch, onMounted, nextTick } from 'vue'
+import GradeMidias from '@/components/GradeMidias.vue'
 import { useConfigStore } from '@/stores/config'
+import { useSessaoStore, FILTROS_RAPIDOS } from '@/stores/sessao'
+import { useUiStore } from '@/stores/ui'
+import { temChave } from '@/services/tmdb'
+import { chaveData } from '@/utils/midia'
 
 const config = useConfigStore()
+const sessao = useSessaoStore()
+const ui = useUiStore()
+
 const hoje = new Date()
-const generoDeHoje = computed(() => config.agenda[hoje.getDay()]?.nome ?? '')
-const dataExtenso = hoje.toLocaleDateString('pt-BR', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
+const indiceHoje = hoje.getDay()
+
+/* data real do dia escolhido, dentro da semana atual */
+const dataSelecionada = computed(() => {
+  const d = new Date(hoje)
+  d.setDate(hoje.getDate() - indiceHoje + sessao.diaSelecionado)
+  return d
+})
+const ehHoje = computed(() => chaveData(dataSelecionada.value) === chaveData(hoje))
+const dia = computed(() => config.agenda[sessao.diaSelecionado])
+const dataExtenso = computed(() =>
+  dataSelecionada.value.toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }),
+)
+
+/* mudou dia, gênero, chip ou filtro dos Ajustes: sorteia de novo */
+watch(
+  () => [
+    sessao.diaSelecionado,
+    sessao.filtroRapido,
+    dia.value?.genero,
+    JSON.stringify(config.filtros),
+  ],
+  () => sessao.garantirSorteio(),
+)
+
+/* centraliza o dia escolhido na barra da semana */
+const trilho = ref(null)
+async function centralizarDia() {
+  await nextTick()
+  const botao = trilho.value?.querySelector('[aria-current="true"]')
+  if (botao)
+    trilho.value.scrollLeft =
+      botao.offsetLeft + botao.offsetWidth / 2 - trilho.value.offsetWidth / 2
+}
+onMounted(() => {
+  if (temChave()) sessao.garantirSorteio()
+  centralizarDia()
+})
+watch(() => sessao.diaSelecionado, centralizarDia)
+
+/* "Decide por mim": escolhe 1 dos 4, faz ele pulsar e abre */
+const destaque = ref(null)
+function decidir() {
+  if (!sessao.midias.length) return
+  const escolhido = sessao.midias[Math.floor(Math.random() * sessao.midias.length)]
+  destaque.value = escolhido.chave
+  setTimeout(() => {
+    destaque.value = null
+    ui.abrirDetalhes(escolhido)
+  }, 450)
+}
+
+const mensagemErro = computed(() => {
+  const dicas = []
+  if (sessao.filtroRapido !== 'sugestao') dicas.push('Tente outro filtro acima.')
+  if (config.filtros.streamingAtivo && config.filtros.streamingSelecionados.length)
+    dicas.push('Seu filtro de streamings pode estar restritivo demais para esse gênero.')
+  if (config.filtros.anoMin > 1930 || config.filtros.duracaoMax < 240)
+    dicas.push('Afrouxe os filtros de época e duração.')
+  return dicas.join(' ') || 'Verifique sua conexão e tente de novo.'
 })
 </script>
 
 <template>
-  <CabecalhoTela :titulo="`Hoje é dia de ${generoDeHoje}`" :subtitulo="dataExtenso" />
-  <div class="estado">
-    <h2>Em construção</h2>
-    <p>O sorteio do dia será migrado para cá.</p>
+  <div ref="trilho" class="semana-trilho">
+    <nav class="semana" aria-label="Programação da semana">
+      <button
+        v-for="(d, i) in config.agenda"
+        :key="d.dia"
+        :aria-current="String(i === sessao.diaSelecionado)"
+        @click="sessao.diaSelecionado = i"
+      >
+        <span class="dia">{{ d.dia }}</span>
+        <span class="genero">{{ d.nome }}</span>
+      </button>
+    </nav>
   </div>
+
+  <header class="cabecalho">
+    <p class="data">{{ dataExtenso }}</p>
+    <h1>
+      {{ ehHoje ? 'Hoje é dia de' : 'Dia de' }} <em>{{ dia?.nome }}</em>
+    </h1>
+    <button v-if="!ehHoje" class="voltar-hoje" @click="sessao.diaSelecionado = indiceHoje">
+      voltar para hoje
+    </button>
+  </header>
+
+  <div class="chips-trilho">
+    <div class="chips">
+      <button
+        v-for="f in FILTROS_RAPIDOS"
+        :key="f.id"
+        class="chip"
+        :class="{ ativo: sessao.filtroRapido === f.id }"
+        @click="sessao.filtroRapido = f.id"
+      >
+        {{ f.rotulo }}
+      </button>
+    </div>
+  </div>
+
+  <div v-if="!temChave()" class="estado">
+    <h2>Falta a chave da API</h2>
+    <p>
+      Crie o arquivo <code>.env.local</code> com a sua <code>VITE_TMDB_KEY</code> e reinicie o
+      <code>npm run dev</code>.
+    </p>
+  </div>
+  <div v-else-if="sessao.estado === 'erro'" class="estado">
+    <h2>Não deu para carregar</h2>
+    <p>{{ mensagemErro }}</p>
+  </div>
+  <GradeMidias
+    v-else
+    :midias="sessao.midias"
+    :esqueletos="sessao.estado === 'carregando' ? 4 : 0"
+    :destaque="destaque"
+  />
+
+  <footer class="rodape">
+    <button
+      class="decidir"
+      :disabled="sessao.estado !== 'pronto' || Boolean(destaque)"
+      @click="decidir"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="4" width="16" height="16" rx="3" />
+        <circle cx="8.5" cy="8.5" r="1" />
+        <circle cx="15.5" cy="8.5" r="1" />
+        <circle cx="12" cy="12" r="1" />
+        <circle cx="8.5" cy="15.5" r="1" />
+        <circle cx="15.5" cy="15.5" r="1" />
+      </svg>
+      Decide por mim
+    </button>
+    <button class="sortear" :disabled="sessao.estado === 'carregando'" @click="sessao.sortear()">
+      Sortear 4 novos filmes
+    </button>
+    <p class="credito">
+      Dados de <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>
+    </p>
+  </footer>
 </template>
+
+<style scoped>
+.semana-trilho {
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-top: 1px solid rgba(244, 237, 224, 0.12);
+  border-bottom: 1px solid rgba(244, 237, 224, 0.12);
+  margin-bottom: 28px;
+}
+.semana-trilho::-webkit-scrollbar {
+  display: none;
+}
+.semana {
+  display: flex;
+  padding: 0 12px;
+  width: max-content;
+  min-width: 100%;
+  justify-content: center;
+}
+.semana button {
+  position: relative;
+  flex: 0 0 auto;
+  background: none;
+  border: 0;
+  padding: 16px 20px;
+  cursor: pointer;
+  color: var(--muted);
+  font-family: var(--ui);
+  text-align: center;
+  transition: color 0.18s;
+}
+.semana button::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 14px;
+  right: 14px;
+  height: 2px;
+  background: var(--gold);
+  border-radius: 2px 2px 0 0;
+  transform: scaleX(0);
+  transition: transform 0.22s ease;
+}
+.semana button[aria-current='true'] {
+  color: var(--gold);
+}
+.semana button[aria-current='true']::after {
+  transform: scaleX(1);
+}
+.semana button:hover {
+  color: var(--cream);
+}
+.dia {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 7px;
+}
+.genero {
+  display: block;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+.cabecalho {
+  text-align: center;
+  padding: 0 20px;
+  margin-bottom: 24px;
+}
+.data {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+h1 {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(2.1rem, 10vw, 4.2rem);
+  line-height: 1.05;
+  margin: 0;
+}
+h1 em {
+  font-style: italic;
+  color: var(--gold);
+}
+.voltar-hoje {
+  margin-top: 14px;
+  background: none;
+  border: 1px solid rgba(244, 237, 224, 0.22);
+  color: var(--cream);
+  font-family: var(--ui);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 7px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.voltar-hoje:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.chips-trilho {
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: 22px;
+}
+.chips-trilho::-webkit-scrollbar {
+  display: none;
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  padding: 0 20px;
+  width: max-content;
+  min-width: 100%;
+  justify-content: center;
+}
+.estado code {
+  background: var(--ink-2);
+  padding: 2px 7px;
+  border-radius: 4px;
+  color: var(--gold);
+  font-size: 12px;
+}
+.rodape {
+  text-align: center;
+  margin-top: 44px;
+  padding: 0 20px;
+}
+.decidir {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: linear-gradient(180deg, var(--gold), #d9a63a);
+  border: 0;
+  color: #231803;
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 14px 26px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(232, 184, 75, 0.3);
+  margin-bottom: 14px;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.decidir:hover {
+  transform: translateY(-2px);
+}
+.decidir:disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.decidir svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.decidir circle {
+  fill: currentColor;
+  stroke: none;
+}
+.sortear {
+  display: block;
+  margin: 0 auto;
+  background: none;
+  border: 1px solid rgba(244, 237, 224, 0.2);
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 11px 24px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.sortear:hover {
+  border-color: var(--cream);
+  color: var(--cream);
+}
+.sortear:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.credito {
+  margin-top: 20px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: rgba(155, 141, 164, 0.6);
+}
+.credito a {
+  color: inherit;
+}
+</style>

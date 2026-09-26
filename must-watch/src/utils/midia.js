@@ -50,3 +50,31 @@ export function tempoRelativo(ts) {
 
 export const chaveData = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/*
+  Converte uma entrada salva (lista, histórico) de volta numa mídia "resumida",
+  no mesmo formato do serviço — é o que o modal de detalhes mostra enquanto carrega o resto.
+*/
+export function midiaDeEntrada(e) {
+  return {
+    chave: e.chave,
+    tipo: e.tipo,
+    id: e.id,
+    titulo: e.titulo,
+    ano: e.ano ?? null,
+    poster: e.poster ?? null,
+    nota: e.nota ? Number(e.nota) : null,
+    votos: e.nota ? 999 : 0,
+    generos: e.genero ? [e.genero] : [],
+    imdb: e.imdb ?? null,
+  }
+}
+
+/* "3 filmes · 2 séries" (ou só a parte que existir) */
+export function resumoTipos(itens) {
+  const filmes = itens.filter((i) => i.tipo !== 'serie').length
+  const series = itens.length - filmes
+  return [filmes && plural(filmes, 'filme', 'filmes'), series && plural(series, 'série', 'séries')]
+    .filter(Boolean)
+    .join(' · ')
+}

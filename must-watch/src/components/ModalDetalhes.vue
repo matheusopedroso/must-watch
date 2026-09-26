@@ -16,11 +16,13 @@ import { SIGNIFICADO_CLASSIFICACAO, iconeDescritor } from '@/utils/classificacao
 import { useUiStore } from '@/stores/ui'
 import { useListasStore } from '@/stores/listas'
 import { useHistoricoStore } from '@/stores/historico'
+import { useSessaoStore } from '@/stores/sessao'
 
 const route = useRoute()
 const ui = useUiStore()
 const listas = useListasStore()
 const historico = useHistoricoStore()
+const sessao = useSessaoStore()
 
 const chave = computed(() => (typeof route.query.ver === 'string' ? route.query.ver : null))
 const midia = ref(null) // continua preenchido enquanto o modal fecha (para a animação)
@@ -83,6 +85,23 @@ const linkJustWatch = computed(
   () => `https://www.justwatch.com/br/busca?q=${encodeURIComponent(midia.value?.titulo ?? '')}`,
 )
 const rotuloDirecao = computed(() => (midia.value?.tipo === 'serie' ? 'Criação' : 'Direção'))
+
+/* ── "Trocar": só para filmes sorteados, abertos a partir da Sessão ── */
+const podeTrocar = computed(
+  () => route.path === '/' && midia.value && sessao.contem(midia.value.chave),
+)
+const trocando = ref('') // '' | 'buscando' | 'falhou'
+async function trocar() {
+  trocando.value = 'buscando'
+  try {
+    const novo = await sessao.trocar(midia.value.chave)
+    trocando.value = ''
+    ui.trocarDetalhes(novo)
+  } catch {
+    trocando.value = 'falhou'
+    setTimeout(() => (trocando.value = ''), 1400)
+  }
+}
 
 /* ── assistidos ── */
 const visto = computed(() => (midia.value ? historico.comoAssistiu(midia.value.chave) : null))
@@ -175,6 +194,27 @@ function confirmarNota(notaUsuario) {
               @click="clicarAssistido('antes')"
             >
               {{ visto === 'antes' ? '✓ Já tinha visto' : 'Já assisti antes' }}
+            </button>
+            <button
+              v-if="podeTrocar"
+              class="btn btn-trocar"
+              :class="{ girando: trocando === 'buscando' }"
+              :disabled="trocando === 'buscando'"
+              @click="trocar"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                <path d="M21 3v5h-5" />
+                <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+                <path d="M3 21v-5h5" />
+              </svg>
+              {{
+                trocando === 'buscando'
+                  ? 'Buscando…'
+                  : trocando === 'falhou'
+                    ? 'Nada novo'
+                    : 'Trocar'
+              }}
             </button>
           </div>
           <p class="situacao">
@@ -399,6 +439,37 @@ function confirmarNota(notaUsuario) {
   gap: 10px;
   flex-wrap: wrap;
   margin-bottom: 10px;
+}
+.btn-trocar {
+  background: none;
+  color: var(--muted);
+  border: 1px solid rgba(244, 237, 224, 0.22);
+}
+.btn-trocar:hover {
+  color: var(--cream);
+  border-color: var(--cream);
+}
+.btn-trocar svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -2px;
+  margin-right: 5px;
+}
+.btn-trocar.girando {
+  opacity: 0.55;
+}
+.btn-trocar.girando svg {
+  animation: girar 0.7s linear infinite;
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .situacao {
   margin: 12px 0 0;

@@ -1,19 +1,188 @@
 <script setup>
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import ItemMidia from '@/components/ItemMidia.vue'
 import { useHistoricoStore } from '@/stores/historico'
-import { plural } from '@/utils/midia'
+import { useUiStore } from '@/stores/ui'
+import { plural, tempoRelativo, resumoTipos } from '@/utils/midia'
 
 const historico = useHistoricoStore()
-const subtitulo = computed(() =>
-  historico.total ? plural(historico.total, 'título', 'títulos') : 'nada ainda',
+const ui = useUiStore()
+
+const FILTROS = [
+  { id: 'todos', rotulo: 'Tudo' },
+  { id: 'filme', rotulo: 'Filmes' },
+  { id: 'serie', rotulo: 'Séries' },
+]
+const filtro = ref('todos')
+
+const itensVisiveis = computed(() =>
+  filtro.value === 'todos'
+    ? historico.itens
+    : historico.itens.filter((i) => i.tipo === filtro.value),
 )
+/* só mostra os chips quando há filmes E séries no histórico */
+const temOsDoisTipos = computed(() => resumoTipos(historico.itens).includes('·'))
+
+const subtitulo = computed(() => {
+  if (!historico.total) return 'nada ainda'
+  const pelaApp = historico.itens.filter((i) => i.visto === 'hoje').length
+  return plural(historico.total, 'título', 'títulos') + (pelaApp ? ` · ${pelaApp} pelo app` : '')
+})
+
+const estatisticas = computed(() => [
+  {
+    valor: historico.total,
+    rotulo: historico.total === 1 ? 'título assistido' : 'títulos assistidos',
+  },
+  { valor: historico.generoFavorito ?? '—', rotulo: 'gênero favorito', pequeno: true },
+  { valor: historico.notaMedia ? `★ ${historico.notaMedia}` : '—', rotulo: 'nota média' },
+  {
+    valor: historico.sequencia,
+    rotulo: historico.sequencia === 1 ? 'dia seguido' : 'dias seguidos',
+  },
+])
+
+const estrelas = (n) => '★'.repeat(n) + '☆'.repeat(5 - n)
+
+function remover(item) {
+  historico.desmarcar(item.chave)
+  ui.avisar(`“${item.titulo}” saiu do histórico`)
+}
 </script>
 
 <template>
   <CabecalhoTela titulo="Assistidos" :subtitulo="subtitulo" />
-  <div class="estado">
-    <h2>Em construção</h2>
-    <p>O histórico e as estatísticas serão migrados para cá.</p>
+
+  <template v-if="historico.total">
+    <div class="estatisticas">
+      <div v-for="e in estatisticas" :key="e.rotulo" class="estatistica">
+        <div class="valor" :class="{ pequeno: e.pequeno }">{{ e.valor }}</div>
+        <div class="rotulo">{{ e.rotulo }}</div>
+      </div>
+    </div>
+
+    <div v-if="temOsDoisTipos" class="filtros">
+      <button
+        v-for="f in FILTROS"
+        :key="f.id"
+        class="chip"
+        :class="{ ativo: filtro === f.id }"
+        @click="filtro = f.id"
+      >
+        {{ f.rotulo }}
+      </button>
+    </div>
+
+    <div class="itens">
+      <ItemMidia
+        v-for="item in itensVisiveis"
+        :key="item.chave"
+        :item="item"
+        @remover="remover(item)"
+      >
+        <span :class="item.visto === 'hoje' ? 'pelo-app' : 'antes'">
+          {{
+            item.visto === 'hoje'
+              ? `assistido ${tempoRelativo(item.quando)}`
+              : 'visto anteriormente'
+          }}
+        </span>
+        <span v-if="item.notaUsuario" class="minha-nota">{{ estrelas(item.notaUsuario) }}</span>
+      </ItemMidia>
+    </div>
+  </template>
+
+  <div v-else class="estado">
+    <div class="emoji">🎞️</div>
+    <h2>Nada por aqui</h2>
+    <p>
+      Abra um filme ou série e toque em “Assisti hoje” ou “Já assisti antes” para ele aparecer nesta
+      lista.
+    </p>
+    <RouterLink to="/busca" class="btn btn-contorno-claro ir-busca">Buscar títulos</RouterLink>
   </div>
 </template>
+
+<style scoped>
+.estatisticas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 0 16px;
+  max-width: 620px;
+  margin: 0 auto 22px;
+}
+@media (min-width: 720px) {
+  .estatisticas {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.estatistica {
+  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(244, 237, 224, 0.08);
+  border-radius: 14px;
+  padding: 16px 8px;
+  text-align: center;
+  animation: subir 0.35s ease both;
+}
+.valor {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.7rem;
+  color: var(--gold);
+  line-height: 1.15;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.valor.pequeno {
+  font-size: 1.05rem;
+  line-height: 1.9;
+  text-transform: capitalize;
+}
+.rotulo {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.filtros {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.itens {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+.pelo-app {
+  color: var(--gold);
+  font-weight: 600;
+}
+.antes {
+  color: var(--teal);
+}
+.minha-nota {
+  display: block;
+  font-size: 12px;
+  color: var(--gold);
+  margin-top: 3px;
+  letter-spacing: 0.02em;
+}
+.emoji {
+  font-size: 40px;
+  opacity: 0.5;
+  margin-bottom: 12px;
+}
+.ir-busca {
+  margin-top: 20px;
+}
+</style>

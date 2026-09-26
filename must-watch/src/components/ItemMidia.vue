@@ -1,0 +1,124 @@
+<script setup>
+/* Linha de uma lista (Listas, Quero ver, Assistidos): pôster pequeno, título e informações */
+import { computed } from 'vue'
+import { imagem } from '@/services/tmdb'
+import { midiaDeEntrada } from '@/utils/midia'
+import { useUiStore } from '@/stores/ui'
+
+const props = defineProps({
+  item: { type: Object, required: true }, // entrada salva (formato de entradaDe)
+  removivel: { type: Boolean, default: true },
+})
+const emit = defineEmits(['remover'])
+const ui = useUiStore()
+
+const detalhes = computed(() =>
+  [props.item.ano, props.item.tipo === 'serie' ? 'Série' : 'Filme', props.item.genero].filter(
+    Boolean,
+  ),
+)
+</script>
+
+<template>
+  <article class="item" @click="ui.abrirDetalhes(midiaDeEntrada(item))">
+    <img v-if="item.poster" :src="imagem(item.poster, 'm')" alt="" loading="lazy" />
+    <div v-else class="sem-poster"></div>
+
+    <div class="info">
+      <h3>{{ item.titulo }}</h3>
+      <div class="sub">
+        <span v-for="d in detalhes" :key="d">{{ d }}</span>
+        <span v-if="item.nota" class="nota">★ {{ item.nota }}</span>
+      </div>
+      <!-- cada tela escolhe o que mostra aqui (quando foi adicionado, nota pessoal...) -->
+      <div class="extra"><slot /></div>
+    </div>
+
+    <button
+      v-if="removivel"
+      class="remover"
+      aria-label="Remover"
+      title="Remover"
+      @click.stop="emit('remover')"
+    >
+      ×
+    </button>
+  </article>
+</template>
+
+<style scoped>
+.item {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(244, 237, 224, 0.06);
+  cursor: pointer;
+  animation: subir 0.3s ease both;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.item:hover {
+  background: rgba(244, 237, 224, 0.06);
+  border-color: rgba(244, 237, 224, 0.14);
+}
+img,
+.sem-poster {
+  width: 52px;
+  height: 78px;
+  object-fit: cover;
+  border-radius: 5px;
+  flex: 0 0 auto;
+  background: var(--ink-2);
+}
+.info {
+  flex: 1;
+  min-width: 0;
+}
+h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  margin: 0 0 4px;
+}
+.sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.nota {
+  color: var(--gold);
+  font-weight: 700;
+}
+.extra {
+  font-size: 10.5px;
+  color: var(--teal);
+  margin-top: 4px;
+}
+.extra:empty {
+  display: none;
+}
+.remover {
+  flex: 0 0 auto;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 8px 10px;
+  font-size: 20px;
+  line-height: 1;
+  border-radius: 8px;
+}
+.remover:hover {
+  color: var(--cream);
+  background: rgba(244, 237, 224, 0.06);
+}
+</style>

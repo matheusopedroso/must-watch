@@ -68,6 +68,18 @@ const nota = computed(() =>
 .cartao:hover .poster {
   transform: translateY(-3px);
 }
+/* "Decide por mim": o escolhido pulsa antes de abrir */
+.cartao.destaque .poster {
+  animation: pulsar 0.45s ease;
+}
+@keyframes pulsar {
+  50% {
+    transform: scale(1.06);
+    box-shadow:
+      0 0 0 3px var(--gold),
+      0 18px 40px rgba(232, 184, 75, 0.35);
+  }
+}
 .canto-sup {
   position: absolute;
   top: 7px;
