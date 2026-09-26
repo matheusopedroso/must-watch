@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 import BotaoLista from '@/components/BotaoLista.vue'
@@ -29,10 +29,32 @@ const temporadaSelecionada = ref(null)
 const episodios = ref([])
 const carregandoEpisodios = ref(false)
 const erroEpisodios = ref(false)
+const episodioAlvo = ref(null)
 
 const tipo = computed(() => String(route.params.tipo || ''))
 const id = computed(() => Number(route.params.id))
 const chave = computed(() => (TIPOS[tipo.value] && id.value ? `${tipo.value}:${id.value}` : null))
+
+function temporadaDaRota(midiaAtual) {
+  if (midiaAtual?.tipo !== 'serie') return null
+  const solicitada = Number(route.query.temporada)
+  if (solicitada && midiaAtual.temporadasDetalhes?.some((s) => s.numero === solicitada)) {
+    return solicitada
+  }
+  return midiaAtual.temporadasDetalhes?.[0]?.numero ?? 1
+}
+
+async function focarEpisodioAlvo() {
+  if (!episodioAlvo.value || temporadaSelecionada.value !== episodioAlvo.value.temporada) return
+  await nextTick()
+  requestAnimationFrame(() => {
+    const el = document.getElementById(`episodio-${midia.value?.id}-${episodioAlvo.value.temporada}-${episodioAlvo.value.episodio}`)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el.classList.add('destacado')
+    window.setTimeout(() => el.classList.remove('destacado'), 1800)
+  })
+}
 
 watch(
   () => `${tipo.value}:${id.value}`,
@@ -49,8 +71,9 @@ watch(
     erroEpisodios.value = false
     midia.value = ui.obter(c)
     if (midia.value?.completo) {
-      temporadaSelecionada.value = midia.value.tipo === 'serie'
-        ? (midia.value.temporadasDetalhes?.[0]?.numero ?? 1)
+      temporadaSelecionada.value = temporadaDaRota(midia.value)
+      episodioAlvo.value = midia.value.tipo === 'serie' && route.query.episodio
+        ? { temporada: temporadaSelecionada.value, episodio: Number(route.query.episodio) }
         : null
       return
     }
@@ -60,8 +83,9 @@ watch(
       if (chave.value !== c) return
       completo.completo = true
       midia.value = completo
-      temporadaSelecionada.value = completo.tipo === 'serie'
-        ? (completo.temporadasDetalhes?.[0]?.numero ?? 1)
+      temporadaSelecionada.value = temporadaDaRota(completo)
+      episodioAlvo.value = completo.tipo === 'serie' && route.query.episodio
+        ? { temporada: temporadaSelecionada.value, episodio: Number(route.query.episodio) }
         : null
       ui.lembrar(completo)
       listas.atualizarComDetalhes(completo)
@@ -130,6 +154,7 @@ async function carregarEpisodios() {
     const dados = await episodiosDaTemporada(midia.value.id, temporadaSelecionada.value)
     if (`${midia.value?.chave}:s${temporadaSelecionada.value}` !== alvo) return
     episodios.value = dados
+    void focarEpisodioAlvo()
   } catch {
     if (`${midia.value?.chave}:s${temporadaSelecionada.value}` === alvo) {
       episodios.value = []
@@ -154,7 +179,6 @@ function alternarEpisodio(episodio) {
     midia.value.chave,
     temporadaSelecionada.value,
     episodio.numero,
-    midia.value,
   )
   ui.avisar(marcado ? `Episódio ${episodio.numero} marcado como visto ✓` : `Episódio ${episodio.numero} desmarcado`)
 }
@@ -401,7 +425,12 @@ function confirmarNota(notaUsuario) {
                 Não foi possível carregar os episódios desta temporada.
               </div>
               <div v-else-if="episodios.length" class="episodios-lista">
-                <article v-for="episodio in episodios" :key="episodio.id || episodio.numero" class="episodio-item">
+                <article
+                  v-for="episodio in episodios"
+                  :id="`episodio-${midia.id}-${temporadaSelecionada}-${episodio.numero}`"
+                  :key="episodio.id || episodio.numero"
+                  class="episodio-item"
+                >
                   <div class="episodio-capa">
                     <img
                       v-if="episodio.imagem"
@@ -876,6 +905,10 @@ h1 {
   border: 1px solid rgba(244, 237, 224, 0.08);
   border-radius: 16px;
   background: rgba(244, 237, 224, 0.025);
+}
+.episodio-item.destacado {
+  border-color: rgba(232, 184, 75, 0.72);
+  box-shadow: 0 0 0 2px rgba(232, 184, 75, 0.14), 0 14px 36px rgba(0, 0, 0, 0.24);
 }
 .episodio-capa {
   position: relative;

@@ -109,10 +109,16 @@ function remover(item) {
               : 'visto anteriormente'
           }}
         </span>
+        <span
+          v-if="item.tipo === 'serie' && historico.episodiosDaSerie(item.chave)"
+          class="meta-separador"
+          aria-hidden="true"
+        >•</span>
         <span v-if="item.tipo === 'serie' && historico.episodiosDaSerie(item.chave)" class="progresso-serie">
           {{ historico.episodiosDaSerie(item.chave) }}
           {{ historico.episodiosDaSerie(item.chave) === 1 ? 'episódio visto' : 'episódios vistos' }}
         </span>
+        <span v-if="item.notaUsuario" class="meta-separador" aria-hidden="true">•</span>
         <span v-if="item.notaUsuario" class="minha-nota">{{ estrelas(item.notaUsuario) }}</span>
       </ItemMidia>
     </div>
@@ -200,8 +206,14 @@ function remover(item) {
 .antes {
   color: var(--teal);
 }
+.meta-separador {
+  display: inline-block;
+  margin: 0 7px;
+  color: var(--muted);
+  font-weight: 700;
+}
 .minha-nota {
-  display: block;
+  display: inline-block;
   font-size: 12px;
   color: var(--gold);
   margin-top: 3px;

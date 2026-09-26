@@ -43,6 +43,15 @@ function agruparHistorico() {
     .sort((a, b) => (b.ultimo?.quando || 0) - (a.ultimo?.quando || 0))
 }
 
+function maiorProgresso(episodios) {
+  return episodios.reduce((maior, atual) => {
+    if (!maior) return atual
+    if (atual.temporada > maior.temporada) return atual
+    if (atual.temporada === maior.temporada && atual.episodio > maior.episodio) return atual
+    return maior
+  }, null)
+}
+
 function proximoCandidato(serie, ultimo) {
   const temporadas = (serie.seasons || [])
     .filter((s) => Number(s.season_number) > 0 && Number(s.episode_count) > 0)
@@ -65,20 +74,17 @@ async function resolverGrupo(grupo) {
   const serie = await resumoSerie(grupo.id)
   if (!serie) return null
 
-  const candidato = proximoCandidato(serie, grupo.ultimo)
+  // O progresso é calculado pelo episódio mais avançado marcado como visto,
+  // e não pelo último clique. Assim, marcar um episódio antigo depois não
+  // faz a seção "Continuar assistindo" voltar para trás.
+  const ultimo = maiorProgresso(grupo.episodios)
+  if (!ultimo) return null
+
+  const candidato = proximoCandidato(serie, ultimo)
   if (!candidato) return null
 
-  let episodios = await episodiosDaTemporada(grupo.id, candidato.temporada)
-  let episodio = episodios.find((e) => e.numero === candidato.episodio)
-
-  // Proteção para temporadas cujo episódio seguinte ainda não aparece na resposta resumida.
-  if (!episodio && candidato.episodio === 1) {
-    const temporada = serie.seasons?.find((s) => s.season_number === candidato.temporada)
-    if (!temporada || temporada.episode_count < 1) return null
-    episodios = await episodiosDaTemporada(grupo.id, candidato.temporada)
-    episodio = episodios.find((e) => e.numero === 1)
-  }
-
+  const episodios = await episodiosDaTemporada(grupo.id, candidato.temporada)
+  const episodio = episodios.find((e) => e.numero === candidato.episodio)
   if (!episodio) return null
 
   return {
@@ -91,7 +97,7 @@ async function resolverGrupo(grupo) {
     nome: episodio.nome,
     data: episodio.data,
     imagem: episodio.imagem,
-    ultimo: grupo.ultimo,
+    ultimo,
   }
 }
 
