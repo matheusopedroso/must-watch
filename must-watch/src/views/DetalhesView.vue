@@ -1,0 +1,773 @@
+<script setup>
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
+import BotaoLista from '@/components/BotaoLista.vue'
+import ProvedoresLista from '@/components/ProvedoresLista.vue'
+import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
+import { detalhes as buscarDetalhes, imagem } from '@/services/tmdb'
+import { TIPOS, formatarDuracao, plural } from '@/utils/midia'
+import { SIGNIFICADO_CLASSIFICACAO, iconeDescritor } from '@/utils/classificacao'
+import { useUiStore } from '@/stores/ui'
+import { useListasStore } from '@/stores/listas'
+import { useHistoricoStore } from '@/stores/historico'
+import { useSessaoStore } from '@/stores/sessao'
+
+const route = useRoute()
+const router = useRouter()
+const ui = useUiStore()
+const listas = useListasStore()
+const historico = useHistoricoStore()
+const sessao = useSessaoStore()
+
+const midia = ref(null)
+const erro = ref(false)
+const aba = ref('detalhes')
+const marcandoComo = ref(null)
+const trocando = ref('')
+
+const tipo = computed(() => String(route.params.tipo || ''))
+const id = computed(() => Number(route.params.id))
+const chave = computed(() => (TIPOS[tipo.value] && id.value ? `${tipo.value}:${id.value}` : null))
+
+watch(
+  () => `${tipo.value}:${id.value}`,
+  async (c) => {
+    if (!TIPOS[tipo.value] || !id.value) {
+      router.replace('/')
+      return
+    }
+
+    aba.value = 'detalhes'
+    erro.value = false
+    midia.value = ui.obter(c)
+    if (midia.value?.completo) return
+
+    try {
+      const completo = await buscarDetalhes(tipo.value, id.value)
+      if (chave.value !== c) return
+      completo.completo = true
+      midia.value = completo
+      ui.lembrar(completo)
+      listas.atualizarComDetalhes(completo)
+    } catch {
+      if (chave.value === c) erro.value = true
+    }
+  },
+  { immediate: true },
+)
+
+const carregando = computed(() => !midia.value?.completo && !erro.value)
+const nota = computed(() => {
+  const m = midia.value
+  if (!m) return null
+  if (m.notaImdb) return { valor: m.notaImdb, fonte: 'IMDb' }
+  if (m.nota) return { valor: m.nota.toFixed(1), fonte: 'TMDB' }
+  return null
+})
+
+const meta = computed(() => {
+  const m = midia.value
+  if (!m) return []
+  const itens = []
+  if (m.ano) itens.push(m.ano)
+  if (m.tipo === 'serie') {
+    itens.push(m.temporadas ? plural(m.temporadas, 'temporada', 'temporadas') : 'Série')
+    if (m.episodios) itens.push(plural(m.episodios, 'episódio', 'episódios'))
+  }
+  const dur = formatarDuracao(m.duracao)
+  if (dur) itens.push(m.tipo === 'serie' ? `${dur} por ep.` : dur)
+  return itens
+})
+
+const rotuloDirecao = computed(() => (midia.value?.tipo === 'serie' ? 'Criação' : 'Direção'))
+const linkImdb = computed(() =>
+  midia.value?.imdb
+    ? `https://www.imdb.com/title/${midia.value.imdb}/`
+    : `https://www.imdb.com/find/?q=${encodeURIComponent(midia.value?.titulo ?? '')}`,
+)
+const linkJustWatch = computed(
+  () => `https://www.justwatch.com/br/busca?q=${encodeURIComponent(midia.value?.titulo ?? '')}`,
+)
+const podeTrocar = computed(() => Boolean(midia.value && sessao.contem(midia.value.chave)))
+const visto = computed(() => (midia.value ? historico.comoAssistiu(midia.value.chave) : null))
+const notaPessoal = computed(
+  () => historico.itens.find((i) => i.chave === midia.value?.chave)?.notaUsuario ?? null,
+)
+
+function voltar() {
+  if (window.history.length > 1) router.back()
+  else router.push('/')
+}
+
+async function compartilhar() {
+  if (!midia.value) return
+  const url = window.location.href
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: midia.value.titulo,
+        text: `Confira ${midia.value.titulo} no Must Watch`,
+        url,
+      })
+      return
+    }
+    await copiarLink(url)
+    ui.avisar('Link copiado ✓')
+  } catch (e) {
+    if (e?.name === 'AbortError') return
+    try {
+      await copiarLink(url)
+      ui.avisar('Link copiado ✓')
+    } catch {
+      ui.avisar('Não foi possível compartilhar')
+    }
+  }
+}
+
+async function copiarLink(url) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(url)
+    return
+  }
+  const area = document.createElement('textarea')
+  area.value = url
+  area.setAttribute('readonly', '')
+  area.style.position = 'fixed'
+  area.style.opacity = '0'
+  document.body.appendChild(area)
+  area.select()
+  const ok = document.execCommand('copy')
+  area.remove()
+  if (!ok) throw new Error('copy failed')
+}
+
+async function trocar() {
+  if (!midia.value) return
+  trocando.value = 'buscando'
+  try {
+    const novo = await sessao.trocar(midia.value.chave)
+    trocando.value = ''
+    ui.trocarDetalhes(novo)
+  } catch {
+    trocando.value = 'falhou'
+    setTimeout(() => (trocando.value = ''), 1400)
+  }
+}
+
+function clicarAssistido(como) {
+  if (visto.value === como) return historico.desmarcar(midia.value.chave)
+  marcandoComo.value = como
+}
+
+function confirmarNota(notaUsuario) {
+  historico.marcar(midia.value, marcandoComo.value, notaUsuario)
+  marcandoComo.value = null
+  ui.avisar('Salvo em Assistidos ✓')
+}
+</script>
+
+<template>
+  <div class="detalhes-page">
+    <header class="barra-flutuante">
+      <button class="barra-btn" aria-label="Voltar" title="Voltar" @click="voltar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+      </button>
+      <div class="barra-titulo" :title="midia?.titulo || 'Detalhes'">
+        {{ midia?.titulo || 'Detalhes' }}
+      </div>
+      <button
+        class="barra-btn"
+        aria-label="Compartilhar"
+        title="Compartilhar"
+        :disabled="!midia"
+        @click="compartilhar"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="18" cy="5" r="2.5" />
+          <circle cx="6" cy="12" r="2.5" />
+          <circle cx="18" cy="19" r="2.5" />
+          <path d="m8.2 10.8 7.6-4.2M8.2 13.2l7.6 4.2" />
+        </svg>
+      </button>
+    </header>
+
+    <div v-if="erro && !midia" class="estado detalhe-erro">
+      <h2>Não deu para carregar</h2>
+      <p>Volte e tente abrir o título novamente.</p>
+      <button class="btn btn-contorno-claro" @click="voltar">Voltar</button>
+    </div>
+
+    <template v-else-if="midia">
+      <section
+        class="hero"
+        :style="midia.fundo ? { '--backdrop': `url(${imagem(midia.fundo)})` } : undefined"
+      >
+        <div class="hero-backdrop" aria-hidden="true"></div>
+        <div class="hero-overlay" aria-hidden="true"></div>
+
+        <div class="hero-inner">
+          <div class="poster-wrap">
+            <img
+              v-if="midia.poster"
+              class="poster"
+              :src="imagem(midia.poster)"
+              :alt="`Pôster de ${midia.titulo}`"
+            />
+            <div v-else class="poster vazio">sem pôster</div>
+            <BotaoLista :midia="midia" grande class="poster-btn left" />
+            <BotaoQueroVer :midia="midia" grande class="poster-btn right" />
+          </div>
+
+          <div class="hero-info">
+            <span class="tipo-label">{{ midia.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
+            <h1>{{ midia.titulo }}</h1>
+            <p
+              v-if="midia.tituloOriginal && midia.tituloOriginal !== midia.titulo"
+              class="original"
+            >
+              {{ midia.tituloOriginal }}
+            </p>
+
+            <div class="hero-meta">
+              <span v-if="midia.classificacao" class="classif">{{ midia.classificacao.codigo }}</span>
+              <span v-for="item in meta" :key="item">{{ item }}</span>
+            </div>
+
+            <div v-if="nota" class="nota-imdb">
+              <span class="estrela">★</span>
+              <span class="nota-valor">{{ nota.valor }}</span>
+              <span class="nota-fonte">{{ nota.fonte }}</span>
+            </div>
+
+            <div class="hero-actions">
+              <button
+                class="btn btn-hoje"
+                :class="{ feito: visto === 'hoje' }"
+                @click="clicarAssistido('hoje')"
+              >
+                {{ visto === 'hoje' ? '✓ Assisti hoje' : 'Assisti hoje' }}
+              </button>
+              <button
+                class="btn btn-antes"
+                :class="{ feito: visto === 'antes' }"
+                @click="clicarAssistido('antes')"
+              >
+                {{ visto === 'antes' ? '✓ Já tinha visto' : 'Já assisti antes' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main class="conteudo">
+        <div v-if="carregando" class="carregando">
+          <div class="esqueleto linha" style="width: 90%"></div>
+          <div class="esqueleto linha" style="width: 75%"></div>
+          <div class="esqueleto linha" style="width: 60%"></div>
+        </div>
+
+        <template v-else-if="midia.completo">
+          <nav class="abas" aria-label="Detalhes do título">
+            <button :class="{ ativa: aba === 'detalhes' }" @click="aba = 'detalhes'">Detalhes</button>
+            <button :class="{ ativa: aba === 'elenco' }" @click="aba = 'elenco'">Elenco</button>
+            <button :class="{ ativa: aba === 'guia' }" @click="aba = 'guia'">Guia de pais</button>
+          </nav>
+
+          <section v-if="aba === 'detalhes'" class="painel">
+            <div class="top-grid">
+              <div>
+                <div class="section-kicker">Sobre o título</div>
+                <div class="tags">
+                  <span v-for="g in midia.generos.slice(0, 4)" :key="g" class="tag">{{ g }}</span>
+                </div>
+                <p class="sinopse">{{ midia.sinopse || 'Sinopse ainda não disponível.' }}</p>
+              </div>
+
+              <aside class="onde-assistir">
+                <div class="section-kicker">Onde assistir</div>
+                <ProvedoresLista :provedores="midia.provedores" />
+                <a class="btn btn-contorno-claro largura-total" :href="linkJustWatch" target="_blank" rel="noopener">
+                  Ver opções
+                </a>
+              </aside>
+            </div>
+
+            <div class="acoes-secundarias">
+              <a class="btn btn-ouro" :href="linkImdb" target="_blank" rel="noopener">Ver no IMDb</a>
+              <button
+                v-if="podeTrocar"
+                class="btn btn-trocar"
+                :class="{ girando: trocando === 'buscando' }"
+                :disabled="trocando === 'buscando'"
+                @click="trocar"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                  <path d="M21 3v5h-5" />
+                  <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+                  <path d="M3 21v-5h5" />
+                </svg>
+                {{ trocando === 'buscando' ? 'Buscando…' : trocando === 'falhou' ? 'Nada novo' : 'Trocar' }}
+              </button>
+            </div>
+
+            <p class="situacao">
+              <template v-if="visto">
+                {{ visto === 'hoje' ? 'assistido hoje · ' : '' }}no histórico
+                <template v-if="notaPessoal">
+                  · {{ '★'.repeat(notaPessoal) }}{{ '☆'.repeat(5 - notaPessoal) }}
+                </template>
+              </template>
+            </p>
+          </section>
+
+          <section v-else-if="aba === 'elenco'" class="painel">
+            <p v-if="midia.direcao.length" class="direcao">
+              {{ rotuloDirecao }}: <b>{{ midia.direcao.join(', ') }}</b>
+            </p>
+            <div v-if="midia.elenco.length" class="elenco">
+              <div v-for="p in midia.elenco" :key="p.nome + p.personagem" class="pessoa">
+                <img v-if="p.foto" :src="imagem(p.foto, 'm')" :alt="p.nome" loading="lazy" />
+                <div v-else class="sem-foto">🎭</div>
+                <div>
+                  <span class="nome">{{ p.nome }}</span>
+                  <span v-if="p.personagem" class="personagem">{{ p.personagem }}</span>
+                </div>
+              </div>
+            </div>
+            <p v-else class="vazio">Elenco não disponível.</p>
+          </section>
+
+          <section v-else class="painel guia">
+            <template v-if="midia.classificacao">
+              <div class="guia-selo">{{ midia.classificacao.codigo }}</div>
+              <p
+                v-if="SIGNIFICADO_CLASSIFICACAO[midia.classificacao.codigo]"
+                class="guia-significado"
+              >
+                {{ SIGNIFICADO_CLASSIFICACAO[midia.classificacao.codigo] }}
+              </p>
+              <p v-if="midia.classificacao.pais === 'US'" class="guia-pais">
+                Classificação americana — a brasileira não foi encontrada.
+              </p>
+              <template v-if="midia.classificacao.descritores.length">
+                <p class="guia-subtitulo">Contém:</p>
+                <div class="guia-cards">
+                  <div v-for="d in midia.classificacao.descritores" :key="d" class="guia-card">
+                    <span class="icone">{{ iconeDescritor(d) }}</span>
+                    <span>{{ d }}</span>
+                  </div>
+                </div>
+              </template>
+            </template>
+            <p v-else class="vazio">Classificação indicativa não disponível.</p>
+            <a
+              v-if="midia.imdb"
+              class="btn btn-contorno-claro guia-link"
+              :href="`https://www.imdb.com/title/${midia.imdb}/parentalguide`"
+              target="_blank"
+              rel="noopener"
+            >
+              Guia completo no IMDb
+            </a>
+          </section>
+        </template>
+      </main>
+    </template>
+  </div>
+
+  <AvaliacaoEstrelas
+    :aberto="Boolean(marcandoComo)"
+    :titulo="midia?.titulo ?? ''"
+    @confirmar="confirmarNota"
+    @fechar="marcandoComo = null"
+  />
+</template>
+
+<style scoped>
+.detalhes-page {
+  min-height: 100vh;
+  padding-bottom: 32px;
+}
+.barra-flutuante {
+  position: sticky;
+  top: 14px;
+  z-index: 40;
+  width: min(1180px, calc(100% - 24px));
+  height: 58px;
+  margin: 14px auto -72px;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px;
+  border: 1px solid rgba(244, 237, 224, 0.14);
+  border-radius: 18px;
+  background: rgba(20, 16, 10, 0.62);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(244, 237, 224, 0.06);
+}
+.barra-btn {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 13px;
+  background: rgba(244, 237, 224, 0.05);
+  color: var(--cream);
+  cursor: pointer;
+}
+.barra-btn:hover {
+  background: rgba(244, 237, 224, 0.1);
+}
+.barra-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.barra-btn svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.barra-titulo {
+  min-width: 0;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hero {
+  position: relative;
+  min-height: 470px;
+  padding: 102px 20px 52px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero-backdrop,
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.hero-backdrop {
+  background-image: var(--backdrop);
+  background-size: cover;
+  background-position: center 26%;
+  filter: blur(1px) saturate(0.86);
+  transform: scale(1.035);
+  opacity: 0.48;
+}
+.hero-overlay {
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(20, 16, 10, 0.64) 0%, rgba(20, 16, 10, 0.56) 28%, var(--ink) 100%),
+    radial-gradient(circle at 50% 15%, rgba(232, 184, 75, 0.16), transparent 42%);
+}
+.hero-inner {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: end;
+  gap: 34px;
+}
+.poster-wrap {
+  position: relative;
+}
+.poster {
+  display: block;
+  width: 220px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 13px;
+  background: var(--ink-2);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(244, 237, 224, 0.09);
+}
+.poster.vazio {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.poster-btn {
+  position: absolute;
+  bottom: 11px;
+}
+.poster-btn.left { left: 11px; }
+.poster-btn.right { right: 11px; }
+.hero-info {
+  max-width: 720px;
+  padding-bottom: 4px;
+}
+.tipo-label {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: var(--teal);
+  border: 1px solid rgba(111, 168, 160, 0.36);
+  background: rgba(20, 16, 10, 0.34);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+h1 {
+  font-family: var(--display);
+  font-size: clamp(2rem, 5vw, 4.2rem);
+  line-height: 0.98;
+  margin: 12px 0 7px;
+}
+.original {
+  color: var(--muted);
+  font-size: 12px;
+  font-style: italic;
+  margin: 0 0 14px;
+}
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: rgba(246, 239, 221, 0.78);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.classif {
+  color: var(--cream);
+  font-weight: 800;
+  border: 1px solid rgba(244, 237, 224, 0.3);
+  border-radius: 5px;
+  padding: 2px 7px;
+}
+.nota-imdb {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-top: 16px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(20, 16, 10, 0.44);
+  border: 1px solid rgba(244, 237, 224, 0.1);
+}
+.estrela,
+.nota-valor { color: var(--gold); }
+.estrela { font-size: 18px; }
+.nota-valor { font-size: 19px; font-weight: 800; }
+.nota-fonte {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+.conteudo {
+  width: min(1040px, calc(100% - 32px));
+  margin: -4px auto 0;
+}
+.carregando { padding: 30px 10px; }
+.carregando .linha { height: 15px; border-radius: 8px; margin: 0 auto 10px; }
+.abas {
+  position: sticky;
+  top: 86px;
+  z-index: 25;
+  display: flex;
+  gap: 4px;
+  width: min(700px, 100%);
+  margin: 0 auto 28px;
+  padding: 4px;
+  border: 1px solid rgba(244, 237, 224, 0.09);
+  border-radius: 999px;
+  background: rgba(20, 16, 10, 0.66);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.abas button {
+  flex: 1;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.abas button.ativa { background: var(--gold); color: #231803; }
+.painel { animation: subir 0.25s ease both; }
+.top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.65fr);
+  gap: 28px;
+  align-items: start;
+}
+.section-kicker {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 17px; }
+.tag {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(111, 168, 160, 0.34);
+  color: var(--teal);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sinopse {
+  margin: 0;
+  max-width: 64ch;
+  color: rgba(246, 239, 221, 0.78);
+  font-size: 15px;
+  line-height: 1.78;
+}
+.onde-assistir {
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(244, 237, 224, 0.035);
+  border: 1px solid rgba(244, 237, 224, 0.08);
+}
+.onde-assistir :deep(.provedores) { margin-bottom: 0; }
+.largura-total { width: 100%; justify-content: center; margin-top: 5px; }
+.acoes-secundarias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.btn-trocar {
+  background: none;
+  color: var(--muted);
+  border: 1px solid rgba(244, 237, 224, 0.22);
+}
+.btn-trocar:hover { color: var(--cream); border-color: var(--cream); }
+.btn-trocar svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -2px;
+  margin-right: 5px;
+}
+.btn-trocar.girando { opacity: 0.55; }
+.btn-trocar.girando svg { animation: girar 0.7s linear infinite; }
+.situacao {
+  margin: 13px 0 0;
+  min-height: 14px;
+  color: var(--teal);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.direcao { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+.direcao b { color: var(--cream); }
+.elenco { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pessoa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(244, 237, 224, 0.06);
+}
+.pessoa img, .sem-foto {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+  background: var(--ink-2);
+  display: grid;
+  place-items: center;
+}
+.nome { display: block; font-size: 13px; font-weight: 700; }
+.personagem { display: block; color: var(--muted); font-size: 11px; }
+.vazio { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
+.guia { text-align: center; }
+.guia-selo {
+  display: inline-grid;
+  place-items: center;
+  min-width: 56px;
+  height: 56px;
+  padding: 0 10px;
+  border-radius: 14px;
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.guia-significado { font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+.guia-pais { color: var(--muted); font-size: 11px; margin: 0; }
+.guia-subtitulo { margin: 18px 0 10px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.guia-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.guia-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(244, 237, 224, 0.04);
+  border: 1px solid rgba(244, 237, 224, 0.08);
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+}
+.guia-card .icone { font-size: 20px; }
+.guia-link { display: inline-flex; margin-top: 18px; }
+.detalhe-erro .btn { margin-top: 18px; }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+@media (max-width: 760px) {
+  .barra-flutuante { margin-bottom: -72px; }
+  .hero { min-height: auto; padding: 98px 16px 34px; }
+  .hero-inner { grid-template-columns: 1fr; gap: 20px; align-items: center; }
+  .poster-wrap { width: min(190px, 54vw); margin: 0 auto; }
+  .poster { width: 100%; }
+  .hero-info { text-align: center; }
+  .hero-meta, .hero-actions { justify-content: center; }
+  .top-grid { grid-template-columns: 1fr; gap: 24px; }
+  .onde-assistir { text-align: center; }
+  .tags { justify-content: center; }
+  .acoes-secundarias { justify-content: center; }
+  .elenco { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 500px) {
+  .barra-flutuante { top: 9px; width: calc(100% - 16px); height: 54px; grid-template-columns: 38px minmax(0, 1fr) 38px; }
+  .barra-btn { width: 38px; height: 38px; }
+  .hero { padding-top: 86px; }
+  .conteudo { width: min(100% - 24px, 1040px); }
+  .abas { top: 72px; }
+  .acoes-secundarias .btn { flex: 1 1 auto; justify-content: center; }
+}
+</style>

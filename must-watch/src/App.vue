@@ -1,7 +1,6 @@
 <script setup>
 import { RouterView } from 'vue-router'
 import TabBar from '@/components/TabBar.vue'
-import ModalDetalhes from '@/components/ModalDetalhes.vue'
 import ModalListas from '@/components/ModalListas.vue'
 import AvisoToast from '@/components/AvisoToast.vue'
 import MarcarVisto from '@/components/MarcarVisto.vue'
@@ -22,8 +21,7 @@ import MarcarVisto from '@/components/MarcarVisto.vue'
 
   <TabBar />
 
-  <!-- modais e avisos globais: abrem de qualquer tela -->
-  <ModalDetalhes />
+  <!-- modais e avisos globais: listas, assistidos e feedback -->
   <ModalListas />
   <MarcarVisto />
   <AvisoToast />

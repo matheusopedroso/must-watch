@@ -21,7 +21,7 @@ export const useUiStore = defineStore('ui', () => {
   }
   const obter = (chave) => cache.get(chave) ?? null
 
-  /* ── modais controlados pela URL ── */
+  /* ── overlays e navegação de detalhes controlados pela URL ── */
   const abertosPeloApp = new Set() // parâmetros que nós mesmos colocamos na URL
 
   function abrirNaUrl(parametro, valor) {
@@ -50,12 +50,18 @@ export const useUiStore = defineStore('ui', () => {
 
   function abrirDetalhes(midia) {
     lembrar(midia)
-    abrirNaUrl('ver', midia.chave)
+    router.push({
+      name: 'detalhes',
+      params: { tipo: midia.tipo, id: String(midia.id) },
+    })
   }
-  /* troca o título mostrado no modal sem criar uma entrada nova no "voltar" (usado pelo Trocar da Sessão) */
+  /* troca o título mostrado na página de detalhes sem criar uma entrada nova no "voltar" */
   function trocarDetalhes(midia) {
     lembrar(midia)
-    router.replace({ query: { ...router.currentRoute.value.query, ver: midia.chave } })
+    router.replace({
+      name: 'detalhes',
+      params: { tipo: midia.tipo, id: String(midia.id) },
+    })
   }
 
   /* sem mídia = abre o modal só para criar uma lista nova */

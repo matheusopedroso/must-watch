@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { TIPOS } from '@/utils/midia'
 
 /*
   Cada tela tem sua própria URL. As telas são carregadas sob demanda
@@ -22,15 +23,30 @@ const router = createRouter({
       props: true,
     },
     { path: '/ajustes', name: 'ajustes', component: () => import('@/views/AjustesView.vue') },
+    {
+      path: '/titulo/:tipo/:id',
+      name: 'detalhes',
+      component: () => import('@/views/DetalhesView.vue'),
+    },
     // endereço desconhecido: volta para o início
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
   // ao trocar de tela, sobe para o topo; ao usar o "voltar", mantém a posição.
-  // Abrir/fechar um modal só muda a query (?ver=...), então a página fica onde está.
   scrollBehavior(to, from, posicaoSalva) {
     if (to.path === from.path) return false
     return posicaoSalva || { top: 0 }
   },
+})
+
+// Links antigos compartilhados pelo app usavam ?ver=filme:123. Migra silenciosamente para a página.
+router.beforeEach((to) => {
+  const ver = typeof to.query.ver === 'string' ? to.query.ver : ''
+  const [tipo, id] = ver.split(':')
+  if (!TIPOS[tipo] || !/^\d+$/.test(id)) return true
+
+  const query = { ...to.query }
+  delete query.ver
+  return { name: 'detalhes', params: { tipo, id }, query }
 })
 
 export default router
