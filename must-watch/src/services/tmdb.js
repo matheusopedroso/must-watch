@@ -173,6 +173,28 @@ async function notaImdb(imdbId) {
   ex.: primary_release_date.gte (filme) × first_air_date.gte (série).
 */
 const temporadasCache = new Map()
+const seriesResumoCache = new Map()
+
+/* Resumo leve para a área "Continuar assistindo": não busca elenco, provedores ou OMDb. */
+export async function resumoSerie(id) {
+  const chave = Number(id)
+  if (seriesResumoCache.has(chave)) return seriesResumoCache.get(chave)
+
+  const d = await tmdb(`tv/${chave}`)
+  const resumo = {
+    id: chave,
+    name: d.name || d.original_name || `Série ${chave}`,
+    poster_path: d.poster_path || null,
+    seasons: (d.seasons || []).map((s) => ({
+      season_number: Number(s.season_number),
+      episode_count: Number(s.episode_count || 0),
+      air_date: s.air_date || null,
+    })),
+  }
+  seriesResumoCache.set(chave, resumo)
+  return resumo
+}
+
 
 /* Episódios de uma temporada de série — carregados sob demanda para não pesar a página. */
 export async function episodiosDaTemporada(id, numero) {

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import GradeMidias from '@/components/GradeMidias.vue'
+import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
 import { useConfigStore } from '@/stores/config'
 import { useSessaoStore, FILTROS_CONTEUDO, FILTROS_RAPIDOS } from '@/stores/sessao'
 import { useUiStore } from '@/stores/ui'
@@ -133,6 +134,8 @@ const mensagemErro = computed(() => {
       </button>
     </div>
   </div>
+
+  <ContinuarAssistindo />
 
   <div v-if="!temChave()" class="estado">
     <h2>Falta a chave da API</h2>
