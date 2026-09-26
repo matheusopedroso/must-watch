@@ -92,6 +92,15 @@ export async function detalhes(tipo, id) {
     m.temporadas = d.number_of_seasons ?? null
     m.episodios = d.number_of_episodes ?? null
     m.emProducao = Boolean(d.in_production)
+    m.temporadasDetalhes = (d.seasons || [])
+      .filter((s) => Number(s.season_number) > 0)
+      .map((s) => ({
+        numero: s.season_number,
+        nome: s.name,
+        episodios: s.episode_count ?? 0,
+        estreia: s.air_date || null,
+        poster: s.poster_path || null,
+      }))
   }
   m.imdb = ehSerie ? (d.external_ids?.imdb_id ?? null) : (d.imdb_id ?? null)
   m.classificacao = ehSerie
@@ -163,6 +172,30 @@ async function notaImdb(imdbId) {
   Atenção: filmes e séries usam nomes de filtro diferentes no TMDB,
   ex.: primary_release_date.gte (filme) × first_air_date.gte (série).
 */
+const temporadasCache = new Map()
+
+/* Episódios de uma temporada de série — carregados sob demanda para não pesar a página. */
+export async function episodiosDaTemporada(id, numero) {
+  const chave = `${id}:${numero}`
+  if (temporadasCache.has(chave)) return temporadasCache.get(chave)
+
+  const d = await tmdb(`tv/${id}/season/${numero}`)
+  const episodios = (d.episodes || []).map((e) => ({
+    id: e.id,
+    numero: e.episode_number,
+    temporada: e.season_number,
+    nome: e.name || `Episódio ${e.episode_number}`,
+    sinopse: e.overview || '',
+    data: e.air_date || null,
+    imagem: e.still_path || null,
+    nota: e.vote_average ? Number(e.vote_average.toFixed(1)) : null,
+    duracao: e.runtime ?? null,
+  }))
+
+  temporadasCache.set(chave, episodios)
+  return episodios
+}
+
 export async function descobrir(tipo, params = {}) {
   const d = await tmdb(`discover/${TIPOS[tipo]}`, { include_adult: false, ...params })
   return {

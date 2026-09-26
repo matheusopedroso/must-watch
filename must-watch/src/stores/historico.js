@@ -12,6 +12,41 @@ export const useHistoricoStore = defineStore('historico', () => {
   */
   const itens = useLocalStorage('mustwatch:historico', [])
 
+  // Episódios são controlados separadamente do histórico de filmes/séries.
+  // A chave inclui a série + temporada + episódio para evitar colisões de IDs.
+  const episodiosVistos = useLocalStorage('mustwatch:episodios-vistos', {})
+
+  const chaveEpisodio = (serieChave, temporada, episodio) =>
+    `${serieChave}:s${temporada}e${episodio}`
+
+  const episodioVisto = (serieChave, temporada, episodio) =>
+    Boolean(episodiosVistos.value[chaveEpisodio(serieChave, temporada, episodio)])
+
+  function marcarEpisodio(serieChave, temporada, episodio) {
+    const chave = chaveEpisodio(serieChave, temporada, episodio)
+    episodiosVistos.value = {
+      ...episodiosVistos.value,
+      [chave]: Date.now(),
+    }
+  }
+
+  function desmarcarEpisodio(serieChave, temporada, episodio) {
+    const chave = chaveEpisodio(serieChave, temporada, episodio)
+    if (!episodiosVistos.value[chave]) return
+    const copia = { ...episodiosVistos.value }
+    delete copia[chave]
+    episodiosVistos.value = copia
+  }
+
+  function alternarEpisodio(serieChave, temporada, episodio) {
+    if (episodioVisto(serieChave, temporada, episodio)) {
+      desmarcarEpisodio(serieChave, temporada, episodio)
+      return false
+    }
+    marcarEpisodio(serieChave, temporada, episodio)
+    return true
+  }
+
   const porChave = computed(() => new Map(itens.value.map((i) => [i.chave, i])))
   const total = computed(() => itens.value.length)
 
@@ -81,5 +116,10 @@ export const useHistoricoStore = defineStore('historico', () => {
     generoFavorito,
     notaMedia,
     sequencia,
+    episodiosVistos,
+    episodioVisto,
+    marcarEpisodio,
+    desmarcarEpisodio,
+    alternarEpisodio,
   }
 })

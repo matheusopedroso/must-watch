@@ -5,7 +5,7 @@ import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 import BotaoLista from '@/components/BotaoLista.vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
-import { detalhes as buscarDetalhes, imagem } from '@/services/tmdb'
+import { detalhes as buscarDetalhes, episodiosDaTemporada, imagem } from '@/services/tmdb'
 import { TIPOS, formatarDuracao, plural } from '@/utils/midia'
 import { SIGNIFICADO_CLASSIFICACAO, iconeDescritor } from '@/utils/classificacao'
 import { useUiStore } from '@/stores/ui'
@@ -25,6 +25,10 @@ const erro = ref(false)
 const aba = ref('detalhes')
 const marcandoComo = ref(null)
 const trocando = ref('')
+const temporadaSelecionada = ref(null)
+const episodios = ref([])
+const carregandoEpisodios = ref(false)
+const erroEpisodios = ref(false)
 
 const tipo = computed(() => String(route.params.tipo || ''))
 const id = computed(() => Number(route.params.id))
@@ -40,14 +44,25 @@ watch(
 
     aba.value = 'detalhes'
     erro.value = false
+    temporadaSelecionada.value = null
+    episodios.value = []
+    erroEpisodios.value = false
     midia.value = ui.obter(c)
-    if (midia.value?.completo) return
+    if (midia.value?.completo) {
+      temporadaSelecionada.value = midia.value.tipo === 'serie'
+        ? (midia.value.temporadasDetalhes?.[0]?.numero ?? 1)
+        : null
+      return
+    }
 
     try {
       const completo = await buscarDetalhes(tipo.value, id.value)
       if (chave.value !== c) return
       completo.completo = true
       midia.value = completo
+      temporadaSelecionada.value = completo.tipo === 'serie'
+        ? (completo.temporadasDetalhes?.[0]?.numero ?? 1)
+        : null
       ui.lembrar(completo)
       listas.atualizarComDetalhes(completo)
     } catch {
@@ -94,6 +109,65 @@ const visto = computed(() => (midia.value ? historico.comoAssistiu(midia.value.c
 const notaPessoal = computed(
   () => historico.itens.find((i) => i.chave === midia.value?.chave)?.notaUsuario ?? null,
 )
+const temporadas = computed(() => midia.value?.temporadasDetalhes ?? [])
+const temporadaAtual = computed(() =>
+  temporadas.value.find((s) => s.numero === temporadaSelecionada.value) ?? null,
+)
+const episodiosVistos = computed(() =>
+  episodios.value.filter((e) =>
+    historico.episodioVisto(chave.value, temporadaSelecionada.value, e.numero),
+  ).length,
+)
+
+async function carregarEpisodios() {
+  if (midia.value?.tipo !== 'serie' || !midia.value?.id || !temporadaSelecionada.value) return
+
+  const alvo = `${midia.value.chave}:s${temporadaSelecionada.value}`
+  carregandoEpisodios.value = true
+  erroEpisodios.value = false
+
+  try {
+    const dados = await episodiosDaTemporada(midia.value.id, temporadaSelecionada.value)
+    if (`${midia.value?.chave}:s${temporadaSelecionada.value}` !== alvo) return
+    episodios.value = dados
+  } catch {
+    if (`${midia.value?.chave}:s${temporadaSelecionada.value}` === alvo) {
+      episodios.value = []
+      erroEpisodios.value = true
+    }
+  } finally {
+    if (`${midia.value?.chave}:s${temporadaSelecionada.value}` === alvo) {
+      carregandoEpisodios.value = false
+    }
+  }
+}
+
+watch(
+  [() => midia.value?.chave, temporadaSelecionada],
+  () => carregarEpisodios(),
+  { immediate: true },
+)
+
+function alternarEpisodio(episodio) {
+  if (!midia.value?.chave || !temporadaSelecionada.value) return
+  const marcado = historico.alternarEpisodio(
+    midia.value.chave,
+    temporadaSelecionada.value,
+    episodio.numero,
+  )
+  ui.avisar(marcado ? `Episódio ${episodio.numero} marcado como visto ✓` : `Episódio ${episodio.numero} desmarcado`)
+}
+
+function formatarDataEpisodio(data) {
+  if (!data) return ''
+  const partes = data.split('-')
+  if (partes.length !== 3) return data
+  return new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+}
 
 function voltar() {
   if (window.history.length > 1) router.back()
@@ -294,6 +368,83 @@ function confirmarNota(notaUsuario) {
                 </a>
               </aside>
             </div>
+
+            <section v-if="midia.tipo === 'serie'" class="episodios">
+              <div class="episodios-cabecalho">
+                <div>
+                  <div class="section-kicker">Episódios</div>
+                  <h2>{{ temporadaAtual?.nome || `Temporada ${temporadaSelecionada}` }}</h2>
+                </div>
+                <span v-if="temporadaAtual && episodios.length" class="progresso-episodios">
+                  {{ episodiosVistos }}/{{ episodios.length }} vistos
+                </span>
+              </div>
+
+              <div v-if="temporadas.length" class="temporadas-trilho" aria-label="Temporadas">
+                <button
+                  v-for="temporada in temporadas"
+                  :key="temporada.numero"
+                  class="temporada-btn"
+                  :class="{ ativa: temporadaSelecionada === temporada.numero }"
+                  @click="temporadaSelecionada = temporada.numero"
+                >
+                  Temporada {{ temporada.numero }}
+                  <small>{{ temporada.episodios }}</small>
+                </button>
+              </div>
+
+              <div v-if="carregandoEpisodios" class="episodios-lista">
+                <div v-for="n in 3" :key="n" class="episodio-item esqueleto episodio-esqueleto" aria-hidden="true"></div>
+              </div>
+              <div v-else-if="erroEpisodios" class="episodios-vazio">
+                Não foi possível carregar os episódios desta temporada.
+              </div>
+              <div v-else-if="episodios.length" class="episodios-lista">
+                <article v-for="episodio in episodios" :key="episodio.id || episodio.numero" class="episodio-item">
+                  <div class="episodio-capa">
+                    <img
+                      v-if="episodio.imagem"
+                      :src="imagem(episodio.imagem, 'm')"
+                      :alt="`${episodio.numero}. ${episodio.nome}`"
+                      loading="lazy"
+                    />
+                    <div v-else class="episodio-capa-vazia">E{{ episodio.numero }}</div>
+                    <span v-if="historico.episodioVisto(midia.chave, temporadaSelecionada, episodio.numero)" class="episodio-selo">✓ VISTO</span>
+                  </div>
+
+                  <div class="episodio-corpo">
+                    <div class="episodio-meta">
+                      <span>EP. {{ episodio.numero }}</span>
+                      <span v-if="episodio.data">{{ formatarDataEpisodio(episodio.data) }}</span>
+                      <span v-if="episodio.duracao">{{ episodio.duracao }} min</span>
+                    </div>
+                    <div class="episodio-titulo">
+                      <h3>{{ episodio.nome }}</h3>
+                      <button
+                        class="botao-redondo episodio-olho"
+                        :class="{ on: historico.episodioVisto(midia.chave, temporadaSelecionada, episodio.numero) }"
+                        :aria-label="historico.episodioVisto(midia.chave, temporadaSelecionada, episodio.numero) ? 'Desmarcar episódio como visto' : 'Marcar episódio como visto'"
+                        :title="historico.episodioVisto(midia.chave, temporadaSelecionada, episodio.numero) ? 'Desmarcar episódio como visto' : 'Marcar episódio como visto'"
+                        @click.stop="alternarEpisodio(episodio)"
+                      >
+                        <svg v-if="historico.episodioVisto(midia.chave, temporadaSelecionada, episodio.numero)" viewBox="0 0 24 24" aria-hidden="true">
+                          <path class="check" d="m5 12.5 4.5 4.5L19 7.5" />
+                        </svg>
+                        <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </button>
+                    </div>
+                    <p>{{ episodio.sinopse || 'Sinopse ainda não disponível.' }}</p>
+                    <div v-if="episodio.nota" class="episodio-acoes">
+                      <span class="episodio-nota">★ {{ episodio.nota }}</span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+              <p v-else class="episodios-vazio">Nenhum episódio disponível para esta temporada.</p>
+            </section>
 
             <div class="acoes-secundarias">
               <a class="btn btn-ouro" :href="linkImdb" target="_blank" rel="noopener">Ver no IMDb</a>
@@ -652,6 +803,207 @@ h1 {
 }
 .onde-assistir :deep(.provedores) { margin-bottom: 0; }
 .largura-total { width: 100%; justify-content: center; margin-top: 5px; }
+.episodios {
+  margin-top: 34px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(244, 237, 224, 0.09);
+}
+.episodios-cabecalho {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.episodios-cabecalho h2 {
+  margin: -2px 0 0;
+  color: var(--cream);
+  font-family: var(--display);
+  font-size: 1.65rem;
+  line-height: 1.05;
+}
+.progresso-episodios {
+  color: var(--teal);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.temporadas-trilho {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0 8px;
+  margin-bottom: 8px;
+}
+.temporadas-trilho::-webkit-scrollbar { display: none; }
+.temporada-btn {
+  flex: 0 0 auto;
+  border: 1px solid rgba(244, 237, 224, 0.14);
+  border-radius: 999px;
+  background: rgba(244, 237, 224, 0.03);
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 9px 13px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.temporada-btn small {
+  margin-left: 5px;
+  font-size: 9px;
+  opacity: 0.65;
+}
+.temporada-btn.ativa {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #231803;
+}
+.episodios-lista {
+  display: grid;
+  gap: 12px;
+}
+.episodio-item {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 237, 224, 0.08);
+  border-radius: 16px;
+  background: rgba(244, 237, 224, 0.025);
+}
+.episodio-capa {
+  position: relative;
+  min-height: 112px;
+  background: var(--ink-2);
+}
+.episodio-capa img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 112px;
+  object-fit: cover;
+}
+.episodio-capa-vazia {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 112px;
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 1.4rem;
+}
+.episodio-selo {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: var(--teal);
+  color: #0e1a18;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+.episodio-corpo {
+  padding: 14px 16px 14px 0;
+  text-align: left;
+}
+.episodio-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.episodio-corpo h3 {
+  margin: 7px 0 5px;
+  color: var(--cream);
+  font-family: var(--display);
+  font-size: 1.15rem;
+}
+.episodio-corpo p {
+  margin: 0;
+  color: rgba(246, 239, 221, 0.66);
+  font-size: 12.5px;
+  line-height: 1.62;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.episodio-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 7px 0 5px;
+}
+.episodio-titulo h3 {
+  margin: 0;
+  min-width: 0;
+}
+.episodio-olho {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.episodio-olho.on {
+  background: var(--teal);
+}
+.episodio-olho .check {
+  stroke: #0e1a18;
+  stroke-width: 2.6;
+}
+.episodio-acoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.episodio-nota {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 800;
+}
+.episodio-visto {
+  margin-left: auto;
+  background: none;
+  border: 1px solid rgba(111, 168, 160, 0.4);
+  color: var(--teal);
+  padding: 8px 12px;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+}
+.episodio-visto:hover {
+  border-color: var(--teal);
+  background: rgba(111, 168, 160, 0.07);
+}
+.episodio-visto.feito {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #0e1a18;
+}
+.episodio-esqueleto {
+  min-height: 132px;
+}
+.episodios-vazio {
+  margin: 12px 0 0;
+  padding: 18px;
+  border: 1px dashed rgba(244, 237, 224, 0.12);
+  border-radius: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: left;
+}
+
 .acoes-secundarias {
   display: flex;
   flex-wrap: wrap;
@@ -760,6 +1112,14 @@ h1 {
   .tags { justify-content: flex-start; }
   .acoes-secundarias { justify-content: flex-start; }
   .acoes-secundarias .btn-ouro { text-align: center; }
+  .episodios-cabecalho { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .episodio-item { grid-template-columns: 1fr; gap: 0; }
+  .episodio-capa { min-height: 170px; }
+  .episodio-capa img, .episodio-capa-vazia { min-height: 170px; }
+  .episodio-corpo { padding: 14px 15px 16px; }
+  .episodio-acoes { align-items: flex-start; flex-wrap: wrap; }
+  .episodio-visto { margin-left: 0; width: 100%; justify-content: center; text-align: center; }
+  .episodio-visto { display: inline-flex; align-items: center; justify-content: center; }
   .elenco { grid-template-columns: 1fr; }
 }
 
