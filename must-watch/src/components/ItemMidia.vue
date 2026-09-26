@@ -1,6 +1,7 @@
 <script setup>
 /* Linha de uma lista (Listas, Quero ver, Assistidos): pôster pequeno, título e informações */
 import { computed } from 'vue'
+import BotaoVisto from './BotaoVisto.vue'
 import { imagem } from '@/services/tmdb'
 import { midiaDeEntrada } from '@/utils/midia'
 import { useUiStore } from '@/stores/ui'
@@ -8,10 +9,12 @@ import { useUiStore } from '@/stores/ui'
 const props = defineProps({
   item: { type: Object, required: true }, // entrada salva (formato de entradaDe)
   removivel: { type: Boolean, default: true },
+  mostrarVisto: { type: Boolean, default: true }, // em Assistidos não faz sentido (todos já são vistos)
 })
 const emit = defineEmits(['remover'])
 const ui = useUiStore()
 
+const midia = computed(() => midiaDeEntrada(props.item))
 const detalhes = computed(() =>
   [props.item.ano, props.item.tipo === 'serie' ? 'Série' : 'Filme', props.item.genero].filter(
     Boolean,
@@ -20,7 +23,7 @@ const detalhes = computed(() =>
 </script>
 
 <template>
-  <article class="item" @click="ui.abrirDetalhes(midiaDeEntrada(item))">
+  <article class="item" @click="ui.abrirDetalhes(midia)">
     <img v-if="item.poster" :src="imagem(item.poster, 'm')" alt="" loading="lazy" />
     <div v-else class="sem-poster"></div>
 
@@ -34,15 +37,18 @@ const detalhes = computed(() =>
       <div class="extra"><slot /></div>
     </div>
 
-    <button
-      v-if="removivel"
-      class="remover"
-      aria-label="Remover"
-      title="Remover"
-      @click.stop="emit('remover')"
-    >
-      ×
-    </button>
+    <div v-if="mostrarVisto || removivel" class="lado">
+      <BotaoVisto v-if="mostrarVisto" :midia="midia" />
+      <button
+        v-if="removivel"
+        class="remover"
+        aria-label="Remover"
+        title="Remover"
+        @click.stop="emit('remover')"
+      >
+        ×
+      </button>
+    </div>
   </article>
 </template>
 
@@ -105,6 +111,13 @@ h3 {
 }
 .extra:empty {
   display: none;
+}
+.lado {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 .remover {
   flex: 0 0 auto;

@@ -4,15 +4,21 @@ import { ref, watch } from 'vue'
 const props = defineProps({
   aberto: { type: Boolean, default: false },
   titulo: { type: String, default: '' },
+  escolherQuando: { type: Boolean, default: false }, // mostra "Assisti hoje / Já tinha visto"
 })
-const emit = defineEmits(['confirmar', 'fechar']) // confirmar(nota de 1 a 5, ou null = sem nota)
+// confirmar(nota de 1 a 5 ou null = sem nota, quando: 'hoje' | 'antes')
+const emit = defineEmits(['confirmar', 'fechar'])
 
 const escolhida = ref(0)
 const destaque = ref(0) // estrela sob o mouse
+const quando = ref('hoje')
 watch(
   () => props.aberto,
   (v) => {
-    if (v) escolhida.value = destaque.value = 0
+    if (v) {
+      escolhida.value = destaque.value = 0
+      quando.value = 'hoje'
+    }
   },
 )
 </script>
@@ -22,6 +28,14 @@ watch(
     <Transition name="nota">
       <div v-if="aberto" class="fundo" @click.self="emit('fechar')">
         <div class="cartao">
+          <div v-if="escolherQuando" class="quando">
+            <button :class="{ ativo: quando === 'hoje' }" @click="quando = 'hoje'">
+              Assisti hoje
+            </button>
+            <button :class="{ ativo: quando === 'antes' }" @click="quando = 'antes'">
+              Já tinha visto
+            </button>
+          </div>
           <p class="pergunta">Que nota você dá pra “{{ titulo }}”?</p>
           <div class="estrelas" @mouseleave="destaque = 0">
             <button
@@ -37,10 +51,16 @@ watch(
             </button>
           </div>
           <p class="escolha">{{ escolhida ? `${escolhida} de 5 estrelas` : '\u00A0' }}</p>
-          <button class="confirmar" :disabled="!escolhida" @click="emit('confirmar', escolhida)">
+          <button
+            class="confirmar"
+            :disabled="!escolhida"
+            @click="emit('confirmar', escolhida, quando)"
+          >
             Confirmar nota
           </button>
-          <button class="pular" @click="emit('confirmar', null)">Só marcar, sem nota</button>
+          <button class="pular" @click="emit('confirmar', null, quando)">
+            Só marcar, sem nota
+          </button>
         </div>
       </div>
     </Transition>
@@ -69,6 +89,32 @@ watch(
   padding: 28px 24px;
   text-align: center;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.quando {
+  display: flex;
+  gap: 4px;
+  background: rgba(244, 237, 224, 0.05);
+  border-radius: 999px;
+  padding: 4px;
+  margin-bottom: 20px;
+}
+.quando button {
+  flex: 1;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 9px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.quando button.ativo {
+  background: var(--gold);
+  color: #231803;
 }
 .pergunta {
   font-family: var(--display);

@@ -4,6 +4,7 @@ import TabBar from '@/components/TabBar.vue'
 import ModalDetalhes from '@/components/ModalDetalhes.vue'
 import ModalListas from '@/components/ModalListas.vue'
 import AvisoToast from '@/components/AvisoToast.vue'
+import MarcarVisto from '@/components/MarcarVisto.vue'
 </script>
 
 <template>
@@ -24,5 +25,6 @@ import AvisoToast from '@/components/AvisoToast.vue'
   <!-- modais e avisos globais: abrem de qualquer tela -->
   <ModalDetalhes />
   <ModalListas />
+  <MarcarVisto />
   <AvisoToast />
 </template>

@@ -64,6 +64,16 @@ export const useUiStore = defineStore('ui', () => {
     abrirNaUrl('salvar', midia ? midia.chave : 'nova')
   }
 
+  /* ── marcar como visto direto do pôster (abre a avaliação por cima de tudo) ── */
+  const midiaParaMarcar = ref(null)
+  function abrirMarcarVisto(midia) {
+    lembrar(midia)
+    midiaParaMarcar.value = midia
+  }
+  function fecharMarcarVisto() {
+    midiaParaMarcar.value = null
+  }
+
   /* ── aviso rápido ── */
   const aviso = ref('')
   const avisoVisivel = ref(false)
@@ -82,6 +92,9 @@ export const useUiStore = defineStore('ui', () => {
     trocarDetalhes,
     abrirSalvar,
     fechar,
+    midiaParaMarcar,
+    abrirMarcarVisto,
+    fecharMarcarVisto,
     aviso,
     avisoVisivel,
     avisar,

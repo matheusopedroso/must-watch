@@ -80,6 +80,7 @@ function remover(item) {
         v-for="item in itensVisiveis"
         :key="item.chave"
         :item="item"
+        :mostrar-visto="false"
         @remover="remover(item)"
       >
         <span :class="item.visto === 'hoje' ? 'pelo-app' : 'antes'">

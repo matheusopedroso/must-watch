@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import BotaoQueroVer from './BotaoQueroVer.vue'
 import BotaoLista from './BotaoLista.vue'
+import BotaoVisto from './BotaoVisto.vue'
 import { imagem } from '@/services/tmdb'
 import { useUiStore } from '@/stores/ui'
 
@@ -31,6 +32,7 @@ const nota = computed(() =>
         <span v-if="midia.tipo === 'serie'" class="selo serie">Série</span>
         <span v-if="nota" class="selo nota">★ {{ nota }}</span>
       </div>
+      <BotaoVisto :midia="midia" class="canto-inf-esq" />
       <BotaoLista :midia="midia" class="canto-inf" />
     </div>
     <h3 class="titulo">{{ midia.titulo }}</h3>
@@ -83,6 +85,11 @@ const nota = computed(() =>
 .canto-sup {
   position: absolute;
   top: 7px;
+  left: 7px;
+}
+.canto-inf-esq {
+  position: absolute;
+  bottom: 7px;
   left: 7px;
 }
 .canto-inf {
