@@ -5,7 +5,7 @@ import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import ItemMidia from '@/components/ItemMidia.vue'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
-import { plural, tempoRelativo, resumoTipos } from '@/utils/midia'
+import { plural, tempoRelativo } from '@/utils/midia'
 
 const historico = useHistoricoStore()
 const ui = useUiStore()
@@ -22,9 +22,28 @@ const itensVisiveis = computed(() =>
     ? historico.itens
     : historico.itens.filter((i) => i.tipo === filtro.value),
 )
-/* só mostra os chips quando há filmes E séries no histórico */
-const temOsDoisTipos = computed(() => resumoTipos(historico.itens).includes('·'))
 
+const vazioDoFiltro = computed(() => {
+  if (filtro.value === 'filme') {
+    return {
+      emoji: '🎬',
+      titulo: 'Nenhum filme assistido',
+      texto: 'Os filmes que você marcar como assistidos aparecerão aqui.',
+    }
+  }
+  if (filtro.value === 'serie') {
+    return {
+      emoji: '📺',
+      titulo: 'Nenhuma série assistida',
+      texto: 'Ao marcar um episódio como visto, a série aparecerá aqui automaticamente.',
+    }
+  }
+  return {
+    emoji: '🎞️',
+    titulo: 'Nada por aqui',
+    texto: 'Abra um filme ou série e marque como assistido para ele aparecer nesta lista.',
+  }
+})
 const subtitulo = computed(() => {
   if (!historico.total) return 'nada ainda'
   const pelaApp = historico.itens.filter((i) => i.visto === 'hoje').length
@@ -63,7 +82,7 @@ function remover(item) {
       </div>
     </div>
 
-    <div v-if="temOsDoisTipos" class="filtros">
+    <div class="filtros">
       <button
         v-for="f in FILTROS"
         :key="f.id"
@@ -75,7 +94,7 @@ function remover(item) {
       </button>
     </div>
 
-    <div class="itens">
+    <div v-if="itensVisiveis.length" class="itens">
       <ItemMidia
         v-for="item in itensVisiveis"
         :key="item.chave"
@@ -90,8 +109,18 @@ function remover(item) {
               : 'visto anteriormente'
           }}
         </span>
+        <span v-if="item.tipo === 'serie' && historico.episodiosDaSerie(item.chave)" class="progresso-serie">
+          {{ historico.episodiosDaSerie(item.chave) }}
+          {{ historico.episodiosDaSerie(item.chave) === 1 ? 'episódio visto' : 'episódios vistos' }}
+        </span>
         <span v-if="item.notaUsuario" class="minha-nota">{{ estrelas(item.notaUsuario) }}</span>
       </ItemMidia>
+    </div>
+
+    <div v-else class="estado estado-filtro-vazio">
+      <div class="emoji">{{ vazioDoFiltro.emoji }}</div>
+      <h2>{{ vazioDoFiltro.titulo }}</h2>
+      <p>{{ vazioDoFiltro.texto }}</p>
     </div>
   </template>
 
@@ -185,5 +214,8 @@ function remover(item) {
 }
 .ir-busca {
   margin-top: 20px;
+}
+.estado-filtro-vazio {
+  padding-top: 36px;
 }
 </style>

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch, nextTick } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 import BotaoLista from '@/components/BotaoLista.vue'
@@ -47,16 +47,11 @@ watch(
     temporadaSelecionada.value = null
     episodios.value = []
     erroEpisodios.value = false
-    const temporadaDaRota = Number(route.query.temporada)
-    const escolherTemporadaInicial = (m) => {
-      if (m?.tipo !== 'serie') return null
-      const disponivel = m.temporadasDetalhes?.some((s) => s.numero === temporadaDaRota)
-      return disponivel ? temporadaDaRota : (m.temporadasDetalhes?.[0]?.numero ?? 1)
-    }
-
     midia.value = ui.obter(c)
     if (midia.value?.completo) {
-      temporadaSelecionada.value = escolherTemporadaInicial(midia.value)
+      temporadaSelecionada.value = midia.value.tipo === 'serie'
+        ? (midia.value.temporadasDetalhes?.[0]?.numero ?? 1)
+        : null
       return
     }
 
@@ -65,7 +60,9 @@ watch(
       if (chave.value !== c) return
       completo.completo = true
       midia.value = completo
-      temporadaSelecionada.value = escolherTemporadaInicial(completo)
+      temporadaSelecionada.value = completo.tipo === 'serie'
+        ? (completo.temporadasDetalhes?.[0]?.numero ?? 1)
+        : null
       ui.lembrar(completo)
       listas.atualizarComDetalhes(completo)
     } catch {
@@ -151,23 +148,13 @@ watch(
   { immediate: true },
 )
 
-watch(
-  [episodios, () => route.query.episodio, temporadaSelecionada],
-  async ([lista, episodio, temporada]) => {
-    if (!lista.length || !episodio || !temporada) return
-    await nextTick()
-    const alvo = document.querySelector(`[data-episodio="${Number(episodio)}"]`)
-    alvo?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  },
-  { flush: 'post' },
-)
-
 function alternarEpisodio(episodio) {
   if (!midia.value?.chave || !temporadaSelecionada.value) return
   const marcado = historico.alternarEpisodio(
     midia.value.chave,
     temporadaSelecionada.value,
     episodio.numero,
+    midia.value,
   )
   ui.avisar(marcado ? `Episódio ${episodio.numero} marcado como visto ✓` : `Episódio ${episodio.numero} desmarcado`)
 }
@@ -414,7 +401,7 @@ function confirmarNota(notaUsuario) {
                 Não foi possível carregar os episódios desta temporada.
               </div>
               <div v-else-if="episodios.length" class="episodios-lista">
-                <article v-for="episodio in episodios" :key="episodio.id || episodio.numero" :data-episodio="episodio.numero" class="episodio-item" :class="{ destaque: Number(route.query.episodio) === episodio.numero }">
+                <article v-for="episodio in episodios" :key="episodio.id || episodio.numero" class="episodio-item">
                   <div class="episodio-capa">
                     <img
                       v-if="episodio.imagem"
@@ -880,10 +867,6 @@ h1 {
 .episodios-lista {
   display: grid;
   gap: 12px;
-}
-.episodio-item.destaque {
-  border-color: rgba(232, 184, 75, 0.5);
-  box-shadow: 0 0 0 1px rgba(232, 184, 75, 0.14), 0 14px 32px rgba(232, 184, 75, 0.08);
 }
 .episodio-item {
   display: grid;

@@ -1,9 +1,16 @@
 <script setup>
-import { RouterView } from 'vue-router'
+import { defineAsyncComponent } from 'vue'
+import { RouterView, useRoute } from 'vue-router'
 import TabBar from '@/components/TabBar.vue'
-import ModalListas from '@/components/ModalListas.vue'
 import AvisoToast from '@/components/AvisoToast.vue'
-import MarcarVisto from '@/components/MarcarVisto.vue'
+import { useUiStore } from '@/stores/ui'
+
+const route = useRoute()
+const ui = useUiStore()
+
+// Modais pesados só entram no bundle quando o usuário realmente os abre.
+const ModalListas = defineAsyncComponent(() => import('@/components/ModalListas.vue'))
+const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.vue'))
 </script>
 
 <template>
@@ -11,7 +18,6 @@ import MarcarVisto from '@/components/MarcarVisto.vue'
   <div class="grain" aria-hidden="true"></div>
 
   <main class="wrap">
-    <!-- KeepAlive: a Busca não perde o que foi digitado ao trocar de aba e voltar -->
     <RouterView v-slot="{ Component }">
       <KeepAlive include="BuscaView">
         <component :is="Component" />
@@ -21,8 +27,8 @@ import MarcarVisto from '@/components/MarcarVisto.vue'
 
   <TabBar />
 
-  <!-- modais e avisos globais: listas, assistidos e feedback -->
-  <ModalListas />
-  <MarcarVisto />
+  <!-- Carregados somente quando o estado correspondente existe. -->
+  <ModalListas v-if="typeof route.query.salvar === 'string'" />
+  <MarcarVisto v-if="ui.midiaParaMarcar" />
   <AvisoToast />
 </template>
