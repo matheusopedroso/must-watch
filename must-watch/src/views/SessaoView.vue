@@ -2,7 +2,7 @@
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import GradeMidias from '@/components/GradeMidias.vue'
 import { useConfigStore } from '@/stores/config'
-import { useSessaoStore, FILTROS_RAPIDOS } from '@/stores/sessao'
+import { useSessaoStore, FILTROS_CONTEUDO, FILTROS_RAPIDOS } from '@/stores/sessao'
 import { useUiStore } from '@/stores/ui'
 import { temChave } from '@/services/tmdb'
 import { chaveData } from '@/utils/midia'
@@ -30,10 +30,11 @@ const dataExtenso = computed(() =>
   }),
 )
 
-/* mudou dia, gênero, chip ou filtro dos Ajustes: sorteia de novo */
+/* mudou dia, tipo, gênero, chip ou filtro dos Ajustes: sorteia de novo */
 watch(
   () => [
     sessao.diaSelecionado,
+    sessao.tipoConteudo,
     sessao.filtroRapido,
     dia.value?.genero,
     JSON.stringify(config.filtros),
@@ -104,6 +105,21 @@ const mensagemErro = computed(() => {
     </button>
   </header>
 
+  <div class="tipo-trilho">
+    <nav class="tipos-conteudo" aria-label="Tipo de conteúdo">
+      <button
+        v-for="tipo in FILTROS_CONTEUDO"
+        :key="tipo.id"
+        class="tipo-conteudo"
+        :class="{ ativo: sessao.tipoConteudo === tipo.id }"
+        :aria-pressed="sessao.tipoConteudo === tipo.id"
+        @click="sessao.tipoConteudo = tipo.id"
+      >
+        {{ tipo.rotulo }}
+      </button>
+    </nav>
+  </div>
+
   <div class="chips-trilho">
     <div class="chips">
       <button
@@ -153,7 +169,7 @@ const mensagemErro = computed(() => {
       Decide por mim
     </button>
     <button class="sortear" :disabled="sessao.estado === 'carregando'" @click="sessao.sortear()">
-      Sortear 4 novos filmes
+      Sortear 4 novos títulos
     </button>
     <p class="credito">
       Dados de <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>
@@ -266,6 +282,46 @@ h1 em {
   border-color: var(--gold);
   color: var(--gold);
 }
+.tipo-trilho {
+  display: flex;
+  justify-content: center;
+  margin: 0 20px 14px;
+}
+.tipos-conteudo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid rgba(244, 237, 224, 0.12);
+  border-radius: 999px;
+  background: rgba(244, 237, 224, 0.025);
+}
+.tipo-conteudo {
+  min-width: 86px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  padding: 9px 16px;
+  font-family: var(--ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 0.18s,
+    background 0.18s,
+    box-shadow 0.18s;
+}
+.tipo-conteudo:hover {
+  color: var(--cream);
+}
+.tipo-conteudo.ativo {
+  color: #231803;
+  background: var(--gold);
+  box-shadow: 0 6px 18px rgba(232, 184, 75, 0.2);
+}
 .chips-trilho {
   overflow-x: auto;
   scrollbar-width: none;
@@ -363,5 +419,16 @@ h1 em {
 }
 .credito a {
   color: inherit;
+}
+
+@media (max-width: 520px) {
+  .tipos-conteudo {
+    width: min(100%, 360px);
+  }
+  .tipo-conteudo {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 12px;
+  }
 }
 </style>
