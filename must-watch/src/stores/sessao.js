@@ -3,7 +3,8 @@
   Agora a sessão pode trabalhar com filmes, séries ou os dois juntos.
 */
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { useLocalStorage } from '@vueuse/core'
 import { descobrir } from '@/services/tmdb'
 import { useConfigStore } from './config'
 import { useHistoricoStore } from './historico'
@@ -51,6 +52,33 @@ const GENEROS_TV = {
   10752: 10768, // Guerra -> War & Politics
 }
 
+/* Filtros extras (botão de filtro ao lado dos chips) */
+export const ANO_INICIAL = 1900
+/*
+  Classificação etária pelo sistema americano: é o que tem mais títulos
+  classificados no TMDB. Filmes (MPA) e séries (TV Parental Guidelines) usam
+  códigos diferentes, então cada faixa aponta para os dois.
+*/
+export const CLASSIFICACOES_ETARIAS = [
+  { id: 'livre', rotulo: 'G', idade: 'Livre', filme: ['G'], serie: ['TV-Y', 'TV-Y7', 'TV-G'] },
+  { id: 'pg', rotulo: 'PG', idade: '10+', filme: ['PG'], serie: ['TV-PG'] },
+  { id: 'pg13', rotulo: 'PG-13', idade: '13+', filme: ['PG-13'], serie: ['TV-14'] },
+  { id: 'r', rotulo: 'R', idade: '17+', filme: ['R'], serie: ['TV-MA'] },
+  { id: 'nc17', rotulo: 'NC-17', idade: '18+', filme: ['NC-17'], serie: ['TV-MA'] },
+]
+const CLASSIFICACAO_POR_ID = new Map(CLASSIFICACOES_ETARIAS.map((c) => [c.id, c]))
+/* ignora valores antigos (a versão anterior usava a classificação brasileira) */
+export const classificacoesValidas = (lista) => (lista || []).filter((id) => CLASSIFICACAO_POR_ID.has(id))
+export const EXTRAS_PADRAO = {
+  anoMin: ANO_INICIAL,
+  anoMax: anoAtual,
+  notaMin: 0,
+  notaMax: 10,
+  generos: [], // ids de gênero de filme (CATALOGO_GENEROS); vazio = gênero do dia
+  classificacoes: [], // ids de CLASSIFICACOES_ETARIAS; vazio = qualquer
+}
+export const extrasPadrao = () => ({ ...EXTRAS_PADRAO, generos: [], classificacoes: [] })
+
 function embaralhar(lista) {
   const l = [...lista]
   for (let i = l.length - 1; i > 0; i--) {
@@ -79,27 +107,84 @@ export const useSessaoStore = defineStore('sessao', () => {
   const midias = ref([])
   const estado = ref('carregando') // 'carregando' | 'pronto' | 'erro'
   let chaveAtual = '' // identifica o sorteio atual (tipo + dia + gênero + filtros)
+
+  /* ── filtros extras: ficam salvos neste aparelho ── */
+  const filtrosExtras = useLocalStorage('mustwatch:filtros-extras', extrasPadrao(), { mergeDefaults: true })
+  const anoAlterado = (e) => e.anoMin > ANO_INICIAL || e.anoMax < anoAtual
+  const notaAlterada = (e) => e.notaMin > 0 || e.notaMax < 10
+  /* quantas categorias de filtro extra estão em uso (número no botão) */
+  const extrasAtivos = computed(() => {
+    const e = filtrosExtras.value
+    return [anoAlterado(e), notaAlterada(e), e.generos.length > 0, classificacoesValidas(e.classificacoes).length > 0].filter(
+      Boolean,
+    ).length
+  })
+  function aplicarExtras(novos) {
+    filtrosExtras.value = {
+      ...extrasPadrao(),
+      ...novos,
+      generos: [...novos.generos],
+      classificacoes: classificacoesValidas(novos.classificacoes),
+    }
+  }
+  function limparExtras() {
+    filtrosExtras.value = extrasPadrao()
+  }
   let token = 0
 
   /* parâmetros do TMDB a partir do gênero, dos Ajustes e do chip escolhido */
   function parametros(generoId, tipo) {
     const f = config.filtros
+    const e = filtrosExtras.value
+
+    // Gêneros marcados no filtro substituem o gênero do dia (qualquer um deles serve)
+    const generos = e.generos.length
+      ? [...new Set(e.generos.map((g) => generoPara(tipo, g)).filter(Boolean))].join('|')
+      : generoPara(tipo, generoId)
+
     const p = {
-      with_genres: generoPara(tipo, generoId),
+      with_genres: generos,
       sort_by: 'vote_average.desc',
       'vote_average.gte': NOTA_MINIMA,
       'vote_count.gte': VOTOS_MINIMOS,
     }
+    // Quando dois filtros mexem no mesmo limite, vale o mais restritivo
+    const piso = (campo, valor) => {
+      p[campo] = p[campo] == null ? valor : (valor > p[campo] ? valor : p[campo])
+    }
+    const teto = (campo, valor) => {
+      p[campo] = p[campo] == null ? valor : (valor < p[campo] ? valor : p[campo])
+    }
 
-    if (f.anoMin && f.anoMin > 1900) p[campoData(tipo, 'gte')] = `${f.anoMin}-01-01`
+    // Ano: a faixa do filtro, se foi mexida; senão, o ano mínimo dos Ajustes
+    if (anoAlterado(e)) {
+      if (e.anoMin > ANO_INICIAL) piso(campoData(tipo, 'gte'), `${e.anoMin}-01-01`)
+      if (e.anoMax < anoAtual) teto(campoData(tipo, 'lte'), `${e.anoMax}-12-31`)
+    } else if (f.anoMin && f.anoMin > 1900) {
+      p[campoData(tipo, 'gte')] = `${f.anoMin}-01-01`
+    }
     if (f.duracaoMax && f.duracaoMax < 240) p['with_runtime.lte'] = f.duracaoMax
 
+    // Nota: a faixa do filtro substitui a nota mínima padrão
+    if (notaAlterada(e)) {
+      p['vote_average.gte'] = e.notaMin
+      if (e.notaMax < 10) p['vote_average.lte'] = e.notaMax
+    }
+
+    // Classificação etária americana (qualquer uma das marcadas), com os códigos do tipo certo
+    const faixas = classificacoesValidas(e.classificacoes)
+    if (faixas.length) {
+      const codigos = [...new Set(faixas.flatMap((id) => CLASSIFICACAO_POR_ID.get(id)[tipo === 'serie' ? 'serie' : 'filme']))]
+      p.certification_country = 'US'
+      p.certification = codigos.join('|')
+    }
+
     if (filtroRapido.value === 'notas') {
-      p['vote_average.gte'] = 7.5
+      piso('vote_average.gte', 7.5)
       p['vote_count.gte'] = 600
     }
-    if (filtroRapido.value === 'classicos') p[campoData(tipo, 'lte')] = '1999-12-31'
-    if (filtroRapido.value === 'novos') p[campoData(tipo, 'gte')] = `${anoAtual - 2}-01-01`
+    if (filtroRapido.value === 'classicos') teto(campoData(tipo, 'lte'), '1999-12-31')
+    if (filtroRapido.value === 'novos') piso(campoData(tipo, 'gte'), `${anoAtual - 2}-01-01`)
 
     if (f.streamingAtivo && f.streamingSelecionados.length) {
       Object.assign(p, {
@@ -227,6 +312,10 @@ export const useSessaoStore = defineStore('sessao', () => {
   return {
     diaSelecionado,
     tipoConteudo,
+    filtrosExtras,
+    extrasAtivos,
+    aplicarExtras,
+    limparExtras,
     filtroRapido,
     midias,
     estado,

@@ -4,6 +4,7 @@ import GradeMidias from '@/components/GradeMidias.vue'
 import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
 import ModalStreamings from '@/components/ModalStreamings.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
+import ModalFiltros from '@/components/ModalFiltros.vue'
 import { useConfigStore } from '@/stores/config'
 import { useSessaoStore, FILTROS_CONTEUDO, FILTROS_RAPIDOS } from '@/stores/sessao'
 import { useUiStore } from '@/stores/ui'
@@ -43,6 +44,7 @@ watch(
     sessao.filtroRapido,
     dia.value?.genero,
     JSON.stringify(config.filtros),
+    JSON.stringify(sessao.filtrosExtras),
   ],
   () => sessao.garantirSorteio(),
 )
@@ -76,10 +78,12 @@ function decidir() {
 
 /* ── Meus streamings (botão ao lado da aba de tipo) ── */
 const streamingsAberto = ref(false)
+const filtrosAberto = ref(false)
 
 const mensagemErro = computed(() => {
   const dicas = []
   if (sessao.filtroRapido !== 'sugestao') dicas.push('Tente outro filtro acima.')
+  if (sessao.extrasAtivos) dicas.push('Seus filtros extras podem estar restritivos demais.')
   if (config.filtros.streamingAtivo && config.filtros.streamingSelecionados.length)
     dicas.push('Seu filtro de streamings pode estar restritivo demais para esse gênero.')
   if (config.filtros.anoMin > 1930 || config.filtros.duracaoMax < 240)
@@ -140,6 +144,17 @@ const mensagemErro = computed(() => {
       >
         {{ f.rotulo }}
       </button>
+      <!-- filtros extras: depois dos chips, com a quantidade aplicada -->
+      <button
+        class="chip botao-filtros"
+        :class="{ ativo: sessao.extrasAtivos }"
+        :aria-label="sessao.extrasAtivos ? `Filtros: ${sessao.extrasAtivos} aplicados` : 'Filtros'"
+        @click="filtrosAberto = true"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+        Filtros
+        <span v-if="sessao.extrasAtivos" class="filtros-total">{{ sessao.extrasAtivos }}</span>
+      </button>
     </div>
   </div>
 
@@ -189,6 +204,7 @@ const mensagemErro = computed(() => {
   </footer>
 
   <ModalStreamings :aberto="streamingsAberto" @fechar="streamingsAberto = false" />
+  <ModalFiltros :aberto="filtrosAberto" @fechar="filtrosAberto = false" />
 </template>
 
 <style scoped>
@@ -345,6 +361,32 @@ h1 em {
   color: #231803;
   background: var(--gold);
   box-shadow: 0 6px 18px rgba(232, 184, 75, 0.2);
+}
+.botao-filtros {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.botao-filtros svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+/* quantidade de filtros aplicados, dentro do botão */
+.filtros-total {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  background: #231803;
+  color: var(--gold);
+  font-size: 10.5px;
+  font-weight: 800;
 }
 .chips-trilho {
   overflow-x: auto;
