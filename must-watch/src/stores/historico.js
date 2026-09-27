@@ -136,6 +136,18 @@ export const useHistoricoStore = defineStore('historico', () => {
     }
   }
 
+  /* guarda o pôster buscado no TMDB (itens vindos do Trakt chegam sem imagem) */
+  function completarPoster(chave, poster) {
+    if (!chave || !poster) return
+    let alterado = null
+    itens.value = itens.value.map((item) => {
+      if (item.chave !== chave || item.poster) return item
+      alterado = { ...item, poster }
+      return alterado
+    })
+    if (alterado) void persistirHistorico(alterado)
+  }
+
   async function persistirEpisodio(chave, quando) {
     const uid = await garantirUsuarioFirebase()
     if (!uid) return
@@ -443,6 +455,7 @@ export const useHistoricoStore = defineStore('historico', () => {
     desmarcarEpisodio,
     alternarEpisodio,
     alternarTemporada,
+    completarPoster,
     inicializarFirebase,
     recarregarFirebase,
     resetarSessaoFirebase: () => {

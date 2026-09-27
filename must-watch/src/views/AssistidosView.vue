@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import ItemMidia from '@/components/ItemMidia.vue'
@@ -16,6 +16,11 @@ const FILTROS = [
   { id: 'serie', rotulo: 'Séries' },
 ]
 const filtro = ref('todos')
+
+/* mostra de 6 em 6; o botão "Carregar mais" libera os próximos */
+const POR_PAGINA = 6
+const quantidadeVisivel = ref(POR_PAGINA)
+watch(filtro, () => (quantidadeVisivel.value = POR_PAGINA)) // trocou o filtro: volta para os 6 primeiros
 
 const itensVisiveis = computed(() =>
   filtro.value === 'todos'
@@ -96,11 +101,12 @@ function remover(item) {
 
     <div v-if="itensVisiveis.length" class="itens">
       <ItemMidia
-        v-for="item in itensVisiveis"
+        v-for="item in itensVisiveis.slice(0, quantidadeVisivel)"
         :key="item.chave"
         :item="item"
         :mostrar-visto="false"
         @remover="remover(item)"
+        @poster="historico.completarPoster(item.chave, $event)"
       >
         <span :class="item.visto === 'hoje' ? 'pelo-app' : 'antes'">
           {{
@@ -123,7 +129,13 @@ function remover(item) {
       </ItemMidia>
     </div>
 
-    <div v-else class="estado estado-filtro-vazio">
+    <div v-if="itensVisiveis.length > quantidadeVisivel" class="carregar-mais-wrap">
+      <button class="btn btn-contorno-claro carregar-mais" type="button" @click="quantidadeVisivel += POR_PAGINA">
+        Carregar mais ({{ Math.min(POR_PAGINA, itensVisiveis.length - quantidadeVisivel) }})
+      </button>
+    </div>
+
+    <div v-if="!itensVisiveis.length" class="estado estado-filtro-vazio">
       <div class="emoji">{{ vazioDoFiltro.emoji }}</div>
       <h2>{{ vazioDoFiltro.titulo }}</h2>
       <p>{{ vazioDoFiltro.texto }}</p>
@@ -229,5 +241,13 @@ function remover(item) {
 }
 .estado-filtro-vazio {
   padding-top: 36px;
+}
+.carregar-mais-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+.carregar-mais {
+  min-width: 170px;
 }
 </style>

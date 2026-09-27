@@ -1,6 +1,27 @@
+<script>
+/* cache compartilhado por todas as linhas: cada título é buscado no TMDB uma vez só */
+import { resumoSerie as resumoSerieCache, tmdb as tmdbCache } from '@/services/tmdb'
+const postersCache = new Map()
+function posterDoTmdb(tipo, id) {
+  const chave = `${tipo}:${id}`
+  if (!postersCache.has(chave)) {
+    const busca = (tipo === 'serie'
+      ? resumoSerieCache(id).then((s) => s?.poster_path || null)
+      : tmdbCache(`movie/${id}`).then((d) => d?.poster_path || null)
+    ).catch(() => {
+      postersCache.delete(chave) // falhou: deixa tentar de novo depois
+      return null
+    })
+    postersCache.set(chave, busca)
+  }
+  return postersCache.get(chave)
+}
+</script>
+
 <script setup>
 /* Linha de uma lista (Listas, Quero ver, Assistidos): pôster pequeno, título e informações */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { useIntersectionObserver } from '@vueuse/core'
 import BotaoVisto from './BotaoVisto.vue'
 import { imagem } from '@/services/tmdb'
 import { midiaDeEntrada } from '@/utils/midia'
@@ -11,10 +32,38 @@ const props = defineProps({
   removivel: { type: Boolean, default: true },
   mostrarVisto: { type: Boolean, default: true }, // em Assistidos não faz sentido (todos já são vistos)
 })
-const emit = defineEmits(['remover'])
+const emit = defineEmits(['remover', 'poster'])
 const ui = useUiStore()
 
-const midia = computed(() => midiaDeEntrada(props.item))
+/*
+  Itens sem pôster (ex.: importados do Trakt) buscam a imagem no TMDB só quando
+  a linha aparece na tela — assim a lista não dispara dezenas de buscas de uma vez.
+  A tela pode guardar o pôster encontrado ouvindo o evento "poster".
+*/
+const linha = ref(null)
+const posterBuscado = ref(null)
+const poster = computed(() => props.item.poster || posterBuscado.value)
+let buscou = false
+
+const { stop } = useIntersectionObserver(
+  linha,
+  ([entrada]) => {
+    if (!entrada?.isIntersecting || buscou || props.item.poster || !props.item.id) return
+    buscou = true
+    stop()
+    void buscarPoster()
+  },
+  { rootMargin: '200px' }, // começa um pouco antes de aparecer
+)
+
+async function buscarPoster() {
+  const caminho = await posterDoTmdb(props.item.tipo, props.item.id).catch(() => null)
+  if (!caminho) return
+  posterBuscado.value = caminho
+  emit('poster', caminho)
+}
+
+const midia = computed(() => ({ ...midiaDeEntrada(props.item), poster: poster.value }))
 const detalhes = computed(() =>
   [props.item.ano, props.item.tipo === 'serie' ? 'Série' : 'Filme', props.item.genero].filter(
     Boolean,
@@ -23,8 +72,8 @@ const detalhes = computed(() =>
 </script>
 
 <template>
-  <article class="item" @click="ui.abrirDetalhes(midia)">
-    <img v-if="item.poster" :src="imagem(item.poster, 'm')" alt="" loading="lazy" />
+  <article ref="linha" class="item" @click="ui.abrirDetalhes(midia)">
+    <img v-if="poster" :src="imagem(poster, 'm')" alt="" loading="lazy" />
     <div v-else class="sem-poster"></div>
 
     <div class="info">
