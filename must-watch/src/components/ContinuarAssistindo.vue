@@ -20,7 +20,10 @@ const temHistorico = computed(() =>
 )
 
 function carimboItem(item) {
-  return Number(item?.atualizadoEm || item?.quando || item?.adicionado || 0)
+  // Para o Continuar Assistindo, a ordem deve refletir o último momento
+  // em que o título foi realmente assistido. `atualizadoEm` também muda
+  // em sincronizações/metadados e pode embaralhar a ordem do Trakt.
+  return Number(item?.quando || item?.adicionado || item?.atualizadoEm || 0)
 }
 
 function agruparEpisodios() {
