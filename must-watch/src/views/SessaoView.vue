@@ -2,6 +2,8 @@
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import GradeMidias from '@/components/GradeMidias.vue'
 import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
+import ModalStreamings from '@/components/ModalStreamings.vue'
+import BotaoStreamings from '@/components/BotaoStreamings.vue'
 import { useConfigStore } from '@/stores/config'
 import { useSessaoStore, FILTROS_CONTEUDO, FILTROS_RAPIDOS } from '@/stores/sessao'
 import { useUiStore } from '@/stores/ui'
@@ -72,6 +74,9 @@ function decidir() {
   }, 450)
 }
 
+/* ── Meus streamings (botão ao lado da aba de tipo) ── */
+const streamingsAberto = ref(false)
+
 const mensagemErro = computed(() => {
   const dicas = []
   if (sessao.filtroRapido !== 'sugestao') dicas.push('Tente outro filtro acima.')
@@ -121,6 +126,7 @@ const mensagemErro = computed(() => {
         {{ tipo.rotulo }}
       </button>
     </nav>
+    <BotaoStreamings @abrir="streamingsAberto = true" />
   </div>
 
   <div class="chips-trilho">
@@ -181,6 +187,8 @@ const mensagemErro = computed(() => {
       Dados de <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>
     </p>
   </footer>
+
+  <ModalStreamings :aberto="streamingsAberto" @fechar="streamingsAberto = false" />
 </template>
 
 <style scoped>
@@ -291,6 +299,8 @@ h1 em {
 .tipo-trilho {
   display: flex;
   justify-content: center;
+  align-items: center;
+  gap: 8px;
   margin: 0 20px 14px;
 }
 .tipos-conteudo {
@@ -322,6 +332,14 @@ h1 em {
 }
 .tipo-conteudo:hover {
   color: var(--cream);
+}
+/* celular estreito: abas mais justas para caber o botão de streamings ao lado */
+@media (max-width: 420px) {
+  .tipo-conteudo {
+    min-width: 0;
+    padding: 9px 13px;
+    letter-spacing: 0.12em;
+  }
 }
 .tipo-conteudo.ativo {
   color: #231803;
