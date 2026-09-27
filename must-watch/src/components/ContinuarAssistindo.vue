@@ -2,11 +2,16 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHistoricoStore } from '@/stores/historico'
+import { useContinuarStore } from '@/stores/continuar'
+import { useUiStore } from '@/stores/ui'
+import ModalBase from './ModalBase.vue'
 import { episodiosDaTemporada, imagem, resumoSerie, temChave, tmdb } from '@/services/tmdb'
 
 const MAX_ITENS = 30
 const router = useRouter()
 const historico = useHistoricoStore()
+const continuarStore = useContinuarStore()
+const ui = useUiStore()
 
 const itens = ref([])
 const carregando = ref(false)
@@ -158,7 +163,20 @@ async function resolverSerie(grupo) {
     temporada: candidato.temporada,
     episodio: candidato.episodio,
     poster: serie.poster_path || null,
+    // episódio ainda não lançado (você está em dia): mostra a data de estreia no card
+    estreia: dataFutura(episodio.data),
   }
+}
+
+/* "03/10" se a data ainda não chegou; senão, nada */
+function dataFutura(iso) {
+  if (!iso) return null
+  const [a, m, d] = String(iso).split('-').map(Number)
+  const data = new Date(a, m - 1, d)
+  const hoje = new Date()
+  hoje.setHours(0, 0, 0, 0)
+  if (data <= hoje) return null
+  return data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
 }
 
 async function resolverFilmesESeriesManuais(gruposComEpisodios) {
@@ -234,6 +252,7 @@ async function carregar() {
     // das requisições ao TMDB. Assim um filme pode aparecer entre duas séries
     // exatamente conforme a ordem real do histórico.
     const combinados = [...series.filter(Boolean), ...manuais]
+      .filter((item) => !continuarStore.estaOculto(item.chave, item.quando))
       .sort((a, b) => {
         const delta = Number(b.quando || 0) - Number(a.quando || 0)
         if (delta !== 0) return delta
@@ -269,6 +288,33 @@ function continuar(item) {
   })
 }
 
+/* ── ações do card ── */
+const itemMenu = ref(null) // card com o menu "⋮" aberto
+
+/* marca o episódio do card como visto: o card passa para o episódio seguinte */
+function marcarVisto(item) {
+  if (item.tipo !== 'serie' || !item.temporada || item.estreia) return
+  historico.marcarEpisodio(item.chave, item.temporada, item.episodio, {
+    chave: item.chave,
+    tipo: 'serie',
+    id: item.id,
+    titulo: item.titulo,
+    poster: item.poster,
+  })
+  ui.avisar(`${item.etiqueta} marcado como visto ✓`)
+  itemMenu.value = null
+}
+
+function remover(item) {
+  continuarStore.ocultar(item.chave)
+  ui.avisar(`“${item.titulo}” saiu do Continuar assistindo`)
+  itemMenu.value = null
+}
+
+/* página "Onde assistir" do TMDB: lista os streamings com link direto para o título */
+const linkOndeAssistir = (item) =>
+  `https://www.themoviedb.org/${item.tipo === 'serie' ? 'tv' : 'movie'}/${item.id}/watch?locale=BR`
+
 function atualizarNavegacao() {
   const el = trilhoRef.value
   if (!el) {
@@ -296,7 +342,7 @@ function rolarCarrossel(direcao = 1) {
 }
 
 watch(
-  [() => historico.itens, () => historico.episodiosVistos],
+  [() => historico.itens, () => historico.episodiosVistos, () => continuarStore.ocultos],
   () => nextTick(carregar),
   { deep: true, immediate: true },
 )
@@ -378,20 +424,36 @@ onBeforeUnmount(() => {
           />
           <div v-else class="capa-vazia">sem imagem</div>
 
+          <span v-if="item.estreia" class="capa-estreia">Próximo: {{ item.estreia }}</span>
+
           <span v-if="item.duracao || item.etiqueta" class="capa-faixa">
             <span v-if="item.duracao">{{ item.duracao }}</span>
             <span v-else>{{ item.etiqueta }}</span>
           </span>
-          <span class="menu-pontos" aria-hidden="true">⋮</span>
+        </button>
+        <button
+          class="menu-pontos"
+          type="button"
+          :aria-label="`Opções de ${item.titulo}`"
+          @click.stop="itemMenu = item"
+        >
+          ⋮
         </button>
 
         <div class="continuar-titulo-linha">
           <h3 :title="item.titulo">{{ item.titulo }}</h3>
-          <span class="check-continuar" aria-hidden="true">
+          <button
+            v-if="item.tipo === 'serie' && item.temporada && !item.estreia"
+            class="check-continuar"
+            type="button"
+            :aria-label="`Marcar ${item.etiqueta} como visto`"
+            :title="`Marcar ${item.etiqueta} como visto`"
+            @click.stop="marcarVisto(item)"
+          >
             <svg viewBox="0 0 24 24" fill="none">
               <path d="M5 12.5 9.2 17 19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
-          </span>
+          </button>
         </div>
 
         <p class="continuar-meta">
@@ -402,6 +464,32 @@ onBeforeUnmount(() => {
       </article>
     </div>
   </section>
+
+  <!-- menu "⋮" do card -->
+  <ModalBase :aberto="Boolean(itemMenu)" :camada="260" rotulo="Opções" @fechar="itemMenu = null">
+    <template v-if="itemMenu">
+      <p class="acoes-titulo">{{ itemMenu.titulo }}</p>
+      <p v-if="itemMenu.tipo === 'serie' && itemMenu.temporada" class="acoes-sub">{{ itemMenu.etiqueta }} · {{ itemMenu.detalhe }}</p>
+      <div class="acoes-lista">
+        <button
+          v-if="itemMenu.tipo === 'serie' && itemMenu.temporada && !itemMenu.estreia"
+          class="acao"
+          @click="marcarVisto(itemMenu)"
+        >
+          <span class="acao-icone">✓</span>
+          <span>Marcar {{ itemMenu.etiqueta }} como visto<small>O card passa para o próximo episódio</small></span>
+        </button>
+        <a class="acao" :href="linkOndeAssistir(itemMenu)" target="_blank" rel="noopener" @click="itemMenu = null">
+          <span class="acao-icone">▶</span>
+          <span>Onde assistir<small>Abre a lista de streamings do TMDB</small></span>
+        </a>
+        <button class="acao acao-perigo" @click="remover(itemMenu)">
+          <span class="acao-icone">✕</span>
+          <span>Remover do Continuar assistindo<small>Volta se você assistir algo novo dele</small></span>
+        </button>
+      </div>
+    </template>
+  </ModalBase>
 </template>
 
 <style scoped>
@@ -554,15 +642,29 @@ onBeforeUnmount(() => {
   text-align: left;
 }
 
+.continuar-item {
+  position: relative;
+}
+/* botão "⋮" por cima da imagem (fora do botão da capa) */
 .menu-pontos {
   position: absolute;
-  top: 5px;
-  right: 7px;
-  z-index: 2;
+  top: 3px;
+  right: 3px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
   color: #fff;
   font-size: 23px;
   line-height: 1;
   text-shadow: 0 1px 8px rgba(0, 0, 0, .55);
+  cursor: pointer;
+}
+.menu-pontos:hover {
+  background: rgba(20, 16, 10, 0.45);
 }
 
 .continuar-titulo-linha {
@@ -586,10 +688,23 @@ onBeforeUnmount(() => {
 }
 
 .check-continuar {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  padding: 3px;
+  margin: -3px -3px -3px 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
   color: #9a3ce6;
+  cursor: pointer;
+  transition: background .15s, transform .15s;
+}
+.check-continuar:hover {
+  background: rgba(154, 60, 230, 0.15);
+}
+.check-continuar:active {
+  transform: scale(.88);
 }
 
 .check-continuar svg {
@@ -662,5 +777,81 @@ onBeforeUnmount(() => {
   .continuar-titulo-linha h3 {
     font-size: 11.5px;
   }
+}
+
+/* data de estreia do próximo episódio, no canto de cima do card */
+.capa-estreia {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #231803;
+  font-family: var(--ui);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* folha de ações do "⋮" */
+.acoes-titulo {
+  margin: 4px 40px 2px 0;
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.acoes-sub {
+  margin: 0 0 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.acoes-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.acao {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid rgba(244, 237, 224, 0.08);
+  border-radius: 14px;
+  background: rgba(244, 237, 224, 0.03);
+  color: var(--cream);
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.acao:hover {
+  border-color: rgba(244, 237, 224, 0.2);
+}
+.acao small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.acao-icone {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(244, 237, 224, 0.07);
+  font-size: 13px;
+}
+.acao-perigo {
+  color: #eaa594;
 }
 </style>

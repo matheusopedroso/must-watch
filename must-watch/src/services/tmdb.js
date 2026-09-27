@@ -191,6 +191,18 @@ const comPosterPrimeiro = (l) => [...l.filter((m) => m.poster), ...l.filter((m) 
   Uma única chamada ao TMDB traz tudo (append_to_response):
   elenco, classificação indicativa, onde assistir e, para séries, o id do IMDb.
 */
+/* Episódio "resumido" (próximo a estrear ou último que saiu) */
+function episodioResumo(e) {
+  if (!e) return null
+  return {
+    temporada: Number(e.season_number),
+    episodio: Number(e.episode_number),
+    nome: e.name || null,
+    data: e.air_date || null,
+    imagem: e.still_path || null,
+  }
+}
+
 export async function detalhes(tipo, id) {
   const ehSerie = tipo === 'serie'
   const extras = ehSerie
@@ -214,6 +226,9 @@ export async function detalhes(tipo, id) {
     m.temporadas = d.number_of_seasons ?? null
     m.episodios = d.number_of_episodes ?? null
     m.emProducao = Boolean(d.in_production)
+    m.status = d.status || null // 'Returning Series' | 'Ended' | 'Canceled' | ...
+    m.proximoEpisodio = episodioResumo(d.next_episode_to_air)
+    m.ultimoEpisodio = episodioResumo(d.last_episode_to_air)
     m.temporadasDetalhes = (d.seasons || [])
       .filter((s) => Number(s.season_number) > 0)
       .map((s) => ({
@@ -308,6 +323,9 @@ export async function resumoSerie(id) {
     id: chave,
     name: d.name || d.original_name || `Série ${chave}`,
     poster_path: d.poster_path || null,
+    backdrop_path: d.backdrop_path || null,
+    status: d.status || null,
+    proximoEpisodio: episodioResumo(d.next_episode_to_air),
     seasons: (d.seasons || []).map((s) => ({
       season_number: Number(s.season_number),
       episode_count: Number(s.episode_count || 0),

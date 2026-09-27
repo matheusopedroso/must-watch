@@ -78,3 +78,37 @@ export function resumoTipos(itens) {
     .filter(Boolean)
     .join(' · ')
 }
+
+/* ── datas de estreia (formato do TMDB: "AAAA-MM-DD") ── */
+function dataLocal(iso) {
+  const [a, m, d] = String(iso).split('-').map(Number)
+  return new Date(a, m - 1, d)
+}
+
+/* dias até a data (0 = hoje, negativo = já passou) */
+export function diasAte(iso) {
+  if (!iso) return null
+  const hoje = new Date()
+  hoje.setHours(0, 0, 0, 0)
+  return Math.round((dataLocal(iso) - hoje) / 86400000)
+}
+
+/* "Hoje", "Amanhã", "Sexta", "3 de out" */
+export function rotuloEstreia(iso) {
+  const dias = diasAte(iso)
+  if (dias === null) return ''
+  if (dias === 0) return 'Hoje'
+  if (dias === 1) return 'Amanhã'
+  const data = dataLocal(iso)
+  if (dias > 1 && dias < 7) {
+    const semana = data.toLocaleDateString('pt-BR', { weekday: 'long' }).replace('-feira', '')
+    return semana.charAt(0).toUpperCase() + semana.slice(1)
+  }
+  const mesmoAno = data.getFullYear() === new Date().getFullYear()
+  return data
+    .toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', ...(mesmoAno ? {} : { year: 'numeric' }) })
+    .replace('.', '')
+}
+
+/* "T3 · E5" */
+export const codigoEpisodio = (e) => (e ? `T${e.temporada} · E${e.episodio}` : '')

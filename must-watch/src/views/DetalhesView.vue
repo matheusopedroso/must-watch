@@ -6,7 +6,7 @@ import BotaoLista from '@/components/BotaoLista.vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import { detalhes as buscarDetalhes, episodiosDaTemporada, imagem } from '@/services/tmdb'
-import { TIPOS, formatarDuracao, plural } from '@/utils/midia'
+import { TIPOS, formatarDuracao, plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { SIGNIFICADO_CLASSIFICACAO, iconeDescritor } from '@/utils/classificacao'
 import { useUiStore } from '@/stores/ui'
 import { useListasStore } from '@/stores/listas'
@@ -143,6 +143,52 @@ const episodiosVistos = computed(() =>
     historico.episodioVisto(chave.value, temporadaSelecionada.value, e.numero),
   ).length,
 )
+
+/* ── progresso na série: só contam episódios que já foram lançados ── */
+const vistosPorTemporada = computed(() => {
+  const mapa = new Map()
+  const prefixo = `${chave.value}:s`
+  for (const k of Object.keys(historico.episodiosVistos || {})) {
+    if (!k.startsWith(prefixo)) continue
+    const m = k.slice(prefixo.length).match(/^(\d+)e(\d+)$/)
+    if (m) mapa.set(Number(m[1]), (mapa.get(Number(m[1])) || 0) + 1)
+  }
+  return mapa
+})
+function lancadosNaTemporada(t) {
+  const prox = midia.value?.proximoEpisodio
+  if (!prox?.data) return t.episodios
+  if (t.numero > prox.temporada) return 0
+  if (t.numero === prox.temporada) return Math.max(0, Math.min(t.episodios, prox.episodio - 1))
+  return t.episodios
+}
+const progressoPorTemporada = computed(
+  () =>
+    new Map(
+      temporadas.value.map((t) => {
+        const lancados = lancadosNaTemporada(t)
+        const vistos = Math.min(vistosPorTemporada.value.get(t.numero) || 0, lancados)
+        return [t.numero, { lancados, vistos, completa: lancados > 0 && vistos >= lancados }]
+      }),
+    ),
+)
+const progressoSerie = computed(() => {
+  let lancados = 0
+  let vistos = 0
+  for (const p of progressoPorTemporada.value.values()) {
+    lancados += p.lancados
+    vistos += p.vistos
+  }
+  return { lancados, vistos, pct: lancados ? Math.round((vistos / lancados) * 100) : 0 }
+})
+const STATUS_SERIE = {
+  'Returning Series': 'Em exibição',
+  Ended: 'Finalizada',
+  Canceled: 'Cancelada',
+  'In Production': 'Em produção',
+  Planned: 'Anunciada',
+}
+const statusSerie = computed(() => STATUS_SERIE[midia.value?.status] || null)
 
 const temporadaTodosVistos = computed(() =>
   episodios.value.length > 0 &&
@@ -368,6 +414,37 @@ function confirmarNota(notaUsuario) {
               <span class="nota-fonte">{{ nota.fonte }}</span>
             </div>
 
+            <!-- progresso na série + próximo episódio -->
+            <div v-if="midia.tipo === 'serie' && midia.completo" class="serie-progresso">
+              <div class="serie-progresso-topo">
+                <span>
+                  {{
+                    progressoSerie.vistos
+                      ? `${progressoSerie.vistos} de ${plural(progressoSerie.lancados, 'episódio', 'episódios')}`
+                      : 'Nenhum episódio marcado ainda'
+                  }}
+                </span>
+                <strong v-if="progressoSerie.vistos">{{ progressoSerie.pct === 100 ? 'Em dia ✓' : `${progressoSerie.pct}%` }}</strong>
+              </div>
+              <div
+                class="serie-barra"
+                role="progressbar"
+                :aria-valuenow="progressoSerie.pct"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-label="Progresso na série"
+              >
+                <span :style="{ width: `${progressoSerie.pct}%` }" />
+              </div>
+              <p class="serie-agenda">
+                <template v-if="midia.proximoEpisodio?.data">
+                  Próximo episódio: <b>{{ codigoEpisodio(midia.proximoEpisodio) }}</b> ·
+                  <b class="serie-data">{{ rotuloEstreia(midia.proximoEpisodio.data) }}</b>
+                </template>
+                <template v-else-if="statusSerie">{{ statusSerie }}</template>
+              </p>
+            </div>
+
             <div class="hero-actions">
               <button
                 class="btn btn-hoje"
@@ -451,7 +528,23 @@ function confirmarNota(notaUsuario) {
                   @click="temporadaSelecionada = temporada.numero"
                 >
                   Temporada {{ temporada.numero }}
-                  <small>{{ temporada.episodios }}</small>
+                  <small v-if="!progressoPorTemporada.get(temporada.numero)?.lancados">em breve</small>
+                  <small v-else-if="progressoPorTemporada.get(temporada.numero).completa" class="temporada-ok">✓</small>
+                  <small v-else-if="progressoPorTemporada.get(temporada.numero).vistos">
+                    {{ progressoPorTemporada.get(temporada.numero).vistos }}/{{ progressoPorTemporada.get(temporada.numero).lancados }}
+                  </small>
+                  <small v-else>{{ temporada.episodios }}</small>
+                  <span
+                    v-if="progressoPorTemporada.get(temporada.numero)?.vistos && !progressoPorTemporada.get(temporada.numero).completa"
+                    class="temporada-barra"
+                    aria-hidden="true"
+                  >
+                    <span
+                      :style="{
+                        width: `${(progressoPorTemporada.get(temporada.numero).vistos / progressoPorTemporada.get(temporada.numero).lancados) * 100}%`,
+                      }"
+                    />
+                  </span>
                 </button>
               </div>
 
@@ -1230,5 +1323,84 @@ h1 {
   .conteudo { width: min(100% - 24px, 1040px); }
   .abas { top: 72px; }
   .acoes-secundarias .btn { flex: 1 1 auto; justify-content: center; }
+}
+
+/* ── progresso na série ── */
+.serie-progresso {
+  max-width: 420px;
+  margin: 16px 0 4px;
+}
+.serie-progresso-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.serie-progresso-topo strong {
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 800;
+}
+.serie-barra {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(244, 237, 224, 0.12);
+  overflow: hidden;
+}
+.serie-barra span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--teal), #8cc7be);
+  transition: width 0.4s ease;
+}
+.serie-agenda {
+  margin: 9px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.serie-agenda b {
+  color: var(--cream);
+  font-weight: 700;
+}
+.serie-agenda .serie-data {
+  color: var(--gold);
+}
+/* progresso em cada temporada */
+.temporada-btn {
+  position: relative;
+  overflow: hidden;
+}
+.temporada-btn .temporada-ok {
+  color: var(--teal);
+  font-size: 11px;
+  opacity: 1;
+}
+.temporada-btn.ativa .temporada-ok {
+  color: #231803;
+}
+.temporada-barra {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(244, 237, 224, 0.15);
+  overflow: hidden;
+}
+.temporada-barra span {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+}
+.temporada-btn.ativa .temporada-barra {
+  background: rgba(35, 24, 3, 0.2);
+}
+.temporada-btn.ativa .temporada-barra span {
+  background: #231803;
 }
 </style>
