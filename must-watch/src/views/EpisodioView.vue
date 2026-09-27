@@ -1,0 +1,358 @@
+<script setup>
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { detalhesEpisodio, imagem, resumoSerie } from '@/services/tmdb'
+import { useHistoricoStore } from '@/stores/historico'
+
+const route = useRoute()
+const router = useRouter()
+const historico = useHistoricoStore()
+
+const episodio = ref(null)
+const serie = ref(null)
+const erro = ref(false)
+const quantidadeVisivel = ref(12)
+
+const serieId = computed(() => Number(route.params.serieId))
+const temporada = computed(() => Number(route.params.temporada))
+const numero = computed(() => Number(route.params.episodio))
+const serieChave = computed(() => (serieId.value ? `serie:${serieId.value}` : null))
+const midiaSerie = computed(() => ({
+  id: serieId.value,
+  tipo: 'serie',
+  chave: serieChave.value,
+  titulo: serie.value?.name || 'Série',
+}))
+const visto = computed(() =>
+  serieChave.value && temporada.value && numero.value
+    ? historico.episodioVisto(serieChave.value, temporada.value, numero.value)
+    : false,
+)
+const elencoVisivel = computed(() => episodio.value?.elenco?.slice(0, quantidadeVisivel.value) || [])
+const podeCarregarMais = computed(() => quantidadeVisivel.value < (episodio.value?.elenco?.length || 0))
+const quantidadeRestante = computed(() =>
+  Math.min(12, Math.max(0, (episodio.value?.elenco?.length || 0) - quantidadeVisivel.value)),
+)
+
+function formatarData(data) {
+  if (!data) return ''
+  const partes = data.split('-')
+  if (partes.length !== 3) return data
+  return new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
+function formatarDuracao(duracao) {
+  return duracao ? `${duracao} min` : ''
+}
+
+function voltar() {
+  if (window.history.length > 1) router.back()
+  else router.push(`/titulo/serie/${serieId.value}?temporada=${temporada.value}`)
+}
+
+async function compartilhar() {
+  if (!episodio.value) return
+  const url = window.location.href
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: `${episodio.value.nome} · ${serie.value?.name || 'Série'}`,
+        text: `Confira ${episodio.value.nome} no Must Watch`,
+        url,
+      })
+      return
+    }
+    await navigator.clipboard?.writeText(url)
+  } catch {
+    /* cancelamento/indisponibilidade do compartilhamento não é erro da tela */
+  }
+}
+
+function abrirPessoa(pessoa) {
+  if (!pessoa?.id) return
+  router.push({ name: 'ator', params: { id: pessoa.id } })
+}
+
+function alternarVisto() {
+  if (!serieChave.value || !temporada.value || !numero.value || !episodio.value) return
+  const marcado = historico.alternarEpisodio(
+    serieChave.value,
+    temporada.value,
+    numero.value,
+    midiaSerie.value,
+  )
+  if (marcado) return
+}
+
+function carregarMais() {
+  quantidadeVisivel.value += 12
+}
+
+watch(
+  [serieId, temporada, numero],
+  async ([id, temp, ep]) => {
+    episodio.value = null
+    serie.value = null
+    erro.value = false
+    quantidadeVisivel.value = 12
+
+    if (!id || !temp || !ep) {
+      erro.value = true
+      return
+    }
+
+    try {
+      const [dadosEpisodio, dadosSerie] = await Promise.all([
+        detalhesEpisodio(id, temp, ep),
+        resumoSerie(id),
+      ])
+      if (serieId.value !== id || temporada.value !== temp || numero.value !== ep) return
+      episodio.value = dadosEpisodio
+      serie.value = dadosSerie
+    } catch {
+      erro.value = true
+    }
+  },
+  { immediate: true },
+)
+</script>
+
+<template>
+  <div class="detalhes-page episodio-page">
+    <header class="barra-flutuante">
+      <button class="barra-btn" type="button" aria-label="Voltar" title="Voltar" @click="voltar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+      </button>
+      <div class="barra-titulo" :title="episodio?.nome || 'Episódio'">
+        {{ episodio?.nome || 'Episódio' }}
+      </div>
+      <button class="barra-btn" type="button" aria-label="Compartilhar" title="Compartilhar" :disabled="!episodio" @click="compartilhar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" />
+          <path d="m8.2 10.8 7.5-4.2M8.2 13.2l7.5 4.2" />
+        </svg>
+      </button>
+    </header>
+
+    <div v-if="erro" class="estado detalhe-erro">
+      <h2>Não foi possível carregar o episódio</h2>
+      <p>Verifique sua conexão e tente novamente.</p>
+      <button class="btn btn-contorno-claro" type="button" @click="voltar">Voltar</button>
+    </div>
+
+    <template v-else-if="episodio">
+      <section
+        class="hero"
+        :style="episodio.imagem ? { '--backdrop': `url(${imagem(episodio.imagem, 'g')})` } : undefined"
+      >
+        <div class="hero-backdrop" aria-hidden="true"></div>
+        <div class="hero-overlay" aria-hidden="true"></div>
+
+        <div class="hero-inner">
+          <div class="foto-wrap">
+            <img
+              v-if="episodio.imagem"
+              class="foto-episodio"
+              :src="imagem(episodio.imagem, 'g')"
+              :alt="episodio.nome"
+            />
+            <div v-else class="foto-episodio vazio">sem imagem</div>
+          </div>
+
+          <div class="hero-info">
+            <span class="tipo-label">Episódio</span>
+            <h1>{{ episodio.nome }}</h1>
+            <button class="serie-link" type="button" @click="router.push({ name: 'detalhes', params: { tipo: 'serie', id: serieId } })">
+              {{ serie?.name || 'Série' }}
+            </button>
+
+            <div class="hero-meta">
+              <span>S{{ String(temporada).padStart(2, '0') }}E{{ String(numero).padStart(2, '0') }}</span>
+              <span v-if="episodio.data">{{ formatarData(episodio.data) }}</span>
+              <span v-if="episodio.duracao">{{ formatarDuracao(episodio.duracao) }}</span>
+              <span v-if="episodio.nota">★ {{ episodio.nota }}</span>
+            </div>
+
+            <p class="descricao-curta">
+              {{ episodio.sinopse || 'Descrição do episódio ainda não disponível.' }}
+            </p>
+
+            <div class="hero-actions">
+              <button class="btn btn-hoje" :class="{ feito: visto }" type="button" @click="alternarVisto">
+                {{ visto ? '✓ Episódio visto' : 'Marcar como visto' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main class="conteudo">
+        <section class="painel creditos-painel">
+          <div v-if="episodio.direcao.length" class="credito-linha">
+            <span class="credito-label">Direção</span>
+            <div class="credito-pessoas">
+              <button
+                v-for="pessoa in episodio.direcao"
+                :key="pessoa.id"
+                class="credito-pessoa"
+                type="button"
+                @click="abrirPessoa(pessoa)"
+              >
+                {{ pessoa.nome }}
+              </button>
+            </div>
+          </div>
+
+          <div v-if="episodio.roteiristas.length" class="credito-linha">
+            <span class="credito-label">Roteiro</span>
+            <div class="credito-pessoas">
+              <button
+                v-for="pessoa in episodio.roteiristas"
+                :key="`${pessoa.id}-${pessoa.trabalho}`"
+                class="credito-pessoa"
+                type="button"
+                @click="abrirPessoa(pessoa)"
+              >
+                {{ pessoa.nome }}
+                <small v-if="pessoa.trabalho">{{ pessoa.trabalho }}</small>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="painel elenco-painel">
+          <div class="section-kicker">Pessoas neste episódio</div>
+          <div class="elenco-cabecalho">
+            <div>
+              <h2>{{ episodio.elenco.length }} {{ episodio.elenco.length === 1 ? 'pessoa' : 'pessoas' }}</h2>
+            </div>
+          </div>
+
+          <div v-if="elencoVisivel.length" class="lista-pessoas">
+            <button
+              v-for="pessoa in elencoVisivel"
+              :key="pessoa.id"
+              class="item-pessoa"
+              type="button"
+              @click="abrirPessoa(pessoa)"
+            >
+              <img v-if="pessoa.foto" :src="imagem(pessoa.foto, 'm')" :alt="pessoa.nome" loading="lazy" />
+              <div v-else class="sem-foto">🎭</div>
+              <div class="pessoa-info">
+                <h3>{{ pessoa.nome }}</h3>
+                <p v-if="pessoa.personagem">{{ pessoa.personagem }}</p>
+              </div>
+              <span class="pessoa-seta" aria-hidden="true">›</span>
+            </button>
+          </div>
+          <p v-else class="vazio">Elenco do episódio não disponível.</p>
+
+          <div v-if="podeCarregarMais" class="carregar-mais-wrap">
+            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="carregarMais">
+              Carregar mais{{ quantidadeRestante ? ` (${quantidadeRestante})` : '' }}
+            </button>
+          </div>
+        </section>
+
+        <div v-if="episodio.imdb" class="acoes-secundarias">
+          <a class="btn btn-ouro" :href="`https://www.imdb.com/title/${episodio.imdb}/`" target="_blank" rel="noopener">
+            Ver no IMDb
+          </a>
+        </div>
+      </main>
+    </template>
+
+    <div v-else class="carregando">
+      <div class="esqueleto destaque"></div>
+      <div class="esqueleto linha"></div>
+      <div class="esqueleto linha curta"></div>
+      <div class="esqueleto linha"></div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.episodio-page { min-height: 100vh; padding-bottom: 32px; }
+.barra-flutuante {
+  position: sticky; top: 14px; z-index: 40; width: min(1180px, calc(100% - 24px)); height: 58px; margin: 14px auto -72px;
+  display: grid; grid-template-columns: 42px minmax(0, 1fr) 42px; align-items: center; gap: 8px; padding: 7px;
+  border: 1px solid rgba(244,237,224,0.14); border-radius: 18px; background: rgba(20,16,10,0.62);
+  backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.34), inset 0 1px 0 rgba(244,237,224,0.06);
+}
+.barra-btn {
+  width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 13px;
+  background: rgba(244,237,224,0.05); color: var(--cream); cursor: pointer;
+}
+.barra-btn:hover { background: rgba(244,237,224,0.1); }
+.barra-btn:disabled { opacity: 0.45; cursor: default; }
+.barra-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.barra-titulo { min-width: 0; text-align: left; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero { position: relative; min-height: 430px; padding: 102px 20px 52px; overflow: hidden; isolation: isolate; }
+.hero-backdrop, .hero-overlay { position: absolute; inset: 0; z-index: -2; }
+.hero-backdrop { background-image: var(--backdrop); background-size: cover; background-position: center; filter: blur(2px) saturate(0.86); transform: scale(1.035); opacity: 0.42; }
+.hero-overlay { z-index: -1; background: linear-gradient(180deg, rgba(20,16,10,0.64) 0%, rgba(20,16,10,0.57) 34%, var(--ink) 100%), radial-gradient(circle at 50% 15%, rgba(232,184,75,0.14), transparent 42%); }
+.hero-inner { width: min(1040px, 100%); margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: center; gap: 34px; }
+.foto-wrap { position: relative; }
+.foto-episodio { display: block; width: 300px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 13px; background: var(--ink-2); box-shadow: 0 28px 70px rgba(0,0,0,0.58), 0 0 0 1px rgba(244,237,224,0.09); }
+.foto-episodio.vazio { display: grid; place-items: center; color: var(--muted); }
+.hero-info { max-width: 720px; padding-bottom: 4px; }
+.tipo-label { display: inline-flex; padding: 5px 9px; border-radius: 999px; color: var(--teal); border: 1px solid rgba(111,168,160,0.36); background: rgba(20,16,10,0.34); font-size: 10px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
+h1 { font-family: var(--display); font-size: clamp(2rem, 5vw, 4.2rem); line-height: 0.98; margin: 12px 0 8px; }
+.serie-link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.serie-link:hover { text-decoration: underline; }
+.hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 13px; color: rgba(246,239,221,0.78); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.descricao-curta { max-width: 68ch; margin: 17px 0 0; color: rgba(246,239,221,0.82); font-size: 14px; line-height: 1.72; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+.conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
+.painel + .painel { margin-top: 18px; }
+.creditos-painel { display: grid; gap: 18px; }
+.credito-linha { display: grid; grid-template-columns: 94px minmax(0,1fr); gap: 14px; align-items: start; }
+.credito-label { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; padding-top: 6px; }
+.credito-pessoas { display: flex; flex-wrap: wrap; gap: 8px; }
+.credito-pessoa { border: 1px solid rgba(244,237,224,0.11); background: rgba(244,237,224,0.035); color: var(--cream); padding: 8px 10px; border-radius: 999px; cursor: pointer; font-size: 12px; }
+.credito-pessoa:hover { border-color: rgba(244,237,224,0.24); background: rgba(244,237,224,0.07); }
+.credito-pessoa small { color: var(--muted); margin-left: 5px; }
+.elenco-cabecalho { margin-bottom: 14px; }
+.elenco-cabecalho h2 { margin: 0; font-family: var(--display); font-size: 1.65rem; line-height: 1.05; }
+.section-kicker { margin-bottom: 12px; color: var(--muted); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
+.lista-pessoas { display: flex; flex-direction: column; gap: 9px; }
+.item-pessoa { display: grid; grid-template-columns: 56px minmax(0,1fr) auto; align-items: center; gap: 13px; width: 100%; padding: 9px 10px; border: 1px solid rgba(244,237,224,0.06); border-radius: 14px; background: rgba(244,237,224,0.03); color: inherit; text-align: left; cursor: pointer; }
+.item-pessoa:hover, .item-pessoa:focus-visible { background: rgba(244,237,224,0.06); border-color: rgba(244,237,224,0.14); outline: none; }
+.item-pessoa img, .sem-foto { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--ink-2); display: grid; place-items: center; color: var(--muted); }
+.pessoa-info { min-width: 0; }
+.pessoa-info h3 { margin: 0 0 4px; font-family: var(--display); font-size: 1.08rem; line-height: 1.2; }
+.pessoa-info p { margin: 0; color: var(--muted); font-size: 11px; }
+.pessoa-seta { color: var(--muted); font-size: 27px; line-height: 1; }
+.carregar-mais-wrap { display: flex; justify-content: center; margin-top: 24px; }
+.carregar-mais { min-width: 170px; justify-content: center; }
+.acoes-secundarias { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.vazio { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
+.estado { width: min(600px, calc(100% - 32px)); margin: 140px auto 0; text-align: center; }
+.carregando { width: min(1040px, calc(100% - 32px)); margin: 120px auto 0; }
+.esqueleto { background: rgba(244,237,224,0.06); border-radius: 14px; }
+.esqueleto.destaque { width: min(300px, 78vw); aspect-ratio: 16/9; margin: 0 auto 28px; }
+.esqueleto.linha { width: min(700px, 78vw); height: 15px; margin: 0 auto 10px; border-radius: 8px; }
+.esqueleto.curta { width: min(420px, 55vw); }
+@media (max-width: 760px) {
+  .barra-flutuante { margin-bottom: -72px; }
+  .hero { min-height: auto; padding: 98px 16px 34px; }
+  .hero-inner { grid-template-columns: 1fr; gap: 20px; align-items: center; }
+  .foto-wrap { width: min(560px, 100%); margin: 0 auto; }
+  .foto-episodio { width: 100%; }
+  .hero-info { text-align: left; }
+  .credito-linha { grid-template-columns: 1fr; gap: 7px; }
+}
+@media (max-width: 500px) {
+  .barra-flutuante { top: 9px; width: calc(100% - 16px); height: 54px; grid-template-columns: 38px minmax(0,1fr) 38px; }
+  .barra-btn { width: 38px; height: 38px; }
+  .hero { padding-top: 86px; }
+  .conteudo { width: min(100% - 24px, 1040px); }
+  .item-pessoa { grid-template-columns: 48px minmax(0,1fr) auto; gap: 11px; padding: 8px; }
+  .item-pessoa img, .sem-foto { width: 48px; height: 48px; }
+}
+</style>

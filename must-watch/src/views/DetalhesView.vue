@@ -267,6 +267,18 @@ function formatarDataEpisodio(data) {
   })
 }
 
+function abrirEpisodio(episodio) {
+  if (!midia.value?.id || !temporadaSelecionada.value || !episodio?.numero) return
+  router.push({
+    name: 'episodio',
+    params: {
+      serieId: midia.value.id,
+      temporada: temporadaSelecionada.value,
+      episodio: episodio.numero,
+    },
+  })
+}
+
 function abrirAtor(pessoa) {
   if (!pessoa?.id) return
   router.push({ name: 'ator', params: { id: pessoa.id } })
@@ -565,6 +577,11 @@ function confirmarNota(notaUsuario) {
                   :id="`episodio-${midia.id}-${temporadaSelecionada}-${episodio.numero}`"
                   :key="episodio.id || episodio.numero"
                   class="episodio-item"
+                  role="button"
+                  tabindex="0"
+                  @click="abrirEpisodio(episodio)"
+                  @keydown.enter.prevent="abrirEpisodio(episodio)"
+                  @keydown.space.prevent="abrirEpisodio(episodio)"
                 >
                   <div class="episodio-capa">
                     <img
@@ -1074,6 +1091,14 @@ h1 {
   border: 1px solid rgba(244, 237, 224, 0.08);
   border-radius: 16px;
   background: rgba(244, 237, 224, 0.025);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.episodio-item:hover, .episodio-item:focus-visible {
+  background: rgba(244, 237, 224, 0.055);
+  border-color: rgba(244, 237, 224, 0.16);
+  transform: translateY(-1px);
+  outline: none;
 }
 .episodio-item.destacado {
   border-color: rgba(232, 184, 75, 0.72);

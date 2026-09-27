@@ -1,24 +1,28 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import GradeMidias from '@/components/GradeMidias.vue'
+import { useUiStore } from '@/stores/ui'
 import { detalhesAtor, imagem } from '@/services/tmdb'
 
 const route = useRoute()
 const router = useRouter()
+const ui = useUiStore()
 const pessoa = ref(null)
 const erro = ref(false)
-const aba = ref('filmografia')
 const filtro = ref('todos')
+const quantidadeVisivel = ref(12)
 
 const id = computed(() => Number(route.params.id))
 const filmes = computed(() => pessoa.value?.obras?.filter((m) => m.tipo === 'filme') || [])
 const series = computed(() => pessoa.value?.obras?.filter((m) => m.tipo === 'serie') || [])
-const obrasVisiveis = computed(() => {
+const obrasFiltradas = computed(() => {
   if (filtro.value === 'filme') return filmes.value
   if (filtro.value === 'serie') return series.value
   return pessoa.value?.obras || []
 })
+const obrasCarregadas = computed(() => obrasFiltradas.value.slice(0, quantidadeVisivel.value))
+const podeCarregarMais = computed(() => quantidadeVisivel.value < obrasFiltradas.value.length)
+const quantidadeRestante = computed(() => Math.min(12, obrasFiltradas.value.length - quantidadeVisivel.value))
 const rotuloObras = computed(() => {
   if (filtro.value === 'filme') return 'Filmes'
   if (filtro.value === 'serie') return 'Séries'
@@ -55,13 +59,21 @@ async function compartilhar() {
   }
 }
 
+function carregarMais() {
+  quantidadeVisivel.value += 12
+}
+
+watch(filtro, () => {
+  quantidadeVisivel.value = 12
+})
+
 watch(
   id,
   async (valor) => {
     pessoa.value = null
     erro.value = false
     filtro.value = 'todos'
-    aba.value = 'filmografia'
+    quantidadeVisivel.value = 12
     if (!valor) {
       router.replace('/busca')
       return
@@ -77,41 +89,55 @@ watch(
 </script>
 
 <template>
-  <div class="ator-page">
-    <div class="barra-flutuante">
+  <div class="detalhes-page ator-page">
+    <header class="barra-flutuante">
       <button class="barra-btn" type="button" aria-label="Voltar" title="Voltar" @click="voltar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
       </button>
-      <div class="barra-titulo">{{ pessoa?.nome || 'Ator' }}</div>
-      <button class="barra-btn" type="button" aria-label="Compartilhar" title="Compartilhar" @click="compartilhar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.5-4.2M8.2 13.2l7.5 4.2" /></svg>
+      <div class="barra-titulo" :title="pessoa?.nome || 'Ator'">
+        {{ pessoa?.nome || 'Ator' }}
+      </div>
+      <button class="barra-btn" type="button" aria-label="Compartilhar" title="Compartilhar" :disabled="!pessoa" @click="compartilhar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" />
+          <path d="m8.2 10.8 7.5-4.2M8.2 13.2l7.5 4.2" />
+        </svg>
       </button>
-    </div>
+    </header>
 
-    <div v-if="erro" class="estado-erro">
-      <h1>Não foi possível carregar o ator</h1>
+    <div v-if="erro" class="estado detalhe-erro">
+      <h2>Não foi possível carregar o ator</h2>
       <p>Verifique sua conexão e tente novamente.</p>
       <button class="btn btn-contorno-claro" type="button" @click="voltar">Voltar</button>
     </div>
 
     <template v-else-if="pessoa">
-      <section class="hero">
-        <div class="hero-backdrop" :style="pessoa.foto ? { '--foto': `url(${imagem(pessoa.foto, 'g')})` } : {}" aria-hidden="true"></div>
+      <section
+        class="hero"
+        :style="pessoa.foto ? { '--backdrop': `url(${imagem(pessoa.foto, 'g')})` } : undefined"
+      >
+        <div class="hero-backdrop" aria-hidden="true"></div>
         <div class="hero-overlay" aria-hidden="true"></div>
+
         <div class="hero-inner">
-          <div class="foto-wrap">
-            <img v-if="pessoa.foto" class="foto" :src="imagem(pessoa.foto, 'g')" :alt="pessoa.nome" />
-            <div v-else class="foto vazio">🎭</div>
+          <div class="poster-wrap">
+            <img v-if="pessoa.foto" class="poster" :src="imagem(pessoa.foto, 'g')" :alt="`Foto de ${pessoa.nome}`" />
+            <div v-else class="poster vazio">sem foto</div>
           </div>
+
           <div class="hero-info">
             <span class="tipo-label">Ator</span>
             <h1>{{ pessoa.nome }}</h1>
-            <p v-if="pessoa.localNascimento" class="local">{{ pessoa.localNascimento }}</p>
+
+            <p v-if="pessoa.biografia" class="biografia-hero">{{ pessoa.biografia }}</p>
+            <p v-else class="biografia-hero indisponivel">Biografia não disponível.</p>
+
             <div class="hero-meta">
               <span v-if="pessoa.nascimento">Nascimento: {{ formatarData(pessoa.nascimento) }}</span>
               <span v-if="pessoa.falecimento">Falecimento: {{ formatarData(pessoa.falecimento) }}</span>
-              <span v-if="pessoa.imdb">IMDb</span>
+              <span v-if="pessoa.localNascimento">{{ pessoa.localNascimento }}</span>
             </div>
+
             <a
               v-if="pessoa.imdb"
               class="btn btn-ouro acao-imdb"
@@ -126,23 +152,13 @@ watch(
       </section>
 
       <main class="conteudo">
-        <div class="abas">
-          <button :class="{ ativa: aba === 'filmografia' }" type="button" @click="aba = 'filmografia'">Filmografia</button>
-          <button :class="{ ativa: aba === 'sobre' }" type="button" @click="aba = 'sobre'">Sobre</button>
-        </div>
-
-        <section v-if="aba === 'sobre'" class="painel">
-          <p class="section-kicker">Biografia</p>
-          <p v-if="pessoa.biografia" class="biografia">{{ pessoa.biografia }}</p>
-          <p v-else class="vazio">Biografia não disponível.</p>
-        </section>
-
-        <section v-else class="painel">
+        <section class="painel filmografia-painel">
           <div class="filmografia-cabecalho">
             <div>
-              <p class="section-kicker">{{ rotuloObras }}</p>
-              <h2>{{ pessoa.obras.length }} {{ pessoa.obras.length === 1 ? 'título' : 'títulos' }}</h2>
+              <div class="section-kicker">{{ rotuloObras }}</div>
+              <h2>{{ obrasFiltradas.length }} {{ obrasFiltradas.length === 1 ? 'título' : 'títulos' }}</h2>
             </div>
+
             <div class="filtros">
               <button class="chip" :class="{ ativo: filtro === 'todos' }" type="button" @click="filtro = 'todos'">Tudo</button>
               <button class="chip" :class="{ ativo: filtro === 'filme' }" type="button" @click="filtro = 'filme'">Filmes</button>
@@ -150,26 +166,62 @@ watch(
             </div>
           </div>
 
-          <GradeMidias v-if="obrasVisiveis.length" :midias="obrasVisiveis" />
+          <div v-if="obrasCarregadas.length" class="lista-filmografia">
+            <article
+              v-for="obra in obrasCarregadas"
+              :key="obra.chave"
+              class="item-filmografia"
+              role="button"
+              tabindex="0"
+              @click="ui.abrirDetalhes(obra)"
+              @keydown.enter.prevent="ui.abrirDetalhes(obra)"
+              @keydown.space.prevent="ui.abrirDetalhes(obra)"
+            >
+              <img
+                v-if="obra.poster"
+                class="item-poster"
+                :src="imagem(obra.poster, 'm')"
+                :alt="`Pôster de ${obra.titulo}`"
+                loading="lazy"
+              />
+              <div v-else class="item-poster sem-poster">sem pôster</div>
+
+              <div class="item-info">
+                <h3>{{ obra.titulo }}</h3>
+                <div class="item-sub">
+                  <span v-if="obra.ano">{{ obra.ano }}</span>
+                  <span>{{ obra.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
+                  <span v-if="obra.nota && obra.votos >= 20" class="item-nota">★ {{ obra.nota.toFixed(1) }}</span>
+                </div>
+                <p v-if="obra.genero" class="item-genero">{{ obra.genero }}</p>
+                <p v-if="obra.sinopse" class="item-sinopse">{{ obra.sinopse }}</p>
+              </div>
+
+              <div class="item-seta" aria-hidden="true">›</div>
+            </article>
+          </div>
           <p v-else class="vazio">Nenhum título encontrado para este filtro.</p>
+
+          <div v-if="podeCarregarMais" class="carregar-mais-wrap">
+            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="carregarMais">
+              Carregar mais{{ quantidadeRestante ? ` (${quantidadeRestante})` : '' }}
+            </button>
+          </div>
         </section>
       </main>
     </template>
 
     <div v-else class="carregando">
-      <div class="foto-esqueleto"></div>
-      <div class="linha"></div>
-      <div class="linha curta"></div>
-      <div class="linha"></div>
+      <div class="esqueleto linha destaque"></div>
+      <div class="esqueleto linha"></div>
+      <div class="esqueleto linha curta"></div>
+      <div class="esqueleto linha"></div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.ator-page {
-  min-height: 100vh;
-  padding-bottom: 32px;
-}
+.ator-page { min-height: 100vh; padding-bottom: 32px; }
 .barra-flutuante {
   position: sticky;
   top: 14px;
@@ -182,135 +234,112 @@ watch(
   align-items: center;
   gap: 8px;
   padding: 7px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(244,237,224,0.14);
   border-radius: 18px;
-  background: rgba(20, 16, 10, 0.62);
+  background: rgba(20,16,10,0.62);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(244, 237, 224, 0.06);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.34), inset 0 1px 0 rgba(244,237,224,0.06);
 }
 .barra-btn {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 13px;
-  background: rgba(244, 237, 224, 0.05);
-  color: var(--cream);
-  cursor: pointer;
+  width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 13px;
+  background: rgba(244,237,224,0.05); color: var(--cream); cursor: pointer;
 }
-.barra-btn:hover { background: rgba(244, 237, 224, 0.1); }
+.barra-btn:hover { background: rgba(244,237,224,0.1); }
+.barra-btn:disabled { opacity: 0.45; cursor: default; }
 .barra-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.barra-titulo {
-  min-width: 0;
-  text-align: left;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.barra-titulo { min-width: 0; text-align: left; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hero {
-  position: relative;
-  min-height: 440px;
-  padding: 102px 20px 46px;
-  overflow: hidden;
-  isolation: isolate;
+  position: relative; min-height: 470px; padding: 102px 20px 52px; overflow: hidden; isolation: isolate;
 }
 .hero-backdrop, .hero-overlay { position: absolute; inset: 0; z-index: -2; }
 .hero-backdrop {
-  background-image: var(--foto);
-  background-size: cover;
-  background-position: center 28%;
-  filter: blur(16px) saturate(0.8);
-  transform: scale(1.12);
-  opacity: 0.28;
+  background-image: var(--backdrop); background-size: cover; background-position: center 22%; filter: blur(1px) saturate(0.86); transform: scale(1.035); opacity: 0.42;
 }
 .hero-overlay {
   z-index: -1;
-  background: linear-gradient(180deg, rgba(20, 16, 10, 0.66), rgba(20, 16, 10, 0.54) 32%, var(--ink) 100%), radial-gradient(circle at 50% 18%, rgba(232, 184, 75, 0.15), transparent 44%);
+  background: linear-gradient(180deg, rgba(20,16,10,0.66) 0%, rgba(20,16,10,0.56) 28%, var(--ink) 100%), radial-gradient(circle at 50% 15%, rgba(232,184,75,0.16), transparent 42%);
 }
 .hero-inner {
-  width: min(1040px, 100%);
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  align-items: end;
-  gap: 34px;
+  width: min(1040px, 100%); margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0,1fr); align-items: end; gap: 34px;
 }
-.foto-wrap { position: relative; }
-.foto {
-  display: block;
-  width: 240px;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
-  object-position: center top;
-  border-radius: 15px;
-  background: var(--ink-2);
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(244, 237, 224, 0.09);
+.poster-wrap { position: relative; }
+.poster {
+  display: block; width: 220px; aspect-ratio: 2 / 3; object-fit: cover; object-position: center top; border-radius: 13px;
+  background: var(--ink-2); box-shadow: 0 28px 70px rgba(0,0,0,0.58), 0 0 0 1px rgba(244,237,224,0.09);
 }
-.foto.vazio { display: grid; place-items: center; color: var(--muted); font-size: 38px; }
+.poster.vazio { display: grid; place-items: center; color: var(--muted); }
 .hero-info { max-width: 720px; padding-bottom: 4px; }
 .tipo-label {
-  display: inline-flex;
-  padding: 5px 9px;
-  border-radius: 999px;
-  color: var(--teal);
-  border: 1px solid rgba(111, 168, 160, 0.36);
-  background: rgba(20, 16, 10, 0.34);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  display: inline-flex; padding: 5px 9px; border-radius: 999px; color: var(--teal); border: 1px solid rgba(111,168,160,0.36);
+  background: rgba(20,16,10,0.34); font-size: 10px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
 }
-h1 { font-family: var(--display); font-size: clamp(2rem, 5vw, 4.2rem); line-height: 0.98; margin: 12px 0 7px; }
-.local { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
-.hero-meta { display: flex; flex-wrap: wrap; gap: 8px 12px; color: rgba(246,239,221,0.78); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height: 0.98; margin: 12px 0 13px; }
+.biografia-hero {
+  margin: 0 0 16px; max-width: 68ch; color: rgba(246,239,221,0.82); font-size: 14px; line-height: 1.72;
+}
+.biografia-hero.indisponivel { color: var(--muted); }
+.hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: rgba(246,239,221,0.78); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
 .acao-imdb { margin-top: 17px; }
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
-.abas {
-  position: sticky;
-  top: 86px;
-  z-index: 25;
-  display: flex;
-  gap: 4px;
-  width: min(700px, 100%);
-  margin: 0 auto 28px;
-  padding: 4px;
-  border: 1px solid rgba(244, 237, 224, 0.09);
-  border-radius: 999px;
-  background: rgba(20,16,10,0.66);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-.abas button {
-  flex: 1; border: 0; background: none; color: var(--muted); font-family: var(--ui);
-  font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-  padding: 10px 8px; border-radius: 999px; cursor: pointer;
-}
-.abas button.ativa { background: var(--gold); color: #231803; }
-.painel { animation: subir 0.25s ease both; }
-.section-kicker { margin: 0 0 10px; color: var(--muted); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
-.biografia { margin: 0; max-width: 72ch; color: rgba(246,239,221,0.78); font-size: 15px; line-height: 1.78; }
+.filmografia-painel { animation: subir 0.25s ease both; }
 .filmografia-cabecalho { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 16px; }
+.section-kicker { margin-bottom: 12px; color: var(--muted); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
 .filmografia-cabecalho h2 { margin: 0; font-family: var(--display); font-size: 1.65rem; line-height: 1.05; }
 .filtros { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.lista-filmografia { display: flex; flex-direction: column; gap: 10px; }
+.item-filmografia {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border: 1px solid rgba(244,237,224,0.06);
+  border-radius: 14px;
+  background: rgba(244,237,224,0.03);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  animation: subir 0.25s ease both;
+}
+.item-filmografia:hover, .item-filmografia:focus-visible {
+  background: rgba(244,237,224,0.06);
+  border-color: rgba(244,237,224,0.14);
+  transform: translateY(-1px);
+  outline: none;
+}
+.item-poster, .sem-poster {
+  width: 64px;
+  height: 96px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 7px;
+  background: var(--ink-2);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+.sem-poster { display: grid; place-items: center; color: var(--muted); font-size: 9px; text-align: center; }
+.item-info { min-width: 0; }
+.item-info h3 { margin: 0 0 6px; font-family: var(--display); font-size: 1.12rem; line-height: 1.2; }
+.item-sub { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; }
+.item-nota { color: var(--gold); font-weight: 700; }
+.item-genero { margin: 7px 0 0; color: var(--teal); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.item-sinopse { margin: 8px 0 0; color: rgba(246,239,221,0.68); font-size: 12px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.item-seta { color: var(--muted); font-size: 28px; line-height: 1; padding: 0 4px; }
+.carregar-mais-wrap { display: flex; justify-content: center; margin-top: 24px; }
+.carregar-mais { min-width: 170px; justify-content: center; }
 .vazio { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
-.estado-erro { width: min(600px, calc(100% - 32px)); margin: 140px auto 0; text-align: center; }
-.estado-erro h1 { font-size: 2rem; }
-.carregando { width: min(900px, calc(100% - 32px)); margin: 120px auto 0; }
-.foto-esqueleto { width: min(220px, 55vw); aspect-ratio: 2/3; margin: 0 auto 26px; border-radius: 15px; background: rgba(244,237,224,0.05); }
-.linha { width: min(440px, 70vw); height: 14px; margin: 12px auto; border-radius: 999px; background: rgba(244,237,224,0.06); }
-.linha.curta { width: min(260px, 48vw); }
+.estado { width: min(600px, calc(100% - 32px)); margin: 140px auto 0; text-align: center; }
+.carregando { width: min(1040px, calc(100% - 32px)); margin: 120px auto 0; }
+.carregando .linha { height: 15px; border-radius: 8px; margin: 0 auto 10px; background: rgba(244,237,224,0.06); }
+.carregando .linha.destaque { width: min(220px, 45vw); height: min(330px, 56vw); border-radius: 13px; margin-bottom: 28px; }
+.carregando .linha:not(.destaque) { width: min(440px, 70vw); }
+.carregando .linha.curta { width: min(260px, 48vw); }
 @keyframes subir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 760px) {
   .barra-flutuante { margin-bottom: -72px; }
   .hero { min-height: auto; padding: 98px 16px 34px; }
   .hero-inner { grid-template-columns: 1fr; gap: 20px; align-items: center; }
-  .foto-wrap { width: min(190px, 54vw); margin: 0 auto; }
-  .foto { width: 100%; }
+  .poster-wrap { width: min(190px, 54vw); margin: 0 auto; }
+  .poster { width: 100%; }
   .hero-info { text-align: left; }
   .filmografia-cabecalho { align-items: flex-start; flex-direction: column; }
   .filtros { justify-content: flex-start; }
@@ -320,6 +349,13 @@ h1 { font-family: var(--display); font-size: clamp(2rem, 5vw, 4.2rem); line-heig
   .barra-btn { width: 38px; height: 38px; }
   .hero { padding-top: 86px; }
   .conteudo { width: min(100% - 24px, 1040px); }
-  .abas { top: 72px; }
 }
+@media (max-width: 560px) {
+  .item-filmografia { grid-template-columns: 54px minmax(0,1fr) auto; gap: 11px; padding: 9px; }
+  .item-poster, .sem-poster { width: 54px; height: 81px; }
+  .item-info h3 { font-size: 1rem; }
+  .item-sinopse { display: none; }
+  .item-seta { font-size: 24px; }
+}
+
 </style>

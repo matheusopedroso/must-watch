@@ -360,6 +360,89 @@ export async function episodiosDaTemporada(id, numero) {
   return episodios
 }
 
+/* Detalhes completos de um episódio — carregados somente quando o usuário abre o episódio. */
+const detalhesEpisodioCache = new Map()
+
+export async function detalhesEpisodio(serieId, temporada, episodio) {
+  const sId = Number(serieId)
+  const temp = Number(temporada)
+  const ep = Number(episodio)
+  if (!Number.isFinite(sId) || !Number.isFinite(temp) || !Number.isFinite(ep)) {
+    throw new Error('Episódio inválido')
+  }
+
+  const chave = `${sId}:s${temp}e${ep}`
+  if (detalhesEpisodioCache.has(chave)) return detalhesEpisodioCache.get(chave)
+
+  const d = await tmdb(`tv/${sId}/season/${temp}/episode/${ep}`, {
+    append_to_response: 'credits,external_ids',
+  })
+
+  let sinopse = d.overview || ''
+  if (!sinopse) {
+    try {
+      const en = await tmdb(`tv/${sId}/season/${temp}/episode/${ep}`, {}, 'en-US')
+      sinopse = en.overview || ''
+    } catch {
+      /* segue sem sinopse */
+    }
+  }
+
+  const pessoasVistas = new Set()
+  const elenco = (d.credits?.cast || [])
+    .filter((p) => p?.id && p?.name)
+    .map((p) => ({
+      id: p.id,
+      nome: p.name,
+      personagem: p.character || null,
+      foto: p.profile_path || null,
+      ordem: Number.isFinite(Number(p.order)) ? Number(p.order) : 9999,
+    }))
+    .filter((p) => !pessoasVistas.has(p.id) && pessoasVistas.add(p.id))
+    .sort((a, b) => a.ordem - b.ordem)
+    .map(({ ordem, ...p }) => p)
+
+  const creditos = (d.credits?.crew || [])
+    .filter((p) => p?.id && p?.name)
+    .map((p) => ({
+      id: p.id,
+      nome: p.name,
+      trabalho: p.job || p.department || '',
+    }))
+
+  const direcaoVistas = new Set()
+  const direcao = creditos
+    .filter((p) => /director/i.test(p.trabalho))
+    .filter((p) => !direcaoVistas.has(p.id) && direcaoVistas.add(p.id))
+    .map((p) => ({ id: p.id, nome: p.nome }))
+
+  const roteiroVistas = new Set()
+  const roteiristas = creditos
+    .filter((p) => /writer|screenplay|story|teleplay/i.test(p.trabalho))
+    .filter((p) => !roteiroVistas.has(p.id) && roteiroVistas.add(p.id))
+    .map((p) => ({ id: p.id, nome: p.nome, trabalho: p.trabalho }))
+
+  const resultado = {
+    id: d.id,
+    serieId: sId,
+    temporada: temp,
+    episodio: ep,
+    nome: d.name || `Episódio ${ep}`,
+    sinopse,
+    data: d.air_date || null,
+    duracao: d.runtime ?? null,
+    nota: d.vote_average ? Number(d.vote_average.toFixed(1)) : null,
+    imagem: d.still_path || null,
+    imdb: d.external_ids?.imdb_id || null,
+    elenco,
+    direcao,
+    roteiristas,
+  }
+
+  detalhesEpisodioCache.set(chave, resultado)
+  return resultado
+}
+
 export async function descobrir(tipo, params = {}) {
   const d = await tmdb(`discover/${TIPOS[tipo]}`, { include_adult: false, ...params })
   return {
