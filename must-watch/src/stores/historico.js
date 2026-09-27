@@ -118,6 +118,27 @@ export const useHistoricoStore = defineStore('historico', () => {
     }
   }
 
+  async function recarregarFirebase() {
+    const uid = await garantirUsuarioFirebase()
+    if (!uid) return false
+
+    try {
+      const remoto = await carregarDadosFirebase(uid)
+      const historicoMesclado = mesclarHistorico(itens.value, remoto.historico)
+      const episodiosMesclados = mesclarEpisodios(
+        episodiosVistos.value,
+        remoto.episodiosVistos,
+      )
+
+      itens.value = historicoMesclado
+      episodiosVistos.value = episodiosMesclados
+      return true
+    } catch (erro) {
+      console.error('[Must Watch] Falha ao recarregar dados do Firebase:', erro)
+      return false
+    }
+  }
+
   async function inicializarFirebase() {
     if (firebaseInicializado) return
     if (inicializando) return inicializando
@@ -314,5 +335,6 @@ export const useHistoricoStore = defineStore('historico', () => {
     desmarcarEpisodio,
     alternarEpisodio,
     inicializarFirebase,
+    recarregarFirebase,
   }
 })

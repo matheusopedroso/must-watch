@@ -1,38 +1,24 @@
-# must-watch
+# Must Watch — correção de persistência/sincronização do Trakt
 
-This template should help get you started developing with Vue 3 in Vite.
+Arquivos alterados:
+- `functions/index.js`
+- `src/stores/trakt.js`
 
-## Recommended IDE Setup
+O backend agora:
+- tenta renovar o token do Trakt e grava o novo refresh token;
+- se uma chamada à API retornar 401, força um refresh e repete a chamada uma vez;
+- `traktStatus` valida o token contra `/users/settings` em vez de confiar apenas no timestamp salvo;
+- não derruba a integração por erro transitório do backend;
+- mantém o lock de refresh para evitar concorrência com refresh tokens single-use.
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+O frontend agora:
+- trata o Firestore/backend como fonte de verdade para o status;
+- não marca o Trakt como desconectado por erro transitório de rede/backend;
+- tenta recuperar a conexão no carregamento mesmo que o cache local esteja inconsistente.
 
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
-npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
-npm run dev
-```
-
-### Compile and Minify for Production
-
-```sh
+Deploy:
+```powershell
+firebase deploy --only "functions:traktStatus,functions:traktSync,functions:traktSetWatched,functions:traktDisconnect"
 npm run build
+firebase deploy --only hosting:mustwatch
 ```

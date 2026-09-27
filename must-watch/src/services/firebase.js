@@ -28,10 +28,11 @@ let auth = null
 let db = null
 let authInicializando = null
 let firestoreInicializando = null
+let signInAnonymouslyFn = null
 
 async function prepararAuth() {
   if (!firebaseConfigurado) return null
-  if (auth) return auth
+  if (auth) return { auth, signInAnonymously: signInAnonymouslyFn }
   if (authInicializando) return authInicializando
 
   authInicializando = (async () => {
@@ -40,6 +41,7 @@ async function prepararAuth() {
 
     app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig)
     auth = getAuth(app)
+    signInAnonymouslyFn = signInAnonymously
 
     try {
       await setPersistence(auth, browserLocalPersistence)
@@ -97,11 +99,13 @@ const idDocumento = (chave) => encodeURIComponent(String(chave))
 export async function obterUsuarioFirebase() {
   if (!firebaseConfigurado) return null
 
-  const { auth, signInAnonymously } = await prepararAuth()
-  if (!auth.currentUser) {
-    await signInAnonymously(auth)
+  const contexto = await prepararAuth()
+  if (!contexto?.auth || !contexto?.signInAnonymously) return null
+
+  if (!contexto.auth.currentUser) {
+    await contexto.signInAnonymously(contexto.auth)
   }
-  return auth.currentUser
+  return contexto.auth.currentUser
 }
 
 export async function carregarDadosFirebase(uid) {

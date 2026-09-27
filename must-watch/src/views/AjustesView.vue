@@ -1,6 +1,7 @@
 <script setup>
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import { useConfigStore, CATALOGO_GENEROS } from '@/stores/config'
+import TraktIntegracao from '@/components/TraktIntegracao.vue'
 
 const config = useConfigStore()
 const NOMES_DIA = {
@@ -39,6 +40,8 @@ const NOMES_DIA = {
         </label>
       </div>
     </section>
+
+    <TraktIntegracao />
   </div>
 </template>
 

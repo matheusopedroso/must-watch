@@ -1,0 +1,90 @@
+/* Integração Trakt.
+ *
+ * As Cloud Functions do Trakt continuam sendo https.onCall. Aqui usamos o
+ * protocolo HTTP oficial de callable diretamente, evitando carregar
+ * firebase/functions no bundle do navegador.
+ */
+import { obterUsuarioFirebase } from '@/services/firebase'
+
+const FUNCTIONS_BASE_URL = 'https://southamerica-east1-filmtoday-1276.cloudfunctions.net'
+
+function conectadoLocalmente() {
+  try {
+    const raw = window.localStorage.getItem('mustwatch:trakt')
+    return Boolean(raw && JSON.parse(raw)?.conectado)
+  } catch {
+    return false
+  }
+}
+
+async function chamar(nome, dados = {}) {
+  const usuario = await obterUsuarioFirebase()
+  if (!usuario) return { conectado: false, configurado: false }
+
+  const token = await usuario.getIdToken()
+  const resposta = await fetch(`${FUNCTIONS_BASE_URL}/${nome}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ data: dados }),
+  })
+
+  const texto = await resposta.text()
+  let corpo = null
+  try {
+    corpo = texto ? JSON.parse(texto) : null
+  } catch {
+    corpo = null
+  }
+
+  if (!resposta.ok || corpo?.error) {
+    const erro = corpo?.error || {}
+    const mensagem = erro.message || `Não foi possível comunicar com o Trakt (HTTP ${resposta.status}).`
+    const normalizado = new Error(mensagem)
+    normalizado.code = String(erro.status || resposta.status || '')
+    normalizado.details = erro.details
+    throw normalizado
+  }
+
+  return corpo?.result ?? {}
+}
+
+export async function iniciarConexaoTrakt() {
+  return chamar('traktAuthStart')
+}
+
+export async function statusTrakt() {
+  return chamar('traktStatus')
+}
+
+export async function sincronizarTrakt() {
+  return chamar('traktSync')
+}
+
+export async function definirFilmeTrakt(tmdbId, visto) {
+  if (!tmdbId || !conectadoLocalmente()) return null
+  return chamar('traktSetWatched', {
+    tipo: 'filme',
+    tmdbId: Number(tmdbId),
+    visto: Boolean(visto),
+    quando: Date.now(),
+  })
+}
+
+export async function definirEpisodioTrakt(serieTmdbId, temporada, episodio, visto, quando = Date.now()) {
+  if (!serieTmdbId || !temporada || !episodio || !conectadoLocalmente()) return null
+  return chamar('traktSetWatched', {
+    tipo: 'episodio',
+    tmdbId: Number(serieTmdbId),
+    temporada: Number(temporada),
+    episodio: Number(episodio),
+    visto: Boolean(visto),
+    quando: Number(quando || Date.now()),
+  })
+}
+
+export async function desconectarTrakt() {
+  return chamar('traktDisconnect')
+}

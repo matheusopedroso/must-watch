@@ -1,22 +1,31 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHistoricoStore } from '@/stores/historico'
-import { episodiosDaTemporada, imagem, resumoSerie } from '@/services/tmdb'
-import { temChave } from '@/services/tmdb'
+import { episodiosDaTemporada, imagem, resumoSerie, temChave } from '@/services/tmdb'
 
-const MAX_ITENS = 4
+const MAX_ITENS = 30
 const router = useRouter()
 const historico = useHistoricoStore()
 
 const itens = ref([])
 const carregando = ref(false)
 const token = ref(0)
+const trilhoRef = ref(null)
+const podeVoltar = ref(false)
+const podeAvancar = ref(false)
 
-const temHistorico = computed(() => Object.keys(historico.episodiosVistos || {}).length > 0)
+const temHistorico = computed(() =>
+  (historico.itens?.length || 0) > 0 || Object.keys(historico.episodiosVistos || {}).length > 0,
+)
 
-function agruparHistorico() {
+function carimboItem(item) {
+  return Number(item?.atualizadoEm || item?.quando || item?.adicionado || 0)
+}
+
+function agruparEpisodios() {
   const grupos = new Map()
+
   for (const [chave, valor] of Object.entries(historico.episodiosVistos || {})) {
     const match = /^serie:(\d+):s(\d+)e(\d+)$/.exec(chave)
     if (!match) continue
@@ -27,6 +36,7 @@ function agruparHistorico() {
       id: Number(match[1]),
       episodios: [],
     }
+
     registro.episodios.push({
       temporada: Number(match[2]),
       episodio: Number(match[3]),
@@ -35,12 +45,7 @@ function agruparHistorico() {
     grupos.set(serieChave, registro)
   }
 
-  return [...grupos.values()]
-    .map((grupo) => ({
-      ...grupo,
-      ultimo: grupo.episodios.reduce((a, b) => (b.quando > a.quando ? b : a), grupo.episodios[0]),
-    }))
-    .sort((a, b) => (b.ultimo?.quando || 0) - (a.ultimo?.quando || 0))
+  return grupos
 }
 
 function maiorProgresso(episodios) {
@@ -70,13 +75,19 @@ function proximoCandidato(serie, ultimo) {
   return null
 }
 
-async function resolverGrupo(grupo) {
+function formatarDuracao(minutos) {
+  const minutosNumero = Number(minutos || 0)
+  if (!minutosNumero) return ''
+  const horas = Math.floor(minutosNumero / 60)
+  const minutosRestantes = minutosNumero % 60
+  if (!horas) return `${minutosRestantes} min`
+  return `${horas} h${minutosRestantes ? ` ${minutosRestantes} min` : ''}`
+}
+
+async function resolverSerie(grupo) {
   const serie = await resumoSerie(grupo.id)
   if (!serie) return null
 
-  // O progresso é calculado pelo episódio mais avançado marcado como visto,
-  // e não pelo último clique. Assim, marcar um episódio antigo depois não
-  // faz a seção "Continuar assistindo" voltar para trás.
   const ultimo = maiorProgresso(grupo.episodios)
   if (!ultimo) return null
 
@@ -90,15 +101,39 @@ async function resolverGrupo(grupo) {
   return {
     chave: grupo.serieChave,
     id: grupo.id,
+    tipo: 'serie',
     titulo: serie.name,
-    poster: serie.poster_path || null,
+    imagem: episodio.imagem || serie.backdrop_path || serie.poster_path || null,
+    etiqueta: `T${candidato.temporada} · E${candidato.episodio}`,
+    detalhe: episodio.nome || 'Próximo episódio',
+    duracao: formatarDuracao(episodio.duracao),
+    quando: ultimo.quando,
     temporada: candidato.temporada,
     episodio: candidato.episodio,
-    nome: episodio.nome,
-    data: episodio.data,
-    imagem: episodio.imagem,
-    ultimo,
+    poster: serie.poster_path || null,
   }
+}
+
+function resolverFilmesESeriesManuais(gruposComEpisodios) {
+  const chavesComEpisodios = new Set(gruposComEpisodios.keys())
+
+  return (historico.itens || [])
+    .filter((item) => item?.tipo === 'filme' || item?.tipo === 'serie')
+    .filter((item) => !chavesComEpisodios.has(item.chave))
+    .map((item) => ({
+      chave: item.chave,
+      id: Number(item.id),
+      tipo: item.tipo,
+      titulo: item.titulo,
+      imagem: item.poster || null,
+      etiqueta: item.tipo === 'filme' ? 'Filme' : 'Série',
+      detalhe: item.ano ? String(item.ano) : item.tipo === 'filme' ? 'Filme' : 'Série',
+      duracao: '',
+      quando: carimboItem(item),
+      temporada: null,
+      episodio: null,
+      poster: item.poster || null,
+    }))
 }
 
 async function carregar() {
@@ -110,89 +145,169 @@ async function carregar() {
   }
 
   carregando.value = true
-  const grupos = agruparHistorico().slice(0, MAX_ITENS)
 
   try {
-    const resultados = await Promise.all(grupos.map(resolverGrupo))
+    const gruposComEpisodios = agruparEpisodios()
+    const grupos = [...gruposComEpisodios.values()]
+      .sort((a, b) => {
+        const aa = Math.max(...a.episodios.map((e) => Number(e.quando || 0)))
+        const bb = Math.max(...b.episodios.map((e) => Number(e.quando || 0)))
+        return bb - aa
+      })
+
+    const series = await Promise.all(grupos.map(resolverSerie))
+    const manuais = resolverFilmesESeriesManuais(gruposComEpisodios)
+    const combinados = [...series.filter(Boolean), ...manuais]
+      .sort((a, b) => (b.quando || 0) - (a.quando || 0))
+      .slice(0, MAX_ITENS)
+
     if (meu !== token.value) return
-    itens.value = resultados.filter(Boolean)
-  } catch {
+    itens.value = combinados
+  } catch (erro) {
+    console.error('[Must Watch] Falha ao carregar Continuar assistindo:', erro)
     if (meu === token.value) itens.value = []
   } finally {
     if (meu === token.value) carregando.value = false
   }
 }
 
-function dataRelativa(data) {
-  if (!data) return ''
-  const alvo = new Date(`${data}T12:00:00`)
-  const hoje = new Date()
-  const hojeDia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
-  const alvoDia = new Date(alvo.getFullYear(), alvo.getMonth(), alvo.getDate())
-  const dias = Math.round((alvoDia - hojeDia) / 86400000)
-
-  if (dias === 0) return 'hoje'
-  if (dias === 1) return 'amanhã'
-  if (dias === -1) return 'ontem'
-  if (dias > 1 && dias < 8) return `em ${dias} dias`
-  if (dias < -1 && dias > -8) return `há ${Math.abs(dias)} dias`
-  return alvo.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
-}
-
 function continuar(item) {
+  if (item.tipo === 'serie') {
+    router.push({
+      name: 'detalhes',
+      params: { tipo: 'serie', id: item.id },
+      query: { temporada: String(item.temporada), episodio: String(item.episodio) },
+    })
+    return
+  }
+
   router.push({
     name: 'detalhes',
-    params: { tipo: 'serie', id: item.id },
-    query: { temporada: String(item.temporada), episodio: String(item.episodio) },
+    params: { tipo: 'filme', id: item.id },
   })
 }
 
+function atualizarNavegacao() {
+  const el = trilhoRef.value
+  if (!el) {
+    podeVoltar.value = false
+    podeAvancar.value = false
+    return
+  }
+
+  const limite = Math.max(0, el.scrollWidth - el.clientWidth)
+  podeVoltar.value = el.scrollLeft > 4
+  podeAvancar.value = el.scrollLeft < limite - 4
+}
+
+function rolarCarrossel(direcao = 1) {
+  const el = trilhoRef.value
+  if (!el) return
+
+  const passo = el.clientWidth
+  el.scrollBy({
+    left: direcao * passo,
+    behavior: 'smooth',
+  })
+
+  window.setTimeout(atualizarNavegacao, 320)
+}
+
 watch(
-  () => historico.episodiosVistos,
+  [() => historico.itens, () => historico.episodiosVistos],
   () => nextTick(carregar),
   { deep: true, immediate: true },
 )
+
+watch(
+  () => itens.value.length,
+  () => nextTick(atualizarNavegacao),
+  { immediate: true },
+)
+
+window.addEventListener('resize', atualizarNavegacao, { passive: true })
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', atualizarNavegacao)
+})
 </script>
 
 <template>
-  <section v-if="temHistorico && (carregando || itens.length)" class="continuar" aria-labelledby="continuar-titulo">
+  <section
+    v-if="temHistorico && (carregando || itens.length)"
+    class="continuar"
+    aria-labelledby="continuar-titulo"
+  >
     <div class="cabecalho-continuar">
-      <div>
-        <div class="section-kicker">Seu progresso</div>
-        <h2 id="continuar-titulo">Continuar assistindo</h2>
-      </div>
-      <span v-if="itens.length" class="contador">{{ itens.length }} {{ itens.length === 1 ? 'série' : 'séries' }}</span>
+      <span class="cabecalho-esquerda">
+        <span class="icone-play" aria-hidden="true">▶</span>
+        <span id="continuar-titulo">Continuar Assistindo</span>
+      </span>
+      <button
+        class="cabecalho-seta"
+        type="button"
+        aria-label="Mostrar mais títulos para continuar assistindo"
+        :disabled="!podeAvancar"
+        @click="rolarCarrossel(1)"
+      >›</button>
     </div>
 
-    <div class="continuar-trilho" aria-label="Séries para continuar">
+    <div
+      ref="trilhoRef"
+      class="continuar-trilho"
+      aria-label="Filmes e séries para continuar assistindo"
+      @scroll.passive="atualizarNavegacao"
+    >
       <template v-if="carregando && !itens.length">
-        <div v-for="n in 2" :key="n" class="continuar-card esqueleto-card" aria-hidden="true">
-          <div class="esqueleto capa-esq"></div>
-          <div class="esqueleto-texto">
-            <div class="esqueleto linha"></div>
-            <div class="esqueleto linha curta"></div>
-            <div class="esqueleto linha media"></div>
-          </div>
+        <div v-for="n in 3" :key="n" class="continuar-item esqueleto-item" aria-hidden="true">
+          <div class="esqueleto imagem-esqueleto"></div>
+          <div class="esqueleto linha-titulo"></div>
+          <div class="esqueleto linha-meta"></div>
         </div>
       </template>
 
-      <article v-for="item in itens" v-else :key="item.chave" class="continuar-card">
-        <div class="continuar-capa">
-          <img v-if="item.poster" :src="imagem(item.poster, 'm')" :alt="`Pôster de ${item.titulo}`" loading="lazy" />
-          <div v-else class="capa-vazia">sem pôster</div>
+      <article
+        v-for="item in itens"
+        v-else
+        :key="`${item.chave}-${item.temporada || 0}-${item.episodio || 0}`"
+        class="continuar-item"
+        @click="continuar(item)"
+      >
+        <button
+          class="continuar-capa"
+          type="button"
+          :aria-label="`Abrir ${item.titulo}`"
+          @click.stop="continuar(item)"
+        >
+          <img
+            v-if="item.imagem"
+            :src="imagem(item.imagem, 'g')"
+            :alt="`Imagem de ${item.titulo}`"
+            loading="lazy"
+          />
+          <div v-else class="capa-vazia">sem imagem</div>
+
+          <span v-if="item.duracao || item.etiqueta" class="capa-faixa">
+            <span v-if="item.duracao">{{ item.duracao }}</span>
+            <span v-else>{{ item.etiqueta }}</span>
+          </span>
+          <span class="menu-pontos" aria-hidden="true">⋮</span>
+        </button>
+
+        <div class="continuar-titulo-linha">
+          <h3 :title="item.titulo">{{ item.titulo }}</h3>
+          <span class="check-continuar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5 12.5 9.2 17 19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
         </div>
 
-        <div class="continuar-info">
-          <h3>{{ item.titulo }}</h3>
-          <p class="proximo-label">Próximo episódio</p>
-          <p class="episodio-destaque">
-            T{{ item.temporada }} · E{{ item.episodio }}
-            <span class="ponto">·</span>
-            {{ item.nome }}
-          </p>
-          <p v-if="item.data" class="episodio-data">{{ dataRelativa(item.data) }}</p>
-          <button class="continuar-btn" @click="continuar(item)">Continuar</button>
-        </div>
+        <p class="continuar-meta">
+          {{ item.etiqueta }}
+          <span v-if="item.detalhe" class="ponto">·</span>
+          {{ item.detalhe }}
+        </p>
       </article>
     </div>
   </section>
@@ -200,181 +315,255 @@ watch(
 
 <style scoped>
 .continuar {
-  max-width: 980px;
-  margin: 0 auto 30px;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto 28px;
   padding: 0 16px;
 }
+
 .cabecalho-continuar {
+  width: 100%;
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
+  padding: 0;
+  margin: 0 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+  cursor: pointer;
+  text-align: left;
 }
-.section-kicker {
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.cabecalho-continuar h2 {
+
+.cabecalho-esquerda {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   font-family: var(--display);
-  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  font-size: clamp(1.1rem, 3.8vw, 1.55rem);
   line-height: 1;
-  margin: 5px 0 0;
 }
-.contador {
-  flex: 0 0 auto;
-  color: var(--muted);
+
+.icone-play {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(244, 237, 224, 0.26);
+  border-radius: 50%;
+  color: var(--cream);
   font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  padding-left: 1px;
 }
+
+.cabecalho-seta {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+  font-size: 28px;
+  line-height: 1;
+  opacity: .9;
+  cursor: pointer;
+}
+
+.cabecalho-seta:disabled {
+  opacity: .28;
+  cursor: default;
+}
+
 .continuar-trilho {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(300px, 1fr);
+  grid-auto-columns: calc((100% - 24px) / 3);
   gap: 12px;
   overflow-x: auto;
   scrollbar-width: none;
   scroll-snap-type: x proximity;
-  padding-bottom: 2px;
+  padding: 0 0 3px;
 }
+
 .continuar-trilho::-webkit-scrollbar { display: none; }
-.continuar-card {
+
+.continuar-item {
   min-width: 0;
-  display: grid;
-  grid-template-columns: 78px 1fr;
-  gap: 13px;
-  align-items: stretch;
-  padding: 10px;
-  border: 1px solid rgba(244, 237, 224, 0.09);
-  border-radius: 12px;
-  background: rgba(244, 237, 224, 0.035);
   scroll-snap-align: start;
-  animation: subir 0.3s ease both;
+  cursor: pointer;
+  animation: subir .28s ease both;
 }
+
 .continuar-capa {
-  min-width: 0;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ink-2);
+  cursor: pointer;
 }
+
 .continuar-capa img,
 .capa-vazia {
+  width: 100%;
+  height: 100%;
   display: block;
-  width: 78px;
-  height: 116px;
   object-fit: cover;
-  border-radius: 7px;
-  background: var(--ink-2);
 }
+
 .capa-vazia {
   display: grid;
   place-items: center;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 10px;
   text-transform: uppercase;
+  letter-spacing: .08em;
 }
-.continuar-info {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
+
+.continuar-capa::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(14, 12, 13, .55), transparent 50%);
+  pointer-events: none;
 }
-.continuar-info h3 {
-  width: 100%;
-  margin: 0 0 8px;
-  font-family: var(--display);
-  font-size: 1.06rem;
+
+.capa-faixa {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 6px;
+  z-index: 2;
+  display: block;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(70, 67, 69, .86);
+  color: #f2ede5;
+  font-size: 10px;
   line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-align: left;
 }
-.proximo-label {
-  margin: 0 0 3px;
-  color: var(--muted);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+
+.menu-pontos {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  z-index: 2;
+  color: #fff;
+  font-size: 23px;
+  line-height: 1;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .55);
 }
-.episodio-destaque {
+
+.continuar-titulo-linha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.continuar-titulo-linha h3 {
+  min-width: 0;
+  flex: 1 1 auto;
   margin: 0;
   color: var(--cream);
   font-size: 12px;
-  line-height: 1.35;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.ponto {
-  color: var(--muted);
-}
-.episodio-data {
-  margin: 5px 0 0;
-  color: var(--teal);
-  font-size: 10px;
-  text-transform: lowercase;
-}
-.continuar-btn {
-  margin-top: auto;
-  align-self: stretch;
-  border: 1px solid rgba(232, 184, 75, 0.55);
-  background: rgba(232, 184, 75, 0.08);
-  color: var(--gold);
-  border-radius: 999px;
-  padding: 8px 11px;
-  font-family: var(--ui);
-  font-size: 10px;
+  line-height: 1.2;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.continuar-btn:hover {
-  background: rgba(232, 184, 75, 0.16);
-  border-color: var(--gold);
-  transform: translateY(-1px);
+
+.check-continuar {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  color: #9a3ce6;
 }
-.esqueleto-card {
-  min-height: 136px;
+
+.check-continuar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-.capa-esq {
-  width: 78px;
-  height: 116px;
-  border-radius: 7px;
+
+.continuar-meta {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.esqueleto-texto {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 9px;
+
+.ponto {
+  margin: 0 3px;
+  color: #7c747a;
 }
-.linha {
-  height: 12px;
-  width: 88%;
-  border-radius: 6px;
+
+.esqueleto-item {
+  cursor: default;
 }
-.linha.curta { width: 60%; }
-.linha.media { width: 72%; }
-@media (min-width: 720px) {
+
+.imagem-esqueleto {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+}
+
+.linha-titulo,
+.linha-meta {
+  margin-top: 8px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.linha-titulo { width: 82%; }
+.linha-meta { width: 57%; height: 8px; margin-top: 5px; }
+
+@media (max-width: 899px) {
   .continuar-trilho {
-    grid-auto-flow: initial;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    overflow: visible;
+    grid-auto-columns: calc((100% - 12px) / 2);
   }
 }
-@media (max-width: 520px) {
-  .continuar-card {
-    grid-template-columns: 70px minmax(0, 1fr);
-    grid-auto-columns: minmax(280px, 86vw);
+
+@media (max-width: 560px) {
+  .continuar {
+    padding: 0 12px;
   }
-  .continuar-capa img,
-  .capa-vazia,
-  .capa-esq {
-    width: 70px;
-    height: 104px;
+
+  .continuar-trilho {
+    grid-auto-columns: calc((100% - 9px) / 2.15);
+    gap: 9px;
+  }
+
+  .cabecalho-esquerda {
+    font-size: 1.08rem;
+  }
+
+  .icone-play {
+    width: 26px;
+    height: 26px;
+    flex-basis: 26px;
+  }
+
+  .continuar-titulo-linha h3 {
+    font-size: 11.5px;
   }
 }
 </style>

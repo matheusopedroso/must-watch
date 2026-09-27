@@ -59,7 +59,6 @@ export default defineConfig(({ command }) => {
                 name: 'firebase',
                 test: /node_modules[\\/](@firebase|firebase)[\\/]/,
                 minSize: 20_000,
-                maxSize: 260_000,
                 priority: 30,
               },
               {

@@ -18,17 +18,139 @@ export const imagem = (caminho, tamanho = 'g') => (caminho ? TAMANHOS[tamanho] +
 
 export const temChave = () => Boolean(TMDB_KEY)
 
+/*
+  Camada resiliente para toda chamada ao TMDB.
+  - timeout para não deixar requests pendurados
+  - retry com backoff exponencial para falhas de rede, 429 e 5xx
+  - deduplicação de requests simultâneas idênticas
+  - Retry-After respeitado quando o TMDB informa o intervalo
+*/
+const TMDB_TIMEOUT_MS = 12_000
+const TMDB_MAX_TENTATIVAS = 3
+const TMDB_CONCORRENCIA_MAX = 4
+const tmdbEmVoo = new Map()
+let tmdbAtivos = 0
+const tmdbFila = []
+
+const dormir = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+async function comLimiteDeConcorrencia(fn) {
+  if (tmdbAtivos >= TMDB_CONCORRENCIA_MAX) {
+    await new Promise((resolve) => tmdbFila.push(resolve))
+  }
+  tmdbAtivos += 1
+  try {
+    return await fn()
+  } finally {
+    tmdbAtivos -= 1
+    const proximo = tmdbFila.shift()
+    if (proximo) proximo()
+  }
+}
+
+function erroDeRede(err) {
+  if (err?.name === 'AbortError') return true
+  if (err instanceof TypeError) return true
+  return /network|fetch|reset|econn|socket|timed out|timeout/i.test(String(err?.message || ''))
+}
+
+function deveTentarNovamente(status) {
+  return status === 408 || status === 425 || status === 429 || status >= 500
+}
+
+async function esperarRetry(resposta, tentativa) {
+  const header = resposta?.headers?.get('Retry-After')
+  const retryAfterSegundos = Number(header)
+  if (Number.isFinite(retryAfterSegundos) && retryAfterSegundos >= 0) {
+    await dormir(Math.min(retryAfterSegundos * 1000, 8_000))
+    return
+  }
+
+  const base = 500 * 2 ** (tentativa - 1)
+  const jitter = Math.floor(Math.random() * 250)
+  await dormir(Math.min(base + jitter, 4_000))
+}
+
+function erroHttp(status, url) {
+  const err = new Error(`TMDB ${status}`)
+  err.status = status
+  err.url = url
+  return err
+}
+
 /* Chamada genérica — parâmetros vazios são ignorados */
 export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
+  if (!TMDB_KEY) throw new Error('TMDB sem chave configurada')
+
   const url = new URL(`${BASE}/${caminho}`)
   url.searchParams.set('api_key', TMDB_KEY)
   if (idioma) url.searchParams.set('language', idioma)
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v)
   }
-  const resposta = await fetch(url)
-  if (!resposta.ok) throw new Error(`TMDB ${resposta.status}`)
-  return resposta.json()
+
+  const chave = url.toString()
+  const existente = tmdbEmVoo.get(chave)
+  if (existente) return existente
+
+  const tarefa = comLimiteDeConcorrencia(async () => {
+    let ultimoErro = null
+
+    for (let tentativa = 1; tentativa <= TMDB_MAX_TENTATIVAS; tentativa += 1) {
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), TMDB_TIMEOUT_MS)
+
+      try {
+        const resposta = await fetch(url, {
+          signal: controller.signal,
+          headers: { Accept: 'application/json' },
+        })
+
+        if (resposta.ok) return await resposta.json()
+
+        ultimoErro = erroHttp(resposta.status, chave)
+        if (!deveTentarNovamente(resposta.status) || tentativa === TMDB_MAX_TENTATIVAS) {
+          throw ultimoErro
+        }
+
+        await esperarRetry(resposta, tentativa)
+      } catch (err) {
+        ultimoErro = err
+
+        // Erros HTTP transitórios (429/5xx etc.) já foram tratados acima.
+        if (err?.status && deveTentarNovamente(err.status)) {
+          if (tentativa === TMDB_MAX_TENTATIVAS) throw err
+          await esperarRetry(null, tentativa)
+          continue
+        }
+
+        const repetivel = erroDeRede(err)
+        if (!repetivel || tentativa === TMDB_MAX_TENTATIVAS) {
+          const mensagem = repetivel
+            ? `TMDB indisponível após ${TMDB_MAX_TENTATIVAS} tentativas`
+            : err?.message || 'Erro ao consultar TMDB'
+          const finalErr = new Error(mensagem)
+          finalErr.cause = err
+          finalErr.status = err?.status
+          finalErr.url = chave
+          throw finalErr
+        }
+
+        await esperarRetry(null, tentativa)
+      } finally {
+        clearTimeout(timeoutId)
+      }
+    }
+
+    throw ultimoErro || new Error('Erro ao consultar TMDB')
+  })
+
+  tmdbEmVoo.set(chave, tarefa)
+  try {
+    return await tarefa
+  } finally {
+    tmdbEmVoo.delete(chave)
+  }
 }
 
 /* ═══ FORMATO ÚNICO ═══ */
@@ -173,9 +295,10 @@ async function notaImdb(imdbId) {
   ex.: primary_release_date.gte (filme) × first_air_date.gte (série).
 */
 const temporadasCache = new Map()
-const seriesResumoCache = new Map()
 
 /* Resumo leve para a área "Continuar assistindo": não busca elenco, provedores ou OMDb. */
+const seriesResumoCache = new Map()
+
 export async function resumoSerie(id) {
   const chave = Number(id)
   if (seriesResumoCache.has(chave)) return seriesResumoCache.get(chave)
