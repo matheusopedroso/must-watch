@@ -6,13 +6,19 @@ import TabBar from '@/components/TabBar.vue'
 import AvisoToast from '@/components/AvisoToast.vue'
 import { useUiStore } from '@/stores/ui'
 import { useTraktStore } from '@/stores/trakt'
+import { useContaStore } from '@/stores/conta'
 
 const route = useRoute()
 const ui = useUiStore()
 const trakt = useTraktStore()
+const conta = useContaStore()
 
 onMounted(() => {
   const iniciar = async () => {
+    // Carrega também as Custom Claims do Firebase Authentication.
+    // Sem isso, o estado `conta.usuario.admin` permanece vazio no primeiro
+    // carregamento e os controles de moderação não aparecem.
+    await conta.atualizar()
     // Sempre pergunta ao servidor (o Firestore é a fonte de verdade), mesmo que
     // o aparelho ache que está desconectado. Antes, se o cache local marcasse
     // "desconectado" uma vez, o app nunca mais conferia e a conexão sumia de vez.

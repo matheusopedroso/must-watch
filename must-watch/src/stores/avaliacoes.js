@@ -6,6 +6,7 @@ import {
   obterUsuarioFirebase,
   obterEstadoContaFirebase,
   removerAvaliacaoPublicaFirebase,
+  ocultarAvaliacaoPublicaFirebase,
   salvarAvaliacaoPublicaFirebase,
 } from '@/services/firebase'
 
@@ -23,8 +24,9 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
       : []
     const descricao = typeof valor.descricao === 'string' ? valor.descricao.trim().slice(0, 2000) : ''
     const spoiler = Boolean(valor.spoiler)
+    const oculto = Boolean(valor.oculto)
     const atualizadoEm = Number(valor.atualizadoEm) || Date.now()
-    return { nota, tags, descricao, spoiler, atualizadoEm }
+    return { nota, tags, descricao, spoiler, oculto, atualizadoEm }
   }
 
   const normalizarPublica = (valor) => ({
@@ -34,6 +36,7 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
     tags: Array.isArray(valor?.tags) ? valor.tags.map((tag) => String(tag)).filter(Boolean).slice(0, 20) : [],
     descricao: typeof valor?.descricao === 'string' ? valor.descricao : '',
     spoiler: Boolean(valor?.spoiler),
+    oculto: Boolean(valor?.oculto),
     nome: String(valor?.nome || 'Visitante'),
     foto: String(valor?.foto || ''),
     atualizadoEm: Number(valor?.atualizadoEm) || 0,
@@ -97,6 +100,7 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
       const usuario = await obterUsuarioFirebase()
       const perfil = await obterEstadoContaFirebase()
       const uid = usuario?.uid || ''
+      const admin = Boolean(perfil?.admin)
       const nomePerfil = perfil?.nome || usuario?.displayName || 'Visitante'
       const fotoPerfil = perfil?.foto || usuario?.photoURL || ''
       let resultado = await carregarAvaliacoesPublicas(chave)
@@ -131,6 +135,7 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
             tags: minhaAvaliacao.tags,
             descricao: minhaAvaliacao.descricao,
             spoiler: minhaAvaliacao.spoiler,
+            oculto: minhaAvaliacao.oculto,
             atualizadoEm: minhaAvaliacao.atualizadoEm,
           }, {
             nome: nomePerfil,
@@ -145,6 +150,7 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
       const normalizadas = resultado
         .map((item) => normalizarPublica({ ...item, isMine: Boolean(uid && item.userId === uid) }))
         .filter((item) => item.nota !== null)
+        .filter((item) => admin || !item.oculto)
         .sort((a, b) => Number(b.atualizadoEm || 0) - Number(a.atualizadoEm || 0))
 
       publicas.value = {
@@ -155,6 +161,30 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível carregar as avaliações públicas:', erro)
       return Array.isArray(publicas.value?.[chave]) ? publicas.value[chave] : []
+    }
+  }
+
+  async function moderar(chave, userId, oculto = true) {
+    if (!chave || !userId) return false
+
+    try {
+      const perfil = await obterEstadoContaFirebase(true)
+      if (!perfil?.admin) return false
+
+      const ok = await ocultarAvaliacaoPublicaFirebase(chave, userId, oculto)
+      if (!ok) return false
+
+      const atuais = Array.isArray(publicas.value?.[chave]) ? publicas.value[chave] : []
+      publicas.value = {
+        ...publicas.value,
+        [chave]: atuais
+          .map((item) => item.userId === String(userId) ? { ...item, oculto: Boolean(oculto) } : item)
+          .filter((item) => perfil.admin || !item.oculto),
+      }
+      return true
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível moderar a avaliação:', erro)
+      return false
     }
   }
 
@@ -171,6 +201,7 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
     salvar,
     remover,
     carregarPublicas,
+    moderar,
     publicasPara,
     total,
   }

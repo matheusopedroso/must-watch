@@ -553,8 +553,12 @@ exports.traktStatus = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, asyn
       return { conectado: false, precisaReconectar: Boolean(integracao?.precisaReconectar) }
     }
 
-    const resposta = await traktFetchAutenticado(uid, '/users/settings')
-    if (resposta.conectado === false) return { conectado: false }
+    // Não consulta a API do Trakt (GET) só para saber se está conectado:
+    // desde set/2026 o Cloudflare do Trakt vem recusando GETs vindos de
+    // servidores, e isso fazia o app acusar erro a cada abertura. Basta ter
+    // um token válido — renová-lo usa POST /oauth/token, que continua liberado.
+    const token = await obterTokenValido(uid)
+    if (!token) return { conectado: false, precisaReconectar: true }
 
     const atualizada = await obterIntegracao(uid)
     return {

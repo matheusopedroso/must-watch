@@ -206,7 +206,14 @@ export async function obterUsuarioFirebase() {
   return inicializarAutenticacao()
 }
 
-export async function obterEstadoContaFirebase() {
+export async function atualizarTokenFirebase(forcar = false) {
+  const usuario = await inicializarAutenticacao()
+  if (!usuario) return null
+  const resultado = await usuario.getIdTokenResult(Boolean(forcar))
+  return resultado
+}
+
+export async function obterEstadoContaFirebase(forcarToken = false) {
   const usuario = await inicializarAutenticacao()
   if (!usuario) return null
   // Quando uma conta anônima é vinculada ao Google, o Firebase pode deixar
@@ -229,6 +236,17 @@ export async function obterEstadoContaFirebase() {
   const fotoOriginal = usuario.photoURL || google?.photoURL || ''
   const foto = fotoOriginal.replace(/=s\d+(-c)?$/, '=s192-c')
 
+  // O papel de administrador vem de uma Custom Claim do Firebase Authentication.
+  // A claim é definida exclusivamente pelo Firebase Admin SDK em ambiente seguro;
+  // o cliente apenas lê o token e nunca consegue promover a própria conta.
+  let admin = false
+  try {
+    const token = await usuario.getIdTokenResult(Boolean(forcarToken))
+    admin = token?.claims?.admin === true
+  } catch {
+    // Sem conseguir ler o token, a conta segue como usuário comum.
+  }
+
   return {
     uid: usuario.uid,
     anonimo: Boolean(usuario.isAnonymous) && !google,
@@ -237,6 +255,7 @@ export async function obterEstadoContaFirebase() {
     email: usuario.email || google?.email || '',
     foto,
     provedor: google?.providerId || usuario.providerData?.[0]?.providerId || '',
+    admin,
     appInstalado: abertoComoAppInstalado(),
   }
 }
@@ -554,6 +573,7 @@ export async function salvarAvaliacaoPublicaFirebase(uid, chave, avaliacao, perf
     : []
   const descricao = typeof avaliacao.descricao === 'string' ? avaliacao.descricao.trim().slice(0, 2000) : ''
   const spoiler = Boolean(avaliacao.spoiler)
+  const oculto = Boolean(avaliacao.oculto)
 
   await setDoc(
     doc(contexto.db, 'avaliacoesPublicas', String(chave), 'itens', uid),
@@ -564,6 +584,7 @@ export async function salvarAvaliacaoPublicaFirebase(uid, chave, avaliacao, perf
       tags,
       descricao,
       spoiler,
+      oculto,
       nome: String(perfil.nome || 'Visitante').trim().slice(0, 120) || 'Visitante',
       foto: String(perfil.foto || '').trim().slice(0, 500),
       atualizadoEm: Date.now(),
@@ -580,4 +601,18 @@ export async function removerAvaliacaoPublicaFirebase(uid, chave) {
 
   const { deleteDoc, doc } = contexto.firestore
   await deleteDoc(doc(contexto.db, 'avaliacoesPublicas', String(chave), 'itens', uid))
+}
+
+export async function ocultarAvaliacaoPublicaFirebase(chave, userId, oculto = true) {
+  if (!firebaseConfigurado || !chave || !userId) return false
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+
+  const { doc, updateDoc } = contexto.firestore
+  await updateDoc(
+    doc(contexto.db, 'avaliacoesPublicas', String(chave), 'itens', String(userId)),
+    { oculto: Boolean(oculto) },
+  )
+  return true
 }

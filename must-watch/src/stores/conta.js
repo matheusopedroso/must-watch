@@ -36,7 +36,7 @@ export const useContaStore = defineStore('conta', () => {
 
   async function atualizar() {
     try {
-      usuario.value = await obterEstadoContaFirebase()
+      usuario.value = await obterEstadoContaFirebase(true)
       // Erro ao voltar do Google (login por redirect): mostra em Ajustes
       const erroRedirect = consumirErroLoginGoogle()
       if (erroRedirect) erro.value = mensagemDeErro(erroRedirect)

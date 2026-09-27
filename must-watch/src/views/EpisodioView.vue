@@ -3,10 +3,14 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { detalhesEpisodio, imagem, resumoSerie } from '@/services/tmdb'
 import { useHistoricoStore } from '@/stores/historico'
+import { useAvaliacoesStore } from '@/stores/avaliacoes'
+import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
 
 const route = useRoute()
 const router = useRouter()
 const historico = useHistoricoStore()
+const avaliacoes = useAvaliacoesStore()
+const painelAvaliacoes = ref(null)
 
 const episodio = ref(null)
 const serie = ref(null)
@@ -17,6 +21,19 @@ const serieId = computed(() => Number(route.params.serieId))
 const temporada = computed(() => Number(route.params.temporada))
 const numero = computed(() => Number(route.params.episodio))
 const serieChave = computed(() => (serieId.value ? `serie:${serieId.value}` : null))
+/* chave do episódio, no mesmo formato dos episódios vistos: serie:1399:s1e3 */
+const chaveEpisodio = computed(() =>
+  serieChave.value && temporada.value && numero.value ? `${serieChave.value}:s${temporada.value}e${numero.value}` : null,
+)
+/* rola até a seção de avaliações */
+function irParaAvaliacoes() {
+  painelAvaliacoes.value?.$el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+const minhaAvaliacao = computed(() => (chaveEpisodio.value ? avaliacoes.obter(chaveEpisodio.value) : null))
+const tituloAvaliacao = computed(() => {
+  const nome = episodio.value?.nome ? ` · ${episodio.value.nome}` : ''
+  return `${serie.value?.name || 'Série'} — T${temporada.value}E${numero.value}${nome}`
+})
 const midiaSerie = computed(() => ({
   id: serieId.value,
   tipo: 'serie',
@@ -185,6 +202,18 @@ watch(
               <button class="btn btn-hoje" :class="{ feito: visto }" type="button" @click="alternarVisto">
                 {{ visto ? '✓ Episódio visto' : 'Marcar como visto' }}
               </button>
+              <button class="btn btn-contorno-claro" type="button" @click="painelAvaliacoes?.abrirAvaliacao()">
+                {{ minhaAvaliacao ? `★ ${minhaAvaliacao.nota}/10 · Editar avaliação` : '★ Avaliar episódio' }}
+              </button>
+              <button
+                class="btn btn-contorno-claro ir-avaliacoes"
+                type="button"
+                aria-label="Ir para as avaliações"
+                title="Ver avaliações"
+                @click="irParaAvaliacoes"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+              </button>
             </div>
           </div>
         </div>
@@ -258,6 +287,15 @@ watch(
           </div>
         </section>
 
+        <PainelAvaliacoes
+          v-if="chaveEpisodio"
+          ref="painelAvaliacoes"
+          class="painel-avaliacoes-episodio"
+          :chave="chaveEpisodio"
+          :titulo="tituloAvaliacao"
+          rotulo="episódio"
+        />
+
         <div v-if="episodio.imdb" class="acoes-secundarias">
           <a class="btn btn-ouro" :href="`https://www.imdb.com/title/${episodio.imdb}/`" target="_blank" rel="noopener">
             Ver no IMDb
@@ -310,6 +348,9 @@ h1 { font-family: var(--display); font-size: clamp(2rem, 5vw, 4.2rem); line-heig
 .hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
 .painel + .painel { margin-top: 18px; }
+.painel-avaliacoes-episodio { margin-top: 18px; scroll-margin-top: 90px; } /* não fica atrás da barra do topo */
+.ir-avaliacoes { display: inline-grid; place-items: center; width: 44px; padding: 0; }
+.ir-avaliacoes svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .creditos-painel { display: grid; gap: 18px; padding-block: 42px; }
 .credito-linha { display: grid; grid-template-columns: 94px minmax(0,1fr); gap: 18px; align-items: start; }
 .credito-label { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; padding-top: 6px; }

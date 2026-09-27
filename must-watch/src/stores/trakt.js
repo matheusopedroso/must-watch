@@ -11,6 +11,8 @@ import { useHistoricoStore } from '@/stores/historico'
 
 // Intervalo mínimo entre sincronizações automáticas (o botão "Sincronizar" ignora isso)
 const CACHE_MINIMO_MS = 5 * 60 * 1000
+// Depois de o Trakt recusar/estar fora do ar, espera este tempo antes de tentar sozinho de novo
+const PAUSA_APOS_FALHA_MS = 30 * 60 * 1000
 
 export const useTraktStore = defineStore('trakt', () => {
   const cache = useLocalStorage('mustwatch:trakt', {
@@ -20,6 +22,14 @@ export const useTraktStore = defineStore('trakt', () => {
   const carregando = ref(false)
   const sincronizando = ref(false)
   const erro = ref('')
+  // Até quando as sincronizações automáticas ficam suspensas (Trakt indisponível)
+  const pausadoAte = useLocalStorage('mustwatch:trakt-pausa', 0)
+
+  /* Trakt fora do ar, bloqueando ou limitando: não é problema da conta */
+  function eIndisponivel(e) {
+    const code = String(e?.code || '').toUpperCase()
+    return ['UNAVAILABLE', 'RESOURCE_EXHAUSTED', '503', '429', '502', '504'].includes(code)
+  }
 
   function eReautorizacao(e) {
     const code = String(e?.code || '').toUpperCase()
@@ -80,6 +90,9 @@ export const useTraktStore = defineStore('trakt', () => {
     if (!cache.value?.conectado || sincronizando.value) return false
     const ultima = Number(cache.value?.ultimaSincronizacao || 0)
     if (!forcar && ultima && Date.now() - ultima < CACHE_MINIMO_MS) return true
+    // Trakt recusou há pouco: não insiste sozinho (evita erro a cada abertura
+    // e mais bloqueios). O botão "Sincronizar agora" continua tentando.
+    if (!forcar && Date.now() < Number(pausadoAte.value || 0)) return false
 
     sincronizando.value = true
     if (!silencioso) erro.value = ''
@@ -97,10 +110,12 @@ export const useTraktStore = defineStore('trakt', () => {
         ultimaSincronizacao: resultado?.ultimaSincronizacao || Date.now(),
       }
 
+      pausadoAte.value = 0
       const historico = useHistoricoStore()
       await historico.recarregarFirebase()
       return true
     } catch (e) {
+      if (eIndisponivel(e)) pausadoAte.value = Date.now() + PAUSA_APOS_FALHA_MS
       if (!silencioso) erro.value = e?.message || 'Não foi possível sincronizar com o Trakt.'
       if (eReautorizacao(e)) {
         cache.value = { ...cache.value, conectado: false }

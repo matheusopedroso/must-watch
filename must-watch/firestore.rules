@@ -2,6 +2,18 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.admin == true;
+    }
+
+    // O papel de administrador NÃO é armazenado neste documento.
+    // Ele vem da Custom Claim `admin` do Firebase Authentication.
+    match /usuarios/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if false;
+    }
+
     match /usuarios/{userId}/historico/{documentId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
@@ -20,7 +32,7 @@ service cloud.firestore {
 
     match /avaliacoesPublicas/{midiaId}/itens/{userId} {
       allow read: if true;
-      allow create, update: if request.auth != null
+      allow create: if request.auth != null
         && request.auth.uid == userId
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.chave == midiaId
@@ -32,10 +44,33 @@ service cloud.firestore {
         && request.resource.data.descricao is string
         && request.resource.data.descricao.size() <= 2000
         && request.resource.data.spoiler is bool
+        && request.resource.data.oculto is bool
+        && request.resource.data.oculto == false
         && request.resource.data.nome is string
         && request.resource.data.nome.size() <= 120
         && request.resource.data.foto is string
         && request.resource.data.foto.size() <= 500;
+      allow update: if (request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.chave == midiaId
+        && request.resource.data.nota is int
+        && request.resource.data.nota >= 0
+        && request.resource.data.nota <= 10
+        && request.resource.data.tags is list
+        && request.resource.data.tags.size() <= 20
+        && request.resource.data.descricao is string
+        && request.resource.data.descricao.size() <= 2000
+        && request.resource.data.spoiler is bool
+        && request.resource.data.oculto is bool
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() <= 120
+        && request.resource.data.foto is string
+        && request.resource.data.foto.size() <= 500
+        && request.resource.data.oculto == resource.data.oculto)
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['oculto'])
+          && request.resource.data.oculto is bool);
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
   }

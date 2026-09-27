@@ -14,6 +14,7 @@ import { useListasStore } from '@/stores/listas'
 import { useHistoricoStore } from '@/stores/historico'
 import { useSessaoStore } from '@/stores/sessao'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
+import { useContaStore } from '@/stores/conta'
 
 const route = useRoute()
 const router = useRouter()
@@ -22,6 +23,7 @@ const listas = useListasStore()
 const historico = useHistoricoStore()
 const sessao = useSessaoStore()
 const avaliacoes = useAvaliacoesStore()
+const conta = useContaStore()
 
 const midia = ref(null)
 const erro = ref(false)
@@ -43,6 +45,7 @@ const avaliando = ref(false)
 const carregandoAvaliacoes = ref(false)
 const erroAvaliacoes = ref(false)
 const spoilersRevelados = ref(new Set())
+const moderandoAvaliacoes = ref(new Set())
 
 const tipo = computed(() => String(route.params.tipo || ''))
 const id = computed(() => Number(route.params.id))
@@ -150,8 +153,10 @@ const avaliacaoAtual = computed(() => (midia.value?.chave ? avaliacoes.obter(mid
 const avaliacoesPublicas = computed(() => (midia.value?.chave ? avaliacoes.publicasPara(midia.value.chave) : []))
 const minhasAvaliacoesPublicas = computed(() => avaliacoesPublicas.value.filter((item) => item.isMine))
 const outrasAvaliacoes = computed(() => avaliacoesPublicas.value.filter((item) => !item.isMine))
+const avaliacoesVisiveis = computed(() => avaliacoesPublicas.value.filter((item) => !item.oculto))
+const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 const mediaAvaliacoes = computed(() => {
-  const notas = avaliacoesPublicas.value.map((item) => Number(item.nota)).filter((nota) => Number.isFinite(nota))
+  const notas = avaliacoesVisiveis.value.map((item) => Number(item.nota)).filter((nota) => Number.isFinite(nota))
   if (!notas.length) return null
   return notas.reduce((soma, nota) => soma + nota, 0) / notas.length
 })
@@ -273,6 +278,32 @@ function revelarSpoiler(id) {
   const novos = new Set(spoilersRevelados.value)
   novos.add(String(id))
   spoilersRevelados.value = novos
+}
+
+function estaModerando(id) {
+  return moderandoAvaliacoes.value.has(String(id))
+}
+
+async function moderarAvaliacao(item) {
+  if (!ehAdmin.value || !item?.id || !chave.value || estaModerando(item.id)) return
+
+  const novos = new Set(moderandoAvaliacoes.value)
+  novos.add(String(item.id))
+  moderandoAvaliacoes.value = novos
+
+  try {
+    const ocultar = !item.oculto
+    const ok = await avaliacoes.moderar(chave.value, item.userId, ocultar)
+    if (ok) {
+      ui.avisar(ocultar ? 'Comentário ocultado ✓' : 'Comentário restaurado ✓')
+    } else {
+      ui.avisar('Não foi possível moderar este comentário')
+    }
+  } finally {
+    const atualizados = new Set(moderandoAvaliacoes.value)
+    atualizados.delete(String(item.id))
+    moderandoAvaliacoes.value = atualizados
+  }
 }
 
 function ocultarSpoilersAoTrocarMidia() {
@@ -900,7 +931,7 @@ async function removerAvaliacao() {
               <div>
                 <div class="section-kicker">Comunidade</div>
                 <h2>Avaliações</h2>
-                <p v-if="avaliacoesPublicas.length">{{ avaliacoesPublicas.length }} {{ avaliacoesPublicas.length === 1 ? 'avaliação' : 'avaliações' }} publicadas</p>
+                <p v-if="avaliacoesVisiveis.length">{{ avaliacoesVisiveis.length }} {{ avaliacoesVisiveis.length === 1 ? 'avaliação' : 'avaliações' }} publicadas</p>
               </div>
               <div v-if="mediaAvaliacoes !== null" class="avaliacoes-media">
                 <strong>{{ mediaAvaliacoes.toFixed(1) }}</strong>
@@ -926,10 +957,22 @@ async function removerAvaliacao() {
                   <span class="avaliacao-nota">★ {{ item.nota }}/10</span>
                 </div>
                 <span v-if="item.spoiler" class="avaliacao-spoiler-badge">⚠ Spoiler</span>
-                <div v-if="item.tags.length" class="avaliacao-tags">
-                  <span v-for="tag in item.tags" :key="tag">{{ tag }}</span>
+                <div v-if="item.spoiler && !spoilerRevelado(item.id)" class="avaliacao-spoiler-bloqueio">
+                  <span class="avaliacao-spoiler-icone" aria-hidden="true">⚠</span>
+                  <div>
+                    <strong>Esta avaliação contém spoilers</strong>
+                    <span>O conteúdo foi ocultado para não estragar a experiência.</span>
+                  </div>
+                  <button type="button" class="btn btn-contorno-claro avaliacao-spoiler-mostrar" @click="revelarSpoiler(item.id)">
+                    Mostrar avaliação
+                  </button>
                 </div>
-                <p v-if="item.descricao" class="avaliacao-descricao">{{ item.descricao }}</p>
+                <template v-else>
+                  <div v-if="item.tags.length" class="avaliacao-tags">
+                    <span v-for="tag in item.tags" :key="`${item.id}-${tag}`">{{ tag }}</span>
+                  </div>
+                  <p v-if="item.descricao" class="avaliacao-descricao">{{ item.descricao }}</p>
+                </template>
               </article>
             </div>
 
@@ -949,6 +992,17 @@ async function removerAvaliacao() {
                       </div>
                     </div>
                     <span class="avaliacao-nota">★ {{ item.nota }}/10</span>
+                  </div>
+                  <div v-if="ehAdmin" class="avaliacao-moderacao">
+                    <span v-if="item.oculto" class="avaliacao-oculto-badge">Oculto pela moderação</span>
+                    <button
+                      type="button"
+                      class="btn btn-contorno-claro avaliacao-moderar"
+                      :disabled="estaModerando(item.id)"
+                      @click="moderarAvaliacao(item)"
+                    >
+                      {{ estaModerando(item.id) ? 'Salvando…' : item.oculto ? 'Mostrar comentário' : 'Ocultar comentário' }}
+                    </button>
                   </div>
                   <span v-if="item.spoiler" class="avaliacao-spoiler-badge">⚠ Spoiler</span>
                   <div v-if="item.spoiler && !spoilerRevelado(item.id)" class="avaliacao-spoiler-bloqueio">
@@ -1743,6 +1797,9 @@ h1 {
 .avaliacao-usuario strong { display: block; font-size: 13px; }
 .avaliacao-usuario span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
 .avaliacao-nota { flex: 0 0 auto; color: var(--gold); font-size: 12px; font-weight: 800; white-space: nowrap; }
+.avaliacao-moderacao { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.avaliacao-oculto-badge { padding: 5px 9px; border: 1px solid rgba(244, 237, 224, 0.14); border-radius: 999px; color: var(--muted); font-size: 9px; font-weight: 700; }
+.avaliacao-moderar { padding: 7px 10px; font-size: 9px; }
 .avaliacao-spoiler-badge {
   display: inline-flex;
   align-items: center;
