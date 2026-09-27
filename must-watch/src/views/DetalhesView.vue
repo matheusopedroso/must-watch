@@ -504,6 +504,21 @@ function confirmarNota(notaUsuario) {
                   <span v-for="g in midia.generos.slice(0, 4)" :key="g" class="tag">{{ g }}</span>
                 </div>
                 <p class="sinopse">{{ midia.sinopse || 'Sinopse ainda não disponível.' }}</p>
+
+                <div v-if="midia.tipo === 'serie' && (midia.direcaoSerie?.length || midia.roteiro?.length)" class="creditos-titulo">
+                  <div v-if="midia.direcaoSerie?.length" class="credito-linha">
+                    <span class="credito-rotulo">Direção</span>
+                    <div class="credito-pessoas">
+                      <span v-for="nome in midia.direcaoSerie" :key="`direcao-${nome}`" class="credito-tag">{{ nome }}</span>
+                    </div>
+                  </div>
+                  <div v-if="midia.roteiro?.length" class="credito-linha">
+                    <span class="credito-rotulo">Roteiro</span>
+                    <div class="credito-pessoas">
+                      <span v-for="nome in midia.roteiro" :key="`roteiro-${nome}`" class="credito-tag">{{ nome }}</span>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <aside class="onde-assistir">
@@ -661,21 +676,32 @@ function confirmarNota(notaUsuario) {
             <p v-if="midia.direcao.length" class="direcao">
               {{ rotuloDirecao }}: <b>{{ midia.direcao.join(', ') }}</b>
             </p>
-            <div v-if="midia.elenco.length" class="elenco">
-              <button
-                v-for="p in midia.elenco"
-                :key="p.id || p.nome + p.personagem"
-                class="pessoa"
-                type="button"
-                @click="abrirAtor(p)"
-              >
-                <img v-if="p.foto" :src="imagem(p.foto, 'm')" :alt="p.nome" loading="lazy" />
-                <div v-else class="sem-foto">🎭</div>
-                <div>
-                  <span class="nome">{{ p.nome }}</span>
-                  <span v-if="p.personagem" class="personagem">{{ p.personagem }}</span>
-                </div>
-              </button>
+
+            <div v-if="midia.elenco.length" class="elenco-secao">
+              <div class="elenco-cabecalho">
+                <div class="section-kicker">Pessoas na série</div>
+                <h2>{{ midia.elenco.length }} nomes</h2>
+              </div>
+
+              <div class="elenco">
+                <button
+                  v-for="p in midia.elenco"
+                  :key="p.id || p.nome + p.personagem"
+                  class="pessoa"
+                  type="button"
+                  @click="abrirAtor(p)"
+                >
+                  <img v-if="p.foto" :src="imagem(p.foto, 'm')" :alt="p.nome" loading="lazy" />
+                  <div v-else class="sem-foto">🎭</div>
+                  <div class="pessoa-info">
+                    <span class="nome">{{ p.nome }}</span>
+                    <span v-if="p.personagem" class="personagem">{{ p.personagem }}</span>
+                  </div>
+                  <svg class="pessoa-seta" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m9 5 7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
             </div>
             <p v-else class="vazio">Elenco não disponível.</p>
           </section>
@@ -1267,7 +1293,45 @@ h1 {
 }
 .direcao { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
 .direcao b { color: var(--cream); }
-.elenco { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.creditos-titulo {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+}
+.credito-linha {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.credito-rotulo {
+  padding-top: 6px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.credito-pessoas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.credito-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 237, 224, 0.1);
+  background: rgba(244, 237, 224, 0.035);
+  color: var(--cream);
+  font-size: 12px;
+}
+.elenco-secao { margin-top: 6px; }
+.elenco-cabecalho { margin-bottom: 16px; }
+.elenco-cabecalho h2 { margin: 4px 0 0; font-family: var(--display); font-size: 1.55rem; line-height: 1; }
+.elenco { display: grid; gap: 10px; }
 .pessoa {
   display: flex;
   width: 100%;
@@ -1277,8 +1341,7 @@ h1 {
   text-align: left;
   align-items: center;
   gap: 12px;
-  text-align: left;
-  padding: 8px;
+  padding: 10px;
   border-radius: 14px;
   background: rgba(244, 237, 224, 0.03);
   border: 1px solid rgba(244, 237, 224, 0.06);
@@ -1287,7 +1350,6 @@ h1 {
   border-color: rgba(232, 184, 75, 0.46);
   background: rgba(232, 184, 75, 0.07);
 }
-
 .pessoa img, .sem-foto {
   width: 48px;
   height: 48px;
@@ -1298,8 +1360,19 @@ h1 {
   display: grid;
   place-items: center;
 }
+.pessoa-info { min-width: 0; flex: 1; }
 .nome { display: block; font-size: 13px; font-weight: 700; }
 .personagem { display: block; color: var(--muted); font-size: 11px; }
+.pessoa-seta {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .vazio { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
 .guia { text-align: center; }
 .guia-selo {
@@ -1359,6 +1432,8 @@ h1 {
   .episodio-acoes { align-items: flex-start; flex-wrap: wrap; }
   .episodio-visto { margin-left: 0; width: 100%; justify-content: center; text-align: center; }
   .episodio-visto { display: inline-flex; align-items: center; justify-content: center; }
+  .credito-linha { grid-template-columns: 1fr; gap: 7px; }
+  .credito-rotulo { padding-top: 0; }
   .elenco { grid-template-columns: 1fr; }
 }
 

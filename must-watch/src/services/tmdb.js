@@ -250,10 +250,43 @@ export async function detalhes(tipo, id) {
     personagem: p.character || null,
     foto: p.profile_path ?? null,
   }))
-  // filmes: diretor(es) · séries: criador(es)
+  const crew = d.credits?.crew || []
+  const nomesUnicos = (lista) => [...new Map(
+    lista
+      .filter((p) => p?.id && p?.name)
+      .map((p) => [p.id, p.name]),
+  ).values()]
+
+  // Filmes: diretor(es). Séries: mantemos os criadores em `direcao`
+  // para preservar o comportamento existente da aba Elenco.
   m.direcao = ehSerie
     ? (d.created_by || []).map((p) => p.name)
-    : (d.credits?.crew || []).filter((p) => p.job === 'Director').map((p) => p.name)
+    : nomesUnicos(crew.filter((p) => p.job === 'Director'))
+  m.criacao = ehSerie ? nomesUnicos(d.created_by || []) : []
+  m.direcaoSerie = ehSerie
+    ? nomesUnicos(crew.filter((p) => p.job === 'Director'))
+    : []
+  m.roteiro = ehSerie
+    ? nomesUnicos(
+        crew.filter((p) => [
+          'Writer',
+          'Screenplay',
+          'Teleplay',
+          'Story',
+          'Story by',
+          'Original Story',
+          'Adaptation',
+        ].includes(p.job)),
+      )
+    : nomesUnicos(
+        crew.filter((p) => [
+          'Writer',
+          'Screenplay',
+          'Story',
+          'Original Story',
+          'Adaptation',
+        ].includes(p.job)),
+      )
   m.notaImdb = await notaImdb(m.imdb)
   return m
 }

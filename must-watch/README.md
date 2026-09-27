@@ -1,11 +1,14 @@
-Patch Must Watch — biografia do ator
+# Must Watch — melhoria da tela de série
 
-Alterado apenas:
-- Must Watch/must-watch/src/views/AtorView.vue
+Patch sobre a versão atual da tela de conteúdo/episódio.
 
-Ajustes:
-- Biografia limitada visualmente a 5 linhas na tela do ator.
-- Botão “Ler mais” para biografias longas.
-- Modal com o texto completo da biografia.
-- Fecha pelo X, clicando fora do modal ou pressionando Esc.
-- Bloqueia o scroll da página enquanto o modal está aberto.
+## Alterações
+- adiciona direção e roteiro da série abaixo de “Sobre o título”;
+- mantém os criadores na aba Elenco como antes;
+- transforma a aba Elenco da série em lista vertical no padrão da tela de episódio;
+- adiciona seta à direita e mantém os itens clicáveis para abrir a pessoa;
+- melhora a apresentação de créditos em telas menores.
+
+## Arquivos alterados
+- `src/services/tmdb.js`
+- `src/views/DetalhesView.vue`

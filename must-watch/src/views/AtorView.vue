@@ -221,7 +221,10 @@ watch(
               <div v-else class="item-poster sem-poster">sem pôster</div>
 
               <div class="item-info">
-                <h3>{{ obra.titulo }}</h3>
+                <div class="item-titulo-linha">
+                  <h3>{{ obra.titulo }}</h3>
+                  <span v-if="obra.tipo === 'serie' && obra.episodios > 0" class="item-episodios">{{ obra.episodios }} {{ obra.episodios === 1 ? 'episódio' : 'episódios' }}</span>
+                </div>
                 <div class="item-sub">
                   <span v-if="obra.ano">{{ obra.ano }}</span>
                   <span>{{ obra.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
@@ -336,7 +339,7 @@ h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height
   display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
 }
 .biografia-ler-mais {
-  padding: 0; border: 0; background: transparent; color: var(--gold); font: inherit; font-size: 12px; font-weight: 700;
+  padding: 0; margin-bottom: 24px; border: 0; background: transparent; color: var(--gold); font: inherit; font-size: 12px; font-weight: 700;
   letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
 }
 .biografia-ler-mais:hover { color: #f4d88c; text-decoration: underline; text-underline-offset: 3px; }
@@ -380,7 +383,9 @@ h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height
 }
 .sem-poster { display: grid; place-items: center; color: var(--muted); font-size: 9px; text-align: center; }
 .item-info { min-width: 0; }
-.item-info h3 { margin: 0 0 6px; font-family: var(--display); font-size: 1.12rem; line-height: 1.2; }
+.item-titulo-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; min-width: 0; }
+.item-info h3 { margin: 0 0 6px; font-family: var(--display); font-size: 1.12rem; line-height: 1.2; min-width: 0; }
+.item-episodios { flex: 0 0 auto; margin-left: auto; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
 .item-sub { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; }
 .item-nota { color: var(--gold); font-weight: 700; }
 .item-genero { margin: 7px 0 0; color: var(--teal); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -392,7 +397,7 @@ h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height
   background: rgba(10, 8, 5, 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 .modal-biografia-card {
-  width: min(760px, 100%); max-height: min(78vh, 720px); overflow: hidden;
+  width: min(760px, 100%); max-height: min(78vh, 720px); overflow: hidden; display: flex; flex-direction: column; min-height: 0;
   border: 1px solid rgba(244,237,224,0.12); border-radius: 20px;
   background: linear-gradient(180deg, rgba(33,27,19,0.98), rgba(20,16,10,0.98));
   box-shadow: 0 30px 90px rgba(0,0,0,0.58);
@@ -408,7 +413,7 @@ h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height
   background: rgba(244,237,224,0.05); color: var(--cream); font-size: 24px; line-height: 1; cursor: pointer;
 }
 .modal-biografia-fechar:hover { background: rgba(244,237,224,0.1); }
-.modal-biografia-conteudo { overflow-y: auto; padding: 22px 24px 26px; }
+.modal-biografia-conteudo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 22px 24px 26px; }
 .modal-biografia-conteudo p { margin: 0; color: rgba(246,239,221,0.84); font-size: 14px; line-height: 1.8; white-space: pre-line; }
 .carregar-mais-wrap { display: flex; justify-content: center; margin-top: 24px; }
 .carregar-mais { min-width: 170px; justify-content: center; }
@@ -447,6 +452,8 @@ h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height
   .item-filmografia { grid-template-columns: 54px minmax(0,1fr) auto; gap: 11px; padding: 9px; }
   .item-poster, .sem-poster { width: 54px; height: 81px; }
   .item-info h3 { font-size: 1rem; }
+  .item-titulo-linha { gap: 8px; }
+  .item-episodios { font-size: 9px; }
   .item-sinopse { display: none; }
   .item-seta { font-size: 24px; }
 }
