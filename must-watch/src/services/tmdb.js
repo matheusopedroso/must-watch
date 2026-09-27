@@ -402,10 +402,36 @@ export async function buscarDiretores(texto) {
   }
 }
 
+/* Atores/atrizes que batem com o texto */
+export async function buscarAtores(texto) {
+  if (texto.trim().length < 3) return []
+  try {
+    const d = await tmdb('search/person', { query: texto, include_adult: false })
+    return (d.results || [])
+      .filter((p) => p.known_for_department === 'Acting')
+      .slice(0, 6)
+      .map((p) => ({ id: p.id, nome: p.name, foto: p.profile_path ?? null }))
+  } catch {
+    return []
+  }
+}
+
+/* Palavras-chave (keywords) do TMDB que batem com o texto */
+export async function buscarPalavrasChave(texto) {
+  if (texto.trim().length < 2) return []
+  try {
+    const d = await tmdb('search/keyword', { query: texto })
+    return (d.results || []).slice(0, 6).map((k) => ({ id: k.id, nome: k.name }))
+  } catch {
+    return []
+  }
+}
+
 /* Obras dirigidas (filmes) ou criadas (séries) por uma pessoa — mais populares primeiro */
 const obrasCache = new Map()
 export async function obrasDoDiretor(pessoaId) {
-  if (obrasCache.has(pessoaId)) return obrasCache.get(pessoaId)
+  const chaveCache = `diretor:${pessoaId}`
+  if (obrasCache.has(chaveCache)) return obrasCache.get(chaveCache)
   const d = await tmdb(`person/${pessoaId}/combined_credits`)
   const vistas = new Set()
   const obras = (d.crew || [])
@@ -414,7 +440,45 @@ export async function obrasDoDiretor(pessoaId) {
     .filter((m) => !vistas.has(m.chave) && vistas.add(m.chave))
     .sort((a, b) => b.popularidade - a.popularidade)
   const resultado = comPosterPrimeiro(obras)
-  obrasCache.set(pessoaId, resultado)
+  obrasCache.set(chaveCache, resultado)
+  return resultado
+}
+
+/* Obras em que a pessoa atuou — filmes e séries, mais populares primeiro */
+export async function obrasDoAtor(pessoaId) {
+  const chaveCache = `ator:${pessoaId}`
+  if (obrasCache.has(chaveCache)) return obrasCache.get(chaveCache)
+  const d = await tmdb(`person/${pessoaId}/combined_credits`)
+  const vistas = new Set()
+  const obras = (d.cast || [])
+    .filter((c) => c.media_type === 'movie' || c.media_type === 'tv')
+    .map((c) => normalizar(c))
+    .filter((m) => !vistas.has(m.chave) && vistas.add(m.chave))
+    .sort((a, b) => b.popularidade - a.popularidade)
+  const resultado = comPosterPrimeiro(obras)
+  obrasCache.set(chaveCache, resultado)
+  return resultado
+}
+
+/* Filmes e séries de uma palavra-chave */
+const obrasKeywordCache = new Map()
+export async function obrasDaPalavraChave(keywordId) {
+  const chaveCache = Number(keywordId)
+  if (obrasKeywordCache.has(chaveCache)) return obrasKeywordCache.get(chaveCache)
+
+  const [filmes, series] = await Promise.all([
+    descobrir('filme', { with_keywords: chaveCache, sort_by: 'popularity.desc', page: 1 }),
+    descobrir('serie', { with_keywords: chaveCache, sort_by: 'popularity.desc', page: 1 }),
+  ])
+
+  const vistas = new Set()
+  const resultado = comPosterPrimeiro(
+    [...filmes.midias, ...series.midias]
+      .filter((m) => !vistas.has(m.chave) && vistas.add(m.chave))
+      .sort((a, b) => b.popularidade - a.popularidade),
+  ).slice(0, 24)
+
+  obrasKeywordCache.set(chaveCache, resultado)
   return resultado
 }
 

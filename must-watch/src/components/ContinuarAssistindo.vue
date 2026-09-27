@@ -759,9 +759,18 @@ onBeforeUnmount(() => {
     padding: 0 12px;
   }
 
+  /* celular: 1 card e meio na tela (o meio card mostra que dá para rolar) */
   .continuar-trilho {
-    grid-auto-columns: calc((100% - 9px) / 2.15);
-    gap: 9px;
+    grid-auto-columns: calc((100% - 12px) / 1.5);
+    gap: 12px;
+  }
+
+  .continuar-titulo-linha h3 {
+    font-size: 14px;
+  }
+
+  .continuar-meta {
+    font-size: 11.5px;
   }
 
   .cabecalho-esquerda {

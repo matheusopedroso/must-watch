@@ -1,22 +1,22 @@
-# Must Watch — correção definitiva de cache + Google no celular
+# Must Watch — busca expandida
 
-Esta correção trata o problema que aparecia somente em navegadores mobile.
+Base: a versão `firestore.zip` enviada pelo usuário.
 
 Alterações:
-- `src/services/firebase.js`: quando o app está em `mustwatch-app.web.app`, o `authDomain` passa a ser o próprio domínio do app, evitando armazenamento de terceiros no fluxo OAuth por redirect.
-- `vite.config.js`: o Service Worker deixa de interceptar a namespace reservada `/__/`, incluindo `/__/auth/handler`.
-- `firebase.json`: mantém `index.html`, `sw.js` e `manifest.webmanifest` fora de cache HTTP e os assets versionados em cache imutável.
-- `src/main.js`: mantém verificação automática de novas versões e remove o uso de `beforeunload`, que gerava o aviso de Permissions Policy no navegador.
+- Busca de atores/atrizes usando `search/person` + `combined_credits` do TMDB.
+- Busca de diretores mantida como estava.
+- Busca de palavras-chave usando `search/keyword`.
+- Ao encontrar uma palavra-chave, o app mostra filmes e séries relacionados, combinando `discover/movie` e `discover/tv` com `with_keywords`.
+- Campo e textos da tela de Busca atualizados para indicar os novos tipos.
+- Filtros Filmes/Séries continuam funcionando também nas obras de atores e nas palavras-chave.
+- Cache em memória separado para créditos de diretor/ator e resultados por palavra-chave.
 
-IMPORTANTE — Firebase/Google:
-1. Em Firebase Authentication > Settings > Authorized domains, confirme `mustwatch-app.web.app`.
-2. No cliente OAuth Web do projeto no Google Cloud, adicione:
-   `https://mustwatch-app.web.app/__/auth/handler`
-   aos Authorized redirect URIs.
-3. Faça o build e deploy do Hosting.
+Nenhuma alteração foi feita em Firebase, login, Service Worker, Trakt, histórico, listas ou agenda.
 
-Deploy:
-`npm run build`
-`firebase deploy --only hosting:mustwatch`
+Arquivos alterados:
+- `src/services/tmdb.js`
+- `src/views/BuscaView.vue`
 
-O problema não era apenas cache: o build atual usava `filmtoday-1276.firebaseapp.com` como `authDomain`, enquanto o app está em `mustwatch-app.web.app`. O Firebase documenta que, em domínios `web.app`, o fluxo de redirect precisa usar o mesmo domínio do app para evitar bloqueios de armazenamento de terceiros.
+Validação:
+- `src/services/tmdb.js` passou em `node --check`.
+- O build completo não foi concluído porque a instalação de `node_modules` disponível no ambiente ficou incompleta durante `npm ci`; o Vite executável não ficou disponível. O projeto original enviado continua sendo a base e somente os dois arquivos acima foram modificados.

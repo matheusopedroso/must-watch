@@ -3,7 +3,17 @@ import { ref, computed, onMounted, onActivated } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
-import { buscar, emAlta, buscarDiretores, obrasDoDiretor, imagem } from '@/services/tmdb'
+import {
+  buscar,
+  emAlta,
+  buscarDiretores,
+  obrasDoDiretor,
+  buscarAtores,
+  obrasDoAtor,
+  buscarPalavrasChave,
+  obrasDaPalavraChave,
+  imagem,
+} from '@/services/tmdb'
 import { plural } from '@/utils/midia'
 
 const FILTROS = [
@@ -30,6 +40,16 @@ const diretorAtual = ref(null)
 const obras = ref([])
 const trocandoDiretor = ref(false)
 
+const atores = ref([])
+const atorAtual = ref(null)
+const obrasAtor = ref([])
+const trocandoAtor = ref(false)
+
+const palavrasChave = ref([])
+const palavraChaveAtual = ref(null)
+const obrasPalavraChave = ref([])
+const trocandoPalavraChave = ref(false)
+
 const emAltaLista = ref([])
 const carregandoEmAlta = ref(false)
 
@@ -39,21 +59,36 @@ const filtrar = (lista) =>
   filtro.value === 'todos' ? lista : lista.filter((m) => m.tipo === filtro.value)
 const resultadosVisiveis = computed(() => filtrar(resultados.value))
 const obrasVisiveis = computed(() => filtrar(obras.value))
+const obrasAtorVisiveis = computed(() => filtrar(obrasAtor.value))
+const obrasPalavraChaveVisiveis = computed(() => filtrar(obrasPalavraChave.value))
 const emAltaVisiveis = computed(() => filtrar(emAltaLista.value).slice(0, 12))
 const outrosDiretores = computed(() =>
   diretores.value.filter((d) => d.id !== diretorAtual.value?.id),
 )
+const outrosAtores = computed(() =>
+  atores.value.filter((a) => a.id !== atorAtual.value?.id),
+)
+const outrasPalavrasChave = computed(() =>
+  palavrasChave.value.filter((k) => k.id !== palavraChaveAtual.value?.id),
+)
 
 const subtitulo = computed(() => {
   if (estado.value === 'buscando') return 'buscando…'
-  if (estado.value !== 'pronto') return 'filmes, séries ou diretores'
+  if (estado.value !== 'pronto') return 'filmes, séries, atores, diretores ou palavras-chave'
   const partes = []
   if (diretorAtual.value) partes.push(`diretor: ${diretorAtual.value.nome}`)
+  if (atorAtual.value) partes.push(`ator: ${atorAtual.value.nome}`)
+  if (palavraChaveAtual.value) partes.push(`palavra-chave: ${palavraChaveAtual.value.nome}`)
   if (total.value) partes.push(plural(total.value, 'resultado', 'resultados'))
   return partes.join(' · ') || 'nenhum resultado'
 })
 const nadaEncontrado = computed(
-  () => estado.value === 'pronto' && !resultados.value.length && !diretorAtual.value,
+  () =>
+    estado.value === 'pronto' &&
+    !resultados.value.length &&
+    !diretorAtual.value &&
+    !atorAtual.value &&
+    !palavraChaveAtual.value,
 )
 
 async function carregarEmAlta() {
@@ -72,25 +107,42 @@ async function executar(q) {
   const meu = ++token
   estado.value = 'buscando'
   try {
-    // título e diretor ao mesmo tempo
-    const [res, dirs] = await Promise.all([buscar(q, 1), buscarDiretores(q)])
-    let obrasDir = []
-    if (dirs.length) {
-      try {
-        obrasDir = await obrasDoDiretor(dirs[0].id)
-      } catch {
-        obrasDir = []
-      }
-    }
+    const [res, dirs, atoresEncontrados, keywordsEncontradas] = await Promise.all([
+      buscar(q, 1),
+      buscarDiretores(q),
+      buscarAtores(q),
+      buscarPalavrasChave(q),
+    ])
+
+    if (meu !== token) return
+
+    const [obrasDir, obrasAtorEncontradas, obrasKeywordEncontradas] = await Promise.all([
+      dirs[0] ? obrasDoDiretor(dirs[0].id).catch(() => []) : Promise.resolve([]),
+      atoresEncontrados[0] ? obrasDoAtor(atoresEncontrados[0].id).catch(() => []) : Promise.resolve([]),
+      keywordsEncontradas[0]
+        ? obrasDaPalavraChave(keywordsEncontradas[0].id).catch(() => [])
+        : Promise.resolve([]),
+    ])
+
     if (meu !== token) return
     consulta.value = q
     resultados.value = res.midias
     pagina.value = 1
     totalPaginas.value = res.totalPaginas
     total.value = res.total
+
     diretores.value = dirs
     diretorAtual.value = dirs[0] ?? null
     obras.value = obrasDir
+
+    atores.value = atoresEncontrados
+    atorAtual.value = atoresEncontrados[0] ?? null
+    obrasAtor.value = obrasAtorEncontradas
+
+    palavrasChave.value = keywordsEncontradas
+    palavraChaveAtual.value = keywordsEncontradas[0] ?? null
+    obrasPalavraChave.value = obrasKeywordEncontradas
+
     estado.value = 'pronto'
   } catch {
     if (meu === token) estado.value = 'erro'
@@ -147,6 +199,30 @@ async function trocarDiretor(d) {
   }
 }
 
+async function trocarAtor(ator) {
+  trocandoAtor.value = true
+  try {
+    obrasAtor.value = await obrasDoAtor(ator.id)
+    atorAtual.value = ator
+  } catch {
+    /* mantém o ator anterior */
+  } finally {
+    trocandoAtor.value = false
+  }
+}
+
+async function trocarPalavraChave(keyword) {
+  trocandoPalavraChave.value = true
+  try {
+    obrasPalavraChave.value = await obrasDaPalavraChave(keyword.id)
+    palavraChaveAtual.value = keyword
+  } catch {
+    /* mantém a palavra-chave anterior */
+  } finally {
+    trocandoPalavraChave.value = false
+  }
+}
+
 function focarSeVazio() {
   if (!texto.value) setTimeout(() => campo.value?.focus(), 150)
 }
@@ -171,12 +247,12 @@ onActivated(focarSeVazio) // ao voltar para a aba (KeepAlive)
         v-model="texto"
         class="campo"
         type="search"
-        placeholder="Filme, série ou diretor…"
+        placeholder="Filme, série, ator, diretor ou palavra-chave…"
         autocomplete="off"
         autocorrect="off"
         spellcheck="false"
         enterkeyhint="search"
-        aria-label="Buscar filme, série ou diretor"
+        aria-label="Buscar filme, série, ator, diretor ou palavra-chave"
         @input="aoDigitar"
       />
       <button v-if="texto" type="button" class="limpar" aria-label="Limpar busca" @click="limpar">
@@ -211,11 +287,53 @@ onActivated(focarSeVazio) // ao voltar para a aba (KeepAlive)
 
   <div v-else-if="nadaEncontrado" class="estado">
     <h2>Nada encontrado</h2>
-    <p>Confira a grafia ou tente pelo título original ou pelo nome do diretor.</p>
+    <p>Confira a grafia ou tente pelo título original, nome de ator/diretor ou uma palavra-chave.</p>
   </div>
 
   <!-- RESULTADOS -->
   <template v-else>
+    <section v-if="atorAtual" class="diretor entidade-ator" :class="{ trocando: trocandoAtor }">
+      <div class="dir-cabecalho">
+        <span class="dir-foto">
+          <img v-if="atorAtual.foto" :src="imagem(atorAtual.foto, 'p')" alt="" />
+          <template v-else>🎭</template>
+        </span>
+        <div>
+          <span class="dir-rotulo">Atuação de</span>
+          <h2 class="dir-nome">{{ atorAtual.nome }}</h2>
+          <span class="dir-qtd">{{ plural(obrasAtorVisiveis.length, 'título', 'títulos') }}</span>
+        </div>
+      </div>
+      <div v-if="outrosAtores.length" class="dir-outros">
+        <span>Outros atores:</span>
+        <button v-for="a in outrosAtores" :key="a.id" class="chip" @click="trocarAtor(a)">
+          {{ a.nome }}
+        </button>
+      </div>
+      <GradeMidias v-if="obrasAtorVisiveis.length" :midias="obrasAtorVisiveis" />
+      <p v-else class="aviso-filtro">Nenhum título desse tipo para este ator.</p>
+    </section>
+
+    <section v-if="palavraChaveAtual" class="palavras" :class="{ trocando: trocandoPalavraChave }">
+      <p class="secao palavra-titulo">Palavra-chave: {{ palavraChaveAtual.nome }}</p>
+      <div v-if="outrasPalavrasChave.length" class="dir-outros palavras-outras">
+        <span>Outras palavras-chave:</span>
+        <button
+          v-for="k in outrasPalavrasChave"
+          :key="k.id"
+          class="chip"
+          @click="trocarPalavraChave(k)"
+        >
+          {{ k.nome }}
+        </button>
+      </div>
+      <GradeMidias
+        v-if="obrasPalavraChaveVisiveis.length"
+        :midias="obrasPalavraChaveVisiveis"
+      />
+      <p v-else class="aviso-filtro">Nenhum título desse tipo para esta palavra-chave.</p>
+    </section>
+
     <section v-if="diretorAtual" class="diretor" :class="{ trocando: trocandoDiretor }">
       <div class="dir-cabecalho">
         <span class="dir-foto">
@@ -331,8 +449,19 @@ onActivated(focarSeVazio) // ao voltar para a aba (KeepAlive)
   margin-bottom: 32px;
   transition: opacity 0.2s;
 }
-.diretor.trocando {
+.diretor.trocando,
+.palavras.trocando {
   opacity: 0.5;
+}
+.palavras {
+  margin-bottom: 32px;
+  transition: opacity 0.2s;
+}
+.palavra-titulo {
+  margin-bottom: 14px;
+}
+.palavras-outras {
+  margin-bottom: 18px;
 }
 .dir-cabecalho {
   display: flex;
