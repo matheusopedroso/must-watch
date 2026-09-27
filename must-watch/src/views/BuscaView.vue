@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onActivated } from 'vue'
+import { useRouter } from 'vue-router'
 import { useDebounceFn } from '@vueuse/core'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
@@ -9,7 +10,6 @@ import {
   buscarDiretores,
   obrasDoDiretor,
   buscarAtores,
-  obrasDoAtor,
   buscarPalavrasChave,
   obrasDaPalavraChave,
   buscarGeneros,
@@ -17,6 +17,8 @@ import {
   imagem,
 } from '@/services/tmdb'
 import { plural } from '@/utils/midia'
+
+const router = useRouter()
 
 const FILTROS = [
   { id: 'todos', rotulo: 'Tudo' },
@@ -45,9 +47,6 @@ const obrasDiretor = ref([])
 const carregandoDiretor = ref(false)
 
 const atores = ref([])
-const atorSelecionado = ref(null)
-const obrasAtor = ref([])
-const carregandoAtor = ref(false)
 
 const termos = ref([])
 const termoSelecionado = ref(null)
@@ -67,7 +66,6 @@ const filtrarMidias = (lista) =>
 const filmesVisiveis = computed(() => filtrarMidias(filmes.value))
 const seriesVisiveis = computed(() => filtrarMidias(series.value))
 const obrasDiretorVisiveis = computed(() => filtrarMidias(obrasDiretor.value))
-const obrasAtorVisiveis = computed(() => filtrarMidias(obrasAtor.value))
 const obrasTermoVisiveis = computed(() => filtrarMidias(obrasTermo.value))
 const emAltaVisiveis = computed(() => filtrarMidias(emAltaLista.value).slice(0, 12))
 const mostrarFilmes = computed(() => filtro.value === 'todos' || filtro.value === 'filme')
@@ -151,8 +149,6 @@ async function executar(q) {
 
     diretorSelecionado.value = null
     obrasDiretor.value = []
-    atorSelecionado.value = null
-    obrasAtor.value = []
     termoSelecionado.value = null
     obrasTermo.value = []
     estado.value = 'pronto'
@@ -190,7 +186,6 @@ function limpar() {
   atores.value = []
   termos.value = []
   diretorSelecionado.value = null
-  atorSelecionado.value = null
   termoSelecionado.value = null
   campo.value?.focus()
 }
@@ -231,16 +226,8 @@ async function selecionarDiretor(diretor) {
   }
 }
 
-async function selecionarAtor(ator) {
-  atorSelecionado.value = ator
-  carregandoAtor.value = true
-  try {
-    obrasAtor.value = await obrasDoAtor(ator.id)
-  } catch {
-    obrasAtor.value = []
-  } finally {
-    carregandoAtor.value = false
-  }
+function selecionarAtor(ator) {
+  router.push({ name: 'ator', params: { id: ator.id } })
 }
 
 async function selecionarTermo(termo) {
@@ -342,7 +329,6 @@ onActivated(focarSeVazio)
           v-for="ator in atores"
           :key="ator.id"
           class="entidade"
-          :class="{ selecionada: atorSelecionado?.id === ator.id }"
           type="button"
           @click="selecionarAtor(ator)"
         >
@@ -352,7 +338,7 @@ onActivated(focarSeVazio)
           </span>
           <span class="entidade-texto">
             <strong>{{ ator.nome }}</strong>
-            <small>Ver trabalhos</small>
+            <small>Ver perfil e trabalhos</small>
           </span>
         </button>
       </div>
@@ -403,13 +389,6 @@ onActivated(focarSeVazio)
       <GradeMidias v-if="!carregandoDiretor && obrasDiretorVisiveis.length" :midias="obrasDiretorVisiveis" />
       <GradeMidias v-else-if="carregandoDiretor" :esqueletos="4" />
       <p v-else class="aviso-filtro">Nenhum título desse tipo para este diretor.</p>
-    </section>
-
-    <section v-if="mostrarAtores && atorSelecionado" class="resultado-especial">
-      <p class="secao">Trabalhos de {{ atorSelecionado.nome }}</p>
-      <GradeMidias v-if="!carregandoAtor && obrasAtorVisiveis.length" :midias="obrasAtorVisiveis" />
-      <GradeMidias v-else-if="carregandoAtor" :esqueletos="4" />
-      <p v-else class="aviso-filtro">Nenhum título desse tipo para este ator.</p>
     </section>
 
     <section v-if="mostrarTermos && termoSelecionado" class="resultado-especial">

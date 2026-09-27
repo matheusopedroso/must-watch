@@ -267,6 +267,11 @@ function formatarDataEpisodio(data) {
   })
 }
 
+function abrirAtor(pessoa) {
+  if (!pessoa?.id) return
+  router.push({ name: 'ator', params: { id: pessoa.id } })
+}
+
 function voltar() {
   if (window.history.length > 1) router.back()
   else router.push('/')
@@ -640,14 +645,20 @@ function confirmarNota(notaUsuario) {
               {{ rotuloDirecao }}: <b>{{ midia.direcao.join(', ') }}</b>
             </p>
             <div v-if="midia.elenco.length" class="elenco">
-              <div v-for="p in midia.elenco" :key="p.nome + p.personagem" class="pessoa">
+              <button
+                v-for="p in midia.elenco"
+                :key="p.id || p.nome + p.personagem"
+                class="pessoa"
+                type="button"
+                @click="abrirAtor(p)"
+              >
                 <img v-if="p.foto" :src="imagem(p.foto, 'm')" :alt="p.nome" loading="lazy" />
                 <div v-else class="sem-foto">🎭</div>
                 <div>
                   <span class="nome">{{ p.nome }}</span>
                   <span v-if="p.personagem" class="personagem">{{ p.personagem }}</span>
                 </div>
-              </div>
+              </button>
             </div>
             <p v-else class="vazio">Elenco não disponível.</p>
           </section>
@@ -1234,6 +1245,11 @@ h1 {
 .elenco { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .pessoa {
   display: flex;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
   align-items: center;
   gap: 12px;
   text-align: left;
@@ -1242,6 +1258,11 @@ h1 {
   background: rgba(244, 237, 224, 0.03);
   border: 1px solid rgba(244, 237, 224, 0.06);
 }
+.pessoa:hover {
+  border-color: rgba(232, 184, 75, 0.46);
+  background: rgba(232, 184, 75, 0.07);
+}
+
 .pessoa img, .sem-foto {
   width: 48px;
   height: 48px;

@@ -245,6 +245,7 @@ export async function detalhes(tipo, id) {
     : classificacaoFilme(d.release_dates)
   m.provedores = provedoresBR(d['watch/providers'])
   m.elenco = (d.credits?.cast || []).slice(0, 10).map((p) => ({
+    id: p.id,
     nome: p.name,
     personagem: p.character || null,
     foto: p.profile_path ?? null,
@@ -495,6 +496,58 @@ export async function obrasDoAtor(pessoaId) {
   const resultado = comPosterPrimeiro(obras)
   obrasCache.set(chaveCache, resultado)
   return resultado
+}
+
+
+/* Perfil completo de uma pessoa — usado pela tela dedicada do ator. */
+const detalhesPessoaCache = new Map()
+export async function detalhesAtor(pessoaId) {
+  const id = Number(pessoaId)
+  if (!Number.isFinite(id) || id <= 0) throw new Error('Pessoa inválida')
+  if (detalhesPessoaCache.has(id)) return detalhesPessoaCache.get(id)
+
+  const d = await tmdb(`person/${id}`, {
+    append_to_response: 'combined_credits,external_ids',
+  })
+
+  let biografia = d.biography || ''
+  if (!biografia) {
+    try {
+      const en = await tmdb(`person/${id}`, {}, 'en-US')
+      biografia = en.biography || ''
+    } catch {
+      /* segue sem biografia */
+    }
+  }
+
+  const vistas = new Set()
+  const obras = (d.combined_credits?.cast || [])
+    .filter((c) => c.media_type === 'movie' || c.media_type === 'tv')
+    .map((c) => ({
+      midia: normalizar(c),
+      data: c.release_date || c.first_air_date || '',
+    }))
+    .filter(({ midia }) => !vistas.has(midia.chave) && vistas.add(midia.chave))
+    .sort((a, b) => {
+      const data = b.data.localeCompare(a.data)
+      return data || (b.midia.popularidade - a.midia.popularidade)
+    })
+    .map(({ midia }) => midia)
+
+  const perfil = {
+    id,
+    nome: d.name || `Pessoa ${id}`,
+    foto: d.profile_path || null,
+    biografia,
+    departamento: d.known_for_department || 'Acting',
+    nascimento: d.birthday || null,
+    falecimento: d.deathday || null,
+    localNascimento: d.place_of_birth || null,
+    imdb: d.external_ids?.imdb_id || null,
+    obras,
+  }
+  detalhesPessoaCache.set(id, perfil)
+  return perfil
 }
 
 /* Filmes e séries de uma palavra-chave */
