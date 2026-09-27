@@ -12,6 +12,8 @@ import {
   obrasDoAtor,
   buscarPalavrasChave,
   obrasDaPalavraChave,
+  buscarGeneros,
+  obrasDoGenero,
   imagem,
 } from '@/services/tmdb'
 import { plural } from '@/utils/midia'
@@ -20,75 +22,93 @@ const FILTROS = [
   { id: 'todos', rotulo: 'Tudo' },
   { id: 'filme', rotulo: 'Filmes' },
   { id: 'serie', rotulo: 'Séries' },
+  { id: 'diretor', rotulo: 'Diretores' },
+  { id: 'ator', rotulo: 'Atores' },
+  { id: 'termo', rotulo: 'Termos' },
 ]
 
 const texto = ref('')
 const campo = ref(null)
 const filtro = ref('todos')
-
-/* estado: 'inicio' (campo vazio) | 'buscando' | 'pronto' | 'erro' */
 const estado = ref('inicio')
-const consulta = ref('') // texto da última busca feita
-const resultados = ref([])
+const consulta = ref('')
+const filmes = ref([])
+const series = ref([])
 const pagina = ref(1)
 const totalPaginas = ref(1)
 const total = ref(0)
 const carregandoMais = ref(false)
 
 const diretores = ref([])
-const diretorAtual = ref(null)
-const obras = ref([])
-const trocandoDiretor = ref(false)
+const diretorSelecionado = ref(null)
+const obrasDiretor = ref([])
+const carregandoDiretor = ref(false)
 
 const atores = ref([])
-const atorAtual = ref(null)
+const atorSelecionado = ref(null)
 const obrasAtor = ref([])
-const trocandoAtor = ref(false)
+const carregandoAtor = ref(false)
 
-const palavrasChave = ref([])
-const palavraChaveAtual = ref(null)
-const obrasPalavraChave = ref([])
-const trocandoPalavraChave = ref(false)
+const termos = ref([])
+const termoSelecionado = ref(null)
+const obrasTermo = ref([])
+const carregandoTermo = ref(false)
 
 const emAltaLista = ref([])
 const carregandoEmAlta = ref(false)
 
-let token = 0 // descarta respostas de buscas antigas (o usuário digitou outra coisa)
+let token = 0
 
-const filtrar = (lista) =>
-  filtro.value === 'todos' ? lista : lista.filter((m) => m.tipo === filtro.value)
-const resultadosVisiveis = computed(() => filtrar(resultados.value))
-const obrasVisiveis = computed(() => filtrar(obras.value))
-const obrasAtorVisiveis = computed(() => filtrar(obrasAtor.value))
-const obrasPalavraChaveVisiveis = computed(() => filtrar(obrasPalavraChave.value))
-const emAltaVisiveis = computed(() => filtrar(emAltaLista.value).slice(0, 12))
-const outrosDiretores = computed(() =>
-  diretores.value.filter((d) => d.id !== diretorAtual.value?.id),
+const filtroMidia = computed(() =>
+  filtro.value === 'filme' || filtro.value === 'serie' ? filtro.value : null,
 )
-const outrosAtores = computed(() =>
-  atores.value.filter((a) => a.id !== atorAtual.value?.id),
-)
-const outrasPalavrasChave = computed(() =>
-  palavrasChave.value.filter((k) => k.id !== palavraChaveAtual.value?.id),
-)
+const filtrarMidias = (lista) =>
+  filtroMidia.value ? lista.filter((m) => m.tipo === filtroMidia.value) : lista
+const filmesVisiveis = computed(() => filtrarMidias(filmes.value))
+const seriesVisiveis = computed(() => filtrarMidias(series.value))
+const obrasDiretorVisiveis = computed(() => filtrarMidias(obrasDiretor.value))
+const obrasAtorVisiveis = computed(() => filtrarMidias(obrasAtor.value))
+const obrasTermoVisiveis = computed(() => filtrarMidias(obrasTermo.value))
+const emAltaVisiveis = computed(() => filtrarMidias(emAltaLista.value).slice(0, 12))
+const mostrarFilmes = computed(() => filtro.value === 'todos' || filtro.value === 'filme')
+const mostrarSeries = computed(() => filtro.value === 'todos' || filtro.value === 'serie')
+const mostrarAtores = computed(() => filtro.value === 'todos' || filtro.value === 'ator')
+const mostrarDiretores = computed(() => filtro.value === 'todos' || filtro.value === 'diretor')
+const mostrarTermos = computed(() => filtro.value === 'todos' || filtro.value === 'termo')
+const mostraMaisMidias = computed(() => filtro.value === 'todos' || filtro.value === 'filme' || filtro.value === 'serie')
 
 const subtitulo = computed(() => {
   if (estado.value === 'buscando') return 'buscando…'
-  if (estado.value !== 'pronto') return 'filmes, séries, atores, diretores ou palavras-chave'
+  if (estado.value !== 'pronto') return 'filmes, séries, atores, diretores ou termos'
   const partes = []
-  if (diretorAtual.value) partes.push(`diretor: ${diretorAtual.value.nome}`)
-  if (atorAtual.value) partes.push(`ator: ${atorAtual.value.nome}`)
-  if (palavraChaveAtual.value) partes.push(`palavra-chave: ${palavraChaveAtual.value.nome}`)
-  if (total.value) partes.push(plural(total.value, 'resultado', 'resultados'))
+  if (filmesVisiveis.value.length) partes.push(plural(filmesVisiveis.value.length, 'filme', 'filmes'))
+  if (seriesVisiveis.value.length) partes.push(plural(seriesVisiveis.value.length, 'série', 'séries'))
+  if (atores.value.length) partes.push(plural(atores.value.length, 'ator', 'atores'))
+  if (diretores.value.length) partes.push(plural(diretores.value.length, 'diretor', 'diretores'))
+  if (termos.value.length) partes.push(plural(termos.value.length, 'termo', 'termos'))
   return partes.join(' · ') || 'nenhum resultado'
 })
+
+const tipoSelecionadoSemResultado = computed(() => {
+  if (filtro.value === 'filme') return !filmesVisiveis.value.length
+  if (filtro.value === 'serie') return !seriesVisiveis.value.length
+  if (filtro.value === 'ator') return !atores.value.length
+  if (filtro.value === 'diretor') return !diretores.value.length
+  if (filtro.value === 'termo') return !termos.value.length
+  return false
+})
+
 const nadaEncontrado = computed(
   () =>
     estado.value === 'pronto' &&
-    !resultados.value.length &&
-    !diretorAtual.value &&
-    !atorAtual.value &&
-    !palavraChaveAtual.value,
+    (tipoSelecionadoSemResultado.value || (
+      filtro.value === 'todos' &&
+      !filmes.value.length &&
+      !series.value.length &&
+      !diretores.value.length &&
+      !atores.value.length &&
+      !termos.value.length
+    )),
 )
 
 async function carregarEmAlta() {
@@ -113,42 +133,35 @@ async function executar(q) {
       buscarAtores(q),
       buscarPalavrasChave(q),
     ])
-
     if (meu !== token) return
 
-    const [obrasDir, obrasAtorEncontradas, obrasKeywordEncontradas] = await Promise.all([
-      dirs[0] ? obrasDoDiretor(dirs[0].id).catch(() => []) : Promise.resolve([]),
-      atoresEncontrados[0] ? obrasDoAtor(atoresEncontrados[0].id).catch(() => []) : Promise.resolve([]),
-      keywordsEncontradas[0]
-        ? obrasDaPalavraChave(keywordsEncontradas[0].id).catch(() => [])
-        : Promise.resolve([]),
-    ])
-
-    if (meu !== token) return
-    consulta.value = q
-    resultados.value = res.midias
+    filmes.value = res.midias.filter((m) => m.tipo === 'filme')
+    series.value = res.midias.filter((m) => m.tipo === 'serie')
     pagina.value = 1
     totalPaginas.value = res.totalPaginas
     total.value = res.total
+    consulta.value = q
 
     diretores.value = dirs
-    diretorAtual.value = dirs[0] ?? null
-    obras.value = obrasDir
-
     atores.value = atoresEncontrados
-    atorAtual.value = atoresEncontrados[0] ?? null
-    obrasAtor.value = obrasAtorEncontradas
+    termos.value = [
+      ...buscarGeneros(q),
+      ...keywordsEncontradas.map((k) => ({ ...k, tipo: 'keyword' })),
+    ]
 
-    palavrasChave.value = keywordsEncontradas
-    palavraChaveAtual.value = keywordsEncontradas[0] ?? null
-    obrasPalavraChave.value = obrasKeywordEncontradas
-
+    diretorSelecionado.value = null
+    obrasDiretor.value = []
+    atorSelecionado.value = null
+    obrasAtor.value = []
+    termoSelecionado.value = null
+    obrasTermo.value = []
     estado.value = 'pronto'
   } catch {
     if (meu === token) estado.value = 'erro'
   }
 }
-const executarComAtraso = useDebounceFn(executar, 380) // espera parar de digitar
+
+const executarComAtraso = useDebounceFn(executar, 380)
 
 function aoDigitar() {
   const q = texto.value.trim()
@@ -159,15 +172,26 @@ function aoDigitar() {
   }
   if (q.length >= 2) executarComAtraso(q)
 }
+
 function buscarAgora() {
   const q = texto.value.trim()
   if (q) executar(q)
-  campo.value?.blur() // no celular, esconde o teclado para mostrar os resultados
+  campo.value?.blur()
 }
+
 function limpar() {
   texto.value = ''
+  filtro.value = 'todos'
   token++
   estado.value = 'inicio'
+  filmes.value = []
+  series.value = []
+  diretores.value = []
+  atores.value = []
+  termos.value = []
+  diretorSelecionado.value = null
+  atorSelecionado.value = null
+  termoSelecionado.value = null
   campo.value?.focus()
 }
 
@@ -177,8 +201,16 @@ async function carregarMais() {
   try {
     const res = await buscar(consulta.value, pagina.value + 1)
     if (meu !== token) return
-    const jaTem = new Set(resultados.value.map((m) => m.chave)) // o TMDB às vezes repete itens entre páginas
-    resultados.value = [...resultados.value, ...res.midias.filter((m) => !jaTem.has(m.chave))]
+    const chavesFilme = new Set(filmes.value.map((m) => m.chave))
+    const chavesSerie = new Set(series.value.map((m) => m.chave))
+    filmes.value = [
+      ...filmes.value,
+      ...res.midias.filter((m) => m.tipo === 'filme' && !chavesFilme.has(m.chave)),
+    ]
+    series.value = [
+      ...series.value,
+      ...res.midias.filter((m) => m.tipo === 'serie' && !chavesSerie.has(m.chave)),
+    ]
     pagina.value++
   } catch {
     /* o botão continua lá para tentar de novo */
@@ -187,50 +219,53 @@ async function carregarMais() {
   }
 }
 
-async function trocarDiretor(d) {
-  trocandoDiretor.value = true
+async function selecionarDiretor(diretor) {
+  diretorSelecionado.value = diretor
+  carregandoDiretor.value = true
   try {
-    obras.value = await obrasDoDiretor(d.id)
-    diretorAtual.value = d
+    obrasDiretor.value = await obrasDoDiretor(diretor.id)
   } catch {
-    /* mantém o diretor anterior */
+    obrasDiretor.value = []
   } finally {
-    trocandoDiretor.value = false
+    carregandoDiretor.value = false
   }
 }
 
-async function trocarAtor(ator) {
-  trocandoAtor.value = true
+async function selecionarAtor(ator) {
+  atorSelecionado.value = ator
+  carregandoAtor.value = true
   try {
     obrasAtor.value = await obrasDoAtor(ator.id)
-    atorAtual.value = ator
   } catch {
-    /* mantém o ator anterior */
+    obrasAtor.value = []
   } finally {
-    trocandoAtor.value = false
+    carregandoAtor.value = false
   }
 }
 
-async function trocarPalavraChave(keyword) {
-  trocandoPalavraChave.value = true
+async function selecionarTermo(termo) {
+  termoSelecionado.value = termo
+  carregandoTermo.value = true
   try {
-    obrasPalavraChave.value = await obrasDaPalavraChave(keyword.id)
-    palavraChaveAtual.value = keyword
+    obrasTermo.value = termo.tipo === 'genero'
+      ? await obrasDoGenero(termo.id)
+      : await obrasDaPalavraChave(termo.id)
   } catch {
-    /* mantém a palavra-chave anterior */
+    obrasTermo.value = []
   } finally {
-    trocandoPalavraChave.value = false
+    carregandoTermo.value = false
   }
 }
 
 function focarSeVazio() {
   if (!texto.value) setTimeout(() => campo.value?.focus(), 150)
 }
+
 onMounted(() => {
   carregarEmAlta()
   focarSeVazio()
 })
-onActivated(focarSeVazio) // ao voltar para a aba (KeepAlive)
+onActivated(focarSeVazio)
 </script>
 
 <template>
@@ -272,7 +307,6 @@ onActivated(focarSeVazio) // ao voltar para a aba (KeepAlive)
     </div>
   </div>
 
-  <!-- CAMPO VAZIO: em alta -->
   <template v-if="estado === 'inicio'">
     <p class="secao">Em alta esta semana</p>
     <GradeMidias :midias="emAltaVisiveis" :esqueletos="carregandoEmAlta ? 4 : 0" />
@@ -287,85 +321,116 @@ onActivated(focarSeVazio) // ao voltar para a aba (KeepAlive)
 
   <div v-else-if="nadaEncontrado" class="estado">
     <h2>Nada encontrado</h2>
-    <p>Confira a grafia ou tente pelo título original, nome de ator/diretor ou uma palavra-chave.</p>
+    <p>Confira a grafia ou tente pelo título original, nome de ator/diretor ou um termo.</p>
   </div>
 
-  <!-- RESULTADOS -->
   <template v-else>
-    <section v-if="atorAtual" class="diretor entidade-ator" :class="{ trocando: trocandoAtor }">
-      <div class="dir-cabecalho">
-        <span class="dir-foto">
-          <img v-if="atorAtual.foto" :src="imagem(atorAtual.foto, 'p')" alt="" />
-          <template v-else>🎭</template>
-        </span>
-        <div>
-          <span class="dir-rotulo">Atuação de</span>
-          <h2 class="dir-nome">{{ atorAtual.nome }}</h2>
-          <span class="dir-qtd">{{ plural(obrasAtorVisiveis.length, 'título', 'títulos') }}</span>
-        </div>
-      </div>
-      <div v-if="outrosAtores.length" class="dir-outros">
-        <span>Outros atores:</span>
-        <button v-for="a in outrosAtores" :key="a.id" class="chip" @click="trocarAtor(a)">
-          {{ a.nome }}
-        </button>
-      </div>
-      <GradeMidias v-if="obrasAtorVisiveis.length" :midias="obrasAtorVisiveis" />
-      <p v-else class="aviso-filtro">Nenhum título desse tipo para este ator.</p>
+    <section v-if="mostrarFilmes && filmesVisiveis.length" class="resultado-grupo">
+      <p class="secao">Filmes</p>
+      <GradeMidias :midias="filmesVisiveis" />
     </section>
 
-    <section v-if="palavraChaveAtual" class="palavras" :class="{ trocando: trocandoPalavraChave }">
-      <p class="secao palavra-titulo">Palavra-chave: {{ palavraChaveAtual.nome }}</p>
-      <div v-if="outrasPalavrasChave.length" class="dir-outros palavras-outras">
-        <span>Outras palavras-chave:</span>
+    <section v-if="mostrarSeries && seriesVisiveis.length" class="resultado-grupo">
+      <p class="secao">Séries</p>
+      <GradeMidias :midias="seriesVisiveis" />
+    </section>
+
+    <section v-if="mostrarAtores && atores.length" class="entidades">
+      <p class="secao">Atores</p>
+      <div class="entidades-lista">
         <button
-          v-for="k in outrasPalavrasChave"
-          :key="k.id"
-          class="chip"
-          @click="trocarPalavraChave(k)"
+          v-for="ator in atores"
+          :key="ator.id"
+          class="entidade"
+          :class="{ selecionada: atorSelecionado?.id === ator.id }"
+          type="button"
+          @click="selecionarAtor(ator)"
         >
-          {{ k.nome }}
+          <span class="entidade-foto">
+            <img v-if="ator.foto" :src="imagem(ator.foto, 'p')" alt="" />
+            <span v-else>🎭</span>
+          </span>
+          <span class="entidade-texto">
+            <strong>{{ ator.nome }}</strong>
+            <small>Ver trabalhos</small>
+          </span>
         </button>
       </div>
-      <GradeMidias
-        v-if="obrasPalavraChaveVisiveis.length"
-        :midias="obrasPalavraChaveVisiveis"
-      />
-      <p v-else class="aviso-filtro">Nenhum título desse tipo para esta palavra-chave.</p>
     </section>
 
-    <section v-if="diretorAtual" class="diretor" :class="{ trocando: trocandoDiretor }">
-      <div class="dir-cabecalho">
-        <span class="dir-foto">
-          <img v-if="diretorAtual.foto" :src="imagem(diretorAtual.foto, 'p')" alt="" />
-          <template v-else>🎬</template>
-        </span>
-        <div>
-          <span class="dir-rotulo">Dirigidos por</span>
-          <h2 class="dir-nome">{{ diretorAtual.nome }}</h2>
-          <span class="dir-qtd">{{ plural(obrasVisiveis.length, 'título', 'títulos') }}</span>
-        </div>
-      </div>
-      <div v-if="outrosDiretores.length" class="dir-outros">
-        <span>Outros diretores:</span>
-        <button v-for="d in outrosDiretores" :key="d.id" class="chip" @click="trocarDiretor(d)">
-          {{ d.nome }}
+    <section v-if="mostrarDiretores && diretores.length" class="entidades">
+      <p class="secao">Diretores</p>
+      <div class="entidades-lista">
+        <button
+          v-for="diretor in diretores"
+          :key="diretor.id"
+          class="entidade"
+          :class="{ selecionada: diretorSelecionado?.id === diretor.id }"
+          type="button"
+          @click="selecionarDiretor(diretor)"
+        >
+          <span class="entidade-foto">
+            <img v-if="diretor.foto" :src="imagem(diretor.foto, 'p')" alt="" />
+            <span v-else>🎬</span>
+          </span>
+          <span class="entidade-texto">
+            <strong>{{ diretor.nome }}</strong>
+            <small>Ver trabalhos</small>
+          </span>
         </button>
       </div>
-      <GradeMidias v-if="obrasVisiveis.length" :midias="obrasVisiveis" />
+    </section>
+
+    <section v-if="mostrarTermos && termos.length" class="entidades">
+      <p class="secao">Termos</p>
+      <div class="termos-lista">
+        <button
+          v-for="termo in termos"
+          :key="`${termo.tipo}-${termo.id}`"
+          class="termo-chip"
+          :class="{ selecionada: termoSelecionado?.tipo === termo.tipo && termoSelecionado?.id === termo.id }"
+          type="button"
+          @click="selecionarTermo(termo)"
+        >
+          <span>{{ termo.nome }}</span>
+          <small>{{ termo.tipo === 'genero' ? 'gênero' : 'palavra-chave' }}</small>
+        </button>
+      </div>
+    </section>
+
+    <section v-if="mostrarDiretores && diretorSelecionado" class="resultado-especial">
+      <p class="secao">Trabalhos de {{ diretorSelecionado.nome }}</p>
+      <GradeMidias v-if="!carregandoDiretor && obrasDiretorVisiveis.length" :midias="obrasDiretorVisiveis" />
+      <GradeMidias v-else-if="carregandoDiretor" :esqueletos="4" />
       <p v-else class="aviso-filtro">Nenhum título desse tipo para este diretor.</p>
     </section>
 
-    <section v-if="resultados.length">
-      <p v-if="diretorAtual" class="secao">Títulos com “{{ consulta }}”</p>
-      <GradeMidias v-if="resultadosVisiveis.length" :midias="resultadosVisiveis" />
-      <p v-else class="aviso-filtro">Nenhum título desse tipo nesta página de resultados.</p>
-      <div v-if="pagina < totalPaginas" class="mais">
-        <button class="btn btn-contorno-claro" :disabled="carregandoMais" @click="carregarMais">
-          {{ carregandoMais ? 'Carregando…' : 'Carregar mais' }}
-        </button>
-      </div>
+    <section v-if="mostrarAtores && atorSelecionado" class="resultado-especial">
+      <p class="secao">Trabalhos de {{ atorSelecionado.nome }}</p>
+      <GradeMidias v-if="!carregandoAtor && obrasAtorVisiveis.length" :midias="obrasAtorVisiveis" />
+      <GradeMidias v-else-if="carregandoAtor" :esqueletos="4" />
+      <p v-else class="aviso-filtro">Nenhum título desse tipo para este ator.</p>
     </section>
+
+    <section v-if="mostrarTermos && termoSelecionado" class="resultado-especial">
+      <p class="secao">Títulos de {{ termoSelecionado.nome }}</p>
+      <GradeMidias v-if="!carregandoTermo && obrasTermoVisiveis.length" :midias="obrasTermoVisiveis" />
+      <GradeMidias v-else-if="carregandoTermo" :esqueletos="4" />
+      <p v-else class="aviso-filtro">Nenhum título desse tipo para este termo.</p>
+    </section>
+
+    <section
+      v-if="(filtro === 'todos' || filtro === 'filme' || filtro === 'serie') && !filmesVisiveis.length && !seriesVisiveis.length"
+      class="aviso-filtro"
+    >
+      <p>Não há filmes ou séries para o filtro selecionado.</p>
+    </section>
+
+    <div v-if="mostraMaisMidias && pagina < totalPaginas" class="mais">
+      <button class="btn btn-contorno-claro" :disabled="carregandoMais" @click="carregarMais">
+        {{ carregandoMais ? 'Carregando…' : 'Carregar mais' }}
+      </button>
+    </div>
   </template>
 </template>
 
@@ -436,6 +501,10 @@ onActivated(focarSeVazio) // ao voltar para a aba (KeepAlive)
   justify-content: center;
   gap: 8px;
   margin-top: 12px;
+  flex-wrap: wrap;
+}
+.chip {
+  white-space: nowrap;
 }
 .secao {
   font-size: 10.5px;
@@ -445,81 +514,92 @@ onActivated(focarSeVazio) // ao voltar para a aba (KeepAlive)
   text-align: center;
   margin: 6px 0 16px;
 }
-.diretor {
+.resultado-grupo,
+.entidades,
+.resultado-especial {
   margin-bottom: 32px;
-  transition: opacity 0.2s;
 }
-.diretor.trocando,
-.palavras.trocando {
-  opacity: 0.5;
+.entidades-lista,
+.termos-lista {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
 }
-.palavras {
-  margin-bottom: 32px;
-  transition: opacity 0.2s;
-}
-.palavra-titulo {
-  margin-bottom: 14px;
-}
-.palavras-outras {
-  margin-bottom: 18px;
-}
-.dir-cabecalho {
+.entidade {
   display: flex;
   align-items: center;
-  gap: 14px;
-  max-width: 620px;
-  margin: 0 auto 14px;
-  padding: 0 18px;
+  gap: 11px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid rgba(244, 237, 224, 0.1);
+  border-radius: 14px;
+  background: rgba(244, 237, 224, 0.035);
+  color: var(--cream);
+  text-align: left;
+  cursor: pointer;
 }
-.dir-foto {
-  width: 58px;
-  height: 58px;
+.entidade:hover,
+.entidade.selecionada,
+.termo-chip:hover,
+.termo-chip.selecionada {
+  border-color: rgba(232, 184, 75, 0.55);
+  background: rgba(232, 184, 75, 0.08);
+}
+.entidade-foto {
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   overflow: hidden;
   flex: 0 0 auto;
-  background: var(--ink-2);
   display: grid;
   place-items: center;
-  font-size: 22px;
-  box-shadow: 0 0 0 2px rgba(232, 184, 75, 0.35);
+  background: var(--ink-2);
+  font-size: 18px;
 }
-.dir-foto img {
+.entidade-foto img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.dir-rotulo {
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--gold);
+.entidade-texto {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
 }
-.dir-nome {
-  font-family: var(--display);
-  font-size: 1.45rem;
-  line-height: 1.15;
-  margin: 2px 0;
+.entidade-texto strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
 }
-.dir-qtd {
-  font-size: 11px;
-  letter-spacing: 0.08em;
+.entidade-texto small,
+.termo-chip small {
+  font-size: 9px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.dir-outros {
+.termo-chip {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  max-width: 620px;
-  margin: 0 auto 18px;
-  padding: 0 18px;
-  font-size: 11px;
-  color: var(--muted);
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(244, 237, 224, 0.1);
+  border-radius: 12px;
+  background: rgba(244, 237, 224, 0.035);
+  color: var(--cream);
+  cursor: pointer;
+  text-align: left;
 }
-.dir-outros .chip {
-  padding: 6px 12px;
-  font-size: 11px;
+.termo-chip > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .aviso-filtro {
   text-align: center;
@@ -534,5 +614,11 @@ onActivated(focarSeVazio) // ao voltar para a aba (KeepAlive)
 .mais .btn:disabled {
   opacity: 0.55;
   pointer-events: none;
+}
+@media (max-width: 560px) {
+  .entidades-lista,
+  .termos-lista {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

@@ -416,7 +416,7 @@ export async function buscarAtores(texto) {
   }
 }
 
-/* Palavras-chave (keywords) do TMDB que batem com o texto */
+/* Palavras-chave (keywords) que batem com o texto */
 export async function buscarPalavrasChave(texto) {
   if (texto.trim().length < 2) return []
   try {
@@ -427,11 +427,48 @@ export async function buscarPalavrasChave(texto) {
   }
 }
 
+/* Gêneros conhecidos pelo catálogo do aplicativo que podem ser pesquisados por nome. */
+const GENEROS_BUSCA = [
+  { id: 28, nome: 'Ação' },
+  { id: 12, nome: 'Aventura' },
+  { id: 16, nome: 'Animação' },
+  { id: 35, nome: 'Comédia' },
+  { id: 80, nome: 'Crime' },
+  { id: 99, nome: 'Documentário' },
+  { id: 18, nome: 'Drama' },
+  { id: 10751, nome: 'Família' },
+  { id: 14, nome: 'Fantasia' },
+  { id: 36, nome: 'História' },
+  { id: 27, nome: 'Terror' },
+  { id: 10402, nome: 'Música' },
+  { id: 9648, nome: 'Mistério' },
+  { id: 10749, nome: 'Romance' },
+  { id: 878, nome: 'Ficção científica' },
+  { id: 53, nome: 'Suspense' },
+  { id: 10752, nome: 'Guerra' },
+  { id: 37, nome: 'Faroeste' },
+]
+
+const semAcentos = (valor) =>
+  String(valor || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+
+export function buscarGeneros(texto) {
+  const q = semAcentos(texto)
+  if (q.length < 2) return []
+  return GENEROS_BUSCA
+    .filter((g) => semAcentos(g.nome).includes(q))
+    .slice(0, 6)
+    .map((g) => ({ ...g, tipo: 'genero' }))
+}
+
 /* Obras dirigidas (filmes) ou criadas (séries) por uma pessoa — mais populares primeiro */
 const obrasCache = new Map()
 export async function obrasDoDiretor(pessoaId) {
-  const chaveCache = `diretor:${pessoaId}`
-  if (obrasCache.has(chaveCache)) return obrasCache.get(chaveCache)
+  if (obrasCache.has(pessoaId)) return obrasCache.get(pessoaId)
   const d = await tmdb(`person/${pessoaId}/combined_credits`)
   const vistas = new Set()
   const obras = (d.crew || [])
@@ -440,7 +477,7 @@ export async function obrasDoDiretor(pessoaId) {
     .filter((m) => !vistas.has(m.chave) && vistas.add(m.chave))
     .sort((a, b) => b.popularidade - a.popularidade)
   const resultado = comPosterPrimeiro(obras)
-  obrasCache.set(chaveCache, resultado)
+  obrasCache.set(pessoaId, resultado)
   return resultado
 }
 
@@ -479,6 +516,28 @@ export async function obrasDaPalavraChave(keywordId) {
   ).slice(0, 24)
 
   obrasKeywordCache.set(chaveCache, resultado)
+  return resultado
+}
+
+/* Filmes e séries de um gênero */
+const obrasGeneroCache = new Map()
+export async function obrasDoGenero(generoId) {
+  const chaveCache = Number(generoId)
+  if (obrasGeneroCache.has(chaveCache)) return obrasGeneroCache.get(chaveCache)
+
+  const [filmes, series] = await Promise.all([
+    descobrir('filme', { with_genres: chaveCache, sort_by: 'popularity.desc', page: 1 }),
+    descobrir('serie', { with_genres: chaveCache, sort_by: 'popularity.desc', page: 1 }),
+  ])
+
+  const vistas = new Set()
+  const resultado = comPosterPrimeiro(
+    [...filmes.midias, ...series.midias]
+      .filter((m) => !vistas.has(m.chave) && vistas.add(m.chave))
+      .sort((a, b) => b.popularidade - a.popularidade),
+  ).slice(0, 24)
+
+  obrasGeneroCache.set(chaveCache, resultado)
   return resultado
 }
 
