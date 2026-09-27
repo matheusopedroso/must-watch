@@ -524,3 +524,60 @@ export async function limparColecaoFirebase(uid, colecao) {
   const snapshot = await getDocs(collection(contexto.db, 'usuarios', uid, colecao))
   await Promise.all(snapshot.docs.map((item) => deleteDoc(item.ref)))
 }
+
+
+export async function carregarAvaliacoesPublicas(chave) {
+  if (!firebaseConfigurado || !chave) return []
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return []
+
+  const { collection, getDocs, limit, orderBy, query } = contexto.firestore
+  const referencia = collection(contexto.db, 'avaliacoesPublicas', String(chave), 'itens')
+  const consulta = query(referencia, orderBy('atualizadoEm', 'desc'), limit(50))
+  const snapshot = await getDocs(consulta)
+  return snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))
+}
+
+export async function salvarAvaliacaoPublicaFirebase(uid, chave, avaliacao, perfil = {}) {
+  if (!firebaseConfigurado || !uid || !chave || !avaliacao) return
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return
+
+  const { doc, setDoc } = contexto.firestore
+  const nota = Number(avaliacao.nota)
+  if (!Number.isInteger(nota) || nota < 0 || nota > 10) return
+
+  const tags = Array.isArray(avaliacao.tags)
+    ? [...new Set(avaliacao.tags.map((tag) => String(tag).trim()).filter(Boolean))].slice(0, 20)
+    : []
+  const descricao = typeof avaliacao.descricao === 'string' ? avaliacao.descricao.trim().slice(0, 2000) : ''
+  const spoiler = Boolean(avaliacao.spoiler)
+
+  await setDoc(
+    doc(contexto.db, 'avaliacoesPublicas', String(chave), 'itens', uid),
+    {
+      userId: uid,
+      chave: String(chave),
+      nota,
+      tags,
+      descricao,
+      spoiler,
+      nome: String(perfil.nome || 'Visitante').trim().slice(0, 120) || 'Visitante',
+      foto: String(perfil.foto || '').trim().slice(0, 500),
+      atualizadoEm: Date.now(),
+    },
+    { merge: true },
+  )
+}
+
+export async function removerAvaliacaoPublicaFirebase(uid, chave) {
+  if (!firebaseConfigurado || !uid || !chave) return
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return
+
+  const { deleteDoc, doc } = contexto.firestore
+  await deleteDoc(doc(contexto.db, 'avaliacoesPublicas', String(chave), 'itens', uid))
+}

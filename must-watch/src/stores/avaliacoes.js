@@ -1,0 +1,177 @@
+import { defineStore } from 'pinia'
+import { computed } from 'vue'
+import { useLocalStorage } from '@vueuse/core'
+import {
+  carregarAvaliacoesPublicas,
+  obterUsuarioFirebase,
+  obterEstadoContaFirebase,
+  removerAvaliacaoPublicaFirebase,
+  salvarAvaliacaoPublicaFirebase,
+} from '@/services/firebase'
+
+export const useAvaliacoesStore = defineStore('avaliacoes', () => {
+  const dados = useLocalStorage('mustwatch:avaliacoes', {})
+  const publicas = useLocalStorage('mustwatch:avaliacoes-publicas-cache', {})
+
+  const normalizar = (valor) => {
+    if (!valor || typeof valor !== 'object') return null
+    const nota = Number.isInteger(Number(valor.nota)) && Number(valor.nota) >= 0 && Number(valor.nota) <= 10
+      ? Number(valor.nota)
+      : null
+    const tags = Array.isArray(valor.tags)
+      ? [...new Set(valor.tags.map((tag) => String(tag).trim()).filter(Boolean))].slice(0, 20)
+      : []
+    const descricao = typeof valor.descricao === 'string' ? valor.descricao.trim().slice(0, 2000) : ''
+    const spoiler = Boolean(valor.spoiler)
+    const atualizadoEm = Number(valor.atualizadoEm) || Date.now()
+    return { nota, tags, descricao, spoiler, atualizadoEm }
+  }
+
+  const normalizarPublica = (valor) => ({
+    id: String(valor?.id || valor?.userId || ''),
+    userId: String(valor?.userId || ''),
+    nota: Number.isInteger(Number(valor?.nota)) ? Number(valor.nota) : null,
+    tags: Array.isArray(valor?.tags) ? valor.tags.map((tag) => String(tag)).filter(Boolean).slice(0, 20) : [],
+    descricao: typeof valor?.descricao === 'string' ? valor.descricao : '',
+    spoiler: Boolean(valor?.spoiler),
+    nome: String(valor?.nome || 'Visitante'),
+    foto: String(valor?.foto || ''),
+    atualizadoEm: Number(valor?.atualizadoEm) || 0,
+    isMine: Boolean(valor?.isMine),
+  })
+
+  function obter(chave) {
+    if (!chave) return null
+    return normalizar(dados.value?.[chave])
+  }
+
+  async function salvar(chave, avaliacao) {
+    if (!chave) return { publicada: false }
+    const normalizada = normalizar({ ...avaliacao, atualizadoEm: Date.now() })
+    dados.value = {
+      ...dados.value,
+      [chave]: normalizada,
+    }
+
+    try {
+      const usuario = await obterUsuarioFirebase()
+      const perfil = await obterEstadoContaFirebase()
+      if (!usuario?.uid) return { publicada: false }
+      await salvarAvaliacaoPublicaFirebase(
+        usuario.uid,
+        chave,
+        normalizada,
+        {
+          nome: perfil?.nome || usuario.displayName || 'Visitante',
+          foto: perfil?.foto || usuario.photoURL || '',
+        },
+      )
+      return { publicada: true }
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível publicar a avaliação no Firebase:', erro)
+      return { publicada: false }
+    }
+  }
+
+  async function remover(chave) {
+    if (!chave || !dados.value?.[chave]) return { publicada: false }
+    const copia = { ...dados.value }
+    delete copia[chave]
+    dados.value = copia
+
+    try {
+      const usuario = await obterUsuarioFirebase()
+      if (usuario?.uid) {
+        await removerAvaliacaoPublicaFirebase(usuario.uid, chave)
+        return { publicada: true }
+      }
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível remover a avaliação pública:', erro)
+    }
+    return { publicada: false }
+  }
+
+  async function carregarPublicas(chave) {
+    if (!chave) return []
+    try {
+      const usuario = await obterUsuarioFirebase()
+      const perfil = await obterEstadoContaFirebase()
+      const uid = usuario?.uid || ''
+      const nomePerfil = perfil?.nome || usuario?.displayName || 'Visitante'
+      const fotoPerfil = perfil?.foto || usuario?.photoURL || ''
+      let resultado = await carregarAvaliacoesPublicas(chave)
+
+      // Avaliações antigas que ainda estavam somente no localStorage são
+      // publicadas automaticamente na primeira abertura da aba.
+      const local = obter(chave)
+      if (uid && local && !resultado.some((item) => item.userId === uid)) {
+        await salvarAvaliacaoPublicaFirebase(uid, chave, local, {
+          nome: nomePerfil,
+          foto: fotoPerfil,
+        })
+        resultado = [
+          ...resultado,
+          {
+            id: uid,
+            userId: uid,
+            ...local,
+            nome: nomePerfil,
+            foto: fotoPerfil,
+          },
+        ]
+      }
+
+      // Corrige automaticamente avaliações antigas que foram publicadas como
+      // "Visitante" antes do perfil Google estar disponível.
+      if (uid && nomePerfil !== 'Visitante') {
+        const minhaAvaliacao = resultado.find((item) => item.userId === uid)
+        if (minhaAvaliacao && (!minhaAvaliacao.nome || minhaAvaliacao.nome === 'Visitante' || minhaAvaliacao.foto !== fotoPerfil)) {
+          await salvarAvaliacaoPublicaFirebase(uid, chave, {
+            nota: minhaAvaliacao.nota,
+            tags: minhaAvaliacao.tags,
+            descricao: minhaAvaliacao.descricao,
+            spoiler: minhaAvaliacao.spoiler,
+            atualizadoEm: minhaAvaliacao.atualizadoEm,
+          }, {
+            nome: nomePerfil,
+            foto: fotoPerfil,
+          })
+          resultado = resultado.map((item) => item.userId === uid
+            ? { ...item, nome: nomePerfil, foto: fotoPerfil }
+            : item)
+        }
+      }
+
+      const normalizadas = resultado
+        .map((item) => normalizarPublica({ ...item, isMine: Boolean(uid && item.userId === uid) }))
+        .filter((item) => item.nota !== null)
+        .sort((a, b) => Number(b.atualizadoEm || 0) - Number(a.atualizadoEm || 0))
+
+      publicas.value = {
+        ...publicas.value,
+        [chave]: normalizadas,
+      }
+      return normalizadas
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível carregar as avaliações públicas:', erro)
+      return Array.isArray(publicas.value?.[chave]) ? publicas.value[chave] : []
+    }
+  }
+
+  function publicasPara(chave) {
+    return Array.isArray(publicas.value?.[chave]) ? publicas.value[chave].map(normalizarPublica) : []
+  }
+
+  const total = computed(() => Object.keys(dados.value || {}).length)
+
+  return {
+    dados,
+    publicas,
+    obter,
+    salvar,
+    remover,
+    carregarPublicas,
+    publicasPara,
+    total,
+  }
+})

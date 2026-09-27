@@ -5,6 +5,7 @@ import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 import BotaoLista from '@/components/BotaoLista.vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
+import AvaliarMidiaModal from '@/components/AvaliarMidiaModal.vue'
 import { detalhes as buscarDetalhes, episodiosDaTemporada, episodiosDaPessoaNaSerie, imagem } from '@/services/tmdb'
 import { TIPOS, formatarDuracao, plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { SIGNIFICADO_CLASSIFICACAO, iconeDescritor } from '@/utils/classificacao'
@@ -12,6 +13,7 @@ import { useUiStore } from '@/stores/ui'
 import { useListasStore } from '@/stores/listas'
 import { useHistoricoStore } from '@/stores/historico'
 import { useSessaoStore } from '@/stores/sessao'
+import { useAvaliacoesStore } from '@/stores/avaliacoes'
 
 const route = useRoute()
 const router = useRouter()
@@ -19,6 +21,7 @@ const ui = useUiStore()
 const listas = useListasStore()
 const historico = useHistoricoStore()
 const sessao = useSessaoStore()
+const avaliacoes = useAvaliacoesStore()
 
 const midia = ref(null)
 const erro = ref(false)
@@ -36,6 +39,10 @@ const episodiosDaPessoa = ref([])
 const carregandoEpisodiosPessoa = ref(false)
 const erroEpisodiosPessoa = ref(false)
 const temporadaModalPessoa = ref(null)
+const avaliando = ref(false)
+const carregandoAvaliacoes = ref(false)
+const erroAvaliacoes = ref(false)
+const spoilersRevelados = ref(new Set())
 
 const tipo = computed(() => String(route.params.tipo || ''))
 const id = computed(() => Number(route.params.id))
@@ -139,6 +146,15 @@ const visto = computed(() => (midia.value ? historico.comoAssistiu(midia.value.c
 const notaPessoal = computed(
   () => historico.itens.find((i) => i.chave === midia.value?.chave)?.notaUsuario ?? null,
 )
+const avaliacaoAtual = computed(() => (midia.value?.chave ? avaliacoes.obter(midia.value.chave) : null))
+const avaliacoesPublicas = computed(() => (midia.value?.chave ? avaliacoes.publicasPara(midia.value.chave) : []))
+const minhasAvaliacoesPublicas = computed(() => avaliacoesPublicas.value.filter((item) => item.isMine))
+const outrasAvaliacoes = computed(() => avaliacoesPublicas.value.filter((item) => !item.isMine))
+const mediaAvaliacoes = computed(() => {
+  const notas = avaliacoesPublicas.value.map((item) => Number(item.nota)).filter((nota) => Number.isFinite(nota))
+  if (!notas.length) return null
+  return notas.reduce((soma, nota) => soma + nota, 0) / notas.length
+})
 const temporadas = computed(() => midia.value?.temporadasDetalhes ?? [])
 const temporadaAtual = computed(() =>
   temporadas.value.find((s) => s.numero === temporadaSelecionada.value) ?? null,
@@ -222,6 +238,46 @@ watch(pessoaEpisodios, (aberto) => {
     stop()
   })
 })
+
+watch(chave, ocultarSpoilersAoTrocarMidia)
+
+watch(
+  [aba, chave],
+  async ([novaAba, novaChave]) => {
+    if (novaAba !== 'avaliacoes' || !novaChave || carregandoAvaliacoes.value) return
+    carregandoAvaliacoes.value = true
+    erroAvaliacoes.value = false
+    try {
+      await avaliacoes.carregarPublicas(novaChave)
+    } catch {
+      erroAvaliacoes.value = true
+    } finally {
+      carregandoAvaliacoes.value = false
+    }
+  },
+  { immediate: true },
+)
+
+function formatarDataAvaliacao(data) {
+  if (!data) return ''
+  const numero = Number(data)
+  if (!Number.isFinite(numero)) return ''
+  return new Date(numero).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
+function spoilerRevelado(id) {
+  return spoilersRevelados.value.has(String(id))
+}
+
+function revelarSpoiler(id) {
+  const novos = new Set(spoilersRevelados.value)
+  novos.add(String(id))
+  spoilersRevelados.value = novos
+}
+
+function ocultarSpoilersAoTrocarMidia() {
+  spoilersRevelados.value = new Set()
+}
 
 const temporadaTodosVistos = computed(() =>
   episodios.value.length > 0 &&
@@ -418,6 +474,22 @@ function confirmarNota(notaUsuario) {
   marcandoComo.value = null
   ui.avisar('Salvo em Assistidos ✓')
 }
+
+async function salvarAvaliacao(avaliacao) {
+  if (!midia.value?.chave) return
+  const resultado = await avaliacoes.salvar(midia.value.chave, avaliacao)
+  await avaliacoes.carregarPublicas(midia.value.chave)
+  avaliando.value = false
+  ui.avisar(resultado?.publicada ? 'Avaliação salva e publicada ✓' : 'Avaliação salva neste dispositivo ✓')
+}
+
+async function removerAvaliacao() {
+  if (!midia.value?.chave) return
+  const resultado = await avaliacoes.remover(midia.value.chave)
+  await avaliacoes.carregarPublicas(midia.value.chave)
+  avaliando.value = false
+  ui.avisar(resultado?.publicada ? 'Avaliação removida' : 'Avaliação removida')
+}
 </script>
 
 <template>
@@ -541,6 +613,14 @@ function confirmarNota(notaUsuario) {
               >
                 {{ visto === 'antes' ? '✓ Já tinha visto' : 'Já assisti antes' }}
               </button>
+              <button
+                class="btn btn-avaliar"
+                :class="{ feito: Boolean(avaliacaoAtual) }"
+                type="button"
+                @click="avaliando = true"
+              >
+                {{ avaliacaoAtual ? `★ ${avaliacaoAtual.nota}/10 · Editar avaliação` : '★ Avaliar' }}
+              </button>
             </div>
           </div>
         </div>
@@ -558,6 +638,7 @@ function confirmarNota(notaUsuario) {
             <button :class="{ ativa: aba === 'detalhes' }" @click="aba = 'detalhes'">Detalhes</button>
             <button :class="{ ativa: aba === 'elenco' }" @click="aba = 'elenco'">Elenco</button>
             <button :class="{ ativa: aba === 'guia' }" @click="aba = 'guia'">Guia de pais</button>
+            <button :class="{ ativa: aba === 'avaliacoes' }" @click="aba = 'avaliacoes'">Avaliações</button>
           </nav>
 
           <section v-if="aba === 'detalhes'" class="painel">
@@ -780,7 +861,7 @@ function confirmarNota(notaUsuario) {
             <p v-else class="vazio">Elenco não disponível.</p>
           </section>
 
-          <section v-else class="painel guia">
+          <section v-else-if="aba === 'guia'" class="painel guia">
             <template v-if="midia.classificacao">
               <div class="guia-selo">{{ midia.classificacao.codigo }}</div>
               <p
@@ -812,6 +893,86 @@ function confirmarNota(notaUsuario) {
             >
               Guia completo no IMDb
             </a>
+          </section>
+
+          <section v-else class="painel avaliacoes-painel">
+            <div class="avaliacoes-topo">
+              <div>
+                <div class="section-kicker">Comunidade</div>
+                <h2>Avaliações</h2>
+                <p v-if="avaliacoesPublicas.length">{{ avaliacoesPublicas.length }} {{ avaliacoesPublicas.length === 1 ? 'avaliação' : 'avaliações' }} publicadas</p>
+              </div>
+              <div v-if="mediaAvaliacoes !== null" class="avaliacoes-media">
+                <strong>{{ mediaAvaliacoes.toFixed(1) }}</strong>
+                <span>média / 10</span>
+              </div>
+            </div>
+
+            <div v-if="minhasAvaliacoesPublicas.length" class="avaliacoes-bloco">
+              <div class="avaliacoes-bloco-titulo">
+                <div class="section-kicker">Sua avaliação</div>
+                <button class="btn btn-contorno-claro btn-avaliacao-editar" type="button" @click="avaliando = true">Editar</button>
+              </div>
+              <article v-for="item in minhasAvaliacoesPublicas" :key="`minha-${item.id}`" class="avaliacao-comunidade minha">
+                <div class="avaliacao-comunidade-cabecalho">
+                  <div class="avaliacao-usuario">
+                    <img v-if="item.foto" :src="item.foto" alt="" loading="lazy" />
+                    <div v-else class="avaliacao-avatar-vazio">●</div>
+                    <div>
+                      <strong>{{ item.nome }}</strong>
+                      <span>{{ formatarDataAvaliacao(item.atualizadoEm) }}</span>
+                    </div>
+                  </div>
+                  <span class="avaliacao-nota">★ {{ item.nota }}/10</span>
+                </div>
+                <span v-if="item.spoiler" class="avaliacao-spoiler-badge">⚠ Spoiler</span>
+                <div v-if="item.tags.length" class="avaliacao-tags">
+                  <span v-for="tag in item.tags" :key="tag">{{ tag }}</span>
+                </div>
+                <p v-if="item.descricao" class="avaliacao-descricao">{{ item.descricao }}</p>
+              </article>
+            </div>
+
+            <div class="avaliacoes-bloco">
+              <div class="section-kicker">Outras pessoas</div>
+              <div v-if="carregandoAvaliacoes" class="avaliacoes-estado">Carregando avaliações…</div>
+              <div v-else-if="erroAvaliacoes" class="avaliacoes-estado">Não foi possível carregar as avaliações agora.</div>
+              <div v-else-if="outrasAvaliacoes.length" class="avaliacoes-lista">
+                <article v-for="item in outrasAvaliacoes" :key="item.id" class="avaliacao-comunidade">
+                  <div class="avaliacao-comunidade-cabecalho">
+                    <div class="avaliacao-usuario">
+                      <img v-if="item.foto" :src="item.foto" alt="" loading="lazy" />
+                      <div v-else class="avaliacao-avatar-vazio">●</div>
+                      <div>
+                        <strong>{{ item.nome }}</strong>
+                        <span>{{ formatarDataAvaliacao(item.atualizadoEm) }}</span>
+                      </div>
+                    </div>
+                    <span class="avaliacao-nota">★ {{ item.nota }}/10</span>
+                  </div>
+                  <span v-if="item.spoiler" class="avaliacao-spoiler-badge">⚠ Spoiler</span>
+                  <div v-if="item.spoiler && !spoilerRevelado(item.id)" class="avaliacao-spoiler-bloqueio">
+                    <span class="avaliacao-spoiler-icone" aria-hidden="true">⚠</span>
+                    <div>
+                      <strong>Esta avaliação contém spoilers</strong>
+                      <span>O conteúdo foi ocultado para não estragar a experiência.</span>
+                    </div>
+                    <button type="button" class="btn btn-contorno-claro avaliacao-spoiler-mostrar" @click="revelarSpoiler(item.id)">
+                      Mostrar avaliação
+                    </button>
+                  </div>
+                  <template v-else>
+                    <div v-if="item.tags.length" class="avaliacao-tags">
+                      <span v-for="tag in item.tags" :key="`${item.id}-${tag}`">{{ tag }}</span>
+                    </div>
+                    <p v-if="item.descricao" class="avaliacao-descricao">{{ item.descricao }}</p>
+                  </template>
+                </article>
+              </div>
+              <div v-else class="avaliacoes-vazio">
+                Ainda não há outras avaliações para este título. Seja o primeiro a avaliar.
+              </div>
+            </div>
           </section>
         </template>
       </main>
@@ -879,6 +1040,15 @@ function confirmarNota(notaUsuario) {
     :titulo="midia?.titulo ?? ''"
     @confirmar="confirmarNota"
     @fechar="marcandoComo = null"
+  />
+
+  <AvaliarMidiaModal
+    :aberto="avaliando"
+    :titulo="midia?.titulo ?? ''"
+    :avaliacao="avaliacaoAtual"
+    @salvar="salvarAvaliacao"
+    @remover="removerAvaliacao"
+    @fechar="avaliando = false"
   />
 </template>
 
@@ -1072,6 +1242,16 @@ h1 {
   gap: 8px;
   margin-top: 15px;
 }
+.btn-avaliar {
+  border: 1px solid rgba(242, 194, 70, 0.38);
+  background: rgba(242, 194, 70, 0.07);
+  color: var(--gold);
+}
+.btn-avaliar:hover,
+.btn-avaliar.feito {
+  background: rgba(242, 194, 70, 0.14);
+  border-color: rgba(242, 194, 70, 0.6);
+}
 .conteudo {
   width: min(1040px, calc(100% - 32px));
   margin: -4px auto 0;
@@ -1092,9 +1272,12 @@ h1 {
   background: rgba(20, 16, 10, 0.66);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.abas::-webkit-scrollbar { display: none; }
 .abas button {
-  flex: 1;
+  flex: 1 0 120px;
   border: 0;
   background: none;
   color: var(--muted);
@@ -1541,7 +1724,72 @@ h1 {
 }
 .guia-card .icone { font-size: 20px; }
 .guia-link { display: inline-flex; margin-top: 18px; }
+.avaliacoes-painel { max-width: 900px; margin: 0 auto; }
+.avaliacoes-topo { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+.avaliacoes-topo h2 { margin: 3px 0 4px; font-family: var(--display); font-size: 2rem; line-height: 1; }
+.avaliacoes-topo p { margin: 0; color: var(--muted); font-size: 12px; }
+.avaliacoes-media { display: flex; align-items: baseline; gap: 8px; padding: 10px 14px; border: 1px solid rgba(242,194,70,0.22); border-radius: 14px; background: rgba(242,194,70,0.06); color: var(--gold); }
+.avaliacoes-media strong { font-family: var(--display); font-size: 1.55rem; }
+.avaliacoes-media span { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; }
+.avaliacoes-bloco + .avaliacoes-bloco { margin-top: 28px; }
+.avaliacoes-bloco-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.btn-avaliacao-editar { margin: 0; padding: 7px 12px; font-size: 10px; }
+.avaliacoes-lista { display: grid; gap: 10px; }
+.avaliacao-comunidade { padding: 16px 18px; border: 1px solid rgba(244,237,224,0.08); border-radius: 15px; background: rgba(244,237,224,0.025); }
+.avaliacao-comunidade.minha { border-color: rgba(242,194,70,0.24); background: rgba(242,194,70,0.045); }
+.avaliacao-comunidade-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.avaliacao-usuario { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.avaliacao-usuario img, .avaliacao-avatar-vazio { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; background: var(--ink-2); display: grid; place-items: center; color: var(--muted); }
+.avaliacao-usuario strong { display: block; font-size: 13px; }
+.avaliacao-usuario span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+.avaliacao-nota { flex: 0 0 auto; color: var(--gold); font-size: 12px; font-weight: 800; white-space: nowrap; }
+.avaliacao-spoiler-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 12px;
+  padding: 5px 9px;
+  border: 1px solid rgba(242,194,70,0.2);
+  border-radius: 999px;
+  background: rgba(242,194,70,0.06);
+  color: var(--gold);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.avaliacao-spoiler-bloqueio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px dashed rgba(242,194,70,0.24);
+  border-radius: 13px;
+  background: rgba(242,194,70,0.045);
+}
+.avaliacao-spoiler-icone {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: rgba(242,194,70,0.1);
+  color: var(--gold);
+  font-size: 16px;
+}
+.avaliacao-spoiler-bloqueio strong { display: block; color: var(--cream); font-size: 11px; }
+.avaliacao-spoiler-bloqueio > div span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.avaliacao-spoiler-mostrar { margin-left: auto; flex: 0 0 auto; padding: 8px 11px; font-size: 9px; }
+.avaliacao-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.avaliacao-tags span { padding: 5px 9px; border: 1px solid rgba(242,194,70,0.18); border-radius: 999px; background: rgba(242,194,70,0.06); color: var(--gold); font-size: 10px; font-weight: 700; }
+.avaliacao-descricao { margin: 12px 0 0; color: var(--cream); font-size: 12px; line-height: 1.6; white-space: pre-wrap; }
+.avaliacoes-estado, .avaliacoes-vazio { padding: 24px 12px; border: 1px dashed rgba(244,237,224,0.12); border-radius: 15px; color: var(--muted); text-align: center; font-size: 12px; }
 .detalhe-erro .btn { margin-top: 18px; }
+@media (max-width: 560px) {
+  .avaliacao-spoiler-bloqueio { align-items: flex-start; flex-wrap: wrap; }
+  .avaliacao-spoiler-mostrar { margin-left: 46px; }
+}
 @keyframes girar { to { transform: rotate(360deg); } }
 
 
@@ -1687,6 +1935,9 @@ body.modal-aberto { overflow: hidden; }
   .conteudo { width: min(100% - 24px, 1040px); }
   .abas { top: 72px; }
   .acoes-secundarias .btn { flex: 1 1 auto; justify-content: center; }
+  .avaliacoes-topo { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .avaliacoes-media { align-self: stretch; justify-content: center; }
+  .avaliacao-comunidade-cabecalho { align-items: flex-start; }
 }
 
 /* ── progresso na série ── */

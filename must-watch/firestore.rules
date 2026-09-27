@@ -17,5 +17,26 @@ service cloud.firestore {
     match /usuarios/{userId}/configuracoes/{documentId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
+
+    match /avaliacoesPublicas/{midiaId}/itens/{userId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.chave == midiaId
+        && request.resource.data.nota is int
+        && request.resource.data.nota >= 0
+        && request.resource.data.nota <= 10
+        && request.resource.data.tags is list
+        && request.resource.data.tags.size() <= 20
+        && request.resource.data.descricao is string
+        && request.resource.data.descricao.size() <= 2000
+        && request.resource.data.spoiler is bool
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() <= 120
+        && request.resource.data.foto is string
+        && request.resource.data.foto.size() <= 500;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
   }
 }
