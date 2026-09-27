@@ -706,11 +706,23 @@ export async function detalhesAtor(pessoaId) {
     }
   }
 
+  const creditos = (d.combined_credits?.cast || []).filter((c) => c.media_type === 'movie' || c.media_type === 'tv')
+
+  // Em séries, o TMDB informa em quantos episódios a pessoa aparece (episode_count).
+  // Quem faz mais de um papel na mesma série aparece repetido: vale o maior número.
+  const episodiosPorSerie = new Map()
+  for (const c of creditos) {
+    if (c.media_type !== 'tv') continue
+    episodiosPorSerie.set(c.id, Math.max(episodiosPorSerie.get(c.id) || 0, Number(c.episode_count) || 0))
+  }
+
   const vistas = new Set()
-  const obras = (d.combined_credits?.cast || [])
-    .filter((c) => c.media_type === 'movie' || c.media_type === 'tv')
+  const obras = creditos
     .map((c) => ({
-      midia: normalizar(c),
+      midia: {
+        ...normalizar(c),
+        episodios: c.media_type === 'tv' ? episodiosPorSerie.get(c.id) || 0 : 0,
+      },
       data: c.release_date || c.first_air_date || '',
     }))
     .filter(({ midia }) => !vistas.has(midia.chave) && vistas.add(midia.chave))
