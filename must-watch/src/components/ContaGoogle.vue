@@ -22,113 +22,95 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="conta-card">
-    <div class="conta-topo">
-      <div>
-        <div class="section-kicker">Conta</div>
-        <h3>Must Watch</h3>
-        <p v-if="conta.anonimo">
-          Você está usando uma sessão temporária neste dispositivo.
-        </p>
-        <p v-else>
-          Sua conta fica vinculada ao Google e permanece conectada nos próximos acessos.
+  <section class="aj-card">
+    <div class="aj-topo">
+      <span class="aj-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg></span>
+      <div class="aj-textos">
+        <div class="aj-titulo-linha">
+          <h3 class="aj-titulo">Conta</h3>
+          <span class="aj-selo" :class="{ ligado: conta.conectadoGoogle }">
+            {{ conta.conectadoGoogle ? 'Conectada' : 'Visitante' }}
+          </span>
+        </div>
+        <p class="aj-desc">
+          {{ conta.conectadoGoogle
+            ? 'Histórico, listas e agenda acompanham sua conta em qualquer aparelho.'
+            : 'Você está como visitante: os dados ficam só neste aparelho.' }}
         </p>
       </div>
-      <span class="conta-status" :class="{ conectado: conta.conectadoGoogle }">
-        {{ conta.conectadoGoogle ? 'Google conectado' : 'Visitante' }}
-      </span>
     </div>
 
-    <template v-if="conta.conectadoGoogle">
-      <div class="conta-perfil">
-        <img v-if="conta.usuario?.foto" :src="conta.usuario.foto" alt="" class="conta-avatar" />
-        <div class="conta-identidade">
-          <strong>{{ conta.usuario?.nome || 'Conta Google' }}</strong>
-          <span>{{ conta.usuario?.email }}</span>
+    <div class="aj-corpo">
+      <template v-if="conta.conectadoGoogle">
+        <div class="aj-perfil">
+          <img v-if="conta.usuario?.foto" :src="conta.usuario.foto" alt="" class="aj-avatar" referrerpolicy="no-referrer" />
+          <span v-else class="aj-avatar aj-avatar-vazio">{{ (conta.usuario?.nome || 'G').charAt(0) }}</span>
+          <div class="aj-perfil-textos">
+            <strong>{{ conta.usuario?.nome || 'Conta Google' }}</strong>
+            <span>{{ conta.usuario?.email }}</span>
+          </div>
+          <button class="aj-link aj-link-perigo" :disabled="conta.carregando" @click="sair">
+            {{ conta.carregando ? 'Saindo…' : 'Sair' }}
+          </button>
         </div>
-      </div>
-      <button class="btn btn-contorno" :disabled="conta.carregando" @click="sair">
-        {{ conta.carregando ? 'Saindo…' : 'Sair da conta' }}
-      </button>
-    </template>
+      </template>
 
-    <template v-else>
-      <button class="btn btn-ouro conta-btn" :disabled="conta.carregando" @click="entrar">
-        {{ conta.carregando ? 'Abrindo Google…' : 'Continuar com Google' }}
-      </button>
-      <p class="conta-ajuda">
-        Seu histórico, episódios, listas e agenda passam a acompanhar a conta quando a sessão é vinculada ao Google.
-      </p>
-    </template>
+      <template v-else>
+        <div class="aj-acoes">
+          <button class="btn btn-ouro" :disabled="conta.carregando" @click="entrar">
+            {{ conta.carregando ? 'Abrindo Google…' : 'Continuar com Google' }}
+          </button>
+        </div>
+        <p class="aj-nota">Ao entrar, o que você já marcou neste aparelho vai junto para a conta.</p>
+      </template>
 
-    <p v-if="conta.erro" class="conta-erro">{{ conta.erro }}</p>
+      <p v-if="conta.erro" class="aj-erro">{{ conta.erro }}</p>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.conta-card {
-  padding: 20px;
-  border-radius: 16px;
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  background: rgba(244, 237, 224, 0.03);
-}
-.conta-topo {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-}
-.conta-topo h3 {
-  font-family: var(--display);
-  font-size: 1.2rem;
-  margin: 0 0 6px;
-}
-.conta-topo p,
-.conta-ajuda {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.6;
-}
-.conta-status {
-  flex: 0 0 auto;
-  padding: 5px 9px;
-  border-radius: 999px;
-  border: 1px solid rgba(244, 237, 224, 0.12);
-  color: var(--muted);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.conta-status.conectado {
-  color: var(--teal);
-  border-color: rgba(111, 168, 160, 0.35);
-  background: rgba(111, 168, 160, 0.06);
-}
-.conta-btn { margin-top: 16px; }
-.conta-ajuda { margin-top: 10px; font-size: 11px; }
-.conta-perfil {
+.aj-perfil {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 18px 0 14px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(244, 237, 224, 0.04);
 }
-.conta-avatar {
-  width: 42px;
-  height: 42px;
+.aj-avatar {
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   object-fit: cover;
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  flex: 0 0 auto;
 }
-.conta-identidade strong,
-.conta-identidade span {
+.aj-avatar-vazio {
+  display: grid;
+  place-items: center;
+  background: var(--ink-3);
+  color: var(--gold);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+.aj-perfil-textos {
+  flex: 1;
+  min-width: 0;
+}
+.aj-perfil-textos strong,
+.aj-perfil-textos span {
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.conta-identidade strong { font-size: 13px; }
-.conta-identidade span { margin-top: 3px; color: var(--muted); font-size: 11px; }
-.conta-erro { margin: 12px 0 0; color: #d98c8c; font-size: 11px; }
-@media (max-width: 640px) {
-  .conta-topo { flex-direction: column; align-items: stretch; }
+.aj-perfil-textos strong {
+  font-size: 14px;
+}
+.aj-perfil-textos span {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
 }
 </style>

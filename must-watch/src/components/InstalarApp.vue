@@ -14,30 +14,27 @@ async function instalar() {
 </script>
 
 <template>
-  <section v-if="instalacao.modo" class="cfg-card instalar">
-    <div class="instalar-topo">
-      <img src="/icon-192.png" alt="" class="instalar-icone" />
-      <div>
-        <h3>Instalar o app</h3>
-        <p class="cfg-desc">Abra o Must Watch direto da tela inicial, em tela cheia, como um app.</p>
+  <section v-if="instalacao.modo" class="aj-card">
+    <div class="aj-topo">
+      <span class="aj-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M12 8v6" /><path d="m9.5 11.5 2.5 2.5 2.5-2.5" /></svg></span>
+      <div class="aj-textos">
+        <h3 class="aj-titulo">Instalar o app</h3>
+        <p class="aj-desc">Abra o Must Watch direto da tela inicial, em tela cheia.</p>
       </div>
     </div>
 
-    <!-- Chrome / Edge / Samsung Internet: abre a janela de instalação do navegador -->
-    <button v-if="instalacao.modo === 'prompt'" class="btn btn-ouro instalar-btn" @click="instalar">
-      Instalar Must Watch
-    </button>
-
-    <!-- Safari e navegadores sem o evento: mostra o passo a passo -->
-    <template v-else>
-      <button class="btn btn-contorno instalar-btn" @click="mostrandoPassos = !mostrandoPassos">
-        {{ mostrandoPassos ? 'Esconder passo a passo' : 'Como instalar' }}
-      </button>
-      <ol v-if="mostrandoPassos" class="instalar-passos">
+    <div class="aj-corpo">
+      <div class="aj-acoes">
+        <button v-if="instalacao.modo === 'prompt'" class="btn btn-ouro" @click="instalar">Instalar Must Watch</button>
+        <button v-else class="btn btn-contorno-claro" @click="mostrandoPassos = !mostrandoPassos">
+          {{ mostrandoPassos ? 'Esconder passo a passo' : 'Como instalar' }}
+        </button>
+      </div>
+      <ol v-if="mostrandoPassos && instalacao.modo !== 'prompt'" class="aj-passos">
         <template v-if="instalacao.modo === 'ios'">
           <li>Abra este site no <b>Safari</b>.</li>
-          <li>Toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li>
-          <li>Escolha <b>Adicionar à Tela de Início</b> e confirme.</li>
+          <li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li>
+          <li>Escolha <b>Adicionar à Tela de Início</b>.</li>
         </template>
         <template v-else>
           <li>Abra o <b>menu do navegador</b> (os três pontinhos).</li>
@@ -45,37 +42,21 @@ async function instalar() {
           <li>Se a opção não aparecer, abra o site no <b>Chrome</b>.</li>
         </template>
       </ol>
-    </template>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.instalar-topo {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-}
-.instalar-icone {
-  width: 48px;
-  height: 48px;
+.aj-passos {
+  margin: 0;
+  padding: 14px 16px 14px 34px;
   border-radius: 12px;
-  flex: 0 0 auto;
-}
-.instalar h3 {
-  margin: 0 0 4px;
-}
-.instalar-btn {
-  margin-top: 16px;
-  width: 100%;
-}
-.instalar-passos {
-  margin: 14px 0 0;
-  padding-left: 20px;
+  background: rgba(244, 237, 224, 0.04);
   font-size: 13px;
-  line-height: 1.7;
+  line-height: 1.8;
   color: var(--muted);
 }
-.instalar-passos b {
+.aj-passos b {
   color: var(--cream);
 }
 </style>
