@@ -2,7 +2,8 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
-import { detalhesAtor, imagem } from '@/services/tmdb'
+import { detalhesAtor, imagem, resumoSerie } from '@/services/tmdb'
+import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -111,6 +112,27 @@ watch(
   },
   { immediate: true },
 )
+
+/* ── episódios da pessoa numa série (modal separado por temporada) ── */
+const modalEpisodios = ref(null) // { serieId, titulo, temporadas, personagem }
+const abrindoEpisodios = ref(null) // chave da série enquanto busca as temporadas
+async function abrirEpisodios(obra) {
+  if (!obra?.id || abrindoEpisodios.value) return
+  abrindoEpisodios.value = obra.chave
+  try {
+    const serie = await resumoSerie(obra.id)
+    modalEpisodios.value = {
+      serieId: Number(obra.id),
+      titulo: obra.titulo,
+      temporadas: serie?.seasons || [],
+      personagem: obra.personagem || null,
+    }
+  } catch {
+    ui.avisar('Não deu para carregar as temporadas desta série')
+  } finally {
+    abrindoEpisodios.value = null
+  }
+}
 </script>
 
 <template>
@@ -223,7 +245,17 @@ watch(
               <div class="item-info">
                 <div class="item-titulo-linha">
                   <h3>{{ obra.titulo }}</h3>
-                  <span v-if="obra.tipo === 'serie' && obra.episodios > 0" class="item-episodios">{{ obra.episodios }} {{ obra.episodios === 1 ? 'episódio' : 'episódios' }}</span>
+                  <button
+                    v-if="obra.tipo === 'serie' && obra.episodios > 0"
+                    class="item-episodios item-episodios-botao"
+                    type="button"
+                    :title="`Ver os episódios de ${obra.titulo}`"
+                    @click.stop="abrirEpisodios(obra)"
+                    @keydown.enter.stop
+                    @keydown.space.stop
+                  >
+                    {{ obra.episodios }} {{ obra.episodios === 1 ? 'episódio' : 'episódios' }}
+                  </button>
                 </div>
                 <div class="item-sub">
                   <span v-if="obra.ano">{{ obra.ano }}</span>
@@ -275,7 +307,16 @@ watch(
       <div class="esqueleto linha curta"></div>
       <div class="esqueleto linha"></div>
     </div>
+    <ModalEpisodiosPessoa
+      :aberto="Boolean(modalEpisodios)"
+      :serie-id="modalEpisodios?.serieId ?? null"
+      :temporadas="modalEpisodios?.temporadas ?? []"
+      :titulo-serie="modalEpisodios?.titulo ?? ''"
+      :pessoa="modalEpisodios && pessoa ? { id: pessoa.id, nome: pessoa.nome, personagem: modalEpisodios.personagem } : null"
+      @fechar="modalEpisodios = null"
+    />
   </div>
+
 </template>
 
 <style scoped>
@@ -458,4 +499,16 @@ h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height
   .item-seta { font-size: 24px; }
 }
 
+.item-episodios-botao {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-family: var(--ui);
+  cursor: pointer;
+}
+.item-episodios-botao:hover {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 </style>

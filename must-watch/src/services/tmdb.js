@@ -711,7 +711,10 @@ export async function detalhesAtor(pessoaId) {
   // Em séries, o TMDB informa em quantos episódios a pessoa aparece (episode_count).
   // Quem faz mais de um papel na mesma série aparece repetido: vale o maior número.
   const episodiosPorSerie = new Map()
+  const papeisPorObra = new Map() // todos os personagens da pessoa naquele título
   for (const c of creditos) {
+    const chaveObra = `${c.media_type}:${c.id}`
+    if (c.character) papeisPorObra.set(chaveObra, [...new Set([...(papeisPorObra.get(chaveObra) || []), c.character])])
     if (c.media_type !== 'tv') continue
     episodiosPorSerie.set(c.id, Math.max(episodiosPorSerie.get(c.id) || 0, Number(c.episode_count) || 0))
   }
@@ -722,6 +725,7 @@ export async function detalhesAtor(pessoaId) {
       midia: {
         ...normalizar(c),
         episodios: c.media_type === 'tv' ? episodiosPorSerie.get(c.id) || 0 : 0,
+        personagem: (papeisPorObra.get(`${c.media_type}:${c.id}`) || []).join(' / ') || null,
       },
       data: c.release_date || c.first_air_date || '',
     }))
