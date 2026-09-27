@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 import BotaoLista from '@/components/BotaoLista.vue'
@@ -31,6 +31,43 @@ const aba = ref('detalhes')
 const marcandoComo = ref(null)
 const trocando = ref('')
 const temporadaSelecionada = ref(null)
+
+/* ── linha de temporadas: setas, roda do mouse e temporada ativa sempre visível ── */
+const trilhoTemporadas = ref(null)
+const podeRolarEsq = ref(false)
+const podeRolarDir = ref(false)
+
+function atualizarSetasTemporadas() {
+  const el = trilhoTemporadas.value
+  if (!el) return
+  podeRolarEsq.value = el.scrollLeft > 4
+  podeRolarDir.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 4
+}
+function rolarTemporadas(direcao) {
+  const el = trilhoTemporadas.value
+  if (el) el.scrollBy({ left: direcao * el.clientWidth * 0.8, behavior: 'smooth' })
+}
+/* no computador, a roda do mouse (vertical) rola a linha para o lado enquanto houver para onde ir */
+function rolarTemporadasComRoda(evento) {
+  const el = trilhoTemporadas.value
+  if (!el || Math.abs(evento.deltaX) > Math.abs(evento.deltaY)) return
+  const temParaOnde = evento.deltaY > 0 ? podeRolarDir.value : podeRolarEsq.value
+  if (!temParaOnde) return // chegou na ponta: deixa a página rolar normalmente
+  evento.preventDefault()
+  el.scrollLeft += evento.deltaY
+}
+function mostrarTemporadaAtiva() {
+  nextTick(() => {
+    const el = trilhoTemporadas.value
+    const ativa = el?.querySelector('.temporada-btn.ativa')
+    if (ativa) {
+      el.scrollTo({ left: ativa.offsetLeft - el.clientWidth / 2 + ativa.offsetWidth / 2, behavior: 'smooth' })
+    }
+    window.setTimeout(atualizarSetasTemporadas, 350)
+  })
+}
+onMounted(() => window.addEventListener('resize', atualizarSetasTemporadas, { passive: true }))
+onBeforeUnmount(() => window.removeEventListener('resize', atualizarSetasTemporadas))
 const episodios = ref([])
 const carregandoEpisodios = ref(false)
 const erroEpisodios = ref(false)
@@ -134,6 +171,18 @@ const meta = computed(() => {
   if (dur) itens.push(m.tipo === 'serie' ? `${dur} por ep.` : dur)
   return itens
 })
+
+/* Direção / Roteiro da série: mostra 5 nomes e deixa expandir ou recolher */
+const LIMITE_CREDITOS = 5
+const creditosAbertos = ref(new Set())
+const creditoAberto = (grupo) => creditosAbertos.value.has(grupo)
+function alternarCreditos(grupo) {
+  const novos = new Set(creditosAbertos.value)
+  if (novos.has(grupo)) novos.delete(grupo)
+  else novos.add(grupo)
+  creditosAbertos.value = novos
+}
+const nomesVisiveis = (grupo, nomes = []) => (creditoAberto(grupo) ? nomes : nomes.slice(0, LIMITE_CREDITOS))
 
 const rotuloDirecao = computed(() => (midia.value?.tipo === 'serie' ? 'Criação' : 'Direção'))
 const linkImdb = computed(() =>
@@ -521,6 +570,12 @@ async function removerAvaliacao() {
   avaliando.value = false
   ui.avisar(resultado?.publicada ? 'Avaliação removida' : 'Avaliação removida')
 }
+
+// trocou de temporada (ou a série carregou): centraliza a temporada ativa e atualiza as setas
+watch([temporadaSelecionada, () => temporadas.value.length], mostrarTemporadaAtiva, { flush: 'post' })
+
+// outra série: as listas de Direção/Roteiro voltam a mostrar só 5 nomes
+watch(chave, () => (creditosAbertos.value = new Set()))
 </script>
 
 <template>
@@ -685,13 +740,31 @@ async function removerAvaliacao() {
                   <div v-if="midia.direcaoSerie?.length" class="credito-linha">
                     <span class="credito-rotulo">Direção</span>
                     <div class="credito-pessoas">
-                      <span v-for="nome in midia.direcaoSerie" :key="`direcao-${nome}`" class="credito-tag">{{ nome }}</span>
+                      <span v-for="nome in nomesVisiveis('direcao', midia.direcaoSerie)" :key="`direcao-${nome}`" class="credito-tag">{{ nome }}</span>
+                      <button
+                        v-if="midia.direcaoSerie.length > LIMITE_CREDITOS"
+                        type="button"
+                        class="credito-tag credito-mais"
+                        :aria-expanded="creditoAberto('direcao')"
+                        @click="alternarCreditos('direcao')"
+                      >
+                        {{ creditoAberto('direcao') ? 'Mostrar menos' : `+ ${midia.direcaoSerie.length - LIMITE_CREDITOS} mais` }}
+                      </button>
                     </div>
                   </div>
                   <div v-if="midia.roteiro?.length" class="credito-linha">
                     <span class="credito-rotulo">Roteiro</span>
                     <div class="credito-pessoas">
-                      <span v-for="nome in midia.roteiro" :key="`roteiro-${nome}`" class="credito-tag">{{ nome }}</span>
+                      <span v-for="nome in nomesVisiveis('roteiro', midia.roteiro)" :key="`roteiro-${nome}`" class="credito-tag">{{ nome }}</span>
+                      <button
+                        v-if="midia.roteiro.length > LIMITE_CREDITOS"
+                        type="button"
+                        class="credito-tag credito-mais"
+                        :aria-expanded="creditoAberto('roteiro')"
+                        @click="alternarCreditos('roteiro')"
+                      >
+                        {{ creditoAberto('roteiro') ? 'Mostrar menos' : `+ ${midia.roteiro.length - LIMITE_CREDITOS} mais` }}
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -727,7 +800,23 @@ async function removerAvaliacao() {
                 </div>
               </div>
 
-              <div v-if="temporadas.length" class="temporadas-trilho" aria-label="Temporadas">
+              <div v-if="temporadas.length" class="temporadas-wrap">
+              <button
+                v-show="podeRolarEsq"
+                class="temporadas-seta esquerda"
+                type="button"
+                aria-label="Temporadas anteriores"
+                @click="rolarTemporadas(-1)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+              </button>
+              <div
+                ref="trilhoTemporadas"
+                class="temporadas-trilho"
+                aria-label="Temporadas"
+                @scroll.passive="atualizarSetasTemporadas"
+                @wheel="rolarTemporadasComRoda"
+              >
                 <button
                   v-for="temporada in temporadas"
                   :key="temporada.numero"
@@ -754,6 +843,16 @@ async function removerAvaliacao() {
                     />
                   </span>
                 </button>
+              </div>
+              <button
+                v-show="podeRolarDir"
+                class="temporadas-seta direita"
+                type="button"
+                aria-label="Próximas temporadas"
+                @click="rolarTemporadas(1)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+              </button>
               </div>
 
               <div v-if="carregandoEpisodios" class="episodios-lista">
@@ -1439,13 +1538,58 @@ h1 {
   cursor: wait;
   opacity: 0.55;
 }
+.temporadas-wrap {
+  position: relative;
+  min-width: 0;
+  margin-bottom: 8px;
+}
+.temporadas-seta {
+  position: absolute;
+  top: 2px;
+  z-index: 2;
+  width: 38px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: var(--cream);
+  cursor: pointer;
+}
+.temporadas-seta svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* degradê: a seta fica por cima das temporadas sem cortar o texto de forma seca */
+.temporadas-seta.esquerda {
+  left: 0;
+  justify-content: start;
+  background: linear-gradient(90deg, var(--ink) 55%, rgba(20, 16, 10, 0));
+}
+.temporadas-seta.direita {
+  right: 0;
+  justify-content: end;
+  background: linear-gradient(270deg, var(--ink) 55%, rgba(20, 16, 10, 0));
+}
+.temporadas-seta:hover {
+  color: var(--gold);
+}
 .temporadas-trilho {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   gap: 8px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
   padding: 2px 0 8px;
-  margin-bottom: 8px;
 }
 .temporadas-trilho::-webkit-scrollbar { display: none; }
 .temporada-btn {
@@ -2074,5 +2218,17 @@ body.modal-aberto { overflow: hidden; }
 }
 .temporada-btn.ativa .temporada-barra span {
   background: #231803;
+}
+.credito-mais {
+  border-style: dashed;
+  border-color: rgba(232, 184, 75, 0.45);
+  background: transparent;
+  color: var(--gold);
+  font-family: var(--ui);
+  font-weight: 700;
+  cursor: pointer;
+}
+.credito-mais:hover {
+  background: rgba(232, 184, 75, 0.1);
 }
 </style>
