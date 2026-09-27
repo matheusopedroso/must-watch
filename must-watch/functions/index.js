@@ -261,7 +261,7 @@ async function listarTodosComToken(uid, endpoint) {
 
 async function sincronizarHistorico(uid) {
   const [filmesResposta, seriesResposta] = await Promise.all([
-    listarTodosComToken(uid, '/users/me/watched/movies'),
+    listarTodosComToken(uid, '/users/me/watched/movies?extended=full'),
     listarTodosComToken(uid, '/users/me/watched/shows?extended=progress'),
   ])
   if (!filmesResposta.conectado || !seriesResposta.conectado) {
@@ -280,7 +280,6 @@ async function sincronizarHistorico(uid) {
   const historicoExistente = new Map(historicoSnap.docs.map((doc) => [doc.id, doc.data()]))
   const episodiosExistentes = new Map(episodiosSnap.docs.map((doc) => [doc.id, doc.data()]))
   const escritas = []
-  let filmesImportados = 0
 
   for (const linha of filmes) {
     const tmdbId = Number(linha?.movie?.ids?.tmdb || 0)
@@ -288,9 +287,8 @@ async function sincronizarHistorico(uid) {
 
     const chave = `filme:${tmdbId}`
     const docId = encodeURIComponent(chave)
-    if (historicoExistente.has(docId)) continue
-
     const quando = timestampMs(linha?.last_watched_at)
+    const existente = historicoExistente.get(docId) || {}
     escritas.push({
       ref: historicoRef.doc(docId),
       data: {
@@ -299,26 +297,14 @@ async function sincronizarHistorico(uid) {
         id: tmdbId,
         titulo: linha?.movie?.title || `Filme ${tmdbId}`,
         ano: Number(linha?.movie?.year || 0) || null,
-        poster: null,
-        nota: null,
-        genero: null,
-        imdb: linha?.movie?.ids?.imdb || null,
-        visto: 'antes',
-        quando: null,
-        notaUsuario: null,
+        imdb: linha?.movie?.ids?.imdb || existente.imdb || null,
         origem: 'trakt',
-        adicionado: quando,
-        atualizadoEm: quando,
+        ultimaAssistidaEm: quando,
+        adicionado: Number(existente?.adicionado || 0) || quando,
+        atualizadoEm: Date.now(),
       },
     })
-    filmesImportados += 1
   }
-
-  console.log('[Must Watch][Trakt] Histórico importado:', {
-    filmesRecebidos: filmes.length,
-    filmesImportados,
-    seriesRecebidas: series.length,
-  })
 
   let episodiosImportados = 0
   let seriesImportadas = 0
@@ -331,7 +317,9 @@ async function sincronizarHistorico(uid) {
     const serieChave = `serie:${serieId}`
     const serieDocId = encodeURIComponent(serieChave)
     const temporadas = Array.isArray(linha?.seasons) ? linha.seasons : []
-    let ultimoQuando = 0
+    // O watched/shows do Trakt traz o momento mais recente no próprio item da série.
+    // É essa data que deve comandar a ordenação do Continuar Assistindo.
+    let ultimoQuando = timestampMs(linha?.last_watched_at)
 
     for (const temporada of temporadas) {
       const seasonNumber = Number(temporada?.number || 0)
@@ -341,7 +329,7 @@ async function sincronizarHistorico(uid) {
       for (const episodio of episodios) {
         const episodeNumber = Number(episodio?.number || 0)
         if (!episodeNumber) continue
-        const quando = timestampMs(episodio?.watched_at)
+        const quando = timestampMs(episodio?.last_watched_at || episodio?.watched_at || linha?.last_watched_at)
         ultimoQuando = Math.max(ultimoQuando, quando)
         const chave = chaveEpisodio(serieId, seasonNumber, episodeNumber)
         const docId = encodeURIComponent(chave)
@@ -361,29 +349,25 @@ async function sincronizarHistorico(uid) {
       }
     }
 
-    if (!historicoExistente.has(serieDocId) && ultimoQuando) {
+    if (ultimoQuando) {
+      const existente = historicoExistente.get(serieDocId) || {}
       escritas.push({
         ref: historicoRef.doc(serieDocId),
         data: {
           chave: serieChave,
           tipo: 'serie',
           id: serieId,
-          titulo: linha?.show?.title || `Série ${serieId}`,
-          ano: Number(linha?.show?.year || 0) || null,
-          poster: null,
-          nota: null,
-          genero: null,
-          imdb: linha?.show?.ids?.imdb || null,
-          visto: 'antes',
-          quando: null,
-          notaUsuario: null,
+          titulo: linha?.show?.title || existente.titulo || `Série ${serieId}`,
+          ano: Number(linha?.show?.year || existente.ano || 0) || null,
+          imdb: linha?.show?.ids?.imdb || existente.imdb || null,
           origem: 'trakt',
-          adicionado: ultimoQuando,
-          atualizadoEm: ultimoQuando,
+          ultimaAssistidaEm: ultimoQuando,
+          adicionado: Number(existente?.adicionado || 0) || ultimoQuando,
+          atualizadoEm: Date.now(),
         },
       })
       serieDocs.add(serieDocId)
-      seriesImportadas += 1
+      if (!historicoExistente.has(serieDocId)) seriesImportadas += 1
     }
   }
 
@@ -400,9 +384,7 @@ async function sincronizarHistorico(uid) {
   return {
     conectado: true,
     ultimaSincronizacao,
-    filmesImportados,
-    filmesRecebidos: filmes.length,
-    seriesRecebidas: series.length,
+    filmesImportados: filmes.length,
     seriesImportadas,
     episodiosImportados,
   }

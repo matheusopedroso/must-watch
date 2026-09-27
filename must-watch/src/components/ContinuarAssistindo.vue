@@ -101,6 +101,9 @@ async function resolverSerie(grupo) {
   const episodio = episodios.find((e) => e.numero === candidato.episodio)
   if (!episodio) return null
 
+  const registroHistorico = (historico.itens || []).find((item) => item?.chave === grupo.serieChave)
+  const ultimaAssistidaEm = Number(registroHistorico?.ultimaAssistidaEm || 0)
+
   return {
     chave: grupo.serieChave,
     id: grupo.id,
@@ -110,7 +113,7 @@ async function resolverSerie(grupo) {
     etiqueta: `T${candidato.temporada} · E${candidato.episodio}`,
     detalhe: episodio.nome || 'Próximo episódio',
     duracao: formatarDuracao(episodio.duracao),
-    quando: ultimo.quando,
+    quando: ultimaAssistidaEm || ultimo.quando || 0,
     temporada: candidato.temporada,
     episodio: candidato.episodio,
     poster: serie.poster_path || null,
@@ -246,13 +249,22 @@ onBeforeUnmount(() => {
         <span class="icone-play" aria-hidden="true">▶</span>
         <span id="continuar-titulo">Continuar Assistindo</span>
       </span>
-      <button
-        class="cabecalho-seta"
-        type="button"
-        aria-label="Mostrar mais títulos para continuar assistindo"
-        :disabled="!podeAvancar"
-        @click="rolarCarrossel(1)"
-      >›</button>
+      <span class="cabecalho-navegacao">
+        <button
+          class="cabecalho-seta"
+          type="button"
+          aria-label="Voltar títulos de continuar assistindo"
+          :disabled="!podeVoltar"
+          @click="rolarCarrossel(-1)"
+        >‹</button>
+        <button
+          class="cabecalho-seta"
+          type="button"
+          aria-label="Avançar títulos de continuar assistindo"
+          :disabled="!podeAvancar"
+          @click="rolarCarrossel(1)"
+        >›</button>
+      </span>
     </div>
 
     <div
@@ -360,6 +372,12 @@ onBeforeUnmount(() => {
   color: var(--cream);
   font-size: 10px;
   padding-left: 1px;
+}
+
+.cabecalho-navegacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 
 .cabecalho-seta {
