@@ -206,7 +206,7 @@ function episodioResumo(e) {
 export async function detalhes(tipo, id) {
   const ehSerie = tipo === 'serie'
   const extras = ehSerie
-    ? 'credits,content_ratings,watch/providers,external_ids'
+    ? 'credits,aggregate_credits,content_ratings,watch/providers,external_ids'
     : 'credits,release_dates,watch/providers'
   const d = await tmdb(`${TIPOS[tipo]}/${id}`, { append_to_response: extras })
   const m = normalizar(d, tipo)
@@ -244,13 +244,20 @@ export async function detalhes(tipo, id) {
     ? classificacaoSerie(d.content_ratings)
     : classificacaoFilme(d.release_dates)
   m.provedores = provedoresBR(d['watch/providers'])
-  m.elenco = (d.credits?.cast || []).slice(0, 10).map((p) => ({
+  const castSerie = ehSerie
+    ? (d.aggregate_credits?.cast || d.credits?.cast || [])
+    : (d.credits?.cast || [])
+  m.elenco = castSerie.slice(0, 10).map((p) => ({
     id: p.id,
     nome: p.name,
-    personagem: p.character || null,
+    personagem: p.character || p.roles?.[0]?.character || null,
     foto: p.profile_path ?? null,
+    episodios: ehSerie
+      ? Number(p.total_episode_count || p.episode_count || p.roles?.reduce((total, role) => total + Number(role.episode_count || 0), 0) || 0)
+      : null,
   }))
   const crew = d.credits?.crew || []
+  const crewSerie = ehSerie ? (d.aggregate_credits?.crew || crew) : crew
   const nomesUnicos = (lista) => [...new Map(
     lista
       .filter((p) => p?.id && p?.name)
@@ -263,21 +270,35 @@ export async function detalhes(tipo, id) {
     ? (d.created_by || []).map((p) => p.name)
     : nomesUnicos(crew.filter((p) => p.job === 'Director'))
   m.criacao = ehSerie ? nomesUnicos(d.created_by || []) : []
+  const trabalhosPorPessoa = (lista, jobs) => {
+    const pessoas = []
+    for (const pessoa of lista) {
+      const jobsDaPessoa = ehSerie ? (pessoa.jobs || []).map((j) => j.job) : [pessoa.job]
+      if (!jobsDaPessoa.some((job) => jobs.includes(job))) continue
+      if (!pessoa?.id || !pessoa?.name) continue
+      pessoas.push(pessoa)
+    }
+    return [...new Map(
+      pessoas
+        .sort((a, b) => Number(b.total_episode_count || 0) - Number(a.total_episode_count || 0))
+        .map((p) => [p.id, p.name]),
+    ).values()]
+  }
+
   m.direcaoSerie = ehSerie
-    ? nomesUnicos(crew.filter((p) => p.job === 'Director'))
+    ? trabalhosPorPessoa(crewSerie, ['Director', 'Series Director', 'Additional Director'])
     : []
   m.roteiro = ehSerie
-    ? nomesUnicos(
-        crew.filter((p) => [
-          'Writer',
-          'Screenplay',
-          'Teleplay',
-          'Story',
-          'Story by',
-          'Original Story',
-          'Adaptation',
-        ].includes(p.job)),
-      )
+    ? trabalhosPorPessoa(crewSerie, [
+        'Writer',
+        'Screenplay',
+        'Teleplay',
+        'Story',
+        'Story by',
+        'Original Story',
+        'Adaptation',
+        'Creator',
+      ])
     : nomesUnicos(
         crew.filter((p) => [
           'Writer',
@@ -395,6 +416,55 @@ export async function episodiosDaTemporada(id, numero) {
 
 /* Detalhes completos de um episódio — carregados somente quando o usuário abre o episódio. */
 const detalhesEpisodioCache = new Map()
+
+/* Episódios em que uma pessoa específica aparece em uma série — carregado sob demanda. */
+const episodiosPessoaSerieCache = new Map()
+
+export async function episodiosDaPessoaNaSerie(serieId, temporadas, pessoaId) {
+  const sId = Number(serieId)
+  const pId = Number(pessoaId)
+  const listaTemporadas = (temporadas || [])
+    .map((t) => Number(typeof t === 'object' ? t.numero ?? t.season_number : t))
+    .filter((n) => Number.isFinite(n) && n > 0)
+  if (!Number.isFinite(sId) || !Number.isFinite(pId) || !listaTemporadas.length) {
+    return []
+  }
+
+  const chave = `${sId}:p${pId}:${listaTemporadas.join(',')}`
+  if (episodiosPessoaSerieCache.has(chave)) return episodiosPessoaSerieCache.get(chave)
+
+  const porTemporada = await Promise.all(
+    [...new Set(listaTemporadas)].map(async (temporada) => {
+      const episodios = await episodiosDaTemporada(sId, temporada)
+      const encontrados = await Promise.all(
+        episodios.map(async (ep) => {
+          try {
+            const d = await tmdb(`tv/${sId}/season/${temporada}/episode/${ep.numero}/credits`)
+            const pessoa = (d.cast || []).find((p) => Number(p.id) === pId)
+            if (!pessoa) return null
+            return {
+              temporada,
+              episodio: ep.numero,
+              nome: ep.nome,
+              data: ep.data || null,
+              personagem: pessoa.character || null,
+            }
+          } catch {
+            return null
+          }
+        }),
+      )
+      return encontrados.filter(Boolean)
+    }),
+  )
+
+  const resultado = porTemporada
+    .flat()
+    .sort((a, b) => a.temporada - b.temporada || a.episodio - b.episodio)
+
+  episodiosPessoaSerieCache.set(chave, resultado)
+  return resultado
+}
 
 export async function detalhesEpisodio(serieId, temporada, episodio) {
   const sId = Number(serieId)

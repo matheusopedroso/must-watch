@@ -5,7 +5,7 @@ import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 import BotaoLista from '@/components/BotaoLista.vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
-import { detalhes as buscarDetalhes, episodiosDaTemporada, imagem } from '@/services/tmdb'
+import { detalhes as buscarDetalhes, episodiosDaTemporada, episodiosDaPessoaNaSerie, imagem } from '@/services/tmdb'
 import { TIPOS, formatarDuracao, plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { SIGNIFICADO_CLASSIFICACAO, iconeDescritor } from '@/utils/classificacao'
 import { useUiStore } from '@/stores/ui'
@@ -31,6 +31,11 @@ const carregandoEpisodios = ref(false)
 const erroEpisodios = ref(false)
 const processandoTemporada = ref(false)
 const episodioAlvo = ref(null)
+const pessoaEpisodios = ref(null)
+const episodiosDaPessoa = ref([])
+const carregandoEpisodiosPessoa = ref(false)
+const erroEpisodiosPessoa = ref(false)
+const temporadaModalPessoa = ref(null)
 
 const tipo = computed(() => String(route.params.tipo || ''))
 const id = computed(() => Number(route.params.id))
@@ -189,6 +194,34 @@ const STATUS_SERIE = {
   Planned: 'Anunciada',
 }
 const statusSerie = computed(() => STATUS_SERIE[midia.value?.status] || null)
+const temporadasModalPessoa = computed(() => {
+  const mapa = new Map()
+  for (const ep of episodiosDaPessoa.value) {
+    const temporada = Number(ep.temporada)
+    if (!Number.isFinite(temporada)) continue
+    if (!mapa.has(temporada)) mapa.set(temporada, [])
+    mapa.get(temporada).push(ep)
+  }
+  return [...mapa.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([temporada, episodios]) => ({ temporada, episodios }))
+})
+const episodiosModalPessoaAtivos = computed(() =>
+  temporadasModalPessoa.value.find((item) => item.temporada === Number(temporadaModalPessoa.value))?.episodios ?? [],
+)
+
+watch(pessoaEpisodios, (aberto) => {
+  if (!aberto) return
+  const onKey = (event) => {
+    if (event.key === 'Escape') fecharEpisodiosPessoa()
+  }
+  window.addEventListener('keydown', onKey)
+  const stop = watch(pessoaEpisodios, (valor) => {
+    if (valor) return
+    window.removeEventListener('keydown', onKey)
+    stop()
+  })
+})
 
 const temporadaTodosVistos = computed(() =>
   episodios.value.length > 0 &&
@@ -282,6 +315,37 @@ function abrirEpisodio(episodio) {
 function abrirAtor(pessoa) {
   if (!pessoa?.id) return
   router.push({ name: 'ator', params: { id: pessoa.id } })
+}
+
+async function abrirEpisodiosPessoa(pessoa) {
+  if (!midia.value?.id || midia.value.tipo !== 'serie' || !pessoa?.id || !pessoa?.episodios) return
+  pessoaEpisodios.value = pessoa
+  episodiosDaPessoa.value = []
+  erroEpisodiosPessoa.value = false
+  carregandoEpisodiosPessoa.value = true
+  document.body.classList.add('modal-aberto')
+
+  try {
+    episodiosDaPessoa.value = await episodiosDaPessoaNaSerie(
+      midia.value.id,
+      midia.value.temporadasDetalhes || [],
+      pessoa.id,
+    )
+    temporadaModalPessoa.value = temporadasModalPessoa.value[0]?.temporada ?? null
+  } catch {
+    erroEpisodiosPessoa.value = true
+  } finally {
+    carregandoEpisodiosPessoa.value = false
+  }
+}
+
+function fecharEpisodiosPessoa() {
+  pessoaEpisodios.value = null
+  episodiosDaPessoa.value = []
+  temporadaModalPessoa.value = null
+  erroEpisodiosPessoa.value = false
+  carregandoEpisodiosPessoa.value = false
+  document.body.classList.remove('modal-aberto')
 }
 
 function voltar() {
@@ -694,7 +758,17 @@ function confirmarNota(notaUsuario) {
                   <img v-if="p.foto" :src="imagem(p.foto, 'm')" :alt="p.nome" loading="lazy" />
                   <div v-else class="sem-foto">🎭</div>
                   <div class="pessoa-info">
-                    <span class="nome">{{ p.nome }}</span>
+                    <div class="pessoa-titulo">
+                      <span class="nome">{{ p.nome }}</span>
+                      <button
+                        v-if="midia.tipo === 'serie' && p.episodios"
+                        class="pessoa-episodios pessoa-episodios-botao"
+                        type="button"
+                        @click.stop="abrirEpisodiosPessoa(p)"
+                      >
+                        {{ p.episodios }} {{ p.episodios === 1 ? 'episódio' : 'episódios' }}
+                      </button>
+                    </div>
                     <span v-if="p.personagem" class="personagem">{{ p.personagem }}</span>
                   </div>
                   <svg class="pessoa-seta" viewBox="0 0 24 24" aria-hidden="true">
@@ -743,6 +817,62 @@ function confirmarNota(notaUsuario) {
       </main>
     </template>
   </div>
+
+  <Teleport to="body">
+    <div
+      v-if="pessoaEpisodios"
+      class="modal-episodios-backdrop"
+      role="presentation"
+      @click.self="fecharEpisodiosPessoa"
+    >
+      <section class="modal-episodios" role="dialog" aria-modal="true" :aria-label="`Episódios de ${pessoaEpisodios.nome}`">
+        <header class="modal-episodios-cabecalho">
+          <div>
+            <div class="section-kicker">Participação na série</div>
+            <h2>{{ pessoaEpisodios.nome }}</h2>
+            <p v-if="pessoaEpisodios.personagem">{{ pessoaEpisodios.personagem }}</p>
+          </div>
+          <button class="barra-btn modal-fechar" type="button" aria-label="Fechar" @click="fecharEpisodiosPessoa">
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
+
+        <div class="modal-episodios-corpo">
+          <div v-if="carregandoEpisodiosPessoa" class="modal-episodios-carregando">Carregando episódios…</div>
+          <div v-else-if="erroEpisodiosPessoa" class="modal-episodios-vazio">Não foi possível carregar os episódios desta participação.</div>
+          <template v-else-if="episodiosDaPessoa.length">
+            <div class="modal-temporadas" role="tablist" aria-label="Temporadas">
+              <button
+                v-for="item in temporadasModalPessoa"
+                :key="item.temporada"
+                class="modal-temporada-btn"
+                :class="{ ativa: Number(temporadaModalPessoa) === item.temporada }"
+                type="button"
+                role="tab"
+                :aria-selected="Number(temporadaModalPessoa) === item.temporada"
+                @click="temporadaModalPessoa = item.temporada"
+              >
+                T{{ item.temporada }}
+                <span>{{ item.episodios.length }}</span>
+              </button>
+            </div>
+
+            <div v-if="episodiosModalPessoaAtivos.length" class="modal-episodios-lista">
+              <article v-for="ep in episodiosModalPessoaAtivos" :key="`${ep.temporada}-${ep.episodio}`" class="modal-episodio-item">
+                <div class="modal-episodio-numero">S{{ ep.temporada }}E{{ ep.episodio }}</div>
+                <div class="modal-episodio-info">
+                  <strong>{{ ep.nome }}</strong>
+                  <span v-if="ep.data">{{ formatarDataEpisodio(ep.data) }}</span>
+                </div>
+                <span v-if="ep.personagem" class="modal-episodio-personagem">{{ ep.personagem }}</span>
+              </article>
+            </div>
+          </template>
+          <div v-else class="modal-episodios-vazio">Nenhum episódio encontrado para essa pessoa.</div>
+        </div>
+      </section>
+    </div>
+  </Teleport>
 
   <AvaliacaoEstrelas
     :aberto="Boolean(marcandoComo)"
@@ -1295,9 +1425,11 @@ h1 {
 .direcao b { color: var(--cream); }
 .creditos-titulo {
   display: grid;
-  gap: 12px;
-  margin-top: 22px;
+  gap: 14px;
+  margin-top: 24px;
+  padding-top: 2px;
 }
+.creditos-titulo + * { margin-top: 0; }
 .credito-linha {
   display: grid;
   grid-template-columns: 76px minmax(0, 1fr);
@@ -1361,7 +1493,9 @@ h1 {
   place-items: center;
 }
 .pessoa-info { min-width: 0; flex: 1; }
-.nome { display: block; font-size: 13px; font-weight: 700; }
+.pessoa-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.nome { display: block; min-width: 0; font-size: 13px; font-weight: 700; }
+.pessoa-episodios { flex: 0 0 auto; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
 .personagem { display: block; color: var(--muted); font-size: 11px; }
 .pessoa-seta {
   width: 17px;
@@ -1410,6 +1544,108 @@ h1 {
 .detalhe-erro .btn { margin-top: 18px; }
 @keyframes girar { to { transform: rotate(360deg); } }
 
+
+.modal-episodios-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(7, 5, 3, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.modal-episodios {
+  width: min(760px, 100%);
+  max-height: min(82vh, 820px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(244, 237, 224, 0.12);
+  border-radius: 20px;
+  background: #17120d;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+}
+.modal-episodios-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid rgba(244, 237, 224, 0.08);
+}
+.modal-episodios-cabecalho h2 { margin: 4px 0 4px; font-family: var(--display); font-size: 1.65rem; line-height: 1; }
+.modal-episodios-cabecalho p { margin: 0; color: var(--muted); font-size: 12px; }
+.modal-fechar { flex: 0 0 auto; }
+.modal-fechar span { font-size: 24px; line-height: 1; }
+.modal-episodios-corpo { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 24px 24px; }
+.modal-temporadas {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 0 10px;
+  margin-bottom: 6px;
+  scrollbar-width: none;
+}
+.modal-temporadas::-webkit-scrollbar { display: none; }
+.modal-temporada-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(244,237,224,0.1);
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: rgba(244,237,224,0.03);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  cursor: pointer;
+  transition: .18s ease;
+}
+.modal-temporada-btn span {
+  min-width: 18px;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(244,237,224,0.07);
+  color: var(--text);
+  font-size: 9px;
+  letter-spacing: 0;
+}
+.modal-temporada-btn:hover {
+  border-color: rgba(242,194,70,0.35);
+  color: var(--text);
+}
+.modal-temporada-btn.ativa {
+  border-color: rgba(242,194,70,0.55);
+  background: rgba(242,194,70,0.14);
+  color: var(--gold);
+}
+.modal-temporada-btn.ativa span {
+  background: rgba(242,194,70,0.18);
+  color: var(--gold);
+}
+.modal-episodios-lista { display: grid; gap: 8px; }
+.modal-episodio-item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid rgba(244,237,224,0.07); border-radius: 12px; background: rgba(244,237,224,0.03); }
+.modal-episodio-numero { color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+.modal-episodio-info { min-width: 0; }
+.modal-episodio-info strong { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.modal-episodio-info span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+.modal-episodio-personagem { max-width: 220px; color: var(--muted); font-size: 11px; text-align: right; }
+.modal-episodios-carregando, .modal-episodios-vazio { color: var(--muted); font-size: 13px; padding: 14px 4px; }
+.pessoa-episodios-botao {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.pessoa-episodios-botao:hover { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+body.modal-aberto { overflow: hidden; }
+
 @media (max-width: 760px) {
   .barra-flutuante { margin-bottom: -72px; }
   .hero { min-height: auto; padding: 98px 16px 34px; }
@@ -1435,6 +1671,13 @@ h1 {
   .credito-linha { grid-template-columns: 1fr; gap: 7px; }
   .credito-rotulo { padding-top: 0; }
   .elenco { grid-template-columns: 1fr; }
+  .modal-episodios-backdrop { padding: 12px; place-items: end center; }
+  .modal-episodios { max-height: 88vh; border-radius: 18px 18px 0 0; }
+  .modal-episodios-cabecalho { padding: 18px 18px 14px; }
+  .modal-episodios-corpo { padding: 12px 18px 18px; }
+  .modal-episodio-item { grid-template-columns: 62px minmax(0, 1fr); }
+  .modal-episodio-personagem { grid-column: 2; max-width: none; text-align: left; }
+
 }
 
 @media (max-width: 500px) {
