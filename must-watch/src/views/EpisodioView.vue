@@ -310,10 +310,10 @@ h1 { font-family: var(--display); font-size: clamp(2rem, 5vw, 4.2rem); line-heig
 .hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
 .painel + .painel { margin-top: 18px; }
-.creditos-painel { display: grid; gap: 18px; }
-.credito-linha { display: grid; grid-template-columns: 94px minmax(0,1fr); gap: 14px; align-items: start; }
+.creditos-painel { display: grid; gap: 18px; padding-block: 42px; }
+.credito-linha { display: grid; grid-template-columns: 94px minmax(0,1fr); gap: 18px; align-items: start; }
 .credito-label { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; padding-top: 6px; }
-.credito-pessoas { display: flex; flex-wrap: wrap; gap: 8px; }
+.credito-pessoas { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 4px; }
 .credito-pessoa { border: 1px solid rgba(244,237,224,0.11); background: rgba(244,237,224,0.035); color: var(--cream); padding: 8px 10px; border-radius: 999px; cursor: pointer; font-size: 12px; }
 .credito-pessoa:hover { border-color: rgba(244,237,224,0.24); background: rgba(244,237,224,0.07); }
 .credito-pessoa small { color: var(--muted); margin-left: 5px; }
@@ -345,7 +345,9 @@ h1 { font-family: var(--display); font-size: clamp(2rem, 5vw, 4.2rem); line-heig
   .foto-wrap { width: min(560px, 100%); margin: 0 auto; }
   .foto-episodio { width: 100%; }
   .hero-info { text-align: left; }
-  .credito-linha { grid-template-columns: 1fr; gap: 7px; }
+  .credito-linha { grid-template-columns: 1fr; gap: 8px; }
+  .credito-painel { padding-inline: 10px; }
+  .credito-pessoas { padding: 0 2px; }
 }
 @media (max-width: 500px) {
   .barra-flutuante { top: 9px; width: calc(100% - 16px); height: 54px; grid-template-columns: 38px minmax(0,1fr) 38px; }

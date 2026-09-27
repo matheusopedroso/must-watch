@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { detalhesAtor, imagem } from '@/services/tmdb'
@@ -11,6 +11,7 @@ const pessoa = ref(null)
 const erro = ref(false)
 const filtro = ref('todos')
 const quantidadeVisivel = ref(12)
+const biografiaAberta = ref(false)
 
 const id = computed(() => Number(route.params.id))
 const filmes = computed(() => pessoa.value?.obras?.filter((m) => m.tipo === 'filme') || [])
@@ -23,6 +24,8 @@ const obrasFiltradas = computed(() => {
 const obrasCarregadas = computed(() => obrasFiltradas.value.slice(0, quantidadeVisivel.value))
 const podeCarregarMais = computed(() => quantidadeVisivel.value < obrasFiltradas.value.length)
 const quantidadeRestante = computed(() => Math.min(12, obrasFiltradas.value.length - quantidadeVisivel.value))
+const podeExpandirBiografia = computed(() => (pessoa.value?.biografia?.length ?? 0) > 320)
+
 const rotuloObras = computed(() => {
   if (filtro.value === 'filme') return 'Filmes'
   if (filtro.value === 'serie') return 'Séries'
@@ -63,6 +66,27 @@ function carregarMais() {
   quantidadeVisivel.value += 12
 }
 
+function abrirBiografia() {
+  if (!pessoa.value?.biografia) return
+  biografiaAberta.value = true
+  document.body.style.overflow = 'hidden'
+}
+
+function fecharBiografia() {
+  biografiaAberta.value = false
+  document.body.style.overflow = ''
+}
+
+function tratarTeclaBiografia(event) {
+  if (event.key === 'Escape') fecharBiografia()
+}
+
+window.addEventListener('keydown', tratarTeclaBiografia)
+onUnmounted(() => {
+  window.removeEventListener('keydown', tratarTeclaBiografia)
+  document.body.style.overflow = ''
+})
+
 watch(filtro, () => {
   quantidadeVisivel.value = 12
 })
@@ -73,6 +97,7 @@ watch(
     pessoa.value = null
     erro.value = false
     filtro.value = 'todos'
+    fecharBiografia()
     quantidadeVisivel.value = 12
     if (!valor) {
       router.replace('/busca')
@@ -131,6 +156,15 @@ watch(
 
             <p v-if="pessoa.biografia" class="biografia-hero">{{ pessoa.biografia }}</p>
             <p v-else class="biografia-hero indisponivel">Biografia não disponível.</p>
+
+            <button
+              v-if="pessoa.biografia && podeExpandirBiografia"
+              class="biografia-ler-mais"
+              type="button"
+              @click="abrirBiografia"
+            >
+              Ler mais
+            </button>
 
             <div class="hero-meta">
               <span v-if="pessoa.nascimento">Nascimento: {{ formatarData(pessoa.nascimento) }}</span>
@@ -209,6 +243,27 @@ watch(
           </div>
         </section>
       </main>
+      <div
+        v-if="biografiaAberta"
+        class="modal-biografia"
+        role="presentation"
+        @click.self="fecharBiografia"
+      >
+        <section class="modal-biografia-card" role="dialog" aria-modal="true" aria-labelledby="titulo-biografia">
+          <header class="modal-biografia-header">
+            <div>
+              <span class="section-kicker">Biografia</span>
+              <h2 id="titulo-biografia">{{ pessoa.nome }}</h2>
+            </div>
+            <button class="modal-biografia-fechar" type="button" aria-label="Fechar biografia" title="Fechar" @click="fecharBiografia">
+              ×
+            </button>
+          </header>
+          <div class="modal-biografia-conteudo">
+            <p>{{ pessoa.biografia }}</p>
+          </div>
+        </section>
+      </div>
     </template>
 
     <div v-else class="carregando">
@@ -275,10 +330,17 @@ watch(
   background: rgba(20,16,10,0.34); font-size: 10px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
 }
 h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height: 0.98; margin: 12px 0 13px; }
+
 .biografia-hero {
-  margin: 0 0 16px; max-width: 68ch; color: rgba(246,239,221,0.82); font-size: 14px; line-height: 1.72;
+  margin: 0 0 8px; max-width: 68ch; color: rgba(246,239,221,0.82); font-size: 14px; line-height: 1.72;
+  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
 }
-.biografia-hero.indisponivel { color: var(--muted); }
+.biografia-ler-mais {
+  padding: 0; border: 0; background: transparent; color: var(--gold); font: inherit; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+}
+.biografia-ler-mais:hover { color: #f4d88c; text-decoration: underline; text-underline-offset: 3px; }
+.biografia-hero.indisponivel { color: var(--muted); margin-bottom: 16px; }
 .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: rgba(246,239,221,0.78); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
 .acao-imdb { margin-top: 17px; }
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
@@ -324,6 +386,30 @@ h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height
 .item-genero { margin: 7px 0 0; color: var(--teal); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
 .item-sinopse { margin: 8px 0 0; color: rgba(246,239,221,0.68); font-size: 12px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .item-seta { color: var(--muted); font-size: 28px; line-height: 1; padding: 0 4px; }
+
+.modal-biografia {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px;
+  background: rgba(10, 8, 5, 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.modal-biografia-card {
+  width: min(760px, 100%); max-height: min(78vh, 720px); overflow: hidden;
+  border: 1px solid rgba(244,237,224,0.12); border-radius: 20px;
+  background: linear-gradient(180deg, rgba(33,27,19,0.98), rgba(20,16,10,0.98));
+  box-shadow: 0 30px 90px rgba(0,0,0,0.58);
+}
+.modal-biografia-header {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 18px;
+  border-bottom: 1px solid rgba(244,237,224,0.08);
+}
+.modal-biografia-header .section-kicker { margin-bottom: 8px; }
+.modal-biografia-header h2 { margin: 0; font-family: var(--display); font-size: clamp(1.55rem, 3vw, 2.2rem); line-height: 1; }
+.modal-biografia-fechar {
+  width: 38px; height: 38px; border: 1px solid rgba(244,237,224,0.12); border-radius: 50%;
+  background: rgba(244,237,224,0.05); color: var(--cream); font-size: 24px; line-height: 1; cursor: pointer;
+}
+.modal-biografia-fechar:hover { background: rgba(244,237,224,0.1); }
+.modal-biografia-conteudo { overflow-y: auto; padding: 22px 24px 26px; }
+.modal-biografia-conteudo p { margin: 0; color: rgba(246,239,221,0.84); font-size: 14px; line-height: 1.8; white-space: pre-line; }
 .carregar-mais-wrap { display: flex; justify-content: center; margin-top: 24px; }
 .carregar-mais { min-width: 170px; justify-content: center; }
 .vazio { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
@@ -350,7 +436,14 @@ h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height
   .hero { padding-top: 86px; }
   .conteudo { width: min(100% - 24px, 1040px); }
 }
+
 @media (max-width: 560px) {
+  .modal-biografia { padding: 12px; }
+  .modal-biografia-card { width: 100%; max-height: 86vh; border-radius: 16px; }
+  .modal-biografia-header { padding: 18px 18px 15px; }
+  .modal-biografia-conteudo { padding: 18px; }
+  .modal-biografia-conteudo p { font-size: 13px; line-height: 1.72; }
+
   .item-filmografia { grid-template-columns: 54px minmax(0,1fr) auto; gap: 11px; padding: 9px; }
   .item-poster, .sem-poster { width: 54px; height: 81px; }
   .item-info h3 { font-size: 1rem; }

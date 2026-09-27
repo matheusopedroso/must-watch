@@ -1,11 +1,11 @@
-# Must Watch — tela do episódio
+Patch Must Watch — biografia do ator
 
-Patch para a tela dedicada de episódio de série.
+Alterado apenas:
+- Must Watch/must-watch/src/views/AtorView.vue
 
-Arquivos incluídos:
-- `src/views/EpisodioView.vue` — nova tela do episódio.
-- `src/services/tmdb.js` — busca detalhada do episódio com créditos.
-- `src/views/DetalhesView.vue` — torna os episódios clicáveis e abre a tela dedicada.
-- `src/router/index.js` — adiciona a rota `/episodio/:serieId/:temporada/:episodio`.
-
-A tela mostra imagem do episódio, descrição curta, direção, roteiristas e elenco em lista, com carregamento progressivo de pessoas.
+Ajustes:
+- Biografia limitada visualmente a 5 linhas na tela do ator.
+- Botão “Ler mais” para biografias longas.
+- Modal com o texto completo da biografia.
+- Fecha pelo X, clicando fora do modal ou pressionando Esc.
+- Bloqueia o scroll da página enquanto o modal está aberto.
