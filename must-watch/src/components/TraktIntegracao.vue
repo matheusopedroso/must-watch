@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTraktStore } from '@/stores/trakt'
 import { useUiStore } from '@/stores/ui'
@@ -47,12 +47,20 @@ onMounted(async () => {
     await trakt.atualizarStatus()
   }
 })
+
+/* Logo oficial do Trakt, baixado da página de marca deles e salvo em public/.
+   Se o arquivo não existir, volta para o ícone genérico. */
+const LOGO_TRAKT = '/trakt-logo.svg' // arquivo em public/ (não é importado pelo build)
+const logoFalhou = ref(false)
 </script>
 
 <template>
   <section class="aj-card">
     <div class="aj-topo">
-      <span class="aj-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.4 6.4" /><path d="M3 12A9 9 0 0 1 18.4 5.6" /><path d="M18 2v4h-4" /><path d="M6 22v-4h4" /></svg></span>
+      <span class="aj-icone aj-icone-trakt" :class="{ 'sem-logo': logoFalhou }">
+        <img v-if="!logoFalhou" :src="LOGO_TRAKT" alt="Trakt" @error="logoFalhou = true" />
+        <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.4 6.4" /><path d="M3 12A9 9 0 0 1 18.4 5.6" /><path d="M18 2v4h-4" /><path d="M6 22v-4h4" /></svg>
+      </span>
       <div class="aj-textos">
         <div class="aj-titulo-linha">
           <h3 class="aj-titulo">Trakt</h3>
@@ -93,3 +101,23 @@ onMounted(async () => {
     </div>
   </section>
 </template>
+
+<style scoped>
+/* O logo oficial já vem com o fundo roxo do Trakt: ocupa o quadrado inteiro */
+.aj-icone-trakt {
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.aj-icone-trakt img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* Sem o arquivo do logo: ícone genérico em tom roxo em vez do amarelo */
+.aj-icone-trakt.sem-logo {
+  background: rgba(155, 66, 200, 0.18);
+  color: #c58cf0;
+}
+</style>

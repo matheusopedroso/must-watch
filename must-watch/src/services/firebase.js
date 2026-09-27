@@ -209,13 +209,35 @@ export async function obterUsuarioFirebase() {
 export async function obterEstadoContaFirebase() {
   const usuario = await inicializarAutenticacao()
   if (!usuario) return null
+  // Quando uma conta anônima é vinculada ao Google, o Firebase pode deixar
+  // nome/e-mail/foto vazios no usuário e preenchidos só em providerData.
+  // Antes o app olhava só o topo e continuava mostrando "Visitante".
+  let google = usuario.providerData?.find((p) => p?.providerId === 'google.com') || null
+
+  // Perfil incompleto (comum logo depois de vincular a conta): pede ao
+  // Firebase a versão atualizada do usuário, com os dados do Google.
+  if (google && !(google.displayName && google.email && google.photoURL)) {
+    try {
+      await usuario.reload()
+      google = usuario.providerData?.find((p) => p?.providerId === 'google.com') || google
+    } catch {
+      // sem rede: usa o que já tem
+    }
+  }
+
+  // A foto do Google vem pequena (96px); pede uma versão maior e mais nítida
+  const fotoOriginal = usuario.photoURL || google?.photoURL || ''
+  const foto = fotoOriginal.replace(/=s\d+(-c)?$/, '=s192-c')
+
   return {
     uid: usuario.uid,
-    anonimo: Boolean(usuario.isAnonymous),
-    nome: usuario.displayName || '',
-    email: usuario.email || '',
-    foto: usuario.photoURL || '',
-    provedor: usuario.providerData?.[0]?.providerId || '',
+    anonimo: Boolean(usuario.isAnonymous) && !google,
+    google: Boolean(google),
+    nome: usuario.displayName || google?.displayName || '',
+    email: usuario.email || google?.email || '',
+    foto,
+    provedor: google?.providerId || usuario.providerData?.[0]?.providerId || '',
+    appInstalado: abertoComoAppInstalado(),
   }
 }
 

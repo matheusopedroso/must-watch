@@ -1,9 +1,18 @@
 <script setup>
 import { RouterLink, useRoute } from 'vue-router'
+import { ref, computed, watch } from 'vue'
 import { useHistoricoStore } from '@/stores/historico'
+import { useContaStore } from '@/stores/conta'
 
 const route = useRoute()
 const historico = useHistoricoStore()
+const conta = useContaStore()
+
+/* Logado com o Google: a aba Ajustes mostra a foto da conta no lugar da engrenagem */
+const fotoFalhou = ref(false)
+watch(() => conta.usuario?.foto, () => (fotoFalhou.value = false))
+const mostrarAvatar = computed(() => conta.conectadoGoogle)
+const inicial = computed(() => (conta.usuario?.nome || conta.usuario?.email || 'G').trim().charAt(0).toUpperCase())
 
 const abas = [
   { para: '/', rotulo: 'Sessão', icone: 'sessao' },
@@ -24,9 +33,19 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
       :key="aba.para"
       :to="aba.para"
       :class="{ active: ativa(aba.para) }"
-      :aria-label="aba.rotulo"
+      :aria-label="aba.icone === 'ajustes' && mostrarAvatar ? `Ajustes — ${conta.usuario?.nome || 'conta conectada'}` : aba.rotulo"
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
+      <span v-if="aba.icone === 'ajustes' && mostrarAvatar" class="avatar" aria-hidden="true">
+        <img
+          v-if="conta.usuario?.foto && !fotoFalhou"
+          :src="conta.usuario.foto"
+          alt=""
+          referrerpolicy="no-referrer"
+          @error="fotoFalhou = true"
+        />
+        <template v-else>{{ inicial }}</template>
+      </span>
+      <svg v-else viewBox="0 0 24 24" aria-hidden="true">
         <template v-if="aba.icone === 'sessao'">
           <path d="M4 4h16v16H4z" />
           <path d="M4 9h16M9 4v16" />
@@ -58,6 +77,27 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 </template>
 
 <style scoped>
+.avatar {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--ink-3);
+  color: var(--gold);
+  font-family: var(--display);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 0 0 1.5px currentColor;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 .tabbar {
   position: fixed;
   left: 50%;
