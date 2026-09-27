@@ -1,11 +1,12 @@
 <script setup>
 /*
   Episódios em que uma pessoa aparece numa série, separados por temporada.
-  Usado na tela do ator (e pode substituir o modal da aba Elenco no futuro).
+  Carrega por aba: primeiro descobre em quais temporadas ela aparece (rápido),
+  abre a primeira e só busca as outras quando você toca na aba.
 */
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
-import { episodiosDaPessoaNaSerie } from '@/services/tmdb'
+import { temporadasDaPessoaNaSerie, episodiosDaPessoaNaTemporada } from '@/services/tmdb'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -17,45 +18,68 @@ const props = defineProps({
 const emit = defineEmits(['fechar'])
 const router = useRouter()
 
-const episodios = ref([])
-const carregando = ref(false)
-const erro = ref(false)
+const abas = ref([]) // [{ temporada, total, papeis }]
+const carregandoAbas = ref(false)
+const erroAbas = ref(false)
 const temporadaAtiva = ref(null)
+// por temporada: { estado: 'carregando' | 'pronto' | 'erro', episodios: [] }
+const porTemporada = ref({})
 let token = 0
 
-const porTemporada = computed(() => {
-  const mapa = new Map()
-  for (const ep of episodios.value) {
-    const t = Number(ep.temporada)
-    if (!mapa.has(t)) mapa.set(t, [])
-    mapa.get(t).push(ep)
-  }
-  return [...mapa.entries()].sort((a, b) => a[0] - b[0]).map(([temporada, lista]) => ({ temporada, episodios: lista }))
-})
-const episodiosAtivos = computed(
-  () => porTemporada.value.find((item) => item.temporada === Number(temporadaAtiva.value))?.episodios ?? [],
-)
+const atual = computed(() => porTemporada.value[temporadaAtiva.value] || { estado: 'carregando', episodios: [] })
+const totalGeral = computed(() => abas.value.reduce((soma, a) => soma + (a.total || 0), 0))
+const rotuloAba = (t) => (t === 0 ? 'Especiais' : `T${t}`)
+/* número da aba: o que já foi encontrado, ou o total previsto pelo TMDB */
+const contagemAba = (aba) => {
+  const carregada = porTemporada.value[aba.temporada]
+  if (carregada?.estado === 'pronto') return carregada.episodios.length
+  return aba.total ?? '…'
+}
 
-async function carregar() {
+async function carregarAbas() {
   const meu = ++token
-  episodios.value = []
-  erro.value = false
-  carregando.value = true
+  abas.value = []
+  porTemporada.value = {}
+  erroAbas.value = false
+  carregandoAbas.value = true
   try {
-    // temporada 0 = "Especiais": fica de fora, como na aba Elenco
-    const numeros = props.temporadas
-      .map((t) => Number(typeof t === 'object' ? (t.numero ?? t.season_number) : t))
-      .filter((n) => n > 0)
-    const lista = await episodiosDaPessoaNaSerie(props.serieId, numeros, props.pessoa?.id)
+    const lista = await temporadasDaPessoaNaSerie(props.serieId, props.temporadas, props.pessoa?.id)
     if (meu !== token) return
-    episodios.value = lista
-    temporadaAtiva.value = porTemporada.value[0]?.temporada ?? null
+    // "Especiais" (temporada 0) vai para o fim, e a aba aberta é a primeira temporada normal
+    abas.value = [...lista.filter((a) => a.temporada !== 0), ...lista.filter((a) => a.temporada === 0)]
+    temporadaAtiva.value = abas.value[0]?.temporada ?? null
   } catch {
-    if (meu === token) erro.value = true
+    if (meu === token) erroAbas.value = true
   } finally {
-    if (meu === token) carregando.value = false
+    if (meu === token) carregandoAbas.value = false
   }
 }
+
+async function carregarTemporada(temporada) {
+  if (temporada === null || temporada === undefined) return
+  const existente = porTemporada.value[temporada]
+  if (existente?.estado === 'pronto' || existente?.estado === 'carregando') return
+  const meu = token
+  const info = abas.value.find((a) => a.temporada === temporada) || {}
+  porTemporada.value = { ...porTemporada.value, [temporada]: { estado: 'carregando', episodios: [] } }
+  try {
+    const episodios = await episodiosDaPessoaNaTemporada(props.serieId, temporada, props.pessoa?.id, info)
+    if (meu !== token) return
+    porTemporada.value = { ...porTemporada.value, [temporada]: { estado: 'pronto', episodios } }
+  } catch {
+    if (meu !== token) return
+    porTemporada.value = { ...porTemporada.value, [temporada]: { estado: 'erro', episodios: [] } }
+  }
+}
+function tentarDeNovo() {
+  const copia = { ...porTemporada.value }
+  delete copia[temporadaAtiva.value]
+  porTemporada.value = copia
+  void carregarTemporada(temporadaAtiva.value)
+}
+
+// trocou de aba (ou abriu a primeira): busca só aquela temporada
+watch(temporadaAtiva, (t) => void carregarTemporada(t))
 
 function aoTeclar(evento) {
   if (evento.key === 'Escape') emit('fechar')
@@ -66,9 +90,10 @@ watch(
     if (aberto) {
       document.body.classList.add('modal-aberto')
       window.addEventListener('keydown', aoTeclar)
-      void carregar()
+      void carregarAbas()
     } else {
       token++
+      temporadaAtiva.value = null
       document.body.classList.remove('modal-aberto')
       window.removeEventListener('keydown', aoTeclar)
     }
@@ -100,6 +125,10 @@ function abrirEpisodio(ep) {
             <div class="section-kicker">{{ tituloSerie ? `Participação em ${tituloSerie}` : 'Participação na série' }}</div>
             <h2>{{ pessoa.nome }}</h2>
             <p v-if="pessoa.personagem">{{ pessoa.personagem }}</p>
+            <p v-if="totalGeral" class="modal-total">
+              {{ totalGeral }} {{ totalGeral === 1 ? 'episódio' : 'episódios' }} em {{ abas.length }}
+              {{ abas.length === 1 ? 'temporada' : 'temporadas' }}
+            </p>
           </div>
           <button class="barra-btn modal-fechar" type="button" aria-label="Fechar" @click="emit('fechar')">
             <span aria-hidden="true">×</span>
@@ -107,34 +136,42 @@ function abrirEpisodio(ep) {
         </header>
 
         <div class="modal-episodios-corpo">
-          <div v-if="carregando" class="modal-episodios-carregando">Carregando episódios…</div>
-          <div v-else-if="erro" class="modal-episodios-vazio">Não foi possível carregar os episódios desta participação.</div>
-          <template v-else-if="episodios.length">
+          <div v-if="carregandoAbas" class="modal-episodios-carregando">Procurando as temporadas…</div>
+          <div v-else-if="erroAbas" class="modal-episodios-vazio">Não foi possível carregar esta participação.</div>
+          <div v-else-if="!abas.length" class="modal-episodios-vazio">Nenhum episódio encontrado para essa pessoa.</div>
+          <template v-else>
             <div class="modal-temporadas" role="tablist" aria-label="Temporadas">
               <button
-                v-for="item in porTemporada"
-                :key="item.temporada"
+                v-for="aba in abas"
+                :key="aba.temporada"
                 class="modal-temporada-btn"
-                :class="{ ativa: Number(temporadaAtiva) === item.temporada }"
+                :class="{ ativa: temporadaAtiva === aba.temporada }"
                 type="button"
                 role="tab"
-                :aria-selected="Number(temporadaAtiva) === item.temporada"
-                @click="temporadaAtiva = item.temporada"
+                :aria-selected="temporadaAtiva === aba.temporada"
+                @click="temporadaAtiva = aba.temporada"
               >
-                T{{ item.temporada }}
-                <span>{{ item.episodios.length }}</span>
+                {{ rotuloAba(aba.temporada) }}
+                <span>{{ contagemAba(aba) }}</span>
               </button>
             </div>
 
-            <div class="modal-episodios-lista">
+            <div v-if="atual.estado === 'carregando'" class="modal-episodios-lista">
+              <div v-for="n in 3" :key="n" class="modal-episodio-item esqueleto" aria-hidden="true" />
+            </div>
+            <div v-else-if="atual.estado === 'erro'" class="modal-episodios-vazio">
+              Não foi possível carregar esta temporada.
+              <button type="button" class="tentar" @click="tentarDeNovo">Tentar de novo</button>
+            </div>
+            <div v-else-if="atual.episodios.length" class="modal-episodios-lista">
               <button
-                v-for="ep in episodiosAtivos"
+                v-for="ep in atual.episodios"
                 :key="`${ep.temporada}-${ep.episodio}`"
                 type="button"
                 class="modal-episodio-item"
                 @click="abrirEpisodio(ep)"
               >
-                <div class="modal-episodio-numero">S{{ ep.temporada }}E{{ ep.episodio }}</div>
+                <div class="modal-episodio-numero">{{ ep.temporada === 0 ? 'ESP' : 'S' + ep.temporada }}E{{ ep.episodio }}</div>
                 <div class="modal-episodio-info">
                   <strong>{{ ep.nome }}</strong>
                   <span v-if="ep.data">{{ formatarData(ep.data) }}</span>
@@ -142,8 +179,8 @@ function abrirEpisodio(ep) {
                 <span v-if="ep.personagem" class="modal-episodio-personagem">{{ ep.personagem }}</span>
               </button>
             </div>
+            <div v-else class="modal-episodios-vazio">Nenhum episódio desta temporada foi encontrado nos créditos.</div>
           </template>
-          <div v-else class="modal-episodios-vazio">Nenhum episódio encontrado para essa pessoa.</div>
         </div>
       </section>
     </div>
@@ -295,5 +332,30 @@ button.modal-episodio-item:hover {
   .modal-episodios-corpo { padding: 12px 18px 18px; }
   .modal-episodio-item { grid-template-columns: 62px minmax(0, 1fr); }
   .modal-episodio-personagem { grid-column: 2; max-width: none; text-align: left; }
+}
+.modal-total {
+  margin-top: 4px !important;
+  color: var(--gold) !important;
+  font-size: 11px !important;
+  font-weight: 700;
+}
+.modal-episodio-item.esqueleto {
+  height: 58px;
+  border: 0;
+  background: linear-gradient(100deg, var(--ink-2) 30%, var(--ink-3) 50%, var(--ink-2) 70%);
+  background-size: 240% 100%;
+  animation: brilho 1.3s linear infinite;
+}
+.tentar {
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 </style>

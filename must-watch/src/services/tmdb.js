@@ -417,53 +417,109 @@ export async function episodiosDaTemporada(id, numero) {
 /* Detalhes completos de um episódio — carregados somente quando o usuário abre o episódio. */
 const detalhesEpisodioCache = new Map()
 
-/* Episódios em que uma pessoa específica aparece em uma série — carregado sob demanda. */
-const episodiosPessoaSerieCache = new Map()
 
-export async function episodiosDaPessoaNaSerie(serieId, temporadas, pessoaId) {
+/*
+  Participação de uma pessoa numa série, em duas etapas (para carregar por aba):
+
+  1) temporadasDaPessoaNaSerie: uma consulta leve por temporada (créditos
+     agregados) diz em quais temporadas a pessoa aparece e em quantos episódios.
+  2) episodiosDaPessoaNaTemporada: lista os episódios de UMA temporada.
+     - Elenco fixo (está em todos os episódios): sai direto, sem mais consultas.
+     - Senão, confere os créditos de cada episódio — elenco (cast) E convidados
+       (guest_stars); antes só olhava o cast e os convidados sumiam.
+*/
+const temporadasPessoaCache = new Map()
+const episodiosPessoaTemporadaCache = new Map()
+
+const numerosDeTemporada = (temporadas) => [
+  ...new Set(
+    (temporadas || [])
+      .map((t) => Number(typeof t === 'object' ? (t.numero ?? t.season_number) : t))
+      .filter((n) => Number.isFinite(n) && n >= 0),
+  ),
+]
+
+export async function temporadasDaPessoaNaSerie(serieId, temporadas, pessoaId) {
   const sId = Number(serieId)
   const pId = Number(pessoaId)
-  const listaTemporadas = (temporadas || [])
-    .map((t) => Number(typeof t === 'object' ? t.numero ?? t.season_number : t))
-    .filter((n) => Number.isFinite(n) && n > 0)
-  if (!Number.isFinite(sId) || !Number.isFinite(pId) || !listaTemporadas.length) {
-    return []
+  const numeros = numerosDeTemporada(temporadas)
+  if (!Number.isFinite(sId) || !Number.isFinite(pId) || !numeros.length) return []
+
+  const chave = `${sId}:p${pId}:${numeros.join(',')}`
+  if (temporadasPessoaCache.has(chave)) return temporadasPessoaCache.get(chave)
+
+  const resultado = (
+    await Promise.all(
+      numeros.map(async (temporada) => {
+        try {
+          const agregado = await tmdb(`tv/${sId}/season/${temporada}/aggregate_credits`)
+          const pessoa = (agregado.cast || []).find((p) => Number(p.id) === pId)
+          if (!pessoa) return null // não aparece nesta temporada
+          return {
+            temporada,
+            total: Number(pessoa.total_episode_count || 0) || null,
+            papeis: (pessoa.roles || []).map((r) => r.character).filter(Boolean),
+          }
+        } catch {
+          // não deu para saber: mantém a aba e confere ao abrir
+          return { temporada, total: null, papeis: [] }
+        }
+      }),
+    )
+  )
+    .filter(Boolean)
+    .sort((a, b) => a.temporada - b.temporada)
+
+  temporadasPessoaCache.set(chave, resultado)
+  return resultado
+}
+
+export async function episodiosDaPessoaNaTemporada(serieId, temporada, pessoaId, info = {}) {
+  const sId = Number(serieId)
+  const pId = Number(pessoaId)
+  const t = Number(temporada)
+  const chave = `${sId}:p${pId}:t${t}`
+  if (episodiosPessoaTemporadaCache.has(chave)) return episodiosPessoaTemporadaCache.get(chave)
+
+  const episodios = await episodiosDaTemporada(sId, t)
+  const papeis = info.papeis || []
+  const item = (ep, personagem) => ({
+    temporada: t,
+    episodio: ep.numero,
+    nome: ep.nome,
+    data: ep.data || null,
+    personagem: personagem || papeis.join(' / ') || null,
+  })
+
+  let resultado
+  if (info.total && info.total >= episodios.length) {
+    resultado = episodios.map((ep) => item(ep)) // elenco fixo da temporada
+  } else {
+    const encontrados = await Promise.all(
+      episodios.map(async (ep) => {
+        try {
+          const d = await tmdb(`tv/${sId}/season/${t}/episode/${ep.numero}/credits`)
+          const pessoa = [...(d.cast || []), ...(d.guest_stars || [])].find((p) => Number(p.id) === pId)
+          return pessoa ? item(ep, pessoa.character) : null
+        } catch {
+          return null
+        }
+      }),
+    )
+    resultado = encontrados.filter(Boolean)
   }
 
-  const chave = `${sId}:p${pId}:${listaTemporadas.join(',')}`
-  if (episodiosPessoaSerieCache.has(chave)) return episodiosPessoaSerieCache.get(chave)
-
-  const porTemporada = await Promise.all(
-    [...new Set(listaTemporadas)].map(async (temporada) => {
-      const episodios = await episodiosDaTemporada(sId, temporada)
-      const encontrados = await Promise.all(
-        episodios.map(async (ep) => {
-          try {
-            const d = await tmdb(`tv/${sId}/season/${temporada}/episode/${ep.numero}/credits`)
-            const pessoa = (d.cast || []).find((p) => Number(p.id) === pId)
-            if (!pessoa) return null
-            return {
-              temporada,
-              episodio: ep.numero,
-              nome: ep.nome,
-              data: ep.data || null,
-              personagem: pessoa.character || null,
-            }
-          } catch {
-            return null
-          }
-        }),
-      )
-      return encontrados.filter(Boolean)
-    }),
-  )
-
-  const resultado = porTemporada
-    .flat()
-    .sort((a, b) => a.temporada - b.temporada || a.episodio - b.episodio)
-
-  episodiosPessoaSerieCache.set(chave, resultado)
+  episodiosPessoaTemporadaCache.set(chave, resultado)
   return resultado
+}
+
+/* Tudo de uma vez (usado pela aba Elenco da página da série) */
+export async function episodiosDaPessoaNaSerie(serieId, temporadas, pessoaId) {
+  const lista = await temporadasDaPessoaNaSerie(serieId, temporadas, pessoaId)
+  const porTemporada = await Promise.all(
+    lista.map((info) => episodiosDaPessoaNaTemporada(serieId, info.temporada, pessoaId, info)),
+  )
+  return porTemporada.flat()
 }
 
 export async function detalhesEpisodio(serieId, temporada, episodio) {
