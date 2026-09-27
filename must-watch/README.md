@@ -1,24 +1,22 @@
-# Must Watch — correção de persistência/sincronização do Trakt
+# Must Watch — correção definitiva de cache + Google no celular
 
-Arquivos alterados:
-- `functions/index.js`
-- `src/stores/trakt.js`
+Esta correção trata o problema que aparecia somente em navegadores mobile.
 
-O backend agora:
-- tenta renovar o token do Trakt e grava o novo refresh token;
-- se uma chamada à API retornar 401, força um refresh e repete a chamada uma vez;
-- `traktStatus` valida o token contra `/users/settings` em vez de confiar apenas no timestamp salvo;
-- não derruba a integração por erro transitório do backend;
-- mantém o lock de refresh para evitar concorrência com refresh tokens single-use.
+Alterações:
+- `src/services/firebase.js`: quando o app está em `mustwatch-app.web.app`, o `authDomain` passa a ser o próprio domínio do app, evitando armazenamento de terceiros no fluxo OAuth por redirect.
+- `vite.config.js`: o Service Worker deixa de interceptar a namespace reservada `/__/`, incluindo `/__/auth/handler`.
+- `firebase.json`: mantém `index.html`, `sw.js` e `manifest.webmanifest` fora de cache HTTP e os assets versionados em cache imutável.
+- `src/main.js`: mantém verificação automática de novas versões e remove o uso de `beforeunload`, que gerava o aviso de Permissions Policy no navegador.
 
-O frontend agora:
-- trata o Firestore/backend como fonte de verdade para o status;
-- não marca o Trakt como desconectado por erro transitório de rede/backend;
-- tenta recuperar a conexão no carregamento mesmo que o cache local esteja inconsistente.
+IMPORTANTE — Firebase/Google:
+1. Em Firebase Authentication > Settings > Authorized domains, confirme `mustwatch-app.web.app`.
+2. No cliente OAuth Web do projeto no Google Cloud, adicione:
+   `https://mustwatch-app.web.app/__/auth/handler`
+   aos Authorized redirect URIs.
+3. Faça o build e deploy do Hosting.
 
 Deploy:
-```powershell
-firebase deploy --only "functions:traktStatus,functions:traktSync,functions:traktSetWatched,functions:traktDisconnect"
-npm run build
-firebase deploy --only hosting:mustwatch
-```
+`npm run build`
+`firebase deploy --only hosting:mustwatch`
+
+O problema não era apenas cache: o build atual usava `filmtoday-1276.firebaseapp.com` como `authDomain`, enquanto o app está em `mustwatch-app.web.app`. O Firebase documenta que, em domínios `web.app`, o fluxo de redirect precisa usar o mesmo domínio do app para evitar bloqueios de armazenamento de terceiros.

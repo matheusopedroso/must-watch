@@ -5,12 +5,14 @@ import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
 import { useConfigStore } from '@/stores/config'
 import { useSessaoStore, FILTROS_CONTEUDO, FILTROS_RAPIDOS } from '@/stores/sessao'
 import { useUiStore } from '@/stores/ui'
+import { useContaStore } from '@/stores/conta'
 import { temChave } from '@/services/tmdb'
 import { chaveData } from '@/utils/midia'
 
 const config = useConfigStore()
 const sessao = useSessaoStore()
 const ui = useUiStore()
+const conta = useContaStore()
 
 const hoje = new Date()
 const indiceHoje = hoje.getDay()
@@ -135,7 +137,8 @@ const mensagemErro = computed(() => {
     </div>
   </div>
 
-  <ContinuarAssistindo />
+  <!-- Continuar Assistindo é da conta: só aparece para quem entrou com o Google -->
+  <ContinuarAssistindo v-if="conta.conectadoGoogle" />
 
   <div v-if="!temChave()" class="estado">
     <h2>Falta a chave da API</h2>

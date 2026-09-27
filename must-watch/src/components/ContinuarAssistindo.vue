@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHistoricoStore } from '@/stores/historico'
-import { episodiosDaTemporada, imagem, resumoSerie, temChave } from '@/services/tmdb'
+import { episodiosDaTemporada, imagem, resumoSerie, temChave, tmdb } from '@/services/tmdb'
 
 const MAX_ITENS = 30
 const router = useRouter()
@@ -19,11 +19,49 @@ const temHistorico = computed(() =>
   (historico.itens?.length || 0) > 0 || Object.keys(historico.episodiosVistos || {}).length > 0,
 )
 
+// Maior data entre Trakt (`ultimaAssistidaEm`) e app (`quando`). Com "||", um
+// título marcado hoje pelo app continuava com a data antiga do Trakt.
 function carimboItem(item) {
-  // Para o Continuar Assistindo, a ordem deve refletir o último momento
-  // em que o título foi realmente assistido. `atualizadoEm` também muda
-  // em sincronizações/metadados e pode embaralhar a ordem do Trakt.
-  return Number(item?.quando || item?.adicionado || item?.atualizadoEm || 0)
+  return (
+    Math.max(Number(item?.ultimaAssistidaEm || 0), Number(item?.quando || 0)) ||
+    Number(item?.adicionado || 0) ||
+    Number(item?.atualizadoEm || 0)
+  )
+}
+
+/*
+  Imagem dos filmes importados do Trakt.
+  Antes usava `detalhes()`, que faz várias chamadas por filme (elenco, onde
+  assistir, OMDb...). Com dezenas de filmes em paralelo, o TMDB/OMDb recusam
+  parte delas e esses filmes ficavam "sem imagem". Aqui é 1 chamada leve por
+  filme, no máximo 4 ao mesmo tempo, com cache e uma nova tentativa.
+*/
+const filmesCache = new Map()
+
+async function resumoFilme(id) {
+  if (filmesCache.has(id)) return filmesCache.get(id)
+  let d
+  try {
+    d = await tmdb(`movie/${id}`)
+  } catch {
+    await new Promise((r) => setTimeout(r, 800))
+    d = await tmdb(`movie/${id}`)
+  }
+  const resumo = {
+    titulo: d.title || d.original_title || null,
+    poster: d.poster_path || null,
+    fundo: d.backdrop_path || null,
+  }
+  filmesCache.set(id, resumo)
+  return resumo
+}
+
+async function emLotes(lista, tamanho, fn) {
+  const resultado = []
+  for (let i = 0; i < lista.length; i += tamanho) {
+    resultado.push(...(await Promise.all(lista.slice(i, i + tamanho).map(fn))))
+  }
+  return resultado
 }
 
 function agruparEpisodios() {
@@ -101,8 +139,11 @@ async function resolverSerie(grupo) {
   const episodio = episodios.find((e) => e.numero === candidato.episodio)
   if (!episodio) return null
 
+  // Momento do último episódio ASSISTIDO (e não do episódio mais avançado),
+  // comparado com a data da série no histórico (Trakt ou app)
   const registroHistorico = (historico.itens || []).find((item) => item?.chave === grupo.serieChave)
-  const ultimaAssistidaEm = Number(registroHistorico?.ultimaAssistidaEm || 0)
+  const ultimoEpisodioVisto = Math.max(...grupo.episodios.map((e) => Number(e.quando || 0)))
+  const quando = Math.max(ultimoEpisodioVisto, registroHistorico ? carimboItem(registroHistorico) : 0)
 
   return {
     chave: grupo.serieChave,
@@ -113,17 +154,16 @@ async function resolverSerie(grupo) {
     etiqueta: `T${candidato.temporada} · E${candidato.episodio}`,
     detalhe: episodio.nome || 'Próximo episódio',
     duracao: formatarDuracao(episodio.duracao),
-    quando: ultimaAssistidaEm || ultimo.quando || 0,
+    quando,
     temporada: candidato.temporada,
     episodio: candidato.episodio,
     poster: serie.poster_path || null,
   }
 }
 
-function resolverFilmesESeriesManuais(gruposComEpisodios) {
+async function resolverFilmesESeriesManuais(gruposComEpisodios) {
   const chavesComEpisodios = new Set(gruposComEpisodios.keys())
-
-  return (historico.itens || [])
+  const candidatos = (historico.itens || [])
     .filter((item) => item?.tipo === 'filme' || item?.tipo === 'serie')
     .filter((item) => !chavesComEpisodios.has(item.chave))
     .map((item) => ({
@@ -131,7 +171,7 @@ function resolverFilmesESeriesManuais(gruposComEpisodios) {
       id: Number(item.id),
       tipo: item.tipo,
       titulo: item.titulo,
-      imagem: item.poster || null,
+      imagem: item.poster || item.fundo || null,
       etiqueta: item.tipo === 'filme' ? 'Filme' : 'Série',
       detalhe: item.ano ? String(item.ano) : item.tipo === 'filme' ? 'Filme' : 'Série',
       duracao: '',
@@ -140,6 +180,30 @@ function resolverFilmesESeriesManuais(gruposComEpisodios) {
       episodio: null,
       poster: item.poster || null,
     }))
+
+  // Registros importados do Trakt não têm caminho de imagem. Resolve o pôster
+  // pelo TMDB usando o ID já armazenado, mas não deixa uma falha de imagem
+  // impedir a renderização do restante do carrossel.
+  return candidatos
+}
+
+/* Depois de ordenar e cortar, busca a imagem só dos filmes que vão aparecer */
+function completarImagens(lista) {
+  return emLotes(lista, 4, async (item) => {
+    if (item.imagem || item.tipo !== 'filme' || !item.id) return item
+    try {
+      const filme = await resumoFilme(item.id)
+      return {
+        ...item,
+        titulo: item.titulo || filme.titulo,
+        imagem: filme.poster || filme.fundo || null,
+        poster: filme.poster || null,
+      }
+    } catch (erro) {
+      console.warn('[Must Watch] Sem imagem para o filme', item.id, erro)
+      return item
+    }
+  })
 }
 
 async function carregar() {
@@ -161,14 +225,26 @@ async function carregar() {
         return bb - aa
       })
 
-    const series = await Promise.all(grupos.map(resolverSerie))
-    const manuais = resolverFilmesESeriesManuais(gruposComEpisodios)
+    // Uma série com erro na API não derruba o carrossel inteiro
+    const series = await Promise.all(grupos.map((g) => resolverSerie(g).catch(() => null)))
+    const manuais = await resolverFilmesESeriesManuais(gruposComEpisodios)
+
+    // Uma única fila global para filmes e séries. O relógio de visualização
+    // vem do Trakt/Firebase (`ultimaAssistidaEm`) e não da ordem de chegada
+    // das requisições ao TMDB. Assim um filme pode aparecer entre duas séries
+    // exatamente conforme a ordem real do histórico.
     const combinados = [...series.filter(Boolean), ...manuais]
-      .sort((a, b) => (b.quando || 0) - (a.quando || 0))
+      .sort((a, b) => {
+        const delta = Number(b.quando || 0) - Number(a.quando || 0)
+        if (delta !== 0) return delta
+        return String(a.titulo || '').localeCompare(String(b.titulo || ''), 'pt-BR')
+      })
       .slice(0, MAX_ITENS)
 
+    const comImagens = await completarImagens(combinados)
+
     if (meu !== token.value) return
-    itens.value = combinados
+    itens.value = comImagens
   } catch (erro) {
     console.error('[Must Watch] Falha ao carregar Continuar assistindo:', erro)
     if (meu === token.value) itens.value = []

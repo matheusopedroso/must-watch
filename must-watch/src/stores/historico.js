@@ -4,6 +4,11 @@ import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { entradaDe, chaveData } from '@/utils/midia'
 import {
+  definirFilmeTrakt,
+  definirEpisodioTrakt,
+  definirEpisodiosTrakt,
+} from '@/services/trakt'
+import {
   firebaseConfigurado,
   obterUsuarioFirebase,
   carregarDadosFirebase,
@@ -36,22 +41,57 @@ export const useHistoricoStore = defineStore('historico', () => {
   const episodioVisto = (serieChave, temporada, episodio) =>
     Boolean(episodiosVistos.value[chaveEpisodio(serieChave, temporada, episodio)])
 
+  // Para histórico sincronizado com o Trakt, a data de ordenação é o último
+  // momento em que o título foi assistido. `atualizadoEm` é apenas a data de
+  // alteração do documento e não representa a ordem de visualização.
+  // Usa a MAIOR data entre o Trakt (`ultimaAssistidaEm`) e o app (`quando`):
+  // um filme marcado hoje pelo app ainda guarda a data antiga do Trakt até a
+  // próxima sincronização, e com "||" a data antiga vencia.
   const carimboHistorico = (item) =>
-    Number(item?.atualizadoEm || item?.quando || item?.adicionado || 0)
+    Math.max(Number(item?.ultimaAssistidaEm || 0), Number(item?.quando || 0)) ||
+    Number(item?.adicionado || 0) ||
+    Number(item?.atualizadoEm || 0)
 
   function mesclarHistorico(local, remoto) {
     const mapa = new Map()
 
+    // O documento remoto (Firestore) é a fonte persistida principal. Quando
+    // ele veio do Trakt, seus metadados de visualização devem prevalecer sobre
+    // uma cópia antiga no localStorage. Preservamos apenas dados locais que o
+    // Trakt não conhece (ex.: nota do usuário / ação manual).
     for (const item of remoto || []) {
-      if (item?.chave) mapa.set(item.chave, item)
+      if (item?.chave) mapa.set(item.chave, { ...item })
     }
 
     for (const item of local || []) {
       if (!item?.chave) continue
-      const anterior = mapa.get(item.chave)
-      if (!anterior || carimboHistorico(item) >= carimboHistorico(anterior)) {
-        mapa.set(item.chave, item)
+      const remotoItem = mapa.get(item.chave)
+      if (!remotoItem) {
+        mapa.set(item.chave, { ...item })
+        continue
       }
+
+      mapa.set(item.chave, {
+        ...item,
+        ...remotoItem,
+        // O Trakt/Firestore pode não carregar campos exclusivamente locais.
+        notaUsuario: item.notaUsuario ?? remotoItem.notaUsuario ?? null,
+        visto: item.visto ?? remotoItem.visto ?? null,
+        poster: remotoItem.poster || item.poster || null,
+        fundo: remotoItem.fundo || item.fundo || null,
+        quando: Math.max(
+          Number(item.quando || 0),
+          Number(remotoItem.quando || 0),
+        ) || null,
+        ultimaAssistidaEm: Math.max(
+          Number(item.ultimaAssistidaEm || 0),
+          Number(remotoItem.ultimaAssistidaEm || 0),
+        ) || null,
+        atualizadoEm: Math.max(
+          Number(item.atualizadoEm || 0),
+          Number(remotoItem.atualizadoEm || 0),
+        ) || null,
+      })
     }
 
     return [...mapa.values()].sort(
@@ -119,27 +159,30 @@ export const useHistoricoStore = defineStore('historico', () => {
   }
 
   async function recarregarFirebase() {
+    if (!firebaseConfigurado) return false
     const uid = await garantirUsuarioFirebase()
     if (!uid) return false
 
     try {
       const remoto = await carregarDadosFirebase(uid)
-      const historicoMesclado = mesclarHistorico(itens.value, remoto.historico)
-      const episodiosMesclados = mesclarEpisodios(
+      itens.value = mesclarHistorico(itens.value, remoto.historico)
+      episodiosVistos.value = mesclarEpisodios(
         episodiosVistos.value,
         remoto.episodiosVistos,
       )
-
-      itens.value = historicoMesclado
-      episodiosVistos.value = episodiosMesclados
       return true
     } catch (erro) {
-      console.error('[Must Watch] Falha ao recarregar dados do Firebase:', erro)
+      console.error('[Must Watch] Falha ao recarregar os dados do Firebase:', erro)
       return false
     }
   }
 
-  async function inicializarFirebase() {
+  async function inicializarFirebase(forcar = false) {
+    if (forcar) {
+      firebaseInicializado = false
+      inicializando = null
+      firebaseUid = null
+    }
     if (firebaseInicializado) return
     if (inicializando) return inicializando
 
@@ -154,21 +197,13 @@ export const useHistoricoStore = defineStore('historico', () => {
         const uid = await garantirUsuarioFirebase()
         if (!uid) return
 
-        const remoto = await carregarDadosFirebase(uid)
-        const historicoMesclado = mesclarHistorico(itens.value, remoto.historico)
-        const episodiosMesclados = mesclarEpisodios(
-          episodiosVistos.value,
-          remoto.episodiosVistos,
-        )
-
-        itens.value = historicoMesclado
-        episodiosVistos.value = episodiosMesclados
+        await recarregarFirebase()
 
         // Migra o que já estava no localStorage e garante que o estado mesclado
         // fique persistido no Firestore para este usuário.
         await Promise.all([
-          ...historicoMesclado.map((item) => salvarHistoricoFirebase(uid, item)),
-          ...Object.entries(episodiosMesclados).map(([chave, quando]) =>
+          ...itens.value.map((item) => salvarHistoricoFirebase(uid, item)),
+          ...Object.entries(episodiosVistos.value).map(([chave, quando]) =>
             salvarEpisodioFirebase(uid, chave, quando),
           ),
         ])
@@ -204,6 +239,13 @@ export const useHistoricoStore = defineStore('historico', () => {
       [chave]: quando,
     }
     void persistirEpisodio(chave, quando)
+    void definirEpisodioTrakt(
+      Number(String(serieChave).split(':')[1]),
+      temporada,
+      episodio,
+      true,
+      quando,
+    ).catch(() => {})
     sincronizarSeriePorEpisodio(midia)
   }
 
@@ -214,6 +256,12 @@ export const useHistoricoStore = defineStore('historico', () => {
     delete copia[chave]
     episodiosVistos.value = copia
     void removerEpisodioFirebaseSeguro(chave)
+    void definirEpisodioTrakt(
+      Number(String(serieChave).split(':')[1]),
+      temporada,
+      episodio,
+      false,
+    ).catch(() => {})
 
     // Se a série foi adicionada aos Assistidos somente por causa dos episódios,
     // removemos o título quando o último episódio visto também é desmarcado.
@@ -229,6 +277,58 @@ export const useHistoricoStore = defineStore('historico', () => {
       return false
     }
     marcarEpisodio(serieChave, temporada, episodio, midia)
+    return true
+  }
+
+  async function alternarTemporada(serieChave, temporada, episodios, midia = null, todosMarcados = false) {
+    const numeros = Array.from(new Set((episodios || []).map((episodio) =>
+      Number(typeof episodio === 'object' ? episodio.numero : episodio),
+    ).filter(Boolean)))
+    if (!serieChave || !temporada || !numeros.length) return false
+
+    const quando = Date.now()
+    const chaves = numeros.map((numero) => chaveEpisodio(serieChave, temporada, numero))
+
+    if (todosMarcados) {
+      const copia = { ...episodiosVistos.value }
+      chaves.forEach((chave) => { delete copia[chave] })
+      episodiosVistos.value = copia
+      await Promise.all(chaves.map((chave) => removerEpisodioFirebaseSeguro(chave)))
+      try {
+        await definirEpisodiosTrakt(
+          Number(String(serieChave).split(':')[1]),
+          temporada,
+          numeros,
+          false,
+        )
+      } catch (erro) {
+        console.error('[Must Watch] Falha ao desmarcar a temporada no Trakt:', erro)
+      }
+
+      const itemSerie = itens.value.find((item) => item.chave === serieChave)
+      if (itemSerie?.origem === 'episodio' && !temEpisodiosDaSerie(serieChave)) {
+        desmarcar(serieChave)
+      }
+      return false
+    }
+
+    episodiosVistos.value = {
+      ...episodiosVistos.value,
+      ...Object.fromEntries(chaves.map((chave) => [chave, quando])),
+    }
+    await Promise.all(chaves.map((chave) => persistirEpisodio(chave, quando)))
+    try {
+      await definirEpisodiosTrakt(
+        Number(String(serieChave).split(':')[1]),
+        temporada,
+        numeros,
+        true,
+        quando,
+      )
+    } catch (erro) {
+      console.error('[Must Watch] Falha ao marcar a temporada no Trakt:', erro)
+    }
+    sincronizarSeriePorEpisodio(midia)
     return true
   }
 
@@ -254,10 +354,18 @@ export const useHistoricoStore = defineStore('historico', () => {
 
     itens.value = [item, ...resto]
     void persistirHistorico(item)
+    if (midia.tipo === 'filme') {
+      void definirFilmeTrakt(Number(midia.id), true).catch(() => {})
+    }
   }
 
   function desmarcar(chave) {
+    const item = itens.value.find((i) => i.chave === chave)
     itens.value = itens.value.filter((i) => i.chave !== chave)
+
+    if (item?.tipo === 'filme') {
+      void definirFilmeTrakt(Number(item.id), false).catch(() => {})
+    }
 
     void (async () => {
       const uid = await garantirUsuarioFirebase()
@@ -334,7 +442,13 @@ export const useHistoricoStore = defineStore('historico', () => {
     marcarEpisodio,
     desmarcarEpisodio,
     alternarEpisodio,
+    alternarTemporada,
     inicializarFirebase,
     recarregarFirebase,
+    resetarSessaoFirebase: () => {
+      firebaseUid = null
+      firebaseInicializado = false
+      inicializando = null
+    },
   }
 })

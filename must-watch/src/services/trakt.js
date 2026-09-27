@@ -85,6 +85,18 @@ export async function definirEpisodioTrakt(serieTmdbId, temporada, episodio, vis
   })
 }
 
+export async function definirEpisodiosTrakt(serieTmdbId, temporada, episodios, visto, quando = Date.now()) {
+  if (!serieTmdbId || !temporada || !Array.isArray(episodios) || !episodios.length || !conectadoLocalmente()) return null
+  return chamar('traktSetWatched', {
+    tipo: 'episodios',
+    tmdbId: Number(serieTmdbId),
+    temporada: Number(temporada),
+    episodios: episodios.map((numero) => Number(numero)).filter(Boolean),
+    visto: Boolean(visto),
+    quando: Number(quando || Date.now()),
+  })
+}
+
 export async function desconectarTrakt() {
   return chamar('traktDisconnect')
 }

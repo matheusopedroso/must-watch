@@ -21,6 +21,9 @@ const REGION_OPTIONS = { region: 'southamerica-east1' }
 const STATE_TTL_MS = 10 * 60 * 1000
 const TRAKT_API = 'https://api.trakt.tv'
 const TRAKT_AUTH = 'https://auth.trakt.tv'
+// O Trakt fica atrás do Cloudflare, que bloqueia (HTTP 403) requisições sem um
+// User-Agent identificável. O fetch do Node manda só "node", o que não basta.
+const USER_AGENT = 'MustWatch/1.0 (+https://mustwatch-app.web.app)'
 
 
 function authRequired(request) {
@@ -33,11 +36,51 @@ function authRequired(request) {
 function traktHeaders() {
   return {
     accept: 'application/json',
-    'content-type': 'application/json',
-    'user-agent': 'MustWatch/1.0.0 (+https://mustwatch-app.web.app)',
     'trakt-api-version': '2',
     'trakt-api-key': TRAKT_CLIENT_ID.value(),
+    'user-agent': USER_AGENT,
   }
+}
+
+/* Monta o erro com o máximo de contexto possível para aparecer nos logs */
+function erroTrakt(prefixo, response, data, texto) {
+  const detalhe = data?.error_description || data?.error || data?.message || texto.slice(0, 200)
+  const erro = new Error(`${prefixo} ${response.status}${detalhe ? `: ${detalhe}` : ''}`)
+  erro.status = response.status
+  erro.trakt = data
+  // 403 sem JSON = bloqueio do Cloudflare, não problema de autorização
+  erro.bloqueado = response.status === 403 && !data
+  return erro
+}
+
+/*
+  Traduz falhas do Trakt para erros que o app entende.
+  Só "unauthenticated" faz o app mostrar a conta como desconectada — por isso ele
+  é usado apenas quando a autorização realmente não vale mais (401 / invalid_grant).
+*/
+function paraHttpsError(error, acao) {
+  console.error(`[Must Watch] Falha ao ${acao}:`, error?.message || error, {
+    status: error?.status,
+    bloqueado: Boolean(error?.bloqueado),
+  })
+  if (error instanceof HttpsError) return error
+  const status = Number(error?.status || 0)
+  if (status === 401 || error?.trakt?.error === 'invalid_grant') {
+    return new HttpsError('unauthenticated', 'A autorização do Trakt expirou. Conecte a conta novamente.')
+  }
+  if (status === 403) {
+    return new HttpsError(
+      'unavailable',
+      'O Trakt recusou a conexão agora (bloqueio temporário do lado deles). Tente de novo mais tarde.',
+    )
+  }
+  if (status === 420 || status === 429) {
+    return new HttpsError('resource-exhausted', 'Muitas requisições ao Trakt. Aguarde alguns minutos e tente de novo.')
+  }
+  if (status >= 500) {
+    return new HttpsError('unavailable', 'O Trakt está instável no momento. Tente de novo mais tarde.')
+  }
+  return new HttpsError('internal', `Não foi possível ${acao}.`)
 }
 
 async function traktFetch(path, { token = null, method = 'GET', body } = {}) {
@@ -61,13 +104,7 @@ async function traktFetch(path, { token = null, method = 'GET', body } = {}) {
     data = null
   }
 
-  if (!response.ok) {
-    const detalhe = data?.error_description || data?.error || data?.message || texto
-    const erro = new Error(`Trakt ${response.status}${detalhe ? `: ${detalhe}` : ''}`)
-    erro.status = response.status
-    erro.trakt = data
-    throw erro
-  }
+  if (!response.ok) throw erroTrakt('Trakt', response, data, texto)
 
   return { data, headers: response.headers }
 }
@@ -78,8 +115,8 @@ async function trocarToken(body) {
     headers: {
       accept: 'application/json',
       'content-type': 'application/json',
-      'user-agent': 'MustWatch/1.0.0 (+https://mustwatch-app.web.app)',
       'trakt-api-version': '2',
+      'user-agent': USER_AGENT,
     },
     body: JSON.stringify(body),
   })
@@ -92,13 +129,7 @@ async function trocarToken(body) {
     data = null
   }
 
-  if (!response.ok) {
-    const detalhe = data?.error_description || data?.error || texto
-    const erro = new Error(`Trakt OAuth ${response.status}${detalhe ? `: ${detalhe}` : ''}`)
-    erro.status = response.status
-    erro.trakt = data
-    throw erro
-  }
+  if (!response.ok) throw erroTrakt('Trakt OAuth', response, data, texto)
 
   return data
 }
@@ -204,7 +235,21 @@ async function obterTokenValido(uid, { forcarRefresh = false } = {}) {
       if (depois && Number(depois.expiresAt || 0) > Date.now() + 60_000 && depois.accessToken) {
         return depois.accessToken
       }
-      await ref.set({ refreshLockToken: null, refreshLockExpiraEm: 0 }, { merge: true })
+      // O refresh token não vale mais: apaga os tokens e marca que precisa reconectar.
+      // Continuar tentando só gera uma sequência de 401, e o Cloudflare do Trakt
+      // costuma bloquear temporariamente quem faz muitas requisições com erro.
+      await ref.set(
+        {
+          accessToken: null,
+          refreshToken: null,
+          expiresAt: 0,
+          precisaReconectar: true,
+          refreshLockToken: null,
+          refreshLockExpiraEm: 0,
+          atualizadoEm: Date.now(),
+        },
+        { merge: true },
+      )
     } else {
       await ref.set({ refreshLockToken: null, refreshLockExpiraEm: 0, atualizadoEm: Date.now() }, { merge: true })
     }
@@ -227,10 +272,15 @@ async function traktFetchAutenticado(uid, path, options = {}) {
     return traktFetch(path, { ...options, token })
   }
 }
+/*
+  Converte a data do Trakt em milissegundos. Sem data válida devolve 0.
+  (Antes devolvia a hora atual — e todo item sem data virava "assistido agora",
+  o que jogava as séries sempre para o topo.)
+*/
 function timestampMs(valor) {
-  if (!valor) return Date.now()
+  if (!valor) return 0
   const ms = Date.parse(valor)
-  return Number.isFinite(ms) ? ms : Date.now()
+  return Number.isFinite(ms) ? ms : 0
 }
 
 function chaveEpisodio(serieId, temporada, episodio) {
@@ -251,7 +301,7 @@ async function listarTodosComToken(uid, endpoint) {
 
     const paginaItens = Array.isArray(resposta.data) ? resposta.data : []
     resultados.push(...paginaItens)
-    const totalPaginas = Number(resposta.headers.get('x-pagination-page-count') || 1)
+    const totalPaginas = Number(resposta.headers?.get('x-pagination-page-count') || 1)
     if (pagina >= totalPaginas || paginaItens.length === 0) break
     pagina += 1
   }
@@ -260,10 +310,10 @@ async function listarTodosComToken(uid, endpoint) {
 }
 
 async function sincronizarHistorico(uid) {
-  const [filmesResposta, seriesResposta] = await Promise.all([
-    listarTodosComToken(uid, '/users/me/watched/movies?extended=full'),
-    listarTodosComToken(uid, '/users/me/watched/shows?extended=progress'),
-  ])
+  // Em sequência (e não em paralelo): se o token precisar ser renovado, só uma
+  // chamada faz o refresh. O refresh token do Trakt só pode ser usado uma vez.
+  const filmesResposta = await listarTodosComToken(uid, '/users/me/watched/movies')
+  const seriesResposta = await listarTodosComToken(uid, '/users/me/watched/shows')
   if (!filmesResposta.conectado || !seriesResposta.conectado) {
     return { conectado: false, filmesImportados: 0, seriesImportadas: 0, episodiosImportados: 0 }
   }
@@ -281,6 +331,12 @@ async function sincronizarHistorico(uid) {
   const episodiosExistentes = new Map(episodiosSnap.docs.map((doc) => [doc.id, doc.data()]))
   const escritas = []
 
+  /*
+    Filmes: todo filme do Trakt recebe/atualiza `ultimaAssistidaEm` (a data real
+    da última vez que foi assistido). É ela que ordena o Continuar Assistindo.
+    Em filmes que já existem, só esse campo é atualizado — pôster, nota pessoal
+    etc. ficam como estão (o batch usa merge).
+  */
   for (const linha of filmes) {
     const tmdbId = Number(linha?.movie?.ids?.tmdb || 0)
     if (!tmdbId) continue
@@ -288,7 +344,17 @@ async function sincronizarHistorico(uid) {
     const chave = `filme:${tmdbId}`
     const docId = encodeURIComponent(chave)
     const quando = timestampMs(linha?.last_watched_at)
-    const existente = historicoExistente.get(docId) || {}
+    const existente = historicoExistente.get(docId)
+
+    if (existente) {
+      if (!quando || Number(existente.ultimaAssistidaEm || 0) === quando) continue
+      escritas.push({
+        ref: historicoRef.doc(docId),
+        data: { ultimaAssistidaEm: quando, atualizadoEm: Date.now() },
+      })
+      continue
+    }
+
     escritas.push({
       ref: historicoRef.doc(docId),
       data: {
@@ -297,10 +363,16 @@ async function sincronizarHistorico(uid) {
         id: tmdbId,
         titulo: linha?.movie?.title || `Filme ${tmdbId}`,
         ano: Number(linha?.movie?.year || 0) || null,
-        imdb: linha?.movie?.ids?.imdb || existente.imdb || null,
+        poster: null,
+        nota: null,
+        genero: null,
+        imdb: linha?.movie?.ids?.imdb || null,
+        visto: 'antes',
+        quando: null,
+        notaUsuario: null,
         origem: 'trakt',
-        ultimaAssistidaEm: quando,
-        adicionado: Number(existente?.adicionado || 0) || quando,
+        ultimaAssistidaEm: quando || null,
+        adicionado: quando || Date.now(),
         atualizadoEm: Date.now(),
       },
     })
@@ -308,7 +380,6 @@ async function sincronizarHistorico(uid) {
 
   let episodiosImportados = 0
   let seriesImportadas = 0
-  const serieDocs = new Set()
 
   for (const linha of series) {
     const serieId = Number(linha?.show?.ids?.tmdb || 0)
@@ -317,8 +388,7 @@ async function sincronizarHistorico(uid) {
     const serieChave = `serie:${serieId}`
     const serieDocId = encodeURIComponent(serieChave)
     const temporadas = Array.isArray(linha?.seasons) ? linha.seasons : []
-    // O watched/shows do Trakt traz o momento mais recente no próprio item da série.
-    // É essa data que deve comandar a ordenação do Continuar Assistindo.
+    // Data mais recente da série: a do próprio item ou a do último episódio
     let ultimoQuando = timestampMs(linha?.last_watched_at)
 
     for (const temporada of temporadas) {
@@ -329,46 +399,61 @@ async function sincronizarHistorico(uid) {
       for (const episodio of episodios) {
         const episodeNumber = Number(episodio?.number || 0)
         if (!episodeNumber) continue
-        const quando = timestampMs(episodio?.last_watched_at || episodio?.watched_at || linha?.last_watched_at)
+        // Em /watched/shows o campo do episódio é `last_watched_at`
+        // (não existe `watched_at` nessa resposta).
+        const quando = timestampMs(episodio?.last_watched_at || episodio?.watched_at) || timestampMs(linha?.last_watched_at)
+        if (!quando) continue
         ultimoQuando = Math.max(ultimoQuando, quando)
+
         const chave = chaveEpisodio(serieId, seasonNumber, episodeNumber)
         const docId = encodeURIComponent(chave)
         const existente = episodiosExistentes.get(docId)
-        const remotoQuando = Number(existente?.quando || 0)
-        if (quando <= remotoQuando) continue
+        // Regrava sempre que a data for diferente: corrige as datas erradas
+        // antigas (que tinham a hora da sincronização e nunca eram trocadas).
+        if (existente && Number(existente.quando || 0) === quando) continue
 
         escritas.push({
           ref: episodiosRef.doc(docId),
-          data: {
-            chave,
-            quando,
-            atualizadoEm: Date.now(),
-          },
+          data: { chave, quando, atualizadoEm: Date.now() },
         })
         episodiosImportados += 1
       }
     }
 
-    if (ultimoQuando) {
-      const existente = historicoExistente.get(serieDocId) || {}
+    if (!ultimoQuando) continue
+    const existente = historicoExistente.get(serieDocId)
+
+    if (existente) {
+      if (Number(existente.ultimaAssistidaEm || 0) === ultimoQuando) continue
       escritas.push({
         ref: historicoRef.doc(serieDocId),
-        data: {
-          chave: serieChave,
-          tipo: 'serie',
-          id: serieId,
-          titulo: linha?.show?.title || existente.titulo || `Série ${serieId}`,
-          ano: Number(linha?.show?.year || existente.ano || 0) || null,
-          imdb: linha?.show?.ids?.imdb || existente.imdb || null,
-          origem: 'trakt',
-          ultimaAssistidaEm: ultimoQuando,
-          adicionado: Number(existente?.adicionado || 0) || ultimoQuando,
-          atualizadoEm: Date.now(),
-        },
+        data: { ultimaAssistidaEm: ultimoQuando, atualizadoEm: Date.now() },
       })
-      serieDocs.add(serieDocId)
-      if (!historicoExistente.has(serieDocId)) seriesImportadas += 1
+      continue
     }
+
+    escritas.push({
+      ref: historicoRef.doc(serieDocId),
+      data: {
+        chave: serieChave,
+        tipo: 'serie',
+        id: serieId,
+        titulo: linha?.show?.title || `Série ${serieId}`,
+        ano: Number(linha?.show?.year || 0) || null,
+        poster: null,
+        nota: null,
+        genero: null,
+        imdb: linha?.show?.ids?.imdb || null,
+        visto: 'antes',
+        quando: null,
+        notaUsuario: null,
+        origem: 'trakt',
+        ultimaAssistidaEm: ultimoQuando,
+        adicionado: ultimoQuando,
+        atualizadoEm: Date.now(),
+      },
+    })
+    seriesImportadas += 1
   }
 
   for (let i = 0; i < escritas.length; i += 400) {
@@ -450,12 +535,13 @@ exports.traktOAuthCallback = onRequest({ ...REGION_OPTIONS, secrets: TRAKT_SECRE
       conectadoEm: Date.now(),
       atualizadoEm: Date.now(),
       ultimaSincronizacao: null,
+      precisaReconectar: false,
     }, { merge: true })
 
     return res.redirect(`${MUST_WATCH_ORIGIN.value()}/ajustes?trakt=connected`)
   } catch (error) {
-    console.error('[Must Watch] Falha no callback do Trakt:', error)
-    return res.redirect(`${MUST_WATCH_ORIGIN.value()}/ajustes?trakt=error&motivo=Falha%20ao%20autorizar`)
+    const motivo = paraHttpsError(error, 'autorizar o Trakt').message
+    return res.redirect(`${MUST_WATCH_ORIGIN.value()}/ajustes?trakt=error&motivo=${encodeURIComponent(motivo)}`)
   }
 })
 
@@ -463,7 +549,9 @@ exports.traktStatus = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, asyn
   const uid = authRequired(request)
   try {
     const integracao = await obterIntegracao(uid)
-    if (!integracao?.refreshToken) return { conectado: false }
+    if (!integracao?.refreshToken) {
+      return { conectado: false, precisaReconectar: Boolean(integracao?.precisaReconectar) }
+    }
 
     const resposta = await traktFetchAutenticado(uid, '/users/settings')
     if (resposta.conectado === false) return { conectado: false }
@@ -474,34 +562,28 @@ exports.traktStatus = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, asyn
       ultimaSincronizacao: atualizada?.ultimaSincronizacao || null,
     }
   } catch (error) {
-    console.error('[Must Watch] Falha ao consultar status do Trakt:', error)
-    if (error?.trakt?.error === 'invalid_grant') {
-      throw new HttpsError('unauthenticated', 'A autorização do Trakt expirou. Conecte a conta novamente.')
-    }
-    throw new HttpsError('internal', 'Não foi possível verificar a conexão com o Trakt.')
+    throw paraHttpsError(error, 'verificar a conexão com o Trakt')
   }
 })
 
-exports.traktSync = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, async (request) => {
+exports.traktSync = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS, timeoutSeconds: 300, memory: '512MiB' }, async (request) => {
   const uid = authRequired(request)
   try {
     return await sincronizarHistorico(uid)
   } catch (error) {
-    console.error('[Must Watch] Falha ao sincronizar Trakt:', error)
-    if (error?.status === 401 || error?.trakt?.error === 'invalid_grant') {
-      throw new HttpsError('unauthenticated', 'A autorização do Trakt expirou. Conecte a conta novamente.')
-    }
-    if (error?.status === 403) {
-      throw new HttpsError('failed-precondition', 'O Trakt bloqueou a requisição (HTTP 403). A autenticação está válida, mas a API não aceitou a chamada.')
-    }
-    throw new HttpsError('internal', 'Não foi possível sincronizar o histórico do Trakt.')
+    throw paraHttpsError(error, 'sincronizar o histórico do Trakt')
   }
 })
 
 exports.traktSetWatched = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, async (request) => {
   const uid = authRequired(request)
   const data = request.data || {}
-  const token = await obterTokenValido(uid)
+  let token
+  try {
+    token = await obterTokenValido(uid)
+  } catch (error) {
+    throw paraHttpsError(error, 'atualizar o histórico no Trakt')
+  }
   if (!token) return { conectado: false }
 
   const visto = Boolean(data.visto)
@@ -529,6 +611,23 @@ exports.traktSetWatched = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, 
         }],
       }],
     }
+  } else if (data.tipo === 'episodios' && Number(data.tmdbId) && Number(data.temporada) && Array.isArray(data.episodios) && data.episodios.length) {
+    const numeros = data.episodios.map((numero) => Number(numero)).filter(Boolean)
+    if (!numeros.length) {
+      throw new HttpsError('invalid-argument', 'Nenhum episódio válido foi informado.')
+    }
+    body = {
+      shows: [{
+        ids: { tmdb: Number(data.tmdbId) },
+        seasons: [{
+          number: Number(data.temporada),
+          episodes: numeros.map((numero) => ({
+            number: numero,
+            ...(visto ? { watched_at: quando } : {}),
+          })),
+        }],
+      }],
+    }
   } else {
     throw new HttpsError('invalid-argument', 'Dados insuficientes para sincronizar esse item com o Trakt.')
   }
@@ -539,14 +638,7 @@ exports.traktSetWatched = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, 
     await traktFetchAutenticado(uid, endpoint, { method: 'POST', body })
     return { conectado: true }
   } catch (error) {
-    console.error('[Must Watch] Falha ao atualizar histórico no Trakt:', error)
-    if (error?.status === 401 || error?.trakt?.error === 'invalid_grant') {
-      throw new HttpsError('unauthenticated', 'A autorização do Trakt expirou. Conecte a conta novamente.')
-    }
-    if (error?.status === 403) {
-      throw new HttpsError('failed-precondition', 'O Trakt bloqueou a requisição (HTTP 403). A autenticação está válida, mas a API não aceitou a chamada.')
-    }
-    throw new HttpsError('internal', 'Não foi possível atualizar o histórico no Trakt.')
+    throw paraHttpsError(error, 'atualizar o histórico no Trakt')
   }
 })
 

@@ -3,6 +3,12 @@ import { defineStore } from 'pinia'
 import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { entradaDe } from '@/utils/midia'
+import {
+  firebaseConfigurado,
+  obterUsuarioFirebase,
+  carregarListasFirebase,
+  salvarListasFirebase,
+} from '@/services/firebase'
 
 const novoId = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 
@@ -10,6 +16,85 @@ export const useListasStore = defineStore('listas', () => {
   const queroVer = useLocalStorage('mustwatch:quero-ver', [])
   /* cada lista: { id, nome, criada, itens: [entradas] } */
   const listas = useLocalStorage('mustwatch:listas', [])
+  // Guarda qual identidade Firebase é dona do estado local. Isso evita que
+  // listas de uma conta sejam migradas para outra ao trocar de conta.
+  const uidAssociado = useLocalStorage('mustwatch:listas-uid', '')
+
+  let firebaseUid = null
+  let firebaseInicializado = false
+  let inicializando = null
+  let filaPersistencia = Promise.resolve()
+
+  function snapshotLocal() {
+    return {
+      queroVer: queroVer.value.map((item) => ({ ...item })),
+      listas: listas.value.map((lista) => ({
+        ...lista,
+        itens: Array.isArray(lista.itens) ? lista.itens.map((item) => ({ ...item })) : [],
+      })),
+    }
+  }
+
+  function enfileirarPersistencia() {
+    if (!firebaseConfigurado || !firebaseUid || !firebaseInicializado) return
+
+    const snapshot = snapshotLocal()
+    filaPersistencia = filaPersistencia
+      .catch(() => {})
+      .then(() => salvarListasFirebase(firebaseUid, snapshot.queroVer, snapshot.listas))
+      .catch((erro) => {
+        console.error('[Must Watch] Falha ao sincronizar listas no Firestore:', erro)
+      })
+  }
+
+  async function inicializarFirebase(forcar = false) {
+    if (forcar) {
+      firebaseUid = null
+      firebaseInicializado = false
+      inicializando = null
+    }
+    if (firebaseInicializado) return
+    if (inicializando) return inicializando
+
+    inicializando = (async () => {
+      if (!firebaseConfigurado) {
+        firebaseInicializado = true
+        return
+      }
+
+      try {
+        const usuario = await obterUsuarioFirebase()
+        const uid = usuario?.uid || null
+        if (!uid) return
+        firebaseUid = uid
+
+        const remoto = await carregarListasFirebase(uid)
+        const mudouDeConta = Boolean(uidAssociado.value && uidAssociado.value !== uid)
+
+        if (remoto.existe) {
+          queroVer.value = remoto.queroVer
+          listas.value = remoto.listas
+        } else if (mudouDeConta) {
+          // Ao entrar em outra conta sem dados remotos, começa limpa em vez de
+          // copiar o conteúdo que pertencia à conta anterior.
+          queroVer.value = []
+          listas.value = []
+        } else {
+          // Primeira sincronização: mantém o que já existia no localStorage e
+          // transforma isso em dados da conta atual.
+          await salvarListasFirebase(uid, queroVer.value, listas.value)
+        }
+
+        uidAssociado.value = uid
+      } catch (erro) {
+        console.error('[Must Watch] Falha ao sincronizar listas com o Firebase:', erro)
+      } finally {
+        firebaseInicializado = true
+      }
+    })()
+
+    await inicializando
+  }
 
   /* ── Quero ver ── */
   const chavesQueroVer = computed(() => new Set(queroVer.value.map((i) => i.chave)))
@@ -19,13 +104,16 @@ export const useListasStore = defineStore('listas', () => {
   function alternarQueroVer(midia) {
     if (estaEmQueroVer(midia.chave)) {
       queroVer.value = queroVer.value.filter((i) => i.chave !== midia.chave)
+      enfileirarPersistencia()
       return false
     }
     queroVer.value = [entradaDe(midia), ...queroVer.value]
+    enfileirarPersistencia()
     return true
   }
   function removerDeQueroVer(chave) {
     queroVer.value = queroVer.value.filter((i) => i.chave !== chave)
+    enfileirarPersistencia()
   }
 
   /* ── listas personalizadas ── */
@@ -46,6 +134,7 @@ export const useListasStore = defineStore('listas', () => {
     if (nomeExiste(limpo)) return { erro: 'Você já tem uma lista com esse nome.' }
     const lista = { id: novoId(), nome: limpo, criada: Date.now(), itens: [] }
     listas.value = [lista, ...listas.value]
+    enfileirarPersistencia()
     return { lista }
   }
   function renomearLista(id, nome) {
@@ -53,10 +142,12 @@ export const useListasStore = defineStore('listas', () => {
     if (!limpo) return { erro: 'Escreva um nome para a lista.' }
     if (nomeExiste(limpo, id)) return { erro: 'Você já tem uma lista com esse nome.' }
     listas.value = listas.value.map((l) => (l.id === id ? { ...l, nome: limpo } : l))
+    enfileirarPersistencia()
     return {}
   }
   function excluirLista(id) {
     listas.value = listas.value.filter((l) => l.id !== id)
+    enfileirarPersistencia()
   }
 
   const estaNaLista = (id, chave) => Boolean(listaPorId(id)?.itens.some((i) => i.chave === chave))
@@ -71,12 +162,14 @@ export const useListasStore = defineStore('listas', () => {
         : [entradaDe(midia), ...l.itens]
       return { ...l, itens }
     })
+    enfileirarPersistencia()
     return !dentro
   }
   function removerDaLista(id, chave) {
     listas.value = listas.value.map((l) =>
       l.id === id ? { ...l, itens: l.itens.filter((i) => i.chave !== chave) } : l,
     )
+    enfileirarPersistencia()
   }
 
   /* chaves que estão em pelo menos uma lista criada (para acender o ícone de lista) */
@@ -100,6 +193,7 @@ export const useListasStore = defineStore('listas', () => {
     if (estaEmQueroVer(midia.chave)) queroVer.value = queroVer.value.map(completar)
     if (estaEmAlgumaLista(midia.chave))
       listas.value = listas.value.map((l) => ({ ...l, itens: l.itens.map(completar) }))
+    enfileirarPersistencia()
   }
 
   return {
@@ -118,5 +212,11 @@ export const useListasStore = defineStore('listas', () => {
     removerDaLista,
     estaEmAlgumaLista,
     atualizarComDetalhes,
+    inicializarFirebase,
+    resetarSessaoFirebase: () => {
+      firebaseUid = null
+      firebaseInicializado = false
+      inicializando = null
+    },
   }
 })

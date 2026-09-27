@@ -9,7 +9,8 @@ import {
 } from '@/services/trakt'
 import { useHistoricoStore } from '@/stores/historico'
 
-const CACHE_MINIMO_MS = 15 * 60 * 1000
+// Intervalo mínimo entre sincronizações automáticas (o botão "Sincronizar" ignora isso)
+const CACHE_MINIMO_MS = 5 * 60 * 1000
 
 export const useTraktStore = defineStore('trakt', () => {
   const cache = useLocalStorage('mustwatch:trakt', {
@@ -23,12 +24,19 @@ export const useTraktStore = defineStore('trakt', () => {
   function eReautorizacao(e) {
     const code = String(e?.code || '').toUpperCase()
     const mensagem = String(e?.message || '').toLowerCase()
+    // Só estes casos significam "a conta precisa ser conectada de novo".
+    // Bloqueio temporário, limite de requisições ou Trakt fora do ar NÃO desconectam.
     return code.includes('UNAUTHENTICATED') || code === '401' || mensagem.includes('autorização do trakt expirou')
   }
 
   async function atualizarStatus() {
     try {
       const resultado = await statusTrakt()
+      if (resultado?.precisaReconectar) {
+        erro.value = 'A autorização do Trakt expirou. Conecte a conta novamente.'
+      } else if (resultado?.conectado) {
+        erro.value = ''
+      }
       cache.value = {
         ...cache.value,
         conectado: Boolean(resultado?.conectado),

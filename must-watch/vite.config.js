@@ -10,13 +10,22 @@ export default defineConfig(({ command }) => {
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
+      // A inscrição é controlada pelo src/main.js para podermos
+      // checar atualizações também quando o PWA volta ao primeiro plano.
       injectRegister: false,
       workbox: {
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
+        // Nunca deixe o Service Worker tratar URLs reservadas do Firebase,
+        // especialmente /__/auth/handler usado pelo login Google por redirect.
+        navigateFallbackDenylist: [/^\/__\//],
       },
       manifest: {
+        // id, start_url e scope explícitos: o Chrome usa isso para reconhecer o app
+        id: '/',
+        start_url: '/',
+        scope: '/',
         name: 'Must Watch',
         short_name: 'Must Watch',
         description: 'Filmes e séries para você não deixar de ver.',
@@ -28,7 +37,9 @@ export default defineConfig(({ command }) => {
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          // O ícone "maskable" apontava para um arquivo que não existe na pasta public
+          // (icon-maskable.png). Um ícone quebrado no manifesto pode impedir o
+          // Chrome de oferecer a instalação.
         ],
       },
     }),

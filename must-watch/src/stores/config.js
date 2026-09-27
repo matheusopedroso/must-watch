@@ -1,6 +1,13 @@
 /* Configurações do app: agenda da semana e filtros da Sessão do dia */
 import { defineStore } from 'pinia'
+import { watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
+import {
+  firebaseConfigurado,
+  obterUsuarioFirebase,
+  carregarConfigFirebase,
+  salvarConfigFirebase,
+} from '@/services/firebase'
 
 /* Gêneros de FILME do TMDB (séries usam uma lista um pouco diferente — fica para depois) */
 export const CATALOGO_GENEROS = [
@@ -43,6 +50,8 @@ export const FILTROS_PADRAO = {
   streamingSelecionados: [],
 }
 
+const copiar = (valor) => JSON.parse(JSON.stringify(valor))
+
 export const useConfigStore = defineStore('config', () => {
   // useLocalStorage lê e grava sozinho: mudou o valor, já está salvo
   const agenda = useLocalStorage(
@@ -51,18 +60,118 @@ export const useConfigStore = defineStore('config', () => {
   )
   const filtros = useLocalStorage(
     'mustwatch:filtros',
-    { ...FILTROS_PADRAO },
+    { ...FILTROS_PADRAO, streamingSelecionados: [] },
     { mergeDefaults: true },
   )
+  const uidAssociado = useLocalStorage('mustwatch:config-uid', '')
+
+  let firebaseUid = null
+  let firebaseInicializado = false
+  let inicializando = null
+  let sincronizandoRemoto = false
+  let filaPersistencia = Promise.resolve()
+
+  function snapshotLocal() {
+    return {
+      agenda: copiar(agenda.value),
+      filtros: copiar(filtros.value),
+    }
+  }
+
+  function persistirAtual() {
+    if (!firebaseConfigurado || !firebaseUid || !firebaseInicializado || sincronizandoRemoto) return
+
+    const snapshot = snapshotLocal()
+    filaPersistencia = filaPersistencia
+      .catch(() => {})
+      .then(() => salvarConfigFirebase(firebaseUid, snapshot))
+      .catch((erro) => {
+        console.error('[Must Watch] Falha ao sincronizar configurações no Firestore:', erro)
+      })
+  }
+
+  watch([agenda, filtros], persistirAtual, { deep: true })
+
+  async function inicializarFirebase(forcar = false) {
+    if (forcar) {
+      firebaseUid = null
+      firebaseInicializado = false
+      inicializando = null
+    }
+    if (firebaseInicializado) return
+    if (inicializando) return inicializando
+
+    inicializando = (async () => {
+      if (!firebaseConfigurado) {
+        firebaseInicializado = true
+        return
+      }
+
+      try {
+        const usuario = await obterUsuarioFirebase()
+        const uid = usuario?.uid || null
+        if (!uid) return
+        firebaseUid = uid
+
+        const remoto = await carregarConfigFirebase(uid)
+        const mudouDeConta = Boolean(uidAssociado.value && uidAssociado.value !== uid)
+
+        if (remoto) {
+          sincronizandoRemoto = true
+          agenda.value = Array.isArray(remoto.agenda) && remoto.agenda.length
+            ? remoto.agenda
+            : AGENDA_PADRAO.map((a) => ({ ...a }))
+          filtros.value = {
+            ...FILTROS_PADRAO,
+            ...(remoto.filtros && typeof remoto.filtros === 'object' ? remoto.filtros : {}),
+            streamingSelecionados: Array.isArray(remoto.filtros?.streamingSelecionados)
+              ? remoto.filtros.streamingSelecionados
+              : [],
+          }
+          sincronizandoRemoto = false
+        } else if (mudouDeConta) {
+          sincronizandoRemoto = true
+          agenda.value = AGENDA_PADRAO.map((a) => ({ ...a }))
+          filtros.value = { ...FILTROS_PADRAO, streamingSelecionados: [] }
+          sincronizandoRemoto = false
+        } else {
+          // Primeira sincronização: mantém os ajustes que já estavam no
+          // localStorage e grava essa configuração na conta atual.
+          await salvarConfigFirebase(uid, snapshotLocal())
+        }
+
+        uidAssociado.value = uid
+      } catch (erro) {
+        sincronizandoRemoto = false
+        console.error('[Must Watch] Falha ao sincronizar configurações com o Firebase:', erro)
+      } finally {
+        firebaseInicializado = true
+      }
+    })()
+
+    await inicializando
+  }
 
   function definirGeneroDoDia(indiceDia, generoId) {
     const genero = CATALOGO_GENEROS.find((g) => g.id === generoId)
     if (!genero) return
     agenda.value[indiceDia] = { ...agenda.value[indiceDia], genero: genero.id, nome: genero.nome }
   }
+
   function restaurarAgenda() {
     agenda.value = AGENDA_PADRAO.map((a) => ({ ...a }))
   }
 
-  return { agenda, filtros, definirGeneroDoDia, restaurarAgenda }
+  return {
+    agenda,
+    filtros,
+    definirGeneroDoDia,
+    restaurarAgenda,
+    inicializarFirebase,
+    resetarSessaoFirebase: () => {
+      firebaseUid = null
+      firebaseInicializado = false
+      inicializando = null
+    },
+  }
 })

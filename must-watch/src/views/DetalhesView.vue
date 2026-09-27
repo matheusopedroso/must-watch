@@ -29,6 +29,7 @@ const temporadaSelecionada = ref(null)
 const episodios = ref([])
 const carregandoEpisodios = ref(false)
 const erroEpisodios = ref(false)
+const processandoTemporada = ref(false)
 const episodioAlvo = ref(null)
 
 const tipo = computed(() => String(route.params.tipo || ''))
@@ -143,6 +144,13 @@ const episodiosVistos = computed(() =>
   ).length,
 )
 
+const temporadaTodosVistos = computed(() =>
+  episodios.value.length > 0 &&
+  episodios.value.every((episodio) =>
+    historico.episodioVisto(chave.value, temporadaSelecionada.value, episodio.numero),
+  ),
+)
+
 async function carregarEpisodios() {
   if (midia.value?.tipo !== 'serie' || !midia.value?.id || !temporadaSelecionada.value) return
 
@@ -179,8 +187,27 @@ function alternarEpisodio(episodio) {
     midia.value.chave,
     temporadaSelecionada.value,
     episodio.numero,
+    midia.value,
   )
   ui.avisar(marcado ? `Episódio ${episodio.numero} marcado como visto ✓` : `Episódio ${episodio.numero} desmarcado`)
+}
+
+async function alternarTodosEpisodios() {
+  if (!midia.value?.chave || !temporadaSelecionada.value || !episodios.value.length || processandoTemporada.value) return
+  processandoTemporada.value = true
+  try {
+    const marcar = !temporadaTodosVistos.value
+    await historico.alternarTemporada(
+      midia.value.chave,
+      temporadaSelecionada.value,
+      episodios.value,
+      midia.value,
+      temporadaTodosVistos.value,
+    )
+    ui.avisar(marcar ? `Temporada marcada como vista ✓` : `Temporada desmarcada`)
+  } finally {
+    processandoTemporada.value = false
+  }
 }
 
 function formatarDataEpisodio(data) {
@@ -400,9 +427,19 @@ function confirmarNota(notaUsuario) {
                   <div class="section-kicker">Episódios</div>
                   <h2>{{ temporadaAtual?.nome || `Temporada ${temporadaSelecionada}` }}</h2>
                 </div>
-                <span v-if="temporadaAtual && episodios.length" class="progresso-episodios">
-                  {{ episodiosVistos }}/{{ episodios.length }} vistos
-                </span>
+                <div v-if="temporadaAtual && episodios.length" class="episodios-cabecalho-acoes">
+                  <span class="progresso-episodios">
+                    {{ episodiosVistos }}/{{ episodios.length }} vistos
+                  </span>
+                  <button
+                    class="temporada-marcar-todos"
+                    type="button"
+                    :disabled="processandoTemporada"
+                    @click="alternarTodosEpisodios"
+                  >
+                    {{ processandoTemporada ? 'Salvando…' : temporadaTodosVistos ? 'Desmarcar temporada' : 'Marcar temporada como vista' }}
+                  </button>
+                </div>
               </div>
 
               <div v-if="temporadas.length" class="temporadas-trilho" aria-label="Temporadas">
@@ -860,6 +897,34 @@ h1 {
   text-transform: uppercase;
   white-space: nowrap;
 }
+.episodios-cabecalho-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.temporada-marcar-todos {
+  border: 1px solid rgba(111, 168, 160, 0.38);
+  border-radius: 999px;
+  background: rgba(111, 168, 160, 0.06);
+  color: var(--teal);
+  padding: 8px 12px;
+  font-family: var(--ui);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.temporada-marcar-todos:hover:not(:disabled) {
+  background: rgba(111, 168, 160, 0.12);
+  border-color: var(--teal);
+}
+.temporada-marcar-todos:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
 .temporadas-trilho {
   display: flex;
   gap: 8px;
@@ -1146,7 +1211,8 @@ h1 {
   .tags { justify-content: flex-start; }
   .acoes-secundarias { justify-content: flex-start; }
   .acoes-secundarias .btn-ouro { text-align: center; }
-  .episodios-cabecalho { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .episodios-cabecalho { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .episodios-cabecalho-acoes { justify-content: flex-start; width: 100%; }
   .episodio-item { grid-template-columns: 1fr; gap: 0; }
   .episodio-capa { min-height: 170px; }
   .episodio-capa img, .episodio-capa-vazia { min-height: 170px; }

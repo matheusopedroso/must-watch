@@ -2,6 +2,8 @@
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import { useConfigStore, CATALOGO_GENEROS } from '@/stores/config'
 import TraktIntegracao from '@/components/TraktIntegracao.vue'
+import ContaGoogle from '@/components/ContaGoogle.vue'
+import InstalarApp from '@/components/InstalarApp.vue'
 
 const config = useConfigStore()
 const NOMES_DIA = {
@@ -19,6 +21,9 @@ const NOMES_DIA = {
   <CabecalhoTela titulo="Ajustes" subtitulo="ajuste como os títulos são sorteados" />
 
   <div class="cfg">
+    <InstalarApp />
+    <ContaGoogle />
+
     <section class="cfg-card">
       <div class="cfg-row">
         <div>

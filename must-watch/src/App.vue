@@ -1,5 +1,6 @@
 <script setup>
 import { defineAsyncComponent, onMounted } from 'vue'
+import { useEventListener } from '@vueuse/core'
 import { RouterView, useRoute } from 'vue-router'
 import TabBar from '@/components/TabBar.vue'
 import AvisoToast from '@/components/AvisoToast.vue'
@@ -12,7 +13,9 @@ const trakt = useTraktStore()
 
 onMounted(() => {
   const iniciar = async () => {
-    if (!trakt.conectado) return
+    // Sempre pergunta ao servidor (o Firestore é a fonte de verdade), mesmo que
+    // o aparelho ache que está desconectado. Antes, se o cache local marcasse
+    // "desconectado" uma vez, o app nunca mais conferia e a conexão sumia de vez.
     const conectado = await trakt.atualizarStatus()
     if (conectado) void trakt.sincronizar({ silencioso: true })
   }
@@ -21,6 +24,15 @@ onMounted(() => {
     window.requestIdleCallback(iniciar, { timeout: 2500 })
   } else {
     window.setTimeout(iniciar, 1500)
+  }
+})
+
+// No celular o app fica aberto em segundo plano por dias, e o onMounted acima só
+// roda uma vez. Ao voltar para o app, busca o que foi assistido em outros lugares
+// (Stremio etc.). O intervalo mínimo entre sincronizações fica na store do Trakt.
+useEventListener(document, 'visibilitychange', () => {
+  if (document.visibilityState === 'visible' && trakt.conectado) {
+    void trakt.sincronizar({ silencioso: true })
   }
 })
 

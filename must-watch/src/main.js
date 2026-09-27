@@ -2,10 +2,60 @@ import './assets/main.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
+import { registerSW } from 'virtual:pwa-register'
 
 import App from './App.vue'
 import router from './router'
 import { useHistoricoStore } from './stores/historico'
+import { useListasStore } from './stores/listas'
+import { useConfigStore } from './stores/config'
+import { useContaStore } from './stores/conta'
+// Importado cedo: o aviso de "pode instalar" do navegador pode chegar antes da tela montar
+import './stores/instalacao'
+import { inicializarAutenticacao } from './services/firebase'
+
+// O PWA precisa verificar explicitamente por novas versões.
+// Sem isso, um Service Worker antigo pode continuar entregando o build
+// anterior no celular mesmo depois de um novo deploy.
+registerSW({
+  immediate: true,
+  onRegisteredSW(swUrl, registration) {
+    if (!registration) return
+
+    const verificarAtualizacao = async () => {
+      if (registration.installing || !navigator.onLine) return
+
+      try {
+        const resposta = await fetch(swUrl, {
+          cache: 'no-store',
+          headers: {
+            'cache-control': 'no-cache',
+          },
+        })
+
+        if (resposta.status === 200) {
+          await registration.update()
+        }
+      } catch {
+        // Sem rede, o app continua usando o cache offline normalmente.
+      }
+    }
+
+    // Faz uma checagem rápida após abrir o app.
+    window.setTimeout(verificarAtualizacao, 1000)
+
+    // Ao voltar para o app no celular, verifica imediatamente se existe um deploy novo.
+    const aoVoltar = () => {
+      if (document.visibilityState === 'visible') verificarAtualizacao()
+    }
+
+    window.addEventListener('focus', verificarAtualizacao)
+    document.addEventListener('visibilitychange', aoVoltar)
+
+    // Mantém uma checagem periódica para sessões longas.
+    window.setInterval(verificarAtualizacao, 15 * 60 * 1000)
+  },
+})
 
 const app = createApp(App)
 const pinia = createPinia()
@@ -17,10 +67,23 @@ app.use(router)
 // para depois da primeira renderização, evitando que Auth/Firestore concorram
 // com os recursos críticos da tela inicial.
 const historico = useHistoricoStore(pinia)
+const listas = useListasStore(pinia)
+const config = useConfigStore(pinia)
+const conta = useContaStore(pinia)
 app.mount('#app')
 
-const iniciarFirebase = () => {
-  void historico.inicializarFirebase()
+const iniciarFirebase = async () => {
+  try {
+    await inicializarAutenticacao()
+    await conta.atualizar()
+    await Promise.all([
+      historico.inicializarFirebase(),
+      listas.inicializarFirebase(),
+      config.inicializarFirebase(),
+    ])
+  } catch (erro) {
+    console.error('[Must Watch] Falha ao inicializar autenticação:', erro)
+  }
 }
 
 if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
