@@ -137,7 +137,8 @@ function decidir() {
 <style scoped>
 .home {
   width: min(1072px, calc(100% - 32px));
-margin: 0 auto;
+  margin: 0 auto;
+  padding-block: 32px;
 }
 .controle {
   display: flex;

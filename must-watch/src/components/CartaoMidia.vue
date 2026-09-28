@@ -1,5 +1,6 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { useIntersectionObserver } from '@vueuse/core'
 import BotaoQueroVer from './BotaoQueroVer.vue'
 import BotaoLista from './BotaoLista.vue'
 import BotaoVisto from './BotaoVisto.vue'
@@ -9,6 +10,20 @@ import { useUiStore } from '@/stores/ui'
 const props = defineProps({ midia: { type: Object, required: true } })
 const ui = useUiStore()
 
+// Só define o src quando o cartão realmente chega à viewport.
+// Isso evita que dezenas de pôsteres abaixo da dobra sejam baixados durante a abertura da tela.
+const cartao = ref(null)
+const imagemCarregada = ref(false)
+
+useIntersectionObserver(
+  cartao,
+  ([entrada]) => {
+    if (!entrada?.isIntersecting) return
+    imagemCarregada.value = true
+  },
+  { rootMargin: '0px' },
+)
+
 // nota só aparece com votos suficientes para significar alguma coisa
 const nota = computed(() =>
   props.midia.nota && props.midia.votos >= 20 ? props.midia.nota.toFixed(1) : null,
@@ -16,12 +31,12 @@ const nota = computed(() =>
 </script>
 
 <template>
-  <article class="cartao" @click="ui.abrirDetalhes(midia)">
+  <article ref="cartao" class="cartao" @click="ui.abrirDetalhes(midia)">
     <div class="poster-wrap">
       <img
         v-if="midia.poster"
         class="poster"
-        :src="imagem(midia.poster)"
+        :src="imagemCarregada ? imagem(midia.poster) : undefined"
         :alt="`Pôster de ${midia.titulo}`"
         loading="lazy"
       />
