@@ -9,6 +9,7 @@ import FaixaDupla from './FaixaDupla.vue'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import {
   useSessaoStore,
+  FILTROS_RAPIDOS,
   ANO_INICIAL,
   CLASSIFICACOES_ETARIAS,
   classificacoesValidas,
@@ -27,6 +28,7 @@ const abertos = ref(new Set())
 
 
 const SECOES = [
+  { id: 'rapido', titulo: 'Estilo de descoberta' },
   { id: 'ano', titulo: 'Ano de lançamento' },
   { id: 'nota', titulo: 'Nota' },
   { id: 'genero', titulo: 'Gênero' },
@@ -43,6 +45,7 @@ function alternarSecao(id) {
 /* texto que aparece ao lado do título de cada seção, mesmo fechada */
 function resumo(id) {
   const r = rascunho.value
+  if (id === 'rapido') return sessao.filtroRapido === 'sugestao' ? 'Sugestão' : FILTROS_RAPIDOS.find((f) => f.id === sessao.filtroRapido)?.rotulo || 'Sugestão'
   if (id === 'ano') return r.anoMin > ANO_INICIAL || r.anoMax < anoAtual ? `${r.anoMin} – ${r.anoMax}` : 'Qualquer'
   if (id === 'nota') return r.notaMin > 0 || r.notaMax < 10 ? `${formatarNota(r.notaMin)} – ${formatarNota(r.notaMax)}` : 'Qualquer'
   if (id === 'genero') {
@@ -112,6 +115,23 @@ watch(
         </button>
 
         <div v-show="abertos.has(s.id)" class="fs-corpo">
+          <!-- ESTILO DE DESCOBERTA -->
+          <template v-if="s.id === 'rapido'">
+            <div class="opcoes">
+              <button
+                v-for="f in FILTROS_RAPIDOS"
+                :key="f.id"
+                class="opcao"
+                :class="{ marcada: sessao.filtroRapido === f.id }"
+                :aria-pressed="sessao.filtroRapido === f.id"
+                @click="sessao.filtroRapido = f.id"
+              >
+                {{ f.rotulo }}
+              </button>
+            </div>
+            <p class="ajuda">Escolha como os títulos devem ser priorizados. A opção Sugestão não força nenhum gênero.</p>
+          </template>
+
           <!-- ANO -->
           <template v-if="s.id === 'ano'">
             <div class="valores">

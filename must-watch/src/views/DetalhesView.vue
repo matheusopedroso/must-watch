@@ -1211,12 +1211,13 @@ watch(chave, () => (creditosAbertos.value = new Set()))
   padding-bottom: 32px;
 }
 .barra-flutuante {
-  position: sticky;
+  position: fixed;
   top: 14px;
+  left: 50%;
   z-index: 40;
   width: min(1180px, calc(100% - 24px));
   height: 58px;
-  margin: 14px auto -72px;
+  margin: 0;
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr) 42px;
   align-items: center;
@@ -1228,6 +1229,21 @@ watch(chave, () => (creditosAbertos.value = new Set()))
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(244, 237, 224, 0.06);
+  transform: translate(-50%, -92px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.24s ease, opacity 0.18s ease;
+}
+:global(body[data-detalhes-scroll='down']) .barra-flutuante {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+:global(body[data-detalhes-scroll='up']) .barra-flutuante,
+:global(body[data-detalhes-scroll='top']) .barra-flutuante {
+  transform: translate(-50%, -92px);
+  opacity: 0;
+  pointer-events: none;
 }
 .barra-btn {
   width: 42px;
@@ -2096,7 +2112,7 @@ h1 {
 body.modal-aberto { overflow: hidden; }
 
 @media (max-width: 760px) {
-  .barra-flutuante { margin-bottom: -72px; }
+  .barra-flutuante { margin: 0; }
   .hero { min-height: auto; padding: 98px 16px 34px; }
   .hero-inner { grid-template-columns: 1fr; gap: 20px; align-items: center; }
   .poster-wrap { width: min(190px, 54vw); margin: 0 auto; }

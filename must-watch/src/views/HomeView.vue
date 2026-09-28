@@ -1,0 +1,315 @@
+<script setup>
+import { computed, onMounted, ref, watch } from 'vue'
+import GradeMidias from '@/components/GradeMidias.vue'
+import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
+import ModalStreamings from '@/components/ModalStreamings.vue'
+import BotaoStreamings from '@/components/BotaoStreamings.vue'
+import ModalFiltros from '@/components/ModalFiltros.vue'
+import { useSessaoStore, FILTROS_CONTEUDO } from '@/stores/sessao'
+import { useConfigStore } from '@/stores/config'
+import { useUiStore } from '@/stores/ui'
+import { useContaStore } from '@/stores/conta'
+import { temChave } from '@/services/tmdb'
+
+const sessao = useSessaoStore()
+const config = useConfigStore()
+const ui = useUiStore()
+const conta = useContaStore()
+
+const streamingsAberto = ref(false)
+const filtrosAberto = ref(false)
+const destaque = ref(null)
+
+const filtrosAtivos = computed(() => {
+  const extras = sessao.extrasAtivos
+  const rapido = sessao.filtroRapido !== 'sugestao' ? 1 : 0
+  return extras + rapido
+})
+
+function atualizarModo() {
+  sessao.definirModo('home')
+  if (temChave()) sessao.garantirSorteio()
+}
+
+watch(
+  () => [
+    sessao.tipoConteudo,
+    sessao.filtroRapido,
+    JSON.stringify(config.filtros),
+    JSON.stringify(sessao.filtrosExtras),
+  ],
+  () => {
+    if (sessao.modo === 'home') sessao.garantirSorteio()
+  },
+)
+
+onMounted(atualizarModo)
+
+function decidir() {
+  if (sessao.estado !== 'pronto' || !sessao.midias.length || destaque.value) return
+  const escolhido = sessao.midias[Math.floor(Math.random() * sessao.midias.length)]
+  destaque.value = escolhido.chave
+  window.setTimeout(() => {
+    destaque.value = null
+    ui.abrirDetalhes(escolhido)
+  }, 450)
+}
+</script>
+
+<template>
+  <div class="home">
+    <ContinuarAssistindo v-if="conta.conectadoGoogle" />
+
+    <section class="controle" aria-label="Filtros de descoberta">
+      <nav class="tipos" aria-label="Tipo de conteúdo">
+        <button
+          v-for="tipo in FILTROS_CONTEUDO"
+          :key="tipo.id"
+          class="tipo"
+          :class="{ ativo: sessao.tipoConteudo === tipo.id }"
+          :aria-pressed="sessao.tipoConteudo === tipo.id"
+          @click="sessao.tipoConteudo = tipo.id"
+        >
+          {{ tipo.rotulo === 'TODOS' ? 'Todos' : tipo.rotulo }}
+        </button>
+      </nav>
+
+      <div class="acoes">
+        <BotaoStreamings @abrir="streamingsAberto = true" />
+        <button
+          class="filtros"
+          :class="{ ativo: filtrosAtivos }"
+          :aria-label="filtrosAtivos ? `Filtros: ${filtrosAtivos} aplicados` : 'Filtros'"
+          @click="filtrosAberto = true"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+          <span>Filtros</span>
+          <b v-if="filtrosAtivos">{{ filtrosAtivos }}</b>
+        </button>
+      </div>
+    </section>
+
+    <section class="escolhas">
+      <header class="secao-cabecalho">
+        <div>
+          <p class="eyebrow">Para assistir agora</p>
+          <h1>Escolhas para você</h1>
+        </div>
+        <span v-if="sessao.estado === 'pronto'" class="contador">4 títulos</span>
+      </header>
+
+      <div v-if="!temChave()" class="estado">
+        <h2>Falta a chave da API</h2>
+        <p>Crie o arquivo <code>.env.local</code> com a sua <code>VITE_TMDB_KEY</code> e reinicie o <code>npm run dev</code>.</p>
+      </div>
+      <div v-else-if="sessao.estado === 'erro'" class="estado">
+        <h2>Não deu para carregar</h2>
+        <p>Não encontramos títulos suficientes com os filtros atuais. Tente remover algum filtro e sortear novamente.</p>
+      </div>
+      <GradeMidias
+        v-else
+        :midias="sessao.midias"
+        :esqueletos="sessao.estado === 'carregando' ? 4 : 0"
+        :destaque="destaque"
+      />
+
+      <div class="acoes-sorteio">
+        <button class="sortear" :disabled="sessao.estado === 'carregando'" @click="sessao.sortear()">
+          <span aria-hidden="true">🎲</span>
+          Sortear novamente
+        </button>
+        <button class="decidir" :disabled="sessao.estado !== 'pronto' || Boolean(destaque)" @click="decidir">
+          <span aria-hidden="true">✦</span>
+          Decide por mim
+        </button>
+      </div>
+    </section>
+
+    <p class="credito">
+      Dados de <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>
+    </p>
+  </div>
+
+  <ModalStreamings :aberto="streamingsAberto" @fechar="streamingsAberto = false" />
+  <ModalFiltros :aberto="filtrosAberto" @fechar="filtrosAberto = false" />
+</template>
+
+<style scoped>
+.home {
+  width: min(1072px, calc(100% - 32px));
+  margin: 0 auto;
+}
+.controle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 10px;
+  border: 1px solid rgba(244, 237, 224, 0.1);
+  border-radius: 18px;
+  background: rgba(31, 24, 16, 0.68);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.tipos {
+  display: flex;
+  gap: 4px;
+}
+.tipo,
+.filtros,
+.sortear,
+.decidir {
+  border: 0;
+  font-family: var(--ui);
+  cursor: pointer;
+}
+.tipo {
+  padding: 10px 15px;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.tipo.ativo {
+  background: var(--gold);
+  color: #231803;
+}
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filtros {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid rgba(244, 237, 224, 0.12);
+  border-radius: 999px;
+  background: rgba(244, 237, 224, 0.025);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.filtros:hover,
+.filtros.ativo {
+  color: var(--cream);
+  border-color: rgba(232, 184, 75, 0.5);
+}
+.filtros svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.filtros b {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #231803;
+  font-size: 10px;
+}
+.escolhas {
+  margin-top: 0;
+}
+.secao-cabecalho {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 16px 16px;
+}
+.eyebrow {
+  margin: 0 0 5px;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.secao-cabecalho h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+}
+.contador {
+  color: var(--muted);
+  font-size: 11px;
+}
+.acoes-sorteio {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+.sortear,
+.decidir {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.sortear {
+  border: 1px solid rgba(244, 237, 224, 0.2);
+  background: transparent;
+  color: var(--cream);
+}
+.sortear:hover {
+  border-color: var(--gold);
+}
+.decidir {
+  background: var(--gold);
+  color: #231803;
+  box-shadow: 0 10px 24px rgba(232, 184, 75, 0.2);
+}
+.sortear:disabled,
+.decidir:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.credito {
+  margin: 30px 0 0;
+  text-align: center;
+  color: rgba(167, 154, 131, 0.55);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.credito a { color: inherit; }
+@media (max-width: 600px) {
+  .home {
+    width: min(100%, calc(100% - 20px));
+  }
+  .controle {
+    margin-inline: 0;
+  }
+  .tipo {
+    padding-inline: 12px;
+  }
+  .filtros span {
+    display: none;
+  }
+  .filtros {
+    padding-inline: 12px;
+  }
+  .secao-cabecalho {
+    align-items: start;
+  }
+}
+</style>

@@ -14,7 +14,6 @@ const continuarStore = useContinuarStore()
 const ui = useUiStore()
 
 const itens = ref([])
-const carregando = ref(false)
 const token = ref(0)
 const trilhoRef = ref(null)
 const podeVoltar = ref(false)
@@ -23,6 +22,10 @@ const podeAvancar = ref(false)
 const temHistorico = computed(() =>
   (historico.itens?.length || 0) > 0 || Object.keys(historico.episodiosVistos || {}).length > 0,
 )
+
+// Se já existe histórico no localStorage, o skeleton aparece desde o primeiro
+// render, sem deixar a seção entrar vazia e o conteúdo surgir de repente.
+const carregando = ref(temHistorico.value)
 
 // Maior data entre Trakt (`ultimaAssistidaEm`) e app (`quando`). Com "||", um
 // título marcado hoje pelo app continuava com a data antiga do Trakt.
@@ -343,7 +346,7 @@ function rolarCarrossel(direcao = 1) {
 
 watch(
   [() => historico.itens, () => historico.episodiosVistos, () => continuarStore.ocultos],
-  () => nextTick(carregar),
+  () => carregar(),
   { deep: true, immediate: true },
 )
 
@@ -362,7 +365,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section
-    v-if="temHistorico && (carregando || itens.length)"
+    v-if="temHistorico"
     class="continuar"
     aria-labelledby="continuar-titulo"
   >
@@ -495,9 +498,12 @@ onBeforeUnmount(() => {
 <style scoped>
 .continuar {
   width: 100%;
-  max-width: 1040px;
+  max-width: 1072px;
   margin: 0 auto 28px;
   padding: 0 16px;
+  /* Reserva o espaço da seção antes das respostas do TMDB chegarem.
+     Assim o skeleton entra no primeiro paint e o conteúdo não causa layout shift. */
+  min-height: 218px;
 }
 
 .cabecalho-continuar {
@@ -749,6 +755,10 @@ onBeforeUnmount(() => {
 .linha-meta { width: 57%; height: 8px; margin-top: 5px; }
 
 @media (max-width: 899px) {
+  .continuar {
+    min-height: 205px;
+  }
+
   .continuar-trilho {
     grid-auto-columns: calc((100% - 12px) / 2);
   }
@@ -757,6 +767,7 @@ onBeforeUnmount(() => {
 @media (max-width: 560px) {
   .continuar {
     padding: 0 12px;
+    min-height: 184px;
   }
 
   /* celular: 1 card e meio na tela (o meio card mostra que dá para rolar) */

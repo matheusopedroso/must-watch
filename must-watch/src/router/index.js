@@ -8,7 +8,8 @@ import { TIPOS } from '@/utils/midia'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', name: 'sessao', component: () => import('@/views/SessaoView.vue') },
+    { path: '/', name: 'home', component: () => import('@/views/HomeView.vue') },
+    { path: '/sessao', name: 'sessao', component: () => import('@/views/SessaoView.vue') },
     { path: '/busca', name: 'busca', component: () => import('@/views/BuscaView.vue') },
     { path: '/ator/:id', name: 'ator', component: () => import('@/views/AtorView.vue') },
     {

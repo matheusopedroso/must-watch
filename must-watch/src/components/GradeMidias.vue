@@ -29,15 +29,15 @@ defineProps({
 <style scoped>
 .grade {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 18px 14px;
   padding: 0 16px;
-  max-width: 980px;
+  max-width: 1072px;
   margin: 0 auto;
 }
-@media (min-width: 720px) {
+@media (max-width: 719px) {
   .grade {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .poster-esq {

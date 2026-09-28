@@ -59,6 +59,7 @@ async function centralizarDia() {
       botao.offsetLeft + botao.offsetWidth / 2 - trilho.value.offsetWidth / 2
 }
 onMounted(() => {
+  sessao.definirModo('sessao')
   if (temChave()) sessao.garantirSorteio()
   centralizarDia()
 })

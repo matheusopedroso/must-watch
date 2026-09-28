@@ -63,6 +63,7 @@ textarea {
 .wrap {
   position: relative;
   z-index: 2;
+  padding-top: 92px;
   padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
 }
 

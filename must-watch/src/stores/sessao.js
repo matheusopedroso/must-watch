@@ -101,6 +101,7 @@ export const useSessaoStore = defineStore('sessao', () => {
   const config = useConfigStore()
   const historico = useHistoricoStore()
 
+  const modo = ref('home') // 'home' = Descobrir livre; 'sessao' = antiga Sessão do dia
   const diaSelecionado = ref(new Date().getDay()) // 0 = domingo … 6 = sábado (desta semana)
   const tipoConteudo = ref('todos')
   const filtroRapido = ref('sugestao')
@@ -110,6 +111,10 @@ export const useSessaoStore = defineStore('sessao', () => {
 
   /* ── filtros extras: ficam salvos neste aparelho ── */
   const filtrosExtras = useLocalStorage('mustwatch:filtros-extras', extrasPadrao(), { mergeDefaults: true })
+  // Histórico de títulos recentemente sorteados: local, barato e independente do histórico de vistos.
+  // Evita repetir o mesmo filme/série em sequência sem criar leituras/escritas no Firestore.
+  const sorteadosRecentes = useLocalStorage('mustwatch:sorteados-recentes', [])
+  const MAX_SORTEADOS_RECENTES = 40
   const anoAlterado = (e) => e.anoMin > ANO_INICIAL || e.anoMax < anoAtual
   const notaAlterada = (e) => e.notaMin > 0 || e.notaMax < 10
   /* quantas categorias de filtro extra estão em uso (número no botão) */
@@ -197,18 +202,82 @@ export const useSessaoStore = defineStore('sessao', () => {
     return p
   }
 
-  const generoDoDia = () => config.agenda[diaSelecionado.value]?.genero
+  const generoDoDia = () => (modo.value === 'sessao' ? config.agenda[diaSelecionado.value]?.genero : null)
 
   const tiposAtivos = () =>
     tipoConteudo.value === 'todos' ? ['filme', 'serie'] : [tipoConteudo.value]
 
-  /* sorteia uma página aleatória dentro da "profundidade" escolhida nos Ajustes */
-  async function paginaAleatoria(tipo, params) {
-    const primeira = await descobrir(tipo, { ...params, page: 1 })
-    const maxPag = Math.min(config.filtros.paginasMax || 20, primeira.totalPaginas)
-    const pagina = 1 + Math.floor(Math.random() * maxPag)
-    const lista = pagina === 1 ? primeira : await descobrir(tipo, { ...params, page: pagina })
-    return { primeira, lista }
+  /* Cache em memória por filtro: o primeiro sorteio faz poucas chamadas e os seguintes
+     reutilizam candidatos já baixados. Só buscamos outra página quando o pool fica curto. */
+  const pools = new Map()
+
+  function chavePool(tipo, params) {
+    return `${tipo}:${JSON.stringify(params)}`
+  }
+
+  function misturar(lista) {
+    return embaralhar([...lista])
+  }
+
+  async function obterPool(tipo, params, minimo = 12) {
+    const chave = chavePool(tipo, params)
+    let pool = pools.get(chave)
+
+    if (!pool) {
+      pool = { itens: [], paginas: new Set(), totalPaginas: 1, carregando: null }
+      pools.set(chave, pool)
+    }
+
+    const adicionarPagina = async (pagina) => {
+      if (pool.paginas.has(pagina)) return
+      const resposta = await descobrir(tipo, { ...params, page: pagina })
+      pool.paginas.add(pagina)
+      pool.totalPaginas = Math.max(pool.totalPaginas, resposta.totalPaginas || 1)
+      const existentes = new Set(pool.itens.map((m) => m.chave))
+      for (const m of resposta.midias) {
+        if (m.poster && !existentes.has(m.chave)) {
+          pool.itens.push(m)
+          existentes.add(m.chave)
+        }
+      }
+    }
+
+    if (!pool.itens.length) {
+      await adicionarPagina(1)
+      const maxPag = Math.min(config.filtros.paginasMax || 20, pool.totalPaginas)
+      if (maxPag > 1) {
+        let pagina = 2 + Math.floor(Math.random() * (maxPag - 1))
+        if (pool.paginas.has(pagina)) pagina = 2
+        await adicionarPagina(pagina)
+      }
+    }
+
+    const recentes = new Set(sorteadosRecentes.value)
+    const disponiveis = pool.itens.filter((m) => !recentes.has(m.chave))
+
+    if (disponiveis.length < minimo) {
+      const maxPag = Math.min(config.filtros.paginasMax || 20, pool.totalPaginas)
+      const candidatas = []
+      for (let p = 1; p <= maxPag; p++) if (!pool.paginas.has(p)) candidatas.push(p)
+      if (candidatas.length) {
+        const pagina = candidatas[Math.floor(Math.random() * candidatas.length)]
+        await adicionarPagina(pagina)
+      }
+    }
+
+    return pool.itens
+  }
+
+  function registrarSorteados(itens) {
+    const atuais = itens.map((m) => m.chave).filter(Boolean)
+    sorteadosRecentes.value = [...atuais, ...sorteadosRecentes.value]
+      .filter((chave, indice, lista) => lista.indexOf(chave) === indice)
+      .slice(0, MAX_SORTEADOS_RECENTES)
+  }
+
+  function candidatosDisponiveis(itens, evitar = new Set()) {
+    const recentes = new Set(sorteadosRecentes.value)
+    return itens.filter((m) => !recentes.has(m.chave) && !evitar.has(m.chave))
   }
 
   async function sortear() {
@@ -216,56 +285,46 @@ export const useSessaoStore = defineStore('sessao', () => {
     estado.value = 'carregando'
     const generoId = generoDoDia()
     const tipos = tiposAtivos()
-    chaveAtual = JSON.stringify({ tipoConteudo: tipoConteudo.value, params: tipos.map((tipo) => parametros(generoId, tipo)) })
+    chaveAtual = JSON.stringify({
+      modo: modo.value,
+      tipoConteudo: tipoConteudo.value,
+      params: tipos.map((tipo) => parametros(generoId, tipo)),
+    })
 
     try {
-      const respostas = await Promise.all(
-        tipos.map(async (tipo) => ({ tipo, ...(await paginaAleatoria(tipo, parametros(generoId, tipo))) })),
+      const grupos = await Promise.all(
+        tipos.map(async (tipo) => ({
+          tipo,
+          itens: misturar(await obterPool(tipo, parametros(generoId, tipo), 12)),
+        })),
       )
 
-      let grupos = respostas.map(({ tipo, lista, primeira }) => ({
-        tipo,
-        itens: embaralhar(lista.midias.filter((m) => m.poster)),
-        extras: embaralhar(primeira.midias.filter((m) => m.poster)),
-      }))
+      const evitar = new Set()
+      const porTipo = grupos.map((grupo) => candidatosDisponiveis(grupo.itens, evitar))
 
-      // Quando a página sorteada tem poucos itens, completa cada grupo com a primeira página.
-      grupos = grupos.map((grupo) => {
-        const vistos = new Set(grupo.itens.map((m) => m.chave))
-        const itens = [
-          ...grupo.itens,
-          ...grupo.extras.filter((m) => !vistos.has(m.chave) && vistos.add(m.chave)),
-        ]
-        return { ...grupo, itens }
-      })
-
-      const total = grupos.reduce((soma, grupo) => soma + grupo.itens.length, 0)
-      if (total < 2) throw new Error('poucos resultados')
-
-      // No modo TODOS, faz um rodízio entre filmes e séries para que os dois tipos
-      // apareçam sempre que houver resultados disponíveis nos dois grupos.
-      function balancear(listaPorTipo, limite = 4) {
-        const filas = listaPorTipo.map((grupo) => [...grupo])
-        const resultado = []
-        while (resultado.length < limite && filas.some((fila) => fila.length)) {
-          for (const fila of filas) {
-            if (fila.length && resultado.length < limite) resultado.push(fila.shift())
-          }
+      // No modo TODOS, alterna filmes/séries quando os dois grupos têm opções.
+      const filas = porTipo.map((lista) => [...lista])
+      const resultado = []
+      while (resultado.length < 4 && filas.some((fila) => fila.length)) {
+        for (const fila of filas) {
+          if (fila.length && resultado.length < 4) resultado.push(fila.shift())
         }
-        return resultado
       }
 
-      const novosPorTipo = grupos.map((grupo) =>
-        grupo.itens.filter((m) => !historico.jaAssistiu(m.chave)),
-      )
-      const vistosPorTipo = grupos.map((grupo) =>
-        grupo.itens.filter((m) => historico.jaAssistiu(m.chave)),
-      )
-      const novos = balancear(novosPorTipo)
-      const vistos = balancear(vistosPorTipo)
+      // Se o histórico recente esgotou o pool, libera títulos antigos aos poucos
+      // em vez de travar o sorteio. A janela continua limitada a 40 IDs.
+      if (resultado.length < 4) {
+        const fallback = grupos
+          .flatMap((grupo) => grupo.itens)
+          .filter((m) => !resultado.some((x) => x.chave === m.chave))
+        resultado.push(...misturar(fallback).slice(0, 4 - resultado.length))
+      }
 
+      if (resultado.length < 2) throw new Error('poucos resultados')
       if (meu !== token) return
-      midias.value = [...novos, ...vistos].slice(0, 4)
+
+      midias.value = resultado.slice(0, 4)
+      registrarSorteados(midias.value)
       estado.value = 'pronto'
     } catch {
       if (meu === token) estado.value = 'erro'
@@ -275,6 +334,7 @@ export const useSessaoStore = defineStore('sessao', () => {
   /* só sorteia de novo se algo mudou (tipo, dia, gênero, filtros) */
   function garantirSorteio() {
     const esperado = JSON.stringify({
+      modo: modo.value,
       tipoConteudo: tipoConteudo.value,
       params: tiposAtivos().map((tipo) => parametros(generoDoDia(), tipo)),
     })
@@ -283,26 +343,23 @@ export const useSessaoStore = defineStore('sessao', () => {
 
   const contem = (chave) => midias.value.some((m) => m.chave === chave)
 
-  /* troca um título sorteado por outro do gênero e tipo atualmente selecionados */
+  /* troca um título sorteado sem criar uma nova chamada a cada clique enquanto
+     ainda houver candidatos no pool em memória. */
   async function trocar(chave) {
     const generoId = generoDoDia()
     const tipos = tiposAtivos()
     const evitar = new Set([
       ...midias.value.map((m) => m.chave),
+      ...sorteadosRecentes.value,
       ...historico.itens.map((i) => i.chave),
     ])
 
-    for (let tentativa = 0; tentativa < 6; tentativa++) {
-      const respostas = await Promise.all(
-        tipos.map((tipo) => paginaAleatoria(tipo, parametros(generoId, tipo))),
-      )
-      const opcoes = respostas
-        .flatMap(({ lista }) => lista.midias)
-        .filter((m) => m.poster && !evitar.has(m.chave))
-
+    for (const tipo of tipos) {
+      const opcoes = candidatosDisponiveis(await obterPool(tipo, parametros(generoId, tipo), 8), evitar)
       if (opcoes.length) {
         const novo = opcoes[Math.floor(Math.random() * opcoes.length)]
         midias.value = midias.value.map((m) => (m.chave === chave ? novo : m))
+        registrarSorteados([novo])
         return novo
       }
     }
@@ -310,6 +367,12 @@ export const useSessaoStore = defineStore('sessao', () => {
   }
 
   return {
+    modo,
+    definirModo: (novoModo) => {
+      modo.value = novoModo === 'sessao' ? 'sessao' : 'home'
+      chaveAtual = ''
+    },
+    sorteadosRecentes,
     diaSelecionado,
     tipoConteudo,
     filtrosExtras,
