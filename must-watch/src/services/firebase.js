@@ -1,3 +1,4 @@
+import { limparTemporadas } from '@/utils/temporadas'
 /*
  * Firebase — identidade persistente + sincronização da conta do Must Watch.
  *
@@ -712,11 +713,12 @@ export async function salvarDublagemFirebase(chave, ator, lista = [], anteriores
       nome: texto(d?.nome, 120),
       foto: texto(d?.foto, 300),
       estudio: texto(d?.estudio, 120),
+      temporadas: obra.tipo === 'serie' ? limparTemporadas(d?.temporadas) : [],
     }))
     .filter((d) => d.nome)
     .slice(0, 10)
-  // estúdio só faz sentido quando há mais de um dublador
-  if (limpa.length === 1) limpa[0].estudio = null
+  // estúdio e temporadas só fazem sentido quando há mais de um dublador
+  if (limpa.length === 1) limpa[0].temporadas = []
 
   const batch = writeBatch(contexto.db)
   const chaveIndice = chaveIndiceDublagem(chave, atorId)
@@ -763,6 +765,7 @@ export async function salvarDublagemFirebase(chave, ator, lista = [], anteriores
             atorFoto: texto(ator.foto, 300),
             personagem: texto(ator.personagem, 200),
             estudio: d.estudio,
+            temporadas: d.temporadas,
             atualizadoEm: agora,
           },
         },

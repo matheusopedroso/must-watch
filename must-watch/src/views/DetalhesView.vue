@@ -1281,14 +1281,15 @@ watch(chave, () => (creditosAbertos.value = new Set()))
     @fechar="avaliando = false"
   />
 
-  <ModalDublador
-    :aberto="Boolean(atorDublagem)"
-    :ator="atorDublagem"
-    :titulo="midia?.titulo ?? ''"
-    :atuais="atorDublagem ? dubladoresDe(atorDublagem) : []"
-    @salvar="salvarDublador"
-    @fechar="atorDublagem = null"
-  />
+<ModalDublador
+  :aberto="Boolean(atorDublagem)"
+  :ator="atorDublagem"
+  :titulo="midia?.titulo ?? ''"
+  :atuais="atorDublagem ? dubladoresDe(atorDublagem) : []"
+  :temporadas="midia?.tipo === 'serie' ? (midia.temporadasDetalhes || []).map((t) => t.numero) : []"
+  @salvar="salvarDublador"
+  @fechar="atorDublagem = null"
+/>
 
   <ModalDubladores
     :aberto="Boolean(atorVendo)"

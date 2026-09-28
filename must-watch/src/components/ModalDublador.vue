@@ -3,12 +3,14 @@ import { computed, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import ModalBase from '@/components/ModalBase.vue'
 import { buscarAtores, imagem } from '@/services/tmdb'
+import { limparTemporadas } from '@/utils/temporadas'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
   ator: { type: Object, default: null },     // { id, nome, personagem, foto }
   titulo: { type: String, default: '' },     // nome da obra
   atuais: { type: Array, default: () => [] }, // dubladores já salvos
+  temporadas: { type: Array, default: () => [] }, // números das temporadas (só séries)
 })
 const emit = defineEmits(['salvar', 'fechar'])
 
@@ -19,10 +21,11 @@ const buscando = ref(false)
 const salvando = ref(false)
 
 const varios = computed(() => lista.value.length > 1)
+const mostrarTemporadas = computed(() => varios.value && props.temporadas.length > 1)
 
 watch(() => props.aberto, (v) => {
   if (!v) return
-  lista.value = props.atuais.map((d) => ({ ...d, estudio: d.estudio || '' }))
+  lista.value = props.atuais.map((d) => ({ ...d, estudio: d.estudio || '', temporadas: limparTemporadas(d.temporadas) }))
   texto.value = ''
   resultados.value = []
   salvando.value = false
@@ -42,7 +45,7 @@ const jaNaLista = (p) => lista.value.some((d) =>
 
 function adicionar(pessoa) {
   if (!pessoa?.nome || jaNaLista(pessoa) || lista.value.length >= 10) return
-  lista.value.push({ id: pessoa.id || null, nome: pessoa.nome, foto: pessoa.foto || null, estudio: '' })
+  lista.value.push({ id: pessoa.id || null, nome: pessoa.nome, foto: pessoa.foto || null, estudio: '', temporadas: [] })
   texto.value = ''
   resultados.value = []
 }
@@ -50,6 +53,12 @@ function adicionar(pessoa) {
 function adicionarManual() {
   const nome = texto.value.trim()
   if (nome.length >= 2) adicionar({ id: null, nome, foto: null })
+}
+
+function alternarTemporada(d, numero) {
+  d.temporadas = d.temporadas.includes(numero)
+    ? d.temporadas.filter((n) => n !== numero)
+    : limparTemporadas([...d.temporadas, numero])
 }
 
 function remover(i) {
@@ -63,7 +72,8 @@ function salvar() {
     id: d.id || null,
     nome: d.nome,
     foto: d.foto || null,
-    estudio: varios.value ? d.estudio.trim() || null : null,
+    estudio: d.estudio.trim() || null,
+    temporadas: mostrarTemporadas.value ? limparTemporadas(d.temporadas) : [],
   })))
 }
 </script>
@@ -90,13 +100,24 @@ function salvar() {
           </button>
         </div>
         <input
-          v-if="varios"
           v-model="d.estudio"
           class="campo campo-estudio"
           type="text"
           maxlength="120"
           placeholder="Estúdio de dublagem"
         />
+        <div v-if="mostrarTemporadas" class="temporadas">
+          <span class="temporadas-rotulo">Temporadas</span>
+          <button
+            v-for="n in temporadas"
+            :key="n"
+            class="chip-temporada"
+            :class="{ ativa: d.temporadas.includes(n) }"
+            type="button"
+            :aria-pressed="d.temporadas.includes(n)"
+            @click="alternarTemporada(d, n)"
+          >T{{ n }}</button>
+        </div>
       </div>
     </div>
     <p v-else class="aviso">Nenhum dublador cadastrado.</p>
@@ -175,6 +196,13 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
   padding: 14px 16px; color: var(--cream); font-family: var(--ui); outline: none;
 }
 .campo:focus { border-color: var(--gold); }
+.temporadas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.temporadas-rotulo { color: var(--muted); font-family: var(--ui); font-size: 11px; margin-right: 4px; }
+.chip-temporada {
+  padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
+  background: none; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.chip-temporada.ativa { border-color: var(--gold); background: rgba(232, 184, 75, 0.14); color: var(--gold); }
 .campo-estudio { margin-top: 8px; padding: 10px 14px; font-size: 12px; }
 .aviso { font-size: 12px; color: var(--muted); margin: 0 8px 12px; }
 .manual {

@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
+import { limparTemporadas } from '@/utils/temporadas'
 import { carregarDublagensFirebase, carregarDublagensDoDubladorFirebase, salvarDublagemFirebase } from '@/services/firebase'
 
 /*
@@ -10,7 +11,7 @@ import { carregarDublagensFirebase, carregarDublagensDoDubladorFirebase, salvarD
 // Aceita o formato novo ({ lista }) e o antigo ({ id, nome, foto })
 const listaDe = (valor) => {
   if (Array.isArray(valor?.lista)) return valor.lista.filter((d) => d?.nome)
-  if (valor?.nome) return [{ id: valor.id || null, nome: valor.nome, foto: valor.foto || null, estudio: null }]
+  if (valor?.nome) return [{ id: valor.id || null, nome: valor.nome, foto: valor.foto || null, estudio: null, temporadas: [] }]
   return []
 }
 
@@ -55,7 +56,8 @@ export const useDublagensStore = defineStore('dublagens', () => {
         id: d.id || null,
         nome: d.nome,
         foto: d.foto || null,
-        estudio: lista.length > 1 ? (d.estudio || null) : null,
+        estudio: d.estudio || null,
+        temporadas: lista.length > 1 && obra.tipo === 'serie' ? limparTemporadas(d.temporadas) : [],
       }))
       if (limpa.length) atores[atorId] = { lista: limpa }
       else delete atores[atorId]

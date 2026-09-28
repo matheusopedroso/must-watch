@@ -7,6 +7,7 @@ import { useConfigStore } from '@/stores/config'
 import { detalhesAtor, imagem, resumoSerie } from '@/services/tmdb'
 import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
 import { useDublagensStore } from '@/stores/dublagens'
+import { rotuloTemporadas } from '@/utils/temporadas'
 
 const route = useRoute()
 const router = useRouter()
@@ -281,7 +282,9 @@ async function abrirEpisodios(obra) {
                   >{{ d.atorNome }}</span>
                   <template v-if="d.personagem"> como {{ d.personagem }}</template>
                 </p>
-                <p v-if="d.estudio" class="item-genero">{{ d.estudio }}</p>
+                <p v-if="d.estudio || d.temporadas?.length" class="item-genero">
+                  {{ [rotuloTemporadas(d.temporadas), d.estudio].filter(Boolean).join(' · ') }}
+                </p>
               </div>
 
               <div class="item-seta" aria-hidden="true">›</div>

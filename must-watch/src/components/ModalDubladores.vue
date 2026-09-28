@@ -1,6 +1,7 @@
 <script setup>
 import ModalBase from '@/components/ModalBase.vue'
 import { imagem } from '@/services/tmdb'
+import { rotuloTemporadas } from '@/utils/temporadas'
 
 defineProps({
   aberto: { type: Boolean, default: false },
@@ -36,7 +37,9 @@ const emit = defineEmits(['abrir', 'fechar'])
         </div>
         <div class="info">
           <span class="nome">{{ d.nome }}</span>
-          <span v-if="d.estudio" class="estudio">{{ d.estudio }}</span>
+          <span v-if="d.estudio || d.temporadas?.length" class="estudio">
+            {{ [rotuloTemporadas(d.temporadas), d.estudio].filter(Boolean).join(' · ') }}
+          </span>
         </div>
         <svg v-if="d.id" class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
       </component>
