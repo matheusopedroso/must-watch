@@ -84,6 +84,7 @@ useEventListener(document, 'visibilitychange', () => {
 })
 
 // Modais pesados só entram no bundle quando o usuário realmente os abre.
+const ModalLoginObrigatorio = defineAsyncComponent(() => import('@/components/ModalLoginObrigatorio.vue'))
 const ModalListas = defineAsyncComponent(() => import('@/components/ModalListas.vue'))
 const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.vue'))
 </script>
@@ -102,6 +103,8 @@ const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.
   </main>
 
   <TabBar :navegacao-oculta="navegacaoOculta" />
+
+  <ModalLoginObrigatorio />
 
   <!-- Carregados somente quando o estado correspondente existe. -->
   <ModalListas v-if="typeof route.query.salvar === 'string'" />

@@ -5,11 +5,15 @@ import { detalhesEpisodio, imagem, resumoSerie } from '@/services/tmdb'
 import { useHistoricoStore } from '@/stores/historico'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
+import { useUiStore } from '@/stores/ui'
+import { useContaStore } from '@/stores/conta'
 
 const route = useRoute()
 const router = useRouter()
 const historico = useHistoricoStore()
 const avaliacoes = useAvaliacoesStore()
+const ui = useUiStore()
+const conta = useContaStore()
 const painelAvaliacoes = ref(null)
 
 const episodio = ref(null)
@@ -27,6 +31,14 @@ const chaveEpisodio = computed(() =>
   serieChave.value && temporada.value && numero.value ? `${serieChave.value}:s${temporada.value}e${numero.value}` : null,
 )
 /* rola até a seção de avaliações */
+function abrirAvaliacao() {
+  if (!conta.conectadoGoogle.value) {
+    ui.exigirLogin('avaliar', () => painelAvaliacoes.value?.abrirAvaliacao())
+    return
+  }
+  painelAvaliacoes.value?.abrirAvaliacao()
+}
+
 function irParaAvaliacoes() {
   painelAvaliacoes.value?.$el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
@@ -108,6 +120,10 @@ function abrirPessoa(pessoa) {
 }
 
 function alternarVisto() {
+  if (!conta.conectadoGoogle.value) {
+    ui.exigirLogin('visto', () => alternarVisto())
+    return
+  }
   if (!serieChave.value || !temporada.value || !numero.value || !episodio.value) return
   const marcado = historico.alternarEpisodio(
     serieChave.value,
@@ -219,7 +235,7 @@ watch(
               <button class="btn btn-hoje" :class="{ feito: visto }" type="button" @click="alternarVisto">
                 {{ visto ? '✓ Episódio visto' : 'Marcar como visto' }}
               </button>
-              <button class="btn btn-contorno-claro" type="button" @click="painelAvaliacoes?.abrirAvaliacao()">
+              <button class="btn btn-contorno-claro" type="button" @click="abrirAvaliacao()">
                 {{ minhaAvaliacao ? `★ ${minhaAvaliacao.nota}/10 · Editar avaliação` : '★ Avaliar episódio' }}
               </button>
               <button

@@ -14,12 +14,14 @@ import { detalhes, imagem } from '@/services/tmdb'
 import { TIPOS, formatarDuracao, plural } from '@/utils/midia'
 import { SIGNIFICADO_CLASSIFICACAO, iconeDescritor } from '@/utils/classificacao'
 import { useUiStore } from '@/stores/ui'
+import { useContaStore } from '@/stores/conta'
 import { useListasStore } from '@/stores/listas'
 import { useHistoricoStore } from '@/stores/historico'
 import { useSessaoStore } from '@/stores/sessao'
 
 const route = useRoute()
 const ui = useUiStore()
+const conta = useContaStore()
 const listas = useListasStore()
 const historico = useHistoricoStore()
 const sessao = useSessaoStore()

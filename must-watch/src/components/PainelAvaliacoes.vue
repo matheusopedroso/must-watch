@@ -115,6 +115,14 @@ async function salvarAvaliacao(avaliacao) {
   );
 }
 
+function abrirAvaliacao() {
+  if (!conta.conectadoGoogle.value) {
+    ui.exigirLogin('avaliar', () => (avaliando.value = true))
+    return
+  }
+  avaliando.value = true
+}
+
 async function removerAvaliacao() {
   await avaliacoes.remover(props.chave);
   await avaliacoes.carregarPublicas(props.chave);
@@ -124,7 +132,13 @@ async function removerAvaliacao() {
 
 /* a página pode abrir o modal pelo botão do topo */
 defineExpose({
-  abrirAvaliacao: () => (avaliando.value = true),
+  abrirAvaliacao: () => {
+    if (!conta.conectadoGoogle.value) {
+      ui.exigirLogin('avaliar', () => (avaliando.value = true))
+      return
+    }
+    avaliando.value = true
+  },
   avaliacaoAtual,
 });
 </script>
@@ -155,7 +169,7 @@ defineExpose({
         v-if="!minhasAvaliacoesPublicas.length"
         class="btn btn-ouro avaliar-agora"
         type="button"
-        @click="avaliando = true"
+        @click="abrirAvaliacao()"
       >
         {{
           avaliacaoAtual
@@ -170,7 +184,7 @@ defineExpose({
           <button
             class="btn btn-contorno-claro btn-avaliacao-editar"
             type="button"
-            @click="avaliando = true"
+            @click="abrirAvaliacao()"
           >
             Editar
           </button>

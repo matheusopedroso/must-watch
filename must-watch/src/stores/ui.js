@@ -8,6 +8,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import router from '@/router'
+import { useContaStore } from '@/stores/conta'
 
 export const useUiStore = defineStore('ui', () => {
   /* ── cache de mídias (não precisa ser reativo) ── */
@@ -64,8 +65,37 @@ export const useUiStore = defineStore('ui', () => {
     })
   }
 
+  /* ── login obrigatório para ações que precisam de conta ── */
+  const loginObrigatorio = ref(false)
+  const loginAcao = ref(null)
+  let acaoAposLogin = null
+
+  function exigirLogin(tipo, continuar = null) {
+    const conta = useContaStore()
+    if (conta.conectadoGoogle.value) return true
+    loginAcao.value = { tipo }
+    acaoAposLogin = continuar
+    loginObrigatorio.value = true
+    return false
+  }
+
+  function fecharLoginObrigatorio() {
+    loginObrigatorio.value = false
+    loginAcao.value = null
+    acaoAposLogin = null
+  }
+
+  function executarAcaoAposLogin() {
+    const acao = acaoAposLogin
+    acaoAposLogin = null
+    loginAcao.value = null
+    loginObrigatorio.value = false
+    if (acao) acao()
+  }
+
   /* sem mídia = abre o modal só para criar uma lista nova */
   function abrirSalvar(midia = null) {
+    if (!exigirLogin('lista', () => abrirSalvar(midia))) return
     if (midia) lembrar(midia)
     abrirNaUrl('salvar', midia ? midia.chave : 'nova')
   }
@@ -73,6 +103,7 @@ export const useUiStore = defineStore('ui', () => {
   /* ── marcar como visto direto do pôster (abre a avaliação por cima de tudo) ── */
   const midiaParaMarcar = ref(null)
   function abrirMarcarVisto(midia) {
+    if (!exigirLogin('visto', () => abrirMarcarVisto(midia))) return
     lembrar(midia)
     midiaParaMarcar.value = midia
   }
@@ -97,6 +128,11 @@ export const useUiStore = defineStore('ui', () => {
     abrirDetalhes,
     trocarDetalhes,
     abrirSalvar,
+    loginObrigatorio,
+    loginAcao,
+    exigirLogin,
+    fecharLoginObrigatorio,
+    executarAcaoAposLogin,
     fechar,
     midiaParaMarcar,
     abrirMarcarVisto,

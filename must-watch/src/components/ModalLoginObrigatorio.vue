@@ -1,0 +1,117 @@
+<script setup>
+import { computed } from 'vue'
+import ModalBase from './ModalBase.vue'
+import { useUiStore } from '@/stores/ui'
+import { useContaStore } from '@/stores/conta'
+
+const ui = useUiStore()
+const conta = useContaStore()
+
+const aberto = computed(() => ui.loginObrigatorio)
+const tituloAcao = computed(() => {
+  switch (ui.loginAcao?.tipo) {
+    case 'lista': return 'criar ou salvar listas'
+    case 'avaliar': return 'avaliar títulos'
+    case 'visto': return 'marcar títulos como vistos'
+    default: return 'usar esta funcionalidade'
+  }
+})
+
+async function entrar() {
+  const ok = await conta.entrarGoogle()
+  if (!ok) return
+  ui.executarAcaoAposLogin()
+}
+
+function fechar() {
+  ui.fecharLoginObrigatorio()
+}
+</script>
+
+<template>
+  <ModalBase
+    :aberto="aberto"
+    :camada="500"
+    rotulo="Login necessário"
+    @fechar="fechar"
+  >
+    <div class="login-conteudo">
+      <span class="section-kicker">Conta necessária</span>
+      <h2>Entre para {{ tituloAcao }}</h2>
+      <p>
+        O login é importante para salvar seus dados na sua conta e manter suas listas,
+        avaliações e histórico associados a você.
+      </p>
+      <p class="trakt">
+        <strong>Dica:</strong> depois do login, recomendamos conectar o <b>Trakt</b> em Ajustes
+        para manter seu histórico sincronizado entre serviços e dispositivos.
+      </p>
+      <button class="entrar" type="button" :disabled="conta.carregando" @click="entrar">
+        {{ conta.carregando ? 'Entrando…' : 'Entrar com Google' }}
+      </button>
+      <button class="cancelar" type="button" @click="fechar">Agora não</button>
+      <p v-if="conta.erro" class="erro">{{ conta.erro }}</p>
+    </div>
+  </ModalBase>
+</template>
+
+<style scoped>
+.login-conteudo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+.login-conteudo h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 24px;
+  line-height: 1.2;
+}
+.login-conteudo p {
+  max-width: 480px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.login-conteudo .trakt {
+  padding: 16px;
+  background: rgba(244, 237, 224, 0.04);
+  border: 1px solid rgba(244, 237, 224, 0.08);
+  border-radius: 8px;
+}
+.trakt strong,
+.trakt b {
+  color: var(--cream);
+}
+.entrar {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #231803;
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.entrar:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.cancelar {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 14px;
+  cursor: pointer;
+}
+.erro {
+  color: #d98a78 !important;
+}
+</style>

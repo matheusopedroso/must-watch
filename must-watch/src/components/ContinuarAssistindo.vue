@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useHistoricoStore } from '@/stores/historico'
 import { useContinuarStore } from '@/stores/continuar'
 import { useUiStore } from '@/stores/ui'
+import { useContaStore } from '@/stores/conta'
 import ModalBase from './ModalBase.vue'
 import { episodiosDaTemporada, imagem, resumoSerie, temChave, tmdb } from '@/services/tmdb'
 
@@ -12,6 +13,7 @@ const router = useRouter()
 const historico = useHistoricoStore()
 const continuarStore = useContinuarStore()
 const ui = useUiStore()
+const conta = useContaStore()
 
 const itens = ref([])
 const token = ref(0)
@@ -296,6 +298,10 @@ const itemMenu = ref(null) // card com o menu "⋮" aberto
 
 /* marca o episódio do card como visto: o card passa para o episódio seguinte */
 function marcarVisto(item) {
+  if (!conta.conectadoGoogle.value) {
+    ui.exigirLogin('visto', () => marcarVisto(item))
+    return
+  }
   if (item.tipo !== 'serie' || !item.temporada || item.estreia) return
   historico.marcarEpisodio(item.chave, item.temporada, item.episodio, {
     chave: item.chave,
