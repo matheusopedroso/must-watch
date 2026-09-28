@@ -216,7 +216,7 @@ function erroHttp(status, url) {
 }
 
 /* Chamada genérica — parâmetros vazios são ignorados */
-export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
+export async function tmdb(caminho, params = {}, idioma = 'pt-BR', opcoes = {}) {
   if (!TMDB_KEY) throw new Error('TMDB sem chave configurada')
 
   const url = new URL(`${BASE}/${caminho}`)
@@ -231,6 +231,7 @@ export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
   chaveCacheUrl.searchParams.delete('api_key')
   const chaveCache = chaveCacheUrl.toString()
   const ttl = ttlDoCache(caminho)
+  const signalExterno = opcoes?.signal
 
   const cacheMemoria = cacheMemoriaLer(chaveCache)
   if (cacheMemoria !== null) return cacheMemoria
@@ -240,7 +241,10 @@ export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
 
   // Deduplicação de chamadas simultâneas: depois de consultar as duas camadas
   // de cache, compartilhamos a mesma Promise entre todos os consumidores.
-  const existente = tmdbEmVoo.get(chave)
+  // Requisições com signal externo não compartilham a Promise em voo:
+  // cancelar uma busca antiga nunca pode cancelar a busca nova que reutilizou
+  // exatamente o mesmo endpoint.
+  const existente = signalExterno ? null : tmdbEmVoo.get(chave)
   if (existente) return existente
 
   const tarefa = comLimiteDeConcorrencia(async () => {
@@ -248,6 +252,20 @@ export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
 
     for (let tentativa = 1; tentativa <= TMDB_MAX_TENTATIVAS; tentativa += 1) {
       const controller = new AbortController()
+      let abortadoExternamente = false
+      let removeAbortListener = null
+      if (signalExterno) {
+        if (signalExterno.aborted) {
+          controller.abort()
+        } else {
+          const abortar = () => {
+            abortadoExternamente = true
+            controller.abort()
+          }
+          signalExterno.addEventListener('abort', abortar, { once: true })
+          removeAbortListener = () => signalExterno.removeEventListener('abort', abortar)
+        }
+      }
       const timeoutId = setTimeout(() => controller.abort(), TMDB_TIMEOUT_MS)
 
       try {
@@ -271,6 +289,7 @@ export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
 
         await esperarRetry(resposta, tentativa)
       } catch (err) {
+        if (err?.name === 'AbortError' && abortadoExternamente) throw err
         ultimoErro = err
 
         // Erros HTTP transitórios (429/5xx etc.) já foram tratados acima.
@@ -295,17 +314,18 @@ export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
         await esperarRetry(null, tentativa)
       } finally {
         clearTimeout(timeoutId)
+        removeAbortListener?.()
       }
     }
 
     throw ultimoErro || new Error('Erro ao consultar TMDB')
   })
 
-  tmdbEmVoo.set(chave, tarefa)
+  if (!signalExterno) tmdbEmVoo.set(chave, tarefa)
   try {
     return await tarefa
   } finally {
-    tmdbEmVoo.delete(chave)
+    if (!signalExterno) tmdbEmVoo.delete(chave)
   }
 }
 
@@ -805,8 +825,8 @@ export async function emAlta(tipo = 'todos') {
 }
 
 /* Busca por título — traz filmes e séries juntos */
-export async function buscar(texto, pagina = 1) {
-  const d = await tmdb('search/multi', { query: texto, page: pagina, include_adult: false })
+export async function buscar(texto, pagina = 1, opcoes = {}) {
+  const d = await tmdb('search/multi', { query: texto, page: pagina, include_adult: false }, 'pt-BR', opcoes)
   const midias = (d.results || []).filter((x) => x.media_type === 'movie' || x.media_type === 'tv')
   return {
     midias: comPosterPrimeiro(midias.map((x) => normalizar(x))),
@@ -816,40 +836,43 @@ export async function buscar(texto, pagina = 1) {
 }
 
 /* Pessoas conhecidas por dirigir que batem com o texto */
-export async function buscarDiretores(texto) {
+export async function buscarDiretores(texto, opcoes = {}) {
   if (texto.trim().length < 3) return []
   try {
-    const d = await tmdb('search/person', { query: texto, include_adult: false })
+    const d = await tmdb('search/person', { query: texto, include_adult: false }, 'pt-BR', opcoes)
     return (d.results || [])
       .filter((p) => p.known_for_department === 'Directing')
       .slice(0, 4)
       .map((p) => ({ id: p.id, nome: p.name, foto: p.profile_path ?? null }))
-  } catch {
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err
     return []
   }
 }
 
 /* Atores/atrizes que batem com o texto */
-export async function buscarAtores(texto) {
+export async function buscarAtores(texto, opcoes = {}) {
   if (texto.trim().length < 3) return []
   try {
-    const d = await tmdb('search/person', { query: texto, include_adult: false })
+    const d = await tmdb('search/person', { query: texto, include_adult: false }, 'pt-BR', opcoes)
     return (d.results || [])
       .filter((p) => p.known_for_department === 'Acting')
       .slice(0, 6)
       .map((p) => ({ id: p.id, nome: p.name, foto: p.profile_path ?? null }))
-  } catch {
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err
     return []
   }
 }
 
 /* Palavras-chave (keywords) que batem com o texto */
-export async function buscarPalavrasChave(texto) {
+export async function buscarPalavrasChave(texto, opcoes = {}) {
   if (texto.trim().length < 2) return []
   try {
-    const d = await tmdb('search/keyword', { query: texto })
+    const d = await tmdb('search/keyword', { query: texto }, 'pt-BR', opcoes)
     return (d.results || []).slice(0, 6).map((k) => ({ id: k.id, nome: k.name }))
-  } catch {
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err
     return []
   }
 }

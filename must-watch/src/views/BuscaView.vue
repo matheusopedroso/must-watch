@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, onActivated } from 'vue'
+import { ref, computed, onMounted, onActivated, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDebounceFn } from '@vueuse/core'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
@@ -57,6 +57,7 @@ const emAltaLista = ref([])
 const carregandoEmAlta = ref(false)
 
 let token = 0
+let controladorBusca = null
 
 const filtroMidia = computed(() =>
   filtro.value === 'filme' || filtro.value === 'serie' ? filtro.value : null,
@@ -121,15 +122,24 @@ async function carregarEmAlta() {
   }
 }
 
+function cancelarBuscaAtual() {
+  controladorBusca?.abort()
+  controladorBusca = null
+}
+
 async function executar(q) {
+  executarComAtraso.cancel()
+  cancelarBuscaAtual()
   const meu = ++token
+  const controlador = new AbortController()
+  controladorBusca = controlador
   estado.value = 'buscando'
   try {
     const [res, dirs, atoresEncontrados, keywordsEncontradas] = await Promise.all([
-      buscar(q, 1),
-      buscarDiretores(q),
-      buscarAtores(q),
-      buscarPalavrasChave(q),
+      buscar(q, 1, { signal: controlador.signal }),
+      buscarDiretores(q, { signal: controlador.signal }),
+      buscarAtores(q, { signal: controlador.signal }),
+      buscarPalavrasChave(q, { signal: controlador.signal }),
     ])
     if (meu !== token) return
 
@@ -152,8 +162,11 @@ async function executar(q) {
     termoSelecionado.value = null
     obrasTermo.value = []
     estado.value = 'pronto'
-  } catch {
+  } catch (err) {
+    if (err?.name === 'AbortError') return
     if (meu === token) estado.value = 'erro'
+  } finally {
+    if (controladorBusca === controlador) controladorBusca = null
   }
 }
 
@@ -161,24 +174,30 @@ const executarComAtraso = useDebounceFn(executar, 380)
 
 function aoDigitar() {
   const q = texto.value.trim()
-  if (!q) {
-    token++
+  executarComAtraso.cancel()
+  cancelarBuscaAtual()
+  token++
+  if (!q || q.length < 2) {
     estado.value = 'inicio'
     return
   }
-  if (q.length >= 2) executarComAtraso(q)
+  executarComAtraso(q)
 }
 
 function buscarAgora() {
   const q = texto.value.trim()
-  if (q) executar(q)
+  executarComAtraso.cancel()
+  if (!q) cancelarBuscaAtual()
+  else executar(q)
   campo.value?.blur()
 }
 
 function limpar() {
+  executarComAtraso.cancel()
+  cancelarBuscaAtual()
+  token++
   texto.value = ''
   filtro.value = 'todos'
-  token++
   estado.value = 'inicio'
   filmes.value = []
   series.value = []
@@ -194,7 +213,7 @@ async function carregarMais() {
   carregandoMais.value = true
   const meu = token
   try {
-    const res = await buscar(consulta.value, pagina.value + 1)
+    const res = await buscar(consulta.value, pagina.value + 1, { signal: controladorBusca?.signal })
     if (meu !== token) return
     const chavesFilme = new Set(filmes.value.map((m) => m.chave))
     const chavesSerie = new Set(series.value.map((m) => m.chave))
@@ -253,6 +272,10 @@ onMounted(() => {
   focarSeVazio()
 })
 onActivated(focarSeVazio)
+onBeforeUnmount(() => {
+  executarComAtraso.cancel()
+  cancelarBuscaAtual()
+})
 </script>
 
 <template>
