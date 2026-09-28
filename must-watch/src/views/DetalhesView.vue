@@ -1207,17 +1207,20 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 
 <style scoped>
 .detalhes-page {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 100vh;
   padding-bottom: 32px;
+  overflow-x: clip;
 }
 .barra-flutuante {
-  position: fixed;
+  position: sticky;
   top: 14px;
-  left: 50%;
   z-index: 40;
   width: min(1180px, calc(100% - 24px));
   height: 58px;
-  margin: 0;
+  margin: 14px auto -72px;
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr) 42px;
   align-items: center;
@@ -1229,21 +1232,6 @@ watch(chave, () => (creditosAbertos.value = new Set()))
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(244, 237, 224, 0.06);
-  transform: translate(-50%, -92px);
-  opacity: 0;
-  pointer-events: none;
-  transition: transform 0.24s ease, opacity 0.18s ease;
-}
-:global(body[data-detalhes-scroll='down']) .barra-flutuante {
-  transform: translate(-50%, 0);
-  opacity: 1;
-  pointer-events: auto;
-}
-:global(body[data-detalhes-scroll='up']) .barra-flutuante,
-:global(body[data-detalhes-scroll='top']) .barra-flutuante {
-  transform: translate(-50%, -92px);
-  opacity: 0;
-  pointer-events: none;
 }
 .barra-btn {
   width: 42px;
@@ -1284,6 +1272,8 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 }
 .hero {
   position: relative;
+  width: 100%;
+  max-width: 100%;
   min-height: 470px;
   padding: 102px 20px 52px;
   overflow: hidden;
@@ -1311,6 +1301,8 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 }
 .hero-inner {
   width: min(1040px, 100%);
+  max-width: 100%;
+  min-width: 0;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
@@ -1341,6 +1333,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 .poster-btn.left { left: 11px; }
 .poster-btn.right { right: 11px; }
 .hero-info {
+  min-width: 0;
   max-width: 720px;
   padding-bottom: 4px;
 }
@@ -1423,6 +1416,8 @@ h1 {
 }
 .conteudo {
   width: min(1040px, calc(100% - 32px));
+  max-width: calc(100% - 32px);
+  min-width: 0;
   margin: -4px auto 0;
 }
 .carregando { padding: 30px 10px; }
@@ -1460,8 +1455,14 @@ h1 {
   cursor: pointer;
 }
 .abas button.ativa { background: var(--gold); color: #231803; }
-.painel { animation: subir 0.25s ease both; }
+.painel {
+  min-width: 0;
+  max-width: 100%;
+  animation: subir 0.25s ease both;
+}
 .top-grid {
+  min-width: 0;
+  max-width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.65fr);
   gap: 28px;
@@ -2112,7 +2113,7 @@ h1 {
 body.modal-aberto { overflow: hidden; }
 
 @media (max-width: 760px) {
-  .barra-flutuante { margin: 0; }
+  .barra-flutuante { margin-bottom: -72px; }
   .hero { min-height: auto; padding: 98px 16px 34px; }
   .hero-inner { grid-template-columns: 1fr; gap: 20px; align-items: center; }
   .poster-wrap { width: min(190px, 54vw); margin: 0 auto; }
@@ -2149,7 +2150,7 @@ body.modal-aberto { overflow: hidden; }
   .barra-flutuante { top: 9px; width: calc(100% - 16px); height: 54px; grid-template-columns: 38px minmax(0, 1fr) 38px; }
   .barra-btn { width: 38px; height: 38px; }
   .hero { padding-top: 86px; }
-  .conteudo { width: min(100% - 24px, 1040px); }
+  .conteudo { width: calc(100% - 24px); max-width: calc(100% - 24px); }
   .abas { top: 72px; }
   .acoes-secundarias .btn { flex: 1 1 auto; justify-content: center; }
   .avaliacoes-topo { align-items: flex-start; flex-direction: column; gap: 14px; }
