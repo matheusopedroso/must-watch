@@ -199,7 +199,7 @@ font-size: 12px;
   display: flex;
   gap: 8px;
   width: 100%;
-  margin: 8px 0 16px;
+  margin: 8px 0 32px;
   padding: 0;
   overflow-x: auto;
   scrollbar-width: none;
