@@ -25,7 +25,7 @@ const vozesDoAtor = computed(() => {
   for (const obra of dubladoresDoAtor.value) {
     for (const d of obra.lista || []) {
       const chaveDublador = d.id ? `id:${d.id}` : `nome:${String(d.nome).toLowerCase()}`
-      const grupo = grupos.get(chaveDublador) || { chave: chaveDublador, id: d.id || null, nome: d.nome, foto: d.foto || null, obras: [] }
+      const grupo = grupos.get(chaveDublador) || { chave: chaveDublador, id: d.id || null, nome: d.nome, foto: d.foto || null, legenda: 'Voz de', obras: [] }
       if (!grupo.foto && d.foto) grupo.foto = d.foto
       grupo.obras.push({ ...obra, estudio: d.estudio || null, temporadas: d.temporadas || [] })
       grupos.set(chaveDublador, grupo)
@@ -35,10 +35,26 @@ const vozesDoAtor = computed(() => {
   return [...grupos.values()].sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
 })
 
+/* Aba Atores dublados: agrupa por ator; cada um lista as obras em que esta pessoa fez a voz dele */
+const atoresDublados = computed(() => {
+  const grupos = new Map()
+  for (const d of dublagens.value) {
+    const chaveAtor = `id:${d.atorId}`
+    const grupo = grupos.get(chaveAtor) || {
+      chave: chaveAtor, id: d.atorId || null, nome: d.atorNome || 'Ator', foto: d.atorFoto || null,
+      legenda: 'Dublado por', obras: [],
+    }
+    if (!grupo.foto && d.atorFoto) grupo.foto = d.atorFoto
+    grupo.obras.push(d)
+    grupos.set(chaveAtor, grupo)
+  }
+  return [...grupos.values()].sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
+})
+
 const abasPessoa = computed(() => [
   { id: 'trabalhos', rotulo: 'Trabalhos', total: pessoa.value?.obras?.length || 0 },
   vozesDoAtor.value.length && { id: 'dubladores', rotulo: 'Dubladores', total: vozesDoAtor.value.length },
-  dublagens.value.length && { id: 'dublados', rotulo: 'Atores dublados', total: dublagens.value.length },
+  atoresDublados.value.length && { id: 'dublados', rotulo: 'Atores dublados', total: atoresDublados.value.length },
 ].filter(Boolean))
 
 function abrirPessoa(pessoaId) {
@@ -332,55 +348,37 @@ async function abrirEpisodios(obra) {
           </div>
         </section>
 
-        <!-- Atores dublados: obras em que esta pessoa fez a voz de alguém -->
+        <!-- Atores dublados: quem esta pessoa já dublou (destaque no ator, obras no modal) -->
         <section v-if="abaPessoa === 'dublados'" class="painel filmografia-painel">
           <div class="filmografia-cabecalho">
             <div>
               <div class="section-kicker">Atores dublados</div>
-              <h2>{{ dublagens.length }} {{ dublagens.length === 1 ? 'título' : 'títulos' }}</h2>
+              <h2>{{ atoresDublados.length }} {{ atoresDublados.length === 1 ? 'ator' : 'atores' }}</h2>
             </div>
           </div>
 
-          <div class="lista-filmografia">
-            <article
-              v-for="d in dublagens"
-              :key="`${d.chave}|${d.atorId}`"
-              class="item-filmografia"
-              role="button"
-              tabindex="0"
-              @click="ui.abrirDetalhes(d)"
-              @keydown.enter.prevent="ui.abrirDetalhes(d)"
-              @keydown.space.prevent="ui.abrirDetalhes(d)"
+          <div class="lista-vozes">
+            <button
+              v-for="v in atoresDublados"
+              :key="v.chave"
+              class="card-voz"
+              type="button"
+              :title="`Ver as dublagens de ${v.nome}`"
+              @click="vozAberta = v"
             >
-              <div class="item-poster-wrap">
-                <img v-if="d.poster" class="item-poster" :src="imagem(d.poster, 'm')" :alt="`Pôster de ${d.titulo}`" loading="lazy" />
-                <div v-else class="item-poster sem-poster">sem pôster</div>
+              <img v-if="v.foto" :src="imagem(v.foto, 'm')" :alt="v.nome" loading="lazy" />
+              <div v-else class="card-voz-sem-foto" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
               </div>
-
-              <div class="item-info">
-                <div class="item-titulo-linha">
-                  <h3>{{ d.titulo }}</h3>
+              <div class="card-voz-info">
+                <div class="card-voz-topo">
+                  <span class="card-voz-nome">{{ v.nome }}</span>
+                  <span class="card-voz-qtd">{{ v.obras.length }} {{ v.obras.length === 1 ? 'título' : 'títulos' }}</span>
                 </div>
-                <div class="item-sub">
-                  <span v-if="d.ano">{{ d.ano }}</span>
-                  <span>{{ d.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
-                </div>
-                <p class="item-genero dublagem-voz">
-                  Voz de
-                  <span
-                    class="dublagem-ator"
-                    role="link"
-                    @click.stop="abrirPessoa(d.atorId)"
-                  >{{ d.atorNome }}</span>
-                  <template v-if="d.personagem"> como {{ d.personagem }}</template>
-                </p>
-                <p v-if="d.estudio || d.temporadas?.length" class="item-genero">
-                  {{ [rotuloTemporadas(d.temporadas), d.estudio].filter(Boolean).join(' · ') }}
-                </p>
+                <span class="card-voz-resumo">{{ resumoObras(v) }}</span>
               </div>
-
-              <div class="item-seta" aria-hidden="true">›</div>
-            </article>
+              <svg class="card-voz-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+            </button>
           </div>
         </section>
 
@@ -515,8 +513,8 @@ async function abrirEpisodios(obra) {
           <div>
             <h2 class="voz-modal-nome">{{ vozAberta.nome }}</h2>
             <p class="voz-modal-sub">
-              Voz de {{ pessoa?.nome }} em {{ vozAberta.obras.length }}
-              {{ vozAberta.obras.length === 1 ? 'título' : 'títulos' }}
+              {{ vozAberta.legenda === 'Voz de' ? `Voz de ${pessoa?.nome}` : `Dublado por ${pessoa?.nome}` }} em
+              {{ vozAberta.obras.length }} {{ vozAberta.obras.length === 1 ? 'título' : 'títulos' }}
             </p>
           </div>
         </div>
