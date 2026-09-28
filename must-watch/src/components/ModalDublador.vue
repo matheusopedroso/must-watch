@@ -57,7 +57,11 @@ function salvarManual() {
 
     <div v-if="atual" class="atual">
       <img v-if="atual.foto" :src="imagem(atual.foto, 'm')" alt="" />
-      <div v-else class="sem-foto">🎙️</div>
+      <div v-else class="sem-foto">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" />
+        </svg>
+      </div>
       <span>{{ atual.nome }}</span>
       <button class="remover" type="button" :disabled="salvando" @click="salvando = true; emit('remover')">Remover</button>
     </div>

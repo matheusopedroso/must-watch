@@ -1015,7 +1015,16 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                   <div v-else class="sem-foto">🎭</div>
                   <div class="pessoa-info">
                     <div class="pessoa-titulo">
-                      <span class="nome">{{ p.nome }}</span>
+                      <span class="nome">
+                        {{ p.nome }}
+                        <span v-if="dubladorDe(p)" class="dublador">
+                           - Dublador:
+                          <span
+                            :class="{ 'dublador-link': dubladorDe(p).id }"
+                            @click.stop="abrirDublador(dubladorDe(p))"
+                          >{{ dubladorDe(p).nome }}</span>
+                        </span>
+                      </span>
                       <button
                         v-if="midia.tipo === 'serie' && p.episodios"
                         class="pessoa-episodios pessoa-episodios-botao"
@@ -1026,13 +1035,6 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                       </button>
                     </div>
                     <span v-if="p.personagem" class="personagem">{{ p.personagem }}</span>
-                    <span v-if="dubladorDe(p)" class="dublador">
-                      🎙️ Voz:
-                      <span
-                        :class="{ 'dublador-link': dubladorDe(p).id }"
-                        @click.stop="abrirDublador(dubladorDe(p))"
-                      >{{ dubladorDe(p).nome }}</span>
-                    </span>
                   </div>
                   <span
                     v-if="p.id"
@@ -1040,7 +1042,12 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                     role="button"
                     :title="dubladorDe(p) ? 'Alterar dublador' : 'Adicionar dublador'"
                     @click.stop="atorDublagem = p"
-                  >🎙️</span>
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="9" y="3" width="6" height="11" rx="3" />
+                      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                    </svg>
+                  </span>
                   <svg class="pessoa-seta" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m9 5 7 7-7 7" />
                   </svg>
@@ -1949,15 +1956,20 @@ h1 {
 .nome { display: block; min-width: 0; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; }
 .pessoa-episodios { flex: 0 0 auto; color: var(--muted); font-family: inherit; font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
 .personagem { display: block; margin-top: 3px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; line-height: 1.3; }
-.dublador { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; line-height: 1.3; }
+.dublador { font-weight: 400; color: var(--muted); }
 .dublador > span { color: var(--cream); font-weight: 700; }
-.dublador-link { text-decoration: underline; text-decoration-color: rgba(232, 184, 75, 0.5); text-underline-offset: 2px; }
+.dublador-link { cursor: pointer; text-decoration: underline; text-decoration-color: rgba(232, 184, 75, 0.5); text-underline-offset: 2px; }
 .dublador-link:hover { color: var(--gold); }
 .dublador-editar {
-  flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px;
-  border-radius: 50%; border: 1px solid rgba(244, 237, 224, 0.12); font-size: 14px; cursor: pointer;
+  flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 50%; border: 1px solid rgba(244, 237, 224, 0.12); cursor: pointer;
 }
 .dublador-editar:hover { border-color: var(--gold); }
+.dublador-editar:hover svg { stroke: var(--gold); }
+.dublador-editar svg {
+  width: 15px; height: 15px; fill: none; stroke: var(--muted);
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
 .pessoa-seta {
   width: 17px;
   height: 17px;
