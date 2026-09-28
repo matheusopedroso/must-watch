@@ -79,8 +79,18 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin()
         && request.resource.data.chave == midiaId
-        && request.resource.data.atores is map
-        && request.resource.data.atores.size() <= 200;
+        && request.resource.data.get('atores', {}) is map
+        && request.resource.data.get('atores', {}).size() <= 200;
+    }
+
+    // Índice reverso: obras dubladas por cada dublador (página da pessoa).
+    // get(...) aceita o documento sem o campo `obras`, que é o caso de
+    // remover um dublador cujo índice ainda não existia.
+    match /dubladores/{dubladorId} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.get('obras', {}) is map
+        && request.resource.data.get('obras', {}).size() <= 1000;
     }
   }
 }

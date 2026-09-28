@@ -8,7 +8,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy:teste": "npm run build && firebase hosting:channel:deploy teste --only mustwatch",
-    "deploy": "npm run build && firebase deploy --only hosting:mustwatch"
+    "deploy": "npm run build && firebase deploy --only hosting:mustwatch,firestore:rules",
+    "deploy:regras": "firebase deploy --only firestore:rules",
+    "deploy:functions": "firebase deploy --only functions"
+    
   },
   "dependencies": {
     "@vueuse/core": "^15.0.0",

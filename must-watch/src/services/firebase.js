@@ -681,28 +681,97 @@ export async function carregarDublagensFirebase(chave) {
   return atores && typeof atores === 'object' ? atores : {}
 }
 
-export async function salvarDublagemFirebase(chave, atorId, dublador) {
+/*
+ * Índice reverso: dubladores/{idTmdbDoDublador}
+ *   { obras: { "<chave>|<atorId>": { chave, tipo, id, titulo, poster, ano,
+ *                                   atorId, atorNome, atorFoto, personagem } } }
+ * É o que alimenta a seção "Dublagens" na página da pessoa.
+ * Gravado no mesmo batch da dublagem, então os dois nunca ficam divergentes.
+ */
+const chaveIndiceDublagem = (chave, atorId) => `${chave}|${atorId}`
+
+export async function salvarDublagemFirebase(chave, ator, dublador, anterior = null, obra = {}) {
+  const atorId = ator?.id
   if (!firebaseConfigurado || !chave || !atorId) return false
 
   const contexto = await obterContextoFirestore()
   if (!contexto) return false
 
-  const { doc, setDoc, deleteField } = contexto.firestore
+  const { doc, writeBatch, deleteField } = contexto.firestore
+  const idValido = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null)
+  const agora = Date.now()
+
   const valor = dublador
     ? {
-        id: Number.isInteger(Number(dublador.id)) && dublador.id ? Number(dublador.id) : null,
+        id: idValido(dublador.id),
         nome: String(dublador.nome || '').trim().slice(0, 120),
         foto: dublador.foto ? String(dublador.foto).slice(0, 300) : null,
-        atualizadoEm: Date.now(),
+        atualizadoEm: agora,
       }
-    : deleteField()
+    : null
+  if (valor && !valor.nome) return false
 
-  if (dublador && !valor.nome) return false
+  const batch = writeBatch(contexto.db)
+  const chaveIndice = chaveIndiceDublagem(chave, atorId)
 
-  await setDoc(
+  batch.set(
     doc(contexto.db, 'dublagens', String(chave)),
-    { chave: String(chave), atores: { [String(atorId)]: valor } },
+    { chave: String(chave), atores: { [String(atorId)]: valor || deleteField() } },
     { merge: true },
   )
+
+  // Tira a obra do índice do dublador anterior (troca ou remoção)
+  const idAnterior = idValido(anterior?.id)
+  if (idAnterior && idAnterior !== valor?.id) {
+    batch.set(
+      doc(contexto.db, 'dubladores', String(idAnterior)),
+      { obras: { [chaveIndice]: deleteField() } },
+      { merge: true },
+    )
+  }
+
+  // Coloca a obra no índice do novo dublador (só quem tem id no TMDB tem página)
+  if (valor?.id) {
+    batch.set(
+      doc(contexto.db, 'dubladores', String(valor.id)),
+      {
+        id: valor.id,
+        nome: valor.nome,
+        obras: {
+          [chaveIndice]: {
+            chave: String(chave),
+            tipo: obra.tipo === 'serie' ? 'serie' : 'filme',
+            id: idValido(obra.id),
+            titulo: String(obra.titulo || '').slice(0, 200),
+            poster: obra.poster ? String(obra.poster).slice(0, 300) : null,
+            ano: obra.ano ? String(obra.ano).slice(0, 4) : null,
+            atorId: Number(atorId),
+            atorNome: String(ator.nome || '').slice(0, 120),
+            atorFoto: ator.foto ? String(ator.foto).slice(0, 300) : null,
+            personagem: ator.personagem ? String(ator.personagem).slice(0, 200) : null,
+            atualizadoEm: agora,
+          },
+        },
+      },
+      { merge: true },
+    )
+  }
+
+  await batch.commit()
   return true
+}
+
+export async function carregarDublagensDoDubladorFirebase(dubladorId) {
+  if (!firebaseConfigurado || !dubladorId) return []
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return []
+
+  const { doc, getDoc } = contexto.firestore
+  const snapshot = await getDoc(doc(contexto.db, 'dubladores', String(dubladorId)))
+  const obras = snapshot.exists() ? snapshot.data()?.obras : null
+  if (!obras || typeof obras !== 'object') return []
+  return Object.values(obras)
+    .filter((o) => o?.chave && o?.id)
+    .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
 }

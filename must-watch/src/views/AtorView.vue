@@ -6,11 +6,14 @@ import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
 import { detalhesAtor, imagem, resumoSerie } from '@/services/tmdb'
 import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
+import { useDublagensStore } from '@/stores/dublagens'
 
 const route = useRoute()
 const router = useRouter()
 const ui = useUiStore()
 const config = useConfigStore()
+const dublagensStore = useDublagensStore()
+const dublagens = ref([])
 const pessoa = ref(null)
 const erro = ref(false)
 const filtro = ref('todos')
@@ -128,6 +131,10 @@ watch(
       router.replace('/busca')
       return
     }
+    dublagens.value = []
+    dublagensStore.obrasDublada(valor).then((lista) => {
+      if (id.value === valor) dublagens.value = lista
+    })
     try {
       pessoa.value = await detalhesAtor(valor)
       seoPessoa(pessoa.value)
@@ -198,7 +205,7 @@ async function abrirEpisodios(obra) {
           </div>
 
           <div class="hero-info">
-            <span class="tipo-label">Ator</span>
+            <span class="tipo-label">{{ dublagens.length ? 'Ator · Dublador' : 'Ator' }}</span>
             <h1>{{ pessoa.nome }}</h1>
 
             <p v-if="pessoa.biografia" class="biografia-hero">{{ pessoa.biografia }}</p>
@@ -233,6 +240,54 @@ async function abrirEpisodios(obra) {
       </section>
 
       <main class="conteudo">
+        <section v-if="dublagens.length" class="painel filmografia-painel dublagens-painel">
+          <div class="filmografia-cabecalho">
+            <div>
+              <div class="section-kicker">Dublagens</div>
+              <h2>{{ dublagens.length }} {{ dublagens.length === 1 ? 'título' : 'títulos' }}</h2>
+            </div>
+          </div>
+
+          <div class="lista-filmografia">
+            <article
+              v-for="d in dublagens"
+              :key="`${d.chave}|${d.atorId}`"
+              class="item-filmografia"
+              role="button"
+              tabindex="0"
+              @click="ui.abrirDetalhes(d)"
+              @keydown.enter.prevent="ui.abrirDetalhes(d)"
+              @keydown.space.prevent="ui.abrirDetalhes(d)"
+            >
+              <div class="item-poster-wrap">
+                <img v-if="d.poster" class="item-poster" :src="imagem(d.poster, 'm')" :alt="`Pôster de ${d.titulo}`" loading="lazy" />
+                <div v-else class="item-poster sem-poster">sem pôster</div>
+              </div>
+
+              <div class="item-info">
+                <div class="item-titulo-linha">
+                  <h3>{{ d.titulo }}</h3>
+                </div>
+                <div class="item-sub">
+                  <span v-if="d.ano">{{ d.ano }}</span>
+                  <span>{{ d.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
+                </div>
+                <p class="item-genero dublagem-voz">
+                  Voz de
+                  <span
+                    class="dublagem-ator"
+                    role="link"
+                    @click.stop="router.push({ name: 'ator', params: { id: d.atorId } })"
+                  >{{ d.atorNome }}</span>
+                  <template v-if="d.personagem"> como {{ d.personagem }}</template>
+                </p>
+              </div>
+
+              <div class="item-seta" aria-hidden="true">›</div>
+            </article>
+          </div>
+        </section>
+
         <section class="painel filmografia-painel">
           <div class="filmografia-cabecalho">
             <div>
@@ -593,4 +648,12 @@ padding: 4px 0;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.dublagens-painel { margin-bottom: 18px; }
+.dublagem-voz { color: var(--muted); }
+.dublagem-ator {
+  color: var(--cream); font-weight: 700; cursor: pointer;
+  text-decoration: underline; text-decoration-color: rgba(232, 184, 75, 0.5); text-underline-offset: 2px;
+}
+.dublagem-ator:hover { color: var(--gold); }
 </style>

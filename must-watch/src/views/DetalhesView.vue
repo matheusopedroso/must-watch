@@ -481,7 +481,7 @@ function abrirDublador(d) {
 async function salvarDublador(dublador) {
   const ator = atorDublagem.value
   if (!ator || !midia.value?.chave) return
-  const ok = await dublagens.definir(midia.value.chave, ator.id, dublador)
+  const ok = await dublagens.definir(midia.value.chave, ator, dublador, midia.value)
   ui.avisar(ok ? (dublador ? 'Dublador salvo ✓' : 'Dublador removido') : 'Não foi possível salvar o dublador')
   atorDublagem.value = null
 }
