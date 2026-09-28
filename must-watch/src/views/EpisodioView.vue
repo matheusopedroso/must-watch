@@ -16,6 +16,7 @@ const episodio = ref(null)
 const serie = ref(null)
 const erro = ref(false)
 const quantidadeVisivel = ref(12)
+const abaElenco = ref('principais')
 
 const serieId = computed(() => Number(route.params.serieId))
 const temporada = computed(() => Number(route.params.temporada))
@@ -45,11 +46,23 @@ const visto = computed(() =>
     ? historico.episodioVisto(serieChave.value, temporada.value, numero.value)
     : false,
 )
-const elencoVisivel = computed(() => episodio.value?.elenco?.slice(0, quantidadeVisivel.value) || [])
-const podeCarregarMais = computed(() => quantidadeVisivel.value < (episodio.value?.elenco?.length || 0))
+const gruposElenco = computed(() => ({
+  principais: episodio.value?.elencoPrincipal || episodio.value?.elenco || [],
+  convidados: episodio.value?.convidados || [],
+  extras: episodio.value?.extras || [],
+}))
+
+const elencoAtual = computed(() => gruposElenco.value[abaElenco.value] || [])
+const elencoVisivel = computed(() => elencoAtual.value.slice(0, quantidadeVisivel.value))
+const podeCarregarMais = computed(() => quantidadeVisivel.value < elencoAtual.value.length)
 const quantidadeRestante = computed(() =>
-  Math.min(12, Math.max(0, (episodio.value?.elenco?.length || 0) - quantidadeVisivel.value)),
+  Math.min(12, Math.max(0, elencoAtual.value.length - quantidadeVisivel.value)),
 )
+
+function trocarAbaElenco(aba) {
+  abaElenco.value = aba
+  quantidadeVisivel.value = 12
+}
 
 function formatarData(data) {
   if (!data) return ''
@@ -130,6 +143,10 @@ watch(
       if (serieId.value !== id || temporada.value !== temp || numero.value !== ep) return
       episodio.value = dadosEpisodio
       serie.value = dadosSerie
+      abaElenco.value = dadosEpisodio.elencoPrincipal?.length ? 'principais' : (
+        dadosEpisodio.convidados?.length ? 'convidados' : 'extras'
+      )
+      quantidadeVisivel.value = 12
     } catch {
       erro.value = true
     }
@@ -257,14 +274,34 @@ watch(
           <div class="section-kicker">Pessoas neste episódio</div>
           <div class="elenco-cabecalho">
             <div>
-              <h2>{{ episodio.elenco.length }} {{ episodio.elenco.length === 1 ? 'pessoa' : 'pessoas' }}</h2>
+              <h2>{{ elencoAtual.length }} {{ elencoAtual.length === 1 ? 'pessoa' : 'pessoas' }}</h2>
             </div>
+          </div>
+
+          <div class="elenco-abas" role="tablist" aria-label="Categorias do elenco">
+            <button
+              v-for="aba in [
+                { id: 'principais', label: 'Atores principais', total: gruposElenco.principais.length },
+                { id: 'convidados', label: 'Convidados', total: gruposElenco.convidados.length },
+                { id: 'extras', label: 'Extras', total: gruposElenco.extras.length },
+              ]"
+              v-show="aba.total > 0"
+              :key="aba.id"
+              class="elenco-aba"
+              :class="{ ativa: abaElenco === aba.id }"
+              type="button"
+              role="tab"
+              :aria-selected="abaElenco === aba.id"
+              @click="trocarAbaElenco(aba.id)"
+            >
+              {{ aba.label }} <span>{{ aba.total }}</span>
+            </button>
           </div>
 
           <div v-if="elencoVisivel.length" class="lista-pessoas">
             <button
               v-for="pessoa in elencoVisivel"
-              :key="pessoa.id"
+              :key="`${abaElenco}-${pessoa.id}`"
               class="item-pessoa"
               type="button"
               @click="abrirPessoa(pessoa)"
@@ -278,7 +315,7 @@ watch(
               <span class="pessoa-seta" aria-hidden="true">›</span>
             </button>
           </div>
-          <p v-else class="vazio">Elenco do episódio não disponível.</p>
+          <p v-else class="vazio">Elenco desta categoria não disponível.</p>
 
           <div v-if="podeCarregarMais" class="carregar-mais-wrap">
             <button class="btn btn-contorno-claro carregar-mais" type="button" @click="carregarMais">
@@ -361,6 +398,38 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 .elenco-cabecalho { margin-bottom: 16px; }
 .elenco-cabecalho h2 { margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.05; }
 .section-kicker { margin-bottom: 16px; color: var(--muted); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; }
+ .elenco-abas {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.elenco-abas::-webkit-scrollbar { display: none; }
+.elenco-aba {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid rgba(244,237,224,0.1);
+  border-radius: 999px;
+  background: rgba(244,237,224,0.035);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.elenco-aba span { margin-left: 4px; opacity: 0.72; }
+.elenco-aba:hover { background: rgba(244,237,224,0.07); color: var(--cream); }
+.elenco-aba.ativa {
+  color: var(--cream);
+  border-color: rgba(232,184,75,0.42);
+  background: rgba(232,184,75,0.1);
+}
 .lista-pessoas { display: flex; flex-direction: column; gap: 8px; }
 .item-pessoa { display: grid; grid-template-columns: 56px minmax(0,1fr) auto; align-items: center; gap: 16px; width: 100%; padding: 8px 8px; border: 1px solid rgba(244,237,224,0.06); border-radius: 16px; background: rgba(244,237,224,0.03); color: inherit; text-align: left; cursor: pointer; }
 .item-pessoa:hover, .item-pessoa:focus-visible { background: rgba(244,237,224,0.06); border-color: rgba(244,237,224,0.14); outline: none; }

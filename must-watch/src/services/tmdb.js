@@ -547,19 +547,43 @@ export async function detalhesEpisodio(serieId, temporada, episodio) {
     }
   }
 
-  const pessoasVistas = new Set()
-  const elenco = (d.credits?.cast || [])
-    .filter((p) => p?.id && p?.name)
-    .map((p) => ({
-      id: p.id,
-      nome: p.name,
-      personagem: p.character || null,
-      foto: p.profile_path || null,
-      ordem: Number.isFinite(Number(p.order)) ? Number(p.order) : 9999,
-    }))
-    .filter((p) => !pessoasVistas.has(p.id) && pessoasVistas.add(p.id))
-    .sort((a, b) => a.ordem - b.ordem)
-    .map(({ ordem, ...p }) => p)
+  /*
+   * O TMDB separa o elenco de um episódio em `cast` e `guest_stars`.
+   * Antes usávamos somente `cast`, o que fazia episódios de séries parecerem
+   * ter pouquíssimas pessoas. Mantemos as categorias separadas para a UI,
+   * sem fazer uma segunda chamada à API.
+   *
+   * O endpoint de créditos do episódio não expõe uma categoria formal
+   * chamada "extras". Por isso, não inventamos uma classificação: a aba
+   * Extras só será exibida quando o TMDB fornecer esse grupo no futuro.
+   */
+  const normalizarPessoaElenco = (p, ordemPadrao = 9999) => ({
+    id: p.id,
+    nome: p.name,
+    personagem: p.character || p.roles?.[0]?.character || null,
+    foto: p.profile_path || null,
+    ordem: Number.isFinite(Number(p.order)) ? Number(p.order) : ordemPadrao,
+  })
+
+  const normalizarGrupoElenco = (lista) => {
+    const vistas = new Set()
+    return (lista || [])
+      .filter((p) => p?.id && p?.name)
+      .map((p) => normalizarPessoaElenco(p))
+      .filter((p) => !vistas.has(p.id) && vistas.add(p.id))
+      .sort((a, b) => a.ordem - b.ordem)
+      .map(({ ordem, ...p }) => p)
+  }
+
+  const elencoPrincipal = normalizarGrupoElenco(d.credits?.cast || [])
+  const convidados = normalizarGrupoElenco(d.credits?.guest_stars || [])
+
+  // O TMDB não fornece "extras" como grupo separado nesse endpoint.
+  const extras = []
+
+  // Mantém `elenco` para compatibilidade com qualquer consumidor antigo.
+  const elenco = [...elencoPrincipal, ...convidados, ...extras]
+    .filter((p, index, lista) => lista.findIndex((x) => x.id === p.id) === index)
 
   const creditos = (d.credits?.crew || [])
     .filter((p) => p?.id && p?.name)
@@ -594,6 +618,9 @@ export async function detalhesEpisodio(serieId, temporada, episodio) {
     imagem: d.still_path || null,
     imdb: d.external_ids?.imdb_id || null,
     elenco,
+    elencoPrincipal,
+    convidados,
+    extras,
     direcao,
     roteiristas,
   }
