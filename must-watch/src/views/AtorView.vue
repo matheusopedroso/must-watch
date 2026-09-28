@@ -6,6 +6,7 @@ import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
 import { detalhesAtor, imagem, resumoSerie } from '@/services/tmdb'
 import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
+import ModalBase from '@/components/ModalBase.vue'
 import { useDublagensStore } from '@/stores/dublagens'
 import { rotuloTemporadas } from '@/utils/temporadas'
 
@@ -18,15 +19,41 @@ const dublagens = ref([])          // obras em que esta pessoa DUBLOU alguém
 const dubladoresDoAtor = ref([])   // obras em que esta pessoa FOI dublada
 const abaPessoa = ref('trabalhos') // trabalhos | dubladores | dublados
 
+/* Aba Dubladores: agrupa por dublador; cada um lista as obras em que fez a voz */
+const vozesDoAtor = computed(() => {
+  const grupos = new Map()
+  for (const obra of dubladoresDoAtor.value) {
+    for (const d of obra.lista || []) {
+      const chaveDublador = d.id ? `id:${d.id}` : `nome:${String(d.nome).toLowerCase()}`
+      const grupo = grupos.get(chaveDublador) || { chave: chaveDublador, id: d.id || null, nome: d.nome, foto: d.foto || null, obras: [] }
+      if (!grupo.foto && d.foto) grupo.foto = d.foto
+      grupo.obras.push({ ...obra, estudio: d.estudio || null, temporadas: d.temporadas || [] })
+      grupos.set(chaveDublador, grupo)
+    }
+  }
+  // quem dublou mais vezes aparece primeiro
+  return [...grupos.values()].sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
+})
+
 const abasPessoa = computed(() => [
   { id: 'trabalhos', rotulo: 'Trabalhos', total: pessoa.value?.obras?.length || 0 },
-  dubladoresDoAtor.value.length && { id: 'dubladores', rotulo: 'Dubladores', total: dubladoresDoAtor.value.length },
+  vozesDoAtor.value.length && { id: 'dubladores', rotulo: 'Dubladores', total: vozesDoAtor.value.length },
   dublagens.value.length && { id: 'dublados', rotulo: 'Atores dublados', total: dublagens.value.length },
 ].filter(Boolean))
 
 function abrirPessoa(pessoaId) {
-  if (pessoaId) router.push({ name: 'ator', params: { id: pessoaId } })
+  if (!pessoaId) return
+  vozAberta.value = null
+  router.push({ name: 'ator', params: { id: pessoaId } })
 }
+
+/* Modal com as obras em que um dublador fez a voz deste ator */
+const vozAberta = ref(null)
+function abrirObraDaVoz(obra) {
+  vozAberta.value = null
+  ui.abrirDetalhes(obra)
+}
+const resumoObras = (v) => v.obras.map((o) => o.titulo).join(', ')
 const pessoa = ref(null)
 const erro = ref(false)
 const filtro = ref('todos')
@@ -271,53 +298,38 @@ async function abrirEpisodios(obra) {
           >{{ a.rotulo }} <span>{{ a.total }}</span></button>
         </nav>
 
-        <!-- Dubladores: quem já deu voz a esta pessoa, obra por obra -->
+        <!-- Dubladores: quem já deu voz a esta pessoa (destaque no dublador, obras embaixo) -->
         <section v-if="abaPessoa === 'dubladores'" class="painel filmografia-painel">
           <div class="filmografia-cabecalho">
             <div>
               <div class="section-kicker">Dubladores</div>
-              <h2>{{ dubladoresDoAtor.length }} {{ dubladoresDoAtor.length === 1 ? 'título' : 'títulos' }}</h2>
+              <h2>{{ vozesDoAtor.length }} {{ vozesDoAtor.length === 1 ? 'dublador' : 'dubladores' }}</h2>
             </div>
           </div>
 
           <div class="lista-filmografia">
             <article
-              v-for="o in dubladoresDoAtor"
-              :key="o.chave"
-              class="item-filmografia"
+              v-for="v in vozesDoAtor"
+              :key="v.chave"
+              class="item-filmografia item-voz"
               role="button"
               tabindex="0"
-              @click="ui.abrirDetalhes(o)"
-              @keydown.enter.prevent="ui.abrirDetalhes(o)"
-              @keydown.space.prevent="ui.abrirDetalhes(o)"
+              :title="`Ver as dublagens de ${v.nome}`"
+              @click="vozAberta = v"
+              @keydown.enter.prevent="vozAberta = v"
+              @keydown.space.prevent="vozAberta = v"
             >
-              <div class="item-poster-wrap">
-                <img v-if="o.poster" class="item-poster" :src="imagem(o.poster, 'm')" :alt="`Pôster de ${o.titulo}`" loading="lazy" />
-                <div v-else class="item-poster sem-poster">sem pôster</div>
+              <img v-if="v.foto" class="voz-foto" :src="imagem(v.foto, 'm')" :alt="v.nome" loading="lazy" />
+              <div v-else class="voz-foto voz-foto-vazia" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
               </div>
 
               <div class="item-info">
                 <div class="item-titulo-linha">
-                  <h3>{{ o.titulo }}</h3>
+                  <h3>{{ v.nome }}</h3>
+                  <span class="item-episodios">{{ v.obras.length }} {{ v.obras.length === 1 ? 'título' : 'títulos' }}</span>
                 </div>
-                <div class="item-sub">
-                  <span v-if="o.ano">{{ o.ano }}</span>
-                  <span>{{ o.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
-                </div>
-                <p v-if="o.personagem" class="item-genero">Como {{ o.personagem }}</p>
-                <ul class="vozes">
-                  <li v-for="d in o.lista" :key="d.id || d.nome">
-                    <span
-                      class="voz-nome"
-                      :class="{ 'dublagem-ator': d.id }"
-                      :role="d.id ? 'link' : undefined"
-                      @click.stop="abrirPessoa(d.id)"
-                    >{{ d.nome }}</span>
-                    <span v-if="d.estudio || d.temporadas?.length" class="voz-extra">
-                      {{ [rotuloTemporadas(d.temporadas), d.estudio].filter(Boolean).join(' · ') }}
-                    </span>
-                  </li>
-                </ul>
+                <p class="voz-resumo">{{ resumoObras(v) }}</p>
               </div>
 
               <div class="item-seta" aria-hidden="true">›</div>
@@ -498,6 +510,53 @@ async function abrirEpisodios(obra) {
       <div class="esqueleto linha curta"></div>
       <div class="esqueleto linha"></div>
     </div>
+    <ModalBase :aberto="Boolean(vozAberta)" :camada="250" rotulo="Dublagens" @fechar="vozAberta = null">
+      <template v-if="vozAberta">
+        <div class="voz-modal-topo">
+          <img v-if="vozAberta.foto" class="voz-foto" :src="imagem(vozAberta.foto, 'm')" :alt="vozAberta.nome" />
+          <div v-else class="voz-foto voz-foto-vazia" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+          </div>
+          <div>
+            <h2 class="voz-modal-nome">{{ vozAberta.nome }}</h2>
+            <p class="voz-modal-sub">
+              Voz de {{ pessoa?.nome }} em {{ vozAberta.obras.length }}
+              {{ vozAberta.obras.length === 1 ? 'título' : 'títulos' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="voz-modal-lista">
+          <button
+            v-for="o in vozAberta.obras"
+            :key="o.chave"
+            class="voz-modal-item"
+            type="button"
+            @click="abrirObraDaVoz(o)"
+          >
+            <img v-if="o.poster" :src="imagem(o.poster, 'm')" :alt="`Pôster de ${o.titulo}`" loading="lazy" />
+            <div v-else class="voz-modal-sem-poster" aria-hidden="true"></div>
+            <div class="voz-modal-info">
+              <strong>{{ o.titulo }}</strong>
+              <span>{{ [o.ano, o.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }}</span>
+              <span v-if="o.personagem">como {{ o.personagem }}</span>
+              <span v-if="o.estudio || o.temporadas?.length" class="voz-modal-extra">
+                {{ [rotuloTemporadas(o.temporadas), o.estudio].filter(Boolean).join(' · ') }}
+              </span>
+            </div>
+            <svg class="voz-modal-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+          </button>
+        </div>
+
+        <button
+          v-if="vozAberta.id"
+          class="btn btn-contorno-claro voz-modal-perfil"
+          type="button"
+          @click="abrirPessoa(vozAberta.id)"
+        >Ver página de {{ vozAberta.nome }}</button>
+      </template>
+    </ModalBase>
+
     <ModalEpisodiosPessoa
       :aberto="Boolean(modalEpisodios)"
       :serie-id="modalEpisodios?.serieId ?? null"
@@ -738,7 +797,11 @@ padding: 4px 0;
   text-underline-offset: 3px;
 }
 
-.abas-pessoa { display: flex; gap: 8px; margin: 0 0 18px; overflow-x: auto; scrollbar-width: none; }
+.abas-pessoa {
+  position: relative; z-index: 1; /* fica acima do fundo do topo (evita o corte) */
+  display: flex; gap: 8px; margin: 14px 0 18px; padding: 3px 2px;
+  overflow-x: auto; scrollbar-width: none;
+}
 .abas-pessoa::-webkit-scrollbar { display: none; }
 .aba-pessoa {
   flex: 0 0 auto; min-height: 40px; padding: 8px 16px;
@@ -750,9 +813,35 @@ padding: 4px 0;
 .aba-pessoa span { margin-left: 4px; opacity: 0.72; }
 .aba-pessoa:hover { background: rgba(244,237,224,0.07); color: var(--cream); }
 .aba-pessoa.ativa { color: var(--cream); border-color: rgba(232,184,75,0.42); background: rgba(232,184,75,0.1); }
-.vozes { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
-.vozes li { font-size: 12px; line-height: 1.4; }
-.voz-nome { font-weight: 700; color: var(--cream); }
+.voz-resumo {
+  margin: 4px 0 0; color: var(--muted); font-size: 12px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.voz-modal-topo { display: flex; align-items: center; gap: 14px; margin: 4px 36px 18px 0; }
+.voz-modal-nome { margin: 0; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; }
+.voz-modal-sub { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.voz-modal-lista { display: grid; gap: 8px; max-height: min(55vh, 520px); overflow-y: auto; overscroll-behavior: contain; }
+.voz-modal-item {
+  display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: 100%; padding: 8px; border-radius: 12px; font: inherit; color: inherit; text-align: left; cursor: pointer;
+  background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
+}
+.voz-modal-item:hover { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); }
+.voz-modal-item img, .voz-modal-sem-poster { width: 46px; aspect-ratio: 2 / 3; border-radius: 6px; object-fit: cover; background: var(--ink-2); }
+.voz-modal-info { min-width: 0; display: grid; gap: 2px; }
+.voz-modal-info strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voz-modal-info span { color: var(--muted); font-size: 11.5px; }
+.voz-modal-info .voz-modal-extra { color: var(--gold); }
+.voz-modal-seta { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.voz-modal-perfil { width: 100%; justify-content: center; margin-top: 14px; }
+.voz-foto {
+  width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
+  background: var(--ink-2); display: grid; place-items: center;
+}
+.voz-foto-vazia svg {
+  width: 26px; height: 26px; fill: none; stroke: var(--muted);
+  stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
 .voz-extra { margin-left: 6px; color: var(--muted); }
 .dublagem-voz { color: var(--muted); }
 .dublagem-ator {
