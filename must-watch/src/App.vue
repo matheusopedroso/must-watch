@@ -56,22 +56,15 @@ watch(() => route.fullPath, () => {
 
 onMounted(() => {
   const iniciar = async () => {
-    // Carrega também as Custom Claims do Firebase Authentication.
-    // Sem isso, o estado `conta.usuario.admin` permanece vazio no primeiro
-    // carregamento e os controles de moderação não aparecem.
+    // A identidade precisa estar disponível antes das ações que exigem login.
+    // A store deduplica chamadas simultâneas, então isto não cria uma segunda
+    // inicialização se alguma ação também precisar recuperar a sessão.
     await conta.atualizar()
-    // Sempre pergunta ao servidor (o Firestore é a fonte de verdade), mesmo que
-    // o aparelho ache que está desconectado. Antes, se o cache local marcasse
-    // "desconectado" uma vez, o app nunca mais conferia e a conexão sumia de vez.
     const conectado = await trakt.atualizarStatus()
     if (conectado) void trakt.sincronizar({ silencioso: true })
   }
 
-  if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-    window.requestIdleCallback(iniciar, { timeout: 2500 })
-  } else {
-    window.setTimeout(iniciar, 1500)
-  }
+  void iniciar()
 })
 
 // No celular o app fica aberto em segundo plano por dias, e o onMounted acima só

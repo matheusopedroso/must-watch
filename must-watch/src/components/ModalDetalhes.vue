@@ -112,7 +112,8 @@ const notaPessoal = computed(
 )
 const marcandoComo = ref(null) // 'hoje' | 'antes' enquanto a avaliação está aberta
 
-function clicarAssistido(como) {
+async function clicarAssistido(como) {
+  if (!(await ui.exigirLogin('visto', () => clicarAssistido(como)))) return
   if (visto.value === como) return historico.desmarcar(midia.value.chave) // tocar de novo desmarca
   marcandoComo.value = como
 }

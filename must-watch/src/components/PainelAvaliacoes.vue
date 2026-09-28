@@ -115,11 +115,8 @@ async function salvarAvaliacao(avaliacao) {
   );
 }
 
-function abrirAvaliacao() {
-  if (!conta.conectadoGoogle.value) {
-    ui.exigirLogin('avaliar', () => (avaliando.value = true))
-    return
-  }
+async function abrirAvaliacao() {
+  if (!(await ui.exigirLogin('avaliar', () => (avaliando.value = true)))) return
   avaliando.value = true
 }
 
@@ -132,11 +129,8 @@ async function removerAvaliacao() {
 
 /* a página pode abrir o modal pelo botão do topo */
 defineExpose({
-  abrirAvaliacao: () => {
-    if (!conta.conectadoGoogle.value) {
-      ui.exigirLogin('avaliar', () => (avaliando.value = true))
-      return
-    }
+  abrirAvaliacao: async () => {
+    if (!(await ui.exigirLogin('avaliar', () => (avaliando.value = true)))) return
     avaliando.value = true
   },
   avaliacaoAtual,

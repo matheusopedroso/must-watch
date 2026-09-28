@@ -86,8 +86,4 @@ const iniciarFirebase = async () => {
   }
 }
 
-if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-  window.requestIdleCallback(iniciarFirebase, { timeout: 1500 })
-} else {
-  window.setTimeout(iniciarFirebase, 0)
-}
+void iniciarFirebase()

@@ -33,18 +33,27 @@ export const useContaStore = defineStore('conta', () => {
   const usuario = ref(null)
   const carregando = ref(false)
   const erro = ref('')
+  let atualizacaoPendente = null
 
-  async function atualizar() {
-    try {
-      usuario.value = await obterEstadoContaFirebase(true)
-      // Erro ao voltar do Google (login por redirect): mostra em Ajustes
-      const erroRedirect = consumirErroLoginGoogle()
-      if (erroRedirect) erro.value = mensagemDeErro(erroRedirect)
-      return usuario.value
-    } catch (e) {
-      erro.value = e?.message || 'Não foi possível carregar a conta.'
-      return null
-    }
+  async function atualizar(forcarToken = false) {
+    if (atualizacaoPendente) return atualizacaoPendente
+
+    atualizacaoPendente = (async () => {
+      try {
+        usuario.value = await obterEstadoContaFirebase(forcarToken)
+        // Erro ao voltar do Google (login por redirect): mostra em Ajustes
+        const erroRedirect = consumirErroLoginGoogle()
+        if (erroRedirect) erro.value = mensagemDeErro(erroRedirect)
+        return usuario.value
+      } catch (e) {
+        erro.value = e?.message || 'Não foi possível carregar a conta.'
+        return null
+      } finally {
+        atualizacaoPendente = null
+      }
+    })()
+
+    return atualizacaoPendente
   }
 
   async function sincronizarDadosDaConta(forcar = false) {

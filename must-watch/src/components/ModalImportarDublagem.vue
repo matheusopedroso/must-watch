@@ -2,10 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
-import { buscarAtores, imagem } from '@/services/tmdb'
-import {
-  WIKI_NOME, buscarPaginasWiki, interpretarWikitexto, normalizarNome, obterWikitexto,
-} from '@/services/dublagemWiki'
+import { imagem } from '@/services/tmdb'
+import { WIKI_NOME, buscarPaginasWiki, obterWikitexto } from '@/services/dublagemWiki'
+import { estudiosUsados, listaFinal, montarLinhas } from '@/services/importarDublagem'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { rotuloTemporadas } from '@/utils/temporadas'
@@ -95,74 +94,19 @@ async function usarTextoColado() {
 }
 
 const ehSerie = computed(() => props.midia?.tipo === 'serie')
-// números das temporadas da série no TMDB (as da wiki são limitadas a eles)
-const temporadasDaSerie = computed(() => (props.midia?.temporadasDetalhes || []).map((t) => t.numero))
-const totalTemporadas = computed(() => Math.max(0, ...temporadasDaSerie.value))
-const temporadasValidas = (lista) => (ehSerie.value
-  ? (lista || []).filter((t) => temporadasDaSerie.value.includes(t))
-  : [])
-const unir = (a, b) => [...new Set([...(a || []), ...(b || [])])].sort((x, y) => x - y)
-
-// Procura o dublador no TMDB; só aceita quando o nome bate exatamente
-async function dubladorNoTmdb({ nome, estudio, temporadas }) {
-  const alvo = normalizarNome(nome)
-  const achados = await buscarAtores(nome)
-  const exato = achados.find((p) => normalizarNome(p.nome) === alvo)
-  const base = exato ? { id: exato.id, nome: exato.nome, foto: exato.foto } : { id: null, nome, foto: null }
-  return { ...base, estudio: estudio || null, temporadas: temporadasValidas(temporadas) }
-}
-
-const mesmoDublador = (a, b) =>
-  (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
 
 async function montarPrevia(wikitexto, fonteEscolhida) {
-  const lido = interpretarWikitexto(wikitexto, { totalTemporadas: totalTemporadas.value })
-  if (!lido.linhas.length) {
+  const chave = props.midia?.chave
+  const resultado = await montarLinhas(wikitexto, props.midia, (atorId) => dublagens.dubladoresDe(chave, atorId))
+  if (!resultado.linhas.length) {
     erro.value = 'Não encontrei a tabela de elenco com dubladores nesta página.'
     return
   }
-
-  const elenco = [...(props.midia?.elenco || []), ...(props.midia?.elencoSecundario || [])]
-  const porNome = new Map(elenco.map((p) => [normalizarNome(p.nome), p]))
-  const chave = props.midia?.chave
-
-  linhas.value = await Promise.all(lido.linhas.map(async (linha, i) => {
-    const ator = porNome.get(normalizarNome(linha.original))
-      || elenco.find((p) => p.personagem && linha.personagem
-        && normalizarNome(p.personagem) === normalizarNome(linha.personagem))
-      || null
-    const dubladores = await Promise.all(linha.dubladores.map(dubladorNoTmdb))
-    const existentes = ator ? dublagens.dubladoresDe(chave, ator.id) : []
-
-    // quem da wiki ainda não está cadastrado para esse ator
-    const novos = dubladores.filter((d) => !existentes.some((e) => mesmoDublador(e, d)))
-    // quem já está cadastrado mas ganharia estúdio ou temporadas vindos da wiki
-    const completa = existentes.some((e) => {
-      const d = dubladores.find((x) => mesmoDublador(e, x))
-      if (!d) return false
-      return (!e.estudio && d.estudio) || unir(e.temporadas, d.temporadas).length > (e.temporadas || []).length
-    })
-    let situacao = 'novo'
-    if (!ator) situacao = 'sem-ator'
-    else if (existentes.length && !novos.length && !completa) situacao = 'igual'
-    else if (existentes.length) situacao = 'soma'
-
-    return {
-      id: i,
-      linha,
-      ator,
-      dubladores,
-      existentes,
-      novos,
-      situacao,
-      marcada: situacao === 'novo' || situacao === 'soma',
-    }
-  }))
-
-  adicionais.value = lido.adicionais
+  linhas.value = resultado.linhas
+  adicionais.value = resultado.adicionais
   // estúdio padrão: o do infobox quando é um só (colunas por estúdio já vêm preenchidas)
-  estudio.value = lido.estudios.length === 1 ? lido.estudios[0] : ''
-  estudiosDaPagina.value = lido.estudios
+  estudio.value = resultado.estudios.length === 1 ? resultado.estudios[0] : ''
+  estudiosDaPagina.value = resultado.estudios
   fonte.value = fonteEscolhida
   etapa.value = 'previa'
 }
@@ -177,32 +121,23 @@ const ROTULO_SITUACAO = {
 async function importar() {
   if (!selecionadas.value.length || salvando.value) return
   salvando.value = true
-  const chave = props.midia?.chave
   const padrao = estudio.value.trim() || null
-  const estudioDe = (d) => d.estudio || padrao
 
   // cadastra na lista do seletor todos os estúdios que serão usados
-  const usados = new Set(selecionadas.value.flatMap((l) => l.novos.map(estudioDe)).filter(Boolean))
-  for (const nome of usados) await estudios.adicionar(nome)
+  for (const nome of estudiosUsados(selecionadas.value, padrao)) await estudios.adicionar(nome)
 
-  let ok = 0
-  for (const l of selecionadas.value) {
-    // mescla: quem já estava continua (e ganha estúdio/temporadas que faltavam);
-    // quem é novo entra com o estúdio e as temporadas da wiki
-    const lista = [
-      ...l.existentes.map((e) => {
-        const d = l.dubladores.find((x) => mesmoDublador(e, x))
-        if (!d) return e
-        return { ...e, estudio: e.estudio || estudioDe(d), temporadas: unir(e.temporadas, d.temporadas) }
-      }),
-      ...l.novos.map((d) => ({ ...d, estudio: estudioDe(d), temporadas: d.temporadas || [] })),
-    ]
-    if (await dublagens.definir(chave, l.ator, lista, props.midia)) ok++
-  }
-  if (ok && fonte.value) await dublagens.definirFonte(chave, fonte.value)
+  // tudo num lote só: cada documento é gravado uma única vez
+  const entradas = selecionadas.value.map((l) => ({ ator: l.ator, lista: listaFinal(l, padrao) }))
+  const ok = await dublagens.definirLote(
+    props.midia?.chave,
+    entradas,
+    props.midia,
+    fonte.value ? { fonte: fonte.value } : {},
+  )
 
   salvando.value = false
-  emit('concluido', { importados: ok, total: selecionadas.value.length })
+  const total = entradas.length
+  emit('concluido', { importados: ok ? total : 0, total })
 }
 </script>
 

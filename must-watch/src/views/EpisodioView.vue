@@ -36,11 +36,8 @@ const chaveEpisodio = computed(() =>
   serieChave.value && temporada.value && numero.value ? `${serieChave.value}:s${temporada.value}e${numero.value}` : null,
 )
 /* rola até a seção de avaliações */
-function abrirAvaliacao() {
-  if (!conta.conectadoGoogle.value) {
-    ui.exigirLogin('avaliar', () => painelAvaliacoes.value?.abrirAvaliacao())
-    return
-  }
+async function abrirAvaliacao() {
+  if (!(await ui.exigirLogin('avaliar', () => painelAvaliacoes.value?.abrirAvaliacao()))) return
   painelAvaliacoes.value?.abrirAvaliacao()
 }
 
@@ -157,11 +154,8 @@ async function salvarDubladores(lista) {
   atorDublagem.value = null
 }
 
-function alternarVisto() {
-  if (!conta.conectadoGoogle.value) {
-    ui.exigirLogin('visto', () => alternarVisto())
-    return
-  }
+async function alternarVisto() {
+  if (!(await ui.exigirLogin('visto', () => alternarVisto()))) return
   if (!serieChave.value || !temporada.value || !numero.value || !episodio.value) return
   const marcado = historico.alternarEpisodio(
     serieChave.value,

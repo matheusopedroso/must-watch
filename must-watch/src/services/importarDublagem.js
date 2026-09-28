@@ -1,0 +1,126 @@
+/*
+ * Importação de dublagem da Dublagem Wiki — lógica compartilhada entre o
+ * modal (manual, com prévia) e a importação automática ao abrir um título.
+ */
+import { buscarAtores } from '@/services/tmdb'
+import {
+  WIKI_NOME, buscarPaginasWiki, interpretarWikitexto, lerInfoboxObra, normalizarNome, obterWikitexto,
+} from '@/services/dublagemWiki'
+
+export const mesmoDublador = (a, b) =>
+  (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
+
+const unir = (a, b) => [...new Set([...(a || []), ...(b || [])])].sort((x, y) => x - y)
+
+const numerosTemporadas = (midia) => (midia?.temporadasDetalhes || []).map((t) => t.numero)
+
+// Procura o dublador no TMDB; só aceita quando o nome bate exatamente
+async function dubladorNoTmdb({ nome, estudio, temporadas }, validas) {
+  const alvo = normalizarNome(nome)
+  const achados = await buscarAtores(nome)
+  const exato = achados.find((p) => normalizarNome(p.nome) === alvo)
+  const base = exato ? { id: exato.id, nome: exato.nome, foto: exato.foto } : { id: null, nome, foto: null }
+  return { ...base, estudio: estudio || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)) }
+}
+
+/*
+ * Lê o wikitexto e monta as linhas da prévia.
+ * existentesDe(atorId) devolve os dubladores já cadastrados para o ator.
+ * Cada linha: { id, linha, ator, dubladores, existentes, novos, situacao, marcada }
+ *   situacao: novo | soma (completa o atual) | igual | sem-ator
+ */
+export async function montarLinhas(wikitexto, midia, existentesDe) {
+  const validas = midia?.tipo === 'serie' ? numerosTemporadas(midia) : []
+  const lido = interpretarWikitexto(wikitexto, { totalTemporadas: Math.max(0, ...validas) })
+
+  const elenco = [...(midia?.elenco || []), ...(midia?.elencoSecundario || [])]
+  const porNome = new Map(elenco.map((p) => [normalizarNome(p.nome), p]))
+
+  const linhas = await Promise.all(lido.linhas.map(async (linha, i) => {
+    const ator = porNome.get(normalizarNome(linha.original))
+      || elenco.find((p) => p.personagem && linha.personagem
+        && normalizarNome(p.personagem) === normalizarNome(linha.personagem))
+      || null
+    // sem ator no elenco não vale a pena buscar os dubladores no TMDB
+    const dubladores = ator
+      ? await Promise.all(linha.dubladores.map((d) => dubladorNoTmdb(d, validas)))
+      : linha.dubladores.map((d) => ({ id: null, nome: d.nome, foto: null, estudio: d.estudio || null, temporadas: [] }))
+    const existentes = ator ? existentesDe(ator.id) : []
+
+    const novos = dubladores.filter((d) => !existentes.some((e) => mesmoDublador(e, d)))
+    // quem já está cadastrado mas ganharia estúdio ou temporadas vindos da wiki
+    const completa = existentes.some((e) => {
+      const d = dubladores.find((x) => mesmoDublador(e, x))
+      if (!d) return false
+      return (!e.estudio && d.estudio) || unir(e.temporadas, d.temporadas).length > (e.temporadas || []).length
+    })
+    let situacao = 'novo'
+    if (!ator) situacao = 'sem-ator'
+    else if (existentes.length && !novos.length && !completa) situacao = 'igual'
+    else if (existentes.length) situacao = 'soma'
+
+    return { id: i, linha, ator, dubladores, existentes, novos, situacao, marcada: situacao === 'novo' || situacao === 'soma' }
+  }))
+
+  return { linhas, estudios: lido.estudios, adicionais: lido.adicionais, infobox: lerInfoboxObra(wikitexto) }
+}
+
+/* Lista final de um ator: mantém os existentes (completando o que falta) e soma os novos */
+export function listaFinal(linha, estudioPadrao = null) {
+  const estudioDe = (d) => d.estudio || estudioPadrao || null
+  return [
+    ...linha.existentes.map((e) => {
+      const d = linha.dubladores.find((x) => mesmoDublador(e, x))
+      if (!d) return e
+      return { ...e, estudio: e.estudio || estudioDe(d), temporadas: unir(e.temporadas, d.temporadas) }
+    }),
+    ...linha.novos.map((d) => ({ ...d, estudio: estudioDe(d), temporadas: d.temporadas || [] })),
+  ]
+}
+
+/* Estúdios que a importação vai usar (para cadastrar no seletor) */
+export const estudiosUsados = (linhas, estudioPadrao = null) =>
+  [...new Set(linhas.flatMap((l) => l.novos.map((d) => d.estudio || estudioPadrao)).filter(Boolean))]
+
+/* ------------------------------------------------------------------
+ * Escolha automática da página
+ * ------------------------------------------------------------------ */
+const anoProximo = (a, b) => a && b && Math.abs(Number(a) - Number(b)) <= 1
+
+/*
+ * Procura a página da obra e confere se é a certa antes de usar:
+ * precisa casar atores com o elenco do TMDB e, de preferência, título original/ano.
+ * Devolve { pagina, resultado } ou null quando não encontra com segurança.
+ */
+export async function encontrarPaginaAutomatica(midia, existentesDe) {
+  const termos = [...new Set([midia?.titulo, midia?.tituloOriginal].filter(Boolean))]
+  const candidatas = []
+  for (const termo of termos) {
+    for (const p of await buscarPaginasWiki(termo)) {
+      if (!candidatas.some((c) => c.titulo === p.titulo)) candidatas.push(p)
+    }
+    if (candidatas.length >= 3) break
+  }
+
+  const alvoTitulos = [midia?.titulo, midia?.tituloOriginal].filter(Boolean).map(normalizarNome)
+  let melhor = null
+  for (const candidata of candidatas.slice(0, 3)) {
+    const pagina = await obterWikitexto(candidata.titulo)
+    if (!pagina.wikitexto) continue
+    const resultado = await montarLinhas(pagina.wikitexto, midia, existentesDe)
+    const casados = resultado.linhas.filter((l) => l.ator).length
+    const { tituloOriginal, ano } = resultado.infobox
+    const tituloBate = [normalizarNome(pagina.titulo), normalizarNome(tituloOriginal || '')]
+      .some((t) => t && alvoTitulos.includes(t))
+    const anoBate = anoProximo(ano, midia?.ano)
+
+    // regra de segurança: 3+ atores do elenco, ou 1+ com título/ano conferindo
+    const confiavel = casados >= 3 || (casados >= 1 && (tituloBate || anoBate))
+    if (!confiavel) continue
+    const pontos = casados * 2 + (tituloBate ? 3 : 0) + (anoBate ? 2 : 0)
+    if (!melhor || pontos > melhor.pontos) {
+      melhor = { pontos, pagina: { nome: WIKI_NOME, url: pagina.url, titulo: pagina.titulo }, resultado }
+    }
+  }
+  return melhor
+}

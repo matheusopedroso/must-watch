@@ -20,6 +20,8 @@ import { useSessaoStore } from '@/stores/sessao'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
+import { useEstudiosStore } from '@/stores/estudios'
+import { encontrarPaginaAutomatica, estudiosUsados, listaFinal } from '@/services/importarDublagem'
 
 const route = useRoute()
 const router = useRouter()
@@ -30,6 +32,7 @@ const sessao = useSessaoStore()
 const avaliacoes = useAvaliacoesStore()
 const conta = useContaStore()
 const dublagens = useDublagensStore()
+const estudiosStore = useEstudiosStore()
 
 const midia = ref(null)
 const erro = ref(false)
@@ -402,11 +405,8 @@ watch(
   { immediate: true },
 )
 
-function alternarEpisodio(episodio) {
-  if (!conta.conectadoGoogle.value) {
-    ui.exigirLogin('visto', () => alternarEpisodio(episodio))
-    return
-  }
+async function alternarEpisodio(episodio) {
+  if (!(await ui.exigirLogin('visto', () => alternarEpisodio(episodio)))) return
   if (!midia.value?.chave || !temporadaSelecionada.value) return
   const marcado = historico.alternarEpisodio(
     midia.value.chave,
@@ -418,10 +418,7 @@ function alternarEpisodio(episodio) {
 }
 
 async function alternarTodosEpisodios() {
-  if (!conta.conectadoGoogle.value) {
-    ui.exigirLogin('visto', () => alternarTodosEpisodios())
-    return
-  }
+  if (!(await ui.exigirLogin('visto', () => alternarTodosEpisodios()))) return
   if (!midia.value?.chave || !temporadaSelecionada.value || !episodios.value.length || processandoTemporada.value) return
   processandoTemporada.value = true
   try {
@@ -472,11 +469,80 @@ const atorDublagem = ref(null)  // editando (admin)
 const atorVendo = ref(null)     // modal com todos os dubladores
 const dubladoresDe = (p) => dublagens.dubladoresDe(midia.value?.chave, p?.id)
 
+/*
+ * A dublagem da obra é carregada assim que o título abre (1 leitura, com cache
+ * de 30 min). Para o admin, se a obra ainda não tem nenhum dublador e não houve
+ * tentativa recente, a importação automática da Dublagem Wiki roda em segundo plano.
+ */
+const tentadosNaSessao = new Set()
+const importandoAuto = ref(null) // chave da obra enquanto a busca automática roda
+
+/* Situação da importação automática desta obra (só o admin vê) */
+const situacaoAuto = computed(() => {
+  const c = midia.value?.chave
+  if (!c) return null
+  if (importandoAuto.value === c) return { tipo: 'buscando', texto: 'Procurando a dublagem na Dublagem Wiki…' }
+  const t = dublagens.tentativaDe(c)
+  if (!t?.status) return dublagens.temDublagem(c) ? null : { tipo: 'pendente', texto: 'Importação automática ainda não rodou para este título.' }
+  const data = t.em ? new Date(t.em).toLocaleDateString('pt-BR') : ''
+  if (t.status === 'importado') return { tipo: 'ok', texto: `Importado automaticamente da Dublagem Wiki em ${data}.` }
+  if (t.status === 'sem-pagina') return { tipo: 'aviso', texto: `Nenhuma página confiável na wiki (${data}). Nova tentativa em 30 dias — ou use Importar dublagem.` }
+  if (t.status === 'erro') return { tipo: 'erro', texto: `A última tentativa falhou (${data}). Tenta de novo amanhã — ou use Importar dublagem.` }
+  return null
+})
+
 watch(
-  [aba, () => midia.value?.chave],
-  ([a, c]) => { if (a === 'elenco' && c) dublagens.carregar(c) },
+  [() => (midia.value?.completo ? midia.value.chave : null), ehAdmin],
+  async ([c, admin]) => {
+    if (!c) return
+    await dublagens.carregar(c)
+    if (!admin || tentadosNaSessao.has(c) || !dublagens.precisaAutoImportar(c)) return
+    tentadosNaSessao.add(c)
+    importarAutomaticamente(midia.value)
+  },
   { immediate: true },
 )
+
+async function importarAutomaticamente(obra) {
+  const c = obra?.chave
+  if (!c) return
+  importandoAuto.value = c
+  ui.avisar('Procurando a dublagem na Dublagem Wiki…')
+  try {
+    const existentesDe = (atorId) => dublagens.dubladoresDe(c, atorId)
+    const achado = await encontrarPaginaAutomatica(obra, existentesDe)
+    // só grava o que é seguro: ator do elenco do TMDB que ainda não tem dublador
+    const seguras = achado ? achado.resultado.linhas.filter((l) => l.situacao === 'novo') : []
+    if (!seguras.length) {
+      await dublagens.marcarTentativa(c, 'sem-pagina', achado?.pagina?.url || null)
+      if (midia.value?.chave === c) {
+        ui.avisar(achado ? 'Dublagem da wiki já estava cadastrada' : 'Nenhuma dublagem encontrada na wiki para este título')
+      }
+      return
+    }
+
+    const estudiosPagina = achado.resultado.estudios
+    const padrao = estudiosPagina.length === 1 ? estudiosPagina[0] : null
+    for (const nome of estudiosUsados(seguras, padrao)) await estudiosStore.adicionar(nome)
+
+    const ok = await dublagens.definirLote(
+      c,
+      seguras.map((l) => ({ ator: l.ator, lista: listaFinal(l, padrao) })),
+      obra,
+      { fonte: achado.pagina, autoImport: { status: 'importado', pagina: achado.pagina.url } },
+    )
+    if (!ok) throw new Error('gravação recusada')
+    if (midia.value?.chave === c) {
+      ui.avisar(`Dublagem importada automaticamente: ${seguras.length} ${seguras.length === 1 ? 'ator' : 'atores'} ✓`)
+    }
+  } catch (erro) {
+    console.warn('[Must Watch] Importação automática da dublagem falhou:', erro?.message || erro, erro)
+    await dublagens.marcarTentativa(c, 'erro')
+    if (midia.value?.chave === c) ui.avisar('Não foi possível buscar a dublagem na wiki agora')
+  } finally {
+    if (importandoAuto.value === c) importandoAuto.value = null
+  }
+}
 
 function abrirDublador(d) {
   if (!d?.id) return
@@ -614,20 +680,14 @@ async function trocar() {
   }
 }
 
-function clicarAssistido(como) {
-  if (!conta.conectadoGoogle.value) {
-    ui.exigirLogin('visto', () => clicarAssistido(como))
-    return
-  }
+async function clicarAssistido(como) {
+  if (!(await ui.exigirLogin('visto', () => clicarAssistido(como)))) return
   if (visto.value === como) return historico.desmarcar(midia.value.chave)
   marcandoComo.value = como
 }
 
-function abrirAvaliacao() {
-  if (!conta.conectadoGoogle.value) {
-    ui.exigirLogin('avaliar', () => (avaliando.value = true))
-    return
-  }
+async function abrirAvaliacao() {
+  if (!(await ui.exigirLogin('avaliar', () => (avaliando.value = true)))) return
   avaliando.value = true
 }
 
@@ -1055,6 +1115,17 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                   Importar dublagem
                 </button>
               </div>
+
+              <p v-if="ehAdmin && situacaoAuto" class="auto-dublagem" :class="situacaoAuto.tipo">
+                <span v-if="situacaoAuto.tipo === 'buscando'" class="auto-giro" aria-hidden="true"></span>
+                <span class="auto-texto">{{ situacaoAuto.texto }}</span>
+                <button
+                  v-if="situacaoAuto.tipo === 'erro' || situacaoAuto.tipo === 'aviso' || situacaoAuto.tipo === 'pendente'"
+                  class="auto-tentar"
+                  type="button"
+                  @click="importarAutomaticamente(midia)"
+                >Tentar agora</button>
+              </p>
 
               <div v-if="elencoSecundario.length" class="elenco-abas" role="tablist" aria-label="Categorias do elenco">
                 <button
@@ -2002,6 +2073,25 @@ h1 {
 }
 .importar-dublagem:hover { background: rgba(232, 184, 75, 0.14); }
 .importar-dublagem svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.auto-dublagem {
+  display: flex; align-items: center; gap: 8px; margin: -4px 0 14px; padding: 8px 12px;
+  border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.03);
+  color: var(--muted); font-size: 11.5px; line-height: 1.4;
+}
+.auto-dublagem.ok { border-color: rgba(111, 168, 160, 0.4); color: var(--teal); }
+.auto-dublagem.buscando { border-color: rgba(232, 184, 75, 0.4); color: var(--gold); }
+.auto-dublagem.aviso { border-color: rgba(232, 184, 75, 0.3); }
+.auto-dublagem.erro { border-color: rgba(217, 138, 120, 0.45); color: #d98a78; }
+.auto-texto { flex: 1; min-width: 0; }
+.auto-tentar {
+  flex: 0 0 auto; padding: 5px 10px; border-radius: 999px; border: 1px solid currentColor;
+  background: none; color: inherit; font-family: var(--ui); font-size: 10.5px; font-weight: 700; cursor: pointer;
+}
+.auto-tentar:hover { background: rgba(244, 237, 224, 0.06); }
+.auto-giro {
+  width: 12px; height: 12px; flex: 0 0 auto; border-radius: 50%;
+  border: 2px solid rgba(232, 184, 75, 0.3); border-top-color: var(--gold); animation: girar 0.8s linear infinite;
+}
 .fonte-dublagem { margin: 14px 2px 0; color: var(--muted); font-size: 11px; }
 .fonte-dublagem a { color: var(--gold); }
 .elenco-cabecalho h2 { margin: 4px 0 0; font-family: var(--display); font-size: 1.55rem; line-height: 1.05; }

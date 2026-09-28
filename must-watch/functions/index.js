@@ -658,14 +658,35 @@ exports.traktDisconnect = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, 
  * então o app busca por aqui. Só admin, e só as duas consultas que
  * o importador usa (busca de páginas e wikitexto de uma página).
  * ------------------------------------------------------------------ */
-const DUBLAGEM_WIKI_API = 'https://dublagem.fandom.com/pt-br/api.php'
+const DUBLAGEM_WIKI_API = 'https://dublagem.fandom.com/api.php'
 
 async function consultarDublagemWiki(params) {
   const url = new URL(DUBLAGEM_WIKI_API)
   Object.entries({ format: 'json', ...params }).forEach(([k, v]) => url.searchParams.set(k, v))
-  const resposta = await fetch(url, { headers: { accept: 'application/json', 'user-agent': USER_AGENT } })
-  if (!resposta.ok) throw new HttpsError('unavailable', `A wiki respondeu ${resposta.status}.`)
-  const dados = await resposta.json()
+  let resposta
+  try {
+    resposta = await fetch(url, { headers: { accept: 'application/json', 'user-agent': USER_AGENT } })
+  } catch (erro) {
+    console.error('[dublagemWiki] falha de rede ao chamar a wiki:', erro?.message || erro)
+    throw new HttpsError('unavailable', 'Não foi possível conectar à wiki.')
+  }
+  const texto = await resposta.text()
+  if (!resposta.ok) {
+    // registra o motivo para aparecer nos logs da função (ex.: 403 do Cloudflare)
+    console.error('[dublagemWiki] wiki respondeu', resposta.status, {
+      servidor: resposta.headers.get('server'),
+      cfRay: resposta.headers.get('cf-ray'),
+      inicio: texto.slice(0, 300),
+    })
+    throw new HttpsError('unavailable', `A wiki respondeu ${resposta.status}.`)
+  }
+  let dados
+  try {
+    dados = JSON.parse(texto)
+  } catch {
+    console.error('[dublagemWiki] resposta não é JSON:', texto.slice(0, 300))
+    throw new HttpsError('unavailable', 'A wiki devolveu uma resposta inesperada.')
+  }
   if (dados?.error) throw new HttpsError('not-found', dados.error.info || 'Página não encontrada na wiki.')
   return dados
 }

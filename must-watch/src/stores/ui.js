@@ -70,9 +70,15 @@ export const useUiStore = defineStore('ui', () => {
   const loginAcao = ref(null)
   let acaoAposLogin = null
 
-  function exigirLogin(tipo, continuar = null) {
+  async function exigirLogin(tipo, continuar = null) {
     const conta = useContaStore()
-    if (conta.conectadoGoogle.value) return true
+
+    // Nunca decide que o visitante está deslogado enquanto o Firebase ainda
+    // está restaurando a sessão persistida. Isso evita o falso modal de login
+    // para quem já entrou com Google.
+    const usuario = conta.usuario || await conta.atualizar(false)
+    if (usuario && conta.conectadoGoogle) return true
+
     loginAcao.value = { tipo }
     acaoAposLogin = continuar
     loginObrigatorio.value = true
@@ -94,16 +100,16 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   /* sem mídia = abre o modal só para criar uma lista nova */
-  function abrirSalvar(midia = null) {
-    if (!exigirLogin('lista', () => abrirSalvar(midia))) return
+  async function abrirSalvar(midia = null) {
+    if (!(await exigirLogin('lista', () => abrirSalvar(midia)))) return
     if (midia) lembrar(midia)
     abrirNaUrl('salvar', midia ? midia.chave : 'nova')
   }
 
   /* ── marcar como visto direto do pôster (abre a avaliação por cima de tudo) ── */
   const midiaParaMarcar = ref(null)
-  function abrirMarcarVisto(midia) {
-    if (!exigirLogin('visto', () => abrirMarcarVisto(midia))) return
+  async function abrirMarcarVisto(midia) {
+    if (!(await exigirLogin('visto', () => abrirMarcarVisto(midia)))) return
     lembrar(midia)
     midiaParaMarcar.value = midia
   }

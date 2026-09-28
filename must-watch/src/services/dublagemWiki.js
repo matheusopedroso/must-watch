@@ -4,14 +4,14 @@
  * Conteúdo da wiki sob licença CC BY-SA: sempre exibir o crédito com link
  * para a página de origem (o app grava `fonte` junto com a dublagem).
  *
- * A API do Fandom não libera CORS para o navegador, então as consultas passam
- * pela Cloud Function `dublagemWiki` (só admin). A leitura do wikitexto
- * continua aqui no app.
+ * A API do Fandom não libera CORS para fetch, então as consultas vão por JSONP
+ * direto do navegador e, se falharem, pela Cloud Function `dublagemWiki`
+ * (só admin). A leitura do wikitexto continua aqui no app.
  */
 import { obterUsuarioFirebase } from '@/services/firebase'
 
 export const WIKI_NOME = 'Dublagem Wiki'
-export const WIKI_BASE = 'https://dublagem.fandom.com/pt-br'
+export const WIKI_BASE = 'https://dublagem.fandom.com'
 const FUNCTIONS_BASE_URL = 'https://southamerica-east1-filmtoday-1276.cloudfunctions.net'
 
 export const urlDaPagina = (titulo) =>
@@ -33,17 +33,69 @@ async function chamarFuncao(dados) {
   return corpo?.result ?? {}
 }
 
+/*
+ * JSONP: a API do MediaWiki aceita "callback=", e o navegador carrega a resposta
+ * como <script>, sem passar pelo bloqueio de CORS. Como roda no navegador de quem
+ * está usando, não esbarra no bloqueio que o Fandom aplica aos servidores do Google.
+ */
+let contadorJsonp = 0
+function chamarApiJsonp(params, tempoLimite = 12000) {
+  return new Promise((resolve, reject) => {
+    const nome = `__mustwatchWiki${Date.now()}_${contadorJsonp++}`
+    const url = new URL(`${WIKI_BASE}/api.php`)
+    Object.entries({ format: 'json', callback: nome, ...params }).forEach(([k, v]) => url.searchParams.set(k, v))
+
+    const script = document.createElement('script')
+    const limpar = () => {
+      clearTimeout(timer)
+      delete window[nome]
+      script.remove()
+    }
+    const timer = setTimeout(() => { limpar(); reject(new Error('Tempo esgotado ao consultar a wiki')) }, tempoLimite)
+    window[nome] = (dados) => {
+      limpar()
+      if (dados?.error) reject(new Error(dados.error.info || 'Erro na API da wiki'))
+      else resolve(dados)
+    }
+    script.onerror = () => { limpar(); reject(new Error('A wiki não respondeu')) }
+    script.src = url.toString()
+    document.head.appendChild(script)
+  })
+}
+
+// Tenta direto do navegador (JSONP); se falhar, usa a Cloud Function
+async function comReserva(direto, reserva) {
+  try {
+    return await direto()
+  } catch (erroDireto) {
+    console.warn('[Must Watch] Wiki direto do navegador falhou, tentando pelo servidor:', erroDireto?.message)
+    return reserva()
+  }
+}
+
 /* Páginas da wiki que batem com o texto (título da obra, em geral) */
 export async function buscarPaginasWiki(texto) {
   const termo = String(texto || '').trim()
   if (termo.length < 2) return []
-  const { paginas = [] } = await chamarFuncao({ acao: 'buscar', termo })
-  return paginas.map((titulo) => ({ titulo, url: urlDaPagina(titulo) }))
+  const titulos = await comReserva(
+    async () => {
+      const dados = await chamarApiJsonp({ action: 'query', list: 'search', srsearch: termo, srlimit: '8', srnamespace: '0' })
+      return (dados?.query?.search || []).map((r) => String(r.title))
+    },
+    async () => (await chamarFuncao({ acao: 'buscar', termo })).paginas || [],
+  )
+  return titulos.map((titulo) => ({ titulo, url: urlDaPagina(titulo) }))
 }
 
 /* Wikitexto de uma página (segue redirecionamentos) */
 export async function obterWikitexto(titulo) {
-  const resultado = await chamarFuncao({ acao: 'pagina', titulo })
+  const resultado = await comReserva(
+    async () => {
+      const dados = await chamarApiJsonp({ action: 'parse', page: titulo, prop: 'wikitext', redirects: '1' })
+      return { titulo: dados?.parse?.title || titulo, wikitexto: dados?.parse?.wikitext?.['*'] ?? '' }
+    },
+    () => chamarFuncao({ acao: 'pagina', titulo }),
+  )
   const tituloFinal = resultado.titulo || titulo
   return { titulo: tituloFinal, url: urlDaPagina(tituloFinal), wikitexto: String(resultado.wikitexto || '') }
 }
@@ -244,6 +296,15 @@ function estudioDaColuna(rotulos) {
   }
   const m = ultimo.match(/\(([^)]+)\)/)
   return m && !naoEhEstudio(m[1].trim()) ? m[1].trim() : null
+}
+
+/* Título original e ano do infobox — usados para conferir se a página é da obra certa */
+export function lerInfoboxObra(texto) {
+  const wiki = String(texto || '')
+  const tituloOriginal = limparMarcacao(campoInfobox(wiki, 't[íi]tulo_original')).split('\n')[0].trim() || null
+  const anoBruto = limparMarcacao(campoInfobox(wiki, 'ano'))
+  const ano = (anoBruto.match(/\b(18|19|20)\d{2}\b/) || [])[0] || null
+  return { tituloOriginal, ano }
 }
 
 /* ------------------------------------------------------------------

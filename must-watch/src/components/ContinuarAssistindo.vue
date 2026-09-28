@@ -297,11 +297,8 @@ function continuar(item) {
 const itemMenu = ref(null) // card com o menu "⋮" aberto
 
 /* marca o episódio do card como visto: o card passa para o episódio seguinte */
-function marcarVisto(item) {
-  if (!conta.conectadoGoogle.value) {
-    ui.exigirLogin('visto', () => marcarVisto(item))
-    return
-  }
+async function marcarVisto(item) {
+  if (!(await ui.exigirLogin('visto', () => marcarVisto(item)))) return
   if (item.tipo !== 'serie' || !item.temporada || item.estreia) return
   historico.marcarEpisodio(item.chave, item.temporada, item.episodio, {
     chave: item.chave,

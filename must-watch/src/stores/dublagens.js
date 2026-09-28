@@ -1,11 +1,17 @@
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
 import { limparTemporadas } from '@/utils/temporadas'
-import { carregarDublagensFirebase, carregarDublagensDoDubladorFirebase, carregarDubladoresDoAtorFirebase, salvarDublagemFirebase, salvarFonteDublagemFirebase } from '@/services/firebase'
+import {
+  carregarDublagensFirebase,
+  carregarDublagensDoDubladorFirebase,
+  carregarDubladoresDoAtorFirebase,
+  marcarAutoImportFirebase,
+  salvarDublagensEmLoteFirebase,
+} from '@/services/firebase'
 
 /*
- * Dubladores por obra: dados.value[chaveDaObra][atorId] = { lista: [{ id, nome, foto, estudio }] }
- * Cache local com TTL para não ler o Firestore a cada abertura da aba Elenco.
+ * Dubladores por obra: dados.value[chaveDaObra][atorId] = { lista: [{ id, nome, foto, estudio, temporadas }] }
+ * Cache local com TTL para não ler o Firestore a cada abertura do título.
  */
 
 // Aceita o formato novo ({ lista }) e o antigo ({ id, nome, foto })
@@ -15,10 +21,13 @@ const listaDe = (valor) => {
   return []
 }
 
+const DIA = 24 * 60 * 60 * 1000
+
 export const useDublagensStore = defineStore('dublagens', () => {
   const dados = useLocalStorage('mustwatch:dublagens-cache', {})
   const atualizados = useLocalStorage('mustwatch:dublagens-cache-atualizado', {})
   const fontes = useLocalStorage('mustwatch:dublagens-fontes', {})
+  const tentativas = useLocalStorage('mustwatch:dublagens-auto', {}) // chave -> { status, em }
   const TTL = 30 * 60 * 1000
 
   async function carregar(chave, forcar = false) {
@@ -28,9 +37,10 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (valido && !forcar) return dados.value[chave]
 
     try {
-      const { atores, fonte } = await carregarDublagensFirebase(chave)
+      const { atores, fonte, autoImport } = await carregarDublagensFirebase(chave)
       dados.value = { ...dados.value, [chave]: atores }
       fontes.value = { ...fontes.value, [chave]: fonte }
+      tentativas.value = { ...tentativas.value, [chave]: autoImport }
       atualizados.value = { ...atualizados.value, [chave]: Date.now() }
       return atores
     } catch (erro) {
@@ -41,46 +51,78 @@ export const useDublagensStore = defineStore('dublagens', () => {
 
   const fonteDe = (chave) => (chave ? fontes.value?.[chave] || null : null)
 
-  async function definirFonte(chave, fonte) {
-    try {
-      const ok = await salvarFonteDublagemFirebase(chave, fonte)
-      if (ok) fontes.value = { ...fontes.value, [chave]: { nome: fonte.nome, url: fonte.url } }
-      return ok
-    } catch (erro) {
-      console.warn('[Must Watch] Não foi possível salvar a fonte da dublagem:', erro)
-      return false
-    }
-  }
-
   function dubladoresDe(chave, atorId) {
     if (!chave || !atorId) return []
     return listaDe(dados.value?.[chave]?.[String(atorId)])
   }
 
-  // ator = { id, nome, foto, personagem } · obra = midia da página de detalhes
-  // lista = [{ id?, nome, foto?, estudio? }] (vazia remove todos)
-  async function definir(chave, ator, lista, obra = {}) {
-    if (!chave || !ator?.id) return false
-    const atorId = String(ator.id)
-    const anteriores = dubladoresDe(chave, atorId)
+  const temDublagem = (chave) =>
+    Object.values(dados.value?.[chave] || {}).some((v) => listaDe(v).length)
+
+  /*
+   * Importação automática: só quando a obra não tem nenhum dublador e
+   * não houve tentativa recente. "sem-pagina" tenta de novo em 30 dias,
+   * "erro" no dia seguinte; "importado" nunca mais (já tem dados).
+   */
+  function precisaAutoImportar(chave) {
+    if (!chave || temDublagem(chave)) return false
+    const t = tentativas.value?.[chave]
+    if (!t?.status) return true
+    const idade = Date.now() - Number(t.em || 0)
+    if (t.status === 'sem-pagina') return idade > 30 * DIA
+    if (t.status === 'erro') return idade > DIA
+    return false
+  }
+
+  const tentativaDe = (chave) => (chave ? tentativas.value?.[chave] || null : null)
+
+  async function marcarTentativa(chave, status, pagina = null) {
+    tentativas.value = { ...tentativas.value, [chave]: { status, em: Date.now() } }
     try {
-      const ok = await salvarDublagemFirebase(chave, ator, lista, anteriores, obra)
+      await marcarAutoImportFirebase(chave, status, pagina)
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível registrar a tentativa de importação:', erro)
+    }
+  }
+
+  const porDublador = {}
+  const porAtor = {}
+
+  /*
+   * Grava vários atores de uma obra num lote só.
+   * entradas: [{ ator: { id, nome, foto, personagem }, lista: [{ id?, nome, foto?, estudio?, temporadas? }] }]
+   * extras:   { fonte?, autoImport? }
+   */
+  async function definirLote(chave, entradas, obra = {}, extras = {}) {
+    if (!chave || !entradas?.length) return false
+    const serie = obra.tipo === 'serie'
+    const completas = entradas
+      .filter((e) => e.ator?.id)
+      .map((e) => ({ ...e, anteriores: dubladoresDe(chave, e.ator.id) }))
+    try {
+      const ok = await salvarDublagensEmLoteFirebase(chave, completas, obra, extras)
       if (!ok) return false
+
       const atores = { ...(dados.value?.[chave] || {}) }
-      const limpa = (lista || []).filter((d) => d?.nome).map((d) => ({
-        id: d.id || null,
-        nome: d.nome,
-        foto: d.foto || null,
-        estudio: d.estudio || null,
-        temporadas: lista.length > 1 && obra.tipo === 'serie' ? limparTemporadas(d.temporadas) : [],
-      }))
-      if (limpa.length) atores[atorId] = { lista: limpa }
-      else delete atores[atorId]
+      for (const { ator, lista, anteriores } of completas) {
+        const atorId = String(ator.id)
+        const limpa = (lista || []).filter((d) => d?.nome).map((d) => ({
+          id: d.id || null,
+          nome: d.nome,
+          foto: d.foto || null,
+          estudio: d.estudio || null,
+          temporadas: lista.length > 1 && serie ? limparTemporadas(d.temporadas) : [],
+        }))
+        if (limpa.length) atores[atorId] = { lista: limpa }
+        else delete atores[atorId]
+        // as páginas das pessoas envolvidas precisam recarregar
+        for (const d of [...anteriores, ...limpa]) if (d.id) delete porDublador[d.id]
+        delete porAtor[atorId]
+      }
       dados.value = { ...dados.value, [chave]: atores }
       atualizados.value = { ...atualizados.value, [chave]: Date.now() }
-      // as páginas dos dubladores envolvidos precisam recarregar
-      for (const d of [...anteriores, ...limpa]) if (d.id) delete porDublador[d.id]
-      delete porAtor[atorId]
+      if (extras.fonte?.url) fontes.value = { ...fontes.value, [chave]: { nome: extras.fonte.nome, url: extras.fonte.url } }
+      if (extras.autoImport?.status) tentativas.value = { ...tentativas.value, [chave]: { status: extras.autoImport.status, em: Date.now() } }
       return true
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível salvar os dubladores:', erro)
@@ -88,8 +130,10 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
+  // Um ator só (modal de cadastro manual)
+  const definir = (chave, ator, lista, obra = {}) => definirLote(chave, [{ ator, lista }], obra)
+
   // Obras que uma pessoa dublou (cache em memória durante a sessão)
-  const porDublador = {}
   async function obrasDublada(dubladorId) {
     if (!dubladorId) return []
     if (porDublador[dubladorId]) return porDublador[dubladorId]
@@ -103,7 +147,6 @@ export const useDublagensStore = defineStore('dublagens', () => {
   }
 
   // Quem já dublou um ator, obra por obra (cache em memória durante a sessão)
-  const porAtor = {}
   async function dubladoresDoAtor(atorId) {
     if (!atorId) return []
     if (porAtor[atorId]) return porAtor[atorId]
@@ -116,5 +159,9 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
-  return { dados, carregar, dubladoresDe, definir, obrasDublada, dubladoresDoAtor, fonteDe, definirFonte }
+  return {
+    dados, carregar, fonteDe, dubladoresDe, temDublagem,
+    precisaAutoImportar, marcarTentativa, tentativaDe,
+    definir, definirLote, obrasDublada, dubladoresDoAtor,
+  }
 })
