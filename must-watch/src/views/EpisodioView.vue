@@ -1,4 +1,5 @@
 <script setup>
+import { seoEpisodio } from '@/utils/seo'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { detalhesEpisodio, imagem, resumoSerie } from '@/services/tmdb'
@@ -159,6 +160,7 @@ watch(
       if (serieId.value !== id || temporada.value !== temp || numero.value !== ep) return
       episodio.value = dadosEpisodio
       serie.value = dadosSerie
+      seoEpisodio(episodio.value, serie.value, temp, ep)
       abaElenco.value = dadosEpisodio.elencoPrincipal?.length ? 'principais' : (
         dadosEpisodio.convidados?.length ? 'convidados' : 'extras'
       )

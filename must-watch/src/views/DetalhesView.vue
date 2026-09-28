@@ -1,4 +1,5 @@
 <script setup>
+import { seoMidia } from '@/utils/seo'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
@@ -123,6 +124,7 @@ watch(
     episodios.value = []
     erroEpisodios.value = false
     midia.value = ui.obter(c)
+    if (midia.value) seoMidia(midia.value)
     if (midia.value?.completo) {
       temporadaSelecionada.value = temporadaDaRota(midia.value)
       episodioAlvo.value = midia.value.tipo === 'serie' && route.query.episodio

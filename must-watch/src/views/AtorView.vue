@@ -1,4 +1,5 @@
 <script setup>
+import { seoPessoa } from '@/utils/seo'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
@@ -129,6 +130,7 @@ watch(
     }
     try {
       pessoa.value = await detalhesAtor(valor)
+      seoPessoa(pessoa.value)
     } catch {
       erro.value = true
     }

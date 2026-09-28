@@ -8,31 +8,35 @@ import { TIPOS } from '@/utils/midia'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', name: 'home', component: () => import('@/views/HomeView.vue') },
-    { path: '/sessao', name: 'sessao', component: () => import('@/views/SessaoView.vue') },
-    { path: '/busca', name: 'busca', component: () => import('@/views/BuscaView.vue') },
-    { path: '/ator/:id', name: 'ator', component: () => import('@/views/AtorView.vue') },
+    { path: '/', name: 'home', meta: { title: 'Must Watch — Filmes e Séries', description: 'Descubra filmes e séries e escolha o que assistir no Must Watch.' }, component: () => import('@/views/HomeView.vue') },
+    { path: '/sessao', name: 'sessao', meta: { title: 'Sessão do dia — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/SessaoView.vue') },
+    { path: '/busca', name: 'busca', meta: { title: 'Busca — Must Watch', robots: 'noindex,follow' }, component: () => import('@/views/BuscaView.vue') },
+    { path: '/ator/:id', name: 'ator', meta: { title: 'Filmografia — Must Watch' }, component: () => import('@/views/AtorView.vue') },
     {
       path: '/episodio/:serieId/:temporada/:episodio',
       name: 'episodio',
+      meta: { title: 'Episódio — Must Watch' },
       component: () => import('@/views/EpisodioView.vue'),
     },
     {
       path: '/assistidos',
       name: 'assistidos',
+      meta: { title: 'Assistidos — Must Watch', robots: 'noindex,nofollow' },
       component: () => import('@/views/AssistidosView.vue'),
     },
-    { path: '/listas', name: 'listas', component: () => import('@/views/ListasView.vue') },
+    { path: '/listas', name: 'listas', meta: { title: 'Minhas listas — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/ListasView.vue') },
     {
       path: '/listas/:id',
       name: 'lista',
+      meta: { title: 'Lista — Must Watch', robots: 'noindex,nofollow' },
       component: () => import('@/views/ListaDetalheView.vue'),
       props: true,
     },
-    { path: '/ajustes', name: 'ajustes', component: () => import('@/views/AjustesView.vue') },
+    { path: '/ajustes', name: 'ajustes', meta: { title: 'Ajustes — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/AjustesView.vue') },
     {
       path: '/titulo/:tipo/:id',
       name: 'detalhes',
+      meta: { title: 'Filme ou série — Must Watch' },
       component: () => import('@/views/DetalhesView.vue'),
     },
     // endereço desconhecido: volta para o início
@@ -54,6 +58,24 @@ router.beforeEach((to) => {
   const query = { ...to.query }
   delete query.ver
   return { name: 'detalhes', params: { tipo, id }, query }
+})
+
+router.afterEach((to) => {
+  const meta = to.meta || {}
+  if (typeof document === 'undefined') return
+  document.title = meta.title || 'Must Watch — Filmes e Séries'
+  document.documentElement.lang = 'pt-BR'
+  const setMeta = (name, content) => {
+    let el = document.head.querySelector(`meta[name="${name}"]`)
+    if (!el) {
+      el = document.createElement('meta')
+      el.name = name
+      document.head.appendChild(el)
+    }
+    el.content = content || ''
+  }
+  setMeta('description', meta.description || 'Descubra filmes e séries, acompanhe o que você já assistiu, avalie títulos e encontre onde assistir no Brasil.')
+  setMeta('robots', meta.robots || 'index,follow')
 })
 
 export default router
