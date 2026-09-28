@@ -14,7 +14,19 @@ const router = useRouter()
 const ui = useUiStore()
 const config = useConfigStore()
 const dublagensStore = useDublagensStore()
-const dublagens = ref([])
+const dublagens = ref([])          // obras em que esta pessoa DUBLOU alguém
+const dubladoresDoAtor = ref([])   // obras em que esta pessoa FOI dublada
+const abaPessoa = ref('trabalhos') // trabalhos | dubladores | dublados
+
+const abasPessoa = computed(() => [
+  { id: 'trabalhos', rotulo: 'Trabalhos', total: pessoa.value?.obras?.length || 0 },
+  dubladoresDoAtor.value.length && { id: 'dubladores', rotulo: 'Dubladores', total: dubladoresDoAtor.value.length },
+  dublagens.value.length && { id: 'dublados', rotulo: 'Atores dublados', total: dublagens.value.length },
+].filter(Boolean))
+
+function abrirPessoa(pessoaId) {
+  if (pessoaId) router.push({ name: 'ator', params: { id: pessoaId } })
+}
 const pessoa = ref(null)
 const erro = ref(false)
 const filtro = ref('todos')
@@ -133,8 +145,13 @@ watch(
       return
     }
     dublagens.value = []
+    dubladoresDoAtor.value = []
+    abaPessoa.value = 'trabalhos'
     dublagensStore.obrasDublada(valor).then((lista) => {
       if (id.value === valor) dublagens.value = lista
+    })
+    dublagensStore.dubladoresDoAtor(valor).then((lista) => {
+      if (id.value === valor) dubladoresDoAtor.value = lista
     })
     try {
       pessoa.value = await detalhesAtor(valor)
@@ -241,10 +258,78 @@ async function abrirEpisodios(obra) {
       </section>
 
       <main class="conteudo">
-        <section v-if="dublagens.length" class="painel filmografia-painel dublagens-painel">
+        <nav v-if="abasPessoa.length > 1" class="abas-pessoa" role="tablist" aria-label="Seções da pessoa">
+          <button
+            v-for="a in abasPessoa"
+            :key="a.id"
+            class="aba-pessoa"
+            :class="{ ativa: abaPessoa === a.id }"
+            type="button"
+            role="tab"
+            :aria-selected="abaPessoa === a.id"
+            @click="abaPessoa = a.id"
+          >{{ a.rotulo }} <span>{{ a.total }}</span></button>
+        </nav>
+
+        <!-- Dubladores: quem já deu voz a esta pessoa, obra por obra -->
+        <section v-if="abaPessoa === 'dubladores'" class="painel filmografia-painel">
           <div class="filmografia-cabecalho">
             <div>
-              <div class="section-kicker">Dublagens</div>
+              <div class="section-kicker">Dubladores</div>
+              <h2>{{ dubladoresDoAtor.length }} {{ dubladoresDoAtor.length === 1 ? 'título' : 'títulos' }}</h2>
+            </div>
+          </div>
+
+          <div class="lista-filmografia">
+            <article
+              v-for="o in dubladoresDoAtor"
+              :key="o.chave"
+              class="item-filmografia"
+              role="button"
+              tabindex="0"
+              @click="ui.abrirDetalhes(o)"
+              @keydown.enter.prevent="ui.abrirDetalhes(o)"
+              @keydown.space.prevent="ui.abrirDetalhes(o)"
+            >
+              <div class="item-poster-wrap">
+                <img v-if="o.poster" class="item-poster" :src="imagem(o.poster, 'm')" :alt="`Pôster de ${o.titulo}`" loading="lazy" />
+                <div v-else class="item-poster sem-poster">sem pôster</div>
+              </div>
+
+              <div class="item-info">
+                <div class="item-titulo-linha">
+                  <h3>{{ o.titulo }}</h3>
+                </div>
+                <div class="item-sub">
+                  <span v-if="o.ano">{{ o.ano }}</span>
+                  <span>{{ o.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
+                </div>
+                <p v-if="o.personagem" class="item-genero">Como {{ o.personagem }}</p>
+                <ul class="vozes">
+                  <li v-for="d in o.lista" :key="d.id || d.nome">
+                    <span
+                      class="voz-nome"
+                      :class="{ 'dublagem-ator': d.id }"
+                      :role="d.id ? 'link' : undefined"
+                      @click.stop="abrirPessoa(d.id)"
+                    >{{ d.nome }}</span>
+                    <span v-if="d.estudio || d.temporadas?.length" class="voz-extra">
+                      {{ [rotuloTemporadas(d.temporadas), d.estudio].filter(Boolean).join(' · ') }}
+                    </span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="item-seta" aria-hidden="true">›</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Atores dublados: obras em que esta pessoa fez a voz de alguém -->
+        <section v-if="abaPessoa === 'dublados'" class="painel filmografia-painel">
+          <div class="filmografia-cabecalho">
+            <div>
+              <div class="section-kicker">Atores dublados</div>
               <h2>{{ dublagens.length }} {{ dublagens.length === 1 ? 'título' : 'títulos' }}</h2>
             </div>
           </div>
@@ -278,7 +363,7 @@ async function abrirEpisodios(obra) {
                   <span
                     class="dublagem-ator"
                     role="link"
-                    @click.stop="router.push({ name: 'ator', params: { id: d.atorId } })"
+                    @click.stop="abrirPessoa(d.atorId)"
                   >{{ d.atorNome }}</span>
                   <template v-if="d.personagem"> como {{ d.personagem }}</template>
                 </p>
@@ -292,7 +377,7 @@ async function abrirEpisodios(obra) {
           </div>
         </section>
 
-        <section class="painel filmografia-painel">
+        <section v-if="abaPessoa === 'trabalhos'" class="painel filmografia-painel">
           <div class="filmografia-cabecalho">
             <div>
               <div class="section-kicker">{{ rotuloObras }}</div>
@@ -653,7 +738,22 @@ padding: 4px 0;
   text-underline-offset: 3px;
 }
 
-.dublagens-painel { margin-bottom: 18px; }
+.abas-pessoa { display: flex; gap: 8px; margin: 0 0 18px; overflow-x: auto; scrollbar-width: none; }
+.abas-pessoa::-webkit-scrollbar { display: none; }
+.aba-pessoa {
+  flex: 0 0 auto; min-height: 40px; padding: 8px 16px;
+  border: 1px solid rgba(244,237,224,0.1); border-radius: 999px;
+  background: rgba(244,237,224,0.035); color: var(--muted);
+  font: inherit; font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+  cursor: pointer; white-space: nowrap;
+}
+.aba-pessoa span { margin-left: 4px; opacity: 0.72; }
+.aba-pessoa:hover { background: rgba(244,237,224,0.07); color: var(--cream); }
+.aba-pessoa.ativa { color: var(--cream); border-color: rgba(232,184,75,0.42); background: rgba(232,184,75,0.1); }
+.vozes { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.vozes li { font-size: 12px; line-height: 1.4; }
+.voz-nome { font-weight: 700; color: var(--cream); }
+.voz-extra { margin-left: 6px; color: var(--muted); }
 .dublagem-voz { color: var(--muted); }
 .dublagem-ator {
   color: var(--cream); font-weight: 700; cursor: pointer;

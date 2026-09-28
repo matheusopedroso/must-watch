@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
 import { limparTemporadas } from '@/utils/temporadas'
-import { carregarDublagensFirebase, carregarDublagensDoDubladorFirebase, salvarDublagemFirebase } from '@/services/firebase'
+import { carregarDublagensFirebase, carregarDublagensDoDubladorFirebase, carregarDubladoresDoAtorFirebase, salvarDublagemFirebase } from '@/services/firebase'
 
 /*
  * Dubladores por obra: dados.value[chaveDaObra][atorId] = { lista: [{ id, nome, foto, estudio }] }
@@ -65,6 +65,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
       atualizados.value = { ...atualizados.value, [chave]: Date.now() }
       // as páginas dos dubladores envolvidos precisam recarregar
       for (const d of [...anteriores, ...limpa]) if (d.id) delete porDublador[d.id]
+      delete porAtor[atorId]
       return true
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível salvar os dubladores:', erro)
@@ -86,5 +87,19 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
-  return { dados, carregar, dubladoresDe, definir, obrasDublada }
+  // Quem já dublou um ator, obra por obra (cache em memória durante a sessão)
+  const porAtor = {}
+  async function dubladoresDoAtor(atorId) {
+    if (!atorId) return []
+    if (porAtor[atorId]) return porAtor[atorId]
+    try {
+      porAtor[atorId] = await carregarDubladoresDoAtorFirebase(atorId)
+      return porAtor[atorId]
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível carregar os dubladores do ator:', erro)
+      return []
+    }
+  }
+
+  return { dados, carregar, dubladoresDe, definir, obrasDublada, dubladoresDoAtor }
 })

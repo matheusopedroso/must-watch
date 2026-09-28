@@ -774,8 +774,49 @@ export async function salvarDublagemFirebase(chave, ator, lista = [], anteriores
     )
   }
 
+  // Índice por ator: atoresDublados/{atorId} — alimenta a aba "Dubladores"
+  // na página do ator (quem já dublou essa pessoa, em cada obra).
+  batch.set(
+    doc(contexto.db, 'atoresDublados', String(atorId)),
+    {
+      id: Number(atorId),
+      nome: String(ator.nome || '').slice(0, 120),
+      obras: {
+        [String(chave)]: limpa.length
+          ? {
+              chave: String(chave),
+              tipo: obra.tipo === 'serie' ? 'serie' : 'filme',
+              id: idValido(obra.id),
+              titulo: String(obra.titulo || '').slice(0, 200),
+              poster: texto(obra.poster, 300),
+              ano: obra.ano ? String(obra.ano).slice(0, 4) : null,
+              personagem: texto(ator.personagem, 200),
+              lista: limpa,
+              atualizadoEm: agora,
+            }
+          : deleteField(),
+      },
+    },
+    { merge: true },
+  )
+
   await batch.commit()
   return true
+}
+
+export async function carregarDubladoresDoAtorFirebase(atorId) {
+  if (!firebaseConfigurado || !atorId) return []
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return []
+
+  const { doc, getDoc } = contexto.firestore
+  const snapshot = await getDoc(doc(contexto.db, 'atoresDublados', String(atorId)))
+  const obras = snapshot.exists() ? snapshot.data()?.obras : null
+  if (!obras || typeof obras !== 'object') return []
+  return Object.values(obras)
+    .filter((o) => o?.chave && o?.id && Array.isArray(o.lista) && o.lista.length)
+    .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
 }
 
 export async function carregarDublagensDoDubladorFirebase(dubladorId) {

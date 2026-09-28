@@ -176,7 +176,7 @@ const meta = computed(() => {
   return itens
 })
 
-/* Direção / Roteiro da série: mostra 5 nomes e deixa expandir ou recolher */
+/* Direção / Roteiro (filmes e séries): mostra 5 nomes e deixa expandir ou recolher */
 const LIMITE_CREDITOS = 5
 const creditosAbertos = ref(new Set())
 const creditoAberto = (grupo) => creditosAbertos.value.has(grupo)
@@ -643,7 +643,7 @@ async function removerAvaliacao() {
 // trocou de temporada (ou a série carregou): centraliza a temporada ativa e atualiza as setas
 watch([temporadaSelecionada, () => temporadas.value.length], mostrarTemporadaAtiva, { flush: 'post' })
 
-// outra série: as listas de Direção/Roteiro voltam a mostrar só 5 nomes
+// outro título: as listas de Direção/Roteiro voltam a mostrar só 5 nomes
 watch(chave, () => (creditosAbertos.value = new Set()))
 </script>
 
@@ -805,7 +805,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 </div>
                 <p class="sinopse">{{ midia.sinopse || 'Sinopse ainda não disponível.' }}</p>
 
-                <div v-if="midia.tipo === 'serie' && (midia.direcaoSerie?.length || midia.roteiro?.length)" class="creditos-titulo">
+                <div v-if="midia.direcaoSerie?.length || midia.roteiro?.length" class="creditos-titulo">
                   <div v-if="midia.direcaoSerie?.length" class="credito-linha">
                     <span class="credito-rotulo">Direção</span>
                     <div class="credito-pessoas">
@@ -1017,7 +1017,8 @@ watch(chave, () => (creditosAbertos.value = new Set()))
           </section>
 
           <section v-else-if="aba === 'elenco'" class="painel">
-            <p v-if="midia.direcao.length" class="direcao">
+            <!-- filmes: a direção já aparece em "Sobre o título"; séries mostram a criação aqui -->
+            <p v-if="midia.tipo === 'serie' && midia.direcao.length" class="direcao">
               {{ rotuloDirecao }}: <b>{{ midia.direcao.join(', ') }}</b>
             </p>
 

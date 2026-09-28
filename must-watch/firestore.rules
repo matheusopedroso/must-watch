@@ -93,6 +93,14 @@ service cloud.firestore {
         && request.resource.data.get('obras', {}).size() <= 1000;
     }
 
+    // Índice por ator: dubladores que já deram voz a cada ator (página do ator).
+    match /atoresDublados/{atorId} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.get('obras', {}) is map
+        && request.resource.data.get('obras', {}).size() <= 1000;
+    }
+
     // Estúdios de dublagem (lista compartilhada do seletor).
     match /estudios/{estudioId} {
       allow read: if true;

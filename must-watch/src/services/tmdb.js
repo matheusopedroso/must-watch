@@ -445,9 +445,10 @@ export async function detalhes(tipo, id) {
     ).values()]
   }
 
+  // Direção mostrada em "Sobre o título": diretores dos episódios (séries) ou do filme
   m.direcaoSerie = ehSerie
     ? trabalhosPorPessoa(crewSerie, ['Director', 'Series Director', 'Additional Director'])
-    : []
+    : m.direcao
   m.roteiro = ehSerie
     ? trabalhosPorPessoa(crewSerie, [
         'Writer',
@@ -466,6 +467,8 @@ export async function detalhes(tipo, id) {
           'Story',
           'Original Story',
           'Adaptation',
+          'Novel',
+          'Author',
         ].includes(p.job)),
       )
   m.notaImdb = await notaImdb(m.imdb)
