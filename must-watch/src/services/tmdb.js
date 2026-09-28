@@ -542,6 +542,7 @@ export async function resumoSerie(id) {
     name: d.name || d.original_name || `Série ${chave}`,
     poster_path: d.poster_path || null,
     backdrop_path: d.backdrop_path || null,
+    ano: d.first_air_date ? d.first_air_date.slice(0, 4) : null,
     status: d.status || null,
     proximoEpisodio: episodioResumo(d.next_episode_to_air),
     seasons: (d.seasons || []).map((s) => ({

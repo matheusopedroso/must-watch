@@ -8,6 +8,7 @@ import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import AvaliarMidiaModal from '@/components/AvaliarMidiaModal.vue'
 import ModalDublador from '@/components/ModalDublador.vue'
 import ModalDubladores from '@/components/ModalDubladores.vue'
+import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import ModalImportarDublagem from '@/components/ModalImportarDublagem.vue'
 import { detalhes as buscarDetalhes, episodiosDaTemporada, episodiosDaPessoaNaSerie, imagem, imagemFundo } from '@/services/tmdb'
 import { TIPOS, formatarDuracao, plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
@@ -491,7 +492,7 @@ async function salvarDublador(lista) {
   atorDublagem.value = null
 }
 
-/* ---- Importar dublagem da Dublagem Wiki (admin, só filmes por enquanto) ---- */
+/* ---- Importar dublagem da Dublagem Wiki (admin; filmes e séries) ---- */
 const importandoDublagem = ref(false)
 const fonteDublagem = computed(() => dublagens.fonteDe(midia.value?.chave))
 
@@ -654,6 +655,10 @@ async function removerAvaliacao() {
 
 // trocou de temporada (ou a série carregou): centraliza a temporada ativa e atualiza as setas
 watch([temporadaSelecionada, () => temporadas.value.length], mostrarTemporadaAtiva, { flush: 'post' })
+
+// A linha de temporadas só existe na aba Detalhes: ao voltar de outra aba ela é
+// montada de novo e as setas precisam ser recalculadas (antes sumiam até trocar de temporada)
+watch(trilhoTemporadas, (el) => { if (el) mostrarTemporadaAtiva() }, { flush: 'post' })
 
 // outro título: as listas de Direção/Roteiro voltam a mostrar só 5 nomes
 watch(chave, () => (creditosAbertos.value = new Set()))
@@ -1041,7 +1046,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                   <h2>{{ totalAbaElenco }} nomes</h2>
                 </div>
                 <button
-                  v-if="ehAdmin && midia.tipo === 'filme'"
+                  v-if="ehAdmin"
                   class="importar-dublagem"
                   type="button"
                   @click="importandoDublagem = true"
@@ -1071,63 +1076,27 @@ watch(chave, () => (creditosAbertos.value = new Set()))
               </div>
 
               <div class="elenco">
-                <button
+                <CartaoPessoa
                   v-for="p in elencoAtual"
                   :key="`${abaElenco}-${p.id || p.nome + p.personagem}`"
-                  class="pessoa"
-                  type="button"
-                  @click="abrirAtor(p)"
+                  :pessoa="p"
+                  :dubladores="dubladoresDe(p)"
+                  :pode-editar="ehAdmin"
+                  @abrir="abrirAtor"
+                  @ver-dubladores="atorVendo = $event"
+                  @editar-dubladores="atorDublagem = $event"
                 >
-                  <img v-if="p.foto" :src="imagem(p.foto, 'm')" :alt="p.nome" loading="lazy" />
-                  <div v-else class="sem-foto">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-                  </div>
-                  <div class="pessoa-info">
-                    <div class="pessoa-titulo">
-                      <span class="nome">
-                        {{ p.nome }}
-                        <span v-if="dubladoresDe(p).length" class="dublador">
-                          - Dublador:
-                          <span
-                            :class="{ 'dublador-link': dubladoresDe(p)[0].id }"
-                            @click.stop="abrirDublador(dubladoresDe(p)[0])"
-                          >{{ dubladoresDe(p)[0].nome }}</span>
-                          <span
-                            v-if="dubladoresDe(p).length > 1"
-                            class="dublador-mais"
-                            role="button"
-                            :title="`Ver os ${dubladoresDe(p).length} dubladores`"
-                            @click.stop="atorVendo = p"
-                          >+{{ dubladoresDe(p).length - 1 }}</span>
-                        </span>
-                      </span>
-                      <button
-                        v-if="midia.tipo === 'serie' && p.episodios"
-                        class="pessoa-episodios pessoa-episodios-botao"
-                        type="button"
-                        @click.stop="abrirEpisodiosPessoa(p)"
-                      >
-                        {{ p.episodios }} {{ p.episodios === 1 ? 'episódio' : 'episódios' }}
-                      </button>
-                    </div>
-                    <span v-if="p.personagem" class="personagem">{{ p.personagem }}</span>
-                  </div>
-                  <span
-                    v-if="ehAdmin && p.id"
-                    class="dublador-editar"
-                    role="button"
-                    :title="dubladoresDe(p).length ? 'Editar dubladores' : 'Adicionar dublador'"
-                    @click.stop="atorDublagem = p"
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <rect x="9" y="3" width="6" height="11" rx="3" />
-                      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-                    </svg>
-                  </span>
-                  <svg class="pessoa-seta" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="m9 5 7 7-7 7" />
-                  </svg>
-                </button>
+                  <template #extra>
+                    <button
+                      v-if="midia.tipo === 'serie' && p.episodios"
+                      class="pessoa-extra"
+                      type="button"
+                      @click.stop="abrirEpisodiosPessoa(p)"
+                    >
+                      {{ p.episodios }} {{ p.episodios === 1 ? 'episódio' : 'episódios' }}
+                    </button>
+                  </template>
+                </CartaoPessoa>
               </div>
 
               <p v-if="fonteDublagem" class="fonte-dublagem">
@@ -2084,6 +2053,13 @@ h1 {
   width: 15px; height: 15px; fill: none; stroke: var(--muted);
   stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
 }
+.dublador-ver { position: relative; border-color: rgba(232, 184, 75, 0.4); }
+.dublador-ver svg { stroke: var(--gold); }
+.dublador-qtd {
+  position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 3px;
+  border-radius: 999px; background: var(--gold); color: #231803;
+  font-size: 9px; font-weight: 800; line-height: 15px; text-align: center;
+}
 .dublador-mais {
   display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px;
   border: 1px solid rgba(232, 184, 75, 0.5); color: var(--gold);
@@ -2319,6 +2295,10 @@ h1 {
   background: transparent;
   padding: 0;
   font: inherit;
+  /* "font: inherit" zerava o tamanho definido em .pessoa-episodios */
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   cursor: pointer;
 }
 .pessoa-episodios-botao:hover { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
@@ -2349,6 +2329,20 @@ body.modal-aberto { overflow: hidden; }
   .credito-linha { grid-template-columns: 1fr; gap: 7px; }
   .credito-rotulo { padding-top: 0; }
   .elenco { grid-template-columns: 1fr; }
+
+  /* Elenco no celular: nome, personagem e dublador em linhas próprias;
+     episódios viram uma linha pequena embaixo do nome */
+  .pessoa { gap: 10px; padding: 10px 8px 10px 10px; }
+  .pessoa img, .sem-foto { width: 44px; height: 44px; }
+  .pessoa-titulo { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .nome { font-size: 13.5px; }
+  .dublador { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.35; }
+  .dublador-sep { display: none; }
+  .pessoa-episodios, .pessoa-episodios-botao { font-size: 10px; letter-spacing: 0.06em; }
+  .personagem { order: 1; }
+  .dublador-editar { width: 28px; height: 28px; }
+  .dublador-editar svg { width: 13px; height: 13px; }
+  .pessoa-seta { width: 14px; height: 14px; }
   .modal-episodios-backdrop { padding: 12px; place-items: end center; }
   .modal-episodios { max-height: 88vh; border-radius: 18px 18px 0 0; }
   .modal-episodios-cabecalho { padding: 18px 18px 14px; }

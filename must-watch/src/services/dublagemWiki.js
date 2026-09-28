@@ -121,24 +121,25 @@ function lerCelula(celula) {
 }
 
 /*
- * Lê a primeira tabela {| ... |} do trecho e devolve uma grade "achatada":
+ * Lê uma tabela {| ... |} e devolve uma grade "achatada":
  *   colunas: para cada coluna, os rótulos dos cabeçalhos empilhados
  *            (ex.: ['Dubladores', 'Studio Gabia (2004)'])
- *   linhas:  cada linha completa, já com as células esticadas (rowspan/colspan) copiadas
+ *   linhas:  cada linha completa, já com as células esticadas (rowspan/colspan) copiadas.
+ *            Linhas-separadoras no meio da tabela ("Personagens Principais",
+ *            "Primeira Temporada") vêm como { separador: 'texto' }.
  */
-function lerTabela(trecho) {
-  const inicio = trecho.indexOf('{|')
-  if (inicio === -1) return { colunas: [], linhas: [] }
-  const fim = trecho.indexOf('\n|}', inicio)
-  const corpo = trecho.slice(inicio, fim === -1 ? undefined : fim)
-
+function lerTabela(corpo) {
   const pendentes = [] // por coluna: { conteudo, cabecalho, restantes }
   const gradeCabecalho = []
   const linhas = []
+  let corpoComecou = false
 
-  for (const bloco of corpo.split(/\n\|-[^\n]*/).slice(1)) {
+  // O primeiro bloco começa na linha "{|" (atributos da tabela) e pode já trazer
+  // o cabeçalho, quando a página não põe "|-" antes da primeira linha.
+  for (const bloco of corpo.split(/\n\|-[^\n]*/)) {
     const celulas = []
     for (const linha of bloco.split('\n')) {
+      if (linha.trimStart().startsWith('{|')) continue
       if (linha.startsWith('!')) {
         linha.slice(1).split('!!').forEach((c) => celulas.push({ ...lerCelula(c), cabecalho: true }))
       } else if (linha.startsWith('|') && !linha.startsWith('|}')) {
@@ -149,13 +150,21 @@ function lerTabela(trecho) {
     }
     if (!celulas.length) continue
 
-    const completa = []   // conteúdo por coluna
-    const ehCab = []      // se a célula daquela coluna é de cabeçalho
+    const soCabecalho = celulas.every((c) => c.cabecalho)
+    // Linha separadora: cabeçalho depois que o corpo começou, ou uma única célula
+    // larga ("! colspan=5 | Personagens Principais") mesmo antes do corpo
+    const comTexto = celulas.filter((c) => limparMarcacao(c.conteudo))
+    const faixa = comTexto.length === 1 && comTexto[0].colspan >= 3
+    if (soCabecalho && (corpoComecou || (faixa && gradeCabecalho.length))) {
+      linhas.push({ separador: celulas.map((c) => limparMarcacao(c.conteudo)).filter(Boolean).join(' ') })
+      continue
+    }
+
+    const completa = []
     let coluna = 0
     const pularEsticadas = () => {
       while (pendentes[coluna]?.restantes > 0) {
         completa[coluna] = pendentes[coluna].conteudo
-        ehCab[coluna] = pendentes[coluna].cabecalho
         pendentes[coluna].restantes--
         coluna++
       }
@@ -164,22 +173,20 @@ function lerTabela(trecho) {
       pularEsticadas()
       for (let k = 0; k < celula.colspan; k++) {
         completa[coluna] = celula.conteudo
-        ehCab[coluna] = celula.cabecalho
-        if (celula.rowspan > 1) {
-          pendentes[coluna] = { conteudo: celula.conteudo, cabecalho: celula.cabecalho, restantes: celula.rowspan - 1 }
-        }
+        if (celula.rowspan > 1) pendentes[coluna] = { conteudo: celula.conteudo, restantes: celula.rowspan - 1 }
         coluna++
       }
     }
     pularEsticadas()
 
-    // Linha de cabeçalho = só células de cabeçalho (vindas desta linha ou esticadas de cima)
-    const temCorpo = celulas.some((c) => !c.cabecalho)
-    if (!temCorpo) gradeCabecalho.push(completa.map((c) => limparMarcacao(c || '')))
-    else linhas.push(completa)
+    if (soCabecalho) gradeCabecalho.push(completa.map((c) => limparMarcacao(c || '')))
+    else {
+      corpoComecou = true
+      linhas.push(completa)
+    }
   }
 
-  const total = Math.max(0, ...gradeCabecalho.map((l) => l.length), ...linhas.map((l) => l.length))
+  const total = Math.max(0, ...gradeCabecalho.map((l) => l.length), ...linhas.map((l) => l.length || 0))
   const colunas = Array.from({ length: total }, (_, i) => {
     const rotulos = []
     for (const linha of gradeCabecalho) {
@@ -191,14 +198,32 @@ function lerTabela(trecho) {
   return { colunas, linhas }
 }
 
+/* Todas as tabelas de um trecho, cada uma com o subtítulo (=== ... ===) que vem antes dela */
+function lerTabelas(trecho) {
+  const tabelas = []
+  let titulo = ''
+  const linhas = trecho.split('\n')
+  for (let i = 0; i < linhas.length; i++) {
+    const cab = linhas[i].match(/^(=+)\s*(.*?)\s*\1\s*$/)
+    if (cab) { titulo = limparMarcacao(cab[2]); continue }
+    if (!linhas[i].trim().startsWith('{|')) continue
+    let fim = i + 1
+    while (fim < linhas.length && !linhas[fim].startsWith('|}')) fim++
+    tabelas.push({ titulo, ...lerTabela(linhas.slice(i, fim).join('\n')) })
+    i = fim
+  }
+  return tabelas
+}
+
 const ehImagem = (celula) => /\[\[(Arquivo|File|Imagem|Image):|\{\{\s*Arquivo/i.test(celula)
 const semValor = (v) => !v || /^[?\-–—]+$/.test(v.trim())
 
 // "Fulano <br> Beltrano" ou "Fulano / Beltrano" -> nomes separados, sem anotações
 function separarNomes(valor) {
-  return limparMarcacao(valor)
-    .split(/\n| \/ |;|,(?![^(]*\))/)
-    .map((n) => n.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim())
+  return limparMarcacao(String(valor || '').replace(/<small>[\s\S]*?<\/small>/gi, ''))
+    .replace(/\([^)]*\)/g, '') // anotações "(criança; ep. 18)" saem antes de separar por ";"
+    .split(/\n| \/ |;|,/)
+    .map((n) => n.replace(/\s+/g, ' ').trim())
     .filter((n) => !semValor(n))
 }
 
@@ -221,56 +246,160 @@ function estudioDaColuna(rotulos) {
   return m && !naoEhEstudio(m[1].trim()) ? m[1].trim() : null
 }
 
+/* ------------------------------------------------------------------
+ * Temporadas: "1ª", "3ª-4ª", "1ª, 3ª-4ª", "2ª-" (em aberto), "Primeira Temporada"
+ * ------------------------------------------------------------------ */
+const ORDINAIS = {
+  primeira: 1, segunda: 2, terceira: 3, quarta: 4, quinta: 5,
+  sexta: 6, setima: 7, oitava: 8, nona: 9, decima: 10,
+}
+
+export function lerTemporadas(texto, totalTemporadas = 0) {
+  let valor = limparMarcacao(texto || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[–—]/g, '-')
+    .replace(/[ªº°]/g, '')
+  for (const [palavra, n] of Object.entries(ORDINAIS)) valor = valor.replace(new RegExp(palavra, 'g'), String(n))
+  valor = valor.replace(/temporadas?|temp\.?/g, '')
+
+  const numeros = new Set()
+  for (const parte of valor.split(/,| e |;|\//)) {
+    const m = parte.match(/(\d+)\s*(-)?\s*(\d+)?/)
+    if (!m) continue
+    const inicio = Number(m[1])
+    let fim = inicio
+    if (m[2]) fim = m[3] ? Number(m[3]) : Math.max(inicio, totalTemporadas || inicio) // "2ª-" = até a última
+    if (inicio < 1 || fim > 200 || fim < inicio) continue
+    for (let n = inicio; n <= fim; n++) numeros.add(n)
+  }
+  return [...numeros].sort((a, b) => a - b)
+}
+
+/*
+ * Estúdios do infobox. Aceita:
+ *   estúdio_de_dublagem=[[Delart]]
+ *   estúdio_de_dublagem_1=[[Delart]]<br><small>(1ª-2ª Temporada)</small>
+ */
+function estudiosDoInfobox(wiki, totalTemporadas) {
+  const lista = []
+  const re = /\|\s*est[úu]dios?_de_dublagem(?:_\d+)?\s*=([^\n]*)/gi
+  let m
+  while ((m = re.exec(wiki))) {
+    const bruto = m[1].replace(/\|\|.*$/, '') // "||" colado no próximo campo
+    const temporadas = /temporad/i.test(bruto) ? lerTemporadas((bruto.match(/\(([^)]*)\)/) || [])[1], totalTemporadas) : []
+    for (const nome of separarNomes(bruto.replace(/<small>[\s\S]*?<\/small>/gi, ''))) {
+      lista.push({ nome, temporadas })
+    }
+  }
+  return lista
+}
+
+/* Subtítulo "Temporadas 1-5 (MGE Studios)" -> { temporadas, estudio } */
+function contextoDoTitulo(titulo, totalTemporadas) {
+  if (!/temporad/i.test(titulo || '')) return { temporadas: [], estudio: null }
+  const estudio = (titulo.match(/\(([^)]+)\)/) || [])[1]?.trim() || null
+  return {
+    temporadas: lerTemporadas(titulo.replace(/\([^)]*\)/g, ''), totalTemporadas),
+    estudio: estudio && !naoEhEstudio(estudio) ? estudio : null,
+  }
+}
+
 /*
  * Resultado:
  *   {
  *     estudios: [nome],   // do infobox
- *     linhas: [{ personagem, original, dubladores: [{ nome, estudio }] }],
+ *     linhas: [{ personagem, original, dubladores: [{ nome, estudio, temporadas: [n] }] }],
  *     adicionais: [nome],
  *   }
- * `estudio` de cada dublador vem do cabeçalho da coluna quando existe;
- * senão fica null e o app usa o estúdio do infobox (se houver só um).
+ * Estúdio de cada dublador, em ordem de prioridade: cabeçalho da coluna,
+ * subtítulo da tabela, estúdio do infobox para as temporadas dele (se for um só),
+ * ou o estúdio único do infobox. Temporadas só existem em séries.
  */
-export function interpretarWikitexto(texto) {
+export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
   const wiki = String(texto || '')
-  const estudios = separarNomes(campoInfobox(wiki, 'est[úu]dios?_de_dublagem'))
+  const estudiosInfobox = estudiosDoInfobox(wiki, totalTemporadas)
+
+  // estúdio de um conjunto de temporadas pelo infobox (só quando todas caem no mesmo)
+  const estudioPorTemporadas = (temporadas) => {
+    if (estudiosInfobox.length === 1) return estudiosInfobox[0].nome
+    if (!temporadas.length) return null
+    const nomes = new Set(temporadas.map((t) => estudiosInfobox.find((e) => e.temporadas.includes(t))?.nome || null))
+    return nomes.size === 1 ? [...nomes][0] : null
+  }
+
+  // Mesmo estúdio escrito de jeitos diferentes ("Vox Mundi" x "VSI Vox Mundi"):
+  // usa o nome do infobox quando um contém o outro
+  const canonico = (nome) => {
+    if (!nome) return nome
+    const n = normalizarNome(nome)
+    const achado = estudiosInfobox.find((e) => {
+      const m = normalizarNome(e.nome)
+      return m === n || m.includes(n) || n.includes(m)
+    })
+    return achado?.nome || nome
+  }
 
   const trechoElenco = secao(wiki, ['Elenco', 'Elenco de dublagem', 'Dublagem'])
-  const { colunas, linhas } = lerTabela(trechoElenco)
-  const temCabecalho = colunas.some((r) => r.length)
-
-  // Colunas pelos cabeçalhos (a coluna de imagens entra na contagem)
-  const norm = colunas.map((r) => normalizarNome(r.join(' ')))
-  const temImagem = norm.length && norm[0].startsWith('imag')
-  const base = temImagem ? 1 : 0
-  let iPersonagem = norm.findIndex((c) => c.includes('personage'))
-  let iOriginal = norm.findIndex((c) => ['original', 'interprete', 'ator'].some((p) => c.includes(p)))
-  if (iPersonagem < 0) iPersonagem = base
-  if (iOriginal < 0) iOriginal = base + 1
-  // Pode haver mais de uma coluna de dublador (uma por versão/estúdio)
-  let colunasDublador = norm
-    .map((c, i) => (i !== iPersonagem && i !== iOriginal && /dublad|dublag|\bvoz|vozes/.test(c) ? i : -1))
-    .filter((i) => i >= 0)
-  if (!colunasDublador.length) colunasDublador = [base + 2]
-
-  // Junta linhas do mesmo ator (dublador em linha separada ou em outra coluna)
   const porAtor = new Map()
-  for (const celulasBrutas of linhas) {
-    const celulas = temCabecalho ? celulasBrutas : celulasBrutas.filter((c) => !ehImagem(c || ''))
-    const personagem = limparMarcacao(celulas[iPersonagem] || '').replace(/\n/g, ' / ')
-    const original = separarNomes(celulas[iOriginal] || '')[0] || ''
-    const dubladores = colunasDublador.flatMap((i) => {
-      const estudio = estudioDaColuna(colunas[i] || [])
-      return separarNomes(celulas[i] || '').map((nome) => ({ nome, estudio }))
-    })
-    if (!original || !dubladores.length) continue
 
-    const chave = normalizarNome(original)
-    const atual = porAtor.get(chave) || { personagem, original, dubladores: [] }
-    for (const d of dubladores) {
-      if (!atual.dubladores.some((x) => normalizarNome(x.nome) === normalizarNome(d.nome))) atual.dubladores.push(d)
+  for (const tabela of lerTabelas(trechoElenco)) {
+    const { colunas, linhas } = tabela
+    const contexto = contextoDoTitulo(tabela.titulo, totalTemporadas)
+    const temCabecalho = colunas.some((r) => r.length)
+
+    // Colunas pelos cabeçalhos (a coluna de imagens entra na contagem)
+    const norm = colunas.map((r) => normalizarNome(r.join(' ')))
+    const temImagem = norm.length && norm[0].startsWith('imag')
+    const base = temImagem ? 1 : 0
+    let iPersonagem = norm.findIndex((c) => c.includes('personage'))
+    // "Intérpretes Originais", "Atores", "Seiyūs" (animes), "Vozes Originais"...
+    let iOriginal = norm.findIndex((c) => ['original', 'interprete', 'ator', 'seiyu', 'atriz'].some((p) => c.includes(p)))
+    const iTemporadas = norm.findIndex((c) => c.includes('temporad'))
+    if (iPersonagem < 0) iPersonagem = base
+    if (iOriginal < 0) iOriginal = base + 1
+    let colunasDublador = norm
+      .map((c, i) => (i !== iPersonagem && i !== iOriginal && /dublad|dublag|\bvoz|vozes/.test(c) ? i : -1))
+      .filter((i) => i >= 0)
+    if (!colunasDublador.length) colunasDublador = [base + 2]
+
+    let temporadasDoBloco = contexto.temporadas // "Primeira Temporada" no meio da tabela muda isso
+    for (const linha of linhas) {
+      if (linha.separador !== undefined) {
+        if (/temporad/i.test(linha.separador)) temporadasDoBloco = lerTemporadas(linha.separador, totalTemporadas)
+        continue
+      }
+      const celulas = temCabecalho ? linha : linha.filter((c) => !ehImagem(c || ''))
+      const personagem = limparMarcacao(celulas[iPersonagem] || '').replace(/\s*\n\s*/g, ' ')
+      const original = separarNomes(celulas[iOriginal] || '')[0] || ''
+      const temporadasLinha = iTemporadas >= 0
+        ? lerTemporadas(celulas[iTemporadas] || '', totalTemporadas)
+        : []
+      const temporadas = temporadasLinha.length ? temporadasLinha : temporadasDoBloco
+
+      const dubladores = colunasDublador.flatMap((i) => {
+        const estudio = canonico(estudioDaColuna(colunas[i] || []) || contexto.estudio) || estudioPorTemporadas(temporadas)
+        return separarNomes(celulas[i] || '').map((nome) => ({ nome, estudio, temporadas: [...temporadas] }))
+      })
+      if (!original || !dubladores.length) continue
+
+      // Junta tudo do mesmo ator: dublador repetido soma as temporadas
+      const chave = normalizarNome(original)
+      const atual = porAtor.get(chave) || { personagem, original, dubladores: [] }
+      for (const d of dubladores) {
+        const existente = atual.dubladores.find((x) => normalizarNome(x.nome) === normalizarNome(d.nome))
+        if (!existente) { atual.dubladores.push(d); continue }
+        existente.temporadas = [...new Set([...existente.temporadas, ...d.temporadas])].sort((a, b) => a - b)
+        if (!existente.estudio) existente.estudio = d.estudio
+      }
+      porAtor.set(chave, atual)
     }
-    porAtor.set(chave, atual)
+  }
+
+  // temporadas mudaram depois da junção: recalcula o estúdio de quem ficou sem
+  for (const ator of porAtor.values()) {
+    for (const d of ator.dubladores) {
+      if (!d.estudio) d.estudio = estudioPorTemporadas(d.temporadas)
+    }
   }
 
   const trechoAdicionais = secao(wiki, ['Vozes Adicionais', 'Vozes adicionais'], 3)
@@ -280,5 +409,6 @@ export function interpretarWikitexto(texto) {
     .map((l) => limparMarcacao(l.replace(/^\s*\*+/, '')))
     .filter((n) => !semValor(n))
 
+  const estudios = [...new Set(estudiosInfobox.map((e) => e.nome))]
   return { estudios, linhas: [...porAtor.values()], adicionais }
 }

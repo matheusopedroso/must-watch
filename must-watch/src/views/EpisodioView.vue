@@ -7,6 +7,10 @@ import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
+import { useDublagensStore } from '@/stores/dublagens'
+import CartaoPessoa from '@/components/CartaoPessoa.vue'
+import ModalDubladores from '@/components/ModalDubladores.vue'
+import ModalDublador from '@/components/ModalDublador.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -15,6 +19,7 @@ const avaliacoes = useAvaliacoesStore()
 const ui = useUiStore()
 const conta = useContaStore()
 const painelAvaliacoes = ref(null)
+const dublagens = useDublagensStore()
 
 const episodio = ref(null)
 const serie = ref(null)
@@ -116,7 +121,40 @@ async function compartilhar() {
 
 function abrirPessoa(pessoa) {
   if (!pessoa?.id) return
+  atorVendo.value = null
   router.push({ name: 'ator', params: { id: pessoa.id } })
+}
+
+/* ---- Dubladores: vêm do cadastro da série, filtrados pela temporada deste episódio ---- */
+const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
+const atorVendo = ref(null)
+const atorDublagem = ref(null)
+
+watch(serieChave, (c) => { if (c) dublagens.carregar(c) }, { immediate: true })
+
+// dublador com temporadas marcadas só aparece nas temporadas dele
+function dubladoresNoEpisodio(pessoa) {
+  const todos = dublagens.dubladoresDe(serieChave.value, pessoa?.id)
+  const daTemporada = todos.filter((d) => !d.temporadas?.length || d.temporadas.includes(temporada.value))
+  return daTemporada.length ? daTemporada : todos
+}
+
+// dados da série no formato que o cadastro de dublagem espera
+const serieParaDublagem = computed(() => ({
+  ...midiaSerie.value,
+  poster: serie.value?.poster_path || null,
+  ano: serie.value?.ano || null,
+  temporadasDetalhes: (serie.value?.seasons || [])
+    .filter((t) => t.season_number > 0)
+    .map((t) => ({ numero: t.season_number })),
+}))
+
+async function salvarDubladores(lista) {
+  const ator = atorDublagem.value
+  if (!ator || !serieChave.value) return
+  const ok = await dublagens.definir(serieChave.value, ator, lista, serieParaDublagem.value)
+  ui.avisar(ok ? (lista.length ? 'Dubladores salvos ✓' : 'Dubladores removidos') : 'Não foi possível salvar')
+  atorDublagem.value = null
 }
 
 function alternarVisto() {
@@ -315,21 +353,16 @@ watch(
           </div>
 
           <div v-if="elencoVisivel.length" class="lista-pessoas">
-            <button
+            <CartaoPessoa
               v-for="pessoa in elencoVisivel"
               :key="`${abaElenco}-${pessoa.id}`"
-              class="item-pessoa"
-              type="button"
-              @click="abrirPessoa(pessoa)"
-            >
-              <img v-if="pessoa.foto" :src="imagem(pessoa.foto, 'm')" :alt="pessoa.nome" loading="lazy" />
-              <div v-else class="sem-foto">🎭</div>
-              <div class="pessoa-info">
-                <h3>{{ pessoa.nome }}</h3>
-                <p v-if="pessoa.personagem">{{ pessoa.personagem }}</p>
-              </div>
-              <span class="pessoa-seta" aria-hidden="true">›</span>
-            </button>
+              :pessoa="pessoa"
+              :dubladores="dubladoresNoEpisodio(pessoa)"
+              :pode-editar="ehAdmin"
+              @abrir="abrirPessoa"
+              @ver-dubladores="atorVendo = $event"
+              @editar-dubladores="atorDublagem = $event"
+            />
           </div>
           <p v-else class="vazio">Elenco desta categoria não disponível.</p>
 
@@ -364,6 +397,24 @@ watch(
       <div class="esqueleto linha"></div>
     </div>
   </div>
+  <ModalDubladores
+    :aberto="Boolean(atorVendo)"
+    :ator="atorVendo"
+    :titulo="serie?.name || ''"
+    :lista="atorVendo ? dubladoresNoEpisodio(atorVendo) : []"
+    @abrir="abrirPessoa"
+    @fechar="atorVendo = null"
+  />
+
+  <ModalDublador
+    :aberto="Boolean(atorDublagem)"
+    :ator="atorDublagem"
+    :titulo="serie?.name || ''"
+    :atuais="atorDublagem ? dublagens.dubladoresDe(serieChave, atorDublagem.id) : []"
+    :temporadas="serieParaDublagem.temporadasDetalhes.map((t) => t.numero)"
+    @salvar="salvarDubladores"
+    @fechar="atorDublagem = null"
+  />
 </template>
 
 <style scoped>
@@ -446,7 +497,7 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
   border-color: rgba(232,184,75,0.42);
   background: rgba(232,184,75,0.1);
 }
-.lista-pessoas { display: flex; flex-direction: column; gap: 8px; }
+.lista-pessoas { display: grid; gap: 10px; }
 .item-pessoa { display: grid; grid-template-columns: 56px minmax(0,1fr) auto; align-items: center; gap: 16px; width: 100%; padding: 8px 8px; border: 1px solid rgba(244,237,224,0.06); border-radius: 16px; background: rgba(244,237,224,0.03); color: inherit; text-align: left; cursor: pointer; }
 .item-pessoa:hover, .item-pessoa:focus-visible { background: rgba(244,237,224,0.06); border-color: rgba(244,237,224,0.14); outline: none; }
 .item-pessoa img, .sem-foto { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--ink-2); display: grid; place-items: center; color: var(--muted); }

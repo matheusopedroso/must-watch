@@ -307,33 +307,28 @@ async function abrirEpisodios(obra) {
             </div>
           </div>
 
-          <div class="lista-filmografia">
-            <article
+          <div class="lista-vozes">
+            <button
               v-for="v in vozesDoAtor"
               :key="v.chave"
-              class="item-filmografia item-voz"
-              role="button"
-              tabindex="0"
+              class="card-voz"
+              type="button"
               :title="`Ver as dublagens de ${v.nome}`"
               @click="vozAberta = v"
-              @keydown.enter.prevent="vozAberta = v"
-              @keydown.space.prevent="vozAberta = v"
             >
-              <img v-if="v.foto" class="voz-foto" :src="imagem(v.foto, 'm')" :alt="v.nome" loading="lazy" />
-              <div v-else class="voz-foto voz-foto-vazia" aria-hidden="true">
+              <img v-if="v.foto" :src="imagem(v.foto, 'm')" :alt="v.nome" loading="lazy" />
+              <div v-else class="card-voz-sem-foto" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
               </div>
-
-              <div class="item-info">
-                <div class="item-titulo-linha">
-                  <h3>{{ v.nome }}</h3>
-                  <span class="item-episodios">{{ v.obras.length }} {{ v.obras.length === 1 ? 'título' : 'títulos' }}</span>
+              <div class="card-voz-info">
+                <div class="card-voz-topo">
+                  <span class="card-voz-nome">{{ v.nome }}</span>
+                  <span class="card-voz-qtd">{{ v.obras.length }} {{ v.obras.length === 1 ? 'título' : 'títulos' }}</span>
                 </div>
-                <p class="voz-resumo">{{ resumoObras(v) }}</p>
+                <span class="card-voz-resumo">{{ resumoObras(v) }}</span>
               </div>
-
-              <div class="item-seta" aria-hidden="true">›</div>
-            </article>
+              <svg class="card-voz-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+            </button>
           </div>
         </section>
 
@@ -813,6 +808,39 @@ padding: 4px 0;
 .aba-pessoa span { margin-left: 4px; opacity: 0.72; }
 .aba-pessoa:hover { background: rgba(244,237,224,0.07); color: var(--cream); }
 .aba-pessoa.ativa { color: var(--cream); border-color: rgba(232,184,75,0.42); background: rgba(232,184,75,0.1); }
+/* Aba Dubladores: mesmo cartão do elenco na página do título */
+.lista-vozes { display: grid; gap: 10px; }
+.card-voz {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px;
+  border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
+  font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.card-voz:hover, .card-voz:focus-visible { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); outline: none; }
+.card-voz img, .card-voz-sem-foto {
+  width: 48px; height: 48px; flex: 0 0 auto; border-radius: 50%; object-fit: cover;
+  background: var(--ink-2); display: grid; place-items: center;
+}
+.card-voz-sem-foto svg, .card-voz-seta {
+  fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.card-voz-sem-foto svg { width: 20px; height: 20px; }
+.card-voz-seta { width: 17px; height: 17px; flex: 0 0 auto; }
+.card-voz-info { flex: 1; min-width: 0; }
+.card-voz-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.card-voz-nome { min-width: 0; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-voz-qtd { flex: 0 0 auto; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.card-voz-resumo {
+  display: block; margin-top: 3px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+@media (max-width: 760px) {
+  .card-voz { gap: 10px; padding: 10px 8px 10px 10px; }
+  .card-voz img, .card-voz-sem-foto { width: 44px; height: 44px; }
+  .card-voz-topo { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .card-voz-nome { font-size: 13.5px; }
+  .card-voz-qtd { font-size: 10px; letter-spacing: 0.06em; }
+  .card-voz-seta { width: 14px; height: 14px; }
+}
 .voz-resumo {
   margin: 4px 0 0; color: var(--muted); font-size: 12px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

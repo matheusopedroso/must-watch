@@ -8,6 +8,7 @@ import {
 } from '@/services/dublagemWiki'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
+import { rotuloTemporadas } from '@/utils/temporadas'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -93,20 +94,29 @@ async function usarTextoColado() {
   }
 }
 
+const ehSerie = computed(() => props.midia?.tipo === 'serie')
+// números das temporadas da série no TMDB (as da wiki são limitadas a eles)
+const temporadasDaSerie = computed(() => (props.midia?.temporadasDetalhes || []).map((t) => t.numero))
+const totalTemporadas = computed(() => Math.max(0, ...temporadasDaSerie.value))
+const temporadasValidas = (lista) => (ehSerie.value
+  ? (lista || []).filter((t) => temporadasDaSerie.value.includes(t))
+  : [])
+const unir = (a, b) => [...new Set([...(a || []), ...(b || [])])].sort((x, y) => x - y)
+
 // Procura o dublador no TMDB; só aceita quando o nome bate exatamente
-async function dubladorNoTmdb({ nome, estudio }) {
+async function dubladorNoTmdb({ nome, estudio, temporadas }) {
   const alvo = normalizarNome(nome)
   const achados = await buscarAtores(nome)
   const exato = achados.find((p) => normalizarNome(p.nome) === alvo)
   const base = exato ? { id: exato.id, nome: exato.nome, foto: exato.foto } : { id: null, nome, foto: null }
-  return { ...base, estudio: estudio || null }
+  return { ...base, estudio: estudio || null, temporadas: temporadasValidas(temporadas) }
 }
 
 const mesmoDublador = (a, b) =>
   (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
 
 async function montarPrevia(wikitexto, fonteEscolhida) {
-  const lido = interpretarWikitexto(wikitexto)
+  const lido = interpretarWikitexto(wikitexto, { totalTemporadas: totalTemporadas.value })
   if (!lido.linhas.length) {
     erro.value = 'Não encontrei a tabela de elenco com dubladores nesta página.'
     return
@@ -126,9 +136,15 @@ async function montarPrevia(wikitexto, fonteEscolhida) {
 
     // quem da wiki ainda não está cadastrado para esse ator
     const novos = dubladores.filter((d) => !existentes.some((e) => mesmoDublador(e, d)))
+    // quem já está cadastrado mas ganharia estúdio ou temporadas vindos da wiki
+    const completa = existentes.some((e) => {
+      const d = dubladores.find((x) => mesmoDublador(e, x))
+      if (!d) return false
+      return (!e.estudio && d.estudio) || unir(e.temporadas, d.temporadas).length > (e.temporadas || []).length
+    })
     let situacao = 'novo'
     if (!ator) situacao = 'sem-ator'
-    else if (existentes.length && !novos.length) situacao = 'igual'
+    else if (existentes.length && !novos.length && !completa) situacao = 'igual'
     else if (existentes.length) situacao = 'soma'
 
     return {
@@ -154,7 +170,7 @@ async function montarPrevia(wikitexto, fonteEscolhida) {
 const ROTULO_SITUACAO = {
   novo: 'Novo',
   igual: 'Já cadastrado',
-  soma: 'Adiciona ao atual',
+  soma: 'Completa o atual',
   'sem-ator': 'Ator não está no elenco do TMDB',
 }
 
@@ -171,10 +187,15 @@ async function importar() {
 
   let ok = 0
   for (const l of selecionadas.value) {
-    // mescla: mantém quem já estava (com estúdio/temporadas) e acrescenta os novos
+    // mescla: quem já estava continua (e ganha estúdio/temporadas que faltavam);
+    // quem é novo entra com o estúdio e as temporadas da wiki
     const lista = [
-      ...l.existentes,
-      ...l.novos.map((d) => ({ ...d, estudio: estudioDe(d), temporadas: [] })),
+      ...l.existentes.map((e) => {
+        const d = l.dubladores.find((x) => mesmoDublador(e, x))
+        if (!d) return e
+        return { ...e, estudio: e.estudio || estudioDe(d), temporadas: unir(e.temporadas, d.temporadas) }
+      }),
+      ...l.novos.map((d) => ({ ...d, estudio: estudioDe(d), temporadas: d.temporadas || [] })),
     ]
     if (await dublagens.definir(chave, l.ator, lista, props.midia)) ok++
   }
@@ -282,8 +303,11 @@ async function importar() {
             <span>{{ l.linha.personagem }}</span>
             <span class="previa-voz">
               Voz:
-              <template v-for="(d, i) in (l.situacao === 'soma' ? l.novos : l.dubladores)" :key="d.nome">
-                <b>{{ d.nome }}</b><small v-if="d.estudio || estudio"> · {{ d.estudio || estudio }}</small><small v-if="!d.id"> (manual)</small><template v-if="i < (l.situacao === 'soma' ? l.novos : l.dubladores).length - 1">, </template>
+              <template v-for="(d, i) in l.dubladores" :key="d.nome">
+                <b>{{ d.nome }}</b><small v-if="!d.id"> (manual)</small>
+                <small v-if="d.estudio || estudio || d.temporadas?.length">
+                  · {{ [ehSerie ? rotuloTemporadas(d.temporadas) : '', d.estudio || estudio].filter(Boolean).join(' · ') }}
+                </small><template v-if="i < l.dubladores.length - 1">; </template>
               </template>
             </span>
             <span v-if="l.situacao === 'soma'" class="previa-atual">
@@ -362,6 +386,7 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted
 .previa-info { min-width: 0; display: grid; gap: 1px; }
 .previa-info strong { font-size: 13px; }
 .previa-info span { color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.previa-info .previa-voz { white-space: normal; line-height: 1.45; }
 .previa-voz b { color: var(--cream); }
 .previa-voz small { color: var(--muted); }
 .previa-atual { color: #d9a63a !important; }
