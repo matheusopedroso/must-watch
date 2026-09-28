@@ -671,15 +671,43 @@ export async function ocultarAvaliacaoPublicaFirebase(chave, userId, oculto = tr
  * manualmente ficam com id null.
  * ------------------------------------------------------------------ */
 export async function carregarDublagensFirebase(chave) {
-  if (!firebaseConfigurado || !chave) return {}
+  const vazio = { atores: {}, fonte: null }
+  if (!firebaseConfigurado || !chave) return vazio
 
   const contexto = await obterContextoFirestore()
-  if (!contexto) return {}
+  if (!contexto) return vazio
 
   const { doc, getDoc } = contexto.firestore
   const snapshot = await getDoc(doc(contexto.db, 'dublagens', String(chave)))
-  const atores = snapshot.exists() ? snapshot.data()?.atores : null
-  return atores && typeof atores === 'object' ? atores : {}
+  if (!snapshot.exists()) return vazio
+  const dados = snapshot.data() || {}
+  return {
+    atores: dados.atores && typeof dados.atores === 'object' ? dados.atores : {},
+    fonte: dados.fonte?.url ? { nome: String(dados.fonte.nome || ''), url: String(dados.fonte.url) } : null,
+  }
+}
+
+/* Crédito da fonte dos dados de dublagem (ex.: página da Dublagem Wiki) */
+export async function salvarFonteDublagemFirebase(chave, fonte) {
+  if (!firebaseConfigurado || !chave || !fonte?.url) return false
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+
+  const { doc, setDoc } = contexto.firestore
+  await setDoc(
+    doc(contexto.db, 'dublagens', String(chave)),
+    {
+      chave: String(chave),
+      fonte: {
+        nome: String(fonte.nome || '').slice(0, 80),
+        url: String(fonte.url).slice(0, 500),
+        importadoEm: Date.now(),
+      },
+    },
+    { merge: true },
+  )
+  return true
 }
 
 /*

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
 import { limparTemporadas } from '@/utils/temporadas'
-import { carregarDublagensFirebase, carregarDublagensDoDubladorFirebase, carregarDubladoresDoAtorFirebase, salvarDublagemFirebase } from '@/services/firebase'
+import { carregarDublagensFirebase, carregarDublagensDoDubladorFirebase, carregarDubladoresDoAtorFirebase, salvarDublagemFirebase, salvarFonteDublagemFirebase } from '@/services/firebase'
 
 /*
  * Dubladores por obra: dados.value[chaveDaObra][atorId] = { lista: [{ id, nome, foto, estudio }] }
@@ -18,6 +18,7 @@ const listaDe = (valor) => {
 export const useDublagensStore = defineStore('dublagens', () => {
   const dados = useLocalStorage('mustwatch:dublagens-cache', {})
   const atualizados = useLocalStorage('mustwatch:dublagens-cache-atualizado', {})
+  const fontes = useLocalStorage('mustwatch:dublagens-fontes', {})
   const TTL = 30 * 60 * 1000
 
   async function carregar(chave, forcar = false) {
@@ -27,13 +28,27 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (valido && !forcar) return dados.value[chave]
 
     try {
-      const atores = await carregarDublagensFirebase(chave)
+      const { atores, fonte } = await carregarDublagensFirebase(chave)
       dados.value = { ...dados.value, [chave]: atores }
+      fontes.value = { ...fontes.value, [chave]: fonte }
       atualizados.value = { ...atualizados.value, [chave]: Date.now() }
       return atores
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível carregar as dublagens:', erro)
       return dados.value?.[chave] || {}
+    }
+  }
+
+  const fonteDe = (chave) => (chave ? fontes.value?.[chave] || null : null)
+
+  async function definirFonte(chave, fonte) {
+    try {
+      const ok = await salvarFonteDublagemFirebase(chave, fonte)
+      if (ok) fontes.value = { ...fontes.value, [chave]: { nome: fonte.nome, url: fonte.url } }
+      return ok
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível salvar a fonte da dublagem:', erro)
+      return false
     }
   }
 
@@ -101,5 +116,5 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
-  return { dados, carregar, dubladoresDe, definir, obrasDublada, dubladoresDoAtor }
+  return { dados, carregar, dubladoresDe, definir, obrasDublada, dubladoresDoAtor, fonteDe, definirFonte }
 })

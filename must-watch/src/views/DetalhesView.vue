@@ -8,6 +8,7 @@ import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import AvaliarMidiaModal from '@/components/AvaliarMidiaModal.vue'
 import ModalDublador from '@/components/ModalDublador.vue'
 import ModalDubladores from '@/components/ModalDubladores.vue'
+import ModalImportarDublagem from '@/components/ModalImportarDublagem.vue'
 import { detalhes as buscarDetalhes, episodiosDaTemporada, episodiosDaPessoaNaSerie, imagem, imagemFundo } from '@/services/tmdb'
 import { TIPOS, formatarDuracao, plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { SIGNIFICADO_CLASSIFICACAO, iconeDescritor } from '@/utils/classificacao'
@@ -488,6 +489,17 @@ async function salvarDublador(lista) {
   const ok = await dublagens.definir(midia.value.chave, ator, lista, midia.value)
   ui.avisar(ok ? (lista.length ? 'Dubladores salvos ✓' : 'Dubladores removidos') : 'Não foi possível salvar')
   atorDublagem.value = null
+}
+
+/* ---- Importar dublagem da Dublagem Wiki (admin, só filmes por enquanto) ---- */
+const importandoDublagem = ref(false)
+const fonteDublagem = computed(() => dublagens.fonteDe(midia.value?.chave))
+
+function aoImportarDublagem({ importados, total }) {
+  importandoDublagem.value = false
+  ui.avisar(importados === total
+    ? `${importados} ${importados === 1 ? 'dublagem importada' : 'dublagens importadas'} ✓`
+    : `${importados} de ${total} importadas — algumas falharam`)
 }
 
 /* ---- Elenco: principais × demais (os demais só são renderizados ao clicar) ---- */
@@ -1024,8 +1036,19 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 
             <div v-if="midia.elenco.length" class="elenco-secao">
               <div class="elenco-cabecalho">
-                <div class="section-kicker">{{ midia.tipo === 'serie' ? 'Pessoas na série' : 'Pessoas no filme' }}</div>
-                <h2>{{ totalAbaElenco }} nomes</h2>
+                <div>
+                  <div class="section-kicker">{{ midia.tipo === 'serie' ? 'Pessoas na série' : 'Pessoas no filme' }}</div>
+                  <h2>{{ totalAbaElenco }} nomes</h2>
+                </div>
+                <button
+                  v-if="ehAdmin && midia.tipo === 'filme'"
+                  class="importar-dublagem"
+                  type="button"
+                  @click="importandoDublagem = true"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+                  Importar dublagem
+                </button>
               </div>
 
               <div v-if="elencoSecundario.length" class="elenco-abas" role="tablist" aria-label="Categorias do elenco">
@@ -1106,6 +1129,12 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                   </svg>
                 </button>
               </div>
+
+              <p v-if="fonteDublagem" class="fonte-dublagem">
+                Dados de dublagem:
+                <a :href="fonteDublagem.url" target="_blank" rel="noopener">{{ fonteDublagem.nome }}</a>
+                (CC BY-SA)
+              </p>
 
               <div v-if="abaElenco === 'demais' && restanteSecundario" class="elenco-mais-wrap">
                 <button class="btn btn-contorno-claro" type="button" @click="qtdSecundario += 20">
@@ -1337,6 +1366,13 @@ watch(chave, () => (creditosAbertos.value = new Set()))
     :temporadas="midia?.tipo === 'serie' ? (midia.temporadasDetalhes || []).map((t) => t.numero) : []"
     @salvar="salvarDublador"
     @fechar="atorDublagem = null"
+  />
+
+  <ModalImportarDublagem
+    :aberto="importandoDublagem"
+    :midia="midia"
+    @concluido="aoImportarDublagem"
+    @fechar="importandoDublagem = false"
   />
 
   <ModalDubladores
@@ -1988,7 +2024,17 @@ h1 {
   font-size: 12px;
 }
 .elenco-secao { margin-top: 6px; }
-.elenco-cabecalho { margin-bottom: 16px; }
+.elenco-cabecalho { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.importar-dublagem {
+  display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
+  padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(232, 184, 75, 0.45);
+  background: rgba(232, 184, 75, 0.06); color: var(--gold);
+  font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+}
+.importar-dublagem:hover { background: rgba(232, 184, 75, 0.14); }
+.importar-dublagem svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fonte-dublagem { margin: 14px 2px 0; color: var(--muted); font-size: 11px; }
+.fonte-dublagem a { color: var(--gold); }
 .elenco-cabecalho h2 { margin: 4px 0 0; font-family: var(--display); font-size: 1.55rem; line-height: 1.05; }
 .elenco { display: grid; gap: 10px; }
 .pessoa {

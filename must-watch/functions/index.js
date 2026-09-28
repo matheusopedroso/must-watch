@@ -651,3 +651,50 @@ exports.traktDisconnect = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, 
   await integracaoRef(uid).delete()
   return { conectado: false }
 })
+
+
+/* ------------------------------------------------------------------
+ * Dublagem Wiki (Fandom): a API não libera CORS para o navegador,
+ * então o app busca por aqui. Só admin, e só as duas consultas que
+ * o importador usa (busca de páginas e wikitexto de uma página).
+ * ------------------------------------------------------------------ */
+const DUBLAGEM_WIKI_API = 'https://dublagem.fandom.com/pt-br/api.php'
+
+async function consultarDublagemWiki(params) {
+  const url = new URL(DUBLAGEM_WIKI_API)
+  Object.entries({ format: 'json', ...params }).forEach(([k, v]) => url.searchParams.set(k, v))
+  const resposta = await fetch(url, { headers: { accept: 'application/json', 'user-agent': USER_AGENT } })
+  if (!resposta.ok) throw new HttpsError('unavailable', `A wiki respondeu ${resposta.status}.`)
+  const dados = await resposta.json()
+  if (dados?.error) throw new HttpsError('not-found', dados.error.info || 'Página não encontrada na wiki.')
+  return dados
+}
+
+exports.dublagemWiki = onCall({ ...REGION_OPTIONS, timeoutSeconds: 30 }, async (request) => {
+  authRequired(request)
+  if (request.auth?.token?.admin !== true) {
+    throw new HttpsError('permission-denied', 'Só administradores podem importar dublagens.')
+  }
+
+  const acao = String(request.data?.acao || '')
+  if (acao === 'buscar') {
+    const termo = String(request.data?.termo || '').trim().slice(0, 200)
+    if (termo.length < 2) return { paginas: [] }
+    const dados = await consultarDublagemWiki({
+      action: 'query', list: 'search', srsearch: termo, srlimit: '8', srnamespace: '0',
+    })
+    return { paginas: (dados?.query?.search || []).map((r) => String(r.title)) }
+  }
+
+  if (acao === 'pagina') {
+    const titulo = String(request.data?.titulo || '').trim().slice(0, 300)
+    if (!titulo) throw new HttpsError('invalid-argument', 'Informe o título da página.')
+    const dados = await consultarDublagemWiki({ action: 'parse', page: titulo, prop: 'wikitext', redirects: '1' })
+    return {
+      titulo: String(dados?.parse?.title || titulo),
+      wikitexto: String(dados?.parse?.wikitext?.['*'] ?? ''),
+    }
+  }
+
+  throw new HttpsError('invalid-argument', 'Ação desconhecida.')
+})
