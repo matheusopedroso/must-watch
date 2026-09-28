@@ -72,6 +72,8 @@ export const useConfigStore = defineStore('config', () => {
   let inicializando = null
   let sincronizandoRemoto = false
   let filaPersistencia = Promise.resolve()
+  let timerPersistencia = null
+  let ultimoPersistido = ''
 
   function snapshotLocal() {
     return {
@@ -83,13 +85,22 @@ export const useConfigStore = defineStore('config', () => {
   function persistirAtual() {
     if (!firebaseConfigurado || !firebaseUid || !firebaseInicializado || sincronizandoRemoto) return
 
-    const snapshot = snapshotLocal()
-    filaPersistencia = filaPersistencia
-      .catch(() => {})
-      .then(() => salvarConfigFirebase(firebaseUid, snapshot))
-      .catch((erro) => {
-        console.error('[Must Watch] Falha ao sincronizar configurações no Firestore:', erro)
-      })
+    if (timerPersistencia) clearTimeout(timerPersistencia)
+    timerPersistencia = setTimeout(() => {
+      timerPersistencia = null
+      const snapshot = snapshotLocal()
+      const assinatura = JSON.stringify(snapshot)
+      if (assinatura === ultimoPersistido) return
+      ultimoPersistido = assinatura
+      filaPersistencia = filaPersistencia
+        .catch(() => {})
+        .then(() => salvarConfigFirebase(firebaseUid, snapshot))
+        .catch((erro) => {
+          // Permite tentar novamente depois de uma falha.
+          ultimoPersistido = ''
+          console.error('[Must Watch] Falha ao sincronizar configurações no Firestore:', erro)
+        })
+    }, 500)
   }
 
   watch([agenda, filtros], persistirAtual, { deep: true })
@@ -143,6 +154,7 @@ export const useConfigStore = defineStore('config', () => {
         }
 
         uidAssociado.value = uid
+        ultimoPersistido = JSON.stringify(snapshotLocal())
       } catch (erro) {
         sincronizandoRemoto = false
         console.error('[Must Watch] Falha ao sincronizar configurações com o Firebase:', erro)

@@ -13,6 +13,8 @@ import {
 export const useAvaliacoesStore = defineStore('avaliacoes', () => {
   const dados = useLocalStorage('mustwatch:avaliacoes', {})
   const publicas = useLocalStorage('mustwatch:avaliacoes-publicas-cache', {})
+  const publicasAtualizadas = useLocalStorage('mustwatch:avaliacoes-publicas-cache-atualizado', {})
+  const TTL_CACHE_PUBLICAS = 10 * 60 * 1000
 
   const normalizar = (valor) => {
     if (!valor || typeof valor !== 'object') return null
@@ -69,6 +71,7 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
           foto: perfil?.foto || usuario.photoURL || '',
         },
       )
+      publicasAtualizadas.value = { ...publicasAtualizadas.value, [chave]: 0 }
       return { publicada: true }
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível publicar a avaliação no Firebase:', erro)
@@ -86,6 +89,7 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
       const usuario = await obterUsuarioFirebase()
       if (usuario?.uid) {
         await removerAvaliacaoPublicaFirebase(usuario.uid, chave)
+        publicasAtualizadas.value = { ...publicasAtualizadas.value, [chave]: 0 }
         return { publicada: true }
       }
     } catch (erro) {
@@ -103,7 +107,11 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
       const admin = Boolean(perfil?.admin)
       const nomePerfil = perfil?.nome || usuario?.displayName || 'Visitante'
       const fotoPerfil = perfil?.foto || usuario?.photoURL || ''
-      let resultado = await carregarAvaliacoesPublicas(chave)
+      const cacheValido = Array.isArray(publicas.value?.[chave])
+        && Date.now() - Number(publicasAtualizadas.value?.[chave] || 0) < TTL_CACHE_PUBLICAS
+      let resultado = cacheValido
+        ? publicas.value[chave].map((item) => ({ ...item }))
+        : await carregarAvaliacoesPublicas(chave)
 
       // Avaliações antigas que ainda estavam somente no localStorage são
       // publicadas automaticamente na primeira abertura da aba.
@@ -156,6 +164,10 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
       publicas.value = {
         ...publicas.value,
         [chave]: normalizadas,
+      }
+      publicasAtualizadas.value = {
+        ...publicasAtualizadas.value,
+        [chave]: Date.now(),
       }
       return normalizadas
     } catch (erro) {

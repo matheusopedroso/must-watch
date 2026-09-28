@@ -43,6 +43,11 @@ let signInAnonymouslyFn = null
 // tela de Ajustes mostrar o motivo, em vez de o login "sumir" em silêncio.
 let erroLoginGoogle = null
 
+// Estado remoto conhecido das listas por conta. O carregamento inicial preenche
+// este cache; gravações posteriores usam-no para enviar apenas documentos
+// alterados/excluídos, evitando uma nova leitura da coleção a cada alteração.
+const cacheListasFirebase = new Map()
+
 export function consumirErroLoginGoogle() {
   const erro = erroLoginGoogle
   erroLoginGoogle = null
@@ -381,6 +386,8 @@ export async function carregarListasFirebase(uid) {
 
   const { collection, getDocs } = contexto.firestore
   const snapshot = await getDocs(collection(contexto.db, 'usuarios', uid, 'listas'))
+  const remotoPorId = new Map(snapshot.docs.map((item) => [item.id, item.data() || {}]))
+  cacheListasFirebase.set(uid, remotoPorId)
   if (snapshot.empty) return { existe: false, queroVer: [], listas: [] }
 
   let queroVer = []
@@ -406,15 +413,25 @@ export async function carregarListasFirebase(uid) {
   return { existe: true, queroVer, listas }
 }
 
+const iguaisDadosFirebase = (a, b) => {
+  if (!a || !b) return a === b
+  const normalizar = (valor) => {
+    const copia = { ...valor }
+    delete copia.atualizadoEm
+    return copia
+  }
+  return JSON.stringify(normalizar(a)) === JSON.stringify(normalizar(b))
+}
+
 export async function salvarListasFirebase(uid, queroVer, listas) {
   if (!firebaseConfigurado || !uid) return
 
   const contexto = await obterContextoFirestore()
   if (!contexto) return
 
-  const { collection, doc, getDocs, writeBatch } = contexto.firestore
+  const { collection, doc, writeBatch } = contexto.firestore
   const colecao = collection(contexto.db, 'usuarios', uid, 'listas')
-  const atual = await getDocs(colecao)
+  const atual = cacheListasFirebase.get(uid) || new Map()
   const desejados = new Map()
 
   desejados.set(idDocumento('quero-ver'), {
@@ -422,7 +439,6 @@ export async function salvarListasFirebase(uid, queroVer, listas) {
     id: 'quero-ver',
     nome: 'Quero ver',
     itens: Array.isArray(queroVer) ? queroVer : [],
-    atualizadoEm: Date.now(),
   })
 
   for (const lista of Array.isArray(listas) ? listas : []) {
@@ -433,19 +449,27 @@ export async function salvarListasFirebase(uid, queroVer, listas) {
       nome: String(lista.nome || ''),
       criada: Number(lista.criada || Date.now()),
       itens: Array.isArray(lista.itens) ? lista.itens : [],
-      atualizadoEm: Date.now(),
     })
   }
 
-  const batch = writeBatch(contexto.db)
-  atual.docs.forEach((item) => {
-    if (!desejados.has(item.id)) batch.delete(item.ref)
+  const alterados = []
+  const removidos = []
+  atual.forEach((dados, id) => {
+    if (!desejados.has(id)) removidos.push(id)
   })
   desejados.forEach((dados, id) => {
-    batch.set(doc(colecao, id), dados)
+    if (!iguaisDadosFirebase(atual.get(id), dados)) alterados.push([id, dados])
   })
 
+  if (!alterados.length && !removidos.length) return
+
+  const batch = writeBatch(contexto.db)
+  removidos.forEach((id) => batch.delete(doc(colecao, id)))
+  alterados.forEach(([id, dados]) => batch.set(doc(colecao, id), { ...dados, atualizadoEm: Date.now() }))
   await batch.commit()
+
+  const novoCache = new Map(desejados)
+  cacheListasFirebase.set(uid, novoCache)
 }
 
 export async function carregarConfigFirebase(uid) {
@@ -545,17 +569,34 @@ export async function limparColecaoFirebase(uid, colecao) {
 }
 
 
-export async function carregarAvaliacoesPublicas(chave) {
+const cacheAvaliacoesFirebase = new Map()
+const TTL_AVALIACOES_PUBLICAS = 10 * 60 * 1000
+
+export async function carregarAvaliacoesPublicas(chave, opcoes = {}) {
   if (!firebaseConfigurado || !chave) return []
 
+  const chaveCache = String(chave)
+  const agora = Date.now()
+  const cached = cacheAvaliacoesFirebase.get(chaveCache)
+  if (!opcoes.forcar && cached && agora - cached.quando < TTL_AVALIACOES_PUBLICAS) {
+    return cached.itens.map((item) => ({ ...item }))
+  }
+
   const contexto = await obterContextoFirestore()
-  if (!contexto) return []
+  if (!contexto) return cached?.itens?.map((item) => ({ ...item })) || []
 
   const { collection, getDocs, limit, orderBy, query } = contexto.firestore
-  const referencia = collection(contexto.db, 'avaliacoesPublicas', String(chave), 'itens')
+  const referencia = collection(contexto.db, 'avaliacoesPublicas', chaveCache, 'itens')
   const consulta = query(referencia, orderBy('atualizadoEm', 'desc'), limit(50))
   const snapshot = await getDocs(consulta)
-  return snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))
+  const itens = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))
+  cacheAvaliacoesFirebase.set(chaveCache, { quando: agora, itens })
+  return itens.map((item) => ({ ...item }))
+}
+
+export function invalidarCacheAvaliacoesPublicas(chave) {
+  if (!chave) return
+  cacheAvaliacoesFirebase.delete(String(chave))
 }
 
 export async function salvarAvaliacaoPublicaFirebase(uid, chave, avaliacao, perfil = {}) {
@@ -591,6 +632,7 @@ export async function salvarAvaliacaoPublicaFirebase(uid, chave, avaliacao, perf
     },
     { merge: true },
   )
+  invalidarCacheAvaliacoesPublicas(chave)
 }
 
 export async function removerAvaliacaoPublicaFirebase(uid, chave) {
@@ -601,6 +643,7 @@ export async function removerAvaliacaoPublicaFirebase(uid, chave) {
 
   const { deleteDoc, doc } = contexto.firestore
   await deleteDoc(doc(contexto.db, 'avaliacoesPublicas', String(chave), 'itens', uid))
+  invalidarCacheAvaliacoesPublicas(chave)
 }
 
 export async function ocultarAvaliacaoPublicaFirebase(chave, userId, oculto = true) {
@@ -614,5 +657,6 @@ export async function ocultarAvaliacaoPublicaFirebase(chave, userId, oculto = tr
     doc(contexto.db, 'avaliacoesPublicas', String(chave), 'itens', String(userId)),
     { oculto: Boolean(oculto) },
   )
+  invalidarCacheAvaliacoesPublicas(chave)
   return true
 }
