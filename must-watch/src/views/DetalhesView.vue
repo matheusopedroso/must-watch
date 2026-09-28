@@ -490,6 +490,26 @@ async function salvarDublador(lista) {
   atorDublagem.value = null
 }
 
+/* ---- Elenco: principais × demais (os demais só são renderizados ao clicar) ---- */
+const abaElenco = ref('principais')
+const qtdSecundario = ref(20)
+
+const elencoSecundario = computed(() => midia.value?.elencoSecundario || [])
+const elencoAtual = computed(() => {
+  if (!midia.value) return []
+  return abaElenco.value === 'demais'
+    ? elencoSecundario.value.slice(0, qtdSecundario.value)
+    : midia.value.elenco || []
+})
+const totalAbaElenco = computed(() =>
+  abaElenco.value === 'demais' ? elencoSecundario.value.length : (midia.value?.elenco?.length || 0))
+const restanteSecundario = computed(() => Math.max(0, elencoSecundario.value.length - qtdSecundario.value))
+
+watch(() => midia.value?.chave, () => {
+  abaElenco.value = 'principais'
+  qtdSecundario.value = 20
+})
+
 async function abrirEpisodiosPessoa(pessoa) {
   if (!midia.value?.id || midia.value.tipo !== 'serie' || !pessoa?.id || !pessoa?.episodios) return
   pessoaEpisodios.value = pessoa
@@ -1003,20 +1023,41 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 
             <div v-if="midia.elenco.length" class="elenco-secao">
               <div class="elenco-cabecalho">
-                <div class="section-kicker">Pessoas na série</div>
-                <h2>{{ midia.elenco.length }} nomes</h2>
+                <div class="section-kicker">{{ midia.tipo === 'serie' ? 'Pessoas na série' : 'Pessoas no filme' }}</div>
+                <h2>{{ totalAbaElenco }} nomes</h2>
+              </div>
+
+              <div v-if="elencoSecundario.length" class="elenco-abas" role="tablist" aria-label="Categorias do elenco">
+                <button
+                  class="elenco-aba"
+                  :class="{ ativa: abaElenco === 'principais' }"
+                  type="button"
+                  role="tab"
+                  :aria-selected="abaElenco === 'principais'"
+                  @click="abaElenco = 'principais'"
+                >Principais <span>{{ midia.elenco.length }}</span></button>
+                <button
+                  class="elenco-aba"
+                  :class="{ ativa: abaElenco === 'demais' }"
+                  type="button"
+                  role="tab"
+                  :aria-selected="abaElenco === 'demais'"
+                  @click="abaElenco = 'demais'"
+                >Demais atores <span>{{ elencoSecundario.length }}</span></button>
               </div>
 
               <div class="elenco">
                 <button
-                  v-for="p in midia.elenco"
-                  :key="p.id || p.nome + p.personagem"
+                  v-for="p in elencoAtual"
+                  :key="`${abaElenco}-${p.id || p.nome + p.personagem}`"
                   class="pessoa"
                   type="button"
                   @click="abrirAtor(p)"
                 >
                   <img v-if="p.foto" :src="imagem(p.foto, 'm')" :alt="p.nome" loading="lazy" />
-                  <div v-else class="sem-foto">🎭</div>
+                  <div v-else class="sem-foto">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+                  </div>
                   <div class="pessoa-info">
                     <div class="pessoa-titulo">
                       <span class="nome">
@@ -1062,6 +1103,12 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                   <svg class="pessoa-seta" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m9 5 7 7-7 7" />
                   </svg>
+                </button>
+              </div>
+
+              <div v-if="abaElenco === 'demais' && restanteSecundario" class="elenco-mais-wrap">
+                <button class="btn btn-contorno-claro" type="button" @click="qtdSecundario += 20">
+                  Carregar mais ({{ Math.min(20, restanteSecundario) }})
                 </button>
               </div>
             </div>
@@ -1281,15 +1328,15 @@ watch(chave, () => (creditosAbertos.value = new Set()))
     @fechar="avaliando = false"
   />
 
-<ModalDublador
-  :aberto="Boolean(atorDublagem)"
-  :ator="atorDublagem"
-  :titulo="midia?.titulo ?? ''"
-  :atuais="atorDublagem ? dubladoresDe(atorDublagem) : []"
-  :temporadas="midia?.tipo === 'serie' ? (midia.temporadasDetalhes || []).map((t) => t.numero) : []"
-  @salvar="salvarDublador"
-  @fechar="atorDublagem = null"
-/>
+  <ModalDublador
+    :aberto="Boolean(atorDublagem)"
+    :ator="atorDublagem"
+    :titulo="midia?.titulo ?? ''"
+    :atuais="atorDublagem ? dubladoresDe(atorDublagem) : []"
+    :temporadas="midia?.tipo === 'serie' ? (midia.temporadasDetalhes || []).map((t) => t.numero) : []"
+    @salvar="salvarDublador"
+    @fechar="atorDublagem = null"
+  />
 
   <ModalDubladores
     :aberto="Boolean(atorVendo)"
@@ -1996,6 +2043,23 @@ h1 {
   font-size: 10.5px; font-weight: 700; cursor: pointer;
 }
 .dublador-mais:hover { background: rgba(232, 184, 75, 0.12); }
+.sem-foto svg {
+  width: 20px; height: 20px; fill: none; stroke: var(--muted);
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.elenco-abas { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
+.elenco-abas::-webkit-scrollbar { display: none; }
+.elenco-aba {
+  flex: 0 0 auto; min-height: 40px; padding: 8px 16px;
+  border: 1px solid rgba(244,237,224,0.1); border-radius: 999px;
+  background: rgba(244,237,224,0.035); color: var(--muted);
+  font: inherit; font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+  cursor: pointer; white-space: nowrap;
+}
+.elenco-aba span { margin-left: 4px; opacity: 0.72; }
+.elenco-aba:hover { background: rgba(244,237,224,0.07); color: var(--cream); }
+.elenco-aba.ativa { color: var(--cream); border-color: rgba(232,184,75,0.42); background: rgba(232,184,75,0.1); }
+.elenco-mais-wrap { display: flex; justify-content: center; margin-top: 18px; }
 .pessoa-seta {
   width: 17px;
   height: 17px;
