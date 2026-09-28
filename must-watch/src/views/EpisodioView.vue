@@ -1,8 +1,7 @@
 <script setup>
-import { seoEpisodio } from '@/utils/seo'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { detalhesEpisodio, imagem, resumoSerie } from '@/services/tmdb'
+import { detalhesEpisodio, imagem, imagemFundo, resumoSerie } from '@/services/tmdb'
 import { useHistoricoStore } from '@/stores/historico'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
@@ -160,7 +159,6 @@ watch(
       if (serieId.value !== id || temporada.value !== temp || numero.value !== ep) return
       episodio.value = dadosEpisodio
       serie.value = dadosSerie
-      seoEpisodio(episodio.value, serie.value, temp, ep)
       abaElenco.value = dadosEpisodio.elencoPrincipal?.length ? 'principais' : (
         dadosEpisodio.convidados?.length ? 'convidados' : 'extras'
       )
@@ -199,7 +197,7 @@ watch(
     <template v-else-if="episodio">
       <section
         class="hero"
-        :style="episodio.imagem ? { '--backdrop': `url(${imagem(episodio.imagem, 'g')})` } : undefined"
+        :style="episodio.imagem ? { '--backdrop': `url(${imagemFundo(episodio.imagem)})` } : undefined"
       >
         <div class="hero-backdrop" aria-hidden="true"></div>
         <div class="hero-overlay" aria-hidden="true"></div>

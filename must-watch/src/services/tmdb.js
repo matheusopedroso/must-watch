@@ -10,11 +10,23 @@ const OMDB_KEY = import.meta.env.VITE_OMDB_KEY
 const BASE = 'https://api.themoviedb.org/3'
 
 const TAMANHOS = {
-  p: 'https://image.tmdb.org/t/p/w92', // miniaturas e logos
-  m: 'https://image.tmdb.org/t/p/w185', // capas de lista, fotos de elenco
-  g: 'https://image.tmdb.org/t/p/w500', // pôsteres
+  p: 'https://image.tmdb.org/t/p/w92',   // avatares, logos e miniaturas
+  s: 'https://image.tmdb.org/t/p/w154',  // imagens pequenas
+  m: 'https://image.tmdb.org/t/p/w185',  // capas compactas e elenco
+  c: 'https://image.tmdb.org/t/p/w342',  // cartões de mídia (4 colunas / 2 no mobile)
+  g: 'https://image.tmdb.org/t/p/w500',  // pôsteres de detalhe
+  h: 'https://image.tmdb.org/t/p/w1280', // hero/backdrop
 }
-export const imagem = (caminho, tamanho = 'g') => (caminho ? TAMANHOS[tamanho] + caminho : null)
+
+export const imagem = (caminho, tamanho = 'g') => {
+  if (!caminho) return null
+  const base = TAMANHOS[tamanho] || TAMANHOS.g
+  return base + caminho
+}
+
+// Backdrops ocupam uma área muito maior que os pôsteres. Mantemos uma versão
+// específica para evitar enviar um w500 esticado no hero.
+export const imagemFundo = (caminho) => imagem(caminho, 'h')
 
 export const temChave = () => Boolean(TMDB_KEY)
 

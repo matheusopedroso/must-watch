@@ -6,7 +6,7 @@ import BotaoLista from '@/components/BotaoLista.vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import AvaliarMidiaModal from '@/components/AvaliarMidiaModal.vue'
-import { detalhes as buscarDetalhes, episodiosDaTemporada, episodiosDaPessoaNaSerie, imagem } from '@/services/tmdb'
+import { detalhes as buscarDetalhes, episodiosDaTemporada, episodiosDaPessoaNaSerie, imagem, imagemFundo } from '@/services/tmdb'
 import { TIPOS, formatarDuracao, plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { SIGNIFICADO_CLASSIFICACAO, iconeDescritor } from '@/utils/classificacao'
 import { useUiStore } from '@/stores/ui'
@@ -69,10 +69,6 @@ function mostrarTemporadaAtiva() {
 onMounted(() => window.addEventListener('resize', atualizarSetasTemporadas, { passive: true }))
 onBeforeUnmount(() => window.removeEventListener('resize', atualizarSetasTemporadas))
 const episodios = ref([])
-const limiteEpisodios = ref(8)
-const sentinelaEpisodios = ref(null)
-const carregandoMaisEpisodios = ref(false)
-let observadorEpisodios = null
 const carregandoEpisodios = ref(false)
 const erroEpisodios = ref(false)
 const processandoTemporada = ref(false)
@@ -217,41 +213,6 @@ const temporadas = computed(() => midia.value?.temporadasDetalhes ?? [])
 const temporadaAtual = computed(() =>
   temporadas.value.find((s) => s.numero === temporadaSelecionada.value) ?? null,
 )
-
-const episodiosExibidos = computed(() => episodios.value.slice(0, limiteEpisodios.value))
-const temMaisEpisodios = computed(() => limiteEpisodios.value < episodios.value.length)
-
-function carregarMaisEpisodios() {
-  if (!temMaisEpisodios.value || carregandoMaisEpisodios.value) return
-  carregandoMaisEpisodios.value = true
-  limiteEpisodios.value = Math.min(limiteEpisodios.value + 8, episodios.value.length)
-  nextTick(() => {
-    carregandoMaisEpisodios.value = false
-  })
-}
-
-async function prepararEpisodioAlvo() {
-  const alvo = episodioAlvo.value
-  if (!alvo || temporadaSelecionada.value !== alvo.temporada) return
-  if (alvo.episodio > limiteEpisodios.value) {
-    limiteEpisodios.value = Math.min(
-      Math.ceil(alvo.episodio / 8) * 8,
-      episodios.value.length,
-    )
-  }
-  await focarEpisodioAlvo()
-}
-
-function observarSentinelaEpisodios() {
-  observadorEpisodios?.disconnect()
-  observadorEpisodios = null
-  const alvo = sentinelaEpisodios.value
-  if (!alvo || !temMaisEpisodios.value) return
-  observadorEpisodios = new IntersectionObserver((entradas) => {
-    if (entradas.some((entrada) => entrada.isIntersecting)) carregarMaisEpisodios()
-  }, { rootMargin: '0px' })
-  observadorEpisodios.observe(alvo)
-}
 const episodiosVistos = computed(() =>
   episodios.value.filter((e) =>
     historico.episodioVisto(chave.value, temporadaSelecionada.value, e.numero),
@@ -410,15 +371,13 @@ async function carregarEpisodios() {
 
   const alvo = `${midia.value.chave}:s${temporadaSelecionada.value}`
   carregandoEpisodios.value = true
-  carregandoMaisEpisodios.value = false
-  limiteEpisodios.value = 8
   erroEpisodios.value = false
 
   try {
     const dados = await episodiosDaTemporada(midia.value.id, temporadaSelecionada.value)
     if (`${midia.value?.chave}:s${temporadaSelecionada.value}` !== alvo) return
     episodios.value = dados
-    void prepararEpisodioAlvo()
+    void focarEpisodioAlvo()
   } catch {
     if (`${midia.value?.chave}:s${temporadaSelecionada.value}` === alvo) {
       episodios.value = []
@@ -436,14 +395,6 @@ watch(
   () => carregarEpisodios(),
   { immediate: true },
 )
-
-watch(
-  [limiteEpisodios, () => episodios.value.length, carregandoEpisodios],
-  () => nextTick(observarSentinelaEpisodios),
-)
-
-onMounted(() => nextTick(observarSentinelaEpisodios))
-onBeforeUnmount(() => observadorEpisodios?.disconnect())
 
 function alternarEpisodio(episodio) {
   if (!conta.conectadoGoogle.value) {
@@ -683,7 +634,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
     <template v-else-if="midia">
       <section
         class="hero"
-        :style="midia.fundo ? { '--backdrop': `url(${imagem(midia.fundo)})` } : undefined"
+        :style="midia.fundo ? { '--backdrop': `url(${imagemFundo(midia.fundo)})` } : undefined"
       >
         <div class="hero-backdrop" aria-hidden="true"></div>
         <div class="hero-overlay" aria-hidden="true"></div>
@@ -932,7 +883,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
               </div>
               <div v-else-if="episodios.length" class="episodios-lista">
                 <article
-                  v-for="episodio in episodiosExibidos"
+                  v-for="episodio in episodios"
                   :id="`episodio-${midia.id}-${temporadaSelecionada}-${episodio.numero}`"
                   :key="episodio.id || episodio.numero"
                   class="episodio-item"
@@ -983,9 +934,6 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                     </div>
                   </div>
                 </article>
-              </div>
-              <div v-if="episodios.length" ref="sentinelaEpisodios" class="episodios-sentinela" aria-hidden="true">
-                <span v-if="carregandoMaisEpisodios">Carregando mais episódios…</span>
               </div>
               <p v-else class="episodios-vazio">Nenhum episódio disponível para esta temporada.</p>
             </section>
@@ -1693,19 +1641,6 @@ h1 {
 .episodios-lista {
   display: grid;
   gap: 12px;
-}
-.episodios-sentinela {
-  min-height: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1;
-  text-align: center;
-}
-.episodios-sentinela span {
-  padding: 16px 0;
 }
 .episodio-item {
   display: grid;

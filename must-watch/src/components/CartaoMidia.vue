@@ -36,7 +36,7 @@ const nota = computed(() =>
       <img
         v-if="midia.poster"
         class="poster"
-        :src="imagemCarregada ? imagem(midia.poster) : undefined"
+        :src="imagemCarregada ? imagem(midia.poster, 'c') : undefined"
         :alt="`Pôster de ${midia.titulo}`"
         loading="lazy"
       />
