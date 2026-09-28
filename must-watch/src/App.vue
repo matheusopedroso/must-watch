@@ -1,5 +1,5 @@
 <script setup>
-import { defineAsyncComponent, onMounted, onBeforeUnmount, watch } from 'vue'
+import { defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { RouterView, useRoute } from 'vue-router'
 import TabBar from '@/components/TabBar.vue'
@@ -13,63 +13,48 @@ const ui = useUiStore()
 const trakt = useTraktStore()
 const conta = useContaStore()
 
-let ultimaRolagem = 0
-let rafRolagem = 0
+// A navegação principal sai do caminho quando o usuário desce e volta quando
+// ele sobe. As barras contextuais (Busca/Detalhes) usam a mesma variável CSS
+// para ocupar o espaço liberado sem ficarem atrás da navegação.
+const navegacaoOculta = ref(false)
+let ultimoScroll = 0
+let frameScroll = 0
 
-function ehPaginaDetalhes() {
-  return route.name === 'detalhes'
-}
+function atualizarNavegacaoPeloScroll() {
+  frameScroll = 0
+  const atual = Math.max(0, window.scrollY || 0)
+  const delta = atual - ultimoScroll
 
-function limparEstadoRolagem() {
-  document.body.removeAttribute('data-detalhes-scroll')
-}
-
-function atualizarDirecaoRolagem() {
-  rafRolagem = 0
-
-  // O comportamento especial de scroll existe somente na página de detalhes.
-  // Assim, a Home e as demais telas continuam com o layout/comportamento normal.
-  if (!ehPaginaDetalhes()) {
-    limparEstadoRolagem()
-    return
+  if (atual <= 8) {
+    navegacaoOculta.value = false
+  } else if (Math.abs(delta) >= 8) {
+    navegacaoOculta.value = delta > 0
   }
 
-  const y = Math.max(0, window.scrollY || window.pageYOffset || 0)
-  const diferenca = y - ultimaRolagem
-
-  if (y <= 8) {
-    document.body.dataset.detalhesScroll = 'top'
-  } else if (diferenca > 5) {
-    document.body.dataset.detalhesScroll = 'down'
-  } else if (diferenca < -5) {
-    document.body.dataset.detalhesScroll = 'up'
-  }
-
-  ultimaRolagem = y
+  ultimoScroll = atual
 }
 
 function aoRolar() {
-  if (rafRolagem) return
-  rafRolagem = window.requestAnimationFrame(atualizarDirecaoRolagem)
+  if (frameScroll) return
+  frameScroll = requestAnimationFrame(atualizarNavegacaoPeloScroll)
 }
 
-watch(
-  () => route.name,
-  (nome) => {
-    ultimaRolagem = 0
-    if (nome !== 'detalhes') limparEstadoRolagem()
-    else document.body.dataset.detalhesScroll = 'top'
-  },
-  { immediate: true },
-)
+onMounted(() => {
+  ultimoScroll = window.scrollY || 0
+  window.addEventListener('scroll', aoRolar, { passive: true })
+})
 
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', aoRolar)
+  if (frameScroll) cancelAnimationFrame(frameScroll)
+})
+
+watch(() => route.fullPath, () => {
+  navegacaoOculta.value = false
+  ultimoScroll = window.scrollY || 0
+})
 
 onMounted(() => {
-  ultimaRolagem = Math.max(0, window.scrollY || window.pageYOffset || 0)
-  if (ehPaginaDetalhes()) {
-    document.body.dataset.detalhesScroll = ultimaRolagem > 8 ? 'up' : 'top'
-  }
-  window.addEventListener('scroll', aoRolar, { passive: true })
   const iniciar = async () => {
     // Carrega também as Custom Claims do Firebase Authentication.
     // Sem isso, o estado `conta.usuario.admin` permanece vazio no primeiro
@@ -89,12 +74,6 @@ onMounted(() => {
   }
 })
 
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', aoRolar)
-  if (rafRolagem) window.cancelAnimationFrame(rafRolagem)
-  limparEstadoRolagem()
-})
-
 // No celular o app fica aberto em segundo plano por dias, e o onMounted acima só
 // roda uma vez. Ao voltar para o app, busca o que foi assistido em outros lugares
 // (Stremio etc.). O intervalo mínimo entre sincronizações fica na store do Trakt.
@@ -110,6 +89,7 @@ const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.
 </script>
 
 <template>
+  <div class="app-shell" :class="{ 'nav-escondida': navegacaoOculta }">
   <div class="beam" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
@@ -121,10 +101,11 @@ const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.
     </RouterView>
   </main>
 
-  <TabBar />
+  <TabBar :navegacao-oculta="navegacaoOculta" />
 
   <!-- Carregados somente quando o estado correspondente existe. -->
   <ModalListas v-if="typeof route.query.salvar === 'string'" />
   <MarcarVisto v-if="ui.midiaParaMarcar" />
   <AvisoToast />
+  </div>
 </template>

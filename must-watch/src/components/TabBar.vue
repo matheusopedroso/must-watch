@@ -1,6 +1,10 @@
 <script setup>
 import { RouterLink, useRoute } from 'vue-router'
 import { ref, computed, watch } from 'vue'
+
+const props = defineProps({
+  navegacaoOculta: { type: Boolean, default: false },
+})
 import { useHistoricoStore } from '@/stores/historico'
 import { useContaStore } from '@/stores/conta'
 
@@ -23,9 +27,10 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 </script>
 
 <template>
-  <header class="nav-flutuante">
+  <header class="nav-flutuante" :class="{ oculto: props.navegacaoOculta }">
     <RouterLink to="/" class="marca" aria-label="Must Watch — início">
-      <img src="/must-watch-logo.svg" alt="Must Watch" />
+      <span class="marca-must">MUST</span>
+      <span class="marca-watch">WATCH</span>
     </RouterLink>
 
     <nav class="links" aria-label="Navegação principal">
@@ -102,8 +107,8 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 <style scoped>
 .nav-flutuante {
   position: fixed;
-top: 16px;
-left: 50%;
+  top: 16px;
+  left: 50%;
   transform: translateX(-50%);
   z-index: 50;
   width: min(1180px, calc(100% - 32px));
@@ -111,42 +116,53 @@ left: 50%;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-gap: 16px;
-padding: 8px 8px 8px 16px;
+  gap: 16px;
+  padding: 7px 10px 7px 18px;
   border: 1px solid rgba(244, 237, 224, 0.12);
-border-radius: 16px;
+  border-radius: 20px;
   background: rgba(25, 19, 12, 0.72);
   backdrop-filter: blur(22px) saturate(150%);
   -webkit-backdrop-filter: blur(22px) saturate(150%);
   box-shadow: 0 14px 42px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(244, 237, 224, 0.07);
+  transition: transform 220ms ease, opacity 180ms ease;
+  will-change: transform;
+}
+.nav-flutuante.oculto {
+  transform: translate(-50%, calc(-100% - 24px));
+  opacity: 0;
+  pointer-events: none;
 }
 .marca {
   justify-self: start;
   display: flex;
-  align-items: center;
-  width: 112px;
-  line-height: 0;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--cream);
   text-decoration: none;
+  line-height: 1;
 }
-.marca img {
-  display: block;
-  width: 100%;
-  height: auto;
+.marca-must,
+.marca-watch {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: 0.08em;
 }
+.marca-must { font-size: 15px; }
+.marca-watch { font-size: 11px; color: var(--gold); }
 .links {
   display: flex;
   align-items: center;
-gap: 4px;
+  gap: 4px;
 }
 .links a {
   display: flex;
   align-items: center;
-gap: 8px;
-padding: 8px 16px;
-border-radius: 8px;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 12px;
   color: var(--muted);
   text-decoration: none;
-font-size: 12px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -171,10 +187,10 @@ font-size: 12px;
   height: 17px;
   display: grid;
   place-items: center;
-padding: 0 4px;
+  padding: 0 4px;
   border-radius: 999px;
   background: rgba(244, 237, 224, 0.14);
-font-size: 12px;
+  font-size: 9px;
 }
 .perfil {
   justify-self: end;
@@ -206,7 +222,7 @@ font-size: 12px;
   overflow: hidden;
   color: var(--gold);
   font-family: var(--display);
-font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -219,8 +235,8 @@ font-size: 12px;
     grid-template-columns: 1fr 40px;
     width: calc(100% - 20px);
     min-height: 56px;
-padding: 8px 8px 8px 16px;
-gap: 8px;
+    padding: 7px 10px 7px 14px;
+    gap: 8px;
   }
 
   .links {
@@ -228,7 +244,11 @@ gap: 8px;
   }
 
   .marca {
-    width: 104px;
+    gap: 4px;
+  }
+
+  .marca-watch {
+    display: none;
   }
 
   .perfil {
@@ -238,22 +258,23 @@ gap: 8px;
 
   .mobile-tabbar {
     position: fixed;
-left: 50%;
-bottom: calc(env(safe-area-inset-bottom) + 8px);
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom) + 10px);
     transform: translateX(-50%);
     z-index: 55;
     width: min(390px, calc(100% - 20px));
     display: flex;
     align-items: center;
     justify-content: space-between;
-gap: 4px;
-padding: 8px;
+    gap: 3px;
+    padding: 6px;
     border: 1px solid rgba(244, 237, 224, 0.12);
     border-radius: 999px;
     background: rgba(25, 19, 12, 0.82);
     backdrop-filter: blur(22px) saturate(160%);
     -webkit-backdrop-filter: blur(22px) saturate(160%);
-    box-shadow: 0 14px 42px rgba(0, 0, 0, 0.48),
+    box-shadow:
+      0 14px 42px rgba(0, 0, 0, 0.48),
       inset 0 1px 0 rgba(244, 237, 224, 0.07);
   }
 
@@ -263,12 +284,12 @@ padding: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-gap: 0;
-padding: 8px 8px;
+    gap: 0;
+    padding: 11px 8px;
     border-radius: 999px;
     color: var(--muted);
     text-decoration: none;
-font-size: 12px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -278,7 +299,7 @@ font-size: 12px;
 
   .mobile-tabbar a.active {
     flex: 1.35 1 0;
-gap: 8px;
+    gap: 6px;
     color: var(--ink);
     background: var(--gold);
   }
@@ -315,11 +336,11 @@ gap: 8px;
     height: 16px;
     display: grid;
     place-items: center;
-padding: 0 4px;
+    padding: 0 4px;
     border-radius: 999px;
     background: rgba(244, 237, 224, 0.14);
     color: var(--cream);
-font-size: 12px;
+    font-size: 8px;
   }
 
   .mobile-tabbar a.active b {
@@ -330,22 +351,22 @@ font-size: 12px;
 
 @media (max-width: 430px) {
   .nav-flutuante {
-top: 8px;
+    top: 10px;
     min-height: 54px;
   }
 
-  .marca {
-    width: 96px;
+  .marca-must {
+    font-size: 13px;
   }
 
   .mobile-tabbar {
     width: calc(100% - 16px);
-bottom: calc(env(safe-area-inset-bottom) + 8px);
+    bottom: calc(env(safe-area-inset-bottom) + 8px);
   }
 
   .mobile-tabbar a {
-padding: 8px 8px;
-font-size: 12px;
+    padding: 10px 6px;
+    font-size: 9px;
   }
 
   .mobile-tabbar svg {
