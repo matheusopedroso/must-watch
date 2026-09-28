@@ -16,6 +16,7 @@ import {
   extrasPadrao,
 } from '@/stores/sessao'
 import { useUiStore } from '@/stores/ui'
+import { TV_FORMATOS_BR } from '@/utils/tvBrasil'
 
 const props = defineProps({ aberto: { type: Boolean, default: false } })
 const emit = defineEmits(['fechar'])
@@ -28,6 +29,7 @@ const abertos = ref(new Set())
 
 
 const SECOES = [
+  { id: 'formatoTv', titulo: 'Formato de TV' },
   { id: 'rapido', titulo: 'Estilo de descoberta' },
   { id: 'ano', titulo: 'Ano de lançamento' },
   { id: 'nota', titulo: 'Nota' },
@@ -45,6 +47,7 @@ function alternarSecao(id) {
 /* texto que aparece ao lado do título de cada seção, mesmo fechada */
 function resumo(id) {
   const r = rascunho.value
+  if (id === 'formatoTv') return sessao.tipoConteudo === 'serie' ? (TV_FORMATOS_BR.find((f) => f.id === sessao.formatoTv)?.rotulo || 'Séries') : 'Qualquer'
   if (id === 'rapido') return sessao.filtroRapido === 'sugestao' ? 'Sugestão' : FILTROS_RAPIDOS.find((f) => f.id === sessao.filtroRapido)?.rotulo || 'Sugestão'
   if (id === 'ano') return r.anoMin > ANO_INICIAL || r.anoMax < anoAtual ? `${r.anoMin} – ${r.anoMax}` : 'Qualquer'
   if (id === 'nota') return r.notaMin > 0 || r.notaMax < 10 ? `${formatarNota(r.notaMin)} – ${formatarNota(r.notaMax)}` : 'Qualquer'
@@ -115,8 +118,26 @@ watch(
         </button>
 
         <div v-show="abertos.has(s.id)" class="fs-corpo">
+          <!-- FORMATO DE TV — classificação editorial exclusiva do Brasil -->
+          <template v-if="s.id === 'formatoTv'">
+            <div v-if="sessao.tipoConteudo === 'serie'" class="opcoes">
+              <button
+                v-for="f in TV_FORMATOS_BR"
+                :key="f.id"
+                class="opcao"
+                :class="{ marcada: sessao.formatoTv === f.id }"
+                :aria-pressed="sessao.formatoTv === f.id"
+                @click="sessao.formatoTv = f.id"
+              >
+                {{ f.rotulo }}
+              </button>
+            </div>
+            <p v-else class="ajuda">Selecione TV no topo para escolher o formato.</p>
+            <p v-if="sessao.tipoConteudo === 'serie'" class="ajuda">Novelas e doramas usam a classificação editorial brasileira sobre os metadados do TMDB.</p>
+          </template>
+
           <!-- ESTILO DE DESCOBERTA -->
-          <template v-if="s.id === 'rapido'">
+          <template v-else-if="s.id === 'rapido'">
             <div class="opcoes">
               <button
                 v-for="f in FILTROS_RAPIDOS"

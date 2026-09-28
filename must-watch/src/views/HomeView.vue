@@ -10,6 +10,7 @@ import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
 import { temChave } from '@/services/tmdb'
+import { TV_FORMATOS_BR } from '@/utils/tvBrasil'
 
 const sessao = useSessaoStore()
 const config = useConfigStore()
@@ -34,6 +35,7 @@ function atualizarModo() {
 watch(
   () => [
     sessao.tipoConteudo,
+    sessao.formatoTv,
     sessao.filtroRapido,
     JSON.stringify(config.filtros),
     JSON.stringify(sessao.filtrosExtras),
@@ -88,6 +90,19 @@ function decidir() {
         </button>
       </div>
     </section>
+
+    <nav v-if="sessao.tipoConteudo === 'serie'" class="subtipos-tv" aria-label="Formato de TV">
+      <button
+        v-for="formato in TV_FORMATOS_BR"
+        :key="formato.id"
+        class="subtipo-tv"
+        :class="{ ativo: sessao.formatoTv === formato.id }"
+        :aria-pressed="sessao.formatoTv === formato.id"
+        @click="sessao.formatoTv = formato.id"
+      >
+        {{ formato.rotulo }}
+      </button>
+    </nav>
 
     <section class="escolhas">
       <header class="secao-cabecalho">
@@ -222,6 +237,32 @@ padding: 0 8px;
   color: #231803;
 font-size: 12px;
 }
+.subtipos-tv {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.subtipos-tv::-webkit-scrollbar { display: none; }
+.subtipo-tv {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  border: 1px solid rgba(244, 237, 224, 0.12);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.subtipo-tv.ativo {
+  border-color: var(--gold);
+  background: rgba(232, 184, 75, 0.12);
+  color: var(--gold);
+}
+
 .escolhas {
 margin-top: 0;
 }
