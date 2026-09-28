@@ -5,12 +5,11 @@ import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
 import ModalStreamings from '@/components/ModalStreamings.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
 import ModalFiltros from '@/components/ModalFiltros.vue'
-import { useSessaoStore, FILTROS_CONTEUDO } from '@/stores/sessao'
+import { useSessaoStore, FILTROS_CONTEUDO, TV_SUBTIPOS_BR } from '@/stores/sessao'
 import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
 import { temChave } from '@/services/tmdb'
-import { TV_FORMATOS_BR } from '@/utils/tvBrasil'
 
 const sessao = useSessaoStore()
 const config = useConfigStore()
@@ -35,7 +34,7 @@ function atualizarModo() {
 watch(
   () => [
     sessao.tipoConteudo,
-    sessao.formatoTv,
+    sessao.tvSubtipo,
     sessao.filtroRapido,
     JSON.stringify(config.filtros),
     JSON.stringify(sessao.filtrosExtras),
@@ -93,14 +92,14 @@ function decidir() {
 
     <nav v-if="sessao.tipoConteudo === 'serie'" class="subtipos-tv" aria-label="Formato de TV">
       <button
-        v-for="formato in TV_FORMATOS_BR"
-        :key="formato.id"
-        class="subtipo-tv"
-        :class="{ ativo: sessao.formatoTv === formato.id }"
-        :aria-pressed="sessao.formatoTv === formato.id"
-        @click="sessao.formatoTv = formato.id"
+        v-for="subtipo in TV_SUBTIPOS_BR"
+        :key="subtipo.id"
+        class="subtipo"
+        :class="{ ativo: sessao.tvSubtipo === subtipo.id }"
+        :aria-pressed="sessao.tvSubtipo === subtipo.id"
+        @click="sessao.tvSubtipo = subtipo.id"
       >
-        {{ formato.rotulo }}
+        {{ subtipo.rotulo }}
       </button>
     </nav>
 
@@ -140,6 +139,7 @@ function decidir() {
       </div>
     </section>
 
+
     <p class="credito">
       Dados de <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>
     </p>
@@ -159,7 +159,8 @@ function decidir() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-gap: 16px;
+  flex-wrap: wrap;
+  gap: 16px;
 margin: 0 0 16px;
 padding: 8px;
   border: 1px solid rgba(244, 237, 224, 0.1);
@@ -193,6 +194,31 @@ font-size: 12px;
 .tipo.ativo {
   background: var(--gold);
   color: #231803;
+}
+.subtipos-tv {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin: 8px 0 16px;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.subtipos-tv::-webkit-scrollbar { display: none; }
+.subtipo {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: 700 12px/1 var(--ui);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.subtipo.ativo {
+  background: rgba(232, 184, 75, 0.12);
+  color: var(--gold);
 }
 .acoes {
   display: flex;
@@ -237,32 +263,6 @@ padding: 0 8px;
   color: #231803;
 font-size: 12px;
 }
-.subtipos-tv {
-  display: flex;
-  gap: 8px;
-  margin: 0 0 24px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.subtipos-tv::-webkit-scrollbar { display: none; }
-.subtipo-tv {
-  flex: 0 0 auto;
-  padding: 8px 16px;
-  border: 1px solid rgba(244, 237, 224, 0.12);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--ui);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.subtipo-tv.ativo {
-  border-color: var(--gold);
-  background: rgba(232, 184, 75, 0.12);
-  color: var(--gold);
-}
-
 .escolhas {
 margin-top: 0;
 }
@@ -270,7 +270,8 @@ margin-top: 0;
   display: flex;
   align-items: end;
   justify-content: space-between;
-gap: 16px;
+  flex-wrap: wrap;
+  gap: 16px;
 margin: 0 16px 16px;
 }
 .eyebrow {

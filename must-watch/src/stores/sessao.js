@@ -5,8 +5,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
-import { descobrir, filtrosTvBrasil } from '@/services/tmdb'
-import { TV_FORMATOS_BR_POR_ID } from '@/utils/tvBrasil'
+import { descobrir } from '@/services/tmdb'
 import { useConfigStore } from './config'
 import { useHistoricoStore } from './historico'
 
@@ -19,6 +18,19 @@ export const FILTROS_CONTEUDO = [
   { id: 'todos', rotulo: 'TODOS' },
   { id: 'filme', rotulo: 'FILMES' },
   { id: 'serie', rotulo: 'TV' },
+]
+
+/* Classificações editoriais de TV para o mercado brasileiro.
+   São uma camada sobre a taxonomia do TMDB e não alteram filmes. */
+export const TV_SUBTIPOS_BR = [
+  { id: 'todos', rotulo: 'Todas' },
+  { id: 'series', rotulo: 'Séries' },
+  { id: 'novelas', rotulo: 'Novelas' },
+  { id: 'doramas', rotulo: 'Doramas' },
+  { id: 'animes', rotulo: 'Animes' },
+  { id: 'minisseries', rotulo: 'Minisséries' },
+  { id: 'reality', rotulo: 'Reality' },
+  { id: 'documentarios', rotulo: 'Documentários' },
 ]
 
 /* chips de filtro rápido acima dos pôsteres */
@@ -105,7 +117,7 @@ export const useSessaoStore = defineStore('sessao', () => {
   const modo = ref('home') // 'home' = Descobrir livre; 'sessao' = antiga Sessão do dia
   const diaSelecionado = ref(new Date().getDay()) // 0 = domingo … 6 = sábado (desta semana)
   const tipoConteudo = ref('todos')
-  const formatoTv = useLocalStorage('mustwatch:formato-tv-br', 'serie')
+  const tvSubtipo = ref('todos')
   const filtroRapido = ref('sugestao')
   const midias = ref([])
   const estado = ref('carregando') // 'carregando' | 'pronto' | 'erro'
@@ -140,21 +152,43 @@ export const useSessaoStore = defineStore('sessao', () => {
   let token = 0
 
   /* parâmetros do TMDB a partir do gênero, dos Ajustes e do chip escolhido */
-  function parametros(generoId, tipo, filtrosTv = {}) {
+  function parametros(generoId, tipo) {
     const f = config.filtros
     const e = filtrosExtras.value
 
     // Gêneros marcados no filtro substituem o gênero do dia (qualquer um deles serve)
-    const generos = e.generos.length
+    const generosBase = e.generos.length
       ? [...new Set(e.generos.map((g) => generoPara(tipo, g)).filter(Boolean))].join('|')
       : generoPara(tipo, generoId)
 
     const p = {
-      ...filtrosTv,
-      with_genres: generos,
+      with_genres: generosBase,
       sort_by: 'vote_average.desc',
       'vote_average.gte': NOTA_MINIMA,
       'vote_count.gte': VOTOS_MINIMOS,
+    }
+
+    // Camada editorial brasileira de TV. Comma = AND no TMDB; pipe = OR.
+    if (tipo === 'serie') {
+      const especial = {
+        series: { with_type: '4', without_genres: '10766|16|10764|99' },
+        novelas: { with_genres: '10766' },
+        doramas: { with_genres: '18', with_original_language: 'ko|ja|zh', with_type: '4', without_genres: '16|10766' },
+        animes: { with_genres: '16', with_origin_country: 'JP', with_type: '4' },
+        minisseries: { with_type: '2' },
+        reality: { with_genres: '10764' },
+        documentarios: { with_genres: '99' },
+      }[tvSubtipo.value]
+
+      if (especial) {
+        for (const [campo, valor] of Object.entries(especial)) {
+          if (campo === 'with_genres' && p.with_genres && valor) {
+            p.with_genres = `${valor},${p.with_genres}`
+          } else {
+            p[campo] = valor
+          }
+        }
+      }
     }
     // Quando dois filtros mexem no mesmo limite, vale o mais restritivo
     const piso = (campo, valor) => {
@@ -288,26 +322,18 @@ export const useSessaoStore = defineStore('sessao', () => {
     estado.value = 'carregando'
     const generoId = generoDoDia()
     const tipos = tiposAtivos()
+    chaveAtual = JSON.stringify({
+      modo: modo.value,
+      tipoConteudo: tipoConteudo.value,
+      tvSubtipo: tipoConteudo.value === 'serie' ? tvSubtipo.value : 'todos',
+      params: tipos.map((tipo) => parametros(generoId, tipo)),
+    })
 
     try {
-      const filtrosTv = tipoConteudo.value === 'serie' && TV_FORMATOS_BR_POR_ID.has(formatoTv.value)
-        ? await filtrosTvBrasil(formatoTv.value)
-        : {}
-      const parametrosDosTipos = tipos.map((tipo) => parametros(generoId, tipo, tipo === 'serie' ? filtrosTv : {}))
-      chaveAtual = JSON.stringify({
-        modo: modo.value,
-        tipoConteudo: tipoConteudo.value,
-        formatoTv: formatoTv.value,
-        genero: generoId,
-        extras: filtrosExtras.value,
-        rapido: filtroRapido.value,
-        config: config.filtros,
-      })
-
       const grupos = await Promise.all(
-        tipos.map(async (tipo, indice) => ({
+        tipos.map(async (tipo) => ({
           tipo,
-          itens: misturar(await obterPool(tipo, parametrosDosTipos[indice], 12)),
+          itens: misturar(await obterPool(tipo, parametros(generoId, tipo), 12)),
         })),
       )
 
@@ -348,11 +374,8 @@ export const useSessaoStore = defineStore('sessao', () => {
     const esperado = JSON.stringify({
       modo: modo.value,
       tipoConteudo: tipoConteudo.value,
-      formatoTv: formatoTv.value,
-      genero: generoDoDia(),
-      extras: filtrosExtras.value,
-      rapido: filtroRapido.value,
-      config: config.filtros,
+      tvSubtipo: tipoConteudo.value === 'serie' ? tvSubtipo.value : 'todos',
+      params: tiposAtivos().map((tipo) => parametros(generoDoDia(), tipo)),
     })
     if (esperado !== chaveAtual || estado.value === 'erro') sortear()
   }
@@ -364,9 +387,6 @@ export const useSessaoStore = defineStore('sessao', () => {
   async function trocar(chave) {
     const generoId = generoDoDia()
     const tipos = tiposAtivos()
-    const filtrosTv = tipoConteudo.value === 'serie' && TV_FORMATOS_BR_POR_ID.has(formatoTv.value)
-      ? await filtrosTvBrasil(formatoTv.value)
-      : {}
     const evitar = new Set([
       ...midias.value.map((m) => m.chave),
       ...sorteadosRecentes.value,
@@ -374,7 +394,7 @@ export const useSessaoStore = defineStore('sessao', () => {
     ])
 
     for (const tipo of tipos) {
-      const opcoes = candidatosDisponiveis(await obterPool(tipo, parametros(generoId, tipo, tipo === 'serie' ? filtrosTv : {}), 8), evitar)
+      const opcoes = candidatosDisponiveis(await obterPool(tipo, parametros(generoId, tipo), 8), evitar)
       if (opcoes.length) {
         const novo = opcoes[Math.floor(Math.random() * opcoes.length)]
         midias.value = midias.value.map((m) => (m.chave === chave ? novo : m))
@@ -394,13 +414,14 @@ export const useSessaoStore = defineStore('sessao', () => {
     sorteadosRecentes,
     diaSelecionado,
     tipoConteudo,
-    formatoTv,
+    tvSubtipo,
     filtrosExtras,
     extrasAtivos,
     aplicarExtras,
     limparExtras,
     filtroRapido,
     midias,
+    TV_SUBTIPOS_BR,
     estado,
     sortear,
     garantirSorteio,
