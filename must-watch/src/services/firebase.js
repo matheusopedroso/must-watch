@@ -690,7 +690,11 @@ export async function carregarDublagensFirebase(chave) {
  */
 const chaveIndiceDublagem = (chave, atorId) => `${chave}|${atorId}`
 
-export async function salvarDublagemFirebase(chave, ator, dublador, anterior = null, obra = {}) {
+/*
+ * Formato por ator (v3): atores[atorId] = { lista: [{ id, nome, foto, estudio }], atualizadoEm }
+ * O formato antigo ({ id, nome, foto }) continua sendo lido pela store.
+ */
+export async function salvarDublagemFirebase(chave, ator, lista = [], anteriores = [], obra = {}) {
   const atorId = ator?.id
   if (!firebaseConfigurado || !chave || !atorId) return false
 
@@ -699,30 +703,38 @@ export async function salvarDublagemFirebase(chave, ator, dublador, anterior = n
 
   const { doc, writeBatch, deleteField } = contexto.firestore
   const idValido = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null)
+  const texto = (v, max) => (v ? String(v).trim().slice(0, max) : null)
   const agora = Date.now()
 
-  const valor = dublador
-    ? {
-        id: idValido(dublador.id),
-        nome: String(dublador.nome || '').trim().slice(0, 120),
-        foto: dublador.foto ? String(dublador.foto).slice(0, 300) : null,
-        atualizadoEm: agora,
-      }
-    : null
-  if (valor && !valor.nome) return false
+  const limpa = (Array.isArray(lista) ? lista : [])
+    .map((d) => ({
+      id: idValido(d?.id),
+      nome: texto(d?.nome, 120),
+      foto: texto(d?.foto, 300),
+      estudio: texto(d?.estudio, 120),
+    }))
+    .filter((d) => d.nome)
+    .slice(0, 10)
+  // estúdio só faz sentido quando há mais de um dublador
+  if (limpa.length === 1) limpa[0].estudio = null
 
   const batch = writeBatch(contexto.db)
   const chaveIndice = chaveIndiceDublagem(chave, atorId)
 
   batch.set(
     doc(contexto.db, 'dublagens', String(chave)),
-    { chave: String(chave), atores: { [String(atorId)]: valor || deleteField() } },
+    {
+      chave: String(chave),
+      atores: { [String(atorId)]: limpa.length ? { lista: limpa, atualizadoEm: agora } : deleteField() },
+    },
     { merge: true },
   )
 
-  // Tira a obra do índice do dublador anterior (troca ou remoção)
-  const idAnterior = idValido(anterior?.id)
-  if (idAnterior && idAnterior !== valor?.id) {
+  // Tira do índice quem saiu da lista
+  const idsNovos = new Set(limpa.map((d) => d.id).filter(Boolean))
+  for (const d of Array.isArray(anteriores) ? anteriores : []) {
+    const idAnterior = idValido(d?.id)
+    if (!idAnterior || idsNovos.has(idAnterior)) continue
     batch.set(
       doc(contexto.db, 'dubladores', String(idAnterior)),
       { obras: { [chaveIndice]: deleteField() } },
@@ -730,25 +742,27 @@ export async function salvarDublagemFirebase(chave, ator, dublador, anterior = n
     )
   }
 
-  // Coloca a obra no índice do novo dublador (só quem tem id no TMDB tem página)
-  if (valor?.id) {
+  // Grava/atualiza o índice de cada dublador com página no TMDB
+  for (const d of limpa) {
+    if (!d.id) continue
     batch.set(
-      doc(contexto.db, 'dubladores', String(valor.id)),
+      doc(contexto.db, 'dubladores', String(d.id)),
       {
-        id: valor.id,
-        nome: valor.nome,
+        id: d.id,
+        nome: d.nome,
         obras: {
           [chaveIndice]: {
             chave: String(chave),
             tipo: obra.tipo === 'serie' ? 'serie' : 'filme',
             id: idValido(obra.id),
             titulo: String(obra.titulo || '').slice(0, 200),
-            poster: obra.poster ? String(obra.poster).slice(0, 300) : null,
+            poster: texto(obra.poster, 300),
             ano: obra.ano ? String(obra.ano).slice(0, 4) : null,
             atorId: Number(atorId),
             atorNome: String(ator.nome || '').slice(0, 120),
-            atorFoto: ator.foto ? String(ator.foto).slice(0, 300) : null,
-            personagem: ator.personagem ? String(ator.personagem).slice(0, 200) : null,
+            atorFoto: texto(ator.foto, 300),
+            personagem: texto(ator.personagem, 200),
+            estudio: d.estudio,
             atualizadoEm: agora,
           },
         },

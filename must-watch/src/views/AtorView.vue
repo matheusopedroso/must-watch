@@ -281,6 +281,7 @@ async function abrirEpisodios(obra) {
                   >{{ d.atorNome }}</span>
                   <template v-if="d.personagem"> como {{ d.personagem }}</template>
                 </p>
+                <p v-if="d.estudio" class="item-genero">{{ d.estudio }}</p>
               </div>
 
               <div class="item-seta" aria-hidden="true">›</div>

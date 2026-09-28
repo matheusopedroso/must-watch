@@ -7,6 +7,7 @@ import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import AvaliarMidiaModal from '@/components/AvaliarMidiaModal.vue'
 import ModalDublador from '@/components/ModalDublador.vue'
+import ModalDubladores from '@/components/ModalDubladores.vue'
 import { detalhes as buscarDetalhes, episodiosDaTemporada, episodiosDaPessoaNaSerie, imagem, imagemFundo } from '@/services/tmdb'
 import { TIPOS, formatarDuracao, plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { SIGNIFICADO_CLASSIFICACAO, iconeDescritor } from '@/utils/classificacao'
@@ -465,8 +466,9 @@ function abrirAtor(pessoa) {
 }
 
 /* ---- Dubladores (por obra) ---- */
-const atorDublagem = ref(null)
-const dubladorDe = (p) => dublagens.dubladorDe(midia.value?.chave, p?.id)
+const atorDublagem = ref(null)  // editando (admin)
+const atorVendo = ref(null)     // modal com todos os dubladores
+const dubladoresDe = (p) => dublagens.dubladoresDe(midia.value?.chave, p?.id)
 
 watch(
   [aba, () => midia.value?.chave],
@@ -475,14 +477,16 @@ watch(
 )
 
 function abrirDublador(d) {
-  if (d?.id) router.push({ name: 'ator', params: { id: d.id } })
+  if (!d?.id) return
+  atorVendo.value = null
+  router.push({ name: 'ator', params: { id: d.id } })
 }
 
-async function salvarDublador(dublador) {
+async function salvarDublador(lista) {
   const ator = atorDublagem.value
   if (!ator || !midia.value?.chave) return
-  const ok = await dublagens.definir(midia.value.chave, ator, dublador, midia.value)
-  ui.avisar(ok ? (dublador ? 'Dublador salvo ✓' : 'Dublador removido') : 'Não foi possível salvar o dublador')
+  const ok = await dublagens.definir(midia.value.chave, ator, lista, midia.value)
+  ui.avisar(ok ? (lista.length ? 'Dubladores salvos ✓' : 'Dubladores removidos') : 'Não foi possível salvar')
   atorDublagem.value = null
 }
 
@@ -1017,12 +1021,19 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                     <div class="pessoa-titulo">
                       <span class="nome">
                         {{ p.nome }}
-                        <span v-if="dubladorDe(p)" class="dublador">
-                           - Dublador:
+                        <span v-if="dubladoresDe(p).length" class="dublador">
+                          - Dublador:
                           <span
-                            :class="{ 'dublador-link': dubladorDe(p).id }"
-                            @click.stop="abrirDublador(dubladorDe(p))"
-                          >{{ dubladorDe(p).nome }}</span>
+                            :class="{ 'dublador-link': dubladoresDe(p)[0].id }"
+                            @click.stop="abrirDublador(dubladoresDe(p)[0])"
+                          >{{ dubladoresDe(p)[0].nome }}</span>
+                          <span
+                            v-if="dubladoresDe(p).length > 1"
+                            class="dublador-mais"
+                            role="button"
+                            :title="`Ver os ${dubladoresDe(p).length} dubladores`"
+                            @click.stop="atorVendo = p"
+                          >+{{ dubladoresDe(p).length - 1 }}</span>
                         </span>
                       </span>
                       <button
@@ -1037,10 +1048,10 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                     <span v-if="p.personagem" class="personagem">{{ p.personagem }}</span>
                   </div>
                   <span
-                    v-if="p.id"
+                    v-if="ehAdmin && p.id"
                     class="dublador-editar"
                     role="button"
-                    :title="dubladorDe(p) ? 'Alterar dublador' : 'Adicionar dublador'"
+                    :title="dubladoresDe(p).length ? 'Editar dubladores' : 'Adicionar dublador'"
                     @click.stop="atorDublagem = p"
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1274,10 +1285,18 @@ watch(chave, () => (creditosAbertos.value = new Set()))
     :aberto="Boolean(atorDublagem)"
     :ator="atorDublagem"
     :titulo="midia?.titulo ?? ''"
-    :atual="atorDublagem ? dubladorDe(atorDublagem) : null"
+    :atuais="atorDublagem ? dubladoresDe(atorDublagem) : []"
     @salvar="salvarDublador"
-    @remover="salvarDublador(null)"
     @fechar="atorDublagem = null"
+  />
+
+  <ModalDubladores
+    :aberto="Boolean(atorVendo)"
+    :ator="atorVendo"
+    :titulo="midia?.titulo ?? ''"
+    :lista="atorVendo ? dubladoresDe(atorVendo) : []"
+    @abrir="abrirDublador"
+    @fechar="atorVendo = null"
   />
 </template>
 
@@ -1970,6 +1989,12 @@ h1 {
   width: 15px; height: 15px; fill: none; stroke: var(--muted);
   stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
 }
+.dublador-mais {
+  display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px;
+  border: 1px solid rgba(232, 184, 75, 0.5); color: var(--gold);
+  font-size: 10.5px; font-weight: 700; cursor: pointer;
+}
+.dublador-mais:hover { background: rgba(232, 184, 75, 0.12); }
 .pessoa-seta {
   width: 17px;
   height: 17px;

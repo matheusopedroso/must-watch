@@ -1,24 +1,28 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import ModalBase from '@/components/ModalBase.vue'
 import { buscarAtores, imagem } from '@/services/tmdb'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
-  ator: { type: Object, default: null },       // { id, nome, personagem, foto }
-  titulo: { type: String, default: '' },       // nome da obra
-  atual: { type: Object, default: null },      // dublador já salvo
+  ator: { type: Object, default: null },     // { id, nome, personagem, foto }
+  titulo: { type: String, default: '' },     // nome da obra
+  atuais: { type: Array, default: () => [] }, // dubladores já salvos
 })
-const emit = defineEmits(['salvar', 'remover', 'fechar'])
+const emit = defineEmits(['salvar', 'fechar'])
 
+const lista = ref([])
 const texto = ref('')
 const resultados = ref([])
 const buscando = ref(false)
 const salvando = ref(false)
 
+const varios = computed(() => lista.value.length > 1)
+
 watch(() => props.aberto, (v) => {
   if (!v) return
+  lista.value = props.atuais.map((d) => ({ ...d, estudio: d.estudio || '' }))
   texto.value = ''
   resultados.value = []
   salvando.value = false
@@ -28,73 +32,110 @@ watchDebounced(texto, async (valor) => {
   const busca = valor.trim()
   if (busca.length < 3) { resultados.value = []; return }
   buscando.value = true
-  const lista = await buscarAtores(busca)
-  if (texto.value.trim() === busca) resultados.value = lista
+  const achados = await buscarAtores(busca)
+  if (texto.value.trim() === busca) resultados.value = achados
   buscando.value = false
 }, { debounce: 350 })
 
-function escolher(pessoa) {
-  if (salvando.value) return
-  salvando.value = true
-  emit('salvar', { id: pessoa.id || null, nome: pessoa.nome, foto: pessoa.foto || null })
+const jaNaLista = (p) => lista.value.some((d) =>
+  (p.id && d.id === p.id) || (!p.id && d.nome.toLowerCase() === p.nome.toLowerCase()))
+
+function adicionar(pessoa) {
+  if (!pessoa?.nome || jaNaLista(pessoa) || lista.value.length >= 10) return
+  lista.value.push({ id: pessoa.id || null, nome: pessoa.nome, foto: pessoa.foto || null, estudio: '' })
+  texto.value = ''
+  resultados.value = []
 }
 
-function salvarManual() {
+function adicionarManual() {
   const nome = texto.value.trim()
-  if (!nome) return
-  escolher({ id: null, nome, foto: null })
+  if (nome.length >= 2) adicionar({ id: null, nome, foto: null })
+}
+
+function remover(i) {
+  lista.value.splice(i, 1)
+}
+
+function salvar() {
+  if (salvando.value) return
+  salvando.value = true
+  emit('salvar', lista.value.map((d) => ({
+    id: d.id || null,
+    nome: d.nome,
+    foto: d.foto || null,
+    estudio: varios.value ? d.estudio.trim() || null : null,
+  })))
 }
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" :camada="260" rotulo="Dublador" @fechar="emit('fechar')">
-    <h2 class="titulo-modal">Dublador</h2>
+  <ModalBase :aberto="aberto" :camada="260" rotulo="Dubladores" @fechar="emit('fechar')">
+    <h2 class="titulo-modal">Dubladores</h2>
     <p class="descricao">
-      Voz brasileira de <b>{{ ator?.nome }}</b>
+      Vozes brasileiras de <b>{{ ator?.nome }}</b>
       <template v-if="ator?.personagem"> como {{ ator.personagem }}</template>
       <template v-if="titulo"> em <i>{{ titulo }}</i></template>
     </p>
 
-    <div v-if="atual" class="atual">
-      <img v-if="atual.foto" :src="imagem(atual.foto, 'm')" alt="" />
-      <div v-else class="sem-foto">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-          <circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" />
-        </svg>
+    <div v-if="lista.length" class="lista">
+      <div v-for="(d, i) in lista" :key="d.id || d.nome" class="item">
+        <div class="item-linha">
+          <img v-if="d.foto" :src="imagem(d.foto, 'm')" alt="" />
+          <div v-else class="sem-foto">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+          </div>
+          <span class="nome">{{ d.nome }}</span>
+          <button class="remover" type="button" aria-label="Remover" title="Remover" @click="remover(i)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <input
+          v-if="varios"
+          v-model="d.estudio"
+          class="campo campo-estudio"
+          type="text"
+          maxlength="120"
+          placeholder="Estúdio de dublagem"
+        />
       </div>
-      <span>{{ atual.nome }}</span>
-      <button class="remover" type="button" :disabled="salvando" @click="salvando = true; emit('remover')">Remover</button>
     </div>
+    <p v-else class="aviso">Nenhum dublador cadastrado.</p>
 
-    <div class="linha">
-      <input
-        v-model="texto"
-        class="campo"
-        type="search"
-        placeholder="Buscar dublador no TMDB…"
-        maxlength="120"
-        @keydown.enter.prevent="salvarManual"
-      />
-    </div>
+    <input
+      v-model="texto"
+      class="campo"
+      type="search"
+      :placeholder="lista.length ? 'Adicionar outro dublador…' : 'Buscar dublador no TMDB…'"
+      maxlength="120"
+      @keydown.enter.prevent="adicionarManual"
+    />
 
     <p v-if="buscando" class="aviso">Buscando…</p>
 
     <div v-if="resultados.length" class="resultados">
-      <button v-for="p in resultados" :key="p.id" class="resultado" type="button" @click="escolher(p)">
+      <button
+        v-for="p in resultados"
+        :key="p.id"
+        class="resultado"
+        type="button"
+        :disabled="jaNaLista(p)"
+        @click="adicionar(p)"
+      >
         <img v-if="p.foto" :src="imagem(p.foto, 'm')" alt="" loading="lazy" />
-        <div v-else class="sem-foto">🎭</div>
-        <span>{{ p.nome }}</span>
+        <div v-else class="sem-foto">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+        </div>
+        <span class="nome">{{ p.nome }}</span>
+        <small v-if="jaNaLista(p)">na lista</small>
       </button>
     </div>
 
-    <button
-      v-if="texto.trim().length >= 2"
-      class="manual"
-      type="button"
-      :disabled="salvando"
-      @click="salvarManual"
-    >
-      Não está no TMDB? Usar “{{ texto.trim() }}”
+    <button v-if="texto.trim().length >= 2" class="manual" type="button" @click="adicionarManual">
+      Não está no TMDB? Adicionar “{{ texto.trim() }}”
+    </button>
+
+    <button class="salvar" type="button" :disabled="salvando" @click="salvar">
+      {{ salvando ? 'Salvando…' : 'Salvar' }}
     </button>
   </ModalBase>
 </template>
@@ -103,35 +144,48 @@ function salvarManual() {
 .titulo-modal { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 8px 0; text-align: center; }
 .descricao { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; margin: 0 0 16px; }
 .descricao b { color: var(--cream); }
-.atual, .resultado {
-  display: flex; align-items: center; gap: 12px; width: 100%;
+.lista, .resultados { display: grid; gap: 8px; margin-bottom: 12px; }
+.resultados { margin-top: 12px; }
+.item, .resultado {
   padding: 10px; border-radius: 14px; font: inherit; color: inherit; text-align: left;
   background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
 }
-.atual { border-color: rgba(232, 184, 75, 0.46); margin-bottom: 12px; }
-.atual span, .resultado span { flex: 1; min-width: 0; font-family: var(--ui); font-size: 13px; font-weight: 700; }
+.item { border-color: rgba(232, 184, 75, 0.36); }
+.item-linha, .resultado { display: flex; align-items: center; gap: 12px; width: 100%; }
 .resultado { cursor: pointer; }
-.resultado:hover { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); }
+.resultado:hover:not(:disabled) { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); }
+.resultado:disabled { opacity: 0.5; cursor: default; }
+.resultado small { color: var(--muted); font-size: 11px; }
+.nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 13px; font-weight: 700; }
 img, .sem-foto {
   width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: 0 0 auto;
   background: var(--ink-2); display: grid; place-items: center;
 }
+svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .remover {
-  border: 1px solid rgba(217, 138, 120, 0.5); background: none; color: #d98a78;
-  border-radius: 999px; padding: 6px 12px; font-family: var(--ui); font-size: 11px; cursor: pointer;
+  display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 auto;
+  border-radius: 50%; border: 1px solid rgba(244, 237, 224, 0.12); background: none; cursor: pointer;
 }
-.linha { display: flex; }
+.remover svg { width: 14px; height: 14px; }
+.remover:hover { border-color: #d98a78; }
+.remover:hover svg { stroke: #d98a78; }
 .campo {
-  flex: 1; min-width: 0; background: rgba(244, 237, 224, 0.05);
+  width: 100%; box-sizing: border-box; background: rgba(244, 237, 224, 0.05);
   border: 1px solid rgba(244, 237, 224, 0.14); border-radius: 999px;
   padding: 14px 16px; color: var(--cream); font-family: var(--ui); outline: none;
 }
 .campo:focus { border-color: var(--gold); }
-.aviso { font-size: 12px; color: var(--muted); margin: 10px 8px 0; }
-.resultados { display: grid; gap: 8px; margin-top: 12px; }
+.campo-estudio { margin-top: 8px; padding: 10px 14px; font-size: 12px; }
+.aviso { font-size: 12px; color: var(--muted); margin: 0 8px 12px; }
 .manual {
   display: block; width: 100%; margin-top: 12px; padding: 12px; border-radius: 999px;
   border: 1px dashed rgba(232, 184, 75, 0.5); background: none; color: var(--gold);
   font-family: var(--ui); font-size: 12px; cursor: pointer;
 }
+.salvar {
+  display: block; width: 100%; margin-top: 16px; padding: 14px; border: 0; border-radius: 999px;
+  background: linear-gradient(180deg, var(--gold), #d9a63a); color: #231803;
+  font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+}
+.salvar:disabled { opacity: 0.6; cursor: default; }
 </style>

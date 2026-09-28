@@ -3,9 +3,17 @@ import { useLocalStorage } from '@vueuse/core'
 import { carregarDublagensFirebase, carregarDublagensDoDubladorFirebase, salvarDublagemFirebase } from '@/services/firebase'
 
 /*
- * Dubladores por obra: dados.value[chaveDaObra][atorId] = { id, nome, foto }
+ * Dubladores por obra: dados.value[chaveDaObra][atorId] = { lista: [{ id, nome, foto, estudio }] }
  * Cache local com TTL para não ler o Firestore a cada abertura da aba Elenco.
  */
+
+// Aceita o formato novo ({ lista }) e o antigo ({ id, nome, foto })
+const listaDe = (valor) => {
+  if (Array.isArray(valor?.lista)) return valor.lista.filter((d) => d?.nome)
+  if (valor?.nome) return [{ id: valor.id || null, nome: valor.nome, foto: valor.foto || null, estudio: null }]
+  return []
+}
+
 export const useDublagensStore = defineStore('dublagens', () => {
   const dados = useLocalStorage('mustwatch:dublagens-cache', {})
   const atualizados = useLocalStorage('mustwatch:dublagens-cache-atualizado', {})
@@ -28,31 +36,36 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
-  function dubladorDe(chave, atorId) {
-    if (!chave || !atorId) return null
-    return dados.value?.[chave]?.[String(atorId)] || null
+  function dubladoresDe(chave, atorId) {
+    if (!chave || !atorId) return []
+    return listaDe(dados.value?.[chave]?.[String(atorId)])
   }
 
   // ator = { id, nome, foto, personagem } · obra = midia da página de detalhes
-  // dublador = { id?, nome, foto? } para definir, ou null para remover
-  async function definir(chave, ator, dublador, obra = {}) {
+  // lista = [{ id?, nome, foto?, estudio? }] (vazia remove todos)
+  async function definir(chave, ator, lista, obra = {}) {
     if (!chave || !ator?.id) return false
     const atorId = String(ator.id)
-    const anterior = dados.value?.[chave]?.[atorId] || null
+    const anteriores = dubladoresDe(chave, atorId)
     try {
-      const ok = await salvarDublagemFirebase(chave, ator, dublador, anterior, obra)
+      const ok = await salvarDublagemFirebase(chave, ator, lista, anteriores, obra)
       if (!ok) return false
       const atores = { ...(dados.value?.[chave] || {}) }
-      if (dublador) atores[atorId] = { id: dublador.id || null, nome: dublador.nome, foto: dublador.foto || null }
+      const limpa = (lista || []).filter((d) => d?.nome).map((d) => ({
+        id: d.id || null,
+        nome: d.nome,
+        foto: d.foto || null,
+        estudio: lista.length > 1 ? (d.estudio || null) : null,
+      }))
+      if (limpa.length) atores[atorId] = { lista: limpa }
       else delete atores[atorId]
       dados.value = { ...dados.value, [chave]: atores }
       atualizados.value = { ...atualizados.value, [chave]: Date.now() }
-      // a página dos dubladores envolvidos precisa recarregar
-      if (anterior?.id) delete porDublador[anterior.id]
-      if (dublador?.id) delete porDublador[dublador.id]
+      // as páginas dos dubladores envolvidos precisam recarregar
+      for (const d of [...anteriores, ...limpa]) if (d.id) delete porDublador[d.id]
       return true
     } catch (erro) {
-      console.warn('[Must Watch] Não foi possível salvar o dublador:', erro)
+      console.warn('[Must Watch] Não foi possível salvar os dubladores:', erro)
       return false
     }
   }
@@ -71,5 +84,5 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
-  return { dados, carregar, dubladorDe, definir, obrasDublada }
+  return { dados, carregar, dubladoresDe, definir, obrasDublada }
 })
