@@ -209,17 +209,17 @@ watch(
 <style scoped>
 .titulo {
   font-family: var(--display);
-  font-size: 1.5rem;
-  margin: 6px 0 18px;
+font-size: 24px;
+margin: 8px 0 16px;
   text-align: center;
 }
 .secoes {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+gap: 8px;
 }
 .fs-secao {
-  border-radius: 14px;
+border-radius: 16px;
   border: 1px solid rgba(244, 237, 224, 0.08);
   background: rgba(244, 237, 224, 0.03);
   transition: border-color 0.15s;
@@ -230,9 +230,9 @@ watch(
 .fs-topo {
   display: flex;
   align-items: center;
-  gap: 10px;
+gap: 8px;
   width: 100%;
-  padding: 15px 16px;
+padding: 16px 16px;
   border: 0;
   background: none;
   color: var(--cream);
@@ -242,11 +242,11 @@ watch(
 }
 .fs-titulo {
   flex: 1;
-  font-size: 14px;
+font-size: 12px;
   font-weight: 700;
 }
 .fs-resumo {
-  font-size: 12px;
+font-size: 12px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -269,35 +269,35 @@ watch(
   transform: rotate(180deg);
 }
 .fs-corpo {
-  padding: 0 16px 16px;
+padding: 0 16px 16px;
 }
 .valores {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 4px;
-  font-size: 13px;
+margin-bottom: 4px;
+font-size: 12px;
   font-weight: 700;
   color: var(--cream);
 }
 .ajuda {
-  margin: 10px 0 0;
-  font-size: 11.5px;
+margin: 8px 0 0;
+font-size: 12px;
   line-height: 1.5;
   color: var(--muted);
 }
 .opcoes {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+gap: 8px;
 }
 .opcao {
-  padding: 8px 14px;
+padding: 8px 16px;
   border-radius: 999px;
   border: 1px solid rgba(244, 237, 224, 0.16);
   background: none;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12.5px;
+font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
@@ -312,41 +312,41 @@ watch(
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+gap: 4px;
   min-width: 62px;
-  padding: 8px 10px;
-  border-radius: 12px;
+padding: 8px 8px;
+border-radius: 8px;
 }
 .opcao.classificacao strong {
-  font-size: 13px;
+font-size: 12px;
   font-weight: 800;
 }
 .opcao.classificacao small {
-  font-size: 10px;
+font-size: 12px;
   font-weight: 600;
   opacity: 0.75;
 }
 /* barra fixa com as ações */
 .rodape {
   position: sticky;
-  bottom: calc(-28px - env(safe-area-inset-bottom));
+bottom: calc(-32px - env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 20px -22px calc(-28px - env(safe-area-inset-bottom));
-  padding: 14px 22px calc(18px + env(safe-area-inset-bottom));
+gap: 16px;
+margin: 16px -24px calc(-32px - env(safe-area-inset-bottom));
+padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
   background: var(--ink);
   border-top: 1px solid rgba(244, 237, 224, 0.08);
 }
 .limpar {
   flex: 1;
-  padding: 12px 10px;
+padding: 16px 8px;
   border-radius: 999px;
   border: 1px solid rgba(244, 237, 224, 0.22);
   background: none;
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 11px;
+font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;

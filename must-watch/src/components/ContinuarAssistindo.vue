@@ -499,8 +499,8 @@ onBeforeUnmount(() => {
 .continuar {
   width: 100%;
   max-width: 1072px;
-  margin: 0 auto 28px;
-  padding: 0 16px;
+margin: 0 auto 32px;
+padding: 0 16px;
   /* Reserva o espaço da seção antes das respostas do TMDB chegarem.
      Assim o skeleton entra no primeiro paint e o conteúdo não causa layout shift. */
   min-height: 218px;
@@ -511,9 +511,9 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 0;
-  margin: 0 0 12px;
+gap: 16px;
+padding: 0;
+margin: 0 0 16px;
   border: 0;
   background: transparent;
   color: var(--cream);
@@ -524,10 +524,10 @@ onBeforeUnmount(() => {
 .cabecalho-esquerda {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+gap: 8px;
   min-width: 0;
   font-family: var(--display);
-  font-size: clamp(1.1rem, 3.8vw, 1.55rem);
+  font-size: clamp(16px, 3.8vw, 24px);
   line-height: 1;
 }
 
@@ -540,14 +540,14 @@ onBeforeUnmount(() => {
   border: 1px solid rgba(244, 237, 224, 0.26);
   border-radius: 50%;
   color: var(--cream);
-  font-size: 10px;
-  padding-left: 1px;
+font-size: 12px;
+padding-left: 4px;
 }
 
 .cabecalho-navegacao {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+gap: 4px;
 }
 
 .cabecalho-seta {
@@ -556,11 +556,11 @@ onBeforeUnmount(() => {
   flex: 0 0 32px;
   display: grid;
   place-items: center;
-  padding: 0;
+padding: 0;
   border: 0;
   background: transparent;
   color: var(--cream);
-  font-size: 28px;
+font-size: 24px;
   line-height: 1;
   opacity: .9;
   cursor: pointer;
@@ -575,11 +575,11 @@ onBeforeUnmount(() => {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - 24px) / 3);
-  gap: 12px;
+gap: 16px;
   overflow-x: auto;
   scrollbar-width: none;
   scroll-snap-type: x proximity;
-  padding: 0 0 3px;
+padding: 0 0 4px;
 }
 
 .continuar-trilho::-webkit-scrollbar { display: none; }
@@ -596,10 +596,10 @@ onBeforeUnmount(() => {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  padding: 0;
+padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: 10px;
+border-radius: 8px;
   background: var(--ink-2);
   cursor: pointer;
 }
@@ -616,7 +616,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   color: var(--muted);
-  font-size: 10px;
+font-size: 12px;
   text-transform: uppercase;
   letter-spacing: .08em;
 }
@@ -631,16 +631,16 @@ onBeforeUnmount(() => {
 
 .capa-faixa {
   position: absolute;
-  left: 7px;
-  right: 7px;
-  bottom: 6px;
+left: 8px;
+right: 8px;
+bottom: 8px;
   z-index: 2;
   display: block;
-  padding: 3px 7px;
+padding: 4px 8px;
   border-radius: 999px;
   background: rgba(70, 67, 69, .86);
   color: #f2ede5;
-  font-size: 10px;
+font-size: 12px;
   line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
@@ -654,17 +654,17 @@ onBeforeUnmount(() => {
 /* botão "⋮" por cima da imagem (fora do botão da capa) */
 .menu-pontos {
   position: absolute;
-  top: 3px;
-  right: 3px;
+top: 4px;
+right: 4px;
   z-index: 3;
   width: 32px;
   height: 32px;
-  padding: 0;
+padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
   color: #fff;
-  font-size: 23px;
+font-size: 24px;
   line-height: 1;
   text-shadow: 0 1px 8px rgba(0, 0, 0, .55);
   cursor: pointer;
@@ -676,16 +676,16 @@ onBeforeUnmount(() => {
 .continuar-titulo-linha {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 7px;
+gap: 8px;
+margin-top: 8px;
 }
 
 .continuar-titulo-linha h3 {
   min-width: 0;
   flex: 1 1 auto;
-  margin: 0;
+margin: 0;
   color: var(--cream);
-  font-size: 12px;
+font-size: 12px;
   line-height: 1.2;
   font-weight: 700;
   white-space: nowrap;
@@ -697,8 +697,8 @@ onBeforeUnmount(() => {
   width: 26px;
   height: 26px;
   flex: 0 0 26px;
-  padding: 3px;
-  margin: -3px -3px -3px 0;
+padding: 4px;
+margin: -4px -4px -4px 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -720,9 +720,9 @@ onBeforeUnmount(() => {
 }
 
 .continuar-meta {
-  margin: 3px 0 0;
+margin: 4px 0 0;
   color: var(--muted);
-  font-size: 10px;
+font-size: 12px;
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
@@ -730,7 +730,7 @@ onBeforeUnmount(() => {
 }
 
 .ponto {
-  margin: 0 3px;
+margin: 0 4px;
   color: #7c747a;
 }
 
@@ -741,18 +741,18 @@ onBeforeUnmount(() => {
 .imagem-esqueleto {
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 10px;
+border-radius: 8px;
 }
 
 .linha-titulo,
 .linha-meta {
-  margin-top: 8px;
+margin-top: 8px;
   height: 10px;
   border-radius: 999px;
 }
 
 .linha-titulo { width: 82%; }
-.linha-meta { width: 57%; height: 8px; margin-top: 5px; }
+.linha-meta { width: 57%; height: 8px; margin-top: 8px; }
 
 @media (max-width: 899px) {
   .continuar {
@@ -766,26 +766,26 @@ onBeforeUnmount(() => {
 
 @media (max-width: 560px) {
   .continuar {
-    padding: 0 12px;
+padding: 0 16px;
     min-height: 184px;
   }
 
   /* celular: 1 card e meio na tela (o meio card mostra que dá para rolar) */
   .continuar-trilho {
     grid-auto-columns: calc((100% - 12px) / 1.5);
-    gap: 12px;
+gap: 16px;
   }
 
   .continuar-titulo-linha h3 {
-    font-size: 14px;
+font-size: 12px;
   }
 
   .continuar-meta {
-    font-size: 11.5px;
+font-size: 12px;
   }
 
   .cabecalho-esquerda {
-    font-size: 1.08rem;
+font-size: 16px;
   }
 
   .icone-play {
@@ -795,22 +795,22 @@ onBeforeUnmount(() => {
   }
 
   .continuar-titulo-linha h3 {
-    font-size: 11.5px;
+font-size: 12px;
   }
 }
 
 /* data de estreia do próximo episódio, no canto de cima do card */
 .capa-estreia {
   position: absolute;
-  top: 8px;
-  left: 8px;
+top: 8px;
+left: 8px;
   z-index: 2;
-  padding: 4px 9px;
+padding: 4px 8px;
   border-radius: 999px;
   background: var(--gold);
   color: #231803;
   font-family: var(--ui);
-  font-size: 10.5px;
+font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.02em;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
@@ -818,34 +818,34 @@ onBeforeUnmount(() => {
 
 /* folha de ações do "⋮" */
 .acoes-titulo {
-  margin: 4px 40px 2px 0;
+margin: 4px 40px 4px 0;
   font-family: var(--display);
-  font-size: 1.3rem;
+font-size: 24px;
   font-weight: 700;
 }
 .acoes-sub {
-  margin: 0 0 14px;
-  font-size: 12px;
+margin: 0 0 16px;
+font-size: 12px;
   color: var(--muted);
 }
 .acoes-lista {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 12px;
+gap: 8px;
+margin-top: 16px;
 }
 .acao {
   display: flex;
   align-items: center;
-  gap: 14px;
+gap: 16px;
   width: 100%;
-  padding: 13px 14px;
+padding: 16px 16px;
   border: 1px solid rgba(244, 237, 224, 0.08);
-  border-radius: 14px;
+border-radius: 16px;
   background: rgba(244, 237, 224, 0.03);
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 14px;
+font-size: 12px;
   font-weight: 600;
   text-align: left;
   text-decoration: none;
@@ -856,8 +856,8 @@ onBeforeUnmount(() => {
 }
 .acao small {
   display: block;
-  margin-top: 2px;
-  font-size: 11.5px;
+margin-top: 4px;
+font-size: 12px;
   font-weight: 400;
   color: var(--muted);
 }
@@ -869,7 +869,7 @@ onBeforeUnmount(() => {
   place-items: center;
   border-radius: 50%;
   background: rgba(244, 237, 224, 0.07);
-  font-size: 13px;
+font-size: 12px;
 }
 .acao-perigo {
   color: #eaa594;

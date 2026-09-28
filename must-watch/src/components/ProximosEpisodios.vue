@@ -118,16 +118,16 @@ const descricao = (item) =>
 .proximos {
   width: 100%;
   max-width: 1040px;
-  margin: 0 auto 28px;
-  padding: 0 16px;
+margin: 0 auto 32px;
+padding: 0 16px;
 }
 .proximos-cabecalho {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
+gap: 8px;
+margin: 0 0 16px;
   font-family: var(--display);
-  font-size: clamp(1.08rem, 3.8vw, 1.55rem);
+  font-size: clamp(16px, 3.8vw, 24px);
   font-weight: 600;
   line-height: 1;
 }
@@ -152,7 +152,7 @@ const descricao = (item) =>
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - 36px) / 4);
-  gap: 12px;
+gap: 16px;
   overflow-x: auto;
   scrollbar-width: none;
   scroll-snap-type: x proximity;
@@ -162,7 +162,7 @@ const descricao = (item) =>
 }
 .item {
   min-width: 0;
-  padding: 0;
+padding: 0;
   border: 0;
   background: none;
   color: var(--cream);
@@ -176,7 +176,7 @@ const descricao = (item) =>
   position: relative;
   display: block;
   aspect-ratio: 16 / 9;
-  border-radius: 12px;
+border-radius: 8px;
   overflow: hidden;
   background: var(--ink-2);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
@@ -194,15 +194,15 @@ const descricao = (item) =>
 /* selo com a data */
 .data {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
-  padding: 4px 9px;
+left: 8px;
+bottom: 8px;
+padding: 4px 8px;
   border-radius: 999px;
   background: rgba(20, 16, 10, 0.78);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   color: var(--cream);
-  font-size: 11px;
+font-size: 12px;
   font-weight: 700;
 }
 .data.breve {
@@ -214,8 +214,8 @@ const descricao = (item) =>
 }
 .titulo {
   display: block;
-  margin-top: 8px;
-  font-size: 13px;
+margin-top: 8px;
+font-size: 12px;
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -223,8 +223,8 @@ const descricao = (item) =>
 }
 .descricao {
   display: block;
-  margin-top: 2px;
-  font-size: 11.5px;
+margin-top: 4px;
+font-size: 12px;
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -233,8 +233,8 @@ const descricao = (item) =>
 .linha {
   height: 10px;
   width: 70%;
-  margin-top: 10px;
-  border-radius: 6px;
+margin-top: 8px;
+border-radius: 4px;
 }
 @media (max-width: 899px) {
   .trilho {
@@ -243,11 +243,11 @@ const descricao = (item) =>
 }
 @media (max-width: 560px) {
   .proximos {
-    padding: 0 12px;
+padding: 0 16px;
   }
   .trilho {
     grid-auto-columns: calc((100% - 9px) / 2.15);
-    gap: 9px;
+gap: 8px;
   }
 }
 </style>

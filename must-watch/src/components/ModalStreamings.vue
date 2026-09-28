@@ -163,15 +163,15 @@ function alternarFiltro() {
 <style scoped>
 .titulo {
   font-family: var(--display);
-  font-size: 1.5rem;
-  margin: 6px 0 8px;
+font-size: 24px;
+margin: 8px 0 8px;
   text-align: center;
 }
 .desc {
-  margin: 0 auto 18px;
+margin: 0 auto 16px;
   max-width: 38ch;
   text-align: center;
-  font-size: 13px;
+font-size: 12px;
   line-height: 1.55;
   color: var(--muted);
 }
@@ -180,15 +180,15 @@ function alternarFiltro() {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  gap: 12px;
-  margin-bottom: 14px;
-  padding: 12px 14px;
+gap: 16px;
+margin-bottom: 16px;
+padding: 16px 16px;
   border: 0;
-  border-radius: 12px;
+border-radius: 8px;
   background: rgba(244, 237, 224, 0.05);
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 14px;
+font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -206,8 +206,8 @@ function alternarFiltro() {
 }
 .bolinha {
   position: absolute;
-  top: 3px;
-  left: 3px;
+top: 4px;
+left: 4px;
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -219,9 +219,9 @@ function alternarFiltro() {
 }
 .busca {
   width: 100%;
-  margin-bottom: 14px;
-  padding: 11px 14px;
-  border-radius: 12px;
+margin-bottom: 16px;
+padding: 8px 16px;
+border-radius: 8px;
   border: 1px solid rgba(244, 237, 224, 0.14);
   background: rgba(244, 237, 224, 0.04);
   color: var(--cream);
@@ -234,7 +234,7 @@ function alternarFiltro() {
 .grade {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+gap: 8px;
 }
 @media (min-width: 420px) {
   .grade {
@@ -246,10 +246,10 @@ function alternarFiltro() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+gap: 8px;
   min-height: 98px;
-  padding: 12px 6px 10px;
-  border-radius: 14px;
+padding: 16px 8px 8px;
+border-radius: 16px;
   border: 1.5px solid rgba(244, 237, 224, 0.08);
   background: rgba(244, 237, 224, 0.03);
   color: var(--cream);
@@ -267,7 +267,7 @@ function alternarFiltro() {
 .item img {
   width: 44px;
   height: 44px;
-  border-radius: 11px;
+border-radius: 8px;
   object-fit: cover;
 }
 .item.esqueleto {
@@ -275,7 +275,7 @@ function alternarFiltro() {
   cursor: default;
 }
 .nome {
-  font-size: 11px;
+font-size: 12px;
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
@@ -285,15 +285,15 @@ function alternarFiltro() {
   -webkit-box-orient: vertical;
 }
 .extra {
-  font-size: 9.5px;
+font-size: 12px;
   line-height: 1.2;
   color: var(--muted);
   text-align: center;
 }
 .check {
   position: absolute;
-  top: 6px;
-  right: 6px;
+top: 8px;
+right: 8px;
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -301,7 +301,7 @@ function alternarFiltro() {
   place-items: center;
   background: var(--gold);
   color: #231803;
-  font-size: 11px;
+font-size: 12px;
   font-weight: 900;
   opacity: 0;
   transform: scale(0.6);
@@ -314,18 +314,18 @@ function alternarFiltro() {
 .vazio {
   text-align: center;
   color: var(--muted);
-  font-size: 13px;
-  padding: 20px 0;
+font-size: 12px;
+padding: 16px 0;
 }
 /* barra de ação sempre visível no fim da folha */
 .rodape {
   position: sticky;
-  bottom: calc(-28px - env(safe-area-inset-bottom));
+bottom: calc(-32px - env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 18px -22px calc(-28px - env(safe-area-inset-bottom));
-  padding: 14px 22px calc(18px + env(safe-area-inset-bottom));
+gap: 16px;
+margin: 16px -24px calc(-32px - env(safe-area-inset-bottom));
+padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
   background: linear-gradient(180deg, rgba(20, 16, 10, 0), var(--ink) 30%);
 }
 .aplicar {
@@ -341,7 +341,7 @@ function alternarFiltro() {
   border: 0;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12px;
+font-size: 12px;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;

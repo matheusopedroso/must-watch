@@ -73,21 +73,21 @@ useEventListener(document, 'keydown', (e) => {
   max-height: 88dvh;
   background: linear-gradient(180deg, var(--ink-2), var(--ink));
   border: 1px solid rgba(244, 237, 224, 0.12);
-  border-radius: 24px 24px 0 0;
-  padding: 30px 22px calc(28px + env(safe-area-inset-bottom));
+border-radius: 24px 24px 0 0;
+padding: 32px 24px calc(32px + env(safe-area-inset-bottom));
   box-shadow: 0 -20px 70px rgba(0, 0, 0, 0.55);
 }
 .fechar {
   position: absolute;
-  top: 14px;
-  right: 14px;
+top: 16px;
+right: 16px;
   width: 34px;
   height: 34px;
   border-radius: 50%;
   border: 0;
   background: rgba(244, 237, 224, 0.08);
   color: var(--cream);
-  font-size: 20px;
+font-size: 16px;
   line-height: 1;
   cursor: pointer;
   z-index: 3;
@@ -119,7 +119,7 @@ useEventListener(document, 'keydown', (e) => {
     align-items: center;
   }
   .folha {
-    border-radius: 20px;
+border-radius: 16px;
     max-height: 82vh;
     max-height: 82dvh;
   }

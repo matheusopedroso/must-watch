@@ -55,19 +55,19 @@ function mudarFim(e) {
 }
 .trilho {
   position: absolute;
-  left: 11px;
-  right: 11px;
-  top: 50%;
+left: 8px;
+right: 8px;
+top: 50%;
   height: 4px;
   transform: translateY(-50%);
-  border-radius: 4px;
+border-radius: 4px;
   background: rgba(244, 237, 224, 0.14);
 }
 .preenchido {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 4px;
+top: 0;
+bottom: 0;
+border-radius: 4px;
   background: var(--gold);
 }
 input {
@@ -75,7 +75,7 @@ input {
   inset: 0;
   width: 100%;
   height: 100%;
-  margin: 0;
+margin: 0;
   background: none;
   pointer-events: none;
   -webkit-appearance: none;
@@ -92,9 +92,9 @@ input::-moz-range-track {
 input::-webkit-slider-thumb {
   -webkit-appearance: none;
   pointer-events: auto;
-  width: 22px;
-  height: 22px;
-  margin-top: 5px;
+  width: 24px;
+  height: 24px;
+margin-top: 8px;
   border-radius: 50%;
   background: var(--cream);
   border: 3px solid var(--gold);

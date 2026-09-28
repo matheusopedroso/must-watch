@@ -157,10 +157,10 @@ function remover(item) {
 .estatisticas {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  padding: 0 16px;
+gap: 8px;
+padding: 0 16px;
   max-width: 620px;
-  margin: 0 auto 22px;
+margin: 0 auto 24px;
 }
 @media (min-width: 720px) {
   .estatisticas {
@@ -170,29 +170,29 @@ function remover(item) {
 .estatistica {
   background: rgba(244, 237, 224, 0.03);
   border: 1px solid rgba(244, 237, 224, 0.08);
-  border-radius: 14px;
-  padding: 16px 8px;
+border-radius: 16px;
+padding: 16px 8px;
   text-align: center;
   animation: subir 0.35s ease both;
 }
 .valor {
   font-family: var(--display);
   font-weight: 700;
-  font-size: 1.7rem;
+font-size: 24px;
   color: var(--gold);
   line-height: 1.15;
-  margin-bottom: 4px;
+margin-bottom: 4px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .valor.pequeno {
-  font-size: 1.05rem;
+font-size: 16px;
   line-height: 1.9;
   text-transform: capitalize;
 }
 .rotulo {
-  font-size: 10px;
+font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -200,16 +200,16 @@ function remover(item) {
 .filtros {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  margin-bottom: 16px;
+gap: 8px;
+margin-bottom: 16px;
 }
 .itens {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+gap: 8px;
   max-width: 620px;
-  margin: 0 auto;
-  padding: 0 16px;
+margin: 0 auto;
+padding: 0 16px;
 }
 .pelo-app {
   color: var(--gold);
@@ -220,32 +220,32 @@ function remover(item) {
 }
 .meta-separador {
   display: inline-block;
-  margin: 0 7px;
+margin: 0 8px;
   color: var(--muted);
   font-weight: 700;
 }
 .minha-nota {
   display: inline-block;
-  font-size: 12px;
+font-size: 12px;
   color: var(--gold);
-  margin-top: 3px;
+margin-top: 4px;
   letter-spacing: 0.02em;
 }
 .emoji {
-  font-size: 40px;
+font-size: 40px;
   opacity: 0.5;
-  margin-bottom: 12px;
+margin-bottom: 16px;
 }
 .ir-busca {
-  margin-top: 20px;
+margin-top: 16px;
 }
 .estado-filtro-vazio {
-  padding-top: 36px;
+padding-top: 32px;
 }
 .carregar-mais-wrap {
   display: flex;
   justify-content: center;
-  margin-top: 22px;
+margin-top: 24px;
 }
 .carregar-mais {
   min-width: 170px;

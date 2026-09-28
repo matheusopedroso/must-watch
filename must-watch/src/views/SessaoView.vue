@@ -214,14 +214,14 @@ const mensagemErro = computed(() => {
   scrollbar-width: none;
   border-top: 1px solid rgba(244, 237, 224, 0.12);
   border-bottom: 1px solid rgba(244, 237, 224, 0.12);
-  margin-bottom: 28px;
+margin-bottom: 32px;
 }
 .semana-trilho::-webkit-scrollbar {
   display: none;
 }
 .semana {
   display: flex;
-  padding: 0 12px;
+padding: 0 16px;
   width: max-content;
   min-width: 100%;
   justify-content: center;
@@ -231,7 +231,7 @@ const mensagemErro = computed(() => {
   flex: 0 0 auto;
   background: none;
   border: 0;
-  padding: 16px 20px;
+padding: 16px 16px;
   cursor: pointer;
   color: var(--muted);
   font-family: var(--ui);
@@ -241,12 +241,12 @@ const mensagemErro = computed(() => {
 .semana button::after {
   content: '';
   position: absolute;
-  bottom: 0;
-  left: 14px;
-  right: 14px;
+bottom: 0;
+left: 16px;
+right: 16px;
   height: 2px;
   background: var(--gold);
-  border-radius: 2px 2px 0 0;
+border-radius: 4px 4px 0 0;
   transform: scaleX(0);
   transition: transform 0.22s ease;
 }
@@ -261,51 +261,51 @@ const mensagemErro = computed(() => {
 }
 .dia {
   display: block;
-  font-size: 13px;
+font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  margin-bottom: 7px;
+margin-bottom: 8px;
 }
 .genero {
   display: block;
-  font-size: 12px;
+font-size: 12px;
   white-space: nowrap;
   opacity: 0.8;
 }
 .cabecalho {
   text-align: center;
-  padding: 0 20px;
-  margin-bottom: 24px;
+padding: 0 16px;
+margin-bottom: 24px;
 }
 .data {
-  font-size: 11px;
+font-size: 12px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--muted);
-  margin: 0 0 12px;
+margin: 0 0 16px;
 }
 h1 {
   font-family: var(--display);
   font-weight: 600;
-  font-size: clamp(2.1rem, 10vw, 4.2rem);
+  font-size: clamp(32px, 10vw, 64px);
   line-height: 1.05;
-  margin: 0;
+margin: 0;
 }
 h1 em {
   font-style: italic;
   color: var(--gold);
 }
 .voltar-hoje {
-  margin-top: 14px;
+margin-top: 16px;
   background: none;
   border: 1px solid rgba(244, 237, 224, 0.22);
   color: var(--cream);
   font-family: var(--ui);
-  font-size: 11px;
+font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  padding: 7px 16px;
+padding: 8px 16px;
   border-radius: 999px;
   cursor: pointer;
 }
@@ -317,14 +317,14 @@ h1 em {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 8px;
-  margin: 0 20px 14px;
+gap: 8px;
+margin: 0 16px 16px;
 }
 .tipos-conteudo {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 4px;
+gap: 4px;
+padding: 4px;
   border: 1px solid rgba(244, 237, 224, 0.12);
   border-radius: 999px;
   background: rgba(244, 237, 224, 0.025);
@@ -335,15 +335,14 @@ h1 em {
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
-  padding: 9px 16px;
+padding: 8px 16px;
   font-family: var(--ui);
-  font-size: 10.5px;
+font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
-  transition:
-    color 0.18s,
+  transition: color 0.18s,
     background 0.18s,
     box-shadow 0.18s;
 }
@@ -354,7 +353,7 @@ h1 em {
 @media (max-width: 420px) {
   .tipo-conteudo {
     min-width: 0;
-    padding: 9px 13px;
+padding: 8px 16px;
     letter-spacing: 0.12em;
   }
 }
@@ -366,7 +365,7 @@ h1 em {
 .botao-filtros {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+gap: 8px;
 }
 .botao-filtros svg {
   width: 15px;
@@ -380,62 +379,61 @@ h1 em {
 .filtros-total {
   min-width: 18px;
   height: 18px;
-  padding: 0 5px;
+padding: 0 8px;
   border-radius: 999px;
   display: inline-grid;
   place-items: center;
   background: #231803;
   color: var(--gold);
-  font-size: 10.5px;
+font-size: 12px;
   font-weight: 800;
 }
 .chips-trilho {
   overflow-x: auto;
   scrollbar-width: none;
-  margin-bottom: 22px;
+margin-bottom: 24px;
 }
 .chips-trilho::-webkit-scrollbar {
   display: none;
 }
 .chips {
   display: flex;
-  gap: 8px;
-  padding: 0 20px;
+gap: 8px;
+padding: 0 16px;
   width: max-content;
   min-width: 100%;
   justify-content: center;
 }
 .estado code {
   background: var(--ink-2);
-  padding: 2px 7px;
-  border-radius: 4px;
+padding: 4px 8px;
+border-radius: 4px;
   color: var(--gold);
-  font-size: 12px;
+font-size: 12px;
 }
 .rodape {
   text-align: center;
-  margin-top: 44px;
-  padding: 0 20px;
+margin-top: 48px;
+padding: 0 16px;
 }
 .decidir {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+gap: 8px;
   background: linear-gradient(180deg, var(--gold), #d9a63a);
   border: 0;
   color: #231803;
   font-family: var(--ui);
-  font-size: 12px;
+font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  padding: 14px 26px;
+padding: 16px 24px;
   border-radius: 999px;
   cursor: pointer;
   box-shadow: 0 10px 26px rgba(232, 184, 75, 0.3);
-  margin-bottom: 14px;
-  transition:
-    transform 0.15s,
+margin-bottom: 16px;
+  transition: transform 0.15s,
     box-shadow 0.15s;
 }
 .decidir:hover {
@@ -458,15 +456,15 @@ h1 em {
 }
 .sortear {
   display: block;
-  margin: 0 auto;
+margin: 0 auto;
   background: none;
   border: 1px solid rgba(244, 237, 224, 0.2);
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 11px;
+font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  padding: 11px 24px;
+padding: 8px 24px;
   border-radius: 999px;
   cursor: pointer;
 }
@@ -479,8 +477,8 @@ h1 em {
   pointer-events: none;
 }
 .credito {
-  margin-top: 20px;
-  font-size: 10px;
+margin-top: 16px;
+font-size: 12px;
   letter-spacing: 0.1em;
   color: rgba(155, 141, 164, 0.6);
 }

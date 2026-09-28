@@ -14,21 +14,21 @@ defineProps({
 
 <style scoped>
 .cabecalho {
-  padding: 26px 20px 20px;
+padding: 24px 16px 16px;
   text-align: center;
 }
 h1 {
   font-family: var(--display);
   font-weight: 600;
-  font-size: clamp(2rem, 9vw, 3rem);
-  margin: 0 0 6px;
+  font-size: clamp(32px, 9vw, 48px);
+margin: 0 0 8px;
   overflow-wrap: anywhere;
 }
 p {
-  font-size: 12px;
+font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
-  margin: 0;
+margin: 0;
 }
 </style>

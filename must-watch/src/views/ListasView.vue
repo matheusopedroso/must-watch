@@ -50,19 +50,19 @@ const cartoes = computed(() => [
 .acoes {
   display: flex;
   justify-content: center;
-  margin: -2px 0 22px;
+margin: -4px 0 24px;
 }
 .nova {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+gap: 8px;
   background: var(--gold);
   border: 0;
   color: #231803;
   font-family: var(--ui);
-  font-size: 12px;
+font-size: 12px;
   font-weight: 700;
-  padding: 10px 18px;
+padding: 8px 16px;
   border-radius: 999px;
   cursor: pointer;
   transition: transform 0.15s;
@@ -81,10 +81,10 @@ const cartoes = computed(() => [
 .grade {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 14px;
-  padding: 0 16px;
+gap: 16px 16px;
+padding: 0 16px;
   max-width: 720px;
-  margin: 0 auto;
+margin: 0 auto;
 }
 @media (min-width: 720px) {
   .grade {
@@ -102,36 +102,36 @@ const cartoes = computed(() => [
 h3 {
   font-family: var(--display);
   font-weight: 700;
-  font-size: 1.05rem;
+font-size: 16px;
   line-height: 1.2;
-  margin: 10px 2px 3px;
+margin: 8px 4px 4px;
   overflow-wrap: anywhere;
 }
 .pino {
   color: var(--gold);
-  font-size: 0.8em;
+  font-size: 12px;
 }
 p {
-  font-size: 10.5px;
+font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
-  margin: 0 2px;
+margin: 0 4px;
 }
 .dica {
   grid-column: 1 / -1;
   background: rgba(244, 237, 224, 0.03);
   border: 1px dashed rgba(244, 237, 224, 0.14);
-  border-radius: 14px;
-  padding: 16px 18px;
+border-radius: 16px;
+padding: 16px 16px;
 }
 .dica p {
-  font-size: 13px;
+font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
   line-height: 1.65;
   text-align: center;
-  margin: 0;
+margin: 0;
 }
 .dica b {
   color: var(--cream);

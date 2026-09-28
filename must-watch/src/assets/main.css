@@ -12,7 +12,23 @@
   --muted: #a79a83;
   --display: 'Bodoni Moda', Georgia, serif;
   --ui: 'Archivo', system-ui, -apple-system, sans-serif;
-  --nav-h: 76px;
+  --nav-h: 80px;
+  /* Design system — 8pt grid (4px only for micro-spacing) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 40px;
+  --space-7: 48px;
+  --space-8: 56px;
+  --space-9: 64px;
+  --font-xs: 12px;
+  --font-sm: 16px;
+  --font-md: 24px;
+  --font-lg: 32px;
+  --font-xl: 40px;
+  --font-2xl: 48px;
 }
 
 * {
@@ -21,8 +37,8 @@
 }
 html,
 body {
-  margin: 0;
-  padding: 0;
+margin: 0;
+padding: 0;
 }
 body {
   background: var(--ink);
@@ -35,14 +51,14 @@ body {
 select,
 input,
 textarea {
-  font-size: 16px; /* evita o zoom automático no iPhone */
+font-size: 16px; /* evita o zoom automático no iPhone */
 }
 
 /* feixe de luz de projetor + granulado de filme */
 .beam {
   position: fixed;
-  top: -8vh;
-  left: 50%;
+top: -8vh;
+left: 50%;
   transform: translateX(-50%);
   width: 140vw;
   height: 80vh;
@@ -63,27 +79,27 @@ textarea {
 .wrap {
   position: relative;
   z-index: 2;
-  padding-top: 92px;
-  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
+padding-top: 96px;
+padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
 }
 
 /* mensagem de estado (vazio, erro, em construção) */
 .estado {
   text-align: center;
-  padding: 40px 20px;
+padding: 40px 16px;
   color: var(--muted);
 }
 .estado h2 {
   font-family: var(--display);
   color: var(--cream);
-  font-size: 1.4rem;
-  margin: 0 0 8px;
+font-size: 24px;
+margin: 0 0 8px;
 }
 .estado p {
-  font-size: 13.5px;
+font-size: 12px;
   line-height: 1.7;
   max-width: 36ch;
-  margin: 0 auto;
+margin: 0 auto;
 }
 
 /* botão de contorno reaproveitado em várias telas */
@@ -93,16 +109,15 @@ textarea {
   border: 1px solid rgba(244, 237, 224, 0.2);
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 10.5px;
+font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 8px 14px;
+padding: 8px 16px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
-  transition:
-    border-color 0.15s,
+  transition: border-color 0.15s,
     color 0.15s;
 }
 .btn-contorno:hover {
@@ -148,15 +163,14 @@ textarea {
   border: 1px solid rgba(244, 237, 224, 0.14);
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12px;
+font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  padding: 9px 16px;
+padding: 8px 16px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
-  transition:
-    background 0.18s,
+  transition: background 0.18s,
     color 0.18s,
     border-color 0.18s;
 }
@@ -173,12 +187,12 @@ textarea {
 
 /* título pequeno de seção */
 .secao-titulo {
-  font-size: 10.5px;
+font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted);
   text-align: center;
-  margin: 4px 0 16px;
+margin: 4px 0 16px;
 }
 
 /* ═══ PEÇAS REAPROVEITADAS EM VÁRIOS COMPONENTES ═══ */
@@ -210,7 +224,7 @@ textarea {
 .botao-redondo {
   width: 30px;
   height: 30px;
-  padding: 0;
+padding: 0;
   border-radius: 50%;
   border: 0;
   cursor: pointer;
@@ -219,8 +233,7 @@ textarea {
   background: rgba(20, 16, 10, 0.6);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  transition:
-    transform 0.15s,
+  transition: transform 0.15s,
     background 0.2s;
   z-index: 2;
 }
@@ -255,18 +268,17 @@ textarea {
 /* botões de ação em pílula */
 .btn {
   font-family: var(--ui);
-  font-size: 11px;
+font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  padding: 12px 20px;
+padding: 16px 16px;
   border-radius: 999px;
   text-decoration: none;
   display: inline-block;
   border: 0;
   cursor: pointer;
-  transition:
-    transform 0.15s,
+  transition: transform 0.15s,
     background 0.15s;
 }
 .btn:hover {
@@ -311,14 +323,13 @@ textarea {
   border: 1px solid rgba(244, 237, 224, 0.14);
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12px;
+font-size: 12px;
   font-weight: 600;
-  padding: 9px 16px;
+padding: 8px 16px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
-  transition:
-    background 0.18s,
+  transition: background 0.18s,
     color 0.18s,
     border-color 0.18s;
 }

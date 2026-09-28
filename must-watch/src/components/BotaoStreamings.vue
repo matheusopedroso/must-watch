@@ -74,7 +74,7 @@ const rotulo = computed(() =>
   justify-content: center;
   min-width: 44px;
   height: 44px;
-  padding: 0 10px;
+padding: 0 8px;
   border-radius: 999px;
   border: 1px solid rgba(244, 237, 224, 0.12);
   background: rgba(244, 237, 224, 0.025);
@@ -114,24 +114,24 @@ svg {
   box-shadow: 0 0 0 2px var(--ink);
 }
 .pilha img + img {
-  margin-left: -10px;
+margin-left: -8px;
 }
 /* selo com o total, por cima do botão */
 .total {
   position: absolute;
-  top: -6px;
-  right: -4px;
+top: -8px;
+right: -4px;
   z-index: 10;
   min-width: 18px;
   height: 18px;
-  padding: 0 5px;
+padding: 0 8px;
   border-radius: 999px;
   display: grid;
   place-items: center;
   background: var(--gold);
   color: #231803;
   font-family: var(--ui);
-  font-size: 10.5px;
+font-size: 12px;
   font-weight: 800;
   line-height: 1;
   box-shadow: 0 0 0 2px var(--ink);

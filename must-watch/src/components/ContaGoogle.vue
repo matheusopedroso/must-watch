@@ -73,9 +73,9 @@ onMounted(() => {
 .aj-perfil {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 14px;
+gap: 16px;
+padding: 16px;
+border-radius: 16px;
   background: rgba(244, 237, 224, 0.04);
 }
 .aj-avatar {
@@ -92,7 +92,7 @@ onMounted(() => {
   color: var(--gold);
   font-family: var(--display);
   font-weight: 700;
-  font-size: 1.2rem;
+font-size: 16px;
 }
 .aj-perfil-textos {
   flex: 1;
@@ -106,11 +106,11 @@ onMounted(() => {
   white-space: nowrap;
 }
 .aj-perfil-textos strong {
-  font-size: 14px;
+font-size: 12px;
 }
 .aj-perfil-textos span {
-  margin-top: 2px;
-  font-size: 12px;
+margin-top: 4px;
+font-size: 12px;
   color: var(--muted);
 }
 </style>

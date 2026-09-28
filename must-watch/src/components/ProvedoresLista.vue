@@ -52,25 +52,25 @@ const temExtra = computed(() => grupos.value.some((g) => g.lista.some((x) => x.e
 
 <style scoped>
 .provedores {
-  margin-bottom: 16px;
+margin-bottom: 16px;
 }
 .linha {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 8px;
+gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
+margin-bottom: 8px;
 }
 .rotulo {
-  font-size: 10px;
+font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .logos {
   display: flex;
-  gap: 6px;
+gap: 8px;
 }
 .logo {
   position: relative;
@@ -79,22 +79,21 @@ const temExtra = computed(() => grupos.value.some((g) => g.lista.some((x) => x.e
 .logo img {
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+border-radius: 8px;
   object-fit: cover;
-  box-shadow:
-    0 3px 8px rgba(0, 0, 0, 0.4),
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4),
     0 0 0 1px rgba(244, 237, 224, 0.08);
 }
 .mais {
   position: absolute;
-  bottom: -3px;
-  right: -3px;
+bottom: -4px;
+right: -4px;
   width: 14px;
   height: 14px;
   border-radius: 50%;
   background: var(--gold);
   color: #231803;
-  font-size: 10px;
+font-size: 12px;
   font-weight: 900;
   display: grid;
   place-items: center;
@@ -103,9 +102,9 @@ const temExtra = computed(() => grupos.value.some((g) => g.lista.some((x) => x.e
 }
 .nota,
 .vazio {
-  font-size: 11px;
+font-size: 12px;
   color: var(--muted);
   text-align: left;
-  margin: 4px 0 0;
+margin: 4px 0 0;
 }
 </style>

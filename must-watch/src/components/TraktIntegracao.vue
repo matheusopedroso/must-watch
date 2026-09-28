@@ -105,7 +105,7 @@ const logoFalhou = ref(false)
 <style scoped>
 /* O logo oficial já vem com o fundo roxo do Trakt: ocupa o quadrado inteiro */
 .aj-icone-trakt {
-  padding: 0;
+padding: 0;
   overflow: hidden;
   background: transparent;
 }

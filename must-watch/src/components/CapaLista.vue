@@ -33,13 +33,12 @@ const posters = computed(() =>
 <style scoped>
 .capa {
   display: grid;
-  gap: 2px;
+gap: 4px;
   aspect-ratio: 1;
-  border-radius: 14px;
+border-radius: 16px;
   overflow: hidden;
   background: var(--ink-2);
-  box-shadow:
-    0 14px 34px rgba(0, 0, 0, 0.5),
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5),
     0 0 0 1px rgba(244, 237, 224, 0.07);
   transition: transform 0.18s ease;
 }
@@ -78,7 +77,7 @@ img {
   background: linear-gradient(160deg, rgba(232, 184, 75, 0.14), var(--ink-2));
 }
 .coracao {
-  font-size: 34px;
+font-size: 32px;
   color: var(--gold);
   opacity: 0.8;
 }

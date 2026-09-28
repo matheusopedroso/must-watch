@@ -303,67 +303,66 @@ function confirmarNota(notaUsuario) {
 .poster-wrap {
   position: relative;
   width: min(260px, 62vw);
-  margin: 0 auto 20px;
+margin: 0 auto 16px;
 }
 .poster {
   display: block;
   width: 100%;
   aspect-ratio: 2 / 3;
-  border-radius: 8px;
+border-radius: 8px;
   object-fit: cover;
   background: var(--ink-2);
-  box-shadow:
-    0 28px 64px rgba(0, 0, 0, 0.65),
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65),
     0 0 0 1px rgba(244, 237, 224, 0.08);
 }
 .poster.vazio {
   display: grid;
   place-items: center;
   color: var(--muted);
-  font-size: 12px;
+font-size: 12px;
 }
 .canto-esq {
   position: absolute;
-  top: 10px;
-  left: 10px;
+top: 8px;
+left: 8px;
 }
 .canto-dir {
   position: absolute;
-  top: 10px;
-  right: 10px;
+top: 8px;
+right: 8px;
 }
 .titulo {
   font-family: var(--display);
   font-weight: 700;
-  font-size: clamp(1.5rem, 5.5vw, 2rem);
+  font-size: clamp(24px, 5.5vw, 32px);
   line-height: 1.15;
-  margin: 0 0 5px;
+margin: 0 0 8px;
 }
 .original {
-  font-size: 12px;
+font-size: 12px;
   color: var(--muted);
   font-style: italic;
-  margin: 0 0 12px;
+margin: 0 0 16px;
 }
 .meta {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 6px 12px;
-  font-size: 11.5px;
+gap: 8px 16px;
+font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
-  margin-bottom: 8px;
+margin-bottom: 8px;
 }
 .classif {
   color: var(--cream);
   font-weight: 700;
   border: 1px solid rgba(244, 237, 224, 0.3);
-  border-radius: 5px;
-  padding: 1px 6px;
-  font-size: 10.5px;
+border-radius: 4px;
+padding: 4px 8px;
+font-size: 12px;
 }
 .nota {
   color: var(--gold);
@@ -374,20 +373,20 @@ function confirmarNota(notaUsuario) {
   font-weight: 400;
 }
 .carregando {
-  padding-top: 16px;
+padding-top: 16px;
 }
 .carregando .linha {
   height: 14px;
-  border-radius: 7px;
-  margin: 0 auto 10px;
+border-radius: 8px;
+margin: 0 auto 8px;
 }
 .abas {
   display: flex;
-  gap: 4px;
+gap: 4px;
   background: rgba(244, 237, 224, 0.05);
   border-radius: 999px;
-  padding: 4px;
-  margin: 16px 0 18px;
+padding: 4px;
+margin: 16px 0 16px;
 }
 .abas button {
   flex: 1;
@@ -395,11 +394,11 @@ function confirmarNota(notaUsuario) {
   border: 0;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 11px;
+font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 9px 6px;
+padding: 8px 8px;
   border-radius: 999px;
   cursor: pointer;
 }
@@ -414,31 +413,31 @@ function confirmarNota(notaUsuario) {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 5px;
-  margin-bottom: 14px;
+gap: 8px;
+margin-bottom: 16px;
 }
 .tag {
-  font-size: 10px;
+font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--teal);
   border: 1px solid rgba(94, 158, 150, 0.38);
-  padding: 4px 10px;
+padding: 4px 8px;
   border-radius: 999px;
 }
 .sinopse {
-  font-size: 14px;
+font-size: 12px;
   line-height: 1.7;
   color: rgba(244, 237, 224, 0.8);
   max-width: 40ch;
-  margin: 0 auto 22px;
+margin: 0 auto 24px;
 }
 .acoes {
   display: flex;
   justify-content: center;
-  gap: 10px;
+gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+margin-bottom: 8px;
 }
 .btn-trocar {
   background: none;
@@ -458,7 +457,7 @@ function confirmarNota(notaUsuario) {
   stroke-linecap: round;
   stroke-linejoin: round;
   vertical-align: -2px;
-  margin-right: 5px;
+margin-right: 8px;
 }
 .btn-trocar.girando {
   opacity: 0.55;
@@ -472,17 +471,17 @@ function confirmarNota(notaUsuario) {
   }
 }
 .situacao {
-  margin: 12px 0 0;
-  font-size: 11px;
+margin: 16px 0 0;
+font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--teal);
   min-height: 14px;
 }
 .direcao {
-  font-size: 13px;
+font-size: 12px;
   color: var(--muted);
-  margin: 0 0 16px;
+margin: 0 0 16px;
 }
 .direcao b {
   color: var(--cream);
@@ -490,15 +489,15 @@ function confirmarNota(notaUsuario) {
 .elenco {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+gap: 8px;
 }
 .pessoa {
   display: flex;
   align-items: center;
-  gap: 12px;
+gap: 16px;
   text-align: left;
-  padding: 6px 8px;
-  border-radius: 12px;
+padding: 8px 8px;
+border-radius: 8px;
   background: rgba(244, 237, 224, 0.03);
   border: 1px solid rgba(244, 237, 224, 0.06);
 }
@@ -515,72 +514,72 @@ function confirmarNota(notaUsuario) {
 }
 .nome {
   display: block;
-  font-size: 13px;
+font-size: 12px;
   font-weight: 700;
 }
 .personagem {
   display: block;
-  font-size: 11px;
+font-size: 12px;
   color: var(--muted);
 }
 .vazio {
-  font-size: 12px;
+font-size: 12px;
   color: var(--muted);
-  margin: 12px 0 0;
+margin: 16px 0 0;
 }
 .guia-selo {
   display: inline-grid;
   place-items: center;
   min-width: 56px;
   height: 56px;
-  padding: 0 10px;
-  border-radius: 14px;
+padding: 0 8px;
+border-radius: 16px;
   border: 2px solid var(--gold);
   color: var(--gold);
   font-family: var(--display);
-  font-size: 1.5rem;
+font-size: 24px;
   font-weight: 700;
-  margin-bottom: 12px;
+margin-bottom: 16px;
 }
 .guia-significado {
-  font-size: 14px;
+font-size: 12px;
   font-weight: 600;
-  margin: 0 0 6px;
+margin: 0 0 8px;
 }
 .guia-pais {
-  font-size: 11px;
+font-size: 12px;
   color: var(--muted);
-  margin: 0;
+margin: 0;
 }
 .guia-subtitulo {
-  font-size: 11px;
+font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
-  margin: 18px 0 10px;
+margin: 16px 0 8px;
 }
 .guia-cards {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+gap: 8px;
 }
 .guia-card {
   display: flex;
   align-items: center;
-  gap: 10px;
+gap: 8px;
   text-align: left;
-  padding: 12px;
-  border-radius: 12px;
+padding: 16px;
+border-radius: 8px;
   background: rgba(244, 237, 224, 0.04);
   border: 1px solid rgba(244, 237, 224, 0.08);
-  font-size: 12px;
+font-size: 12px;
   font-weight: 600;
 }
 .guia-card .icone {
-  font-size: 20px;
+font-size: 16px;
 }
 .guia-link {
   display: inline-flex;
-  margin-top: 18px;
+margin-top: 16px;
 }
 </style>

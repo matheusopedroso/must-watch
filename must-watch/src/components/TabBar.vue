@@ -103,8 +103,8 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 <style scoped>
 .nav-flutuante {
   position: fixed;
-  top: 16px;
-  left: 50%;
+top: 16px;
+left: 50%;
   transform: translateX(-50%);
   z-index: 50;
   width: min(1180px, calc(100% - 32px));
@@ -112,10 +112,10 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 16px;
-  padding: 7px 10px 7px 18px;
+gap: 16px;
+padding: 8px 8px 8px 16px;
   border: 1px solid rgba(244, 237, 224, 0.12);
-  border-radius: 20px;
+border-radius: 16px;
   background: rgba(25, 19, 12, 0.72);
   backdrop-filter: blur(22px) saturate(150%);
   -webkit-backdrop-filter: blur(22px) saturate(150%);
@@ -125,7 +125,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   justify-self: start;
   display: flex;
   align-items: baseline;
-  gap: 6px;
+gap: 8px;
   color: var(--cream);
   text-decoration: none;
   line-height: 1;
@@ -136,22 +136,22 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   font-weight: 800;
   letter-spacing: 0.08em;
 }
-.marca-must { font-size: 15px; }
-.marca-watch { font-size: 11px; color: var(--gold); }
+.marca-must { font-size: 16px; }
+.marca-watch { font-size: 12px; color: var(--gold); }
 .links {
   display: flex;
   align-items: center;
-  gap: 4px;
+gap: 4px;
 }
 .links a {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 12px;
-  border-radius: 12px;
+gap: 8px;
+padding: 8px 16px;
+border-radius: 8px;
   color: var(--muted);
   text-decoration: none;
-  font-size: 10.5px;
+font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -176,10 +176,10 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   height: 17px;
   display: grid;
   place-items: center;
-  padding: 0 4px;
+padding: 0 4px;
   border-radius: 999px;
   background: rgba(244, 237, 224, 0.14);
-  font-size: 9px;
+font-size: 12px;
 }
 .perfil {
   justify-self: end;
@@ -211,7 +211,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   overflow: hidden;
   color: var(--gold);
   font-family: var(--display);
-  font-size: 13px;
+font-size: 12px;
   font-weight: 800;
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -224,8 +224,8 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
     grid-template-columns: 1fr 40px;
     width: calc(100% - 20px);
     min-height: 56px;
-    padding: 7px 10px 7px 14px;
-    gap: 8px;
+padding: 8px 8px 8px 16px;
+gap: 8px;
   }
 
   .links {
@@ -233,7 +233,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   }
 
   .marca {
-    gap: 4px;
+gap: 4px;
   }
 
   .marca-watch {
@@ -247,23 +247,22 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 
   .mobile-tabbar {
     position: fixed;
-    left: 50%;
-    bottom: calc(env(safe-area-inset-bottom) + 10px);
+left: 50%;
+bottom: calc(env(safe-area-inset-bottom) + 8px);
     transform: translateX(-50%);
     z-index: 55;
     width: min(390px, calc(100% - 20px));
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 3px;
-    padding: 6px;
+gap: 4px;
+padding: 8px;
     border: 1px solid rgba(244, 237, 224, 0.12);
     border-radius: 999px;
     background: rgba(25, 19, 12, 0.82);
     backdrop-filter: blur(22px) saturate(160%);
     -webkit-backdrop-filter: blur(22px) saturate(160%);
-    box-shadow:
-      0 14px 42px rgba(0, 0, 0, 0.48),
+    box-shadow: 0 14px 42px rgba(0, 0, 0, 0.48),
       inset 0 1px 0 rgba(244, 237, 224, 0.07);
   }
 
@@ -273,12 +272,12 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0;
-    padding: 11px 8px;
+gap: 0;
+padding: 8px 8px;
     border-radius: 999px;
     color: var(--muted);
     text-decoration: none;
-    font-size: 10px;
+font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -288,7 +287,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 
   .mobile-tabbar a.active {
     flex: 1.35 1 0;
-    gap: 6px;
+gap: 8px;
     color: var(--ink);
     background: var(--gold);
   }
@@ -325,11 +324,11 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
     height: 16px;
     display: grid;
     place-items: center;
-    padding: 0 4px;
+padding: 0 4px;
     border-radius: 999px;
     background: rgba(244, 237, 224, 0.14);
     color: var(--cream);
-    font-size: 8px;
+font-size: 12px;
   }
 
   .mobile-tabbar a.active b {
@@ -340,22 +339,22 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 
 @media (max-width: 430px) {
   .nav-flutuante {
-    top: 10px;
+top: 8px;
     min-height: 54px;
   }
 
   .marca-must {
-    font-size: 13px;
+font-size: 12px;
   }
 
   .mobile-tabbar {
     width: calc(100% - 16px);
-    bottom: calc(env(safe-area-inset-bottom) + 8px);
+bottom: calc(env(safe-area-inset-bottom) + 8px);
   }
 
   .mobile-tabbar a {
-    padding: 10px 6px;
-    font-size: 9px;
+padding: 8px 8px;
+font-size: 12px;
   }
 
   .mobile-tabbar svg {

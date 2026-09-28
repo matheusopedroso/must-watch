@@ -104,16 +104,15 @@ const detalhes = computed(() =>
 <style scoped>
 .item {
   display: flex;
-  gap: 14px;
+gap: 16px;
   align-items: center;
-  padding: 10px;
-  border-radius: 12px;
+padding: 8px;
+border-radius: 8px;
   background: rgba(244, 237, 224, 0.03);
   border: 1px solid rgba(244, 237, 224, 0.06);
   cursor: pointer;
   animation: subir 0.3s ease both;
-  transition:
-    background 0.15s,
+  transition: background 0.15s,
     border-color 0.15s;
 }
 .item:hover {
@@ -125,7 +124,7 @@ img,
   width: 52px;
   height: 78px;
   object-fit: cover;
-  border-radius: 5px;
+border-radius: 4px;
   flex: 0 0 auto;
   background: var(--ink-2);
 }
@@ -136,15 +135,15 @@ img,
 h3 {
   font-family: var(--display);
   font-weight: 700;
-  font-size: 1.05rem;
+font-size: 16px;
   line-height: 1.2;
-  margin: 0 0 4px;
+margin: 0 0 4px;
 }
 .sub {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 10px;
-  font-size: 11px;
+gap: 4px 8px;
+font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -154,9 +153,9 @@ h3 {
   font-weight: 700;
 }
 .extra {
-  font-size: 10.5px;
+font-size: 12px;
   color: var(--teal);
-  margin-top: 4px;
+margin-top: 4px;
 }
 .extra:empty {
   display: none;
@@ -166,7 +165,7 @@ h3 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+gap: 8px;
 }
 .remover {
   flex: 0 0 auto;
@@ -174,10 +173,10 @@ h3 {
   border: 0;
   color: var(--muted);
   cursor: pointer;
-  padding: 8px 10px;
-  font-size: 20px;
+padding: 8px 8px;
+font-size: 16px;
   line-height: 1;
-  border-radius: 8px;
+border-radius: 8px;
 }
 .remover:hover {
   color: var(--cream);

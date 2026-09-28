@@ -128,22 +128,22 @@ function excluir() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+gap: 8px;
   max-width: 620px;
-  margin: 0 auto;
-  padding: 16px 16px 0;
+margin: 0 auto;
+padding: 16px 16px 0;
 }
 .voltar {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+gap: 4px;
   color: var(--muted);
-  font-size: 12px;
+font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
-  padding: 8px 4px;
+padding: 8px 4px;
 }
 .voltar:hover {
   color: var(--cream);
@@ -159,7 +159,7 @@ function excluir() {
 }
 .acoes {
   display: flex;
-  gap: 8px;
+gap: 8px;
 }
 .perigo {
   border-color: rgba(200, 90, 70, 0.45);
@@ -171,19 +171,19 @@ function excluir() {
 }
 .renomear {
   max-width: 620px;
-  margin: 0 auto;
-  padding: 22px 16px 20px;
+margin: 0 auto;
+padding: 24px 16px 16px;
   text-align: center;
 }
 .renomear input {
   width: 100%;
   background: rgba(244, 237, 224, 0.05);
   border: 1px solid var(--gold);
-  border-radius: 14px;
-  padding: 10px 14px;
+border-radius: 16px;
+padding: 8px 16px;
   color: var(--cream);
   font-family: var(--display);
-  font-size: 1.6rem;
+font-size: 24px;
   font-weight: 600;
   text-align: center;
   outline: none;
@@ -191,41 +191,41 @@ function excluir() {
 .renomear-botoes {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
+gap: 8px;
+margin-top: 16px;
 }
 .salvar {
   background: var(--gold);
   border: 0;
   color: #231803;
   font-family: var(--ui);
-  font-size: 10.5px;
+font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 8px 16px;
+padding: 8px 16px;
   border-radius: 999px;
   cursor: pointer;
 }
 .erro {
-  font-size: 12px;
+font-size: 12px;
   color: #d98a78;
-  margin: 10px 0 0;
+margin: 8px 0 0;
 }
 .itens {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+gap: 8px;
   max-width: 620px;
-  margin: 0 auto;
-  padding: 0 16px;
+margin: 0 auto;
+padding: 0 16px;
 }
 .emoji {
-  font-size: 40px;
+font-size: 40px;
   opacity: 0.5;
-  margin-bottom: 12px;
+margin-bottom: 16px;
 }
 .ir-busca {
-  margin-top: 20px;
+margin-top: 16px;
 }
 </style>

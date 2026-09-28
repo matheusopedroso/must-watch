@@ -137,24 +137,24 @@ function decidir() {
 <style scoped>
 .home {
   width: min(1072px, calc(100% - 32px));
-  margin: 0 auto;
+margin: 0 auto;
 }
 .controle {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  margin: 0 0 18px;
-  padding: 10px;
+gap: 16px;
+margin: 0 0 16px;
+padding: 8px;
   border: 1px solid rgba(244, 237, 224, 0.1);
-  border-radius: 18px;
+border-radius: 16px;
   background: rgba(31, 24, 16, 0.68);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
 .tipos {
   display: flex;
-  gap: 4px;
+gap: 4px;
 }
 .tipo,
 .filtros,
@@ -165,11 +165,11 @@ function decidir() {
   cursor: pointer;
 }
 .tipo {
-  padding: 10px 15px;
-  border-radius: 12px;
+padding: 8px 16px;
+border-radius: 8px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -181,20 +181,20 @@ function decidir() {
 .acoes {
   display: flex;
   align-items: center;
-  gap: 8px;
+gap: 8px;
 }
 .filtros {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+gap: 8px;
   min-height: 44px;
-  padding: 0 13px;
+padding: 0 16px;
   border: 1px solid rgba(244, 237, 224, 0.12);
   border-radius: 999px;
   background: rgba(244, 237, 224, 0.025);
   color: var(--muted);
-  font-size: 11px;
+font-size: 12px;
   font-weight: 700;
 }
 .filtros:hover,
@@ -215,53 +215,53 @@ function decidir() {
   place-items: center;
   min-width: 18px;
   height: 18px;
-  padding: 0 5px;
+padding: 0 8px;
   border-radius: 999px;
   background: var(--gold);
   color: #231803;
-  font-size: 10px;
+font-size: 12px;
 }
 .escolhas {
-  margin-top: 0;
+margin-top: 0;
 }
 .secao-cabecalho {
   display: flex;
   align-items: end;
   justify-content: space-between;
-  gap: 16px;
-  margin: 0 16px 16px;
+gap: 16px;
+margin: 0 16px 16px;
 }
 .eyebrow {
-  margin: 0 0 5px;
+margin: 0 0 8px;
   color: var(--gold);
-  font-size: 10px;
+font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 .secao-cabecalho h1 {
-  margin: 0;
+margin: 0;
   font-family: var(--display);
-  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  font-size: clamp(24px, 4vw, 32px);
 }
 .contador {
   color: var(--muted);
-  font-size: 11px;
+font-size: 12px;
 }
 .acoes-sorteio {
   display: flex;
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 26px;
+gap: 8px;
+margin-top: 24px;
 }
 .sortear,
 .decidir {
   min-height: 44px;
-  padding: 0 18px;
+padding: 0 16px;
   border-radius: 999px;
-  font-size: 11px;
+font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -285,10 +285,10 @@ function decidir() {
   pointer-events: none;
 }
 .credito {
-  margin: 30px 0 0;
+margin: 32px 0 0;
   text-align: center;
   color: rgba(167, 154, 131, 0.55);
-  font-size: 10px;
+font-size: 12px;
   letter-spacing: 0.08em;
 }
 .credito a { color: inherit; }

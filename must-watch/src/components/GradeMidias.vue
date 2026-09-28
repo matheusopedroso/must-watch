@@ -30,10 +30,10 @@ defineProps({
 .grade {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 18px 14px;
-  padding: 0 16px;
+gap: 16px 16px;
+padding: 0 16px;
   max-width: 1072px;
-  margin: 0 auto;
+margin: 0 auto;
 }
 @media (max-width: 719px) {
   .grade {
@@ -42,12 +42,12 @@ defineProps({
 }
 .poster-esq {
   aspect-ratio: 2 / 3;
-  border-radius: 10px;
+border-radius: 8px;
 }
 .linha-esq {
   height: 14px;
   width: 80%;
-  border-radius: 7px;
-  margin-top: 10px;
+border-radius: 8px;
+margin-top: 8px;
 }
 </style>

@@ -156,28 +156,28 @@ function criar() {
 .titulo-modal {
   font-family: var(--display);
   font-weight: 700;
-  font-size: 1.5rem;
-  margin: 6px 0 8px;
+font-size: 24px;
+margin: 8px 0 8px;
   text-align: center;
 }
 .descricao {
-  font-size: 13px;
+font-size: 12px;
   color: var(--muted);
   text-align: center;
   line-height: 1.6;
-  margin: 0;
+margin: 0;
 }
 .midia {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin: 4px 0 20px;
+gap: 8px;
+margin: 4px 0 16px;
 }
 .midia img {
   width: 28px;
   height: 42px;
-  border-radius: 4px;
+border-radius: 4px;
   object-fit: cover;
 }
 .midia span {
@@ -188,24 +188,23 @@ function criar() {
 .opcoes {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 22px;
+gap: 8px;
+margin-bottom: 24px;
 }
 .opcao {
   display: flex;
   align-items: center;
-  gap: 12px;
+gap: 16px;
   width: 100%;
-  padding: 8px 14px 8px 8px;
+padding: 8px 16px 8px 8px;
   background: rgba(244, 237, 224, 0.03);
   border: 1px solid rgba(244, 237, 224, 0.08);
-  border-radius: 12px;
+border-radius: 8px;
   color: var(--cream);
   font-family: var(--ui);
   text-align: left;
   cursor: pointer;
-  transition:
-    border-color 0.15s,
+  transition: border-color 0.15s,
     background 0.15s;
 }
 .opcao.on {
@@ -215,7 +214,7 @@ function criar() {
 .icone {
   width: 40px;
   height: 40px;
-  border-radius: 8px;
+border-radius: 8px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
@@ -243,14 +242,14 @@ function criar() {
 .nome {
   flex: 1;
   min-width: 0;
-  font-size: 14px;
+font-size: 12px;
   font-weight: 600;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+gap: 4px;
 }
 .nome small {
-  font-size: 11px;
+font-size: 12px;
   font-weight: 400;
   color: var(--muted);
 }
@@ -262,7 +261,7 @@ function criar() {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  font-size: 12px;
+font-size: 12px;
   font-weight: 900;
   color: #231803;
 }
@@ -275,22 +274,22 @@ function criar() {
 }
 .criar {
   border-top: 1px solid rgba(244, 237, 224, 0.08);
-  padding-top: 18px;
+padding-top: 16px;
 }
 .criar.solo {
   border: 0;
-  padding-top: 14px;
+padding-top: 16px;
 }
 .criar-titulo {
-  font-size: 10.5px;
+font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
-  margin: 0 0 10px;
+margin: 0 0 8px;
 }
 .criar-linha {
   display: flex;
-  gap: 8px;
+gap: 8px;
 }
 .campo {
   flex: 1;
@@ -298,7 +297,7 @@ function criar() {
   background: rgba(244, 237, 224, 0.05);
   border: 1px solid rgba(244, 237, 224, 0.14);
   border-radius: 999px;
-  padding: 12px 16px;
+padding: 16px 16px;
   color: var(--cream);
   font-family: var(--ui);
   outline: none;
@@ -313,17 +312,17 @@ function criar() {
   color: #231803;
   font-family: var(--ui);
   font-weight: 700;
-  font-size: 11px;
+font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 0 18px;
+padding: 0 16px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
 }
 .erro {
-  font-size: 12px;
+font-size: 12px;
   color: #d98a78;
-  margin: 8px 6px 0;
+margin: 8px 8px 0;
 }
 </style>

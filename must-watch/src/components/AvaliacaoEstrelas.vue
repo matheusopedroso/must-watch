@@ -75,7 +75,7 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+padding: 16px;
   background: rgba(10, 7, 4, 0.78);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -85,18 +85,18 @@ watch(
   max-width: 340px;
   background: linear-gradient(180deg, var(--ink-2), var(--ink));
   border: 1px solid rgba(244, 237, 224, 0.14);
-  border-radius: 20px;
-  padding: 28px 24px;
+border-radius: 16px;
+padding: 32px 24px;
   text-align: center;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 .quando {
   display: flex;
-  gap: 4px;
+gap: 4px;
   background: rgba(244, 237, 224, 0.05);
   border-radius: 999px;
-  padding: 4px;
-  margin-bottom: 20px;
+padding: 4px;
+margin-bottom: 16px;
 }
 .quando button {
   flex: 1;
@@ -104,11 +104,11 @@ watch(
   border: 0;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 11px;
+font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 9px 6px;
+padding: 8px 8px;
   border-radius: 999px;
   cursor: pointer;
 }
@@ -119,26 +119,25 @@ watch(
 .pergunta {
   font-family: var(--display);
   font-weight: 700;
-  font-size: 1.2rem;
+font-size: 16px;
   line-height: 1.35;
-  margin: 0 0 22px;
+margin: 0 0 24px;
 }
 .estrelas {
   display: flex;
   justify-content: center;
-  gap: 6px;
-  margin-bottom: 12px;
+gap: 8px;
+margin-bottom: 16px;
 }
 .estrela {
   background: none;
   border: 0;
   cursor: pointer;
-  font-size: 34px;
+font-size: 32px;
   line-height: 1;
-  padding: 2px;
+padding: 4px;
   color: rgba(244, 237, 224, 0.18);
-  transition:
-    color 0.15s,
+  transition: color 0.15s,
     transform 0.15s;
 }
 .estrela:hover {
@@ -148,10 +147,10 @@ watch(
   color: var(--gold);
 }
 .escolha {
-  font-size: 12.5px;
+font-size: 12px;
   color: var(--gold);
   font-weight: 600;
-  margin: 0 0 18px;
+margin: 0 0 16px;
 }
 .confirmar {
   display: block;
@@ -161,13 +160,13 @@ watch(
   color: #231803;
   font-family: var(--ui);
   font-weight: 700;
-  font-size: 12px;
+font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  padding: 13px;
+padding: 16px;
   border-radius: 999px;
   cursor: pointer;
-  margin-bottom: 14px;
+margin-bottom: 16px;
 }
 .confirmar:disabled {
   opacity: 0.32;
@@ -178,7 +177,7 @@ watch(
   border: 0;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12px;
+font-size: 12px;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;

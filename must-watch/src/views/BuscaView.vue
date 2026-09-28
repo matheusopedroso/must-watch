@@ -416,20 +416,20 @@ onActivated(focarSeVazio)
 <style scoped>
 .barra {
   position: sticky;
-  top: 0;
+top: 0;
   z-index: 40;
-  padding: 6px 16px 14px;
+padding: 8px 16px 16px;
   background: linear-gradient(to bottom, var(--ink) 75%, rgba(20, 16, 10, 0));
 }
 .campo-wrap {
   position: relative;
   max-width: 620px;
-  margin: 0 auto;
+margin: 0 auto;
 }
 .campo-wrap svg {
   position: absolute;
-  left: 17px;
-  top: 50%;
+left: 16px;
+top: 50%;
   transform: translateY(-50%);
   width: 18px;
   height: 18px;
@@ -444,7 +444,7 @@ onActivated(focarSeVazio)
   background: rgba(244, 237, 224, 0.06);
   border: 1px solid rgba(244, 237, 224, 0.16);
   border-radius: 999px;
-  padding: 14px 46px;
+padding: 16px 48px;
   color: var(--cream);
   font-family: var(--ui);
   outline: none;
@@ -462,8 +462,8 @@ onActivated(focarSeVazio)
 }
 .limpar {
   position: absolute;
-  right: 8px;
-  top: 50%;
+right: 8px;
+top: 50%;
   transform: translateY(-50%);
   width: 32px;
   height: 32px;
@@ -471,50 +471,50 @@ onActivated(focarSeVazio)
   border: 0;
   background: rgba(244, 237, 224, 0.1);
   color: var(--cream);
-  font-size: 18px;
+font-size: 16px;
   line-height: 1;
   cursor: pointer;
 }
 .filtros {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
+gap: 8px;
+margin-top: 16px;
   flex-wrap: wrap;
 }
 .chip {
   white-space: nowrap;
 }
 .secao {
-  font-size: 10.5px;
+font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted);
   text-align: center;
-  margin: 6px 0 16px;
+margin: 8px 0 16px;
 }
 .resultado-grupo,
 .entidades,
 .resultado-especial {
-  margin-bottom: 32px;
+margin-bottom: 32px;
 }
 .entidades-lista,
 .termos-lista {
   max-width: 820px;
-  margin: 0 auto;
-  padding: 0 18px;
+margin: 0 auto;
+padding: 0 16px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 8px;
+gap: 8px;
 }
 .entidade {
   display: flex;
   align-items: center;
-  gap: 11px;
+gap: 8px;
   width: 100%;
-  padding: 10px;
+padding: 8px;
   border: 1px solid rgba(244, 237, 224, 0.1);
-  border-radius: 14px;
+border-radius: 16px;
   background: rgba(244, 237, 224, 0.035);
   color: var(--cream);
   text-align: left;
@@ -536,7 +536,7 @@ onActivated(focarSeVazio)
   display: grid;
   place-items: center;
   background: var(--ink-2);
-  font-size: 18px;
+font-size: 16px;
 }
 .entidade-foto img {
   width: 100%;
@@ -546,16 +546,16 @@ onActivated(focarSeVazio)
 .entidade-texto {
   min-width: 0;
   display: grid;
-  gap: 2px;
+gap: 4px;
 }
 .entidade-texto strong {
-  font-size: 13px;
+font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
 }
 .entidade-texto small,
 .termo-chip small {
-  font-size: 9px;
+font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -564,11 +564,11 @@ onActivated(focarSeVazio)
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+gap: 8px;
   width: 100%;
-  padding: 10px 12px;
+padding: 8px 16px;
   border: 1px solid rgba(244, 237, 224, 0.1);
-  border-radius: 12px;
+border-radius: 8px;
   background: rgba(244, 237, 224, 0.035);
   color: var(--cream);
   cursor: pointer;
@@ -582,13 +582,13 @@ onActivated(focarSeVazio)
 }
 .aviso-filtro {
   text-align: center;
-  font-size: 12px;
+font-size: 12px;
   color: var(--muted);
-  margin: 0 20px;
+margin: 0 16px;
 }
 .mais {
   text-align: center;
-  margin-top: 28px;
+margin-top: 32px;
 }
 .mais .btn:disabled {
   opacity: 0.55;

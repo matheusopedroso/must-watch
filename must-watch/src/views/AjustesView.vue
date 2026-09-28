@@ -35,41 +35,41 @@ import InstalarApp from '@/components/InstalarApp.vue'
 .aj {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+gap: 32px;
   max-width: 640px;
-  margin: 0 auto;
-  padding: 4px 16px 0;
+margin: 0 auto;
+padding: 4px 16px 0;
 }
 .aj-grupo {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+gap: 16px;
 }
 .aj-grupo-titulo {
-  margin: 0 4px 2px;
+margin: 0 4px 4px;
   font-family: var(--ui);
-  font-size: 10.5px;
+font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .aj-card {
-  padding: 20px;
-  border-radius: 18px;
+padding: 16px;
+border-radius: 16px;
   border: 1px solid rgba(244, 237, 224, 0.08);
   background: linear-gradient(180deg, rgba(244, 237, 224, 0.05), rgba(244, 237, 224, 0.02));
 }
 .aj-topo {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+gap: 16px;
 }
 .aj-icone {
   flex: 0 0 auto;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+border-radius: 8px;
   display: grid;
   place-items: center;
   background: rgba(232, 184, 75, 0.12);
@@ -89,14 +89,14 @@ import InstalarApp from '@/components/InstalarApp.vue'
   min-width: 0;
 }
 .aj-titulo {
-  margin: 1px 0 4px;
+margin: 4px 0 4px;
   font-family: var(--display);
-  font-size: 1.15rem;
+font-size: 16px;
   line-height: 1.2;
 }
 .aj-desc {
-  margin: 0;
-  font-size: 13px;
+margin: 0;
+font-size: 12px;
   line-height: 1.55;
   color: var(--muted);
 }
@@ -105,12 +105,12 @@ import InstalarApp from '@/components/InstalarApp.vue'
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
+gap: 8px;
+padding: 8px 8px;
   border-radius: 999px;
   background: rgba(244, 237, 224, 0.06);
   color: var(--muted);
-  font-size: 10px;
+font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -131,13 +131,13 @@ import InstalarApp from '@/components/InstalarApp.vue'
 .aj-corpo {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 18px;
+gap: 16px;
+margin-top: 16px;
 }
 .aj-acoes {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+gap: 8px;
 }
 .aj-acoes .btn {
   flex: 1 1 180px;
@@ -151,29 +151,29 @@ import InstalarApp from '@/components/InstalarApp.vue'
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
+gap: 16px;
+padding: 16px 16px;
+border-radius: 8px;
   background: rgba(244, 237, 224, 0.04);
-  font-size: 13px;
+font-size: 12px;
 }
 .aj-info span {
   color: var(--muted);
 }
 .aj-nota {
-  margin: 0;
-  font-size: 12px;
+margin: 0;
+font-size: 12px;
   line-height: 1.55;
   color: var(--muted);
 }
 .aj-erro {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 10px;
+margin: 0;
+padding: 8px 16px;
+border-radius: 8px;
   border: 1px solid rgba(200, 90, 70, 0.3);
   background: rgba(200, 90, 70, 0.08);
   color: #eaa594;
-  font-size: 12px;
+font-size: 12px;
   line-height: 1.5;
 }
 /* ação discreta (Restaurar, Sair, Desconectar) */
@@ -181,10 +181,10 @@ import InstalarApp from '@/components/InstalarApp.vue'
   flex: 0 0 auto;
   background: none;
   border: 0;
-  padding: 6px 4px;
+padding: 8px 4px;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 12px;
+font-size: 12px;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -211,10 +211,10 @@ import InstalarApp from '@/components/InstalarApp.vue'
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 4px;
+gap: 8px;
+margin-bottom: 4px;
 }
 .aj-titulo-linha .aj-titulo {
-  margin: 0;
+margin: 0;
 }
 </style>

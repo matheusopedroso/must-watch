@@ -323,33 +323,33 @@ async function abrirEpisodios(obra) {
 .ator-page { min-height: 100vh; padding-bottom: 32px; }
 .barra-flutuante {
   position: sticky;
-  top: 14px;
+top: 16px;
   z-index: 40;
   width: min(1180px, calc(100% - 24px));
   height: 58px;
-  margin: 14px auto -72px;
+margin: 16px auto -72px;
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr) 42px;
   align-items: center;
-  gap: 8px;
-  padding: 7px;
+gap: 8px;
+padding: 8px;
   border: 1px solid rgba(244,237,224,0.14);
-  border-radius: 18px;
+border-radius: 16px;
   background: rgba(20,16,10,0.62);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   box-shadow: 0 18px 40px rgba(0,0,0,0.34), inset 0 1px 0 rgba(244,237,224,0.06);
 }
 .barra-btn {
-  width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 13px;
+  width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 16px;
   background: rgba(244,237,224,0.05); color: var(--cream); cursor: pointer;
 }
 .barra-btn:hover { background: rgba(244,237,224,0.1); }
 .barra-btn:disabled { opacity: 0.45; cursor: default; }
 .barra-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.barra-titulo { min-width: 0; text-align: left; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra-titulo { min-width: 0; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hero {
-  position: relative; min-height: 470px; padding: 102px 20px 52px; overflow: hidden; isolation: isolate;
+  position: relative; min-height: 470px; padding: 104px 16px 48px; overflow: hidden; isolation: isolate;
 }
 .hero-backdrop, .hero-overlay { position: absolute; inset: 0; z-index: -2; }
 .hero-backdrop {
@@ -360,48 +360,48 @@ async function abrirEpisodios(obra) {
   background: linear-gradient(180deg, rgba(20,16,10,0.66) 0%, rgba(20,16,10,0.56) 28%, var(--ink) 100%), radial-gradient(circle at 50% 15%, rgba(232,184,75,0.16), transparent 42%);
 }
 .hero-inner {
-  width: min(1040px, 100%); margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0,1fr); align-items: end; gap: 34px;
+  width: min(1040px, 100%); margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0,1fr); align-items: end; gap: 32px;
 }
 .poster-wrap { position: relative; }
 .poster {
-  display: block; width: 220px; aspect-ratio: 2 / 3; object-fit: cover; object-position: center top; border-radius: 13px;
+  display: block; width: 220px; aspect-ratio: 2 / 3; object-fit: cover; object-position: center top; border-radius: 16px;
   background: var(--ink-2); box-shadow: 0 28px 70px rgba(0,0,0,0.58), 0 0 0 1px rgba(244,237,224,0.09);
 }
 .poster.vazio { display: grid; place-items: center; color: var(--muted); }
 .hero-info { max-width: 720px; padding-bottom: 4px; }
 .tipo-label {
-  display: inline-flex; padding: 5px 9px; border-radius: 999px; color: var(--teal); border: 1px solid rgba(111,168,160,0.36);
-  background: rgba(20,16,10,0.34); font-size: 10px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
+  display: inline-flex; padding: 8px 8px; border-radius: 999px; color: var(--teal); border: 1px solid rgba(111,168,160,0.36);
+  background: rgba(20,16,10,0.34); font-size: 12px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
 }
-h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height: 0.98; margin: 12px 0 13px; }
+h1 { font-family: var(--display); font-size: clamp(32px,5vw,64px); line-height: 0.98; margin: 16px 0 16px; }
 
 .biografia-hero {
-  margin: 0 0 8px; max-width: 68ch; color: rgba(246,239,221,0.82); font-size: 14px; line-height: 1.72;
+margin: 0 0 8px; max-width: 68ch; color: rgba(246,239,221,0.82); font-size: 12px; line-height: 1.72;
   display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
 }
 .biografia-ler-mais {
-  padding: 0; margin-bottom: 24px; border: 0; background: transparent; color: var(--gold); font: inherit; font-size: 12px; font-weight: 700;
+padding: 0; margin-bottom: 24px; border: 0; background: transparent; color: var(--gold); font: inherit; font-size: 12px; font-weight: 700;
   letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
 }
 .biografia-ler-mais:hover { color: #f4d88c; text-decoration: underline; text-underline-offset: 3px; }
 .biografia-hero.indisponivel { color: var(--muted); margin-bottom: 16px; }
-.hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: rgba(246,239,221,0.78); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
-.acao-imdb { margin-top: 17px; }
+.hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; color: rgba(246,239,221,0.78); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.acao-imdb { margin-top: 16px; }
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
 .filmografia-painel { animation: subir 0.25s ease both; }
-.filmografia-cabecalho { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 16px; }
-.section-kicker { margin-bottom: 8px; color: var(--muted); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
-.filmografia-cabecalho h2 { margin: 0; font-family: var(--display); font-size: 1.55rem; line-height: 1.05; }
-.filtros { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
-.lista-filmografia { display: flex; flex-direction: column; gap: 10px; }
+.filmografia-cabecalho { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 16px; }
+.section-kicker { margin-bottom: 8px; color: var(--muted); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; }
+.filmografia-cabecalho h2 { margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.05; }
+.filtros { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.lista-filmografia { display: flex; flex-direction: column; gap: 8px; }
 .item-filmografia {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 10px;
+gap: 16px;
+padding: 8px;
   border: 1px solid rgba(244,237,224,0.06);
-  border-radius: 14px;
+border-radius: 16px;
   background: rgba(244,237,224,0.03);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, transform 0.15s;
@@ -418,20 +418,20 @@ h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height
   height: 96px;
   flex: 0 0 auto;
   object-fit: cover;
-  border-radius: 7px;
+border-radius: 8px;
   background: var(--ink-2);
   box-shadow: 0 8px 20px rgba(0,0,0,0.25);
 }
-.sem-poster { display: grid; place-items: center; color: var(--muted); font-size: 9px; text-align: center; }
+.sem-poster { display: grid; place-items: center; color: var(--muted); font-size: 12px; text-align: center; }
 .item-info { min-width: 0; }
-.item-titulo-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; min-width: 0; }
-.item-info h3 { margin: 0 0 6px; font-family: var(--display); font-size: 1.08rem; line-height: 1.2; min-width: 0; }
-.item-episodios { flex: 0 0 auto; margin-left: auto; color: var(--muted); font-family: inherit; font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
-.item-sub { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; }
+.item-titulo-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-width: 0; }
+.item-info h3 { margin: 0 0 8px; font-family: var(--display); font-size: 16px; line-height: 1.2; min-width: 0; }
+.item-episodios { flex: 0 0 auto; margin-left: auto; color: var(--muted); font-family: inherit; font-size: 12px; line-height: 1; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.item-sub { display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--muted); font-family: var(--ui); font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase; }
 .item-nota { color: var(--gold); font-weight: 700; }
-.item-genero { margin: 7px 0 0; color: var(--teal); font-family: var(--ui); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.item-genero { margin: 8px 0 0; color: var(--teal); font-family: var(--ui); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .item-sinopse { margin: 8px 0 0; color: rgba(246,239,221,0.68); font-family: var(--ui); font-size: 12px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.item-seta { color: var(--muted); font-size: 28px; line-height: 1; padding: 0 4px; }
+.item-seta { color: var(--muted); font-size: 24px; line-height: 1; padding: 0 4px; }
 
 .modal-biografia {
   position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px;
@@ -439,37 +439,37 @@ h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height
 }
 .modal-biografia-card {
   width: min(760px, 100%); max-height: min(78vh, 720px); overflow: hidden; display: flex; flex-direction: column; min-height: 0;
-  border: 1px solid rgba(244,237,224,0.12); border-radius: 20px;
+  border: 1px solid rgba(244,237,224,0.12); border-radius: 16px;
   background: linear-gradient(180deg, rgba(33,27,19,0.98), rgba(20,16,10,0.98));
   box-shadow: 0 30px 90px rgba(0,0,0,0.58);
 }
 .modal-biografia-header {
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 18px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 24px 16px;
   border-bottom: 1px solid rgba(244,237,224,0.08);
 }
 .modal-biografia-header .section-kicker { margin-bottom: 8px; }
-.modal-biografia-header h2 { margin: 0; font-family: var(--display); font-size: clamp(1.55rem, 3vw, 2.2rem); line-height: 1; }
+.modal-biografia-header h2 { margin: 0; font-family: var(--display); font-size: clamp(24px, 3vw, 32px); line-height: 1; }
 .modal-biografia-fechar {
   width: 38px; height: 38px; border: 1px solid rgba(244,237,224,0.12); border-radius: 50%;
   background: rgba(244,237,224,0.05); color: var(--cream); font-size: 24px; line-height: 1; cursor: pointer;
 }
 .modal-biografia-fechar:hover { background: rgba(244,237,224,0.1); }
-.modal-biografia-conteudo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 22px 24px 26px; }
-.modal-biografia-conteudo p { margin: 0; color: rgba(246,239,221,0.84); font-size: 14px; line-height: 1.8; white-space: pre-line; }
+.modal-biografia-conteudo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 24px 24px 24px; }
+.modal-biografia-conteudo p { margin: 0; color: rgba(246,239,221,0.84); font-size: 12px; line-height: 1.8; white-space: pre-line; }
 .carregar-mais-wrap { display: flex; justify-content: center; margin-top: 24px; }
 .carregar-mais { min-width: 170px; justify-content: center; }
-.vazio { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
-.estado { width: min(600px, calc(100% - 32px)); margin: 140px auto 0; text-align: center; }
+.vazio { color: var(--muted); font-size: 12px; margin: 16px 0 0; }
+.estado { width: min(600px, calc(100% - 32px)); margin: 144px auto 0; text-align: center; }
 .carregando { width: min(1040px, calc(100% - 32px)); margin: 120px auto 0; }
-.carregando .linha { height: 15px; border-radius: 8px; margin: 0 auto 10px; background: rgba(244,237,224,0.06); }
-.carregando .linha.destaque { width: min(220px, 45vw); height: min(330px, 56vw); border-radius: 13px; margin-bottom: 28px; }
+.carregando .linha { height: 15px; border-radius: 8px; margin: 0 auto 8px; background: rgba(244,237,224,0.06); }
+.carregando .linha.destaque { width: min(220px, 45vw); height: min(330px, 56vw); border-radius: 16px; margin-bottom: 32px; }
 .carregando .linha:not(.destaque) { width: min(440px, 70vw); }
 .carregando .linha.curta { width: min(260px, 48vw); }
 @keyframes subir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 760px) {
   .barra-flutuante { margin-bottom: -72px; }
-  .hero { min-height: auto; padding: 98px 16px 34px; }
-  .hero-inner { grid-template-columns: 1fr; gap: 20px; align-items: center; }
+  .hero { min-height: auto; padding: 96px 16px 32px; }
+  .hero-inner { grid-template-columns: 1fr; gap: 16px; align-items: center; }
   .poster-wrap { width: min(190px, 54vw); margin: 0 auto; }
   .poster { width: 100%; }
   .hero-info { text-align: left; }
@@ -477,29 +477,29 @@ h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height
   .filtros { justify-content: flex-start; }
 }
 @media (max-width: 500px) {
-  .barra-flutuante { top: 9px; width: calc(100% - 16px); height: 54px; grid-template-columns: 38px minmax(0,1fr) 38px; }
+  .barra-flutuante { top: 8px; width: calc(100% - 16px); height: 54px; grid-template-columns: 38px minmax(0,1fr) 38px; }
   .barra-btn { width: 38px; height: 38px; }
-  .hero { padding-top: 86px; }
+  .hero { padding-top: 88px; }
   .conteudo { width: min(100% - 24px, 1040px); }
 }
 
 @media (max-width: 560px) {
-  .modal-biografia { padding: 12px; }
+  .modal-biografia { padding: 16px; }
   .modal-biografia-card { width: 100%; max-height: 86vh; border-radius: 16px; }
-  .modal-biografia-header { padding: 18px 18px 15px; }
-  .modal-biografia-conteudo { padding: 18px; }
-  .modal-biografia-conteudo p { font-size: 13px; line-height: 1.72; }
+  .modal-biografia-header { padding: 16px 16px 16px; }
+  .modal-biografia-conteudo { padding: 16px; }
+  .modal-biografia-conteudo p { font-size: 12px; line-height: 1.72; }
 
-  .item-filmografia { grid-template-columns: 54px minmax(0,1fr) auto; gap: 11px; padding: 9px; }
+  .item-filmografia { grid-template-columns: 54px minmax(0,1fr) auto; gap: 8px; padding: 8px; }
   .item-poster, .sem-poster { width: 54px; height: 81px; }
-  .item-info h3 { font-size: 1rem; }
+  .item-info h3 { font-size: 16px; }
   .item-titulo-linha { gap: 8px; }
   .item-sinopse { display: none; }
   .item-seta { font-size: 24px; }
 }
 
 .item-episodios-botao {
-  padding: 4px 0;
+padding: 4px 0;
   border: 0;
   background: none;
   font-family: var(--ui);
