@@ -660,3 +660,49 @@ export async function ocultarAvaliacaoPublicaFirebase(chave, userId, oculto = tr
   invalidarCacheAvaliacoesPublicas(chave)
   return true
 }
+
+
+/* ------------------------------------------------------------------
+ * Dublagens — dublador brasileiro de cada ator, separado por obra.
+ * Um documento por título: dublagens/{chave}  (ex.: "filme:603")
+ *   { chave, atores: { [atorId]: { id, nome, foto, atualizadoEm } } }
+ * `id` é o id do dublador no TMDB quando existir; dubladores cadastrados
+ * manualmente ficam com id null.
+ * ------------------------------------------------------------------ */
+export async function carregarDublagensFirebase(chave) {
+  if (!firebaseConfigurado || !chave) return {}
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return {}
+
+  const { doc, getDoc } = contexto.firestore
+  const snapshot = await getDoc(doc(contexto.db, 'dublagens', String(chave)))
+  const atores = snapshot.exists() ? snapshot.data()?.atores : null
+  return atores && typeof atores === 'object' ? atores : {}
+}
+
+export async function salvarDublagemFirebase(chave, atorId, dublador) {
+  if (!firebaseConfigurado || !chave || !atorId) return false
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+
+  const { doc, setDoc, deleteField } = contexto.firestore
+  const valor = dublador
+    ? {
+        id: Number.isInteger(Number(dublador.id)) && dublador.id ? Number(dublador.id) : null,
+        nome: String(dublador.nome || '').trim().slice(0, 120),
+        foto: dublador.foto ? String(dublador.foto).slice(0, 300) : null,
+        atualizadoEm: Date.now(),
+      }
+    : deleteField()
+
+  if (dublador && !valor.nome) return false
+
+  await setDoc(
+    doc(contexto.db, 'dublagens', String(chave)),
+    { chave: String(chave), atores: { [String(atorId)]: valor } },
+    { merge: true },
+  )
+  return true
+}

@@ -6,6 +6,7 @@ import BotaoLista from '@/components/BotaoLista.vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import AvaliarMidiaModal from '@/components/AvaliarMidiaModal.vue'
+import ModalDublador from '@/components/ModalDublador.vue'
 import { detalhes as buscarDetalhes, episodiosDaTemporada, episodiosDaPessoaNaSerie, imagem, imagemFundo } from '@/services/tmdb'
 import { TIPOS, formatarDuracao, plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { SIGNIFICADO_CLASSIFICACAO, iconeDescritor } from '@/utils/classificacao'
@@ -15,6 +16,7 @@ import { useHistoricoStore } from '@/stores/historico'
 import { useSessaoStore } from '@/stores/sessao'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
+import { useDublagensStore } from '@/stores/dublagens'
 
 const route = useRoute()
 const router = useRouter()
@@ -24,6 +26,7 @@ const historico = useHistoricoStore()
 const sessao = useSessaoStore()
 const avaliacoes = useAvaliacoesStore()
 const conta = useContaStore()
+const dublagens = useDublagensStore()
 
 const midia = ref(null)
 const erro = ref(false)
@@ -459,6 +462,28 @@ function abrirEpisodio(episodio) {
 function abrirAtor(pessoa) {
   if (!pessoa?.id) return
   router.push({ name: 'ator', params: { id: pessoa.id } })
+}
+
+/* ---- Dubladores (por obra) ---- */
+const atorDublagem = ref(null)
+const dubladorDe = (p) => dublagens.dubladorDe(midia.value?.chave, p?.id)
+
+watch(
+  [aba, () => midia.value?.chave],
+  ([a, c]) => { if (a === 'elenco' && c) dublagens.carregar(c) },
+  { immediate: true },
+)
+
+function abrirDublador(d) {
+  if (d?.id) router.push({ name: 'ator', params: { id: d.id } })
+}
+
+async function salvarDublador(dublador) {
+  const ator = atorDublagem.value
+  if (!ator || !midia.value?.chave) return
+  const ok = await dublagens.definir(midia.value.chave, ator.id, dublador)
+  ui.avisar(ok ? (dublador ? 'Dublador salvo ✓' : 'Dublador removido') : 'Não foi possível salvar o dublador')
+  atorDublagem.value = null
 }
 
 async function abrirEpisodiosPessoa(pessoa) {
@@ -1001,7 +1026,21 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                       </button>
                     </div>
                     <span v-if="p.personagem" class="personagem">{{ p.personagem }}</span>
+                    <span v-if="dubladorDe(p)" class="dublador">
+                      🎙️ Voz:
+                      <span
+                        :class="{ 'dublador-link': dubladorDe(p).id }"
+                        @click.stop="abrirDublador(dubladorDe(p))"
+                      >{{ dubladorDe(p).nome }}</span>
+                    </span>
                   </div>
+                  <span
+                    v-if="p.id"
+                    class="dublador-editar"
+                    role="button"
+                    :title="dubladorDe(p) ? 'Alterar dublador' : 'Adicionar dublador'"
+                    @click.stop="atorDublagem = p"
+                  >🎙️</span>
                   <svg class="pessoa-seta" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m9 5 7 7-7 7" />
                   </svg>
@@ -1222,6 +1261,16 @@ watch(chave, () => (creditosAbertos.value = new Set()))
     @salvar="salvarAvaliacao"
     @remover="removerAvaliacao"
     @fechar="avaliando = false"
+  />
+
+  <ModalDublador
+    :aberto="Boolean(atorDublagem)"
+    :ator="atorDublagem"
+    :titulo="midia?.titulo ?? ''"
+    :atual="atorDublagem ? dubladorDe(atorDublagem) : null"
+    @salvar="salvarDublador"
+    @remover="salvarDublador(null)"
+    @fechar="atorDublagem = null"
   />
 </template>
 
@@ -1900,6 +1949,15 @@ h1 {
 .nome { display: block; min-width: 0; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; }
 .pessoa-episodios { flex: 0 0 auto; color: var(--muted); font-family: inherit; font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
 .personagem { display: block; margin-top: 3px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; line-height: 1.3; }
+.dublador { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; line-height: 1.3; }
+.dublador > span { color: var(--cream); font-weight: 700; }
+.dublador-link { text-decoration: underline; text-decoration-color: rgba(232, 184, 75, 0.5); text-underline-offset: 2px; }
+.dublador-link:hover { color: var(--gold); }
+.dublador-editar {
+  flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px;
+  border-radius: 50%; border: 1px solid rgba(244, 237, 224, 0.12); font-size: 14px; cursor: pointer;
+}
+.dublador-editar:hover { border-color: var(--gold); }
 .pessoa-seta {
   width: 17px;
   height: 17px;

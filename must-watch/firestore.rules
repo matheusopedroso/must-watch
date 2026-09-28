@@ -73,5 +73,14 @@ service cloud.firestore {
           && request.resource.data.oculto is bool);
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
+
+    // Dublador de cada ator, por obra. Leitura pública; só administradores editam.
+    match /dublagens/{midiaId} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.chave == midiaId
+        && request.resource.data.atores is map
+        && request.resource.data.atores.size() <= 200;
+    }
   }
 }
