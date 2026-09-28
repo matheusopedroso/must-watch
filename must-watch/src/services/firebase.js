@@ -717,7 +717,7 @@ export async function salvarDublagemFirebase(chave, ator, lista = [], anteriores
     }))
     .filter((d) => d.nome)
     .slice(0, 10)
-  // estúdio e temporadas só fazem sentido quando há mais de um dublador
+  // temporadas só fazem sentido quando há mais de um dublador
   if (limpa.length === 1) limpa[0].temporadas = []
 
   const batch = writeBatch(contexto.db)
@@ -791,4 +791,39 @@ export async function carregarDublagensDoDubladorFirebase(dubladorId) {
   return Object.values(obras)
     .filter((o) => o?.chave && o?.id)
     .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
+}
+
+/* ------------------------------------------------------------------
+ * Estúdios de dublagem — lista compartilhada: estudios/{slug} = { nome }
+ * O slug como id evita duplicados ("Dublavídeo" e "dublavideo" viram o mesmo).
+ * ------------------------------------------------------------------ */
+export const slugEstudio = (nome) => String(nome || '')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  .slice(0, 80)
+
+export async function carregarEstudiosFirebase() {
+  if (!firebaseConfigurado) return []
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return []
+
+  const { collection, getDocs } = contexto.firestore
+  const snapshot = await getDocs(collection(contexto.db, 'estudios'))
+  return snapshot.docs
+    .map((item) => ({ id: item.id, nome: String(item.data()?.nome || '') }))
+    .filter((e) => e.nome)
+}
+
+export async function salvarEstudioFirebase(nome) {
+  const limpo = String(nome || '').trim().replace(/\s+/g, ' ').slice(0, 120)
+  const id = slugEstudio(limpo)
+  if (!firebaseConfigurado || !id) return null
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+
+  const { doc, setDoc } = contexto.firestore
+  await setDoc(doc(contexto.db, 'estudios', id), { nome: limpo, criadoEm: Date.now() }, { merge: true })
+  return { id, nome: limpo }
 }

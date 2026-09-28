@@ -92,5 +92,14 @@ service cloud.firestore {
         && request.resource.data.get('obras', {}) is map
         && request.resource.data.get('obras', {}).size() <= 1000;
     }
+
+    // Estúdios de dublagem (lista compartilhada do seletor).
+    match /estudios/{estudioId} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0
+        && request.resource.data.nome.size() <= 120;
+    }
   }
 }

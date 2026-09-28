@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import ModalBase from '@/components/ModalBase.vue'
+import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { buscarAtores, imagem } from '@/services/tmdb'
 import { limparTemporadas } from '@/utils/temporadas'
 
@@ -72,7 +73,7 @@ function salvar() {
     id: d.id || null,
     nome: d.nome,
     foto: d.foto || null,
-    estudio: d.estudio.trim() || null,
+    estudio: (d.estudio || '').trim() || null,
     temporadas: mostrarTemporadas.value ? limparTemporadas(d.temporadas) : [],
   })))
 }
@@ -99,13 +100,7 @@ function salvar() {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         </div>
-        <input
-          v-model="d.estudio"
-          class="campo campo-estudio"
-          type="text"
-          maxlength="120"
-          placeholder="Estúdio de dublagem"
-        />
+        <SeletorEstudio v-model="d.estudio" />
         <div v-if="mostrarTemporadas" class="temporadas">
           <span class="temporadas-rotulo">Temporadas</span>
           <button
