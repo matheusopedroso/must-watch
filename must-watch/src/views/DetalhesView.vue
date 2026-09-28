@@ -1207,12 +1207,8 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 
 <style scoped>
 .detalhes-page {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
   min-height: 100vh;
   padding-bottom: 32px;
-  overflow-x: clip;
 }
 .barra-flutuante {
   position: sticky;
@@ -1272,8 +1268,6 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 }
 .hero {
   position: relative;
-  width: 100%;
-  max-width: 100%;
   min-height: 470px;
   padding: 102px 20px 52px;
   overflow: hidden;
@@ -1301,8 +1295,6 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 }
 .hero-inner {
   width: min(1040px, 100%);
-  max-width: 100%;
-  min-width: 0;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
@@ -1333,7 +1325,6 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 .poster-btn.left { left: 11px; }
 .poster-btn.right { right: 11px; }
 .hero-info {
-  min-width: 0;
   max-width: 720px;
   padding-bottom: 4px;
 }
@@ -1416,8 +1407,6 @@ h1 {
 }
 .conteudo {
   width: min(1040px, calc(100% - 32px));
-  max-width: calc(100% - 32px);
-  min-width: 0;
   margin: -4px auto 0;
 }
 .carregando { padding: 30px 10px; }
@@ -1455,14 +1444,8 @@ h1 {
   cursor: pointer;
 }
 .abas button.ativa { background: var(--gold); color: #231803; }
-.painel {
-  min-width: 0;
-  max-width: 100%;
-  animation: subir 0.25s ease both;
-}
+.painel { animation: subir 0.25s ease both; }
 .top-grid {
-  min-width: 0;
-  max-width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.65fr);
   gap: 28px;
@@ -1860,7 +1843,7 @@ h1 {
 }
 .elenco-secao { margin-top: 6px; }
 .elenco-cabecalho { margin-bottom: 16px; }
-.elenco-cabecalho h2 { margin: 4px 0 0; font-family: var(--display); font-size: 1.55rem; line-height: 1; }
+.elenco-cabecalho h2 { margin: 4px 0 0; font-family: var(--display); font-size: 1.55rem; line-height: 1.05; }
 .elenco { display: grid; gap: 10px; }
 .pessoa {
   display: flex;
@@ -1892,9 +1875,9 @@ h1 {
 }
 .pessoa-info { min-width: 0; flex: 1; }
 .pessoa-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
-.nome { display: block; min-width: 0; font-size: 13px; font-weight: 700; }
-.pessoa-episodios { flex: 0 0 auto; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
-.personagem { display: block; color: var(--muted); font-size: 11px; }
+.nome { display: block; min-width: 0; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; }
+.pessoa-episodios { flex: 0 0 auto; color: var(--muted); font-family: inherit; font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.personagem { display: block; margin-top: 3px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; line-height: 1.3; }
 .pessoa-seta {
   width: 17px;
   height: 17px;
@@ -2150,7 +2133,7 @@ body.modal-aberto { overflow: hidden; }
   .barra-flutuante { top: 9px; width: calc(100% - 16px); height: 54px; grid-template-columns: 38px minmax(0, 1fr) 38px; }
   .barra-btn { width: 38px; height: 38px; }
   .hero { padding-top: 86px; }
-  .conteudo { width: calc(100% - 24px); max-width: calc(100% - 24px); }
+  .conteudo { width: min(100% - 24px, 1040px); }
   .abas { top: 72px; }
   .acoes-secundarias .btn { flex: 1 1 auto; justify-content: center; }
   .avaliacoes-topo { align-items: flex-start; flex-direction: column; gap: 14px; }

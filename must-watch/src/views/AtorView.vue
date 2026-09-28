@@ -390,15 +390,15 @@ h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
 .filmografia-painel { animation: subir 0.25s ease both; }
 .filmografia-cabecalho { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 16px; }
-.section-kicker { margin-bottom: 12px; color: var(--muted); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
-.filmografia-cabecalho h2 { margin: 0; font-family: var(--display); font-size: 1.65rem; line-height: 1.05; }
+.section-kicker { margin-bottom: 8px; color: var(--muted); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
+.filmografia-cabecalho h2 { margin: 0; font-family: var(--display); font-size: 1.55rem; line-height: 1.05; }
 .filtros { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
 .lista-filmografia { display: flex; flex-direction: column; gap: 10px; }
 .item-filmografia {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   padding: 10px;
   border: 1px solid rgba(244,237,224,0.06);
   border-radius: 14px;
@@ -425,12 +425,12 @@ h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height
 .sem-poster { display: grid; place-items: center; color: var(--muted); font-size: 9px; text-align: center; }
 .item-info { min-width: 0; }
 .item-titulo-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; min-width: 0; }
-.item-info h3 { margin: 0 0 6px; font-family: var(--display); font-size: 1.12rem; line-height: 1.2; min-width: 0; }
-.item-episodios { flex: 0 0 auto; margin-left: auto; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
-.item-sub { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; }
+.item-info h3 { margin: 0 0 6px; font-family: var(--display); font-size: 1.08rem; line-height: 1.2; min-width: 0; }
+.item-episodios { flex: 0 0 auto; margin-left: auto; color: var(--muted); font-family: inherit; font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.item-sub { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; }
 .item-nota { color: var(--gold); font-weight: 700; }
-.item-genero { margin: 7px 0 0; color: var(--teal); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
-.item-sinopse { margin: 8px 0 0; color: rgba(246,239,221,0.68); font-size: 12px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.item-genero { margin: 7px 0 0; color: var(--teal); font-family: var(--ui); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.item-sinopse { margin: 8px 0 0; color: rgba(246,239,221,0.68); font-family: var(--ui); font-size: 12px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .item-seta { color: var(--muted); font-size: 28px; line-height: 1; padding: 0 4px; }
 
 .modal-biografia {
@@ -494,7 +494,6 @@ h1 { font-family: var(--display); font-size: clamp(2rem,5vw,4.2rem); line-height
   .item-poster, .sem-poster { width: 54px; height: 81px; }
   .item-info h3 { font-size: 1rem; }
   .item-titulo-linha { gap: 8px; }
-  .item-episodios { font-size: 9px; }
   .item-sinopse { display: none; }
   .item-seta { font-size: 24px; }
 }
