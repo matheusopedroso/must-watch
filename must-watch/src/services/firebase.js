@@ -897,19 +897,57 @@ export async function carregarDubladoresDoAtorFirebase(atorId) {
     .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
 }
 
-export async function carregarDublagensDoDubladorFirebase(dubladorId) {
-  if (!firebaseConfigurado || !dubladorId) return []
+export async function carregarPerfilEDublagensDoDubladorFirebase(dubladorId) {
+  if (!firebaseConfigurado || !dubladorId) return { obras: [], perfil: null }
 
   const contexto = await obterContextoFirestore()
-  if (!contexto) return []
+  if (!contexto) return { obras: [], perfil: null }
 
   const { doc, getDoc } = contexto.firestore
   const snapshot = await getDoc(doc(contexto.db, 'dubladores', String(dubladorId)))
-  const obras = snapshot.exists() ? snapshot.data()?.obras : null
-  if (!obras || typeof obras !== 'object') return []
-  return Object.values(obras)
-    .filter((o) => o?.chave && o?.id)
-    .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
+  if (!snapshot.exists()) return { obras: [], perfil: null }
+
+  const dados = snapshot.data() || {}
+  const obras = dados.obras && typeof dados.obras === 'object'
+    ? Object.values(dados.obras)
+      .filter((o) => o?.chave && o?.id)
+      .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
+    : []
+
+  const perfil = {
+    falecido: dados.falecido === true,
+    emAtividade: dados.emAtividade !== false,
+    urlApoio: typeof dados.urlApoio === 'string' ? dados.urlApoio : '',
+  }
+
+  return { obras, perfil }
+}
+
+export async function carregarDublagensDoDubladorFirebase(dubladorId) {
+  const resultado = await carregarPerfilEDublagensDoDubladorFirebase(dubladorId)
+  return resultado.obras
+}
+
+export async function salvarPerfilDubladorFirebase(dubladorId, perfil = {}) {
+  if (!firebaseConfigurado || !dubladorId) return false
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+
+  const { doc, setDoc } = contexto.firestore
+  const url = String(perfil.urlApoio || '').trim()
+  await setDoc(
+    doc(contexto.db, 'dubladores', String(dubladorId)),
+    {
+      id: Number(dubladorId),
+      falecido: perfil.falecido === true,
+      emAtividade: perfil.emAtividade !== false,
+      urlApoio: url || null,
+      perfilAtualizadoEm: Date.now(),
+    },
+    { merge: true },
+  )
+  return true
 }
 
 /* ------------------------------------------------------------------

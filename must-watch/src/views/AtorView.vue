@@ -4,9 +4,11 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
+import { useContaStore } from '@/stores/conta'
 import { detalhesAtor, imagem, resumoSerie } from '@/services/tmdb'
 import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
 import ModalBase from '@/components/ModalBase.vue'
+import ModalEditarDublador from '@/components/ModalEditarDublador.vue'
 import { useDublagensStore } from '@/stores/dublagens'
 import { rotuloTemporadas } from '@/utils/temporadas'
 
@@ -14,8 +16,15 @@ const route = useRoute()
 const router = useRouter()
 const ui = useUiStore()
 const config = useConfigStore()
+const conta = useContaStore()
 const dublagensStore = useDublagensStore()
 const dublagens = ref([])          // obras em que esta pessoa DUBLOU alguém
+const perfilDublador = ref(null)
+const editarDubladorAberto = ref(false)
+const salvandoPerfilDublador = ref(false)
+const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
+const ehDublador = computed(() => dublagens.value.length > 0 || Boolean(perfilDublador.value))
+const podeApoiarDublador = computed(() => Boolean(perfilDublador.value?.urlApoio) && !perfilDublador.value?.falecido)
 const dubladoresDoAtor = ref([])   // obras em que esta pessoa FOI dublada
 const abaPessoa = ref('trabalhos') // trabalhos | dubladores | dublados
 
@@ -188,10 +197,13 @@ watch(
       return
     }
     dublagens.value = []
+    perfilDublador.value = null
     dubladoresDoAtor.value = []
     abaPessoa.value = 'trabalhos'
-    dublagensStore.obrasDublada(valor).then((lista) => {
-      if (id.value === valor) dublagens.value = lista
+    dublagensStore.carregarDadosDublador(valor).then((resultado) => {
+      if (id.value !== valor) return
+      dublagens.value = resultado.obras || []
+      perfilDublador.value = resultado.perfil || null
     })
     dublagensStore.dubladoresDoAtor(valor).then((lista) => {
       if (id.value === valor) dubladoresDoAtor.value = lista
@@ -205,6 +217,24 @@ watch(
   },
   { immediate: true },
 )
+
+async function salvarPerfil(perfil = null) {
+  if (!ehAdmin.value || !pessoa.value || salvandoPerfilDublador.value) return
+  if (perfil) perfilDublador.value = { ...perfil }
+  salvandoPerfilDublador.value = true
+  try {
+    const ok = await dublagensStore.salvarPerfilDublador(pessoa.value.id, perfilDublador.value || {})
+    if (!ok) {
+      ui.avisar('Não foi possível salvar o perfil do dublador')
+      return
+    }
+    perfilDublador.value = { ...perfilDublador.value }
+    editarDubladorAberto.value = false
+    ui.avisar('Perfil do dublador atualizado')
+  } finally {
+    salvandoPerfilDublador.value = false
+  }
+}
 
 /* ── episódios da pessoa numa série (modal separado por temporada) ── */
 const modalEpisodios = ref(null) // { serieId, titulo, temporadas, personagem }
@@ -266,7 +296,7 @@ async function abrirEpisodios(obra) {
           </div>
 
           <div class="hero-info">
-            <span class="tipo-label">{{ dublagens.length ? 'Ator · Dublador' : 'Ator' }}</span>
+            <span class="tipo-label">{{ ehDublador ? 'Ator · Dublador' : 'Ator' }}</span>
             <h1>{{ pessoa.nome }}</h1>
 
             <p v-if="pessoa.biografia" class="biografia-hero">{{ pessoa.biografia }}</p>
@@ -287,15 +317,36 @@ async function abrirEpisodios(obra) {
               <span v-if="pessoa.localNascimento">{{ pessoa.localNascimento }}</span>
             </div>
 
-            <a
-              v-if="pessoa.imdb"
-              class="btn btn-ouro acao-imdb"
-              :href="`https://www.imdb.com/name/${pessoa.imdb}/`"
-              target="_blank"
-              rel="noopener"
-            >
-              Ver no IMDb
-            </a>
+            <div class="acoes-pessoa">
+              <a
+                v-if="pessoa.imdb"
+                class="btn btn-ouro acao-imdb"
+                :href="`https://www.imdb.com/name/${pessoa.imdb}/`"
+                target="_blank"
+                rel="noopener"
+              >
+                Ver no IMDb
+              </a>
+              <a
+                v-if="podeApoiarDublador"
+                class="btn acao-apoiar-dublador"
+                :href="perfilDublador.urlApoio"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Apoiar Dublador
+              </a>
+              <button
+                v-if="ehAdmin && ehDublador"
+                class="btn btn-contorno-claro acao-editar-dublador"
+                type="button"
+                aria-label="Editar dublador"
+                title="Editar dublador"
+                @click="editarDubladorAberto = true"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L8 18l-4 1 1-4Z" /></svg>
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -550,6 +601,14 @@ async function abrirEpisodios(obra) {
       </template>
     </ModalBase>
 
+    <ModalEditarDublador
+      :aberto="editarDubladorAberto"
+      :dublador="{ id: pessoa?.id, nome: pessoa?.nome, ...(perfilDublador || {}) }"
+      :salvando="salvandoPerfilDublador"
+      @fechar="editarDubladorAberto = false"
+      @salvar="salvarPerfil"
+    />
+
     <ModalEpisodiosPessoa
       :aberto="Boolean(modalEpisodios)"
       :serie-id="modalEpisodios?.serieId ?? null"
@@ -629,7 +688,37 @@ padding: 0; margin-bottom: 24px; border: 0; background: transparent; color: var(
 .biografia-ler-mais:hover { color: #f4d88c; text-decoration: underline; text-underline-offset: 3px; }
 .biografia-hero.indisponivel { color: var(--muted); margin-bottom: 16px; }
 .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; color: rgba(246,239,221,0.78); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-.acao-imdb { margin-top: 16px; }
+.acoes-pessoa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.acao-imdb, .acao-apoiar-dublador, .acao-editar-dublador { margin-top: 0; }
+.acao-apoiar-dublador {
+  background: var(--teal);
+  color: #fff;
+  border-color: var(--teal);
+}
+.acao-apoiar-dublador:hover {
+  background: var(--teal);
+  border-color: var(--teal);
+  filter: brightness(1.08);
+}
+.acao-editar-dublador {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.acao-editar-dublador svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.acao-editar-dublador, .acao-apoiar-dublador { min-height: 42px; }
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
 .filmografia-painel { animation: subir 0.25s ease both; }
 .filmografia-cabecalho { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 16px; }
@@ -752,6 +841,8 @@ border-radius: 8px;
   .poster-wrap { width: min(190px, 54vw); margin: 0 auto; }
   .poster { width: 100%; }
   .hero-info { text-align: left; }
+  .acoes-pessoa { align-items: stretch; }
+  .acoes-pessoa .btn { justify-content: center; }
   .filmografia-cabecalho { align-items: flex-start; flex-direction: column; }
   .filtros { justify-content: flex-start; }
 }

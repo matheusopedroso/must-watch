@@ -3,7 +3,8 @@ import { useLocalStorage } from '@vueuse/core'
 import { limparTemporadas } from '@/utils/temporadas'
 import {
   carregarDublagensFirebase,
-  carregarDublagensDoDubladorFirebase,
+  carregarPerfilEDublagensDoDubladorFirebase,
+  salvarPerfilDubladorFirebase,
   carregarDubladoresDoAtorFirebase,
   marcarAutoImportFirebase,
   salvarDublagensEmLoteFirebase,
@@ -86,6 +87,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   }
 
   const porDublador = {}
+  const perfilPorDublador = {}
   const porAtor = {}
 
   /*
@@ -134,15 +136,46 @@ export const useDublagensStore = defineStore('dublagens', () => {
   const definir = (chave, ator, lista, obra = {}) => definirLote(chave, [{ ator, lista }], obra)
 
   // Obras que uma pessoa dublou (cache em memória durante a sessão)
-  async function obrasDublada(dubladorId) {
-    if (!dubladorId) return []
-    if (porDublador[dubladorId]) return porDublador[dubladorId]
+  async function carregarDadosDublador(dubladorId) {
+    if (!dubladorId) return { obras: [], perfil: null }
+    if (porDublador[dubladorId] && perfilPorDublador[dubladorId]) {
+      return { obras: porDublador[dubladorId], perfil: perfilPorDublador[dubladorId] }
+    }
     try {
-      porDublador[dubladorId] = await carregarDublagensDoDubladorFirebase(dubladorId)
-      return porDublador[dubladorId]
+      const resultado = await carregarPerfilEDublagensDoDubladorFirebase(dubladorId)
+      porDublador[dubladorId] = resultado.obras
+      perfilPorDublador[dubladorId] = resultado.perfil
+      return resultado
     } catch (erro) {
-      console.warn('[Must Watch] Não foi possível carregar as dublagens da pessoa:', erro)
-      return []
+      console.warn('[Must Watch] Não foi possível carregar o perfil do dublador:', erro)
+      return { obras: porDublador[dubladorId] || [], perfil: perfilPorDublador[dubladorId] || null }
+    }
+  }
+
+  async function carregarPerfilDublador(dubladorId) {
+    const resultado = await carregarDadosDublador(dubladorId)
+    return resultado.perfil
+  }
+
+  async function obrasDublada(dubladorId) {
+    const resultado = await carregarDadosDublador(dubladorId)
+    return resultado.obras
+  }
+
+  async function salvarPerfilDublador(dubladorId, perfil) {
+    if (!dubladorId) return false
+    try {
+      const ok = await salvarPerfilDubladorFirebase(dubladorId, perfil)
+      if (!ok) return false
+      perfilPorDublador[dubladorId] = {
+        falecido: perfil.falecido === true,
+        emAtividade: perfil.emAtividade !== false,
+        urlApoio: String(perfil.urlApoio || '').trim(),
+      }
+      return true
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível salvar o perfil do dublador:', erro)
+      return false
     }
   }
 
@@ -162,6 +195,6 @@ export const useDublagensStore = defineStore('dublagens', () => {
   return {
     dados, carregar, fonteDe, dubladoresDe, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
-    definir, definirLote, obrasDublada, dubladoresDoAtor,
+    definir, definirLote, obrasDublada, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, dubladoresDoAtor,
   }
 })

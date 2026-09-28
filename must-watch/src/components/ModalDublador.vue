@@ -20,7 +20,6 @@ const texto = ref('')
 const resultados = ref([])
 const buscando = ref(false)
 const salvando = ref(false)
-const editandoIndex = ref(-1)
 
 const varios = computed(() => lista.value.length > 1)
 const mostrarTemporadas = computed(() => varios.value && props.temporadas.length > 1)
@@ -31,7 +30,6 @@ watch(() => props.aberto, (v) => {
   texto.value = ''
   resultados.value = []
   salvando.value = false
-  editandoIndex.value = -1
 })
 
 watchDebounced(texto, async (valor) => {
@@ -43,42 +41,10 @@ watchDebounced(texto, async (valor) => {
   buscando.value = false
 }, { debounce: 350 })
 
-const jaNaLista = (p, ignorarIndex = -1) => lista.value.some((d, i) => {
-  if (i === ignorarIndex) return false
-  return (p.id && d.id === p.id) || (!p.id && d.nome.toLowerCase() === p.nome.toLowerCase())
-})
-
-function iniciarEdicao(i) {
-  if (!lista.value[i]) return
-  editandoIndex.value = i
-  texto.value = ''
-  resultados.value = []
-}
-
-function cancelarEdicao() {
-  editandoIndex.value = -1
-  texto.value = ''
-  resultados.value = []
-}
-
-function substituir(pessoa) {
-  const i = editandoIndex.value
-  if (i < 0 || !pessoa?.nome || jaNaLista(pessoa, i)) return
-  const atual = lista.value[i]
-  lista.value[i] = {
-    ...atual,
-    id: pessoa.id || null,
-    nome: pessoa.nome,
-    foto: pessoa.foto || null,
-  }
-  cancelarEdicao()
-}
+const jaNaLista = (p) => lista.value.some((d) =>
+  (p.id && d.id === p.id) || (!p.id && d.nome.toLowerCase() === p.nome.toLowerCase()))
 
 function adicionar(pessoa) {
-  if (editandoIndex.value >= 0) {
-    substituir(pessoa)
-    return
-  }
   if (!pessoa?.nome || jaNaLista(pessoa) || lista.value.length >= 10) return
   lista.value.push({ id: pessoa.id || null, nome: pessoa.nome, foto: pessoa.foto || null, estudio: '', temporadas: [] })
   texto.value = ''
@@ -87,9 +53,7 @@ function adicionar(pessoa) {
 
 function adicionarManual() {
   const nome = texto.value.trim()
-  if (nome.length < 2) return
-  if (editandoIndex.value >= 0) substituir({ id: null, nome, foto: null })
-  else adicionar({ id: null, nome, foto: null })
+  if (nome.length >= 2) adicionar({ id: null, nome, foto: null })
 }
 
 function alternarTemporada(d, numero) {
@@ -99,15 +63,12 @@ function alternarTemporada(d, numero) {
 }
 
 function remover(i) {
-  if (editandoIndex.value === i) cancelarEdicao()
-  else if (editandoIndex.value > i) editandoIndex.value -= 1
   lista.value.splice(i, 1)
 }
 
 function salvar() {
   if (salvando.value) return
   salvando.value = true
-  editandoIndex.value = -1
   emit('salvar', lista.value.map((d) => ({
     id: d.id || null,
     nome: d.nome,
@@ -128,22 +89,13 @@ function salvar() {
     </p>
 
     <div v-if="lista.length" class="lista">
-      <div v-for="(d, i) in lista" :key="d.id || d.nome" class="item" :class="{ editando: editandoIndex === i }">
+      <div v-for="(d, i) in lista" :key="d.id || d.nome" class="item">
         <div class="item-linha">
           <img v-if="d.foto" :src="imagem(d.foto, 'm')" alt="" />
           <div v-else class="sem-foto">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
           </div>
           <span class="nome">{{ d.nome }}</span>
-          <button
-            class="editar"
-            type="button"
-            :aria-label="`Editar ${d.nome}`"
-            :title="`Editar ${d.nome}`"
-            @click="iniciarEdicao(i)"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /></svg>
-          </button>
           <button class="remover" type="button" aria-label="Remover" title="Remover" @click="remover(i)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
@@ -169,15 +121,10 @@ function salvar() {
       v-model="texto"
       class="campo"
       type="search"
-      :placeholder="editandoIndex >= 0 ? 'Buscar substituto no TMDB…' : (lista.length ? 'Adicionar outro dublador…' : 'Buscar dublador no TMDB…')"
+      :placeholder="lista.length ? 'Adicionar outro dublador…' : 'Buscar dublador no TMDB…'"
       maxlength="120"
       @keydown.enter.prevent="adicionarManual"
     />
-
-    <div v-if="editandoIndex >= 0" class="modo-edicao">
-      <span>Substituindo <b>{{ lista[editandoIndex]?.nome }}</b></span>
-      <button type="button" @click="cancelarEdicao">Cancelar</button>
-    </div>
 
     <p v-if="buscando" class="aviso">Buscando…</p>
 
@@ -187,7 +134,7 @@ function salvar() {
         :key="p.id"
         class="resultado"
         type="button"
-        :disabled="jaNaLista(p, editandoIndex)"
+        :disabled="jaNaLista(p)"
         @click="adicionar(p)"
       >
         <img v-if="p.foto" :src="imagem(p.foto, 'm')" alt="" loading="lazy" />
@@ -195,13 +142,12 @@ function salvar() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
         </div>
         <span class="nome">{{ p.nome }}</span>
-        <small v-if="jaNaLista(p, editandoIndex)">na lista</small>
+        <small v-if="jaNaLista(p)">na lista</small>
       </button>
     </div>
 
-
     <button v-if="texto.trim().length >= 2" class="manual" type="button" @click="adicionarManual">
-      {{ editandoIndex >= 0 ? `Não está no TMDB? Substituir por “${texto.trim()}”` : `Não está no TMDB? Adicionar “${texto.trim()}”` }}
+      Não está no TMDB? Adicionar “{{ texto.trim() }}”
     </button>
 
     <button class="salvar" type="button" :disabled="salvando" @click="salvar">
@@ -221,7 +167,6 @@ function salvar() {
   background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
 }
 .item { border-color: rgba(232, 184, 75, 0.36); }
-.item.editando { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(232, 184, 75, 0.18); }
 .item-linha, .resultado { display: flex; align-items: center; gap: 12px; width: 100%; }
 .resultado { cursor: pointer; }
 .resultado:hover:not(:disabled) { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); }
@@ -233,15 +178,11 @@ img, .sem-foto {
   background: var(--ink-2); display: grid; place-items: center;
 }
 svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.editar, .remover {
+.remover {
   display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 auto;
-  border-radius: 50%; background: none; cursor: pointer;
+  border-radius: 50%; border: 1px solid rgba(244, 237, 224, 0.12); background: none; cursor: pointer;
 }
-.editar { border: 1px solid rgba(232, 184, 75, 0.25); }
-.editar:hover, .editar:focus-visible { border-color: var(--gold); outline: none; }
-.editar:hover svg, .editar:focus-visible svg { stroke: var(--gold); }
-.remover { border: 1px solid rgba(244, 237, 224, 0.12); }
-.editar svg, .remover svg { width: 14px; height: 14px; }
+.remover svg { width: 14px; height: 14px; }
 .remover:hover { border-color: #d98a78; }
 .remover:hover svg { stroke: #d98a78; }
 .campo {
@@ -259,9 +200,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
 .chip-temporada.ativa { border-color: var(--gold); background: rgba(232, 184, 75, 0.14); color: var(--gold); }
 .campo-estudio { margin-top: 8px; padding: 10px 14px; font-size: 12px; }
 .aviso { font-size: 12px; color: var(--muted); margin: 0 8px 12px; }
-.modo-edicao { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 0; padding: 8px 12px; border: 1px solid rgba(232, 184, 75, 0.28); border-radius: 8px; color: var(--muted); font-size: 11px; }
-.modo-edicao b { color: var(--cream); }
-.modo-edicao button { border: 0; background: none; color: var(--gold); font: inherit; font-weight: 700; cursor: pointer; }
 .manual {
   display: block; width: 100%; margin-top: 12px; padding: 12px; border-radius: 999px;
   border: 1px dashed rgba(232, 184, 75, 0.5); background: none; color: var(--gold);
