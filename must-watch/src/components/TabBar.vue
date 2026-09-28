@@ -25,8 +25,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 <template>
   <header class="nav-flutuante">
     <RouterLink to="/" class="marca" aria-label="Must Watch — início">
-      <span class="marca-must">MUST</span>
-      <span class="marca-watch">WATCH</span>
+      <img src="/must-watch-logo.svg" alt="Must Watch" />
     </RouterLink>
 
     <nav class="links" aria-label="Navegação principal">
@@ -124,20 +123,16 @@ border-radius: 16px;
 .marca {
   justify-self: start;
   display: flex;
-  align-items: baseline;
-gap: 8px;
-  color: var(--cream);
+  align-items: center;
+  width: 112px;
+  line-height: 0;
   text-decoration: none;
-  line-height: 1;
 }
-.marca-must,
-.marca-watch {
-  font-family: var(--display);
-  font-weight: 800;
-  letter-spacing: 0.08em;
+.marca img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
-.marca-must { font-size: 16px; }
-.marca-watch { font-size: 12px; color: var(--gold); }
 .links {
   display: flex;
   align-items: center;
@@ -233,11 +228,7 @@ gap: 8px;
   }
 
   .marca {
-gap: 4px;
-  }
-
-  .marca-watch {
-    display: none;
+    width: 104px;
   }
 
   .perfil {
@@ -343,8 +334,8 @@ top: 8px;
     min-height: 54px;
   }
 
-  .marca-must {
-font-size: 12px;
+  .marca {
+    width: 96px;
   }
 
   .mobile-tabbar {

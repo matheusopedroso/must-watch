@@ -35,11 +35,9 @@ export default defineConfig(({ command }) => {
         theme_color: '#14100A',
         lang: 'pt-BR',
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          // O ícone "maskable" apontava para um arquivo que não existe na pasta public
-          // (icon-maskable.png). Um ícone quebrado no manifesto pode impedir o
-          // Chrome de oferecer a instalação.
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
     }),
