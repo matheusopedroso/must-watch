@@ -29,8 +29,8 @@ defineProps({
 <style scoped>
 .grade {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-gap: 16px 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 16px;
 padding: 0 16px;
   max-width: 1072px;
 margin: 0 auto;
