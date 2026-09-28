@@ -177,11 +177,10 @@ export function normalizar(item, tipoForcado) {
     nota: item.vote_average ? Number(item.vote_average.toFixed(1)) : null,
     votos: item.vote_count ?? 0,
     popularidade: item.popularity ?? 0,
+    adulto: item.adult === true,
     sinopse: item.overview || '',
     generos: (item.genres || []).map((g) => g.name),
     generoIds: item.genre_ids || (item.genres || []).map((g) => g.id),
-    paisesOrigem: item.origin_country || [],
-    idiomaOriginal: item.original_language || null,
   }
 }
 
@@ -629,66 +628,6 @@ export async function detalhesEpisodio(serieId, temporada, episodio) {
 
   detalhesEpisodioCache.set(chave, resultado)
   return resultado
-}
-
-const idsPalavrasChaveCache = new Map()
-
-const normalizarTextoKeyword = (valor) => String(valor || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
-
-async function idKeywordExato(nome) {
-  const chave = normalizarTextoKeyword(nome)
-  if (!chave) return null
-  if (idsPalavrasChaveCache.has(chave)) return idsPalavrasChaveCache.get(chave)
-  try {
-    const d = await tmdb('search/keyword', { query: nome })
-    const encontrado = (d.results || []).find((item) => normalizarTextoKeyword(item.name) === chave)
-    const id = encontrado?.id ? Number(encontrado.id) : null
-    idsPalavrasChaveCache.set(chave, id)
-    return id
-  } catch {
-    idsPalavrasChaveCache.set(chave, null)
-    return null
-  }
-}
-
-export async function filtrosTvBrasil(formato) {
-  if (formato === 'minisserie') return { with_type: '2' }
-  if (formato === 'serie') {
-    const ids = await Promise.all(['telenovela', 'soap opera', 'korean drama', 'japanese drama', 'chinese drama', 'dorama'].map(idKeywordExato))
-    return { with_type: '4', without_keywords: ids.filter(Boolean).join('|') }
-  }
-
-  if (formato === 'novela') {
-    const ids = await Promise.all(['telenovela', 'soap opera'].map(idKeywordExato))
-    return {
-      with_type: '4',
-      with_keywords: ids.filter(Boolean).join('|'),
-    }
-  }
-
-  if (formato === 'dorama') {
-    // O TMDB não mantém uma keyword única e consistente para "dorama".
-    // Em vez de depender dessas keywords (que podem retornar 0 resultados),
-    // usamos os sinais estruturais disponíveis no Discover: idioma original
-    // + gênero Drama. Isso cobre K-dramas, J-dramas e C-dramas, sem incluir animações.
-    return {
-      with_type: '4',
-      with_genres: '18',
-      with_original_language: 'ko|ja|zh',
-      without_genres: '16',
-    }
-  }
-
-  if (formato === 'anime') {
-    // Anime fica como uma categoria própria: animação japonesa para TV.
-    return {
-      with_type: '4',
-      with_genres: '16',
-      with_origin_country: 'JP',
-    }
-  }
-
-  return {}
 }
 
 export async function descobrir(tipo, params = {}) {

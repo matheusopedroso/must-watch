@@ -64,6 +64,8 @@ export const useConfigStore = defineStore('config', () => {
     { mergeDefaults: true },
   )
   const uidAssociado = useLocalStorage('mustwatch:config-uid', '')
+  // Conteúdo adulto permanece oculto por padrão e só é liberado por escolha explícita.
+  const mostrarConteudoAdulto = useLocalStorage('mustwatch:conteudo-adulto', false)
 
   let firebaseUid = null
   let firebaseInicializado = false
@@ -165,6 +167,7 @@ export const useConfigStore = defineStore('config', () => {
   return {
     agenda,
     filtros,
+    mostrarConteudoAdulto,
     definirGeneroDoDia,
     restaurarAgenda,
     inicializarFirebase,

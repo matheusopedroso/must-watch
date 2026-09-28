@@ -2,25 +2,32 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
+import { useConfigStore } from '@/stores/config'
 import { detalhesAtor, imagem, resumoSerie } from '@/services/tmdb'
 import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
 
 const route = useRoute()
 const router = useRouter()
 const ui = useUiStore()
+const config = useConfigStore()
 const pessoa = ref(null)
 const erro = ref(false)
 const filtro = ref('todos')
 const quantidadeVisivel = ref(12)
 const biografiaAberta = ref(false)
+const adultosRevelados = ref(new Set())
 
 const id = computed(() => Number(route.params.id))
-const filmes = computed(() => pessoa.value?.obras?.filter((m) => m.tipo === 'filme') || [])
-const series = computed(() => pessoa.value?.obras?.filter((m) => m.tipo === 'serie') || [])
+const obrasVisiveis = computed(() => {
+  const obras = pessoa.value?.obras || []
+  return config.mostrarConteudoAdulto ? obras : obras.filter((obra) => !obra.adulto)
+})
+const filmes = computed(() => obrasVisiveis.value.filter((m) => m.tipo === 'filme'))
+const series = computed(() => obrasVisiveis.value.filter((m) => m.tipo === 'serie'))
 const obrasFiltradas = computed(() => {
   if (filtro.value === 'filme') return filmes.value
   if (filtro.value === 'serie') return series.value
-  return pessoa.value?.obras || []
+  return obrasVisiveis.value
 })
 const obrasCarregadas = computed(() => obrasFiltradas.value.slice(0, quantidadeVisivel.value))
 const podeCarregarMais = computed(() => quantidadeVisivel.value < obrasFiltradas.value.length)
@@ -61,6 +68,22 @@ async function compartilhar() {
   } catch {
     /* cancelamento do compartilhamento não é erro da tela */
   }
+}
+
+function revelarAdulto(chave) {
+  const novos = new Set(adultosRevelados.value)
+  novos.add(String(chave))
+  adultosRevelados.value = novos
+}
+
+function ocultarAdulto(chave) {
+  const novos = new Set(adultosRevelados.value)
+  novos.delete(String(chave))
+  adultosRevelados.value = novos
+}
+
+function adultoRevelado(chave) {
+  return adultosRevelados.value.has(String(chave))
 }
 
 function carregarMais() {
@@ -222,6 +245,11 @@ async function abrirEpisodios(obra) {
             </div>
           </div>
 
+          <div v-if="!config.mostrarConteudoAdulto && pessoa.obras?.some((obra) => obra.adulto)" class="aviso-conteudo-adulto">
+            <span>Conteúdo adulto ocultado</span>
+            <button type="button" class="link-conteudo-adulto" @click="config.mostrarConteudoAdulto = true">Permitir em Ajustes</button>
+          </div>
+
           <div v-if="obrasCarregadas.length" class="lista-filmografia">
             <article
               v-for="obra in obrasCarregadas"
@@ -233,14 +261,31 @@ async function abrirEpisodios(obra) {
               @keydown.enter.prevent="ui.abrirDetalhes(obra)"
               @keydown.space.prevent="ui.abrirDetalhes(obra)"
             >
-              <img
-                v-if="obra.poster"
-                class="item-poster"
-                :src="imagem(obra.poster, 'm')"
-                :alt="`Pôster de ${obra.titulo}`"
-                loading="lazy"
-              />
-              <div v-else class="item-poster sem-poster">sem pôster</div>
+              <div
+                class="item-poster-wrap"
+                :class="{ 'item-poster-adulto-wrap': obra.adulto }"
+                @mouseleave="obra.adulto && ocultarAdulto(obra.chave)"
+              >
+                <img
+                  v-if="obra.poster"
+                  class="item-poster"
+                  :class="{ 'poster-adulto': obra.adulto && !adultoRevelado(obra.chave) }"
+                  :src="imagem(obra.poster, 'm')"
+                  :alt="`Pôster de ${obra.titulo}`"
+                  loading="lazy"
+                />
+                <div v-else class="item-poster sem-poster" :class="{ 'poster-adulto': obra.adulto && !adultoRevelado(obra.chave) }">sem pôster</div>
+                <button
+                  v-if="obra.adulto"
+                  class="adult-eye"
+                  type="button"
+                  :aria-label="adultoRevelado(obra.chave) ? 'Ocultar conteúdo explícito' : 'Mostrar conteúdo explícito'"
+                  :title="adultoRevelado(obra.chave) ? 'Ocultar conteúdo explícito' : 'Mostrar conteúdo explícito'"
+                  @click.stop="adultoRevelado(obra.chave) ? ocultarAdulto(obra.chave) : revelarAdulto(obra.chave)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>
+                </button>
+              </div>
 
               <div class="item-info">
                 <div class="item-titulo-linha">
@@ -413,6 +458,7 @@ border-radius: 16px;
   transform: translateY(-1px);
   outline: none;
 }
+.item-poster-wrap { position: relative; width: 64px; height: 96px; flex: 0 0 auto; }
 .item-poster, .sem-poster {
   width: 64px;
   height: 96px;
@@ -423,6 +469,15 @@ border-radius: 8px;
   box-shadow: 0 8px 20px rgba(0,0,0,0.25);
 }
 .sem-poster { display: grid; place-items: center; color: var(--muted); font-size: 12px; text-align: center; }
+.poster-adulto { filter: blur(8px); }
+.item-poster-wrap .adult-eye {
+  position: absolute; z-index: 2; top: 8px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center;
+  border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; background: rgba(10,8,5,0.72); color: var(--cream);
+  opacity: 0; pointer-events: none; cursor: pointer; transition: opacity 160ms ease, transform 160ms ease;
+}
+.item-poster-wrap:hover .adult-eye, .item-poster-wrap .adult-eye:focus-visible { opacity: 1; pointer-events: auto; }
+.item-poster-wrap .adult-eye:hover { transform: scale(1.04); background: rgba(10,8,5,0.9); }
+.item-poster-wrap .adult-eye svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .item-info { min-width: 0; }
 .item-titulo-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-width: 0; }
 .item-info h3 { margin: 0 0 8px; font-family: var(--display); font-size: 16px; line-height: 1.2; min-width: 0; }
@@ -466,7 +521,33 @@ border-radius: 8px;
 .carregando .linha:not(.destaque) { width: min(440px, 70vw); }
 .carregando .linha.curta { width: min(260px, 48vw); }
 @keyframes subir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.aviso-conteudo-adulto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgba(244, 237, 224, 0.04);
+  color: var(--muted);
+  font-size: 12px;
+}
+.link-conteudo-adulto {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--gold);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link-conteudo-adulto:hover { color: var(--cream); }
+
 @media (max-width: 760px) {
+  .item-poster-wrap .adult-eye { opacity: 1; pointer-events: auto; }
   .barra-flutuante { margin-bottom: -72px; }
   .hero { min-height: auto; padding: 96px 16px 32px; }
   .hero-inner { grid-template-columns: 1fr; gap: 16px; align-items: center; }

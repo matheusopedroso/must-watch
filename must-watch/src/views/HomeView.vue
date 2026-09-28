@@ -6,7 +6,7 @@ import ModalStreamings from '@/components/ModalStreamings.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
 import ModalFiltros from '@/components/ModalFiltros.vue'
 import { useSessaoStore, FILTROS_CONTEUDO, TV_SUBTIPOS_BR } from '@/stores/sessao'
-import { useConfigStore } from '@/stores/config'
+import { useConfigStore, CATALOGO_GENEROS } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
 import { temChave } from '@/services/tmdb'
@@ -19,6 +19,18 @@ const conta = useContaStore()
 const streamingsAberto = ref(false)
 const filtrosAberto = ref(false)
 const destaque = ref(null)
+
+const GENEROS_FILMES_RAPIDOS = [28, 12, 35, 18, 27, 10749]
+const generosFilmes = GENEROS_FILMES_RAPIDOS
+  .map((id) => CATALOGO_GENEROS.find((g) => g.id === id))
+  .filter(Boolean)
+
+function selecionarGeneroFilme(id) {
+  sessao.aplicarExtras({
+    ...sessao.filtrosExtras,
+    generos: id == null ? [] : [id],
+  })
+}
 
 const filtrosAtivos = computed(() => {
   const extras = sessao.extrasAtivos
@@ -100,6 +112,30 @@ function decidir() {
         @click="sessao.tvSubtipo = subtipo.id"
       >
         {{ subtipo.rotulo }}
+      </button>
+    </nav>
+
+    <nav v-if="sessao.tipoConteudo === 'filme'" class="subtipos-filmes" aria-label="Gêneros de filmes">
+      <button
+        class="subtipo"
+        :class="{ ativo: sessao.filtrosExtras.generos.length === 0 }"
+        :aria-pressed="sessao.filtrosExtras.generos.length === 0"
+        @click="selecionarGeneroFilme(null)"
+      >
+        Todos
+      </button>
+      <button
+        v-for="genero in generosFilmes"
+        :key="genero.id"
+        class="subtipo"
+        :class="{ ativo: sessao.filtrosExtras.generos.length === 1 && sessao.filtrosExtras.generos[0] === genero.id }"
+        :aria-pressed="sessao.filtrosExtras.generos.length === 1 && sessao.filtrosExtras.generos[0] === genero.id"
+        @click="selecionarGeneroFilme(genero.id)"
+      >
+        {{ genero.nome }}
+      </button>
+      <button class="subtipo subtipo-mais" type="button" @click="filtrosAberto = true">
+        Mais gêneros
       </button>
     </nav>
 
@@ -195,7 +231,8 @@ font-size: 12px;
   background: var(--gold);
   color: #231803;
 }
-.subtipos-tv {
+.subtipos-tv,
+.subtipos-filmes {
   display: flex;
   gap: 8px;
   width: 100%;
@@ -204,7 +241,8 @@ font-size: 12px;
   overflow-x: auto;
   scrollbar-width: none;
 }
-.subtipos-tv::-webkit-scrollbar { display: none; }
+.subtipos-tv::-webkit-scrollbar,
+.subtipos-filmes::-webkit-scrollbar { display: none; }
 .subtipo {
   flex: 0 0 auto;
   padding: 8px 16px;
@@ -219,6 +257,13 @@ font-size: 12px;
 .subtipo.ativo {
   background: rgba(232, 184, 75, 0.12);
   color: var(--gold);
+}
+.subtipo-mais {
+  border: 1px solid rgba(244, 237, 224, 0.12);
+  color: var(--cream);
+}
+.subtipo-mais:hover {
+  border-color: rgba(232, 184, 75, 0.5);
 }
 .acoes {
   display: flex;

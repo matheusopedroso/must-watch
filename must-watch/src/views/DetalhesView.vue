@@ -15,6 +15,7 @@ import { useHistoricoStore } from '@/stores/historico'
 import { useSessaoStore } from '@/stores/sessao'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
+import { useConfigStore } from '@/stores/config'
 
 const route = useRoute()
 const router = useRouter()
@@ -24,6 +25,8 @@ const historico = useHistoricoStore()
 const sessao = useSessaoStore()
 const avaliacoes = useAvaliacoesStore()
 const conta = useContaStore()
+const config = useConfigStore()
+const conteudoAdultoRevelado = ref(false)
 
 const midia = ref(null)
 const erro = ref(false)
@@ -118,6 +121,7 @@ watch(
     }
 
     aba.value = 'detalhes'
+    conteudoAdultoRevelado.value = false
     erro.value = false
     temporadaSelecionada.value = null
     episodios.value = []
@@ -150,6 +154,16 @@ watch(
 )
 
 const carregando = computed(() => !midia.value?.completo && !erro.value)
+const ehConteudoAdulto = computed(() => midia.value?.adulto === true)
+
+function revelarConteudoAdulto() {
+  if (!ehConteudoAdulto.value || !config.mostrarConteudoAdulto) return
+  conteudoAdultoRevelado.value = true
+}
+
+function ocultarConteudoAdulto() {
+  conteudoAdultoRevelado.value = false
+}
 const nota = computed(() => {
   const m = midia.value
   if (!m) return null
@@ -616,18 +630,36 @@ watch(chave, () => (creditosAbertos.value = new Set()))
         class="hero"
         :style="midia.fundo ? { '--backdrop': `url(${imagem(midia.fundo)})` } : undefined"
       >
-        <div class="hero-backdrop" aria-hidden="true"></div>
+        <div class="hero-backdrop" :class="{ 'hero-backdrop-adulto': ehConteudoAdulto && !conteudoAdultoRevelado }" aria-hidden="true"></div>
         <div class="hero-overlay" aria-hidden="true"></div>
 
         <div class="hero-inner">
-          <div class="poster-wrap">
+          <div
+            class="poster-wrap"
+            :class="{ 'poster-adulto-wrap': ehConteudoAdulto && config.mostrarConteudoAdulto }"
+            @mouseleave="ocultarConteudoAdulto"
+          >
             <img
               v-if="midia.poster"
               class="poster"
+              :class="{ 'poster-adulto': ehConteudoAdulto && !conteudoAdultoRevelado }"
               :src="imagem(midia.poster)"
               :alt="`Pôster de ${midia.titulo}`"
             />
-            <div v-else class="poster vazio">sem pôster</div>
+            <div v-else class="poster vazio" :class="{ 'poster-adulto': ehConteudoAdulto && !conteudoAdultoRevelado }">sem pôster</div>
+            <button
+              v-if="ehConteudoAdulto && config.mostrarConteudoAdulto"
+              class="adult-eye"
+              type="button"
+              :aria-label="conteudoAdultoRevelado ? 'Ocultar conteúdo explícito' : 'Mostrar conteúdo explícito'"
+              :title="conteudoAdultoRevelado ? 'Ocultar conteúdo explícito' : 'Mostrar conteúdo explícito'"
+              @click.stop="conteudoAdultoRevelado = !conteudoAdultoRevelado"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                <circle cx="12" cy="12" r="2.5" />
+              </svg>
+            </button>
             <BotaoLista :midia="midia" grande class="poster-btn left" />
             <BotaoQueroVer :midia="midia" grande class="poster-btn right" />
           </div>
@@ -1305,6 +1337,30 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 .poster-wrap {
   position: relative;
 }
+.poster-adulto { filter: blur(8px); }
+.poster-adulto-wrap { cursor: default; }
+.adult-eye {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 50%;
+  background: rgba(10, 8, 5, 0.72);
+  color: var(--cream);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease, background 160ms ease;
+  cursor: pointer;
+}
+.poster-adulto-wrap:hover .adult-eye, .adult-eye:focus-visible { opacity: 1; pointer-events: auto; }
+.adult-eye:hover { background: rgba(10, 8, 5, 0.9); transform: scale(1.04); }
+.adult-eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hero-backdrop-adulto { filter: blur(18px) saturate(0.72); }
 .poster {
   display: block;
   width: 220px;
@@ -2098,6 +2154,7 @@ h1 {
 body.modal-aberto { overflow: hidden; }
 
 @media (max-width: 760px) {
+  .poster-adulto-wrap .adult-eye { opacity: 1; pointer-events: auto; }
   .barra-flutuante { margin-bottom: -72px; }
   .hero { min-height: auto; padding: 98px 16px 34px; }
   .hero-inner { grid-template-columns: 1fr; gap: 20px; align-items: center; }
