@@ -32,6 +32,140 @@ const tmdbEmVoo = new Map()
 let tmdbAtivos = 0
 const tmdbFila = []
 
+// Cache em duas camadas: memória (mais rápido) + localStorage (sobrevive ao
+// reload). O cache é aplicado na camada genérica para também cobrir endpoints
+// que ainda não possuem um cache específico.
+const TMDB_CACHE_PREFIXO = 'mustwatch:tmdb-cache:v1:'
+const TMDB_CACHE_INDEX = 'mustwatch:tmdb-cache:v1:index'
+const TMDB_CACHE_MAX_ENTRADAS = 32
+const TMDB_CACHE_MAX_BYTES = 1_500_000
+const tmdbCacheMemoria = new Map()
+
+function hashCache(chave) {
+  let hash = 2166136261
+  for (let i = 0; i < chave.length; i += 1) {
+    hash ^= chave.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+  return (hash >>> 0).toString(36)
+}
+
+function ttlCacheTmdb(url) {
+  const pathname = new URL(url).pathname
+
+  if (/\/search\//.test(pathname)) return 10 * 60_000
+  if (/\/trending\//.test(pathname)) return 60 * 60_000
+  if (/\/discover\//.test(pathname)) return 30 * 60_000
+  if (/\/genre\//.test(pathname)) return 7 * 24 * 60 * 60_000
+  if (/\/watch\/providers/.test(pathname)) return 24 * 60 * 60_000
+  if (/\/season\//.test(pathname) || /\/episode\//.test(pathname)) return 12 * 60 * 60_000
+  if (/\/(movie|tv)\//.test(pathname)) return 12 * 60 * 60_000
+  if (/\/person\//.test(pathname)) return 24 * 60 * 60_000
+
+  return 30 * 60_000
+}
+
+function lerCacheIndex() {
+  if (typeof localStorage === 'undefined') return []
+  try {
+    const valor = JSON.parse(localStorage.getItem(TMDB_CACHE_INDEX) || '[]')
+    return Array.isArray(valor) ? valor : []
+  } catch {
+    return []
+  }
+}
+
+function salvarCacheIndex(index) {
+  if (typeof localStorage === 'undefined') return
+  try {
+    localStorage.setItem(TMDB_CACHE_INDEX, JSON.stringify(index))
+  } catch {
+    /* quota/privacidade: o cache de memória continua funcionando */
+  }
+}
+
+function lerCachePersistente(chave, agora = Date.now()) {
+  if (typeof localStorage === 'undefined') return null
+  const id = hashCache(chave)
+  try {
+    const bruto = localStorage.getItem(TMDB_CACHE_PREFIXO + id)
+    if (!bruto) return null
+    const entrada = JSON.parse(bruto)
+    if (!entrada?.expiraEm || entrada.expiraEm <= agora) {
+      localStorage.removeItem(TMDB_CACHE_PREFIXO + id)
+      salvarCacheIndex(lerCacheIndex().filter((item) => item.id !== id))
+      return null
+    }
+    return entrada.dados
+  } catch {
+    return null
+  }
+}
+
+function salvarCachePersistente(chave, dados, ttl) {
+  if (typeof localStorage === 'undefined' || !dados || !ttl) return
+  const id = hashCache(chave)
+  const agora = Date.now()
+  const bruto = JSON.stringify({
+    salvoEm: agora,
+    expiraEm: agora + ttl,
+    dados,
+  })
+  if (bruto.length > TMDB_CACHE_MAX_BYTES) return
+
+  try {
+    localStorage.setItem(TMDB_CACHE_PREFIXO + id, bruto)
+    let index = lerCacheIndex().filter((item) => item.id !== id && item.expiraEm > agora)
+    index.push({ id, tamanho: bruto.length, usadoEm: agora, expiraEm: agora + ttl })
+
+    index.sort((a, b) => a.usadoEm - b.usadoEm)
+    let total = index.reduce((soma, item) => soma + Number(item.tamanho || 0), 0)
+    while (index.length > TMDB_CACHE_MAX_ENTRADAS || total > TMDB_CACHE_MAX_BYTES) {
+      const removido = index.shift()
+      if (!removido) break
+      total -= Number(removido.tamanho || 0)
+      localStorage.removeItem(TMDB_CACHE_PREFIXO + removido.id)
+    }
+    salvarCacheIndex(index)
+  } catch {
+    // Se o localStorage estiver cheio, libera entradas antigas e segue sem
+    // comprometer a chamada ao TMDB.
+    try {
+      const index = lerCacheIndex().sort((a, b) => a.usadoEm - b.usadoEm)
+      const removidos = index.splice(0, Math.max(1, Math.ceil(index.length / 4)))
+      removidos.forEach((item) => localStorage.removeItem(TMDB_CACHE_PREFIXO + item.id))
+      salvarCacheIndex(index)
+    } catch {
+      /* cache persistente é opcional */
+    }
+  }
+}
+
+function lerCacheTmdb(chave) {
+  const agora = Date.now()
+  const memoria = tmdbCacheMemoria.get(chave)
+  if (memoria) {
+    if (memoria.expiraEm > agora) return memoria.dados
+    tmdbCacheMemoria.delete(chave)
+  }
+
+  const persistente = lerCachePersistente(chave, agora)
+  if (persistente) {
+    const ttl = ttlCacheTmdb(chave)
+    tmdbCacheMemoria.set(chave, { dados: persistente, expiraEm: agora + ttl })
+    return persistente
+  }
+
+  return null
+}
+
+function guardarCacheTmdb(chave, dados) {
+  const ttl = ttlCacheTmdb(chave)
+  const expiraEm = Date.now() + ttl
+  tmdbCacheMemoria.set(chave, { dados, expiraEm })
+  salvarCachePersistente(chave, dados, ttl)
+}
+
 const dormir = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 async function comLimiteDeConcorrencia(fn) {
@@ -90,6 +224,10 @@ export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
   }
 
   const chave = url.toString()
+
+  const cacheado = lerCacheTmdb(chave)
+  if (cacheado) return cacheado
+
   const existente = tmdbEmVoo.get(chave)
   if (existente) return existente
 
@@ -106,7 +244,11 @@ export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
           headers: { Accept: 'application/json' },
         })
 
-        if (resposta.ok) return await resposta.json()
+        if (resposta.ok) {
+          const dados = await resposta.json()
+          guardarCacheTmdb(chave, dados)
+          return dados
+        }
 
         ultimoErro = erroHttp(resposta.status, chave)
         if (!deveTentarNovamente(resposta.status) || tentativa === TMDB_MAX_TENTATIVAS) {

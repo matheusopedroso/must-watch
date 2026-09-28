@@ -209,13 +209,41 @@ export const useHistoricoStore = defineStore('historico', () => {
         const uid = await garantirUsuarioFirebase()
         if (!uid) return
 
-        await recarregarFirebase()
+        // Guarda o estado local antes da mesclagem para sincronizar apenas o
+        // que realmente mudou. Regravar todo o histórico em cada abertura do
+        // app gera uma escrita Firestore por item sem necessidade.
+        const localHistorico = itens.value.map((item) => ({ ...item }))
+        const localEpisodios = { ...episodiosVistos.value }
+        const remoto = await carregarDadosFirebase(uid)
+        itens.value = mesclarHistorico(localHistorico, remoto.historico)
+        episodiosVistos.value = mesclarEpisodios(localEpisodios, remoto.episodiosVistos)
 
-        // Migra o que já estava no localStorage e garante que o estado mesclado
-        // fique persistido no Firestore para este usuário.
+        const remotoPorChave = new Map(
+          (remoto.historico || []).filter((item) => item?.chave).map((item) => [item.chave, item]),
+        )
+        const historicoParaSincronizar = localHistorico.filter((item) => {
+          if (!item?.chave) return false
+          const remotoItem = remotoPorChave.get(item.chave)
+          if (!remotoItem) return true
+
+          return (
+            Number(item.atualizadoEm || 0) > Number(remotoItem.atualizadoEm || 0) ||
+            Number(item.quando || 0) > Number(remotoItem.quando || 0) ||
+            Number(item.ultimaAssistidaEm || 0) > Number(remotoItem.ultimaAssistidaEm || 0) ||
+            (item.notaUsuario ?? null) !== (remotoItem.notaUsuario ?? null) ||
+            (item.poster || null) !== (remotoItem.poster || null) ||
+            (item.fundo || null) !== (remotoItem.fundo || null)
+          )
+        })
+
+        const episodiosParaSincronizar = Object.entries(localEpisodios).filter(([chave, quando]) => {
+          const remotoQuando = Number(remoto.episodiosVistos?.[chave] || 0)
+          return Number(quando || 0) > remotoQuando
+        })
+
         await Promise.all([
-          ...itens.value.map((item) => salvarHistoricoFirebase(uid, item)),
-          ...Object.entries(episodiosVistos.value).map(([chave, quando]) =>
+          ...historicoParaSincronizar.map((item) => salvarHistoricoFirebase(uid, item)),
+          ...episodiosParaSincronizar.map(([chave, quando]) =>
             salvarEpisodioFirebase(uid, chave, quando),
           ),
         ])
