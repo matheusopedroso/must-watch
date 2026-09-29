@@ -4,6 +4,7 @@ import { watchDebounced } from '@vueuse/core'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { buscarAtores, imagem } from '@/services/tmdb'
+import { buscarPessoasLocaisFirebase } from '@/services/firebase'
 import { limparTemporadas } from '@/utils/temporadas'
 
 const props = defineProps({
@@ -39,25 +40,32 @@ watchDebounced(texto, async (valor) => {
   const busca = valor.trim()
   if (busca.length < 3) { resultados.value = []; return }
   buscando.value = true
-  const achados = await buscarAtores(busca)
-  if (texto.value.trim() === busca) resultados.value = achados
+  const [achadosTmdb, achadosLocais] = await Promise.all([
+    buscarAtores(busca),
+    buscarPessoasLocaisFirebase(busca, 8),
+  ])
+  if (texto.value.trim() === busca) {
+    resultados.value = [...achadosTmdb, ...achadosLocais]
+  }
   buscando.value = false
 }, { debounce: 350 })
 
 // ao trocar, a própria pessoa que está sendo substituída não conta como "na lista"
 const jaNaLista = (p) => lista.value.some((d, i) => i !== trocando.value && (
-  (p.id && d.id === p.id) || (!p.id && d.nome.toLowerCase() === p.nome.toLowerCase())))
+  (p.local && d.local === p.local) ||
+  (!p.local && p.id && d.id === p.id) ||
+  (!p.local && !p.id && d.nome.toLowerCase() === p.nome.toLowerCase())))
 
 function adicionar(pessoa) {
   if (!pessoa?.nome || jaNaLista(pessoa)) return
   if (trocando.value !== null) {
     // troca a pessoa, mantendo estúdio e temporadas já preenchidos
     const atual = lista.value[trocando.value]
-    lista.value[trocando.value] = { ...atual, id: pessoa.id || null, nome: pessoa.nome, foto: pessoa.foto || null }
+    lista.value[trocando.value] = { ...atual, id: pessoa.id || null, local: pessoa.local || null, nome: pessoa.nome, foto: pessoa.foto || null }
     trocando.value = null
   } else {
     if (lista.value.length >= 10) return
-    lista.value.push({ id: pessoa.id || null, nome: pessoa.nome, foto: pessoa.foto || null, estudio: '', temporadas: [] })
+    lista.value.push({ id: pessoa.id || null, local: pessoa.local || null, nome: pessoa.nome, foto: pessoa.foto || null, estudio: '', temporadas: [] })
   }
   texto.value = ''
   resultados.value = []
@@ -168,7 +176,7 @@ function salvar() {
       v-model="texto"
       class="campo"
       type="search"
-      :placeholder="trocando !== null ? 'Buscar a pessoa certa no TMDB…' : lista.length ? 'Adicionar outro dublador…' : 'Buscar dublador no TMDB…'"
+      :placeholder="trocando !== null ? 'Buscar a pessoa certa…' : lista.length ? 'Adicionar outro dublador…' : 'Buscar dublador…'"
       maxlength="120"
       @keydown.enter.prevent="adicionarManual"
     />
@@ -178,7 +186,7 @@ function salvar() {
     <div v-if="resultados.length" class="resultados">
       <button
         v-for="p in resultados"
-        :key="p.id"
+        :key="p.local || `tmdb-${p.id}`"
         class="resultado"
         type="button"
         :disabled="jaNaLista(p)"
@@ -190,7 +198,7 @@ function salvar() {
         </div>
         <span class="nome">
           {{ p.nome }}
-          <small class="origem">TMDB #{{ p.id }}</small>
+          <small class="origem">{{ p.local ? 'pessoa do app · sem TMDB' : `TMDB #${p.id}` }}</small>
         </span>
         <small v-if="jaNaLista(p)">na lista</small>
       </button>
