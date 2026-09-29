@@ -84,14 +84,30 @@ watchDebounced(texto, async (valor) => {
 }, { debounce: 400 })
 
 
+function identidadePessoa(p) {
+  if (!p) return null
+  if (p.local) return String(p.local)
+  if (p.id !== null && p.id !== undefined && p.id !== '') return `tmdb:${Number(p.id)}`
+  return null
+}
+
+function identidadeOrigem() {
+  if (props.origem?.local) return String(props.origem.local)
+  if (props.origem?.id !== null && props.origem?.id !== undefined && props.origem?.id !== '') {
+    return `tmdb:${Number(props.origem.id)}`
+  }
+  return null
+}
+
 function escolher(p) {
-  if (Number(p.id) === Number(props.origem?.id)) {
+  if (identidadePessoa(p) && identidadePessoa(p) === identidadeOrigem()) {
     erro.value = 'Escolha uma pessoa diferente desta página.'
     return
   }
   destino.value = p
   resultados.value = []
   texto.value = ''
+  erro.value = ''
 }
 
 function escolherLocal() {
@@ -145,7 +161,10 @@ function confirmar() {
   <ModalBase :aberto="aberto" :camada="260" rotulo="Transferir dublagens" @fechar="emit('fechar')">
     <h2 class="titulo-modal">Transferir dublagens</h2>
     <p class="descricao">
-      Passa as dublagens de <b>{{ origem?.nome }}</b> <small>#{{ origem?.id }}</small> para outra pessoa.
+      Passa as dublagens de <b>{{ origem?.nome }}</b>
+      <small v-if="origem?.id">#{{ origem.id }}</small>
+      <small v-else>pessoa do app</small>
+      para outra pessoa.
       Estúdio e temporadas são mantidos.
     </p>
 

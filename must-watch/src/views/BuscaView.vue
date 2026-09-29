@@ -248,7 +248,9 @@ async function selecionarDiretor(diretor) {
 }
 
 function selecionarAtor(ator) {
-  router.push({ name: 'ator', params: { id: ator.id } })
+  const pessoaId = ator?.local || ator?.id
+  if (!pessoaId) return
+  router.push({ name: 'ator', params: { id: String(pessoaId) } })
 }
 
 async function selecionarTermo(termo) {
@@ -352,7 +354,7 @@ onBeforeUnmount(() => {
       <div class="entidades-lista">
         <button
           v-for="ator in atores"
-          :key="ator.id"
+          :key="ator.local || `tmdb-${ator.id}`"
           class="entidade"
           type="button"
           @click="selecionarAtor(ator)"

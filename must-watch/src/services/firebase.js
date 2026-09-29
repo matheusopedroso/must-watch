@@ -902,7 +902,7 @@ export async function carregarDubladoresDoAtorFirebase(atorId) {
   const obras = snapshot.exists() ? snapshot.data()?.obras : null
   if (!obras || typeof obras !== 'object') return []
   return Object.values(obras)
-    .filter((o) => o?.chave && o?.id && Array.isArray(o.lista) && o.lista.length)
+    .filter((o) => o?.chave && Array.isArray(o.lista) && o.lista.length)
     .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
 }
 
