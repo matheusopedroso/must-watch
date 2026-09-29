@@ -32,6 +32,7 @@ const router = createRouter({
       component: () => import('@/views/ListaDetalheView.vue'),
       props: true,
     },
+    { path: '/admin/dublagens', name: 'importacao-lote', meta: { title: 'Importar dublagens — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/ImportacaoLoteView.vue') },
     { path: '/ajustes', name: 'ajustes', meta: { title: 'Ajustes — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/AjustesView.vue') },
     {
       path: '/titulo/:tipo/:id',

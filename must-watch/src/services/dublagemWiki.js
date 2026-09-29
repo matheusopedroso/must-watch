@@ -100,6 +100,34 @@ export async function obterWikitexto(titulo) {
   return { titulo: tituloFinal, url: urlDaPagina(tituloFinal), wikitexto: String(resultado.wikitexto || '') }
 }
 
+/*
+ * Páginas de uma categoria da wiki (ex.: "Filmes", "Séries"), 50 por vez.
+ * Devolve { titulos, continuar } — passe "continuar" para pegar o próximo bloco;
+ * quando vier null, a categoria acabou.
+ */
+export async function listarPaginasDaCategoria(categoria, continuar = null) {
+  const params = {
+    action: 'query',
+    list: 'categorymembers',
+    cmtitle: `Categoria:${String(categoria).replace(/^Categoria:/i, '')}`,
+    cmlimit: '50',
+    cmnamespace: '0',
+    cmtype: 'page',
+  }
+  if (continuar) params.cmcontinue = continuar
+  const resultado = await comReserva(
+    async () => {
+      const dados = await chamarApiJsonp(params)
+      return {
+        titulos: (dados?.query?.categorymembers || []).map((p) => String(p.title)),
+        continuar: dados?.continue?.cmcontinue || null,
+      }
+    },
+    () => chamarFuncao({ acao: 'categoria', categoria, continuar }),
+  )
+  return { titulos: resultado.titulos || [], continuar: resultado.continuar || null }
+}
+
 /* ------------------------------------------------------------------
  * Leitura do wikitexto
  * ------------------------------------------------------------------ */

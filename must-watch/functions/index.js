@@ -717,5 +717,20 @@ exports.dublagemWiki = onCall({ ...REGION_OPTIONS, timeoutSeconds: 30 }, async (
     }
   }
 
+  if (acao === 'categoria') {
+    const categoria = String(request.data?.categoria || '').trim().replace(/^Categoria:/i, '').slice(0, 200)
+    if (!categoria) throw new HttpsError('invalid-argument', 'Informe a categoria.')
+    const params = {
+      action: 'query', list: 'categorymembers', cmtitle: `Categoria:${categoria}`,
+      cmlimit: '50', cmnamespace: '0', cmtype: 'page',
+    }
+    if (request.data?.continuar) params.cmcontinue = String(request.data.continuar).slice(0, 300)
+    const dados = await consultarDublagemWiki(params)
+    return {
+      titulos: (dados?.query?.categorymembers || []).map((p) => String(p.title)),
+      continuar: dados?.continue?.cmcontinue || null,
+    }
+  }
+
   throw new HttpsError('invalid-argument', 'Ação desconhecida.')
 })

@@ -5,8 +5,12 @@ import TraktIntegracao from '@/components/TraktIntegracao.vue'
 import ContaGoogle from '@/components/ContaGoogle.vue'
 import InstalarApp from '@/components/InstalarApp.vue'
 import { useConfigStore } from '@/stores/config'
+import { useContaStore } from '@/stores/conta'
+import { computed } from 'vue'
 
 const config = useConfigStore()
+const conta = useContaStore()
+const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 const confirmarConteudoAdulto = ref(false)
 
 function solicitarConteudoAdulto() {
@@ -57,6 +61,26 @@ function confirmarPermissaoConteudoAdulto() {
           <button class="btn btn-contorno-claro" type="button" @click="solicitarConteudoAdulto">
             {{ config.mostrarConteudoAdulto ? 'Ocultar conteúdo adulto' : 'Permitir conteúdo adulto' }}
           </button>
+        </div>
+      </div>
+    </section>
+
+    <section v-if="ehAdmin" class="aj-grupo">
+      <h2 class="aj-grupo-titulo">Administração</h2>
+      <div class="aj-card">
+        <div class="aj-topo">
+          <div class="aj-icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </div>
+          <div class="aj-textos">
+            <div class="aj-titulo-linha">
+              <h3 class="aj-titulo">Importar dublagens em lote</h3>
+            </div>
+            <p class="aj-desc">Percorre uma categoria da Dublagem Wiki e importa as dublagens de todos os títulos, com pausa e retomada.</p>
+          </div>
+        </div>
+        <div class="aj-acoes">
+          <RouterLink class="btn btn-contorno-claro" :to="{ name: 'importacao-lote' }">Abrir</RouterLink>
         </div>
       </div>
     </section>
