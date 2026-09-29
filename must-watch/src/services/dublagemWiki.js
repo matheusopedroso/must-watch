@@ -128,6 +128,23 @@ export async function listarPaginasDaCategoria(categoria, continuar = null) {
   return { titulos: resultado.titulos || [], continuar: resultado.continuar || null }
 }
 
+/*
+ * Endereço direto de um arquivo de imagem da wiki ("Foto.jpg" -> https://static.wikia…).
+ */
+export async function urlDaImagemWiki(arquivo) {
+  const nome = String(arquivo || '').replace(/^(Arquivo|File|Imagem|Image):/i, '').trim()
+  if (!nome) return null
+  const resultado = await comReserva(
+    async () => {
+      const dados = await chamarApiJsonp({ action: 'query', titles: `File:${nome}`, prop: 'imageinfo', iiprop: 'url' })
+      const pagina = Object.values(dados?.query?.pages || {})[0]
+      return { url: pagina?.imageinfo?.[0]?.url || null }
+    },
+    () => chamarFuncao({ acao: 'imagem', arquivo: nome }),
+  )
+  return resultado.url || null
+}
+
 /* ------------------------------------------------------------------
  * Leitura do wikitexto
  * ------------------------------------------------------------------ */
@@ -500,4 +517,111 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
 
   const estudios = [...new Set(estudiosInfobox.map((e) => e.nome))]
   return { estudios, linhas: [...porAtor.values()], adicionais }
+}
+
+
+/* ------------------------------------------------------------------
+ * Perfil de dublador (página de pessoa na wiki, "Infobox de dublador")
+ * ------------------------------------------------------------------ */
+const MESES = {
+  janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6,
+  julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12,
+}
+
+// "9 de maio de 1930" -> "1930-05-09" (só datas completas; só o ano não serve para o campo de data)
+export function lerDataPorExtenso(texto) {
+  const limpo = normalizarNome(limparMarcacao(texto || '')) // sem acentos, minúsculo
+  const m = limpo.match(/(\d{1,2})\s*(?:o\s+)?de\s+([a-z]+)\s+de\s+(\d{4})/)
+  if (m && MESES[m[2]]) {
+    return `${m[3]}-${String(MESES[m[2]]).padStart(2, '0')}-${String(Number(m[1])).padStart(2, '0')}`
+  }
+  const iso = String(texto || '').match(/\b(\d{4})-(\d{2})-(\d{2})\b/)
+  if (iso) return iso[0]
+  const barra = String(texto || '').match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/)
+  if (barra) return `${barra[3]}-${barra[2].padStart(2, '0')}-${barra[1].padStart(2, '0')}`
+  return ''
+}
+
+// Parágrafo de abertura (depois do infobox e antes da primeira seção/predefinição de bloco)
+function lerAbertura(wiki) {
+  let texto = wiki
+  // tira o infobox do começo (conta as chaves para achar o fim dele)
+  const inicio = texto.indexOf('{{Infobox')
+  if (inicio !== -1) {
+    let prof = 0
+    for (let i = inicio; i < texto.length - 1; i++) {
+      const par = texto.slice(i, i + 2)
+      if (par === '{{') { prof++; i++ } else if (par === '}}') {
+        prof--; i++
+        if (prof === 0) { texto = texto.slice(i + 1); break }
+      }
+    }
+  }
+  // parágrafos de abertura (até 3), até a primeira seção ou bloco (lista de trabalhos, tabela…)
+  const paragrafos = []
+  let atual = []
+  for (const linha of texto.split('\n')) {
+    const l = linha.trim()
+    if (/^(==|\{\{|\{\||\[\[(Arquivo|File|Categoria):)/i.test(l)) {
+      if (paragrafos.length || atual.length) break
+      continue
+    }
+    if (!l) {
+      if (atual.length) { paragrafos.push(atual.join(' ')); atual = [] }
+      if (paragrafos.length >= 3) break
+      continue
+    }
+    atual.push(l)
+  }
+  if (atual.length && paragrafos.length < 3) paragrafos.push(atual.join(' '))
+  return paragrafos
+    .map((p) => limparMarcacao(p.replace(/\[\[:?wikipedia:[^|\]]*\|([^\]]*)\]\]/gi, '$1')).replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n\n')
+}
+
+/*
+ * Lê a página de um dublador. Devolve só o que encontrou:
+ *   { nome, arquivoFoto, nascimento, localNascimento, falecimento, situacao, biografia }
+ */
+export function lerPerfilDubladorWiki(texto) {
+  const wiki = String(texto || '')
+  if (!/\{\{\s*Infobox de dublador/i.test(wiki)) return null
+  const campo = (nome) => limparMarcacao(campoInfobox(wiki, nome)).split('\n')[0].trim()
+  const status = normalizarNome(campo('status'))
+  const falecimento = lerDataPorExtenso(campoInfobox(wiki, 'morte'))
+  let situacao = null
+  if (falecimento || status.includes('falecid')) situacao = 'falecido'
+  else if (status.includes('aposentad') || status.includes('inativ')) situacao = 'aposentado'
+  else if (status.includes('ativ')) situacao = 'ativo'
+  return {
+    nome: campo('nome') || null,
+    arquivoFoto: String(campoInfobox(wiki, 'imagem') || '').replace(/\|.*$/, '').trim() || null,
+    nascimento: lerDataPorExtenso(campoInfobox(wiki, 'nascimento')) || null,
+    localNascimento: campo('lugar_nascimento') || null,
+    falecimento: falecimento || null,
+    situacao,
+    biografia: lerAbertura(wiki).slice(0, 5000) || null,
+  }
+}
+
+/*
+ * Procura a página do dublador pelo nome e lê o perfil (com o link direto da foto).
+ * Prefere a página cujo título bate com o nome; aceita só páginas com "Infobox de dublador".
+ */
+export async function buscarPerfilDubladorWiki(nome) {
+  const alvo = normalizarNome(nome)
+  const paginas = await buscarPaginasWiki(nome)
+  const ordenadas = [
+    ...paginas.filter((p) => normalizarNome(p.titulo.replace(/\s*\([^)]*\)\s*$/, '')) === alvo),
+    ...paginas.filter((p) => normalizarNome(p.titulo.replace(/\s*\([^)]*\)\s*$/, '')) !== alvo),
+  ].slice(0, 2)
+  for (const pagina of ordenadas) {
+    const { titulo, url, wikitexto } = await obterWikitexto(pagina.titulo)
+    const perfil = lerPerfilDubladorWiki(wikitexto)
+    if (!perfil) continue
+    const foto = perfil.arquivoFoto ? await urlDaImagemWiki(perfil.arquivoFoto).catch(() => null) : null
+    return { ...perfil, foto, pagina: { titulo, url } }
+  }
+  return null
 }

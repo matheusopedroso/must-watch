@@ -717,6 +717,14 @@ exports.dublagemWiki = onCall({ ...REGION_OPTIONS, timeoutSeconds: 30 }, async (
     }
   }
 
+  if (acao === 'imagem') {
+    const arquivo = String(request.data?.arquivo || '').trim().replace(/^(Arquivo|File):/i, '').slice(0, 300)
+    if (!arquivo) throw new HttpsError('invalid-argument', 'Informe o arquivo.')
+    const dados = await consultarDublagemWiki({ action: 'query', titles: `File:${arquivo}`, prop: 'imageinfo', iiprop: 'url' })
+    const pagina = Object.values(dados?.query?.pages || {})[0]
+    return { url: pagina?.imageinfo?.[0]?.url || null }
+  }
+
   if (acao === 'categoria') {
     const categoria = String(request.data?.categoria || '').trim().replace(/^Categoria:/i, '').slice(0, 200)
     if (!categoria) throw new HttpsError('invalid-argument', 'Informe a categoria.')
