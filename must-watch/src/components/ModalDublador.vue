@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
@@ -20,6 +20,8 @@ const texto = ref('')
 const resultados = ref([])
 const buscando = ref(false)
 const salvando = ref(false)
+const trocando = ref(null)   // índice do dublador que está sendo substituído
+const campoBusca = ref(null)
 
 const varios = computed(() => lista.value.length > 1)
 const mostrarTemporadas = computed(() => varios.value && props.temporadas.length > 1)
@@ -30,6 +32,7 @@ watch(() => props.aberto, (v) => {
   texto.value = ''
   resultados.value = []
   salvando.value = false
+  trocando.value = null
 })
 
 watchDebounced(texto, async (valor) => {
@@ -41,12 +44,36 @@ watchDebounced(texto, async (valor) => {
   buscando.value = false
 }, { debounce: 350 })
 
-const jaNaLista = (p) => lista.value.some((d) =>
-  (p.id && d.id === p.id) || (!p.id && d.nome.toLowerCase() === p.nome.toLowerCase()))
+// ao trocar, a própria pessoa que está sendo substituída não conta como "na lista"
+const jaNaLista = (p) => lista.value.some((d, i) => i !== trocando.value && (
+  (p.id && d.id === p.id) || (!p.id && d.nome.toLowerCase() === p.nome.toLowerCase())))
 
 function adicionar(pessoa) {
-  if (!pessoa?.nome || jaNaLista(pessoa) || lista.value.length >= 10) return
-  lista.value.push({ id: pessoa.id || null, nome: pessoa.nome, foto: pessoa.foto || null, estudio: '', temporadas: [] })
+  if (!pessoa?.nome || jaNaLista(pessoa)) return
+  if (trocando.value !== null) {
+    // troca a pessoa, mantendo estúdio e temporadas já preenchidos
+    const atual = lista.value[trocando.value]
+    lista.value[trocando.value] = { ...atual, id: pessoa.id || null, nome: pessoa.nome, foto: pessoa.foto || null }
+    trocando.value = null
+  } else {
+    if (lista.value.length >= 10) return
+    lista.value.push({ id: pessoa.id || null, nome: pessoa.nome, foto: pessoa.foto || null, estudio: '', temporadas: [] })
+  }
+  texto.value = ''
+  resultados.value = []
+}
+
+// Troca a pessoa de um dublador já cadastrado (ex.: a importação pegou o homônimo errado)
+async function iniciarTroca(i) {
+  trocando.value = i
+  texto.value = lista.value[i]?.nome || ''
+  await nextTick()
+  campoBusca.value?.focus()
+  campoBusca.value?.select()
+}
+
+function cancelarTroca() {
+  trocando.value = null
   texto.value = ''
   resultados.value = []
 }
@@ -63,6 +90,8 @@ function alternarTemporada(d, numero) {
 }
 
 function remover(i) {
+  if (trocando.value === i) cancelarTroca()
+  else if (trocando.value !== null && trocando.value > i) trocando.value--
   lista.value.splice(i, 1)
 }
 
@@ -89,13 +118,25 @@ function salvar() {
     </p>
 
     <div v-if="lista.length" class="lista">
-      <div v-for="(d, i) in lista" :key="d.id || d.nome" class="item">
+      <div v-for="(d, i) in lista" :key="i" class="item" :class="{ trocando: trocando === i }">
         <div class="item-linha">
           <img v-if="d.foto" :src="imagem(d.foto, 'm')" alt="" />
           <div v-else class="sem-foto">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
           </div>
-          <span class="nome">{{ d.nome }}</span>
+          <span class="nome">
+            {{ d.nome }}
+            <small class="origem">{{ d.id ? `TMDB #${d.id}` : 'cadastro manual' }}</small>
+          </span>
+          <button
+            class="remover trocar"
+            type="button"
+            aria-label="Trocar pessoa"
+            title="Trocar pessoa (mantém estúdio e temporadas)"
+            @click="trocando === i ? cancelarTroca() : iniciarTroca(i)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg>
+          </button>
           <button class="remover" type="button" aria-label="Remover" title="Remover" @click="remover(i)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
@@ -117,11 +158,17 @@ function salvar() {
     </div>
     <p v-else class="aviso">Nenhum dublador cadastrado.</p>
 
+    <div v-if="trocando !== null" class="aviso-troca">
+      <span>Trocando <b>{{ lista[trocando]?.nome }}</b>: escolha a pessoa certa abaixo.</span>
+      <button type="button" @click="cancelarTroca">Cancelar</button>
+    </div>
+
     <input
+      ref="campoBusca"
       v-model="texto"
       class="campo"
       type="search"
-      :placeholder="lista.length ? 'Adicionar outro dublador…' : 'Buscar dublador no TMDB…'"
+      :placeholder="trocando !== null ? 'Buscar a pessoa certa no TMDB…' : lista.length ? 'Adicionar outro dublador…' : 'Buscar dublador no TMDB…'"
       maxlength="120"
       @keydown.enter.prevent="adicionarManual"
     />
@@ -141,13 +188,16 @@ function salvar() {
         <div v-else class="sem-foto">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
         </div>
-        <span class="nome">{{ p.nome }}</span>
+        <span class="nome">
+          {{ p.nome }}
+          <small class="origem">TMDB #{{ p.id }}</small>
+        </span>
         <small v-if="jaNaLista(p)">na lista</small>
       </button>
     </div>
 
     <button v-if="texto.trim().length >= 2" class="manual" type="button" @click="adicionarManual">
-      Não está no TMDB? Adicionar “{{ texto.trim() }}”
+      Não está no TMDB? {{ trocando !== null ? 'Usar' : 'Adicionar' }} “{{ texto.trim() }}”
     </button>
 
     <button class="salvar" type="button" :disabled="salvando" @click="salvar">
@@ -211,4 +261,21 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
 }
 .salvar:disabled { opacity: 0.6; cursor: default; }
+.item.trocando { border-color: var(--gold); background: rgba(232, 184, 75, 0.08); }
+.origem { display: block; margin-top: 2px; color: var(--muted); font-size: 10.5px; font-weight: 400; }
+.trocar { margin-right: 6px; }
+.trocar:hover { border-color: var(--gold); }
+.trocar:hover svg { stroke: var(--gold); }
+.item.trocando .trocar { border-color: var(--gold); }
+.item.trocando .trocar svg { stroke: var(--gold); }
+.aviso-troca {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;
+  padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(232, 184, 75, 0.4);
+  background: rgba(232, 184, 75, 0.06); color: var(--gold); font-size: 12px;
+}
+.aviso-troca b { color: var(--cream); }
+.aviso-troca button {
+  flex: 0 0 auto; border: 0; background: none; color: var(--muted); font: inherit; font-size: 11.5px;
+  text-decoration: underline; cursor: pointer;
+}
 </style>

@@ -1,0 +1,1115 @@
+/*
+  Toda comunicação com o TMDB (e o OMDb) fica aqui.
+  As telas nunca recebem os dados crus da API: tudo passa por normalizar(),
+  que devolve o MESMO formato para filmes e séries.
+*/
+import { TIPOS, chaveDe } from '@/utils/midia'
+
+const TMDB_KEY = import.meta.env.VITE_TMDB_KEY
+const OMDB_KEY = import.meta.env.VITE_OMDB_KEY
+const BASE = 'https://api.themoviedb.org/3'
+
+const TAMANHOS = {
+  p: 'https://image.tmdb.org/t/p/w92',   // avatares, logos e miniaturas
+  s: 'https://image.tmdb.org/t/p/w154',  // imagens pequenas
+  m: 'https://image.tmdb.org/t/p/w185',  // capas compactas e elenco
+  c: 'https://image.tmdb.org/t/p/w342',  // cartões de mídia (4 colunas / 2 no mobile)
+  g: 'https://image.tmdb.org/t/p/w500',  // pôsteres de detalhe
+  h: 'https://image.tmdb.org/t/p/w1280', // hero/backdrop
+}
+
+export const imagem = (caminho, tamanho = 'g') => {
+  if (!caminho) return null
+  const base = TAMANHOS[tamanho] || TAMANHOS.g
+  return base + caminho
+}
+
+// Backdrops ocupam uma área muito maior que os pôsteres. Mantemos uma versão
+// específica para evitar enviar um w500 esticado no hero.
+export const imagemFundo = (caminho) => imagem(caminho, 'h')
+
+export const temChave = () => Boolean(TMDB_KEY)
+
+/*
+  Camada resiliente para toda chamada ao TMDB.
+  - timeout para não deixar requests pendurados
+  - retry com backoff exponencial para falhas de rede, 429 e 5xx
+  - deduplicação de requests simultâneas idênticas
+  - Retry-After respeitado quando o TMDB informa o intervalo
+*/
+const TMDB_TIMEOUT_MS = 12_000
+const TMDB_MAX_TENTATIVAS = 3
+const TMDB_CONCORRENCIA_MAX = 4
+
+// Cache em duas camadas: memória (mais rápido) + localStorage (sobrevive ao F5).
+// A chave inclui URL completa, portanto idioma, parâmetros e endpoint diferentes
+// nunca compartilham uma resposta incorretamente.
+const TMDB_CACHE_PREFIX = 'mustwatch:tmdb-cache:v1:'
+const TMDB_CACHE_MAX_ENTRADAS = 80
+const TMDB_CACHE_MAX_BYTES = 350_000
+const TMDB_CACHE_PADRAO_MS = 10 * 60 * 1000
+const TMDB_CACHE_TTL = {
+  detalhes: 30 * 60 * 1000,
+  episodio: 30 * 60 * 1000,
+  temporada: 30 * 60 * 1000,
+  pessoa: 60 * 60 * 1000,
+  discover: 10 * 60 * 1000,
+  trending: 15 * 60 * 1000,
+  busca: 2 * 60 * 1000,
+}
+const tmdbCacheMemoria = new Map()
+const tmdbEmVoo = new Map()
+let tmdbAtivos = 0
+const tmdbFila = []
+
+function ttlDoCache(caminho) {
+  const valor = String(caminho || '').toLowerCase()
+  if (/\/(season|seasons)\//.test(valor)) return TMDB_CACHE_TTL.temporada
+  if (/\/(episode|episodes)\//.test(valor)) return TMDB_CACHE_TTL.episodio
+  if (/^(movie|tv)\/\d+$/.test(valor)) return TMDB_CACHE_TTL.detalhes
+  if (valor.startsWith('person/')) return TMDB_CACHE_TTL.pessoa
+  if (valor.startsWith('discover/')) return TMDB_CACHE_TTL.discover
+  if (valor.startsWith('trending/')) return TMDB_CACHE_TTL.trending
+  if (valor.startsWith('search/')) return TMDB_CACHE_TTL.busca
+  return TMDB_CACHE_PADRAO_MS
+}
+
+function localStorageDisponivel() {
+  try {
+    return typeof window !== 'undefined' && !!window.localStorage
+  } catch {
+    return false
+  }
+}
+
+function cacheMemoriaDefinir(chave, valor, expiraEm) {
+  tmdbCacheMemoria.delete(chave)
+  tmdbCacheMemoria.set(chave, { valor, expiraEm })
+
+  while (tmdbCacheMemoria.size > TMDB_CACHE_MAX_ENTRADAS) {
+    tmdbCacheMemoria.delete(tmdbCacheMemoria.keys().next().value)
+  }
+}
+
+function cacheMemoriaLer(chave) {
+  const entrada = tmdbCacheMemoria.get(chave)
+  if (!entrada) return null
+  if (entrada.expiraEm <= Date.now()) {
+    tmdbCacheMemoria.delete(chave)
+    return null
+  }
+  // LRU simples: uma leitura recente sobe a entrada para o fim.
+  tmdbCacheMemoria.delete(chave)
+  tmdbCacheMemoria.set(chave, entrada)
+  return entrada.valor
+}
+
+function cacheLocalLer(chave) {
+  if (!localStorageDisponivel()) return null
+  try {
+    const bruto = localStorage.getItem(TMDB_CACHE_PREFIX + chave)
+    if (!bruto) return null
+    const entrada = JSON.parse(bruto)
+    if (!entrada || entrada.expiraEm <= Date.now()) {
+      localStorage.removeItem(TMDB_CACHE_PREFIX + chave)
+      return null
+    }
+    cacheMemoriaDefinir(chave, entrada.valor, entrada.expiraEm)
+    return entrada.valor
+  } catch {
+    return null
+  }
+}
+
+function cacheLocalSalvar(chave, valor, ttl) {
+  if (!localStorageDisponivel()) return
+  try {
+    const expiraEm = Date.now() + ttl
+    const bruto = JSON.stringify({ expiraEm, valor })
+    if (bruto.length > TMDB_CACHE_MAX_BYTES) return
+
+    localStorage.setItem(TMDB_CACHE_PREFIX + chave, bruto)
+
+    // Limita a quantidade de entradas persistidas sem apagar dados de outros
+    // recursos do aplicativo.
+    const entradas = []
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i)
+      if (!key?.startsWith(TMDB_CACHE_PREFIX)) continue
+      try {
+        const item = JSON.parse(localStorage.getItem(key))
+        entradas.push({ key, expiraEm: Number(item?.expiraEm) || 0 })
+      } catch {
+        entradas.push({ key, expiraEm: 0 })
+      }
+    }
+
+    entradas.sort((a, b) => a.expiraEm - b.expiraEm)
+    while (entradas.length > TMDB_CACHE_MAX_ENTRADAS) {
+      const removida = entradas.shift()
+      if (removida?.key) localStorage.removeItem(removida.key)
+    }
+  } catch {
+    // Quota cheia, modo privado ou storage indisponível: cache em memória continua.
+  }
+}
+
+/* Esquece tudo o que foi guardado de uma pessoa (para buscar de novo no TMDB) */
+export function esquecerPessoaTMDB(pessoaId) {
+  const id = Number(pessoaId)
+  if (!id) return
+  detalhesPessoaCache.delete(id)
+  const daPessoa = new RegExp(`/person/${id}(?:[/?]|$)`)
+  for (const chave of [...tmdbCacheMemoria.keys()]) {
+    if (daPessoa.test(chave)) tmdbCacheMemoria.delete(chave)
+  }
+  if (!localStorageDisponivel()) return
+  try {
+    const remover = []
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i)
+      if (key?.startsWith(TMDB_CACHE_PREFIX) && daPessoa.test(key)) remover.push(key)
+    }
+    remover.forEach((key) => localStorage.removeItem(key))
+  } catch {
+    /* ignora indisponibilidade do storage */
+  }
+}
+
+/*
+ * Esquece o que foi guardado de alguns títulos ("filme:603", "serie:1399"):
+ * elenco, episódios e convidados voltam a ser buscados no TMDB.
+ * Usado depois de corrigir uma pessoa, para a foto nova aparecer nos cartões do elenco.
+ */
+export function esquecerObrasTMDB(chaves = []) {
+  const alvos = [...new Set(chaves)]
+    .map((c) => String(c).split(':'))
+    .filter(([tipo, id]) => TIPOS[tipo] && Number(id))
+    .map(([tipo, id]) => new RegExp(`/${TIPOS[tipo]}/${Number(id)}(?:[/?]|$)`))
+  if (!alvos.length) return
+  const daObra = (chave) => alvos.some((re) => re.test(chave))
+  for (const chave of [...tmdbCacheMemoria.keys()]) {
+    if (daObra(chave)) tmdbCacheMemoria.delete(chave)
+  }
+  // caches de episódios/temporadas das séries (pequenos: zera tudo)
+  temporadasCache.clear()
+  detalhesEpisodioCache.clear()
+  if (!localStorageDisponivel()) return
+  try {
+    const remover = []
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i)
+      if (key?.startsWith(TMDB_CACHE_PREFIX) && daObra(key)) remover.push(key)
+    }
+    remover.forEach((key) => localStorage.removeItem(key))
+  } catch {
+    /* ignora indisponibilidade do storage */
+  }
+}
+
+export function limparCacheTMDB() {
+  tmdbCacheMemoria.clear()
+  if (!localStorageDisponivel()) return
+  try {
+    const remover = []
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i)
+      if (key?.startsWith(TMDB_CACHE_PREFIX)) remover.push(key)
+    }
+    remover.forEach((key) => localStorage.removeItem(key))
+  } catch {
+    /* ignora indisponibilidade do storage */
+  }
+}
+
+const dormir = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+async function comLimiteDeConcorrencia(fn) {
+  if (tmdbAtivos >= TMDB_CONCORRENCIA_MAX) {
+    await new Promise((resolve) => tmdbFila.push(resolve))
+  }
+  tmdbAtivos += 1
+  try {
+    return await fn()
+  } finally {
+    tmdbAtivos -= 1
+    const proximo = tmdbFila.shift()
+    if (proximo) proximo()
+  }
+}
+
+function erroDeRede(err) {
+  if (err?.name === 'AbortError') return true
+  if (err instanceof TypeError) return true
+  return /network|fetch|reset|econn|socket|timed out|timeout/i.test(String(err?.message || ''))
+}
+
+function deveTentarNovamente(status) {
+  return status === 408 || status === 425 || status === 429 || status >= 500
+}
+
+async function esperarRetry(resposta, tentativa) {
+  const header = resposta?.headers?.get('Retry-After')
+  const retryAfterSegundos = Number(header)
+  if (Number.isFinite(retryAfterSegundos) && retryAfterSegundos >= 0) {
+    await dormir(Math.min(retryAfterSegundos * 1000, 8_000))
+    return
+  }
+
+  const base = 500 * 2 ** (tentativa - 1)
+  const jitter = Math.floor(Math.random() * 250)
+  await dormir(Math.min(base + jitter, 4_000))
+}
+
+function erroHttp(status, url) {
+  const err = new Error(`TMDB ${status}`)
+  err.status = status
+  err.url = url
+  return err
+}
+
+/* Chamada genérica — parâmetros vazios são ignorados */
+export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
+  if (!TMDB_KEY) throw new Error('TMDB sem chave configurada')
+
+  const url = new URL(`${BASE}/${caminho}`)
+  url.searchParams.set('api_key', TMDB_KEY)
+  if (idioma) url.searchParams.set('language', idioma)
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v)
+  }
+
+  const chave = url.toString()
+  const chaveCacheUrl = new URL(chave)
+  chaveCacheUrl.searchParams.delete('api_key')
+  const chaveCache = chaveCacheUrl.toString()
+  const ttl = ttlDoCache(caminho)
+
+  const cacheMemoria = cacheMemoriaLer(chaveCache)
+  if (cacheMemoria !== null) return cacheMemoria
+
+  const cacheLocal = cacheLocalLer(chaveCache)
+  if (cacheLocal !== null) return cacheLocal
+
+  // Deduplicação de chamadas simultâneas: depois de consultar as duas camadas
+  // de cache, compartilhamos a mesma Promise entre todos os consumidores.
+  const existente = tmdbEmVoo.get(chave)
+  if (existente) return existente
+
+  const tarefa = comLimiteDeConcorrencia(async () => {
+    let ultimoErro = null
+
+    for (let tentativa = 1; tentativa <= TMDB_MAX_TENTATIVAS; tentativa += 1) {
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), TMDB_TIMEOUT_MS)
+
+      try {
+        const resposta = await fetch(url, {
+          signal: controller.signal,
+          headers: { Accept: 'application/json' },
+        })
+
+        if (resposta.ok) {
+          const dados = await resposta.json()
+          const expiraEm = Date.now() + ttl
+          cacheMemoriaDefinir(chaveCache, dados, expiraEm)
+          cacheLocalSalvar(chaveCache, dados, ttl)
+          return dados
+        }
+
+        ultimoErro = erroHttp(resposta.status, chave)
+        if (!deveTentarNovamente(resposta.status) || tentativa === TMDB_MAX_TENTATIVAS) {
+          throw ultimoErro
+        }
+
+        await esperarRetry(resposta, tentativa)
+      } catch (err) {
+        ultimoErro = err
+
+        // Erros HTTP transitórios (429/5xx etc.) já foram tratados acima.
+        if (err?.status && deveTentarNovamente(err.status)) {
+          if (tentativa === TMDB_MAX_TENTATIVAS) throw err
+          await esperarRetry(null, tentativa)
+          continue
+        }
+
+        const repetivel = erroDeRede(err)
+        if (!repetivel || tentativa === TMDB_MAX_TENTATIVAS) {
+          const mensagem = repetivel
+            ? `TMDB indisponível após ${TMDB_MAX_TENTATIVAS} tentativas`
+            : err?.message || 'Erro ao consultar TMDB'
+          const finalErr = new Error(mensagem)
+          finalErr.cause = err
+          finalErr.status = err?.status
+          finalErr.url = chave
+          throw finalErr
+        }
+
+        await esperarRetry(null, tentativa)
+      } finally {
+        clearTimeout(timeoutId)
+      }
+    }
+
+    throw ultimoErro || new Error('Erro ao consultar TMDB')
+  })
+
+  tmdbEmVoo.set(chave, tarefa)
+  try {
+    return await tarefa
+  } finally {
+    tmdbEmVoo.delete(chave)
+  }
+}
+
+/* ═══ FORMATO ÚNICO ═══ */
+/*
+  Recebe um item do TMDB (filme ou série) e devolve:
+  { chave, tipo, id, titulo, tituloOriginal, ano, poster, fundo, nota, votos,
+    popularidade, sinopse, generos, generoIds }
+  tipoForcado ('filme' | 'serie') é usado quando a resposta não traz media_type.
+*/
+export function normalizar(item, tipoForcado) {
+  const tipoApi = tipoForcado ? TIPOS[tipoForcado] : item.media_type
+  const tipo = tipoApi === 'tv' ? 'serie' : 'filme'
+  const ehSerie = tipo === 'serie'
+  const data = ehSerie ? item.first_air_date : item.release_date
+  return {
+    chave: chaveDe(tipo, item.id),
+    tipo,
+    id: item.id,
+    titulo: ehSerie ? item.name : item.title,
+    tituloOriginal: ehSerie ? item.original_name : item.original_title,
+    ano: data ? data.slice(0, 4) : null,
+    poster: item.poster_path ?? null,
+    fundo: item.backdrop_path ?? null,
+    nota: item.vote_average ? Number(item.vote_average.toFixed(1)) : null,
+    votos: item.vote_count ?? 0,
+    popularidade: item.popularity ?? 0,
+    adulto: item.adult === true,
+    sinopse: item.overview || '',
+    generos: (item.genres || []).map((g) => g.name),
+    generoIds: item.genre_ids || (item.genres || []).map((g) => g.id),
+  }
+}
+
+/* Pôster primeiro, sem pôster por último (mantém a ordem original dentro de cada grupo) */
+const comPosterPrimeiro = (l) => [...l.filter((m) => m.poster), ...l.filter((m) => !m.poster)]
+
+/* ═══ DETALHES COMPLETOS ═══ */
+/*
+  Uma única chamada ao TMDB traz tudo (append_to_response):
+  elenco, classificação indicativa, onde assistir e, para séries, o id do IMDb.
+*/
+/* Episódio "resumido" (próximo a estrear ou último que saiu) */
+function episodioResumo(e) {
+  if (!e) return null
+  return {
+    temporada: Number(e.season_number),
+    episodio: Number(e.episode_number),
+    nome: e.name || null,
+    data: e.air_date || null,
+    imagem: e.still_path || null,
+  }
+}
+
+export async function detalhes(tipo, id) {
+  const ehSerie = tipo === 'serie'
+  const extras = ehSerie
+    ? 'credits,aggregate_credits,content_ratings,watch/providers,external_ids'
+    : 'credits,release_dates,watch/providers'
+  const d = await tmdb(`${TIPOS[tipo]}/${id}`, { append_to_response: extras })
+  const m = normalizar(d, tipo)
+
+  // sem sinopse em português: tenta em inglês
+  if (!m.sinopse) {
+    try {
+      const en = await tmdb(`${TIPOS[tipo]}/${id}`, {}, 'en-US')
+      m.sinopse = en.overview || ''
+    } catch {
+      /* segue sem sinopse */
+    }
+  }
+
+  m.duracao = ehSerie ? (d.episode_run_time?.[0] ?? null) : (d.runtime ?? null)
+  if (ehSerie) {
+    m.temporadas = d.number_of_seasons ?? null
+    m.episodios = d.number_of_episodes ?? null
+    m.emProducao = Boolean(d.in_production)
+    m.status = d.status || null // 'Returning Series' | 'Ended' | 'Canceled' | ...
+    m.proximoEpisodio = episodioResumo(d.next_episode_to_air)
+    m.ultimoEpisodio = episodioResumo(d.last_episode_to_air)
+    m.temporadasDetalhes = (d.seasons || [])
+      .filter((s) => Number(s.season_number) > 0)
+      .map((s) => ({
+        numero: s.season_number,
+        nome: s.name,
+        episodios: s.episode_count ?? 0,
+        estreia: s.air_date || null,
+        poster: s.poster_path || null,
+      }))
+  }
+  m.imdb = ehSerie ? (d.external_ids?.imdb_id ?? null) : (d.imdb_id ?? null)
+  m.classificacao = ehSerie
+    ? classificacaoSerie(d.content_ratings)
+    : classificacaoFilme(d.release_dates)
+  m.provedores = provedoresBR(d['watch/providers'])
+  const castSerie = ehSerie
+    ? (d.aggregate_credits?.cast || d.credits?.cast || [])
+    : (d.credits?.cast || [])
+  const pessoaElenco = (p) => ({
+    id: p.id,
+    nome: p.name,
+    personagem: p.character || p.roles?.[0]?.character || null,
+    foto: p.profile_path ?? null,
+    episodios: ehSerie
+      ? Number(p.total_episode_count || p.episode_count || p.roles?.reduce((total, role) => total + Number(role.episode_count || 0), 0) || 0)
+      : null,
+  })
+  m.elenco = castSerie.slice(0, 10).map(pessoaElenco)
+  // resto do elenco: já vem na mesma resposta; a tela só renderiza quando pedem
+  m.elencoSecundario = castSerie.slice(10, 200).map(pessoaElenco)
+  const crew = d.credits?.crew || []
+  const crewSerie = ehSerie ? (d.aggregate_credits?.crew || crew) : crew
+  const nomesUnicos = (lista) => [...new Map(
+    lista
+      .filter((p) => p?.id && p?.name)
+      .map((p) => [p.id, p.name]),
+  ).values()]
+
+  // Filmes: diretor(es). Séries: mantemos os criadores em `direcao`
+  // para preservar o comportamento existente da aba Elenco.
+  m.direcao = ehSerie
+    ? (d.created_by || []).map((p) => p.name)
+    : nomesUnicos(crew.filter((p) => p.job === 'Director'))
+  m.criacao = ehSerie ? nomesUnicos(d.created_by || []) : []
+  const trabalhosPorPessoa = (lista, jobs) => {
+    const pessoas = []
+    for (const pessoa of lista) {
+      const jobsDaPessoa = ehSerie ? (pessoa.jobs || []).map((j) => j.job) : [pessoa.job]
+      if (!jobsDaPessoa.some((job) => jobs.includes(job))) continue
+      if (!pessoa?.id || !pessoa?.name) continue
+      pessoas.push(pessoa)
+    }
+    return [...new Map(
+      pessoas
+        .sort((a, b) => Number(b.total_episode_count || 0) - Number(a.total_episode_count || 0))
+        .map((p) => [p.id, p.name]),
+    ).values()]
+  }
+
+  // Direção mostrada em "Sobre o título": diretores dos episódios (séries) ou do filme
+  m.direcaoSerie = ehSerie
+    ? trabalhosPorPessoa(crewSerie, ['Director', 'Series Director', 'Additional Director'])
+    : m.direcao
+  m.roteiro = ehSerie
+    ? trabalhosPorPessoa(crewSerie, [
+        'Writer',
+        'Screenplay',
+        'Teleplay',
+        'Story',
+        'Story by',
+        'Original Story',
+        'Adaptation',
+        'Creator',
+      ])
+    : nomesUnicos(
+        crew.filter((p) => [
+          'Writer',
+          'Screenplay',
+          'Story',
+          'Original Story',
+          'Adaptation',
+          'Novel',
+          'Author',
+        ].includes(p.job)),
+      )
+  m.notaImdb = await notaImdb(m.imdb)
+  return m
+}
+
+/* Classificação indicativa: Brasil primeiro, Estados Unidos como reserva */
+function classificacaoFilme(releaseDates) {
+  const resultados = releaseDates?.results || []
+  for (const pais of ['BR', 'US']) {
+    const bloco = resultados.find((x) => x.iso_3166_1 === pais)
+    const rd = bloco?.release_dates?.find((x) => x.certification)
+    if (rd) return { codigo: rd.certification, descritores: rd.descriptors || [], pais }
+  }
+  return null
+}
+function classificacaoSerie(contentRatings) {
+  const resultados = contentRatings?.results || []
+  for (const pais of ['BR', 'US']) {
+    const r = resultados.find((x) => x.iso_3166_1 === pais && x.rating)
+    if (r) return { codigo: r.rating, descritores: r.descriptors || [], pais }
+  }
+  return null
+}
+
+/* Onde assistir no Brasil, já separado por tipo de acesso */
+function provedoresBR(watchProviders) {
+  const br = watchProviders?.results?.BR
+  if (!br) return null
+  const mapear = (lista) =>
+    (lista || []).map((p) => ({ id: p.provider_id, nome: p.provider_name, logo: p.logo_path }))
+  return {
+    assinatura: mapear(br.flatrate),
+    gratis: mapear(br.free),
+    anuncios: mapear(br.ads),
+    aluguel: mapear(br.rent),
+    compra: mapear(br.buy),
+  }
+}
+
+async function notaImdb(imdbId) {
+  if (!OMDB_KEY || !imdbId) return null
+  try {
+    const r = await fetch(`https://www.omdbapi.com/?i=${imdbId}&apikey=${OMDB_KEY}`)
+    const o = await r.json()
+    return o.imdbRating && o.imdbRating !== 'N/A' ? o.imdbRating : null
+  } catch {
+    return null
+  }
+}
+
+/* ═══ LISTAGENS ═══ */
+
+/*
+  Discover (usado pela Sessão do dia).
+  Atenção: filmes e séries usam nomes de filtro diferentes no TMDB,
+  ex.: primary_release_date.gte (filme) × first_air_date.gte (série).
+*/
+const temporadasCache = new Map()
+
+/* Resumo leve para a área "Continuar assistindo": não busca elenco, provedores ou OMDb. */
+const seriesResumoCache = new Map()
+
+export async function resumoSerie(id) {
+  const chave = Number(id)
+  if (seriesResumoCache.has(chave)) return seriesResumoCache.get(chave)
+
+  const d = await tmdb(`tv/${chave}`)
+  const resumo = {
+    id: chave,
+    name: d.name || d.original_name || `Série ${chave}`,
+    poster_path: d.poster_path || null,
+    backdrop_path: d.backdrop_path || null,
+    ano: d.first_air_date ? d.first_air_date.slice(0, 4) : null,
+    status: d.status || null,
+    proximoEpisodio: episodioResumo(d.next_episode_to_air),
+    seasons: (d.seasons || []).map((s) => ({
+      season_number: Number(s.season_number),
+      episode_count: Number(s.episode_count || 0),
+      air_date: s.air_date || null,
+    })),
+  }
+  seriesResumoCache.set(chave, resumo)
+  return resumo
+}
+
+
+/* Episódios de uma temporada de série — carregados sob demanda para não pesar a página. */
+export async function episodiosDaTemporada(id, numero) {
+  const chave = `${id}:${numero}`
+  if (temporadasCache.has(chave)) return temporadasCache.get(chave)
+
+  const d = await tmdb(`tv/${id}/season/${numero}`)
+  const episodios = (d.episodes || []).map((e) => ({
+    id: e.id,
+    numero: e.episode_number,
+    temporada: e.season_number,
+    nome: e.name || `Episódio ${e.episode_number}`,
+    sinopse: e.overview || '',
+    data: e.air_date || null,
+    imagem: e.still_path || null,
+    nota: e.vote_average ? Number(e.vote_average.toFixed(1)) : null,
+    duracao: e.runtime ?? null,
+  }))
+
+  temporadasCache.set(chave, episodios)
+  return episodios
+}
+
+/* Detalhes completos de um episódio — carregados somente quando o usuário abre o episódio. */
+const detalhesEpisodioCache = new Map()
+
+
+/*
+  Participação de uma pessoa numa série, em duas etapas (para carregar por aba):
+
+  1) temporadasDaPessoaNaSerie: uma consulta leve por temporada (créditos
+     agregados) diz em quais temporadas a pessoa aparece e em quantos episódios.
+  2) episodiosDaPessoaNaTemporada: lista os episódios de UMA temporada.
+     - Elenco fixo (está em todos os episódios): sai direto, sem mais consultas.
+     - Senão, confere os créditos de cada episódio — elenco (cast) E convidados
+       (guest_stars); antes só olhava o cast e os convidados sumiam.
+*/
+const temporadasPessoaCache = new Map()
+const episodiosPessoaTemporadaCache = new Map()
+
+const numerosDeTemporada = (temporadas) => [
+  ...new Set(
+    (temporadas || [])
+      .map((t) => Number(typeof t === 'object' ? (t.numero ?? t.season_number) : t))
+      .filter((n) => Number.isFinite(n) && n >= 0),
+  ),
+]
+
+export async function temporadasDaPessoaNaSerie(serieId, temporadas, pessoaId) {
+  const sId = Number(serieId)
+  const pId = Number(pessoaId)
+  const numeros = numerosDeTemporada(temporadas)
+  if (!Number.isFinite(sId) || !Number.isFinite(pId) || !numeros.length) return []
+
+  const chave = `${sId}:p${pId}:${numeros.join(',')}`
+  if (temporadasPessoaCache.has(chave)) return temporadasPessoaCache.get(chave)
+
+  const resultado = (
+    await Promise.all(
+      numeros.map(async (temporada) => {
+        try {
+          const agregado = await tmdb(`tv/${sId}/season/${temporada}/aggregate_credits`)
+          const pessoa = (agregado.cast || []).find((p) => Number(p.id) === pId)
+          if (!pessoa) return null // não aparece nesta temporada
+          return {
+            temporada,
+            total: Number(pessoa.total_episode_count || 0) || null,
+            papeis: (pessoa.roles || []).map((r) => r.character).filter(Boolean),
+          }
+        } catch {
+          // não deu para saber: mantém a aba e confere ao abrir
+          return { temporada, total: null, papeis: [] }
+        }
+      }),
+    )
+  )
+    .filter(Boolean)
+    .sort((a, b) => a.temporada - b.temporada)
+
+  temporadasPessoaCache.set(chave, resultado)
+  return resultado
+}
+
+export async function episodiosDaPessoaNaTemporada(serieId, temporada, pessoaId, info = {}) {
+  const sId = Number(serieId)
+  const pId = Number(pessoaId)
+  const t = Number(temporada)
+  const chave = `${sId}:p${pId}:t${t}`
+  if (episodiosPessoaTemporadaCache.has(chave)) return episodiosPessoaTemporadaCache.get(chave)
+
+  const episodios = await episodiosDaTemporada(sId, t)
+  const papeis = info.papeis || []
+  const item = (ep, personagem) => ({
+    temporada: t,
+    episodio: ep.numero,
+    nome: ep.nome,
+    data: ep.data || null,
+    personagem: personagem || papeis.join(' / ') || null,
+  })
+
+  let resultado
+  if (info.total && info.total >= episodios.length) {
+    resultado = episodios.map((ep) => item(ep)) // elenco fixo da temporada
+  } else {
+    const encontrados = await Promise.all(
+      episodios.map(async (ep) => {
+        try {
+          const d = await tmdb(`tv/${sId}/season/${t}/episode/${ep.numero}/credits`)
+          const pessoa = [...(d.cast || []), ...(d.guest_stars || [])].find((p) => Number(p.id) === pId)
+          return pessoa ? item(ep, pessoa.character) : null
+        } catch {
+          return null
+        }
+      }),
+    )
+    resultado = encontrados.filter(Boolean)
+  }
+
+  episodiosPessoaTemporadaCache.set(chave, resultado)
+  return resultado
+}
+
+/* Tudo de uma vez (usado pela aba Elenco da página da série) */
+export async function episodiosDaPessoaNaSerie(serieId, temporadas, pessoaId) {
+  const lista = await temporadasDaPessoaNaSerie(serieId, temporadas, pessoaId)
+  const porTemporada = await Promise.all(
+    lista.map((info) => episodiosDaPessoaNaTemporada(serieId, info.temporada, pessoaId, info)),
+  )
+  return porTemporada.flat()
+}
+
+export async function detalhesEpisodio(serieId, temporada, episodio) {
+  const sId = Number(serieId)
+  const temp = Number(temporada)
+  const ep = Number(episodio)
+  if (!Number.isFinite(sId) || !Number.isFinite(temp) || !Number.isFinite(ep)) {
+    throw new Error('Episódio inválido')
+  }
+
+  const chave = `${sId}:s${temp}e${ep}`
+  if (detalhesEpisodioCache.has(chave)) return detalhesEpisodioCache.get(chave)
+
+  const d = await tmdb(`tv/${sId}/season/${temp}/episode/${ep}`, {
+    append_to_response: 'credits,external_ids',
+  })
+
+  let sinopse = d.overview || ''
+  if (!sinopse) {
+    try {
+      const en = await tmdb(`tv/${sId}/season/${temp}/episode/${ep}`, {}, 'en-US')
+      sinopse = en.overview || ''
+    } catch {
+      /* segue sem sinopse */
+    }
+  }
+
+  /*
+   * O TMDB separa o elenco de um episódio em `cast` e `guest_stars`.
+   * Antes usávamos somente `cast`, o que fazia episódios de séries parecerem
+   * ter pouquíssimas pessoas. Mantemos as categorias separadas para a UI,
+   * sem fazer uma segunda chamada à API.
+   *
+   * O endpoint de créditos do episódio não expõe uma categoria formal
+   * chamada "extras". Por isso, não inventamos uma classificação: a aba
+   * Extras só será exibida quando o TMDB fornecer esse grupo no futuro.
+   */
+  const normalizarPessoaElenco = (p, ordemPadrao = 9999) => ({
+    id: p.id,
+    nome: p.name,
+    personagem: p.character || p.roles?.[0]?.character || null,
+    foto: p.profile_path || null,
+    ordem: Number.isFinite(Number(p.order)) ? Number(p.order) : ordemPadrao,
+  })
+
+  const normalizarGrupoElenco = (lista) => {
+    const vistas = new Set()
+    return (lista || [])
+      .filter((p) => p?.id && p?.name)
+      .map((p) => normalizarPessoaElenco(p))
+      .filter((p) => !vistas.has(p.id) && vistas.add(p.id))
+      .sort((a, b) => a.ordem - b.ordem)
+      .map(({ ordem, ...p }) => p)
+  }
+
+  const elencoPrincipal = normalizarGrupoElenco(d.credits?.cast || [])
+  const convidados = normalizarGrupoElenco(d.credits?.guest_stars || [])
+
+  // O TMDB não fornece "extras" como grupo separado nesse endpoint.
+  const extras = []
+
+  // Mantém `elenco` para compatibilidade com qualquer consumidor antigo.
+  const elenco = [...elencoPrincipal, ...convidados, ...extras]
+    .filter((p, index, lista) => lista.findIndex((x) => x.id === p.id) === index)
+
+  const creditos = (d.credits?.crew || [])
+    .filter((p) => p?.id && p?.name)
+    .map((p) => ({
+      id: p.id,
+      nome: p.name,
+      trabalho: p.job || p.department || '',
+    }))
+
+  const direcaoVistas = new Set()
+  const direcao = creditos
+    .filter((p) => /director/i.test(p.trabalho))
+    .filter((p) => !direcaoVistas.has(p.id) && direcaoVistas.add(p.id))
+    .map((p) => ({ id: p.id, nome: p.nome }))
+
+  const roteiroVistas = new Set()
+  const roteiristas = creditos
+    .filter((p) => /writer|screenplay|story|teleplay/i.test(p.trabalho))
+    .filter((p) => !roteiroVistas.has(p.id) && roteiroVistas.add(p.id))
+    .map((p) => ({ id: p.id, nome: p.nome, trabalho: p.trabalho }))
+
+  const resultado = {
+    id: d.id,
+    serieId: sId,
+    temporada: temp,
+    episodio: ep,
+    nome: d.name || `Episódio ${ep}`,
+    sinopse,
+    data: d.air_date || null,
+    duracao: d.runtime ?? null,
+    nota: d.vote_average ? Number(d.vote_average.toFixed(1)) : null,
+    imagem: d.still_path || null,
+    imdb: d.external_ids?.imdb_id || null,
+    elenco,
+    elencoPrincipal,
+    convidados,
+    extras,
+    direcao,
+    roteiristas,
+  }
+
+  detalhesEpisodioCache.set(chave, resultado)
+  return resultado
+}
+
+export async function descobrir(tipo, params = {}) {
+  const d = await tmdb(`discover/${TIPOS[tipo]}`, { include_adult: false, ...params })
+  return {
+    midias: (d.results || []).map((x) => normalizar(x, tipo)),
+    totalPaginas: d.total_pages || 1,
+  }
+}
+
+/* Em alta na semana — tipo: 'filme' | 'serie' | 'todos' */
+export async function emAlta(tipo = 'todos') {
+  const alvo = tipo === 'todos' ? 'all' : TIPOS[tipo]
+  const d = await tmdb(`trending/${alvo}/week`)
+  const itens = (d.results || []).filter(
+    (x) => tipo !== 'todos' || ['movie', 'tv'].includes(x.media_type),
+  )
+  return comPosterPrimeiro(itens.map((x) => normalizar(x, tipo === 'todos' ? undefined : tipo)))
+}
+
+/* Busca por título — traz filmes e séries juntos */
+export async function buscar(texto, pagina = 1) {
+  const d = await tmdb('search/multi', { query: texto, page: pagina, include_adult: false })
+  const midias = (d.results || []).filter((x) => x.media_type === 'movie' || x.media_type === 'tv')
+  return {
+    midias: comPosterPrimeiro(midias.map((x) => normalizar(x))),
+    totalPaginas: d.total_pages || 1,
+    total: d.total_results || 0,
+  }
+}
+
+/* Pessoas conhecidas por dirigir que batem com o texto */
+export async function buscarDiretores(texto) {
+  if (texto.trim().length < 3) return []
+  try {
+    const d = await tmdb('search/person', { query: texto, include_adult: false })
+    return (d.results || [])
+      .filter((p) => p.known_for_department === 'Directing')
+      .slice(0, 4)
+      .map((p) => ({ id: p.id, nome: p.name, foto: p.profile_path ?? null }))
+  } catch {
+    return []
+  }
+}
+
+/* Atores/atrizes que batem com o texto */
+export async function buscarAtores(texto) {
+  if (texto.trim().length < 3) return []
+  try {
+    const d = await tmdb('search/person', { query: texto, include_adult: false })
+    return (d.results || [])
+      .filter((p) => p.known_for_department === 'Acting')
+      .slice(0, 6)
+      .map((p) => ({ id: p.id, nome: p.name, foto: p.profile_path ?? null }))
+  } catch {
+    return []
+  }
+}
+
+/* Palavras-chave (keywords) que batem com o texto */
+export async function buscarPalavrasChave(texto) {
+  if (texto.trim().length < 2) return []
+  try {
+    const d = await tmdb('search/keyword', { query: texto })
+    return (d.results || []).slice(0, 6).map((k) => ({ id: k.id, nome: k.name }))
+  } catch {
+    return []
+  }
+}
+
+/* Gêneros conhecidos pelo catálogo do aplicativo que podem ser pesquisados por nome. */
+const GENEROS_BUSCA = [
+  { id: 28, nome: 'Ação' },
+  { id: 12, nome: 'Aventura' },
+  { id: 16, nome: 'Animação' },
+  { id: 35, nome: 'Comédia' },
+  { id: 80, nome: 'Crime' },
+  { id: 99, nome: 'Documentário' },
+  { id: 18, nome: 'Drama' },
+  { id: 10751, nome: 'Família' },
+  { id: 14, nome: 'Fantasia' },
+  { id: 36, nome: 'História' },
+  { id: 27, nome: 'Terror' },
+  { id: 10402, nome: 'Música' },
+  { id: 9648, nome: 'Mistério' },
+  { id: 10749, nome: 'Romance' },
+  { id: 878, nome: 'Ficção científica' },
+  { id: 53, nome: 'Suspense' },
+  { id: 10752, nome: 'Guerra' },
+  { id: 37, nome: 'Faroeste' },
+]
+
+const semAcentos = (valor) =>
+  String(valor || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+
+export function buscarGeneros(texto) {
+  const q = semAcentos(texto)
+  if (q.length < 2) return []
+  return GENEROS_BUSCA
+    .filter((g) => semAcentos(g.nome).includes(q))
+    .slice(0, 6)
+    .map((g) => ({ ...g, tipo: 'genero' }))
+}
+
+/* Obras dirigidas (filmes) ou criadas (séries) por uma pessoa — mais populares primeiro */
+const obrasCache = new Map()
+export async function obrasDoDiretor(pessoaId) {
+  if (obrasCache.has(pessoaId)) return obrasCache.get(pessoaId)
+  const d = await tmdb(`person/${pessoaId}/combined_credits`)
+  const vistas = new Set()
+  const obras = (d.crew || [])
+    .filter((c) => c.job === 'Director' || c.job === 'Creator')
+    .map((c) => normalizar(c))
+    .filter((m) => !vistas.has(m.chave) && vistas.add(m.chave))
+    .sort((a, b) => b.popularidade - a.popularidade)
+  const resultado = comPosterPrimeiro(obras)
+  obrasCache.set(pessoaId, resultado)
+  return resultado
+}
+
+/* Obras em que a pessoa atuou — filmes e séries, mais populares primeiro */
+export async function obrasDoAtor(pessoaId) {
+  const chaveCache = `ator:${pessoaId}`
+  if (obrasCache.has(chaveCache)) return obrasCache.get(chaveCache)
+  const d = await tmdb(`person/${pessoaId}/combined_credits`)
+  const vistas = new Set()
+  const obras = (d.cast || [])
+    .filter((c) => c.media_type === 'movie' || c.media_type === 'tv')
+    .map((c) => normalizar(c))
+    .filter((m) => !vistas.has(m.chave) && vistas.add(m.chave))
+    .sort((a, b) => b.popularidade - a.popularidade)
+  const resultado = comPosterPrimeiro(obras)
+  obrasCache.set(chaveCache, resultado)
+  return resultado
+}
+
+
+/* Perfil completo de uma pessoa — usado pela tela dedicada do ator. */
+const detalhesPessoaCache = new Map()
+export async function detalhesAtor(pessoaId) {
+  const id = Number(pessoaId)
+  if (!Number.isFinite(id) || id <= 0) throw new Error('Pessoa inválida')
+  if (detalhesPessoaCache.has(id)) return detalhesPessoaCache.get(id)
+
+  const d = await tmdb(`person/${id}`, {
+    append_to_response: 'combined_credits,external_ids',
+  })
+
+  let biografia = d.biography || ''
+  if (!biografia) {
+    try {
+      const en = await tmdb(`person/${id}`, {}, 'en-US')
+      biografia = en.biography || ''
+    } catch {
+      /* segue sem biografia */
+    }
+  }
+
+  const creditos = (d.combined_credits?.cast || []).filter((c) => c.media_type === 'movie' || c.media_type === 'tv')
+
+  // Em séries, o TMDB informa em quantos episódios a pessoa aparece (episode_count).
+  // Quem faz mais de um papel na mesma série aparece repetido: vale o maior número.
+  const episodiosPorSerie = new Map()
+  const papeisPorObra = new Map() // todos os personagens da pessoa naquele título
+  for (const c of creditos) {
+    const chaveObra = `${c.media_type}:${c.id}`
+    if (c.character) papeisPorObra.set(chaveObra, [...new Set([...(papeisPorObra.get(chaveObra) || []), c.character])])
+    if (c.media_type !== 'tv') continue
+    episodiosPorSerie.set(c.id, Math.max(episodiosPorSerie.get(c.id) || 0, Number(c.episode_count) || 0))
+  }
+
+  const vistas = new Set()
+  const obras = creditos
+    .map((c) => ({
+      midia: {
+        ...normalizar(c),
+        episodios: c.media_type === 'tv' ? episodiosPorSerie.get(c.id) || 0 : 0,
+        personagem: (papeisPorObra.get(`${c.media_type}:${c.id}`) || []).join(' / ') || null,
+      },
+      data: c.release_date || c.first_air_date || '',
+    }))
+    .filter(({ midia }) => !vistas.has(midia.chave) && vistas.add(midia.chave))
+    .sort((a, b) => {
+      const data = b.data.localeCompare(a.data)
+      return data || (b.midia.popularidade - a.midia.popularidade)
+    })
+    .map(({ midia }) => midia)
+
+  const perfil = {
+    id,
+    nome: d.name || `Pessoa ${id}`,
+    foto: d.profile_path || null,
+    biografia,
+    departamento: d.known_for_department || 'Acting',
+    nascimento: d.birthday || null,
+    falecimento: d.deathday || null,
+    localNascimento: d.place_of_birth || null,
+    imdb: d.external_ids?.imdb_id || null,
+    obras,
+  }
+  detalhesPessoaCache.set(id, perfil)
+  return perfil
+}
+
+/* Filmes e séries de uma palavra-chave */
+const obrasKeywordCache = new Map()
+export async function obrasDaPalavraChave(keywordId) {
+  const chaveCache = Number(keywordId)
+  if (obrasKeywordCache.has(chaveCache)) return obrasKeywordCache.get(chaveCache)
+
+  const [filmes, series] = await Promise.all([
+    descobrir('filme', { with_keywords: chaveCache, sort_by: 'popularity.desc', page: 1 }),
+    descobrir('serie', { with_keywords: chaveCache, sort_by: 'popularity.desc', page: 1 }),
+  ])
+
+  const vistas = new Set()
+  const resultado = comPosterPrimeiro(
+    [...filmes.midias, ...series.midias]
+      .filter((m) => !vistas.has(m.chave) && vistas.add(m.chave))
+      .sort((a, b) => b.popularidade - a.popularidade),
+  ).slice(0, 24)
+
+  obrasKeywordCache.set(chaveCache, resultado)
+  return resultado
+}
+
+/* Filmes e séries de um gênero */
+const obrasGeneroCache = new Map()
+export async function obrasDoGenero(generoId) {
+  const chaveCache = Number(generoId)
+  if (obrasGeneroCache.has(chaveCache)) return obrasGeneroCache.get(chaveCache)
+
+  const [filmes, series] = await Promise.all([
+    descobrir('filme', { with_genres: chaveCache, sort_by: 'popularity.desc', page: 1 }),
+    descobrir('serie', { with_genres: chaveCache, sort_by: 'popularity.desc', page: 1 }),
+  ])
+
+  const vistas = new Set()
+  const resultado = comPosterPrimeiro(
+    [...filmes.midias, ...series.midias]
+      .filter((m) => !vistas.has(m.chave) && vistas.add(m.chave))
+      .sort((a, b) => b.popularidade - a.popularidade),
+  ).slice(0, 24)
+
+  obrasGeneroCache.set(chaveCache, resultado)
+  return resultado
+}
+
+/* Streamings disponíveis no Brasil (para o filtro "Meus streamings") */
+const provedoresCache = {}
+export async function listaProvedores(tipo = 'filme') {
+  if (provedoresCache[tipo]) return provedoresCache[tipo]
+  try {
+    const d = await tmdb(`watch/providers/${TIPOS[tipo]}`, { watch_region: 'BR' })
+    provedoresCache[tipo] = (d.results || []).map((p) => ({
+      id: p.provider_id,
+      nome: p.provider_name,
+      logo: p.logo_path,
+      prioridade: p.display_priority ?? 999,
+    }))
+  } catch {
+    provedoresCache[tipo] = []
+  }
+  return provedoresCache[tipo]
+}

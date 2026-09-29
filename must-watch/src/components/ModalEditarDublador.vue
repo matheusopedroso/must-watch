@@ -11,15 +11,16 @@ const props = defineProps({
 const emit = defineEmits(['salvar', 'fechar'])
 
 const falecido = ref(false)
-const emAtividade = ref(true)
+const emAtividade = ref(false)
 const temApoio = ref(false)
 const urlApoio = ref('')
 const erro = ref('')
 
 function carregar() {
   const dados = props.dublador || {}
-  falecido.value = Boolean(dados.falecido)
-  emAtividade.value = dados.emAtividade !== false
+  const falecidoPelaApi = Boolean(dados.falecimentoApi)
+  falecido.value = falecidoPelaApi || Boolean(dados.falecido)
+  emAtividade.value = falecido.value ? false : dados.emAtividade === true
   urlApoio.value = String(dados.urlApoio || '').trim()
   temApoio.value = Boolean(urlApoio.value)
   erro.value = ''

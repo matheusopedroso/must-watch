@@ -574,19 +574,35 @@ const abaElenco = ref('principais')
 const qtdSecundario = ref(20)
 
 const elencoSecundario = computed(() => midia.value?.elencoSecundario || [])
+/* Busca no elenco: ator, personagem ou dublador, nas duas abas ao mesmo tempo */
+const buscaElenco = ref('')
+const normalizarBusca = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+const termoElenco = computed(() => normalizarBusca(buscaElenco.value))
+const buscandoElenco = computed(() => termoElenco.value.length >= 2)
+const resultadosElenco = computed(() => {
+  if (!buscandoElenco.value || !midia.value) return []
+  const termo = termoElenco.value
+  return [...(midia.value.elenco || []), ...elencoSecundario.value].filter((p) =>
+    [p.nome, p.personagem, ...dubladoresDe(p).map((d) => d.nome)].some((t) => normalizarBusca(t).includes(termo)))
+})
+
 const elencoAtual = computed(() => {
   if (!midia.value) return []
+  if (buscandoElenco.value) return resultadosElenco.value
   return abaElenco.value === 'demais'
     ? elencoSecundario.value.slice(0, qtdSecundario.value)
     : midia.value.elenco || []
 })
-const totalAbaElenco = computed(() =>
-  abaElenco.value === 'demais' ? elencoSecundario.value.length : (midia.value?.elenco?.length || 0))
+const totalAbaElenco = computed(() => {
+  if (buscandoElenco.value) return resultadosElenco.value.length
+  return abaElenco.value === 'demais' ? elencoSecundario.value.length : (midia.value?.elenco?.length || 0)
+})
 const restanteSecundario = computed(() => Math.max(0, elencoSecundario.value.length - qtdSecundario.value))
 
 watch(() => midia.value?.chave, () => {
   abaElenco.value = 'principais'
   qtdSecundario.value = 20
+  buscaElenco.value = ''
 })
 
 async function abrirEpisodiosPessoa(pessoa) {
@@ -1103,7 +1119,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
               <div class="elenco-cabecalho">
                 <div>
                   <div class="section-kicker">{{ midia.tipo === 'serie' ? 'Pessoas na série' : 'Pessoas no filme' }}</div>
-                  <h2>{{ totalAbaElenco }} nomes</h2>
+                  <h2>{{ totalAbaElenco }} {{ buscandoElenco ? (totalAbaElenco === 1 ? 'resultado' : 'resultados') : 'nomes' }}</h2>
                 </div>
                 <button
                   v-if="ehAdmin"
@@ -1127,7 +1143,21 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 >Tentar agora</button>
               </p>
 
-              <div v-if="elencoSecundario.length" class="elenco-abas" role="tablist" aria-label="Categorias do elenco">
+              <div class="busca-elenco">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                <input
+                  v-model="buscaElenco"
+                  type="search"
+                  placeholder="Buscar ator, personagem ou dublador"
+                  aria-label="Buscar no elenco"
+                  autocomplete="off"
+                />
+                <button v-if="buscaElenco" type="button" aria-label="Limpar busca" title="Limpar" @click="buscaElenco = ''">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                </button>
+              </div>
+
+              <div v-if="elencoSecundario.length && !buscandoElenco" class="elenco-abas" role="tablist" aria-label="Categorias do elenco">
                 <button
                   class="elenco-aba"
                   :class="{ ativa: abaElenco === 'principais' }"
@@ -1176,7 +1206,11 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 (CC BY-SA)
               </p>
 
-              <div v-if="abaElenco === 'demais' && restanteSecundario" class="elenco-mais-wrap">
+              <p v-if="buscandoElenco && !resultadosElenco.length" class="vazio">
+                Ninguém no elenco com “{{ buscaElenco.trim() }}”.
+              </p>
+
+              <div v-if="!buscandoElenco && abaElenco === 'demais' && restanteSecundario" class="elenco-mais-wrap">
                 <button class="btn btn-contorno-claro" type="button" @click="qtdSecundario += 20">
                   Carregar mais ({{ Math.min(20, restanteSecundario) }})
                 </button>
@@ -2160,6 +2194,25 @@ h1 {
   width: 20px; height: 20px; fill: none; stroke: var(--muted);
   stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
 }
+.busca-elenco {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 0 6px 0 14px;
+  border: 1px solid rgba(244, 237, 224, 0.12); border-radius: 999px; background: rgba(244, 237, 224, 0.04);
+}
+.busca-elenco:focus-within { border-color: rgba(232, 184, 75, 0.55); }
+.busca-elenco svg {
+  width: 15px; height: 15px; flex: 0 0 auto; fill: none; stroke: var(--muted);
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.busca-elenco input {
+  flex: 1; min-width: 0; padding: 11px 0; border: 0; outline: none; background: none;
+  color: var(--cream); font-family: var(--ui); font-size: 13px;
+}
+.busca-elenco input::-webkit-search-cancel-button { display: none; }
+.busca-elenco button {
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border: 0; border-radius: 50%; background: none; cursor: pointer;
+}
+.busca-elenco button:hover svg { stroke: var(--cream); }
 .elenco-abas { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
 .elenco-abas::-webkit-scrollbar { display: none; }
 .elenco-aba {

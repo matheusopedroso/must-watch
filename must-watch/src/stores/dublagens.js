@@ -8,6 +8,8 @@ import {
   carregarDubladoresDoAtorFirebase,
   marcarAutoImportFirebase,
   salvarDublagensEmLoteFirebase,
+  sincronizarPessoaFirebase,
+  transferirDublagensFirebase,
 } from '@/services/firebase'
 
 /*
@@ -169,7 +171,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
       if (!ok) return false
       perfilPorDublador[dubladorId] = {
         falecido: perfil.falecido === true,
-        emAtividade: perfil.emAtividade !== false,
+        emAtividade: perfil.emAtividade === true,
         urlApoio: String(perfil.urlApoio || '').trim(),
       }
       return true
@@ -192,7 +194,57 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
+  /*
+   * Atualiza o nome/foto copiados de uma pessoa em todos os registros de dublagem
+   * e descarta os caches locais afetados (as telas recarregam na próxima abertura).
+   */
+  async function sincronizarPessoa(pessoaId, dadosPessoa) {
+    try {
+      const total = await sincronizarPessoaFirebase(pessoaId, dadosPessoa)
+      const id = Number(pessoaId)
+      delete porDublador[id]
+      delete perfilPorDublador[id]
+      delete porAtor[id]
+      // obras em cache que citam a pessoa voltam a ser lidas do Firestore
+      const citaPessoa = (atores) => Object.entries(atores || {}).some(([atorId, v]) =>
+        Number(atorId) === id || listaDe(v).some((d) => Number(d.id) === id))
+      const expiradas = Object.keys(dados.value || {}).filter((chave) => citaPessoa(dados.value[chave]))
+      if (expiradas.length) {
+        const novos = { ...atualizados.value }
+        for (const chave of expiradas) delete novos[chave]
+        atualizados.value = novos
+      }
+      return { ok: true, total }
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível sincronizar a pessoa:', erro)
+      return { ok: false, total: 0 }
+    }
+  }
+
+  /* Transfere dublagens de uma pessoa para outra (ex.: homônimo errado da importação) */
+  async function transferirDublagens(origemId, destino, chavesIndice) {
+    try {
+      const r = await transferirDublagensFirebase(origemId, destino, chavesIndice)
+      for (const id of [Number(origemId), Number(destino?.id)]) {
+        delete porDublador[id]
+        delete perfilPorDublador[id]
+      }
+      for (const atorId of r.atores) delete porAtor[atorId]
+      if (r.obras.length) {
+        const novos = { ...atualizados.value }
+        for (const chave of r.obras) delete novos[chave]
+        atualizados.value = novos
+      }
+      return { ok: true, ...r }
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível transferir as dublagens:', erro)
+      return { ok: false, transferidas: 0, atores: [], obras: [] }
+    }
+  }
+
   return {
+    transferirDublagens,
+    sincronizarPessoa,
     dados, carregar, fonteDe, dubladoresDe, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
     definir, definirLote, obrasDublada, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, dubladoresDoAtor,

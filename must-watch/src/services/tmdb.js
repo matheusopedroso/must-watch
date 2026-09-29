@@ -154,6 +154,59 @@ function cacheLocalSalvar(chave, valor, ttl) {
   }
 }
 
+/* Esquece tudo o que foi guardado de uma pessoa (para buscar de novo no TMDB) */
+export function esquecerPessoaTMDB(pessoaId) {
+  const id = Number(pessoaId)
+  if (!id) return
+  detalhesPessoaCache.delete(id)
+  const daPessoa = new RegExp(`/person/${id}(?:[/?]|$)`)
+  for (const chave of [...tmdbCacheMemoria.keys()]) {
+    if (daPessoa.test(chave)) tmdbCacheMemoria.delete(chave)
+  }
+  if (!localStorageDisponivel()) return
+  try {
+    const remover = []
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i)
+      if (key?.startsWith(TMDB_CACHE_PREFIX) && daPessoa.test(key)) remover.push(key)
+    }
+    remover.forEach((key) => localStorage.removeItem(key))
+  } catch {
+    /* ignora indisponibilidade do storage */
+  }
+}
+
+/*
+ * Esquece o que foi guardado de alguns títulos ("filme:603", "serie:1399"):
+ * elenco, episódios e convidados voltam a ser buscados no TMDB.
+ * Usado depois de corrigir uma pessoa, para a foto nova aparecer nos cartões do elenco.
+ */
+export function esquecerObrasTMDB(chaves = []) {
+  const alvos = [...new Set(chaves)]
+    .map((c) => String(c).split(':'))
+    .filter(([tipo, id]) => TIPOS[tipo] && Number(id))
+    .map(([tipo, id]) => new RegExp(`/${TIPOS[tipo]}/${Number(id)}(?:[/?]|$)`))
+  if (!alvos.length) return
+  const daObra = (chave) => alvos.some((re) => re.test(chave))
+  for (const chave of [...tmdbCacheMemoria.keys()]) {
+    if (daObra(chave)) tmdbCacheMemoria.delete(chave)
+  }
+  // caches de episódios/temporadas das séries (pequenos: zera tudo)
+  temporadasCache.clear()
+  detalhesEpisodioCache.clear()
+  if (!localStorageDisponivel()) return
+  try {
+    const remover = []
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i)
+      if (key?.startsWith(TMDB_CACHE_PREFIX) && daObra(key)) remover.push(key)
+    }
+    remover.forEach((key) => localStorage.removeItem(key))
+  } catch {
+    /* ignora indisponibilidade do storage */
+  }
+}
+
 export function limparCacheTMDB() {
   tmdbCacheMemoria.clear()
   if (!localStorageDisponivel()) return

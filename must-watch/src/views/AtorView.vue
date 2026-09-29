@@ -5,10 +5,11 @@ import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
-import { detalhesAtor, imagem, resumoSerie } from '@/services/tmdb'
+import { detalhesAtor, esquecerObrasTMDB, esquecerPessoaTMDB, imagem, resumoSerie } from '@/services/tmdb'
 import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import ModalEditarDublador from '@/components/ModalEditarDublador.vue'
+import ModalTransferirDublagens from '@/components/ModalTransferirDublagens.vue'
 import { useDublagensStore } from '@/stores/dublagens'
 import { rotuloTemporadas } from '@/utils/temporadas'
 
@@ -218,6 +219,70 @@ watch(
   { immediate: true },
 )
 
+/*
+ * Sincronizar com o TMDB (admin): busca a pessoa de novo, sem cache, e atualiza
+ * o nome/foto copiados nos registros de dublagem. Útil depois de corrigir a pessoa no TMDB.
+ */
+const sincronizando = ref(false)
+async function sincronizarComTmdb() {
+  const pessoaId = id.value
+  if (!ehAdmin.value || !pessoaId || sincronizando.value) return
+  sincronizando.value = true
+  try {
+    esquecerPessoaTMDB(pessoaId)
+    const atualizada = await detalhesAtor(pessoaId)
+    if (id.value !== pessoaId) return
+    pessoa.value = atualizada
+    // títulos onde a pessoa aparece (como atriz/ator ou dublando): o elenco guardado
+    // desses títulos é descartado, para o cartão mostrar a foto e o nome novos
+    const titulos = [
+      ...(atualizada.obras || []).map((m) => m.chave),
+      ...dublagens.value.map((d) => d.chave),
+      ...dubladoresDoAtor.value.map((o) => o.chave),
+    ].filter(Boolean)
+    esquecerObrasTMDB(titulos)
+    ui.esquecer(titulos)
+    const { ok, total } = await dublagensStore.sincronizarPessoa(pessoaId, { nome: atualizada.nome, foto: atualizada.foto })
+    if (!ok) {
+      ui.avisar('Dados do TMDB atualizados, mas não foi possível atualizar as dublagens')
+      return
+    }
+    // recarrega as abas de dublagem com os dados novos
+    const [dadosDublador, dubladores] = await Promise.all([
+      dublagensStore.carregarDadosDublador(pessoaId),
+      dublagensStore.dubladoresDoAtor(pessoaId),
+    ])
+    if (id.value !== pessoaId) return
+    dublagens.value = dadosDublador.obras || []
+    perfilDublador.value = dadosDublador.perfil || null
+    dubladoresDoAtor.value = dubladores
+    ui.avisar(total ? `Sincronizado com o TMDB ✓ (${total} ${total === 1 ? 'registro atualizado' : 'registros atualizados'})` : 'Sincronizado com o TMDB ✓')
+  } catch {
+    ui.avisar('Não foi possível buscar os dados no TMDB agora')
+  } finally {
+    sincronizando.value = false
+  }
+}
+
+/* Transferir dublagens desta pessoa para outra (admin; corrige homônimo da importação) */
+const transferindo = ref(false)
+async function transferirDublagens({ destino, chaves }) {
+  const origemId = id.value
+  const r = await dublagensStore.transferirDublagens(origemId, destino, chaves)
+  transferindo.value = false
+  if (!r.ok) {
+    ui.avisar('Não foi possível transferir as dublagens')
+    return
+  }
+  const dados = await dublagensStore.carregarDadosDublador(origemId)
+  if (id.value === origemId) {
+    dublagens.value = dados.obras || []
+    perfilDublador.value = dados.perfil || null
+    if (!dublagens.value.length) abaPessoa.value = 'trabalhos'
+  }
+  ui.avisar(`${r.transferidas} ${r.transferidas === 1 ? 'dublagem transferida' : 'dublagens transferidas'} para ${destino.nome} ✓`)
+}
+
 async function salvarPerfil(perfil = null) {
   if (!ehAdmin.value || !pessoa.value || salvandoPerfilDublador.value) return
   if (perfil) perfilDublador.value = { ...perfil }
@@ -297,7 +362,24 @@ async function abrirEpisodios(obra) {
 
           <div class="hero-info">
             <span class="tipo-label">{{ ehDublador ? 'Ator · Dublador' : 'Ator' }}</span>
-            <h1>{{ pessoa.nome }}</h1>
+            <h1>
+              {{ pessoa.nome }}
+              <small v-if="ehAdmin" class="id-admin" title="Id da pessoa no TMDB">#{{ pessoa.id }}</small>
+              <button
+                v-if="ehAdmin"
+                class="sincronizar-discreto"
+                type="button"
+                :disabled="sincronizando"
+                :title="sincronizando ? 'Sincronizando com o TMDB…' : 'Sincronizar com o TMDB (nome e foto nas dublagens)'"
+                :aria-label="sincronizando ? 'Sincronizando com o TMDB' : 'Sincronizar com o TMDB'"
+                @click="sincronizarComTmdb"
+              >
+                <svg class="icone-sincronizar" :class="{ girando: sincronizando }" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8" /><path d="M21 3v5h-5" />
+                  <path d="M21 12a9 9 0 0 1-15 6.7L3 16" /><path d="M3 21v-5h5" />
+                </svg>
+              </button>
+            </h1>
 
             <p v-if="pessoa.biografia" class="biografia-hero">{{ pessoa.biografia }}</p>
             <p v-else class="biografia-hero indisponivel">Biografia não disponível.</p>
@@ -327,25 +409,23 @@ async function abrirEpisodios(obra) {
               >
                 Ver no IMDb
               </a>
-              <a
-                v-if="podeApoiarDublador"
-                class="btn acao-apoiar-dublador"
-                :href="perfilDublador.urlApoio"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Apoiar Dublador
-              </a>
               <button
                 v-if="ehAdmin && ehDublador"
                 class="btn btn-contorno-claro acao-editar-dublador"
                 type="button"
-                aria-label="Editar dublador"
-                title="Editar dublador"
                 @click="editarDubladorAberto = true"
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L8 18l-4 1 1-4Z" /></svg>
+                Editar dublador
               </button>
+              <a
+                v-if="podeApoiarDublador"
+                class="btn btn-contorno-claro acao-apoiar-dublador"
+                :href="perfilDublador.urlApoio"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Apoiar dublador
+              </a>
             </div>
           </div>
         </div>
@@ -406,6 +486,16 @@ async function abrirEpisodios(obra) {
               <div class="section-kicker">Atores dublados</div>
               <h2>{{ atoresDublados.length }} {{ atoresDublados.length === 1 ? 'ator' : 'atores' }}</h2>
             </div>
+            <button
+              v-if="ehAdmin"
+              class="transferir-dublagens"
+              type="button"
+              title="Passar estas dublagens para outra pessoa (ex.: homônimo errado)"
+              @click="transferindo = true"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg>
+              Transferir
+            </button>
           </div>
 
           <div class="lista-vozes">
@@ -554,6 +644,14 @@ async function abrirEpisodios(obra) {
       <div class="esqueleto linha curta"></div>
       <div class="esqueleto linha"></div>
     </div>
+    <ModalTransferirDublagens
+      :aberto="transferindo"
+      :origem="pessoa ? { id: pessoa.id, nome: pessoa.nome, foto: pessoa.foto } : null"
+      :obras="dublagens"
+      @confirmar="transferirDublagens"
+      @fechar="transferindo = false"
+    />
+
     <ModalBase :aberto="Boolean(vozAberta)" :camada="250" rotulo="Dublagens" @fechar="vozAberta = null">
       <template v-if="vozAberta">
         <div class="voz-modal-topo">
@@ -603,7 +701,7 @@ async function abrirEpisodios(obra) {
 
     <ModalEditarDublador
       :aberto="editarDubladorAberto"
-      :dublador="{ id: pessoa?.id, nome: pessoa?.nome, ...(perfilDublador || {}) }"
+      :dublador="{ id: pessoa?.id, nome: pessoa?.nome, falecimentoApi: pessoa?.falecimento, ...(perfilDublador || {}) }"
       :salvando="salvandoPerfilDublador"
       @fechar="editarDubladorAberto = false"
       @salvar="salvarPerfil"
@@ -689,35 +787,7 @@ padding: 0; margin-bottom: 24px; border: 0; background: transparent; color: var(
 .biografia-hero.indisponivel { color: var(--muted); margin-bottom: 16px; }
 .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; color: rgba(246,239,221,0.78); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .acoes-pessoa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
-.acao-imdb, .acao-apoiar-dublador, .acao-editar-dublador { margin-top: 0; }
-.acao-apoiar-dublador {
-  background: var(--teal);
-  color: #fff;
-  border-color: var(--teal);
-}
-.acao-apoiar-dublador:hover {
-  background: var(--teal);
-  border-color: var(--teal);
-  filter: brightness(1.08);
-}
-.acao-editar-dublador {
-  width: 40px;
-  min-width: 40px;
-  height: 40px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.acao-editar-dublador svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+.acao-imdb { margin-top: 0; }
 .acao-editar-dublador, .acao-apoiar-dublador { min-height: 42px; }
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
 .filmografia-painel { animation: subir 0.25s ease both; }
@@ -966,4 +1036,31 @@ padding: 4px 0;
   text-decoration: underline; text-decoration-color: rgba(232, 184, 75, 0.5); text-underline-offset: 2px;
 }
 .dublagem-ator:hover { color: var(--gold); }
+.id-admin {
+  margin-left: 8px; vertical-align: middle; color: var(--muted);
+  font-family: var(--ui); font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+}
+.sincronizar-discreto {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: 4px; padding: 0;
+  vertical-align: middle; border: 1px solid rgba(244, 237, 224, 0.12); border-radius: 50%;
+  background: none; color: var(--muted); cursor: pointer; opacity: 0.7;
+}
+.sincronizar-discreto:hover:not(:disabled) { opacity: 1; color: var(--gold); border-color: rgba(232, 184, 75, 0.5); }
+.sincronizar-discreto:disabled { cursor: default; opacity: 1; color: var(--gold); }
+.sincronizar-discreto .icone-sincronizar { width: 11px; height: 11px; }
+.icone-sincronizar {
+  width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.icone-sincronizar.girando { animation: girar-sinc 0.8s linear infinite; }
+@keyframes girar-sinc { to { transform: rotate(360deg); } }
+.transferir-dublagens {
+  display: inline-flex; align-items: center; gap: 6px; align-self: end; padding: 6px 12px;
+  border: 1px solid rgba(244, 237, 224, 0.14); border-radius: 999px; background: none;
+  color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.transferir-dublagens:hover { color: var(--gold); border-color: rgba(232, 184, 75, 0.5); }
+.transferir-dublagens svg {
+  width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
 </style>

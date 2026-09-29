@@ -21,6 +21,8 @@ export const useUiStore = defineStore('ui', () => {
     cache.set(midia.chave, midia)
   }
   const obter = (chave) => cache.get(chave) ?? null
+  // descarta títulos guardados na memória (voltam a ser buscados no TMDB)
+  const esquecer = (chaves = []) => chaves.forEach((c) => cache.delete(c))
 
   /* ── overlays e navegação de detalhes controlados pela URL ── */
   const abertosPeloApp = new Set() // parâmetros que nós mesmos colocamos na URL
@@ -131,6 +133,7 @@ export const useUiStore = defineStore('ui', () => {
   return {
     lembrar,
     obter,
+    esquecer,
     abrirDetalhes,
     trocarDetalhes,
     abrirSalvar,
