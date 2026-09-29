@@ -172,11 +172,33 @@ export const normalizarNome = (valor) => String(valor || '')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 
-// Um campo do infobox: |nome=valor (até a próxima linha que começa com |)
+/*
+ * Corta o valor de um campo onde começa o próximo campo na MESMA linha
+ * ("Megassom|direção_de_dublagem_1=Fulano" -> "Megassom"). Ignora "|" dentro
+ * de [[...]] e {{...}}, que faz parte do link/predefinição.
+ */
+function cortarProximoCampo(valor) {
+  let colchetes = 0
+  let chaves = 0
+  for (let i = 0; i < valor.length; i++) {
+    const par = valor[i] + (valor[i + 1] || '')
+    if (par === '[[') { colchetes++; i++; continue }
+    if (par === ']]') { colchetes = Math.max(0, colchetes - 1); i++; continue }
+    if (par === '{{') { chaves++; i++; continue }
+    if (par === '}}') { chaves = Math.max(0, chaves - 1); i++; continue }
+    if (valor[i] === '|' && !colchetes && !chaves &&
+        (valor[i + 1] === '|' || /^\|\s*[^\s|=[\]{}<>]+\s*=/.test(valor.slice(i)))) {
+      return valor.slice(0, i)
+    }
+  }
+  return valor
+}
+
+// Um campo do infobox: |nome=valor (até a quebra de linha ou o próximo |campo=)
 function campoInfobox(texto, nome) {
   const re = new RegExp(`\\|\\s*${nome}\\s*=([^\\n]*)`, 'i')
   const m = texto.match(re)
-  return m ? m[1] : ''
+  return m ? cortarProximoCampo(m[1]) : ''
 }
 
 // Trecho de uma seção "== Título ==" até a próxima seção do mesmo nível ou maior
@@ -325,8 +347,13 @@ function separarNomes(valor) {
 }
 
 // Texto que não é nome de estúdio: "(2004)", "(???)", "(Redublagem)", "(TV)"...
+// Só a cidade/estado ("RJ", "SP", "Rio de Janeiro") não é estúdio
+const SO_LOCAL = /^(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO|rio de janeiro|s[aã]o paulo|brasil|portugal|eua)$/i
+// Menos de 2 letras/números ("a", "-") não é nome de estúdio
+const curtoDemais = (v) => String(v || '').normalize('NFD').replace(/[^a-z0-9]/gi, '').length < 2
 const naoEhEstudio = (v) =>
-  !v || semValor(v) || /^\?+$/.test(v) || /dublagem|vers[aã]o|\bTV\b|cinema|dvd|vhs|streaming|original|^\d+$/i.test(v)
+  !v || semValor(v) || curtoDemais(v) || /^\?+$/.test(v) || SO_LOCAL.test(v.trim()) ||
+  /dublagem|vers[aã]o|\bTV\b|cinema|dvd|vhs|streaming|original|^\d+$/i.test(v)
 
 /*
  * Estúdio de uma coluna de dublador:
@@ -391,10 +418,15 @@ function estudiosDoInfobox(wiki, totalTemporadas) {
   const re = /\|\s*est[úu]dios?_de_dublagem(?:_\d+)?\s*=([^\n]*)/gi
   let m
   while ((m = re.exec(wiki))) {
-    const bruto = m[1].replace(/\|\|.*$/, '') // "||" colado no próximo campo
+    const bruto = cortarProximoCampo(m[1]) // campos colados na mesma linha
+    // continua logo depois do valor: pode haver outro estúdio na mesma linha
+    re.lastIndex = m.index + m[0].length - m[1].length + bruto.length
     const temporadas = /temporad/i.test(bruto) ? lerTemporadas((bruto.match(/\(([^)]*)\)/) || [])[1], totalTemporadas) : []
-    for (const nome of separarNomes(bruto.replace(/<small>[\s\S]*?<\/small>/gi, ''))) {
-      lista.push({ nome, temporadas })
+    for (const bruto2 of separarNomes(bruto.replace(/<small>[\s\S]*?<\/small>/gi, ''))) {
+      const nome = bruto2.replace(/[[\]{}]/g, '')                 // "[Master Sound", "VTI }"
+        .replace(/\s*[-–—]\s*(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)$/, '')                      // "Álamo - SP" -> "Álamo"
+        .replace(/\s+/g, ' ').trim()
+      if (!naoEhEstudio(nome) && !nome.startsWith('?')) lista.push({ nome, temporadas }) // "?-SP" = desconhecido
     }
   }
   return lista

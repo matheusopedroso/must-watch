@@ -10,8 +10,7 @@ import {
   marcarAutoImportFirebase,
   salvarDublagensEmLoteFirebase,
   sincronizarPessoaFirebase,
-  transferirDublagensFirebase,
-} from '@/services/firebase'
+  transferirDublagensFirebase, limparNomeEstudio } from '@/services/firebase'
 
 /*
  * Dubladores por obra: dados.value[chaveDaObra][atorId] = { lista: [{ id, nome, foto, estudio, temporadas }] }
@@ -20,7 +19,10 @@ import {
 
 // Aceita o formato novo ({ lista }) e o antigo ({ id, nome, foto })
 const listaDe = (valor) => {
-  if (Array.isArray(valor?.lista)) return valor.lista.filter((d) => d?.nome)
+  if (Array.isArray(valor?.lista)) {
+    return valor.lista.filter((d) => d?.nome)
+      .map((d) => (d.estudio ? { ...d, estudio: limparNomeEstudio(d.estudio) } : d))
+  }
   if (valor?.nome) return [{ id: valor.id || null, nome: valor.nome, foto: valor.foto || null, estudio: null, temporadas: [] }]
   return []
 }

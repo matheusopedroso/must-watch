@@ -11,6 +11,7 @@ const raiz = ref(null)
 const aberto = ref(false)
 const texto = ref(modelo.value || '')
 const adicionando = ref(false)
+const atualizando = ref(false)
 
 onMounted(() => estudios.carregar())
 onClickOutside(raiz, () => fechar())
@@ -36,6 +37,14 @@ async function adicionar() {
   const novo = await estudios.adicionar(texto.value)
   adicionando.value = false
   if (novo) escolher(novo)
+}
+
+// Busca a lista direto do Firestore, ignorando o cache local de 1 dia
+async function atualizarLista() {
+  if (atualizando.value) return
+  atualizando.value = true
+  await estudios.carregar(true)
+  atualizando.value = false
 }
 
 function limpar() {
@@ -77,7 +86,7 @@ function aoEnter() {
       </button>
     </div>
 
-    <div v-if="aberto && (opcoes.length || podeAdicionar)" class="menu" role="listbox">
+    <div v-if="aberto" class="menu" role="listbox">
       <button
         v-for="e in opcoes"
         :key="e.id"
@@ -92,6 +101,11 @@ function aoEnter() {
       <button v-if="podeAdicionar" class="opcao adicionar" type="button" :disabled="adicionando" @click="adicionar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         {{ adicionando ? 'Adicionando…' : `Adicionar “${texto.trim()}”` }}
+      </button>
+
+      <button class="opcao atualizar" type="button" :disabled="atualizando" @click="atualizarLista">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" /></svg>
+        {{ atualizando ? 'Atualizando…' : 'Atualizar lista' }}
       </button>
     </div>
   </div>
@@ -127,4 +141,6 @@ svg { width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width:
 .opcao.ativa { color: var(--gold); font-weight: 700; }
 .adicionar { color: var(--gold); border-top: 1px solid rgba(244, 237, 224, 0.08); border-radius: 0 0 10px 10px; }
 .adicionar svg { stroke: var(--gold); }
+.atualizar { color: var(--muted); border-top: 1px solid rgba(244, 237, 224, 0.08); }
+.atualizar:disabled { cursor: default; opacity: 0.7; }
 </style>
