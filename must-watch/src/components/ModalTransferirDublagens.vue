@@ -7,6 +7,8 @@ import { computed, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import ModalBase from '@/components/ModalBase.vue'
 import { buscarAtores, detalhesAtor, imagem } from '@/services/tmdb'
+import { buscarPessoasLocaisFirebase } from '@/services/firebase'
+import { idLocalDe } from '@/utils/pessoaLocal'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -17,10 +19,12 @@ const emit = defineEmits(['confirmar', 'fechar'])
 
 const texto = ref('')
 const resultados = ref([])
+const buscaToken = ref(0)
 const buscando = ref(false)
 const destino = ref(null)
 const erro = ref('')
 const salvando = ref(false)
+const modoLocal = ref(false)
 const marcadas = ref(new Set())
 
 const chaveDe = (o) => `${o.chave}|${o.atorId}`
@@ -33,32 +37,52 @@ watch(() => props.aberto, (v) => {
   destino.value = null
   erro.value = ''
   salvando.value = false
+  modoLocal.value = false
   marcadas.value = new Set(props.obras.map(chaveDe))
 })
 
 // Aceita nome (busca no TMDB) ou o id numérico da pessoa certa
 watchDebounced(texto, async (valor) => {
+  if (modoLocal.value) return
   const busca = valor.trim().replace(/^#/, '')
   erro.value = ''
+  const meuToken = ++buscaToken.value
   if (/^\d+$/.test(busca)) {
     buscando.value = true
     try {
       const p = await detalhesAtor(Number(busca))
+      if (meuToken !== buscaToken.value) return
       if (texto.value.trim().replace(/^#/, '') === busca) resultados.value = [{ id: p.id, nome: p.nome, foto: p.foto }]
     } catch {
-      resultados.value = []
-      erro.value = 'Nenhuma pessoa com esse id no TMDB.'
+      if (meuToken === buscaToken.value) {
+        resultados.value = []
+        erro.value = 'Nenhuma pessoa com esse id no TMDB.'
+      }
     } finally {
-      buscando.value = false
+      if (meuToken === buscaToken.value) buscando.value = false
     }
     return
   }
-  if (busca.length < 3) { resultados.value = []; return }
+  if (busca.length < 2) { resultados.value = []; return }
+
   buscando.value = true
-  const achados = await buscarAtores(busca)
-  if (texto.value.trim() === busca) resultados.value = achados
-  buscando.value = false
+  try {
+    const [tmdb, locais] = await Promise.all([
+      busca.length >= 3 ? buscarAtores(busca) : Promise.resolve([]),
+      buscarPessoasLocaisFirebase(busca, 8),
+    ])
+    if (meuToken !== buscaToken.value || texto.value.trim() !== valor.trim()) return
+
+    const idsTmdb = new Set(tmdb.map((p) => String(p.id)))
+    const locaisSemDuplicata = locais.filter((p) => !idsTmdb.has(String(p.local)))
+    resultados.value = [...tmdb, ...locaisSemDuplicata]
+  } catch {
+    if (meuToken === buscaToken.value) resultados.value = []
+  } finally {
+    if (meuToken === buscaToken.value) buscando.value = false
+  }
 }, { debounce: 400 })
+
 
 function escolher(p) {
   if (Number(p.id) === Number(props.origem?.id)) {
@@ -68,6 +92,34 @@ function escolher(p) {
   destino.value = p
   resultados.value = []
   texto.value = ''
+}
+
+function escolherLocal() {
+  const nome = texto.value.trim().replace(/\s+/g, ' ')
+  if (nome.length < 3) {
+    erro.value = 'Informe pelo menos 3 caracteres para cadastrar a pessoa.'
+    return
+  }
+
+  const local = idLocalDe(nome)
+  const origemLocal = props.origem?.local || (props.origem?.nome ? idLocalDe(props.origem.nome) : null)
+  if (local && local === origemLocal) {
+    erro.value = 'Escolha uma pessoa diferente desta página.'
+    return
+  }
+
+  destino.value = { id: null, local, nome, foto: null }
+  resultados.value = []
+  texto.value = ''
+  modoLocal.value = false
+  erro.value = ''
+}
+
+function trocarModoLocal() {
+  resultados.value = []
+  erro.value = ''
+  texto.value = ''
+  modoLocal.value = true
 }
 
 function alternar(o) {
@@ -104,7 +156,10 @@ function confirmar() {
       <div v-else class="sem-foto" aria-hidden="true">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
       </div>
-      <span class="nome">{{ destino.nome }} <small>TMDB #{{ destino.id }}</small></span>
+      <span class="nome">
+        {{ destino.nome }}
+        <small>{{ destino.id ? `TMDB #${destino.id}` : 'sem TMDB · pessoa do app' }}</small>
+      </span>
       <button class="link" type="button" @click="destino = null">Trocar</button>
     </div>
     <template v-else>
@@ -112,20 +167,32 @@ function confirmar() {
         v-model="texto"
         class="campo"
         type="search"
-        placeholder="Nome ou id do TMDB da pessoa certa"
+        :placeholder="modoLocal ? 'Nome da pessoa sem TMDB' : 'Nome ou id do TMDB da pessoa certa'"
         autocomplete="off"
       />
       <p v-if="buscando" class="aviso">Buscando…</p>
       <p v-if="erro" class="erro">{{ erro }}</p>
       <div v-if="resultados.length" class="lista-pessoas">
-        <button v-for="p in resultados" :key="p.id" class="pessoa" type="button" @click="escolher(p)">
+        <button v-for="p in resultados" :key="p.local || `tmdb-${p.id}`" class="pessoa" type="button" @click="escolher(p)">
           <img v-if="p.foto" :src="imagem(p.foto, 'm')" alt="" loading="lazy" />
           <div v-else class="sem-foto" aria-hidden="true">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
           </div>
-          <span class="nome">{{ p.nome }} <small>TMDB #{{ p.id }}</small></span>
+          <span class="nome">{{ p.nome }} <small>{{ p.local ? 'pessoa do app · sem TMDB' : `TMDB #${p.id}` }}</small></span>
         </button>
       </div>
+      <button v-if="!modoLocal" class="usar-local" type="button" @click="trocarModoLocal">
+        Não está no TMDB? <strong>Cadastrar pessoa sem TMDB</strong>
+      </button>
+      <button v-else class="usar-local voltar-tmdb" type="button" @click="modoLocal = false; texto = ''; erro = ''">
+        ← Buscar novamente no TMDB
+      </button>
+      <button v-if="modoLocal && texto.trim().length >= 3" class="pessoa pessoa-local" type="button" @click="escolherLocal">
+        <div class="sem-foto" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+        </div>
+        <span class="nome">Usar “{{ texto.trim() }}” <small>pessoa do app · sem TMDB</small></span>
+      </button>
     </template>
 
     <!-- 2. O que transferir -->
@@ -174,6 +241,11 @@ small { color: var(--muted); font-weight: 400; font-size: 10.5px; }
 .aviso { font-size: 12px; color: var(--muted); margin: 10px 4px 0; }
 .erro { font-size: 12px; color: #d98a78; margin: 10px 4px 0; }
 .lista-pessoas { display: grid; gap: 6px; margin-top: 10px; }
+.usar-local { display: block; width: 100%; margin: 10px 0 0; padding: 8px 4px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; text-align: center; }
+.usar-local strong { color: var(--gold); font-weight: 600; }
+.usar-local:hover { color: var(--cream); }
+.pessoa-local { margin-top: 10px; text-align: left; }
+.voltar-tmdb { margin-top: 6px; }
 .pessoa {
   display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border-radius: 12px;
   font: inherit; color: inherit; text-align: left; cursor: pointer;

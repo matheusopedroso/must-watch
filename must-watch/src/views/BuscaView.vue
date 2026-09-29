@@ -16,6 +16,7 @@ import {
   obrasDoGenero,
   imagem,
 } from '@/services/tmdb'
+import { buscarPessoasLocaisFirebase } from '@/services/firebase'
 import { plural } from '@/utils/midia'
 
 const router = useRouter()
@@ -135,10 +136,11 @@ async function executar(q) {
   controladorBusca = controlador
   estado.value = 'buscando'
   try {
-    const [res, dirs, atoresEncontrados, keywordsEncontradas] = await Promise.all([
+    const [res, dirs, atoresEncontrados, atoresLocais, keywordsEncontradas] = await Promise.all([
       buscar(q, 1, { signal: controlador.signal }),
       buscarDiretores(q, { signal: controlador.signal }),
       buscarAtores(q, { signal: controlador.signal }),
+      buscarPessoasLocaisFirebase(q, 8),
       buscarPalavrasChave(q, { signal: controlador.signal }),
     ])
     if (meu !== token) return
@@ -151,7 +153,7 @@ async function executar(q) {
     consulta.value = q
 
     diretores.value = dirs
-    atores.value = atoresEncontrados
+    atores.value = [...atoresEncontrados, ...atoresLocais]
     termos.value = [
       ...buscarGeneros(q),
       ...keywordsEncontradas.map((k) => ({ ...k, tipo: 'keyword' })),
@@ -361,7 +363,7 @@ onBeforeUnmount(() => {
           </span>
           <span class="entidade-texto">
             <strong>{{ ator.nome }}</strong>
-            <small>Ver perfil e trabalhos</small>
+            <small>{{ ator.local ? 'Pessoa do app · sem TMDB' : 'Ver perfil e trabalhos' }}</small>
           </span>
         </button>
       </div>

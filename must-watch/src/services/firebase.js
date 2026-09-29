@@ -1005,10 +1005,11 @@ export async function sincronizarPessoaFirebase(pessoaId, { nome, foto }) {
 export async function transferirDublagensFirebase(origemId, destino, chavesIndice = []) {
   // origem pode ser um id do TMDB ou um id local ("mw-nome", pessoa sem TMDB)
   const origem = /^\d+$/.test(String(origemId)) ? String(Number(origemId)) : String(origemId || '')
-  const destinoId = Number(destino?.id)
+  const destinoId = idValidoDublagem(destino?.id) ? String(idValidoDublagem(destino.id)) : (destino?.local || idLocalDe(destino?.nome || ''))
   const vazio = { transferidas: 0, atores: [], obras: [] }
   if (!firebaseConfigurado || !origem || !destinoId || origem === String(destinoId) || !destino?.nome) return vazio
   const ehOrigem = (d) => (d?.id ? String(Number(d.id)) === origem : (d?.local || idLocalDe(d?.nome || '')) === origem)
+  const ehDestino = (d) => (d?.id ? String(Number(d.id)) === String(destinoId) : (d?.local || idLocalDe(d?.nome || '')) === String(destinoId))
 
   const contexto = await obterContextoFirestore()
   if (!contexto) return vazio
@@ -1017,6 +1018,7 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
   const db = contexto.db
   const nomeDestino = String(destino.nome).slice(0, 120)
   const fotoDestino = destino.foto ? String(destino.foto).slice(0, 300) : null
+  const destinoLocal = !idValidoDublagem(destino?.id) ? String(destinoId) : null
   const lerDoc = async (colecao, docId) => {
     const snap = await getDoc(doc(db, colecao, String(docId)))
     return snap.exists() ? snap.data() || {} : null
@@ -1026,22 +1028,22 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
   const trocarNaLista = (lista) => {
     const itens = Array.isArray(lista) ? lista : []
     const daOrigem = itens.find(ehOrigem)
-    if (!daOrigem) return { lista: itens, entrada: itens.find((d) => Number(d?.id) === destinoId) || null }
-    const jaTemDestino = itens.find((d) => Number(d?.id) === destinoId)
+    if (!daOrigem) return { lista: itens, entrada: itens.find(ehDestino) || null }
+    const jaTemDestino = itens.find(ehDestino)
     let nova
     if (jaTemDestino) {
       const temporadas = [...new Set([...(jaTemDestino.temporadas || []), ...(daOrigem.temporadas || [])])].sort((a, b) => a - b)
       nova = itens
         .filter((d) => !ehOrigem(d))
-        .map((d) => (Number(d?.id) === destinoId
-          ? { ...d, estudio: d.estudio || daOrigem.estudio || null, temporadas }
+        .map((d) => (ehDestino(d)
+          ? { ...d, id: idValidoDublagem(destino?.id), local: destinoLocal, nome: nomeDestino, foto: fotoDestino || d.foto || null, estudio: d.estudio || daOrigem.estudio || null, temporadas }
           : d))
     } else {
-      nova = itens.map((d) => (ehOrigem(d) ? { ...d, id: destinoId, local: null, nome: nomeDestino, foto: fotoDestino } : d))
+      nova = itens.map((d) => (ehOrigem(d) ? { ...d, id: idValidoDublagem(destino?.id), local: destinoLocal, nome: nomeDestino, foto: fotoDestino } : d))
     }
     // com um dublador só, temporadas não se aplicam
     if (nova.length === 1) nova = [{ ...nova[0], temporadas: [] }]
-    return { lista: nova, entrada: nova.find((d) => Number(d?.id) === destinoId) || null }
+    return { lista: nova, entrada: nova.find(ehDestino) || null }
   }
 
   const indiceOrigem = await lerDoc('dubladores', origem)
@@ -1080,7 +1082,8 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
     // índice: sai da origem, entra no destino (com o estúdio/temporadas que ficaram)
     juntar('dubladores', origem, { obras: { [chaveIndice]: deleteField() } })
     juntar('dubladores', destinoId, {
-      id: destinoId,
+      id: idValidoDublagem(destino?.id),
+      local: destinoLocal,
       nome: nomeDestino,
       obras: {
         [chaveIndice]: {
@@ -1219,6 +1222,61 @@ function lerComplementoPessoa(dados) {
   return saida
 }
 
+export async function buscarPessoasLocaisFirebase(texto, limite = 8) {
+  const busca = String(texto || '').trim()
+  if (!firebaseConfigurado || busca.length < 2) return []
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return []
+
+  const { collection, getDocs } = contexto.firestore
+  const normalizar = (valor) => String(valor || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR').trim()
+  const termo = normalizar(busca)
+
+  try {
+    const [pessoasSnap, dubladoresSnap] = await Promise.all([
+      getDocs(collection(contexto.db, 'pessoas')),
+      getDocs(collection(contexto.db, 'dubladores')),
+    ])
+
+    const encontrados = new Map()
+    const adicionar = (docSnap) => {
+      const id = String(docSnap.id || '')
+      if (!id.startsWith('mw-')) return
+      const dados = docSnap.data() || {}
+      const nome = String(dados.nome || '').trim()
+      if (!nome) return
+      const nomeNormalizado = normalizar(nome)
+      if (!nomeNormalizado.includes(termo)) return
+      const atual = encontrados.get(id)
+      encontrados.set(id, {
+        id: null,
+        local: id,
+        nome,
+        foto: dados.foto || atual?.foto || null,
+      })
+    }
+
+    pessoasSnap.forEach(adicionar)
+    dubladoresSnap.forEach(adicionar)
+
+    return [...encontrados.values()]
+      .sort((a, b) => {
+        const aa = normalizar(a.nome)
+        const bb = normalizar(b.nome)
+        const aInicio = aa.startsWith(termo) ? 0 : 1
+        const bInicio = bb.startsWith(termo) ? 0 : 1
+        return aInicio - bInicio || aa.localeCompare(bb, 'pt-BR')
+      })
+      .slice(0, limite)
+  } catch (erro) {
+    console.warn('[Must Watch] Não foi possível buscar pessoas locais:', erro)
+    return []
+  }
+}
+
 export async function carregarPessoaFirebase(pessoaId) {
   if (!firebaseConfigurado || !pessoaId) return null
   const contexto = await obterContextoFirestore()
@@ -1261,4 +1319,28 @@ export async function salvarPessoaFirebase(pessoaId, dados = {}) {
   valor.sobrepor = sobrepor.length ? sobrepor : deleteField()
   await setDoc(doc(contexto.db, 'pessoas', String(pessoaId)), valor, { merge: true })
   return true
+}
+
+
+/*
+ * Páginas da wiki que já viraram dublagem (pelo link salvo como fonte).
+ * Recebe links de páginas e devolve os que já existem — até 30 por consulta.
+ * Usado pela importação em lote para pular o que já foi feito sem abrir cada página.
+ */
+export async function paginasJaImportadasFirebase(urls = []) {
+  const unicos = [...new Set(urls.filter(Boolean))]
+  if (!firebaseConfigurado || !unicos.length) return new Set()
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return new Set()
+  const { collection, getDocs, query, where } = contexto.firestore
+  const achadas = new Set()
+  for (let i = 0; i < unicos.length; i += 30) {
+    const bloco = unicos.slice(i, i + 30)
+    const snap = await getDocs(query(collection(contexto.db, 'dublagens'), where('fonte.url', 'in', bloco)))
+    snap.forEach((d) => {
+      const url = d.data()?.fonte?.url
+      if (url) achadas.add(url)
+    })
+  }
+  return achadas
 }

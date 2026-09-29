@@ -729,7 +729,7 @@ async function abrirEpisodios(obra) {
 
     <ModalTransferirDublagens
       :aberto="transferindo"
-      :origem="pessoa ? { id: pessoa.id, nome: pessoa.nome, foto: pessoa.foto } : null"
+      :origem="pessoa ? { id: semTmdb ? null : pessoa.id, local: semTmdb ? id.value : null, nome: pessoa.nome, foto: pessoa.foto } : null"
       :obras="dublagens"
       @confirmar="transferirDublagens"
       @fechar="transferindo = false"

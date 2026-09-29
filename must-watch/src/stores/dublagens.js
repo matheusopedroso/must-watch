@@ -231,9 +231,12 @@ export const useDublagensStore = defineStore('dublagens', () => {
   async function transferirDublagens(origemId, destino, chavesIndice) {
     try {
       const r = await transferirDublagensFirebase(origemId, destino, chavesIndice)
-      for (const id of [origemId, Number(destino?.id)]) {
-        delete porDublador[id]
-        delete perfilPorDublador[id]
+      const destinoCacheId = destino?.id ? Number(destino.id) : (destino?.local || idLocalDe(destino?.nome || ''))
+      for (const id of [origemId, destinoCacheId]) {
+        if (id !== null && id !== undefined && id !== '') {
+          delete porDublador[id]
+          delete perfilPorDublador[id]
+        }
       }
       for (const atorId of r.atores) delete porAtor[atorId]
       if (r.obras.length) {

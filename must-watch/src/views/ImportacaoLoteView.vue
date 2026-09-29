@@ -12,6 +12,7 @@ import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { listarPaginasDaCategoria, urlDaPagina } from '@/services/dublagemWiki'
+import { paginasJaImportadasFirebase } from '@/services/firebase'
 import { importarPaginaDaWiki } from '@/services/importacaoEmLote'
 
 const conta = useContaStore()
@@ -34,9 +35,52 @@ const estadoInicial = () => ({
   continuar: null,    // cursor da wiki para o próximo bloco de 50
   fila: [],           // páginas do bloco atual que faltam processar
   terminou: false,
-  totais: { processadas: 0, importadas: 0, atores: 0, jaTinham: 0, semCorrespondencia: 0, erros: 0 },
+  totais: { processadas: 0, importadas: 0, atores: 0, jaTinham: 0, semCorrespondencia: 0, erros: 0, puladas: 0 },
 })
 const estado = useLocalStorage('mustwatch:importacao-lote', estadoInicial(), { mergeDefaults: true })
+
+/*
+ * Páginas já vistas neste navegador: título da página -> { status, em }.
+ * Não é zerado ao recomeçar, para pular o que já foi feito sem abrir de novo.
+ */
+const vistas = useLocalStorage('mustwatch:importacao-lote-paginas', {})
+const DIA = 24 * 60 * 60 * 1000
+function podePular(pagina) {
+  const v = vistas.value[pagina]
+  if (!v?.status) return false
+  // resultados definitivos: não adianta tentar de novo
+  if (['importado', 'ja-tem', 'nada-novo', 'sem-tabela'].includes(v.status)) return true
+  // "não achei no TMDB" pode mudar (TMDB ou wiki corrigidos): tenta de novo depois de 30 dias
+  if (v.status === 'sem-correspondencia') return Date.now() - Number(v.em || 0) < 30 * DIA
+  return false // erro: sempre tenta de novo
+}
+
+// Tira do bloco o que já foi feito: pelo registro local e pelo Firestore (link da fonte)
+async function filtrarJaFeitas(titulos) {
+  const pendentes = titulos.filter((t) => !podePular(t))
+  if (!pendentes.length) return { restantes: [], puladas: titulos.length }
+  // links atuais e os antigos (com "/pt-br", de antes da correção do endereço da wiki)
+  const links = new Map()
+  for (const t of pendentes) {
+    const url = urlDaPagina(t)
+    links.set(url, t)
+    links.set(url.replace('dublagem.fandom.com/', 'dublagem.fandom.com/pt-br/'), t)
+  }
+  let noBanco = new Set()
+  try {
+    noBanco = await paginasJaImportadasFirebase([...links.keys()])
+  } catch (erro) {
+    console.warn('[Must Watch] Não foi possível conferir as páginas já importadas:', erro)
+  }
+  const feitas = new Set([...noBanco].map((url) => links.get(url)).filter(Boolean))
+  if (feitas.size) {
+    const novas = { ...vistas.value }
+    for (const t of feitas) novas[t] = { status: 'ja-tem', em: Date.now() }
+    vistas.value = novas
+  }
+  const restantes = pendentes.filter((t) => !feitas.has(t))
+  return { restantes, puladas: titulos.length - restantes.length }
+}
 
 const rodando = ref(false)
 const atual = ref('')
@@ -59,6 +103,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
 
 function anotar(pagina, resultado) {
   registro.value = [{ pagina, ...resultado, em: Date.now() }, ...registro.value].slice(0, 150)
+  vistas.value = { ...vistas.value, [pagina]: { status: resultado.status, em: Date.now() } }
   const t = estado.value.totais
   t.processadas++
   if (resultado.status === 'importado') { t.importadas++; t.atores += resultado.atores || 0 }
@@ -79,10 +124,15 @@ async function iniciar() {
         if (estado.value.terminou) break
         atual.value = 'Buscando mais páginas na wiki…'
         const bloco = await listarPaginasDaCategoria(estado.value.categoria, estado.value.continuar)
-        estado.value.fila = bloco.titulos
         estado.value.continuar = bloco.continuar
         if (!bloco.continuar) estado.value.terminou = true
         if (!bloco.titulos.length) break
+        // pula o que já foi feito, sem abrir cada página
+        atual.value = 'Conferindo o que já foi importado…'
+        const { restantes, puladas } = await filtrarJaFeitas(bloco.titulos)
+        estado.value.totais.puladas = (estado.value.totais.puladas || 0) + puladas
+        estado.value.fila = restantes
+        if (!restantes.length) continue
       }
 
       const pagina = estado.value.fila[0]
@@ -126,8 +176,15 @@ function trocarCategoria(nome) {
 
 function recomecar() {
   if (rodando.value) return
-  if (!window.confirm('Recomeçar do início desta categoria? Os totais serão zerados (as dublagens já importadas continuam salvas).')) return
+  if (!window.confirm('Recomeçar do início desta categoria? Os totais serão zerados. As páginas já feitas são puladas rapidamente.')) return
   trocarCategoria(estado.value.categoria)
+}
+
+// Esquece as páginas vistas neste navegador (as que estão no banco continuam sendo puladas)
+function esquecerVistas() {
+  if (rodando.value) return
+  if (!window.confirm('Esquecer as páginas já vistas neste navegador? As que não tiveram correspondência serão tentadas de novo.')) return
+  vistas.value = {}
 }
 
 onBeforeUnmount(() => { parar = true })
@@ -166,6 +223,10 @@ onBeforeUnmount(() => { parar = true })
           <button v-else class="btn-principal" type="button" @click="pausar">Pausar</button>
           <button class="btn-secundario" type="button" :disabled="rodando || !jaComecou" @click="recomecar">Recomeçar</button>
         </div>
+        <p class="memoria">
+          {{ Object.keys(vistas).length }} páginas já vistas neste navegador são puladas automaticamente.
+          <button v-if="Object.keys(vistas).length" class="link" type="button" :disabled="rodando" @click="esquecerVistas">Esquecer</button>
+        </p>
         <p v-if="atual" class="atual">
           <span v-if="rodando" class="giro" aria-hidden="true"></span>
           {{ rodando ? `Processando: ${atual}` : atual }}
@@ -177,6 +238,7 @@ onBeforeUnmount(() => { parar = true })
         <div><strong>{{ estado.totais.processadas }}</strong><span>páginas</span></div>
         <div class="ok"><strong>{{ estado.totais.importadas }}</strong><span>títulos importados</span></div>
         <div class="ok"><strong>{{ estado.totais.atores }}</strong><span>atores com dublador</span></div>
+        <div><strong>{{ estado.totais.puladas || 0 }}</strong><span>puladas (já feitas)</span></div>
         <div><strong>{{ estado.totais.jaTinham }}</strong><span>já tinham</span></div>
         <div><strong>{{ estado.totais.semCorrespondencia }}</strong><span>sem correspondência</span></div>
         <div :class="{ erro: estado.totais.erros }"><strong>{{ estado.totais.erros }}</strong><span>erros</span></div>
@@ -251,4 +313,9 @@ button:disabled { opacity: 0.5; }
 .pagina small { color: var(--muted); }
 .wiki { color: var(--muted); font-size: 11px; }
 .wiki:hover { color: var(--gold); }
+.memoria { margin: 12px 0 0; color: var(--muted); font-size: 11.5px; }
+.memoria .link {
+  margin-left: 6px; padding: 0; border: 0; background: none; color: var(--gold);
+  font: inherit; text-decoration: underline; cursor: pointer;
+}
 </style>
