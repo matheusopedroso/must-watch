@@ -1301,6 +1301,39 @@ export async function buscarPessoasLocaisFirebase(texto, limite = 8) {
   }
 }
 
+/*
+ * Dubladores com dados faltando (admin): lê dubladores/ e pessoas/ uma vez cada.
+ * "Faltando" = campos que a wiki pode preencher e que o complemento local não tem.
+ * Ordena por número de obras: quem aparece mais vem primeiro.
+ */
+export const CAMPOS_PERFIL_WIKI = ['foto', 'biografia', 'nascimento', 'localNascimento', 'situacao']
+
+export async function listarDubladoresIncompletosFirebase() {
+  if (!firebaseConfigurado) return []
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return []
+  const { collection, getDocs } = contexto.firestore
+  const [dubladoresSnap, pessoasSnap] = await Promise.all([
+    getDocs(collection(contexto.db, 'dubladores')),
+    getDocs(collection(contexto.db, 'pessoas')),
+  ])
+  const complementos = new Map()
+  pessoasSnap.forEach((d) => complementos.set(d.id, lerComplementoPessoa(d.data())))
+
+  const lista = []
+  dubladoresSnap.forEach((d) => {
+    const dados = d.data() || {}
+    const complemento = complementos.get(d.id) || {}
+    const nome = String(complemento.nome || dados.nome || '').trim()
+    if (!nome) return
+    const faltando = CAMPOS_PERFIL_WIKI.filter((c) => !complemento[c])
+    if (!faltando.length) return
+    const obras = dados.obras && typeof dados.obras === 'object' ? Object.keys(dados.obras).length : 0
+    lista.push({ id: d.id, nome: nome.slice(0, 120), faltando, obras })
+  })
+  return lista.sort((a, b) => b.obras - a.obras || a.nome.localeCompare(b.nome, 'pt-BR'))
+}
+
 export async function carregarPessoaFirebase(pessoaId) {
   if (!firebaseConfigurado || !pessoaId) return null
   const contexto = await obterContextoFirestore()

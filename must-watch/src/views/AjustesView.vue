@@ -83,6 +83,22 @@ function confirmarPermissaoConteudoAdulto() {
           <RouterLink class="btn btn-contorno-claro" :to="{ name: 'importacao-lote' }">Abrir</RouterLink>
         </div>
       </div>
+      <div class="aj-card">
+        <div class="aj-topo">
+          <div class="aj-icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          </div>
+          <div class="aj-textos">
+            <div class="aj-titulo-linha">
+              <h3 class="aj-titulo">Completar dubladores</h3>
+            </div>
+            <p class="aj-desc">Encontra dubladores sem foto, biografia ou datas e preenche pela Dublagem Wiki, com pausa e retomada.</p>
+          </div>
+        </div>
+        <div class="aj-acoes">
+          <RouterLink class="btn btn-contorno-claro" :to="{ name: 'completar-dubladores' }">Abrir</RouterLink>
+        </div>
+      </div>
     </section>
 
     <section class="aj-grupo">

@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { carregarPessoaFirebase, carregarPessoasFirebase, salvarPessoaFirebase } from '@/services/firebase'
+import { buscarPerfilDubladorWiki } from '@/services/dublagemWiki'
+
+const CAMPOS_WIKI = ['foto', 'biografia', 'nascimento', 'localNascimento', 'falecimento', 'situacao']
 
 /*
  * Complemento local de pessoas (dados que faltam no TMDB, ou pessoas sem TMDB).
@@ -76,5 +79,29 @@ export const usePessoasStore = defineStore('pessoas', () => {
     }
   }
 
-  return { complementos, complementoDe, fotoDe, fotoFinal, prevalece, carregar, carregarVarios, salvar }
+  /*
+   * Completa pela Dublagem Wiki, sem revisão: só aceita a página cujo título é o nome
+   * da pessoa e só preenche campos VAZIOS (nada salvo antes é trocado).
+   * Devolve { status: 'completado' | 'nada-novo' | 'sem-pagina', campos?, url? }; lança erro se falhar.
+   */
+  async function completarPelaWiki(id, nome) {
+    const k = chave(id)
+    if (!k || !nome) return { status: 'sem-pagina' }
+    const perfil = await buscarPerfilDubladorWiki(nome, { exato: true })
+    if (!perfil) return { status: 'sem-pagina' }
+
+    const atual = (await carregarPessoaFirebase(k)) || {} // lê do banco: o cache pode estar velho
+    const novo = { ...atual }
+    const campos = CAMPOS_WIKI.filter((c) => !novo[c] && perfil[c])
+    for (const c of campos) novo[c] = perfil[c]
+    const url = perfil.pagina?.url
+    if (!campos.length) {
+      complementos.value = { ...complementos.value, [k]: Object.keys(atual).length ? atual : null }
+      return { status: 'nada-novo', url }
+    }
+    if (!(await salvar(k, novo))) throw new Error('não foi possível salvar')
+    return { status: 'completado', campos, url }
+  }
+
+  return { complementos, complementoDe, fotoDe, fotoFinal, prevalece, carregar, carregarVarios, salvar, completarPelaWiki }
 })

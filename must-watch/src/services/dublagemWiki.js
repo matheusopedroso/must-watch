@@ -640,14 +640,16 @@ export function lerPerfilDubladorWiki(texto) {
 /*
  * Procura a página do dublador pelo nome e lê o perfil (com o link direto da foto).
  * Prefere a página cujo título bate com o nome; aceita só páginas com "Infobox de dublador".
+ * exato: só aceita página cujo título bate com o nome (uso em lote, sem revisão humana).
  */
-export async function buscarPerfilDubladorWiki(nome) {
+export async function buscarPerfilDubladorWiki(nome, { exato = false } = {}) {
   const alvo = normalizarNome(nome)
   const paginas = await buscarPaginasWiki(nome)
-  const ordenadas = [
-    ...paginas.filter((p) => normalizarNome(p.titulo.replace(/\s*\([^)]*\)\s*$/, '')) === alvo),
-    ...paginas.filter((p) => normalizarNome(p.titulo.replace(/\s*\([^)]*\)\s*$/, '')) !== alvo),
-  ].slice(0, 2)
+  const bate = (p) => normalizarNome(p.titulo.replace(/\s*\([^)]*\)\s*$/, '')) === alvo
+  const ordenadas = (exato
+    ? paginas.filter(bate)
+    : [...paginas.filter(bate), ...paginas.filter((p) => !bate(p))]
+  ).slice(0, 2)
   for (const pagina of ordenadas) {
     const { titulo, url, wikitexto } = await obterWikitexto(pagina.titulo)
     const perfil = lerPerfilDubladorWiki(wikitexto)

@@ -4,7 +4,8 @@ import { imagem } from '@/services/tmdb'
 import { rotuloTemporadas } from '@/utils/temporadas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { usePessoasStore } from '@/stores/pessoas'
-import { watch } from 'vue'
+import { useContaStore } from '@/stores/conta'
+import { computed, ref, watch } from 'vue'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -22,6 +23,31 @@ watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
   const ids = (lista || []).map(idDaPessoa).filter(Boolean)
   if (ids.length) pessoas.carregarVarios(ids)
 }, { immediate: true })
+
+/* Admin: puxar os dados do dublador pela Dublagem Wiki (mesma função da tela "Completar dubladores") */
+const conta = useContaStore()
+const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
+const puxando = ref({}) // id -> 'carregando' | 'completado' | 'nada-novo' | 'sem-pagina' | 'erro'
+const DICAS = {
+  carregando: 'Buscando na wiki…',
+  completado: 'Dados preenchidos pela wiki',
+  'nada-novo': 'A wiki não tem nada novo',
+  'sem-pagina': 'Sem página na wiki com esse nome',
+  erro: 'Não foi possível buscar agora',
+}
+const estadoDe = (d) => puxando.value[idDaPessoa(d)] || null
+async function puxarDaWiki(d) {
+  const id = idDaPessoa(d)
+  if (!id || estadoDe(d) === 'carregando') return
+  puxando.value = { ...puxando.value, [id]: 'carregando' }
+  let status = 'erro'
+  try {
+    status = (await pessoas.completarPelaWiki(id, d.nome)).status
+  } catch (erro) {
+    console.warn('[Must Watch] Não foi possível puxar da wiki:', erro)
+  }
+  puxando.value = { ...puxando.value, [id]: status }
+}
 </script>
 
 <template>
@@ -34,14 +60,15 @@ watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
     </p>
 
     <div class="lista">
-      <component
-        :is="'button'"
+      <div
         v-for="d in lista"
         :key="idDaPessoa(d) || d.nome"
-        class="item"
-        :class="{ clicavel: true }"
-        :type="'button'"
+        class="item clicavel"
+        role="button"
+        tabindex="0"
         @click="emit('abrir', d)"
+        @keydown.enter.prevent="emit('abrir', d)"
+        @keydown.space.prevent="emit('abrir', d)"
       >
         <img v-if="fotoDe(d)" :src="imagem(fotoDe(d), 'm')" alt="" />
         <div v-else class="sem-foto">
@@ -53,8 +80,22 @@ watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
             {{ [rotuloTemporadas(d.temporadas), d.estudio].filter(Boolean).join(' · ') }}
           </span>
         </div>
+        <button
+          v-if="ehAdmin"
+          class="puxar"
+          :class="estadoDe(d)"
+          type="button"
+          :disabled="estadoDe(d) === 'carregando'"
+          :title="DICAS[estadoDe(d)] || 'Puxar dados da Dublagem Wiki'"
+          :aria-label="DICAS[estadoDe(d)] || `Puxar dados de ${d.nome} da Dublagem Wiki`"
+          @click.stop="puxarDaWiki(d)"
+          @keydown.stop
+        >
+          <svg v-if="estadoDe(d) === 'completado'" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+          <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
+        </button>
         <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-      </component>
+      </div>
     </div>
   </ModalBase>
 </template>
@@ -80,4 +121,19 @@ img, .sem-foto {
 .estudio { display: block; margin-top: 3px; color: var(--muted); font-family: var(--ui); font-size: 11px; }
 svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .seta { width: 16px; height: 16px; flex: 0 0 auto; }
+.clicavel:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.puxar {
+  display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 auto; padding: 0;
+  border: 1px solid rgba(244, 237, 224, 0.12); border-radius: 50%; background: none; cursor: pointer;
+}
+.puxar svg { width: 15px; height: 15px; }
+.puxar:hover { border-color: var(--gold); }
+.puxar:hover svg { stroke: var(--gold); }
+.puxar.carregando { cursor: default; animation: pulsar 1s ease-in-out infinite; }
+.puxar.completado { border-color: rgba(111, 168, 160, 0.6); }
+.puxar.completado svg { stroke: var(--teal); }
+.puxar.sem-pagina, .puxar.nada-novo { opacity: 0.45; }
+.puxar.erro { border-color: rgba(217, 138, 120, 0.6); }
+.puxar.erro svg { stroke: #d98a78; }
+@keyframes pulsar { 50% { opacity: 0.4; } }
 </style>
