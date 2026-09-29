@@ -1,3 +1,4 @@
+import { idLocalDe } from '@/utils/pessoaLocal'
 import { limparTemporadas } from '@/utils/temporadas'
 /*
  * Firebase — identidade persistente + sincronização da conta do Must Watch.
@@ -740,13 +741,19 @@ const textoDublagem = (v, max) => (v ? String(v).trim().slice(0, max) : null)
 
 function limparListaDublagem(lista, tipo) {
   const limpa = (Array.isArray(lista) ? lista : [])
-    .map((d) => ({
-      id: idValidoDublagem(d?.id),
-      nome: textoDublagem(d?.nome, 120),
-      foto: textoDublagem(d?.foto, 300),
-      estudio: textoDublagem(d?.estudio, 120),
-      temporadas: tipo === 'serie' ? limparTemporadas(d?.temporadas) : [],
-    }))
+    .map((d) => {
+      const id = idValidoDublagem(d?.id)
+      const nome = textoDublagem(d?.nome, 120)
+      return {
+        id,
+        // sem TMDB: id do próprio app ("mw-nome"), para ter página e índice
+        local: id ? null : (typeof d?.local === 'string' && d.local.startsWith('mw-') ? d.local.slice(0, 90) : idLocalDe(nome)),
+        nome,
+        foto: textoDublagem(d?.foto, 300),
+        estudio: textoDublagem(d?.estudio, 120),
+        temporadas: tipo === 'serie' ? limparTemporadas(d?.temporadas) : [],
+      }
+    })
     .filter((d) => d.nome)
     .slice(0, 10)
   // temporadas só fazem sentido quando há mais de um dublador
@@ -792,16 +799,18 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
 
     atores[String(atorId)] = limpa.length ? { lista: limpa, atualizadoEm: agora } : deleteField()
 
-    // sai do índice de quem deixou a lista
-    const idsNovos = new Set(limpa.map((d) => d.id).filter(Boolean))
+    // sai do índice de quem deixou a lista (TMDB ou id local)
+    const chaveDublador = (d) => (idValidoDublagem(d?.id) ? String(idValidoDublagem(d.id)) : (d?.local || (d?.nome ? idLocalDe(d.nome) : null)))
+    const idsNovos = new Set(limpa.map(chaveDublador).filter(Boolean))
     for (const d of anteriores) {
-      const idAnterior = idValidoDublagem(d?.id)
+      const idAnterior = chaveDublador(d)
       if (idAnterior && !idsNovos.has(idAnterior)) noDublador(idAnterior).obras[chaveIndice] = deleteField()
     }
-    // entra/atualiza no índice de cada dublador com página no TMDB
+    // entra/atualiza no índice de cada dublador (com ou sem TMDB)
     for (const d of limpa) {
-      if (!d.id) continue
-      const alvo = noDublador(d.id)
+      const idIndice = chaveDublador(d)
+      if (!idIndice) continue
+      const alvo = noDublador(idIndice)
       alvo.nome = d.nome
       alvo.obras[chaveIndice] = {
         ...dadosObra,
@@ -845,7 +854,7 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
   gravacoes.push([doc(contexto.db, 'dublagens', String(chave)), docObra])
   for (const [id, dados] of porDublador) {
     const valor = { obras: dados.obras }
-    if (dados.nome) Object.assign(valor, { id, nome: dados.nome })
+    if (dados.nome) Object.assign(valor, { id: /^\d+$/.test(String(id)) ? Number(id) : id, nome: dados.nome })
     gravacoes.push([doc(contexto.db, 'dubladores', String(id)), valor])
   }
   for (const [id, dados] of porAtor) {
@@ -994,10 +1003,12 @@ export async function sincronizarPessoaFirebase(pessoaId, { nome, foto }) {
  * Devolve { transferidas, atores: [atorId], obras: [chave] }.
  */
 export async function transferirDublagensFirebase(origemId, destino, chavesIndice = []) {
-  const origem = Number(origemId)
+  // origem pode ser um id do TMDB ou um id local ("mw-nome", pessoa sem TMDB)
+  const origem = /^\d+$/.test(String(origemId)) ? String(Number(origemId)) : String(origemId || '')
   const destinoId = Number(destino?.id)
   const vazio = { transferidas: 0, atores: [], obras: [] }
-  if (!firebaseConfigurado || !origem || !destinoId || origem === destinoId || !destino?.nome) return vazio
+  if (!firebaseConfigurado || !origem || !destinoId || origem === String(destinoId) || !destino?.nome) return vazio
+  const ehOrigem = (d) => (d?.id ? String(Number(d.id)) === origem : (d?.local || idLocalDe(d?.nome || '')) === origem)
 
   const contexto = await obterContextoFirestore()
   if (!contexto) return vazio
@@ -1014,19 +1025,19 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
   // troca a origem pelo destino numa lista de dubladores
   const trocarNaLista = (lista) => {
     const itens = Array.isArray(lista) ? lista : []
-    const daOrigem = itens.find((d) => Number(d?.id) === origem)
+    const daOrigem = itens.find(ehOrigem)
     if (!daOrigem) return { lista: itens, entrada: itens.find((d) => Number(d?.id) === destinoId) || null }
     const jaTemDestino = itens.find((d) => Number(d?.id) === destinoId)
     let nova
     if (jaTemDestino) {
       const temporadas = [...new Set([...(jaTemDestino.temporadas || []), ...(daOrigem.temporadas || [])])].sort((a, b) => a - b)
       nova = itens
-        .filter((d) => Number(d?.id) !== origem)
+        .filter((d) => !ehOrigem(d))
         .map((d) => (Number(d?.id) === destinoId
           ? { ...d, estudio: d.estudio || daOrigem.estudio || null, temporadas }
           : d))
     } else {
-      nova = itens.map((d) => (Number(d?.id) === origem ? { ...d, id: destinoId, nome: nomeDestino, foto: fotoDestino } : d))
+      nova = itens.map((d) => (ehOrigem(d) ? { ...d, id: destinoId, local: null, nome: nomeDestino, foto: fotoDestino } : d))
     }
     // com um dublador só, temporadas não se aplicam
     if (nova.length === 1) nova = [{ ...nova[0], temporadas: [] }]
@@ -1111,8 +1122,11 @@ export async function carregarPerfilEDublagensDoDubladorFirebase(dubladorId) {
     : []
 
   const perfil = {
+    nome: typeof dados.nome === 'string' ? dados.nome : '',
     falecido: dados.falecido === true,
     emAtividade: dados.emAtividade === true,
+    // situação: ativo | aposentado | falecido (null = nunca definida → em atividade)
+    situacao: ['ativo', 'aposentado', 'falecido'].includes(dados.situacao) ? dados.situacao : null,
     urlApoio: typeof dados.urlApoio === 'string' ? dados.urlApoio : '',
   }
 
@@ -1135,9 +1149,10 @@ export async function salvarPerfilDubladorFirebase(dubladorId, perfil = {}) {
   await setDoc(
     doc(contexto.db, 'dubladores', String(dubladorId)),
     {
-      id: Number(dubladorId),
+      id: /^\d+$/.test(String(dubladorId)) ? Number(dubladorId) : String(dubladorId),
       falecido: perfil.falecido === true,
       emAtividade: perfil.emAtividade === true,
+      situacao: ['ativo', 'aposentado', 'falecido'].includes(perfil.situacao) ? perfil.situacao : null,
       urlApoio: url || null,
       perfilAtualizadoEm: Date.now(),
     },
@@ -1179,4 +1194,61 @@ export async function salvarEstudioFirebase(nome) {
   const { doc, setDoc } = contexto.firestore
   await setDoc(doc(contexto.db, 'estudios', id), { nome: limpo, criadoEm: Date.now() }, { merge: true })
   return { id, nome: limpo }
+}
+
+
+/* ------------------------------------------------------------------
+ * Complemento local de pessoas: pessoas/{id}
+ *   id = id do TMDB ("1234") ou id local ("mw-nome") para quem não tem TMDB.
+ *   { nome?, foto?, biografia?, localNascimento?, nascimento?, falecimento?, atualizadoEm }
+ * Para quem tem TMDB, cada campo só aparece quando o TMDB não tem aquele dado.
+ * ------------------------------------------------------------------ */
+const CAMPOS_PESSOA = ['nome', 'foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento']
+const LIMITES_PESSOA = { nome: 120, foto: 500, biografia: 5000, localNascimento: 160, nascimento: 10, falecimento: 10 }
+
+function lerComplementoPessoa(dados) {
+  const saida = {}
+  for (const campo of CAMPOS_PESSOA) {
+    if (typeof dados?.[campo] === 'string' && dados[campo].trim()) saida[campo] = dados[campo]
+  }
+  return saida
+}
+
+export async function carregarPessoaFirebase(pessoaId) {
+  if (!firebaseConfigurado || !pessoaId) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { doc, getDoc } = contexto.firestore
+  const snap = await getDoc(doc(contexto.db, 'pessoas', String(pessoaId)))
+  return snap.exists() ? lerComplementoPessoa(snap.data()) : null
+}
+
+/* Vários de uma vez (cartões do elenco): consultas de até 30 ids */
+export async function carregarPessoasFirebase(ids = []) {
+  const unicos = [...new Set(ids.map(String).filter(Boolean))]
+  if (!firebaseConfigurado || !unicos.length) return {}
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return {}
+  const { collection, documentId, getDocs, query, where } = contexto.firestore
+  const resultado = {}
+  for (let i = 0; i < unicos.length; i += 30) {
+    const bloco = unicos.slice(i, i + 30)
+    const snap = await getDocs(query(collection(contexto.db, 'pessoas'), where(documentId(), 'in', bloco)))
+    snap.forEach((d) => { resultado[d.id] = lerComplementoPessoa(d.data()) })
+  }
+  return resultado
+}
+
+export async function salvarPessoaFirebase(pessoaId, dados = {}) {
+  if (!firebaseConfigurado || !pessoaId) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, setDoc, deleteField } = contexto.firestore
+  const valor = { atualizadoEm: Date.now() }
+  for (const campo of CAMPOS_PESSOA) {
+    const texto = typeof dados[campo] === 'string' ? dados[campo].trim().slice(0, LIMITES_PESSOA[campo]) : ''
+    valor[campo] = texto || deleteField() // campo vazio = remove
+  }
+  await setDoc(doc(contexto.db, 'pessoas', String(pessoaId)), valor, { merge: true })
+  return true
 }

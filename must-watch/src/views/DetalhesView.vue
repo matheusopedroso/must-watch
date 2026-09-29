@@ -20,6 +20,8 @@ import { useSessaoStore } from '@/stores/sessao'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
+import { usePessoasStore } from '@/stores/pessoas'
+import { idDaPessoa } from '@/utils/pessoaLocal'
 import { useEstudiosStore } from '@/stores/estudios'
 import { encontrarPaginaAutomatica, estudiosUsados, listaFinal } from '@/services/importarDublagem'
 
@@ -32,6 +34,7 @@ const sessao = useSessaoStore()
 const avaliacoes = useAvaliacoesStore()
 const conta = useContaStore()
 const dublagens = useDublagensStore()
+const pessoasStore = usePessoasStore()
 const estudiosStore = useEstudiosStore()
 
 const midia = ref(null)
@@ -545,10 +548,14 @@ async function importarAutomaticamente(obra) {
 }
 
 function abrirDublador(d) {
-  if (!d?.id) return
+  const idPessoa = idDaPessoa(d) // TMDB ou id local ("mw-nome")
+  if (!idPessoa) return
   atorVendo.value = null
-  router.push({ name: 'ator', params: { id: d.id } })
+  router.push({ name: 'ator', params: { id: idPessoa } })
 }
+
+// Cartões do elenco: quem vem sem foto do TMDB usa a do complemento local
+const comFotoLocal = (p) => (p.foto ? p : { ...p, foto: pessoasStore.fotoDe(p.id) })
 
 async function salvarDublador(lista) {
   const ator = atorDublagem.value
@@ -598,6 +605,13 @@ const totalAbaElenco = computed(() => {
   return abaElenco.value === 'demais' ? elencoSecundario.value.length : (midia.value?.elenco?.length || 0)
 })
 const restanteSecundario = computed(() => Math.max(0, elencoSecundario.value.length - qtdSecundario.value))
+
+// fotos do complemento local para os cartões exibidos sem foto (uma consulta a cada 30)
+watch(elencoAtual, (lista) => {
+  const semFoto = (lista || []).filter((p) => !p.foto && p.id).map((p) => p.id)
+  if (semFoto.length) pessoasStore.carregarVarios(semFoto)
+}, { immediate: true })
+
 
 watch(() => midia.value?.chave, () => {
   abaElenco.value = 'principais'
@@ -1180,7 +1194,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 <CartaoPessoa
                   v-for="p in elencoAtual"
                   :key="`${abaElenco}-${p.id || p.nome + p.personagem}`"
-                  :pessoa="p"
+                  :pessoa="comFotoLocal(p)"
                   :dubladores="dubladoresDe(p)"
                   :pode-editar="ehAdmin"
                   @abrir="abrirAtor"

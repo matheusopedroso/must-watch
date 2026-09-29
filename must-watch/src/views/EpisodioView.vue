@@ -8,6 +8,8 @@ import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
+import { usePessoasStore } from '@/stores/pessoas'
+import { idDaPessoa } from '@/utils/pessoaLocal'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import ModalDubladores from '@/components/ModalDubladores.vue'
 import ModalDublador from '@/components/ModalDublador.vue'
@@ -20,6 +22,7 @@ const ui = useUiStore()
 const conta = useContaStore()
 const painelAvaliacoes = ref(null)
 const dublagens = useDublagensStore()
+const pessoasStore = usePessoasStore()
 
 const episodio = ref(null)
 const serie = ref(null)
@@ -68,6 +71,11 @@ const gruposElenco = computed(() => ({
 
 const elencoAtual = computed(() => gruposElenco.value[abaElenco.value] || [])
 const elencoVisivel = computed(() => elencoAtual.value.slice(0, quantidadeVisivel.value))
+// fotos do complemento local para quem aparece sem foto (uma consulta a cada 30)
+watch(elencoVisivel, (lista) => {
+  const semFoto = (lista || []).filter((p) => !p.foto && p.id).map((p) => p.id)
+  if (semFoto.length) usePessoasStore().carregarVarios(semFoto)
+}, { immediate: true })
 const podeCarregarMais = computed(() => quantidadeVisivel.value < elencoAtual.value.length)
 const quantidadeRestante = computed(() =>
   Math.min(12, Math.max(0, elencoAtual.value.length - quantidadeVisivel.value)),
@@ -117,10 +125,14 @@ async function compartilhar() {
 }
 
 function abrirPessoa(pessoa) {
-  if (!pessoa?.id) return
+  const idPessoa = idDaPessoa(pessoa) // TMDB ou id local de dublador sem TMDB
+  if (!idPessoa) return
   atorVendo.value = null
-  router.push({ name: 'ator', params: { id: pessoa.id } })
+  router.push({ name: 'ator', params: { id: idPessoa } })
 }
+
+// Cartões do elenco: quem vem sem foto do TMDB usa a do complemento local
+const comFotoLocal = (p) => (p.foto ? p : { ...p, foto: pessoasStore.fotoDe(p.id) })
 
 /* ---- Dubladores: vêm do cadastro da série, filtrados pela temporada deste episódio ---- */
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
@@ -350,7 +362,7 @@ watch(
             <CartaoPessoa
               v-for="pessoa in elencoVisivel"
               :key="`${abaElenco}-${pessoa.id}`"
-              :pessoa="pessoa"
+              :pessoa="comFotoLocal(pessoa)"
               :dubladores="dubladoresNoEpisodio(pessoa)"
               :pode-editar="ehAdmin"
               @abrir="abrirPessoa"

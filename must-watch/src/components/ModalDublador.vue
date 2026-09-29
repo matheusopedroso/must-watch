@@ -126,7 +126,7 @@ function salvar() {
           </div>
           <span class="nome">
             {{ d.nome }}
-            <small class="origem">{{ d.id ? `TMDB #${d.id}` : 'cadastro manual' }}</small>
+            <small class="origem">{{ d.id ? `TMDB #${d.id}` : 'sem TMDB (página no app)' }}</small>
           </span>
           <button
             class="remover trocar"

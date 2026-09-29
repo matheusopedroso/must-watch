@@ -8,9 +8,11 @@ import { useContaStore } from '@/stores/conta'
 import { detalhesAtor, esquecerObrasTMDB, esquecerPessoaTMDB, imagem, resumoSerie } from '@/services/tmdb'
 import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
 import ModalBase from '@/components/ModalBase.vue'
-import ModalEditarDublador from '@/components/ModalEditarDublador.vue'
 import ModalTransferirDublagens from '@/components/ModalTransferirDublagens.vue'
+import ModalComplementoPessoa from '@/components/ModalComplementoPessoa.vue'
 import { useDublagensStore } from '@/stores/dublagens'
+import { usePessoasStore } from '@/stores/pessoas'
+import { ehIdLocal, idDaPessoa } from '@/utils/pessoaLocal'
 import { rotuloTemporadas } from '@/utils/temporadas'
 
 const route = useRoute()
@@ -19,13 +21,22 @@ const ui = useUiStore()
 const config = useConfigStore()
 const conta = useContaStore()
 const dublagensStore = useDublagensStore()
+const pessoasStore = usePessoasStore()
 const dublagens = ref([])          // obras em que esta pessoa DUBLOU alguém
 const perfilDublador = ref(null)
-const editarDubladorAberto = ref(false)
 const salvandoPerfilDublador = ref(false)
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 const ehDublador = computed(() => dublagens.value.length > 0 || Boolean(perfilDublador.value))
-const podeApoiarDublador = computed(() => Boolean(perfilDublador.value?.urlApoio) && !perfilDublador.value?.falecido)
+// Situação: falecido (data do TMDB/local ou marcado), aposentado (marcado) ou em atividade
+const situacao = computed(() => {
+  const p = perfilDublador.value || {}
+  if (pessoa.value?.falecimento || p.situacao === 'falecido' || (!p.situacao && p.falecido === true)) return 'falecido'
+  if (p.situacao === 'aposentado') return 'aposentado'
+  return 'ativo'
+})
+const falecido = computed(() => situacao.value === 'falecido')
+const ROTULO_SITUACAO = { ativo: 'Em atividade', aposentado: 'Aposentado', falecido: 'Falecido' }
+const podeApoiarDublador = computed(() => Boolean(perfilDublador.value?.urlApoio) && !falecido.value)
 const dubladoresDoAtor = ref([])   // obras em que esta pessoa FOI dublada
 const abaPessoa = ref('trabalhos') // trabalhos | dubladores | dublados
 
@@ -34,15 +45,19 @@ const vozesDoAtor = computed(() => {
   const grupos = new Map()
   for (const obra of dubladoresDoAtor.value) {
     for (const d of obra.lista || []) {
-      const chaveDublador = d.id ? `id:${d.id}` : `nome:${String(d.nome).toLowerCase()}`
-      const grupo = grupos.get(chaveDublador) || { chave: chaveDublador, id: d.id || null, nome: d.nome, foto: d.foto || null, legenda: 'Voz de', obras: [] }
+      // com TMDB: id numérico; sem TMDB: id local "mw-nome" (tem página no app)
+      const idPessoa = idDaPessoa(d)
+      const chaveDublador = `id:${idPessoa}`
+      const grupo = grupos.get(chaveDublador) || { chave: chaveDublador, id: idPessoa, nome: d.nome, foto: d.foto || null, legenda: 'Voz de', obras: [] }
       if (!grupo.foto && d.foto) grupo.foto = d.foto
       grupo.obras.push({ ...obra, estudio: d.estudio || null, temporadas: d.temporadas || [] })
       grupos.set(chaveDublador, grupo)
     }
   }
-  // quem dublou mais vezes aparece primeiro
-  return [...grupos.values()].sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
+  // quem dublou mais vezes aparece primeiro; sem foto, usa a do complemento local
+  return [...grupos.values()]
+    .map((g) => ({ ...g, foto: g.foto || pessoasStore.fotoDe(g.id) }))
+    .sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
 })
 
 /* Aba Atores dublados: agrupa por ator; cada um lista as obras em que esta pessoa fez a voz dele */
@@ -58,11 +73,18 @@ const atoresDublados = computed(() => {
     grupo.obras.push(d)
     grupos.set(chaveAtor, grupo)
   }
-  return [...grupos.values()].sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
+  return [...grupos.values()].map((g) => ({ ...g, foto: g.foto || pessoasStore.fotoDe(g.id) })).sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
+})
+
+// fotos de complemento local para quem aparece sem foto nas abas de dublagem
+watch([vozesDoAtor, atoresDublados], ([vozes, atores]) => {
+  const semFoto = [...vozes, ...atores].filter((g) => !g.foto && g.id).map((g) => g.id)
+  if (semFoto.length) pessoasStore.carregarVarios(semFoto)
 })
 
 const abasPessoa = computed(() => [
-  { id: 'trabalhos', rotulo: 'Trabalhos', total: pessoa.value?.obras?.length || 0 },
+  // quem não tem TMDB não tem filmografia
+  !semTmdb.value && { id: 'trabalhos', rotulo: 'Trabalhos', total: pessoa.value?.obras?.length || 0 },
   vozesDoAtor.value.length && { id: 'dubladores', rotulo: 'Dubladores', total: vozesDoAtor.value.length },
   atoresDublados.value.length && { id: 'dublados', rotulo: 'Atores dublados', total: atoresDublados.value.length },
 ].filter(Boolean))
@@ -80,14 +102,31 @@ function abrirObraDaVoz(obra) {
   ui.abrirDetalhes(obra)
 }
 const resumoObras = (v) => v.obras.map((o) => o.titulo).join(', ')
-const pessoa = ref(null)
+const pessoaBase = ref(null)   // dados do TMDB (ou base mínima de quem não tem TMDB)
+const complemento = computed(() => pessoasStore.complementoDe(id.value))
+const CAMPOS_COMPLEMENTO = ['foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento']
+// o TMDB prevalece; o complemento só preenche o que estiver faltando
+const pessoa = computed(() => {
+  const base = pessoaBase.value
+  if (!base) return null
+  const extra = complemento.value || {}
+  const mesclada = { ...base }
+  for (const campo of CAMPOS_COMPLEMENTO) mesclada[campo] = base[campo] || extra[campo] || null
+  if (base.local) mesclada.nome = extra.nome || base.nome
+  return mesclada
+})
 const erro = ref(false)
 const filtro = ref('todos')
 const quantidadeVisivel = ref(12)
 const biografiaAberta = ref(false)
 const adultosRevelados = ref(new Set())
 
-const id = computed(() => Number(route.params.id))
+// id do TMDB (número) ou id local ("mw-nome") de quem não tem TMDB
+const id = computed(() => {
+  const bruto = String(route.params.id || '')
+  return ehIdLocal(bruto) ? bruto : Number(bruto)
+})
+const semTmdb = computed(() => ehIdLocal(id.value))
 const obrasVisiveis = computed(() => {
   const obras = pessoa.value?.obras || []
   return config.mostrarConteudoAdulto ? obras : obras.filter((obra) => !obra.adulto)
@@ -188,7 +227,7 @@ watch(filtro, () => {
 watch(
   id,
   async (valor) => {
-    pessoa.value = null
+    pessoaBase.value = null
     erro.value = false
     filtro.value = 'todos'
     fecharBiografia()
@@ -200,17 +239,28 @@ watch(
     dublagens.value = []
     perfilDublador.value = null
     dubladoresDoAtor.value = []
-    abaPessoa.value = 'trabalhos'
-    dublagensStore.carregarDadosDublador(valor).then((resultado) => {
-      if (id.value !== valor) return
+    abaPessoa.value = ehIdLocal(valor) ? 'dublados' : 'trabalhos'
+    pessoasStore.carregar(valor)
+    const dadosDublador = dublagensStore.carregarDadosDublador(valor).then((resultado) => {
+      if (id.value !== valor) return resultado
       dublagens.value = resultado.obras || []
       perfilDublador.value = resultado.perfil || null
+      return resultado
     })
     dublagensStore.dubladoresDoAtor(valor).then((lista) => {
       if (id.value === valor) dubladoresDoAtor.value = lista
     })
     try {
-      pessoa.value = await detalhesAtor(valor)
+      if (ehIdLocal(valor)) {
+        // pessoa sem TMDB: nome vem do complemento ou do índice de dublagens
+        const [resultado, extra] = await Promise.all([dadosDublador, pessoasStore.carregar(valor)])
+        if (id.value !== valor) return
+        const nome = extra?.nome || resultado?.perfil?.nome
+        if (!nome && !resultado?.obras?.length) throw new Error('Pessoa não encontrada')
+        pessoaBase.value = { id: valor, local: true, nome: nome || 'Dublador', foto: null, biografia: '', obras: [] }
+      } else {
+        pessoaBase.value = await detalhesAtor(valor)
+      }
       seoPessoa(pessoa.value)
     } catch {
       erro.value = true
@@ -232,7 +282,7 @@ async function sincronizarComTmdb() {
     esquecerPessoaTMDB(pessoaId)
     const atualizada = await detalhesAtor(pessoaId)
     if (id.value !== pessoaId) return
-    pessoa.value = atualizada
+    pessoaBase.value = atualizada
     // títulos onde a pessoa aparece (como atriz/ator ou dublando): o elenco guardado
     // desses títulos é descartado, para o cartão mostrar a foto e o nome novos
     const titulos = [
@@ -264,6 +314,16 @@ async function sincronizarComTmdb() {
   }
 }
 
+/* Completar dados (admin): complemento local, o TMDB prevalece quando tiver */
+const completando = ref(false)
+async function salvarComplemento({ complemento: dados, perfil }) {
+  const ok = await pessoasStore.salvar(id.value, dados)
+  // perfil de dublador (falecido / link de apoio) vai junto, no mesmo formulário
+  const okPerfil = perfil ? await salvarPerfil(perfil) : true
+  completando.value = false
+  ui.avisar(ok && okPerfil ? 'Dados salvos ✓' : 'Não foi possível salvar tudo')
+}
+
 /* Transferir dublagens desta pessoa para outra (admin; corrige homônimo da importação) */
 const transferindo = ref(false)
 async function transferirDublagens({ destino, chaves }) {
@@ -284,18 +344,11 @@ async function transferirDublagens({ destino, chaves }) {
 }
 
 async function salvarPerfil(perfil = null) {
-  if (!ehAdmin.value || !pessoa.value || salvandoPerfilDublador.value) return
-  if (perfil) perfilDublador.value = { ...perfil }
+  if (!ehAdmin.value || !pessoa.value || salvandoPerfilDublador.value) return false
+  if (perfil) perfilDublador.value = { ...(perfilDublador.value || {}), ...perfil }
   salvandoPerfilDublador.value = true
   try {
-    const ok = await dublagensStore.salvarPerfilDublador(pessoa.value.id, perfilDublador.value || {})
-    if (!ok) {
-      ui.avisar('Não foi possível salvar o perfil do dublador')
-      return
-    }
-    perfilDublador.value = { ...perfilDublador.value }
-    editarDubladorAberto.value = false
-    ui.avisar('Perfil do dublador atualizado')
+    return await dublagensStore.salvarPerfilDublador(pessoa.value.id, perfilDublador.value || {})
   } finally {
     salvandoPerfilDublador.value = false
   }
@@ -361,12 +414,29 @@ async function abrirEpisodios(obra) {
           </div>
 
           <div class="hero-info">
-            <span class="tipo-label">{{ ehDublador ? 'Ator · Dublador' : 'Ator' }}</span>
+            <div class="etiquetas">
+              <span class="tipo-label">{{ semTmdb ? 'Dublador' : ehDublador ? 'Ator · Dublador' : 'Ator' }}</span>
+              <span class="situacao-label" :class="situacao">{{ ROTULO_SITUACAO[situacao] }}</span>
+            </div>
             <h1>
               {{ pessoa.nome }}
-              <small v-if="ehAdmin" class="id-admin" title="Id da pessoa no TMDB">#{{ pessoa.id }}</small>
+              <small v-if="ehAdmin" class="id-admin" :title="semTmdb ? 'Sem página no TMDB (id do app)' : 'Id da pessoa no TMDB'">
+                {{ semTmdb ? 'sem TMDB' : `#${pessoa.id}` }}
+              </small>
               <button
                 v-if="ehAdmin"
+                class="sincronizar-discreto"
+                type="button"
+                title="Editar (foto, biografia, datas e perfil de dublador)"
+                aria-label="Editar"
+                @click="completando = true"
+              >
+                <svg class="icone-sincronizar" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" />
+                </svg>
+              </button>
+              <button
+                v-if="ehAdmin && !semTmdb"
                 class="sincronizar-discreto"
                 type="button"
                 :disabled="sincronizando"
@@ -409,14 +479,6 @@ async function abrirEpisodios(obra) {
               >
                 Ver no IMDb
               </a>
-              <button
-                v-if="ehAdmin && ehDublador"
-                class="btn btn-contorno-claro acao-editar-dublador"
-                type="button"
-                @click="editarDubladorAberto = true"
-              >
-                Editar dublador
-              </button>
               <a
                 v-if="podeApoiarDublador"
                 class="btn btn-contorno-claro acao-apoiar-dublador"
@@ -644,6 +706,18 @@ async function abrirEpisodios(obra) {
       <div class="esqueleto linha curta"></div>
       <div class="esqueleto linha"></div>
     </div>
+    <ModalComplementoPessoa
+      :aberto="completando"
+      :pessoa-tmdb="pessoaBase"
+      :complemento="complemento"
+      :sem-tmdb="semTmdb"
+      :nome-atual="pessoa?.nome || ''"
+      :eh-dublador="ehDublador"
+      :perfil="perfilDublador"
+      @salvar="salvarComplemento"
+      @fechar="completando = false"
+    />
+
     <ModalTransferirDublagens
       :aberto="transferindo"
       :origem="pessoa ? { id: pessoa.id, nome: pessoa.nome, foto: pessoa.foto } : null"
@@ -699,13 +773,6 @@ async function abrirEpisodios(obra) {
       </template>
     </ModalBase>
 
-    <ModalEditarDublador
-      :aberto="editarDubladorAberto"
-      :dublador="{ id: pessoa?.id, nome: pessoa?.nome, falecimentoApi: pessoa?.falecimento, ...(perfilDublador || {}) }"
-      :salvando="salvandoPerfilDublador"
-      @fechar="editarDubladorAberto = false"
-      @salvar="salvarPerfil"
-    />
 
     <ModalEpisodiosPessoa
       :aberto="Boolean(modalEpisodios)"
@@ -1063,4 +1130,12 @@ padding: 4px 0;
 .transferir-dublagens svg {
   width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
+.etiquetas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.situacao-label {
+  display: inline-flex; padding: 5px 9px; border-radius: 999px; background: rgba(20, 16, 10, 0.34);
+  font-size: 10px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
+}
+.situacao-label.ativo { color: var(--gold); border: 1px solid rgba(232, 184, 75, 0.36); }
+.situacao-label.falecido { color: var(--muted); border: 1px solid rgba(244, 237, 224, 0.2); }
+.situacao-label.aposentado { color: var(--teal); border: 1px solid rgba(111, 168, 160, 0.36); }
 </style>

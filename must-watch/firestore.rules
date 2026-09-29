@@ -101,6 +101,19 @@ service cloud.firestore {
         && request.resource.data.get('obras', {}).size() <= 1000;
     }
 
+    // Complemento local de pessoas (dados que faltam no TMDB, ou pessoas sem TMDB).
+    match /pessoas/{pessoaId} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['nome', 'foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento', 'atualizadoEm'])
+        && request.resource.data.get('nome', '') is string && request.resource.data.get('nome', '').size() <= 120
+        && request.resource.data.get('foto', '') is string && request.resource.data.get('foto', '').size() <= 500
+        && request.resource.data.get('biografia', '') is string && request.resource.data.get('biografia', '').size() <= 5000
+        && request.resource.data.get('localNascimento', '') is string && request.resource.data.get('localNascimento', '').size() <= 160
+        && request.resource.data.get('nascimento', '') is string && request.resource.data.get('nascimento', '').size() <= 10
+        && request.resource.data.get('falecimento', '') is string && request.resource.data.get('falecimento', '').size() <= 10;
+    }
+
     // Estúdios de dublagem (lista compartilhada do seletor).
     match /estudios/{estudioId} {
       allow read: if true;

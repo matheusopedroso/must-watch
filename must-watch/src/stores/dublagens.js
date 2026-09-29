@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
 import { limparTemporadas } from '@/utils/temporadas'
+import { idDaPessoa, idLocalDe } from '@/utils/pessoaLocal'
 import {
   carregarDublagensFirebase,
   carregarPerfilEDublagensDoDubladorFirebase,
@@ -112,6 +113,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
         const atorId = String(ator.id)
         const limpa = (lista || []).filter((d) => d?.nome).map((d) => ({
           id: d.id || null,
+          local: d.id ? null : (d.local || idLocalDe(d.nome)),
           nome: d.nome,
           foto: d.foto || null,
           estudio: d.estudio || null,
@@ -120,7 +122,10 @@ export const useDublagensStore = defineStore('dublagens', () => {
         if (limpa.length) atores[atorId] = { lista: limpa }
         else delete atores[atorId]
         // as páginas das pessoas envolvidas precisam recarregar
-        for (const d of [...anteriores, ...limpa]) if (d.id) delete porDublador[d.id]
+        for (const d of [...anteriores, ...limpa]) {
+          const idPessoa = idDaPessoa(d)
+          if (idPessoa) { delete porDublador[idPessoa]; delete perfilPorDublador[idPessoa] }
+        }
         delete porAtor[atorId]
       }
       dados.value = { ...dados.value, [chave]: atores }
@@ -172,6 +177,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
       perfilPorDublador[dubladorId] = {
         falecido: perfil.falecido === true,
         emAtividade: perfil.emAtividade === true,
+        situacao: ['ativo', 'aposentado', 'falecido'].includes(perfil.situacao) ? perfil.situacao : null,
         urlApoio: String(perfil.urlApoio || '').trim(),
       }
       return true
@@ -225,7 +231,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   async function transferirDublagens(origemId, destino, chavesIndice) {
     try {
       const r = await transferirDublagensFirebase(origemId, destino, chavesIndice)
-      for (const id of [Number(origemId), Number(destino?.id)]) {
+      for (const id of [origemId, Number(destino?.id)]) {
         delete porDublador[id]
         delete perfilPorDublador[id]
       }

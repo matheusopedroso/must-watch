@@ -20,6 +20,8 @@ const TAMANHOS = {
 
 export const imagem = (caminho, tamanho = 'g') => {
   if (!caminho) return null
+  // foto de complemento local: já é um link completo
+  if (/^https?:\/\//i.test(caminho)) return caminho
   const base = TAMANHOS[tamanho] || TAMANHOS.g
   return base + caminho
 }

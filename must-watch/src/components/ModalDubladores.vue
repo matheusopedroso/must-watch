@@ -2,14 +2,26 @@
 import ModalBase from '@/components/ModalBase.vue'
 import { imagem } from '@/services/tmdb'
 import { rotuloTemporadas } from '@/utils/temporadas'
+import { idDaPessoa } from '@/utils/pessoaLocal'
+import { usePessoasStore } from '@/stores/pessoas'
+import { watch } from 'vue'
 
-defineProps({
+const props = defineProps({
   aberto: { type: Boolean, default: false },
   ator: { type: Object, default: null },
   titulo: { type: String, default: '' },
   lista: { type: Array, default: () => [] },
 })
 const emit = defineEmits(['abrir', 'fechar'])
+
+// foto do complemento local para quem não tem foto (ex.: dublador sem TMDB)
+const pessoas = usePessoasStore()
+const fotoDe = (d) => d.foto || pessoas.fotoDe(idDaPessoa(d))
+watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
+  if (!aberto) return
+  const semFoto = (lista || []).filter((d) => !d.foto).map(idDaPessoa).filter(Boolean)
+  if (semFoto.length) pessoas.carregarVarios(semFoto)
+}, { immediate: true })
 </script>
 
 <template>
@@ -23,15 +35,15 @@ const emit = defineEmits(['abrir', 'fechar'])
 
     <div class="lista">
       <component
-        :is="d.id ? 'button' : 'div'"
+        :is="'button'"
         v-for="d in lista"
-        :key="d.id || d.nome"
+        :key="idDaPessoa(d) || d.nome"
         class="item"
-        :class="{ clicavel: d.id }"
-        :type="d.id ? 'button' : undefined"
-        @click="d.id && emit('abrir', d)"
+        :class="{ clicavel: true }"
+        :type="'button'"
+        @click="emit('abrir', d)"
       >
-        <img v-if="d.foto" :src="imagem(d.foto, 'm')" alt="" />
+        <img v-if="fotoDe(d)" :src="imagem(fotoDe(d), 'm')" alt="" />
         <div v-else class="sem-foto">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
         </div>
@@ -41,7 +53,7 @@ const emit = defineEmits(['abrir', 'fechar'])
             {{ [rotuloTemporadas(d.temporadas), d.estudio].filter(Boolean).join(' · ') }}
           </span>
         </div>
-        <svg v-if="d.id" class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
       </component>
     </div>
   </ModalBase>
