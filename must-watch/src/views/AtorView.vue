@@ -104,7 +104,12 @@ function abrirObraDaVoz(obra) {
   vozAberta.value = null
   ui.abrirDetalhes(obra)
 }
-const resumoObras = (v) => v.obras.map((o) => o.titulo).join(', ')
+const resumoObras = (v, limite = 3) => {
+  const obras = v.obras || []
+  const titulos = obras.slice(0, limite).map((o) => o.titulo).join(', ')
+  const restantes = Math.max(0, obras.length - limite)
+  return restantes ? `${titulos} +${restantes}` : titulos
+}
 const pessoaBase = ref(null)   // dados do TMDB (ou base mínima de quem não tem TMDB)
 const complemento = computed(() => pessoasStore.complementoDe(id.value))
 const CAMPOS_COMPLEMENTO = ['foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento']
@@ -418,7 +423,7 @@ async function abrirEpisodios(obra) {
 
         <div class="hero-inner">
           <div class="poster-wrap">
-            <img v-if="pessoa.foto" class="poster" :src="imagem(pessoa.foto, 'g')" :alt="`Foto de ${pessoa.nome}`" />
+            <img v-if="pessoa.foto" class="poster" :class="{ 'is-falecido': situacao === 'falecido' }" :src="imagem(pessoa.foto, 'g')" :alt="`Foto de ${pessoa.nome}`" />
             <div v-else class="poster vazio">sem foto</div>
           </div>
 
@@ -587,7 +592,7 @@ async function abrirEpisodios(obra) {
                   <span class="card-voz-nome">{{ v.nome }}</span>
                   <span class="card-voz-qtd">{{ v.obras.length }} {{ v.obras.length === 1 ? 'título' : 'títulos' }}</span>
                 </div>
-                <span class="card-voz-resumo">{{ resumoObras(v) }}</span>
+                <span class="card-voz-resumo">{{ resumoObras(v, 3) }}</span>
               </div>
               <svg class="card-voz-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
             </button>
@@ -903,6 +908,9 @@ border-radius: 8px;
 }
 .sem-poster { display: grid; place-items: center; color: var(--muted); font-size: 12px; text-align: center; }
 .poster-adulto { filter: blur(8px); }
+.poster.is-falecido{
+  filter: grayscale(100%);
+}
 .item-poster-wrap .adult-eye {
   position: absolute; z-index: 2; top: 8px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center;
   border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; background: rgba(10,8,5,0.72); color: var(--cream);
