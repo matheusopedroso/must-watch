@@ -27,12 +27,15 @@ const perfilDublador = ref(null)
 const salvandoPerfilDublador = ref(false)
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 const ehDublador = computed(() => dublagens.value.length > 0 || Boolean(perfilDublador.value))
-// Situação: falecido (data do TMDB/local ou marcado), aposentado (marcado) ou em atividade
+// Situação: sua escolha marcada como "Meu" prevalece; senão, falecido pela data;
+// senão a situação escolhida (complemento ou perfil antigo de dublador); senão em atividade
 const situacao = computed(() => {
+  const extra = complemento.value || {}
   const p = perfilDublador.value || {}
-  if (pessoa.value?.falecimento || p.situacao === 'falecido' || (!p.situacao && p.falecido === true)) return 'falecido'
-  if (p.situacao === 'aposentado') return 'aposentado'
-  return 'ativo'
+  if (extra.sobrepor?.includes('situacao') && extra.situacao) return extra.situacao
+  if (pessoa.value?.falecimento) return 'falecido'
+  const escolhida = extra.situacao || p.situacao || (p.falecido === true ? 'falecido' : null)
+  return escolhida || 'ativo'
 })
 const falecido = computed(() => situacao.value === 'falecido')
 const ROTULO_SITUACAO = { ativo: 'Em atividade', aposentado: 'Aposentado', falecido: 'Falecido' }
@@ -56,7 +59,7 @@ const vozesDoAtor = computed(() => {
   }
   // quem dublou mais vezes aparece primeiro; sem foto, usa a do complemento local
   return [...grupos.values()]
-    .map((g) => ({ ...g, foto: g.foto || pessoasStore.fotoDe(g.id) }))
+    .map((g) => ({ ...g, foto: pessoasStore.fotoFinal(g.id, g.foto) }))
     .sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
 })
 
@@ -73,13 +76,13 @@ const atoresDublados = computed(() => {
     grupo.obras.push(d)
     grupos.set(chaveAtor, grupo)
   }
-  return [...grupos.values()].map((g) => ({ ...g, foto: g.foto || pessoasStore.fotoDe(g.id) })).sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
+  return [...grupos.values()].map((g) => ({ ...g, foto: pessoasStore.fotoFinal(g.id, g.foto) })).sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
 })
 
 // fotos de complemento local para quem aparece sem foto nas abas de dublagem
 watch([vozesDoAtor, atoresDublados], ([vozes, atores]) => {
-  const semFoto = [...vozes, ...atores].filter((g) => !g.foto && g.id).map((g) => g.id)
-  if (semFoto.length) pessoasStore.carregarVarios(semFoto)
+  const ids = [...vozes, ...atores].map((g) => g.id).filter(Boolean)
+  if (ids.length) pessoasStore.carregarVarios(ids)
 })
 
 const abasPessoa = computed(() => [
@@ -105,13 +108,19 @@ const resumoObras = (v) => v.obras.map((o) => o.titulo).join(', ')
 const pessoaBase = ref(null)   // dados do TMDB (ou base mínima de quem não tem TMDB)
 const complemento = computed(() => pessoasStore.complementoDe(id.value))
 const CAMPOS_COMPLEMENTO = ['foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento']
-// o TMDB prevalece; o complemento só preenche o que estiver faltando
+// o TMDB prevalece e o complemento preenche o que falta — exceto nos campos
+// marcados como "Meu" (sobrepor), onde o dado local ganha do TMDB
 const pessoa = computed(() => {
   const base = pessoaBase.value
   if (!base) return null
   const extra = complemento.value || {}
+  const sobrepor = extra.sobrepor || []
   const mesclada = { ...base }
-  for (const campo of CAMPOS_COMPLEMENTO) mesclada[campo] = base[campo] || extra[campo] || null
+  for (const campo of CAMPOS_COMPLEMENTO) {
+    mesclada[campo] = (sobrepor.includes(campo) && extra[campo]) || base[campo] || extra[campo] || null
+  }
+  // situação escolhida por você (e diferente de falecido) esconde a data de falecimento do TMDB
+  if (sobrepor.includes('situacao') && extra.situacao && extra.situacao !== 'falecido') mesclada.falecimento = null
   if (base.local) mesclada.nome = extra.nome || base.nome
   return mesclada
 })

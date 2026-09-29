@@ -555,7 +555,10 @@ function abrirDublador(d) {
 }
 
 // Cartões do elenco: quem vem sem foto do TMDB usa a do complemento local
-const comFotoLocal = (p) => (p.foto ? p : { ...p, foto: pessoasStore.fotoDe(p.id) })
+const comFotoLocal = (p) => {
+  const foto = pessoasStore.fotoFinal(p.id, p.foto)
+  return foto === p.foto ? p : { ...p, foto }
+}
 
 async function salvarDublador(lista) {
   const ator = atorDublagem.value
@@ -608,8 +611,8 @@ const restanteSecundario = computed(() => Math.max(0, elencoSecundario.value.len
 
 // fotos do complemento local para os cartões exibidos sem foto (uma consulta a cada 30)
 watch(elencoAtual, (lista) => {
-  const semFoto = (lista || []).filter((p) => !p.foto && p.id).map((p) => p.id)
-  if (semFoto.length) pessoasStore.carregarVarios(semFoto)
+  const ids = (lista || []).map((p) => p.id).filter(Boolean)
+  if (ids.length) pessoasStore.carregarVarios(ids)
 }, { immediate: true })
 
 

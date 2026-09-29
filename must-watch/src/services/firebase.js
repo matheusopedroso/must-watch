@@ -1203,14 +1203,19 @@ export async function salvarEstudioFirebase(nome) {
  *   { nome?, foto?, biografia?, localNascimento?, nascimento?, falecimento?, atualizadoEm }
  * Para quem tem TMDB, cada campo só aparece quando o TMDB não tem aquele dado.
  * ------------------------------------------------------------------ */
-const CAMPOS_PESSOA = ['nome', 'foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento']
-const LIMITES_PESSOA = { nome: 120, foto: 500, biografia: 5000, localNascimento: 160, nascimento: 10, falecimento: 10 }
+const CAMPOS_PESSOA = ['nome', 'foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao']
+const LIMITES_PESSOA = { nome: 120, foto: 500, biografia: 5000, localNascimento: 160, nascimento: 10, falecimento: 10, situacao: 12 }
+// campos em que o dado local prevalece sobre o TMDB ("Usar: Meu")
+const CAMPOS_SOBREPOR = ['foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao']
 
 function lerComplementoPessoa(dados) {
   const saida = {}
   for (const campo of CAMPOS_PESSOA) {
     if (typeof dados?.[campo] === 'string' && dados[campo].trim()) saida[campo] = dados[campo]
   }
+  if (!['ativo', 'aposentado', 'falecido'].includes(saida.situacao)) delete saida.situacao
+  const sobrepor = Array.isArray(dados?.sobrepor) ? dados.sobrepor.filter((c) => CAMPOS_SOBREPOR.includes(c)) : []
+  if (sobrepor.length) saida.sobrepor = sobrepor
   return saida
 }
 
@@ -1249,6 +1254,11 @@ export async function salvarPessoaFirebase(pessoaId, dados = {}) {
     const texto = typeof dados[campo] === 'string' ? dados[campo].trim().slice(0, LIMITES_PESSOA[campo]) : ''
     valor[campo] = texto || deleteField() // campo vazio = remove
   }
+  if (valor.situacao && typeof valor.situacao === 'string' && !['ativo', 'aposentado', 'falecido'].includes(valor.situacao)) {
+    valor.situacao = deleteField()
+  }
+  const sobrepor = Array.isArray(dados.sobrepor) ? [...new Set(dados.sobrepor.filter((c) => CAMPOS_SOBREPOR.includes(c)))] : []
+  valor.sobrepor = sobrepor.length ? sobrepor : deleteField()
   await setDoc(doc(contexto.db, 'pessoas', String(pessoaId)), valor, { merge: true })
   return true
 }

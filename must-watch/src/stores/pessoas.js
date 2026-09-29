@@ -14,6 +14,14 @@ export const usePessoasStore = defineStore('pessoas', () => {
   const chave = (id) => (id === null || id === undefined ? '' : String(id))
   const complementoDe = (id) => complementos.value[chave(id)] || null
   const fotoDe = (id) => complementoDe(id)?.foto || null
+  // prevalece? o dado local ganha do TMDB quando o campo está em "sobrepor"
+  const prevalece = (id, campo) => Boolean(complementoDe(id)?.sobrepor?.includes(campo))
+  // foto a exibir: a local se estiver marcada como "Meu", senão a do TMDB, senão a local
+  const fotoFinal = (id, fotoTmdb) => {
+    const local = fotoDe(id)
+    if (local && prevalece(id, 'foto')) return local
+    return fotoTmdb || local || null
+  }
 
   async function carregar(id) {
     const k = chave(id)
@@ -57,6 +65,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
         const limpo = {}
         for (const [campo, valor] of Object.entries(dados || {})) {
           if (typeof valor === 'string' && valor.trim()) limpo[campo] = valor.trim()
+          else if (Array.isArray(valor) && valor.length) limpo[campo] = [...valor]
         }
         complementos.value = { ...complementos.value, [k]: Object.keys(limpo).length ? limpo : null }
       }
@@ -67,5 +76,5 @@ export const usePessoasStore = defineStore('pessoas', () => {
     }
   }
 
-  return { complementos, complementoDe, fotoDe, carregar, carregarVarios, salvar }
+  return { complementos, complementoDe, fotoDe, fotoFinal, prevalece, carregar, carregarVarios, salvar }
 })

@@ -16,11 +16,11 @@ const emit = defineEmits(['abrir', 'fechar'])
 
 // foto do complemento local para quem não tem foto (ex.: dublador sem TMDB)
 const pessoas = usePessoasStore()
-const fotoDe = (d) => d.foto || pessoas.fotoDe(idDaPessoa(d))
+const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto)
 watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
   if (!aberto) return
-  const semFoto = (lista || []).filter((d) => !d.foto).map(idDaPessoa).filter(Boolean)
-  if (semFoto.length) pessoas.carregarVarios(semFoto)
+  const ids = (lista || []).map(idDaPessoa).filter(Boolean)
+  if (ids.length) pessoas.carregarVarios(ids)
 }, { immediate: true })
 </script>
 

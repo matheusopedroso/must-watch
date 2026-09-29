@@ -73,8 +73,8 @@ const elencoAtual = computed(() => gruposElenco.value[abaElenco.value] || [])
 const elencoVisivel = computed(() => elencoAtual.value.slice(0, quantidadeVisivel.value))
 // fotos do complemento local para quem aparece sem foto (uma consulta a cada 30)
 watch(elencoVisivel, (lista) => {
-  const semFoto = (lista || []).filter((p) => !p.foto && p.id).map((p) => p.id)
-  if (semFoto.length) usePessoasStore().carregarVarios(semFoto)
+  const ids = (lista || []).map((p) => p.id).filter(Boolean)
+  if (ids.length) usePessoasStore().carregarVarios(ids)
 }, { immediate: true })
 const podeCarregarMais = computed(() => quantidadeVisivel.value < elencoAtual.value.length)
 const quantidadeRestante = computed(() =>
@@ -132,7 +132,10 @@ function abrirPessoa(pessoa) {
 }
 
 // Cartões do elenco: quem vem sem foto do TMDB usa a do complemento local
-const comFotoLocal = (p) => (p.foto ? p : { ...p, foto: pessoasStore.fotoDe(p.id) })
+const comFotoLocal = (p) => {
+  const foto = pessoasStore.fotoFinal(p.id, p.foto)
+  return foto === p.foto ? p : { ...p, foto }
+}
 
 /* ---- Dubladores: vêm do cadastro da série, filtrados pela temporada deste episódio ---- */
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
