@@ -1,0 +1,10 @@
+{{Infobox de produção
+|duração=1 h 35 min|estúdio_de_dublagem_1=VTI|data_de_gravação=1993 2012 }}
+|estúdio_de_dublagem_2 = S&C|estúdio_de_dublagem_3 = Sigma|direção_de_dublagem = |direção_de_dublagem_1 = Antônio Moreno
+|estúdio_de_dublagem_4=[Master Sound
+|estúdio_de_dublagem_5=?-SP
+|estúdio_de_dublagem_6=RJ
+|estúdio_de_dublagem_7=Álamo - SP
+|estúdio_de_dublagem_8=a
+|estúdio_de_dublagem_9=[[Delart|Delart Rio]]
+|ano=1993}}

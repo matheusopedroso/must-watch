@@ -1,0 +1,50 @@
+{{Infobox de produção redublagem
+|image1=Mundo de Jack.jpeg
+|estúdio_de_dublagem_1=[[Megassom]]|direção_de_dublagem_1=[[Orlando Viggiani]]|direção_musical_1=[[Hélio Santisteban]]|adaptação_musical_1=[[Orlando Viggiani]]<hr>[[Nelson Machado]] <br><small>(canções do Jack)</small>|locutor 1=[[Jorge Barcellos]]|leitura de placas 1=[[Jorge Barcellos]]|lugar_de_dublagem_1=São Paulo, SP {{Bandeira|SP}}|estúdio_de_dublagem_2=[[Double Sound]]|direção_de_dublagem_2=[[Marlene Costa]]|tradução 2=[[Pavlos Euthymiou]]|direção_musical_2=[[Marcelo Coutinho]]|adaptação_musical_2=[[Pavlos Euthymiou]]|locutor 2=[[Carlos Gesteira]]|leitura de placas 2=[[Carlos Gesteira]]|lugar_de_dublagem_2=Rio de Janeiro, RJ {{Bandeira|RJ}}|estúdio_de_dublagem_3=[[Delart]]|direção_de_dublagem_3=[[Guilherme Briggs]]|tradução 3=[[Pavlos Euthymiou]]|direção_musical_3=[[Félix Ferrà]]|adaptação_musical_3=[[Pavlos Euthymiou]]<br>[[Félix Ferrà]]|título_original=''The Nightmare Before Christmas''
+|leitura de placas 3=[[Carlos Gesteira]]|lugar_de_dublagem_3=Rio de Janeiro, RJ {{Bandeira|RJ}}|estúdio_de_mixagem=[[Shepperton International]] <small>(Delart)</small>|data_de_gravação=1995 <small>(Megassom)</small><br>1998 <small>(Double Sound)</small><br>2011 <small>(Delart)</small>|idioma_original=Inglês {{Bandeira|Estados Unidos}}
+|duração=1h16min
+|ano=1993}}'''O Estranho Mundo de Jack''' é um filme.
+
+==Elenco==
+{| class="wikitable-large"
+|-
+! rowspan="2" width="50" |Imagens
+! rowspan="2" |Personagens
+! rowspan="2" |Vozes Originais
+! colspan="3" |Dubladores
+|-
+![[Megassom]]<br>(1995)
+![[Double Sound]]<br>(1998) 
+![[Delart]]<br>(2011) 
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Jack Esqueleto - O Estranho Mundo de Jack.png|80px]]
+| rowspan="2" |Jack Esqueleto
+|[[Chris Sarandon]]
+| rowspan="2" |[[Nelson Machado]]
+| colspan="2" rowspan="2" |[[Marcelo Coutinho]]
+|-
+|[[Danny Elfman]]<br><small>(canções)</small> 
+|-
+| rowspan="2" style="padding: 0;" |[[Arquivo:Sally - O Estranho Mundo de Jack.png|80x80px]]
+| rowspan="2" |Sally
+| rowspan="2" |[[Catherine O'Hara]]
+|[[Marli Bortoletto]]
+|[[Sylvia Salustti]]
+| rowspan="2" |[[Sylvia Salustti]]
+|-  
+|[[Elisa Villon]]<br><small>(canções)</small>
+|[[Nanná Tribuzy]]<br><small>(canções)</small>
+|-
+| style="padding: 0;" |[[Arquivo:Dr. Finklestein - O Estranho Mundo de Jack.png|80x80px]]
+|[[Dr. Frankenstein|Dr. Finklestein]]
+|[[William Hickey]]
+|[[Eleu Salvador]]
+| colspan="2" |[[Waldir Fiori]]
+|-
+| style="padding: 0;" |[[Arquivo:Behemoth - O Estranho Mundo de Jack.png|80x80px]]
+|Behemoth
+|[[Randy Crenshaw]]
+|[[Mário Vilela]]
+|[[Luiz Brandão]]
+|[[Clécio Souto]]
+|}

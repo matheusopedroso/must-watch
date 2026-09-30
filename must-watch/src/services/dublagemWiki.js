@@ -422,7 +422,9 @@ function estudiosDoInfobox(wiki, totalTemporadas) {
     // continua logo depois do valor: pode haver outro estúdio na mesma linha
     re.lastIndex = m.index + m[0].length - m[1].length + bruto.length
     const temporadas = /temporad/i.test(bruto) ? lerTemporadas((bruto.match(/\(([^)]*)\)/) || [])[1], totalTemporadas) : []
-    for (const bruto2 of separarNomes(bruto.replace(/<small>[\s\S]*?<\/small>/gi, ''))) {
+    // [[Delart|Delart Rio]] -> Delart: o nome da página é estável; o texto exibido varia
+    const semApelido = bruto.replace(/<small>[\s\S]*?<\/small>/gi, '').replace(/\[\[([^\]|]+)\|[^\]]*\]\]/g, '[[$1]]')
+    for (const bruto2 of separarNomes(semApelido)) {
       const nome = bruto2.replace(/[[\]{}]/g, '')                 // "[Master Sound", "VTI }"
         .replace(/\s*[-–—]\s*(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)$/, '')                      // "Álamo - SP" -> "Álamo"
         .replace(/\s+/g, ' ').trim()
