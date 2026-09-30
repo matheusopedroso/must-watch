@@ -18,7 +18,9 @@ async function instalar() {
     <div class="aj-topo">
       <span class="aj-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M12 8v6" /><path d="m9.5 11.5 2.5 2.5 2.5-2.5" /></svg></span>
       <div class="aj-textos">
-        <h3 class="aj-titulo">Instalar o app</h3>
+        <div class="aj-titulo-linha">
+          <h3 class="aj-titulo">Instalar o app</h3>
+        </div>
         <p class="aj-desc">Abra o Must Watch direto da tela inicial, em tela cheia.</p>
       </div>
     </div>

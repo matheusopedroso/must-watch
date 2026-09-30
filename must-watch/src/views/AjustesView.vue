@@ -57,10 +57,12 @@ function confirmarPermissaoConteudoAdulto() {
             <p class="aj-desc">Permitir títulos marcados como conteúdo adulto na filmografia de atores. Eles ficam ocultos por padrão.</p>
           </div>
         </div>
-        <div class="aj-acoes">
-          <button class="btn btn-contorno-claro" type="button" @click="solicitarConteudoAdulto">
-            {{ config.mostrarConteudoAdulto ? 'Ocultar conteúdo adulto' : 'Permitir conteúdo adulto' }}
-          </button>
+        <div class="aj-corpo">
+          <div class="aj-acoes">
+            <button class="btn btn-contorno-claro" type="button" @click="solicitarConteudoAdulto">
+              {{ config.mostrarConteudoAdulto ? 'Ocultar conteúdo adulto' : 'Permitir conteúdo adulto' }}
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -79,8 +81,10 @@ function confirmarPermissaoConteudoAdulto() {
             <p class="aj-desc">Importar dublagens, completar dubladores e convites do beta.</p>
           </div>
         </div>
-        <div class="aj-acoes">
-          <RouterLink class="btn btn-contorno-claro" :to="{ name: 'admin' }">Abrir</RouterLink>
+        <div class="aj-corpo">
+          <div class="aj-acoes">
+            <RouterLink class="btn btn-contorno-claro" :to="{ name: 'admin' }">Abrir</RouterLink>
+          </div>
         </div>
       </div>
     </section>
@@ -88,8 +92,12 @@ function confirmarPermissaoConteudoAdulto() {
     <section class="aj-grupo">
       <h2 class="aj-grupo-titulo">Aplicativo</h2>
       <InstalarApp />
-      <p class="aj-rodape">Dados de filmes e séries: TMDB · Dublagem: <a href="https://dublagem.fandom.com" target="_blank" rel="noopener">Dublagem Wiki</a> (CC BY-SA, pode conter erros) · Histórico: Trakt</p>
     </section>
+
+    <p class="aj-rodape">
+      Dados de filmes e séries: TMDB · Dublagem: <a href="https://dublagem.fandom.com" target="_blank" rel="noopener">Dublagem Wiki</a>
+      (CC BY-SA, pode conter erros) · Histórico: Trakt
+    </p>
   </div>
 
   <div v-if="confirmarConteudoAdulto" class="modal-conteudo-adulto" role="dialog" aria-modal="true" aria-labelledby="titulo-confirmar-conteudo-adulto">
@@ -287,6 +295,24 @@ font-size: 12px;
 .aj-link:disabled {
   opacity: 0.5;
   pointer-events: none;
+}
+/* créditos no fim da tela */
+.aj-rodape {
+  margin: 0 0 24px;
+  padding: 0 8px;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+.aj-rodape a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.aj-rodape a:hover {
+  color: var(--gold);
 }
 /* título e selo na mesma linha; a descrição ocupa a largura toda embaixo */
 .aj-titulo-linha {
