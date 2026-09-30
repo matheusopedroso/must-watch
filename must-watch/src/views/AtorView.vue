@@ -11,6 +11,8 @@ import ModalBase from '@/components/ModalBase.vue'
 import ModalTransferirDublagens from '@/components/ModalTransferirDublagens.vue'
 import ModalComplementoPessoa from '@/components/ModalComplementoPessoa.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
+import BuscaLista from '@/components/BuscaLista.vue'
+import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { ehIdLocal, idDaPessoa } from '@/utils/pessoaLocal'
@@ -84,11 +86,7 @@ const atoresDublados = computed(() => {
  * Aba Títulos dublados: o caminho contrário — agrupa por obra; cada uma lista
  * os atores que esta pessoa dublou nela (abre no modal).
  */
-const POR_PAGINA_TITULOS = 20
-const buscaTitulos = ref('')
 const tipoTitulos = ref('todos') // todos | filme | serie
-const qtdTitulos = ref(POR_PAGINA_TITULOS)
-const normalizarBusca = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 
 const titulosDublados = computed(() => {
   const grupos = new Map()
@@ -103,20 +101,21 @@ const titulosDublados = computed(() => {
     })
     grupos.set(d.chave, grupo)
   }
-  // texto de busca montado uma vez por obra (título, atores e personagens)
-  return [...grupos.values()].map((g) => ({
-    ...g,
-    busca: normalizarBusca([g.titulo, ...g.atores.flatMap((a) => [a.nome, a.personagem])].filter(Boolean).join(' ')),
-  }))
+  return [...grupos.values()]
 })
-const titulosFiltrados = computed(() => {
-  const termo = normalizarBusca(buscaTitulos.value)
-  return titulosDublados.value.filter((t) =>
-    (tipoTitulos.value === 'todos' || t.tipo === tipoTitulos.value) && (!termo || t.busca.includes(termo)))
+
+/* Busca + "Carregar mais", igual nas três abas de dublagem */
+const listaVozes = useListaPesquisavel(vozesDoAtor, {
+  textoDe: (v) => [v.nome, ...v.obras.flatMap((o) => [o.titulo, o.personagem])],
 })
-const titulosVisiveis = computed(() => titulosFiltrados.value.slice(0, qtdTitulos.value))
-const restantesTitulos = computed(() => Math.min(POR_PAGINA_TITULOS, titulosFiltrados.value.length - qtdTitulos.value))
-watch([buscaTitulos, tipoTitulos], () => { qtdTitulos.value = POR_PAGINA_TITULOS })
+const listaDublados = useListaPesquisavel(atoresDublados, {
+  textoDe: (v) => [v.nome, ...v.obras.flatMap((o) => [o.titulo, o.personagem])],
+})
+const listaTitulos = useListaPesquisavel(titulosDublados, {
+  textoDe: (t) => [t.titulo, ...t.atores.flatMap((a) => [a.nome, a.personagem])],
+  filtro: (t) => tipoTitulos.value === 'todos' || t.tipo === tipoTitulos.value,
+})
+watch(tipoTitulos, () => listaTitulos.voltarAoInicio())
 
 const resumoAtores = (t) => {
   const [primeiro, ...outros] = t.atores
@@ -317,9 +316,10 @@ watch(
     perfilDublador.value = null
     dubladoresDoAtor.value = []
     abaPessoa.value = ehIdLocal(valor) ? 'dublados' : 'trabalhos'
-    buscaTitulos.value = ''
+    listaVozes.limpar()
+    listaDublados.limpar()
+    listaTitulos.limpar()
     tipoTitulos.value = 'todos'
-    qtdTitulos.value = POR_PAGINA_TITULOS
     tituloAberto.value = null
     pessoasStore.carregar(valor)
     const dadosDublador = dublagensStore.carregarDadosDublador(valor).then((resultado) => {
@@ -593,13 +593,15 @@ async function abrirEpisodios(obra) {
           <div class="filmografia-cabecalho">
             <div>
               <div class="section-kicker">Dubladores</div>
-              <h2>{{ vozesDoAtor.length }} {{ vozesDoAtor.length === 1 ? 'dublador' : 'dubladores' }}</h2>
+              <h2>{{ listaVozes.filtrados.value.length }} {{ listaVozes.filtrados.value.length === 1 ? 'dublador' : 'dubladores' }}</h2>
             </div>
           </div>
 
-          <div class="lista-vozes">
+          <BuscaLista v-model="listaVozes.busca.value" placeholder="Buscar por dublador, título ou personagem" rotulo="Buscar nos dubladores" />
+
+          <div v-if="listaVozes.visiveis.value.length" class="lista-vozes">
             <button
-              v-for="v in vozesDoAtor"
+              v-for="v in listaVozes.visiveis.value"
               :key="v.chave"
               class="card-voz"
               type="button"
@@ -620,6 +622,13 @@ async function abrirEpisodios(obra) {
               <svg class="card-voz-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
             </button>
           </div>
+          <p v-else class="vazio">Nenhum dublador encontrado para essa busca.</p>
+
+          <div v-if="listaVozes.restantes.value > 0" class="carregar-mais-wrap">
+            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaVozes.carregarMais()">
+              Carregar mais ({{ listaVozes.restantes.value }})
+            </button>
+          </div>
         </section>
 
         <!-- Atores dublados: quem esta pessoa já dublou (destaque no ator, obras no modal) -->
@@ -627,7 +636,7 @@ async function abrirEpisodios(obra) {
           <div class="filmografia-cabecalho">
             <div>
               <div class="section-kicker">Atores dublados</div>
-              <h2>{{ atoresDublados.length }} {{ atoresDublados.length === 1 ? 'ator' : 'atores' }}</h2>
+              <h2>{{ listaDublados.filtrados.value.length }} {{ listaDublados.filtrados.value.length === 1 ? 'ator' : 'atores' }}</h2>
             </div>
             <button
               v-if="ehAdmin"
@@ -641,9 +650,11 @@ async function abrirEpisodios(obra) {
             </button>
           </div>
 
-          <div class="lista-vozes">
+          <BuscaLista v-model="listaDublados.busca.value" placeholder="Buscar por ator, título ou personagem" rotulo="Buscar nos atores dublados" />
+
+          <div v-if="listaDublados.visiveis.value.length" class="lista-vozes">
             <button
-              v-for="v in atoresDublados"
+              v-for="v in listaDublados.visiveis.value"
               :key="v.chave"
               class="card-voz"
               type="button"
@@ -664,6 +675,13 @@ async function abrirEpisodios(obra) {
               <svg class="card-voz-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
             </button>
           </div>
+          <p v-else class="vazio">Nenhum ator encontrado para essa busca.</p>
+
+          <div v-if="listaDublados.restantes.value > 0" class="carregar-mais-wrap">
+            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaDublados.carregarMais()">
+              Carregar mais ({{ listaDublados.restantes.value }})
+            </button>
+          </div>
         </section>
 
         <!-- Títulos dublados: obras em que esta pessoa dublou (atores no modal) -->
@@ -671,7 +689,7 @@ async function abrirEpisodios(obra) {
           <div class="filmografia-cabecalho">
             <div>
               <div class="section-kicker">Títulos dublados</div>
-              <h2>{{ titulosFiltrados.length }} {{ titulosFiltrados.length === 1 ? 'título' : 'títulos' }}</h2>
+              <h2>{{ listaTitulos.filtrados.value.length }} {{ listaTitulos.filtrados.value.length === 1 ? 'título' : 'títulos' }}</h2>
             </div>
             <div class="filtros">
               <button class="chip" :class="{ ativo: tipoTitulos === 'todos' }" type="button" @click="tipoTitulos = 'todos'">Tudo</button>
@@ -680,15 +698,11 @@ async function abrirEpisodios(obra) {
             </div>
           </div>
 
-          <label class="busca-titulos">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <input v-model="buscaTitulos" type="search" placeholder="Buscar por título, ator ou personagem" aria-label="Buscar nos títulos dublados" />
-            <button v-if="buscaTitulos" class="busca-limpar" type="button" aria-label="Limpar busca" @click="buscaTitulos = ''">×</button>
-          </label>
+          <BuscaLista v-model="listaTitulos.busca.value" placeholder="Buscar por título, ator ou personagem" rotulo="Buscar nos títulos dublados" />
 
-          <div v-if="titulosVisiveis.length" class="lista-vozes">
+          <div v-if="listaTitulos.visiveis.value.length" class="lista-vozes">
             <button
-              v-for="t in titulosVisiveis"
+              v-for="t in listaTitulos.visiveis.value"
               :key="t.chave"
               class="card-voz card-titulo"
               type="button"
@@ -707,11 +721,11 @@ async function abrirEpisodios(obra) {
               <svg class="card-voz-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
             </button>
           </div>
-          <p v-else class="vazio">Nenhum título encontrado{{ buscaTitulos ? ' para essa busca' : '' }}.</p>
+          <p v-else class="vazio">Nenhum título encontrado{{ listaTitulos.busca.value ? ' para essa busca' : '' }}.</p>
 
-          <div v-if="restantesTitulos > 0" class="carregar-mais-wrap">
-            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="qtdTitulos += POR_PAGINA_TITULOS">
-              Carregar mais ({{ restantesTitulos }})
+          <div v-if="listaTitulos.restantes.value > 0" class="carregar-mais-wrap">
+            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaTitulos.carregarMais()">
+              Carregar mais ({{ listaTitulos.restantes.value }})
             </button>
           </div>
         </section>
@@ -1278,18 +1292,6 @@ padding: 4px 0;
 }
 .voz-extra { margin-left: 6px; color: var(--muted); }
 /* Títulos dublados */
-.busca-titulos {
-  display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 0 12px; min-height: 42px;
-  border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.12); background: rgba(244, 237, 224, 0.03);
-}
-.busca-titulos:focus-within { border-color: rgba(232, 184, 75, 0.5); }
-.busca-titulos svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
-.busca-titulos input {
-  flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--cream);
-  font-family: var(--ui); font-size: 13px;
-}
-.busca-titulos input::-webkit-search-cancel-button { display: none; }
-.busca-limpar { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 2px; }
 .card-titulo .card-titulo-poster, .titulo-modal-poster {
   width: 42px; height: auto; aspect-ratio: 2 / 3; border-radius: 6px; object-fit: cover; flex: 0 0 auto; background: var(--ink-2);
 }
