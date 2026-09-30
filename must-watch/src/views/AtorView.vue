@@ -29,6 +29,29 @@ const dublagens = ref([])          // obras em que esta pessoa DUBLOU alguém
 const perfilDublador = ref(null)
 const salvandoPerfilDublador = ref(false)
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
+
+/* Admin: desativar a pessoa nas buscas de dublador (homônimos, duplicados) */
+const desativada = computed(() => pessoasStore.estaDesativada(route.params.id))
+const alternandoDesativada = ref(false)
+watch(ehAdmin, (sim) => { if (sim) pessoasStore.carregarDesativadas() }, { immediate: true })
+async function alternarDesativada() {
+  if (alternandoDesativada.value || !pessoa.value) return
+  const desativar = !desativada.value
+  if (desativar && !(await ui.confirmar({
+    grupo: 'Dublador',
+    titulo: `Desativar ${pessoa.value.nome}?`,
+    mensagem: 'A pessoa deixa de aparecer nas buscas de dublador e as importações não ligam mais dublagens a ela. As dublagens já salvas não mudam, e dá para reativar aqui mesmo.',
+    confirmar: 'Desativar',
+    perigo: true,
+  }))) return
+  alternandoDesativada.value = true
+  try {
+    const ok = await pessoasStore.definirDesativada(route.params.id, pessoa.value.nome, desativar)
+    ui.avisar(ok ? (desativar ? 'Desativado: não aparece mais nas buscas' : 'Reativado nas buscas') : 'Não foi possível alterar agora')
+  } finally {
+    alternandoDesativada.value = false
+  }
+}
 const ehDublador = computed(() => dublagens.value.length > 0 || Boolean(perfilDublador.value))
 // Situação: sua escolha marcada como "Meu" prevalece; senão, falecido pela data;
 // senão a situação escolhida (complemento ou perfil antigo de dublador); senão em atividade
@@ -120,7 +143,8 @@ watch(tipoTitulos, () => listaTitulos.voltarAoInicio())
 
 const resumoAtores = (t) => {
   const [primeiro, ...outros] = t.atores
-  const base = primeiro.personagem ? `${primeiro.nome} como ${primeiro.personagem}` : primeiro.nome
+  const nome = primeiro.personagem ? `${primeiro.nome} como ${primeiro.personagem}` : primeiro.nome
+  const base = primeiro.observacao ? `${nome} (${primeiro.observacao})` : nome
   return outros.length ? `${base} +${outros.length}` : base
 }
 
@@ -169,7 +193,8 @@ function abrirObraDaVoz(obra) {
 }
 const resumoObras = (v, limite = 3) => {
   const obras = v.obras || []
-  const titulos = obras.slice(0, limite).map((o) => o.titulo).join(', ')
+  // "O Retorno do Rei (Versão Estendida)": a observação explica por que ele dublou ali
+  const titulos = obras.slice(0, limite).map((o) => (o.observacao ? `${o.titulo} (${o.observacao})` : o.titulo)).join(', ')
   const restantes = Math.max(0, obras.length - limite)
   return restantes ? `${titulos} +${restantes}` : titulos
 }
@@ -499,6 +524,7 @@ async function abrirEpisodios(obra) {
             <div class="etiquetas">
               <span class="tipo-label">{{ semTmdb ? 'Dublador' : ehDublador ? 'Ator · Dublador' : 'Ator' }}</span>
               <span class="situacao-label" :class="situacao">{{ ROTULO_SITUACAO[situacao] }}</span>
+              <span v-if="ehAdmin && desativada" class="desativada-label" title="Não aparece nas buscas de dublador">Desativado</span>
             </div>
             <h1>
               {{ pessoa.nome }}
@@ -515,6 +541,20 @@ async function abrirEpisodios(obra) {
               >
                 <svg class="icone-sincronizar" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" />
+                </svg>
+              </button>
+              <button
+                v-if="ehAdmin"
+                class="sincronizar-discreto"
+                :class="{ ativo: desativada }"
+                type="button"
+                :disabled="alternandoDesativada"
+                :title="desativada ? 'Reativar: volta a aparecer nas buscas de dublador' : 'Desativar: some das buscas de dublador (homônimo, duplicado)'"
+                :aria-label="desativada ? 'Reativar nas buscas' : 'Desativar nas buscas'"
+                @click="alternarDesativada"
+              >
+                <svg class="icone-sincronizar" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" /><path d="m5.6 5.6 12.8 12.8" />
                 </svg>
               </button>
               <button
@@ -1312,6 +1352,12 @@ padding: 4px 0;
   text-decoration: underline; text-decoration-color: rgba(232, 184, 75, 0.5); text-underline-offset: 2px;
 }
 .dublagem-ator:hover { color: var(--gold); }
+.desativada-label {
+  padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(217, 138, 120, 0.5);
+  color: #d98a78; font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.sincronizar-discreto.ativo { border-color: rgba(217, 138, 120, 0.6); }
+.sincronizar-discreto.ativo .icone-sincronizar { stroke: #d98a78; }
 .id-admin {
   margin-left: 8px; vertical-align: middle; color: var(--muted);
   font-family: var(--ui); font-size: 11px; font-weight: 600; letter-spacing: 0.04em;

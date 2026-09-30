@@ -1,6 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { carregarPessoaFirebase, carregarPessoasFirebase, salvarPessoaFirebase } from '@/services/firebase'
+import {
+  carregarPessoaFirebase,
+  carregarPessoasDesativadasFirebase,
+  carregarPessoasFirebase,
+  definirPessoaDesativadaFirebase,
+  salvarPessoaFirebase,
+} from '@/services/firebase'
 import { buscarPerfilDubladorWiki } from '@/services/dublagemWiki'
 
 const CAMPOS_WIKI = ['foto', 'biografia', 'nascimento', 'localNascimento', 'falecimento', 'situacao']
@@ -103,5 +109,26 @@ export const usePessoasStore = defineStore('pessoas', () => {
     return { status: 'completado', campos, url }
   }
 
-  return { complementos, complementoDe, fotoDe, fotoFinal, prevalece, carregar, carregarVarios, salvar, completarPelaWiki }
+  /* Desativadas: somem das buscas de dublador (homônimos, duplicados) */
+  const desativadas = ref({}) // id -> { n, em }
+  const estaDesativada = (id) => Boolean(chave(id) && desativadas.value[chave(id)])
+  async function carregarDesativadas() {
+    desativadas.value = { ...(await carregarPessoasDesativadasFirebase()) }
+    return desativadas.value
+  }
+  async function definirDesativada(id, nome, desativada) {
+    const k = chave(id)
+    if (!k) return false
+    const ok = await definirPessoaDesativadaFirebase(k, nome, desativada)
+    if (ok) {
+      const { [k]: _anterior, ...resto } = desativadas.value
+      desativadas.value = desativada ? { ...resto, [k]: { n: nome, em: Date.now() } } : resto
+    }
+    return ok
+  }
+
+  return {
+    complementos, complementoDe, fotoDe, fotoFinal, prevalece, carregar, carregarVarios, salvar, completarPelaWiki,
+    desativadas, estaDesativada, carregarDesativadas, definirDesativada,
+  }
 })

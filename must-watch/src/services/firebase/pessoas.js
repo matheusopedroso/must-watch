@@ -31,7 +31,10 @@ function lerComplementoPessoa(dados) {
  * A busca lê só este documento (uma vez, com cache em memória), em vez das
  * coleções pessoas/ e dubladores/ inteiras. É mantido em toda gravação de
  * dublagem e de complemento de pessoa sem TMDB.
- * Se ainda não existir, é montado uma vez a partir das coleções (migração).
+ * Se ainda não foi montado por completo, é montado uma vez a partir das coleções.
+ * `completo: true` só é gravado pela montagem: as gravações do dia a dia (dublagem,
+ * complemento) usam merge e podem criar o documento com poucas pessoas — sem essa
+ * marca, a busca acharia que o índice já estava pronto e nunca o montaria inteiro.
  */
 const CACHE_INDICE_LOCAIS = 10 * 60 * 1000
 let indiceLocais = null // { em, pessoas } | null
@@ -69,7 +72,7 @@ async function montarIndiceLocais(contexto) {
   for (const [id, p] of Object.entries(pessoas)) if (!p.n) delete pessoas[id]
   // grava para as próximas buscas (só admin consegue; para os outros, fica só em memória)
   try {
-    await setDoc(refIndiceLocais(contexto), { pessoas, atualizadoEm: Date.now() })
+    await setDoc(refIndiceLocais(contexto), { pessoas, completo: true, atualizadoEm: Date.now() })
   } catch (erro) {
     console.info('[Must Watch] Índice de pessoas locais montado só nesta sessão:', erro?.code || erro)
   }
@@ -83,8 +86,9 @@ async function carregarIndiceLocais() {
     const contexto = await obterContextoFirestore()
     if (!contexto) return {}
     const snap = await contexto.firestore.getDoc(refIndiceLocais(contexto))
-    const pessoas = snap.exists() && snap.data()?.pessoas && typeof snap.data().pessoas === 'object'
-      ? snap.data().pessoas
+    const dados = snap.exists() ? snap.data() : null
+    const pessoas = dados?.completo === true && dados.pessoas && typeof dados.pessoas === 'object'
+      ? dados.pessoas
       : await montarIndiceLocais(contexto)
     indiceLocais = { em: Date.now(), pessoas }
     return pessoas
@@ -102,9 +106,14 @@ export async function buscarPessoasLocaisFirebase(texto, limite = 8) {
   const termo = normalizar(busca)
 
   try {
-    const pessoas = await carregarIndiceLocais()
+    // se a lista de desativadas falhar, a busca segue sem o filtro (não volta vazia)
+    const [pessoas, desativadasAgora] = await Promise.all([
+      carregarIndiceLocais(),
+      carregarPessoasDesativadasFirebase().catch(() => ({})),
+    ])
     const encontrados = []
     for (const [id, p] of Object.entries(pessoas)) {
+      if (desativadasAgora[id]) continue
       const nome = String(p?.n || '').trim()
       const nomeNormalizado = normalizar(nome)
       if (!nome || !nomeNormalizado.includes(termo)) continue
@@ -207,3 +216,50 @@ export async function salvarPessoaFirebase(pessoaId, dados = {}) {
   }
   return true
 }
+
+/*
+ * Pessoas desativadas (admin): somem das buscas de dublador — útil para
+ * homônimos e cadastros duplicados. As dublagens já gravadas continuam iguais.
+ *   indices/pessoasDesativadas = { pessoas: { [id]: { n: nome, em: ms } } }
+ * Um documento só: a busca lê uma vez por sessão (cache em memória).
+ */
+const CACHE_DESATIVADAS = 10 * 60 * 1000
+let desativadas = null // { em, pessoas }
+let desativadasEmVoo = null
+const refDesativadas = (contexto) => contexto.firestore.doc(contexto.db, 'indices', 'pessoasDesativadas')
+
+export async function carregarPessoasDesativadasFirebase({ forcar = false } = {}) {
+  if (!firebaseConfigurado) return {}
+  if (!forcar && desativadas && Date.now() - desativadas.em < CACHE_DESATIVADAS) return desativadas.pessoas
+  if (desativadasEmVoo) return desativadasEmVoo
+  desativadasEmVoo = (async () => {
+    const contexto = await obterContextoFirestore()
+    if (!contexto) return {}
+    const snap = await contexto.firestore.getDoc(refDesativadas(contexto))
+    const pessoas = snap.exists() && snap.data()?.pessoas && typeof snap.data().pessoas === 'object' ? snap.data().pessoas : {}
+    desativadas = { em: Date.now(), pessoas }
+    return pessoas
+  })().finally(() => { desativadasEmVoo = null })
+  return desativadasEmVoo
+}
+
+export async function definirPessoaDesativadaFirebase(pessoaId, nome, desativada) {
+  const id = String(pessoaId || '')
+  if (!firebaseConfigurado || !id) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { setDoc, updateDoc, deleteField, FieldPath } = contexto.firestore
+  if (desativada) {
+    const entrada = { n: String(nome || '').slice(0, 120), em: Date.now() }
+    await setDoc(refDesativadas(contexto), { pessoas: { [id]: entrada } }, { merge: true })
+    if (desativadas) desativadas.pessoas = { ...desativadas.pessoas, [id]: entrada }
+  } else {
+    await updateDoc(refDesativadas(contexto), new FieldPath('pessoas', id), deleteField())
+    if (desativadas) {
+      const { [id]: _removida, ...resto } = desativadas.pessoas
+      desativadas.pessoas = resto
+    }
+  }
+  return true
+}
+

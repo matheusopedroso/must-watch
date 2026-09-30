@@ -59,9 +59,14 @@ function salvarNome() {
   ui.avisar('Lista renomeada ✓')
 }
 
-function excluir() {
-  if (!confirm(`Excluir a lista “${nome.value}”? Os títulos continuam no app, só a lista some.`))
-    return
+async function excluir() {
+  if (!(await ui.confirmar({
+    grupo: 'Lista',
+    titulo: `Excluir “${nome.value}”?`,
+    mensagem: 'Os títulos continuam no app, só a lista some.',
+    confirmar: 'Excluir',
+    perigo: true,
+  }))) return
   listas.excluirLista(props.id)
   ui.avisar('Lista excluída')
   router.replace('/listas')

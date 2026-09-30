@@ -3,6 +3,7 @@
  * modal (manual, com prévia) e a importação automática ao abrir um título.
  */
 import { buscarAtores } from '@/services/tmdb'
+import { carregarPessoasDesativadasFirebase } from '@/services/firebase'
 import { buscarPaginasWiki, fonteDaPagina, interpretarWikitexto, lerInfoboxObra, normalizarNome, obterWikitexto } from '@/services/dublagemWiki'
 
 export const mesmoDublador = (a, b) =>
@@ -13,10 +14,19 @@ const unir = (a, b) => [...new Set([...(a || []), ...(b || [])])].sort((x, y) =>
 const numerosTemporadas = (midia) => (midia?.temporadasDetalhes || []).map((t) => t.numero)
 
 // Procura o dublador no TMDB; só aceita quando o nome bate exatamente
+/*
+ * Liga o nome da wiki a uma pessoa do TMDB com o mesmo nome. Pessoas desativadas
+ * (homônimos: ex. o ator Mário Tupinambá, pai do dublador de mesmo nome) nunca são
+ * escolhidas — o dublador fica como pessoa do app (sem TMDB).
+ * A lista de desativadas é lida uma vez e fica em cache.
+ */
 async function dubladorNoTmdb({ nome, estudio, temporadas, observacao }, validas) {
   const alvo = normalizarNome(nome)
-  const achados = await buscarAtores(nome)
-  const exato = achados.find((p) => normalizarNome(p.nome) === alvo)
+  const [achados, desativadas] = await Promise.all([
+    buscarAtores(nome),
+    carregarPessoasDesativadasFirebase().catch(() => ({})),
+  ])
+  const exato = achados.find((p) => normalizarNome(p.nome) === alvo && !desativadas[String(p.id)])
   const base = exato ? { id: exato.id, nome: exato.nome, foto: exato.foto } : { id: null, nome, foto: null }
   return { ...base, estudio: estudio || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null }
 }

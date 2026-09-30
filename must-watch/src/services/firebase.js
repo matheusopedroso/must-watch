@@ -60,6 +60,8 @@ export {
   carregarPessoaFirebase,
   carregarPessoasFirebase,
   salvarPessoaFirebase,
+  carregarPessoasDesativadasFirebase,
+  definirPessoaDesativadaFirebase,
 } from './firebase/pessoas.js'
 export {
   gerarCodigoConvite,

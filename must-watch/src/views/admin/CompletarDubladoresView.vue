@@ -10,6 +10,9 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { usePessoasStore } from '@/stores/pessoas'
 import { listarDubladoresIncompletosFirebase } from '@/services/firebase'
+import { useUiStore } from '@/stores/ui'
+
+const ui = useUiStore()
 
 const pessoas = usePessoasStore()
 
@@ -42,7 +45,8 @@ function podePular(id) {
 const rodando = ref(false)
 const listando = ref(false)
 const atual = ref('')
-const registro = ref([])
+// últimos dubladores processados — guardados no navegador para aparecerem ao voltar
+const registro = useLocalStorage('mustwatch:completar-dubladores-registro', [])
 let parar = false
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -69,7 +73,7 @@ async function listar() {
 const completar = (dublador) => pessoas.completarPelaWiki(dublador.id, dublador.nome)
 
 function anotar(dublador, resultado) {
-  registro.value = [{ ...dublador, ...resultado, em: Date.now() }, ...registro.value].slice(0, 150)
+  registro.value = [{ ...dublador, ...resultado, em: Date.now() }, ...registro.value].slice(0, 100)
   if (resultado.status !== 'erro') vistos.value = { ...vistos.value, [dublador.id]: { status: resultado.status, em: Date.now() } }
   const t = estado.value.totais
   t.processados++
@@ -116,16 +120,16 @@ function pausar() {
   atual.value = 'Pausando depois deste dublador…'
 }
 
-function zerarTotais() {
+async function zerarTotais() {
   if (rodando.value) return
-  if (!window.confirm('Zerar os totais? A fila e os dubladores já vistos continuam.')) return
+  if (!(await ui.confirmar({ grupo: 'Completar dubladores', titulo: 'Zerar os totais?', mensagem: 'A fila e os dubladores já vistos continuam.', confirmar: 'Zerar' }))) return
   estado.value = { ...estado.value, totais: estadoInicial().totais }
   registro.value = []
 }
 
-function esquecerVistos() {
+async function esquecerVistos() {
   if (rodando.value) return
-  if (!window.confirm('Esquecer os dubladores já vistos neste navegador? Na próxima lista, todos com dados faltando entram de novo.')) return
+  if (!(await ui.confirmar({ grupo: 'Completar dubladores', titulo: 'Esquecer os já vistos?', mensagem: 'Na próxima lista, todos os dubladores com dados faltando entram de novo na fila.', confirmar: 'Esquecer' }))) return
   vistos.value = {}
 }
 

@@ -1,33 +1,31 @@
 <script setup>
-import { ref } from 'vue'
+import { computed } from 'vue'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import TraktIntegracao from '@/components/TraktIntegracao.vue'
 import ContaGoogle from '@/components/ContaGoogle.vue'
 import InstalarApp from '@/components/InstalarApp.vue'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
-import { computed } from 'vue'
+import { useUiStore } from '@/stores/ui'
 
 const config = useConfigStore()
 const conta = useContaStore()
+const ui = useUiStore()
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
-const confirmarConteudoAdulto = ref(false)
 
-function solicitarConteudoAdulto() {
+// Ativar pede confirmação (modal padrão do app); desativar é direto
+async function solicitarConteudoAdulto() {
   if (config.mostrarConteudoAdulto) {
     config.mostrarConteudoAdulto = false
     return
   }
-  confirmarConteudoAdulto.value = true
-}
-
-function cancelarConteudoAdulto() {
-  confirmarConteudoAdulto.value = false
-}
-
-function confirmarPermissaoConteudoAdulto() {
-  config.mostrarConteudoAdulto = true
-  confirmarConteudoAdulto.value = false
+  const ok = await ui.confirmar({
+    grupo: 'Conteúdo adulto',
+    titulo: 'Você tem certeza?',
+    mensagem: 'Ao ativar esta opção, conteúdos explícitos poderão aparecer na filmografia dos atores. As imagens desses títulos continuarão com um filtro de blur.',
+    confirmar: 'Sim, permitir',
+  })
+  if (ok) config.mostrarConteudoAdulto = true
 }
 
 </script>
@@ -98,19 +96,6 @@ function confirmarPermissaoConteudoAdulto() {
       Dados de filmes e séries: TMDB · Dublagem: <a href="https://dublagem.fandom.com" target="_blank" rel="noopener">Dublagem Wiki</a>
       (CC BY-SA, pode conter erros) · Histórico: Trakt
     </p>
-  </div>
-
-  <div v-if="confirmarConteudoAdulto" class="modal-conteudo-adulto" role="dialog" aria-modal="true" aria-labelledby="titulo-confirmar-conteudo-adulto">
-    <section class="modal-conteudo-adulto-card">
-      <div class="modal-conteudo-adulto-icone" aria-hidden="true">!</div>
-      <span class="aj-grupo-titulo">Conteúdo adulto</span>
-      <h2 id="titulo-confirmar-conteudo-adulto">Você tem certeza?</h2>
-      <p>Ao ativar esta opção, conteúdos explícitos poderão aparecer na filmografia dos atores. As imagens desses títulos continuarão com um filtro de blur.</p>
-      <div class="modal-conteudo-adulto-acoes">
-        <button class="btn btn-contorno-claro" type="button" @click="cancelarConteudoAdulto">Cancelar</button>
-        <button class="btn btn-principal" type="button" @click="confirmarPermissaoConteudoAdulto">Sim, permitir</button>
-      </div>
-    </section>
   </div>
 </template>
 
@@ -324,61 +309,5 @@ margin-bottom: 4px;
 }
 .aj-titulo-linha .aj-titulo {
 margin: 0;
-}
-</style>
-
-<style>
-.modal-conteudo-adulto {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgba(10, 8, 5, 0.78);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-.modal-conteudo-adulto-card {
-  width: min(480px, 100%);
-  padding: 32px;
-  border: 1px solid rgba(244, 237, 224, 0.12);
-  border-radius: 16px;
-  background: linear-gradient(180deg, rgba(33, 27, 19, 0.98), rgba(20, 16, 10, 0.98));
-  box-shadow: 0 30px 90px rgba(0,0,0,0.58);
-}
-.modal-conteudo-adulto-icone {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 16px;
-  border: 1px solid rgba(244, 237, 224, 0.16);
-  border-radius: 50%;
-  color: var(--gold);
-  font-weight: 800;
-}
-.modal-conteudo-adulto-card h2 {
-  margin: 8px 0 16px;
-  font-family: var(--display);
-  font-size: 32px;
-  line-height: 1;
-}
-.modal-conteudo-adulto-card p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.7;
-}
-.modal-conteudo-adulto-acoes {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 24px;
-}
-@media (max-width: 560px) {
-  .modal-conteudo-adulto-card { padding: 24px; }
-  .modal-conteudo-adulto-acoes { flex-direction: column-reverse; }
-  .modal-conteudo-adulto-acoes .btn { width: 100%; justify-content: center; }
 }
 </style>

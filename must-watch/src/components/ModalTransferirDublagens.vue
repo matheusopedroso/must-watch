@@ -7,7 +7,7 @@ import { computed, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import ModalBase from '@/components/ModalBase.vue'
 import { buscarAtores, detalhesAtor, imagem } from '@/services/tmdb'
-import { buscarPessoasLocaisFirebase } from '@/services/firebase'
+import { buscarPessoasLocaisFirebase, carregarPessoasDesativadasFirebase } from '@/services/firebase'
 import { idLocalDe } from '@/utils/pessoaLocal'
 
 const props = defineProps({
@@ -67,15 +67,16 @@ watchDebounced(texto, async (valor) => {
 
   buscando.value = true
   try {
-    const [tmdb, locais] = await Promise.all([
+    const [tmdb, locais, desativadas] = await Promise.all([
       busca.length >= 3 ? buscarAtores(busca) : Promise.resolve([]),
       buscarPessoasLocaisFirebase(busca, 8),
+      carregarPessoasDesativadasFirebase().catch(() => ({})), // com cache: homônimos desativados não aparecem
     ])
     if (meuToken !== buscaToken.value || texto.value.trim() !== valor.trim()) return
 
     const idsTmdb = new Set(tmdb.map((p) => String(p.id)))
     const locaisSemDuplicata = locais.filter((p) => !idsTmdb.has(String(p.local)))
-    resultados.value = [...tmdb, ...locaisSemDuplicata]
+    resultados.value = [...tmdb.filter((p) => !desativadas[String(p.id)]), ...locaisSemDuplicata]
   } catch {
     if (meuToken === buscaToken.value) resultados.value = []
   } finally {

@@ -8,6 +8,7 @@ import { buscarPessoasLocaisFirebase } from '@/services/firebase'
 import { limparTemporadas } from '@/utils/temporadas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { usePessoasStore } from '@/stores/pessoas'
+import { useUiStore } from '@/stores/ui'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -28,6 +29,7 @@ const campoBusca = ref(null)
 
 // foto do complemento local (ex.: puxada da wiki) para quem não tem foto no TMDB — só exibição
 const pessoas = usePessoasStore()
+const ui = useUiStore()
 const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto)
 watch(() => lista.value.map(idDaPessoa).filter(Boolean).join(','), (ids) => {
   if (ids) pessoas.carregarVarios(ids.split(','))
@@ -43,6 +45,7 @@ watch(() => props.aberto, (v) => {
   resultados.value = []
   salvando.value = false
   trocando.value = null
+  pessoas.carregarDesativadas() // 1 leitura, com cache: esconde desativados da busca
 })
 
 watchDebounced(texto, async (valor) => {
@@ -54,7 +57,8 @@ watchDebounced(texto, async (valor) => {
     buscarPessoasLocaisFirebase(busca, 8),
   ])
   if (texto.value.trim() === busca) {
-    resultados.value = [...achadosTmdb, ...achadosLocais]
+    // desativados (homônimos, duplicados) não aparecem; os locais já vêm filtrados
+    resultados.value = [...achadosTmdb, ...achadosLocais].filter((p) => !pessoas.estaDesativada(idDaPessoa(p)))
     // sem foto no TMDB/índice: procura no complemento local (ex.: foto puxada da wiki).
     // Só dos que vieram sem foto — o cache da store evita consultar de novo.
     const semFoto = resultados.value.filter((p) => !p.foto).map(idDaPessoa).filter(Boolean)
@@ -62,6 +66,20 @@ watchDebounced(texto, async (valor) => {
   }
   buscando.value = false
 }, { debounce: 350 })
+
+// Desativar direto da busca: some desta e das próximas buscas (reativa na página da pessoa)
+async function desativar(p) {
+  if (!(await ui.confirmar({
+    grupo: p.local ? 'Dublador · sem TMDB' : `Dublador · TMDB #${p.id}`,
+    titulo: `Desativar ${p.nome}?`,
+    mensagem: 'A pessoa deixa de aparecer nas buscas de dublador e as importações não ligam mais dublagens a ela. As dublagens já salvas não mudam; dá para reativar na página da pessoa.',
+    confirmar: 'Desativar',
+    perigo: true,
+  }))) return
+  if (await pessoas.definirDesativada(idDaPessoa(p), p.nome, true)) {
+    resultados.value = resultados.value.filter((r) => idDaPessoa(r) !== idDaPessoa(p))
+  }
+}
 
 // ao trocar, a própria pessoa que está sendo substituída não conta como "na lista"
 const jaNaLista = (p) => lista.value.some((d, i) => i !== trocando.value && (
@@ -223,6 +241,18 @@ function salvar() {
           <small class="origem">{{ p.local ? 'pessoa do app · sem TMDB' : `TMDB #${p.id}` }}</small>
         </span>
         <small v-if="jaNaLista(p)">na lista</small>
+        <span
+          v-else
+          class="desativar"
+          role="button"
+          tabindex="0"
+          title="Desativar: some das buscas de dublador (homônimo, duplicado)"
+          :aria-label="`Desativar ${p.nome}`"
+          @click.stop="desativar(p)"
+          @keydown.enter.stop.prevent="desativar(p)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m5.6 5.6 12.8 12.8" /></svg>
+        </span>
       </button>
     </div>
 
@@ -252,6 +282,13 @@ function salvar() {
 .resultado:hover:not(:disabled) { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); }
 .resultado:disabled { opacity: 0.5; cursor: default; }
 .resultado small { color: var(--muted); font-size: 11px; }
+.desativar {
+  display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 auto; margin-left: auto;
+  border-radius: 50%; opacity: 0.45; cursor: pointer;
+}
+.desativar svg { width: 15px; height: 15px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
+.resultado:hover .desativar { opacity: 1; }
+.desativar:hover svg, .desativar:focus-visible svg { stroke: #d98a78; }
 .nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 13px; font-weight: 700; }
 img, .sem-foto {
   width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: 0 0 auto;

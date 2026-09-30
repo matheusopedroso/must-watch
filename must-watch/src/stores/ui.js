@@ -119,6 +119,30 @@ export const useUiStore = defineStore('ui', () => {
     midiaParaMarcar.value = null
   }
 
+  /* ── confirmação (substitui o confirm() do navegador) ──
+   * const ok = await ui.confirmar({ grupo, titulo, mensagem, confirmar, perigo })
+   * Resolve true/false. Um de cada vez: um novo pedido cancela o anterior. */
+  const confirmacao = ref(null) // { grupo, titulo, mensagem, confirmar, cancelar, perigo, resolver }
+  function confirmar(opcoes = {}) {
+    confirmacao.value?.resolver(false)
+    return new Promise((resolver) => {
+      confirmacao.value = {
+        grupo: opcoes.grupo || '',
+        titulo: opcoes.titulo || 'Você tem certeza?',
+        mensagem: opcoes.mensagem || '',
+        confirmar: opcoes.confirmar || 'Confirmar',
+        cancelar: opcoes.cancelar || 'Cancelar',
+        perigo: Boolean(opcoes.perigo),
+        resolver,
+      }
+    })
+  }
+  function responderConfirmacao(resposta) {
+    const atual = confirmacao.value
+    confirmacao.value = null
+    atual?.resolver(Boolean(resposta))
+  }
+
   /* ── aviso rápido ── */
   const aviso = ref('')
   const avisoVisivel = ref(false)
@@ -149,5 +173,8 @@ export const useUiStore = defineStore('ui', () => {
     aviso,
     avisoVisivel,
     avisar,
+    confirmacao,
+    confirmar,
+    responderConfirmacao,
   }
 })

@@ -12,6 +12,9 @@ import { useEstudiosStore } from '@/stores/estudios'
 import { listarPaginasDaCategoria, urlDaPagina } from '@/services/dublagemWiki'
 import { paginasJaImportadasFirebase } from '@/services/firebase'
 import { importarPaginaDaWiki } from '@/services/importacaoEmLote'
+import { useUiStore } from '@/stores/ui'
+
+const ui = useUiStore()
 
 const dublagens = useDublagensStore()
 const estudios = useEstudiosStore()
@@ -87,7 +90,8 @@ async function filtrarJaFeitas(titulos, pageids = {}) {
 
 const rodando = ref(false)
 const atual = ref('')
-const registro = ref([]) // últimas páginas processadas (só desta sessão)
+// últimas páginas processadas — guardadas no navegador para aparecerem ao voltar
+const registro = useLocalStorage('mustwatch:importacao-lote-registro', [])
 let parar = false
 
 const categoriaAtual = computed(() => CATEGORIAS.find((c) => c.nome === estado.value.categoria) || CATEGORIAS[0])
@@ -105,7 +109,7 @@ const ROTULOS = {
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
 
 function anotar(pagina, resultado) {
-  registro.value = [{ pagina, ...resultado, em: Date.now() }, ...registro.value].slice(0, 150)
+  registro.value = [{ pagina, ...resultado, em: Date.now() }, ...registro.value].slice(0, 100)
   vistas.value = { ...vistas.value, [pagina]: { status: resultado.status, em: Date.now() } }
   const t = estado.value.totais
   t.processadas++
@@ -177,16 +181,16 @@ function trocarCategoria(nome) {
   atual.value = ''
 }
 
-function recomecar() {
+async function recomecar() {
   if (rodando.value) return
-  if (!window.confirm('Recomeçar do início desta categoria? Os totais serão zerados. As páginas já feitas são puladas rapidamente.')) return
+  if (!(await ui.confirmar({ grupo: 'Importar dublagens', titulo: 'Recomeçar a categoria?', mensagem: 'Os totais serão zerados. As páginas já feitas são puladas rapidamente.', confirmar: 'Recomeçar' }))) return
   trocarCategoria(estado.value.categoria)
 }
 
 // Esquece as páginas vistas neste navegador (as que estão no banco continuam sendo puladas)
-function esquecerVistas() {
+async function esquecerVistas() {
   if (rodando.value) return
-  if (!window.confirm('Esquecer as páginas já vistas neste navegador? As que não tiveram correspondência serão tentadas de novo.')) return
+  if (!(await ui.confirmar({ grupo: 'Importar dublagens', titulo: 'Esquecer as páginas vistas?', mensagem: 'As que não tiveram correspondência serão tentadas de novo.', confirmar: 'Esquecer' }))) return
   vistas.value = {}
 }
 

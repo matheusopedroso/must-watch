@@ -4,6 +4,7 @@ import { useEventListener } from '@vueuse/core'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import TabBar from '@/components/TabBar.vue'
 import AvisoToast from '@/components/AvisoToast.vue'
+import ModalConfirmacao from '@/components/ModalConfirmacao.vue'
 import { useUiStore } from '@/stores/ui'
 import { useTraktStore } from '@/stores/trakt'
 import { useContaStore } from '@/stores/conta'
@@ -118,5 +119,6 @@ const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.
   <ModalListas v-if="typeof route.query.salvar === 'string'" />
   <MarcarVisto v-if="ui.midiaParaMarcar" />
   <AvisoToast />
+  <ModalConfirmacao />
   </div>
 </template>

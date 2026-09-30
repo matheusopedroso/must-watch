@@ -2,3 +2,6 @@
 export async function chamarFuncaoFirebase() {
   throw new Error('Cloud Functions indisponíveis nos testes')
 }
+export async function carregarPessoasDesativadasFirebase() {
+  return {}
+}
