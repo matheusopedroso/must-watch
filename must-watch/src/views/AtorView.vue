@@ -67,7 +67,7 @@ const falecido = computed(() => situacao.value === 'falecido')
 const ROTULO_SITUACAO = { ativo: 'Em atividade', aposentado: 'Aposentado', falecido: 'Falecido' }
 const podeApoiarDublador = computed(() => Boolean(perfilDublador.value?.urlApoio) && !falecido.value)
 const dubladoresDoAtor = ref([])   // obras em que esta pessoa FOI dublada
-const abaPessoa = ref('trabalhos') // trabalhos | dubladores | dublados | titulos
+const abaPessoa = ref('atuacao') // atuacao | direcao | producao | roteiro | eleMesmo | outros | dubladores | dublados | titulos
 
 /* Aba Dubladores: agrupa por dublador; cada um lista as obras em que fez a voz */
 const vozesDoAtor = computed(() => {
@@ -171,13 +171,58 @@ watch([vozesDoAtor, atoresDublados], ([vozes, atores]) => {
   if (ids.length) pessoasStore.carregarVarios(ids)
 })
 
-const abasPessoa = computed(() => [
-  // quem não tem TMDB não tem filmografia
-  !semTmdb.value && { id: 'trabalhos', rotulo: 'Trabalhos', total: pessoa.value?.obras?.length || 0 },
-  vozesDoAtor.value.length && { id: 'dubladores', rotulo: 'Dubladores', total: vozesDoAtor.value.length },
-  atoresDublados.value.length && { id: 'dublados', rotulo: 'Atores dublados', total: atoresDublados.value.length },
-  titulosDublados.value.length && { id: 'titulos', rotulo: 'Títulos dublados', total: titulosDublados.value.length },
-].filter(Boolean))
+const creditosPessoa = computed(() => pessoa.value?.creditos || {})
+const rotulosCreditosPessoa = {
+  atuacao: 'Atuação',
+  direcao: 'Direção',
+  producao: 'Produção',
+  roteiro: 'Roteiro',
+  eleMesmo: 'Ele mesmo',
+  outros: 'Outros',
+}
+const abasPessoa = computed(() => {
+  const creditos = Object.entries(rotulosCreditosPessoa).map(([id, rotulo]) => {
+    const total = creditosPessoa.value[id]?.length || 0
+    return total ? { id, rotulo, total } : null
+  }).filter(Boolean)
+
+  // Dubladores fica sempre como a segunda aba, logo após Atuação, quando houver créditos.
+  const indiceAtuacao = creditos.findIndex((aba) => aba.id === 'atuacao')
+  if (indiceAtuacao >= 0 && vozesDoAtor.value.length) {
+    creditos.splice(indiceAtuacao + 1, 0, {
+      id: 'dubladores',
+      rotulo: 'Dubladores',
+      total: vozesDoAtor.value.length,
+    })
+  } else if (vozesDoAtor.value.length) {
+    creditos.unshift({
+      id: 'dubladores',
+      rotulo: 'Dubladores',
+      total: vozesDoAtor.value.length,
+    })
+  }
+
+  creditos.push(
+    atoresDublados.value.length && { id: 'dublados', rotulo: 'Atores dublados', total: atoresDublados.value.length },
+    titulosDublados.value.length && { id: 'titulos', rotulo: 'Títulos dublados', total: titulosDublados.value.length },
+  )
+
+  return creditos.filter(Boolean)
+})
+
+const creditosAba = computed(() => {
+  const lista = creditosPessoa.value[abaPessoa.value] || []
+  return config.mostrarConteudoAdulto || abaPessoa.value !== 'atuacao'
+    ? lista
+    : lista.filter((obra) => !obra.adulto)
+})
+const listaCreditos = useListaPesquisavel(creditosAba, {
+  textoDe: (o) => [o.titulo, o.tituloOriginal, o.personagem, o.ano, o.genero, ...(o.funcoes || [])],
+  filtro: (o) => filtro.value === 'todos' || o.tipo === filtro.value,
+  porPagina: 12,
+})
+const rotuloCreditoAtual = computed(() => rotulosCreditosPessoa[abaPessoa.value] || 'Filmografia')
+const ehAbaCredito = computed(() => Object.prototype.hasOwnProperty.call(rotulosCreditosPessoa, abaPessoa.value))
 
 function abrirPessoa(pessoaId) {
   if (!pessoaId) return
@@ -228,23 +273,7 @@ const id = computed(() => {
   return ehIdLocal(bruto) ? bruto : Number(bruto)
 })
 const semTmdb = computed(() => ehIdLocal(id.value))
-const obrasVisiveis = computed(() => {
-  const obras = pessoa.value?.obras || []
-  return config.mostrarConteudoAdulto ? obras : obras.filter((obra) => !obra.adulto)
-})
-// Filmografia: busca + filtro Tudo/Filmes/Séries + "Carregar mais", igual às abas de dublagem
-const listaObras = useListaPesquisavel(obrasVisiveis, {
-  textoDe: (o) => [o.titulo, o.tituloOriginal, o.personagem, o.ano, o.genero],
-  filtro: (o) => filtro.value === 'todos' || o.tipo === filtro.value,
-  porPagina: 12,
-})
 const podeExpandirBiografia = computed(() => (pessoa.value?.biografia?.length ?? 0) > 320)
-
-const rotuloObras = computed(() => {
-  if (filtro.value === 'filme') return 'Filmes'
-  if (filtro.value === 'serie') return 'Séries'
-  return 'Filmografia'
-})
 
 function formatarData(data) {
   if (!data) return ''
@@ -313,7 +342,13 @@ onUnmounted(() => {
   document.body.style.overflow = ''
 })
 
-watch(filtro, () => listaObras.voltarAoInicio())
+watch(filtro, () => {
+  listaCreditos.voltarAoInicio()
+})
+watch(abaPessoa, () => {
+  filtro.value = 'todos'
+  listaCreditos.voltarAoInicio()
+})
 
 watch(
   id,
@@ -322,15 +357,14 @@ watch(
     erro.value = false
     filtro.value = 'todos'
     fecharBiografia()
-    listaObras.limpar()
-    if (!valor) {
+      if (!valor) {
       router.replace('/busca')
       return
     }
     dublagens.value = []
     perfilDublador.value = null
     dubladoresDoAtor.value = []
-    abaPessoa.value = ehIdLocal(valor) ? 'dublados' : 'trabalhos'
+    abaPessoa.value = ehIdLocal(valor) ? 'dublados' : 'atuacao'
     listaVozes.limpar()
     listaDublados.limpar()
     listaTitulos.limpar()
@@ -434,7 +468,7 @@ async function transferirDublagens({ destino, chaves }) {
   if (id.value === origemId) {
     dublagens.value = dados.obras || []
     perfilDublador.value = dados.perfil || null
-    if (!dublagens.value.length) abaPessoa.value = 'trabalhos'
+    if (!dublagens.value.length) abaPessoa.value = 'atuacao'
   }
   ui.avisar(`${r.transferidas} ${r.transferidas === 1 ? 'dublagem transferida' : 'dublagens transferidas'} para ${destino.nome} ✓`)
 }
@@ -763,30 +797,34 @@ async function abrirEpisodios(obra) {
 
         <CreditoDublagem v-if="['dubladores', 'dublados', 'titulos'].includes(abaPessoa)" />
 
-        <section v-if="abaPessoa === 'trabalhos'" class="painel filmografia-painel">
+        <section v-if="ehAbaCredito" class="painel filmografia-painel">
           <div class="filmografia-cabecalho">
             <div>
-              <div class="section-kicker">{{ rotuloObras }}</div>
-              <h2>{{ listaObras.filtrados.value.length }} {{ listaObras.filtrados.value.length === 1 ? 'título' : 'títulos' }}</h2>
+              <div class="section-kicker">{{ rotuloCreditoAtual }}</div>
+              <h2>{{ listaCreditos.filtrados.value.length }} {{ listaCreditos.filtrados.value.length === 1 ? 'título' : 'títulos' }}</h2>
             </div>
 
-            <div class="filtros">
+            <div v-if="abaPessoa === 'atuacao'" class="filtros">
               <button class="chip" :class="{ ativo: filtro === 'todos' }" type="button" @click="filtro = 'todos'">Tudo</button>
               <button class="chip" :class="{ ativo: filtro === 'filme' }" type="button" @click="filtro = 'filme'">Filmes</button>
               <button class="chip" :class="{ ativo: filtro === 'serie' }" type="button" @click="filtro = 'serie'">Séries</button>
             </div>
           </div>
 
-          <BuscaLista v-model="listaObras.busca.value" placeholder="Buscar por título, personagem ou ano" rotulo="Buscar na filmografia" />
+          <BuscaLista
+            v-model="listaCreditos.busca.value"
+            :placeholder="abaPessoa === 'eleMesmo' ? 'Buscar por título ou ano' : 'Buscar por título, função, personagem ou ano'"
+            :rotulo="`Buscar em ${rotuloCreditoAtual.toLowerCase()}`"
+          />
 
-          <div v-if="!config.mostrarConteudoAdulto && pessoa.obras?.some((obra) => obra.adulto)" class="aviso-conteudo-adulto">
+          <div v-if="!config.mostrarConteudoAdulto && abaPessoa === 'atuacao' && pessoa.obras?.some((obra) => obra.adulto)" class="aviso-conteudo-adulto">
             <span>Conteúdo adulto ocultado</span>
             <button type="button" class="link-conteudo-adulto" @click="config.mostrarConteudoAdulto = true">Permitir em Ajustes</button>
           </div>
 
-          <div v-if="listaObras.visiveis.value.length" class="lista-filmografia">
+          <div v-if="listaCreditos.visiveis.value.length" class="lista-filmografia">
             <article
-              v-for="obra in listaObras.visiveis.value"
+              v-for="obra in listaCreditos.visiveis.value"
               :key="obra.chave"
               class="item-filmografia"
               role="button"
@@ -808,14 +846,14 @@ async function abrirEpisodios(obra) {
                   :alt="`Pôster de ${obra.titulo}`"
                   loading="lazy"
                 />
-                <div v-else class="item-poster sem-poster" :class="{ 'poster-adulto': obra.adulto && !adultoRevelado(obra.chave) }">sem pôster</div>
+                <div v-else class="item-poster vazio">sem pôster</div>
                 <button
-                  v-if="obra.adulto"
-                  class="adult-eye"
+                  v-if="obra.adulto && !adultoRevelado(obra.chave)"
+                  class="adulto-revelar"
                   type="button"
-                  :aria-label="adultoRevelado(obra.chave) ? 'Ocultar conteúdo explícito' : 'Mostrar conteúdo explícito'"
-                  :title="adultoRevelado(obra.chave) ? 'Ocultar conteúdo explícito' : 'Mostrar conteúdo explícito'"
-                  @click.stop="adultoRevelado(obra.chave) ? ocultarAdulto(obra.chave) : revelarAdulto(obra.chave)"
+                  aria-label="Mostrar conteúdo explícito"
+                  title="Mostrar conteúdo explícito"
+                  @click.stop="revelarAdulto(obra.chave)"
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>
                 </button>
@@ -841,18 +879,19 @@ async function abrirEpisodios(obra) {
                   <span>{{ obra.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
                   <span v-if="obra.nota && obra.votos >= 20" class="item-nota">★ {{ obra.nota.toFixed(1) }}</span>
                 </div>
-                <p v-if="obra.genero" class="item-genero">{{ obra.genero }}</p>
+                <p v-if="abaPessoa === 'atuacao' && obra.personagem" class="item-genero">{{ obra.personagem }}</p>
+                <p v-else-if="obra.funcoes?.length" class="item-genero">{{ obra.funcoes.join(' · ') }}</p>
                 <p v-if="obra.sinopse" class="item-sinopse">{{ obra.sinopse }}</p>
               </div>
 
               <div class="item-seta" aria-hidden="true">›</div>
             </article>
           </div>
-          <p v-else class="vazio">Nenhum título encontrado{{ listaObras.busca.value ? ' para essa busca' : ' para este filtro' }}.</p>
+          <p v-else class="vazio">Nenhum título encontrado{{ listaCreditos.busca.value ? ' para essa busca' : ' para este filtro' }}.</p>
 
-          <div v-if="listaObras.restantes.value > 0" class="carregar-mais-wrap">
-            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaObras.carregarMais()">
-              Carregar mais ({{ listaObras.restantes.value }})
+          <div v-if="listaCreditos.restantes.value > 0" class="carregar-mais-wrap">
+            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaCreditos.carregarMais()">
+              Carregar mais ({{ listaCreditos.restantes.value }})
             </button>
           </div>
         </section>

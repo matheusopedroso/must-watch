@@ -1048,6 +1048,60 @@ export async function obrasDoAtor(pessoaId) {
 
 /* Perfil completo de uma pessoa — usado pela tela dedicada do ator. */
 const detalhesPessoaCache = new Map()
+
+const CATEGORIAS_CREDITO_PESSOA = {
+  direcao: new Set(['Director', 'Co-Director', 'Assistant Director', 'Second Unit Director', 'Additional Second Unit Director']),
+  producao: new Set(['Producer', 'Executive Producer', 'Co-Producer', 'Associate Producer', 'Line Producer', 'Supervising Producer', 'Consulting Producer', 'Co-Executive Producer', 'Unit Production Manager', 'Production Manager', 'Production Supervisor', 'Executive In Charge Of Production']),
+  roteiro: new Set(['Writer', 'Screenplay', 'Story', 'Teleplay', 'Characters', 'Original Story', 'Adaptation', 'Novel']),
+}
+
+function categoriaDoCreditoCrew(job = '') {
+  if (CATEGORIAS_CREDITO_PESSOA.direcao.has(job)) return 'direcao'
+  if (CATEGORIAS_CREDITO_PESSOA.producao.has(job)) return 'producao'
+  if (CATEGORIAS_CREDITO_PESSOA.roteiro.has(job)) return 'roteiro'
+  return 'outros'
+}
+
+function ehParticipacaoComoSiMesmo(character = '') {
+  return /^(himself|herself|themselves|self)(\s*[-–—:].*)?$/i.test(String(character).trim())
+}
+
+function agruparCreditosPessoa(creditos, tipo) {
+  const grupos = new Map()
+  for (const c of creditos) {
+    const chave = `${c.media_type}:${c.id}`
+    let grupo = grupos.get(chave)
+    if (!grupo) {
+      const midia = normalizar(c)
+      grupo = {
+        ...midia,
+        personagem: null,
+        funcoes: [],
+      }
+      grupos.set(chave, grupo)
+    }
+
+    if (tipo === 'atuacao' || tipo === 'eleMesmo') {
+      if (c.character) {
+        const personagens = String(c.character).split(' / ').filter(Boolean)
+        grupo.personagem = [...new Set([...(grupo.personagem ? grupo.personagem.split(' / ') : []), ...personagens])].join(' / ') || null
+      }
+      if (c.media_type === 'tv') {
+        grupo.episodios = Math.max(grupo.episodios || 0, Number(c.episode_count) || 0)
+      }
+    } else if (c.job && !grupo.funcoes.includes(c.job)) {
+      grupo.funcoes.push(c.job)
+    }
+  }
+
+  return [...grupos.values()]
+    .map((obra) => ({
+      ...obra,
+      funcoes: obra.funcoes?.sort((a, b) => a.localeCompare(b, 'en')) || [],
+    }))
+    .sort((a, b) => b.popularidade - a.popularidade || String(b.ano || '').localeCompare(String(a.ano || '')))
+}
+
 export async function detalhesAtor(pessoaId) {
   const id = Number(pessoaId)
   if (!Number.isFinite(id) || id <= 0) throw new Error('Pessoa inválida')
@@ -1067,36 +1121,24 @@ export async function detalhesAtor(pessoaId) {
     }
   }
 
-  const creditos = (d.combined_credits?.cast || []).filter((c) => c.media_type === 'movie' || c.media_type === 'tv')
+  const creditos = (d.combined_credits || {})
+  const cast = (creditos.cast || []).filter((c) => c.media_type === 'movie' || c.media_type === 'tv')
+  const crew = (creditos.crew || []).filter((c) => c.media_type === 'movie' || c.media_type === 'tv')
 
-  // Em séries, o TMDB informa em quantos episódios a pessoa aparece (episode_count).
-  // Quem faz mais de um papel na mesma série aparece repetido: vale o maior número.
-  const episodiosPorSerie = new Map()
-  const papeisPorObra = new Map() // todos os personagens da pessoa naquele título
-  for (const c of creditos) {
-    const chaveObra = `${c.media_type}:${c.id}`
-    if (c.character) papeisPorObra.set(chaveObra, [...new Set([...(papeisPorObra.get(chaveObra) || []), c.character])])
-    if (c.media_type !== 'tv') continue
-    episodiosPorSerie.set(c.id, Math.max(episodiosPorSerie.get(c.id) || 0, Number(c.episode_count) || 0))
+  // Tudo é derivado do mesmo combined_credits: trocar de aba não dispara nenhuma chamada adicional.
+  const atuacao = cast.filter((c) => !ehParticipacaoComoSiMesmo(c.character))
+  const eleMesmo = cast.filter((c) => ehParticipacaoComoSiMesmo(c.character))
+
+  const creditosPorCategoria = {
+    atuacao: agruparCreditosPessoa(atuacao, 'atuacao'),
+    eleMesmo: agruparCreditosPessoa(eleMesmo, 'eleMesmo'),
+    direcao: agruparCreditosPessoa(crew.filter((c) => categoriaDoCreditoCrew(c.job) === 'direcao'), 'direcao'),
+    producao: agruparCreditosPessoa(crew.filter((c) => categoriaDoCreditoCrew(c.job) === 'producao'), 'producao'),
+    roteiro: agruparCreditosPessoa(crew.filter((c) => categoriaDoCreditoCrew(c.job) === 'roteiro'), 'roteiro'),
+    outros: agruparCreditosPessoa(crew.filter((c) => categoriaDoCreditoCrew(c.job) === 'outros'), 'outros'),
   }
 
-  const vistas = new Set()
-  const obras = creditos
-    .map((c) => ({
-      midia: {
-        ...normalizar(c),
-        episodios: c.media_type === 'tv' ? episodiosPorSerie.get(c.id) || 0 : 0,
-        personagem: (papeisPorObra.get(`${c.media_type}:${c.id}`) || []).join(' / ') || null,
-      },
-      data: c.release_date || c.first_air_date || '',
-    }))
-    .filter(({ midia }) => !vistas.has(midia.chave) && vistas.add(midia.chave))
-    .sort((a, b) => {
-      const data = b.data.localeCompare(a.data)
-      return data || (b.midia.popularidade - a.midia.popularidade)
-    })
-    .map(({ midia }) => midia)
-
+  // Mantém `obras` por compatibilidade com o restante da aplicação: agora representa atuação.
   const perfil = {
     id,
     nome: d.name || `Pessoa ${id}`,
@@ -1107,7 +1149,8 @@ export async function detalhesAtor(pessoaId) {
     falecimento: d.deathday || null,
     localNascimento: d.place_of_birth || null,
     imdb: d.external_ids?.imdb_id || null,
-    obras,
+    obras: creditosPorCategoria.atuacao,
+    creditos: creditosPorCategoria,
   }
   detalhesPessoaCache.set(id, perfil)
   return perfil
