@@ -9,9 +9,10 @@
  * (só admin). A leitura do wikitexto continua aqui no app.
  */
 import { obterUsuarioFirebase } from '@/services/firebase'
+import { WIKI_BASE, WIKI_NOME } from '@/utils/fontes'
 
-export const WIKI_NOME = 'Dublagem Wiki'
-export const WIKI_BASE = 'https://dublagem.fandom.com'
+export { WIKI_BASE, WIKI_NOME }
+
 const FUNCTIONS_BASE_URL = 'https://southamerica-east1-filmtoday-1276.cloudfunctions.net'
 
 export const urlDaPagina = (titulo) =>

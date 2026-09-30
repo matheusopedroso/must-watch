@@ -1,5 +1,6 @@
 <script setup>
 import ModalBase from '@/components/ModalBase.vue'
+import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import { imagem } from '@/services/tmdb'
 import { rotuloTemporadas } from '@/utils/temporadas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
@@ -12,6 +13,7 @@ const props = defineProps({
   ator: { type: Object, default: null },
   titulo: { type: String, default: '' },
   lista: { type: Array, default: () => [] },
+  fonte: { type: Object, default: null }, // { nome, url } da página de origem na wiki
 })
 const emit = defineEmits(['abrir', 'fechar'])
 
@@ -97,6 +99,7 @@ async function puxarDaWiki(d) {
         <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
       </div>
     </div>
+    <CreditoDublagem :url="fonte?.url || ''" />
   </ModalBase>
 </template>
 

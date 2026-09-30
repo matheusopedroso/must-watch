@@ -10,6 +10,7 @@ import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import ModalTransferirDublagens from '@/components/ModalTransferirDublagens.vue'
 import ModalComplementoPessoa from '@/components/ModalComplementoPessoa.vue'
+import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { ehIdLocal, idDaPessoa } from '@/utils/pessoaLocal'
@@ -714,6 +715,8 @@ async function abrirEpisodios(obra) {
             </button>
           </div>
         </section>
+
+        <CreditoDublagem v-if="['dubladores', 'dublados', 'titulos'].includes(abaPessoa)" />
 
         <section v-if="abaPessoa === 'trabalhos'" class="painel filmografia-painel">
           <div class="filmografia-cabecalho">

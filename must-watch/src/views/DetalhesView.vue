@@ -1471,6 +1471,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
     :ator="atorVendo"
     :titulo="midia?.titulo ?? ''"
     :lista="atorVendo ? dubladoresDe(atorVendo) : []"
+    :fonte="dublagens.fonteDe(midia?.chave)"
     @abrir="abrirDublador"
     @fechar="atorVendo = null"
   />

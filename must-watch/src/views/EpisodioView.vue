@@ -411,6 +411,7 @@ watch(
     :ator="atorVendo"
     :titulo="serie?.name || ''"
     :lista="atorVendo ? dubladoresNoEpisodio(atorVendo) : []"
+    :fonte="dublagens.fonteDe(serieChave)"
     @abrir="abrirPessoa"
     @fechar="atorVendo = null"
   />

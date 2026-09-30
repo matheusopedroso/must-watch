@@ -104,7 +104,7 @@ function confirmarPermissaoConteudoAdulto() {
     <section class="aj-grupo">
       <h2 class="aj-grupo-titulo">Aplicativo</h2>
       <InstalarApp />
-      <p class="aj-rodape">Dados de filmes e séries: TMDB · Histórico: Trakt</p>
+      <p class="aj-rodape">Dados de filmes e séries: TMDB · Dublagem: <a href="https://dublagem.fandom.com" target="_blank" rel="noopener">Dublagem Wiki</a> (CC BY-SA, pode conter erros) · Histórico: Trakt</p>
     </section>
   </div>
 
