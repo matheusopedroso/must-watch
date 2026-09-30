@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 import BotaoLista from '@/components/BotaoLista.vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
+import TrailerTitulo from '@/components/TrailerTitulo.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import AvaliarMidiaModal from '@/components/AvaliarMidiaModal.vue'
 import ModalDublador from '@/components/ModalDublador.vue'
@@ -957,6 +958,8 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 </a>
               </aside>
             </div>
+
+            <TrailerTitulo :trailers="midia.trailers || []" :titulo="midia.titulo" />
 
             <section v-if="midia.tipo === 'serie'" class="episodios">
               <div class="episodios-cabecalho">
