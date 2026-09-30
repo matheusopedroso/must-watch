@@ -8,31 +8,15 @@
  * direto do navegador e, se falharem, pela Cloud Function `dublagemWiki`
  * (só admin). A leitura do wikitexto continua aqui no app.
  */
-import { obterUsuarioFirebase } from '@/services/firebase'
+import { chamarFuncaoFirebase } from '@/services/firebase'
 import { WIKI_BASE, WIKI_NOME } from '@/utils/fontes'
 
 export { WIKI_BASE, WIKI_NOME }
 
-const FUNCTIONS_BASE_URL = 'https://southamerica-east1-filmtoday-1276.cloudfunctions.net'
-
 export const urlDaPagina = (titulo) =>
   `${WIKI_BASE}/wiki/${encodeURIComponent(String(titulo).replace(/ /g, '_'))}`
 
-async function chamarFuncao(dados) {
-  const usuario = await obterUsuarioFirebase()
-  if (!usuario) throw new Error('Sem sessão no Firebase')
-  const token = await usuario.getIdToken()
-  const resposta = await fetch(`${FUNCTIONS_BASE_URL}/dublagemWiki`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ data: dados }),
-  })
-  const corpo = await resposta.json().catch(() => null)
-  if (!resposta.ok || corpo?.error) {
-    throw new Error(corpo?.error?.message || `Falha ao consultar a wiki (${resposta.status})`)
-  }
-  return corpo?.result ?? {}
-}
+const chamarFuncao = (dados) => chamarFuncaoFirebase('dublagemWiki', dados)
 
 /*
  * JSONP: a API do MediaWiki aceita "callback=", e o navegador carrega a resposta

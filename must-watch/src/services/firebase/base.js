@@ -239,10 +239,13 @@ export async function obterEstadoContaFirebase(forcarToken = false) {
   // O papel de administrador vem de uma Custom Claim do Firebase Authentication.
   // A claim é definida exclusivamente pelo Firebase Admin SDK em ambiente seguro;
   // o cliente apenas lê o token e nunca consegue promover a própria conta.
+  // `testador` vem do resgate de um código de convite (Cloud Function resgatarConvite).
   let admin = false
+  let testador = false
   try {
     const token = await usuario.getIdTokenResult(Boolean(forcarToken))
     admin = token?.claims?.admin === true
+    testador = token?.claims?.testador === true
   } catch {
     // Sem conseguir ler o token, a conta segue como usuário comum.
   }
@@ -256,6 +259,9 @@ export async function obterEstadoContaFirebase(forcarToken = false) {
     foto,
     provedor: google?.providerId || usuario.providerData?.[0]?.providerId || '',
     admin,
+    testador,
+    // beta fechado: só entra quem é admin ou resgatou um convite
+    acesso: admin || testador,
     appInstalado: abertoComoAppInstalado(),
   }
 }
@@ -340,3 +346,29 @@ export async function sairDaContaGoogle() {
   if (!auth.currentUser) await signInAnonymouslyFn(auth)
   return auth.currentUser
 }
+
+/*
+ * Chama uma Cloud Function onCall (região southamerica-east1) com o token da sessão.
+ * Via fetch, sem carregar o SDK de Functions. Erros da função viram Error com a
+ * mensagem dela (ex.: "Este código expirou.").
+ */
+const FUNCTIONS_BASE_URL = 'https://southamerica-east1-filmtoday-1276.cloudfunctions.net'
+
+export async function chamarFuncaoFirebase(nome, dados = {}) {
+  const usuario = await inicializarAutenticacao()
+  if (!usuario) throw new Error('Sem sessão no Firebase')
+  const token = await usuario.getIdToken()
+  const resposta = await fetch(`${FUNCTIONS_BASE_URL}/${nome}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ data: dados }),
+  })
+  const corpo = await resposta.json().catch(() => null)
+  if (!resposta.ok || corpo?.error) {
+    const erro = new Error(corpo?.error?.message || `Falha ao chamar ${nome} (${resposta.status})`)
+    erro.code = corpo?.error?.status || null
+    throw erro
+  }
+  return corpo?.result ?? {}
+}
+

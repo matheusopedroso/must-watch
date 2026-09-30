@@ -4,6 +4,7 @@ import {
   consumirErroLoginGoogle,
   entrarComGoogle,
   obterEstadoContaFirebase,
+  resgatarConviteFirebase,
   sairDaContaGoogle,
 } from '@/services/firebase'
 import { useHistoricoStore } from '@/stores/historico'
@@ -29,11 +30,29 @@ function mensagemDeErro(e) {
   return e.code && !MENSAGENS_ERRO[e.code] ? `${texto} (${e.code})` : texto
 }
 
+/*
+ * Beta fechado: o último "tem acesso" conhecido fica no navegador. Assim quem já
+ * entrou abre o app na hora, sem esperar o Firebase; a confirmação chega logo
+ * depois e, se o acesso tiver sido retirado, o App manda para /entrar.
+ */
+const CHAVE_ACESSO = 'mustwatch:acesso'
+const lerAcessoSalvo = () => {
+  try { return localStorage.getItem(CHAVE_ACESSO) === '1' } catch { return false }
+}
+const salvarAcesso = (valor) => {
+  try { valor ? localStorage.setItem(CHAVE_ACESSO, '1') : localStorage.removeItem(CHAVE_ACESSO) } catch { /* sem armazenamento */ }
+}
+
 export const useContaStore = defineStore('conta', () => {
   const usuario = ref(null)
   const carregando = ref(false)
   const erro = ref('')
+  const verificada = ref(false) // já confirmou a conta com o Firebase nesta sessão
+  const acessoSalvo = ref(lerAcessoSalvo())
   let atualizacaoPendente = null
+
+  // enquanto não confirma, vale o que ficou salvo; depois, só o token
+  const acesso = computed(() => (verificada.value ? Boolean(usuario.value?.acesso) : acessoSalvo.value))
 
   async function atualizar(forcarToken = false) {
     if (atualizacaoPendente) return atualizacaoPendente
@@ -41,6 +60,11 @@ export const useContaStore = defineStore('conta', () => {
     atualizacaoPendente = (async () => {
       try {
         usuario.value = await obterEstadoContaFirebase(forcarToken)
+        if (usuario.value) {
+          verificada.value = true
+          acessoSalvo.value = Boolean(usuario.value.acesso)
+          salvarAcesso(acessoSalvo.value)
+        }
         // Erro ao voltar do Google (login por redirect): mostra em Ajustes
         const erroRedirect = consumirErroLoginGoogle()
         if (erroRedirect) erro.value = mensagemDeErro(erroRedirect)
@@ -116,10 +140,30 @@ export const useContaStore = defineStore('conta', () => {
     }
   }
 
+  /* Resgata um código de convite; o token é renovado para trazer a claim `testador` */
+  async function resgatarConvite(codigo) {
+    erro.value = ''
+    carregando.value = true
+    try {
+      await resgatarConviteFirebase(codigo)
+      await atualizar(true)
+      if (!usuario.value?.acesso) throw new Error('O código foi aceito, mas o acesso ainda não chegou. Tente entrar de novo.')
+      return true
+    } catch (e) {
+      erro.value = e?.message || 'Não foi possível validar o código.'
+      return false
+    } finally {
+      carregando.value = false
+    }
+  }
+
   return {
     usuario,
     carregando,
     erro,
+    acesso,
+    verificada,
+    resgatarConvite,
     anonimo: computed(() => Boolean(usuario.value?.anonimo)),
     conectadoGoogle: computed(() => Boolean(usuario.value?.anonimo === false && usuario.value?.email)),
     atualizar,

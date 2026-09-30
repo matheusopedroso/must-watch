@@ -99,6 +99,22 @@ function confirmarPermissaoConteudoAdulto() {
           <RouterLink class="btn btn-contorno-claro" :to="{ name: 'completar-dubladores' }">Abrir</RouterLink>
         </div>
       </div>
+      <div class="aj-card">
+        <div class="aj-topo">
+          <div class="aj-icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18M8 7V5h8v2"/></svg>
+          </div>
+          <div class="aj-textos">
+            <div class="aj-titulo-linha">
+              <h3 class="aj-titulo">Convites</h3>
+            </div>
+            <p class="aj-desc">Gere códigos de acesso ao beta fechado para quem vai testar o app.</p>
+          </div>
+        </div>
+        <div class="aj-acoes">
+          <RouterLink class="btn btn-contorno-claro" :to="{ name: 'convites' }">Abrir</RouterLink>
+        </div>
+      </div>
     </section>
 
     <section class="aj-grupo">

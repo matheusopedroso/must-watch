@@ -1,5 +1,6 @@
 const crypto = require('node:crypto')
 const { initializeApp } = require('firebase-admin/app')
+const { getAuth } = require('firebase-admin/auth')
 const { getFirestore } = require('firebase-admin/firestore')
 const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https')
 const { defineSecret, defineString } = require('firebase-functions/params')
@@ -742,3 +743,67 @@ exports.dublagemWiki = onCall({ ...REGION_OPTIONS, timeoutSeconds: 30 }, async (
 
   throw new HttpsError('invalid-argument', 'Ação desconhecida.')
 })
+
+/* ------------------------------------------------------------------
+ * Convites (beta fechado): quem tem um código vira testador.
+ *   convites/{codigo} = { limite, usos, usadoPor: { uid: ms }, expiraEm, ativo, nota, criadoEm }
+ * O admin cria os códigos pelo app (regras: só admin lê/grava). O resgate é
+ * feito aqui porque só o Admin SDK grava a Custom Claim `testador` — e para o
+ * código nunca ser validado no navegador.
+ * ------------------------------------------------------------------ */
+const FORMATO_CONVITE = /^MW-[A-Z0-9]{4}-[A-Z0-9]{4}$/
+const TENTATIVAS_CONVITE = { maximo: 8, janelaMs: 60 * 60 * 1000 } // contra força bruta, por conta
+
+async function registrarFalhaConvite(uid) {
+  const ref = db.collection('convitesTentativas').doc(uid)
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref)
+    const agora = Date.now()
+    const dados = snap.exists ? snap.data() : null
+    const dentroDaJanela = dados && agora - Number(dados.desde || 0) < TENTATIVAS_CONVITE.janelaMs
+    tx.set(ref, dentroDaJanela ? { desde: dados.desde, falhas: Number(dados.falhas || 0) + 1 } : { desde: agora, falhas: 1 })
+  })
+}
+
+async function bloqueadoPorTentativas(uid) {
+  const snap = await db.collection('convitesTentativas').doc(uid).get()
+  if (!snap.exists) return false
+  const { desde = 0, falhas = 0 } = snap.data()
+  return Date.now() - desde < TENTATIVAS_CONVITE.janelaMs && falhas >= TENTATIVAS_CONVITE.maximo
+}
+
+exports.resgatarConvite = onCall(REGION_OPTIONS, async (request) => {
+  const uid = authRequired(request)
+  const token = request.auth.token || {}
+  if (token.admin === true || token.testador === true) return { ok: true, jaTinhaAcesso: true }
+
+  if (await bloqueadoPorTentativas(uid)) {
+    throw new HttpsError('resource-exhausted', 'Muitas tentativas. Tente de novo em uma hora.')
+  }
+
+  const codigo = String(request.data?.codigo || '').toUpperCase().replace(/\s+/g, '').slice(0, 20)
+  const falhar = async (mensagem) => {
+    await registrarFalhaConvite(uid)
+    throw new HttpsError('not-found', mensagem)
+  }
+  if (!FORMATO_CONVITE.test(codigo)) await falhar('Código inválido. Confira e tente de novo.')
+
+  const ref = db.collection('convites').doc(codigo)
+  let motivo = null
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref)
+    const c = snap.exists ? snap.data() : null
+    if (!c || c.ativo === false) { motivo = 'Código inválido. Confira e tente de novo.'; return }
+    if (c.expiraEm && Date.now() > Number(c.expiraEm)) { motivo = 'Este código expirou.'; return }
+    if (c.usadoPor?.[uid]) return // mesma conta usando de novo: não gasta outro uso
+    if (Number(c.usos || 0) >= Number(c.limite || 1)) { motivo = 'Este código já atingiu o limite de usos.'; return }
+    tx.update(ref, { usos: Number(c.usos || 0) + 1, [`usadoPor.${uid}`]: Date.now() })
+  })
+  if (motivo) await falhar(motivo)
+
+  const auth = getAuth()
+  const usuario = await auth.getUser(uid)
+  await auth.setCustomUserClaims(uid, { ...(usuario.customClaims || {}), testador: true })
+  return { ok: true }
+})
+

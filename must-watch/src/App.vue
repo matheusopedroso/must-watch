@@ -1,7 +1,7 @@
 <script setup>
-import { defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useEventListener } from '@vueuse/core'
-import { RouterView, useRoute } from 'vue-router'
+import { RouterView, useRoute, useRouter } from 'vue-router'
 import TabBar from '@/components/TabBar.vue'
 import AvisoToast from '@/components/AvisoToast.vue'
 import { useUiStore } from '@/stores/ui'
@@ -9,6 +9,7 @@ import { useTraktStore } from '@/stores/trakt'
 import { useContaStore } from '@/stores/conta'
 
 const route = useRoute()
+const router = useRouter()
 const ui = useUiStore()
 const trakt = useTraktStore()
 const conta = useContaStore()
@@ -76,6 +77,19 @@ useEventListener(document, 'visibilitychange', () => {
   }
 })
 
+// Barra e modal de login só depois que a rota inicial foi resolvida: antes disso
+// a rota ainda está vazia (a guarda do beta pode estar esperando o Firebase) e a
+// barra piscava antes de ir para /entrar.
+const mostrarNavegacao = computed(() => route.matched.length > 0 && !route.meta.publica)
+
+// Beta fechado: se a confirmação com o Firebase disser que não há acesso
+// (ou o acesso foi retirado, ou a pessoa saiu da conta), volta para /entrar.
+watch(() => [conta.verificada, conta.acesso], ([verificada, acesso]) => {
+  if (verificada && !acesso && !route.meta.publica) {
+    router.replace({ name: 'entrar', query: route.fullPath !== '/' ? { volta: route.fullPath } : {} })
+  }
+})
+
 // Modais pesados só entram no bundle quando o usuário realmente os abre.
 const ModalLoginObrigatorio = defineAsyncComponent(() => import('@/components/ModalLoginObrigatorio.vue'))
 const ModalListas = defineAsyncComponent(() => import('@/components/ModalListas.vue'))
@@ -95,9 +109,10 @@ const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.
     </RouterView>
   </main>
 
-  <TabBar :navegacao-oculta="navegacaoOculta" />
-
-  <ModalLoginObrigatorio />
+  <template v-if="mostrarNavegacao">
+    <TabBar :navegacao-oculta="navegacaoOculta" />
+    <ModalLoginObrigatorio />
+  </template>
 
   <!-- Carregados somente quando o estado correspondente existe. -->
   <ModalListas v-if="typeof route.query.salvar === 'string'" />

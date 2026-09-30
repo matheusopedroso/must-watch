@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { TIPOS } from '@/utils/midia'
+import { useContaStore } from '@/stores/conta'
 
 /*
   Cada tela tem sua própria URL. As telas são carregadas sob demanda
@@ -8,6 +9,8 @@ import { TIPOS } from '@/utils/midia'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
+    // Beta fechado: a única tela aberta a quem ainda não tem acesso
+    { path: '/entrar', name: 'entrar', meta: { publica: true, title: 'Entrar — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/EntrarView.vue') },
     { path: '/', name: 'home', meta: { title: 'Must Watch — Filmes e Séries', description: 'Descubra filmes e séries e escolha o que assistir no Must Watch.' }, component: () => import('@/views/HomeView.vue') },
     { path: '/sessao', name: 'sessao', meta: { title: 'Sessão do dia — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/SessaoView.vue') },
     { path: '/busca', name: 'busca', meta: { title: 'Busca — Must Watch', robots: 'noindex,follow' }, component: () => import('@/views/BuscaView.vue') },
@@ -33,6 +36,7 @@ const router = createRouter({
       props: true,
     },
     { path: '/admin/dublagens', name: 'importacao-lote', meta: { title: 'Importar dublagens — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/ImportacaoLoteView.vue') },
+    { path: '/admin/convites', name: 'convites', meta: { title: 'Convites — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/ConvitesView.vue') },
     { path: '/admin/dubladores', name: 'completar-dubladores', meta: { title: 'Completar dubladores — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/CompletarDubladoresView.vue') },
     { path: '/ajustes', name: 'ajustes', meta: { title: 'Ajustes — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/AjustesView.vue') },
     {
@@ -60,6 +64,20 @@ router.beforeEach((to) => {
   const query = { ...to.query }
   delete query.ver
   return { name: 'detalhes', params: { tipo, id }, query }
+})
+
+/*
+ * Beta fechado: sem acesso (admin ou convite resgatado), vai para /entrar.
+ * Quem já entrou antes passa na hora (acesso salvo no navegador); o App
+ * confere com o Firebase logo depois. Só visitante novo espera a verificação.
+ */
+router.beforeEach(async (to) => {
+  if (to.meta.publica) return true
+  const conta = useContaStore()
+  if (conta.acesso) return true
+  if (!conta.verificada) await conta.atualizar()
+  if (conta.acesso) return true
+  return { name: 'entrar', query: to.fullPath !== '/' ? { volta: to.fullPath } : {} }
 })
 
 router.afterEach((to) => {
