@@ -2,7 +2,8 @@
 /*
  * Cartão de uma pessoa do elenco (página do título e página do episódio).
  * Mostra foto, nome, personagem e, quando houver, os botões de dublagem:
- *   - ondas de áudio: ver os dubladores (todos)
+ *   - "DUBLADORES" + quantidade: ver os dubladores (todos). No celular, só o ícone
+ *     redondo com a quantidade no canto (as informações ficam juntas e ele já chama atenção)
  *   - microfone: editar os dubladores (só admin)
  * O slot "extra" fica ao lado do nome (ex.: "73 episódios" nas séries).
  */
@@ -37,13 +38,14 @@ const tituloVer = () => (props.dubladores.length === 1
 
     <span
       v-if="dubladores.length"
-      class="acao-dublagem acao-ver"
+      class="acao-ver"
       role="button"
       :title="tituloVer()"
       :aria-label="tituloVer()"
       @click.stop="emit('ver-dubladores', pessoa)"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" /></svg>
+      <span class="rotulo">Dubladores</span>
       <span v-if="dubladores.length > 1" class="acao-qtd">{{ dubladores.length }}</span>
     </span>
     <span
@@ -88,12 +90,18 @@ svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round
 .acao-dublagem svg { width: 15px; height: 15px; }
 .acao-dublagem:hover { border-color: var(--gold); }
 .acao-dublagem:hover svg { stroke: var(--gold); }
-.acao-ver { border-color: rgba(232, 184, 75, 0.4); }
-.acao-ver svg { stroke: var(--gold); }
+/* Botão "DUBLADORES": pílula com texto, para ficar claro do que se trata */
+.acao-ver {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 9px;
+  border-radius: 999px; border: 1px solid rgba(232, 184, 75, 0.45); background: rgba(232, 184, 75, 0.08);
+  color: var(--gold); font-family: var(--ui); font-size: 10.5px; font-weight: 800;
+  letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+}
+.acao-ver:hover { background: rgba(232, 184, 75, 0.18); border-color: var(--gold); }
+.acao-ver svg { width: 14px; height: 14px; stroke: var(--gold); }
 .acao-qtd {
-  position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 3px;
-  border-radius: 999px; background: var(--gold); color: #231803;
-  font-size: 9px; font-weight: 800; line-height: 15px; text-align: center;
+  min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--gold); color: #231803;
+  font-size: 9.5px; font-weight: 800; line-height: 17px; text-align: center; letter-spacing: 0;
 }
 .pessoa-seta { width: 17px; height: 17px; flex: 0 0 auto; }
 
@@ -112,6 +120,14 @@ svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round
   .nome { font-size: 13.5px; }
   .pessoa-titulo :slotted(.pessoa-extra) { font-size: 10px; letter-spacing: 0.06em; }
   .acao-dublagem { width: 28px; height: 28px; }
+  /* celular: volta ao ícone redondo, quantidade em bolinha no canto */
+  .acao-ver { position: relative; justify-content: center; width: 28px; height: 28px; padding: 0; gap: 0; }
+  .acao-ver svg { width: 13px; height: 13px; }
+  .rotulo { display: none; }
+  .acao-qtd {
+    position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 3px;
+    font-size: 9px; line-height: 15px;
+  }
   .acao-dublagem svg { width: 13px; height: 13px; }
   .pessoa-seta { width: 14px; height: 14px; }
 }
