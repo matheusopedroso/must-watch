@@ -5,6 +5,7 @@ import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 import BotaoLista from '@/components/BotaoLista.vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import TrailerTitulo from '@/components/TrailerTitulo.vue'
+import FaixaDubladores from '@/components/FaixaDubladores.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import AvaliarMidiaModal from '@/components/AvaliarMidiaModal.vue'
 import ModalDublador from '@/components/ModalDublador.vue'
@@ -41,6 +42,13 @@ const estudiosStore = useEstudiosStore()
 const midia = ref(null)
 const erro = ref(false)
 const aba = ref('detalhes')
+const abasTitulo = ref(null)
+
+// Faixa "Conheça os dubladores": vai para a aba Elenco e sobe até as abas
+function abrirElencoDublado() {
+  aba.value = 'elenco'
+  abasTitulo.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 const marcandoComo = ref(null)
 const trocando = ref('')
 const temporadaSelecionada = ref(null)
@@ -900,6 +908,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
         </div>
 
         <template v-else-if="midia.completo">
+          <div ref="abasTitulo" class="ancora-abas" aria-hidden="true"></div>
           <nav class="abas" aria-label="Detalhes do título">
             <button :class="{ ativa: aba === 'detalhes' }" @click="aba = 'detalhes'">Detalhes</button>
             <button :class="{ ativa: aba === 'elenco' }" @click="aba = 'elenco'">Elenco</button>
@@ -908,6 +917,8 @@ watch(chave, () => (creditosAbertos.value = new Set()))
           </nav>
 
           <section v-if="aba === 'detalhes'" class="painel">
+            <FaixaDubladores :chave="midia.chave" :elenco="midia.elenco || []" @abrir="abrirElencoDublado" />
+
             <div class="top-grid">
               <div>
                 <div class="section-kicker">Sobre o título</div>
@@ -1693,6 +1704,7 @@ h1 {
 }
 .carregando { padding: 30px 10px; }
 .carregando .linha { height: 15px; border-radius: 8px; margin: 0 auto 10px; }
+.ancora-abas { scroll-margin-top: calc(var(--nav-stack-offset) + 72px); }
 .abas {
   position: sticky;
   top: calc(var(--nav-stack-offset) + 72px);
