@@ -219,7 +219,6 @@ const pessoa = computed(() => {
 })
 const erro = ref(false)
 const filtro = ref('todos')
-const quantidadeVisivel = ref(12)
 const biografiaAberta = ref(false)
 const adultosRevelados = ref(new Set())
 
@@ -233,16 +232,12 @@ const obrasVisiveis = computed(() => {
   const obras = pessoa.value?.obras || []
   return config.mostrarConteudoAdulto ? obras : obras.filter((obra) => !obra.adulto)
 })
-const filmes = computed(() => obrasVisiveis.value.filter((m) => m.tipo === 'filme'))
-const series = computed(() => obrasVisiveis.value.filter((m) => m.tipo === 'serie'))
-const obrasFiltradas = computed(() => {
-  if (filtro.value === 'filme') return filmes.value
-  if (filtro.value === 'serie') return series.value
-  return obrasVisiveis.value
+// Filmografia: busca + filtro Tudo/Filmes/Séries + "Carregar mais", igual às abas de dublagem
+const listaObras = useListaPesquisavel(obrasVisiveis, {
+  textoDe: (o) => [o.titulo, o.tituloOriginal, o.personagem, o.ano, o.genero],
+  filtro: (o) => filtro.value === 'todos' || o.tipo === filtro.value,
+  porPagina: 12,
 })
-const obrasCarregadas = computed(() => obrasFiltradas.value.slice(0, quantidadeVisivel.value))
-const podeCarregarMais = computed(() => quantidadeVisivel.value < obrasFiltradas.value.length)
-const quantidadeRestante = computed(() => Math.min(12, obrasFiltradas.value.length - quantidadeVisivel.value))
 const podeExpandirBiografia = computed(() => (pessoa.value?.biografia?.length ?? 0) > 320)
 
 const rotuloObras = computed(() => {
@@ -297,10 +292,6 @@ function adultoRevelado(chave) {
   return adultosRevelados.value.has(String(chave))
 }
 
-function carregarMais() {
-  quantidadeVisivel.value += 12
-}
-
 function abrirBiografia() {
   if (!pessoa.value?.biografia) return
   biografiaAberta.value = true
@@ -322,9 +313,7 @@ onUnmounted(() => {
   document.body.style.overflow = ''
 })
 
-watch(filtro, () => {
-  quantidadeVisivel.value = 12
-})
+watch(filtro, () => listaObras.voltarAoInicio())
 
 watch(
   id,
@@ -333,7 +322,7 @@ watch(
     erro.value = false
     filtro.value = 'todos'
     fecharBiografia()
-    quantidadeVisivel.value = 12
+    listaObras.limpar()
     if (!valor) {
       router.replace('/busca')
       return
@@ -778,7 +767,7 @@ async function abrirEpisodios(obra) {
           <div class="filmografia-cabecalho">
             <div>
               <div class="section-kicker">{{ rotuloObras }}</div>
-              <h2>{{ obrasFiltradas.length }} {{ obrasFiltradas.length === 1 ? 'título' : 'títulos' }}</h2>
+              <h2>{{ listaObras.filtrados.value.length }} {{ listaObras.filtrados.value.length === 1 ? 'título' : 'títulos' }}</h2>
             </div>
 
             <div class="filtros">
@@ -788,14 +777,16 @@ async function abrirEpisodios(obra) {
             </div>
           </div>
 
+          <BuscaLista v-model="listaObras.busca.value" placeholder="Buscar por título, personagem ou ano" rotulo="Buscar na filmografia" />
+
           <div v-if="!config.mostrarConteudoAdulto && pessoa.obras?.some((obra) => obra.adulto)" class="aviso-conteudo-adulto">
             <span>Conteúdo adulto ocultado</span>
             <button type="button" class="link-conteudo-adulto" @click="config.mostrarConteudoAdulto = true">Permitir em Ajustes</button>
           </div>
 
-          <div v-if="obrasCarregadas.length" class="lista-filmografia">
+          <div v-if="listaObras.visiveis.value.length" class="lista-filmografia">
             <article
-              v-for="obra in obrasCarregadas"
+              v-for="obra in listaObras.visiveis.value"
               :key="obra.chave"
               class="item-filmografia"
               role="button"
@@ -857,11 +848,11 @@ async function abrirEpisodios(obra) {
               <div class="item-seta" aria-hidden="true">›</div>
             </article>
           </div>
-          <p v-else class="vazio">Nenhum título encontrado para este filtro.</p>
+          <p v-else class="vazio">Nenhum título encontrado{{ listaObras.busca.value ? ' para essa busca' : ' para este filtro' }}.</p>
 
-          <div v-if="podeCarregarMais" class="carregar-mais-wrap">
-            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="carregarMais">
-              Carregar mais{{ quantidadeRestante ? ` (${quantidadeRestante})` : '' }}
+          <div v-if="listaObras.restantes.value > 0" class="carregar-mais-wrap">
+            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaObras.carregarMais()">
+              Carregar mais ({{ listaObras.restantes.value }})
             </button>
           </div>
         </section>
