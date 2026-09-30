@@ -221,6 +221,10 @@ const listaCreditos = useListaPesquisavel(creditosAba, {
   filtro: (o) => filtro.value === 'todos' || o.tipo === filtro.value,
   porPagina: 12,
 })
+// Filtro Tudo/Filmes/Séries só aparece se a lista tiver os dois tipos (senão não serve para nada)
+const temFilmesESeries = (lista) => lista.some((o) => o.tipo === 'filme') && lista.some((o) => o.tipo === 'serie')
+const filtroCreditosUtil = computed(() => temFilmesESeries(creditosAba.value))
+const filtroTitulosUtil = computed(() => temFilmesESeries(titulosDublados.value))
 const rotuloCreditoAtual = computed(() => rotulosCreditosPessoa[abaPessoa.value] || 'Filmografia')
 const ehAbaCredito = computed(() => Object.prototype.hasOwnProperty.call(rotulosCreditosPessoa, abaPessoa.value))
 
@@ -756,7 +760,7 @@ async function abrirEpisodios(obra) {
               <div class="section-kicker">Títulos dublados</div>
               <h2>{{ listaTitulos.filtrados.value.length }} {{ listaTitulos.filtrados.value.length === 1 ? 'título' : 'títulos' }}</h2>
             </div>
-            <div class="filtros">
+            <div v-if="filtroTitulosUtil" class="filtros">
               <button class="chip" :class="{ ativo: tipoTitulos === 'todos' }" type="button" @click="tipoTitulos = 'todos'">Tudo</button>
               <button class="chip" :class="{ ativo: tipoTitulos === 'filme' }" type="button" @click="tipoTitulos = 'filme'">Filmes</button>
               <button class="chip" :class="{ ativo: tipoTitulos === 'serie' }" type="button" @click="tipoTitulos = 'serie'">Séries</button>
@@ -804,7 +808,7 @@ async function abrirEpisodios(obra) {
               <h2>{{ listaCreditos.filtrados.value.length }} {{ listaCreditos.filtrados.value.length === 1 ? 'título' : 'títulos' }}</h2>
             </div>
 
-            <div v-if="abaPessoa === 'atuacao'" class="filtros">
+            <div v-if="filtroCreditosUtil" class="filtros">
               <button class="chip" :class="{ ativo: filtro === 'todos' }" type="button" @click="filtro = 'todos'">Tudo</button>
               <button class="chip" :class="{ ativo: filtro === 'filme' }" type="button" @click="filtro = 'filme'">Filmes</button>
               <button class="chip" :class="{ ativo: filtro === 'serie' }" type="button" @click="filtro = 'serie'">Séries</button>

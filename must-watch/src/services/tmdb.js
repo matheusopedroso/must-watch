@@ -4,6 +4,7 @@
   que devolve o MESMO formato para filmes e séries.
 */
 import { TIPOS, chaveDe } from '@/utils/midia'
+import { personagemPtBr } from '@/utils/personagem'
 
 const TMDB_KEY = import.meta.env.VITE_TMDB_KEY
 const OMDB_KEY = import.meta.env.VITE_OMDB_KEY
@@ -466,7 +467,7 @@ export async function detalhes(tipo, id) {
   const pessoaElenco = (p) => ({
     id: p.id,
     nome: p.name,
-    personagem: p.character || p.roles?.[0]?.character || null,
+    personagem: personagemPtBr(p.character || p.roles?.[0]?.character || null),
     foto: p.profile_path ?? null,
     episodios: ehSerie
       ? Number(p.total_episode_count || p.episode_count || p.roles?.reduce((total, role) => total + Number(role.episode_count || 0), 0) || 0)
@@ -750,7 +751,7 @@ export async function temporadasDaPessoaNaSerie(serieId, temporadas, pessoaId) {
           return {
             temporada,
             total: Number(pessoa.total_episode_count || 0) || null,
-            papeis: (pessoa.roles || []).map((r) => r.character).filter(Boolean),
+            papeis: (pessoa.roles || []).map((r) => personagemPtBr(r.character)).filter(Boolean),
           }
         } catch {
           // não deu para saber: mantém a aba e confere ao abrir
@@ -792,7 +793,7 @@ export async function episodiosDaPessoaNaTemporada(serieId, temporada, pessoaId,
         try {
           const d = await tmdb(`tv/${sId}/season/${t}/episode/${ep.numero}/credits`)
           const pessoa = [...(d.cast || []), ...(d.guest_stars || [])].find((p) => Number(p.id) === pId)
-          return pessoa ? item(ep, pessoa.character) : null
+          return pessoa ? item(ep, personagemPtBr(pessoa.character)) : null
         } catch {
           return null
         }
@@ -852,7 +853,7 @@ export async function detalhesEpisodio(serieId, temporada, episodio) {
   const normalizarPessoaElenco = (p, ordemPadrao = 9999) => ({
     id: p.id,
     nome: p.name,
-    personagem: p.character || p.roles?.[0]?.character || null,
+    personagem: personagemPtBr(p.character || p.roles?.[0]?.character || null),
     foto: p.profile_path || null,
     ordem: Number.isFinite(Number(p.order)) ? Number(p.order) : ordemPadrao,
   })
@@ -1084,7 +1085,8 @@ function agruparCreditosPessoa(creditos, tipo) {
 
     if (tipo === 'atuacao' || tipo === 'eleMesmo') {
       if (c.character) {
-        const personagens = String(c.character).split(' / ').filter(Boolean)
+        // traduz depois da separação atuação × si mesmo (que olha o texto original)
+        const personagens = String(personagemPtBr(c.character)).split(' / ').filter(Boolean)
         grupo.personagem = [...new Set([...(grupo.personagem ? grupo.personagem.split(' / ') : []), ...personagens])].join(' / ') || null
       }
       if (c.media_type === 'tv') {
