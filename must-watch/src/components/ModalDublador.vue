@@ -55,6 +55,10 @@ watchDebounced(texto, async (valor) => {
   ])
   if (texto.value.trim() === busca) {
     resultados.value = [...achadosTmdb, ...achadosLocais]
+    // sem foto no TMDB/índice: procura no complemento local (ex.: foto puxada da wiki).
+    // Só dos que vieram sem foto — o cache da store evita consultar de novo.
+    const semFoto = resultados.value.filter((p) => !p.foto).map(idDaPessoa).filter(Boolean)
+    if (semFoto.length) pessoas.carregarVarios(semFoto)
   }
   buscando.value = false
 }, { debounce: 350 })
@@ -210,7 +214,7 @@ function salvar() {
         :disabled="jaNaLista(p)"
         @click="adicionar(p)"
       >
-        <img v-if="p.foto" :src="imagem(p.foto, 'm')" alt="" loading="lazy" />
+        <img v-if="fotoDe(p)" :src="imagem(fotoDe(p), 'm')" alt="" loading="lazy" />
         <div v-else class="sem-foto">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
         </div>
