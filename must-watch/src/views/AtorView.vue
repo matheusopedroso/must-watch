@@ -41,7 +41,7 @@ const falecido = computed(() => situacao.value === 'falecido')
 const ROTULO_SITUACAO = { ativo: 'Em atividade', aposentado: 'Aposentado', falecido: 'Falecido' }
 const podeApoiarDublador = computed(() => Boolean(perfilDublador.value?.urlApoio) && !falecido.value)
 const dubladoresDoAtor = ref([])   // obras em que esta pessoa FOI dublada
-const abaPessoa = ref('trabalhos') // trabalhos | dubladores | dublados
+const abaPessoa = ref('trabalhos') // trabalhos | dubladores | dublados | titulos
 
 /* Aba Dubladores: agrupa por dublador; cada um lista as obras em que fez a voz */
 const vozesDoAtor = computed(() => {
@@ -79,6 +79,67 @@ const atoresDublados = computed(() => {
   return [...grupos.values()].map((g) => ({ ...g, foto: pessoasStore.fotoFinal(g.id, g.foto) })).sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
 })
 
+/*
+ * Aba Títulos dublados: o caminho contrário — agrupa por obra; cada uma lista
+ * os atores que esta pessoa dublou nela (abre no modal).
+ */
+const POR_PAGINA_TITULOS = 20
+const buscaTitulos = ref('')
+const tipoTitulos = ref('todos') // todos | filme | serie
+const qtdTitulos = ref(POR_PAGINA_TITULOS)
+const normalizarBusca = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+
+const titulosDublados = computed(() => {
+  const grupos = new Map()
+  for (const d of dublagens.value) {
+    const grupo = grupos.get(d.chave) || {
+      chave: d.chave, id: d.id, tipo: d.tipo, titulo: d.titulo, poster: d.poster, ano: d.ano, atores: [],
+    }
+    if (!grupo.poster && d.poster) grupo.poster = d.poster
+    grupo.atores.push({
+      id: d.atorId || null, nome: d.atorNome || 'Ator', foto: d.atorFoto || null,
+      personagem: d.personagem || null, estudio: d.estudio || null, temporadas: d.temporadas || [],
+    })
+    grupos.set(d.chave, grupo)
+  }
+  // texto de busca montado uma vez por obra (título, atores e personagens)
+  return [...grupos.values()].map((g) => ({
+    ...g,
+    busca: normalizarBusca([g.titulo, ...g.atores.flatMap((a) => [a.nome, a.personagem])].filter(Boolean).join(' ')),
+  }))
+})
+const titulosFiltrados = computed(() => {
+  const termo = normalizarBusca(buscaTitulos.value)
+  return titulosDublados.value.filter((t) =>
+    (tipoTitulos.value === 'todos' || t.tipo === tipoTitulos.value) && (!termo || t.busca.includes(termo)))
+})
+const titulosVisiveis = computed(() => titulosFiltrados.value.slice(0, qtdTitulos.value))
+const restantesTitulos = computed(() => Math.min(POR_PAGINA_TITULOS, titulosFiltrados.value.length - qtdTitulos.value))
+watch([buscaTitulos, tipoTitulos], () => { qtdTitulos.value = POR_PAGINA_TITULOS })
+
+const resumoAtores = (t) => {
+  const [primeiro, ...outros] = t.atores
+  const base = primeiro.personagem ? `${primeiro.nome} como ${primeiro.personagem}` : primeiro.nome
+  return outros.length ? `${base} +${outros.length}` : base
+}
+
+/* Modal com os atores que esta pessoa dublou numa obra */
+const tituloAberto = ref(null)
+const fotoAtor = (a) => pessoasStore.fotoFinal(a.id, a.foto)
+function abrirAtorDoTitulo(a) {
+  if (!a.id) return
+  tituloAberto.value = null
+  abrirPessoa(a.id)
+}
+function abrirObraDoTitulo(t) {
+  tituloAberto.value = null
+  ui.abrirDetalhes(t)
+}
+watch(tituloAberto, (t) => {
+  const ids = (t?.atores || []).map((a) => a.id).filter(Boolean)
+  if (ids.length) pessoasStore.carregarVarios(ids)
+})
+
 // fotos de complemento local para quem aparece sem foto nas abas de dublagem
 watch([vozesDoAtor, atoresDublados], ([vozes, atores]) => {
   const ids = [...vozes, ...atores].map((g) => g.id).filter(Boolean)
@@ -90,6 +151,7 @@ const abasPessoa = computed(() => [
   !semTmdb.value && { id: 'trabalhos', rotulo: 'Trabalhos', total: pessoa.value?.obras?.length || 0 },
   vozesDoAtor.value.length && { id: 'dubladores', rotulo: 'Dubladores', total: vozesDoAtor.value.length },
   atoresDublados.value.length && { id: 'dublados', rotulo: 'Atores dublados', total: atoresDublados.value.length },
+  titulosDublados.value.length && { id: 'titulos', rotulo: 'Títulos dublados', total: titulosDublados.value.length },
 ].filter(Boolean))
 
 function abrirPessoa(pessoaId) {
@@ -254,6 +316,10 @@ watch(
     perfilDublador.value = null
     dubladoresDoAtor.value = []
     abaPessoa.value = ehIdLocal(valor) ? 'dublados' : 'trabalhos'
+    buscaTitulos.value = ''
+    tipoTitulos.value = 'todos'
+    qtdTitulos.value = POR_PAGINA_TITULOS
+    tituloAberto.value = null
     pessoasStore.carregar(valor)
     const dadosDublador = dublagensStore.carregarDadosDublador(valor).then((resultado) => {
       if (id.value !== valor) return resultado
@@ -599,6 +665,56 @@ async function abrirEpisodios(obra) {
           </div>
         </section>
 
+        <!-- Títulos dublados: obras em que esta pessoa dublou (atores no modal) -->
+        <section v-if="abaPessoa === 'titulos'" class="painel filmografia-painel">
+          <div class="filmografia-cabecalho">
+            <div>
+              <div class="section-kicker">Títulos dublados</div>
+              <h2>{{ titulosFiltrados.length }} {{ titulosFiltrados.length === 1 ? 'título' : 'títulos' }}</h2>
+            </div>
+            <div class="filtros">
+              <button class="chip" :class="{ ativo: tipoTitulos === 'todos' }" type="button" @click="tipoTitulos = 'todos'">Tudo</button>
+              <button class="chip" :class="{ ativo: tipoTitulos === 'filme' }" type="button" @click="tipoTitulos = 'filme'">Filmes</button>
+              <button class="chip" :class="{ ativo: tipoTitulos === 'serie' }" type="button" @click="tipoTitulos = 'serie'">Séries</button>
+            </div>
+          </div>
+
+          <label class="busca-titulos">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <input v-model="buscaTitulos" type="search" placeholder="Buscar por título, ator ou personagem" aria-label="Buscar nos títulos dublados" />
+            <button v-if="buscaTitulos" class="busca-limpar" type="button" aria-label="Limpar busca" @click="buscaTitulos = ''">×</button>
+          </label>
+
+          <div v-if="titulosVisiveis.length" class="lista-vozes">
+            <button
+              v-for="t in titulosVisiveis"
+              :key="t.chave"
+              class="card-voz card-titulo"
+              type="button"
+              :title="`Ver quem ${pessoa?.nome} dublou em ${t.titulo}`"
+              @click="tituloAberto = t"
+            >
+              <img v-if="t.poster" class="card-titulo-poster" :src="imagem(t.poster, 'm')" :alt="`Pôster de ${t.titulo}`" loading="lazy" />
+              <div v-else class="card-titulo-poster card-titulo-sem-poster" aria-hidden="true"></div>
+              <div class="card-voz-info">
+                <div class="card-voz-topo">
+                  <span class="card-voz-nome">{{ t.titulo }}</span>
+                  <span class="card-voz-qtd">{{ [t.ano, t.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }}</span>
+                </div>
+                <span class="card-voz-resumo">{{ resumoAtores(t) }}</span>
+              </div>
+              <svg class="card-voz-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+            </button>
+          </div>
+          <p v-else class="vazio">Nenhum título encontrado{{ buscaTitulos ? ' para essa busca' : '' }}.</p>
+
+          <div v-if="restantesTitulos > 0" class="carregar-mais-wrap">
+            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="qtdTitulos += POR_PAGINA_TITULOS">
+              Carregar mais ({{ restantesTitulos }})
+            </button>
+          </div>
+        </section>
+
         <section v-if="abaPessoa === 'trabalhos'" class="painel filmografia-painel">
           <div class="filmografia-cabecalho">
             <div>
@@ -787,6 +903,50 @@ async function abrirEpisodios(obra) {
       </template>
     </ModalBase>
 
+
+    <ModalBase :aberto="Boolean(tituloAberto)" :camada="250" rotulo="Atores dublados" @fechar="tituloAberto = null">
+      <template v-if="tituloAberto">
+        <div class="voz-modal-topo">
+          <img v-if="tituloAberto.poster" class="titulo-modal-poster" :src="imagem(tituloAberto.poster, 'm')" :alt="`Pôster de ${tituloAberto.titulo}`" />
+          <div v-else class="titulo-modal-poster card-titulo-sem-poster" aria-hidden="true"></div>
+          <div>
+            <h2 class="voz-modal-nome">{{ tituloAberto.titulo }}</h2>
+            <p class="voz-modal-sub">
+              {{ [tituloAberto.ano, tituloAberto.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }} ·
+              {{ pessoa?.nome }} dublou {{ tituloAberto.atores.length }} {{ tituloAberto.atores.length === 1 ? 'ator' : 'atores' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="voz-modal-lista">
+          <button
+            v-for="a in tituloAberto.atores"
+            :key="`${a.id}-${a.personagem}`"
+            class="voz-modal-item"
+            type="button"
+            :disabled="!a.id"
+            @click="abrirAtorDoTitulo(a)"
+          >
+            <img v-if="fotoAtor(a)" class="titulo-modal-ator" :src="imagem(fotoAtor(a), 'm')" :alt="a.nome" loading="lazy" />
+            <div v-else class="titulo-modal-ator voz-foto-vazia" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+            </div>
+            <div class="voz-modal-info">
+              <strong>{{ a.nome }}</strong>
+              <span v-if="a.personagem">como {{ a.personagem }}</span>
+              <span v-if="a.estudio || a.temporadas?.length" class="voz-modal-extra">
+                {{ [rotuloTemporadas(a.temporadas), a.estudio].filter(Boolean).join(' · ') }}
+              </span>
+            </div>
+            <svg v-if="a.id" class="voz-modal-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+          </button>
+        </div>
+
+        <button class="btn btn-contorno-claro voz-modal-perfil" type="button" @click="abrirObraDoTitulo(tituloAberto)">
+          Ver {{ tituloAberto.tipo === 'serie' ? 'a série' : 'o filme' }}
+        </button>
+      </template>
+    </ModalBase>
 
     <ModalEpisodiosPessoa
       :aberto="Boolean(modalEpisodios)"
@@ -1114,6 +1274,29 @@ padding: 4px 0;
   stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
 }
 .voz-extra { margin-left: 6px; color: var(--muted); }
+/* Títulos dublados */
+.busca-titulos {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 0 12px; min-height: 42px;
+  border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.12); background: rgba(244, 237, 224, 0.03);
+}
+.busca-titulos:focus-within { border-color: rgba(232, 184, 75, 0.5); }
+.busca-titulos svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
+.busca-titulos input {
+  flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--cream);
+  font-family: var(--ui); font-size: 13px;
+}
+.busca-titulos input::-webkit-search-cancel-button { display: none; }
+.busca-limpar { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 2px; }
+.card-titulo .card-titulo-poster, .titulo-modal-poster {
+  width: 42px; height: auto; aspect-ratio: 2 / 3; border-radius: 6px; object-fit: cover; flex: 0 0 auto; background: var(--ink-2);
+}
+.titulo-modal-poster { width: 56px; }
+.voz-modal-item .titulo-modal-ator {
+  width: 46px; height: 46px; aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: var(--ink-2); display: grid; place-items: center;
+}
+.voz-modal-item .titulo-modal-ator svg { width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.voz-modal-item:disabled { cursor: default; }
+.voz-modal-item:disabled:hover { border-color: rgba(244, 237, 224, 0.08); background: rgba(244, 237, 224, 0.03); }
 .dublagem-voz { color: var(--muted); }
 .dublagem-ator {
   color: var(--cream); font-weight: 700; cursor: pointer;

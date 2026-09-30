@@ -6,6 +6,8 @@ import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { buscarAtores, imagem } from '@/services/tmdb'
 import { buscarPessoasLocaisFirebase } from '@/services/firebase'
 import { limparTemporadas } from '@/utils/temporadas'
+import { idDaPessoa } from '@/utils/pessoaLocal'
+import { usePessoasStore } from '@/stores/pessoas'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -23,6 +25,13 @@ const buscando = ref(false)
 const salvando = ref(false)
 const trocando = ref(null)   // índice do dublador que está sendo substituído
 const campoBusca = ref(null)
+
+// foto do complemento local (ex.: puxada da wiki) para quem não tem foto no TMDB — só exibição
+const pessoas = usePessoasStore()
+const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto)
+watch(() => lista.value.map(idDaPessoa).filter(Boolean).join(','), (ids) => {
+  if (ids) pessoas.carregarVarios(ids.split(','))
+})
 
 const varios = computed(() => lista.value.length > 1)
 const mostrarTemporadas = computed(() => varios.value && props.temporadas.length > 1)
@@ -128,7 +137,7 @@ function salvar() {
     <div v-if="lista.length" class="lista">
       <div v-for="(d, i) in lista" :key="i" class="item" :class="{ trocando: trocando === i }">
         <div class="item-linha">
-          <img v-if="d.foto" :src="imagem(d.foto, 'm')" alt="" />
+          <img v-if="fotoDe(d)" :src="imagem(fotoDe(d), 'm')" alt="" />
           <div v-else class="sem-foto">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
           </div>
