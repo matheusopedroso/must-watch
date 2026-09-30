@@ -61,7 +61,9 @@ export async function importarPaginaDaWiki(tituloPagina, tipo, { dublagens, estu
     if (!resultado.linhas.length) return { status: 'sem-tabela', titulo: midia.titulo }
 
     const casados = resultado.linhas.filter((l) => l.ator).length
-    const tituloBate = [midia.titulo, midia.tituloOriginal].some((t) => t && alvos.includes(normalizarNome(t)))
+    // inclui os títulos brasileiros antigos: a página da wiki pode ter o nome da época
+    const tituloBate = [midia.titulo, midia.tituloOriginal, ...(midia.titulosAlternativos || [])]
+      .some((t) => t && alvos.includes(normalizarNome(t)))
     const anoBate = anoProximo(ano, midia.ano)
     const confiavel = casados >= 3 || (casados >= 1 && (tituloBate || anoBate))
     if (!confiavel) continue

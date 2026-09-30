@@ -418,13 +418,14 @@ function episodioResumo(e) {
 export async function detalhes(tipo, id) {
   const ehSerie = tipo === 'serie'
   const extras = ehSerie
-    ? 'credits,aggregate_credits,content_ratings,watch/providers,external_ids,videos'
-    : 'credits,release_dates,watch/providers,videos'
+    ? 'credits,aggregate_credits,content_ratings,watch/providers,external_ids,videos,alternative_titles'
+    : 'credits,release_dates,watch/providers,videos,alternative_titles'
   // videos: sem include_video_language viriam só os de pt-BR; pedimos também os
   // do idioma original (en) e os sem idioma, na mesma requisição
   const d = await tmdb(`${TIPOS[tipo]}/${id}`, { append_to_response: extras, include_video_language: 'pt,en,null' })
   const m = normalizar(d, tipo)
   m.trailers = trailersDe(d.videos?.results)
+  m.titulosAlternativos = titulosAlternativosBr(d.alternative_titles, [m.titulo, m.tituloOriginal])
 
   // sem sinopse em português: tenta em inglês
   if (!m.sinopse) {
@@ -565,6 +566,25 @@ function provedoresBR(watchProviders) {
     aluguel: mapear(br.rent),
     compra: mapear(br.buy),
   }
+}
+
+/*
+ * Outros títulos que o filme/série teve no Brasil (lançamento em VHS, relançamento,
+ * título de TV…). Filmes vêm em `titles`, séries em `results`. Tira os que só
+ * repetem o título atual ou o original (ignorando acentos e maiúsculas).
+ */
+export function titulosAlternativosBr(dados, jaMostrados = []) {
+  const comparar = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  const vistos = new Set(jaMostrados.filter(Boolean).map(comparar))
+  const lista = []
+  for (const t of dados?.titles || dados?.results || []) {
+    if (t?.iso_3166_1 !== 'BR' || !t.title) continue
+    const chave = comparar(t.title)
+    if (!chave || vistos.has(chave)) continue
+    vistos.add(chave)
+    lista.push(String(t.title).trim())
+  }
+  return lista.slice(0, 6)
 }
 
 /*

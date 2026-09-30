@@ -916,7 +916,13 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 </div>
                 <p class="sinopse">{{ midia.sinopse || 'Sinopse ainda não disponível.' }}</p>
 
-                <div v-if="midia.direcaoSerie?.length || midia.roteiro?.length" class="creditos-titulo">
+                <div v-if="midia.direcaoSerie?.length || midia.roteiro?.length || midia.titulosAlternativos?.length" class="creditos-titulo">
+                  <div v-if="midia.titulosAlternativos?.length" class="credito-linha">
+                    <span class="credito-rotulo" title="Também conhecido no Brasil como">No Brasil</span>
+                    <div class="credito-pessoas">
+                      <span v-for="t in midia.titulosAlternativos" :key="`alt-${t}`" class="credito-tag">{{ t }}</span>
+                    </div>
+                  </div>
                   <div v-if="midia.direcaoSerie?.length" class="credito-linha">
                     <span class="credito-rotulo">Direção</span>
                     <div class="credito-pessoas">

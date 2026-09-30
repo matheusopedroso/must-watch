@@ -103,7 +103,8 @@ const anoProximo = (a, b) => a && b && Math.abs(Number(a) - Number(b)) <= 1
  * Devolve { pagina, resultado } ou null quando não encontra com segurança.
  */
 export async function encontrarPaginaAutomatica(midia, existentesDe) {
-  const termos = [...new Set([midia?.titulo, midia?.tituloOriginal].filter(Boolean))]
+  // títulos brasileiros antigos entram por último: a wiki às vezes usa o nome da época (VHS, TV)
+  const termos = [...new Set([midia?.titulo, midia?.tituloOriginal, ...(midia?.titulosAlternativos || [])].filter(Boolean))]
   const candidatas = []
   for (const termo of termos) {
     for (const p of await buscarPaginasWiki(termo)) {
@@ -112,7 +113,7 @@ export async function encontrarPaginaAutomatica(midia, existentesDe) {
     if (candidatas.length >= 3) break
   }
 
-  const alvoTitulos = [midia?.titulo, midia?.tituloOriginal].filter(Boolean).map(normalizarNome)
+  const alvoTitulos = [midia?.titulo, midia?.tituloOriginal, ...(midia?.titulosAlternativos || [])].filter(Boolean).map(normalizarNome)
   let melhor = null
   for (const candidata of candidatas.slice(0, 3)) {
     const pagina = await obterWikitexto(candidata.titulo)
