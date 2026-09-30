@@ -37,3 +37,6 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Roadmap pessoal (só local, não vai para o git)
+ROADMAP.md
