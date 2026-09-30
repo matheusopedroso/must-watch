@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { imagem } from '@/services/tmdb'
-import { WIKI_NOME, buscarPaginasWiki, obterWikitexto } from '@/services/dublagemWiki'
+import { WIKI_NOME, buscarPaginasWiki, fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki'
 import { estudiosUsados, listaFinal, montarLinhas } from '@/services/importarDublagem'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
@@ -28,7 +28,7 @@ const erro = ref('')
 const modoColar = ref(false)
 const textoColado = ref('')
 
-const fonte = ref(null)           // { nome, url } da página escolhida
+const fonte = ref(null)           // { nome, url, titulo, pageid, revid } da página escolhida
 const estudio = ref('')
 const linhas = ref([])            // prévia
 const adicionais = ref([])
@@ -73,8 +73,8 @@ async function escolherPagina(pagina) {
   processando.value = true
   erro.value = ''
   try {
-    const { titulo, url, wikitexto } = await obterWikitexto(pagina.titulo)
-    await montarPrevia(wikitexto, { nome: WIKI_NOME, url, titulo })
+    const lida = await obterWikitexto(pagina.titulo)
+    await montarPrevia(lida.wikitexto, fonteDaPagina(lida))
   } catch {
     erro.value = 'Não foi possível abrir essa página. Tente de novo ou cole o código dela.'
   } finally {

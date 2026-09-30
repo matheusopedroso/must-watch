@@ -715,6 +715,8 @@ exports.dublagemWiki = onCall({ ...REGION_OPTIONS, timeoutSeconds: 30 }, async (
     return {
       titulo: String(dados?.parse?.title || titulo),
       wikitexto: String(dados?.parse?.wikitext?.['*'] ?? ''),
+      pageid: Number(dados?.parse?.pageid) || null, // número fixo da página
+      revid: Number(dados?.parse?.revid) || null,   // edição lida
     }
   }
 
@@ -735,8 +737,10 @@ exports.dublagemWiki = onCall({ ...REGION_OPTIONS, timeoutSeconds: 30 }, async (
     }
     if (request.data?.continuar) params.cmcontinue = String(request.data.continuar).slice(0, 300)
     const dados = await consultarDublagemWiki(params)
+    const membros = dados?.query?.categorymembers || []
     return {
-      titulos: (dados?.query?.categorymembers || []).map((p) => String(p.title)),
+      titulos: membros.map((p) => String(p.title)),
+      pageids: membros.map((p) => Number(p.pageid) || null),
       continuar: dados?.continue?.cmcontinue || null,
     }
   }

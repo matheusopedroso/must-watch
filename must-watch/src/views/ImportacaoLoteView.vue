@@ -55,8 +55,9 @@ function podePular(pagina) {
   return false // erro: sempre tenta de novo
 }
 
-// Tira do bloco o que já foi feito: pelo registro local e pelo Firestore (link da fonte)
-async function filtrarJaFeitas(titulos) {
+// Tira do bloco o que já foi feito: pelo registro local e pelo Firestore
+// (número fixo da página na wiki; link da fonte para importações antigas)
+async function filtrarJaFeitas(titulos, pageids = {}) {
   const pendentes = titulos.filter((t) => !podePular(t))
   if (!pendentes.length) return { restantes: [], puladas: titulos.length }
   // links atuais e os antigos (com "/pt-br", de antes da correção do endereço da wiki)
@@ -66,13 +67,19 @@ async function filtrarJaFeitas(titulos) {
     links.set(url, t)
     links.set(url.replace('dublagem.fandom.com/', 'dublagem.fandom.com/pt-br/'), t)
   }
-  let noBanco = new Set()
+  let noBanco = { pageids: new Set(), urls: new Set() }
   try {
-    noBanco = await paginasJaImportadasFirebase([...links.keys()])
+    noBanco = await paginasJaImportadasFirebase({
+      pageids: pendentes.map((t) => pageids[t]).filter(Boolean),
+      urls: [...links.keys()],
+    })
   } catch (erro) {
     console.warn('[Must Watch] Não foi possível conferir as páginas já importadas:', erro)
   }
-  const feitas = new Set([...noBanco].map((url) => links.get(url)).filter(Boolean))
+  const feitas = new Set([
+    ...pendentes.filter((t) => pageids[t] && noBanco.pageids.has(pageids[t])),
+    ...[...noBanco.urls].map((url) => links.get(url)).filter(Boolean),
+  ])
   if (feitas.size) {
     const novas = { ...vistas.value }
     for (const t of feitas) novas[t] = { status: 'ja-tem', em: Date.now() }
@@ -129,7 +136,7 @@ async function iniciar() {
         if (!bloco.titulos.length) break
         // pula o que já foi feito, sem abrir cada página
         atual.value = 'Conferindo o que já foi importado…'
-        const { restantes, puladas } = await filtrarJaFeitas(bloco.titulos)
+        const { restantes, puladas } = await filtrarJaFeitas(bloco.titulos, bloco.pageids)
         estado.value.totais.puladas = (estado.value.totais.puladas || 0) + puladas
         estado.value.fila = restantes
         if (!restantes.length) continue

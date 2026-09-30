@@ -50,11 +50,7 @@ export async function salvarFonteDublagemFirebase(chave, fonte) {
     doc(contexto.db, 'dublagens', String(chave)),
     {
       chave: String(chave),
-      fonte: {
-        nome: String(fonte.nome || '').slice(0, 80),
-        url: String(fonte.url).slice(0, 500),
-        importadoEm: Date.now(),
-      },
+      fonte: limparFonte(fonte, Date.now()),
     },
     { merge: true },
   )
@@ -69,6 +65,19 @@ export async function salvarFonteDublagemFirebase(chave, fonte) {
  * Gravado no mesmo batch da dublagem, então os dois nunca ficam divergentes.
  */
 const chaveIndiceDublagem = (chave, atorId) => `${chave}|${atorId}`
+
+/* Fonte da dublagem: crédito (nome/url) + identidade da página na wiki (pageid/revid) */
+const numeroPositivo = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null)
+function limparFonte(fonte, agora) {
+  return {
+    nome: String(fonte.nome || '').slice(0, 80),
+    url: String(fonte.url).slice(0, 500),
+    titulo: fonte.titulo ? String(fonte.titulo).slice(0, 300) : null,
+    pageid: numeroPositivo(fonte.pageid),
+    revid: numeroPositivo(fonte.revid),
+    importadoEm: agora,
+  }
+}
 
 /*
  * Formato por ator: atores[atorId] = { lista: [{ id, nome, foto, estudio, temporadas }], atualizadoEm }
@@ -185,11 +194,7 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
   const gravacoes = []
   const docObra = { chave: String(chave), atores }
   if (extras.fonte?.url) {
-    docObra.fonte = {
-      nome: String(extras.fonte.nome || '').slice(0, 80),
-      url: String(extras.fonte.url).slice(0, 500),
-      importadoEm: agora,
-    }
+    docObra.fonte = limparFonte(extras.fonte, agora)
   }
   if (extras.autoImport?.status) {
     docObra.autoImport = {
@@ -529,24 +534,28 @@ export async function salvarPerfilDubladorFirebase(dubladorId, perfil = {}) {
 
 
 /*
- * Páginas da wiki que já viraram dublagem (pelo link salvo como fonte).
- * Recebe links de páginas e devolve os que já existem — até 30 por consulta.
- * Usado pela importação em lote para pular o que já foi feito sem abrir cada página.
+ * Páginas da wiki que já viraram dublagem. Usado pela importação em lote para
+ * pular o que já foi feito sem abrir cada página.
+ *   pageids: procura primeiro pelo número fixo da página (acha mesmo se ela foi renomeada)
+ *   urls:    para importações antigas, gravadas antes do pageid (só as que sobraram)
+ * Devolve { pageids: Set<number>, urls: Set<string> } — consultas de até 30.
  */
-export async function paginasJaImportadasFirebase(urls = []) {
-  const unicos = [...new Set(urls.filter(Boolean))]
-  if (!firebaseConfigurado || !unicos.length) return new Set()
+export async function paginasJaImportadasFirebase({ pageids = [], urls = [] } = {}) {
+  const achadas = { pageids: new Set(), urls: new Set() }
+  const ids = [...new Set(pageids.map(numeroPositivo).filter(Boolean))]
+  const links = [...new Set(urls.filter(Boolean))]
+  if (!firebaseConfigurado || (!ids.length && !links.length)) return achadas
   const contexto = await obterContextoFirestore()
-  if (!contexto) return new Set()
+  if (!contexto) return achadas
   const { collection, getDocs, query, where } = contexto.firestore
-  const achadas = new Set()
-  for (let i = 0; i < unicos.length; i += 30) {
-    const bloco = unicos.slice(i, i + 30)
-    const snap = await getDocs(query(collection(contexto.db, 'dublagens'), where('fonte.url', 'in', bloco)))
-    snap.forEach((d) => {
-      const url = d.data()?.fonte?.url
-      if (url) achadas.add(url)
-    })
+  const consultar = async (campo, valores, guardar) => {
+    for (let i = 0; i < valores.length; i += 30) {
+      const snap = await getDocs(query(collection(contexto.db, 'dublagens'), where(campo, 'in', valores.slice(i, i + 30))))
+      snap.forEach((d) => guardar(d.data()?.fonte || {}))
+    }
   }
+  await consultar('fonte.pageid', ids, (f) => { if (f.pageid) achadas.pageids.add(f.pageid); if (f.url) achadas.urls.add(f.url) })
+  const restantes = links.filter((u) => !achadas.urls.has(u))
+  await consultar('fonte.url', restantes, (f) => { if (f.url) achadas.urls.add(f.url) })
   return achadas
 }

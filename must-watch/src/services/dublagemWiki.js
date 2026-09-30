@@ -73,17 +73,44 @@ export async function buscarPaginasWiki(texto) {
 }
 
 /* Wikitexto de uma página (segue redirecionamentos) */
+/*
+ * Wikitexto de uma página, com a identidade dela na wiki:
+ *   pageid — número fixo da página (não muda se ela for renomeada)
+ *   revid  — número da edição lida (muda a cada edição na wiki)
+ */
 export async function obterWikitexto(titulo) {
   const resultado = await comReserva(
     async () => {
       const dados = await chamarApiJsonp({ action: 'parse', page: titulo, prop: 'wikitext', redirects: '1' })
-      return { titulo: dados?.parse?.title || titulo, wikitexto: dados?.parse?.wikitext?.['*'] ?? '' }
+      return {
+        titulo: dados?.parse?.title || titulo,
+        wikitexto: dados?.parse?.wikitext?.['*'] ?? '',
+        pageid: dados?.parse?.pageid,
+        revid: dados?.parse?.revid,
+      }
     },
     () => chamarFuncao({ acao: 'pagina', titulo }),
   )
   const tituloFinal = resultado.titulo || titulo
-  return { titulo: tituloFinal, url: urlDaPagina(tituloFinal), wikitexto: String(resultado.wikitexto || '') }
+  return {
+    titulo: tituloFinal,
+    url: urlDaPagina(tituloFinal),
+    wikitexto: String(resultado.wikitexto || ''),
+    pageid: numeroWiki(resultado.pageid),
+    revid: numeroWiki(resultado.revid),
+  }
 }
+
+const numeroWiki = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null)
+
+/* Fonte gravada junto da dublagem (crédito + identidade da página) */
+export const fonteDaPagina = (pagina) => ({
+  nome: WIKI_NOME,
+  url: pagina.url,
+  titulo: pagina.titulo,
+  pageid: pagina.pageid ?? null,
+  revid: pagina.revid ?? null,
+})
 
 /*
  * Páginas de uma categoria da wiki (ex.: "Filmes", "Séries"), 50 por vez.
@@ -103,14 +130,20 @@ export async function listarPaginasDaCategoria(categoria, continuar = null) {
   const resultado = await comReserva(
     async () => {
       const dados = await chamarApiJsonp(params)
+      const membros = dados?.query?.categorymembers || []
       return {
-        titulos: (dados?.query?.categorymembers || []).map((p) => String(p.title)),
+        titulos: membros.map((p) => String(p.title)),
+        pageids: membros.map((p) => p.pageid),
         continuar: dados?.continue?.cmcontinue || null,
       }
     },
     () => chamarFuncao({ acao: 'categoria', categoria, continuar }),
   )
-  return { titulos: resultado.titulos || [], continuar: resultado.continuar || null }
+  const titulos = resultado.titulos || []
+  // título -> pageid (a Cloud Function antiga não mandava pageids: fica vazio)
+  const pageids = {}
+  titulos.forEach((t, i) => { const id = numeroWiki(resultado.pageids?.[i]); if (id) pageids[t] = id })
+  return { titulos, pageids, continuar: resultado.continuar || null }
 }
 
 /*

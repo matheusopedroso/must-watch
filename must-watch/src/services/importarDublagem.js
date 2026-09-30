@@ -3,9 +3,7 @@
  * modal (manual, com prévia) e a importação automática ao abrir um título.
  */
 import { buscarAtores } from '@/services/tmdb'
-import {
-  WIKI_NOME, buscarPaginasWiki, interpretarWikitexto, lerInfoboxObra, normalizarNome, obterWikitexto,
-} from '@/services/dublagemWiki'
+import { buscarPaginasWiki, fonteDaPagina, interpretarWikitexto, lerInfoboxObra, normalizarNome, obterWikitexto } from '@/services/dublagemWiki'
 
 export const mesmoDublador = (a, b) =>
   (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
@@ -121,7 +119,7 @@ export async function encontrarPaginaAutomatica(midia, existentesDe) {
     if (!confiavel) continue
     const pontos = casados * 2 + (tituloBate ? 3 : 0) + (anoBate ? 2 : 0)
     if (!melhor || pontos > melhor.pontos) {
-      melhor = { pontos, pagina: { nome: WIKI_NOME, url: pagina.url, titulo: pagina.titulo }, resultado }
+      melhor = { pontos, pagina: fonteDaPagina(pagina), resultado }
     }
   }
   return melhor

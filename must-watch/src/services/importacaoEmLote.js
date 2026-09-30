@@ -9,7 +9,7 @@
  *   4. grava só o que é seguro: atores do elenco que ainda não têm dublador.
  */
 import { detalhes, tmdb } from '@/services/tmdb'
-import { WIKI_NOME, lerInfoboxObra, normalizarNome, obterWikitexto } from '@/services/dublagemWiki'
+import { fonteDaPagina, lerInfoboxObra, normalizarNome, obterWikitexto } from '@/services/dublagemWiki'
 import { estudiosUsados, listaFinal, montarLinhas } from '@/services/importarDublagem'
 
 const anoProximo = (a, b) => a && b && Math.abs(Number(a) - Number(b)) <= 1
@@ -86,7 +86,7 @@ export async function importarPaginaDaWiki(tituloPagina, tipo, { dublagens, estu
     seguras.map((l) => ({ ator: l.ator, lista: listaFinal(l, padrao) })),
     midia,
     {
-      fonte: { nome: WIKI_NOME, url: pagina.url, titulo: pagina.titulo },
+      fonte: fonteDaPagina(pagina),
       autoImport: { status: 'importado', pagina: pagina.url },
     },
   )
