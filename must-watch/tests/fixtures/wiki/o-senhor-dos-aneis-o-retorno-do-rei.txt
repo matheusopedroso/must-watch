@@ -1,0 +1,46 @@
+{{Infobox de produção
+|título_original=''The Lord of the Rings: The Return of the King''
+|estúdio_de_dublagem=[[Marshmallow]]<br><small>(Versão de Cinema)</small><hr>[[Álamo]] <small><br>(cenas da Versão Estendida)</small>
+|direção_de_dublagem=[[Neuza Azevedo]]
+|tradução=[[Adriana Caraccio Morgan]]
+|lugar_de_dublagem=São Paulo, SP {{Bandeira|SP}}
+|ano=2003
+}}'''O Senhor dos Anéis: O Retorno do Rei''' é um filme.
+
+==Elenco==
+{| class="wikitable-large"
+|- 
+! width="50" |Imagens
+!Personagens
+!Intérpretes Originais
+!Dubladores
+|-
+|[[Arquivo:SDARRFrodo.png|80px]]
+|[[Frodo Bolseiro]]
+|[[Elijah Wood]]
+|[[Vagner Fagundes]]
+|-
+| rowspan="2" |[[Arquivo:SDARRLegolas.png|80px]]
+| rowspan="2" |[[Legolas]]
+| rowspan="2" |[[Orlando Bloom]]
+|[[Alexandre Marconato]]
+|-
+|[[Sérgio Moreno]]<br><small>(Versão Estendida)</small>
+|-
+| rowspan="2" |[[Arquivo:SDARRDenethor.png|80px]]
+| rowspan="2" |Denethor
+| rowspan="2" |[[John Noble]]
+|[[Renato Master]]
+|-
+|[[Renato Márcio]]<br><small>(Versão Estendida)</small>
+|-
+|[[Arquivo:SDARRSaruman.png|80px]]
+|[[Saruman]]
+|[[Christopher Lee]]
+|[[Jonas Mello]]<br><small>(Versão Estendida)</small>
+|-
+|[[Arquivo:SDARRBocadeSauron.jpg|80px]]
+|Boca de Sauron
+|[[Bruce Spence]]
+|?<br><small>(Versão Estendida)</small>
+|}

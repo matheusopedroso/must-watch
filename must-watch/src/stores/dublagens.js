@@ -13,7 +13,7 @@ import {
   transferirDublagensFirebase, limparNomeEstudio } from '@/services/firebase'
 
 /*
- * Dubladores por obra: dados.value[chaveDaObra][atorId] = { lista: [{ id, nome, foto, estudio, temporadas }] }
+ * Dubladores por obra: dados.value[chaveDaObra][atorId] = { lista: [{ id, nome, foto, estudio, temporadas, observacao }] }
  * Cache local com TTL para não ler o Firestore a cada abertura do título.
  */
 
@@ -120,6 +120,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
           foto: d.foto || null,
           estudio: d.estudio || null,
           temporadas: lista.length > 1 && serie ? limparTemporadas(d.temporadas) : [],
+          observacao: typeof d.observacao === 'string' && d.observacao.trim() ? d.observacao.trim().slice(0, 80) : null,
         }))
         if (limpa.length) atores[atorId] = { lista: limpa }
         else delete atores[atorId]

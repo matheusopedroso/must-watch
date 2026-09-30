@@ -96,6 +96,8 @@ function limparListaDublagem(lista, tipo) {
         foto: textoDublagem(d?.foto, 300),
         estudio: limparNomeEstudio(d?.estudio),
         temporadas: tipo === 'serie' ? limparTemporadas(d?.temporadas) : [],
+        // opcional: por que este dublador (ex.: "Versão Estendida", "canções")
+        observacao: textoDublagem(d?.observacao, 80),
       }
     })
     .filter((d) => d.nome)
@@ -164,6 +166,7 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
         personagem: textoDublagem(ator.personagem, 200),
         estudio: d.estudio,
         temporadas: d.temporadas,
+        observacao: d.observacao,
         atualizadoEm: agora,
       }
     }

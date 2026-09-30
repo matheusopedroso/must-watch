@@ -15,12 +15,12 @@ const unir = (a, b) => [...new Set([...(a || []), ...(b || [])])].sort((x, y) =>
 const numerosTemporadas = (midia) => (midia?.temporadasDetalhes || []).map((t) => t.numero)
 
 // Procura o dublador no TMDB; só aceita quando o nome bate exatamente
-async function dubladorNoTmdb({ nome, estudio, temporadas }, validas) {
+async function dubladorNoTmdb({ nome, estudio, temporadas, observacao }, validas) {
   const alvo = normalizarNome(nome)
   const achados = await buscarAtores(nome)
   const exato = achados.find((p) => normalizarNome(p.nome) === alvo)
   const base = exato ? { id: exato.id, nome: exato.nome, foto: exato.foto } : { id: null, nome, foto: null }
-  return { ...base, estudio: estudio || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)) }
+  return { ...base, estudio: estudio || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null }
 }
 
 /*
@@ -44,7 +44,7 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
     // sem ator no elenco não vale a pena buscar os dubladores no TMDB
     const dubladores = ator
       ? await Promise.all(linha.dubladores.map((d) => dubladorNoTmdb(d, validas)))
-      : linha.dubladores.map((d) => ({ id: null, nome: d.nome, foto: null, estudio: d.estudio || null, temporadas: [] }))
+      : linha.dubladores.map((d) => ({ id: null, nome: d.nome, foto: null, estudio: d.estudio || null, temporadas: [], observacao: d.observacao || null }))
     const existentes = ator ? existentesDe(ator.id) : []
 
     const novos = dubladores.filter((d) => !existentes.some((e) => mesmoDublador(e, d)))
@@ -52,7 +52,8 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
     const completa = existentes.some((e) => {
       const d = dubladores.find((x) => mesmoDublador(e, x))
       if (!d) return false
-      return (!e.estudio && d.estudio) || unir(e.temporadas, d.temporadas).length > (e.temporadas || []).length
+      return (!e.estudio && d.estudio) || (!e.observacao && d.observacao)
+        || unir(e.temporadas, d.temporadas).length > (e.temporadas || []).length
     })
     let situacao = 'novo'
     if (!ator) situacao = 'sem-ator'
@@ -72,7 +73,8 @@ export function listaFinal(linha, estudioPadrao = null) {
     ...linha.existentes.map((e) => {
       const d = linha.dubladores.find((x) => mesmoDublador(e, x))
       if (!d) return e
-      return { ...e, estudio: e.estudio || estudioDe(d), temporadas: unir(e.temporadas, d.temporadas) }
+      // o que já foi escrito à mão prevalece; a wiki só completa o que falta
+      return { ...e, estudio: e.estudio || estudioDe(d), temporadas: unir(e.temporadas, d.temporadas), observacao: e.observacao || d.observacao || null }
     }),
     ...linha.novos.map((d) => ({ ...d, estudio: estudioDe(d), temporadas: d.temporadas || [] })),
   ]

@@ -38,7 +38,7 @@ const mostrarTemporadas = computed(() => varios.value && props.temporadas.length
 
 watch(() => props.aberto, (v) => {
   if (!v) return
-  lista.value = props.atuais.map((d) => ({ ...d, estudio: d.estudio || '', temporadas: limparTemporadas(d.temporadas) }))
+  lista.value = props.atuais.map((d) => ({ ...d, estudio: d.estudio || '', observacao: d.observacao || '', temporadas: limparTemporadas(d.temporadas) }))
   texto.value = ''
   resultados.value = []
   salvando.value = false
@@ -74,7 +74,7 @@ function adicionar(pessoa) {
     trocando.value = null
   } else {
     if (lista.value.length >= 10) return
-    lista.value.push({ id: pessoa.id || null, local: pessoa.local || null, nome: pessoa.nome, foto: pessoa.foto || null, estudio: '', temporadas: [] })
+    lista.value.push({ id: pessoa.id || null, local: pessoa.local || null, nome: pessoa.nome, foto: pessoa.foto || null, estudio: '', observacao: '', temporadas: [] })
   }
   texto.value = ''
   resultados.value = []
@@ -120,6 +120,7 @@ function salvar() {
     nome: d.nome,
     foto: d.foto || null,
     estudio: (d.estudio || '').trim() || null,
+    observacao: (d.observacao || '').trim() || null,
     temporadas: mostrarTemporadas.value ? limparTemporadas(d.temporadas) : [],
   })))
 }
@@ -159,6 +160,14 @@ function salvar() {
           </button>
         </div>
         <SeletorEstudio v-model="d.estudio" />
+        <input
+          v-model="d.observacao"
+          class="campo-observacao"
+          type="text"
+          maxlength="80"
+          placeholder="Observação (opcional) — ex.: versão estendida, canções"
+          aria-label="Observação sobre este dublador"
+        />
         <div v-if="mostrarTemporadas" class="temporadas">
           <span class="temporadas-rotulo">Temporadas</span>
           <button
@@ -266,6 +275,13 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
 }
 .chip-temporada.ativa { border-color: var(--gold); background: rgba(232, 184, 75, 0.14); color: var(--gold); }
 .campo-estudio { margin-top: 8px; padding: 10px 14px; font-size: 12px; }
+.campo-observacao {
+  width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px 14px; border-radius: 999px;
+  background: rgba(244, 237, 224, 0.05); border: 1px solid rgba(244, 237, 224, 0.14);
+  color: var(--cream); font-family: var(--ui); font-size: 12px; outline: none;
+}
+.campo-observacao:focus { border-color: var(--gold); }
+.campo-observacao::placeholder { color: var(--muted); }
 .aviso { font-size: 12px; color: var(--muted); margin: 0 8px 12px; }
 .manual {
   display: block; width: 100%; margin-top: 12px; padding: 12px; border-radius: 999px;

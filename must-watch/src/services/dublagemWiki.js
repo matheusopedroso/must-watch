@@ -323,13 +323,36 @@ const ehImagem = (celula) => /\[\[(Arquivo|File|Imagem|Image):|\{\{\s*Arquivo/i.
 const semValor = (v) => !v || /^[?\-–—]+$/.test(v.trim())
 
 // "Fulano <br> Beltrano" ou "Fulano / Beltrano" -> nomes separados, sem anotações
-function separarNomes(valor) {
-  return limparMarcacao(String(valor || '').replace(/<small>[\s\S]*?<\/small>/gi, ''))
-    .replace(/\([^)]*\)/g, '') // anotações "(criança; ep. 18)" saem antes de separar por ";"
+/*
+ * Nomes de uma célula, cada um com a sua anotação:
+ *   "[[Sérgio Moreno]]<br><small>(Versão Estendida)</small>" -> { nome: 'Sérgio Moreno', observacao: 'Versão Estendida' }
+ * As anotações viram marcadores antes de separar os nomes, para que um ";" ou ","
+ * dentro delas ("criança; ep. 18") não quebre a separação.
+ * Anotação de temporada fica de fora: as temporadas já são lidas à parte.
+ */
+function separarNomesComNota(valor) {
+  const notas = []
+  const guardar = (texto) => {
+    notas.push(limparMarcacao(texto).replace(/\s+/g, ' ').replace(/^\(|\)$/g, '').trim())
+    return ` ⟦${notas.length - 1}⟧`
+  }
+  const texto = limparMarcacao(
+    String(valor || '').replace(/(?:<br\s*\/?>\s*)?<small>([\s\S]*?)<\/small>/gi, (_, nota) => guardar(nota)),
+  ).replace(/\(([^)]*)\)/g, (_, nota) => guardar(nota))
+
+  return texto
     .split(/\n| \/ |;|,/)
-    .map((n) => n.replace(/\s+/g, ' ').trim())
-    .filter((n) => !semValor(n))
+    .map((trecho) => {
+      const observacao = [...trecho.matchAll(/⟦(\d+)⟧/g)]
+        .map((m) => notas[Number(m[1])])
+        .filter((n) => n && !semValor(n) && !/temporad/i.test(n))
+        .join('; ')
+      return { nome: trecho.replace(/⟦\d+⟧/g, '').replace(/\s+/g, ' ').trim(), observacao: observacao || null }
+    })
+    .filter((d) => !semValor(d.nome))
 }
+
+const separarNomes = (valor) => separarNomesComNota(valor).map((d) => d.nome)
 
 // Texto que não é nome de estúdio: "(2004)", "(???)", "(Redublagem)", "(TV)"...
 // Só a cidade/estado ("RJ", "SP", "Rio de Janeiro") não é estúdio
@@ -503,7 +526,7 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
 
       const dubladores = colunasDublador.flatMap((i) => {
         const estudio = canonico(estudioDaColuna(colunas[i] || []) || contexto.estudio) || estudioPorTemporadas(temporadas)
-        return separarNomes(celulas[i] || '').map((nome) => ({ nome, estudio, temporadas: [...temporadas] }))
+        return separarNomesComNota(celulas[i] || '').map(({ nome, observacao }) => ({ nome, estudio, temporadas: [...temporadas], observacao }))
       })
       if (!original || !dubladores.length) continue
 
@@ -515,6 +538,9 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
         if (!existente) { atual.dubladores.push(d); continue }
         existente.temporadas = [...new Set([...existente.temporadas, ...d.temporadas])].sort((a, b) => a - b)
         if (!existente.estudio) existente.estudio = d.estudio
+        if (d.observacao && !(existente.observacao || '').includes(d.observacao)) {
+          existente.observacao = [existente.observacao, d.observacao].filter(Boolean).join('; ')
+        }
       }
       porAtor.set(chave, atual)
     }

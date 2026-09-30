@@ -61,3 +61,26 @@ test('limparNomeEstudio: corrige o que já foi salvo sujo no banco', () => {
     assert.equal(limparNomeEstudio(entrada), esperado, `limparNomeEstudio(${JSON.stringify(entrada)})`)
   }
 })
+
+// "Nome [observação]" de cada dublador de um personagem
+const comNota = (resultado, personagem) => {
+  const linha = resultado.linhas.find((l) => l.personagem === personagem)
+  assert.ok(linha, `personagem "${personagem}" não encontrado`)
+  return linha.dubladores.map((d) => (d.observacao ? `${d.nome} [${d.observacao}]` : d.nome))
+}
+
+test('O Senhor dos Anéis: dublador só da versão estendida vem com a observação', () => {
+  const r = interpretarWikitexto(pagina('o-senhor-dos-aneis-o-retorno-do-rei'))
+  assert.deepEqual(r.estudios, ['Marshmallow', 'Álamo'])
+  assert.deepEqual(comNota(r, 'Frodo Bolseiro'), ['Vagner Fagundes'])
+  assert.deepEqual(comNota(r, 'Legolas'), ['Alexandre Marconato', 'Sérgio Moreno [Versão Estendida]'])
+  assert.deepEqual(comNota(r, 'Denethor'), ['Renato Master', 'Renato Márcio [Versão Estendida]'])
+  assert.deepEqual(comNota(r, 'Saruman'), ['Jonas Mello [Versão Estendida]'])
+  // "?" (dublador desconhecido) não vira pessoa
+  assert.equal(r.linhas.find((l) => l.personagem === 'Boca de Sauron'), undefined)
+})
+
+test('O Estranho Mundo de Jack: "(canções)" vira observação do dublador', () => {
+  const r = interpretarWikitexto(pagina('o-estranho-mundo-de-jack'))
+  assert.deepEqual(comNota(r, 'Sally'), ['Marli Bortoletto', 'Sylvia Salustti', 'Elisa Villon [canções]', 'Nanná Tribuzy [canções]'])
+})

@@ -56,7 +56,7 @@ const vozesDoAtor = computed(() => {
       const chaveDublador = `id:${idPessoa}`
       const grupo = grupos.get(chaveDublador) || { chave: chaveDublador, id: idPessoa, nome: d.nome, foto: d.foto || null, legenda: 'Voz de', obras: [] }
       if (!grupo.foto && d.foto) grupo.foto = d.foto
-      grupo.obras.push({ ...obra, estudio: d.estudio || null, temporadas: d.temporadas || [] })
+      grupo.obras.push({ ...obra, estudio: d.estudio || null, temporadas: d.temporadas || [], observacao: d.observacao || null })
       grupos.set(chaveDublador, grupo)
     }
   }
@@ -98,6 +98,7 @@ const titulosDublados = computed(() => {
     grupo.atores.push({
       id: d.atorId || null, nome: d.atorNome || 'Ator', foto: d.atorFoto || null,
       personagem: d.personagem || null, estudio: d.estudio || null, temporadas: d.temporadas || [],
+      observacao: d.observacao || null,
     })
     grupos.set(d.chave, grupo)
   }
@@ -906,6 +907,7 @@ async function abrirEpisodios(obra) {
               <span v-if="o.estudio || o.temporadas?.length" class="voz-modal-extra">
                 {{ [rotuloTemporadas(o.temporadas), o.estudio].filter(Boolean).join(' · ') }}
               </span>
+              <span v-if="o.observacao" class="voz-modal-obs">{{ o.observacao }}</span>
             </div>
             <svg class="voz-modal-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
           </button>
@@ -954,6 +956,7 @@ async function abrirEpisodios(obra) {
               <span v-if="a.estudio || a.temporadas?.length" class="voz-modal-extra">
                 {{ [rotuloTemporadas(a.temporadas), a.estudio].filter(Boolean).join(' · ') }}
               </span>
+              <span v-if="a.observacao" class="voz-modal-obs">{{ a.observacao }}</span>
             </div>
             <svg v-if="a.id" class="voz-modal-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
           </button>
@@ -1280,6 +1283,7 @@ padding: 4px 0;
 .voz-modal-info strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .voz-modal-info span { color: var(--muted); font-size: 11.5px; }
 .voz-modal-info .voz-modal-extra { color: var(--gold); }
+.voz-modal-info .voz-modal-obs { color: var(--muted); font-style: italic; }
 .voz-modal-seta { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .voz-modal-perfil { width: 100%; justify-content: center; margin-top: 14px; }
 .voz-foto {

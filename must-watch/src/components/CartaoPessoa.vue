@@ -2,7 +2,7 @@
 /*
  * Cartão de uma pessoa do elenco (página do título e página do episódio).
  * Mostra foto, nome, personagem e, quando houver, os botões de dublagem:
- *   - "DUBLADORES" + quantidade: ver os dubladores (todos). No celular, só o ícone
+ *   - "DUBLADOR" / "DUBLADORES" + quantidade: ver os dubladores (todos). No celular, só o ícone
  *     redondo com a quantidade no canto (as informações ficam juntas e ele já chama atenção)
  *   - microfone: editar os dubladores (só admin)
  * O slot "extra" fica ao lado do nome (ex.: "73 episódios" nas séries).
@@ -45,7 +45,7 @@ const tituloVer = () => (props.dubladores.length === 1
       @click.stop="emit('ver-dubladores', pessoa)"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" /></svg>
-      <span class="rotulo">Dubladores</span>
+      <span class="rotulo">{{ dubladores.length === 1 ? 'Dublador' : 'Dubladores' }}</span>
       <span v-if="dubladores.length > 1" class="acao-qtd">{{ dubladores.length }}</span>
     </span>
     <span

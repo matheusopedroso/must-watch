@@ -81,6 +81,7 @@ async function puxarDaWiki(d) {
           <span v-if="d.estudio || d.temporadas?.length" class="estudio">
             {{ [rotuloTemporadas(d.temporadas), d.estudio].filter(Boolean).join(' · ') }}
           </span>
+          <span v-if="d.observacao" class="observacao">{{ d.observacao }}</span>
         </div>
         <button
           v-if="ehAdmin"
@@ -122,6 +123,7 @@ img, .sem-foto {
 .info { flex: 1; min-width: 0; }
 .nome { display: block; font-family: var(--ui); font-size: 13px; font-weight: 700; }
 .estudio { display: block; margin-top: 3px; color: var(--muted); font-family: var(--ui); font-size: 11px; }
+.observacao { display: block; margin-top: 3px; color: var(--gold); font-family: var(--ui); font-size: 11px; font-style: italic; }
 svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .seta { width: 16px; height: 16px; flex: 0 0 auto; }
 .clicavel:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

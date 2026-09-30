@@ -240,8 +240,8 @@ async function importar() {
               Voz:
               <template v-for="(d, i) in l.dubladores" :key="d.nome">
                 <b>{{ d.nome }}</b><small v-if="!d.id"> (manual)</small>
-                <small v-if="d.estudio || estudio || d.temporadas?.length">
-                  · {{ [ehSerie ? rotuloTemporadas(d.temporadas) : '', d.estudio || estudio].filter(Boolean).join(' · ') }}
+                <small v-if="d.estudio || estudio || d.temporadas?.length || d.observacao">
+                  · {{ [ehSerie ? rotuloTemporadas(d.temporadas) : '', d.estudio || estudio, d.observacao].filter(Boolean).join(' · ') }}
                 </small><template v-if="i < l.dubladores.length - 1">; </template>
               </template>
             </span>
