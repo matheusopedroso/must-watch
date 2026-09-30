@@ -860,6 +860,14 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
   for (const [id, dados] of porAtor) {
     gravacoes.push([doc(contexto.db, 'atoresDublados', String(id)), { id, nome: dados.nome, obras: dados.obras }])
   }
+  // índice leve das pessoas sem TMDB (busca): só o nome; a foto vem do complemento
+  const locais = {}
+  for (const [id, dados] of porDublador) {
+    if (String(id).startsWith('mw-') && dados.nome) locais[id] = { n: String(dados.nome).slice(0, 120) }
+  }
+  if (Object.keys(locais).length) {
+    gravacoes.push([doc(contexto.db, 'indices', 'pessoasLocais'), { pessoas: locais, atualizadoEm: agora }])
+  }
 
   // lotes de até 450 gravações (limite do Firestore é 500)
   for (let i = 0; i < gravacoes.length; i += 450) {
@@ -867,6 +875,7 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
     for (const [ref, valor] of gravacoes.slice(i, i + 450)) batch.set(ref, valor, { merge: true })
     await batch.commit()
   }
+  if (Object.keys(locais).length) juntarNoIndiceLocais(locais)
   return true
 }
 
@@ -1098,12 +1107,19 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
     obras.add(String(chave))
   }
 
+  // destino sem TMDB entra no índice leve da busca
+  const destinoLocalId = String(destinoId).startsWith('mw-') && nomeDestino ? String(destinoId) : null
+  if (destinoLocalId && entradas.length) {
+    juntar('indices', 'pessoasLocais', { pessoas: { [destinoLocalId]: { n: String(nomeDestino).slice(0, 120) } }, atualizadoEm: Date.now() })
+  }
+
   const lista = [...gravacoes.values()]
   for (let i = 0; i < lista.length; i += 450) {
     const batch = writeBatch(db)
     for (const [ref, valor] of lista.slice(i, i + 450)) batch.set(ref, valor, { merge: true })
     await batch.commit()
   }
+  if (destinoLocalId && entradas.length) juntarNoIndiceLocais({ [destinoLocalId]: { n: String(nomeDestino).slice(0, 120) } })
   return { transferidas: entradas.length, atores: [...atores], obras: [...obras] }
 }
 
@@ -1246,55 +1262,95 @@ function lerComplementoPessoa(dados) {
   return saida
 }
 
+/*
+ * Índice leve das pessoas sem TMDB: indices/pessoasLocais
+ *   { pessoas: { "mw-nome": { n: nome, f: foto|null } }, atualizadoEm }
+ * A busca lê só este documento (uma vez, com cache em memória), em vez das
+ * coleções pessoas/ e dubladores/ inteiras. É mantido em toda gravação de
+ * dublagem e de complemento de pessoa sem TMDB.
+ * Se ainda não existir, é montado uma vez a partir das coleções (migração).
+ */
+const CACHE_INDICE_LOCAIS = 10 * 60 * 1000
+let indiceLocais = null // { em, pessoas } | null
+let indiceLocaisEmVoo = null
+
+const refIndiceLocais = (contexto) => contexto.firestore.doc(contexto.db, 'indices', 'pessoasLocais')
+
+// Atualiza o cache em memória depois de uma gravação (sem nova leitura)
+function juntarNoIndiceLocais(entradas) {
+  if (!indiceLocais) return
+  for (const [id, valor] of Object.entries(entradas)) {
+    indiceLocais.pessoas[id] = { ...(indiceLocais.pessoas[id] || {}), ...valor }
+  }
+}
+
+async function montarIndiceLocais(contexto) {
+  const { collection, getDocs, setDoc } = contexto.firestore
+  const [pessoasSnap, dubladoresSnap] = await Promise.all([
+    getDocs(collection(contexto.db, 'pessoas')),
+    getDocs(collection(contexto.db, 'dubladores')),
+  ])
+  const pessoas = {}
+  const adicionar = (docSnap) => {
+    if (!docSnap.id.startsWith('mw-')) return
+    const dados = docSnap.data() || {}
+    const nome = String(dados.nome || '').trim()
+    const atual = pessoas[docSnap.id] || {}
+    pessoas[docSnap.id] = {
+      n: (atual.n || nome).slice(0, 120),
+      f: atual.f || (typeof dados.foto === 'string' && dados.foto ? dados.foto.slice(0, 500) : null),
+    }
+  }
+  pessoasSnap.forEach(adicionar)   // complemento primeiro: nome/foto corrigidos à mão ganham
+  dubladoresSnap.forEach(adicionar)
+  for (const [id, p] of Object.entries(pessoas)) if (!p.n) delete pessoas[id]
+  // grava para as próximas buscas (só admin consegue; para os outros, fica só em memória)
+  try {
+    await setDoc(refIndiceLocais(contexto), { pessoas, atualizadoEm: Date.now() })
+  } catch (erro) {
+    console.info('[Must Watch] Índice de pessoas locais montado só nesta sessão:', erro?.code || erro)
+  }
+  return pessoas
+}
+
+async function carregarIndiceLocais() {
+  if (indiceLocais && Date.now() - indiceLocais.em < CACHE_INDICE_LOCAIS) return indiceLocais.pessoas
+  if (indiceLocaisEmVoo) return indiceLocaisEmVoo
+  indiceLocaisEmVoo = (async () => {
+    const contexto = await obterContextoFirestore()
+    if (!contexto) return {}
+    const snap = await contexto.firestore.getDoc(refIndiceLocais(contexto))
+    const pessoas = snap.exists() && snap.data()?.pessoas && typeof snap.data().pessoas === 'object'
+      ? snap.data().pessoas
+      : await montarIndiceLocais(contexto)
+    indiceLocais = { em: Date.now(), pessoas }
+    return pessoas
+  })().finally(() => { indiceLocaisEmVoo = null })
+  return indiceLocaisEmVoo
+}
+
 export async function buscarPessoasLocaisFirebase(texto, limite = 8) {
   const busca = String(texto || '').trim()
   if (!firebaseConfigurado || busca.length < 2) return []
 
-  const contexto = await obterContextoFirestore()
-  if (!contexto) return []
-
-  const { collection, getDocs } = contexto.firestore
   const normalizar = (valor) => String(valor || '')
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toLocaleLowerCase('pt-BR').trim()
   const termo = normalizar(busca)
 
   try {
-    const [pessoasSnap, dubladoresSnap] = await Promise.all([
-      getDocs(collection(contexto.db, 'pessoas')),
-      getDocs(collection(contexto.db, 'dubladores')),
-    ])
-
-    const encontrados = new Map()
-    const adicionar = (docSnap) => {
-      const id = String(docSnap.id || '')
-      if (!id.startsWith('mw-')) return
-      const dados = docSnap.data() || {}
-      const nome = String(dados.nome || '').trim()
-      if (!nome) return
+    const pessoas = await carregarIndiceLocais()
+    const encontrados = []
+    for (const [id, p] of Object.entries(pessoas)) {
+      const nome = String(p?.n || '').trim()
       const nomeNormalizado = normalizar(nome)
-      if (!nomeNormalizado.includes(termo)) return
-      const atual = encontrados.get(id)
-      encontrados.set(id, {
-        id: null,
-        local: id,
-        nome,
-        foto: dados.foto || atual?.foto || null,
-      })
+      if (!nome || !nomeNormalizado.includes(termo)) continue
+      encontrados.push({ id: null, local: id, nome, foto: p.f || null, ordem: nomeNormalizado.startsWith(termo) ? 0 : 1, chaveOrdem: nomeNormalizado })
     }
-
-    pessoasSnap.forEach(adicionar)
-    dubladoresSnap.forEach(adicionar)
-
-    return [...encontrados.values()]
-      .sort((a, b) => {
-        const aa = normalizar(a.nome)
-        const bb = normalizar(b.nome)
-        const aInicio = aa.startsWith(termo) ? 0 : 1
-        const bInicio = bb.startsWith(termo) ? 0 : 1
-        return aInicio - bInicio || aa.localeCompare(bb, 'pt-BR')
-      })
+    return encontrados
+      .sort((a, b) => a.ordem - b.ordem || a.chaveOrdem.localeCompare(b.chaveOrdem, 'pt-BR'))
       .slice(0, limite)
+      .map(({ ordem, chaveOrdem, ...pessoa }) => pessoa)
   } catch (erro) {
     console.warn('[Must Watch] Não foi possível buscar pessoas locais:', erro)
     return []
@@ -1375,6 +1431,17 @@ export async function salvarPessoaFirebase(pessoaId, dados = {}) {
   const sobrepor = Array.isArray(dados.sobrepor) ? [...new Set(dados.sobrepor.filter((c) => CAMPOS_SOBREPOR.includes(c)))] : []
   valor.sobrepor = sobrepor.length ? sobrepor : deleteField()
   await setDoc(doc(contexto.db, 'pessoas', String(pessoaId)), valor, { merge: true })
+  // pessoa sem TMDB: nome/foto também no índice leve da busca
+  if (String(pessoaId).startsWith('mw-')) {
+    const entrada = { f: typeof valor.foto === 'string' ? valor.foto : null }
+    if (typeof valor.nome === 'string') entrada.n = valor.nome
+    try {
+      await setDoc(doc(contexto.db, 'indices', 'pessoasLocais'), { pessoas: { [String(pessoaId)]: entrada }, atualizadoEm: Date.now() }, { merge: true })
+      juntarNoIndiceLocais({ [String(pessoaId)]: entrada })
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível atualizar o índice de pessoas locais:', erro)
+    }
+  }
   return true
 }
 

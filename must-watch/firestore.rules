@@ -116,6 +116,13 @@ service cloud.firestore {
         && request.resource.data.get('falecimento', '') is string && request.resource.data.get('falecimento', '').size() <= 10;
     }
 
+    // Índices leves (ex.: indices/pessoasLocais para a busca de pessoas sem TMDB).
+    // Leitura pública; só administradores gravam.
+    match /indices/{indiceId} {
+      allow read: if true;
+      allow write: if isAdmin() && request.resource.data.get('pessoas', {}) is map;
+    }
+
     // Estúdios de dublagem (lista compartilhada do seletor).
     match /estudios/{estudioId} {
       allow read: if true;
