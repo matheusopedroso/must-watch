@@ -15,6 +15,7 @@ const router = createRouter({
     { path: '/sessao', name: 'sessao', meta: { title: 'Sessão do dia — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/SessaoView.vue') },
     { path: '/busca', name: 'busca', meta: { title: 'Busca — Must Watch', robots: 'noindex,follow' }, component: () => import('@/views/BuscaView.vue') },
     { path: '/ator/:id', name: 'ator', meta: { title: 'Filmografia — Must Watch' }, component: () => import('@/views/AtorView.vue') },
+    { path: '/diretor/:id', name: 'diretor', meta: { title: 'Direção — Must Watch' }, component: () => import('@/views/DiretorView.vue') },
     {
       path: '/episodio/:serieId/:temporada/:episodio',
       name: 'episodio',

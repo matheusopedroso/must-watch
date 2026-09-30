@@ -204,6 +204,10 @@ function alternarCreditos(grupo) {
   creditosAbertos.value = novos
 }
 const nomesVisiveis = (grupo, nomes = []) => (creditoAberto(grupo) ? nomes : nomes.slice(0, LIMITE_CREDITOS))
+// id de quem dirigiu, para o nome virar link da tela de direção. Títulos guardados em
+// cache antes dessa mudança não têm os ids: o nome aparece como texto, sem sumir.
+const idDiretor = (nome) =>
+  midia.value?.idsDirecao?.[nome] || (midia.value?.direcaoPessoas || []).find((p) => p.nome === nome)?.id || null
 
 const rotuloDirecao = computed(() => (midia.value?.tipo === 'serie' ? 'Criação' : 'Direção'))
 const linkImdb = computed(() =>
@@ -937,7 +941,14 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                   <div v-if="midia.direcaoSerie?.length" class="credito-linha">
                     <span class="credito-rotulo">Direção</span>
                     <div class="credito-pessoas">
-                      <span v-for="nome in nomesVisiveis('direcao', midia.direcaoSerie)" :key="`direcao-${nome}`" class="credito-tag">{{ nome }}</span>
+                      <template v-for="nome in nomesVisiveis('direcao', midia.direcaoSerie)" :key="`direcao-${nome}`">
+                        <RouterLink
+                          v-if="idDiretor(nome)"
+                          :to="`/diretor/${idDiretor(nome)}`"
+                          class="credito-tag credito-link"
+                        >{{ nome }}</RouterLink>
+                        <span v-else class="credito-tag">{{ nome }}</span>
+                      </template>
                       <button
                         v-if="midia.direcaoSerie.length > LIMITE_CREDITOS"
                         type="button"
@@ -2135,6 +2146,15 @@ h1 {
   background: rgba(244, 237, 224, 0.035);
   color: var(--cream);
   font-size: 12px;
+}
+.credito-link {
+  text-decoration: none;
+  cursor: pointer;
+}
+.credito-link:hover {
+  color: var(--gold);
+  border-color: rgba(232, 184, 75, 0.42);
+  background: rgba(232, 184, 75, 0.08);
 }
 .elenco-secao { margin-top: 6px; }
 .elenco-cabecalho { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }

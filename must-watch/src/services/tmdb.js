@@ -485,9 +485,15 @@ export async function detalhes(tipo, id) {
 
   // Filmes: diretor(es). Séries: mantemos os criadores em `direcao`
   // para preservar o comportamento existente da aba Elenco.
-  m.direcao = ehSerie
-    ? (d.created_by || []).map((p) => p.name)
-    : nomesUnicos(crew.filter((p) => p.job === 'Director'))
+  const pessoasDirecao = ehSerie
+    ? (d.created_by || []).filter((p) => p?.id && p?.name).map((p) => ({ id: p.id, nome: p.name }))
+    : [...new Map(
+        crew
+          .filter((p) => p?.id && p?.name && p.job === 'Director')
+          .map((p) => [p.id, { id: p.id, nome: p.name }]),
+      ).values()]
+  m.direcaoPessoas = pessoasDirecao
+  m.direcao = pessoasDirecao.map((p) => p.nome)
   m.criacao = ehSerie ? nomesUnicos(d.created_by || []) : []
   const trabalhosPorPessoa = (lista, jobs) => {
     const pessoas = []
@@ -508,6 +514,14 @@ export async function detalhes(tipo, id) {
   m.direcaoSerie = ehSerie
     ? trabalhosPorPessoa(crewSerie, ['Director', 'Series Director', 'Additional Director'])
     : m.direcao
+  // nome -> id do TMDB de quem dirigiu (filme ou episódios), para o nome virar link da tela de direção
+  m.idsDirecao = Object.fromEntries(
+    (ehSerie ? crewSerie : crew)
+      // filmes têm `job`; o crédito agregado de séries tem `jobs: [{ job }]`
+      .filter((p) => p?.id && p?.name && [p.job, ...(p.jobs || []).map((j) => j.job)]
+        .some((job) => ['Director', 'Series Director', 'Additional Director'].includes(job)))
+      .map((p) => [p.name, p.id]),
+  )
   m.roteiro = ehSerie
     ? trabalhosPorPessoa(crewSerie, [
         'Writer',
@@ -1013,21 +1027,8 @@ export function buscarGeneros(texto) {
     .map((g) => ({ ...g, tipo: 'genero' }))
 }
 
-/* Obras dirigidas (filmes) ou criadas (séries) por uma pessoa — mais populares primeiro */
+/* Cache das filmografias já buscadas nesta sessão (por pessoa) */
 const obrasCache = new Map()
-export async function obrasDoDiretor(pessoaId) {
-  if (obrasCache.has(pessoaId)) return obrasCache.get(pessoaId)
-  const d = await tmdb(`person/${pessoaId}/combined_credits`)
-  const vistas = new Set()
-  const obras = (d.crew || [])
-    .filter((c) => c.job === 'Director' || c.job === 'Creator')
-    .map((c) => normalizar(c))
-    .filter((m) => !vistas.has(m.chave) && vistas.add(m.chave))
-    .sort((a, b) => b.popularidade - a.popularidade)
-  const resultado = comPosterPrimeiro(obras)
-  obrasCache.set(pessoaId, resultado)
-  return resultado
-}
 
 /* Obras em que a pessoa atuou — filmes e séries, mais populares primeiro */
 export async function obrasDoAtor(pessoaId) {
@@ -1050,7 +1051,7 @@ export async function obrasDoAtor(pessoaId) {
 const detalhesPessoaCache = new Map()
 
 const CATEGORIAS_CREDITO_PESSOA = {
-  direcao: new Set(['Director', 'Co-Director', 'Assistant Director', 'Second Unit Director', 'Additional Second Unit Director']),
+  direcao: new Set(['Director', 'Creator', 'Co-Director', 'Assistant Director', 'Second Unit Director', 'Additional Second Unit Director']),
   producao: new Set(['Producer', 'Executive Producer', 'Co-Producer', 'Associate Producer', 'Line Producer', 'Supervising Producer', 'Consulting Producer', 'Co-Executive Producer', 'Unit Production Manager', 'Production Manager', 'Production Supervisor', 'Executive In Charge Of Production']),
   roteiro: new Set(['Writer', 'Screenplay', 'Story', 'Teleplay', 'Characters', 'Original Story', 'Adaptation', 'Novel']),
 }

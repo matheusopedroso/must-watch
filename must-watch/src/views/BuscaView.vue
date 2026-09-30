@@ -8,7 +8,6 @@ import {
   buscar,
   emAlta,
   buscarDiretores,
-  obrasDoDiretor,
   buscarAtores,
   buscarPalavrasChave,
   obrasDaPalavraChave,
@@ -43,9 +42,6 @@ const total = ref(0)
 const carregandoMais = ref(false)
 
 const diretores = ref([])
-const diretorSelecionado = ref(null)
-const obrasDiretor = ref([])
-const carregandoDiretor = ref(false)
 
 const atores = ref([])
 
@@ -67,7 +63,6 @@ const filtrarMidias = (lista) =>
   filtroMidia.value ? lista.filter((m) => m.tipo === filtroMidia.value) : lista
 const filmesVisiveis = computed(() => filtrarMidias(filmes.value))
 const seriesVisiveis = computed(() => filtrarMidias(series.value))
-const obrasDiretorVisiveis = computed(() => filtrarMidias(obrasDiretor.value))
 const obrasTermoVisiveis = computed(() => filtrarMidias(obrasTermo.value))
 const emAltaVisiveis = computed(() => filtrarMidias(emAltaLista.value).slice(0, 12))
 const mostrarFilmes = computed(() => filtro.value === 'todos' || filtro.value === 'filme')
@@ -159,8 +154,6 @@ async function executar(q) {
       ...keywordsEncontradas.map((k) => ({ ...k, tipo: 'keyword' })),
     ]
 
-    diretorSelecionado.value = null
-    obrasDiretor.value = []
     termoSelecionado.value = null
     obrasTermo.value = []
     estado.value = 'pronto'
@@ -206,7 +199,6 @@ function limpar() {
   diretores.value = []
   atores.value = []
   termos.value = []
-  diretorSelecionado.value = null
   termoSelecionado.value = null
   campo.value?.focus()
 }
@@ -235,16 +227,10 @@ async function carregarMais() {
   }
 }
 
-async function selecionarDiretor(diretor) {
-  diretorSelecionado.value = diretor
-  carregandoDiretor.value = true
-  try {
-    obrasDiretor.value = await obrasDoDiretor(diretor.id)
-  } catch {
-    obrasDiretor.value = []
-  } finally {
-    carregandoDiretor.value = false
-  }
+// Diretor abre a tela dele (trabalhos, biografia…), como o ator abre a página de ator
+function selecionarDiretor(diretor) {
+  if (!diretor?.id) return
+  router.push(`/diretor/${diretor.id}`)
 }
 
 function selecionarAtor(ator) {
@@ -378,7 +364,6 @@ onBeforeUnmount(() => {
           v-for="diretor in diretores"
           :key="diretor.id"
           class="entidade"
-          :class="{ selecionada: diretorSelecionado?.id === diretor.id }"
           type="button"
           @click="selecionarDiretor(diretor)"
         >
@@ -388,7 +373,7 @@ onBeforeUnmount(() => {
           </span>
           <span class="entidade-texto">
             <strong>{{ diretor.nome }}</strong>
-            <small>Ver trabalhos</small>
+            <small>Ver página</small>
           </span>
         </button>
       </div>
@@ -409,13 +394,6 @@ onBeforeUnmount(() => {
           <small>{{ termo.tipo === 'genero' ? 'gênero' : 'palavra-chave' }}</small>
         </button>
       </div>
-    </section>
-
-    <section v-if="mostrarDiretores && diretorSelecionado" class="resultado-especial">
-      <p class="secao">Trabalhos de {{ diretorSelecionado.nome }}</p>
-      <GradeMidias v-if="!carregandoDiretor && obrasDiretorVisiveis.length" :midias="obrasDiretorVisiveis" />
-      <GradeMidias v-else-if="carregandoDiretor" :esqueletos="4" />
-      <p v-else class="aviso-filtro">Nenhum título desse tipo para este diretor.</p>
     </section>
 
     <section v-if="mostrarTermos && termoSelecionado" class="resultado-especial">

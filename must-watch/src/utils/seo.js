@@ -112,20 +112,21 @@ export function seoMidia(midia) {
   })
 }
 
-export function seoPessoa(pessoa) {
+export function seoPessoa(pessoa, tipoPessoa = 'ator') {
   if (!pessoa) return
   const descricaoBase = pessoa.biografia?.trim()
   const descricao = descricaoBase
     ? descricaoBase
     : `Veja a filmografia, biografia e trabalhos de ${pessoa.nome} no Must Watch.`
   definirSeo({
-    titulo: `${pessoa.nome} — Filmografia | Must Watch`,
+    titulo: `${pessoa.nome} — ${tipoPessoa === 'diretor' ? 'Direção' : 'Filmografia'} | Must Watch`,
     descricao: descricao.slice(0, 160),
     imagem: urlImagem(pessoa.foto, 'w500'),
     tipo: 'profile',
     estruturado: {
       '@context': 'https://schema.org',
       '@type': 'Person',
+      jobTitle: tipoPessoa === 'diretor' ? 'Diretor' : undefined,
       name: pessoa.nome,
       image: pessoa.foto || undefined,
       description: descricaoBase || undefined,
