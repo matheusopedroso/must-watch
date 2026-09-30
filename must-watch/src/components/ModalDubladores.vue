@@ -77,7 +77,10 @@ async function puxarDaWiki(d) {
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
         </div>
         <div class="info">
-          <span class="nome">{{ d.nome }}</span>
+          <span class="nome">
+            {{ d.nome }}
+            <span v-if="pessoas.complementoDe(idDaPessoa(d))?.starTalent" class="star" title="Star talent: celebridade convidada para dublar">★ Star talent</span>
+          </span>
           <span v-if="d.estudio || d.temporadas?.length" class="estudio">
             {{ [rotuloTemporadas(d.temporadas), d.estudio].filter(Boolean).join(' · ') }}
           </span>
@@ -123,6 +126,11 @@ img, .sem-foto {
 .info { flex: 1; min-width: 0; }
 .nome { display: block; font-family: var(--ui); font-size: 13px; font-weight: 700; }
 .estudio { display: block; margin-top: 3px; color: var(--muted); font-family: var(--ui); font-size: 11px; }
+.star {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; vertical-align: 1px;
+  border: 1px solid rgba(232, 184, 75, 0.5); color: var(--gold);
+  font-family: var(--ui); font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+}
 .observacao { display: block; margin-top: 3px; color: var(--gold); font-family: var(--ui); font-size: 11px; font-style: italic; }
 svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .seta { width: 16px; height: 16px; flex: 0 0 auto; }

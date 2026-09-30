@@ -75,6 +75,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
         for (const [campo, valor] of Object.entries(dados || {})) {
           if (typeof valor === 'string' && valor.trim()) limpo[campo] = valor.trim()
           else if (Array.isArray(valor) && valor.length) limpo[campo] = [...valor]
+          else if (valor === true) limpo[campo] = true // ex.: starTalent
         }
         complementos.value = { ...complementos.value, [k]: Object.keys(limpo).length ? limpo : null }
       }

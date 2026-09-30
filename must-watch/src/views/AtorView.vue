@@ -524,6 +524,7 @@ async function abrirEpisodios(obra) {
             <div class="etiquetas">
               <span class="tipo-label">{{ semTmdb ? 'Dublador' : ehDublador ? 'Ator · Dublador' : 'Ator' }}</span>
               <span class="situacao-label" :class="situacao">{{ ROTULO_SITUACAO[situacao] }}</span>
+              <span v-if="complemento?.starTalent" class="star-label" title="Celebridade convidada para dublar, não é dublador de carreira">★ Star talent</span>
               <span v-if="ehAdmin && desativada" class="desativada-label" title="Não aparece nas buscas de dublador">Desativado</span>
             </div>
             <h1>
@@ -1389,6 +1390,10 @@ padding: 4px 0;
 .situacao-label {
   display: inline-flex; padding: 5px 9px; border-radius: 999px; background: rgba(20, 16, 10, 0.34);
   font-size: 10px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
+}
+.star-label {
+  padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(232, 184, 75, 0.5); background: rgba(232, 184, 75, 0.1);
+  color: var(--gold); font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
 }
 .situacao-label.ativo { color: var(--gold); border: 1px solid rgba(232, 184, 75, 0.36); }
 .situacao-label.falecido { color: var(--muted); border: 1px solid rgba(244, 237, 224, 0.2); }

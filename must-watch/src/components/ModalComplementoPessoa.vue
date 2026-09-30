@@ -95,6 +95,7 @@ watch(() => props.aberto, (v) => {
     falecimento: c.falecimento || '',
     // situação salva aqui; registros antigos de dublador ficavam no perfil
     situacao: c.situacao || p.situacao || (p.falecido ? 'falecido' : ''),
+    starTalent: c.starTalent === true,
   }
   sobrepor.value = new Set(c.sobrepor || [])
   urlApoio.value = String(p.urlApoio || '')
@@ -289,6 +290,24 @@ function salvar() {
       </p>
     </div>
 
+    <!-- Star talent -->
+    <div class="campo-bloco">
+      <button
+        class="star-talent"
+        :class="{ ativa: form.starTalent }"
+        type="button"
+        role="switch"
+        :aria-checked="form.starTalent"
+        @click="form.starTalent = !form.starTalent"
+      >
+        <span class="star-talent-chave" aria-hidden="true"></span>
+        <span class="star-talent-textos">
+          <strong>★ Star talent</strong>
+          <small>Celebridade convidada para dublar, não é dublador de carreira.</small>
+        </span>
+      </button>
+    </div>
+
     <!-- Demais campos -->
     <div v-for="c in CAMPOS" :key="c.campo" class="campo-bloco">
       <div class="cabecalho-campo">
@@ -397,4 +416,21 @@ input[type="date"] { color-scheme: dark; }
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
 }
 .salvar:disabled { opacity: 0.55; cursor: default; }
+.star-talent {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 14px; cursor: pointer;
+  border: 1px solid rgba(244, 237, 224, 0.12); background: rgba(244, 237, 224, 0.03); color: var(--cream); text-align: left; font: inherit;
+}
+.star-talent.ativa { border-color: rgba(232, 184, 75, 0.5); background: rgba(232, 184, 75, 0.08); }
+.star-talent-chave {
+  position: relative; width: 34px; height: 20px; flex: 0 0 auto; border-radius: 999px; background: rgba(244, 237, 224, 0.16); transition: background 0.15s;
+}
+.star-talent-chave::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--cream); transition: transform 0.15s;
+}
+.star-talent.ativa .star-talent-chave { background: var(--gold); }
+.star-talent.ativa .star-talent-chave::after { transform: translateX(14px); background: #231803; }
+.star-talent-textos { display: grid; gap: 2px; }
+.star-talent-textos strong { font-family: var(--ui); font-size: 13px; }
+.star-talent.ativa .star-talent-textos strong { color: var(--gold); }
+.star-talent-textos small { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
 </style>

@@ -22,6 +22,8 @@ function lerComplementoPessoa(dados) {
   if (!['ativo', 'aposentado', 'falecido'].includes(saida.situacao)) delete saida.situacao
   const sobrepor = Array.isArray(dados?.sobrepor) ? dados.sobrepor.filter((c) => CAMPOS_SOBREPOR.includes(c)) : []
   if (sobrepor.length) saida.sobrepor = sobrepor
+  // star talent: celebridade convidada para dublar (não é dublador de carreira)
+  if (dados?.starTalent === true) saida.starTalent = true
   return saida
 }
 
@@ -202,6 +204,7 @@ export async function salvarPessoaFirebase(pessoaId, dados = {}) {
   }
   const sobrepor = Array.isArray(dados.sobrepor) ? [...new Set(dados.sobrepor.filter((c) => CAMPOS_SOBREPOR.includes(c)))] : []
   valor.sobrepor = sobrepor.length ? sobrepor : deleteField()
+  valor.starTalent = dados.starTalent === true ? true : deleteField()
   await setDoc(doc(contexto.db, 'pessoas', String(pessoaId)), valor, { merge: true })
   // pessoa sem TMDB: nome/foto também no índice leve da busca
   if (String(pessoaId).startsWith('mw-')) {

@@ -105,7 +105,8 @@ service cloud.firestore {
     match /pessoas/{pessoaId} {
       allow read: if true;
       allow write: if isAdmin()
-        && request.resource.data.keys().hasOnly(['nome', 'foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao', 'sobrepor', 'atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['nome', 'foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao', 'sobrepor', 'starTalent', 'atualizadoEm'])
+        && request.resource.data.get('starTalent', true) == true
         && request.resource.data.get('situacao', 'ativo') in ['ativo', 'aposentado', 'falecido']
         && request.resource.data.get('sobrepor', []) is list && request.resource.data.get('sobrepor', []).size() <= 6
         && request.resource.data.get('nome', '') is string && request.resource.data.get('nome', '').size() <= 120
