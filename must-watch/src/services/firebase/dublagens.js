@@ -1,0 +1,549 @@
+import { idLocalDe } from '@/utils/pessoaLocal'
+import { limparTemporadas } from '@/utils/temporadas'
+import { firebaseConfigurado, obterContextoFirestore } from './base.js'
+import { limparNomeEstudio } from './estudios.js'
+import { juntarNoIndiceLocais } from './pessoas.js'
+
+/*
+ * Firebase — dublagens: dublagens/{obra}, índices dubladores/ e atoresDublados/,
+ * transferência, sincronização com o TMDB e perfil de dublador.
+ */
+/* ------------------------------------------------------------------
+ * Dublagens — dublador brasileiro de cada ator, separado por obra.
+ * Um documento por título: dublagens/{chave}  (ex.: "filme:603")
+ *   { chave, atores: { [atorId]: { id, nome, foto, atualizadoEm } } }
+ * `id` é o id do dublador no TMDB quando existir; dubladores cadastrados
+ * manualmente ficam com id null.
+ * ------------------------------------------------------------------ */
+export async function carregarDublagensFirebase(chave) {
+  const vazio = { atores: {}, fonte: null, autoImport: null }
+  if (!firebaseConfigurado || !chave) return vazio
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return vazio
+
+  const { doc, getDoc } = contexto.firestore
+  const snapshot = await getDoc(doc(contexto.db, 'dublagens', String(chave)))
+  if (!snapshot.exists()) return vazio
+  const dados = snapshot.data() || {}
+  return {
+    atores: dados.atores && typeof dados.atores === 'object' ? dados.atores : {},
+    // links salvos antes da correção do endereço da wiki tinham um "/pt-br" que não existe
+    fonte: dados.fonte?.url
+      ? { nome: String(dados.fonte.nome || ''), url: String(dados.fonte.url).replace('dublagem.fandom.com/pt-br/', 'dublagem.fandom.com/') }
+      : null,
+    autoImport: dados.autoImport?.status
+      ? { status: String(dados.autoImport.status), em: Number(dados.autoImport.em) || 0 }
+      : null,
+  }
+}
+
+/* Crédito da fonte dos dados de dublagem (ex.: página da Dublagem Wiki) */
+export async function salvarFonteDublagemFirebase(chave, fonte) {
+  if (!firebaseConfigurado || !chave || !fonte?.url) return false
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+
+  const { doc, setDoc } = contexto.firestore
+  await setDoc(
+    doc(contexto.db, 'dublagens', String(chave)),
+    {
+      chave: String(chave),
+      fonte: {
+        nome: String(fonte.nome || '').slice(0, 80),
+        url: String(fonte.url).slice(0, 500),
+        importadoEm: Date.now(),
+      },
+    },
+    { merge: true },
+  )
+  return true
+}
+
+/*
+ * Índice reverso: dubladores/{idTmdbDoDublador}
+ *   { obras: { "<chave>|<atorId>": { chave, tipo, id, titulo, poster, ano,
+ *                                   atorId, atorNome, atorFoto, personagem } } }
+ * É o que alimenta a seção "Dublagens" na página da pessoa.
+ * Gravado no mesmo batch da dublagem, então os dois nunca ficam divergentes.
+ */
+const chaveIndiceDublagem = (chave, atorId) => `${chave}|${atorId}`
+
+/*
+ * Formato por ator: atores[atorId] = { lista: [{ id, nome, foto, estudio, temporadas }], atualizadoEm }
+ * O formato antigo ({ id, nome, foto }) continua sendo lido pela store.
+ *
+ * Toda gravação de dublagem mexe em três lugares, sempre no mesmo lote:
+ *   dublagens/{obra}          quem dubla cada ator nesta obra
+ *   dubladores/{dublador}     obras de cada dublador (página do dublador)
+ *   atoresDublados/{ator}     quem já dublou cada ator (página do ator)
+ * Vários atores de uma obra vão num lote só: cada documento é gravado uma vez.
+ */
+const idValidoDublagem = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null)
+const textoDublagem = (v, max) => (v ? String(v).trim().slice(0, max) : null)
+
+function limparListaDublagem(lista, tipo) {
+  const limpa = (Array.isArray(lista) ? lista : [])
+    .map((d) => {
+      const id = idValidoDublagem(d?.id)
+      const nome = textoDublagem(d?.nome, 120)
+      return {
+        id,
+        // sem TMDB: id do próprio app ("mw-nome"), para ter página e índice
+        local: id ? null : (typeof d?.local === 'string' && d.local.startsWith('mw-') ? d.local.slice(0, 90) : idLocalDe(nome)),
+        nome,
+        foto: textoDublagem(d?.foto, 300),
+        estudio: limparNomeEstudio(d?.estudio),
+        temporadas: tipo === 'serie' ? limparTemporadas(d?.temporadas) : [],
+      }
+    })
+    .filter((d) => d.nome)
+    .slice(0, 10)
+  // temporadas só fazem sentido quando há mais de um dublador
+  if (limpa.length === 1) limpa[0].temporadas = []
+  return limpa
+}
+
+/*
+ * entradas: [{ ator: { id, nome, foto, personagem }, lista: [...], anteriores: [...] }]
+ * extras:   { fonte?: { nome, url }, autoImport?: { status, pagina? } }
+ */
+export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra = {}, extras = {}) {
+  if (!firebaseConfigurado || !chave) return false
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+
+  const { doc, writeBatch, deleteField } = contexto.firestore
+  const agora = Date.now()
+  const tipo = obra.tipo === 'serie' ? 'serie' : 'filme'
+  const dadosObra = {
+    chave: String(chave),
+    tipo,
+    id: idValidoDublagem(obra.id),
+    titulo: String(obra.titulo || '').slice(0, 200),
+    poster: textoDublagem(obra.poster, 300),
+    ano: obra.ano ? String(obra.ano).slice(0, 4) : null,
+  }
+
+  const atores = {}                // dublagens/{obra}.atores
+  const porDublador = new Map()    // dubladorId -> { nome?, obras: {} }
+  const porAtor = new Map()        // atorId -> { nome, obras: {} }
+  const noDublador = (id) => {
+    if (!porDublador.has(id)) porDublador.set(id, { obras: {} })
+    return porDublador.get(id)
+  }
+
+  for (const { ator, lista, anteriores = [] } of entradas) {
+    const atorId = idValidoDublagem(ator?.id)
+    if (!atorId) continue
+    const limpa = limparListaDublagem(lista, tipo)
+    const chaveIndice = chaveIndiceDublagem(chave, atorId)
+
+    atores[String(atorId)] = limpa.length ? { lista: limpa, atualizadoEm: agora } : deleteField()
+
+    // sai do índice de quem deixou a lista (TMDB ou id local)
+    const chaveDublador = (d) => (idValidoDublagem(d?.id) ? String(idValidoDublagem(d.id)) : (d?.local || (d?.nome ? idLocalDe(d.nome) : null)))
+    const idsNovos = new Set(limpa.map(chaveDublador).filter(Boolean))
+    for (const d of anteriores) {
+      const idAnterior = chaveDublador(d)
+      if (idAnterior && !idsNovos.has(idAnterior)) noDublador(idAnterior).obras[chaveIndice] = deleteField()
+    }
+    // entra/atualiza no índice de cada dublador (com ou sem TMDB)
+    for (const d of limpa) {
+      const idIndice = chaveDublador(d)
+      if (!idIndice) continue
+      const alvo = noDublador(idIndice)
+      alvo.nome = d.nome
+      alvo.obras[chaveIndice] = {
+        ...dadosObra,
+        atorId,
+        atorNome: String(ator.nome || '').slice(0, 120),
+        atorFoto: textoDublagem(ator.foto, 300),
+        personagem: textoDublagem(ator.personagem, 200),
+        estudio: d.estudio,
+        temporadas: d.temporadas,
+        atualizadoEm: agora,
+      }
+    }
+    // índice do ator
+    porAtor.set(atorId, {
+      nome: String(ator.nome || '').slice(0, 120),
+      obras: {
+        [String(chave)]: limpa.length
+          ? { ...dadosObra, personagem: textoDublagem(ator.personagem, 200), lista: limpa, atualizadoEm: agora }
+          : deleteField(),
+      },
+    })
+  }
+
+  // monta as gravações: cada documento aparece uma única vez
+  const gravacoes = []
+  const docObra = { chave: String(chave), atores }
+  if (extras.fonte?.url) {
+    docObra.fonte = {
+      nome: String(extras.fonte.nome || '').slice(0, 80),
+      url: String(extras.fonte.url).slice(0, 500),
+      importadoEm: agora,
+    }
+  }
+  if (extras.autoImport?.status) {
+    docObra.autoImport = {
+      status: String(extras.autoImport.status),
+      pagina: textoDublagem(extras.autoImport.pagina, 300),
+      em: agora,
+    }
+  }
+  gravacoes.push([doc(contexto.db, 'dublagens', String(chave)), docObra])
+  for (const [id, dados] of porDublador) {
+    const valor = { obras: dados.obras }
+    if (dados.nome) Object.assign(valor, { id: /^\d+$/.test(String(id)) ? Number(id) : id, nome: dados.nome })
+    gravacoes.push([doc(contexto.db, 'dubladores', String(id)), valor])
+  }
+  for (const [id, dados] of porAtor) {
+    gravacoes.push([doc(contexto.db, 'atoresDublados', String(id)), { id, nome: dados.nome, obras: dados.obras }])
+  }
+  // índice leve das pessoas sem TMDB (busca): só o nome; a foto vem do complemento
+  const locais = {}
+  for (const [id, dados] of porDublador) {
+    if (String(id).startsWith('mw-') && dados.nome) locais[id] = { n: String(dados.nome).slice(0, 120) }
+  }
+  if (Object.keys(locais).length) {
+    gravacoes.push([doc(contexto.db, 'indices', 'pessoasLocais'), { pessoas: locais, atualizadoEm: agora }])
+  }
+
+  // lotes de até 450 gravações (limite do Firestore é 500)
+  for (let i = 0; i < gravacoes.length; i += 450) {
+    const batch = writeBatch(contexto.db)
+    for (const [ref, valor] of gravacoes.slice(i, i + 450)) batch.set(ref, valor, { merge: true })
+    await batch.commit()
+  }
+  if (Object.keys(locais).length) juntarNoIndiceLocais(locais)
+  return true
+}
+
+/* Um ator só (modal de cadastro manual) */
+export async function salvarDublagemFirebase(chave, ator, lista = [], anteriores = [], obra = {}) {
+  return salvarDublagensEmLoteFirebase(chave, [{ ator, lista, anteriores }], obra)
+}
+
+/* Marca a tentativa de importação automática sem mexer nos dubladores */
+export async function marcarAutoImportFirebase(chave, status, pagina = null) {
+  if (!firebaseConfigurado || !chave) return false
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+
+  const { doc, setDoc } = contexto.firestore
+  await setDoc(
+    doc(contexto.db, 'dublagens', String(chave)),
+    { chave: String(chave), autoImport: { status: String(status), pagina: pagina ? String(pagina).slice(0, 300) : null, em: Date.now() } },
+    { merge: true },
+  )
+  return true
+}
+
+export async function carregarDubladoresDoAtorFirebase(atorId) {
+  if (!firebaseConfigurado || !atorId) return []
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return []
+
+  const { doc, getDoc } = contexto.firestore
+  const snapshot = await getDoc(doc(contexto.db, 'atoresDublados', String(atorId)))
+  const obras = snapshot.exists() ? snapshot.data()?.obras : null
+  if (!obras || typeof obras !== 'object') return []
+  return Object.values(obras)
+    .filter((o) => o?.chave && Array.isArray(o.lista) && o.lista.length)
+    .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
+}
+
+/*
+ * Sincroniza o nome e a foto de uma pessoa nos registros de dublagem.
+ * Nome e foto ficam copiados nos registros (para as telas não precisarem
+ * consultar o TMDB); quando a pessoa é corrigida no TMDB, isto atualiza as cópias:
+ *   - como dublador: dubladores/{id}, a lista da obra em dublagens/{obra}
+ *     e a lista em atoresDublados/{ator}
+ *   - como ator dublado: atoresDublados/{id} e a entrada da obra em dubladores/{d}
+ * Devolve a quantidade de documentos atualizados.
+ */
+export async function sincronizarPessoaFirebase(pessoaId, { nome, foto }) {
+  const id = Number(pessoaId)
+  if (!firebaseConfigurado || !id || !nome) return 0
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return 0
+
+  const { doc, getDoc, writeBatch } = contexto.firestore
+  const db = contexto.db
+  const nomeLimpo = String(nome).slice(0, 120)
+  const fotoLimpa = foto ? String(foto).slice(0, 300) : null
+  const atualizarNaLista = (lista) =>
+    (Array.isArray(lista) ? lista : []).map((d) => (Number(d?.id) === id ? { ...d, nome: nomeLimpo, foto: fotoLimpa } : d))
+
+  const gravacoes = new Map() // caminho -> [ref, valor]; um documento por gravação
+  const juntar = (colecao, docId, valor) => {
+    const caminho = `${colecao}/${docId}`
+    const atual = gravacoes.get(caminho)
+    if (!atual) { gravacoes.set(caminho, [doc(db, colecao, String(docId)), valor]); return }
+    // mescla mapas aninhados (obras / atores) de gravações no mesmo documento
+    for (const [k, v] of Object.entries(valor)) {
+      atual[1][k] = v && typeof v === 'object' && !Array.isArray(v) && atual[1][k] && typeof atual[1][k] === 'object'
+        ? { ...atual[1][k], ...v }
+        : v
+    }
+  }
+  const lerDoc = async (colecao, docId) => {
+    const snap = await getDoc(doc(db, colecao, String(docId)))
+    return snap.exists() ? snap.data() || {} : null
+  }
+
+  // 1) como dublador
+  const comoDublador = await lerDoc('dubladores', id)
+  if (comoDublador) {
+    juntar('dubladores', id, { id, nome: nomeLimpo })
+    for (const entrada of Object.values(comoDublador.obras || {})) {
+      if (!entrada?.chave || !entrada?.atorId) continue
+      const obra = await lerDoc('dublagens', entrada.chave)
+      const lista = obra?.atores?.[String(entrada.atorId)]?.lista
+      if (Array.isArray(lista)) {
+        juntar('dublagens', entrada.chave, {
+          chave: String(entrada.chave),
+          atores: { [String(entrada.atorId)]: { lista: atualizarNaLista(lista) } },
+        })
+      }
+      const ator = await lerDoc('atoresDublados', entrada.atorId)
+      const listaAtor = ator?.obras?.[String(entrada.chave)]?.lista
+      if (Array.isArray(listaAtor)) {
+        juntar('atoresDublados', entrada.atorId, {
+          obras: { [String(entrada.chave)]: { lista: atualizarNaLista(listaAtor) } },
+        })
+      }
+    }
+  }
+
+  // 2) como ator dublado
+  const comoAtor = await lerDoc('atoresDublados', id)
+  if (comoAtor) {
+    juntar('atoresDublados', id, { id, nome: nomeLimpo })
+    for (const obra of Object.values(comoAtor.obras || {})) {
+      for (const d of obra?.lista || []) {
+        const dubladorId = Number(d?.id)
+        if (!dubladorId || !obra.chave) continue
+        juntar('dubladores', dubladorId, {
+          obras: { [`${obra.chave}|${id}`]: { atorNome: nomeLimpo, atorFoto: fotoLimpa } },
+        })
+      }
+    }
+  }
+
+  const lista = [...gravacoes.values()]
+  for (let i = 0; i < lista.length; i += 450) {
+    const batch = writeBatch(db)
+    for (const [ref, valor] of lista.slice(i, i + 450)) batch.set(ref, valor, { merge: true })
+    await batch.commit()
+  }
+  return lista.length
+}
+
+/*
+ * Transfere dublagens de uma pessoa (origem) para outra (destino), em lote.
+ * Uso típico: a importação ligou um homônimo errado em várias obras.
+ * chavesIndice: ["<obra>|<atorId>", ...] — entradas de dubladores/{origem}.obras a transferir.
+ * Em cada obra a pessoa é trocada na lista do ator, mantendo estúdio e temporadas;
+ * se o destino já estava na lista, as duas entradas viram uma só.
+ * Devolve { transferidas, atores: [atorId], obras: [chave] }.
+ */
+export async function transferirDublagensFirebase(origemId, destino, chavesIndice = []) {
+  // origem pode ser um id do TMDB ou um id local ("mw-nome", pessoa sem TMDB)
+  const origem = /^\d+$/.test(String(origemId)) ? String(Number(origemId)) : String(origemId || '')
+  const destinoId = idValidoDublagem(destino?.id) ? String(idValidoDublagem(destino.id)) : (destino?.local || idLocalDe(destino?.nome || ''))
+  const vazio = { transferidas: 0, atores: [], obras: [] }
+  if (!firebaseConfigurado || !origem || !destinoId || origem === String(destinoId) || !destino?.nome) return vazio
+  const ehOrigem = (d) => (d?.id ? String(Number(d.id)) === origem : (d?.local || idLocalDe(d?.nome || '')) === origem)
+  const ehDestino = (d) => (d?.id ? String(Number(d.id)) === String(destinoId) : (d?.local || idLocalDe(d?.nome || '')) === String(destinoId))
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return vazio
+
+  const { doc, getDoc, writeBatch, deleteField } = contexto.firestore
+  const db = contexto.db
+  const nomeDestino = String(destino.nome).slice(0, 120)
+  const fotoDestino = destino.foto ? String(destino.foto).slice(0, 300) : null
+  const destinoLocal = !idValidoDublagem(destino?.id) ? String(destinoId) : null
+  const lerDoc = async (colecao, docId) => {
+    const snap = await getDoc(doc(db, colecao, String(docId)))
+    return snap.exists() ? snap.data() || {} : null
+  }
+
+  // troca a origem pelo destino numa lista de dubladores
+  const trocarNaLista = (lista) => {
+    const itens = Array.isArray(lista) ? lista : []
+    const daOrigem = itens.find(ehOrigem)
+    if (!daOrigem) return { lista: itens, entrada: itens.find(ehDestino) || null }
+    const jaTemDestino = itens.find(ehDestino)
+    let nova
+    if (jaTemDestino) {
+      const temporadas = [...new Set([...(jaTemDestino.temporadas || []), ...(daOrigem.temporadas || [])])].sort((a, b) => a - b)
+      nova = itens
+        .filter((d) => !ehOrigem(d))
+        .map((d) => (ehDestino(d)
+          ? { ...d, id: idValidoDublagem(destino?.id), local: destinoLocal, nome: nomeDestino, foto: fotoDestino || d.foto || null, estudio: d.estudio || daOrigem.estudio || null, temporadas }
+          : d))
+    } else {
+      nova = itens.map((d) => (ehOrigem(d) ? { ...d, id: idValidoDublagem(destino?.id), local: destinoLocal, nome: nomeDestino, foto: fotoDestino } : d))
+    }
+    // com um dublador só, temporadas não se aplicam
+    if (nova.length === 1) nova = [{ ...nova[0], temporadas: [] }]
+    return { lista: nova, entrada: nova.find(ehDestino) || null }
+  }
+
+  const indiceOrigem = await lerDoc('dubladores', origem)
+  const entradas = Object.entries(indiceOrigem?.obras || {})
+    .filter(([k, v]) => chavesIndice.includes(k) && v?.chave && v?.atorId)
+
+  const gravacoes = new Map()
+  const juntar = (colecao, docId, valor) => {
+    const caminho = `${colecao}/${docId}`
+    const atual = gravacoes.get(caminho)
+    if (!atual) { gravacoes.set(caminho, [doc(db, colecao, String(docId)), valor]); return }
+    for (const [k, v] of Object.entries(valor)) {
+      atual[1][k] = v && typeof v === 'object' && !Array.isArray(v) && atual[1][k] && typeof atual[1][k] === 'object'
+        ? { ...atual[1][k], ...v }
+        : v
+    }
+  }
+
+  const atores = new Set()
+  const obras = new Set()
+  for (const [chaveIndice, entrada] of entradas) {
+    const { chave, atorId } = entrada
+    const obra = await lerDoc('dublagens', chave)
+    const lista = obra?.atores?.[String(atorId)]?.lista
+    let entradaDestino = null
+    if (Array.isArray(lista)) {
+      const r = trocarNaLista(lista)
+      entradaDestino = r.entrada
+      juntar('dublagens', chave, { chave: String(chave), atores: { [String(atorId)]: { lista: r.lista, atualizadoEm: Date.now() } } })
+    }
+    const ator = await lerDoc('atoresDublados', atorId)
+    const listaAtor = ator?.obras?.[String(chave)]?.lista
+    if (Array.isArray(listaAtor)) {
+      juntar('atoresDublados', atorId, { obras: { [String(chave)]: { lista: trocarNaLista(listaAtor).lista } } })
+    }
+    // índice: sai da origem, entra no destino (com o estúdio/temporadas que ficaram)
+    juntar('dubladores', origem, { obras: { [chaveIndice]: deleteField() } })
+    juntar('dubladores', destinoId, {
+      id: idValidoDublagem(destino?.id),
+      local: destinoLocal,
+      nome: nomeDestino,
+      obras: {
+        [chaveIndice]: {
+          ...entrada,
+          estudio: entradaDestino?.estudio ?? entrada.estudio ?? null,
+          temporadas: entradaDestino?.temporadas ?? [],
+          atualizadoEm: Date.now(),
+        },
+      },
+    })
+    atores.add(Number(atorId))
+    obras.add(String(chave))
+  }
+
+  // destino sem TMDB entra no índice leve da busca
+  const destinoLocalId = String(destinoId).startsWith('mw-') && nomeDestino ? String(destinoId) : null
+  if (destinoLocalId && entradas.length) {
+    juntar('indices', 'pessoasLocais', { pessoas: { [destinoLocalId]: { n: String(nomeDestino).slice(0, 120) } }, atualizadoEm: Date.now() })
+  }
+
+  const lista = [...gravacoes.values()]
+  for (let i = 0; i < lista.length; i += 450) {
+    const batch = writeBatch(db)
+    for (const [ref, valor] of lista.slice(i, i + 450)) batch.set(ref, valor, { merge: true })
+    await batch.commit()
+  }
+  if (destinoLocalId && entradas.length) juntarNoIndiceLocais({ [destinoLocalId]: { n: String(nomeDestino).slice(0, 120) } })
+  return { transferidas: entradas.length, atores: [...atores], obras: [...obras] }
+}
+
+export async function carregarPerfilEDublagensDoDubladorFirebase(dubladorId) {
+  if (!firebaseConfigurado || !dubladorId) return { obras: [], perfil: null }
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return { obras: [], perfil: null }
+
+  const { doc, getDoc } = contexto.firestore
+  const snapshot = await getDoc(doc(contexto.db, 'dubladores', String(dubladorId)))
+  if (!snapshot.exists()) return { obras: [], perfil: null }
+
+  const dados = snapshot.data() || {}
+  const obras = dados.obras && typeof dados.obras === 'object'
+    ? Object.values(dados.obras)
+      .filter((o) => o?.chave && o?.id)
+      .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
+    : []
+
+  const perfil = {
+    nome: typeof dados.nome === 'string' ? dados.nome : '',
+    falecido: dados.falecido === true,
+    emAtividade: dados.emAtividade === true,
+    // situação: ativo | aposentado | falecido (null = nunca definida → em atividade)
+    situacao: ['ativo', 'aposentado', 'falecido'].includes(dados.situacao) ? dados.situacao : null,
+    urlApoio: typeof dados.urlApoio === 'string' ? dados.urlApoio : '',
+  }
+
+  return { obras, perfil }
+}
+
+export async function carregarDublagensDoDubladorFirebase(dubladorId) {
+  const resultado = await carregarPerfilEDublagensDoDubladorFirebase(dubladorId)
+  return resultado.obras
+}
+
+export async function salvarPerfilDubladorFirebase(dubladorId, perfil = {}) {
+  if (!firebaseConfigurado || !dubladorId) return false
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+
+  const { doc, setDoc } = contexto.firestore
+  const url = String(perfil.urlApoio || '').trim()
+  await setDoc(
+    doc(contexto.db, 'dubladores', String(dubladorId)),
+    {
+      id: /^\d+$/.test(String(dubladorId)) ? Number(dubladorId) : String(dubladorId),
+      falecido: perfil.falecido === true,
+      emAtividade: perfil.emAtividade === true,
+      situacao: ['ativo', 'aposentado', 'falecido'].includes(perfil.situacao) ? perfil.situacao : null,
+      urlApoio: url || null,
+      perfilAtualizadoEm: Date.now(),
+    },
+    { merge: true },
+  )
+  return true
+}
+
+
+/*
+ * Páginas da wiki que já viraram dublagem (pelo link salvo como fonte).
+ * Recebe links de páginas e devolve os que já existem — até 30 por consulta.
+ * Usado pela importação em lote para pular o que já foi feito sem abrir cada página.
+ */
+export async function paginasJaImportadasFirebase(urls = []) {
+  const unicos = [...new Set(urls.filter(Boolean))]
+  if (!firebaseConfigurado || !unicos.length) return new Set()
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return new Set()
+  const { collection, getDocs, query, where } = contexto.firestore
+  const achadas = new Set()
+  for (let i = 0; i < unicos.length; i += 30) {
+    const bloco = unicos.slice(i, i + 30)
+    const snap = await getDocs(query(collection(contexto.db, 'dublagens'), where('fonte.url', 'in', bloco)))
+    snap.forEach((d) => {
+      const url = d.data()?.fonte?.url
+      if (url) achadas.add(url)
+    })
+  }
+  return achadas
+}

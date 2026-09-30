@@ -1,0 +1,342 @@
+/*
+ * Firebase — base: configuração, autenticação (anônima e Google) e contexto do Firestore.
+ *
+ * O SDK é carregado sob demanda. O Auth usa persistência local para manter a
+ * sessão entre acessos e permite transformar a conta anônima em uma conta
+ * Google sem trocar o UID quando o vínculo é possível.
+ */
+const hostAtual = typeof window !== 'undefined' ? window.location.hostname : ''
+const authDomainDaPagina = hostAtual === 'mustwatch-app.web.app'
+  ? hostAtual
+  : import.meta.env.VITE_FIREBASE_AUTH_DOMAIN
+
+const firebaseConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  // Em produção, o domínio do app também será o authDomain. Isso evita o
+  // problema de armazenamento de terceiros em redirects no Chrome/Safari/Firefox mobile.
+  authDomain: authDomainDaPagina,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+}
+
+const camposObrigatorios = [
+  firebaseConfig.apiKey,
+  firebaseConfig.authDomain,
+  firebaseConfig.projectId,
+  firebaseConfig.appId,
+]
+
+export const firebaseConfigurado = camposObrigatorios.every(Boolean)
+
+let app = null
+let auth = null
+let db = null
+let authInicializando = null
+let firestoreInicializando = null
+let authEstadoInicialPromise = null
+let redirectGooglePromise = null
+let authApi = null
+let signInAnonymouslyFn = null
+// Erro que aconteceu ao voltar do Google (login por redirect). Guardado para a
+// tela de Ajustes mostrar o motivo, em vez de o login "sumir" em silêncio.
+let erroLoginGoogle = null
+
+export function consumirErroLoginGoogle() {
+  const erro = erroLoginGoogle
+  erroLoginGoogle = null
+  return erro
+}
+
+async function carregarAuthApi() {
+  if (authApi) return authApi
+  authApi = await import('firebase/auth')
+  return authApi
+}
+
+async function prepararAuth() {
+  if (!firebaseConfigurado) return null
+  if (auth) return { auth, signInAnonymously: signInAnonymouslyFn }
+  if (authInicializando) return authInicializando
+
+  authInicializando = (async () => {
+    const [{ initializeApp, getApps }, firebaseAuth] = await Promise.all([
+      import('firebase/app'),
+      carregarAuthApi(),
+    ])
+
+    app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig)
+
+    // A persistência é definida na criação do Auth, e não depois com
+    // setPersistence(). Trocar a persistência depois de iniciado (a cada
+    // abertura do app) interfere no retorno do login por redirect no celular.
+    // O localStorage vem primeiro para aproveitar a sessão que já existe.
+    try {
+      auth = firebaseAuth.initializeAuth(app, {
+        persistence: [firebaseAuth.browserLocalPersistence, firebaseAuth.indexedDBLocalPersistence],
+        popupRedirectResolver: firebaseAuth.browserPopupRedirectResolver,
+      })
+    } catch {
+      // Já inicializado (ex.: recarga do Vite em desenvolvimento)
+      auth = firebaseAuth.getAuth(app)
+    }
+    signInAnonymouslyFn = firebaseAuth.signInAnonymously
+
+    return { auth, signInAnonymously: signInAnonymouslyFn }
+  })()
+
+  try {
+    return await authInicializando
+  } catch (erro) {
+    authInicializando = null
+    throw erro
+  }
+}
+
+async function aguardarEstadoInicialAuth() {
+  if (!auth) return null
+  if (authEstadoInicialPromise) return authEstadoInicialPromise
+
+  const { onAuthStateChanged } = await carregarAuthApi()
+  authEstadoInicialPromise = new Promise((resolve) => {
+    const parar = onAuthStateChanged(auth, (usuario) => {
+      parar()
+      resolve(usuario || null)
+    })
+  })
+
+  return authEstadoInicialPromise
+}
+
+async function processarResultadoGoogleRedirect() {
+  if (!auth) return null
+  if (redirectGooglePromise) return redirectGooglePromise
+
+  redirectGooglePromise = (async () => {
+    const { getRedirectResult, GoogleAuthProvider, signInWithCredential } = await carregarAuthApi()
+
+    try {
+      const resultado = await getRedirectResult(auth)
+      return resultado?.user || auth.currentUser || null
+    } catch (erro) {
+      // Quando o usuário tentou vincular uma conta anônima a uma conta Google
+      // que já existe em outro UID, o Firebase devolve a credencial na falha.
+      // Nesse cenário entramos na conta Google existente; o histórico local
+      // será mesclado pelo store do histórico depois da troca de UID.
+      if (erro?.code === 'auth/credential-already-in-use') {
+        try {
+          const credencial = GoogleAuthProvider.credentialFromError(erro)
+          if (credencial) {
+            const resultado = await signInWithCredential(auth, credencial)
+            return resultado.user
+          }
+        } catch (erroCredencial) {
+          erroLoginGoogle = erroCredencial
+          console.error('[Must Watch] Falha ao entrar na conta Google existente:', erroCredencial)
+          return auth.currentUser || null
+        }
+      }
+      // Antes o erro era lançado e interrompia toda a inicialização: o app
+      // seguia como visitante sem dizer por quê. Agora o motivo fica guardado.
+      erroLoginGoogle = erro
+      console.error('[Must Watch] Falha no retorno do login Google:', erro)
+      return auth.currentUser || null
+    }
+  })()
+
+  try {
+    return await redirectGooglePromise
+  } finally {
+    // A operação do redirect só precisa ser processada uma vez por carregamento.
+    redirectGooglePromise = null
+  }
+}
+
+export async function inicializarAutenticacao() {
+  if (!firebaseConfigurado) return null
+
+  await prepararAuth()
+  await processarResultadoGoogleRedirect()
+  await aguardarEstadoInicialAuth()
+
+  if (!auth.currentUser) {
+    await signInAnonymouslyFn(auth)
+  }
+
+  return auth.currentUser
+}
+
+async function prepararFirestore() {
+  if (!firebaseConfigurado) return null
+  if (db) return db
+  if (firestoreInicializando) return firestoreInicializando
+
+  firestoreInicializando = (async () => {
+    const [{ getFirestore }, estado] = await Promise.all([
+      import('firebase/firestore/lite'),
+      inicializarAutenticacao(),
+    ])
+    if (!estado || !app) return null
+    db = getFirestore(app)
+    return db
+  })()
+
+  try {
+    return await firestoreInicializando
+  } catch (erro) {
+    firestoreInicializando = null
+    throw erro
+  }
+}
+
+export async function obterContextoFirestore() {
+  const [banco, firestore] = await Promise.all([
+    prepararFirestore(),
+    import('firebase/firestore/lite'),
+  ])
+
+  if (!banco || !auth) return null
+  return { db: banco, auth, firestore }
+}
+
+export const idDocumento = (chave) => encodeURIComponent(String(chave))
+
+export async function obterUsuarioFirebase() {
+  return inicializarAutenticacao()
+}
+
+export async function atualizarTokenFirebase(forcar = false) {
+  const usuario = await inicializarAutenticacao()
+  if (!usuario) return null
+  const resultado = await usuario.getIdTokenResult(Boolean(forcar))
+  return resultado
+}
+
+export async function obterEstadoContaFirebase(forcarToken = false) {
+  const usuario = await inicializarAutenticacao()
+  if (!usuario) return null
+  // Quando uma conta anônima é vinculada ao Google, o Firebase pode deixar
+  // nome/e-mail/foto vazios no usuário e preenchidos só em providerData.
+  // Antes o app olhava só o topo e continuava mostrando "Visitante".
+  let google = usuario.providerData?.find((p) => p?.providerId === 'google.com') || null
+
+  // Perfil incompleto (comum logo depois de vincular a conta): pede ao
+  // Firebase a versão atualizada do usuário, com os dados do Google.
+  if (google && !(google.displayName && google.email && google.photoURL)) {
+    try {
+      await usuario.reload()
+      google = usuario.providerData?.find((p) => p?.providerId === 'google.com') || google
+    } catch {
+      // sem rede: usa o que já tem
+    }
+  }
+
+  // A foto do Google vem pequena (96px); pede uma versão maior e mais nítida
+  const fotoOriginal = usuario.photoURL || google?.photoURL || ''
+  const foto = fotoOriginal.replace(/=s\d+(-c)?$/, '=s192-c')
+
+  // O papel de administrador vem de uma Custom Claim do Firebase Authentication.
+  // A claim é definida exclusivamente pelo Firebase Admin SDK em ambiente seguro;
+  // o cliente apenas lê o token e nunca consegue promover a própria conta.
+  let admin = false
+  try {
+    const token = await usuario.getIdTokenResult(Boolean(forcarToken))
+    admin = token?.claims?.admin === true
+  } catch {
+    // Sem conseguir ler o token, a conta segue como usuário comum.
+  }
+
+  return {
+    uid: usuario.uid,
+    anonimo: Boolean(usuario.isAnonymous) && !google,
+    google: Boolean(google),
+    nome: usuario.displayName || google?.displayName || '',
+    email: usuario.email || google?.email || '',
+    foto,
+    provedor: google?.providerId || usuario.providerData?.[0]?.providerId || '',
+    admin,
+    appInstalado: abertoComoAppInstalado(),
+  }
+}
+
+/*
+  App instalado na tela inicial (PWA). Nesse modo, a janela do Google abre
+  num navegador separado e não consegue devolver o resultado para o app,
+  então ali o login precisa ser por redirect.
+*/
+function abertoComoAppInstalado() {
+  if (typeof window === 'undefined') return false
+  return Boolean(window.matchMedia?.('(display-mode: standalone)').matches || window.navigator?.standalone)
+}
+
+export async function entrarComGoogle() {
+  if (!firebaseConfigurado) throw new Error('Firebase não está configurado.')
+
+  await prepararAuth()
+  await aguardarEstadoInicialAuth()
+  const {
+    GoogleAuthProvider,
+    linkWithPopup,
+    linkWithRedirect,
+    signInWithPopup,
+    signInWithRedirect,
+    signInWithCredential,
+  } = await carregarAuthApi()
+
+  const provider = new GoogleAuthProvider()
+  provider.setCustomParameters({ prompt: 'select_account' })
+  const usuarioAtual = auth.currentUser
+  const eAnonimo = Boolean(usuarioAtual?.isAnonymous)
+  // Navegador (celular ou computador): janela do Google (popup). É o fluxo
+  // mais confiável: o resultado volta direto para esta página, sem depender
+  // de o navegador preservar o estado durante um redirect.
+  // App instalado: redirect (o popup não consegue voltar para o app).
+  if (abertoComoAppInstalado()) {
+    // No fluxo de redirect, linkWithRedirect já inicia a navegação para o
+    // Google quando a sessão atual é anônima. Não devemos chamar
+    // signInWithRedirect logo depois, pois isso iniciaria um segundo redirect
+    // e pode fazer o retorno ao app perder o resultado do primeiro fluxo.
+    if (eAnonimo) {
+      await linkWithRedirect(usuarioAtual, provider)
+    } else {
+      await signInWithRedirect(auth, provider)
+    }
+    return { redirecionando: true, usuario: null }
+  }
+
+  try {
+    const resultado = eAnonimo
+      ? await linkWithPopup(usuarioAtual, provider)
+      : await signInWithPopup(auth, provider)
+    return { redirecionando: false, usuario: resultado.user }
+  } catch (erro) {
+    if (erro?.code === 'auth/credential-already-in-use') {
+      const credencial = GoogleAuthProvider.credentialFromError(erro)
+      if (credencial) {
+        const resultado = await signInWithCredential(auth, credencial)
+        return { redirecionando: false, usuario: resultado.user, contaExistente: true }
+      }
+    }
+
+    if (erro?.code === 'auth/popup-blocked' || erro?.code === 'auth/cancelled-popup-request') {
+      if (eAnonimo) await linkWithRedirect(usuarioAtual, provider)
+      else await signInWithRedirect(auth, provider)
+      return { redirecionando: true, usuario: null }
+    }
+
+    throw erro
+  }
+}
+
+export async function sairDaContaGoogle() {
+  await prepararAuth()
+  const { signOut } = await carregarAuthApi()
+  await signOut(auth)
+  // O app continua exigindo identidade para o Firestore; após sair,
+  // criamos uma conta anônima novamente.
+  authEstadoInicialPromise = null
+  await aguardarEstadoInicialAuth().catch(() => null)
+  if (!auth.currentUser) await signInAnonymouslyFn(auth)
+  return auth.currentUser
+}
