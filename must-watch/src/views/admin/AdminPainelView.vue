@@ -1,0 +1,103 @@
+<script setup>
+/*
+ * Painel da administração: atalhos para cada ferramenta, agrupados por assunto,
+ * com o andamento das tarefas em lote. O andamento vem do que as próprias telas
+ * guardam neste navegador — não há leitura no banco para montar o painel.
+ */
+import { RouterLink } from 'vue-router'
+
+const lerLocal = (chave) => {
+  try { return JSON.parse(localStorage.getItem(chave) || 'null') } catch { return null }
+}
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
+
+function statusLote() {
+  const e = lerLocal('mustwatch:importacao-lote')
+  if (!e?.totais?.processadas && !e?.fila?.length) return 'Ainda não iniciada'
+  const partes = [`Categoria ${e.categoria}`, plural(e.totais.importadas || 0, 'título importado', 'títulos importados')]
+  if (e.terminou && !e.fila?.length) partes.push('concluída ✓')
+  return partes.join(' · ')
+}
+function statusCompletar() {
+  const e = lerLocal('mustwatch:completar-dubladores')
+  if (!e?.totais?.processados && !e?.fila?.length) return 'Ainda não iniciada'
+  return [plural(e.fila?.length || 0, 'na fila', 'na fila'), plural(e.totais.completados || 0, 'completado', 'completados')].join(' · ')
+}
+
+const GRUPOS = [
+  {
+    titulo: 'Conteúdo',
+    itens: [
+      {
+        rota: 'importacao-lote', titulo: 'Importar dublagens',
+        descricao: 'Percorre uma categoria da Dublagem Wiki e importa as dublagens, com pausa e retomada.',
+        status: statusLote,
+        icone: 'M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2',
+      },
+      {
+        rota: 'completar-dubladores', titulo: 'Completar dubladores',
+        descricao: 'Preenche foto, biografia e datas de quem está incompleto, pela página da wiki.',
+        status: statusCompletar,
+        icone: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0',
+      },
+    ],
+  },
+  {
+    titulo: 'Acesso',
+    itens: [
+      {
+        rota: 'convites', titulo: 'Convites',
+        descricao: 'Gere códigos de acesso ao beta fechado e acompanhe quantos já foram usados.',
+        status: null,
+        icone: 'M3 7h18v12H3zM3 11h18M8 7V5h8v2',
+      },
+    ],
+  },
+]
+</script>
+
+<template>
+  <div class="lote">
+    <section v-for="g in GRUPOS" :key="g.titulo" class="grupo">
+      <h2 class="grupo-titulo">{{ g.titulo }}</h2>
+      <div class="grade">
+        <RouterLink v-for="item in g.itens" :key="item.rota" :to="{ name: item.rota }" class="cartao atalho">
+          <span class="icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path :d="item.icone" /></svg>
+          </span>
+          <span class="textos">
+            <strong>{{ item.titulo }}</strong>
+            <span class="descricao">{{ item.descricao }}</span>
+            <span v-if="item.status" class="status">{{ item.status() }}</span>
+          </span>
+          <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </RouterLink>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.grupo { display: grid; gap: 10px; }
+.grupo-titulo {
+  margin: 0; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+}
+.grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+.atalho {
+  display: flex; align-items: center; gap: 14px; color: var(--cream); text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.atalho:hover, .atalho:focus-visible { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); outline: none; }
+.icone {
+  display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 auto;
+  border-radius: 12px; background: rgba(232, 184, 75, 0.1);
+}
+svg { fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icone svg { width: 20px; height: 20px; }
+.textos { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.textos strong { font-family: var(--ui); font-size: 14px; }
+.descricao { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.status { color: var(--gold); font-size: 11.5px; }
+.seta { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); }
+</style>

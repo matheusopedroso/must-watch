@@ -70,49 +70,17 @@ function confirmarPermissaoConteudoAdulto() {
       <div class="aj-card">
         <div class="aj-topo">
           <div class="aj-icone" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z"/></svg>
           </div>
           <div class="aj-textos">
             <div class="aj-titulo-linha">
-              <h3 class="aj-titulo">Importar dublagens em lote</h3>
+              <h3 class="aj-titulo">Painel de administração</h3>
             </div>
-            <p class="aj-desc">Percorre uma categoria da Dublagem Wiki e importa as dublagens de todos os títulos, com pausa e retomada.</p>
+            <p class="aj-desc">Importar dublagens, completar dubladores e convites do beta.</p>
           </div>
         </div>
         <div class="aj-acoes">
-          <RouterLink class="btn btn-contorno-claro" :to="{ name: 'importacao-lote' }">Abrir</RouterLink>
-        </div>
-      </div>
-      <div class="aj-card">
-        <div class="aj-topo">
-          <div class="aj-icone" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-          </div>
-          <div class="aj-textos">
-            <div class="aj-titulo-linha">
-              <h3 class="aj-titulo">Completar dubladores</h3>
-            </div>
-            <p class="aj-desc">Encontra dubladores sem foto, biografia ou datas e preenche pela Dublagem Wiki, com pausa e retomada.</p>
-          </div>
-        </div>
-        <div class="aj-acoes">
-          <RouterLink class="btn btn-contorno-claro" :to="{ name: 'completar-dubladores' }">Abrir</RouterLink>
-        </div>
-      </div>
-      <div class="aj-card">
-        <div class="aj-topo">
-          <div class="aj-icone" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18M8 7V5h8v2"/></svg>
-          </div>
-          <div class="aj-textos">
-            <div class="aj-titulo-linha">
-              <h3 class="aj-titulo">Convites</h3>
-            </div>
-            <p class="aj-desc">Gere códigos de acesso ao beta fechado para quem vai testar o app.</p>
-          </div>
-        </div>
-        <div class="aj-acoes">
-          <RouterLink class="btn btn-contorno-claro" :to="{ name: 'convites' }">Abrir</RouterLink>
+          <RouterLink class="btn btn-contorno-claro" :to="{ name: 'admin' }">Abrir</RouterLink>
         </div>
       </div>
     </section>

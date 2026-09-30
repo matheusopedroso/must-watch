@@ -35,9 +35,18 @@ const router = createRouter({
       component: () => import('@/views/ListaDetalheView.vue'),
       props: true,
     },
-    { path: '/admin/dublagens', name: 'importacao-lote', meta: { title: 'Importar dublagens — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/ImportacaoLoteView.vue') },
-    { path: '/admin/convites', name: 'convites', meta: { title: 'Convites — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/ConvitesView.vue') },
-    { path: '/admin/dubladores', name: 'completar-dubladores', meta: { title: 'Completar dubladores — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/CompletarDubladoresView.vue') },
+    // Administração: moldura com abas (AdminLayout) + uma tela por ferramenta. Só admin (meta.admin).
+    {
+      path: '/admin',
+      component: () => import('@/views/admin/AdminLayout.vue'),
+      meta: { admin: true, robots: 'noindex,nofollow' },
+      children: [
+        { path: '', name: 'admin', meta: { title: 'Administração — Must Watch', subtitulo: 'ferramentas do app' }, component: () => import('@/views/admin/AdminPainelView.vue') },
+        { path: 'dublagens', name: 'importacao-lote', meta: { title: 'Importar dublagens — Must Watch', subtitulo: 'importar dublagens em lote' }, component: () => import('@/views/admin/ImportacaoLoteView.vue') },
+        { path: 'dubladores', name: 'completar-dubladores', meta: { title: 'Completar dubladores — Must Watch', subtitulo: 'completar dados pela wiki' }, component: () => import('@/views/admin/CompletarDubladoresView.vue') },
+        { path: 'convites', name: 'convites', meta: { title: 'Convites — Must Watch', subtitulo: 'acesso ao beta fechado' }, component: () => import('@/views/admin/ConvitesView.vue') },
+      ],
+    },
     { path: '/ajustes', name: 'ajustes', meta: { title: 'Ajustes — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/AjustesView.vue') },
     {
       path: '/titulo/:tipo/:id',
@@ -78,6 +87,18 @@ router.beforeEach(async (to) => {
   if (!conta.verificada) await conta.atualizar()
   if (conta.acesso) return true
   return { name: 'entrar', query: to.fullPath !== '/' ? { volta: to.fullPath } : {} }
+})
+
+/*
+ * Administração: só entra quem tem a claim admin. Aqui sempre confere com o
+ * Firebase (não vale o acesso salvo no navegador). As regras do Firestore
+ * continuam sendo a proteção de verdade; isto é para a tela não abrir à toa.
+ */
+router.beforeEach(async (to) => {
+  if (!to.matched.some((r) => r.meta.admin)) return true
+  const conta = useContaStore()
+  if (!conta.verificada) await conta.atualizar()
+  return conta.usuario?.admin ? true : { name: 'ajustes' }
 })
 
 router.afterEach((to) => {
