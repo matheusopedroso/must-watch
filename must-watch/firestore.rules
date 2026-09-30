@@ -123,6 +123,16 @@ service cloud.firestore {
       allow write: if isAdmin() && request.resource.data.get('pessoas', {}) is map;
     }
 
+    // Convites do beta fechado: só o admin lê e grava pelo app.
+    // O resgate é feito pela Cloud Function resgatarConvite (Admin SDK).
+    match /convites/{codigo} {
+      allow read, write: if isAdmin();
+    }
+    // Contador de tentativas de resgate (só a Cloud Function mexe).
+    match /convitesTentativas/{uid} {
+      allow read, write: if false;
+    }
+
     // Estúdios de dublagem (lista compartilhada do seletor).
     match /estudios/{estudioId} {
       allow read: if true;
