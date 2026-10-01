@@ -221,8 +221,8 @@ watch(
 
     <!-- barra fixa no fim da folha -->
     <div class="rodape">
-      <button class="limpar" :disabled="!temAlgo" @click="limparTudo">Limpar tudo</button>
-      <button class="btn btn-ouro aplicar" @click="aplicar">Aplicar</button>
+      <button class="limpar btn medium gray-line" :disabled="!temAlgo" @click="limparTudo">Limpar tudo</button>
+      <button class="btn primary medium aplicar radius-md" @click="aplicar">Aplicar</button>
     </div>
   </ModalBase>
 </template>
