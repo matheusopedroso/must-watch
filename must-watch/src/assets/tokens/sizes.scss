@@ -1,0 +1,94 @@
+@use "sass:list";
+@use "mixins";
+
+@mixin generate-width-sizes($prefix){
+    $classes: (
+        full: 100%,
+        auto: auto,
+        max-content: max-content,
+        fit-content: fit-content,
+        full-important: 100%
+    );
+
+    @each $key, $value in $classes{
+        @if($key == "full-important"){
+            .#{$prefix}-#{$key}{
+                width: $value!important;
+            }
+        }@else{
+            .#{$prefix}-#{$key}{
+                width: $value;
+            }
+        }
+
+    }
+}
+
+@mixin generate-max-width-sizes($prefix){
+    $classes: (
+        full: 100%,
+        auto: auto,
+        max-content: max-content,
+        fit-content: fit-content,
+    );
+
+    @each $key, $value in $classes{
+        .#{$prefix}-#{$key}{
+            max-width: $value;
+        }
+    }
+}
+
+@mixin generate-min-width-sizes($prefix){
+    $classes: (
+        full: 100%,
+        auto: auto,
+        max: max-content,
+        fit: fit-content,
+        min: min-content
+    );
+
+    @each $key, $value in $classes{
+        .#{$prefix}-#{$key}{
+            min-width: $value;
+        }
+    }
+}
+
+@mixin generate-mobile-width-sizes($prefix){
+    $classes: (
+        full: 100%,
+        auto: auto,
+        max-content: max-content,
+        fit-content: fit-content,
+    );
+
+    @include mixins.breakpoint-down(medium){
+        @each $key, $value in $classes{
+            .#{$prefix}-#{$key}{
+                width: $value!important;
+            }
+        }
+    }
+}
+
+@mixin generate-height-sizes($prefix){
+    $classes: (
+        full: 100%,
+        auto: auto,
+        max-content: max-content,
+        fit-content: fit-content,
+    );
+
+    @each $key, $value in $classes{
+        .#{$prefix}-#{$key}{
+            height: $value;
+        }
+    }
+}
+
+@include generate-width-sizes("w");
+@include generate-max-width-sizes("mw");
+@include generate-min-width-sizes("minw");
+@include generate-mobile-width-sizes("mobile-w");
+@include generate-height-sizes("h");

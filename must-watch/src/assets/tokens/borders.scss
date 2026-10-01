@@ -1,0 +1,70 @@
+@use "sass:list";
+@use "sass:color";
+@use "sass:meta";
+@use "colors";
+
+
+//Mixin para gerar classes de borda direcionais
+@mixin generate-border-classes($prefix: 'border'){
+    $directions: (
+        'top': 'top',
+        'right': 'right',
+        'bottom': 'bottom',
+        'left': 'left',
+        'i': ('left', 'right'),
+        'bl': ('top', 'bottom')
+    );
+
+    //Cor da borda (ajuste conforme sua paleta)
+    $boder-color: light-dark(hsl(0, 0%, 85.1%),hsl(220deg 19.48% 15.1%));
+
+    @each $sufix, $direction in $directions {
+
+        @if meta.type-of($direction) == 'string' {
+            .#{$prefix}-#{$sufix}{
+                border-#{$direction}: 1px solid $boder-color;
+            }
+        }
+        // Bordas combinadas (x,y)
+        @else{
+            .#{$prefix}-#{$sufix} {
+                @each $dir in $direction {
+                    border-#{$dir}: 1px solid $boder-color;
+                }
+            }
+        }        
+    }
+    // Classe para todas as bordas
+    .#{$prefix}-full{
+        border: 1px solid $boder-color;
+    }
+    // Classe para remover bordas 
+    .#{$prefix}-none{
+        border: none;
+    }
+}
+
+
+@mixin generate-border-color($prefix){
+    @each $key, $value in colors.$color{
+        .#{$prefix}-#{$key}{
+            border-color: $value!important;
+        }
+    }
+}
+
+@mixin generate-border-hover-color($prefix){
+    @each $key, $value in colors.$color{
+        .#{$prefix}-#{$key}{
+            transition: border-color 0.3s ease-in-out;
+            
+            &:hover{
+                border-color: color.adjust($value, $lightness: -15%) !important;
+            }
+        }
+    }
+}
+
+@include generate-border-classes();
+@include generate-border-color("border-color");
+@include generate-border-hover-color("border-hover-color");

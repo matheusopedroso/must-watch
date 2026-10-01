@@ -18,7 +18,7 @@ const linkJustWatch = computed(() => `https://www.justwatch.com/br/busca?q=${enc
   <aside class="onde-assistir">
     <div class="kicker">Onde assistir</div>
     <ProvedoresLista :provedores="provedores" />
-    <a class="btn btn-contorno-claro largura-total" :href="linkJustWatch" target="_blank" rel="noopener">
+    <a class="btn primary-line full-width" :href="linkJustWatch" target="_blank" rel="noopener">
       Ver opções
     </a>
   </aside>
@@ -30,6 +30,6 @@ const linkJustWatch = computed(() => `https://www.justwatch.com/br/busca?q=${enc
   background: rgba(244, 237, 224, 0.035); border: 1px solid rgba(244, 237, 224, 0.08);
 }
 .kicker { margin-bottom: 12px; color: var(--muted); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
-.onde-assistir :deep(.provedores) { margin-bottom: 0; }
+
 .largura-total { width: 100%; justify-content: center; margin-top: 5px; }
 </style>

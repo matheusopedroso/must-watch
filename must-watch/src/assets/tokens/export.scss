@@ -1,0 +1,10 @@
+// resources/scss/tokens/export.scss
+@use "sass:map";
+@use "colors";
+@use "spacing";
+
+:root {
+  @each $name, $value in colors.$color {
+    --color-#{$name}: #{$value};
+  }
+}

@@ -1,0 +1,54 @@
+@use "sass:list";
+@use "mixins";
+
+@mixin generate-overflow-classes($prefix){
+    $classes: (
+        auto: auto,
+        hidden: hidden,
+        scroll: scroll,
+        visible: visible,
+        clip: clip
+    );
+
+    @each $key, $value in $classes{
+        .#{$prefix}-#{$key}{
+            overflow:$value;
+        }
+    }
+}
+
+@mixin generate-overflow-x-classes($prefix){
+    $classes: (
+        auto: auto,
+        hidden: hidden,
+        scroll: scroll,
+        visible: visible,
+        clip: clip
+    );
+
+    @each $key, $value in $classes{
+        .#{$prefix}-#{$key}{
+            overflow-x:$value;
+        }
+    }
+}
+
+@mixin generate-overflow-y-classes($prefix){
+    $classes: (
+        auto: auto,
+        hidden: hidden,
+        scroll: scroll,
+        visible: visible,
+        clip: clip
+    );
+
+    @each $key, $value in $classes{
+        .#{$prefix}-#{$key}{
+            overflow-y:$value;
+        }
+    }
+}
+
+@include generate-overflow-classes("overflow");
+@include generate-overflow-x-classes("overflow-x");
+@include generate-overflow-x-classes("overflow-y");

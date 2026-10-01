@@ -3,6 +3,7 @@
    Estilos de cada tela/componente ficam dentro do próprio arquivo .vue (<style scoped>). */
 
 @use './components/button/buttons';
+@use './tokens.scss';
 
 :root {
   --ink: #14100a;

@@ -978,7 +978,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 
             <div class="hero-actions">
               <button
-                class="btn btn-hoje btn-assistido"
+                class="btn btn-hoje btn-assistido small"
                 :class="{ feito: visto }"
                 :aria-pressed="Boolean(visto)"
                 :title="visto ? 'Tocar de novo tira dos Assistidos' : 'Marcar como assistido e dar uma nota'"
@@ -988,7 +988,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 Assistido
               </button>
               <button
-                class="btn btn-avaliar"
+                class="btn btn-avaliar small"
                 :class="{ feito: Boolean(avaliacaoAtual) }"
                 type="button"
                 @click="abrirAvaliacao()"
@@ -1828,6 +1828,59 @@ h1 {
   gap: 8px;
   margin-top: 15px;
 }
+/* Botões específicos desta tela.
+   Mantém as classes legadas usadas pelo template enquanto o sistema
+   global de botões é migrado gradualmente. */
+.btn-ouro {
+  background: var(--gold);
+  color: #231803;
+  border: 0;
+}
+
+.btn-contorno-claro {
+  background: none;
+  color: var(--cream);
+  border: 1px solid rgba(244, 237, 224, 0.26);
+}
+
+.btn-contorno-claro:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.btn-hoje {
+  background: none;
+  color: var(--gold);
+  border: 1px solid rgba(232, 184, 75, 0.45);
+  border-radius: 999px;
+}
+
+.btn-hoje.feito {
+  background: var(--gold);
+  color: #231803;
+}
+
+.btn-assistido {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-assistido svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn-assistido.feito svg {
+  opacity: 1;
+}
+
 .btn-avaliar {
   border: 1px solid rgba(242, 194, 70, 0.38);
   background: rgba(242, 194, 70, 0.07);

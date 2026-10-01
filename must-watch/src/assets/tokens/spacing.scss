@@ -1,0 +1,74 @@
+@use "mixins.scss";
+@use "sass:list";
+
+
+// Generate Margin Classes
+$Msizes: ("sx", "default", "sm", "md", "lg", "lgg", "lx", "xl", "xxl","xxxl","2xxxl", "3xxxl", "4xxxl", "5xxxl", "6xxxl", "7xxxl", "8xxxl");
+$base-steps: 8;
+
+@mixin spacing($classNamespace, $fromValue, $toValue, $baseProperty: null, $basePropertyDir: null) {
+  @for $i from $fromValue through $toValue {
+    $size: list.nth($Msizes, $i);
+    $class: #{$classNamespace}-#{$size};
+    $local-base-value: $base-steps * ($i - $fromValue + 1);
+
+    @if $baseProperty == margin {
+      @if $basePropertyDir == auto {
+        .m-auto {
+          margin: auto;
+        }
+      } @else {
+        .#{$class} {
+          margin-#{$basePropertyDir}: mixins.rem($local-base-value);
+        }
+      }
+    } @else if $baseProperty == padding {
+      @if $basePropertyDir != null {
+        .#{$class} {
+          padding-#{$basePropertyDir}: mixins.rem($local-base-value);
+        }
+      } @else {
+        .#{$class} {
+          padding: mixins.rem($local-base-value);
+        }
+      }
+    }
+  }
+}
+
+@include spacing(m-auto, 1, list.length($Msizes), margin, auto);
+@include spacing(m-t, 1, list.length($Msizes), margin, top);
+@include spacing(m-b, 1, list.length($Msizes), margin, bottom);
+@include spacing(m-r, 1, list.length($Msizes), margin, right);
+@include spacing(m-l, 1, list.length($Msizes), margin, left);
+@include spacing(m-i, 1, list.length($Msizes), margin, inline);
+@include spacing(m-bl, 1, list.length($Msizes), margin, block);
+
+.m-l-auto  { margin-left: auto; }
+.m-r-auto  { margin-right: auto; }
+.m-i-auto  { margin-inline: auto; }
+.m-bl-auto { margin-block: auto; }
+
+@include spacing(p-t, 1, list.length($Msizes), padding, top);
+@include spacing(p-b, 1, list.length($Msizes), padding, bottom);
+@include spacing(p-r, 1, list.length($Msizes), padding, right);
+@include spacing(p-l, 1, list.length($Msizes), padding, left);
+@include spacing(p-i, 1, list.length($Msizes), padding, inline);
+@include spacing(p-bl, 1, list.length($Msizes), padding, block);
+@include spacing(p, 1, list.length($Msizes), padding);
+
+
+// Generate Gap
+@mixin gap-spacing($classNamespace, $fromValue, $toValue) {
+  @for $i from $fromValue through $toValue {
+    $size: list.nth($Msizes, $i);
+    $class: #{$classNamespace}-#{$size};
+    $local-base-value: $base-steps * ($i - $fromValue + 1);
+
+    .#{$class} {
+      gap: mixins.rem($local-base-value);
+    }
+  }
+}
+
+@include gap-spacing(gap, 1, list.length($Msizes));

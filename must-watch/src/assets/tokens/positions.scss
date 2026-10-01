@@ -1,0 +1,20 @@
+@use "sass:list";
+@use "mixins";
+
+@mixin generate-position-classes($prefix){
+    $classes: (
+        static: static,
+        relative: relative,
+        absolute: absolute,
+        fixed: fixed,
+        sticky: sticky
+    );
+
+    @each $key, $value in $classes{
+        .#{$prefix}-#{$key}{
+            position: $value;
+        }
+    }
+}
+
+@include generate-position-classes("position")

@@ -1,0 +1,9 @@
+@mixin generate-z-index($max-index: 99, $prefix){
+    //Gerar classes z-index
+    @for $i from 1 through $max-index{
+        .#{$prefix}-#{$i}{
+            z-index: $i;
+        }
+    }
+}
+@include generate-z-index(99, 'z-index');

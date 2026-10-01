@@ -28,7 +28,7 @@ const temExtra = computed(() => grupos.value.some((g) => g.lista.some((x) => x.e
 </script>
 
 <template>
-  <div class="provedores">
+  <div class="provedores m-b-default">
     <template v-if="grupos.length">
       <div v-for="g in grupos" :key="g.rotulo" class="linha">
         <span class="rotulo">{{ g.rotulo }}</span>
@@ -51,9 +51,6 @@ const temExtra = computed(() => grupos.value.some((g) => g.lista.some((x) => x.e
 </template>
 
 <style scoped>
-.provedores {
-margin-bottom: 16px;
-}
 .linha {
   display: flex;
   align-items: center;

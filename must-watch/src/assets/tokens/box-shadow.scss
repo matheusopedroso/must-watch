@@ -1,0 +1,12 @@
+@use "sass:list";
+@use "sass:color";
+@use "colors";
+
+// Opacidade padrão da sombra
+$shadow-opacity: 0.25;
+
+@each $name, $value in colors.$color {
+    .box-shadow-#{$name} {
+        box-shadow: 0px 0px 0px 4px color.adjust($value, $alpha: -0.70);
+    }
+}

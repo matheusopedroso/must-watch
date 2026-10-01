@@ -1,0 +1,82 @@
+@use "sass:list";
+@use "mixins";
+
+@mixin generate-display-classes($prefix){
+    $classes: (
+        flex: flex,
+        grid: grid,
+        block: block,
+        none: none,
+        inline: inline,
+        inline-block: inline-block,
+        inline-flex: inline-flex
+    );
+
+    @each $key, $value in $classes{
+        .#{$prefix}-#{$key}{
+            display: $value;
+        }
+    }
+}
+@mixin generate-alignment-classes($prefix){
+    $classes:(
+        start: flex-start,
+        end: flex-end,
+        center: center
+    );
+    @each $key, $value in $classes{
+        .#{$prefix}-#{$key}{
+            align-items: $value;
+        }
+    }
+}
+
+@mixin generate-justify-alignment-classes($prefix){
+    $classes: (
+        center: center,
+        start: flex-start,
+        end: flex-end,
+        between: space-between,
+        around: space-around,
+        evenly: space-evenly
+    );
+    @each $key, $value in $classes{
+        .#{$prefix}-#{$key}{
+            justify-content: $value;
+        }
+    }
+}
+
+@mixin generate-flex-direction-classes($prefix){
+    $classes:(
+        row: row,
+        col: column,
+        row-reverse: row-reverse,
+        col-reverse: column-reverse
+    );
+    @each $key, $value in $classes{
+        .#{$prefix}-#{$key}{
+            flex-direction: $value;
+        }
+    }
+}
+
+@mixin generate-flex-wrap-classes($prefix){
+    $classes: (
+        wrap: wrap,
+        nowrap: nowrap,
+        wrap-reverse: wrap-reverse
+    );
+    @each $key, $value in $classes{
+        .#{$prefix}-#{$key}{
+            flex-wrap: $value;
+        }
+    }
+}
+
+// Inclua mixins para gerar as classes css
+@include generate-display-classes("d");
+@include generate-alignment-classes("align");
+@include generate-justify-alignment-classes("justify");
+@include generate-flex-direction-classes("d-flex");
+@include generate-flex-wrap-classes("flex");

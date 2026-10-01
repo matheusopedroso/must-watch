@@ -1,0 +1,44 @@
+@mixin generate-flex-center-classes{
+    //centraliza tudo (h + v)
+    .flex-center{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    //centraliza apenas horizontalmente
+    .flex-center-x{
+        display: flex;
+        justify-content: center;
+    }
+
+    //centraliza apenas verticalmente
+    .flex-center-y{
+        display: flex;
+        align-items: center;
+    }
+}
+
+@mixin generate-grid-center-classes{
+     //centraliza tudo (h + v)
+     .grid-center{
+        display: grid;
+        place-content: center;
+    }
+
+    //centraliza apenas horizontalmente
+    .grid-center-x{
+        display: grid;
+        justify-content: center;
+    }
+
+    //centraliza apenas verticalmente
+    .grid-center-y{
+        display: grid;
+        align-items: center;
+    }   
+}
+
+@include generate-flex-center-classes();
+@include generate-grid-center-classes();
+

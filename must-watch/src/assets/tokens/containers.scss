@@ -1,0 +1,48 @@
+@use "sass:list";
+@use "mixins";
+
+@mixin generate-container-classes($prefix: ""){
+    $classes: (
+        container:(
+            width: min(mixins.rem(1200),calc(100vw - mixins.rem(40))),
+            margin-inline: auto
+        ),
+        md:(
+            width: min(mixins.rem(950),calc(100vw - mixins.rem(40))),
+            margin-inline: auto
+        ),
+        sm:(
+            width: min(mixins.rem(750),calc(100vw - mixins.rem(40))),
+            margin-inline: auto
+        ),
+        sx:(
+            width: min(mixins.rem(480),calc(100vw - mixins.rem(40))),
+            margin-inline: auto
+        ),        
+        fluid:(
+            width: 100%,
+            padding: 0 mixins.rem(70),
+            margin-inline: auto
+        ),
+        md-fluid:(
+            width: min(mixins.rem(950),100%),
+        ),
+        sm-fluid:(
+            width: min(mixins.rem(750),100%),
+        ),
+        full-fluid:(
+            width: min(100%,100%),
+        ),
+    );
+
+    @each $key, $value in $classes{
+        $class-name: if(sass($key == "container"): $key; else: #{$prefix}-#{$key});
+        .#{$class-name}{
+            @each $property, $property-value in $value {
+                #{$property}: $property-value;
+            }
+        }
+    }
+}
+
+@include generate-container-classes("container");

@@ -1,0 +1,52 @@
+// shades.scss
+@use "sass:color";
+@use "sass:math";
+@use "colors" as *;
+
+$shade-steps: (
+    900: -40%,
+    800: -30%,
+    700: -20%,
+    600: -10%,
+    400:  10%,
+    300:  20%,
+    200:  30%,
+    100:  40%,
+);
+
+// text e border: simples
+$shade-properties: (
+    "text":   color,
+    "border": border-color,
+);
+
+@each $prefix, $property in $shade-properties {
+    @each $color-name, $color-value in $color {
+        .#{$prefix}-#{$color-name} {
+            #{$property}: $color-value !important;
+        }
+
+        @each $shade, $delta in $shade-steps {
+            .#{$prefix}-#{$color-name}-#{$shade} {
+                #{$property}: color.adjust($color-value, $lightness: $delta) !important;
+            }
+        }
+    }
+}
+
+// bg: aplica cor do texto automaticamente
+@each $color-name, $color-value in $color {
+    .bg-#{$color-name} {
+        background-color: $color-value !important;
+        color: if(sass(luminance($color-value) > 0.5): #000; else: #fff) !important;
+    }
+
+    @each $shade, $delta in $shade-steps {
+        $adjusted: color.adjust($color-value, $lightness: $delta);
+
+        .bg-#{$color-name}-#{$shade} {
+            background-color: $adjusted !important;
+            color: if(sass(luminance($adjusted) > 0.5): #000; else: #fff) !important;
+        }
+    }
+}

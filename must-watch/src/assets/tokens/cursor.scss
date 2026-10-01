@@ -1,0 +1,31 @@
+@mixin generate-cursor-classes{
+    //Mapa de cursores comuns + variações úteis
+    $cursor-types: (
+        auto: auto,
+        default: default,
+        pointer: pointer,
+        text: text,
+        move: move,
+        grab: grab,
+        grabbing: grabbing,
+        zoom-in: zoom-in,
+        zoom-out: zoom-out,
+        not-allowed: not-allowed,
+        wait: wait,
+        help: help,
+        none: none
+    );
+
+    // Gera as classes .cursor-{tipo}
+    @each $key, $value in $cursor-types{
+        .cursor-#{key} {
+            cursor: $value;
+
+            &:hover{
+                cursor: $value;
+            }
+        }
+    }
+}
+
+@include generate-cursor-classes();

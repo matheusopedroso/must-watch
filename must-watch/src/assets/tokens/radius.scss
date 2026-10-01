@@ -1,0 +1,23 @@
+@use "mixins.scss";
+@use "sass:list";
+
+
+$Rsizes: ("sx", "default", "sm", "md", "lg", "lgg");
+$radius-steps: 8;
+
+// Generate Radius
+@mixin radius($classNamespace, $fromValue, $toValue) {
+  @for $i from $fromValue through $toValue {
+    $size: list.nth($Rsizes, $i);
+    $class: #{$classNamespace}-#{$size};
+    $local-base-value: $radius-steps * ($i - $fromValue + 1); // Adicionado +1 para evitar índice 0
+
+    .#{$class} {
+      border-radius: mixins.rem($local-base-value);
+    }
+  }
+  .radius-full{
+    border-radius: 50%;
+  }
+}
+@include radius(radius, 1, list.length($Rsizes)); // Equivalente a margin: auto;

@@ -1,0 +1,132 @@
+@use "sass:list";
+@use "sass:color";
+@use "mixins";
+@use "colors";
+
+
+@mixin generate-txt-color($prefix) {
+
+    @each $key, $value in colors.$color {
+        .#{$prefix}-#{$key} {
+            color: $value;
+            transition: all 0.3s ease-in-out;
+        }
+    }
+}
+
+@mixin generate-txt-hover-color($prefix){
+    @each $key, $value in colors.$color{
+        .#{$prefix}-#{$key}{
+            &:hover{
+                color: $value;
+            }
+        }
+    }
+}
+
+@mixin generate-txt-weight($prefix) {
+    $classes: (
+        default: normal,
+        bold: bold,
+        regular: 400,
+        light: 300,
+        medium:500,
+        bolder: 900
+    );
+
+    @each $key, $value in $classes {
+        .#{$prefix}-#{$key} {
+            font-weight: $value;
+        }
+    }
+}
+
+@mixin generate-txt-transformation($prefix) {
+    $classes: (
+        uppercase: uppercase,
+        lowercase: lowercase,
+        capitalize: capitalize
+    );
+
+    @each $key, $value in $classes {
+        .#{$prefix}-#{$key} {
+            text-transform: $value;
+        }
+    }
+}
+
+@mixin generate-txt-decoration($prefix) {
+    $classes: (
+        underline: underline,
+        line-through: line-through,
+        none: none,
+        overline: overline,
+        blink: blink,   
+        dashed: dashed, 
+        wavy: wavy
+    );
+
+    @each $key, $value in $classes {
+        .#{$prefix}-#{$key} {
+            text-decoration: $value;
+        }
+    }
+}
+
+@mixin generate-txt-style($prefix) {
+    $classes: (
+        italic: italic,
+        normal: normal,
+        oblique: oblique,
+
+    );
+
+    @each $key, $value in $classes {
+        .#{$prefix}-#{$key} {
+            font-style: $value;
+        }
+    }
+}
+
+
+@mixin generate-txt-align($prefix) {
+    $classes: (
+        center: center,
+        left: left,
+        right: right,
+        justify: justify
+
+    );
+
+    @each $key, $value in $classes {
+        .#{$prefix}-#{$key} {
+            text-align: $value;
+        }
+    }
+}
+
+@mixin generate-txt-modificators($prefix) {
+    $classes: (
+        reset: inherit
+    );
+
+    @each $key, $value in $classes {    
+        .#{$prefix}-#{$key} {
+            line-height: $value!important;
+        }
+    }
+}
+.txt-color-base{
+    color: var(--text);
+}
+.txt-color-complementar{
+    color: var(--textComplementar);
+}
+@include generate-txt-color("txt-color");
+@include generate-txt-hover-color("txt-hover-color");
+@include generate-txt-weight("txt-weight");
+@include generate-txt-transformation("txt-transform");
+@include generate-txt-decoration("txt-decoration");
+@include generate-txt-style("txt-style");
+@include generate-txt-align('txt-align');
+@include generate-txt-modificators("txt-line-h");

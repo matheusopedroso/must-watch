@@ -1,7 +1,5 @@
 
 @use "sass:map";
-@use "sass:meta";
-@use "sass:math";
 
 // 640px, 1024px, 1400px
 $breakpoints-up: (
@@ -51,22 +49,7 @@ $breakpoints-down: (
 }
 
 @function rem($value) {
-    @if $value == auto or $value == null {
-        @return $value;
-    }
-
-    @if $value == 0 {
-        @return 0;
-    }
-
-    @if meta.type-of($value) != "number" {
-        @return $value;
-    }
-
-    @if math.is-unitless($value) {
-        @return math.div($value, 16) * 1rem;
-    }
-
-    @return math.div($value, 16) * 1rem;
+  $remValue: calc($value / 16) + rem;
+  @return $remValue;
 }
 
