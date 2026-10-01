@@ -577,12 +577,12 @@ font-size: 24px;
 .continuar-trilho {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 24px) / 3);
-gap: 16px;
+  grid-auto-columns: calc((100% - 32px) / 3);
+  gap: 16px;
   overflow-x: auto;
   scrollbar-width: none;
   scroll-snap-type: x proximity;
-padding: 0 0 4px;
+  padding: 0 0 4px;
 }
 
 .continuar-trilho::-webkit-scrollbar { display: none; }
