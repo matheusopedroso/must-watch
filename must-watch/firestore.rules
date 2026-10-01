@@ -124,6 +124,11 @@ service cloud.firestore {
       allow write: if isAdmin() && request.resource.data.get('pessoas', {}) is map;
     }
 
+    // Auditoria da automação de dublagens: só o admin lê e grava.
+    match /auditoriaDublagens/{id} {
+      allow read, write: if isAdmin();
+    }
+
     // Cache das notas do OMDb: só a Cloud Function notasOmdb lê e grava.
     match /notas/{imdbId} {
       allow read, write: if false;

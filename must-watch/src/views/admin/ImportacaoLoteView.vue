@@ -13,6 +13,7 @@ import { listarPaginasDaCategoria, urlDaPagina } from '@/services/dublagemWiki'
 import { paginasJaImportadasFirebase } from '@/services/firebase'
 import { importarPaginaDaWiki } from '@/services/importacaoEmLote'
 import { useUiStore } from '@/stores/ui'
+import { idAuditoriaPagina, registrarProblemaDublagem, resolverProblemaDublagem } from '@/services/auditoriaDublagens'
 
 const ui = useUiStore()
 
@@ -108,7 +109,27 @@ const ROTULOS = {
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
 
+// motivo da auditoria para cada resultado da importação (os demais não são problema)
+const MOTIVO_AUDITORIA = { erro: 'erro', 'sem-tabela': 'sem-tabela', 'sem-correspondencia': 'sem-correspondencia' }
+
 function anotar(pagina, resultado) {
+  // auditoria: guarda o problema (todas as páginas, em qualquer navegador) ou limpa se deu certo
+  const motivo = MOTIVO_AUDITORIA[resultado.status]
+  if (motivo) {
+    registrarProblemaDublagem({
+      id: idAuditoriaPagina(pagina),
+      motivo,
+      origem: 'lote',
+      titulo: resultado.titulo || null,
+      chave: resultado.chave || null,
+      pagina,
+      url: urlDaPagina(pagina),
+      mensagem: resultado.mensagem || null,
+    })
+  } else {
+    resolverProblemaDublagem({ chave: resultado.chave, pagina })
+  }
+
   registro.value = [{ pagina, ...resultado, em: Date.now() }, ...registro.value].slice(0, 100)
   vistas.value = { ...vistas.value, [pagina]: { status: resultado.status, em: Date.now() } }
   const t = estado.value.totais

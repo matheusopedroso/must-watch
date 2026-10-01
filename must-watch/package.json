@@ -9,8 +9,8 @@
     "preview": "vite preview",
     "test": "node --import ./tests/registrar.mjs --test \"tests/**/*.test.mjs\"",
     "deploy:teste": "npm test && npm run build && firebase hosting:channel:deploy teste --only mustwatch",
-    "deploy": "npm test && npm run build && firebase deploy --only hosting:mustwatch,firestore:rules",
-    "deploy:regras": "firebase deploy --only firestore:rules",
+    "deploy": "npm test && npm run build && firebase deploy --only hosting:mustwatch,firestore:rules,firestore:indexes",
+    "deploy:regras": "firebase deploy --only firestore:rules,firestore:indexes",
     "deploy:functions": "firebase deploy --only functions"
   },
   "dependencies": {

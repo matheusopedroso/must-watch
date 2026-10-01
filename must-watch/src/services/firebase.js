@@ -70,3 +70,11 @@ export {
   alterarAtivoConviteFirebase,
   resgatarConviteFirebase,
 } from './firebase/convites.js'
+export {
+  idAuditoriaObra,
+  idAuditoriaPagina,
+  registrarProblemaDublagemFirebase,
+  resolverProblemasDublagemFirebase,
+  listarProblemasDublagemFirebase,
+  contarProblemasDublagemFirebase,
+} from './firebase/auditoria.js'

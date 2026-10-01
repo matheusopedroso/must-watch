@@ -30,6 +30,7 @@ import { idDaPessoa } from '@/utils/pessoaLocal'
 import { useEstudiosStore } from '@/stores/estudios'
 import { encontrarPaginaAutomatica, estudiosUsados, listaFinal } from '@/services/importarDublagem'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
+import { idAuditoriaObra, registrarProblemaDublagem, resolverProblemaDublagem } from '@/services/auditoriaDublagens'
 
 const route = useRoute()
 const router = useRouter()
@@ -577,6 +578,18 @@ async function importarAutomaticamente(obra) {
     const seguras = achado ? achado.resultado.linhas.filter((l) => l.situacao === 'novo') : []
     if (!seguras.length) {
       await dublagens.marcarTentativa(c, 'sem-pagina', achado?.pagina?.url || null)
+      // auditoria: sem página na wiki, ou página achada sem nenhum ator do elenco reconhecido
+      if (!achado || !dublagens.temDublagem(c)) {
+        registrarProblemaDublagem({
+          id: idAuditoriaObra(c),
+          motivo: achado ? 'sem-correspondencia' : 'sem-pagina',
+          origem: 'automatica',
+          titulo: obra.titulo,
+          chave: c,
+          pagina: achado?.pagina?.titulo || null,
+          url: achado?.pagina?.url || null,
+        })
+      }
       if (midia.value?.chave === c) {
         ui.avisar(achado ? 'Dublagem da wiki já estava cadastrada' : 'Nenhuma dublagem encontrada na wiki para este título')
       }
@@ -594,12 +607,17 @@ async function importarAutomaticamente(obra) {
       { fonte: achado.pagina, autoImport: { status: 'importado', pagina: achado.pagina.url } },
     )
     if (!ok) throw new Error('gravação recusada')
+    resolverProblemaDublagem({ chave: c, pagina: achado.pagina.titulo })
     if (midia.value?.chave === c) {
       ui.avisar(`Dublagem importada automaticamente: ${seguras.length} ${seguras.length === 1 ? 'ator' : 'atores'} ✓`)
     }
   } catch (erro) {
     console.warn('[Must Watch] Importação automática da dublagem falhou:', erro?.message || erro, erro)
     await dublagens.marcarTentativa(c, 'erro')
+    registrarProblemaDublagem({
+      id: idAuditoriaObra(c), motivo: 'erro', origem: 'automatica', titulo: obra.titulo, chave: c,
+      mensagem: erro?.message || String(erro),
+    })
     if (midia.value?.chave === c) ui.avisar('Não foi possível buscar a dublagem na wiki agora')
   } finally {
     if (importandoAuto.value === c) importandoAuto.value = null
