@@ -987,7 +987,7 @@ async function abrirEpisodios(obra) {
 
         <button
           v-if="vozAberta.id"
-          class="btn btn-contorno-claro voz-modal-perfil"
+          class="btn medium radius-md primary voz-modal-perfil full-width"
           type="button"
           @click="abrirPessoa(vozAberta.id)"
         >Ver página de {{ vozAberta.nome }}</button>
@@ -1034,7 +1034,7 @@ async function abrirEpisodios(obra) {
           </button>
         </div>
 
-        <button class="btn btn-contorno-claro voz-modal-perfil" type="button" @click="abrirObraDoTitulo(tituloAberto)">
+        <button class="btn medium radius-md primary voz-modal-perfil full-width" type="button" @click="abrirObraDoTitulo(tituloAberto)">
           Ver {{ tituloAberto.tipo === 'serie' ? 'a série' : 'o filme' }}
         </button>
       </template>
