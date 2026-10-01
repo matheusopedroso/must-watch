@@ -384,7 +384,7 @@ watch(
           <p v-else class="vazio">Elenco desta categoria não disponível.</p>
 
           <div v-if="podeCarregarMais" class="carregar-mais-wrap">
-            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="carregarMais">
+            <button class="btn carregar-mais primary-line" type="button" @click="carregarMais">
               Carregar mais{{ quantidadeRestante ? ` (${quantidadeRestante})` : '' }}
             </button>
           </div>

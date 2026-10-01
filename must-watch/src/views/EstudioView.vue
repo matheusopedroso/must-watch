@@ -451,7 +451,7 @@ watch(
           </p>
 
           <div v-if="listaTitulos.restantes.value > 0" class="carregar-mais-wrap">
-            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaTitulos.carregarMais()">
+            <button class="btn carregar-mais primary-line" type="button" @click="listaTitulos.carregarMais()">
               Carregar mais ({{ listaTitulos.restantes.value }})
             </button>
           </div>

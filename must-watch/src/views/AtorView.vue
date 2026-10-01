@@ -891,7 +891,7 @@ async function abrirEpisodios(obra) {
           <p v-else class="vazio">Nenhum título encontrado{{ listaCreditos.busca.value ? ' para essa busca' : ' para este filtro' }}.</p>
 
           <div v-if="listaCreditos.restantes.value > 0" class="carregar-mais-wrap">
-            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaCreditos.carregarMais()">
+            <button class="btn carregar-mais primary-line" type="button" @click="listaCreditos.carregarMais()">
               Carregar mais ({{ listaCreditos.restantes.value }})
             </button>
           </div>
