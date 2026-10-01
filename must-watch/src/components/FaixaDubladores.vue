@@ -64,7 +64,7 @@ watch(rostos, (lista) => {
       </span>
     </span>
     <span class="textos">
-      <strong>Conheça os dubladores desta obra</strong>
+      <strong>Conheça os dubladores</strong>
       <small>{{ detalhe }}</small>
     </span>
     <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>

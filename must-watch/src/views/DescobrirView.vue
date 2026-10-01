@@ -215,9 +215,9 @@ const timeline = computed(() => dias.value
 
 <style scoped>
 .descobrir { width: min(1180px, calc(100% - 32px)); margin: 0 auto 48px; }
-.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px; }
 .explica { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
-.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top:24px; }
 .chip {
   padding: 8px 16px; border-radius: 999px; cursor: pointer;
   border: 1px solid rgba(244, 237, 224, 0.14); background: none; color: var(--muted);

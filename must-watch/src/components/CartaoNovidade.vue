@@ -68,7 +68,7 @@ const nomeProvedor = (x) => analisarProvedor(x.nome).nome
 // séries: o episódio que saiu ("T1 · E5"); estreia: "Estreia · T1 · E1"
 const selo = computed(() => {
   const ep = props.midia.episodio
-  if (!ep) return props.midia.novidade
+  if (!ep) return props.midia.novidade === 'Episódio novo' ? 'Novo' : props.midia.novidade
   return props.midia.novidade === 'Estreia' ? `Estreia · ${ep}` : ep
 })
 </script>

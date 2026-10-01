@@ -72,8 +72,8 @@ const rotulo = computed(() =>
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  height: 44px;
+  min-width: 32px;
+  height: 32px;
 padding: 0 8px;
   border-radius: 999px;
   border: 1px solid rgba(244, 237, 224, 0.12);
@@ -91,8 +91,8 @@ padding: 0 8px;
   background: rgba(232, 184, 75, 0.08);
 }
 svg {
-  width: 19px;
-  height: 19px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -106,16 +106,23 @@ svg {
 }
 .pilha img {
   position: relative;
-  width: 26px;
-  height: 26px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   object-fit: cover;
   background: var(--ink-2);
   box-shadow: 0 0 0 2px var(--ink);
 }
 .pilha img + img {
-margin-left: -8px;
+margin-left: -4px;
 }
+/* no celular, mostra só os 2 primeiros logos para não estourar o layout */
+@media (max-width: 600px) {
+  .pilha img:nth-child(n + 3) {
+    display: none;
+  }
+}
+
 /* selo com o total, por cima do botão */
 .total {
   position: absolute;

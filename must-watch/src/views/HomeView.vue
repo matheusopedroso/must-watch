@@ -275,7 +275,7 @@ gap: 8px;
   display: inline-flex;
   align-items: center;
 gap: 8px;
-  min-height: 44px;
+  min-height: 32px;
 padding: 0 16px;
   border: 1px solid rgba(244, 237, 224, 0.12);
   border-radius: 999px;
