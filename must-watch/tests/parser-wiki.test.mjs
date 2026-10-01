@@ -84,3 +84,35 @@ test('O Estranho Mundo de Jack: "(canções)" vira observação do dublador', ()
   const r = interpretarWikitexto(pagina('o-estranho-mundo-de-jack'))
   assert.deepEqual(comNota(r, 'Sally'), ['Marli Bortoletto', 'Sylvia Salustti', 'Elisa Villon [canções]', 'Nanná Tribuzy [canções]'])
 })
+
+// "Nome [T1,2] {observação}" de cada dublador, para comparar o formato Dublanet de uma vez
+const detalhado = (resultado, personagem) => {
+  const linha = resultado.linhas.find((l) => l.personagem === personagem)
+  assert.ok(linha, `personagem "${personagem}" não encontrado`)
+  return linha.dubladores.map((d) => `${d.nome}${d.temporadas.length ? ` [T${d.temporadas.join(',')}]` : ''}${d.observacao ? ` {${d.observacao}}` : ''}`)
+}
+
+test('Heroes (formato Migração Dublanet, texto corrido)', () => {
+  const r = interpretarWikitexto(pagina('heroes-dublanet'))
+  assert.deepEqual(r.estudios, ['Audio Corp'])
+  assert.equal(r.ficha.direcao, 'Angela Bonatti')
+  assert.equal(r.ficha.traducao, 'George Ribeiro')
+  // elenco principal: sem temporada = todas; "(1)" e "(2-4)" = temporadas
+  assert.deepEqual(detalhado(r, 'Hiro Nakamura'), ['Gustavo Nader'])
+  assert.deepEqual(detalhado(r, 'D.L. Hawkins'), ['Eduardo Dascar [T1]'])
+  assert.deepEqual(detalhado(r, 'Gabriel Grey / Sylar'), ['Gutemberg Barros [T2,3,4]'])
+  // estúdio único vale para todo mundo
+  assert.ok(r.linhas.every((l) => l.dubladores.every((d) => d.estudio === 'Audio Corp')))
+  // seção "Participações 1ª Temporada" e duas vozes
+  assert.deepEqual(detalhado(r, 'Hank'), ['Oscar Henriques [T1] {1ª voz}', 'Ádel Mercadante [T1] {2ª voz}'])
+  // "?" (desconhecido) fica de fora
+  assert.deepEqual(detalhado(r, 'Hana Gitelman'), ['Angela Bonatti [T1] {2ª voz}'])
+  // episódios viram temporada + observação
+  assert.deepEqual(detalhado(r, 'Diretor da escola'), ['Isaac Schneider [T1] {episódios 1.01 e 1.02}'])
+  assert.deepEqual(detalhado(r, 'Líder de campanha'), ['Ricardo Telles [T1] {episódios 1.04, 1.05}', 'Leonel Abrantes [T1] {episódio 1.18}'])
+  // mesmo ator em duas temporadas: junta as temporadas
+  assert.deepEqual(detalhado(r, 'Lyle Bennet'), ['Charles Emmanuel [T1,2]'])
+  // "Outras Vozes" viram vozes adicionais (sem o "entre outros")
+  assert.ok(r.adicionais.includes('Carlos Gesteira') && r.adicionais.includes('Philippe Maia'))
+  assert.ok(!r.adicionais.some((n) => /entre outros/i.test(n)))
+})
