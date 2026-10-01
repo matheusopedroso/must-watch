@@ -5,11 +5,9 @@ import { ref, computed, watch } from 'vue'
 const props = defineProps({
   navegacaoOculta: { type: Boolean, default: false },
 })
-import { useHistoricoStore } from '@/stores/historico'
 import { useContaStore } from '@/stores/conta'
 
 const route = useRoute()
-const historico = useHistoricoStore()
 const conta = useContaStore()
 
 const fotoFalhou = ref(false)
@@ -19,12 +17,11 @@ const inicial = computed(() => (conta.usuario?.nome || conta.usuario?.email || '
 const abas = [
   { para: '/', rotulo: 'Início', icone: 'inicio' },
   { para: '/busca', rotulo: 'Buscar', icone: 'busca' },
-  { para: '/assistidos', rotulo: 'Assistidos', icone: 'assistidos' },
   { para: '/listas', rotulo: 'Listas', icone: 'listas' },
 ]
 
 // Atalho do painel de administração: só para admin e só na barra do PC
-// (a barra do celular fica com as 4 abas; lá o painel continua em Ajustes)
+// (a barra do celular fica com as abas principais; lá o painel continua em Ajustes)
 const abasPc = computed(() => (conta.usuario?.admin
   ? [...abas, { para: '/admin', rotulo: 'Admin', icone: 'admin' }]
   : abas))
@@ -54,10 +51,6 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </template>
-          <template v-else-if="aba.icone === 'assistidos'">
-            <path d="M12 8v4l3 2" />
-            <circle cx="12" cy="12" r="9" />
-          </template>
           <template v-else-if="aba.icone === 'admin'">
             <path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z" />
           </template>
@@ -66,7 +59,6 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
           </template>
         </svg>
         <span>{{ aba.rotulo }}</span>
-        <b v-if="aba.icone === 'assistidos' && historico.total">{{ historico.total }}</b>
       </RouterLink>
     </nav>
 
@@ -98,16 +90,11 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />
         </template>
-        <template v-else-if="aba.icone === 'assistidos'">
-          <path d="M12 8v4l3 2" />
-          <circle cx="12" cy="12" r="9" />
-        </template>
         <template v-else>
           <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />
         </template>
       </svg>
       <span>{{ aba.rotulo }}</span>
-      <b v-if="aba.icone === 'assistidos' && historico.total">{{ historico.total }}</b>
     </RouterLink>
   </nav>
 </template>

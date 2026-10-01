@@ -1,11 +1,14 @@
 <script setup>
+/*
+ * Aba "Assistidos" da tela de Listas: estatísticas, filtro e histórico do que foi visto.
+ * (Antes era a tela /assistidos; o endereço antigo redireciona para cá.)
+ */
 import { ref, computed, watch } from 'vue'
 import { RouterLink } from 'vue-router'
-import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import ItemMidia from '@/components/ItemMidia.vue'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
-import { plural, tempoRelativo } from '@/utils/midia'
+import { tempoRelativo } from '@/utils/midia'
 
 const historico = useHistoricoStore()
 const ui = useUiStore()
@@ -49,11 +52,6 @@ const vazioDoFiltro = computed(() => {
     texto: 'Abra um filme ou série e marque como assistido para ele aparecer nesta lista.',
   }
 })
-const subtitulo = computed(() => {
-  if (!historico.total) return 'nada ainda'
-  const pelaApp = historico.itens.filter((i) => i.visto === 'hoje').length
-  return plural(historico.total, 'título', 'títulos') + (pelaApp ? ` · ${pelaApp} pelo app` : '')
-})
 
 const estatisticas = computed(() => [
   {
@@ -77,8 +75,6 @@ function remover(item) {
 </script>
 
 <template>
-  <CabecalhoTela titulo="Assistidos" :subtitulo="subtitulo" />
-
   <template v-if="historico.total">
     <div class="estatisticas">
       <div v-for="e in estatisticas" :key="e.rotulo" class="estatistica">

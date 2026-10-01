@@ -1,140 +1,70 @@
 <script setup>
+/*
+ * Listas: duas abas — "Listas" (Quero ver + listas criadas) e "Assistidos"
+ * (histórico). A aba fica na URL (?aba=assistidos), então voltar para a tela
+ * reabre a mesma aba, e o endereço antigo /assistidos cai direto nela.
+ */
 import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
-import CapaLista from '@/components/CapaLista.vue'
+import ConteudoListas from '@/components/ConteudoListas.vue'
+import ConteudoAssistidos from '@/components/ConteudoAssistidos.vue'
+import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
+import { useHistoricoStore } from '@/stores/historico'
 import { useListasStore } from '@/stores/listas'
-import { useUiStore } from '@/stores/ui'
 import { plural } from '@/utils/midia'
 
 const listas = useListasStore()
-const ui = useUiStore()
+const historico = useHistoricoStore()
+const aba = useAbaNaUrl({ validas: ['listas', 'assistidos'], padrao: 'listas' })
 
-/* "Quero ver" sempre primeiro, depois as listas criadas (mais novas antes) */
-const cartoes = computed(() => [
-  { id: 'quero-ver', nome: 'Quero ver', itens: listas.queroVer, queroVer: true },
-  ...listas.listas.map((l) => ({ id: l.id, nome: l.nome, itens: l.itens })),
+const totalListas = computed(() => listas.listas.length + 1) // + "Quero ver"
+const ABAS = computed(() => [
+  { id: 'listas', rotulo: 'Listas', total: totalListas.value },
+  { id: 'assistidos', rotulo: 'Assistidos', total: historico.total },
 ])
+
+const subtitulo = computed(() => {
+  if (aba.value === 'listas') return plural(totalListas.value, 'lista', 'listas')
+  if (!historico.total) return 'nada ainda'
+  const pelaApp = historico.itens.filter((i) => i.visto === 'hoje').length
+  return plural(historico.total, 'título', 'títulos') + (pelaApp ? ` · ${pelaApp} pelo app` : '')
+})
 </script>
 
 <template>
-  <CabecalhoTela titulo="Listas" :subtitulo="plural(cartoes.length, 'lista', 'listas')" />
+  <CabecalhoTela titulo="Listas" :subtitulo="subtitulo" />
 
-  <div class="acoes">
-    <button class="nova" @click="ui.abrirSalvar()">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-      Nova lista
+  <nav class="abas" role="tablist" aria-label="Listas e assistidos">
+    <button
+      v-for="a in ABAS"
+      :key="a.id"
+      class="aba"
+      :class="{ ativa: aba === a.id }"
+      type="button"
+      role="tab"
+      :aria-selected="aba === a.id"
+      @click="aba = a.id"
+    >
+      {{ a.rotulo }} <span>{{ a.total }}</span>
     </button>
-  </div>
+  </nav>
 
-  <div class="grade">
-    <RouterLink v-for="c in cartoes" :key="c.id" :to="`/listas/${c.id}`" class="cartao">
-      <CapaLista :itens="c.itens" :quero-ver="c.queroVer" />
-      <h3>
-        {{ c.nome }}
-        <span v-if="c.queroVer" class="pino">❤</span>
-      </h3>
-      <p>{{ plural(c.itens.length, 'título', 'títulos') }}</p>
-    </RouterLink>
-
-    <div v-if="!listas.listas.length" class="dica">
-      <p>
-        Crie listas como <b>“Maratona de terror”</b> ou <b>“Ver com a família”</b>. Depois, toque no
-        ícone de marcador em qualquer filme ou série para salvar nela.
-      </p>
-    </div>
-  </div>
+  <ConteudoListas v-if="aba === 'listas'" />
+  <ConteudoAssistidos v-else />
 </template>
 
 <style scoped>
-.acoes {
-  display: flex;
-  justify-content: center;
-margin: -4px 0 24px;
+.abas {
+  display: flex; justify-content: center; gap: 8px;
+  width: min(1180px, calc(100% - 32px)); margin: 0 auto 20px;
 }
-.nova {
-  display: inline-flex;
-  align-items: center;
-gap: 8px;
-  background: var(--gold);
-  border: 0;
-  color: #231803;
-  font-family: var(--ui);
-font-size: 12px;
-  font-weight: 700;
-padding: 8px 16px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: transform 0.15s;
+.aba {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(244, 237, 224, 0.12); background: rgba(244, 237, 224, 0.03); color: var(--muted);
+  font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
 }
-.nova:hover {
-  transform: translateY(-2px);
-}
-.nova svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-.grade {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-gap: 16px 16px;
-padding: 0 16px;
-  max-width: 720px;
-margin: 0 auto;
-}
-@media (min-width: 720px) {
-  .grade {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.cartao {
-  color: var(--cream);
-  text-decoration: none;
-  animation: subir 0.35s ease both;
-}
-.cartao:hover :deep(.capa) {
-  transform: translateY(-3px);
-}
-h3 {
-  font-family: var(--display);
-  font-weight: 700;
-font-size: 16px;
-  line-height: 1.2;
-margin: 8px 4px 4px;
-  overflow-wrap: anywhere;
-}
-.pino {
-  color: var(--gold);
-  font-size: 12px;
-}
-p {
-font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-margin: 0 4px;
-}
-.dica {
-  grid-column: 1 / -1;
-  background: rgba(244, 237, 224, 0.03);
-  border: 1px dashed rgba(244, 237, 224, 0.14);
-border-radius: 16px;
-padding: 16px 16px;
-}
-.dica p {
-font-size: 12px;
-  letter-spacing: 0;
-  text-transform: none;
-  line-height: 1.65;
-  text-align: center;
-margin: 0;
-}
-.dica b {
-  color: var(--cream);
-  font-weight: 600;
-}
+.aba span { color: inherit; opacity: 0.7; font-weight: 700; }
+.aba:hover { color: var(--cream); }
+.aba.ativa { color: #231803; border-color: var(--gold); background: var(--gold); }
+.aba.ativa span { opacity: 0.75; }
 </style>
