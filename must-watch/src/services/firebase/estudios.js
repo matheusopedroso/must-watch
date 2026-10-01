@@ -1,4 +1,5 @@
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
+import { idLocalDe } from '@/utils/pessoaLocal'
 
 /*
  * Firebase — estúdios de dublagem (estudios/{slug}).
@@ -31,6 +32,35 @@ export function limparNomeEstudio(nome) {
   return limpo
 }
 
+/*
+ * Cadastro do estúdio: estudios/{slug}
+ *   { nome, descricao?, fundacao?, encerramento?, localizacao?, fundadores?,
+ *     situacao? ('ativo' | 'encerrado'), logo? (link), site?, fonte? { titulo, url },
+ *     desativado?, atualizadoEm }
+ * Os campos de texto ficam vazios quando não há dado.
+ */
+const CAMPOS_ESTUDIO = { descricao: 5000, fundacao: 80, encerramento: 80, localizacao: 160, fundadores: 300, logo: 500, site: 300 }
+
+function lerCadastroEstudio(id, dados) {
+  const saida = { id, nome: limparNomeEstudio(dados?.nome) || id, desativado: dados?.desativado === true }
+  for (const campo of Object.keys(CAMPOS_ESTUDIO)) saida[campo] = String(dados?.[campo] || '')
+  saida.situacao = dados?.situacao === 'encerrado' ? 'encerrado' : 'ativo'
+  saida.fonte = dados?.fonte?.url ? { titulo: String(dados.fonte.titulo || ''), url: String(dados.fonte.url) } : null
+  return saida
+}
+
+function limparDadosEstudio(dados) {
+  const saida = {}
+  for (const [campo, limite] of Object.entries(CAMPOS_ESTUDIO)) {
+    saida[campo] = String(dados?.[campo] || '').trim().slice(0, limite)
+  }
+  saida.situacao = dados?.situacao === 'encerrado' ? 'encerrado' : 'ativo'
+  saida.fonte = dados?.fonte?.url
+    ? { titulo: String(dados.fonte.titulo || '').slice(0, 300), url: String(dados.fonte.url).slice(0, 500) }
+    : null
+  return saida
+}
+
 export async function carregarEstudiosFirebase() {
   if (!firebaseConfigurado) return []
 
@@ -42,12 +72,263 @@ export async function carregarEstudiosFirebase() {
   // nomes com lixo de importação viram o nome certo; duplicados pelo slug somem
   const porId = new Map()
   for (const item of snapshot.docs) {
-    const nome = limparNomeEstudio(item.data()?.nome)
+    const dados = item.data() || {}
+    const nome = limparNomeEstudio(dados.nome)
     const id = slugEstudio(nome)
-    if (id && !porId.has(id)) porId.set(id, { id, nome })
+    if (!id) continue
+    const entrada = { id, nome, desativado: dados.desativado === true }
+    const anterior = porId.get(id)
+    if (!anterior || (anterior.desativado && !entrada.desativado)) porId.set(id, entrada)
   }
-  return [...porId.values()]
+  return [...porId.values()].filter((e) => !e.desativado)
 }
+
+
+
+/*
+ * Página do estúdio, numa leitura só do índice de dubladores:
+ *   { nome, estudo (cadastro), obras: [...], dubladores: [{ id|local, nome, obras: [chave] }], desativado }
+ */
+export async function carregarObrasDoEstudioFirebase(estudio) {
+  const vazio = () => ({ nome: limparNomeEstudio(estudio), estudo: null, obras: [], dubladores: [], desativado: false })
+  if (!firebaseConfigurado || !estudio) return vazio()
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return vazio()
+
+  const { collection, getDocs, doc, getDoc } = contexto.firestore
+  const nomeBase = limparNomeEstudio(estudio)
+  const alvo = slugEstudio(nomeBase || estudio)
+  if (!alvo) return { ...vazio(), nome: null }
+
+  let cadastro = null
+  try {
+    const studioSnap = await getDoc(doc(contexto.db, 'estudios', alvo))
+    if (studioSnap.exists()) cadastro = studioSnap.data() || null
+  } catch {
+    // a leitura do cadastro é apenas complementar; os trabalhos continuam sendo buscados
+  }
+
+  const nomeAlvo = limparNomeEstudio(cadastro?.nome) || nomeBase || estudio
+  const alvoFinal = slugEstudio(nomeAlvo)
+  const obras = new Map()
+  const dubladores = new Map() // id do índice -> { id|local, nome, obras: Set }
+  let nomeEncontrado = nomeAlvo
+
+  // papel: { atorNome, personagem } — quem ele dublou naquele título
+  const noDublador = (idIndice, nome, chave, { foto = null, papel = null } = {}) => {
+    if (!idIndice || !nome || !chave) return
+    let d = dubladores.get(idIndice)
+    if (!d) {
+      const numero = Number(idIndice)
+      d = Number.isInteger(numero) && numero > 0 ? { id: numero } : { local: String(idIndice) }
+      d.nome = String(nome)
+      d.foto = null
+      d.obras = new Set()
+      d.papeis = {}
+      dubladores.set(idIndice, d)
+    }
+    if (!d.foto && foto) d.foto = String(foto)
+    d.obras.add(chave)
+    if (papel?.atorNome || papel?.personagem) {
+      const lista = d.papeis[chave] || (d.papeis[chave] = [])
+      if (!lista.some((p) => p.atorNome === papel.atorNome && p.personagem === papel.personagem)) {
+        lista.push({ atorNome: papel.atorNome || null, personagem: papel.personagem || null })
+      }
+    }
+  }
+
+  // O índice reverso de dubladores já guarda chave, título, pôster, ano e estúdio.
+  // Ele é a fonte principal da tela: evita depender de documentos antigos de
+  // dublagens que não tinham os metadados da obra no nível superior.
+  const indice = await getDocs(collection(contexto.db, 'dubladores'))
+  for (const item of indice.docs) {
+    const dados = item.data() || {}
+    const entradas = dados.obras && typeof dados.obras === 'object' ? Object.values(dados.obras) : []
+    for (const obra of entradas) {
+      const nome = limparNomeEstudio(obra?.estudio)
+      if (!nome || slugEstudio(nome) !== alvoFinal) continue
+      const chave = String(obra.chave || '')
+      if (!chave) continue
+
+      const tipo = obra.tipo === 'serie' ? 'serie' : obra.tipo === 'filme' ? 'filme' : null
+      if (!tipo) continue
+      const id = Number.isInteger(Number(obra.id)) && Number(obra.id) > 0 ? Number(obra.id) : null
+      if (!id) continue
+
+      noDublador(item.id, dados.nome, chave, { foto: obra.dubladorFoto, papel: { atorNome: obra.atorNome, personagem: obra.personagem } })
+      const atual = obras.get(chave)
+      if (!atual) {
+        obras.set(chave, {
+          chave,
+          tipo,
+          id,
+          titulo: String(obra.titulo || '').trim() || null,
+          poster: obra.poster || null,
+          ano: obra.ano ? String(obra.ano) : null,
+          totalDubladores: 1,
+        })
+      } else {
+        if (!atual.titulo && obra.titulo) atual.titulo = String(obra.titulo).trim()
+        if (!atual.poster && obra.poster) atual.poster = obra.poster
+        if (!atual.ano && obra.ano) atual.ano = String(obra.ano)
+        atual.totalDubladores++
+      }
+      nomeEncontrado = nome
+    }
+  }
+
+  // Compatibilidade com registros antigos que ainda não possuem índice reverso.
+  // Só entra quando a chave ainda não foi encontrada acima.
+  if (!obras.size) {
+    const snapshot = await getDocs(collection(contexto.db, 'dublagens'))
+    for (const item of snapshot.docs) {
+      const dados = item.data() || {}
+      const atores = dados.atores && typeof dados.atores === 'object' ? dados.atores : {}
+      let pertence = false
+      let totalDubladores = 0
+      for (const valor of Object.values(atores)) {
+        const lista = Array.isArray(valor?.lista) ? valor.lista : []
+        for (const d of lista) {
+          const nome = limparNomeEstudio(d?.estudio)
+          if (nome && slugEstudio(nome) === alvoFinal) {
+            pertence = true
+            totalDubladores++
+            nomeEncontrado = nome
+            noDublador(d.id || d.local || idLocalDe(d.nome), d.nome, String(dados.chave || item.id || ''), { foto: d.foto })
+          }
+        }
+      }
+      if (!pertence) continue
+      const chave = String(dados.chave || item.id || '')
+      const tipo = dados.tipo === 'serie' ? 'serie' : dados.tipo === 'filme' ? 'filme' : null
+      const id = Number.isInteger(Number(dados.id)) && Number(dados.id) > 0 ? Number(dados.id) : null
+      if (!chave || !tipo || !id) continue
+      obras.set(chave, {
+        chave,
+        tipo,
+        id,
+        titulo: String(dados.titulo || '').trim() || null,
+        poster: dados.poster || null,
+        ano: dados.ano ? String(dados.ano) : null,
+        totalDubladores,
+      })
+    }
+  }
+
+  const lista = [...obras.values()]
+    .filter((o) => o.titulo)
+    .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')) || a.titulo.localeCompare(b.titulo, 'pt-BR'))
+
+  const titulosValidos = new Set(lista.map((o) => o.chave))
+  const listaDubladores = [...dubladores.values()]
+    .map((d) => ({ ...d, obras: [...d.obras].filter((c) => titulosValidos.has(c)) }))  // papeis segue junto (chave -> [...])
+    .filter((d) => d.obras.length)
+    .sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
+
+  const nome = limparNomeEstudio(nomeEncontrado) || nomeAlvo || null
+  return {
+    nome,
+    estudo: lerCadastroEstudio(alvoFinal, { ...(cadastro || {}), nome: cadastro?.nome || nome }),
+    obras: lista,
+    dubladores: listaDubladores,
+    desativado: cadastro?.desativado === true,
+  }
+}
+
+export async function definirEstudioDesativadoFirebase(id, nome, desativado) {
+  if (!firebaseConfigurado || !id) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, setDoc } = contexto.firestore
+  await setDoc(doc(contexto.db, 'estudios', String(id)), {
+    nome: limparNomeEstudio(nome) || String(nome || id).slice(0, 120),
+    desativado: Boolean(desativado),
+    atualizadoEm: Date.now(),
+  }, { merge: true })
+  return true
+}
+
+export async function renomearEstudioFirebase(idAtual, nomeAtual, novoNome) {
+  if (!firebaseConfigurado || !idAtual || !novoNome) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+
+  const { collection, getDocs, doc, setDoc, writeBatch } = contexto.firestore
+  const nomeAnterior = limparNomeEstudio(nomeAtual)
+  const nomeNovo = limparNomeEstudio(novoNome)
+  const novoId = slugEstudio(nomeNovo)
+  if (!nomeAnterior || !nomeNovo || !novoId) return null
+  if (novoId === String(idAtual)) {
+    await setDoc(doc(contexto.db, 'estudios', novoId), { nome: nomeNovo, atualizadoEm: Date.now() }, { merge: true })
+    return { id: novoId, nome: nomeNovo }
+  }
+
+  // O nome é armazenado dentro das listas de dubladores. Atualizamos tanto os
+  // documentos principais quanto os índices reversos antes de publicar o novo cadastro.
+  const alvo = slugEstudio(nomeAnterior)
+  const atualizacoes = new Map()
+  const juntar = (colecao, docId, dados) => {
+    const chave = `${colecao}/${docId}`
+    const atual = atualizacoes.get(chave)
+    if (!atual) {
+      atualizacoes.set(chave, [doc(contexto.db, colecao, String(docId)), dados])
+      return
+    }
+    atual[1] = { ...atual[1], ...dados }
+  }
+
+  const dubladores = await getDocs(collection(contexto.db, 'dubladores'))
+  for (const snap of dubladores.docs) {
+    const dados = snap.data() || {}
+    const obras = dados.obras && typeof dados.obras === 'object' ? dados.obras : null
+    if (!obras) continue
+    const novas = { ...obras }
+    let mudou = false
+    for (const [chave, obra] of Object.entries(obras)) {
+      if (obra?.estudio && slugEstudio(limparNomeEstudio(obra.estudio)) === alvo) {
+        novas[chave] = { ...obra, estudio: nomeNovo }
+        mudou = true
+      }
+    }
+    if (mudou) juntar('dubladores', snap.id, { obras: novas })
+  }
+
+  const dublagens = await getDocs(collection(contexto.db, 'dublagens'))
+  for (const snap of dublagens.docs) {
+    const dados = snap.data() || {}
+    const atores = dados.atores && typeof dados.atores === 'object' ? dados.atores : null
+    if (!atores) continue
+    const novosAtores = { ...atores }
+    let mudou = false
+    for (const [atorId, valor] of Object.entries(atores)) {
+      const lista = Array.isArray(valor?.lista) ? valor.lista : null
+      if (!lista) continue
+      const novaLista = lista.map((d) => {
+        if (!d?.estudio || slugEstudio(limparNomeEstudio(d.estudio)) !== alvo) return d
+        mudou = true
+        return { ...d, estudio: nomeNovo }
+      })
+      if (novaLista.some((d, i) => d !== lista[i])) novosAtores[atorId] = { ...valor, lista: novaLista }
+    }
+    if (mudou) juntar('dublagens', snap.id, { atores: novosAtores })
+  }
+
+  const entradas = [...atualizacoes.values()]
+  for (let i = 0; i < entradas.length; i += 400) {
+    const batch = writeBatch(contexto.db)
+    for (const [ref, dados] of entradas.slice(i, i + 400)) batch.set(ref, dados, { merge: true })
+    await batch.commit()
+  }
+
+  await setDoc(doc(contexto.db, 'estudios', novoId), { nome: nomeNovo, desativado: false, criadoEm: Date.now(), atualizadoEm: Date.now() }, { merge: true })
+  // O documento antigo permanece como alias desativado, pois as regras do app
+  // não permitem exclusão de estúdios.
+  await setDoc(doc(contexto.db, 'estudios', String(idAtual)), { nome: nomeAnterior, desativado: true, atualizadoEm: Date.now() }, { merge: true })
+
+  return { id: novoId, nome: nomeNovo }
+}
+
 
 export async function salvarEstudioFirebase(nome) {
   const limpo = limparNomeEstudio(nome)
@@ -60,4 +341,33 @@ export async function salvarEstudioFirebase(nome) {
   const { doc, setDoc } = contexto.firestore
   await setDoc(doc(contexto.db, 'estudios', id), { nome: limpo, criadoEm: Date.now() }, { merge: true })
   return { id, nome: limpo }
+}
+
+/*
+ * Edição completa (admin): troca de nome (renomeia nas dublagens se o slug mudar)
+ * + dados do cadastro. Devolve o cadastro salvo.
+ */
+export async function salvarDadosEstudioFirebase(idAtual, dados) {
+  const nomeNovo = limparNomeEstudio(dados?.nome)
+  if (!firebaseConfigurado || !idAtual || !nomeNovo) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+
+  const { doc, getDoc, setDoc } = contexto.firestore
+  const refAtual = doc(contexto.db, 'estudios', String(idAtual))
+  const snap = await getDoc(refAtual)
+  const anterior = snap.exists() ? snap.data() || {} : {}
+
+  let id = String(idAtual)
+  if (slugEstudio(nomeNovo) !== id) {
+    const renomeado = await renomearEstudioFirebase(id, limparNomeEstudio(anterior.nome) || id, nomeNovo)
+    if (!renomeado) return null
+    id = renomeado.id
+  }
+
+  const limpos = limparDadosEstudio(dados)
+  const registro = { ...limpos, nome: nomeNovo, desativado: anterior.desativado === true, atualizadoEm: Date.now() }
+  if (!snap.exists() || id !== String(idAtual)) registro.criadoEm = anterior.criadoEm || Date.now()
+  await setDoc(doc(contexto.db, 'estudios', id), registro, { merge: true })
+  return lerCadastroEstudio(id, registro)
 }

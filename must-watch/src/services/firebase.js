@@ -51,7 +51,11 @@ export {
   slugEstudio,
   limparNomeEstudio,
   carregarEstudiosFirebase,
+  carregarObrasDoEstudioFirebase,
+  definirEstudioDesativadoFirebase,
+  renomearEstudioFirebase,
   salvarEstudioFirebase,
+  salvarDadosEstudioFirebase,
 } from './firebase/estudios.js'
 export {
   buscarPessoasLocaisFirebase,

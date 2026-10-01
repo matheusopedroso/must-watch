@@ -50,6 +50,9 @@ export {
   slugEstudio,
   limparNomeEstudio,
   carregarEstudiosFirebase,
+  carregarObrasDoEstudioFirebase,
+  definirEstudioDesativadoFirebase,
+  renomearEstudioFirebase,
   salvarEstudioFirebase,
 } from './estudios.js'
 export {

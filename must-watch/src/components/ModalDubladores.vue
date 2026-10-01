@@ -7,6 +7,8 @@ import { idDaPessoa } from '@/utils/pessoaLocal'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useContaStore } from '@/stores/conta'
 import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { slugEstudio } from '@/services/firebase'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -19,6 +21,13 @@ const emit = defineEmits(['abrir', 'fechar'])
 
 // foto do complemento local para quem não tem foto (ex.: dublador sem TMDB)
 const pessoas = usePessoasStore()
+const router = useRouter()
+function abrirEstudio(nome) {
+  const id = slugEstudio(nome)
+  if (!id) return
+  emit('fechar')
+  router.push({ name: 'estudio', params: { id } })
+}
 const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto)
 watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
   if (!aberto) return
@@ -82,7 +91,14 @@ async function puxarDaWiki(d) {
             <span v-if="pessoas.complementoDe(idDaPessoa(d))?.starTalent" class="star" title="Star talent: celebridade convidada para dublar">★ Star talent</span>
           </span>
           <span v-if="d.estudio || d.temporadas?.length" class="estudio">
-            {{ [rotuloTemporadas(d.temporadas), d.estudio].filter(Boolean).join(' · ') }}
+            <template v-if="d.temporadas?.length">{{ rotuloTemporadas(d.temporadas) }}</template>
+            <span v-if="d.temporadas?.length && d.estudio"> · </span>
+            <button
+              v-if="d.estudio"
+              class="estudio-link"
+              type="button"
+              @click.stop="abrirEstudio(d.estudio)"
+            >{{ d.estudio }}</button>
           </span>
           <span v-if="d.observacao" class="observacao">{{ d.observacao }}</span>
         </div>
@@ -126,6 +142,19 @@ img, .sem-foto {
 .info { flex: 1; min-width: 0; }
 .nome { display: block; font-family: var(--ui); font-size: 13px; font-weight: 700; }
 .estudio { display: block; margin-top: 3px; color: var(--muted); font-family: var(--ui); font-size: 11px; }
+.estudio-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.estudio-link:hover {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .star {
   display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; vertical-align: 1px;
   border: 1px solid rgba(232, 184, 75, 0.5); color: var(--gold);

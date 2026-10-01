@@ -837,3 +837,72 @@ export async function buscarPerfilDubladorWiki(nome, { exato = false } = {}) {
   }
   return null
 }
+
+/* ------------------------------------------------------------------
+ * Perfil de estúdio (página do estúdio na wiki)
+ * ------------------------------------------------------------------ */
+const ehPaginaDeEstudio = (wiki) =>
+  /\{\{\s*Infobox[^|}\n]*(est[uú]dio|empresa)/i.test(wiki) || /\[\[\s*Categoria\s*:\s*Est[uú]dios?\b/i.test(wiki)
+
+/*
+ * Lê a página de um estúdio. Os nomes dos campos variam entre páginas, então
+ * cada dado aceita vários apelidos. Devolve só o que encontrou:
+ *   { nome, arquivoLogo, fundacao, encerramento, localizacao, fundadores, situacao, site, descricao }
+ */
+export function lerPerfilEstudioWiki(texto, { exigirInfobox = true } = {}) {
+  const wiki = String(texto || '')
+  if (/\{\{\s*Infobox de dublador/i.test(wiki)) return null
+  if (exigirInfobox && !ehPaginaDeEstudio(wiki)) return null
+  const campo = (...nomes) => {
+    for (const nome of nomes) {
+      const valor = limparMarcacao(campoInfobox(wiki, nome)).replace(/\s*\n\s*/g, ', ').trim()
+      if (valor && !semValor(valor)) return valor
+    }
+    return ''
+  }
+  const arquivo = (...nomes) => {
+    for (const nome of nomes) {
+      const v = String(campoInfobox(wiki, nome) || '')
+        .replace(/^\s*\[\[(?:Arquivo|File|Imagem|Image):/i, '').replace(/[|\]].*$/, '').trim()
+      if (v) return v
+    }
+    return ''
+  }
+  const encerramento = campo('fechamento', 'encerramento', 'extin[cç][aã]o', 'fim', 'dissolu[cç][aã]o', 'falência', 'fal[eê]ncia')
+  const status = normalizarNome(campo('status', 'situa[cç][aã]o', 'estado'))
+  let situacao = null
+  if (encerramento || /fechad|encerrad|extint|inativ|falid/.test(status)) situacao = 'encerrado'
+  else if (status.includes('ativ')) situacao = 'ativo'
+  return {
+    nome: campo('nome') || null,
+    arquivoLogo: arquivo('logo', 'logotipo', 'imagem', 'image') || null,
+    fundacao: campo('funda[cç][aã]o', 'fundado', 'fundada', 'data_de_funda[cç][aã]o', 'data_funda[cç][aã]o', 'in[ií]cio', 'cria[cç][aã]o') || null,
+    encerramento: encerramento || null,
+    localizacao: campo('sede', 'localiza[cç][aã]o', 'local', 'cidade', 'endere[cç]o', 'pa[ií]s') || null,
+    fundadores: campo('fundadore?s?', 'fundadora?s?', 'propriet[aá]rios?', 'donos?') || null,
+    situacao,
+    site: (String(campoInfobox(wiki, 'site') || campoInfobox(wiki, 'website') || '').match(/https?:\/\/[^\s\]|]+/) || [null])[0],
+    descricao: lerAbertura(wiki).slice(0, 5000) || null,
+  }
+}
+
+/*
+ * Procura a página do estúdio pelo nome e lê o perfil (com o link direto do logo).
+ * Prefere a página cujo título bate com o nome ("Álamo" ou "Álamo (estúdio)").
+ */
+export async function buscarPerfilEstudioWiki(nome) {
+  const alvo = normalizarNome(nome)
+  if (!alvo) return null
+  const paginas = await buscarPaginasWiki(nome)
+  const bate = (p) => normalizarNome(p.titulo.replace(/\s*\([^)]*\)\s*$/, '')) === alvo
+  const ordenadas = [...paginas.filter(bate), ...paginas.filter((p) => !bate(p))].slice(0, 3)
+  for (const pagina of ordenadas) {
+    const { titulo, url, wikitexto } = await obterWikitexto(pagina.titulo)
+    // título exato pode não ter infobox; os demais só valem se forem página de estúdio
+    const perfil = lerPerfilEstudioWiki(wikitexto, { exigirInfobox: !bate(pagina) })
+    if (!perfil) continue
+    const logo = perfil.arquivoLogo ? await urlDaImagemWiki(perfil.arquivoLogo).catch(() => null) : null
+    return { ...perfil, logo, pagina: { titulo, url } }
+  }
+  return null
+}

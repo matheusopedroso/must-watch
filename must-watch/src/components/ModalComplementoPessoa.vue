@@ -9,6 +9,7 @@ import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { imagem } from '@/services/tmdb'
 import { buscarPerfilDubladorWiki } from '@/services/dublagemWiki'
+import SeletorSituacao from '@/components/SeletorSituacao.vue'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -269,19 +270,7 @@ function salvar() {
 
     <!-- Situação -->
     <div class="campo-bloco">
-      <span class="rotulo">Situação</span>
-      <div class="situacoes" role="radiogroup" aria-label="Situação">
-        <button
-          v-for="s in SITUACOES"
-          :key="s.valor"
-          class="situacao"
-          :class="{ ativa: situacaoExibida === s.valor }"
-          type="button"
-          role="radio"
-          :aria-checked="situacaoExibida === s.valor"
-          @click="escolherSituacao(s.valor)"
-        >{{ s.rotulo }}</button>
-      </div>
+      <SeletorSituacao :model-value="situacaoExibida" :opcoes="SITUACOES" @update:modelValue="escolherSituacao" />
       <p v-if="falecimentoEfetivo && situacaoExibida === 'falecido' && !form.situacao" class="dica">
         Definido pela data de falecimento. Se estiver errado, escolha outra situação.
       </p>
@@ -398,16 +387,6 @@ input[type="date"] { color-scheme: dark; }
 }
 .foto-previa img { width: 100%; height: 100%; object-fit: cover; }
 .foto-previa svg { width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
-.situacoes {
-  display: flex; gap: 4px; padding: 4px; border-radius: 999px;
-  border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.03);
-}
-.situacao {
-  flex: 1; min-height: 36px; padding: 0 10px; border: 0; border-radius: 999px; background: none;
-  color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 700; cursor: pointer;
-}
-.situacao:hover { color: var(--cream); }
-.situacao.ativa { background: var(--gold); color: #231803; }
 .alerta { margin: 6px 4px 0; color: #d98a78; font-size: 11.5px; line-height: 1.5; }
 .dica { margin: 6px 4px 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
 .salvar {

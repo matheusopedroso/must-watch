@@ -173,6 +173,7 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
         atorNome: String(ator.nome || '').slice(0, 120),
         atorFoto: textoDublagem(ator.foto, 300),
         personagem: textoDublagem(ator.personagem, 200),
+        dubladorFoto: d.foto || null, // foto do dublador (TMDB) para telas que só leem o índice
         estudio: d.estudio,
         temporadas: d.temporadas,
         observacao: d.observacao,
