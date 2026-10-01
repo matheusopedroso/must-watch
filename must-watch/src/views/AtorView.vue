@@ -691,7 +691,7 @@ async function abrirEpisodios(obra) {
           <p v-else class="vazio">Nenhum dublador encontrado para essa busca.</p>
 
           <div v-if="listaVozes.restantes.value > 0" class="carregar-mais-wrap">
-            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaVozes.carregarMais()">
+            <button class="btn carregar-mais primary-line" type="button" @click="listaVozes.carregarMais()">
               Carregar mais ({{ listaVozes.restantes.value }})
             </button>
           </div>
@@ -744,7 +744,7 @@ async function abrirEpisodios(obra) {
           <p v-else class="vazio">Nenhum ator encontrado para essa busca.</p>
 
           <div v-if="listaDublados.restantes.value > 0" class="carregar-mais-wrap">
-            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaDublados.carregarMais()">
+            <button class="btn carregar-mais primary-line" type="button" @click="listaDublados.carregarMais()">
               Carregar mais ({{ listaDublados.restantes.value }})
             </button>
           </div>
@@ -790,7 +790,7 @@ async function abrirEpisodios(obra) {
           <p v-else class="vazio">Nenhum título encontrado{{ listaTitulos.busca.value ? ' para essa busca' : '' }}.</p>
 
           <div v-if="listaTitulos.restantes.value > 0" class="carregar-mais-wrap">
-            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaTitulos.carregarMais()">
+            <button class="btn carregar-mais primary-line" type="button" @click="listaTitulos.carregarMais()">
               Carregar mais ({{ listaTitulos.restantes.value }})
             </button>
           </div>

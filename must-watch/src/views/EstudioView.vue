@@ -494,7 +494,7 @@ watch(
           <p v-else class="vazio">Nenhum dublador encontrado para essa busca.</p>
 
           <div v-if="listaDubladores.restantes.value > 0" class="carregar-mais-wrap">
-            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaDubladores.carregarMais()">
+            <button class="btn carregar-mais primary-line" type="button" @click="listaDubladores.carregarMais()">
               Carregar mais ({{ listaDubladores.restantes.value }})
             </button>
           </div>
