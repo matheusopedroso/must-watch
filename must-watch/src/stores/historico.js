@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { entradaDe, chaveData } from '@/utils/midia'
+import { aoFaltarEspaco } from '@/utils/armazenamento'
 import {
   definirFilmeTrakt,
   definirEpisodioTrakt,
@@ -25,11 +26,14 @@ export const useHistoricoStore = defineStore('historico', () => {
       visto: 'hoje' (assistiu hoje, pelo app) | 'antes' (já tinha visto)
     Obs.: no app antigo esse campo se chamava "tipo"; agora "tipo" é 'filme' | 'serie'.
   */
-  const itens = useLocalStorage('mustwatch:historico', [])
+  // onError: se faltar espaço no navegador, libera o cache do TMDB e grava de novo
+  const itens = useLocalStorage('mustwatch:historico', [], { onError: aoFaltarEspaco('mustwatch:historico', () => itens.value) })
 
   // Episódios são controlados separadamente do histórico de filmes/séries.
   // A chave inclui a série + temporada + episódio para evitar colisões de IDs.
-  const episodiosVistos = useLocalStorage('mustwatch:episodios-vistos', {})
+  const episodiosVistos = useLocalStorage('mustwatch:episodios-vistos', {}, {
+    onError: aoFaltarEspaco('mustwatch:episodios-vistos', () => episodiosVistos.value),
+  })
 
   let firebaseUid = null
   let firebaseInicializado = false

@@ -50,7 +50,11 @@ const TMDB_CONCORRENCIA_MAX = 4
 // nunca compartilham uma resposta incorretamente.
 const TMDB_CACHE_PREFIX = 'mustwatch:tmdb-cache:v1:'
 const TMDB_CACHE_MAX_ENTRADAS = 80
-const TMDB_CACHE_MAX_BYTES = 350_000
+// O localStorage tem ~5 MB por site, somando TODAS as chaves (histórico, listas…).
+// O cache do TMDB é descartável: fica com no máximo 1,5 MB no total, e nenhuma
+// resposta passa de 200 KB (séries com elenco agregado ficam só na memória).
+const TMDB_CACHE_MAX_BYTES = 200_000
+const TMDB_CACHE_ORCAMENTO_BYTES = 1_500_000
 const TMDB_CACHE_PADRAO_MS = 10 * 60 * 1000
 const TMDB_CACHE_TTL = {
   detalhes: 30 * 60 * 1000,
@@ -127,35 +131,70 @@ function cacheLocalLer(chave) {
 
 function cacheLocalSalvar(chave, valor, ttl) {
   if (!localStorageDisponivel()) return
+  const expiraEm = Date.now() + ttl
+  let bruto
   try {
-    const expiraEm = Date.now() + ttl
-    const bruto = JSON.stringify({ expiraEm, valor })
-    if (bruto.length > TMDB_CACHE_MAX_BYTES) return
+    bruto = JSON.stringify({ expiraEm, valor })
+  } catch {
+    return
+  }
+  if (bruto.length > TMDB_CACHE_MAX_BYTES) return
 
+  try {
     localStorage.setItem(TMDB_CACHE_PREFIX + chave, bruto)
+  } catch {
+    // sem espaço: o cache do TMDB é o primeiro a sair; tenta mais uma vez
+    liberarEspacoCacheTmdb()
+    try { localStorage.setItem(TMDB_CACHE_PREFIX + chave, bruto) } catch { return }
+  }
 
-    // Limita a quantidade de entradas persistidas sem apagar dados de outros
-    // recursos do aplicativo.
+  // Mantém o cache dentro do orçamento (quantidade e tamanho total), apagando
+  // primeiro o que vence antes. Não toca nos dados de outros recursos do app.
+  try {
     const entradas = []
+    let total = 0
     for (let i = 0; i < localStorage.length; i += 1) {
       const key = localStorage.key(i)
       if (!key?.startsWith(TMDB_CACHE_PREFIX)) continue
-      try {
-        const item = JSON.parse(localStorage.getItem(key))
-        entradas.push({ key, expiraEm: Number(item?.expiraEm) || 0 })
-      } catch {
-        entradas.push({ key, expiraEm: 0 })
-      }
+      const texto = localStorage.getItem(key) || ''
+      let vence = 0
+      try { vence = Number(JSON.parse(texto)?.expiraEm) || 0 } catch { /* entrada corrompida: sai primeiro */ }
+      entradas.push({ key, vence, tamanho: texto.length })
+      total += texto.length
     }
-
-    entradas.sort((a, b) => a.expiraEm - b.expiraEm)
-    while (entradas.length > TMDB_CACHE_MAX_ENTRADAS) {
+    entradas.sort((a, b) => a.vence - b.vence)
+    while (entradas.length && (entradas.length > TMDB_CACHE_MAX_ENTRADAS || total > TMDB_CACHE_ORCAMENTO_BYTES)) {
       const removida = entradas.shift()
-      if (removida?.key) localStorage.removeItem(removida.key)
+      localStorage.removeItem(removida.key)
+      total -= removida.tamanho
     }
   } catch {
-    // Quota cheia, modo privado ou storage indisponível: cache em memória continua.
+    // storage indisponível: o cache em memória continua valendo
   }
+}
+
+/*
+ * Apaga todo o cache do TMDB guardado no navegador (a memória continua).
+ * Usado quando falta espaço para gravar dados da pessoa (histórico, listas…):
+ * o cache se refaz sozinho, os dados não. Devolve quantos caracteres liberou.
+ */
+export function liberarEspacoCacheTmdb() {
+  if (!localStorageDisponivel()) return 0
+  let liberado = 0
+  try {
+    const chaves = []
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i)
+      if (key?.startsWith(TMDB_CACHE_PREFIX)) chaves.push(key)
+    }
+    for (const key of chaves) {
+      liberado += (localStorage.getItem(key) || '').length
+      localStorage.removeItem(key)
+    }
+  } catch {
+    // nada a fazer
+  }
+  return liberado
 }
 
 /* Esquece tudo o que foi guardado de uma pessoa (para buscar de novo no TMDB) */

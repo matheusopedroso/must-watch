@@ -9,13 +9,14 @@ import {
   carregarListasFirebase,
   salvarListasFirebase,
 } from '@/services/firebase'
+import { aoFaltarEspaco } from '@/utils/armazenamento'
 
 const novoId = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 
 export const useListasStore = defineStore('listas', () => {
-  const queroVer = useLocalStorage('mustwatch:quero-ver', [])
+  const queroVer = useLocalStorage('mustwatch:quero-ver', [], { onError: aoFaltarEspaco('mustwatch:quero-ver', () => queroVer.value) })
   /* cada lista: { id, nome, criada, itens: [entradas] } */
-  const listas = useLocalStorage('mustwatch:listas', [])
+  const listas = useLocalStorage('mustwatch:listas', [], { onError: aoFaltarEspaco('mustwatch:listas', () => listas.value) })
   // Guarda qual identidade Firebase é dona do estado local. Isso evita que
   // listas de uma conta sejam migradas para outra ao trocar de conta.
   const uidAssociado = useLocalStorage('mustwatch:listas-uid', '')
