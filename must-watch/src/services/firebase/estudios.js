@@ -76,7 +76,14 @@ export async function carregarEstudiosFirebase() {
     const nome = limparNomeEstudio(dados.nome)
     const id = slugEstudio(nome)
     if (!id) continue
-    const entrada = { id, nome, desativado: dados.desativado === true }
+    // dados leves para a tela /estudios (mesma leitura, sem custo extra)
+    const entrada = {
+      id, nome, desativado: dados.desativado === true,
+      logo: String(dados.logo || ''),
+      localizacao: String(dados.localizacao || ''),
+      fundacao: String(dados.fundacao || ''),
+      situacao: dados.situacao === 'encerrado' ? 'encerrado' : 'ativo',
+    }
     const anterior = porId.get(id)
     if (!anterior || (anterior.desativado && !entrada.desativado)) porId.set(id, entrada)
   }
@@ -254,7 +261,7 @@ export async function renomearEstudioFirebase(idAtual, nomeAtual, novoNome) {
   const contexto = await obterContextoFirestore()
   if (!contexto) return null
 
-  const { collection, getDocs, doc, setDoc, writeBatch } = contexto.firestore
+  const { doc, setDoc } = contexto.firestore
   const nomeAnterior = limparNomeEstudio(nomeAtual)
   const nomeNovo = limparNomeEstudio(novoNome)
   const novoId = slugEstudio(nomeNovo)
@@ -264,62 +271,7 @@ export async function renomearEstudioFirebase(idAtual, nomeAtual, novoNome) {
     return { id: novoId, nome: nomeNovo }
   }
 
-  // O nome é armazenado dentro das listas de dubladores. Atualizamos tanto os
-  // documentos principais quanto os índices reversos antes de publicar o novo cadastro.
-  const alvo = slugEstudio(nomeAnterior)
-  const atualizacoes = new Map()
-  const juntar = (colecao, docId, dados) => {
-    const chave = `${colecao}/${docId}`
-    const atual = atualizacoes.get(chave)
-    if (!atual) {
-      atualizacoes.set(chave, [doc(contexto.db, colecao, String(docId)), dados])
-      return
-    }
-    atual[1] = { ...atual[1], ...dados }
-  }
-
-  const dubladores = await getDocs(collection(contexto.db, 'dubladores'))
-  for (const snap of dubladores.docs) {
-    const dados = snap.data() || {}
-    const obras = dados.obras && typeof dados.obras === 'object' ? dados.obras : null
-    if (!obras) continue
-    const novas = { ...obras }
-    let mudou = false
-    for (const [chave, obra] of Object.entries(obras)) {
-      if (obra?.estudio && slugEstudio(limparNomeEstudio(obra.estudio)) === alvo) {
-        novas[chave] = { ...obra, estudio: nomeNovo }
-        mudou = true
-      }
-    }
-    if (mudou) juntar('dubladores', snap.id, { obras: novas })
-  }
-
-  const dublagens = await getDocs(collection(contexto.db, 'dublagens'))
-  for (const snap of dublagens.docs) {
-    const dados = snap.data() || {}
-    const atores = dados.atores && typeof dados.atores === 'object' ? dados.atores : null
-    if (!atores) continue
-    const novosAtores = { ...atores }
-    let mudou = false
-    for (const [atorId, valor] of Object.entries(atores)) {
-      const lista = Array.isArray(valor?.lista) ? valor.lista : null
-      if (!lista) continue
-      const novaLista = lista.map((d) => {
-        if (!d?.estudio || slugEstudio(limparNomeEstudio(d.estudio)) !== alvo) return d
-        mudou = true
-        return { ...d, estudio: nomeNovo }
-      })
-      if (novaLista.some((d, i) => d !== lista[i])) novosAtores[atorId] = { ...valor, lista: novaLista }
-    }
-    if (mudou) juntar('dublagens', snap.id, { atores: novosAtores })
-  }
-
-  const entradas = [...atualizacoes.values()]
-  for (let i = 0; i < entradas.length; i += 400) {
-    const batch = writeBatch(contexto.db)
-    for (const [ref, dados] of entradas.slice(i, i + 400)) batch.set(ref, dados, { merge: true })
-    await batch.commit()
-  }
+  await trocarEstudioNasDublagens(contexto, slugEstudio(nomeAnterior), nomeNovo)
 
   await setDoc(doc(contexto.db, 'estudios', novoId), { nome: nomeNovo, desativado: false, criadoEm: Date.now(), atualizadoEm: Date.now() }, { merge: true })
   // O documento antigo permanece como alias desativado, pois as regras do app
@@ -370,4 +322,93 @@ export async function salvarDadosEstudioFirebase(idAtual, dados) {
   if (!snap.exists() || id !== String(idAtual)) registro.criadoEm = anterior.criadoEm || Date.now()
   await setDoc(doc(contexto.db, 'estudios', id), registro, { merge: true })
   return lerCadastroEstudio(id, registro)
+}
+
+/*
+ * Troca o estúdio "alvo" (slug) por "nomeNovo" dentro das dublagens: listas em
+ * dublagens/{obra} e índice reverso dubladores/{id}. Com `chaves`, só nessas obras.
+ * Devolve as chaves das obras alteradas.
+ */
+async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null) {
+  const { collection, getDocs, doc, writeBatch } = contexto.firestore
+  const permitida = (chave) => !chaves || chaves.has(String(chave))
+  const ehAlvo = (nome) => Boolean(nome) && slugEstudio(limparNomeEstudio(nome)) === alvo
+  const atualizacoes = new Map()
+  const obrasAlteradas = new Set()
+  const juntar = (colecao, docId, dados) => {
+    const chave = `${colecao}/${docId}`
+    const atual = atualizacoes.get(chave)
+    if (!atual) atualizacoes.set(chave, [doc(contexto.db, colecao, String(docId)), dados])
+    else atual[1] = { ...atual[1], ...dados }
+  }
+
+  const [dubladores, dublagens] = await Promise.all([
+    getDocs(collection(contexto.db, 'dubladores')),
+    getDocs(collection(contexto.db, 'dublagens')),
+  ])
+
+  for (const snap of dubladores.docs) {
+    const obras = snap.data()?.obras
+    if (!obras || typeof obras !== 'object') continue
+    const novas = { ...obras }
+    let mudou = false
+    for (const [chave, obra] of Object.entries(obras)) {
+      if (!ehAlvo(obra?.estudio) || !permitida(obra.chave)) continue
+      novas[chave] = { ...obra, estudio: nomeNovo }
+      mudou = true
+    }
+    if (mudou) juntar('dubladores', snap.id, { obras: novas })
+  }
+
+  for (const snap of dublagens.docs) {
+    const dados = snap.data() || {}
+    const chaveObra = String(dados.chave || snap.id)
+    if (!permitida(chaveObra)) continue
+    const atores = dados.atores && typeof dados.atores === 'object' ? dados.atores : null
+    if (!atores) continue
+    const novosAtores = { ...atores }
+    let mudou = false
+    for (const [atorId, valor] of Object.entries(atores)) {
+      const lista = Array.isArray(valor?.lista) ? valor.lista : null
+      if (!lista?.some((d) => ehAlvo(d?.estudio))) continue
+      novosAtores[atorId] = { ...valor, lista: lista.map((d) => (ehAlvo(d?.estudio) ? { ...d, estudio: nomeNovo } : d)) }
+      mudou = true
+    }
+    if (mudou) {
+      juntar('dublagens', snap.id, { atores: novosAtores })
+      obrasAlteradas.add(chaveObra)
+    }
+  }
+
+  const entradas = [...atualizacoes.values()]
+  for (let i = 0; i < entradas.length; i += 400) {
+    const batch = writeBatch(contexto.db)
+    for (const [ref, dados] of entradas.slice(i, i + 400)) batch.set(ref, dados, { merge: true })
+    await batch.commit()
+  }
+  return [...obrasAlteradas]
+}
+
+/*
+ * Passa dublagens de um estúdio para outro (ex.: duplicado, nome errado).
+ * chaves: obras a transferir (null = todas). desativarOrigem: some do seletor.
+ * Devolve { obras: [chave] } ou null.
+ */
+export async function transferirDublagensEstudioFirebase(origemId, origemNome, destinoNome, { chaves = null, desativarOrigem = false } = {}) {
+  const destino = limparNomeEstudio(destinoNome)
+  const destinoId = slugEstudio(destino)
+  if (!firebaseConfigurado || !origemId || !destinoId || destinoId === String(origemId)) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { doc, setDoc } = contexto.firestore
+
+  const obras = await trocarEstudioNasDublagens(contexto, String(origemId), destino, chaves ? new Set(chaves.map(String)) : null)
+  // o destino passa a existir na lista (sem apagar dados que ele já tenha)
+  await setDoc(doc(contexto.db, 'estudios', destinoId), { nome: destino, atualizadoEm: Date.now() }, { merge: true })
+  if (desativarOrigem) {
+    await setDoc(doc(contexto.db, 'estudios', String(origemId)), {
+      nome: limparNomeEstudio(origemNome) || String(origemId), desativado: true, atualizadoEm: Date.now(),
+    }, { merge: true })
+  }
+  return { obras, destino: { id: destinoId, nome: destino } }
 }

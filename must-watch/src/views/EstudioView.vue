@@ -15,6 +15,7 @@ import BuscaLista from '@/components/BuscaLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import ModalBase from '@/components/ModalBase.vue'
+import ModalTransferirEstudio from '@/components/ModalTransferirEstudio.vue'
 import ModalEditarEstudio from '@/components/ModalEditarEstudio.vue'
 import ModalDubladoresEstudio from '@/components/ModalDubladoresEstudio.vue'
 
@@ -189,6 +190,28 @@ async function salvarEdicao(dados) {
   }
 }
 
+/* Transferir dublagens para outro estúdio (duplicado, nome errado) */
+const transferindo = ref(false)
+const salvandoTransferencia = ref(false)
+async function transferirDublagens({ destino, chaves, desativarOrigem }) {
+  if (!estudo.value || salvandoTransferencia.value) return
+  salvandoTransferencia.value = true
+  try {
+    const resultado = await estudiosStore.transferir(estudo.value, destino, { chaves, desativarOrigem })
+    if (!resultado) {
+      ui.avisar('Não foi possível transferir agora')
+      return
+    }
+    transferindo.value = false
+    const total = resultado.obras.length
+    ui.avisar(`${total} ${total === 1 ? 'título transferido' : 'títulos transferidos'} para ${resultado.destino.nome}`)
+    if (desativarOrigem || !chaves) router.push({ name: 'estudio', params: { id: resultado.destino.id } })
+    else recarregar()
+  } finally {
+    salvandoTransferencia.value = false
+  }
+}
+
 /* ---------------- Dubladores de um título (modal) ---------------- */
 const obraAberta = ref(null)
 const dubladoresObra = ref([])
@@ -252,6 +275,18 @@ async function compartilhar() {
 }
 
 /* ---------------- Carregamento ---------------- */
+async function recarregar() {
+  const valor = id.value
+  try {
+    const resultado = await estudiosStore.carregarObras(valor)
+    if (id.value !== valor) return
+    obras.value = resultado?.obras || []
+    dubladores.value = resultado?.dubladores || []
+  } catch (e) {
+    console.warn('[Must Watch] Não foi possível recarregar o estúdio:', e)
+  }
+}
+
 watch(
   id,
   async (valor) => {
@@ -414,6 +449,16 @@ watch(
               <div class="section-kicker">Títulos dublados</div>
               <h2>{{ listaTitulos.filtrados.value.length }} {{ listaTitulos.filtrados.value.length === 1 ? 'título' : 'títulos' }}</h2>
             </div>
+            <button
+              v-if="ehAdmin && obras.length"
+              class="transferir-dublagens"
+              type="button"
+              title="Passar estas dublagens para outro estúdio (duplicado, nome errado)"
+              @click="transferindo = true"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg>
+              Transferir
+            </button>
             <div v-if="filtroTitulosUtil" class="filtros">
               <button class="chip" :class="{ ativo: tipoTitulos === 'todos' }" type="button" @click="tipoTitulos = 'todos'">Tudo</button>
               <button class="chip" :class="{ ativo: tipoTitulos === 'filme' }" type="button" @click="tipoTitulos = 'filme'">Filmes</button>
@@ -451,7 +496,7 @@ watch(
           </p>
 
           <div v-if="listaTitulos.restantes.value > 0" class="carregar-mais-wrap">
-            <button class="btn carregar-mais primary-line" type="button" @click="listaTitulos.carregarMais()">
+            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaTitulos.carregarMais()">
               Carregar mais ({{ listaTitulos.restantes.value }})
             </button>
           </div>
@@ -494,7 +539,7 @@ watch(
           <p v-else class="vazio">Nenhum dublador encontrado para essa busca.</p>
 
           <div v-if="listaDubladores.restantes.value > 0" class="carregar-mais-wrap">
-            <button class="btn carregar-mais primary-line" type="button" @click="listaDubladores.carregarMais()">
+            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaDubladores.carregarMais()">
               Carregar mais ({{ listaDubladores.restantes.value }})
             </button>
           </div>
@@ -576,6 +621,15 @@ watch(
         >Ver página de {{ dubladorAberto.nome }}</button>
       </template>
     </ModalBase>
+
+    <ModalTransferirEstudio
+      :aberto="transferindo"
+      :origem="estudo"
+      :obras="obras"
+      :salvando="salvandoTransferencia"
+      @confirmar="transferirDublagens"
+      @fechar="transferindo = false"
+    />
 
     <ModalDubladoresEstudio
       :aberto="Boolean(obraAberta)"
@@ -665,6 +719,8 @@ padding: 0; margin-bottom: 24px; border: 0; background: transparent; color: var(
 .section-kicker { margin-bottom: 8px; color: var(--muted); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; }
 .filmografia-cabecalho h2 { margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.05; }
 .filtros { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.estudio-page .filmografia-cabecalho { flex-wrap: wrap; }
+.estudio-page .filmografia-cabecalho > div:first-child { margin-right: auto; }
 .lista-filmografia { display: flex; flex-direction: column; gap: 8px; }
 .item-filmografia {
   display: grid;

@@ -56,6 +56,7 @@ export {
   renomearEstudioFirebase,
   salvarEstudioFirebase,
   salvarDadosEstudioFirebase,
+  transferirDublagensEstudioFirebase,
 } from './firebase/estudios.js'
 export {
   buscarPessoasLocaisFirebase,

@@ -55,6 +55,14 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
+  // Esquece o cache local dessas obras (próxima abertura lê do Firestore)
+  function esquecer(chaves = []) {
+    if (!chaves.length) return
+    const novos = { ...atualizados.value }
+    for (const c of chaves) delete novos[c]
+    atualizados.value = novos
+  }
+
   const fonteDe = (chave) => (chave ? fontes.value?.[chave] || null : null)
 
   function dubladoresDe(chave, atorId) {
@@ -257,7 +265,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   return {
     transferirDublagens,
     sincronizarPessoa,
-    dados, carregar, fonteDe, dubladoresDe, temDublagem,
+    dados, carregar, esquecer, fonteDe, dubladoresDe, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
     definir, definirLote, obrasDublada, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, dubladoresDoAtor,
   }

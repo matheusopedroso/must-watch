@@ -16,6 +16,7 @@ const router = createRouter({
     { path: '/busca', name: 'busca', meta: { title: 'Busca — Must Watch', robots: 'noindex,follow' }, component: () => import('@/views/BuscaView.vue') },
     { path: '/ator/:id', name: 'ator', meta: { title: 'Filmografia — Must Watch' }, component: () => import('@/views/AtorView.vue') },
     { path: '/diretor/:id', name: 'diretor', meta: { title: 'Direção — Must Watch' }, component: () => import('@/views/DiretorView.vue') },
+    { path: '/estudios', name: 'estudios', meta: { title: 'Estúdios de dublagem — Must Watch', description: 'Estúdios de dublagem brasileiros e os títulos que dublaram.' }, component: () => import('@/views/EstudiosView.vue') },
     { path: '/estudio/:id', name: 'estudio', meta: { title: 'Estúdio — Must Watch' }, component: () => import('@/views/EstudioView.vue') },
     {
       path: '/episodio/:serieId/:temporada/:episodio',

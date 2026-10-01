@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
+import { useDublagensStore } from '@/stores/dublagens'
 import {
   carregarEstudiosFirebase,
   carregarObrasDoEstudioFirebase,
@@ -8,6 +9,7 @@ import {
   salvarDadosEstudioFirebase,
   definirEstudioDesativadoFirebase,
   renomearEstudioFirebase,
+  transferirDublagensEstudioFirebase,
   slugEstudio,
 } from '@/services/firebase'
 
@@ -58,7 +60,11 @@ export const useEstudiosStore = defineStore('estudios', () => {
   }
 
   // lista de estúdios (cache local) guarda só o essencial; o cadastro completo vem com a página
-  const resumo = (e) => ({ id: e.id, nome: e.nome, desativado: e.desativado === true })
+  const resumo = (e) => ({
+    id: e.id, nome: e.nome, desativado: e.desativado === true,
+    logo: e.logo || '', localizacao: e.localizacao || '', fundacao: e.fundacao || '',
+    situacao: e.situacao === 'encerrado' ? 'encerrado' : 'ativo',
+  })
   function atualizarNaLista(estudo, idAnterior = estudo.id) {
     itens.value = [...itens.value.filter((e) => e.id !== idAnterior && e.id !== estudo.id), resumo(estudo)]
   }
@@ -66,7 +72,7 @@ export const useEstudiosStore = defineStore('estudios', () => {
   async function carregarObras(id) {
     const resultado = await carregarObrasDoEstudioFirebase(id)
     const atual = itens.value.find((e) => e.id === resultado?.estudo?.id)
-    if (resultado?.estudo && atual && atual.nome !== resultado.estudo.nome) atualizarNaLista(resultado.estudo)
+    if (resultado?.estudo && atual && ['nome', 'logo', 'localizacao', 'fundacao', 'situacao'].some((c) => (atual[c] || '') !== (resultado.estudo[c] || ''))) atualizarNaLista(resultado.estudo)
     return resultado
   }
 
@@ -79,6 +85,17 @@ export const useEstudiosStore = defineStore('estudios', () => {
   async function renomear(idAtual, nomeAtual, nomeNovo) {
     const resultado = await renomearEstudioFirebase(idAtual, nomeAtual, nomeNovo)
     if (resultado) atualizarNaLista(resultado, idAtual)
+    return resultado
+  }
+
+  async function transferir(origem, destinoNome, opcoes = {}) {
+    const resultado = await transferirDublagensEstudioFirebase(origem.id, origem.nome, destinoNome, opcoes)
+    if (!resultado) return null
+    useDublagensStore().esquecer(resultado.obras) // cache local das obras alteradas
+    if (!itens.value.some((e) => e.id === resultado.destino.id)) itens.value = [...itens.value, resumo(resultado.destino)]
+    if (opcoes.desativarOrigem) {
+      itens.value = itens.value.map((e) => (e.id === origem.id ? { ...e, desativado: true } : e))
+    }
     return resultado
   }
 
@@ -104,5 +121,6 @@ export const useEstudiosStore = defineStore('estudios', () => {
     salvarEdicao,
     renomear,
     definirDesativado,
+    transferir,
   }
 })
