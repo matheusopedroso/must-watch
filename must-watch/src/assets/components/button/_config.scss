@@ -1,0 +1,20 @@
+@use "../../tokens/mixins.scss";
+@use "../../vars.scss";
+@use "../../tokens/colors.scss";
+
+//Variaveis específicas de botões
+$_btn-config: (
+    transition-duration: vars.time(sol),
+    transition-easing: vars.ease(ease),
+    border-radius: mixins.rem(8),
+    border-width: 1px
+);
+
+$btn-sizes: (
+    'big': (height: 56, padding: 24, font-size: 16, icon:21),
+    'medium': (height: 48, padding: 18, font-size: 14, icon:16),
+    'base': (height: 44, padding: 18, font-size: 14, icon:16),
+    'small': (height: 36, padding: 14, font-size: 14, icon:14),
+    'smaller': (height: 32, padding: 12, font-size: 14, icon:14),
+    'link': (height: auto, padding: 0, font-size: 14, icon:16)
+)

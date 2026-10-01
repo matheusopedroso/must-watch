@@ -1,0 +1,22 @@
+@use "sass:map";
+
+$transitions: (
+  sol: 0.3s,
+  fast: 0.15s,
+  default: 0.3s,
+  slow: 0.7s
+);
+
+$timing-functions: (
+  inout: cubic-bezier(0.5, 0, 0, 1),
+  fade: cubic-bezier(0, 0, 0.3, 1),
+  ease: ease-in-out
+);
+
+@function time($speed) {
+  @return map.get($transitions, $speed);
+}
+
+@function ease($type) {
+  @return map.get($timing-functions, $type);
+}

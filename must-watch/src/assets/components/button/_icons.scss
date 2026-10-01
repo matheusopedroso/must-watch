@@ -1,0 +1,27 @@
+@use "config" as *;
+@use "../../tokens/mixins";
+
+@mixin icons-core {
+    &.has-icon{
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: mixins.rem(8);
+
+        //Posicionamentos 
+        &-left{
+            flex-direction: row;
+            padding-left: mixins.rem(16);
+        }
+        &-right{
+            flex-direction: row-reverse;
+            padding-right: mixins.rem(16);
+        }
+
+        //Icones apenas 
+        &.icon-only{
+            padding: 0;
+            aspect-ratio: 1/1;
+        }
+    }
+}

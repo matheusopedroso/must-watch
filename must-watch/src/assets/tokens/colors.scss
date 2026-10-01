@@ -1,0 +1,197 @@
+@use "sass:map";
+@use "sass:color";
+@use "sass:math";
+
+/** @list: Colors. */
+
+// Paleta do Must Watch. Os nomes semânticos mantêm a API do design system
+// de referência, enquanto os valores vêm da identidade visual atual do app.
+$primary: #e8b84b;
+$secondary: #6fa8a0;
+$admin: #2a2013;
+$orangy: #c9705d;
+$coal: #14100a;
+$default: #e8b84b;
+
+$pearl: #d8d0c0;
+$ceramic: #f6efdd;
+$grayish: #a79a83;
+$grayish-base-light: #b8ad99;
+$ice: #f6efdd;
+$silk: rgba(255, 255, 255, .1);
+
+// Cores secundárias
+$lightOrangy: #f1d0c8;
+$lightPrimary: #f3d991;
+$ocean: #4b91b8;
+$lightOcean: #cfe5f2;
+$mint: #6fa8a0;
+$lightMint: #dcecea;
+$golden: #8b6b21;
+$pastel: #f8e8b7;
+$straw: #c9705d;
+$guava: #f6dfda;
+$muted: #a79a83;
+
+$color: (
+    primary: $primary,
+    secondary: $secondary,
+    admin: $admin,
+    orangy: $orangy,
+    coal: $coal,
+    default: $default,
+    pearl: $pearl,
+    ceramic: $ceramic,
+    grayish: $grayish,
+    grayish-base-light: $grayish-base-light,
+    ice: $ice,
+    silk: $silk,
+    lightPrimary: $lightPrimary,
+    lightOrangy: $lightOrangy,
+    ocean: $ocean,
+    lightOcean: $lightOcean,
+    mint: $mint,
+    lightMint: $lightMint,
+    golden: $golden,
+    pastel: $pastel,
+    straw: $straw,
+    guava: $guava,
+    muted: $muted,
+);
+
+/**
+* Returns a color from its name.
+*
+* @param {string} $keys... Color names. Include multiple values for nested variations.
+* @return {string}         Color code.
+*/
+@function color($keys...){
+    $map: $color;
+    @each $key in $keys {
+        $map: map.get($map, $key);
+    }
+    @return $map;
+}
+
+/**
+* Calcula a luminância relativa de uma cor (WCAG 2.0)
+*
+* @param {color} $color A cor para calcular a luminância
+* @return {number}      Valor de luminância entre 0 e 1
+*/
+@function luminance($color) {
+    $r: math.div(color.channel($color, "red", $space: rgb), 255);
+    $g: math.div(color.channel($color, "green", $space: rgb), 255);
+    $b: math.div(color.channel($color, "blue", $space: rgb), 255);
+
+    $r: if(sass($r <= 0.03928): math.div($r, 12.92); else: math.pow(math.div($r + 0.055, 1.055), 2.4));
+    $g: if(sass($g <= 0.03928): math.div($g, 12.92); else: math.pow(math.div($g + 0.055, 1.055), 2.4));
+    $b: if(sass($b <= 0.03928): math.div($b, 12.92); else: math.pow(math.div($b + 0.055, 1.055), 2.4));
+
+    @return 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
+}
+
+/**
+* Calcula a taxa de contraste entre duas cores (WCAG 2.0)
+*
+* @param {color} $color1 Primeira cor
+* @param {color} $color2 Segunda cor
+* @return {number}       Taxa de contraste (1 a 21)
+*/
+@function contrast-ratio($color1, $color2) {
+    $lum1: luminance($color1);
+    $lum2: luminance($color2);
+    $lighter: math.max($lum1, $lum2);
+    $darker: math.min($lum1, $lum2);
+    
+    @return math.div($lighter + 0.05, $darker + 0.05);
+}
+
+/**
+* Ajusta apenas a luminosidade (lightness) de uma cor para atingir contraste adequado
+* Mantém matiz (hue) e saturação (saturation) originais
+*
+* @param {color} $color      Cor para ajustar
+* @param {color} $bg-color   Cor de fundo
+* @param {string} $level     Nível WCAG: 'AA' (4.5:1), 'AAA' (7:1), ou 'AA-large' (3:1)
+* @return {color}            Cor com mesmo hue/saturation mas lightness ajustado
+*/
+@function tone-contrast($color, $bg-color, $level: 'AA') {
+    $target-ratio: 4.5;
+    @if $level == 'AAA' {
+        $target-ratio: 7;
+    } @else if $level == 'AA-large' {
+        $target-ratio: 3;
+    }
+    
+    $current-ratio: contrast-ratio($color, $bg-color);
+    
+    @if $current-ratio >= $target-ratio {
+        @return $color;
+    }
+    
+    $hue: color.channel($color, "hue", $space: hsl);
+    $saturation: color.channel($color, "saturation", $space: hsl);
+    $bg-lum: luminance($bg-color);
+    
+    $target-lightness: if(sass($bg-lum > 0.5): 10%; else: 90%);
+    $step: if(sass($bg-lum > 0.5): -2%; else: 2%);
+    
+    $current-l: color.channel($color, "lightness", $space: hsl);
+    $adjusted-color: color.adjust($color, $lightness: $target-lightness - $current-l);
+    $current-ratio: contrast-ratio($adjusted-color, $bg-color);
+    $iterations: 0;
+    $max-iterations: 45;
+    
+    @while $current-ratio < $target-ratio and $iterations < $max-iterations {
+        $current-lightness: color.channel($adjusted-color, "lightness", $space: hsl);
+        $new-lightness: $current-lightness + $step;
+        
+        @if $new-lightness < 0% {
+            $new-lightness: 0%;
+        } @else if $new-lightness > 100% {
+            $new-lightness: 100%;
+        }
+        
+        $adjusted-color: hsl($hue, $saturation, $new-lightness);
+        $current-ratio: contrast-ratio($adjusted-color, $bg-color);
+        $iterations: $iterations + 1;
+        
+        @if $new-lightness == 0% or $new-lightness == 100% {
+            @return $adjusted-color;
+        }
+    }
+    
+    @return $adjusted-color;
+}
+
+/**
+* Versão inteligente que tenta manter a cor, mas pode escurecer/clarear bastante se necessário
+*
+* @param {string} $color-name Nome da cor do mapa $color
+* @param {color} $bg-color    Cor de fundo
+* @param {string} $level      Nível WCAG: 'AA', 'AAA', ou 'AA-large'
+* @return {color}             Cor ajustada
+*/
+@function smart-contrast($color-name, $bg-color, $level: 'AA') {
+    $original-color: color($color-name);
+    @return tone-contrast($original-color, $bg-color, $level);
+}
+
+/**
+* Gera variações de tom de uma cor (mais clara e mais escura)
+*
+* @param {string} $color-name Nome da cor do mapa $color
+* @return {map}               Mapa com variações: (base, light, lighter, dark, darker)
+*/
+@function color-tones($color-name) {
+    $base: color($color-name);
+    
+    @return (
+        base: $base,
+        lighter: color.adjust($base, $lightness: 30%),
+        light: color.adjust($base, $lightness: 15%),
+        dark: color.adjust($base, $lightness: -15%),
+        darker: color.adjust($base, $lightness: -30%),
+    );
+}

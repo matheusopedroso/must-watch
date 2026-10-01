@@ -2,6 +2,8 @@
    Só o que vale para o app inteiro fica aqui.
    Estilos de cada tela/componente ficam dentro do próprio arquivo .vue (<style scoped>). */
 
+@use './components/button/buttons';
+
 :root {
   --ink: #14100a;
   --ink-2: #1f1810;
@@ -280,48 +282,6 @@ textarea {
   background: rgba(232, 184, 75, 0.25);
 }
 
-/* botões de ação em pílula */
-.btn {
-  font-family: var(--ui);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  padding: 12px 20px;
-  border-radius: 999px;
-  text-decoration: none;
-  display: inline-block;
-  border: 0;
-  cursor: pointer;
-  transition:
-    transform 0.15s,
-    background 0.15s;
-}
-.btn:hover {
-  transform: translateY(-2px);
-}
-.btn-ouro {
-  background: var(--gold);
-  color: #231803;
-}
-.btn-contorno-claro {
-  background: none;
-  color: var(--cream);
-  border: 1px solid rgba(244, 237, 224, 0.26);
-}
-.btn-contorno-claro:hover {
-  border-color: var(--teal);
-  color: var(--teal);
-}
-.btn-hoje {
-  background: none;
-  color: var(--gold);
-  border: 1px solid rgba(232, 184, 75, 0.45);
-}
-.btn-hoje.feito {
-  background: var(--gold);
-  color: #231803;
-}
 /* botão "Assistido" (título e modal de detalhes): o certinho fica vazado até marcar */
 .btn-assistido { display: inline-flex; align-items: center; gap: 8px; }
 .btn-assistido svg {

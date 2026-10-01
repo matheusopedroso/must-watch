@@ -1,0 +1,98 @@
+@use "sass:color";
+@use "sass:list";
+@use "sass:meta";
+@use "sass:math";
+@use "./mixins" as mixins;
+@use "../../tokens/colors" as colors;
+@use "../../vars" as vars;
+@use "../../tokens/mixins" as tokens;
+
+@mixin button-variant($name, $hsl-values, $color: #ffffff, $shadow-opacity: 0.25, $hover-opacity: 0.3) {
+    &.#{$name} {
+        --button-h: #{list.nth($hsl-values, 1)};
+        --button-s: #{list.nth($hsl-values, 2)};
+        --button-l: #{list.nth($hsl-values, 3)};
+        --button-background-color: var(--button-h), var(--button-s), var(--button-l);
+
+        color: $color !important;
+        background-color: hsl(var(--button-background-color)) !important;
+        border-color: hsl(var(--button-background-color)) !important;
+        box-shadow: 0px 4px 4px hsla(var(--button-background-color), $shadow-opacity);
+        transition: all vars.time(sol) vars.ease(ease);
+
+        &:is(:hover, :focus-visible, :focus) {
+            box-shadow: 0px 0px 0px 4px hsla(var(--button-background-color), $hover-opacity);
+
+            svg { stroke: $color; }
+        }
+
+        &-line { @include variant-line($hsl-values, $color); }
+        &-link { @include variant-link($hsl-values); }
+        &.has-icon { @include mixins.button-icon-styles; }
+    }
+}
+
+@mixin variant-line($hsl-values, $text-color) {
+    --button-h: #{list.nth($hsl-values, 1)};
+    --button-s: #{list.nth($hsl-values, 2)};
+    --button-l: #{list.nth($hsl-values, 3)};
+    --button-background-color: var(--button-h), var(--button-s), var(--button-l);
+
+    background-color: transparent;
+    border-color: hsl(var(--button-background-color)) !important;
+    color: hsl(var(--button-background-color));
+    box-shadow: 0px 0px 0px 4px transparent;
+    transition: all vars.time(sol) vars.ease(ease);
+
+    &:is(:hover, :focus-visible, :focus) {
+        background-color: hsla(var(--button-background-color), 0.1);
+        box-shadow: 0px 0px 0px 4px hsla(var(--button-background-color), 0.15);
+        svg { stroke: hsl(var(--button-background-color)); }
+    }
+}
+
+@mixin variant-link($hsl-values) {
+    --button-h: #{list.nth($hsl-values, 1)};
+    --button-s: #{list.nth($hsl-values, 2)};
+    --button-l: #{list.nth($hsl-values, 3)};
+    --button-background-color: var(--button-h), var(--button-s), var(--button-l);
+
+    color: hsl(var(--button-background-color));
+    background-color: transparent;
+    text-decoration: underline !important;
+    text-underline-offset: 2px;
+    padding: 0;
+    border: 0 !important;
+    transition: color vars.time(sol) vars.ease(ease);
+
+    &:is(:hover, :focus-visible, :focus) {
+        color: hsl(var(--button-h), var(--button-s), calc(var(--button-l) - 10%));
+    }
+}
+
+@function luminance($color) {
+    $r: math.div(color.channel($color, "red", $space: rgb), 255);
+    $g: math.div(color.channel($color, "green", $space: rgb), 255);
+    $b: math.div(color.channel($color, "blue", $space: rgb), 255);
+
+    $r: if(sass($r <= 0.03928): math.div($r, 12.92); else: math.pow(math.div($r + 0.055, 1.055), 2.4));
+    $g: if(sass($g <= 0.03928): math.div($g, 12.92); else: math.pow(math.div($g + 0.055, 1.055), 2.4));
+    $b: if(sass($b <= 0.03928): math.div($b, 12.92); else: math.pow(math.div($b + 0.055, 1.055), 2.4));
+
+    @return 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
+}
+
+@mixin variants-core {
+    @each $name, $value in colors.$color {
+        @if $name != 'silk' {
+            $h: color.channel($value, "hue", $space: hsl);
+            $s: color.channel($value, "saturation", $space: hsl);
+            $l: color.channel($value, "lightness", $space: hsl);
+            
+            // Define cor do texto (preto ou branco) baseada na luminância da cor de fundo
+            $text-color: if(sass(luminance($value) > 0.5): #000; else: #fff);
+
+            @include button-variant($name, ($h $s $l), $text-color);
+        }
+    }
+}

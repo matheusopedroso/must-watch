@@ -1,0 +1,55 @@
+@forward "config";
+@forward "mixins";
+@forward "variants";
+@forward "special-variants";
+@forward "sizes";
+@forward "states";
+@forward "icons";
+// @forward "shortcut";
+
+@use "config" as *;
+@use "mixins" as btn-mix;
+@use "variants" as btn-variants;
+@use "special-variants" as btn-special;
+@use "sizes" as btn-sizes;
+@use "states" as btn-states;
+@use "icons" as btn-icons;
+// @use "shortcut" as btn-shortcut;
+@use "../../tokens/mixins" as tokens;
+
+// Aplicando os mixins
+
+.btn{  
+    --button-background-color: transparent;
+
+    --button-border-width: 1px;
+    --button-border-style: solid;
+    --button-border-color: transparent;
+    --button-border-radius: .5rem;
+
+    --button-text-color: hsl(60, 50%, 99%);
+    --button-text-size: 1rem;
+
+
+    font-family: inherit;
+    display: grid;
+    place-content: center;
+    align-items: center;
+    width: fit-content;
+    min-width: max-content;
+    background-color: var(--button-background-color);
+    padding: tokens.rem(8) tokens.rem(24);
+    font-size: var(--button-text-size);
+    font-weight: 500;
+    text-align: center;
+    border-radius: var(--button-border-radius);
+    border: var(--button-border-width) var(--button-border-style) var(--button-border-color);
+    z-index: 1;
+
+    @include btn-variants.variants-core;
+    @include btn-sizes.sizes-core;
+    @include btn-states.button-states;
+    @include btn-icons.icons-core;
+    @include btn-special.special-core;
+    // @include btn-shortcut.shortcut-core;
+  }

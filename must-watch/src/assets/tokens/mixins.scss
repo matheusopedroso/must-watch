@@ -1,0 +1,72 @@
+
+@use "sass:map";
+@use "sass:meta";
+@use "sass:math";
+
+// 640px, 1024px, 1400px
+$breakpoints-up: (
+  "medium": "40em",
+  "large": "64em",
+  "xlarge": "87.5em"
+);
+
+// 639px, 1023px, 1399px
+$breakpoints-down: (
+  "small": "39.9375em",
+  "medium": "63.9375em",
+  "large": "87.4375em"
+);
+
+@mixin breakpoint-up($size) {
+  @media (min-width: map.get($breakpoints-up, $size)) {
+    @content;
+  }
+}
+
+@mixin breakpoint-down($size) {
+  @media (max-width: map.get($breakpoints-down, $size)) {
+    @content;
+  }
+}
+@mixin breakpoint-medium($min, $max) {
+  @media (min-width: map.get($breakpoints-down, $min)) and (max-width: map-get($breakpoints-down, $max)) {
+    @content;
+  }
+}
+@mixin breakpoint-tablet {
+  @media (min-width: 48em) and (max-width: 64.063em) { // 768px a 1025px
+    @content;
+  }
+}
+
+.hide__mobile {
+  @include breakpoint-down(medium) {
+    display: none !important;
+  }
+}
+.hide__desktop {
+  @include breakpoint-up(large) {
+    display: none !important;
+  }
+}
+
+@function rem($value) {
+    @if $value == auto or $value == null {
+        @return $value;
+    }
+
+    @if $value == 0 {
+        @return 0;
+    }
+
+    @if meta.type-of($value) != "number" {
+        @return $value;
+    }
+
+    @if math.is-unitless($value) {
+        @return math.div($value, 16) * 1rem;
+    }
+
+    @return math.div($value, 16) * 1rem;
+}
+
