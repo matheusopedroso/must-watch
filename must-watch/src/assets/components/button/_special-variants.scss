@@ -59,6 +59,7 @@
         &:is(:hover, :focus-visible, :focus) {
             color: create-light-dark($text-color, $dark-text);
             background-color: create-light-dark($bg-color, $dark-bg);
+            
 
             @supports (color: light-dark(white, black)) {
                 box-shadow: 0px 0px 0px 4px create-light-dark(

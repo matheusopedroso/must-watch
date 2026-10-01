@@ -46,6 +46,10 @@
     border-radius: var(--button-border-radius);
     border: var(--button-border-width) var(--button-border-style) var(--button-border-color);
     z-index: 1;
+    
+    &:hover{
+      cursor: pointer;
+    }
 
     @include btn-variants.variants-core;
     @include btn-sizes.sizes-core;

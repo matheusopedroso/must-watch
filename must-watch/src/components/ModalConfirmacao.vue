@@ -40,7 +40,7 @@ useEventListener('keydown', (e) => {
         <h2 id="confirmacao-titulo">{{ ui.confirmacao.titulo }}</h2>
         <p v-if="ui.confirmacao.mensagem" id="confirmacao-mensagem">{{ ui.confirmacao.mensagem }}</p>
         <div class="acoes">
-          <button ref="botaoCancelar" class="btn btn-contorno-claro" type="button" @click="ui.responderConfirmacao(false)">
+          <button ref="botaoCancelar" class="btn muted" type="button" @click="ui.responderConfirmacao(false)">
             {{ ui.confirmacao.cancelar }}
           </button>
           <button class="btn btn-ouro" :class="{ perigo: ui.confirmacao.perigo }" type="button" @click="ui.responderConfirmacao(true)">
