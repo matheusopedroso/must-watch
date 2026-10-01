@@ -771,10 +771,18 @@ async function trocar() {
   }
 }
 
-async function clicarAssistido(como) {
-  if (!(await ui.exigirLogin('visto', () => clicarAssistido(como)))) return
-  if (visto.value === como) return historico.desmarcar(midia.value.chave)
-  marcandoComo.value = como
+/*
+ * Um botão só, "Assistido": marca e abre o modal da nota, onde também dá para
+ * dizer se assistiu hoje (padrão) ou se já tinha visto antes. Tocar de novo desmarca.
+ */
+async function clicarAssistido() {
+  if (!(await ui.exigirLogin('visto', clicarAssistido))) return
+  if (visto.value) {
+    historico.desmarcar(midia.value.chave)
+    ui.avisar('Removido de Assistidos')
+    return
+  }
+  marcandoComo.value = 'escolher'
 }
 
 async function abrirAvaliacao() {
@@ -782,8 +790,8 @@ async function abrirAvaliacao() {
   avaliando.value = true
 }
 
-function confirmarNota(notaUsuario) {
-  historico.marcar(midia.value, marcandoComo.value, notaUsuario)
+function confirmarNota(notaUsuario, quando = 'hoje') {
+  historico.marcar(midia.value, quando, notaUsuario)
   marcandoComo.value = null
   ui.avisar('Salvo em Assistidos ✓')
 }
@@ -826,20 +834,39 @@ watch(chave, () => (creditosAbertos.value = new Set()))
       <div class="barra-titulo" :title="midia?.titulo || 'Detalhes'">
         {{ midia?.titulo || 'Detalhes' }}
       </div>
-      <button
-        class="barra-btn"
-        aria-label="Compartilhar"
-        title="Compartilhar"
-        :disabled="!midia"
-        @click="compartilhar"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="18" cy="5" r="2.5" />
-          <circle cx="6" cy="12" r="2.5" />
-          <circle cx="18" cy="19" r="2.5" />
-          <path d="m8.2 10.8 7.6-4.2M8.2 13.2l7.6 4.2" />
-        </svg>
-      </button>
+      <div class="barra-acoes">
+        <!-- Letterboxd: só filmes (lá quase não há séries). O link pelo id do TMDB
+             redireciona para a página do filme; não precisa de API nem consulta. -->
+        <a
+          v-if="midia?.tipo === 'filme' && midia?.id"
+          class="barra-btn letterboxd"
+          :href="`https://letterboxd.com/tmdb/${midia.id}/`"
+          target="_blank"
+          rel="noopener"
+          aria-label="Ver no Letterboxd"
+          title="Ver no Letterboxd"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="5.5" cy="12" r="4.3" fill="#ff8000" />
+            <circle cx="18.5" cy="12" r="4.3" fill="#40bcf4" />
+            <circle cx="12" cy="12" r="4.3" fill="#00e054" />
+          </svg>
+        </a>
+        <button
+          class="barra-btn"
+          aria-label="Compartilhar"
+          title="Compartilhar"
+          :disabled="!midia"
+          @click="compartilhar"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="18" cy="5" r="2.5" />
+            <circle cx="6" cy="12" r="2.5" />
+            <circle cx="18" cy="19" r="2.5" />
+            <path d="m8.2 10.8 7.6-4.2M8.2 13.2l7.6 4.2" />
+          </svg>
+        </button>
+      </div>
     </header>
 
     <div v-if="erro && !midia" class="estado detalhe-erro">
@@ -951,18 +978,14 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 
             <div class="hero-actions">
               <button
-                class="btn btn-hoje"
-                :class="{ feito: visto === 'hoje' }"
-                @click="clicarAssistido('hoje')"
+                class="btn btn-hoje btn-assistido"
+                :class="{ feito: visto }"
+                :aria-pressed="Boolean(visto)"
+                :title="visto ? 'Tocar de novo tira dos Assistidos' : 'Marcar como assistido e dar uma nota'"
+                @click="clicarAssistido"
               >
-                {{ visto === 'hoje' ? '✓ Assisti hoje' : 'Assisti hoje' }}
-              </button>
-              <button
-                class="btn btn-antes"
-                :class="{ feito: visto === 'antes' }"
-                @click="clicarAssistido('antes')"
-              >
-                {{ visto === 'antes' ? '✓ Já tinha visto' : 'Já assisti antes' }}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                Assistido
               </button>
               <button
                 class="btn btn-avaliar"
@@ -1545,6 +1568,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
   <AvaliacaoEstrelas
     :aberto="Boolean(marcandoComo)"
     :titulo="midia?.titulo ?? ''"
+    escolher-quando
     @confirmar="confirmarNota"
     @fechar="marcandoComo = null"
   />
@@ -1599,7 +1623,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
   height: 58px;
   margin: 14px auto -72px;
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   padding: 7px;
@@ -1625,6 +1649,10 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 .barra-btn:hover {
   background: rgba(244, 237, 224, 0.1);
 }
+.barra-acoes { display: flex; align-items: center; gap: 4px; }
+/* logo do Letterboxd é colorido: sem o traço dos outros ícones */
+.barra-btn.letterboxd svg { width: 24px; height: 24px; stroke: none; }
+.barra-btn.letterboxd circle { mix-blend-mode: screen; }
 .barra-btn:disabled {
   opacity: 0.4;
   cursor: default;

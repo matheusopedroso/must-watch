@@ -322,15 +322,13 @@ textarea {
   background: var(--gold);
   color: #231803;
 }
-.btn-antes {
-  background: none;
-  color: var(--teal);
-  border: 1px solid rgba(111, 168, 160, 0.4);
+/* botão "Assistido" (título e modal de detalhes): o certinho fica vazado até marcar */
+.btn-assistido { display: inline-flex; align-items: center; gap: 8px; }
+.btn-assistido svg {
+  width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor;
+  stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55;
 }
-.btn-antes.feito {
-  background: var(--teal);
-  color: #0e1a18;
-}
+.btn-assistido.feito svg { opacity: 1; }
 
 /* chips de filtro */
 .chip {

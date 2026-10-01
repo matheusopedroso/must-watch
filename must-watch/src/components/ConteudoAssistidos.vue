@@ -142,8 +142,7 @@ function remover(item) {
     <div class="emoji">🎞️</div>
     <h2>Nada por aqui</h2>
     <p>
-      Abra um filme ou série e toque em “Assisti hoje” ou “Já assisti antes” para ele aparecer nesta
-      lista.
+      Abra um filme ou série e toque em “Assistido” para ele aparecer nesta lista.
     </p>
     <RouterLink to="/busca" class="btn btn-contorno-claro ir-busca">Buscar títulos</RouterLink>
   </div>

@@ -110,15 +110,23 @@ const visto = computed(() => (midia.value ? historico.comoAssistiu(midia.value.c
 const notaPessoal = computed(
   () => historico.itens.find((i) => i.chave === midia.value?.chave)?.notaUsuario ?? null,
 )
-const marcandoComo = ref(null) // 'hoje' | 'antes' enquanto a avaliação está aberta
+const marcandoComo = ref(null) // não nulo enquanto o modal da nota está aberto
 
-async function clicarAssistido(como) {
-  if (!(await ui.exigirLogin('visto', () => clicarAssistido(como)))) return
-  if (visto.value === como) return historico.desmarcar(midia.value.chave) // tocar de novo desmarca
-  marcandoComo.value = como
+/*
+ * Um botão só, "Assistido": marca e abre o modal da nota, onde também dá para
+ * dizer se assistiu hoje (padrão) ou se já tinha visto antes. Tocar de novo desmarca.
+ */
+async function clicarAssistido() {
+  if (!(await ui.exigirLogin('visto', clicarAssistido))) return
+  if (visto.value) {
+    historico.desmarcar(midia.value.chave)
+    ui.avisar('Removido de Assistidos')
+    return
+  }
+  marcandoComo.value = 'escolher'
 }
-function confirmarNota(notaUsuario) {
-  historico.marcar(midia.value, marcandoComo.value, notaUsuario)
+function confirmarNota(notaUsuario, quando = 'hoje') {
+  historico.marcar(midia.value, quando, notaUsuario)
   marcandoComo.value = null
   ui.avisar('Salvo em Assistidos ✓')
 }
@@ -185,18 +193,14 @@ function confirmarNota(notaUsuario) {
           </div>
           <div class="acoes">
             <button
-              class="btn btn-hoje"
-              :class="{ feito: visto === 'hoje' }"
-              @click="clicarAssistido('hoje')"
+              class="btn btn-hoje btn-assistido"
+              :class="{ feito: visto }"
+              :aria-pressed="Boolean(visto)"
+              :title="visto ? 'Tocar de novo tira dos Assistidos' : 'Marcar como assistido e dar uma nota'"
+              @click="clicarAssistido"
             >
-              {{ visto === 'hoje' ? '✓ Assisti hoje' : 'Assisti hoje' }}
-            </button>
-            <button
-              class="btn btn-antes"
-              :class="{ feito: visto === 'antes' }"
-              @click="clicarAssistido('antes')"
-            >
-              {{ visto === 'antes' ? '✓ Já tinha visto' : 'Já assisti antes' }}
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+              Assistido
             </button>
             <button
               v-if="podeTrocar"
@@ -294,6 +298,7 @@ function confirmarNota(notaUsuario) {
   <AvaliacaoEstrelas
     :aberto="Boolean(marcandoComo)"
     :titulo="midia?.titulo ?? ''"
+    escolher-quando
     @confirmar="confirmarNota"
     @fechar="marcandoComo = null"
   />
