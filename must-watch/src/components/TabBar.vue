@@ -17,6 +17,7 @@ const inicial = computed(() => (conta.usuario?.nome || conta.usuario?.email || '
 const abas = [
   { para: '/', rotulo: 'Início', icone: 'inicio' },
   { para: '/busca', rotulo: 'Buscar', icone: 'busca' },
+  { para: '/descobrir', rotulo: 'Descobrir', icone: 'descobrir' },
   { para: '/listas', rotulo: 'Listas', icone: 'listas' },
 ]
 
@@ -47,7 +48,11 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
             <path d="m4 10 8-6 8 6v9H4z" />
             <path d="M9 19v-6h6v6" />
           </template>
-          <template v-else-if="aba.icone === 'busca'">
+          <template v-else-if="aba.icone === 'descobrir'">
+          <circle cx="12" cy="12" r="9" />
+          <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />
+        </template>
+        <template v-else-if="aba.icone === 'busca'">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </template>
@@ -85,6 +90,10 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
         <template v-if="aba.icone === 'inicio'">
           <path d="m4 10 8-6 8 6v9H4z" />
           <path d="M9 19v-6h6v6" />
+        </template>
+        <template v-else-if="aba.icone === 'descobrir'">
+          <circle cx="12" cy="12" r="9" />
+          <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />
         </template>
         <template v-else-if="aba.icone === 'busca'">
           <circle cx="11" cy="11" r="7" />

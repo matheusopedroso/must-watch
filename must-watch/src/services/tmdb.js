@@ -930,6 +930,85 @@ export async function descobrir(tipo, params = {}) {
   }
 }
 
+/*
+ * Novidades de um dia (página Descobrir). O TMDB não registra quando um título
+ * entra num catálogo; usamos o que ele tem e que fica próximo disso:
+ *   filmes: lançamento DIGITAL no Brasil naquele dia (streaming, aluguel, compra)
+ *   séries: episódio exibido naquele dia, de série disponível em streaming no Brasil
+ * `data` no formato AAAA-MM-DD. Duas consultas por dia (ficam no cache do TMDB).
+ * `provedores`: ids dos streamings escolhidos ("Meus streamings"); vazio = todos.
+ * Com filtro, entram só títulos que estão HOJE nesses serviços por assinatura/grátis.
+ */
+const GENEROS_FORA_DA_DESCOBERTA = '10763,10766,10767' // jornalismo, novela, talk show (episódio todo dia)
+
+export async function novidadesDoDia(data, provedores = []) {
+  const filtroStreaming = provedores.length
+    ? { watch_region: 'BR', with_watch_providers: provedores.join('|'), with_watch_monetization_types: 'flatrate|free|ads' }
+    : {}
+  const [filmes, series] = await Promise.all([
+    tmdb('discover/movie', {
+      include_adult: false,
+      region: 'BR',
+      with_release_type: '4', // digital
+      'release_date.gte': data,
+      'release_date.lte': data,
+      sort_by: 'popularity.desc',
+      ...filtroStreaming,
+    }).catch(() => ({})),
+    tmdb('discover/tv', {
+      include_adult: false,
+      'air_date.gte': data,
+      'air_date.lte': data,
+      watch_region: 'BR',
+      with_watch_monetization_types: 'flatrate|free|ads',
+      without_genres: GENEROS_FORA_DA_DESCOBERTA,
+      sort_by: 'popularity.desc',
+      ...filtroStreaming,
+    }).catch(() => ({})),
+  ])
+  // só com pôster (sem pôster quase sempre é cadastro incompleto), no máximo 12 de cada por dia
+  const montar = (lista, tipo, rotulo) => (lista || [])
+    .filter((x) => x.poster_path)
+    .slice(0, 12)
+    .map((x) => ({ ...normalizar(x, tipo), novidade: rotulo(x) }))
+  return {
+    filmes: montar(filmes.results, 'filme', () => 'Chegou ao digital'),
+    // estreia no próprio dia = série nova; senão, episódio novo de série que já existia
+    series: montar(series.results, 'serie', (x) => (x.first_air_date === data ? 'Estreia' : 'Episódio novo')),
+  }
+}
+
+/* Onde assistir um título no Brasil (cartões da Descobrir; carrega quando o cartão aparece) */
+export async function ondeAssistir(tipo, id) {
+  try {
+    return provedoresBR(await tmdb(`${TIPOS[tipo]}/${id}/watch/providers`, {}, null))
+  } catch {
+    return null
+  }
+}
+
+/*
+ * Série na Descobrir: onde assistir + qual episódio saiu naquele dia.
+ * Detalhes da série já trazem os streamings (append) e a última temporada exibida;
+ * a temporada diz quais episódios foram ao ar na data. Duas consultas, em cache.
+ *   episodio: "T1 · E5" (um) ou "T1 · E1–8" (vários no mesmo dia), ou null
+ */
+export async function novidadeDaSerie(id, data) {
+  try {
+    const d = await tmdb(`tv/${id}`, { append_to_response: 'watch/providers' })
+    const provedores = provedoresBR(d['watch/providers'])
+    const temporada = d.last_episode_to_air?.season_number
+    if (!temporada) return { provedores, episodio: null }
+    const s = await tmdb(`tv/${id}/season/${temporada}`).catch(() => null)
+    const doDia = (s?.episodes || []).filter((e) => e.air_date === data).map((e) => e.episode_number).sort((a, b) => a - b)
+    if (!doDia.length) return { provedores, episodio: null }
+    const numeros = doDia.length === 1 ? `E${doDia[0]}` : `E${doDia[0]}–${doDia[doDia.length - 1]}`
+    return { provedores, episodio: `T${temporada} · ${numeros}` }
+  } catch {
+    return { provedores: null, episodio: null }
+  }
+}
+
 /* Em alta na semana — tipo: 'filme' | 'serie' | 'todos' */
 export async function emAlta(tipo = 'todos') {
   const alvo = tipo === 'todos' ? 'all' : TIPOS[tipo]

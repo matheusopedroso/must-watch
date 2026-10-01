@@ -22,6 +22,7 @@ const router = createRouter({
       meta: { title: 'Episódio — Must Watch' },
       component: () => import('@/views/EpisodioView.vue'),
     },
+    { path: '/descobrir', name: 'descobrir', meta: { title: 'Descobrir — Must Watch', description: 'Novidades nos streamings, dia a dia: filmes que chegaram ao digital e séries com episódio novo.' }, component: () => import('@/views/DescobrirView.vue') },
     // Assistidos virou uma aba de Listas; o endereço antigo continua funcionando
     { path: '/assistidos', name: 'assistidos', redirect: { path: '/listas', query: { aba: 'assistidos' } } },
     { path: '/listas', name: 'listas', meta: { title: 'Minhas listas — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/ListasView.vue') },

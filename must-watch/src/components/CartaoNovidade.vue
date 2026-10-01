@@ -1,0 +1,114 @@
+<script setup>
+/*
+ * Cartão da timeline da Descobrir: pôster, título, o que é a novidade
+ * ("Chegou ao digital", "Estreia", "Episódio novo") e, opcionalmente, onde assistir.
+ * O pôster só carrega quando o cartão aparece na tela. "Onde assistir" usa
+ * midia.provedores se já vier pronto; senão busca ao aparecer (fica no cache).
+ * Dentro de uma linha de streaming, use :mostrar-onde="false" (a linha já diz onde).
+ */
+import { computed, ref } from 'vue'
+import { useIntersectionObserver } from '@vueuse/core'
+import { imagem, ondeAssistir } from '@/services/tmdb'
+import { analisarProvedor } from '@/utils/provedores'
+import { useUiStore } from '@/stores/ui'
+import { useConfigStore } from '@/stores/config'
+
+const props = defineProps({
+  midia: { type: Object, required: true },
+  mostrarOnde: { type: Boolean, default: true },
+})
+const ui = useUiStore()
+const config = useConfigStore()
+const meus = computed(() => new Set(config.filtros.streamingAtivo ? config.filtros.streamingSelecionados || [] : []))
+
+const cartao = ref(null)
+const visivel = ref(false)
+const provedores = ref(props.midia.provedores ?? null)
+const carregouProvedores = ref(props.midia.provedores !== undefined)
+
+const { stop } = useIntersectionObserver(cartao, async ([entrada]) => {
+  if (!entrada?.isIntersecting) return
+  visivel.value = true
+  stop()
+  if (!props.mostrarOnde || carregouProvedores.value) return
+  provedores.value = await ondeAssistir(props.midia.tipo, props.midia.id)
+  carregouProvedores.value = true
+}, { rootMargin: '200px' })
+
+// Assinatura/grátis primeiro; se não houver, mostra que dá para alugar ou comprar
+const onde = computed(() => {
+  const p = provedores.value
+  if (!p) return { lista: [], rotulo: '' }
+  const vistos = new Set()
+  const unicos = (l) => (l || []).filter((x) => x.logo && !vistos.has(x.id) && vistos.add(x.id))
+  // os de "Meus streamings" primeiro
+  const streaming = unicos([...p.assinatura, ...p.gratis, ...p.anuncios])
+    .sort((a, b) => Number(meus.value.has(b.id)) - Number(meus.value.has(a.id)))
+  if (streaming.length) return { lista: streaming.slice(0, 4), rotulo: '' }
+  const loja = unicos([...p.aluguel, ...p.compra])
+  return { lista: loja.slice(0, 3), rotulo: loja.length ? 'Alugar ou comprar' : '' }
+})
+const nomeProvedor = (x) => analisarProvedor(x.nome).nome
+
+// séries: o episódio que saiu ("T1 · E5"); estreia: "Estreia · T1 · E1"
+const selo = computed(() => {
+  const ep = props.midia.episodio
+  if (!ep) return props.midia.novidade
+  return props.midia.novidade === 'Estreia' ? `Estreia · ${ep}` : ep
+})
+</script>
+
+<template>
+  <button ref="cartao" class="cartao" type="button" @click="ui.abrirDetalhes(midia)">
+    <span class="poster">
+      <img v-if="visivel && midia.poster" :src="imagem(midia.poster, 'c')" :alt="`Pôster de ${midia.titulo}`" />
+      <span class="selo" :class="{ estreia: midia.novidade === 'Estreia' }">{{ selo }}</span>
+    </span>
+    <span class="titulo" :title="midia.titulo">{{ midia.titulo }}</span>
+    <span v-if="mostrarOnde" class="onde">
+      <template v-if="onde.lista.length">
+        <img
+          v-for="p in onde.lista"
+          :key="p.id"
+          class="logo"
+          :src="imagem(p.logo, 'p')"
+          :alt="nomeProvedor(p)"
+          :title="nomeProvedor(p)"
+          loading="lazy"
+        />
+        <small v-if="onde.rotulo">{{ onde.rotulo }}</small>
+      </template>
+      <small v-else-if="carregouProvedores" class="sem">Sem streaming no Brasil</small>
+    </span>
+  </button>
+</template>
+
+<style scoped>
+.cartao {
+  display: grid; align-content: start; gap: 4px; width: 100%; min-width: 0; padding: 0;
+  border: 0; background: none; color: var(--cream); text-align: left; font: inherit; cursor: pointer;
+}
+.poster {
+  position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; margin-bottom: 4px;
+  border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.08); background: var(--ink-3);
+  transition: border-color 0.15s, transform 0.15s;
+}
+.cartao:hover .poster, .cartao:focus-visible .poster { border-color: rgba(232, 184, 75, 0.5); transform: translateY(-2px); }
+.cartao:focus-visible { outline: none; }
+.poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.selo {
+  position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: 999px;
+  background: rgba(10, 8, 5, 0.82); color: var(--cream); backdrop-filter: blur(6px);
+  font-family: var(--ui); font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.selo.estreia { background: var(--gold); color: #231803; }
+/* uma linha só: o pôster é o destaque, o título confirma (pôster costuma vir em inglês) */
+.titulo {
+  color: rgba(246, 239, 221, 0.86); font-family: var(--ui); font-size: 12px; font-weight: 700; line-height: 1.3;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.onde { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 22px; margin-top: 2px; }
+.logo { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; }
+.onde small { color: var(--muted); font-size: 10.5px; }
+.onde .sem { opacity: 0.7; }
+</style>

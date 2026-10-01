@@ -104,7 +104,7 @@ const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.
 
   <main class="wrap">
     <RouterView v-slot="{ Component }">
-      <KeepAlive include="BuscaView">
+      <KeepAlive :include="['BuscaView', 'DescobrirView']">
         <component :is="Component" />
       </KeepAlive>
     </RouterView>
