@@ -6,6 +6,8 @@ import BotaoLista from '@/components/BotaoLista.vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import TrailerTitulo from '@/components/TrailerTitulo.vue'
 import FaixaDubladores from '@/components/FaixaDubladores.vue'
+import SeletorTemporada from '@/components/SeletorTemporada.vue'
+import OndeAssistir from '@/components/OndeAssistir.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import AvaliarMidiaModal from '@/components/AvaliarMidiaModal.vue'
 import ModalDublador from '@/components/ModalDublador.vue'
@@ -54,6 +56,8 @@ function abrirElencoDublado() {
 const marcandoComo = ref(null)
 const trocando = ref('')
 const temporadaSelecionada = ref(null)
+// até este número, as temporadas aparecem como botões; acima, num seletor com busca
+const LIMITE_BOTOES_TEMPORADA = 8
 
 /* ── linha de temporadas: setas, roda do mouse e temporada ativa sempre visível ── */
 const trilhoTemporadas = ref(null)
@@ -117,7 +121,43 @@ function temporadaDaRota(midiaAtual) {
   if (solicitada && midiaAtual.temporadasDetalhes?.some((s) => s.numero === solicitada)) {
     return solicitada
   }
-  return midiaAtual.temporadasDetalhes?.[0]?.numero ?? 1
+  return temporadaPadrao(midiaAtual)
+}
+
+/*
+ * Temporada que abre por padrão ("a atual"):
+ *   1. a que a pessoa está assistindo (tem vistos e não terminou)
+ *   2. terminou temporadas: a próxima já lançada (ou a última que viu, se não houver)
+ *   3. nunca assistiu: a mais recente já lançada
+ */
+function temporadaPadrao(midiaAtual) {
+  const lista = midiaAtual?.temporadasDetalhes || []
+  if (!lista.length) return 1
+  // calculado aqui mesmo (e não com progressoPorTemporada): esta função roda na
+  // montagem da página, antes de os computed de progresso existirem
+  const vistos = new Map()
+  const prefixo = `${midiaAtual.chave}:s`
+  for (const k of Object.keys(historico.episodiosVistos || {})) {
+    const m = k.startsWith(prefixo) && k.slice(prefixo.length).match(/^(\d+)e\d+$/)
+    if (m) vistos.set(Number(m[1]), (vistos.get(Number(m[1])) || 0) + 1)
+  }
+  const prox = midiaAtual.proximoEpisodio
+  const lancados = (t) => {
+    if (!prox?.data || t.numero < prox.temporada) return t.episodios
+    if (t.numero > prox.temporada) return 0
+    return Math.max(0, Math.min(t.episodios, prox.episodio - 1))
+  }
+  const completa = (t) => lancados(t) > 0 && (vistos.get(t.numero) || 0) >= lancados(t)
+
+  const emAndamento = lista.find((t) => vistos.get(t.numero) && !completa(t))
+  if (emAndamento) return emAndamento.numero
+  const completas = lista.filter(completa)
+  if (completas.length) {
+    const ultima = completas[completas.length - 1].numero
+    return lista.find((t) => t.numero > ultima && lancados(t))?.numero ?? ultima
+  }
+  const lancadas = lista.filter((t) => lancados(t))
+  return (lancadas[lancadas.length - 1] || lista[0]).numero
 }
 
 async function focarEpisodioAlvo() {
@@ -180,6 +220,9 @@ const nota = computed(() => {
   return null
 })
 
+// cores do Metacritic: verde (61+), amarelo (40–60), vermelho (até 39)
+const corMetacritic = (v) => (v >= 61 ? 'boa' : v >= 40 ? 'media' : 'ruim')
+
 const meta = computed(() => {
   const m = midia.value
   if (!m) return []
@@ -215,9 +258,6 @@ const linkImdb = computed(() =>
   midia.value?.imdb
     ? `https://www.imdb.com/title/${midia.value.imdb}/`
     : `https://www.imdb.com/find/?q=${encodeURIComponent(midia.value?.titulo ?? '')}`,
-)
-const linkJustWatch = computed(
-  () => `https://www.justwatch.com/br/busca?q=${encodeURIComponent(midia.value?.titulo ?? '')}`,
 )
 const podeTrocar = computed(() => Boolean(midia.value && sessao.contem(midia.value.chave)))
 const visto = computed(() => (midia.value ? historico.comoAssistiu(midia.value.chave) : null))
@@ -840,10 +880,20 @@ watch(chave, () => (creditosAbertos.value = new Set()))
               <span v-for="item in meta" :key="item">{{ item }}</span>
             </div>
 
-            <div v-if="nota" class="nota-imdb">
-              <span class="estrela">★</span>
-              <span class="nota-valor">{{ nota.valor }}</span>
-              <span class="nota-fonte">{{ nota.fonte }}</span>
+            <div v-if="nota" class="notas">
+              <div class="nota-imdb" :title="midia.votosImdb ? `${midia.votosImdb.toLocaleString('pt-BR')} votos no ${nota.fonte}` : ''">
+                <span class="estrela">★</span>
+                <span class="nota-valor">{{ nota.valor }}</span>
+                <span class="nota-fonte">{{ nota.fonte }}</span>
+              </div>
+              <div v-if="midia.rottenTomatoes != null" class="nota-extra" title="Rotten Tomatoes: % de críticas positivas">
+                <span class="nota-extra-valor" :class="{ fresco: midia.rottenTomatoes >= 60 }">{{ midia.rottenTomatoes }}%</span>
+                <span class="nota-fonte">Rotten Tomatoes</span>
+              </div>
+              <div v-if="midia.metacritic != null" class="nota-extra" title="Metacritic: média da crítica (0 a 100)">
+                <span class="nota-meta" :class="corMetacritic(midia.metacritic)">{{ midia.metacritic }}</span>
+                <span class="nota-fonte">Metacritic</span>
+              </div>
             </div>
 
             <!-- progresso na série + próximo episódio -->
@@ -932,7 +982,11 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 </div>
                 <p class="sinopse">{{ midia.sinopse || 'Sinopse ainda não disponível.' }}</p>
 
-                <div v-if="midia.direcaoSerie?.length || midia.roteiro?.length || midia.titulosAlternativos?.length" class="creditos-titulo">
+                <div v-if="midia.direcaoSerie?.length || midia.roteiro?.length || midia.titulosAlternativos?.length || midia.premios" class="creditos-titulo">
+                  <div v-if="midia.premios" class="credito-linha">
+                    <span class="credito-rotulo">Prêmios</span>
+                    <p class="premios">🏆 {{ midia.premios }}</p>
+                  </div>
                   <div v-if="midia.titulosAlternativos?.length" class="credito-linha">
                     <span class="credito-rotulo" title="Também conhecido no Brasil como">No Brasil</span>
                     <div class="credito-pessoas">
@@ -979,13 +1033,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 </div>
               </div>
 
-              <aside class="onde-assistir">
-                <div class="section-kicker">Onde assistir</div>
-                <ProvedoresLista :provedores="midia.provedores" />
-                <a class="btn btn-contorno-claro largura-total" :href="linkJustWatch" target="_blank" rel="noopener">
-                  Ver opções
-                </a>
-              </aside>
+              <OndeAssistir :provedores="midia.provedores" :titulo="midia.titulo" />
             </div>
 
             <TrailerTitulo :trailers="midia.trailers || []" :titulo="midia.titulo" />
@@ -1011,7 +1059,14 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 </div>
               </div>
 
-              <div v-if="temporadas.length" class="temporadas-wrap">
+              <SeletorTemporada
+                v-if="temporadas.length > LIMITE_BOTOES_TEMPORADA"
+                v-model="temporadaSelecionada"
+                :temporadas="temporadas"
+                :progresso="progressoPorTemporada"
+                class="seletor-temporada"
+              />
+              <div v-else-if="temporadas.length" class="temporadas-wrap">
               <button
                 v-show="podeRolarEsq"
                 class="temporadas-seta esquerda"
@@ -1674,11 +1729,25 @@ h1 {
   border-radius: 5px;
   padding: 2px 7px;
 }
+.premios { margin: 0; padding-top: 6px; color: var(--cream); font-size: 13px; line-height: 1.5; }
+.notas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.nota-extra {
+  display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px; border-radius: 12px;
+  background: rgba(20, 16, 10, 0.44); border: 1px solid rgba(244, 237, 224, 0.1);
+}
+.nota-extra-valor { color: var(--cream); font-size: 16px; font-weight: 800; }
+.nota-extra-valor.fresco { color: #e8664c; }
+.nota-meta {
+  display: inline-grid; place-items: center; min-width: 26px; height: 24px; padding: 0 4px; border-radius: 6px;
+  color: #fff; font-size: 13px; font-weight: 800;
+}
+.nota-meta.boa { background: #54a72a; }
+.nota-meta.media { background: #e2a62a; color: #231803; }
+.nota-meta.ruim { background: #d43c34; }
 .nota-imdb {
   display: inline-flex;
   align-items: baseline;
   gap: 7px;
-  margin-top: 16px;
   padding: 9px 12px;
   border-radius: 12px;
   background: rgba(20, 16, 10, 0.44);
@@ -1782,14 +1851,6 @@ h1 {
   font-size: 15px;
   line-height: 1.78;
 }
-.onde-assistir {
-  padding: 18px;
-  border-radius: 18px;
-  background: rgba(244, 237, 224, 0.035);
-  border: 1px solid rgba(244, 237, 224, 0.08);
-}
-.onde-assistir :deep(.provedores) { margin-bottom: 0; }
-.largura-total { width: 100%; justify-content: center; margin-top: 5px; }
 .episodios {
   margin-top: 34px;
   padding-top: 28px;
@@ -1850,6 +1911,7 @@ h1 {
   min-width: 0;
   margin-bottom: 8px;
 }
+.seletor-temporada { margin-bottom: 16px; }
 .temporadas-seta {
   position: absolute;
   top: 2px;

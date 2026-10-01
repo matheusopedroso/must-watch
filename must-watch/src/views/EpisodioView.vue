@@ -1,7 +1,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { detalhesEpisodio, imagem, imagemFundo, resumoSerie } from '@/services/tmdb'
+import { detalhesEpisodio, imagem, imagemFundo, ondeAssistir, resumoSerie } from '@/services/tmdb'
+import OndeAssistir from '@/components/OndeAssistir.vue'
 import { useHistoricoStore } from '@/stores/historico'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
@@ -26,6 +27,7 @@ const pessoasStore = usePessoasStore()
 
 const episodio = ref(null)
 const serie = ref(null)
+const provedoresSerie = ref(null) // onde assistir a série (o episódio não tem esse dado no TMDB)
 const erro = ref(false)
 const quantidadeVisivel = ref(12)
 const abaElenco = ref('principais')
@@ -190,6 +192,7 @@ watch(
   async ([id, temp, ep]) => {
     episodio.value = null
     serie.value = null
+    provedoresSerie.value = null
     erro.value = false
     quantidadeVisivel.value = 12
 
@@ -199,13 +202,15 @@ watch(
     }
 
     try {
-      const [dadosEpisodio, dadosSerie] = await Promise.all([
+      const [dadosEpisodio, dadosSerie, provedores] = await Promise.all([
         detalhesEpisodio(id, temp, ep),
         resumoSerie(id),
+        ondeAssistir('serie', id), // em cache: trocar de episódio não consulta de novo
       ])
       if (serieId.value !== id || temporada.value !== temp || numero.value !== ep) return
       episodio.value = dadosEpisodio
       serie.value = dadosSerie
+      provedoresSerie.value = provedores
       abaElenco.value = dadosEpisodio.elencoPrincipal?.length ? 'principais' : (
         dadosEpisodio.convidados?.length ? 'convidados' : 'extras'
       )
@@ -300,38 +305,41 @@ watch(
       </section>
 
       <main class="conteudo">
-        <section class="painel creditos-painel">
-          <div v-if="episodio.direcao.length" class="credito-linha">
-            <span class="credito-label">Direção</span>
-            <div class="credito-pessoas">
-              <button
-                v-for="pessoa in episodio.direcao"
-                :key="pessoa.id"
-                class="credito-pessoa"
-                type="button"
-                @click="abrirPessoa(pessoa)"
-              >
-                {{ pessoa.nome }}
-              </button>
+        <div class="topo-episodio">
+          <section class="painel creditos-painel">
+            <div v-if="episodio.direcao.length" class="credito-linha">
+              <span class="credito-label">Direção</span>
+              <div class="credito-pessoas">
+                <button
+                  v-for="pessoa in episodio.direcao"
+                  :key="pessoa.id"
+                  class="credito-pessoa"
+                  type="button"
+                  @click="abrirPessoa(pessoa)"
+                >
+                  {{ pessoa.nome }}
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div v-if="episodio.roteiristas.length" class="credito-linha">
-            <span class="credito-label">Roteiro</span>
-            <div class="credito-pessoas">
-              <button
-                v-for="pessoa in episodio.roteiristas"
-                :key="`${pessoa.id}-${pessoa.trabalho}`"
-                class="credito-pessoa"
-                type="button"
-                @click="abrirPessoa(pessoa)"
-              >
-                {{ pessoa.nome }}
-                <small v-if="pessoa.trabalho">{{ pessoa.trabalho }}</small>
-              </button>
+            <div v-if="episodio.roteiristas.length" class="credito-linha">
+              <span class="credito-label">Roteiro</span>
+              <div class="credito-pessoas">
+                <button
+                  v-for="pessoa in episodio.roteiristas"
+                  :key="`${pessoa.id}-${pessoa.trabalho}`"
+                  class="credito-pessoa"
+                  type="button"
+                  @click="abrirPessoa(pessoa)"
+                >
+                  {{ pessoa.nome }}
+                  <small v-if="pessoa.trabalho">{{ pessoa.trabalho }}</small>
+                </button>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+          <OndeAssistir :provedores="provedoresSerie" :titulo="serie?.name || ''" />
+        </div>
 
         <section class="painel elenco-painel">
           <div class="section-kicker">Pessoas neste episódio</div>
@@ -461,11 +469,18 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 .descricao-curta { max-width: 68ch; margin: 16px 0 0; color: rgba(246,239,221,0.82); font-size: 12px; line-height: 1.72; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
-.painel + .painel { margin-top: 16px; }
+.painel + .painel, .topo-episodio + .painel { margin-top: 16px; }
 .painel-avaliacoes-episodio { margin-top: 16px; scroll-margin-top: 90px; } /* não fica atrás da barra do topo */
 .ir-avaliacoes { display: inline-grid; place-items: center; width: 44px; padding: 0; }
 .ir-avaliacoes svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .creditos-painel { display: grid; gap: 16px; padding-block: 42px; }
+/* créditos à esquerda, "Onde assistir" à direita (no celular, um embaixo do outro) */
+.topo-episodio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 28px; align-items: start; }
+.topo-episodio > .onde-assistir { margin-top: 42px; }
+@media (max-width: 760px) {
+  .topo-episodio { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .topo-episodio > .onde-assistir { margin-top: 0; margin-bottom: 16px; }
+}
 .credito-linha { display: grid; grid-template-columns: 94px minmax(0,1fr); gap: 16px; align-items: start; }
 .credito-label { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; padding-top: 8px; }
 .credito-pessoas { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 4px; }

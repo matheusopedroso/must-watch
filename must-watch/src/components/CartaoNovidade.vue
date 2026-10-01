@@ -10,6 +10,7 @@ import { computed, ref } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
 import { imagem, ondeAssistir } from '@/services/tmdb'
 import { analisarProvedor } from '@/utils/provedores'
+import { useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
 
@@ -19,6 +20,20 @@ const props = defineProps({
 })
 const ui = useUiStore()
 const config = useConfigStore()
+const router = useRouter()
+
+// série com episódio do dia: abre a série já na temporada, rolando até o episódio
+// (mesmo caminho do "Continuar assistindo"); o resto abre a página normalmente
+function abrir() {
+  const alvo = props.midia.episodioAlvo
+  if (props.midia.tipo !== 'serie' || !alvo) return ui.abrirDetalhes(props.midia)
+  ui.lembrar(props.midia)
+  router.push({
+    name: 'detalhes',
+    params: { tipo: 'serie', id: String(props.midia.id) },
+    query: { temporada: String(alvo.temporada), episodio: String(alvo.episodio) },
+  })
+}
 const meus = computed(() => new Set(config.filtros.streamingAtivo ? config.filtros.streamingSelecionados || [] : []))
 
 const cartao = ref(null)
@@ -59,7 +74,7 @@ const selo = computed(() => {
 </script>
 
 <template>
-  <button ref="cartao" class="cartao" type="button" @click="ui.abrirDetalhes(midia)">
+  <button ref="cartao" class="cartao" type="button" @click="abrir">
     <span class="poster">
       <img v-if="visivel && midia.poster" :src="imagem(midia.poster, 'c')" :alt="`Pôster de ${midia.titulo}`" />
       <span class="selo" :class="{ estreia: midia.novidade === 'Estreia' }">{{ selo }}</span>

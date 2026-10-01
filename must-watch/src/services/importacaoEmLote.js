@@ -50,7 +50,7 @@ export async function importarPaginaDaWiki(tituloPagina, tipo, { dublagens, estu
   const alvos = titulos.map(normalizarNome)
   let melhor = null
   for (const id of ids) {
-    const midia = await detalhes(tipo, id)
+    const midia = await detalhes(tipo, id, { comNotas: false }) // notas do OMDb não servem aqui
     await dublagens.carregar(midia.chave)
     if (dublagens.temDublagem(midia.chave)) {
       // já cadastrada (manual ou importada antes): não mexe

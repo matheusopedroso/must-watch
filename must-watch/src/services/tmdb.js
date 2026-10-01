@@ -5,9 +5,10 @@
 */
 import { TIPOS, chaveDe } from '@/utils/midia'
 import { personagemPtBr } from '@/utils/personagem'
+import { premiosPtBr } from '@/utils/premios'
+import { chamarFuncaoFirebase } from '@/services/firebase'
 
 const TMDB_KEY = import.meta.env.VITE_TMDB_KEY
-const OMDB_KEY = import.meta.env.VITE_OMDB_KEY
 const BASE = 'https://api.themoviedb.org/3'
 
 const TAMANHOS = {
@@ -416,7 +417,8 @@ function episodioResumo(e) {
   }
 }
 
-export async function detalhes(tipo, id) {
+// comNotas: false pula as notas externas (ex.: importação em lote, que não as usa)
+export async function detalhes(tipo, id, { comNotas = true } = {}) {
   const ehSerie = tipo === 'serie'
   const extras = ehSerie
     ? 'credits,aggregate_credits,content_ratings,watch/providers,external_ids,videos,alternative_titles'
@@ -545,7 +547,14 @@ export async function detalhes(tipo, id) {
           'Author',
         ].includes(p.job)),
       )
-  m.notaImdb = await notaImdb(m.imdb)
+  if (comNotas) {
+    const notas = await notasExternas(m.imdb)
+    m.notaImdb = notas?.imdb || null
+    m.votosImdb = notas?.votosImdb || null
+    m.rottenTomatoes = notas?.rottenTomatoes ?? null
+    m.metacritic = notas?.metacritic ?? null
+    m.premios = premiosPtBr(notas?.premios)
+  }
   return m
 }
 
@@ -638,15 +647,21 @@ export function trailersDe(videos = []) {
     }))
 }
 
-async function notaImdb(imdbId) {
-  if (!OMDB_KEY || !imdbId) return null
-  try {
-    const r = await fetch(`https://www.omdbapi.com/?i=${imdbId}&apikey=${OMDB_KEY}`)
-    const o = await r.json()
-    return o.imdbRating && o.imdbRating !== 'N/A' ? o.imdbRating : null
-  } catch {
-    return null
+/*
+ * Notas externas pelo OMDb (IMDb, Rotten Tomatoes, Metacritic, prêmios), via a
+ * Cloud Function notasOmdb — a chave fica no servidor, e lá há cache de 7 dias
+ * por título. Aqui, cache da sessão: reabrir o título não pergunta de novo.
+ */
+const notasCache = new Map()
+async function notasExternas(imdbId) {
+  if (!imdbId) return null
+  if (!notasCache.has(imdbId)) {
+    notasCache.set(imdbId, chamarFuncaoFirebase('notasOmdb', { imdbId }).catch(() => {
+      notasCache.delete(imdbId) // falhou: tenta de novo na próxima vez
+      return null
+    }))
   }
+  return notasCache.get(imdbId)
 }
 
 /* ═══ LISTAGENS ═══ */
@@ -992,20 +1007,21 @@ export async function ondeAssistir(tipo, id) {
  * Detalhes da série já trazem os streamings (append) e a última temporada exibida;
  * a temporada diz quais episódios foram ao ar na data. Duas consultas, em cache.
  *   episodio: "T1 · E5" (um) ou "T1 · E1–8" (vários no mesmo dia), ou null
+ *   episodioAlvo: { temporada, episodio } — o primeiro do dia, para abrir a série nele
  */
 export async function novidadeDaSerie(id, data) {
   try {
     const d = await tmdb(`tv/${id}`, { append_to_response: 'watch/providers' })
     const provedores = provedoresBR(d['watch/providers'])
     const temporada = d.last_episode_to_air?.season_number
-    if (!temporada) return { provedores, episodio: null }
+    if (!temporada) return { provedores, episodio: null, episodioAlvo: null }
     const s = await tmdb(`tv/${id}/season/${temporada}`).catch(() => null)
     const doDia = (s?.episodes || []).filter((e) => e.air_date === data).map((e) => e.episode_number).sort((a, b) => a - b)
-    if (!doDia.length) return { provedores, episodio: null }
+    if (!doDia.length) return { provedores, episodio: null, episodioAlvo: null }
     const numeros = doDia.length === 1 ? `E${doDia[0]}` : `E${doDia[0]}–${doDia[doDia.length - 1]}`
-    return { provedores, episodio: `T${temporada} · ${numeros}` }
+    return { provedores, episodio: `T${temporada} · ${numeros}`, episodioAlvo: { temporada, episodio: doDia[0] } }
   } catch {
-    return { provedores: null, episodio: null }
+    return { provedores: null, episodio: null, episodioAlvo: null }
   }
 }
 

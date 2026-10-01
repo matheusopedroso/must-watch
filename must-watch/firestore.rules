@@ -124,6 +124,11 @@ service cloud.firestore {
       allow write: if isAdmin() && request.resource.data.get('pessoas', {}) is map;
     }
 
+    // Cache das notas do OMDb: só a Cloud Function notasOmdb lê e grava.
+    match /notas/{imdbId} {
+      allow read, write: if false;
+    }
+
     // Convites do beta fechado: só o admin lê e grava pelo app.
     // O resgate é feito pela Cloud Function resgatarConvite (Admin SDK).
     match /convites/{codigo} {
