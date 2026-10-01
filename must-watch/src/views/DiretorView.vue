@@ -17,6 +17,7 @@ import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { ehIdLocal, idDaPessoa } from '@/utils/pessoaLocal'
 import { rotuloTemporadas } from '@/utils/temporadas'
+import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 
 const route = useRoute()
 const router = useRouter()
@@ -67,7 +68,10 @@ const falecido = computed(() => situacao.value === 'falecido')
 const ROTULO_SITUACAO = { ativo: 'Em atividade', aposentado: 'Aposentado', falecido: 'Falecido' }
 const podeApoiarDublador = computed(() => Boolean(perfilDublador.value?.urlApoio) && !falecido.value)
 const dubladoresDoAtor = ref([])   // obras em que esta pessoa FOI dublada
-const abaPessoa = ref('direcao') // direcao | atuacao | producao | roteiro | eleMesmo | outros | dubladores | dublados | titulos
+// aba na URL (?aba=atuacao): voltar para a página reabre a mesma aba.
+// Padrão: direção; para pessoa só do app (sem TMDB), atores dublados.
+const ABAS_PESSOA = ['direcao', 'atuacao', 'producao', 'roteiro', 'eleMesmo', 'outros', 'dubladores', 'dublados', 'titulos']
+const abaPessoa = useAbaNaUrl({ validas: ABAS_PESSOA, padrao: () => (ehIdLocal(route.params.id) ? 'dublados' : 'direcao') })
 
 /* Aba Dubladores: agrupa por dublador; cada um lista as obras em que fez a voz */
 const vozesDoAtor = computed(() => {
@@ -368,7 +372,6 @@ watch(
     dublagens.value = []
     perfilDublador.value = null
     dubladoresDoAtor.value = []
-    abaPessoa.value = ehIdLocal(valor) ? 'dublados' : 'direcao'
     listaVozes.limpar()
     listaDublados.limpar()
     listaTitulos.limpar()
@@ -1269,12 +1272,25 @@ border-radius: 8px;
   .modal-biografia-conteudo { padding: 16px; }
   .modal-biografia-conteudo p { font-size: 12px; line-height: 1.72; }
 
-  .item-filmografia { grid-template-columns: 54px minmax(0,1fr) auto; gap: 8px; padding: 8px; }
-  .item-poster, .sem-poster { width: 54px; height: 81px; }
-  .item-info h3 { font-size: 16px; }
+  /* celular: mesmo padrão compacto dos cartões das abas de dublagem (card-voz) —
+     título numa linha só com "…", textos menores e pôster menor */
+  .item-filmografia { grid-template-columns: 44px minmax(0,1fr) auto; gap: 10px; padding: 10px 8px 10px 10px; }
+  .item-poster-wrap { width: 44px; height: 66px; }
+  .item-poster, .sem-poster { width: 44px; height: 66px; }
+  .sem-poster { font-size: 9px; }
   .item-titulo-linha { gap: 8px; }
+  .item-info h3 {
+    margin: 0 0 3px; font-family: var(--ui); font-size: 13.5px; font-weight: 700;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .item-episodios { font-size: 10px; letter-spacing: 0.06em; }
+  .item-sub { gap: 2px 6px; font-size: 10px; letter-spacing: 0.06em; font-weight: 700; }
+  .item-genero {
+    margin: 3px 0 0; font-size: 10.5px; letter-spacing: 0.04em;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
   .item-sinopse { display: none; }
-  .item-seta { font-size: 24px; }
+  .item-seta { font-size: 20px; }
 }
 
 .item-episodios-botao {
@@ -1307,9 +1323,11 @@ padding: 4px 0;
 .aba-pessoa:hover { background: rgba(244,237,224,0.07); color: var(--cream); }
 .aba-pessoa.ativa { color: var(--cream); border-color: rgba(232,184,75,0.42); background: rgba(232,184,75,0.1); }
 /* Aba Dubladores: mesmo cartão do elenco na página do título */
-.lista-vozes { display: grid; gap: 10px; }
+/* minmax(0, 1fr) + min-width: 0: sem isso o item da grade não encolhe abaixo do
+   texto (o resumo não quebra linha) e o cartão empurra a página para fora no celular */
+.lista-vozes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .card-voz {
-  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px;
+  display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; padding: 10px;
   border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
   font: inherit; color: inherit; text-align: left; cursor: pointer;
 }
@@ -1325,7 +1343,7 @@ padding: 4px 0;
 .card-voz-seta { width: 17px; height: 17px; flex: 0 0 auto; }
 .card-voz-info { flex: 1; min-width: 0; }
 .card-voz-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
-.card-voz-nome { min-width: 0; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-voz-nome { min-width: 0; max-width: 100%; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-voz-qtd { flex: 0 0 auto; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
 .card-voz-resumo {
   display: block; margin-top: 3px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; line-height: 1.3;
@@ -1334,7 +1352,9 @@ padding: 4px 0;
 @media (max-width: 760px) {
   .card-voz { gap: 10px; padding: 10px 8px 10px 10px; }
   .card-voz img, .card-voz-sem-foto { width: 44px; height: 44px; }
-  .card-voz-topo { flex-direction: column; align-items: flex-start; gap: 2px; }
+  /* em coluna, "stretch" limita o nome à largura do cartão: assim ele corta em "…"
+     em vez de crescer com o texto e empurrar a tela */
+  .card-voz-topo { flex-direction: column; align-items: stretch; gap: 2px; }
   .card-voz-nome { font-size: 13.5px; }
   .card-voz-qtd { font-size: 10px; letter-spacing: 0.06em; }
   .card-voz-seta { width: 14px; height: 14px; }
@@ -1346,7 +1366,7 @@ padding: 4px 0;
 .voz-modal-topo { display: flex; align-items: center; gap: 14px; margin: 4px 36px 18px 0; }
 .voz-modal-nome { margin: 0; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; }
 .voz-modal-sub { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
-.voz-modal-lista { display: grid; gap: 8px; max-height: min(55vh, 520px); overflow-y: auto; overscroll-behavior: contain; }
+.voz-modal-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-height: min(55vh, 520px); overflow-y: auto; overscroll-behavior: contain; }
 .voz-modal-item {
   display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 12px;
   width: 100%; padding: 8px; border-radius: 12px; font: inherit; color: inherit; text-align: left; cursor: pointer;

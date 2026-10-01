@@ -26,6 +26,7 @@ import { usePessoasStore } from '@/stores/pessoas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { useEstudiosStore } from '@/stores/estudios'
 import { encontrarPaginaAutomatica, estudiosUsados, listaFinal } from '@/services/importarDublagem'
+import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 
 const route = useRoute()
 const router = useRouter()
@@ -41,7 +42,8 @@ const estudiosStore = useEstudiosStore()
 
 const midia = ref(null)
 const erro = ref(false)
-const aba = ref('detalhes')
+// aba na URL (?aba=elenco): voltar para a página reabre a mesma aba
+const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco', 'guia', 'avaliacoes'], padrao: 'detalhes' })
 const abasTitulo = ref(null)
 
 // Faixa "Conheça os dubladores": vai para a aba Elenco e sobe até as abas
@@ -138,7 +140,6 @@ watch(
       return
     }
 
-    aba.value = 'detalhes'
     erro.value = false
     temporadaSelecionada.value = null
     episodios.value = []
