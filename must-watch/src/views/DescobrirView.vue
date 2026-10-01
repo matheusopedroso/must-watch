@@ -197,6 +197,25 @@ const timeline = computed(() => dias.value
       </div>
     </section>
 
+    <!-- carregando: mesma estrutura da timeline (dia > streaming > trilho de cartões) -->
+    <div v-if="carregando" class="esqueleto-timeline" aria-busy="true" aria-label="Carregando novidades">
+      <section v-for="d in (dias.length ? 1 : 2)" :key="`esq-dia-${d}`" class="dia">
+        <h2 class="dia-titulo"><span class="ponto ponto-esqueleto" aria-hidden="true"></span><span class="esqueleto esq-texto esq-dia"></span></h2>
+        <div v-for="l in 2" :key="`esq-linha-${l}`" class="linha">
+          <h3 class="servico">
+            <span class="esqueleto servico-logo"></span>
+            <span class="esqueleto esq-texto esq-servico"></span>
+          </h3>
+          <div class="trilho trilho-esqueleto">
+            <div v-for="c in 8" :key="c" class="esq-cartao">
+              <div class="esqueleto esq-poster"></div>
+              <div class="esqueleto esq-texto esq-titulo"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <p v-if="!carregando && dias.length && !timeline.length" class="vazio">
       Nenhuma novidade {{ filtro === 'filme' ? 'de filme' : filtro === 'serie' ? 'de série' : '' }}
       {{ provedores.length ? 'nos seus streamings' : '' }} nestes dias.
@@ -206,8 +225,8 @@ const timeline = computed(() => dias.value
     <ModalStreamings :aberto="streamingsAberto" @fechar="streamingsAberto = false" />
 
     <div class="mais">
-      <button class="btn btn-contorno-claro" type="button" :disabled="carregando" @click="carregarMais">
-        {{ carregando ? 'Carregando…' : dias.length ? 'Carregar semana anterior' : 'Tentar de novo' }}
+      <button v-if="!carregando" class="btn btn-contorno-claro" type="button" @click="carregarMais">
+        {{ dias.length ? 'Carregar semana anterior' : 'Tentar de novo' }}
       </button>
     </div>
   </div>
@@ -256,6 +275,16 @@ const timeline = computed(() => dias.value
   overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x proximity;
 }
 .trilho-item { scroll-snap-align: start; }
+/* esqueleto: mesmas medidas dos cartões reais, para a tela não pular ao carregar */
+.trilho-esqueleto { overflow: hidden; }
+.esq-cartao { display: grid; gap: 8px; }
+.esq-poster { aspect-ratio: 2 / 3; border-radius: 12px; }
+.esq-texto { display: block; height: 12px; border-radius: 6px; }
+.esq-titulo { width: 80%; }
+.esq-dia { width: 110px; }
+.esq-servico { width: 120px; height: 16px; }
+.ponto-esqueleto { animation: pulsar 1.3s ease-in-out infinite; }
+@keyframes pulsar { 50% { opacity: 0.4; } }
 .vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 13px; }
 .mais { display: flex; justify-content: center; margin-top: 28px; }
 

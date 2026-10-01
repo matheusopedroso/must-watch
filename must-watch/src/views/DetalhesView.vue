@@ -15,6 +15,7 @@ import ModalDublador from '@/components/ModalDublador.vue'
 import ModalDubladores from '@/components/ModalDubladores.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import ModalImportarDublagem from '@/components/ModalImportarDublagem.vue'
+import ModalEstudiosLote from '@/components/ModalEstudiosLote.vue'
 import { detalhes as buscarDetalhes, episodiosDaTemporada, episodiosDaPessoaNaSerie, imagem, imagemFundo } from '@/services/tmdb'
 import { TIPOS, formatarDuracao, plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { SIGNIFICADO_CLASSIFICACAO, iconeDescritor } from '@/utils/classificacao'
@@ -649,6 +650,14 @@ async function salvarDublador(lista) {
 const importandoDublagem = ref(false)
 const fonteDublagem = computed(() => dublagens.fonteDe(midia.value?.chave))
 
+/* ---- Estúdio em lote (admin): quando a importação veio sem estúdio ---- */
+const estudiosEmLote = ref(false)
+const elencoCompleto = computed(() => [...(midia.value?.elenco || []), ...(midia.value?.elencoSecundario || [])])
+function aoAplicarEstudios({ total, estudio }) {
+  estudiosEmLote.value = false
+  ui.avisar(`${estudio} definido em ${total} ${total === 1 ? 'dublador' : 'dubladores'} ✓`)
+}
+
 function aoImportarDublagem({ importados, total }) {
   importandoDublagem.value = false
   ui.avisar(importados === total
@@ -1263,6 +1272,16 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
                   Importar dublagem
                 </button>
+                <button
+                  v-if="ehAdmin && dublagens.temDublagem(midia.chave)"
+                  class="importar-dublagem"
+                  type="button"
+                  title="Definir o estúdio de vários dubladores de uma vez"
+                  @click="estudiosEmLote = true"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16" /><path d="M6 20V10l6-5 6 5v10" /><path d="M10 20v-5h4v5" /></svg>
+                  Estúdios em lote
+                </button>
               </div>
 
               <p v-if="ehAdmin && situacaoAuto" class="auto-dublagem" :class="situacaoAuto.tipo">
@@ -1581,6 +1600,14 @@ watch(chave, () => (creditosAbertos.value = new Set()))
     :midia="midia"
     @concluido="aoImportarDublagem"
     @fechar="importandoDublagem = false"
+  />
+
+  <ModalEstudiosLote
+    :aberto="estudiosEmLote"
+    :midia="midia"
+    :elenco="elencoCompleto"
+    @concluido="aoAplicarEstudios"
+    @fechar="estudiosEmLote = false"
   />
 
   <ModalDubladores
@@ -2316,7 +2343,8 @@ h1 {
   background: rgba(232, 184, 75, 0.08);
 }
 .elenco-secao { margin-top: 6px; }
-.elenco-cabecalho { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.elenco-cabecalho { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin-bottom: 16px; }
+.elenco-cabecalho > div:first-child { margin-right: auto; }
 .importar-dublagem {
   display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
   padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(232, 184, 75, 0.45);
