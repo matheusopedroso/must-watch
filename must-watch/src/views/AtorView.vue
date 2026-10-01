@@ -12,6 +12,7 @@ import ModalTransferirDublagens from '@/components/ModalTransferirDublagens.vue'
 import ModalComplementoPessoa from '@/components/ModalComplementoPessoa.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
+import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
@@ -515,20 +516,13 @@ async function abrirEpisodios(obra) {
 
 <template>
   <div class="detalhes-page ator-page">
-    <header class="barra-flutuante">
-      <button class="barra-btn" type="button" aria-label="Voltar" title="Voltar" @click="voltar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-      </button>
-      <div class="barra-titulo" :title="pessoa?.nome || 'Ator'">
-        {{ pessoa?.nome || 'Ator' }}
-      </div>
-      <button class="barra-btn" type="button" aria-label="Compartilhar" title="Compartilhar" :disabled="!pessoa" @click="compartilhar">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" />
-          <path d="m8.2 10.8 7.5-4.2M8.2 13.2l7.5 4.2" />
-        </svg>
-      </button>
-    </header>
+    <BarraFlutuante
+      :titulo="pessoa?.nome"
+      titulo-fallback="Ator"
+      :compartilhar-desabilitado="!pessoa"
+      @voltar="voltar"
+      @compartilhar="compartilhar"
+    />
 
     <div v-if="erro" class="estado detalhe-erro">
       <h2>Não foi possível carregar o ator</h2>
@@ -625,7 +619,7 @@ async function abrirEpisodios(obra) {
             <div class="acoes-pessoa">
               <a
                 v-if="pessoa.imdb"
-                class="btn btn-ouro acao-imdb"
+                class="btn primary radius-md acao-imdb"
                 :href="`https://www.imdb.com/name/${pessoa.imdb}/`"
                 target="_blank"
                 rel="noopener"

@@ -31,28 +31,31 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 </script>
 
 <template>
-  <header class="nav-flutuante" :class="{ oculto: props.navegacaoOculta }">
-    <RouterLink to="/" class="marca" aria-label="Must Watch — início">
+  <header
+    class="nav-flutuante position-fixed z-index-50 d-grid d-grid-3 align-center gap-default p-t-sx p-r-sx p-b-sx p-l-default radius-default"
+    :class="{ oculto: props.navegacaoOculta }"
+  >
+    <RouterLink to="/" class="marca d-flex align-center" aria-label="Must Watch — início">
       <img src="/must-watch-logo.svg" alt="Must Watch" />
     </RouterLink>
 
-    <nav class="links" aria-label="Navegação principal">
+    <nav class="links d-flex align-center gap-sx" aria-label="Navegação principal">
       <RouterLink
         v-for="aba in abasPc"
         :key="aba.para"
         :to="aba.para"
-        :class="{ active: ativa(aba.para) }"
+        :class="['p-t-sx', 'p-r-default', 'p-b-sx', 'p-l-default', 'radius-default', { active: ativa(aba.para) }]"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="icon icon-default" viewBox="0 0 24 24" aria-hidden="true">
           <template v-if="aba.icone === 'inicio'">
             <path d="m4 10 8-6 8 6v9H4z" />
             <path d="M9 19v-6h6v6" />
           </template>
           <template v-else-if="aba.icone === 'descobrir'">
-          <circle cx="12" cy="12" r="9" />
-          <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />
-        </template>
-        <template v-else-if="aba.icone === 'busca'">
+            <circle cx="12" cy="12" r="9" />
+            <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />
+          </template>
+          <template v-else-if="aba.icone === 'busca'">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </template>
@@ -67,26 +70,26 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
       </RouterLink>
     </nav>
 
-    <RouterLink to="/ajustes" class="perfil" aria-label="Abrir ajustes e perfil">
-      <span v-if="conta.conectadoGoogle && conta.usuario?.foto && !fotoFalhou" class="avatar">
+    <RouterLink to="/ajustes" class="perfil d-grid grid-center radius-full" aria-label="Abrir ajustes e perfil">
+      <span v-if="conta.conectadoGoogle && conta.usuario?.foto && !fotoFalhou" class="avatar d-grid grid-center radius-full overflow-hidden">
         <img :src="conta.usuario.foto" alt="" referrerpolicy="no-referrer" @error="fotoFalhou = true" />
       </span>
-      <span v-else-if="conta.conectadoGoogle" class="avatar">{{ inicial }}</span>
-      <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+      <span v-else-if="conta.conectadoGoogle" class="avatar d-grid grid-center radius-full">{{ inicial }}</span>
+      <svg v-else class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="8" r="3.5" />
         <path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6" />
       </svg>
     </RouterLink>
   </header>
 
-  <nav class="mobile-tabbar" aria-label="Navegação principal móvel">
+  <nav class="mobile-tabbar position-fixed z-index-55 d-none align-center justify-between gap-sx p-sx radius-full" aria-label="Navegação principal móvel">
     <RouterLink
       v-for="aba in abas"
       :key="aba.para"
       :to="aba.para"
-      :class="{ active: ativa(aba.para) }"
+      :class="['p-t-sx', 'p-r-sx', 'p-b-sx', 'p-l-sx', 'radius-full', { active: ativa(aba.para) }]"
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
+      <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
         <template v-if="aba.icone === 'inicio'">
           <path d="m4 10 8-6 8 6v9H4z" />
           <path d="M9 19v-6h6v6" />
@@ -110,20 +113,12 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 
 <style scoped>
 .nav-flutuante {
-  position: fixed;
   top: 16px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 50;
   width: min(1180px, calc(100% - 32px));
   min-height: 60px;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 16px;
-  padding: 7px 10px 7px 18px;
   border: 1px solid rgba(244, 237, 224, 0.12);
-  border-radius: 20px;
   background: rgba(25, 19, 12, 0.72);
   backdrop-filter: blur(22px) saturate(150%);
   -webkit-backdrop-filter: blur(22px) saturate(150%);
@@ -138,8 +133,6 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 }
 .marca {
   justify-self: start;
-  display: flex;
-  align-items: center;
   width: 112px;
   line-height: 0;
   text-decoration: none;
@@ -149,17 +142,10 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   width: 100%;
   height: auto;
 }
-.links {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
 .links a {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 12px;
-  border-radius: 12px;
+  gap: 8px;
   color: var(--muted);
   text-decoration: none;
   font-size: 10.5px;
@@ -174,8 +160,6 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   background: var(--gold);
 }
 .links svg {
-  width: 17px;
-  height: 17px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -196,9 +180,6 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   justify-self: end;
   width: 40px;
   height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
   color: var(--muted);
   background: rgba(244, 237, 224, 0.05);
   text-decoration: none;
@@ -206,8 +187,6 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 }
 .perfil:hover { color: var(--gold); border-color: rgba(232, 184, 75, 0.45); }
 .perfil svg {
-  width: 20px;
-  height: 20px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -216,10 +195,6 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 .avatar {
   width: 100%;
   height: 100%;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  overflow: hidden;
   color: var(--gold);
   font-family: var(--display);
   font-size: 13px;
@@ -227,7 +202,73 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .mobile-tabbar {
-  display: none;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 10px);
+  transform: translateX(-50%);
+  width: min(390px, calc(100% - 20px));
+  border: 1px solid rgba(244, 237, 224, 0.12);
+  background: rgba(25, 19, 12, 0.82);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow:
+    0 14px 42px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(244, 237, 224, 0.07);
+}
+.mobile-tabbar a {
+  min-width: 0;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color 0.18s, background 0.18s, flex 0.18s, gap 0.18s;
+}
+.mobile-tabbar a.active {
+  flex: 1.35 1 0;
+  gap: 8px;
+  color: var(--ink);
+  background: var(--gold);
+}
+.mobile-tabbar a:not(.active):hover { color: var(--cream); }
+.mobile-tabbar svg {
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mobile-tabbar a > span {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 0.18s ease, opacity 0.15s ease;
+}
+.mobile-tabbar a.active > span {
+  max-width: 70px;
+  opacity: 1;
+}
+.mobile-tabbar b {
+  min-width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(244, 237, 224, 0.14);
+  color: var(--cream);
+  font-size: 8px;
+}
+.mobile-tabbar a.active b {
+  background: rgba(26, 17, 8, 0.2);
+  color: var(--ink);
 }
 
 @media (max-width: 760px) {
@@ -239,121 +280,25 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
     gap: 8px;
   }
 
-  .links {
-    display: none;
-  }
+  .links { display: none; }
 
-  .marca {
-    width: 96px;
-  }
+  .marca { width: 96px; }
 
   .perfil {
     width: 36px;
     height: 36px;
   }
 
-  .mobile-tabbar {
-    position: fixed;
-    left: 50%;
-    bottom: calc(env(safe-area-inset-bottom) + 10px);
-    transform: translateX(-50%);
-    z-index: 55;
-    width: min(390px, calc(100% - 20px));
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 3px;
-    padding: 6px;
-    border: 1px solid rgba(244, 237, 224, 0.12);
-    border-radius: 999px;
-    background: rgba(25, 19, 12, 0.82);
-    backdrop-filter: blur(22px) saturate(160%);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    box-shadow:
-      0 14px 42px rgba(0, 0, 0, 0.48),
-      inset 0 1px 0 rgba(244, 237, 224, 0.07);
-  }
-
-  .mobile-tabbar a {
-    min-width: 0;
-    flex: 1 1 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0;
-    padding: 11px 8px;
-    border-radius: 999px;
-    color: var(--muted);
-    text-decoration: none;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    transition: color 0.18s, background 0.18s, flex 0.18s, gap 0.18s;
-  }
-
-  .mobile-tabbar a.active {
-    flex: 1.35 1 0;
-    gap: 6px;
-    color: var(--ink);
-    background: var(--gold);
-  }
-
-  .mobile-tabbar a:not(.active):hover {
-    color: var(--cream);
-  }
-
-  .mobile-tabbar svg {
-    width: 19px;
-    height: 19px;
-    flex: 0 0 auto;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .mobile-tabbar a > span {
-    max-width: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: max-width 0.18s ease, opacity 0.15s ease;
-  }
-
-  .mobile-tabbar a.active > span {
-    max-width: 70px;
-    opacity: 1;
-  }
-
-  .mobile-tabbar b {
-    min-width: 16px;
-    height: 16px;
-    display: grid;
-    place-items: center;
-    padding: 0 4px;
-    border-radius: 999px;
-    background: rgba(244, 237, 224, 0.14);
-    color: var(--cream);
-    font-size: 8px;
-  }
-
-  .mobile-tabbar a.active b {
-    background: rgba(26, 17, 8, 0.2);
-    color: var(--ink);
-  }
+  .mobile-tabbar { display: flex; }
 }
 
 @media (max-width: 430px) {
   .nav-flutuante {
-    top: 10px;
-    min-height: 54px;
+    top: 8px;
+    min-height: 56px;
   }
 
-  .marca {
-    width: 96px;
-  }
+  .marca { width: 96px; }
 
   .mobile-tabbar {
     width: calc(100% - 16px);
@@ -361,7 +306,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   }
 
   .mobile-tabbar a {
-    padding: 10px 6px;
+    padding: 8px;
     font-size: 9px;
   }
 

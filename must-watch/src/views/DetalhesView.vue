@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 import BotaoLista from '@/components/BotaoLista.vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
+import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import TrailerTitulo from '@/components/TrailerTitulo.vue'
 import FaixaDubladores from '@/components/FaixaDubladores.vue'
 import SeletorTemporada from '@/components/SeletorTemporada.vue'
@@ -825,49 +826,14 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 
 <template>
   <div class="detalhes-page">
-    <header class="barra-flutuante">
-      <button class="barra-btn" aria-label="Voltar" title="Voltar" @click="voltar">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m15 18-6-6 6-6" />
-        </svg>
-      </button>
-      <div class="barra-titulo" :title="midia?.titulo || 'Detalhes'">
-        {{ midia?.titulo || 'Detalhes' }}
-      </div>
-      <div class="barra-acoes">
-        <!-- Letterboxd: só filmes (lá quase não há séries). O link pelo id do TMDB
-             redireciona para a página do filme; não precisa de API nem consulta. -->
-        <a
-          v-if="midia?.tipo === 'filme' && midia?.id"
-          class="barra-btn letterboxd"
-          :href="`https://letterboxd.com/tmdb/${midia.id}/`"
-          target="_blank"
-          rel="noopener"
-          aria-label="Ver no Letterboxd"
-          title="Ver no Letterboxd"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="5.5" cy="12" r="4.3" fill="#ff8000" />
-            <circle cx="18.5" cy="12" r="4.3" fill="#40bcf4" />
-            <circle cx="12" cy="12" r="4.3" fill="#00e054" />
-          </svg>
-        </a>
-        <button
-          class="barra-btn"
-          aria-label="Compartilhar"
-          title="Compartilhar"
-          :disabled="!midia"
-          @click="compartilhar"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="18" cy="5" r="2.5" />
-            <circle cx="6" cy="12" r="2.5" />
-            <circle cx="18" cy="19" r="2.5" />
-            <path d="m8.2 10.8 7.6-4.2M8.2 13.2l7.6 4.2" />
-          </svg>
-        </button>
-      </div>
-    </header>
+    <BarraFlutuante
+      :titulo="midia?.titulo"
+      titulo-fallback="Detalhes"
+      :compartilhar-desabilitado="!midia"
+      :letterboxd-id="midia?.tipo === 'filme' ? midia?.id : null"
+      @voltar="voltar"
+      @compartilhar="compartilhar"
+    />
 
     <div v-if="erro && !midia" class="estado detalhe-erro">
       <h2>Não deu para carregar</h2>
