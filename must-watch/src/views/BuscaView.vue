@@ -308,7 +308,7 @@ onBeforeUnmount(() => {
   </div>
 
   <template v-if="estado === 'inicio'">
-    <RouterLink class="atalho-estudios" :to="{ name: 'estudios' }">
+    <RouterLink class="atalho-estudios m-b-md" :to="{ name: 'estudios' }">
       <span class="atalho-icone" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M4 20h16" /><path d="M6 20V10l6-5 6 5v10" /><path d="M10 20v-5h4v5" /></svg>
       </span>
@@ -500,7 +500,7 @@ onBeforeUnmount(() => {
 }
 .atalho-estudios {
   display: flex; align-items: center; gap: 12px; width: min(1040px, calc(100% - 32px)); box-sizing: border-box;
-  margin: 8px auto 4px; padding: 12px 14px; border-radius: 16px; text-decoration: none; color: var(--cream);
+  margin: 8px auto 24px; padding: 12px 14px; border-radius: 16px; text-decoration: none; color: var(--cream);
   background: linear-gradient(90deg, rgba(232, 184, 75, 0.1), rgba(232, 184, 75, 0.02));
   border: 1px solid rgba(232, 184, 75, 0.24);
 }
