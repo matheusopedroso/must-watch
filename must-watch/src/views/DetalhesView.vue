@@ -981,7 +981,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 Assistido
               </button>
               <button
-                class="btn btn-avaliar small"
+                class="btn btn-avaliar small radius-md"
                 :class="{ feito: Boolean(avaliacaoAtual) }"
                 type="button"
                 @click="abrirAvaliacao()"
@@ -1793,7 +1793,7 @@ h1 {
 .premios { margin: 0; padding-top: 6px; color: var(--cream); font-size: 13px; line-height: 1.5; }
 .notas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .nota-extra {
-  display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px; border-radius: 12px;
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 8px;
   background: rgba(20, 16, 10, 0.44); border: 1px solid rgba(244, 237, 224, 0.1);
 }
 .nota-extra-valor { color: var(--cream); font-size: 16px; font-weight: 800; }
@@ -1818,8 +1818,8 @@ h1 {
   display: inline-flex;
   align-items: baseline;
   gap: 7px;
-  padding: 9px 12px;
-  border-radius: 12px;
+  padding: 8px 16px;
+  border-radius: 8px;
   background: rgba(20, 16, 10, 0.44);
   border: 1px solid rgba(244, 237, 224, 0.1);
 }

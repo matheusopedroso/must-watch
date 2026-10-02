@@ -82,12 +82,12 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
     </RouterLink>
   </header>
 
-  <nav class="mobile-tabbar position-fixed z-index-55 d-none align-center justify-between gap-sx p-sx radius-full" aria-label="Navegação principal móvel">
+  <nav class="mobile-tabbar position-fixed z-index-55 d-none align-center justify-between gap-sx p-sx radius-md" aria-label="Navegação principal móvel">
     <RouterLink
       v-for="aba in abas"
       :key="aba.para"
       :to="aba.para"
-      :class="['p-t-sx', 'p-r-sx', 'p-b-sx', 'p-l-sx', 'radius-full', { active: ativa(aba.para) }]"
+      :class="['p-t-sx', 'p-r-sx', 'p-b-sx', 'p-l-sx', 'radius-md', { active: ativa(aba.para) }]"
     >
       <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
         <template v-if="aba.icone === 'inicio'">
