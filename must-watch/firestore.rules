@@ -145,6 +145,26 @@ service cloud.firestore {
     }
 
     // Estúdios de dublagem (lista compartilhada do seletor).
+    // Sugestões de dublador/estúdio enviadas pelos usuários com acesso ao beta.
+    // Cada um cria só as próprias (sempre pendentes) e lê só as próprias; o admin lê e resolve.
+    match /sugestoes/{sugestaoId} {
+      allow create: if request.auth != null
+        && (request.auth.token.testador == true || isAdmin())
+        && request.resource.data.keys().hasOnly(['tipo', 'status', 'midia', 'ator', 'dublador', 'estudio', 'observacao', 'autor', 'criadoEm'])
+        && request.resource.data.tipo in ['dublador', 'estudio']
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.autor.uid == request.auth.uid
+        && request.resource.data.midia is map && request.resource.data.midia.chave is string
+        && request.resource.data.ator is map
+        && request.resource.data.dublador is map && request.resource.data.dublador.nome is string
+        && request.resource.data.dublador.nome.size() > 0 && request.resource.data.dublador.nome.size() <= 120
+        && request.resource.data.estudio is string && request.resource.data.estudio.size() <= 120
+        && request.resource.data.observacao is string && request.resource.data.observacao.size() <= 500
+        && (request.resource.data.tipo == 'dublador' || request.resource.data.estudio.size() > 0);
+      allow read: if isAdmin() || (request.auth != null && resource.data.autor.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
     match /estudios/{estudioId} {
       allow read: if true;
       allow write: if isAdmin()

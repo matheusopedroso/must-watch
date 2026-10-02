@@ -5,6 +5,8 @@ import { useEstudiosStore } from '@/stores/estudios'
 import { slugEstudio } from '@/services/firebase'
 
 const modelo = defineModel({ type: String, default: '' })
+// semGravar: "adicionar" só usa o nome digitado, sem criar o estúdio (ex.: sugestão de usuário)
+const props = defineProps({ semGravar: { type: Boolean, default: false } })
 const estudios = useEstudiosStore()
 
 const raiz = ref(null)
@@ -33,6 +35,10 @@ function escolher(estudio) {
 
 async function adicionar() {
   if (!podeAdicionar.value || adicionando.value) return
+  if (props.semGravar) {
+    escolher({ nome: texto.value.trim() })
+    return
+  }
   adicionando.value = true
   const novo = await estudios.adicionar(texto.value)
   adicionando.value = false

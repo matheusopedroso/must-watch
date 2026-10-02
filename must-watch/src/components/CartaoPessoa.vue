@@ -4,7 +4,7 @@
  * Mostra foto, nome, personagem e, quando houver, os botões de dublagem:
  *   - "DUBLADOR" / "DUBLADORES" + quantidade: ver os dubladores (todos). No celular, só o ícone
  *     redondo com a quantidade no canto (as informações ficam juntas e ele já chama atenção)
- *   - microfone: editar os dubladores (só admin)
+ *   - microfone: editar os dubladores (admin) ou sugerir dublador/estúdio (usuário com acesso)
  * O slot "extra" fica ao lado do nome (ex.: "73 episódios" nas séries).
  */
 import { imagem } from '@/services/tmdb'
@@ -13,8 +13,9 @@ const props = defineProps({
   pessoa: { type: Object, required: true },       // { id, nome, personagem, foto }
   dubladores: { type: Array, default: () => [] },
   podeEditar: { type: Boolean, default: false },
+  podeSugerir: { type: Boolean, default: false },
 })
-const emit = defineEmits(['abrir', 'ver-dubladores', 'editar-dubladores'])
+const emit = defineEmits(['abrir', 'ver-dubladores', 'editar-dubladores', 'sugerir'])
 
 const tituloVer = () => (props.dubladores.length === 1
   ? `Dublador: ${props.dubladores[0].nome}`
@@ -47,6 +48,20 @@ const tituloVer = () => (props.dubladores.length === 1
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" /></svg>
       <span class="rotulo">{{ dubladores.length === 1 ? 'Dublador' : 'Dubladores' }}</span>
       <span v-if="dubladores.length > 1" class="acao-qtd">{{ dubladores.length }}</span>
+    </span>
+    <span
+      v-if="!podeEditar && podeSugerir && pessoa.id"
+      class="acao-dublagem"
+      role="button"
+      title="Sugerir dublador ou estúdio"
+      aria-label="Sugerir dublador ou estúdio"
+      @click.stop="emit('sugerir', pessoa)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="9" y="3" width="6" height="11" rx="3" />
+        <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+        <path d="M18 2v4M16 4h4" />
+      </svg>
     </span>
     <span
       v-if="podeEditar && pessoa.id"

@@ -16,6 +16,7 @@ import ModalDubladores from '@/components/ModalDubladores.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import ModalImportarDublagem from '@/components/ModalImportarDublagem.vue'
 import ModalEstudiosLote from '@/components/ModalEstudiosLote.vue'
+import ModalSugerirDublagem from '@/components/ModalSugerirDublagem.vue'
 import { detalhes as buscarDetalhes, episodiosDaTemporada, episodiosDaPessoaNaSerie, imagem, imagemFundo } from '@/services/tmdb'
 import { TIPOS, formatarDuracao, plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { SIGNIFICADO_CLASSIFICACAO, iconeDescritor } from '@/utils/classificacao'
@@ -277,6 +278,8 @@ const minhasAvaliacoesPublicas = computed(() => avaliacoesPublicas.value.filter(
 const outrasAvaliacoes = computed(() => avaliacoesPublicas.value.filter((item) => !item.isMine))
 const avaliacoesVisiveis = computed(() => avaliacoesPublicas.value.filter((item) => !item.oculto))
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
+// quem tem acesso (convite) e não é admin sugere dublador/estúdio em vez de editar
+const podeSugerir = computed(() => Boolean(conta.usuario?.acesso) && !ehAdmin.value && conta.usuario?.anonimo === false)
 const mediaAvaliacoes = computed(() => {
   const notas = avaliacoesVisiveis.value.map((item) => Number(item.nota)).filter((nota) => Number.isFinite(nota))
   if (!notas.length) return null
@@ -531,6 +534,13 @@ function abrirAtor(pessoa) {
 /* ---- Dubladores (por obra) ---- */
 const atorDublagem = ref(null)  // editando (admin)
 const atorVendo = ref(null)     // modal com todos os dubladores
+const atorSugerindo = ref(null) // sugestão de dublador/estúdio (usuário)
+function aoEnviarSugestao() {
+  atorSugerindo.value = null
+  // ao reabrir o título, lê do Firestore (se a sugestão for aceita, aparece sem esperar o cache de 30 min)
+  dublagens.esquecer([midia.value?.chave].filter(Boolean))
+  ui.avisar('Sugestão enviada ✓ Obrigado!')
+}
 const dubladoresDe = (p) => dublagens.dubladoresDe(midia.value?.chave, p?.id)
 
 /*
@@ -1335,9 +1345,11 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                   :pessoa="comFotoLocal(p)"
                   :dubladores="dubladoresDe(p)"
                   :pode-editar="ehAdmin"
+                  :pode-sugerir="podeSugerir"
                   @abrir="abrirAtor"
                   @ver-dubladores="atorVendo = $event"
                   @editar-dubladores="atorDublagem = $event"
+                  @sugerir="atorSugerindo = $event"
                 >
                   <template #extra>
                     <button
@@ -1600,6 +1612,15 @@ watch(chave, () => (creditosAbertos.value = new Set()))
     :midia="midia"
     @concluido="aoImportarDublagem"
     @fechar="importandoDublagem = false"
+  />
+
+  <ModalSugerirDublagem
+    :aberto="Boolean(atorSugerindo)"
+    :ator="atorSugerindo"
+    :midia="midia"
+    :atuais="atorSugerindo ? dubladoresDe(atorSugerindo) : []"
+    @enviada="aoEnviarSugestao"
+    @fechar="atorSugerindo = null"
   />
 
   <ModalEstudiosLote

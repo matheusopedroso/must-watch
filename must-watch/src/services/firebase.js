@@ -83,3 +83,9 @@ export {
   listarProblemasDublagemFirebase,
   contarProblemasDublagemFirebase,
 } from './firebase/auditoria.js'
+
+export {
+  criarSugestaoFirebase,
+  listarSugestoesPendentesFirebase,
+  resolverSugestaoFirebase,
+} from './firebase/sugestoes.js'
