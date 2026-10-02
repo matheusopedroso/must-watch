@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onActivated, onBeforeUnmount } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { useDebounceFn } from '@vueuse/core'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
@@ -308,6 +308,16 @@ onBeforeUnmount(() => {
   </div>
 
   <template v-if="estado === 'inicio'">
+    <RouterLink class="atalho-estudios" :to="{ name: 'estudios' }">
+      <span class="atalho-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 20h16" /><path d="M6 20V10l6-5 6 5v10" /><path d="M10 20v-5h4v5" /></svg>
+      </span>
+      <span class="atalho-texto">
+        <strong>Estúdios de dublagem</strong>
+        <small>Os estúdios, seus títulos e dubladores</small>
+      </span>
+      <svg class="atalho-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+    </RouterLink>
     <p class="secao">Em alta esta semana</p>
     <GradeMidias :midias="emAltaVisiveis" :esqueletos="carregandoEmAlta ? 4 : 0" />
   </template>
@@ -488,6 +498,18 @@ onBeforeUnmount(() => {
   margin-top: 12px;
   flex-wrap: wrap;
 }
+.atalho-estudios {
+  display: flex; align-items: center; gap: 12px; width: min(1040px, calc(100% - 32px)); box-sizing: border-box;
+  margin: 8px auto 4px; padding: 12px 14px; border-radius: 16px; text-decoration: none; color: var(--cream);
+  background: linear-gradient(90deg, rgba(232, 184, 75, 0.1), rgba(232, 184, 75, 0.02));
+  border: 1px solid rgba(232, 184, 75, 0.24);
+}
+.atalho-estudios:hover, .atalho-estudios:focus-visible { border-color: rgba(232, 184, 75, 0.6); outline: none; }
+.atalho-icone { width: 40px; height: 40px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: rgba(232, 184, 75, 0.14); }
+.atalho-icone svg, .atalho-seta { width: 18px; height: 18px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.atalho-texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.atalho-texto strong { font-family: var(--ui); font-size: 14px; }
+.atalho-texto small { color: var(--muted); font-size: 12px; }
 .chip {
   white-space: nowrap;
 }

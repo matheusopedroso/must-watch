@@ -87,5 +87,6 @@ export {
 export {
   criarSugestaoFirebase,
   listarSugestoesPendentesFirebase,
+  contarSugestoesPendentesFirebase,
   resolverSugestaoFirebase,
 } from './firebase/sugestoes.js'

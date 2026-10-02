@@ -4,7 +4,7 @@
  * dublador já cadastrado). Aceitar aplica na dublagem da obra; recusar só arquiva.
  * Leituras: 1 consulta da fila + 1 da dublagem da obra ao aceitar (com cache).
  */
-import { computed, onMounted, ref } from 'vue'
+import { computed, inject, onMounted, ref, watch } from 'vue'
 import { imagem } from '@/services/tmdb'
 import { limparNomeEstudio, listarSugestoesPendentesFirebase, resolverSugestaoFirebase } from '@/services/firebase'
 import { useDublagensStore } from '@/stores/dublagens'
@@ -17,6 +17,8 @@ const estudios = useEstudiosStore()
 const ui = useUiStore()
 
 const itens = ref([])
+// mantém o número da aba em dia (lista carregada = contagem exata, sem consulta extra)
+const definirPendentes = inject('definirSugestoesPendentes', () => {})
 const carregando = ref(false)
 const ocupado = ref(new Set())
 const tipo = ref('todos')
@@ -37,6 +39,7 @@ async function carregar() {
   carregando.value = true
   try {
     itens.value = await listarSugestoesPendentesFirebase()
+    definirPendentes(itens.value.length)
   } catch (e) {
     console.warn('[Must Watch] Não foi possível carregar as sugestões:', e)
     ui.avisar('Não foi possível carregar as sugestões')
@@ -45,6 +48,7 @@ async function carregar() {
   }
 }
 onMounted(carregar)
+watch(() => itens.value.length, (n) => { if (!carregando.value) definirPendentes(n) })
 
 const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')
 const mesmaPessoa = (a, b) => (idDaPessoa(a) && idDaPessoa(a) === idDaPessoa(b))

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { imagem, tmdb } from '@/services/tmdb'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
@@ -361,7 +361,7 @@ watch(
 
           <div class="hero-info">
             <div class="etiquetas">
-              <span class="tipo-label">Estúdio de dublagem</span>
+              <RouterLink class="tipo-label tipo-link" :to="{ name: 'estudios' }" title="Ver todos os estúdios">Estúdio de dublagem</RouterLink>
               <span class="situacao-label" :class="situacao === 'encerrado' ? 'falecido' : 'ativo'">{{ ROTULO_SITUACAO[situacao] }}</span>
               <span v-if="ehAdmin && desativado" class="desativada-label" title="Não aparece no seletor de estúdios">Desativado</span>
             </div>
@@ -1054,6 +1054,8 @@ padding: 4px 0;
     var(--ink-2);
 }
 .estudio-page .poster-estudio { overflow: hidden; }
+.estudio-page .tipo-link { text-decoration: none; }
+.estudio-page .tipo-link:hover { color: var(--gold); border-color: var(--gold); }
 .estudio-page .poster-estudio img { width: 82%; height: 82%; object-fit: contain; }
 .estudio-page .poster-estudio.is-encerrado img { filter: grayscale(100%); }
 .estudio-page .hero-backdrop { background-size: contain; background-repeat: no-repeat; opacity: 0.18; filter: blur(18px); }

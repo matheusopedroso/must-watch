@@ -46,6 +46,20 @@ export async function listarSugestoesPendentesFirebase() {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.criadoEm || 0) - (b.criadoEm || 0))
 }
 
+// Admin: só a contagem das pendentes (agregação barata, para o número da aba)
+export async function contarSugestoesPendentesFirebase() {
+  if (!firebaseConfigurado) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { collection, getCount, query, where } = contexto.firestore
+  if (typeof getCount !== 'function') return null
+  try {
+    return (await getCount(query(collection(contexto.db, 'sugestoes'), where('status', '==', 'pendente')))).data().count
+  } catch {
+    return null
+  }
+}
+
 export async function resolverSugestaoFirebase(id, status) {
   if (!firebaseConfigurado || !id || !['aceita', 'recusada'].includes(status)) return false
   const contexto = await obterContextoFirestore()

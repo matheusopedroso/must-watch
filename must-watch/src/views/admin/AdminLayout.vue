@@ -4,10 +4,18 @@
  * compartilhados (assets/admin.css). Quem não é admin nem chega aqui: a guarda
  * do router (meta.admin) manda de volta.
  */
+import { onMounted, provide, ref } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import { contarSugestoesPendentesFirebase } from '@/services/firebase'
 
 const route = useRoute()
+
+// número de sugestões pendentes na aba (1 contagem ao abrir o painel;
+// a tela de sugestões atualiza o número conforme aceita/recusa)
+const pendentes = ref(null)
+onMounted(async () => { pendentes.value = await contarSugestoesPendentesFirebase() })
+provide('definirSugestoesPendentes', (n) => { pendentes.value = n })
 
 const ABAS = [
   { nome: 'admin', rotulo: 'Painel' },
@@ -31,7 +39,10 @@ const ABAS = [
         :class="{ ativa: route.name === a.nome }"
         :to="{ name: a.nome }"
         :aria-current="route.name === a.nome ? 'page' : undefined"
-      >{{ a.rotulo }}</RouterLink>
+      >
+        {{ a.rotulo }}
+        <span v-if="a.nome === 'sugestoes' && pendentes" class="aba-contador" :aria-label="`${pendentes} pendentes`">{{ pendentes }}</span>
+      </RouterLink>
     </nav>
 
     <RouterView />
@@ -39,6 +50,12 @@ const ABAS = [
 </template>
 
 <style src="@/assets/admin.css"></style>
+<style scoped>
+.aba-contador {
+  display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px;
+  border-radius: 999px; background: var(--gold); color: #231803; font-size: 10.5px; font-weight: 800; line-height: 1;
+}
+</style>
 
 <style scoped>
 .abas {
