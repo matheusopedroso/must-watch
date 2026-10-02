@@ -161,7 +161,7 @@ defineExpose({
 
       <button
         v-if="!minhasAvaliacoesPublicas.length"
-        class="btn btn-ouro avaliar-agora"
+        class="btn primary radius-md medium avaliar-agora"
         type="button"
         @click="abrirAvaliacao()"
       >
@@ -176,7 +176,7 @@ defineExpose({
         <div class="avaliacoes-bloco-titulo">
           <div class="section-kicker">Sua avaliação</div>
           <button
-            class="btn btn-contorno-claro btn-avaliacao-editar"
+            class="btn secondary radius-md medium btn-avaliacao-editar"
             type="button"
             @click="abrirAvaliacao()"
           >
@@ -215,7 +215,7 @@ defineExpose({
             </div>
             <button
               type="button"
-              class="btn btn-contorno-claro avaliacao-spoiler-mostrar"
+              class="btn secondary radius-md medium avaliacao-spoiler-mostrar"
               @click="revelarSpoiler(item.id)"
             >
               Mostrar avaliação
@@ -265,7 +265,7 @@ defineExpose({
               >
               <button
                 type="button"
-                class="btn btn-contorno-claro avaliacao-moderar"
+                class="btn secondary radius-md medium avaliacao-moderar"
                 :disabled="estaModerando(item.id)"
                 @click="moderarAvaliacao(item)"
               >
@@ -295,7 +295,7 @@ defineExpose({
               </div>
               <button
                 type="button"
-                class="btn btn-contorno-claro avaliacao-spoiler-mostrar"
+                class="btn secondary radius-md medium avaliacao-spoiler-mostrar"
                 @click="revelarSpoiler(item.id)"
               >
                 Mostrar avaliação

@@ -262,7 +262,7 @@ const timeline = computed(() => dias.value
     <ModalStreamings :aberto="streamingsAberto" @fechar="streamingsAberto = false" />
 
     <div class="mais">
-      <button v-if="!carregando" class="btn primary radius-md medium" type="button" @click="carregarMais">
+      <button v-if="!carregando" class="btn secondary radius-md medium" type="button" @click="carregarMais">
         {{ dias.length ? 'Carregar semana anterior' : 'Tentar de novo' }}
       </button>
     </div>

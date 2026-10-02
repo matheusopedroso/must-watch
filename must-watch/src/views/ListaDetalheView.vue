@@ -123,7 +123,7 @@ async function excluir() {
             : 'Toque no ícone de marcador em qualquer filme ou série para salvar aqui.'
         }}
       </p>
-      <RouterLink to="/busca" class="btn btn-contorno-claro ir-busca">Buscar títulos</RouterLink>
+      <RouterLink to="/busca" class="btn secondary radius-md medium ir-busca">Buscar títulos</RouterLink>
     </div>
   </template>
 </template>

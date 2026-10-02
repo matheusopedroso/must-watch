@@ -421,7 +421,7 @@ onBeforeUnmount(() => {
     </section>
 
     <div v-if="mostraMaisMidias && pagina < totalPaginas" class="mais">
-      <button class="btn btn-contorno-claro" :disabled="carregandoMais" @click="carregarMais">
+      <button class="btn secondary radius-md medium" :disabled="carregandoMais" @click="carregarMais">
         {{ carregandoMais ? 'Carregando…' : 'Carregar mais' }}
       </button>
     </div>

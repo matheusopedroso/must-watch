@@ -27,8 +27,8 @@ async function instalar() {
 
     <div class="aj-corpo">
       <div class="aj-acoes">
-        <button v-if="instalacao.modo === 'prompt'" class="btn btn-ouro" @click="instalar">Instalar Must Watch</button>
-        <button v-else class="btn btn-contorno-claro" @click="mostrandoPassos = !mostrandoPassos">
+        <button v-if="instalacao.modo === 'prompt'" class="btn primary radius-md medium full-width" @click="instalar">Instalar Must Watch</button>
+        <button v-else class="btn secondary radius-md medium full-width" @click="mostrandoPassos = !mostrandoPassos">
           {{ mostrandoPassos ? 'Esconder passo a passo' : 'Como instalar' }}
         </button>
       </div>

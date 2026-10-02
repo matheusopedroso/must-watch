@@ -243,7 +243,7 @@ watch(
     <div v-if="erro" class="estado detalhe-erro">
       <h2>Não foi possível carregar o episódio</h2>
       <p>Verifique sua conexão e tente novamente.</p>
-      <button class="btn btn-contorno-claro" type="button" @click="voltar">Voltar</button>
+      <button class="btn secondary radius-md medium" type="button" @click="voltar">Voltar</button>
     </div>
 
     <template v-else-if="episodio">
@@ -287,11 +287,11 @@ watch(
               <button class="btn btn-hoje" :class="{ feito: visto }" type="button" @click="alternarVisto">
                 {{ visto ? '✓ Episódio visto' : 'Marcar como visto' }}
               </button>
-              <button class="btn btn-contorno-claro" type="button" @click="abrirAvaliacao()">
+              <button class="btn secondary radius-md medium" type="button" @click="abrirAvaliacao()">
                 {{ minhaAvaliacao ? `★ ${minhaAvaliacao.nota}/10 · Editar avaliação` : '★ Avaliar episódio' }}
               </button>
               <button
-                class="btn btn-contorno-claro ir-avaliacoes"
+                class="btn secondary radius-md medium ir-avaliacoes"
                 type="button"
                 aria-label="Ir para as avaliações"
                 title="Ver avaliações"
@@ -400,7 +400,7 @@ watch(
         />
 
         <div v-if="episodio.imdb" class="acoes-secundarias">
-          <a class="btn btn-ouro" :href="`https://www.imdb.com/title/${episodio.imdb}/`" target="_blank" rel="noopener">
+          <a class="btn primary radius-md medium" :href="`https://www.imdb.com/title/${episodio.imdb}/`" target="_blank" rel="noopener">
             Ver no IMDb
           </a>
         </div>

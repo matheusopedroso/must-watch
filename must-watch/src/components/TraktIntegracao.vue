@@ -75,7 +75,7 @@ const logoFalhou = ref(false)
     <div class="aj-corpo">
       <template v-if="!trakt.conectado">
         <div class="aj-acoes">
-          <button class="btn btn-ouro" :disabled="trakt.carregando" @click="trakt.conectar">
+          <button class="btn primary radius-md medium full-width" :disabled="trakt.carregando" @click="trakt.conectar">
             {{ trakt.carregando ? 'Abrindo Trakt…' : 'Conectar ao Trakt' }}
           </button>
         </div>
@@ -88,7 +88,7 @@ const logoFalhou = ref(false)
           <strong>{{ formatarData(trakt.ultimaSincronizacao) }}</strong>
         </div>
         <div class="aj-acoes">
-          <button class="btn btn-contorno-claro" :disabled="trakt.sincronizando" @click="sincronizar">
+          <button class="btn secondary radius-md medium full-width" :disabled="trakt.sincronizando" @click="sincronizar">
             {{ trakt.sincronizando ? 'Sincronizando…' : 'Sincronizar agora' }}
           </button>
         </div>

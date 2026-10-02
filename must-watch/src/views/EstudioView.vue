@@ -336,7 +336,7 @@ watch(
     <div v-if="erro" class="estado detalhe-erro">
       <h2>Não foi possível carregar o estúdio</h2>
       <p>Verifique sua conexão e tente novamente.</p>
-      <button class="btn btn-contorno-claro" type="button" @click="voltar">Voltar</button>
+      <button class="btn secondary radius-md medium" type="button" @click="voltar">Voltar</button>
     </div>
 
     <template v-else-if="estudo">
@@ -496,7 +496,7 @@ watch(
           </p>
 
           <div v-if="listaTitulos.restantes.value > 0" class="carregar-mais-wrap">
-            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaTitulos.carregarMais()">
+            <button class="btn secondary radius-md medium carregar-mais" type="button" @click="listaTitulos.carregarMais()">
               Carregar mais ({{ listaTitulos.restantes.value }})
             </button>
           </div>
@@ -539,7 +539,7 @@ watch(
           <p v-else class="vazio">Nenhum dublador encontrado para essa busca.</p>
 
           <div v-if="listaDubladores.restantes.value > 0" class="carregar-mais-wrap">
-            <button class="btn btn-contorno-claro carregar-mais" type="button" @click="listaDubladores.carregarMais()">
+            <button class="btn secondary radius-md medium carregar-mais" type="button" @click="listaDubladores.carregarMais()">
               Carregar mais ({{ listaDubladores.restantes.value }})
             </button>
           </div>

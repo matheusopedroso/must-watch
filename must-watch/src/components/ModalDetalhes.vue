@@ -186,8 +186,8 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
           <p class="sinopse">{{ midia.sinopse || 'Sinopse ainda não disponível.' }}</p>
 
           <div class="acoes">
-            <a class="btn btn-ouro" :href="linkImdb" target="_blank" rel="noopener">Ver no IMDb</a>
-            <a class="btn btn-contorno-claro" :href="linkJustWatch" target="_blank" rel="noopener"
+            <a class="btn primary radius-md medium" :href="linkImdb" target="_blank" rel="noopener">Ver no IMDb</a>
+            <a class="btn secondary radius-md medium" :href="linkJustWatch" target="_blank" rel="noopener"
               >Onde assistir</a
             >
           </div>
@@ -279,7 +279,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
           <p v-else class="vazio">Classificação indicativa não disponível.</p>
           <a
             v-if="midia.imdb"
-            class="btn btn-contorno-claro guia-link"
+            class="btn secondary radius-md medium guia-link"
             :href="`https://www.imdb.com/title/${midia.imdb}/parentalguide`"
             target="_blank"
             rel="noopener"

@@ -126,7 +126,7 @@ function remover(item) {
     </div>
 
     <div v-if="itensVisiveis.length > quantidadeVisivel" class="carregar-mais-wrap">
-      <button class="btn btn-contorno-claro carregar-mais" type="button" @click="quantidadeVisivel += POR_PAGINA">
+      <button class="btn secondary radius-md medium carregar-mais" type="button" @click="quantidadeVisivel += POR_PAGINA">
         Carregar mais ({{ Math.min(POR_PAGINA, itensVisiveis.length - quantidadeVisivel) }})
       </button>
     </div>
@@ -144,7 +144,7 @@ function remover(item) {
     <p>
       Abra um filme ou série e toque em “Assistido” para ele aparecer nesta lista.
     </p>
-    <RouterLink to="/busca" class="btn btn-contorno-claro ir-busca">Buscar títulos</RouterLink>
+    <RouterLink to="/busca" class="btn secondary radius-md medium ir-busca">Buscar títulos</RouterLink>
   </div>
 </template>
 

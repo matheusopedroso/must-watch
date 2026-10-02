@@ -57,7 +57,7 @@ onMounted(() => {
 
       <template v-else>
         <div class="aj-acoes">
-          <button class="btn btn-ouro" :disabled="conta.carregando" @click="entrar">
+          <button class="btn primary radius-md medium full-width" :disabled="conta.carregando" @click="entrar">
             {{ conta.carregando ? 'Abrindo Google…' : 'Continuar com Google' }}
           </button>
         </div>

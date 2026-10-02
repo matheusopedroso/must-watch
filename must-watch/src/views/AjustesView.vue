@@ -57,7 +57,7 @@ async function solicitarConteudoAdulto() {
         </div>
         <div class="aj-corpo">
           <div class="aj-acoes">
-            <button class="btn btn-contorno-claro" type="button" @click="solicitarConteudoAdulto">
+            <button class="btn secondary radius-md medium full-width" type="button" @click="solicitarConteudoAdulto">
               {{ config.mostrarConteudoAdulto ? 'Ocultar conteúdo adulto' : 'Permitir conteúdo adulto' }}
             </button>
           </div>
@@ -81,7 +81,7 @@ async function solicitarConteudoAdulto() {
         </div>
         <div class="aj-corpo">
           <div class="aj-acoes">
-            <RouterLink class="btn btn-contorno-claro" :to="{ name: 'admin' }">Abrir</RouterLink>
+            <RouterLink class="btn secondary radius-md medium full-width" :to="{ name: 'admin' }">Abrir</RouterLink>
           </div>
         </div>
       </div>

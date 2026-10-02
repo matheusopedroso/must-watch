@@ -527,7 +527,7 @@ async function abrirEpisodios(obra) {
     <div v-if="erro" class="estado detalhe-erro">
       <h2>Não foi possível carregar o ator</h2>
       <p>Verifique sua conexão e tente novamente.</p>
-      <button class="btn btn-contorno-claro" type="button" @click="voltar">Voltar</button>
+      <button class="btn secondary radius-md medium" type="button" @click="voltar">Voltar</button>
     </div>
 
     <template v-else-if="pessoa">
@@ -628,7 +628,7 @@ async function abrirEpisodios(obra) {
               </a>
               <a
                 v-if="podeApoiarDublador"
-                class="btn btn-contorno-claro acao-apoiar-dublador"
+                class="btn secondary radius-md medium acao-apoiar-dublador"
                 :href="perfilDublador.urlApoio"
                 target="_blank"
                 rel="noopener noreferrer"

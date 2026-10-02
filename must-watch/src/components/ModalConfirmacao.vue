@@ -40,10 +40,10 @@ useEventListener('keydown', (e) => {
         <h2 id="confirmacao-titulo">{{ ui.confirmacao.titulo }}</h2>
         <p v-if="ui.confirmacao.mensagem" id="confirmacao-mensagem">{{ ui.confirmacao.mensagem }}</p>
         <div class="acoes">
-          <button ref="botaoCancelar" class="btn muted" type="button" @click="ui.responderConfirmacao(false)">
+          <button ref="botaoCancelar" class="btn muted radius-md medium" type="button" @click="ui.responderConfirmacao(false)">
             {{ ui.confirmacao.cancelar }}
           </button>
-          <button class="btn btn-ouro" :class="{ perigo: ui.confirmacao.perigo }" type="button" @click="ui.responderConfirmacao(true)">
+          <button class="btn radius-md medium" :class="ui.confirmacao.perigo ? 'danger' : 'primary'" type="button" @click="ui.responderConfirmacao(true)">
             {{ ui.confirmacao.confirmar }}
           </button>
         </div>
@@ -73,8 +73,6 @@ useEventListener('keydown', (e) => {
 h2 { margin: 8px 0 16px; font-family: var(--display); font-size: 32px; line-height: 1.05; overflow-wrap: anywhere; }
 p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.7; white-space: pre-line; }
 .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
-.btn-ouro.perigo { background: #c9705d; color: #1d0f0a; border-color: #c9705d; box-shadow: none; }
-.btn-ouro.perigo:hover { background: #d98a78; border-color: #d98a78; }
 
 .confirmacao-enter-active, .confirmacao-leave-active { transition: opacity 0.18s ease; }
 .confirmacao-enter-active .cartao, .confirmacao-leave-active .cartao { transition: transform 0.18s ease; }
