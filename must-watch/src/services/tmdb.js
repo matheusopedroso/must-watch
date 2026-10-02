@@ -987,48 +987,73 @@ export async function descobrir(tipo, params = {}) {
 /*
  * Novidades de um dia (página Descobrir). O TMDB não registra quando um título
  * entra num catálogo; usamos o que ele tem e que fica próximo disso:
- *   filmes: lançamento DIGITAL no Brasil naquele dia (streaming, aluguel, compra)
+ *   filmes: lançamento DIGITAL no Brasil naquele dia
  *   séries: episódio exibido naquele dia, de série disponível em streaming no Brasil
- * `data` no formato AAAA-MM-DD. Duas consultas por dia (ficam no cache do TMDB).
+ * `data` no formato AAAA-MM-DD. Até duas consultas por dia (ficam no cache do TMDB).
  * `provedores`: ids dos streamings escolhidos ("Meus streamings"); vazio = todos.
- * Com filtro, entram só títulos que estão HOJE nesses serviços por assinatura/grátis.
+ * `onde`:
+ *   'tudo' filmes digitais no Brasil + séries
+ *   'vod'  filmes com lançamento digital em QUALQUER país naquele dia (sem região);
+ *          quem decide se entra é estar em alguma loja (ver lojasDoFilme)
  */
 const GENEROS_FORA_DA_DESCOBERTA = '10763,10766,10767' // jornalismo, novela, talk show (episódio todo dia)
+const MONETIZACAO_STREAMING = 'flatrate|free|ads'
 
-export async function novidadesDoDia(data, provedores = []) {
-  const filtroStreaming = provedores.length
-    ? { watch_region: 'BR', with_watch_providers: provedores.join('|'), with_watch_monetization_types: 'flatrate|free|ads' }
+export async function novidadesDoDia(data, provedores = [], onde = 'tudo') {
+  const vod = onde === 'vod'
+  const filtroStreaming = provedores.length && !vod
+    ? { watch_region: 'BR', with_watch_providers: provedores.join('|'), with_watch_monetization_types: MONETIZACAO_STREAMING }
     : {}
+
   const [filmes, series] = await Promise.all([
     tmdb('discover/movie', {
       include_adult: false,
-      region: 'BR',
+      ...(vod ? {} : { region: 'BR' }), // VOD: data digital de qualquer país
       with_release_type: '4', // digital
       'release_date.gte': data,
       'release_date.lte': data,
       sort_by: 'popularity.desc',
       ...filtroStreaming,
     }).catch(() => ({})),
-    tmdb('discover/tv', {
+    vod ? Promise.resolve({}) : tmdb('discover/tv', {
       include_adult: false,
       'air_date.gte': data,
       'air_date.lte': data,
       watch_region: 'BR',
-      with_watch_monetization_types: 'flatrate|free|ads',
+      with_watch_monetization_types: MONETIZACAO_STREAMING,
       without_genres: GENEROS_FORA_DA_DESCOBERTA,
       sort_by: 'popularity.desc',
       ...filtroStreaming,
     }).catch(() => ({})),
   ])
-  // só com pôster (sem pôster quase sempre é cadastro incompleto), no máximo 12 de cada por dia
+  // só com pôster (sem pôster quase sempre é cadastro incompleto); VOD com margem,
+  // porque alguns saem por não estarem em loja nenhuma
   const montar = (lista, tipo, rotulo) => (lista || [])
     .filter((x) => x.poster_path)
-    .slice(0, 12)
+    .slice(0, vod ? 20 : 12)
     .map((x) => ({ ...normalizar(x, tipo), novidade: rotulo(x) }))
   return {
-    filmes: montar(filmes.results, 'filme', () => 'Chegou ao digital'),
+    filmes: montar(filmes.results, 'filme', () => (vod ? 'VOD' : 'No digital')),
     // estreia no próprio dia = série nova; senão, episódio novo de série que já existia
     series: montar(series.results, 'serie', (x) => (x.first_air_date === data ? 'Estreia' : 'Episódio novo')),
+  }
+}
+
+/*
+ * Lojas (aluguel/compra) de um filme em qualquer país: Brasil primeiro, depois EUA,
+ * depois o país com mais lojas. Uma consulta, em cache.
+ *   { regiao: 'BR', aluguel: [...], compra: [...] } ou null (não está em loja)
+ */
+const mapaLoja = (lista) => (lista || []).map((p) => ({ id: p.provider_id, nome: p.provider_name, logo: p.logo_path }))
+export async function lojasDoFilme(id) {
+  try {
+    const regioes = (await tmdb(`movie/${id}/watch/providers`, {}, null))?.results || {}
+    const total = (r) => (regioes[r]?.rent?.length || 0) + (regioes[r]?.buy?.length || 0)
+    const regiao = ['BR', 'US', ...Object.keys(regioes).sort((a, b) => total(b) - total(a))].find((r) => total(r) > 0)
+    if (!regiao) return null
+    return { regiao, aluguel: mapaLoja(regioes[regiao].rent), compra: mapaLoja(regioes[regiao].buy) }
+  } catch {
+    return null
   }
 }
 

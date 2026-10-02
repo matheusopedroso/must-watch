@@ -1,7 +1,7 @@
 <script setup>
 /*
  * Cartão da timeline da Descobrir: pôster, título, o que é a novidade
- * ("Chegou ao digital", "Estreia", "Episódio novo") e, opcionalmente, onde assistir.
+ * ("No digital", "Estreia", "Episódio novo") e, opcionalmente, onde assistir.
  * O pôster só carrega quando o cartão aparece na tela. "Onde assistir" usa
  * midia.provedores se já vier pronto; senão busca ao aparecer (fica no cache).
  * Dentro de uma linha de streaming, use :mostrar-onde="false" (a linha já diz onde).
@@ -77,7 +77,7 @@ const selo = computed(() => {
   <button ref="cartao" class="cartao" type="button" @click="abrir">
     <span class="poster">
       <img v-if="visivel && midia.poster" :src="imagem(midia.poster, 'c')" :alt="`Pôster de ${midia.titulo}`" />
-      <span class="selo" :class="{ estreia: midia.novidade === 'Estreia' }">{{ selo }}</span>
+      <span class="selo" :class="{ estreia: midia.novidade === 'Estreia', vod: midia.novidade === 'VOD' }">{{ selo }}</span>
     </span>
     <span class="titulo" :title="midia.titulo">{{ midia.titulo }}</span>
     <span v-if="mostrarOnde" class="onde">
@@ -114,9 +114,10 @@ const selo = computed(() => {
 .selo {
   position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: 999px;
   background: rgba(10, 8, 5, 0.82); color: var(--cream); backdrop-filter: blur(6px);
-  font-family: var(--ui); font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: var(--ui); font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
 }
 .selo.estreia { background: var(--gold); color: #231803; }
+.selo.vod { background: var(--teal); color: #08201d; letter-spacing: 0.12em; }
 /* uma linha só: o pôster é o destaque, o título confirma (pôster costuma vir em inglês) */
 .titulo {
   color: rgba(246, 239, 221, 0.86); font-family: var(--ui); font-size: 12px; font-weight: 700; line-height: 1.3;

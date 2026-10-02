@@ -10,26 +10,27 @@
  * - A aba padrão não aparece na URL, para os links ficarem limpos.
  * - `padrao` pode ser uma função (ex.: depende da pessoa ser só dubladora).
  * - Valor desconhecido na URL vira a aba padrão.
+ * - `parametro` troca o nome na URL (ex.: 'onde' → ?onde=vod), para ter mais de um filtro na mesma tela.
  */
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-export function useAbaNaUrl({ validas = [], padrao = '' } = {}) {
+export function useAbaNaUrl({ validas = [], padrao = '', parametro = 'aba' } = {}) {
   const route = useRoute()
   const router = useRouter()
   const abaPadrao = () => (typeof padrao === 'function' ? padrao() : padrao)
 
   return computed({
     get() {
-      const daUrl = typeof route.query.aba === 'string' ? route.query.aba : ''
+      const daUrl = typeof route.query[parametro] === 'string' ? route.query[parametro] : ''
       return daUrl && validas.includes(daUrl) ? daUrl : abaPadrao()
     },
     set(nova) {
       if (!validas.includes(nova)) return
       const query = { ...route.query }
-      if (nova === abaPadrao()) delete query.aba
-      else query.aba = nova
-      if ((query.aba || '') === (route.query.aba || '')) return
+      if (nova === abaPadrao()) delete query[parametro]
+      else query[parametro] = nova
+      if ((query[parametro] || '') === (route.query[parametro] || '')) return
       router.replace({ query, hash: route.hash })
     },
   })

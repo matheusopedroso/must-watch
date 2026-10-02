@@ -25,7 +25,7 @@ import BotaoStreamings from '@/components/BotaoStreamings.vue'
 import ModalStreamings from '@/components/ModalStreamings.vue'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useConfigStore } from '@/stores/config'
-import { imagem, novidadeDaSerie, novidadesDoDia, ondeAssistir } from '@/services/tmdb'
+import { imagem, lojasDoFilme, novidadeDaSerie, novidadesDoDia, ondeAssistir } from '@/services/tmdb'
 import { analisarProvedor } from '@/utils/provedores'
 
 const DIAS_POR_VEZ = 7
@@ -34,9 +34,11 @@ const FILTROS = [
   { id: 'todos', rotulo: 'Tudo' },
   { id: 'filme', rotulo: 'Filmes' },
   { id: 'serie', rotulo: 'Séries' },
+  { id: 'vod', rotulo: 'VOD' }, // filmes para alugar ou comprar
 ]
 // filtro na URL (?aba=serie): voltar de um título reabre com o mesmo filtro
 const filtro = useAbaNaUrl({ validas: FILTROS.map((f) => f.id), padrao: 'todos' })
+const ehVod = computed(() => filtro.value === 'vod')
 
 // "Meus streamings": a mesma escolha da página inicial (preferência da conta)
 const config = useConfigStore()
@@ -78,8 +80,9 @@ async function carregarMais() {
     const inicio = dias.value.length
     const datas = Array.from({ length: DIAS_POR_VEZ }, (_, i) => diaAnterior(inicio + i))
     const filtroStreamings = provedores.value
+    const modo = ehVod.value ? 'vod' : 'tudo'
     const semana = await Promise.all(datas.map(async (d) => {
-      const { filmes, series } = await novidadesDoDia(dataLocal(d), filtroStreamings)
+      const { filmes, series } = await novidadesDoDia(dataLocal(d), filtroStreamings, modo)
       return { data: d, itens: [...filmes, ...series] }
     }))
     // onde assistir de cada título da semana (para montar as linhas); nas séries,
@@ -87,7 +90,13 @@ async function carregarMais() {
     const tarefas = semana.flatMap((dia) => dia.itens.map((m) => ({ m, data: dataLocal(dia.data) })))
     await emLotes(tarefas, CONSULTAS_SIMULTANEAS, async ({ m, data }) => {
       if (m.tipo === 'serie') Object.assign(m, await novidadeDaSerie(m.id, data))
-      else m.provedores = await ondeAssistir(m.tipo, m.id)
+      else if (modo === 'vod') m.lojas = await lojasDoFilme(m.id) // qualquer país
+      else {
+        m.provedores = await ondeAssistir(m.tipo, m.id)
+        // filme só em loja (sem assinatura/grátis): marca como VOD no cartão
+        const p = m.provedores
+        if (p && !p.assinatura.length && !p.gratis.length && !p.anuncios.length && (p.aluguel.length || p.compra.length)) m.novidade = 'VOD'
+      }
     })
     if (minha === geracao) dias.value = [...dias.value, ...semana]
   } catch {
@@ -98,8 +107,9 @@ async function carregarMais() {
 }
 onMounted(() => { if (!dias.value.length) carregarMais() })
 
-// mudou "Meus streamings" (aqui ou na inicial): recomeça a timeline com o filtro novo
-watch(() => provedores.value.join(), () => {
+// mudou "Meus streamings" (aqui ou na inicial) ou entrou/saiu do VOD: recomeça a timeline com o filtro novo
+// (Tudo/Filmes/Séries só filtram na tela; VOD faz outra consulta)
+watch(() => `${ehVod.value}|${provedores.value.join()}`, () => {
   geracao++
   dias.value = []
   carregando.value = false
@@ -120,7 +130,28 @@ function rotuloDia(d) {
  * Ordem: "Meus streamings" primeiro, depois quem tem mais títulos.
  */
 const nomeBase = (nome) => analisarProvedor(nome).nome.replace(/\s+(standard|basic)?\s*with ads$/i, '').trim()
+// VOD: uma linha por loja (aluguel e compra juntos; o mesmo título pode estar em várias)
+function linhasDeLojas(itens) {
+  // a loja pode ser de outro país (Brasil e EUA têm preferência); sem loja, o filme fica de fora
+  const porLoja = new Map()
+  for (const m of itens) {
+    const p = m.lojas
+    if (!p) continue
+    const vistos = new Set()
+    for (const s of [...p.aluguel, ...p.compra]) {
+      const nome = nomeBase(s.nome).replace(/\s+(store|channel)$/i, '')
+      if (vistos.has(nome)) continue
+      vistos.add(nome)
+      const linha = porLoja.get(nome) || { chave: `loja-${nome}`, nome, logo: s.logo, itens: [] }
+      linha.itens.push(m)
+      porLoja.set(nome, linha)
+    }
+  }
+  return [...porLoja.values()].sort((a, b) => b.itens.length - a.itens.length)
+}
+
 function linhasDoDia(itens) {
+  if (ehVod.value) return linhasDeLojas(itens)
   const meus = new Set(provedores.value)
   const porServico = new Map()
   const loja = []
@@ -142,14 +173,14 @@ function linhasDoDia(itens) {
     if (!nomesDoTitulo.size && !meus.size && p && (p.aluguel.length || p.compra.length)) loja.push(m)
   }
   const linhas = [...porServico.values()].sort((a, b) => Number(b.meu) - Number(a.meu) || b.itens.length - a.itens.length)
-  if (loja.length) linhas.push({ chave: 'loja', nome: 'Alugar ou comprar', logo: null, itens: loja })
+  if (loja.length) linhas.push({ chave: 'loja', nome: 'VOD · alugar ou comprar', logo: null, itens: loja })
   return linhas
 }
 
 const timeline = computed(() => dias.value
   .map((dia) => {
     const itens = dia.itens
-      .filter((m) => filtro.value === 'todos' || m.tipo === filtro.value)
+      .filter((m) => ehVod.value || filtro.value === 'todos' || m.tipo === filtro.value)
       .sort((a, b) => b.popularidade - a.popularidade)
     return { chave: dataLocal(dia.data), rotulo: rotuloDia(dia.data), linhas: linhasDoDia(itens) }
   })
@@ -162,10 +193,13 @@ const timeline = computed(() => dias.value
   <div class="descobrir">
     <div class="topo">
       <p class="explica">
-        Filmes que chegaram ao digital no Brasil e séries com episódio novo, dia a dia{{ provedores.length ? ', nos seus streamings' : '' }}.
+        <template v-if="ehVod">Filmes que chegaram ao digital e já podem ser alugados ou comprados (VOD), em qualquer país, dia a dia, por loja.</template>
+        <template v-else>
+          Filmes que chegaram ao digital no Brasil e séries com episódio novo, dia a dia{{ provedores.length ? ', nos seus streamings' : '' }}.
+        </template>
       </p>
       <div class="filtros" role="tablist" aria-label="Tipo de título">
-        <BotaoStreamings @abrir="streamingsAberto = true" />
+        <BotaoStreamings v-if="!ehVod" @abrir="streamingsAberto = true" />
         <button
           v-for="f in FILTROS"
           :key="f.id"
@@ -217,15 +251,18 @@ const timeline = computed(() => dias.value
     </div>
 
     <p v-if="!carregando && dias.length && !timeline.length" class="vazio">
-      Nenhuma novidade {{ filtro === 'filme' ? 'de filme' : filtro === 'serie' ? 'de série' : '' }}
-      {{ provedores.length ? 'nos seus streamings' : '' }} nestes dias.
+      <template v-if="ehVod">Nenhum filme chegou para alugar ou comprar nestes dias.</template>
+      <template v-else>
+        Nenhuma novidade {{ filtro === 'filme' ? 'de filme' : filtro === 'serie' ? 'de série' : '' }}
+        {{ provedores.length ? 'nos seus streamings' : '' }} nestes dias.
+      </template>
     </p>
     <p v-if="erro" class="vazio">Não foi possível carregar agora. Tente de novo.</p>
 
     <ModalStreamings :aberto="streamingsAberto" @fechar="streamingsAberto = false" />
 
     <div class="mais">
-      <button v-if="!carregando" class="btn btn-contorno-claro" type="button" @click="carregarMais">
+      <button v-if="!carregando" class="btn primary radius-md medium" type="button" @click="carregarMais">
         {{ dias.length ? 'Carregar semana anterior' : 'Tentar de novo' }}
       </button>
     </div>
@@ -236,7 +273,8 @@ const timeline = computed(() => dias.value
 .descobrir { width: min(1180px, calc(100% - 32px)); margin: 0 auto 48px; }
 .topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px; }
 .explica { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
-.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top:24px; }
+.filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top:24px; }
+.topo .explica { flex-basis: 100%; text-align: center; }
 .chip {
   padding: 8px 16px; border-radius: 999px; cursor: pointer;
   border: 1px solid rgba(244, 237, 224, 0.14); background: none; color: var(--muted);
