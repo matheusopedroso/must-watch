@@ -1,4 +1,5 @@
 <script setup>
+import { origemFoto } from '@/utils/origemFoto'
 import { descricaoDublador } from '@/utils/gerarDescricao'
 import { seoPessoa } from '@/utils/seo'
 import { computed, ref, watch } from 'vue'
@@ -47,6 +48,8 @@ const conta = useContaStore()
 const dublagensStore = useDublagensStore()
 const pessoasStore = usePessoasStore()
 const dublagens = ref([])          // obras em que esta pessoa DUBLOU alguém
+// legenda com a origem da foto exibida (TMDB, Dublagem Wiki ou o site do link)
+const creditoFoto = computed(() => origemFoto(pessoa.value?.foto))
 // biografia montada com os trabalhos cadastrados (botão "Gerar" no modal; só admin abre)
 const biografiaGerada = computed(() => descricaoDublador(pessoa.value?.nome, dublagens.value))
 const perfilDublador = ref(null)
@@ -594,6 +597,9 @@ async function abrirEpisodios(obra) {
           <div class="poster-wrap">
             <img v-if="pessoa.foto" class="poster" :class="{ 'is-falecido': situacao === 'falecido' }" :src="imagem(pessoa.foto, 'g')" :alt="`Foto de ${pessoa.nome}`" />
             <div v-else class="poster vazio">sem foto</div>
+            <p v-if="creditoFoto" class="credito-foto">
+              Foto: <a :href="creditoFoto.url" target="_blank" rel="noopener">{{ creditoFoto.nome }}</a>
+            </p>
           </div>
 
           <div class="hero-info">
@@ -986,4 +992,9 @@ async function abrirEpisodios(obra) {
 
 <style scoped lang="scss">
 @use '@/assets/paginas/pessoa';
+.credito-foto {
+  margin: 6px 0 0; color: var(--muted); font-family: var(--ui); font-size: 10.5px; text-align: center;
+}
+.credito-foto a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.credito-foto a:hover { color: var(--gold); }
 </style>
