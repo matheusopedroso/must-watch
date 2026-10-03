@@ -2815,7 +2815,7 @@ body.modal-aberto { overflow: hidden; }
 }
 
 @media (max-width: 500px) {
-  .barra-flutuante { top: 9px; width: calc(100% - 16px); height: 54px; grid-template-columns: 38px minmax(0, 1fr) 38px; }
+  .barra-flutuante { top: 9px; width: calc(100% - 16px); height: 54px;}
   .barra-btn { width: 38px; height: 38px; }
   .hero { padding-top: 86px; }
   .conteudo { width: min(100% - 24px, 1040px); }

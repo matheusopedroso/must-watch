@@ -91,7 +91,6 @@ const emit = defineEmits(['voltar', 'compartilhar'])
   width: min(1180px, calc(100% - 24px));
   height: 58px;
   margin: var(--barra-margem-top) auto -72px;
-  /* grid-template-columns: 42px minmax(0, 1fr) auto; */
   padding: 8px;
   border: 1px solid rgba(244, 237, 224, 0.14);
   border-radius: var(--barra-raio);
@@ -161,7 +160,6 @@ const emit = defineEmits(['voltar', 'compartilhar'])
     top: 8px;
     width: calc(100% - 16px);
     height: 54px;
-    /* grid-template-columns: 38px minmax(0, 1fr) 38px; */
   }
 
   .barra-btn {

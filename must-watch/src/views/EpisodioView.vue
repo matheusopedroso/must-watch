@@ -552,7 +552,7 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
   .credito-pessoas { padding: 0 4px; }
 }
 @media (max-width: 500px) {
-  .barra-flutuante { top: 8px; width: calc(100% - 16px); height: 54px; grid-template-columns: 38px minmax(0,1fr) 38px; }
+  .barra-flutuante { top: 8px; width: calc(100% - 16px); height: 54px; }
   .barra-btn { width: 38px; height: 38px; }
   .hero { padding-top: 88px; }
   .conteudo { width: min(100% - 24px, 1040px); }
