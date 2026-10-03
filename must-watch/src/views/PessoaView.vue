@@ -557,7 +557,7 @@ async function abrirEpisodios(obra) {
 
     <template v-else-if="pessoa">
       <section
-        class="hero"
+        class="hero hero-topo"
         :style="pessoa.foto ? { '--backdrop': `url(${imagem(pessoa.foto, 'g')})` } : undefined"
       >
         <div class="hero-backdrop" aria-hidden="true"></div>

@@ -913,7 +913,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 
     <template v-else-if="midia">
       <section
-        class="hero"
+        class="hero hero-topo"
         :style="midia.fundo ? { '--backdrop': `url(${imagemFundo(midia.fundo)})` } : undefined"
       >
         <div class="hero-backdrop" aria-hidden="true"></div>

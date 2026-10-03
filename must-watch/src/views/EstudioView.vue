@@ -334,7 +334,7 @@ watch(
     </div>
 
     <template v-else-if="estudo">
-      <section class="hero" :style="estudo.logo ? { '--backdrop': `url(${estudo.logo})` } : undefined">
+      <section class="hero hero-topo" :style="estudo.logo ? { '--backdrop': `url(${estudo.logo})` } : undefined">
         <div class="hero-backdrop" aria-hidden="true"></div>
         <div class="hero-overlay" aria-hidden="true"></div>
 

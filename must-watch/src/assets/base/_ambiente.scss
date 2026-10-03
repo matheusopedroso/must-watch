@@ -30,6 +30,18 @@
 .wrap {
   position: relative;
   z-index: 2;
-  padding-top: 92px;
+  padding-top: var(--topo-pagina);
   padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
+}
+
+/* Banner das páginas (título, episódio, pessoa, estúdio): o fundo sobe até o topo
+   da tela, atrás do menu flutuante, em vez de começar abaixo dele.
+   O ::before devolve o espaço do menu, então o conteúdo fica onde estava. */
+.hero-topo {
+  margin-top: calc(-1 * var(--topo-pagina));
+}
+.hero-topo::before {
+  content: '';
+  display: block;
+  height: var(--topo-pagina);
 }

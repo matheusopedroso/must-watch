@@ -243,7 +243,7 @@ watch(
 
     <template v-else-if="episodio">
       <section
-        class="hero"
+        class="hero hero-topo"
         :style="episodio.imagem ? { '--backdrop': `url(${imagemFundo(episodio.imagem)})` } : undefined"
       >
         <div class="hero-backdrop" aria-hidden="true"></div>
