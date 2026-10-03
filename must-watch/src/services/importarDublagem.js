@@ -74,7 +74,7 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
     else if (existentes.length && !novos.length && !completa) situacao = 'igual'
     else if (existentes.length) situacao = 'soma'
 
-    return { id: i, linha, ator, dubladores, existentes, novos, situacao, marcada: situacao === 'novo' || situacao === 'soma' }
+    return { id: i, linha, ator, dubladores, existentes, novos, situacao, origem: ehWiki ? 'wiki' : 'ficha', marcada: situacao === 'novo' || situacao === 'soma' }
   }))
 
   return { linhas, estudios: lido.estudios, adicionais: lido.adicionais, infobox: ehWiki ? lerInfoboxObra(wikitexto) : null }
@@ -90,7 +90,8 @@ export function listaFinal(linha, estudioPadrao = null) {
       // o que já foi escrito à mão prevalece; a wiki só completa o que falta
       return { ...e, estudio: e.estudio || estudioDe(d), temporadas: unir(e.temporadas, d.temporadas), observacao: e.observacao || d.observacao || null }
     }),
-    ...linha.novos.map((d) => ({ ...d, estudio: estudioDe(d), temporadas: d.temporadas || [] })),
+    // novos levam a origem da importação; os existentes mantêm a deles
+    ...linha.novos.map((d) => ({ ...d, estudio: estudioDe(d), temporadas: d.temporadas || [], origem: linha.origem || 'wiki' })),
   ]
 }
 

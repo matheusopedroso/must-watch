@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
 import { limparTemporadas } from '@/utils/temporadas'
+import { origemValida } from '@/utils/origemDublagem'
 import { idDaPessoa, idLocalDe } from '@/utils/pessoaLocal'
 import {
   carregarDublagensFirebase,
@@ -16,7 +17,7 @@ import {
   transferirDublagensFirebase, limparNomeEstudio } from '@/services/firebase'
 
 /*
- * Dubladores por obra: dados.value[chaveDaObra][atorId] = { lista: [{ id, nome, foto, estudio, temporadas, observacao }] }
+ * Dubladores por obra: dados.value[chaveDaObra][atorId] = { lista: [{ id, nome, foto, estudio, temporadas, observacao, origem }] }
  * Cache local com TTL para não ler o Firestore a cada abertura do título.
  */
 
@@ -150,6 +151,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
           estudio: d.estudio || null,
           temporadas: lista.length > 1 && serie ? limparTemporadas(d.temporadas) : [],
           observacao: typeof d.observacao === 'string' && d.observacao.trim() ? d.observacao.trim().slice(0, 80) : null,
+          origem: origemValida(d.origem),
         }))
         if (limpa.length) atores[atorId] = { lista: limpa }
         else delete atores[atorId]

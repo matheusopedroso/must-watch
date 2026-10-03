@@ -1,4 +1,5 @@
 <script setup>
+import { ROTULO_ORIGEM } from '@/utils/origemDublagem'
 import { computed, nextTick, ref, watch } from 'vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 import { watchDebounced } from '@vueuse/core'
@@ -93,11 +94,11 @@ function adicionar(pessoa) {
   if (trocando.value !== null) {
     // troca a pessoa, mantendo estúdio e temporadas já preenchidos
     const atual = lista.value[trocando.value]
-    lista.value[trocando.value] = { ...atual, id: pessoa.id || null, local: pessoa.local || null, nome: pessoa.nome, foto: pessoa.foto || null }
+    lista.value[trocando.value] = { ...atual, id: pessoa.id || null, local: pessoa.local || null, nome: pessoa.nome, foto: pessoa.foto || null, origem: 'manual' }
     trocando.value = null
   } else {
     if (lista.value.length >= 10) return
-    lista.value.push({ id: pessoa.id || null, local: pessoa.local || null, nome: pessoa.nome, foto: pessoa.foto || null, estudio: '', observacao: '', temporadas: [] })
+    lista.value.push({ id: pessoa.id || null, local: pessoa.local || null, nome: pessoa.nome, foto: pessoa.foto || null, estudio: '', observacao: '', temporadas: [], origem: 'manual' })
   }
   texto.value = ''
   resultados.value = []
@@ -140,8 +141,10 @@ function salvar() {
   salvando.value = true
   emit('salvar', lista.value.map((d) => ({
     id: d.id || null,
+    local: d.id ? null : d.local || null,
     nome: d.nome,
     foto: d.foto || null,
+    origem: d.origem || null,
     estudio: (d.estudio || '').trim() || null,
     observacao: (d.observacao || '').trim() || null,
     temporadas: mostrarTemporadas.value ? limparTemporadas(d.temporadas) : [],
@@ -164,7 +167,10 @@ function salvar() {
           <FotoPessoa :foto="fotoDe(d)" :tamanho="40" />
           <span class="nome">
             {{ d.nome }}
-            <small class="origem">{{ d.id ? `TMDB #${d.id}` : 'sem TMDB (página no app)' }}</small>
+            <small class="origem">
+              {{ d.id ? `TMDB #${d.id}` : 'sem TMDB (página no app)' }}
+              <template v-if="d.origem"> · origem: {{ ROTULO_ORIGEM[d.origem] }}</template>
+            </small>
           </span>
           <button
             class="remover trocar"

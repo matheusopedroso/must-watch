@@ -80,7 +80,7 @@ async function aplicar(s) {
     if (atuais.length >= 10) throw new Error('O ator já tem 10 dubladores cadastrados')
     atuais.push({
       id: s.dublador.id || null, local: s.dublador.local || null, nome: s.dublador.nome, foto: s.dublador.foto || null,
-      estudio, observacao: '', temporadas: [],
+      estudio, observacao: '', temporadas: [], origem: 'sugestao',
     })
   }
 

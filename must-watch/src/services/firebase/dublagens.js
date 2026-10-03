@@ -1,4 +1,5 @@
 import { idLocalDe } from '@/utils/pessoaLocal'
+import { origemValida } from '@/utils/origemDublagem'
 import { limparTemporadas } from '@/utils/temporadas'
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { limparNomeEstudio } from './estudios.js'
@@ -107,6 +108,8 @@ function limparListaDublagem(lista, tipo) {
         temporadas: tipo === 'serie' ? limparTemporadas(d?.temporadas) : [],
         // opcional: por que este dublador (ex.: "Versão Estendida", "canções")
         observacao: textoDublagem(d?.observacao, 80),
+        // de onde veio o vínculo (manual, ficha, sugestao, wiki); antigos ficam null
+        origem: origemValida(d?.origem),
       }
     })
     .filter((d) => d.nome)
@@ -177,6 +180,7 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
         estudio: d.estudio,
         temporadas: d.temporadas,
         observacao: d.observacao,
+        origem: d.origem,
         atualizadoEm: agora,
       }
     }

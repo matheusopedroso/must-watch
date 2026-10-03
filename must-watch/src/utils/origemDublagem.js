@@ -1,0 +1,18 @@
+/*
+ * Origem de cada vínculo ator → dublador (quem afirmou o dado):
+ *   manual   cadastrado à mão no app
+ *   ficha    ficha de dublagem colada (texto simples)
+ *   sugestao sugestão de usuário aceita no painel
+ *   wiki     importado da Dublagem Wiki (CC BY-SA: crédito + mesma licença)
+ * Vínculos antigos, de antes deste campo, ficam sem origem (null).
+ */
+export const ORIGENS_DUBLAGEM = ['manual', 'ficha', 'sugestao', 'wiki']
+
+export const ROTULO_ORIGEM = {
+  manual: 'Manual',
+  ficha: 'Ficha',
+  sugestao: 'Sugestão',
+  wiki: 'Wiki',
+}
+
+export const origemValida = (origem) => (ORIGENS_DUBLAGEM.includes(origem) ? origem : null)
