@@ -5,7 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
-import { detalhesAtor, esquecerObrasTMDB, esquecerPessoaTMDB, imagem, resumoSerie } from '@/services/tmdb'
+import { detalhesAtor, imagem, resumoSerie } from '@/services/tmdb'
 import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import ModalTransferirDublagens from '@/components/ModalTransferirDublagens.vue'
@@ -25,6 +25,7 @@ import { usePessoasStore } from '@/stores/pessoas'
 import { ehIdLocal, idDaPessoa } from '@/utils/pessoaLocal'
 import { rotuloTemporadas } from '@/utils/temporadas'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
+import { useSincronizarPessoa } from '@/composables/useSincronizarPessoa'
 
 // Página de pessoa do TMDB. A mesma tela serve /ator/:id e /diretor/:id;
 // o papel muda o rótulo, a aba que abre primeiro e a ordem das abas.
@@ -432,49 +433,26 @@ watch(
   { immediate: true },
 )
 
-/*
- * Sincronizar com o TMDB (admin): busca a pessoa de novo, sem cache, e atualiza
- * o nome/foto copiados nos registros de dublagem. Útil depois de corrigir a pessoa no TMDB.
- */
-const sincronizando = ref(false)
+/* Sincronizar com o TMDB (admin): ver useSincronizarPessoa; aqui só recarrega as abas */
+const { sincronizando: sincronizandoId, sincronizar } = useSincronizarPessoa()
+const sincronizando = computed(() => Boolean(sincronizandoId.value))
 async function sincronizarComTmdb() {
   const pessoaId = id.value
-  if (!ehAdmin.value || !pessoaId || sincronizando.value) return
-  sincronizando.value = true
-  try {
-    esquecerPessoaTMDB(pessoaId)
-    const atualizada = await detalhesAtor(pessoaId)
-    if (id.value !== pessoaId) return
-    pessoaBase.value = atualizada
-    // títulos onde a pessoa aparece (como atriz/ator ou dublando): o elenco guardado
-    // desses títulos é descartado, para o cartão mostrar a foto e o nome novos
-    const titulos = [
-      ...(atualizada.obras || []).map((m) => m.chave),
-      ...dublagens.value.map((d) => d.chave),
-      ...dubladoresDoAtor.value.map((o) => o.chave),
-    ].filter(Boolean)
-    esquecerObrasTMDB(titulos)
-    ui.esquecer(titulos)
-    const { ok, total } = await dublagensStore.sincronizarPessoa(pessoaId, { nome: atualizada.nome, foto: atualizada.foto })
-    if (!ok) {
-      ui.avisar('Dados do TMDB atualizados, mas não foi possível atualizar as dublagens')
-      return
-    }
-    // recarrega as abas de dublagem com os dados novos
-    const [dadosDublador, dubladores] = await Promise.all([
-      dublagensStore.carregarDadosDublador(pessoaId),
-      dublagensStore.dubladoresDoAtor(pessoaId),
-    ])
-    if (id.value !== pessoaId) return
-    dublagens.value = dadosDublador.obras || []
-    perfilDublador.value = dadosDublador.perfil || null
-    dubladoresDoAtor.value = dubladores
-    ui.avisar(total ? `Sincronizado com o TMDB ✓ (${total} ${total === 1 ? 'registro atualizado' : 'registros atualizados'})` : 'Sincronizado com o TMDB ✓')
-  } catch {
-    ui.avisar('Não foi possível buscar os dados no TMDB agora')
-  } finally {
-    sincronizando.value = false
-  }
+  if (!ehAdmin.value || !pessoaId) return
+  const titulos = [...dublagens.value.map((d) => d.chave), ...dubladoresDoAtor.value.map((o) => o.chave)]
+  const resultado = await sincronizar(pessoaId, { titulos })
+  if (!resultado || id.value !== pessoaId) return
+  pessoaBase.value = resultado.pessoa
+  if (!resultado.ok) return
+  // recarrega as abas de dublagem com os dados novos
+  const [dadosDublador, dubladores] = await Promise.all([
+    dublagensStore.carregarDadosDublador(pessoaId),
+    dublagensStore.dubladoresDoAtor(pessoaId),
+  ])
+  if (id.value !== pessoaId) return
+  dublagens.value = dadosDublador.obras || []
+  perfilDublador.value = dadosDublador.perfil || null
+  dubladoresDoAtor.value = dubladores
 }
 
 /* Completar dados (admin): complemento local, o TMDB prevalece quando tiver */

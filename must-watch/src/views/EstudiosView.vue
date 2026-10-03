@@ -9,6 +9,7 @@ import { useEstudiosStore } from '@/stores/estudios'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
+import BotaoAtualizar from '@/components/BotaoAtualizar.vue'
 
 const router = useRouter()
 const estudios = useEstudiosStore()
@@ -51,12 +52,7 @@ const abrir = (e) => router.push({ name: 'estudio', params: { id: e.id } })
           <button class="chip" :class="{ ativo: situacao === 'ativo' }" type="button" @click="situacao = 'ativo'">Em atividade</button>
           <button class="chip" :class="{ ativo: situacao === 'encerrado' }" type="button" @click="situacao = 'encerrado'">Encerrados</button>
         </template>
-        <button class="atualizar" type="button" :disabled="carregando" title="Atualizar lista" aria-label="Atualizar lista" @click="carregar(true)">
-          <svg :class="{ girando: carregando }" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 12a9 9 0 0 1 15-6.7L21 8" /><path d="M21 3v5h-5" />
-            <path d="M21 12a9 9 0 0 1-15 6.7L3 16" /><path d="M3 21v-5h5" />
-          </svg>
-        </button>
+        <BotaoAtualizar :carregando="carregando" @atualizar="carregar(true)" />
       </div>
     </div>
 
@@ -114,13 +110,6 @@ const abrir = (e) => router.push({ name: 'estudio', params: { id: e.id } })
 .topo { display: grid; gap: 10px; }
 .topo :deep(.busca-lista) { margin: 0; }
 .filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
-.atualizar {
-  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
-  border: 1px solid rgba(244, 237, 224, 0.14); background: none; color: var(--muted);
-}
-.atualizar:hover:not(:disabled) { color: var(--gold); border-color: rgba(232, 184, 75, 0.5); }
-.atualizar svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.girando { animation: girar 0.8s linear infinite; }
 .contagem { margin: 18px 2px 10px; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }

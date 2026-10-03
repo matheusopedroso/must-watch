@@ -5,7 +5,7 @@ import { useHistoricoStore } from '@/stores/historico'
 import { useContinuarStore } from '@/stores/continuar'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
-import ModalBase from './ModalBase.vue'
+import ModalAcoes from './ModalAcoes.vue'
 import { episodiosDaTemporada, imagem, resumoSerie, temChave, tmdb } from '@/services/tmdb'
 
 const MAX_ITENS = 30
@@ -295,6 +295,22 @@ function continuar(item) {
 
 /* ── ações do card ── */
 const itemMenu = ref(null) // card com o menu "⋮" aberto
+const opcoesMenu = computed(() => {
+  const item = itemMenu.value
+  if (!item) return []
+  return [
+    item.tipo === 'serie' && item.temporada && !item.estreia && {
+      id: 'visto', icone: '✓', rotulo: `Marcar ${item.etiqueta} como visto`, descricao: 'O card passa para o próximo episódio',
+    },
+    { id: 'onde', icone: '▶', rotulo: 'Onde assistir', descricao: 'Abre a lista de streamings do TMDB', href: linkOndeAssistir(item) },
+    { id: 'remover', icone: '✕', rotulo: 'Remover do Continuar assistindo', descricao: 'Volta se você assistir algo novo dele', perigo: true },
+  ].filter(Boolean)
+})
+function escolherMenu(acao) {
+  const item = itemMenu.value
+  if (acao === 'visto') marcarVisto(item)
+  else if (acao === 'remover') remover(item)
+}
 
 /* marca o episódio do card como visto: o card passa para o episódio seguinte */
 async function marcarVisto(item) {
@@ -472,30 +488,14 @@ onBeforeUnmount(() => {
   </section>
 
   <!-- menu "⋮" do card -->
-  <ModalBase :aberto="Boolean(itemMenu)" :camada="260" rotulo="Opções" @fechar="itemMenu = null">
-    <template v-if="itemMenu">
-      <p class="acoes-titulo">{{ itemMenu.titulo }}</p>
-      <p v-if="itemMenu.tipo === 'serie' && itemMenu.temporada" class="acoes-sub">{{ itemMenu.etiqueta }} · {{ itemMenu.detalhe }}</p>
-      <div class="acoes-lista">
-        <button
-          v-if="itemMenu.tipo === 'serie' && itemMenu.temporada && !itemMenu.estreia"
-          class="acao"
-          @click="marcarVisto(itemMenu)"
-        >
-          <span class="acao-icone">✓</span>
-          <span>Marcar {{ itemMenu.etiqueta }} como visto<small>O card passa para o próximo episódio</small></span>
-        </button>
-        <a class="acao" :href="linkOndeAssistir(itemMenu)" target="_blank" rel="noopener" @click="itemMenu = null">
-          <span class="acao-icone">▶</span>
-          <span>Onde assistir<small>Abre a lista de streamings do TMDB</small></span>
-        </a>
-        <button class="acao acao-perigo" @click="remover(itemMenu)">
-          <span class="acao-icone">✕</span>
-          <span>Remover do Continuar assistindo<small>Volta se você assistir algo novo dele</small></span>
-        </button>
-      </div>
-    </template>
-  </ModalBase>
+  <ModalAcoes
+    :aberto="Boolean(itemMenu)"
+    :titulo="itemMenu?.titulo"
+    :subtitulo="itemMenu?.tipo === 'serie' && itemMenu?.temporada ? `${itemMenu.etiqueta} · ${itemMenu.detalhe}` : ''"
+    :opcoes="opcoesMenu"
+    @escolher="escolherMenu"
+    @fechar="itemMenu = null"
+  />
 </template>
 
 <style scoped>
@@ -819,62 +819,4 @@ font-size: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
-/* folha de ações do "⋮" */
-.acoes-titulo {
-margin: 4px 40px 4px 0;
-  font-family: var(--display);
-font-size: 24px;
-  font-weight: 700;
-}
-.acoes-sub {
-margin: 0 0 16px;
-font-size: 12px;
-  color: var(--muted);
-}
-.acoes-lista {
-  display: flex;
-  flex-direction: column;
-gap: 8px;
-margin-top: 16px;
-}
-.acao {
-  display: flex;
-  align-items: center;
-gap: 16px;
-  width: 100%;
-padding: 16px 16px;
-  border: 1px solid rgba(244, 237, 224, 0.08);
-border-radius: 16px;
-  background: rgba(244, 237, 224, 0.03);
-  color: var(--cream);
-  font-family: var(--ui);
-font-size: 12px;
-  font-weight: 600;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-.acao:hover {
-  border-color: rgba(244, 237, 224, 0.2);
-}
-.acao small {
-  display: block;
-margin-top: 4px;
-font-size: 12px;
-  font-weight: 400;
-  color: var(--muted);
-}
-.acao-icone {
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: rgba(244, 237, 224, 0.07);
-font-size: 12px;
-}
-.acao-perigo {
-  color: #eaa594;
-}
 </style>

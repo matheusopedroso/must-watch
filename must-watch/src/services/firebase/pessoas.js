@@ -170,6 +170,40 @@ export async function listarDubladoresIncompletosFirebase() {
   return lista.sort((a, b) => b.obras - a.obras || a.nome.localeCompare(b.nome, 'pt-BR'))
 }
 
+/*
+ * Todos os dubladores (tela /dubladores): lê o índice dubladores/ uma vez.
+ * Cada item é enxuto porque vai para o cache do navegador:
+ *   { id, nome, foto, obras: nº de títulos, titulos: até 3 nomes, estudios: até 3 }
+ * Nome e foto corrigidos à mão (pessoas/) são aplicados na tela, só para os visíveis.
+ */
+export async function listarDubladoresFirebase() {
+  if (!firebaseConfigurado) return []
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return []
+  const { collection, getDocs } = contexto.firestore
+  const snap = await getDocs(collection(contexto.db, 'dubladores'))
+  const lista = []
+  snap.forEach((d) => {
+    const dados = d.data() || {}
+    const nome = String(dados.nome || '').trim()
+    if (!nome) return
+    const entradas = dados.obras && typeof dados.obras === 'object' ? Object.values(dados.obras) : []
+    const chaves = new Set()
+    const titulos = []
+    const estudios = new Set()
+    let foto = null
+    for (const e of entradas) {
+      if (!e?.chave || chaves.has(e.chave)) continue
+      chaves.add(e.chave)
+      if (e.titulo && titulos.length < 3) titulos.push(String(e.titulo).slice(0, 80))
+      if (e.estudio && estudios.size < 3) estudios.add(String(e.estudio).slice(0, 60))
+      if (!foto && e.dubladorFoto) foto = String(e.dubladorFoto)
+    }
+    lista.push({ id: d.id, nome: nome.slice(0, 120), foto, obras: chaves.size, titulos, estudios: [...estudios] })
+  })
+  return lista
+}
+
 export async function carregarPessoaFirebase(pessoaId) {
   if (!firebaseConfigurado || !pessoaId) return null
   const contexto = await obterContextoFirestore()

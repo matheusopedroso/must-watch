@@ -12,6 +12,7 @@ defineProps({
   foto: { type: String, default: '' },
   poster: { type: String, default: '' },
   formato: { type: String, default: 'foto' }, // foto | poster
+  selo: { type: String, default: '' }, // aviso curto ao lado do nome (ex.: Desativado)
 })
 </script>
 
@@ -26,6 +27,7 @@ defineProps({
     <div class="info">
       <div class="topo">
         <span class="nome">{{ nome }}</span>
+        <span v-if="selo" class="selo">{{ selo }}</span>
         <span v-if="detalhe" class="detalhe">{{ detalhe }}</span>
       </div>
       <span v-if="resumo" class="resumo">{{ resumo }}</span>
@@ -87,8 +89,21 @@ defineProps({
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.selo {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 1px solid rgba(217, 138, 120, 0.5);
+  border-radius: 999px;
+  color: var(--erro);
+  font-family: var(--ui);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
 .detalhe {
   flex: 0 0 auto;
+  margin-left: auto;
   color: var(--muted);
   font-family: var(--ui);
   font-size: 11px;
@@ -134,8 +149,12 @@ defineProps({
     font-size: 13.5px;
   }
   .detalhe {
+    margin-left: 0;
     font-size: 10px;
     letter-spacing: 0.06em;
+  }
+  .selo {
+    align-self: flex-start;
   }
   .seta {
     width: 14px;

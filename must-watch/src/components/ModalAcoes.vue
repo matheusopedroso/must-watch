@@ -1,0 +1,136 @@
+<script setup>
+import ModalBase from '@/components/ModalBase.vue'
+
+/*
+ * Folha de ações do botão "⋮" (Continuar assistindo, lista de dubladores...).
+ *   <ModalAcoes :aberto="Boolean(item)" :titulo="item?.nome" :opcoes="opcoes" @escolher="..." @fechar="item = null" />
+ * Opção: { id, rotulo, descricao?, icone?, perigo?, desativado?, href? }
+ *   icone: nome do ícone abaixo (ou um caractere, ex.: "✓")
+ *   href: vira link externo (abre em nova aba)
+ * Escolher uma opção emite "escolher" com o id e fecha o modal.
+ */
+defineProps({
+  aberto: { type: Boolean, default: false },
+  titulo: { type: String, default: '' },
+  subtitulo: { type: String, default: '' },
+  opcoes: { type: Array, default: () => [] },
+  camada: { type: Number, default: 260 },
+})
+const emit = defineEmits(['escolher', 'fechar'])
+
+const ICONES = {
+  excluir: ['M4 7h16', 'M10 11v6', 'M14 11v6', 'M6 7l1 13h10l1-13', 'M9 7V4h6v3'],
+  sincronizar: ['M3 12a9 9 0 0 1 15-6.7L21 8', 'M21 3v5h-5', 'M21 12a9 9 0 0 1-15 6.7L3 16', 'M3 21v-5h5'],
+  editar: ['M4 20h4L19 9l-4-4L4 16v4Z', 'm13.5 6.5 4 4'],
+  visto: ['m5 12.5 4.5 4.5L19 7.5'],
+  assistir: ['M8 5v14l11-7Z'],
+  remover: ['M6 6l12 12', 'M18 6 6 18'],
+}
+
+function escolher(opcao) {
+  if (opcao.desativado) return
+  emit('escolher', opcao.id)
+  emit('fechar')
+}
+</script>
+
+<template>
+  <ModalBase :aberto="aberto" :camada="camada" :rotulo="titulo || 'Opções'" @fechar="emit('fechar')">
+    <p v-if="titulo" class="acoes-titulo">{{ titulo }}</p>
+    <p v-if="subtitulo" class="acoes-sub">{{ subtitulo }}</p>
+    <div class="acoes-lista">
+      <component
+        :is="o.href ? 'a' : 'button'"
+        v-for="o in opcoes"
+        :key="o.id"
+        class="acao"
+        :class="{ 'acao-perigo': o.perigo }"
+        :type="o.href ? undefined : 'button'"
+        :href="o.href || undefined"
+        :target="o.href ? '_blank' : undefined"
+        :rel="o.href ? 'noopener' : undefined"
+        :disabled="o.href ? undefined : o.desativado"
+        @click="escolher(o)"
+      >
+        <span class="acao-icone" aria-hidden="true">
+          <svg v-if="ICONES[o.icone]" viewBox="0 0 24 24"><path v-for="d in ICONES[o.icone]" :key="d" :d="d" /></svg>
+          <template v-else>{{ o.icone }}</template>
+        </span>
+        <span>{{ o.rotulo }}<small v-if="o.descricao">{{ o.descricao }}</small></span>
+      </component>
+    </div>
+  </ModalBase>
+</template>
+
+<style scoped>
+.acoes-titulo {
+  margin: 4px 40px 4px 0;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 700;
+}
+.acoes-sub {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.acoes-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+.acao {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid rgba(244, 237, 224, 0.08);
+  border-radius: 16px;
+  background: rgba(244, 237, 224, 0.03);
+  color: var(--cream);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.acao:hover:not(:disabled) {
+  border-color: rgba(244, 237, 224, 0.2);
+}
+.acao:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.acao small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.acao-icone {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(244, 237, 224, 0.07);
+  font-size: 12px;
+}
+.acao-icone svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.acao-perigo {
+  color: #eaa594;
+}
+</style>

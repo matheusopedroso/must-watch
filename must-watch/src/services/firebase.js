@@ -64,6 +64,7 @@ export {
   buscarPessoasLocaisFirebase,
   CAMPOS_PERFIL_WIKI,
   listarDubladoresIncompletosFirebase,
+  listarDubladoresFirebase,
   carregarPessoaFirebase,
   carregarPessoasFirebase,
   salvarPessoaFirebase,

@@ -308,7 +308,8 @@ onBeforeUnmount(() => {
   </div>
 
   <template v-if="estado === 'inicio'">
-    <RouterLink class="atalho-estudios m-b-md" :to="{ name: 'estudios' }">
+    <nav class="atalhos" aria-label="Atalhos da dublagem">
+    <RouterLink class="atalho" :to="{ name: 'estudios' }">
       <span class="atalho-icone" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M4 20h16" /><path d="M6 20V10l6-5 6 5v10" /><path d="M10 20v-5h4v5" /></svg>
       </span>
@@ -318,6 +319,17 @@ onBeforeUnmount(() => {
       </span>
       <svg class="atalho-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
     </RouterLink>
+    <RouterLink class="atalho" :to="{ name: 'dubladores' }">
+      <span class="atalho-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" /></svg>
+      </span>
+      <span class="atalho-texto">
+        <strong>Dubladores</strong>
+        <small>As vozes e os títulos que dublaram</small>
+      </span>
+      <svg class="atalho-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+    </RouterLink>
+    </nav>
     <p class="secao">Em alta esta semana</p>
     <GradeMidias :midias="emAltaVisiveis" :esqueletos="carregandoEmAlta ? 4 : 0" />
   </template>
@@ -495,13 +507,17 @@ onBeforeUnmount(() => {
   margin-top: 12px;
   flex-wrap: wrap;
 }
-.atalho-estudios {
-  display: flex; align-items: center; gap: 12px; width: min(1040px, calc(100% - 32px)); box-sizing: border-box;
-  margin: 8px auto 24px; padding: 12px 14px; border-radius: 16px; text-decoration: none; color: var(--cream);
+.atalhos {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px;
+  width: min(1040px, calc(100% - 32px)); margin: 8px auto 24px;
+}
+.atalho {
+  display: flex; align-items: center; gap: 12px; min-width: 0;
+  padding: 12px 14px; border-radius: 16px; text-decoration: none; color: var(--cream);
   background: linear-gradient(90deg, rgba(232, 184, 75, 0.1), rgba(232, 184, 75, 0.02));
   border: 1px solid rgba(232, 184, 75, 0.24);
 }
-.atalho-estudios:hover, .atalho-estudios:focus-visible { border-color: rgba(232, 184, 75, 0.6); outline: none; }
+.atalho:hover, .atalho:focus-visible { border-color: rgba(232, 184, 75, 0.6); outline: none; }
 .atalho-icone { width: 40px; height: 40px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: rgba(232, 184, 75, 0.14); }
 .atalho-icone svg, .atalho-seta { width: 18px; height: 18px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .atalho-texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
