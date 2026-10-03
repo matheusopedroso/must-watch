@@ -231,7 +231,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   transition: color 0.18s, background 0.18s, flex 0.18s, gap 0.18s;
 }
 .mobile-tabbar a.active {
-  flex: 1.35 1 0;
+  flex: 1.6 1 0;
   gap: 8px;
   color: var(--ink);
   background: var(--gold);

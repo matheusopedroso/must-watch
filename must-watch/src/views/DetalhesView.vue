@@ -1305,20 +1305,23 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                   v-if="ehAdmin"
                   class="importar-dublagem"
                   type="button"
+                  title="Importar dublagem (wiki ou ficha colada)"
+                  aria-label="Importar dublagem"
                   @click="importandoDublagem = true"
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
-                  Importar dublagem
+                  <span class="rotulo-acao">Importar dublagem</span>
                 </button>
                 <button
                   v-if="ehAdmin && dublagens.temDublagem(midia.chave)"
                   class="importar-dublagem"
                   type="button"
                   title="Definir o estúdio de vários dubladores de uma vez"
+                  aria-label="Estúdios em lote"
                   @click="estudiosEmLote = true"
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16" /><path d="M6 20V10l6-5 6 5v10" /><path d="M10 20v-5h4v5" /></svg>
-                  Estúdios em lote
+                  <span class="rotulo-acao">Estúdios em lote</span>
                 </button>
                 <button
                   v-if="ehAdmin && dublagens.temDublagem(midia.chave)"
@@ -1326,10 +1329,11 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                   type="button"
                   :disabled="apagandoDublagem"
                   title="Apagar toda a dublagem deste título (e os dados importados)"
+                  aria-label="Apagar dublagem"
                   @click="apagarDublagem"
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
-                  {{ apagandoDublagem ? 'Apagando…' : 'Apagar dublagem' }}
+                  <span class="rotulo-acao">{{ apagandoDublagem ? 'Apagando…' : 'Apagar dublagem' }}</span>
                 </button>
               </div>
 
@@ -2415,6 +2419,13 @@ h1 {
 }
 .importar-dublagem:hover { background: rgba(232, 184, 75, 0.14); }
 .importar-dublagem svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* mobile: ações do elenco só com ícone (o nome fica no title/aria-label) */
+@media (max-width: 560px) {
+  .importar-dublagem { width: 38px; height: 38px; padding: 0; justify-content: center; }
+  .importar-dublagem svg { width: 16px; height: 16px; }
+  .importar-dublagem .rotulo-acao { display: none; }
+  .elenco-cabecalho { flex-wrap: nowrap; align-items: center; }
+}
 .auto-dublagem {
   display: flex; align-items: center; gap: 8px; margin: -4px 0 14px; padding: 8px 12px;
   border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.03);
