@@ -906,3 +906,66 @@ export async function buscarPerfilEstudioWiki(nome) {
   }
   return null
 }
+
+/* ------------------------------------------------------------------
+ * Texto simples colado (fichas de dublagem fora da wiki), ex.:
+ *   ESTÚDIO:
+ *   UniDub
+ *   DIREÇÃO: Fernanda Baronne
+ *   ELENCO DE DUBLAGEM
+ *   Depoimentos:
+ *   Bruce Springsteen: Ricardo Fábio
+ *   Ator (Personagem): Dublador 1 / Dublador 2
+ * Mesmo formato de saída de interpretarWikitexto.
+ * ------------------------------------------------------------------ */
+const CAMPOS_FICHA = /^(est[uú]dios?|m[ií]dia|dire[cç][aã]o|tradu[cç][aã]o|adapta[cç][aã]o|produ[cç][aã]o|t[eé]cnico|mixagem|cliente|distribui[cç][aã]o|ano|vers[aã]o)$/i
+
+export const pareceWikitexto = (texto) => /\{\{|\{\||^\s*\|-|\[\[/m.test(String(texto || ''))
+
+export function interpretarTextoSimples(texto) {
+  const estudios = []
+  const porAtor = new Map()
+  let campoAberto = null // cabeçalho "ESTÚDIO:" cujo valor vem na próxima linha
+
+  const linhas = String(texto || '').split(/\r?\n/).map((l) => l.replace(/\s+/g, ' ').trim())
+  for (const linha of linhas) {
+    if (!linha || /^elenco( de dublagem)?:?$/i.test(linha)) continue
+
+    const m = linha.match(/^([^:]+?)\s*:\s*(.*)$/)
+    if (!m) {
+      // valor de um cabeçalho da ficha na linha seguinte
+      if (campoAberto && /^est[uú]dio/i.test(campoAberto)) estudios.push(...linha.split(/\s*[/,]\s*/).filter(Boolean))
+      campoAberto = null
+      continue
+    }
+    const [, esquerda, direita] = m
+    if (CAMPOS_FICHA.test(esquerda.trim())) {
+      if (direita) {
+        if (/^est[uú]dio/i.test(esquerda)) estudios.push(...direita.split(/\s*[/,]\s*/).filter(Boolean))
+        campoAberto = null
+      } else campoAberto = esquerda
+      continue
+    }
+    campoAberto = null
+    if (!direita) continue // subtítulo de grupo ("Depoimentos:", "Imagens de arquivo:")
+
+    // "Ator (Personagem)" ou só "Ator"
+    const ap = esquerda.match(/^(.+?)\s*\((.+)\)\s*$/)
+    const original = (ap ? ap[1] : esquerda).trim()
+    const personagem = ap ? ap[2].trim() : null
+    const dubladores = direita
+      .split(/\s*(?:\/|;|,|\se\s)\s*/)
+      .map((n) => n.replace(/\s*\(.*?\)\s*$/, '').trim()) // tira observações entre parênteses
+      .filter((n) => n.length > 1)
+      .map((nome) => ({ nome, estudio: null, temporadas: [] }))
+    if (!original || !dubladores.length) continue
+
+    const chave = normalizarNome(original)
+    const atual = porAtor.get(chave) || { personagem, original, dubladores: [] }
+    for (const d of dubladores) {
+      if (!atual.dubladores.some((x) => normalizarNome(x.nome) === normalizarNome(d.nome))) atual.dubladores.push(d)
+    }
+    porAtor.set(chave, atual)
+  }
+  return { estudios: [...new Set(estudios)], linhas: [...porAtor.values()], adicionais: [] }
+}

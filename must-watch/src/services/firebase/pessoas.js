@@ -52,6 +52,12 @@ export function juntarNoIndiceLocais(entradas) {
   }
 }
 
+// Tira pessoas do cache em memória depois de uma exclusão (sem nova leitura)
+export function tirarDoIndiceLocais(ids = []) {
+  if (!indiceLocais) return
+  for (const id of ids) delete indiceLocais.pessoas[id]
+}
+
 async function montarIndiceLocais(contexto) {
   const { collection, getDocs, setDoc } = contexto.firestore
   const [pessoasSnap, dubladoresSnap] = await Promise.all([

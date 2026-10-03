@@ -10,6 +10,8 @@ import {
   marcarAutoImportFirebase,
   salvarDublagensEmLoteFirebase,
   sincronizarPessoaFirebase,
+  apagarDublagemObraFirebase,
+  excluirDubladorFirebase,
   transferirDublagensFirebase, limparNomeEstudio } from '@/services/firebase'
 
 /*
@@ -53,6 +55,24 @@ export const useDublagensStore = defineStore('dublagens', () => {
       console.warn('[Must Watch] Não foi possível carregar as dublagens:', erro)
       return dados.value?.[chave] || {}
     }
+  }
+
+  // Apaga toda a dublagem da obra (listas, fonte e índices) e atualiza o cache local
+  async function apagarObra(chave) {
+    const resultado = await apagarDublagemObraFirebase(chave)
+    if (!resultado) return null
+    dados.value = { ...dados.value, [chave]: {} }
+    fontes.value = { ...fontes.value, [chave]: null }
+    tentativas.value = { ...tentativas.value, [chave]: { status: 'apagado', em: Date.now() } }
+    atualizados.value = { ...atualizados.value, [chave]: Date.now() }
+    return resultado
+  }
+
+  // Exclui um dublador de todas as obras; as obras afetadas são relidas ao abrir
+  async function excluirDublador(id) {
+    const resultado = await excluirDubladorFirebase(id)
+    if (resultado) esquecer(resultado.obras)
+    return resultado
   }
 
   // Esquece o cache local dessas obras (próxima abertura lê do Firestore)
@@ -265,7 +285,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   return {
     transferirDublagens,
     sincronizarPessoa,
-    dados, carregar, esquecer, fonteDe, dubladoresDe, temDublagem,
+    dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, dubladoresDe, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
     definir, definirLote, obrasDublada, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, dubladoresDoAtor,
   }

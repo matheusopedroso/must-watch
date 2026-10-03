@@ -4,7 +4,7 @@
  */
 import { buscarAtores } from '@/services/tmdb'
 import { carregarPessoasDesativadasFirebase } from '@/services/firebase'
-import { buscarPaginasWiki, fonteDaPagina, interpretarWikitexto, lerInfoboxObra, normalizarNome, obterWikitexto } from '@/services/dublagemWiki'
+import { buscarPaginasWiki, fonteDaPagina, interpretarTextoSimples, interpretarWikitexto, lerInfoboxObra, normalizarNome, obterWikitexto, pareceWikitexto } from '@/services/dublagemWiki'
 
 export const mesmoDublador = (a, b) =>
   (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
@@ -32,14 +32,17 @@ async function dubladorNoTmdb({ nome, estudio, temporadas, observacao }, validas
 }
 
 /*
- * Lê o wikitexto e monta as linhas da prévia.
+ * Lê o wikitexto (ou uma ficha em texto simples, "Ator: Dublador") e monta as linhas da prévia.
  * existentesDe(atorId) devolve os dubladores já cadastrados para o ator.
  * Cada linha: { id, linha, ator, dubladores, existentes, novos, situacao, marcada }
  *   situacao: novo | soma (completa o atual) | igual | sem-ator
  */
 export async function montarLinhas(wikitexto, midia, existentesDe) {
   const validas = midia?.tipo === 'serie' ? numerosTemporadas(midia) : []
-  const lido = interpretarWikitexto(wikitexto, { totalTemporadas: Math.max(0, ...validas) })
+  const ehWiki = pareceWikitexto(wikitexto)
+  const lido = ehWiki
+    ? interpretarWikitexto(wikitexto, { totalTemporadas: Math.max(0, ...validas) })
+    : interpretarTextoSimples(wikitexto)
 
   const elenco = [...(midia?.elenco || []), ...(midia?.elencoSecundario || [])]
   const porNome = new Map(elenco.map((p) => [normalizarNome(p.nome), p]))
@@ -48,6 +51,9 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
     const ator = porNome.get(normalizarNome(linha.original))
       || elenco.find((p) => p.personagem && linha.personagem
         && normalizarNome(p.personagem) === normalizarNome(linha.personagem))
+      // fichas costumam trazer só o personagem à esquerda ("Homer: Carlos Alberto")
+      || (!ehWiki && elenco.find((p) => p.personagem
+        && normalizarNome(p.personagem).split(' / ').includes(normalizarNome(linha.original))))
       || null
     // sem ator no elenco não vale a pena buscar os dubladores no TMDB
     const dubladores = ator
@@ -71,7 +77,7 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
     return { id: i, linha, ator, dubladores, existentes, novos, situacao, marcada: situacao === 'novo' || situacao === 'soma' }
   }))
 
-  return { linhas, estudios: lido.estudios, adicionais: lido.adicionais, infobox: lerInfoboxObra(wikitexto) }
+  return { linhas, estudios: lido.estudios, adicionais: lido.adicionais, infobox: ehWiki ? lerInfoboxObra(wikitexto) : null }
 }
 
 /* Lista final de um ator: mantém os existentes (completando o que falta) e soma os novos */

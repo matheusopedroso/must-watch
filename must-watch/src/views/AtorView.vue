@@ -54,6 +54,33 @@ async function alternarDesativada() {
     alternandoDesativada.value = false
   }
 }
+/* Admin: excluir o dublador de todas as dublagens (ex.: pessoa inventada pela importação) */
+const excluindoDublador = ref(false)
+async function excluirDublador() {
+  if (excluindoDublador.value || !pessoa.value) return
+  const total = dublagens.value.length
+  if (!(await ui.confirmar({
+    grupo: 'Dublador',
+    titulo: `Excluir ${pessoa.value.nome} das dublagens?`,
+    mensagem: `Ele sai de ${total} ${total === 1 ? 'dublagem' : 'dublagens'} e do índice de dubladores${semTmdb.value ? ', e some da busca' : ''}. Os atores ficam sem esse dublador. Não dá para desfazer.`,
+    confirmar: 'Excluir',
+    perigo: true,
+  }))) return
+  excluindoDublador.value = true
+  try {
+    const resultado = await dublagensStore.excluirDublador(route.params.id)
+    if (!resultado) {
+      ui.avisar('Não foi possível excluir agora')
+      return
+    }
+    ui.avisar(`${pessoa.value.nome} excluído de ${resultado.obras.length} ${resultado.obras.length === 1 ? 'dublagem' : 'dublagens'}`)
+    dublagens.value = []
+    if (semTmdb.value) router.back()
+  } finally {
+    excluindoDublador.value = false
+  }
+}
+
 const ehDublador = computed(() => dublagens.value.length > 0 || Boolean(perfilDublador.value))
 // Situação: sua escolha marcada como "Meu" prevalece; senão, falecido pela data;
 // senão a situação escolhida (complemento ou perfil antigo de dublador); senão em atividade
@@ -580,6 +607,19 @@ async function abrirEpisodios(obra) {
               >
                 <svg class="icone-sincronizar" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" /><path d="m5.6 5.6 12.8 12.8" />
+                </svg>
+              </button>
+              <button
+                v-if="ehAdmin && dublagens.length"
+                class="sincronizar-discreto excluir-discreto"
+                type="button"
+                :disabled="excluindoDublador"
+                title="Excluir das dublagens (dublador que não existe, criado por engano)"
+                aria-label="Excluir das dublagens"
+                @click="excluirDublador"
+              >
+                <svg class="icone-sincronizar" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
                 </svg>
               </button>
               <button
@@ -1406,6 +1446,8 @@ padding: 4px 0;
   color: #d98a78; font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
 }
 .sincronizar-discreto.ativo { border-color: rgba(217, 138, 120, 0.6); }
+.excluir-discreto:hover:not(:disabled) { color: #d98a78 !important; border-color: rgba(217, 138, 120, 0.6) !important; }
+.excluir-discreto:hover:not(:disabled) .icone-sincronizar { stroke: #d98a78; }
 .sincronizar-discreto.ativo .icone-sincronizar { stroke: #d98a78; }
 .id-admin {
   margin-left: 8px; vertical-align: middle; color: var(--muted);

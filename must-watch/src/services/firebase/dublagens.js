@@ -2,7 +2,7 @@ import { idLocalDe } from '@/utils/pessoaLocal'
 import { limparTemporadas } from '@/utils/temporadas'
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { limparNomeEstudio } from './estudios.js'
-import { juntarNoIndiceLocais } from './pessoas.js'
+import { juntarNoIndiceLocais, tirarDoIndiceLocais } from './pessoas.js'
 
 /*
  * Firebase — dublagens: dublagens/{obra}, índices dubladores/ e atoresDublados/,
@@ -560,3 +560,128 @@ export async function paginasJaImportadasFirebase({ pageids = [], urls = [] } = 
   await consultar('fonte.url', restantes, (f) => { if (f.url) achadas.urls.add(f.url) })
   return achadas
 }
+
+/* ------------------------------------------------------------------
+ * Exclusões (admin)
+ * ------------------------------------------------------------------ */
+const chaveDoDublador = (d) => (idValidoDublagem(d?.id) ? String(idValidoDublagem(d.id)) : (d?.local || (d?.nome ? idLocalDe(d.nome) : null)))
+
+async function gravarEmLotes(contexto, gravacoes) {
+  const { writeBatch } = contexto.firestore
+  for (let i = 0; i < gravacoes.length; i += 450) {
+    const batch = writeBatch(contexto.db)
+    for (const [ref, valor, apagar] of gravacoes.slice(i, i + 450)) {
+      if (apagar) batch.delete(ref)
+      else batch.set(ref, valor, { merge: true })
+    }
+    await batch.commit()
+  }
+}
+
+/*
+ * Dubladores que ficaram sem nenhuma obra somem do índice (e da busca, se forem
+ * pessoas do app). O complemento pessoas/{id} é mantido (foto/biografia à mão).
+ */
+async function limparOrfaos(contexto, ids) {
+  const { doc, getDoc, deleteField } = contexto.firestore
+  const snaps = await Promise.all([...ids].map((id) => getDoc(doc(contexto.db, 'dubladores', id))))
+  const orfaos = snaps
+    .filter((snap) => snap.exists() && !Object.keys(snap.data()?.obras || {}).length)
+    .map((snap) => snap.id)
+  if (!orfaos.length) return []
+  const gravacoes = orfaos.map((id) => [doc(contexto.db, 'dubladores', id), null, true])
+  const locais = orfaos.filter((id) => id.startsWith('mw-'))
+  if (locais.length) {
+    gravacoes.push([doc(contexto.db, 'indices', 'pessoasLocais'), {
+      pessoas: Object.fromEntries(locais.map((id) => [id, deleteField()])), atualizadoEm: Date.now(),
+    }])
+  }
+  await gravarEmLotes(contexto, gravacoes)
+  tirarDoIndiceLocais(locais)
+  return orfaos
+}
+
+/*
+ * Apaga toda a dublagem de uma obra: listas, fonte e índices (dubladores, atoresDublados).
+ * Marca autoImport 'apagado' para a importação automática não refazer.
+ * Devolve { atores, orfaos } ou null.
+ */
+export async function apagarDublagemObraFirebase(chave) {
+  if (!firebaseConfigurado || !chave) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { doc, getDoc, deleteField } = contexto.firestore
+
+  const snap = await getDoc(doc(contexto.db, 'dublagens', String(chave)))
+  const atores = snap.exists() ? snap.data()?.atores || {} : {}
+  const agora = Date.now()
+  const docObra = {
+    chave: String(chave),
+    atores: Object.fromEntries(Object.keys(atores).map((id) => [id, deleteField()])),
+    fonte: deleteField(),
+    autoImport: { status: 'apagado', pagina: null, em: agora },
+  }
+  const gravacoes = [[doc(contexto.db, 'dublagens', String(chave)), docObra]]
+  const tocados = new Set()
+  for (const [atorId, valor] of Object.entries(atores)) {
+    const ci = chaveIndiceDublagem(chave, atorId)
+    for (const d of Array.isArray(valor?.lista) ? valor.lista : []) {
+      const id = chaveDoDublador(d)
+      if (!id || tocados.has(`${id}|${ci}`)) continue
+      tocados.add(`${id}|${ci}`)
+      gravacoes.push([doc(contexto.db, 'dubladores', id), { obras: { [ci]: deleteField() } }])
+    }
+    gravacoes.push([doc(contexto.db, 'atoresDublados', String(atorId)), { obras: { [String(chave)]: deleteField() } }])
+  }
+  await gravarEmLotes(contexto, gravacoes)
+  const orfaos = await limparOrfaos(contexto, new Set([...tocados].map((t) => t.split('|')[0])))
+  return { atores: Object.keys(atores).length, orfaos }
+}
+
+/*
+ * Exclui um dublador de todas as obras (ex.: pessoa inventada pela importação).
+ * Lê o índice dele, tira-o das listas de cada obra e apaga o índice.
+ * Devolve { obras } ou null.
+ */
+export async function excluirDubladorFirebase(dubladorId) {
+  const id = String(dubladorId || '')
+  if (!firebaseConfigurado || !id) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { doc, getDoc, deleteField } = contexto.firestore
+
+  const snapIndice = await getDoc(doc(contexto.db, 'dubladores', id))
+  const entradas = Object.values(snapIndice.exists() ? snapIndice.data()?.obras || {} : {})
+  const porObra = new Map() // chave -> Set(atorId)
+  for (const e of entradas) {
+    if (!e?.chave || !e?.atorId) continue
+    if (!porObra.has(e.chave)) porObra.set(e.chave, new Set())
+    porObra.get(e.chave).add(String(e.atorId))
+  }
+
+  const snaps = await Promise.all([...porObra.keys()].map((c) => getDoc(doc(contexto.db, 'dublagens', String(c)))))
+  const gravacoes = []
+  snaps.forEach((snap, i) => {
+    const chave = [...porObra.keys()][i]
+    const atores = snap.exists() ? snap.data()?.atores || {} : {}
+    const mudancas = {}
+    for (const atorId of porObra.get(chave)) {
+      const lista = Array.isArray(atores[atorId]?.lista) ? atores[atorId].lista : []
+      const nova = lista.filter((d) => chaveDoDublador(d) !== id)
+      if (nova.length === lista.length) continue
+      mudancas[atorId] = nova.length ? { lista: nova, atualizadoEm: Date.now() } : deleteField()
+      gravacoes.push([doc(contexto.db, 'atoresDublados', atorId), {
+        obras: { [String(chave)]: nova.length ? { lista: nova, atualizadoEm: Date.now() } : deleteField() },
+      }])
+    }
+    if (Object.keys(mudancas).length) gravacoes.push([doc(contexto.db, 'dublagens', String(chave)), { chave: String(chave), atores: mudancas }])
+  })
+  gravacoes.push([doc(contexto.db, 'dubladores', id), null, true])
+  if (id.startsWith('mw-')) {
+    gravacoes.push([doc(contexto.db, 'indices', 'pessoasLocais'), { pessoas: { [id]: deleteField() }, atualizadoEm: Date.now() }])
+  }
+  await gravarEmLotes(contexto, gravacoes)
+  if (id.startsWith('mw-')) tirarDoIndiceLocais([id])
+  return { obras: [...porObra.keys()] }
+}
+

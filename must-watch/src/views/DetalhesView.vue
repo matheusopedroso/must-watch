@@ -660,6 +660,34 @@ async function salvarDublador(lista) {
 const importandoDublagem = ref(false)
 const fonteDublagem = computed(() => dublagens.fonteDe(midia.value?.chave))
 
+/* ---- Apagar a dublagem do título (admin): importação errada, dubladores inventados ---- */
+const apagandoDublagem = ref(false)
+async function apagarDublagem() {
+  const c = midia.value?.chave
+  if (!c || apagandoDublagem.value) return
+  if (!(await ui.confirmar({
+    grupo: 'Dublagem',
+    titulo: `Apagar a dublagem de ${midia.value.titulo}?`,
+    mensagem: 'Remove todos os dubladores deste título, a fonte da importação e os índices. Dubladores que não aparecem em mais nada somem da busca. A importação automática não roda de novo; dá para importar à mão depois.',
+    confirmar: 'Apagar',
+    perigo: true,
+  }))) return
+  apagandoDublagem.value = true
+  try {
+    const resultado = await dublagens.apagarObra(c)
+    if (!resultado) {
+      ui.avisar('Não foi possível apagar agora')
+      return
+    }
+    const extra = resultado.orfaos.length
+      ? ` · ${resultado.orfaos.length} ${resultado.orfaos.length === 1 ? 'dublador sem outras obras removido' : 'dubladores sem outras obras removidos'}`
+      : ''
+    ui.avisar(`Dublagem apagada${extra}`)
+  } finally {
+    apagandoDublagem.value = false
+  }
+}
+
 /* ---- Estúdio em lote (admin): quando a importação veio sem estúdio ---- */
 const estudiosEmLote = ref(false)
 const elencoCompleto = computed(() => [...(midia.value?.elenco || []), ...(midia.value?.elencoSecundario || [])])
@@ -1291,6 +1319,17 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16" /><path d="M6 20V10l6-5 6 5v10" /><path d="M10 20v-5h4v5" /></svg>
                   Estúdios em lote
+                </button>
+                <button
+                  v-if="ehAdmin && dublagens.temDublagem(midia.chave)"
+                  class="importar-dublagem apagar-dublagem"
+                  type="button"
+                  :disabled="apagandoDublagem"
+                  title="Apagar toda a dublagem deste título (e os dados importados)"
+                  @click="apagarDublagem"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                  {{ apagandoDublagem ? 'Apagando…' : 'Apagar dublagem' }}
                 </button>
               </div>
 
@@ -2366,6 +2405,8 @@ h1 {
 .elenco-secao { margin-top: 6px; }
 .elenco-cabecalho { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin-bottom: 16px; }
 .elenco-cabecalho > div:first-child { margin-right: auto; }
+.apagar-dublagem:hover:not(:disabled) { color: #d98a78 !important; border-color: rgba(217, 138, 120, 0.6) !important; }
+.apagar-dublagem:hover:not(:disabled) svg { stroke: #d98a78; }
 .importar-dublagem {
   display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
   padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(232, 184, 75, 0.45);

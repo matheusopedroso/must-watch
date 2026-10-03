@@ -46,6 +46,8 @@ export {
   carregarDublagensDoDubladorFirebase,
   salvarPerfilDubladorFirebase,
   paginasJaImportadasFirebase,
+  apagarDublagemObraFirebase,
+  excluirDubladorFirebase,
 } from './firebase/dublagens.js'
 export {
   slugEstudio,

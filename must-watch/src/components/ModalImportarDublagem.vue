@@ -99,7 +99,7 @@ async function montarPrevia(wikitexto, fonteEscolhida) {
   const chave = props.midia?.chave
   const resultado = await montarLinhas(wikitexto, props.midia, (atorId) => dublagens.dubladoresDe(chave, atorId))
   if (!resultado.linhas.length) {
-    erro.value = 'Não encontrei a tabela de elenco com dubladores nesta página.'
+    erro.value = 'Não encontrei dubladores no texto. Na ficha, use uma linha por ator: "Ator: Dublador".'
     return
   }
   linhas.value = resultado.linhas
@@ -184,10 +184,10 @@ async function importar() {
           v-model="textoColado"
           class="campo area"
           rows="8"
-          placeholder="Cole aqui o código da página (Editar → Código-fonte)"
+          placeholder="Cole o código da página da wiki ou a ficha de dublagem:&#10;&#10;ESTÚDIO: UniDub&#10;Bruce Springsteen: Ricardo Fábio&#10;Ator (Personagem): Dublador"
         ></textarea>
         <button class="btn-principal" type="button" :disabled="processando || !textoColado.trim()" @click="usarTextoColado">
-          Ler código
+          Ler texto
         </button>
       </div>
 
@@ -195,7 +195,7 @@ async function importar() {
       <p v-if="erro" class="erro">{{ erro }}</p>
 
       <button class="alternar" type="button" @click="modoColar = !modoColar; erro = ''">
-        {{ modoColar ? 'Buscar a página na wiki' : 'Prefiro colar o código da página' }}
+        {{ modoColar ? 'Buscar a página na wiki' : 'Colar o código da página ou uma ficha de dublagem' }}
       </button>
     </template>
 
