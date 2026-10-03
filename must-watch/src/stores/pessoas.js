@@ -110,6 +110,18 @@ export const usePessoasStore = defineStore('pessoas', () => {
     return { status: 'completado', campos, url }
   }
 
+  /*
+   * Grava a biografia (texto próprio) e passa a usá-la no lugar da do TMDB.
+   * Lê do banco antes, como em completarPelaWiki, para não sobrescrever outros campos.
+   */
+  async function salvarBiografia(id, texto) {
+    const k = chave(id)
+    if (!k || !texto) return false
+    const atual = (await carregarPessoaFirebase(k)) || {}
+    const sobrepor = [...new Set([...(atual.sobrepor || []), 'biografia'])]
+    return salvar(k, { ...atual, biografia: texto, sobrepor })
+  }
+
   /* Desativadas: somem das buscas de dublador (homônimos, duplicados) */
   const desativadas = ref({}) // id -> { n, em }
   const estaDesativada = (id) => Boolean(chave(id) && desativadas.value[chave(id)])
@@ -129,7 +141,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
   }
 
   return {
-    complementos, complementoDe, fotoDe, fotoFinal, prevalece, carregar, carregarVarios, salvar, completarPelaWiki,
+    complementos, complementoDe, fotoDe, fotoFinal, prevalece, carregar, carregarVarios, salvar, completarPelaWiki, salvarBiografia,
     desativadas, estaDesativada, carregarDesativadas, definirDesativada,
   }
 })

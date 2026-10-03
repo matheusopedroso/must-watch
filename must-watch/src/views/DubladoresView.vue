@@ -15,6 +15,8 @@ import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useSincronizarPessoa } from '@/composables/useSincronizarPessoa'
 import { useNaoDublador } from '@/composables/useNaoDublador'
 import { ehIdLocal } from '@/utils/pessoaLocal'
+import { descricaoDublador } from '@/utils/gerarDescricao'
+import { useDublagensStore } from '@/stores/dublagens'
 import BotaoAtualizar from '@/components/BotaoAtualizar.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
@@ -28,6 +30,7 @@ const conta = useContaStore()
 const dubladores = useDubladoresStore()
 const pessoas = usePessoasStore()
 const ui = useUiStore()
+const dublagens = useDublagensStore()
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 
 const carregando = ref(false)
@@ -90,6 +93,14 @@ const opcoesMenu = computed(() => {
       descricao: 'Preenche só o que falta (foto, biografia, datas) pela página com o mesmo nome',
     },
     {
+      id: 'descricao',
+      icone: 'texto',
+      rotulo: 'Gerar descrição',
+      descricao: pessoas.complementoDe(d.id)?.biografia
+        ? 'Substitui a biografia atual por um texto com os trabalhos cadastrados'
+        : 'Monta a biografia com os trabalhos cadastrados (atores, títulos e estúdios)',
+    },
+    {
       id: 'sincronizar',
       icone: 'sincronizar',
       rotulo: 'Sincronizar dados',
@@ -114,6 +125,7 @@ const opcoesMenu = computed(() => {
 function escolher(acao) {
   const d = dubladorMenu.value
   if (acao === 'wiki') completarPelaWiki(d)
+  else if (acao === 'descricao') gerarDescricao(d)
   else if (acao === 'sincronizar') sincronizarDublador(d)
   else if (acao === 'nao-dublador') marcarNaoDublador({ id: d.id, nome: nomeDe(d) }, d.obras)
   else if (acao === 'excluir') excluir(d)
@@ -138,6 +150,36 @@ async function completarPelaWiki(d) {
     ui.avisar('Não foi possível consultar a wiki agora')
   } finally {
     completando.value = null
+  }
+}
+
+/*
+ * Admin: gerar a biografia com os trabalhos cadastrados (mesmo texto do botão
+ * "Gerar com os dados do app" da página). 1 leitura do índice do dublador, em cache.
+ */
+const gerandoDescricao = ref(null)
+async function gerarDescricao(d) {
+  if (gerandoDescricao.value) return
+  const nome = nomeDe(d)
+  if (pessoas.complementoDe(d.id)?.biografia && !(await ui.confirmar({
+    grupo: 'Dublador',
+    titulo: `Substituir a biografia de ${nome}?`,
+    mensagem: 'A biografia atual será trocada por um texto gerado com os trabalhos cadastrados. Dá para editar depois na página do dublador.',
+    confirmar: 'Substituir',
+  }))) return
+  gerandoDescricao.value = d.id
+  try {
+    const { obras } = await dublagens.carregarDadosDublador(d.id)
+    const texto = descricaoDublador(nome, obras)
+    if (!texto) {
+      ui.avisar(`${nome}: sem trabalhos cadastrados para montar o texto`)
+      return
+    }
+    ui.avisar(await pessoas.salvarBiografia(d.id, texto) ? `${nome}: descrição gerada ✓` : 'Não foi possível salvar agora')
+  } catch {
+    ui.avisar('Não foi possível gerar agora')
+  } finally {
+    gerandoDescricao.value = null
   }
 }
 
