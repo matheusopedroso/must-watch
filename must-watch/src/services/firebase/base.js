@@ -200,6 +200,15 @@ export async function obterContextoFirestore() {
   return { db: banco, auth, firestore }
 }
 
+/* Storage: carregado só quando alguém envia uma imagem (não pesa no app) */
+let storage = null
+export async function obterContextoStorage() {
+  const [estado, api] = await Promise.all([inicializarAutenticacao(), import('firebase/storage')])
+  if (!estado || !app || !auth) return null
+  storage = storage || api.getStorage(app)
+  return { storage, auth, api }
+}
+
 export const idDocumento = (chave) => encodeURIComponent(String(chave))
 
 export async function obterUsuarioFirebase() {

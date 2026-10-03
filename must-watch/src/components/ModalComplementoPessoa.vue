@@ -19,13 +19,40 @@ const props = defineProps({
   nomeAtual: { type: String, default: '' },
   ehDublador: { type: Boolean, default: false }, // mostra o link de apoio
   perfil: { type: Object, default: null },       // perfil de dublador: { situacao, falecido, urlApoio }
-  textoGerado: { type: String, default: '' },    // biografia montada com os dados do app (botão "Gerar")
+  textoGerado: { type: String, default: '' },
+  pessoaId: { type: [String, Number], default: null }, // para enviar a foto ao Storage    // biografia montada com os dados do app (botão "Gerar")
 })
 const emit = defineEmits(['salvar', 'fechar'])
 
 const form = ref({})
 const sobrepor = ref(new Set())
 const salvando = ref(false)
+/* Enviar foto: reduz no navegador (256px WebP) e sobe para o Storage */
+const inputFoto = ref(null)
+const enviandoFoto = ref(false)
+const erroFoto = ref('')
+async function enviarFoto(evento) {
+  const arquivo = evento.target.files?.[0]
+  evento.target.value = '' // permite escolher o mesmo arquivo de novo
+  if (!arquivo || !props.pessoaId || enviandoFoto.value) return
+  enviandoFoto.value = true
+  erroFoto.value = ''
+  try {
+    const [{ reduzirParaRetrato }, { enviarFotoPessoaFirebase }] = await Promise.all([
+      import('@/utils/reduzirImagem'),
+      import('@/services/firebase'),
+    ])
+    const url = await enviarFotoPessoaFirebase(props.pessoaId, await reduzirParaRetrato(arquivo))
+    if (!url) throw new Error('sem conexão')
+    form.value.foto = url
+    if (fotoTmdb.value) escolherFonte('foto', true) // a enviada passa a valer
+  } catch (e) {
+    erroFoto.value = `Não foi possível enviar a foto (${e?.message || e}).`
+  } finally {
+    enviandoFoto.value = false
+  }
+}
+
 const fotoOk = ref(null) // null = sem foto / carregando, true = carregou, false = falhou
 const urlApoio = ref('')
 
@@ -265,8 +292,15 @@ function salvar() {
           <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
         </div>
         <input v-model="form.foto" class="campo" type="url" maxlength="500" placeholder="https://…/foto.jpg" />
+        <template v-if="pessoaId">
+          <input ref="inputFoto" class="oculto" type="file" accept="image/*" @change="enviarFoto" />
+          <button class="enviar-foto" type="button" :disabled="enviandoFoto" title="Enviar uma imagem do aparelho" @click="inputFoto?.click()">
+            {{ enviandoFoto ? 'Enviando…' : 'Enviar' }}
+          </button>
+        </template>
       </div>
-      <p v-if="form.foto && !linkPareceImagem" class="alerta">O link precisa começar com http:// ou https://.</p>
+      <p v-if="erroFoto" class="alerta">{{ erroFoto }}</p>
+      <p v-else-if="form.foto && !linkPareceImagem" class="alerta">O link precisa começar com http:// ou https://.</p>
       <p v-else-if="fotoOk === false" class="alerta">
         Essa imagem não carregou. Use o endereço direto da imagem (botão direito na foto → “Copiar endereço da imagem”);
         alguns sites bloqueiam o uso em outros sites.
@@ -417,4 +451,11 @@ input[type="date"] { color-scheme: dark; }
   font-family: var(--ui); font-size: 11px; font-weight: 700;
 }
 .gerar-texto:hover { background: rgba(232, 184, 75, 0.1); }
+.oculto { display: none; }
+.enviar-foto {
+  flex: 0 0 auto; min-height: 42px; padding: 0 14px; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(232, 184, 75, 0.5); background: none; color: var(--gold);
+  font-family: var(--ui); font-size: 12px; font-weight: 700;
+}
+.enviar-foto:disabled { opacity: 0.55; cursor: default; }
 </style>

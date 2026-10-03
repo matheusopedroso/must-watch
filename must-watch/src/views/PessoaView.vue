@@ -871,6 +871,7 @@ async function abrirEpisodios(obra) {
       :eh-dublador="ehDublador"
       :perfil="perfilDublador"
       :texto-gerado="biografiaGerada"
+      :pessoa-id="id"
       @salvar="salvarComplemento"
       @fechar="completando = false"
     />

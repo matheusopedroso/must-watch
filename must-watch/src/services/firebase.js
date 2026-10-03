@@ -94,3 +94,5 @@ export {
   contarSugestoesPendentesFirebase,
   resolverSugestaoFirebase,
 } from './firebase/sugestoes.js'
+
+export { enviarFotoPessoaFirebase } from './firebase/imagens.js'
