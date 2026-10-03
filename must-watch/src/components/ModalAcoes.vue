@@ -130,7 +130,17 @@ function escolher(opcao) {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* ação destrutiva: cor de perigo do design system ($straw, a mesma do .btn.danger) */
 .acao-perigo {
-  color: #eaa594;
+  border-color: color-mix(in srgb, var(--color-straw) 45%, transparent);
+  background: color-mix(in srgb, var(--color-straw) 8%, transparent);
+  color: var(--color-straw);
+}
+.acao-perigo:hover:not(:disabled) {
+  border-color: var(--color-straw);
+  background: color-mix(in srgb, var(--color-straw) 14%, transparent);
+}
+.acao-perigo .acao-icone {
+  background: color-mix(in srgb, var(--color-straw) 18%, transparent);
 }
 </style>

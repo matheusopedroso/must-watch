@@ -1,5 +1,9 @@
 /* Cores, fontes e medidas globais. Trocar aqui muda o app inteiro. */
 :root {
+  /* Obrigatório: os botões do design system usam light-dark(). No build, o Lightning CSS
+     troca light-dark() por variáveis que só existem quando há um color-scheme declarado;
+     sem esta linha, em produção as cores dos botões (danger, muted...) somem. */
+  color-scheme: light;
   --ink: #14100a;
   --ink-2: #1f1810;
   --ink-3: #2a2013;
