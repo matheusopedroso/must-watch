@@ -8,6 +8,7 @@ const props = defineProps({
   aberto: { type: Boolean, default: false },
   estudo: { type: Object, default: null },
   salvando: { type: Boolean, default: false },
+  textoGerado: { type: String, default: '' }, // descrição montada com os dados do app
 })
 const emit = defineEmits(['salvar', 'fechar'])
 
@@ -136,7 +137,16 @@ function salvar() {
       </div>
 
       <label class="campo-bloco">
-        <span class="rotulo">Descrição</span>
+        <span class="rotulo rotulo-linha">
+          Descrição
+          <button
+            v-if="textoGerado"
+            class="gerar-texto"
+            type="button"
+            title="Monta um texto com os títulos e dubladores cadastrados (substitui o atual)"
+            @click.prevent="form.descricao = textoGerado"
+          >Gerar com os dados do app</button>
+        </span>
         <textarea v-model="form.descricao" class="campo area" rows="5" maxlength="5000" placeholder="Descrição do estúdio"></textarea>
       </label>
 
@@ -188,4 +198,11 @@ function salvar() {
 @media (max-width: 520px) { .grade { grid-template-columns: minmax(0, 1fr); } }
 
 .campo.area { min-height: 110px; }
+.rotulo-linha { display: flex; align-items: center; gap: 8px; }
+.gerar-texto {
+  margin-left: auto; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(232, 184, 75, 0.45); background: none; color: var(--gold);
+  font-family: var(--ui); font-size: 11px; font-weight: 700;
+}
+.gerar-texto:hover { background: rgba(232, 184, 75, 0.1); }
 </style>

@@ -19,6 +19,7 @@ const props = defineProps({
   nomeAtual: { type: String, default: '' },
   ehDublador: { type: Boolean, default: false }, // mostra o link de apoio
   perfil: { type: Object, default: null },       // perfil de dublador: { situacao, falecido, urlApoio }
+  textoGerado: { type: String, default: '' },    // biografia montada com os dados do app (botão "Gerar")
 })
 const emit = defineEmits(['salvar', 'fechar'])
 
@@ -69,6 +70,11 @@ async function preencherPelaWiki() {
   } finally {
     buscandoWiki.value = false
   }
+}
+
+function gerarBiografia() {
+  form.value.biografia = props.textoGerado
+  if (doTmdb('biografia')) escolherFonte('biografia', true) // passa a usar o texto próprio
 }
 
 const CAMPOS = [
@@ -301,6 +307,13 @@ function salvar() {
     <div v-for="c in CAMPOS" :key="c.campo" class="campo-bloco">
       <div class="cabecalho-campo">
         <span class="rotulo">{{ c.rotulo }}</span>
+        <button
+          v-if="c.campo === 'biografia' && textoGerado"
+          class="gerar-texto"
+          type="button"
+          title="Monta um texto com os trabalhos cadastrados no app (substitui o atual)"
+          @click="gerarBiografia"
+        >Gerar com os dados do app</button>
         <div v-if="doTmdb(c.campo)" class="fonte" role="radiogroup" :aria-label="`Qual ${c.rotulo.toLowerCase()} usar`">
           <span class="fonte-rotulo">Usar:</span>
           <button type="button" :class="{ ativa: !usaMeu(c.campo) }" @click="escolherFonte(c.campo, false)">TMDB</button>
@@ -398,4 +411,10 @@ input[type="date"] { color-scheme: dark; }
 .star-talent-textos strong { font-family: var(--ui); font-size: 13px; }
 .star-talent.ativa .star-talent-textos strong { color: var(--gold); }
 .star-talent-textos small { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+.gerar-texto {
+  margin-left: auto; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(232, 184, 75, 0.45); background: none; color: var(--gold);
+  font-family: var(--ui); font-size: 11px; font-weight: 700;
+}
+.gerar-texto:hover { background: rgba(232, 184, 75, 0.1); }
 </style>

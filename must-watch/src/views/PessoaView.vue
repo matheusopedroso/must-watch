@@ -1,4 +1,5 @@
 <script setup>
+import { descricaoDublador } from '@/utils/gerarDescricao'
 import { seoPessoa } from '@/utils/seo'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -46,6 +47,8 @@ const conta = useContaStore()
 const dublagensStore = useDublagensStore()
 const pessoasStore = usePessoasStore()
 const dublagens = ref([])          // obras em que esta pessoa DUBLOU alguém
+// biografia montada com os trabalhos cadastrados (botão "Gerar" no modal; só admin abre)
+const biografiaGerada = computed(() => descricaoDublador(pessoa.value?.nome, dublagens.value))
 const perfilDublador = ref(null)
 const salvandoPerfilDublador = ref(false)
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
@@ -867,6 +870,7 @@ async function abrirEpisodios(obra) {
       :nome-atual="pessoa?.nome || ''"
       :eh-dublador="ehDublador"
       :perfil="perfilDublador"
+      :texto-gerado="biografiaGerada"
       @salvar="salvarComplemento"
       @fechar="completando = false"
     />

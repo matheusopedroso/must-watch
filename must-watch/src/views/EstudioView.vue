@@ -1,4 +1,5 @@
 <script setup>
+import { descricaoEstudio } from '@/utils/gerarDescricao'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { imagem, tmdb } from '@/services/tmdb'
@@ -143,6 +144,7 @@ const linkSite = computed(() => {
 
 /* ---------------- Admin ---------------- */
 const editando = ref(false)
+const descricaoGerada = computed(() => descricaoEstudio(estudo.value?.nome, obras.value, dubladores.value))
 
 /* Admin: o "⋮" ao lado do nome abre a folha com as ações */
 const menuAdmin = ref(false)
@@ -521,6 +523,7 @@ watch(
       :aberto="editando"
       :estudo="estudo"
       :salvando="salvandoEdicao"
+      :texto-gerado="descricaoGerada"
       @fechar="editando = false"
       @salvar="salvarEdicao"
     />
