@@ -84,6 +84,12 @@ const opcoesMenu = computed(() => {
   if (!d) return []
   return [
     {
+      id: 'wiki',
+      icone: 'wiki',
+      rotulo: 'Completar pela wiki',
+      descricao: 'Preenche só o que falta (foto, biografia, datas) pela página com o mesmo nome',
+    },
+    {
       id: 'sincronizar',
       icone: 'sincronizar',
       rotulo: 'Sincronizar dados',
@@ -107,9 +113,32 @@ const opcoesMenu = computed(() => {
 })
 function escolher(acao) {
   const d = dubladorMenu.value
-  if (acao === 'sincronizar') sincronizarDublador(d)
+  if (acao === 'wiki') completarPelaWiki(d)
+  else if (acao === 'sincronizar') sincronizarDublador(d)
   else if (acao === 'nao-dublador') marcarNaoDublador({ id: d.id, nome: nomeDe(d) }, d.obras)
   else if (acao === 'excluir') excluir(d)
+}
+
+/*
+ * Admin: completar pela wiki sem sair da lista (mesma regra da ferramenta em lote do admin):
+ * só aceita a página com o nome exato e só preenche campos vazios.
+ */
+const ROTULOS_CAMPOS = { foto: 'foto', biografia: 'biografia', nascimento: 'nascimento', localNascimento: 'local', situacao: 'situação', falecimento: 'falecimento' }
+const completando = ref(null)
+async function completarPelaWiki(d) {
+  if (completando.value) return
+  completando.value = d.id
+  const nome = nomeDe(d)
+  try {
+    const r = await pessoas.completarPelaWiki(d.id, nome)
+    if (r.status === 'completado') ui.avisar(`${nome}: ${r.campos.map((c) => ROTULOS_CAMPOS[c] || c).join(', ')} pela wiki ✓`)
+    else if (r.status === 'nada-novo') ui.avisar(`${nome}: nada novo na wiki`)
+    else ui.avisar(`Sem página "${nome}" na wiki. Para outra grafia, use Editar na página do dublador.`)
+  } catch {
+    ui.avisar('Não foi possível consultar a wiki agora')
+  } finally {
+    completando.value = null
+  }
 }
 
 /* Admin: sincronizar com o TMDB (mesmo da página da pessoa) */
@@ -194,7 +223,7 @@ async function excluir(d) {
         />
         <BotaoMaisAcoes
           v-if="ehAdmin"
-          :ocupado="excluindo === d.id || sincronizando === d.id || marcando === d.id"
+          :ocupado="excluindo === d.id || sincronizando === d.id || marcando === d.id || completando === d.id"
           :rotulo="`Opções de ${nomeDe(d)}`"
           @click="dubladorMenu = d"
         />
