@@ -19,6 +19,8 @@ import CartaoVoz from '@/components/CartaoVoz.vue'
 import FiltroTipo from '@/components/FiltroTipo.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 import ModalBiografia from '@/components/ModalBiografia.vue'
+import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
+import ModalAcoes from '@/components/ModalAcoes.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import ModalTransferirEstudio from '@/components/ModalTransferirEstudio.vue'
@@ -141,6 +143,22 @@ const linkSite = computed(() => {
 
 /* ---------------- Admin ---------------- */
 const editando = ref(false)
+
+/* Admin: o "⋮" ao lado do nome abre a folha com as ações */
+const menuAdmin = ref(false)
+const opcoesAdmin = computed(() => [
+  { id: 'editar', icone: 'editar', rotulo: 'Editar estúdio', descricao: 'Logo, descrição, dados e importação da wiki' },
+  {
+    id: 'desativar',
+    icone: 'desativar',
+    rotulo: desativado.value ? 'Reativar estúdio' : 'Desativar estúdio',
+    descricao: desativado.value ? 'Volta a aparecer no seletor de estúdios' : 'Some do seletor de estúdios (duplicado, nome errado)',
+  },
+])
+function escolherAdmin(acao) {
+  if (acao === 'editar') editando.value = true
+  else if (acao === 'desativar') alternarDesativado()
+}
 const salvandoEdicao = ref(false)
 const alternandoDesativado = ref(false)
 
@@ -363,32 +381,13 @@ watch(
             <h1>
               {{ estudo.nome }}
               <small v-if="ehAdmin" class="id-admin" title="Id do estúdio">{{ estudo.id }}</small>
-              <button
+              <BotaoMaisAcoes
                 v-if="ehAdmin"
-                class="sincronizar-discreto"
-                type="button"
-                title="Editar (logo, descrição, dados e importação da wiki)"
-                aria-label="Editar estúdio"
-                @click="editando = true"
-              >
-                <svg class="icone-sincronizar" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" />
-                </svg>
-              </button>
-              <button
-                v-if="ehAdmin"
-                class="sincronizar-discreto"
-                :class="{ ativo: desativado }"
-                type="button"
-                :disabled="alternandoDesativado"
-                :title="desativado ? 'Reativar estúdio' : 'Desativar estúdio (duplicado, nome errado)'"
-                :aria-label="desativado ? 'Reativar estúdio' : 'Desativar estúdio'"
-                @click="alternarDesativado"
-              >
-                <svg class="icone-sincronizar" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" /><path d="m5.6 5.6 12.8 12.8" />
-                </svg>
-              </button>
+                compacto
+                :ocupado="alternandoDesativado"
+                :rotulo="`Ações de admin para ${estudo.nome}`"
+                @click="menuAdmin = true"
+              />
             </h1>
 
             <p v-if="estudo.descricao" class="biografia-hero">{{ estudo.descricao }}</p>
@@ -500,6 +499,14 @@ watch(
         <CreditoDublagem :url="estudo.fonte?.url || ''" />
       </main>
 
+      <ModalAcoes
+        :aberto="menuAdmin"
+        :titulo="estudo.nome"
+        :subtitulo="`Estúdio · ${estudo.id}`"
+        :opcoes="opcoesAdmin"
+        @escolher="escolherAdmin"
+        @fechar="menuAdmin = false"
+      />
       <ModalBiografia :aberto="descricaoAberta" rotulo="Sobre o estúdio" :titulo="estudo.nome" :texto="estudo.descricao" @fechar="descricaoAberta = false" />
     </template>
 
@@ -584,10 +591,6 @@ watch(
 
 /* só do Estúdio */
 
-.estudio-page .sincronizar-discreto { margin-left: 6px; }
-.estudio-page .sincronizar-discreto.ativo { border-color: rgba(217,138,120,.6); color: #d98a78; }
-.estudio-page .sincronizar-discreto.ativo .icone-sincronizar { stroke: #d98a78; }
-.estudio-page .icone-sincronizar { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .estudio-page .desativada-label { padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(217,138,120,.5); color: #d98a78; font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .estudio-page .poster-estudio {
   display: grid;

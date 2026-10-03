@@ -19,6 +19,8 @@ import CartaoVoz from '@/components/CartaoVoz.vue'
 import FiltroTipo from '@/components/FiltroTipo.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 import ModalBiografia from '@/components/ModalBiografia.vue'
+import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
+import ModalAcoes from '@/components/ModalAcoes.vue'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
@@ -70,6 +72,37 @@ async function alternarDesativada() {
     alternandoDesativada.value = false
   }
 }
+/* Admin: o "⋮" ao lado do nome abre a folha com todas as ações */
+const menuAdmin = ref(false)
+const ocupadoAdmin = computed(() => Boolean(
+  alternandoDesativada.value || excluindoDublador.value || sincronizando.value || marcandoNaoDublador.value,
+))
+const opcoesAdmin = computed(() => [
+  { id: 'editar', icone: 'editar', rotulo: 'Editar', descricao: 'Foto, biografia, datas e perfil de dublador' },
+  {
+    id: 'desativar',
+    icone: 'desativar',
+    rotulo: desativada.value ? 'Reativar nas buscas' : 'Desativar nas buscas',
+    descricao: desativada.value ? 'Volta a aparecer nas buscas de dublador' : 'Some das buscas de dublador (homônimo, duplicado)',
+  },
+  !semTmdb.value && { id: 'sincronizar', icone: 'sincronizar', rotulo: 'Sincronizar dados', descricao: 'Busca nome e foto no TMDB e atualiza as dublagens' },
+  !semTmdb.value && dublagens.value.length && {
+    id: 'nao-dublador', icone: 'nao-dublador', rotulo: 'Não é dublador',
+    descricao: 'Ator ligado por engano: as dublagens vão para uma pessoa do app com o mesmo nome',
+  },
+  dublagens.value.length && {
+    id: 'excluir', icone: 'excluir', rotulo: 'Excluir dublador',
+    descricao: 'Dublador que não existe, criado por engano; não dá para desfazer', perigo: true,
+  },
+].filter(Boolean))
+function escolherAdmin(acao) {
+  if (acao === 'editar') completando.value = true
+  else if (acao === 'desativar') alternarDesativada()
+  else if (acao === 'sincronizar') sincronizarComTmdb()
+  else if (acao === 'nao-dublador') naoEDublador()
+  else if (acao === 'excluir') excluirDublador()
+}
+
 /* Admin: "não é dublador" — ver useNaoDublador. Aqui só limpa as abas de dublagem */
 const { marcando: marcandoNaoDublador, marcarNaoDublador } = useNaoDublador()
 async function naoEDublador() {
@@ -572,72 +605,13 @@ async function abrirEpisodios(obra) {
               <small v-if="ehAdmin" class="id-admin" :title="semTmdb ? 'Sem página no TMDB (id do app)' : 'Id da pessoa no TMDB'">
                 {{ semTmdb ? 'sem TMDB' : `#${pessoa.id}` }}
               </small>
-              <button
+              <BotaoMaisAcoes
                 v-if="ehAdmin"
-                class="sincronizar-discreto"
-                type="button"
-                title="Editar (foto, biografia, datas e perfil de dublador)"
-                aria-label="Editar"
-                @click="completando = true"
-              >
-                <svg class="icone-sincronizar" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" />
-                </svg>
-              </button>
-              <button
-                v-if="ehAdmin"
-                class="sincronizar-discreto"
-                :class="{ ativo: desativada }"
-                type="button"
-                :disabled="alternandoDesativada"
-                :title="desativada ? 'Reativar: volta a aparecer nas buscas de dublador' : 'Desativar: some das buscas de dublador (homônimo, duplicado)'"
-                :aria-label="desativada ? 'Reativar nas buscas' : 'Desativar nas buscas'"
-                @click="alternarDesativada"
-              >
-                <svg class="icone-sincronizar" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" /><path d="m5.6 5.6 12.8 12.8" />
-                </svg>
-              </button>
-              <button
-                v-if="ehAdmin && !semTmdb && dublagens.length"
-                class="sincronizar-discreto excluir-discreto"
-                type="button"
-                :disabled="Boolean(marcandoNaoDublador)"
-                title="Não é dublador (ator ligado por engano pela importação): as dublagens vão para uma pessoa do app com o mesmo nome"
-                aria-label="Não é dublador"
-                @click="naoEDublador"
-              >
-                <svg class="icone-sincronizar" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M10 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" /><path d="M3 21a7 7 0 0 1 11-5.7" /><path d="m16 16 5 5" /><path d="m21 16-5 5" />
-                </svg>
-              </button>
-              <button
-                v-if="ehAdmin && dublagens.length"
-                class="sincronizar-discreto excluir-discreto"
-                type="button"
-                :disabled="excluindoDublador"
-                title="Excluir das dublagens (dublador que não existe, criado por engano)"
-                aria-label="Excluir das dublagens"
-                @click="excluirDublador"
-              >
-                <svg class="icone-sincronizar" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
-                </svg>
-              </button>
-              <button
-                v-if="ehAdmin && !semTmdb"
-                class="sincronizar-discreto"
-                type="button"
-                :disabled="sincronizando"
-                :title="sincronizando ? 'Sincronizando com o TMDB…' : 'Sincronizar com o TMDB (nome e foto nas dublagens)'"
-                :aria-label="sincronizando ? 'Sincronizando com o TMDB' : 'Sincronizar com o TMDB'"
-                @click="sincronizarComTmdb"
-              >
-                <svg class="icone-sincronizar" :class="{ girando: sincronizando }" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8" /><path d="M21 3v5h-5" />
-                  <path d="M21 12a9 9 0 0 1-15 6.7L3 16" /><path d="M3 21v-5h5" />
-                </svg>
-              </button>
+                compacto
+                :ocupado="ocupadoAdmin"
+                :rotulo="`Ações de admin para ${pessoa.nome}`"
+                @click="menuAdmin = true"
+              />
             </h1>
 
             <p v-if="pessoa.biografia" class="biografia-hero">{{ pessoa.biografia }}</p>
@@ -868,6 +842,14 @@ async function abrirEpisodios(obra) {
           <BotaoCarregarMais v-if="listaCreditos.restantes.value > 0" :restantes="listaCreditos.restantes.value" @carregar="listaCreditos.carregarMais()" />
         </section>
       </main>
+      <ModalAcoes
+        :aberto="menuAdmin"
+        :titulo="pessoa.nome"
+        :subtitulo="semTmdb ? 'Pessoa do app (sem TMDB)' : `TMDB #${pessoa.id}`"
+        :opcoes="opcoesAdmin"
+        @escolher="escolherAdmin"
+        @fechar="menuAdmin = false"
+      />
       <ModalBiografia :aberto="biografiaAberta" :titulo="pessoa.nome" :texto="pessoa.biografia" @fechar="biografiaAberta = false" />
     </template>
 
@@ -999,7 +981,4 @@ async function abrirEpisodios(obra) {
 
 <style scoped lang="scss">
 @use '@/assets/paginas/pessoa';
-
-.excluir-discreto:hover:not(:disabled) { color: #d98a78 !important; border-color: rgba(217, 138, 120, 0.6) !important; }
-.excluir-discreto:hover:not(:disabled) .icone-sincronizar { stroke: #d98a78; }
 </style>

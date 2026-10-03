@@ -17,6 +17,7 @@ import { useNaoDublador } from '@/composables/useNaoDublador'
 import { ehIdLocal } from '@/utils/pessoaLocal'
 import BotaoAtualizar from '@/components/BotaoAtualizar.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
+import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import CartaoVoz from '@/components/CartaoVoz.vue'
@@ -191,18 +192,12 @@ async function excluir(d) {
           :title="`Ver a página de ${nomeDe(d)}`"
           @click="abrir(d)"
         />
-        <button
+        <BotaoMaisAcoes
           v-if="ehAdmin"
-          class="mais"
-          type="button"
-          :disabled="excluindo === d.id || sincronizando === d.id || marcando === d.id"
-          :title="`Opções de ${nomeDe(d)}`"
-          :aria-label="`Opções de ${nomeDe(d)}`"
+          :ocupado="excluindo === d.id || sincronizando === d.id || marcando === d.id"
+          :rotulo="`Opções de ${nomeDe(d)}`"
           @click="dubladorMenu = d"
-        >
-          <span v-if="excluindo === d.id || sincronizando === d.id || marcando === d.id" class="giro" aria-hidden="true"></span>
-          <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg>
-        </button>
+        />
       </div>
     </div>
 
@@ -276,31 +271,6 @@ async function excluir(d) {
 }
 .item > :first-child {
   flex: 1;
-}
-/* "⋮" do admin */
-.mais {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
-  border: 1px solid rgba(244, 237, 224, 0.12);
-  border-radius: 50%;
-  background: rgba(244, 237, 224, 0.03);
-  color: var(--muted);
-  cursor: pointer;
-}
-.mais:hover:not(:disabled) {
-  border-color: rgba(232, 184, 75, 0.5);
-  color: var(--gold);
-}
-.mais:disabled {
-  cursor: default;
-}
-.mais svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
 }
 .cartao-esqueleto {
   height: 70px;
