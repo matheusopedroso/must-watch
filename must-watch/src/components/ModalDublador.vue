@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
+import FotoPessoa from '@/components/FotoPessoa.vue'
 import { watchDebounced } from '@vueuse/core'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
@@ -151,7 +152,7 @@ function salvar() {
 <template>
   <ModalBase :aberto="aberto" :camada="260" rotulo="Dubladores" @fechar="emit('fechar')">
     <h2 class="titulo-modal">Dubladores</h2>
-    <p class="descricao">
+    <p class="descricao-modal">
       Vozes brasileiras de <b>{{ ator?.nome }}</b>
       <template v-if="ator?.personagem"> como {{ ator.personagem }}</template>
       <template v-if="titulo"> em <i>{{ titulo }}</i></template>
@@ -160,10 +161,7 @@ function salvar() {
     <div v-if="lista.length" class="lista">
       <div v-for="(d, i) in lista" :key="i" class="item" :class="{ trocando: trocando === i }">
         <div class="item-linha">
-          <img v-if="fotoDe(d)" :src="imagem(fotoDe(d), 'm')" alt="" />
-          <div v-else class="sem-foto">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-          </div>
+          <FotoPessoa :foto="fotoDe(d)" :tamanho="40" />
           <span class="nome">
             {{ d.nome }}
             <small class="origem">{{ d.id ? `TMDB #${d.id}` : 'sem TMDB (página no app)' }}</small>
@@ -232,10 +230,7 @@ function salvar() {
         :disabled="jaNaLista(p)"
         @click="adicionar(p)"
       >
-        <img v-if="fotoDe(p)" :src="imagem(fotoDe(p), 'm')" alt="" loading="lazy" />
-        <div v-else class="sem-foto">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-        </div>
+        <FotoPessoa :foto="fotoDe(p)" :tamanho="40" />
         <span class="nome">
           {{ p.nome }}
           <small class="origem">{{ p.local ? 'pessoa do app · sem TMDB' : `TMDB #${p.id}` }}</small>
@@ -267,9 +262,6 @@ function salvar() {
 </template>
 
 <style scoped>
-.titulo-modal { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 8px 0; text-align: center; }
-.descricao { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; margin: 0 0 16px; }
-.descricao b { color: var(--cream); }
 .lista, .resultados { display: grid; gap: 8px; margin-bottom: 12px; }
 .resultados { margin-top: 12px; }
 .item, .resultado {
@@ -290,10 +282,6 @@ function salvar() {
 .resultado:hover .desativar { opacity: 1; }
 .desativar:hover svg, .desativar:focus-visible svg { stroke: #d98a78; }
 .nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 13px; font-weight: 700; }
-img, .sem-foto {
-  width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: 0 0 auto;
-  background: var(--ink-2); display: grid; place-items: center;
-}
 svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .remover {
   display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 auto;
@@ -302,12 +290,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
 .remover svg { width: 14px; height: 14px; }
 .remover:hover { border-color: #d98a78; }
 .remover:hover svg { stroke: #d98a78; }
-.campo {
-  width: 100%; box-sizing: border-box; background: rgba(244, 237, 224, 0.05);
-  border: 1px solid rgba(244, 237, 224, 0.14); border-radius: 999px;
-  padding: 14px 16px; color: var(--cream); font-family: var(--ui); outline: none;
-}
-.campo:focus { border-color: var(--gold); }
 .temporadas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .temporadas-rotulo { color: var(--muted); font-family: var(--ui); font-size: 11px; margin-right: 4px; }
 .chip-temporada {

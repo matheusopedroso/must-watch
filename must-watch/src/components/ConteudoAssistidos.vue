@@ -6,6 +6,7 @@
 import { ref, computed, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import ItemMidia from '@/components/ItemMidia.vue'
+import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
 import { tempoRelativo } from '@/utils/midia'
@@ -125,11 +126,11 @@ function remover(item) {
       </ItemMidia>
     </div>
 
-    <div v-if="itensVisiveis.length > quantidadeVisivel" class="carregar-mais-wrap">
-      <button class="btn secondary radius-md medium carregar-mais" type="button" @click="quantidadeVisivel += POR_PAGINA">
-        Carregar mais ({{ Math.min(POR_PAGINA, itensVisiveis.length - quantidadeVisivel) }})
-      </button>
-    </div>
+    <BotaoCarregarMais
+      v-if="itensVisiveis.length > quantidadeVisivel"
+      :restantes="Math.min(POR_PAGINA, itensVisiveis.length - quantidadeVisivel)"
+      @carregar="quantidadeVisivel += POR_PAGINA"
+    />
 
     <div v-if="!itensVisiveis.length" class="estado estado-filtro-vazio">
       <div class="emoji">{{ vazioDoFiltro.emoji }}</div>
@@ -236,13 +237,5 @@ margin-top: 16px;
 }
 .estado-filtro-vazio {
 padding-top: 32px;
-}
-.carregar-mais-wrap {
-  display: flex;
-  justify-content: center;
-margin-top: 24px;
-}
-.carregar-mais {
-  min-width: 170px;
 }
 </style>

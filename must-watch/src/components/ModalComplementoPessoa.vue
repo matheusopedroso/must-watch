@@ -201,7 +201,7 @@ function salvar() {
 <template>
   <ModalBase :aberto="aberto" :camada="260" rotulo="Editar" @fechar="emit('fechar')">
     <h2 class="titulo-modal">Editar {{ nomeAtual || 'pessoa' }}</h2>
-    <p class="descricao">
+    <p class="descricao-modal">
       <template v-if="semTmdb">Pessoa sem página no TMDB: estes são os dados que aparecem no app.</template>
       <template v-else>
         O TMDB prevalece e o seu dado fica de reserva. Quando precisar corrigir o TMDB,
@@ -329,9 +329,7 @@ function salvar() {
 </template>
 
 <style scoped>
-.titulo-modal { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 8px 0; text-align: center; }
-.descricao { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; margin: 0 0 18px; }
-.descricao b { color: var(--gold); }
+.descricao-modal b { color: var(--gold); }
 .campo-bloco { display: block; margin-bottom: 16px; }
 .wiki {
   margin-bottom: 18px; padding: 12px; border-radius: 14px;
@@ -349,11 +347,6 @@ function salvar() {
 .wiki-aviso.ok { color: var(--teal); }
 .wiki-aviso.erro { color: #d98a78; }
 .wiki-aviso a { display: block; margin-top: 2px; color: var(--gold); }
-.giro {
-  width: 11px; height: 11px; border-radius: 50%;
-  border: 2px solid rgba(232, 184, 75, 0.3); border-top-color: var(--gold); animation: girar 0.8s linear infinite;
-}
-@keyframes girar { to { transform: rotate(360deg); } }
 .cabecalho-campo { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
 .cabecalho-campo .rotulo { margin-bottom: 0; }
 .rotulo { display: block; margin: 0 2px 6px; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -372,13 +365,6 @@ function salvar() {
   margin: 0 2px 6px; color: var(--teal); font-size: 11.5px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.campo {
-  width: 100%; box-sizing: border-box; background: rgba(244, 237, 224, 0.05);
-  border: 1px solid rgba(244, 237, 224, 0.14); border-radius: 12px;
-  padding: 11px 14px; color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
-}
-.campo:focus { border-color: var(--gold); }
-.area { resize: vertical; line-height: 1.5; }
 input[type="date"] { color-scheme: dark; }
 .foto-linha { display: flex; align-items: center; gap: 10px; }
 .foto-previa {

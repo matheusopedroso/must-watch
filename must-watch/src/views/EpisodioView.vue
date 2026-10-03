@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { detalhesEpisodio, imagem, imagemFundo, ondeAssistir, resumoSerie } from '@/services/tmdb'
 import OndeAssistir from '@/components/OndeAssistir.vue'
+import BarraFlutuante from '@/components/BarraFlutuante.vue'
+import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import { useHistoricoStore } from '@/stores/historico'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
@@ -225,20 +227,13 @@ watch(
 
 <template>
   <div class="detalhes-page episodio-page">
-    <header class="barra-flutuante">
-      <button class="barra-btn" type="button" aria-label="Voltar" title="Voltar" @click="voltar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-      </button>
-      <div class="barra-titulo" :title="episodio?.nome || 'Episódio'">
-        {{ episodio?.nome || 'Episódio' }}
-      </div>
-      <button class="barra-btn" type="button" aria-label="Compartilhar" title="Compartilhar" :disabled="!episodio" @click="compartilhar">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" />
-          <path d="m8.2 10.8 7.5-4.2M8.2 13.2l7.5 4.2" />
-        </svg>
-      </button>
-    </header>
+    <BarraFlutuante
+      :titulo="episodio?.nome"
+      titulo-fallback="Episódio"
+      :compartilhar-desabilitado="!episodio"
+      @voltar="voltar"
+      @compartilhar="compartilhar"
+    />
 
     <div v-if="erro" class="estado detalhe-erro">
       <h2>Não foi possível carregar o episódio</h2>
@@ -291,13 +286,13 @@ watch(
                 {{ minhaAvaliacao ? `★ ${minhaAvaliacao.nota}/10 · Editar avaliação` : '★ Avaliar episódio' }}
               </button>
               <button
-                class="btn secondary radius-md medium ir-avaliacoes"
+                class="btn secondary radius-md medium ir-avaliacoes has-icon icon-only"
                 type="button"
                 aria-label="Ir para as avaliações"
                 title="Ver avaliações"
                 @click="irParaAvaliacoes"
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+                <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></span>
               </button>
             </div>
           </div>
@@ -383,11 +378,7 @@ watch(
           </div>
           <p v-else class="vazio">Elenco desta categoria não disponível.</p>
 
-          <div v-if="podeCarregarMais" class="carregar-mais-wrap">
-            <button class="btn carregar-mais primary-line" type="button" @click="carregarMais">
-              Carregar mais{{ quantidadeRestante ? ` (${quantidadeRestante})` : '' }}
-            </button>
-          </div>
+          <BotaoCarregarMais v-if="podeCarregarMais" :restantes="quantidadeRestante" @carregar="carregarMais" />
         </section>
 
         <PainelAvaliacoes
@@ -437,21 +428,6 @@ watch(
 
 <style scoped>
 .episodio-page { min-height: 100vh; padding-bottom: 32px; }
-.barra-flutuante {
-  position: sticky; top: 16px; z-index: 40; width: min(1180px, calc(100% - 24px)); height: 58px; margin: 16px auto -72px;
-  display: grid; grid-template-columns: 42px minmax(0, 1fr) 42px; align-items: center; gap: 8px; padding: 8px;
-  border: 1px solid rgba(244,237,224,0.14); border-radius: 16px; background: rgba(20,16,10,0.62);
-  backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: 0 18px 40px rgba(0,0,0,0.34), inset 0 1px 0 rgba(244,237,224,0.06);
-}
-.barra-btn {
-  width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 16px;
-  background: rgba(244,237,224,0.05); color: var(--cream); cursor: pointer;
-}
-.barra-btn:hover { background: rgba(244,237,224,0.1); }
-.barra-btn:disabled { opacity: 0.45; cursor: default; }
-.barra-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.barra-titulo { min-width: 0; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hero { position: relative; min-height: 430px; padding: 104px 16px 48px; overflow: hidden; isolation: isolate; }
 .hero-backdrop, .hero-overlay { position: absolute; inset: 0; z-index: -2; }
 .hero-backdrop { background-image: var(--backdrop); background-size: cover; background-position: center; filter: blur(2px) saturate(0.86); transform: scale(1.035); opacity: 0.42; }
@@ -471,7 +447,7 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
 .painel + .painel, .topo-episodio + .painel { margin-top: 16px; }
 .painel-avaliacoes-episodio { margin-top: 16px; scroll-margin-top: 90px; } /* não fica atrás da barra do topo */
-.ir-avaliacoes { display: inline-grid; place-items: center; width: 44px; padding: 0; }
+.ir-avaliacoes { width: 44px; }
 .ir-avaliacoes svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .creditos-painel { display: grid; gap: 16px; padding-block: 42px; }
 /* créditos à esquerda, "Onde assistir" à direita (no celular, um embaixo do outro) */
@@ -523,15 +499,6 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
   background: rgba(232,184,75,0.1);
 }
 .lista-pessoas { display: grid; gap: 10px; }
-.item-pessoa { display: grid; grid-template-columns: 56px minmax(0,1fr) auto; align-items: center; gap: 16px; width: 100%; padding: 8px 8px; border: 1px solid rgba(244,237,224,0.06); border-radius: 16px; background: rgba(244,237,224,0.03); color: inherit; text-align: left; cursor: pointer; }
-.item-pessoa:hover, .item-pessoa:focus-visible { background: rgba(244,237,224,0.06); border-color: rgba(244,237,224,0.14); outline: none; }
-.item-pessoa img, .sem-foto { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--ink-2); display: grid; place-items: center; color: var(--muted); }
-.pessoa-info { min-width: 0; }
-.pessoa-info h3 { margin: 0 0 4px; font-family: var(--display); font-size: 16px; line-height: 1.2; }
-.pessoa-info p { margin: 0; color: var(--muted); font-size: 12px; }
-.pessoa-seta { color: var(--muted); font-size: 24px; line-height: 1; }
-.carregar-mais-wrap { display: flex; justify-content: center; margin-top: 24px; }
-.carregar-mais { min-width: 170px; justify-content: center; }
 .acoes-secundarias { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .vazio { color: var(--muted); font-size: 12px; margin: 16px 0 0; }
 .estado { width: min(600px, calc(100% - 32px)); margin: 144px auto 0; text-align: center; }
@@ -541,22 +508,16 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 .esqueleto.linha { width: min(700px, 78vw); height: 15px; margin: 0 auto 8px; border-radius: 8px; }
 .esqueleto.curta { width: min(420px, 55vw); }
 @media (max-width: 760px) {
-  .barra-flutuante { margin-bottom: -72px; }
   .hero { min-height: auto; padding: 96px 16px 32px; }
   .hero-inner { grid-template-columns: 1fr; gap: 16px; align-items: center; }
   .foto-wrap { width: min(560px, 100%); margin: 0 auto; }
   .foto-episodio { width: 100%; }
   .hero-info { text-align: left; }
   .credito-linha { grid-template-columns: 1fr; gap: 8px; }
-  .credito-painel { padding-inline: 10px; }
   .credito-pessoas { padding: 0 4px; }
 }
 @media (max-width: 500px) {
-  .barra-flutuante { top: 8px; width: calc(100% - 16px); height: 54px; }
-  .barra-btn { width: 38px; height: 38px; }
   .hero { padding-top: 88px; }
   .conteudo { width: min(100% - 24px, 1040px); }
-  .item-pessoa { grid-template-columns: 48px minmax(0,1fr) auto; gap: 8px; padding: 8px; }
-  .item-pessoa img, .sem-foto { width: 48px; height: 48px; }
 }
 </style>

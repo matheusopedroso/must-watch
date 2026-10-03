@@ -4,6 +4,7 @@
  * Uso típico: a importação ligou um homônimo errado em várias obras.
  */
 import { computed, ref, watch } from 'vue'
+import FotoPessoa from '@/components/FotoPessoa.vue'
 import { watchDebounced } from '@vueuse/core'
 import ModalBase from '@/components/ModalBase.vue'
 import { buscarAtores, detalhesAtor, imagem } from '@/services/tmdb'
@@ -161,7 +162,7 @@ function confirmar() {
 <template>
   <ModalBase :aberto="aberto" :camada="260" rotulo="Transferir dublagens" @fechar="emit('fechar')">
     <h2 class="titulo-modal">Transferir dublagens</h2>
-    <p class="descricao">
+    <p class="descricao-modal">
       Passa as dublagens de <b>{{ origem?.nome }}</b>
       <small v-if="origem?.id">#{{ origem.id }}</small>
       <small v-else>pessoa do app</small>
@@ -172,10 +173,7 @@ function confirmar() {
     <!-- 1. Pessoa certa -->
     <label class="rotulo">Transferir para</label>
     <div v-if="destino" class="pessoa escolhida">
-      <img v-if="destino.foto" :src="imagem(destino.foto, 'm')" alt="" />
-      <div v-else class="sem-foto" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-      </div>
+      <FotoPessoa :foto="destino.foto" :tamanho="40" />
       <span class="nome">
         {{ destino.nome }}
         <small>{{ destino.id ? `TMDB #${destino.id}` : 'sem TMDB · pessoa do app' }}</small>
@@ -191,13 +189,10 @@ function confirmar() {
         autocomplete="off"
       />
       <p v-if="buscando" class="aviso">Buscando…</p>
-      <p v-if="erro" class="erro">{{ erro }}</p>
+      <p v-if="erro" class="msg-erro">{{ erro }}</p>
       <div v-if="resultados.length" class="lista-pessoas">
         <button v-for="p in resultados" :key="p.local || `tmdb-${p.id}`" class="pessoa" type="button" @click="escolher(p)">
-          <img v-if="p.foto" :src="imagem(p.foto, 'm')" alt="" loading="lazy" />
-          <div v-else class="sem-foto" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-          </div>
+          <FotoPessoa :foto="p.foto" :tamanho="40" />
           <span class="nome">{{ p.nome }} <small>{{ p.local ? 'pessoa do app · sem TMDB' : `TMDB #${p.id}` }}</small></span>
         </button>
       </div>
@@ -208,9 +203,7 @@ function confirmar() {
         ← Buscar novamente no TMDB
       </button>
       <button v-if="modoLocal && texto.trim().length >= 3" class="pessoa pessoa-local" type="button" @click="escolherLocal">
-        <div class="sem-foto" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-        </div>
+        <FotoPessoa :tamanho="40" />
         <span class="nome">Usar “{{ texto.trim() }}” <small>pessoa do app · sem TMDB</small></span>
       </button>
     </template>
@@ -247,19 +240,9 @@ function confirmar() {
 </template>
 
 <style scoped>
-.titulo-modal { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 8px 0; text-align: center; }
-.descricao { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; margin: 0 0 18px; }
-.descricao b { color: var(--cream); }
 small { color: var(--muted); font-weight: 400; font-size: 10.5px; }
 .rotulo { display: block; margin: 0 2px 8px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
-.campo {
-  width: 100%; box-sizing: border-box; background: rgba(244, 237, 224, 0.05);
-  border: 1px solid rgba(244, 237, 224, 0.14); border-radius: 999px;
-  padding: 12px 16px; color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
-}
-.campo:focus { border-color: var(--gold); }
 .aviso { font-size: 12px; color: var(--muted); margin: 10px 4px 0; }
-.erro { font-size: 12px; color: #d98a78; margin: 10px 4px 0; }
 .lista-pessoas { display: grid; gap: 6px; margin-top: 10px; }
 .usar-local { display: block; width: 100%; margin: 10px 0 0; padding: 8px 4px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; text-align: center; }
 .usar-local strong { color: var(--gold); font-weight: 600; }
@@ -273,7 +256,6 @@ small { color: var(--muted); font-weight: 400; font-size: 10.5px; }
 }
 .pessoa:hover { border-color: rgba(232, 184, 75, 0.46); }
 .pessoa.escolhida { cursor: default; border-color: rgba(232, 184, 75, 0.5); background: rgba(232, 184, 75, 0.07); }
-.pessoa img, .sem-foto { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; background: var(--ink-2); display: grid; place-items: center; }
 svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
 .nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 13px; font-weight: 700; }
 .link { border: 0; background: none; padding: 0; color: var(--gold); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; }

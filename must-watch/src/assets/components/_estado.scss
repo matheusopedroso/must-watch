@@ -1,0 +1,18 @@
+/* mensagem de estado (vazio, erro, em construção) */
+.estado {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+}
+.estado h2 {
+  font-family: var(--display);
+  color: var(--cream);
+  font-size: 1.4rem;
+  margin: 0 0 8px;
+}
+.estado p {
+  font-size: 13.5px;
+  line-height: 1.7;
+  max-width: 36ch;
+  margin: 0 auto;
+}

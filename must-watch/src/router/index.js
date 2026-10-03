@@ -14,8 +14,8 @@ const router = createRouter({
     { path: '/', name: 'home', meta: { title: 'Must Watch — Filmes e Séries', description: 'Descubra filmes e séries e escolha o que assistir no Must Watch.' }, component: () => import('@/views/HomeView.vue') },
     { path: '/sessao', name: 'sessao', meta: { title: 'Sessão do dia — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/SessaoView.vue') },
     { path: '/busca', name: 'busca', meta: { title: 'Busca — Must Watch', robots: 'noindex,follow' }, component: () => import('@/views/BuscaView.vue') },
-    { path: '/ator/:id', name: 'ator', meta: { title: 'Filmografia — Must Watch' }, component: () => import('@/views/AtorView.vue') },
-    { path: '/diretor/:id', name: 'diretor', meta: { title: 'Direção — Must Watch' }, component: () => import('@/views/DiretorView.vue') },
+    { path: '/ator/:id', name: 'ator', meta: { title: 'Filmografia — Must Watch' }, component: () => import('@/views/PessoaView.vue') },
+    { path: '/diretor/:id', name: 'diretor', meta: { title: 'Direção — Must Watch' }, props: { papel: 'diretor' }, component: () => import('@/views/PessoaView.vue') },
     { path: '/estudios', name: 'estudios', meta: { title: 'Estúdios de dublagem — Must Watch', description: 'Estúdios de dublagem brasileiros e os títulos que dublaram.' }, component: () => import('@/views/EstudiosView.vue') },
     { path: '/estudio/:id', name: 'estudio', meta: { title: 'Estúdio — Must Watch' }, component: () => import('@/views/EstudioView.vue') },
     {

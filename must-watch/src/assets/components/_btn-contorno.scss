@@ -1,0 +1,23 @@
+/* botão de contorno pequeno, em caixa alta */
+.btn-contorno {
+  flex: 0 0 auto;
+  background: none;
+  border: 1px solid rgba(244, 237, 224, 0.2);
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+}
+.btn-contorno:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}

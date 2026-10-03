@@ -104,7 +104,7 @@ async function entrarComGoogle() {
           Esta conta Google ainda não tem acesso ao beta. Se você recebeu um código, digite acima:
           o acesso fica ligado a esta conta.
         </p>
-        <p v-if="conta.erro" class="erro" role="alert">{{ conta.erro }}</p>
+        <p v-if="conta.erro" class="msg-erro" role="alert">{{ conta.erro }}</p>
       </template>
     </section>
   </div>
@@ -130,11 +130,7 @@ h1 { margin: 0; font-family: var(--display); font-size: 2rem; }
 }
 .texto { margin: 16px 0 22px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .verificando { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 13px; }
-.giro {
-  width: 14px; height: 14px; border-radius: 50%;
-  border: 2px solid rgba(232, 184, 75, 0.3); border-top-color: var(--gold); animation: girar 0.8s linear infinite;
-}
-@keyframes girar { to { transform: rotate(360deg); } }
+.giro { --giro-tamanho: 14px; }
 .codigo { display: grid; gap: 10px; text-align: left; }
 .codigo label { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .codigo input {
@@ -158,5 +154,4 @@ button:disabled { opacity: 0.5; cursor: default; }
 .ou { display: flex; align-items: center; gap: 10px; margin: 18px 0; color: var(--muted); font-size: 11px; }
 .ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: rgba(244, 237, 224, 0.1); }
 .aviso { margin: 14px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.erro { margin: 14px 0 0; color: #d98a78; font-size: 12.5px; line-height: 1.5; }
 </style>

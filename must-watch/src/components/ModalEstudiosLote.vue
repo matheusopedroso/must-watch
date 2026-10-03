@@ -5,6 +5,7 @@
  * Grava tudo num lote só (dublagens/{obra} + índices), mexendo apenas no campo estudio.
  */
 import { computed, ref, watch } from 'vue'
+import FotoPessoa from '@/components/FotoPessoa.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { imagem } from '@/services/tmdb'
@@ -104,7 +105,7 @@ async function aplicar() {
 <template>
   <ModalBase :aberto="aberto" :camada="260" rotulo="Estúdio em lote" @fechar="emit('fechar')">
     <h2 class="titulo-modal">Estúdio em lote</h2>
-    <p class="descricao">
+    <p class="descricao-modal">
       Escolha o estúdio e marque os dubladores de <i>{{ midia?.titulo }}</i> que receberão esse estúdio.
     </p>
 
@@ -129,10 +130,7 @@ async function aplicar() {
           :class="{ marcada: marcados.has(l.chave) }"
         >
           <input type="checkbox" :checked="marcados.has(l.chave)" @change="alternar(l.chave)" />
-          <img v-if="fotoDe(l.dublador)" :src="imagem(fotoDe(l.dublador), 'm')" alt="" />
-          <div v-else class="sem-foto">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-          </div>
+          <FotoPessoa :foto="fotoDe(l.dublador)" :tamanho="40" />
           <div class="previa-info">
             <strong>{{ l.dublador.nome }}</strong>
             <span>{{ [l.ator.personagem, l.ator.nome].filter(Boolean).join(' · ') }}</span>
@@ -148,7 +146,7 @@ async function aplicar() {
     </template>
     <p v-else class="aviso">Esta obra ainda não tem dubladores cadastrados.</p>
 
-    <p v-if="erro" class="erro">{{ erro }}</p>
+    <p v-if="erro" class="msg-erro">{{ erro }}</p>
 
     <div class="acoes">
       <button class="btn gray small" type="button" :disabled="salvando" @click="emit('fechar')">Cancelar</button>
@@ -160,33 +158,16 @@ async function aplicar() {
 </template>
 
 <style scoped>
-.titulo-modal { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 8px 0; text-align: center; }
-.descricao { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; margin: 0 0 16px; }
 .rotulo { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
-.previa-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 2px 8px; color: var(--muted); font-size: 12px; }
 .atalhos { display: flex; flex-wrap: wrap; gap: 6px; }
 .atalhos button {
   padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14); background: none;
   color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; cursor: pointer;
 }
 .atalhos button:hover { color: var(--gold); border-color: rgba(232, 184, 75, 0.5); }
-.previa { display: grid; gap: 6px; max-height: min(46vh, 460px); overflow-y: auto; overscroll-behavior: contain; }
-.previa-item {
-  display: grid; grid-template-columns: auto 40px minmax(0, 1fr); align-items: center; gap: 10px;
-  padding: 8px 10px; border-radius: 12px; cursor: pointer;
-  background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
-}
-.previa-item.marcada { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.06); }
-.previa-item input { accent-color: var(--gold); width: 16px; height: 16px; }
-.previa-item img, .sem-foto { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--ink-2); display: grid; place-items: center; }
-.sem-foto svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.previa-info { min-width: 0; display: grid; gap: 1px; }
-.previa-info strong { font-size: 13px; }
-.previa-info span { color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .previa-estudio { color: var(--teal) !important; }
 .previa-estudio.vazio { color: #d98a78 !important; }
 .previa-estudio b { color: var(--gold); }
 .aviso { font-size: 12px; color: var(--muted); margin: 16px 4px 0; text-align: center; }
-.erro { font-size: 12px; color: #d98a78; margin: 12px 4px 0; }
 .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 </style>

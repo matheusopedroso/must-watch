@@ -1,4 +1,5 @@
 <script setup>
+import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import { computed } from 'vue'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import TraktIntegracao from '@/components/TraktIntegracao.vue'
@@ -42,49 +43,38 @@ async function solicitarConteudoAdulto() {
 
     <section class="aj-grupo">
       <h2 class="aj-grupo-titulo">Conteúdo</h2>
-      <div class="aj-card">
-        <div class="aj-topo">
-          <div class="aj-icone" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.4 8.8 8 10 4.6-1.2 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-          </div>
-          <div class="aj-textos">
-            <div class="aj-titulo-linha">
-              <h3 class="aj-titulo">Conteúdo adulto</h3>
-              <span class="aj-selo" :class="{ ligado: config.mostrarConteudoAdulto }">{{ config.mostrarConteudoAdulto ? 'Permitido' : 'Oculto' }}</span>
-            </div>
-            <p class="aj-desc">Permitir títulos marcados como conteúdo adulto na filmografia de atores. Eles ficam ocultos por padrão.</p>
-          </div>
+      <CartaoAjuste
+        titulo="Conteúdo adulto"
+        :selo="config.mostrarConteudoAdulto ? 'Permitido' : 'Oculto'"
+        :ligado="config.mostrarConteudoAdulto"
+        descricao="Permitir títulos marcados como conteúdo adulto na filmografia de atores. Eles ficam ocultos por padrão."
+      >
+        <template #icone>
+          <svg viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.4 8.8 8 10 4.6-1.2 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        </template>
+
+        <div class="aj-acoes">
+          <button class="btn secondary radius-md medium full-width" type="button" @click="solicitarConteudoAdulto">
+            {{ config.mostrarConteudoAdulto ? 'Ocultar conteúdo adulto' : 'Permitir conteúdo adulto' }}
+          </button>
         </div>
-        <div class="aj-corpo">
-          <div class="aj-acoes">
-            <button class="btn secondary radius-md medium full-width" type="button" @click="solicitarConteudoAdulto">
-              {{ config.mostrarConteudoAdulto ? 'Ocultar conteúdo adulto' : 'Permitir conteúdo adulto' }}
-            </button>
-          </div>
-        </div>
-      </div>
+      </CartaoAjuste>
     </section>
 
     <section v-if="ehAdmin" class="aj-grupo">
       <h2 class="aj-grupo-titulo">Administração</h2>
-      <div class="aj-card">
-        <div class="aj-topo">
-          <div class="aj-icone" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z"/></svg>
-          </div>
-          <div class="aj-textos">
-            <div class="aj-titulo-linha">
-              <h3 class="aj-titulo">Painel de administração</h3>
-            </div>
-            <p class="aj-desc">Importar dublagens, completar dubladores e convites do beta.</p>
-          </div>
+      <CartaoAjuste
+        titulo="Painel de administração"
+        descricao="Importar dublagens, completar dubladores e convites do beta."
+      >
+        <template #icone>
+          <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z"/></svg>
+        </template>
+
+        <div class="aj-acoes">
+          <RouterLink class="btn secondary radius-md medium full-width" :to="{ name: 'admin' }">Abrir</RouterLink>
         </div>
-        <div class="aj-corpo">
-          <div class="aj-acoes">
-            <RouterLink class="btn secondary radius-md medium full-width" :to="{ name: 'admin' }">Abrir</RouterLink>
-          </div>
-        </div>
-      </div>
+      </CartaoAjuste>
     </section>
 
     <section class="aj-grupo">
@@ -106,180 +96,29 @@ async function solicitarConteudoAdulto() {
   Não são "scoped" para valerem dentro dos componentes filhos; o prefixo aj-
   evita conflito com o resto do app.
 -->
-<style>
+<style scoped>
+/* layout da tela; o cartão em si fica no CartaoAjuste.vue */
 .aj {
   display: flex;
   flex-direction: column;
-gap: 32px;
+  gap: 32px;
   max-width: 640px;
-margin: 0 auto;
-padding: 4px 16px 0;
+  margin: 0 auto;
+  padding: 4px 16px 0;
 }
 .aj-grupo {
   display: flex;
   flex-direction: column;
-gap: 16px;
+  gap: 16px;
 }
 .aj-grupo-titulo {
-margin: 0 4px 4px;
+  margin: 0 4px 4px;
+  color: var(--muted);
   font-family: var(--ui);
-font-size: 12px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--muted);
-}
-.aj-card {
-padding: 16px;
-border-radius: 16px;
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  background: linear-gradient(180deg, rgba(244, 237, 224, 0.05), rgba(244, 237, 224, 0.02));
-}
-.aj-topo {
-  display: flex;
-  align-items: flex-start;
-gap: 16px;
-}
-.aj-icone {
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-border-radius: 8px;
-  display: grid;
-  place-items: center;
-  background: rgba(232, 184, 75, 0.12);
-  color: var(--gold);
-}
-.aj-icone svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.aj-textos {
-  flex: 1;
-  min-width: 0;
-}
-.aj-titulo {
-margin: 4px 0 4px;
-  font-family: var(--display);
-font-size: 16px;
-  line-height: 1.2;
-}
-.aj-desc {
-margin: 0;
-font-size: 12px;
-  line-height: 1.55;
-  color: var(--muted);
-}
-/* selo de status com bolinha */
-.aj-selo {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-gap: 8px;
-padding: 8px 8px;
-  border-radius: 999px;
-  background: rgba(244, 237, 224, 0.06);
-  color: var(--muted);
-font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.aj-selo::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.7;
-}
-.aj-selo.ligado {
-  background: rgba(111, 168, 160, 0.12);
-  color: var(--teal);
-}
-.aj-corpo {
-  display: flex;
-  flex-direction: column;
-gap: 16px;
-margin-top: 16px;
-}
-.aj-acoes {
-  display: flex;
-  flex-wrap: wrap;
-gap: 8px;
-}
-.aj-acoes .btn {
-  flex: 1 1 180px;
-  text-align: center;
-}
-.aj-acoes .btn:disabled {
-  opacity: 0.55;
-  pointer-events: none;
-}
-.aj-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-gap: 16px;
-padding: 16px 16px;
-border-radius: 8px;
-  background: rgba(244, 237, 224, 0.04);
-font-size: 12px;
-}
-.aj-info span {
-  color: var(--muted);
-}
-.aj-nota {
-margin: 0;
-font-size: 12px;
-  line-height: 1.55;
-  color: var(--muted);
-}
-.aj-erro {
-margin: 0;
-padding: 8px 16px;
-border-radius: 8px;
-  border: 1px solid rgba(200, 90, 70, 0.3);
-  background: rgba(200, 90, 70, 0.08);
-  color: #eaa594;
-font-size: 12px;
-  line-height: 1.5;
-}
-/* ação discreta (Restaurar, Sair, Desconectar) */
-.aj-link {
-  flex: 0 0 auto;
-  background: none;
-  border: 0;
-padding: 8px 4px;
-  color: var(--muted);
-  font-family: var(--ui);
-font-size: 12px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.aj-link:hover {
-  color: var(--cream);
-}
-.aj-link-perigo {
-  color: #d98a78;
-}
-.aj-link-perigo:hover {
-  color: #f0a995;
-}
-.aj-link-centro {
-  align-self: center;
-}
-.aj-link:disabled {
-  opacity: 0.5;
-  pointer-events: none;
 }
 /* créditos no fim da tela */
 .aj-rodape {
@@ -298,16 +137,5 @@ font-size: 12px;
 }
 .aj-rodape a:hover {
   color: var(--gold);
-}
-/* título e selo na mesma linha; a descrição ocupa a largura toda embaixo */
-.aj-titulo-linha {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-gap: 8px;
-margin-bottom: 4px;
-}
-.aj-titulo-linha .aj-titulo {
-margin: 0;
 }
 </style>

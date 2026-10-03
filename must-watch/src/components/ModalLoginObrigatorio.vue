@@ -50,7 +50,7 @@ function fechar() {
         {{ conta.carregando ? 'Entrando…' : 'Entrar com Google' }}
       </button>
       <button class="cancelar" type="button" @click="fechar">Agora não</button>
-      <p v-if="conta.erro" class="erro">{{ conta.erro }}</p>
+      <p v-if="conta.erro" class="msg-erro">{{ conta.erro }}</p>
     </div>
   </ModalBase>
 </template>
@@ -111,7 +111,8 @@ function fechar() {
   font-size: 14px;
   cursor: pointer;
 }
-.erro {
-  color: #d98a78 !important;
+
+.msg-erro {
+  color: var(--erro) !important;
 }
 </style>

@@ -125,7 +125,6 @@ function aoEnter() {
   border: 1px solid rgba(244, 237, 224, 0.14); border-radius: 999px;
   padding: 10px 40px 10px 14px; color: var(--cream); font-family: var(--ui); font-size: 12px; outline: none;
 }
-.campo:focus { border-color: var(--gold); }
 .limpar {
   position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
   display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 50%;

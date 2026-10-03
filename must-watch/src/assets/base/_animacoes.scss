@@ -1,0 +1,28 @@
+/* Animações compartilhadas. Use pelo nome em qualquer componente
+   (animation: subir ...), sem redeclarar o @keyframes no <style scoped>. */
+
+/* entrada: surge subindo */
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* brilho que corre no .esqueleto */
+@keyframes brilho {
+  to {
+    background-position: -240% 0;
+  }
+}
+
+/* giro contínuo (spinners, ícone de sincronizar) */
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}

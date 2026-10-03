@@ -4,6 +4,7 @@
   — então funciona de qualquer tela, com o botão "voltar" e com links compartilhados.
 */
 import { ref, computed, watch } from 'vue'
+import FotoPessoa from '@/components/FotoPessoa.vue'
 import { useRoute } from 'vue-router'
 import ModalBase from './ModalBase.vue'
 import BotaoQueroVer from './BotaoQueroVer.vue'
@@ -193,28 +194,30 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
           </div>
           <div class="acoes">
             <button
-              class="btn btn-hoje btn-assistido"
+              class="btn btn-hoje btn-assistido has-icon"
               :class="{ feito: visto }"
               :aria-pressed="Boolean(visto)"
               :title="visto ? 'Tocar de novo tira dos Assistidos' : 'Marcar como assistido e dar uma nota'"
               @click="clicarAssistido"
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+              <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
               Assistido
             </button>
             <button
               v-if="podeTrocar"
-              class="btn btn-trocar"
+              class="btn btn-trocar has-icon"
               :class="{ girando: trocando === 'buscando' }"
               :disabled="trocando === 'buscando'"
               @click="trocar"
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
-                <path d="M21 3v5h-5" />
-                <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
-                <path d="M3 21v-5h5" />
-              </svg>
+              <span class="icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                  <path d="M21 3v5h-5" />
+                  <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+                  <path d="M3 21v-5h5" />
+                </svg>
+              </span>
               {{
                 trocando === 'buscando'
                   ? 'Buscando…'
@@ -241,8 +244,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
           </p>
           <div v-if="midia.elenco.length" class="elenco">
             <div v-for="p in midia.elenco" :key="p.nome + p.personagem" class="pessoa">
-              <img v-if="p.foto" :src="imagem(p.foto, 'm')" :alt="p.nome" loading="lazy" />
-              <div v-else class="sem-foto">🎭</div>
+              <FotoPessoa :foto="p.foto" :alt="p.nome" :tamanho="48" />
               <div>
                 <span class="nome">{{ p.nome }}</span>
                 <span v-if="p.personagem" class="personagem">{{ p.personagem }}</span>
@@ -464,19 +466,12 @@ margin-bottom: 8px;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  vertical-align: -2px;
-margin-right: 8px;
 }
 .btn-trocar.girando {
   opacity: 0.55;
 }
 .btn-trocar.girando svg {
   animation: girar 0.7s linear infinite;
-}
-@keyframes girar {
-  to {
-    transform: rotate(360deg);
-  }
 }
 .situacao {
 margin: 16px 0 0;
@@ -508,17 +503,6 @@ padding: 8px 8px;
 border-radius: 8px;
   background: rgba(244, 237, 224, 0.03);
   border: 1px solid rgba(244, 237, 224, 0.06);
-}
-.pessoa img,
-.sem-foto {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  object-fit: cover;
-  flex: 0 0 auto;
-  background: var(--ink-2);
-  display: grid;
-  place-items: center;
 }
 .nome {
   display: block;

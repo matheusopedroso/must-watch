@@ -125,7 +125,7 @@ function criar() {
         </button>
       </div>
     </template>
-    <p v-else class="descricao">
+    <p v-else class="descricao-modal">
       Dê um nome para organizar seus filmes e séries do jeito que quiser.
     </p>
 
@@ -147,26 +147,12 @@ function criar() {
           {{ midia ? 'Criar e salvar' : 'Criar lista' }}
         </button>
       </form>
-      <p v-if="erro" class="erro">{{ erro }}</p>
+      <p v-if="erro" class="msg-erro">{{ erro }}</p>
     </div>
   </ModalBase>
 </template>
 
 <style scoped>
-.titulo-modal {
-  font-family: var(--display);
-  font-weight: 700;
-font-size: 24px;
-margin: 8px 0 8px;
-  text-align: center;
-}
-.descricao {
-font-size: 12px;
-  color: var(--muted);
-  text-align: center;
-  line-height: 1.6;
-margin: 0;
-}
 .midia {
   display: flex;
   align-items: center;
@@ -291,20 +277,6 @@ margin: 0 0 8px;
   display: flex;
 gap: 8px;
 }
-.campo {
-  flex: 1;
-  min-width: 0;
-  background: rgba(244, 237, 224, 0.05);
-  border: 1px solid rgba(244, 237, 224, 0.14);
-  border-radius: 999px;
-padding: 16px 16px;
-  color: var(--cream);
-  font-family: var(--ui);
-  outline: none;
-}
-.campo:focus {
-  border-color: var(--gold);
-}
 .criar-btn {
   flex: 0 0 auto;
   background: linear-gradient(180deg, var(--gold), #d9a63a);
@@ -320,9 +292,8 @@ padding: 0 16px;
   cursor: pointer;
   white-space: nowrap;
 }
-.erro {
-font-size: 12px;
-  color: #d98a78;
-margin: 8px 8px 0;
-}
+
+.descricao-modal { margin: 0; }
+/* o campo divide a linha com o botão de criar */
+.campo { flex: 1; min-width: 0; }
 </style>

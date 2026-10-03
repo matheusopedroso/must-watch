@@ -97,7 +97,7 @@ function salvar() {
 <template>
   <ModalBase :aberto="aberto" :camada="300" rotulo="Editar estúdio" @fechar="emit('fechar')">
     <h2 class="titulo">Editar estúdio</h2>
-    <p class="descricao">Atualize as informações exibidas na página do estúdio.</p>
+    <p class="descricao-modal">Atualize as informações exibidas na página do estúdio.</p>
 
     <!-- Preencher pela Dublagem Wiki -->
     <div class="wiki">
@@ -161,17 +161,10 @@ function salvar() {
 
 <style scoped>
 .titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 24px; line-height: 1.1; text-align: center; }
-.descricao { margin: 0 0 18px; color: var(--muted); font-size: 12px; text-align: center; line-height: 1.5; }
 .campos { display: grid; gap: 16px; }
 .grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .campo-bloco { display: grid; gap: 8px; min-width: 0; }
 .rotulo { color: var(--muted); font-size: 11px; font-weight: 700; }
-.campo {
-  width: 100%; box-sizing: border-box; min-height: 42px; padding: 11px 14px; border: 1px solid rgba(244,237,224,0.14);
-  border-radius: 12px; background: rgba(244,237,224,0.05); color: var(--cream); font: inherit; outline: none;
-}
-.campo:focus { border-color: var(--gold); }
-.campo.area { resize: vertical; min-height: 110px; border-radius: 14px; }
 .logo-linha { display: flex; align-items: center; gap: 10px; }
 .logo-previa { width: 42px; height: 42px; flex: 0 0 auto; object-fit: contain; border-radius: 10px; background: var(--ink-2); }
 .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
@@ -192,10 +185,7 @@ function salvar() {
 .wiki-aviso.ok { color: var(--teal); }
 .wiki-aviso.erro { color: #d98a78; }
 .wiki-aviso a { display: block; margin-top: 2px; color: var(--gold); }
-.giro {
-  width: 11px; height: 11px; border-radius: 50%;
-  border: 2px solid rgba(232, 184, 75, 0.3); border-top-color: var(--gold); animation: girar 0.8s linear infinite;
-}
-@keyframes girar { to { transform: rotate(360deg); } }
 @media (max-width: 520px) { .grade { grid-template-columns: minmax(0, 1fr); } }
+
+.campo.area { min-height: 110px; }
 </style>

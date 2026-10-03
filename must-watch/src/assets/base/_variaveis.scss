@@ -1,0 +1,16 @@
+/* Cores, fontes e medidas globais. Trocar aqui muda o app inteiro. */
+:root {
+  --ink: #14100a;
+  --ink-2: #1f1810;
+  --ink-3: #2a2013;
+  --cream: #f6efdd;
+  --gold: #e8b84b;
+  --teal: #6fa8a0;
+  --muted: #a79a83;
+  --erro: #d98a78;
+  /* títulos: mesma família da interface (antes Bodoni Moda, contraste exagerado) */
+  --display: 'Archivo', system-ui, -apple-system, sans-serif;
+  --ui: 'Archivo', system-ui, -apple-system, sans-serif;
+  --nav-h: 76px;
+  --nav-stack-offset: 92px;
+}

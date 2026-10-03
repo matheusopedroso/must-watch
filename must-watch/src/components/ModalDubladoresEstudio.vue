@@ -1,5 +1,6 @@
 <script setup>
 import ModalBase from '@/components/ModalBase.vue'
+import FotoPessoa from '@/components/FotoPessoa.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import { imagem } from '@/services/tmdb'
 import { idDaPessoa } from '@/utils/pessoaLocal'
@@ -49,8 +50,7 @@ watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
         :disabled="!idDaPessoa(d)"
         @click="emit('abrir', d)"
       >
-        <img v-if="fotoDe(d)" :src="imagem(fotoDe(d), 'm')" :alt="d.nome" />
-        <div v-else class="sem-foto" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg></div>
+        <FotoPessoa :foto="fotoDe(d)" :alt="d.nome" :tamanho="46" />
         <div class="info">
           <strong>{{ d.nome }}</strong>
           <span v-if="d.atores?.length" class="extra">{{ d.atores.join(' · ') }}</span>
@@ -76,8 +76,6 @@ watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
 .item { display: grid; grid-template-columns: 46px minmax(0,1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 8px; border: 1px solid rgba(244,237,224,0.08); border-radius: 12px; background: rgba(244,237,224,0.03); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .item:hover:not(:disabled) { border-color: rgba(232,184,75,0.46); background: rgba(232,184,75,0.07); }
 .item:disabled { cursor: default; }
-.item img, .sem-foto { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: var(--ink-2); display: grid; place-items: center; }
-.sem-foto svg { width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .info { min-width: 0; display: grid; gap: 2px; }
 .info strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .extra, .obs { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

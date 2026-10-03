@@ -1,4 +1,5 @@
 <script setup>
+import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import { onMounted } from 'vue'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
@@ -22,51 +23,41 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="aj-card">
-    <div class="aj-topo">
-      <span class="aj-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg></span>
-      <div class="aj-textos">
-        <div class="aj-titulo-linha">
-          <h3 class="aj-titulo">Conta</h3>
-          <span class="aj-selo" :class="{ ligado: conta.conectadoGoogle }">
-            {{ conta.conectadoGoogle ? 'Conectada' : 'Visitante' }}
-          </span>
+  <CartaoAjuste
+    titulo="Conta"
+    :selo="conta.conectadoGoogle ? 'Conectada' : 'Visitante'"
+    :ligado="conta.conectadoGoogle"
+    :descricao="conta.conectadoGoogle ? 'Histórico, listas e agenda acompanham sua conta em qualquer aparelho.' : 'Você está como visitante: os dados ficam só neste aparelho.'"
+  >
+    <template #icone>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
+    </template>
+
+    <template v-if="conta.conectadoGoogle">
+      <div class="aj-perfil">
+        <img v-if="conta.usuario?.foto" :src="conta.usuario.foto" alt="" class="aj-avatar" referrerpolicy="no-referrer" />
+        <span v-else class="aj-avatar aj-avatar-vazio">{{ (conta.usuario?.nome || 'G').charAt(0) }}</span>
+        <div class="aj-perfil-textos">
+          <strong>{{ conta.usuario?.nome || 'Conta Google' }}</strong>
+          <span>{{ conta.usuario?.email }}</span>
         </div>
-        <p class="aj-desc">
-          {{ conta.conectadoGoogle
-            ? 'Histórico, listas e agenda acompanham sua conta em qualquer aparelho.'
-            : 'Você está como visitante: os dados ficam só neste aparelho.' }}
-        </p>
+        <button class="aj-link aj-link-perigo" :disabled="conta.carregando" @click="sair">
+          {{ conta.carregando ? 'Saindo…' : 'Sair' }}
+        </button>
       </div>
-    </div>
+    </template>
 
-    <div class="aj-corpo">
-      <template v-if="conta.conectadoGoogle">
-        <div class="aj-perfil">
-          <img v-if="conta.usuario?.foto" :src="conta.usuario.foto" alt="" class="aj-avatar" referrerpolicy="no-referrer" />
-          <span v-else class="aj-avatar aj-avatar-vazio">{{ (conta.usuario?.nome || 'G').charAt(0) }}</span>
-          <div class="aj-perfil-textos">
-            <strong>{{ conta.usuario?.nome || 'Conta Google' }}</strong>
-            <span>{{ conta.usuario?.email }}</span>
-          </div>
-          <button class="aj-link aj-link-perigo" :disabled="conta.carregando" @click="sair">
-            {{ conta.carregando ? 'Saindo…' : 'Sair' }}
-          </button>
-        </div>
-      </template>
+    <template v-else>
+      <div class="aj-acoes">
+        <button class="btn primary radius-md medium full-width" :disabled="conta.carregando" @click="entrar">
+          {{ conta.carregando ? 'Abrindo Google…' : 'Continuar com Google' }}
+        </button>
+      </div>
+      <p class="aj-nota">Ao entrar, o que você já marcou neste aparelho vai junto para a conta.</p>
+    </template>
 
-      <template v-else>
-        <div class="aj-acoes">
-          <button class="btn primary radius-md medium full-width" :disabled="conta.carregando" @click="entrar">
-            {{ conta.carregando ? 'Abrindo Google…' : 'Continuar com Google' }}
-          </button>
-        </div>
-        <p class="aj-nota">Ao entrar, o que você já marcou neste aparelho vai junto para a conta.</p>
-      </template>
-
-      <p v-if="conta.erro" class="aj-erro">{{ conta.erro }}</p>
-    </div>
-  </section>
+    <p v-if="conta.erro" class="aj-erro">{{ conta.erro }}</p>
+  </CartaoAjuste>
 </template>
 
 <style scoped>

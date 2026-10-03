@@ -894,6 +894,11 @@ watch(chave, () => (creditosAbertos.value = new Set()))
     <BarraFlutuante
       :titulo="midia?.titulo"
       titulo-fallback="Detalhes"
+      top="calc(var(--nav-stack-offset) + 14px)"
+      margem-top="14px"
+      raio="18px"
+      tamanho-titulo="13px"
+      transicao-top
       :compartilhar-desabilitado="!midia"
       :letterboxd-id="midia?.tipo === 'filme' ? midia?.id : null"
       @voltar="voltar"
@@ -1009,13 +1014,13 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 
             <div class="hero-actions">
               <button
-                class="btn btn-hoje btn-assistido small"
+                class="btn btn-hoje btn-assistido small has-icon"
                 :class="{ feito: visto }"
                 :aria-pressed="Boolean(visto)"
                 :title="visto ? 'Tocar de novo tira dos Assistidos' : 'Marcar como assistido e dar uma nota'"
                 @click="clicarAssistido"
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
                 Assistido
               </button>
               <button
@@ -1264,17 +1269,19 @@ watch(chave, () => (creditosAbertos.value = new Set()))
               <a class="btn btn-ouro" :href="linkImdb" target="_blank" rel="noopener">Ver no IMDb</a>
               <button
                 v-if="podeTrocar"
-                class="btn btn-trocar"
+                class="btn btn-trocar has-icon"
                 :class="{ girando: trocando === 'buscando' }"
                 :disabled="trocando === 'buscando'"
                 @click="trocar"
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
-                  <path d="M21 3v5h-5" />
-                  <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
-                  <path d="M3 21v-5h5" />
-                </svg>
+                <span class="icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                    <path d="M21 3v5h-5" />
+                    <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+                    <path d="M3 21v-5h5" />
+                  </svg>
+                </span>
                 {{ trocando === 'buscando' ? 'Buscando…' : trocando === 'falhou' ? 'Nada novo' : 'Trocar' }}
               </button>
             </div>
@@ -1338,7 +1345,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
               </div>
 
               <p v-if="ehAdmin && situacaoAuto" class="auto-dublagem" :class="situacaoAuto.tipo">
-                <span v-if="situacaoAuto.tipo === 'buscando'" class="auto-giro" aria-hidden="true"></span>
+                <span v-if="situacaoAuto.tipo === 'buscando'" class="giro auto-giro" aria-hidden="true"></span>
                 <span class="auto-texto">{{ situacaoAuto.texto }}</span>
                 <button
                   v-if="situacaoAuto.tipo === 'erro' || situacaoAuto.tipo === 'aviso' || situacaoAuto.tipo === 'pendente'"
@@ -1690,26 +1697,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
   min-height: 100vh;
   padding-bottom: 32px;
 }
-.barra-flutuante {
-  position: sticky;
-  top: calc(var(--nav-stack-offset) + 14px);
-  z-index: 40;
-  width: min(1180px, calc(100% - 24px));
-  height: 58px;
-  margin: 14px auto -72px;
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  padding: 7px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
-  border-radius: 18px;
-  background: rgba(20, 16, 10, 0.62);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(244, 237, 224, 0.06);
-  transition: top 220ms ease;
-}
+/* .barra-btn: botão quadrado no padrão da <BarraFlutuante>, usado no fechar do modal de episódios */
 .barra-btn {
   width: 42px;
   height: 42px;
@@ -1724,10 +1712,6 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 .barra-btn:hover {
   background: rgba(244, 237, 224, 0.1);
 }
-.barra-acoes { display: flex; align-items: center; gap: 4px; }
-/* logo do Letterboxd é colorido: sem o traço dos outros ícones */
-.barra-btn.letterboxd svg { width: 24px; height: 24px; stroke: none; }
-.barra-btn.letterboxd circle { mix-blend-mode: screen; }
 .barra-btn:disabled {
   opacity: 0.4;
   cursor: default;
@@ -1740,16 +1724,6 @@ watch(chave, () => (creditosAbertos.value = new Set()))
   stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.barra-titulo {
-  min-width: 0;
-  text-align: left;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .hero {
   position: relative;
@@ -1933,27 +1907,6 @@ h1 {
 .btn-hoje.feito {
   background: var(--gold);
   color: #231803;
-}
-
-.btn-assistido {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.btn-assistido svg {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.btn-assistido.feito svg {
-  opacity: 1;
 }
 
 .btn-avaliar {
@@ -2294,24 +2247,6 @@ h1 {
   font-size: 10px;
   font-weight: 800;
 }
-.episodio-visto {
-  margin-left: auto;
-  background: none;
-  border: 1px solid rgba(111, 168, 160, 0.4);
-  color: var(--teal);
-  padding: 8px 12px;
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
-}
-.episodio-visto:hover {
-  border-color: var(--teal);
-  background: rgba(111, 168, 160, 0.07);
-}
-.episodio-visto.feito {
-  background: var(--teal);
-  border-color: var(--teal);
-  color: #0e1a18;
-}
 .episodio-esqueleto {
   min-height: 132px;
 }
@@ -2345,8 +2280,6 @@ h1 {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  vertical-align: -2px;
-  margin-right: 5px;
 }
 .btn-trocar.girando { opacity: 0.55; }
 .btn-trocar.girando svg { animation: girar 0.7s linear infinite; }
@@ -2441,78 +2374,11 @@ h1 {
   background: none; color: inherit; font-family: var(--ui); font-size: 10.5px; font-weight: 700; cursor: pointer;
 }
 .auto-tentar:hover { background: rgba(244, 237, 224, 0.06); }
-.auto-giro {
-  width: 12px; height: 12px; flex: 0 0 auto; border-radius: 50%;
-  border: 2px solid rgba(232, 184, 75, 0.3); border-top-color: var(--gold); animation: girar 0.8s linear infinite;
-}
+.auto-giro { --giro-tamanho: 12px; }
 .fonte-dublagem { margin: 14px 2px 0; color: var(--muted); font-size: 11px; }
 .fonte-dublagem a { color: var(--gold); }
 .elenco-cabecalho h2 { margin: 4px 0 0; font-family: var(--display); font-size: 1.55rem; line-height: 1.05; }
 .elenco { display: grid; gap: 10px; }
-.pessoa {
-  display: flex;
-  width: 100%;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  text-align: left;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
-  border-radius: 14px;
-  background: rgba(244, 237, 224, 0.03);
-  border: 1px solid rgba(244, 237, 224, 0.06);
-}
-.pessoa:hover {
-  border-color: rgba(232, 184, 75, 0.46);
-  background: rgba(232, 184, 75, 0.07);
-}
-.pessoa img, .sem-foto {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  object-fit: cover;
-  flex: 0 0 auto;
-  background: var(--ink-2);
-  display: grid;
-  place-items: center;
-}
-.pessoa-info { min-width: 0; flex: 1; }
-.pessoa-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
-.nome { display: block; min-width: 0; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; }
-.pessoa-episodios { flex: 0 0 auto; color: var(--muted); font-family: inherit; font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
-.personagem { display: block; margin-top: 3px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; line-height: 1.3; }
-.dublador { font-weight: 400; color: var(--muted); }
-.dublador > span { color: var(--cream); font-weight: 700; }
-.dublador-link { cursor: pointer; text-decoration: underline; text-decoration-color: rgba(232, 184, 75, 0.5); text-underline-offset: 2px; }
-.dublador-link:hover { color: var(--gold); }
-.dublador-editar {
-  flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px;
-  border-radius: 50%; border: 1px solid rgba(244, 237, 224, 0.12); cursor: pointer;
-}
-.dublador-editar:hover { border-color: var(--gold); }
-.dublador-editar:hover svg { stroke: var(--gold); }
-.dublador-editar svg {
-  width: 15px; height: 15px; fill: none; stroke: var(--muted);
-  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
-}
-.dublador-ver { position: relative; border-color: rgba(232, 184, 75, 0.4); }
-.dublador-ver svg { stroke: var(--gold); }
-.dublador-qtd {
-  position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 3px;
-  border-radius: 999px; background: var(--gold); color: #231803;
-  font-size: 9px; font-weight: 800; line-height: 15px; text-align: center;
-}
-.dublador-mais {
-  display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px;
-  border: 1px solid rgba(232, 184, 75, 0.5); color: var(--gold);
-  font-size: 10.5px; font-weight: 700; cursor: pointer;
-}
-.dublador-mais:hover { background: rgba(232, 184, 75, 0.12); }
-.sem-foto svg {
-  width: 20px; height: 20px; fill: none; stroke: var(--muted);
-  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
-}
 .busca-elenco {
   display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 0 6px 0 14px;
   border: 1px solid rgba(244, 237, 224, 0.12); border-radius: 999px; background: rgba(244, 237, 224, 0.04);
@@ -2545,16 +2411,6 @@ h1 {
 .elenco-aba:hover { background: rgba(244,237,224,0.07); color: var(--cream); }
 .elenco-aba.ativa { color: var(--cream); border-color: rgba(232,184,75,0.42); background: rgba(232,184,75,0.1); }
 .elenco-mais-wrap { display: flex; justify-content: center; margin-top: 18px; }
-.pessoa-seta {
-  width: 17px;
-  height: 17px;
-  flex: 0 0 auto;
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 .vazio { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
 .guia { text-align: center; }
 .guia-selo {
@@ -2658,8 +2514,6 @@ h1 {
   .avaliacao-spoiler-bloqueio { align-items: flex-start; flex-wrap: wrap; }
   .avaliacao-spoiler-mostrar { margin-left: 46px; }
 }
-@keyframes girar { to { transform: rotate(360deg); } }
-
 
 .modal-episodios-backdrop {
   position: fixed;
@@ -2752,22 +2606,9 @@ h1 {
 .modal-episodio-info span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
 .modal-episodio-personagem { max-width: 220px; color: var(--muted); font-size: 11px; text-align: right; }
 .modal-episodios-carregando, .modal-episodios-vazio { color: var(--muted); font-size: 13px; padding: 14px 4px; }
-.pessoa-episodios-botao {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font: inherit;
-  /* "font: inherit" zerava o tamanho definido em .pessoa-episodios */
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-}
-.pessoa-episodios-botao:hover { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 body.modal-aberto { overflow: hidden; }
 
 @media (max-width: 760px) {
-  .barra-flutuante { margin-bottom: -72px; }
   .hero { min-height: auto; padding: 98px 16px 34px; }
   .hero-inner { grid-template-columns: 1fr; gap: 20px; align-items: center; }
   .poster-wrap { width: min(190px, 54vw); margin: 0 auto; }
@@ -2786,25 +2627,10 @@ body.modal-aberto { overflow: hidden; }
   .episodio-capa img, .episodio-capa-vazia { min-height: 170px; }
   .episodio-corpo { padding: 14px 15px 16px; }
   .episodio-acoes { align-items: flex-start; flex-wrap: wrap; }
-  .episodio-visto { margin-left: 0; width: 100%; justify-content: center; text-align: center; }
-  .episodio-visto { display: inline-flex; align-items: center; justify-content: center; }
   .credito-linha { grid-template-columns: 1fr; gap: 7px; }
   .credito-rotulo { padding-top: 0; }
   .elenco { grid-template-columns: 1fr; }
 
-  /* Elenco no celular: nome, personagem e dublador em linhas próprias;
-     episódios viram uma linha pequena embaixo do nome */
-  .pessoa { gap: 10px; padding: 10px 8px 10px 10px; }
-  .pessoa img, .sem-foto { width: 44px; height: 44px; }
-  .pessoa-titulo { flex-direction: column; align-items: flex-start; gap: 2px; }
-  .nome { font-size: 13.5px; }
-  .dublador { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.35; }
-  .dublador-sep { display: none; }
-  .pessoa-episodios, .pessoa-episodios-botao { font-size: 10px; letter-spacing: 0.06em; }
-  .personagem { order: 1; }
-  .dublador-editar { width: 28px; height: 28px; }
-  .dublador-editar svg { width: 13px; height: 13px; }
-  .pessoa-seta { width: 14px; height: 14px; }
   .modal-episodios-backdrop { padding: 12px; place-items: end center; }
   .modal-episodios { max-height: 88vh; border-radius: 18px 18px 0 0; }
   .modal-episodios-cabecalho { padding: 18px 18px 14px; }
@@ -2815,7 +2641,6 @@ body.modal-aberto { overflow: hidden; }
 }
 
 @media (max-width: 500px) {
-  .barra-flutuante { top: 9px; width: calc(100% - 16px); height: 54px;}
   .barra-btn { width: 38px; height: 38px; }
   .hero { padding-top: 86px; }
   .conteudo { width: min(100% - 24px, 1040px); }

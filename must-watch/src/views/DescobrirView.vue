@@ -275,13 +275,6 @@ const timeline = computed(() => dias.value
 .explica { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
 .filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top:24px; }
 .topo .explica { flex-basis: 100%; text-align: center; }
-.chip {
-  padding: 8px 16px; border-radius: 999px; cursor: pointer;
-  border: 1px solid rgba(244, 237, 224, 0.14); background: none; color: var(--muted);
-  font-family: var(--ui); font-size: 12px; font-weight: 700;
-}
-.chip:hover { color: var(--cream); }
-.chip.ativo { border-color: var(--gold); background: var(--gold); color: #231803; }
 
 /* linha do tempo: um traço vertical liga os dias e os streamings de cada dia */
 .dia { position: relative; margin-left: 6px; padding: 26px 0 6px 24px; border-left: 1px solid rgba(232, 184, 75, 0.22); }

@@ -18,7 +18,17 @@
             padding-right: mixins.rem(16);
         }
 
-        //Icones apenas 
+        // Caixa do ícone: <span class="icon"><svg>…</svg></span>
+        // (span e não div: dentro de <button> o HTML só aceita conteúdo inline)
+        .icon{
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            line-height: 0;
+        }
+
+        //Icones apenas
         &.icon-only{
             padding: 0;
             aspect-ratio: 1/1;

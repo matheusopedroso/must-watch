@@ -103,7 +103,7 @@ async function excluir() {
         <button type="button" class="btn-contorno" @click="editando = false">Cancelar</button>
         <button type="submit" class="salvar">Salvar</button>
       </div>
-      <p v-if="erroNome" class="erro">{{ erroNome }}</p>
+      <p v-if="erroNome" class="msg-erro">{{ erroNome }}</p>
     </form>
     <CabecalhoTela v-else :titulo="nome" :subtitulo="subtitulo" />
 
@@ -211,11 +211,6 @@ font-size: 12px;
 padding: 8px 16px;
   border-radius: 999px;
   cursor: pointer;
-}
-.erro {
-font-size: 12px;
-  color: #d98a78;
-margin: 8px 0 0;
 }
 .itens {
   display: flex;

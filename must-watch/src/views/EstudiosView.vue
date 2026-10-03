@@ -114,13 +114,6 @@ const abrir = (e) => router.push({ name: 'estudio', params: { id: e.id } })
 .topo { display: grid; gap: 10px; }
 .topo :deep(.busca-lista) { margin: 0; }
 .filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
-.chip {
-  padding: 8px 16px; border-radius: 999px; cursor: pointer;
-  border: 1px solid rgba(244, 237, 224, 0.14); background: none; color: var(--muted);
-  font-family: var(--ui); font-size: 12px; font-weight: 700;
-}
-.chip:hover { color: var(--cream); }
-.chip.ativo { border-color: var(--gold); background: var(--gold); color: #231803; }
 .atualizar {
   width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
   border: 1px solid rgba(244, 237, 224, 0.14); background: none; color: var(--muted);
@@ -128,7 +121,6 @@ const abrir = (e) => router.push({ name: 'estudio', params: { id: e.id } })
 .atualizar:hover:not(:disabled) { color: var(--gold); border-color: rgba(232, 184, 75, 0.5); }
 .atualizar svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .girando { animation: girar 0.8s linear infinite; }
-@keyframes girar { to { transform: rotate(360deg); } }
 .contagem { margin: 18px 2px 10px; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }
@@ -158,7 +150,6 @@ const abrir = (e) => router.push({ name: 'estudio', params: { id: e.id } })
 .esq-linha.curta { width: 40%; }
 .vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 13px; }
 .mais { display: flex; justify-content: center; margin-top: 24px; }
-@keyframes subir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 560px) {
   .estudios { width: calc(100% - 24px); }
   .logo { width: 44px; height: 44px; font-size: 18px; }

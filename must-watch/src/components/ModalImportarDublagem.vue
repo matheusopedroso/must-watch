@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import FotoPessoa from '@/components/FotoPessoa.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { imagem } from '@/services/tmdb'
@@ -144,7 +145,7 @@ async function importar() {
 <template>
   <ModalBase :aberto="aberto" :camada="260" rotulo="Importar dublagem" @fechar="emit('fechar')">
     <h2 class="titulo-modal">Importar dublagem</h2>
-    <p class="descricao">
+    <p class="descricao-modal">
       Dados de <b>{{ WIKI_NOME }}</b> para <i>{{ midia?.titulo }}</i>. Nada é salvo antes da sua confirmação.
     </p>
 
@@ -192,7 +193,7 @@ async function importar() {
       </div>
 
       <p v-if="processando" class="aviso">Lendo a página e procurando os dubladores no TMDB…</p>
-      <p v-if="erro" class="erro">{{ erro }}</p>
+      <p v-if="erro" class="msg-erro">{{ erro }}</p>
 
       <button class="alternar" type="button" @click="modoColar = !modoColar; erro = ''">
         {{ modoColar ? 'Buscar a página na wiki' : 'Colar o código da página ou uma ficha de dublagem' }}
@@ -229,10 +230,7 @@ async function importar() {
             type="checkbox"
             :disabled="l.situacao === 'sem-ator' || l.situacao === 'igual'"
           />
-          <img v-if="l.ator?.foto" :src="imagem(l.ator.foto, 'm')" alt="" />
-          <div v-else class="sem-foto">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-          </div>
+          <FotoPessoa :foto="l.ator?.foto" :tamanho="40" />
           <div class="previa-info">
             <strong>{{ l.ator?.nome || l.linha.original }}</strong>
             <span>{{ l.linha.personagem }}</span>
@@ -269,16 +267,7 @@ async function importar() {
 </template>
 
 <style scoped>
-.titulo-modal { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 8px 0; text-align: center; }
-.descricao { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; margin: 0 0 16px; }
-.descricao b { color: var(--cream); }
 .linha-busca { display: flex; gap: 8px; }
-.campo {
-  flex: 1; min-width: 0; width: 100%; box-sizing: border-box; background: rgba(244, 237, 224, 0.05);
-  border: 1px solid rgba(244, 237, 224, 0.14); border-radius: 999px;
-  padding: 12px 16px; color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
-}
-.campo:focus { border-color: var(--gold); }
 .area { border-radius: 14px; resize: vertical; font-family: ui-monospace, monospace; font-size: 11.5px; }
 .btn-busca, .btn-principal, .btn-secundario {
   flex: 0 0 auto; border-radius: 999px; padding: 0 18px; min-height: 44px; cursor: pointer;
@@ -297,7 +286,6 @@ button:disabled { opacity: 0.55; cursor: default; }
 .pagina:hover:not(:disabled) { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); }
 svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .aviso { font-size: 12px; color: var(--muted); margin: 12px 4px 0; }
-.erro { font-size: 12px; color: #d98a78; margin: 12px 4px 0; }
 .alternar {
   display: block; width: 100%; margin-top: 14px; padding: 11px; border-radius: 999px;
   border: 1px dashed rgba(232, 184, 75, 0.5); background: none; color: var(--gold);
@@ -307,20 +295,7 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted
 .fonte svg { stroke: var(--gold); width: 14px; height: 14px; }
 .aviso-estudio { margin: 8px 4px 0; line-height: 1.5; }
 .rotulo { display: block; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
-.previa-topo { margin: 16px 2px 8px; color: var(--muted); font-size: 12px; }
-.previa { display: grid; gap: 6px; max-height: min(46vh, 460px); overflow-y: auto; overscroll-behavior: contain; }
-.previa-item {
-  display: grid; grid-template-columns: auto 40px minmax(0, 1fr) auto; align-items: center; gap: 10px;
-  padding: 8px 10px; border-radius: 12px; cursor: pointer;
-  background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
-}
-.previa-item.marcada { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.06); }
 .previa-item.sem-ator, .previa-item.igual { opacity: 0.55; cursor: default; }
-.previa-item input { accent-color: var(--gold); width: 16px; height: 16px; }
-.previa-item img, .sem-foto { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--ink-2); display: grid; place-items: center; }
-.previa-info { min-width: 0; display: grid; gap: 1px; }
-.previa-info strong { font-size: 13px; }
-.previa-info span { color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .previa-info .previa-voz { white-space: normal; line-height: 1.45; }
 .previa-voz b { color: var(--cream); }
 .previa-voz small { color: var(--muted); }
@@ -333,8 +308,14 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted
 .soma .selo { border-color: rgba(232, 184, 75, 0.5); color: var(--gold); }
 .acoes { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 14px; }
 .acoes .btn-principal { margin-top: 0; }
+/* última coluna: selo de situação */
+.previa-item { grid-template-columns: auto 40px minmax(0, 1fr) auto; }
+
 @media (max-width: 520px) {
   .previa-item { grid-template-columns: auto 36px minmax(0, 1fr); }
   .selo { grid-column: 3; justify-self: start; }
 }
+
+/* o campo divide a linha com o botão */
+.campo:not(.area) { flex: 1; min-width: 0; }
 </style>

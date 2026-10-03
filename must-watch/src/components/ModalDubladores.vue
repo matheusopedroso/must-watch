@@ -1,5 +1,6 @@
 <script setup>
 import ModalBase from '@/components/ModalBase.vue'
+import FotoPessoa from '@/components/FotoPessoa.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import { imagem } from '@/services/tmdb'
 import { rotuloTemporadas } from '@/utils/temporadas'
@@ -64,7 +65,7 @@ async function puxarDaWiki(d) {
 <template>
   <ModalBase :aberto="aberto" :camada="255" rotulo="Dubladores" @fechar="emit('fechar')">
     <h2 class="titulo-modal">Dubladores</h2>
-    <p class="descricao">
+    <p class="descricao-modal">
       Vozes de <b>{{ ator?.nome }}</b>
       <template v-if="ator?.personagem"> como {{ ator.personagem }}</template>
       <template v-if="titulo"> em <i>{{ titulo }}</i></template>
@@ -81,10 +82,7 @@ async function puxarDaWiki(d) {
         @keydown.enter.prevent="emit('abrir', d)"
         @keydown.space.prevent="emit('abrir', d)"
       >
-        <img v-if="fotoDe(d)" :src="imagem(fotoDe(d), 'm')" alt="" />
-        <div v-else class="sem-foto">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-        </div>
+        <FotoPessoa :foto="fotoDe(d)" :tamanho="44" />
         <div class="info">
           <span class="nome">
             {{ d.nome }}
@@ -124,9 +122,6 @@ async function puxarDaWiki(d) {
 </template>
 
 <style scoped>
-.titulo-modal { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 8px 0; text-align: center; }
-.descricao { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; margin: 0 0 16px; }
-.descricao b { color: var(--cream); }
 .lista { display: grid; gap: 8px; }
 .item {
   display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border-radius: 14px;
@@ -135,10 +130,6 @@ async function puxarDaWiki(d) {
 }
 .clicavel { cursor: pointer; }
 .clicavel:hover { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); }
-img, .sem-foto {
-  width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: 0 0 auto;
-  background: var(--ink-2); display: grid; place-items: center;
-}
 .info { flex: 1; min-width: 0; }
 .nome { display: block; font-family: var(--ui); font-size: 13px; font-weight: 700; }
 .estudio { display: block; margin-top: 3px; color: var(--muted); font-family: var(--ui); font-size: 11px; }

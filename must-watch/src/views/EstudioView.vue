@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { imagem, tmdb } from '@/services/tmdb'
 import { useUiStore } from '@/stores/ui'
@@ -13,6 +13,12 @@ import { limparNomeEstudio } from '@/services/firebase'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import BuscaLista from '@/components/BuscaLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
+import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
+import CabecalhoPainel from '@/components/CabecalhoPainel.vue'
+import CartaoVoz from '@/components/CartaoVoz.vue'
+import FiltroTipo from '@/components/FiltroTipo.vue'
+import FotoPessoa from '@/components/FotoPessoa.vue'
+import ModalBiografia from '@/components/ModalBiografia.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import ModalTransferirEstudio from '@/components/ModalTransferirEstudio.vue'
@@ -124,20 +130,8 @@ function abrirPerfilDoDublador() {
 const descricaoAberta = ref(false)
 const podeExpandirDescricao = computed(() => (estudo.value?.descricao?.length ?? 0) > 320)
 function abrirDescricao() {
-  if (!estudo.value?.descricao) return
-  descricaoAberta.value = true
-  document.body.style.overflow = 'hidden'
+  if (estudo.value?.descricao) descricaoAberta.value = true
 }
-function fecharDescricao() {
-  descricaoAberta.value = false
-  document.body.style.overflow = ''
-}
-const tratarTecla = (event) => { if (event.key === 'Escape' && descricaoAberta.value) fecharDescricao() }
-window.addEventListener('keydown', tratarTecla)
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', tratarTecla)
-  document.body.style.overflow = ''
-})
 
 const linkSite = computed(() => {
   const site = String(estudo.value?.site || '').trim()
@@ -444,11 +438,7 @@ watch(
 
         <!-- Títulos dublados no estúdio (dubladores no modal) -->
         <section v-if="abaEstudio === 'titulos'" class="painel filmografia-painel">
-          <div class="filmografia-cabecalho">
-            <div>
-              <div class="section-kicker">Títulos dublados</div>
-              <h2>{{ listaTitulos.filtrados.value.length }} {{ listaTitulos.filtrados.value.length === 1 ? 'título' : 'títulos' }}</h2>
-            </div>
+          <CabecalhoPainel rotulo="Títulos dublados" :total="listaTitulos.filtrados.value.length" singular="título" plural="títulos">
             <button
               v-if="ehAdmin && obras.length"
               class="transferir-dublagens"
@@ -459,109 +449,58 @@ watch(
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg>
               Transferir
             </button>
-            <div v-if="filtroTitulosUtil" class="filtros">
-              <button class="chip" :class="{ ativo: tipoTitulos === 'todos' }" type="button" @click="tipoTitulos = 'todos'">Tudo</button>
-              <button class="chip" :class="{ ativo: tipoTitulos === 'filme' }" type="button" @click="tipoTitulos = 'filme'">Filmes</button>
-              <button class="chip" :class="{ ativo: tipoTitulos === 'serie' }" type="button" @click="tipoTitulos = 'serie'">Séries</button>
-            </div>
-          </div>
+            <FiltroTipo v-if="filtroTitulosUtil" v-model="tipoTitulos" />
+          </CabecalhoPainel>
 
           <BuscaLista v-model="listaTitulos.busca.value" placeholder="Buscar por título ou ano" rotulo="Buscar nos títulos" />
 
           <div v-if="listaTitulos.visiveis.value.length" class="lista-vozes">
-            <button
+            <CartaoVoz
               v-for="t in listaTitulos.visiveis.value"
               :key="t.chave"
-              class="card-voz card-titulo"
-              type="button"
               :title="`Ver os dubladores de ${t.titulo}`"
               @click="abrirObra(t)"
-            >
-              <img v-if="t.poster" class="card-titulo-poster" :src="imagem(t.poster, 'm')" :alt="`Pôster de ${t.titulo}`" loading="lazy" />
-              <div v-else class="card-titulo-poster card-titulo-sem-poster" aria-hidden="true"></div>
-              <div class="card-voz-info">
-                <div class="card-voz-topo">
-                  <span class="card-voz-nome">{{ t.titulo }}</span>
-                  <span class="card-voz-qtd">{{ [t.ano, t.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }}</span>
-                </div>
-                <span class="card-voz-resumo">
-                  {{ t.totalDubladores }} {{ t.totalDubladores === 1 ? 'dublador cadastrado' : 'dubladores cadastrados' }}
-                </span>
-              </div>
-              <svg class="card-voz-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-            </button>
+              :nome="t.titulo"
+              :detalhe="[t.ano, t.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ')"
+              :resumo="`${t.totalDubladores} ${t.totalDubladores === 1 ? 'dublador cadastrado' : 'dubladores cadastrados'}`"
+              formato="poster"
+              :poster="t.poster"
+            />
           </div>
           <p v-else class="vazio">
             {{ obras.length ? `Nenhum título encontrado${listaTitulos.busca.value ? ' para essa busca' : ' para este filtro'}.` : 'Nenhum título cadastrado para este estúdio ainda.' }}
           </p>
 
-          <div v-if="listaTitulos.restantes.value > 0" class="carregar-mais-wrap">
-            <button class="btn secondary radius-md medium carregar-mais" type="button" @click="listaTitulos.carregarMais()">
-              Carregar mais ({{ listaTitulos.restantes.value }})
-            </button>
-          </div>
+          <BotaoCarregarMais v-if="listaTitulos.restantes.value > 0" :restantes="listaTitulos.restantes.value" @carregar="listaTitulos.carregarMais()" />
         </section>
 
         <!-- Dubladores que trabalharam no estúdio -->
         <section v-if="abaEstudio === 'dubladores'" class="painel filmografia-painel">
-          <div class="filmografia-cabecalho">
-            <div>
-              <div class="section-kicker">Dubladores</div>
-              <h2>{{ listaDubladores.filtrados.value.length }} {{ listaDubladores.filtrados.value.length === 1 ? 'dublador' : 'dubladores' }}</h2>
-            </div>
-          </div>
+          <CabecalhoPainel rotulo="Dubladores" :total="listaDubladores.filtrados.value.length" singular="dublador" plural="dubladores" />
 
           <BuscaLista v-model="listaDubladores.busca.value" placeholder="Buscar por dublador ou título" rotulo="Buscar nos dubladores" />
 
           <div v-if="listaDubladores.visiveis.value.length" class="lista-vozes">
-            <button
+            <CartaoVoz
               v-for="d in listaDubladores.visiveis.value"
               :key="d.id || d.local"
-              class="card-voz"
-              type="button"
               :title="`Ver os títulos de ${d.nome} no estúdio`"
               @click="dubladorAberto = d"
-            >
-              <img v-if="fotoDe(d)" :src="imagem(fotoDe(d), 'm')" :alt="d.nome" loading="lazy" />
-              <div v-else class="card-voz-sem-foto" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-              </div>
-              <div class="card-voz-info">
-                <div class="card-voz-topo">
-                  <span class="card-voz-nome">{{ d.nome }}</span>
-                  <span class="card-voz-qtd">{{ d.obras.length }} {{ d.obras.length === 1 ? 'título' : 'títulos' }}</span>
-                </div>
-                <span class="card-voz-resumo">{{ resumoTitulos(d) }}</span>
-              </div>
-              <svg class="card-voz-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-            </button>
+              :nome="d.nome"
+              :detalhe="`${d.obras.length} ${d.obras.length === 1 ? 'título' : 'títulos'}`"
+              :resumo="resumoTitulos(d)"
+              :foto="fotoDe(d)"
+            />
           </div>
           <p v-else class="vazio">Nenhum dublador encontrado para essa busca.</p>
 
-          <div v-if="listaDubladores.restantes.value > 0" class="carregar-mais-wrap">
-            <button class="btn secondary radius-md medium carregar-mais" type="button" @click="listaDubladores.carregarMais()">
-              Carregar mais ({{ listaDubladores.restantes.value }})
-            </button>
-          </div>
+          <BotaoCarregarMais v-if="listaDubladores.restantes.value > 0" :restantes="listaDubladores.restantes.value" @carregar="listaDubladores.carregarMais()" />
         </section>
 
         <CreditoDublagem :url="estudo.fonte?.url || ''" />
       </main>
 
-      <div v-if="descricaoAberta" class="modal-biografia" role="presentation" @click.self="fecharDescricao">
-        <section class="modal-biografia-card" role="dialog" aria-modal="true" aria-labelledby="titulo-descricao">
-          <header class="modal-biografia-header">
-            <div>
-              <span class="section-kicker">Sobre o estúdio</span>
-              <h2 id="titulo-descricao">{{ estudo.nome }}</h2>
-            </div>
-            <button class="modal-biografia-fechar" type="button" aria-label="Fechar descrição" title="Fechar" @click="fecharDescricao">×</button>
-          </header>
-          <div class="modal-biografia-conteudo">
-            <p>{{ estudo.descricao }}</p>
-          </div>
-        </section>
-      </div>
+      <ModalBiografia :aberto="descricaoAberta" rotulo="Sobre o estúdio" :titulo="estudo.nome" :texto="estudo.descricao" @fechar="descricaoAberta = false" />
     </template>
 
     <div v-else-if="carregando" class="carregando">
@@ -582,10 +521,7 @@ watch(
     <ModalBase :aberto="Boolean(dubladorAberto)" :camada="250" rotulo="Títulos do dublador" @fechar="dubladorAberto = null">
       <template v-if="dubladorAberto">
         <div class="voz-modal-topo">
-          <img v-if="fotoDe(dubladorAberto)" class="voz-foto" :src="imagem(fotoDe(dubladorAberto), 'm')" :alt="dubladorAberto.nome" />
-          <div v-else class="voz-foto voz-foto-vazia" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-          </div>
+          <FotoPessoa :foto="fotoDe(dubladorAberto)" :alt="dubladorAberto.nome" :tamanho="64" />
           <div>
             <h2 class="voz-modal-nome">{{ dubladorAberto.nome }}</h2>
             <p class="voz-modal-sub">
@@ -643,402 +579,10 @@ watch(
   </div>
 </template>
 
-<style scoped>
-.estudio-page { min-height: 100vh; padding-bottom: 32px; }
-.barra-flutuante {
-  position: sticky;
-top: 16px;
-  z-index: 40;
-  width: min(1180px, calc(100% - 24px));
-  height: 58px;
-margin: 16px auto -72px;
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) 42px;
-  align-items: center;
-gap: 8px;
-padding: 8px;
-  border: 1px solid rgba(244,237,224,0.14);
-border-radius: 16px;
-  background: rgba(20,16,10,0.62);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: 0 18px 40px rgba(0,0,0,0.34), inset 0 1px 0 rgba(244,237,224,0.06);
-}
-.barra-btn {
-  width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 16px;
-  background: rgba(244,237,224,0.05); color: var(--cream); cursor: pointer;
-}
-.barra-btn:hover { background: rgba(244,237,224,0.1); }
-.barra-btn:disabled { opacity: 0.45; cursor: default; }
-.barra-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.barra-titulo { min-width: 0; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hero {
-  position: relative; min-height: 470px; padding: 104px 16px 48px; overflow: hidden; isolation: isolate;
-}
-.hero-backdrop, .hero-overlay { position: absolute; inset: 0; z-index: -2; }
-.hero-backdrop {
-  background-image: var(--backdrop); background-size: cover; background-position: center 22%; filter: blur(1px) saturate(0.86); transform: scale(1.035); opacity: 0.42;
-}
-.hero-overlay {
-  z-index: -1;
-  background: linear-gradient(180deg, rgba(20,16,10,0.66) 0%, rgba(20,16,10,0.56) 28%, var(--ink) 100%), radial-gradient(circle at 50% 15%, rgba(232,184,75,0.16), transparent 42%);
-}
-.hero-inner {
-  width: min(1040px, 100%); margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0,1fr); align-items: end; gap: 32px;
-}
-.poster-wrap { position: relative; }
-.poster {
-  display: block; width: 220px; aspect-ratio: 2 / 3; object-fit: cover; object-position: center top; border-radius: 16px;
-  background: var(--ink-2); box-shadow: 0 28px 70px rgba(0,0,0,0.58), 0 0 0 1px rgba(244,237,224,0.09);
-}
-.poster.vazio { display: grid; place-items: center; color: var(--muted); }
-.hero-info { max-width: 720px; padding-bottom: 4px; }
-.tipo-label {
-  display: inline-flex; padding: 8px 8px; border-radius: 999px; color: var(--teal); border: 1px solid rgba(111,168,160,0.36);
-  background: rgba(20,16,10,0.34); font-size: 12px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
-}
-h1 { font-family: var(--display); font-size: clamp(32px,5vw,64px); line-height: 0.98; margin: 16px 0 16px; }
+<style scoped lang="scss">
+@use '@/assets/paginas/pessoa';
 
-.biografia-hero {
-margin: 0 0 8px; max-width: 68ch; color: rgba(246,239,221,0.82); font-size: 12px; line-height: 1.72;
-  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
-}
-.biografia-ler-mais {
-padding: 0; margin-bottom: 24px; border: 0; background: transparent; color: var(--gold); font: inherit; font-size: 12px; font-weight: 700;
-  letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
-}
-.biografia-ler-mais:hover { color: #f4d88c; text-decoration: underline; text-underline-offset: 3px; }
-.biografia-hero.indisponivel { color: var(--muted); margin-bottom: 16px; }
-.hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; color: rgba(246,239,221,0.78); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-.acoes-pessoa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
-.acao-imdb { margin-top: 0; }
-.acao-editar-dublador, .acao-apoiar-dublador { min-height: 42px; }
-.conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
-.filmografia-painel { animation: subir 0.25s ease both; }
-.filmografia-cabecalho { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 16px; }
-.section-kicker { margin-bottom: 8px; color: var(--muted); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; }
-.filmografia-cabecalho h2 { margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.05; }
-.filtros { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.estudio-page .filmografia-cabecalho { flex-wrap: wrap; }
-.estudio-page .filmografia-cabecalho > div:first-child { margin-right: auto; }
-.lista-filmografia { display: flex; flex-direction: column; gap: 8px; }
-.item-filmografia {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto;
-  align-items: center;
-gap: 16px;
-padding: 8px;
-  border: 1px solid rgba(244,237,224,0.06);
-border-radius: 16px;
-  background: rgba(244,237,224,0.03);
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.15s;
-  animation: subir 0.25s ease both;
-}
-.item-filmografia:hover, .item-filmografia:focus-visible {
-  background: rgba(244,237,224,0.06);
-  border-color: rgba(244,237,224,0.14);
-  transform: translateY(-1px);
-  outline: none;
-}
-.item-poster-wrap { position: relative; width: 64px; height: 96px; flex: 0 0 auto; }
-.item-poster, .sem-poster {
-  width: 64px;
-  height: 96px;
-  flex: 0 0 auto;
-  object-fit: cover;
-border-radius: 8px;
-  background: var(--ink-2);
-  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-}
-.sem-poster { display: grid; place-items: center; color: var(--muted); font-size: 12px; text-align: center; }
-.poster-adulto { filter: blur(8px); }
-.poster.is-falecido{
-  filter: grayscale(100%);
-}
-.item-poster-wrap .adult-eye {
-  position: absolute; z-index: 2; top: 8px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center;
-  border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; background: rgba(10,8,5,0.72); color: var(--cream);
-  opacity: 0; pointer-events: none; cursor: pointer; transition: opacity 160ms ease, transform 160ms ease;
-}
-.item-poster-wrap:hover .adult-eye, .item-poster-wrap .adult-eye:focus-visible { opacity: 1; pointer-events: auto; }
-.item-poster-wrap .adult-eye:hover { transform: scale(1.04); background: rgba(10,8,5,0.9); }
-.item-poster-wrap .adult-eye svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.item-info { min-width: 0; }
-.item-titulo-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-width: 0; }
-.item-info h3 { margin: 0 0 8px; font-family: var(--display); font-size: 16px; line-height: 1.2; min-width: 0; }
-.item-episodios { flex: 0 0 auto; margin-left: auto; color: var(--muted); font-family: inherit; font-size: 12px; line-height: 1; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
-.item-sub { display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--muted); font-family: var(--ui); font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase; }
-.item-nota { color: var(--gold); font-weight: 700; }
-.item-genero { margin: 8px 0 0; color: var(--teal); font-family: var(--ui); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-.item-sinopse { margin: 8px 0 0; color: rgba(246,239,221,0.68); font-family: var(--ui); font-size: 12px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.item-seta { color: var(--muted); font-size: 24px; line-height: 1; padding: 0 4px; }
-
-.modal-biografia {
-  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px;
-  background: rgba(10, 8, 5, 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-}
-.modal-biografia-card {
-  width: min(760px, 100%); max-height: min(78vh, 720px); overflow: hidden; display: flex; flex-direction: column; min-height: 0;
-  border: 1px solid rgba(244,237,224,0.12); border-radius: 16px;
-  background: linear-gradient(180deg, rgba(33,27,19,0.98), rgba(20,16,10,0.98));
-  box-shadow: 0 30px 90px rgba(0,0,0,0.58);
-}
-.modal-biografia-header {
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 24px 16px;
-  border-bottom: 1px solid rgba(244,237,224,0.08);
-}
-.modal-biografia-header .section-kicker { margin-bottom: 8px; }
-.modal-biografia-header h2 { margin: 0; font-family: var(--display); font-size: clamp(24px, 3vw, 32px); line-height: 1; }
-.modal-biografia-fechar {
-  width: 38px; height: 38px; border: 1px solid rgba(244,237,224,0.12); border-radius: 50%;
-  background: rgba(244,237,224,0.05); color: var(--cream); font-size: 24px; line-height: 1; cursor: pointer;
-}
-.modal-biografia-fechar:hover { background: rgba(244,237,224,0.1); }
-.modal-biografia-conteudo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 24px 24px 24px; }
-.modal-biografia-conteudo p { margin: 0; color: rgba(246,239,221,0.84); font-size: 12px; line-height: 1.8; white-space: pre-line; }
-.carregar-mais-wrap { display: flex; justify-content: center; margin-top: 24px; }
-.carregar-mais { min-width: 170px; justify-content: center; }
-.vazio { color: var(--muted); font-size: 12px; margin: 16px 0 0; }
-.estado { width: min(600px, calc(100% - 32px)); margin: 144px auto 0; text-align: center; }
-.carregando { width: min(1040px, calc(100% - 32px)); margin: 120px auto 0; }
-.carregando .linha { height: 15px; border-radius: 8px; margin: 0 auto 8px; background: rgba(244,237,224,0.06); }
-.carregando .linha.destaque { width: min(220px, 45vw); height: min(330px, 56vw); border-radius: 16px; margin-bottom: 32px; }
-.carregando .linha:not(.destaque) { width: min(440px, 70vw); }
-.carregando .linha.curta { width: min(260px, 48vw); }
-@keyframes subir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-.aviso-conteudo-adulto {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: rgba(244, 237, 224, 0.04);
-  color: var(--muted);
-  font-size: 12px;
-}
-.link-conteudo-adulto {
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--gold);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.link-conteudo-adulto:hover { color: var(--cream); }
-
-@media (max-width: 760px) {
-  .item-poster-wrap .adult-eye { opacity: 1; pointer-events: auto; }
-  .barra-flutuante { margin-bottom: -72px; }
-  .hero { min-height: auto; padding: 96px 16px 32px; }
-  .hero-inner { grid-template-columns: 1fr; gap: 16px; align-items: center; }
-  .poster-wrap { width: min(190px, 54vw); margin: 0 auto; }
-  .poster { width: 100%; }
-  .hero-info { text-align: left; }
-  .acoes-pessoa { align-items: stretch; }
-  .acoes-pessoa .btn { justify-content: center; }
-  .filmografia-cabecalho { align-items: flex-start; flex-direction: column; }
-  .filtros { justify-content: flex-start; }
-}
-@media (max-width: 500px) {
-  .barra-flutuante { top: 8px; width: calc(100% - 16px); height: 54px; }
-  .barra-btn { width: 38px; height: 38px; }
-  .hero { padding-top: 88px; }
-  .conteudo { width: min(100% - 24px, 1040px); }
-}
-
-@media (max-width: 560px) {
-  .modal-biografia { padding: 16px; }
-  .modal-biografia-card { width: 100%; max-height: 86vh; border-radius: 16px; }
-  .modal-biografia-header { padding: 16px 16px 16px; }
-  .modal-biografia-conteudo { padding: 16px; }
-  .modal-biografia-conteudo p { font-size: 12px; line-height: 1.72; }
-
-  /* celular: mesmo padrão compacto dos cartões das abas de dublagem (card-voz) —
-     título numa linha só com "…", textos menores e pôster menor */
-  .item-filmografia { grid-template-columns: 44px minmax(0,1fr) auto; gap: 10px; padding: 10px 8px 10px 10px; }
-  .item-poster-wrap { width: 44px; height: 66px; }
-  .item-poster, .sem-poster { width: 44px; height: 66px; }
-  .sem-poster { font-size: 9px; }
-  .item-titulo-linha { gap: 8px; }
-  .item-info h3 {
-    margin: 0 0 3px; font-family: var(--ui); font-size: 13.5px; font-weight: 700;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .item-episodios { font-size: 10px; letter-spacing: 0.06em; }
-  .item-sub { gap: 2px 6px; font-size: 10px; letter-spacing: 0.06em; font-weight: 700; }
-  .item-genero {
-    margin: 3px 0 0; font-size: 10.5px; letter-spacing: 0.04em;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .item-sinopse { display: none; }
-  .item-seta { font-size: 20px; }
-}
-
-.item-episodios-botao {
-padding: 4px 0;
-  border: 0;
-  background: none;
-  font-family: var(--ui);
-  cursor: pointer;
-}
-.item-episodios-botao:hover {
-  color: var(--gold);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.abas-pessoa {
-  position: relative; z-index: 1; /* fica acima do fundo do topo (evita o corte) */
-  display: flex; gap: 8px; margin: 14px 0 18px; padding: 3px 2px;
-  overflow-x: auto; scrollbar-width: none;
-}
-.abas-pessoa::-webkit-scrollbar { display: none; }
-.aba-pessoa {
-  flex: 0 0 auto; min-height: 40px; padding: 8px 16px;
-  border: 1px solid rgba(244,237,224,0.1); border-radius: 999px;
-  background: rgba(244,237,224,0.035); color: var(--muted);
-  font: inherit; font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
-  cursor: pointer; white-space: nowrap;
-}
-.aba-pessoa span { margin-left: 4px; opacity: 0.72; }
-.aba-pessoa:hover { background: rgba(244,237,224,0.07); color: var(--cream); }
-.aba-pessoa.ativa { color: var(--cream); border-color: rgba(232,184,75,0.42); background: rgba(232,184,75,0.1); }
-/* Aba Dubladores: mesmo cartão do elenco na página do título */
-/* minmax(0, 1fr) + min-width: 0: sem isso o item da grade não encolhe abaixo do
-   texto (o resumo não quebra linha) e o cartão empurra a página para fora no celular */
-.lista-vozes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.card-voz {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; padding: 10px;
-  border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
-  font: inherit; color: inherit; text-align: left; cursor: pointer;
-}
-.card-voz:hover, .card-voz:focus-visible { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); outline: none; }
-.card-voz img, .card-voz-sem-foto {
-  width: 48px; height: 48px; flex: 0 0 auto; border-radius: 50%; object-fit: cover;
-  background: var(--ink-2); display: grid; place-items: center;
-}
-.card-voz-sem-foto svg, .card-voz-seta {
-  fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
-}
-.card-voz-sem-foto svg { width: 20px; height: 20px; }
-.card-voz-seta { width: 17px; height: 17px; flex: 0 0 auto; }
-.card-voz-info { flex: 1; min-width: 0; }
-.card-voz-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
-.card-voz-nome { min-width: 0; max-width: 100%; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card-voz-qtd { flex: 0 0 auto; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
-.card-voz-resumo {
-  display: block; margin-top: 3px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; line-height: 1.3;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-@media (max-width: 760px) {
-  .card-voz { gap: 10px; padding: 10px 8px 10px 10px; }
-  .card-voz img, .card-voz-sem-foto { width: 44px; height: 44px; }
-  /* em coluna, "stretch" limita o nome à largura do cartão: assim ele corta em "…"
-     em vez de crescer com o texto e empurrar a tela */
-  .card-voz-topo { flex-direction: column; align-items: stretch; gap: 2px; }
-  .card-voz-nome { font-size: 13.5px; }
-  .card-voz-qtd { font-size: 10px; letter-spacing: 0.06em; }
-  .card-voz-seta { width: 14px; height: 14px; }
-}
-.voz-resumo {
-  margin: 4px 0 0; color: var(--muted); font-size: 12px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.voz-modal-topo { display: flex; align-items: center; gap: 14px; margin: 4px 36px 18px 0; }
-.voz-modal-nome { margin: 0; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; }
-.voz-modal-sub { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
-.voz-modal-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-height: min(55vh, 520px); overflow-y: auto; overscroll-behavior: contain; }
-.voz-modal-item {
-  display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 12px;
-  width: 100%; padding: 8px; border-radius: 12px; font: inherit; color: inherit; text-align: left; cursor: pointer;
-  background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
-}
-.voz-modal-item:hover { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); }
-.voz-modal-item img, .voz-modal-sem-poster { width: 46px; aspect-ratio: 2 / 3; border-radius: 6px; object-fit: cover; background: var(--ink-2); }
-.voz-modal-info { min-width: 0; display: grid; gap: 2px; }
-.voz-modal-info strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.voz-modal-info span { color: var(--muted); font-size: 11.5px; }
-.voz-modal-info .voz-modal-extra { color: var(--gold); }
-.voz-modal-info .voz-modal-obs { color: var(--muted); font-style: italic; }
-.voz-modal-seta { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.voz-modal-perfil { width: 100%; justify-content: center; margin-top: 14px; }
-.voz-foto {
-  width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
-  background: var(--ink-2); display: grid; place-items: center;
-}
-.voz-foto-vazia svg {
-  width: 26px; height: 26px; fill: none; stroke: var(--muted);
-  stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
-}
-.voz-extra { margin-left: 6px; color: var(--muted); }
-/* Títulos dublados */
-.card-titulo .card-titulo-poster, .titulo-modal-poster {
-  width: 42px; height: auto; aspect-ratio: 2 / 3; border-radius: 6px; object-fit: cover; flex: 0 0 auto; background: var(--ink-2);
-}
-.titulo-modal-poster { width: 56px; }
-.voz-modal-item .titulo-modal-ator {
-  width: 46px; height: 46px; aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: var(--ink-2); display: grid; place-items: center;
-}
-.voz-modal-item .titulo-modal-ator svg { width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.voz-modal-item:disabled { cursor: default; }
-.voz-modal-item:disabled:hover { border-color: rgba(244, 237, 224, 0.08); background: rgba(244, 237, 224, 0.03); }
-.dublagem-voz { color: var(--muted); }
-.dublagem-ator {
-  color: var(--cream); font-weight: 700; cursor: pointer;
-  text-decoration: underline; text-decoration-color: rgba(232, 184, 75, 0.5); text-underline-offset: 2px;
-}
-.dublagem-ator:hover { color: var(--gold); }
-.desativada-label {
-  padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(217, 138, 120, 0.5);
-  color: #d98a78; font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
-}
-.sincronizar-discreto.ativo { border-color: rgba(217, 138, 120, 0.6); }
-.sincronizar-discreto.ativo .icone-sincronizar { stroke: #d98a78; }
-.id-admin {
-  margin-left: 8px; vertical-align: middle; color: var(--muted);
-  font-family: var(--ui); font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
-}
-.sincronizar-discreto {
-  display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: 4px; padding: 0;
-  vertical-align: middle; border: 1px solid rgba(244, 237, 224, 0.12); border-radius: 50%;
-  background: none; color: var(--muted); cursor: pointer; opacity: 0.7;
-}
-.sincronizar-discreto:hover:not(:disabled) { opacity: 1; color: var(--gold); border-color: rgba(232, 184, 75, 0.5); }
-.sincronizar-discreto:disabled { cursor: default; opacity: 1; color: var(--gold); }
-.sincronizar-discreto .icone-sincronizar { width: 11px; height: 11px; }
-.icone-sincronizar {
-  width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2;
-  stroke-linecap: round; stroke-linejoin: round;
-}
-.icone-sincronizar.girando { animation: girar-sinc 0.8s linear infinite; }
-@keyframes girar-sinc { to { transform: rotate(360deg); } }
-.transferir-dublagens {
-  display: inline-flex; align-items: center; gap: 6px; align-self: end; padding: 6px 12px;
-  border: 1px solid rgba(244, 237, 224, 0.14); border-radius: 999px; background: none;
-  color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; cursor: pointer;
-}
-.transferir-dublagens:hover { color: var(--gold); border-color: rgba(232, 184, 75, 0.5); }
-.transferir-dublagens svg {
-  width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
-}
-.etiquetas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.situacao-label {
-  display: inline-flex; padding: 5px 9px; border-radius: 999px; background: rgba(20, 16, 10, 0.34);
-  font-size: 10px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
-}
-.star-label {
-  padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(232, 184, 75, 0.5); background: rgba(232, 184, 75, 0.1);
-  color: var(--gold); font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
-}
-.situacao-label.ativo { color: var(--gold); border: 1px solid rgba(232, 184, 75, 0.36); }
-.situacao-label.falecido { color: var(--muted); border: 1px solid rgba(244, 237, 224, 0.2); }
-.situacao-label.aposentado { color: var(--teal); border: 1px solid rgba(111, 168, 160, 0.36); }
+/* só do Estúdio */
 
 .estudio-page .sincronizar-discreto { margin-left: 6px; }
 .estudio-page .sincronizar-discreto.ativo { border-color: rgba(217,138,120,.6); color: #d98a78; }
@@ -1059,7 +603,6 @@ padding: 4px 0;
 .estudio-page .poster-estudio img { width: 82%; height: 82%; object-fit: contain; }
 .estudio-page .poster-estudio.is-encerrado img { filter: grayscale(100%); }
 .estudio-page .hero-backdrop { background-size: contain; background-repeat: no-repeat; opacity: 0.18; filter: blur(18px); }
-.card-titulo-sem-poster { display: block; }
 .estudio-page .poster-estudio svg {
   width: 76px;
   height: 76px;
@@ -1069,22 +612,4 @@ padding: 4px 0;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.estudio-page .estudio-descricao {
-  margin: 0 0 16px;
-  max-width: 68ch;
-  color: rgba(246,239,221,0.78);
-  font-size: 12px;
-  line-height: 1.7;
-}
-.estudio-page .estudio-meta-destaque {
-  color: var(--cream);
-  font-weight: 700;
-}
-.estudio-page .item-estudio-extra {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 11px;
-}
-.estudio-page .estudio-status { color: var(--teal); }
-.estudio-page .estudio-status.encerrado { color: #d98a78; }
 </style>

@@ -4,6 +4,7 @@
  * ou o estúdio de um dublador já cadastrado. Vai para a fila do admin (Painel → Sugestões).
  */
 import { computed, ref, watch } from 'vue'
+import FotoPessoa from '@/components/FotoPessoa.vue'
 import { watchDebounced } from '@vueuse/core'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
@@ -105,7 +106,7 @@ async function enviar() {
 <template>
   <ModalBase :aberto="aberto" :camada="300" rotulo="Sugerir dublagem" @fechar="emit('fechar')">
     <h2 class="titulo">Sugerir dublagem</h2>
-    <p class="descricao">
+    <p class="descricao-modal">
       <b>{{ ator?.nome }}</b><template v-if="ator?.personagem"> como {{ ator.personagem }}</template>
       em <i>{{ midia?.titulo }}</i>. A sugestão é revisada antes de aparecer.
     </p>
@@ -118,8 +119,7 @@ async function enviar() {
     <!-- Dublador: busca uma pessoa (TMDB ou cadastro local) ou usa o nome digitado -->
     <template v-if="tipo === 'dublador'">
       <div v-if="escolhido" class="escolhido">
-        <img v-if="fotoDe(escolhido)" :src="imagem(fotoDe(escolhido), 'm')" alt="" />
-        <div v-else class="sem-foto" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg></div>
+        <FotoPessoa :foto="fotoDe(escolhido)" :tamanho="34" />
         <strong>{{ escolhido.nome }}</strong>
         <button class="trocar" type="button" @click="escolhido = null">Trocar</button>
       </div>
@@ -137,8 +137,7 @@ async function enviar() {
         />
         <div v-if="resultados.length || texto.trim().length >= 3" class="resultados">
           <button v-for="p in resultados" :key="idDaPessoa(p) || p.nome" class="resultado" type="button" :disabled="jaCadastrado(p)" @click="escolher(p)">
-            <img v-if="fotoDe(p)" :src="imagem(fotoDe(p), 'm')" alt="" loading="lazy" />
-            <div v-else class="sem-foto" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg></div>
+            <FotoPessoa :foto="fotoDe(p)" :tamanho="34" />
             <span>{{ p.nome }}<small v-if="jaCadastrado(p)"> · já cadastrado</small></span>
           </button>
           <p v-if="buscando" class="dica">Buscando…</p>
@@ -161,8 +160,7 @@ async function enviar() {
           type="button"
           @click="atualEscolhido = i"
         >
-          <img v-if="fotoDe(d)" :src="imagem(fotoDe(d), 'm')" alt="" />
-          <div v-else class="sem-foto" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg></div>
+          <FotoPessoa :foto="fotoDe(d)" :tamanho="34" />
           <span>{{ d.nome }}<small> · {{ d.estudio || 'sem estúdio' }}</small></span>
         </button>
       </div>
@@ -174,7 +172,7 @@ async function enviar() {
     <label class="rotulo" for="obs-sugestao">Observação <small>(opcional: fonte, temporada…)</small></label>
     <textarea id="obs-sugestao" v-model="observacao" class="campo area" rows="2" maxlength="500"></textarea>
 
-    <p v-if="erro" class="erro">{{ erro }}</p>
+    <p v-if="erro" class="msg-erro">{{ erro }}</p>
 
     <div class="acoes">
       <button class="btn gray small" type="button" :disabled="enviando" @click="emit('fechar')">Cancelar</button>
@@ -187,22 +185,9 @@ async function enviar() {
 
 <style scoped>
 .titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 24px; line-height: 1.1; text-align: center; }
-.descricao { margin: 0 0 16px; color: var(--muted); font-size: 12px; text-align: center; line-height: 1.5; }
-.descricao b { color: var(--cream); }
 .tipos { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; }
-.chip {
-  padding: 7px 16px; border-radius: 999px; cursor: pointer; border: 1px solid rgba(244, 237, 224, 0.14);
-  background: none; color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 700;
-}
-.chip.ativo { border-color: var(--gold); background: var(--gold); color: #231803; }
 .rotulo { display: block; margin: 14px 0 6px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .rotulo small { text-transform: none; letter-spacing: 0; }
-.campo {
-  width: 100%; box-sizing: border-box; min-height: 42px; padding: 11px 14px; border: 1px solid rgba(244, 237, 224, 0.14);
-  border-radius: 12px; background: rgba(244, 237, 224, 0.05); color: var(--cream); font: inherit; outline: none;
-}
-.campo:focus { border-color: var(--gold); }
-.campo.area { resize: vertical; min-height: 64px; }
 .resultados { display: grid; gap: 4px; margin-top: 6px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; }
 .resultado, .escolhido {
   display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border-radius: 12px;
@@ -216,9 +201,6 @@ async function enviar() {
 .escolhido { cursor: default; border-color: rgba(232, 184, 75, 0.46); }
 .escolhido strong { flex: 1; }
 .trocar { border: none; background: none; color: var(--gold); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-img, .sem-foto { width: 34px; height: 34px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; background: var(--ink-2); display: grid; place-items: center; }
-.sem-foto svg { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .dica { margin: 4px; color: var(--muted); font-size: 12px; }
-.erro { font-size: 12px; color: #d98a78; margin: 12px 4px 0; }
 .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 </style>

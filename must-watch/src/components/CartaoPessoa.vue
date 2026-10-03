@@ -8,6 +8,7 @@
  * O slot "extra" fica ao lado do nome (ex.: "73 episódios" nas séries).
  */
 import { imagem } from '@/services/tmdb'
+import FotoPessoa from '@/components/FotoPessoa.vue'
 
 const props = defineProps({
   pessoa: { type: Object, required: true },       // { id, nome, personagem, foto }
@@ -24,10 +25,7 @@ const tituloVer = () => (props.dubladores.length === 1
 
 <template>
   <button class="pessoa" type="button" @click="emit('abrir', pessoa)">
-    <img v-if="pessoa.foto" :src="imagem(pessoa.foto, 'm')" :alt="pessoa.nome" loading="lazy" />
-    <div v-else class="sem-foto" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-    </div>
+    <FotoPessoa :foto="pessoa.foto" :alt="pessoa.nome" />
 
     <div class="pessoa-info">
       <div class="pessoa-titulo">
@@ -83,17 +81,13 @@ const tituloVer = () => (props.dubladores.length === 1
 
 <style scoped>
 .pessoa {
+  --foto-tamanho: 48px;
   display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px;
   border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
   font: inherit; color: inherit; text-align: left; cursor: pointer;
 }
 .pessoa:hover, .pessoa:focus-visible { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); outline: none; }
-.pessoa img, .sem-foto {
-  width: 48px; height: 48px; flex: 0 0 auto; border-radius: 50%; object-fit: cover;
-  background: var(--ink-2); display: grid; place-items: center;
-}
 svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.sem-foto svg { width: 20px; height: 20px; }
 .pessoa-info { min-width: 0; flex: 1; }
 .pessoa-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
 .nome { display: block; min-width: 0; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; }
@@ -130,7 +124,7 @@ svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round
 
 @media (max-width: 760px) {
   .pessoa { gap: 10px; padding: 10px 8px 10px 10px; }
-  .pessoa img, .sem-foto { width: 44px; height: 44px; }
+  .pessoa { --foto-tamanho: 44px; }
   .pessoa-titulo { flex-direction: column; align-items: flex-start; gap: 2px; }
   .nome { font-size: 13.5px; }
   .pessoa-titulo :slotted(.pessoa-extra) { font-size: 10px; letter-spacing: 0.06em; }

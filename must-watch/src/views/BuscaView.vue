@@ -473,9 +473,6 @@ onBeforeUnmount(() => {
 .campo::-webkit-search-cancel-button {
   display: none;
 }
-.campo:focus {
-  border-color: var(--gold);
-}
 .limpar {
   position: absolute;
   right: 8px;
@@ -510,9 +507,6 @@ onBeforeUnmount(() => {
 .atalho-texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .atalho-texto strong { font-family: var(--ui); font-size: 14px; }
 .atalho-texto small { color: var(--muted); font-size: 12px; }
-.chip {
-  white-space: nowrap;
-}
 .secao {
   font-size: 10.5px;
   letter-spacing: 0.2em;
