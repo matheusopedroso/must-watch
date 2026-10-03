@@ -146,6 +146,21 @@ service cloud.firestore {
     }
 
     // Estúdios de dublagem (lista compartilhada do seletor).
+    // Pedidos de remoção/correção (foto, dados) abertos na página de uma pessoa.
+    // Qualquer sessão cria (inclusive anônima), sempre pendente; só o admin lê e resolve.
+    match /remocoes/{pedidoId} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['tipo', 'status', 'pessoa', 'motivo', 'contato', 'uid', 'criadoEm'])
+        && request.resource.data.tipo in ['foto', 'dados', 'outro']
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.pessoa is map && request.resource.data.pessoa.id is string
+        && request.resource.data.motivo is string
+        && request.resource.data.motivo.size() > 0 && request.resource.data.motivo.size() <= 2000
+        && request.resource.data.contato is string && request.resource.data.contato.size() <= 200;
+      allow read, update, delete: if isAdmin();
+    }
+
     // Sugestões de dublador/estúdio enviadas pelos usuários com acesso ao beta.
     // Cada um cria só as próprias (sempre pendentes) e lê só as próprias; o admin lê e resolve.
     match /sugestoes/{sugestaoId} {

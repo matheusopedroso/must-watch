@@ -96,3 +96,10 @@ export {
 } from './firebase/sugestoes.js'
 
 export { enviarFotoPessoaFirebase } from './firebase/imagens.js'
+
+export {
+  TIPOS_REMOCAO,
+  criarPedidoRemocaoFirebase,
+  listarPedidosRemocaoFirebase,
+  resolverPedidoRemocaoFirebase,
+} from './firebase/remocoes.js'

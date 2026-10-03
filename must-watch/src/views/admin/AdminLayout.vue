@@ -23,6 +23,7 @@ const ABAS = [
   { nome: 'completar-dubladores', rotulo: 'Dubladores' },
   { nome: 'auditoria', rotulo: 'Auditoria' },
   { nome: 'sugestoes', rotulo: 'Sugestões' },
+  { nome: 'remocoes', rotulo: 'Remoções' },
   { nome: 'convites', rotulo: 'Convites' },
 ]
 </script>

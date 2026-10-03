@@ -46,6 +46,7 @@ const router = createRouter({
         { path: 'dublagens', name: 'importacao-lote', meta: { title: 'Importar dublagens — Must Watch', subtitulo: 'importar dublagens em lote' }, component: () => import('@/views/admin/ImportacaoLoteView.vue') },
         { path: 'dubladores', name: 'completar-dubladores', meta: { title: 'Completar dubladores — Must Watch', subtitulo: 'completar dados pela wiki' }, component: () => import('@/views/admin/CompletarDubladoresView.vue') },
         { path: 'auditoria', name: 'auditoria', meta: { title: 'Auditoria — Must Watch', subtitulo: 'o que a automação não importou' }, component: () => import('@/views/admin/AuditoriaView.vue') },
+        { path: 'remocoes', name: 'remocoes', meta: { title: 'Remoções — Must Watch', subtitulo: 'pedidos de remoção' }, component: () => import('@/views/admin/RemocoesView.vue') },
         { path: 'sugestoes', name: 'sugestoes', meta: { title: 'Sugestões — Must Watch', subtitulo: 'sugestões dos usuários' }, component: () => import('@/views/admin/SugestoesView.vue') },
         { path: 'convites', name: 'convites', meta: { title: 'Convites — Must Watch', subtitulo: 'acesso ao beta fechado' }, component: () => import('@/views/admin/ConvitesView.vue') },
       ],

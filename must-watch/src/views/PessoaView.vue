@@ -1,5 +1,6 @@
 <script setup>
 import { origemFoto } from '@/utils/origemFoto'
+import ModalSolicitarRemocao from '@/components/ModalSolicitarRemocao.vue'
 import { descricaoDublador } from '@/utils/gerarDescricao'
 import { seoPessoa } from '@/utils/seo'
 import { computed, ref, watch } from 'vue'
@@ -50,6 +51,12 @@ const pessoasStore = usePessoasStore()
 const dublagens = ref([])          // obras em que esta pessoa DUBLOU alguém
 // legenda com a origem da foto exibida (TMDB, Dublagem Wiki ou o site do link)
 const creditoFoto = computed(() => origemFoto(pessoa.value?.foto))
+// pedido de remoção/correção (qualquer visitante)
+const pedindoRemocao = ref(false)
+function aoEnviarRemocao() {
+  pedindoRemocao.value = false
+  ui.avisar('Pedido enviado ✓ Será analisado em breve.')
+}
 // biografia montada com os trabalhos cadastrados (botão "Gerar" no modal; só admin abre)
 const biografiaGerada = computed(() => descricaoDublador(pessoa.value?.nome, dublagens.value))
 const perfilDublador = ref(null)
@@ -600,6 +607,7 @@ async function abrirEpisodios(obra) {
             <p v-if="creditoFoto" class="credito-foto">
               Foto: <a :href="creditoFoto.url" target="_blank" rel="noopener">{{ creditoFoto.nome }}</a>
             </p>
+            <button class="pedir-remocao" type="button" @click="pedindoRemocao = true">Solicitar remoção ou correção</button>
           </div>
 
           <div class="hero-info">
@@ -868,6 +876,13 @@ async function abrirEpisodios(obra) {
       <div class="esqueleto linha curta"></div>
       <div class="esqueleto linha"></div>
     </div>
+    <ModalSolicitarRemocao
+      :aberto="pedindoRemocao"
+      :pessoa="pessoa ? { id, nome: pessoa.nome } : null"
+      @enviado="aoEnviarRemocao"
+      @fechar="pedindoRemocao = false"
+    />
+
     <ModalComplementoPessoa
       :aberto="completando"
       :pessoa-tmdb="pessoaBase"
@@ -997,4 +1012,9 @@ async function abrirEpisodios(obra) {
 }
 .credito-foto a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .credito-foto a:hover { color: var(--gold); }
+.pedir-remocao {
+  display: block; margin: 4px auto 0; padding: 2px 4px; border: none; background: none; cursor: pointer;
+  color: var(--muted); font-family: var(--ui); font-size: 10.5px; text-decoration: underline; text-underline-offset: 2px; opacity: 0.75;
+}
+.pedir-remocao:hover { color: var(--gold); opacity: 1; }
 </style>
