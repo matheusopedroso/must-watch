@@ -25,6 +25,7 @@ const ICONES = {
   visto: ['m5 12.5 4.5 4.5L19 7.5'],
   assistir: ['M8 5v14l11-7Z'],
   remover: ['M6 6l12 12', 'M18 6 6 18'],
+  'nao-dublador': ['M10 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z', 'M3 21a7 7 0 0 1 11-5.7', 'm16 16 5 5', 'm21 16-5 5'],
 }
 
 function escolher(opcao) {

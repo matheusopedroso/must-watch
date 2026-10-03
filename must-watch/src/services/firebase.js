@@ -48,6 +48,7 @@ export {
   paginasJaImportadasFirebase,
   apagarDublagemObraFirebase,
   excluirDubladorFirebase,
+  desligarDubladorDoTmdbFirebase,
 } from './firebase/dublagens.js'
 export {
   slugEstudio,

@@ -45,5 +45,16 @@ export const useDubladoresStore = defineStore('dubladores', () => {
     itens.value = itens.value.map((d) => (d.id === String(id) ? { ...d, ...dados } : d))
   }
 
-  return { itens, ordenados, carregar, excluir, atualizar }
+  // "Não é dublador": o ator sai da lista; os títulos dele passam para a pessoa do app
+  // com o mesmo nome (se ela já estava na lista, a contagem atualiza no próximo "atualizar")
+  function trocarPorPessoaDoApp(atorId, destinoId, nome) {
+    const ator = itens.value.find((d) => d.id === String(atorId))
+    const resto = itens.value.filter((d) => d.id !== String(atorId))
+    const jaExiste = resto.some((d) => d.id === destinoId)
+    itens.value = ator && destinoId && !jaExiste
+      ? [...resto, { ...ator, id: destinoId, nome, foto: null }]
+      : resto
+  }
+
+  return { itens, ordenados, carregar, excluir, atualizar, trocarPorPessoaDoApp }
 })

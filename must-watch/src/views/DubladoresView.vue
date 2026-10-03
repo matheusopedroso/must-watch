@@ -13,6 +13,7 @@ import { usePessoasStore } from '@/stores/pessoas'
 import { useUiStore } from '@/stores/ui'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useSincronizarPessoa } from '@/composables/useSincronizarPessoa'
+import { useNaoDublador } from '@/composables/useNaoDublador'
 import { ehIdLocal } from '@/utils/pessoaLocal'
 import BotaoAtualizar from '@/components/BotaoAtualizar.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
@@ -88,6 +89,12 @@ const opcoesMenu = computed(() => {
       descricao: ehIdLocal(d.id) ? 'Sem página no TMDB para sincronizar' : 'Busca nome e foto no TMDB e atualiza as dublagens',
       desativado: ehIdLocal(d.id),
     },
+    !ehIdLocal(d.id) && {
+      id: 'nao-dublador',
+      icone: 'nao-dublador',
+      rotulo: 'Não é dublador',
+      descricao: 'Ator ligado por engano: as dublagens vão para uma pessoa do app com o mesmo nome',
+    },
     {
       id: 'excluir',
       icone: 'excluir',
@@ -95,16 +102,18 @@ const opcoesMenu = computed(() => {
       descricao: `Sai de ${detalhe(d)}; não dá para desfazer`,
       perigo: true,
     },
-  ]
+  ].filter(Boolean)
 })
 function escolher(acao) {
   const d = dubladorMenu.value
   if (acao === 'sincronizar') sincronizarDublador(d)
+  else if (acao === 'nao-dublador') marcarNaoDublador({ id: d.id, nome: nomeDe(d) }, d.obras)
   else if (acao === 'excluir') excluir(d)
 }
 
 /* Admin: sincronizar com o TMDB (mesmo da página da pessoa) */
 const { sincronizando, sincronizar } = useSincronizarPessoa()
+const { marcando, marcarNaoDublador } = useNaoDublador()
 async function sincronizarDublador(d) {
   const resultado = await sincronizar(d.id)
   if (resultado?.pessoa) {
@@ -186,12 +195,12 @@ async function excluir(d) {
           v-if="ehAdmin"
           class="mais"
           type="button"
-          :disabled="excluindo === d.id || sincronizando === d.id"
+          :disabled="excluindo === d.id || sincronizando === d.id || marcando === d.id"
           :title="`Opções de ${nomeDe(d)}`"
           :aria-label="`Opções de ${nomeDe(d)}`"
           @click="dubladorMenu = d"
         >
-          <span v-if="excluindo === d.id || sincronizando === d.id" class="giro" aria-hidden="true"></span>
+          <span v-if="excluindo === d.id || sincronizando === d.id || marcando === d.id" class="giro" aria-hidden="true"></span>
           <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg>
         </button>
       </div>

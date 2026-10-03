@@ -639,6 +639,28 @@ export async function apagarDublagemObraFirebase(chave) {
 }
 
 /*
+ * "Não é dublador" (admin): a importação ligou o nome de um dublador a um ator do TMDB
+ * homônimo. Todas as dublagens desse ator passam para uma pessoa do app (sem TMDB) com o
+ * mesmo nome — o dublador de verdade — e o índice dele como dublador é apagado.
+ * Quem chama também deve desativar a pessoa, para a importação não ligar de novo.
+ * Devolve { transferidas, atores, obras, destinoId } ou null.
+ */
+export async function desligarDubladorDoTmdbFirebase(pessoaId, nome) {
+  const origem = String(Number(pessoaId))
+  const nomeLimpo = String(nome || '').trim()
+  if (!firebaseConfigurado || !/^\d+$/.test(origem) || origem === '0' || !nomeLimpo) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { doc, getDoc } = contexto.firestore
+  const snap = await getDoc(doc(contexto.db, 'dubladores', origem))
+  const chaves = Object.keys(snap.exists() ? snap.data()?.obras || {} : {})
+  const destino = { nome: nomeLimpo, local: idLocalDe(nomeLimpo) }
+  const r = chaves.length ? await transferirDublagensFirebase(origem, destino, chaves) : { transferidas: 0, atores: [], obras: [] }
+  await limparOrfaos(contexto, new Set([origem]))
+  return { ...r, destinoId: destino.local }
+}
+
+/*
  * Exclui um dublador de todas as obras (ex.: pessoa inventada pela importação).
  * Lê o índice dele, tira-o das listas de cada obra e apaga o índice.
  * Devolve { obras } ou null.

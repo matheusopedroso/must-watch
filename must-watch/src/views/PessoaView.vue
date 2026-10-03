@@ -26,6 +26,7 @@ import { ehIdLocal, idDaPessoa } from '@/utils/pessoaLocal'
 import { rotuloTemporadas } from '@/utils/temporadas'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useSincronizarPessoa } from '@/composables/useSincronizarPessoa'
+import { useNaoDublador } from '@/composables/useNaoDublador'
 
 // Página de pessoa do TMDB. A mesma tela serve /ator/:id e /diretor/:id;
 // o papel muda o rótulo, a aba que abre primeiro e a ordem das abas.
@@ -69,6 +70,18 @@ async function alternarDesativada() {
     alternandoDesativada.value = false
   }
 }
+/* Admin: "não é dublador" — ver useNaoDublador. Aqui só limpa as abas de dublagem */
+const { marcando: marcandoNaoDublador, marcarNaoDublador } = useNaoDublador()
+async function naoEDublador() {
+  if (!pessoa.value) return
+  const titulos = new Set(dublagens.value.map((d) => d.chave)).size
+  const resultado = await marcarNaoDublador({ id: id.value, nome: pessoa.value.nome }, titulos)
+  if (resultado) {
+    dublagens.value = []
+    perfilDublador.value = null
+  }
+}
+
 /* Admin: excluir o dublador de todas as dublagens (ex.: pessoa inventada pela importação) */
 const excluindoDublador = ref(false)
 async function excluirDublador() {
@@ -583,6 +596,19 @@ async function abrirEpisodios(obra) {
               >
                 <svg class="icone-sincronizar" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" /><path d="m5.6 5.6 12.8 12.8" />
+                </svg>
+              </button>
+              <button
+                v-if="ehAdmin && !semTmdb && dublagens.length"
+                class="sincronizar-discreto excluir-discreto"
+                type="button"
+                :disabled="Boolean(marcandoNaoDublador)"
+                title="Não é dublador (ator ligado por engano pela importação): as dublagens vão para uma pessoa do app com o mesmo nome"
+                aria-label="Não é dublador"
+                @click="naoEDublador"
+              >
+                <svg class="icone-sincronizar" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M10 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" /><path d="M3 21a7 7 0 0 1 11-5.7" /><path d="m16 16 5 5" /><path d="m21 16-5 5" />
                 </svg>
               </button>
               <button

@@ -12,6 +12,7 @@ import {
   sincronizarPessoaFirebase,
   apagarDublagemObraFirebase,
   excluirDubladorFirebase,
+  desligarDubladorDoTmdbFirebase,
   transferirDublagensFirebase, limparNomeEstudio } from '@/services/firebase'
 
 /*
@@ -258,23 +259,27 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
+  // depois de mover dublagens entre pessoas: esquece o que estava em cache das duas e das obras
+  function esquecerTransferencia(origemId, destinoCacheId, r) {
+    for (const id of [origemId, destinoCacheId]) {
+      if (id !== null && id !== undefined && id !== '') {
+        delete porDublador[id]
+        delete perfilPorDublador[id]
+      }
+    }
+    for (const atorId of r.atores) delete porAtor[atorId]
+    if (r.obras.length) {
+      const novos = { ...atualizados.value }
+      for (const chave of r.obras) delete novos[chave]
+      atualizados.value = novos
+    }
+  }
+
   /* Transfere dublagens de uma pessoa para outra (ex.: homônimo errado da importação) */
   async function transferirDublagens(origemId, destino, chavesIndice) {
     try {
       const r = await transferirDublagensFirebase(origemId, destino, chavesIndice)
-      const destinoCacheId = destino?.id ? Number(destino.id) : (destino?.local || idLocalDe(destino?.nome || ''))
-      for (const id of [origemId, destinoCacheId]) {
-        if (id !== null && id !== undefined && id !== '') {
-          delete porDublador[id]
-          delete perfilPorDublador[id]
-        }
-      }
-      for (const atorId of r.atores) delete porAtor[atorId]
-      if (r.obras.length) {
-        const novos = { ...atualizados.value }
-        for (const chave of r.obras) delete novos[chave]
-        atualizados.value = novos
-      }
+      esquecerTransferencia(origemId, destino?.id ? Number(destino.id) : (destino?.local || idLocalDe(destino?.nome || '')), r)
       return { ok: true, ...r }
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível transferir as dublagens:', erro)
@@ -282,8 +287,25 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
+  /*
+   * "Não é dublador": as dublagens do ator do TMDB passam para a pessoa do app com o mesmo
+   * nome (o dublador de verdade). Desativar a pessoa fica a cargo de quem chama.
+   */
+  async function desligarDoTmdb(pessoaId, nome) {
+    try {
+      const r = await desligarDubladorDoTmdbFirebase(pessoaId, nome)
+      if (!r) return null
+      esquecerTransferencia(Number(pessoaId), r.destinoId, r)
+      return r
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível desligar o dublador do TMDB:', erro)
+      return null
+    }
+  }
+
   return {
     transferirDublagens,
+    desligarDoTmdb,
     sincronizarPessoa,
     dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, dubladoresDe, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
