@@ -73,11 +73,13 @@ onBeforeUnmount(() => window.removeEventListener('resize', atualizar))
 .trilho {
   display: grid; grid-auto-flow: column; grid-auto-columns: var(--trilho-largura); gap: var(--trilho-espaco);
   overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; scrollbar-width: none;
+  /* contexto próprio de camadas: z-index dos itens (ex.: rostos encavalados) não passa por cima das setas */
+  isolation: isolate;
 }
 .trilho::-webkit-scrollbar { display: none; }
 .trilho > :deep(*) { min-width: 0; scroll-snap-align: start; }
 .seta {
-  position: absolute; top: calc(50% - 4px); z-index: 2; width: 38px; height: 38px; transform: translateY(-50%);
+  position: absolute; top: calc(50% - 4px); z-index: 10; width: 38px; height: 38px; transform: translateY(-50%);
   display: grid; place-items: center; border-radius: 50%; cursor: pointer;
   border: 1px solid rgba(244, 237, 224, 0.2); background: rgba(20, 16, 10, 0.82); color: var(--cream);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); backdrop-filter: blur(6px); transition: background 0.2s;
