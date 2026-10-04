@@ -8,6 +8,7 @@ import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import TrailerTitulo from '@/components/TrailerTitulo.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import TitulosRelacionados from '@/components/TitulosRelacionados.vue'
+import MaisDoElenco from '@/components/MaisDoElenco.vue'
 import DubladoresDestaque from '@/components/DubladoresDestaque.vue'
 import OndeAssistir from '@/components/OndeAssistir.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
@@ -919,6 +920,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
               </div>
             </section>
 
+            <MaisDoElenco :midia="midia" />
             <TitulosRelacionados :midia="midia" />
 
             <p class="situacao">

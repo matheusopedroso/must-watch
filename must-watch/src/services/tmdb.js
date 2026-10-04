@@ -413,6 +413,30 @@ export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
   tipoForcado ('filme' | 'serie') é usado quando a resposta não traz media_type.
 */
 /*
+ * Mais deste elenco: outras obras dos atores principais (até 3), mais populares
+ * primeiro, sem repetir e sem o próprio título. 1 consulta por ator, em cache.
+ */
+const creditosPessoaCache = new Map()
+async function creditosDaPessoa(pessoaId) {
+  if (!creditosPessoaCache.has(pessoaId)) {
+    creditosPessoaCache.set(pessoaId, tmdb(`person/${pessoaId}/combined_credits`).then((d) => d?.cast || []).catch(() => []))
+  }
+  return creditosPessoaCache.get(pessoaId)
+}
+export async function obrasDoElenco(atores = [], chaveAtual = '') {
+  const listas = await Promise.all(atores.slice(0, 3).map((a) => creditosDaPessoa(a.id)))
+  const vistos = new Set([chaveAtual])
+  return listas.flat()
+    .filter((x) => x.poster_path && !x.adult && (x.media_type === 'movie' || x.media_type === 'tv'))
+    // participações em talk shows/noticiários inflam a lista: fica só quem tem papel de verdade
+    .filter((x) => !(x.media_type === 'tv' && /^(self|himself|herself|host)/i.test(String(x.character || ''))))
+    .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+    .map((x) => normalizar(x))
+    .filter((m) => (vistos.has(m.chave) ? false : vistos.add(m.chave)))
+    .slice(0, 20)
+}
+
+/*
  * Títulos que você pode gostar: recomendações do TMDB para o título (o que quem viu
  * este também viu); se vierem vazias, os "similares" (mesmos gêneros/palavras-chave).
  * Só com pôster, até 20. Em cache por título.
