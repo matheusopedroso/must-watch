@@ -3,7 +3,7 @@
  * Coleção do filme (franquia): todos os filmes dela em ordem de lançamento, com o
  * filme atual marcado. Só busca quando a seção chega perto da tela (1 consulta, em cache).
  */
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { imagem } from '@/services/tmdb'
 import { useUiStore } from '@/stores/ui'
 import { useIntersectionObserver } from '@vueuse/core'
@@ -17,6 +17,7 @@ const props = defineProps({
 
 const ui = useUiStore()
 const secao = ref(null)
+const trilho = ref(null)
 const colecao = ref(null) // { nome, itens }
 const carregando = ref(false)
 
@@ -38,6 +39,14 @@ async function carregar() {
 const posicao = computed(() => colecao.value?.itens.findIndex((m) => m.chave === props.midia.chave) ?? -1)
 const anterior = computed(() => (posicao.value > 0 ? colecao.value.itens[posicao.value - 1] : null))
 const proximo = computed(() => (posicao.value >= 0 ? colecao.value.itens[posicao.value + 1] || null : null))
+
+// quando a coleção chega, posiciona o trilho no filme atual (pode estar fora da tela em franquias longas)
+// (também ao pular para outro filme da mesma coleção pelo Anterior/Próximo)
+watch([colecao, () => props.midia?.chave], async ([c]) => {
+  if (!c || posicao.value < 0) return
+  await nextTick()
+  trilho.value?.rolarAte(posicao.value)
+})
 
 useIntersectionObserver(secao, ([e]) => { if (e?.isIntersecting) carregar() }, { rootMargin: '400px 0px' })
 
@@ -70,7 +79,7 @@ watch(() => props.midia?.colecao?.id, () => {
       </button>
     </nav>
 
-    <TrilhoComSetas largura="210px" largura-movel="150px" :rotulo="colecao?.nome || midia.colecao.nome">
+    <TrilhoComSetas ref="trilho" largura="210px" largura-movel="150px" :rotulo="colecao?.nome || midia.colecao.nome">
       <template v-if="colecao">
         <div v-for="(m, i) in colecao.itens" :key="m.chave" class="parte" :class="{ atual: m.chave === midia.chave }">
           <CartaoMidia :midia="m" so-poster />
@@ -90,7 +99,8 @@ watch(() => props.midia?.colecao?.id, () => {
 .sub { margin: 4px 0 14px; color: var(--muted); font-size: 12px; }
 .parte { display: grid; gap: 6px; }
 .ordem { color: var(--muted); font-family: var(--ui); font-size: 11.5px; font-weight: 600; }
-.parte.atual :deep(.poster-wrap) { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 12px; }
+/* borda por dentro do pôster: por fora ela seria cortada pela rolagem do trilho */
+.parte.atual :deep(.poster-wrap) { outline: 2px solid var(--gold); outline-offset: -2px; border-radius: 12px; }
 .parte.atual .ordem { color: var(--gold); }
 .esq-cartao { aspect-ratio: 2 / 3; border-radius: 12px; }
 .cronologia { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }

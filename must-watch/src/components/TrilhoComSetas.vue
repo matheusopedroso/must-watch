@@ -37,6 +37,17 @@ function rolar(direcao) {
   if (el) el.scrollBy({ left: direcao * el.clientWidth * 0.85, behavior: 'smooth' })
 }
 
+// rola até o item de índice `i`, centralizado (ex.: o filme atual de uma coleção)
+function rolarAte(i, { suave = false } = {}) {
+  const el = trilho.value
+  const item = el?.children?.[i]
+  if (!el || !item) return
+  const deslocamento = item.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft
+  el.scrollTo({ left: Math.max(0, deslocamento - (el.clientWidth - item.clientWidth) / 2), behavior: suave ? 'smooth' : 'auto' })
+  atualizar()
+}
+defineExpose({ rolarAte })
+
 onMounted(() => {
   window.addEventListener('resize', atualizar, { passive: true })
   nextTick(atualizar)
@@ -72,7 +83,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', atualizar))
 .trilho-setas { position: relative; min-width: 0; }
 .trilho {
   display: grid; grid-auto-flow: column; grid-auto-columns: var(--trilho-largura); gap: var(--trilho-espaco);
-  overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; scrollbar-width: none;
+  /* folga em cima: cartões que sobem no hover ou têm borda não são cortados pela rolagem */
+  overflow-x: auto; padding: 6px 0 8px; margin-top: -6px; scroll-snap-type: x proximity; scrollbar-width: none;
   /* contexto próprio de camadas: z-index dos itens (ex.: rostos encavalados) não passa por cima das setas */
   isolation: isolate;
 }
