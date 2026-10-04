@@ -575,16 +575,38 @@ export async function paginasJaImportadasFirebase({ pageids = [], urls = [] } = 
  * ------------------------------------------------------------------ */
 const chaveDoDublador = (d) => (idValidoDublagem(d?.id) ? String(idValidoDublagem(d.id)) : (d?.local || (d?.nome ? idLocalDe(d.nome) : null)))
 
+/*
+ * Grava em lotes respeitando os dois limites do Firestore por commit: 500 escritas e
+ * ~10 MB de requisição. Documentos de dublagem são grandes (listas inteiras de atores),
+ * então o lote fecha por tamanho estimado (4 MB, com folga) antes de chegar a 450 escritas.
+ */
+const LIMITE_ESCRITAS = 450
+const LIMITE_BYTES = 4 * 1024 * 1024
+const tamanhoEstimado = (valor) => {
+  try { return JSON.stringify(valor ?? null).length * 2 } catch { return 2048 }
+}
+
 async function gravarEmLotes(contexto, gravacoes) {
   const { writeBatch } = contexto.firestore
-  for (let i = 0; i < gravacoes.length; i += 450) {
-    const batch = writeBatch(contexto.db)
-    for (const [ref, valor, apagar] of gravacoes.slice(i, i + 450)) {
-      if (apagar) batch.delete(ref)
-      else batch.set(ref, valor, { merge: true })
-    }
+  let batch = writeBatch(contexto.db)
+  let escritas = 0
+  let bytes = 0
+  const enviar = async () => {
+    if (!escritas) return
     await batch.commit()
+    batch = writeBatch(contexto.db)
+    escritas = 0
+    bytes = 0
   }
+  for (const [ref, valor, apagar] of gravacoes) {
+    const tamanho = apagar ? 256 : tamanhoEstimado(valor)
+    if (escritas && (escritas >= LIMITE_ESCRITAS || bytes + tamanho > LIMITE_BYTES)) await enviar()
+    if (apagar) batch.delete(ref)
+    else batch.set(ref, valor, { merge: true })
+    escritas++
+    bytes += tamanho
+  }
+  await enviar()
 }
 
 /*
@@ -714,5 +736,73 @@ export async function excluirDubladorFirebase(dubladorId) {
   await gravarEmLotes(contexto, gravacoes)
   if (id.startsWith('mw-')) tirarDoIndiceLocais([id])
   return { obras: [...porObra.keys()] }
+}
+
+/*
+ * Vínculos antigos (de antes do campo `origem`): marca 'wiki' quando a obra tem fonte
+ * da Dublagem Wiki e 'manual' quando não tem. É uma estimativa: numa obra importada,
+ * algo adicionado à mão depois também vira 'wiki'.
+ * Grava só em dublagens/{obra} (a fonte de verdade); os índices recebem a origem na
+ * próxima vez que a obra for salva — gravar neles aqui poderia criar entradas soltas.
+ * simular=true só conta (1 leitura da coleção dublagens). Devolve { obras, wiki, manual }.
+ */
+export async function marcarOrigemVinculosAntigosFirebase({ simular = true } = {}) {
+  if (!firebaseConfigurado) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { collection, getDocs, doc } = contexto.firestore
+  const snap = await getDocs(collection(contexto.db, 'dublagens'))
+  const totais = { obras: 0, wiki: 0, manual: 0 }
+  const gravacoes = []
+
+  for (const d of snap.docs) {
+    const dados = d.data() || {}
+    const chave = String(dados.chave || d.id)
+    const origem = /fandom\.com|wikia/i.test(String(dados.fonte?.url || '')) ? 'wiki' : 'manual'
+    const novosAtores = {}
+    for (const [atorId, valor] of Object.entries(dados.atores || {})) {
+      const lista = Array.isArray(valor?.lista) ? valor.lista : []
+      if (!lista.some((x) => !x?.origem)) continue
+      const nova = lista.map((x) => (x?.origem ? x : { ...x, origem }))
+      novosAtores[atorId] = { ...valor, lista: nova }
+      totais[origem] += lista.filter((x) => !x?.origem).length
+    }
+    if (!Object.keys(novosAtores).length) continue
+    totais.obras++
+    gravacoes.push([doc(contexto.db, 'dublagens', d.id), { chave, atores: novosAtores }])
+  }
+
+  if (!simular && gravacoes.length) totais.falhas = await gravarTolerante(contexto, gravacoes)
+  return totais
+}
+
+/*
+ * Lotes pequenos; se um lote falhar, regrava um a um para achar o documento com
+ * problema, pular só ele e seguir. Devolve [{ id, erro }] dos que não gravaram.
+ */
+async function gravarTolerante(contexto, gravacoes, tamanhoLote = 25) {
+  const { writeBatch } = contexto.firestore
+  const falhas = []
+  const gravar = async (itens) => {
+    const batch = writeBatch(contexto.db)
+    for (const [ref, valor] of itens) batch.set(ref, valor, { merge: true })
+    await batch.commit()
+  }
+  for (let i = 0; i < gravacoes.length; i += tamanhoLote) {
+    const lote = gravacoes.slice(i, i + tamanhoLote)
+    try {
+      await gravar(lote)
+    } catch {
+      for (const item of lote) {
+        try {
+          await gravar([item])
+        } catch (erro) {
+          falhas.push({ id: item[0].id, erro: String(erro?.message || erro).slice(0, 300) })
+          console.warn('[Must Watch] Não foi possível marcar a origem em', item[0].id, erro)
+        }
+      }
+    }
+  }
+  return falhas
 }
 

@@ -80,6 +80,7 @@ async function preencherPelaWiki() {
     if (props.semTmdb) aplicar('nome', perfil.nome, 'nome')
     aplicar('foto', perfil.foto, 'foto')
     aplicar('biografia', perfil.biografia, 'biografia')
+    if (perfil.biografia) bioDaWiki.value = perfil.biografia.trim()
     aplicar('localNascimento', perfil.localNascimento, 'local')
     aplicar('nascimento', perfil.nascimento, 'nascimento')
     aplicar('falecimento', perfil.falecimento, 'falecimento')
@@ -132,6 +133,8 @@ watch(() => props.aberto, (v) => {
     starTalent: c.starTalent === true,
   }
   sobrepor.value = new Set(c.sobrepor || [])
+  bioOriginal.value = { texto: (c.biografia || '').trim(), origem: c.origemBiografia || null }
+  bioDaWiki.value = ''
   urlApoio.value = String(p.urlApoio || '')
   salvando.value = false
   fotoOk.value = null
@@ -203,6 +206,21 @@ const resumoTmdb = (campo) => {
   return v.length > 70 ? `${v.slice(0, 70)}…` : v
 }
 
+/*
+ * Origem da biografia ao salvar: igual ao texto da wiki → 'wiki'; igual ao gerado → 'gerada';
+ * igual ao que já estava → mantém; qualquer edição sua → 'manual'.
+ */
+const bioOriginal = ref({ texto: '', origem: null })
+const bioDaWiki = ref('')
+function origemDaBiografia() {
+  const bio = form.value.biografia.trim()
+  if (!bio) return null
+  if (bioDaWiki.value && bio === bioDaWiki.value) return 'wiki'
+  if (props.textoGerado && bio === props.textoGerado.trim()) return 'gerada'
+  if (bio === bioOriginal.value.texto) return bioOriginal.value.origem
+  return 'manual'
+}
+
 function salvar() {
   if (salvando.value) return
   if (form.value.foto.trim() && !linkPareceImagem.value) return
@@ -212,6 +230,7 @@ function salvar() {
   const situacao = situacaoExibida.value
   const complemento = {
     ...form.value,
+    origemBiografia: origemDaBiografia(),
     // "ativo" sem nada escolhido não precisa ser gravado
     situacao: form.value.situacao || (situacao !== 'ativo' ? situacao : ''),
     // só vale "Meu" onde há dado seu

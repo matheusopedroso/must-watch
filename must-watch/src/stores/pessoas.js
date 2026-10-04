@@ -101,6 +101,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
     const novo = { ...atual }
     const campos = CAMPOS_WIKI.filter((c) => !novo[c] && perfil[c])
     for (const c of campos) novo[c] = perfil[c]
+    if (campos.includes('biografia')) novo.origemBiografia = 'wiki'
     const url = perfil.pagina?.url
     if (!campos.length) {
       complementos.value = { ...complementos.value, [k]: Object.keys(atual).length ? atual : null }
@@ -119,7 +120,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
     if (!k || !texto) return false
     const atual = (await carregarPessoaFirebase(k)) || {}
     const sobrepor = [...new Set([...(atual.sobrepor || []), 'biografia'])]
-    return salvar(k, { ...atual, biografia: texto, sobrepor })
+    return salvar(k, { ...atual, biografia: texto, origemBiografia: 'gerada', sobrepor })
   }
 
   /* Desativadas: somem das buscas de dublador (homônimos, duplicados) */

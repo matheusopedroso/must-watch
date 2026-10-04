@@ -16,3 +16,10 @@ export const ROTULO_ORIGEM = {
 }
 
 export const origemValida = (origem) => (ORIGENS_DUBLAGEM.includes(origem) ? origem : null)
+
+/*
+ * Origem da biografia de uma pessoa (complemento pessoas/{id}.origemBiografia).
+ * A foto não precisa de campo: a origem sai do próprio link (utils/origemFoto).
+ */
+export const ORIGENS_BIOGRAFIA = ['manual', 'gerada', 'wiki']
+export const origemBiografiaValida = (origem) => (ORIGENS_BIOGRAFIA.includes(origem) ? origem : null)

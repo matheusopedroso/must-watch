@@ -1,4 +1,5 @@
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
+import { origemBiografiaValida } from '@/utils/origemDublagem'
 
 /*
  * Firebase — pessoas: complemento local (pessoas/{id}) e índice leve de pessoas sem TMDB.
@@ -6,7 +7,7 @@ import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 /* ------------------------------------------------------------------
  * Complemento local de pessoas: pessoas/{id}
  *   id = id do TMDB ("1234") ou id local ("mw-nome") para quem não tem TMDB.
- *   { nome?, foto?, biografia?, localNascimento?, nascimento?, falecimento?, atualizadoEm }
+ *   { nome?, foto?, biografia?, origemBiografia? ('manual' | 'gerada' | 'wiki'), localNascimento?, nascimento?, falecimento?, atualizadoEm }
  * Para quem tem TMDB, cada campo só aparece quando o TMDB não tem aquele dado.
  * ------------------------------------------------------------------ */
 const CAMPOS_PESSOA = ['nome', 'foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao']
@@ -245,6 +246,9 @@ export async function salvarPessoaFirebase(pessoaId, dados = {}) {
   const sobrepor = Array.isArray(dados.sobrepor) ? [...new Set(dados.sobrepor.filter((c) => CAMPOS_SOBREPOR.includes(c)))] : []
   valor.sobrepor = sobrepor.length ? sobrepor : deleteField()
   valor.starTalent = dados.starTalent === true ? true : deleteField()
+  // origem da biografia (só faz sentido se há biografia)
+  const origemBio = typeof valor.biografia === 'string' ? origemBiografiaValida(dados.origemBiografia) : null
+  valor.origemBiografia = origemBio || deleteField()
   await setDoc(doc(contexto.db, 'pessoas', String(pessoaId)), valor, { merge: true })
   // pessoa sem TMDB: nome/foto também no índice leve da busca
   if (String(pessoaId).startsWith('mw-')) {
