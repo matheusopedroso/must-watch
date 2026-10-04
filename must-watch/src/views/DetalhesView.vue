@@ -6,6 +6,7 @@ import BotaoLista from '@/components/BotaoLista.vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import TrailerTitulo from '@/components/TrailerTitulo.vue'
+import AcaoIcone from '@/components/AcaoIcone.vue'
 import FaixaDubladores from '@/components/FaixaDubladores.vue'
 import OndeAssistir from '@/components/OndeAssistir.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
@@ -22,7 +23,6 @@ import { SIGNIFICADO_CLASSIFICACAO, iconeDescritor } from '@/utils/classificacao
 import { useUiStore } from '@/stores/ui'
 import { useListasStore } from '@/stores/listas'
 import { useHistoricoStore } from '@/stores/historico'
-import { useSessaoStore } from '@/stores/sessao'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
@@ -38,7 +38,6 @@ const router = useRouter()
 const ui = useUiStore()
 const listas = useListasStore()
 const historico = useHistoricoStore()
-const sessao = useSessaoStore()
 const avaliacoes = useAvaliacoesStore()
 const conta = useContaStore()
 const dublagens = useDublagensStore()
@@ -57,7 +56,6 @@ function abrirElencoDublado() {
   abasTitulo.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 const marcandoComo = ref(null)
-const trocando = ref('')
 const pessoaEpisodios = ref(null)
 const episodiosDaPessoa = ref([])
 const carregandoEpisodiosPessoa = ref(false)
@@ -154,7 +152,6 @@ const linkImdb = computed(() =>
     ? `https://www.imdb.com/title/${midia.value.imdb}/`
     : `https://www.imdb.com/find/?q=${encodeURIComponent(midia.value?.titulo ?? '')}`,
 )
-const podeTrocar = computed(() => Boolean(midia.value && sessao.contem(midia.value.chave)))
 const visto = computed(() => (midia.value ? historico.comoAssistiu(midia.value.chave) : null))
 const notaPessoal = computed(
   () => historico.itens.find((i) => i.chave === midia.value?.chave)?.notaUsuario ?? null,
@@ -624,19 +621,6 @@ async function copiarLink(url) {
   if (!ok) throw new Error('copy failed')
 }
 
-async function trocar() {
-  if (!midia.value) return
-  trocando.value = 'buscando'
-  try {
-    const novo = await sessao.trocar(midia.value.chave)
-    trocando.value = ''
-    ui.trocarDetalhes(novo)
-  } catch {
-    trocando.value = 'falhou'
-    setTimeout(() => (trocando.value = ''), 1400)
-  }
-}
-
 /*
  * Um botão só, "Assistido": marca e abre o modal da nota, onde também dá para
  * dizer se assistiu hoje (padrão) ou se já tinha visto antes. Tocar de novo desmarca.
@@ -801,25 +785,23 @@ watch(chave, () => (creditosAbertos.value = new Set()))
               </p>
             </div>
 
+            <!-- ações discretas: ícone redondo + rótulo -->
             <div class="hero-actions">
-              <button
-                class="btn btn-hoje btn-assistido small has-icon"
-                :class="{ feito: visto }"
-                :aria-pressed="Boolean(visto)"
-                :title="visto ? 'Tocar de novo tira dos Assistidos' : 'Marcar como assistido e dar uma nota'"
+              <AcaoIcone
+                rotulo="Assistido"
+                :ativa="Boolean(visto)"
+                :titulo="visto ? 'Tocar de novo tira dos Assistidos' : 'Marcar como assistido e dar uma nota'"
                 @click="clicarAssistido"
-              >
-                <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
-                Assistido
-              </button>
-              <button
-                class="btn btn-avaliar small radius-md"
-                :class="{ feito: Boolean(avaliacaoAtual) }"
-                type="button"
+              ><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.7 2.7L16.5 9.5" /></svg></AcaoIcone>
+              <AcaoIcone
+                :rotulo="avaliacaoAtual ? `Sua nota: ${avaliacaoAtual.nota}` : 'Avaliar'"
+                :ativa="Boolean(avaliacaoAtual)"
+                :titulo="avaliacaoAtual ? 'Editar sua avaliação' : 'Avaliar e escrever uma análise'"
                 @click="abrirAvaliacao()"
-              >
-                {{ avaliacaoAtual ? `★ ${avaliacaoAtual.nota}/10 · Editar avaliação` : '★ Avaliar' }}
-              </button>
+              ><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9Z" /></svg></AcaoIcone>
+              <AcaoIcone v-if="midia.imdb" rotulo="Ver no IMDb" :href="linkImdb">
+                <svg viewBox="0 0 24 24"><path d="M14 4h6v6" /><path d="M20 4 11 13" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+              </AcaoIcone>
             </div>
           </div>
         </div>
@@ -935,27 +917,6 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 </RouterLink>
               </div>
             </section>
-
-            <div class="acoes-secundarias">
-              <a class="btn primary radius-md medium" :href="linkImdb" target="_blank" rel="noopener">Ver no IMDb</a>
-              <button
-                v-if="podeTrocar"
-                class="btn btn-trocar has-icon"
-                :class="{ girando: trocando === 'buscando' }"
-                :disabled="trocando === 'buscando'"
-                @click="trocar"
-              >
-                <span class="icon">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
-                    <path d="M21 3v5h-5" />
-                    <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
-                    <path d="M3 21v-5h5" />
-                  </svg>
-                </span>
-                {{ trocando === 'buscando' ? 'Buscando…' : trocando === 'falhou' ? 'Nada novo' : 'Trocar' }}
-              </button>
-            </div>
 
             <p class="situacao">
               <template v-if="visto">
@@ -1524,37 +1485,14 @@ h1 {
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 15px;
+  gap: 18px;
+  margin-top: 18px;
 }
-/* Botões específicos desta tela.
-   Mantém as classes legadas usadas pelo template enquanto o sistema
-   global de botões é migrado gradualmente. */
+
 
 
 
-.btn-hoje {
-  background: none;
-  color: var(--gold);
-  border: 1px solid rgba(232, 184, 75, 0.45);
-  border-radius: 999px;
-}
 
-.btn-hoje.feito {
-  background: var(--gold);
-  color: #231803;
-}
-
-.btn-avaliar {
-  border: 1px solid rgba(242, 194, 70, 0.38);
-  background: rgba(242, 194, 70, 0.07);
-  color: var(--gold);
-}
-.btn-avaliar:hover,
-.btn-avaliar.feito {
-  background: rgba(242, 194, 70, 0.14);
-  border-color: rgba(242, 194, 70, 0.6);
-}
 .conteudo {
   width: min(1040px, calc(100% - 32px));
   margin: -4px auto 0;
@@ -1633,29 +1571,6 @@ h1 {
   border-top: 1px solid rgba(244, 237, 224, 0.09);
 }
 
-.acoes-secundarias {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 24px;
-}
-.btn-trocar {
-  background: none;
-  color: var(--muted);
-  border: 1px solid rgba(244, 237, 224, 0.22);
-}
-.btn-trocar:hover { color: var(--cream); border-color: var(--cream); }
-.btn-trocar svg {
-  width: 13px;
-  height: 13px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.btn-trocar.girando { opacity: 0.55; }
-.btn-trocar.girando svg { animation: girar 0.7s linear infinite; }
 .situacao {
   margin: 13px 0 0;
   min-height: 14px;
@@ -1990,8 +1905,7 @@ body.modal-aberto { overflow: hidden; }
   .top-grid { grid-template-columns: 1fr; gap: 24px; }
   .onde-assistir { text-align: left; }
   .tags { justify-content: flex-start; }
-  .acoes-secundarias { justify-content: flex-start; }
-  .credito-linha { grid-template-columns: 1fr; gap: 7px; }
+    .credito-linha { grid-template-columns: 1fr; gap: 7px; }
   .credito-rotulo { padding-top: 0; }
   .elenco { grid-template-columns: 1fr; }
 
@@ -2007,7 +1921,6 @@ body.modal-aberto { overflow: hidden; }
   .hero { padding-top: 86px; }
   .conteudo { width: min(100% - 24px, 1040px); }
   .abas { top: 72px; }
-  .acoes-secundarias .btn { flex: 1 1 auto; justify-content: center; }
   .avaliacoes-topo { align-items: flex-start; flex-direction: column; gap: 14px; }
   .avaliacoes-media { align-self: stretch; justify-content: center; }
   .avaliacao-comunidade-cabecalho { align-items: flex-start; }

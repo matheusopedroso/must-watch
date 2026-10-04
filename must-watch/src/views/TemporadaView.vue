@@ -18,6 +18,7 @@ import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import ModalDubladores from '@/components/ModalDubladores.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
+import AcaoIcone from '@/components/AcaoIcone.vue'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 
 const route = useRoute()
@@ -231,26 +232,16 @@ async function compartilhar() {
 
             <!-- ações discretas: ícone redondo + rótulo -->
             <div class="acoes-icone">
-              <button
+              <AcaoIcone
                 v-if="episodios.length"
-                class="acao"
-                :class="{ ativa: todosVistos }"
-                type="button"
+                :rotulo="processando ? 'Salvando…' : todosVistos ? 'Temporada vista' : 'Marcar como vista'"
+                :ativa="todosVistos"
                 :disabled="processando"
-                :aria-pressed="todosVistos"
                 @click="alternarTodos"
-              >
-                <span class="acao-icone" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.7 2.7L16.5 9.5" /></svg>
-                </span>
-                <span class="acao-rotulo">{{ processando ? 'Salvando…' : todosVistos ? 'Temporada vista' : 'Marcar como vista' }}</span>
-              </button>
-              <button class="acao" type="button" @click="compartilhar">
-                <span class="acao-icone" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
-                </span>
-                <span class="acao-rotulo">Compartilhar</span>
-              </button>
+              ><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.7 2.7L16.5 9.5" /></svg></AcaoIcone>
+              <AcaoIcone rotulo="Compartilhar" @click="compartilhar">
+                <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
+              </AcaoIcone>
             </div>
           </div>
         </div>
@@ -373,21 +364,6 @@ async function compartilhar() {
 .serie-agenda b { color: var(--cream); font-weight: 700; }
 .serie-agenda .serie-data { color: var(--gold); }
 .acoes-icone { display: flex; gap: 18px; margin-top: 18px; }
-.acao {
-  display: grid; justify-items: center; gap: 6px; width: 76px; padding: 0; border: 0; background: none;
-  color: var(--muted); font-family: var(--ui); cursor: pointer;
-}
-.acao-icone {
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
-  background: rgba(244, 237, 224, 0.1); color: var(--cream); transition: background 0.2s, color 0.2s;
-}
-.acao-icone svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.acao-rotulo { font-size: 11px; font-weight: 600; line-height: 1.25; text-align: center; }
-.acao:hover .acao-icone, .acao:focus-visible .acao-icone { background: rgba(244, 237, 224, 0.18); }
-.acao:focus-visible { outline: none; }
-.acao.ativa .acao-icone { background: var(--teal); color: #08201d; }
-.acao.ativa .acao-rotulo { color: var(--teal); }
-.acao:disabled { opacity: 0.6; cursor: default; }
 /* elenco: 2 por linha, como na página do título (1 no celular) */
 .grade-elenco { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .elenco-esqueleto { height: 70px; border-radius: 14px; }
