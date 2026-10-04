@@ -5,18 +5,25 @@
  */
 import { computed, ref } from 'vue'
 import { coberturaDublagemFirebase } from '@/services/firebase'
+import { contarPaginasDasCategorias } from '@/services/dublagemWiki'
 import { ROTULO_ORIGEM } from '@/utils/origemDublagem'
 import { useUiStore } from '@/stores/ui'
 
 const ui = useUiStore()
 const dados = ref(null)
 const calculando = ref(false)
+const wiki = ref(null) // { 'Filmes': n, ... } páginas de obra por categoria da wiki
+
+// mesmas categorias da importação em lote
+const CATEGORIAS_WIKI = ['Filmes', 'Séries', 'Séries de anime', 'Filmes de anime', 'Séries animadas', 'Filmes de animação']
 
 async function calcular() {
   if (calculando.value) return
   calculando.value = true
   try {
-    dados.value = await coberturaDublagemFirebase()
+    const [base, categorias] = await Promise.all([coberturaDublagemFirebase(), contarPaginasDasCategorias(CATEGORIAS_WIKI)])
+    dados.value = base
+    wiki.value = categorias
   } catch (e) {
     ui.avisar(`Não foi possível calcular (${e?.message || e})`)
   } finally {
@@ -26,6 +33,11 @@ async function calcular() {
 
 const n = (v) => Number(v || 0).toLocaleString('pt-BR')
 const pct = (parte, total) => (total ? Math.round((parte / total) * 100) : 0)
+// títulos com dublagem na wiki que ainda não estão no app (estimativa: as categorias
+// podem se sobrepor e nem toda página casa com um título do TMDB)
+const totalWiki = computed(() => (wiki.value ? Object.values(wiki.value).reduce((a, b) => a + b, 0) : 0))
+const faltam = computed(() => Math.max(0, totalWiki.value - (dados.value?.obrasWiki || 0)))
+
 const origens = computed(() => {
   if (!dados.value) return []
   const total = dados.value.vinculos
@@ -49,6 +61,26 @@ const origens = computed(() => {
         <div><strong>{{ pct(dados.comEstudio, dados.vinculos) }}%</strong><span>com estúdio ({{ n(dados.comEstudio) }})</span></div>
       </div>
 
+      <template v-if="wiki">
+        <p class="texto subtitulo">Na Dublagem Wiki</p>
+        <div class="numeros">
+          <div class="destaque-faltam">
+            <strong>≈ {{ n(faltam) }}</strong>
+            <span>títulos ainda não importados ({{ pct(dados.obrasWiki, totalWiki) }}% feito)</span>
+          </div>
+          <div><strong>{{ n(dados.obrasWiki) }}</strong><span>importados da wiki</span></div>
+          <div><strong>{{ n(totalWiki) }}</strong><span>páginas de obras na wiki</span></div>
+        </div>
+        <ul class="legenda categorias">
+          <li v-for="(qtd, nome) in wiki" :key="nome">{{ nome }} · {{ n(qtd) }}</li>
+        </ul>
+        <p class="texto nota">
+          Estimativa: uma obra pode estar em mais de uma categoria e nem toda página tem dublagem
+          ou casa com um título do TMDB.
+        </p>
+      </template>
+      <p v-else class="texto nota">Não foi possível consultar a wiki agora.</p>
+
       <p class="texto subtitulo">Origem dos vínculos</p>
       <div class="barra-origem" role="img" :aria-label="origens.map((o) => `${o.rotulo} ${o.pct}%`).join(', ')">
         <span v-for="o in origens" :key="o.chave" :class="`o-${o.chave}`" :style="{ width: `${o.pct}%` }" />
@@ -70,6 +102,9 @@ const origens = computed(() => {
 .numeros strong { font-family: var(--display); font-size: 22px; color: var(--gold); }
 .numeros span { color: var(--muted); font-size: 12px; }
 .subtitulo { margin-bottom: 8px; }
+.nota { font-size: 11.5px; }
+.categorias { margin-top: 0; }
+.destaque-faltam strong { color: var(--cream); }
 .barra-origem { display: flex; height: 10px; overflow: hidden; border-radius: 999px; background: rgba(244, 237, 224, 0.08); }
 .legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 16px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
 .legenda i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }

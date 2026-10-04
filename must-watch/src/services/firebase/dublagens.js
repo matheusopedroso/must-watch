@@ -808,7 +808,7 @@ async function gravarTolerante(contexto, gravacoes, tamanhoLote = 25) {
 
 /*
  * Cobertura da base de dublagem (admin): 1 leitura da coleção dublagens.
- * { obras, filmes, series, vinculos, comEstudio, porOrigem: { manual, ficha, sugestao, wiki, sem }, dubladores }
+ * { obras, filmes, series, obrasWiki, vinculos, comEstudio, porOrigem: { manual, ficha, sugestao, wiki, sem }, dubladores }
  */
 export async function coberturaDublagemFirebase() {
   if (!firebaseConfigurado) return null
@@ -816,7 +816,7 @@ export async function coberturaDublagemFirebase() {
   if (!contexto) return null
   const { collection, getDocs } = contexto.firestore
   const snap = await getDocs(collection(contexto.db, 'dublagens'))
-  const r = { obras: 0, filmes: 0, series: 0, vinculos: 0, comEstudio: 0, porOrigem: { manual: 0, ficha: 0, sugestao: 0, wiki: 0, sem: 0 } }
+  const r = { obras: 0, filmes: 0, series: 0, obrasWiki: 0, vinculos: 0, comEstudio: 0, porOrigem: { manual: 0, ficha: 0, sugestao: 0, wiki: 0, sem: 0 } }
   const pessoas = new Set()
   for (const d of snap.docs) {
     const dados = d.data() || {}
@@ -833,6 +833,7 @@ export async function coberturaDublagemFirebase() {
     }
     if (!temVinculo) continue
     r.obras++
+    if (/fandom\.com|wikia/i.test(String(dados.fonte?.url || ''))) r.obrasWiki++
     if (String(dados.chave || d.id).startsWith('serie')) r.series++
     else r.filmes++
   }

@@ -147,6 +147,29 @@ export async function listarPaginasDaCategoria(categoria, continuar = null) {
 }
 
 /*
+ * Quantas páginas cada categoria da wiki tem (1 consulta para todas).
+ * { 'Filmes': 12345, 'Séries': 6789, ... } — null se a wiki não responder.
+ */
+export async function contarPaginasDasCategorias(categorias = []) {
+  if (!categorias.length) return null
+  try {
+    const dados = await chamarApiJsonp({
+      action: 'query',
+      prop: 'categoryinfo',
+      titles: categorias.map((c) => `Categoria:${c}`).join('|'),
+    })
+    const saida = {}
+    for (const pagina of Object.values(dados?.query?.pages || {})) {
+      const nome = String(pagina.title || '').replace(/^Categoria:/i, '')
+      saida[nome] = Number(pagina.categoryinfo?.pages || 0)
+    }
+    return saida
+  } catch {
+    return null
+  }
+}
+
+/*
  * Endereço direto de um arquivo de imagem da wiki ("Foto.jpg" -> https://static.wikia…).
  */
 export async function urlDaImagemWiki(arquivo) {
