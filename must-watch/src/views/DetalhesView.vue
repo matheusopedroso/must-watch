@@ -8,7 +8,7 @@ import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import TrailerTitulo from '@/components/TrailerTitulo.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import TitulosRelacionados from '@/components/TitulosRelacionados.vue'
-import FaixaDubladores from '@/components/FaixaDubladores.vue'
+import DubladoresDestaque from '@/components/DubladoresDestaque.vue'
 import OndeAssistir from '@/components/OndeAssistir.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import AvaliarMidiaModal from '@/components/AvaliarMidiaModal.vue'
@@ -825,7 +825,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
           </nav>
 
           <section v-if="aba === 'detalhes'" class="painel">
-            <FaixaDubladores :chave="midia.chave" :elenco="midia.elenco || []" @abrir="abrirElencoDublado" />
+            <DubladoresDestaque :chave="midia.chave" :elenco="elencoCompleto" @ver-todos="abrirElencoDublado" />
 
             <div class="top-grid">
               <div>

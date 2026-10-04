@@ -48,6 +48,7 @@ export {
   paginasJaImportadasFirebase,
   apagarDublagemObraFirebase,
   marcarOrigemVinculosAntigosFirebase,
+  coberturaDublagemFirebase,
   excluirDubladorFirebase,
   desligarDubladorDoTmdbFirebase,
 } from './firebase/dublagens.js'

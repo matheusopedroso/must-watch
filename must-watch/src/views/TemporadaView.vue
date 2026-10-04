@@ -234,7 +234,8 @@ async function compartilhar() {
             <div class="acoes-icone">
               <AcaoIcone
                 v-if="episodios.length"
-                :rotulo="processando ? 'Salvando…' : todosVistos ? 'Temporada vista' : 'Marcar como vista'"
+                :rotulo="processando ? 'Salvando…' : 'Vista'"
+                :titulo="todosVistos ? 'Desmarcar temporada' : 'Marcar a temporada inteira como vista'"
                 :ativa="todosVistos"
                 :disabled="processando"
                 @click="alternarTodos"

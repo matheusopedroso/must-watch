@@ -806,3 +806,37 @@ async function gravarTolerante(contexto, gravacoes, tamanhoLote = 25) {
   return falhas
 }
 
+/*
+ * Cobertura da base de dublagem (admin): 1 leitura da coleção dublagens.
+ * { obras, filmes, series, vinculos, comEstudio, porOrigem: { manual, ficha, sugestao, wiki, sem }, dubladores }
+ */
+export async function coberturaDublagemFirebase() {
+  if (!firebaseConfigurado) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { collection, getDocs } = contexto.firestore
+  const snap = await getDocs(collection(contexto.db, 'dublagens'))
+  const r = { obras: 0, filmes: 0, series: 0, vinculos: 0, comEstudio: 0, porOrigem: { manual: 0, ficha: 0, sugestao: 0, wiki: 0, sem: 0 } }
+  const pessoas = new Set()
+  for (const d of snap.docs) {
+    const dados = d.data() || {}
+    let temVinculo = false
+    for (const valor of Object.values(dados.atores || {})) {
+      for (const x of Array.isArray(valor?.lista) ? valor.lista : []) {
+        temVinculo = true
+        r.vinculos++
+        if (x?.estudio) r.comEstudio++
+        r.porOrigem[x?.origem && r.porOrigem[x.origem] !== undefined ? x.origem : 'sem']++
+        const id = chaveDoDublador(x)
+        if (id) pessoas.add(id)
+      }
+    }
+    if (!temVinculo) continue
+    r.obras++
+    if (String(dados.chave || d.id).startsWith('serie')) r.series++
+    else r.filmes++
+  }
+  r.dubladores = pessoas.size
+  return r
+}
+

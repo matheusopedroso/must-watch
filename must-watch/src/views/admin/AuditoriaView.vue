@@ -13,6 +13,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useUiStore } from '@/stores/ui'
 import OrigemVinculosAntigos from '@/components/OrigemVinculosAntigos.vue'
+import CoberturaDublagem from '@/components/CoberturaDublagem.vue'
 import {
   contarProblemasDublagemFirebase,
   listarProblemasDublagemFirebase,
@@ -152,6 +153,8 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
         </select>
       </div>
     </section>
+
+    <CoberturaDublagem />
 
     <OrigemVinculosAntigos />
 

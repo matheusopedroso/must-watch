@@ -14,6 +14,7 @@ import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
+import AcaoIcone from '@/components/AcaoIcone.vue'
 import ModalDubladores from '@/components/ModalDubladores.vue'
 import ModalDublador from '@/components/ModalDublador.vue'
 
@@ -278,22 +279,23 @@ watch(
               {{ episodio.sinopse || 'Descrição do episódio ainda não disponível.' }}
             </p>
 
+            <!-- ações discretas: ícone redondo + rótulo (mesmo padrão do título e da temporada) -->
             <div class="hero-actions">
-              <button class="btn btn-hoje" :class="{ feito: visto }" type="button" @click="alternarVisto">
-                {{ visto ? '✓ Episódio visto' : 'Marcar como visto' }}
-              </button>
-              <button class="btn secondary radius-md medium" type="button" @click="abrirAvaliacao()">
-                {{ minhaAvaliacao ? `★ ${minhaAvaliacao.nota}/10 · Editar avaliação` : '★ Avaliar episódio' }}
-              </button>
-              <button
-                class="btn secondary radius-md medium ir-avaliacoes has-icon icon-only"
-                type="button"
-                aria-label="Ir para as avaliações"
-                title="Ver avaliações"
-                @click="irParaAvaliacoes"
-              >
-                <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></span>
-              </button>
+              <AcaoIcone rotulo="Visto" :titulo="visto ? 'Desmarcar episódio como visto' : 'Marcar episódio como visto'" :ativa="visto" @click="alternarVisto">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.7 2.7L16.5 9.5" /></svg>
+              </AcaoIcone>
+              <AcaoIcone
+                :rotulo="minhaAvaliacao ? `Sua nota: ${minhaAvaliacao.nota}` : 'Avaliar'"
+                :ativa="Boolean(minhaAvaliacao)"
+                :titulo="minhaAvaliacao ? 'Editar sua avaliação' : 'Avaliar o episódio'"
+                @click="abrirAvaliacao()"
+              ><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9Z" /></svg></AcaoIcone>
+              <AcaoIcone rotulo="Avaliações" titulo="Ver as avaliações do episódio" @click="irParaAvaliacoes">
+                <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4Z" /><path d="M8 9h8M8 12h5" /></svg>
+              </AcaoIcone>
+              <AcaoIcone rotulo="Compartilhar" @click="compartilhar">
+                <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
+              </AcaoIcone>
             </div>
           </div>
         </div>
@@ -443,12 +445,10 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 .serie-link:hover { text-decoration: underline; }
 .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; color: rgba(246,239,221,0.78); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .descricao-curta { max-width: 68ch; margin: 16px 0 0; color: rgba(246,239,221,0.82); font-size: 12px; line-height: 1.72; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 22px; }
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
 .painel + .painel, .topo-episodio + .painel { margin-top: 16px; }
 .painel-avaliacoes-episodio { margin-top: 16px; scroll-margin-top: 90px; } /* não fica atrás da barra do topo */
-.ir-avaliacoes { width: 44px; }
-.ir-avaliacoes svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .creditos-painel { display: grid; gap: 16px; padding-block: 42px; }
 /* créditos à esquerda, "Onde assistir" à direita (no celular, um embaixo do outro) */
 .topo-episodio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 28px; align-items: start; }
