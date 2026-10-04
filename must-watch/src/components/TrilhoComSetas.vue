@@ -1,0 +1,96 @@
+<script setup>
+/*
+ * Trilho horizontal padrão do app: itens lado a lado com rolagem, encaixe e setas
+ * (esquerda/direita) que só aparecem quando há para onde ir. No toque as setas
+ * somem (arrastar basta). Cada filho do slot é um item.
+ *
+ *   <TrilhoComSetas largura="210px" largura-movel="150px" rotulo="Títulos relacionados">
+ *     <CartaoMidia v-for=... />
+ *   </TrilhoComSetas>
+ *
+ * largura / larguraMedia / larguraMovel: largura de cada item (qualquer valor CSS, ex.:
+ * '140px', 'calc((100% - 48px) / 4)'); larguraMedia vale até 899px, larguraMovel até 560px.
+ */
+import { nextTick, onBeforeUnmount, onMounted, onUpdated, ref } from 'vue'
+
+const props = defineProps({
+  largura: { type: String, default: '160px' },
+  larguraMedia: { type: String, default: '' }, // até 899px (tablet)
+  larguraMovel: { type: String, default: '' },
+  espaco: { type: String, default: '14px' },
+  espacoMovel: { type: String, default: '' },
+  rotulo: { type: String, default: '' }, // aria-label do trilho
+})
+
+const trilho = ref(null)
+const podeEsq = ref(false)
+const podeDir = ref(false)
+
+function atualizar() {
+  const el = trilho.value
+  if (!el) return
+  podeEsq.value = el.scrollLeft > 4
+  podeDir.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 4
+}
+function rolar(direcao) {
+  const el = trilho.value
+  if (el) el.scrollBy({ left: direcao * el.clientWidth * 0.85, behavior: 'smooth' })
+}
+
+onMounted(() => {
+  window.addEventListener('resize', atualizar, { passive: true })
+  nextTick(atualizar)
+})
+onUpdated(() => nextTick(atualizar)) // itens chegaram/mudaram
+onBeforeUnmount(() => window.removeEventListener('resize', atualizar))
+</script>
+
+<template>
+  <div
+    class="trilho-setas"
+    :style="{
+      '--trilho-largura': largura,
+      '--trilho-largura-media': larguraMedia || largura,
+      '--trilho-largura-movel': larguraMovel || larguraMedia || largura,
+      '--trilho-espaco': espaco,
+      '--trilho-espaco-movel': espacoMovel || espaco,
+    }"
+  >
+    <button v-show="podeEsq" class="seta esquerda" type="button" aria-label="Anteriores" @click="rolar(-1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+    </button>
+    <div ref="trilho" class="trilho" :aria-label="rotulo || undefined" @scroll.passive="atualizar">
+      <slot />
+    </div>
+    <button v-show="podeDir" class="seta direita" type="button" aria-label="Próximos" @click="rolar(1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </button>
+  </div>
+</template>
+
+<style scoped>
+.trilho-setas { position: relative; min-width: 0; }
+.trilho {
+  display: grid; grid-auto-flow: column; grid-auto-columns: var(--trilho-largura); gap: var(--trilho-espaco);
+  overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; scrollbar-width: none;
+}
+.trilho::-webkit-scrollbar { display: none; }
+.trilho > :deep(*) { min-width: 0; scroll-snap-align: start; }
+.seta {
+  position: absolute; top: calc(50% - 4px); z-index: 2; width: 38px; height: 38px; transform: translateY(-50%);
+  display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgba(244, 237, 224, 0.2); background: rgba(20, 16, 10, 0.82); color: var(--cream);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); backdrop-filter: blur(6px); transition: background 0.2s;
+}
+.seta:hover { background: var(--gold); color: #231803; }
+.seta svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.seta.esquerda { left: -10px; }
+.seta.direita { right: -10px; }
+@media (hover: none) { .seta { display: none !important; } }
+@media (max-width: 899px) {
+  .trilho { grid-auto-columns: var(--trilho-largura-media); }
+}
+@media (max-width: 560px) {
+  .trilho { grid-auto-columns: var(--trilho-largura-movel); gap: var(--trilho-espaco-movel); }
+}
+</style>

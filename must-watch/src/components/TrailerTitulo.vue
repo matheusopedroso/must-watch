@@ -5,6 +5,7 @@
  * ao tocar, numa janela por cima da página — quem não vai assistir não baixa o YouTube.
  */
 import { onBeforeUnmount, ref, watch } from 'vue'
+import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 
 const props = defineProps({
   trailers: { type: Array, default: () => [] }, // [{ versao, rotulo, chave, nome }]
@@ -36,7 +37,7 @@ watch(() => props.trailers, () => { if (aberto.value) fechar() })
 <template>
   <section v-if="trailers.length" class="trailers">
     <h2 class="titulo-secao">Trailers e extras</h2>
-    <div class="fileira">
+    <TrilhoComSetas largura="240px" largura-movel="200px" espaco="12px" rotulo="Trailers">
       <button
         v-for="t in trailers"
         :key="t.versao + t.chave"
@@ -52,7 +53,7 @@ watch(() => props.trailers, () => { if (aberto.value) fechar() })
         <span class="nome">{{ t.nome }}</span>
         <span class="rotulo">Trailer · {{ t.rotulo }}</span>
       </button>
-    </div>
+    </TrilhoComSetas>
 
     <Teleport to="body">
       <div v-if="aberto" class="janela" role="dialog" aria-modal="true" :aria-label="`${aberto.nome} — ${titulo}`" @click.self="fechar">
@@ -77,9 +78,8 @@ watch(() => props.trailers, () => { if (aberto.value) fechar() })
 <style scoped>
 .trailers { margin-top: 28px; }
 .titulo-secao { margin: 0 0 12px; font-family: var(--display); font-size: 18px; font-weight: 700; }
-.fileira { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
 .video {
-  flex: 0 0 auto; width: 240px; padding: 0; border: 0; background: none; cursor: pointer;
+  padding: 0; border: 0; background: none; cursor: pointer;
   color: inherit; text-align: left; display: grid; gap: 4px;
 }
 .capa {
@@ -112,9 +112,6 @@ iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   border: 1px solid rgba(244, 237, 224, 0.2); background: rgba(20, 16, 10, 0.8); color: var(--cream); font-size: 22px; line-height: 1;
 }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
-@media (max-width: 560px) {
-  .video { width: 200px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .janela { animation: none; }
   .capa img { transition: none; }

@@ -20,6 +20,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import CartaoNovidade from '@/components/CartaoNovidade.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
 import ModalStreamings from '@/components/ModalStreamings.vue'
@@ -264,9 +265,9 @@ function tentarDeNovo(chave) {
             {{ linha.nome }}
             <small>{{ linha.itens.length }}</small>
           </h3>
-          <div class="trilho">
-            <CartaoNovidade v-for="m in linha.itens" :key="`${linha.chave}-${m.chave}`" :midia="m" :mostrar-onde="false" class="trilho-item" />
-          </div>
+          <TrilhoComSetas largura="140px" largura-movel="112px" espaco-movel="10px" :rotulo="linha.nome">
+            <CartaoNovidade v-for="m in linha.itens" :key="`${linha.chave}-${m.chave}`" :midia="m" :mostrar-onde="false" />
+          </TrilhoComSetas>
         </div>
       </section>
 
@@ -289,7 +290,7 @@ function tentarDeNovo(chave) {
             <span class="esqueleto servico-logo"></span>
             <span class="esqueleto esq-texto esq-servico"></span>
           </h3>
-          <div class="trilho trilho-esqueleto">
+          <div class="trilho-esqueleto">
             <div v-for="c in 8" :key="c" class="esq-cartao">
               <div class="esqueleto esq-poster"></div>
               <div class="esqueleto esq-texto esq-titulo"></div>
@@ -348,14 +349,8 @@ function tentarDeNovo(chave) {
 .servico-loja { display: grid; place-items: center; background: rgba(244, 237, 224, 0.06); }
 .servico-loja svg { width: 15px; height: 15px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-/* trilho horizontal de cartões, como as linhas do JustWatch */
-.trilho {
-  display: grid; grid-auto-flow: column; grid-auto-columns: 140px; gap: 14px;
-  overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x proximity;
-}
-.trilho-item { scroll-snap-align: start; }
 /* esqueleto: mesmas medidas dos cartões reais, para a tela não pular ao carregar */
-.trilho-esqueleto { overflow: hidden; }
+.trilho-esqueleto { display: grid; grid-auto-flow: column; grid-auto-columns: 140px; gap: 14px; overflow: hidden; padding-bottom: 8px; }
 .esq-cartao { display: grid; gap: 8px; }
 .esq-poster { aspect-ratio: 2 / 3; border-radius: 12px; }
 .esq-texto { display: block; height: 12px; border-radius: 6px; }
@@ -374,6 +369,6 @@ function tentarDeNovo(chave) {
   .linha::before { left: -16px; width: 9px; top: 28px; }
   .servico { font-size: 1rem; }
   .servico-logo { width: 24px; height: 24px; }
-  .trilho { grid-auto-columns: 112px; gap: 10px; }
+  .trilho-esqueleto { grid-auto-columns: 112px; gap: 10px; }
 }
 </style>

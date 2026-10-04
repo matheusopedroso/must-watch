@@ -1,4 +1,5 @@
 <script setup>
+import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 /*
   "Próximos episódios": estreias marcadas das séries que você acompanha
   (as que têm episódio visto ou estão em Assistidos), da mais próxima para a mais distante.
@@ -92,7 +93,14 @@ const descricao = (item) =>
       Próximos episódios
     </h2>
 
-    <div class="trilho">
+    <TrilhoComSetas
+      largura="calc((100% - 48px) / 4)"
+      largura-media="calc((100% - 16px) / 2)"
+      largura-movel="calc((100% - 9px) / 2.15)"
+      espaco="16px"
+      espaco-movel="8px"
+      rotulo="Próximos episódios"
+    >
       <template v-if="carregando && !itens.length">
         <div v-for="n in 3" :key="n" class="item" aria-hidden="true">
           <div class="capa esqueleto"></div>
@@ -110,7 +118,7 @@ const descricao = (item) =>
         <strong class="titulo">{{ item.titulo }}</strong>
         <span class="descricao">{{ descricao(item) }}</span>
       </button>
-    </div>
+    </TrilhoComSetas>
   </section>
 </template>
 
@@ -147,18 +155,6 @@ margin: 0 0 16px;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
-}
-.trilho {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 36px) / 4);
-gap: 16px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  scroll-snap-type: x proximity;
-}
-.trilho::-webkit-scrollbar {
-  display: none;
 }
 .item {
   min-width: 0;
@@ -236,18 +232,9 @@ font-size: 12px;
 margin-top: 8px;
 border-radius: 4px;
 }
-@media (max-width: 899px) {
-  .trilho {
-    grid-auto-columns: calc((100% - 12px) / 2);
-  }
-}
 @media (max-width: 560px) {
   .proximos {
 padding: 0 16px;
-  }
-  .trilho {
-    grid-auto-columns: calc((100% - 9px) / 2.15);
-gap: 8px;
   }
 }
 </style>
