@@ -57,12 +57,39 @@ const abasEstudio = computed(() => [
 /* Títulos */
 const tipoTitulos = ref('todos')
 const filtroTitulosUtil = computed(() => obras.value.some((o) => o.tipo === 'filme') && obras.value.some((o) => o.tipo === 'serie'))
-const listaTitulos = useListaPesquisavel(obras, {
+// linha do tempo: mais recentes primeiro, agrupados por década (sem ano vão para o fim)
+const obrasPorAno = computed(() => [...obras.value].sort((a, b) => Number(b.ano || 0) - Number(a.ano || 0)))
+const decadaDe = (o) => (Number(o.ano) > 1900 ? Math.floor(Number(o.ano) / 10) * 10 : null)
+const rotuloDecada = (d) => (!d ? 'Sem data' : d < 2000 ? `Anos ${d % 100}` : `Anos ${d}`) // Anos 90 · Anos 2010
+const listaTitulos = useListaPesquisavel(obrasPorAno, {
   textoDe: (o) => [o.titulo, o.ano],
   filtro: (o) => tipoTitulos.value === 'todos' || o.tipo === tipoTitulos.value,
   porPagina: 12,
 })
 watch(tipoTitulos, () => listaTitulos.voltarAoInicio())
+// grupos dos títulos visíveis (paginação continua valendo) + total de cada década no filtro
+const decadasVisiveis = computed(() => {
+  const totais = new Map()
+  for (const o of listaTitulos.filtrados.value) totais.set(decadaDe(o), (totais.get(decadaDe(o)) || 0) + 1)
+  const grupos = []
+  for (const o of listaTitulos.visiveis.value) {
+    const d = decadaDe(o)
+    let g = grupos[grupos.length - 1]
+    if (!g || g.decada !== d) { g = { decada: d, rotulo: rotuloDecada(d), total: totais.get(d) || 0, itens: [] }; grupos.push(g) }
+    g.itens.push(o)
+  }
+  return grupos
+})
+// resumo da trajetória: títulos por década (barra proporcional)
+const resumoDecadas = computed(() => {
+  const totais = new Map()
+  for (const o of listaTitulos.filtrados.value) {
+    const d = decadaDe(o)
+    if (d) totais.set(d, (totais.get(d) || 0) + 1)
+  }
+  const maior = Math.max(1, ...totais.values())
+  return [...totais].sort((a, b) => a[0] - b[0]).map(([d, n]) => ({ decada: d, rotulo: d < 2000 ? `${d % 100}` : `${d}`, total: n, pct: Math.round((n / maior) * 100) }))
+})
 
 /* Dubladores que trabalharam no estúdio (vêm do mesmo índice, sem leitura extra) */
 const tituloPorChave = computed(() => new Map(obras.value.map((o) => [o.chave, o])))
@@ -455,9 +482,19 @@ watch(
 
           <BuscaLista v-model="listaTitulos.busca.value" placeholder="Buscar por título ou ano" rotulo="Buscar nos títulos" />
 
-          <div v-if="listaTitulos.visiveis.value.length" class="lista-vozes">
+          <!-- trajetória do estúdio: títulos por década -->
+          <div v-if="resumoDecadas.length > 1 && !listaTitulos.busca.value" class="decadas" aria-label="Títulos por década">
+            <div v-for="d in resumoDecadas" :key="d.decada" class="decada-col" :title="`${d.total} ${d.total === 1 ? 'título' : 'títulos'} nos anos ${d.decada}`">
+              <span class="decada-barra"><span :style="{ height: `${Math.max(d.pct, 6)}%` }" /></span>
+              <small>{{ d.rotulo }}</small>
+            </div>
+          </div>
+
+          <template v-for="g in decadasVisiveis" :key="g.decada ?? 'sem'">
+            <h3 class="decada-titulo">{{ g.rotulo }} <span>{{ g.total }}</span></h3>
+            <div class="lista-vozes">
             <CartaoVoz
-              v-for="t in listaTitulos.visiveis.value"
+              v-for="t in g.itens"
               :key="t.chave"
               :title="`Ver os dubladores de ${t.titulo}`"
               @click="abrirObra(t)"
@@ -467,8 +504,9 @@ watch(
               formato="poster"
               :poster="t.poster"
             />
-          </div>
-          <p v-else class="vazio">
+            </div>
+          </template>
+          <p v-if="!listaTitulos.visiveis.value.length" class="vazio">
             {{ obras.length ? `Nenhum título encontrado${listaTitulos.busca.value ? ' para essa busca' : ' para este filtro'}.` : 'Nenhum título cadastrado para este estúdio ainda.' }}
           </p>
 
@@ -618,4 +656,14 @@ watch(
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.decadas {
+  display: flex; align-items: flex-end; gap: 10px; height: 90px; margin: 4px 0 18px; padding: 10px 12px 6px;
+  border-radius: 14px; background: rgba(244, 237, 224, 0.03); overflow-x: auto;
+}
+.decada-col { flex: 1 0 34px; display: grid; justify-items: center; gap: 4px; height: 100%; grid-template-rows: 1fr auto; }
+.decada-barra { display: flex; align-items: flex-end; width: 100%; max-width: 28px; height: 100%; }
+.decada-barra span { width: 100%; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--gold), rgba(232, 184, 75, 0.45)); }
+.decada-col small { color: var(--muted); font-size: 10px; font-weight: 700; }
+.decada-titulo { margin: 18px 0 10px; font-family: var(--display); font-size: 15px; font-weight: 700; }
+.decada-titulo span { margin-left: 6px; color: var(--muted); font-family: var(--ui); font-size: 12px; }
 </style>
