@@ -833,7 +833,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
           </nav>
 
           <section v-if="aba === 'detalhes'" class="painel">
-            <DubladoresDestaque :chave="midia.chave" :elenco="elencoCompleto" :ficha="dublagens.fichaDe(midia.chave)" @ver-todos="abrirElencoDublado" />
+            <DubladoresDestaque :chave="midia.chave" :elenco="elencoCompleto" :midia="midia" :ficha="dublagens.fichaDe(midia.chave)" @ver-todos="abrirElencoDublado" />
             <button
               v-if="ehAdmin && midia.completo && !dublagens.temDublagem(midia.chave)"
               class="sem-dublagem"

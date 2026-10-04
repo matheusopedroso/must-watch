@@ -15,11 +15,12 @@ import { imagem } from '@/services/tmdb'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { nomesDosEstudios } from '@/utils/estudiosDublagem'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
-import { MAX_VERSOES, rotuloVersao } from '@/utils/fichaDublagem'
+import { MAX_VERSOES, rotuloVersao, versoesParaExibir } from '@/utils/fichaDublagem'
 
 const props = defineProps({
   chave: { type: String, default: '' },
   elenco: { type: Array, default: () => [] }, // em ordem de importância
+  midia: { type: Object, default: null },      // para achar a página na wiki ("Puxar da wiki")
   ficha: { type: Object, default: null },      // ficha da dublagem: { versoes: [{ estudio, ano, direcao, traducao, midia }] }
 })
 const emit = defineEmits(['ver-todos'])
@@ -59,7 +60,8 @@ const visiveis = computed(() => grupos.value.slice(0, MAX))
  * Ficha da dublagem: uma versão por estúdio/dublagem, cada uma com ano, direção,
  * tradução e mídia. Leitura num modal com uma aba por versão; o admin edita no mesmo formato.
  */
-const versoes = computed(() => props.ficha?.versoes || [])
+// para exibir: versões sem estúdio herdam o único estúdio da obra ("Delart - 1ª Dublagem")
+const versoes = computed(() => versoesParaExibir(props.ficha?.versoes || [], estudios.value))
 const temFicha = computed(() => versoes.value.length > 0)
 const vendoFicha = ref(false)
 const abaFicha = ref(0)
@@ -76,19 +78,45 @@ const versaoVazia = () => ({ estudio: '', ano: '', direcao: '', traducao: '', mi
 function abrirFicha() {
   vendoFicha.value = false
   const atuais = versoes.value.length ? versoes.value : [{ ...versaoVazia(), estudio: estudios.value.length === 1 ? estudios.value[0] : '' }]
-  formVersoes.value = atuais.map((v) => ({ ...versaoVazia(), ...v }))
+  formVersoes.value = atuais.map(({ estudio, ano, direcao, traducao, midia }) => ({ ...versaoVazia(), estudio, ano, direcao, traducao, midia }))
   abaEdicao.value = 0
+  avisoWiki.value = ''
   editandoFicha.value = true
 }
 function adicionarVersao() {
   if (formVersoes.value.length >= MAX_VERSOES) return
-  formVersoes.value = [...formVersoes.value, versaoVazia()]
+  // nova dublagem já com o estúdio da obra, quando há um só
+  formVersoes.value = [...formVersoes.value, { ...versaoVazia(), estudio: estudios.value.length === 1 ? estudios.value[0] : '' }]
   abaEdicao.value = formVersoes.value.length - 1
 }
 function removerVersao(i) {
   formVersoes.value = formVersoes.value.filter((_, j) => j !== i)
   abaEdicao.value = Math.max(0, Math.min(abaEdicao.value, formVersoes.value.length - 1))
 }
+/* "Puxar da wiki": preenche as abas com a ficha da página da obra (revisar e salvar) */
+const puxando = ref(false)
+const avisoWiki = ref('')
+async function puxarDaWiki() {
+  if (puxando.value) return
+  puxando.value = true
+  avisoWiki.value = ''
+  try {
+    const { buscarFichaNaWiki } = await import('@/services/importarDublagem')
+    const r = await buscarFichaNaWiki(props.midia, dublagens.fonteDe(props.chave), (atorId) => dublagens.dubladoresDe(props.chave, atorId))
+    if (!r) avisoWiki.value = 'Não achei a página desta obra na wiki.'
+    else if (!r.versoes.length) avisoWiki.value = `A página “${r.pagina?.titulo}” não tem ficha de dublagem no quadro.`
+    else {
+      formVersoes.value = r.versoes.map((v) => ({ ...versaoVazia(), ...v }))
+      abaEdicao.value = 0
+      avisoWiki.value = `${r.versoes.length} ${r.versoes.length === 1 ? 'dublagem preenchida' : 'dublagens preenchidas'} de “${r.pagina?.titulo}”. Revise e salve.`
+    }
+  } catch (e) {
+    avisoWiki.value = `Não foi possível consultar a wiki agora (${e?.message || e}).`
+  } finally {
+    puxando.value = false
+  }
+}
+
 async function salvarFicha() {
   if (salvandoFicha.value) return
   salvandoFicha.value = true
@@ -166,7 +194,7 @@ function abrir(d) {
   </section>
 
   <!-- ficha da dublagem (leitura): uma aba por estúdio/dublagem -->
-  <ModalBase :aberto="vendoFicha" :camada="280" rotulo="Ficha da dublagem" @fechar="vendoFicha = false">
+  <ModalBase :aberto="vendoFicha" :camada="280" largura="680px" rotulo="Ficha da dublagem" @fechar="vendoFicha = false">
     <h2 class="modal-titulo">Ficha da dublagem</h2>
     <p class="modal-desc">{{ versoes.length > 1 ? `${versoes.length} dublagens` : resumo }}</p>
     <div v-if="versoes.length > 1" class="abas-ficha" role="tablist">
@@ -179,7 +207,7 @@ function abrir(d) {
         role="tab"
         :aria-selected="abaFicha === i"
         @click="abaFicha = i"
-      >{{ rotuloVersao(v, i) }}</button>
+      >{{ v.rotulo }}</button>
     </div>
     <dl v-if="versoes[abaFicha]" class="ficha-dublagem">
       <div v-if="versoes[abaFicha].estudio"><dt>Estúdio</dt><dd>{{ versoes[abaFicha].estudio }}</dd></div>
@@ -195,9 +223,15 @@ function abrir(d) {
   </ModalBase>
 
   <!-- edição (admin): uma aba por dublagem, com adicionar e remover -->
-  <ModalBase :aberto="editandoFicha" :camada="300" rotulo="Editar ficha da dublagem" @fechar="editandoFicha = false">
+  <ModalBase :aberto="editandoFicha" :camada="300" largura="680px" rotulo="Editar ficha da dublagem" @fechar="editandoFicha = false">
     <h2 class="modal-titulo">Ficha da dublagem</h2>
     <p class="modal-desc">Uma aba para cada dublagem (estúdio). Deixe em branco o que não souber.</p>
+    <div class="puxar-wiki">
+      <button class="pilula destaque" type="button" :disabled="puxando" @click="puxarDaWiki">
+        {{ puxando ? 'Buscando na wiki…' : 'Puxar da wiki' }}
+      </button>
+      <small v-if="avisoWiki">{{ avisoWiki }}</small>
+    </div>
     <div class="abas-ficha" role="tablist">
       <button
         v-for="(v, i) in formVersoes"
@@ -207,7 +241,7 @@ function abrir(d) {
         type="button"
         role="tab"
         @click="abaEdicao = i"
-      >{{ rotuloVersao(v, i) }}</button>
+      >{{ rotuloVersao(v, i, formVersoes.filter((x) => x.estudio === v.estudio).length > 1) }}</button>
       <button v-if="formVersoes.length < MAX_VERSOES" class="aba-ficha nova" type="button" @click="adicionarVersao">+ Dublagem</button>
     </div>
     <template v-if="formVersoes[abaEdicao]">
@@ -298,4 +332,6 @@ function abrir(d) {
 .grade-campos { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
 .remover-versao { margin-top: 14px; }
 .remover-versao:hover { color: #d98a78 !important; border-color: rgba(217, 138, 120, 0.6) !important; }
+.puxar-wiki { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin: -4px 0 14px; }
+.puxar-wiki small { color: var(--muted); font-size: 11.5px; text-align: center; }
 </style>

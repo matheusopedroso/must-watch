@@ -12,6 +12,7 @@ const props = defineProps({
   aberto: { type: Boolean, default: false },
   camada: { type: Number, default: 200 }, // z-index: modais abertos por cima usam um número maior
   rotulo: { type: String, default: '' },
+  largura: { type: String, default: '' }, // largura máxima (ex.: '680px'); padrão 480px
 })
 const emit = defineEmits(['fechar'])
 const id = Symbol('modal')
@@ -44,7 +45,7 @@ useEventListener(document, 'keydown', (e) => {
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="aberto" class="fundo" :style="{ zIndex: camada }" @click.self="emit('fechar')">
-        <div class="folha" role="dialog" aria-modal="true" :aria-label="rotulo">
+        <div class="folha" role="dialog" aria-modal="true" :aria-label="rotulo" :style="largura ? { maxWidth: largura } : undefined">
           <button class="fechar" aria-label="Fechar" @click="emit('fechar')">×</button>
           <slot />
         </div>

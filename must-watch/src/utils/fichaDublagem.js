@@ -33,5 +33,26 @@ export function normalizarFicha(ficha) {
   return { versoes: versoesLimpas.filter(temConteudo).slice(0, MAX_VERSOES) }
 }
 
-// rótulo da aba: estúdio (+ ano) ou "1ª dublagem"
-export const rotuloVersao = (v, i) => [v.estudio || `${i + 1}ª dublagem`, v.ano].filter(Boolean).join(' · ')
+/*
+ * Versões prontas para exibir: sem estúdio, herdam o único estúdio da obra (dos vínculos).
+ * Rótulo da aba: "Delart - 1ª Dublagem" quando o estúdio se repete (ou foi herdado);
+ * "Herbert Richers · 1980" quando cada aba tem estúdio próprio.
+ */
+export function versoesParaExibir(versoes = [], estudiosDaObra = []) {
+  const unico = estudiosDaObra.length === 1 ? estudiosDaObra[0] : ''
+  const lista = versoes.map((v) => ({ ...v, estudio: v.estudio || unico, herdado: !v.estudio && Boolean(unico) }))
+  const contagem = new Map()
+  for (const v of lista) contagem.set(v.estudio, (contagem.get(v.estudio) || 0) + 1)
+  return lista.map((v, i) => ({
+    ...v,
+    rotulo: rotuloVersao(v, i, lista.length > 1 && (v.herdado || contagem.get(v.estudio) > 1)),
+  }))
+}
+
+// rótulo da aba (também usado no editor)
+export function rotuloVersao(v, i, numerar = false) {
+  const ordem = `${i + 1}ª Dublagem`
+  if (!v.estudio) return [ordem, v.ano].filter(Boolean).join(' · ')
+  if (numerar) return `${v.estudio} - ${ordem}`
+  return [v.estudio, v.ano].filter(Boolean).join(' · ')
+}

@@ -116,6 +116,28 @@ const anoProximo = (a, b) => a && b && Math.abs(Number(a) - Number(b)) <= 1
  * precisa casar atores com o elenco do TMDB e, de preferência, título original/ano.
  * Devolve { pagina, resultado } ou null quando não encontra com segurança.
  */
+/*
+ * Ficha da dublagem direto da wiki (botão "Puxar da wiki" no editor da ficha).
+ * Usa a página já ligada à obra (fonte da importação); sem ela, procura com as
+ * mesmas regras de segurança da importação automática. Devolve { versoes, pagina } ou null.
+ */
+export async function buscarFichaNaWiki(midia, fonte, existentesDe) {
+  let wikitexto = ''
+  // título da página: o salvo na fonte ou o que está no link (".../wiki/Título")
+  const tituloDaFonte = fonte?.titulo
+    || (fonte?.url?.includes('/wiki/') ? decodeURIComponent(fonte.url.split('/wiki/')[1].split(/[?#]/)[0]).replace(/_/g, ' ') : '')
+  let pagina = tituloDaFonte ? { titulo: tituloDaFonte, url: fonte.url } : null
+  if (pagina) wikitexto = (await obterWikitexto(pagina.titulo)).wikitexto || ''
+  if (!wikitexto) {
+    const achado = await encontrarPaginaAutomatica(midia, existentesDe)
+    if (!achado) return null
+    pagina = { titulo: achado.pagina.titulo, url: achado.pagina.url }
+    wikitexto = (await obterWikitexto(achado.pagina.titulo)).wikitexto || ''
+  }
+  const ficha = normalizarFicha(lerFichaDublagem(wikitexto))
+  return ficha.versoes.length ? { ...ficha, pagina } : { versoes: [], pagina }
+}
+
 export async function encontrarPaginaAutomatica(midia, existentesDe) {
   // títulos brasileiros antigos entram por último: a wiki às vezes usa o nome da época (VHS, TV)
   const termos = [...new Set([midia?.titulo, midia?.tituloOriginal, ...(midia?.titulosAlternativos || [])].filter(Boolean))]
