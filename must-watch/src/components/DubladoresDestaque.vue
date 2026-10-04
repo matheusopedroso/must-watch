@@ -4,7 +4,10 @@
  * (foto, nome, quem dubla e o estúdio). Cabeçalho com estúdio(s) e total de vozes,
  * e "Ver todos" leva à aba Elenco. Sem leitura extra: usa a dublagem já carregada.
  */
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import ModalBase from '@/components/ModalBase.vue'
+import { useContaStore } from '@/stores/conta'
+import { useUiStore } from '@/stores/ui'
 import { useRouter } from 'vue-router'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
@@ -12,10 +15,12 @@ import { imagem } from '@/services/tmdb'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { nomesDosEstudios } from '@/utils/estudiosDublagem'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
+import { MAX_VERSOES, rotuloVersao } from '@/utils/fichaDublagem'
 
 const props = defineProps({
   chave: { type: String, default: '' },
   elenco: { type: Array, default: () => [] }, // em ordem de importância
+  ficha: { type: Object, default: null },      // ficha da dublagem: { versoes: [{ estudio, ano, direcao, traducao, midia }] }
 })
 const emit = defineEmits(['ver-todos'])
 
@@ -23,6 +28,9 @@ const router = useRouter()
 const dublagens = useDublagensStore()
 const pessoas = usePessoasStore()
 const MAX = 12
+const conta = useContaStore()
+const ui = useUiStore()
+const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 
 // um cartão por ator/personagem (ordem do elenco); quem teve mais de uma voz
 // mostra os rostos encavalados
@@ -47,6 +55,51 @@ const resumo = computed(() => {
   return partes.join(' · ')
 })
 const visiveis = computed(() => grupos.value.slice(0, MAX))
+/*
+ * Ficha da dublagem: uma versão por estúdio/dublagem, cada uma com ano, direção,
+ * tradução e mídia. Leitura num modal com uma aba por versão; o admin edita no mesmo formato.
+ */
+const versoes = computed(() => props.ficha?.versoes || [])
+const temFicha = computed(() => versoes.value.length > 0)
+const vendoFicha = ref(false)
+const abaFicha = ref(0)
+function verFicha() {
+  abaFicha.value = 0
+  vendoFicha.value = true
+}
+
+const editandoFicha = ref(false)
+const salvandoFicha = ref(false)
+const formVersoes = ref([])
+const abaEdicao = ref(0)
+const versaoVazia = () => ({ estudio: '', ano: '', direcao: '', traducao: '', midia: '' })
+function abrirFicha() {
+  vendoFicha.value = false
+  const atuais = versoes.value.length ? versoes.value : [{ ...versaoVazia(), estudio: estudios.value.length === 1 ? estudios.value[0] : '' }]
+  formVersoes.value = atuais.map((v) => ({ ...versaoVazia(), ...v }))
+  abaEdicao.value = 0
+  editandoFicha.value = true
+}
+function adicionarVersao() {
+  if (formVersoes.value.length >= MAX_VERSOES) return
+  formVersoes.value = [...formVersoes.value, versaoVazia()]
+  abaEdicao.value = formVersoes.value.length - 1
+}
+function removerVersao(i) {
+  formVersoes.value = formVersoes.value.filter((_, j) => j !== i)
+  abaEdicao.value = Math.max(0, Math.min(abaEdicao.value, formVersoes.value.length - 1))
+}
+async function salvarFicha() {
+  if (salvandoFicha.value) return
+  salvandoFicha.value = true
+  try {
+    const ok = await dublagens.salvarFicha(props.chave, { versoes: formVersoes.value })
+    ui.avisar(ok ? 'Ficha da dublagem salva ✓' : 'Não foi possível salvar agora')
+    if (ok) editandoFicha.value = false
+  } finally {
+    salvandoFicha.value = false
+  }
+}
 
 const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto)
 const estudiosDoGrupo = (g) => [...new Set(g.dubladores.flatMap(nomesDosEstudios))]
@@ -69,8 +122,18 @@ function abrir(d) {
         <h2 class="titulo">Dubladores desta obra</h2>
         <small class="resumo">{{ resumo }}</small>
       </div>
-      <button class="pilula destaque-todos" type="button" @click="emit('ver-todos')">Ver todos</button>
+      <span class="acoes-cabecalho">
+        <!-- ficha em modal: não ocupa a página de quem não se interessa por dublagem -->
+        <button v-if="temFicha" class="pilula" type="button" title="Estúdio, direção de dublagem, tradução e mídia" @click="verFicha">
+          Ficha da dublagem
+        </button>
+        <button v-else-if="ehAdmin" class="pilula" type="button" title="Adicionar direção de dublagem, tradução e mídia" @click="abrirFicha">
+          + Ficha
+        </button>
+        <button class="pilula destaque-todos" type="button" @click="emit('ver-todos')">Ver todos</button>
+      </span>
     </div>
+
 
     <TrilhoComSetas largura="140px" largura-movel="112px" espaco="12px" espaco-movel="10px" rotulo="Dubladores desta obra">
       <div v-for="g in visiveis" :key="g.ator.id" class="voz">
@@ -101,6 +164,70 @@ function abrir(d) {
       </div>
     </TrilhoComSetas>
   </section>
+
+  <!-- ficha da dublagem (leitura): uma aba por estúdio/dublagem -->
+  <ModalBase :aberto="vendoFicha" :camada="280" rotulo="Ficha da dublagem" @fechar="vendoFicha = false">
+    <h2 class="modal-titulo">Ficha da dublagem</h2>
+    <p class="modal-desc">{{ versoes.length > 1 ? `${versoes.length} dublagens` : resumo }}</p>
+    <div v-if="versoes.length > 1" class="abas-ficha" role="tablist">
+      <button
+        v-for="(v, i) in versoes"
+        :key="i"
+        class="aba-ficha"
+        :class="{ ativa: abaFicha === i }"
+        type="button"
+        role="tab"
+        :aria-selected="abaFicha === i"
+        @click="abaFicha = i"
+      >{{ rotuloVersao(v, i) }}</button>
+    </div>
+    <dl v-if="versoes[abaFicha]" class="ficha-dublagem">
+      <div v-if="versoes[abaFicha].estudio"><dt>Estúdio</dt><dd>{{ versoes[abaFicha].estudio }}</dd></div>
+      <div v-if="versoes[abaFicha].ano"><dt>Ano</dt><dd>{{ versoes[abaFicha].ano }}</dd></div>
+      <div v-if="versoes[abaFicha].direcao"><dt>Direção de dublagem</dt><dd>{{ versoes[abaFicha].direcao }}</dd></div>
+      <div v-if="versoes[abaFicha].traducao"><dt>Tradução</dt><dd>{{ versoes[abaFicha].traducao }}</dd></div>
+      <div v-if="versoes[abaFicha].midia"><dt>Mídia</dt><dd>{{ versoes[abaFicha].midia }}</dd></div>
+    </dl>
+    <div class="modal-acoes">
+      <button v-if="ehAdmin" class="btn muted radius-md medium" type="button" @click="abrirFicha">Editar</button>
+      <button class="btn primary radius-md medium" type="button" @click="vendoFicha = false">Fechar</button>
+    </div>
+  </ModalBase>
+
+  <!-- edição (admin): uma aba por dublagem, com adicionar e remover -->
+  <ModalBase :aberto="editandoFicha" :camada="300" rotulo="Editar ficha da dublagem" @fechar="editandoFicha = false">
+    <h2 class="modal-titulo">Ficha da dublagem</h2>
+    <p class="modal-desc">Uma aba para cada dublagem (estúdio). Deixe em branco o que não souber.</p>
+    <div class="abas-ficha" role="tablist">
+      <button
+        v-for="(v, i) in formVersoes"
+        :key="i"
+        class="aba-ficha"
+        :class="{ ativa: abaEdicao === i }"
+        type="button"
+        role="tab"
+        @click="abaEdicao = i"
+      >{{ rotuloVersao(v, i) }}</button>
+      <button v-if="formVersoes.length < MAX_VERSOES" class="aba-ficha nova" type="button" @click="adicionarVersao">+ Dublagem</button>
+    </div>
+    <template v-if="formVersoes[abaEdicao]">
+      <div class="grade-campos">
+        <label><span class="rotulo-campo">Estúdio</span><input v-model="formVersoes[abaEdicao].estudio" class="campo" type="text" maxlength="120" /></label>
+        <label><span class="rotulo-campo">Ano</span><input v-model="formVersoes[abaEdicao].ano" class="campo" type="text" maxlength="20" placeholder="Ex.: 1997" /></label>
+      </div>
+      <label><span class="rotulo-campo">Direção de dublagem</span><input v-model="formVersoes[abaEdicao].direcao" class="campo" type="text" maxlength="300" /></label>
+      <label><span class="rotulo-campo">Tradução</span><input v-model="formVersoes[abaEdicao].traducao" class="campo" type="text" maxlength="300" /></label>
+      <label><span class="rotulo-campo">Mídia</span><input v-model="formVersoes[abaEdicao].midia" class="campo" type="text" maxlength="300" placeholder="Ex.: Cinema / TV (Globo) / Netflix" /></label>
+      <button class="pilula remover-versao" type="button" @click="removerVersao(abaEdicao)">Remover esta dublagem</button>
+    </template>
+    <p v-else class="modal-desc">Nenhuma dublagem. Use “+ Dublagem” para adicionar.</p>
+    <div class="modal-acoes">
+      <button class="btn muted radius-md medium" type="button" @click="editandoFicha = false">Cancelar</button>
+      <button class="btn primary radius-md medium" type="button" :disabled="salvandoFicha" @click="salvarFicha">
+        {{ salvandoFicha ? 'Salvando…' : 'Salvar' }}
+      </button>
+    </div>
+  </ModalBase>
 </template>
 
 <style scoped>
@@ -149,4 +276,26 @@ function abrir(d) {
   .rostos.varios .foto { width: 58px; height: 58px; }
   .rostos.varios .foto + .foto { margin-left: -18px; }
 }
+.ficha-dublagem {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 20px; margin: 0;
+  padding: 12px 14px; border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
+}
+.ficha-dublagem dt { color: var(--muted); font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.ficha-dublagem dd { margin: 3px 0 0; color: var(--cream); font-size: 13px; line-height: 1.4; }
+.acoes-cabecalho { display: flex; gap: 6px; }
+.modal-titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 22px; text-align: center; }
+.modal-desc { margin: 0 0 14px; color: var(--muted); font-size: 12px; text-align: center; }
+.rotulo-campo { display: block; margin: 12px 0 6px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.modal-acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.abas-ficha { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 14px; padding-bottom: 4px; scrollbar-width: none; }
+.aba-ficha {
+  flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  border: 1px solid rgba(244, 237, 224, 0.14); background: none; color: var(--muted);
+  font-family: var(--ui); font-size: 12px; font-weight: 700;
+}
+.aba-ficha.ativa { border-color: var(--gold); background: var(--gold); color: #231803; }
+.aba-ficha.nova { border-style: dashed; color: var(--gold); }
+.grade-campos { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+.remover-versao { margin-top: 14px; }
+.remover-versao:hover { color: #d98a78 !important; border-color: rgba(217, 138, 120, 0.6) !important; }
 </style>

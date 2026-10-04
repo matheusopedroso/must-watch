@@ -2,6 +2,7 @@ import { idLocalDe } from '@/utils/pessoaLocal'
 import { origemValida } from '@/utils/origemDublagem'
 import { limparEstudiosPorTemporada, nomesDosEstudios } from '@/utils/estudiosDublagem'
 import { limparTemporadas } from '@/utils/temporadas'
+import { normalizarFicha } from '@/utils/fichaDublagem'
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { limparNomeEstudio } from './estudios.js'
 import { juntarNoIndiceLocais, tirarDoIndiceLocais } from './pessoas.js'
@@ -17,8 +18,28 @@ import { juntarNoIndiceLocais, tirarDoIndiceLocais } from './pessoas.js'
  * `id` é o id do dublador no TMDB quando existir; dubladores cadastrados
  * manualmente ficam com id null.
  * ------------------------------------------------------------------ */
+/*
+ * Ficha da dublagem editada à mão (admin): { direcao, traducao, midia }.
+ * Campo vazio apaga o valor. Grava só o mapa `ficha` do documento da obra.
+ */
+export async function salvarFichaDublagemFirebase(chave, ficha = {}) {
+  if (!firebaseConfigurado || !chave) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { doc, updateDoc, setDoc, deleteField } = contexto.firestore
+  const limpa = normalizarFicha(ficha)
+  const ref = doc(contexto.db, 'dublagens', String(chave))
+  // substitui a ficha inteira (versões removidas somem); sem versões, apaga o campo
+  try {
+    await updateDoc(ref, { ficha: limpa.versoes.length ? limpa : deleteField() })
+  } catch {
+    if (limpa.versoes.length) await setDoc(ref, { chave: String(chave), ficha: limpa }, { merge: true })
+  }
+  return limpa
+}
+
 export async function carregarDublagensFirebase(chave) {
-  const vazio = { atores: {}, fonte: null, autoImport: null }
+  const vazio = { atores: {}, fonte: null, autoImport: null, ficha: null }
   if (!firebaseConfigurado || !chave) return vazio
 
   const contexto = await obterContextoFirestore()
@@ -37,6 +58,7 @@ export async function carregarDublagensFirebase(chave) {
     autoImport: dados.autoImport?.status
       ? { status: String(dados.autoImport.status), em: Number(dados.autoImport.em) || 0 }
       : null,
+    ficha: dados.ficha && typeof dados.ficha === 'object' ? normalizarFicha(dados.ficha) : null,
   }
 }
 
@@ -125,7 +147,7 @@ function limparListaDublagem(lista, tipo) {
 
 /*
  * entradas: [{ ator: { id, nome, foto, personagem }, lista: [...], anteriores: [...] }]
- * extras:   { fonte?: { nome, url }, autoImport?: { status, pagina? } }
+ * extras:   { fonte?: { nome, url }, autoImport?: { status, pagina? }, ficha?: { direcao, traducao, midia } }
  */
 export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra = {}, extras = {}) {
   if (!firebaseConfigurado || !chave) return false
@@ -206,6 +228,10 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
   if (extras.fonte?.url) {
     docObra.fonte = limparFonte(extras.fonte, agora)
   }
+  // ficha da dublagem da obra: só os campos preenchidos; os que já existem e não vieram ficam
+  // ficha da dublagem (uma versão por estúdio); importação só grava se trouxe algo
+  const fichaNova = normalizarFicha(extras.ficha)
+  if (fichaNova.versoes.length) docObra.ficha = fichaNova
   if (extras.autoImport?.status) {
     docObra.autoImport = {
       status: String(extras.autoImport.status),
@@ -650,6 +676,7 @@ export async function apagarDublagemObraFirebase(chave) {
     chave: String(chave),
     atores: Object.fromEntries(Object.keys(atores).map((id) => [id, deleteField()])),
     fonte: deleteField(),
+    ficha: deleteField(),
     autoImport: { status: 'apagado', pagina: null, em: agora },
   }
   const gravacoes = [[doc(contexto.db, 'dublagens', String(chave)), docObra]]

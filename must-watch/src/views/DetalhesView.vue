@@ -415,7 +415,7 @@ async function importarAutomaticamente(obra) {
       c,
       seguras.map((l) => ({ ator: l.ator, lista: listaFinal(l, padrao) })),
       obra,
-      { fonte: achado.pagina, autoImport: { status: 'importado', pagina: achado.pagina.url } },
+      { fonte: achado.pagina, autoImport: { status: 'importado', pagina: achado.pagina.url }, ficha: achado.resultado.ficha || null },
     )
     if (!ok) throw new Error('gravação recusada')
     resolverProblemaDublagem({ chave: c, pagina: achado.pagina.titulo })
@@ -833,7 +833,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
           </nav>
 
           <section v-if="aba === 'detalhes'" class="painel">
-            <DubladoresDestaque :chave="midia.chave" :elenco="elencoCompleto" @ver-todos="abrirElencoDublado" />
+            <DubladoresDestaque :chave="midia.chave" :elenco="elencoCompleto" :ficha="dublagens.fichaDe(midia.chave)" @ver-todos="abrirElencoDublado" />
             <button
               v-if="ehAdmin && midia.completo && !dublagens.temDublagem(midia.chave)"
               class="sem-dublagem"

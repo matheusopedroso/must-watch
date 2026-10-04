@@ -9,7 +9,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { interpretarWikitexto, lerInfoboxObra } from '@/services/dublagemWiki'
+import { interpretarWikitexto, lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki'
 import { limparNomeEstudio } from '@/services/firebase/estudios'
 
 const pagina = (nome) => readFileSync(new URL(`./fixtures/wiki/${nome}.txt`, import.meta.url), 'utf8')
@@ -29,6 +29,16 @@ test('O Estranho Mundo de Jack: campos do infobox colados na mesma linha', () =>
     tituloOriginal: 'The Nightmare Before Christmas',
     ano: '1993',
   })
+})
+
+test('O Estranho Mundo de Jack: ficha com uma versão por dublagem (campos na mesma linha)', () => {
+  const { versoes } = lerFichaDublagem(pagina('o-estranho-mundo-de-jack'))
+  // direção musical, locutor, placas e "lugar de dublagem" não entram; o ano vem de data_de_gravação
+  assert.deepEqual(versoes.map(({ numero, estudio, ano, direcao, traducao }) => ({ numero, estudio, ano, direcao, traducao })), [
+    { numero: 1, estudio: 'Megassom', ano: '1995', direcao: 'Orlando Viggiani', traducao: undefined },
+    { numero: 2, estudio: 'Double Sound', ano: '1998', direcao: 'Marlene Costa', traducao: 'Pavlos Euthymiou' },
+    { numero: 3, estudio: 'Delart', ano: '2011', direcao: 'Guilherme Briggs', traducao: 'Pavlos Euthymiou' },
+  ])
 })
 
 test('O Estranho Mundo de Jack: estúdio de cada dublador pela coluna da tabela', () => {

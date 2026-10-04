@@ -90,6 +90,7 @@ export async function importarPaginaDaWiki(tituloPagina, tipo, { dublagens, estu
     {
       fonte: fonteDaPagina(pagina),
       autoImport: { status: 'importado', pagina: pagina.url },
+      ficha: resultado.ficha || null,
     },
   )
   if (!ok) throw new Error('A gravação foi recusada')

@@ -95,6 +95,7 @@ async function usarTextoColado() {
 }
 
 const ehSerie = computed(() => props.midia?.tipo === 'serie')
+const fichaDublagem = ref(null) // direção, tradução e mídia lidas da página/ficha
 
 async function montarPrevia(wikitexto, fonteEscolhida) {
   const chave = props.midia?.chave
@@ -108,6 +109,7 @@ async function montarPrevia(wikitexto, fonteEscolhida) {
   // estúdio padrão: o do infobox quando é um só (colunas por estúdio já vêm preenchidas)
   estudio.value = resultado.estudios.length === 1 ? resultado.estudios[0] : ''
   estudiosDaPagina.value = resultado.estudios
+  fichaDublagem.value = resultado.ficha || null
   fonte.value = fonteEscolhida
   etapa.value = 'previa'
 }
@@ -133,7 +135,7 @@ async function importar() {
     props.midia?.chave,
     entradas,
     props.midia,
-    fonte.value ? { fonte: fonte.value } : {},
+    { ...(fonte.value ? { fonte: fonte.value } : {}), ...(fichaDublagem.value ? { ficha: fichaDublagem.value } : {}) },
   )
 
   salvando.value = false

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
 import { limparTemporadas } from '@/utils/temporadas'
+import { normalizarFicha } from '@/utils/fichaDublagem'
 import { origemValida } from '@/utils/origemDublagem'
 import { idDaPessoa, idLocalDe } from '@/utils/pessoaLocal'
 import {
@@ -14,7 +15,9 @@ import {
   apagarDublagemObraFirebase,
   excluirDubladorFirebase,
   desligarDubladorDoTmdbFirebase,
-  transferirDublagensFirebase, limparNomeEstudio } from '@/services/firebase'
+  transferirDublagensFirebase, limparNomeEstudio,
+  salvarFichaDublagemFirebase,
+} from '@/services/firebase'
 
 /*
  * Dubladores por obra: dados.value[chaveDaObra][atorId] = { lista: [{ id, nome, foto, estudio, temporadas, observacao, origem }] }
@@ -37,6 +40,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   const dados = useLocalStorage('mustwatch:dublagens-cache', {})
   const atualizados = useLocalStorage('mustwatch:dublagens-cache-atualizado', {})
   const fontes = useLocalStorage('mustwatch:dublagens-fontes', {})
+  const fichas = useLocalStorage('mustwatch:dublagens-fichas', {}) // chave -> { direcao, traducao, midia }
   const tentativas = useLocalStorage('mustwatch:dublagens-auto', {}) // chave -> { status, em }
   const TTL = 30 * 60 * 1000
 
@@ -47,9 +51,10 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (valido && !forcar) return dados.value[chave]
 
     try {
-      const { atores, fonte, autoImport } = await carregarDublagensFirebase(chave)
+      const { atores, fonte, autoImport, ficha } = await carregarDublagensFirebase(chave)
       dados.value = { ...dados.value, [chave]: atores }
       fontes.value = { ...fontes.value, [chave]: fonte }
+      fichas.value = { ...fichas.value, [chave]: ficha }
       tentativas.value = { ...tentativas.value, [chave]: autoImport }
       atualizados.value = { ...atualizados.value, [chave]: Date.now() }
       return atores
@@ -65,6 +70,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (!resultado) return null
     dados.value = { ...dados.value, [chave]: {} }
     fontes.value = { ...fontes.value, [chave]: null }
+    fichas.value = { ...fichas.value, [chave]: null }
     tentativas.value = { ...tentativas.value, [chave]: { status: 'apagado', em: Date.now() } }
     atualizados.value = { ...atualizados.value, [chave]: Date.now() }
     return resultado
@@ -86,6 +92,17 @@ export const useDublagensStore = defineStore('dublagens', () => {
   }
 
   const fonteDe = (chave) => (chave ? fontes.value?.[chave] || null : null)
+  // sempre no formato { versoes: [...] } (caches antigos tinham campos soltos)
+  const fichaDe = (chave) => {
+    const f = chave ? fichas.value?.[chave] : null
+    return f ? normalizarFicha(f) : null
+  }
+  // admin: edita direção, tradução e mídia da dublagem da obra
+  async function salvarFicha(chave, ficha) {
+    const limpa = await salvarFichaDublagemFirebase(chave, ficha)
+    if (limpa) fichas.value = { ...fichas.value, [chave]: limpa.versoes.length ? limpa : null }
+    return Boolean(limpa)
+  }
 
   function dubladoresDe(chave, atorId) {
     if (!chave || !atorId) return []
@@ -166,6 +183,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
       dados.value = { ...dados.value, [chave]: atores }
       atualizados.value = { ...atualizados.value, [chave]: Date.now() }
       if (extras.fonte?.url) fontes.value = { ...fontes.value, [chave]: { nome: extras.fonte.nome, url: extras.fonte.url } }
+      if (extras.ficha?.versoes?.length) fichas.value = { ...fichas.value, [chave]: extras.ficha }
       if (extras.autoImport?.status) tentativas.value = { ...tentativas.value, [chave]: { status: extras.autoImport.status, em: Date.now() } }
       return true
     } catch (erro) {
@@ -310,7 +328,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     transferirDublagens,
     desligarDoTmdb,
     sincronizarPessoa,
-    dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, dubladoresDe, temDublagem,
+    dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, fichaDe, salvarFicha, dubladoresDe, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
     definir, definirLote, obrasDublada, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, dubladoresDoAtor,
   }

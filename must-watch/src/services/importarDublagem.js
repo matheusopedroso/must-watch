@@ -4,7 +4,8 @@
  */
 import { buscarAtores } from '@/services/tmdb'
 import { carregarPessoasDesativadasFirebase } from '@/services/firebase'
-import { buscarPaginasWiki, fonteDaPagina, interpretarTextoSimples, interpretarWikitexto, lerInfoboxObra, normalizarNome, obterWikitexto, pareceWikitexto } from '@/services/dublagemWiki'
+import { normalizarFicha } from '@/utils/fichaDublagem'
+import { buscarPaginasWiki, fonteDaPagina, interpretarTextoSimples, interpretarWikitexto, lerFichaDublagem, lerInfoboxObra, normalizarNome, obterWikitexto, pareceWikitexto } from '@/services/dublagemWiki'
 
 export const mesmoDublador = (a, b) =>
   (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
@@ -77,7 +78,13 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
     return { id: i, linha, ator, dubladores, existentes, novos, situacao, origem: ehWiki ? 'wiki' : 'ficha', marcada: situacao === 'novo' || situacao === 'soma' }
   }))
 
-  return { linhas, estudios: lido.estudios, adicionais: lido.adicionais, infobox: ehWiki ? lerInfoboxObra(wikitexto) : null }
+  const infobox = ehWiki ? lerInfoboxObra(wikitexto) : null
+  // ficha da dublagem (direção, tradução, mídia): do infobox da wiki ou da ficha colada
+  // ficha colada: uma versão (estúdio só quando a ficha cita um)
+  const ficha = ehWiki
+    ? normalizarFicha(lerFichaDublagem(wikitexto))
+    : normalizarFicha({ versoes: [{ ...lido.ficha, estudio: lido.estudios.length === 1 ? lido.estudios[0] : '' }] })
+  return { linhas, estudios: lido.estudios, adicionais: lido.adicionais, infobox, ficha: ficha.versoes.length ? ficha : null }
 }
 
 /* Lista final de um ator: mantém os existentes (completando o que falta) e soma os novos */

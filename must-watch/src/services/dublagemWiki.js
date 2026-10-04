@@ -443,6 +443,94 @@ export function lerInfoboxObra(texto) {
   return { tituloOriginal, ano }
 }
 
+/*
+ * Campos do infobox da obra como pares { chave, valor }. Na wiki vários campos vêm
+ * na MESMA linha ("|estúdio_de_dublagem_1=[[Megassom]]|direção_de_dublagem_1=…"), então
+ * o bloco é dividido em "|" só fora de [[…]] e {{…}}.
+ */
+function camposDoInfobox(wiki) {
+  const inicio = wiki.search(/\{\{\s*Infobox/i)
+  if (inicio < 0) return []
+  // fim do infobox: o "}}" que fecha o "{{" inicial
+  let nivel = 0
+  let fim = wiki.length
+  for (let i = inicio; i < wiki.length - 1; i++) {
+    if (wiki[i] === '{' && wiki[i + 1] === '{') { nivel++; i++ } else if (wiki[i] === '}' && wiki[i + 1] === '}') {
+      nivel--
+      i++
+      if (nivel === 0) { fim = i - 1; break }
+    }
+  }
+  const corpo = wiki.slice(inicio + 2, fim)
+  const partes = []
+  let atual = ''
+  let colchetes = 0
+  let chaves = 0
+  for (let i = 0; i < corpo.length; i++) {
+    const par = corpo.slice(i, i + 2)
+    if (par === '[[') { colchetes++; atual += par; i++; continue }
+    if (par === ']]') { colchetes = Math.max(0, colchetes - 1); atual += par; i++; continue }
+    if (par === '{{') { chaves++; atual += par; i++; continue }
+    if (par === '}}') { chaves = Math.max(0, chaves - 1); atual += par; i++; continue }
+    if (corpo[i] === '|' && !colchetes && !chaves) { partes.push(atual); atual = ''; continue }
+    atual += corpo[i]
+  }
+  partes.push(atual)
+  return partes.slice(1) // a primeira parte é o nome do modelo
+    .map((p) => {
+      const igual = p.indexOf('=')
+      if (igual < 0) return null
+      return { chave: p.slice(0, igual).trim(), valor: p.slice(igual + 1).trim() }
+    })
+    .filter(Boolean)
+}
+
+/*
+ * Ficha da dublagem no infobox da obra: uma versão por dublagem numerada
+ * ("estúdio_de_dublagem_1", "direção_de_dublagem_2", "tradução 3"…). O ano de cada
+ * uma sai de "data_de_gravação" ("1995 (Megassom) · 1998 (Double Sound)…").
+ *   { versoes: [{ numero, estudio, ano, direcao, traducao }], midia }
+ */
+export function lerFichaDublagem(texto) {
+  const wiki = String(texto || '')
+  const sem = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[_\s]+/g, ' ').trim()
+  const versoes = new Map()
+  let midia = null
+  let gravacao = ''
+  for (const { chave, valor } of camposDoInfobox(wiki)) {
+    const c = sem(chave)
+    const v = limparMarcacao(valor).replace(/\s*\n\s*/g, ' / ').trim()
+    if (!v || semValor(v)) continue
+    if (/^data de gravacao/.test(c)) { gravacao = valor; continue }
+    if (/^(midia|exibicao)/.test(c)) { midia = midia || v; continue }
+    let campo = null
+    if (/^estudio de dublagem/.test(c)) campo = 'estudio'
+    else if (/^(direcao|diretor) de dublagem/.test(c)) campo = 'direcao'
+    else if (/^(traducao|tradutor)/.test(c)) campo = 'traducao'
+    if (!campo) continue // direção musical, locutor, placas… ficam de fora
+    const numero = Number((c.match(/(\d+)\s*$/) || [])[1] || 1)
+    const versao = versoes.get(numero) || { numero }
+    versao[campo] = versao[campo] || v
+    versoes.set(numero, versao)
+  }
+  // anos por estúdio: "1995 <small>(Megassom)</small><br>1998 <small>(Double Sound)</small>"
+  if (gravacao) {
+    for (const trecho of gravacao.split(/<br\s*\/?>|\n/i)) {
+      const ano = (trecho.match(/\b(19|20)\d{2}\b/) || [])[0]
+      const nome = normalizarNome(limparMarcacao((trecho.match(/\(([^)]+)\)/) || [])[1] || ''))
+      if (!ano) continue
+      const alvo = [...versoes.values()].find((x) => nome && normalizarNome(x.estudio) === nome)
+        || (versoes.size === 1 ? [...versoes.values()][0] : null)
+      if (alvo && !alvo.ano) alvo.ano = ano
+    }
+  }
+  const lista = [...versoes.values()]
+    .filter((x) => x.estudio || x.direcao || x.traducao)
+    .sort((a, b) => a.numero - b.numero)
+    .map((x) => ({ ...x, midia: midia || undefined }))
+  return { versoes: lista }
+}
+
 /* ------------------------------------------------------------------
  * Temporadas: "1ª", "3ª-4ª", "1ª, 3ª-4ª", "2ª-" (em aberto), "Primeira Temporada"
  * ------------------------------------------------------------------ */
@@ -1010,10 +1098,18 @@ const semNome = (nome) => !nome || /^\?+$/.test(nome) || /^n[aã]o credit/i.test
 
 export function interpretarTextoSimples(texto) {
   const estudios = [] // { nome, temporadas }
+  const ficha = { direcao: null, traducao: null, midia: null } // campos da ficha (não viram dublador)
   const porAtor = new Map()
   let campoAberto = null   // cabeçalho "ESTÚDIO:" cujo valor vem na próxima linha
   let temporadaSecao = null // "4ª Temporada"
 
+  const guardarFicha = (campo, valor) => {
+    const v = String(valor || '').replace(/\*+/g, '').trim().slice(0, 300)
+    if (!v) return
+    if (/^dire[cç][aã]o/i.test(campo)) ficha.direcao = ficha.direcao || v
+    else if (/^(tradu[cç][aã]o|adapta[cç][aã]o)/i.test(campo)) ficha.traducao = ficha.traducao || v
+    else if (/^m[ií]dia/i.test(campo)) ficha.midia = ficha.midia || v
+  }
   const lerEstudios = (valor) => {
     for (const parte of separarForaDeParenteses(valor)) {
       const nome = parte.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\*+/g, '').trim()
@@ -1031,6 +1127,7 @@ export function interpretarTextoSimples(texto) {
     const m = dividirLinha(linha)
     if (!m) {
       if (campoAberto && /^est[uú]dio/i.test(campoAberto)) lerEstudios(linha)
+      else if (campoAberto) guardarFicha(campoAberto, linha)
       campoAberto = null
       continue
     }
@@ -1038,6 +1135,7 @@ export function interpretarTextoSimples(texto) {
     if (CAMPOS_FICHA.test((prefixo || esquerda).trim())) {
       if (direita) {
         if (/^est[uú]dio/i.test(esquerda)) lerEstudios(direita)
+        else guardarFicha(esquerda, direita)
         campoAberto = null
       } else campoAberto = esquerda
       continue
@@ -1089,5 +1187,5 @@ export function interpretarTextoSimples(texto) {
       }
     }
   }
-  return { estudios: [...new Set(estudios.map((e) => e.nome))], linhas: [...porAtor.values()], adicionais: [] }
+  return { estudios: [...new Set(estudios.map((e) => e.nome))], linhas: [...porAtor.values()], adicionais: [], ficha }
 }

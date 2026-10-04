@@ -47,6 +47,7 @@ export {
   salvarPerfilDubladorFirebase,
   paginasJaImportadasFirebase,
   apagarDublagemObraFirebase,
+  salvarFichaDublagemFirebase,
   marcarOrigemVinculosAntigosFirebase,
   coberturaDublagemFirebase,
   obrasComDublagemFirebase,
