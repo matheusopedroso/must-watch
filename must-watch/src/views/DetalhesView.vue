@@ -834,14 +834,20 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 
           <section v-if="aba === 'detalhes'" class="painel">
             <DubladoresDestaque :chave="midia.chave" :elenco="elencoCompleto" :midia="midia" :ficha="dublagens.fichaDe(midia.chave)" @ver-todos="abrirElencoDublado" />
+            <!-- sem dublagem: enquanto a busca automática roda, avisa aqui; se não achar, oferece importar -->
+            <p v-if="importandoAuto === midia.chave" class="sem-dublagem buscando" role="status">
+              <span class="giro auto-giro" aria-hidden="true"></span>
+              Buscando a dublagem na Dublagem Wiki…
+            </p>
             <button
-              v-if="ehAdmin && midia.completo && !dublagens.temDublagem(midia.chave)"
+              v-else-if="ehAdmin && midia.completo && !dublagens.temDublagem(midia.chave)"
               class="sem-dublagem"
               type="button"
+              :title="situacaoAuto?.texto || ''"
               @click="importandoDublagem = true"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
-              Sem dublagem cadastrada · <b>Importar</b>
+              {{ dublagens.tentativaDe(midia.chave)?.status === 'sem-pagina' ? 'Dublagem não encontrada na wiki' : 'Sem dublagem cadastrada' }} · <b>Importar</b>
             </button>
 
             <div class="top-grid">
@@ -1678,6 +1684,7 @@ h1 {
   border: 1px dashed rgba(232, 184, 75, 0.45); background: none; color: var(--muted); font-family: var(--ui); font-size: 12px;
 }
 .sem-dublagem b { color: var(--gold); }
+.sem-dublagem.buscando { cursor: default; border-style: solid; border-color: rgba(232, 184, 75, 0.4); color: var(--gold); }
 .sem-dublagem:hover { border-style: solid; color: var(--cream); }
 .sem-dublagem svg { width: 15px; height: 15px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .apagar-dublagem:hover:not(:disabled) { color: #d98a78 !important; border-color: rgba(217, 138, 120, 0.6) !important; }

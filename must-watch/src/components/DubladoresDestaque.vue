@@ -91,7 +91,11 @@ const versaoVazia = () => ({ estudio: '', ano: '', direcao: '', traducao: '', mi
 function abrirFicha() {
   vendoFicha.value = false
   const atuais = versoes.value.length ? versoes.value : [{ ...versaoVazia(), estudio: estudios.value.length === 1 ? estudios.value[0] : '' }]
-  formVersoes.value = atuais.map(({ estudio, ano, direcao, traducao, midia }) => ({ ...versaoVazia(), estudio, ano, direcao, traducao, midia }))
+  // no editor, pessoas separadas por vírgula (a wiki usa " / " e anota temporadas entre parênteses)
+  const nomes = (valor) => pessoasFormatadas(valor).join(', ')
+  formVersoes.value = atuais.map(({ estudio, ano, direcao, traducao, midia }) => ({
+    ...versaoVazia(), estudio, ano, direcao: nomes(direcao), traducao: nomes(traducao), midia,
+  }))
   abaEdicao.value = 0
   avisoWiki.value = ''
   editandoFicha.value = true
@@ -262,8 +266,8 @@ function abrir(d) {
         <label><span class="rotulo-campo">Estúdio</span><input v-model="formVersoes[abaEdicao].estudio" class="campo" type="text" maxlength="120" /></label>
         <label><span class="rotulo-campo">Ano</span><input v-model="formVersoes[abaEdicao].ano" class="campo" type="text" maxlength="20" placeholder="Ex.: 1997" /></label>
       </div>
-      <label><span class="rotulo-campo">Direção de dublagem</span><input v-model="formVersoes[abaEdicao].direcao" class="campo" type="text" maxlength="300" /></label>
-      <label><span class="rotulo-campo">Tradução</span><input v-model="formVersoes[abaEdicao].traducao" class="campo" type="text" maxlength="300" /></label>
+      <label><span class="rotulo-campo">Direção de dublagem</span><input v-model="formVersoes[abaEdicao].direcao" class="campo" type="text" maxlength="300" placeholder="Nomes separados por vírgula" /></label>
+      <label><span class="rotulo-campo">Tradução</span><input v-model="formVersoes[abaEdicao].traducao" class="campo" type="text" maxlength="300" placeholder="Nomes separados por vírgula" /></label>
       <label><span class="rotulo-campo">Mídia</span><input v-model="formVersoes[abaEdicao].midia" class="campo" type="text" maxlength="300" placeholder="Ex.: Cinema / TV (Globo) / Netflix" /></label>
       <button class="pilula remover-versao" type="button" @click="removerVersao(abaEdicao)">Remover esta dublagem</button>
     </template>

@@ -106,7 +106,10 @@ export function estudiosFormatados(valor) {
  */
 export function pessoasFormatadas(valor) {
   const vistos = new Set()
+  // separa por "/" e também por vírgula fora de parênteses ("Sérgio Cantú, Luiz Tavares")
+  const porVirgula = (p) => p.split(/,(?![^(]*\))/).map((x) => x.trim()).filter(Boolean)
   return partes(valor)
+    .flatMap((p) => (ehDetalhe(p) ? [p] : porVirgula(p)))
     .filter((p) => !ehDetalhe(p))
     .map(semParenteses)
     .filter((n) => n && !vistos.has(n.toLowerCase()) && vistos.add(n.toLowerCase()))
