@@ -74,6 +74,7 @@ async function aplicar(s) {
   if (s.tipo === 'estudio') {
     if (indice < 0) throw new Error(`${s.dublador.nome} não está mais cadastrado para ${s.ator.nome}`)
     atuais[indice].estudio = estudio
+    atuais[indice].estudios = null // estúdio único substitui a divisão por temporada
   } else if (indice >= 0) {
     if (estudio) atuais[indice].estudio = estudio // já cadastrado: só completa o estúdio
   } else {

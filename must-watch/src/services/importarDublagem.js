@@ -20,7 +20,7 @@ const numerosTemporadas = (midia) => (midia?.temporadasDetalhes || []).map((t) =
  * escolhidas — o dublador fica como pessoa do app (sem TMDB).
  * A lista de desativadas é lida uma vez e fica em cache.
  */
-async function dubladorNoTmdb({ nome, estudio, temporadas, observacao }, validas) {
+async function dubladorNoTmdb({ nome, estudio, estudios, temporadas, observacao }, validas) {
   const alvo = normalizarNome(nome)
   const [achados, desativadas] = await Promise.all([
     buscarAtores(nome),
@@ -28,7 +28,7 @@ async function dubladorNoTmdb({ nome, estudio, temporadas, observacao }, validas
   ])
   const exato = achados.find((p) => normalizarNome(p.nome) === alvo && !desativadas[String(p.id)])
   const base = exato ? { id: exato.id, nome: exato.nome, foto: exato.foto } : { id: null, nome, foto: null }
-  return { ...base, estudio: estudio || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null }
+  return { ...base, estudio: estudio || null, estudios: estudios || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null }
 }
 
 /*
@@ -58,7 +58,7 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
     // sem ator no elenco não vale a pena buscar os dubladores no TMDB
     const dubladores = ator
       ? await Promise.all(linha.dubladores.map((d) => dubladorNoTmdb(d, validas)))
-      : linha.dubladores.map((d) => ({ id: null, nome: d.nome, foto: null, estudio: d.estudio || null, temporadas: [], observacao: d.observacao || null }))
+      : linha.dubladores.map((d) => ({ id: null, nome: d.nome, foto: null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: [], observacao: d.observacao || null }))
     const existentes = ator ? existentesDe(ator.id) : []
 
     const novos = dubladores.filter((d) => !existentes.some((e) => mesmoDublador(e, d)))
@@ -88,7 +88,7 @@ export function listaFinal(linha, estudioPadrao = null) {
       const d = linha.dubladores.find((x) => mesmoDublador(e, x))
       if (!d) return e
       // o que já foi escrito à mão prevalece; a wiki só completa o que falta
-      return { ...e, estudio: e.estudio || estudioDe(d), temporadas: unir(e.temporadas, d.temporadas), observacao: e.observacao || d.observacao || null }
+      return { ...e, estudio: e.estudio || estudioDe(d), estudios: e.estudios || d.estudios || null, temporadas: unir(e.temporadas, d.temporadas), observacao: e.observacao || d.observacao || null }
     }),
     // novos levam a origem da importação; os existentes mantêm a deles
     ...linha.novos.map((d) => ({ ...d, estudio: estudioDe(d), temporadas: d.temporadas || [], origem: linha.origem || 'wiki' })),
@@ -97,7 +97,7 @@ export function listaFinal(linha, estudioPadrao = null) {
 
 /* Estúdios que a importação vai usar (para cadastrar no seletor) */
 export const estudiosUsados = (linhas, estudioPadrao = null) =>
-  [...new Set(linhas.flatMap((l) => l.novos.map((d) => d.estudio || estudioPadrao)).filter(Boolean))]
+  [...new Set(linhas.flatMap((l) => l.novos.flatMap((d) => (d.estudios?.length ? d.estudios.map((e) => e.nome) : [d.estudio || estudioPadrao]))).filter(Boolean))]
 
 /* ------------------------------------------------------------------
  * Escolha automática da página

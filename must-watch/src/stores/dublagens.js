@@ -149,6 +149,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
           nome: d.nome,
           foto: d.foto || null,
           estudio: d.estudio || null,
+          estudios: Array.isArray(d.estudios) && d.estudios.length > 1 ? d.estudios : null,
           temporadas: lista.length > 1 && serie ? limparTemporadas(d.temporadas) : [],
           observacao: typeof d.observacao === 'string' && d.observacao.trim() ? d.observacao.trim().slice(0, 80) : null,
           origem: origemValida(d.origem),

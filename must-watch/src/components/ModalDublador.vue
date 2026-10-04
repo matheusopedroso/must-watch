@@ -146,6 +146,8 @@ function salvar() {
     foto: d.foto || null,
     origem: d.origem || null,
     estudio: (d.estudio || '').trim() || null,
+    // vários estúdios (por temporada) seguem só se o principal não foi trocado à mão
+    estudios: d.estudios?.length && (d.estudio || '').trim() === d.estudios[0].nome ? d.estudios : null,
     observacao: (d.observacao || '').trim() || null,
     temporadas: mostrarTemporadas.value ? limparTemporadas(d.temporadas) : [],
   })))
@@ -186,6 +188,10 @@ function salvar() {
           </button>
         </div>
         <SeletorEstudio v-model="d.estudio" />
+        <p v-if="d.estudios?.length && d.estudio === d.estudios[0].nome" class="estudios-temporada">
+          Por temporada: {{ d.estudios.map((e) => e.temporadas?.length ? `${e.nome} (T${e.temporadas.join(', ')})` : e.nome).join(' · ') }}.
+          Trocar o estúdio acima substitui essa divisão.
+        </p>
         <input
           v-model="d.observacao"
           class="campo-observacao"
@@ -303,6 +309,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
   background: none; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; cursor: pointer;
 }
 .chip-temporada.ativa { border-color: var(--gold); background: rgba(232, 184, 75, 0.14); color: var(--gold); }
+.estudios-temporada { margin: 6px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .campo-estudio { margin-top: 8px; padding: 10px 14px; font-size: 12px; }
 .campo-observacao {
   width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px 14px; border-radius: 999px;

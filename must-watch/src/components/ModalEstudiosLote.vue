@@ -88,7 +88,7 @@ async function aplicar() {
     const entradas = [...porAtor.entries()].map(([atorId, { ator, indices }]) => ({
       ator: { id: ator.id, nome: ator.nome, foto: ator.foto || null, personagem: ator.personagem || null },
       lista: dublagens.dubladoresDe(props.midia.chave, atorId)
-        .map((d, i) => (indices.has(i) ? { ...d, estudio: nomeEstudio.value } : d)),
+        .map((d, i) => (indices.has(i) ? { ...d, estudio: nomeEstudio.value, estudios: null } : d)),
     }))
     const ok = await dublagens.definirLote(props.midia.chave, entradas, props.midia)
     if (!ok) {

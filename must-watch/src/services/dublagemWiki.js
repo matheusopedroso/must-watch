@@ -909,63 +909,162 @@ export async function buscarPerfilEstudioWiki(nome) {
 
 /* ------------------------------------------------------------------
  * Texto simples colado (fichas de dublagem fora da wiki), ex.:
- *   ESTÚDIO:
- *   UniDub
+ *   ESTÚDIO: Herbert Richers (1ª-7ª temporada)/ Cinevideo (8ª-10ª temporada)
  *   DIREÇÃO: Fernanda Baronne
- *   ELENCO DE DUBLAGEM
- *   Depoimentos:
- *   Bruce Springsteen: Ricardo Fábio
- *   Ator (Personagem): Dublador 1 / Dublador 2
+ *   4ª Temporada                      ← cabeçalho: vale para as linhas abaixo
+ *   Ator (Personagem): Dublador (1ª voz; 1ª-5ª temporada) / Outro (2ª voz; 6.01 a 6.29)
+ * Separadores (/ ; ,) só contam fora dos parênteses. O que está entre parênteses vira
+ * observação, e dele saem as temporadas ("1ª-5ª temporada", "6.01 a 6.29" → 6, "9ª e 10ª").
  * Mesmo formato de saída de interpretarWikitexto.
  * ------------------------------------------------------------------ */
-const CAMPOS_FICHA = /^(est[uú]dios?|m[ií]dia|dire[cç][aã]o|tradu[cç][aã]o|adapta[cç][aã]o|produ[cç][aã]o|t[eé]cnico|mixagem|cliente|distribui[cç][aã]o|ano|vers[aã]o)$/i
+const CAMPOS_FICHA = /^(est[uú]dios?|m[ií]dia|dire[cç][aã]o|tradu[cç][aã]o|adapta[cç][aã]o|produ[cç][aã]o|t[eé]cnico|mixagem|cliente|distribui[cç][aã]o|ano|vers[aã]o|loca?u[cç][aã]o|locutor|letreiros.*|t[ií]tulos? dados?.*|outras vozes|vozes adicionais)$/i
 
 export const pareceWikitexto = (texto) => /\{\{|\{\||^\s*\|-|\[\[/m.test(String(texto || ''))
 
+// divide por / ; , e " e " só fora de parênteses
+function separarForaDeParenteses(texto) {
+  const partes = []
+  let atual = ''
+  let nivel = 0
+  const t = String(texto)
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i]
+    if (c === '(') nivel++
+    if (c === ')') nivel = Math.max(0, nivel - 1)
+    const ehE = nivel === 0 && t.slice(i, i + 3) === ' e ' && i > 0
+    if (nivel === 0 && (c === '/' || c === ';' || c === ',' || ehE)) {
+      partes.push(atual)
+      atual = ''
+      if (ehE) i += 2
+      continue
+    }
+    atual += c
+  }
+  partes.push(atual)
+  return partes.map((p) => p.trim()).filter(Boolean)
+}
+
+// temporadas citadas num trecho: intervalos "1ª-5ª", soltas "9ª e 10ª", episódios "6.01"
+function temporadasDoTexto(texto) {
+  const t = String(texto || '')
+  const saida = new Set()
+  if (/temporada/i.test(t)) {
+    for (const m of t.matchAll(/(\d{1,2})\s*[ªa]?\s*(?:-|a|até)\s*(\d{1,2})\s*[ªa]/gi)) {
+      const [ini, fim] = [Number(m[1]), Number(m[2])]
+      if (ini && fim >= ini && fim - ini < 40) for (let n = ini; n <= fim; n++) saida.add(n)
+    }
+    for (const m of t.matchAll(/(\d{1,2})\s*ª/g)) {
+      // ignora "1ª voz", "2ª voz"
+      const depois = t.slice(m.index + m[0].length, m.index + m[0].length + 5)
+      if (!/^\s*voz/i.test(depois)) saida.add(Number(m[1]))
+    }
+  }
+  // de um episódio até uma temporada: "6.30 a 10ª temporada"
+  for (const m of t.matchAll(/\b(\d{1,2})\.\d{2}\s*(?:-|a|até)\s*(\d{1,2})\s*ª/gi)) {
+    const [ini, fim] = [Number(m[1]), Number(m[2])]
+    if (ini && fim >= ini && fim - ini < 40) for (let n = ini; n <= fim; n++) saida.add(n)
+  }
+  for (const m of t.matchAll(/\b(\d{1,2})\.\d{2}\b/g)) saida.add(Number(m[1])) // episódios 6.01
+  return [...saida].filter((n) => n > 0).sort((a, b) => a - b)
+}
+
+// "Ator: Dublador" com o último ":" fora de parênteses (aceita prefixos como "Imagem de arquivo: Ator: Dublador")
+function dividirLinha(linha) {
+  const pontos = []
+  let nivel = 0
+  for (let i = 0; i < linha.length; i++) {
+    if (linha[i] === '(') nivel++
+    else if (linha[i] === ')') nivel = Math.max(0, nivel - 1)
+    else if (linha[i] === ':' && nivel === 0) pontos.push(i)
+  }
+  if (!pontos.length) return null
+  const ultimo = pontos[pontos.length - 1]
+  const inicio = pontos.length > 1 ? pontos[pontos.length - 2] + 1 : 0
+  return [linha.slice(inicio, ultimo).trim(), linha.slice(ultimo + 1).trim(), pontos.length > 1 ? linha.slice(0, pontos[0]).trim() : null]
+}
+
+const semNome = (nome) => !nome || /^\?+$/.test(nome) || /^n[aã]o credit/i.test(nome)
+
 export function interpretarTextoSimples(texto) {
-  const estudios = []
+  const estudios = [] // { nome, temporadas }
   const porAtor = new Map()
-  let campoAberto = null // cabeçalho "ESTÚDIO:" cujo valor vem na próxima linha
+  let campoAberto = null   // cabeçalho "ESTÚDIO:" cujo valor vem na próxima linha
+  let temporadaSecao = null // "4ª Temporada"
 
-  const linhas = String(texto || '').split(/\r?\n/).map((l) => l.replace(/\s+/g, ' ').trim())
-  for (const linha of linhas) {
-    if (!linha || /^elenco( de dublagem)?:?$/i.test(linha)) continue
+  const lerEstudios = (valor) => {
+    for (const parte of separarForaDeParenteses(valor)) {
+      const nome = parte.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\*+/g, '').trim()
+      if (nome) estudios.push({ nome, temporadas: temporadasDoTexto(parte) })
+    }
+  }
 
-    const m = linha.match(/^([^:]+?)\s*:\s*(.*)$/)
+  for (const bruta of String(texto || '').split(/\r?\n/)) {
+    const linha = bruta.replace(/\s+/g, ' ').trim()
+    if (!linha || /^[.\-–—*]+$/.test(linha)) continue
+
+    const secao = linha.match(/^(\d{1,2})\s*ª\s*temporada$/i)
+    if (secao) { temporadaSecao = Number(secao[1]); campoAberto = null; continue }
+
+    const m = dividirLinha(linha)
     if (!m) {
-      // valor de um cabeçalho da ficha na linha seguinte
-      if (campoAberto && /^est[uú]dio/i.test(campoAberto)) estudios.push(...linha.split(/\s*[/,]\s*/).filter(Boolean))
+      if (campoAberto && /^est[uú]dio/i.test(campoAberto)) lerEstudios(linha)
       campoAberto = null
       continue
     }
-    const [, esquerda, direita] = m
-    if (CAMPOS_FICHA.test(esquerda.trim())) {
+    const [esquerda, direita, prefixo] = m
+    if (CAMPOS_FICHA.test((prefixo || esquerda).trim())) {
       if (direita) {
-        if (/^est[uú]dio/i.test(esquerda)) estudios.push(...direita.split(/\s*[/,]\s*/).filter(Boolean))
+        if (/^est[uú]dio/i.test(esquerda)) lerEstudios(direita)
         campoAberto = null
       } else campoAberto = esquerda
       continue
     }
     campoAberto = null
-    if (!direita) continue // subtítulo de grupo ("Depoimentos:", "Imagens de arquivo:")
+    if (!direita) continue // subtítulo de grupo ("Participações:", "Elenco Principal:")
 
     // "Ator (Personagem)" ou só "Ator"
     const ap = esquerda.match(/^(.+?)\s*\((.+)\)\s*$/)
     const original = (ap ? ap[1] : esquerda).trim()
     const personagem = ap ? ap[2].trim() : null
-    const dubladores = direita
-      .split(/\s*(?:\/|;|,|\se\s)\s*/)
-      .map((n) => n.replace(/\s*\(.*?\)\s*$/, '').trim()) // tira observações entre parênteses
-      .filter((n) => n.length > 1)
-      .map((nome) => ({ nome, estudio: null, temporadas: [] }))
-    if (!original || !dubladores.length) continue
+    if (semNome(original)) continue
 
     const chave = normalizarNome(original)
     const atual = porAtor.get(chave) || { personagem, original, dubladores: [] }
-    for (const d of dubladores) {
-      if (!atual.dubladores.some((x) => normalizarNome(x.nome) === normalizarNome(d.nome))) atual.dubladores.push(d)
+    for (const parte of separarForaDeParenteses(direita)) {
+      const obs = (parte.match(/\((.*)\)/) || [])[1]?.trim() || null
+      const nome = parte.replace(/\s*\(.*$/, '').replace(/\?+$/, '').trim()
+      if (semNome(nome) || nome.length < 2) continue
+      let temporadas = temporadasDoTexto(obs)
+      if (!temporadas.length && temporadaSecao) temporadas = [temporadaSecao]
+      const existente = atual.dubladores.find((x) => normalizarNome(x.nome) === normalizarNome(nome))
+      if (existente) {
+        existente.temporadas = [...new Set([...existente.temporadas, ...temporadas])].sort((a, b) => a - b)
+        if (obs) existente.observacao = [existente.observacao, obs].filter(Boolean).join(' / ').slice(0, 300)
+      } else {
+        atual.dubladores.push({ nome, estudio: null, temporadas, observacao: obs })
+      }
     }
-    porAtor.set(chave, atual)
+    if (atual.dubladores.length) porAtor.set(chave, atual)
   }
-  return { estudios: [...new Set(estudios)], linhas: [...porAtor.values()], adicionais: [] }
+
+  // estúdio de cada dublador pelas temporadas, quando todas caem no mesmo estúdio
+  if (estudios.length > 1) {
+    for (const linha of porAtor.values()) {
+      for (const d of linha.dubladores) {
+        if (!d.temporadas.length) continue
+        const porEstudio = new Map()
+        for (const t of d.temporadas) {
+          const nome = estudios.find((e) => e.temporadas.includes(t))?.nome
+          if (!nome) continue
+          if (!porEstudio.has(nome)) porEstudio.set(nome, [])
+          porEstudio.get(nome).push(t)
+        }
+        if (!porEstudio.size) continue
+        d.estudio = [...porEstudio.keys()][0]
+        // atravessa mais de um estúdio: guarda cada um com as suas temporadas
+        if (porEstudio.size > 1) d.estudios = [...porEstudio].map(([nome, temporadas]) => ({ nome, temporadas }))
+      }
+    }
+  }
+  return { estudios: [...new Set(estudios.map((e) => e.nome))], linhas: [...porAtor.values()], adicionais: [] }
 }

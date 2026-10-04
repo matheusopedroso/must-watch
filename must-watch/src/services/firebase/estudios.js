@@ -153,8 +153,9 @@ export async function carregarObrasDoEstudioFirebase(estudio) {
     const dados = item.data() || {}
     const entradas = dados.obras && typeof dados.obras === 'object' ? Object.values(dados.obras) : []
     for (const obra of entradas) {
-      const nome = limparNomeEstudio(obra?.estudio)
-      if (!nome || slugEstudio(nome) !== alvoFinal) continue
+      const nome = [obra?.estudio, ...(Array.isArray(obra?.estudios) ? obra.estudios : [])]
+        .map(limparNomeEstudio).find((n) => n && slugEstudio(n) === alvoFinal)
+      if (!nome) continue
       const chave = String(obra.chave || '')
       if (!chave) continue
 
@@ -197,8 +198,9 @@ export async function carregarObrasDoEstudioFirebase(estudio) {
       for (const valor of Object.values(atores)) {
         const lista = Array.isArray(valor?.lista) ? valor.lista : []
         for (const d of lista) {
-          const nome = limparNomeEstudio(d?.estudio)
-          if (nome && slugEstudio(nome) === alvoFinal) {
+          const nome = [d?.estudio, ...(d?.estudios || []).map((e) => e?.nome)]
+            .map(limparNomeEstudio).find((n) => n && slugEstudio(n) === alvoFinal)
+          if (nome) {
             pertence = true
             totalDubladores++
             nomeEncontrado = nome
@@ -353,8 +355,13 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
     const novas = { ...obras }
     let mudou = false
     for (const [chave, obra] of Object.entries(obras)) {
-      if (!ehAlvo(obra?.estudio) || !permitida(obra.chave)) continue
-      novas[chave] = { ...obra, estudio: nomeNovo }
+      const nosEstudios = Array.isArray(obra?.estudios) && obra.estudios.some(ehAlvo)
+      if ((!ehAlvo(obra?.estudio) && !nosEstudios) || !permitida(obra.chave)) continue
+      novas[chave] = {
+        ...obra,
+        estudio: ehAlvo(obra?.estudio) ? nomeNovo : obra.estudio,
+        ...(nosEstudios ? { estudios: obra.estudios.map((n) => (ehAlvo(n) ? nomeNovo : n)) } : {}),
+      }
       mudou = true
     }
     if (mudou) juntar('dubladores', snap.id, { obras: novas })
@@ -370,8 +377,16 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
     let mudou = false
     for (const [atorId, valor] of Object.entries(atores)) {
       const lista = Array.isArray(valor?.lista) ? valor.lista : null
-      if (!lista?.some((d) => ehAlvo(d?.estudio))) continue
-      novosAtores[atorId] = { ...valor, lista: lista.map((d) => (ehAlvo(d?.estudio) ? { ...d, estudio: nomeNovo } : d)) }
+      const tem = (d) => ehAlvo(d?.estudio) || (d?.estudios || []).some((e) => ehAlvo(e?.nome))
+      if (!lista?.some(tem)) continue
+      novosAtores[atorId] = {
+        ...valor,
+        lista: lista.map((d) => (!tem(d) ? d : {
+          ...d,
+          estudio: ehAlvo(d.estudio) ? nomeNovo : d.estudio,
+          ...(d.estudios ? { estudios: d.estudios.map((e) => (ehAlvo(e?.nome) ? { ...e, nome: nomeNovo } : e)) } : {}),
+        })),
+      }
       mudou = true
     }
     if (mudou) {

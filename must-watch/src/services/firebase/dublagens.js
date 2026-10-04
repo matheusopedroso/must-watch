@@ -1,5 +1,6 @@
 import { idLocalDe } from '@/utils/pessoaLocal'
 import { origemValida } from '@/utils/origemDublagem'
+import { limparEstudiosPorTemporada, nomesDosEstudios } from '@/utils/estudiosDublagem'
 import { limparTemporadas } from '@/utils/temporadas'
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { limparNomeEstudio } from './estudios.js'
@@ -98,13 +99,16 @@ function limparListaDublagem(lista, tipo) {
     .map((d) => {
       const id = idValidoDublagem(d?.id)
       const nome = textoDublagem(d?.nome, 120)
+      // séries: mais de um estúdio por temporada; o principal fica em `estudio`
+      const estudios = tipo === 'serie' ? limparEstudiosPorTemporada(d?.estudios) : []
       return {
         id,
         // sem TMDB: id do próprio app ("mw-nome"), para ter página e índice
         local: id ? null : (typeof d?.local === 'string' && d.local.startsWith('mw-') ? d.local.slice(0, 90) : idLocalDe(nome)),
         nome,
         foto: textoDublagem(d?.foto, 300),
-        estudio: limparNomeEstudio(d?.estudio),
+        estudio: estudios.length ? limparNomeEstudio(estudios[0].nome) : limparNomeEstudio(d?.estudio),
+        estudios: estudios.length ? estudios.map((e) => ({ ...e, nome: limparNomeEstudio(e.nome) })) : null,
         temporadas: tipo === 'serie' ? limparTemporadas(d?.temporadas) : [],
         // opcional: por que este dublador (ex.: "Versão Estendida", "canções")
         observacao: textoDublagem(d?.observacao, 80),
@@ -178,6 +182,7 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
         personagem: textoDublagem(ator.personagem, 200),
         dubladorFoto: d.foto || null, // foto do dublador (TMDB) para telas que só leem o índice
         estudio: d.estudio,
+        estudios: d.estudios ? nomesDosEstudios(d) : null, // nomes, para a página de cada estúdio
         temporadas: d.temporadas,
         observacao: d.observacao,
         origem: d.origem,

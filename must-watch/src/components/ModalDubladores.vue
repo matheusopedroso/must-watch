@@ -1,4 +1,5 @@
 <script setup>
+import { estudiosParaExibir } from '@/utils/estudiosDublagem'
 import ModalBase from '@/components/ModalBase.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
@@ -91,12 +92,12 @@ async function puxarDaWiki(d) {
           <span v-if="d.estudio || d.temporadas?.length" class="estudio">
             <template v-if="d.temporadas?.length">{{ rotuloTemporadas(d.temporadas) }}</template>
             <span v-if="d.temporadas?.length && d.estudio"> · </span>
-            <button
-              v-if="d.estudio"
-              class="estudio-link"
-              type="button"
-              @click.stop="abrirEstudio(d.estudio)"
-            >{{ d.estudio }}</button>
+            <!-- um estúdio, ou vários com as temporadas de cada (ex.: Herbert Richers T1–7 · Cinevideo T8–10) -->
+            <template v-for="(e, i) in estudiosParaExibir(d)" :key="e.nome">
+              <span v-if="i"> · </span>
+              <button class="estudio-link" type="button" @click.stop="abrirEstudio(e.nome)">{{ e.nome }}</button>
+              <template v-if="e.detalhe"> ({{ e.detalhe.replace(/^Temporadas? /, 'T') }})</template>
+            </template>
           </span>
           <span v-if="d.observacao" class="observacao">{{ d.observacao }}</span>
         </div>
