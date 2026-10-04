@@ -413,6 +413,24 @@ export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
   tipoForcado ('filme' | 'serie') é usado quando a resposta não traz media_type.
 */
 /*
+ * Coleção (franquia) de um filme: todos os filmes dela em ordem de lançamento.
+ * { nome, itens: [midia] } — 1 consulta, em cache.
+ */
+const colecaoCache = new Map()
+export async function filmesDaColecao(colecaoId) {
+  if (!colecaoCache.has(colecaoId)) {
+    colecaoCache.set(colecaoId, tmdb(`collection/${colecaoId}`).then((d) => ({
+      nome: d?.name || '',
+      itens: (d?.parts || [])
+        .filter((x) => x.poster_path)
+        .sort((a, b) => String(a.release_date || '9999').localeCompare(String(b.release_date || '9999')))
+        .map((x) => normalizar(x, 'filme')),
+    })).catch((e) => { colecaoCache.delete(colecaoId); throw e }))
+  }
+  return colecaoCache.get(colecaoId)
+}
+
+/*
  * Mais deste elenco: outras obras dos atores principais (até 3), mais populares
  * primeiro, sem repetir e sem o próprio título. 1 consulta por ator, em cache.
  */
@@ -539,6 +557,10 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
       }))
   }
   m.imdb = ehSerie ? (d.external_ids?.imdb_id ?? null) : (d.imdb_id ?? null)
+  // filmes de uma franquia (ex.: "O Duende"): id e nome da coleção no TMDB
+  m.colecao = !ehSerie && d.belongs_to_collection?.id
+    ? { id: d.belongs_to_collection.id, nome: d.belongs_to_collection.name || '' }
+    : null
   m.classificacao = ehSerie
     ? classificacaoSerie(d.content_ratings)
     : classificacaoFilme(d.release_dates)

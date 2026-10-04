@@ -9,6 +9,7 @@ import TrailerTitulo from '@/components/TrailerTitulo.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import TitulosRelacionados from '@/components/TitulosRelacionados.vue'
 import MaisDoElenco from '@/components/MaisDoElenco.vue'
+import ColecaoTitulo from '@/components/ColecaoTitulo.vue'
 import DubladoresDestaque from '@/components/DubladoresDestaque.vue'
 import OndeAssistir from '@/components/OndeAssistir.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
@@ -935,6 +936,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
               </div>
             </section>
 
+            <ColecaoTitulo v-if="midia.colecao" :midia="midia" />
             <MaisDoElenco :midia="midia" />
             <TitulosRelacionados :midia="midia" />
 
