@@ -4,7 +4,7 @@
  * Dublado · Legendado · Original). O player do YouTube (domínio sem cookies) só carrega
  * ao tocar, numa janela por cima da página — quem não vai assistir não baixa o YouTube.
  */
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 
 const props = defineProps({
@@ -13,6 +13,18 @@ const props = defineProps({
 })
 
 const aberto = ref(null) // trailer tocando na janela
+
+/*
+ * Vídeo removido/privado no YouTube: a miniatura vem como a imagem cinza padrão
+ * de 120×90 (a real tem 320×180). Ao carregar, essas saem da lista.
+ */
+const indisponiveis = ref(new Set())
+const visiveis = computed(() => props.trailers.filter((t) => !indisponiveis.value.has(t.chave)))
+function conferirMiniatura(evento, t) {
+  const img = evento.target
+  if (img.naturalWidth && img.naturalWidth <= 120) indisponiveis.value = new Set([...indisponiveis.value, t.chave])
+}
+const marcarIndisponivel = (t) => { indisponiveis.value = new Set([...indisponiveis.value, t.chave]) }
 
 const miniatura = (t) => `https://i.ytimg.com/vi/${t.chave}/mqdefault.jpg`
 const player = (t) => `https://www.youtube-nocookie.com/embed/${t.chave}?autoplay=1&rel=0&modestbranding=1`
@@ -31,15 +43,18 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', tecla)
   document.body.style.overflow = ''
 })
-watch(() => props.trailers, () => { if (aberto.value) fechar() })
+watch(() => props.trailers, () => {
+  if (aberto.value) fechar()
+  indisponiveis.value = new Set()
+})
 </script>
 
 <template>
-  <section v-if="trailers.length" class="trailers">
+  <section v-if="visiveis.length" class="trailers">
     <h2 class="titulo-secao">Trailers e extras</h2>
     <TrilhoComSetas largura="240px" largura-movel="200px" espaco="12px" rotulo="Trailers">
       <button
-        v-for="t in trailers"
+        v-for="t in visiveis"
         :key="t.versao + t.chave"
         class="video"
         type="button"
@@ -47,7 +62,7 @@ watch(() => props.trailers, () => { if (aberto.value) fechar() })
         @click="abrir(t)"
       >
         <span class="capa">
-          <img :src="miniatura(t)" alt="" loading="lazy" />
+          <img :src="miniatura(t)" alt="" loading="lazy" @load="conferirMiniatura($event, t)" @error="marcarIndisponivel(t)" />
           <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg></span>
         </span>
         <span class="nome">{{ t.nome }}</span>
