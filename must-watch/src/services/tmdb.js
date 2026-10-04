@@ -412,6 +412,23 @@ export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
     popularidade, sinopse, generos, generoIds }
   tipoForcado ('filme' | 'serie') é usado quando a resposta não traz media_type.
 */
+/*
+ * Títulos que você pode gostar: recomendações do TMDB para o título (o que quem viu
+ * este também viu); se vierem vazias, os "similares" (mesmos gêneros/palavras-chave).
+ * Só com pôster, até 20. Em cache por título.
+ */
+const relacionadosCache = new Map()
+export async function titulosRelacionados(tipo, id) {
+  const chave = `${tipo}:${id}`
+  if (relacionadosCache.has(chave)) return relacionadosCache.get(chave)
+  const caminho = `${TIPOS[tipo]}/${id}`
+  const limpar = (d) => (d?.results || []).filter((x) => x.poster_path).slice(0, 20).map((x) => normalizar(x, tipo))
+  let lista = limpar(await tmdb(`${caminho}/recommendations`).catch(() => null))
+  if (!lista.length) lista = limpar(await tmdb(`${caminho}/similar`).catch(() => null))
+  relacionadosCache.set(chave, lista)
+  return lista
+}
+
 export function normalizar(item, tipoForcado) {
   const tipoApi = tipoForcado ? TIPOS[tipoForcado] : item.media_type
   const tipo = tipoApi === 'tv' ? 'serie' : 'filme'

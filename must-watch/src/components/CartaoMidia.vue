@@ -7,7 +7,10 @@ import BotaoVisto from './BotaoVisto.vue'
 import { imagem } from '@/services/tmdb'
 import { useUiStore } from '@/stores/ui'
 
-const props = defineProps({ midia: { type: Object, required: true } })
+const props = defineProps({
+  midia: { type: Object, required: true },
+  soPoster: { type: Boolean, default: false }, // sem título/ano embaixo (o pôster já identifica)
+})
 const ui = useUiStore()
 
 // Só define o src quando o cartão realmente chega à viewport.
@@ -31,7 +34,7 @@ const nota = computed(() =>
 </script>
 
 <template>
-  <article ref="cartao" class="cartao" @click="ui.abrirDetalhes(midia)">
+  <article ref="cartao" class="cartao" :aria-label="soPoster ? midia.titulo : undefined" @click="ui.abrirDetalhes(midia)">
     <div class="poster-wrap">
       <img
         v-if="midia.poster"
@@ -50,8 +53,10 @@ const nota = computed(() =>
       <BotaoVisto :midia="midia" class="canto-inf-esq" />
       <BotaoLista :midia="midia" class="canto-inf" />
     </div>
-    <h3 class="titulo">{{ midia.titulo }}</h3>
-    <p v-if="midia.ano" class="ano">{{ midia.ano }}</p>
+    <template v-if="!soPoster">
+      <h3 class="titulo">{{ midia.titulo }}</h3>
+      <p v-if="midia.ano" class="ano">{{ midia.ano }}</p>
+    </template>
   </article>
 </template>
 

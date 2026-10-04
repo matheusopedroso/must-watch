@@ -7,6 +7,7 @@ import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import TrailerTitulo from '@/components/TrailerTitulo.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
+import TitulosRelacionados from '@/components/TitulosRelacionados.vue'
 import FaixaDubladores from '@/components/FaixaDubladores.vue'
 import OndeAssistir from '@/components/OndeAssistir.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
@@ -917,6 +918,8 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 </RouterLink>
               </div>
             </section>
+
+            <TitulosRelacionados :midia="midia" />
 
             <p class="situacao">
               <template v-if="visto">
