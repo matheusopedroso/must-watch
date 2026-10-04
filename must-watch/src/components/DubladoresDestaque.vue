@@ -15,7 +15,7 @@ import { imagem } from '@/services/tmdb'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { nomesDosEstudios } from '@/utils/estudiosDublagem'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
-import { MAX_VERSOES, rotuloVersao, versoesParaExibir } from '@/utils/fichaDublagem'
+import { MAX_VERSOES, estudiosFormatados, pessoasFormatadas, rotuloVersao, versoesParaExibir } from '@/utils/fichaDublagem'
 
 const props = defineProps({
   chave: { type: String, default: '' },
@@ -68,9 +68,16 @@ const abaFicha = ref(0)
 const CAMPOS_FICHA = [
   ['estudio', 'Estúdio'], ['ano', 'Ano'], ['direcao', 'Direção de dublagem'], ['traducao', 'Tradução'], ['midia', 'Mídia'],
 ]
+// estúdio: "MGE Studios - 1ª-5ª" (uma linha por estúdio); direção e tradução: só os nomes, em pílulas;
+// ano e mídia: como vieram, um item por linha
 const camposDaVersao = (v) => CAMPOS_FICHA
   .filter(([c]) => v[c])
-  .map(([c, rotulo]) => ({ rotulo, partes: String(v[c]).split(/\s+\/\s+/).filter(Boolean) }))
+  .map(([c, rotulo]) => {
+    if (c === 'estudio') return { rotulo, partes: estudiosFormatados(v[c]) }
+    if (c === 'direcao' || c === 'traducao') return { rotulo, partes: pessoasFormatadas(v[c]), pilulas: true }
+    return { rotulo, partes: String(v[c]).split(/\s+\/\s+/).filter(Boolean) }
+  })
+  .filter((campo) => campo.partes.length)
 function verFicha() {
   abaFicha.value = 0
   vendoFicha.value = true
@@ -215,11 +222,11 @@ function abrir(d) {
         @click="abaFicha = i"
       >{{ v.rotulo }}</button>
     </div>
-    <!-- um campo por linha; nomes separados por "/" viram uma linha cada -->
+    <!-- um campo por linha; pessoas em pílulas que quebram linha quando não cabem -->
     <dl v-if="versoes[abaFicha]" class="ficha-lista">
       <div v-for="campo in camposDaVersao(versoes[abaFicha])" :key="campo.rotulo" class="ficha-linha">
         <dt>{{ campo.rotulo }}</dt>
-        <dd><span v-for="(parte, i) in campo.partes" :key="i">{{ parte }}</span></dd>
+        <dd :class="{ pilulas: campo.pilulas }"><span v-for="(parte, i) in campo.partes" :key="i">{{ parte }}</span></dd>
       </div>
     </dl>
     <div class="modal-acoes">
@@ -363,4 +370,9 @@ function abrir(d) {
 .ficha-linha dt { color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 2px; }
 .ficha-linha dd { margin: 0; display: grid; gap: 3px; color: var(--cream); font-size: 13.5px; line-height: 1.45; }
 @media (max-width: 560px) { .ficha-linha { grid-template-columns: minmax(0, 1fr); } }
+.ficha-linha dd.pilulas { display: flex; flex-wrap: wrap; gap: 6px; }
+.ficha-linha dd.pilulas span {
+  padding: 3px 10px; border-radius: 999px; font-size: 12.5px; line-height: 1.5;
+  background: rgba(244, 237, 224, 0.06); border: 1px solid rgba(244, 237, 224, 0.1);
+}
 </style>

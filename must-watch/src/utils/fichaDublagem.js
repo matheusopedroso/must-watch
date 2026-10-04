@@ -41,11 +41,13 @@ export function normalizarFicha(ficha) {
 export function versoesParaExibir(versoes = [], estudiosDaObra = []) {
   const unico = estudiosDaObra.length === 1 ? estudiosDaObra[0] : ''
   const lista = versoes.map((v) => ({ ...v, estudio: v.estudio || unico, herdado: !v.estudio && Boolean(unico) }))
+  // nome do estúdio na aba sem as temporadas ("MGE Studios / (1ª-5ª Temporada)" → "MGE Studios")
+  const nomeAba = (v) => estudiosFormatados(v.estudio).map((e) => e.split(' - ')[0]).join(', ')
   const contagem = new Map()
   for (const v of lista) contagem.set(v.estudio, (contagem.get(v.estudio) || 0) + 1)
   return lista.map((v, i) => ({
     ...v,
-    rotulo: rotuloVersao(v, i, lista.length > 1 && (v.herdado || contagem.get(v.estudio) > 1)),
+    rotulo: rotuloVersao({ ...v, estudio: nomeAba(v) }, i, lista.length > 1 && (v.herdado || contagem.get(v.estudio) > 1)),
   }))
 }
 
@@ -55,4 +57,57 @@ export function rotuloVersao(v, i, numerar = false) {
   if (!v.estudio) return [ordem, v.ano].filter(Boolean).join(' · ')
   if (numerar) return `${v.estudio} - ${ordem}`
   return [v.estudio, v.ano].filter(Boolean).join(' · ')
+}
+
+/* ------------------------------------------------------------------
+ * Exibição padronizada dos campos da ficha (os valores da wiki vêm soltos:
+ * "MGE Studios / (1ª-5ª Temporada)", "Fulano / (6ª Temporada) / Beltrano"…)
+ * ------------------------------------------------------------------ */
+const partes = (valor) => String(valor || '').split(/\s+\/\s+|\s*\/\s*(?=\()/).map((p) => p.trim()).filter(Boolean)
+const ehDetalhe = (p) => /^\(.*\)$/.test(p) // "(1ª-5ª Temporada)" sozinho
+const semParenteses = (p) => p.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
+
+// "(1ª-5ª Temporada; ep. 1-121)" → "1ª-5ª - ep: 1-121"
+function resumoTemporadas(detalhe) {
+  const texto = String(detalhe || '').replace(/^\(|\)$/g, '')
+  const eps = (texto.match(/\bep(?:is[oó]dios?|s)?\.?\s*:?\s*([\d][\d\s,–\-ae]*)/i) || [])[1]
+  const temporadas = texto
+    .replace(/\bep(?:is[oó]dios?|s)?\.?\s*:?\s*[\d][\d\s,–\-ae]*/i, '')
+    .replace(/\b(temporadas?|temps?\.?)\b/gi, '')
+    .replace(/[;,]\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return [temporadas, eps && `ep: ${eps.trim()}`].filter(Boolean).join(' - ')
+}
+
+/*
+ * Estúdio(s): cada nome com as suas temporadas, se houver.
+ *   "MGE Studios / (1ª-5ª Temporada)" → ["MGE Studios - 1ª-5ª"]
+ */
+export function estudiosFormatados(valor) {
+  const saida = []
+  for (const p of partes(valor)) {
+    if (ehDetalhe(p) && saida.length) {
+      const resumo = resumoTemporadas(p)
+      if (resumo) saida[saida.length - 1] += ` - ${resumo}`
+      continue
+    }
+    const nome = semParenteses(p)
+    const detalhe = (p.match(/\(([^)]*)\)/) || [])[0]
+    if (nome) saida.push(detalhe ? `${nome} - ${resumoTemporadas(detalhe)}` : nome)
+  }
+  return saida
+}
+
+/*
+ * Pessoas (direção, tradução): só os nomes, sem temporadas, sem repetir.
+ *   "Hermes Baroli / Nestor Chiesse / (6ª Temporada) / Guilherme Marques / (7ª-8ª Temporada)"
+ *   → ["Hermes Baroli", "Nestor Chiesse", "Guilherme Marques"]
+ */
+export function pessoasFormatadas(valor) {
+  const vistos = new Set()
+  return partes(valor)
+    .filter((p) => !ehDetalhe(p))
+    .map(semParenteses)
+    .filter((n) => n && !vistos.has(n.toLowerCase()) && vistos.add(n.toLowerCase()))
 }
