@@ -6,12 +6,28 @@
  *   resgatarConvite, que libera a conta atual (anônima ou Google).
  * Link de convite: /entrar?convite=MW-XXXX-XXXX já preenche o código.
  */
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { emAlta, imagem } from '@/services/tmdb'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
 
 const conta = useContaStore()
+
+/*
+ * Fundo: mosaico de pôsteres em alta (1 consulta ao TMDB, em cache), levemente
+ * inclinado e escurecido para não competir com o cartão. Sem pôsteres, fica o fundo liso.
+ */
+const posteres = ref([])
+onMounted(async () => {
+  try {
+    const lista = (await emAlta('todos')).filter((m) => m.poster).map((m) => m.poster)
+    // repete até encher o mosaico (8 colunas × 5 linhas no desktop)
+    posteres.value = Array.from({ length: 40 }, (_, i) => lista[i % lista.length]).filter(Boolean)
+  } catch {
+    /* sem fundo: segue com o liso */
+  }
+})
 const ui = useUiStore()
 const route = useRoute()
 const router = useRouter()
@@ -57,6 +73,10 @@ async function entrarComGoogle() {
 
 <template>
   <div class="entrar">
+    <div v-if="posteres.length" class="mosaico" aria-hidden="true">
+      <img v-for="(p, i) in posteres" :key="i" :src="imagem(p, 's')" alt="" loading="lazy" decoding="async" />
+    </div>
+    <div class="mosaico-veu" aria-hidden="true"></div>
     <section class="cartao">
       <img class="logo" src="/icon-192.png" alt="" width="72" height="72" />
       <h1>Must Watch</h1>
@@ -119,9 +139,28 @@ async function entrarComGoogle() {
   padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
 }
 .cartao {
+  position: relative; z-index: 2;
   width: min(400px, 100%); padding: 32px 24px; border-radius: 24px; text-align: center;
-  background: rgba(244, 237, 224, 0.035); border: 1px solid rgba(244, 237, 224, 0.08);
+  background: rgba(20, 16, 11, 0.78); border: 1px solid rgba(244, 237, 224, 0.1);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
 }
+/* mosaico de pôsteres ao fundo, inclinado e maior que a tela (as bordas ficam de fora) */
+.mosaico {
+  position: fixed; inset: -12% -18%; z-index: 0; display: grid;
+  grid-template-columns: repeat(8, 1fr); gap: 12px; transform: rotate(-8deg);
+  opacity: 0; animation: mosaico-entra 1.2s ease-out 0.1s forwards; pointer-events: none;
+}
+.mosaico img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; filter: saturate(0.85); }
+.mosaico-veu {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, rgba(14, 11, 8, 0.55) 0%, rgba(14, 11, 8, 0.92) 70%),
+    linear-gradient(180deg, rgba(14, 11, 8, 0.7), rgba(14, 11, 8, 0.85));
+}
+@keyframes mosaico-entra { to { opacity: 1; } }
+@media (max-width: 760px) { .mosaico { grid-template-columns: repeat(5, 1fr); inset: -10% -30%; } }
+@media (prefers-reduced-motion: reduce) { .mosaico { animation: none; opacity: 1; } }
 .logo { display: block; margin: 0 auto 12px; border-radius: 18px; }
 h1 { margin: 0; font-family: var(--display); font-size: 2rem; }
 .selo {
