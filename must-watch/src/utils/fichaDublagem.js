@@ -70,9 +70,9 @@ const semParenteses = (p) => p.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, 
 // "(1ª-5ª Temporada; ep. 1-121)" → "1ª-5ª - ep: 1-121"
 function resumoTemporadas(detalhe) {
   const texto = String(detalhe || '').replace(/^\(|\)$/g, '')
-  const eps = (texto.match(/\bep(?:is[oó]dios?|s)?\.?\s*:?\s*([\d][\d\s,–\-ae]*)/i) || [])[1]
+  const eps = (texto.match(/\bep(?:is[oó]dios?|s)?\.?\s*:?\s*([\d][\d\s.,–\-ae]*)/i) || [])[1]
   const temporadas = texto
-    .replace(/\bep(?:is[oó]dios?|s)?\.?\s*:?\s*[\d][\d\s,–\-ae]*/i, '')
+    .replace(/\bep(?:is[oó]dios?|s)?\.?\s*:?\s*[\d][\d\s.,–\-ae]*/i, '')
     .replace(/\b(temporadas?|temps?\.?)\b/gi, '')
     .replace(/[;,]\s*$/, '')
     .replace(/\s+/g, ' ')
@@ -114,3 +114,21 @@ export function pessoasFormatadas(valor) {
     .map(semParenteses)
     .filter((n) => n && !vistos.has(n.toLowerCase()) && vistos.add(n.toLowerCase()))
 }
+
+/*
+ * Versão no formato do editor: estúdio "Gigavoxx - 1ª" e pessoas separadas por vírgula,
+ * sem as anotações de temporada da wiki. Usada ao abrir o editor e no "Puxar da wiki".
+ */
+export function versaoParaEdicao(v = {}) {
+  const nomes = (valor) => pessoasFormatadas(valor).join(', ')
+  return {
+    estudio: estudiosFormatados(v.estudio).join(', '),
+    ano: v.ano || '',
+    direcao: nomes(v.direcao),
+    traducao: nomes(v.traducao),
+    midia: v.midia || '',
+  }
+}
+
+// nome do estúdio sem temporadas/episódios ("Gigavoxx - 1ª" → "Gigavoxx")
+export const nomeDoEstudio = (valor) => estudiosFormatados(valor).map((e) => e.split(' - ')[0]).join(', ')

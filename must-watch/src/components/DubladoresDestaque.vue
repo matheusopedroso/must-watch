@@ -15,7 +15,7 @@ import { imagem } from '@/services/tmdb'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { nomesDosEstudios } from '@/utils/estudiosDublagem'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
-import { MAX_VERSOES, estudiosFormatados, pessoasFormatadas, rotuloVersao, versoesParaExibir } from '@/utils/fichaDublagem'
+import { MAX_VERSOES, estudiosFormatados, nomeDoEstudio, pessoasFormatadas, rotuloVersao, versaoParaEdicao, versoesParaExibir } from '@/utils/fichaDublagem'
 
 const props = defineProps({
   chave: { type: String, default: '' },
@@ -91,11 +91,8 @@ const versaoVazia = () => ({ estudio: '', ano: '', direcao: '', traducao: '', mi
 function abrirFicha() {
   vendoFicha.value = false
   const atuais = versoes.value.length ? versoes.value : [{ ...versaoVazia(), estudio: estudios.value.length === 1 ? estudios.value[0] : '' }]
-  // no editor, pessoas separadas por vírgula (a wiki usa " / " e anota temporadas entre parênteses)
-  const nomes = (valor) => pessoasFormatadas(valor).join(', ')
-  formVersoes.value = atuais.map(({ estudio, ano, direcao, traducao, midia }) => ({
-    ...versaoVazia(), estudio, ano, direcao: nomes(direcao), traducao: nomes(traducao), midia,
-  }))
+  // no editor: estúdio "Gigavoxx - 1ª" e pessoas separadas por vírgula (sem as anotações da wiki)
+  formVersoes.value = atuais.map((v) => ({ ...versaoVazia(), ...versaoParaEdicao(v) }))
   abaEdicao.value = 0
   avisoWiki.value = ''
   editandoFicha.value = true
@@ -123,7 +120,7 @@ async function puxarDaWiki() {
     if (!r) avisoWiki.value = 'Não achei a página desta obra na wiki.'
     else if (!r.versoes.length) avisoWiki.value = `A página “${r.pagina?.titulo}” não tem ficha de dublagem no quadro.`
     else {
-      formVersoes.value = r.versoes.map((v) => ({ ...versaoVazia(), ...v }))
+      formVersoes.value = r.versoes.map((v) => ({ ...versaoVazia(), ...versaoParaEdicao(v) }))
       abaEdicao.value = 0
       avisoWiki.value = `${r.versoes.length} ${r.versoes.length === 1 ? 'dublagem preenchida' : 'dublagens preenchidas'} de “${r.pagina?.titulo}”. Revise e salve.`
     }
@@ -258,7 +255,7 @@ function abrir(d) {
         type="button"
         role="tab"
         @click="abaEdicao = i"
-      >{{ rotuloVersao(v, i, formVersoes.filter((x) => x.estudio === v.estudio).length > 1) }}</button>
+      >{{ rotuloVersao({ ...v, estudio: nomeDoEstudio(v.estudio) }, i, formVersoes.filter((x) => nomeDoEstudio(x.estudio) === nomeDoEstudio(v.estudio)).length > 1) }}</button>
       <button v-if="formVersoes.length < MAX_VERSOES" class="aba-ficha nova" type="button" @click="adicionarVersao">+ Dublagem</button>
     </div>
     <template v-if="formVersoes[abaEdicao]">
