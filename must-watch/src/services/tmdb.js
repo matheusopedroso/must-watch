@@ -1422,6 +1422,22 @@ function agruparCreditosPessoa(creditos, tipo) {
     .sort((a, b) => b.popularidade - a.popularidade || String(b.ano || '').localeCompare(String(a.ano || '')))
 }
 
+/*
+ * Local de nascimento e área de uma pessoa (para confirmar dubladores na importação).
+ * 1 consulta leve por pessoa, em cache. { localNascimento, area } ou null.
+ */
+const origemPessoaCache = new Map()
+export function origemDaPessoa(pessoaId) {
+  const id = Number(pessoaId)
+  if (!id) return Promise.resolve(null)
+  if (!origemPessoaCache.has(id)) {
+    origemPessoaCache.set(id, tmdb(`person/${id}`, {}, 'en-US')
+      .then((d) => ({ localNascimento: d?.place_of_birth || '', area: d?.known_for_department || '' }))
+      .catch(() => null))
+  }
+  return origemPessoaCache.get(id)
+}
+
 export async function detalhesAtor(pessoaId) {
   const id = Number(pessoaId)
   if (!Number.isFinite(id) || id <= 0) throw new Error('Pessoa inválida')

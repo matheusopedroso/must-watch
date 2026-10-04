@@ -9,7 +9,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { interpretarWikitexto, lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki'
+import { interpretarWikitexto, lerFichaDublagem, lerInfoboxObra, limparMarcacao } from '@/services/dublagemWiki'
 import { limparNomeEstudio } from '@/services/firebase/estudios'
 
 const pagina = (nome) => readFileSync(new URL(`./fixtures/wiki/${nome}.txt`, import.meta.url), 'utf8')
@@ -125,4 +125,9 @@ test('Heroes (formato Migração Dublanet, texto corrido)', () => {
   // "Outras Vozes" viram vozes adicionais (sem o "entre outros")
   assert.ok(r.adicionais.includes('Carlos Gesteira') && r.adicionais.includes('Philippe Maia'))
   assert.ok(!r.adicionais.some((n) => /entre outros/i.test(n)))
+})
+
+test('Jurassic Park 3: <hr> separa dubladores da mesma célula', () => {
+  // antes: "Márcio SeixasÉlcio Romar" (o <hr> sumia e colava os nomes)
+  assert.equal(limparMarcacao('[[Márcio Seixas]]<hr>[[Élcio Romar]] <small>(Globo)</small>'), 'Márcio Seixas\nÉlcio Romar (Globo)')
 })

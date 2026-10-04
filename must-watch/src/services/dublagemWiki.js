@@ -202,7 +202,8 @@ export function limparMarcacao(valor) {
     .replace(/\[\[([^\]]*)\]\]/g, '$1')                   // [[Página]] -> Página
     .replace(/\[https?:\/\/\S+\s+([^\]]*)\]/g, '$1')      // [url texto] -> texto
     .replace(/'{2,}/g, '')
-    .replace(/<br\s*\/?>/gi, '\n')
+    // <br> e <hr> separam nomes na célula ("[[Márcio Seixas]]<hr>[[Élcio Romar]]")
+    .replace(/<(br|hr)\s*\/?>/gi, '\n')
     .replace(/<[^>]+>/g, '')
     .replace(/&nbsp;/g, ' ')
     .replace(/[ \t]+/g, ' ')

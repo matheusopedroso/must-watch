@@ -2,8 +2,8 @@
  * Importação de dublagem da Dublagem Wiki — lógica compartilhada entre o
  * modal (manual, com prévia) e a importação automática ao abrir um título.
  */
-import { buscarAtores } from '@/services/tmdb'
-import { carregarPessoasDesativadasFirebase } from '@/services/firebase'
+import { buscarAtores, origemDaPessoa } from '@/services/tmdb'
+import { carregarApelidosDublagemFirebase, carregarPessoasDesativadasFirebase } from '@/services/firebase'
 import { normalizarFicha } from '@/utils/fichaDublagem'
 import { buscarPaginasWiki, fonteDaPagina, interpretarTextoSimples, interpretarWikitexto, lerFichaDublagem, lerInfoboxObra, normalizarNome, obterWikitexto, pareceWikitexto } from '@/services/dublagemWiki'
 
@@ -21,14 +21,40 @@ const numerosTemporadas = (midia) => (midia?.temporadasDetalhes || []).map((t) =
  * escolhidas — o dublador fica como pessoa do app (sem TMDB).
  * A lista de desativadas é lida uma vez e fica em cache.
  */
+/*
+ * Apelidos aprendidos (indices/apelidosDublagem): lidos uma vez por sessão.
+ */
+let apelidosPromessa = null
+const apelidos = () => (apelidosPromessa ||= carregarApelidosDublagemFirebase().catch(() => ({})))
+export const esquecerApelidosEmCache = () => { apelidosPromessa = null }
+
+// nascido fora do Brasil (quando o TMDB informa) = provavelmente um homônimo estrangeiro
+const BRASIL = /bra[sz]il|rio de janeiro|s[aã]o paulo|minas gerais|bahia|paran[aá]|pernambuco|cear[aá]|rio grande do sul|santa catarina|goi[aá]s|esp[ií]rito santo|bras[ií]lia|\b(rj|sp|mg|ba|pr|pe|ce|rs|sc|go|es|df)\b/i
+async function confirmarDublador(pessoaId) {
+  const origem = await origemDaPessoa(pessoaId)
+  if (!origem?.localNascimento) return true // sem dado: aceita (muitos dubladores não têm)
+  return BRASIL.test(origem.localNascimento)
+}
+
 async function dubladorNoTmdb({ nome, estudio, estudios, temporadas, observacao }, validas) {
   const alvo = normalizarNome(nome)
-  const [achados, desativadas] = await Promise.all([
+  const [achados, desativadas, aprendidos] = await Promise.all([
     buscarAtores(nome),
     carregarPessoasDesativadasFirebase().catch(() => ({})),
+    apelidos(),
   ])
-  const exato = achados.find((p) => normalizarNome(p.nome) === alvo && !desativadas[String(p.id)])
-  const base = exato ? { id: exato.id, nome: exato.nome, foto: exato.foto } : { id: null, nome, foto: null }
+  let base = null
+  // 1) você já corrigiu este nome antes: vai direto para a pessoa certa
+  const apelido = aprendidos[alvo]
+  if (apelido?.nome) base = { id: apelido.id || null, local: apelido.local || null, nome: apelido.nome, foto: null }
+  // 2) mesmo nome no TMDB, que não seja homônimo desativado nem nascido fora do Brasil
+  if (!base) {
+    for (const p of achados.filter((x) => normalizarNome(x.nome) === alvo && !desativadas[String(x.id)])) {
+      if (await confirmarDublador(p.id)) { base = { id: p.id, nome: p.nome, foto: p.foto }; break }
+    }
+  }
+  // 3) sem confirmação: pessoa do app (sem TMDB)
+  base ||= { id: null, nome, foto: null }
   return { ...base, estudio: estudio || null, estudios: estudios || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null }
 }
 

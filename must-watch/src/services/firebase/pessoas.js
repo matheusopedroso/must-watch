@@ -403,3 +403,29 @@ export async function carregarIndiceBuscaDubladoresFirebase() {
   return Object.entries(pessoas).map(([id, [nome, foto, obras, estudio]]) => ({ id, nome, foto, obras, estudio }))
 }
 
+/*
+ * Apelidos da importação (indices/apelidosDublagem): "nome como vem na wiki" → pessoa certa.
+ * Gravado quando o admin troca o dublador de um vínculo; a importação consulta antes do TMDB.
+ *   pessoas: { nomeNormalizado: { id|null, local|null, nome } }
+ */
+export async function carregarApelidosDublagemFirebase() {
+  if (!firebaseConfigurado) return {}
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return {}
+  const { doc, getDoc } = contexto.firestore
+  const snap = await getDoc(doc(contexto.db, 'indices', 'apelidosDublagem'))
+  return snap.exists() ? snap.data()?.pessoas || {} : {}
+}
+
+export async function salvarApelidoDublagemFirebase(chaveNome, pessoa) {
+  if (!firebaseConfigurado || !chaveNome || !pessoa?.nome) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, setDoc } = contexto.firestore
+  await setDoc(doc(contexto.db, 'indices', 'apelidosDublagem'), {
+    pessoas: { [chaveNome]: { id: pessoa.id || null, local: pessoa.local || null, nome: String(pessoa.nome).slice(0, 120) } },
+    atualizadoEm: Date.now(),
+  }, { merge: true })
+  return true
+}
+

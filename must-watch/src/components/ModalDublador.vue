@@ -95,6 +95,12 @@ function adicionar(pessoa) {
     // troca a pessoa, mantendo estúdio e temporadas já preenchidos
     const atual = lista.value[trocando.value]
     lista.value[trocando.value] = { ...atual, id: pessoa.id || null, local: pessoa.local || null, nome: pessoa.nome, foto: pessoa.foto || null, origem: 'manual' }
+    // aprende: o nome antigo (como veio da wiki) passa a apontar para esta pessoa nas próximas importações
+    if (atual?.nome) {
+      Promise.all([import('@/services/firebase'), import('@/services/dublagemWiki')])
+        .then(([{ salvarApelidoDublagemFirebase }, { normalizarNome }]) => salvarApelidoDublagemFirebase(normalizarNome(atual.nome), pessoa))
+        .catch(() => {})
+    }
     trocando.value = null
   } else {
     if (lista.value.length >= 10) return

@@ -114,5 +114,7 @@ export {
   listarDubladoresParaDescricaoFirebase,
   salvarBiografiasEmLoteFirebase,
   gerarIndiceBuscaDubladoresFirebase,
+  carregarApelidosDublagemFirebase,
+  salvarApelidoDublagemFirebase,
   carregarIndiceBuscaDubladoresFirebase,
 } from './firebase/pessoas.js'
