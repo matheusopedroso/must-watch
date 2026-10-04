@@ -99,8 +99,15 @@ watch(() => props.midia?.colecao?.id, () => {
 .sub { margin: 4px 0 14px; color: var(--muted); font-size: 12px; }
 .parte { display: grid; gap: 6px; }
 .ordem { color: var(--muted); font-family: var(--ui); font-size: 11.5px; font-weight: 600; }
-/* borda por dentro do pôster: por fora ela seria cortada pela rolagem do trilho */
-.parte.atual :deep(.poster-wrap) { outline: 2px solid var(--gold); outline-offset: -2px; border-radius: 12px; }
+/* filme atual: véu sutil do dourado (embaixo) para o escuro (em cima) sobre o pôster */
+.parte.atual :deep(.poster-wrap) { position: relative; }
+/* ::before (e sem z-index): fica acima da imagem e abaixo dos botões e selos do cartão */
+.parte.atual :deep(.poster-wrap)::before {
+  content: ''; position: absolute; inset: 0; border-radius: 8px; pointer-events: none;
+  /* dourado subindo de baixo (mais forte) e sumindo até um escuro leve no topo */
+  z-index: 2;
+  border:2px solid rgba(232, 184, 75, 0.5);
+}
 .parte.atual .ordem { color: var(--gold); }
 .esq-cartao { aspect-ratio: 2 / 3; border-radius: 12px; }
 .cronologia { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }

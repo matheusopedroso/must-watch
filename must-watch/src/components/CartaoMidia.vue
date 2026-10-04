@@ -68,6 +68,8 @@ const nota = computed(() =>
 }
 .poster-wrap {
   position: relative;
+    overflow: hidden;
+    border-radius: 8px;
 }
 .poster {
   display: block;
@@ -86,8 +88,8 @@ border-radius: 8px;
   color: var(--muted);
 font-size: 12px;
 }
-.cartao:hover .poster {
-  transform: translateY(-3px);
+.cartao:hover .poster{
+  transform: scale(1.03);
 }
 /* "Decide por mim": o escolhido pulsa antes de abrir */
 .cartao.destaque .poster {
