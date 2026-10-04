@@ -98,16 +98,39 @@ async function aguardarEstadoInicialAuth() {
   if (!auth) return null
   if (authEstadoInicialPromise) return authEstadoInicialPromise
 
-  const { onAuthStateChanged } = await carregarAuthApi()
-  authEstadoInicialPromise = new Promise((resolve) => {
-    const parar = onAuthStateChanged(auth, (usuario) => {
-      parar()
-      resolve(usuario || null)
+  // authStateReady(): só resolve depois que a sessão salva (localStorage/IndexedDB)
+  // foi restaurada — mais confiável que o primeiro onAuthStateChanged numa recarga forçada
+  authEstadoInicialPromise = (typeof auth.authStateReady === 'function'
+    ? auth.authStateReady()
+    : new Promise((resolve) => {
+      carregarAuthApi().then(({ onAuthStateChanged }) => {
+        const parar = onAuthStateChanged(auth, () => { parar(); resolve() })
+      })
     })
-  })
+  ).then(() => auth.currentUser || null)
 
   return authEstadoInicialPromise
 }
+
+/*
+ * Marca de "havia uma conta Google neste aparelho". Se a sessão não voltar na
+ * abertura (ex.: recarga forçada com o armazenamento ocupado por outra aba),
+ * esperamos um pouco antes de cair na conta anônima — que trocaria o UID e
+ * pareceria um logout.
+ */
+const MARCA_GOOGLE = 'mustwatch:sessao-google'
+function lembrarSessaoGoogle(usuario) {
+  try {
+    if (usuario && !usuario.isAnonymous) localStorage.setItem(MARCA_GOOGLE, usuario.uid)
+  } catch { /* sem localStorage */ }
+}
+function haviaSessaoGoogle() {
+  try { return Boolean(localStorage.getItem(MARCA_GOOGLE)) } catch { return false }
+}
+function esquecerSessaoGoogle() {
+  try { localStorage.removeItem(MARCA_GOOGLE) } catch { /* sem localStorage */ }
+}
+const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms))
 
 async function processarResultadoGoogleRedirect() {
   if (!auth) return null
@@ -153,18 +176,29 @@ async function processarResultadoGoogleRedirect() {
   }
 }
 
-export async function inicializarAutenticacao() {
-  if (!firebaseConfigurado) return null
+// várias partes do app chamam ao abrir: uma inicialização só (evita duas contas anônimas)
+let inicializacaoAuth = null
+export function inicializarAutenticacao() {
+  if (!firebaseConfigurado) return Promise.resolve(null)
+  if (!inicializacaoAuth) {
+    inicializacaoAuth = (async () => {
+      await prepararAuth()
+      await processarResultadoGoogleRedirect()
+      await aguardarEstadoInicialAuth()
 
-  await prepararAuth()
-  await processarResultadoGoogleRedirect()
-  await aguardarEstadoInicialAuth()
+      // havia conta Google aqui e a sessão ainda não voltou: dá um tempo antes do anônimo
+      for (let i = 0; i < 6 && !auth.currentUser && haviaSessaoGoogle(); i++) await esperar(250)
 
-  if (!auth.currentUser) {
-    await signInAnonymouslyFn(auth)
+      if (!auth.currentUser) {
+        if (haviaSessaoGoogle()) console.warn('[Must Watch] A sessão Google não foi restaurada; entrando como visitante.')
+        esquecerSessaoGoogle()
+        await signInAnonymouslyFn(auth)
+      }
+      lembrarSessaoGoogle(auth.currentUser)
+      return auth.currentUser
+    })().finally(() => { inicializacaoAuth = null })
   }
-
-  return auth.currentUser
+  return inicializacaoAuth.then(() => auth?.currentUser || null)
 }
 
 async function prepararFirestore() {
@@ -324,12 +358,14 @@ export async function entrarComGoogle() {
     const resultado = eAnonimo
       ? await linkWithPopup(usuarioAtual, provider)
       : await signInWithPopup(auth, provider)
+    lembrarSessaoGoogle(resultado.user)
     return { redirecionando: false, usuario: resultado.user }
   } catch (erro) {
     if (erro?.code === 'auth/credential-already-in-use') {
       const credencial = GoogleAuthProvider.credentialFromError(erro)
       if (credencial) {
         const resultado = await signInWithCredential(auth, credencial)
+        lembrarSessaoGoogle(resultado.user)
         return { redirecionando: false, usuario: resultado.user, contaExistente: true }
       }
     }
@@ -347,6 +383,7 @@ export async function entrarComGoogle() {
 export async function sairDaContaGoogle() {
   await prepararAuth()
   const { signOut } = await carregarAuthApi()
+  esquecerSessaoGoogle() // saída de verdade: não esperar a sessão voltar
   await signOut(auth)
   // O app continua exigindo identidade para o Firestore; após sair,
   // criamos uma conta anônima novamente.
