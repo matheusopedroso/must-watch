@@ -64,8 +64,8 @@ function confirmar() {
     <div class="previa-topo">
       <span>{{ marcadas.size }} de {{ obras.length }} títulos</span>
       <div class="atalhos">
-        <button type="button" @click="marcar(true)">Todos</button>
-        <button type="button" @click="marcar(false)">Nenhum</button>
+        <button class="pilula" type="button" @click="marcar(true)">Todos</button>
+        <button class="pilula" type="button" @click="marcar(false)">Nenhum</button>
       </div>
     </div>
 
@@ -102,11 +102,6 @@ function confirmar() {
 .titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 24px; line-height: 1.1; text-align: center; }
 .rotulo { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .atalhos { display: flex; gap: 6px; }
-.atalhos button {
-  padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14); background: none;
-  color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; cursor: pointer;
-}
-.atalhos button:hover { color: var(--gold); border-color: rgba(232, 184, 75, 0.5); }
 .opcao input { accent-color: var(--gold); width: 16px; height: 16px; flex: 0 0 auto; }
 .sem-poster { width: 34px; aspect-ratio: 2 / 3; border-radius: 6px; object-fit: cover; background: var(--ink-2); }
 .opcao { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--muted); font-size: 12px; cursor: pointer; }

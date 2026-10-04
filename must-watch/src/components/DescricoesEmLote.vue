@@ -113,8 +113,8 @@ const rotuloAtual = (d) => (!d.biografia ? 'sem biografia' : d.origemBiografia =
       <div class="topo">
         <span>{{ selecionados.length }} de {{ candidatos.length }} selecionados</span>
         <span class="atalhos">
-          <button type="button" @click="marcarTodos(true)">Todos</button>
-          <button type="button" @click="marcarTodos(false)">Nenhum</button>
+          <button class="pilula" type="button" @click="marcarTodos(true)">Todos</button>
+          <button class="pilula" type="button" @click="marcarTodos(false)">Nenhum</button>
         </span>
       </div>
       <p v-if="!candidatos.length" class="texto">Ninguém para gerar com esses filtros.</p>
@@ -142,10 +142,6 @@ const rotuloAtual = (d) => (!d.biografia ? 'sem biografia' : d.origemBiografia =
 .acoes { display: flex; gap: 8px; }
 .topo { display: flex; justify-content: space-between; align-items: center; margin: 14px 2px 8px; color: var(--muted); font-size: 12px; }
 .atalhos { display: flex; gap: 6px; }
-.atalhos button {
-  padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14); background: none;
-  color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; cursor: pointer;
-}
 .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 60vh; overflow-y: auto; }
 .item { padding: 10px 12px; border-radius: 12px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.07); }
 .item.marcado { border-color: rgba(232, 184, 75, 0.4); }

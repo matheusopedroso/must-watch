@@ -116,9 +116,9 @@ async function aplicar() {
       <div class="previa-topo">
         <span>{{ marcados.size }} de {{ linhas.length }} selecionados</span>
         <div class="atalhos">
-          <button v-if="semEstudio.length && semEstudio.length !== linhas.length" type="button" @click="marcar(semEstudio)">Sem estúdio ({{ semEstudio.length }})</button>
-          <button type="button" @click="marcar(linhas)">Todos</button>
-          <button type="button" @click="marcar([])">Nenhum</button>
+          <button class="pilula" v-if="semEstudio.length && semEstudio.length !== linhas.length" type="button" @click="marcar(semEstudio)">Sem estúdio ({{ semEstudio.length }})</button>
+          <button class="pilula" type="button" @click="marcar(linhas)">Todos</button>
+          <button class="pilula" type="button" @click="marcar([])">Nenhum</button>
         </div>
       </div>
 
@@ -160,11 +160,6 @@ async function aplicar() {
 <style scoped>
 .rotulo { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .atalhos { display: flex; flex-wrap: wrap; gap: 6px; }
-.atalhos button {
-  padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14); background: none;
-  color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; cursor: pointer;
-}
-.atalhos button:hover { color: var(--gold); border-color: rgba(232, 184, 75, 0.5); }
 .previa-estudio { color: var(--teal) !important; }
 .previa-estudio.vazio { color: #d98a78 !important; }
 .previa-estudio b { color: var(--gold); }

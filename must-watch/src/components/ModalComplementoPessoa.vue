@@ -362,7 +362,7 @@ function salvar() {
         <span class="rotulo">{{ c.rotulo }}</span>
         <button
           v-if="c.campo === 'biografia' && textoGerado"
-          class="gerar-texto"
+          class="pilula destaque gerar-texto"
           type="button"
           title="Monta um texto com os trabalhos cadastrados no app (substitui o atual)"
           @click="gerarBiografia"
@@ -464,12 +464,7 @@ input[type="date"] { color-scheme: dark; }
 .star-talent-textos strong { font-family: var(--ui); font-size: 13px; }
 .star-talent.ativa .star-talent-textos strong { color: var(--gold); }
 .star-talent-textos small { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
-.gerar-texto {
-  margin-left: auto; padding: 4px 10px; border-radius: 999px; cursor: pointer;
-  border: 1px solid rgba(232, 184, 75, 0.45); background: none; color: var(--gold);
-  font-family: var(--ui); font-size: 11px; font-weight: 700;
-}
-.gerar-texto:hover { background: rgba(232, 184, 75, 0.1); }
+.gerar-texto { margin-left: auto; }
 .oculto { display: none; }
 .enviar-foto {
   flex: 0 0 auto; min-height: 42px; padding: 0 14px; border-radius: 12px; cursor: pointer;

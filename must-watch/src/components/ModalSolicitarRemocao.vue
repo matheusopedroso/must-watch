@@ -87,7 +87,7 @@ async function enviar() {
     <label class="rotulo" for="contato-remocao">Contato para retorno <small>(opcional: e-mail ou rede social)</small></label>
     <input id="contato-remocao" v-model="contato" class="campo" type="text" maxlength="200" autocomplete="email" />
 
-    <p v-if="erro" class="erro">{{ erro }}</p>
+    <p v-if="erro" class="msg-erro">{{ erro }}</p>
 
     <div class="acoes">
       <button class="btn muted radius-md medium" type="button" :disabled="enviando" @click="emit('fechar')">Cancelar</button>
@@ -103,19 +103,8 @@ async function enviar() {
 .descricao { margin: 0 0 16px; color: var(--muted); font-size: 12px; text-align: center; line-height: 1.55; }
 .descricao b { color: var(--cream); }
 .tipos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 6px; }
-.chip {
-  padding: 7px 14px; border-radius: 999px; cursor: pointer; border: 1px solid rgba(244, 237, 224, 0.14);
-  background: none; color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 700;
-}
-.chip.ativo { border-color: var(--gold); background: var(--gold); color: #231803; }
 .rotulo { display: block; margin: 14px 0 6px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .rotulo small { text-transform: none; letter-spacing: 0; }
-.campo {
-  width: 100%; box-sizing: border-box; min-height: 42px; padding: 11px 14px; border: 1px solid rgba(244, 237, 224, 0.14);
-  border-radius: 12px; background: rgba(244, 237, 224, 0.05); color: var(--cream); font: inherit; outline: none;
-}
-.campo:focus { border-color: var(--gold); }
-.campo.area { resize: vertical; min-height: 96px; }
-.erro { font-size: 12px; color: #d98a78; margin: 12px 4px 0; }
+.campo.area { min-height: 96px; }
 .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 </style>

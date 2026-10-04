@@ -141,7 +141,7 @@ function salvar() {
           Descrição
           <button
             v-if="textoGerado"
-            class="gerar-texto"
+            class="pilula destaque gerar-texto"
             type="button"
             title="Monta um texto com os títulos e dubladores cadastrados (substitui o atual)"
             @click.prevent="form.descricao = textoGerado"
@@ -199,10 +199,5 @@ function salvar() {
 
 .campo.area { min-height: 110px; }
 .rotulo-linha { display: flex; align-items: center; gap: 8px; }
-.gerar-texto {
-  margin-left: auto; padding: 4px 10px; border-radius: 999px; cursor: pointer;
-  border: 1px solid rgba(232, 184, 75, 0.45); background: none; color: var(--gold);
-  font-family: var(--ui); font-size: 11px; font-weight: 700;
-}
-.gerar-texto:hover { background: rgba(232, 184, 75, 0.1); }
+.gerar-texto { margin-left: auto; }
 </style>
