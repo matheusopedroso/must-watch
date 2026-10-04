@@ -841,3 +841,26 @@ export async function coberturaDublagemFirebase() {
   return r
 }
 
+/*
+ * Quais destas obras já têm dublagem cadastrada (para a fila do admin).
+ * Lê só os documentos pedidos: consultas por id em grupos de 30.
+ * Devolve Set de chaves que têm pelo menos um dublador.
+ */
+export async function obrasComDublagemFirebase(chaves = []) {
+  const unicas = [...new Set(chaves.filter(Boolean).map(String))]
+  const com = new Set()
+  if (!firebaseConfigurado || !unicas.length) return com
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return com
+  const { collection, getDocs, query, where, documentId } = contexto.firestore
+  for (let i = 0; i < unicas.length; i += 30) {
+    const grupo = unicas.slice(i, i + 30)
+    const snap = await getDocs(query(collection(contexto.db, 'dublagens'), where(documentId(), 'in', grupo)))
+    snap.forEach((d) => {
+      const atores = d.data()?.atores || {}
+      if (Object.values(atores).some((v) => Array.isArray(v?.lista) && v.lista.length)) com.add(d.id)
+    })
+  }
+  return com
+}
+

@@ -26,6 +26,7 @@ const ABAS = [
   { nome: 'importacao-lote', rotulo: 'Dublagens' },
   { nome: 'completar-dubladores', rotulo: 'Dubladores' },
   { nome: 'auditoria', rotulo: 'Auditoria' },
+  { nome: 'fila-dublagem', rotulo: 'Fila' },
   { nome: 'sugestoes', rotulo: 'Sugestões' },
   { nome: 'remocoes', rotulo: 'Remoções' },
   { nome: 'convites', rotulo: 'Convites' },

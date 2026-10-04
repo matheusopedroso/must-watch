@@ -1151,6 +1151,24 @@ export async function novidadeDaSerie(id, data) {
 }
 
 /* Em alta na semana — tipo: 'filme' | 'serie' | 'todos' */
+/*
+ * Populares no Brasil (admin: fila de títulos sem dublagem). Uma página do TMDB
+ * (20 títulos) por chamada; com dublagem em português costuma ser o que mais se procura.
+ */
+export async function popularesNoBrasil(tipo, pagina = 1) {
+  const d = await tmdb(`discover/${TIPOS[tipo]}`, {
+    include_adult: false,
+    sort_by: 'popularity.desc',
+    watch_region: 'BR',
+    page: pagina,
+    ...(tipo === 'serie' ? { without_genres: '10763,10766,10767' } : {}), // sem jornal/novela/talk show
+  })
+  return {
+    itens: (d.results || []).filter((x) => x.poster_path).map((x) => normalizar(x, tipo)),
+    totalPaginas: Math.min(Number(d.total_pages || 1), 500),
+  }
+}
+
 export async function emAlta(tipo = 'todos') {
   const alvo = tipo === 'todos' ? 'all' : TIPOS[tipo]
   const d = await tmdb(`trending/${alvo}/week`)
