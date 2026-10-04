@@ -6,7 +6,7 @@ import { useContinuarStore } from '@/stores/continuar'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
 import ModalAcoes from './ModalAcoes.vue'
-import { episodiosDaTemporada, imagem, resumoSerie, temChave, tmdb } from '@/services/tmdb'
+import { episodiosDaTemporada, imagem, resumoSerie, temChave } from '@/services/tmdb'
 
 const MAX_ITENS = 30
 const router = useRouter()
@@ -37,41 +37,6 @@ function carimboItem(item) {
     Number(item?.adicionado || 0) ||
     Number(item?.atualizadoEm || 0)
   )
-}
-
-/*
-  Imagem dos filmes importados do Trakt.
-  Antes usava `detalhes()`, que faz várias chamadas por filme (elenco, onde
-  assistir, OMDb...). Com dezenas de filmes em paralelo, o TMDB/OMDb recusam
-  parte delas e esses filmes ficavam "sem imagem". Aqui é 1 chamada leve por
-  filme, no máximo 4 ao mesmo tempo, com cache e uma nova tentativa.
-*/
-const filmesCache = new Map()
-
-async function resumoFilme(id) {
-  if (filmesCache.has(id)) return filmesCache.get(id)
-  let d
-  try {
-    d = await tmdb(`movie/${id}`)
-  } catch {
-    await new Promise((r) => setTimeout(r, 800))
-    d = await tmdb(`movie/${id}`)
-  }
-  const resumo = {
-    titulo: d.title || d.original_title || null,
-    poster: d.poster_path || null,
-    fundo: d.backdrop_path || null,
-  }
-  filmesCache.set(id, resumo)
-  return resumo
-}
-
-async function emLotes(lista, tamanho, fn) {
-  const resultado = []
-  for (let i = 0; i < lista.length; i += tamanho) {
-    resultado.push(...(await Promise.all(lista.slice(i, i + tamanho).map(fn))))
-  }
-  return resultado
 }
 
 function agruparEpisodios() {
@@ -184,49 +149,28 @@ function dataFutura(iso) {
   return data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
 }
 
-async function resolverFilmesESeriesManuais(gruposComEpisodios) {
+/*
+ * Séries marcadas à mão (sem episódio registrado). Filmes não entram: um filme
+ * marcado como visto já terminou, não há o que continuar.
+ */
+function resolverSeriesManuais(gruposComEpisodios) {
   const chavesComEpisodios = new Set(gruposComEpisodios.keys())
-  const candidatos = (historico.itens || [])
-    .filter((item) => item?.tipo === 'filme' || item?.tipo === 'serie')
-    .filter((item) => !chavesComEpisodios.has(item.chave))
+  return (historico.itens || [])
+    .filter((item) => item?.tipo === 'serie' && !chavesComEpisodios.has(item.chave))
     .map((item) => ({
       chave: item.chave,
       id: Number(item.id),
       tipo: item.tipo,
       titulo: item.titulo,
       imagem: item.poster || item.fundo || null,
-      etiqueta: item.tipo === 'filme' ? 'Filme' : 'Série',
-      detalhe: item.ano ? String(item.ano) : item.tipo === 'filme' ? 'Filme' : 'Série',
+      etiqueta: 'Série',
+      detalhe: item.ano ? String(item.ano) : 'Série',
       duracao: '',
       quando: carimboItem(item),
       temporada: null,
       episodio: null,
       poster: item.poster || null,
     }))
-
-  // Registros importados do Trakt não têm caminho de imagem. Resolve o pôster
-  // pelo TMDB usando o ID já armazenado, mas não deixa uma falha de imagem
-  // impedir a renderização do restante do carrossel.
-  return candidatos
-}
-
-/* Depois de ordenar e cortar, busca a imagem só dos filmes que vão aparecer */
-function completarImagens(lista) {
-  return emLotes(lista, 4, async (item) => {
-    if (item.imagem || item.tipo !== 'filme' || !item.id) return item
-    try {
-      const filme = await resumoFilme(item.id)
-      return {
-        ...item,
-        titulo: item.titulo || filme.titulo,
-        imagem: filme.poster || filme.fundo || null,
-        poster: filme.poster || null,
-      }
-    } catch (erro) {
-      console.warn('[Must Watch] Sem imagem para o filme', item.id, erro)
-      return item
-    }
-  })
 }
 
 async function carregar() {
@@ -250,9 +194,9 @@ async function carregar() {
 
     // Uma série com erro na API não derruba o carrossel inteiro
     const series = await Promise.all(grupos.map((g) => resolverSerie(g).catch(() => null)))
-    const manuais = await resolverFilmesESeriesManuais(gruposComEpisodios)
+    const manuais = resolverSeriesManuais(gruposComEpisodios)
 
-    // Uma única fila global para filmes e séries. O relógio de visualização
+    // Uma única fila global para as séries. O relógio de visualização
     // vem do Trakt/Firebase (`ultimaAssistidaEm`) e não da ordem de chegada
     // das requisições ao TMDB. Assim um filme pode aparecer entre duas séries
     // exatamente conforme a ordem real do histórico.
@@ -265,10 +209,8 @@ async function carregar() {
       })
       .slice(0, MAX_ITENS)
 
-    const comImagens = await completarImagens(combinados)
-
     if (meu !== token.value) return
-    itens.value = comImagens
+    itens.value = combinados
   } catch (erro) {
     console.error('[Must Watch] Falha ao carregar Continuar assistindo:', erro)
     if (meu === token.value) itens.value = []
@@ -287,9 +229,10 @@ function continuar(item) {
     return
   }
 
+  // série marcada à mão (sem episódio): abre a página da série
   router.push({
     name: 'detalhes',
-    params: { tipo: 'filme', id: item.id },
+    params: { tipo: item.tipo || 'serie', id: item.id },
   })
 }
 

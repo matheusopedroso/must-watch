@@ -947,38 +947,29 @@ watch(chave, () => (creditosAbertos.value = new Set()))
               <span v-for="item in meta" :key="item">{{ item }}</span>
             </div>
 
+            <!-- notas: enquanto os detalhes completos não chegam, só o esqueleto do IMDb (do tamanho
+                 do quadro real); Rotten e Metacritic entram depois, se existirem, sem o bloco encolher -->
             <div v-if="nota || carregandoNotas" class="notas" :aria-busy="carregandoNotas">
+              <div v-if="carregandoNotas" class="esqueleto nota-esqueleto" aria-label="Carregando notas"></div>
               <div
-                class="nota-imdb"
-                :class="{ carregando: carregandoNotas }"
-                :title="!carregandoNotas && midia.votosImdb ? `${midia.votosImdb.toLocaleString('pt-BR')} votos no ${nota?.fonte}` : ''"
+                v-else-if="nota"
+                class="nota-imdb nota-entra"
+                :title="midia.votosImdb ? `${midia.votosImdb.toLocaleString('pt-BR')} votos no ${nota.fonte}` : ''"
               >
                 <span class="estrela">★</span>
-                <span class="nota-valor">{{ carregandoNotas ? '—' : nota?.valor }}</span>
-                <span class="nota-fonte">{{ carregandoNotas ? 'IMDb' : nota?.fonte }}</span>
+                <span class="nota-valor">{{ nota.valor }}</span>
+                <span class="nota-fonte">{{ nota.fonte }}</span>
               </div>
-              <div
-                v-if="carregandoNotas || midia.rottenTomatoes != null"
-                class="nota-extra"
-                :class="{ carregando: carregandoNotas }"
-                title="Rotten Tomatoes: % de críticas positivas"
-              >
-                <span class="nota-extra-valor" :class="{ fresco: !carregandoNotas && midia.rottenTomatoes >= 60 }">
-                  {{ carregandoNotas ? '—' : `${midia.rottenTomatoes}%` }}
-                </span>
-                <span class="nota-fonte">Rotten Tomatoes</span>
-              </div>
-              <div
-                v-if="carregandoNotas || midia.metacritic != null"
-                class="nota-extra"
-                :class="{ carregando: carregandoNotas }"
-                title="Metacritic: média da crítica (0 a 100)"
-              >
-                <span class="nota-meta" :class="carregandoNotas ? 'vazia' : corMetacritic(midia.metacritic)">
-                  {{ carregandoNotas ? '—' : midia.metacritic }}
-                </span>
-                <span class="nota-fonte">Metacritic</span>
-              </div>
+              <template v-if="!carregandoNotas">
+                <div v-if="midia.rottenTomatoes != null" class="nota-extra nota-entra" title="Rotten Tomatoes: % de críticas positivas">
+                  <span class="nota-extra-valor" :class="{ fresco: midia.rottenTomatoes >= 60 }">{{ midia.rottenTomatoes }}%</span>
+                  <span class="nota-fonte">Rotten Tomatoes</span>
+                </div>
+                <div v-if="midia.metacritic != null" class="nota-extra nota-entra" title="Metacritic: média da crítica (0 a 100)">
+                  <span class="nota-meta" :class="corMetacritic(midia.metacritic)">{{ midia.metacritic }}</span>
+                  <span class="nota-fonte">Metacritic</span>
+                </div>
+              </template>
             </div>
 
             <!-- progresso na série + próximo episódio -->
@@ -1843,15 +1834,12 @@ h1 {
 .nota-meta.boa { background: #54a72a; }
 .nota-meta.media { background: #e2a62a; color: #231803; }
 .nota-meta.ruim { background: #d43c34; }
-.nota-meta.vazia { background: rgba(244, 237, 224, 0.12); color: var(--muted); }
-/* quadro de nota esperando os detalhes completos */
-.notas .carregando .nota-valor,
-.notas .carregando .nota-extra-valor,
-.notas .carregando .nota-meta { color: var(--muted); animation: nota-pulsando 1.2s ease-in-out infinite; }
-@keyframes nota-pulsando { 50% { opacity: 0.35; } }
-@media (prefers-reduced-motion: reduce) {
-  .notas .carregando .nota-valor, .notas .carregando .nota-extra-valor, .notas .carregando .nota-meta { animation: none; }
-}
+/* esqueleto do quadro do IMDb (mesma altura e largura aproximada do real) */
+.nota-esqueleto { width: 104px; height: 40px; border-radius: 8px; }
+/* quadros entram suavemente quando as notas chegam */
+.nota-entra { animation: nota-entra 0.25s ease-out both; }
+@keyframes nota-entra { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .nota-entra { animation: none; } }
 .nota-imdb {
   display: inline-flex;
   align-items: baseline;
