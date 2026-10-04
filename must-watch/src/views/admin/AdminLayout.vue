@@ -7,15 +7,19 @@
 import { onMounted, provide, ref } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
-import { contarSugestoesPendentesFirebase } from '@/services/firebase'
+import { contarPedidosRemocaoFirebase, contarSugestoesPendentesFirebase } from '@/services/firebase'
 
 const route = useRoute()
 
-// número de sugestões pendentes na aba (1 contagem ao abrir o painel;
-// a tela de sugestões atualiza o número conforme aceita/recusa)
-const pendentes = ref(null)
-onMounted(async () => { pendentes.value = await contarSugestoesPendentesFirebase() })
-provide('definirSugestoesPendentes', (n) => { pendentes.value = n })
+// pendentes nas abas de fila (1 contagem de cada ao abrir o painel;
+// as próprias telas atualizam o número conforme resolvem os itens)
+const pendentes = ref({ sugestoes: null, remocoes: null })
+onMounted(async () => {
+  const [sugestoes, remocoes] = await Promise.all([contarSugestoesPendentesFirebase(), contarPedidosRemocaoFirebase()])
+  pendentes.value = { sugestoes, remocoes }
+})
+provide('definirSugestoesPendentes', (n) => { pendentes.value = { ...pendentes.value, sugestoes: n } })
+provide('definirRemocoesPendentes', (n) => { pendentes.value = { ...pendentes.value, remocoes: n } })
 
 const ABAS = [
   { nome: 'admin', rotulo: 'Painel' },
@@ -42,7 +46,7 @@ const ABAS = [
         :aria-current="route.name === a.nome ? 'page' : undefined"
       >
         {{ a.rotulo }}
-        <span v-if="a.nome === 'sugestoes' && pendentes" class="aba-contador" :aria-label="`${pendentes} pendentes`">{{ pendentes }}</span>
+        <span v-if="pendentes[a.nome]" class="aba-contador" :aria-label="`${pendentes[a.nome]} pendentes`">{{ pendentes[a.nome] }}</span>
       </RouterLink>
     </nav>
 

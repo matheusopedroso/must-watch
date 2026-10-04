@@ -5,6 +5,7 @@ import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import TraktIntegracao from '@/components/TraktIntegracao.vue'
 import ContaGoogle from '@/components/ContaGoogle.vue'
 import InstalarApp from '@/components/InstalarApp.vue'
+import MinhasSugestoes from '@/components/MinhasSugestoes.vue'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
@@ -13,6 +14,8 @@ const config = useConfigStore()
 const conta = useContaStore()
 const ui = useUiStore()
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
+// quem tem acesso ao beta e não é admin acompanha as próprias sugestões
+const podeSugerir = computed(() => Boolean(conta.usuario?.acesso) && !ehAdmin.value && conta.usuario?.anonimo === false)
 
 // Ativar pede confirmação (modal padrão do app); desativar é direto
 async function solicitarConteudoAdulto() {
@@ -59,6 +62,7 @@ async function solicitarConteudoAdulto() {
           </button>
         </div>
       </CartaoAjuste>
+      <MinhasSugestoes v-if="podeSugerir" />
     </section>
 
     <section v-if="ehAdmin" class="aj-grupo">

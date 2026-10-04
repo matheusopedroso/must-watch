@@ -92,6 +92,7 @@ export {
   criarSugestaoFirebase,
   listarSugestoesPendentesFirebase,
   contarSugestoesPendentesFirebase,
+  listarMinhasSugestoesFirebase,
   resolverSugestaoFirebase,
 } from './firebase/sugestoes.js'
 
@@ -101,5 +102,6 @@ export {
   TIPOS_REMOCAO,
   criarPedidoRemocaoFirebase,
   listarPedidosRemocaoFirebase,
+  contarPedidosRemocaoFirebase,
   resolverPedidoRemocaoFirebase,
 } from './firebase/remocoes.js'

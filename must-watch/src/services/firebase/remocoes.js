@@ -39,6 +39,19 @@ export async function listarPedidosRemocaoFirebase() {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.criadoEm || 0) - (b.criadoEm || 0))
 }
 
+// Admin: contagem das pendentes (agregação barata, para o número da aba)
+export async function contarPedidosRemocaoFirebase() {
+  if (!firebaseConfigurado) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { collection, getCount, query, where } = contexto.firestore
+  try {
+    return (await getCount(query(collection(contexto.db, 'remocoes'), where('status', '==', 'pendente')))).data().count
+  } catch {
+    return null
+  }
+}
+
 export async function resolverPedidoRemocaoFirebase(id, status) {
   if (!firebaseConfigurado || !id || !['resolvido', 'arquivado'].includes(status)) return false
   const contexto = await obterContextoFirestore()

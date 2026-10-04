@@ -60,6 +60,17 @@ export async function contarSugestoesPendentesFirebase() {
   }
 }
 
+// Sugestões do próprio usuário (a regra só deixa ler as suas), mais recentes primeiro
+export async function listarMinhasSugestoesFirebase(max = 50) {
+  if (!firebaseConfigurado) return []
+  const contexto = await obterContextoFirestore()
+  const uid = contexto?.auth?.currentUser?.uid
+  if (!contexto || !uid) return []
+  const { collection, getDocs, query, where, limit } = contexto.firestore
+  const snap = await getDocs(query(collection(contexto.db, 'sugestoes'), where('autor.uid', '==', uid), limit(max)))
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0))
+}
+
 export async function resolverSugestaoFirebase(id, status) {
   if (!firebaseConfigurado || !id || !['aceita', 'recusada'].includes(status)) return false
   const contexto = await obterContextoFirestore()

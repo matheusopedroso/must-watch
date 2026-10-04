@@ -4,7 +4,7 @@
  * A remoção em si é feita à mão (editar foto/dados na página); aqui só se acompanha
  * e marca o pedido como resolvido ou arquivado. 1 consulta da fila.
  */
-import { onMounted, ref } from 'vue'
+import { inject, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { listarPedidosRemocaoFirebase, resolverPedidoRemocaoFirebase } from '@/services/firebase'
 import { useUiStore } from '@/stores/ui'
@@ -14,6 +14,9 @@ const ui = useUiStore()
 const itens = ref([])
 const carregando = ref(false)
 const ocupado = ref(null)
+// mantém o número da aba em dia (lista carregada = contagem exata, sem consulta extra)
+const definirPendentes = inject('definirRemocoesPendentes', () => {})
+watch(() => itens.value.length, (n) => { if (!carregando.value) definirPendentes(n) })
 
 const ROTULO_TIPO = { foto: 'Foto', dados: 'Dados', outro: 'Outro' }
 const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')
@@ -22,6 +25,7 @@ async function carregar() {
   carregando.value = true
   try {
     itens.value = await listarPedidosRemocaoFirebase()
+    definirPendentes(itens.value.length)
   } catch (e) {
     console.warn('[Must Watch] Não foi possível carregar os pedidos:', e)
     ui.avisar('Não foi possível carregar os pedidos')
