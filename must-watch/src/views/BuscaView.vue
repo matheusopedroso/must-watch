@@ -278,6 +278,7 @@ onBeforeUnmount(() => {
         <path d="m20 20-3.5-3.5" />
       </svg>
       <input
+        id="campo-busca"
         ref="campo"
         v-model="texto"
         class="campo"

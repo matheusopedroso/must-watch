@@ -41,6 +41,24 @@ function aoRolar() {
   frameScroll = requestAnimationFrame(atualizarNavegacaoPeloScroll)
 }
 
+/*
+ * Atalho "/" (desktop): vai para a Busca e foca o campo, de qualquer tela.
+ * Ignorado enquanto se digita em outro campo ou com Ctrl/Cmd/Alt.
+ */
+useEventListener(window, 'keydown', async (e) => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return
+  const alvo = e.target
+  if (alvo?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(alvo?.tagName)) return
+  e.preventDefault()
+  if (route.name !== 'busca') await router.push({ name: 'busca' })
+  // a tela pode estar montando: tenta focar por alguns quadros
+  for (let i = 0; i < 10; i++) {
+    const campo = document.getElementById('campo-busca')
+    if (campo) { campo.focus(); campo.select?.(); return }
+    await new Promise((ok) => requestAnimationFrame(ok))
+  }
+})
+
 onMounted(() => {
   ultimoScroll = window.scrollY || 0
   window.addEventListener('scroll', aoRolar, { passive: true })
