@@ -1,4 +1,5 @@
 <script setup>
+import { RouterLink } from 'vue-router'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import { computed } from 'vue'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
@@ -89,6 +90,7 @@ async function solicitarConteudoAdulto() {
     <p class="aj-rodape">
       Dados de filmes e séries: TMDB · Dublagem: <a href="https://dublagem.fandom.com" target="_blank" rel="noopener">Dublagem Wiki</a>
       (CC BY-SA, pode conter erros) · Histórico: Trakt
+      <br /><RouterLink :to="{ name: 'sobre' }">Sobre o Must Watch e créditos</RouterLink>
     </p>
   </div>
 </template>

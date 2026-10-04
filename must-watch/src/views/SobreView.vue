@@ -1,0 +1,92 @@
+<script setup>
+/*
+ * Sobre o beta: o que é o Must Watch, como ajudar com a dublagem e de onde vêm os
+ * dados (créditos exigidos pelas fontes). Página pública, boa para divulgação.
+ */
+import { RouterLink } from 'vue-router'
+import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import { WIKI_BASE, WIKI_LICENCA, WIKI_NOME } from '@/utils/fontes'
+</script>
+
+<template>
+  <CabecalhoTela titulo="Sobre" subtitulo="o Must Watch e o beta" />
+
+  <article class="sobre">
+    <section class="bloco">
+      <h2>O que é</h2>
+      <p>
+        O <b>Must Watch</b> é um app para descobrir filmes e séries, acompanhar o que você assiste e
+        montar suas listas — com a <b>dublagem brasileira no centro</b>: em cada título dá para ver quem
+        dublou cada personagem, por temporada e por estúdio, e abrir a página de cada dublador e estúdio.
+      </p>
+      <p>
+        É um projeto pessoal e independente, em <b>beta fechado</b>. A base de dublagem está sendo
+        construída aos poucos — e é aí que a sua ajuda faz diferença.
+      </p>
+    </section>
+
+    <section class="bloco">
+      <h2>Como ajudar com a dublagem</h2>
+      <ol class="passos">
+        <li><b>Entre com o Google</b> e use o seu <b>código de convite</b> do beta.</li>
+        <li>Abra um título e vá até a aba <b>Elenco</b>.</li>
+        <li>No cartão do ator, toque no <b>microfone com “+”</b> para sugerir o dublador ou o estúdio.</li>
+        <li>Cada sugestão é <b>revisada antes de aparecer</b>. Em <b>Ajustes → Minhas sugestões</b> você acompanha o que foi aceito.</li>
+      </ol>
+      <p class="dica">
+        Se souber, diga a fonte na observação (créditos da obra, estúdio, o próprio dublador). Isso acelera a revisão.
+      </p>
+    </section>
+
+    <section class="bloco">
+      <h2>De onde vêm os dados</h2>
+      <ul class="fontes">
+        <li>
+          <b>Filmes, séries, elenco e imagens:</b>
+          <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>.
+          <small>Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</small>
+        </li>
+        <li>
+          <b>Onde assistir:</b> dados do <a href="https://www.justwatch.com/br" target="_blank" rel="noopener">JustWatch</a>, via TMDB.
+        </li>
+        <li>
+          <b>Dublagem:</b> parte vem da <a :href="WIKI_BASE" target="_blank" rel="noopener">{{ WIKI_NOME }}</a>, feita por fãs, sob a licença
+          <a :href="WIKI_LICENCA.url" target="_blank" rel="noopener">{{ WIKI_LICENCA.nome }}</a>; o resto é cadastrado e revisado no próprio app.
+          Pode haver erros ou informações incompletas.
+        </li>
+        <li><b>Notas do IMDb, Rotten Tomatoes e Metacritic:</b> via OMDb.</li>
+        <li><b>Histórico de quem conecta:</b> <a href="https://trakt.tv" target="_blank" rel="noopener">Trakt</a>.</li>
+      </ul>
+    </section>
+
+    <section class="bloco">
+      <h2>Remoção ou correção</h2>
+      <p>
+        Se você é dublador, autor de uma foto ou responsável por algum conteúdo, use o link
+        <b>“Solicitar remoção ou correção”</b> na página da pessoa. Os pedidos são atendidos o quanto antes.
+      </p>
+    </section>
+
+    <div class="acoes">
+      <RouterLink class="btn primary radius-md medium" :to="{ name: 'entrar' }">Entrar no beta</RouterLink>
+      <RouterLink class="btn secondary radius-md medium" to="/">Explorar o app</RouterLink>
+    </div>
+  </article>
+</template>
+
+<style scoped>
+.sobre { width: min(760px, calc(100% - 32px)); margin: 0 auto 56px; display: grid; gap: 16px; }
+.bloco {
+  padding: 20px 22px; border-radius: 18px;
+  background: rgba(244, 237, 224, 0.035); border: 1px solid rgba(244, 237, 224, 0.08);
+}
+h2 { margin: 0 0 10px; font-family: var(--display); font-size: 20px; }
+p { margin: 0 0 10px; color: rgba(246, 239, 221, 0.86); font-size: 14px; line-height: 1.65; }
+p:last-child { margin-bottom: 0; }
+b { color: var(--cream); }
+a { color: var(--gold); }
+.passos, .fontes { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: rgba(246, 239, 221, 0.86); font-size: 14px; line-height: 1.6; }
+.fontes small { display: block; color: var(--muted); font-size: 12px; }
+.dica { margin-top: 12px; color: var(--muted); font-size: 12.5px; }
+.acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+</style>
