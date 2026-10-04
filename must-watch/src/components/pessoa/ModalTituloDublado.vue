@@ -1,0 +1,66 @@
+<script setup>
+/* Modal com os atores que esta pessoa dublou numa obra. */
+import { imagem } from '@/services/tmdb'
+import { rotuloTemporadas } from '@/utils/temporadas'
+import { usePessoasStore } from '@/stores/pessoas'
+import ModalBase from '@/components/ModalBase.vue'
+import FotoPessoa from '@/components/FotoPessoa.vue'
+import { watch } from 'vue'
+
+const props = defineProps({
+  titulo: { type: Object, default: null },   // { chave, titulo, tipo, ano, poster, atores }
+  nomePessoa: { type: String, default: '' },
+})
+const emit = defineEmits(['fechar', 'abrir-obra', 'abrir-pessoa'])
+
+const pessoas = usePessoasStore()
+const fotoAtor = (a) => pessoas.fotoFinal(a.id, a.foto)
+watch(() => props.titulo, (t) => {
+  const ids = (t?.atores || []).map((a) => a.id).filter(Boolean)
+  if (ids.length) pessoas.carregarVarios(ids)
+})
+</script>
+
+<template>
+  <ModalBase :aberto="Boolean(titulo)" :camada="250" rotulo="Atores dublados" @fechar="emit('fechar')">
+    <template v-if="titulo">
+      <div class="voz-modal-topo">
+        <img v-if="titulo.poster" class="titulo-modal-poster" :src="imagem(titulo.poster, 'm')" :alt="`Pôster de ${titulo.titulo}`" />
+        <div v-else class="titulo-modal-poster card-titulo-sem-poster" aria-hidden="true"></div>
+        <div>
+          <h2 class="voz-modal-nome">{{ titulo.titulo }}</h2>
+          <p class="voz-modal-sub">
+            {{ [titulo.ano, titulo.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }} ·
+            {{ nomePessoa }} dublou {{ titulo.atores.length }} {{ titulo.atores.length === 1 ? 'ator' : 'atores' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="voz-modal-lista">
+        <button
+          v-for="a in titulo.atores"
+          :key="`${a.id}-${a.personagem}`"
+          class="voz-modal-item"
+          type="button"
+          :disabled="!a.id"
+          @click="emit('abrir-pessoa', a.id)"
+        >
+          <FotoPessoa :foto="fotoAtor(a)" :alt="a.nome" :tamanho="46" />
+          <div class="voz-modal-info">
+            <strong>{{ a.nome }}</strong>
+            <span v-if="a.personagem">como {{ a.personagem }}</span>
+            <span v-if="a.estudio || a.temporadas?.length" class="voz-modal-extra">
+              {{ [rotuloTemporadas(a.temporadas), a.estudio].filter(Boolean).join(' · ') }}
+            </span>
+            <span v-if="a.observacao" class="voz-modal-obs">{{ a.observacao }}</span>
+          </div>
+          <svg v-if="a.id" class="voz-modal-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+      </div>
+
+      <button class="btn medium radius-md primary voz-modal-perfil full-width" type="button" @click="emit('abrir-obra', titulo)">
+        Ver {{ titulo.tipo === 'serie' ? 'a série' : 'o filme' }}
+      </button>
+    </template>
+  </ModalBase>
+</template>

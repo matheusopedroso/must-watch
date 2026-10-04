@@ -1,0 +1,54 @@
+<script setup>
+/* Modal com as obras de um grupo de voz (dublador desta pessoa, ou ator que ela dublou). */
+import { imagem } from '@/services/tmdb'
+import { rotuloTemporadas } from '@/utils/temporadas'
+import ModalBase from '@/components/ModalBase.vue'
+import FotoPessoa from '@/components/FotoPessoa.vue'
+
+defineProps({
+  voz: { type: Object, default: null },      // { id, nome, foto, legenda, obras }
+  nomePessoa: { type: String, default: '' },
+})
+const emit = defineEmits(['fechar', 'abrir-obra', 'abrir-pessoa'])
+</script>
+
+<template>
+  <ModalBase :aberto="Boolean(voz)" :camada="250" rotulo="Dublagens" @fechar="emit('fechar')">
+    <template v-if="voz">
+      <div class="voz-modal-topo">
+        <FotoPessoa :foto="voz.foto" :alt="voz.nome" :tamanho="64" />
+        <div>
+          <h2 class="voz-modal-nome">{{ voz.nome }}</h2>
+          <p class="voz-modal-sub">
+            {{ voz.legenda === 'Voz de' ? `Voz de ${nomePessoa}` : `Dublado por ${nomePessoa}` }} em
+            {{ voz.obras.length }} {{ voz.obras.length === 1 ? 'título' : 'títulos' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="voz-modal-lista">
+        <button v-for="o in voz.obras" :key="o.chave" class="voz-modal-item" type="button" @click="emit('abrir-obra', o)">
+          <img v-if="o.poster" :src="imagem(o.poster, 'm')" :alt="`Pôster de ${o.titulo}`" loading="lazy" />
+          <div v-else class="voz-modal-sem-poster" aria-hidden="true"></div>
+          <div class="voz-modal-info">
+            <strong>{{ o.titulo }}</strong>
+            <span>{{ [o.ano, o.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }}</span>
+            <span v-if="o.personagem">como {{ o.personagem }}</span>
+            <span v-if="o.estudio || o.temporadas?.length" class="voz-modal-extra">
+              {{ [rotuloTemporadas(o.temporadas), o.estudio].filter(Boolean).join(' · ') }}
+            </span>
+            <span v-if="o.observacao" class="voz-modal-obs">{{ o.observacao }}</span>
+          </div>
+          <svg class="voz-modal-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+      </div>
+
+      <button
+        v-if="voz.id"
+        class="btn medium radius-md primary voz-modal-perfil full-width"
+        type="button"
+        @click="emit('abrir-pessoa', voz.id)"
+      >Ver página de {{ voz.nome }}</button>
+    </template>
+  </ModalBase>
+</template>

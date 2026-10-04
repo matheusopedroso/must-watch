@@ -3,11 +3,12 @@
    - base/        variáveis, reset, rolagem, animações e o fundo do app
    - tokens/      utilitários (d-flex, gap-sx, radius-default...)
    - components/  peças reaproveitadas em várias telas (botão, chip, campo, modal...)
-   - paginas/     CSS de famílias de telas parecidas; NÃO entra aqui, é importado
-                  com @use dentro do <style scoped> de cada tela
+   - paginas/     CSS de famílias de telas parecidas, carregado aqui com o prefixo da
+                  família (ex.: .ator-page) — assim vale também nos componentes filhos
    - <style scoped> de cada .vue: só o que é daquela tela/componente (layout, posição).
    Regra copiada em 2 ou 3 arquivos é sinal de que ela deve vir para cá. */
 
+@use 'sass:meta';
 @use './base/variaveis';
 @use './base/reset';
 @use './base/scrollbar';
@@ -26,3 +27,9 @@
 @use './components/secao-titulo';
 @use './components/campo';
 @use './components/modal';
+@use './components/voz-modal';
+
+/* páginas de pessoa, estúdio e temporada (.ator-page): vale também nos componentes das abas */
+.ator-page {
+  @include meta.load-css('./paginas/pessoa');
+}

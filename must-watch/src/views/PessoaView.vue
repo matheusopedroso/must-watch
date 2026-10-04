@@ -6,29 +6,25 @@ import { seoPessoa } from '@/utils/seo'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
-import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
 import { detalhesAtor, imagem, resumoSerie } from '@/services/tmdb'
 import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
-import ModalBase from '@/components/ModalBase.vue'
 import ModalTransferirDublagens from '@/components/ModalTransferirDublagens.vue'
 import ModalComplementoPessoa from '@/components/ModalComplementoPessoa.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
-import BuscaLista from '@/components/BuscaLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
-import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
-import CabecalhoPainel from '@/components/CabecalhoPainel.vue'
-import CartaoVoz from '@/components/CartaoVoz.vue'
-import FiltroTipo from '@/components/FiltroTipo.vue'
-import FotoPessoa from '@/components/FotoPessoa.vue'
 import ModalBiografia from '@/components/ModalBiografia.vue'
 import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
-import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
+import AbaVozes from '@/components/pessoa/AbaVozes.vue'
+import AbaTitulosDublados from '@/components/pessoa/AbaTitulosDublados.vue'
+import AbaCreditos from '@/components/pessoa/AbaCreditos.vue'
+import ModalVozObras from '@/components/pessoa/ModalVozObras.vue'
+import ModalTituloDublado from '@/components/pessoa/ModalTituloDublado.vue'
+import { useDublagemDaPessoa } from '@/composables/useDublagemDaPessoa'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
-import { ehIdLocal, idDaPessoa } from '@/utils/pessoaLocal'
-import { rotuloTemporadas } from '@/utils/temporadas'
+import { ehIdLocal } from '@/utils/pessoaLocal'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useSincronizarPessoa } from '@/composables/useSincronizarPessoa'
 import { useNaoDublador } from '@/composables/useNaoDublador'
@@ -44,7 +40,6 @@ const ROTULO_PAPEL = ehDiretor ? 'Diretor' : 'Ator'
 const route = useRoute()
 const router = useRouter()
 const ui = useUiStore()
-const config = useConfigStore()
 const conta = useContaStore()
 const dublagensStore = useDublagensStore()
 const pessoasStore = usePessoasStore()
@@ -176,107 +171,15 @@ const ABAS_PESSOA = ['atuacao', 'direcao', 'producao', 'roteiro', 'eleMesmo', 'o
 const abaPadrao = ehDiretor ? 'direcao' : 'atuacao'
 const abaPessoa = useAbaNaUrl({ validas: ABAS_PESSOA, padrao: () => (ehIdLocal(route.params.id) ? 'dublados' : abaPadrao) })
 
-/* Aba Dubladores: agrupa por dublador; cada um lista as obras em que fez a voz */
-const vozesDoAtor = computed(() => {
-  const grupos = new Map()
-  for (const obra of dubladoresDoAtor.value) {
-    for (const d of obra.lista || []) {
-      // com TMDB: id numérico; sem TMDB: id local "mw-nome" (tem página no app)
-      const idPessoa = idDaPessoa(d)
-      const chaveDublador = `id:${idPessoa}`
-      const grupo = grupos.get(chaveDublador) || { chave: chaveDublador, id: idPessoa, nome: d.nome, foto: d.foto || null, legenda: 'Voz de', obras: [] }
-      if (!grupo.foto && d.foto) grupo.foto = d.foto
-      grupo.obras.push({ ...obra, estudio: d.estudio || null, temporadas: d.temporadas || [], observacao: d.observacao || null })
-      grupos.set(chaveDublador, grupo)
-    }
-  }
-  // quem dublou mais vezes aparece primeiro; sem foto, usa a do complemento local
-  return [...grupos.values()]
-    .map((g) => ({ ...g, foto: pessoasStore.fotoFinal(g.id, g.foto) }))
-    .sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
-})
-
-/* Aba Atores dublados: agrupa por ator; cada um lista as obras em que esta pessoa fez a voz dele */
-const atoresDublados = computed(() => {
-  const grupos = new Map()
-  for (const d of dublagens.value) {
-    const chaveAtor = `id:${d.atorId}`
-    const grupo = grupos.get(chaveAtor) || {
-      chave: chaveAtor, id: d.atorId || null, nome: d.atorNome || 'Ator', foto: d.atorFoto || null,
-      legenda: 'Dublado por', obras: [],
-    }
-    if (!grupo.foto && d.atorFoto) grupo.foto = d.atorFoto
-    grupo.obras.push(d)
-    grupos.set(chaveAtor, grupo)
-  }
-  return [...grupos.values()].map((g) => ({ ...g, foto: pessoasStore.fotoFinal(g.id, g.foto) })).sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
-})
-
-/*
- * Aba Títulos dublados: o caminho contrário — agrupa por obra; cada uma lista
- * os atores que esta pessoa dublou nela (abre no modal).
- */
-const tipoTitulos = ref('todos') // todos | filme | serie
-
-const titulosDublados = computed(() => {
-  const grupos = new Map()
-  for (const d of dublagens.value) {
-    const grupo = grupos.get(d.chave) || {
-      chave: d.chave, id: d.id, tipo: d.tipo, titulo: d.titulo, poster: d.poster, ano: d.ano, atores: [],
-    }
-    if (!grupo.poster && d.poster) grupo.poster = d.poster
-    grupo.atores.push({
-      id: d.atorId || null, nome: d.atorNome || 'Ator', foto: d.atorFoto || null,
-      personagem: d.personagem || null, estudio: d.estudio || null, temporadas: d.temporadas || [],
-      observacao: d.observacao || null,
-    })
-    grupos.set(d.chave, grupo)
-  }
-  return [...grupos.values()]
-})
-
-/* Busca + "Carregar mais", igual nas três abas de dublagem */
-const listaVozes = useListaPesquisavel(vozesDoAtor, {
-  textoDe: (v) => [v.nome, ...v.obras.flatMap((o) => [o.titulo, o.personagem])],
-})
-const listaDublados = useListaPesquisavel(atoresDublados, {
-  textoDe: (v) => [v.nome, ...v.obras.flatMap((o) => [o.titulo, o.personagem])],
-})
-const listaTitulos = useListaPesquisavel(titulosDublados, {
-  textoDe: (t) => [t.titulo, ...t.atores.flatMap((a) => [a.nome, a.personagem])],
-  filtro: (t) => tipoTitulos.value === 'todos' || t.tipo === tipoTitulos.value,
-})
-watch(tipoTitulos, () => listaTitulos.voltarAoInicio())
-
-const resumoAtores = (t) => {
-  const [primeiro, ...outros] = t.atores
-  const nome = primeiro.personagem ? `${primeiro.nome} como ${primeiro.personagem}` : primeiro.nome
-  const base = primeiro.observacao ? `${nome} (${primeiro.observacao})` : nome
-  return outros.length ? `${base} +${outros.length}` : base
-}
-
-/* Modal com os atores que esta pessoa dublou numa obra */
-const tituloAberto = ref(null)
-const fotoAtor = (a) => pessoasStore.fotoFinal(a.id, a.foto)
-function abrirAtorDoTitulo(a) {
-  if (!a.id) return
+/* dublagem: grupos por dublador, por ator dublado e por obra (as abas e modais usam) */
+const { vozes: vozesDoAtor, atoresDublados, titulos: titulosDublados } = useDublagemDaPessoa(dubladoresDoAtor, dublagens)
+const vozAberta = ref(null)     // modal: obras de um dublador/ator
+const tituloAberto = ref(null)  // modal: atores dublados numa obra
+function abrirObra(obra) {
+  vozAberta.value = null
   tituloAberto.value = null
-  abrirPessoa(a.id)
+  ui.abrirDetalhes(obra)
 }
-function abrirObraDoTitulo(t) {
-  tituloAberto.value = null
-  ui.abrirDetalhes(t)
-}
-watch(tituloAberto, (t) => {
-  const ids = (t?.atores || []).map((a) => a.id).filter(Boolean)
-  if (ids.length) pessoasStore.carregarVarios(ids)
-})
-
-// fotos de complemento local para quem aparece sem foto nas abas de dublagem
-watch([vozesDoAtor, atoresDublados], ([vozes, atores]) => {
-  const ids = [...vozes, ...atores].map((g) => g.id).filter(Boolean)
-  if (ids.length) pessoasStore.carregarVarios(ids)
-})
 
 const creditosPessoa = computed(() => pessoa.value?.creditos || {})
 // a ordem aqui é a ordem das abas: o papel da página vem primeiro
@@ -317,43 +220,16 @@ const abasPessoa = computed(() => {
   return creditos.filter(Boolean)
 })
 
-const creditosAba = computed(() => {
-  const lista = creditosPessoa.value[abaPessoa.value] || []
-  return config.mostrarConteudoAdulto || abaPessoa.value !== 'atuacao'
-    ? lista
-    : lista.filter((obra) => !obra.adulto)
-})
-const listaCreditos = useListaPesquisavel(creditosAba, {
-  textoDe: (o) => [o.titulo, o.tituloOriginal, o.personagem, o.ano, o.genero, ...(o.funcoes || [])],
-  filtro: (o) => filtro.value === 'todos' || o.tipo === filtro.value,
-  porPagina: 12,
-})
-// Filtro Tudo/Filmes/Séries só aparece se a lista tiver os dois tipos (senão não serve para nada)
-const temFilmesESeries = (lista) => lista.some((o) => o.tipo === 'filme') && lista.some((o) => o.tipo === 'serie')
-const filtroCreditosUtil = computed(() => temFilmesESeries(creditosAba.value))
-const filtroTitulosUtil = computed(() => temFilmesESeries(titulosDublados.value))
 const rotuloCreditoAtual = computed(() => rotulosCreditosPessoa[abaPessoa.value] || 'Filmografia')
 const ehAbaCredito = computed(() => Object.prototype.hasOwnProperty.call(rotulosCreditosPessoa, abaPessoa.value))
 
 function abrirPessoa(pessoaId) {
   if (!pessoaId) return
   vozAberta.value = null
+  tituloAberto.value = null
   router.push({ name: 'ator', params: { id: pessoaId } })
 }
 
-/* Modal com as obras em que um dublador fez a voz deste ator */
-const vozAberta = ref(null)
-function abrirObraDaVoz(obra) {
-  vozAberta.value = null
-  ui.abrirDetalhes(obra)
-}
-const resumoObras = (v, limite = 3) => {
-  const obras = v.obras || []
-  // "O Retorno do Rei (Versão Estendida)": a observação explica por que ele dublou ali
-  const titulos = obras.slice(0, limite).map((o) => (o.observacao ? `${o.titulo} (${o.observacao})` : o.titulo)).join(', ')
-  const restantes = Math.max(0, obras.length - limite)
-  return restantes ? `${titulos} +${restantes}` : titulos
-}
 const pessoaBase = ref(null)   // dados do TMDB (ou base mínima de quem não tem TMDB)
 const complemento = computed(() => pessoasStore.complementoDe(id.value))
 const CAMPOS_COMPLEMENTO = ['foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento']
@@ -374,9 +250,7 @@ const pessoa = computed(() => {
   return mesclada
 })
 const erro = ref(false)
-const filtro = ref('todos')
 const biografiaAberta = ref(false)
-const adultosRevelados = ref(new Set())
 
 // id do TMDB (número) ou id local ("mw-nome") de quem não tem TMDB
 const id = computed(() => {
@@ -416,40 +290,16 @@ async function compartilhar() {
   }
 }
 
-function revelarAdulto(chave) {
-  const novos = new Set(adultosRevelados.value)
-  novos.add(String(chave))
-  adultosRevelados.value = novos
-}
-
-function ocultarAdulto(chave) {
-  const novos = new Set(adultosRevelados.value)
-  novos.delete(String(chave))
-  adultosRevelados.value = novos
-}
-
-function adultoRevelado(chave) {
-  return adultosRevelados.value.has(String(chave))
-}
-
 function abrirBiografia() {
   if (pessoa.value?.biografia) biografiaAberta.value = true
 }
 
-watch(filtro, () => {
-  listaCreditos.voltarAoInicio()
-})
-watch(abaPessoa, () => {
-  filtro.value = 'todos'
-  listaCreditos.voltarAoInicio()
-})
 
 watch(
   id,
   async (valor) => {
     pessoaBase.value = null
     erro.value = false
-    filtro.value = 'todos'
     biografiaAberta.value = false
     if (!valor) {
       router.replace('/busca')
@@ -458,10 +308,7 @@ watch(
     dublagens.value = []
     perfilDublador.value = null
     dubladoresDoAtor.value = []
-    listaVozes.limpar()
-    listaDublados.limpar()
-    listaTitulos.limpar()
-    tipoTitulos.value = 'todos'
+    vozAberta.value = null
     tituloAberto.value = null
     pessoasStore.carregar(valor)
     const dadosDublador = dublagensStore.carregarDadosDublador(valor).then((resultado) => {
@@ -687,32 +534,31 @@ async function abrirEpisodios(obra) {
           >{{ a.rotulo }} <span>{{ a.total }}</span></button>
         </nav>
 
-        <!-- Dubladores: quem já deu voz a esta pessoa (destaque no dublador, obras embaixo) -->
-        <section v-if="abaPessoa === 'dubladores'" class="painel filmografia-painel">
-          <CabecalhoPainel rotulo="Dubladores" :total="listaVozes.filtrados.value.length" singular="dublador" plural="dubladores" />
+        <!-- cada tipo de aba é um componente (components/pessoa); :key="id" recomeça a busca ao trocar de pessoa -->
+        <AbaVozes
+          v-if="abaPessoa === 'dubladores'"
+          :key="`vozes-${id}`"
+          :grupos="vozesDoAtor"
+          rotulo="Dubladores"
+          singular="dublador"
+          plural="dubladores"
+          placeholder="Buscar por dublador, título ou personagem"
+          vazio="Nenhum dublador encontrado para essa busca."
+          @abrir="vozAberta = $event"
+        />
 
-          <BuscaLista v-model="listaVozes.busca.value" placeholder="Buscar por dublador, título ou personagem" rotulo="Buscar nos dubladores" />
-
-          <div v-if="listaVozes.visiveis.value.length" class="lista-vozes">
-            <CartaoVoz
-              v-for="v in listaVozes.visiveis.value"
-              :key="v.chave"
-              :title="`Ver as dublagens de ${v.nome}`"
-              @click="vozAberta = v"
-              :nome="v.nome"
-              :detalhe="`${v.obras.length} ${v.obras.length === 1 ? 'título' : 'títulos'}`"
-              :resumo="resumoObras(v)"
-              :foto="v.foto"
-            />
-          </div>
-          <p v-else class="vazio">Nenhum dublador encontrado para essa busca.</p>
-
-          <BotaoCarregarMais v-if="listaVozes.restantes.value > 0" :restantes="listaVozes.restantes.value" @carregar="listaVozes.carregarMais()" />
-        </section>
-
-        <!-- Atores dublados: quem esta pessoa já dublou (destaque no ator, obras no modal) -->
-        <section v-if="abaPessoa === 'dublados'" class="painel filmografia-painel">
-          <CabecalhoPainel rotulo="Atores dublados" :total="listaDublados.filtrados.value.length" singular="ator" plural="atores">
+        <AbaVozes
+          v-if="abaPessoa === 'dublados'"
+          :key="`dublados-${id}`"
+          :grupos="atoresDublados"
+          rotulo="Atores dublados"
+          singular="ator"
+          plural="atores"
+          placeholder="Buscar por ator, título ou personagem"
+          vazio="Nenhum ator encontrado para essa busca."
+          @abrir="vozAberta = $event"
+        >
+          <template #acoes>
             <button
               v-if="ehAdmin"
               class="transferir-dublagens"
@@ -723,141 +569,28 @@ async function abrirEpisodios(obra) {
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg>
               Transferir
             </button>
-          </CabecalhoPainel>
+          </template>
+        </AbaVozes>
 
-          <BuscaLista v-model="listaDublados.busca.value" placeholder="Buscar por ator, título ou personagem" rotulo="Buscar nos atores dublados" />
-
-          <div v-if="listaDublados.visiveis.value.length" class="lista-vozes">
-            <CartaoVoz
-              v-for="v in listaDublados.visiveis.value"
-              :key="v.chave"
-              :title="`Ver as dublagens de ${v.nome}`"
-              @click="vozAberta = v"
-              :nome="v.nome"
-              :detalhe="`${v.obras.length} ${v.obras.length === 1 ? 'título' : 'títulos'}`"
-              :resumo="resumoObras(v, 3)"
-              :foto="v.foto"
-            />
-          </div>
-          <p v-else class="vazio">Nenhum ator encontrado para essa busca.</p>
-
-          <BotaoCarregarMais v-if="listaDublados.restantes.value > 0" :restantes="listaDublados.restantes.value" @carregar="listaDublados.carregarMais()" />
-        </section>
-
-        <!-- Títulos dublados: obras em que esta pessoa dublou (atores no modal) -->
-        <section v-if="abaPessoa === 'titulos'" class="painel filmografia-painel">
-          <CabecalhoPainel rotulo="Títulos dublados" :total="listaTitulos.filtrados.value.length" singular="título" plural="títulos">
-            <FiltroTipo v-if="filtroTitulosUtil" v-model="tipoTitulos" />
-          </CabecalhoPainel>
-
-          <BuscaLista v-model="listaTitulos.busca.value" placeholder="Buscar por título, ator ou personagem" rotulo="Buscar nos títulos dublados" />
-
-          <div v-if="listaTitulos.visiveis.value.length" class="lista-vozes">
-            <CartaoVoz
-              v-for="t in listaTitulos.visiveis.value"
-              :key="t.chave"
-              :title="`Ver quem ${pessoa?.nome} dublou em ${t.titulo}`"
-              @click="tituloAberto = t"
-              :nome="t.titulo"
-              :detalhe="[t.ano, t.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ')"
-              :resumo="resumoAtores(t)"
-              formato="poster"
-              :poster="t.poster"
-            />
-          </div>
-          <p v-else class="vazio">Nenhum título encontrado{{ listaTitulos.busca.value ? ' para essa busca' : '' }}.</p>
-
-          <BotaoCarregarMais v-if="listaTitulos.restantes.value > 0" :restantes="listaTitulos.restantes.value" @carregar="listaTitulos.carregarMais()" />
-        </section>
+        <AbaTitulosDublados
+          v-if="abaPessoa === 'titulos'"
+          :key="`titulos-${id}`"
+          :titulos="titulosDublados"
+          :nome-pessoa="pessoa?.nome || ''"
+          @abrir="tituloAberto = $event"
+        />
 
         <CreditoDublagem v-if="['dubladores', 'dublados', 'titulos'].includes(abaPessoa)" />
 
-        <section v-if="ehAbaCredito" class="painel filmografia-painel">
-          <CabecalhoPainel :rotulo="rotuloCreditoAtual" :total="listaCreditos.filtrados.value.length" singular="título" plural="títulos">
-
-            <FiltroTipo v-if="filtroCreditosUtil" v-model="filtro" />
-          </CabecalhoPainel>
-
-          <BuscaLista
-            v-model="listaCreditos.busca.value"
-            :placeholder="abaPessoa === 'eleMesmo' ? 'Buscar por título ou ano' : 'Buscar por título, função, personagem ou ano'"
-            :rotulo="`Buscar em ${rotuloCreditoAtual.toLowerCase()}`"
-          />
-
-          <div v-if="!config.mostrarConteudoAdulto && abaPessoa === 'atuacao' && pessoa.obras?.some((obra) => obra.adulto)" class="aviso-conteudo-adulto">
-            <span>Conteúdo adulto ocultado</span>
-            <button type="button" class="link-conteudo-adulto" @click="config.mostrarConteudoAdulto = true">Permitir em Ajustes</button>
-          </div>
-
-          <div v-if="listaCreditos.visiveis.value.length" class="lista-filmografia">
-            <article
-              v-for="obra in listaCreditos.visiveis.value"
-              :key="obra.chave"
-              class="item-filmografia"
-              role="button"
-              tabindex="0"
-              @click="ui.abrirDetalhes(obra)"
-              @keydown.enter.prevent="ui.abrirDetalhes(obra)"
-              @keydown.space.prevent="ui.abrirDetalhes(obra)"
-            >
-              <div
-                class="item-poster-wrap"
-                :class="{ 'item-poster-adulto-wrap': obra.adulto }"
-                @mouseleave="obra.adulto && ocultarAdulto(obra.chave)"
-              >
-                <img
-                  v-if="obra.poster"
-                  class="item-poster"
-                  :class="{ 'poster-adulto': obra.adulto && !adultoRevelado(obra.chave) }"
-                  :src="imagem(obra.poster, 'm')"
-                  :alt="`Pôster de ${obra.titulo}`"
-                  loading="lazy"
-                />
-                <div v-else class="item-poster vazio">sem pôster</div>
-                <button
-                  v-if="obra.adulto && !adultoRevelado(obra.chave)"
-                  class="adulto-revelar"
-                  type="button"
-                  aria-label="Mostrar conteúdo explícito"
-                  title="Mostrar conteúdo explícito"
-                  @click.stop="revelarAdulto(obra.chave)"
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>
-                </button>
-              </div>
-
-              <div class="item-info">
-                <div class="item-titulo-linha">
-                  <h3>{{ obra.titulo }}</h3>
-                  <button
-                    v-if="obra.tipo === 'serie' && obra.episodios > 0"
-                    class="item-episodios item-episodios-botao"
-                    type="button"
-                    :title="`Ver os episódios de ${obra.titulo}`"
-                    @click.stop="abrirEpisodios(obra)"
-                    @keydown.enter.stop
-                    @keydown.space.stop
-                  >
-                    {{ obra.episodios }} {{ obra.episodios === 1 ? 'episódio' : 'episódios' }}
-                  </button>
-                </div>
-                <div class="item-sub">
-                  <span v-if="obra.ano">{{ obra.ano }}</span>
-                  <span>{{ obra.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
-                  <span v-if="obra.nota && obra.votos >= 20" class="item-nota">★ {{ obra.nota.toFixed(1) }}</span>
-                </div>
-                <p v-if="abaPessoa === 'atuacao' && obra.personagem" class="item-genero">{{ obra.personagem }}</p>
-                <p v-else-if="obra.funcoes?.length" class="item-genero">{{ obra.funcoes.join(' · ') }}</p>
-                <p v-if="obra.sinopse" class="item-sinopse">{{ obra.sinopse }}</p>
-              </div>
-
-              <div class="item-seta" aria-hidden="true">›</div>
-            </article>
-          </div>
-          <p v-else class="vazio">Nenhum título encontrado{{ listaCreditos.busca.value ? ' para essa busca' : ' para este filtro' }}.</p>
-
-          <BotaoCarregarMais v-if="listaCreditos.restantes.value > 0" :restantes="listaCreditos.restantes.value" @carregar="listaCreditos.carregarMais()" />
-        </section>
+        <AbaCreditos
+          v-if="ehAbaCredito"
+          :key="`creditos-${id}`"
+          :aba="abaPessoa"
+          :rotulo="rotuloCreditoAtual"
+          :obras="creditosPessoa[abaPessoa] || []"
+          :tem-adulto-oculto="Boolean(pessoa.obras?.some((obra) => obra.adulto))"
+          @episodios="abrirEpisodios"
+        />
       </main>
       <ModalAcoes
         :aberto="menuAdmin"
@@ -905,93 +638,21 @@ async function abrirEpisodios(obra) {
       @fechar="transferindo = false"
     />
 
-    <ModalBase :aberto="Boolean(vozAberta)" :camada="250" rotulo="Dublagens" @fechar="vozAberta = null">
-      <template v-if="vozAberta">
-        <div class="voz-modal-topo">
-          <FotoPessoa :foto="vozAberta.foto" :alt="vozAberta.nome" :tamanho="64" />
-          <div>
-            <h2 class="voz-modal-nome">{{ vozAberta.nome }}</h2>
-            <p class="voz-modal-sub">
-              {{ vozAberta.legenda === 'Voz de' ? `Voz de ${pessoa?.nome}` : `Dublado por ${pessoa?.nome}` }} em
-              {{ vozAberta.obras.length }} {{ vozAberta.obras.length === 1 ? 'título' : 'títulos' }}
-            </p>
-          </div>
-        </div>
+    <ModalVozObras
+      :voz="vozAberta"
+      :nome-pessoa="pessoa?.nome || ''"
+      @abrir-obra="abrirObra"
+      @abrir-pessoa="abrirPessoa"
+      @fechar="vozAberta = null"
+    />
 
-        <div class="voz-modal-lista">
-          <button
-            v-for="o in vozAberta.obras"
-            :key="o.chave"
-            class="voz-modal-item"
-            type="button"
-            @click="abrirObraDaVoz(o)"
-          >
-            <img v-if="o.poster" :src="imagem(o.poster, 'm')" :alt="`Pôster de ${o.titulo}`" loading="lazy" />
-            <div v-else class="voz-modal-sem-poster" aria-hidden="true"></div>
-            <div class="voz-modal-info">
-              <strong>{{ o.titulo }}</strong>
-              <span>{{ [o.ano, o.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }}</span>
-              <span v-if="o.personagem">como {{ o.personagem }}</span>
-              <span v-if="o.estudio || o.temporadas?.length" class="voz-modal-extra">
-                {{ [rotuloTemporadas(o.temporadas), o.estudio].filter(Boolean).join(' · ') }}
-              </span>
-              <span v-if="o.observacao" class="voz-modal-obs">{{ o.observacao }}</span>
-            </div>
-            <svg class="voz-modal-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-          </button>
-        </div>
-
-        <button
-          v-if="vozAberta.id"
-          class="btn medium radius-md primary voz-modal-perfil full-width"
-          type="button"
-          @click="abrirPessoa(vozAberta.id)"
-        >Ver página de {{ vozAberta.nome }}</button>
-      </template>
-    </ModalBase>
-
-
-    <ModalBase :aberto="Boolean(tituloAberto)" :camada="250" rotulo="Atores dublados" @fechar="tituloAberto = null">
-      <template v-if="tituloAberto">
-        <div class="voz-modal-topo">
-          <img v-if="tituloAberto.poster" class="titulo-modal-poster" :src="imagem(tituloAberto.poster, 'm')" :alt="`Pôster de ${tituloAberto.titulo}`" />
-          <div v-else class="titulo-modal-poster card-titulo-sem-poster" aria-hidden="true"></div>
-          <div>
-            <h2 class="voz-modal-nome">{{ tituloAberto.titulo }}</h2>
-            <p class="voz-modal-sub">
-              {{ [tituloAberto.ano, tituloAberto.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }} ·
-              {{ pessoa?.nome }} dublou {{ tituloAberto.atores.length }} {{ tituloAberto.atores.length === 1 ? 'ator' : 'atores' }}
-            </p>
-          </div>
-        </div>
-
-        <div class="voz-modal-lista">
-          <button
-            v-for="a in tituloAberto.atores"
-            :key="`${a.id}-${a.personagem}`"
-            class="voz-modal-item"
-            type="button"
-            :disabled="!a.id"
-            @click="abrirAtorDoTitulo(a)"
-          >
-            <FotoPessoa :foto="fotoAtor(a)" :alt="a.nome" :tamanho="46" />
-            <div class="voz-modal-info">
-              <strong>{{ a.nome }}</strong>
-              <span v-if="a.personagem">como {{ a.personagem }}</span>
-              <span v-if="a.estudio || a.temporadas?.length" class="voz-modal-extra">
-                {{ [rotuloTemporadas(a.temporadas), a.estudio].filter(Boolean).join(' · ') }}
-              </span>
-              <span v-if="a.observacao" class="voz-modal-obs">{{ a.observacao }}</span>
-            </div>
-            <svg v-if="a.id" class="voz-modal-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-          </button>
-        </div>
-
-        <button class="btn medium radius-md primary voz-modal-perfil full-width" type="button" @click="abrirObraDoTitulo(tituloAberto)">
-          Ver {{ tituloAberto.tipo === 'serie' ? 'a série' : 'o filme' }}
-        </button>
-      </template>
-    </ModalBase>
+    <ModalTituloDublado
+      :titulo="tituloAberto"
+      :nome-pessoa="pessoa?.nome || ''"
+      @abrir-obra="abrirObra"
+      @abrir-pessoa="abrirPessoa"
+      @fechar="tituloAberto = null"
+    />
 
     <ModalEpisodiosPessoa
       :aberto="Boolean(modalEpisodios)"
@@ -1006,7 +667,6 @@ async function abrirEpisodios(obra) {
 </template>
 
 <style scoped lang="scss">
-@use '@/assets/paginas/pessoa';
 .credito-foto {
   margin: 6px 0 0; color: var(--muted); font-family: var(--ui); font-size: 10.5px; text-align: center;
 }

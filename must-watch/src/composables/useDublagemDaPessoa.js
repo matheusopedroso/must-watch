@@ -1,0 +1,67 @@
+import { computed, watch } from 'vue'
+import { usePessoasStore } from '@/stores/pessoas'
+import { idDaPessoa } from '@/utils/pessoaLocal'
+
+/*
+ * Agrupamentos de dublagem da página de uma pessoa:
+ *   vozes          quem já deu voz a esta pessoa (por dublador)       ← dubladoresDoAtor
+ *   atoresDublados quem esta pessoa já dublou (por ator)              ← dublagens
+ *   titulos        obras em que esta pessoa dublou (por obra)         ← dublagens
+ * Carrega as fotos de complemento local de quem aparece sem foto.
+ */
+export function useDublagemDaPessoa(dubladoresDoAtor, dublagens) {
+  const pessoas = usePessoasStore()
+  const ordenar = (grupos) => [...grupos.values()]
+    .map((g) => ({ ...g, foto: pessoas.fotoFinal(g.id, g.foto) }))
+    .sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
+
+  const vozes = computed(() => {
+    const grupos = new Map()
+    for (const obra of dubladoresDoAtor.value) {
+      for (const d of obra.lista || []) {
+        const id = idDaPessoa(d) // TMDB (numérico) ou local "mw-…"
+        const chave = `id:${id}`
+        const g = grupos.get(chave) || { chave, id, nome: d.nome, foto: d.foto || null, legenda: 'Voz de', obras: [] }
+        if (!g.foto && d.foto) g.foto = d.foto
+        g.obras.push({ ...obra, estudio: d.estudio || null, temporadas: d.temporadas || [], observacao: d.observacao || null })
+        grupos.set(chave, g)
+      }
+    }
+    return ordenar(grupos)
+  })
+
+  const atoresDublados = computed(() => {
+    const grupos = new Map()
+    for (const d of dublagens.value) {
+      const chave = `id:${d.atorId}`
+      const g = grupos.get(chave) || {
+        chave, id: d.atorId || null, nome: d.atorNome || 'Ator', foto: d.atorFoto || null, legenda: 'Dublado por', obras: [],
+      }
+      if (!g.foto && d.atorFoto) g.foto = d.atorFoto
+      g.obras.push(d)
+      grupos.set(chave, g)
+    }
+    return ordenar(grupos)
+  })
+
+  const titulos = computed(() => {
+    const grupos = new Map()
+    for (const d of dublagens.value) {
+      const g = grupos.get(d.chave) || { chave: d.chave, id: d.id, tipo: d.tipo, titulo: d.titulo, poster: d.poster, ano: d.ano, atores: [] }
+      if (!g.poster && d.poster) g.poster = d.poster
+      g.atores.push({
+        id: d.atorId || null, nome: d.atorNome || 'Ator', foto: d.atorFoto || null,
+        personagem: d.personagem || null, estudio: d.estudio || null, temporadas: d.temporadas || [], observacao: d.observacao || null,
+      })
+      grupos.set(d.chave, g)
+    }
+    return [...grupos.values()]
+  })
+
+  watch([vozes, atoresDublados], ([a, b]) => {
+    const ids = [...a, ...b].map((g) => g.id).filter(Boolean)
+    if (ids.length) pessoas.carregarVarios(ids)
+  })
+
+  return { vozes, atoresDublados, titulos }
+}

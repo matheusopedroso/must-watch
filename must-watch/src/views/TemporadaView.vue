@@ -350,7 +350,6 @@ async function compartilhar() {
 </template>
 
 <style scoped lang="scss">
-@use '@/assets/paginas/pessoa';
 
 .original { color: var(--muted); font-size: 12px; font-style: italic; margin: 0 0 14px; }
 .serie-link { display: block; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--ui); text-align: left; }

@@ -628,7 +628,6 @@ watch(
 </template>
 
 <style scoped lang="scss">
-@use '@/assets/paginas/pessoa';
 
 /* só do Estúdio */
 
