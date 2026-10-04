@@ -327,7 +327,21 @@ function abrir(d) {
 .modal-desc { margin: 0 0 14px; color: var(--muted); font-size: 12px; text-align: center; }
 .rotulo-campo { display: block; margin: 12px 0 6px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .modal-acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
-.abas-ficha { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 14px; padding-bottom: 4px; scrollbar-width: none; }
+.abas-ficha {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 0 0 14px;
+  padding: 0 0 4px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
 .aba-ficha {
   flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
   border: 1px solid rgba(244, 237, 224, 0.14); background: none; color: var(--muted);
