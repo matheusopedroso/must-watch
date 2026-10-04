@@ -740,6 +740,26 @@ export async function resumoSerie(id) {
 
 
 /* Episódios de uma temporada de série — carregados sob demanda para não pesar a página. */
+/*
+ * Elenco de uma temporada (quem aparece nela), ordenado por número de episódios.
+ * [{ id, nome, personagem, foto, episodios }] — em cache por série/temporada.
+ */
+const elencoTemporadaCache = new Map()
+export async function elencoDaTemporada(serieId, numero) {
+  const chave = `${serieId}:${numero}`
+  if (elencoTemporadaCache.has(chave)) return elencoTemporadaCache.get(chave)
+  const d = await tmdb(`tv/${serieId}/season/${numero}/aggregate_credits`)
+  const elenco = (d.cast || []).map((p) => ({
+    id: p.id,
+    nome: p.name,
+    personagem: personagemPtBr(p.roles?.[0]?.character || p.character || null),
+    foto: p.profile_path ?? null,
+    episodios: Number(p.total_episode_count || p.roles?.reduce((t, r) => t + Number(r.episode_count || 0), 0) || 0),
+  }))
+  elencoTemporadaCache.set(chave, elenco)
+  return elenco
+}
+
 export async function episodiosDaTemporada(id, numero) {
   const chave = `${id}:${numero}`
   if (temporadasCache.has(chave)) return temporadasCache.get(chave)

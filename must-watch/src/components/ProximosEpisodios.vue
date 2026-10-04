@@ -71,9 +71,9 @@ watch(() => seriesAcompanhadas.value.join(','), carregar, { immediate: true })
 
 function abrir(item) {
   router.push({
-    name: 'detalhes',
-    params: { tipo: 'serie', id: String(item.id) },
-    query: { temporada: String(item.episodio.temporada), episodio: String(item.episodio.episodio) },
+    name: 'temporada',
+    params: { serieId: String(item.id), temporada: String(item.episodio.temporada) },
+    query: { episodio: String(item.episodio.episodio) },
   })
 }
 

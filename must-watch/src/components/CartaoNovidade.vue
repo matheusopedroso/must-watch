@@ -29,9 +29,9 @@ function abrir() {
   if (props.midia.tipo !== 'serie' || !alvo) return ui.abrirDetalhes(props.midia)
   ui.lembrar(props.midia)
   router.push({
-    name: 'detalhes',
-    params: { tipo: 'serie', id: String(props.midia.id) },
-    query: { temporada: String(alvo.temporada), episodio: String(alvo.episodio) },
+    name: 'temporada',
+    params: { serieId: String(props.midia.id), temporada: String(alvo.temporada) },
+    query: { episodio: String(alvo.episodio) },
   })
 }
 const meus = computed(() => new Set(config.filtros.streamingAtivo ? config.filtros.streamingSelecionados || [] : []))

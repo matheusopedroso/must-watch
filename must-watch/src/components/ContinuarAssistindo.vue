@@ -222,9 +222,9 @@ async function carregar() {
 function continuar(item) {
   if (item.tipo === 'serie') {
     router.push({
-      name: 'detalhes',
-      params: { tipo: 'serie', id: item.id },
-      query: { temporada: String(item.temporada), episodio: String(item.episodio) },
+      name: 'temporada',
+      params: { serieId: item.id, temporada: item.temporada },
+      query: { episodio: String(item.episodio) },
     })
     return
   }
