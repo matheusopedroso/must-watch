@@ -310,3 +310,70 @@ export async function definirPessoaDesativadaFirebase(pessoaId, nome, desativada
   return true
 }
 
+/*
+ * Biografias em lote (admin). Lê os índices dubladores/ e pessoas/ uma vez e devolve
+ * quem pode receber texto gerado, com as obras (para montar o texto sem nova leitura):
+ *   [{ id, nome, local, biografia, origemBiografia, obras: [{ chave, tipo, titulo, ano, atorNome, personagem, estudio }] }]
+ */
+export async function listarDubladoresParaDescricaoFirebase() {
+  if (!firebaseConfigurado) return []
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return []
+  const { collection, getDocs } = contexto.firestore
+  const [dubladoresSnap, pessoasSnap] = await Promise.all([
+    getDocs(collection(contexto.db, 'dubladores')),
+    getDocs(collection(contexto.db, 'pessoas')),
+  ])
+  const complementos = new Map()
+  pessoasSnap.forEach((d) => complementos.set(d.id, d.data() || {}))
+  const lista = []
+  dubladoresSnap.forEach((d) => {
+    const dados = d.data() || {}
+    const complemento = complementos.get(d.id) || {}
+    const nome = String(complemento.nome || dados.nome || '').trim()
+    const obras = Object.values(dados.obras && typeof dados.obras === 'object' ? dados.obras : {})
+      .filter((o) => o?.chave && o?.titulo)
+      .map((o) => ({
+        chave: o.chave, tipo: o.tipo, titulo: o.titulo, ano: o.ano || null,
+        atorNome: o.atorNome || null, personagem: o.personagem || null, estudio: o.estudio || null,
+      }))
+    if (!nome || !obras.length) return
+    lista.push({
+      id: d.id,
+      nome: nome.slice(0, 120),
+      local: d.id.startsWith('mw-'),
+      biografia: String(complemento.biografia || ''),
+      origemBiografia: complemento.origemBiografia || null,
+      obras,
+    })
+  })
+  return lista
+}
+
+/*
+ * Grava biografias geradas: [{ id, texto }]. Passa a valer no lugar da do TMDB
+ * (sobrepor) e marca origemBiografia 'gerada'. Lotes de 400 (documentos pequenos).
+ */
+export async function salvarBiografiasEmLoteFirebase(itens = []) {
+  if (!firebaseConfigurado || !itens.length) return 0
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return 0
+  const { doc, writeBatch, arrayUnion } = contexto.firestore
+  let gravados = 0
+  for (let i = 0; i < itens.length; i += 400) {
+    const batch = writeBatch(contexto.db)
+    const lote = itens.slice(i, i + 400)
+    for (const { id, texto } of lote) {
+      batch.set(doc(contexto.db, 'pessoas', String(id)), {
+        biografia: String(texto).trim().slice(0, LIMITES_PESSOA.biografia),
+        origemBiografia: 'gerada',
+        sobrepor: arrayUnion('biografia'),
+        atualizadoEm: Date.now(),
+      }, { merge: true })
+    }
+    await batch.commit()
+    gravados += lote.length
+  }
+  return gravados
+}
+

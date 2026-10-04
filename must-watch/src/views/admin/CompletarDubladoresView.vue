@@ -11,6 +11,7 @@ import { useLocalStorage } from '@vueuse/core'
 import { usePessoasStore } from '@/stores/pessoas'
 import { listarDubladoresIncompletosFirebase } from '@/services/firebase'
 import { useUiStore } from '@/stores/ui'
+import DescricoesEmLote from '@/components/DescricoesEmLote.vue'
 
 const ui = useUiStore()
 
@@ -183,6 +184,8 @@ onBeforeUnmount(() => { parar = true })
     <p class="memoria centro">
       <button class="link" type="button" :disabled="rodando" @click="zerarTotais">Zerar totais</button>
     </p>
+
+    <DescricoesEmLote />
 
     <section v-if="registro.length" class="cartao">
       <h2>Últimos dubladores</h2>

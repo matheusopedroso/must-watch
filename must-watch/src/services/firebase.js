@@ -106,3 +106,5 @@ export {
   contarPedidosRemocaoFirebase,
   resolverPedidoRemocaoFirebase,
 } from './firebase/remocoes.js'
+
+export { listarDubladoresParaDescricaoFirebase, salvarBiografiasEmLoteFirebase } from './firebase/pessoas.js'
