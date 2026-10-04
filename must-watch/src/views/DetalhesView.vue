@@ -490,6 +490,12 @@ async function apagarDublagem() {
 /* ---- Estúdio em lote (admin): quando a importação veio sem estúdio ---- */
 const estudiosEmLote = ref(false)
 const elencoCompleto = computed(() => [...(midia.value?.elenco || []), ...(midia.value?.elencoSecundario || [])])
+// quantos do elenco já têm dublador cadastrado (sem consulta: usa a dublagem já carregada)
+const coberturaElenco = computed(() => {
+  const lista = elencoCompleto.value
+  const com = lista.filter((p) => dublagens.dubladoresDe(midia.value?.chave, p.id).length).length
+  return { com, total: lista.length }
+})
 function aoAplicarEstudios({ total, estudio }) {
   estudiosEmLote.value = false
   ui.avisar(`${estudio} definido em ${total} ${total === 1 ? 'dublador' : 'dubladores'} ✓`)
@@ -802,7 +808,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 @click="abrirAvaliacao()"
               ><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9Z" /></svg></AcaoIcone>
               <AcaoIcone v-if="midia.imdb" rotulo="Ver no IMDb" :href="linkImdb">
-                <svg viewBox="0 0 24 24"><path d="M14 4h6v6" /><path d="M20 4 11 13" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+                <svg class="logo-imdb" viewBox="0 0 32 16" style="width: 28px; height: 14px; stroke: none"><rect width="32" height="16" rx="3" fill="#f5c518" /><text x="16" y="12" text-anchor="middle" font-size="10" font-weight="900" font-family="Arial, sans-serif" fill="#000" stroke="none">IMDb</text></svg>
               </AcaoIcone>
             </div>
           </div>
@@ -827,6 +833,15 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 
           <section v-if="aba === 'detalhes'" class="painel">
             <DubladoresDestaque :chave="midia.chave" :elenco="elencoCompleto" @ver-todos="abrirElencoDublado" />
+            <button
+              v-if="ehAdmin && midia.completo && !dublagens.temDublagem(midia.chave)"
+              class="sem-dublagem"
+              type="button"
+              @click="importandoDublagem = true"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+              Sem dublagem cadastrada · <b>Importar</b>
+            </button>
 
             <div class="top-grid">
               <div>
@@ -944,6 +959,9 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 <div>
                   <div class="section-kicker">{{ midia.tipo === 'serie' ? 'Pessoas na série' : 'Pessoas no filme' }}</div>
                   <h2>{{ totalAbaElenco }} {{ buscandoElenco ? (totalAbaElenco === 1 ? 'resultado' : 'resultados') : 'nomes' }}</h2>
+                  <small v-if="coberturaElenco.com" class="cobertura-elenco">
+                    {{ coberturaElenco.com }} de {{ coberturaElenco.total }} com dublador
+                  </small>
                 </div>
                 <button
                   v-if="ehAdmin"
@@ -1635,6 +1653,14 @@ h1 {
 .elenco-secao { margin-top: 6px; }
 .elenco-cabecalho { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin-bottom: 16px; }
 .elenco-cabecalho > div:first-child { margin-right: auto; }
+.cobertura-elenco { display: block; margin-top: 2px; color: var(--teal); font-family: var(--ui); font-size: 11.5px; font-weight: 700; }
+.sem-dublagem {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px dashed rgba(232, 184, 75, 0.45); background: none; color: var(--muted); font-family: var(--ui); font-size: 12px;
+}
+.sem-dublagem b { color: var(--gold); }
+.sem-dublagem:hover { border-style: solid; color: var(--cream); }
+.sem-dublagem svg { width: 15px; height: 15px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .apagar-dublagem:hover:not(:disabled) { color: #d98a78 !important; border-color: rgba(217, 138, 120, 0.6) !important; }
 .apagar-dublagem:hover:not(:disabled) svg { stroke: #d98a78; }
 .importar-dublagem {

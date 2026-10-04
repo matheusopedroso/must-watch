@@ -7,7 +7,7 @@
  * Link de convite: /entrar?convite=MW-XXXX-XXXX já preenche o código.
  */
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
 
@@ -106,6 +106,7 @@ async function entrarComGoogle() {
         </p>
         <p v-if="conta.erro" class="msg-erro" role="alert">{{ conta.erro }}</p>
       </template>
+      <RouterLink class="link-sobre" :to="{ name: 'sobre' }">Conheça o projeto e como ajudar com a dublagem</RouterLink>
     </section>
   </div>
 </template>
@@ -154,4 +155,9 @@ button:disabled { opacity: 0.5; cursor: default; }
 .ou { display: flex; align-items: center; gap: 10px; margin: 18px 0; color: var(--muted); font-size: 11px; }
 .ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: rgba(244, 237, 224, 0.1); }
 .aviso { margin: 14px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.link-sobre {
+  display: block; margin-top: 18px; color: var(--muted); font-size: 12px; text-align: center;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.link-sobre:hover { color: var(--gold); }
 </style>
