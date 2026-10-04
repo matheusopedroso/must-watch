@@ -18,7 +18,7 @@
  * ou comprar, vai para a linha "Alugar ou comprar".
  * Só usa o TMDB (nenhuma leitura no Firestore).
  */
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import CartaoNovidade from '@/components/CartaoNovidade.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
@@ -45,9 +45,14 @@ const config = useConfigStore()
 const streamingsAberto = ref(false)
 const provedores = computed(() => (config.filtros.streamingAtivo ? [...(config.filtros.streamingSelecionados || [])].sort() : []))
 
-const dias = ref([]) // [{ data, itens: [midia com .provedores] }]
-const carregando = ref(false)
-const erro = ref(false)
+/*
+ * Dias da timeline: [{ data, chave, estado: 'pendente' | 'carregando' | 'pronto' | 'erro', itens }]
+ * Os 2 primeiros (Hoje e Ontem) carregam na hora; os outros só quando chegam
+ * perto da tela (IntersectionObserver, 600px antes) — a maioria nem é vista.
+ */
+const dias = ref([])
+const DIAS_IMEDIATOS = 2
+const carregando = computed(() => dias.value.some((d) => d.estado === 'pendente' || d.estado === 'carregando'))
 
 // data local (não UTC), para "hoje" ser o hoje de quem está usando
 const dataLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -71,24 +76,17 @@ async function emLotes(itens, limite, tarefa) {
 // um recomeço anterior são descartadas
 let geracao = 0
 
-async function carregarMais() {
-  if (carregando.value) return
+// busca um dia: novidades + onde assistir de cada título (séries: qual episódio saiu)
+async function carregarDia(dia) {
+  if (!dia || (dia.estado !== 'pendente' && dia.estado !== 'erro')) return
   const minha = geracao
-  carregando.value = true
-  erro.value = false
+  dia.estado = 'carregando'
   try {
-    const inicio = dias.value.length
-    const datas = Array.from({ length: DIAS_POR_VEZ }, (_, i) => diaAnterior(inicio + i))
-    const filtroStreamings = provedores.value
+    const data = dataLocal(dia.data)
     const modo = ehVod.value ? 'vod' : 'tudo'
-    const semana = await Promise.all(datas.map(async (d) => {
-      const { filmes, series } = await novidadesDoDia(dataLocal(d), filtroStreamings, modo)
-      return { data: d, itens: [...filmes, ...series] }
-    }))
-    // onde assistir de cada título da semana (para montar as linhas); nas séries,
-    // também qual episódio saiu no dia
-    const tarefas = semana.flatMap((dia) => dia.itens.map((m) => ({ m, data: dataLocal(dia.data) })))
-    await emLotes(tarefas, CONSULTAS_SIMULTANEAS, async ({ m, data }) => {
+    const { filmes, series } = await novidadesDoDia(data, provedores.value, modo)
+    const itens = [...filmes, ...series]
+    await emLotes(itens, CONSULTAS_SIMULTANEAS, async (m) => {
       if (m.tipo === 'serie') Object.assign(m, await novidadeDaSerie(m.id, data))
       else if (modo === 'vod') m.lojas = await lojasDoFilme(m.id) // qualquer país
       else {
@@ -98,21 +96,55 @@ async function carregarMais() {
         if (p && !p.assinatura.length && !p.gratis.length && !p.anuncios.length && (p.aluguel.length || p.compra.length)) m.novidade = 'VOD'
       }
     })
-    if (minha === geracao) dias.value = [...dias.value, ...semana]
+    if (minha !== geracao) return
+    dia.itens = itens
+    dia.estado = 'pronto'
   } catch {
-    if (minha === geracao) erro.value = true
-  } finally {
-    if (minha === geracao) carregando.value = false
+    if (minha === geracao) dia.estado = 'erro'
   }
 }
-onMounted(() => { if (!dias.value.length) carregarMais() })
+
+// acrescenta a próxima semana como dias pendentes; os primeiros da timeline carregam já
+function carregarMais() {
+  const inicio = dias.value.length
+  const novos = Array.from({ length: DIAS_POR_VEZ }, (_, i) => {
+    const data = diaAnterior(inicio + i)
+    return { data, chave: dataLocal(data), estado: 'pendente', itens: [] }
+  })
+  dias.value = [...dias.value, ...novos]
+  // reativos: carregar pelo item do array (não pelo objeto cru)
+  dias.value.slice(0, DIAS_IMEDIATOS).forEach(carregarDia)
+}
+
+/* dias pendentes carregam ao chegar perto da tela */
+let observador = null
+const elementos = new Map() // elemento -> chave do dia
+function vigiar(el, chave) {
+  if (!el || !observador || elementos.has(el)) return
+  elementos.set(el, chave)
+  observador.observe(el)
+}
+onMounted(() => {
+  observador = new IntersectionObserver((entradas) => {
+    for (const entrada of entradas) {
+      if (!entrada.isIntersecting) continue
+      const chave = elementos.get(entrada.target)
+      observador.unobserve(entrada.target)
+      elementos.delete(entrada.target)
+      carregarDia(dias.value.find((d) => d.chave === chave))
+    }
+  }, { rootMargin: '600px 0px' })
+  if (!dias.value.length) carregarMais()
+})
+onBeforeUnmount(() => observador?.disconnect())
 
 // mudou "Meus streamings" (aqui ou na inicial) ou entrou/saiu do VOD: recomeça a timeline com o filtro novo
 // (Tudo/Filmes/Séries só filtram na tela; VOD faz outra consulta)
 watch(() => `${ehVod.value}|${provedores.value.join()}`, () => {
   geracao++
+  observador?.disconnect()
+  elementos.clear()
   dias.value = []
-  carregando.value = false
   carregarMais()
 })
 
@@ -177,14 +209,20 @@ function linhasDoDia(itens) {
   return linhas
 }
 
+// dias prontos viram linhas; os que ainda carregam aparecem como esqueleto (no lugar certo da ordem)
 const timeline = computed(() => dias.value
   .map((dia) => {
+    if (dia.estado !== 'pronto') return { chave: dia.chave, rotulo: rotuloDia(dia.data), estado: dia.estado, linhas: [] }
     const itens = dia.itens
       .filter((m) => ehVod.value || filtro.value === 'todos' || m.tipo === filtro.value)
       .sort((a, b) => b.popularidade - a.popularidade)
-    return { chave: dataLocal(dia.data), rotulo: rotuloDia(dia.data), linhas: linhasDoDia(itens) }
+    return { chave: dia.chave, rotulo: rotuloDia(dia.data), estado: 'pronto', linhas: linhasDoDia(itens) }
   })
-  .filter((dia) => dia.linhas.length))
+  .filter((dia) => dia.estado !== 'pronto' || dia.linhas.length))
+const temConteudo = computed(() => timeline.value.some((d) => d.estado === 'pronto'))
+function tentarDeNovo(chave) {
+  carregarDia(dias.value.find((d) => d.chave === chave))
+}
 </script>
 
 <template>
@@ -213,29 +251,40 @@ const timeline = computed(() => dias.value
       </div>
     </div>
 
-    <section v-for="dia in timeline" :key="dia.chave" class="dia">
-      <h2 class="dia-titulo"><span class="ponto" aria-hidden="true"></span>{{ dia.rotulo }}</h2>
+    <template v-for="dia in timeline" :key="dia.chave">
+      <section v-if="dia.estado === 'pronto'" class="dia">
+        <h2 class="dia-titulo"><span class="ponto" aria-hidden="true"></span>{{ dia.rotulo }}</h2>
 
-      <div v-for="linha in dia.linhas" :key="linha.chave" class="linha">
-        <h3 class="servico">
-          <img v-if="linha.logo" :src="imagem(linha.logo, 'p')" alt="" class="servico-logo" />
-          <span v-else class="servico-logo servico-loja" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
-          </span>
-          {{ linha.nome }}
-          <small>{{ linha.itens.length }}</small>
-        </h3>
-        <div class="trilho">
-          <CartaoNovidade v-for="m in linha.itens" :key="`${linha.chave}-${m.chave}`" :midia="m" :mostrar-onde="false" class="trilho-item" />
+        <div v-for="linha in dia.linhas" :key="linha.chave" class="linha">
+          <h3 class="servico">
+            <img v-if="linha.logo" :src="imagem(linha.logo, 'p')" alt="" class="servico-logo" />
+            <span v-else class="servico-logo servico-loja" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
+            </span>
+            {{ linha.nome }}
+            <small>{{ linha.itens.length }}</small>
+          </h3>
+          <div class="trilho">
+            <CartaoNovidade v-for="m in linha.itens" :key="`${linha.chave}-${m.chave}`" :midia="m" :mostrar-onde="false" class="trilho-item" />
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- carregando: mesma estrutura da timeline (dia > streaming > trilho de cartões) -->
-    <div v-if="carregando" class="esqueleto-timeline" aria-busy="true" aria-label="Carregando novidades">
-      <section v-for="d in (dias.length ? 1 : 2)" :key="`esq-dia-${d}`" class="dia">
-        <h2 class="dia-titulo"><span class="ponto ponto-esqueleto" aria-hidden="true"></span><span class="esqueleto esq-texto esq-dia"></span></h2>
-        <div v-for="l in 2" :key="`esq-linha-${l}`" class="linha">
+      <!-- dia ainda não carregado: esqueleto com a altura de um dia típico (a página não pula);
+           ao chegar perto da tela, busca os dados -->
+      <section
+        v-else
+        :ref="(el) => dia.estado === 'pendente' && vigiar(el, dia.chave)"
+        class="dia dia-esqueleto"
+        :aria-busy="dia.estado !== 'erro'"
+        :aria-label="`Carregando ${dia.rotulo}`"
+      >
+        <h2 class="dia-titulo"><span class="ponto ponto-esqueleto" aria-hidden="true"></span>{{ dia.rotulo }}</h2>
+        <p v-if="dia.estado === 'erro'" class="vazio">
+          Não foi possível carregar este dia.
+          <button class="pilula destaque" type="button" @click="tentarDeNovo(dia.chave)">Tentar de novo</button>
+        </p>
+        <div v-for="l in 2" v-else :key="`esq-linha-${l}`" class="linha">
           <h3 class="servico">
             <span class="esqueleto servico-logo"></span>
             <span class="esqueleto esq-texto esq-servico"></span>
@@ -248,16 +297,15 @@ const timeline = computed(() => dias.value
           </div>
         </div>
       </section>
-    </div>
+    </template>
 
-    <p v-if="!carregando && dias.length && !timeline.length" class="vazio">
+    <p v-if="!carregando && dias.length && !temConteudo" class="vazio">
       <template v-if="ehVod">Nenhum filme chegou para alugar ou comprar nestes dias.</template>
       <template v-else>
         Nenhuma novidade {{ filtro === 'filme' ? 'de filme' : filtro === 'serie' ? 'de série' : '' }}
         {{ provedores.length ? 'nos seus streamings' : '' }} nestes dias.
       </template>
     </p>
-    <p v-if="erro" class="vazio">Não foi possível carregar agora. Tente de novo.</p>
 
     <ModalStreamings :aberto="streamingsAberto" @fechar="streamingsAberto = false" />
 
