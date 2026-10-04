@@ -465,7 +465,7 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 .credito-pessoa small { color: var(--muted); margin-left: 8px; }
 .elenco-cabecalho { margin-bottom: 16px; }
 .elenco-cabecalho h2 { margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.05; }
-.section-kicker { margin-bottom: 16px; color: var(--muted); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; }
+.section-kicker { margin-bottom: 16px; font-size: 12px; } /* base global em _secao-titulo.scss */
  .elenco-abas {
   display: flex;
   gap: 8px;

@@ -1,0 +1,111 @@
+import { computed, ref, watch } from 'vue'
+import { useDublagensStore } from '@/stores/dublagens'
+import { useEstudiosStore } from '@/stores/estudios'
+import { useUiStore } from '@/stores/ui'
+import { encontrarPaginaAutomatica, estudiosUsados, listaFinal } from '@/services/importarDublagem'
+import { idAuditoriaObra, registrarProblemaDublagem, resolverProblemaDublagem } from '@/services/auditoriaDublagens'
+
+// obras já tentadas nesta aba do navegador (evita repetir ao voltar para o mesmo título)
+const tentadosNaSessao = new Set()
+
+/*
+ * Dublagem da obra aberta na página do título:
+ *  - carrega a dublagem assim que o título abre (1 leitura, cache de 30 min);
+ *  - para o admin, se a obra não tem dublador e não houve tentativa recente,
+ *    busca a página na Dublagem Wiki e importa em segundo plano (só o que é seguro).
+ * midia e ehAdmin são refs/computeds da página.
+ * Devolve { importandoAuto, situacaoAuto, importarAutomaticamente }.
+ */
+export function useImportacaoAutomatica(midia, ehAdmin) {
+  const dublagens = useDublagensStore()
+  const estudiosStore = useEstudiosStore()
+  const ui = useUiStore()
+
+  const importandoAuto = ref(null) // chave da obra enquanto a busca automática roda
+
+  /* Situação da importação automática desta obra (só o admin vê) */
+  const situacaoAuto = computed(() => {
+    const c = midia.value?.chave
+    if (!c) return null
+    if (importandoAuto.value === c) return { tipo: 'buscando', texto: 'Procurando a dublagem na Dublagem Wiki…' }
+    const t = dublagens.tentativaDe(c)
+    if (!t?.status) return dublagens.temDublagem(c) ? null : { tipo: 'pendente', texto: 'Importação automática ainda não rodou para este título.' }
+    const data = t.em ? new Date(t.em).toLocaleDateString('pt-BR') : ''
+    if (t.status === 'importado') return { tipo: 'ok', texto: `Importado automaticamente da Dublagem Wiki em ${data}.` }
+    if (t.status === 'sem-pagina') return { tipo: 'aviso', texto: `Nenhuma página confiável na wiki (${data}). Nova tentativa em 30 dias — ou use Importar dublagem.` }
+    if (t.status === 'erro') return { tipo: 'erro', texto: `A última tentativa falhou (${data}). Tenta de novo amanhã — ou use Importar dublagem.` }
+    return null
+  })
+
+  watch(
+    [() => (midia.value?.completo ? midia.value.chave : null), ehAdmin],
+    async ([c, admin]) => {
+      if (!c) return
+      await dublagens.carregar(c)
+      if (!admin || tentadosNaSessao.has(c) || !dublagens.precisaAutoImportar(c)) return
+      tentadosNaSessao.add(c)
+      importarAutomaticamente(midia.value)
+    },
+    { immediate: true },
+  )
+
+  async function importarAutomaticamente(obra) {
+    const c = obra?.chave
+    if (!c) return
+    importandoAuto.value = c
+    ui.avisar('Procurando a dublagem na Dublagem Wiki…')
+    try {
+      const existentesDe = (atorId) => dublagens.dubladoresDe(c, atorId)
+      const achado = await encontrarPaginaAutomatica(obra, existentesDe)
+      // só grava o que é seguro: ator do elenco do TMDB que ainda não tem dublador
+      const seguras = achado ? achado.resultado.linhas.filter((l) => l.situacao === 'novo') : []
+      if (!seguras.length) {
+        await dublagens.marcarTentativa(c, 'sem-pagina', achado?.pagina?.url || null)
+        // auditoria: sem página na wiki, ou página achada sem nenhum ator do elenco reconhecido
+        if (!achado || !dublagens.temDublagem(c)) {
+          registrarProblemaDublagem({
+            id: idAuditoriaObra(c),
+            motivo: achado ? 'sem-correspondencia' : 'sem-pagina',
+            origem: 'automatica',
+            titulo: obra.titulo,
+            chave: c,
+            pagina: achado?.pagina?.titulo || null,
+            url: achado?.pagina?.url || null,
+          })
+        }
+        if (midia.value?.chave === c) {
+          ui.avisar(achado ? 'Dublagem da wiki já estava cadastrada' : 'Nenhuma dublagem encontrada na wiki para este título')
+        }
+        return
+      }
+
+      const estudiosPagina = achado.resultado.estudios
+      const padrao = estudiosPagina.length === 1 ? estudiosPagina[0] : null
+      for (const nome of estudiosUsados(seguras, padrao)) await estudiosStore.adicionar(nome)
+
+      const ok = await dublagens.definirLote(
+        c,
+        seguras.map((l) => ({ ator: l.ator, lista: listaFinal(l, padrao) })),
+        obra,
+        { fonte: achado.pagina, autoImport: { status: 'importado', pagina: achado.pagina.url }, ficha: achado.resultado.ficha || null },
+      )
+      if (!ok) throw new Error('gravação recusada')
+      resolverProblemaDublagem({ chave: c, pagina: achado.pagina.titulo })
+      if (midia.value?.chave === c) {
+        ui.avisar(`Dublagem importada automaticamente: ${seguras.length} ${seguras.length === 1 ? 'ator' : 'atores'} ✓`)
+      }
+    } catch (erro) {
+      console.warn('[Must Watch] Importação automática da dublagem falhou:', erro?.message || erro, erro)
+      await dublagens.marcarTentativa(c, 'erro')
+      registrarProblemaDublagem({
+        id: idAuditoriaObra(c), motivo: 'erro', origem: 'automatica', titulo: obra.titulo, chave: c,
+        mensagem: erro?.message || String(erro),
+      })
+      if (midia.value?.chave === c) ui.avisar('Não foi possível buscar a dublagem na wiki agora')
+    } finally {
+      if (importandoAuto.value === c) importandoAuto.value = null
+    }
+  }
+
+  return { importandoAuto, situacaoAuto, importarAutomaticamente }
+}

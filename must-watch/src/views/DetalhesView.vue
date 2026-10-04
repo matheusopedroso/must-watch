@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 import BotaoLista from '@/components/BotaoLista.vue'
@@ -7,13 +7,16 @@ import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import TrailerTitulo from '@/components/TrailerTitulo.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
+import AbaGuia from '@/components/titulo/AbaGuia.vue'
+import SecaoTemporadas from '@/components/titulo/SecaoTemporadas.vue'
+import AbaElenco from '@/components/titulo/AbaElenco.vue'
 import TitulosRelacionados from '@/components/TitulosRelacionados.vue'
 import MaisDoElenco from '@/components/MaisDoElenco.vue'
 import ColecaoTitulo from '@/components/ColecaoTitulo.vue'
 import DubladoresDestaque from '@/components/DubladoresDestaque.vue'
 import OndeAssistir from '@/components/OndeAssistir.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
-import AvaliarMidiaModal from '@/components/AvaliarMidiaModal.vue'
+import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
 import ModalDublador from '@/components/ModalDublador.vue'
 import ModalDubladores from '@/components/ModalDubladores.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
@@ -22,19 +25,15 @@ import ModalEstudiosLote from '@/components/ModalEstudiosLote.vue'
 import ModalSugerirDublagem from '@/components/ModalSugerirDublagem.vue'
 import { detalhes as buscarDetalhes, episodiosDaPessoaNaSerie, imagem, imagemFundo } from '@/services/tmdb'
 import { TIPOS, formatarDuracao, plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
-import { SIGNIFICADO_CLASSIFICACAO, iconeDescritor } from '@/utils/classificacao'
 import { useUiStore } from '@/stores/ui'
 import { useListasStore } from '@/stores/listas'
 import { useHistoricoStore } from '@/stores/historico'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
-import { usePessoasStore } from '@/stores/pessoas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
-import { useEstudiosStore } from '@/stores/estudios'
-import { encontrarPaginaAutomatica, estudiosUsados, listaFinal } from '@/services/importarDublagem'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
-import { idAuditoriaObra, registrarProblemaDublagem, resolverProblemaDublagem } from '@/services/auditoriaDublagens'
+import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
 
 const route = useRoute()
 const router = useRouter()
@@ -44,8 +43,6 @@ const historico = useHistoricoStore()
 const avaliacoes = useAvaliacoesStore()
 const conta = useContaStore()
 const dublagens = useDublagensStore()
-const pessoasStore = usePessoasStore()
-const estudiosStore = useEstudiosStore()
 
 const midia = ref(null)
 const erro = ref(false)
@@ -64,11 +61,6 @@ const episodiosDaPessoa = ref([])
 const carregandoEpisodiosPessoa = ref(false)
 const erroEpisodiosPessoa = ref(false)
 const temporadaModalPessoa = ref(null)
-const avaliando = ref(false)
-const carregandoAvaliacoes = ref(false)
-const erroAvaliacoes = ref(false)
-const spoilersRevelados = ref(new Set())
-const moderandoAvaliacoes = ref(new Set())
 
 const tipo = computed(() => String(route.params.tipo || ''))
 const id = computed(() => Number(route.params.id))
@@ -149,7 +141,6 @@ const nomesVisiveis = (grupo, nomes = []) => (creditoAberto(grupo) ? nomes : nom
 const idDiretor = (nome) =>
   midia.value?.idsDirecao?.[nome] || (midia.value?.direcaoPessoas || []).find((p) => p.nome === nome)?.id || null
 
-const rotuloDirecao = computed(() => (midia.value?.tipo === 'serie' ? 'Criação' : 'Direção'))
 const linkImdb = computed(() =>
   midia.value?.imdb
     ? `https://www.imdb.com/title/${midia.value.imdb}/`
@@ -160,18 +151,9 @@ const notaPessoal = computed(
   () => historico.itens.find((i) => i.chave === midia.value?.chave)?.notaUsuario ?? null,
 )
 const avaliacaoAtual = computed(() => (midia.value?.chave ? avaliacoes.obter(midia.value.chave) : null))
-const avaliacoesPublicas = computed(() => (midia.value?.chave ? avaliacoes.publicasPara(midia.value.chave) : []))
-const minhasAvaliacoesPublicas = computed(() => avaliacoesPublicas.value.filter((item) => item.isMine))
-const outrasAvaliacoes = computed(() => avaliacoesPublicas.value.filter((item) => !item.isMine))
-const avaliacoesVisiveis = computed(() => avaliacoesPublicas.value.filter((item) => !item.oculto))
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 // quem tem acesso (convite) e não é admin sugere dublador/estúdio em vez de editar
 const podeSugerir = computed(() => Boolean(conta.usuario?.acesso) && !ehAdmin.value && conta.usuario?.anonimo === false)
-const mediaAvaliacoes = computed(() => {
-  const notas = avaliacoesVisiveis.value.map((item) => Number(item.nota)).filter((nota) => Number.isFinite(nota))
-  if (!notas.length) return null
-  return notas.reduce((soma, nota) => soma + nota, 0) / notas.length
-})
 const temporadas = computed(() => midia.value?.temporadasDetalhes ?? [])
 
 /* ── progresso na série: só contam episódios que já foram lançados ── */
@@ -248,72 +230,6 @@ watch(pessoaEpisodios, (aberto) => {
   })
 })
 
-watch(chave, ocultarSpoilersAoTrocarMidia)
-
-watch(
-  [aba, chave],
-  async ([novaAba, novaChave]) => {
-    if (novaAba !== 'avaliacoes' || !novaChave || carregandoAvaliacoes.value) return
-    carregandoAvaliacoes.value = true
-    erroAvaliacoes.value = false
-    try {
-      await avaliacoes.carregarPublicas(novaChave)
-    } catch {
-      erroAvaliacoes.value = true
-    } finally {
-      carregandoAvaliacoes.value = false
-    }
-  },
-  { immediate: true },
-)
-
-function formatarDataAvaliacao(data) {
-  if (!data) return ''
-  const numero = Number(data)
-  if (!Number.isFinite(numero)) return ''
-  return new Date(numero).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
-}
-
-function spoilerRevelado(id) {
-  return spoilersRevelados.value.has(String(id))
-}
-
-function revelarSpoiler(id) {
-  const novos = new Set(spoilersRevelados.value)
-  novos.add(String(id))
-  spoilersRevelados.value = novos
-}
-
-function estaModerando(id) {
-  return moderandoAvaliacoes.value.has(String(id))
-}
-
-async function moderarAvaliacao(item) {
-  if (!ehAdmin.value || !item?.id || !chave.value || estaModerando(item.id)) return
-
-  const novos = new Set(moderandoAvaliacoes.value)
-  novos.add(String(item.id))
-  moderandoAvaliacoes.value = novos
-
-  try {
-    const ocultar = !item.oculto
-    const ok = await avaliacoes.moderar(chave.value, item.userId, ocultar)
-    if (ok) {
-      ui.avisar(ocultar ? 'Comentário ocultado ✓' : 'Comentário restaurado ✓')
-    } else {
-      ui.avisar('Não foi possível moderar este comentário')
-    }
-  } finally {
-    const atualizados = new Set(moderandoAvaliacoes.value)
-    atualizados.delete(String(item.id))
-    moderandoAvaliacoes.value = atualizados
-  }
-}
-
-function ocultarSpoilersAoTrocarMidia() {
-  spoilersRevelados.value = new Set()
-}
-
 function formatarDataEpisodio(data) {
   if (!data) return ''
   const partes = data.split('-')
@@ -343,109 +259,14 @@ function aoEnviarSugestao() {
 }
 const dubladoresDe = (p) => dublagens.dubladoresDe(midia.value?.chave, p?.id)
 
-/*
- * A dublagem da obra é carregada assim que o título abre (1 leitura, com cache
- * de 30 min). Para o admin, se a obra ainda não tem nenhum dublador e não houve
- * tentativa recente, a importação automática da Dublagem Wiki roda em segundo plano.
- */
-const tentadosNaSessao = new Set()
-const importandoAuto = ref(null) // chave da obra enquanto a busca automática roda
-
-/* Situação da importação automática desta obra (só o admin vê) */
-const situacaoAuto = computed(() => {
-  const c = midia.value?.chave
-  if (!c) return null
-  if (importandoAuto.value === c) return { tipo: 'buscando', texto: 'Procurando a dublagem na Dublagem Wiki…' }
-  const t = dublagens.tentativaDe(c)
-  if (!t?.status) return dublagens.temDublagem(c) ? null : { tipo: 'pendente', texto: 'Importação automática ainda não rodou para este título.' }
-  const data = t.em ? new Date(t.em).toLocaleDateString('pt-BR') : ''
-  if (t.status === 'importado') return { tipo: 'ok', texto: `Importado automaticamente da Dublagem Wiki em ${data}.` }
-  if (t.status === 'sem-pagina') return { tipo: 'aviso', texto: `Nenhuma página confiável na wiki (${data}). Nova tentativa em 30 dias — ou use Importar dublagem.` }
-  if (t.status === 'erro') return { tipo: 'erro', texto: `A última tentativa falhou (${data}). Tenta de novo amanhã — ou use Importar dublagem.` }
-  return null
-})
-
-watch(
-  [() => (midia.value?.completo ? midia.value.chave : null), ehAdmin],
-  async ([c, admin]) => {
-    if (!c) return
-    await dublagens.carregar(c)
-    if (!admin || tentadosNaSessao.has(c) || !dublagens.precisaAutoImportar(c)) return
-    tentadosNaSessao.add(c)
-    importarAutomaticamente(midia.value)
-  },
-  { immediate: true },
-)
-
-async function importarAutomaticamente(obra) {
-  const c = obra?.chave
-  if (!c) return
-  importandoAuto.value = c
-  ui.avisar('Procurando a dublagem na Dublagem Wiki…')
-  try {
-    const existentesDe = (atorId) => dublagens.dubladoresDe(c, atorId)
-    const achado = await encontrarPaginaAutomatica(obra, existentesDe)
-    // só grava o que é seguro: ator do elenco do TMDB que ainda não tem dublador
-    const seguras = achado ? achado.resultado.linhas.filter((l) => l.situacao === 'novo') : []
-    if (!seguras.length) {
-      await dublagens.marcarTentativa(c, 'sem-pagina', achado?.pagina?.url || null)
-      // auditoria: sem página na wiki, ou página achada sem nenhum ator do elenco reconhecido
-      if (!achado || !dublagens.temDublagem(c)) {
-        registrarProblemaDublagem({
-          id: idAuditoriaObra(c),
-          motivo: achado ? 'sem-correspondencia' : 'sem-pagina',
-          origem: 'automatica',
-          titulo: obra.titulo,
-          chave: c,
-          pagina: achado?.pagina?.titulo || null,
-          url: achado?.pagina?.url || null,
-        })
-      }
-      if (midia.value?.chave === c) {
-        ui.avisar(achado ? 'Dublagem da wiki já estava cadastrada' : 'Nenhuma dublagem encontrada na wiki para este título')
-      }
-      return
-    }
-
-    const estudiosPagina = achado.resultado.estudios
-    const padrao = estudiosPagina.length === 1 ? estudiosPagina[0] : null
-    for (const nome of estudiosUsados(seguras, padrao)) await estudiosStore.adicionar(nome)
-
-    const ok = await dublagens.definirLote(
-      c,
-      seguras.map((l) => ({ ator: l.ator, lista: listaFinal(l, padrao) })),
-      obra,
-      { fonte: achado.pagina, autoImport: { status: 'importado', pagina: achado.pagina.url }, ficha: achado.resultado.ficha || null },
-    )
-    if (!ok) throw new Error('gravação recusada')
-    resolverProblemaDublagem({ chave: c, pagina: achado.pagina.titulo })
-    if (midia.value?.chave === c) {
-      ui.avisar(`Dublagem importada automaticamente: ${seguras.length} ${seguras.length === 1 ? 'ator' : 'atores'} ✓`)
-    }
-  } catch (erro) {
-    console.warn('[Must Watch] Importação automática da dublagem falhou:', erro?.message || erro, erro)
-    await dublagens.marcarTentativa(c, 'erro')
-    registrarProblemaDublagem({
-      id: idAuditoriaObra(c), motivo: 'erro', origem: 'automatica', titulo: obra.titulo, chave: c,
-      mensagem: erro?.message || String(erro),
-    })
-    if (midia.value?.chave === c) ui.avisar('Não foi possível buscar a dublagem na wiki agora')
-  } finally {
-    if (importandoAuto.value === c) importandoAuto.value = null
-  }
-}
+// dublagem da obra + importação automática da wiki (admin): composables/useImportacaoAutomatica
+const { importandoAuto, situacaoAuto, importarAutomaticamente } = useImportacaoAutomatica(midia, ehAdmin)
 
 function abrirDublador(d) {
   const idPessoa = idDaPessoa(d) // TMDB ou id local ("mw-nome")
   if (!idPessoa) return
   atorVendo.value = null
   router.push({ name: 'ator', params: { id: idPessoa } })
-}
-
-// Cartões do elenco: quem vem sem foto do TMDB usa a do complemento local
-const comFotoLocal = (p) => {
-  const foto = pessoasStore.fotoFinal(p.id, p.foto)
-  return foto === p.foto ? p : { ...p, foto }
 }
 
 async function salvarDublador(lista) {
@@ -458,7 +279,6 @@ async function salvarDublador(lista) {
 
 /* ---- Importar dublagem da Dublagem Wiki (admin; filmes e séries) ---- */
 const importandoDublagem = ref(false)
-const fonteDublagem = computed(() => dublagens.fonteDe(midia.value?.chave))
 
 /* ---- Apagar a dublagem do título (admin): importação errada, dubladores inventados ---- */
 const apagandoDublagem = ref(false)
@@ -491,12 +311,6 @@ async function apagarDublagem() {
 /* ---- Estúdio em lote (admin): quando a importação veio sem estúdio ---- */
 const estudiosEmLote = ref(false)
 const elencoCompleto = computed(() => [...(midia.value?.elenco || []), ...(midia.value?.elencoSecundario || [])])
-// quantos do elenco já têm dublador cadastrado (sem consulta: usa a dublagem já carregada)
-const coberturaElenco = computed(() => {
-  const lista = elencoCompleto.value
-  const com = lista.filter((p) => dublagens.dubladoresDe(midia.value?.chave, p.id).length).length
-  return { com, total: lista.length }
-})
 function aoAplicarEstudios({ total, estudio }) {
   estudiosEmLote.value = false
   ui.avisar(`${estudio} definido em ${total} ${total === 1 ? 'dublador' : 'dubladores'} ✓`)
@@ -508,49 +322,6 @@ function aoImportarDublagem({ importados, total }) {
     ? `${importados} ${importados === 1 ? 'dublagem importada' : 'dublagens importadas'} ✓`
     : `${importados} de ${total} importadas — algumas falharam`)
 }
-
-/* ---- Elenco: principais × demais (os demais só são renderizados ao clicar) ---- */
-const abaElenco = ref('principais')
-const qtdSecundario = ref(20)
-
-const elencoSecundario = computed(() => midia.value?.elencoSecundario || [])
-/* Busca no elenco: ator, personagem ou dublador, nas duas abas ao mesmo tempo */
-const buscaElenco = ref('')
-const normalizarBusca = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
-const termoElenco = computed(() => normalizarBusca(buscaElenco.value))
-const buscandoElenco = computed(() => termoElenco.value.length >= 2)
-const resultadosElenco = computed(() => {
-  if (!buscandoElenco.value || !midia.value) return []
-  const termo = termoElenco.value
-  return [...(midia.value.elenco || []), ...elencoSecundario.value].filter((p) =>
-    [p.nome, p.personagem, ...dubladoresDe(p).map((d) => d.nome)].some((t) => normalizarBusca(t).includes(termo)))
-})
-
-const elencoAtual = computed(() => {
-  if (!midia.value) return []
-  if (buscandoElenco.value) return resultadosElenco.value
-  return abaElenco.value === 'demais'
-    ? elencoSecundario.value.slice(0, qtdSecundario.value)
-    : midia.value.elenco || []
-})
-const totalAbaElenco = computed(() => {
-  if (buscandoElenco.value) return resultadosElenco.value.length
-  return abaElenco.value === 'demais' ? elencoSecundario.value.length : (midia.value?.elenco?.length || 0)
-})
-const restanteSecundario = computed(() => Math.max(0, elencoSecundario.value.length - qtdSecundario.value))
-
-// fotos do complemento local para os cartões exibidos sem foto (uma consulta a cada 30)
-watch(elencoAtual, (lista) => {
-  const ids = (lista || []).map((p) => p.id).filter(Boolean)
-  if (ids.length) pessoasStore.carregarVarios(ids)
-}, { immediate: true })
-
-
-watch(() => midia.value?.chave, () => {
-  abaElenco.value = 'principais'
-  qtdSecundario.value = 20
-  buscaElenco.value = ''
-})
 
 async function abrirEpisodiosPessoa(pessoa) {
   if (!midia.value?.id || midia.value.tipo !== 'serie' || !pessoa?.id || !pessoa?.episodios) return
@@ -644,9 +415,12 @@ async function clicarAssistido() {
   marcandoComo.value = 'escolher'
 }
 
+// "Avaliar" do topo: abre a aba Avaliações e o modal do painel (o mesmo das páginas de episódio)
+const painelAvaliacoes = ref(null)
 async function abrirAvaliacao() {
-  if (!(await ui.exigirLogin('avaliar', () => (avaliando.value = true)))) return
-  avaliando.value = true
+  aba.value = 'avaliacoes'
+  await nextTick()
+  painelAvaliacoes.value?.abrirAvaliacao()
 }
 
 function confirmarNota(notaUsuario, quando = 'hoje') {
@@ -655,21 +429,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
   ui.avisar('Salvo em Assistidos ✓')
 }
 
-async function salvarAvaliacao(avaliacao) {
-  if (!midia.value?.chave) return
-  const resultado = await avaliacoes.salvar(midia.value.chave, avaliacao)
-  await avaliacoes.carregarPublicas(midia.value.chave)
-  avaliando.value = false
-  ui.avisar(resultado?.publicada ? 'Avaliação salva e publicada ✓' : 'Avaliação salva neste dispositivo ✓')
-}
 
-async function removerAvaliacao() {
-  if (!midia.value?.chave) return
-  const resultado = await avaliacoes.remover(midia.value.chave)
-  await avaliacoes.carregarPublicas(midia.value.chave)
-  avaliando.value = false
-  ui.avisar(resultado?.publicada ? 'Avaliação removida' : 'Avaliação removida')
-}
 
 
 // outro título: as listas de Direção/Roteiro voltam a mostrar só 5 nomes
@@ -922,33 +682,13 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 
             <TrailerTitulo :trailers="midia.trailers || []" :titulo="midia.titulo" />
 
-            <!-- temporadas: cada uma abre a própria página (episódios e elenco da temporada) -->
-            <section v-if="midia.tipo === 'serie' && temporadas.length" class="temporadas-secao">
-              <h2 class="temporadas-titulo">{{ temporadas.length }} {{ temporadas.length === 1 ? 'Temporada' : 'Temporadas' }}</h2>
-              <div class="temporadas-grade">
-                <RouterLink
-                  v-for="t in temporadas"
-                  :key="t.numero"
-                  class="temporada-cartao"
-                  :to="{ name: 'temporada', params: { serieId: midia.id, temporada: t.numero } }"
-                >
-                  <span class="temporada-capa">
-                    <img v-if="t.poster || midia.poster" :src="imagem(t.poster || midia.poster, 'm')" :alt="t.nome" loading="lazy" />
-                    <span
-                      v-if="progressoPorTemporada.get(t.numero)?.vistos"
-                      class="temporada-progresso"
-                      :class="{ completa: progressoPorTemporada.get(t.numero).completa }"
-                    >
-                      {{ progressoPorTemporada.get(t.numero).completa ? '✓ Vista' : `${progressoPorTemporada.get(t.numero).vistos}/${progressoPorTemporada.get(t.numero).lancados}` }}
-                    </span>
-                  </span>
-                  <span class="temporada-nome">{{ t.nome || `Temporada ${t.numero}` }}</span>
-                  <span class="temporada-sub">
-                    {{ progressoPorTemporada.get(t.numero)?.lancados === 0 ? 'Em breve' : `${t.episodios} ${t.episodios === 1 ? 'episódio' : 'episódios'}` }}
-                  </span>
-                </RouterLink>
-              </div>
-            </section>
+            <SecaoTemporadas
+              v-if="midia.tipo === 'serie'"
+              :serie-id="midia.id"
+              :poster-serie="midia.poster || ''"
+              :temporadas="temporadas"
+              :progresso="progressoPorTemporada"
+            />
 
             <ColecaoTitulo v-if="midia.colecao" :midia="midia" />
             <MaisDoElenco :midia="midia" />
@@ -964,282 +704,28 @@ watch(chave, () => (creditosAbertos.value = new Set()))
             </p>
           </section>
 
-          <section v-else-if="aba === 'elenco'" class="painel">
-            <!-- filmes: a direção já aparece em "Sobre o título"; séries mostram a criação aqui -->
-            <p v-if="midia.tipo === 'serie' && midia.direcao.length" class="direcao">
-              {{ rotuloDirecao }}: <b>{{ midia.direcao.join(', ') }}</b>
-            </p>
+          <AbaElenco
+            v-else-if="aba === 'elenco'"
+            :key="midia.chave"
+            :midia="midia"
+            :eh-admin="ehAdmin"
+            :pode-sugerir="podeSugerir"
+            :situacao-auto="situacaoAuto"
+            :apagando-dublagem="apagandoDublagem"
+            @abrir-ator="abrirAtor"
+            @ver-dubladores="atorVendo = $event"
+            @editar-dubladores="atorDublagem = $event"
+            @sugerir="atorSugerindo = $event"
+            @episodios="abrirEpisodiosPessoa"
+            @importar="importandoDublagem = true"
+            @estudios-lote="estudiosEmLote = true"
+            @apagar="apagarDublagem"
+            @auto-importar="importarAutomaticamente(midia)"
+          />
 
-            <div v-if="midia.elenco.length" class="elenco-secao">
-              <div class="elenco-cabecalho">
-                <div>
-                  <div class="section-kicker">{{ midia.tipo === 'serie' ? 'Pessoas na série' : 'Pessoas no filme' }}</div>
-                  <h2>{{ totalAbaElenco }} {{ buscandoElenco ? (totalAbaElenco === 1 ? 'resultado' : 'resultados') : 'nomes' }}</h2>
-                  <small v-if="coberturaElenco.com" class="cobertura-elenco">
-                    {{ coberturaElenco.com }} de {{ coberturaElenco.total }} com dublador
-                  </small>
-                </div>
-                <button
-                  v-if="ehAdmin"
-                  class="importar-dublagem"
-                  type="button"
-                  title="Importar dublagem (wiki ou ficha colada)"
-                  aria-label="Importar dublagem"
-                  @click="importandoDublagem = true"
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
-                  <span class="rotulo-acao">Importar dublagem</span>
-                </button>
-                <button
-                  v-if="ehAdmin && dublagens.temDublagem(midia.chave)"
-                  class="importar-dublagem"
-                  type="button"
-                  title="Definir o estúdio de vários dubladores de uma vez"
-                  aria-label="Estúdios em lote"
-                  @click="estudiosEmLote = true"
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16" /><path d="M6 20V10l6-5 6 5v10" /><path d="M10 20v-5h4v5" /></svg>
-                  <span class="rotulo-acao">Estúdios em lote</span>
-                </button>
-                <button
-                  v-if="ehAdmin && dublagens.temDublagem(midia.chave)"
-                  class="importar-dublagem apagar-dublagem"
-                  type="button"
-                  :disabled="apagandoDublagem"
-                  title="Apagar toda a dublagem deste título (e os dados importados)"
-                  aria-label="Apagar dublagem"
-                  @click="apagarDublagem"
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
-                  <span class="rotulo-acao">{{ apagandoDublagem ? 'Apagando…' : 'Apagar dublagem' }}</span>
-                </button>
-              </div>
+          <AbaGuia v-else-if="aba === 'guia'" :classificacao="midia.classificacao" :imdb="midia.imdb || ''" />
 
-              <p v-if="ehAdmin && situacaoAuto" class="auto-dublagem" :class="situacaoAuto.tipo">
-                <span v-if="situacaoAuto.tipo === 'buscando'" class="giro auto-giro" aria-hidden="true"></span>
-                <span class="auto-texto">{{ situacaoAuto.texto }}</span>
-                <button
-                  v-if="situacaoAuto.tipo === 'erro' || situacaoAuto.tipo === 'aviso' || situacaoAuto.tipo === 'pendente'"
-                  class="auto-tentar"
-                  type="button"
-                  @click="importarAutomaticamente(midia)"
-                >Tentar agora</button>
-              </p>
-
-              <div class="busca-elenco">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-                <input
-                  v-model="buscaElenco"
-                  type="search"
-                  placeholder="Buscar ator, personagem ou dublador"
-                  aria-label="Buscar no elenco"
-                  autocomplete="off"
-                />
-                <button v-if="buscaElenco" type="button" aria-label="Limpar busca" title="Limpar" @click="buscaElenco = ''">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-                </button>
-              </div>
-
-              <div v-if="elencoSecundario.length && !buscandoElenco" class="elenco-abas" role="tablist" aria-label="Categorias do elenco">
-                <button
-                  class="elenco-aba"
-                  :class="{ ativa: abaElenco === 'principais' }"
-                  type="button"
-                  role="tab"
-                  :aria-selected="abaElenco === 'principais'"
-                  @click="abaElenco = 'principais'"
-                >Principais <span>{{ midia.elenco.length }}</span></button>
-                <button
-                  class="elenco-aba"
-                  :class="{ ativa: abaElenco === 'demais' }"
-                  type="button"
-                  role="tab"
-                  :aria-selected="abaElenco === 'demais'"
-                  @click="abaElenco = 'demais'"
-                >Demais atores <span>{{ elencoSecundario.length }}</span></button>
-              </div>
-
-              <div class="elenco">
-                <CartaoPessoa
-                  v-for="p in elencoAtual"
-                  :key="`${abaElenco}-${p.id || p.nome + p.personagem}`"
-                  :pessoa="comFotoLocal(p)"
-                  :dubladores="dubladoresDe(p)"
-                  :pode-editar="ehAdmin"
-                  :pode-sugerir="podeSugerir"
-                  @abrir="abrirAtor"
-                  @ver-dubladores="atorVendo = $event"
-                  @editar-dubladores="atorDublagem = $event"
-                  @sugerir="atorSugerindo = $event"
-                >
-                  <template #extra>
-                    <button
-                      v-if="midia.tipo === 'serie' && p.episodios"
-                      class="pessoa-extra"
-                      type="button"
-                      @click.stop="abrirEpisodiosPessoa(p)"
-                    >
-                      {{ p.episodios }} {{ p.episodios === 1 ? 'episódio' : 'episódios' }}
-                    </button>
-                  </template>
-                </CartaoPessoa>
-              </div>
-
-              <p v-if="fonteDublagem" class="fonte-dublagem">
-                Dados de dublagem:
-                <a :href="fonteDublagem.url" target="_blank" rel="noopener">{{ fonteDublagem.nome }}</a>
-                (CC BY-SA)
-              </p>
-
-              <p v-if="buscandoElenco && !resultadosElenco.length" class="vazio">
-                Ninguém no elenco com “{{ buscaElenco.trim() }}”.
-              </p>
-
-              <div v-if="!buscandoElenco && abaElenco === 'demais' && restanteSecundario" class="elenco-mais-wrap">
-                <button class="btn secondary radius-md medium" type="button" @click="qtdSecundario += 20">
-                  Carregar mais ({{ Math.min(20, restanteSecundario) }})
-                </button>
-              </div>
-            </div>
-            <p v-else class="vazio">Elenco não disponível.</p>
-          </section>
-
-          <section v-else-if="aba === 'guia'" class="painel guia">
-            <template v-if="midia.classificacao">
-              <div class="guia-selo">{{ midia.classificacao.codigo }}</div>
-              <p
-                v-if="SIGNIFICADO_CLASSIFICACAO[midia.classificacao.codigo]"
-                class="guia-significado"
-              >
-                {{ SIGNIFICADO_CLASSIFICACAO[midia.classificacao.codigo] }}
-              </p>
-              <p v-if="midia.classificacao.pais === 'US'" class="guia-pais">
-                Classificação americana — a brasileira não foi encontrada.
-              </p>
-              <template v-if="midia.classificacao.descritores.length">
-                <p class="guia-subtitulo">Contém:</p>
-                <div class="guia-cards">
-                  <div v-for="d in midia.classificacao.descritores" :key="d" class="guia-card">
-                    <span class="icone">{{ iconeDescritor(d) }}</span>
-                    <span>{{ d }}</span>
-                  </div>
-                </div>
-              </template>
-            </template>
-            <p v-else class="vazio">Classificação indicativa não disponível.</p>
-            <a
-              v-if="midia.imdb"
-              class="btn secondary radius-md medium guia-link"
-              :href="`https://www.imdb.com/title/${midia.imdb}/parentalguide`"
-              target="_blank"
-              rel="noopener"
-            >
-              Guia completo no IMDb
-            </a>
-          </section>
-
-          <section v-else class="painel avaliacoes-painel">
-            <div class="avaliacoes-topo">
-              <div>
-                <div class="section-kicker">Comunidade</div>
-                <h2>Avaliações</h2>
-                <p v-if="avaliacoesVisiveis.length">{{ avaliacoesVisiveis.length }} {{ avaliacoesVisiveis.length === 1 ? 'avaliação' : 'avaliações' }} publicadas</p>
-              </div>
-              <div v-if="mediaAvaliacoes !== null" class="avaliacoes-media">
-                <strong>{{ mediaAvaliacoes.toFixed(1) }}</strong>
-                <span>média / 10</span>
-              </div>
-            </div>
-
-            <div v-if="minhasAvaliacoesPublicas.length" class="avaliacoes-bloco">
-              <div class="avaliacoes-bloco-titulo">
-                <div class="section-kicker">Sua avaliação</div>
-                <button class="btn secondary radius-md small btn-avaliacao-editar" type="button" @click="abrirAvaliacao()">Editar</button>
-              </div>
-              <article v-for="item in minhasAvaliacoesPublicas" :key="`minha-${item.id}`" class="avaliacao-comunidade minha">
-                <div class="avaliacao-comunidade-cabecalho">
-                  <div class="avaliacao-usuario">
-                    <img v-if="item.foto" :src="item.foto" alt="" loading="lazy" />
-                    <div v-else class="avaliacao-avatar-vazio">●</div>
-                    <div>
-                      <strong>{{ item.nome }}</strong>
-                      <span>{{ formatarDataAvaliacao(item.atualizadoEm) }}</span>
-                    </div>
-                  </div>
-                  <span class="avaliacao-nota">★ {{ item.nota }}/10</span>
-                </div>
-                <span v-if="item.spoiler" class="avaliacao-spoiler-badge">⚠ Spoiler</span>
-                <div v-if="item.spoiler && !spoilerRevelado(item.id)" class="avaliacao-spoiler-bloqueio">
-                  <span class="avaliacao-spoiler-icone" aria-hidden="true">⚠</span>
-                  <div>
-                    <strong>Esta avaliação contém spoilers</strong>
-                    <span>O conteúdo foi ocultado para não estragar a experiência.</span>
-                  </div>
-                  <button type="button" class="btn secondary radius-md small avaliacao-spoiler-mostrar" @click="revelarSpoiler(item.id)">
-                    Mostrar avaliação
-                  </button>
-                </div>
-                <template v-else>
-                  <div v-if="item.tags.length" class="avaliacao-tags">
-                    <span v-for="tag in item.tags" :key="`${item.id}-${tag}`">{{ tag }}</span>
-                  </div>
-                  <p v-if="item.descricao" class="avaliacao-descricao">{{ item.descricao }}</p>
-                </template>
-              </article>
-            </div>
-
-            <div class="avaliacoes-bloco">
-              <div class="section-kicker">Outras pessoas</div>
-              <div v-if="carregandoAvaliacoes" class="avaliacoes-estado">Carregando avaliações…</div>
-              <div v-else-if="erroAvaliacoes" class="avaliacoes-estado">Não foi possível carregar as avaliações agora.</div>
-              <div v-else-if="outrasAvaliacoes.length" class="avaliacoes-lista">
-                <article v-for="item in outrasAvaliacoes" :key="item.id" class="avaliacao-comunidade">
-                  <div class="avaliacao-comunidade-cabecalho">
-                    <div class="avaliacao-usuario">
-                      <img v-if="item.foto" :src="item.foto" alt="" loading="lazy" />
-                      <div v-else class="avaliacao-avatar-vazio">●</div>
-                      <div>
-                        <strong>{{ item.nome }}</strong>
-                        <span>{{ formatarDataAvaliacao(item.atualizadoEm) }}</span>
-                      </div>
-                    </div>
-                    <span class="avaliacao-nota">★ {{ item.nota }}/10</span>
-                  </div>
-                  <div v-if="ehAdmin" class="avaliacao-moderacao">
-                    <span v-if="item.oculto" class="avaliacao-oculto-badge">Oculto pela moderação</span>
-                    <button
-                      type="button"
-                      class="btn secondary radius-md small avaliacao-moderar"
-                      :disabled="estaModerando(item.id)"
-                      @click="moderarAvaliacao(item)"
-                    >
-                      {{ estaModerando(item.id) ? 'Salvando…' : item.oculto ? 'Mostrar comentário' : 'Ocultar comentário' }}
-                    </button>
-                  </div>
-                  <span v-if="item.spoiler" class="avaliacao-spoiler-badge">⚠ Spoiler</span>
-                  <div v-if="item.spoiler && !spoilerRevelado(item.id)" class="avaliacao-spoiler-bloqueio">
-                    <span class="avaliacao-spoiler-icone" aria-hidden="true">⚠</span>
-                    <div>
-                      <strong>Esta avaliação contém spoilers</strong>
-                      <span>O conteúdo foi ocultado para não estragar a experiência.</span>
-                    </div>
-                    <button type="button" class="btn secondary radius-md small avaliacao-spoiler-mostrar" @click="revelarSpoiler(item.id)">
-                      Mostrar avaliação
-                    </button>
-                  </div>
-                  <template v-else>
-                    <div v-if="item.tags.length" class="avaliacao-tags">
-                      <span v-for="tag in item.tags" :key="`${item.id}-${tag}`">{{ tag }}</span>
-                    </div>
-                    <p v-if="item.descricao" class="avaliacao-descricao">{{ item.descricao }}</p>
-                  </template>
-                </article>
-              </div>
-              <div v-else class="avaliacoes-vazio">
-                Ainda não há outras avaliações para este título. Seja o primeiro a avaliar.
-              </div>
-            </div>
-          </section>
+          <PainelAvaliacoes v-else ref="painelAvaliacoes" :key="midia.chave" :chave="midia.chave" :titulo="midia.titulo" :rotulo="midia.tipo === 'serie' ? 'série' : 'filme'" />
         </template>
       </main>
     </template>
@@ -1307,15 +793,6 @@ watch(chave, () => (creditosAbertos.value = new Set()))
     escolher-quando
     @confirmar="confirmarNota"
     @fechar="marcandoComo = null"
-  />
-
-  <AvaliarMidiaModal
-    :aberto="avaliando"
-    :titulo="midia?.titulo ?? ''"
-    :avaliacao="avaliacaoAtual"
-    @salvar="salvarAvaliacao"
-    @remover="removerAvaliacao"
-    @fechar="avaliando = false"
   />
 
   <ModalDublador
@@ -1580,13 +1057,6 @@ h1 {
   gap: 28px;
   align-items: start;
 }
-.section-kicker {
-  margin-bottom: 12px;
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 17px; }
 .tag {
   padding: 5px 10px;
@@ -1618,8 +1088,6 @@ h1 {
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-.direcao { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
-.direcao b { color: var(--cream); }
 .creditos-titulo {
   display: grid;
   gap: 14px;
@@ -1666,9 +1134,6 @@ h1 {
   border-color: rgba(232, 184, 75, 0.42);
   background: rgba(232, 184, 75, 0.08);
 }
-.elenco-secao { margin-top: 6px; }
-.elenco-cabecalho { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin-bottom: 16px; }
-.elenco-cabecalho > div:first-child { margin-right: auto; }
 /* ficha técnica: pares rótulo/valor em duas colunas (uma no celular) */
 .ficha {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 22px 0 0;
@@ -1677,8 +1142,8 @@ h1 {
 .ficha-item { min-width: 0; }
 .ficha dt { color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .ficha dd { margin: 3px 0 0; color: var(--cream); font-size: 13.5px; line-height: 1.45; }
-@media (max-width: 560px) { .ficha { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
-.cobertura-elenco { display: block; margin-top: 2px; color: var(--teal); font-family: var(--ui); font-size: 11.5px; font-weight: 700; }
+@media (max-width: 560px) { .ficha { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
 .sem-dublagem {
   display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
   border: 1px dashed rgba(232, 184, 75, 0.45); background: none; color: var(--muted); font-family: var(--ui); font-size: 12px;
@@ -1687,16 +1152,6 @@ h1 {
 .sem-dublagem.buscando { cursor: default; border-style: solid; border-color: rgba(232, 184, 75, 0.4); color: var(--gold); }
 .sem-dublagem:hover { border-style: solid; color: var(--cream); }
 .sem-dublagem svg { width: 15px; height: 15px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.apagar-dublagem:hover:not(:disabled) { color: #d98a78 !important; border-color: rgba(217, 138, 120, 0.6) !important; }
-.apagar-dublagem:hover:not(:disabled) svg { stroke: #d98a78; }
-.importar-dublagem {
-  display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
-  padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(232, 184, 75, 0.45);
-  background: rgba(232, 184, 75, 0.06); color: var(--gold);
-  font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
-}
-.importar-dublagem:hover { background: rgba(232, 184, 75, 0.14); }
-.importar-dublagem svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* mobile: ações do elenco só com ícone (o nome fica no title/aria-label) */
 @media (max-width: 560px) {
   .importar-dublagem { width: 38px; height: 38px; padding: 0; justify-content: center; }
@@ -1704,161 +1159,8 @@ h1 {
   .importar-dublagem .rotulo-acao { display: none; }
   .elenco-cabecalho { flex-wrap: nowrap; align-items: center; }
 }
-.auto-dublagem {
-  display: flex; align-items: center; gap: 8px; margin: -4px 0 14px; padding: 8px 12px;
-  border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.03);
-  color: var(--muted); font-size: 11.5px; line-height: 1.4;
-}
-.auto-dublagem.ok { border-color: rgba(111, 168, 160, 0.4); color: var(--teal); }
-.auto-dublagem.buscando { border-color: rgba(232, 184, 75, 0.4); color: var(--gold); }
-.auto-dublagem.aviso { border-color: rgba(232, 184, 75, 0.3); }
-.auto-dublagem.erro { border-color: rgba(217, 138, 120, 0.45); color: #d98a78; }
-.auto-texto { flex: 1; min-width: 0; }
-.auto-tentar {
-  flex: 0 0 auto; padding: 5px 10px; border-radius: 999px; border: 1px solid currentColor;
-  background: none; color: inherit; font-family: var(--ui); font-size: 10.5px; font-weight: 700; cursor: pointer;
-}
-.auto-tentar:hover { background: rgba(244, 237, 224, 0.06); }
-.auto-giro { --giro-tamanho: 12px; }
-.fonte-dublagem { margin: 14px 2px 0; color: var(--muted); font-size: 11px; }
-.fonte-dublagem a { color: var(--gold); }
-.elenco-cabecalho h2 { margin: 4px 0 0; font-family: var(--display); font-size: 1.55rem; line-height: 1.05; }
-.elenco { display: grid; gap: 10px; }
-.busca-elenco {
-  display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 0 6px 0 14px;
-  border: 1px solid rgba(244, 237, 224, 0.12); border-radius: 999px; background: rgba(244, 237, 224, 0.04);
-}
-.busca-elenco:focus-within { border-color: rgba(232, 184, 75, 0.55); }
-.busca-elenco svg {
-  width: 15px; height: 15px; flex: 0 0 auto; fill: none; stroke: var(--muted);
-  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
-}
-.busca-elenco input {
-  flex: 1; min-width: 0; padding: 11px 0; border: 0; outline: none; background: none;
-  color: var(--cream); font-family: var(--ui); font-size: 13px;
-}
-.busca-elenco input::-webkit-search-cancel-button { display: none; }
-.busca-elenco button {
-  display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
-  border: 0; border-radius: 50%; background: none; cursor: pointer;
-}
-.busca-elenco button:hover svg { stroke: var(--cream); }
-.elenco-abas { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
-.elenco-abas::-webkit-scrollbar { display: none; }
-.elenco-aba {
-  flex: 0 0 auto; min-height: 40px; padding: 8px 16px;
-  border: 1px solid rgba(244,237,224,0.1); border-radius: 999px;
-  background: rgba(244,237,224,0.035); color: var(--muted);
-  font: inherit; font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
-  cursor: pointer; white-space: nowrap;
-}
-.elenco-aba span { margin-left: 4px; opacity: 0.72; }
-.elenco-aba:hover { background: rgba(244,237,224,0.07); color: var(--cream); }
-.elenco-aba.ativa { color: var(--cream); border-color: rgba(232,184,75,0.42); background: rgba(232,184,75,0.1); }
-.elenco-mais-wrap { display: flex; justify-content: center; margin-top: 18px; }
 .vazio { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
-.guia { text-align: center; }
-.guia-selo {
-  display: inline-grid;
-  place-items: center;
-  min-width: 56px;
-  height: 56px;
-  padding: 0 10px;
-  border-radius: 14px;
-  border: 2px solid var(--gold);
-  color: var(--gold);
-  font-family: var(--display);
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin-bottom: 12px;
-}
-.guia-significado { font-size: 14px; font-weight: 600; margin: 0 0 6px; }
-.guia-pais { color: var(--muted); font-size: 11px; margin: 0; }
-.guia-subtitulo { margin: 18px 0 10px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
-.guia-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.guia-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 12px;
-  background: rgba(244, 237, 224, 0.04);
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  text-align: left;
-  font-size: 12px;
-  font-weight: 600;
-}
-.guia-card .icone { font-size: 20px; }
-.guia-link { display: inline-flex; margin-top: 18px; }
-.avaliacoes-painel { max-width: 900px; margin: 0 auto; }
-.avaliacoes-topo { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
-.avaliacoes-topo h2 { margin: 3px 0 4px; font-family: var(--display); font-size: 2rem; line-height: 1; }
-.avaliacoes-topo p { margin: 0; color: var(--muted); font-size: 12px; }
-.avaliacoes-media { display: flex; align-items: baseline; gap: 8px; padding: 10px 14px; border: 1px solid rgba(242,194,70,0.22); border-radius: 14px; background: rgba(242,194,70,0.06); color: var(--gold); }
-.avaliacoes-media strong { font-family: var(--display); font-size: 1.55rem; }
-.avaliacoes-media span { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; }
-.avaliacoes-bloco + .avaliacoes-bloco { margin-top: 28px; }
-.avaliacoes-bloco-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.btn-avaliacao-editar { margin: 0; padding: 7px 12px; font-size: 10px; }
-.avaliacoes-lista { display: grid; gap: 10px; }
-.avaliacao-comunidade { padding: 16px 18px; border: 1px solid rgba(244,237,224,0.08); border-radius: 15px; background: rgba(244,237,224,0.025); }
-.avaliacao-comunidade.minha { border-color: rgba(242,194,70,0.24); background: rgba(242,194,70,0.045); }
-.avaliacao-comunidade-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.avaliacao-usuario { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.avaliacao-usuario img, .avaliacao-avatar-vazio { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; background: var(--ink-2); display: grid; place-items: center; color: var(--muted); }
-.avaliacao-usuario strong { display: block; font-size: 13px; }
-.avaliacao-usuario span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
-.avaliacao-nota { flex: 0 0 auto; color: var(--gold); font-size: 12px; font-weight: 800; white-space: nowrap; }
-.avaliacao-moderacao { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; }
-.avaliacao-oculto-badge { padding: 5px 9px; border: 1px solid rgba(244, 237, 224, 0.14); border-radius: 999px; color: var(--muted); font-size: 9px; font-weight: 700; }
-.avaliacao-moderar { padding: 7px 10px; font-size: 9px; }
-.avaliacao-spoiler-badge {
-  display: inline-flex;
-  align-items: center;
-  margin-top: 12px;
-  padding: 5px 9px;
-  border: 1px solid rgba(242,194,70,0.2);
-  border-radius: 999px;
-  background: rgba(242,194,70,0.06);
-  color: var(--gold);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-.avaliacao-spoiler-bloqueio {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 14px;
-  border: 1px dashed rgba(242,194,70,0.24);
-  border-radius: 13px;
-  background: rgba(242,194,70,0.045);
-}
-.avaliacao-spoiler-icone {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: rgba(242,194,70,0.1);
-  color: var(--gold);
-  font-size: 16px;
-}
-.avaliacao-spoiler-bloqueio strong { display: block; color: var(--cream); font-size: 11px; }
-.avaliacao-spoiler-bloqueio > div span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.45; }
-.avaliacao-spoiler-mostrar { margin-left: auto; flex: 0 0 auto; padding: 8px 11px; font-size: 9px; }
-.avaliacao-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.avaliacao-tags span { padding: 5px 9px; border: 1px solid rgba(242,194,70,0.18); border-radius: 999px; background: rgba(242,194,70,0.06); color: var(--gold); font-size: 10px; font-weight: 700; }
-.avaliacao-descricao { margin: 12px 0 0; color: var(--cream); font-size: 12px; line-height: 1.6; white-space: pre-wrap; }
-.avaliacoes-estado, .avaliacoes-vazio { padding: 24px 12px; border: 1px dashed rgba(244,237,224,0.12); border-radius: 15px; color: var(--muted); text-align: center; font-size: 12px; }
 .detalhe-erro .btn { margin-top: 18px; }
-@media (max-width: 560px) {
-  .avaliacao-spoiler-bloqueio { align-items: flex-start; flex-wrap: wrap; }
-  .avaliacao-spoiler-mostrar { margin-left: 46px; }
-}
 
 .modal-episodios-backdrop {
   position: fixed;
@@ -1964,7 +1266,6 @@ body.modal-aberto { overflow: hidden; }
   .tags { justify-content: flex-start; }
     .credito-linha { grid-template-columns: 1fr; gap: 7px; }
   .credito-rotulo { padding-top: 0; }
-  .elenco { grid-template-columns: 1fr; }
 
   .modal-episodios-backdrop { padding: 12px; place-items: end center; }
   .modal-episodios { max-height: 88vh; border-radius: 18px 18px 0 0; }
@@ -1978,9 +1279,6 @@ body.modal-aberto { overflow: hidden; }
   .hero { padding-top: 86px; }
   .conteudo { width: min(100% - 24px, 1040px); }
   .abas { top: 72px; }
-  .avaliacoes-topo { align-items: flex-start; flex-direction: column; gap: 14px; }
-  .avaliacoes-media { align-self: stretch; justify-content: center; }
-  .avaliacao-comunidade-cabecalho { align-items: flex-start; }
 }
 
 /* ── progresso na série ── */
@@ -2039,25 +1337,4 @@ body.modal-aberto { overflow: hidden; }
 .credito-mais:hover {
   background: rgba(232, 184, 75, 0.1);
 }
-
-/* temporadas: grade de cartões (cada um abre a página da temporada) */
-.temporadas-secao { margin-top: 34px; padding-top: 28px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
-.temporadas-titulo { margin: 0 0 14px; font-family: var(--display); font-size: 18px; font-weight: 700; }
-.temporadas-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
-.temporada-cartao { display: grid; gap: 4px; color: inherit; text-decoration: none; }
-.temporada-capa {
-  position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 10px;
-  background: var(--ink-2); border: 1px solid rgba(244, 237, 224, 0.08); transition: border-color 0.2s, transform 0.2s;
-}
-.temporada-capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.temporada-cartao:hover .temporada-capa, .temporada-cartao:focus-visible .temporada-capa { border-color: rgba(232, 184, 75, 0.6); transform: translateY(-2px); }
-.temporada-cartao:focus-visible { outline: none; }
-.temporada-progresso {
-  position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: 999px;
-  background: rgba(10, 8, 5, 0.82); color: var(--cream); font-family: var(--ui); font-size: 10px; font-weight: 800;
-}
-.temporada-progresso.completa { background: var(--teal); color: #08201d; }
-.temporada-nome { margin-top: 6px; font-family: var(--ui); font-size: 14px; font-weight: 600; }
-.temporada-sub { color: var(--muted); font-family: var(--ui); font-size: 11.5px; font-weight: 600; }
-@media (max-width: 560px) { .temporadas-grade { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; } }
 </style>

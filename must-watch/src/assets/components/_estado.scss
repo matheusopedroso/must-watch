@@ -16,3 +16,6 @@
   max-width: 36ch;
   margin: 0 auto;
 }
+
+/* mensagem de lista vazia ("Nenhum título encontrado…"); margens ficam com cada tela */
+.vazio { color: var(--muted); font-size: 12px; }

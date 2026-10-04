@@ -188,12 +188,7 @@ function abrirEpisodio(ep) {
 </template>
 
 <style scoped>
-.section-kicker {
-  color: var(--muted);
-font-size: 12px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
+.section-kicker { margin-bottom: 0; font-size: 12px; } /* base global em _secao-titulo.scss */
 .barra-btn {
   width: 42px;
   height: 42px;

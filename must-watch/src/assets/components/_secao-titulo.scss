@@ -7,3 +7,13 @@
   text-align: center;
   margin: 4px 0 16px;
 }
+
+/* rótulo pequeno acima de um título de seção ("COMUNIDADE", "SOBRE O TÍTULO"…);
+   as telas só ajustam tamanho/margem quando precisam */
+.section-kicker {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}

@@ -331,13 +331,7 @@ defineExpose({
 </template>
 
 <style scoped>
-.section-kicker {
-margin-bottom: 16px;
-  color: var(--muted);
-font-size: 12px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
+.section-kicker { margin-bottom: 16px; font-size: 12px; } /* base global em _secao-titulo.scss */
 .avaliacoes-painel {
   /* ocupa a largura da página em que estiver (alinha com as outras seções) */
   width: 100%;
