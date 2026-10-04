@@ -908,7 +908,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
     <div v-if="erro && !midia" class="estado detalhe-erro">
       <h2>Não deu para carregar</h2>
       <p>Volte e tente abrir o título novamente.</p>
-      <button class="btn btn-contorno-claro" @click="voltar">Voltar</button>
+      <button class="btn secondary radius-md medium" @click="voltar">Voltar</button>
     </div>
 
     <template v-else-if="midia">
@@ -1266,7 +1266,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
             </section>
 
             <div class="acoes-secundarias">
-              <a class="btn btn-ouro" :href="linkImdb" target="_blank" rel="noopener">Ver no IMDb</a>
+              <a class="btn primary radius-md medium" :href="linkImdb" target="_blank" rel="noopener">Ver no IMDb</a>
               <button
                 v-if="podeTrocar"
                 class="btn btn-trocar has-icon"
@@ -1425,7 +1425,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
               </p>
 
               <div v-if="!buscandoElenco && abaElenco === 'demais' && restanteSecundario" class="elenco-mais-wrap">
-                <button class="btn btn-contorno-claro" type="button" @click="qtdSecundario += 20">
+                <button class="btn secondary radius-md medium" type="button" @click="qtdSecundario += 20">
                   Carregar mais ({{ Math.min(20, restanteSecundario) }})
                 </button>
               </div>
@@ -1458,7 +1458,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
             <p v-else class="vazio">Classificação indicativa não disponível.</p>
             <a
               v-if="midia.imdb"
-              class="btn btn-contorno-claro guia-link"
+              class="btn secondary radius-md medium guia-link"
               :href="`https://www.imdb.com/title/${midia.imdb}/parentalguide`"
               target="_blank"
               rel="noopener"
@@ -1483,7 +1483,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
             <div v-if="minhasAvaliacoesPublicas.length" class="avaliacoes-bloco">
               <div class="avaliacoes-bloco-titulo">
                 <div class="section-kicker">Sua avaliação</div>
-                <button class="btn btn-contorno-claro btn-avaliacao-editar" type="button" @click="abrirAvaliacao()">Editar</button>
+                <button class="btn secondary radius-md small btn-avaliacao-editar" type="button" @click="abrirAvaliacao()">Editar</button>
               </div>
               <article v-for="item in minhasAvaliacoesPublicas" :key="`minha-${item.id}`" class="avaliacao-comunidade minha">
                 <div class="avaliacao-comunidade-cabecalho">
@@ -1504,7 +1504,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                     <strong>Esta avaliação contém spoilers</strong>
                     <span>O conteúdo foi ocultado para não estragar a experiência.</span>
                   </div>
-                  <button type="button" class="btn btn-contorno-claro avaliacao-spoiler-mostrar" @click="revelarSpoiler(item.id)">
+                  <button type="button" class="btn secondary radius-md small avaliacao-spoiler-mostrar" @click="revelarSpoiler(item.id)">
                     Mostrar avaliação
                   </button>
                 </div>
@@ -1538,7 +1538,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                     <span v-if="item.oculto" class="avaliacao-oculto-badge">Oculto pela moderação</span>
                     <button
                       type="button"
-                      class="btn btn-contorno-claro avaliacao-moderar"
+                      class="btn secondary radius-md small avaliacao-moderar"
                       :disabled="estaModerando(item.id)"
                       @click="moderarAvaliacao(item)"
                     >
@@ -1552,7 +1552,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                       <strong>Esta avaliação contém spoilers</strong>
                       <span>O conteúdo foi ocultado para não estragar a experiência.</span>
                     </div>
-                    <button type="button" class="btn btn-contorno-claro avaliacao-spoiler-mostrar" @click="revelarSpoiler(item.id)">
+                    <button type="button" class="btn secondary radius-md small avaliacao-spoiler-mostrar" @click="revelarSpoiler(item.id)">
                       Mostrar avaliação
                     </button>
                   </div>
@@ -1880,22 +1880,8 @@ h1 {
 /* Botões específicos desta tela.
    Mantém as classes legadas usadas pelo template enquanto o sistema
    global de botões é migrado gradualmente. */
-.btn-ouro {
-  background: var(--gold);
-  color: #231803;
-  border: 0;
-}
 
-.btn-contorno-claro {
-  background: none;
-  color: var(--cream);
-  border: 1px solid rgba(244, 237, 224, 0.26);
-}
 
-.btn-contorno-claro:hover {
-  border-color: var(--teal);
-  color: var(--teal);
-}
 
 .btn-hoje {
   background: none;
@@ -2619,8 +2605,7 @@ body.modal-aberto { overflow: hidden; }
   .onde-assistir { text-align: left; }
   .tags { justify-content: flex-start; }
   .acoes-secundarias { justify-content: flex-start; }
-  .acoes-secundarias .btn-ouro { text-align: center; }
-  .episodios-cabecalho { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .acoes-secundarias   .episodios-cabecalho { align-items: flex-start; flex-direction: column; gap: 10px; }
   .episodios-cabecalho-acoes { justify-content: flex-start; width: 100%; }
   .episodio-item { grid-template-columns: 1fr; gap: 0; }
   .episodio-capa { min-height: 170px; }
