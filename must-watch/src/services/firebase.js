@@ -109,4 +109,9 @@ export {
   resolverPedidoRemocaoFirebase,
 } from './firebase/remocoes.js'
 
-export { listarDubladoresParaDescricaoFirebase, salvarBiografiasEmLoteFirebase } from './firebase/pessoas.js'
+export {
+  listarDubladoresParaDescricaoFirebase,
+  salvarBiografiasEmLoteFirebase,
+  gerarIndiceBuscaDubladoresFirebase,
+  carregarIndiceBuscaDubladoresFirebase,
+} from './firebase/pessoas.js'

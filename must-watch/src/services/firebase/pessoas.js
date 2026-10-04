@@ -377,3 +377,29 @@ export async function salvarBiografiasEmLoteFirebase(itens = []) {
   return gravados
 }
 
+/*
+ * Índice de busca de dubladores (indices/dubladoresBusca): um documento só, que todos
+ * leem (1 leitura) em vez da coleção inteira. Gerado pelo admin a partir da lista completa.
+ *   pessoas: { id: [nome, foto|null, nº de títulos, estúdio principal|null] }
+ */
+export async function gerarIndiceBuscaDubladoresFirebase(lista) {
+  if (!firebaseConfigurado || !lista?.length) return 0
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return 0
+  const { doc, setDoc } = contexto.firestore
+  const pessoas = {}
+  for (const d of lista) pessoas[d.id] = [d.nome, d.foto || null, d.obras || 0, d.estudios?.[0] || null]
+  await setDoc(doc(contexto.db, 'indices', 'dubladoresBusca'), { pessoas, atualizadoEm: Date.now() })
+  return lista.length
+}
+
+export async function carregarIndiceBuscaDubladoresFirebase() {
+  if (!firebaseConfigurado) return []
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return []
+  const { doc, getDoc } = contexto.firestore
+  const snap = await getDoc(doc(contexto.db, 'indices', 'dubladoresBusca'))
+  const pessoas = snap.exists() ? snap.data()?.pessoas || {} : {}
+  return Object.entries(pessoas).map(([id, [nome, foto, obras, estudio]]) => ({ id, nome, foto, obras, estudio }))
+}
+

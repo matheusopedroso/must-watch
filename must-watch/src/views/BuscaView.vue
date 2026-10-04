@@ -1,4 +1,6 @@
 <script setup>
+import { useBuscaDubladoresStore } from '@/stores/buscaDubladores'
+import { usePessoasStore } from '@/stores/pessoas'
 import { ref, computed, onMounted, onActivated, onBeforeUnmount } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useDebounceFn } from '@vueuse/core'
@@ -19,6 +21,7 @@ import { buscarPessoasLocaisFirebase } from '@/services/firebase'
 import { plural } from '@/utils/midia'
 
 const router = useRouter()
+const pessoasStore = usePessoasStore()
 
 const FILTROS = [
   { id: 'todos', rotulo: 'Tudo' },
@@ -26,6 +29,7 @@ const FILTROS = [
   { id: 'serie', rotulo: 'Séries' },
   { id: 'diretor', rotulo: 'Diretores' },
   { id: 'ator', rotulo: 'Atores' },
+  { id: 'dublador', rotulo: 'Dubladores' },
   { id: 'termo', rotulo: 'Termos' },
 ]
 
@@ -44,6 +48,8 @@ const carregandoMais = ref(false)
 const diretores = ref([])
 
 const atores = ref([])
+const dubladores = ref([]) // dubladores brasileiros (índice do app, sem consulta extra por busca)
+const buscaDubladores = useBuscaDubladoresStore()
 
 const termos = ref([])
 const termoSelecionado = ref(null)
@@ -68,16 +74,18 @@ const emAltaVisiveis = computed(() => filtrarMidias(emAltaLista.value).slice(0, 
 const mostrarFilmes = computed(() => filtro.value === 'todos' || filtro.value === 'filme')
 const mostrarSeries = computed(() => filtro.value === 'todos' || filtro.value === 'serie')
 const mostrarAtores = computed(() => filtro.value === 'todos' || filtro.value === 'ator')
+const mostrarDubladores = computed(() => filtro.value === 'todos' || filtro.value === 'dublador')
 const mostrarDiretores = computed(() => filtro.value === 'todos' || filtro.value === 'diretor')
 const mostrarTermos = computed(() => filtro.value === 'todos' || filtro.value === 'termo')
 const mostraMaisMidias = computed(() => filtro.value === 'todos' || filtro.value === 'filme' || filtro.value === 'serie')
 
 const subtitulo = computed(() => {
   if (estado.value === 'buscando') return 'buscando…'
-  if (estado.value !== 'pronto') return 'filmes, séries, atores, diretores ou termos'
+  if (estado.value !== 'pronto') return 'filmes, séries, dubladores, atores, diretores ou termos'
   const partes = []
   if (filmesVisiveis.value.length) partes.push(plural(filmesVisiveis.value.length, 'filme', 'filmes'))
   if (seriesVisiveis.value.length) partes.push(plural(seriesVisiveis.value.length, 'série', 'séries'))
+  if (dubladores.value.length) partes.push(plural(dubladores.value.length, 'dublador', 'dubladores'))
   if (atores.value.length) partes.push(plural(atores.value.length, 'ator', 'atores'))
   if (diretores.value.length) partes.push(plural(diretores.value.length, 'diretor', 'diretores'))
   if (termos.value.length) partes.push(plural(termos.value.length, 'termo', 'termos'))
@@ -88,6 +96,7 @@ const tipoSelecionadoSemResultado = computed(() => {
   if (filtro.value === 'filme') return !filmesVisiveis.value.length
   if (filtro.value === 'serie') return !seriesVisiveis.value.length
   if (filtro.value === 'ator') return !atores.value.length
+  if (filtro.value === 'dublador') return !dubladores.value.length
   if (filtro.value === 'diretor') return !diretores.value.length
   if (filtro.value === 'termo') return !termos.value.length
   return false
@@ -102,6 +111,7 @@ const nadaEncontrado = computed(
       !series.value.length &&
       !diretores.value.length &&
       !atores.value.length &&
+      !dubladores.value.length &&
       !termos.value.length
     )),
 )
@@ -131,12 +141,13 @@ async function executar(q) {
   controladorBusca = controlador
   estado.value = 'buscando'
   try {
-    const [res, dirs, atoresEncontrados, atoresLocais, keywordsEncontradas] = await Promise.all([
+    const [res, dirs, atoresEncontrados, atoresLocais, keywordsEncontradas, dubladoresEncontrados] = await Promise.all([
       buscar(q, 1, { signal: controlador.signal }),
       buscarDiretores(q, { signal: controlador.signal }),
       buscarAtores(q, { signal: controlador.signal }),
       buscarPessoasLocaisFirebase(q, 8),
       buscarPalavrasChave(q, { signal: controlador.signal }),
+      buscaDubladores.buscar(q).catch(() => []),
     ])
     if (meu !== token) return
 
@@ -149,6 +160,7 @@ async function executar(q) {
 
     diretores.value = dirs
     atores.value = [...atoresEncontrados, ...atoresLocais]
+    dubladores.value = dubladoresEncontrados
     termos.value = [
       ...buscarGeneros(q),
       ...keywordsEncontradas.map((k) => ({ ...k, tipo: 'keyword' })),
@@ -198,6 +210,7 @@ function limpar() {
   series.value = []
   diretores.value = []
   atores.value = []
+  dubladores.value = []
   termos.value = []
   termoSelecionado.value = null
   campo.value?.focus()
@@ -356,6 +369,29 @@ onBeforeUnmount(() => {
     <section v-if="mostrarSeries && seriesVisiveis.length" class="resultado-grupo">
       <p class="secao">Séries</p>
       <GradeMidias :midias="seriesVisiveis" />
+    </section>
+
+    <!-- dubladores brasileiros: abre a página com todos os trabalhos de dublagem -->
+    <section v-if="mostrarDubladores && dubladores.length" class="entidades">
+      <p class="secao">Dubladores</p>
+      <div class="entidades-lista">
+        <button
+          v-for="d in dubladores"
+          :key="`dub-${d.id}`"
+          class="entidade"
+          type="button"
+          @click="router.push({ name: 'ator', params: { id: d.id }, query: { aba: 'dublados' } })"
+        >
+          <span class="entidade-foto">
+            <img v-if="pessoasStore.fotoFinal(d.id, d.foto)" :src="imagem(pessoasStore.fotoFinal(d.id, d.foto), 'p')" alt="" />
+            <span v-else>🎙️</span>
+          </span>
+          <span class="entidade-texto">
+            <strong>{{ d.nome }}</strong>
+            <small>{{ [plural(d.obras || 0, 'título dublado', 'títulos dublados'), d.estudio].filter(Boolean).join(' · ') }}</small>
+          </span>
+        </button>
+      </div>
     </section>
 
     <section v-if="mostrarAtores && atores.length" class="entidades">
