@@ -499,7 +499,7 @@ export function lerFichaDublagem(texto) {
   let gravacao = ''
   for (const { chave, valor } of camposDoInfobox(wiki)) {
     const c = sem(chave)
-    const v = limparMarcacao(valor).replace(/\s*\n\s*/g, ' / ').trim()
+    const v = limparMarcacao(String(valor).replace(/<(br|hr)\s*\/?>/gi, ' / ')).replace(/\s*\n\s*/g, ' / ').replace(/(\s*\/\s*)+/g, ' / ').replace(/^\s*\/\s*|\s*\/\s*$/g, '').trim()
     if (!v || semValor(v)) continue
     if (/^data de gravacao/.test(c)) { gravacao = valor; continue }
     if (/^(midia|exibicao)/.test(c)) { midia = midia || v; continue }

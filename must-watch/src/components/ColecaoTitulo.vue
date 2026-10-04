@@ -3,7 +3,9 @@
  * Coleção do filme (franquia): todos os filmes dela em ordem de lançamento, com o
  * filme atual marcado. Só busca quando a seção chega perto da tela (1 consulta, em cache).
  */
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { imagem } from '@/services/tmdb'
+import { useUiStore } from '@/stores/ui'
 import { useIntersectionObserver } from '@vueuse/core'
 import { filmesDaColecao } from '@/services/tmdb'
 import CartaoMidia from '@/components/CartaoMidia.vue'
@@ -13,6 +15,7 @@ const props = defineProps({
   midia: { type: Object, required: true }, // { chave, colecao: { id, nome } }
 })
 
+const ui = useUiStore()
 const secao = ref(null)
 const colecao = ref(null) // { nome, itens }
 const carregando = ref(false)
@@ -31,6 +34,11 @@ async function carregar() {
   }
 }
 
+// cronologia: o filme anterior e o próximo da coleção (por lançamento)
+const posicao = computed(() => colecao.value?.itens.findIndex((m) => m.chave === props.midia.chave) ?? -1)
+const anterior = computed(() => (posicao.value > 0 ? colecao.value.itens[posicao.value - 1] : null))
+const proximo = computed(() => (posicao.value >= 0 ? colecao.value.itens[posicao.value + 1] || null : null))
+
 useIntersectionObserver(secao, ([e]) => { if (e?.isIntersecting) carregar() }, { rootMargin: '400px 0px' })
 
 watch(() => props.midia?.colecao?.id, () => {
@@ -47,6 +55,21 @@ watch(() => props.midia?.colecao?.id, () => {
     <p class="sub">
       {{ colecao ? `${colecao.itens.length} filmes da coleção, em ordem de lançamento` : 'Filmes da mesma coleção' }}
     </p>
+    <!-- anterior / próximo: atalho para seguir a franquia sem procurar no trilho -->
+    <nav v-if="anterior || proximo" class="cronologia" aria-label="Cronologia da coleção">
+      <button v-if="anterior" class="passo" type="button" @click="ui.abrirDetalhes(anterior)">
+        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+        <img :src="imagem(anterior.poster, 'p')" alt="" loading="lazy" />
+        <span><small>Anterior</small><strong>{{ anterior.titulo }}</strong></span>
+      </button>
+      <span v-else></span>
+      <button v-if="proximo" class="passo proximo" type="button" @click="ui.abrirDetalhes(proximo)">
+        <span><small>Próximo</small><strong>{{ proximo.titulo }}</strong></span>
+        <img :src="imagem(proximo.poster, 'p')" alt="" loading="lazy" />
+        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+      </button>
+    </nav>
+
     <TrilhoComSetas largura="210px" largura-movel="150px" :rotulo="colecao?.nome || midia.colecao.nome">
       <template v-if="colecao">
         <div v-for="(m, i) in colecao.itens" :key="m.chave" class="parte" :class="{ atual: m.chave === midia.chave }">
@@ -67,7 +90,19 @@ watch(() => props.midia?.colecao?.id, () => {
 .sub { margin: 4px 0 14px; color: var(--muted); font-size: 12px; }
 .parte { display: grid; gap: 6px; }
 .ordem { color: var(--muted); font-family: var(--ui); font-size: 11.5px; font-weight: 600; }
-.parte.atual :deep(.poster-wrap) { border-bottom: 1px solid var(--gold); outline-offset: 2px; border-radius: 12px; }
+.parte.atual :deep(.poster-wrap) { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 12px; }
 .parte.atual .ordem { color: var(--gold); }
 .esq-cartao { aspect-ratio: 2 / 3; border-radius: 12px; }
+.cronologia { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+.passo {
+  display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 12px; border-radius: 14px; cursor: pointer;
+  border: 1px solid rgba(244, 237, 224, 0.08); background: rgba(244, 237, 224, 0.03); color: inherit; font: inherit; text-align: left;
+}
+.passo:hover, .passo:focus-visible { border-color: rgba(232, 184, 75, 0.5); outline: none; }
+.passo.proximo { justify-content: flex-end; text-align: right; }
+.passo img { width: 30px; aspect-ratio: 2 / 3; flex: 0 0 auto; border-radius: 5px; object-fit: cover; }
+.passo span { display: grid; min-width: 0; }
+.passo small { color: var(--muted); font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.passo strong { font-family: var(--ui); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.passo .seta { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 </style>

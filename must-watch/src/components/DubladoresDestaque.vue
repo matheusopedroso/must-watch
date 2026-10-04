@@ -65,6 +65,12 @@ const versoes = computed(() => versoesParaExibir(props.ficha?.versoes || [], est
 const temFicha = computed(() => versoes.value.length > 0)
 const vendoFicha = ref(false)
 const abaFicha = ref(0)
+const CAMPOS_FICHA = [
+  ['estudio', 'Estúdio'], ['ano', 'Ano'], ['direcao', 'Direção de dublagem'], ['traducao', 'Tradução'], ['midia', 'Mídia'],
+]
+const camposDaVersao = (v) => CAMPOS_FICHA
+  .filter(([c]) => v[c])
+  .map(([c, rotulo]) => ({ rotulo, partes: String(v[c]).split(/\s+\/\s+/).filter(Boolean) }))
 function verFicha() {
   abaFicha.value = 0
   vendoFicha.value = true
@@ -209,12 +215,12 @@ function abrir(d) {
         @click="abaFicha = i"
       >{{ v.rotulo }}</button>
     </div>
-    <dl v-if="versoes[abaFicha]" class="ficha-dublagem">
-      <div v-if="versoes[abaFicha].estudio"><dt>Estúdio</dt><dd>{{ versoes[abaFicha].estudio }}</dd></div>
-      <div v-if="versoes[abaFicha].ano"><dt>Ano</dt><dd>{{ versoes[abaFicha].ano }}</dd></div>
-      <div v-if="versoes[abaFicha].direcao"><dt>Direção de dublagem</dt><dd>{{ versoes[abaFicha].direcao }}</dd></div>
-      <div v-if="versoes[abaFicha].traducao"><dt>Tradução</dt><dd>{{ versoes[abaFicha].traducao }}</dd></div>
-      <div v-if="versoes[abaFicha].midia"><dt>Mídia</dt><dd>{{ versoes[abaFicha].midia }}</dd></div>
+    <!-- um campo por linha; nomes separados por "/" viram uma linha cada -->
+    <dl v-if="versoes[abaFicha]" class="ficha-lista">
+      <div v-for="campo in camposDaVersao(versoes[abaFicha])" :key="campo.rotulo" class="ficha-linha">
+        <dt>{{ campo.rotulo }}</dt>
+        <dd><span v-for="(parte, i) in campo.partes" :key="i">{{ parte }}</span></dd>
+      </div>
     </dl>
     <div class="modal-acoes">
       <button v-if="ehAdmin" class="btn muted radius-md medium" type="button" @click="abrirFicha">Editar</button>
@@ -334,4 +340,13 @@ function abrir(d) {
 .remover-versao:hover { color: #d98a78 !important; border-color: rgba(217, 138, 120, 0.6) !important; }
 .puxar-wiki { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin: -4px 0 14px; }
 .puxar-wiki small { color: var(--muted); font-size: 11.5px; text-align: center; }
+.ficha-lista {
+  display: grid; gap: 0; margin: 0; border-radius: 14px; overflow: hidden;
+  background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
+}
+.ficha-linha { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 4px 16px; padding: 12px 16px; }
+.ficha-linha + .ficha-linha { border-top: 1px solid rgba(244, 237, 224, 0.06); }
+.ficha-linha dt { color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 2px; }
+.ficha-linha dd { margin: 0; display: grid; gap: 3px; color: var(--cream); font-size: 13.5px; line-height: 1.45; }
+@media (max-width: 560px) { .ficha-linha { grid-template-columns: minmax(0, 1fr); } }
 </style>
