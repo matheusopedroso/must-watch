@@ -565,6 +565,7 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
     ? classificacaoSerie(d.content_ratings)
     : classificacaoFilme(d.release_dates)
   m.provedores = provedoresBR(d['watch/providers'])
+  m.ficha = fichaTecnica(d, ehSerie)
   const castSerie = ehSerie
     ? (d.aggregate_credits?.cast || d.credits?.cast || [])
     : (d.credits?.cast || [])
@@ -661,6 +662,62 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
 }
 
 /* Classificação indicativa: Brasil primeiro, Estados Unidos como reserva */
+/*
+ * Ficha técnica (tudo dos detalhes já buscados, sem consulta extra).
+ * Lista de { rotulo, valor } só com o que existe, na ordem de exibição.
+ */
+const nomesRegiao = typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames(['pt-BR'], { type: 'region' }) : null
+const nomesIdioma = typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames(['pt-BR'], { type: 'language' }) : null
+const pais = (iso) => { try { return nomesRegiao?.of(iso) || iso } catch { return iso } }
+const idioma = (iso) => {
+  try {
+    const nome = nomesIdioma?.of(iso) || iso
+    return nome.charAt(0).toUpperCase() + nome.slice(1)
+  } catch { return iso }
+}
+const dataBr = (iso) => (iso ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }) : null)
+const dinheiro = (v) => (v > 0 ? `US$ ${v >= 1e6 ? `${(v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} milhões` : v.toLocaleString('pt-BR')}` : null)
+const STATUS_SERIE = {
+  'Returning Series': 'Renovada / em exibição', Ended: 'Encerrada', Canceled: 'Cancelada',
+  'In Production': 'Em produção', Planned: 'Planejada', Pilot: 'Piloto',
+}
+const TIPO_SERIE = { Miniseries: 'Minissérie', Documentary: 'Documentário', Reality: 'Reality show', 'Talk Show': 'Talk show', News: 'Jornalístico', Scripted: null, Video: null }
+
+function estreiaNoBrasil(releaseDates) {
+  const br = (releaseDates?.results || []).find((r) => r.iso_3166_1 === 'BR')
+  const datas = (br?.release_dates || [])
+    .filter((x) => [2, 3, 4].includes(x.type) && x.release_date) // cinema (limitado/amplo) ou digital
+    .sort((a, b) => a.release_date.localeCompare(b.release_date))
+  return datas[0]?.release_date || null
+}
+
+function fichaTecnica(d, ehSerie) {
+  const itens = []
+  const add = (rotulo, valor) => { if (valor) itens.push({ rotulo, valor }) }
+  const juntar = (lista, max = 4) => (lista?.length ? lista.slice(0, max).join(', ') : null)
+  if (ehSerie) {
+    add('Emissora', juntar((d.networks || []).map((n) => n.name), 3))
+    add('Criação', juntar((d.created_by || []).map((p) => p.name), 3))
+    add('Situação', STATUS_SERIE[d.status] || null)
+    add('Formato', TIPO_SERIE[d.type] || null)
+    add('Estreia', dataBr(d.first_air_date))
+    if (d.status === 'Ended' || d.status === 'Canceled') add('Último episódio', dataBr(d.last_air_date))
+    add('País de origem', juntar((d.origin_country || []).map(pais), 3))
+  } else {
+    const br = estreiaNoBrasil(d.release_dates)
+    add('Estreia no Brasil', dataBr(br))
+    if (!br || br.slice(0, 10) !== d.release_date) add('Estreia mundial', dataBr(d.release_date))
+    add('País de origem', juntar((d.production_countries || []).map((c) => pais(c.iso_3166_1)), 3))
+  }
+  add('Idioma original', d.original_language ? idioma(d.original_language) : null)
+  add('Produção', juntar((d.production_companies || []).map((c) => c.name), 4))
+  if (!ehSerie) {
+    add('Orçamento', dinheiro(d.budget))
+    add('Bilheteria', dinheiro(d.revenue))
+  }
+  return itens
+}
+
 function classificacaoFilme(releaseDates) {
   const resultados = releaseDates?.results || []
   for (const pais of ['BR', 'US']) {

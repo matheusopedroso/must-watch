@@ -901,6 +901,14 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                     </div>
                   </div>
                 </div>
+
+                <!-- ficha técnica: dados dos detalhes do TMDB (sem consulta extra) -->
+                <dl v-if="midia.ficha?.length" class="ficha">
+                  <div v-for="item in midia.ficha" :key="item.rotulo" class="ficha-item">
+                    <dt>{{ item.rotulo }}</dt>
+                    <dd>{{ item.valor }}</dd>
+                  </div>
+                </dl>
               </div>
 
               <OndeAssistir :provedores="midia.provedores" :titulo="midia.titulo" />
@@ -1655,6 +1663,15 @@ h1 {
 .elenco-secao { margin-top: 6px; }
 .elenco-cabecalho { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin-bottom: 16px; }
 .elenco-cabecalho > div:first-child { margin-right: auto; }
+/* ficha técnica: pares rótulo/valor em duas colunas (uma no celular) */
+.ficha {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 22px 0 0;
+  padding-top: 18px; border-top: 1px solid rgba(244, 237, 224, 0.08);
+}
+.ficha-item { min-width: 0; }
+.ficha dt { color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.ficha dd { margin: 3px 0 0; color: var(--cream); font-size: 13.5px; line-height: 1.45; }
+@media (max-width: 560px) { .ficha { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 .cobertura-elenco { display: block; margin-top: 2px; color: var(--teal); font-family: var(--ui); font-size: 11.5px; font-weight: 700; }
 .sem-dublagem {
   display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
