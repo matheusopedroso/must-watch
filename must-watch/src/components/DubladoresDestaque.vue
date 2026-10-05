@@ -177,7 +177,7 @@ function abrir(d) {
     </div>
 
 
-    <TrilhoComSetas largura="140px" largura-movel="112px" espaco="12px" espaco-movel="10px" rotulo="Dubladores desta obra">
+    <TrilhoComSetas largura="140px" largura-movel="92px" espaco="12px" espaco-movel="8px" rotulo="Dubladores desta obra">
       <div v-for="g in visiveis" :key="g.ator.id" class="voz">
         <!-- rostos: um por dublador, encavalados quando há mais de um; o nome aparece ao passar o mouse -->
         <div class="rostos" :class="{ varios: g.dubladores.length > 1 }">
@@ -375,5 +375,21 @@ function abrir(d) {
 .ficha-linha dd.pilulas span {
   padding: 3px 10px; border-radius: 999px; font-size: 12.5px; line-height: 1.5;
   background: rgba(244, 237, 224, 0.06); border: 1px solid rgba(244, 237, 224, 0.1);
+}
+/* celular: cabeçalho em duas linhas (título · ações) e rostos menores, para caber mais por tela */
+@media (max-width: 560px) {
+  .cabecalho { flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .cabecalho > div { flex: 1 1 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .titulo { font-size: 16px; }
+  .acoes-cabecalho { flex: 1 1 100%; }
+  .voz { grid-template-rows: 70px auto auto auto; }
+  .rostos { height: 70px; }
+  .foto { width: 64px; height: 64px; }
+  .rostos.varios .foto { width: 50px; height: 50px; }
+  .rostos.varios .foto + .foto { margin-left: -16px; }
+  .mais { width: 24px; height: 24px; font-size: 10px; }
+  .nome { font-size: 12px; }
+  .papel { font-size: 10.5px; }
+  .estudio { font-size: 9.5px; }
 }
 </style>

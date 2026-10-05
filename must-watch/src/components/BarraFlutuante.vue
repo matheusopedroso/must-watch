@@ -1,4 +1,6 @@
 <script setup>
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+
 const props = defineProps({
   titulo: { type: String, default: '' },
   tituloFallback: { type: String, default: '' },
@@ -13,12 +15,32 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['voltar', 'compartilhar'])
+
+/*
+ * Celular: no topo da página a barra fica "recolhida" — só os botões, sobre a imagem
+ * de fundo; o fundo e o título aparecem depois de rolar um pouco (CSS em max-width 560px).
+ */
+const noTopo = ref(true)
+let agendado = false
+function medir() {
+  agendado = false
+  noTopo.value = window.scrollY < 140
+}
+const aoRolar = () => {
+  if (!agendado) { agendado = true; requestAnimationFrame(medir) }
+}
+onMounted(() => {
+  medir()
+  window.addEventListener('scroll', aoRolar, { passive: true })
+})
+onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
 </script>
 
 <template>
   <header
     class="barra-flutuante position-sticky z-index-40 d-grid align-center gap-sx"
     :data-transicao-top="props.transicaoTop"
+    :data-no-topo="noTopo"
     :style="{
       '--barra-top': props.top,
       '--barra-margem-top': props.margemTop,
@@ -167,5 +189,22 @@ const emit = defineEmits(['voltar', 'compartilhar'])
     width: 38px;
     height: 38px;
   }
+}
+
+/* celular, no topo da página: só os botões (com fundo próprio para ler sobre a imagem) */
+.barra-flutuante { transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, backdrop-filter 0.25s ease; }
+.barra-titulo { transition: opacity 0.2s ease; }
+@media (max-width: 560px) {
+  .barra-flutuante[data-no-topo='true'] {
+    background: transparent; border-color: transparent; box-shadow: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  .barra-flutuante[data-no-topo='true'] .barra-titulo { opacity: 0; }
+  .barra-flutuante[data-no-topo='true'] .barra-btn {
+    background: rgba(10, 8, 5, 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .barra-flutuante, .barra-titulo { transition: none; }
 }
 </style>

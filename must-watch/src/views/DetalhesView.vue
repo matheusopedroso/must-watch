@@ -523,6 +523,10 @@ watch(chave, () => (creditosAbertos.value = new Set()))
               </span>
             </div>
 
+          </div>
+
+          <!-- progresso e ações: fora do bloco do título para ocupar a largura toda no celular -->
+          <div class="hero-extra">
             <!-- progresso na série + próximo episódio -->
             <div v-if="midia.tipo === 'serie' && midia.completo" class="serie-progresso">
               <div class="serie-progresso-topo">
@@ -556,6 +560,15 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 
             <!-- ações discretas: ícone redondo + rótulo -->
             <div class="hero-actions">
+              <!-- celular: o pôster some, então lista e "quero ver" vêm para cá (mesmo componente do pôster) -->
+              <div class="acao-celular">
+                <BotaoLista :midia="midia" grande />
+                <span>Lista</span>
+              </div>
+              <div class="acao-celular">
+                <BotaoQueroVer :midia="midia" grande />
+                <span>Quero ver</span>
+              </div>
               <AcaoIcone
                 rotulo="Assistido"
                 :ativa="Boolean(visto)"
@@ -684,6 +697,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 
             <SecaoTemporadas
               v-if="midia.tipo === 'serie'"
+              :serie="midia"
               :serie-id="midia.id"
               :poster-serie="midia.poster || ''"
               :temporadas="temporadas"
@@ -906,8 +920,26 @@ watch(chave, () => (creditosAbertos.value = new Set()))
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   align-items: end;
-  gap: 34px;
+  column-gap: 34px;
+  row-gap: 0;
 }
+.acao-celular { display: none; }
+@media (max-width: 560px) {
+  .acao-celular {
+    display: grid; justify-items: center; gap: 6px; width: 76px;
+    color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 600; text-align: center;
+  }
+  /* mesmo círculo das outras ações (AcaoIcone): 40px, claro translúcido; ligado = verde-água */
+  .acao-celular :deep(.botao-redondo) {
+    width: 40px; height: 40px; border: 0; box-shadow: none; backdrop-filter: none;
+    background: rgba(244, 237, 224, 0.1); color: var(--cream);
+  }
+  .acao-celular :deep(.botao-redondo:hover) { background: rgba(244, 237, 224, 0.18); }
+  .acao-celular :deep(.botao-redondo.on) { background: var(--teal); color: #08201d; }
+  .acao-celular :deep(.botao-redondo svg) { width: 20px; height: 20px; }
+}
+/* progresso + ações: no desktop ficam na coluna do título, logo abaixo dele */
+.hero-extra { grid-column: 2; max-width: 720px; }
 .poster-wrap {
   position: relative;
 }
@@ -1257,6 +1289,7 @@ body.modal-aberto { overflow: hidden; }
 @media (max-width: 760px) {
   .hero { min-height: auto; padding: 98px 16px 34px; }
   .hero-inner { grid-template-columns: 1fr; gap: 20px; align-items: center; }
+  .hero-extra { grid-column: 1; }
   .poster-wrap { width: min(190px, 54vw); margin: 0 auto; }
   .poster { width: 100%; }
   .hero-info { text-align: left; }
@@ -1279,6 +1312,45 @@ body.modal-aberto { overflow: hidden; }
   .hero { padding-top: 86px; }
   .conteudo { width: min(100% - 24px, 1040px); }
   .abas { top: 72px; }
+}
+
+/*
+ * Celular (estilo Plex): topo compacto para o conteúdo aparecer na primeira dobra.
+ * A cena de fundo fica nítida no alto; pôster pequeno à esquerda e título, informações,
+ * notas e ações ao lado — em vez do pôster grande centralizado empurrando tudo para baixo.
+ */
+@media (max-width: 560px) {
+  .hero { padding: 76px 14px 22px; }
+  /* a cena aparece no tamanho natural (16:9, largura da tela) no alto: "cover" num topo
+     alto ampliava a imagem 2× e ela ficava borrada. Abaixo dela, o degradê vira o fundo. */
+  .hero-backdrop {
+    opacity: 1; filter: none; transform: none;
+    background-size: 100% auto; background-position: center top; background-repeat: no-repeat;
+  }
+  .hero-overlay {
+    background: linear-gradient(180deg, rgba(20, 16, 10, 0.15) 0%, rgba(20, 16, 10, 0.35) 30vw, var(--ink) 56vw);
+  }
+  /* informações centralizadas sobre a cena */
+  .hero-info { text-align: center; }
+  .hero-meta, .notas-linha { justify-content: center; }
+  .serie-progresso { margin-left: auto; margin-right: auto; }
+  /* sem pôster: o nome do título e a cena de fundo já identificam a obra */
+  .hero-inner { grid-template-columns: minmax(0, 1fr); }
+  .poster-wrap { display: none; }
+  .hero { padding-top: max(96px, 34vw); } /* título sobre a parte de baixo da cena */
+  .tipo-label { padding: 3px 7px; font-size: 9px; }
+  h1 { font-size: clamp(1.45rem, 7vw, 1.9rem); margin: 8px 0 4px; }
+  .original { margin-bottom: 8px; font-size: 11px; }
+  .hero-meta { gap: 4px 8px; font-size: 10px; }
+  .notas-linha { gap: 4px 12px; margin-top: 8px; }
+  .nota-item { font-size: 12.5px; }
+  .logo-nota { width: 26px; height: 13px; }
+  .hero-inner { row-gap: 0; }
+  /* progresso e ações ocupam a largura toda, abaixo do bloco pôster + título */
+  .hero-extra { grid-column: 1 / -1; }
+  /* 5 ações numa linha (lista, quero ver, assistido, avaliar, IMDb) */
+  .hero-actions { gap: 4px; margin-top: 14px; justify-content: space-between; flex-wrap: nowrap; }
+  .hero-actions :deep(.acao), .acao-celular { width: 62px; }
 }
 
 /* ── progresso na série ── */

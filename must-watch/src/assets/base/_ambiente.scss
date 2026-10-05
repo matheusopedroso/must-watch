@@ -37,8 +37,12 @@
 /* Banner das páginas (título, episódio, pessoa, estúdio): o fundo sobe até o topo
    da tela, atrás do menu flutuante, em vez de começar abaixo dele.
    O ::before devolve o espaço do menu, então o conteúdo fica onde estava. */
+/* "top" + "margin-bottom" (e não margin-top negativa): a margem negativa colapsava com a
+   da BarraFlutuante logo acima (-72px) e o banner parava 72px abaixo do topo da tela */
 .hero-topo {
-  margin-top: calc(-1 * var(--topo-pagina));
+  position: relative;
+  top: calc(-1 * var(--topo-pagina));
+  margin-bottom: calc(-1 * var(--topo-pagina));
 }
 .hero-topo::before {
   content: '';

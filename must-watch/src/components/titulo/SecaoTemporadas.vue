@@ -1,14 +1,47 @@
 <script setup>
 /* Temporadas da série em cartões; cada um abre a página da temporada (episódios e elenco). */
+import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { imagem } from '@/services/tmdb'
+import { episodiosDaTemporada, imagem } from '@/services/tmdb'
+import { useHistoricoStore } from '@/stores/historico'
+import { useUiStore } from '@/stores/ui'
 
-defineProps({
+const props = defineProps({
+  serie: { type: Object, required: true },               // a série (para gravar no histórico)
   serieId: { type: [Number, String], required: true },
   posterSerie: { type: String, default: '' },
   temporadas: { type: Array, default: () => [] },       // [{ numero, nome, poster, episodios }]
   progresso: { type: Map, default: () => new Map() },   // numero -> { vistos, lancados, completa }
 })
+
+const historico = useHistoricoStore()
+const ui = useUiStore()
+
+/*
+ * Marcar/desmarcar a temporada inteira direto do cartão, sem abrir a página dela.
+ * Busca os episódios (1 consulta ao TMDB, em cache) e marca só os já lançados.
+ */
+const marcando = ref(null) // número da temporada em andamento
+async function alternarTemporada(t) {
+  if (marcando.value) return
+  if (!(await ui.exigirLogin('visto', () => alternarTemporada(t)))) return
+  marcando.value = t.numero
+  try {
+    const hoje = new Date().toISOString().slice(0, 10)
+    const lancados = (await episodiosDaTemporada(Number(props.serieId), t.numero)).filter((e) => !e.data || e.data <= hoje)
+    if (!lancados.length) {
+      ui.avisar('Esta temporada ainda não tem episódios lançados')
+      return
+    }
+    const completa = Boolean(props.progresso.get(t.numero)?.completa)
+    await historico.alternarTemporada(props.serie.chave, t.numero, lancados, props.serie, completa)
+    ui.avisar(completa ? `${t.nome || `Temporada ${t.numero}`} desmarcada` : `${t.nome || `Temporada ${t.numero}`} marcada como vista ✓`)
+  } catch {
+    ui.avisar('Não foi possível marcar agora')
+  } finally {
+    marcando.value = null
+  }
+}
 </script>
 
 <template>
@@ -23,6 +56,18 @@ defineProps({
       >
         <span class="temporada-capa">
           <img v-if="t.poster || posterSerie" :src="imagem(t.poster || posterSerie, 'm')" :alt="t.nome" loading="lazy" />
+          <button
+            v-if="progresso.get(t.numero)?.lancados !== 0"
+            class="temporada-marcar"
+            :class="{ ativa: progresso.get(t.numero)?.completa, girando: marcando === t.numero }"
+            type="button"
+            :disabled="marcando === t.numero"
+            :title="progresso.get(t.numero)?.completa ? 'Desmarcar temporada' : 'Marcar a temporada inteira como vista'"
+            :aria-label="progresso.get(t.numero)?.completa ? 'Desmarcar temporada' : 'Marcar temporada como vista'"
+            @click.prevent.stop="alternarTemporada(t)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4L18 8.5" /></svg>
+          </button>
           <span v-if="progresso.get(t.numero)?.vistos" class="temporada-progresso" :class="{ completa: progresso.get(t.numero).completa }">
             {{ progresso.get(t.numero).completa ? '✓ Vista' : `${progresso.get(t.numero).vistos}/${progresso.get(t.numero).lancados}` }}
           </span>
@@ -58,4 +103,13 @@ defineProps({
 .temporada-sub { color: var(--muted); font-family: var(--ui); font-size: 11.5px; font-weight: 600; }
 @media (max-width: 560px) { .temporadas-grade { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
 }
+.temporada-marcar {
+  position: absolute; top: 8px; right: 8px; z-index: 1; width: 32px; height: 32px; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid rgba(244, 237, 224, 0.25); background: rgba(10, 8, 5, 0.72); color: var(--cream);
+  cursor: pointer; backdrop-filter: blur(4px); transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+.temporada-marcar:hover:not(:disabled) { transform: scale(1.06); border-color: var(--teal); }
+.temporada-marcar.ativa { background: var(--teal); border-color: var(--teal); color: #08201d; }
+.temporada-marcar.girando { opacity: 0.6; cursor: default; }
+.temporada-marcar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 </style>
