@@ -23,4 +23,7 @@ export const CORRECOES_DE_NOMES = {
   // Tatiane Keplmair
   'Tatiane Kelpmair': 'Tatiane Keplmair',
   'Tai Keplmair': 'Tatiane Keplmair',
+
+  // Julio Cesar
+  'Júlio Cezar Barreiros': 'Julio Cesar',
 }
