@@ -655,6 +655,6 @@ async function compartilhar() {
   .modal-episodio-personagem { grid-column: 2; max-width: none; text-align: left; }
 }
 @media (max-width: 500px) {
-  .abas { top: 72px; }
+  .abas { top: calc(var(--nav-stack-offset) + 66px); } /* abaixo da barra do título no celular (8px + 54px + folga) */
 }
 </style>

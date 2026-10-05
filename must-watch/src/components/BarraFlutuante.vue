@@ -180,7 +180,9 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
 
 @media (max-width: 500px) {
   .barra-flutuante {
-    top: 8px;
+    /* logo abaixo do menu quando ele aparece; sobe para o topo quando o menu some ao rolar */
+    top: calc(var(--nav-stack-offset) + 8px);
+    transition: top 220ms ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     width: calc(100% - 16px);
     height: 54px;
   }

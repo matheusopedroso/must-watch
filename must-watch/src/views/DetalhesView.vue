@@ -1311,7 +1311,7 @@ body.modal-aberto { overflow: hidden; }
   .barra-btn { width: 38px; height: 38px; }
   .hero { padding-top: 86px; }
   .conteudo { width: min(100% - 24px, 1040px); }
-  .abas { top: 72px; }
+  .abas { top: calc(var(--nav-stack-offset) + 66px); } /* abaixo da barra do título no celular (8px + 54px + folga) */
 }
 
 /*
