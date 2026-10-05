@@ -184,10 +184,12 @@ padding: 4px 0;
 
 .abas-pessoa {
   position: relative; z-index: 1; /* fica acima do fundo do topo (evita o corte) */
-  display: flex; gap: 8px; margin: 14px 0 18px; padding: 3px 2px;
-  overflow-x: auto; scrollbar-width: none;
+  margin: 14px 0 18px; padding: 3px 2px;
+  min-width: 0;
 }
-.abas-pessoa::-webkit-scrollbar { display: none; }
+.abas-pessoa .trilho-setas {
+  width: 100%;
+}
 .aba-pessoa {
   flex: 0 0 auto; min-height: 40px; padding: 8px 16px;
   border: 1px solid rgba(244,237,224,0.1); border-radius: 999px;

@@ -16,6 +16,7 @@ import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import ModalBiografia from '@/components/ModalBiografia.vue'
 import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
+import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import AbaVozes from '@/components/pessoa/AbaVozes.vue'
 import AbaTitulosDublados from '@/components/pessoa/AbaTitulosDublados.vue'
 import AbaCreditos from '@/components/pessoa/AbaCreditos.vue'
@@ -196,26 +197,20 @@ const abasPessoa = computed(() => {
     return total ? { id, rotulo, total } : null
   }).filter(Boolean)
 
-  // Dubladores fica sempre como a segunda aba, logo após Atuação, quando houver créditos.
-  const indiceAtuacao = creditos.findIndex((aba) => aba.id === 'atuacao')
-  if (indiceAtuacao >= 0 && vozesDoAtor.value.length) {
-    creditos.splice(indiceAtuacao + 1, 0, {
-      id: 'dubladores',
-      rotulo: 'Dubladores',
-      total: vozesDoAtor.value.length,
-    })
-  } else if (vozesDoAtor.value.length) {
-    creditos.unshift({
-      id: 'dubladores',
-      rotulo: 'Dubladores',
-      total: vozesDoAtor.value.length,
-    })
-  }
-
-  creditos.push(
+  // As abas de dublagem ficam logo após Atuação: Atores dublados,
+  // Títulos dublados e, depois, Dubladores.
+  const abasDublagem = [
     atoresDublados.value.length && { id: 'dublados', rotulo: 'Atores dublados', total: atoresDublados.value.length },
     titulosDublados.value.length && { id: 'titulos', rotulo: 'Títulos dublados', total: titulosDublados.value.length },
-  )
+    vozesDoAtor.value.length && { id: 'dubladores', rotulo: 'Dubladores', total: vozesDoAtor.value.length },
+  ].filter(Boolean)
+
+  const indiceAtuacao = creditos.findIndex((aba) => aba.id === 'atuacao')
+  if (indiceAtuacao >= 0) {
+    creditos.splice(indiceAtuacao + 1, 0, ...abasDublagem)
+  } else {
+    creditos.push(...abasDublagem)
+  }
 
   return creditos.filter(Boolean)
 })
@@ -522,16 +517,23 @@ async function abrirEpisodios(obra) {
 
       <main class="conteudo">
         <nav v-if="abasPessoa.length > 1" class="abas-pessoa" role="tablist" aria-label="Seções da pessoa">
-          <button
-            v-for="a in abasPessoa"
-            :key="a.id"
-            class="aba-pessoa"
-            :class="{ ativa: abaPessoa === a.id }"
-            type="button"
-            role="tab"
-            :aria-selected="abaPessoa === a.id"
-            @click="abaPessoa = a.id"
-          >{{ a.rotulo }} <span>{{ a.total }}</span></button>
+          <TrilhoComSetas
+            largura="max-content"
+            espaco="8px"
+            espaco-movel="8px"
+            rotulo="Seções da pessoa"
+          >
+            <button
+              v-for="a in abasPessoa"
+              :key="a.id"
+              class="aba-pessoa"
+              :class="{ ativa: abaPessoa === a.id }"
+              type="button"
+              role="tab"
+              :aria-selected="abaPessoa === a.id"
+              @click="abaPessoa = a.id"
+            >{{ a.rotulo }} <span>{{ a.total }}</span></button>
+          </TrilhoComSetas>
         </nav>
 
         <!-- cada tipo de aba é um componente (components/pessoa); :key="id" recomeça a busca ao trocar de pessoa -->
