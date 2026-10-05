@@ -10,7 +10,7 @@ import { useLocalStorage } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { listarPaginasDaCategoria, urlDaPagina } from '@/services/dublagemWiki'
-import { carregarProgressoLoteFirebase, paginasJaImportadasFirebase, salvarProgressoLoteFirebase } from '@/services/firebase'
+import { carregarProgressoLoteFirebase, listarProblemasDublagemFirebase, paginasJaImportadasFirebase, salvarProgressoLoteFirebase } from '@/services/firebase'
 import { importarPaginaDaWiki } from '@/services/importacaoEmLote'
 import { useUiStore } from '@/stores/ui'
 import { idAuditoriaPagina, registrarProblemaDublagem, resolverProblemaDublagem } from '@/services/auditoriaDublagens'
@@ -264,6 +264,42 @@ async function retomarDoBanco() {
 }
 onMounted(retomarDoBanco)
 
+/*
+ * Refazer os erros: as páginas com erro ficam na Auditoria (todas, em qualquer
+ * navegador). Entram no começo da fila e a importação segue normalmente depois.
+ */
+const buscandoErros = ref(false)
+async function refazerErros() {
+  if (rodando.value || buscandoErros.value) return
+  buscandoErros.value = true
+  try {
+    const paginas = []
+    let depoisDe = null
+    for (let i = 0; i < 5; i++) { // até 500 erros por vez
+      const { itens, fim } = await listarProblemasDublagemFirebase('erro', { depoisDe, limite: 100 })
+      paginas.push(...itens.filter((p) => p.motivo === 'erro' && p.pagina).map((p) => p.pagina))
+      if (fim || !itens.length) break
+      depoisDe = itens[itens.length - 1].ultimaEm
+    }
+    const novas = [...new Set(paginas)].filter((p) => !estado.value.fila.includes(p))
+    if (!novas.length) {
+      atual.value = 'Nenhuma página com erro para refazer ✓'
+      return
+    }
+    // tira da memória local para não serem puladas
+    const memoria = { ...vistas.value }
+    for (const p of novas) delete memoria[p]
+    vistas.value = memoria
+    estado.value = { ...estado.value, fila: [...novas, ...estado.value.fila] }
+    atual.value = `${novas.length} ${novas.length === 1 ? 'página com erro voltou' : 'páginas com erro voltaram'} para a fila.`
+    iniciar()
+  } catch (e) {
+    atual.value = `Não foi possível buscar os erros (${e?.message || e}).`
+  } finally {
+    buscandoErros.value = false
+  }
+}
+
 /* começar a partir de um título (ex.: depois de limpar tudo, retomar de onde parou) */
 const tituloInicio = ref('')
 function comecarAPartirDe() {
@@ -304,6 +340,9 @@ onBeforeUnmount(() => { parar = true })
         </button>
         <button v-else class="btn-principal" type="button" @click="pausar">Pausar</button>
         <button class="btn-secundario" type="button" :disabled="rodando || !jaComecou" @click="recomecar">Recomeçar</button>
+        <button class="btn-secundario" type="button" :disabled="rodando || buscandoErros" title="Tenta de novo as páginas que deram erro (lista da Auditoria)" @click="refazerErros">
+          {{ buscandoErros ? 'Buscando…' : 'Refazer os erros' }}
+        </button>
       </div>
       <p class="memoria">
         {{ Object.keys(vistas).length }} páginas recentes lembradas neste navegador (até {{ LIMITE_VISTAS }}); as já importadas são puladas pelo banco.
