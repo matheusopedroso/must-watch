@@ -48,7 +48,7 @@ const estado = useLocalStorage('mustwatch:importacao-lote', estadoInicial(), { m
  * e a posição na categoria fica salva no cursor (aqui e no Firestore).
  */
 const LIMITE_VISTAS = 1500
-const vistas = useLocalStorage('mustwatch:importacao-lote-paginas', {})
+const vistas = useLocalStorage('mustwatch:importacao-lote-paginas', {}, { onError: () => { vistas.value = {} } })
 function lembrarVistas(novas) {
   const todas = Object.entries({ ...vistas.value, ...novas })
   vistas.value = Object.fromEntries(todas.length > LIMITE_VISTAS
@@ -99,7 +99,7 @@ async function filtrarJaFeitas(titulos, pageids = {}) {
 const rodando = ref(false)
 const atual = ref('')
 // últimas páginas processadas — guardadas no navegador para aparecerem ao voltar
-const registro = useLocalStorage('mustwatch:importacao-lote-registro', [])
+const registro = useLocalStorage('mustwatch:importacao-lote-registro', [], { onError: () => { registro.value = registro.value.slice(0, 10) } })
 let parar = false
 
 const categoriaAtual = computed(() => CATEGORIAS.find((c) => c.nome === estado.value.categoria) || CATEGORIAS[0])

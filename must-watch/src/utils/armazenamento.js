@@ -26,3 +26,27 @@ export function aoFaltarEspaco(chave, valorAtual) {
     }
   }
 }
+
+/*
+ * Ao abrir o app: se os caches descartáveis (dublagem, importação em lote, TMDB)
+ * passarem de LIMITE_CACHES, são apagados — eles se refazem sozinhos. Isso garante
+ * espaço para o que importa (login do Firebase, histórico, listas).
+ */
+const CACHES_DESCARTAVEIS = [
+  'mustwatch:dublagens-cache', 'mustwatch:dublagens-cache-atualizado', 'mustwatch:dublagens-fontes',
+  'mustwatch:dublagens-fichas', 'mustwatch:dublagens-auto',
+  'mustwatch:importacao-lote-paginas', 'mustwatch:importacao-lote-registro',
+]
+const LIMITE_CACHES = 1.5 * 1024 * 1024 // caracteres (~3 MB em UTF-16)
+export function limparCachesGrandes() {
+  try {
+    const total = CACHES_DESCARTAVEIS.reduce((soma, chave) => soma + (localStorage.getItem(chave)?.length || 0), 0)
+    if (total <= LIMITE_CACHES) return 0
+    for (const chave of CACHES_DESCARTAVEIS) localStorage.removeItem(chave)
+    const tmdb = liberarEspacoCacheTmdb()
+    console.info(`[Must Watch] Caches do navegador limpos (${Math.round((total + tmdb) / 1024)} KB) para liberar espaço.`)
+    return total + tmdb
+  } catch {
+    return 0
+  }
+}

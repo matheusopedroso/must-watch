@@ -13,6 +13,10 @@ import { useContaStore } from './stores/conta'
 // Importado cedo: o aviso de "pode instalar" do navegador pode chegar antes da tela montar
 import './stores/instalacao'
 import { inicializarAutenticacao } from './services/firebase'
+import { limparCachesGrandes } from './utils/armazenamento'
+
+// antes de tudo: sem espaço no localStorage, até o login do Firebase deixa de ser salvo
+limparCachesGrandes()
 
 // O PWA precisa verificar explicitamente por novas versões.
 // Sem isso, um Service Worker antigo pode continuar entregando o build

@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { limparTemporadas } from '@/utils/temporadas'
 import { normalizarFicha } from '@/utils/fichaDublagem'
@@ -37,11 +38,38 @@ const listaDe = (valor) => {
 const DIA = 24 * 60 * 60 * 1000
 
 export const useDublagensStore = defineStore('dublagens', () => {
-  const dados = useLocalStorage('mustwatch:dublagens-cache', {})
-  const atualizados = useLocalStorage('mustwatch:dublagens-cache-atualizado', {})
-  const fontes = useLocalStorage('mustwatch:dublagens-fontes', {})
-  const fichas = useLocalStorage('mustwatch:dublagens-fichas', {}) // chave -> { direcao, traducao, midia }
-  const tentativas = useLocalStorage('mustwatch:dublagens-auto', {}) // chave -> { status, em }
+  /*
+   * Cache da dublagem no navegador: só as MAX_OBRAS obras abertas mais recentemente.
+   * Sem limite, a importação em lote enchia o localStorage (~5 MB por site) e o
+   * navegador parava de salvar até o login. Tudo aqui é descartável: vem do Firestore.
+   */
+  const MAX_OBRAS = 150
+  const MAX_TENTATIVAS = 1500
+  // estourou mesmo assim: guarda bem menos e segue (try: pode disparar antes de todos os caches existirem)
+  const semEspaco = () => () => { try { podar(30) } catch { /* sem espaço: segue só na memória */ } }
+  const opcoes = { onError: semEspaco() }
+  const dados = useLocalStorage('mustwatch:dublagens-cache', {}, opcoes)
+  const atualizados = useLocalStorage('mustwatch:dublagens-cache-atualizado', {}, opcoes)
+  const fontes = useLocalStorage('mustwatch:dublagens-fontes', {}, opcoes)
+  const fichas = useLocalStorage('mustwatch:dublagens-fichas', {}, opcoes) // chave -> { versoes }
+  const tentativas = useLocalStorage('mustwatch:dublagens-auto', {}, opcoes) // chave -> { status, em }
+
+  // mantém só as obras mais recentes (por data de atualização) em todos os caches
+  function podar(maximo = MAX_OBRAS) {
+    const ordenadas = Object.entries(atualizados.value || {}).sort((a, b) => Number(b[1]) - Number(a[1]))
+    const manter = new Set(ordenadas.slice(0, maximo).map(([chave]) => chave))
+    const filtrar = (obj) => Object.fromEntries(Object.entries(obj || {}).filter(([chave]) => manter.has(chave)))
+    if (Object.keys(dados.value || {}).length > manter.size) dados.value = filtrar(dados.value)
+    if (ordenadas.length > manter.size) atualizados.value = filtrar(atualizados.value)
+    if (Object.keys(fontes.value || {}).length > manter.size) fontes.value = filtrar(fontes.value)
+    if (Object.keys(fichas.value || {}).length > manter.size) fichas.value = filtrar(fichas.value)
+    const tents = Object.entries(tentativas.value || {})
+    if (tents.length > MAX_TENTATIVAS) {
+      tentativas.value = Object.fromEntries(tents.sort((a, b) => Number(b[1]?.em || 0) - Number(a[1]?.em || 0)).slice(0, MAX_TENTATIVAS))
+    }
+  }
+  podar() // caches antigos (de antes do limite) já começam enxutos
+  watch(() => Object.keys(atualizados.value || {}).length, (n) => { if (n > MAX_OBRAS + 20) podar() })
   const TTL = 30 * 60 * 1000
 
   async function carregar(chave, forcar = false) {
