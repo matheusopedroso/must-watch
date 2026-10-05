@@ -26,4 +26,7 @@ export const CORRECOES_DE_NOMES = {
 
   // Julio Cesar
   'Júlio Cezar Barreiros': 'Julio Cesar',
+
+  // Luís Manoel
+  'Luis Manuel': 'Luís Manuel',
 }
