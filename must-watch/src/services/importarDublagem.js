@@ -5,6 +5,7 @@
 import { buscarAtores, origemDaPessoa } from '@/services/tmdb'
 import { carregarApelidosDublagemFirebase, carregarPessoasDesativadasFirebase } from '@/services/firebase'
 import { normalizarFicha } from '@/utils/fichaDublagem'
+import { corrigirNome } from '@/utils/corrigirNome'
 import { buscarPaginasWiki, fonteDaPagina, interpretarTextoSimples, interpretarWikitexto, lerFichaDublagem, lerInfoboxObra, normalizarNome, obterWikitexto, pareceWikitexto } from '@/services/dublagemWiki'
 
 export const mesmoDublador = (a, b) =>
@@ -36,7 +37,8 @@ async function confirmarDublador(pessoaId) {
   return BRASIL.test(origem.localNascimento)
 }
 
-async function dubladorNoTmdb({ nome, estudio, estudios, temporadas, observacao }, validas) {
+async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, observacao }, validas) {
+  const nome = corrigirNome(nomeLido) // grafias erradas/apelidos → nome certo (src/dados/correcoesDeNomes.js)
   const alvo = normalizarNome(nome)
   const [achados, desativadas, aprendidos] = await Promise.all([
     buscarAtores(nome),
@@ -83,9 +85,11 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
         && normalizarNome(p.personagem).split(' / ').includes(normalizarNome(linha.original))))
       || null
     // sem ator no elenco não vale a pena buscar os dubladores no TMDB
-    const dubladores = ator
+    const lidos = ator
       ? await Promise.all(linha.dubladores.map((d) => dubladorNoTmdb(d, validas)))
-      : linha.dubladores.map((d) => ({ id: null, nome: d.nome, foto: null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: [], observacao: d.observacao || null }))
+      : linha.dubladores.map((d) => ({ id: null, nome: corrigirNome(d.nome), foto: null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: [], observacao: d.observacao || null }))
+    // duas grafias da mesma pessoa ("Tai Keplmair" e "Tatiane Kelpmair") viram uma só
+    const dubladores = lidos.filter((d, i) => lidos.findIndex((x) => mesmoDublador(x, d)) === i)
     const existentes = ator ? existentesDe(ator.id) : []
 
     const novos = dubladores.filter((d) => !existentes.some((e) => mesmoDublador(e, d)))

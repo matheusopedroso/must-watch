@@ -4,6 +4,8 @@
  *   { versoes: [{ estudio, ano, direcao, traducao, midia }] }
  * Formato antigo ({ direcao, traducao, midia } soltos) vira uma versão só.
  */
+import { corrigirNome } from '@/utils/corrigirNome'
+
 const CAMPOS = ['estudio', 'ano', 'direcao', 'traducao', 'midia']
 const LIMITES = { estudio: 120, ano: 20, direcao: 300, traducao: 300, midia: 300 }
 export const MAX_VERSOES = 6
@@ -111,7 +113,7 @@ export function pessoasFormatadas(valor) {
   return partes(valor)
     .flatMap((p) => (ehDetalhe(p) ? [p] : porVirgula(p)))
     .filter((p) => !ehDetalhe(p))
-    .map(semParenteses)
+    .map((p) => corrigirNome(semParenteses(p)))
     .filter((n) => n && !vistos.has(n.toLowerCase()) && vistos.add(n.toLowerCase()))
 }
 

@@ -131,3 +131,12 @@ test('Jurassic Park 3: <hr> separa dubladores da mesma célula', () => {
   // antes: "Márcio SeixasÉlcio Romar" (o <hr> sumia e colava os nomes)
   assert.equal(limparMarcacao('[[Márcio Seixas]]<hr>[[Élcio Romar]] <small>(Globo)</small>'), 'Márcio Seixas\nÉlcio Romar (Globo)')
 })
+
+test('Correções de nomes: grafias erradas e apelidos viram o nome certo', async () => {
+  const { corrigirNome } = await import('@/utils/corrigirNome')
+  assert.equal(corrigirNome('Leonardo "Léo" Rabelo'), 'Léo Rabelo')
+  assert.equal(corrigirNome('SYLVIA SALUSTI'), 'Sylvia Salustti') // sem diferença de maiúsculas
+  assert.equal(corrigirNome('Tai Keplmair'), 'Tatiane Keplmair')
+  assert.equal(corrigirNome('Tatiane Kelpmair'), 'Tatiane Keplmair')
+  assert.equal(corrigirNome('Fulano de Tal'), 'Fulano de Tal') // sem correção: fica como veio
+})
