@@ -891,3 +891,37 @@ export async function obrasComDublagemFirebase(chaves = []) {
   return com
 }
 
+/*
+ * Progresso da importação em lote (indices/importacaoLote), por categoria:
+ *   categorias: { 'Filmes': { continuar, ultima, terminou, totais, em } }
+ * O navegador guarda o mesmo, mas se o localStorage for apagado a importação
+ * continua daqui — sem refazer milhares de páginas.
+ */
+export async function carregarProgressoLoteFirebase(categoria) {
+  if (!firebaseConfigurado || !categoria) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { doc, getDoc } = contexto.firestore
+  const snap = await getDoc(doc(contexto.db, 'indices', 'importacaoLote'))
+  return snap.exists() ? snap.data()?.categorias?.[categoria] || null : null
+}
+
+export async function salvarProgressoLoteFirebase(categoria, progresso) {
+  if (!firebaseConfigurado || !categoria) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, setDoc } = contexto.firestore
+  await setDoc(doc(contexto.db, 'indices', 'importacaoLote'), {
+    categorias: {
+      [categoria]: {
+        continuar: progresso.continuar || null,
+        ultima: String(progresso.ultima || '').slice(0, 300),
+        terminou: Boolean(progresso.terminou),
+        totais: progresso.totais || {},
+        em: Date.now(),
+      },
+    },
+  }, { merge: true })
+  return true
+}
+

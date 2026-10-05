@@ -50,6 +50,8 @@ export {
   salvarFichaDublagemFirebase,
   marcarOrigemVinculosAntigosFirebase,
   coberturaDublagemFirebase,
+  carregarProgressoLoteFirebase,
+  salvarProgressoLoteFirebase,
   obrasComDublagemFirebase,
   excluirDubladorFirebase,
   desligarDubladorDoTmdbFirebase,

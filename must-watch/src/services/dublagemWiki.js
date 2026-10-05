@@ -117,7 +117,11 @@ export const fonteDaPagina = (pagina) => ({
  * Devolve { titulos, continuar } — passe "continuar" para pegar o próximo bloco;
  * quando vier null, a categoria acabou.
  */
-export async function listarPaginasDaCategoria(categoria, continuar = null) {
+/*
+ * aPartirDe: começa a listagem neste título (ordem alfabética da categoria), quando
+ * não há cursor salvo — para retomar de onde parou depois de limpar o navegador.
+ */
+export async function listarPaginasDaCategoria(categoria, continuar = null, { aPartirDe = '' } = {}) {
   const params = {
     action: 'query',
     list: 'categorymembers',
@@ -127,6 +131,7 @@ export async function listarPaginasDaCategoria(categoria, continuar = null) {
     cmtype: 'page',
   }
   if (continuar) params.cmcontinue = continuar
+  else if (aPartirDe) params.cmstartsortkeyprefix = aPartirDe
   const resultado = await comReserva(
     async () => {
       const dados = await chamarApiJsonp(params)
