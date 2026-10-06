@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch 
 import { useEventListener } from '@vueuse/core'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import TabBar from '@/components/TabBar.vue'
+import AberturaApp from '@/components/AberturaApp.vue'
 import AvisoToast from '@/components/AvisoToast.vue'
 import ModalConfirmacao from '@/components/ModalConfirmacao.vue'
 import { useUiStore } from '@/stores/ui'
@@ -129,6 +130,8 @@ const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.
   <div class="app-shell" :class="{ 'nav-escondida': navegacaoOculta }">
   <div class="beam" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
+
+  <AberturaApp />
 
   <main class="wrap">
     <RouterView v-slot="{ Component }">

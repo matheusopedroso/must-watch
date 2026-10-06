@@ -154,7 +154,11 @@ export const useUiStore = defineStore('ui', () => {
     timer = setTimeout(() => (avisoVisivel.value = false), 2400)
   }
 
+  // abertura do app: a Início avisa quando o carrossel está pronto (artes baixadas)
+  const inicioPronto = ref(false)
+
   return {
+    inicioPronto,
     lembrar,
     obter,
     esquecer,

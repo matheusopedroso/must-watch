@@ -138,6 +138,40 @@ const posterDe = (m) => posterLimpo(m) || m.poster
 const classificacaoDe = (m) => extras.value[m.chave]?.classificacao?.codigo || null
 const infoDe = (m) => [m.ano, m.tipo === 'serie' ? 'Série' : 'Filme', genero(m)].filter(Boolean).join(' • ')
 
+/*
+ * Sem flicker: os cartões ficam no skeleton até as artes (limpas ou normais) estarem
+ * baixadas e decodificadas — no máximo ESPERA_MAX; então aparecem de uma vez, com fade.
+ * Na primeira carga, avisa a abertura do app (splash) que a Início está pronta.
+ */
+const ESPERA_MAX = 1200
+const artesProntas = ref(false)
+const baixar = (url) => new Promise((ok) => {
+  const img = new Image()
+  img.onload = img.onerror = () => ok()
+  img.src = url
+  img.decode?.().then(ok, ok)
+})
+watch(
+  () => [props.midias.map((m) => m.chave).join(), Object.keys(extras.value).length],
+  async () => {
+    if (!props.midias.length) return
+    const faltam = props.midias.some((m) => !(m.chave in extras.value))
+    if (faltam) return // espera as artes do dia chegarem
+    const urls = props.midias.slice(0, 3).map((m) => imagem(posterDe(m), 'g')) // as que aparecem primeiro
+    await Promise.race([Promise.all(urls.map(baixar)), new Promise((ok) => setTimeout(ok, ESPERA_MAX))])
+    artesProntas.value = true
+    ui.inicioPronto = true
+  },
+  { immediate: true },
+)
+// sorteio novo: volta ao skeleton até as novas artes baixarem
+watch(() => props.midias.map((m) => m.chave).join(), (atual, anterior) => {
+  if (anterior !== undefined && atual !== anterior) artesProntas.value = false
+})
+// rede lenta: não segura o skeleton para sempre
+setTimeout(() => { if (props.midias.length) { artesProntas.value = true; ui.inicioPronto = true } }, ESPERA_MAX * 3)
+
+
 const anterior = () => { if (loopou.value || posicao.value > 0) irPara(posicao.value - 1) }
 const proximo = () => irPara(posicao.value + 1)
 const irParaTitulo = (i) => irPara(inicioMeio.value + i) // bolinhas e "Decide por mim"
@@ -215,7 +249,7 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
     @touchstart.passive="aoTocar"
   >
     <div ref="trilho" class="trilho" @scroll.passive="aoRolar">
-      <template v-if="carregando">
+      <template v-if="carregando || !artesProntas">
         <div v-for="n in 3" :key="n" class="cartao esqueleto" aria-hidden="true"></div>
       </template>
       <template v-else>
@@ -288,6 +322,8 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
   border-radius: 22px; border: 1px solid rgba(244, 237, 224, 0.12); background: var(--ink-2); cursor: pointer;
   transform: scale(0.94); opacity: 0.75; transition: transform 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease;
 }
+.cartao:not(.esqueleto) { animation: surgir 0.35s ease-out both; }
+@keyframes surgir { from { opacity: 0; } }
 .cartao.ativo { transform: none; opacity: 1; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
 .cartao.destaque { box-shadow: 0 0 0 3px var(--gold), 0 24px 60px rgba(0, 0, 0, 0.55); }
 .cartao:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
