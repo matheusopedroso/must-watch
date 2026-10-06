@@ -1,11 +1,12 @@
 <script>
-/* pilha compartilhada por todos os modais: o Esc fecha só o que está por cima */
+/* pilha compartilhada por todos os modais: o Esc (e o "voltar") fecha só o que está por cima */
 const pilha = []
 let abertos = 0
+let sequencia = 0
 </script>
 
 <script setup>
-import { watch, onBeforeUnmount } from 'vue'
+import { ref, watch, onBeforeUnmount } from 'vue'
 import { useEventListener } from '@vueuse/core'
 
 const props = defineProps({
@@ -15,12 +16,21 @@ const props = defineProps({
   largura: { type: String, default: '' }, // largura máxima (ex.: '680px'); padrão 480px
 })
 const emit = defineEmits(['fechar'])
-const id = Symbol('modal')
+const id = `modal-${++sequencia}`
 
+/*
+ * Botão/gesto "voltar" do celular: ao abrir, o modal ganha uma entrada no histórico
+ * (sem mudar a URL; mantém o estado do vue-router). O "voltar" consome essa entrada e
+ * fecha o modal, em vez de sair da página. Fechando pelo ×, fundo ou Esc, a entrada
+ * é desfeita para o histórico não acumular.
+ */
+let fechouPeloVoltar = false
 function aoAbrir() {
   pilha.push(id)
   abertos++
   document.body.style.overflow = 'hidden' // trava a rolagem da página por trás
+  fechouPeloVoltar = false
+  history.pushState({ ...(history.state || {}), modal: id }, '')
 }
 function aoFechar() {
   const i = pilha.indexOf(id)
@@ -28,6 +38,30 @@ function aoFechar() {
   pilha.splice(i, 1)
   abertos--
   if (abertos <= 0) document.body.style.overflow = ''
+  if (!fechouPeloVoltar && history.state?.modal === id) history.back()
+}
+useEventListener(window, 'popstate', () => {
+  if (props.aberto && pilha[pilha.length - 1] === id && history.state?.modal !== id) {
+    fechouPeloVoltar = true
+    emit('fechar')
+  }
+})
+
+/* arrastar para baixo fecha (celular): só puxando com o conteúdo no topo */
+const folha = ref(null)
+const arraste = ref(0)
+let inicioY = null
+function tocar(e) {
+  inicioY = folha.value?.scrollTop > 0 ? null : e.touches[0].clientY
+}
+function mover(e) {
+  if (inicioY === null) return
+  arraste.value = Math.max(0, e.touches[0].clientY - inicioY)
+}
+function soltar() {
+  if (arraste.value > 110) emit('fechar')
+  arraste.value = 0
+  inicioY = null
 }
 watch(
   () => props.aberto,
@@ -45,7 +79,20 @@ useEventListener(document, 'keydown', (e) => {
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="aberto" class="fundo" :style="{ zIndex: camada }" @click.self="emit('fechar')">
-        <div class="folha" role="dialog" aria-modal="true" :aria-label="rotulo" :style="largura ? { maxWidth: largura } : undefined">
+        <div
+          ref="folha"
+          class="folha"
+          :class="{ arrastando: arraste > 0 }"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="rotulo"
+          :style="{ ...(largura ? { maxWidth: largura } : {}), ...(arraste ? { transform: `translateY(${arraste}px)` } : {}) }"
+          @touchstart.passive="tocar"
+          @touchmove.passive="mover"
+          @touchend="soltar"
+          @touchcancel="soltar"
+        >
+          <span class="alca" aria-hidden="true"></span>
           <button class="fechar" aria-label="Fechar" @click="emit('fechar')">×</button>
           <slot />
         </div>
@@ -97,6 +144,13 @@ font-size: 16px;
   background: rgba(244, 237, 224, 0.18);
 }
 
+/* alça de arrastar (só no celular, onde a folha vem de baixo) */
+.alca {
+  position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; transform: translateX(-50%);
+  border-radius: 999px; background: rgba(244, 237, 224, 0.25);
+}
+.folha.arrastando { transition: none !important; }
+
 /* animação: o fundo esmaece e a folha sobe */
 .modal-enter-active,
 .modal-leave-active {
@@ -112,13 +166,16 @@ font-size: 16px;
 }
 .modal-enter-from .folha,
 .modal-leave-to .folha {
-  transform: translateY(28px);
+  transform: translateY(100%); /* celular: sobe da borda de baixo */
 }
 
 @media (min-width: 720px) {
   .fundo {
     align-items: center;
   }
+  .alca { display: none; }
+  .modal-enter-from .folha,
+  .modal-leave-to .folha { transform: translateY(28px); }
   .folha {
 border-radius: 16px;
     max-height: 82vh;

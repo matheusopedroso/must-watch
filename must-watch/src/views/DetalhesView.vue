@@ -8,7 +8,6 @@ import TrailerTitulo from '@/components/TrailerTitulo.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
-import AbaGuia from '@/components/titulo/AbaGuia.vue'
 import SecaoTemporadas from '@/components/titulo/SecaoTemporadas.vue'
 import AbaElenco from '@/components/titulo/AbaElenco.vue'
 import TitulosRelacionados from '@/components/TitulosRelacionados.vue'
@@ -48,7 +47,8 @@ const dublagens = useDublagensStore()
 const midia = ref(null)
 const erro = ref(false)
 // aba na URL (?aba=elenco): voltar para a página reabre a mesma aba
-const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco', 'guia', 'avaliacoes'], padrao: 'detalhes' })
+// Guia de pais saiu (o TMDB quase nunca detalha): a classificação fica no topo e o guia do IMDb em "⋮ Mais"
+const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco', 'avaliacoes'], padrao: 'detalhes' })
 const abasTitulo = ref(null)
 
 // Faixa "Conheça os dubladores": vai para a aba Elenco e sobe até as abas
@@ -364,11 +364,17 @@ function voltar() {
 const vendoMaisAcoes = ref(false)
 const maisAcoes = computed(() => [
   midia.value?.imdb && { id: 'imdb', icone: 'externo', rotulo: 'Ver no IMDb', descricao: 'Notas, elenco completo e curiosidades' },
+  midia.value?.imdb && { id: 'guia', icone: 'externo', rotulo: 'Guia de pais (IMDb)', descricao: 'Violência, linguagem e outros conteúdos, em detalhe' },
   midia.value?.tipo === 'filme' && { id: 'letterboxd', icone: 'externo', rotulo: 'Avaliar no Letterboxd', descricao: 'Abrir o filme no Letterboxd' },
 ].filter(Boolean))
 function escolherMaisAcao(acao) {
   vendoMaisAcoes.value = false
-  const url = acao === 'imdb' ? linkImdb.value : acao === 'letterboxd' ? `https://letterboxd.com/tmdb/${midia.value.id}/` : ''
+  const urls = {
+    imdb: linkImdb.value,
+    guia: midia.value?.imdb ? `https://www.imdb.com/title/${midia.value.imdb}/parentalguide` : '',
+    letterboxd: `https://letterboxd.com/tmdb/${midia.value?.id}/`,
+  }
+  const url = urls[acao] || ''
   if (url) window.open(url, '_blank', 'noopener')
 }
 
@@ -612,7 +618,6 @@ watch(chave, () => (creditosAbertos.value = new Set()))
           <nav class="abas" aria-label="Detalhes do título">
             <button :class="{ ativa: aba === 'detalhes' }" @click="aba = 'detalhes'">Detalhes</button>
             <button :class="{ ativa: aba === 'elenco' }" @click="aba = 'elenco'">Elenco</button>
-            <button :class="{ ativa: aba === 'guia' }" @click="aba = 'guia'">Guia de pais</button>
             <button :class="{ ativa: aba === 'avaliacoes' }" @click="aba = 'avaliacoes'">Avaliações</button>
           </nav>
 
@@ -748,7 +753,6 @@ watch(chave, () => (creditosAbertos.value = new Set()))
             @auto-importar="importarAutomaticamente(midia)"
           />
 
-          <AbaGuia v-else-if="aba === 'guia'" :classificacao="midia.classificacao" :imdb="midia.imdb || ''" />
 
           <PainelAvaliacoes v-else ref="painelAvaliacoes" :key="midia.chave" :chave="midia.chave" :titulo="midia.titulo" :rotulo="midia.tipo === 'serie' ? 'série' : 'filme'" />
         </template>
