@@ -516,16 +516,31 @@ function episodioResumo(e) {
 }
 
 // comNotas: false pula as notas externas (ex.: importação em lote, que não as usa)
+/*
+ * Cenas do título para a galeria do topo (celular): o banner primeiro, depois as
+ * mais votadas sem texto, em 16:9 e com boa resolução. Até 8, sem repetir o banner.
+ */
+function cenasDe(backdrops = [], fundo = null) {
+  const outras = (backdrops || [])
+    .filter((b) => b.file_path && b.file_path !== fundo && b.width >= 1280 && Math.abs(b.aspect_ratio - 1.778) < 0.05)
+    .sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0) || (b.vote_count || 0) - (a.vote_count || 0))
+    .slice(0, 7)
+    .map((b) => b.file_path)
+  return [fundo, ...outras].filter(Boolean)
+}
+
 export async function detalhes(tipo, id, { comNotas = true } = {}) {
   const ehSerie = tipo === 'serie'
   const extras = ehSerie
-    ? 'credits,aggregate_credits,content_ratings,watch/providers,external_ids,videos,alternative_titles'
-    : 'credits,release_dates,watch/providers,videos,alternative_titles'
+    ? 'credits,aggregate_credits,content_ratings,watch/providers,external_ids,videos,alternative_titles,images'
+    : 'credits,release_dates,watch/providers,videos,alternative_titles,images'
   // videos: sem include_video_language viriam só os de pt-BR; pedimos também os
-  // do idioma original (en) e os sem idioma, na mesma requisição
-  const d = await tmdb(`${TIPOS[tipo]}/${id}`, { append_to_response: extras, include_video_language: 'pt,en,null' })
+  // do idioma original (en) e os sem idioma, na mesma requisição.
+  // images: só as sem idioma (cenas sem texto), para a galeria do topo no celular
+  const d = await tmdb(`${TIPOS[tipo]}/${id}`, { append_to_response: extras, include_video_language: 'pt,en,null', include_image_language: 'null' })
   const m = normalizar(d, tipo)
   m.trailers = trailersDe(d.videos?.results)
+  m.cenas = cenasDe(d.images?.backdrops, m.fundo)
   m.titulosAlternativos = titulosAlternativosBr(d.alternative_titles, [m.titulo, m.tituloOriginal])
 
   // sem sinopse em português: tenta em inglês

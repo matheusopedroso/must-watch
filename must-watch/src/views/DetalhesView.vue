@@ -7,6 +7,7 @@ import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import TrailerTitulo from '@/components/TrailerTitulo.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
+import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import AbaGuia from '@/components/titulo/AbaGuia.vue'
 import SecaoTemporadas from '@/components/titulo/SecaoTemporadas.vue'
 import AbaElenco from '@/components/titulo/AbaElenco.vue'
@@ -474,7 +475,9 @@ watch(chave, () => (creditosAbertos.value = new Set()))
         class="hero hero-topo"
         :style="midia.fundo ? { '--backdrop': `url(${imagemFundo(midia.fundo)})` } : undefined"
       >
-        <div class="hero-backdrop" aria-hidden="true"></div>
+        <div class="hero-backdrop" :class="{ 'com-galeria': midia.cenas?.length > 1 }" aria-hidden="true"></div>
+        <!-- celular: cenas deslizando para o lado (a primeira é o banner) -->
+        <HeroGaleria :cenas="midia.cenas || []" :titulo="midia.titulo" />
         <div class="hero-overlay" aria-hidden="true"></div>
 
         <div class="hero-inner">
@@ -1338,6 +1341,12 @@ body.modal-aberto { overflow: hidden; }
   .hero-overlay {
     background: linear-gradient(180deg, rgba(20, 16, 10, 0.15) 0%, rgba(20, 16, 10, 0.35) 30vw, var(--ink) 56vw);
   }
+  /* com galeria: as cenas substituem o fundo fixo; o degradê fica por cima delas,
+     mas deixa os toques passarem para a galeria deslizar */
+  .hero-backdrop.com-galeria { display: none; }
+  .hero-overlay { pointer-events: none; z-index: 1; }
+  /* conteúdo do topo acima da galeria e do degradê (a galeria é posicionada e ficaria por cima) */
+  .hero-inner { position: relative; z-index: 2; }
   /* informações centralizadas sobre a cena */
   .hero-info { text-align: center; }
   .hero-meta, .notas-linha { justify-content: center; }
