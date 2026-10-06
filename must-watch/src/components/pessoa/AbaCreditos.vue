@@ -83,7 +83,7 @@ function ocultar(chave) {
         @keydown.space.prevent="ui.abrirDetalhes(obra)"
       >
         <div class="item-poster-wrap" :class="{ 'item-poster-adulto-wrap': obra.adulto }" @mouseleave="obra.adulto && ocultar(obra.chave)">
-          <img
+          <img v-surgir
             v-if="obra.poster"
             class="item-poster"
             :class="{ 'poster-adulto': obra.adulto && !revelado(obra.chave) }"

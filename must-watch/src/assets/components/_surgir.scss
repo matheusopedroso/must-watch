@@ -1,0 +1,6 @@
+/* Imagens com v-surgir (src/diretivas/surgir.js): fade curto ao terminar de carregar */
+img.surge { transition: opacity 0.3s ease; }
+img.surge:not(.surgiu) { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  img.surge { transition: none; }
+}

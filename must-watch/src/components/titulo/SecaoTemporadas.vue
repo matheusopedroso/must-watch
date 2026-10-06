@@ -57,7 +57,7 @@ async function alternarTemporada(t) {
         :to="{ name: 'temporada', params: { serieId, temporada: t.numero } }"
       >
         <span class="temporada-capa">
-          <img v-if="t.poster || posterSerie" :src="imagem(t.poster || posterSerie, 'm')" :alt="t.nome" loading="lazy" />
+          <img v-surgir v-if="t.poster || posterSerie" :src="imagem(t.poster || posterSerie, 'm')" :alt="t.nome" loading="lazy" />
           <button
             v-if="progresso.get(t.numero)?.lancados !== 0"
             class="temporada-marcar"

@@ -280,7 +280,7 @@ async function compartilhar() {
               @keydown.space.prevent="abrirEpisodio(episodio)"
             >
               <div class="episodio-capa">
-                <img v-if="episodio.imagem" :src="imagem(episodio.imagem, 'm')" :alt="`${episodio.numero}. ${episodio.nome}`" loading="lazy" />
+                <img v-surgir v-if="episodio.imagem" :src="imagem(episodio.imagem, 'm')" :alt="`${episodio.numero}. ${episodio.nome}`" loading="lazy" />
                 <div v-else class="episodio-capa-vazia">E{{ episodio.numero }}</div>
                 <span v-if="vistoEp(episodio.numero)" class="episodio-selo">✓ VISTO</span>
               </div>

@@ -19,7 +19,7 @@ defineProps({
 <template>
   <button class="card-voz" type="button">
     <template v-if="formato === 'poster'">
-      <img v-if="poster" class="poster" :src="imagem(poster, 'm')" :alt="`Pôster de ${nome}`" loading="lazy" />
+      <img v-surgir v-if="poster" class="poster" :src="imagem(poster, 'm')" :alt="`Pôster de ${nome}`" loading="lazy" />
       <div v-else class="poster" aria-hidden="true"></div>
     </template>
     <FotoPessoa v-else :foto="foto" :alt="nome" />

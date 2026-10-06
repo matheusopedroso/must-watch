@@ -73,7 +73,7 @@ const detalhes = computed(() =>
 
 <template>
   <article ref="linha" class="item" @click="ui.abrirDetalhes(midia)">
-    <img v-if="poster" :src="imagem(poster, 'm')" alt="" loading="lazy" />
+    <img v-surgir v-if="poster" :src="imagem(poster, 'm')" alt="" loading="lazy" />
     <div v-else class="sem-poster"></div>
 
     <div class="info">

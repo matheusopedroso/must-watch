@@ -1,0 +1,34 @@
+/*
+ * v-surgir: a imagem aparece com um fade curto quando termina de carregar, em vez de
+ * "pintar" aos pedaços. Usar direto no <img>:
+ *   <img v-surgir :src="…" />
+ * Segurança: se a imagem já veio do cache (complete) ou deu erro, aparece na hora —
+ * nunca fica escondida. Visual no CSS global (assets/components/_surgir.scss).
+ */
+function revelar(el) {
+  el.classList.add('surgiu')
+}
+
+function preparar(el) {
+  el.classList.remove('surgiu')
+  if (el.complete && el.naturalWidth) revelar(el) // cache: sem fade, já pronta
+}
+
+export default {
+  mounted(el) {
+    el.classList.add('surge')
+    const aoTerminar = () => revelar(el)
+    el.addEventListener('load', aoTerminar)
+    el.addEventListener('error', aoTerminar)
+    el._surgir = aoTerminar
+    preparar(el)
+  },
+  // a mesma <img> trocou de src (ex.: arte do dia): esconde e revela de novo
+  updated(el, binding, vnode, antigo) {
+    if (vnode.props?.src !== antigo.props?.src) preparar(el)
+  },
+  unmounted(el) {
+    el.removeEventListener('load', el._surgir)
+    el.removeEventListener('error', el._surgir)
+  },
+}
