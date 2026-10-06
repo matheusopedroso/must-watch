@@ -2,7 +2,6 @@
 /* Temporadas da série em cartões; cada um abre a página da temporada (episódios e elenco). */
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import { episodiosDaTemporada, imagem } from '@/services/tmdb'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
@@ -48,8 +47,7 @@ async function alternarTemporada(t) {
 <template>
   <section v-if="temporadas.length" class="temporadas-secao">
     <h2 class="temporadas-titulo">{{ temporadas.length }} {{ temporadas.length === 1 ? 'Temporada' : 'Temporadas' }}</h2>
-    <!-- trilho: com muitas temporadas ocupa uma linha só (antes era uma grade) -->
-    <TrilhoComSetas largura="150px" largura-movel="118px" espaco="16px" espaco-movel="12px" rotulo="Temporadas">
+    <div class="temporadas-grade">
       <RouterLink
         v-for="t in temporadas"
         :key="t.numero"
@@ -79,7 +77,7 @@ async function alternarTemporada(t) {
           {{ progresso.get(t.numero)?.lancados === 0 ? 'Em breve' : `${t.episodios} ${t.episodios === 1 ? 'episódio' : 'episódios'}` }}
         </span>
       </RouterLink>
-    </TrilhoComSetas>
+    </div>
   </section>
 </template>
 
@@ -87,6 +85,7 @@ async function alternarTemporada(t) {
 /* temporadas: grade de cartões (cada um abre a página da temporada) */
 .temporadas-secao { margin-top: 34px; padding-top: 28px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
 .temporadas-titulo { margin: 0 0 14px; font-family: var(--display); font-size: 18px; font-weight: 700; }
+.temporadas-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
 .temporada-cartao { display: grid; gap: 4px; color: inherit; text-decoration: none; }
 .temporada-capa {
   position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 10px;
@@ -102,7 +101,8 @@ async function alternarTemporada(t) {
 .temporada-progresso.completa { background: var(--teal); color: #08201d; }
 .temporada-nome { margin-top: 6px; font-family: var(--ui); font-size: 14px; font-weight: 600; }
 .temporada-sub { color: var(--muted); font-family: var(--ui); font-size: 11.5px; font-weight: 600; }
-@media (max-width: 560px) { }
+@media (max-width: 560px) { .temporadas-grade { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+}
 .temporada-marcar {
   position: absolute; top: 8px; right: 8px; z-index: 1; width: 32px; height: 32px; display: grid; place-items: center;
   border-radius: 50%; border: 1px solid rgba(244, 237, 224, 0.25); background: rgba(10, 8, 5, 0.72); color: var(--cream);
