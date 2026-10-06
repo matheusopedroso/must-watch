@@ -5,11 +5,13 @@
  * Só a primeira carrega na hora; as outras quando a pessoa desliza.
  * No desktop não aparece (o topo usa o fundo desfocado de sempre).
  */
-import { imagemFundo, srcsetFundo } from '@/services/tmdb'
+import { imagem, imagemFundo, srcsetCena, srcsetFundo } from '@/services/tmdb'
 
 defineProps({
   cenas: { type: Array, default: () => [] }, // caminhos do TMDB
   titulo: { type: String, default: '' },
+  // imagens de episódio (stills): o TMDB só tem 300 px e a original (não tem 780/1280)
+  episodio: { type: Boolean, default: false },
 })
 </script>
 
@@ -19,8 +21,8 @@ defineProps({
       v-for="(c, i) in cenas"
       :key="c"
       class="cena"
-      :src="imagemFundo(c)"
-      :srcset="srcsetFundo(c)"
+      :src="episodio ? imagem(c, 'g') : imagemFundo(c)"
+      :srcset="episodio ? srcsetCena(c) : srcsetFundo(c)"
       sizes="100vw"
       :fetchpriority="i === 0 ? 'high' : 'auto'"
       :alt="i === 0 ? '' : `Cena ${i + 1} de ${titulo}`"

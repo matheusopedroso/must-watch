@@ -23,6 +23,7 @@ import ModalDubladores from '@/components/ModalDubladores.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
+import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -205,8 +206,10 @@ async function compartilhar() {
     </div>
 
     <template v-else-if="serie">
-      <section class="hero hero-topo" :style="serie.fundo ? { '--backdrop': `url(${imagemFundo(serie.fundo)})` } : undefined">
-        <div class="hero-backdrop" aria-hidden="true"></div>
+      <section class="hero hero-topo hero-celular" :style="serie.fundo ? { '--backdrop': `url(${imagemFundo(serie.fundo)})` } : undefined">
+        <div class="hero-backdrop" :class="{ 'com-galeria': serie.cenas?.length > 1 }" aria-hidden="true"></div>
+        <!-- celular: cenas da série deslizando (a primeira é o fundo) -->
+        <HeroGaleria :cenas="serie.cenas || []" :titulo="serie.titulo" />
         <div class="hero-overlay" aria-hidden="true"></div>
         <div class="hero-inner">
           <div class="poster-wrap">
@@ -677,10 +680,5 @@ async function compartilhar() {
 }
 @media (max-width: 500px) {
   .abas { top: calc(var(--nav-stack-offset) + 66px); } /* abaixo da barra do título no celular (8px + 54px + folga) */
-}
-/* celular: sem o menu do topo nesta tela, o banner não precisa reservar o espaço dele */
-@media (max-width: 560px) {
-  .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 24px); }
-  .hero-topo::before { height: 0; }
 }
 </style>

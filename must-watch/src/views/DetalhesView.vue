@@ -348,7 +348,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
 
     <template v-else-if="midia">
       <section
-        class="hero hero-topo"
+        class="hero hero-topo hero-celular"
         :style="midia.fundo ? { '--backdrop': `url(${imagemFundo(midia.fundo)})` } : undefined"
       >
         <div class="hero-backdrop" :class="{ 'com-galeria': midia.cenas?.length > 1 }" aria-hidden="true"></div>
@@ -807,46 +807,10 @@ body.modal-aberto { overflow: hidden; }
   .abas { top: calc(var(--nav-stack-offset) + 66px); }
 }
 
-/*
- * Celular (estilo Plex): topo compacto para o conteúdo aparecer na primeira dobra.
- * A cena de fundo fica nítida no alto; pôster pequeno à esquerda e título, informações,
- * notas e ações ao lado — em vez do pôster grande centralizado empurrando tudo para baixo.
- */
+/* celular: topo no estilo compartilhado (assets/components/_hero-celular.scss); aqui só o que é desta página */
 @media (max-width: 560px) {
-  .hero { padding: 80px 16px 24px; }
-  /* a cena aparece no tamanho natural (16:9, largura da tela) no alto: "cover" num topo
-     alto ampliava a imagem 2× e ela ficava borrada. Abaixo dela, o degradê vira o fundo. */
-  .hero-backdrop {
-    opacity: 1; filter: none; transform: none;
-    background-size: 100% auto; background-position: center top; background-repeat: no-repeat;
-  }
-  .hero-overlay {
-    background: linear-gradient(180deg, rgba(20, 16, 10, 0.15) 0%, rgba(20, 16, 10, 0.35) 30vw, var(--ink) 56vw);
-  }
-  /* com galeria: as cenas substituem o fundo fixo; o degradê fica por cima delas,
-     mas deixa os toques passarem para a galeria deslizar */
-  .hero-backdrop.com-galeria { display: none; }
-  .hero-overlay { pointer-events: none; z-index: 1; }
-  /* conteúdo do topo acima da galeria e do degradê (a galeria é posicionada e ficaria por cima) */
-  .hero-inner { position: relative; z-index: 2; }
-  /* informações centralizadas sobre a cena */
-  .hero-info { text-align: center; }
-  .hero-meta, .notas-linha { justify-content: center; }
-  .serie-progresso { margin-left: auto; margin-right: auto; }
-  /* sem pôster: o nome do título e a cena de fundo já identificam a obra */
-  .hero-inner { grid-template-columns: minmax(0, 1fr); }
-  .poster-wrap { display: none; }
-  .hero { padding-top: max(96px, 34vw); } /* título sobre a parte de baixo da cena */
-  .tipo-label { padding: 4px 8px; font-size: 9px; }
-  h1 { font-size: clamp(1.45rem, 7vw, 1.9rem); margin: 8px 0 4px; }
-  .original { margin-bottom: 8px; font-size: 11px; }
-  .hero-meta { gap: 4px 8px; font-size: 10px; }
-  .notas-linha { gap: 4px 16px; margin-top: 8px; }
   .nota-item { font-size: 12.5px; }
   .logo-nota { width: 26px; height: 13px; }
-  .hero-inner { row-gap: 0; }
-  /* progresso e ações ocupam a largura toda, abaixo do bloco pôster + título */
-  .hero-extra { grid-column: 1 / -1; }
 }
 
 /* ── progresso na série ── */

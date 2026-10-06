@@ -1,0 +1,41 @@
+/*
+ * Topo das páginas de título, temporada e episódio no celular (estilo Plex/Disney+):
+ * sem pôster, a cena de fundo nítida no alto (16:9 na largura da tela, ou a galeria de
+ * cenas deslizando), degradê até o fundo e as informações centralizadas por cima.
+ * Uso: <section class="hero hero-topo hero-celular">. As regras usam `section.hero-celular`
+ * para valer sobre o CSS próprio de cada página.
+ */
+@media (max-width: 560px) {
+  section.hero-celular {
+    padding: max(96px, 34vw) 16px 24px; /* título sobre a parte de baixo da cena */
+    min-height: 0;
+  }
+  /* a cena no tamanho natural: "cover" num topo alto ampliava a imagem 2× e borrava */
+  section.hero-celular .hero-backdrop {
+    opacity: 1; filter: none; transform: none;
+    background-size: 100% auto; background-position: center top; background-repeat: no-repeat;
+  }
+  section.hero-celular .hero-backdrop.com-galeria { display: none; } /* as cenas da galeria substituem */
+  section.hero-celular .hero-overlay {
+    z-index: 1; pointer-events: none; /* deixa os toques passarem para a galeria */
+    background: linear-gradient(180deg, rgba(20, 16, 10, 0.15) 0%, rgba(20, 16, 10, 0.35) 30vw, var(--ink) 56vw);
+  }
+  section.hero-celular .hero-inner {
+    position: relative; z-index: 2; /* acima da galeria e do degradê */
+    grid-template-columns: minmax(0, 1fr); row-gap: 0;
+  }
+  /* sem pôster/foto: o nome e a cena já identificam */
+  section.hero-celular .poster-wrap,
+  section.hero-celular .foto-wrap { display: none; }
+  /* informações centralizadas */
+  section.hero-celular .hero-info { text-align: center; }
+  section.hero-celular .hero-meta,
+  section.hero-celular .notas-linha { justify-content: center; }
+  section.hero-celular .serie-progresso { margin-left: auto; margin-right: auto; }
+  section.hero-celular .hero-extra { grid-column: 1 / -1; }
+  section.hero-celular .tipo-label { padding: 4px 8px; font-size: 9px; }
+  section.hero-celular h1 { font-size: clamp(1.45rem, 7vw, 1.9rem); margin: 8px 0 4px; }
+  section.hero-celular .original { margin-bottom: 8px; font-size: 11px; }
+  section.hero-celular .hero-meta { gap: 4px 8px; font-size: 10px; }
+  section.hero-celular .notas-linha { gap: 4px 16px; margin-top: 8px; }
+}

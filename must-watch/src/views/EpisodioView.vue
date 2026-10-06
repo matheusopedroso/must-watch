@@ -19,6 +19,7 @@ import ModalDubladores from '@/components/ModalDubladores.vue'
 import ModalDublador from '@/components/ModalDublador.vue'
 import { useMarcarAnteriores } from '@/composables/useMarcarAnteriores'
 import { voltarPara } from '@/utils/navegacao'
+import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 
 const oferecerAnteriores = useMarcarAnteriores()
 
@@ -249,10 +250,12 @@ watch(
 
     <template v-else-if="episodio">
       <section
-        class="hero hero-topo"
+        class="hero hero-topo hero-celular"
         :style="episodio.imagem ? { '--backdrop': `url(${imagemFundo(episodio.imagem)})` } : undefined"
       >
-        <div class="hero-backdrop" aria-hidden="true"></div>
+        <div class="hero-backdrop" :class="{ 'com-galeria': episodio.cenas?.length > 1 }" aria-hidden="true"></div>
+        <!-- celular: imagens do episódio deslizando (a primeira é a principal) -->
+        <HeroGaleria :cenas="episodio.cenas || []" :titulo="episodio.nome" episodio />
         <div class="hero-overlay" aria-hidden="true"></div>
 
         <div class="hero-inner">
@@ -526,10 +529,5 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 @media (max-width: 500px) {
   .hero { padding-top: 88px; }
   .conteudo { width: min(100% - 24px, 1040px); }
-}
-/* celular: sem o menu do topo nesta tela, o banner não precisa reservar o espaço dele */
-@media (max-width: 560px) {
-  .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 24px); }
-  .hero-topo::before { height: 0; }
 }
 </style>

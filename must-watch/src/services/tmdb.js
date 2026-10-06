@@ -1099,7 +1099,7 @@ export async function detalhesEpisodio(serieId, temporada, episodio) {
   if (detalhesEpisodioCache.has(chave)) return detalhesEpisodioCache.get(chave)
 
   const d = await tmdb(`tv/${sId}/season/${temp}/episode/${ep}`, {
-    append_to_response: 'credits,external_ids',
+    append_to_response: 'credits,external_ids,images', // images: galeria do topo no celular
   })
 
   let sinopse = d.overview || ''
@@ -1171,6 +1171,8 @@ export async function detalhesEpisodio(serieId, temporada, episodio) {
     .map((p) => ({ id: p.id, nome: p.nome, trabalho: p.trabalho }))
 
   const resultado = {
+    // galeria do topo (celular): a imagem principal e as outras do episódio, as mais votadas
+    cenas: [d.still_path, ...(d.images?.stills || []).filter((x) => x.file_path && x.file_path !== d.still_path).sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0)).slice(0, 7).map((x) => x.file_path)].filter(Boolean),
     id: d.id,
     serieId: sId,
     temporada: temp,
