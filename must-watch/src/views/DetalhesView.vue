@@ -960,7 +960,10 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 .acao-lista :deep(.botao-redondo.on) { background: var(--teal); color: #08201d; }
 .acao-lista :deep(.botao-redondo svg) { width: 20px; height: 20px; }
 /* progresso + ações: no desktop ficam na coluna do título, logo abaixo dele */
-.hero-extra { grid-column: 2; max-width: 720px; }
+.hero-extra { grid-column: 2; max-width: 720px; align-self: start; }
+/* o pôster ocupa as duas linhas (título + ações) e fica centralizado em relação ao bloco todo */
+.poster-wrap { grid-row: 1 / span 2; align-self: center; }
+.hero-info { align-self: end; }
 .poster-wrap {
   position: relative;
 }
@@ -1305,6 +1308,7 @@ body.modal-aberto { overflow: hidden; }
   .hero { min-height: auto; padding: 98px 16px 34px; }
   .hero-inner { grid-template-columns: 1fr; gap: 20px; align-items: center; }
   .hero-extra { grid-column: 1; }
+  .poster-wrap { grid-row: auto; } /* coluna única: pôster volta para cima do título */
   .poster-wrap { width: min(190px, 54vw); margin: 0 auto; }
   .poster { width: 100%; }
   .hero-info { text-align: left; }
