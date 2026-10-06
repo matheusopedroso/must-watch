@@ -380,19 +380,23 @@ font-size: 12px;
 .credito a { color: inherit; }
 @media (max-width: 600px) {
   .home {
-    width: min(100%, calc(100% - 20px));
+    width: min(100%, calc(100% - 16px));
   }
   .controle {
     margin-inline: 0;
+    flex-wrap: nowrap; /* filtros de tipo e botões sempre na mesma linha */
+    gap: 8px;
   }
+  .tipos { min-width: 0; }
+  /* celular: abas e botões compactos para caber numa linha só (8 px, no padrão de 8) */
   .tipo {
-    padding-inline: 16px;
+    padding-inline: 8px;
   }
   .filtros span {
     display: none;
   }
   .filtros {
-    padding-inline: 16px;
+    padding-inline: 8px;
   }
   }
 </style>
