@@ -12,6 +12,22 @@ import { useUiStore } from '@/stores/ui'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 
+/* artes do dia no aparelho: { dia, itens: { chave: { poster, classificacao } } } (até 60) */
+const CHAVE_ARTES = 'mustwatch:carrossel-artes'
+const hojeLocal = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` }
+function lerArtesDoDia() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_ARTES) || 'null')
+    return salvo?.dia === hojeLocal() ? salvo.itens || {} : {}
+  } catch { return {} }
+}
+function guardarArtesDoDia(itens) {
+  try {
+    const recentes = Object.fromEntries(Object.entries(itens).slice(-60))
+    localStorage.setItem(CHAVE_ARTES, JSON.stringify({ dia: hojeLocal(), itens: recentes }))
+  } catch { /* sem espaço: só não guarda */ }
+}
+
 const props = defineProps({
   midias: { type: Array, default: () => [] },
   carregando: { type: Boolean, default: false },
@@ -107,11 +123,15 @@ watch(() => props.midias.map((m) => m.chave).join(), async () => {
  * classificação, ano e tipo. Pôster limpo e classificação vêm numa consulta por título
  * (em cache); até chegarem, fica o pôster normal (que já traz o nome) e sem texto.
  */
-const extras = ref({}) // chave -> { poster, classificacao }
+// guardado no aparelho por dia: ao voltar à Início (ou recarregar), a arte do dia aparece
+// direto, sem passar pelo pôster normal antes (o que parecia uma "troca" a cada visita)
+const extras = ref(lerArtesDoDia()) // chave -> { poster, classificacao }
 watch(() => props.midias.map((m) => m.chave).join(), async () => {
-  const lista = props.midias
+  const lista = props.midias.filter((m) => !(m.chave in extras.value))
+  if (!lista.length) return
   const resultados = await Promise.all(lista.map((m) => extrasDoCarrossel(m.tipo, m.id)))
-  extras.value = Object.fromEntries(lista.map((m, i) => [m.chave, resultados[i]]))
+  extras.value = { ...extras.value, ...Object.fromEntries(lista.map((m, i) => [m.chave, resultados[i]])) }
+  guardarArtesDoDia(extras.value)
 }, { immediate: true })
 const posterLimpo = (m) => extras.value[m.chave]?.poster || null
 const posterDe = (m) => posterLimpo(m) || m.poster
