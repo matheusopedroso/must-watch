@@ -39,7 +39,7 @@ function instalarVoltar(router) {
 </script>
 
 <script setup>
-import { ref, watch, onBeforeUnmount } from 'vue'
+import { nextTick, ref, watch, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useEventListener } from '@vueuse/core'
 
@@ -53,11 +53,37 @@ const emit = defineEmits(['fechar'])
 const id = `modal-${++sequencia}`
 instalarVoltar(useRouter())
 
+/*
+ * Acessibilidade: ao abrir, o foco entra no modal (leitor de tela anuncia o diálogo e o
+ * Tab não fica na página por trás); ao fechar, volta para o botão que abriu.
+ */
+let focoAnterior = null
 function aoAbrir() {
   if (pilha.some((m) => m.id === id)) return
   pilha.push({ id, fechar: () => emit('fechar') })
   abertos++
   document.body.style.overflow = 'hidden' // trava a rolagem da página por trás
+  focoAnterior = document.activeElement
+  nextTick(() => {
+    const el = folha.value
+    if (!el || el.contains(document.activeElement)) return
+    // no celular, focar um campo abriria o teclado sozinho: lá o foco vai para o próprio modal
+    const comMouse = window.matchMedia?.('(hover: hover)').matches
+    const primeiro = comMouse ? el.querySelector('input, textarea, select') : null
+    ;(primeiro || el).focus({ preventScroll: true })
+  })
+}
+
+// Tab e Shift+Tab giram dentro do modal de cima (não escapam para a página)
+const FOCAVEIS = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+function prenderTab(e) {
+  if (e.key !== 'Tab' || !props.aberto || pilha[pilha.length - 1]?.id !== id || !folha.value) return
+  const itens = [...folha.value.querySelectorAll(FOCAVEIS)].filter((x) => x.offsetParent !== null)
+  if (!itens.length) return
+  const primeiro = itens[0]
+  const ultimo = itens[itens.length - 1]
+  if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus() }
+  else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus() }
 }
 function aoFechar() {
   const i = pilha.findIndex((m) => m.id === id)
@@ -65,6 +91,8 @@ function aoFechar() {
   pilha.splice(i, 1)
   abertos--
   if (abertos <= 0) document.body.style.overflow = ''
+  if (focoAnterior?.isConnected) focoAnterior.focus({ preventScroll: true })
+  focoAnterior = null
 }
 
 /* arrastar para baixo fecha (celular): só puxando com o conteúdo no topo */
@@ -90,6 +118,7 @@ watch(
 )
 onBeforeUnmount(aoFechar)
 
+useEventListener(document, 'keydown', prenderTab)
 useEventListener(document, 'keydown', (e) => {
   if (e.key === 'Escape' && props.aberto && pilha[pilha.length - 1]?.id === id) emit('fechar')
 })
@@ -104,6 +133,7 @@ useEventListener(document, 'keydown', (e) => {
           class="folha"
           :class="{ arrastando: arraste > 0 }"
           role="dialog"
+          tabindex="-1"
           aria-modal="true"
           :aria-label="rotulo"
           :style="{ ...(largura ? { maxWidth: largura } : {}), ...(arraste ? { transform: `translateY(${arraste}px)` } : {}) }"
@@ -132,6 +162,7 @@ useEventListener(document, 'keydown', (e) => {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
+.folha:focus { outline: none; } /* foco programático no diálogo (não é um alvo do Tab) */
 .folha {
   position: relative;
   width: 100%;

@@ -484,9 +484,9 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
 
         <template v-else-if="midia.completo">
           <div ref="abasTitulo" class="ancora-abas" aria-hidden="true"></div>
-          <nav v-indicador class="abas-pagina" aria-label="Detalhes do título">
-            <button :class="{ ativa: aba === 'detalhes' }" @click="aba = 'detalhes'">Detalhes</button>
-            <button :class="{ ativa: aba === 'elenco' }" @click="aba = 'elenco'">Elenco</button>
+          <nav v-indicador class="abas-pagina" role="tablist" aria-label="Detalhes do título">
+            <button role="tab" :aria-selected="aba === 'detalhes'" :class="{ ativa: aba === 'detalhes' }" @click="aba = 'detalhes'">Detalhes</button>
+            <button role="tab" :aria-selected="aba === 'elenco'" :class="{ ativa: aba === 'elenco' }" @click="aba = 'elenco'">Elenco</button>
           </nav>
 
           <AbaDetalhes

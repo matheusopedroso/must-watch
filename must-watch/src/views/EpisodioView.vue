@@ -339,9 +339,9 @@ watch(
       </section>
 
       <main class="conteudo">
-        <nav ref="abasEpisodio" v-indicador class="abas-pagina" aria-label="Seções do episódio">
-          <button :class="{ ativa: aba === 'detalhes' }" type="button" @click="aba = 'detalhes'">Detalhes</button>
-          <button :class="{ ativa: aba === 'elenco' }" type="button" @click="aba = 'elenco'">Elenco</button>
+        <nav ref="abasEpisodio" v-indicador class="abas-pagina" role="tablist" aria-label="Seções do episódio">
+          <button role="tab" :aria-selected="aba === 'detalhes'" :class="{ ativa: aba === 'detalhes' }" type="button" @click="aba = 'detalhes'">Detalhes</button>
+          <button role="tab" :aria-selected="aba === 'elenco'" :class="{ ativa: aba === 'elenco' }" type="button" @click="aba = 'elenco'">Elenco</button>
         </nav>
 
         <div v-if="aba === 'detalhes'" class="topo-episodio">

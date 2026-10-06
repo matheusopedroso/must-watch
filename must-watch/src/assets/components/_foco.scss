@@ -1,0 +1,28 @@
+/*
+ * Acessibilidade — foco do teclado sempre visível: anel dourado em links, botões e
+ * elementos clicáveis quando navegados pelo teclado (:focus-visible; o clique/toque não
+ * mostra o anel). Vence os "outline: none" dos componentes. Campos de texto mantêm o
+ * próprio destaque de borda.
+ */
+:where(a, button, summary, [role='button'], [role='tab'], [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid var(--gold) !important;
+  outline-offset: 2px;
+}
+
+/* "Pular para o conteúdo": primeiro item do Tab, escondido até receber foco */
+.pular-conteudo {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1100;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #231803;
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.pular-conteudo:focus { transform: none; }

@@ -143,7 +143,8 @@ const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.
   <AberturaApp />
   <AvisoConexao />
 
-  <main class="wrap">
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <main id="conteudo" class="wrap" tabindex="-1">
     <RouterView v-slot="{ Component }">
       <KeepAlive :include="['BuscaView', 'DescobrirView', 'DubladoresView', 'EstudiosView']">
         <component :is="Component" />
