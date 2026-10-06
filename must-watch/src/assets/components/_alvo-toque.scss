@@ -1,0 +1,43 @@
+/*
+ * Toque (celular/tablet): área clicável de ~44px nos botões pequenos, sem mudar o
+ * visual — um ::after invisível estende o alvo em volta do botão.
+ * Só em telas de toque (pointer: coarse); no mouse fica como está.
+ * O ::after precisa ficar preso ao botão: todos ganham position: relative aqui, com
+ * especificidade baixa — quem já é absolute no próprio componente (scoped) continua absolute.
+ */
+@media (pointer: coarse) {
+  .pilula,
+  .chip,
+  .bolinha,
+  .aba-ficha,
+  .pedir-remocao,
+  .botao-redondo,
+  .temporada-marcar,
+  .fechar {
+    position: relative;
+  }
+
+  .pilula::after,
+  .chip::after,
+  .bolinha::after,
+  .aba-ficha::after,
+  .pedir-remocao::after,
+  .botao-redondo::after,
+  .temporada-marcar::after,
+  .fechar::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+  }
+
+  /* pílulas e links de texto são baixos: estende mais na vertical */
+  .pilula::after,
+  .pedir-remocao::after {
+    inset: -10px -4px;
+  }
+
+  /* bolinhas do carrossel: 7px de altura */
+  .bolinha::after {
+    inset: -16px -4px;
+  }
+}
