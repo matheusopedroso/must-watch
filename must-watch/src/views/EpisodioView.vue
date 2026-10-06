@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { detalhesEpisodio, imagem, imagemFundo, ondeAssistir, resumoSerie, srcsetCena } from '@/services/tmdb'
 import OndeAssistir from '@/components/OndeAssistir.vue'
@@ -15,10 +15,12 @@ import { usePessoasStore } from '@/stores/pessoas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
+import ModalAcoes from '@/components/ModalAcoes.vue'
 import ModalDubladores from '@/components/ModalDubladores.vue'
 import ModalDublador from '@/components/ModalDublador.vue'
 import { useMarcarAnteriores } from '@/composables/useMarcarAnteriores'
 import { voltarPara } from '@/utils/navegacao'
+import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 
 const oferecerAnteriores = useMarcarAnteriores()
@@ -49,13 +51,32 @@ const chaveEpisodio = computed(() =>
   serieChave.value && temporada.value && numero.value ? `${serieChave.value}:s${temporada.value}e${numero.value}` : null,
 )
 /* rola até a seção de avaliações */
+/* "⋮ Mais": links externos do episódio num modal (como na página do título) */
+const vendoMaisAcoes = ref(false)
+const maisAcoes = computed(() => [
+  episodio.value?.imdb && { id: 'imdb', icone: 'externo', rotulo: 'Ver no IMDb', descricao: 'Notas, elenco completo e curiosidades do episódio' },
+].filter(Boolean))
+function escolherMaisAcao(acao) {
+  vendoMaisAcoes.value = false
+  if (acao === 'imdb' && episodio.value?.imdb) window.open(`https://www.imdb.com/title/${episodio.value.imdb}/`, '_blank', 'noopener')
+}
+
+// abas como nas páginas de título e temporada (aba na URL: ?aba=elenco)
+const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco', 'avaliacoes'], padrao: 'detalhes' })
+const abasEpisodio = ref(null)
+
+// "Avaliar" do topo: abre a aba Avaliações e o modal do painel
 async function abrirAvaliacao() {
+  aba.value = 'avaliacoes'
+  await nextTick()
   if (!(await ui.exigirLogin('avaliar', () => painelAvaliacoes.value?.abrirAvaliacao()))) return
   painelAvaliacoes.value?.abrirAvaliacao()
 }
 
+// "Avaliações" do topo: abre a aba e leva até ela
 function irParaAvaliacoes() {
-  painelAvaliacoes.value?.$el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  aba.value = 'avaliacoes'
+  abasEpisodio.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 const minhaAvaliacao = computed(() => (chaveEpisodio.value ? avaliacoes.obter(chaveEpisodio.value) : null))
 const tituloAvaliacao = computed(() => {
@@ -250,7 +271,7 @@ watch(
 
     <template v-else-if="episodio">
       <section
-        class="hero hero-topo hero-celular"
+        class="hero hero-topo hero-pagina hero-celular"
         :style="episodio.imagem ? { '--backdrop': `url(${imagemFundo(episodio.imagem)})` } : undefined"
       >
         <div class="hero-backdrop" :class="{ 'com-galeria': episodio.cenas?.length > 1 }" aria-hidden="true"></div>
@@ -307,13 +328,22 @@ watch(
               <AcaoIcone rotulo="Compartilhar" @click="compartilhar">
                 <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
               </AcaoIcone>
+              <AcaoIcone v-if="maisAcoes.length" rotulo="Mais" titulo="Ver no IMDb…" @click="vendoMaisAcoes = true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="12" cy="18.5" r="1.4" /></svg>
+              </AcaoIcone>
             </div>
           </div>
         </div>
       </section>
 
       <main class="conteudo">
-        <div class="topo-episodio">
+        <nav ref="abasEpisodio" v-indicador class="abas-pagina" aria-label="Seções do episódio">
+          <button :class="{ ativa: aba === 'detalhes' }" type="button" @click="aba = 'detalhes'">Detalhes</button>
+          <button :class="{ ativa: aba === 'elenco' }" type="button" @click="aba = 'elenco'">Elenco</button>
+          <button :class="{ ativa: aba === 'avaliacoes' }" type="button" @click="aba = 'avaliacoes'">Avaliações</button>
+        </nav>
+
+        <div v-if="aba === 'detalhes'" class="topo-episodio">
           <section class="painel creditos-painel">
             <div v-if="episodio.direcao.length" class="credito-linha">
               <span class="credito-label">Direção</span>
@@ -349,7 +379,7 @@ watch(
           <OndeAssistir :provedores="provedoresSerie" :titulo="serie?.name || ''" />
         </div>
 
-        <section class="painel elenco-painel">
+        <section v-else-if="aba === 'elenco'" class="painel elenco-painel">
           <div class="section-kicker">Pessoas neste episódio</div>
           <div class="elenco-cabecalho">
             <div>
@@ -395,7 +425,7 @@ watch(
         </section>
 
         <PainelAvaliacoes
-          v-if="chaveEpisodio"
+          v-else-if="chaveEpisodio"
           ref="painelAvaliacoes"
           class="painel-avaliacoes-episodio"
           :chave="chaveEpisodio"
@@ -403,11 +433,6 @@ watch(
           rotulo="episódio"
         />
 
-        <div v-if="episodio.imdb" class="acoes-secundarias">
-          <a class="btn primary radius-md medium" :href="`https://www.imdb.com/title/${episodio.imdb}/`" target="_blank" rel="noopener">
-            Ver no IMDb
-          </a>
-        </div>
       </main>
     </template>
 
@@ -437,6 +462,15 @@ watch(
     @salvar="salvarDubladores"
     @fechar="atorDublagem = null"
   />
+
+  <ModalAcoes
+    :aberto="vendoMaisAcoes"
+    :titulo="episodio?.nome || ''"
+    subtitulo="Mais ações"
+    :opcoes="maisAcoes"
+    @escolher="escolherMaisAcao"
+    @fechar="vendoMaisAcoes = false"
+  />
 </template>
 
 <style scoped>
@@ -447,7 +481,9 @@ watch(
 .hero-overlay { z-index: -1; background: linear-gradient(180deg, rgba(20,16,10,0.64) 0%, rgba(20,16,10,0.57) 34%, var(--ink) 100%), radial-gradient(circle at 50% 15%, rgba(232,184,75,0.14), transparent 42%); }
 .hero-inner { width: min(1040px, 100%); margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: center; gap: 32px; }
 .foto-wrap { position: relative; }
-.foto-episodio { display: block; width: 300px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; background: var(--ink-2); box-shadow: 0 28px 70px rgba(0,0,0,0.58), 0 0 0 1px rgba(244,237,224,0.09); }
+/* topo no padrão das 3 telas (_hero-pagina): aqui a imagem é a cena 16:9, mais larga */
+.hero-pagina { --midia-largura: 320px; }
+.foto-episodio { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; background: var(--ink-2); box-shadow: 0 28px 70px rgba(0,0,0,0.58), 0 0 0 1px rgba(244,237,224,0.09); }
 .foto-episodio.vazio { display: grid; place-items: center; color: var(--muted); }
 .hero-info { max-width: 720px; padding-bottom: 4px; }
 .tipo-label { display: inline-flex; padding: 8px 8px; border-radius: 999px; color: var(--teal); border: 1px solid rgba(111,168,160,0.36); background: rgba(20,16,10,0.34); font-size: 12px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
@@ -459,10 +495,10 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
 .painel + .painel, .topo-episodio + .painel { margin-top: 16px; }
 .painel-avaliacoes-episodio { margin-top: 16px; scroll-margin-top: 88px; } /* não fica atrás da barra do topo */
-.creditos-painel { display: grid; gap: 16px; padding-block: 40px; }
+.creditos-painel { display: grid; gap: 16px; padding-block: 0 24px; }
 /* créditos à esquerda, "Onde assistir" à direita (no celular, um embaixo do outro) */
 .topo-episodio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 32px; align-items: start; }
-.topo-episodio > .onde-assistir { margin-top: 40px; }
+.topo-episodio > .onde-assistir { margin-top: 0; }
 @media (max-width: 760px) {
   .topo-episodio { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .topo-episodio > .onde-assistir { margin-top: 0; margin-bottom: 16px; }
@@ -509,7 +545,6 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
   background: rgba(232,184,75,0.1);
 }
 .lista-pessoas { display: grid; gap: 8px; }
-.acoes-secundarias { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .vazio { color: var(--muted); font-size: 12px; margin: 16px 0 0; }
 .estado { width: min(600px, calc(100% - 32px)); margin: 144px auto 0; text-align: center; }
 .carregando { width: min(1040px, calc(100% - 32px)); margin: 120px auto 0; }

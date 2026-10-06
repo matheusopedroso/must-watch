@@ -38,6 +38,8 @@
 @use './components/lista-longa';
 @use './components/linha-acoes';
 @use './components/hero-celular';
+@use './components/hero-pagina';
+@use './components/abas-pagina';
 
 /* páginas de pessoa, estúdio e temporada (.ator-page): vale também nos componentes das abas */
 .ator-page {

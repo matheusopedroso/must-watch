@@ -206,7 +206,7 @@ async function compartilhar() {
     </div>
 
     <template v-else-if="serie">
-      <section class="hero hero-topo hero-celular" :style="serie.fundo ? { '--backdrop': `url(${imagemFundo(serie.fundo)})` } : undefined">
+      <section class="hero hero-topo hero-pagina hero-celular" :style="serie.fundo ? { '--backdrop': `url(${imagemFundo(serie.fundo)})` } : undefined">
         <div class="hero-backdrop" :class="{ 'com-galeria': serie.cenas?.length > 1 }" aria-hidden="true"></div>
         <!-- celular: cenas da série deslizando (a primeira é o fundo) -->
         <HeroGaleria :cenas="serie.cenas || []" :titulo="serie.titulo" />
@@ -263,7 +263,7 @@ async function compartilhar() {
       </section>
 
       <main class="conteudo">
-        <nav v-indicador class="abas" aria-label="Seções da temporada">
+        <nav v-indicador class="abas-pagina" aria-label="Seções da temporada">
           <button :class="{ ativa: aba === 'episodios' }" @click="aba = 'episodios'">Episódios</button>
           <button :class="{ ativa: aba === 'elenco' }" @click="aba = 'elenco'">Elenco</button>
         </nav>
@@ -398,40 +398,6 @@ async function compartilhar() {
 .carregando .destaque { height: 42px; width: 60%; }
 
 /* ── episódios e abas (mesmo visual da página do título) ── */
-.abas {
-  position: sticky;
-  top: calc(var(--nav-stack-offset) + 72px);
-  z-index: 25;
-  display: flex;
-  gap: 4px;
-  width: min(700px, 100%);
-  margin: 0 auto 32px;
-  padding: 4px;
-  border: 1px solid rgba(244, 237, 224, 0.09);
-  border-radius: 999px;
-  background: rgba(20, 16, 10, 0.66);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  overflow-x: auto;
-  scrollbar-width: none;
-  transition: top 220ms ease;
-}
-.abas::-webkit-scrollbar { display: none; }
-.abas button {
-  flex: 1 0 120px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-family: var(--ui);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 8px 8px;
-  border-radius: 999px;
-  cursor: pointer;
-}
-.abas button.ativa { background: var(--gold); color: #231803; }
 .painel { animation: subir 0.25s ease both; }
 .episodios {
   margin-top: 32px;
@@ -679,6 +645,5 @@ async function compartilhar() {
   .modal-episodio-personagem { grid-column: 2; max-width: none; text-align: left; }
 }
 @media (max-width: 500px) {
-  .abas { top: calc(var(--nav-stack-offset) + 66px); } /* abaixo da barra do título no celular (8px + 54px + folga) */
 }
 </style>

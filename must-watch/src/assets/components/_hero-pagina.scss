@@ -1,0 +1,25 @@
+/*
+ * Topo das páginas de título, temporada e episódio no desktop: mesma estrutura nas três —
+ * imagem à esquerda (pôster 2:3 ou cena 16:9, largura em --midia-largura), informações
+ * e ações à direita, a imagem centralizada na altura do bloco todo.
+ * Uso: <section class="hero hero-topo hero-pagina hero-celular">. No celular vale o _hero-celular.
+ */
+@media (min-width: 761px) {
+  section.hero-pagina {
+    min-height: 472px;
+    padding: 104px 24px 56px;
+  }
+  section.hero-pagina .hero-inner {
+    width: min(1040px, 100%);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: var(--midia-largura, 224px) minmax(0, 1fr);
+    align-items: end;
+    column-gap: 32px;
+    row-gap: 0;
+  }
+  section.hero-pagina .poster-wrap,
+  section.hero-pagina .foto-wrap { grid-row: 1 / span 2; align-self: center; }
+  section.hero-pagina .hero-info { align-self: end; }
+  section.hero-pagina .hero-extra { grid-column: 2; align-self: start; }
+}

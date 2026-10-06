@@ -348,7 +348,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
 
     <template v-else-if="midia">
       <section
-        class="hero hero-topo hero-celular"
+        class="hero hero-topo hero-pagina hero-celular"
         :style="midia.fundo ? { '--backdrop': `url(${imagemFundo(midia.fundo)})` } : undefined"
       >
         <div class="hero-backdrop" :class="{ 'com-galeria': midia.cenas?.length > 1 }" aria-hidden="true"></div>
@@ -485,7 +485,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
 
         <template v-else-if="midia.completo">
           <div ref="abasTitulo" class="ancora-abas" aria-hidden="true"></div>
-          <nav v-indicador class="abas" aria-label="Detalhes do título">
+          <nav v-indicador class="abas-pagina" aria-label="Detalhes do título">
             <button :class="{ ativa: aba === 'detalhes' }" @click="aba = 'detalhes'">Detalhes</button>
             <button :class="{ ativa: aba === 'elenco' }" @click="aba = 'elenco'">Elenco</button>
             <button :class="{ ativa: aba === 'avaliacoes' }" @click="aba = 'avaliacoes'">Avaliações</button>
@@ -716,40 +716,6 @@ h1 {
 .carregando { padding: 32px 8px; }
 .carregando .linha { height: 15px; border-radius: 8px; margin: 0 auto 8px; }
 .ancora-abas { scroll-margin-top: calc(var(--nav-stack-offset) + 72px); }
-.abas {
-  position: sticky;
-  top: calc(var(--nav-stack-offset) + 72px);
-  z-index: 25;
-  display: flex;
-  gap: 4px;
-  width: min(700px, 100%);
-  margin: 0 auto 32px;
-  padding: 4px;
-  border: 1px solid rgba(244, 237, 224, 0.09);
-  border-radius: 999px;
-  background: rgba(20, 16, 10, 0.66);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  overflow-x: auto;
-  scrollbar-width: none;
-  transition: top 220ms ease;
-}
-.abas::-webkit-scrollbar { display: none; }
-.abas button {
-  flex: 1 0 120px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-family: var(--ui);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 8px 8px;
-  border-radius: 999px;
-  cursor: pointer;
-}
-.abas button.ativa { background: var(--gold); color: #231803; }
 .painel { animation: subir 0.25s ease both; }
 .episodios {
   margin-top: 32px;
@@ -804,7 +770,6 @@ body.modal-aberto { overflow: hidden; }
 @media (max-width: 500px) {
     .hero { padding-top: 88px; }
   .conteudo { width: min(100% - 24px, 1040px); }
-  .abas { top: calc(var(--nav-stack-offset) + 66px); }
 }
 
 /* celular: topo no estilo compartilhado (assets/components/_hero-celular.scss); aqui só o que é desta página */
