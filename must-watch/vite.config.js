@@ -20,6 +20,45 @@ export default defineConfig(({ command }) => {
         // Nunca deixe o Service Worker tratar URLs reservadas do Firebase,
         // especialmente /__/auth/handler usado pelo login Google por redirect.
         navigateFallbackDenylist: [/^\/__\//],
+        /*
+         * Cache no aparelho (o que já foi visto abre sem baixar de novo e funciona offline):
+         *  - imagens do TMDB: CacheFirst — pôster/foto num endereço nunca muda de conteúdo;
+         *  - consultas ao TMDB: NetworkFirst — online sempre busca o dado novo (o app já
+         *    tem o próprio cache com validade); sem internet ou rede muito lenta (4 s),
+         *    usa a última resposta guardada e a tela abre com o que havia;
+         *  - fontes do Google: CacheFirst.
+         * Limites de quantidade e idade para não ocupar o armazenamento do celular.
+         */
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.hostname === 'image.tmdb.org',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'tmdb-imagens',
+              expiration: { maxEntries: 600, maxAgeSeconds: 30 * 24 * 60 * 60, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            urlPattern: ({ url, request }) => url.hostname === 'api.themoviedb.org' && request.method === 'GET',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'tmdb-consultas',
+              networkTimeoutSeconds: 4,
+              expiration: { maxEntries: 400, maxAgeSeconds: 3 * 24 * 60 * 60, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            urlPattern: ({ url }) => url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'fontes',
+              expiration: { maxEntries: 30, maxAgeSeconds: 365 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
       manifest: {
         // id, start_url e scope explícitos: o Chrome usa isso para reconhecer o app
