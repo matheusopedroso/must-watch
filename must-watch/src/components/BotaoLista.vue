@@ -6,10 +6,13 @@ import { useUiStore } from '@/stores/ui'
 const props = defineProps({
   midia: { type: Object, required: true },
   grande: { type: Boolean, default: false },
+  // na página do título não há mais o botão "Quero ver": lá a Lista acende também por ele
+  incluirQueroVer: { type: Boolean, default: false },
 })
 const listas = useListasStore()
 const ui = useUiStore()
-const ligado = computed(() => listas.estaEmAlgumaLista(props.midia.chave))
+const ligado = computed(() => listas.estaEmAlgumaLista(props.midia.chave)
+  || (props.incluirQueroVer && listas.estaEmQueroVer(props.midia.chave)))
 </script>
 
 <template>

@@ -39,6 +39,9 @@ const route = useRoute()
 const router = useRouter()
 const ui = useUiStore()
 const listas = useListasStore()
+// "Lista" acesa quando o título está em alguma lista ou no Quero ver
+const naLista = computed(() => Boolean(midia.value?.chave)
+  && (listas.estaEmAlgumaLista(midia.value.chave) || listas.estaEmQueroVer(midia.value.chave)))
 const historico = useHistoricoStore()
 const avaliacoes = useAvaliacoesStore()
 const conta = useContaStore()
@@ -579,8 +582,8 @@ watch(chave, () => (creditosAbertos.value = new Set()))
             <!-- ações discretas: ícone redondo + rótulo -->
             <!-- ações: Lista · Assistido · Avaliar · Compartilhar · ⋮ (IMDb e Letterboxd no modal) -->
             <div class="hero-actions">
-              <div class="acao-lista">
-                <BotaoLista :midia="midia" grande />
+              <div class="acao-lista" :class="{ ativa: naLista }">
+                <BotaoLista :midia="midia" grande incluir-quero-ver />
                 <span>Lista</span>
               </div>
               <AcaoIcone
@@ -958,6 +961,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 }
 .acao-lista :deep(.botao-redondo:hover) { background: rgba(244, 237, 224, 0.18); }
 .acao-lista :deep(.botao-redondo.on) { background: var(--teal); color: #08201d; }
+.acao-lista.ativa { color: var(--teal); } /* rótulo verde-água, como nas outras ações ligadas */
 .acao-lista :deep(.botao-redondo svg) { width: 20px; height: 20px; }
 /* progresso + ações: no desktop ficam na coluna do título, logo abaixo dele */
 .hero-extra { grid-column: 2; max-width: 720px; align-self: start; }
