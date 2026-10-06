@@ -10,10 +10,15 @@ import { useConfigStore, CATALOGO_GENEROS } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
 import { temChave } from '@/services/tmdb'
+import IndicadorPuxar from '@/components/IndicadorPuxar.vue'
+import { usePuxarAtualizar } from '@/composables/usePuxarAtualizar'
+
 
 const carrossel = ref(null) // setas do cabeçalho controlam o carrossel
 
 const sessao = useSessaoStore()
+// celular: puxar a página para baixo no topo sorteia novas sugestões
+const { puxada, atualizando, LIMITE } = usePuxarAtualizar(() => sessao.sortear())
 const config = useConfigStore()
 const ui = useUiStore()
 const conta = useContaStore()
@@ -73,6 +78,7 @@ function decidir() {
 
 <template>
   <div class="home">
+    <IndicadorPuxar :puxada="puxada" :limite="LIMITE" :atualizando="atualizando" />
     <!-- mesmo modelo de cabeçalho do "Continuar Assistindo" (ícone, título, setas) -->
     <div class="cabecalho-secao">
       <h1 class="cabecalho-secao-titulo">
