@@ -121,6 +121,12 @@ service cloud.firestore {
 
     // Índices leves (ex.: indices/pessoasLocais para a busca de pessoas sem TMDB).
     // Leitura pública; só administradores gravam.
+    // Índice da página de cada estúdio (obras e dubladores), gerado pelo admin
+    match /estudiosObras/{estudioId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /indices/{indiceId} {
       allow read: if true;
       allow write: if isAdmin() && request.resource.data.get('pessoas', {}) is map;

@@ -120,3 +120,5 @@ export {
   salvarApelidoDublagemFirebase,
   carregarIndiceBuscaDubladoresFirebase,
 } from './firebase/pessoas.js'
+
+export { gerarIndicesEstudiosFirebase } from './firebase/estudios.js'

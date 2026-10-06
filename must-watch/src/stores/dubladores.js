@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
-import { listarDubladoresFirebase } from '@/services/firebase'
+import { listarDubladoresFirebase, carregarIndiceBuscaDubladoresFirebase } from '@/services/firebase'
 import { useDublagensStore } from '@/stores/dublagens'
 
 /*
@@ -21,7 +21,9 @@ export const useDubladoresStore = defineStore('dubladores', () => {
     if (carregando) return carregando
     carregando = (async () => {
       try {
-        itens.value = await listarDubladoresFirebase()
+        // índice pronto (1 leitura); sem ele (ainda não gerado), lê a coleção como antes
+        const doIndice = await carregarIndiceBuscaDubladoresFirebase().catch(() => [])
+        itens.value = doIndice.length ? doIndice : await listarDubladoresFirebase()
         atualizado.value = Date.now()
       } catch (erro) {
         console.warn('[Must Watch] Não foi possível carregar os dubladores:', erro)
@@ -56,5 +58,8 @@ export const useDubladoresStore = defineStore('dubladores', () => {
       : resto
   }
 
-  return { itens, ordenados, carregar, excluir, atualizar, trocarPorPessoaDoApp }
+  // lista completa (coleção inteira) — só para o admin gerar os índices
+  const listarCompleto = () => listarDubladoresFirebase()
+
+  return { listarCompleto, itens, ordenados, carregar, excluir, atualizar, trocarPorPessoaDoApp }
 })

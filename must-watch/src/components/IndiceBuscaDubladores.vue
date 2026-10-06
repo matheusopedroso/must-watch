@@ -5,7 +5,7 @@
  * Rode depois de importações grandes para os nomes novos aparecerem na busca.
  */
 import { ref } from 'vue'
-import { gerarIndiceBuscaDubladoresFirebase } from '@/services/firebase'
+import { gerarIndiceBuscaDubladoresFirebase, gerarIndicesEstudiosFirebase } from '@/services/firebase'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { useUiStore } from '@/stores/ui'
 
@@ -13,14 +13,19 @@ const ui = useUiStore()
 const dubladores = useDubladoresStore()
 const gerando = ref(false)
 const total = ref(null)
+const estudios = ref(null) // { gravados, semIndice }
 
 async function gerar() {
   if (gerando.value) return
   gerando.value = true
   try {
-    const lista = await dubladores.carregar(true)
+    // lista completa (coleção inteira, só aqui no admin) → índice da busca e da tela /dubladores
+    const lista = await dubladores.listarCompleto()
     total.value = await gerarIndiceBuscaDubladoresFirebase(lista)
-    ui.avisar(`Índice atualizado com ${total.value} dubladores ✓`)
+    // um documento por estúdio → página do estúdio lê 1 documento
+    estudios.value = await gerarIndicesEstudiosFirebase()
+    await dubladores.carregar(true)
+    ui.avisar(`Índices atualizados: ${total.value} dubladores e ${estudios.value.gravados} estúdios ✓`)
   } catch (e) {
     ui.avisar(`Não foi possível atualizar (${e?.message || e})`)
   } finally {
@@ -31,14 +36,20 @@ async function gerar() {
 
 <template>
   <section class="cartao">
-    <h2>Busca de dubladores</h2>
+    <h2>Índices de leitura</h2>
     <p class="texto">
-      A Busca encontra dubladores por um índice num único documento (1 leitura por usuário por dia).
-      Atualize depois de importar ou cadastrar muitos dubladores.
+      Busca de dubladores, tela de Dubladores e páginas de estúdio leem índices prontos (1 documento)
+      em vez de coleções inteiras. Atualize depois de importar ou cadastrar muitos dubladores.
     </p>
     <p v-if="total !== null" class="texto">{{ total }} dubladores no índice.</p>
-    <button class="btn-secundario" type="button" :disabled="gerando" @click="gerar">
-      {{ gerando ? 'Atualizando…' : 'Atualizar índice' }}
+    <p v-if="estudios" class="texto">
+      {{ estudios.gravados }} estúdios com índice.
+      <template v-if="estudios.semIndice.length">
+        Grandes demais para um documento (montam ao vivo): {{ estudios.semIndice.join(', ') }}.
+      </template>
+    </p>
+    <button class="btn-secundario" type="button" :aria-busy="gerando" :disabled="gerando" @click="gerar">
+      {{ gerando ? 'Atualizando…' : 'Atualizar índices' }}
     </button>
   </section>
 </template>
