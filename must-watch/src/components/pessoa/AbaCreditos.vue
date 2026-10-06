@@ -75,7 +75,8 @@ function ocultar(chave) {
       <article
         v-for="obra in lista.visiveis.value"
         :key="obra.chave"
-        class="item-filmografia"
+        class="item-filmografia lista-longa-item"
+        style="--altura-estimada: 150px"
         role="button"
         tabindex="0"
         @click="ui.abrirDetalhes(obra)"

@@ -1,0 +1,10 @@
+/*
+ * Listas longas (elenco com 200 atores, filmografias, episódios, listas do usuário):
+ * itens fora da tela não são desenhados até chegarem perto dela (content-visibility).
+ * O navegador reserva a altura estimada (--altura-estimada) e depois guarda a real
+ * ("auto"), então a rolagem não pula. Sem biblioteca de lista virtual e sem mudar o HTML.
+ */
+.lista-longa-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--altura-estimada, 96px);
+}

@@ -24,7 +24,7 @@ const tituloVer = () => (props.dubladores.length === 1
 </script>
 
 <template>
-  <button class="pessoa" type="button" @click="emit('abrir', pessoa)">
+  <button class="pessoa lista-longa-item" style="--altura-estimada: 76px" type="button" @click="emit('abrir', pessoa)">
     <FotoPessoa :foto="pessoa.foto" :alt="pessoa.nome" />
 
     <div class="pessoa-info">
