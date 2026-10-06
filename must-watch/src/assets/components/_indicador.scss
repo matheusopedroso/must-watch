@@ -1,0 +1,31 @@
+/* Fundo deslizante da aba ativa — ver src/diretivas/indicador.js (v-indicador). */
+.com-indicador {
+  position: relative; /* sticky/absolute do próprio componente continuam valendo (mais específicos) */
+  isolation: isolate;
+}
+.com-indicador::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  width: var(--ind-w, 0);
+  height: var(--ind-h, 0);
+  transform: translate(var(--ind-x, 0), var(--ind-y, 0));
+  border-radius: var(--ind-raio, 999px); /* contêiner pode ajustar (ex.: 8px) */
+  background: var(--ind-cor, var(--gold));
+  pointer-events: none;
+}
+.com-indicador.indicador-pronto::before {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* o fundo da aba ativa passa a ser o indicador (o texto continua escuro sobre o dourado) */
+.com-indicador > .ativa,
+.com-indicador > .ativo {
+  background: transparent !important;
+  border-color: transparent !important;
+  transition: color 0.2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .com-indicador.indicador-pronto::before { transition: none; }
+}

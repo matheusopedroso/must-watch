@@ -258,7 +258,7 @@ async function compartilhar() {
       </section>
 
       <main class="conteudo">
-        <nav class="abas" aria-label="Seções da temporada">
+        <nav v-indicador class="abas" aria-label="Seções da temporada">
           <button :class="{ ativa: aba === 'episodios' }" @click="aba = 'episodios'">Episódios</button>
           <button :class="{ ativa: aba === 'elenco' }" @click="aba = 'elenco'">Elenco</button>
         </nav>

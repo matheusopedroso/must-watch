@@ -34,7 +34,7 @@ const subtitulo = computed(() => {
 <template>
   <CabecalhoTela titulo="Listas" :subtitulo="subtitulo" />
 
-  <nav class="abas" role="tablist" aria-label="Listas e assistidos">
+  <nav v-indicador class="abas" role="tablist" aria-label="Listas e assistidos">
     <button
       v-for="a in ABAS"
       :key="a.id"

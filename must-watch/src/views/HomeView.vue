@@ -86,7 +86,7 @@ function decidir() {
     </div>
 
     <section class="controle" aria-label="Filtros de descoberta">
-      <nav class="tipos" aria-label="Tipo de conteúdo">
+      <nav v-indicador class="tipos" aria-label="Tipo de conteúdo">
         <button
           v-for="tipo in FILTROS_CONTEUDO"
           :key="tipo.id"
@@ -222,6 +222,7 @@ border-radius: 16px;
 .tipos {
   display: flex;
 gap: 4px;
+  --ind-raio: 8px; /* indicador deslizante com o mesmo canto das abas */
 }
 .tipo,
 .filtros,

@@ -622,7 +622,7 @@ watch(chave, () => (creditosAbertos.value = new Set()))
 
         <template v-else-if="midia.completo">
           <div ref="abasTitulo" class="ancora-abas" aria-hidden="true"></div>
-          <nav class="abas" aria-label="Detalhes do título">
+          <nav v-indicador class="abas" aria-label="Detalhes do título">
             <button :class="{ ativa: aba === 'detalhes' }" @click="aba = 'detalhes'">Detalhes</button>
             <button :class="{ ativa: aba === 'elenco' }" @click="aba = 'elenco'">Elenco</button>
             <button :class="{ ativa: aba === 'avaliacoes' }" @click="aba = 'avaliacoes'">Avaliações</button>

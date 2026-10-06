@@ -1,6 +1,7 @@
 import './assets/main.scss'
 
 import { createApp } from 'vue'
+import indicador from './diretivas/indicador'
 import { createPinia } from 'pinia'
 import { registerSW } from 'virtual:pwa-register'
 
@@ -69,6 +70,7 @@ const pinia = createPinia()
 
 app.use(pinia)
 app.use(router)
+app.directive('indicador', indicador) // fundo deslizante da aba ativa (v-indicador)
 
 // O localStorage já está disponível de imediato. A sincronização remota fica
 // para depois da primeira renderização, evitando que Auth/Firestore concorram
