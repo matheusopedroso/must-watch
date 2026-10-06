@@ -1,12 +1,46 @@
 <script>
-/* pilha compartilhada por todos os modais: o Esc (e o "voltar") fecha só o que está por cima */
+/*
+ * Pilha compartilhada por todos os modais: o Esc e o "voltar" fecham só o de cima.
+ * Cada item: { id, fechar }.
+ */
 const pilha = []
 let abertos = 0
 let sequencia = 0
+
+/*
+ * Botão/gesto "voltar" do celular com modal aberto: fecha o modal em vez de sair da
+ * página. Sem mexer no histórico (pushState/back brigavam com o roteador: um modal
+ * fechando desfazia a navegação seguinte e outro modal abria e fechava na hora).
+ * Como funciona: um "popstate" (voltar do navegador) marca a navegação; o guarda do
+ * roteador a cancela se houver modal aberto (o roteador repõe a URL) e fecha o de cima.
+ * Cliques em links (router.push) não passam pelo popstate e seguem normalmente.
+ */
+let instalado = false
+let veioDoVoltar = false
+function instalarVoltar(router) {
+  if (instalado || !router) return
+  instalado = true
+  // a marca vale só para a navegação que o próprio popstate dispara (logo em seguida);
+  // a reposição de URL feita pelo roteador também gera popstate, e não pode ficar valendo
+  let limpar = null
+  window.addEventListener('popstate', () => {
+    veioDoVoltar = true
+    clearTimeout(limpar)
+    limpar = setTimeout(() => { veioDoVoltar = false }, 400)
+  })
+  router.beforeEach(() => {
+    const voltar = veioDoVoltar
+    veioDoVoltar = false
+    if (!voltar || !pilha.length) return true
+    pilha[pilha.length - 1].fechar()
+    return false
+  })
+}
 </script>
 
 <script setup>
 import { ref, watch, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
 import { useEventListener } from '@vueuse/core'
 
 const props = defineProps({
@@ -17,35 +51,21 @@ const props = defineProps({
 })
 const emit = defineEmits(['fechar'])
 const id = `modal-${++sequencia}`
+instalarVoltar(useRouter())
 
-/*
- * Botão/gesto "voltar" do celular: ao abrir, o modal ganha uma entrada no histórico
- * (sem mudar a URL; mantém o estado do vue-router). O "voltar" consome essa entrada e
- * fecha o modal, em vez de sair da página. Fechando pelo ×, fundo ou Esc, a entrada
- * é desfeita para o histórico não acumular.
- */
-let fechouPeloVoltar = false
 function aoAbrir() {
-  pilha.push(id)
+  if (pilha.some((m) => m.id === id)) return
+  pilha.push({ id, fechar: () => emit('fechar') })
   abertos++
   document.body.style.overflow = 'hidden' // trava a rolagem da página por trás
-  fechouPeloVoltar = false
-  history.pushState({ ...(history.state || {}), modal: id }, '')
 }
 function aoFechar() {
-  const i = pilha.indexOf(id)
+  const i = pilha.findIndex((m) => m.id === id)
   if (i < 0) return
   pilha.splice(i, 1)
   abertos--
   if (abertos <= 0) document.body.style.overflow = ''
-  if (!fechouPeloVoltar && history.state?.modal === id) history.back()
 }
-useEventListener(window, 'popstate', () => {
-  if (props.aberto && pilha[pilha.length - 1] === id && history.state?.modal !== id) {
-    fechouPeloVoltar = true
-    emit('fechar')
-  }
-})
 
 /* arrastar para baixo fecha (celular): só puxando com o conteúdo no topo */
 const folha = ref(null)
@@ -71,7 +91,7 @@ watch(
 onBeforeUnmount(aoFechar)
 
 useEventListener(document, 'keydown', (e) => {
-  if (e.key === 'Escape' && props.aberto && pilha[pilha.length - 1] === id) emit('fechar')
+  if (e.key === 'Escape' && props.aberto && pilha[pilha.length - 1]?.id === id) emit('fechar')
 })
 </script>
 
