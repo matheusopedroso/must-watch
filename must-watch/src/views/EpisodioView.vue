@@ -17,6 +17,9 @@ import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import ModalDubladores from '@/components/ModalDubladores.vue'
 import ModalDublador from '@/components/ModalDublador.vue'
+import { useMarcarAnteriores } from '@/composables/useMarcarAnteriores'
+
+const oferecerAnteriores = useMarcarAnteriores()
 
 const route = useRoute()
 const router = useRouter()
@@ -183,7 +186,8 @@ async function alternarVisto() {
     numero.value,
     midiaSerie.value,
   )
-  if (marcado) return
+  // marcou o 5 com o 1 ao 4 em aberto: pergunta se marca os anteriores também
+  if (marcado) await oferecerAnteriores({ serieChave: serieChave.value, temporada: temporada.value, numero: numero.value, serie: midiaSerie.value })
 }
 
 function carregarMais() {

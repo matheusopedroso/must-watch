@@ -34,6 +34,7 @@ import { useDublagensStore } from '@/stores/dublagens'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
+import { useNumeroAnimado } from '@/composables/useFeedback'
 
 const route = useRoute()
 const router = useRouter()
@@ -197,6 +198,9 @@ const progressoSerie = computed(() => {
   }
   return { lancados, vistos, pct: lancados ? Math.round((vistos / lancados) * 100) : 0 }
 })
+// microinteração: o número de vistos e a % contam até o valor novo ao marcar episódios
+const vistosAnimado = useNumeroAnimado(() => progressoSerie.value?.vistos || 0)
+const pctAnimado = useNumeroAnimado(() => progressoSerie.value?.pct || 0)
 const STATUS_SERIE = {
   'Returning Series': 'Em exibição',
   Ended: 'Finalizada',
@@ -554,11 +558,11 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 <span>
                   {{
                     progressoSerie.vistos
-                      ? `${progressoSerie.vistos} de ${plural(progressoSerie.lancados, 'episódio', 'episódios')}`
+                      ? `${vistosAnimado} de ${plural(progressoSerie.lancados, 'episódio', 'episódios')}`
                       : 'Nenhum episódio marcado ainda'
                   }}
                 </span>
-                <strong v-if="progressoSerie.vistos">{{ progressoSerie.pct === 100 ? 'Em dia ✓' : `${progressoSerie.pct}%` }}</strong>
+                <strong v-if="progressoSerie.vistos">{{ progressoSerie.pct === 100 ? 'Em dia ✓' : `${pctAnimado}%` }}</strong>
               </div>
               <div
                 class="serie-barra"
@@ -1412,7 +1416,7 @@ body.modal-aberto { overflow: hidden; }
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--teal), #8cc7be);
-  transition: width 0.4s ease;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); /* mesmo ritmo do número animado */
 }
 .serie-agenda {
   margin: 9px 0 0;

@@ -8,6 +8,8 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { detalhes as buscarDetalhes, elencoDaTemporada, episodiosDaTemporada, imagem, imagemFundo } from '@/services/tmdb'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
+import { useNumeroAnimado } from '@/composables/useFeedback'
+import { useMarcarAnteriores } from '@/composables/useMarcarAnteriores'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
 import { useDublagensStore } from '@/stores/dublagens'
@@ -27,6 +29,7 @@ const historico = useHistoricoStore()
 const ui = useUiStore()
 const dublagens = useDublagensStore()
 const pessoasStore = usePessoasStore()
+const oferecerAnteriores = useMarcarAnteriores()
 
 const serieId = computed(() => Number(route.params.serieId))
 const numero = computed(() => Number(route.params.temporada))
@@ -58,6 +61,9 @@ const progresso = computed(() => {
   const feitos = Math.min(vistos.value, lancados.value)
   return { vistos: feitos, lancados: lancados.value, pct: lancados.value ? Math.round((feitos / lancados.value) * 100) : 0 }
 })
+// microinteração: número de vistos e % contam até o valor novo
+const vistosAnimado = useNumeroAnimado(() => progresso.value?.vistos || 0)
+const pctAnimado = useNumeroAnimado(() => progresso.value?.pct || 0)
 
 watch([serieId, numero], async ([id, n]) => {
   carregando.value = true
@@ -114,7 +120,10 @@ async function alternarEpisodio(episodio) {
   if (!(await ui.exigirLogin('visto', () => alternarEpisodio(episodio)))) return
   if (!serie.value) return
   const marcado = historico.alternarEpisodio(chave.value, numero.value, episodio.numero, serie.value)
-  ui.avisar(marcado ? `Episódio ${episodio.numero} marcado como visto ✓` : `Episódio ${episodio.numero} desmarcado`)
+  if (!marcado) { ui.avisar(`Episódio ${episodio.numero} desmarcado`); return }
+  // marcou o 5 com o 1 ao 4 em aberto: pergunta se marca os anteriores também
+  const marcouAnteriores = await oferecerAnteriores({ serieChave: chave.value, temporada: numero.value, numero: episodio.numero, serie: serie.value })
+  if (!marcouAnteriores) ui.avisar(`Episódio ${episodio.numero} marcado como visto ✓`)
 }
 
 async function alternarTodos() {
@@ -219,8 +228,8 @@ async function compartilhar() {
             <!-- progresso na temporada + próximo episódio (mesmo padrão da página da série) -->
             <div v-if="episodios.length" class="serie-progresso">
               <div class="serie-progresso-topo">
-                <span>{{ progresso.vistos ? `${progresso.vistos} de ${plural(progresso.lancados, 'episódio', 'episódios')}` : 'Nenhum episódio marcado ainda' }}</span>
-                <strong v-if="progresso.vistos">{{ progresso.pct === 100 ? 'Em dia ✓' : `${progresso.pct}%` }}</strong>
+                <span>{{ progresso.vistos ? `${vistosAnimado} de ${plural(progresso.lancados, 'episódio', 'episódios')}` : 'Nenhum episódio marcado ainda' }}</span>
+                <strong v-if="progresso.vistos">{{ progresso.pct === 100 ? 'Em dia ✓' : `${pctAnimado}%` }}</strong>
               </div>
               <div class="serie-barra" role="progressbar" :aria-valuenow="progresso.pct" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso na temporada">
                 <span :style="{ width: `${progresso.pct}%` }" />
@@ -359,7 +368,7 @@ async function compartilhar() {
 .serie-progresso-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 7px; font-size: 12.5px; color: var(--muted); }
 .serie-progresso-topo strong { color: var(--teal); font-size: 12px; font-weight: 800; }
 .serie-barra { height: 6px; border-radius: 999px; background: rgba(244, 237, 224, 0.12); overflow: hidden; }
-.serie-barra span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--teal), #8cc7be); transition: width 0.4s ease; }
+.serie-barra span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--teal), #8cc7be); transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); /* mesmo ritmo do número animado */ }
 .serie-agenda { margin: 9px 0 0; font-size: 12.5px; color: var(--muted); }
 .serie-agenda b { color: var(--cream); font-weight: 700; }
 .serie-agenda .serie-data { color: var(--gold); }

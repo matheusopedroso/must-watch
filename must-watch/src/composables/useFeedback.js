@@ -25,3 +25,29 @@ export function usePulo(ligado) {
   })
   return pulou
 }
+
+/*
+ * Número animado: acompanha `alvo` (ref/getter) contando até o valor novo em `duracao` ms,
+ * em vez de pular. Na primeira vez já mostra o valor (sem contar do zero ao abrir a página).
+ * Com "reduzir movimento", troca direto.
+ */
+export function useNumeroAnimado(alvo, duracao = 450) {
+  const valor = ref(Number(typeof alvo === 'function' ? alvo() : alvo.value) || 0)
+  const reduzir = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  let quadro = null
+  watch(alvo, (novo) => {
+    const fim = Number(novo) || 0
+    cancelAnimationFrame(quadro)
+    if (reduzir || fim === valor.value) { valor.value = fim; return }
+    const inicio = valor.value
+    const t0 = performance.now()
+    const passo = (t) => {
+      const p = Math.min(1, (t - t0) / duracao)
+      const suave = 1 - (1 - p) ** 3 // desacelera no fim
+      valor.value = Math.round(inicio + (fim - inicio) * suave)
+      if (p < 1) quadro = requestAnimationFrame(passo)
+    }
+    quadro = requestAnimationFrame(passo)
+  })
+  return valor
+}
