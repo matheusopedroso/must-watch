@@ -11,7 +11,8 @@ export function vibrar(ms = 10) {
   try { navigator.vibrate?.(ms) } catch { /* navegador sem vibração */ }
 }
 
-export function usePulo(ligado) {
+// duracao: quanto tempo a classe fica (o coração usa mais, para o estouro terminar)
+export function usePulo(ligado, duracao = 320) {
   const pulou = ref(false)
   let timer = null
   watch(ligado, (agora, antes) => {
@@ -20,7 +21,7 @@ export function usePulo(ligado) {
     clearTimeout(timer)
     requestAnimationFrame(() => {
       pulou.value = true
-      timer = setTimeout(() => { pulou.value = false }, 320)
+      timer = setTimeout(() => { pulou.value = false }, duracao)
     })
   })
   return pulou
