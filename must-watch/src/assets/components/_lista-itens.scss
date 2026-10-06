@@ -1,0 +1,28 @@
+/*
+ * Lista vertical de títulos (Quero ver, listas, Assistidos), usada com
+ * <TransitionGroup name="lista-item" tag="div" class="lista-itens">.
+ * Microinteração: ao remover, o item encolhe e some, e os de baixo deslizam para o lugar;
+ * ao entrar, aparece com um fade curto.
+ */
+.lista-itens {
+  position: relative; /* o item saindo fica "solto" (absolute) enquanto os outros sobem */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.lista-item-move { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.lista-item-enter-active,
+.lista-item-leave-active { transition: opacity 0.25s ease, transform 0.25s ease; }
+.lista-item-enter-from { opacity: 0; transform: translateY(6px); }
+.lista-item-leave-to { opacity: 0; transform: scale(0.94); }
+.lista-item-leave-active { position: absolute; left: 16px; right: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lista-item-move,
+  .lista-item-enter-active,
+  .lista-item-leave-active { transition: none; }
+}

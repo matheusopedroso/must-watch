@@ -96,7 +96,7 @@ function remover(item) {
       </button>
     </div>
 
-    <div v-if="itensVisiveis.length" class="itens">
+    <TransitionGroup v-if="itensVisiveis.length" name="lista-item" tag="div" class="lista-itens">
       <ItemMidia
         v-for="item in itensVisiveis.slice(0, quantidadeVisivel)"
         :key="item.chave"
@@ -124,7 +124,7 @@ function remover(item) {
         <span v-if="item.notaUsuario" class="meta-separador" aria-hidden="true">•</span>
         <span v-if="item.notaUsuario" class="minha-nota">{{ estrelas(item.notaUsuario) }}</span>
       </ItemMidia>
-    </div>
+    </TransitionGroup>
 
     <BotaoCarregarMais
       v-if="itensVisiveis.length > quantidadeVisivel"
@@ -198,14 +198,6 @@ font-size: 12px;
   justify-content: center;
 gap: 8px;
 margin-bottom: 16px;
-}
-.itens {
-  display: flex;
-  flex-direction: column;
-gap: 8px;
-  max-width: 620px;
-margin: 0 auto;
-padding: 0 16px;
 }
 .pelo-app {
   color: var(--gold);

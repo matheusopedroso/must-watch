@@ -107,11 +107,11 @@ async function excluir() {
     </form>
     <CabecalhoTela v-else :titulo="nome" :subtitulo="subtitulo" />
 
-    <div v-if="itens.length" class="itens">
+    <TransitionGroup v-if="itens.length" name="lista-item" tag="div" class="lista-itens">
       <ItemMidia v-for="item in itens" :key="item.chave" :item="item" @remover="remover(item)">
         adicionado {{ tempoRelativo(item.adicionado) }}
       </ItemMidia>
-    </div>
+    </TransitionGroup>
 
     <div v-else class="estado">
       <div class="emoji">{{ ehQueroVer ? '❤' : '🎞️' }}</div>
@@ -211,14 +211,6 @@ font-size: 12px;
 padding: 8px 16px;
   border-radius: 999px;
   cursor: pointer;
-}
-.itens {
-  display: flex;
-  flex-direction: column;
-gap: 8px;
-  max-width: 620px;
-margin: 0 auto;
-padding: 0 16px;
 }
 .emoji {
 font-size: 40px;
