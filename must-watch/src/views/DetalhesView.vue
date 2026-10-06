@@ -1,12 +1,12 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 import BotaoLista from '@/components/BotaoLista.vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import TrailerTitulo from '@/components/TrailerTitulo.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
+import ModalAcoes from '@/components/ModalAcoes.vue'
 import AbaGuia from '@/components/titulo/AbaGuia.vue'
 import SecaoTemporadas from '@/components/titulo/SecaoTemporadas.vue'
 import AbaElenco from '@/components/titulo/AbaElenco.vue'
@@ -359,6 +359,18 @@ function voltar() {
   else router.push('/')
 }
 
+/* "⋮ Mais": links externos do título num modal (IMDb, Letterboxd) */
+const vendoMaisAcoes = ref(false)
+const maisAcoes = computed(() => [
+  midia.value?.imdb && { id: 'imdb', icone: 'externo', rotulo: 'Ver no IMDb', descricao: 'Notas, elenco completo e curiosidades' },
+  midia.value?.tipo === 'filme' && { id: 'letterboxd', icone: 'externo', rotulo: 'Avaliar no Letterboxd', descricao: 'Abrir o filme no Letterboxd' },
+].filter(Boolean))
+function escolherMaisAcao(acao) {
+  vendoMaisAcoes.value = false
+  const url = acao === 'imdb' ? linkImdb.value : acao === 'letterboxd' ? `https://letterboxd.com/tmdb/${midia.value.id}/` : ''
+  if (url) window.open(url, '_blank', 'noopener')
+}
+
 async function compartilhar() {
   if (!midia.value) return
   const url = window.location.href
@@ -447,7 +459,6 @@ watch(chave, () => (creditosAbertos.value = new Set()))
       tamanho-titulo="13px"
       transicao-top
       :compartilhar-desabilitado="!midia"
-      :letterboxd-id="midia?.tipo === 'filme' ? midia?.id : null"
       @voltar="voltar"
       @compartilhar="compartilhar"
     />
@@ -475,8 +486,6 @@ watch(chave, () => (creditosAbertos.value = new Set()))
               :alt="`Pôster de ${midia.titulo}`"
             />
             <div v-else class="poster vazio">sem pôster</div>
-            <BotaoLista :midia="midia" grande class="poster-btn left" />
-            <BotaoQueroVer :midia="midia" grande class="poster-btn right" />
           </div>
 
           <div class="hero-info">
@@ -559,15 +568,11 @@ watch(chave, () => (creditosAbertos.value = new Set()))
             </div>
 
             <!-- ações discretas: ícone redondo + rótulo -->
+            <!-- ações: Lista · Assistido · Avaliar · Compartilhar · ⋮ (IMDb e Letterboxd no modal) -->
             <div class="hero-actions">
-              <!-- celular: o pôster some, então lista e "quero ver" vêm para cá (mesmo componente do pôster) -->
-              <div class="acao-celular">
+              <div class="acao-lista">
                 <BotaoLista :midia="midia" grande />
                 <span>Lista</span>
-              </div>
-              <div class="acao-celular">
-                <BotaoQueroVer :midia="midia" grande />
-                <span>Quero ver</span>
               </div>
               <AcaoIcone
                 rotulo="Assistido"
@@ -576,13 +581,16 @@ watch(chave, () => (creditosAbertos.value = new Set()))
                 @click="clicarAssistido"
               ><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.7 2.7L16.5 9.5" /></svg></AcaoIcone>
               <AcaoIcone
-                :rotulo="avaliacaoAtual ? `Sua nota: ${avaliacaoAtual.nota}` : 'Avaliar'"
+                :rotulo="avaliacaoAtual ? `Nota ${avaliacaoAtual.nota}` : 'Avaliar'"
                 :ativa="Boolean(avaliacaoAtual)"
                 :titulo="avaliacaoAtual ? 'Editar sua avaliação' : 'Avaliar e escrever uma análise'"
                 @click="abrirAvaliacao()"
               ><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9Z" /></svg></AcaoIcone>
-              <AcaoIcone v-if="midia.imdb" rotulo="Ver no IMDb" :href="linkImdb">
-                <svg class="logo-imdb" viewBox="0 0 32 16" style="width: 28px; height: 14px; stroke: none"><rect width="32" height="16" rx="3" fill="#f5c518" /><text x="16" y="12" text-anchor="middle" font-size="10" font-weight="900" font-family="Arial, sans-serif" fill="#000" stroke="none">IMDb</text></svg>
+              <AcaoIcone rotulo="Compartilhar" @click="compartilhar">
+                <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
+              </AcaoIcone>
+              <AcaoIcone v-if="maisAcoes.length" rotulo="Mais" titulo="Ver no IMDb, Letterboxd…" @click="vendoMaisAcoes = true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="12" cy="18.5" r="1.4" /></svg>
               </AcaoIcone>
             </div>
           </div>
@@ -826,6 +834,15 @@ watch(chave, () => (creditosAbertos.value = new Set()))
     @fechar="importandoDublagem = false"
   />
 
+  <ModalAcoes
+    :aberto="vendoMaisAcoes"
+    :titulo="midia?.titulo || ''"
+    subtitulo="Mais ações"
+    :opcoes="maisAcoes"
+    @escolher="escolherMaisAcao"
+    @fechar="vendoMaisAcoes = false"
+  />
+
   <ModalSugerirDublagem
     :aberto="Boolean(atorSugerindo)"
     :ator="atorSugerindo"
@@ -923,21 +940,18 @@ watch(chave, () => (creditosAbertos.value = new Set()))
   column-gap: 34px;
   row-gap: 0;
 }
-.acao-celular { display: none; }
-@media (max-width: 560px) {
-  .acao-celular {
-    display: grid; justify-items: center; gap: 6px; width: 76px;
-    color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 600; text-align: center;
-  }
-  /* mesmo círculo das outras ações (AcaoIcone): 40px, claro translúcido; ligado = verde-água */
-  .acao-celular :deep(.botao-redondo) {
-    width: 40px; height: 40px; border: 0; box-shadow: none; backdrop-filter: none;
-    background: rgba(244, 237, 224, 0.1); color: var(--cream);
-  }
-  .acao-celular :deep(.botao-redondo:hover) { background: rgba(244, 237, 224, 0.18); }
-  .acao-celular :deep(.botao-redondo.on) { background: var(--teal); color: #08201d; }
-  .acao-celular :deep(.botao-redondo svg) { width: 20px; height: 20px; }
+/* "Lista" no mesmo formato das AcaoIcone: círculo de 40px claro translúcido; ligado = verde-água */
+.acao-lista {
+  display: grid; justify-items: center; gap: 6px; width: 76px;
+  color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 600; text-align: center;
 }
+.acao-lista :deep(.botao-redondo) {
+  width: 40px; height: 40px; border: 0; box-shadow: none; backdrop-filter: none;
+  background: rgba(244, 237, 224, 0.1); color: var(--cream);
+}
+.acao-lista :deep(.botao-redondo:hover) { background: rgba(244, 237, 224, 0.18); }
+.acao-lista :deep(.botao-redondo.on) { background: var(--teal); color: #08201d; }
+.acao-lista :deep(.botao-redondo svg) { width: 20px; height: 20px; }
 /* progresso + ações: no desktop ficam na coluna do título, logo abaixo dele */
 .hero-extra { grid-column: 2; max-width: 720px; }
 .poster-wrap {
@@ -957,12 +971,6 @@ watch(chave, () => (creditosAbertos.value = new Set()))
   place-items: center;
   color: var(--muted);
 }
-.poster-btn {
-  position: absolute;
-  bottom: 11px;
-}
-.poster-btn.left { left: 11px; }
-.poster-btn.right { right: 11px; }
 .hero-info {
   max-width: 720px;
   padding-bottom: 4px;
@@ -1348,9 +1356,9 @@ body.modal-aberto { overflow: hidden; }
   .hero-inner { row-gap: 0; }
   /* progresso e ações ocupam a largura toda, abaixo do bloco pôster + título */
   .hero-extra { grid-column: 1 / -1; }
-  /* 5 ações numa linha (lista, quero ver, assistido, avaliar, IMDb) */
+  /* 5 ações numa linha (lista, assistido, avaliar, compartilhar, mais) */
   .hero-actions { gap: 4px; margin-top: 14px; justify-content: space-between; flex-wrap: nowrap; }
-  .hero-actions :deep(.acao), .acao-celular { width: 62px; }
+  .hero-actions :deep(.acao), .acao-lista { width: 62px; }
 }
 
 /* ── progresso na série ── */

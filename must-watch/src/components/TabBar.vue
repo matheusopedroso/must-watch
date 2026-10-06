@@ -1,18 +1,16 @@
 <script setup>
+import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { ref, computed, watch } from 'vue'
+import { useContaStore } from '@/stores/conta'
+import AvatarConta from '@/components/AvatarConta.vue'
 
 const props = defineProps({
   navegacaoOculta: { type: Boolean, default: false },
 })
-import { useContaStore } from '@/stores/conta'
 
 const route = useRoute()
 const conta = useContaStore()
 
-const fotoFalhou = ref(false)
-watch(() => conta.usuario?.foto, () => (fotoFalhou.value = false))
-const inicial = computed(() => (conta.usuario?.nome || conta.usuario?.email || 'G').trim().charAt(0).toUpperCase())
 
 const abas = [
   { para: '/', rotulo: 'Início', icone: 'inicio' },
@@ -71,14 +69,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
     </nav>
 
     <RouterLink to="/ajustes" class="perfil d-grid grid-center radius-full" aria-label="Abrir ajustes e perfil">
-      <span v-if="conta.conectadoGoogle && conta.usuario?.foto && !fotoFalhou" class="avatar d-grid grid-center radius-full overflow-hidden">
-        <img :src="conta.usuario.foto" alt="" referrerpolicy="no-referrer" @error="fotoFalhou = true" />
-      </span>
-      <span v-else-if="conta.conectadoGoogle" class="avatar d-grid grid-center radius-full">{{ inicial }}</span>
-      <svg v-else class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="8" r="3.5" />
-        <path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6" />
-      </svg>
+      <AvatarConta />
     </RouterLink>
   </header>
 
@@ -107,6 +98,15 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
         </template>
       </svg>
       <span>{{ aba.rotulo }}</span>
+    </RouterLink>
+    <!-- celular: o perfil fica aqui (o menu do topo sai das telas com banner) -->
+    <RouterLink
+      to="/ajustes"
+      :class="['perfil-movel', 'p-t-sx', 'p-r-sx', 'p-b-sx', 'p-l-sx', 'radius-md', { active: ativa('/ajustes') }]"
+      aria-label="Abrir ajustes e perfil"
+    >
+      <span class="perfil-movel-foto"><AvatarConta /></span>
+      <span>Perfil</span>
     </RouterLink>
   </nav>
 </template>
@@ -186,21 +186,14 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   border: 1px solid rgba(244, 237, 224, 0.12);
 }
 .perfil:hover { color: var(--gold); border-color: rgba(232, 184, 75, 0.45); }
-.perfil svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
+.perfil-movel-foto {
+  display: grid; place-items: center; width: 22px; height: 22px; overflow: hidden; border-radius: 50%;
+  background: rgba(244, 237, 224, 0.08);
 }
-.avatar {
-  width: 100%;
-  height: 100%;
-  color: var(--gold);
-  font-family: var(--display);
-  font-size: 13px;
-  font-weight: 800;
-}
-.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.perfil-movel.active .perfil-movel-foto { box-shadow: 0 0 0 2px var(--gold); }
+/* a foto é um <span> filho do link, como o rótulo: sem isto, a regra que esconde o
+   rótulo das abas inativas (max-width: 0) escondia a foto também */
+.mobile-tabbar a > .perfil-movel-foto { flex: 0 0 auto; max-width: none; opacity: 1; }
 .mobile-tabbar {
   left: 50%;
   bottom: calc(env(safe-area-inset-bottom) + 10px);
@@ -290,6 +283,8 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   }
 
   .mobile-tabbar { display: flex; }
+  .perfil { display: none; }
+  .nav-flutuante { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 430px) {

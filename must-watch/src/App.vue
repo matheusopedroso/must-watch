@@ -19,6 +19,11 @@ const conta = useContaStore()
 // ele sobe. As barras contextuais (Busca/Detalhes) usam a mesma variável CSS
 // para ocupar o espaço liberado sem ficarem atrás da navegação.
 const navegacaoOculta = ref(false)
+// telas com banner (título, temporada, episódio, pessoa, estúdio): no celular o menu do
+// topo não aparece — fica só a barra do título (que entra ao rolar) e a barra de baixo,
+// onde está o perfil
+const TELAS_COM_BANNER = new Set(['detalhes', 'temporada', 'episodio', 'ator', 'diretor', 'estudio'])
+const semMenuNoCelular = () => TELAS_COM_BANNER.has(route.name) && window.matchMedia('(max-width: 560px)').matches
 let ultimoScroll = 0
 let frameScroll = 0
 
@@ -27,7 +32,9 @@ function atualizarNavegacaoPeloScroll() {
   const atual = Math.max(0, window.scrollY || 0)
   const delta = atual - ultimoScroll
 
-  if (atual <= 8) {
+  if (semMenuNoCelular()) {
+    navegacaoOculta.value = true
+  } else if (atual <= 8) {
     navegacaoOculta.value = false
   } else if (Math.abs(delta) >= 8) {
     navegacaoOculta.value = delta > 0
@@ -70,9 +77,9 @@ onBeforeUnmount(() => {
 })
 
 watch(() => route.fullPath, () => {
-  navegacaoOculta.value = false
   ultimoScroll = window.scrollY || 0
-})
+  navegacaoOculta.value = semMenuNoCelular()
+}, { immediate: true })
 
 onMounted(() => {
   const iniciar = async () => {

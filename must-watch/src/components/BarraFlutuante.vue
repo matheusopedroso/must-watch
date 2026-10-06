@@ -6,7 +6,6 @@ const props = defineProps({
   tituloFallback: { type: String, default: '' },
   compartilharDesabilitado: { type: Boolean, default: false },
   compartilharVisivel: { type: Boolean, default: true },
-  letterboxdId: { type: [String, Number], default: null },
   top: { type: String, default: '16px' },
   margemTop: { type: String, default: '16px' },
   raio: { type: String, default: '16px' },
@@ -17,8 +16,8 @@ const props = defineProps({
 const emit = defineEmits(['voltar', 'compartilhar'])
 
 /*
- * Celular: no topo da página a barra fica "recolhida" — só os botões, sobre a imagem
- * de fundo; o fundo e o título aparecem depois de rolar um pouco (CSS em max-width 560px).
+ * Celular: no topo da página a barra fica escondida (a cena de fundo aparece inteira);
+ * ela entra depois de rolar um pouco (CSS em max-width 560px).
  */
 const noTopo = ref(true)
 let agendado = false
@@ -69,21 +68,6 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
     </div>
 
     <div class="barra-acoes d-flex align-center gap-sx">
-      <a
-        v-if="props.letterboxdId"
-        class="barra-btn letterboxd grid-center radius-default"
-        :href="`https://letterboxd.com/tmdb/${props.letterboxdId}/`"
-        target="_blank"
-        rel="noopener"
-        aria-label="Ver no Letterboxd"
-        title="Ver no Letterboxd"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="5.5" cy="12" r="4.3" fill="#ff8000" />
-          <circle cx="18.5" cy="12" r="4.3" fill="#40bcf4" />
-          <circle cx="12" cy="12" r="4.3" fill="#00e054" />
-        </svg>
-      </a>
 
       <slot name="acoes" />
 
@@ -162,15 +146,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
   text-overflow: ellipsis;
 }
 
-.barra-btn.letterboxd svg {
-  width: 24px;
-  height: 24px;
-  stroke: none;
-}
 
-.barra-btn.letterboxd circle {
-  mix-blend-mode: screen;
-}
 
 @media (max-width: 760px) {
   .barra-flutuante {
@@ -193,17 +169,12 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
   }
 }
 
-/* celular, no topo da página: só os botões (com fundo próprio para ler sobre a imagem) */
-.barra-flutuante { transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, backdrop-filter 0.25s ease; }
+/* celular, no topo da página: a barra fica escondida e aparece ao rolar */
+.barra-flutuante { transition: opacity 0.25s ease, transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
 .barra-titulo { transition: opacity 0.2s ease; }
 @media (max-width: 560px) {
   .barra-flutuante[data-no-topo='true'] {
-    background: transparent; border-color: transparent; box-shadow: none;
-    backdrop-filter: none; -webkit-backdrop-filter: none;
-  }
-  .barra-flutuante[data-no-topo='true'] .barra-titulo { opacity: 0; }
-  .barra-flutuante[data-no-topo='true'] .barra-btn {
-    background: rgba(10, 8, 5, 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    opacity: 0; pointer-events: none; transform: translateY(-120%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
