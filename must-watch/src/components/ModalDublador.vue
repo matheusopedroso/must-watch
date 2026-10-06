@@ -280,14 +280,14 @@ function salvar() {
 </template>
 
 <style scoped>
-.lista, .resultados { display: grid; gap: 8px; margin-bottom: 12px; }
-.resultados { margin-top: 12px; }
+.lista, .resultados { display: grid; gap: 8px; margin-bottom: 16px; }
+.resultados { margin-top: 16px; }
 .item, .resultado {
-  padding: 10px; border-radius: 14px; font: inherit; color: inherit; text-align: left;
+  padding: 8px; border-radius: 14px; font: inherit; color: inherit; text-align: left;
   background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
 }
 .item { border-color: rgba(232, 184, 75, 0.36); }
-.item-linha, .resultado { display: flex; align-items: center; gap: 12px; width: 100%; }
+.item-linha, .resultado { display: flex; align-items: center; gap: 16px; width: 100%; }
 .resultado { cursor: pointer; }
 .resultado:hover:not(:disabled) { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); }
 .resultado:disabled { opacity: 0.5; cursor: default; }
@@ -308,44 +308,44 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
 .remover svg { width: 14px; height: 14px; }
 .remover:hover { border-color: #d98a78; }
 .remover:hover svg { stroke: #d98a78; }
-.temporadas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.temporadas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .temporadas-rotulo { color: var(--muted); font-family: var(--ui); font-size: 11px; margin-right: 4px; }
 .chip-temporada {
-  padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
+  padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
   background: none; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; cursor: pointer;
 }
 .chip-temporada.ativa { border-color: var(--gold); background: rgba(232, 184, 75, 0.14); color: var(--gold); }
-.estudios-temporada { margin: 6px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
-.campo-estudio { margin-top: 8px; padding: 10px 14px; font-size: 12px; }
+.estudios-temporada { margin: 8px 4px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.campo-estudio { margin-top: 8px; padding: 8px 16px; font-size: 12px; }
 .campo-observacao {
-  width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px 14px; border-radius: 999px;
+  width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px 16px; border-radius: 999px;
   background: rgba(244, 237, 224, 0.05); border: 1px solid rgba(244, 237, 224, 0.14);
   color: var(--cream); font-family: var(--ui); font-size: 12px; outline: none;
 }
 .campo-observacao:focus { border-color: var(--gold); }
 .campo-observacao::placeholder { color: var(--muted); }
-.aviso { font-size: 12px; color: var(--muted); margin: 0 8px 12px; }
+.aviso { font-size: 12px; color: var(--muted); margin: 0 8px 16px; }
 .manual {
-  display: block; width: 100%; margin-top: 12px; padding: 12px; border-radius: 999px;
+  display: block; width: 100%; margin-top: 16px; padding: 16px; border-radius: 999px;
   border: 1px dashed rgba(232, 184, 75, 0.5); background: none; color: var(--gold);
   font-family: var(--ui); font-size: 12px; cursor: pointer;
 }
 .salvar {
-  display: block; width: 100%; margin-top: 16px; padding: 14px; border: 0; border-radius: 999px;
+  display: block; width: 100%; margin-top: 16px; padding: 16px; border: 0; border-radius: 999px;
   background: linear-gradient(180deg, var(--gold), #d9a63a); color: #231803;
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
 }
 .salvar:disabled { opacity: 0.6; cursor: default; }
 .item.trocando { border-color: var(--gold); background: rgba(232, 184, 75, 0.08); }
-.origem { display: block; margin-top: 2px; color: var(--muted); font-size: 10.5px; font-weight: 400; }
-.trocar { margin-right: 6px; }
+.origem { display: block; margin-top: 4px; color: var(--muted); font-size: 10.5px; font-weight: 400; }
+.trocar { margin-right: 8px; }
 .trocar:hover { border-color: var(--gold); }
 .trocar:hover svg { stroke: var(--gold); }
 .item.trocando .trocar { border-color: var(--gold); }
 .item.trocando .trocar svg { stroke: var(--gold); }
 .aviso-troca {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;
-  padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(232, 184, 75, 0.4);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+  padding: 8px 16px; border-radius: 12px; border: 1px solid rgba(232, 184, 75, 0.4);
   background: rgba(232, 184, 75, 0.06); color: var(--gold); font-size: 12px;
 }
 .aviso-troca b { color: var(--cream); }

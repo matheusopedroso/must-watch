@@ -100,13 +100,13 @@ function confirmar() {
 
 <style scoped>
 .titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 24px; line-height: 1.1; text-align: center; }
-.rotulo { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
-.atalhos { display: flex; gap: 6px; }
+.rotulo { display: block; margin-bottom: 8px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.atalhos { display: flex; gap: 8px; }
 .opcao input { accent-color: var(--gold); width: 16px; height: 16px; flex: 0 0 auto; }
 .sem-poster { width: 34px; aspect-ratio: 2 / 3; border-radius: 6px; object-fit: cover; background: var(--ink-2); }
-.opcao { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--muted); font-size: 12px; cursor: pointer; }
+.opcao { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--muted); font-size: 12px; cursor: pointer; }
 .opcao b { color: var(--cream); }
-.acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
 /* aqui a prévia mostra pôsteres, não fotos */
 .previa { max-height: min(40vh, 400px); }

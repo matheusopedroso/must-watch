@@ -43,7 +43,7 @@ const valorExibido = computed(() => props.modelValue || props.opcoes[0]?.valor |
   border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.03);
 }
 .situacao {
-  flex: 1; min-height: 36px; padding: 0 10px; border: 0; border-radius: 999px; background: none;
+  flex: 1; min-height: 36px; padding: 0 8px; border: 0; border-radius: 999px; background: none;
   color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 700; cursor: pointer;
 }
 .situacao:hover { color: var(--cream); }

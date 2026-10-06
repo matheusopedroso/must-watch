@@ -110,8 +110,8 @@ async function alternarTemporada(t) {
 
 <style scoped>
 /* temporadas: grade de cartões (cada um abre a página da temporada) */
-.temporadas-secao { margin-top: 34px; padding-top: 28px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
-.temporadas-titulo { margin: 0 0 14px; font-family: var(--display); font-size: 18px; font-weight: 700; }
+.temporadas-secao { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
+.temporadas-titulo { margin: 0 0 16px; font-family: var(--display); font-size: 18px; font-weight: 700; }
 .temporada-cartao { display: grid; gap: 4px; color: inherit; text-decoration: none; }
 .temporada-capa {
   position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 10px;
@@ -121,11 +121,11 @@ async function alternarTemporada(t) {
 .temporada-cartao:hover .temporada-capa, .temporada-cartao:focus-visible .temporada-capa { border-color: rgba(232, 184, 75, 0.6); transform: translateY(-2px); }
 .temporada-cartao:focus-visible { outline: none; }
 .temporada-progresso {
-  position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: 999px;
+  position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 999px;
   background: rgba(10, 8, 5, 0.82); color: var(--cream); font-family: var(--ui); font-size: 10px; font-weight: 800;
 }
 .temporada-progresso.completa { background: var(--teal); color: #08201d; }
-.temporada-nome { margin-top: 6px; font-family: var(--ui); font-size: 14px; font-weight: 600; }
+.temporada-nome { margin-top: 8px; font-family: var(--ui); font-size: 14px; font-weight: 600; }
 .temporada-sub { color: var(--muted); font-family: var(--ui); font-size: 11.5px; font-weight: 600; }
 @media (max-width: 560px) { }
 .temporada-marcar {

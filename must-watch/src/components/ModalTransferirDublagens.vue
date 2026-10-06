@@ -241,16 +241,16 @@ function confirmar() {
 
 <style scoped>
 small { color: var(--muted); font-weight: 400; font-size: 10.5px; }
-.rotulo { display: block; margin: 0 2px 8px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
-.aviso { font-size: 12px; color: var(--muted); margin: 10px 4px 0; }
-.lista-pessoas { display: grid; gap: 6px; margin-top: 10px; }
-.usar-local { display: block; width: 100%; margin: 10px 0 0; padding: 8px 4px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; text-align: center; }
+.rotulo { display: block; margin: 0 4px 8px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.aviso { font-size: 12px; color: var(--muted); margin: 8px 4px 0; }
+.lista-pessoas { display: grid; gap: 8px; margin-top: 8px; }
+.usar-local { display: block; width: 100%; margin: 8px 0 0; padding: 8px 4px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; text-align: center; }
 .usar-local strong { color: var(--gold); font-weight: 600; }
 .usar-local:hover { color: var(--cream); }
-.pessoa-local { margin-top: 10px; text-align: left; }
-.voltar-tmdb { margin-top: 6px; }
+.pessoa-local { margin-top: 8px; text-align: left; }
+.voltar-tmdb { margin-top: 8px; }
 .pessoa {
-  display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border-radius: 12px;
+  display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px 8px; border-radius: 12px;
   font: inherit; color: inherit; text-align: left; cursor: pointer;
   background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
 }
@@ -259,23 +259,23 @@ small { color: var(--muted); font-weight: 400; font-size: 10.5px; }
 svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
 .nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 13px; font-weight: 700; }
 .link { border: 0; background: none; padding: 0; color: var(--gold); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; }
-.obras-topo { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; }
+.obras-topo { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
 .obras-topo .rotulo { margin-bottom: 0; }
-.acoes-todas { display: flex; gap: 12px; }
-.obras { display: grid; gap: 6px; margin-top: 8px; max-height: min(38vh, 360px); overflow-y: auto; overscroll-behavior: contain; }
+.acoes-todas { display: flex; gap: 16px; }
+.obras { display: grid; gap: 8px; margin-top: 8px; max-height: min(38vh, 360px); overflow-y: auto; overscroll-behavior: contain; }
 .obra {
-  display: grid; grid-template-columns: auto 34px minmax(0, 1fr); align-items: center; gap: 10px;
-  padding: 7px 10px; border-radius: 12px; cursor: pointer;
+  display: grid; grid-template-columns: auto 34px minmax(0, 1fr); align-items: center; gap: 8px;
+  padding: 8px 8px; border-radius: 12px; cursor: pointer;
   background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
 }
 .obra.marcada { border-color: rgba(232, 184, 75, 0.4); background: rgba(232, 184, 75, 0.05); }
 .obra input { accent-color: var(--gold); width: 16px; height: 16px; }
 .obra img, .sem-poster { width: 34px; aspect-ratio: 2 / 3; border-radius: 5px; object-fit: cover; background: var(--ink-2); }
-.obra-info { min-width: 0; display: grid; gap: 2px; }
+.obra-info { min-width: 0; display: grid; gap: 4px; }
 .obra-info strong { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .obra-info span { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .confirmar {
-  display: block; width: 100%; margin-top: 16px; padding: 14px; border: 0; border-radius: 999px;
+  display: block; width: 100%; margin-top: 16px; padding: 16px; border: 0; border-radius: 999px;
   background: linear-gradient(180deg, var(--gold), #d9a63a); color: #231803;
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.06em; cursor: pointer;
 }

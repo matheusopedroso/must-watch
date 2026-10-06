@@ -163,16 +163,16 @@ const idDiretor = (nome) =>
 </template>
 
 <style scoped>
-.premios { margin: 0; padding-top: 6px; color: var(--cream); font-size: 13px; line-height: 1.5; }
+.premios { margin: 0; padding-top: 8px; color: var(--cream); font-size: 13px; line-height: 1.5; }
 .top-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.65fr);
-  gap: 28px;
+  gap: 32px;
   align-items: start;
 }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 17px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .tag {
-  padding: 5px 10px;
+  padding: 4px 8px;
   border-radius: 999px;
   border: 1px solid rgba(111, 168, 160, 0.34);
   color: var(--teal);
@@ -188,7 +188,7 @@ const idDiretor = (nome) =>
   line-height: 1.78;
 }
 .situacao {
-  margin: 13px 0 0;
+  margin: 16px 0 0;
   min-height: 14px;
   color: var(--teal);
   font-size: 10.5px;
@@ -197,19 +197,19 @@ const idDiretor = (nome) =>
 }
 .creditos-titulo {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   margin-top: 24px;
-  padding-top: 2px;
+  padding-top: 4px;
 }
 .creditos-titulo + * { margin-top: 0; }
 .credito-linha {
   display: grid;
   grid-template-columns: 76px minmax(0, 1fr);
   align-items: start;
-  gap: 12px;
+  gap: 16px;
 }
 .credito-rotulo {
-  padding-top: 6px;
+  padding-top: 8px;
   color: var(--muted);
   font-size: 10px;
   font-weight: 700;
@@ -225,7 +225,7 @@ const idDiretor = (nome) =>
   display: inline-flex;
   align-items: center;
   min-height: 30px;
-  padding: 5px 11px;
+  padding: 4px 8px;
   border-radius: 999px;
   border: 1px solid rgba(244, 237, 224, 0.1);
   background: rgba(244, 237, 224, 0.035);
@@ -243,16 +243,16 @@ const idDiretor = (nome) =>
 }
 /* ficha técnica: pares rótulo/valor em duas colunas (uma no celular) */
 .ficha {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 22px 0 0;
-  padding-top: 18px; border-top: 1px solid rgba(244, 237, 224, 0.08);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 24px 0 0;
+  padding-top: 16px; border-top: 1px solid rgba(244, 237, 224, 0.08);
 }
 .ficha-item { min-width: 0; }
 .ficha dt { color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-.ficha dd { margin: 3px 0 0; color: var(--cream); font-size: 13.5px; line-height: 1.45; }
-@media (max-width: 560px) { .ficha { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ficha dd { margin: 4px 0 0; color: var(--cream); font-size: 13.5px; line-height: 1.45; }
+@media (max-width: 560px) { .ficha { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 .sem-dublagem {
-  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
   border: 1px dashed rgba(232, 184, 75, 0.45); background: none; color: var(--muted); font-family: var(--ui); font-size: 12px;
 }
 .sem-dublagem b { color: var(--gold); }
@@ -262,7 +262,7 @@ const idDiretor = (nome) =>
 @media (max-width: 760px) {
   .top-grid { grid-template-columns: 1fr; gap: 24px; }
   .tags { justify-content: flex-start; }
-    .credito-linha { grid-template-columns: 1fr; gap: 7px; }
+    .credito-linha { grid-template-columns: 1fr; gap: 8px; }
   .credito-rotulo { padding-top: 0; }
 }
 .credito-mais {

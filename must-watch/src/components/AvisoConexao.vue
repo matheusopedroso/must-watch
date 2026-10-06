@@ -43,7 +43,7 @@ onBeforeUnmount(() => {
 .sem-conexao {
   position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; z-index: 950; transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px);
-  padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  padding: 8px 16px; border-radius: 999px; white-space: nowrap;
   background: rgba(30, 24, 16, 0.94); border: 1px solid rgba(217, 138, 120, 0.45); color: #f0c2b7;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); backdrop-filter: blur(10px);
   font-family: var(--ui); font-size: 12px; font-weight: 700;

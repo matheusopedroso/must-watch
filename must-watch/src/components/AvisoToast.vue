@@ -42,7 +42,7 @@ const ICONES = {
   color: #231803;
   font-size: 12px;
   font-weight: 700;
-  padding: 14px 18px;
+  padding: 16px 16px;
   border-radius: 999px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   pointer-events: none;
@@ -53,7 +53,7 @@ const ICONES = {
   fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
 }
 .aviso-desfazer {
-  margin-left: 4px; padding: 7px 12px; border: 0; border-radius: 999px; cursor: pointer;
+  margin-left: 4px; padding: 8px 16px; border: 0; border-radius: 999px; cursor: pointer;
   background: rgba(35, 24, 3, 0.85); color: var(--gold);
   font-family: var(--ui); font-size: 12px; font-weight: 800;
 }

@@ -101,20 +101,20 @@ const podeMais = computed(() => pagina.value < Math.min(totalPaginas.value, 50))
 <style scoped>
 .grupos { display: flex; gap: 8px; }
 .grupo {
-  padding: 9px 16px; border-radius: 999px; cursor: pointer; border: 1px solid rgba(244, 237, 224, 0.14);
+  padding: 8px 16px; border-radius: 999px; cursor: pointer; border: 1px solid rgba(244, 237, 224, 0.14);
   background: none; color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 700;
 }
 .grupo.ativo { border-color: var(--gold); color: var(--cream); background: rgba(232, 184, 75, 0.08); }
-.resumo { margin: 12px 0 0; }
-.fila { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.resumo { margin: 16px 0 0; }
+.fila { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
 .item {
-  display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px; border-radius: 12px; cursor: pointer;
+  display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px 16px; border-radius: 12px; cursor: pointer;
   border: 1px solid rgba(244, 237, 224, 0.07); background: rgba(244, 237, 224, 0.03); color: inherit; font: inherit; text-align: left;
 }
 .item:hover { border-color: rgba(232, 184, 75, 0.45); }
 .posicao { width: 26px; flex: 0 0 auto; color: var(--muted); font-size: 12px; font-weight: 800; text-align: right; }
 .item img { width: 34px; aspect-ratio: 2 / 3; border-radius: 6px; object-fit: cover; flex: 0 0 auto; }
-.info { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.info { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .info strong { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .info small { color: var(--muted); font-size: 11.5px; }
 .seta { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

@@ -55,7 +55,7 @@ function clicar(evento) {
 
 <style scoped>
 .acao {
-  display: grid; justify-items: center; align-content: start; gap: 6px; width: 76px; padding: 0; border: 0;
+  display: grid; justify-items: center; align-content: start; gap: 8px; width: 76px; padding: 0; border: 0;
   background: none; color: var(--muted); font-family: var(--ui); text-decoration: none; cursor: pointer;
 }
 .acao-icone {

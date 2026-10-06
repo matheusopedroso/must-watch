@@ -77,6 +77,6 @@ async function analisar(aplicar = false) {
 
 <style scoped>
 .acoes-origem { display: flex; gap: 8px; }
-.falhas ul { margin: 0 0 12px; padding-left: 18px; color: #d98a78; font-size: 12px; line-height: 1.6; max-height: 200px; overflow-y: auto; word-break: break-word; }
+.falhas ul { margin: 0 0 16px; padding-left: 16px; color: #d98a78; font-size: 12px; line-height: 1.6; max-height: 200px; overflow-y: auto; word-break: break-word; }
 .falhas b { color: var(--cream); }
 </style>

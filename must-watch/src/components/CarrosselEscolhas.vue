@@ -356,8 +356,8 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
 /* cartão central grande; as pontas dos vizinhos aparecem nas laterais */
 .trilho {
   --largura: var(--largura-cartao);
-  display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-  padding: 8px calc((100% - var(--largura)) / 2) 12px;
+  display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: 8px calc((100% - var(--largura)) / 2) 16px;
 }
 .trilho::-webkit-scrollbar { display: none; }
 .cartao {
@@ -372,12 +372,12 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
 .cartao.destaque { box-shadow: 0 0 0 3px var(--gold), 0 24px 60px rgba(0, 0, 0, 0.55); }
 .cartao:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .poster { width: 100%; height: 100%; object-fit: cover; display: block; }
-.poster.vazio { display: grid; place-items: center; padding: 20px; color: var(--muted); text-align: center; }
+.poster.vazio { display: grid; place-items: center; padding: 24px; color: var(--muted); text-align: center; }
 .canto-sup { position: absolute; top: 12px; left: 12px; z-index: 2; }
 .canto-sup-dir { position: absolute; top: 12px; right: 12px; z-index: 2; }
 .rodape {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; justify-items: center; gap: 6px;
-  padding: 0 16px 18px; text-align: center; pointer-events: none;
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; justify-items: center; gap: 8px;
+  padding: 0 16px 16px; text-align: center; pointer-events: none;
 }
 .veu {
   position: absolute; left: 0; right: 0; bottom: 0; height: 60%; z-index: 1; pointer-events: none;
@@ -391,7 +391,7 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
 .info { display: inline-flex; align-items: center; gap: 8px; color: rgba(246, 239, 221, 0.9); font-family: var(--ui); font-size: 13px; font-weight: 600; }
 /* selo da classificação indicativa nas cores oficiais (L verde … 18 preto) */
 .classif {
-  min-width: 22px; padding: 1px 5px; border-radius: 4px; color: #fff; font-size: 11px; font-weight: 800; text-align: center;
+  min-width: 22px; padding: 4px 4px; border-radius: 4px; color: #fff; font-size: 11px; font-weight: 800; text-align: center;
   background: #555; border: 1px solid rgba(255, 255, 255, 0.25);
 }
 .classif.c-L { background: #0a9e48; }
@@ -401,15 +401,15 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
 .classif.c-16 { background: #d3171d; }
 .classif.c-18 { background: #111; }
 .selo {
-  padding: 3px 10px; border-radius: 8px; background: rgba(244, 237, 224, 0.92); color: #14100b;
+  padding: 4px 8px; border-radius: 8px; background: rgba(244, 237, 224, 0.92); color: #14100b;
   font-family: var(--ui); font-size: 11px; font-weight: 800;
 }
 .selo-solto { position: absolute; left: 50%; bottom: 16px; z-index: 1; transform: translateX(-50%); }
 .cartao.espiao {
   /* fica na margem esquerda do trilho: aparece, mas a rolagem não chega nele */
-  margin-left: calc(-1 * (var(--largura) + 14px)); pointer-events: none;
+  margin-left: calc(-1 * (var(--largura) + 16px)); pointer-events: none;
 }
-.bolinhas { display: flex; justify-content: center; gap: 6px; margin-top: 2px; }
+.bolinhas { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
 .bolinha { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgba(244, 237, 224, 0.25); cursor: pointer; transition: width 0.25s, background 0.25s; }
 .bolinha.ativa { width: 20px; background: var(--gold); }
 .esqueleto.cartao { cursor: default; }

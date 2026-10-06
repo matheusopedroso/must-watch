@@ -84,7 +84,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', atualizar))
 .trilho {
   display: grid; grid-auto-flow: column; grid-auto-columns: var(--trilho-largura); gap: var(--trilho-espaco);
   /* folga em cima: cartões que sobem no hover ou têm borda não são cortados pela rolagem */
-  overflow-x: auto; padding: 6px 0 8px; margin-top: -6px; scroll-snap-type: x proximity; scrollbar-width: none;
+  overflow-x: auto; padding: 8px 0 8px; margin-top: -6px; scroll-snap-type: x proximity; scrollbar-width: none;
   /* contexto próprio de camadas: z-index dos itens (ex.: rostos encavalados) não passa por cima das setas */
   isolation: isolate;
 }

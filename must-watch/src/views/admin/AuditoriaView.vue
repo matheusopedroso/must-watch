@@ -200,26 +200,26 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
 <style scoped>
 .grupos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .grupo {
-  display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
   border: 1px solid rgba(244, 237, 224, 0.14); background: none; color: var(--muted);
   font-family: var(--ui); font-size: 12px; font-weight: 800;
 }
 .grupo span { opacity: 0.75; }
 .grupo.ativo { border-color: var(--gold); background: var(--gold); color: #231803; }
-.atualizar { margin-left: auto; min-height: 36px; padding: 0 14px; font-size: 11px; }
-.filtros-linha { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.atualizar { margin-left: auto; min-height: 36px; padding: 0 16px; font-size: 11px; }
+.filtros-linha { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .busca, .motivo {
-  min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
+  min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
   background: rgba(244, 237, 224, 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
 }
 .busca { flex: 1 1 240px; min-width: 0; }
 .motivo option { background: var(--ink-2); }
 .busca:focus, .motivo:focus { border-color: rgba(232, 184, 75, 0.5); }
-.lista-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.lista-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .lista-topo .memoria { margin: 0; }
 .itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.item { display: grid; gap: 5px; padding: 12px 14px; border-radius: 12px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06); }
-.item-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.item { display: grid; gap: 4px; padding: 16px 16px; border-radius: 12px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06); }
+.item-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 8px; }
 .selo.erro { border-color: rgba(217, 138, 120, 0.5); color: #d98a78; }
 .selo.sem-dublagem { border-color: rgba(232, 184, 75, 0.45); color: var(--gold); }
 .origem, .data { color: var(--muted); font-size: 11px; }
@@ -227,6 +227,6 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
 .item-pagina { color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
 .item-mensagem { margin: 0; color: #d98a78; font-size: 12px; overflow-wrap: anywhere; }
 .item-dica { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.item-acoes { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 2px; }
+.item-acoes { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 4px; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 </style>

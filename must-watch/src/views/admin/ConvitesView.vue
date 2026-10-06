@@ -144,25 +144,25 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
 </template>
 
 <style scoped>
-.campos { display: grid; grid-template-columns: 110px 150px minmax(0, 1fr); gap: 10px; }
+.campos { display: grid; grid-template-columns: 110px 150px minmax(0, 1fr); gap: 8px; }
 @media (max-width: 560px) { .campos { grid-template-columns: 1fr 1fr; } .campos .nota { grid-column: 1 / -1; } }
-.campos label { display: grid; gap: 6px; }
+.campos label { display: grid; gap: 8px; }
 .campos span { color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .campos input, .campos select {
-  min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.14);
+  min-height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.14);
   background: rgba(244, 237, 224, 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
 }
 .campos select option { background: var(--ink-2); }
 .campos input:focus, .campos select:focus { border-color: rgba(232, 184, 75, 0.5); }
 .recem {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-  margin-top: 14px; padding: 14px; border-radius: 14px; border: 1px dashed rgba(232, 184, 75, 0.5); background: rgba(232, 184, 75, 0.06);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+  margin-top: 16px; padding: 16px; border-radius: 14px; border: 1px dashed rgba(232, 184, 75, 0.5); background: rgba(232, 184, 75, 0.06);
 }
 .recem strong { font-family: var(--ui); font-size: 20px; letter-spacing: 0.12em; color: var(--gold); }
 .recem-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
 .ativo .selo { border-color: rgba(111, 168, 160, 0.5); color: var(--teal); }
 .desativado, .expirado, .esgotado { opacity: 0.7; }
 .pagina strong { font-family: var(--ui); letter-spacing: 0.08em; }
-.linha-acoes { display: flex; gap: 10px; }
+.linha-acoes { display: flex; gap: 8px; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; }
 </style>

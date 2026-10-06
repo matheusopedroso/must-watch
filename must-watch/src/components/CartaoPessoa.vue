@@ -82,16 +82,16 @@ const tituloVer = () => (props.dubladores.length === 1
 <style scoped>
 .pessoa {
   --foto-tamanho: 48px;
-  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px;
+  display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px;
   border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
   font: inherit; color: inherit; text-align: left; cursor: pointer;
 }
 .pessoa:hover, .pessoa:focus-visible { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); outline: none; }
 svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pessoa-info { min-width: 0; flex: 1; }
-.pessoa-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.pessoa-titulo { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
 .nome { display: block; min-width: 0; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; }
-.personagem { display: block; margin-top: 3px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; line-height: 1.3; }
+.personagem { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; line-height: 1.3; }
 .acao-dublagem {
   position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px;
   border-radius: 50%; border: 1px solid rgba(244, 237, 224, 0.12); cursor: pointer;
@@ -101,7 +101,7 @@ svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round
 .acao-dublagem:hover svg { stroke: var(--gold); }
 /* Botão "DUBLADORES": pílula com texto, para ficar claro do que se trata */
 .acao-ver {
-  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 9px;
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px 0 8px;
   border-radius: 999px; border: 1px solid rgba(232, 184, 75, 0.45); background: rgba(232, 184, 75, 0.08);
   color: var(--gold); font-family: var(--ui); font-size: 10.5px; font-weight: 800;
   letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
@@ -123,9 +123,9 @@ svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round
 .pessoa-titulo :slotted(.pessoa-extra:hover) { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 760px) {
-  .pessoa { gap: 10px; padding: 10px 8px 10px 10px; }
+  .pessoa { gap: 8px; padding: 8px 8px 8px 8px; }
   .pessoa { --foto-tamanho: 44px; }
-  .pessoa-titulo { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .pessoa-titulo { flex-direction: column; align-items: flex-start; gap: 4px; }
   .nome { font-size: 13.5px; }
   .pessoa-titulo :slotted(.pessoa-extra) { font-size: 10px; letter-spacing: 0.06em; }
   .acao-dublagem { width: 28px; height: 28px; }
@@ -134,7 +134,7 @@ svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round
   .acao-ver svg { width: 13px; height: 13px; }
   .rotulo { display: none; }
   .acao-qtd {
-    position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 3px;
+    position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 4px;
     font-size: 9px; line-height: 15px;
   }
   .acao-dublagem svg { width: 13px; height: 13px; }

@@ -211,15 +211,15 @@ watch(elencoAtual, (lista) => {
 </template>
 
 <style scoped>
-.vazio { margin: 12px 0 0; }
-.direcao { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+.vazio { margin: 16px 0 0; }
+.direcao { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
 .direcao b { color: var(--cream); }
-.elenco-secao { margin-top: 6px; }
-.elenco-cabecalho { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin-bottom: 16px; }
+.elenco-secao { margin-top: 8px; }
+.elenco-cabecalho { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; margin-bottom: 16px; }
 .elenco-cabecalho > div:first-child { margin-right: auto; }
-.cobertura-elenco { display: block; margin-top: 2px; color: var(--teal); font-family: var(--ui); font-size: 11.5px; font-weight: 700; }
+.cobertura-elenco { display: block; margin-top: 4px; color: var(--teal); font-family: var(--ui); font-size: 11.5px; font-weight: 700; }
 .auto-dublagem {
-  display: flex; align-items: center; gap: 8px; margin: -4px 0 14px; padding: 8px 12px;
+  display: flex; align-items: center; gap: 8px; margin: -4px 0 16px; padding: 8px 16px;
   border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.03);
   color: var(--muted); font-size: 11.5px; line-height: 1.4;
 }
@@ -229,12 +229,12 @@ watch(elencoAtual, (lista) => {
 .auto-dublagem.erro { border-color: rgba(217, 138, 120, 0.45); color: #d98a78; }
 .auto-texto { flex: 1; min-width: 0; }
 .auto-giro { --giro-tamanho: 12px; }
-.fonte-dublagem { margin: 14px 2px 0; color: var(--muted); font-size: 11px; }
+.fonte-dublagem { margin: 16px 4px 0; color: var(--muted); font-size: 11px; }
 .fonte-dublagem a { color: var(--gold); }
 .elenco-cabecalho h2 { margin: 4px 0 0; font-family: var(--display); font-size: 1.55rem; line-height: 1.05; }
-.elenco { display: grid; gap: 10px; }
+.elenco { display: grid; gap: 8px; }
 .busca-elenco {
-  display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 0 6px 0 14px;
+  display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 0 8px 0 16px;
   border: 1px solid rgba(244, 237, 224, 0.12); border-radius: 999px; background: rgba(244, 237, 224, 0.04);
 }
 .busca-elenco:focus-within { border-color: rgba(232, 184, 75, 0.55); }
@@ -243,7 +243,7 @@ watch(elencoAtual, (lista) => {
   stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
 }
 .busca-elenco input {
-  flex: 1; min-width: 0; padding: 11px 0; border: 0; outline: none; background: none;
+  flex: 1; min-width: 0; padding: 8px 0; border: 0; outline: none; background: none;
   color: var(--cream); font-family: var(--ui); font-size: 13px;
 }
 .busca-elenco input::-webkit-search-cancel-button { display: none; }
@@ -252,7 +252,7 @@ watch(elencoAtual, (lista) => {
   border: 0; border-radius: 50%; background: none; cursor: pointer;
 }
 .busca-elenco button:hover svg { stroke: var(--cream); }
-.elenco-abas { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
+.elenco-abas { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
 .elenco-abas::-webkit-scrollbar { display: none; }
 .elenco-aba {
   flex: 0 0 auto; min-height: 40px; padding: 8px 16px;
@@ -264,7 +264,7 @@ watch(elencoAtual, (lista) => {
 .elenco-aba span { margin-left: 4px; opacity: 0.72; }
 .elenco-aba:hover { background: rgba(244,237,224,0.07); color: var(--cream); }
 .elenco-aba.ativa { color: var(--cream); border-color: rgba(232,184,75,0.42); background: rgba(232,184,75,0.1); }
-.elenco-mais-wrap { display: flex; justify-content: center; margin-top: 18px; }
+.elenco-mais-wrap { display: flex; justify-content: center; margin-top: 16px; }
 @media (max-width: 760px) {
   .elenco { grid-template-columns: 1fr; }
 }

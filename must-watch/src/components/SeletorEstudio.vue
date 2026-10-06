@@ -123,7 +123,7 @@ function aoEnter() {
 .campo {
   width: 100%; box-sizing: border-box; background: rgba(244, 237, 224, 0.05);
   border: 1px solid rgba(244, 237, 224, 0.14); border-radius: 999px;
-  padding: 10px 40px 10px 14px; color: var(--cream); font-family: var(--ui); font-size: 12px; outline: none;
+  padding: 8px 40px 8px 16px; color: var(--cream); font-family: var(--ui); font-size: 12px; outline: none;
 }
 .limpar {
   position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
@@ -134,12 +134,12 @@ svg { width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width:
 .limpar:hover svg { stroke: var(--cream); }
 .menu {
   position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 6px);
-  display: grid; gap: 2px; padding: 6px; max-height: 240px; overflow-y: auto;
+  display: grid; gap: 4px; padding: 8px; max-height: 240px; overflow-y: auto;
   border-radius: 14px; background: var(--ink-2); border: 1px solid rgba(244, 237, 224, 0.12);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
 }
 .opcao {
-  display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border: 0; border-radius: 10px;
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 8px; border: 0; border-radius: 10px;
   background: none; color: var(--cream); font-family: var(--ui); font-size: 12px; text-align: left; cursor: pointer;
 }
 .opcao:hover { background: rgba(232, 184, 75, 0.1); }

@@ -94,10 +94,10 @@ watch(() => props.midia?.colecao?.id, () => {
 </template>
 
 <style scoped>
-.colecao { margin-top: 34px; padding-top: 28px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
+.colecao { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
 .titulo-secao { margin: 0; font-family: var(--display); font-size: 18px; font-weight: 700; }
-.sub { margin: 4px 0 14px; color: var(--muted); font-size: 12px; }
-.parte { display: grid; gap: 6px; }
+.sub { margin: 4px 0 16px; color: var(--muted); font-size: 12px; }
+.parte { display: grid; gap: 8px; }
 .ordem { color: var(--muted); font-family: var(--ui); font-size: 11.5px; font-weight: 600; }
 /* filme atual: véu sutil do dourado (embaixo) para o escuro (em cima) sobre o pôster */
 .parte.atual :deep(.poster-wrap) { position: relative; }
@@ -110,9 +110,9 @@ watch(() => props.midia?.colecao?.id, () => {
 }
 .parte.atual .ordem { color: var(--gold); }
 .esq-cartao { aspect-ratio: 2 / 3; border-radius: 12px; }
-.cronologia { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+.cronologia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; }
 .passo {
-  display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 12px; border-radius: 14px; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 16px; border-radius: 14px; cursor: pointer;
   border: 1px solid rgba(244, 237, 224, 0.08); background: rgba(244, 237, 224, 0.03); color: inherit; font: inherit; text-align: left;
 }
 .passo:hover, .passo:focus-visible { border-color: rgba(232, 184, 75, 0.5); outline: none; }

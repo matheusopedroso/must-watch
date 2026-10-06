@@ -175,26 +175,26 @@ function salvar() {
 .grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .campo-bloco { display: grid; gap: 8px; min-width: 0; }
 .rotulo { color: var(--muted); font-size: 11px; font-weight: 700; }
-.logo-linha { display: flex; align-items: center; gap: 10px; }
+.logo-linha { display: flex; align-items: center; gap: 8px; }
 .logo-previa { width: 42px; height: 42px; flex: 0 0 auto; object-fit: contain; border-radius: 10px; background: var(--ink-2); }
 .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
 
 .wiki {
-  margin-bottom: 18px; padding: 12px; border-radius: 14px;
+  margin-bottom: 16px; padding: 16px; border-radius: 14px;
   border: 1px dashed rgba(232, 184, 75, 0.35); background: rgba(232, 184, 75, 0.04);
 }
 .wiki-linha { display: flex; gap: 8px; }
 .wiki-linha .campo { flex: 1; min-width: 0; }
 .wiki-botao {
-  display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; padding: 0 14px; border-radius: 12px;
+  display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; padding: 0 16px; border-radius: 12px;
   border: 1px solid rgba(232, 184, 75, 0.5); background: none; color: var(--gold);
   font-family: var(--ui); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
 }
 .wiki-botao:disabled { opacity: 0.55; cursor: default; }
-.wiki-aviso { margin: 8px 2px 0; font-size: 11.5px; line-height: 1.5; }
+.wiki-aviso { margin: 8px 4px 0; font-size: 11.5px; line-height: 1.5; }
 .wiki-aviso.ok { color: var(--teal); }
 .wiki-aviso.erro { color: #d98a78; }
-.wiki-aviso a { display: block; margin-top: 2px; color: var(--gold); }
+.wiki-aviso a { display: block; margin-top: 4px; color: var(--gold); }
 @media (max-width: 520px) { .grade { grid-template-columns: minmax(0, 1fr); } }
 
 .campo.area { min-height: 110px; }

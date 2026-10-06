@@ -125,7 +125,7 @@ async function puxarDaWiki(d) {
 <style scoped>
 .lista { display: grid; gap: 8px; }
 .item {
-  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border-radius: 14px;
+  display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px; border-radius: 14px;
   font: inherit; color: inherit; text-align: left;
   background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
 }
@@ -133,7 +133,7 @@ async function puxarDaWiki(d) {
 .clicavel:hover { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); }
 .info { flex: 1; min-width: 0; }
 .nome { display: block; font-family: var(--ui); font-size: 13px; font-weight: 700; }
-.estudio { display: block; margin-top: 3px; color: var(--muted); font-family: var(--ui); font-size: 11px; }
+.estudio { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: 11px; }
 .estudio-link {
   padding: 0;
   border: 0;
@@ -148,11 +148,11 @@ async function puxarDaWiki(d) {
   text-underline-offset: 2px;
 }
 .star {
-  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; vertical-align: 1px;
+  display: inline-block; margin-left: 8px; padding: 4px 8px; border-radius: 999px; vertical-align: 1px;
   border: 1px solid rgba(232, 184, 75, 0.5); color: var(--gold);
   font-family: var(--ui); font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
 }
-.observacao { display: block; margin-top: 3px; color: var(--gold); font-family: var(--ui); font-size: 11px; font-style: italic; }
+.observacao { display: block; margin-top: 4px; color: var(--gold); font-family: var(--ui); font-size: 11px; font-style: italic; }
 svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .seta { width: 16px; height: 16px; flex: 0 0 auto; }
 .clicavel:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

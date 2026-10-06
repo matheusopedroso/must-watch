@@ -300,7 +300,7 @@ async function excluir(d) {
 }
 .topo {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 .topo :deep(.busca-lista) {
   margin: 0;
@@ -313,7 +313,7 @@ async function excluir(d) {
   gap: 8px;
 }
 .contagem {
-  margin: 18px 2px 10px;
+  margin: 16px 4px 8px;
   color: var(--muted);
   font-family: var(--ui);
   font-size: 11px;
@@ -325,7 +325,7 @@ async function excluir(d) {
 .grade {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 @media (max-width: 640px) {
   .grade {

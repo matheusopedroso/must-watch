@@ -41,10 +41,10 @@ defineProps({
   --foto-tamanho: 48px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   width: 100%;
   min-width: 0;
-  padding: 10px;
+  padding: 8px;
   border: 1px solid rgba(244, 237, 224, 0.06);
   border-radius: 14px;
   background: rgba(244, 237, 224, 0.03);
@@ -75,7 +75,7 @@ defineProps({
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
   min-width: 0;
 }
 .nome {
@@ -91,7 +91,7 @@ defineProps({
 }
 .selo {
   flex: 0 0 auto;
-  padding: 2px 8px;
+  padding: 4px 8px;
   border: 1px solid rgba(217, 138, 120, 0.5);
   border-radius: 999px;
   color: var(--erro);
@@ -114,7 +114,7 @@ defineProps({
 }
 .resumo {
   display: block;
-  margin-top: 3px;
+  margin-top: 4px;
   color: var(--muted);
   font-family: var(--ui);
   font-size: 10.5px;
@@ -136,14 +136,14 @@ defineProps({
 @media (max-width: 760px) {
   .card-voz {
     --foto-tamanho: 44px;
-    gap: 10px;
-    padding: 10px 8px 10px 10px;
+    gap: 8px;
+    padding: 8px 8px 8px 8px;
   }
   /* em coluna, "stretch" limita o nome à largura do cartão: assim ele corta em "…" */
   .topo {
     flex-direction: column;
     align-items: stretch;
-    gap: 2px;
+    gap: 4px;
   }
   .nome {
     font-size: 13.5px;

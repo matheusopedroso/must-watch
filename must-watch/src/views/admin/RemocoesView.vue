@@ -87,10 +87,10 @@ const abrirPessoa = (p) => router.push({ name: 'ator', params: { id: p.pessoa.id
 </template>
 
 <style scoped>
-.itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .item {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px;
-  padding: 12px; border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.07);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px;
+  padding: 16px; border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.07);
 }
 .info { min-width: 0; display: grid; gap: 4px; }
 .topo { display: flex; align-items: center; gap: 8px; }
@@ -102,7 +102,7 @@ const abrirPessoa = (p) => router.push({ name: 'ator', params: { id: p.pessoa.id
 .pessoa:hover { color: var(--gold); }
 .motivo { margin: 0; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; }
 .contato { margin: 0; color: var(--muted); font-size: 12px; }
-.acoes { display: flex; flex-direction: column; gap: 6px; }
+.acoes { display: flex; flex-direction: column; gap: 8px; }
 @media (max-width: 560px) {
   .item { grid-template-columns: minmax(0, 1fr); }
   .acoes { flex-direction: row; justify-content: flex-end; }

@@ -89,14 +89,14 @@ const GRUPOS = [
 </template>
 
 <style scoped>
-.grupo { display: grid; gap: 10px; }
+.grupo { display: grid; gap: 8px; }
 .grupo-titulo {
   margin: 0; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700;
   letter-spacing: 0.14em; text-transform: uppercase;
 }
-.grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; }
 .atalho {
-  display: flex; align-items: center; gap: 14px; color: var(--cream); text-decoration: none;
+  display: flex; align-items: center; gap: 16px; color: var(--cream); text-decoration: none;
   transition: border-color 0.15s, background 0.15s;
 }
 .atalho:hover, .atalho:focus-visible { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); outline: none; }

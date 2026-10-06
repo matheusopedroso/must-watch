@@ -272,28 +272,28 @@ async function importar() {
 .linha-busca { display: flex; gap: 8px; }
 .area { border-radius: 14px; resize: vertical; font-family: ui-monospace, monospace; font-size: 11.5px; }
 .btn-busca, .btn-principal, .btn-secundario {
-  flex: 0 0 auto; border-radius: 999px; padding: 0 18px; min-height: 44px; cursor: pointer;
+  flex: 0 0 auto; border-radius: 999px; padding: 0 16px; min-height: 44px; cursor: pointer;
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
 }
 .btn-busca, .btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), #d9a63a); color: #231803; }
 .btn-secundario { border: 1px solid rgba(244, 237, 224, 0.2); background: none; color: var(--cream); }
-.btn-principal { display: block; width: 100%; margin-top: 10px; }
+.btn-principal { display: block; width: 100%; margin-top: 8px; }
 button:disabled { opacity: 0.55; cursor: default; }
-.paginas { display: grid; gap: 6px; margin-top: 12px; max-height: 280px; overflow-y: auto; }
+.paginas { display: grid; gap: 8px; margin-top: 16px; max-height: 280px; overflow-y: auto; }
 .pagina {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
-  padding: 11px 12px; border-radius: 12px; font: inherit; font-size: 13px; color: var(--cream); text-align: left; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+  padding: 8px 16px; border-radius: 12px; font: inherit; font-size: 13px; color: var(--cream); text-align: left; cursor: pointer;
   background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
 }
 .pagina:hover:not(:disabled) { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); }
 svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.aviso { font-size: 12px; color: var(--muted); margin: 12px 4px 0; }
+.aviso { font-size: 12px; color: var(--muted); margin: 16px 4px 0; }
 .alternar {
-  display: block; width: 100%; margin-top: 14px; padding: 11px; border-radius: 999px;
+  display: block; width: 100%; margin-top: 16px; padding: 8px; border-radius: 999px;
   border: 1px dashed rgba(232, 184, 75, 0.5); background: none; color: var(--gold);
   font-family: var(--ui); font-size: 12px; cursor: pointer;
 }
-.fonte { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; color: var(--gold); font-size: 12px; text-decoration: none; }
+.fonte { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; color: var(--gold); font-size: 12px; text-decoration: none; }
 .fonte svg { stroke: var(--gold); width: 14px; height: 14px; }
 .aviso-estudio { margin: 8px 4px 0; line-height: 1.5; }
 .rotulo { display: block; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
@@ -303,12 +303,12 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted
 .previa-voz small { color: var(--muted); }
 .previa-atual { color: #d9a63a !important; }
 .selo {
-  padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
+  padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
   color: var(--muted); font-size: 10px; font-weight: 700; white-space: nowrap;
 }
 .novo .selo { border-color: rgba(111, 168, 160, 0.5); color: var(--teal); }
 .soma .selo { border-color: rgba(232, 184, 75, 0.5); color: var(--gold); }
-.acoes { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 14px; }
+.acoes { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 16px; }
 .acoes .btn-principal { margin-top: 0; }
 /* última coluna: selo de situação */
 .previa-item { grid-template-columns: auto 40px minmax(0, 1fr) auto; }

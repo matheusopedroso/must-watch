@@ -520,7 +520,7 @@ onBeforeUnmount(() => {
   position: sticky;
   top: var(--nav-stack-offset);
   z-index: 40;
-  padding: 6px 16px 14px;
+  padding: 8px 16px 16px;
   background: linear-gradient(to bottom, var(--ink) 75%, rgba(20, 16, 10, 0));
   transition: top 220ms ease;
 }
@@ -547,7 +547,7 @@ onBeforeUnmount(() => {
   background: rgba(244, 237, 224, 0.06);
   border: 1px solid rgba(244, 237, 224, 0.16);
   border-radius: 999px;
-  padding: 14px 46px;
+  padding: 16px 48px;
   color: var(--cream);
   font-family: var(--ui);
   outline: none;
@@ -579,23 +579,23 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 16px;
   flex-wrap: wrap;
 }
 .atalhos {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 8px;
   width: min(1040px, calc(100% - 32px)); margin: 8px auto 24px;
 }
 .atalho {
-  display: flex; align-items: center; gap: 12px; min-width: 0;
-  padding: 12px 14px; border-radius: 16px; text-decoration: none; color: var(--cream);
+  display: flex; align-items: center; gap: 16px; min-width: 0;
+  padding: 16px 16px; border-radius: 16px; text-decoration: none; color: var(--cream);
   background: linear-gradient(90deg, rgba(232, 184, 75, 0.1), rgba(232, 184, 75, 0.02));
   border: 1px solid rgba(232, 184, 75, 0.24);
 }
 .atalho:hover, .atalho:focus-visible { border-color: rgba(232, 184, 75, 0.6); outline: none; }
 .atalho-icone { width: 40px; height: 40px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: rgba(232, 184, 75, 0.14); }
 .atalho-icone svg, .atalho-seta { width: 18px; height: 18px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.atalho-texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.atalho-texto { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .atalho-texto strong { font-family: var(--ui); font-size: 14px; }
 .atalho-texto small { color: var(--muted); font-size: 12px; }
 .secao {
@@ -604,7 +604,7 @@ onBeforeUnmount(() => {
   text-transform: uppercase;
   color: var(--muted);
   text-align: center;
-  margin: 6px 0 16px;
+  margin: 8px 0 16px;
 }
 .resultado-grupo,
 .entidades,
@@ -615,7 +615,7 @@ onBeforeUnmount(() => {
 .termos-lista {
   max-width: 820px;
   margin: 0 auto;
-  padding: 0 18px;
+  padding: 0 16px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 8px;
@@ -623,9 +623,9 @@ onBeforeUnmount(() => {
 .entidade {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 8px;
   width: 100%;
-  padding: 10px;
+  padding: 8px;
   border: 1px solid rgba(244, 237, 224, 0.1);
   border-radius: 14px;
   background: rgba(244, 237, 224, 0.035);
@@ -659,7 +659,7 @@ onBeforeUnmount(() => {
 .entidade-texto {
   min-width: 0;
   display: grid;
-  gap: 2px;
+  gap: 4px;
 }
 .entidade-texto strong {
   font-size: 13px;
@@ -677,9 +677,9 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 8px 16px;
   border: 1px solid rgba(244, 237, 224, 0.1);
   border-radius: 12px;
   background: rgba(244, 237, 224, 0.035);
@@ -697,11 +697,11 @@ onBeforeUnmount(() => {
   text-align: center;
   font-size: 12px;
   color: var(--muted);
-  margin: 0 20px;
+  margin: 0 24px;
 }
 .mais {
   text-align: center;
-  margin-top: 28px;
+  margin-top: 32px;
 }
 .mais .btn:disabled {
   opacity: 0.55;
@@ -734,17 +734,17 @@ onBeforeUnmount(() => {
 /* os ícones da lista não seguem o posicionamento da lupa do campo (.campo-wrap svg) */
 .campo-wrap .recentes svg { position: static; transform: none; }
 .recentes {
-  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30; padding: 6px;
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30; padding: 8px;
   border-radius: 18px; border: 1px solid rgba(244, 237, 224, 0.12);
   background: rgba(26, 20, 13, 0.97); backdrop-filter: blur(14px); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
 }
-.recentes-topo { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px 4px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.recentes-topo { display: flex; justify-content: space-between; align-items: center; padding: 8px 8px 4px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .recentes-limpar { border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; letter-spacing: 0.06em; }
 .recentes-limpar:hover { color: var(--gold); }
 .recente { display: flex; align-items: center; border-radius: 12px; }
 .recente:hover, .recente:focus-within { background: rgba(244, 237, 224, 0.06); }
 .recente-acao {
-  flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 10px; border: 0; border-radius: 12px;
+  flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 8px; border: 0; border-radius: 12px;
   background: none; color: var(--cream); cursor: pointer; font-family: var(--ui); font-size: 14px; text-align: left;
 }
 /* títulos recentes são o próprio botão (não ficam dentro de .recente): largura inteira */

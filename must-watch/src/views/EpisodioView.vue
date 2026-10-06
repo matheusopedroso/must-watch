@@ -455,11 +455,11 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 .descricao-curta { max-width: 68ch; margin: 16px 0 0; color: rgba(246,239,221,0.82); font-size: 12px; line-height: 1.72; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
 .painel + .painel, .topo-episodio + .painel { margin-top: 16px; }
-.painel-avaliacoes-episodio { margin-top: 16px; scroll-margin-top: 90px; } /* não fica atrás da barra do topo */
-.creditos-painel { display: grid; gap: 16px; padding-block: 42px; }
+.painel-avaliacoes-episodio { margin-top: 16px; scroll-margin-top: 88px; } /* não fica atrás da barra do topo */
+.creditos-painel { display: grid; gap: 16px; padding-block: 40px; }
 /* créditos à esquerda, "Onde assistir" à direita (no celular, um embaixo do outro) */
-.topo-episodio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 28px; align-items: start; }
-.topo-episodio > .onde-assistir { margin-top: 42px; }
+.topo-episodio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 32px; align-items: start; }
+.topo-episodio > .onde-assistir { margin-top: 40px; }
 @media (max-width: 760px) {
   .topo-episodio { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .topo-episodio > .onde-assistir { margin-top: 0; margin-bottom: 16px; }
@@ -505,7 +505,7 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
   border-color: rgba(232,184,75,0.42);
   background: rgba(232,184,75,0.1);
 }
-.lista-pessoas { display: grid; gap: 10px; }
+.lista-pessoas { display: grid; gap: 8px; }
 .acoes-secundarias { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .vazio { color: var(--muted); font-size: 12px; margin: 16px 0 0; }
 .estado { width: min(600px, calc(100% - 32px)); margin: 144px auto 0; text-align: center; }
@@ -529,7 +529,7 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 }
 /* celular: sem o menu do topo nesta tela, o banner não precisa reservar o espaço dele */
 @media (max-width: 560px) {
-  .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 20px); }
+  .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 24px); }
   .hero-topo::before { height: 0; }
 }
 </style>

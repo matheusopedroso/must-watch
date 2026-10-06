@@ -273,7 +273,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
     grid-template-columns: 1fr 40px;
     width: calc(100% - 20px);
     min-height: 56px;
-    padding: 7px 10px 7px 14px;
+    padding: 8px 8px 8px 16px;
     gap: 8px;
   }
 

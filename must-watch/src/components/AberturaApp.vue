@@ -75,7 +75,7 @@ watch(() => ui.inicioPronto, (pronto) => { if (pronto) encerrar() })
 
 .saudacao {
   position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 96px); z-index: 900; transform: translateX(-50%);
-  display: inline-flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 8px; border-radius: 999px;
   background: rgba(30, 24, 16, 0.92); border: 1px solid rgba(244, 237, 224, 0.14); color: var(--cream);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px);
   font-family: var(--ui); font-size: 14px; white-space: nowrap;

@@ -209,7 +209,7 @@ function decidir() {
 h1.cabecalho-secao-titulo { margin: 0; font-weight: 700; }
 /* celular: sem o menu do topo, a página sobe e o título fica no alto */
 @media (max-width: 560px) {
-  .home { margin-top: calc(-1 * var(--topo-pagina) + env(safe-area-inset-top, 0px) + 12px); }
+  .home { margin-top: calc(-1 * var(--topo-pagina) + env(safe-area-inset-top, 0px) + 16px); }
 }
 .controle {
   display: flex;
@@ -333,7 +333,7 @@ font-size: 12px;
   margin-top: 0;
 }
 /* Continuar assistindo agora vem depois das escolhas: espaço em cima, não embaixo */
-.continuar { margin: 36px auto 0; }
+.continuar { margin: 40px auto 0; }
 .acoes-sorteio {
   display: flex;
   justify-content: center;
@@ -386,13 +386,13 @@ font-size: 12px;
     margin-inline: 0;
   }
   .tipo {
-    padding-inline: 12px;
+    padding-inline: 16px;
   }
   .filtros span {
     display: none;
   }
   .filtros {
-    padding-inline: 12px;
+    padding-inline: 16px;
   }
   }
 </style>

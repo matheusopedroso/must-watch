@@ -320,15 +320,15 @@ function tentarDeNovo(chave) {
 
 <style scoped>
 .descobrir { width: min(1180px, calc(100% - 32px)); margin: 0 auto 48px; }
-.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px; }
+.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; margin-bottom: 8px; }
 .explica { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
 .filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top:24px; }
 .topo .explica { flex-basis: 100%; text-align: center; }
 
 /* linha do tempo: um traço vertical liga os dias e os streamings de cada dia */
-.dia { position: relative; margin-left: 6px; padding: 26px 0 6px 24px; border-left: 1px solid rgba(232, 184, 75, 0.22); }
+.dia { position: relative; margin-left: 8px; padding: 24px 0 8px 24px; border-left: 1px solid rgba(232, 184, 75, 0.22); }
 .dia-titulo {
-  position: relative; margin: 0 0 6px; color: var(--gold);
+  position: relative; margin: 0 0 8px; color: var(--gold);
   font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
 }
 .ponto {
@@ -341,7 +341,7 @@ function tentarDeNovo(chave) {
   content: ''; position: absolute; left: -24px; top: 30px; width: 14px; border-top: 1px solid rgba(232, 184, 75, 0.22);
 }
 .servico {
-  display: flex; align-items: center; gap: 10px; margin: 0 0 12px;
+  display: flex; align-items: center; gap: 8px; margin: 0 0 16px;
   font-family: var(--display); font-size: 1.15rem;
 }
 .servico small { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; }
@@ -350,7 +350,7 @@ function tentarDeNovo(chave) {
 .servico-loja svg { width: 15px; height: 15px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* esqueleto: mesmas medidas dos cartões reais, para a tela não pular ao carregar */
-.trilho-esqueleto { display: grid; grid-auto-flow: column; grid-auto-columns: 140px; gap: 14px; overflow: hidden; padding-bottom: 8px; }
+.trilho-esqueleto { display: grid; grid-auto-flow: column; grid-auto-columns: 140px; gap: 16px; overflow: hidden; padding-bottom: 8px; }
 .esq-cartao { display: grid; gap: 8px; }
 .esq-poster { aspect-ratio: 2 / 3; border-radius: 12px; }
 .esq-texto { display: block; height: 12px; border-radius: 6px; }
@@ -360,7 +360,7 @@ function tentarDeNovo(chave) {
 .ponto-esqueleto { animation: pulsar 1.3s ease-in-out infinite; }
 @keyframes pulsar { 50% { opacity: 0.4; } }
 .vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 13px; }
-.mais { display: flex; justify-content: center; margin-top: 28px; }
+.mais { display: flex; justify-content: center; margin-top: 32px; }
 
 @media (max-width: 560px) {
   .descobrir { width: calc(100% - 24px); }
@@ -369,6 +369,6 @@ function tentarDeNovo(chave) {
   .linha::before { left: -16px; width: 9px; top: 28px; }
   .servico { font-size: 1rem; }
   .servico-logo { width: 24px; height: 24px; }
-  .trilho-esqueleto { grid-auto-columns: 112px; gap: 10px; }
+  .trilho-esqueleto { grid-auto-columns: 112px; gap: 8px; }
 }
 </style>

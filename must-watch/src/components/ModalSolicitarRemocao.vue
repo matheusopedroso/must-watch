@@ -102,9 +102,9 @@ async function enviar() {
 .titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 22px; line-height: 1.15; text-align: center; }
 .descricao { margin: 0 0 16px; color: var(--muted); font-size: 12px; text-align: center; line-height: 1.55; }
 .descricao b { color: var(--cream); }
-.tipos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 6px; }
-.rotulo { display: block; margin: 14px 0 6px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.tipos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 8px; }
+.rotulo { display: block; margin: 16px 0 8px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .rotulo small { text-transform: none; letter-spacing: 0; }
 .campo.area { min-height: 96px; }
-.acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 </style>

@@ -97,8 +97,8 @@ const origens = computed(() => {
 </template>
 
 <style scoped>
-.numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 18px; }
-.numeros div { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: rgba(244, 237, 224, 0.04); }
+.numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-bottom: 16px; }
+.numeros div { display: grid; gap: 4px; padding: 16px 16px; border-radius: 12px; background: rgba(244, 237, 224, 0.04); }
 .numeros strong { font-family: var(--display); font-size: 22px; color: var(--gold); }
 .numeros span { color: var(--muted); font-size: 12px; }
 .subtitulo { margin-bottom: 8px; }
@@ -106,8 +106,8 @@ const origens = computed(() => {
 .categorias { margin-top: 0; }
 .destaque-faltam strong { color: var(--cream); }
 .barra-origem { display: flex; height: 10px; overflow: hidden; border-radius: 999px; background: rgba(244, 237, 224, 0.08); }
-.legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 16px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
-.legenda i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
+.legenda { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 16px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+.legenda i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 3px; vertical-align: -1px; }
 .o-manual { background: var(--gold); }
 .o-ficha { background: #e2a62a; }
 .o-sugestao { background: var(--teal); }

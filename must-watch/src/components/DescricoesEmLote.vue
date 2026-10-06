@@ -136,18 +136,18 @@ const rotuloAtual = (d) => (!d.biografia ? 'sem biografia' : d.origemBiografia =
 </template>
 
 <style scoped>
-.filtros { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; font-size: 12.5px; color: var(--muted); }
-.filtros label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.filtros { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; font-size: 12.5px; color: var(--muted); }
+.filtros label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
 .filtros input, .linha input { accent-color: var(--gold); }
 .acoes { display: flex; gap: 8px; }
-.topo { display: flex; justify-content: space-between; align-items: center; margin: 14px 2px 8px; color: var(--muted); font-size: 12px; }
-.atalhos { display: flex; gap: 6px; }
-.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 60vh; overflow-y: auto; }
-.item { padding: 10px 12px; border-radius: 12px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.07); }
+.topo { display: flex; justify-content: space-between; align-items: center; margin: 16px 4px 8px; color: var(--muted); font-size: 12px; }
+.atalhos { display: flex; gap: 8px; }
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 60vh; overflow-y: auto; }
+.item { padding: 8px 16px; border-radius: 12px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.07); }
 .item.marcado { border-color: rgba(232, 184, 75, 0.4); }
 .linha { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .linha strong { font-size: 13px; }
 .selo-atual { margin-left: auto; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; }
-.previa { margin: 6px 0 0 24px; color: var(--muted); font-size: 12px; line-height: 1.55; }
-.mais { margin-top: 10px; }
+.previa { margin: 8px 0 0 24px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.mais { margin-top: 8px; }
 </style>

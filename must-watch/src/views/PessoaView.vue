@@ -670,12 +670,12 @@ async function abrirEpisodios(obra) {
 
 <style scoped lang="scss">
 .credito-foto {
-  margin: 6px 0 0; color: var(--muted); font-family: var(--ui); font-size: 10.5px; text-align: center;
+  margin: 8px 0 0; color: var(--muted); font-family: var(--ui); font-size: 10.5px; text-align: center;
 }
 .credito-foto a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .credito-foto a:hover { color: var(--gold); }
 .pedir-remocao {
-  display: block; margin: 4px auto 0; padding: 2px 4px; border: none; background: none; cursor: pointer;
+  display: block; margin: 4px auto 0; padding: 4px 4px; border: none; background: none; cursor: pointer;
   color: var(--muted); font-family: var(--ui); font-size: 10.5px; text-decoration: underline; text-underline-offset: 2px; opacity: 0.75;
 }
 .pedir-remocao:hover { color: var(--gold); opacity: 1; }

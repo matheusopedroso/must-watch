@@ -17,7 +17,7 @@ defineProps({
 
 <style scoped>
 .busca-lista {
-  display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 0 12px; min-height: 42px;
+  display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 0 16px; min-height: 42px;
   border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.12); background: rgba(244, 237, 224, 0.03);
 }
 .busca-lista:focus-within { border-color: rgba(232, 184, 75, 0.5); }
@@ -27,5 +27,5 @@ input {
   font-family: var(--ui); font-size: 13px;
 }
 input::-webkit-search-cancel-button { display: none; }
-.limpar { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 2px; }
+.limpar { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
 </style>

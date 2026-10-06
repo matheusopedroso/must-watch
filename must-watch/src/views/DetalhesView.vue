@@ -570,7 +570,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
 .hero {
   position: relative;
   min-height: 470px;
-  padding: 102px 20px 52px;
+  padding: 104px 24px 56px;
   overflow: hidden;
   isolation: isolate;
 }
@@ -600,12 +600,12 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   align-items: end;
-  column-gap: 34px;
+  column-gap: 32px;
   row-gap: 0;
 }
 /* "Lista" no mesmo formato das AcaoIcone: círculo de 40px claro translúcido; ligado = verde-água */
 .acao-lista {
-  display: grid; justify-items: center; gap: 6px; width: 76px;
+  display: grid; justify-items: center; gap: 8px; width: 76px;
   color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 600; text-align: center;
 }
 .acao-lista :deep(.botao-redondo) {
@@ -644,7 +644,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
 }
 .tipo-label {
   display: inline-flex;
-  padding: 5px 9px;
+  padding: 4px 8px;
   border-radius: 999px;
   color: var(--teal);
   border: 1px solid rgba(111, 168, 160, 0.36);
@@ -658,19 +658,19 @@ h1 {
   font-family: var(--display);
   font-size: clamp(2rem, 5vw, 4.2rem);
   line-height: 0.98;
-  margin: 12px 0 7px;
+  margin: 16px 0 8px;
 }
 .original {
   color: var(--muted);
   font-size: 12px;
   font-style: italic;
-  margin: 0 0 14px;
+  margin: 0 0 16px;
 }
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 8px 16px;
   color: rgba(246, 239, 221, 0.78);
   font-size: 11px;
   letter-spacing: 0.08em;
@@ -681,12 +681,12 @@ h1 {
   font-weight: 800;
   border: 1px solid rgba(244, 237, 224, 0.3);
   border-radius: 5px;
-  padding: 2px 7px;
+  padding: 4px 8px;
 }
 /* linha de notas abaixo do título (ícone + número, discreta) */
-.notas-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 22px; margin-top: 12px; }
+.notas-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 22px; margin-top: 16px; }
 .nota-item {
-  display: inline-flex; align-items: center; gap: 6px;
+  display: inline-flex; align-items: center; gap: 8px;
   color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 800;
   animation: nota-entra 0.25s ease-out both;
 }
@@ -694,7 +694,7 @@ h1 {
 .logo-nota.redondo { width: 16px; height: 16px; }
 .nota-rotulo { color: var(--muted); font-size: 11px; font-weight: 600; }
 .nota-meta {
-  display: inline-grid; place-items: center; min-width: 22px; height: 18px; padding: 0 3px; border-radius: 4px;
+  display: inline-grid; place-items: center; min-width: 22px; height: 18px; padding: 0 4px; border-radius: 4px;
   color: #fff; font-size: 11px; font-weight: 800;
 }
 .nota-meta.boa { background: #54a72a; }
@@ -713,8 +713,8 @@ h1 {
   width: min(1040px, calc(100% - 32px));
   margin: -4px auto 0;
 }
-.carregando { padding: 30px 10px; }
-.carregando .linha { height: 15px; border-radius: 8px; margin: 0 auto 10px; }
+.carregando { padding: 32px 8px; }
+.carregando .linha { height: 15px; border-radius: 8px; margin: 0 auto 8px; }
 .ancora-abas { scroll-margin-top: calc(var(--nav-stack-offset) + 72px); }
 .abas {
   position: sticky;
@@ -723,7 +723,7 @@ h1 {
   display: flex;
   gap: 4px;
   width: min(700px, 100%);
-  margin: 0 auto 28px;
+  margin: 0 auto 32px;
   padding: 4px;
   border: 1px solid rgba(244, 237, 224, 0.09);
   border-radius: 999px;
@@ -745,15 +745,15 @@ h1 {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 10px 8px;
+  padding: 8px 8px;
   border-radius: 999px;
   cursor: pointer;
 }
 .abas button.ativa { background: var(--gold); color: #231803; }
 .painel { animation: subir 0.25s ease both; }
 .episodios {
-  margin-top: 34px;
-  padding-top: 28px;
+  margin-top: 32px;
+  padding-top: 32px;
   border-top: 1px solid rgba(244, 237, 224, 0.09);
 }
 /* mobile: ações do elenco só com ícone (o nome fica no title/aria-label) */
@@ -763,8 +763,8 @@ h1 {
   .importar-dublagem .rotulo-acao { display: none; }
   .elenco-cabecalho { flex-wrap: nowrap; align-items: center; }
 }
-.vazio { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
-.detalhe-erro .btn { margin-top: 18px; }
+.vazio { color: var(--muted); font-size: 12px; margin: 16px 0 0; }
+.detalhe-erro .btn { margin-top: 16px; }
 
 
 
@@ -791,8 +791,8 @@ h1 {
 
 body.modal-aberto { overflow: hidden; }
 @media (max-width: 760px) {
-  .hero { min-height: auto; padding: 98px 16px 34px; }
-  .hero-inner { grid-template-columns: 1fr; gap: 20px; align-items: center; }
+  .hero { min-height: auto; padding: 96px 16px 32px; }
+  .hero-inner { grid-template-columns: 1fr; gap: 24px; align-items: center; }
   .hero-extra { grid-column: 1; }
   .poster-wrap { grid-row: auto; } /* coluna única: pôster volta para cima do título */
   .poster-wrap { width: min(190px, 54vw); margin: 0 auto; }
@@ -802,7 +802,7 @@ body.modal-aberto { overflow: hidden; }
   .onde-assistir { text-align: left; }
 }
 @media (max-width: 500px) {
-    .hero { padding-top: 86px; }
+    .hero { padding-top: 88px; }
   .conteudo { width: min(100% - 24px, 1040px); }
   .abas { top: calc(var(--nav-stack-offset) + 66px); }
 }
@@ -813,7 +813,7 @@ body.modal-aberto { overflow: hidden; }
  * notas e ações ao lado — em vez do pôster grande centralizado empurrando tudo para baixo.
  */
 @media (max-width: 560px) {
-  .hero { padding: 76px 14px 22px; }
+  .hero { padding: 80px 16px 24px; }
   /* a cena aparece no tamanho natural (16:9, largura da tela) no alto: "cover" num topo
      alto ampliava a imagem 2× e ela ficava borrada. Abaixo dela, o degradê vira o fundo. */
   .hero-backdrop {
@@ -837,11 +837,11 @@ body.modal-aberto { overflow: hidden; }
   .hero-inner { grid-template-columns: minmax(0, 1fr); }
   .poster-wrap { display: none; }
   .hero { padding-top: max(96px, 34vw); } /* título sobre a parte de baixo da cena */
-  .tipo-label { padding: 3px 7px; font-size: 9px; }
+  .tipo-label { padding: 4px 8px; font-size: 9px; }
   h1 { font-size: clamp(1.45rem, 7vw, 1.9rem); margin: 8px 0 4px; }
   .original { margin-bottom: 8px; font-size: 11px; }
   .hero-meta { gap: 4px 8px; font-size: 10px; }
-  .notas-linha { gap: 4px 12px; margin-top: 8px; }
+  .notas-linha { gap: 4px 16px; margin-top: 8px; }
   .nota-item { font-size: 12.5px; }
   .logo-nota { width: 26px; height: 13px; }
   .hero-inner { row-gap: 0; }
@@ -858,8 +858,8 @@ body.modal-aberto { overflow: hidden; }
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
-  margin-bottom: 7px;
+  gap: 16px;
+  margin-bottom: 8px;
   font-size: 12.5px;
   color: var(--muted);
 }
@@ -882,7 +882,7 @@ body.modal-aberto { overflow: hidden; }
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); /* mesmo ritmo do número animado */
 }
 .serie-agenda {
-  margin: 9px 0 0;
+  margin: 8px 0 0;
   font-size: 12.5px;
   color: var(--muted);
 }

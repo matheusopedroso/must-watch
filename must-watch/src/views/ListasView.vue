@@ -56,10 +56,10 @@ const subtitulo = computed(() => {
 <style scoped>
 .abas {
   display: flex; justify-content: center; gap: 8px;
-  width: min(1180px, calc(100% - 32px)); margin: 0 auto 20px;
+  width: min(1180px, calc(100% - 32px)); margin: 0 auto 24px;
 }
 .aba {
-  display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
   border: 1px solid rgba(244, 237, 224, 0.12); background: rgba(244, 237, 224, 0.03); color: var(--muted);
   font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
 }

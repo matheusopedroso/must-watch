@@ -493,7 +493,7 @@ font-size: 12px;
   .tipo-conteudo {
     flex: 1;
     min-width: 0;
-    padding-inline: 12px;
+    padding-inline: 16px;
   }
 }
 </style>

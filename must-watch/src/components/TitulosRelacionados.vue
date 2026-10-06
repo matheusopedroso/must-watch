@@ -61,7 +61,7 @@ watch(() => `${props.midia?.tipo}:${props.midia?.id}`, () => {
 </template>
 
 <style scoped>
-.relacionados { margin-top: 34px; padding-top: 28px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
-.titulo-secao { margin: 0 0 14px; font-family: var(--display); font-size: 18px; font-weight: 700; }
+.relacionados { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
+.titulo-secao { margin: 0 0 16px; font-family: var(--display); font-size: 18px; font-weight: 700; }
 .esq-cartao { aspect-ratio: 2 / 3; border-radius: 12px; }
 </style>

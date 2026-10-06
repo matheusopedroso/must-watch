@@ -107,14 +107,14 @@ const abrir = (e) => router.push({ name: 'estudio', params: { id: e.id } })
 
 <style scoped>
 .estudios { width: min(1040px, calc(100% - 32px)); margin: 0 auto 48px; }
-.topo { display: grid; gap: 10px; }
+.topo { display: grid; gap: 8px; }
 .topo :deep(.busca-lista) { margin: 0; }
 .filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
-.contagem { margin: 18px 2px 10px; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.contagem { margin: 16px 4px 8px; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 
-.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
 .cartao {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; padding: 10px;
+  display: flex; align-items: center; gap: 16px; width: 100%; min-width: 0; padding: 8px;
   border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
   font: inherit; color: inherit; text-align: left; cursor: pointer; animation: subir 0.25s ease both;
 }
@@ -126,11 +126,11 @@ const abrir = (e) => router.push({ name: 'estudio', params: { id: e.id } })
 }
 .logo img { width: 86%; height: 86%; object-fit: contain; }
 .logo.encerrado img { filter: grayscale(100%); }
-.info { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.info { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .info strong { font-family: var(--ui); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .info span { color: var(--muted); font-family: var(--ui); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .info .selo {
-  justify-self: start; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(217, 138, 120, 0.5);
+  justify-self: start; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(217, 138, 120, 0.5);
   color: #d98a78; font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
 }
 .seta { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

@@ -77,16 +77,16 @@ import { WIKI_BASE, WIKI_LICENCA, WIKI_NOME } from '@/utils/fontes'
 <style scoped>
 .sobre { width: min(760px, calc(100% - 32px)); margin: 0 auto 56px; display: grid; gap: 16px; }
 .bloco {
-  padding: 20px 22px; border-radius: 18px;
+  padding: 24px 24px; border-radius: 18px;
   background: rgba(244, 237, 224, 0.035); border: 1px solid rgba(244, 237, 224, 0.08);
 }
-h2 { margin: 0 0 10px; font-family: var(--display); font-size: 20px; }
-p { margin: 0 0 10px; color: rgba(246, 239, 221, 0.86); font-size: 14px; line-height: 1.65; }
+h2 { margin: 0 0 8px; font-family: var(--display); font-size: 20px; }
+p { margin: 0 0 8px; color: rgba(246, 239, 221, 0.86); font-size: 14px; line-height: 1.65; }
 p:last-child { margin-bottom: 0; }
 b { color: var(--cream); }
 a { color: var(--gold); }
-.passos, .fontes { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: rgba(246, 239, 221, 0.86); font-size: 14px; line-height: 1.6; }
+.passos, .fontes { margin: 0; padding-left: 24px; display: grid; gap: 8px; color: rgba(246, 239, 221, 0.86); font-size: 14px; line-height: 1.6; }
 .fontes small { display: block; color: var(--muted); font-size: 12px; }
-.dica { margin-top: 12px; color: var(--muted); font-size: 12.5px; }
-.acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+.dica { margin-top: 16px; color: var(--muted); font-size: 12.5px; }
+.acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
 </style>

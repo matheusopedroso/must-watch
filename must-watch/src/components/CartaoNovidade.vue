@@ -112,7 +112,7 @@ const selo = computed(() => {
 .cartao:focus-visible { outline: none; }
 .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .selo {
-  position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: 999px;
+  position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 999px;
   background: rgba(10, 8, 5, 0.82); color: var(--cream); backdrop-filter: blur(6px);
   font-family: var(--ui); font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
 }
@@ -123,7 +123,7 @@ const selo = computed(() => {
   color: rgba(246, 239, 221, 0.86); font-family: var(--ui); font-size: 12px; font-weight: 700; line-height: 1.3;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.onde { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 22px; margin-top: 2px; }
+.onde { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 22px; margin-top: 4px; }
 .logo { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; }
 .onde small { color: var(--muted); font-size: 10.5px; }
 .onde .sem { opacity: 0.7; }

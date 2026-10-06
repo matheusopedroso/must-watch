@@ -91,8 +91,8 @@ watch(() => props.trailers, () => {
 </template>
 
 <style scoped>
-.trailers { margin-top: 28px; }
-.titulo-secao { margin: 0 0 12px; font-family: var(--display); font-size: 18px; font-weight: 700; }
+.trailers { margin-top: 32px; }
+.titulo-secao { margin: 0 0 16px; font-family: var(--display); font-size: 18px; font-weight: 700; }
 .video {
   padding: 0; border: 0; background: none; cursor: pointer;
   color: inherit; text-align: left; display: grid; gap: 4px;
@@ -111,7 +111,7 @@ watch(() => props.trailers, () => {
   opacity: 0; transition: opacity 0.2s;
 }
 .video:hover .play, .video:focus-visible .play { opacity: 1; }
-.play svg { width: 18px; height: 18px; margin-left: 3px; fill: #fff; }
+.play svg { width: 18px; height: 18px; margin-left: 4px; fill: #fff; }
 .nome { margin-top: 4px; font-family: var(--ui); font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rotulo { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 600; }
 

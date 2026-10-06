@@ -2,7 +2,7 @@
    Ajustes de layout (flex: 1 numa linha com botão, largura...) ficam na tela. */
 .campo {
   width: 100%;
-  padding: 12px 16px;
+  padding: 16px 16px;
   border: 1px solid rgba(244, 237, 224, 0.14);
   border-radius: 999px;
   background: rgba(244, 237, 224, 0.05);
@@ -25,7 +25,7 @@
 
 /* mensagem de erro abaixo de um formulário */
 .msg-erro {
-  margin: 12px 4px 0;
+  margin: 16px 4px 0;
   color: var(--erro);
   font-size: 12px;
   line-height: 1.5;

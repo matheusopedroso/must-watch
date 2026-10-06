@@ -148,7 +148,7 @@ async function entrarComGoogle() {
 /* mosaico de pôsteres ao fundo, inclinado e maior que a tela (as bordas ficam de fora) */
 .mosaico {
   position: fixed; inset: -12% -18%; z-index: 0; display: grid;
-  grid-template-columns: repeat(8, 1fr); gap: 12px; transform: rotate(-8deg);
+  grid-template-columns: repeat(8, 1fr); gap: 16px; transform: rotate(-8deg);
   opacity: 0; animation: mosaico-entra 1.2s ease-out 0.1s forwards; pointer-events: none;
 }
 .mosaico img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; filter: saturate(0.85); }
@@ -161,17 +161,17 @@ async function entrarComGoogle() {
 @keyframes mosaico-entra { to { opacity: 1; } }
 @media (max-width: 760px) { .mosaico { grid-template-columns: repeat(5, 1fr); inset: -10% -30%; } }
 @media (prefers-reduced-motion: reduce) { .mosaico { animation: none; opacity: 1; } }
-.logo { display: block; margin: 0 auto 12px; border-radius: 18px; }
+.logo { display: block; margin: 0 auto 16px; border-radius: 18px; }
 h1 { margin: 0; font-family: var(--display); font-size: 2rem; }
 .selo {
-  display: inline-block; margin: 8px 0 0; padding: 3px 10px; border-radius: 999px;
+  display: inline-block; margin: 8px 0 0; padding: 4px 8px; border-radius: 999px;
   border: 1px solid rgba(232, 184, 75, 0.5); color: var(--gold);
   font-family: var(--ui); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
 }
-.texto { margin: 16px 0 22px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.texto { margin: 16px 0 24px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .verificando { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 13px; }
 .giro { --giro-tamanho: 14px; }
-.codigo { display: grid; gap: 10px; text-align: left; }
+.codigo { display: grid; gap: 8px; text-align: left; }
 .codigo label { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .codigo input {
   min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1px solid rgba(244, 237, 224, 0.16);
@@ -180,22 +180,22 @@ h1 { margin: 0; font-family: var(--display); font-size: 2rem; }
 }
 .codigo input:focus { border-color: rgba(232, 184, 75, 0.6); }
 .btn-principal, .btn-google {
-  width: 100%; min-height: 48px; padding: 0 20px; border-radius: 999px; cursor: pointer;
+  width: 100%; min-height: 48px; padding: 0 24px; border-radius: 999px; cursor: pointer;
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
 }
 .btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), #d9a63a); color: #231803; }
 .btn-google {
-  display: flex; align-items: center; justify-content: center; gap: 10px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
   border: 1px solid rgba(244, 237, 224, 0.2); background: none; color: var(--cream);
   letter-spacing: 0.04em; text-transform: none; font-size: 13px;
 }
 .btn-google svg { width: 18px; height: 18px; flex: 0 0 auto; }
 button:disabled { opacity: 0.5; cursor: default; }
-.ou { display: flex; align-items: center; gap: 10px; margin: 18px 0; color: var(--muted); font-size: 11px; }
+.ou { display: flex; align-items: center; gap: 8px; margin: 16px 0; color: var(--muted); font-size: 11px; }
 .ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: rgba(244, 237, 224, 0.1); }
-.aviso { margin: 14px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.aviso { margin: 16px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .link-sobre {
-  display: block; margin-top: 18px; color: var(--muted); font-size: 12px; text-align: center;
+  display: block; margin-top: 16px; color: var(--muted); font-size: 12px; text-align: center;
   text-decoration: underline; text-underline-offset: 3px;
 }
 .link-sobre:hover { color: var(--gold); }
