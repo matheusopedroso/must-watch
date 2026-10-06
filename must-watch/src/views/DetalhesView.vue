@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BotaoLista from '@/components/BotaoLista.vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
@@ -42,7 +42,8 @@ const midia = ref(null)
 const erro = ref(false)
 // aba na URL (?aba=elenco): voltar para a página reabre a mesma aba
 // Guia de pais saiu (o TMDB quase nunca detalha): a classificação fica no topo e o guia do IMDb em "⋮ Mais"
-const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco', 'avaliacoes'], padrao: 'detalhes' })
+// avaliações viraram seção no fim da aba Detalhes (não são mais aba)
+const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco'], padrao: 'detalhes' })
 const abasTitulo = ref(null)
 
 // Faixa "Conheça os dubladores": vai para a aba Elenco e sobe até as abas
@@ -305,11 +306,9 @@ async function clicarAssistido() {
   marcandoComo.value = 'escolher'
 }
 
-// "Avaliar" do topo: abre a aba Avaliações e o modal do painel (o mesmo das páginas de episódio)
+// "Avaliar" do topo: abre o modal do painel (a lista de avaliações é uma seção da aba Detalhes)
 const painelAvaliacoes = ref(null)
 async function abrirAvaliacao() {
-  aba.value = 'avaliacoes'
-  await nextTick()
   painelAvaliacoes.value?.abrirAvaliacao()
 }
 
@@ -488,7 +487,6 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
           <nav v-indicador class="abas-pagina" aria-label="Detalhes do título">
             <button :class="{ ativa: aba === 'detalhes' }" @click="aba = 'detalhes'">Detalhes</button>
             <button :class="{ ativa: aba === 'elenco' }" @click="aba = 'elenco'">Elenco</button>
-            <button :class="{ ativa: aba === 'avaliacoes' }" @click="aba = 'avaliacoes'">Avaliações</button>
           </nav>
 
           <AbaDetalhes
@@ -504,6 +502,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
             :nota-pessoal="notaPessoal"
             @importar="modais?.abrir('importar')"
             @ver-dublados="abrirElencoDublado"
+            @avaliar="abrirAvaliacao"
           />
 
           <AbaElenco
@@ -526,7 +525,8 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
           />
 
 
-          <PainelAvaliacoes v-else ref="painelAvaliacoes" :key="midia.chave" :chave="midia.chave" :titulo="midia.titulo" :rotulo="midia.tipo === 'serie' ? 'série' : 'filme'" />
+          <!-- só o modal de avaliar (o "Avaliar" do topo); a lista fica na seção da aba Detalhes -->
+          <PainelAvaliacoes ref="painelAvaliacoes" :key="midia.chave" :chave="midia.chave" :titulo="midia.titulo" :mostrar-lista="false" />
         </template>
       </main>
     </template>

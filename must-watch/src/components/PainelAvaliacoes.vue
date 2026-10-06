@@ -14,6 +14,8 @@ const props = defineProps({
   chave: { type: String, required: true },
   titulo: { type: String, default: "" }, // aparece no modal de avaliação
   rotulo: { type: String, default: "título" }, // "episódio", "filme"...
+  // false: só o modal de avaliar (a página usa para o "Avaliar" do topo, sem a lista)
+  mostrarLista: { type: Boolean, default: true },
 });
 
 const avaliacoes = useAvaliacoesStore();
@@ -63,7 +65,8 @@ async function carregar() {
     carregandoAvaliacoes.value = false;
   }
 }
-watch(() => props.chave, carregar, { immediate: true });
+// só busca as avaliações públicas quando a lista aparece
+watch(() => [props.chave, props.mostrarLista], () => { if (props.mostrarLista) carregar() }, { immediate: true });
 
 function formatarDataAvaliacao(data) {
   const numero = Number(data);
@@ -140,7 +143,7 @@ defineExpose({
 <template>
   <!-- um elemento raiz só: assim a página consegue passar classe/estilo para o painel -->
   <div class="painel-avaliacoes">
-    <section class="painel avaliacoes-painel">
+    <section v-if="mostrarLista" class="painel avaliacoes-painel">
       <div class="avaliacoes-topo">
         <div>
           <div class="section-kicker">Comunidade</div>

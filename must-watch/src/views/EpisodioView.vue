@@ -16,6 +16,7 @@ import { idDaPessoa } from '@/utils/pessoaLocal'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
+import SecaoAvaliacoes from '@/components/titulo/SecaoAvaliacoes.vue'
 import ModalDubladores from '@/components/ModalDubladores.vue'
 import ModalDublador from '@/components/ModalDublador.vue'
 import { useMarcarAnteriores } from '@/composables/useMarcarAnteriores'
@@ -62,21 +63,22 @@ function escolherMaisAcao(acao) {
 }
 
 // abas como nas páginas de título e temporada (aba na URL: ?aba=elenco)
-const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco', 'avaliacoes'], padrao: 'detalhes' })
+// avaliações viraram seção no fim da aba Detalhes (não são mais aba)
+const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco'], padrao: 'detalhes' })
 const abasEpisodio = ref(null)
 
-// "Avaliar" do topo: abre a aba Avaliações e o modal do painel
+// "Avaliar" do topo: o modal do painel (a lista fica na seção da aba Detalhes)
 async function abrirAvaliacao() {
-  aba.value = 'avaliacoes'
-  await nextTick()
   if (!(await ui.exigirLogin('avaliar', () => painelAvaliacoes.value?.abrirAvaliacao()))) return
   painelAvaliacoes.value?.abrirAvaliacao()
 }
 
-// "Avaliações" do topo: abre a aba e leva até ela
-function irParaAvaliacoes() {
-  aba.value = 'avaliacoes'
-  abasEpisodio.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+// "Avaliações" do topo: leva até a seção, na aba Detalhes
+const secaoAvaliacoes = ref(null)
+async function irParaAvaliacoes() {
+  aba.value = 'detalhes'
+  await nextTick()
+  secaoAvaliacoes.value?.$el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 const minhaAvaliacao = computed(() => (chaveEpisodio.value ? avaliacoes.obter(chaveEpisodio.value) : null))
 const tituloAvaliacao = computed(() => {
@@ -340,7 +342,6 @@ watch(
         <nav ref="abasEpisodio" v-indicador class="abas-pagina" aria-label="Seções do episódio">
           <button :class="{ ativa: aba === 'detalhes' }" type="button" @click="aba = 'detalhes'">Detalhes</button>
           <button :class="{ ativa: aba === 'elenco' }" type="button" @click="aba = 'elenco'">Elenco</button>
-          <button :class="{ ativa: aba === 'avaliacoes' }" type="button" @click="aba = 'avaliacoes'">Avaliações</button>
         </nav>
 
         <div v-if="aba === 'detalhes'" class="topo-episodio">
@@ -378,6 +379,14 @@ watch(
           </section>
           <OndeAssistir :provedores="provedoresSerie" :titulo="serie?.name || ''" />
         </div>
+        <SecaoAvaliacoes
+          v-if="aba === 'detalhes' && chaveEpisodio"
+          ref="secaoAvaliacoes"
+          :chave="chaveEpisodio"
+          :titulo="tituloAvaliacao"
+          rotulo="episódio"
+          @avaliar="abrirAvaliacao"
+        />
 
         <section v-else-if="aba === 'elenco'" class="painel elenco-painel">
           <div class="section-kicker">Pessoas neste episódio</div>
@@ -424,13 +433,14 @@ watch(
           <BotaoCarregarMais v-if="podeCarregarMais" :restantes="quantidadeRestante" @carregar="carregarMais" />
         </section>
 
+        <!-- só o modal de avaliar (o "Avaliar" do topo); a lista fica na seção da aba Detalhes -->
         <PainelAvaliacoes
-          v-else-if="chaveEpisodio"
+          v-if="chaveEpisodio"
           ref="painelAvaliacoes"
-          class="painel-avaliacoes-episodio"
           :chave="chaveEpisodio"
           :titulo="tituloAvaliacao"
           rotulo="episódio"
+          :mostrar-lista="false"
         />
 
       </main>
@@ -494,7 +504,6 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 .descricao-curta { max-width: 68ch; margin: 16px 0 0; color: rgba(246,239,221,0.82); font-size: 12px; line-height: 1.72; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
 .painel + .painel, .topo-episodio + .painel { margin-top: 16px; }
-.painel-avaliacoes-episodio { margin-top: 16px; scroll-margin-top: 88px; } /* não fica atrás da barra do topo */
 .creditos-painel { display: grid; gap: 16px; padding-block: 0 24px; }
 /* créditos à esquerda, "Onde assistir" à direita (no celular, um embaixo do outro) */
 .topo-episodio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 32px; align-items: start; }

@@ -14,6 +14,7 @@ import SecaoTemporadas from '@/components/titulo/SecaoTemporadas.vue'
 import ColecaoTitulo from '@/components/ColecaoTitulo.vue'
 import MaisDoElenco from '@/components/MaisDoElenco.vue'
 import TitulosRelacionados from '@/components/TitulosRelacionados.vue'
+import SecaoAvaliacoes from '@/components/titulo/SecaoAvaliacoes.vue'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -26,7 +27,7 @@ const props = defineProps({
   visto: { type: String, default: null },           // 'hoje' | 'antes' | null
   notaPessoal: { type: Number, default: null },
 })
-const emit = defineEmits(['importar', 'ver-dublados'])
+const emit = defineEmits(['importar', 'ver-dublados', 'avaliar'])
 
 const dublagens = useDublagensStore()
 
@@ -150,6 +151,9 @@ const idDiretor = (nome) =>
   <ColecaoTitulo v-if="midia.colecao" :midia="midia" />
   <MaisDoElenco :midia="midia" />
   <TitulosRelacionados :midia="midia" />
+
+  <!-- avaliações da comunidade (antes eram uma aba) -->
+  <SecaoAvaliacoes :chave="midia.chave" :titulo="midia.titulo" :rotulo="midia.tipo === 'serie' ? 'série' : 'filme'" @avaliar="emit('avaliar')" />
 
   <p class="situacao">
     <template v-if="visto">

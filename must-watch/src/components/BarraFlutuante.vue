@@ -49,7 +49,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
   >
   
     <button
-      class="barra-btn grid-center radius-default"
+      class="barra-btn barra-voltar grid-center radius-default"
       type="button"
       aria-label="Voltar"
       title="Voltar"
@@ -171,10 +171,30 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
 
 /* celular, no topo da página: a barra fica escondida e aparece ao rolar */
 .barra-flutuante { transition: opacity 0.25s ease, transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
-.barra-titulo { transition: opacity 0.2s ease; }
+.barra-titulo, .barra-acoes { transition: opacity 0.2s ease; }
+/* celular, no topo da página: só o botão de voltar, solto sobre o banner (canto superior
+   esquerdo); o fundo, o título e as outras ações entram ao rolar */
 @media (max-width: 560px) {
+  /* presa à tela desde o início (sticky ficava na posição do fluxo, ~100 px abaixo do topo,
+     e o voltar aparecia no meio do banner); ela não ocupa espaço no fluxo de qualquer forma */
+  .barra-flutuante {
+    position: fixed !important;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    margin: 0;
+    top: calc(var(--nav-stack-offset) + env(safe-area-inset-top, 0px) + 8px);
+  }
   .barra-flutuante[data-no-topo='true'] {
-    opacity: 0; pointer-events: none; transform: translateY(-120%);
+    background: transparent; border-color: transparent; box-shadow: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none;
+  }
+  .barra-flutuante[data-no-topo='true'] .barra-titulo,
+  .barra-flutuante[data-no-topo='true'] .barra-acoes { opacity: 0; pointer-events: none; }
+  .barra-flutuante[data-no-topo='true'] .barra-voltar {
+    pointer-events: auto;
+    background: rgba(10, 8, 5, 0.56);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
