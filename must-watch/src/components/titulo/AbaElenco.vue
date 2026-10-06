@@ -9,6 +9,7 @@ import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { normalizarBusca } from '@/composables/useListaPesquisavel'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
+import ModalAcoes from '@/components/ModalAcoes.vue'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -62,6 +63,20 @@ const totalAbaElenco = computed(() => {
   return abaElenco.value === 'demais' ? elencoSecundario.value.length : (props.midia.elenco?.length || 0)
 })
 
+/* botão flutuante (admin): importar, estúdios em lote, tentar a automática, apagar */
+const vendoAcoes = ref(false)
+const temDublagem = computed(() => dublagens.temDublagem(props.midia.chave))
+const acoesDublagem = computed(() => [
+  { id: 'importar', icone: 'importar', rotulo: 'Importar dublagem', descricao: 'Da Dublagem Wiki ou de uma ficha colada' },
+  temDublagem.value && { id: 'estudios-lote', icone: 'estudio', rotulo: 'Estúdios em lote', descricao: 'Definir o estúdio de vários dubladores' },
+  ['erro', 'aviso', 'pendente'].includes(props.situacaoAuto?.tipo) && { id: 'auto-importar', icone: 'sincronizar', rotulo: 'Tentar importação automática', descricao: 'Buscar de novo na Dublagem Wiki' },
+  temDublagem.value && { id: 'apagar', icone: 'excluir', rotulo: 'Apagar dublagem', descricao: 'Remove todos os dubladores deste título' },
+].filter(Boolean))
+function escolherAcao(id) {
+  vendoAcoes.value = false
+  emit(id)
+}
+
 // fotos do complemento local para os cartões exibidos
 watch(elencoAtual, (lista) => {
   const ids = (lista || []).map((p) => p.id).filter(Boolean)
@@ -85,51 +100,11 @@ watch(elencoAtual, (lista) => {
             {{ coberturaElenco.com }} de {{ coberturaElenco.total }} com dublador
           </small>
         </div>
-        <button
-          v-if="ehAdmin"
-          class="importar-dublagem"
-          type="button"
-          title="Importar dublagem (wiki ou ficha colada)"
-          aria-label="Importar dublagem"
-          @click="emit('importar')"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
-          <span class="rotulo-acao">Importar dublagem</span>
-        </button>
-        <button
-          v-if="ehAdmin && dublagens.temDublagem(midia.chave)"
-          class="importar-dublagem"
-          type="button"
-          title="Definir o estúdio de vários dubladores de uma vez"
-          aria-label="Estúdios em lote"
-          @click="emit('estudios-lote')"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16" /><path d="M6 20V10l6-5 6 5v10" /><path d="M10 20v-5h4v5" /></svg>
-          <span class="rotulo-acao">Estúdios em lote</span>
-        </button>
-        <button
-          v-if="ehAdmin && dublagens.temDublagem(midia.chave)"
-          class="importar-dublagem apagar-dublagem"
-          type="button"
-          :disabled="apagandoDublagem"
-          title="Apagar toda a dublagem deste título (e os dados importados)"
-          aria-label="Apagar dublagem"
-          @click="emit('apagar')"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
-          <span class="rotulo-acao">{{ apagandoDublagem ? 'Apagando…' : 'Apagar dublagem' }}</span>
-        </button>
       </div>
 
-      <p v-if="ehAdmin && situacaoAuto" class="auto-dublagem" :class="situacaoAuto.tipo">
+      <p v-if="ehAdmin && situacaoAuto?.tipo === 'buscando'" class="auto-dublagem" :class="situacaoAuto.tipo">
         <span v-if="situacaoAuto.tipo === 'buscando'" class="giro auto-giro" aria-hidden="true"></span>
         <span class="auto-texto">{{ situacaoAuto.texto }}</span>
-        <button
-          v-if="situacaoAuto.tipo === 'erro' || situacaoAuto.tipo === 'aviso' || situacaoAuto.tipo === 'pendente'"
-          class="auto-tentar"
-          type="button"
-          @click="emit('auto-importar')"
-        >Tentar agora</button>
       </p>
 
       <div class="busca-elenco">
@@ -209,6 +184,30 @@ watch(elencoAtual, (lista) => {
     </div>
     <p v-else class="vazio">Elenco não disponível.</p>
   </section>
+
+  <!-- admin: ações de dublagem num botão flutuante (em vez de botões no cabeçalho) -->
+  <Teleport to="body">
+    <button
+      v-if="ehAdmin"
+      class="fab-dublagem"
+      type="button"
+      :disabled="apagandoDublagem"
+      aria-label="Ações de dublagem"
+      title="Ações de dublagem"
+      @click="vendoAcoes = true"
+    >
+      <span v-if="apagandoDublagem || situacaoAuto?.tipo === 'buscando'" class="giro" aria-hidden="true"></span>
+      <svg v-else viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+    </button>
+  </Teleport>
+  <ModalAcoes
+    :aberto="vendoAcoes"
+    titulo="Dublagem"
+    :subtitulo="situacaoAuto?.texto || 'Ações de dublagem deste título'"
+    :opcoes="acoesDublagem"
+    @escolher="escolherAcao"
+    @fechar="vendoAcoes = false"
+  />
 </template>
 
 <style scoped>
@@ -219,16 +218,6 @@ watch(elencoAtual, (lista) => {
 .elenco-cabecalho { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin-bottom: 16px; }
 .elenco-cabecalho > div:first-child { margin-right: auto; }
 .cobertura-elenco { display: block; margin-top: 2px; color: var(--teal); font-family: var(--ui); font-size: 11.5px; font-weight: 700; }
-.apagar-dublagem:hover:not(:disabled) { color: #d98a78 !important; border-color: rgba(217, 138, 120, 0.6) !important; }
-.apagar-dublagem:hover:not(:disabled) svg { stroke: #d98a78; }
-.importar-dublagem {
-  display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
-  padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(232, 184, 75, 0.45);
-  background: rgba(232, 184, 75, 0.06); color: var(--gold);
-  font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
-}
-.importar-dublagem:hover { background: rgba(232, 184, 75, 0.14); }
-.importar-dublagem svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .auto-dublagem {
   display: flex; align-items: center; gap: 8px; margin: -4px 0 14px; padding: 8px 12px;
   border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.03);
@@ -239,11 +228,6 @@ watch(elencoAtual, (lista) => {
 .auto-dublagem.aviso { border-color: rgba(232, 184, 75, 0.3); }
 .auto-dublagem.erro { border-color: rgba(217, 138, 120, 0.45); color: #d98a78; }
 .auto-texto { flex: 1; min-width: 0; }
-.auto-tentar {
-  flex: 0 0 auto; padding: 5px 10px; border-radius: 999px; border: 1px solid currentColor;
-  background: none; color: inherit; font-family: var(--ui); font-size: 10.5px; font-weight: 700; cursor: pointer;
-}
-.auto-tentar:hover { background: rgba(244, 237, 224, 0.06); }
 .auto-giro { --giro-tamanho: 12px; }
 .fonte-dublagem { margin: 14px 2px 0; color: var(--muted); font-size: 11px; }
 .fonte-dublagem a { color: var(--gold); }
@@ -284,4 +268,15 @@ watch(elencoAtual, (lista) => {
 @media (max-width: 760px) {
   .elenco { grid-template-columns: 1fr; }
 }
+.fab-dublagem {
+  position: fixed; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 60;
+  width: 56px; height: 56px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--gold); color: #231803; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s ease;
+}
+.fab-dublagem:hover { transform: translateY(-2px); }
+.fab-dublagem:disabled { opacity: 0.7; cursor: default; }
+.fab-dublagem svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* celular: acima da barra de navegação de baixo */
+@media (max-width: 760px) { .fab-dublagem { bottom: calc(env(safe-area-inset-bottom) + 88px); } }
 </style>
