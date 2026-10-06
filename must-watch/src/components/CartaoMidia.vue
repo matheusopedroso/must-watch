@@ -34,7 +34,7 @@ const nota = computed(() =>
 </script>
 
 <template>
-  <article ref="cartao" class="cartao pressionavel" :aria-label="soPoster ? midia.titulo : undefined" @click="ui.abrirDetalhes(midia)">
+  <article ref="cartao" v-pre-carregar="midia" class="cartao pressionavel" :aria-label="soPoster ? midia.titulo : undefined" @click="ui.abrirDetalhes(midia)">
     <div class="poster-wrap">
       <img v-surgir
         v-if="midia.poster"

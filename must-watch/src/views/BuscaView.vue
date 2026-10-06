@@ -19,7 +19,6 @@ import {
 } from '@/services/tmdb'
 import { buscarPessoasLocaisFirebase } from '@/services/firebase'
 import { plural } from '@/utils/midia'
-import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import { useRecentesStore } from '@/stores/recentes'
 import { useUiStore } from '@/stores/ui'
 
@@ -38,10 +37,14 @@ const FILTROS = [
 
 const texto = ref('')
 const recentes = useRecentesStore()
+const campoComFoco = ref(false)
+const mostrarRecentes = computed(() => campoComFoco.value && !texto.value.trim()
+  && (recentes.buscas.length > 0 || recentes.titulos.length > 0))
 const ui = useUiStore()
 // tocar numa busca recente: preenche o campo e busca na hora
 function refazerBusca(termo) {
   texto.value = termo
+  campoComFoco.value = false
   executar(termo)
 }
 const campo = ref(null)
@@ -171,6 +174,7 @@ async function executar(q) {
     diretores.value = dirs
     atores.value = [...atoresEncontrados, ...atoresLocais]
     dubladores.value = dubladoresEncontrados
+    if (dubladoresEncontrados.length) pessoasStore.carregarVarios(dubladoresEncontrados.map((d) => d.id))
     // guarda a busca nos recentes só se trouxe algo
     if (res.midias.length || atores.value.length || dubladores.value.length || dirs.length) recentes.lembrarBusca(q)
     termos.value = [
@@ -315,10 +319,32 @@ onBeforeUnmount(() => {
         enterkeyhint="search"
         aria-label="Buscar filme, série, ator, diretor ou palavra-chave"
         @input="aoDigitar"
+        @focus="campoComFoco = true"
+        @blur="campoComFoco = false"
       />
       <button v-if="texto" type="button" class="limpar" aria-label="Limpar busca" @click="limpar">
         ×
       </button>
+
+      <!-- recentes: lista que abre abaixo do campo (com foco e campo vazio) -->
+      <div v-if="mostrarRecentes" class="recentes" role="listbox" aria-label="Recentes" @mousedown.prevent>
+        <div class="recentes-topo">
+          <span>Recentes</span>
+          <button type="button" class="recentes-limpar" @click="recentes.limpar()">Limpar</button>
+        </div>
+        <div v-for="b in recentes.buscas" :key="`b-${b}`" class="recente">
+          <button type="button" class="recente-acao" @click="refazerBusca(b)">
+            <svg class="recente-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2" /><circle cx="12" cy="12" r="8" /></svg>
+            <span class="recente-texto">{{ b }}</span>
+          </button>
+          <button type="button" class="recente-tirar" :aria-label="`Tirar “${b}” dos recentes`" @click="recentes.esquecerBusca(b)">×</button>
+        </div>
+        <button v-for="t in recentes.titulos.slice(0, 5)" :key="`t-${t.chave}`" v-pre-carregar="t" type="button" class="recente recente-acao" @click="ui.abrirDetalhes(t)">
+          <img v-if="t.poster" class="recente-poster" :src="imagem(t.poster, 'p')" alt="" loading="lazy" />
+          <span v-else class="recente-poster" aria-hidden="true"></span>
+          <span class="recente-texto">{{ t.titulo }}<small v-if="t.ano"> · {{ t.ano }}</small></span>
+        </button>
+      </div>
     </form>
     <div class="filtros">
       <button
@@ -356,30 +382,6 @@ onBeforeUnmount(() => {
       <svg class="atalho-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
     </RouterLink>
     </nav>
-    <!-- recentes deste aparelho: buscas (tocar refaz) e títulos abertos -->
-    <section v-if="recentes.buscas.length || recentes.titulos.length" class="recentes">
-      <div class="recentes-topo">
-        <p class="secao">Recentes</p>
-        <button class="pilula" type="button" @click="recentes.limpar()">Limpar</button>
-      </div>
-      <div v-if="recentes.buscas.length" class="recentes-buscas">
-        <span v-for="b in recentes.buscas" :key="b" class="recente-busca">
-          <button class="chip" type="button" @click="refazerBusca(b)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2" /><circle cx="12" cy="12" r="8" /></svg>
-            {{ b }}
-          </button>
-          <button class="tirar" type="button" :aria-label="`Tirar “${b}” dos recentes`" @click="recentes.esquecerBusca(b)">×</button>
-        </span>
-      </div>
-      <TrilhoComSetas v-if="recentes.titulos.length" largura="104px" largura-movel="88px" espaco="10px" rotulo="Abertos recentemente">
-        <button v-for="t in recentes.titulos" :key="t.chave" class="recente-titulo pressionavel" type="button" @click="ui.abrirDetalhes(t)">
-          <img v-if="t.poster" v-surgir :src="imagem(t.poster, 'm')" :alt="`Pôster de ${t.titulo}`" loading="lazy" />
-          <span v-else class="sem-poster">{{ t.titulo }}</span>
-          <small>{{ t.titulo }}</small>
-        </button>
-      </TrilhoComSetas>
-    </section>
-
     <p class="secao">Em alta esta semana</p>
     <GradeMidias :midias="emAltaVisiveis" :esqueletos="carregandoEmAlta ? 4 : 0" />
   </template>
@@ -729,16 +731,26 @@ onBeforeUnmount(() => {
     grid-template-columns: 1fr;
   }
 }
-.recentes { margin: 4px 0 18px; }
-.recentes-topo { display: flex; align-items: center; justify-content: space-between; }
-.recentes-buscas { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
-.recente-busca { display: inline-flex; align-items: center; }
-.recente-busca .chip { display: inline-flex; align-items: center; gap: 6px; padding-right: 10px; }
-.recente-busca .chip svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.tirar { margin-left: -4px; width: 26px; height: 26px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; }
-.tirar:hover { color: var(--cream); }
-.recente-titulo { display: grid; gap: 4px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; }
-.recente-titulo img, .recente-titulo .sem-poster { width: 100%; aspect-ratio: 2 / 3; border-radius: 10px; object-fit: cover; background: var(--ink-2); }
-.recente-titulo .sem-poster { display: grid; place-items: center; padding: 6px; font-size: 10px; color: var(--muted); text-align: center; }
-.recente-titulo small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-family: var(--ui); font-size: 11px; }
+/* os ícones da lista não seguem o posicionamento da lupa do campo (.campo-wrap svg) */
+.campo-wrap .recentes svg { position: static; transform: none; }
+.recentes {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30; padding: 6px;
+  border-radius: 18px; border: 1px solid rgba(244, 237, 224, 0.12);
+  background: rgba(26, 20, 13, 0.97); backdrop-filter: blur(14px); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+.recentes-topo { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px 4px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.recentes-limpar { border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; letter-spacing: 0.06em; }
+.recentes-limpar:hover { color: var(--gold); }
+.recente { display: flex; align-items: center; border-radius: 12px; }
+.recente:hover, .recente:focus-within { background: rgba(244, 237, 224, 0.06); }
+.recente-acao {
+  flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 10px; border: 0; border-radius: 12px;
+  background: none; color: var(--cream); cursor: pointer; font-family: var(--ui); font-size: 14px; text-align: left;
+}
+.recente-icone { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.recente-poster { width: 24px; height: 36px; flex: 0 0 auto; border-radius: 4px; object-fit: cover; background: var(--ink-2); }
+.recente-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recente-texto small { color: var(--muted); }
+.recente-tirar { width: 36px; height: 36px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 18px; }
+.recente-tirar:hover { color: var(--cream); }
 </style>
