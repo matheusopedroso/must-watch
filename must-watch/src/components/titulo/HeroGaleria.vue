@@ -5,7 +5,7 @@
  * Só a primeira carrega na hora; as outras quando a pessoa desliza.
  * No desktop não aparece (o topo usa o fundo desfocado de sempre).
  */
-import { imagemFundo } from '@/services/tmdb'
+import { imagemFundo, srcsetFundo } from '@/services/tmdb'
 
 defineProps({
   cenas: { type: Array, default: () => [] }, // caminhos do TMDB
@@ -20,6 +20,9 @@ defineProps({
       :key="c"
       class="cena"
       :src="imagemFundo(c)"
+      :srcset="srcsetFundo(c)"
+      sizes="100vw"
+      :fetchpriority="i === 0 ? 'high' : 'auto'"
       :alt="i === 0 ? '' : `Cena ${i + 1} de ${titulo}`"
       :loading="i === 0 ? 'eager' : 'lazy'"
       decoding="async"

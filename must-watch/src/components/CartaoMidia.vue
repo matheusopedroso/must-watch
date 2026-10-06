@@ -4,7 +4,7 @@ import { useIntersectionObserver } from '@vueuse/core'
 import BotaoQueroVer from './BotaoQueroVer.vue'
 import BotaoLista from './BotaoLista.vue'
 import BotaoVisto from './BotaoVisto.vue'
-import { imagem } from '@/services/tmdb'
+import { imagem, srcsetPoster } from '@/services/tmdb'
 import { useUiStore } from '@/stores/ui'
 
 const props = defineProps({
@@ -40,6 +40,8 @@ const nota = computed(() =>
         v-if="midia.poster"
         class="poster"
         :src="imagemCarregada ? imagem(midia.poster, 'c') : undefined"
+        :srcset="imagemCarregada ? srcsetPoster(midia.poster) : undefined"
+        sizes="(max-width: 560px) 46vw, (max-width: 899px) 30vw, 230px"
         :alt="`Pôster de ${midia.titulo}`"
         loading="lazy"
       />

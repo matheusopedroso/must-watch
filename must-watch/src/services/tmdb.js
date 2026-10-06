@@ -32,6 +32,18 @@ export const imagem = (caminho, tamanho = 'g') => {
 // específica para evitar enviar um w500 esticado no hero.
 export const imagemFundo = (caminho) => imagem(caminho, 'h')
 
+/*
+ * srcset: o navegador escolhe a versão do tamanho certo para a tela e a densidade
+ * (celular comum baixa menos; tela retina recebe a nítida). Usar com `sizes` no <img>.
+ * Fotos de complemento (link completo) não têm versões: devolve null (fica o src).
+ */
+const BASE_IMAGEM = 'https://image.tmdb.org/t/p/'
+const montarSrcset = (caminho, larguras) => (!caminho || /^https?:\/\//i.test(caminho)
+  ? null
+  : larguras.map((w) => `${BASE_IMAGEM}w${w}${caminho} ${w}w`).join(', '))
+export const srcsetPoster = (caminho) => montarSrcset(caminho, [185, 342, 500, 780])
+export const srcsetFundo = (caminho) => montarSrcset(caminho, [780, 1280])
+
 export const temChave = () => Boolean(TMDB_KEY)
 
 /*

@@ -6,7 +6,7 @@
  * fica o pôster normal (que já traz o nome) e só o selo "Novidade".
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { extrasDoCarrossel, imagem, semanaAtual } from '@/services/tmdb'
+import { extrasDoCarrossel, imagem, semanaAtual, srcsetPoster } from '@/services/tmdb'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import BotaoLista from '@/components/BotaoLista.vue'
@@ -150,7 +150,10 @@ const entrouPronto = artesProntas.value // sem a animação de entrada dos cart�
 const baixar = (url) => new Promise((ok) => {
   const img = new Image()
   img.onload = img.onerror = () => ok()
-  img.src = url
+  // mesma escolha de tamanho dos cartões (srcset/sizes), para aproveitar o cache
+  img.sizes = window.innerWidth <= 560 ? '72vw' : '320px'
+  img.srcset = url.srcset || ''
+  img.src = url.src || url
   img.decode?.().then(ok, ok)
 })
 watch(
@@ -159,7 +162,7 @@ watch(
     if (!props.midias.length) return
     const faltam = props.midias.some((m) => !(m.chave in extras.value))
     if (faltam) return // espera as artes do dia chegarem
-    const urls = props.midias.slice(0, 3).map((m) => imagem(posterDe(m), 'g')) // as que aparecem primeiro
+    const urls = props.midias.slice(0, 3).map((m) => ({ src: imagem(posterDe(m), 'g'), srcset: srcsetPoster(posterDe(m)) })) // as que aparecem primeiro
     await Promise.race([Promise.all(urls.map(baixar)), new Promise((ok) => setTimeout(ok, ESPERA_MAX))])
     artesProntas.value = true
     ui.inicioPronto = true
@@ -258,7 +261,7 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
       <template v-else>
       <!-- pedaço do último título à esquerda, só visual (antes de dar a volta) -->
       <div v-if="!loopou && n > 1" class="cartao espiao" aria-hidden="true">
-        <img v-if="midias[n - 1].poster" class="poster" :src="imagem(posterDe(midias[n - 1]), 'g')" alt="" />
+        <img v-if="midias[n - 1].poster" class="poster" :src="imagem(posterDe(midias[n - 1]), 'g')" :srcset="srcsetPoster(posterDe(midias[n - 1]))" sizes="(max-width: 560px) 72vw, 320px" alt="" />
         <!-- mesmas informações dos outros cartões (só visual) -->
         <template v-if="posterLimpo(midias[n - 1])">
           <div class="veu"></div>
@@ -284,7 +287,7 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
         @click="k === posicao ? ui.abrirDetalhes(m) : irPara(k)"
         @keydown.enter.prevent="ui.abrirDetalhes(m)"
       >
-        <img v-if="m.poster" class="poster" :src="imagem(posterDe(m), 'g')" :alt="`Pôster de ${m.titulo}`" :loading="k < 2 ? 'eager' : 'lazy'" />
+        <img v-if="m.poster" class="poster" :src="imagem(posterDe(m), 'g')" :srcset="srcsetPoster(posterDe(m))" sizes="(max-width: 560px) 72vw, 320px" :alt="`Pôster de ${m.titulo}`" :loading="k < 2 ? 'eager' : 'lazy'" />
         <div v-else class="poster vazio">{{ m.titulo }}</div>
 
         <BotaoQueroVer :midia="m" class="canto-sup" />
