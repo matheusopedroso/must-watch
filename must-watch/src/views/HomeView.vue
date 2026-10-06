@@ -71,7 +71,6 @@ function decidir() {
 
 <template>
   <div class="home">
-    <ContinuarAssistindo v-if="conta.conectadoGoogle" />
 
     <section class="controle" aria-label="Filtros de descoberta">
       <nav class="tipos" aria-label="Tipo de conteúdo">
@@ -139,7 +138,7 @@ function decidir() {
       </button>
     </nav>
 
-    <section class="escolhas">
+    <section class="escolhas m-b-md">
 
       <div v-if="!temChave()" class="estado">
         <h2>Falta a chave da API</h2>
@@ -168,6 +167,9 @@ function decidir() {
       </div>
     </section>
 
+    <!-- depois das escolhas: filtros → carrossel → continuar assistindo -->
+    <ContinuarAssistindo v-if="conta.conectadoGoogle" />
+
 
     <p class="credito">
       Dados de <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>
@@ -182,7 +184,7 @@ function decidir() {
 .home {
   width: min(1072px, calc(100% - 32px));
   margin: 0 auto;
-  padding-block: 32px;
+  /* padding-block: 32px; */
 }
 .controle {
   display: flex;
@@ -302,8 +304,10 @@ padding: 0 8px;
 font-size: 12px;
 }
 .escolhas {
-margin-top: 0;
+  margin-top: 0;
 }
+/* Continuar assistindo agora vem depois das escolhas: espaço em cima, não embaixo */
+.continuar { margin: 36px auto 0; }
 .acoes-sorteio {
   display: flex;
   justify-content: center;
