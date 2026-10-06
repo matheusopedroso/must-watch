@@ -1,4 +1,5 @@
 <script setup>
+import { usePulo, vibrar } from '@/composables/useFeedback'
 import { computed } from 'vue'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
@@ -13,15 +14,20 @@ const listas = useListasStore()
 const ui = useUiStore()
 const ligado = computed(() => listas.estaEmAlgumaLista(props.midia.chave)
   || (props.incluirQueroVer && listas.estaEmQueroVer(props.midia.chave)))
+const pulou = usePulo(ligado)
+function clicar() {
+  vibrar()
+  ui.abrirSalvar(props.midia)
+}
 </script>
 
 <template>
   <button
     class="botao-redondo"
-    :class="{ on: ligado, grande }"
+    :class="{ on: ligado, grande, pulou }"
     aria-label="Salvar em uma lista"
     title="Salvar em uma lista"
-    @click.stop="ui.abrirSalvar(midia)"
+    @click.stop="clicar"
   >
     <svg viewBox="0 0 24 24">
       <path class="marcador" d="M6 3.5h12v17l-6-4-6 4z" />

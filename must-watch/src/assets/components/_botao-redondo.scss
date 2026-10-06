@@ -51,3 +51,13 @@
   stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55;
 }
 .btn-assistido.feito svg { opacity: 1; }
+
+/* microinteração: "pulo" ao ligar (lista, quero ver, visto) — ver composables/useFeedback */
+@keyframes pulo {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22); }
+  70% { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+.botao-redondo.pulou { animation: pulo 0.32s ease-out; }
+@media (prefers-reduced-motion: reduce) { .botao-redondo.pulou { animation: none; } }

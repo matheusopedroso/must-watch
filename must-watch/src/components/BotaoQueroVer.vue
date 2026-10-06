@@ -1,4 +1,5 @@
 <script setup>
+import { usePulo, vibrar } from '@/composables/useFeedback'
 import { computed } from 'vue'
 import { useListasStore } from '@/stores/listas'
 
@@ -8,15 +9,20 @@ const props = defineProps({
 })
 const listas = useListasStore()
 const ligado = computed(() => listas.estaEmQueroVer(props.midia.chave))
+const pulou = usePulo(ligado)
+function clicar() {
+  vibrar()
+  listas.alternarQueroVer(props.midia)
+}
 </script>
 
 <template>
   <button
     class="botao-redondo"
-    :class="{ on: ligado, grande }"
+    :class="{ on: ligado, grande, pulou }"
     :aria-label="ligado ? 'Tirar de Quero ver' : 'Quero ver'"
     :title="ligado ? 'Tirar de Quero ver' : 'Quero ver'"
-    @click.stop="listas.alternarQueroVer(midia)"
+    @click.stop="clicar"
   >
     <svg viewBox="0 0 24 24">
       <path

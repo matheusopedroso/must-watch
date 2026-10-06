@@ -4,14 +4,24 @@
  * temporada, episódio). Vira link (<a>) quando recebe `href`.
  *   <AcaoIcone rotulo="Assistido" :ativa="visto" @click="..."><svg .../></AcaoIcone>
  */
-defineProps({
+import { computed } from 'vue'
+import { usePulo, vibrar } from '@/composables/useFeedback'
+
+const props = defineProps({
   rotulo: { type: String, required: true },
   ativa: { type: Boolean, default: false },     // estado ligado (ex.: assistido): círculo verde-água
   href: { type: String, default: '' },          // link externo
   disabled: { type: Boolean, default: false },
   titulo: { type: String, default: '' },        // dica ao passar o mouse
 })
-defineEmits(['click'])
+const emit = defineEmits(['click'])
+
+// microinterações: "pulo" do círculo ao ligar e um toque de vibração no clique
+const pulou = usePulo(computed(() => props.ativa))
+function clicar(evento) {
+  vibrar()
+  emit('click', evento)
+}
 </script>
 
 <template>
@@ -29,12 +39,12 @@ defineEmits(['click'])
   <button
     v-else
     class="acao"
-    :class="{ ativa }"
+    :class="{ ativa, pulou }"
     type="button"
     :disabled="disabled"
     :aria-pressed="ativa"
     :title="titulo || rotulo"
-    @click="$emit('click', $event)"
+    @click="clicar"
   >
     <span class="acao-icone" aria-hidden="true"><slot /></span>
     <span class="acao-rotulo">{{ rotulo }}</span>
@@ -57,4 +67,17 @@ defineEmits(['click'])
 .acao.ativa .acao-icone { background: var(--teal); color: #08201d; }
 .acao.ativa .acao-rotulo { color: var(--teal); }
 .acao:disabled { opacity: 0.6; cursor: default; }
+.acao.pulou .acao-icone { animation: pulo-acao 0.32s ease-out; }
+@keyframes pulo-acao {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18); }
+  70% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+/* o ✓ se "desenha" ao ligar */
+.acao.pulou .acao-icone :deep(path) { stroke-dasharray: 100; animation: desenhar 0.4s ease-out; }
+@keyframes desenhar { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .acao.pulou .acao-icone, .acao.pulou .acao-icone :deep(path) { animation: none; }
+}
 </style>

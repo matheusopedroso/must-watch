@@ -1,4 +1,5 @@
 <script setup>
+import { usePulo, vibrar } from '@/composables/useFeedback'
 /* Olho no pôster: marca como visto (abre a nota) ou, se já estiver em Assistidos, desmarca */
 import { computed } from 'vue'
 import { useHistoricoStore } from '@/stores/historico'
@@ -11,8 +12,10 @@ const props = defineProps({
 const historico = useHistoricoStore()
 const ui = useUiStore()
 const visto = computed(() => historico.jaAssistiu(props.midia.chave))
+const pulou = usePulo(computed(() => Boolean(visto.value)))
 
 function clicar() {
+  vibrar()
   if (visto.value) {
     historico.desmarcar(props.midia.chave)
     ui.avisar(`“${props.midia.titulo}” saiu de Assistidos`)
@@ -25,7 +28,7 @@ function clicar() {
 <template>
   <button
     class="botao-redondo"
-    :class="{ on: visto, grande }"
+    :class="{ on: visto, grande, pulou }"
     :aria-label="visto ? 'Desmarcar como visto' : 'Marcar como visto'"
     :title="visto ? 'Desmarcar como visto' : 'Marcar como visto'"
     @click.stop="clicar"
