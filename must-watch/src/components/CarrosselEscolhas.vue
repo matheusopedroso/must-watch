@@ -127,10 +127,51 @@ watch(() => props.destaque, (chave) => {
   if (i >= 0) irParaTitulo(i)
 })
 
-onMounted(() => window.addEventListener('resize', medir, { passive: true }))
+/*
+ * Passa sozinho a cada INTERVALO. Pausa com o mouse em cima, com foco do teclado,
+ * enquanto o dedo mexe (volta 8 s depois do último toque), fora da tela, com a aba
+ * em segundo plano e para quem prefere menos movimento.
+ */
+const INTERVALO = 6000
+const carrosselEl = ref(null)
+const pausas = ref(new Set()) // motivos de pausa ativos: 'mouse', 'foco', 'toque', 'fora', 'aba'
+const pausar = (motivo) => { pausas.value = new Set([...pausas.value, motivo]) }
+const retomar = (motivo) => {
+  const novas = new Set(pausas.value)
+  novas.delete(motivo)
+  pausas.value = novas
+}
+let autoTimer = null
+let toqueTimer = null
+const menosMovimento = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+function agendarAuto() {
+  clearInterval(autoTimer)
+  if (menosMovimento || n.value < 2 || props.carregando || pausas.value.size) return
+  autoTimer = setInterval(proximo, INTERVALO)
+}
+watch([pausas, n, () => props.carregando], agendarAuto)
+function aoTocar() {
+  pausar('toque')
+  clearTimeout(toqueTimer)
+  toqueTimer = setTimeout(() => retomar('toque'), 8000)
+}
+const aoMudarAba = () => (document.hidden ? pausar('aba') : retomar('aba'))
+let observador = null
+
+onMounted(() => {
+  window.addEventListener('resize', medir, { passive: true })
+  document.addEventListener('visibilitychange', aoMudarAba)
+  observador = new IntersectionObserver(([e]) => (e.isIntersecting ? retomar('fora') : pausar('fora')), { threshold: 0.4 })
+  if (carrosselEl.value) observador.observe(carrosselEl.value)
+  agendarAuto()
+})
 onBeforeUnmount(() => {
   window.removeEventListener('resize', medir)
+  document.removeEventListener('visibilitychange', aoMudarAba)
+  observador?.disconnect()
   clearTimeout(paradaTimer)
+  clearTimeout(toqueTimer)
+  clearInterval(autoTimer)
 })
 
 // o cabeçalho da seção (na Início) usa as setas daqui
@@ -144,7 +185,15 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
 </script>
 
 <template>
-  <div class="carrossel">
+  <div
+    ref="carrosselEl"
+    class="carrossel"
+    @mouseenter="pausar('mouse')"
+    @mouseleave="retomar('mouse')"
+    @focusin="pausar('foco')"
+    @focusout="retomar('foco')"
+    @touchstart.passive="aoTocar"
+  >
     <div ref="trilho" class="trilho" @scroll.passive="aoRolar">
       <template v-if="carregando">
         <div v-for="n in 3" :key="n" class="cartao esqueleto" aria-hidden="true"></div>
@@ -173,8 +222,9 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
         <BotaoLista :midia="m" class="canto-sup-dir" />
 
         <!-- texto só sobre o pôster limpo (o normal já traz o nome na arte) -->
+        <!-- degradê do cartão: escuro embaixo, sumindo para cima (atrás do texto) -->
+        <div v-if="posterLimpo(m)" class="veu" aria-hidden="true"></div>
         <div v-if="posterLimpo(m)" class="rodape">
-          <div class="veu" aria-hidden="true"></div>
           <span v-if="novidade(m)" class="selo">Novidade</span>
           <strong class="titulo">{{ m.titulo }}</strong>
           <span class="info">
@@ -226,12 +276,12 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
 .canto-sup { position: absolute; top: 12px; left: 12px; z-index: 2; }
 .canto-sup-dir { position: absolute; top: 12px; right: 12px; z-index: 2; }
 .rodape {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: grid; justify-items: center; gap: 6px;
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; justify-items: center; gap: 6px;
   padding: 0 16px 18px; text-align: center; pointer-events: none;
 }
 .veu {
-  position: absolute; inset: auto 0 0 0; height: 70%; z-index: -1;
-  background: linear-gradient(180deg, transparent 0%, rgba(10, 8, 5, 0.6) 45%, rgba(10, 8, 5, 0.94) 100%);
+  position: absolute; left: 0; right: 0; bottom: 0; height: 60%; z-index: 1; pointer-events: none;
+  background: linear-gradient(0deg, rgba(10, 8, 5, 0.95) 0%, rgba(10, 8, 5, 0.7) 30%, rgba(10, 8, 5, 0.25) 65%, transparent 100%);
 }
 .titulo {
   font-family: var(--display); font-size: clamp(1.3rem, 5.6vw, 1.75rem); line-height: 1.08; color: var(--cream);
