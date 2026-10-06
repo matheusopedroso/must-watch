@@ -188,7 +188,7 @@ async function alternarVisto() {
     midiaSerie.value,
   )
   // marcou o 5 com o 1 ao 4 em aberto: pergunta se marca os anteriores também
-  if (marcado) await oferecerAnteriores({ serieChave: serieChave.value, temporada: temporada.value, numero: numero.value, serie: midiaSerie.value })
+  if (marcado) await oferecerAnteriores({ serieChave: serieChave.value, serieId: serieId.value, temporada: temporada.value, numero: numero.value, serie: midiaSerie.value, dadosSerie: serie.value })
 }
 
 function carregarMais() {

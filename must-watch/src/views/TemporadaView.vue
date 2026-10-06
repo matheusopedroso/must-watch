@@ -123,7 +123,7 @@ async function alternarEpisodio(episodio) {
   const marcado = historico.alternarEpisodio(chave.value, numero.value, episodio.numero, serie.value)
   if (!marcado) { ui.avisar(`Episódio ${episodio.numero} desmarcado`); return }
   // marcou o 5 com o 1 ao 4 em aberto: pergunta se marca os anteriores também
-  const marcouAnteriores = await oferecerAnteriores({ serieChave: chave.value, temporada: numero.value, numero: episodio.numero, serie: serie.value })
+  const marcouAnteriores = await oferecerAnteriores({ serieChave: chave.value, serieId: serieId.value, temporada: numero.value, numero: episodio.numero, serie: serie.value })
   if (!marcouAnteriores) ui.avisar(`Episódio ${episodio.numero} marcado como visto ✓`)
 }
 
