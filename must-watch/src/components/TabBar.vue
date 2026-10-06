@@ -6,6 +6,7 @@ import AvatarConta from '@/components/AvatarConta.vue'
 
 const props = defineProps({
   navegacaoOculta: { type: Boolean, default: false },
+  barraBaixoOculta: { type: Boolean, default: false }, // celular: some ao rolar para baixo
 })
 
 const route = useRoute()
@@ -73,7 +74,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
     </RouterLink>
   </header>
 
-  <nav class="mobile-tabbar position-fixed z-index-55 d-none align-center justify-between gap-sx p-sx radius-md" aria-label="Navegação principal móvel">
+  <nav :class="{ oculta: props.barraBaixoOculta }" class="mobile-tabbar position-fixed z-index-55 d-none align-center justify-between gap-sx p-sx radius-md" aria-label="Navegação principal móvel">
     <RouterLink
       v-for="aba in abas"
       :key="aba.para"
@@ -207,6 +208,9 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
     0 14px 42px rgba(0, 0, 0, 0.48),
     inset 0 1px 0 rgba(244, 237, 224, 0.07);
 }
+.mobile-tabbar { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease; }
+.mobile-tabbar.oculta { transform: translate(-50%, calc(100% + 24px)); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .mobile-tabbar { transition: opacity 0.2s; } }
 .mobile-tabbar a {
   min-width: 0;
   flex: 1 1 0;

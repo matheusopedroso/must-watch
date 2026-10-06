@@ -26,6 +26,7 @@ const navegacaoOculta = ref(false)
 // (e a Início, que tem o próprio título no topo)
 const TELAS_SEM_MENU_NO_CELULAR = new Set(['home', 'detalhes', 'temporada', 'episodio', 'ator', 'diretor', 'estudio'])
 const semMenuNoCelular = () => TELAS_SEM_MENU_NO_CELULAR.has(route.name) && window.matchMedia('(max-width: 560px)').matches
+const barraBaixoOculta = ref(false)
 let ultimoScroll = 0
 let frameScroll = 0
 
@@ -41,6 +42,12 @@ function atualizarNavegacaoPeloScroll() {
   } else if (Math.abs(delta) >= 8) {
     navegacaoOculta.value = delta > 0
   }
+
+  // barra de baixo (celular): some ao rolar para baixo e volta ao rolar para cima;
+  // sempre visível no topo e ao chegar no fim da página
+  const noFim = atual + window.innerHeight >= document.documentElement.scrollHeight - 24
+  if (atual <= 80 || noFim) barraBaixoOculta.value = false
+  else if (Math.abs(delta) >= 8) barraBaixoOculta.value = delta > 0
 
   ultimoScroll = atual
 }
@@ -82,6 +89,7 @@ onBeforeUnmount(() => {
 // pronto (sem nome) — só o nome muda, e sem ele a Início abria com o menu aparecendo
 watch(() => `${route.fullPath}|${String(route.name || '')}`, () => {
   ultimoScroll = window.scrollY || 0
+  barraBaixoOculta.value = false // tela nova: barra de baixo à vista
   navegacaoOculta.value = semMenuNoCelular()
 }, { immediate: true })
 
@@ -142,7 +150,7 @@ const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.
   </main>
 
   <template v-if="mostrarNavegacao">
-    <TabBar :navegacao-oculta="navegacaoOculta" />
+    <TabBar :navegacao-oculta="navegacaoOculta" :barra-baixo-oculta="barraBaixoOculta" />
     <ModalLoginObrigatorio />
   </template>
 
