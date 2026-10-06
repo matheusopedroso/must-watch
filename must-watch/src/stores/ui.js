@@ -144,14 +144,34 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   /* ── aviso rápido ── */
+  /*
+   * Aviso (toast) na base da tela.
+   *   avisar('Salvo ✓')                                  → ícone de confirmação (o ✓ vira ícone)
+   *   avisar('Removido', { icone: 'remover', desfazer: () => … }) → botão "Desfazer" (fica 5 s)
+   * icone: 'ok' | 'remover' | 'estrela' | 'aviso' (opcional)
+   */
   const aviso = ref('')
+  const avisoIcone = ref('')
+  const avisoDesfazer = ref(null)
   const avisoVisivel = ref(false)
   let timer = null
-  function avisar(mensagem) {
-    aviso.value = mensagem
+  function avisar(mensagem, { icone = '', desfazer = null } = {}) {
+    let texto = String(mensagem || '')
+    let ic = icone
+    if (!ic && /\s*✓\s*$/.test(texto)) { ic = 'ok'; texto = texto.replace(/\s*✓\s*$/, '') }
+    aviso.value = texto
+    avisoIcone.value = ic
+    avisoDesfazer.value = typeof desfazer === 'function' ? desfazer : null
     avisoVisivel.value = true
     clearTimeout(timer)
-    timer = setTimeout(() => (avisoVisivel.value = false), 2400)
+    timer = setTimeout(() => (avisoVisivel.value = false), avisoDesfazer.value ? 5000 : 2400)
+  }
+  function desfazerAviso() {
+    const acao = avisoDesfazer.value
+    avisoDesfazer.value = null
+    avisoVisivel.value = false
+    clearTimeout(timer)
+    acao?.()
   }
 
   // abertura do app: a Início avisa quando o carrossel está pronto (artes baixadas)
@@ -175,6 +195,9 @@ export const useUiStore = defineStore('ui', () => {
     abrirMarcarVisto,
     fecharMarcarVisto,
     aviso,
+    avisoIcone,
+    avisoDesfazer,
+    desfazerAviso,
     avisoVisivel,
     avisar,
     confirmacao,

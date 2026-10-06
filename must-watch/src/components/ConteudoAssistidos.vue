@@ -71,7 +71,11 @@ const estrelas = (n) => '★'.repeat(n) + '☆'.repeat(5 - n)
 
 function remover(item) {
   historico.desmarcar(item.chave)
-  ui.avisar(`“${item.titulo}” saiu do histórico`)
+  // "Desfazer" marca de novo como visto (mesma forma: hoje ou antes, com a nota)
+  ui.avisar(`“${item.titulo}” saiu do histórico`, {
+    icone: 'remover',
+    desfazer: () => historico.marcar(item, item.visto, item.notaUsuario ?? null, item.origem || 'manual'),
+  })
 }
 </script>
 

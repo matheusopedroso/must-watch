@@ -27,9 +27,15 @@ const subtitulo = computed(() => {
 })
 
 function remover(item) {
-  if (ehQueroVer.value) listas.removerDeQueroVer(item.chave)
-  else listas.removerDaLista(props.id, item.chave)
-  ui.avisar(`“${item.titulo}” removido`)
+  const id = props.id
+  const doQueroVer = ehQueroVer.value
+  if (doQueroVer) listas.removerDeQueroVer(item.chave)
+  else listas.removerDaLista(id, item.chave)
+  // "Desfazer" devolve o título à mesma lista
+  ui.avisar(`“${item.titulo}” removido`, {
+    icone: 'remover',
+    desfazer: () => (doQueroVer ? listas.alternarQueroVer(item) : listas.alternarNaLista(id, item)),
+  })
 }
 
 /* ── renomear (edição no próprio título) ── */
