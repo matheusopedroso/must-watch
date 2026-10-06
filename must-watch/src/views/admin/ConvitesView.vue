@@ -4,7 +4,7 @@
  * Lê a coleção convites/ uma vez ao abrir (é pequena e só o admin acessa);
  * criar/desativar atualiza a lista local, sem ler de novo.
  */
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, computed } from 'vue'
 import { useUiStore } from '@/stores/ui'
 import { alterarAtivoConviteFirebase, criarConviteFirebase, listarConvitesFirebase } from '@/services/firebase'
 
@@ -60,7 +60,22 @@ async function alternarAtivo(convite) {
   }
 }
 
+/*
+ * Link de convite. Com "Abrir na página" preenchido (link ou caminho do app, ex.: a página
+ * de um dublador), depois de entrar a pessoa cai direto lá (?volta=…).
+ */
+const paginaDestino = ref('')
+const caminhoDestino = computed(() => {
+  const texto = paginaDestino.value.trim()
+  if (!texto) return ''
+  try {
+    const url = new URL(texto, window.location.origin)
+    if (url.origin !== window.location.origin) return ''
+    return url.pathname + url.search
+  } catch { return '' }
+})
 const linkDo = (codigo) => `${window.location.origin}/entrar?convite=${codigo}`
+  + (caminhoDestino.value && caminhoDestino.value !== '/' ? `&volta=${encodeURIComponent(caminhoDestino.value)}` : '')
 async function copiar(texto, rotulo) {
   try {
     await navigator.clipboard.writeText(texto)
@@ -103,6 +118,11 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
         <label class="nota">
           <span>Para quem (opcional)</span>
           <input v-model="novo.nota" type="text" maxlength="120" placeholder="Ex.: Ana, grupo de dublagem" />
+        </label>
+        <label class="nota">
+          <span>Abrir na página (opcional)</span>
+          <input v-model="paginaDestino" type="text" placeholder="Cole o link da página (ex.: a do dublador)" />
+          <small v-if="paginaDestino && !caminhoDestino" class="aviso-link">Use um link do próprio Must Watch.</small>
         </label>
       </div>
       <div class="acoes">
@@ -165,4 +185,5 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
 .pagina strong { font-family: var(--ui); letter-spacing: 0.08em; }
 .linha-acoes { display: flex; gap: 8px; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; }
+.aviso-link { color: #d98a78; font-size: 11px; }
 </style>
