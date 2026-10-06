@@ -8,6 +8,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { detalhes as buscarDetalhes, elencoDaTemporada, episodiosDaTemporada, imagem, imagemFundo } from '@/services/tmdb'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
+import { voltarPara } from '@/utils/navegacao'
 import { useNumeroAnimado } from '@/composables/useFeedback'
 import { useMarcarAnteriores } from '@/composables/useMarcarAnteriores'
 import { useHistoricoStore } from '@/stores/historico'
@@ -171,9 +172,9 @@ function abrirPessoa(pessoa) {
   router.push({ name: 'ator', params: { id } })
 }
 
+// voltar sempre leva à série (mesmo vindo do "Continuar assistindo" da Início)
 function voltar() {
-  if (window.history.length > 1) router.back()
-  else router.push({ name: 'detalhes', params: { tipo: 'serie', id: serieId.value } })
+  voltarPara(router, { name: 'detalhes', params: { tipo: 'serie', id: serieId.value } })
 }
 async function compartilhar() {
   try {

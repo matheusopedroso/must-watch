@@ -18,6 +18,7 @@ import AcaoIcone from '@/components/AcaoIcone.vue'
 import ModalDubladores from '@/components/ModalDubladores.vue'
 import ModalDublador from '@/components/ModalDublador.vue'
 import { useMarcarAnteriores } from '@/composables/useMarcarAnteriores'
+import { voltarPara } from '@/utils/navegacao'
 
 const oferecerAnteriores = useMarcarAnteriores()
 
@@ -109,9 +110,9 @@ function formatarDuracao(duracao) {
   return duracao ? `${duracao} min` : ''
 }
 
+// voltar leva à temporada do episódio (mesmo chegando por outro caminho)
 function voltar() {
-  if (window.history.length > 1) router.back()
-  else router.push(`/titulo/serie/${serieId.value}?temporada=${temporada.value}`)
+  voltarPara(router, { name: 'temporada', params: { serieId: serieId.value, temporada: temporada.value } })
 }
 
 async function compartilhar() {

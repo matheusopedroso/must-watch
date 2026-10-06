@@ -1,6 +1,6 @@
 <script setup>
 /* Temporadas da série em cartões; cada um abre a página da temporada (episódios e elenco). */
-import { ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import { episodiosDaTemporada, imagem } from '@/services/tmdb'
@@ -17,6 +17,31 @@ const props = defineProps({
 
 const historico = useHistoricoStore()
 const ui = useUiStore()
+
+/*
+ * Temporada "atual": a primeira em andamento (com episódios vistos e não completa);
+ * se as vistas estiverem todas completas, a seguinte à última completa. O trilho abre
+ * nela (em séries longas, a pessoa não precisa arrastar até lá). Sem nada visto, fica no começo.
+ */
+const trilho = ref(null)
+const indiceAtual = computed(() => {
+  const lista = props.temporadas
+  const emAndamento = lista.findIndex((t) => props.progresso.get(t.numero)?.vistos && !props.progresso.get(t.numero)?.completa)
+  if (emAndamento >= 0) return emAndamento
+  let ultimaCompleta = -1
+  lista.forEach((t, i) => { if (props.progresso.get(t.numero)?.completa) ultimaCompleta = i })
+  return ultimaCompleta >= 0 ? Math.min(ultimaCompleta + 1, lista.length - 1) : 0
+})
+// só ao abrir a série (o histórico pode chegar um pouco depois das temporadas), uma vez,
+// nos primeiros segundos — marcar episódios depois não faz o trilho pular
+let posicionado = false
+const abertoEm = Date.now()
+watch([() => props.temporadas.length, indiceAtual], async ([n, i]) => {
+  if (posicionado || !n || i <= 0 || Date.now() - abertoEm > 3000) return
+  posicionado = true
+  await nextTick()
+  trilho.value?.rolarAte(i)
+}, { immediate: true })
 
 /*
  * Marcar/desmarcar a temporada inteira direto do cartão, sem abrir a página dela.
@@ -49,7 +74,7 @@ async function alternarTemporada(t) {
   <section v-if="temporadas.length" class="temporadas-secao">
     <h2 class="temporadas-titulo">{{ temporadas.length }} {{ temporadas.length === 1 ? 'Temporada' : 'Temporadas' }}</h2>
     <!-- trilho: com muitas temporadas ocupa uma linha só (antes era uma grade) -->
-    <TrilhoComSetas largura="150px" largura-movel="118px" espaco="16px" espaco-movel="12px" rotulo="Temporadas">
+    <TrilhoComSetas ref="trilho" largura="150px" largura-movel="118px" espaco="16px" espaco-movel="12px" rotulo="Temporadas">
       <RouterLink
         v-for="t in temporadas"
         :key="t.numero"
