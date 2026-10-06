@@ -18,6 +18,9 @@ import { limparCachesGrandes } from './utils/armazenamento'
 // antes de tudo: sem espaço no localStorage, até o login do Firebase deixa de ser salvo
 limparCachesGrandes()
 
+// iPhone: sem um ouvinte de toque, o :active (efeito de pressionar) não dispara
+document.addEventListener('touchstart', () => {}, { passive: true })
+
 // O PWA precisa verificar explicitamente por novas versões.
 // Sem isso, um Service Worker antigo pode continuar entregando o build
 // anterior no celular mesmo depois de um novo deploy.

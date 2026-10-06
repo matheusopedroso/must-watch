@@ -1,0 +1,42 @@
+/*
+ * Microinteração: cartões e itens tocáveis "afundam" levemente ao serem pressionados
+ * (como um botão físico) e voltam ao soltar. Vale para toque e clique.
+ * Para um componente novo entrar, use a classe .pressionavel na raiz dele.
+ * (No iPhone, o :active só funciona com um ouvinte de toque no documento — main.js.)
+ */
+.pressionavel,
+.card-voz,
+.item-filmografia,
+.voz-modal-item,
+.episodio-item,
+.temporada-cartao,
+.entidade,
+.aj-card {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease-out;
+}
+
+.pressionavel:active,
+.card-voz:active,
+.item-filmografia:active,
+.voz-modal-item:active:not(:disabled),
+.episodio-item:active,
+.temporada-cartao:active,
+.entidade:active,
+.aj-card:active {
+  /* !important: vence o "subir no hover" dos cartões, que no toque fica grudado */
+  transform: scale(0.97) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressionavel:active,
+  .card-voz:active,
+  .item-filmografia:active,
+  .voz-modal-item:active,
+  .episodio-item:active,
+  .temporada-cartao:active,
+  .entidade:active,
+  .aj-card:active {
+    transform: none !important;
+  }
+}
