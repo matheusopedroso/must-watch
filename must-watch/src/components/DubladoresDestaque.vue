@@ -271,7 +271,7 @@ function abrir(d) {
     <p v-else class="modal-desc">Nenhuma dublagem. Use “+ Dublagem” para adicionar.</p>
     <div class="modal-acoes">
       <button class="btn muted radius-md medium" type="button" @click="editandoFicha = false">Cancelar</button>
-      <button class="btn primary radius-md medium" type="button" :disabled="salvandoFicha" @click="salvarFicha">
+      <button class="btn primary radius-md medium" type="button" :aria-busy="salvandoFicha" :disabled="salvandoFicha" @click="salvarFicha">
         {{ salvandoFicha ? 'Salvando…' : 'Salvar' }}
       </button>
     </div>

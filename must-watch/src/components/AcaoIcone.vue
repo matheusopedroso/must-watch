@@ -12,6 +12,7 @@ const props = defineProps({
   ativa: { type: Boolean, default: false },     // estado ligado (ex.: assistido): círculo verde-água
   href: { type: String, default: '' },          // link externo
   disabled: { type: Boolean, default: false },
+  carregando: { type: Boolean, default: false }, // ação no servidor: giro no lugar do ícone
   titulo: { type: String, default: '' },        // dica ao passar o mouse
 })
 const emit = defineEmits(['click'])
@@ -41,12 +42,13 @@ function clicar(evento) {
     class="acao"
     :class="{ ativa, pulou }"
     type="button"
-    :disabled="disabled"
+    :disabled="disabled || carregando"
     :aria-pressed="ativa"
     :title="titulo || rotulo"
+    :aria-busy="carregando"
     @click="clicar"
   >
-    <span class="acao-icone" aria-hidden="true"><slot /></span>
+    <span class="acao-icone" aria-hidden="true"><span v-if="carregando" class="giro" /><slot v-else /></span>
     <span class="acao-rotulo">{{ rotulo }}</span>
   </button>
 </template>
@@ -80,4 +82,6 @@ function clicar(evento) {
 @media (prefers-reduced-motion: reduce) {
   .acao.pulou .acao-icone, .acao.pulou .acao-icone :deep(path) { animation: none; }
 }
+.acao[aria-busy='true']::before { display: none; } /* aqui o giro fica dentro do círculo */
+.acao-icone .giro { --giro-tamanho: 16px; }
 </style>

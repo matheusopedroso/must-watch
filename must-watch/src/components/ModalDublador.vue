@@ -273,7 +273,7 @@ function salvar() {
       Não está no TMDB? {{ trocando !== null ? 'Usar' : 'Adicionar' }} “{{ texto.trim() }}”
     </button>
 
-    <button class="salvar" type="button" :disabled="salvando" @click="salvar">
+    <button class="salvar" type="button" :aria-busy="salvando" :disabled="salvando" @click="salvar">
       {{ salvando ? 'Salvando…' : 'Salvar' }}
     </button>
   </ModalBase>

@@ -162,7 +162,7 @@ function salvar() {
 
     <div class="acoes">
       <button class="btn gray small" type="button" :disabled="salvando" @click="emit('fechar')">Cancelar</button>
-      <button class="btn primary small" type="button" :disabled="salvando || !form.nome.trim()" @click="salvar">
+      <button class="btn primary small" type="button" :aria-busy="salvando" :disabled="salvando || !form.nome.trim()" @click="salvar">
         {{ salvando ? 'Salvando…' : 'Salvar' }}
       </button>
     </div>

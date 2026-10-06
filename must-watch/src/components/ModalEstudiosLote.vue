@@ -150,7 +150,7 @@ async function aplicar() {
 
     <div class="acoes">
       <button class="btn gray small" type="button" :disabled="salvando" @click="emit('fechar')">Cancelar</button>
-      <button class="btn primary small" type="button" :disabled="salvando || !nomeEstudio || !mudancas.length" @click="aplicar">
+      <button class="btn primary small" type="button" :aria-busy="salvando" :disabled="salvando || !nomeEstudio || !mudancas.length" @click="aplicar">
         {{ salvando ? 'Salvando…' : mudancas.length ? `Aplicar em ${mudancas.length}` : 'Aplicar' }}
       </button>
     </div>

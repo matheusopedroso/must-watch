@@ -189,7 +189,7 @@ async function importar() {
           rows="8"
           placeholder="Cole o código da página da wiki ou a ficha de dublagem:&#10;&#10;ESTÚDIO: UniDub&#10;Bruce Springsteen: Ricardo Fábio&#10;Ator (Personagem): Dublador"
         ></textarea>
-        <button class="btn-principal" type="button" :disabled="processando || !textoColado.trim()" @click="usarTextoColado">
+        <button class="btn-principal" type="button" :aria-busy="processando" :disabled="processando || !textoColado.trim()" @click="usarTextoColado">
           Ler texto
         </button>
       </div>
@@ -260,7 +260,7 @@ async function importar() {
 
       <div class="acoes">
         <button class="btn-secundario" type="button" :disabled="salvando" @click="etapa = 'busca'">Voltar</button>
-        <button class="btn-principal" type="button" :disabled="salvando || !selecionadas.length" @click="importar">
+        <button class="btn-principal" type="button" :aria-busy="salvando" :disabled="salvando || !selecionadas.length" @click="importar">
           {{ salvando ? 'Importando…' : `Importar ${selecionadas.length}` }}
         </button>
       </div>

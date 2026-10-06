@@ -104,7 +104,7 @@ const rotuloAtual = (d) => (!d.biografia ? 'sem biografia' : d.origemBiografia =
       <button class="btn-secundario" type="button" :disabled="listando || gravando" @click="listar">
         {{ listando ? 'Listando…' : todos ? 'Listar de novo' : 'Listar' }}
       </button>
-      <button v-if="selecionados.length" class="btn-principal" type="button" :disabled="gravando" @click="aplicar">
+      <button v-if="selecionados.length" class="btn-principal" type="button" :aria-busy="gravando" :disabled="gravando" @click="aplicar">
         {{ gravando ? 'Gravando…' : `Gerar ${selecionados.length}` }}
       </button>
     </div>

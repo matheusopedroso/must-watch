@@ -34,6 +34,7 @@
 @use './components/lista-itens';
 @use './components/indicador';
 @use './components/surgir';
+@use './components/carregando';
 
 /* páginas de pessoa, estúdio e temporada (.ator-page): vale também nos componentes das abas */
 .ator-page {

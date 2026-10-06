@@ -388,6 +388,7 @@ function salvar() {
     <button
       class="salvar"
       type="button"
+      :aria-busy="salvando"
       :disabled="salvando || (form.foto && !linkPareceImagem) || (ehDublador && !apoioValido)"
       @click="salvar"
     >{{ salvando ? 'Salvando…' : 'Salvar' }}</button>

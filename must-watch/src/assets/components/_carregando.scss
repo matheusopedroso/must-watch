@@ -1,0 +1,24 @@
+/*
+ * Botão processando (ação que depende do servidor): <button :aria-busy="salvando">.
+ * Mostra um giro antes do texto, sem travar a tela; o aria-busy também avisa leitores
+ * de tela. Junto com :disabled evita clique duplo.
+ */
+button[aria-busy='true'] {
+  cursor: progress;
+}
+button[aria-busy='true']::before {
+  content: '';
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: girar 0.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  button[aria-busy='true']::before { animation-duration: 2s; }
+}
