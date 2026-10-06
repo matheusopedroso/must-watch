@@ -256,6 +256,18 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
       <!-- pedaço do último título à esquerda, só visual (antes de dar a volta) -->
       <div v-if="!loopou && n > 1" class="cartao espiao" aria-hidden="true">
         <img v-if="midias[n - 1].poster" class="poster" :src="imagem(posterDe(midias[n - 1]), 'g')" alt="" />
+        <!-- mesmas informações dos outros cartões (só visual) -->
+        <template v-if="posterLimpo(midias[n - 1])">
+          <div class="veu"></div>
+          <div class="rodape">
+            <span v-if="novidade(midias[n - 1])" class="selo">Novidade</span>
+            <strong class="titulo">{{ midias[n - 1].titulo }}</strong>
+            <span class="info">
+              <span v-if="classificacaoDe(midias[n - 1])" class="classif" :class="`c-${classificacaoDe(midias[n - 1])}`">{{ classificacaoDe(midias[n - 1]) }}</span>
+              {{ infoDe(midias[n - 1]) }}
+            </span>
+          </div>
+        </template>
       </div>
       <article
         v-for="({ m, i }, k) in itens"
