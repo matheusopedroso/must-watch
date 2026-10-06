@@ -457,7 +457,7 @@ export async function obrasDoElenco(atores = [], chaveAtual = '') {
 /*
  * Extras do carrossel da Início, numa consulta só por título (em cache):
  *   poster: pôster sem o nome da obra (imagens sem idioma, com boa resolução), trocado
- *           uma vez por dia entre as 5 mais votadas — null se o título não tiver;
+ *           a cada 7 dias entre as 5 mais votadas — null se o título não tiver;
  *   classificacao: { codigo, pais } (Brasil; senão EUA) — null se não houver.
  */
 const extrasCarrosselCache = new Map()
@@ -480,21 +480,24 @@ export function extrasDoCarrossel(tipo, id) {
       .catch(() => ({ posters: [], classificacao: null })))
   }
   return extrasCarrosselCache.get(chave).then(({ posters, classificacao }) => ({
-    poster: posterDoDia(posters, chave),
+    poster: posterDaSemana(posters, chave),
     classificacao,
   }))
 }
 
 /*
- * Arte do dia: escolhe entre as melhores de forma fixa durante o dia (a mesma obra não
- * muda de cara a cada abertura) e diferente no dia seguinte — sem consulta a mais.
+ * Arte da semana: escolhe entre as melhores de forma fixa por 7 dias (a mesma obra não
+ * muda de cara a cada visita) e outra na semana seguinte — sem consulta a mais.
  */
-function posterDoDia(posters, chave) {
-  if (!posters.length) return null
+export const semanaAtual = () => {
   const hoje = new Date()
-  const dia = `${hoje.getFullYear()}-${hoje.getMonth() + 1}-${hoje.getDate()}` // dia local (vira à meia-noite daqui)
+  const diaLocal = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()) / 86400000 // dias desde 1970 (meia-noite daqui)
+  return Math.floor(diaLocal / 7)
+}
+function posterDaSemana(posters, chave) {
+  if (!posters.length) return null
   let h = 0
-  for (const c of `${dia}|${chave}`) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  for (const c of `${semanaAtual()}|${chave}`) h = (h * 31 + c.charCodeAt(0)) >>> 0
   return posters[h % posters.length]
 }
 

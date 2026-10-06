@@ -6,25 +6,24 @@
  * fica o pôster normal (que já traz o nome) e só o selo "Novidade".
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { extrasDoCarrossel, imagem } from '@/services/tmdb'
+import { extrasDoCarrossel, imagem, semanaAtual } from '@/services/tmdb'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 
-/* artes do dia no aparelho: { dia, itens: { chave: { poster, classificacao } } } (até 60) */
+/* artes da semana no aparelho: { semana, itens: { chave: { poster, classificacao } } } (até 60) */
 const CHAVE_ARTES = 'mustwatch:carrossel-artes'
-const hojeLocal = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` }
-function lerArtesDoDia() {
+function lerArtesDaSemana() {
   try {
     const salvo = JSON.parse(localStorage.getItem(CHAVE_ARTES) || 'null')
-    return salvo?.dia === hojeLocal() ? salvo.itens || {} : {}
+    return salvo?.semana === semanaAtual() ? salvo.itens || {} : {}
   } catch { return {} }
 }
-function guardarArtesDoDia(itens) {
+function guardarArtesDaSemana(itens) {
   try {
     const recentes = Object.fromEntries(Object.entries(itens).slice(-60))
-    localStorage.setItem(CHAVE_ARTES, JSON.stringify({ dia: hojeLocal(), itens: recentes }))
+    localStorage.setItem(CHAVE_ARTES, JSON.stringify({ semana: semanaAtual(), itens: recentes }))
   } catch { /* sem espaço: só não guarda */ }
 }
 
@@ -125,13 +124,13 @@ watch(() => props.midias.map((m) => m.chave).join(), async () => {
  */
 // guardado no aparelho por dia: ao voltar à Início (ou recarregar), a arte do dia aparece
 // direto, sem passar pelo pôster normal antes (o que parecia uma "troca" a cada visita)
-const extras = ref(lerArtesDoDia()) // chave -> { poster, classificacao }
+const extras = ref(lerArtesDaSemana()) // chave -> { poster, classificacao }
 watch(() => props.midias.map((m) => m.chave).join(), async () => {
   const lista = props.midias.filter((m) => !(m.chave in extras.value))
   if (!lista.length) return
   const resultados = await Promise.all(lista.map((m) => extrasDoCarrossel(m.tipo, m.id)))
   extras.value = { ...extras.value, ...Object.fromEntries(lista.map((m, i) => [m.chave, resultados[i]])) }
-  guardarArtesDoDia(extras.value)
+  guardarArtesDaSemana(extras.value)
 }, { immediate: true })
 const posterLimpo = (m) => extras.value[m.chave]?.poster || null
 const posterDe = (m) => posterLimpo(m) || m.poster
@@ -144,7 +143,10 @@ const infoDe = (m) => [m.ano, m.tipo === 'serie' ? 'Série' : 'Filme', genero(m)
  * Na primeira carga, avisa a abertura do app (splash) que a Início está pronta.
  */
 const ESPERA_MAX = 1200
-const artesProntas = ref(false)
+// voltando à Início com as artes já guardadas: mostra direto (sem skeleton + fade, que
+// parecia o banner "atualizando" a cada visita); o navegador já tem as imagens em cache
+const artesProntas = ref(props.midias.length > 0 && props.midias.every((m) => m.chave in extras.value))
+const entrouPronto = artesProntas.value // sem a animação de entrada dos cartões nesse caso
 const baixar = (url) => new Promise((ok) => {
   const img = new Image()
   img.onload = img.onerror = () => ok()
@@ -242,6 +244,7 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
   <div
     ref="carrosselEl"
     class="carrossel"
+    :class="{ 'sem-entrada': entrouPronto }"
     @mouseenter="pausar('mouse')"
     @mouseleave="retomar('mouse')"
     @focusin="pausar('foco')"
@@ -335,6 +338,7 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
   transform: scale(0.94); opacity: 0.75; transition: transform 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease;
 }
 .cartao:not(.esqueleto) { animation: surgir 0.35s ease-out both; }
+.sem-entrada .cartao { animation: none; }
 @keyframes surgir { from { opacity: 0; } }
 .cartao.ativo { transform: none; opacity: 1; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
 .cartao.destaque { box-shadow: 0 0 0 3px var(--gold), 0 24px 60px rgba(0, 0, 0, 0.55); }
