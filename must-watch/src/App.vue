@@ -22,8 +22,9 @@ const navegacaoOculta = ref(false)
 // telas com banner (título, temporada, episódio, pessoa, estúdio): no celular o menu do
 // topo não aparece — fica só a barra do título (que entra ao rolar) e a barra de baixo,
 // onde está o perfil
-const TELAS_COM_BANNER = new Set(['detalhes', 'temporada', 'episodio', 'ator', 'diretor', 'estudio'])
-const semMenuNoCelular = () => TELAS_COM_BANNER.has(route.name) && window.matchMedia('(max-width: 560px)').matches
+// (e a Início, que tem o próprio título no topo)
+const TELAS_SEM_MENU_NO_CELULAR = new Set(['home', 'detalhes', 'temporada', 'episodio', 'ator', 'diretor', 'estudio'])
+const semMenuNoCelular = () => TELAS_SEM_MENU_NO_CELULAR.has(route.name) && window.matchMedia('(max-width: 560px)').matches
 let ultimoScroll = 0
 let frameScroll = 0
 
@@ -76,7 +77,9 @@ onBeforeUnmount(() => {
   if (frameScroll) cancelAnimationFrame(frameScroll)
 })
 
-watch(() => route.fullPath, () => {
+// fullPath + name: na primeira carga a rota inicial já é "/" antes do roteador ficar
+// pronto (sem nome) — só o nome muda, e sem ele a Início abria com o menu aparecendo
+watch(() => `${route.fullPath}|${String(route.name || '')}`, () => {
   ultimoScroll = window.scrollY || 0
   navegacaoOculta.value = semMenuNoCelular()
 }, { immediate: true })

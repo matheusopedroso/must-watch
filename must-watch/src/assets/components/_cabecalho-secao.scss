@@ -1,0 +1,65 @@
+/* Cabeçalho de seção da Início: ícone redondo + título à esquerda, setas à direita
+   ("Continuar Assistindo", "Sugestões para Você"). */
+.cabecalho-secao {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+gap: 16px;
+padding: 0;
+margin: 0 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+  text-align: left;
+}
+.cabecalho-secao-titulo {
+  display: inline-flex;
+  align-items: center;
+gap: 8px;
+  min-width: 0;
+  font-family: var(--display);
+  font-size: clamp(16px, 3.8vw, 24px);
+  line-height: 1;
+}
+.cabecalho-secao-icone {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(244, 237, 224, 0.26);
+  border-radius: 50%;
+  color: var(--cream);
+font-size: 12px;
+}
+/* ▶ fica visualmente centrado com um empurrão para a direita */
+.cabecalho-secao-icone.play { padding-left: 4px; }
+.cabecalho-secao-nav {
+  display: inline-flex;
+  align-items: center;
+gap: 4px;
+}
+.cabecalho-secao-seta {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+font-size: 24px;
+  line-height: 1;
+  opacity: .9;
+  cursor: pointer;
+}
+.cabecalho-secao-seta:disabled {
+  opacity: .28;
+  cursor: default;
+}
+@media (max-width: 560px) {
+  .cabecalho-secao-titulo { font-size: 16px; }
+  .cabecalho-secao-icone { width: 26px; height: 26px; flex-basis: 26px; }
+}

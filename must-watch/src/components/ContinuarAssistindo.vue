@@ -331,21 +331,21 @@ onBeforeUnmount(() => {
     class="continuar"
     aria-labelledby="continuar-titulo"
   >
-    <div class="cabecalho-continuar">
-      <span class="cabecalho-esquerda">
-        <span class="icone-play" aria-hidden="true">▶</span>
+    <div class="cabecalho-secao">
+      <span class="cabecalho-secao-titulo">
+        <span class="cabecalho-secao-icone play" aria-hidden="true">▶</span>
         <span id="continuar-titulo">Continuar Assistindo</span>
       </span>
-      <span class="cabecalho-navegacao">
+      <span class="cabecalho-secao-nav">
         <button
-          class="cabecalho-seta"
+          class="cabecalho-secao-seta"
           type="button"
           aria-label="Voltar títulos de continuar assistindo"
           :disabled="!podeVoltar"
           @click="rolarCarrossel(-1)"
         >‹</button>
         <button
-          class="cabecalho-seta"
+          class="cabecalho-secao-seta"
           type="button"
           aria-label="Avançar títulos de continuar assistindo"
           :disabled="!podeAvancar"
@@ -452,70 +452,11 @@ padding: 0 16px;
   min-height: 218px;
 }
 
-.cabecalho-continuar {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-gap: 16px;
-padding: 0;
-margin: 0 0 16px;
-  border: 0;
-  background: transparent;
-  color: var(--cream);
-  cursor: pointer;
-  text-align: left;
-}
 
-.cabecalho-esquerda {
-  display: inline-flex;
-  align-items: center;
-gap: 8px;
-  min-width: 0;
-  font-family: var(--display);
-  font-size: clamp(16px, 3.8vw, 24px);
-  line-height: 1;
-}
 
-.icone-play {
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(244, 237, 224, 0.26);
-  border-radius: 50%;
-  color: var(--cream);
-font-size: 12px;
-padding-left: 4px;
-}
 
-.cabecalho-navegacao {
-  display: inline-flex;
-  align-items: center;
-gap: 4px;
-}
 
-.cabecalho-seta {
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
-  display: grid;
-  place-items: center;
-padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--cream);
-font-size: 24px;
-  line-height: 1;
-  opacity: .9;
-  cursor: pointer;
-}
 
-.cabecalho-seta:disabled {
-  opacity: .28;
-  cursor: default;
-}
 
 .continuar-trilho {
   display: grid;
@@ -728,16 +669,6 @@ font-size: 12px;
 
   .continuar-meta {
 font-size: 12px;
-  }
-
-  .cabecalho-esquerda {
-font-size: 16px;
-  }
-
-  .icone-play {
-    width: 26px;
-    height: 26px;
-    flex-basis: 26px;
   }
 
   .continuar-titulo-linha h3 {

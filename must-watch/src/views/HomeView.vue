@@ -11,6 +11,8 @@ import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
 import { temChave } from '@/services/tmdb'
 
+const carrossel = ref(null) // setas do cabeçalho controlam o carrossel
+
 const sessao = useSessaoStore()
 const config = useConfigStore()
 const ui = useUiStore()
@@ -71,6 +73,17 @@ function decidir() {
 
 <template>
   <div class="home">
+    <!-- mesmo modelo de cabeçalho do "Continuar Assistindo" (ícone, título, setas) -->
+    <div class="cabecalho-secao">
+      <h1 class="cabecalho-secao-titulo">
+        <span class="cabecalho-secao-icone" aria-hidden="true">✦</span>
+        Sugestões para Você
+      </h1>
+      <span v-if="sessao.midias.length > 1" class="cabecalho-secao-nav">
+        <button class="cabecalho-secao-seta" type="button" aria-label="Sugestão anterior" :disabled="!carrossel?.podeVoltar" @click="carrossel?.anterior()">‹</button>
+        <button class="cabecalho-secao-seta" type="button" aria-label="Próxima sugestão" :disabled="!carrossel?.podeAvancar" @click="carrossel?.proximo()">›</button>
+      </span>
+    </div>
 
     <section class="controle" aria-label="Filtros de descoberta">
       <nav class="tipos" aria-label="Tipo de conteúdo">
@@ -150,6 +163,7 @@ function decidir() {
       </div>
       <CarrosselEscolhas
         v-else
+        ref="carrossel"
         :midias="sessao.midias"
         :carregando="sessao.estado === 'carregando'"
         :destaque="destaque"
@@ -185,6 +199,11 @@ function decidir() {
   width: min(1072px, calc(100% - 32px));
   margin: 0 auto;
   /* padding-block: 32px; */
+}
+h1.cabecalho-secao-titulo { margin: 0; font-weight: 700; }
+/* celular: sem o menu do topo, a página sobe e o título fica no alto */
+@media (max-width: 560px) {
+  .home { margin-top: calc(-1 * var(--topo-pagina) + env(safe-area-inset-top, 0px) + 12px); }
 }
 .controle {
   display: flex;

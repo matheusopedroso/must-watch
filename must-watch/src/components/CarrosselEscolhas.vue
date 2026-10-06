@@ -2,11 +2,11 @@
 /*
  * Escolhas da Home em carrossel de destaque (estilo Disney+): um cartão grande no
  * centro, com as pontas dos vizinhos aparecendo; arrastar (ou as bolinhas) troca.
- * Só o pôster em alta resolução (a arte já traz o título) e o selo "Novidade" para lançamentos;
- * o nome, ano e gênero ficam no rótulo de acessibilidade.
+ * Pôster limpo (sem o nome) com título, classificação, ano e tipo embaixo; sem pôster limpo,
+ * fica o pôster normal (que já traz o nome) e só o selo "Novidade".
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { imagem } from '@/services/tmdb'
+import { extrasDoCarrossel, imagem } from '@/services/tmdb'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import BotaoLista from '@/components/BotaoLista.vue'
@@ -20,7 +20,6 @@ const props = defineProps({
 
 const ui = useUiStore()
 const trilho = ref(null)
-const ativo = ref(0)
 
 const NOME_GENERO = new Map(CATALOGO_GENEROS.map((g) => [g.id, g.nome]))
 const genero = (m) => m.generos?.[0] || NOME_GENERO.get(m.generoIds?.[0]) || ''
@@ -29,8 +28,28 @@ const detalhe = (m) => [m.ano, genero(m)].filter(Boolean).join(' • ')
 const anoAtual = new Date().getFullYear()
 const novidade = (m) => Number(m.ano) >= anoAtual
 
-/* qual cartão está no centro: o mais próximo do meio do trilho */
+/*
+ * Looping (como no Disney+): o trilho tem os títulos repetidos em "cópias".
+ *  - Ao abrir: o 1º título no centro e um pedaço do ÚLTIMO à esquerda (só visual, preso
+ *    na margem — não dá para voltar ainda). Depois do último vem de novo o 1º.
+ *  - Ao passar do último ("deu a volta"): libera os dois lados; daí em diante, ao chegar
+ *    numa cópia da ponta, o trilho salta sem animação para a cópia do meio (mesma imagem),
+ *    então dá para girar para sempre.
+ */
+const loopou = ref(false)
+const n = computed(() => props.midias.length)
+const copias = computed(() => (loopou.value ? ['z', 'a', 'b'] : ['a', 'b']))
+const itens = computed(() => (n.value > 1
+  ? copias.value.flatMap((c) => props.midias.map((m, i) => ({ m, i, chave: `${c}-${m.chave}` })))
+  : props.midias.map((m, i) => ({ m, i, chave: m.chave }))))
+const inicioMeio = computed(() => (loopou.value ? n.value : 0)) // onde começa a cópia "a"
+const cartoes = () => [...(trilho.value?.querySelectorAll('.cartao:not(.espiao)') || [])]
+
+/* qual cartão está no centro (posição na lista renderizada) */
+const posicao = ref(0)
+const ativo = computed(() => (n.value ? posicao.value % n.value : 0)) // título real (bolinhas)
 let agendado = false
+let paradaTimer = null
 function medir() {
   agendado = false
   const el = trilho.value
@@ -38,47 +57,89 @@ function medir() {
   const meio = el.scrollLeft + el.clientWidth / 2
   let melhor = 0
   let menor = Infinity
-  ;[...el.children].forEach((item, i) => {
+  cartoes().forEach((item, i) => {
     const d = Math.abs(item.offsetLeft + item.offsetWidth / 2 - meio)
     if (d < menor) { menor = d; melhor = i }
   })
-  ativo.value = melhor
+  posicao.value = melhor
 }
-const aoRolar = () => { if (!agendado) { agendado = true; requestAnimationFrame(medir) } }
+const aoRolar = () => {
+  if (!agendado) { agendado = true; requestAnimationFrame(medir) }
+  clearTimeout(paradaTimer)
+  paradaTimer = setTimeout(normalizar, 140) // a rolagem parou: ajusta o looping
+}
 
 function irPara(i, suave = true) {
   const el = trilho.value
-  const item = el?.children?.[i]
-  if (!item) return
+  const item = cartoes()[i]
+  if (!el || !item) return
   el.scrollTo({ left: item.offsetLeft - (el.clientWidth - item.offsetWidth) / 2, behavior: suave ? 'smooth' : 'auto' })
 }
 
-// começa no cartão do meio, para ter vizinhos dos dois lados (ex.: 4 títulos → o 2º)
-const meio = () => Math.max(0, Math.floor((props.midias.length - 1) / 2))
-async function centralizarNoMeio() {
-  await nextTick()
-  requestAnimationFrame(() => {
-    irPara(meio(), false)
-    ativo.value = meio()
-  })
+// mantém o centro na cópia do meio (salto sem animação = mesma imagem na tela)
+async function normalizar() {
+  if (n.value < 2) return
+  const p = posicao.value
+  if (!loopou.value) {
+    if (p < n.value) return
+    loopou.value = true // passou do último: libera a volta
+    await nextTick()
+    irPara(p + n.value, false) // a lista ganhou uma cópia antes: mesma imagem, novo índice
+    posicao.value = p + n.value
+  }
+  const q = posicao.value
+  if (q < n.value) irPara(q + n.value, false)
+  else if (q >= 2 * n.value) irPara(q - n.value, false)
+  else return
+  medir()
 }
-// novas escolhas (sortear de novo) também recomeçam pelo meio
-watch(() => props.midias.map((m) => m.chave).join(), centralizarNoMeio)
 
-/* setas (só no desktop): anterior / próximo */
-const anterior = () => irPara(Math.max(0, ativo.value - 1))
-const proximo = () => irPara(Math.min(props.midias.length - 1, ativo.value + 1))
+// novas escolhas: recomeça sem looping, com o 1º título no centro
+watch(() => props.midias.map((m) => m.chave).join(), async () => {
+  loopou.value = false
+  posicao.value = 0
+  await nextTick()
+  if (trilho.value) trilho.value.scrollLeft = 0
+})
+
+/*
+ * Estilo Disney+: pôster sem o nome da obra e, embaixo, o título em texto,
+ * classificação, ano e tipo. Pôster limpo e classificação vêm numa consulta por título
+ * (em cache); até chegarem, fica o pôster normal (que já traz o nome) e sem texto.
+ */
+const extras = ref({}) // chave -> { poster, classificacao }
+watch(() => props.midias.map((m) => m.chave).join(), async () => {
+  const lista = props.midias
+  const resultados = await Promise.all(lista.map((m) => extrasDoCarrossel(m.tipo, m.id)))
+  extras.value = Object.fromEntries(lista.map((m, i) => [m.chave, resultados[i]]))
+}, { immediate: true })
+const posterLimpo = (m) => extras.value[m.chave]?.poster || null
+const posterDe = (m) => posterLimpo(m) || m.poster
+const classificacaoDe = (m) => extras.value[m.chave]?.classificacao?.codigo || null
+const infoDe = (m) => [m.ano, m.tipo === 'serie' ? 'Série' : 'Filme', genero(m)].filter(Boolean).join(' • ')
+
+const anterior = () => { if (loopou.value || posicao.value > 0) irPara(posicao.value - 1) }
+const proximo = () => irPara(posicao.value + 1)
+const irParaTitulo = (i) => irPara(inicioMeio.value + i) // bolinhas e "Decide por mim"
 // "Decide por mim": leva o escolhido ao centro
 watch(() => props.destaque, (chave) => {
   const i = props.midias.findIndex((m) => m.chave === chave)
-  if (i >= 0) irPara(i)
+  if (i >= 0) irParaTitulo(i)
 })
 
-onMounted(() => {
-  if (props.midias.length) centralizarNoMeio()
-  window.addEventListener('resize', medir, { passive: true })
+onMounted(() => window.addEventListener('resize', medir, { passive: true }))
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', medir)
+  clearTimeout(paradaTimer)
 })
-onBeforeUnmount(() => window.removeEventListener('resize', medir))
+
+// o cabeçalho da seção (na Início) usa as setas daqui
+defineExpose({
+  anterior,
+  proximo,
+  podeVoltar: computed(() => loopou.value || posicao.value > 0),
+  podeAvancar: computed(() => n.value > 1),
+})
 const total = computed(() => (props.carregando ? 3 : props.midias.length))
 </script>
 
@@ -88,36 +149,44 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
       <template v-if="carregando">
         <div v-for="n in 3" :key="n" class="cartao esqueleto" aria-hidden="true"></div>
       </template>
+      <template v-else>
+      <!-- pedaço do último título à esquerda, só visual (antes de dar a volta) -->
+      <div v-if="!loopou && n > 1" class="cartao espiao" aria-hidden="true">
+        <img v-if="midias[n - 1].poster" class="poster" :src="imagem(posterDe(midias[n - 1]), 'g')" alt="" />
+      </div>
       <article
-        v-for="(m, i) in midias"
-        v-else
-        :key="m.chave"
+        v-for="({ m, i }, k) in itens"
+        :key="itens[k].chave"
         class="cartao"
-        :class="{ ativo: i === ativo, destaque: m.chave === destaque }"
+        :class="{ ativo: k === posicao, destaque: m.chave === destaque && k === posicao }"
         role="button"
         tabindex="0"
         :aria-label="`${m.titulo}${detalhe(m) ? `, ${detalhe(m)}` : ''}`"
-        @click="i === ativo ? ui.abrirDetalhes(m) : irPara(i)"
+
+        @click="k === posicao ? ui.abrirDetalhes(m) : irPara(k)"
         @keydown.enter.prevent="ui.abrirDetalhes(m)"
       >
-        <img v-if="m.poster" class="poster" :src="imagem(m.poster, 'g')" :alt="`Pôster de ${m.titulo}`" :loading="i < 2 ? 'eager' : 'lazy'" />
+        <img v-if="m.poster" class="poster" :src="imagem(posterDe(m), 'g')" :alt="`Pôster de ${m.titulo}`" :loading="k < 2 ? 'eager' : 'lazy'" />
         <div v-else class="poster vazio">{{ m.titulo }}</div>
 
         <BotaoQueroVer :midia="m" class="canto-sup" />
         <BotaoLista :midia="m" class="canto-sup-dir" />
 
-        <span v-if="novidade(m)" class="selo">Novidade</span>
+        <!-- texto só sobre o pôster limpo (o normal já traz o nome na arte) -->
+        <div v-if="posterLimpo(m)" class="rodape">
+          <div class="veu" aria-hidden="true"></div>
+          <span v-if="novidade(m)" class="selo">Novidade</span>
+          <strong class="titulo">{{ m.titulo }}</strong>
+          <span class="info">
+            <span v-if="classificacaoDe(m)" class="classif" :class="`c-${classificacaoDe(m)}`">{{ classificacaoDe(m) }}</span>
+            {{ infoDe(m) }}
+          </span>
+        </div>
+        <span v-else-if="novidade(m)" class="selo selo-solto">Novidade</span>
       </article>
+      </template>
     </div>
 
-    <template v-if="!carregando && midias.length > 1">
-      <button v-show="ativo > 0" class="seta esquerda" type="button" aria-label="Título anterior" @click="anterior">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-      </button>
-      <button v-show="ativo < midias.length - 1" class="seta direita" type="button" aria-label="Próximo título" @click="proximo">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-      </button>
-    </template>
 
     <div v-if="total > 1" class="bolinhas" role="tablist" aria-label="Escolher título">
       <button
@@ -129,7 +198,7 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
         role="tab"
         :aria-selected="i - 1 === ativo"
         :aria-label="`Título ${i}`"
-        @click="irPara(i - 1)"
+        @click="irParaTitulo(i - 1)"
       ></button>
     </div>
   </div>
@@ -156,24 +225,40 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
 .poster.vazio { display: grid; place-items: center; padding: 20px; color: var(--muted); text-align: center; }
 .canto-sup { position: absolute; top: 12px; left: 12px; z-index: 2; }
 .canto-sup-dir { position: absolute; top: 12px; right: 12px; z-index: 2; }
+.rodape {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: grid; justify-items: center; gap: 6px;
+  padding: 0 16px 18px; text-align: center; pointer-events: none;
+}
+.veu {
+  position: absolute; inset: auto 0 0 0; height: 70%; z-index: -1;
+  background: linear-gradient(180deg, transparent 0%, rgba(10, 8, 5, 0.6) 45%, rgba(10, 8, 5, 0.94) 100%);
+}
+.titulo {
+  font-family: var(--display); font-size: clamp(1.3rem, 5.6vw, 1.75rem); line-height: 1.08; color: var(--cream);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+}
+.info { display: inline-flex; align-items: center; gap: 8px; color: rgba(246, 239, 221, 0.9); font-family: var(--ui); font-size: 13px; font-weight: 600; }
+/* selo da classificação indicativa nas cores oficiais (L verde … 18 preto) */
+.classif {
+  min-width: 22px; padding: 1px 5px; border-radius: 4px; color: #fff; font-size: 11px; font-weight: 800; text-align: center;
+  background: #555; border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.classif.c-L { background: #0a9e48; }
+.classif.c-10 { background: #0f7dc2; }
+.classif.c-12 { background: #e8b900; color: #1a1300; }
+.classif.c-14 { background: #e66c19; }
+.classif.c-16 { background: #d3171d; }
+.classif.c-18 { background: #111; }
 .selo {
-  position: absolute; left: 50%; bottom: 16px; z-index: 1; transform: translateX(-50%);
   padding: 3px 10px; border-radius: 8px; background: rgba(244, 237, 224, 0.92); color: #14100b;
   font-family: var(--ui); font-size: 11px; font-weight: 800;
 }
-.seta {
-  position: absolute; top: calc(50% - 14px); z-index: 3; width: 44px; height: 44px; transform: translateY(-50%);
-  display: grid; place-items: center; border-radius: 50%; cursor: pointer;
-  border: 1px solid rgba(244, 237, 224, 0.2); background: rgba(20, 16, 10, 0.82); color: var(--cream);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); backdrop-filter: blur(6px); transition: background 0.2s;
+.selo-solto { position: absolute; left: 50%; bottom: 16px; z-index: 1; transform: translateX(-50%); }
+.cartao.espiao {
+  /* fica na margem esquerda do trilho: aparece, mas a rolagem não chega nele */
+  margin-left: calc(-1 * (var(--largura) + 14px)); pointer-events: none;
 }
-.seta:hover { background: var(--gold); color: #231803; }
-.seta svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-/* nos limites do carrossel */
-.seta.esquerda { left: 8px; }
-.seta.direita { right: 8px; }
-/* só no desktop: no toque, arrastar basta */
-@media (hover: none), (max-width: 760px) { .seta { display: none !important; } }
 .bolinhas { display: flex; justify-content: center; gap: 6px; margin-top: 2px; }
 .bolinha { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgba(244, 237, 224, 0.25); cursor: pointer; transition: width 0.25s, background 0.25s; }
 .bolinha.ativa { width: 20px; background: var(--gold); }

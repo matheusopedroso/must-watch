@@ -455,6 +455,50 @@ export async function obrasDoElenco(atores = [], chaveAtual = '') {
 }
 
 /*
+ * Extras do carrossel da Início, numa consulta só por título (em cache):
+ *   poster: pôster sem o nome da obra (imagens sem idioma, com boa resolução), trocado
+ *           uma vez por dia entre as 5 mais votadas — null se o título não tiver;
+ *   classificacao: { codigo, pais } (Brasil; senão EUA) — null se não houver.
+ */
+const extrasCarrosselCache = new Map()
+export function extrasDoCarrossel(tipo, id) {
+  const chave = `${tipo}:${id}`
+  if (!extrasCarrosselCache.has(chave)) {
+    const ehSerie = tipo === 'serie'
+    extrasCarrosselCache.set(chave, tmdb(`${TIPOS[tipo]}/${id}`, {
+      append_to_response: ehSerie ? 'images,content_ratings' : 'images,release_dates',
+      include_image_language: 'null',
+    })
+      .then((d) => ({
+        posters: (d?.images?.posters || [])
+          .filter((p) => p.file_path && !p.iso_639_1 && p.width >= 500)
+          .sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0) || (b.vote_count || 0) - (a.vote_count || 0))
+          .slice(0, 5)
+          .map((p) => p.file_path),
+        classificacao: ehSerie ? classificacaoSerie(d?.content_ratings) : classificacaoFilme(d?.release_dates),
+      }))
+      .catch(() => ({ posters: [], classificacao: null })))
+  }
+  return extrasCarrosselCache.get(chave).then(({ posters, classificacao }) => ({
+    poster: posterDoDia(posters, chave),
+    classificacao,
+  }))
+}
+
+/*
+ * Arte do dia: escolhe entre as melhores de forma fixa durante o dia (a mesma obra não
+ * muda de cara a cada abertura) e diferente no dia seguinte — sem consulta a mais.
+ */
+function posterDoDia(posters, chave) {
+  if (!posters.length) return null
+  const hoje = new Date()
+  const dia = `${hoje.getFullYear()}-${hoje.getMonth() + 1}-${hoje.getDate()}` // dia local (vira à meia-noite daqui)
+  let h = 0
+  for (const c of `${dia}|${chave}`) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  return posters[h % posters.length]
+}
+
+/*
  * Títulos que você pode gostar: recomendações do TMDB para o título (o que quem viu
  * este também viu); se vierem vazias, os "similares" (mesmos gêneros/palavras-chave).
  * Só com pôster, até 20. Em cache por título.
