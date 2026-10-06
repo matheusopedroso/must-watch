@@ -43,6 +43,10 @@ const montarSrcset = (caminho, larguras) => (!caminho || /^https?:\/\//i.test(ca
   : larguras.map((w) => `${BASE_IMAGEM}w${w}${caminho} ${w}w`).join(', '))
 export const srcsetPoster = (caminho) => montarSrcset(caminho, [185, 342, 500, 780])
 export const srcsetFundo = (caminho) => montarSrcset(caminho, [780, 1280])
+// imagens de episódio (stills): o TMDB só tem 185, 300 e o original (~1280–1920 px)
+export const srcsetCena = (caminho) => (!caminho || /^https?:\/\//i.test(caminho)
+  ? null
+  : `${BASE_IMAGEM}w300${caminho} 300w, ${BASE_IMAGEM}original${caminho} 1280w`)
 
 export const temChave = () => Boolean(TMDB_KEY)
 

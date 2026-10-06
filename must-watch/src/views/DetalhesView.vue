@@ -448,7 +448,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
 
             <!-- ações discretas: ícone redondo + rótulo -->
             <!-- ações: Lista · Assistido · Avaliar · Compartilhar · ⋮ (IMDb e Letterboxd no modal) -->
-            <div class="hero-actions">
+            <div class="hero-actions linha-acoes">
               <div class="acao-lista" :class="{ ativa: naLista }">
                 <BotaoLista :midia="midia" grande incluir-quero-ver />
                 <span>Lista</span>
@@ -704,12 +704,6 @@ h1 {
 @keyframes nota-entra { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .nota-item { animation: none; }
 }
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  margin-top: 18px;
-}
 
 
 
@@ -853,9 +847,6 @@ body.modal-aberto { overflow: hidden; }
   .hero-inner { row-gap: 0; }
   /* progresso e ações ocupam a largura toda, abaixo do bloco pôster + título */
   .hero-extra { grid-column: 1 / -1; }
-  /* 5 ações numa linha (lista, assistido, avaliar, compartilhar, mais) */
-  .hero-actions { gap: 4px; margin-top: 14px; justify-content: space-between; flex-wrap: nowrap; }
-  .hero-actions :deep(.acao), .acao-lista { width: 62px; }
 }
 
 /* ── progresso na série ── */

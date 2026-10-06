@@ -1,0 +1,20 @@
+/*
+ * Linha de ações do topo (título, temporada, episódio): ícone redondo + rótulo.
+ * Desktop: lado a lado. Celular: 5 colunas iguais — a mesma posição e espaçamento em
+ * todas as telas (com menos ações, as colunas que sobram ficam vazias) e nada quebra linha.
+ */
+.linha-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 18px;
+}
+@media (max-width: 560px) {
+  .linha-acoes {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 14px;
+  }
+  .linha-acoes > * { width: auto !important; min-width: 0; } /* a coluna manda, não a largura fixa do botão */
+}

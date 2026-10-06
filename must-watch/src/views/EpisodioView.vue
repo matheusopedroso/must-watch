@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { detalhesEpisodio, imagem, imagemFundo, ondeAssistir, resumoSerie } from '@/services/tmdb'
+import { detalhesEpisodio, imagem, imagemFundo, ondeAssistir, resumoSerie, srcsetCena } from '@/services/tmdb'
 import OndeAssistir from '@/components/OndeAssistir.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
@@ -261,6 +261,9 @@ watch(
               v-if="episodio.imagem"
               class="foto-episodio"
               :src="imagem(episodio.imagem, 'g')"
+              :srcset="srcsetCena(episodio.imagem)"
+              sizes="(max-width: 760px) 100vw, 520px"
+              fetchpriority="high"
               :alt="episodio.nome"
             />
             <div v-else class="foto-episodio vazio">sem imagem</div>
@@ -285,7 +288,7 @@ watch(
             </p>
 
             <!-- ações discretas: ícone redondo + rótulo (mesmo padrão do título e da temporada) -->
-            <div class="hero-actions">
+            <div class="hero-actions linha-acoes">
               <AcaoIcone rotulo="Visto" :titulo="visto ? 'Desmarcar episódio como visto' : 'Marcar episódio como visto'" :ativa="visto" @click="alternarVisto">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.7 2.7L16.5 9.5" /></svg>
               </AcaoIcone>
@@ -450,7 +453,6 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 .serie-link:hover { text-decoration: underline; }
 .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; color: rgba(246,239,221,0.78); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .descricao-curta { max-width: 68ch; margin: 16px 0 0; color: rgba(246,239,221,0.82); font-size: 12px; line-height: 1.72; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 22px; }
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
 .painel + .painel, .topo-episodio + .painel { margin-top: 16px; }
 .painel-avaliacoes-episodio { margin-top: 16px; scroll-margin-top: 90px; } /* não fica atrás da barra do topo */
@@ -524,5 +526,10 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 @media (max-width: 500px) {
   .hero { padding-top: 88px; }
   .conteudo { width: min(100% - 24px, 1040px); }
+}
+/* celular: sem o menu do topo nesta tela, o banner não precisa reservar o espaço dele */
+@media (max-width: 560px) {
+  .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 20px); }
+  .hero-topo::before { height: 0; }
 }
 </style>

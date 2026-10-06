@@ -6,7 +6,7 @@
  */
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { detalhes as buscarDetalhes, elencoDaTemporada, episodiosDaTemporada, imagem, imagemFundo } from '@/services/tmdb'
+import { detalhes as buscarDetalhes, elencoDaTemporada, episodiosDaTemporada, imagem, imagemFundo, srcsetCena } from '@/services/tmdb'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { voltarPara } from '@/utils/navegacao'
 import { useNumeroAnimado } from '@/composables/useFeedback'
@@ -205,7 +205,7 @@ async function compartilhar() {
     </div>
 
     <template v-else-if="serie">
-      <section class="hero" :style="serie.fundo ? { '--backdrop': `url(${imagemFundo(serie.fundo)})` } : undefined">
+      <section class="hero hero-topo" :style="serie.fundo ? { '--backdrop': `url(${imagemFundo(serie.fundo)})` } : undefined">
         <div class="hero-backdrop" aria-hidden="true"></div>
         <div class="hero-overlay" aria-hidden="true"></div>
         <div class="hero-inner">
@@ -241,7 +241,7 @@ async function compartilhar() {
             </div>
 
             <!-- ações discretas: ícone redondo + rótulo -->
-            <div class="acoes-icone">
+            <div class="linha-acoes">
               <AcaoIcone
                 v-if="episodios.length"
                 :rotulo="'Vista'"
@@ -283,7 +283,17 @@ async function compartilhar() {
               @keydown.space.prevent="abrirEpisodio(episodio)"
             >
               <div class="episodio-capa">
-                <img v-surgir v-if="episodio.imagem" :src="imagem(episodio.imagem, 'm')" :alt="`${episodio.numero}. ${episodio.nome}`" loading="lazy" />
+                <!-- nítida no tamanho do cartão (srcset) e só baixada quando chega perto da tela (lazy) -->
+                <img
+                  v-surgir
+                  v-if="episodio.imagem"
+                  :src="imagem(episodio.imagem, 'm')"
+                  :srcset="srcsetCena(episodio.imagem)"
+                  sizes="(max-width: 560px) 100vw, 320px"
+                  :alt="`${episodio.numero}. ${episodio.nome}`"
+                  loading="lazy"
+                  decoding="async"
+                />
                 <div v-else class="episodio-capa-vazia">E{{ episodio.numero }}</div>
                 <span v-if="vistoEp(episodio.numero)" class="episodio-selo">✓ VISTO</span>
               </div>
@@ -375,7 +385,6 @@ async function compartilhar() {
 .serie-agenda { margin: 9px 0 0; font-size: 12.5px; color: var(--muted); }
 .serie-agenda b { color: var(--cream); font-weight: 700; }
 .serie-agenda .serie-data { color: var(--gold); }
-.acoes-icone { display: flex; gap: 18px; margin-top: 18px; }
 /* elenco: 2 por linha, como na página do título (1 no celular) */
 .grade-elenco { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .elenco-esqueleto { height: 70px; border-radius: 14px; }
@@ -668,5 +677,10 @@ async function compartilhar() {
 }
 @media (max-width: 500px) {
   .abas { top: calc(var(--nav-stack-offset) + 66px); } /* abaixo da barra do título no celular (8px + 54px + folga) */
+}
+/* celular: sem o menu do topo nesta tela, o banner não precisa reservar o espaço dele */
+@media (max-width: 560px) {
+  .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 20px); }
+  .hero-topo::before { height: 0; }
 }
 </style>
