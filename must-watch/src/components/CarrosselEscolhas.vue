@@ -12,7 +12,8 @@ import { useUiStore } from '@/stores/ui'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 
-/* artes da semana no aparelho: { semana, itens: { chave: { poster, classificacao } } } (até 60) */
+/* artes da semana no aparelho: { semana, itens: { chave: { poster, classificacao, exibido } } } (até 60)
+   exibido = a imagem que o cartão mostrou: depois de aparecer, ela não troca mais na semana */
 const CHAVE_ARTES = 'mustwatch:carrossel-artes'
 function lerArtesDaSemana() {
   try {
@@ -129,11 +130,33 @@ watch(() => props.midias.map((m) => m.chave).join(), async () => {
   const lista = props.midias.filter((m) => !(m.chave in extras.value))
   if (!lista.length) return
   const resultados = await Promise.all(lista.map((m) => extrasDoCarrossel(m.tipo, m.id)))
-  extras.value = { ...extras.value, ...Object.fromEntries(lista.map((m, i) => [m.chave, resultados[i]])) }
+  extras.value = { ...extras.value, ...Object.fromEntries(lista.map((m, i) => [m.chave, { ...resultados[i], ...(extras.value[m.chave]?.exibido ? { exibido: extras.value[m.chave].exibido } : {}) }])) }
   guardarArtesDaSemana(extras.value)
 }, { immediate: true })
 const posterLimpo = (m) => extras.value[m.chave]?.poster || null
-const posterDe = (m) => posterLimpo(m) || m.poster
+const posterDe = (m) => extras.value[m.chave]?.exibido || posterLimpo(m) || m.poster
+// texto por cima só quando a imagem mostrada é a limpa (a normal já traz o nome na arte)
+const temArteLimpa = (m) => Boolean(posterDe(m)) && posterDe(m) !== m.poster
+
+/*
+ * Trava a imagem que cada cartão mostrou: a partir daí, nada troca a arte desse título
+ * até a semana virar (mesmo que outra resposta do TMDB chegue depois ou a página
+ * seja montada de novo). Era a "troca em tempo real" ao voltar para a Início.
+ */
+function travarExibidos() {
+  let mudou = false
+  const novos = { ...extras.value }
+  for (const m of props.midias) {
+    const atual = novos[m.chave] || { poster: null, classificacao: null }
+    if (atual.exibido) continue
+    novos[m.chave] = { ...atual, exibido: atual.poster || m.poster }
+    mudou = true
+  }
+  if (mudou) {
+    extras.value = novos
+    guardarArtesDaSemana(novos)
+  }
+}
 const classificacaoDe = (m) => extras.value[m.chave]?.classificacao?.codigo || null
 const infoDe = (m) => [m.ano, m.tipo === 'serie' ? 'Série' : 'Filme', genero(m)].filter(Boolean).join(' • ')
 
@@ -145,7 +168,7 @@ const infoDe = (m) => [m.ano, m.tipo === 'serie' ? 'Série' : 'Filme', genero(m)
 const ESPERA_MAX = 1200
 // voltando à Início com as artes já guardadas: mostra direto (sem skeleton + fade, que
 // parecia o banner "atualizando" a cada visita); o navegador já tem as imagens em cache
-const artesProntas = ref(props.midias.length > 0 && props.midias.every((m) => m.chave in extras.value))
+const artesProntas = ref(props.midias.length > 0 && props.midias.every((m) => extras.value[m.chave]?.exibido))
 const entrouPronto = artesProntas.value // sem a animação de entrada dos cartões nesse caso
 const baixar = (url) => new Promise((ok) => {
   const img = new Image()
@@ -164,6 +187,7 @@ watch(
     if (faltam) return // espera as artes do dia chegarem
     const urls = props.midias.slice(0, 3).map((m) => ({ src: imagem(posterDe(m), 'g'), srcset: srcsetPoster(posterDe(m)) })) // as que aparecem primeiro
     await Promise.race([Promise.all(urls.map(baixar)), new Promise((ok) => setTimeout(ok, ESPERA_MAX))])
+    travarExibidos()
     artesProntas.value = true
     ui.inicioPronto = true
   },
@@ -174,7 +198,7 @@ watch(() => props.midias.map((m) => m.chave).join(), (atual, anterior) => {
   if (anterior !== undefined && atual !== anterior) artesProntas.value = false
 })
 // rede lenta: não segura o skeleton para sempre
-setTimeout(() => { if (props.midias.length) { artesProntas.value = true; ui.inicioPronto = true } }, ESPERA_MAX * 3)
+setTimeout(() => { if (props.midias.length && !artesProntas.value) { travarExibidos(); artesProntas.value = true; ui.inicioPronto = true } }, ESPERA_MAX * 3)
 
 
 const anterior = () => { if (loopou.value || posicao.value > 0) irPara(posicao.value - 1) }
@@ -263,7 +287,7 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
       <div v-if="!loopou && n > 1" class="cartao espiao" aria-hidden="true">
         <img v-if="midias[n - 1].poster" class="poster" :src="imagem(posterDe(midias[n - 1]), 'g')" :srcset="srcsetPoster(posterDe(midias[n - 1]))" sizes="(max-width: 560px) 72vw, 320px" alt="" />
         <!-- mesmas informações dos outros cartões (só visual) -->
-        <template v-if="posterLimpo(midias[n - 1])">
+        <template v-if="temArteLimpa(midias[n - 1])">
           <div class="veu"></div>
           <div class="rodape">
             <span v-if="novidade(midias[n - 1])" class="selo">Novidade</span>
@@ -295,8 +319,8 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
 
         <!-- texto só sobre o pôster limpo (o normal já traz o nome na arte) -->
         <!-- degradê do cartão: escuro embaixo, sumindo para cima (atrás do texto) -->
-        <div v-if="posterLimpo(m)" class="veu" aria-hidden="true"></div>
-        <div v-if="posterLimpo(m)" class="rodape">
+        <div v-if="temArteLimpa(m)" class="veu" aria-hidden="true"></div>
+        <div v-if="temArteLimpa(m)" class="rodape">
           <span v-if="novidade(m)" class="selo">Novidade</span>
           <strong class="titulo">{{ m.titulo }}</strong>
           <span class="info">
