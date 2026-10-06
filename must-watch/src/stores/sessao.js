@@ -128,6 +128,26 @@ export const useSessaoStore = defineStore('sessao', () => {
   // Histórico de títulos recentemente sorteados: local, barato e independente do histórico de vistos.
   // Evita repetir o mesmo filme/série em sequência sem criar leituras/escritas no Firestore.
   const sorteadosRecentes = useLocalStorage('mustwatch:sorteados-recentes', [])
+
+  /*
+   * Sorteio do dia na Início: guardado no aparelho por combinação de filtros
+   * (Todos/Filmes/TV + filtros). Abrir o app de novo no mesmo dia mostra as mesmas
+   * sugestões; só "Sortear novamente" ou puxar para atualizar trocam. Vira à meia-noite.
+   */
+  const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` }
+  const sorteiosDoDia = useLocalStorage('mustwatch:sorteio-dia', { dia: '', sorteios: {} }, {
+    onError: () => {}, // sem espaço: segue sem guardar
+  })
+  function lerSorteioDoDia(chave) {
+    const salvo = sorteiosDoDia.value
+    return salvo?.dia === hoje() ? salvo.sorteios?.[chave] || null : null
+  }
+  function guardarSorteioDoDia(chave, lista) {
+    const salvo = sorteiosDoDia.value?.dia === hoje() ? sorteiosDoDia.value.sorteios || {} : {}
+    // poucas combinações por dia; guarda as 6 mais recentes
+    const recentes = Object.entries({ ...salvo, [chave]: lista }).slice(-6)
+    sorteiosDoDia.value = { dia: hoje(), sorteios: Object.fromEntries(recentes) }
+  }
   const MAX_SORTEADOS_RECENTES = 40
   const anoAlterado = (e) => e.anoMin > ANO_INICIAL || e.anoMax < anoAtual
   const notaAlterada = (e) => e.notaMin > 0 || e.notaMax < 10
@@ -363,6 +383,7 @@ export const useSessaoStore = defineStore('sessao', () => {
 
       midias.value = resultado.slice(0, 4)
       registrarSorteados(midias.value)
+      if (modo.value === 'home') guardarSorteioDoDia(chaveAtual, midias.value)
       estado.value = 'pronto'
     } catch {
       if (meu === token) estado.value = 'erro'
@@ -377,7 +398,17 @@ export const useSessaoStore = defineStore('sessao', () => {
       tvSubtipo: tipoConteudo.value === 'serie' ? tvSubtipo.value : 'todos',
       params: tiposAtivos().map((tipo) => parametros(generoDoDia(), tipo)),
     })
-    if (esperado !== chaveAtual || estado.value === 'erro') sortear()
+    if (esperado === chaveAtual && estado.value !== 'erro') return
+    // Início: se já houve sorteio hoje com estes filtros, mostra o mesmo (sem consulta)
+    const salvo = modo.value === 'home' ? lerSorteioDoDia(esperado) : null
+    if (salvo?.length) {
+      ++token // descarta um sorteio em andamento
+      chaveAtual = esperado
+      midias.value = salvo
+      estado.value = 'pronto'
+      return
+    }
+    sortear()
   }
 
   const contem = (chave) => midias.value.some((m) => m.chave === chave)

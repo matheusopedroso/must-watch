@@ -35,7 +35,7 @@ export function aoFaltarEspaco(chave, valorAtual) {
 const CACHES_DESCARTAVEIS = [
   'mustwatch:dublagens-cache', 'mustwatch:dublagens-cache-atualizado', 'mustwatch:dublagens-fontes',
   'mustwatch:dublagens-fichas', 'mustwatch:dublagens-auto',
-  'mustwatch:importacao-lote-paginas', 'mustwatch:importacao-lote-registro', 'mustwatch:carrossel-artes',
+  'mustwatch:importacao-lote-paginas', 'mustwatch:importacao-lote-registro', 'mustwatch:carrossel-artes', 'mustwatch:sorteio-dia',
 ]
 const LIMITE_CACHES = 1.5 * 1024 * 1024 // caracteres (~3 MB em UTF-16)
 export function limparCachesGrandes() {
