@@ -6,6 +6,7 @@
   - aviso rápido (toast)
 */
 import { defineStore } from 'pinia'
+import { useRecentesStore } from './recentes'
 import { ref } from 'vue'
 import router from '@/router'
 import { useContaStore } from '@/stores/conta'
@@ -53,6 +54,7 @@ export const useUiStore = defineStore('ui', () => {
 
   function abrirDetalhes(midia) {
     lembrar(midia)
+    useRecentesStore().lembrarTitulo(midia) // "Abertos recentemente" na Busca
     router.push({
       name: 'detalhes',
       params: { tipo: midia.tipo, id: String(midia.id) },

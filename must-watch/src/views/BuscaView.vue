@@ -19,6 +19,9 @@ import {
 } from '@/services/tmdb'
 import { buscarPessoasLocaisFirebase } from '@/services/firebase'
 import { plural } from '@/utils/midia'
+import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
+import { useRecentesStore } from '@/stores/recentes'
+import { useUiStore } from '@/stores/ui'
 
 const router = useRouter()
 const pessoasStore = usePessoasStore()
@@ -34,6 +37,13 @@ const FILTROS = [
 ]
 
 const texto = ref('')
+const recentes = useRecentesStore()
+const ui = useUiStore()
+// tocar numa busca recente: preenche o campo e busca na hora
+function refazerBusca(termo) {
+  texto.value = termo
+  executar(termo)
+}
 const campo = ref(null)
 const filtro = ref('todos')
 const estado = ref('inicio')
@@ -161,6 +171,8 @@ async function executar(q) {
     diretores.value = dirs
     atores.value = [...atoresEncontrados, ...atoresLocais]
     dubladores.value = dubladoresEncontrados
+    // guarda a busca nos recentes só se trouxe algo
+    if (res.midias.length || atores.value.length || dubladores.value.length || dirs.length) recentes.lembrarBusca(q)
     termos.value = [
       ...buscarGeneros(q),
       ...keywordsEncontradas.map((k) => ({ ...k, tipo: 'keyword' })),
@@ -344,6 +356,30 @@ onBeforeUnmount(() => {
       <svg class="atalho-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
     </RouterLink>
     </nav>
+    <!-- recentes deste aparelho: buscas (tocar refaz) e títulos abertos -->
+    <section v-if="recentes.buscas.length || recentes.titulos.length" class="recentes">
+      <div class="recentes-topo">
+        <p class="secao">Recentes</p>
+        <button class="pilula" type="button" @click="recentes.limpar()">Limpar</button>
+      </div>
+      <div v-if="recentes.buscas.length" class="recentes-buscas">
+        <span v-for="b in recentes.buscas" :key="b" class="recente-busca">
+          <button class="chip" type="button" @click="refazerBusca(b)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2" /><circle cx="12" cy="12" r="8" /></svg>
+            {{ b }}
+          </button>
+          <button class="tirar" type="button" :aria-label="`Tirar “${b}” dos recentes`" @click="recentes.esquecerBusca(b)">×</button>
+        </span>
+      </div>
+      <TrilhoComSetas v-if="recentes.titulos.length" largura="104px" largura-movel="88px" espaco="10px" rotulo="Abertos recentemente">
+        <button v-for="t in recentes.titulos" :key="t.chave" class="recente-titulo pressionavel" type="button" @click="ui.abrirDetalhes(t)">
+          <img v-if="t.poster" v-surgir :src="imagem(t.poster, 'm')" :alt="`Pôster de ${t.titulo}`" loading="lazy" />
+          <span v-else class="sem-poster">{{ t.titulo }}</span>
+          <small>{{ t.titulo }}</small>
+        </button>
+      </TrilhoComSetas>
+    </section>
+
     <p class="secao">Em alta esta semana</p>
     <GradeMidias :midias="emAltaVisiveis" :esqueletos="carregandoEmAlta ? 4 : 0" />
   </template>
@@ -693,4 +729,16 @@ onBeforeUnmount(() => {
     grid-template-columns: 1fr;
   }
 }
+.recentes { margin: 4px 0 18px; }
+.recentes-topo { display: flex; align-items: center; justify-content: space-between; }
+.recentes-buscas { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+.recente-busca { display: inline-flex; align-items: center; }
+.recente-busca .chip { display: inline-flex; align-items: center; gap: 6px; padding-right: 10px; }
+.recente-busca .chip svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.tirar { margin-left: -4px; width: 26px; height: 26px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; }
+.tirar:hover { color: var(--cream); }
+.recente-titulo { display: grid; gap: 4px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; }
+.recente-titulo img, .recente-titulo .sem-poster { width: 100%; aspect-ratio: 2 / 3; border-radius: 10px; object-fit: cover; background: var(--ink-2); }
+.recente-titulo .sem-poster { display: grid; place-items: center; padding: 6px; font-size: 10px; color: var(--muted); text-align: center; }
+.recente-titulo small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-family: var(--ui); font-size: 11px; }
 </style>
