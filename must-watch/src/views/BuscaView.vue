@@ -747,6 +747,8 @@ onBeforeUnmount(() => {
   flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 10px; border: 0; border-radius: 12px;
   background: none; color: var(--cream); cursor: pointer; font-family: var(--ui); font-size: 14px; text-align: left;
 }
+/* títulos recentes são o próprio botão (não ficam dentro de .recente): largura inteira */
+.recentes > .recente-acao { width: 100%; }
 .recente-icone { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
 .recente-poster { width: 24px; height: 36px; flex: 0 0 auto; border-radius: 4px; object-fit: cover; background: var(--ink-2); }
 .recente-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
