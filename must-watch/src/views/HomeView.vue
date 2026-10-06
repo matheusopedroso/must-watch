@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import GradeMidias from '@/components/GradeMidias.vue'
+import CarrosselEscolhas from '@/components/CarrosselEscolhas.vue'
 import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
 import ModalStreamings from '@/components/ModalStreamings.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
@@ -140,13 +140,6 @@ function decidir() {
     </nav>
 
     <section class="escolhas">
-      <header class="secao-cabecalho">
-        <div>
-          <p class="eyebrow">Para assistir agora</p>
-          <h1>Escolhas para você</h1>
-        </div>
-        <span v-if="sessao.estado === 'pronto'" class="contador">4 títulos</span>
-      </header>
 
       <div v-if="!temChave()" class="estado">
         <h2>Falta a chave da API</h2>
@@ -156,10 +149,10 @@ function decidir() {
         <h2>Não deu para carregar</h2>
         <p>Não encontramos títulos suficientes com os filtros atuais. Tente remover algum filtro e sortear novamente.</p>
       </div>
-      <GradeMidias
+      <CarrosselEscolhas
         v-else
         :midias="sessao.midias"
-        :esqueletos="sessao.estado === 'carregando' ? 4 : 0"
+        :carregando="sessao.estado === 'carregando'"
         :destaque="destaque"
       />
 
@@ -311,31 +304,6 @@ font-size: 12px;
 .escolhas {
 margin-top: 0;
 }
-.secao-cabecalho {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-margin: 0 16px 16px;
-}
-.eyebrow {
-margin: 0 0 8px;
-  color: var(--gold);
-font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-.secao-cabecalho h1 {
-margin: 0;
-  font-family: var(--display);
-  font-size: clamp(24px, 4vw, 32px);
-}
-.contador {
-  color: var(--muted);
-font-size: 12px;
-}
 .acoes-sorteio {
   display: flex;
   justify-content: center;
@@ -396,8 +364,5 @@ font-size: 12px;
   .filtros {
     padding-inline: 12px;
   }
-  .secao-cabecalho {
-    align-items: start;
   }
-}
 </style>
