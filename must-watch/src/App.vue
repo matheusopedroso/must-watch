@@ -4,6 +4,7 @@ import { useEventListener } from '@vueuse/core'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import TabBar from '@/components/TabBar.vue'
 import AberturaApp from '@/components/AberturaApp.vue'
+import AvisoConexao from '@/components/AvisoConexao.vue'
 import AvisoToast from '@/components/AvisoToast.vue'
 import ModalConfirmacao from '@/components/ModalConfirmacao.vue'
 import { useUiStore } from '@/stores/ui'
@@ -140,6 +141,7 @@ const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.
   <div class="grain" aria-hidden="true"></div>
 
   <AberturaApp />
+  <AvisoConexao />
 
   <main class="wrap">
     <RouterView v-slot="{ Component }">
