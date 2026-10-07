@@ -233,7 +233,8 @@ function dividirResumo(resumo, agora = Date.now(), alvo = ALVO_BYTES) {
 /*
  * Reconstrói todos os resumos: lê dubladores/ (1 leitura por dublador) e os ids dos resumos
  * atuais (para apagar sobras). Sem `gravar`, só devolve o relatório.
- * Devolve { dubladores, estudios: [{ slug, bytes, partes, vinculos, maiorParte }], apagados, falhas }
+ * Devolve { dubladores, estudios: [{ slug, bytes, partes, vinculos, maiorParte }],
+ *          dubladoresMaiores: [{ id, nome, bytes, obras }], apagados, falhas }
  */
 async function reconstruirEstudios(db, { gravar = false, agora = Date.now() } = {}) {
   const [dubladores, principais, partesAtuais] = await Promise.all([
@@ -261,7 +262,12 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now() } = 
     if (d.ref.parent.parent?.parent?.id !== 'estudiosObras') continue
     if (!planos.has(slug) || Number(d.id) >= planos.get(slug).principal.partes) apagar.push(d.ref)
   }
-  const relatorio = { dubladores: dubladores.size, estudios, apagados: apagar.length, falhas: 0 }
+  // documentos de dublador que mais crescem (fonte de tudo; limite de 1 MB cada)
+  const dubladoresMaiores = dubladores.docs.map((d) => {
+    const dados = d.data() || {}
+    return { id: d.id, nome: String(dados.nome || '').slice(0, 120), bytes: Buffer.byteLength(JSON.stringify(dados)), obras: Object.keys(dados.obras || {}).length }
+  }).sort((a, b) => b.bytes - a.bytes).slice(0, 10)
+  const relatorio = { dubladores: dubladores.size, estudios, dubladoresMaiores, apagados: apagar.length, falhas: 0 }
   if (!gravar) return relatorio
 
   const escritor = db.bulkWriter()
@@ -274,6 +280,26 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now() } = 
   for (const ref of apagar) vigiar(escritor.delete(ref))
   await escritor.close()
   return relatorio
+}
+
+/*
+ * Tamanho dos documentos que crescem com o cadastro, para o admin acompanhar (Auditoria):
+ *   indices/saude → { atualizadoEm, limite, dubladores: [...], estudios: [...], busca: { bytes } }
+ * Gravado pela reconstrução semanal (e pelo script com --gravar). 1 leitura extra: o índice da Busca.
+ */
+const LIMITE_DOC = 1_048_576
+async function registrarSaude(db, relatorio, agora = Date.now()) {
+  const busca = await db.collection('indices').doc('dubladoresBusca').get()
+  const saude = {
+    atualizadoEm: agora,
+    limite: LIMITE_DOC,
+    totais: { dubladores: relatorio.dubladores, estudios: relatorio.estudios.length, vinculos: relatorio.estudios.reduce((n, e) => n + e.vinculos, 0) },
+    dubladores: relatorio.dubladoresMaiores.slice(0, 5),
+    estudios: relatorio.estudios.slice(0, 5).map(({ slug, bytes, partes, maiorParte, vinculos }) => ({ slug, bytes, partes, maiorParte, vinculos })),
+    busca: { bytes: busca.exists ? Buffer.byteLength(JSON.stringify(busca.data())) : 0 },
+  }
+  await db.collection('indices').doc('saude').set(saude)
+  return saude
 }
 
 // grava/apaga em lote (BulkWriter: paraleliza e repete o que falhar por concorrência)
@@ -326,13 +352,19 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   })
 
   // toda semana: refaz os resumos dos estúdios do zero (compacta, corrige desvios, redivide os grandes)
+  // e registra o tamanho dos documentos que crescem (indices/saude, visto na Auditoria)
   exports.reconstruirEstudiosSemanal = onSchedule({
     ...REGION_OPTIONS, schedule: 'every sunday 04:00', timeZone: 'America/Sao_Paulo', timeoutSeconds: 540, memory: '1GiB',
   }, async () => {
     const r = await reconstruirEstudios(db, { gravar: true })
-    const grandes = r.estudios.filter((e) => e.maiorParte > 800_000).map((e) => e.slug)
+    const saude = await registrarSaude(db, r)
     logger.info(`estúdios reconstruídos: ${r.estudios.length} (${r.dubladores} dubladores lidos), ${r.apagados} sobras apagadas, ${r.falhas} falhas`)
-    if (grandes.length) logger.warn(`partes perto de 1 MB: ${grandes.join(', ')}`)
+    const perto = [
+      ...r.estudios.filter((e) => e.maiorParte > 0.7 * LIMITE_DOC).map((e) => `estúdio ${e.slug}`),
+      ...saude.dubladores.filter((d) => d.bytes > 0.7 * LIMITE_DOC).map((d) => `dublador ${d.nome || d.id}`),
+      ...(saude.busca.bytes > 0.7 * LIMITE_DOC ? ['índice da Busca'] : []),
+    ]
+    if (perto.length) logger.warn(`documentos acima de 70% de 1 MB: ${perto.join(', ')}`)
   })
 }
 
@@ -340,5 +372,5 @@ module.exports = {
   limparNomeEstudio, slugEstudio, idVinculo, nomesEstudios,
   vinculoDe, vinculosDoDublador, alteracoes, mudancasDeVinculos,
   parteDe, estudiosDe, mudancasDosEstudios, resumosCompletos, dividirResumo,
-  reconstruirEstudios, aplicarMudancas, registrar,
+  reconstruirEstudios, registrarSaude, aplicarMudancas, registrar,
 }

@@ -123,4 +123,4 @@ export {
 
 export { gerarIndicePessoasLocaisFirebase } from './firebase/pessoas.js'
 
-export { gerarIndicesDeLeituraFirebase } from './firebase/indices.js'
+export { gerarIndicesDeLeituraFirebase, carregarSaudeFirebase } from './firebase/indices.js'

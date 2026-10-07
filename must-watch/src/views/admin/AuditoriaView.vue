@@ -15,6 +15,7 @@ import { useUiStore } from '@/stores/ui'
 import OrigemVinculosAntigos from '@/components/OrigemVinculosAntigos.vue'
 import CoberturaDublagem from '@/components/CoberturaDublagem.vue'
 import IndiceBuscaDubladores from '@/components/IndiceBuscaDubladores.vue'
+import SaudeDocumentos from '@/components/SaudeDocumentos.vue'
 import {
   contarProblemasDublagemFirebase,
   listarProblemasDublagemFirebase,
@@ -158,6 +159,8 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
     <CoberturaDublagem />
 
     <IndiceBuscaDubladores />
+
+    <SaudeDocumentos />
 
     <OrigemVinculosAntigos />
 

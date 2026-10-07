@@ -1,0 +1,93 @@
+<script setup>
+/*
+ * Admin → Auditoria: tamanho dos documentos que crescem com o cadastro (limite de 1 MB cada).
+ * Lê indices/saude (1 leitura), gravado pelo servidor na reconstrução semanal dos estúdios.
+ *   - dublador: dubladores/{id} guarda todas as obras dele (fonte de tudo)
+ *   - estúdio: maior parte do resumo (o servidor divide sozinho quando cresce)
+ *   - índice da Busca: indices/dubladoresBusca (sem fotos se passar de ~900 KB)
+ */
+import { computed, onMounted, ref } from 'vue'
+import { carregarSaudeFirebase } from '@/services/firebase'
+
+const saude = ref(null)
+const carregando = ref(true)
+
+onMounted(async () => {
+  try {
+    saude.value = await carregarSaudeFirebase()
+  } catch (erro) {
+    console.warn('[Must Watch] Não foi possível ler o tamanho dos documentos:', erro)
+  } finally {
+    carregando.value = false
+  }
+})
+
+const limite = computed(() => Number(saude.value?.limite) || 1_048_576)
+const kb = (bytes) => `${Math.round(Number(bytes || 0) / 1024).toLocaleString('pt-BR')} KB`
+const pct = (bytes) => Math.min(100, Math.round((Number(bytes || 0) / limite.value) * 100))
+const nivel = (bytes) => (pct(bytes) >= 85 ? 'perigo' : pct(bytes) >= 70 ? 'atencao' : 'ok')
+
+const linhas = computed(() => {
+  const s = saude.value
+  if (!s) return []
+  return [
+    ...(s.dubladores || []).slice(0, 3).map((d) => ({
+      id: `d-${d.id}`, tipo: 'Dublador', nome: d.nome || d.id, bytes: d.bytes, extra: `${d.obras} vínculos`,
+    })),
+    ...(s.estudios || []).slice(0, 3).map((e) => ({
+      id: `e-${e.slug}`, tipo: 'Estúdio', nome: e.slug, bytes: e.maiorParte,
+      extra: `${e.partes} ${e.partes === 1 ? 'parte' : 'partes'} · ${kb(e.bytes)} no total`,
+    })),
+    { id: 'busca', tipo: 'Índice', nome: 'Busca de dubladores', bytes: s.busca?.bytes || 0, extra: '1 documento' },
+  ]
+})
+const atualizado = computed(() => (saude.value?.atualizadoEm
+  ? new Date(saude.value.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+  : ''))
+const alerta = computed(() => linhas.value.some((l) => nivel(l.bytes) !== 'ok'))
+</script>
+
+<template>
+  <section class="cartao">
+    <h2>Tamanho dos documentos</h2>
+    <p class="texto">
+      Cada documento do Firestore aceita até 1 MB. Estes são os que crescem com o cadastro.
+      Os estúdios se dividem sozinhos; dublador e índice da Busca pedem ajuste quando passam de 70%.
+    </p>
+
+    <p v-if="carregando" class="texto">Carregando…</p>
+    <p v-else-if="!saude" class="texto">Ainda sem relatório: ele é gerado na reconstrução semanal dos estúdios (domingo, 4h).</p>
+
+    <template v-else>
+      <ul class="saude-lista d-grid gap-default m-b-default">
+        <li v-for="l in linhas" :key="l.id" class="d-grid gap-sx">
+          <div class="d-flex justify-between align-center gap-sx">
+            <span class="saude-nome"><small>{{ l.tipo }}</small> {{ l.nome }}</span>
+            <strong class="saude-valor" :class="nivel(l.bytes)">{{ kb(l.bytes) }} · {{ pct(l.bytes) }}%</strong>
+          </div>
+          <span class="saude-barra radius-sx overflow-hidden"><span :class="nivel(l.bytes)" :style="{ width: `${Math.max(pct(l.bytes), 2)}%` }" /></span>
+          <small class="saude-extra">{{ l.extra }}</small>
+        </li>
+      </ul>
+      <p class="texto">
+        {{ saude.totais?.vinculos?.toLocaleString('pt-BR') }} vínculos · {{ saude.totais?.dubladores?.toLocaleString('pt-BR') }} dubladores ·
+        {{ saude.totais?.estudios }} estúdios. Atualizado em {{ atualizado }}.
+        <strong v-if="alerta" class="atencao">Algum documento passou de 70%: vale planejar a divisão.</strong>
+      </p>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.saude-lista { list-style: none; padding: 0; }
+.saude-nome { font-size: 13px; overflow-wrap: anywhere; }
+.saude-nome small { margin-right: 8px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.saude-valor { flex: 0 0 auto; font-size: 12px; }
+.saude-extra { color: var(--muted); font-size: 11.5px; }
+.saude-barra { display: block; height: 8px; background: rgba(244, 237, 224, 0.08); }
+.saude-barra span { display: block; height: 100%; border-radius: inherit; }
+.saude-barra .ok { background: var(--gold); }
+.saude-barra .atencao, .saude-barra .perigo { background: #d98a78; }
+.saude-valor.ok { color: var(--cream); }
+.atencao, .perigo { color: #d98a78; }
+</style>
