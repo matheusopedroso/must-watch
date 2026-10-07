@@ -5,6 +5,8 @@
  * sessão entre acessos e permite transformar a conta anônima em uma conta
  * Google sem trocar o UID quando o vínculo é possível.
  */
+import { modoTesteAtivo } from '../modoTeste.js'
+
 const hostAtual = typeof window !== 'undefined' ? window.location.hostname : ''
 const authDomainDaPagina = hostAtual === 'mustwatch-app.web.app'
   ? hostAtual
@@ -247,6 +249,9 @@ async function prepararFirestore() {
   }
 }
 
+// modo de teste (admin, por aparelho): leituras com cópia no aparelho (firestoreTeste.js)
+let firestoreDeTeste = null
+
 export async function obterContextoFirestore() {
   const [banco, firestore] = await Promise.all([
     prepararFirestore(),
@@ -254,6 +259,13 @@ export async function obterContextoFirestore() {
   ])
 
   if (!banco || !auth) return null
+  if (modoTesteAtivo()) {
+    if (!firestoreDeTeste) {
+      const { envolverFirestore } = await import('./firestoreTeste.js')
+      firestoreDeTeste = envolverFirestore(firestore, banco)
+    }
+    return { db: banco, auth, firestore: firestoreDeTeste }
+  }
   return { db: banco, auth, firestore }
 }
 

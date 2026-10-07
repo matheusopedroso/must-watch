@@ -3,6 +3,7 @@
  deduplicação) e o cache em memória/localStorage com validade por tipo de consulta.
 */
 import { TIPOS } from '@/utils/midia'
+import { modoTesteAtivo, economia, lerCopia, guardarCopia } from '@/services/modoTeste'
 
 const TMDB_KEY = import.meta.env.VITE_TMDB_KEY
 const BASE = 'https://api.themoviedb.org/3'
@@ -315,6 +316,16 @@ export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
   const cacheLocal = cacheLocalLer(chaveCache)
   if (cacheLocal !== null) return cacheLocal
 
+  // modo de teste: respostas congeladas no aparelho (as listas e os títulos não mudam)
+  if (modoTesteAtivo()) {
+    const congelada = await lerCopia(`tmdb:${chaveCache}`)
+    if (congelada !== undefined) {
+      economia.tmdb += 1
+      cacheMemoriaDefinir(chaveCache, congelada, Date.now() + ttl)
+      return congelada
+    }
+  }
+
   // Deduplicação de chamadas simultâneas: depois de consultar as duas camadas
   // de cache, compartilhamos a mesma Promise entre todos os consumidores.
   const existente = tmdbEmVoo.get(chave)
@@ -338,6 +349,7 @@ export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
           const expiraEm = Date.now() + ttl
           cacheMemoriaDefinir(chaveCache, dados, expiraEm)
           cacheLocalSalvar(chaveCache, dados, ttl)
+          if (modoTesteAtivo()) guardarCopia(`tmdb:${chaveCache}`, dados)
           return dados
         }
 

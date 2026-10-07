@@ -6,6 +6,7 @@ import TabBar from '@/components/TabBar.vue'
 import AberturaApp from '@/components/AberturaApp.vue'
 import AvisoConexao from '@/components/AvisoConexao.vue'
 import AvisoToast from '@/components/AvisoToast.vue'
+import IndicadorModoTeste from '@/components/IndicadorModoTeste.vue'
 import ModalConfirmacao from '@/components/ModalConfirmacao.vue'
 import { useUiStore } from '@/stores/ui'
 import { useTraktStore } from '@/stores/trakt'
@@ -162,5 +163,6 @@ const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.
   <MarcarVisto v-if="ui.midiaParaMarcar" />
   <AvisoToast />
   <ModalConfirmacao />
+  <IndicadorModoTeste />
   </div>
 </template>

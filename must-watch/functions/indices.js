@@ -4,6 +4,8 @@
  *                            da reconstrução dos estúdios, sem custo extra (antes: botão no admin)
  *   indices/cobertura        números da base de dublagem, a partir de dublagens/ (1 leitura por
  *                            obra, uma vez por semana — antes, a cada clique no admin)
+ * e a limpeza de vínculos soltos no índice reverso (encontrarOrfaos), com a mesma leitura.
+ * A rotina que junta tudo fica em rotina.js.
  *
  * O formato do índice da Busca é o mesmo de src/utils/indiceBusca.js e a lista o mesmo de
  * listaDeDubladores (src/services/firebase/pessoas.js) — tests/indices-servidor.test.mjs
@@ -115,12 +117,100 @@ async function gravarIndiceBusca(db, docsDubladores, agora = Date.now()) {
   return { busca: lista.length, buscaBytes: Buffer.byteLength(dados) }
 }
 
-// cobertura: lê dublagens/ (1 leitura por obra; só na reconstrução semanal ou no script)
-async function gravarCobertura(db, agora = Date.now()) {
-  const dublagens = await db.collection('dublagens').get()
-  const cobertura = { ...calcularCobertura(dublagens.docs), atualizadoEm: agora }
-  await db.collection('indices').doc('cobertura').set(cobertura)
-  return cobertura
+/* ---------- vínculos soltos no índice reverso ---------- */
+/*
+ * Entradas de dubladores/{id}.obras sem o vínculo correspondente em dublagens/{obra}
+ * (sobras de exclusões/transferências antigas). Aparecem na página da pessoa e do estúdio,
+ * mas não na do título. Compara pelo trio obra + ator + dublador.
+ * Devolve { orfaos: [{ dubladorId, chaveIndice, chave, titulo, dublador }], revisar: [...], faltando, totalIndice }
+ *   orfaos:   o dublador não está mais na obra → pode apagar
+ *   revisar:  o dublador está na obra com outro ator → não apaga (só conta)
+ *   faltando: o contrário (vínculo na obra sem entrada no índice); só contado, não corrigido.
+ */
+function encontrarOrfaos(docsDubladores = [], docsDublagens = []) {
+  const presentes = new Set()
+  const obraDublador = new Set() // o dublador está na obra (com qualquer ator)
+  for (const d of docsDublagens) {
+    const dados = (typeof d.data === 'function' ? d.data() : d.dados) || {}
+    const chave = String(dados.chave || d.id)
+    for (const [atorId, valor] of Object.entries(dados.atores || {})) {
+      // formato antigo: atores[atorId] = { id, nome, foto } (um só, sem lista)
+      const lista = Array.isArray(valor?.lista) ? valor.lista : (valor?.nome ? [valor] : [])
+      for (const x of lista) {
+        const id = chaveDoDublador(x)
+        if (id) {
+          presentes.add(`${chave}|${atorId}|${id}`)
+          obraDublador.add(`${chave}|${id}`)
+        }
+      }
+    }
+  }
+  const orfaos = []
+  const revisar = []
+  const noIndice = new Set()
+  let totalIndice = 0
+  for (const d of docsDubladores) {
+    const dados = (typeof d.data === 'function' ? d.data() : d.dados) || {}
+    const obras = dados.obras && typeof dados.obras === 'object' ? dados.obras : {}
+    for (const [chaveIndice, e] of Object.entries(obras)) {
+      if (!e || typeof e !== 'object') continue
+      totalIndice++
+      const partes = chaveIndice.split('|')
+      const chave = String(e.chave || partes[0])
+      const atorId = String(e.atorId ?? partes[partes.length - 1])
+      const trio = `${chave}|${atorId}|${d.id}`
+      noIndice.add(trio)
+      if (presentes.has(trio)) continue
+      const item = {
+        dubladorId: d.id, chaveIndice, chave, titulo: e.titulo || null, dublador: dados.nome || null,
+        atorNome: e.atorNome || null, personagem: e.personagem || null, origem: e.origem || null,
+      }
+      // o dublador continua na obra, mas com outro ator (ator trocado/transferido): apagar tiraria
+      // o título da página dele; fica para revisão (salvar a obra de novo no app corrige o índice)
+      if (obraDublador.has(`${chave}|${d.id}`)) revisar.push(item)
+      else orfaos.push(item)
+    }
+  }
+  let faltando = 0
+  for (const trio of presentes) if (!noIndice.has(trio)) faltando++
+  return { orfaos, revisar, faltando, totalIndice }
 }
 
-module.exports = { listaDeDubladores, compactarFoto, montarIndiceBusca, chaveDoDublador, calcularCobertura, gravarIndiceBusca, gravarCobertura }
+// cópia dos documentos sem as entradas soltas (para a reconstrução usar os dados já limpos)
+function semOrfaos(docsDubladores, orfaos) {
+  const porDublador = new Map()
+  for (const o of orfaos) {
+    if (!porDublador.has(o.dubladorId)) porDublador.set(o.dubladorId, new Set())
+    porDublador.get(o.dubladorId).add(o.chaveIndice)
+  }
+  return docsDubladores.map((d) => {
+    const fora = porDublador.get(d.id)
+    if (!fora) return d
+    const dados = d.data() || {}
+    const obras = Object.fromEntries(Object.entries(dados.obras || {}).filter(([k]) => !fora.has(k)))
+    return { id: d.id, data: () => ({ ...dados, obras }) }
+  })
+}
+
+// apaga as entradas soltas (a função espelharVinculos tira os vínculos e os pares dos estúdios)
+async function limparOrfaos(db, orfaos) {
+  const { FieldPath, FieldValue } = require('firebase-admin/firestore')
+  const porDublador = new Map()
+  for (const o of orfaos) {
+    if (!porDublador.has(o.dubladorId)) porDublador.set(o.dubladorId, [])
+    porDublador.get(o.dubladorId).push(o.chaveIndice)
+  }
+  const escritor = db.bulkWriter()
+  let falhas = 0
+  for (const [id, chaves] of porDublador) {
+    const pares = chaves.flatMap((c) => [new FieldPath('obras', c), FieldValue.delete()])
+    escritor.update(db.collection('dubladores').doc(id), ...pares).catch(() => { falhas++ })
+  }
+  await escritor.close()
+  return { dubladores: porDublador.size, falhas }
+}
+
+module.exports = {
+  listaDeDubladores, compactarFoto, montarIndiceBusca, chaveDoDublador, calcularCobertura,
+  gravarIndiceBusca, encontrarOrfaos, semOrfaos, limparOrfaos,
+}

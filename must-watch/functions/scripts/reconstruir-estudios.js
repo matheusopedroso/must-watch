@@ -1,22 +1,23 @@
 /*
-  Faz à mão o mesmo que a função reconstruirEstudiosSemanal faz todo domingo, com UMA leitura
-  de dubladores/ (e uma de dublagens/, só com --gravar, para a cobertura): resumo de todos os estúdios (estudiosObras/{slug} + partes), índice da Busca
-  (indices/dubladoresBusca), cobertura (indices/cobertura) e tamanhos (indices/saude).
+  Faz à mão a rotina que a função reconstruirEstudiosSemanal roda todo domingo (functions/rotina.js),
+  com UMA leitura de dubladores/ e uma de dublagens/:
+    1. limpa vínculos soltos no índice reverso (dubladores/{id}.obras sem par em dublagens/)
+    2. refaz o resumo de todos os estúdios (estudiosObras/{slug} + partes)
+    3. gera o índice da Busca (indices/dubladoresBusca) e a cobertura (indices/cobertura)
+    4. registra os tamanhos e o resultado da limpeza (indices/saude, visto em Admin → Auditoria)
   Rode quando quiser ver tudo atualizado na hora (ex.: depois de uma importação grande).
-
-  Lê dubladores/ uma vez (1 leitura por dublador) e os ids dos resumos atuais (para apagar
-  sobras). Grava 1 documento principal + N partes por estúdio (N pelo tamanho, ~400 KB cada)
-  e os 3 documentos de índices.
+  Sem --gravar, só mostra o que faria. Em ambos os casos salva a lista completa dos vínculos soltos
+  num CSV ao lado do script (vinculos-soltos-AAAA-MM-DD.csv): serve de cópia do que foi apagado.
 
   Uso (dentro da pasta functions), com a mesma chave do definir-admin.js:
     PowerShell:  $env:GOOGLE_APPLICATION_CREDENTIALS="C:\\chaves\\must-watch-admin.json"
     node scripts/reconstruir-estudios.js            (só mostra, não grava)
     node scripts/reconstruir-estudios.js --gravar
 */
+const fs = require('fs')
+const path = require('path')
 const { initializeApp, applicationDefault } = require('firebase-admin/app')
 const { getFirestore } = require('firebase-admin/firestore')
-const { reconstruirEstudios, registrarSaude } = require('../vinculos.js')
-const { gravarIndiceBusca, gravarCobertura } = require('../indices.js')
 
 const PROJETO = 'filmtoday-1276'
 const kb = (bytes) => `${(bytes / 1024).toFixed(0)} KB`
@@ -29,30 +30,46 @@ async function main() {
   const gravar = process.argv.includes('--gravar')
   initializeApp({ credential: applicationDefault(), projectId: PROJETO })
   const db = getFirestore()
+  const { executarRotina } = require('../rotina.js')
 
-  const agora = Date.now()
-  const dubladores = await db.collection('dubladores').get()
-  const r = await reconstruirEstudios(db, { gravar, agora, dubladores })
+  const { estudios: r, limpeza, cobertura, busca, leituras, orfaos, revisar } = await executarRotina(db, { gravar })
+
+  // lista completa num CSV (abre no Excel): o que seria/foi apagado e o que ficou para revisar
+  if (orfaos.length || revisar.length) {
+    const celula = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
+    const linhas = [['situacao', 'dublador', 'dubladorId', 'titulo', 'chave', 'ator', 'personagem', 'origem'].join(';')]
+    for (const [situacao, lista] of [[gravar ? 'apagado' : 'seria apagado', orfaos], ['revisar', revisar]]) {
+      for (const o of lista) linhas.push([situacao, o.dublador, o.dubladorId, o.titulo, o.chave, o.atorNome, o.personagem, o.origem].map(celula).join(';'))
+    }
+    const arquivo = path.join(__dirname, `vinculos-soltos-${new Date().toISOString().slice(0, 10)}.csv`)
+    fs.writeFileSync(arquivo, '\ufeff' + linhas.join('\r\n'), 'utf8')
+    console.log(`Lista completa salva em ${arquivo}`)
+  }
+
+  console.log(`${leituras} leituras (dubladores + dublagens)`)
+  console.log(`Vínculos soltos (dublador não está mais no título): ${limpeza.orfaos} (limite de segurança: ${limpeza.limite})`)
+  for (const e of limpeza.exemplos) console.log(`  ex.: ${e}`)
+  console.log(`Para revisar (dublador está no título, mas com outro ator; não apaga): ${limpeza.revisar}`)
+  for (const e of limpeza.exemplosRevisar) console.log(`  ex.: ${e}`)
+  console.log(`Faltando no índice (está no título, mas não na página do dublador): ${limpeza.faltando}`)
+  if (limpeza.pulada) console.warn('ATENÇÃO: acima do limite de segurança, a limpeza NÃO foi feita. Me mande estes números antes de seguir.')
+
   const partes = r.estudios.reduce((n, e) => n + e.partes, 0)
-  console.log(`${r.dubladores} dubladores lidos → ${r.estudios.length} estúdios em ${partes} partes (${r.apagados} sobras para apagar)`)
+  console.log(`${r.estudios.length} estúdios em ${partes} partes (${r.apagados} sobras de resumo para apagar)`)
   console.log('Maiores estúdios:')
   for (const e of r.estudios.slice(0, 5)) {
     console.log(`  ${e.slug}: ${kb(e.bytes)}, ${e.vinculos} vínculos → ${e.partes} ${e.partes === 1 ? 'parte' : 'partes'} (maior: ${kb(e.maiorParte)})`)
   }
   console.log('Maiores documentos de dublador (limite 1 MB):')
   for (const d of r.dubladoresMaiores.slice(0, 5)) console.log(`  ${d.nome || d.id}: ${kb(d.bytes)}, ${d.obras} vínculos`)
-  const grandes = r.estudios.filter((e) => e.maiorParte > 800_000)
-  if (grandes.length) console.warn(`ATENÇÃO: parte perto de 1 MB: ${grandes.map((e) => e.slug).join(', ')}`)
+  console.log(`Cobertura: ${cobertura.obras} obras, ${cobertura.vinculos} vínculos.`)
 
   if (!gravar) {
-    console.log('Simulação: nada gravado. Use --gravar para gravar os resumos.')
+    console.log('Simulação: nada gravado. Use --gravar para limpar e gravar.')
     return
   }
-  const indices = await gravarIndiceBusca(db, dubladores.docs, agora)
-  const cobertura = await gravarCobertura(db, agora)
-  await registrarSaude(db, r, agora, indices.buscaBytes + 64)
-  console.log(`Índice da Busca: ${indices.busca} dubladores, ${kb(indices.buscaBytes)}. Cobertura: ${cobertura.obras} obras, ${cobertura.vinculos} vínculos.`)
-  console.log(`Pronto: ${r.estudios.length} estúdios gravados, ${r.apagados} sobras apagadas${r.falhas ? `, ${r.falhas} falhas` : ''}.`)
+  console.log(`Índice da Busca: ${busca.busca} dubladores, ${kb(busca.buscaBytes)}.`)
+  console.log(`Pronto: ${limpeza.removidos} vínculos soltos removidos, ${r.estudios.length} estúdios gravados${r.falhas ? `, ${r.falhas} falhas` : ''}.`)
 }
 
 main().catch((erro) => {

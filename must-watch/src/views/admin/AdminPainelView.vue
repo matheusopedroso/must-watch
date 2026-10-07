@@ -3,8 +3,10 @@
  * Painel da administração: atalhos para cada ferramenta, agrupados por assunto,
  * com o andamento das tarefas em lote. O andamento vem do que as próprias telas
  * guardam neste navegador — não há leitura no banco para montar o painel.
+ * No fim, o modo de teste (cópia local das leituras, por aparelho).
  */
 import { RouterLink } from 'vue-router'
+import ModoTesteAdmin from '@/components/ModoTesteAdmin.vue'
 
 const lerLocal = (chave) => {
   try { return JSON.parse(localStorage.getItem(chave) || 'null') } catch { return null }
@@ -84,6 +86,11 @@ const GRUPOS = [
           <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
         </RouterLink>
       </div>
+    </section>
+
+    <section class="grupo">
+      <h2 class="grupo-titulo">Desenvolvimento</h2>
+      <ModoTesteAdmin />
     </section>
   </div>
 </template>

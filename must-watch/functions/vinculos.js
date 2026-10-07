@@ -305,7 +305,8 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dub
  */
 const LIMITE_DOC = 1_048_576
 // buscaBytes: tamanho do índice da Busca, quando quem chama acabou de gravá-lo (evita a leitura)
-async function registrarSaude(db, relatorio, agora = Date.now(), buscaBytes = null) {
+// limpeza: resultado da limpeza de vínculos soltos (rotina.js), mostrado na Auditoria
+async function registrarSaude(db, relatorio, agora = Date.now(), buscaBytes = null, limpeza = null) {
   let bytesBusca = buscaBytes
   if (bytesBusca === null) {
     const busca = await db.collection('indices').doc('dubladoresBusca').get()
@@ -318,6 +319,7 @@ async function registrarSaude(db, relatorio, agora = Date.now(), buscaBytes = nu
     dubladores: relatorio.dubladoresMaiores.slice(0, 5),
     estudios: relatorio.estudios.slice(0, 5).map(({ slug, bytes, partes, maiorParte, vinculos }) => ({ slug, bytes, partes, maiorParte, vinculos })),
     busca: { bytes: bytesBusca },
+    limpeza,
   }
   await db.collection('indices').doc('saude').set(saude)
   return saude
@@ -349,7 +351,6 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const { onSchedule } = require('firebase-functions/v2/scheduler')
   const { logger } = require('firebase-functions')
   const { FieldValue } = require('firebase-admin/firestore')
-  const { gravarIndiceBusca, gravarCobertura } = require('./indices')
 
   // espelha dubladores/{id} → vinculos/ e partes dos estúdios afetados
   exports.espelharVinculos = onDocumentWritten({ ...REGION_OPTIONS, document: 'dubladores/{dubladorId}' }, async (event) => {
@@ -374,18 +375,14 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   })
 
   // toda semana: refaz os resumos dos estúdios do zero (compacta, corrige desvios, redivide os grandes)
-  // e, com a mesma leitura, gera o índice da Busca, a cobertura e o tamanho dos documentos (Auditoria)
+  // e, com a mesma leitura, limpa vínculos soltos e gera o índice da Busca, a cobertura e os tamanhos (rotina.js)
   exports.reconstruirEstudiosSemanal = onSchedule({
     ...REGION_OPTIONS, schedule: 'every sunday 04:00', timeZone: 'America/Sao_Paulo', timeoutSeconds: 540, memory: '1GiB',
   }, async () => {
-    // uma leitura de dubladores/ serve para estúdios, índice da Busca e tamanhos; a cobertura lê dublagens/
-    const agora = Date.now()
-    const dubladores = await db.collection('dubladores').get()
-    const r = await reconstruirEstudios(db, { gravar: true, agora, dubladores })
-    const indices = await gravarIndiceBusca(db, dubladores.docs, agora)
-    const cobertura = await gravarCobertura(db, agora)
-    const saude = await registrarSaude(db, r, agora, indices.buscaBytes + 64)
-    logger.info(`estúdios reconstruídos: ${r.estudios.length} (${r.dubladores} dubladores lidos), ${r.apagados} sobras apagadas, ${r.falhas} falhas; índice da Busca com ${indices.busca} dubladores; cobertura: ${cobertura.obras} obras`)
+    const { executarRotina } = require('./rotina') // aqui dentro: rotina.js também usa este arquivo
+    const { estudios: r, limpeza, cobertura, busca, saude, leituras } = await executarRotina(db, { gravar: true })
+    logger.info(`rotina semanal (${leituras} leituras): ${r.estudios.length} estúdios, ${r.apagados} sobras de resumo apagadas, ${r.falhas} falhas; índice da Busca com ${busca.busca} dubladores; cobertura: ${cobertura.obras} obras; vínculos soltos removidos: ${limpeza.removidos}`)
+    if (limpeza.pulada) logger.warn(`limpeza pulada: ${limpeza.orfaos} vínculos soltos passam do limite de ${limpeza.limite} (conferir antes de apagar)`)
     const perto = [
       ...r.estudios.filter((e) => e.maiorParte > 0.7 * LIMITE_DOC).map((e) => `estúdio ${e.slug}`),
       ...saude.dubladores.filter((d) => d.bytes > 0.7 * LIMITE_DOC).map((d) => `dublador ${d.nome || d.id}`),

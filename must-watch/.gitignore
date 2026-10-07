@@ -40,3 +40,6 @@ __screenshots__/
 
 # Roadmap pessoal (só local, não vai para o git)
 ROADMAP.md
+
+# listas geradas pelos scripts de manutenção
+functions/scripts/*.csv

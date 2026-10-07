@@ -43,3 +43,39 @@ test('cobertura conta obras, vínculos, origens e dubladores de dublagens/', () 
     porOrigem: { manual: 1, ficha: 0, sugestao: 0, wiki: 1, sem: 1 }, dubladores: 2,
   })
 })
+
+test('vínculos soltos: entrada do índice sem par na obra é encontrada e removida da cópia', () => {
+  const dublagens = [
+    { id: 'filme:1', data: () => ({ chave: 'filme:1', atores: {
+      10: { lista: [{ id: 1, nome: 'A' }] },
+      11: { id: 7, nome: 'Formato antigo' },
+      12: { lista: [{ nome: 'Márcio Simões' }] },
+    } }) },
+  ]
+  const dubladores = [
+    { id: '1', data: () => ({ nome: 'A', obras: {
+      'filme:1|10': { chave: 'filme:1', atorId: 10, titulo: 'X' },   // ok
+      'filme:1|99': { chave: 'filme:1', atorId: 99, titulo: 'X' },   // ator não tem este dublador
+      'filme:2|10': { chave: 'filme:2', atorId: 10, titulo: 'Y' },   // obra sem dublagem
+    } }) },
+    { id: '7', data: () => ({ nome: 'Antigo', obras: { 'filme:1|11': { chave: 'filme:1', atorId: 11 } } }) },
+    { id: 'mw-marcio-simoes', data: () => ({ nome: 'Márcio', obras: { 'filme:1|12': { atorNome: 'só renomeado' } } }) },
+  ]
+  const r = servidor.encontrarOrfaos(dubladores, dublagens)
+  // filme:2: obra sem o dublador → apaga; filme:1|99: ele está no filme com outro ator → só revisar
+  assert.deepEqual(r.orfaos.map((o) => `${o.dubladorId}:${o.chaveIndice}`), ['1:filme:2|10'])
+  assert.deepEqual(r.revisar.map((o) => `${o.dubladorId}:${o.chaveIndice}`), ['1:filme:1|99'])
+  assert.equal(r.totalIndice, 5)
+  assert.equal(r.faltando, 0)
+  const limpos = servidor.semOrfaos(dubladores, r.orfaos)
+  assert.deepEqual(Object.keys(limpos[0].data().obras), ['filme:1|10', 'filme:1|99'])
+  assert.equal(limpos[1], dubladores[1]) // sem sobras: o mesmo documento
+})
+
+test('vínculo na obra sem entrada no índice é contado como faltando', () => {
+  const dublagens = [{ id: 'filme:1', data: () => ({ atores: { 10: { lista: [{ id: 1, nome: 'A' }, { id: 2, nome: 'B' }] } } }) }]
+  const dubladores = [{ id: '1', data: () => ({ nome: 'A', obras: { 'filme:1|10': { chave: 'filme:1', atorId: 10 } } }) }]
+  const r = servidor.encontrarOrfaos(dubladores, dublagens)
+  assert.equal(r.orfaos.length, 0)
+  assert.equal(r.faltando, 1)
+})

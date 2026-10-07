@@ -1,7 +1,8 @@
 <script setup>
 /*
  * Admin → Auditoria: tamanho dos documentos que crescem com o cadastro (limite de 1 MB cada).
- * Lê indices/saude (1 leitura), gravado pelo servidor na reconstrução semanal dos estúdios.
+ * Lê indices/saude (1 leitura), gravado pelo servidor na rotina semanal (functions/rotina.js),
+ * junto com o resultado da limpeza de vínculos soltos.
  *   - dublador: dubladores/{id} guarda todas as obras dele (fonte de tudo)
  *   - estúdio: maior parte do resumo (o servidor divide sozinho quando cresce)
  *   - índice da Busca: indices/dubladoresBusca (sem fotos se passar de ~900 KB)
@@ -73,6 +74,15 @@ const alerta = computed(() => linhas.value.some((l) => nivel(l.bytes) !== 'ok'))
         {{ saude.totais?.vinculos?.toLocaleString('pt-BR') }} vínculos com estúdio · {{ saude.totais?.dubladores?.toLocaleString('pt-BR') }} dubladores ·
         {{ saude.totais?.estudios }} estúdios. Atualizado em {{ atualizado }}.
         <strong v-if="alerta" class="atencao">Algum documento passou de 70%: vale planejar a divisão.</strong>
+      </p>
+      <p v-if="saude.limpeza" class="texto">
+        Limpeza semanal: {{ saude.limpeza.removidos }} {{ saude.limpeza.removidos === 1 ? 'vínculo solto removido' : 'vínculos soltos removidos' }}
+        (estavam na página da pessoa/estúdio, mas não na do título).
+        <template v-if="saude.limpeza.revisar">{{ saude.limpeza.revisar }} com ator trocado (não apagados; salvar o título de novo corrige).</template>
+        <template v-if="saude.limpeza.faltando">{{ saude.limpeza.faltando }} vínculos de títulos ainda sem entrada no índice.</template>
+        <strong v-if="saude.limpeza.pulada" class="atencao">
+          Pulada: {{ saude.limpeza.orfaos }} vínculos soltos passam do limite de segurança ({{ saude.limpeza.limite }}). Vale conferir.
+        </strong>
       </p>
     </template>
   </section>
