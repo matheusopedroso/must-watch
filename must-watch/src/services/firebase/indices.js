@@ -7,7 +7,7 @@ import { gerarIndiceBuscaDubladoresFirebase, gerarIndicePessoasLocaisFirebase, l
  *   - indices/dubladoresBusca  (Busca e tela de Dubladores)
  *   - indices/pessoasLocais     (pessoas sem TMDB na Busca)
  * As páginas de estúdio (estudiosObras/{slug}) são mantidas pelo servidor a cada gravação.
- * Devolve { dubladores, locais, leituras }.
+ * Devolve { dubladores, buscaBytes, locais, leituras }.
  */
 export async function gerarIndicesDeLeituraFirebase() {
   if (!firebaseConfigurado) return null
@@ -20,9 +20,9 @@ export async function gerarIndicesDeLeituraFirebase() {
   ])
   const docsDubladores = dubladoresSnap.docs
   const lista = listaDeDubladores(docsDubladores)
-  const dubladores = await gerarIndiceBuscaDubladoresFirebase(lista)
+  const busca = await gerarIndiceBuscaDubladoresFirebase(lista)
   const locais = await gerarIndicePessoasLocaisFirebase({ pessoas: pessoasSnap.docs, dubladores: docsDubladores })
-  return { dubladores, locais, leituras: docsDubladores.length + pessoasSnap.docs.length }
+  return { dubladores: busca.total, buscaBytes: busca.bytes, locais, leituras: docsDubladores.length + pessoasSnap.docs.length }
 }
 
 /*

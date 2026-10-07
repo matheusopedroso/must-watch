@@ -13,6 +13,7 @@ const ui = useUiStore()
 const dubladores = useDubladoresStore()
 const gerando = ref(false)
 const total = ref(null)
+const bytes = ref(0)       // tamanho do índice da Busca (limite 1 MB por documento)
 const locais = ref(null)   // pessoas sem TMDB no índice da Busca
 const leituras = ref(null) // quanto custou a última atualização
 
@@ -24,6 +25,7 @@ async function gerar() {
     const r = await gerarIndicesDeLeituraFirebase()
     if (!r) throw new Error('Firebase indisponível')
     total.value = r.dubladores
+    bytes.value = r.buscaBytes || 0
     locais.value = r.locais
     leituras.value = r.leituras
     await dubladores.carregar(true)
@@ -44,7 +46,9 @@ async function gerar() {
       coleção inteira. Atualize depois de importar ou cadastrar muitos dubladores.
       As páginas de estúdio se atualizam sozinhas.
     </p>
-    <p v-if="total !== null" class="texto">{{ total }} dubladores no índice.</p>
+    <p v-if="total !== null" class="texto">
+      {{ total }} dubladores no índice ({{ Math.round(bytes / 1024) }} KB, {{ Math.round((bytes / 1_048_576) * 100) }}% do limite de 1 MB).
+    </p>
     <p v-if="locais !== null" class="texto">{{ locais }} pessoas sem TMDB no índice da Busca.</p>
     <p v-if="leituras !== null" class="texto">Esta atualização usou {{ leituras.toLocaleString('pt-BR') }} leituras (cota grátis: 50 mil/dia).</p>
     <button class="btn-secundario" type="button" :aria-busy="gerando" :disabled="gerando" @click="gerar">

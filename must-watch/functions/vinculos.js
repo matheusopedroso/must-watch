@@ -140,6 +140,21 @@ function mudancasDeVinculos(dubladorId, antes, depois, lista = alteracoes(dublad
  * semanal refaz tudo, compacta e recalcula N pelo tamanho.
  * Campos curtos em `pares` porque é a parte que cresce (um por vínculo).
  */
+/*
+ * Tamanho aproximado de um documento como o Firestore conta: texto = bytes + 1,
+ * número 8, booleano/nulo 1, mapa = (nome do campo + 1) + valor, mais 32 do documento.
+ * (O JSON exagera: aspas e escapes não contam, e num texto JSON cada aspa vira \".)
+ */
+function tamanhoValor(v) {
+  if (v === null || v === undefined || typeof v === 'boolean') return 1
+  if (typeof v === 'number') return 8
+  if (typeof v === 'string') return Buffer.byteLength(v) + 1
+  if (Array.isArray(v)) return v.reduce((n, x) => n + tamanhoValor(x), 0)
+  if (typeof v === 'object') return Object.entries(v).reduce((n, [k, x]) => n + Buffer.byteLength(k) + 1 + tamanhoValor(x), 0)
+  return 8
+}
+const tamanhoDoc = (dados) => 32 + tamanhoValor(dados)
+
 const ALVO_BYTES = 400_000 // tamanho-alvo de cada parte (folga para crescer até a próxima reconstrução)
 
 function hashTexto(texto) {
@@ -216,7 +231,7 @@ function resumosCompletos(docsDubladores) {
 
 // divide um resumo completo em N partes pelo tamanho: { principal, partes: [dados], bytes }
 function dividirResumo(resumo, agora = Date.now(), alvo = ALVO_BYTES) {
-  const bytes = Buffer.byteLength(JSON.stringify(resumo))
+  const bytes = tamanhoDoc(resumo)
   const total = Math.max(1, Math.ceil(bytes / alvo))
   const partes = Array.from({ length: total }, () => ({
     versao: 2, nome: resumo.nome || null, atualizadoEm: agora, obras: {}, dubladores: {}, pares: {},
@@ -251,7 +266,7 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now() } = 
     bytes: p.bytes,
     partes: p.principal.partes,
     vinculos: p.partes.reduce((n, x) => n + Object.keys(x.pares).length, 0),
-    maiorParte: Math.max(...p.partes.map((x) => Buffer.byteLength(JSON.stringify(x)))),
+    maiorParte: Math.max(...p.partes.map(tamanhoDoc)),
   })).sort((a, b) => b.bytes - a.bytes)
 
   // sobras: estúdio que não tem mais vínculo, ou parte além do novo N
@@ -265,7 +280,7 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now() } = 
   // documentos de dublador que mais crescem (fonte de tudo; limite de 1 MB cada)
   const dubladoresMaiores = dubladores.docs.map((d) => {
     const dados = d.data() || {}
-    return { id: d.id, nome: String(dados.nome || '').slice(0, 120), bytes: Buffer.byteLength(JSON.stringify(dados)), obras: Object.keys(dados.obras || {}).length }
+    return { id: d.id, nome: String(dados.nome || '').slice(0, 120), bytes: tamanhoDoc(dados), obras: Object.keys(dados.obras || {}).length }
   }).sort((a, b) => b.bytes - a.bytes).slice(0, 10)
   const relatorio = { dubladores: dubladores.size, estudios, dubladoresMaiores, apagados: apagar.length, falhas: 0 }
   if (!gravar) return relatorio
@@ -296,7 +311,7 @@ async function registrarSaude(db, relatorio, agora = Date.now()) {
     totais: { dubladores: relatorio.dubladores, estudios: relatorio.estudios.length, vinculos: relatorio.estudios.reduce((n, e) => n + e.vinculos, 0) },
     dubladores: relatorio.dubladoresMaiores.slice(0, 5),
     estudios: relatorio.estudios.slice(0, 5).map(({ slug, bytes, partes, maiorParte, vinculos }) => ({ slug, bytes, partes, maiorParte, vinculos })),
-    busca: { bytes: busca.exists ? Buffer.byteLength(JSON.stringify(busca.data())) : 0 },
+    busca: { bytes: busca.exists ? tamanhoDoc(busca.data()) : 0 },
   }
   await db.collection('indices').doc('saude').set(saude)
   return saude
@@ -372,5 +387,5 @@ module.exports = {
   limparNomeEstudio, slugEstudio, idVinculo, nomesEstudios,
   vinculoDe, vinculosDoDublador, alteracoes, mudancasDeVinculos,
   parteDe, estudiosDe, mudancasDosEstudios, resumosCompletos, dividirResumo,
-  reconstruirEstudios, registrarSaude, aplicarMudancas, registrar,
+  reconstruirEstudios, registrarSaude, tamanhoDoc, aplicarMudancas, registrar,
 }

@@ -1,5 +1,6 @@
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { origemBiografiaValida } from '@/utils/origemDublagem'
+import { montarIndiceBusca, lerIndiceBusca } from '@/utils/indiceBusca'
 
 /*
  * Firebase — pessoas: complemento local (pessoas/{id}) e índice leve de pessoas sem TMDB.
@@ -397,24 +398,22 @@ export async function salvarBiografiasEmLoteFirebase(itens = []) {
 /*
  * Índice de busca de dubladores (indices/dubladoresBusca): um documento só, que todos
  * leem (1 leitura) em vez da coleção inteira. Gerado pelo admin a partir da lista completa.
- *   dados: texto JSON de { id: [nome, foto|null, nº de títulos, estúdio principal|null, [títulos], [estúdios]] }
+ * Formato compacto em src/utils/indiceBusca.js (é o documento que mais cresce).
  * Gravado como TEXTO: o Firestore cria uma entrada de índice para cada valor de um mapa
  * (milhares de dubladores passavam do limite de 40 mil) e não aceita lista dentro de lista.
  * Ninguém pesquisa dentro dele, então um texto só resolve as duas coisas.
  * Serve também a tela /dubladores (1 leitura em vez da coleção inteira).
  */
+// devolve { total, bytes } (bytes: tamanho do texto gravado; o limite do documento é 1 MB)
 export async function gerarIndiceBuscaDubladoresFirebase(lista) {
-  if (!firebaseConfigurado || !lista?.length) return 0
+  if (!firebaseConfigurado || !lista?.length) return { total: 0, bytes: 0 }
   const contexto = await obterContextoFirestore()
-  if (!contexto) return 0
+  if (!contexto) return { total: 0, bytes: 0 }
   const { doc, setDoc } = contexto.firestore
-  const pessoas = {}
-  for (const d of lista) {
-    pessoas[d.id] = [d.nome, d.foto || null, d.obras || 0, d.estudios?.[0] || null, (d.titulos || []).slice(0, 3), (d.estudios || []).slice(0, 3)]
-  }
-  // setDoc sem merge: substitui o formato antigo (campo "pessoas" em mapa)
-  await setDoc(doc(contexto.db, 'indices', 'dubladoresBusca'), { dados: JSON.stringify(pessoas), atualizadoEm: Date.now() })
-  return lista.length
+  const dados = JSON.stringify(montarIndiceBusca(lista))
+  // setDoc sem merge: substitui o formato antigo
+  await setDoc(doc(contexto.db, 'indices', 'dubladoresBusca'), { versao: 2, dados, atualizadoEm: Date.now() })
+  return { total: lista.length, bytes: new TextEncoder().encode(dados).length }
 }
 
 export async function carregarIndiceBuscaDubladoresFirebase() {
@@ -423,17 +422,7 @@ export async function carregarIndiceBuscaDubladoresFirebase() {
   if (!contexto) return []
   const { doc, getDoc } = contexto.firestore
   const snap = await getDoc(doc(contexto.db, 'indices', 'dubladoresBusca'))
-  const dados = snap.exists() ? snap.data() || {} : {}
-  let pessoas = {}
-  try {
-    pessoas = typeof dados.dados === 'string' ? JSON.parse(dados.dados) : dados.pessoas || {} // pessoas: formato antigo
-  } catch { pessoas = {} }
-  const lista = (v) => (Array.isArray(v) ? v : [])
-  return Object.entries(pessoas).map(([id, [nome, foto, obras, estudio, titulos, estudios]]) => ({
-    id, nome, foto, obras, estudio,
-    titulos: lista(titulos),
-    estudios: lista(estudios).length ? lista(estudios) : (estudio ? [estudio] : []),
-  }))
+  return lerIndiceBusca(snap.exists() ? snap.data() : null)
 }
 
 /*
