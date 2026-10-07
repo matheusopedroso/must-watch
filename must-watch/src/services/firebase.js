@@ -122,3 +122,5 @@ export {
 export { gerarIndicePessoasLocaisFirebase } from './firebase/pessoas.js'
 
 export { gerarIndicesDeLeituraFirebase, carregarSaudeFirebase, carregarCoberturaFirebase } from './firebase/indices.js'
+
+export { carregarGradePlutoFirebase, carregarCanaisFixosPlutoFirebase, salvarCanalFixoPlutoFirebase, atualizarGradePlutoFirebase } from './firebase/pluto.js'

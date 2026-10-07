@@ -123,6 +123,12 @@
       "fieldPath": "pares",
       "ttl": false,
       "indexes": []
+    },
+    {
+      "collectionGroup": "pluto",
+      "fieldPath": "dados",
+      "ttl": false,
+      "indexes": []
     }
   ]
 }

@@ -10,6 +10,8 @@ import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import AbaElenco from '@/components/titulo/AbaElenco.vue'
 import AbaDetalhes from '@/components/titulo/AbaDetalhes.vue'
 import ModaisDublagem from '@/components/titulo/ModaisDublagem.vue'
+import AoVivoPluto from '@/components/titulo/AoVivoPluto.vue'
+import ModalCanalPluto from '@/components/titulo/ModalCanalPluto.vue'
 import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
@@ -238,9 +240,14 @@ const maisAcoes = computed(() => [
   midia.value?.imdb && { id: 'imdb', icone: 'externo', rotulo: 'Ver no IMDb', descricao: 'Notas, elenco completo e curiosidades' },
   midia.value?.imdb && { id: 'guia', icone: 'externo', rotulo: 'Guia de pais (IMDb)', descricao: 'Violência, linguagem e outros conteúdos, em detalhe' },
   midia.value?.tipo === 'filme' && { id: 'letterboxd', icone: 'externo', rotulo: 'Avaliar no Letterboxd', descricao: 'Abrir o filme no Letterboxd' },
+  ehAdmin.value && { id: 'pluto', icone: 'assistir', rotulo: 'Canal fixo na Pluto TV', descricao: 'Admin: título com canal próprio, sempre no ar' },
 ].filter(Boolean))
+// admin: canal fixo da Pluto TV (o selo relê do cache quando a versão muda)
+const editandoPluto = ref(false)
+const versaoPluto = ref(0)
 function escolherMaisAcao(acao) {
   vendoMaisAcoes.value = false
+  if (acao === 'pluto') { editandoPluto.value = true; return }
   const urls = {
     imdb: linkImdb.value,
     guia: midia.value?.imdb ? `https://www.imdb.com/title/${midia.value.imdb}/parentalguide` : '',
@@ -367,7 +374,11 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
           </div>
 
           <div class="hero-info">
-            <span class="tipo-label">{{ midia.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
+            <span class="d-inline-flex flex-wrap align-center gap-sx">
+              <span class="tipo-label">{{ midia.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
+              <!-- passando agora num canal da Pluto TV -->
+              <AoVivoPluto v-if="midia.titulo" :midia="midia" :versao="versaoPluto" />
+            </span>
             <h1>{{ midia.titulo }}</h1>
             <p
               v-if="midia.tituloOriginal && midia.tituloOriginal !== midia.titulo"
@@ -560,6 +571,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
   />
 
   <ModaisDublagem ref="modais" :midia="midia" :elenco-completo="elencoCompleto" />
+  <ModalCanalPluto v-if="ehAdmin" :aberto="editandoPluto" :midia="midia" @salvo="versaoPluto++" @fechar="editandoPluto = false" />
 </template>
 
 <style scoped>

@@ -33,7 +33,7 @@ async function limpar() {
   <section class="cartao modo-teste d-grid gap-sx" :class="{ ligado: ativo }">
     <div class="d-flex justify-between align-center gap-default">
       <h2>Modo de teste</h2>
-      <span class="estado p-i-sx radius-default">{{ ativo ? 'Ligado' : 'Desligado' }}</span>
+      <span class="selo-estado p-i-sx radius-default">{{ ativo ? 'Ligado' : 'Desligado' }}</span>
     </div>
     <p class="texto">
       Para testar telas sem gastar a cota do Firebase (só neste aparelho). Cada documento é lido uma
@@ -60,6 +60,6 @@ async function limpar() {
 <style scoped>
 .modo-teste h2 { margin: 0; }
 .modo-teste.ligado { border-color: rgba(232, 184, 75, 0.5); }
-.estado { color: var(--muted); font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.12em; line-height: 24px; text-transform: uppercase; background: rgba(244, 237, 224, 0.06); }
-.ligado .estado { color: #231803; background: var(--gold); }
+.selo-estado { color: var(--muted); font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.12em; line-height: 24px; text-transform: uppercase; background: rgba(244, 237, 224, 0.06); }
+.ligado .selo-estado { color: #231803; background: var(--gold); }
 </style>
