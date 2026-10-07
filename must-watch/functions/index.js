@@ -28,7 +28,17 @@ const TRAKT_AUTH = 'https://auth.trakt.tv'
 const USER_AGENT = 'MustWatch/1.0 (+https://mustwatch-app.web.app)'
 
 
+/*
+ * App Check: com EXIGIR_APP_CHECK=true (functions/.env.<projeto>), toda função chamável
+ * recusa pedidos sem o token do app. Deixe false até o app publicado já enviar o token
+ * (Console → App Check → métricas mostram a % de pedidos verificados).
+ */
+const EXIGIR_APP_CHECK = process.env.EXIGIR_APP_CHECK === 'true'
+
 function authRequired(request) {
+  if (EXIGIR_APP_CHECK && !request.app) {
+    throw new HttpsError('failed-precondition', 'Pedido não veio do app Must Watch.')
+  }
   if (!request.auth?.uid) {
     throw new HttpsError('unauthenticated', 'É necessário estar autenticado no Firebase.')
   }

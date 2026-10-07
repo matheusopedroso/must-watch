@@ -30,6 +30,28 @@ const camposObrigatorios = [
 
 export const firebaseConfigurado = camposObrigatorios.every(Boolean)
 
+/*
+ * App Check (reCAPTCHA Enterprise): prova que as chamadas vêm do app de verdade, e não
+ * de um script usando contas anônimas para gastar a cota do OMDb e do Firestore.
+ * Só liga com VITE_RECAPTCHA_SITE_KEY definida. Em desenvolvimento usa o token de
+ * depuração (aparece no console na 1ª vez: cadastre em App Check → Apps → Gerenciar
+ * tokens de depuração). Falha aqui nunca derruba o app.
+ */
+const CHAVE_RECAPTCHA = import.meta.env.VITE_RECAPTCHA_SITE_KEY
+async function iniciarAppCheck(appFirebase) {
+  if (!CHAVE_RECAPTCHA || typeof window === 'undefined' || window.__mwAppCheck) return
+  try {
+    if (import.meta.env.DEV) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true
+    const { initializeAppCheck, ReCaptchaEnterpriseProvider } = await import('firebase/app-check')
+    window.__mwAppCheck = initializeAppCheck(appFirebase, {
+      provider: new ReCaptchaEnterpriseProvider(CHAVE_RECAPTCHA),
+      isTokenAutoRefreshEnabled: true,
+    })
+  } catch (erro) {
+    console.warn('[Must Watch] App Check não iniciou:', erro?.message || erro)
+  }
+}
+
 let app = null
 let auth = null
 let db = null
@@ -67,6 +89,7 @@ async function prepararAuth() {
     ])
 
     app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig)
+    await iniciarAppCheck(app)
 
     // A persistência é definida na criação do Auth, e não depois com
     // setPersistence(). Trocar a persistência depois de iniciado (a cada

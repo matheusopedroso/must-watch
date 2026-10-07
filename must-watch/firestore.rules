@@ -7,6 +7,12 @@ service cloud.firestore {
         && request.auth.token.admin == true;
     }
 
+    // Conta de verdade (Google), não a anônima criada automaticamente para todo visitante
+    function contaReal() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
     // O papel de administrador NÃO é armazenado neste documento.
     // Ele vem da Custom Claim `admin` do Firebase Authentication.
     match /usuarios/{userId} {
@@ -32,7 +38,7 @@ service cloud.firestore {
 
     match /avaliacoesPublicas/{midiaId}/itens/{userId} {
       allow read: if true;
-      allow create: if request.auth != null
+      allow create: if contaReal()
         && request.auth.uid == userId
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.chave == midiaId
@@ -50,7 +56,7 @@ service cloud.firestore {
         && request.resource.data.nome.size() <= 120
         && request.resource.data.foto is string
         && request.resource.data.foto.size() <= 500;
-      allow update: if (request.auth != null
+      allow update: if (contaReal()
         && request.auth.uid == userId
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.chave == midiaId
