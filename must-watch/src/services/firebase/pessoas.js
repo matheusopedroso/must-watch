@@ -34,7 +34,9 @@ function lerComplementoPessoa(dados) {
  * A busca lê só este documento (uma vez, com cache em memória), em vez das
  * coleções pessoas/ e dubladores/ inteiras. É mantido em toda gravação de
  * dublagem e de complemento de pessoa sem TMDB.
- * Se ainda não foi montado por completo, é montado uma vez a partir das coleções.
+ * A montagem completa (lê as coleções pessoas/ e dubladores/ inteiras) só acontece no
+ * admin, pelo botão "Atualizar índices". Na Busca, sem índice completo, usa o que houver
+ * no documento — nunca varre as coleções (antes, cada sessão sem índice lia milhares).
  * `completo: true` só é gravado pela montagem: as gravações do dia a dia (dublagem,
  * complemento) usam merge e podem criar o documento com poucas pessoas — sem essa
  * marca, a busca acharia que o índice já estava pronto e nunca o montaria inteiro.
@@ -79,13 +81,21 @@ async function montarIndiceLocais(contexto) {
   pessoasSnap.forEach(adicionar)   // complemento primeiro: nome/foto corrigidos à mão ganham
   dubladoresSnap.forEach(adicionar)
   for (const [id, p] of Object.entries(pessoas)) if (!p.n) delete pessoas[id]
-  // grava para as próximas buscas (só admin consegue; para os outros, fica só em memória)
-  try {
-    await setDoc(refIndiceLocais(contexto), { pessoas, completo: true, atualizadoEm: Date.now() })
-  } catch (erro) {
-    console.info('[Must Watch] Índice de pessoas locais montado só nesta sessão:', erro?.code || erro)
-  }
+  // 1 MB por documento: com muitas pessoas, as fotos (links longos) saem do índice
+  // (a Busca mostra a pessoa sem foto; só acontece com milhares de pessoas locais)
+  if (JSON.stringify(pessoas).length > 900_000) for (const p of Object.values(pessoas)) p.f = null
+  await setDoc(refIndiceLocais(contexto), { pessoas, completo: true, atualizadoEm: Date.now() })
   return pessoas
+}
+
+/* Admin → "Atualizar índices": monta o índice de pessoas locais (devolve quantas) */
+export async function gerarIndicePessoasLocaisFirebase() {
+  if (!firebaseConfigurado) return 0
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return 0
+  const pessoas = await montarIndiceLocais(contexto)
+  indiceLocais = { em: Date.now(), pessoas }
+  return Object.keys(pessoas).length
 }
 
 async function carregarIndiceLocais() {
@@ -96,9 +106,8 @@ async function carregarIndiceLocais() {
     if (!contexto) return {}
     const snap = await contexto.firestore.getDoc(refIndiceLocais(contexto))
     const dados = snap.exists() ? snap.data() : null
-    const pessoas = dados?.completo === true && dados.pessoas && typeof dados.pessoas === 'object'
-      ? dados.pessoas
-      : await montarIndiceLocais(contexto)
+    // sem varredura aqui: incompleto ou ausente, usa o que houver (o admin completa)
+    const pessoas = dados?.pessoas && typeof dados.pessoas === 'object' ? dados.pessoas : {}
     indiceLocais = { em: Date.now(), pessoas }
     return pessoas
   })().finally(() => { indiceLocaisEmVoo = null })

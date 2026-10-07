@@ -4,10 +4,65 @@
       "collectionGroup": "auditoriaDublagens",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "grupo", "order": "ASCENDING" },
-        { "fieldPath": "ultimaEm", "order": "DESCENDING" }
+        {
+          "fieldPath": "grupo",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ultimaEm",
+          "order": "DESCENDING"
+        }
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    {
+      "collectionGroup": "estudiosObras",
+      "fieldPath": "obras",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "estudiosObras",
+      "fieldPath": "dubladores",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "indices",
+      "fieldPath": "pessoas",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "indices",
+      "fieldPath": "dados",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "indices",
+      "fieldPath": "categorias",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "dubladores",
+      "fieldPath": "obras",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "dublagens",
+      "fieldPath": "atores",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "dublagens",
+      "fieldPath": "ficha",
+      "ttl": false,
+      "indexes": []
+    }
+  ]
 }
