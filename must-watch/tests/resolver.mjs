@@ -21,7 +21,8 @@ function comExtensao(url) {
 
 export async function resolve(especificador, contexto, proximo) {
   if (STUB[especificador]) return { url: new URL(STUB[especificador], STUBS).href, shortCircuit: true }
-  if (especificador === './base.js' && contexto.parentURL?.includes('/services/firebase/')) {
+  // ./base.js (firebase/*.js) e ../base.js (firebase/dublagens/*.js) viram o stub
+  if ((especificador === './base.js' || especificador === '../base.js') && contexto.parentURL?.includes('/services/firebase/')) {
     return { url: new URL('firebase-base.js', STUBS).href, shortCircuit: true }
   }
   if (especificador.startsWith('@/')) {
