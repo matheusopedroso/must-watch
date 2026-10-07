@@ -321,7 +321,30 @@ async function listarTodosComToken(uid, endpoint) {
   return { resultados, conectado: true }
 }
 
-async function sincronizarHistorico(uid) {
+/*
+ * Marca de atividade do Trakt (/sync/last_activities): muda quando algo é assistido
+ * (em qualquer app ligado ao Trakt). Igual à da última sincronização = nada novo:
+ * a sincronização termina sem ler o histórico do banco (antes lia tudo a cada abertura do app).
+ */
+async function atividadeTrakt(uid) {
+  const r = await traktFetchAutenticado(uid, '/sync/last_activities')
+  if (r.conectado === false) return null
+  const d = r.data || {}
+  return `${d.movies?.watched_at || ''}|${d.episodes?.watched_at || ''}`
+}
+
+async function sincronizarHistorico(uid, { forcar = false } = {}) {
+  const atividade = await atividadeTrakt(uid)
+  if (atividade === null) return { conectado: false, filmesImportados: 0, seriesImportadas: 0, episodiosImportados: 0 }
+  if (!forcar) {
+    const integracao = await obterIntegracao(uid)
+    if (integracao?.ultimaAtividade && integracao.ultimaAtividade === atividade) {
+      const ultimaSincronizacao = Date.now()
+      await integracaoRef(uid).set({ ultimaSincronizacao }, { merge: true })
+      return { conectado: true, semMudancas: true, ultimaSincronizacao, filmesImportados: 0, seriesImportadas: 0, episodiosImportados: 0, alteracoes: 0 }
+    }
+  }
+
   // Em sequência (e não em paralelo): se o token precisar ser renovado, só uma
   // chamada faz o refresh. O refresh token do Trakt só pode ser usado uma vez.
   const filmesResposta = await listarTodosComToken(uid, '/users/me/watched/movies')
@@ -356,7 +379,12 @@ async function sincronizarHistorico(uid) {
     const chave = `filme:${tmdbId}`
     const docId = encodeURIComponent(chave)
     const quando = timestampMs(linha?.last_watched_at)
-    const existente = historicoExistente.get(docId)
+    let existente = historicoExistente.get(docId)
+    // lápide (tirado no app): respeita, a não ser que tenha sido assistido de novo depois
+    if (existente?.removido) {
+      if (!quando || quando <= Number(existente.atualizadoEm || 0)) continue
+      existente = null // recria o item completo
+    }
 
     if (existente) {
       if (!quando || Number(existente.ultimaAssistidaEm || 0) === quando) continue
@@ -420,9 +448,11 @@ async function sincronizarHistorico(uid) {
         const chave = chaveEpisodio(serieId, seasonNumber, episodeNumber)
         const docId = encodeURIComponent(chave)
         const existente = episodiosExistentes.get(docId)
+        // desmarcado no app (lápide): só volta se foi assistido de novo depois
+        if (existente?.removido && quando <= Number(existente.atualizadoEm || 0)) continue
         // Regrava sempre que a data for diferente: corrige as datas erradas
         // antigas (que tinham a hora da sincronização e nunca eram trocadas).
-        if (existente && Number(existente.quando || 0) === quando) continue
+        if (existente && !existente.removido && Number(existente.quando || 0) === quando) continue
 
         escritas.push({
           ref: episodiosRef.doc(docId),
@@ -433,7 +463,11 @@ async function sincronizarHistorico(uid) {
     }
 
     if (!ultimoQuando) continue
-    const existente = historicoExistente.get(serieDocId)
+    let existente = historicoExistente.get(serieDocId)
+    if (existente?.removido) {
+      if (ultimoQuando <= Number(existente.atualizadoEm || 0)) continue
+      existente = null // assistiu de novo depois de tirar: recria completo
+    }
 
     if (existente) {
       if (Number(existente.ultimaAssistidaEm || 0) === ultimoQuando) continue
@@ -468,15 +502,17 @@ async function sincronizarHistorico(uid) {
     seriesImportadas += 1
   }
 
+  // `sinc` (hora do servidor): os aparelhos buscam só o que mudou; `removido: false` desfaz lápide
+  const { FieldValue } = require('firebase-admin/firestore')
   for (let i = 0; i < escritas.length; i += 400) {
     const batch = db.batch()
     const parte = escritas.slice(i, i + 400)
-    for (const escrita of parte) batch.set(escrita.ref, escrita.data, { merge: true })
+    for (const escrita of parte) batch.set(escrita.ref, { ...escrita.data, removido: false, sinc: FieldValue.serverTimestamp() }, { merge: true })
     await batch.commit()
   }
 
   const ultimaSincronizacao = Date.now()
-  await integracaoRef(uid).set({ ultimaSincronizacao, atualizadoEm: ultimaSincronizacao }, { merge: true })
+  await integracaoRef(uid).set({ ultimaSincronizacao, ultimaAtividade: atividade, atualizadoEm: ultimaSincronizacao }, { merge: true })
 
   return {
     conectado: true,
@@ -484,6 +520,7 @@ async function sincronizarHistorico(uid) {
     filmesImportados: filmes.length,
     seriesImportadas,
     episodiosImportados,
+    alteracoes: escritas.length,
   }
 }
 
@@ -585,7 +622,7 @@ exports.traktStatus = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, asyn
 exports.traktSync = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS, timeoutSeconds: 300, memory: '512MiB' }, async (request) => {
   const uid = authRequired(request)
   try {
-    return await sincronizarHistorico(uid)
+    return await sincronizarHistorico(uid, { forcar: request.data?.forcar === true })
   } catch (error) {
     throw paraHttpsError(error, 'sincronizar o histórico do Trakt')
   }
@@ -651,7 +688,14 @@ exports.traktSetWatched = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, 
   if (!visto) endpoint = '/sync/history/remove'
 
   try {
+    // se o app estava em dia com o Trakt antes desta marcação, a marca de atividade nova
+    // (causada por ela mesma) não deve disparar uma sincronização completa depois
+    const [antes, integracao] = await Promise.all([atividadeTrakt(uid).catch(() => null), obterIntegracao(uid)])
     await traktFetchAutenticado(uid, endpoint, { method: 'POST', body })
+    if (antes && integracao?.ultimaAtividade === antes) {
+      const depois = await atividadeTrakt(uid).catch(() => null)
+      if (depois) await integracaoRef(uid).set({ ultimaAtividade: depois }, { merge: true })
+    }
     return { conectado: true }
   } catch (error) {
     throw paraHttpsError(error, 'atualizar o histórico no Trakt')

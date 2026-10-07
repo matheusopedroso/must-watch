@@ -3,8 +3,8 @@
  * o que está passando de um título. Sem Firebase aqui: funções puras, com testes.
  */
 
-// documento → { atualizadoEm, programas: [{ canal, inicio, fim, titulo, serie, filme }] }
-// (versão 1 trazia também episódio, temporada, nº e pôster: continuam sendo lidos)
+// documento → { atualizadoEm, programas: [{ canal, inicio, fim, titulo, serie, filme, poster }] }
+// (versão 1 tinha mais campos por programa; o pôster muda de posição)
 export function lerGradePluto(doc) {
   if (!doc || typeof doc.dados !== 'string') return null
   let bruto
@@ -13,10 +13,15 @@ export function lerGradePluto(doc) {
   for (const [id, [numero, nome, slug, logo]] of Object.entries(bruto.canais || {})) {
     canais[id] = { id, numero, nome, slug, logo }
   }
-  const programas = (bruto.programas || []).map(([canalId, inicio, fim, titulo, serie, tipo, episodio, temporada, numero, poster]) => ({
-    canal: canais[canalId] || { id: canalId, numero: null, nome: 'Pluto TV', slug: null, logo: null },
-    inicio, fim, titulo, serie, filme: tipo === 'f', episodio, temporada, numero, poster,
-  }))
+  const v1 = Number(doc.versao || 1) < 2
+  const programas = (bruto.programas || []).map((item) => {
+    const [canalId, inicio, fim, titulo, serie, tipo] = item
+    return {
+      canal: canais[canalId] || { id: canalId, numero: null, nome: 'Pluto TV', slug: null, logo: null },
+      inicio, fim, titulo, serie, filme: tipo === 'f',
+      poster: (v1 ? item[9] : item[6]) || null,
+    }
+  })
   return { atualizadoEm: Number(doc.atualizadoEm) || 0, ate: Number(doc.ate) || 0, programas }
 }
 
@@ -76,4 +81,19 @@ export function slugDoCanalPluto(texto) {
   const doLink = /live-tv\/([^/?#\s]+)/i.exec(valor)
   const slug = (doLink ? doLink[1] : valor).toLowerCase()
   return /^[a-z0-9][a-z0-9-]{1,118}$/.test(slug) ? slug : null
+}
+
+/* Filmes no ar agora (um por título), do que começou há menos tempo para o mais antigo */
+export function filmesNoAr(grade, agora = Date.now(), limite = 20) {
+  const vistos = new Set()
+  return (grade?.programas || [])
+    .filter((p) => p.filme && p.titulo && noAr(p, agora))
+    .sort((a, b) => b.inicio - a.inicio)
+    .filter((p) => {
+      const chave = normalizarTituloPluto(p.titulo)
+      if (vistos.has(chave)) return false
+      vistos.add(chave)
+      return true
+    })
+    .slice(0, limite)
 }

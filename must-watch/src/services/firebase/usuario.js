@@ -8,35 +8,72 @@ import { firebaseConfigurado, idDocumento, obterContextoFirestore } from './base
 // alterados/excluídos, evitando uma nova leitura da coleção a cada alteração.
 const cacheListasFirebase = new Map()
 
-export async function carregarDadosFirebase(uid) {
-  if (!firebaseConfigurado || !uid) {
-    return { historico: [], episodiosVistos: {} }
-  }
+/*
+ * Sincronização incremental do histórico e dos episódios vistos.
+ * Toda gravação leva `sinc` (hora do servidor); excluir vira "lápide" ({ removido: true, sinc }),
+ * para os outros aparelhos saberem. Assim, ao abrir o app, basta buscar o que mudou desde a
+ * última vez (`desde`, em ms) em vez das coleções inteiras (antes: 1 leitura por item, a cada abertura).
+ * Sem `desde`, carrega tudo (primeira vez no aparelho, troca de conta, ou a cada 7 dias por segurança).
+ * Devolve { historico, episodiosVistos, removidos: { historico: [chave], episodios: [chave] }, marca, completo }
+ *   marca: maior `sinc` visto (ms) — o próximo `desde`.
+ */
+const MARGEM_SINC_MS = 5 * 60 * 1000 // relê os últimos minutos: gravações quase simultâneas não escapam
+export const msDe = (t) => (typeof t?.toMillis === 'function'
+  ? t.toMillis()
+  : (Number(t?.seconds) ? Number(t.seconds) * 1000 + Math.floor(Number(t.nanoseconds || 0) / 1e6) : 0))
 
-  const contexto = await obterContextoFirestore()
-  if (!contexto) return { historico: [], episodiosVistos: {} }
-
-  const { collection, getDocs } = contexto.firestore
-  const caminhoUsuario = (colecao) => collection(contexto.db, 'usuarios', uid, colecao)
-
-  const [historicoSnap, episodiosSnap] = await Promise.all([
-    getDocs(caminhoUsuario('historico')),
-    getDocs(caminhoUsuario('episodiosVistos')),
-  ])
-
-  const historico = historicoSnap.docs.map((item) => item.data())
-  const episodiosVistos = {}
-
-  episodiosSnap.docs.forEach((item) => {
-    const dados = item.data()
-    if (dados.chave && dados.quando) {
-      episodiosVistos[dados.chave] = Number(dados.quando)
-    }
-  })
-
-  return { historico, episodiosVistos }
+// tira os campos de controle antes de ir para o aparelho
+function itemDoHistorico(dados) {
+  const { sinc, removido, ...item } = dados || {}
+  return item
 }
 
+export async function carregarDadosFirebase(uid, { desde = null } = {}) {
+  const vazio = { historico: [], episodiosVistos: {}, removidos: { historico: [], episodios: [] }, marca: 0, completo: !desde }
+  if (!firebaseConfigurado || !uid) return vazio
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return vazio
+
+  const { collection, getDocs, query, where, Timestamp } = contexto.firestore
+  const colecao = (nome) => collection(contexto.db, 'usuarios', uid, nome)
+  const consulta = (nome) => (desde
+    ? query(colecao(nome), where('sinc', '>', Timestamp.fromMillis(Math.max(0, Number(desde) - MARGEM_SINC_MS))))
+    : colecao(nome))
+
+  const [historicoSnap, episodiosSnap] = await Promise.all([getDocs(consulta('historico')), getDocs(consulta('episodiosVistos'))])
+
+  const resultado = { ...vazio, removidos: { historico: [], episodios: [] }, completo: !desde }
+  let marca = Number(desde) || 0
+  for (const item of historicoSnap.docs) {
+    const dados = item.data() || {}
+    marca = Math.max(marca, msDe(dados.sinc))
+    if (dados.removido) { if (dados.chave) resultado.removidos.historico.push(dados.chave); continue }
+    resultado.historico.push(itemDoHistorico(dados))
+  }
+  for (const item of episodiosSnap.docs) {
+    const dados = item.data() || {}
+    marca = Math.max(marca, msDe(dados.sinc))
+    if (!dados.chave) continue
+    if (dados.removido) { resultado.removidos.episodios.push(dados.chave); continue }
+    if (dados.quando) resultado.episodiosVistos[dados.chave] = Number(dados.quando)
+  }
+  resultado.marca = marca
+  return resultado
+}
+
+/*
+ * Marca de "recomece do zero" da conta (usuarios/{uid}/configuracoes/sinc → resetEm):
+ * gravada quando o histórico é apagado inteiro; os outros aparelhos fazem a carga completa.
+ */
+export async function carregarResetSincFirebase(uid) {
+  if (!firebaseConfigurado || !uid) return 0
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return 0
+  const { doc, getDoc } = contexto.firestore
+  const snap = await getDoc(doc(contexto.db, 'usuarios', uid, 'configuracoes', 'sinc'))
+  return snap.exists() ? msDe(snap.data()?.resetEm) : 0
+}
 
 export async function carregarListasFirebase(uid) {
   if (!firebaseConfigurado || !uid) {
@@ -169,13 +206,15 @@ export async function salvarHistoricoFirebase(uid, item) {
   const contexto = await obterContextoFirestore()
   if (!contexto) return
 
-  const { doc, setDoc } = contexto.firestore
+  const { doc, setDoc, serverTimestamp } = contexto.firestore
   await setDoc(
     doc(contexto.db, 'usuarios', uid, 'historico', idDocumento(item.chave)),
     {
-      ...item,
+      ...itemDoHistorico(item),
       adicionado: Number(item.adicionado || Date.now()),
       atualizadoEm: Number(item.atualizadoEm || Date.now()),
+      removido: false, // volta a valer se havia uma lápide
+      sinc: serverTimestamp(),
     },
     { merge: true },
   )
@@ -187,8 +226,11 @@ export async function removerHistoricoFirebase(uid, chave) {
   const contexto = await obterContextoFirestore()
   if (!contexto) return
 
-  const { doc, deleteDoc } = contexto.firestore
-  await deleteDoc(doc(contexto.db, 'usuarios', uid, 'historico', idDocumento(chave)))
+  // lápide (em vez de apagar): os outros aparelhos ficam sabendo na próxima sincronização
+  const { doc, setDoc, serverTimestamp } = contexto.firestore
+  await setDoc(doc(contexto.db, 'usuarios', uid, 'historico', idDocumento(chave)), {
+    chave, removido: true, atualizadoEm: Date.now(), sinc: serverTimestamp(),
+  })
 }
 
 export async function salvarEpisodioFirebase(uid, chave, quando) {
@@ -197,13 +239,15 @@ export async function salvarEpisodioFirebase(uid, chave, quando) {
   const contexto = await obterContextoFirestore()
   if (!contexto) return
 
-  const { doc, setDoc } = contexto.firestore
+  const { doc, setDoc, serverTimestamp } = contexto.firestore
   await setDoc(
     doc(contexto.db, 'usuarios', uid, 'episodiosVistos', idDocumento(chave)),
     {
       chave,
       quando: Number(quando || Date.now()),
       atualizadoEm: Date.now(),
+      removido: false,
+      sinc: serverTimestamp(),
     },
     { merge: true },
   )
@@ -215,8 +259,10 @@ export async function removerEpisodioFirebase(uid, chave) {
   const contexto = await obterContextoFirestore()
   if (!contexto) return
 
-  const { doc, deleteDoc } = contexto.firestore
-  await deleteDoc(doc(contexto.db, 'usuarios', uid, 'episodiosVistos', idDocumento(chave)))
+  const { doc, setDoc, serverTimestamp } = contexto.firestore
+  await setDoc(doc(contexto.db, 'usuarios', uid, 'episodiosVistos', idDocumento(chave)), {
+    chave, removido: true, atualizadoEm: Date.now(), sinc: serverTimestamp(),
+  })
 }
 
 export async function limparColecaoFirebase(uid, colecao) {
@@ -225,7 +271,9 @@ export async function limparColecaoFirebase(uid, colecao) {
   const contexto = await obterContextoFirestore()
   if (!contexto) return
 
-  const { collection, deleteDoc, getDocs } = contexto.firestore
+  const { collection, deleteDoc, getDocs, doc, setDoc, serverTimestamp } = contexto.firestore
   const snapshot = await getDocs(collection(contexto.db, 'usuarios', uid, colecao))
   await Promise.all(snapshot.docs.map((item) => deleteDoc(item.ref)))
+  // os outros aparelhos não veem exclusões em massa pela sincronização incremental: recomeçam do zero
+  await setDoc(doc(contexto.db, 'usuarios', uid, 'configuracoes', 'sinc'), { resetEm: serverTimestamp() }, { merge: true })
 }

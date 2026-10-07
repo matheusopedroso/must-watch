@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import CarrosselEscolhas from '@/components/CarrosselEscolhas.vue'
 import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
+import AgoraNaPluto from '@/components/AgoraNaPluto.vue'
 import ModalStreamings from '@/components/ModalStreamings.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
 import ModalFiltros from '@/components/ModalFiltros.vue'
@@ -189,6 +190,9 @@ function decidir() {
 
     <!-- depois das escolhas: filtros → carrossel → continuar assistindo -->
     <ContinuarAssistindo v-if="conta.conectadoGoogle" />
+
+    <!-- filmes passando agora nos canais grátis da Pluto TV -->
+    <AgoraNaPluto />
 
 
     <p class="credito">

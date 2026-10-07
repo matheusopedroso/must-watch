@@ -16,6 +16,7 @@ export {
 } from './firebase/base.js'
 export {
   carregarDadosFirebase,
+  carregarResetSincFirebase,
   carregarListasFirebase,
   salvarListasFirebase,
   carregarConfigFirebase,

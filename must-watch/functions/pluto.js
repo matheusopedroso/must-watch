@@ -4,7 +4,7 @@
  *
  *   pluto/grade → { versao: 2, atualizadoEm, de, ate, total, dados: texto JSON de
  *     { canais: { id: [número, nome, slug, logo] },
- *       programas: [[canalId, início(ms), fim(ms), título, série|null, 'f'|'s']] } }
+ *       programas: [[canalId, início(ms), fim(ms), título, série|null, 'f'|'s', pôster do filme|null]] } }
  *   (série: título = nome da série; episódios seguidos da mesma série viram um bloco)
  *
  * Fonte: API pública NÃO oficial do Pluto TV (api.pluto.tv/v2/channels), a mesma que o site usa.
@@ -49,7 +49,8 @@ function montarGrade(canais, agora = Date.now()) {
         anterior[2] = Math.max(anterior[2], fim)
         continue
       }
-      blocos.push([c._id, inicio, fim, titulo, serie, filme ? 'f' : 's'])
+      // filme leva o pôster (a faixa "Agora na Pluto TV" da Início mostra); série não precisa
+      blocos.push([c._id, inicio, fim, titulo, serie, filme ? 'f' : 's', filme ? (caminhoImagem(ep.poster) || null) : null])
     }
     if (!blocos.length) continue
     saida.programas.push(...blocos)

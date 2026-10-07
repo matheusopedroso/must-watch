@@ -98,7 +98,7 @@ export const useTraktStore = defineStore('trakt', () => {
     if (!silencioso) erro.value = ''
 
     try {
-      const resultado = await sincronizarTrakt()
+      const resultado = await sincronizarTrakt({ forcar })
       if (resultado?.conectado === false) {
         cache.value = { ...cache.value, conectado: false }
         return false
@@ -111,8 +111,11 @@ export const useTraktStore = defineStore('trakt', () => {
       }
 
       pausadoAte.value = 0
-      const historico = useHistoricoStore()
-      await historico.recarregarFirebase()
+      // nada novo no Trakt (ou nada que mudou o banco): não relê o histórico
+      if (!resultado?.semMudancas && resultado?.alteracoes !== 0) {
+        const historico = useHistoricoStore()
+        await historico.recarregarFirebase()
+      }
       return true
     } catch (e) {
       if (eIndisponivel(e)) pausadoAte.value = Date.now() + PAUSA_APOS_FALHA_MS

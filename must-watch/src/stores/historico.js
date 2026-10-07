@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { entradaDe, chaveData } from '@/utils/midia'
 import { aoFaltarEspaco } from '@/utils/armazenamento'
+import { precisaCargaCompleta, semRemovidosLista, semRemovidosMapa, proximaMarca, comPendente, semPendente } from '@/utils/sincronia'
 import {
   definirFilmeTrakt,
   definirEpisodioTrakt,
@@ -13,6 +14,7 @@ import {
   firebaseConfigurado,
   obterUsuarioFirebase,
   carregarDadosFirebase,
+  carregarResetSincFirebase,
   salvarHistoricoFirebase,
   removerHistoricoFirebase,
   salvarEpisodioFirebase,
@@ -38,6 +40,70 @@ export const useHistoricoStore = defineStore('historico', () => {
   let firebaseUid = null
   let firebaseInicializado = false
   let inicializando = null
+
+  /*
+   * Sincronização incremental (ver services/firebase/usuario.js e utils/sincronia.js):
+   *   estadoSinc  { uid, marca, completoEm }: de onde continuar na próxima abertura
+   *   pendentes   chaves alteradas aqui que não chegaram ao banco (sem rede, erro):
+   *               sobem na próxima abertura e não são apagadas por lápides de outro aparelho
+   */
+  const estadoSinc = useLocalStorage('mustwatch:sinc-dados', null)
+  const pendentes = useLocalStorage('mustwatch:sinc-pendentes', { historico: [], episodios: [] })
+  const marcarPendente = (tipo, chave) => {
+    pendentes.value = { ...pendentes.value, [tipo]: comPendente(pendentes.value?.[tipo] || [], chave) }
+  }
+  const limparPendente = (tipo, chave) => {
+    if (!(pendentes.value?.[tipo] || []).includes(chave)) return
+    pendentes.value = { ...pendentes.value, [tipo]: semPendente(pendentes.value[tipo], chave) }
+  }
+
+  // busca do banco: completa ou só o que mudou desde a última vez
+  async function buscarRemoto(uid) {
+    const resetEm = await carregarResetSincFirebase(uid).catch(() => 0)
+    const completa = precisaCargaCompleta(estadoSinc.value, uid, resetEm)
+    // o histórico foi apagado inteiro em outro aparelho: a cópia daqui também vai embora
+    const apagadoEmOutroLugar = estadoSinc.value?.uid === uid && resetEm > Number(estadoSinc.value?.completoEm || 0)
+    const remoto = await carregarDadosFirebase(uid, completa ? {} : { desde: estadoSinc.value.marca })
+    return { remoto, completa, apagadoEmOutroLugar }
+  }
+  function registrarSinc(uid, remoto, completa) {
+    const anterior = estadoSinc.value?.uid === uid ? estadoSinc.value : null
+    estadoSinc.value = {
+      uid,
+      marca: proximaMarca(completa ? 0 : anterior?.marca, remoto.marca),
+      completoEm: completa ? Date.now() : Number(anterior?.completoEm || Date.now()),
+    }
+  }
+  // aplica o que veio do banco no aparelho (lápides tiram; o resto mescla)
+  function aplicarRemoto(localHistorico, localEpisodios, remoto) {
+    const pend = pendentes.value || { historico: [], episodios: [] }
+    const historicoBase = semRemovidosLista(localHistorico, remoto.removidos?.historico, pend.historico)
+    const episodiosBase = semRemovidosMapa(localEpisodios, remoto.removidos?.episodios, pend.episodios)
+    itens.value = mesclarHistorico(historicoBase, remoto.historico)
+    episodiosVistos.value = mesclarEpisodios(episodiosBase, remoto.episodiosVistos)
+    return { historicoBase, episodiosBase }
+  }
+  // sobe o que ficou pendente (gravação que falhou antes)
+  async function subirPendentes(uid) {
+    const pend = pendentes.value || { historico: [], episodios: [] }
+    const porChave = new Map(itens.value.map((i) => [i.chave, i]))
+    for (const chave of [...(pend.historico || [])]) {
+      try {
+        const item = porChave.get(chave)
+        if (item) await salvarHistoricoFirebase(uid, item)
+        else await removerHistoricoFirebase(uid, chave)
+        limparPendente('historico', chave)
+      } catch { /* tenta de novo na próxima abertura */ }
+    }
+    for (const chave of [...(pend.episodios || [])]) {
+      try {
+        const quando = episodiosVistos.value[chave]
+        if (quando) await salvarEpisodioFirebase(uid, chave, quando)
+        else await removerEpisodioFirebase(uid, chave)
+        limparPendente('episodios', chave)
+      } catch { /* tenta de novo na próxima abertura */ }
+    }
+  }
 
   const chaveEpisodio = (serieChave, temporada, episodio) =>
     `${serieChave}:s${temporada}e${episodio}`
@@ -131,11 +197,13 @@ export const useHistoricoStore = defineStore('historico', () => {
 
   async function persistirHistorico(item) {
     const uid = await garantirUsuarioFirebase()
-    if (!uid) return
+    if (!uid) { marcarPendente('historico', item.chave); return }
 
     try {
       await salvarHistoricoFirebase(uid, item)
+      limparPendente('historico', item.chave)
     } catch (erro) {
+      marcarPendente('historico', item.chave)
       console.error('[Must Watch] Falha ao salvar histórico no Firestore:', erro)
     }
   }
@@ -154,22 +222,26 @@ export const useHistoricoStore = defineStore('historico', () => {
 
   async function persistirEpisodio(chave, quando) {
     const uid = await garantirUsuarioFirebase()
-    if (!uid) return
+    if (!uid) { marcarPendente('episodios', chave); return }
 
     try {
       await salvarEpisodioFirebase(uid, chave, quando)
+      limparPendente('episodios', chave)
     } catch (erro) {
+      marcarPendente('episodios', chave)
       console.error('[Must Watch] Falha ao salvar episódio no Firestore:', erro)
     }
   }
 
   async function removerEpisodioFirebaseSeguro(chave) {
     const uid = await garantirUsuarioFirebase()
-    if (!uid) return
+    if (!uid) { marcarPendente('episodios', chave); return }
 
     try {
       await removerEpisodioFirebase(uid, chave)
+      limparPendente('episodios', chave)
     } catch (erro) {
+      marcarPendente('episodios', chave)
       console.error('[Must Watch] Falha ao remover episódio do Firestore:', erro)
     }
   }
@@ -180,12 +252,10 @@ export const useHistoricoStore = defineStore('historico', () => {
     if (!uid) return false
 
     try {
-      const remoto = await carregarDadosFirebase(uid)
-      itens.value = mesclarHistorico(itens.value, remoto.historico)
-      episodiosVistos.value = mesclarEpisodios(
-        episodiosVistos.value,
-        remoto.episodiosVistos,
-      )
+      // depois da sincronização do Trakt: só o que mudou (o Trakt grava com `sinc`)
+      const { remoto, completa } = await buscarRemoto(uid)
+      aplicarRemoto(itens.value, episodiosVistos.value, remoto)
+      registrarSinc(uid, remoto, completa)
       return true
     } catch (erro) {
       console.error('[Must Watch] Falha ao recarregar os dados do Firebase:', erro)
@@ -216,11 +286,17 @@ export const useHistoricoStore = defineStore('historico', () => {
         // Guarda o estado local antes da mesclagem para sincronizar apenas o
         // que realmente mudou. Regravar todo o histórico em cada abertura do
         // app gera uma escrita Firestore por item sem necessidade.
-        const localHistorico = itens.value.map((item) => ({ ...item }))
-        const localEpisodios = { ...episodiosVistos.value }
-        const remoto = await carregarDadosFirebase(uid)
-        itens.value = mesclarHistorico(localHistorico, remoto.historico)
-        episodiosVistos.value = mesclarEpisodios(localEpisodios, remoto.episodiosVistos)
+        const { remoto, completa, apagadoEmOutroLugar } = await buscarRemoto(uid)
+        const localHistoricoBruto = apagadoEmOutroLugar ? [] : itens.value.map((item) => ({ ...item }))
+        const localEpisodiosBruto = { ...episodiosVistos.value }
+        const { historicoBase: localHistorico, episodiosBase: localEpisodios } = aplicarRemoto(localHistoricoBruto, localEpisodiosBruto, remoto)
+        registrarSinc(uid, remoto, completa)
+
+        // incremental: o banco já tem tudo o que foi gravado daqui, menos os pendentes
+        if (!completa) {
+          await subirPendentes(uid)
+          return
+        }
 
         const remotoPorChave = new Map(
           (remoto.historico || []).filter((item) => item?.chave).map((item) => [item.chave, item]),
@@ -251,6 +327,7 @@ export const useHistoricoStore = defineStore('historico', () => {
             salvarEpisodioFirebase(uid, chave, quando),
           ),
         ])
+        await subirPendentes(uid)
       } catch (erro) {
         console.error('[Must Watch] Falha ao sincronizar com o Firebase:', erro)
       } finally {
@@ -413,10 +490,12 @@ export const useHistoricoStore = defineStore('historico', () => {
 
     void (async () => {
       const uid = await garantirUsuarioFirebase()
-      if (!uid) return
+      if (!uid) { marcarPendente('historico', chave); return }
       try {
         await removerHistoricoFirebase(uid, chave)
+        limparPendente('historico', chave)
       } catch (erro) {
+        marcarPendente('historico', chave)
         console.error('[Must Watch] Falha ao remover histórico do Firestore:', erro)
       }
     })()

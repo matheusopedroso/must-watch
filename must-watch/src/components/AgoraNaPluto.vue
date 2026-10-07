@@ -1,0 +1,131 @@
+<script setup>
+/*
+ * Início: "Agora na Pluto TV" — filmes passando agora, de graça, nos canais da Pluto TV.
+ * Usa a mesma grade do selo da página do título (pluto/grade: 1 leitura a cada 30 min,
+ * guardada no aparelho). Tocar no filme abre a página dele no app (busca no TMDB pelo
+ * título); sem correspondência, abre o canal na Pluto. "Assistir" abre direto o canal.
+ * Some quando há poucos filmes no ar.
+ */
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { carregarGradePlutoFirebase } from '@/services/firebase'
+import { buscar } from '@/services/tmdb'
+import { filmesNoAr, imagemPluto, linkCanalPluto, normalizarTituloPluto } from '@/utils/pluto'
+import { useUiStore } from '@/stores/ui'
+import { useTrilho } from '@/composables/useTrilho'
+
+const MINIMO = 3
+const ui = useUiStore()
+const grade = ref(null)
+const agora = ref(Date.now())
+const abrindo = ref(null)
+let relogio = null
+
+onMounted(async () => {
+  relogio = setInterval(() => { agora.value = Date.now() }, 60_000)
+  try { grade.value = await carregarGradePlutoFirebase() } catch { grade.value = null }
+})
+onBeforeUnmount(() => clearInterval(relogio))
+
+// sem as vinhetas: "programa" com o mesmo nome do canal (ex.: "Runtime" no canal Runtime)
+const filmes = computed(() => filmesNoAr(grade.value, agora.value, 30)
+  .filter((p) => normalizarTituloPluto(p.titulo) !== normalizarTituloPluto(p.canal.nome))
+  .slice(0, 20))
+
+// setas do cabeçalho + arrastar com o mouse
+const trilhoRef = ref(null)
+const trilho = useTrilho(trilhoRef)
+watch(() => filmes.value.length, () => nextTick(trilho.atualizar))
+const hora = (ms) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+
+// título da Pluto → filme do TMDB (mesmo nome, sem acento/pontuação); sem par, abre a Pluto
+async function abrir(p) {
+  if (abrindo.value) return
+  abrindo.value = p.titulo
+  try {
+    const alvo = normalizarTituloPluto(p.titulo)
+    const { midias } = await buscar(p.titulo)
+    const achado = midias.find((m) => m.tipo === 'filme'
+      && [m.titulo, m.tituloOriginal].some((t) => normalizarTituloPluto(t) === alvo))
+    if (achado) ui.abrirDetalhes(achado)
+    else window.open(linkCanalPluto(p.canal), '_blank', 'noopener')
+  } catch {
+    window.open(linkCanalPluto(p.canal), '_blank', 'noopener')
+  } finally {
+    abrindo.value = null
+  }
+}
+</script>
+
+<template>
+  <section v-if="filmes.length >= MINIMO" class="agora-pluto" aria-labelledby="agora-pluto-titulo">
+    <div class="cabecalho-secao">
+      <span class="cabecalho-secao-titulo">
+        <span class="cabecalho-secao-icone" aria-hidden="true"><span class="ponto radius-full" /></span>
+        <span id="agora-pluto-titulo">Agora na Pluto TV</span>
+      </span>
+      <span class="cabecalho-secao-nav">
+        <button class="cabecalho-secao-seta" type="button" aria-label="Voltar filmes da Pluto TV" :disabled="!trilho.podeVoltar.value" @click="trilho.rolar(-1)">‹</button>
+        <button class="cabecalho-secao-seta" type="button" aria-label="Avançar filmes da Pluto TV" :disabled="!trilho.podeAvancar.value" @click="trilho.rolar(1)">›</button>
+      </span>
+    </div>
+
+    <div
+      ref="trilhoRef"
+      class="agora-trilho d-grid gap-default"
+      :class="{ arrastando: trilho.arrastando.value }"
+      role="list"
+      aria-label="Filmes passando agora na Pluto TV, de graça"
+      v-on="trilho.eventos"
+    >
+      <article v-for="p in filmes" :key="`${p.canal.id}-${p.inicio}`" class="agora-item d-grid gap-sx" role="listitem">
+        <button class="agora-capa radius-default overflow-hidden" type="button" :aria-label="`Abrir ${p.titulo}`" :aria-busy="abrindo === p.titulo" @click="abrir(p)">
+          <img v-if="p.poster" :src="imagemPluto(p.poster, 240, 360)" :alt="`Pôster de ${p.titulo}`" loading="lazy" />
+          <span v-else class="agora-sem-capa p-sx">{{ p.titulo }}</span>
+        </button>
+        <strong class="agora-titulo" :title="p.titulo">{{ p.titulo }}</strong>
+        <small class="agora-info">{{ p.canal.nome }} · até {{ hora(p.fim) }}</small>
+        <a class="btn secondary radius-md small full-width agora-assistir m-t-sx" :href="linkCanalPluto(p.canal)" target="_blank" rel="noopener" :aria-label="`Assistir ${p.titulo} na Pluto TV`">
+          <span class="ponto radius-full" aria-hidden="true" />Assistir
+        </a>
+      </article>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.agora-pluto { width: 100%; max-width: 1072px; margin: 0 auto 32px; padding: 0 16px; }
+.agora-trilho {
+  /* 5 por vez (4 no tablet; no celular 2 e a ponta do 3º, para mostrar que rola) */
+  grid-auto-flow: column; grid-auto-columns: calc((100% - 4 * 16px) / 5);
+  overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; padding-bottom: 8px;
+}
+.agora-trilho::-webkit-scrollbar { display: none; }
+@media (max-width: 860px) { .agora-trilho { grid-auto-columns: calc((100% - 3 * 16px) / 4); } }
+@media (max-width: 560px) { .agora-trilho { grid-auto-columns: calc((100% - 2 * 16px) / 2.4); } }
+@media (hover: hover) and (pointer: fine) { .agora-trilho { cursor: grab; } }
+.agora-trilho.arrastando { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.agora-item { min-width: 0; scroll-snap-align: start; align-content: start; }
+.agora-capa {
+  position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; padding: 0; border: 1px solid rgba(244, 237, 224, 0.1);
+  background: var(--ink-2); cursor: pointer;
+}
+/* abrindo (buscando o filme no TMDB): véu escuro e giro no meio do pôster
+   (o giro padrão dos botões ocupados ficaria pequeno, no canto, empurrando a imagem) */
+.agora-capa[aria-busy='true']::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; background: rgba(10, 8, 5, 0.6);
+}
+.agora-capa[aria-busy='true']::before {
+  position: absolute; top: 50%; left: 50%; z-index: 2; width: 32px; height: 32px; margin: -16px 0 0 -16px;
+  border-width: 3px; border-color: var(--gold); border-top-color: transparent; color: var(--gold);
+}
+.agora-capa img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.agora-sem-capa { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 12px; text-align: center; }
+.agora-titulo { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.agora-info { overflow: hidden; color: var(--muted); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
+/* botão padrão (secondary small); aqui só o ponto vermelho ao lado do texto
+   (o .btn é grid e empilharia o ponto em cima) e a largura do cartão */
+.agora-assistir { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+.ponto { display: inline-block; width: 8px; height: 8px; flex: 0 0 auto; background: #e5484d; animation: piscar 1.4s ease-in-out infinite; }
+@keyframes piscar { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .ponto { animation: none; } }
+</style>

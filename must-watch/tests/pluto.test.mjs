@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import { lerGradePluto, programasDoTitulo, normalizarTituloPluto, linkCanalPluto, noAr, slugDoCanalPluto } from '@/utils/pluto'
+import { lerGradePluto, programasDoTitulo, normalizarTituloPluto, linkCanalPluto, noAr, slugDoCanalPluto, filmesNoAr } from '@/utils/pluto'
 
 const require = createRequire(import.meta.url)
 const { montarGrade } = require('../functions/pluto.js')
@@ -20,7 +20,7 @@ const api = [
     { start: '2026-10-07T20:00:00Z', stop: '2026-10-07T20:30:00Z', title: 'Piloto', episode: { name: 'Piloto', season: 1, number: 1, series: { type: 'tv', name: 'Lost' } } },
   ] },
 ]
-const grade = lerGradePluto({ atualizadoEm: AGORA, dados: JSON.stringify(montarGrade(api, AGORA)) })
+const grade = lerGradePluto({ versao: 2, atualizadoEm: AGORA, dados: JSON.stringify(montarGrade(api, AGORA)) })
 
 test('grade: tira o que já acabou e programas ao vivo de notícia', () => {
   assert.equal(grade.programas.length, 3)
@@ -51,7 +51,7 @@ test('normalização e link sem slug', () => {
 test('canal dedicado: episódios seguidos da mesma série viram um bloco', () => {
   const ep = (h1, h2, n) => ({ start: `2026-10-07T${h1}:00:00Z`, stop: `2026-10-07T${h2}:00:00Z`, title: `Ep ${n}`, episode: { name: `Ep ${n}`, number: n, series: { type: 'tv', name: 'Mr. Bean' } } })
   const g = montarGrade([{ _id: 'bean', number: 1, name: 'Mr. Bean', slug: 'mr-bean', timelines: [ep('20', '21', 1), ep('21', '22', 2), ep('22', '23', 3)] }], AGORA)
-  assert.deepEqual(g.programas, [['bean', Date.parse('2026-10-07T20:00:00Z'), Date.parse('2026-10-07T23:00:00Z'), 'Mr. Bean', 'Mr. Bean', 's']])
+  assert.deepEqual(g.programas, [['bean', Date.parse('2026-10-07T20:00:00Z'), Date.parse('2026-10-07T23:00:00Z'), 'Mr. Bean', 'Mr. Bean', 's', null]])
 })
 
 test('slug do canal a partir do link colado', () => {
@@ -60,4 +60,10 @@ test('slug do canal a partir do link colado', () => {
   assert.equal(slugDoCanalPluto('mr-bean-ptbr'), 'mr-bean-ptbr')
   assert.equal(slugDoCanalPluto('https://pluto.tv/br/'), null)
   assert.equal(slugDoCanalPluto(''), null)
+})
+
+test('filmes no ar: só filmes, um por título, com pôster', () => {
+  const lista = filmesNoAr(grade, AGORA)
+  assert.deepEqual(lista.map((p) => p.titulo), ['E Se... Você Tivesse Uma Segunda Chance?'])
+  assert.equal(lista[0].poster, 'https://images.pluto.tv/e/p.jpg')
 })

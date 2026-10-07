@@ -59,8 +59,9 @@ export async function statusTrakt() {
   return chamar('traktStatus')
 }
 
-export async function sincronizarTrakt() {
-  return chamar('traktSync')
+// forcar: relê tudo do Trakt mesmo sem atividade nova (botão "Sincronizar agora")
+export async function sincronizarTrakt({ forcar = false } = {}) {
+  return chamar('traktSync', forcar ? { forcar: true } : {})
 }
 
 export async function definirFilmeTrakt(tmdbId, visto) {

@@ -1,0 +1,73 @@
+/*
+ * Trilho horizontal (faixas da Início): setas do cabeçalho + arrastar com o mouse.
+ *   const trilho = useTrilho(trilhoRef)
+ *   <div ref="trilhoRef" v-on="trilho.eventos" :class="{ arrastando: trilho.arrastando.value }">
+ *   setas: trilho.rolar(-1 | 1), :disabled="!trilho.podeVoltar.value" / "!trilho.podeAvancar.value"
+ * No celular o dedo já rola o trilho; o arrasto aqui é só para mouse. O clique que vem
+ * depois de um arrasto é ignorado (não abre o item sem querer).
+ */
+import { onMounted, ref } from 'vue'
+import { useEventListener, useResizeObserver } from '@vueuse/core'
+
+const LIMIAR = 6 // px até contar como arrasto
+
+export function useTrilho(trilhoRef) {
+  const podeVoltar = ref(false)
+  const podeAvancar = ref(false)
+  const arrastando = ref(false)
+
+  function atualizar() {
+    const el = trilhoRef.value
+    if (!el) { podeVoltar.value = false; podeAvancar.value = false; return }
+    const limite = Math.max(0, el.scrollWidth - el.clientWidth)
+    podeVoltar.value = el.scrollLeft > 4
+    podeAvancar.value = el.scrollLeft < limite - 4
+  }
+
+  function rolar(direcao = 1) {
+    const el = trilhoRef.value
+    if (el) el.scrollBy({ left: direcao * el.clientWidth * 0.9, behavior: 'smooth' })
+  }
+
+  let arrasto = null
+  let ignorarClique = false
+  const eventos = {
+    pointerdown(e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || !trilhoRef.value) return
+      arrasto = { x: e.clientX, scroll: trilhoRef.value.scrollLeft, moveu: false }
+    },
+    pointermove(e) {
+      if (!arrasto || !trilhoRef.value) return
+      const dx = e.clientX - arrasto.x
+      if (!arrasto.moveu) {
+        if (Math.abs(dx) < LIMIAR) return
+        arrasto.moveu = true
+        arrastando.value = true
+        trilhoRef.value.setPointerCapture?.(e.pointerId)
+      }
+      trilhoRef.value.scrollLeft = arrasto.scroll - dx
+    },
+    pointerup(e) {
+      if (!arrasto) return
+      const moveu = arrasto.moveu
+      arrasto = null
+      if (!moveu) return
+      trilhoRef.value?.releasePointerCapture?.(e.pointerId)
+      arrastando.value = false
+      ignorarClique = true
+      setTimeout(() => { ignorarClique = false }, 0)
+    },
+    pointercancel(e) { eventos.pointerup(e) },
+    dragstart(e) { e.preventDefault() }, // imagens não saem "voando" ao arrastar
+  }
+
+  // fase de captura: o clique de depois do arrasto não chega aos itens
+  useEventListener(trilhoRef, 'click', (e) => {
+    if (ignorarClique) { e.preventDefault(); e.stopPropagation() }
+  }, { capture: true })
+  useEventListener(trilhoRef, 'scroll', atualizar, { passive: true })
+  useResizeObserver(trilhoRef, atualizar)
+  onMounted(atualizar)
+
+  return { podeVoltar, podeAvancar, arrastando, rolar, atualizar, eventos }
+}
