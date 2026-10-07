@@ -5,7 +5,7 @@
  * Rode depois de importações grandes para os nomes novos aparecerem na busca.
  */
 import { ref } from 'vue'
-import { gerarIndiceBuscaDubladoresFirebase, gerarIndicePessoasLocaisFirebase, gerarIndicesEstudiosFirebase } from '@/services/firebase'
+import { gerarIndicesDeLeituraFirebase } from '@/services/firebase'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { useUiStore } from '@/stores/ui'
 
@@ -15,20 +15,21 @@ const gerando = ref(false)
 const total = ref(null)
 const estudios = ref(null) // { gravados, semIndice }
 const locais = ref(null)   // pessoas sem TMDB no índice da Busca
+const leituras = ref(null) // quanto custou a última atualização
 
 async function gerar() {
   if (gerando.value) return
   gerando.value = true
   try {
-    // lista completa (coleção inteira, só aqui no admin) → índice da busca e da tela /dubladores
-    const lista = await dubladores.listarCompleto()
-    total.value = await gerarIndiceBuscaDubladoresFirebase(lista)
-    // um documento por estúdio → página do estúdio lê 1 documento
-    estudios.value = await gerarIndicesEstudiosFirebase()
-    // pessoas sem TMDB (ids "mw-…") → a Busca lê 1 documento, sem varrer coleções
-    locais.value = await gerarIndicePessoasLocaisFirebase()
+    // uma leitura de dubladores/ e de pessoas/ gera os três índices (busca, estúdios, pessoas locais)
+    const r = await gerarIndicesDeLeituraFirebase()
+    if (!r) throw new Error('Firebase indisponível')
+    total.value = r.dubladores
+    estudios.value = r.estudios
+    locais.value = r.locais
+    leituras.value = r.leituras
     await dubladores.carregar(true)
-    ui.avisar(`Índices atualizados: ${total.value} dubladores, ${estudios.value.gravados} estúdios e ${locais.value} pessoas locais ✓`)
+    ui.avisar(`Índices atualizados: ${r.dubladores} dubladores, ${r.estudios.gravados} estúdios e ${r.locais} pessoas locais ✓`)
   } catch (e) {
     ui.avisar(`Não foi possível atualizar (${e?.message || e})`)
   } finally {
@@ -46,6 +47,7 @@ async function gerar() {
     </p>
     <p v-if="total !== null" class="texto">{{ total }} dubladores no índice.</p>
     <p v-if="locais !== null" class="texto">{{ locais }} pessoas sem TMDB no índice da Busca.</p>
+    <p v-if="leituras !== null" class="texto">Esta atualização usou {{ leituras.toLocaleString('pt-BR') }} leituras (cota grátis: 50 mil/dia).</p>
     <p v-if="estudios" class="texto">
       {{ estudios.gravados }} estúdios com índice.
       <template v-if="estudios.semIndice.length">

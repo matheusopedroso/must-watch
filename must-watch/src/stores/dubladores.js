@@ -58,8 +58,5 @@ export const useDubladoresStore = defineStore('dubladores', () => {
       : resto
   }
 
-  // lista completa (coleção inteira) — só para o admin gerar os índices
-  const listarCompleto = () => listarDubladoresFirebase()
-
-  return { listarCompleto, itens, ordenados, carregar, excluir, atualizar, trocarPorPessoaDoApp }
+  return { itens, ordenados, carregar, excluir, atualizar, trocarPorPessoaDoApp }
 })

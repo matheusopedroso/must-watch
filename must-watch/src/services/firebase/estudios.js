@@ -170,14 +170,15 @@ function criarAcumulador(nome) {
  * (quem dublou quem); se ainda assim não couber, fica sem índice e a página monta ao vivo.
  * Devolve { gravados, semIndice: [nomes] }.
  */
-export async function gerarIndicesEstudiosFirebase() {
+// docsDubladores: documentos de dubladores/ já lidos por quem chama (evita reler a coleção)
+export async function gerarIndicesEstudiosFirebase(docsDubladores = null) {
   if (!firebaseConfigurado) return { gravados: 0, semIndice: [] }
   const contexto = await obterContextoFirestore()
   if (!contexto) return { gravados: 0, semIndice: [] }
   const { collection, getDocs, doc, writeBatch } = contexto.firestore
   const porEstudio = new Map() // slug -> acumulador
-  const indice = await getDocs(collection(contexto.db, 'dubladores'))
-  for (const item of indice.docs) {
+  const docs = docsDubladores || (await getDocs(collection(contexto.db, 'dubladores'))).docs
+  for (const item of docs) {
     const dados = item.data() || {}
     const entradas = dados.obras && typeof dados.obras === 'object' ? Object.values(dados.obras) : []
     for (const obra of entradas) {

@@ -61,12 +61,15 @@ export function tirarDoIndiceLocais(ids = []) {
   for (const id of ids) delete indiceLocais.pessoas[id]
 }
 
-async function montarIndiceLocais(contexto) {
+// lidos: { pessoas: [docs], dubladores: [docs] } já lidos por quem chama (evita reler as coleções)
+async function montarIndiceLocais(contexto, lidos = null) {
   const { collection, getDocs, setDoc } = contexto.firestore
-  const [pessoasSnap, dubladoresSnap] = await Promise.all([
-    getDocs(collection(contexto.db, 'pessoas')),
-    getDocs(collection(contexto.db, 'dubladores')),
-  ])
+  const [pessoasSnap, dubladoresSnap] = lidos
+    ? [lidos.pessoas, lidos.dubladores]
+    : await Promise.all([
+      getDocs(collection(contexto.db, 'pessoas')).then((s) => s.docs),
+      getDocs(collection(contexto.db, 'dubladores')).then((s) => s.docs),
+    ])
   const pessoas = {}
   const adicionar = (docSnap) => {
     if (!docSnap.id.startsWith('mw-')) return
@@ -89,11 +92,11 @@ async function montarIndiceLocais(contexto) {
 }
 
 /* Admin → "Atualizar índices": monta o índice de pessoas locais (devolve quantas) */
-export async function gerarIndicePessoasLocaisFirebase() {
+export async function gerarIndicePessoasLocaisFirebase(lidos = null) {
   if (!firebaseConfigurado) return 0
   const contexto = await obterContextoFirestore()
   if (!contexto) return 0
-  const pessoas = await montarIndiceLocais(contexto)
+  const pessoas = await montarIndiceLocais(contexto, lidos)
   indiceLocais = { em: Date.now(), pessoas }
   return Object.keys(pessoas).length
 }
@@ -192,8 +195,13 @@ export async function listarDubladoresFirebase() {
   if (!contexto) return []
   const { collection, getDocs } = contexto.firestore
   const snap = await getDocs(collection(contexto.db, 'dubladores'))
+  return listaDeDubladores(snap.docs)
+}
+
+/* lista resumida dos dubladores a partir dos documentos já lidos de dubladores/ */
+export function listaDeDubladores(docs = []) {
   const lista = []
-  snap.forEach((d) => {
+  docs.forEach((d) => {
     const dados = d.data() || {}
     const nome = String(dados.nome || '').trim()
     if (!nome) return
