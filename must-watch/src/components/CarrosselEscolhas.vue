@@ -1,7 +1,7 @@
 <script setup>
 /*
  * Escolhas da Home em carrossel de destaque (estilo Disney+): um cartão grande no
- * centro, com as pontas dos vizinhos aparecendo; arrastar (ou as bolinhas) troca.
+ * centro, com as pontas dos vizinhos aparecendo; arrastar (dedo ou mouse) ou as bolinhas trocam.
  * Pôster limpo (sem o nome) com título, classificação, ano e tipo embaixo; sem pôster limpo,
  * fica o pôster normal (que já traz o nome) e só o selo "Novidade".
  */
@@ -94,7 +94,7 @@ function irPara(i, suave = true) {
 
 // mantém o centro na cópia do meio (salto sem animação = mesma imagem na tela)
 async function normalizar() {
-  if (n.value < 2) return
+  if (n.value < 2 || arrasto?.moveu) return // arrastando: o salto tiraria o trilho do mouse
   const p = posicao.value
   if (!loopou.value) {
     if (p < n.value) return
@@ -201,6 +201,61 @@ watch(() => props.midias.map((m) => m.chave).join(), (atual, anterior) => {
 setTimeout(() => { if (props.midias.length && !artesProntas.value) { travarExibidos(); artesProntas.value = true; ui.inicioPronto = true } }, ESPERA_MAX * 3)
 
 
+/*
+ * Arrastar com o mouse (no celular o dedo já rola o trilho nativamente).
+ * Durante o arrasto o "snap" fica desligado e o trilho segue o mouse; ao soltar, vai para
+ * o cartão seguinte/anterior (ou para o mais próximo, se arrastou vários). O clique que
+ * vem depois de um arrasto é ignorado, para não abrir o título sem querer.
+ */
+const LIMIAR_ARRASTO = 6   // px até contar como arrasto (abaixo disso é clique)
+const LIMIAR_TROCA = 40    // px para passar ao próximo cartão
+const arrastando = ref(false)
+let arrasto = null // { x, scroll, inicio, moveu }
+function aoPressionar(e) {
+  if (e.pointerType !== 'mouse' || e.button !== 0 || !trilho.value) return
+  arrasto = { x: e.clientX, scroll: trilho.value.scrollLeft, inicio: posicao.value, moveu: false }
+}
+function aoMover(e) {
+  if (!arrasto || !trilho.value) return
+  const dx = e.clientX - arrasto.x
+  if (!arrasto.moveu) {
+    if (Math.abs(dx) < LIMIAR_ARRASTO) return
+    arrasto.moveu = true
+    arrastando.value = true
+    pausar('arrasto')
+    trilho.value.setPointerCapture?.(e.pointerId)
+  }
+  // antes de dar a volta, não passa do 1º título para a esquerda
+  const minimo = loopou.value ? 0 : (cartoes()[0]?.offsetLeft ?? 0) - (trilho.value.clientWidth - (cartoes()[0]?.offsetWidth ?? 0)) / 2
+  trilho.value.scrollLeft = Math.max(minimo, arrasto.scroll - dx)
+}
+function aoSoltar(e) {
+  if (!arrasto) return
+  const { x, inicio, moveu } = arrasto
+  arrasto = null
+  if (!moveu) return
+  trilho.value?.releasePointerCapture?.(e.pointerId)
+  medir()
+  const dx = e.clientX - x
+  let alvo = posicao.value
+  if (dx <= -LIMIAR_TROCA) alvo = Math.max(alvo, inicio + 1)
+  else if (dx >= LIMIAR_TROCA) alvo = Math.min(alvo, inicio - 1)
+  else alvo = inicio
+  if (!loopou.value) alvo = Math.max(0, alvo)
+  alvo = Math.min(alvo, cartoes().length - 1)
+  arrastando.value = false
+  irPara(alvo)
+  retomar('arrasto')
+  ignorarClique = true
+  setTimeout(() => { ignorarClique = false }, 0)
+}
+let ignorarClique = false
+function aoClicarCartao(e, k, m) {
+  if (ignorarClique) return
+  if (k === posicao.value) ui.abrirDetalhes(m)
+  else irPara(k)
+}
+
 const anterior = () => { if (loopou.value || posicao.value > 0) irPara(posicao.value - 1) }
 const proximo = () => irPara(posicao.value + 1)
 const irParaTitulo = (i) => irPara(inicioMeio.value + i) // bolinhas e "Decide por mim"
@@ -278,7 +333,17 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
     @focusout="retomar('foco')"
     @touchstart.passive="aoTocar"
   >
-    <div ref="trilho" class="trilho" @scroll.passive="aoRolar">
+    <div
+      ref="trilho"
+      class="trilho"
+      :class="{ arrastando }"
+      @scroll.passive="aoRolar"
+      @pointerdown="aoPressionar"
+      @pointermove="aoMover"
+      @pointerup="aoSoltar"
+      @pointercancel="aoSoltar"
+      @dragstart.prevent
+    >
       <template v-if="carregando || !artesProntas">
         <div v-for="n in 3" :key="n" class="cartao esqueleto" aria-hidden="true"></div>
       </template>
@@ -309,7 +374,7 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
         tabindex="0"
         :aria-label="`${m.titulo}${detalhe(m) ? `, ${detalhe(m)}` : ''}`"
 
-        @click="k === posicao ? ui.abrirDetalhes(m) : irPara(k)"
+        @click="aoClicarCartao($event, k, m)"
         @keydown.enter.prevent="ui.abrirDetalhes(m)"
       >
         <img v-if="m.poster" class="poster" :src="imagem(posterDe(m), 'g')" :srcset="srcsetPoster(posterDe(m))" sizes="(max-width: 560px) 72vw, 320px" :alt="`Pôster de ${m.titulo}`" :loading="k < 2 ? 'eager' : 'lazy'" />
@@ -360,6 +425,10 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
   padding: 8px calc((100% - var(--largura)) / 2) 16px;
 }
 .trilho::-webkit-scrollbar { display: none; }
+/* arrastando com o mouse: o trilho segue o ponteiro (sem snap) e nada é selecionado */
+@media (hover: hover) and (pointer: fine) { .trilho { cursor: grab; } }
+.trilho.arrastando { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.trilho.arrastando .cartao { cursor: grabbing; transition: opacity 0.3s ease, box-shadow 0.3s ease; }
 .cartao {
   position: relative; flex: 0 0 var(--largura); aspect-ratio: 2 / 3; /* proporção do pôster: nada é cortado */ overflow: hidden; scroll-snap-align: center;
   border-radius: 22px; border: 1px solid rgba(244, 237, 224, 0.12); background: var(--ink-2); cursor: pointer;
