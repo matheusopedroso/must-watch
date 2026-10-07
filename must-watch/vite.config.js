@@ -21,13 +21,12 @@ export default defineConfig(({ command }) => {
         // especialmente /__/auth/handler usado pelo login Google por redirect.
         navigateFallbackDenylist: [/^\/__\//],
         /*
-         * Cache no aparelho (o que já foi visto abre sem baixar de novo e funciona offline):
-         *  - imagens do TMDB: CacheFirst — pôster/foto num endereço nunca muda de conteúdo;
-         *  - consultas ao TMDB: NetworkFirst — online sempre busca o dado novo (o app já
-         *    tem o próprio cache com validade); sem internet ou rede muito lenta (4 s),
-         *    usa a última resposta guardada e a tela abre com o que havia;
+         * Cache no aparelho: o que já foi visto abre sem baixar de novo e funciona offline.
+         *  - imagens do TMDB: CacheFirst, só respostas 200. As "opacas" (status 0, de <img>
+         *    comuns) o Chrome conta como ~7 MB cada na cota: centenas delas estouravam a cota
+         *    e o Cache.put falhava ("network error"). Essas seguem no cache HTTP do navegador.
+         *  - consultas ao TMDB: NetworkFirst (dado novo online; sem rede em 4 s, usa o guardado);
          *  - fontes do Google: CacheFirst.
-         * Limites de quantidade e idade para não ocupar o armazenamento do celular.
          */
         runtimeCaching: [
           {
@@ -35,8 +34,8 @@ export default defineConfig(({ command }) => {
             handler: 'CacheFirst',
             options: {
               cacheName: 'tmdb-imagens',
-              expiration: { maxEntries: 600, maxAgeSeconds: 30 * 24 * 60 * 60, purgeOnQuotaError: true },
-              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 300, maxAgeSeconds: 30 * 24 * 60 * 60, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [200] },
             },
           },
           {
@@ -54,7 +53,7 @@ export default defineConfig(({ command }) => {
             handler: 'CacheFirst',
             options: {
               cacheName: 'fontes',
-              expiration: { maxEntries: 30, maxAgeSeconds: 365 * 24 * 60 * 60 },
+              expiration: { maxEntries: 30, maxAgeSeconds: 365 * 24 * 60 * 60, purgeOnQuotaError: true },
               cacheableResponse: { statuses: [0, 200] },
             },
           },
