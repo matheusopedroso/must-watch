@@ -70,7 +70,7 @@ const alerta = computed(() => linhas.value.some((l) => nivel(l.bytes) !== 'ok'))
         </li>
       </ul>
       <p class="texto">
-        {{ saude.totais?.vinculos?.toLocaleString('pt-BR') }} vínculos · {{ saude.totais?.dubladores?.toLocaleString('pt-BR') }} dubladores ·
+        {{ saude.totais?.vinculos?.toLocaleString('pt-BR') }} vínculos com estúdio · {{ saude.totais?.dubladores?.toLocaleString('pt-BR') }} dubladores ·
         {{ saude.totais?.estudios }} estúdios. Atualizado em {{ atualizado }}.
         <strong v-if="alerta" class="atencao">Algum documento passou de 70%: vale planejar a divisão.</strong>
       </p>
