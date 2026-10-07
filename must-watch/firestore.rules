@@ -127,6 +127,12 @@ service cloud.firestore {
 
     // Índices leves (ex.: indices/pessoasLocais para a busca de pessoas sem TMDB).
     // Leitura pública; só administradores gravam.
+    // Vínculos dublador × ator × obra: espelho mantido só pela Cloud Function espelharVinculos
+    match /vinculos/{vinculoId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Índice da página de cada estúdio (obras e dubladores), gerado pelo admin
     match /estudiosObras/{estudioId} {
       allow read: if true;

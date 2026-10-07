@@ -13,6 +13,48 @@
           "order": "DESCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "vinculos",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "estudios",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "ano",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "vinculos",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "dubladorId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ano",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "vinculos",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "obraChave",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "dubladorNome",
+          "order": "ASCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": [
