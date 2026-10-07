@@ -121,8 +121,6 @@ export {
   carregarIndiceBuscaDubladoresFirebase,
 } from './firebase/pessoas.js'
 
-export { gerarIndicesEstudiosFirebase } from './firebase/estudios.js'
-
 export { gerarIndicePessoasLocaisFirebase } from './firebase/pessoas.js'
 
 export { gerarIndicesDeLeituraFirebase } from './firebase/indices.js'

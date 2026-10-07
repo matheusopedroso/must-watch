@@ -1,5 +1,5 @@
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
-import { idLocalDe } from '@/utils/pessoaLocal'
+import { lerResumoEstudio } from '@/utils/resumoEstudio'
 
 /*
  * Firebase — estúdios de dublagem (estudios/{slug}).
@@ -92,127 +92,12 @@ export async function carregarEstudiosFirebase() {
 
 
 
-/* nomes de estúdio de uma entrada do índice de dubladores (principal + por temporada) */
-const nomesEstudioDaObra = (obra) => [obra?.estudio, ...(Array.isArray(obra?.estudios) ? obra.estudios : [])]
-  .map(limparNomeEstudio).filter(Boolean)
-
 /*
- * Acumulador da página de um estúdio: junta obras e dubladores a partir das entradas
- * do índice reverso (dubladores/{id}.obras). Usado ao vivo e na geração dos índices.
- */
-function criarAcumulador(nome) {
-  const obras = new Map()
-  const dubladores = new Map() // id do índice -> { id|local, nome, foto, obras: Set, papeis }
-  // papel: { atorNome, personagem } — quem ele dublou naquele título
-  const noDublador = (idIndice, nomeDublador, chave, { foto = null, papel = null } = {}) => {
-    if (!idIndice || !nomeDublador || !chave) return
-    let d = dubladores.get(idIndice)
-    if (!d) {
-      const numero = Number(idIndice)
-      d = Number.isInteger(numero) && numero > 0 ? { id: numero } : { local: String(idIndice) }
-      d.nome = String(nomeDublador)
-      d.foto = null
-      d.obras = new Set()
-      d.papeis = {}
-      dubladores.set(idIndice, d)
-    }
-    if (!d.foto && foto) d.foto = String(foto)
-    d.obras.add(chave)
-    if (papel?.atorNome || papel?.personagem) {
-      const lista = d.papeis[chave] || (d.papeis[chave] = [])
-      if (!lista.some((p) => p.atorNome === papel.atorNome && p.personagem === papel.personagem)) {
-        lista.push({ atorNome: papel.atorNome || null, personagem: papel.personagem || null })
-      }
-    }
-  }
-  // devolve true se a entrada valeu (obra com tipo, id e chave)
-  function adicionar(idIndice, nomeDublador, obra) {
-    const chave = String(obra?.chave || '')
-    const tipo = obra?.tipo === 'serie' ? 'serie' : obra?.tipo === 'filme' ? 'filme' : null
-    const id = Number.isInteger(Number(obra?.id)) && Number(obra.id) > 0 ? Number(obra.id) : null
-    if (!chave || !tipo || !id) return false
-    noDublador(idIndice, nomeDublador, chave, { foto: obra.dubladorFoto, papel: { atorNome: obra.atorNome, personagem: obra.personagem } })
-    const atual = obras.get(chave)
-    if (!atual) {
-      obras.set(chave, {
-        chave, tipo, id,
-        titulo: String(obra.titulo || '').trim() || null,
-        poster: obra.poster || null,
-        ano: obra.ano ? String(obra.ano) : null,
-        totalDubladores: 1,
-      })
-    } else {
-      if (!atual.titulo && obra.titulo) atual.titulo = String(obra.titulo).trim()
-      if (!atual.poster && obra.poster) atual.poster = obra.poster
-      if (!atual.ano && obra.ano) atual.ano = String(obra.ano)
-      atual.totalDubladores++
-    }
-    return true
-  }
-  function finalizar() {
-    const lista = [...obras.values()]
-      .filter((o) => o.titulo)
-      .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')) || a.titulo.localeCompare(b.titulo, 'pt-BR'))
-    const titulosValidos = new Set(lista.map((o) => o.chave))
-    const listaDubladores = [...dubladores.values()]
-      .map((d) => ({ ...d, obras: [...d.obras].filter((c) => titulosValidos.has(c)) }))
-      .filter((d) => d.obras.length)
-      .sort((a, b) => b.obras.length - a.obras.length || a.nome.localeCompare(b.nome, 'pt-BR'))
-    return { nome, obras: lista, dubladores: listaDubladores }
-  }
-  return { nome, obras, dubladores, noDublador, adicionar, finalizar }
-}
-
-/*
- * Índices das páginas de estúdio (admin): lê o índice de dubladores UMA vez e grava um
- * documento por estúdio em estudiosObras/{slug}. A página do estúdio passa a ler 1
- * documento. Estúdio grande demais para 1 documento (limite de 1 MB) perde os "papéis"
- * (quem dublou quem); se ainda assim não couber, fica sem índice e a página monta ao vivo.
- * Devolve { gravados, semIndice: [nomes] }.
- */
-// docsDubladores: documentos de dubladores/ já lidos por quem chama (evita reler a coleção)
-export async function gerarIndicesEstudiosFirebase(docsDubladores = null) {
-  if (!firebaseConfigurado) return { gravados: 0, semIndice: [] }
-  const contexto = await obterContextoFirestore()
-  if (!contexto) return { gravados: 0, semIndice: [] }
-  const { collection, getDocs, doc, writeBatch } = contexto.firestore
-  const porEstudio = new Map() // slug -> acumulador
-  const docs = docsDubladores || (await getDocs(collection(contexto.db, 'dubladores'))).docs
-  for (const item of docs) {
-    const dados = item.data() || {}
-    const entradas = dados.obras && typeof dados.obras === 'object' ? Object.values(dados.obras) : []
-    for (const obra of entradas) {
-      for (const nome of new Set(nomesEstudioDaObra(obra))) {
-        const slug = slugEstudio(nome)
-        if (!slug) continue
-        if (!porEstudio.has(slug)) porEstudio.set(slug, criarAcumulador(nome))
-        porEstudio.get(slug).adicionar(item.id, dados.nome, obra)
-      }
-    }
-  }
-  const LIMITE = 900_000 // caracteres (folga sob o 1 MB do Firestore)
-  const semIndice = []
-  const gravacoes = []
-  for (const [slug, acc] of porEstudio) {
-    let dadosDoc = { ...acc.finalizar(), atualizadoEm: Date.now() }
-    if (JSON.stringify(dadosDoc).length > LIMITE) {
-      dadosDoc = { ...dadosDoc, dubladores: dadosDoc.dubladores.map(({ papeis, ...resto }) => resto) }
-    }
-    if (JSON.stringify(dadosDoc).length > LIMITE) { semIndice.push(acc.nome); continue }
-    gravacoes.push([doc(contexto.db, 'estudiosObras', slug), dadosDoc])
-  }
-  // lotes pequenos: cada documento pode ser grande
-  for (let i = 0; i < gravacoes.length; i += 20) {
-    const batch = writeBatch(contexto.db)
-    for (const [ref, dados] of gravacoes.slice(i, i + 20)) batch.set(ref, dados)
-    await batch.commit()
-  }
-  return { gravados: gravacoes.length, semIndice }
-}
-
-/*
- * Página do estúdio, numa leitura só do índice de dubladores:
- *   { nome, estudo (cadastro), obras: [...], dubladores: [{ id|local, nome, obras: [chave] }], desativado }
+ * Página do estúdio: cadastro (estudios/{slug}) + partes do resumo (estudiosObras/{slug}/partes),
+ * 1 + N leituras (N = 1 na maioria; estúdios grandes são divididos para caber no limite de 1 MB).
+ * O resumo é mantido pelo servidor a cada gravação de dublador (functions/vinculos.js);
+ * sem resumo, o estúdio ainda não tem nenhum título.
+ *   { nome, estudo (cadastro), obras: [...], dubladores: [{ id|local, nome, obras: [chave], papeis }], desativado }
  */
 export async function carregarObrasDoEstudioFirebase(estudio) {
   const vazio = () => ({ nome: limparNomeEstudio(estudio), estudo: null, obras: [], dubladores: [], desativado: false })
@@ -221,104 +106,30 @@ export async function carregarObrasDoEstudioFirebase(estudio) {
   const contexto = await obterContextoFirestore()
   if (!contexto) return vazio()
 
-  const { collection, getDocs, doc, getDoc } = contexto.firestore
+  const { doc, getDoc, collection, getDocs } = contexto.firestore
   const nomeBase = limparNomeEstudio(estudio)
   const alvo = slugEstudio(nomeBase || estudio)
   if (!alvo) return { ...vazio(), nome: null }
 
-  let cadastro = null
-  try {
-    const studioSnap = await getDoc(doc(contexto.db, 'estudios', alvo))
-    if (studioSnap.exists()) cadastro = studioSnap.data() || null
-  } catch {
-    // a leitura do cadastro é apenas complementar; os trabalhos continuam sendo buscados
-  }
+  const lerResumo = (slug) => getDocs(collection(contexto.db, 'estudiosObras', slug, 'partes'))
+    .then((snap) => lerResumoEstudio(snap.docs.map((d) => d.data())))
+  const [cadastro, resumoDoLink] = await Promise.all([
+    // o cadastro é complementar: sem ele a página continua
+    getDoc(doc(contexto.db, 'estudios', alvo)).then((snap) => (snap.exists() ? snap.data() || null : null)).catch(() => null),
+    lerResumo(alvo),
+  ])
 
+  // cadastro com nome de outro slug (link antigo): o resumo é o do nome atual
   const nomeAlvo = limparNomeEstudio(cadastro?.nome) || nomeBase || estudio
-  const alvoFinal = slugEstudio(nomeAlvo)
-  // 1) índice pronto do estúdio (gerado no admin): 1 leitura em vez da coleção inteira
-  try {
-    const pronto = await getDoc(doc(contexto.db, 'estudiosObras', alvoFinal))
-    if (pronto.exists()) {
-      const dados = pronto.data() || {}
-      const nome = limparNomeEstudio(dados.nome) || nomeAlvo || null
-      return {
-        nome,
-        estudo: lerCadastroEstudio(alvoFinal, { ...(cadastro || {}), nome: cadastro?.nome || nome }),
-        obras: Array.isArray(dados.obras) ? dados.obras : [],
-        dubladores: Array.isArray(dados.dubladores) ? dados.dubladores : [],
-        desativado: cadastro?.desativado === true,
-      }
-    }
-  } catch {
-    // sem índice (ou sem permissão): monta ao vivo abaixo
-  }
+  const alvoFinal = slugEstudio(nomeAlvo) || alvo
+  const resumo = alvoFinal === alvo ? resumoDoLink : (await lerResumo(alvoFinal)) || resumoDoLink
 
-  // 2) reserva: monta ao vivo a partir do índice reverso de dubladores (coleção inteira)
-  const acc = criarAcumulador(nomeAlvo)
-  const obras = acc.obras
-  const dubladores = acc.dubladores
-  let nomeEncontrado = nomeAlvo
-  const noDublador = acc.noDublador
-
-  const indice = await getDocs(collection(contexto.db, 'dubladores'))
-  for (const item of indice.docs) {
-    const dados = item.data() || {}
-    const entradas = dados.obras && typeof dados.obras === 'object' ? Object.values(dados.obras) : []
-    for (const obra of entradas) {
-      const nome = nomesEstudioDaObra(obra).find((n) => slugEstudio(n) === alvoFinal)
-      if (!nome) continue
-      if (acc.adicionar(item.id, dados.nome, obra)) nomeEncontrado = nome
-    }
-  }
-
-  // Compatibilidade com registros antigos que ainda não possuem índice reverso.
-  // Só entra quando a chave ainda não foi encontrada acima.
-  if (!obras.size) {
-    const snapshot = await getDocs(collection(contexto.db, 'dublagens'))
-    for (const item of snapshot.docs) {
-      const dados = item.data() || {}
-      const atores = dados.atores && typeof dados.atores === 'object' ? dados.atores : {}
-      let pertence = false
-      let totalDubladores = 0
-      for (const valor of Object.values(atores)) {
-        const lista = Array.isArray(valor?.lista) ? valor.lista : []
-        for (const d of lista) {
-          const nome = [d?.estudio, ...(d?.estudios || []).map((e) => e?.nome)]
-            .map(limparNomeEstudio).find((n) => n && slugEstudio(n) === alvoFinal)
-          if (nome) {
-            pertence = true
-            totalDubladores++
-            nomeEncontrado = nome
-            noDublador(d.id || d.local || idLocalDe(d.nome), d.nome, String(dados.chave || item.id || ''), { foto: d.foto })
-          }
-        }
-      }
-      if (!pertence) continue
-      const chave = String(dados.chave || item.id || '')
-      const tipo = dados.tipo === 'serie' ? 'serie' : dados.tipo === 'filme' ? 'filme' : null
-      const id = Number.isInteger(Number(dados.id)) && Number(dados.id) > 0 ? Number(dados.id) : null
-      if (!chave || !tipo || !id) continue
-      obras.set(chave, {
-        chave,
-        tipo,
-        id,
-        titulo: String(dados.titulo || '').trim() || null,
-        poster: dados.poster || null,
-        ano: dados.ano ? String(dados.ano) : null,
-        totalDubladores,
-      })
-    }
-  }
-
-  const { obras: lista, dubladores: listaDubladores } = acc.finalizar()
-
-  const nome = limparNomeEstudio(nomeEncontrado) || nomeAlvo || null
+  const nome = limparNomeEstudio(cadastro?.nome) || limparNomeEstudio(resumo?.nome) || nomeAlvo || null
   return {
     nome,
     estudo: lerCadastroEstudio(alvoFinal, { ...(cadastro || {}), nome: cadastro?.nome || nome }),
-    obras: lista,
-    dubladores: listaDubladores,
+    obras: resumo?.obras || [],
+    dubladores: resumo?.dubladores || [],
     desativado: cadastro?.desativado === true,
   }
 }
@@ -407,10 +218,12 @@ export async function salvarDadosEstudioFirebase(idAtual, dados) {
 /*
  * Troca o estúdio "alvo" (slug) por "nomeNovo" dentro das dublagens: listas em
  * dublagens/{obra} e índice reverso dubladores/{id}. Com `chaves`, só nessas obras.
+ * Lê só o que pertence ao estúdio (vinculos → dubladores e obras envolvidos); o servidor
+ * atualiza os vínculos e os resumos dos dois estúdios em seguida.
  * Devolve as chaves das obras alteradas.
  */
 async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null) {
-  const { collection, getDocs, doc, writeBatch } = contexto.firestore
+  const { collection, getDocs, query, where, documentId, doc, writeBatch } = contexto.firestore
   const permitida = (chave) => !chaves || chaves.has(String(chave))
   const ehAlvo = (nome) => Boolean(nome) && slugEstudio(limparNomeEstudio(nome)) === alvo
   const atualizacoes = new Map()
@@ -422,9 +235,28 @@ async function trocarEstudioNasDublagens(contexto, alvo, nomeNovo, chaves = null
     else atual[1] = { ...atual[1], ...dados }
   }
 
+  // só os documentos que têm o estúdio: a coleção vinculos diz quais (em vez de ler as duas coleções inteiras)
+  const vinculos = await getDocs(query(collection(contexto.db, 'vinculos'), where('estudios', 'array-contains', alvo)))
+  const idsDubladores = new Set()
+  const chavesObras = new Set()
+  for (const v of vinculos.docs) {
+    const dados = v.data() || {}
+    if (!dados.obraChave || !dados.dubladorId || !permitida(dados.obraChave)) continue
+    idsDubladores.add(String(dados.dubladorId))
+    chavesObras.add(String(dados.obraChave))
+  }
+  const lerPorIds = async (colecao, ids) => {
+    const lista = [...ids]
+    const docs = []
+    for (let i = 0; i < lista.length; i += 30) {
+      const snap = await getDocs(query(collection(contexto.db, colecao), where(documentId(), 'in', lista.slice(i, i + 30))))
+      docs.push(...snap.docs)
+    }
+    return { docs }
+  }
   const [dubladores, dublagens] = await Promise.all([
-    getDocs(collection(contexto.db, 'dubladores')),
-    getDocs(collection(contexto.db, 'dublagens')),
+    lerPorIds('dubladores', idsDubladores),
+    lerPorIds('dublagens', chavesObras),
   ])
 
   for (const snap of dubladores.docs) {

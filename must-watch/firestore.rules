@@ -133,10 +133,17 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Índice da página de cada estúdio (obras e dubladores), gerado pelo admin
+    // Resumo da página de cada estúdio (obras e dubladores): mantido só pelo servidor
+    // (função espelharVinculos); o app apenas lê
     match /estudiosObras/{estudioId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if false;
+
+      // estúdio grande fica dividido em partes (limite de 1 MB por documento)
+      match /partes/{parteId} {
+        allow read: if true;
+        allow write: if false;
+      }
     }
 
     match /indices/{indiceId} {

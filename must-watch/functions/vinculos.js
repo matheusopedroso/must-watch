@@ -11,8 +11,10 @@
  *
  * É um ESPELHO de dubladores/{id}.obras, mantido pela função espelharVinculos a cada
  * gravação de um dublador (qualquer caminho: importação, edição, transferência, exclusão,
- * scripts). O app nunca grava aqui. Consultas: página do estúdio
- * (where estudios array-contains slug, orderBy ano) e do dublador (where dubladorId).
+ * scripts). O app nunca grava aqui. A mesma função mantém o resumo de cada estúdio
+ * (estudiosObras/{slug}/partes, ver mudancasDosEstudios), que a página do estúdio lê.
+ * Consultas diretas: where('estudios', 'array-contains', slug) para achar o que
+ * pertence a um estúdio (renomear/transferir) e where('dubladorId', '==', id).
  *
  * As funções puras ficam exportadas para o script de migração e os testes.
  */
@@ -90,54 +92,253 @@ function vinculosDoDublador(dubladorId, dublador) {
 }
 
 /*
- * O que mudou entre duas versões do documento do dublador:
- *   { gravar: [{ id, dados }], apagar: [id] }
- * Grava só entradas novas ou alteradas; se o nome/foto do dublador mudou, regrava todas.
- * Apaga as entradas que saíram (ou o dublador inteiro).
+ * Entradas que mudaram entre duas versões do documento do dublador:
+ *   [{ id, velho, novo, existia }]  (velho/novo = documento do vínculo ou null)
+ * Se o nome/foto do dublador mudou, todas contam como alteradas (vão em cada vínculo).
  */
-function mudancasDeVinculos(dubladorId, antes, depois) {
+function alteracoes(dubladorId, antes, depois) {
   const obrasAntes = antes?.obras && typeof antes.obras === 'object' ? antes.obras : {}
   const obrasDepois = depois?.obras && typeof depois.obras === 'object' ? depois.obras : {}
-  // nome e foto do dublador vão em cada vínculo: se mudaram, regrava todos
   const perfilMudou = String(antes?.nome || '') !== String(depois?.nome || '')
     || String(antes?.foto || '') !== String(depois?.foto || '')
-  const gravar = []
-  for (const [chaveIndice, entrada] of Object.entries(obrasDepois)) {
-    const igual = !perfilMudou &&JSON.stringify(obrasAntes[chaveIndice] ?? null) === JSON.stringify(entrada)
-    if (igual) continue
-    const dados = vinculoDe(dubladorId, depois, chaveIndice, entrada)
-    if (dados) gravar.push({ id: idVinculo(chaveIndice, dubladorId), dados })
+  const lista = []
+  for (const chaveIndice of new Set([...Object.keys(obrasAntes), ...Object.keys(obrasDepois)])) {
+    const a = obrasAntes[chaveIndice]
+    const d = obrasDepois[chaveIndice]
+    if (!perfilMudou && JSON.stringify(a ?? null) === JSON.stringify(d ?? null)) continue
+    lista.push({
+      id: idVinculo(chaveIndice, dubladorId),
+      velho: a === undefined ? null : vinculoDe(dubladorId, antes, chaveIndice, a),
+      novo: d === undefined ? null : vinculoDe(dubladorId, depois, chaveIndice, d),
+      existia: a !== undefined,
+    })
   }
-  const apagar = Object.keys(obrasAntes)
-    .filter((chaveIndice) => !(chaveIndice in obrasDepois))
-    .map((chaveIndice) => idVinculo(chaveIndice, dubladorId))
-  return { gravar, apagar }
+  return lista
 }
 
-// grava/apaga em lote (BulkWriter: paraleliza e repete o que falhar)
-async function aplicarMudancas(db, { gravar = [], apagar = [] }) {
-  if (!gravar.length && !apagar.length) return { gravados: 0, apagados: 0 }
+/*
+ * Vínculos a gravar/apagar: { gravar: [{ id, dados }], apagar: [id] }
+ * Grava só entradas novas ou alteradas; apaga as que saíram (ou ficaram inválidas).
+ */
+function mudancasDeVinculos(dubladorId, antes, depois, lista = alteracoes(dubladorId, antes, depois)) {
+  return {
+    gravar: lista.filter((x) => x.novo).map((x) => ({ id: x.id, dados: x.novo })),
+    apagar: lista.filter((x) => !x.novo && x.existia).map((x) => x.id),
+  }
+}
+
+/*
+ * Resumo da página de cada estúdio, dividido em partes (estúdio grande passa de 1 MB):
+ *   estudiosObras/{slug}                → { versao: 2, nome, partes: N, atualizadoEm }
+ *   estudiosObras/{slug}/partes/{0..N-1} → { versao: 2, nome, atualizadoEm,
+ *     obras:      { [obraChave]: { tipo, id, titulo, poster, ano } },
+ *     dubladores: { [dubladorId]: { nome, foto } },
+ *     pares:      { [idVinculo]: { o: obraChave, d: dubladorId, p: personagem, a: atorNome } } }
+ * Cada obra cai sempre na mesma parte (hash da chave % N). O app lê a subcoleção
+ * inteira (N leituras; a maioria dos estúdios tem N = 1) e junta as partes.
+ * A função grava só o que mudou ("set com merge", sem ler as partes); a reconstrução
+ * semanal refaz tudo, compacta e recalcula N pelo tamanho.
+ * Campos curtos em `pares` porque é a parte que cresce (um por vínculo).
+ */
+const ALVO_BYTES = 400_000 // tamanho-alvo de cada parte (folga para crescer até a próxima reconstrução)
+
+function hashTexto(texto) {
+  let h = 0x811c9dc5 // FNV-1a 32 bits: estável entre execuções
+  for (let i = 0; i < texto.length; i++) h = Math.imul(h ^ texto.charCodeAt(i), 0x01000193) >>> 0
+  return h
+}
+const parteDe = (obraChave, partes) => (partes > 1 ? hashTexto(String(obraChave)) % partes : 0)
+
+function parDe(v) {
+  return {
+    o: v.obraChave,
+    d: v.dubladorId,
+    p: v.personagem ? String(v.personagem).slice(0, 120) : null,
+    a: v.atorNome ? String(v.atorNome).slice(0, 120) : null,
+  }
+}
+
+// estúdios tocados por uma lista de alterações
+const estudiosDe = (lista) => [...new Set(lista.flatMap((x) => [...(x.velho?.estudios || []), ...(x.novo?.estudios || [])]))]
+
+/*
+ * Gravações parciais das partes: Map "slug/parte" -> { slug, parte, nome, dados }
+ * partesDe(slug): quantas partes o estúdio tem hoje (lido do documento principal).
+ * APAGAR: o marcador de exclusão de campo (FieldValue.delete() no servidor).
+ */
+function mudancasDosEstudios(lista, APAGAR = null, agora = Date.now(), partesDe = () => 1) {
+  const porParte = new Map()
+  const daParte = (slug, obraChave) => {
+    const parte = parteDe(obraChave, partesDe(slug))
+    const chave = `${slug}/${parte}`
+    if (!porParte.has(chave)) porParte.set(chave, { slug, parte, nome: null, dados: { versao: 2, atualizadoEm: agora, obras: {}, dubladores: {}, pares: {} } })
+    return porParte.get(chave)
+  }
+  for (const { id, velho, novo } of lista) {
+    const atuais = new Set(novo?.estudios || [])
+    // saiu do estúdio (ou mudou de obra/parte): apaga o par onde ele estava
+    for (const slug of velho?.estudios || []) {
+      const mesmaParte = atuais.has(slug) && parteDe(velho.obraChave, partesDe(slug)) === parteDe(novo.obraChave, partesDe(slug))
+      if (!mesmaParte) daParte(slug, velho.obraChave).dados.pares[id] = APAGAR
+    }
+    if (!novo) continue
+    for (const slug of atuais) {
+      const r = daParte(slug, novo.obraChave)
+      r.nome = novo.estudiosNomes.find((n) => slugEstudio(n) === slug) || r.nome
+      r.dados.obras[novo.obraChave] = { tipo: novo.tipo, id: novo.obraId, titulo: novo.titulo, poster: novo.poster, ano: novo.ano }
+      r.dados.dubladores[novo.dubladorId] = { nome: novo.dubladorNome, foto: novo.dubladorFoto }
+      r.dados.pares[id] = parDe(novo)
+    }
+  }
+  // mapa vazio num "set com merge" substituiria o campo inteiro: não envia
+  for (const r of porParte.values()) {
+    for (const campo of ['obras', 'dubladores', 'pares']) if (!Object.keys(r.dados[campo]).length) delete r.dados[campo]
+    if (r.nome) r.dados.nome = r.nome
+  }
+  return porParte
+}
+
+// resumo completo de cada estúdio a partir de todos os dubladores: Map slug -> { nome, obras, dubladores, pares }
+function resumosCompletos(docsDubladores) {
+  const porSlug = new Map()
+  for (const { id, dados } of docsDubladores) {
+    for (const r of mudancasDosEstudios(alteracoes(id, null, dados)).values()) {
+      const atual = porSlug.get(r.slug) || { nome: null, obras: {}, dubladores: {}, pares: {} }
+      atual.nome = atual.nome || r.nome
+      Object.assign(atual.obras, r.dados.obras)
+      Object.assign(atual.dubladores, r.dados.dubladores)
+      Object.assign(atual.pares, r.dados.pares)
+      porSlug.set(r.slug, atual)
+    }
+  }
+  return porSlug
+}
+
+// divide um resumo completo em N partes pelo tamanho: { principal, partes: [dados], bytes }
+function dividirResumo(resumo, agora = Date.now(), alvo = ALVO_BYTES) {
+  const bytes = Buffer.byteLength(JSON.stringify(resumo))
+  const total = Math.max(1, Math.ceil(bytes / alvo))
+  const partes = Array.from({ length: total }, () => ({
+    versao: 2, nome: resumo.nome || null, atualizadoEm: agora, obras: {}, dubladores: {}, pares: {},
+  }))
+  for (const [id, par] of Object.entries(resumo.pares)) {
+    const parte = partes[parteDe(par.o, total)]
+    parte.pares[id] = par
+    if (resumo.obras[par.o]) parte.obras[par.o] = resumo.obras[par.o]
+    if (resumo.dubladores[par.d]) parte.dubladores[par.d] = resumo.dubladores[par.d]
+  }
+  return { principal: { versao: 2, nome: resumo.nome || null, partes: total, atualizadoEm: agora }, partes, bytes }
+}
+
+/*
+ * Reconstrói todos os resumos: lê dubladores/ (1 leitura por dublador) e os ids dos resumos
+ * atuais (para apagar sobras). Sem `gravar`, só devolve o relatório.
+ * Devolve { dubladores, estudios: [{ slug, bytes, partes, vinculos, maiorParte }], apagados, falhas }
+ */
+async function reconstruirEstudios(db, { gravar = false, agora = Date.now() } = {}) {
+  const [dubladores, principais, partesAtuais] = await Promise.all([
+    db.collection('dubladores').get(),
+    db.collection('estudiosObras').select().get(),
+    db.collectionGroup('partes').select().get(),
+  ])
+  const planos = new Map()
+  for (const [slug, resumo] of resumosCompletos(dubladores.docs.map((d) => ({ id: d.id, dados: d.data() })))) {
+    planos.set(slug, dividirResumo(resumo, agora))
+  }
+  const estudios = [...planos].map(([slug, p]) => ({
+    slug,
+    bytes: p.bytes,
+    partes: p.principal.partes,
+    vinculos: p.partes.reduce((n, x) => n + Object.keys(x.pares).length, 0),
+    maiorParte: Math.max(...p.partes.map((x) => Buffer.byteLength(JSON.stringify(x)))),
+  })).sort((a, b) => b.bytes - a.bytes)
+
+  // sobras: estúdio que não tem mais vínculo, ou parte além do novo N
+  const apagar = []
+  for (const d of principais.docs) if (!planos.has(d.id)) apagar.push(d.ref)
+  for (const d of partesAtuais.docs) {
+    const slug = d.ref.parent.parent?.id
+    if (d.ref.parent.parent?.parent?.id !== 'estudiosObras') continue
+    if (!planos.has(slug) || Number(d.id) >= planos.get(slug).principal.partes) apagar.push(d.ref)
+  }
+  const relatorio = { dubladores: dubladores.size, estudios, apagados: apagar.length, falhas: 0 }
+  if (!gravar) return relatorio
+
   const escritor = db.bulkWriter()
-  for (const { id, dados } of gravar) escritor.set(db.collection('vinculos').doc(id), dados)
-  for (const id of apagar) escritor.delete(db.collection('vinculos').doc(id))
+  const vigiar = (promessa) => promessa.catch(() => { relatorio.falhas++ })
+  for (const [slug, p] of planos) {
+    const ref = db.collection('estudiosObras').doc(slug)
+    vigiar(escritor.set(ref, p.principal)) // sem merge: substitui o formato antigo
+    p.partes.forEach((dados, n) => vigiar(escritor.set(ref.collection('partes').doc(String(n)), dados)))
+  }
+  for (const ref of apagar) vigiar(escritor.delete(ref))
   await escritor.close()
-  return { gravados: gravar.length, apagados: apagar.length }
+  return relatorio
 }
 
-// registra a função no index.js: espelha dubladores/{id} → vinculos/
+// grava/apaga em lote (BulkWriter: paraleliza e repete o que falhar por concorrência)
+// estudios: partes parciais (merge); principais: [slug, dados] de estúdios que ainda não tinham resumo
+const REPETIVEIS = new Set([4, 8, 10, 14]) // DEADLINE_EXCEEDED, RESOURCE_EXHAUSTED, ABORTED, UNAVAILABLE
+async function aplicarMudancas(db, { gravar = [], apagar = [], estudios = new Map(), principais = [] }, aoFalhar = () => {}) {
+  if (!gravar.length && !apagar.length && !estudios.size && !principais.length) return { gravados: 0, apagados: 0, estudios: 0, falhas: 0 }
+  const escritor = db.bulkWriter()
+  escritor.onWriteError((erro) => REPETIVEIS.has(erro.code) && erro.failedAttempts < 8)
+  let falhas = 0
+  // cada operação devolve uma promessa; a falha definitiva é contada e avisada (sem derrubar o lote)
+  const vigiar = (promessa) => promessa.catch((erro) => { falhas++; aoFalhar(erro) })
+  for (const { id, dados } of gravar) vigiar(escritor.set(db.collection('vinculos').doc(id), dados))
+  for (const id of apagar) vigiar(escritor.delete(db.collection('vinculos').doc(id)))
+  for (const [slug, dados] of principais) vigiar(escritor.set(db.collection('estudiosObras').doc(slug), dados, { merge: true }))
+  for (const { slug, parte, dados } of estudios.values()) {
+    vigiar(escritor.set(db.collection('estudiosObras').doc(slug).collection('partes').doc(String(parte)), dados, { merge: true }))
+  }
+  await escritor.close()
+  return { gravados: gravar.length, apagados: apagar.length, estudios: estudios.size, falhas }
+}
+
+// registra as funções no index.js
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onDocumentWritten } = require('firebase-functions/v2/firestore')
+  const { onSchedule } = require('firebase-functions/v2/scheduler')
   const { logger } = require('firebase-functions')
+  const { FieldValue } = require('firebase-admin/firestore')
+
+  // espelha dubladores/{id} → vinculos/ e partes dos estúdios afetados
   exports.espelharVinculos = onDocumentWritten({ ...REGION_OPTIONS, document: 'dubladores/{dubladorId}' }, async (event) => {
+    const dubladorId = event.params.dubladorId
     const antes = event.data?.before?.exists ? event.data.before.data() : null
     const depois = event.data?.after?.exists ? event.data.after.data() : null
-    const mudancas = mudancasDeVinculos(event.params.dubladorId, antes, depois)
-    const r = await aplicarMudancas(db, mudancas)
-    if (r.gravados || r.apagados) logger.info(`vinculos de ${event.params.dubladorId}: ${r.gravados} gravados, ${r.apagados} apagados`)
+    const lista = alteracoes(dubladorId, antes, depois)
+    if (!lista.length) return
+    // quantas partes cada estúdio tocado tem (1 leitura por estúdio; só o documento principal)
+    const slugs = estudiosDe(lista)
+    const snaps = slugs.length ? await db.getAll(...slugs.map((slug) => db.collection('estudiosObras').doc(slug))) : []
+    const partes = new Map(snaps.map((s) => [s.id, Math.max(1, Number(s.data()?.partes) || 1)]))
+    const estudios = mudancasDosEstudios(lista, FieldValue.delete(), Date.now(), (slug) => partes.get(slug) || 1)
+    const principais = snaps.filter((s) => !s.exists).map((s) => [s.id, {
+      versao: 2, partes: 1, atualizadoEm: Date.now(),
+      nome: [...estudios.values()].find((r) => r.slug === s.id && r.nome)?.nome || null,
+    }])
+    const r = await aplicarMudancas(db, { ...mudancasDeVinculos(dubladorId, antes, depois, lista), estudios, principais }, (erro) => {
+      logger.error(`falha ao gravar ${erro.documentRef?.path} (dublador ${dubladorId}): ${erro.message}`)
+    })
+    logger.info(`dublador ${dubladorId}: ${r.gravados} vínculos gravados, ${r.apagados} apagados, ${r.estudios} partes de estúdio${r.falhas ? `, ${r.falhas} falhas` : ''}`)
+  })
+
+  // toda semana: refaz os resumos dos estúdios do zero (compacta, corrige desvios, redivide os grandes)
+  exports.reconstruirEstudiosSemanal = onSchedule({
+    ...REGION_OPTIONS, schedule: 'every sunday 04:00', timeZone: 'America/Sao_Paulo', timeoutSeconds: 540, memory: '1GiB',
+  }, async () => {
+    const r = await reconstruirEstudios(db, { gravar: true })
+    const grandes = r.estudios.filter((e) => e.maiorParte > 800_000).map((e) => e.slug)
+    logger.info(`estúdios reconstruídos: ${r.estudios.length} (${r.dubladores} dubladores lidos), ${r.apagados} sobras apagadas, ${r.falhas} falhas`)
+    if (grandes.length) logger.warn(`partes perto de 1 MB: ${grandes.join(', ')}`)
   })
 }
 
 module.exports = {
   limparNomeEstudio, slugEstudio, idVinculo, nomesEstudios,
-  vinculoDe, vinculosDoDublador, mudancasDeVinculos, aplicarMudancas, registrar,
+  vinculoDe, vinculosDoDublador, alteracoes, mudancasDeVinculos,
+  parteDe, estudiosDe, mudancasDosEstudios, resumosCompletos, dividirResumo,
+  reconstruirEstudios, aplicarMudancas, registrar,
 }

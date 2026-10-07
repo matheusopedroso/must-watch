@@ -6,7 +6,9 @@ const require = createRequire(import.meta.url)
 const {
   limparNomeEstudio, slugEstudio, idVinculo, nomesEstudios,
   vinculoDe, vinculosDoDublador, mudancasDeVinculos,
+  alteracoes, mudancasDosEstudios, resumosCompletos, dividirResumo, parteDe, estudiosDe,
 } = require('../functions/vinculos.js')
+import { lerResumoEstudio } from '../src/utils/resumoEstudio.js'
 
 const entrada = (extra = {}) => ({
   chave: 'filme:603', tipo: 'filme', id: 603, titulo: 'Matrix', poster: '/p.jpg', ano: '1999',
@@ -89,4 +91,83 @@ test('mudancasDeVinculos: criação e exclusão do dublador', () => {
   assert.equal(mudancasDeVinculos('9', null, doc).gravar.length, 2)
   const apagado = mudancasDeVinculos('9', doc, null)
   assert.deepEqual(apagado, { gravar: [], apagar: ['a|9', 'b|9'] })
+})
+
+test('mudancasDeVinculos apaga entrada que ficou inválida', () => {
+  const m = mudancasDeVinculos('9', dublador({ a: entrada() }), dublador({ a: { titulo: 'sem chave' } }))
+  assert.deepEqual(m, { gravar: [], apagar: ['a|9'] })
+})
+
+const APAGAR = Symbol('apagar')
+const unica = (mapa) => { assert.equal(mapa.size, 1); return [...mapa.values()][0] }
+
+test('mudancasDosEstudios: novo vínculo entra na parte do estúdio', () => {
+  const lista = alteracoes('9', null, dublador({ a: entrada() }))
+  assert.deepEqual(estudiosDe(lista), ['delart'])
+  const r = unica(mudancasDosEstudios(lista, APAGAR, 1))
+  assert.equal(r.slug, 'delart')
+  assert.equal(r.parte, 0)
+  assert.equal(r.dados.nome, 'Delart')
+  assert.deepEqual(r.dados.obras['filme:603'], { tipo: 'filme', id: 603, titulo: 'Matrix', poster: '/p.jpg', ano: '1999' })
+  assert.deepEqual(r.dados.dubladores['9'], { nome: 'Guilherme Briggs', foto: '/d.jpg' })
+  assert.deepEqual(r.dados.pares['a|9'], { o: 'filme:603', d: '9', p: 'Neo', a: 'Keanu Reeves' })
+})
+
+test('mudancasDosEstudios: troca de estúdio tira do antigo e põe no novo', () => {
+  const lista = alteracoes('9', dublador({ a: entrada() }), dublador({ a: entrada({ estudio: 'Álamo' }) }))
+  const m = mudancasDosEstudios(lista, APAGAR, 1)
+  assert.deepEqual(m.get('delart/0').dados, { versao: 2, atualizadoEm: 1, pares: { 'a|9': APAGAR } })
+  assert.ok(m.get('alamo/0').dados.pares['a|9'])
+})
+
+test('mudancasDosEstudios: estúdio dividido usa a parte da obra', () => {
+  const partes = 4
+  const r = unica(mudancasDosEstudios(alteracoes('9', null, dublador({ a: entrada() })), APAGAR, 1, () => partes))
+  assert.equal(r.parte, parteDe('filme:603', partes))
+  assert.ok(r.parte >= 0 && r.parte < partes)
+})
+
+test('mudancasDosEstudios: exclusão só apaga o par (não envia mapas vazios)', () => {
+  const r = unica(mudancasDosEstudios(alteracoes('9', dublador({ a: entrada() }), null), APAGAR, 1))
+  assert.deepEqual(Object.keys(r.dados).sort(), ['atualizadoEm', 'pares', 'versao'])
+})
+
+const docsExemplo = () => [
+  { id: '1', dados: dublador({ a: entrada(), b: entrada({ chave: 'serie:5', tipo: 'serie', id: 5, titulo: 'Lost', ano: '2004', atorId: 7, personagem: 'Jack' }) }) },
+  { id: 'mw-ana', dados: { nome: 'Ana', obras: { c: entrada({ atorId: 8, personagem: 'Trinity', atorNome: 'Carrie-Anne Moss', dubladorFoto: null }) } } },
+]
+
+test('resumosCompletos + lerResumoEstudio montam a página do estúdio', () => {
+  const pagina = lerResumoEstudio(dividirResumo(resumosCompletos(docsExemplo()).get('delart'), 1).partes)
+  assert.equal(pagina.nome, 'Delart')
+  assert.deepEqual(pagina.obras.map((o) => [o.chave, o.totalDubladores]), [['serie:5', 1], ['filme:603', 2]])
+  assert.deepEqual(pagina.dubladores.map((d) => d.id || d.local), [1, 'mw-ana'])
+  assert.deepEqual(pagina.dubladores[0].obras.sort(), ['filme:603', 'serie:5'])
+  assert.deepEqual(pagina.dubladores[1].papeis['filme:603'], [{ atorNome: 'Carrie-Anne Moss', personagem: 'Trinity' }])
+})
+
+test('dividirResumo: partes pequenas dão o mesmo resultado que uma só', () => {
+  const resumo = resumosCompletos(docsExemplo()).get('delart')
+  const umaSo = dividirResumo(resumo, 1)
+  const divididas = dividirResumo(resumo, 1, 100) // alvo minúsculo força várias partes
+  assert.equal(umaSo.principal.partes, 1)
+  assert.ok(divididas.principal.partes > 1)
+  assert.equal(divididas.partes.length, divididas.principal.partes)
+  assert.deepEqual(lerResumoEstudio(divididas.partes), lerResumoEstudio(umaSo.partes))
+  // cada obra fica numa parte só
+  const onde = divididas.partes.flatMap((p, n) => Object.keys(p.obras).map((c) => [c, n]))
+  assert.equal(new Set(onde.map(([c]) => c)).size, onde.length)
+})
+
+test('lerResumoEstudio ignora formato antigo e sobras sem vínculo', () => {
+  assert.equal(lerResumoEstudio({ obras: [], dubladores: [] }), null)
+  assert.equal(lerResumoEstudio([]), null)
+  const pagina = lerResumoEstudio({
+    versao: 2,
+    obras: { 'filme:1': { tipo: 'filme', id: 1, titulo: 'A' }, 'filme:2': { tipo: 'filme', id: 2, titulo: 'Sobra' } },
+    dubladores: { 3: { nome: 'X' }, 4: { nome: 'Sobra' } },
+    pares: { p: { o: 'filme:1', d: '3' } },
+  })
+  assert.deepEqual(pagina.obras.map((o) => o.chave), ['filme:1'])
+  assert.deepEqual(pagina.dubladores.map((d) => d.id), [3])
 })

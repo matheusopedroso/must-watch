@@ -13,48 +13,6 @@
           "order": "DESCENDING"
         }
       ]
-    },
-    {
-      "collectionGroup": "vinculos",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "estudios",
-          "arrayConfig": "CONTAINS"
-        },
-        {
-          "fieldPath": "ano",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "vinculos",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "dubladorId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "ano",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "vinculos",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "obraChave",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "dubladorNome",
-          "order": "ASCENDING"
-        }
-      ]
     }
   ],
   "fieldOverrides": [
@@ -103,6 +61,66 @@
     {
       "collectionGroup": "dublagens",
       "fieldPath": "ficha",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "vinculos",
+      "fieldPath": "poster",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "vinculos",
+      "fieldPath": "atorFoto",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "vinculos",
+      "fieldPath": "dubladorFoto",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "vinculos",
+      "fieldPath": "temporadas",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "vinculos",
+      "fieldPath": "estudiosNomes",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "vinculos",
+      "fieldPath": "observacao",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "vinculos",
+      "fieldPath": "personagem",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "partes",
+      "fieldPath": "obras",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "partes",
+      "fieldPath": "dubladores",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "partes",
+      "fieldPath": "pares",
       "ttl": false,
       "indexes": []
     }

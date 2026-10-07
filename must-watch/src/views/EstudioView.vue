@@ -245,9 +245,10 @@ async function transferirDublagens({ destino, chaves, desativarOrigem }) {
     }
     transferindo.value = false
     const total = resultado.obras.length
-    ui.avisar(`${total} ${total === 1 ? 'título transferido' : 'títulos transferidos'} para ${resultado.destino.nome}`)
+    // o resumo dos estúdios é refeito pelo servidor em alguns segundos
+    ui.avisar(`${total} ${total === 1 ? 'título transferido' : 'títulos transferidos'} para ${resultado.destino.nome}. As páginas dos estúdios atualizam em instantes.`)
     if (desativarOrigem || !chaves) router.push({ name: 'estudio', params: { id: resultado.destino.id } })
-    else recarregar()
+    else tirarTitulos(resultado.obras)
   } finally {
     salvandoTransferencia.value = false
   }
@@ -316,16 +317,13 @@ async function compartilhar() {
 }
 
 /* ---------------- Carregamento ---------------- */
-async function recarregar() {
-  const valor = id.value
-  try {
-    const resultado = await estudiosStore.carregarObras(valor)
-    if (id.value !== valor) return
-    obras.value = resultado?.obras || []
-    dubladores.value = resultado?.dubladores || []
-  } catch (e) {
-    console.warn('[Must Watch] Não foi possível recarregar o estúdio:', e)
-  }
+// tira da tela os títulos que saíram do estúdio (sem reler: o resumo do servidor chega depois)
+function tirarTitulos(chaves) {
+  const fora = new Set((chaves || []).map(String))
+  obras.value = obras.value.filter((o) => !fora.has(o.chave))
+  dubladores.value = dubladores.value
+    .map((d) => ({ ...d, obras: d.obras.filter((c) => !fora.has(c)) }))
+    .filter((d) => d.obras.length)
 }
 
 watch(
@@ -483,7 +481,7 @@ watch(
           <BuscaLista v-model="listaTitulos.busca.value" placeholder="Buscar por título ou ano" rotulo="Buscar nos títulos" />
 
           <!-- trajetória do estúdio: títulos por década -->
-          <div v-if="resumoDecadas.length > 1 && !listaTitulos.busca.value" class="decadas" aria-label="Títulos por década">
+          <div v-if="resumoDecadas.length > 1 && !listaTitulos.busca.value" class="decadas d-flex align-end gap-sx p-bl-sx p-i-default m-b-default radius-default overflow-x-auto" aria-label="Títulos por década">
             <div v-for="d in resumoDecadas" :key="d.decada" class="decada-col" :title="`${d.total} ${d.total === 1 ? 'título' : 'títulos'} nos anos ${d.decada}`">
               <span class="decada-barra"><span :style="{ height: `${Math.max(d.pct, 6)}%` }" /></span>
               <small>{{ d.rotulo }}</small>
@@ -491,7 +489,7 @@ watch(
           </div>
 
           <template v-for="g in decadasVisiveis" :key="g.decada ?? 'sem'">
-            <h3 class="decada-titulo">{{ g.rotulo }} <span>{{ g.total }}</span></h3>
+            <h3 class="decada-titulo m-t-default m-b-sx">{{ g.rotulo }} <span class="m-l-sx">{{ g.total }}</span></h3>
             <div class="lista-vozes">
             <CartaoVoz
               v-for="t in g.itens"
@@ -655,14 +653,11 @@ watch(
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.decadas {
-  display: flex; align-items: flex-end; gap: 8px; height: 90px; margin: 4px 0 16px; padding: 8px 16px 8px;
-  border-radius: 14px; background: rgba(244, 237, 224, 0.03); overflow-x: auto;
-}
+.decadas { height: 88px; background: rgba(244, 237, 224, 0.03); }
 .decada-col { flex: 1 0 34px; display: grid; justify-items: center; gap: 4px; height: 100%; grid-template-rows: 1fr auto; }
 .decada-barra { display: flex; align-items: flex-end; width: 100%; max-width: 28px; height: 100%; }
 .decada-barra span { width: 100%; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--gold), rgba(232, 184, 75, 0.45)); }
 .decada-col small { color: var(--muted); font-size: 10px; font-weight: 700; }
-.decada-titulo { margin: 16px 0 8px; font-family: var(--display); font-size: 15px; font-weight: 700; }
-.decada-titulo span { margin-left: 8px; color: var(--muted); font-family: var(--ui); font-size: 12px; }
+.decada-titulo { font-family: var(--display); font-size: 15px; font-weight: 700; }
+.decada-titulo span { color: var(--muted); font-family: var(--ui); font-size: 12px; }
 </style>
