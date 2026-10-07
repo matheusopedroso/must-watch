@@ -1,0 +1,184 @@
+/*
+ Acesso à Dublagem Wiki: JSONP direto do navegador com reserva na Cloud Function,
+ busca de páginas, wikitexto, categorias e imagens.
+*/
+import { chamarFuncaoFirebase } from '@/services/firebase'
+import { WIKI_BASE, WIKI_NOME } from '@/utils/fontes'
+
+export const urlDaPagina = (titulo) =>
+  `${WIKI_BASE}/wiki/${encodeURIComponent(String(titulo).replace(/ /g, '_'))}`
+
+const chamarFuncao = (dados) => chamarFuncaoFirebase('dublagemWiki', dados)
+
+/*
+ * JSONP: a API do MediaWiki aceita "callback=", e o navegador carrega a resposta
+ * como <script>, sem passar pelo bloqueio de CORS. Como roda no navegador de quem
+ * está usando, não esbarra no bloqueio que o Fandom aplica aos servidores do Google.
+ */
+let contadorJsonp = 0
+function chamarApiJsonp(params, tempoLimite = 12000) {
+  return new Promise((resolve, reject) => {
+    const nome = `__mustwatchWiki${Date.now()}_${contadorJsonp++}`
+    const url = new URL(`${WIKI_BASE}/api.php`)
+    Object.entries({ format: 'json', callback: nome, ...params }).forEach(([k, v]) => url.searchParams.set(k, v))
+
+    const script = document.createElement('script')
+    const limpar = () => {
+      clearTimeout(timer)
+      delete window[nome]
+      script.remove()
+    }
+    const timer = setTimeout(() => { limpar(); reject(new Error('Tempo esgotado ao consultar a wiki')) }, tempoLimite)
+    window[nome] = (dados) => {
+      limpar()
+      if (dados?.error) reject(new Error(dados.error.info || 'Erro na API da wiki'))
+      else resolve(dados)
+    }
+    script.onerror = () => { limpar(); reject(new Error('A wiki não respondeu')) }
+    script.src = url.toString()
+    document.head.appendChild(script)
+  })
+}
+
+// Tenta direto do navegador (JSONP); se falhar, usa a Cloud Function
+async function comReserva(direto, reserva) {
+  try {
+    return await direto()
+  } catch (erroDireto) {
+    console.warn('[Must Watch] Wiki direto do navegador falhou, tentando pelo servidor:', erroDireto?.message)
+    return reserva()
+  }
+}
+
+/* Páginas da wiki que batem com o texto (título da obra, em geral) */
+export async function buscarPaginasWiki(texto) {
+  const termo = String(texto || '').trim()
+  if (termo.length < 2) return []
+  const titulos = await comReserva(
+    async () => {
+      const dados = await chamarApiJsonp({ action: 'query', list: 'search', srsearch: termo, srlimit: '8', srnamespace: '0' })
+      return (dados?.query?.search || []).map((r) => String(r.title))
+    },
+    async () => (await chamarFuncao({ acao: 'buscar', termo })).paginas || [],
+  )
+  return titulos.map((titulo) => ({ titulo, url: urlDaPagina(titulo) }))
+}
+
+/* Wikitexto de uma página (segue redirecionamentos) */
+/*
+ * Wikitexto de uma página, com a identidade dela na wiki:
+ *   pageid — número fixo da página (não muda se ela for renomeada)
+ *   revid  — número da edição lida (muda a cada edição na wiki)
+ */
+export async function obterWikitexto(titulo) {
+  const resultado = await comReserva(
+    async () => {
+      const dados = await chamarApiJsonp({ action: 'parse', page: titulo, prop: 'wikitext', redirects: '1' })
+      return {
+        titulo: dados?.parse?.title || titulo,
+        wikitexto: dados?.parse?.wikitext?.['*'] ?? '',
+        pageid: dados?.parse?.pageid,
+        revid: dados?.parse?.revid,
+      }
+    },
+    () => chamarFuncao({ acao: 'pagina', titulo }),
+  )
+  const tituloFinal = resultado.titulo || titulo
+  return {
+    titulo: tituloFinal,
+    url: urlDaPagina(tituloFinal),
+    wikitexto: String(resultado.wikitexto || ''),
+    pageid: numeroWiki(resultado.pageid),
+    revid: numeroWiki(resultado.revid),
+  }
+}
+
+const numeroWiki = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null)
+
+/* Fonte gravada junto da dublagem (crédito + identidade da página) */
+export const fonteDaPagina = (pagina) => ({
+  nome: WIKI_NOME,
+  url: pagina.url,
+  titulo: pagina.titulo,
+  pageid: pagina.pageid ?? null,
+  revid: pagina.revid ?? null,
+})
+
+/*
+ * Páginas de uma categoria da wiki (ex.: "Filmes", "Séries"), 50 por vez.
+ * Devolve { titulos, continuar } — passe "continuar" para pegar o próximo bloco;
+ * quando vier null, a categoria acabou.
+ */
+/*
+ * aPartirDe: começa a listagem neste título (ordem alfabética da categoria), quando
+ * não há cursor salvo — para retomar de onde parou depois de limpar o navegador.
+ */
+export async function listarPaginasDaCategoria(categoria, continuar = null, { aPartirDe = '' } = {}) {
+  const params = {
+    action: 'query',
+    list: 'categorymembers',
+    cmtitle: `Categoria:${String(categoria).replace(/^Categoria:/i, '')}`,
+    cmlimit: '50',
+    cmnamespace: '0',
+    cmtype: 'page',
+  }
+  if (continuar) params.cmcontinue = continuar
+  else if (aPartirDe) params.cmstartsortkeyprefix = aPartirDe
+  const resultado = await comReserva(
+    async () => {
+      const dados = await chamarApiJsonp(params)
+      const membros = dados?.query?.categorymembers || []
+      return {
+        titulos: membros.map((p) => String(p.title)),
+        pageids: membros.map((p) => p.pageid),
+        continuar: dados?.continue?.cmcontinue || null,
+      }
+    },
+    () => chamarFuncao({ acao: 'categoria', categoria, continuar }),
+  )
+  const titulos = resultado.titulos || []
+  // título -> pageid (a Cloud Function antiga não mandava pageids: fica vazio)
+  const pageids = {}
+  titulos.forEach((t, i) => { const id = numeroWiki(resultado.pageids?.[i]); if (id) pageids[t] = id })
+  return { titulos, pageids, continuar: resultado.continuar || null }
+}
+
+/*
+ * Quantas páginas cada categoria da wiki tem (1 consulta para todas).
+ * { 'Filmes': 12345, 'Séries': 6789, ... } — null se a wiki não responder.
+ */
+export async function contarPaginasDasCategorias(categorias = []) {
+  if (!categorias.length) return null
+  try {
+    const dados = await chamarApiJsonp({
+      action: 'query',
+      prop: 'categoryinfo',
+      titles: categorias.map((c) => `Categoria:${c}`).join('|'),
+    })
+    const saida = {}
+    for (const pagina of Object.values(dados?.query?.pages || {})) {
+      const nome = String(pagina.title || '').replace(/^Categoria:/i, '')
+      saida[nome] = Number(pagina.categoryinfo?.pages || 0)
+    }
+    return saida
+  } catch {
+    return null
+  }
+}
+
+/*
+ * Endereço direto de um arquivo de imagem da wiki ("Foto.jpg" -> https://static.wikia…).
+ */
+export async function urlDaImagemWiki(arquivo) {
+  const nome = String(arquivo || '').replace(/^(Arquivo|File|Imagem|Image):/i, '').trim()
+  if (!nome) return null
+  const resultado = await comReserva(
+    async () => {
+      const dados = await chamarApiJsonp({ action: 'query', titles: `File:${nome}`, prop: 'imageinfo', iiprop: 'url' })
+      const pagina = Object.values(dados?.query?.pages || {})[0]
+      return { url: pagina?.imageinfo?.[0]?.url || null }
+    },
+    () => chamarFuncao({ acao: 'imagem', arquivo: nome }),
+  )
+  return resultado.url || null
+}

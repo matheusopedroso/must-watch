@@ -1,0 +1,253 @@
+/*
+ Leitura básica do wikitexto: limpar marcação, campos de infobox, seções,
+ células e tabelas, nomes e estúdios.
+*/
+
+/* ------------------------------------------------------------------
+ * Leitura do wikitexto
+ * ------------------------------------------------------------------ */
+
+// Remove marcação de wiki e devolve texto simples
+export function limparMarcacao(valor) {
+  return String(valor || '')
+    .replace(/<ref[^>]*\/>/gi, '')
+    .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\{\{[^{}]*\}\}/g, '')                       // predefinições simples
+    .replace(/\[\[(?:Arquivo|File|Imagem|Image):[^\]]*\]\]/gi, '')
+    .replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1')          // [[Página|Texto]] -> Texto
+    .replace(/\[\[([^\]]*)\]\]/g, '$1')                   // [[Página]] -> Página
+    .replace(/\[https?:\/\/\S+\s+([^\]]*)\]/g, '$1')      // [url texto] -> texto
+    .replace(/'{2,}/g, '')
+    // <br> e <hr> separam nomes na célula ("[[Márcio Seixas]]<hr>[[Élcio Romar]]")
+    .replace(/<(br|hr)\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/[ \t]+/g, ' ')
+    .trim()
+}
+
+export const normalizarNome = (valor) => String(valor || '')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+
+/*
+ * Corta o valor de um campo onde começa o próximo campo na MESMA linha
+ * ("Megassom|direção_de_dublagem_1=Fulano" -> "Megassom"). Ignora "|" dentro
+ * de [[...]] e {{...}}, que faz parte do link/predefinição.
+ */
+export function cortarProximoCampo(valor) {
+  let colchetes = 0
+  let chaves = 0
+  for (let i = 0; i < valor.length; i++) {
+    const par = valor[i] + (valor[i + 1] || '')
+    if (par === '[[') { colchetes++; i++; continue }
+    if (par === ']]') { colchetes = Math.max(0, colchetes - 1); i++; continue }
+    if (par === '{{') { chaves++; i++; continue }
+    if (par === '}}') { chaves = Math.max(0, chaves - 1); i++; continue }
+    if (valor[i] === '|' && !colchetes && !chaves &&
+        (valor[i + 1] === '|' || /^\|\s*[^\s|=[\]{}<>]+\s*=/.test(valor.slice(i)))) {
+      return valor.slice(0, i)
+    }
+  }
+  return valor
+}
+
+// Um campo do infobox: |nome=valor (até a quebra de linha ou o próximo |campo=)
+export function campoInfobox(texto, nome) {
+  const re = new RegExp(`\\|\\s*${nome}\\s*=([^\\n]*)`, 'i')
+  const m = texto.match(re)
+  return m ? cortarProximoCampo(m[1]) : ''
+}
+
+// Trecho de uma seção "== Título ==" até a próxima seção do mesmo nível ou maior
+export function secao(texto, titulos, nivel = 2) {
+  const linhas = texto.split('\n')
+  const marca = '='.repeat(nivel)
+  const alvo = titulos.map(normalizarNome)
+  let inicio = -1
+  for (let i = 0; i < linhas.length; i++) {
+    const m = linhas[i].match(/^(=+)\s*(.*?)\s*\1\s*$/)
+    if (!m) continue
+    if (inicio === -1) {
+      if (m[1] === marca && alvo.includes(normalizarNome(m[2]))) inicio = i + 1
+    } else if (m[1].length <= nivel) {
+      return linhas.slice(inicio, i).join('\n')
+    }
+  }
+  return inicio === -1 ? '' : linhas.slice(inicio).join('\n')
+}
+
+// Separa atributos e conteúdo de uma célula: rowspan="2" colspan="2" | conteúdo
+function lerCelula(celula) {
+  let profundidade = 0
+  for (let i = 0; i < celula.length; i++) {
+    const par = celula.slice(i, i + 2)
+    if (par === '[[' || par === '{{') { profundidade++; i++; continue }
+    if (par === ']]' || par === '}}') { profundidade--; i++; continue }
+    if (celula[i] === '|' && profundidade === 0) {
+      const antes = celula.slice(0, i)
+      if (/=/.test(antes) && !/\[\[/.test(antes)) {
+        const rs = antes.match(/rowspan\s*=\s*"?(\d+)/i)
+        const cs = antes.match(/colspan\s*=\s*"?(\d+)/i)
+        return { conteudo: celula.slice(i + 1), rowspan: rs ? Number(rs[1]) : 1, colspan: cs ? Number(cs[1]) : 1 }
+      }
+      break
+    }
+  }
+  return { conteudo: celula, rowspan: 1, colspan: 1 }
+}
+
+/*
+ * Lê uma tabela {| ... |} e devolve uma grade "achatada":
+ *   colunas: para cada coluna, os rótulos dos cabeçalhos empilhados
+ *            (ex.: ['Dubladores', 'Studio Gabia (2004)'])
+ *   linhas:  cada linha completa, já com as células esticadas (rowspan/colspan) copiadas.
+ *            Linhas-separadoras no meio da tabela ("Personagens Principais",
+ *            "Primeira Temporada") vêm como { separador: 'texto' }.
+ */
+function lerTabela(corpo) {
+  const pendentes = [] // por coluna: { conteudo, cabecalho, restantes }
+  const gradeCabecalho = []
+  const linhas = []
+  let corpoComecou = false
+
+  // O primeiro bloco começa na linha "{|" (atributos da tabela) e pode já trazer
+  // o cabeçalho, quando a página não põe "|-" antes da primeira linha.
+  for (const bloco of corpo.split(/\n\|-[^\n]*/)) {
+    const celulas = []
+    for (const linha of bloco.split('\n')) {
+      if (linha.trimStart().startsWith('{|')) continue
+      if (linha.startsWith('!')) {
+        linha.slice(1).split('!!').forEach((c) => celulas.push({ ...lerCelula(c), cabecalho: true }))
+      } else if (linha.startsWith('|') && !linha.startsWith('|}')) {
+        linha.slice(1).split('||').forEach((c) => celulas.push({ ...lerCelula(c), cabecalho: false }))
+      } else if (celulas.length && linha.trim()) {
+        celulas[celulas.length - 1].conteudo += `\n${linha}` // célula que continua na linha seguinte
+      }
+    }
+    if (!celulas.length) continue
+
+    const soCabecalho = celulas.every((c) => c.cabecalho)
+    // Linha separadora: cabeçalho depois que o corpo começou, ou uma única célula
+    // larga ("! colspan=5 | Personagens Principais") mesmo antes do corpo
+    const comTexto = celulas.filter((c) => limparMarcacao(c.conteudo))
+    const faixa = comTexto.length === 1 && comTexto[0].colspan >= 3
+    if (soCabecalho && (corpoComecou || (faixa && gradeCabecalho.length))) {
+      linhas.push({ separador: celulas.map((c) => limparMarcacao(c.conteudo)).filter(Boolean).join(' ') })
+      continue
+    }
+
+    const completa = []
+    let coluna = 0
+    const pularEsticadas = () => {
+      while (pendentes[coluna]?.restantes > 0) {
+        completa[coluna] = pendentes[coluna].conteudo
+        pendentes[coluna].restantes--
+        coluna++
+      }
+    }
+    for (const celula of celulas) {
+      pularEsticadas()
+      for (let k = 0; k < celula.colspan; k++) {
+        completa[coluna] = celula.conteudo
+        if (celula.rowspan > 1) pendentes[coluna] = { conteudo: celula.conteudo, restantes: celula.rowspan - 1 }
+        coluna++
+      }
+    }
+    pularEsticadas()
+
+    if (soCabecalho) gradeCabecalho.push(completa.map((c) => limparMarcacao(c || '')))
+    else {
+      corpoComecou = true
+      linhas.push(completa)
+    }
+  }
+
+  const total = Math.max(0, ...gradeCabecalho.map((l) => l.length), ...linhas.map((l) => l.length || 0))
+  const colunas = Array.from({ length: total }, (_, i) => {
+    const rotulos = []
+    for (const linha of gradeCabecalho) {
+      const r = (linha[i] || '').replace(/\n/g, ' ').trim()
+      if (r && rotulos[rotulos.length - 1] !== r) rotulos.push(r) // rowspan repete o mesmo rótulo
+    }
+    return rotulos
+  })
+  return { colunas, linhas }
+}
+
+/* Todas as tabelas de um trecho, cada uma com o subtítulo (=== ... ===) que vem antes dela */
+export function lerTabelas(trecho) {
+  const tabelas = []
+  let titulo = ''
+  const linhas = trecho.split('\n')
+  for (let i = 0; i < linhas.length; i++) {
+    const cab = linhas[i].match(/^(=+)\s*(.*?)\s*\1\s*$/)
+    if (cab) { titulo = limparMarcacao(cab[2]); continue }
+    if (!linhas[i].trim().startsWith('{|')) continue
+    let fim = i + 1
+    while (fim < linhas.length && !linhas[fim].startsWith('|}')) fim++
+    tabelas.push({ titulo, ...lerTabela(linhas.slice(i, fim).join('\n')) })
+    i = fim
+  }
+  return tabelas
+}
+
+export const ehImagem = (celula) => /\[\[(Arquivo|File|Imagem|Image):|\{\{\s*Arquivo/i.test(celula)
+export const semValor = (v) => !v || /^[?\-–—]+$/.test(v.trim())
+
+// "Fulano <br> Beltrano" ou "Fulano / Beltrano" -> nomes separados, sem anotações
+/*
+ * Nomes de uma célula, cada um com a sua anotação:
+ *   "[[Sérgio Moreno]]<br><small>(Versão Estendida)</small>" -> { nome: 'Sérgio Moreno', observacao: 'Versão Estendida' }
+ * As anotações viram marcadores antes de separar os nomes, para que um ";" ou ","
+ * dentro delas ("criança; ep. 18") não quebre a separação.
+ * Anotação de temporada fica de fora: as temporadas já são lidas à parte.
+ */
+export function separarNomesComNota(valor) {
+  const notas = []
+  const guardar = (texto) => {
+    notas.push(limparMarcacao(texto).replace(/\s+/g, ' ').replace(/^\(|\)$/g, '').trim())
+    return ` ⟦${notas.length - 1}⟧`
+  }
+  const texto = limparMarcacao(
+    String(valor || '').replace(/(?:<br\s*\/?>\s*)?<small>([\s\S]*?)<\/small>/gi, (_, nota) => guardar(nota)),
+  ).replace(/\(([^)]*)\)/g, (_, nota) => guardar(nota))
+
+  return texto
+    .split(/\n| \/ |;|,/)
+    .map((trecho) => {
+      const observacao = [...trecho.matchAll(/⟦(\d+)⟧/g)]
+        .map((m) => notas[Number(m[1])])
+        .filter((n) => n && !semValor(n) && !/temporad/i.test(n))
+        .join('; ')
+      return { nome: trecho.replace(/⟦\d+⟧/g, '').replace(/\s+/g, ' ').trim(), observacao: observacao || null }
+    })
+    .filter((d) => !semValor(d.nome))
+}
+
+export const separarNomes = (valor) => separarNomesComNota(valor).map((d) => d.nome)
+
+// Texto que não é nome de estúdio: "(2004)", "(???)", "(Redublagem)", "(TV)"...
+// Só a cidade/estado ("RJ", "SP", "Rio de Janeiro") não é estúdio
+const SO_LOCAL = /^(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO|rio de janeiro|s[aã]o paulo|brasil|portugal|eua)$/i
+// Menos de 2 letras/números ("a", "-") não é nome de estúdio
+const curtoDemais = (v) => String(v || '').normalize('NFD').replace(/[^a-z0-9]/gi, '').length < 2
+export const naoEhEstudio = (v) =>
+  !v || semValor(v) || curtoDemais(v) || /^\?+$/.test(v) || SO_LOCAL.test(v.trim()) ||
+  /dublagem|vers[aã]o|\bTV\b|cinema|dvd|vhs|streaming|original|^\d+$/i.test(v)
+
+/*
+ * Estúdio de uma coluna de dublador:
+ *  - cabeçalho em dois níveis ("Dubladores" / "Studio Gabia (2004)"): o nível de baixo sem o parêntese
+ *  - cabeçalho único ("Dubladores (Delart)"): o que está no parêntese
+ */
+export function estudioDaColuna(rotulos) {
+  const ultimo = rotulos[rotulos.length - 1] || ''
+  if (rotulos.length > 1) {
+    const nome = ultimo.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim()
+    return naoEhEstudio(nome) ? null : nome
+  }
+  const m = ultimo.match(/\(([^)]+)\)/)
+  return m && !naoEhEstudio(m[1].trim()) ? m[1].trim() : null
+}

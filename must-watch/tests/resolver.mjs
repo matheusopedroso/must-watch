@@ -1,5 +1,5 @@
 /* Hook de resolução do Node para os testes (ver registrar.mjs) */
-import { existsSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const SRC = new URL('../src/', import.meta.url)
@@ -12,8 +12,9 @@ const STUB = {
 
 function comExtensao(url) {
   const caminho = fileURLToPath(url)
+  // só arquivos: "@/services/tmdb" é o tmdb.js, não a pasta tmdb/ ao lado dele
   for (const c of [caminho, `${caminho}.js`, `${caminho}/index.js`]) {
-    if (existsSync(c) && !c.endsWith('/')) return pathToFileURL(c).href
+    if (existsSync(c) && statSync(c).isFile()) return pathToFileURL(c).href
   }
   return url.href
 }
