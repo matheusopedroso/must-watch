@@ -8,6 +8,7 @@ import { useLocalStorage } from '@vueuse/core'
 import { descobrir } from '@/services/tmdb'
 import { useConfigStore } from './config'
 import { useHistoricoStore } from './historico'
+import { guardarSorteio, lerSorteio } from '@/utils/sorteioDoDia'
 
 const NOTA_MINIMA = 6.2
 const VOTOS_MINIMOS = 250
@@ -134,19 +135,13 @@ export const useSessaoStore = defineStore('sessao', () => {
    * (Todos/Filmes/TV + filtros). Abrir o app de novo no mesmo dia mostra as mesmas
    * sugestões; só "Sortear novamente" ou puxar para atualizar trocam. Vira à meia-noite.
    */
-  const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` }
   const sorteiosDoDia = useLocalStorage('mustwatch:sorteio-dia', { dia: '', sorteios: {} }, {
     onError: () => {}, // sem espaço: segue sem guardar
   })
-  function lerSorteioDoDia(chave) {
-    const salvo = sorteiosDoDia.value
-    return salvo?.dia === hoje() ? salvo.sorteios?.[chave] || null : null
-  }
+  // regras em utils/sorteioDoDia.js (testadas)
+  const lerSorteioDoDia = (chave) => lerSorteio(sorteiosDoDia.value, chave)
   function guardarSorteioDoDia(chave, lista) {
-    const salvo = sorteiosDoDia.value?.dia === hoje() ? sorteiosDoDia.value.sorteios || {} : {}
-    // poucas combinações por dia; guarda as 6 mais recentes
-    const recentes = Object.entries({ ...salvo, [chave]: lista }).slice(-6)
-    sorteiosDoDia.value = { dia: hoje(), sorteios: Object.fromEntries(recentes) }
+    sorteiosDoDia.value = guardarSorteio(sorteiosDoDia.value, chave, lista)
   }
   const MAX_SORTEADOS_RECENTES = 40
   const anoAlterado = (e) => e.anoMin > ANO_INICIAL || e.anoMax < anoAtual

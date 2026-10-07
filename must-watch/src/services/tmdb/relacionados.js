@@ -3,6 +3,7 @@
  extras do carrossel da Início (arte da semana) e títulos relacionados.
 */
 import { TIPOS } from '@/utils/midia'
+import { escolherDaSemana, semanaAtual } from '@/utils/semana'
 import { tmdb } from './cliente.js'
 import { classificacaoFilme, classificacaoSerie } from './detalhes.js'
 import { normalizar } from './formato.js'
@@ -84,17 +85,8 @@ export function extrasDoCarrossel(tipo, id) {
  * Arte da semana: escolhe entre as melhores de forma fixa por 7 dias (a mesma obra não
  * muda de cara a cada visita) e outra na semana seguinte — sem consulta a mais.
  */
-export const semanaAtual = () => {
-  const hoje = new Date()
-  const diaLocal = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()) / 86400000 // dias desde 1970 (meia-noite daqui)
-  return Math.floor(diaLocal / 7)
-}
-function posterDaSemana(posters, chave) {
-  if (!posters.length) return null
-  let h = 0
-  for (const c of `${semanaAtual()}|${chave}`) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  return posters[h % posters.length]
-}
+export { semanaAtual } // regra em utils/semana.js (testada)
+const posterDaSemana = (posters, chave) => escolherDaSemana(posters, chave)
 
 /*
  * Títulos que você pode gostar: recomendações do TMDB para o título (o que quem viu
