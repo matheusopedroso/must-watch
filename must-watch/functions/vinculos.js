@@ -251,9 +251,10 @@ function dividirResumo(resumo, agora = Date.now(), alvo = ALVO_BYTES) {
  * Devolve { dubladores, estudios: [{ slug, bytes, partes, vinculos, maiorParte }],
  *          dubladoresMaiores: [{ id, nome, bytes, obras }], apagados, falhas }
  */
-async function reconstruirEstudios(db, { gravar = false, agora = Date.now() } = {}) {
+// dubladores: QuerySnapshot de dubladores/ já lido por quem chama (a função semanal reaproveita)
+async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dubladores: lidos = null } = {}) {
   const [dubladores, principais, partesAtuais] = await Promise.all([
-    db.collection('dubladores').get(),
+    lidos || db.collection('dubladores').get(),
     db.collection('estudiosObras').select().get(),
     db.collectionGroup('partes').select().get(),
   ])
@@ -300,18 +301,23 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now() } = 
 /*
  * Tamanho dos documentos que crescem com o cadastro, para o admin acompanhar (Auditoria):
  *   indices/saude → { atualizadoEm, limite, dubladores: [...], estudios: [...], busca: { bytes } }
- * Gravado pela reconstrução semanal (e pelo script com --gravar). 1 leitura extra: o índice da Busca.
+ * Gravado pela reconstrução semanal (e pelo script com --gravar).
  */
 const LIMITE_DOC = 1_048_576
-async function registrarSaude(db, relatorio, agora = Date.now()) {
-  const busca = await db.collection('indices').doc('dubladoresBusca').get()
+// buscaBytes: tamanho do índice da Busca, quando quem chama acabou de gravá-lo (evita a leitura)
+async function registrarSaude(db, relatorio, agora = Date.now(), buscaBytes = null) {
+  let bytesBusca = buscaBytes
+  if (bytesBusca === null) {
+    const busca = await db.collection('indices').doc('dubladoresBusca').get()
+    bytesBusca = busca.exists ? tamanhoDoc(busca.data()) : 0
+  }
   const saude = {
     atualizadoEm: agora,
     limite: LIMITE_DOC,
     totais: { dubladores: relatorio.dubladores, estudios: relatorio.estudios.length, vinculos: relatorio.estudios.reduce((n, e) => n + e.vinculos, 0) },
     dubladores: relatorio.dubladoresMaiores.slice(0, 5),
     estudios: relatorio.estudios.slice(0, 5).map(({ slug, bytes, partes, maiorParte, vinculos }) => ({ slug, bytes, partes, maiorParte, vinculos })),
-    busca: { bytes: busca.exists ? tamanhoDoc(busca.data()) : 0 },
+    busca: { bytes: bytesBusca },
   }
   await db.collection('indices').doc('saude').set(saude)
   return saude
@@ -343,6 +349,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const { onSchedule } = require('firebase-functions/v2/scheduler')
   const { logger } = require('firebase-functions')
   const { FieldValue } = require('firebase-admin/firestore')
+  const { gravarIndiceBusca, gravarCobertura } = require('./indices')
 
   // espelha dubladores/{id} → vinculos/ e partes dos estúdios afetados
   exports.espelharVinculos = onDocumentWritten({ ...REGION_OPTIONS, document: 'dubladores/{dubladorId}' }, async (event) => {
@@ -367,13 +374,18 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   })
 
   // toda semana: refaz os resumos dos estúdios do zero (compacta, corrige desvios, redivide os grandes)
-  // e registra o tamanho dos documentos que crescem (indices/saude, visto na Auditoria)
+  // e, com a mesma leitura, gera o índice da Busca, a cobertura e o tamanho dos documentos (Auditoria)
   exports.reconstruirEstudiosSemanal = onSchedule({
     ...REGION_OPTIONS, schedule: 'every sunday 04:00', timeZone: 'America/Sao_Paulo', timeoutSeconds: 540, memory: '1GiB',
   }, async () => {
-    const r = await reconstruirEstudios(db, { gravar: true })
-    const saude = await registrarSaude(db, r)
-    logger.info(`estúdios reconstruídos: ${r.estudios.length} (${r.dubladores} dubladores lidos), ${r.apagados} sobras apagadas, ${r.falhas} falhas`)
+    // uma leitura de dubladores/ serve para estúdios, índice da Busca e tamanhos; a cobertura lê dublagens/
+    const agora = Date.now()
+    const dubladores = await db.collection('dubladores').get()
+    const r = await reconstruirEstudios(db, { gravar: true, agora, dubladores })
+    const indices = await gravarIndiceBusca(db, dubladores.docs, agora)
+    const cobertura = await gravarCobertura(db, agora)
+    const saude = await registrarSaude(db, r, agora, indices.buscaBytes + 64)
+    logger.info(`estúdios reconstruídos: ${r.estudios.length} (${r.dubladores} dubladores lidos), ${r.apagados} sobras apagadas, ${r.falhas} falhas; índice da Busca com ${indices.busca} dubladores; cobertura: ${cobertura.obras} obras`)
     const perto = [
       ...r.estudios.filter((e) => e.maiorParte > 0.7 * LIMITE_DOC).map((e) => `estúdio ${e.slug}`),
       ...saude.dubladores.filter((d) => d.bytes > 0.7 * LIMITE_DOC).map((d) => `dublador ${d.nome || d.id}`),

@@ -11,4 +11,4 @@
 export { carregarDublagensFirebase, marcarAutoImportFirebase, salvarDublagemFirebase, salvarDublagensEmLoteFirebase, salvarFichaDublagemFirebase, salvarFonteDublagemFirebase } from './dublagens/obra.js'
 export { carregarDubladoresDoAtorFirebase, carregarDublagensDoDubladorFirebase, carregarPerfilEDublagensDoDubladorFirebase, salvarPerfilDubladorFirebase, sincronizarPessoaFirebase, transferirDublagensFirebase } from './dublagens/dubladores.js'
 export { apagarDublagemObraFirebase, desligarDubladorDoTmdbFirebase, excluirDubladorFirebase } from './dublagens/exclusoes.js'
-export { carregarProgressoLoteFirebase, coberturaDublagemFirebase, marcarOrigemVinculosAntigosFirebase, obrasComDublagemFirebase, paginasJaImportadasFirebase, salvarProgressoLoteFirebase } from './dublagens/importacao.js'
+export { carregarProgressoLoteFirebase, obrasComDublagemFirebase, paginasJaImportadasFirebase, salvarProgressoLoteFirebase } from './dublagens/importacao.js'

@@ -6,6 +6,8 @@ import { gerarIndiceBuscaDubladoresFirebase, gerarIndicePessoasLocaisFirebase, l
  * índices de leitura a partir dos mesmos documentos:
  *   - indices/dubladoresBusca  (Busca e tela de Dubladores)
  *   - indices/pessoasLocais     (pessoas sem TMDB na Busca)
+ * O servidor também gera o índice da Busca todo domingo (functions/indices.js); este botão
+ * serve para atualizar na hora, depois de uma importação grande.
  * As páginas de estúdio (estudiosObras/{slug}) são mantidas pelo servidor a cada gravação.
  * Devolve { dubladores, buscaBytes, locais, leituras }.
  */
@@ -25,15 +27,18 @@ export async function gerarIndicesDeLeituraFirebase() {
   return { dubladores: busca.total, buscaBytes: busca.bytes, locais, leituras: docsDubladores.length + pessoasSnap.docs.length }
 }
 
-/*
- * Tamanho dos documentos que crescem com o cadastro (indices/saude), gravado pelo servidor
- * na reconstrução semanal dos estúdios. 1 leitura; null se ainda não existe.
- */
-export async function carregarSaudeFirebase() {
+// um documento de indices/ gravado pelo servidor (1 leitura; null se ainda não existe)
+async function lerIndice(id) {
   if (!firebaseConfigurado) return null
   const contexto = await obterContextoFirestore()
   if (!contexto) return null
   const { doc, getDoc } = contexto.firestore
-  const snap = await getDoc(doc(contexto.db, 'indices', 'saude'))
+  const snap = await getDoc(doc(contexto.db, 'indices', id))
   return snap.exists() ? snap.data() : null
 }
+
+// tamanho dos documentos que crescem com o cadastro (reconstrução semanal)
+export const carregarSaudeFirebase = () => lerIndice('saude')
+
+// cobertura da base: { obras, filmes, series, obrasWiki, vinculos, comEstudio, porOrigem, dubladores, atualizadoEm }
+export const carregarCoberturaFirebase = () => lerIndice('cobertura')

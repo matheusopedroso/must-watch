@@ -1,36 +1,50 @@
 <script setup>
 /*
  * Admin → Auditoria: números da base de dublagem (obras, vínculos, estúdio, origem).
- * Calcula só ao pedir (1 leitura da coleção dublagens).
+ * Lê indices/cobertura (1 leitura), calculado pelo servidor todo domingo a partir de
+ * dublagens/ (antes, cada clique lia a coleção inteira). A comparação com a wiki
+ * consulta a API da wiki só ao pedir (não usa o Firestore).
  */
-import { computed, ref } from 'vue'
-import { coberturaDublagemFirebase } from '@/services/firebase'
+import { computed, onMounted, ref } from 'vue'
+import { carregarCoberturaFirebase } from '@/services/firebase'
 import { contarPaginasDasCategorias } from '@/services/dublagemWiki'
 import { ROTULO_ORIGEM } from '@/utils/origemDublagem'
 import { useUiStore } from '@/stores/ui'
 
 const ui = useUiStore()
 const dados = ref(null)
-const calculando = ref(false)
+const carregando = ref(true)
+const consultandoWiki = ref(false)
 const wiki = ref(null) // { 'Filmes': n, ... } páginas de obra por categoria da wiki
 
 // mesmas categorias da importação em lote
 const CATEGORIAS_WIKI = ['Filmes', 'Séries', 'Séries de anime', 'Filmes de anime', 'Séries animadas', 'Filmes de animação']
 
-async function calcular() {
-  if (calculando.value) return
-  calculando.value = true
+onMounted(async () => {
   try {
-    const [base, categorias] = await Promise.all([coberturaDublagemFirebase(), contarPaginasDasCategorias(CATEGORIAS_WIKI)])
-    dados.value = base
-    wiki.value = categorias
+    dados.value = await carregarCoberturaFirebase()
   } catch (e) {
-    ui.avisar(`Não foi possível calcular (${e?.message || e})`)
+    console.warn('[Must Watch] Não foi possível ler a cobertura:', e)
   } finally {
-    calculando.value = false
+    carregando.value = false
+  }
+})
+
+async function compararComWiki() {
+  if (consultandoWiki.value) return
+  consultandoWiki.value = true
+  try {
+    wiki.value = await contarPaginasDasCategorias(CATEGORIAS_WIKI)
+  } catch (e) {
+    ui.avisar(`Não foi possível consultar a wiki (${e?.message || e})`)
+  } finally {
+    consultandoWiki.value = false
   }
 }
 
+const atualizado = computed(() => (dados.value?.atualizadoEm
+  ? new Date(dados.value.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+  : ''))
 const n = (v) => Number(v || 0).toLocaleString('pt-BR')
 const pct = (parte, total) => (total ? Math.round((parte / total) * 100) : 0)
 // títulos com dublagem na wiki que ainda não estão no app (estimativa: as categorias
@@ -51,7 +65,12 @@ const origens = computed(() => {
 <template>
   <section class="cartao">
     <h2>Cobertura da dublagem</h2>
-    <p class="texto">Quanto da base já está cadastrado e de onde vieram os vínculos.</p>
+    <p class="texto">
+      Quanto da base já está cadastrado e de onde vieram os vínculos. Atualizado sozinho todo domingo{{ atualizado ? ` (último: ${atualizado})` : '' }}.
+    </p>
+
+    <p v-if="carregando" class="texto">Carregando…</p>
+    <p v-else-if="!dados" class="texto">Ainda sem números: eles são calculados na reconstrução semanal (domingo, 4h).</p>
 
     <template v-if="dados">
       <div class="numeros">
@@ -79,7 +98,6 @@ const origens = computed(() => {
           ou casa com um título do TMDB.
         </p>
       </template>
-      <p v-else class="texto nota">Não foi possível consultar a wiki agora.</p>
 
       <p class="texto subtitulo">Origem dos vínculos</p>
       <div class="barra-origem" role="img" :aria-label="origens.map((o) => `${o.rotulo} ${o.pct}%`).join(', ')">
@@ -90,15 +108,15 @@ const origens = computed(() => {
       </ul>
     </template>
 
-    <button class="btn-secundario" type="button" :disabled="calculando" @click="calcular">
-      {{ calculando ? 'Calculando…' : dados ? 'Calcular de novo' : 'Calcular' }}
+    <button v-if="dados && !wiki" class="btn-secundario" type="button" :disabled="consultandoWiki" @click="compararComWiki">
+      {{ consultandoWiki ? 'Consultando a wiki…' : 'Comparar com a wiki' }}
     </button>
   </section>
 </template>
 
 <style scoped>
 .numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-bottom: 16px; }
-.numeros div { display: grid; gap: 4px; padding: 16px 16px; border-radius: 12px; background: rgba(244, 237, 224, 0.04); }
+.numeros div { display: grid; gap: 4px; padding: 16px; border-radius: 16px; background: rgba(244, 237, 224, 0.04); }
 .numeros strong { font-family: var(--display); font-size: 22px; color: var(--gold); }
 .numeros span { color: var(--muted); font-size: 12px; }
 .subtitulo { margin-bottom: 8px; }

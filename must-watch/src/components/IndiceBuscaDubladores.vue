@@ -2,7 +2,7 @@
 /*
  * Admin → Auditoria: gera o índice de busca de dubladores (indices/dubladoresBusca) e o
  * de pessoas sem TMDB (indices/pessoasLocais). Lê as coleções uma vez e grava 2 documentos.
- * Rode depois de importações grandes para os nomes novos aparecerem na busca.
+ * O servidor refaz o índice da Busca todo domingo; o botão é para atualizar na hora.
  */
 import { ref } from 'vue'
 import { gerarIndicesDeLeituraFirebase } from '@/services/firebase'
@@ -43,8 +43,8 @@ async function gerar() {
     <h2>Índices de leitura</h2>
     <p class="texto">
       Busca de dubladores e tela de Dubladores leem um índice pronto (1 documento) em vez da
-      coleção inteira. Atualize depois de importar ou cadastrar muitos dubladores.
-      As páginas de estúdio se atualizam sozinhas.
+      coleção inteira. Ele é refeito sozinho todo domingo; use o botão para atualizar na hora,
+      depois de importar ou cadastrar muitos dubladores. As páginas de estúdio se atualizam sozinhas.
     </p>
     <p v-if="total !== null" class="texto">
       {{ total }} dubladores no índice ({{ Math.round(bytes / 1024) }} KB, {{ Math.round((bytes / 1_048_576) * 100) }}% do limite de 1 MB).

@@ -1,9 +1,8 @@
 /*
- Importação e manutenção (admin): páginas já importadas, origem dos vínculos
- antigos, cobertura, fila de obras e progresso da importação em lote.
+ Importação e manutenção (admin): páginas já importadas, fila de obras e progresso
+ da importação em lote. (A cobertura da base é calculada no servidor: indices/cobertura.)
 */
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
-import { chaveDoDublador } from './exclusoes.js'
 import { numeroPositivo } from './obra.js'
 
 /*
@@ -31,109 +30,6 @@ export async function paginasJaImportadasFirebase({ pageids = [], urls = [] } = 
   const restantes = links.filter((u) => !achadas.urls.has(u))
   await consultar('fonte.url', restantes, (f) => { if (f.url) achadas.urls.add(f.url) })
   return achadas
-}
-
-/*
- * Vínculos antigos (de antes do campo `origem`): marca 'wiki' quando a obra tem fonte
- * da Dublagem Wiki e 'manual' quando não tem. É uma estimativa: numa obra importada,
- * algo adicionado à mão depois também vira 'wiki'.
- * Grava só em dublagens/{obra} (a fonte de verdade); os índices recebem a origem na
- * próxima vez que a obra for salva — gravar neles aqui poderia criar entradas soltas.
- * simular=true só conta (1 leitura da coleção dublagens). Devolve { obras, wiki, manual }.
- */
-export async function marcarOrigemVinculosAntigosFirebase({ simular = true } = {}) {
-  if (!firebaseConfigurado) return null
-  const contexto = await obterContextoFirestore()
-  if (!contexto) return null
-  const { collection, getDocs, doc } = contexto.firestore
-  const snap = await getDocs(collection(contexto.db, 'dublagens'))
-  const totais = { obras: 0, wiki: 0, manual: 0 }
-  const gravacoes = []
-
-  for (const d of snap.docs) {
-    const dados = d.data() || {}
-    const chave = String(dados.chave || d.id)
-    const origem = /fandom\.com|wikia/i.test(String(dados.fonte?.url || '')) ? 'wiki' : 'manual'
-    const novosAtores = {}
-    for (const [atorId, valor] of Object.entries(dados.atores || {})) {
-      const lista = Array.isArray(valor?.lista) ? valor.lista : []
-      if (!lista.some((x) => !x?.origem)) continue
-      const nova = lista.map((x) => (x?.origem ? x : { ...x, origem }))
-      novosAtores[atorId] = { ...valor, lista: nova }
-      totais[origem] += lista.filter((x) => !x?.origem).length
-    }
-    if (!Object.keys(novosAtores).length) continue
-    totais.obras++
-    gravacoes.push([doc(contexto.db, 'dublagens', d.id), { chave, atores: novosAtores }])
-  }
-
-  if (!simular && gravacoes.length) totais.falhas = await gravarTolerante(contexto, gravacoes)
-  return totais
-}
-
-/*
- * Lotes pequenos; se um lote falhar, regrava um a um para achar o documento com
- * problema, pular só ele e seguir. Devolve [{ id, erro }] dos que não gravaram.
- */
-async function gravarTolerante(contexto, gravacoes, tamanhoLote = 25) {
-  const { writeBatch } = contexto.firestore
-  const falhas = []
-  const gravar = async (itens) => {
-    const batch = writeBatch(contexto.db)
-    for (const [ref, valor] of itens) batch.set(ref, valor, { merge: true })
-    await batch.commit()
-  }
-  for (let i = 0; i < gravacoes.length; i += tamanhoLote) {
-    const lote = gravacoes.slice(i, i + tamanhoLote)
-    try {
-      await gravar(lote)
-    } catch {
-      for (const item of lote) {
-        try {
-          await gravar([item])
-        } catch (erro) {
-          falhas.push({ id: item[0].id, erro: String(erro?.message || erro).slice(0, 300) })
-          console.warn('[Must Watch] Não foi possível marcar a origem em', item[0].id, erro)
-        }
-      }
-    }
-  }
-  return falhas
-}
-
-/*
- * Cobertura da base de dublagem (admin): 1 leitura da coleção dublagens.
- * { obras, filmes, series, obrasWiki, vinculos, comEstudio, porOrigem: { manual, ficha, sugestao, wiki, sem }, dubladores }
- */
-export async function coberturaDublagemFirebase() {
-  if (!firebaseConfigurado) return null
-  const contexto = await obterContextoFirestore()
-  if (!contexto) return null
-  const { collection, getDocs } = contexto.firestore
-  const snap = await getDocs(collection(contexto.db, 'dublagens'))
-  const r = { obras: 0, filmes: 0, series: 0, obrasWiki: 0, vinculos: 0, comEstudio: 0, porOrigem: { manual: 0, ficha: 0, sugestao: 0, wiki: 0, sem: 0 } }
-  const pessoas = new Set()
-  for (const d of snap.docs) {
-    const dados = d.data() || {}
-    let temVinculo = false
-    for (const valor of Object.values(dados.atores || {})) {
-      for (const x of Array.isArray(valor?.lista) ? valor.lista : []) {
-        temVinculo = true
-        r.vinculos++
-        if (x?.estudio) r.comEstudio++
-        r.porOrigem[x?.origem && r.porOrigem[x.origem] !== undefined ? x.origem : 'sem']++
-        const id = chaveDoDublador(x)
-        if (id) pessoas.add(id)
-      }
-    }
-    if (!temVinculo) continue
-    r.obras++
-    if (/fandom\.com|wikia/i.test(String(dados.fonte?.url || ''))) r.obrasWiki++
-    if (String(dados.chave || d.id).startsWith('serie')) r.series++
-    else r.filmes++
-  }
-  r.dubladores = pessoas.size
-  return r
 }
 
 /*
