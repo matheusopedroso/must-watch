@@ -11,6 +11,8 @@ import { useConfigStore, CATALOGO_GENEROS } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
 import { temChave } from '@/services/tmdb'
+import { useLocalStorage } from '@vueuse/core'
+import { LIMITE_SORTEIOS, registrarSorteio, restantesHoje } from '@/utils/limiteSorteio'
 import IndicadorPuxar from '@/components/IndicadorPuxar.vue'
 import { usePuxarAtualizar } from '@/composables/usePuxarAtualizar'
 
@@ -19,10 +21,26 @@ const carrossel = ref(null) // setas do cabeçalho controlam o carrossel
 
 const sessao = useSessaoStore()
 // celular: puxar a página para baixo no topo sorteia novas sugestões
-const { puxada, atualizando, LIMITE } = usePuxarAtualizar(() => sessao.sortear())
+const { puxada, atualizando, LIMITE } = usePuxarAtualizar(() => sortearNovamente())
 const config = useConfigStore()
 const ui = useUiStore()
 const conta = useContaStore()
+
+/* "Sortear novamente" (botão e puxar no celular): até 5 por dia para quem não é admin */
+const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
+const sorteiosHoje = useLocalStorage('mustwatch:sorteios', null)
+const agoraSorteio = ref(Date.now()) // atualiza ao voltar para a tela (vira o dia)
+const restantes = computed(() => (ehAdmin.value ? Infinity : restantesHoje(sorteiosHoje.value, agoraSorteio.value)))
+function sortearNovamente() {
+  agoraSorteio.value = Date.now()
+  if (sessao.estado === 'carregando') return
+  if (restantes.value <= 0) {
+    ui.avisar(`Você já sorteou ${LIMITE_SORTEIOS} vezes hoje. Amanhã tem mais; até lá, dá para trocar os filtros`)
+    return
+  }
+  if (!ehAdmin.value) sorteiosHoje.value = registrarSorteio(sorteiosHoje.value, agoraSorteio.value)
+  return sessao.sortear()
+}
 
 const streamingsAberto = ref(false)
 const filtrosAberto = ref(false)
@@ -64,7 +82,10 @@ watch(
   },
 )
 
-onMounted(atualizarModo)
+onMounted(() => {
+  atualizarModo()
+  agoraSorteio.value = Date.now()
+})
 
 function decidir() {
   if (sessao.estado !== 'pronto' || !sessao.midias.length || destaque.value) return
@@ -177,9 +198,15 @@ function decidir() {
       />
 
       <div class="acoes-sorteio">
-        <button class="sortear" :disabled="sessao.estado === 'carregando'" @click="sessao.sortear()">
+        <button
+          class="sortear"
+          :disabled="sessao.estado === 'carregando' || restantes <= 0"
+          :title="restantes <= 0 ? 'Sem sorteios por hoje: volta amanhã' : ''"
+          @click="sortearNovamente"
+        >
           <span aria-hidden="true">🎲</span>
-          Sortear novamente
+          {{ restantes <= 0 ? 'Volta amanhã' : 'Sortear novamente' }}
+          <span v-if="Number.isFinite(restantes) && restantes > 0" class="sortear-restantes" :aria-label="`${restantes} restantes hoje`">{{ restantes }}</span>
         </button>
         <button class="decidir" :disabled="sessao.estado !== 'pronto' || Boolean(destaque)" @click="decidir">
           <span aria-hidden="true">✦</span>
@@ -365,6 +392,20 @@ font-size: 12px;
 }
 .sortear:hover {
   border-color: var(--gold);
+}
+/* sorteios que ainda restam hoje (não aparece para admin) */
+.sortear-restantes {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  margin-left: 8px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(244, 237, 224, 0.1);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0;
 }
 .decidir {
   background: var(--gold);
