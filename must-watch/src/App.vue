@@ -120,7 +120,10 @@ useEventListener(document, 'visibilitychange', () => {
 // Barra e modal de login só depois que a rota inicial foi resolvida: antes disso
 // a rota ainda está vazia (a guarda do beta pode estar esperando o Firebase) e a
 // barra piscava antes de ir para /entrar.
-const mostrarNavegacao = computed(() => route.matched.length > 0 && !route.meta.publica)
+// Rotas públicas não têm o menu, exceto as abertas por link que também servem a quem tem conta
+// (meta.menuComConta, ex.: lista pública): aí o menu aparece para quem tem acesso ao beta.
+const mostrarNavegacao = computed(() => route.matched.length > 0
+  && (!route.meta.publica || (route.meta.menuComConta && conta.acesso)))
 
 // Beta fechado: se a confirmação com o Firebase disser que não há acesso
 // (ou o acesso foi retirado, ou a pessoa saiu da conta), volta para /entrar.

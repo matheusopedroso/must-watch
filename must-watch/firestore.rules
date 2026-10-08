@@ -32,6 +32,29 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
+    // Listas públicas: cópia de uma lista que o dono tornou pública (link, Populares, Salvas).
+    //   id = {uid}_{listaId}. Leitura de todos.
+    //   Dono: cria (com salvos 0), atualiza (sem mexer em salvos) e apaga.
+    //   Qualquer pessoa logada: só muda `salvos`, de 1 em 1 (salvar / tirar das salvas).
+    match /listasPublicas/{listaPublicaId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && listaPublicaId == request.auth.uid + '_' + request.resource.data.listaId
+        && request.resource.data.salvos == 0;
+      allow update: if request.auth != null && (
+        (resource.data.uid == request.auth.uid
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.listaId == resource.data.listaId
+          && request.resource.data.salvos == resource.data.salvos)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['salvos'])
+          && (request.resource.data.salvos == resource.data.salvos + 1
+            || request.resource.data.salvos == resource.data.salvos - 1)
+          && request.resource.data.salvos >= 0)
+      );
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
     match /usuarios/{userId}/configuracoes/{documentId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }

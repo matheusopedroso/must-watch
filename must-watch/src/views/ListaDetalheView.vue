@@ -6,6 +6,7 @@ import ItemMidia from '@/components/ItemMidia.vue'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
 import { plural, tempoRelativo, resumoTipos } from '@/utils/midia'
+import { idPublico, linkListaPublica } from '@/utils/listasPublicas'
 
 /* o id vem da URL (/listas/:id); "quero-ver" é a lista fixa */
 const props = defineProps({ id: { type: String, required: true } })
@@ -65,6 +66,49 @@ function salvarNome() {
   ui.avisar('Lista renomeada ✓')
 }
 
+/*
+ * Lista pública: uma cópia vai para listasPublicas e ganha link; pode aparecer em Populares.
+ * Precisa de conta Google (o nome e a foto aparecem como "por …").
+ */
+const publica = computed(() => Boolean(lista.value?.publica))
+const linkPublico = () => {
+  const uid = listas.uidDono()
+  return uid ? linkListaPublica(idPublico(uid, props.id)) : ''
+}
+async function compartilharLink() {
+  const url = linkPublico()
+  if (!url) return
+  try {
+    if (navigator.share) await navigator.share({ title: nome.value, text: `Minha lista “${nome.value}” no Must Watch`, url })
+    else {
+      await navigator.clipboard?.writeText(url)
+      ui.avisar('Link copiado ✓')
+    }
+  } catch { /* cancelou */ }
+}
+async function alternarPublica() {
+  if (!(await ui.exigirLogin('lista', () => alternarPublica()))) return
+  if (!publica.value) {
+    if (!(await ui.confirmar({
+      grupo: 'Lista',
+      titulo: `Tornar “${nome.value}” pública?`,
+      mensagem: 'Quem tiver o link vê a lista e o seu nome, e ela pode aparecer em Listas → Populares. Você pode voltar a deixá-la privada quando quiser.',
+      confirmar: 'Tornar pública',
+    }))) return
+    listas.alternarPublica(props.id)
+    ui.avisar('Lista pública ✓', { desfazer: () => listas.alternarPublica(props.id) })
+    return
+  }
+  if (!(await ui.confirmar({
+    grupo: 'Lista',
+    titulo: `Deixar “${nome.value}” privada?`,
+    mensagem: 'O link para de funcionar e ela sai das Populares e das Salvas de quem tinha guardado.',
+    confirmar: 'Deixar privada',
+  }))) return
+  listas.alternarPublica(props.id)
+  ui.avisar('Lista privada')
+}
+
 async function excluir() {
   if (!(await ui.confirmar({
     grupo: 'Lista',
@@ -86,6 +130,10 @@ async function excluir() {
       Listas
     </RouterLink>
     <div v-if="lista && !editando" class="acoes">
+      <button v-if="publica" class="btn-contorno" @click="compartilharLink">Compartilhar</button>
+      <button class="btn-contorno" :class="{ ativo: publica }" :aria-pressed="publica" @click="alternarPublica">
+        {{ publica ? 'Pública ✓' : 'Tornar pública' }}
+      </button>
       <button class="btn-contorno" @click="comecarRenomear">Renomear</button>
       <button class="btn-contorno perigo" @click="excluir">Excluir</button>
     </div>
@@ -170,8 +218,11 @@ padding: 8px 4px;
 }
 .acoes {
   display: flex;
-gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
 }
+.btn-contorno.ativo { border-color: var(--gold); color: var(--gold); }
 .perigo {
   border-color: rgba(200, 90, 70, 0.45);
   color: #d98a78;

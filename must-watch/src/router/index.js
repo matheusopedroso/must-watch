@@ -42,6 +42,14 @@ const router = createRouter({
       component: () => import('@/views/ListaDetalheView.vue'),
       props: true,
     },
+    // lista que alguém tornou pública: abre pelo link mesmo sem conta (publica)
+    {
+      path: '/lista/:id',
+      name: 'lista-publica',
+      meta: { publica: true, menuComConta: true, title: 'Lista — Must Watch', robots: 'noindex,follow' },
+      component: () => import('@/views/ListaPublicaView.vue'),
+      props: true,
+    },
     // Administração: moldura com abas (AdminLayout) + uma tela por ferramenta. Só admin (meta.admin).
     {
       path: '/admin',

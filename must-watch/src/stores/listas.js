@@ -15,7 +15,8 @@ const novoId = () => 'l' + Date.now().toString(36) + Math.random().toString(36).
 
 export const useListasStore = defineStore('listas', () => {
   const queroVer = useLocalStorage('mustwatch:quero-ver', [], { onError: aoFaltarEspaco('mustwatch:quero-ver', () => queroVer.value) })
-  /* cada lista: { id, nome, criada, itens: [entradas] } */
+  /* cada lista: { id, nome, criada, publica?, itens: [entradas] }
+     publica: a cópia em listasPublicas/{uid}_{id} vai junto em cada gravação (services/firebase/usuario.js) */
   const listas = useLocalStorage('mustwatch:listas', [], { onError: aoFaltarEspaco('mustwatch:listas', () => listas.value) })
   // Guarda qual identidade Firebase é dona do estado local. Isso evita que
   // listas de uma conta sejam migradas para outra ao trocar de conta.
@@ -146,6 +147,16 @@ export const useListasStore = defineStore('listas', () => {
     enfileirarPersistencia()
     return {}
   }
+  /* torna pública (link + Populares) ou volta a privada — devolve o novo estado */
+  function alternarPublica(id) {
+    const lista = listaPorId(id)
+    if (!lista) return false
+    const publica = !lista.publica
+    listas.value = listas.value.map((l) => (l.id === id ? { ...l, publica } : l))
+    enfileirarPersistencia()
+    return publica
+  }
+  const uidDono = () => firebaseUid
   function excluirLista(id) {
     listas.value = listas.value.filter((l) => l.id !== id)
     enfileirarPersistencia()
@@ -207,6 +218,8 @@ export const useListasStore = defineStore('listas', () => {
     nomeExiste,
     criarLista,
     renomearLista,
+    alternarPublica,
+    uidDono,
     excluirLista,
     estaNaLista,
     alternarNaLista,

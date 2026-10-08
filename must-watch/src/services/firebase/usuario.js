@@ -1,4 +1,5 @@
-import { firebaseConfigurado, idDocumento, obterContextoFirestore } from './base.js'
+import { firebaseConfigurado, idDocumento, obterContextoFirestore, obterEstadoContaFirebase } from './base.js'
+import { copiaPublica, idPublico, planoPublicas } from '@/utils/listasPublicas'
 
 /*
  * Firebase — dados da conta: histórico, episódios vistos, listas e configurações.
@@ -103,6 +104,7 @@ export async function carregarListasFirebase(uid) {
         id: String(dados.id),
         nome: String(dados.nome || ''),
         criada: Number(dados.criada || Date.now()),
+        publica: Boolean(dados.publica),
         itens: Array.isArray(dados.itens) ? dados.itens : [],
       })
     }
@@ -147,6 +149,7 @@ export async function salvarListasFirebase(uid, queroVer, listas) {
       id: String(lista.id),
       nome: String(lista.nome || ''),
       criada: Number(lista.criada || Date.now()),
+      publica: Boolean(lista.publica),
       itens: Array.isArray(lista.itens) ? lista.itens : [],
     })
   }
@@ -165,6 +168,27 @@ export async function salvarListasFirebase(uid, queroVer, listas) {
   const batch = writeBatch(contexto.db)
   removidos.forEach((id) => batch.delete(doc(colecao, id)))
   alterados.forEach(([id, dados]) => batch.set(doc(colecao, id), { ...dados, atualizadoEm: Date.now() }))
+
+  /*
+   * Listas públicas: a cópia em listasPublicas/{uid}_{lista} vai no MESMO lote (as duas mudam juntas).
+   * Só as listas públicas que mudaram são regravadas; `salvos` nasce 0 e o dono nunca mexe nele.
+   */
+  const plano = planoPublicas(atual, desejados, alterados.map(([id]) => id))
+  if (plano.gravar.length || plano.apagar.length) {
+    const perfil = plano.gravar.length ? await obterEstadoContaFirebase().catch(() => null) : null
+    const publicas = collection(contexto.db, 'listasPublicas')
+    for (const { listaId, nova } of plano.gravar) {
+      const lista = listas.find((l) => String(l.id) === String(listaId))
+      if (!lista) continue
+      const ref = doc(publicas, idPublico(uid, listaId))
+      const copia = copiaPublica(lista, uid, { nome: perfil?.nome, foto: perfil?.foto })
+      // ao publicar, confere (1 leitura, só nessa hora) se outro aparelho já publicou: aí não zera `salvos`
+      // (as regras recusariam, e o lote inteiro — com a lista privada — falharia)
+      const criar = nova && !(await contexto.firestore.getDoc(ref).then((d) => d.exists()).catch(() => false))
+      batch.set(ref, criar ? { ...copia, salvos: 0 } : copia, { merge: true })
+    }
+    plano.apagar.forEach((listaId) => batch.delete(doc(publicas, idPublico(uid, listaId))))
+  }
   await batch.commit()
 
   const novoCache = new Map(desejados)

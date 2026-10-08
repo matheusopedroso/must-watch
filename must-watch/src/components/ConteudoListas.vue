@@ -13,7 +13,7 @@ const ui = useUiStore()
 /* "Quero ver" sempre primeiro, depois as listas criadas (mais novas antes) */
 const cartoes = computed(() => [
   { id: 'quero-ver', nome: 'Quero ver', itens: listas.queroVer, queroVer: true },
-  ...listas.listas.map((l) => ({ id: l.id, nome: l.nome, itens: l.itens })),
+  ...listas.listas.map((l) => ({ id: l.id, nome: l.nome, itens: l.itens, publica: Boolean(l.publica) })),
 ])
 </script>
 
@@ -32,7 +32,7 @@ const cartoes = computed(() => [
         {{ c.nome }}
         <span v-if="c.queroVer" class="pino">❤</span>
       </h3>
-      <p>{{ plural(c.itens.length, 'título', 'títulos') }}</p>
+      <p>{{ plural(c.itens.length, 'título', 'títulos') }}<span v-if="c.publica" class="publica"> · pública</span></p>
     </RouterLink>
 
     <div v-if="!listas.listas.length" class="dica">
@@ -105,6 +105,7 @@ font-size: 16px;
 margin: 8px 4px 4px;
   overflow-wrap: anywhere;
 }
+.publica { color: var(--gold); }
 .pino {
   color: var(--gold);
   font-size: 12px;

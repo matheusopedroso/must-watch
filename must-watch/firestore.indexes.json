@@ -129,6 +129,24 @@
       "fieldPath": "dados",
       "ttl": false,
       "indexes": []
+    },
+    {
+      "collectionGroup": "listasPublicas",
+      "fieldPath": "itens",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "listasPublicas",
+      "fieldPath": "capas",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "listasPublicas",
+      "fieldPath": "dono",
+      "ttl": false,
+      "indexes": []
     }
   ]
 }
