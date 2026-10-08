@@ -46,8 +46,8 @@ const novidade = (m) => Number(m.ano) >= anoAtual
 
 /*
  * Looping (como no Disney+): o trilho tem os títulos repetidos em "cópias".
- *  - Ao abrir: o 1º título no centro e um pedaço do ÚLTIMO à esquerda (só visual, preso
- *    na margem — não dá para voltar ainda). Depois do último vem de novo o 1º.
+ *  - Ao abrir: o 1º título no centro e um pedaço do ÚLTIMO à esquerda (preso na margem:
+ *    arrastando não chega nele, mas tocar nele ou na seta ‹ leva ao último). Depois do último vem de novo o 1º.
  *  - Ao passar do último ("deu a volta"): libera os dois lados; daí em diante, ao chegar
  *    numa cópia da ponta, o trilho salta sem animação para a cópia do meio (mesma imagem),
  *    então dá para girar para sempre.
@@ -256,7 +256,25 @@ function aoClicarCartao(e, k, m) {
   else irPara(k)
 }
 
-const anterior = () => { if (loopou.value || posicao.value > 0) irPara(posicao.value - 1) }
+/*
+ * Tocar no pedaço do último título (à esquerda, antes de dar a volta): libera o looping
+ * e vai para ele. A lista ganha uma cópia antes; o salto sem animação mantém a mesma
+ * imagem no centro e daí o trilho desliza um cartão para a esquerda.
+ */
+async function voltarParaUltimo() {
+  if (loopou.value || n.value < 2) return
+  const atual = posicao.value
+  loopou.value = true
+  await nextTick()
+  irPara(atual + n.value, false)
+  posicao.value = atual + n.value
+  requestAnimationFrame(() => irPara(atual + n.value - 1))
+}
+
+const anterior = () => {
+  if (loopou.value || posicao.value > 0) irPara(posicao.value - 1)
+  else voltarParaUltimo() // no 1º título, antes de dar a volta: vai para o último
+}
 const proximo = () => irPara(posicao.value + 1)
 const irParaTitulo = (i) => irPara(inicioMeio.value + i) // bolinhas e "Decide por mim"
 // "Decide por mim": leva o escolhido ao centro
@@ -316,7 +334,7 @@ onBeforeUnmount(() => {
 defineExpose({
   anterior,
   proximo,
-  podeVoltar: computed(() => loopou.value || posicao.value > 0),
+  podeVoltar: computed(() => n.value > 1), // no 1º título, a seta volta para o último
   podeAvancar: computed(() => n.value > 1),
 })
 const total = computed(() => (props.carregando ? 3 : props.midias.length))
@@ -349,7 +367,14 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
       </template>
       <template v-else>
       <!-- pedaço do último título à esquerda, só visual (antes de dar a volta) -->
-      <div v-if="!loopou && n > 1" class="cartao espiao" aria-hidden="true">
+      <div
+        v-if="!loopou && n > 1"
+        class="cartao espiao"
+        role="button"
+        tabindex="-1"
+        :aria-label="`Voltar para ${midias[n - 1].titulo}`"
+        @click="voltarParaUltimo"
+      >
         <img v-if="midias[n - 1].poster" class="poster" :src="imagem(posterDe(midias[n - 1]), 'g')" :srcset="srcsetPoster(posterDe(midias[n - 1]))" sizes="(max-width: 560px) 72vw, 320px" alt="" />
         <!-- mesmas informações dos outros cartões (só visual) -->
         <template v-if="temArteLimpa(midias[n - 1])">
@@ -475,8 +500,8 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
 }
 .selo-solto { position: absolute; left: 50%; bottom: 16px; z-index: 1; transform: translateX(-50%); }
 .cartao.espiao {
-  /* fica na margem esquerda do trilho: aparece, mas a rolagem não chega nele */
-  margin-left: calc(-1 * (var(--largura) + 16px)); pointer-events: none;
+  /* fica na margem esquerda do trilho: aparece, mas a rolagem não chega nele; tocar leva ao último título */
+  margin-left: calc(-1 * (var(--largura) + 16px));
 }
 .bolinhas { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
 .bolinha { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgba(244, 237, 224, 0.25); cursor: pointer; transition: width 0.25s, background 0.25s; }
