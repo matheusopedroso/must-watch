@@ -206,14 +206,16 @@ function decidir() {
 
 <style scoped>
 .home {
+  /* container do conteúdo (o menu do topo fica num maior, de 1180px): tudo da Início
+     começa e termina nesta linha — as seções não têm largura nem margem lateral próprias */
   width: min(1072px, calc(100% - 32px));
   margin: 0 auto;
-  /* padding-block: 32px; */
+  padding-block: 24px;
 }
 h1.cabecalho-secao-titulo { margin: 0; font-weight: 700; }
 /* celular: sem o menu do topo, a página sobe e o título fica no alto */
 @media (max-width: 560px) {
-  .home { margin-top: calc(-1 * var(--topo-pagina) + env(safe-area-inset-top, 0px) + 16px); }
+  .home { margin-top: calc(-1 * var(--topo-pagina) + env(safe-area-inset-top, 0px) + 16px); padding-top: 0; }
 }
 .controle {
   display: flex;
@@ -383,9 +385,6 @@ font-size: 12px;
 }
 .credito a { color: inherit; }
 @media (max-width: 600px) {
-  .home {
-    width: min(100%, calc(100% - 16px));
-  }
   .controle {
     margin-inline: 0;
     flex-wrap: nowrap; /* filtros de tipo e botões sempre na mesma linha */

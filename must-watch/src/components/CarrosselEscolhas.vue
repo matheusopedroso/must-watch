@@ -46,8 +46,9 @@ const novidade = (m) => Number(m.ano) >= anoAtual
 
 /*
  * Looping (como no Disney+): o trilho tem os títulos repetidos em "cópias".
- *  - Ao abrir: o 1º título no centro e um pedaço do ÚLTIMO à esquerda (preso na margem:
- *    arrastando não chega nele, mas tocar nele ou na seta ‹ leva ao último). Depois do último vem de novo o 1º.
+ *  - Ao abrir: o 1º título no centro e os DOIS ÚLTIMOS à esquerda (presos na margem: arrastando não
+ *    chega neles, mas tocar num deles ou na seta ‹ leva até ele). Dois para o lado esquerdo encostar
+ *    na borda do container, como o direito. Depois do último vem de novo o 1º.
  *  - Ao passar do último ("deu a volta"): libera os dois lados; daí em diante, ao chegar
  *    numa cópia da ponta, o trilho salta sem animação para a cópia do meio (mesma imagem),
  *    então dá para girar para sempre.
@@ -60,6 +61,8 @@ const itens = computed(() => (n.value > 1
   : props.midias.map((m, i) => ({ m, i, chave: m.chave }))))
 const inicioMeio = computed(() => (loopou.value ? n.value : 0)) // onde começa a cópia "a"
 const cartoes = () => [...(trilho.value?.querySelectorAll('.cartao:not(.espiao)') || [])]
+// pedaços à esquerda antes de dar a volta: índices dos títulos (penúltimo e último)
+const espioes = computed(() => (loopou.value || n.value < 2 ? [] : n.value > 2 ? [n.value - 2, n.value - 1] : [n.value - 1]))
 
 /* qual cartão está no centro (posição na lista renderizada) */
 const posicao = ref(0)
@@ -257,19 +260,20 @@ function aoClicarCartao(e, k, m) {
 }
 
 /*
- * Tocar no pedaço do último título (à esquerda, antes de dar a volta): libera o looping
- * e vai para ele. A lista ganha uma cópia antes; o salto sem animação mantém a mesma
- * imagem no centro e daí o trilho desliza um cartão para a esquerda.
+ * Tocar num pedaço à esquerda (antes de dar a volta): libera o looping e vai até ele
+ * (passos: 1 = último, 2 = penúltimo). A lista ganha uma cópia antes; o salto sem animação
+ * mantém a mesma imagem no centro e daí o trilho desliza para a esquerda.
  */
-async function voltarParaUltimo() {
+async function voltarPara(passos = 1) {
   if (loopou.value || n.value < 2) return
   const atual = posicao.value
   loopou.value = true
   await nextTick()
   irPara(atual + n.value, false)
   posicao.value = atual + n.value
-  requestAnimationFrame(() => irPara(atual + n.value - 1))
+  requestAnimationFrame(() => irPara(atual + n.value - passos))
 }
+const voltarParaUltimo = () => voltarPara(1)
 
 const anterior = () => {
   if (loopou.value || posicao.value > 0) irPara(posicao.value - 1)
@@ -363,28 +367,31 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
       @dragstart.prevent
     >
       <template v-if="carregando || !artesProntas">
-        <div v-for="n in 3" :key="n" class="cartao esqueleto" aria-hidden="true"></div>
+        <div v-for="e in 2" :key="`e${e}`" class="cartao esqueleto espiao" :style="{ '--espioes': 2 }" aria-hidden="true"></div>
+        <div v-for="e in 3" :key="e" class="cartao esqueleto" aria-hidden="true"></div>
       </template>
       <template v-else>
-      <!-- pedaço do último título à esquerda, só visual (antes de dar a volta) -->
+      <!-- pedaços dos últimos títulos à esquerda, só visual (antes de dar a volta) -->
       <div
-        v-if="!loopou && n > 1"
+        v-for="(j, e) in espioes"
+        :key="`espiao-${midias[j].chave}`"
         class="cartao espiao"
+        :style="{ '--espioes': espioes.length }"
         role="button"
         tabindex="-1"
-        :aria-label="`Voltar para ${midias[n - 1].titulo}`"
-        @click="voltarParaUltimo"
+        :aria-label="`Voltar para ${midias[j].titulo}`"
+        @click="voltarPara(espioes.length - e)"
       >
-        <img v-if="midias[n - 1].poster" class="poster" :src="imagem(posterDe(midias[n - 1]), 'g')" :srcset="srcsetPoster(posterDe(midias[n - 1]))" sizes="(max-width: 560px) 72vw, 320px" alt="" />
+        <img v-if="midias[j].poster" class="poster" :src="imagem(posterDe(midias[j]), 'g')" :srcset="srcsetPoster(posterDe(midias[j]))" sizes="(max-width: 560px) 72vw, 320px" alt="" />
         <!-- mesmas informações dos outros cartões (só visual) -->
-        <template v-if="temArteLimpa(midias[n - 1])">
+        <template v-if="temArteLimpa(midias[j])">
           <div class="veu"></div>
           <div class="rodape">
-            <span v-if="novidade(midias[n - 1])" class="selo">Novidade</span>
-            <strong class="titulo">{{ midias[n - 1].titulo }}</strong>
+            <span v-if="novidade(midias[j])" class="selo">Novidade</span>
+            <strong class="titulo">{{ midias[j].titulo }}</strong>
             <span class="info">
-              <span v-if="classificacaoDe(midias[n - 1])" class="classif" :class="`c-${classificacaoDe(midias[n - 1])}`">{{ classificacaoDe(midias[n - 1]) }}</span>
-              {{ infoDe(midias[n - 1]) }}
+              <span v-if="classificacaoDe(midias[j])" class="classif" :class="`c-${classificacaoDe(midias[j])}`">{{ classificacaoDe(midias[j]) }}</span>
+              {{ infoDe(midias[j]) }}
             </span>
           </div>
         </template>
@@ -499,9 +506,10 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
   font-family: var(--ui); font-size: 11px; font-weight: 800;
 }
 .selo-solto { position: absolute; left: 50%; bottom: 16px; z-index: 1; transform: translateX(-50%); }
-.cartao.espiao {
-  /* fica na margem esquerda do trilho: aparece, mas a rolagem não chega nele; tocar leva ao último título */
-  margin-left: calc(-1 * (var(--largura) + 16px));
+.cartao.espiao:first-child {
+  /* ficam na margem esquerda do trilho: aparecem, mas a rolagem não chega neles; tocar leva ao título.
+     O mais à esquerda é cortado pela borda do container, como o último da direita */
+  margin-left: calc(-1 * var(--espioes, 1) * (var(--largura) + 16px));
 }
 .bolinhas { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
 .bolinha { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgba(244, 237, 224, 0.25); cursor: pointer; transition: width 0.25s, background 0.25s; }

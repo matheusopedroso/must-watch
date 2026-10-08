@@ -356,12 +356,10 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
           />
           <div v-else class="capa-vazia">sem imagem</div>
 
-          <span v-if="item.estreia" class="capa-estreia">Próximo: {{ item.estreia }}</span>
-
-          <span v-if="item.duracao || item.etiqueta" class="capa-faixa">
-            <span v-if="item.duracao">{{ item.duracao }}</span>
-            <span v-else>{{ item.etiqueta }}</span>
-          </span>
+          <!-- selo no padrão dos cards do app (CartaoNovidade): estreia do próximo episódio
+               ou a duração; temporada/episódio já aparecem embaixo do card -->
+          <span v-if="item.estreia" class="capa-selo estreia">Próximo: {{ item.estreia }}</span>
+          <span v-else-if="item.duracao" class="capa-selo">{{ item.duracao }}</span>
         </button>
         <button
           class="menu-pontos"
@@ -410,10 +408,8 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
 
 <style scoped>
 .continuar {
-  width: 100%;
-  max-width: 1072px;
-margin: 0 auto 32px;
-padding: 0 16px;
+  /* largura do container da página (HomeView) */
+  margin-bottom: 32px;
   /* Reserva o espaço da seção antes das respostas do TMDB chegarem.
      Assim o skeleton entra no primeiro paint e o conteúdo não causa layout shift. */
   min-height: 218px;
@@ -487,23 +483,29 @@ font-size: 12px;
   pointer-events: none;
 }
 
-.capa-faixa {
+/* selo do card: mesmo do CartaoNovidade (Descobrir) */
+.capa-selo {
   position: absolute;
-left: 8px;
-right: 8px;
-bottom: 8px;
+  left: 8px;
+  bottom: 8px;
   z-index: 2;
-  display: block;
-padding: 4px 8px;
+  padding: 4px 8px;
   border-radius: 999px;
-  background: rgba(70, 67, 69, .86);
-  color: #f2ede5;
-font-size: 12px;
-  line-height: 1.15;
+  background: rgba(10, 8, 5, 0.82);
+  color: var(--cream);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-family: var(--ui);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: left;
+}
+.capa-selo.estreia {
+  background: var(--gold);
+  color: #231803;
 }
 
 .continuar-item {
@@ -617,7 +619,6 @@ margin-top: 8px;
 
 @media (max-width: 560px) {
   .continuar {
-padding: 0 16px;
     min-height: 184px;
   }
 
@@ -625,23 +626,6 @@ padding: 0 16px;
   .continuar-trilho {
     grid-auto-columns: calc((100% - 16px) / 1.5);
   }
-}
-
-/* data de estreia do próximo episódio, no canto de cima do card */
-.capa-estreia {
-  position: absolute;
-top: 8px;
-left: 8px;
-  z-index: 2;
-padding: 4px 8px;
-  border-radius: 999px;
-  background: var(--gold);
-  color: #231803;
-  font-family: var(--ui);
-font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 </style>

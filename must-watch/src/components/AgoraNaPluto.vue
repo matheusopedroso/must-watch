@@ -115,7 +115,7 @@ async function abrir(p) {
 </template>
 
 <style scoped>
-.agora-pluto { width: 100%; max-width: 1072px; margin: 0 auto 32px; padding: 0 16px; }
+.agora-pluto { margin-bottom: 32px; } /* largura do container da página (HomeView) */
 .agora-trilho {
   /* 5 por vez (4 no tablet; no celular 2 e a ponta do 3º, para mostrar que rola) */
   grid-auto-flow: column; grid-auto-columns: calc((100% - 4 * 16px) / 5);
