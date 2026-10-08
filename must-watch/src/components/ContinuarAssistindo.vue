@@ -220,12 +220,16 @@ async function carregar() {
   }
 }
 
+/*
+ * Série com próximo episódio: abre a página do EPISÓDIO (sinopse, elenco, "Visto", onde assistir).
+ * Custo: a temporada e o resumo da série já estão em cache (o card usou); o episódio faz
+ * 1 consulta ao TMDB e as fotos do elenco ~1–3 leituras no Firestore (guardadas na sessão).
+ */
 function continuar(item) {
-  if (item.tipo === 'serie') {
+  if (item.tipo === 'serie' && item.temporada && item.episodio) {
     router.push({
-      name: 'temporada',
-      params: { serieId: item.id, temporada: item.temporada },
-      query: { episodio: String(item.episodio) },
+      name: 'episodio',
+      params: { serieId: item.id, temporada: item.temporada, episodio: item.episodio },
     })
     return
   }
