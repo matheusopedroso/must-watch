@@ -9,7 +9,7 @@
 import { computed, ref } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
 import { imagem, ondeAssistir } from '@/services/tmdb'
-import { analisarProvedor } from '@/utils/provedores'
+import { analisarProvedor, resumoOndeAssistir } from '@/utils/provedores'
 import { useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
@@ -50,19 +50,8 @@ const { stop } = useIntersectionObserver(cartao, async ([entrada]) => {
   carregouProvedores.value = true
 }, { rootMargin: '200px' })
 
-// Assinatura/grátis primeiro; se não houver, mostra que dá para alugar ou comprar
-const onde = computed(() => {
-  const p = provedores.value
-  if (!p) return { lista: [], rotulo: '' }
-  const vistos = new Set()
-  const unicos = (l) => (l || []).filter((x) => x.logo && !vistos.has(x.id) && vistos.add(x.id))
-  // os de "Meus streamings" primeiro
-  const streaming = unicos([...p.assinatura, ...p.gratis, ...p.anuncios])
-    .sort((a, b) => Number(meus.value.has(b.id)) - Number(meus.value.has(a.id)))
-  if (streaming.length) return { lista: streaming.slice(0, 4), rotulo: '' }
-  const loja = unicos([...p.aluguel, ...p.compra])
-  return { lista: loja.slice(0, 3), rotulo: loja.length ? 'Alugar ou comprar' : '' }
-})
+// Assinatura/grátis primeiro (os de "Meus streamings" na frente); sem eles, alugar ou comprar
+const onde = computed(() => resumoOndeAssistir(provedores.value, meus.value))
 const nomeProvedor = (x) => analisarProvedor(x.nome).nome
 
 // séries: o episódio que saiu ("T1 · E5"); estreia: "Estreia · T1 · E1"

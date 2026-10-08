@@ -1,0 +1,130 @@
+/*
+ * Regras das faixas da Início (funções puras, com testes em tests/inicio.test.mjs).
+ *   seriesAcompanhadas   séries com episódio visto ou em Assistidos, da vista mais recente para a mais antiga
+ *   episodiosDaSemana    "Esta semana nas suas séries": o que saiu nos últimos 7 dias (e não foi visto)
+ *                        e o que estreia nos próximos 7
+ *   baseDoPorqueViu      título visto recentemente que puxa a faixa "Porque você viu…" (muda a cada dia)
+ *   parametrosDoMomento  filtros de momento do sorteio (Até 1h30, Leve, Para a família, Aclamados)
+ *   destaqueDoDia        dublador do dia na faixa "Com a voz de…"
+ */
+
+const DIA_MS = 86_400_000
+
+// data local "AAAA-MM-DD" → meia-noite local (ms)
+function meiaNoite(iso) {
+  const [a, m, d] = String(iso || '').split('-').map(Number)
+  return a && m && d ? new Date(a, m - 1, d).getTime() : null
+}
+function hojeMeiaNoite(agora) {
+  const d = new Date(agora)
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+}
+// dias de hoje até a data (negativo = já passou)
+export const diasDesde = (iso, agora = Date.now()) => {
+  const alvo = meiaNoite(iso)
+  return alvo === null ? null : Math.round((alvo - hojeMeiaNoite(agora)) / DIA_MS)
+}
+
+const carimbo = (i) => Math.max(Number(i?.ultimaAssistidaEm || 0), Number(i?.quando || 0), Number(i?.adicionado || 0))
+
+/* séries acompanhadas: [id] (até `max`), da vista mais recentemente para a mais antiga */
+export function seriesAcompanhadas(episodiosVistos = {}, itens = [], max = 20) {
+  const ultimaVez = new Map()
+  for (const [chave, valor] of Object.entries(episodiosVistos || {})) {
+    const m = /^serie:(\d+):s\d+e\d+$/.exec(chave)
+    if (!m) continue
+    const quando = Number(typeof valor === 'number' ? valor : valor?.quando || 0)
+    ultimaVez.set(m[1], Math.max(ultimaVez.get(m[1]) || 0, quando))
+  }
+  for (const item of itens || []) {
+    if (item?.tipo !== 'serie' || !item.id) continue
+    // série marcada à mão como "vi antes" já terminou: não há o que acompanhar
+    if (item.visto === 'antes' && item.origem !== 'trakt' && !ultimaVez.has(String(item.id))) continue
+    const id = String(item.id)
+    ultimaVez.set(id, Math.max(ultimaVez.get(id) || 0, carimbo(item)))
+  }
+  return [...ultimaVez.entries()].sort((a, b) => b[1] - a[1]).slice(0, max).map(([id]) => Number(id))
+}
+
+/*
+ * resumos: [{ id, name, poster_path, backdrop_path, ultimoEpisodio, proximoEpisodio }] (resumoSerie)
+ * vistos: episodiosVistos ("serie:1:s2e3" → quando)
+ * → [{ chave, id, titulo, temporada, episodio, nome, data, imagem, novo: bool, dias }]
+ *   primeiro os que saíram (mais recentes antes), depois os que vêm (mais próximos antes)
+ */
+export function episodiosDaSemana(resumos = [], vistos = {}, agora = Date.now(), { janela = 7, max = 20 } = {}) {
+  const novos = []
+  const proximos = []
+  for (const s of resumos || []) {
+    if (!s?.id) continue
+    const item = (ep, novo) => ({
+      chave: `serie:${s.id}`,
+      id: s.id,
+      titulo: s.name,
+      temporada: ep.temporada,
+      episodio: ep.episodio,
+      nome: ep.nome || null,
+      data: ep.data,
+      imagem: ep.imagem || s.backdrop_path || s.poster_path || null,
+      novo,
+      dias: diasDesde(ep.data, agora),
+    })
+    const ultimo = s.ultimoEpisodio
+    const dUltimo = diasDesde(ultimo?.data, agora)
+    if (ultimo && dUltimo !== null && dUltimo <= 0 && dUltimo >= -janela
+      && !(`serie:${s.id}:s${ultimo.temporada}e${ultimo.episodio}` in (vistos || {}))) {
+      novos.push(item(ultimo, true))
+    }
+    const prox = s.proximoEpisodio
+    const dProx = diasDesde(prox?.data, agora)
+    if (prox && dProx !== null && dProx >= 0 && dProx <= janela) proximos.push(item(prox, false))
+  }
+  novos.sort((a, b) => b.dias - a.dias)
+  proximos.sort((a, b) => a.dias - b.dias)
+  return [...novos, ...proximos].slice(0, max)
+}
+
+/* "Porque você viu…": um dos 3 títulos vistos mais recentemente, um por dia (muda sem sortear) */
+export function baseDoPorqueViu(itens = [], agora = Date.now(), entre = 3) {
+  const recentes = (itens || [])
+    .filter((i) => i?.chave && i.id && (i.tipo === 'filme' || i.tipo === 'serie'))
+    .sort((a, b) => carimbo(b) - carimbo(a))
+    .slice(0, entre)
+  if (!recentes.length) return null
+  const dia = Math.floor(hojeMeiaNoite(agora) / DIA_MS)
+  return recentes[dia % recentes.length]
+}
+
+/*
+ * Filtros de momento (chips acima do carrossel). Um por vez; null = nenhum.
+ *   curtos   filmes de até 1h30; séries com episódios de até 30 min
+ *   leves    comédia, animação, família ou romance, sem terror/suspense/crime/guerra
+ *            (com gêneros escolhidos nos Filtros, só tira os pesados)
+ *   familia  classificação livre ou 10 anos
+ *   notas    aclamados: nota alta e muitos votos
+ * Devolve o que muda nos parâmetros do TMDB (discover).
+ */
+export const MOMENTOS = [
+  { id: 'curtos', rotulo: 'Até 1h30', dica: 'Filmes de até 1h30 e séries com episódios de até 30 min' },
+  { id: 'leves', rotulo: 'Leve', dica: 'Comédia, animação, família e romance' },
+  { id: 'familia', rotulo: 'Para a família', dica: 'Classificação livre ou 10 anos' },
+  { id: 'notas', rotulo: '★ Aclamados', dica: 'Nota alta e muitos votos' },
+]
+const LEVES = { filme: '35|16|10751|10749', serie: '35|16|10751' }
+const PESADOS = { filme: '27|53|80|10752', serie: '80|10768' }
+const FAMILIA = { filme: 'G|PG', serie: 'TV-Y|TV-Y7|TV-G|TV-PG' }
+
+export function parametrosDoMomento(momento, tipo, { temGeneros = false } = {}) {
+  const t = tipo === 'serie' ? 'serie' : 'filme'
+  if (momento === 'curtos') return { 'with_runtime.lte': t === 'serie' ? 30 : 90, 'with_runtime.gte': t === 'serie' ? 10 : 40 }
+  if (momento === 'leves') return temGeneros ? { without_genres: PESADOS[t] } : { with_genres: LEVES[t], without_genres: PESADOS[t] }
+  if (momento === 'familia') return { certification_country: 'US', certification: FAMILIA[t] }
+  if (momento === 'notas') return { 'vote_average.gte': 7.5, 'vote_count.gte': 600 }
+  return {}
+}
+
+/* dublador do dia: a lista da semana tem até 7, um para cada dia */
+export function destaqueDoDia(lista = [], agora = Date.now()) {
+  if (!lista?.length) return null
+  return lista[new Date(agora).getDay() % lista.length]
+}

@@ -3,6 +3,11 @@ import { computed, onMounted, ref, watch } from 'vue'
 import CarrosselEscolhas from '@/components/CarrosselEscolhas.vue'
 import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
 import AgoraNaPluto from '@/components/AgoraNaPluto.vue'
+import EpisodiosDaSemana from '@/components/EpisodiosDaSemana.vue'
+import PorqueVoceViu from '@/components/PorqueVoceViu.vue'
+import FaixaDublagem from '@/components/FaixaDublagem.vue'
+import GratisNosStreamings from '@/components/GratisNosStreamings.vue'
+import { MOMENTOS } from '@/utils/inicio'
 import ModalStreamings from '@/components/ModalStreamings.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
 import ModalFiltros from '@/components/ModalFiltros.vue'
@@ -10,6 +15,7 @@ import { useSessaoStore, FILTROS_CONTEUDO, TV_SUBTIPOS_BR } from '@/stores/sessa
 import { useConfigStore, CATALOGO_GENEROS } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
+import { useHistoricoStore } from '@/stores/historico'
 import { temChave } from '@/services/tmdb'
 import { useLocalStorage } from '@vueuse/core'
 import { LIMITE_SORTEIOS, registrarSorteio, restantesHoje } from '@/utils/limiteSorteio'
@@ -44,7 +50,7 @@ function sortearNovamente() {
 
 const streamingsAberto = ref(false)
 const filtrosAberto = ref(false)
-const destaque = ref(null)
+const historico = useHistoricoStore()
 
 const GENEROS_FILMES_RAPIDOS = [28, 12, 35, 18, 27, 10749]
 const generosFilmes = GENEROS_FILMES_RAPIDOS
@@ -64,6 +70,9 @@ const filtrosAtivos = computed(() => {
   return extras + rapido
 })
 
+// filtro de momento: um por vez; tocar no ativo desliga (trocar não gasta sorteio)
+const alternarMomento = (id) => { sessao.momento = sessao.momento === id ? null : id }
+
 function atualizarModo() {
   sessao.definirModo('home')
   if (temChave()) sessao.garantirSorteio()
@@ -74,6 +83,7 @@ watch(
     sessao.tipoConteudo,
     sessao.tvSubtipo,
     sessao.filtroRapido,
+    sessao.momento,
     JSON.stringify(config.filtros),
     JSON.stringify(sessao.filtrosExtras),
   ],
@@ -87,20 +97,46 @@ onMounted(() => {
   agoraSorteio.value = Date.now()
 })
 
-function decidir() {
-  if (sessao.estado !== 'pronto' || !sessao.midias.length || destaque.value) return
-  const escolhido = sessao.midias[Math.floor(Math.random() * sessao.midias.length)]
-  destaque.value = escolhido.chave
-  window.setTimeout(() => {
-    destaque.value = null
-    ui.abrirDetalhes(escolhido)
-  }, 450)
+/*
+ * "Já vi" num cartão: vai para Assistidos ("vi antes", sem nota) e o cartão dá lugar a outro
+ * título do mesmo tipo, sem gastar sorteio. A arte do novo é baixada antes da troca.
+ * "Desfazer" no aviso tira de Assistidos e devolve o título ao lugar.
+ */
+const trocando = ref(null)
+async function jaVi(m) {
+  if (trocando.value) return
+  if (!(await ui.exigirLogin('visto', () => jaVi(m)))) return
+  trocando.value = m.chave
+  const jaEstava = historico.jaAssistiu(m.chave)
+  if (!jaEstava) historico.marcar(m, 'antes')
+  try {
+    const novo = await sessao.candidatoNoLugar(m.chave)
+    if (novo) {
+      await carrossel.value?.prepararArte(novo)
+      sessao.substituir(m.chave, novo)
+    }
+    const desfazer = jaEstava ? null : () => {
+      historico.desmarcar(m.chave)
+      if (novo) sessao.substituir(novo.chave, m)
+    }
+    ui.avisar(novo ? `“${m.titulo}” foi para Assistidos ✓` : `“${m.titulo}” foi para Assistidos ✓ (sem outro título para pôr no lugar)`, { desfazer })
+  } catch {
+    ui.avisar(`“${m.titulo}” foi para Assistidos ✓`)
+  } finally {
+    trocando.value = null
+  }
 }
 </script>
 
 <template>
   <div class="home">
     <IndicadorPuxar :puxada="puxada" :limite="LIMITE" :atualizando="atualizando" />
+
+    <!-- Ordem pela intenção de quem abre: com histórico, primeiro o que é seu (continuar e episódios
+         da semana); para quem chegou agora essas faixas não aparecem e as sugestões abrem a tela -->
+    <ContinuarAssistindo v-if="conta.conectadoGoogle" />
+    <EpisodiosDaSemana />
+
     <!-- mesmo modelo de cabeçalho do "Continuar Assistindo" (ícone, título, setas) -->
     <div class="cabecalho-secao">
       <h1 class="cabecalho-secao-titulo">
@@ -141,6 +177,21 @@ function decidir() {
         </button>
       </div>
     </section>
+
+    <!-- momento: o "decide por mim" de verdade — a pessoa diz o que quer e o sorteio segue -->
+    <nav class="subtipos-tv momentos" aria-label="Para que momento">
+      <button
+        v-for="m in MOMENTOS"
+        :key="m.id"
+        class="subtipo"
+        :class="{ ativo: sessao.momento === m.id }"
+        :aria-pressed="sessao.momento === m.id"
+        :title="m.dica"
+        @click="alternarMomento(m.id)"
+      >
+        {{ m.rotulo }}
+      </button>
+    </nav>
 
     <nav v-if="sessao.tipoConteudo === 'serie'" class="subtipos-tv" aria-label="Formato de TV">
       <button
@@ -194,7 +245,8 @@ function decidir() {
         ref="carrossel"
         :midias="sessao.midias"
         :carregando="sessao.estado === 'carregando'"
-        :destaque="destaque"
+        :trocando="trocando"
+        @ja-vi="jaVi"
       />
 
       <div class="acoes-sorteio">
@@ -208,18 +260,15 @@ function decidir() {
           {{ restantes <= 0 ? 'Volta amanhã' : 'Sortear novamente' }}
           <span v-if="Number.isFinite(restantes) && restantes > 0" class="sortear-restantes" :aria-label="`${restantes} restantes hoje`">{{ restantes }}</span>
         </button>
-        <button class="decidir" :disabled="sessao.estado !== 'pronto' || Boolean(destaque)" @click="decidir">
-          <span aria-hidden="true">✦</span>
-          Decide por mim
-        </button>
       </div>
     </section>
 
-    <!-- depois das escolhas: filtros → carrossel → continuar assistindo -->
-    <ContinuarAssistindo v-if="conta.conectadoGoogle" />
-
+    <!-- depois das sugestões: o que puxa pelo gosto, a dublagem (a marca da casa) e o grátis -->
+    <PorqueVoceViu />
+    <FaixaDublagem />
     <!-- filmes passando agora nos canais grátis da Pluto TV -->
     <AgoraNaPluto />
+    <GratisNosStreamings />
 
 
     <p class="credito">
@@ -239,7 +288,8 @@ function decidir() {
   margin: 0 auto;
   padding-block: 24px;
 }
-h1.cabecalho-secao-titulo { margin: 0; font-weight: 700; }
+/* mesmo peso dos títulos das outras faixas (a Início agora tem várias, uma embaixo da outra) */
+h1.cabecalho-secao-titulo { margin: 0; font-weight: inherit; }
 /* celular: sem o menu do topo, a página sobe e o título fica no alto */
 @media (max-width: 560px) {
   .home { margin-top: calc(-1 * var(--topo-pagina) + env(safe-area-inset-top, 0px) + 16px); padding-top: 0; }
@@ -265,8 +315,7 @@ gap: 4px;
 }
 .tipo,
 .filtros,
-.sortear,
-.decidir {
+.sortear {
   border: 0;
   font-family: var(--ui);
   cursor: pointer;
@@ -295,6 +344,8 @@ font-size: 12px;
   overflow-x: auto;
   scrollbar-width: none;
 }
+/* momento logo acima dos gêneros/formatos: as duas linhas ficam juntas */
+.momentos:has(+ .subtipos-tv, + .subtipos-filmes) { margin-bottom: 8px; }
 .subtipos-tv::-webkit-scrollbar,
 .subtipos-filmes::-webkit-scrollbar { display: none; }
 .subtipo {
@@ -375,8 +426,7 @@ font-size: 12px;
 gap: 8px;
 margin-top: 24px;
 }
-.sortear,
-.decidir {
+.sortear {
   min-height: 44px;
 padding: 0 16px;
   border-radius: 999px;
@@ -385,13 +435,14 @@ font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
+/* única ação do sorteio (o "Decide por mim" saiu): botão principal, dourado */
 .sortear {
-  border: 1px solid rgba(244, 237, 224, 0.2);
-  background: transparent;
-  color: var(--cream);
+  background: var(--gold);
+  color: #231803;
+  box-shadow: 0 10px 24px rgba(232, 184, 75, 0.2);
 }
 .sortear:hover {
-  border-color: var(--gold);
+  filter: brightness(1.06);
 }
 /* sorteios que ainda restam hoje (não aparece para admin) */
 .sortear-restantes {
@@ -402,18 +453,12 @@ font-size: 12px;
   margin-left: 8px;
   padding: 0 8px;
   border-radius: 999px;
-  background: rgba(244, 237, 224, 0.1);
-  color: var(--muted);
+  background: rgba(35, 24, 3, 0.16);
+  color: #231803;
   font-size: 11px;
   letter-spacing: 0;
 }
-.decidir {
-  background: var(--gold);
-  color: #231803;
-  box-shadow: 0 10px 24px rgba(232, 184, 75, 0.2);
-}
-.sortear:disabled,
-.decidir:disabled {
+.sortear:disabled {
   opacity: 0.5;
   pointer-events: none;
 }

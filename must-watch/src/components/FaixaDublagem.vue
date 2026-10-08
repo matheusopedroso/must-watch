@@ -1,0 +1,56 @@
+<script setup>
+/*
+ * Início: "Com a voz de {dublador}" — a marca da casa. Um dublador por dia (7 por semana, escolhidos
+ * pela rotina de domingo entre os que mais dublaram), com títulos que ele dublou e o personagem.
+ * Custo: 1 leitura por aparelho por dia (indices/dublagemDestaques). Sem o documento, não aparece.
+ */
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import FaixaTitulos from './FaixaTitulos.vue'
+import { carregarDestaquesDublagemFirebase } from '@/services/firebase'
+import { imagem } from '@/services/tmdb'
+import { useUiStore } from '@/stores/ui'
+import { destaqueDoDia } from '@/utils/inicio'
+
+const router = useRouter()
+const ui = useUiStore()
+const lista = ref([])
+onMounted(async () => {
+  try { lista.value = await carregarDestaquesDublagemFirebase() } catch { lista.value = [] }
+})
+
+const dublador = computed(() => destaqueDoDia(lista.value))
+const itens = computed(() => (dublador.value?.obras || []).map((o) => ({
+  ...o,
+  imagem: o.poster,
+  info: o.personagem ? `Voz de ${o.personagem}` : o.ano || '',
+})))
+const verTodos = () => router.push({ name: 'ator', params: { id: dublador.value.id } })
+</script>
+
+<template>
+  <FaixaTitulos
+    v-if="dublador"
+    id="dublagem-dia"
+    :titulo="`Com a voz de ${dublador.nome}`"
+    :itens="itens"
+    :rotulo="`Títulos com a voz de ${dublador.nome}`"
+    @abrir="ui.abrirDetalhes"
+  >
+    <template #icone>
+      <img class="voz-foto radius-full" :src="imagem(dublador.foto, 'p')" alt="" />
+    </template>
+    <template #acao>
+      <button class="voz-todos" type="button" @click="verTodos">Ver os {{ dublador.total }}</button>
+    </template>
+  </FaixaTitulos>
+</template>
+
+<style scoped>
+.voz-foto { width: 28px; height: 28px; flex: 0 0 28px; object-fit: cover; border: 1px solid rgba(244, 237, 224, 0.26); }
+.voz-todos {
+  margin-right: 8px; padding: 4px 8px; border: 0; border-radius: 999px; background: none; color: var(--gold);
+  font-family: var(--ui); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.voz-todos:hover { text-decoration: underline; text-underline-offset: 3px; }
+</style>

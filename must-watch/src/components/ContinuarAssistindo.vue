@@ -157,7 +157,10 @@ function dataFutura(iso) {
 function resolverSeriesManuais(gruposComEpisodios) {
   const chavesComEpisodios = new Set(gruposComEpisodios.keys())
   return (historico.itens || [])
-    .filter((item) => item?.tipo === 'serie' && !chavesComEpisodios.has(item.chave))
+    // marcada à mão como "vi antes" (ex.: "Já vi" no carrossel) é série terminada: não há o que
+    // continuar. As do Trakt também vêm como "antes", mas seguem (o progresso é pelos episódios)
+    .filter((item) => item?.tipo === 'serie' && !chavesComEpisodios.has(item.chave)
+      && !(item.visto === 'antes' && item.origem !== 'trakt'))
     .map((item) => ({
       chave: item.chave,
       id: Number(item.id),

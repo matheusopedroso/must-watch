@@ -9,6 +9,7 @@ import { descobrir } from '@/services/tmdb'
 import { useConfigStore } from './config'
 import { useHistoricoStore } from './historico'
 import { guardarSorteio, lerSorteio } from '@/utils/sorteioDoDia'
+import { parametrosDoMomento } from '@/utils/inicio'
 
 const NOTA_MINIMA = 6.2
 const VOTOS_MINIMOS = 250
@@ -120,6 +121,8 @@ export const useSessaoStore = defineStore('sessao', () => {
   const tipoConteudo = ref('todos')
   const tvSubtipo = ref('todos')
   const filtroRapido = ref('sugestao')
+  // Início: filtro de momento ("Até 1h30", "Leve"…; utils/inicio.js). Só nesta visita do app.
+  const momento = ref(null)
   const midias = ref([])
   const estado = ref('carregando') // 'carregando' | 'pronto' | 'erro'
   let chaveAtual = '' // identifica o sorteio atual (tipo + dia + gênero + filtros)
@@ -235,6 +238,16 @@ export const useSessaoStore = defineStore('sessao', () => {
       p.certification_country = 'US'
       p.certification = codigos.join('|')
     }
+
+    // momento (Início): soma aos outros filtros; nos limites vale o mais restritivo
+    const mom = parametrosDoMomento(momento.value, tipo, { temGeneros: e.generos.length > 0 || Boolean(p.with_genres) })
+    if (mom['with_runtime.lte']) teto('with_runtime.lte', mom['with_runtime.lte'])
+    if (mom['with_runtime.gte']) piso('with_runtime.gte', mom['with_runtime.gte'])
+    if (mom['vote_average.gte']) piso('vote_average.gte', mom['vote_average.gte'])
+    if (mom['vote_count.gte']) piso('vote_count.gte', mom['vote_count.gte'])
+    if (mom.with_genres) p.with_genres = mom.with_genres
+    if (mom.without_genres) p.without_genres = [p.without_genres, mom.without_genres].filter(Boolean).join('|')
+    if (mom.certification) Object.assign(p, { certification_country: mom.certification_country, certification: mom.certification })
 
     if (filtroRapido.value === 'notas') {
       piso('vote_average.gte', 7.5)
@@ -352,7 +365,8 @@ export const useSessaoStore = defineStore('sessao', () => {
         })),
       )
 
-      const evitar = new Set()
+      // já assistidos ficam de fora (a pessoa marca "Já vi" e não quer ver de novo no sorteio)
+      const evitar = new Set(historico.itens.map((i) => i.chave))
       const porTipo = grupos.map((grupo) => candidatosDisponiveis(grupo.itens, evitar))
 
       // No modo TODOS, alterna filmes/séries quando os dois grupos têm opções.
@@ -370,7 +384,10 @@ export const useSessaoStore = defineStore('sessao', () => {
         const fallback = grupos
           .flatMap((grupo) => grupo.itens)
           .filter((m) => !resultado.some((x) => x.chave === m.chave))
-        resultado.push(...misturar(fallback).slice(0, 4 - resultado.length))
+        // primeiro os não assistidos; só se faltar, entram os já vistos (melhor que dar erro)
+        const naoVistos = fallback.filter((m) => !evitar.has(m.chave))
+        const vistos = fallback.filter((m) => evitar.has(m.chave))
+        resultado.push(...[...misturar(naoVistos), ...misturar(vistos)].slice(0, 4 - resultado.length))
       }
 
       if (resultado.length < 2) throw new Error('poucos resultados')
@@ -408,27 +425,37 @@ export const useSessaoStore = defineStore('sessao', () => {
 
   const contem = (chave) => midias.value.some((m) => m.chave === chave)
 
-  /* troca um título sorteado sem criar uma nova chamada a cada clique enquanto
-     ainda houver candidatos no pool em memória. */
-  async function trocar(chave) {
+  /*
+   * "Já vi" no carrossel: um título para o lugar de outro, do mesmo tipo primeiro (filme por
+   * filme), tirado do pool que já está em memória (sem consulta enquanto houver candidatos).
+   * Não aplica: a tela prepara a arte antes e chama substituir() (sem o cartão "piscar").
+   * Não conta como sorteio. Sem alternativa: null.
+   */
+  async function candidatoNoLugar(chave) {
+    const atual = midias.value.find((m) => m.chave === chave)
     const generoId = generoDoDia()
-    const tipos = tiposAtivos()
+    const tipos = tiposAtivos().sort((a, b) => Number(b === atual?.tipo) - Number(a === atual?.tipo))
     const evitar = new Set([
       ...midias.value.map((m) => m.chave),
-      ...sorteadosRecentes.value,
       ...historico.itens.map((i) => i.chave),
     ])
-
     for (const tipo of tipos) {
-      const opcoes = candidatosDisponiveis(await obterPool(tipo, parametros(generoId, tipo), 8), evitar)
-      if (opcoes.length) {
-        const novo = opcoes[Math.floor(Math.random() * opcoes.length)]
-        midias.value = midias.value.map((m) => (m.chave === chave ? novo : m))
-        registrarSorteados([novo])
-        return novo
-      }
+      const pool = await obterPool(tipo, parametros(generoId, tipo), 8)
+      // primeiro os que não saíram há pouco; se acabarem, qualquer um não assistido
+      const opcoes = candidatosDisponiveis(pool, evitar)
+      const lista = opcoes.length ? opcoes : pool.filter((m) => !evitar.has(m.chave))
+      if (lista.length) return lista[Math.floor(Math.random() * lista.length)]
     }
-    throw new Error('sem alternativas')
+    return null
+  }
+
+  // troca o título (mesma posição) e guarda o sorteio do dia já com a troca
+  function substituir(chave, novo) {
+    if (!novo || !contem(chave)) return false
+    midias.value = midias.value.map((m) => (m.chave === chave ? novo : m))
+    registrarSorteados([novo])
+    if (modo.value === 'home') guardarSorteioDoDia(chaveAtual, midias.value)
+    return true
   }
 
   return {
@@ -446,12 +473,14 @@ export const useSessaoStore = defineStore('sessao', () => {
     aplicarExtras,
     limparExtras,
     filtroRapido,
+    momento,
     midias,
     TV_SUBTIPOS_BR,
     estado,
     sortear,
     garantirSorteio,
     contem,
-    trocar,
+    candidatoNoLugar,
+    substituir,
   }
 })

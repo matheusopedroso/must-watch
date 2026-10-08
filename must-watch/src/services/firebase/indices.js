@@ -1,5 +1,6 @@
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { gerarIndiceBuscaDubladoresFirebase, gerarIndicePessoasLocaisFirebase, listaDeDubladores } from './pessoas.js'
+import { apagarCopia, modoTesteAtivo } from '@/services/modoTeste'
 
 /*
  * Admin → "Atualizar índices": lê dubladores/ e pessoas/ UMA vez cada e monta os
@@ -42,3 +43,38 @@ export const carregarSaudeFirebase = () => lerIndice('saude')
 
 // cobertura da base: { obras, filmes, series, obrasWiki, vinculos, comEstudio, porOrigem, dubladores, atualizadoEm }
 export const carregarCoberturaFirebase = () => lerIndice('cobertura')
+
+/*
+ * Faixa "Com a voz de…" da Início: indices/dublagemDestaques (rotina de domingo, destaques.js).
+ * 1 leitura por aparelho por dia (guardado no localStorage até virar o dia); null se ainda não existe.
+ * → [{ id, nome, foto, total, obras: [{ chave, tipo, id, titulo, poster, ano, personagem }] }]
+ */
+const CHAVE_DESTAQUES = 'mustwatch:dublagem-destaques'
+const diaDeHoje = () => new Date().toDateString()
+export function lerDestaquesDublagem(doc) {
+  if (!doc || typeof doc.dados !== 'string') return []
+  let bruto
+  try { bruto = JSON.parse(doc.dados) } catch { return [] }
+  return (Array.isArray(bruto) ? bruto : []).map(([id, nome, foto, total, obras]) => ({
+    id, nome, foto, total,
+    obras: (obras || []).map(([chave, titulo, poster, ano, personagem]) => {
+      const [tipo, numero] = String(chave).split(':')
+      return { chave, tipo, id: Number(numero), titulo, poster, ano, personagem }
+    }),
+  }))
+}
+export async function carregarDestaquesDublagemFirebase() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_DESTAQUES) || 'null')
+    if (salvo?.dia === diaDeHoje() && salvo.doc) return lerDestaquesDublagem(salvo.doc)
+  } catch { /* sem cópia */ }
+  const doc = await lerIndice('dublagemDestaques')
+  if (doc) {
+    try { localStorage.setItem(CHAVE_DESTAQUES, JSON.stringify({ dia: diaDeHoje(), doc })) } catch { /* sem espaço */ }
+  } else if (modoTesteAtivo()) {
+    // ainda não gerado: não guarda "não existe" (nem no aparelho, nem na cópia do modo de teste),
+    // senão a faixa só apareceria no dia seguinte (ou nunca, no modo de teste)
+    await apagarCopia('doc:indices/dublagemDestaques')
+  }
+  return lerDestaquesDublagem(doc)
+}

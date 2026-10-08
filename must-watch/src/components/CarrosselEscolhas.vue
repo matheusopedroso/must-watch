@@ -4,10 +4,14 @@
  * centro, com as pontas dos vizinhos aparecendo; arrastar (dedo ou mouse) ou as bolinhas trocam.
  * Pôster limpo (sem o nome) com título, classificação, ano e tipo embaixo; sem pôster limpo,
  * fica o pôster normal (que já traz o nome) e só o selo "Novidade".
+ * Em cada cartão: onde assistir (logos, os de "Meus streamings" na frente; 1 consulta ao TMDB
+ * por título, em cache) e "Já vi" (a Início marca como assistido e troca só aquele cartão).
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { extrasDoCarrossel, imagem, semanaAtual, srcsetPoster } from '@/services/tmdb'
-import { CATALOGO_GENEROS } from '@/stores/config'
+import { extrasDoCarrossel, imagem, ondeAssistir, semanaAtual, srcsetPoster } from '@/services/tmdb'
+import { CATALOGO_GENEROS, useConfigStore } from '@/stores/config'
+import { useHistoricoStore } from '@/stores/historico'
+import { analisarProvedor, resumoOndeAssistir } from '@/utils/provedores'
 import { useUiStore } from '@/stores/ui'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
@@ -31,10 +35,22 @@ function guardarArtesDaSemana(itens) {
 const props = defineProps({
   midias: { type: Array, default: () => [] },
   carregando: { type: Boolean, default: false },
-  destaque: { type: String, default: null }, // chave escolhida pelo "Decide por mim"
+  trocando: { type: String, default: null }, // chave do cartão sendo trocado ("Já vi")
 })
+const emit = defineEmits(['ja-vi'])
 
 const ui = useUiStore()
+const config = useConfigStore()
+const historico = useHistoricoStore()
+
+// lista nova ou só um cartão trocado ("Já vi")? A troca não recomeça o carrossel nem volta ao esqueleto
+const chavesDe = () => props.midias.map((m) => m.chave).join()
+function umaTroca(atual, anterior) {
+  if (!anterior) return false
+  const a = atual.split(',')
+  const b = anterior.split(',')
+  return a.length === b.length && a.filter((k, i) => k !== b[i]).length === 1
+}
 const trilho = ref(null)
 
 const NOME_GENERO = new Map(CATALOGO_GENEROS.map((g) => [g.id, g.nome]))
@@ -113,8 +129,9 @@ async function normalizar() {
   medir()
 }
 
-// novas escolhas: recomeça sem looping, com o 1º título no centro
-watch(() => props.midias.map((m) => m.chave).join(), async () => {
+// novas escolhas: recomeça sem looping, com o 1º título no centro (troca de um cartão: fica onde está)
+watch(chavesDe, async (atual, anterior) => {
+  if (umaTroca(atual, anterior)) return
   loopou.value = false
   posicao.value = 0
   await nextTick()
@@ -196,10 +213,42 @@ watch(
   },
   { immediate: true },
 )
-// sorteio novo: volta ao skeleton até as novas artes baixarem
-watch(() => props.midias.map((m) => m.chave).join(), (atual, anterior) => {
-  if (anterior !== undefined && atual !== anterior) artesProntas.value = false
+// sorteio novo: volta ao skeleton até as novas artes baixarem (troca de um cartão, não)
+watch(chavesDe, (atual, anterior) => {
+  if (anterior !== undefined && atual !== anterior && !umaTroca(atual, anterior)) artesProntas.value = false
 })
+
+/*
+ * "Já vi": antes de o cartão novo entrar, a arte dele já vem baixada e travada (como a dos
+ * outros), e o onde assistir também — assim ele aparece pronto, sem trocar de imagem na tela.
+ */
+async function prepararArte(m) {
+  if (!m) return
+  const [extra, provedores] = await Promise.all([
+    m.chave in extras.value ? extras.value[m.chave] : extrasDoCarrossel(m.tipo, m.id).catch(() => ({ poster: null, classificacao: null })),
+    m.chave in onde.value ? onde.value[m.chave] : ondeAssistir(m.tipo, m.id),
+  ])
+  onde.value = { ...onde.value, [m.chave]: provedores }
+  const exibido = extra?.exibido || extra?.poster || m.poster
+  if (exibido) {
+    await Promise.race([baixar({ src: imagem(exibido, 'g'), srcset: srcsetPoster(exibido) }), new Promise((ok) => setTimeout(ok, ESPERA_MAX))])
+  }
+  extras.value = { ...extras.value, [m.chave]: { ...extra, exibido } }
+  guardarArtesDaSemana(extras.value)
+}
+
+/* onde assistir de cada título do sorteio (consulta em cache: voltar à Início não repete) */
+const onde = ref({}) // chave -> provedores (TMDB) | null
+watch(chavesDe, async () => {
+  const faltam = props.midias.filter((m) => !(m.chave in onde.value))
+  if (!faltam.length) return
+  const resultados = await Promise.all(faltam.map((m) => ondeAssistir(m.tipo, m.id)))
+  onde.value = { ...onde.value, ...Object.fromEntries(faltam.map((m, i) => [m.chave, resultados[i]])) }
+}, { immediate: true })
+const meus = computed(() => new Set(config.filtros.streamingAtivo ? config.filtros.streamingSelecionados || [] : []))
+const ondePorChave = computed(() => Object.fromEntries(props.midias.map((m) =>
+  [m.chave, resumoOndeAssistir(onde.value[m.chave], meus.value, { maxStreaming: 3, maxLoja: 2 })])))
+const nomeProvedor = (p) => analisarProvedor(p.nome).nome
 // rede lenta: não segura o skeleton para sempre
 setTimeout(() => { if (props.midias.length && !artesProntas.value) { travarExibidos(); artesProntas.value = true; ui.inicioPronto = true } }, ESPERA_MAX * 3)
 
@@ -280,12 +329,7 @@ const anterior = () => {
   else voltarParaUltimo() // no 1º título, antes de dar a volta: vai para o último
 }
 const proximo = () => irPara(posicao.value + 1)
-const irParaTitulo = (i) => irPara(inicioMeio.value + i) // bolinhas e "Decide por mim"
-// "Decide por mim": leva o escolhido ao centro
-watch(() => props.destaque, (chave) => {
-  const i = props.midias.findIndex((m) => m.chave === chave)
-  if (i >= 0) irParaTitulo(i)
-})
+const irParaTitulo = (i) => irPara(inicioMeio.value + i) // bolinhas
 
 /*
  * Passa sozinho a cada INTERVALO. Pausa com o mouse em cima, com foco do teclado,
@@ -336,6 +380,7 @@ onBeforeUnmount(() => {
 
 // o cabeçalho da seção (na Início) usa as setas daqui
 defineExpose({
+  prepararArte, // "Já vi": a Início prepara o cartão novo antes de trocar
   anterior,
   proximo,
   podeVoltar: computed(() => n.value > 1), // no 1º título, a seta volta para o último
@@ -401,7 +446,8 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
         v-pre-carregar="m"
         :key="itens[k].chave"
         class="cartao"
-        :class="{ ativo: k === posicao, destaque: m.chave === destaque && k === posicao }"
+        :class="{ ativo: k === posicao, trocando: m.chave === trocando }"
+        :aria-busy="m.chave === trocando"
         role="button"
         tabindex="0"
         :aria-label="`${m.titulo}${detalhe(m) ? `, ${detalhe(m)}` : ''}`"
@@ -412,7 +458,24 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
         <img v-if="m.poster" class="poster" :src="imagem(posterDe(m), 'g')" :srcset="srcsetPoster(posterDe(m))" sizes="(max-width: 560px) 72vw, 320px" :alt="`Pôster de ${m.titulo}`" :loading="k < 2 ? 'eager' : 'lazy'" />
         <div v-else class="poster vazio">{{ m.titulo }}</div>
 
-        <BotaoQueroVer :midia="m" class="canto-sup" />
+        <span class="canto-sup d-flex gap-sx">
+          <BotaoQueroVer :midia="m" />
+          <!-- "Já vi": vai para Assistidos e o cartão dá lugar a outro título (não gasta sorteio) -->
+          <button
+            class="botao-redondo ja-vi"
+            :class="{ on: historico.jaAssistiu(m.chave) }"
+            type="button"
+            :disabled="Boolean(trocando)"
+            :aria-label="`Já vi ${m.titulo}: tirar das sugestões`"
+            title="Já vi"
+            @click.stop="emit('ja-vi', m)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </button>
+        </span>
         <BotaoLista :midia="m" class="canto-sup-dir" />
 
         <!-- texto só sobre o pôster limpo (o normal já traz o nome na arte) -->
@@ -425,8 +488,26 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
             <span v-if="classificacaoDe(m)" class="classif" :class="`c-${classificacaoDe(m)}`">{{ classificacaoDe(m) }}</span>
             {{ infoDe(m) }}
           </span>
+          <span v-if="ondePorChave[m.chave]?.lista.length" class="onde d-flex align-center gap-sx">
+            <img
+              v-for="p in ondePorChave[m.chave].lista"
+              :key="p.id"
+              class="onde-logo"
+              :src="imagem(p.logo, 'p')"
+              :alt="nomeProvedor(p)"
+              :title="nomeProvedor(p)"
+              loading="lazy"
+            />
+            <small v-if="ondePorChave[m.chave].rotulo">{{ ondePorChave[m.chave].rotulo }}</small>
+          </span>
         </div>
-        <span v-else-if="novidade(m)" class="selo selo-solto">Novidade</span>
+        <!-- pôster normal (já traz o nome): só o selo e os logos, embaixo -->
+        <span v-else-if="novidade(m) || ondePorChave[m.chave]?.lista.length" class="rodape-solto d-grid gap-sx">
+          <span v-if="novidade(m)" class="selo">Novidade</span>
+          <span v-if="ondePorChave[m.chave]?.lista.length" class="onde onde-solta d-flex align-center gap-sx p-sx">
+            <img v-for="p in ondePorChave[m.chave].lista" :key="p.id" class="onde-logo" :src="imagem(p.logo, 'p')" :alt="nomeProvedor(p)" :title="nomeProvedor(p)" loading="lazy" />
+          </span>
+        </span>
       </article>
       </template>
     </div>
@@ -470,7 +551,16 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
 .sem-entrada .cartao { animation: none; }
 @keyframes surgir { from { opacity: 0; } }
 .cartao.ativo { transform: none; opacity: 1; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
-.cartao.destaque { box-shadow: 0 0 0 3px var(--gold), 0 24px 60px rgba(0, 0, 0, 0.55); }
+.cartao.trocando { opacity: 0.45; pointer-events: none; }
+/* "Já vi" ao lado do coração; marcado (já assistido), dourado como os outros botões ligados */
+.ja-vi.on svg { stroke: var(--gold); }
+.ja-vi:disabled { opacity: 0.5; cursor: default; }
+/* onde assistir: logos pequenos embaixo das informações (os da pessoa primeiro) */
+.onde { justify-content: center; }
+.onde-logo { width: 24px; height: 24px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+.onde small { color: rgba(246, 239, 221, 0.8); font-family: var(--ui); font-size: 11px; font-weight: 700; }
+.rodape-solto { position: absolute; left: 50%; bottom: 16px; z-index: 2; justify-items: center; transform: translateX(-50%); pointer-events: none; }
+.onde-solta { border-radius: 999px; background: rgba(10, 8, 5, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .cartao:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .poster { width: 100%; height: 100%; object-fit: cover; display: block; }
 .poster.vazio { display: grid; place-items: center; padding: 24px; color: var(--muted); text-align: center; }
@@ -505,7 +595,6 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
   padding: 4px 8px; border-radius: 8px; background: rgba(244, 237, 224, 0.92); color: #14100b;
   font-family: var(--ui); font-size: 11px; font-weight: 800;
 }
-.selo-solto { position: absolute; left: 50%; bottom: 16px; z-index: 1; transform: translateX(-50%); }
 .cartao.espiao:first-child {
   /* ficam na margem esquerda do trilho: aparecem, mas a rolagem não chega neles; tocar leva ao título.
      O mais à esquerda é cortado pela borda do container, como o último da direita */

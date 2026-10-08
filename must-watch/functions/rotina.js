@@ -5,10 +5,12 @@
  *   2. resumo de todos os estúdios (estudiosObras/{slug} + partes)
  *   3. índice da Busca (indices/dubladoresBusca) e cobertura (indices/cobertura)
  *   4. tamanhos dos documentos + resultado da limpeza (indices/saude)
+ *   5. faixa "Com a voz de…" da Início (indices/dublagemDestaques, destaques.js)
  * Sem `gravar`, só calcula e devolve o relatório.
  */
 const { reconstruirEstudios, registrarSaude } = require('./vinculos')
 const { gravarIndiceBusca, calcularCobertura, encontrarOrfaos, semOrfaos, limparOrfaos } = require('./indices')
+const { montarDestaquesDublagem, gravarDestaquesDublagem } = require('./destaques')
 
 // trava de segurança: muitas sobras de uma vez indica erro de comparação, não sujeira de verdade
 const limiteDeLimpeza = (totalIndice) => Math.max(500, Math.round(totalIndice * 0.01))
@@ -47,7 +49,12 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
     await db.collection('indices').doc('cobertura').set({ ...cobertura, atualizadoEm: agora })
   }
   const saude = gravar ? await registrarSaude(db, estudios, agora, busca.buscaBytes + 64, limpeza) : null
-  return { estudios, limpeza, cobertura, busca, saude, orfaos, revisar, leituras: dubladores.size + dublagens.size }
+
+  // 5. dubladores da semana na Início (com os mesmos documentos: sem leitura a mais)
+  const destaques = gravar
+    ? await gravarDestaquesDublagem(db, docsDubladores, agora)
+    : { dubladores: JSON.parse(montarDestaquesDublagem(docsDubladores, agora).dados).length }
+  return { estudios, limpeza, cobertura, busca, saude, destaques, orfaos, revisar, leituras: dubladores.size + dublagens.size }
 }
 
 module.exports = { executarRotina, limiteDeLimpeza }
