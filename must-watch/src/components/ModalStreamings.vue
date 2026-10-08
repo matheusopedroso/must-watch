@@ -109,7 +109,7 @@ function alternarFiltro() {
 <template>
   <ModalBase :aberto="aberto" rotulo="Meus streamings" @fechar="emit('fechar')">
     <h2 class="titulo">Meus streamings</h2>
-    <p class="desc">Marque os serviços que você assina. A Sessão do dia passa a sortear só o que está disponível neles.</p>
+    <p class="desc">Marque os serviços que você assina. A Sessão do dia passa a sortear só o que está disponível neles, e a faixa "Agora na Pluto TV" só aparece se a Pluto TV estiver marcada.</p>
 
     <button
       v-if="config.filtros.streamingSelecionados?.length"

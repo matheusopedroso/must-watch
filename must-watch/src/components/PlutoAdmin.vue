@@ -4,20 +4,72 @@
  * (e avisa aqui se parou: a API da Pluto não é oficial e pode mudar);
  * o botão busca na hora (função plutoAtualizar). A lista mostra o que está no ar em cada
  * canal, com busca, para conferir a grade (região, nomes dos títulos, número do canal).
+ * Canais fixos (pluto/canais): todos os títulos com canal próprio, para conferir e remover
+ * sem abrir título por título. Os cadastrados antes de guardar o nome buscam o nome no TMDB
+ * (só ao abrir a lista; ao salvar de novo pela página do título, passam a guardar).
  */
 import { computed, onMounted, ref } from 'vue'
-import { atualizarGradePlutoFirebase, carregarGradePlutoFirebase } from '@/services/firebase'
+import {
+  atualizarGradePlutoFirebase, carregarCanaisFixosPlutoFirebase, carregarGradePlutoFirebase, salvarCanalFixoPlutoFirebase,
+} from '@/services/firebase'
+import { imagem, normalizar, tmdb } from '@/services/tmdb'
 import { useUiStore } from '@/stores/ui'
-import { linkCanalPluto, noAr, normalizarTituloPluto } from '@/utils/pluto'
+import { linkCanalPluto, listaCanaisFixos, noAr, normalizarTituloPluto } from '@/utils/pluto'
 
 const ui = useUiStore()
 const grade = ref(null)
+const fixos = ref([])
 const ocupado = ref(false)
 
 onMounted(async () => {
-  // no admin, sempre a versão do banco (1 leitura): é aqui que se confere a grade
-  try { grade.value = await carregarGradePlutoFirebase({ forcar: true }) } catch { grade.value = null }
+  // no admin, sempre a versão do banco (1 leitura cada): é aqui que se confere
+  const [g, f] = await Promise.allSettled([
+    carregarGradePlutoFirebase({ forcar: true }),
+    carregarCanaisFixosPlutoFirebase({ forcar: true }),
+  ])
+  grade.value = g.status === 'fulfilled' ? g.value : null
+  fixos.value = f.status === 'fulfilled' ? listaCanaisFixos(f.value) : []
 })
+
+/* canais fixos sem o nome do título (cadastrados antes): busca no TMDB ao abrir a lista */
+let nomesBuscados = false
+async function completarNomes(evento) {
+  if (nomesBuscados || !evento.target.open) return
+  nomesBuscados = true
+  const caminho = { filme: 'movie', serie: 'tv' }
+  await Promise.all(fixos.value.filter((c) => !c.titulo && caminho[c.tipo]).map(async (c) => {
+    try {
+      const m = normalizar(await tmdb(`${caminho[c.tipo]}/${c.id}`), c.tipo)
+      Object.assign(c, { titulo: m.titulo, poster: c.poster || m.poster })
+    } catch { /* fica o código */ }
+  }))
+  fixos.value = [...fixos.value]
+}
+
+const abrirTitulo = (c) => ui.abrirDetalhes({ chave: c.chave, tipo: c.tipo, id: c.id, titulo: c.titulo || '', poster: c.poster })
+
+const removendo = ref(null)
+async function remover(c) {
+  if (removendo.value) return
+  const ok = await ui.confirmar({
+    grupo: 'Pluto TV',
+    titulo: `Tirar o canal fixo de ${c.titulo || c.chave}?`,
+    mensagem: 'O selo "Ver no Pluto TV" volta a aparecer só quando o título estiver na grade.',
+    confirmar: 'Tirar',
+    perigo: true,
+  })
+  if (!ok) return
+  removendo.value = c.chave
+  try {
+    await salvarCanalFixoPlutoFirebase(c.chave, null)
+    fixos.value = fixos.value.filter((x) => x.chave !== c.chave)
+    ui.avisar('Canal fixo removido')
+  } catch (erro) {
+    ui.avisar(`Não foi possível remover (${erro?.message || erro})`)
+  } finally {
+    removendo.value = null
+  }
+}
 
 async function atualizar() {
   if (ocupado.value) return
@@ -91,6 +143,25 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
         </li>
       </ul>
     </details>
+    <details class="pluto-lista" @toggle="completarNomes">
+      <summary>Canais fixos ({{ fixos.length }})</summary>
+      <p v-if="!fixos.length" class="texto m-t-sx">
+        Nenhum ainda. Na página do título: ⋮ Mais → "Canal fixo na Pluto TV".
+      </p>
+      <ul v-else class="d-grid m-t-sx">
+        <li v-for="c in fixos" :key="c.chave" class="d-flex align-center gap-sx p-bl-sx">
+          <img v-if="c.poster" class="pluto-poster radius-sx" :src="imagem(c.poster, 'p')" alt="" loading="lazy" />
+          <span v-else class="pluto-poster radius-sx" aria-hidden="true" />
+          <span class="pluto-item d-grid">
+            <button class="pluto-link" type="button" @click="abrirTitulo(c)">{{ c.titulo || c.chave }}</button>
+            <a :href="linkCanalPluto(c)" target="_blank" rel="noopener"><small>{{ c.nome || c.slug }} ↗</small></a>
+          </span>
+          <button class="pluto-remover" type="button" :disabled="removendo === c.chave" :aria-label="`Tirar o canal fixo de ${c.titulo || c.chave}`" @click="remover(c)">
+            {{ removendo === c.chave ? 'Tirando…' : 'Tirar' }}
+          </button>
+        </li>
+      </ul>
+    </details>
     <div>
       <button class="btn-secundario" type="button" :disabled="ocupado" @click="atualizar">
         {{ ocupado ? 'Atualizando…' : 'Atualizar agora' }}
@@ -110,4 +181,16 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
 .pluto-num { width: 48px; flex: 0 0 auto; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .pluto-item { min-width: 0; font-size: 13px; }
 .pluto-item small { color: var(--muted); font-size: 12px; }
+.pluto-item { flex: 1; }
+.pluto-poster { width: 32px; height: 48px; flex: 0 0 auto; object-fit: cover; background: rgba(244, 237, 224, 0.06); }
+.pluto-link {
+  overflow: hidden; padding: 0; border: 0; background: none; color: var(--cream); font: inherit; font-weight: 700;
+  text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+}
+.pluto-link:hover, .pluto-link:focus-visible { color: var(--gold); }
+.pluto-remover {
+  flex: 0 0 auto; padding: 8px; border: 0; background: none; color: #ff8a8d; font: inherit; font-size: 12px;
+  font-weight: 700; cursor: pointer;
+}
+.pluto-remover:disabled { opacity: 0.5; cursor: default; }
 </style>

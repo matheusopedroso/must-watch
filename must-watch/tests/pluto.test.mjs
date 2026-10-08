@@ -1,7 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import { lerGradePluto, programasDoTitulo, normalizarTituloPluto, linkCanalPluto, noAr, slugDoCanalPluto, filmesNoAr } from '@/utils/pluto'
+import {
+  lerGradePluto, programasDoTitulo, normalizarTituloPluto, linkCanalPluto, noAr, slugDoCanalPluto, filmesNoAr,
+  exibicaoDoTitulo, quandoPassaPluto, mostrarFaixaPluto, listaCanaisFixos,
+} from '@/utils/pluto'
 
 const require = createRequire(import.meta.url)
 const { montarGrade } = require('../functions/pluto.js')
@@ -119,4 +122,41 @@ test('mapa: procura só o que é novo, liga a grade e esquece o que sumiu', asyn
   const [p] = programasDoTitulo(grade, { tipo: 'filme', chave: 'filme:603', titulo: 'Matrix (nome diferente no app)' }, AG)
   assert.equal(p.chave, 'filme:603')
   assert.equal(programasDoTitulo(grade, { tipo: 'filme', chave: 'filme:999', titulo: 'Matrix' }, AG).length, 0)
+})
+
+test('exibição: no ar agora ou a próxima; sem nada, null', () => {
+  const midia = { tipo: 'filme', titulo: 'E Se... Você Tivesse uma Segunda Chance?' }
+  assert.ok(noAr(exibicaoDoTitulo(grade, midia, AGORA), AGORA))
+  // depois que acabou a exibição das 19h50, a próxima é a da madrugada
+  const depois = Date.parse('2026-10-07T22:00:00Z')
+  const proxima = exibicaoDoTitulo(grade, midia, depois)
+  assert.equal(proxima.inicio, Date.parse('2026-10-08T01:00:00Z'))
+  assert.ok(!noAr(proxima, depois))
+  assert.equal(exibicaoDoTitulo(grade, { tipo: 'filme', titulo: 'Outro filme' }, AGORA), null)
+})
+
+test('quando passa: hoje, amanhã, com e sem minutos (hora local)', () => {
+  const agora = new Date(2026, 9, 8, 13, 0).getTime()
+  assert.equal(quandoPassaPluto(new Date(2026, 9, 8, 22, 0).getTime(), agora), 'Hoje às 22h')
+  assert.equal(quandoPassaPluto(new Date(2026, 9, 8, 14, 5).getTime(), agora), 'Hoje às 14h05')
+  assert.equal(quandoPassaPluto(new Date(2026, 9, 9, 1, 30).getTime(), agora), 'Amanhã às 1h30')
+  assert.equal(quandoPassaPluto(new Date(2026, 9, 10, 9, 0).getTime(), agora), 'Sáb às 9h')
+})
+
+test('faixa da Início e "Meus streamings"', () => {
+  assert.equal(mostrarFaixaPluto(undefined), true)
+  assert.equal(mostrarFaixaPluto({ streamingAtivo: false, streamingSelecionados: [8] }), true) // filtro desligado
+  assert.equal(mostrarFaixaPluto({ streamingAtivo: true, streamingSelecionados: [] }), true)   // nada marcado
+  assert.equal(mostrarFaixaPluto({ streamingAtivo: true, streamingSelecionados: [8, 300] }), true)
+  assert.equal(mostrarFaixaPluto({ streamingAtivo: true, streamingSelecionados: [8, 119] }), false)
+})
+
+test('canais fixos em lista: mais recentes primeiro, sem entradas quebradas', () => {
+  const lista = listaCanaisFixos({
+    'serie:1234': { slug: 'mr-bean', nome: 'Mr. Bean', titulo: 'Mr. Bean', em: 10 },
+    'filme:603': { slug: 'matrix', em: 20 },
+    'filme:1': null,
+  })
+  assert.deepEqual(lista.map((c) => c.chave), ['filme:603', 'serie:1234'])
+  assert.deepEqual([lista[0].tipo, lista[0].id, lista[0].titulo, lista[0].nome], ['filme', 603, null, null])
 })

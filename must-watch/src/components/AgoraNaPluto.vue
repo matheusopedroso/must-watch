@@ -5,26 +5,38 @@
  * guardada no aparelho). Os títulos já vêm ligados ao TMDB pelo servidor: tocar abre a página
  * do filme na hora; sem par, busca no TMDB pelo nome e, sem nada, abre o canal na Pluto.
  * "Assistir" abre direto o canal. Filmes já assistidos ficam de fora. Some com poucos filmes.
+ * Respeita "Meus streamings": com o filtro ligado e sem a Pluto TV marcada, nem lê a grade.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { carregarGradePlutoFirebase } from '@/services/firebase'
 import { buscar, imagem } from '@/services/tmdb'
-import { filmesNoAr, posterPluto, linkCanalPluto, normalizarTituloPluto } from '@/utils/pluto'
+import { filmesNoAr, posterPluto, linkCanalPluto, normalizarTituloPluto, mostrarFaixaPluto } from '@/utils/pluto'
 import { useUiStore } from '@/stores/ui'
 import { useHistoricoStore } from '@/stores/historico'
+import { useConfigStore } from '@/stores/config'
 import { useTrilho } from '@/composables/useTrilho'
 
 const MINIMO = 3
 const ui = useUiStore()
 const historico = useHistoricoStore()
+const config = useConfigStore()
 const grade = ref(null)
 const agora = ref(Date.now())
 const abrindo = ref(null)
 let relogio = null
 
-onMounted(async () => {
+const visivel = computed(() => mostrarFaixaPluto(config.filtros))
+let carregada = false
+async function carregar() {
+  if (carregada || !visivel.value) return
+  carregada = true
+  try { grade.value = await carregarGradePlutoFirebase() } catch { grade.value = null; carregada = false }
+}
+// marcou a Pluto TV (ou desligou o filtro) com a Início aberta: carrega na hora
+watch(visivel, carregar)
+onMounted(() => {
   relogio = setInterval(() => { agora.value = Date.now() }, 60_000)
-  try { grade.value = await carregarGradePlutoFirebase() } catch { grade.value = null }
+  carregar()
 })
 onBeforeUnmount(() => clearInterval(relogio))
 
@@ -67,7 +79,7 @@ async function abrir(p) {
 </script>
 
 <template>
-  <section v-if="filmes.length >= MINIMO" class="agora-pluto" aria-labelledby="agora-pluto-titulo">
+  <section v-if="visivel && filmes.length >= MINIMO" class="agora-pluto" aria-labelledby="agora-pluto-titulo">
     <div class="cabecalho-secao">
       <span class="cabecalho-secao-titulo">
         <span class="cabecalho-secao-icone" aria-hidden="true"><span class="ponto radius-full" /></span>

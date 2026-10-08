@@ -73,6 +73,50 @@ export function programasDoTitulo(grade, midia, agora = Date.now()) {
 
 export const noAr = (p, agora = Date.now()) => p.inicio <= agora && agora < p.fim
 
+// o que está passando agora ou, se não está, a próxima exibição (dentro das 12 h da grade)
+export function exibicaoDoTitulo(grade, midia, agora = Date.now()) {
+  const lista = programasDoTitulo(grade, midia, agora)
+  return lista.find((p) => noAr(p, agora)) || lista[0] || null
+}
+
+/*
+ * Quando começa, em poucas palavras (hora local): "Hoje às 22h", "Hoje às 14h30", "Amanhã às 1h".
+ * Mais longe que amanhã (não acontece com a grade de 12 h): "Sáb às 9h".
+ */
+const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+export function quandoPassaPluto(inicio, agora = Date.now()) {
+  const d = new Date(inicio)
+  const dia = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const diferenca = Math.round((dia(d) - dia(new Date(agora))) / 86_400_000)
+  const min = d.getMinutes()
+  const horario = `${d.getHours()}h${min ? String(min).padStart(2, '0') : ''}`
+  const quando = diferenca <= 0 ? 'Hoje' : diferenca === 1 ? 'Amanhã' : DIAS[d.getDay()]
+  return `${quando} às ${horario}`
+}
+
+/*
+ * "Meus streamings" e a faixa "Agora na Pluto TV": com o filtro ligado e a Pluto TV fora da
+ * seleção, a faixa não aparece (nem lê a grade). Sem filtro ou sem seleção, aparece.
+ * 300 = Pluto TV no TMDB (provedores de streaming)
+ */
+export const ID_PROVEDOR_PLUTO = 300
+export function mostrarFaixaPluto(filtros) {
+  const ids = filtros?.streamingSelecionados || []
+  if (!filtros?.streamingAtivo || !ids.length) return true
+  return ids.map(Number).includes(ID_PROVEDOR_PLUTO)
+}
+
+// canais fixos do admin, em lista (mais recentes primeiro): [{ chave, tipo, id, slug, nome, titulo, poster, em }]
+export function listaCanaisFixos(titulos = {}) {
+  return Object.entries(titulos || {})
+    .filter(([, c]) => c?.slug)
+    .map(([chave, c]) => {
+      const [tipo, id] = chave.split(':')
+      return { chave, tipo, id: Number(id), slug: c.slug, nome: c.nome || null, titulo: c.titulo || null, poster: c.poster || null, em: Number(c.em) || 0 }
+    })
+    .sort((a, b) => b.em - a.em)
+}
+
 // link do canal no site/app da Pluto TV: /br/live-tv/<slug do canal> (o "#número" não escolhe o canal)
 export function linkCanalPluto(canal) {
   if (canal?.slug) return `https://pluto.tv/br/live-tv/${canal.slug}`

@@ -4,9 +4,10 @@ import { modoTesteAtivo, apagarCopia } from '@/services/modoTeste'
 
 /*
  * Pluto TV no app, dois documentos (1 leitura cada, guardados no aparelho por 30 min):
- *   pluto/grade   o que passa nas próximas horas (função plutoGrade, a cada hora)
+ *   pluto/grade   o que passa nas próximas 12 horas (função plutoGrade, a cada 3 horas)
  *   pluto/canais  canais FIXOS cadastrados pelo admin: título com canal próprio, sempre no ar
- *                 { titulos: { "serie:1234": { slug, nome, em } } }
+ *                 { titulos: { "serie:1234": { slug, nome, titulo, poster, em } } }
+ *                 (titulo e poster: para a lista do admin não precisar ir ao TMDB)
  * Assim, abrir vários títulos não relê nada.
  */
 const VALIDADE_MS = 30 * 60 * 1000
@@ -54,7 +55,7 @@ export async function carregarGradePlutoFirebase({ forcar = false } = {}) {
   return lerGradePluto(await lerDocPluto('grade', forcar))
 }
 
-// canais fixos: { chaveDoTitulo: { slug, nome } }
+// canais fixos: { chaveDoTitulo: { slug, nome, titulo, poster, em } }
 export async function carregarCanaisFixosPlutoFirebase({ forcar = false } = {}) {
   if (!firebaseConfigurado) return {}
   const dados = await lerDocPluto('canais', forcar)
@@ -63,7 +64,7 @@ export async function carregarCanaisFixosPlutoFirebase({ forcar = false } = {}) 
 
 /*
  * Admin: define (ou tira, com canal null) o canal fixo de um título.
- * canal: { slug, nome }. Atualiza o cache do aparelho sem reler.
+ * canal: { slug, nome, titulo, poster }. Atualiza o cache do aparelho sem reler.
  */
 export async function salvarCanalFixoPlutoFirebase(chave, canal) {
   if (!firebaseConfigurado || !chave) return false
@@ -74,7 +75,14 @@ export async function salvarCanalFixoPlutoFirebase(chave, canal) {
   const atual = await carregarCanaisFixosPlutoFirebase()
   let titulos
   if (canal?.slug) {
-    const entrada = { slug: String(canal.slug).slice(0, 120), nome: String(canal.nome || '').trim().slice(0, 80) || null, em: Date.now() }
+    const texto = (v, max) => String(v || '').trim().slice(0, max) || null
+    const entrada = {
+      slug: String(canal.slug).slice(0, 120),
+      nome: texto(canal.nome, 80),
+      titulo: texto(canal.titulo, 200),
+      poster: texto(canal.poster, 300),
+      em: Date.now(),
+    }
     await setDoc(ref, { titulos: { [chave]: entrada } }, { merge: true })
     titulos = { ...atual, [chave]: entrada }
   } else {

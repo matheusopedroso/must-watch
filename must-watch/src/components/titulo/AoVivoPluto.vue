@@ -2,12 +2,13 @@
 /*
  * Selo "● Ver no Pluto TV" ao lado do tipo (Filme/Série) quando o título está na Pluto TV:
  *   - canal fixo cadastrado pelo admin (título com canal próprio, ex.: Mr. Bean): sempre aparece
- *   - senão, pela grade: só enquanto está passando
+ *   - senão, pela grade: "● Ver no Pluto TV" enquanto está passando; antes de começar,
+ *     "Hoje às 22h na Pluto TV" (a grade cobre as próximas 12 h; vira "ao vivo" sozinho na hora)
  * pluto/canais e pluto/grade: 1 leitura cada a cada 30 min, guardadas no aparelho.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { carregarCanaisFixosPlutoFirebase, carregarGradePlutoFirebase } from '@/services/firebase'
-import { linkCanalPluto, noAr, programasDoTitulo } from '@/utils/pluto'
+import { exibicaoDoTitulo, linkCanalPluto, noAr, quandoPassaPluto } from '@/utils/pluto'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -35,12 +36,17 @@ onBeforeUnmount(() => clearInterval(relogio))
 const fixo = computed(() => fixos.value[props.midia.chave] || null)
 const atual = computed(() => (fixo.value
   ? { canal: { slug: fixo.value.slug, nome: fixo.value.nome || 'Pluto TV' }, fixo: true }
-  : programasDoTitulo(grade.value, props.midia, agora.value).find((p) => noAr(p, agora.value)) || null))
+  : exibicaoDoTitulo(grade.value, props.midia, agora.value)))
+// ainda não começou: mostra quando passa
+const emBreve = computed(() => Boolean(atual.value && !atual.value.fixo && !noAr(atual.value, agora.value)))
+const quando = computed(() => (emBreve.value ? quandoPassaPluto(atual.value.inicio, agora.value) : ''))
 const hora = (ms) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 const dica = computed(() => {
   if (!atual.value) return ''
-  if (atual.value.fixo) return `De graça, no canal ${atual.value.canal.nome} da Pluto TV`
-  return `Ao vivo agora, de graça, no canal ${atual.value.canal.nome} da Pluto TV (até ${hora(atual.value.fim)})`
+  const canal = `no canal ${atual.value.canal.nome} da Pluto TV`
+  if (atual.value.fixo) return `De graça, ${canal}`
+  if (emBreve.value) return `${quando.value}, de graça, ${canal}`
+  return `Ao vivo agora, de graça, ${canal} (até ${hora(atual.value.fim)})`
 })
 </script>
 
@@ -48,6 +54,7 @@ const dica = computed(() => {
   <a
     v-if="atual"
     class="selo-pluto d-inline-flex align-center gap-sx"
+    :class="{ 'em-breve': emBreve }"
     :href="linkCanalPluto(atual.canal)"
     target="_blank"
     rel="noopener"
@@ -55,7 +62,7 @@ const dica = computed(() => {
     :aria-label="dica"
   >
     <i class="ponto radius-full" aria-hidden="true" />
-    Ver no Pluto TV
+    {{ emBreve ? `${quando} na Pluto TV` : 'Ver no Pluto TV' }}
   </a>
 </template>
 
@@ -69,6 +76,9 @@ const dica = computed(() => {
 .selo-pluto:hover, .selo-pluto:focus-visible { border-color: #e5484d; color: #fff; }
 .ponto { width: 8px; height: 8px; flex: 0 0 auto; background: #e5484d; animation: piscar 1.4s ease-in-out infinite; }
 @keyframes piscar { 50% { opacity: 0.25; } }
+/* ainda não está no ar: sem piscar, ponto vazado */
+.em-breve { color: var(--cream); border-color: rgba(244, 237, 224, 0.28); }
+.em-breve .ponto { background: transparent; box-shadow: inset 0 0 0 1.5px #e5484d; animation: none; }
 @media (max-width: 560px) { .selo-pluto { font-size: 9px; } }
 @media (prefers-reduced-motion: reduce) { .ponto { animation: none; } }
 </style>
