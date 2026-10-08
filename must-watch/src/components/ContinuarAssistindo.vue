@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHistoricoStore } from '@/stores/historico'
 import { useContinuarStore } from '@/stores/continuar'
@@ -7,6 +7,7 @@ import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
 import ModalAcoes from './ModalAcoes.vue'
 import { episodiosDaTemporada, imagem, resumoSerie, temChave } from '@/services/tmdb'
+import { useTrilho } from '@/composables/useTrilho'
 
 const MAX_ITENS = 30
 const router = useRouter()
@@ -17,9 +18,9 @@ const conta = useContaStore()
 
 const itens = ref([])
 const token = ref(0)
+// setas do cabeçalho + arrastar com o mouse (o clique depois de arrastar não abre o card)
 const trilhoRef = ref(null)
-const podeVoltar = ref(false)
-const podeAvancar = ref(false)
+const trilho = useTrilho(trilhoRef)
 
 const temHistorico = computed(() =>
   (historico.itens?.length || 0) > 0 || Object.keys(historico.episodiosVistos || {}).length > 0,
@@ -280,49 +281,14 @@ function remover(item) {
 const linkOndeAssistir = (item) =>
   `https://www.themoviedb.org/${item.tipo === 'serie' ? 'tv' : 'movie'}/${item.id}/watch?locale=BR`
 
-function atualizarNavegacao() {
-  const el = trilhoRef.value
-  if (!el) {
-    podeVoltar.value = false
-    podeAvancar.value = false
-    return
-  }
-
-  const limite = Math.max(0, el.scrollWidth - el.clientWidth)
-  podeVoltar.value = el.scrollLeft > 4
-  podeAvancar.value = el.scrollLeft < limite - 4
-}
-
-function rolarCarrossel(direcao = 1) {
-  const el = trilhoRef.value
-  if (!el) return
-
-  const passo = el.clientWidth
-  el.scrollBy({
-    left: direcao * passo,
-    behavior: 'smooth',
-  })
-
-  window.setTimeout(atualizarNavegacao, 320)
-}
-
 watch(
   [() => historico.itens, () => historico.episodiosVistos, () => continuarStore.ocultos],
   () => carregar(),
   { deep: true, immediate: true },
 )
 
-watch(
-  () => itens.value.length,
-  () => nextTick(atualizarNavegacao),
-  { immediate: true },
-)
-
-window.addEventListener('resize', atualizarNavegacao, { passive: true })
-
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', atualizarNavegacao)
-})
+// rolagem e tamanho da tela o useTrilho já acompanha; aqui, quando os cards chegam
+watch(() => itens.value.length, () => nextTick(trilho.atualizar))
 </script>
 
 <template>
@@ -341,24 +307,25 @@ onBeforeUnmount(() => {
           class="cabecalho-secao-seta"
           type="button"
           aria-label="Voltar títulos de continuar assistindo"
-          :disabled="!podeVoltar"
-          @click="rolarCarrossel(-1)"
+          :disabled="!trilho.podeVoltar.value"
+          @click="trilho.rolar(-1)"
         >‹</button>
         <button
           class="cabecalho-secao-seta"
           type="button"
           aria-label="Avançar títulos de continuar assistindo"
-          :disabled="!podeAvancar"
-          @click="rolarCarrossel(1)"
+          :disabled="!trilho.podeAvancar.value"
+          @click="trilho.rolar(1)"
         >›</button>
       </span>
     </div>
 
     <div
       ref="trilhoRef"
-      class="continuar-trilho"
+      class="continuar-trilho d-grid gap-default"
+      :class="{ arrastando: trilho.arrastando.value }"
       aria-label="Filmes e séries para continuar assistindo"
-      @scroll.passive="atualizarNavegacao"
+      v-on="trilho.eventos"
     >
       <template v-if="carregando && !itens.length">
         <div v-for="n in 3" :key="n" class="continuar-item esqueleto-item" aria-hidden="true">
@@ -405,7 +372,7 @@ onBeforeUnmount(() => {
           ⋮
         </button>
 
-        <div class="continuar-titulo-linha">
+        <div class="continuar-titulo-linha d-flex align-center gap-sx m-t-sx">
           <h3 :title="item.titulo">{{ item.titulo }}</h3>
           <button
             v-if="item.tipo === 'serie' && item.temporada && !item.estreia"
@@ -452,17 +419,9 @@ padding: 0 16px;
   min-height: 218px;
 }
 
-
-
-
-
-
-
 .continuar-trilho {
-  display: grid;
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - 32px) / 3);
-  gap: 16px;
   overflow-x: auto;
   scrollbar-width: none;
   scroll-snap-type: x proximity;
@@ -470,6 +429,18 @@ padding: 0 16px;
 }
 
 .continuar-trilho::-webkit-scrollbar { display: none; }
+
+/* arrastar com o mouse (no celular o dedo já rola) */
+@media (hover: hover) and (pointer: fine) {
+  .continuar-trilho { cursor: grab; }
+}
+.continuar-trilho.arrastando {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+.continuar-trilho.arrastando .continuar-item,
+.continuar-trilho.arrastando .continuar-capa { cursor: grabbing; }
 
 .continuar-item {
   min-width: 0;
@@ -560,13 +531,6 @@ font-size: 24px;
   background: rgba(20, 16, 10, 0.45);
 }
 
-.continuar-titulo-linha {
-  display: flex;
-  align-items: center;
-gap: 8px;
-margin-top: 8px;
-}
-
 .continuar-titulo-linha h3 {
   min-width: 0;
   flex: 1 1 auto;
@@ -647,7 +611,7 @@ margin-top: 8px;
   }
 
   .continuar-trilho {
-    grid-auto-columns: calc((100% - 12px) / 2);
+    grid-auto-columns: calc((100% - 16px) / 2);
   }
 }
 
@@ -659,20 +623,7 @@ padding: 0 16px;
 
   /* celular: 1 card e meio na tela (o meio card mostra que dá para rolar) */
   .continuar-trilho {
-    grid-auto-columns: calc((100% - 12px) / 1.5);
-gap: 16px;
-  }
-
-  .continuar-titulo-linha h3 {
-font-size: 12px;
-  }
-
-  .continuar-meta {
-font-size: 12px;
-  }
-
-  .continuar-titulo-linha h3 {
-font-size: 12px;
+    grid-auto-columns: calc((100% - 16px) / 1.5);
   }
 }
 
