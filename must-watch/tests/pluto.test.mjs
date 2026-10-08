@@ -67,3 +67,56 @@ test('filmes no ar: só filmes, um por título, com pôster', () => {
   assert.deepEqual(lista.map((p) => p.titulo), ['E Se... Você Tivesse Uma Segunda Chance?'])
   assert.equal(lista[0].poster, 'https://images.pluto.tv/e/p.jpg')
 })
+
+const servidor = require('../functions/pluto.js')
+
+test('TMDB: escolhe pelo nome igual, aceita começo do nome e confere o ano', () => {
+  const r = [
+    { id: 1, title: 'Sexta-Feira 13', original_title: 'Friday the 13th', release_date: '1980-05-09' },
+    { id: 2, title: 'Sexta-Feira 13: Parte 5 - Um Novo Começo', original_title: 'Friday the 13th: A New Beginning', release_date: '1985-03-22' },
+  ]
+  assert.equal(servidor.escolherTmdb(r, 'Sexta-Feira 13 - Parte 5', true)?.id, 2)
+  assert.equal(servidor.escolherTmdb(r, 'Sexta-Feira 13 (1980)', true, 1980)?.id, 1)
+  assert.equal(servidor.escolherTmdb(r, 'Outro Filme', true), null)
+  assert.equal(servidor.escolherTmdb([{ id: 9, name: 'Lost', original_name: 'Lost', first_air_date: '2004-09-22' }], 'Lost', false)?.id, 9)
+})
+
+test('mapa: procura só o que é novo, liga a grade e esquece o que sumiu', async () => {
+  const AG = Date.parse('2026-10-08T15:00:00Z')
+  const programas = [
+    ['c1', AG, AG + 1, 'Matrix', null, 'f', 'https://pluto/p.jpg'],
+    ['c2', AG, AG + 1, 'Lost', 'Lost', 's', null],
+    ['c3', AG, AG + 1, 'Já conhecido', null, 'f', null],
+  ]
+  const mapa = {
+    'f:ja conhecido': ['filme:5', '/ja.jpg', 1999, AG - 1000, AG - 1000],
+    'f:antigo': ['filme:6', null, null, AG - 100 * 24 * 3600e3, AG - 100 * 24 * 3600e3],
+  }
+  const pedidos = []
+  const original = globalThis.fetch
+  globalThis.fetch = async (url) => {
+    const u = new URL(url)
+    pedidos.push(`${u.pathname.split('/').pop()}:${u.searchParams.get('query')}`)
+    const filme = u.pathname.endsWith('movie')
+    const results = filme
+      ? [{ id: 603, title: 'Matrix', original_title: 'The Matrix', release_date: '1999-03-31', poster_path: '/matrix.jpg' }]
+      : [{ id: 4607, name: 'Lost', original_name: 'Lost', first_air_date: '2004-09-22', poster_path: '/lost.jpg' }]
+    return { ok: true, json: async () => ({ results }) }
+  }
+  try {
+    const mudou = await servidor.completarMapa(mapa, programas, 'chave', AG)
+    assert.equal(mudou, true)
+  } finally {
+    globalThis.fetch = original
+  }
+  assert.deepEqual(pedidos.sort(), ['movie:Matrix', 'tv:Lost'])
+  assert.equal(mapa['f:antigo'], undefined)
+  servidor.aplicarMapa(programas, mapa)
+  assert.deepEqual(programas.map((p) => [p[7], p[6]]), [['filme:603', '/matrix.jpg'], ['serie:4607', '/lost.jpg'], ['filme:5', '/ja.jpg']])
+
+  // no app: a grade v3 casa pelo código, mesmo com o nome diferente
+  const grade = lerGradePluto({ versao: 3, dados: JSON.stringify({ canais: { c1: [1, 'Filmes', 'filmes', null] }, programas }) })
+  const [p] = programasDoTitulo(grade, { tipo: 'filme', chave: 'filme:603', titulo: 'Matrix (nome diferente no app)' }, AG)
+  assert.equal(p.chave, 'filme:603')
+  assert.equal(programasDoTitulo(grade, { tipo: 'filme', chave: 'filme:999', titulo: 'Matrix' }, AG).length, 0)
+})

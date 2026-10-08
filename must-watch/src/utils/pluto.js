@@ -3,7 +3,7 @@
  * o que está passando de um título. Sem Firebase aqui: funções puras, com testes.
  */
 
-// documento → { atualizadoEm, programas: [{ canal, inicio, fim, titulo, serie, filme, poster }] }
+// documento → { atualizadoEm, ate, ultimaFalha, programas: [{ canal, inicio, fim, titulo, serie, filme, poster, chave, ano }] }
 // (versão 1 tinha mais campos por programa; o pôster muda de posição)
 export function lerGradePluto(doc) {
   if (!doc || typeof doc.dados !== 'string') return null
@@ -19,10 +19,19 @@ export function lerGradePluto(doc) {
     return {
       canal: canais[canalId] || { id: canalId, numero: null, nome: 'Pluto TV', slug: null, logo: null },
       inicio, fim, titulo, serie, filme: tipo === 'f',
+      // pôster: "/abc.jpg" (TMDB) ou link completo (Pluto)
       poster: (v1 ? item[9] : item[6]) || null,
+      // versão 3: título já ligado ao TMDB no servidor ("filme:603"), e o ano
+      chave: v1 ? null : item[7] || null,
+      ano: v1 ? null : item[8] || null,
     }
   })
-  return { atualizadoEm: Number(doc.atualizadoEm) || 0, ate: Number(doc.ate) || 0, programas }
+  return {
+    atualizadoEm: Number(doc.atualizadoEm) || 0,
+    ate: Number(doc.ate) || 0,
+    ultimaFalha: doc.ultimaFalha?.em ? { em: Number(doc.ultimaFalha.em), mensagem: String(doc.ultimaFalha.mensagem || '') } : null,
+    programas,
+  }
 }
 
 // "E Se... Você Tivesse Uma Segunda Chance? (2018)" → "e se voce tivesse uma segunda chance"
@@ -37,7 +46,8 @@ export function normalizarTituloPluto(texto) {
 }
 
 /*
- * Programas da grade que são este título (filme pelo título; série pelo nome da série),
+ * Programas da grade que são este título: pelo código do TMDB (ligado no servidor) ou,
+ * sem ele, pelo nome (filme pelo título; série pelo nome da série),
  * do que está no ar para o que vem depois. Títulos muito curtos (menos de 3 letras)
  * não entram, para não casar por acaso.
  */
@@ -53,6 +63,8 @@ export function programasDoTitulo(grade, midia, agora = Date.now()) {
   return grade.programas
     .filter((p) => p.fim > agora)
     .filter((p) => {
+      // ligado ao TMDB no servidor: compara pelo código (exato); sem código, pelo nome
+      if (p.chave) return p.chave === midia.chave
       const candidatos = ehSerie ? [p.serie, p.titulo] : [p.titulo, p.serie]
       return candidatos.some((c) => nomes.has(normalizarTituloPluto(c)))
     })
@@ -97,3 +109,7 @@ export function filmesNoAr(grade, agora = Date.now(), limite = 20) {
     })
     .slice(0, limite)
 }
+
+// endereço do pôster: "/abc.jpg" é do TMDB; link completo é da Pluto (pede o tamanho)
+export const posterPluto = (poster, imagemTmdb, largura = 240, altura = 360) =>
+  (!poster ? null : poster.startsWith('/') ? imagemTmdb(poster, 'c') : imagemPluto(poster, largura, altura))

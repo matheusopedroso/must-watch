@@ -2,19 +2,21 @@
 /*
  * Início: "Agora na Pluto TV" — filmes passando agora, de graça, nos canais da Pluto TV.
  * Usa a mesma grade do selo da página do título (pluto/grade: 1 leitura a cada 30 min,
- * guardada no aparelho). Tocar no filme abre a página dele no app (busca no TMDB pelo
- * título); sem correspondência, abre o canal na Pluto. "Assistir" abre direto o canal.
- * Some quando há poucos filmes no ar.
+ * guardada no aparelho). Os títulos já vêm ligados ao TMDB pelo servidor: tocar abre a página
+ * do filme na hora; sem par, busca no TMDB pelo nome e, sem nada, abre o canal na Pluto.
+ * "Assistir" abre direto o canal. Filmes já assistidos ficam de fora. Some com poucos filmes.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { carregarGradePlutoFirebase } from '@/services/firebase'
-import { buscar } from '@/services/tmdb'
-import { filmesNoAr, imagemPluto, linkCanalPluto, normalizarTituloPluto } from '@/utils/pluto'
+import { buscar, imagem } from '@/services/tmdb'
+import { filmesNoAr, posterPluto, linkCanalPluto, normalizarTituloPluto } from '@/utils/pluto'
 import { useUiStore } from '@/stores/ui'
+import { useHistoricoStore } from '@/stores/historico'
 import { useTrilho } from '@/composables/useTrilho'
 
 const MINIMO = 3
 const ui = useUiStore()
+const historico = useHistoricoStore()
 const grade = ref(null)
 const agora = ref(Date.now())
 const abrindo = ref(null)
@@ -27,8 +29,10 @@ onMounted(async () => {
 onBeforeUnmount(() => clearInterval(relogio))
 
 // sem as vinhetas: "programa" com o mesmo nome do canal (ex.: "Runtime" no canal Runtime)
-const filmes = computed(() => filmesNoAr(grade.value, agora.value, 30)
+// e sem os filmes que a pessoa já assistiu (quando o servidor ligou o título ao TMDB)
+const filmes = computed(() => filmesNoAr(grade.value, agora.value, 40)
   .filter((p) => normalizarTituloPluto(p.titulo) !== normalizarTituloPluto(p.canal.nome))
+  .filter((p) => !p.chave || !historico.jaAssistiu(p.chave))
   .slice(0, 20))
 
 // setas do cabeçalho + arrastar com o mouse
@@ -37,9 +41,15 @@ const trilho = useTrilho(trilhoRef)
 watch(() => filmes.value.length, () => nextTick(trilho.atualizar))
 const hora = (ms) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
-// título da Pluto → filme do TMDB (mesmo nome, sem acento/pontuação); sem par, abre a Pluto
+// sem código (grade antiga ou título não achado): procura pelo nome; sem par, abre a Pluto
 async function abrir(p) {
   if (abrindo.value) return
+  // ligado ao TMDB no servidor: abre direto
+  if (p.chave) {
+    const [tipo, id] = p.chave.split(':')
+    ui.abrirDetalhes({ chave: p.chave, tipo, id: Number(id), titulo: p.titulo, poster: p.poster?.startsWith('/') ? p.poster : null, ano: p.ano })
+    return
+  }
   abrindo.value = p.titulo
   try {
     const alvo = normalizarTituloPluto(p.titulo)
@@ -79,7 +89,7 @@ async function abrir(p) {
     >
       <article v-for="p in filmes" :key="`${p.canal.id}-${p.inicio}`" class="agora-item d-grid gap-sx" role="listitem">
         <button class="agora-capa radius-default overflow-hidden" type="button" :aria-label="`Abrir ${p.titulo}`" :aria-busy="abrindo === p.titulo" @click="abrir(p)">
-          <img v-if="p.poster" :src="imagemPluto(p.poster, 240, 360)" :alt="`Pôster de ${p.titulo}`" loading="lazy" />
+          <img v-if="p.poster" :src="posterPluto(p.poster, imagem)" :alt="`Pôster de ${p.titulo}`" loading="lazy" />
           <span v-else class="agora-sem-capa p-sx">{{ p.titulo }}</span>
         </button>
         <strong class="agora-titulo" :title="p.titulo">{{ p.titulo }}</strong>
