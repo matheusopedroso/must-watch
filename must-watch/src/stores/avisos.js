@@ -1,0 +1,89 @@
+/*
+ * Dados de "Suas estreias" (Início) e dos Avisos (Ajustes → Avisos, bolinha do Perfil/sininho),
+ * carregados uma vez só para as três telas:
+ *   - séries que você vê (as 20 mais recentes) e títulos que você acompanha, sem os pausados
+ *   - resumo de cada uma no TMDB (em cache na sessão) — nada no Firestore
+ * "Já vi este aviso" fica só no aparelho (mustwatch:avisos-vistos): abrir a aba Avisos marca todos.
+ * Regras em utils/inicio.js (faixa) e utils/avisos.js (avisos).
+ */
+import { defineStore } from 'pinia'
+import { computed, ref, watch } from 'vue'
+import { useLocalStorage } from '@vueuse/core'
+import { estreiaDoFilme, resumoSerie, temChave } from '@/services/tmdb'
+import { useHistoricoStore } from '@/stores/historico'
+import { useAcompanhamentoStore } from '@/stores/acompanhamento'
+import { useConfigStore } from '@/stores/config'
+import { episodiosDaSemana, estreiasAcompanhadas, juntarEstreias, seriesAcompanhadas } from '@/utils/inicio'
+import { gerarAvisos } from '@/utils/avisos'
+
+export const useAvisosStore = defineStore('avisos', () => {
+  const historico = useHistoricoStore()
+  const acompanhamento = useAcompanhamentoStore()
+  const config = useConfigStore()
+
+  const resumos = ref([])       // séries que você vê
+  const dadosSeguidos = ref({}) // chave do acompanhado -> resumo da série / estreia do filme
+  const carregado = ref(false)
+  const vistos = useLocalStorage('mustwatch:avisos-vistos', [])
+  let token = 0
+  let iniciado = false
+
+  const pausada = (chave) => acompanhamento.estaPausada(chave)
+  const series = computed(() => seriesAcompanhadas(historico.episodiosVistos, historico.itens, 20)
+    .filter((id) => !pausada(`serie:${id}`)))
+  // série pausada some com tudo dela (inteira ou temporada)
+  const seguidos = computed(() => acompanhamento.listaAcompanhando()
+    .filter((a) => !pausada(a.tipo === 'filme' ? a.chave : `serie:${a.id}`)))
+
+  async function carregar() {
+    const meu = ++token
+    if (!temChave()) return
+    const [lista, dados] = await Promise.all([
+      Promise.all(series.value.map((id) => resumoSerie(id).catch(() => null))),
+      Promise.all(seguidos.value.map((a) => (a.tipo === 'filme' ? estreiaDoFilme(a.id) : resumoSerie(a.id)).catch(() => null))),
+    ])
+    if (meu !== token) return
+    resumos.value = lista.filter(Boolean)
+    dadosSeguidos.value = Object.fromEntries(seguidos.value.map((a, i) => [a.chave, dados[i]]).filter(([, d]) => d))
+    carregado.value = true
+  }
+
+  /* chamado por quem mostra (TabBar, Suas estreias): recarrega quando muda série vista,
+     título acompanhado ou pausa */
+  // (o watch fica no escopo do store, não no do componente que chamou: não para quando ele sai)
+  watch(() => `${series.value.join(',')}|${seguidos.value.map((a) => a.chave).join(',')}`, () => {
+    if (iniciado) carregar()
+  })
+  function iniciar() {
+    if (iniciado) return
+    iniciado = true
+    carregar()
+  }
+
+  // faixa "Suas estreias": o que saiu e o que vem
+  const estreias = computed(() => juntarEstreias(
+    episodiosDaSemana(resumos.value, historico.episodiosVistos),
+    estreiasAcompanhadas(seguidos.value, dadosSeguidos.value, Date.now(), { jaVisto: historico.jaAssistiu }),
+  ))
+
+  // avisos: só o que já saiu (últimos 7 dias), nos tipos escolhidos em Ajustes
+  const avisos = computed(() => gerarAvisos({
+    resumos: resumos.value,
+    vistos: historico.episodiosVistos,
+    acompanhados: seguidos.value,
+    dados: dadosSeguidos.value,
+    jaVisto: historico.jaAssistiu,
+    tipos: config.avisos,
+  }))
+  const vistosSet = computed(() => new Set(vistos.value))
+  const naoVistos = computed(() => avisos.value.filter((a) => !vistosSet.value.has(a.chave)))
+
+  /* abriu a aba Avisos: marca todos. Guarda só os da lista atual (avisos duram 7 dias: a lista
+     não cresce sem parar) */
+  function marcarVistos() {
+    if (!carregado.value) return
+    vistos.value = avisos.value.map((a) => a.chave)
+  }
+
+  return { iniciar, carregado, estreias, avisos, naoVistos, marcarVistos }
+})

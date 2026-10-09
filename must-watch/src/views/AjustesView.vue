@@ -1,7 +1,7 @@
 <script setup>
 /*
  * Ajustes em abas por tipo — Conta (Google, Trakt) · Conteúdo (streamings, adulto, sugestões) ·
- * App (instalar) · Admin (só admin). Os cartões ficam um embaixo do outro (CartaoAjuste.vue).
+ * Avisos (episódio novo, estreias; o Perfil abre aqui quando há novidade) · App (instalar) · Admin. Os cartões ficam um embaixo do outro (CartaoAjuste.vue).
  * A aba fica na URL (?aba=conteudo): voltar reabre a mesma e o chip de streamings leva direto
  * para /ajustes?aba=conteudo&abrir=streamings.
  */
@@ -14,6 +14,7 @@ import ContaGoogle from '@/components/ContaGoogle.vue'
 import InstalarApp from '@/components/InstalarApp.vue'
 import MinhasSugestoes from '@/components/MinhasSugestoes.vue'
 import MeusStreamingsAjuste from '@/components/MeusStreamingsAjuste.vue'
+import AvisosAjuste from '@/components/AvisosAjuste.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
@@ -30,15 +31,17 @@ const podeSugerir = computed(() => Boolean(conta.usuario?.acesso) && !ehAdmin.va
 const ABAS = computed(() => [
   { id: 'conta', rotulo: 'Conta' },
   { id: 'conteudo', rotulo: 'Conteúdo' },
+  { id: 'avisos', rotulo: 'Avisos' },
   { id: 'app', rotulo: 'App' },
   ...(ehAdmin.value ? [{ id: 'admin', rotulo: 'Admin' }] : []),
 ])
-const aba = useAbaNaUrl({ validas: ['conta', 'conteudo', 'app', 'admin'], padrao: 'conta' })
+const aba = useAbaNaUrl({ validas: ['conta', 'conteudo', 'avisos', 'app', 'admin'], padrao: 'conta' })
 // ?aba=admin sem ser admin cai na primeira aba
 const abaAtual = computed(() => (ABAS.value.some((a) => a.id === aba.value) ? aba.value : 'conta'))
 const SUBTITULOS = {
   conta: 'login e sincronização',
   conteudo: 'o que aparece para você',
+  avisos: 'episódios novos e estreias',
   app: 'instalação e créditos',
   admin: 'ferramentas de administração',
 }
@@ -101,6 +104,8 @@ async function solicitarConteudoAdulto() {
       </CartaoAjuste>
       <MinhasSugestoes v-if="podeSugerir" />
     </template>
+
+    <AvisosAjuste v-else-if="abaAtual === 'avisos'" />
 
     <template v-else-if="abaAtual === 'app'">
       <InstalarApp />

@@ -1,6 +1,7 @@
 /* Configurações do app: agenda da semana e filtros da Sessão do dia */
 import { defineStore } from 'pinia'
 import { watch } from 'vue'
+import { AVISOS_PADRAO } from '@/utils/avisos'
 import { useLocalStorage } from '@vueuse/core'
 import {
   firebaseConfigurado,
@@ -66,6 +67,8 @@ export const useConfigStore = defineStore('config', () => {
   const uidAssociado = useLocalStorage('mustwatch:config-uid', '')
   // Conteúdo adulto permanece oculto por padrão e só é liberado por escolha explícita.
   const mostrarConteudoAdulto = useLocalStorage('mustwatch:conteudo-adulto', false)
+  // sobre o que avisar (Ajustes → Avisos); tudo ligado por padrão. Vai com a conta.
+  const avisos = useLocalStorage('mustwatch:avisos-tipos', { ...AVISOS_PADRAO }, { mergeDefaults: true })
 
   let firebaseUid = null
   let firebaseInicializado = false
@@ -79,6 +82,7 @@ export const useConfigStore = defineStore('config', () => {
     return {
       agenda: copiar(agenda.value),
       filtros: copiar(filtros.value),
+      avisos: copiar(avisos.value),
     }
   }
 
@@ -103,7 +107,7 @@ export const useConfigStore = defineStore('config', () => {
     }, 500)
   }
 
-  watch([agenda, filtros], persistirAtual, { deep: true })
+  watch([agenda, filtros, avisos], persistirAtual, { deep: true })
 
   async function inicializarFirebase(forcar = false) {
     if (forcar) {
@@ -141,11 +145,13 @@ export const useConfigStore = defineStore('config', () => {
               ? remoto.filtros.streamingSelecionados
               : [],
           }
+          avisos.value = { ...AVISOS_PADRAO, ...(remoto.avisos && typeof remoto.avisos === 'object' ? remoto.avisos : {}) }
           sincronizandoRemoto = false
         } else if (mudouDeConta) {
           sincronizandoRemoto = true
           agenda.value = AGENDA_PADRAO.map((a) => ({ ...a }))
           filtros.value = { ...FILTROS_PADRAO, streamingSelecionados: [] }
+          avisos.value = { ...AVISOS_PADRAO }
           sincronizandoRemoto = false
         } else {
           // Primeira sincronização: mantém os ajustes que já estavam no
@@ -180,6 +186,7 @@ export const useConfigStore = defineStore('config', () => {
     agenda,
     filtros,
     mostrarConteudoAdulto,
+    avisos,
     definirGeneroDoDia,
     restaurarAgenda,
     inicializarFirebase,

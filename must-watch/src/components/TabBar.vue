@@ -3,6 +3,8 @@ import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useContaStore } from '@/stores/conta'
 import AvatarConta from '@/components/AvatarConta.vue'
+import MenuAvisos from '@/components/MenuAvisos.vue'
+import { useAvisosStore } from '@/stores/avisos'
 
 const props = defineProps({
   navegacaoOculta: { type: Boolean, default: false },
@@ -11,6 +13,17 @@ const props = defineProps({
 
 const route = useRoute()
 const conta = useContaStore()
+
+// Avisos (episódio novo, estreia): no PC, o sininho com menu (MenuAvisos); no celular, bolinha no
+// Perfil, que abre direto a aba Avisos dos Ajustes quando há aviso não visto.
+const avisos = useAvisosStore()
+avisos.iniciar()
+const naoVistos = computed(() => avisos.naoVistos.length)
+const contador = computed(() => (naoVistos.value > 9 ? '9+' : String(naoVistos.value)))
+const destinoPerfil = computed(() => (naoVistos.value ? { path: '/ajustes', query: { aba: 'avisos' } } : '/ajustes'))
+const rotuloAvisos = computed(() => (naoVistos.value
+  ? `Avisos: ${naoVistos.value} ${naoVistos.value === 1 ? 'novidade' : 'novidades'}`
+  : 'Avisos'))
 
 
 const abas = [
@@ -69,9 +82,12 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
       </RouterLink>
     </nav>
 
-    <RouterLink to="/ajustes" class="perfil d-grid grid-center radius-full" aria-label="Abrir ajustes e perfil">
-      <AvatarConta />
-    </RouterLink>
+    <div class="lado d-flex align-center gap-sx">
+      <MenuAvisos :oculto="props.navegacaoOculta" />
+      <RouterLink to="/ajustes" class="perfil d-grid grid-center radius-full" aria-label="Abrir ajustes e perfil">
+        <AvatarConta />
+      </RouterLink>
+    </div>
   </header>
 
   <nav :class="{ oculta: props.barraBaixoOculta }" class="mobile-tabbar position-fixed z-index-55 d-none align-center justify-between gap-sx p-sx radius-md" aria-label="Navegação principal móvel">
@@ -102,11 +118,12 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
     </RouterLink>
     <!-- celular: o perfil fica aqui (o menu do topo sai das telas com banner) -->
     <RouterLink
-      to="/ajustes"
+      :to="destinoPerfil"
       :class="['perfil-movel', 'p-t-sx', 'p-r-sx', 'p-b-sx', 'p-l-sx', 'radius-md', { active: ativa('/ajustes') }]"
-      aria-label="Abrir ajustes e perfil"
+      :aria-label="naoVistos ? `Abrir perfil — ${rotuloAvisos}` : 'Abrir ajustes e perfil'"
     >
       <span class="perfil-movel-foto"><AvatarConta /></span>
+      <i v-if="naoVistos" class="contador-avisos" aria-hidden="true">{{ contador }}</i>
       <span>Perfil</span>
     </RouterLink>
   </nav>
@@ -177,6 +194,29 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   background: rgba(244, 237, 224, 0.14);
   font-size: 9px;
 }
+.lado { justify-self: end; }
+/* bolinha com o número de avisos não vistos no Perfil do celular (a do PC fica no MenuAvisos) */
+.contador-avisos {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px var(--ink);
+  color: #231803;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+}
+.perfil-movel { position: relative; }
+.perfil-movel .contador-avisos { top: 0; right: auto; left: 22px; }
+.perfil-movel.active .contador-avisos { display: none; } /* já está em Ajustes */
 .perfil {
   justify-self: end;
   width: 40px;
@@ -291,7 +331,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   }
 
   .mobile-tabbar { display: flex; }
-  .perfil { display: none; }
+  .lado { display: none; }
   .nav-flutuante { grid-template-columns: 1fr; }
 }
 
