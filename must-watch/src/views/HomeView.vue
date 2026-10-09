@@ -48,7 +48,24 @@ function sortearNovamente() {
   return sessao.sortear()
 }
 
+/*
+ * Boas-vindas: depois do 1º login, pergunta uma vez quais streamings a pessoa assina (é o que mais
+ * melhora "onde assistir" e as sugestões). Responder ou "Agora não" não pergunta de novo; muda em Ajustes.
+ */
 const streamingsAberto = ref(false)
+const CHAVE_PERGUNTA_STREAMINGS = 'mustwatch:perguntou-streamings'
+const semServicos = () => !(config.filtros.streamingSelecionados || []).length
+function perguntarStreamings() {
+  if (!conta.conectadoGoogle || !semServicos()) return
+  try { if (localStorage.getItem(CHAVE_PERGUNTA_STREAMINGS)) return } catch { return }
+  // espera a Início aparecer e as preferências da conta chegarem (quem já escolheu em outro aparelho não é perguntado)
+  setTimeout(() => {
+    if (!semServicos() || !conta.conectadoGoogle) return
+    try { localStorage.setItem(CHAVE_PERGUNTA_STREAMINGS, String(Date.now())) } catch { /* sem armazenamento */ }
+    streamingsAberto.value = true
+  }, 3000)
+}
+watch(() => conta.conectadoGoogle, perguntarStreamings, { immediate: true })
 const filtrosAberto = ref(false)
 const historico = useHistoricoStore()
 
@@ -164,7 +181,7 @@ async function jaVi(m) {
       </nav>
 
       <div class="acoes">
-        <BotaoStreamings @abrir="streamingsAberto = true" />
+        <BotaoStreamings />
         <button
           class="filtros"
           :class="{ ativo: filtrosAtivos }"
@@ -276,7 +293,7 @@ async function jaVi(m) {
     </p>
   </div>
 
-  <ModalStreamings :aberto="streamingsAberto" @fechar="streamingsAberto = false" />
+  <ModalStreamings :aberto="streamingsAberto" boas-vindas @fechar="streamingsAberto = false" />
   <ModalFiltros :aberto="filtrosAberto" @fechar="filtrosAberto = false" />
 </template>
 

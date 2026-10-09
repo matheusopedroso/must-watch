@@ -23,7 +23,6 @@ import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import CartaoNovidade from '@/components/CartaoNovidade.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
-import ModalStreamings from '@/components/ModalStreamings.vue'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useConfigStore } from '@/stores/config'
 import { imagem, lojasDoFilme, novidadeDaSerie, novidadesDoDia, ondeAssistir } from '@/services/tmdb'
@@ -43,7 +42,6 @@ const ehVod = computed(() => filtro.value === 'vod')
 
 // "Meus streamings": a mesma escolha da página inicial (preferência da conta)
 const config = useConfigStore()
-const streamingsAberto = ref(false)
 const provedores = computed(() => (config.filtros.streamingAtivo ? [...(config.filtros.streamingSelecionados || [])].sort() : []))
 
 /*
@@ -238,7 +236,7 @@ function tentarDeNovo(chave) {
         </template>
       </p>
       <div class="filtros" role="tablist" aria-label="Tipo de título">
-        <BotaoStreamings v-if="!ehVod" @abrir="streamingsAberto = true" />
+        <BotaoStreamings v-if="!ehVod" />
         <button
           v-for="f in FILTROS"
           :key="f.id"
@@ -308,7 +306,6 @@ function tentarDeNovo(chave) {
       </template>
     </p>
 
-    <ModalStreamings :aberto="streamingsAberto" @fechar="streamingsAberto = false" />
 
     <div class="mais">
       <button v-if="!carregando" class="btn secondary radius-md medium" type="button" @click="carregarMais">

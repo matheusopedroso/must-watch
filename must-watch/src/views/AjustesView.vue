@@ -7,6 +7,7 @@ import TraktIntegracao from '@/components/TraktIntegracao.vue'
 import ContaGoogle from '@/components/ContaGoogle.vue'
 import InstalarApp from '@/components/InstalarApp.vue'
 import MinhasSugestoes from '@/components/MinhasSugestoes.vue'
+import MeusStreamingsAjuste from '@/components/MeusStreamingsAjuste.vue'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
@@ -47,6 +48,7 @@ async function solicitarConteudoAdulto() {
 
     <section class="aj-grupo">
       <h2 class="aj-grupo-titulo">Conteúdo</h2>
+      <MeusStreamingsAjuste />
       <CartaoAjuste
         titulo="Conteúdo adulto"
         :selo="config.mostrarConteudoAdulto ? 'Permitido' : 'Oculto'"

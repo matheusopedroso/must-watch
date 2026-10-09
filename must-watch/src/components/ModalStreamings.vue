@@ -1,7 +1,8 @@
 <script setup>
 /*
-  "Meus streamings": a pessoa marca os serviços que assina e a Sessão do dia
-  passa a sortear só títulos disponíveis neles (assinatura, grátis ou com anúncios).
+  "Meus streamings" (aberto em Ajustes, ou como pergunta de boas-vindas na Início): a pessoa marca
+  os serviços que assina. Eles aparecem primeiro nos cartões (onde assistir) e, com o chip
+  "Só nos meus streamings" ligado (Início, Descobrir), as sugestões ficam só neles.
   A seleção fica em config.filtros e acompanha a conta (Firestore).
 */
 import { ref, computed, watch } from 'vue'
@@ -11,7 +12,10 @@ import { analisarProvedor } from '@/utils/provedores'
 import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 
-const props = defineProps({ aberto: { type: Boolean, default: false } })
+const props = defineProps({
+  aberto: { type: Boolean, default: false },
+  boasVindas: { type: Boolean, default: false }, // 1ª vez: pergunta, com "Agora não"
+})
 const emit = defineEmits(['fechar'])
 
 const config = useConfigStore()
@@ -108,8 +112,12 @@ function alternarFiltro() {
 
 <template>
   <ModalBase :aberto="aberto" rotulo="Meus streamings" @fechar="emit('fechar')">
-    <h2 class="titulo">Meus streamings</h2>
-    <p class="desc">Marque os serviços que você assina. A Sessão do dia passa a sortear só o que está disponível neles, e a faixa "Agora na Pluto TV" só aparece se a Pluto TV estiver marcada.</p>
+    <h2 class="titulo">{{ boasVindas ? 'Quais streamings você assina?' : 'Meus streamings' }}</h2>
+    <p class="desc">
+      {{ boasVindas ? 'Assim a gente mostra primeiro onde dá para assistir com o que você já tem.' : 'Marque os serviços que você assina.' }}
+      Eles aparecem primeiro nos cartões e, com “Só nos meus streamings” ligado na Início, as sugestões ficam só neles.
+      Dá para mudar quando quiser em Ajustes.
+    </p>
 
     <button
       v-if="config.filtros.streamingSelecionados?.length"
@@ -146,7 +154,8 @@ function alternarFiltro() {
     </div>
 
     <div class="rodape">
-      <button v-if="selecionados.size" class="limpar" @click="selecionados = new Set()">Limpar</button>
+      <button v-if="boasVindas && !selecionados.size" class="limpar" @click="emit('fechar')">Agora não</button>
+      <button v-else-if="selecionados.size" class="limpar" @click="selecionados = new Set()">Limpar</button>
       <button class="btn primary radius-md medium aplicar" :disabled="!mudou" @click="aplicar">
         {{
           selecionados.size

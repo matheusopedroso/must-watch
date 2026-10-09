@@ -1,20 +1,34 @@
 <script setup>
 /*
-  Botão compacto de "Meus streamings", ao lado da aba de tipo.
-  - Sem filtro: só o ícone.
-  - Com filtro: logos dos serviços marcados encavalados (no máximo 5)
-    e um selo com o total por cima.
+  Chip "Só nos meus streamings" (Início, Descobrir, Sessão): só LIGA e DESLIGA o filtro.
+  Quais serviços a pessoa assina se escolhe em Ajustes → Meus streamings; sem nenhum marcado,
+  tocar aqui leva direto para lá.
+  - Desligado: só o ícone.
+  - Ligado: logos dos serviços marcados encavalados (no máximo 5) e um selo com o total por cima.
 */
 import { ref, computed, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { listaProvedores, imagem } from '@/services/tmdb'
 import { useConfigStore } from '@/stores/config'
+import { useUiStore } from '@/stores/ui'
 
-const emit = defineEmits(['abrir'])
+const router = useRouter()
 const config = useConfigStore()
+const ui = useUiStore()
 const MAX_LOGOS = 5
 
-const ids = computed(() => (config.filtros.streamingAtivo ? config.filtros.streamingSelecionados || [] : []))
+const selecionados = computed(() => config.filtros.streamingSelecionados || [])
+const ids = computed(() => (config.filtros.streamingAtivo ? selecionados.value : []))
 const ligado = computed(() => ids.value.length > 0)
+
+function clicar() {
+  if (!selecionados.value.length) {
+    router.push({ name: 'ajustes', query: { abrir: 'streamings' } })
+    return
+  }
+  config.filtros.streamingAtivo = !config.filtros.streamingAtivo
+  ui.avisar(config.filtros.streamingAtivo ? 'Só nos seus streamings ✓' : 'Mostrando todos os streamings')
+}
 
 /* id → logo, a partir das listas de filmes e séries (ficam em cache no serviço) */
 const logos = ref(new Map())
@@ -33,11 +47,12 @@ const visiveis = computed(() =>
     .filter((p) => p.logo)
     .slice(0, MAX_LOGOS),
 )
-const rotulo = computed(() =>
-  ligado.value
-    ? `Meus streamings: ${ids.value.length} selecionado${ids.value.length > 1 ? 's' : ''}`
-    : 'Meus streamings',
-)
+const rotulo = computed(() => {
+  if (!selecionados.value.length) return 'Meus streamings: escolher em Ajustes'
+  return ligado.value
+    ? `Só nos meus streamings (${ids.value.length}): tocar desliga`
+    : 'Só nos meus streamings: tocar liga'
+})
 </script>
 
 <template>
@@ -45,8 +60,9 @@ const rotulo = computed(() =>
     class="botao-streamings"
     :class="{ ligado }"
     :aria-label="rotulo"
+    :aria-pressed="ligado"
     :title="rotulo"
-    @click="emit('abrir')"
+    @click="clicar"
   >
     <span v-if="ligado && visiveis.length" class="pilha">
       <img

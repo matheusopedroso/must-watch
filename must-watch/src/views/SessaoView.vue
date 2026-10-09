@@ -2,7 +2,6 @@
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import GradeMidias from '@/components/GradeMidias.vue'
 import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
-import ModalStreamings from '@/components/ModalStreamings.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
 import ModalFiltros from '@/components/ModalFiltros.vue'
 import { useConfigStore } from '@/stores/config'
@@ -78,7 +77,6 @@ function decidir() {
 }
 
 /* ── Meus streamings (botão ao lado da aba de tipo) ── */
-const streamingsAberto = ref(false)
 const filtrosAberto = ref(false)
 
 const mensagemErro = computed(() => {
@@ -131,7 +129,7 @@ const mensagemErro = computed(() => {
         {{ tipo.rotulo }}
       </button>
     </nav>
-    <BotaoStreamings @abrir="streamingsAberto = true" />
+    <BotaoStreamings />
   </div>
 
   <div class="chips-trilho">
@@ -204,7 +202,6 @@ const mensagemErro = computed(() => {
     </p>
   </footer>
 
-  <ModalStreamings :aberto="streamingsAberto" @fechar="streamingsAberto = false" />
   <ModalFiltros :aberto="filtrosAberto" @fechar="filtrosAberto = false" />
 </template>
 
