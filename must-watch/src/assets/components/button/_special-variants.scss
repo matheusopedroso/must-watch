@@ -271,6 +271,26 @@
             }
         }
     }
+    // Contorno discreto em caixa alta: ação secundária ao lado do conteúdo
+    // (Assistir na Pluto, Conectar, Mudar…). O dourado fica só para a ação principal da tela.
+    // Uso: <button class="btn contorno smaller">, com full-width para ocupar o cartão.
+    &.contorno {
+        background-color: transparent;
+        border: 1px solid rgba(244, 237, 224, 0.2);
+        box-shadow: none;
+        color: var(--cream);
+        font-family: var(--ui);
+        font-size: 11px; // depois dos tamanhos (small, smaller…), então vale este
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        transition: border-color vars.time(sol) vars.ease(ease), background-color vars.time(sol) vars.ease(ease);
+
+        &:is(:hover, :focus-visible) {
+            border-color: rgba(232, 184, 75, 0.6);
+            background-color: rgba(232, 184, 75, 0.06);
+        }
+    }
     &.danger-line {
         @include special-variant-line(
             'danger',
