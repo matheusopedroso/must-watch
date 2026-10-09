@@ -203,30 +203,61 @@ async function processarResultadoGoogleRedirect() {
   }
 }
 
-// várias partes do app chamam ao abrir: uma inicialização só (evita duas contas anônimas)
-let inicializacaoAuth = null
-export function inicializarAutenticacao() {
+/*
+ * Duas portas de entrada, e a diferença importa:
+ *
+ *   restaurarSessaoFirebase()   devolve quem JÁ está conectado (Google, ou um visitante
+ *                               criado numa visita anterior) — ou null. NUNCA cria conta.
+ *   garantirUsuarioFirebase()   usa a sessão que existe e, se não houver nenhuma, cria o
+ *                               visitante anônimo.
+ *
+ * Quem só abriu o app para olhar não vira usuário: os dados ficam no aparelho
+ * (localStorage) e nenhuma leitura de conta acontece. A conta de visitante nasce na
+ * primeira AÇÃO que precisa guardar algo (marcar visto, salvar numa lista, avaliar,
+ * mudar um ajuste, conectar o Trakt, enviar imagem). Antes, toda visita criava uma conta
+ * anônima + 4 leituras vazias no Firestore.
+ */
+let restauracaoAuth = null
+export function restaurarSessaoFirebase() {
   if (!firebaseConfigurado) return Promise.resolve(null)
-  if (!inicializacaoAuth) {
-    inicializacaoAuth = (async () => {
+  if (!restauracaoAuth) {
+    restauracaoAuth = (async () => {
       await prepararAuth()
       await processarResultadoGoogleRedirect()
       await aguardarEstadoInicialAuth()
 
-      // havia conta Google aqui e a sessão ainda não voltou: dá um tempo antes do anônimo
+      // havia conta Google aqui e a sessão ainda não voltou: espera um pouco mais
       for (let i = 0; i < 6 && !auth.currentUser && haviaSessaoGoogle(); i++) await esperar(250)
 
-      if (!auth.currentUser) {
-        if (haviaSessaoGoogle()) console.warn('[Must Watch] A sessão Google não foi restaurada; entrando como visitante.')
+      if (!auth.currentUser && haviaSessaoGoogle()) {
+        console.warn('[Must Watch] A sessão Google não foi restaurada.')
         esquecerSessaoGoogle()
-        await signInAnonymouslyFn(auth)
       }
       lembrarSessaoGoogle(auth.currentUser)
       return auth.currentUser
-    })().finally(() => { inicializacaoAuth = null })
+    })().finally(() => { restauracaoAuth = null })
   }
-  return inicializacaoAuth.then(() => auth?.currentUser || null)
+  return restauracaoAuth.then(() => auth?.currentUser || null)
 }
+
+// uma criação só, mesmo com várias ações ao mesmo tempo (evita duas contas anônimas)
+let criacaoVisitante = null
+export function garantirUsuarioFirebase() {
+  if (!firebaseConfigurado) return Promise.resolve(null)
+  if (!criacaoVisitante) {
+    criacaoVisitante = (async () => {
+      const atual = await restaurarSessaoFirebase()
+      if (atual) return atual
+      await signInAnonymouslyFn(auth)
+      lembrarSessaoGoogle(auth.currentUser)
+      return auth.currentUser
+    })().finally(() => { criacaoVisitante = null })
+  }
+  return criacaoVisitante.then(() => auth?.currentUser || null)
+}
+
+// nome antigo, mantido para o main.js e o barril: restaura, não cria
+export const inicializarAutenticacao = restaurarSessaoFirebase
 
 async function prepararFirestore() {
   if (!firebaseConfigurado) return null
@@ -234,11 +265,13 @@ async function prepararFirestore() {
   if (firestoreInicializando) return firestoreInicializando
 
   firestoreInicializando = (async () => {
-    const [{ getFirestore }, estado] = await Promise.all([
+    // só restaura a sessão: leitura pública (pessoas, dublagens, índices, Pluto) não
+    // precisa de login. Gravação em usuarios/{uid} chama garantirUsuarioFirebase() antes.
+    const [{ getFirestore }] = await Promise.all([
       import('firebase/firestore/lite'),
-      inicializarAutenticacao(),
+      restaurarSessaoFirebase(),
     ])
-    if (!estado || !app) return null
+    if (!app) return null
     db = getFirestore(app)
     return db
   })()
@@ -274,7 +307,7 @@ export async function obterContextoFirestore() {
 /* Storage: carregado só quando alguém envia uma imagem (não pesa no app) */
 let storage = null
 export async function obterContextoStorage() {
-  const [estado, api] = await Promise.all([inicializarAutenticacao(), import('firebase/storage')])
+  const [estado, api] = await Promise.all([garantirUsuarioFirebase(), import('firebase/storage')])
   if (!estado || !app || !auth) return null
   storage = storage || api.getStorage(app)
   return { storage, auth, api }
@@ -282,8 +315,10 @@ export async function obterContextoStorage() {
 
 export const idDocumento = (chave) => encodeURIComponent(String(chave))
 
+/* quem já está conectado (ou null). Para uma ação que precisa de conta, use
+   garantirUsuarioFirebase(). */
 export async function obterUsuarioFirebase() {
-  return inicializarAutenticacao()
+  return restaurarSessaoFirebase()
 }
 
 export async function atualizarTokenFirebase(forcar = false) {
@@ -422,11 +457,10 @@ export async function sairDaContaGoogle() {
   const { signOut } = await carregarAuthApi()
   esquecerSessaoGoogle() // saída de verdade: não esperar a sessão voltar
   await signOut(auth)
-  // O app continua exigindo identidade para o Firestore; após sair,
-  // criamos uma conta anônima novamente.
+  // Sem recriar visitante aqui: o app volta ao estado de quem só está olhando.
+  // A conta anônima nasce de novo na próxima ação que precisar guardar algo.
   authEstadoInicialPromise = null
   await aguardarEstadoInicialAuth().catch(() => null)
-  if (!auth.currentUser) await signInAnonymouslyFn(auth)
   return auth.currentUser
 }
 
@@ -438,7 +472,7 @@ export async function sairDaContaGoogle() {
 const FUNCTIONS_BASE_URL = 'https://southamerica-east1-filmtoday-1276.cloudfunctions.net'
 
 export async function chamarFuncaoFirebase(nome, dados = {}) {
-  const usuario = await inicializarAutenticacao()
+  const usuario = await garantirUsuarioFirebase()
   if (!usuario) throw new Error('Sem sessão no Firebase')
   const token = await usuario.getIdToken()
   const resposta = await fetch(`${FUNCTIONS_BASE_URL}/${nome}`, {

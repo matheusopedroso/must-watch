@@ -7,6 +7,7 @@ import { useLocalStorage } from '@vueuse/core'
 import {
   firebaseConfigurado,
   obterUsuarioFirebase,
+  garantirUsuarioFirebase,
   carregarConfigFirebase,
   salvarConfigFirebase,
 } from '@/services/firebase'
@@ -91,7 +92,7 @@ export const useConfigStore = defineStore('config', () => {
   }
 
   function persistirAtual() {
-    if (!firebaseConfigurado || !firebaseUid || !firebaseInicializado || sincronizandoRemoto) return
+    if (!firebaseConfigurado || !firebaseInicializado || sincronizandoRemoto) return
 
     if (timerPersistencia) clearTimeout(timerPersistencia)
     timerPersistencia = setTimeout(() => {
@@ -102,7 +103,13 @@ export const useConfigStore = defineStore('config', () => {
       ultimoPersistido = assinatura
       filaPersistencia = filaPersistencia
         .catch(() => {})
-        .then(() => salvarConfigFirebase(firebaseUid, snapshot))
+        .then(async () => {
+          // mudar um ajuste é a ação que faz nascer a conta de visitante
+          firebaseUid = firebaseUid || (await garantirUsuarioFirebase())?.uid || null
+          if (!firebaseUid) return
+          uidAssociado.value = firebaseUid
+          await salvarConfigFirebase(firebaseUid, snapshot)
+        })
         .catch((erro) => {
           // Permite tentar novamente depois de uma falha.
           ultimoPersistido = ''
@@ -131,7 +138,21 @@ export const useConfigStore = defineStore('config', () => {
       try {
         const usuario = await obterUsuarioFirebase()
         const uid = usuario?.uid || null
-        if (!uid) return
+        if (!uid) {
+        /* Saiu da conta: sem sessão, mas havia uma antes. Limpa o aparelho para não
+           deixar os dados de quem saiu à mostra (era o que acontecia antes, quando sair
+           criava uma conta de visitante nova e isso contava como "mudou de conta"). */
+          if (uidAssociado.value) {
+            sincronizandoRemoto = true
+            agenda.value = AGENDA_PADRAO.map((a) => ({ ...a }))
+            filtros.value = { ...FILTROS_PADRAO, streamingSelecionados: [] }
+            avisos.value = { ...AVISOS_PADRAO }
+            home.value = copiar(HOME_PADRAO)
+            sincronizandoRemoto = false
+            uidAssociado.value = ''
+          }
+          return
+        }
         firebaseUid = uid
 
         const remoto = await carregarConfigFirebase(uid)

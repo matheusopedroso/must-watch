@@ -85,6 +85,12 @@ const config = useConfigStore(pinia)
 const conta = useContaStore(pinia)
 app.mount('#app')
 
+/*
+ * Ao abrir: só restaura a sessão que já existe (Google ou visitante de uma visita
+ * anterior). Sem sessão, nada é lido do Firestore — quem só veio olhar fica no
+ * localStorage, sem virar conta. O visitante anônimo nasce na primeira ação que
+ * precisa guardar algo (ver services/firebase/base.js).
+ */
 const iniciarFirebase = async () => {
   try {
     await inicializarAutenticacao()

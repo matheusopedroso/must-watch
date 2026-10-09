@@ -13,6 +13,7 @@ import {
 import {
   firebaseConfigurado,
   obterUsuarioFirebase,
+  garantirUsuarioFirebase,
   carregarDadosFirebase,
   carregarResetSincFirebase,
   salvarHistoricoFirebase,
@@ -48,6 +49,8 @@ export const useHistoricoStore = defineStore('historico', () => {
    *               sobem na próxima abertura e não são apagadas por lápides de outro aparelho
    */
   const estadoSinc = useLocalStorage('mustwatch:sinc-dados', null)
+  // de qual conta são os dados daqui (marcador; a sincronia em si usa o estadoSinc)
+  const uidAssociado = useLocalStorage('mustwatch:historico-uid', '')
   const pendentes = useLocalStorage('mustwatch:sinc-pendentes', { historico: [], episodios: [] })
   const marcarPendente = (tipo, chave) => {
     pendentes.value = { ...pendentes.value, [tipo]: comPendente(pendentes.value?.[tipo] || [], chave) }
@@ -181,13 +184,32 @@ export const useHistoricoStore = defineStore('historico', () => {
     return resultado
   }
 
-  async function garantirUsuarioFirebase() {
+  /* Só é chamado para GRAVAR: é aqui que nasce a conta de visitante de quem ainda
+     não tinha nenhuma (ver services/firebase/base.js). Quem só navega não passa por aqui. */
+  /* Ao ABRIR o app: devolve o uid de quem já tem conta, ou null para quem está só
+     olhando (aí não há nada a sincronizar e nenhuma leitura acontece). */
+  async function uidExistente() {
+    if (!firebaseConfigurado) return null
+    if (firebaseUid) return firebaseUid
+    try {
+      const usuario = await obterUsuarioFirebase()
+      firebaseUid = usuario?.uid || null
+      if (firebaseUid) uidAssociado.value = firebaseUid
+      return firebaseUid
+    } catch (erro) {
+      console.error('[Must Watch] Falha ao ler a sessão do Firebase:', erro)
+      return null
+    }
+  }
+
+  async function uidParaGravar() {
     if (!firebaseConfigurado) return null
     if (firebaseUid) return firebaseUid
 
     try {
-      const usuario = await obterUsuarioFirebase()
+      const usuario = await garantirUsuarioFirebase()
       firebaseUid = usuario?.uid || null
+      if (firebaseUid) uidAssociado.value = firebaseUid
       return firebaseUid
     } catch (erro) {
       console.error('[Must Watch] Falha ao autenticar no Firebase:', erro)
@@ -196,7 +218,7 @@ export const useHistoricoStore = defineStore('historico', () => {
   }
 
   async function persistirHistorico(item) {
-    const uid = await garantirUsuarioFirebase()
+    const uid = await uidParaGravar()
     if (!uid) { marcarPendente('historico', item.chave); return }
 
     try {
@@ -221,7 +243,7 @@ export const useHistoricoStore = defineStore('historico', () => {
   }
 
   async function persistirEpisodio(chave, quando) {
-    const uid = await garantirUsuarioFirebase()
+    const uid = await uidParaGravar()
     if (!uid) { marcarPendente('episodios', chave); return }
 
     try {
@@ -234,7 +256,7 @@ export const useHistoricoStore = defineStore('historico', () => {
   }
 
   async function removerEpisodioFirebaseSeguro(chave) {
-    const uid = await garantirUsuarioFirebase()
+    const uid = await uidParaGravar()
     if (!uid) { marcarPendente('episodios', chave); return }
 
     try {
@@ -248,7 +270,7 @@ export const useHistoricoStore = defineStore('historico', () => {
 
   async function recarregarFirebase() {
     if (!firebaseConfigurado) return false
-    const uid = await garantirUsuarioFirebase()
+    const uid = await uidParaGravar()
     if (!uid) return false
 
     try {
@@ -280,8 +302,20 @@ export const useHistoricoStore = defineStore('historico', () => {
       }
 
       try {
-        const uid = await garantirUsuarioFirebase()
-        if (!uid) return
+        const uid = await uidExistente()
+        if (!uid) {
+        /* Saiu da conta: sem sessão, mas havia uma antes. Limpa o aparelho para não
+           deixar os dados de quem saiu à mostra (era o que acontecia antes, quando sair
+           criava uma conta de visitante nova e isso contava como "mudou de conta"). */
+          if (uidAssociado.value || estadoSinc.value?.uid) {
+            itens.value = []
+            episodiosVistos.value = {}
+            estadoSinc.value = null
+            pendentes.value = { historico: [], episodios: [] }
+            uidAssociado.value = ''
+          }
+          return
+        }
 
         // Guarda o estado local antes da mesclagem para sincronizar apenas o
         // que realmente mudou. Regravar todo o histórico em cada abertura do
@@ -489,7 +523,7 @@ export const useHistoricoStore = defineStore('historico', () => {
     }
 
     void (async () => {
-      const uid = await garantirUsuarioFirebase()
+      const uid = await uidParaGravar()
       if (!uid) { marcarPendente('historico', chave); return }
       try {
         await removerHistoricoFirebase(uid, chave)
@@ -505,7 +539,7 @@ export const useHistoricoStore = defineStore('historico', () => {
     itens.value = []
 
     void (async () => {
-      const uid = await garantirUsuarioFirebase()
+      const uid = await uidParaGravar()
       if (!uid) return
       try {
         await limparColecaoFirebase(uid, 'historico')

@@ -52,8 +52,13 @@ export const useContaStore = defineStore('conta', () => {
   const acessoSalvo = ref(lerAcessoSalvo())
   let atualizacaoPendente = null
 
-  // enquanto não confirma, vale o que ficou salvo; depois, só o token
-  const acesso = computed(() => (verificada.value ? Boolean(usuario.value?.acesso) : acessoSalvo.value))
+  /*
+   * Com sessão, quem manda é o token. Sem sessão nenhuma (visitante que ainda não fez
+   * nada, ou um aparelho que perdeu a sessão guardada — o Safari apaga os dados do site
+   * depois de dias sem uso), vale o último "tem acesso" salvo: quem já entrou no beta não
+   * precisa do código de novo. Sair da conta apaga esse salvo.
+   */
+  const acesso = computed(() => (usuario.value ? Boolean(usuario.value.acesso) : acessoSalvo.value))
 
   async function atualizar(forcarToken = false) {
     if (atualizacaoPendente) return atualizacaoPendente
@@ -61,8 +66,11 @@ export const useContaStore = defineStore('conta', () => {
     atualizacaoPendente = (async () => {
       try {
         usuario.value = await obterEstadoContaFirebase(forcarToken)
+        /* Já conferimos com o Firebase, mesmo que a resposta tenha sido "ninguém
+           conectado": sem marcar isto, a tela de entrada ficaria em "verificando…" para
+           sempre e a guarda do router reconsultaria a cada navegação. */
+        verificada.value = true
         if (usuario.value) {
-          verificada.value = true
           acessoSalvo.value = Boolean(usuario.value.acesso)
           salvarAcesso(acessoSalvo.value)
         }
@@ -133,6 +141,9 @@ export const useContaStore = defineStore('conta', () => {
     carregando.value = true
     try {
       await sairDaContaGoogle()
+      // sair apaga o acesso salvo: sem isto, sem sessão o app ainda valeria o antigo
+      acessoSalvo.value = false
+      salvarAcesso(false)
       usuario.value = await atualizar()
       await aposTrocaDeConta()
       return true

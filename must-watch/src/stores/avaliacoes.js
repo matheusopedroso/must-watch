@@ -4,6 +4,7 @@ import { useLocalStorage } from '@vueuse/core'
 import {
   carregarAvaliacoesPublicas,
   obterUsuarioFirebase,
+  garantirUsuarioFirebase,
   obterEstadoContaFirebase,
   removerAvaliacaoPublicaFirebase,
   ocultarAvaliacaoPublicaFirebase,
@@ -59,7 +60,7 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
     }
 
     try {
-      const usuario = await obterUsuarioFirebase()
+      const usuario = await garantirUsuarioFirebase()
       const perfil = await obterEstadoContaFirebase()
       if (!usuario?.uid) return { publicada: false }
       await salvarAvaliacaoPublicaFirebase(
@@ -86,7 +87,7 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
     dados.value = copia
 
     try {
-      const usuario = await obterUsuarioFirebase()
+      const usuario = await garantirUsuarioFirebase()
       if (usuario?.uid) {
         await removerAvaliacaoPublicaFirebase(usuario.uid, chave)
         publicasAtualizadas.value = { ...publicasAtualizadas.value, [chave]: 0 }

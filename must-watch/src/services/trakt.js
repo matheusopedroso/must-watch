@@ -4,7 +4,7 @@
  * protocolo HTTP oficial de callable diretamente, evitando carregar
  * firebase/functions no bundle do navegador.
  */
-import { obterUsuarioFirebase } from '@/services/firebase'
+import { garantirUsuarioFirebase, obterUsuarioFirebase } from '@/services/firebase'
 
 const FUNCTIONS_BASE_URL = 'https://southamerica-east1-filmtoday-1276.cloudfunctions.net'
 
@@ -17,8 +17,13 @@ function conectadoLocalmente() {
   }
 }
 
-async function chamar(nome, dados = {}) {
-  const usuario = await obterUsuarioFirebase()
+/*
+ * exigeConta: true só em quem é AÇÃO do usuário (conectar, sincronizar, desconectar) —
+ * aí a conta de visitante pode nascer. Consultar o status é leitura: sem sessão,
+ * responde "não conectado" sem criar nada.
+ */
+async function chamar(nome, dados = {}, { exigeConta = false } = {}) {
+  const usuario = exigeConta ? await garantirUsuarioFirebase() : await obterUsuarioFirebase()
   if (!usuario) return { conectado: false, configurado: false }
 
   const token = await usuario.getIdToken()
@@ -52,7 +57,7 @@ async function chamar(nome, dados = {}) {
 }
 
 export async function iniciarConexaoTrakt() {
-  return chamar('traktAuthStart')
+  return chamar('traktAuthStart', {}, { exigeConta: true })
 }
 
 export async function statusTrakt() {

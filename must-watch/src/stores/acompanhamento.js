@@ -16,6 +16,7 @@ import { useLocalStorage } from '@vueuse/core'
 import {
   firebaseConfigurado,
   obterUsuarioFirebase,
+  garantirUsuarioFirebase,
   carregarAcompanhamentoFirebase,
   salvarAcompanhamentoFirebase,
 } from '@/services/firebase'
@@ -31,12 +32,18 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
   let timer = null
 
   function persistir() {
-    if (!firebaseConfigurado || !uid || !pronto) return
+    if (!firebaseConfigurado || !pronto) return
     clearTimeout(timer)
-    timer = setTimeout(() => {
-      salvarAcompanhamentoFirebase(uid, estado.value).catch((erro) => {
+    timer = setTimeout(async () => {
+      try {
+        // acompanhar/pausar é a ação que faz nascer a conta de visitante
+        uid = uid || (await garantirUsuarioFirebase())?.uid || null
+        if (!uid) return
+        uidAssociado.value = uid
+        await salvarAcompanhamentoFirebase(uid, estado.value)
+      } catch (erro) {
         console.error('[Must Watch] Falha ao salvar pausas/acompanhados:', erro)
-      })
+      }
     }, 600)
   }
 
@@ -48,7 +55,16 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
       if (!firebaseConfigurado) { pronto = true; return }
       try {
         const usuario = await obterUsuarioFirebase()
-        if (!usuario?.uid) return
+        if (!usuario?.uid) {
+        /* Saiu da conta: sem sessão, mas havia uma antes. Limpa o aparelho para não
+           deixar os dados de quem saiu à mostra (era o que acontecia antes, quando sair
+           criava uma conta de visitante nova e isso contava como "mudou de conta"). */
+          if (uidAssociado.value) {
+            estado.value = vazio()
+            uidAssociado.value = ''
+          }
+          return
+        }
         uid = usuario.uid
         const remoto = await carregarAcompanhamentoFirebase(uid)
         const mudouDeConta = Boolean(uidAssociado.value && uidAssociado.value !== uid)

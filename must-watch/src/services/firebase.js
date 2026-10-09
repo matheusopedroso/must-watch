@@ -7,6 +7,8 @@ export {
   firebaseConfigurado,
   consumirErroLoginGoogle,
   inicializarAutenticacao,
+  restaurarSessaoFirebase,
+  garantirUsuarioFirebase,
   obterUsuarioFirebase,
   atualizarTokenFirebase,
   obterEstadoContaFirebase,

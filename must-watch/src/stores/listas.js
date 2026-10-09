@@ -6,6 +6,7 @@ import { entradaDe } from '@/utils/midia'
 import {
   firebaseConfigurado,
   obterUsuarioFirebase,
+  garantirUsuarioFirebase,
   carregarListasFirebase,
   salvarListasFirebase,
 } from '@/services/firebase'
@@ -38,12 +39,18 @@ export const useListasStore = defineStore('listas', () => {
   }
 
   function enfileirarPersistencia() {
-    if (!firebaseConfigurado || !firebaseUid || !firebaseInicializado) return
+    if (!firebaseConfigurado || !firebaseInicializado) return
 
     const snapshot = snapshotLocal()
     filaPersistencia = filaPersistencia
       .catch(() => {})
-      .then(() => salvarListasFirebase(firebaseUid, snapshot.queroVer, snapshot.listas))
+      .then(async () => {
+        // salvar numa lista é a ação que faz nascer a conta de visitante
+        firebaseUid = firebaseUid || (await garantirUsuarioFirebase())?.uid || null
+        if (!firebaseUid) return
+        uidAssociado.value = firebaseUid
+        await salvarListasFirebase(firebaseUid, snapshot.queroVer, snapshot.listas)
+      })
       .catch((erro) => {
         console.error('[Must Watch] Falha ao sincronizar listas no Firestore:', erro)
       })
@@ -67,7 +74,17 @@ export const useListasStore = defineStore('listas', () => {
       try {
         const usuario = await obterUsuarioFirebase()
         const uid = usuario?.uid || null
-        if (!uid) return
+        if (!uid) {
+        /* Saiu da conta: sem sessão, mas havia uma antes. Limpa o aparelho para não
+           deixar os dados de quem saiu à mostra (era o que acontecia antes, quando sair
+           criava uma conta de visitante nova e isso contava como "mudou de conta"). */
+          if (uidAssociado.value) {
+            queroVer.value = []
+            listas.value = []
+            uidAssociado.value = ''
+          }
+          return
+        }
         firebaseUid = uid
 
         const remoto = await carregarListasFirebase(uid)
