@@ -1,0 +1,105 @@
+/*
+ * Séries pausadas e títulos acompanhados — acompanham a conta (1 documento no Firestore).
+ *   pausadas:     { "serie:1": { titulo, em } }  série pausada não aparece no Continuar Assistindo
+ *                 nem em "Suas estreias", até retomar
+ *   acompanhando: { "filme:2": { tipo, id, titulo, poster, em } }  aparece em "Suas estreias" com a
+ *                 data de lançamento (ou do próximo episódio), mesmo antes de sair
+ * Neste aparelho fica no localStorage (abre na hora); na conta, 1 leitura ao abrir e 1 gravação
+ * por mudança (agrupadas em 600 ms). Mesmo padrão do stores/config.js.
+ */
+import { defineStore } from 'pinia'
+import { useLocalStorage } from '@vueuse/core'
+import {
+  firebaseConfigurado,
+  obterUsuarioFirebase,
+  carregarAcompanhamentoFirebase,
+  salvarAcompanhamentoFirebase,
+} from '@/services/firebase'
+
+const vazio = () => ({ pausadas: {}, acompanhando: {} })
+
+export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
+  const estado = useLocalStorage('mustwatch:acompanhamento', vazio(), { mergeDefaults: true })
+  const uidAssociado = useLocalStorage('mustwatch:acompanhamento-uid', '')
+  let uid = null
+  let pronto = false
+  let inicializando = null
+  let timer = null
+
+  function persistir() {
+    if (!firebaseConfigurado || !uid || !pronto) return
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      salvarAcompanhamentoFirebase(uid, estado.value).catch((erro) => {
+        console.error('[Must Watch] Falha ao salvar pausas/acompanhados:', erro)
+      })
+    }, 600)
+  }
+
+  async function inicializarFirebase(forcar = false) {
+    if (forcar) { uid = null; pronto = false; inicializando = null }
+    if (pronto) return
+    if (inicializando) return inicializando
+    inicializando = (async () => {
+      if (!firebaseConfigurado) { pronto = true; return }
+      try {
+        const usuario = await obterUsuarioFirebase()
+        if (!usuario?.uid) return
+        uid = usuario.uid
+        const remoto = await carregarAcompanhamentoFirebase(uid)
+        const mudouDeConta = Boolean(uidAssociado.value && uidAssociado.value !== uid)
+        if (remoto) {
+          estado.value = { pausadas: remoto.pausadas || {}, acompanhando: remoto.acompanhando || {} }
+        } else if (mudouDeConta) {
+          estado.value = vazio()
+        } else if (Object.keys(estado.value.pausadas).length || Object.keys(estado.value.acompanhando).length) {
+          await salvarAcompanhamentoFirebase(uid, estado.value) // primeira vez: leva o que já estava no aparelho
+        }
+        uidAssociado.value = uid
+      } catch (erro) {
+        console.error('[Must Watch] Falha ao carregar pausas/acompanhados:', erro)
+      } finally {
+        pronto = true
+      }
+    })()
+    return inicializando
+  }
+
+  /* ── pausar série ── */
+  const estaPausada = (chave) => Boolean(estado.value.pausadas[chave])
+  function alternarPausa(midia) {
+    const pausadas = { ...estado.value.pausadas }
+    const pausar = !pausadas[midia.chave]
+    if (pausar) pausadas[midia.chave] = { titulo: String(midia.titulo || '').slice(0, 200), em: Date.now() }
+    else delete pausadas[midia.chave]
+    estado.value = { ...estado.value, pausadas }
+    persistir()
+    return pausar
+  }
+
+  /* ── acompanhar título ── */
+  const estaAcompanhando = (chave) => Boolean(estado.value.acompanhando[chave])
+  const listaAcompanhando = () => Object.entries(estado.value.acompanhando).map(([chave, a]) => ({ chave, ...a }))
+  function alternarAcompanhar(midia) {
+    const acompanhando = { ...estado.value.acompanhando }
+    const seguir = !acompanhando[midia.chave]
+    if (seguir) {
+      acompanhando[midia.chave] = {
+        tipo: midia.tipo === 'serie' ? 'serie' : 'filme',
+        id: Number(midia.id),
+        titulo: String(midia.titulo || '').slice(0, 200),
+        poster: midia.poster || null,
+        em: Date.now(),
+      }
+    } else delete acompanhando[midia.chave]
+    estado.value = { ...estado.value, acompanhando }
+    persistir()
+    return seguir
+  }
+
+  return {
+    estado, estaPausada, alternarPausa, estaAcompanhando, listaAcompanhando, alternarAcompanhar,
+    inicializarFirebase,
+    resetarSessaoFirebase: () => { uid = null; pronto = false; inicializando = null },
+  }
+})

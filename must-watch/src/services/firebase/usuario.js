@@ -301,3 +301,25 @@ export async function limparColecaoFirebase(uid, colecao) {
   // os outros aparelhos não veem exclusões em massa pela sincronização incremental: recomeçam do zero
   await setDoc(doc(contexto.db, 'usuarios', uid, 'configuracoes', 'sinc'), { resetEm: serverTimestamp() }, { merge: true })
 }
+
+/*
+ * Séries pausadas e títulos acompanhados (stores/acompanhamento.js), num documento só:
+ *   usuarios/{uid}/configuracoes/acompanhamento → { pausadas: {chave: {...}}, acompanhando: {chave: {...}}, atualizadoEm }
+ * 1 leitura ao abrir o app; 1 gravação por mudança (pausar, acompanhar).
+ */
+export async function carregarAcompanhamentoFirebase(uid) {
+  if (!firebaseConfigurado || !uid) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { doc, getDoc } = contexto.firestore
+  const snap = await getDoc(doc(contexto.db, 'usuarios', uid, 'configuracoes', 'acompanhamento'))
+  return snap.exists() ? snap.data() : null
+}
+
+export async function salvarAcompanhamentoFirebase(uid, { pausadas = {}, acompanhando = {} } = {}) {
+  if (!firebaseConfigurado || !uid) return
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return
+  const { doc, setDoc } = contexto.firestore
+  await setDoc(doc(contexto.db, 'usuarios', uid, 'configuracoes', 'acompanhamento'), { pausadas, acompanhando, atualizadoEm: Date.now() })
+}

@@ -128,3 +128,57 @@ export function destaqueDoDia(lista = [], agora = Date.now()) {
   if (!lista?.length) return null
   return lista[new Date(agora).getDay() % lista.length]
 }
+
+/*
+ * "Suas estreias": títulos que a pessoa acompanha (botão Acompanhar), com a data de lançamento.
+ *   acompanhados: [{ chave, tipo, id, titulo, poster }]
+ *   dados: { chave → filme: { data, fundo, poster } | série: resumoSerie ({ proximoEpisodio,
+ *            ultimoEpisodio, estreia, status, backdrop_path, poster_path }) }
+ *   jaVisto(chave): filme já assistido sai da faixa
+ * → itens no formato de episodiosDaSemana + { semData, filme }:
+ *   filme: estreia futura (qualquer distância), estreou há até 7 dias ("novo") ou sem data ainda
+ *   série: próximo episódio (qualquer distância), estreia da série, ou "em produção" sem data
+ */
+const EM_PRODUCAO = new Set(['In Production', 'Planned', 'Pilot'])
+export function estreiasAcompanhadas(acompanhados = [], dados = {}, agora = Date.now(), { jaVisto = () => false, janela = 7 } = {}) {
+  const itens = []
+  for (const a of acompanhados || []) {
+    const d = dados[a.chave]
+    if (!d) continue
+    const base = { chave: a.chave, id: a.id, tipo: a.tipo, titulo: a.titulo || d.name || d.titulo, temporada: null, episodio: null, nome: null }
+    if (a.tipo === 'filme') {
+      if (jaVisto(a.chave)) continue
+      const imagem = d.fundo || d.poster || a.poster || null
+      const dias = diasDesde(d.data, agora)
+      if (dias === null) itens.push({ ...base, data: null, imagem, novo: false, dias: null, semData: true, filme: true })
+      else if (dias >= -janela) itens.push({ ...base, data: d.data, imagem, novo: dias <= 0, dias, semData: false, filme: true })
+      continue
+    }
+    const imagemSerie = d.backdrop_path || d.poster_path || a.poster || null
+    const prox = d.proximoEpisodio
+    const dProx = diasDesde(prox?.data, agora)
+    const dEstreia = diasDesde(d.estreia, agora)
+    if (prox && dProx !== null && dProx >= 0) {
+      itens.push({ ...base, temporada: prox.temporada, episodio: prox.episodio, nome: prox.nome || null, data: prox.data, imagem: prox.imagem || imagemSerie, novo: false, dias: dProx, semData: false })
+    } else if (dEstreia !== null && dEstreia >= 0) {
+      itens.push({ ...base, data: d.estreia, imagem: imagemSerie, novo: false, dias: dEstreia, semData: false })
+    } else if (!d.estreia && EM_PRODUCAO.has(d.status)) {
+      itens.push({ ...base, data: null, imagem: imagemSerie, novo: false, dias: null, semData: true })
+    }
+  }
+  return itens
+}
+
+/*
+ * Junta os episódios da semana (séries que você vê) com as estreias acompanhadas, sem repetir
+ * título (o episódio da semana vence): primeiro o que acabou de sair, depois o que vem
+ * (mais perto antes), por último os sem data.
+ */
+export function juntarEstreias(episodios = [], acompanhadas = [], max = 20) {
+  const vistos = new Set()
+  const unicos = [...episodios, ...acompanhadas].filter((e) => !vistos.has(e.chave) && vistos.add(e.chave))
+  const novos = unicos.filter((e) => e.novo).sort((a, b) => b.dias - a.dias)
+  const proximos = unicos.filter((e) => !e.novo && !e.semData).sort((a, b) => a.dias - b.dias)
+  const semData = unicos.filter((e) => e.semData)
+  return [...novos, ...proximos, ...semData].slice(0, max)
+}

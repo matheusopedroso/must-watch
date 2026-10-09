@@ -9,6 +9,7 @@ import {
 } from '@/services/firebase'
 import { useHistoricoStore } from '@/stores/historico'
 import { useListasStore } from '@/stores/listas'
+import { useAcompanhamentoStore } from './acompanhamento'
 import { useConfigStore } from '@/stores/config'
 import { useTraktStore } from '@/stores/trakt'
 
@@ -84,15 +85,18 @@ export const useContaStore = defineStore('conta', () => {
     const historico = useHistoricoStore()
     const listas = useListasStore()
     const config = useConfigStore()
+    const acompanhamento = useAcompanhamentoStore()
 
     historico.resetarSessaoFirebase()
     listas.resetarSessaoFirebase()
     config.resetarSessaoFirebase()
+    acompanhamento.resetarSessaoFirebase()
 
     await Promise.all([
       historico.inicializarFirebase(forcar),
       listas.inicializarFirebase(forcar),
       config.inicializarFirebase(forcar),
+      acompanhamento.inicializarFirebase(forcar),
     ])
   }
 

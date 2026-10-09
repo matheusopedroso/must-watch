@@ -65,6 +65,8 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
   }
 
   m.duracao = ehSerie ? (d.episode_run_time?.[0] ?? null) : (d.runtime ?? null)
+  // estreia (no Brasil, para filmes, quando houver): decide se o botão "Acompanhar" aparece em destaque
+  m.dataLancamento = (ehSerie ? d.first_air_date : (estreiaNoBrasil(d.release_dates)?.slice(0, 10) || d.release_date)) || null
   if (ehSerie) {
     m.temporadas = d.number_of_seasons ?? null
     m.episodios = d.number_of_episodes ?? null
@@ -347,4 +349,18 @@ async function notasExternas(imdbId) {
     }))
   }
   return notasCache.get(imdbId)
+}
+
+/*
+ * Data de estreia de um filme (no Brasil, se houver; senão a mundial), para "Suas estreias".
+ * Consulta leve (só o filme e as datas), em cache como as outras.
+ */
+export async function estreiaDoFilme(id) {
+  const d = await tmdb(`movie/${id}`, { append_to_response: 'release_dates' })
+  return {
+    data: (estreiaNoBrasil(d.release_dates)?.slice(0, 10) || d.release_date) || null,
+    fundo: d.backdrop_path || null,
+    poster: d.poster_path || null,
+    titulo: d.title || null,
+  }
 }

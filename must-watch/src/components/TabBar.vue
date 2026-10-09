@@ -227,9 +227,12 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   white-space: nowrap;
   transition: color 0.18s, background 0.18s, flex 0.18s, gap 0.18s;
 }
+/* a aba ativa ocupa o que o nome precisa (nunca corta, ex.: "DESCOBRIR" em celular estreito);
+   as outras, só com o ícone, dividem o resto */
 .mobile-tabbar a.active {
-  flex: 1.6 1 0;
+  flex: 0 0 auto;
   gap: 8px;
+  padding-inline: 16px;
   color: var(--ink);
   background: var(--gold);
 }
@@ -249,7 +252,8 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   transition: max-width 0.18s ease, opacity 0.15s ease;
 }
 .mobile-tabbar a.active > span {
-  max-width: 70px;
+  max-width: 120px; /* folga para o rótulo mais longo; o limite real é o texto */
+  overflow: visible;
   opacity: 1;
 }
 .mobile-tabbar b {

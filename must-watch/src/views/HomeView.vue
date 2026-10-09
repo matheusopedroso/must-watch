@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import CarrosselEscolhas from '@/components/CarrosselEscolhas.vue'
 import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
 import AgoraNaPluto from '@/components/AgoraNaPluto.vue'
-import EpisodiosDaSemana from '@/components/EpisodiosDaSemana.vue'
+import SuasEstreias from '@/components/SuasEstreias.vue'
 import PorqueVoceViu from '@/components/PorqueVoceViu.vue'
 import FaixaDublagem from '@/components/FaixaDublagem.vue'
 import GratisNosStreamings from '@/components/GratisNosStreamings.vue'
@@ -132,10 +132,10 @@ async function jaVi(m) {
   <div class="home">
     <IndicadorPuxar :puxada="puxada" :limite="LIMITE" :atualizando="atualizando" />
 
-    <!-- Ordem pela intenção de quem abre: com histórico, primeiro o que é seu (continuar e episódios
-         da semana); para quem chegou agora essas faixas não aparecem e as sugestões abrem a tela -->
+    <!-- Ordem pela intenção de quem abre: com histórico, primeiro o que é seu (continuar e as suas
+         estreias); para quem chegou agora essas faixas não aparecem e as sugestões abrem a tela -->
     <ContinuarAssistindo v-if="conta.conectadoGoogle" />
-    <EpisodiosDaSemana />
+    <SuasEstreias />
 
     <!-- mesmo modelo de cabeçalho do "Continuar Assistindo" (ícone, título, setas) -->
     <div class="cabecalho-secao">

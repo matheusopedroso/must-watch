@@ -26,6 +26,8 @@ export {
   salvarEpisodioFirebase,
   removerEpisodioFirebase,
   limparColecaoFirebase,
+  carregarAcompanhamentoFirebase,
+  salvarAcompanhamentoFirebase,
 } from './firebase/usuario.js'
 export {
   carregarAvaliacoesPublicas,

@@ -5,6 +5,7 @@ import { useHistoricoStore } from '@/stores/historico'
 import { useContinuarStore } from '@/stores/continuar'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
+import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import ModalAcoes from './ModalAcoes.vue'
 import { episodiosDaTemporada, imagem, resumoSerie, temChave } from '@/services/tmdb'
 import { useTrilho } from '@/composables/useTrilho'
@@ -15,6 +16,7 @@ const historico = useHistoricoStore()
 const continuarStore = useContinuarStore()
 const ui = useUiStore()
 const conta = useContaStore()
+const acompanhamento = useAcompanhamentoStore()
 
 const itens = ref([])
 const token = ref(0)
@@ -206,6 +208,7 @@ async function carregar() {
     // exatamente conforme a ordem real do histórico.
     const combinados = [...series.filter(Boolean), ...manuais]
       .filter((item) => !continuarStore.estaOculto(item.chave, item.quando))
+      .filter((item) => !acompanhamento.estaPausada(item.chave)) // pausada: só volta ao retomar
       .sort((a, b) => {
         const delta = Number(b.quando || 0) - Number(a.quando || 0)
         if (delta !== 0) return delta
@@ -254,6 +257,9 @@ const opcoesMenu = computed(() => {
       id: 'visto', icone: '✓', rotulo: `Marcar ${item.etiqueta} como visto`, descricao: 'O card passa para o próximo episódio',
     },
     { id: 'onde', icone: '▶', rotulo: 'Onde assistir', descricao: 'Abre a lista de streamings do TMDB', href: linkOndeAssistir(item) },
+    item.tipo === 'serie' && {
+      id: 'pausar', icone: 'pausar', rotulo: 'Pausar série', descricao: 'Sai daqui e de "Suas estreias" até você retomar (na página da série)',
+    },
     { id: 'remover', icone: '✕', rotulo: 'Remover do Continuar assistindo', descricao: 'Volta se você assistir algo novo dele', perigo: true },
   ].filter(Boolean)
 })
@@ -261,6 +267,7 @@ function escolherMenu(acao) {
   const item = itemMenu.value
   if (acao === 'visto') marcarVisto(item)
   else if (acao === 'remover') remover(item)
+  else if (acao === 'pausar') pausar(item)
 }
 
 /* marca o episódio do card como visto: o card passa para o episódio seguinte */
@@ -278,6 +285,12 @@ async function marcarVisto(item) {
   itemMenu.value = null
 }
 
+function pausar(item) {
+  acompanhamento.alternarPausa(item)
+  ui.avisar(`“${item.titulo}” pausada`, { desfazer: () => acompanhamento.alternarPausa(item) })
+  itemMenu.value = null
+}
+
 function remover(item) {
   continuarStore.ocultar(item.chave)
   ui.avisar(`“${item.titulo}” saiu do Continuar assistindo`)
@@ -289,7 +302,7 @@ const linkOndeAssistir = (item) =>
   `https://www.themoviedb.org/${item.tipo === 'serie' ? 'tv' : 'movie'}/${item.id}/watch?locale=BR`
 
 watch(
-  [() => historico.itens, () => historico.episodiosVistos, () => continuarStore.ocultos],
+  [() => historico.itens, () => historico.episodiosVistos, () => continuarStore.ocultos, () => acompanhamento.estado.pausadas],
   () => carregar(),
   { deep: true, immediate: true },
 )

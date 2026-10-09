@@ -9,10 +9,12 @@ import ItemMidia from '@/components/ItemMidia.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
+import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { tempoRelativo } from '@/utils/midia'
 
 const historico = useHistoricoStore()
 const ui = useUiStore()
+const acompanhamento = useAcompanhamentoStore()
 
 const FILTROS = [
   { id: 'todos', rotulo: 'Tudo' },
@@ -125,6 +127,10 @@ function remover(item) {
           {{ historico.episodiosDaSerie(item.chave) }}
           {{ historico.episodiosDaSerie(item.chave) === 1 ? 'episódio visto' : 'episódios vistos' }}
         </span>
+        <template v-if="item.tipo === 'serie' && acompanhamento.estaPausada(item.chave)">
+          <span class="meta-separador" aria-hidden="true">•</span>
+          <span class="pausada">pausada</span>
+        </template>
         <span v-if="item.notaUsuario" class="meta-separador" aria-hidden="true">•</span>
         <span v-if="item.notaUsuario" class="minha-nota">{{ estrelas(item.notaUsuario) }}</span>
       </ItemMidia>
@@ -203,6 +209,7 @@ font-size: 12px;
 gap: 8px;
 margin-bottom: 16px;
 }
+.pausada { color: var(--muted); font-style: italic; }
 .pelo-app {
   color: var(--gold);
   font-weight: 600;

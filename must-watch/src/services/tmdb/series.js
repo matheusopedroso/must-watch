@@ -24,7 +24,8 @@ export async function resumoSerie(id) {
     ano: d.first_air_date ? d.first_air_date.slice(0, 4) : null,
     status: d.status || null,
     proximoEpisodio: episodioResumo(d.next_episode_to_air),
-    ultimoEpisodio: episodioResumo(d.last_episode_to_air), // faixa "Esta semana nas suas séries"
+    ultimoEpisodio: episodioResumo(d.last_episode_to_air), // faixa "Suas estreias"
+    estreia: d.first_air_date || null, // série ainda não lançada (acompanhada)
     seasons: (d.seasons || []).map((s) => ({
       season_number: Number(s.season_number),
       episode_count: Number(s.episode_count || 0),

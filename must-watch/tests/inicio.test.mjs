@@ -64,3 +64,45 @@ test('dublador do dia: um por dia da semana', () => {
   assert.equal(destaqueDoDia(['a', 'b'], AGORA), 'a') // quinta = 4; 4 % 2 = 0
   assert.equal(destaqueDoDia([], AGORA), null)
 })
+
+import { estreiasAcompanhadas, juntarEstreias } from '@/utils/inicio'
+
+test('estreias acompanhadas: filme futuro, recém-lançado, sem data; série com próximo episódio, estreia e em produção', () => {
+  const acompanhados = [
+    { chave: 'filme:1', tipo: 'filme', id: 1, titulo: 'Futuro' },
+    { chave: 'filme:2', tipo: 'filme', id: 2, titulo: 'Saiu ontem' },
+    { chave: 'filme:3', tipo: 'filme', id: 3, titulo: 'Antigo' },
+    { chave: 'filme:4', tipo: 'filme', id: 4, titulo: 'Sem data' },
+    { chave: 'filme:5', tipo: 'filme', id: 5, titulo: 'Já vi' },
+    { chave: 'serie:6', tipo: 'serie', id: 6, titulo: 'Volta em março' },
+    { chave: 'serie:7', tipo: 'serie', id: 7, titulo: 'Série nova' },
+    { chave: 'serie:8', tipo: 'serie', id: 8, titulo: 'Em produção' },
+    { chave: 'serie:9', tipo: 'serie', id: 9, titulo: 'Acabou' },
+  ]
+  const dados = {
+    'filme:1': { data: iso(40), fundo: '/f1.jpg' },
+    'filme:2': { data: iso(-1) },
+    'filme:3': { data: iso(-100) },
+    'filme:4': { data: null },
+    'filme:5': { data: iso(3) },
+    'serie:6': { proximoEpisodio: { temporada: 3, episodio: 1, data: iso(150) }, estreia: '2019-01-01' },
+    'serie:7': { estreia: iso(10), status: 'Planned' },
+    'serie:8': { estreia: null, status: 'In Production' },
+    'serie:9': { estreia: '2010-01-01', status: 'Ended' },
+  }
+  const itens = estreiasAcompanhadas(acompanhados, dados, AGORA, { jaVisto: (c) => c === 'filme:5' })
+  const r = (e) => `${e.titulo}:${e.semData ? 'sem' : e.novo ? 'novo' : e.dias}`
+  assert.deepEqual(itens.map(r), ['Futuro:40', 'Saiu ontem:novo', 'Sem data:sem', 'Volta em março:150', 'Série nova:10', 'Em produção:sem'])
+  assert.equal(itens.find((e) => e.titulo === 'Volta em março').temporada, 3)
+})
+
+test('juntar estreias: sem repetir, novos → próximos → sem data', () => {
+  const ep = [{ chave: 'serie:1', novo: true, dias: -2, titulo: 'Ep novo' }, { chave: 'serie:2', novo: false, dias: 3, titulo: 'Ep sexta' }]
+  const ac = [
+    { chave: 'serie:2', novo: false, dias: 3, titulo: 'Repetida' },
+    { chave: 'filme:3', novo: false, dias: 1, titulo: 'Filme amanhã' },
+    { chave: 'filme:4', semData: true, titulo: 'Sem data' },
+    { chave: 'filme:5', novo: true, dias: 0, titulo: 'Filme hoje' },
+  ]
+  assert.deepEqual(juntarEstreias(ep, ac).map((e) => e.titulo), ['Filme hoje', 'Ep novo', 'Filme amanhã', 'Ep sexta', 'Sem data'])
+})
