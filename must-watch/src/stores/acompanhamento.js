@@ -1,7 +1,8 @@
 /*
  * Séries pausadas e títulos acompanhados — acompanham a conta (1 documento no Firestore).
- *   pausadas:     { "serie:1": { titulo, em } }  série pausada não aparece no Continuar Assistindo
- *                 nem em "Suas estreias", até retomar
+ *   pausadas:     { "serie:1": { titulo, id, poster, ano, em } }  série pausada não aparece no
+ *                 Continuar Assistindo nem em "Suas estreias", até retomar; listada na aba
+ *                 "Pausadas" de Listas (as antigas, só com título, buscam o pôster no TMDB)
  *   acompanhando: { "filme:2": { tipo, id, titulo, poster, em } }  aparece em "Suas estreias" com a
  *                 data de lançamento (ou do próximo episódio), mesmo antes de sair
  *                 temporada: { "serie:2:t5": { tipo: 'temporada', id, temporada: 5, titulo, poster, em } }
@@ -73,11 +74,31 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
   function alternarPausa(midia) {
     const pausadas = { ...estado.value.pausadas }
     const pausar = !pausadas[midia.chave]
-    if (pausar) pausadas[midia.chave] = { titulo: String(midia.titulo || '').slice(0, 200), em: Date.now() }
+    if (pausar) {
+      pausadas[midia.chave] = {
+        titulo: String(midia.titulo || '').slice(0, 200),
+        id: Number(midia.id) || Number(String(midia.chave).split(':')[1]) || null,
+        poster: midia.poster || null,
+        ano: midia.ano || null,
+        em: Date.now(),
+      }
+    }
     else delete pausadas[midia.chave]
     estado.value = { ...estado.value, pausadas }
     persistir()
     return pausar
+  }
+
+  // aba "Pausadas" (Listas): mais recentes primeiro; id sai da chave nas pausas antigas
+  const listaPausadas = () => Object.entries(estado.value.pausadas)
+    .map(([chave, p]) => ({ ...p, chave, tipo: 'serie', id: p.id || Number(chave.split(':')[1]) || null }))
+    .sort((a, b) => (b.em || 0) - (a.em || 0))
+  // pôster achado no TMDB para uma pausa antiga: guarda só no aparelho (sem gravação extra na
+  // conta; vai junto na próxima mudança)
+  function completarPosterPausada(chave, poster) {
+    const atual = estado.value.pausadas[chave]
+    if (!atual || atual.poster || !poster) return
+    estado.value = { ...estado.value, pausadas: { ...estado.value.pausadas, [chave]: { ...atual, poster } } }
   }
 
   /* ── acompanhar título ── */
@@ -121,7 +142,7 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
   }
 
   return {
-    estado, estaPausada, alternarPausa, estaAcompanhando, listaAcompanhando, alternarAcompanhar,
+    estado, estaPausada, alternarPausa, listaPausadas, completarPosterPausada, estaAcompanhando, listaAcompanhando, alternarAcompanhar,
     estaAcompanhandoTemporada, acompanhaAlgoDaSerie, alternarAcompanharTemporada,
     inicializarFirebase,
     resetarSessaoFirebase: () => { uid = null; pronto = false; inicializando = null },

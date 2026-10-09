@@ -11,7 +11,8 @@ function medir(el) {
     el.style.setProperty('--ind-w', '0px')
     return
   }
-  el.style.setProperty('--ind-x', `${alvo.offsetLeft - el.scrollLeft}px`)
+  // o ::before fica dentro do conteúdo rolável (rola junto): sem descontar o scrollLeft
+  el.style.setProperty('--ind-x', `${alvo.offsetLeft}px`)
   el.style.setProperty('--ind-y', `${alvo.offsetTop}px`)
   el.style.setProperty('--ind-w', `${alvo.offsetWidth}px`)
   el.style.setProperty('--ind-h', `${alvo.offsetHeight}px`)
