@@ -26,6 +26,7 @@ export default [
         // injetados pelo vite.config.js
         __APP_VERSAO__: 'readonly',
         __APP_BUILD__: 'readonly',
+        __APP_RELEASE__: 'readonly',
       },
     },
     rules: {

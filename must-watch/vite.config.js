@@ -9,8 +9,21 @@ import { VitePWA } from 'vite-plugin-pwa'
 // versão e data do build aparecem na tela Sobre: ao receber um relato de problema,
 // dá para saber exatamente qual build a pessoa está rodando
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+const build = new Date().toISOString().slice(0, 10)
+/*
+ * O nome da versão no Sentry. Precisa ser IGUAL nos dois lados (no app, em services/sentry.js,
+ * e no envio dos source maps aqui embaixo) — é por ele que o Sentry casa a pilha minificada
+ * com o código original. Nomes diferentes = pilha ilegível, que é o mesmo que não ter Sentry.
+ */
+const release = `must-watch@${version}+${build}`
 
-export default defineConfig(({ command }) => {
+export default defineConfig(async ({ command }) => {
+  /*
+   * Source maps só quando há credencial (SENTRY_AUTH_TOKEN no ambiente do deploy). Sem ela o
+   * build é exatamente o de antes: nenhum .map gerado, nenhuma dependência carregada.
+   * Os mapas são enviados ao Sentry e APAGADOS do dist — ficam lá, não no servidor público.
+   */
+  const enviarMapas = Boolean(process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT)
   const plugins = [
     vue(),
     VitePWA({
@@ -89,11 +102,33 @@ export default defineConfig(({ command }) => {
   // DevTools é útil no desenvolvimento, mas não precisa participar do build de produção.
   if (command === 'serve') plugins.push(vueDevTools())
 
+  if (enviarMapas) {
+    const { sentryVitePlugin } = await import('@sentry/vite-plugin')
+    plugins.push(sentryVitePlugin({
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      release: { name: release },
+      sourcemaps: {
+        // o .map não vai para o ar junto com o site: ele é enviado ao Sentry e apagado daqui
+        filesToDeleteAfterUpload: ['dist/**/*.map'],
+      },
+      telemetry: false,
+    }))
+  }
+
   return {
     plugins,
     define: {
       __APP_VERSAO__: JSON.stringify(version),
-      __APP_BUILD__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+      __APP_BUILD__: JSON.stringify(build),
+      __APP_RELEASE__: JSON.stringify(release),
+      /*
+       * Bandeiras do próprio SDK do Sentry, lidas na hora do build: apagam do pacote o código
+       * de depuração e, quando não há rastro de desempenho ligado, o de tracing inteiro.
+       */
+      __SENTRY_DEBUG__: false,
+      __SENTRY_TRACING__: false,
     },
     resolve: {
       alias: {
@@ -101,6 +136,9 @@ export default defineConfig(({ command }) => {
       },
     },
     build: {
+      // 'hidden': gera o mapa para o Sentry, mas sem o comentário no fim do .js — ninguém
+      // descobre o código original pelo navegador
+      sourcemap: enviarMapas ? 'hidden' : false,
       // Mantém o aviso útil: não aumentamos o limite só para escondê-lo.
       chunkSizeWarningLimit: 500,
       rolldownOptions: {
@@ -123,6 +161,14 @@ export default defineConfig(({ command }) => {
                 minSize: 20_000,
                 maxSize: 260_000,
                 priority: 20,
+              },
+              {
+                // num grupo só dele: sem isto o SDK se espalha pelos "vendor" e acaba sendo
+                // baixado junto com a primeira tela, que é justamente o que queremos evitar
+                name: 'sentry',
+                test: /node_modules[\\/]@sentry[\\/]/,
+                minSize: 10_000,
+                priority: 25,
               },
               {
                 name: 'vueuse',

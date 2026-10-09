@@ -16,6 +16,7 @@
     "deploy:functions": "firebase deploy --only functions"
   },
   "dependencies": {
+    "@sentry/vue": "^11.6.0",
     "@vueuse/core": "^15.0.0",
     "firebase": "^12.19.0",
     "pinia": "^4.0.3",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@sentry/vite-plugin": "^5.4.1",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vitejs/plugin-vue-jsx": "^5.1.6",
     "eslint": "^10.12.0",

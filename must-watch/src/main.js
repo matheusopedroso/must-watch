@@ -16,6 +16,7 @@ import { useContaStore } from './stores/conta'
 // Importado cedo: o aviso de "pode instalar" do navegador pode chegar antes da tela montar
 import './stores/instalacao'
 import { inicializarAutenticacao } from './services/firebase'
+import { identificarUsuario, iniciarSentry, rastrearErro } from './services/sentry'
 import { limparCachesGrandes } from './utils/armazenamento'
 
 // antes de tudo: sem espaço no localStorage, até o login do Firebase deixa de ser salvo
@@ -85,6 +86,9 @@ const config = useConfigStore(pinia)
 const conta = useContaStore(pinia)
 app.mount('#app')
 
+// coleta de erros: sobe sozinha quando o navegador estiver ocioso (ver services/sentry.js)
+iniciarSentry(app, router)
+
 /*
  * Ao abrir: só restaura a sessão que já existe (Google ou visitante de uma visita
  * anterior). Sem sessão, nada é lido do Firestore — quem só veio olhar fica no
@@ -95,6 +99,8 @@ const iniciarFirebase = async () => {
   try {
     await inicializarAutenticacao()
     await conta.atualizar()
+    // agrupa os erros por conta no Sentry. Só o uid: nada de e-mail ou nome.
+    identificarUsuario(conta.usuario?.uid || null)
     await Promise.all([
       historico.inicializarFirebase(),
       listas.inicializarFirebase(),
@@ -102,6 +108,8 @@ const iniciarFirebase = async () => {
     ])
   } catch (erro) {
     console.error('[Must Watch] Falha ao inicializar autenticação:', erro)
+    // erro tratado não vira evento sozinho: sem isto, o app abre sem sincronizar e ninguém fica sabendo
+    rastrearErro(erro, { onde: 'inicializacao' })
   }
 }
 
