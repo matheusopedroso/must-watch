@@ -255,13 +255,15 @@ function alternarPausa() {
 const vendoMaisAcoes = ref(false)
 const maisAcoes = computed(() => [
   midia.value?.tipo === 'serie' && (pausada.value
-    ? { id: 'retomar', icone: 'retomar', rotulo: 'Retomar série', descricao: 'Volta para o Continuar Assistindo e "Suas estreias"' }
+    ? { id: 'retomar', icone: 'pausar', ativa: true, rotulo: 'Série pausada', descricao: 'Tocar retoma: volta para o Continuar Assistindo e "Suas estreias"' }
     : { id: 'pausar', icone: 'pausar', rotulo: 'Pausar série', descricao: 'Sai do Continuar Assistindo e de "Suas estreias" até você retomar' }),
   midia.value?.imdb && { id: 'imdb', icone: 'externo', rotulo: 'Ver no IMDb', descricao: 'Notas, elenco completo e curiosidades' },
   midia.value?.imdb && { id: 'guia', icone: 'externo', rotulo: 'Guia de pais (IMDb)', descricao: 'Violência, linguagem e outros conteúdos, em detalhe' },
   midia.value?.tipo === 'filme' && { id: 'letterboxd', icone: 'externo', rotulo: 'Avaliar no Letterboxd', descricao: 'Abrir o filme no Letterboxd' },
   ehAdmin.value && { id: 'pluto', icone: 'assistir', rotulo: 'Canal fixo na Pluto TV', descricao: 'Admin: título com canal próprio, sempre no ar' },
 ].filter(Boolean))
+// alguma opção do ⋮ ligada (ex.: série pausada): o botão "Mais" fica marcado, como as outras ações ligadas
+const maisAtivo = computed(() => maisAcoes.value.some((o) => o.ativa))
 // admin: canal fixo da Pluto TV (o selo relê do cache quando a versão muda)
 const editandoPluto = ref(false)
 const versaoPluto = ref(0)
@@ -509,7 +511,13 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
               <AcaoIcone class="so-computador" rotulo="Compartilhar" @click="compartilhar">
                 <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
               </AcaoIcone>
-              <AcaoIcone v-if="maisAcoes.length" rotulo="Mais" titulo="Ver no IMDb, Letterboxd…" @click="vendoMaisAcoes = true">
+              <AcaoIcone
+                v-if="maisAcoes.length"
+                :rotulo="pausada ? 'Pausada' : 'Mais'"
+                :ativa="maisAtivo"
+                :titulo="pausada ? 'Série pausada — mais opções' : 'Ver no IMDb, Letterboxd…'"
+                @click="vendoMaisAcoes = true"
+              >
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="12" cy="18.5" r="1.4" /></svg>
               </AcaoIcone>
             </div>
@@ -671,7 +679,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
 /* "Acompanhar" na linha de ações só no celular (no computador está no pôster); "Compartilhar", o contrário */
 .hero-actions .so-celular { display: none; }
 @media (max-width: 560px) {
-  .hero-actions .so-celular { display: grid; }
+  .hero-actions .so-celular { display: flex; }
   .hero-actions .so-computador { display: none; }
 }
 .poster {

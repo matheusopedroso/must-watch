@@ -4,7 +4,8 @@ import ModalBase from '@/components/ModalBase.vue'
 /*
  * Folha de ações do botão "⋮" (Continuar assistindo, lista de dubladores...).
  *   <ModalAcoes :aberto="Boolean(item)" :titulo="item?.nome" :opcoes="opcoes" @escolher="..." @fechar="item = null" />
- * Opção: { id, rotulo, descricao?, icone?, perigo?, desativado?, href? }
+ * Opção: { id, rotulo, descricao?, icone?, perigo?, desativado?, href?, ativa? }
+ *   ativa: o que a opção liga está ligado agora (série pausada, acompanhando…) — fica em destaque
  *   icone: nome do ícone abaixo (ou um caractere, ex.: "✓")
  *   href: vira link externo (abre em nova aba)
  * Escolher uma opção emite "escolher" com o id e fecha o modal.
@@ -54,7 +55,8 @@ function escolher(opcao) {
         v-for="o in opcoes"
         :key="o.id"
         class="acao"
-        :class="{ 'acao-perigo': o.perigo }"
+        :class="{ 'acao-perigo': o.perigo, 'acao-ativa': o.ativa }"
+        :aria-pressed="o.href ? undefined : (o.ativa ?? undefined)"
         :type="o.href ? undefined : 'button'"
         :href="o.href || undefined"
         :target="o.href ? '_blank' : undefined"
@@ -66,7 +68,8 @@ function escolher(opcao) {
           <svg v-if="ICONES[o.icone]" viewBox="0 0 24 24"><path v-for="d in ICONES[o.icone]" :key="d" :d="d" /></svg>
           <template v-else>{{ o.icone }}</template>
         </span>
-        <span>{{ o.rotulo }}<small v-if="o.descricao">{{ o.descricao }}</small></span>
+        <span class="acao-textos">{{ o.rotulo }}<small v-if="o.descricao">{{ o.descricao }}</small></span>
+        <span v-if="o.ativa" class="acao-marca" aria-hidden="true">✓</span>
       </component>
     </div>
   </ModalBase>
@@ -140,6 +143,14 @@ function escolher(opcao) {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* ligada agora (série pausada, acompanhando…): verde-água, como os botões ligados do app */
+.acao-ativa {
+  border-color: rgba(111, 168, 160, 0.55);
+  background: rgba(111, 168, 160, 0.1);
+}
+.acao-ativa .acao-icone { background: var(--teal); color: #0e1a18; }
+.acao-textos { flex: 1; min-width: 0; }
+.acao-marca { flex: 0 0 auto; color: var(--teal); font-size: 16px; font-weight: 800; }
 /* ação destrutiva: cor de perigo do design system ($straw, a mesma do .btn.danger) */
 .acao-perigo {
   border-color: color-mix(in srgb, var(--color-straw) 45%, transparent);

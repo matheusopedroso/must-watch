@@ -15,7 +15,6 @@ import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useUiStore } from '@/stores/ui'
 import { rotuloEstreia } from '@/utils/midia'
 
-defineOptions({ inheritAttrs: false }) // a classe de quem usa vai no botão (o modal é outro nó)
 const props = defineProps({
   midia: { type: Object, required: true },
   grande: { type: Boolean, default: false },
@@ -38,18 +37,19 @@ const rotulo = computed(() => (ligado.value ? 'Acompanhando' : 'Acompanhar'))
 const escolhendo = ref(false)
 const seriePorInteiro = computed(() => acompanhamento.estaAcompanhando(props.midia.chave))
 const quando = (t) => (t.confirmada ? `Estreia ${rotuloEstreia(t.estreia)}` : 'Data do 1º episódio ainda não confirmada')
+// a opção ligada fica em destaque no modal (ativa); tocar nela de novo deixa de acompanhar
 const opcoes = computed(() => [
   {
-    id: 'serie', icone: seriePorInteiro.value ? 'visto' : 'sino',
-    rotulo: seriePorInteiro.value ? 'Série inteira ✓ — deixar de acompanhar' : 'A série inteira',
-    descricao: 'Todo episódio novo aparece em “Suas estreias”',
+    id: 'serie', icone: 'sino', ativa: seriePorInteiro.value,
+    rotulo: 'A série inteira',
+    descricao: seriePorInteiro.value ? 'Acompanhando — tocar deixa de acompanhar' : 'Todo episódio novo aparece em “Suas estreias”',
   },
   ...props.temporadas.map((t) => {
     const ativa = acompanhamento.estaAcompanhandoTemporada(props.midia.id, t.numero)
     return {
-      id: `t${t.numero}`, icone: ativa ? 'visto' : 'sino',
-      rotulo: ativa ? `${t.nome} ✓ — deixar de acompanhar` : `Só a ${t.nome}`,
-      descricao: quando(t),
+      id: `t${t.numero}`, icone: 'sino', ativa,
+      rotulo: `Só a ${t.nome}`,
+      descricao: ativa ? `Acompanhando · ${quando(t)} — tocar deixa de acompanhar` : quando(t),
     }
   }),
 ])
@@ -78,12 +78,13 @@ const dica = computed(() => (ligado.value ? 'Acompanhando — tocar para mudar' 
 </script>
 
 <template>
-  <AcaoIcone v-if="estilo === 'acao'" v-bind="$attrs" :rotulo="rotulo" :ativa="ligado" :titulo="dica" @click="clicar">
+  <!-- uma peça só (o modal vai para o <body>): assim a classe e o estilo de quem usa chegam aqui -->
+  <span class="botao-acompanhar" :class="`estilo-${estilo}`">
+  <AcaoIcone v-if="estilo === 'acao'" :rotulo="rotulo" :ativa="ligado" :titulo="dica" @click="clicar">
     <svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
   </AcaoIcone>
   <button
     v-else
-    v-bind="$attrs"
     class="botao-redondo"
     :class="{ on: ligado, grande, pulou }"
     :aria-pressed="ligado"
@@ -104,9 +105,11 @@ const dica = computed(() => (ligado.value ? 'Acompanhando — tocar para mudar' 
     @escolher="escolher"
     @fechar="escolhendo = false"
   />
+  </span>
 </template>
 
 <style scoped>
+.botao-acompanhar { display: inline-flex; }
 .on svg path { stroke: var(--gold); }
 .on svg path:first-child { fill: var(--gold); }
 </style>
