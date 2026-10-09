@@ -24,7 +24,7 @@ const padrao = computed(() => ehPadrao(config.home))
       <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="5" rx="1.5" /><rect x="4" y="11" width="16" height="4" rx="1.5" /><rect x="4" y="17" width="10" height="3" rx="1.5" /></svg>
     </template>
     <template #acao>
-      <button type="button" class="aj-botao" @click="aberto = true">Organizar</button>
+      <button type="button" class="btn contorno smaller" @click="aberto = true">Organizar</button>
     </template>
   </CartaoAjuste>
   <ModalSecoesInicio :aberto="aberto" @fechar="aberto = false" />

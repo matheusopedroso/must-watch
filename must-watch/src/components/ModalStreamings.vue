@@ -7,6 +7,7 @@
 */
 import { ref, computed, watch } from 'vue'
 import ModalBase from './ModalBase.vue'
+import Interruptor from './Interruptor.vue'
 import { listaProvedores, imagem } from '@/services/tmdb'
 import { analisarProvedor } from '@/utils/provedores'
 import { useConfigStore } from '@/stores/config'
@@ -103,9 +104,9 @@ function aplicar() {
   emit('fechar')
 }
 
-/* liga/desliga o filtro sem perder a seleção */
-function alternarFiltro() {
-  config.filtros.streamingAtivo = !config.filtros.streamingAtivo
+/* liga/desliga o filtro sem perder a seleção (a mesma chave dos Ajustes) */
+function alternarFiltro(ligado) {
+  config.filtros.streamingAtivo = ligado
   ui.avisar(config.filtros.streamingAtivo ? 'Filtro dos seus streamings ligado' : 'Filtro desligado — mostrando tudo')
 }
 </script>
@@ -119,16 +120,14 @@ function alternarFiltro() {
       Dá para mudar quando quiser em Ajustes.
     </p>
 
-    <button
-      v-if="config.filtros.streamingSelecionados?.length"
-      class="interruptor"
-      role="switch"
-      :aria-checked="config.filtros.streamingAtivo"
-      @click="alternarFiltro"
-    >
+    <div v-if="config.filtros.streamingSelecionados?.length" class="filtro d-flex align-center justify-between gap-default p-default radius-sx">
       <span>Filtrar pelos meus streamings</span>
-      <span class="trilho" :class="{ ligado: config.filtros.streamingAtivo }"><span class="bolinha" /></span>
-    </button>
+      <Interruptor
+        :model-value="config.filtros.streamingAtivo"
+        rotulo="Filtrar pelos meus streamings"
+        @update:model-value="alternarFiltro"
+      />
+    </div>
 
     <input v-model="busca" class="busca" type="search" placeholder="Buscar serviço…" aria-label="Buscar serviço" />
 
@@ -184,47 +183,13 @@ font-size: 12px;
   line-height: 1.55;
   color: var(--muted);
 }
-.interruptor {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-gap: 16px;
-margin-bottom: 16px;
-padding: 16px 16px;
-  border: 0;
-border-radius: 8px;
+.filtro {
+  margin-bottom: 16px;
   background: rgba(244, 237, 224, 0.05);
   color: var(--cream);
   font-family: var(--ui);
-font-size: 12px;
+  font-size: 12px;
   font-weight: 600;
-  cursor: pointer;
-}
-.trilho {
-  position: relative;
-  width: 42px;
-  height: 24px;
-  border-radius: 999px;
-  background: rgba(244, 237, 224, 0.18);
-  transition: background 0.2s;
-  flex: 0 0 auto;
-}
-.trilho.ligado {
-  background: var(--gold);
-}
-.bolinha {
-  position: absolute;
-top: 4px;
-left: 4px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  transition: transform 0.2s;
-}
-.trilho.ligado .bolinha {
-  transform: translateX(18px);
 }
 .busca {
   width: 100%;

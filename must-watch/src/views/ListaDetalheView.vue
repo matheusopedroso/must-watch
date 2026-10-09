@@ -130,12 +130,12 @@ async function excluir() {
       Listas
     </RouterLink>
     <div v-if="lista && !editando" class="acoes">
-      <button v-if="publica" class="btn-contorno" @click="compartilharLink">Compartilhar</button>
-      <button class="btn-contorno" :class="{ ativo: publica }" :aria-pressed="publica" @click="alternarPublica">
+      <button v-if="publica" class="btn contorno smaller" @click="compartilharLink">Compartilhar</button>
+      <button class="btn contorno smaller" :class="{ ativo: publica }" :aria-pressed="publica" @click="alternarPublica">
         {{ publica ? 'Pública ✓' : 'Tornar pública' }}
       </button>
-      <button class="btn-contorno" @click="comecarRenomear">Renomear</button>
-      <button class="btn-contorno perigo" @click="excluir">Excluir</button>
+      <button class="btn contorno smaller" @click="comecarRenomear">Renomear</button>
+      <button class="btn contorno smaller perigo" @click="excluir">Excluir</button>
     </div>
   </div>
 
@@ -154,8 +154,8 @@ async function excluir() {
         @input="erroNome = ''"
       />
       <div class="renomear-botoes">
-        <button type="button" class="btn-contorno" @click="editando = false">Cancelar</button>
-        <button type="submit" class="salvar">Salvar</button>
+        <button type="button" class="btn contorno smaller" @click="editando = false">Cancelar</button>
+        <button type="submit" class="btn primary radius-md smaller">Salvar</button>
       </div>
       <p v-if="erroNome" class="msg-erro">{{ erroNome }}</p>
     </form>
@@ -222,15 +222,6 @@ padding: 8px 4px;
   justify-content: flex-end;
   gap: 8px;
 }
-.btn-contorno.ativo { border-color: var(--gold); color: var(--gold); }
-.perigo {
-  border-color: rgba(200, 90, 70, 0.45);
-  color: #d98a78;
-}
-.perigo:hover {
-  border-color: #d98a78;
-  color: #f0a995;
-}
 .renomear {
   max-width: 620px;
 margin: 0 auto;
@@ -255,19 +246,6 @@ font-size: 24px;
   justify-content: center;
 gap: 8px;
 margin-top: 16px;
-}
-.salvar {
-  background: var(--gold);
-  border: 0;
-  color: #231803;
-  font-family: var(--ui);
-font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-padding: 8px 16px;
-  border-radius: 999px;
-  cursor: pointer;
 }
 .emoji {
 font-size: 40px;

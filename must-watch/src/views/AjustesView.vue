@@ -127,7 +127,7 @@ async function solicitarConteudoAdulto() {
           <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z"/></svg>
         </template>
         <template #acao>
-          <RouterLink class="aj-botao" :to="{ name: 'admin' }">Abrir</RouterLink>
+          <RouterLink class="btn contorno smaller" :to="{ name: 'admin' }">Abrir</RouterLink>
         </template>
       </CartaoAjuste>
     </template>

@@ -5,8 +5,8 @@
  * No celular a ação desce para baixo do texto. O slot padrão (corpo) é para o que vem depois:
  * perfil, última sincronização, logos, avisos.
  * Hierarquia dos botões na tela: dourado (btn primary small) só para a ação principal da página
- * (entrar com Google); o resto com .aj-botao (contorno, como no admin); preferências com a chave
- * liga/desliga (Interruptor); sair/desconectar como link (.aj-link).
+ * (entrar com Google); o resto com o botão de contorno do design system (btn contorno smaller);
+ * preferências com a chave liga/desliga (Interruptor); sair/desconectar como link (.aj-link).
  * Peças prontas para o corpo: .aj-acoes, .aj-info, .aj-nota, .aj-erro, .aj-link (+ .aj-link-perigo).
  */
 import { Comment, Fragment, Text, useSlots } from 'vue'
@@ -152,31 +152,6 @@ function temConteudo(nos) {
   gap: 16px;
   margin-top: 16px;
 }
-
-/* botão secundário: o contorno do admin (.admin .btn-secundario), compacto */
-:slotted(.aj-botao) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 32px;
-  padding: 0 16px;
-  border: 1px solid rgba(244, 237, 224, 0.2);
-  border-radius: 999px;
-  background: none;
-  color: var(--cream);
-  font-family: var(--ui);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
-}
-:slotted(.aj-botao:hover),
-:slotted(.aj-botao:focus-visible) { border-color: rgba(232, 184, 75, 0.6); background: rgba(232, 184, 75, 0.06); }
-:slotted(.aj-botao:disabled) { opacity: 0.5; cursor: default; }
 
 /* ── peças do corpo (vêm pelo slot) ── */
 :slotted(.aj-acoes) {

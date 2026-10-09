@@ -273,14 +273,20 @@
     }
     // Contorno discreto em caixa alta: ação secundária ao lado do conteúdo
     // (Assistir na Pluto, Conectar, Mudar…). O dourado fica só para a ação principal da tela.
-    // Uso: <button class="btn contorno smaller">, com full-width para ocupar o cartão.
+    // Uso: <button class="btn contorno smaller">, com full-width para ocupar o cartão;
+    // .ativo (ligado, dourado) e .perigo (excluir). É o único botão de contorno do app
+    // (substituiu o .btn-contorno e o .aj-botao dos Ajustes).
     &.contorno {
         background-color: transparent;
         border: 1px solid rgba(244, 237, 224, 0.2);
         box-shadow: none;
         color: var(--cream);
         font-family: var(--ui);
-        font-size: 11px; // depois dos tamanhos (small, smaller…), então vale este
+        // depois dos tamanhos (small, smaller…), então valem estes: letra menor e
+        // respiro lateral em múltiplo de 8
+        font-size: 11px;
+        padding-inline: 16px;
+        border-radius: 999px; // pílula, como os de contorno do admin
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -289,6 +295,24 @@
         &:is(:hover, :focus-visible) {
             border-color: rgba(232, 184, 75, 0.6);
             background-color: rgba(232, 184, 75, 0.06);
+        }
+
+        // ligado (ex.: lista pública): dourado
+        &.ativo {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        // destrutivo (ex.: excluir lista): avermelhado
+        &.perigo {
+            border-color: rgba(200, 90, 70, 0.45);
+            color: #d98a78;
+
+            &:is(:hover, :focus-visible) {
+                border-color: #d98a78;
+                background-color: rgba(200, 90, 70, 0.08);
+                color: #f0a995;
+            }
         }
     }
     &.danger-line {

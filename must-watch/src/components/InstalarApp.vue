@@ -25,8 +25,8 @@ async function instalar() {
     </template>
 
     <template #acao>
-      <button v-if="instalacao.modo === 'prompt'" class="aj-botao" @click="instalar">Instalar</button>
-      <button v-else class="aj-botao" :aria-expanded="mostrandoPassos" @click="mostrandoPassos = !mostrandoPassos">
+      <button v-if="instalacao.modo === 'prompt'" class="btn contorno smaller" @click="instalar">Instalar</button>
+      <button v-else class="btn contorno smaller" :aria-expanded="mostrandoPassos" @click="mostrandoPassos = !mostrandoPassos">
         {{ mostrandoPassos ? 'Esconder' : 'Como instalar' }}
       </button>
     </template>
