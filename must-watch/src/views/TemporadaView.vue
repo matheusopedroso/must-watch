@@ -206,7 +206,7 @@ async function compartilhar() {
     <div v-if="erro" class="estado detalhe-erro">
       <h2>Não foi possível carregar a temporada</h2>
       <p>Verifique sua conexão e tente novamente.</p>
-      <button class="btn secondary radius-md medium" type="button" @click="voltar">Voltar</button>
+      <button class="btn contorno radius-md smaller" type="button" @click="voltar">Voltar</button>
     </div>
 
     <template v-else-if="serie">
@@ -355,7 +355,7 @@ async function compartilhar() {
             </div>
             <p v-else class="episodios-vazio">Ninguém encontrado para essa busca.</p>
             <div v-if="listaElenco.restantes.value > 0" class="mais">
-              <button class="btn secondary radius-md medium" type="button" @click="listaElenco.carregarMais()">
+              <button class="btn contorno radius-md smaller" type="button" @click="listaElenco.carregarMais()">
                 Carregar mais ({{ listaElenco.restantes.value }})
               </button>
             </div>

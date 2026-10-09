@@ -11,7 +11,7 @@
 import { nextTick, ref, watch } from 'vue'
 import { imagem } from '@/services/tmdb'
 import { useTrilho } from '@/composables/useTrilho'
-import MenuSecaoInicio from './MenuSecaoInicio.vue'
+import CabecalhoSecao from './CabecalhoSecao.vue'
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -38,18 +38,19 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
     :class="`faixa-${formato}`"
     :aria-labelledby="`${id}-titulo`"
   >
-    <div class="cabecalho-secao">
-      <span class="cabecalho-secao-titulo">
-        <slot name="icone"><span class="cabecalho-secao-icone" aria-hidden="true">{{ icone }}</span></slot>
-        <span :id="`${id}-titulo`">{{ titulo }}</span>
-      </span>
-      <span class="cabecalho-secao-nav">
-        <slot name="acao" />
-        <button class="cabecalho-secao-seta" type="button" :aria-label="`Voltar: ${titulo}`" :disabled="!trilho.podeVoltar.value" @click="trilho.rolar(-1)">‹</button>
-        <button class="cabecalho-secao-seta" type="button" :aria-label="`Avançar: ${titulo}`" :disabled="!trilho.podeAvancar.value" @click="trilho.rolar(1)">›</button>
-        <MenuSecaoInicio v-if="secaoInicio" :secao="secaoInicio" />
-      </span>
-    </div>
+    <CabecalhoSecao
+      :id="id"
+      :titulo="titulo"
+      :icone="icone"
+      :secao-inicio="secaoInicio"
+      :pode-voltar="trilho.podeVoltar.value"
+      :pode-avancar="trilho.podeAvancar.value"
+      @voltar="trilho.rolar(-1)"
+      @avancar="trilho.rolar(1)"
+    >
+      <template v-if="$slots.icone" #icone><slot name="icone" /></template>
+      <template v-if="$slots.acao" #acao><slot name="acao" /></template>
+    </CabecalhoSecao>
 
     <div
       ref="trilhoRef"

@@ -147,6 +147,18 @@
       "fieldPath": "dono",
       "ttl": false,
       "indexes": []
+    },
+    {
+      "collectionGroup": "avisosPush",
+      "fieldPath": "series",
+      "ttl": false,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "avisosPush",
+      "fieldPath": "pausadas",
+      "ttl": false,
+      "indexes": []
     }
   ]
 }

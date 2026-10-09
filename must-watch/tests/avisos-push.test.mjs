@@ -1,0 +1,156 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+
+const require = createRequire(import.meta.url)
+const { juntarInteressados, montarMensagem, destinatarios, diasDesde, chaveEpisodio } = require('../functions/notificacoes.js')
+
+const AGORA = Date.UTC(2026, 9, 8, 12, 0) // quinta, 08/10/2026
+const doc = (id, dados) => ({ id, data: () => dados })
+
+test('dias desde: hoje, ontem, amanhã', () => {
+  assert.equal(diasDesde('2026-10-08', AGORA), 0)
+  assert.equal(diasDesde('2026-10-07', AGORA), -1)
+  assert.equal(diasDesde('2026-10-10', AGORA), 2)
+  assert.equal(diasDesde('', AGORA), null)
+})
+
+test('junta quem acompanha: pausada fica de fora, desligado também', () => {
+  const series = juntarInteressados([
+    doc('ana', { series: [{ id: 1 }, { id: 2, temporada: 3 }], pausadas: [] }),
+    doc('bia', { series: [{ id: 1 }, { id: 9 }], pausadas: [9] }),
+    doc('caio', { ativo: false, series: [{ id: 1 }] }),
+  ])
+  assert.deepEqual([...series.keys()].sort(), [1, 2])
+  assert.deepEqual(series.get(1).map((i) => i.uid), ['ana', 'bia'])
+  assert.equal(series.get(2)[0].temporada, 3)
+  assert.equal(series.has(9), false)
+})
+
+test('quem recebe: respeita a temporada acompanhada e os tipos desligados', () => {
+  const ep = { serieId: 1, temporada: 3, episodio: 4, estreia: false }
+  const interessados = [
+    { uid: 'ana', tipo: 'serie', temporada: null, tipos: {} },
+    { uid: 'bia', tipo: 'temporada', temporada: 3, tipos: {} },
+    { uid: 'caio', tipo: 'temporada', temporada: 2, tipos: {} }, // outra temporada
+    { uid: 'dan', tipo: 'serie', temporada: null, tipos: { episodio: false } }, // desligou
+  ]
+  assert.deepEqual(destinatarios(ep, interessados), ['ana', 'bia'])
+  // na estreia vale o tipo "estreia", não "episodio"
+  assert.deepEqual(destinatarios({ ...ep, episodio: 1, estreia: true }, interessados), ['ana', 'bia', 'dan'])
+})
+
+test('texto do aviso: episódio, estreia da série, da temporada e temporada completa', () => {
+  const base = { serie: 'Severance', temporada: 2, episodio: 5, nome: 'Trojan' }
+  assert.deepEqual(montarMensagem({ ...base, estreia: false }), { titulo: 'Severance', corpo: 'Episódio novo: T2 · E5 · Trojan' })
+  assert.equal(montarMensagem({ ...base, temporada: 1, episodio: 1, estreia: true }).corpo, 'A série estreou.')
+  assert.equal(montarMensagem({ ...base, episodio: 1, estreia: true }).corpo, 'A temporada 2 estreou.')
+  assert.equal(montarMensagem({ ...base, estreia: true, temporadaInteira: true }).corpo, 'Temporada 2 completa já está no ar.')
+})
+
+test('chave do episódio não repete aviso', () => {
+  assert.equal(chaveEpisodio({ serieId: 1399, temporada: 2, episodio: 5 }), '1399:s2e5')
+})
+
+/* ── a rotina inteira, com um Firestore e um FCM de mentira ── */
+const { executarAvisos } = require('../functions/notificacoes.js')
+
+function bancoFalso({ inscritos, enviados = {}, aparelhos = {} }) {
+  const gravado = { enviados: null }
+  const colecao = (nome) => {
+    if (nome === 'avisosPush') {
+      return { get: async () => ({ empty: !inscritos.length, size: inscritos.length, docs: inscritos }) }
+    }
+    if (nome === 'indices') {
+      return {
+        doc: () => ({
+          get: async () => ({ data: () => ({ episodios: enviados }) }),
+          set: async (d) => { gravado.enviados = d },
+        }),
+      }
+    }
+    if (nome === 'usuarios') {
+      return {
+        doc: (uid) => ({
+          collection: () => ({ get: async () => ({ docs: (aparelhos[uid] || []).map((t) => ({ id: t, ref: { delete: async () => {} } })) }) }),
+        }),
+      }
+    }
+    throw new Error('coleção inesperada: ' + nome)
+  }
+  return {
+    db: { collection: colecao, collectionGroup: () => ({ where: () => ({ get: async () => ({ docs: [] }) }) }) },
+    gravado,
+  }
+}
+
+const serieTmdb = (id, ep) => ({
+  id, name: 'Série ' + id, backdrop_path: '/b.jpg', seasons: [{ season_number: ep.season_number, air_date: '2026-01-01' }],
+  last_episode_to_air: ep,
+})
+
+test('rotina: avisa quem acompanha, não repete e respeita o modo "só conferir"', async () => {
+  const ontem = '2026-10-07'
+  const originalFetch = globalThis.fetch
+  let consultasTmdb = 0
+  globalThis.fetch = async (url) => {
+    consultasTmdb++
+    const id = Number(/\/tv\/(\d+)/.exec(url)[1])
+    return { ok: true, json: async () => serieTmdb(id, { season_number: 2, episode_number: 5, name: 'Trojan', air_date: ontem, still_path: '/s.jpg' }) }
+  }
+  try {
+    // duas pessoas acompanhando a MESMA série: tem que dar 1 consulta ao TMDB, não 2
+    const inscritos = [
+      doc('ana', { series: [{ id: 10 }], pausadas: [], tipos: {} }),
+      doc('bia', { series: [{ id: 10 }], pausadas: [], tipos: {} }),
+    ]
+    const enviadosPorToken = []
+    const messaging = {
+      sendEachForMulticast: async ({ tokens }) => {
+        enviadosPorToken.push(...tokens)
+        return { successCount: tokens.length, responses: tokens.map(() => ({ success: true })) }
+      },
+    }
+
+    // 1) só conferir: não envia nada e não grava
+    const f1 = bancoFalso({ inscritos, aparelhos: { ana: ['t1'], bia: ['t2'] } })
+    const previa = await executarAvisos(f1.db, messaging, null, { chaveTmdb: 'x', agora: AGORA })
+    assert.equal(previa.episodios, 1)
+    assert.equal(previa.enviados, 0)
+    assert.equal(previa.avisos[0].pessoas, 2)
+    assert.equal(previa.avisos[0].link, '/episodio/10/2/5')
+    assert.equal(f1.gravado.enviados, null)
+    assert.equal(consultasTmdb, 1, 'uma consulta ao TMDB por série, não por pessoa')
+
+    // 2) enviando de verdade
+    consultasTmdb = 0
+    const f2 = bancoFalso({ inscritos, aparelhos: { ana: ['t1'], bia: ['t2', 't3'] } })
+    const r = await executarAvisos(f2.db, messaging, null, { chaveTmdb: 'x', agora: AGORA, enviarDeVerdade: true })
+    assert.equal(r.enviados, 3, 'três aparelhos')
+    assert.deepEqual(enviadosPorToken.sort(), ['t1', 't2', 't3'])
+    assert.ok(f2.gravado.enviados.episodios['10:s2e5'], 'guarda que já avisou')
+
+    // 3) rodando de novo: não repete
+    const f3 = bancoFalso({ inscritos, enviados: { '10:s2e5': AGORA }, aparelhos: { ana: ['t1'] } })
+    const r3 = await executarAvisos(f3.db, messaging, null, { chaveTmdb: 'x', agora: AGORA, enviarDeVerdade: true })
+    assert.equal(r3.episodios, 0)
+    assert.equal(r3.enviados, 0)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('rotina: episódio antigo ou futuro não vira aviso', async () => {
+  const originalFetch = globalThis.fetch
+  const comData = (data) => async () => ({ ok: true, json: async () => serieTmdb(10, { season_number: 1, episode_number: 2, air_date: data }) })
+  const messaging = { sendEachForMulticast: async () => ({ successCount: 0, responses: [] }) }
+  const inscritos = [doc('ana', { series: [{ id: 10 }], pausadas: [] })]
+  try {
+    globalThis.fetch = comData('2026-09-20') // velho
+    assert.equal((await executarAvisos(bancoFalso({ inscritos }).db, messaging, null, { chaveTmdb: 'x', agora: AGORA })).episodios, 0)
+    globalThis.fetch = comData('2026-10-20') // ainda não saiu
+    assert.equal((await executarAvisos(bancoFalso({ inscritos }).db, messaging, null, { chaveTmdb: 'x', agora: AGORA })).episodios, 0)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})

@@ -269,7 +269,7 @@ watch(
     <div v-if="erro" class="estado detalhe-erro">
       <h2>Não foi possível carregar o episódio</h2>
       <p>Verifique sua conexão e tente novamente.</p>
-      <button class="btn secondary radius-md medium" type="button" @click="voltar">Voltar</button>
+      <button class="btn contorno radius-md smaller" type="button" @click="voltar">Voltar</button>
     </div>
 
     <template v-else-if="episodio">

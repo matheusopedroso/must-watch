@@ -304,6 +304,13 @@ export async function obterContextoFirestore() {
   return { db: banco, auth, firestore }
 }
 
+/* o app do Firebase já criado (para quem precisa de outro SDK, como o FCM) */
+export async function obterAppFirebase() {
+  if (!firebaseConfigurado) return null
+  await prepararAuth()
+  return app
+}
+
 /* Storage: carregado só quando alguém envia uma imagem (não pesa no app) */
 let storage = null
 export async function obterContextoStorage() {

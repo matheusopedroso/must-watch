@@ -9,7 +9,7 @@ import FaixaDublagem from '@/components/FaixaDublagem.vue'
 import GratisNosStreamings from '@/components/GratisNosStreamings.vue'
 import { MOMENTOS } from '@/utils/inicio'
 import { secoesVisiveis } from '@/utils/secoesInicio'
-import MenuSecaoInicio from '@/components/MenuSecaoInicio.vue'
+import CabecalhoSecao from '@/components/CabecalhoSecao.vue'
 import ModalStreamings from '@/components/ModalStreamings.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
 import ModalFiltros from '@/components/ModalFiltros.vue'
@@ -160,21 +160,20 @@ async function jaVi(m) {
       <ContinuarAssistindo v-if="secao === 'continuar' && conta.conectadoGoogle" />
       <SuasEstreias v-else-if="secao === 'estreias'" />
       <template v-else-if="secao === 'sugestoes'">
-        <!-- mesmo modelo de cabeçalho do "Continuar Assistindo" (ícone, título, setas) -->
-        <div class="cabecalho-secao">
-          <h1 class="cabecalho-secao-titulo">
-            <span class="cabecalho-secao-icone" aria-hidden="true">✦</span>
-            Sugestões para Você
-          </h1>
-          <span class="cabecalho-secao-nav">
-            <template v-if="sessao.midias.length > 1">
-              <button class="cabecalho-secao-seta" type="button" aria-label="Sugestão anterior" :disabled="!carrossel?.podeVoltar" @click="carrossel?.anterior()">‹</button>
-              <button class="cabecalho-secao-seta" type="button" aria-label="Próxima sugestão" :disabled="!carrossel?.podeAvancar" @click="carrossel?.proximo()">›</button>
-            </template>
-            <!-- fixa: o "⋮" só organiza (não oculta) -->
-            <MenuSecaoInicio secao="sugestoes" />
-          </span>
-        </div>
+        <!-- título principal da Início (h1); as setas são as do carrossel -->
+        <CabecalhoSecao
+          id="sugestoes"
+          titulo="Sugestões para Você"
+          nivel="h1"
+          secao-inicio="sugestoes"
+          rotulo-voltar="Sugestão anterior"
+          rotulo-avancar="Próxima sugestão"
+          :setas="sessao.midias.length > 1"
+          :pode-voltar="Boolean(carrossel?.podeVoltar)"
+          :pode-avancar="Boolean(carrossel?.podeAvancar)"
+          @voltar="carrossel?.anterior()"
+          @avancar="carrossel?.proximo()"
+        />
 
         <section class="controle" aria-label="Filtros de descoberta">
           <nav v-indicador class="tipos" aria-label="Tipo de conteúdo">

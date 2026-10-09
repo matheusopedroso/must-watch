@@ -69,8 +69,8 @@ async function salvar(canal) {
       </label>
       <div class="d-flex flex-wrap gap-sx">
         <button class="btn primary radius-md medium" type="button" :disabled="!slug || salvando" @click="salvar({ slug, nome, titulo: midia?.titulo, poster: midia?.poster })">Salvar</button>
-        <a v-if="slug" class="btn secondary radius-md medium" :href="linkCanalPluto({ slug })" target="_blank" rel="noopener">Testar link</a>
-        <button v-if="existente" class="btn secondary radius-md medium" type="button" :disabled="salvando" @click="salvar(null)">Remover</button>
+        <a v-if="slug" class="btn contorno radius-md smaller" :href="linkCanalPluto({ slug })" target="_blank" rel="noopener">Testar link</a>
+        <button v-if="existente" class="btn contorno radius-md smaller" type="button" :disabled="salvando" @click="salvar(null)">Remover</button>
       </div>
     </div>
   </ModalBase>

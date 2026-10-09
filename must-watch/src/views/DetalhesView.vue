@@ -370,7 +370,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
     <div v-if="erro && !midia" class="estado detalhe-erro">
       <h2>Não deu para carregar</h2>
       <p>Volte e tente abrir o título novamente.</p>
-      <button class="btn secondary radius-md medium" @click="voltar">Voltar</button>
+      <button class="btn contorno radius-md smaller" @click="voltar">Voltar</button>
     </div>
 
     <template v-else-if="midia">

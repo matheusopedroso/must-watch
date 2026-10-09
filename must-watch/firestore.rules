@@ -59,6 +59,21 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
+    /*
+     * Avisos no celular (functions/notificacoes.js).
+     *   aparelhos/{token}  um por aparelho ligado; só o dono mexe.
+     *   avisosPush/{uid}   a lista enxuta que a rotina diária lê. Ninguém lê a lista de
+     *                      outra pessoa: quem envia é o servidor, com o Admin SDK, que
+     *                      passa por cima destas regras.
+     */
+    match /usuarios/{userId}/aparelhos/{token} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /avisosPush/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
     match /avaliacoesPublicas/{midiaId}/itens/{userId} {
       allow read: if true;
       allow create: if contaReal()

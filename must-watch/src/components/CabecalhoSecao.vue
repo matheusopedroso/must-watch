@@ -1,0 +1,61 @@
+<script setup>
+/*
+ * Cabeçalho das seções da Início: ícone redondo + título à esquerda, setas e "⋮" à direita.
+ * Era montado na mão em 4 lugares (FaixaTitulos, Continuar Assistindo, Agora na Pluto e as
+ * Sugestões da HomeView); agora sai daqui, e o visual muda num lugar só.
+ *
+ *   <CabecalhoSecao id="continuar" titulo="Continuar Assistindo" icone="▶" secao-inicio="continuar"
+ *     :pode-voltar="trilho.podeVoltar.value" :pode-avancar="trilho.podeAvancar.value"
+ *     @voltar="trilho.rolar(-1)" @avancar="trilho.rolar(1)" />
+ *
+ * O <h1> da Início é o das Sugestões (nivel="h1"); as outras seções são <span>, porque o
+ * título da página já está no banner.
+ * Slots: "icone" troca o ícone (ex.: foto do dublador); "acao" entra antes das setas.
+ * O estilo fica no CSS global (assets/components/_cabecalho-secao.scss).
+ */
+import MenuSecaoInicio from './MenuSecaoInicio.vue'
+
+defineProps({
+  id: { type: String, required: true }, // vira "<id>-titulo", para o aria-labelledby da seção
+  titulo: { type: String, required: true },
+  icone: { type: String, default: '✦' },
+  nivel: { type: String, default: 'span' }, // 'h1' só no título principal da Início
+  secaoInicio: { type: String, default: '' }, // id em utils/secoesInicio.js: mostra o "⋮"
+  setas: { type: Boolean, default: true },
+  podeVoltar: { type: Boolean, default: false },
+  podeAvancar: { type: Boolean, default: false },
+  // rótulos das setas para leitores de tela; sem isto, usa o título
+  rotuloVoltar: { type: String, default: '' },
+  rotuloAvancar: { type: String, default: '' },
+})
+defineEmits(['voltar', 'avancar'])
+</script>
+
+<template>
+  <div class="cabecalho-secao">
+    <component :is="nivel" class="cabecalho-secao-titulo">
+      <slot name="icone"><span class="cabecalho-secao-icone" aria-hidden="true">{{ icone }}</span></slot>
+      <span :id="`${id}-titulo`">{{ titulo }}</span>
+    </component>
+    <span class="cabecalho-secao-nav">
+      <slot name="acao" />
+      <template v-if="setas">
+        <button
+          class="cabecalho-secao-seta"
+          type="button"
+          :aria-label="rotuloVoltar || `Voltar: ${titulo}`"
+          :disabled="!podeVoltar"
+          @click="$emit('voltar')"
+        >‹</button>
+        <button
+          class="cabecalho-secao-seta"
+          type="button"
+          :aria-label="rotuloAvancar || `Avançar: ${titulo}`"
+          :disabled="!podeAvancar"
+          @click="$emit('avancar')"
+        >›</button>
+      </template>
+      <MenuSecaoInicio v-if="secaoInicio" :secao="secaoInicio" />
+    </span>
+  </div>
+</template>

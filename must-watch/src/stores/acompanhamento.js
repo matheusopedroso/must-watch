@@ -17,6 +17,7 @@ import {
   firebaseConfigurado,
   obterUsuarioFirebase,
   garantirUsuarioFirebase,
+  tokenDesteAparelho,
   carregarAcompanhamentoFirebase,
   salvarAcompanhamentoFirebase,
 } from '@/services/firebase'
@@ -41,6 +42,8 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
         if (!uid) return
         uidAssociado.value = uid
         await salvarAcompanhamentoFirebase(uid, estado.value)
+        // com os avisos do celular ligados, o servidor precisa da lista nova
+        if (tokenDesteAparelho()) await avisarServidorDoPush(uid)
       } catch (erro) {
         console.error('[Must Watch] Falha ao salvar pausas/acompanhados:', erro)
       }
@@ -73,7 +76,9 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
         } else if (mudouDeConta) {
           estado.value = vazio()
         } else if (Object.keys(estado.value.pausadas).length || Object.keys(estado.value.acompanhando).length) {
-          await salvarAcompanhamentoFirebase(uid, estado.value) // primeira vez: leva o que já estava no aparelho
+          await salvarAcompanhamentoFirebase(uid, estado.value)
+        // com os avisos do celular ligados, o servidor precisa da lista nova
+        if (tokenDesteAparelho()) await avisarServidorDoPush(uid) // primeira vez: leva o que já estava no aparelho
         }
         uidAssociado.value = uid
       } catch (erro) {
@@ -83,6 +88,26 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
       }
     })()
     return inicializando
+  }
+
+  /* lista enxuta para a rotina diária de avisos (functions/notificacoes.js) */
+  async function avisarServidorDoPush(uidAtual) {
+    try {
+      const { salvarInscricaoPush } = await import('@/services/firebase')
+      const series = Object.entries(estado.value.acompanhando)
+        .filter(([, a]) => a.tipo !== 'filme' && a.id)
+        .map(([, a]) => (a.tipo === 'temporada' ? { id: Number(a.id), temporada: Number(a.temporada) } : { id: Number(a.id) }))
+      const pausadas = Object.keys(estado.value.pausadas)
+        .map((chave) => Number(String(chave).split(':')[1]))
+        .filter(Boolean)
+      await salvarInscricaoPush(uidAtual, { series, pausadas, tipos: tiposDeAviso() })
+    } catch (erro) {
+      console.error('[Must Watch] Falha ao atualizar os avisos do celular:', erro)
+    }
+  }
+  // lido do localStorage para o store não depender do store de configurações
+  function tiposDeAviso() {
+    try { return JSON.parse(localStorage.getItem('mustwatch:avisos-tipos') || '{}') } catch { return {} }
   }
 
   /* ── pausar série ── */

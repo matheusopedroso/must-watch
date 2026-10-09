@@ -17,6 +17,14 @@ export {
   sairDaContaGoogle,
 } from './firebase/base.js'
 export {
+  suportaAvisosPush,
+  permissaoAvisos,
+  tokenDesteAparelho,
+  ligarAvisosPush,
+  desligarAvisosPush,
+  salvarInscricaoPush,
+} from './firebase/notificacoes.js'
+export {
   carregarDadosFirebase,
   carregarResetSincFirebase,
   carregarListasFirebase,

@@ -77,7 +77,7 @@ const dataCurta = (valor) => {
 
     <div v-else class="convite">
       <p>Ainda ninguém avaliou {{ rotulo === 'episódio' ? 'este episódio' : `este ${rotulo}` }}. Seja o primeiro.</p>
-      <button class="btn secondary radius-md small" type="button" @click="emit('avaliar')">Avaliar</button>
+      <button class="btn primary radius-md small" type="button" @click="emit('avaliar')">Avaliar</button>
     </div>
 
     <ModalBase :aberto="vendoTodas" :camada="260" largura="680px" rotulo="Todas as avaliações" @fechar="vendoTodas = false">

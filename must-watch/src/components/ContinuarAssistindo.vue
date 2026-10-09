@@ -6,7 +6,7 @@ import { useContinuarStore } from '@/stores/continuar'
 import { useUiStore } from '@/stores/ui'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import ModalAcoes from './ModalAcoes.vue'
-import MenuSecaoInicio from './MenuSecaoInicio.vue'
+import CabecalhoSecao from './CabecalhoSecao.vue'
 import { episodiosDaTemporada, imagem, resumoSerie, temChave } from '@/services/tmdb'
 import { useTrilho } from '@/composables/useTrilho'
 
@@ -316,29 +316,20 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
     class="continuar"
     aria-labelledby="continuar-titulo"
   >
-    <div class="cabecalho-secao">
-      <span class="cabecalho-secao-titulo">
-        <span class="cabecalho-secao-icone play" aria-hidden="true">▶</span>
-        <span id="continuar-titulo">Continuar Assistindo</span>
-      </span>
-      <span class="cabecalho-secao-nav">
-        <button
-          class="cabecalho-secao-seta"
-          type="button"
-          aria-label="Voltar títulos de continuar assistindo"
-          :disabled="!trilho.podeVoltar.value"
-          @click="trilho.rolar(-1)"
-        >‹</button>
-        <button
-          class="cabecalho-secao-seta"
-          type="button"
-          aria-label="Avançar títulos de continuar assistindo"
-          :disabled="!trilho.podeAvancar.value"
-          @click="trilho.rolar(1)"
-        >›</button>
-        <MenuSecaoInicio secao="continuar" />
-      </span>
-    </div>
+    <CabecalhoSecao
+      id="continuar"
+      titulo="Continuar Assistindo"
+      secao-inicio="continuar"
+      rotulo-voltar="Voltar títulos de continuar assistindo"
+      rotulo-avancar="Avançar títulos de continuar assistindo"
+      :pode-voltar="trilho.podeVoltar.value"
+      :pode-avancar="trilho.podeAvancar.value"
+      @voltar="trilho.rolar(-1)"
+      @avancar="trilho.rolar(1)"
+    >
+      <!-- o ▶ precisa de um empurrão para ficar centrado no círculo -->
+      <template #icone><span class="cabecalho-secao-icone play" aria-hidden="true">▶</span></template>
+    </CabecalhoSecao>
 
     <div
       ref="trilhoRef"

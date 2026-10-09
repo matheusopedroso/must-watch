@@ -54,6 +54,17 @@ export default [
     },
   },
 
+  // Service worker do FCM (roda fora da página: self, importScripts, clients)
+  {
+    files: ['public/firebase-messaging-sw.js'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'script',
+      globals: { ...globals.serviceworker, importScripts: 'readonly' },
+    },
+    rules: { 'no-useless-assignment': 'off' },
+  },
+
   // Cloud Functions (Node, CommonJS)
   {
     files: ['functions/**/*.js'],

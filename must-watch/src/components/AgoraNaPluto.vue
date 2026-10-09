@@ -15,7 +15,7 @@ import { useUiStore } from '@/stores/ui'
 import { useHistoricoStore } from '@/stores/historico'
 import { useConfigStore } from '@/stores/config'
 import { useTrilho } from '@/composables/useTrilho'
-import MenuSecaoInicio from './MenuSecaoInicio.vue'
+import CabecalhoSecao from './CabecalhoSecao.vue'
 
 const MINIMO = 3
 const ui = useUiStore()
@@ -81,17 +81,20 @@ async function abrir(p) {
 
 <template>
   <section v-if="visivel && filmes.length >= MINIMO" class="agora-pluto" aria-labelledby="agora-pluto-titulo">
-    <div class="cabecalho-secao">
-      <span class="cabecalho-secao-titulo">
-        <span class="cabecalho-secao-icone" aria-hidden="true"><span class="ponto radius-full" /></span>
-        <span id="agora-pluto-titulo">Agora na Pluto TV</span>
-      </span>
-      <span class="cabecalho-secao-nav">
-        <button class="cabecalho-secao-seta" type="button" aria-label="Voltar filmes da Pluto TV" :disabled="!trilho.podeVoltar.value" @click="trilho.rolar(-1)">‹</button>
-        <button class="cabecalho-secao-seta" type="button" aria-label="Avançar filmes da Pluto TV" :disabled="!trilho.podeAvancar.value" @click="trilho.rolar(1)">›</button>
-        <MenuSecaoInicio secao="pluto" />
-      </span>
-    </div>
+    <CabecalhoSecao
+      id="agora-pluto"
+      titulo="Agora na Pluto TV"
+      secao-inicio="pluto"
+      rotulo-voltar="Voltar filmes da Pluto TV"
+      rotulo-avancar="Avançar filmes da Pluto TV"
+      :pode-voltar="trilho.podeVoltar.value"
+      :pode-avancar="trilho.podeAvancar.value"
+      @voltar="trilho.rolar(-1)"
+      @avancar="trilho.rolar(1)"
+    >
+      <!-- ponto vermelho piscando: está no ar agora -->
+      <template #icone><span class="cabecalho-secao-icone" aria-hidden="true"><span class="ponto radius-full" /></span></template>
+    </CabecalhoSecao>
 
     <div
       ref="trilhoRef"

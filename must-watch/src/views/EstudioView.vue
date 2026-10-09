@@ -375,7 +375,7 @@ watch(
     <div v-if="erro" class="estado detalhe-erro">
       <h2>Não foi possível carregar o estúdio</h2>
       <p>Verifique sua conexão e tente novamente.</p>
-      <button class="btn secondary radius-md medium" type="button" @click="voltar">Voltar</button>
+      <button class="btn contorno radius-md smaller" type="button" @click="voltar">Voltar</button>
     </div>
 
     <template v-else-if="estudo">
@@ -440,7 +440,7 @@ watch(
               <a v-if="linkSite" class="btn primary radius-md medium acao-imdb" :href="linkSite" target="_blank" rel="noopener noreferrer">
                 Site oficial
               </a>
-              <a v-if="estudo.fonte?.url" class="btn secondary radius-md medium" :href="estudo.fonte.url" target="_blank" rel="noopener">
+              <a v-if="estudo.fonte?.url" class="btn contorno radius-md smaller" :href="estudo.fonte.url" target="_blank" rel="noopener">
                 Ver na Dublagem Wiki
               </a>
             </div>

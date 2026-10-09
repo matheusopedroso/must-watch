@@ -934,3 +934,4 @@ exports.notasOmdb = onCall({ ...REGION_OPTIONS, secrets: [OMDB_KEY] }, async (re
 // vinculos/: espelho de dubladores/{id}.obras, mantido a cada gravação (ver vinculos.js)
 require('./vinculos').registrar(exports, { db, REGION_OPTIONS })
 require('./pluto').registrar(exports, { db, REGION_OPTIONS })
+require('./notificacoes').registrar(exports, { db, REGION_OPTIONS })

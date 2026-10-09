@@ -5,13 +5,14 @@
  * Abrir a aba marca os avisos como vistos (apaga a bolinha do Perfil/sininho); os que eram novos
  * continuam destacados enquanto a aba está aberta.
  * Dados do stores/avisos.js (TMDB em cache); as escolhas ficam em config.avisos (vão com a conta).
- * Por enquanto é dentro do app; a notificação no celular com o app fechado é a próxima etapa.
+ * O cartão "Avisos no celular" liga a notificação com o app fechado (AvisosNoCelular.vue).
  */
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import ItemAviso from '@/components/ItemAviso.vue'
+import AvisosNoCelular from '@/components/AvisosNoCelular.vue'
 import { useAbrirAviso, useDestaqueAvisos } from '@/composables/useDestaqueAvisos'
 import { useAvisosStore } from '@/stores/avisos'
 import { useConfigStore } from '@/stores/config'
@@ -106,8 +107,8 @@ function alternarTipo(id, valor) {
         </span>
         <Interruptor :model-value="config.avisos[t.id] !== false" :rotulo="t.rotulo" @update:model-value="alternarTipo(t.id, $event)" />
       </div>
-      <p class="aj-nota">Em breve: notificação no celular, mesmo com o app fechado.</p>
     </CartaoAjuste>
+    <AvisosNoCelular />
   </section>
 </template>
 

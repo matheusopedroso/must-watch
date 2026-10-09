@@ -1,0 +1,154 @@
+/*
+ * Aviso de episódio novo no celular (Firebase Cloud Messaging), etapa 2 dos Avisos.
+ *
+ * Por aparelho: o token fica em `usuarios/{uid}/aparelhos/{token}`. Um aparelho = um token;
+ * desligar apaga só o deste aparelho (os outros continuam recebendo).
+ * Por conta: `avisosPush/{uid}` guarda a lista enxuta do que a pessoa acompanha, que é o
+ * que a rotina diária lê (functions/notificacoes.js). Só quem LIGOU tem esse documento —
+ * quem não ligou não custa leitura nenhuma no servidor.
+ *
+ * O SDK do FCM só é baixado quando a pessoa liga de verdade.
+ */
+import { firebaseConfigurado, garantirUsuarioFirebase, obterAppFirebase, obterContextoFirestore } from './base.js'
+
+const CHAVE_VAPID = import.meta.env.VITE_FIREBASE_VAPID_KEY || ''
+// fica em /public e trata o push na mão (sem SDK): ver o comentário lá
+const SW_URL = '/firebase-messaging-sw.js'
+const SW_ESCOPO = '/firebase-cloud-messaging-push-scope'
+
+/* o navegador tem o que é preciso? (iPhone só com o app na tela inicial, iOS 16.4+) */
+export function suportaAvisosPush() {
+  return typeof window !== 'undefined'
+    && 'Notification' in window
+    && 'serviceWorker' in navigator
+    && 'PushManager' in window
+    && firebaseConfigurado
+    && Boolean(CHAVE_VAPID)
+}
+
+/* o pedido de token conversa com o servidor do Google; sem rede ele ficaria pendurado
+   para sempre e o botão congelaria em "Um instante…" */
+const TEMPO_LIMITE_MS = 20_000
+const comLimite = (promessa, ms = TEMPO_LIMITE_MS) => Promise.race([
+  promessa,
+  new Promise((_, rejeitar) => setTimeout(() => rejeitar(new Error('demorou demais')), ms)),
+])
+
+export const permissaoAvisos = () => (typeof Notification === 'undefined' ? 'indisponivel' : Notification.permission)
+
+/* este aparelho já está ligado? (o token guardado é só deste navegador) */
+const CHAVE_LOCAL = 'mustwatch:push-token'
+export const tokenDesteAparelho = () => {
+  try { return localStorage.getItem(CHAVE_LOCAL) || '' } catch { return '' }
+}
+const guardarToken = (token) => {
+  try { token ? localStorage.setItem(CHAVE_LOCAL, token) : localStorage.removeItem(CHAVE_LOCAL) } catch { /* sem armazenamento */ }
+}
+
+/*
+ * register() devolve o registro assim que ele existe, mas o service worker ainda pode estar
+ * instalando — e pedir o token nesse meio-tempo falha com "no active Service Worker".
+ * Por isso esperamos ele ficar ativo antes de seguir.
+ */
+async function registrarServiceWorker() {
+  const existente = await navigator.serviceWorker.getRegistration(SW_ESCOPO)
+  const registro = existente || await navigator.serviceWorker.register(SW_URL, { scope: SW_ESCOPO })
+  if (registro.active) return registro
+  const instalando = registro.installing || registro.waiting
+  if (instalando) {
+    await new Promise((resolve) => {
+      if (instalando.state === 'activated') return resolve()
+      instalando.addEventListener('statechange', () => { if (instalando.state === 'activated') resolve() })
+    })
+  }
+  return registro
+}
+
+function descreverAparelho() {
+  const ua = navigator.userAgent || ''
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'iPhone/iPad'
+  if (/Android/i.test(ua)) return 'Android'
+  if (/Macintosh/i.test(ua)) return 'Mac'
+  if (/Windows/i.test(ua)) return 'Windows'
+  return 'Outro'
+}
+
+/*
+ * Liga neste aparelho: pede a permissão, pega o token e guarda.
+ * → { ok, motivo }  motivo: 'sem-suporte' | 'negada' | 'sem-token' | 'erro'
+ */
+export async function ligarAvisosPush() {
+  if (!suportaAvisosPush()) return { ok: false, motivo: 'sem-suporte' }
+
+  const permissao = await Notification.requestPermission()
+  if (permissao !== 'granted') return { ok: false, motivo: 'negada' }
+
+  try {
+    // ligar os avisos é uma ação: aqui a conta de visitante pode nascer
+    const usuario = await garantirUsuarioFirebase()
+    if (!usuario?.uid) return { ok: false, motivo: 'erro' }
+
+    const [app, { getMessaging, getToken }, registro] = await comLimite(Promise.all([
+      obterAppFirebase(),
+      import('firebase/messaging'),
+      registrarServiceWorker(),
+    ]))
+    const token = await comLimite(getToken(getMessaging(app), { vapidKey: CHAVE_VAPID, serviceWorkerRegistration: registro }))
+    if (!token) return { ok: false, motivo: 'sem-token' }
+
+    const contexto = await obterContextoFirestore()
+    if (!contexto) return { ok: false, motivo: 'erro' }
+    const { doc, setDoc } = contexto.firestore
+    await setDoc(doc(contexto.db, 'usuarios', usuario.uid, 'aparelhos', token), {
+      token, // repetido no campo para a rotina achar e apagar um token recusado
+      aparelho: descreverAparelho(),
+      criadoEm: Date.now(),
+    }, { merge: true })
+
+    guardarToken(token)
+    return { ok: true }
+  } catch (erro) {
+    console.error('[Must Watch] Falha ao ligar os avisos no celular:', erro)
+    return { ok: false, motivo: erro?.message === 'demorou demais' ? 'sem-token' : 'erro' }
+  }
+}
+
+/* Desliga só NESTE aparelho (os outros continuam recebendo) */
+export async function desligarAvisosPush() {
+  const token = tokenDesteAparelho()
+  guardarToken('')
+  if (!token) return { ok: true }
+  try {
+    const [app, { getMessaging, deleteToken }] = await Promise.all([obterAppFirebase(), import('firebase/messaging')])
+    await deleteToken(getMessaging(app)).catch(() => {})
+    const contexto = await obterContextoFirestore()
+    const usuario = await garantirUsuarioFirebase()
+    if (contexto && usuario?.uid) {
+      const { doc, deleteDoc } = contexto.firestore
+      await deleteDoc(doc(contexto.db, 'usuarios', usuario.uid, 'aparelhos', token))
+    }
+    return { ok: true }
+  } catch (erro) {
+    console.error('[Must Watch] Falha ao desligar os avisos:', erro)
+    return { ok: false }
+  }
+}
+
+/*
+ * Manda para o servidor a lista enxuta do que a pessoa acompanha — só isso é lido pela
+ * rotina diária. Chamado quando ela liga os avisos e quando acompanha/pausa algo depois.
+ * `ativo: false` (nenhum aparelho ligado) faz a rotina pular a conta sem apagar nada.
+ */
+export async function salvarInscricaoPush(uid, { series = [], pausadas = [], tipos = {}, ativo = true } = {}) {
+  if (!firebaseConfigurado || !uid) return
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return
+  const { doc, setDoc } = contexto.firestore
+  await setDoc(doc(contexto.db, 'avisosPush', uid), {
+    ativo,
+    series: series.slice(0, 300),
+    pausadas: pausadas.slice(0, 300),
+    tipos,
+    atualizadoEm: Date.now(),
+  })
+}

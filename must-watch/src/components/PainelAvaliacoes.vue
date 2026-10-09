@@ -179,7 +179,7 @@ defineExpose({
         <div class="avaliacoes-bloco-titulo">
           <div class="section-kicker">Sua avaliação</div>
           <button
-            class="btn secondary radius-md medium btn-avaliacao-editar"
+            class="btn contorno radius-md smaller btn-avaliacao-editar"
             type="button"
             @click="abrirAvaliacao()"
           >
@@ -218,7 +218,7 @@ defineExpose({
             </div>
             <button
               type="button"
-              class="btn secondary radius-md medium avaliacao-spoiler-mostrar"
+              class="btn contorno radius-md smaller avaliacao-spoiler-mostrar"
               @click="revelarSpoiler(item.id)"
             >
               Mostrar avaliação
@@ -268,7 +268,7 @@ defineExpose({
               >
               <button
                 type="button"
-                class="btn secondary radius-md medium avaliacao-moderar"
+                class="btn contorno radius-md smaller avaliacao-moderar"
                 :disabled="estaModerando(item.id)"
                 @click="moderarAvaliacao(item)"
               >
@@ -298,7 +298,7 @@ defineExpose({
               </div>
               <button
                 type="button"
-                class="btn secondary radius-md medium avaliacao-spoiler-mostrar"
+                class="btn contorno radius-md smaller avaliacao-spoiler-mostrar"
                 @click="revelarSpoiler(item.id)"
               >
                 Mostrar avaliação

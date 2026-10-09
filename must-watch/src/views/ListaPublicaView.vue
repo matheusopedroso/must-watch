@@ -92,8 +92,8 @@ const voltar = () => voltarPara(router, { name: 'listas', query: { aba: salva.va
       Listas
     </button>
     <div v-if="lista" class="d-flex flex-wrap gap-sx">
-      <button class="btn secondary radius-md small" type="button" @click="compartilhar">Compartilhar</button>
-      <RouterLink v-if="ehDono" class="btn secondary radius-md small" :to="{ name: 'lista', params: { id: lista.listaId } }">Editar</RouterLink>
+      <button class="btn contorno radius-md smaller" type="button" @click="compartilhar">Compartilhar</button>
+      <RouterLink v-if="ehDono" class="btn contorno radius-md smaller" :to="{ name: 'lista', params: { id: lista.listaId } }">Editar</RouterLink>
       <button
         v-else
         class="btn radius-md small"
@@ -112,7 +112,7 @@ const voltar = () => voltarPara(router, { name: 'listas', query: { aba: salva.va
   <div v-else-if="!lista" class="estado">
     <h2>Esta lista não está mais pública</h2>
     <p>Quem fez pode ter tornado a lista privada ou excluído.</p>
-    <button v-if="salva" class="btn secondary radius-md medium m-t-default" type="button" @click="tirarDasSalvas">Tirar das Salvas</button>
+    <button v-if="salva" class="btn contorno radius-md smaller m-t-default" type="button" @click="tirarDasSalvas">Tirar das Salvas</button>
   </div>
   <template v-else>
     <CabecalhoTela :titulo="lista.nome" :subtitulo="subtitulo" />
