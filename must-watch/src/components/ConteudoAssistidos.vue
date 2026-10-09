@@ -155,7 +155,7 @@ function remover(item) {
     <p>
       Abra um filme ou série e toque em “Assistido” para ele aparecer nesta lista.
     </p>
-    <RouterLink to="/busca" class="btn secondary radius-md medium ir-busca">Buscar títulos</RouterLink>
+    <RouterLink to="/busca" class="btn primary radius-md small ir-busca">Buscar títulos</RouterLink>
   </div>
 </template>
 
@@ -235,8 +235,9 @@ font-size: 40px;
   opacity: 0.5;
 margin-bottom: 16px;
 }
+/* ação principal do estado vazio: dourada, centralizada (o .btn é bloco) */
 .ir-busca {
-margin-top: 16px;
+  margin: 16px auto 0;
 }
 .estado-filtro-vazio {
 padding-top: 32px;

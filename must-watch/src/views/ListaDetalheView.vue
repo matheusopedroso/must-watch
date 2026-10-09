@@ -177,7 +177,7 @@ async function excluir() {
             : 'Toque no ícone de marcador em qualquer filme ou série para salvar aqui.'
         }}
       </p>
-      <RouterLink to="/busca" class="btn secondary radius-md medium ir-busca">Buscar títulos</RouterLink>
+      <RouterLink to="/busca" class="btn primary radius-md small ir-busca">Buscar títulos</RouterLink>
     </div>
   </template>
 </template>
@@ -274,7 +274,8 @@ font-size: 40px;
   opacity: 0.5;
 margin-bottom: 16px;
 }
+/* ação principal do estado vazio: dourada, centralizada (o .btn é bloco) */
 .ir-busca {
-margin-top: 16px;
+  margin: 16px auto 0;
 }
 </style>
