@@ -54,6 +54,7 @@ const itens = computed(() => filmes.value
 <template>
   <FaixaTitulos
     id="gratis-streamings"
+    secao-inicio="gratis"
     titulo="Filmes grátis nos streamings"
     icone="◎"
     :itens="itens"

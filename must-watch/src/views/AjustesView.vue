@@ -1,6 +1,6 @@
 <script setup>
 /*
- * Ajustes em abas por tipo — Conta (Google, Trakt) · Conteúdo (streamings, adulto, sugestões) ·
+ * Ajustes em abas por tipo — Conta (Google, Trakt) · Conteúdo (streamings, seções da Início, adulto, sugestões) ·
  * Avisos (episódio novo, estreias; o Perfil abre aqui quando há novidade) · App (instalar) · Admin. Os cartões ficam um embaixo do outro (CartaoAjuste.vue).
  * A aba fica na URL (?aba=conteudo): voltar reabre a mesma e o chip de streamings leva direto
  * para /ajustes?aba=conteudo&abrir=streamings.
@@ -15,6 +15,7 @@ import InstalarApp from '@/components/InstalarApp.vue'
 import MinhasSugestoes from '@/components/MinhasSugestoes.vue'
 import MeusStreamingsAjuste from '@/components/MeusStreamingsAjuste.vue'
 import AvisosAjuste from '@/components/AvisosAjuste.vue'
+import SecoesInicioAjuste from '@/components/SecoesInicioAjuste.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
@@ -89,6 +90,7 @@ async function solicitarConteudoAdulto() {
 
     <template v-else-if="abaAtual === 'conteudo'">
       <MeusStreamingsAjuste />
+      <SecoesInicioAjuste />
       <CartaoAjuste
         titulo="Conteúdo adulto"
         :selo="config.mostrarConteudoAdulto ? 'Permitido' : 'Oculto'"

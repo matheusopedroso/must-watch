@@ -36,6 +36,7 @@ const itens = computed(() => lista.value
   <FaixaTitulos
     v-if="base"
     id="porque-viu"
+    secao-inicio="porque"
     :titulo="`Porque você viu ${base.titulo}`"
     icone="↺"
     :itens="itens"

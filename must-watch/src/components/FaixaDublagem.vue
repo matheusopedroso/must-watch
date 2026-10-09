@@ -32,6 +32,7 @@ const verTodos = () => router.push({ name: 'ator', params: { id: dublador.value.
   <FaixaTitulos
     v-if="dublador"
     id="dublagem-dia"
+    secao-inicio="dublagem"
     :titulo="`Com a voz de ${dublador.nome}`"
     :itens="itens"
     :rotulo="`Títulos com a voz de ${dublador.nome}`"

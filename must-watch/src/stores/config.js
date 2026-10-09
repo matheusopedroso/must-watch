@@ -2,6 +2,7 @@
 import { defineStore } from 'pinia'
 import { watch } from 'vue'
 import { AVISOS_PADRAO } from '@/utils/avisos'
+import { HOME_PADRAO } from '@/utils/secoesInicio'
 import { useLocalStorage } from '@vueuse/core'
 import {
   firebaseConfigurado,
@@ -69,6 +70,8 @@ export const useConfigStore = defineStore('config', () => {
   const mostrarConteudoAdulto = useLocalStorage('mustwatch:conteudo-adulto', false)
   // sobre o que avisar (Ajustes → Avisos); tudo ligado por padrão. Vai com a conta.
   const avisos = useLocalStorage('mustwatch:avisos-tipos', { ...AVISOS_PADRAO }, { mergeDefaults: true })
+  // seções da Início: ordem e quais aparecem (utils/secoesInicio.js); vazio = padrão do app
+  const home = useLocalStorage('mustwatch:home', copiar(HOME_PADRAO), { mergeDefaults: true })
 
   let firebaseUid = null
   let firebaseInicializado = false
@@ -83,6 +86,7 @@ export const useConfigStore = defineStore('config', () => {
       agenda: copiar(agenda.value),
       filtros: copiar(filtros.value),
       avisos: copiar(avisos.value),
+      home: copiar(home.value),
     }
   }
 
@@ -107,7 +111,7 @@ export const useConfigStore = defineStore('config', () => {
     }, 500)
   }
 
-  watch([agenda, filtros, avisos], persistirAtual, { deep: true })
+  watch([agenda, filtros, avisos, home], persistirAtual, { deep: true })
 
   async function inicializarFirebase(forcar = false) {
     if (forcar) {
@@ -146,12 +150,17 @@ export const useConfigStore = defineStore('config', () => {
               : [],
           }
           avisos.value = { ...AVISOS_PADRAO, ...(remoto.avisos && typeof remoto.avisos === 'object' ? remoto.avisos : {}) }
+          home.value = {
+            ordem: Array.isArray(remoto.home?.ordem) ? remoto.home.ordem : [],
+            ocultas: Array.isArray(remoto.home?.ocultas) ? remoto.home.ocultas : [],
+          }
           sincronizandoRemoto = false
         } else if (mudouDeConta) {
           sincronizandoRemoto = true
           agenda.value = AGENDA_PADRAO.map((a) => ({ ...a }))
           filtros.value = { ...FILTROS_PADRAO, streamingSelecionados: [] }
           avisos.value = { ...AVISOS_PADRAO }
+          home.value = copiar(HOME_PADRAO)
           sincronizandoRemoto = false
         } else {
           // Primeira sincronização: mantém os ajustes que já estavam no
@@ -187,6 +196,7 @@ export const useConfigStore = defineStore('config', () => {
     filtros,
     mostrarConteudoAdulto,
     avisos,
+    home,
     definirGeneroDoDia,
     restaurarAgenda,
     inicializarFirebase,

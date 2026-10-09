@@ -8,6 +8,8 @@ import PorqueVoceViu from '@/components/PorqueVoceViu.vue'
 import FaixaDublagem from '@/components/FaixaDublagem.vue'
 import GratisNosStreamings from '@/components/GratisNosStreamings.vue'
 import { MOMENTOS } from '@/utils/inicio'
+import { secoesVisiveis } from '@/utils/secoesInicio'
+import MenuSecaoInicio from '@/components/MenuSecaoInicio.vue'
 import ModalStreamings from '@/components/ModalStreamings.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
 import ModalFiltros from '@/components/ModalFiltros.vue'
@@ -29,6 +31,8 @@ const sessao = useSessaoStore()
 // celular: puxar a página para baixo no topo sorteia novas sugestões
 const { puxada, atualizando, LIMITE } = usePuxarAtualizar(() => sortearNovamente())
 const config = useConfigStore()
+// seções na ordem escolhida em Ajustes (só as ligadas)
+const secoes = computed(() => secoesVisiveis(config.home))
 const ui = useUiStore()
 const conta = useContaStore()
 
@@ -149,144 +153,149 @@ async function jaVi(m) {
   <div class="home">
     <IndicadorPuxar :puxada="puxada" :limite="LIMITE" :atualizando="atualizando" />
 
-    <!-- Ordem pela intenção de quem abre: com histórico, primeiro o que é seu (continuar e as suas
-         estreias); para quem chegou agora essas faixas não aparecem e as sugestões abrem a tela -->
-    <ContinuarAssistindo v-if="conta.conectadoGoogle" />
-    <SuasEstreias />
+    <!-- Seções na ordem da pessoa (Ajustes → Conteúdo → Seções da Início; padrão em
+         utils/secoesInicio.js: primeiro o que é seu — continuar e as suas estreias —, depois as
+         sugestões e o que puxa pelo gosto, a dublagem e o grátis). Desligada nem é montada. -->
+    <template v-for="secao in secoes" :key="secao">
+      <ContinuarAssistindo v-if="secao === 'continuar' && conta.conectadoGoogle" />
+      <SuasEstreias v-else-if="secao === 'estreias'" />
+      <template v-else-if="secao === 'sugestoes'">
+        <!-- mesmo modelo de cabeçalho do "Continuar Assistindo" (ícone, título, setas) -->
+        <div class="cabecalho-secao">
+          <h1 class="cabecalho-secao-titulo">
+            <span class="cabecalho-secao-icone" aria-hidden="true">✦</span>
+            Sugestões para Você
+          </h1>
+          <span class="cabecalho-secao-nav">
+            <template v-if="sessao.midias.length > 1">
+              <button class="cabecalho-secao-seta" type="button" aria-label="Sugestão anterior" :disabled="!carrossel?.podeVoltar" @click="carrossel?.anterior()">‹</button>
+              <button class="cabecalho-secao-seta" type="button" aria-label="Próxima sugestão" :disabled="!carrossel?.podeAvancar" @click="carrossel?.proximo()">›</button>
+            </template>
+            <!-- fixa: o "⋮" só organiza (não oculta) -->
+            <MenuSecaoInicio secao="sugestoes" />
+          </span>
+        </div>
 
-    <!-- mesmo modelo de cabeçalho do "Continuar Assistindo" (ícone, título, setas) -->
-    <div class="cabecalho-secao">
-      <h1 class="cabecalho-secao-titulo">
-        <span class="cabecalho-secao-icone" aria-hidden="true">✦</span>
-        Sugestões para Você
-      </h1>
-      <span v-if="sessao.midias.length > 1" class="cabecalho-secao-nav">
-        <button class="cabecalho-secao-seta" type="button" aria-label="Sugestão anterior" :disabled="!carrossel?.podeVoltar" @click="carrossel?.anterior()">‹</button>
-        <button class="cabecalho-secao-seta" type="button" aria-label="Próxima sugestão" :disabled="!carrossel?.podeAvancar" @click="carrossel?.proximo()">›</button>
-      </span>
-    </div>
+        <section class="controle" aria-label="Filtros de descoberta">
+          <nav v-indicador class="tipos" aria-label="Tipo de conteúdo">
+            <button
+              v-for="tipo in FILTROS_CONTEUDO"
+              :key="tipo.id"
+              class="tipo"
+              :class="{ ativo: sessao.tipoConteudo === tipo.id }"
+              :aria-pressed="sessao.tipoConteudo === tipo.id"
+              @click="sessao.tipoConteudo = tipo.id"
+            >
+              {{ tipo.rotulo === 'TODOS' ? 'Todos' : tipo.rotulo }}
+            </button>
+          </nav>
 
-    <section class="controle" aria-label="Filtros de descoberta">
-      <nav v-indicador class="tipos" aria-label="Tipo de conteúdo">
-        <button
-          v-for="tipo in FILTROS_CONTEUDO"
-          :key="tipo.id"
-          class="tipo"
-          :class="{ ativo: sessao.tipoConteudo === tipo.id }"
-          :aria-pressed="sessao.tipoConteudo === tipo.id"
-          @click="sessao.tipoConteudo = tipo.id"
-        >
-          {{ tipo.rotulo === 'TODOS' ? 'Todos' : tipo.rotulo }}
-        </button>
-      </nav>
+          <div class="acoes">
+            <BotaoStreamings />
+            <button
+              class="filtros"
+              :class="{ ativo: filtrosAtivos }"
+              :aria-label="filtrosAtivos ? `Filtros: ${filtrosAtivos} aplicados` : 'Filtros'"
+              @click="filtrosAberto = true"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+              <span>Filtros</span>
+              <b v-if="filtrosAtivos">{{ filtrosAtivos }}</b>
+            </button>
+          </div>
+        </section>
 
-      <div class="acoes">
-        <BotaoStreamings />
-        <button
-          class="filtros"
-          :class="{ ativo: filtrosAtivos }"
-          :aria-label="filtrosAtivos ? `Filtros: ${filtrosAtivos} aplicados` : 'Filtros'"
-          @click="filtrosAberto = true"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
-          <span>Filtros</span>
-          <b v-if="filtrosAtivos">{{ filtrosAtivos }}</b>
-        </button>
-      </div>
-    </section>
+        <!-- momento: o "decide por mim" de verdade — a pessoa diz o que quer e o sorteio segue -->
+        <nav class="subtipos-tv momentos" aria-label="Para que momento">
+          <button
+            v-for="m in MOMENTOS"
+            :key="m.id"
+            class="subtipo"
+            :class="{ ativo: sessao.momento === m.id }"
+            :aria-pressed="sessao.momento === m.id"
+            :title="m.dica"
+            @click="alternarMomento(m.id)"
+          >
+            {{ m.rotulo }}
+          </button>
+        </nav>
 
-    <!-- momento: o "decide por mim" de verdade — a pessoa diz o que quer e o sorteio segue -->
-    <nav class="subtipos-tv momentos" aria-label="Para que momento">
-      <button
-        v-for="m in MOMENTOS"
-        :key="m.id"
-        class="subtipo"
-        :class="{ ativo: sessao.momento === m.id }"
-        :aria-pressed="sessao.momento === m.id"
-        :title="m.dica"
-        @click="alternarMomento(m.id)"
-      >
-        {{ m.rotulo }}
-      </button>
-    </nav>
+        <nav v-if="sessao.tipoConteudo === 'serie'" class="subtipos-tv" aria-label="Formato de TV">
+          <button
+            v-for="subtipo in TV_SUBTIPOS_BR"
+            :key="subtipo.id"
+            class="subtipo"
+            :class="{ ativo: sessao.tvSubtipo === subtipo.id }"
+            :aria-pressed="sessao.tvSubtipo === subtipo.id"
+            @click="sessao.tvSubtipo = subtipo.id"
+          >
+            {{ subtipo.rotulo }}
+          </button>
+        </nav>
 
-    <nav v-if="sessao.tipoConteudo === 'serie'" class="subtipos-tv" aria-label="Formato de TV">
-      <button
-        v-for="subtipo in TV_SUBTIPOS_BR"
-        :key="subtipo.id"
-        class="subtipo"
-        :class="{ ativo: sessao.tvSubtipo === subtipo.id }"
-        :aria-pressed="sessao.tvSubtipo === subtipo.id"
-        @click="sessao.tvSubtipo = subtipo.id"
-      >
-        {{ subtipo.rotulo }}
-      </button>
-    </nav>
+        <nav v-if="sessao.tipoConteudo === 'filme'" class="subtipos-filmes" aria-label="Gêneros de filmes">
+          <button
+            class="subtipo"
+            :class="{ ativo: sessao.filtrosExtras.generos.length === 0 }"
+            :aria-pressed="sessao.filtrosExtras.generos.length === 0"
+            @click="selecionarGeneroFilme(null)"
+          >
+            Todos
+          </button>
+          <button
+            v-for="genero in generosFilmes"
+            :key="genero.id"
+            class="subtipo"
+            :class="{ ativo: sessao.filtrosExtras.generos.length === 1 && sessao.filtrosExtras.generos[0] === genero.id }"
+            :aria-pressed="sessao.filtrosExtras.generos.length === 1 && sessao.filtrosExtras.generos[0] === genero.id"
+            @click="selecionarGeneroFilme(genero.id)"
+          >
+            {{ genero.nome }}
+          </button>
+          <button class="subtipo subtipo-mais" type="button" @click="filtrosAberto = true">
+            Mais gêneros
+          </button>
+        </nav>
 
-    <nav v-if="sessao.tipoConteudo === 'filme'" class="subtipos-filmes" aria-label="Gêneros de filmes">
-      <button
-        class="subtipo"
-        :class="{ ativo: sessao.filtrosExtras.generos.length === 0 }"
-        :aria-pressed="sessao.filtrosExtras.generos.length === 0"
-        @click="selecionarGeneroFilme(null)"
-      >
-        Todos
-      </button>
-      <button
-        v-for="genero in generosFilmes"
-        :key="genero.id"
-        class="subtipo"
-        :class="{ ativo: sessao.filtrosExtras.generos.length === 1 && sessao.filtrosExtras.generos[0] === genero.id }"
-        :aria-pressed="sessao.filtrosExtras.generos.length === 1 && sessao.filtrosExtras.generos[0] === genero.id"
-        @click="selecionarGeneroFilme(genero.id)"
-      >
-        {{ genero.nome }}
-      </button>
-      <button class="subtipo subtipo-mais" type="button" @click="filtrosAberto = true">
-        Mais gêneros
-      </button>
-    </nav>
+        <section class="escolhas m-b-md">
 
-    <section class="escolhas m-b-md">
+          <div v-if="!temChave()" class="estado">
+            <h2>Falta a chave da API</h2>
+            <p>Crie o arquivo <code>.env.local</code> com a sua <code>VITE_TMDB_KEY</code> e reinicie o <code>npm run dev</code>.</p>
+          </div>
+          <div v-else-if="sessao.estado === 'erro'" class="estado">
+            <h2>Não deu para carregar</h2>
+            <p>Não encontramos títulos suficientes com os filtros atuais. Tente remover algum filtro e sortear novamente.</p>
+          </div>
+          <CarrosselEscolhas
+            v-else
+            :ref="(el) => (carrossel = el)"
+            :midias="sessao.midias"
+            :carregando="sessao.estado === 'carregando'"
+            :trocando="trocando"
+            @ja-vi="jaVi"
+          />
 
-      <div v-if="!temChave()" class="estado">
-        <h2>Falta a chave da API</h2>
-        <p>Crie o arquivo <code>.env.local</code> com a sua <code>VITE_TMDB_KEY</code> e reinicie o <code>npm run dev</code>.</p>
-      </div>
-      <div v-else-if="sessao.estado === 'erro'" class="estado">
-        <h2>Não deu para carregar</h2>
-        <p>Não encontramos títulos suficientes com os filtros atuais. Tente remover algum filtro e sortear novamente.</p>
-      </div>
-      <CarrosselEscolhas
-        v-else
-        ref="carrossel"
-        :midias="sessao.midias"
-        :carregando="sessao.estado === 'carregando'"
-        :trocando="trocando"
-        @ja-vi="jaVi"
-      />
-
-      <div class="acoes-sorteio">
-        <button
-          class="sortear"
-          :disabled="sessao.estado === 'carregando' || restantes <= 0"
-          :title="restantes <= 0 ? 'Sem sorteios por hoje: volta amanhã' : ''"
-          @click="sortearNovamente"
-        >
-          <span aria-hidden="true">🎲</span>
-          {{ restantes <= 0 ? 'Volta amanhã' : 'Sortear novamente' }}
-          <span v-if="Number.isFinite(restantes) && restantes > 0" class="sortear-restantes" :aria-label="`${restantes} restantes hoje`">{{ restantes }}</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- depois das sugestões: o que puxa pelo gosto, a dublagem (a marca da casa) e o grátis -->
-    <PorqueVoceViu />
-    <FaixaDublagem />
-    <!-- filmes passando agora nos canais grátis da Pluto TV -->
-    <AgoraNaPluto />
-    <GratisNosStreamings />
-
+          <div class="acoes-sorteio">
+            <button
+              class="sortear"
+              :disabled="sessao.estado === 'carregando' || restantes <= 0"
+              :title="restantes <= 0 ? 'Sem sorteios por hoje: volta amanhã' : ''"
+              @click="sortearNovamente"
+            >
+              <span aria-hidden="true">🎲</span>
+              {{ restantes <= 0 ? 'Volta amanhã' : 'Sortear novamente' }}
+              <span v-if="Number.isFinite(restantes) && restantes > 0" class="sortear-restantes" :aria-label="`${restantes} restantes hoje`">{{ restantes }}</span>
+            </button>
+          </div>
+        </section>
+      </template>
+      <PorqueVoceViu v-else-if="secao === 'porque'" />
+      <FaixaDublagem v-else-if="secao === 'dublagem'" />
+      <!-- filmes passando agora nos canais grátis da Pluto TV -->
+      <AgoraNaPluto v-else-if="secao === 'pluto'" />
+      <GratisNosStreamings v-else-if="secao === 'gratis'" />
+    </template>
 
     <p class="credito">
       Dados de <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>

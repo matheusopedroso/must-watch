@@ -5,11 +5,13 @@
  *   itens: [{ chave, imagem, titulo, info, selo, seloClasse, ... }]  (o item volta inteiro no @abrir)
  *   formato: 'poster' (2:3, 5 por vez) | 'cena' (16:9, 3 por vez)
  *   slot "icone": troca o ícone (ex.: foto do dublador); slot "acao": link no cabeçalho
+ *   secaoInicio: id da seção (utils/secoesInicio.js) — mostra o "⋮" com ocultar/organizar
  * Some sozinha com menos de `minimo` itens (fora o carregando).
  */
 import { nextTick, ref, watch } from 'vue'
 import { imagem } from '@/services/tmdb'
 import { useTrilho } from '@/composables/useTrilho'
+import MenuSecaoInicio from './MenuSecaoInicio.vue'
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -20,6 +22,7 @@ const props = defineProps({
   carregando: { type: Boolean, default: false },
   minimo: { type: Number, default: 3 },
   rotulo: { type: String, default: '' },
+  secaoInicio: { type: String, default: '' }, // id em utils/secoesInicio.js: mostra o "⋮" (ocultar/organizar)
 })
 const emit = defineEmits(['abrir'])
 
@@ -44,6 +47,7 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
         <slot name="acao" />
         <button class="cabecalho-secao-seta" type="button" :aria-label="`Voltar: ${titulo}`" :disabled="!trilho.podeVoltar.value" @click="trilho.rolar(-1)">‹</button>
         <button class="cabecalho-secao-seta" type="button" :aria-label="`Avançar: ${titulo}`" :disabled="!trilho.podeAvancar.value" @click="trilho.rolar(1)">›</button>
+        <MenuSecaoInicio v-if="secaoInicio" :secao="secaoInicio" />
       </span>
     </div>
 

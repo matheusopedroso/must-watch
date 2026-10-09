@@ -220,6 +220,7 @@ export async function salvarConfigFirebase(uid, config) {
       agenda: Array.isArray(config.agenda) ? config.agenda : [],
       filtros: config.filtros && typeof config.filtros === 'object' ? config.filtros : {},
       avisos: config.avisos && typeof config.avisos === 'object' ? config.avisos : {},
+      home: config.home && typeof config.home === 'object' ? config.home : {},
       atualizadoEm: Date.now(),
     },
   )

@@ -45,6 +45,7 @@ function abrir(e) {
 <template>
   <FaixaTitulos
     id="suas-estreias"
+    secao-inicio="estreias"
     titulo="Suas estreias"
     icone="◷"
     formato="cena"

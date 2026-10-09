@@ -15,6 +15,7 @@ import { useUiStore } from '@/stores/ui'
 import { useHistoricoStore } from '@/stores/historico'
 import { useConfigStore } from '@/stores/config'
 import { useTrilho } from '@/composables/useTrilho'
+import MenuSecaoInicio from './MenuSecaoInicio.vue'
 
 const MINIMO = 3
 const ui = useUiStore()
@@ -88,6 +89,7 @@ async function abrir(p) {
       <span class="cabecalho-secao-nav">
         <button class="cabecalho-secao-seta" type="button" aria-label="Voltar filmes da Pluto TV" :disabled="!trilho.podeVoltar.value" @click="trilho.rolar(-1)">‹</button>
         <button class="cabecalho-secao-seta" type="button" aria-label="Avançar filmes da Pluto TV" :disabled="!trilho.podeAvancar.value" @click="trilho.rolar(1)">›</button>
+        <MenuSecaoInicio secao="pluto" />
       </span>
     </div>
 

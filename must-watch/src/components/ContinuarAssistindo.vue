@@ -7,6 +7,7 @@ import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import ModalAcoes from './ModalAcoes.vue'
+import MenuSecaoInicio from './MenuSecaoInicio.vue'
 import { episodiosDaTemporada, imagem, resumoSerie, temChave } from '@/services/tmdb'
 import { useTrilho } from '@/composables/useTrilho'
 
@@ -337,6 +338,7 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
           :disabled="!trilho.podeAvancar.value"
           @click="trilho.rolar(1)"
         >›</button>
+        <MenuSecaoInicio secao="continuar" />
       </span>
     </div>
 
