@@ -5,6 +5,7 @@ import BotaoLista from '@/components/BotaoLista.vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
+import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import AbaElenco from '@/components/titulo/AbaElenco.vue'
@@ -25,7 +26,6 @@ import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
-import { diasDesde } from '@/utils/inicio'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
 import { useNumeroAnimado } from '@/composables/useFeedback'
@@ -238,19 +238,11 @@ function voltar() {
 }
 
 /*
- * Acompanhar: o título entra em "Suas estreias" (Início) com a data de lançamento ou do próximo
- * episódio. Em destaque (na linha de ações) quando ainda vem coisa: filme não lançado, série com
- * próximo episódio, em produção ou ainda não estreada; nos outros casos fica no ⋮ Mais.
+ * Acompanhar (sininho, BotaoAcompanhar): sempre à vista — no canto do pôster (computador) e na linha
+ * de ações no celular (lá o pôster não aparece; o Compartilhar fica na barra do topo).
+ * O título entra em "Suas estreias" (Início) com a data de lançamento ou do próximo episódio.
  */
 const acompanhando = computed(() => Boolean(midia.value && acompanhamento.estaAcompanhando(midia.value.chave)))
-const STATUS_COM_NOVIDADE = new Set(['Returning Series', 'In Production', 'Planned', 'Pilot'])
-const temEstreia = computed(() => {
-  const m = midia.value
-  if (!m) return false
-  const futura = (iso) => { const d = diasDesde(iso); return d !== null && d >= 0 }
-  if (m.tipo === 'filme') return !m.dataLancamento || futura(m.dataLancamento)
-  return Boolean(m.proximoEpisodio?.data) || STATUS_COM_NOVIDADE.has(m.status) || futura(m.dataLancamento)
-})
 async function alternarAcompanhar() {
   if (!(await ui.exigirLogin('lista', () => alternarAcompanhar()))) return
   const seguindo = acompanhamento.alternarAcompanhar(midia.value)
@@ -269,12 +261,6 @@ const maisAcoes = computed(() => [
   midia.value?.tipo === 'serie' && (pausada.value
     ? { id: 'retomar', icone: 'retomar', rotulo: 'Retomar série', descricao: 'Volta para o Continuar Assistindo e "Suas estreias"' }
     : { id: 'pausar', icone: 'pausar', rotulo: 'Pausar série', descricao: 'Sai do Continuar Assistindo e de "Suas estreias" até você retomar' }),
-  !temEstreia.value && midia.value && {
-    id: 'acompanhar', icone: 'sino',
-    rotulo: acompanhando.value ? 'Deixar de acompanhar' : 'Acompanhar',
-    descricao: 'Mostra novidades deste título em "Suas estreias", na Início',
-  },
-  temEstreia.value && { id: 'compartilhar', icone: 'externo', rotulo: 'Compartilhar', descricao: 'Enviar o link deste título' },
   midia.value?.imdb && { id: 'imdb', icone: 'externo', rotulo: 'Ver no IMDb', descricao: 'Notas, elenco completo e curiosidades' },
   midia.value?.imdb && { id: 'guia', icone: 'externo', rotulo: 'Guia de pais (IMDb)', descricao: 'Violência, linguagem e outros conteúdos, em detalhe' },
   midia.value?.tipo === 'filme' && { id: 'letterboxd', icone: 'externo', rotulo: 'Avaliar no Letterboxd', descricao: 'Abrir o filme no Letterboxd' },
@@ -287,8 +273,6 @@ function escolherMaisAcao(acao) {
   vendoMaisAcoes.value = false
   if (acao === 'pluto') { editandoPluto.value = true; return }
   if (acao === 'pausar' || acao === 'retomar') { alternarPausa(); return }
-  if (acao === 'acompanhar') { alternarAcompanhar(); return }
-  if (acao === 'compartilhar') { compartilhar(); return }
   const urls = {
     imdb: linkImdb.value,
     guia: midia.value?.imdb ? `https://www.imdb.com/title/${midia.value.imdb}/parentalguide` : '',
@@ -412,6 +396,8 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
               :alt="`Pôster de ${midia.titulo}`"
             />
             <div v-else class="poster vazio">sem pôster</div>
+            <!-- acompanhar: sempre à vista, no canto do pôster -->
+            <BotaoAcompanhar :midia="midia" grande class="poster-acompanhar" />
           </div>
 
           <div class="hero-info">
@@ -516,16 +502,16 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
                 :titulo="avaliacaoAtual ? 'Editar sua avaliação' : 'Avaliar e escrever uma análise'"
                 @click="abrirAvaliacao()"
               ><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9Z" /></svg></AcaoIcone>
-              <!-- com estreia, "Acompanhar" fica no lugar do "Compartilhar" (que vai para o ⋮ e já está
-                   na barra do topo): 6 ações não cabem numa linha no celular -->
+              <!-- celular: o pôster (com o sininho) não aparece; o "Acompanhar" fica aqui, no lugar do
+                   "Compartilhar" (que está na barra do topo) — 6 ações não cabem numa linha -->
               <AcaoIcone
-                v-if="temEstreia"
+                class="so-celular"
                 rotulo="Acompanhar"
                 :ativa="acompanhando"
                 :titulo="acompanhando ? 'Tocar de novo deixa de acompanhar' : 'Avisar na Início quando sair (Suas estreias)'"
                 @click="alternarAcompanhar"
               ><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg></AcaoIcone>
-              <AcaoIcone v-else rotulo="Compartilhar" @click="compartilhar">
+              <AcaoIcone class="so-computador" rotulo="Compartilhar" @click="compartilhar">
                 <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
               </AcaoIcone>
               <AcaoIcone v-if="maisAcoes.length" rotulo="Mais" titulo="Ver no IMDb, Letterboxd…" @click="vendoMaisAcoes = true">
@@ -685,6 +671,13 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
 .hero-info { align-self: end; }
 .poster-wrap {
   position: relative;
+}
+.poster-acompanhar { position: absolute; top: 8px; right: 8px; }
+/* "Acompanhar" na linha de ações só no celular (no computador está no pôster); "Compartilhar", o contrário */
+.hero-actions .so-celular { display: none; }
+@media (max-width: 560px) {
+  .hero-actions .so-celular { display: grid; }
+  .hero-actions .so-computador { display: none; }
 }
 .poster {
   display: block;
