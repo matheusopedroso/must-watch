@@ -1,0 +1,31 @@
+# Roda a cada push e pull request: o mesmo que o "npm run deploy" roda antes de subir.
+# Serve para pegar código quebrado que passou na máquina de quem escreveu.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Testes
+        run: npm test
+
+      - name: Build
+        # a chave do TMDB não é necessária para compilar (o app lê em tempo de execução)
+        run: npm run build

@@ -6,6 +6,11 @@
 import { RouterLink } from 'vue-router'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import { WIKI_BASE, WIKI_LICENCA, WIKI_NOME } from '@/utils/fontes'
+
+/* vêm do vite.config.js (package.json + data do build): ajuda a saber qual build
+   está rodando quando alguém relata um problema */
+const versao = __APP_VERSAO__
+const build = __APP_BUILD__
 </script>
 
 <template>
@@ -69,8 +74,10 @@ import { WIKI_BASE, WIKI_LICENCA, WIKI_NOME } from '@/utils/fontes'
 
     <div class="acoes">
       <RouterLink class="btn primary radius-md medium" :to="{ name: 'entrar' }">Entrar no beta</RouterLink>
-      <RouterLink class="btn secondary radius-md medium" to="/">Explorar o app</RouterLink>
+      <RouterLink class="btn contorno smaller" to="/">Explorar o app</RouterLink>
     </div>
+
+    <p class="versao">Must Watch {{ versao }} · build de {{ build }}</p>
   </article>
 </template>
 
@@ -88,5 +95,6 @@ a { color: var(--gold); }
 .passos, .fontes { margin: 0; padding-left: 24px; display: grid; gap: 8px; color: rgba(246, 239, 221, 0.86); font-size: 14px; line-height: 1.6; }
 .fontes small { display: block; color: var(--muted); font-size: 12px; }
 .dica { margin-top: 16px; color: var(--muted); font-size: 12.5px; }
+.versao { margin: 0; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-align: center; }
 .acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
 </style>

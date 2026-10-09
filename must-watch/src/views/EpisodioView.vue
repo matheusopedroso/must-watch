@@ -400,21 +400,21 @@ watch(
 
           <div class="elenco-abas" role="tablist" aria-label="Categorias do elenco">
             <button
-              v-for="aba in [
+              v-for="grupo in [
                 { id: 'principais', label: 'Atores principais', total: gruposElenco.principais.length },
                 { id: 'convidados', label: 'Convidados', total: gruposElenco.convidados.length },
                 { id: 'extras', label: 'Extras', total: gruposElenco.extras.length },
               ]"
-              v-show="aba.total > 0"
-              :key="aba.id"
+              v-show="grupo.total > 0"
+              :key="grupo.id"
               class="elenco-aba"
-              :class="{ ativa: abaElenco === aba.id }"
+              :class="{ ativa: abaElenco === grupo.id }"
               type="button"
               role="tab"
-              :aria-selected="abaElenco === aba.id"
-              @click="trocarAbaElenco(aba.id)"
+              :aria-selected="abaElenco === grupo.id"
+              @click="trocarAbaElenco(grupo.id)"
             >
-              {{ aba.label }} <span>{{ aba.total }}</span>
+              {{ grupo.label }} <span>{{ grupo.total }}</span>
             </button>
           </div>
 

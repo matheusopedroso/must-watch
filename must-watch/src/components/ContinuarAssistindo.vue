@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router'
 import { useHistoricoStore } from '@/stores/historico'
 import { useContinuarStore } from '@/stores/continuar'
 import { useUiStore } from '@/stores/ui'
-import { useContaStore } from '@/stores/conta'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import ModalAcoes from './ModalAcoes.vue'
 import MenuSecaoInicio from './MenuSecaoInicio.vue'
@@ -16,7 +15,6 @@ const router = useRouter()
 const historico = useHistoricoStore()
 const continuarStore = useContinuarStore()
 const ui = useUiStore()
-const conta = useContaStore()
 const acompanhamento = useAcompanhamentoStore()
 
 const itens = ref([])

@@ -87,7 +87,6 @@ export function definirSeo({
 
 export function seoMidia(midia) {
   if (!midia) return
-  const tipo = midia.tipo === 'serie' ? 'série' : 'filme'
   const descricaoBase = midia.sinopse?.trim()
   const descricao = descricaoBase
     ? `${midia.titulo}: ${descricaoBase}`

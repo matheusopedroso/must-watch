@@ -442,7 +442,7 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
         </template>
       </div>
       <article
-        v-for="({ m, i }, k) in itens"
+        v-for="({ m }, k) in itens"
         v-pre-carregar="m"
         :key="itens[k].chave"
         class="cartao"

@@ -13,7 +13,7 @@
  */
 import { nextTick, onBeforeUnmount, onMounted, onUpdated, ref } from 'vue'
 
-const props = defineProps({
+defineProps({
   largura: { type: String, default: '160px' },
   larguraMedia: { type: String, default: '' }, // até 899px (tablet)
   larguraMovel: { type: String, default: '' },

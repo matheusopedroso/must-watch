@@ -1,6 +1,6 @@
 {
   "name": "must-watch",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,8 +8,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --import ./tests/registrar.mjs --test \"tests/**/*.test.mjs\"",
-    "deploy:teste": "npm test && npm run build && firebase hosting:channel:deploy teste --only mustwatch",
-    "deploy": "npm test && npm run build && firebase deploy --only hosting:mustwatch,firestore:rules,firestore:indexes",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "deploy:teste": "npm run lint && npm test && npm run build && firebase hosting:channel:deploy teste --only mustwatch",
+    "deploy": "npm run lint && npm test && npm run build && firebase deploy --only hosting:mustwatch,firestore:rules,firestore:indexes",
     "deploy:regras": "firebase deploy --only firestore:rules,firestore:indexes",
     "deploy:functions": "firebase deploy --only functions"
   },
@@ -21,8 +23,12 @@
     "vue-router": "^5.3.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vitejs/plugin-vue-jsx": "^5.1.6",
+    "eslint": "^10.12.0",
+    "eslint-plugin-vue": "^10.11.1",
+    "globals": "^17.13.0",
     "sass": "^1.105.1",
     "vite": "^8.2.2",
     "vite-plugin-pwa": "^1.3.0",

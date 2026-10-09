@@ -1,9 +1,14 @@
 import { fileURLToPath, URL } from 'node:url'
+import { readFileSync } from 'node:fs'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// versão e data do build aparecem na tela Sobre: ao receber um relato de problema,
+// dá para saber exatamente qual build a pessoa está rodando
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
 
 export default defineConfig(({ command }) => {
   const plugins = [
@@ -86,6 +91,10 @@ export default defineConfig(({ command }) => {
 
   return {
     plugins,
+    define: {
+      __APP_VERSAO__: JSON.stringify(version),
+      __APP_BUILD__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+    },
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

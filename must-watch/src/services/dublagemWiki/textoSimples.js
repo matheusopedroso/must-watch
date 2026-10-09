@@ -1,7 +1,7 @@
 /*
  Ficha de dublagem colada como texto simples (fora da wiki).
 */
-import { normalizarNome, secao } from './marcacao.js'
+import { normalizarNome } from './marcacao.js'
 
 /* ------------------------------------------------------------------
  * Texto simples colado (fichas de dublagem fora da wiki), ex.:

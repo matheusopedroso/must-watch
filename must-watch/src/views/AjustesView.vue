@@ -98,7 +98,7 @@ async function solicitarConteudoAdulto() {
         descricao="Títulos marcados como adultos na filmografia de atores. Ficam ocultos por padrão."
       >
         <template #icone>
-          <svg viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.4 8.8 8 10 4.6-1.2 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.4 8.8 8 10 4.6-1.2 8-5 8-10V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></svg>
         </template>
         <template #acao>
           <Interruptor :model-value="config.mostrarConteudoAdulto" rotulo="Mostrar conteúdo adulto" @update:model-value="solicitarConteudoAdulto" />
@@ -124,7 +124,7 @@ async function solicitarConteudoAdulto() {
         descricao="Importar dublagens, completar dubladores e convites do beta."
       >
         <template #icone>
-          <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z" /></svg>
         </template>
         <template #acao>
           <RouterLink class="btn contorno smaller" :to="{ name: 'admin' }">Abrir</RouterLink>

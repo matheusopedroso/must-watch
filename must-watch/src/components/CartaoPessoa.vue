@@ -7,7 +7,6 @@
  *   - microfone: editar os dubladores (admin) ou sugerir dublador/estúdio (usuário com acesso)
  * O slot "extra" fica ao lado do nome (ex.: "73 episódios" nas séries).
  */
-import { imagem } from '@/services/tmdb'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 
 const props = defineProps({

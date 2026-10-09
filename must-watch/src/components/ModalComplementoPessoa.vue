@@ -329,7 +329,7 @@ function salvar() {
 
     <!-- Situação -->
     <div class="campo-bloco">
-      <SeletorSituacao :model-value="situacaoExibida" :opcoes="SITUACOES" @update:modelValue="escolherSituacao" />
+      <SeletorSituacao :model-value="situacaoExibida" :opcoes="SITUACOES" @update:model-value="escolherSituacao" />
       <p v-if="falecimentoEfetivo && situacaoExibida === 'falecido' && !form.situacao" class="dica">
         Definido pela data de falecimento. Se estiver errado, escolha outra situação.
       </p>
