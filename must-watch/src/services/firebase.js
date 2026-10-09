@@ -25,6 +25,9 @@ export {
   desligarAvisosPush,
   testarAvisoLocal,
   salvarInscricaoPush,
+  ultimoPushRecebido,
+  renovarRegistroPush,
+  finalDoToken,
 } from './firebase/notificacoes.js'
 export {
   carregarDadosFirebase,

@@ -248,12 +248,25 @@ watch(
         dadosEpisodio.convidados?.length ? 'convidados' : 'extras'
       )
       quantidadeVisivel.value = 12
+      await marcarPelaNotificacao()
     } catch {
       erro.value = true
     }
   },
   { immediate: true },
 )
+
+/*
+ * Chegou por "Marcar como visto" na notificação (?visto=1). O service worker não tem a sessão
+ * para gravar sozinho, então quem marca é esta tela — e só se ainda não estiver marcado, para
+ * um F5 não desmarcar o que o botão acabou de marcar.
+ */
+async function marcarPelaNotificacao() {
+  if (route.query.visto !== '1') return
+  router.replace({ query: { ...route.query, visto: undefined } })
+  if (visto.value) { ui.avisar('Este episódio já estava marcado'); return }
+  await alternarVisto()
+}
 </script>
 
 <template>

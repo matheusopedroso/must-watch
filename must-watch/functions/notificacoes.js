@@ -63,10 +63,16 @@ async function ultimoEpisodio(serieId, chaveTmdb, agora, janela = JANELA_DIAS) {
   const resposta = await fetch(url)
   if (!resposta.ok) throw new Error(`TMDB ${resposta.status} na série ${serieId}`)
   const d = await resposta.json()
+  const nome = d.name || d.original_name || `Série ${serieId}`
   const ep = d.last_episode_to_air
-  if (!ep?.air_date) return null
+  // devolve o motivo junto: é o que o painel do admin mostra quando dá "0 episódios"
+  if (!ep?.air_date) return { serieId, serie: nome, pular: 'o TMDB não tem episódio no ar para esta série' }
   const dias = diasDesde(ep.air_date, agora)
-  if (dias === null || dias > 0 || dias < -janela) return null
+  if (dias === null) return { serieId, serie: nome, pular: `data do último episódio ilegível (${ep.air_date})` }
+  if (dias > 0) return { serieId, serie: nome, pular: `o próximo episódio é só em ${ep.air_date}` }
+  if (dias < -janela) {
+    return { serieId, serie: nome, pular: `o último episódio (T${ep.season_number} · E${ep.episode_number}) saiu em ${ep.air_date}, fora da janela de ${janela} dias` }
+  }
   const temporadaInteira = (d.seasons || [])
     .some((t) => Number(t.season_number) === Number(ep.season_number) && soData(t.air_date) === soData(ep.air_date))
   return {
@@ -77,6 +83,7 @@ async function ultimoEpisodio(serieId, chaveTmdb, agora, janela = JANELA_DIAS) {
     nome: ep.name || '',
     data: soData(ep.air_date),
     imagem: ep.still_path || d.backdrop_path || d.poster_path || null,
+    poster: d.poster_path || null, // vira o ícone do aviso: dá para reconhecer a série de relance
     // streaming que solta a temporada toda: o "último episódio" saiu junto com o primeiro
     estreia: Number(ep.episode_number) === 1 || (Number(ep.episode_number) > 1 && temporadaInteira),
     temporadaInteira: Number(ep.episode_number) > 1 && temporadaInteira,
@@ -119,15 +126,25 @@ const resumirAparelho = (a) => ({
 })
 
 /* envia e apaga os tokens que o FCM recusou (aparelho trocado, app desinstalado) */
-async function enviar(db, messaging, tokens, { titulo, corpo, link, imagem }, logger) {
+async function enviar(db, messaging, tokens, { titulo, corpo, link, imagem, tag, icone, acoes }, logger) {
   if (!tokens.length) return { enviados: 0, removidos: 0, porToken: [] }
+  const etiqueta = tag || link || 'must-watch'
   const resultado = await messaging.sendEachForMulticast({
     tokens,
     notification: { title: titulo, body: corpo, ...(imagem ? { imageUrl: imagem } : {}) },
-    data: { link: link || '/' },
+    // o service worker monta a notificação na mão, então tudo que ele precisa vai no data
+    data: {
+      link: link || '/',
+      tag: etiqueta,
+      ...(icone ? { icone } : {}),
+      ...(acoes ? { acoes: '1' } : {}),
+    },
     webpush: {
+      // Urgency normal (o padrão) pode ficar esperando o aparelho sair do modo de economia —
+      // no Android isso vira "nunca chegou". Aviso de episódio é para mostrar na hora.
+      headers: { Urgency: 'high', TTL: '86400' },
       fcmOptions: { link: link || '/' },
-      notification: { icon: '/icon-192.png', badge: '/icon-192.png', tag: link || 'must-watch' },
+      notification: { icon: icone || '/icon-192.png', badge: '/badge-96.png', tag: etiqueta },
     },
   })
   const invalidos = []
@@ -160,7 +177,9 @@ const chaveEpisodio = (ep) => `${ep.serieId}:s${ep.temporada}e${ep.episodio}`
  */
 async function executarAvisos(db, messaging, logger, { chaveTmdb, agora = Date.now(), enviarDeVerdade = false, repetir = false } = {}) {
   const inscritos = await db.collection('avisosPush').get()
-  if (inscritos.empty) return { inscritos: 0, series: 0, episodios: 0, enviados: 0, removidos: 0, avisos: [] }
+  if (inscritos.empty) {
+    return { inscritos: 0, series: 0, episodios: 0, enviados: 0, removidos: 0, avisos: [], dispositivos: [], series_conferidas: [] }
+  }
 
   const series = juntarInteressados(inscritos.docs)
   const ids = [...series.keys()].slice(0, MAX_SERIES_POR_RODADA)
@@ -170,9 +189,24 @@ async function executarAvisos(db, messaging, logger, { chaveTmdb, agora = Date.n
 
   const relatorio = []
   const dispositivos = [] // aparelhos atingidos (ou não) nesta rodada, para o admin conferir
+  const conferidas = [] // o que o TMDB disse de cada série, inclusive por que foi descartada
+
+  /* todos os aparelhos de quem está inscrito — mostrados mesmo quando não há nada a enviar,
+     que é justamente quando se precisa saber se o aparelho está registrado */
+  const aparelhosPorUid = new Map()
+  for (const doc of inscritos.docs) {
+    aparelhosPorUid.set(doc.id, await aparelhosDoUsuario(db, doc.id))
+  }
+  const listarAparelhos = (uid, resultadoPorToken) => {
+    for (const a of aparelhosPorUid.get(uid) || []) {
+      const r = (resultadoPorToken || []).find((t) => t.token === a.token)
+      dispositivos.push({ ...resumirAparelho(a), ok: r ? Boolean(r.ok) : null, erro: r?.erro || '' })
+    }
+  }
   let enviados = 0
   let removidos = 0
   const novosEnviados = {}
+  const enviadosPorUid = new Map()
 
   for (const serieId of ids) {
     let ep = null
@@ -180,15 +214,23 @@ async function executarAvisos(db, messaging, logger, { chaveTmdb, agora = Date.n
       ep = await ultimoEpisodio(serieId, chaveTmdb, agora)
     } catch (erro) {
       logger?.warn?.(`Avisos: série ${serieId} falhou (${erro.message})`)
+      conferidas.push({ id: serieId, serie: `Série ${serieId}`, motivo: `erro ao consultar o TMDB: ${erro.message}` })
       continue
     }
-    if (!ep) continue
+    if (ep?.pular) { conferidas.push({ id: serieId, serie: ep.serie, motivo: ep.pular }); continue }
 
     const chave = chaveEpisodio(ep)
-    if (jaEnviados[chave]) continue // já avisado numa rodada anterior
+    if (jaEnviados[chave]) {
+      conferidas.push({ id: serieId, serie: ep.serie, motivo: `T${ep.temporada} · E${ep.episodio} já foi avisado antes (marque "Reenviar" para repetir)` })
+      continue
+    }
 
     const uids = destinatarios(ep, series.get(serieId) || [])
-    if (!uids.length) continue
+    if (!uids.length) {
+      conferidas.push({ id: serieId, serie: ep.serie, motivo: 'tem episódio novo, mas ninguém com os avisos desse tipo ligados' })
+      continue
+    }
+    conferidas.push({ id: serieId, serie: ep.serie, motivo: '' })
 
     const { titulo, corpo } = montarMensagem(ep)
     const link = ep.estreia
@@ -196,24 +238,21 @@ async function executarAvisos(db, messaging, logger, { chaveTmdb, agora = Date.n
       : `/episodio/${ep.serieId}/${ep.temporada}/${ep.episodio}`
     relatorio.push({ serie: ep.serie, titulo, corpo, pessoas: uids.length, link })
 
-    if (!enviarDeVerdade) {
-      // sem enviar, ainda assim mostra QUAIS aparelhos receberiam
-      for (const uid of uids) {
-        for (const a of await aparelhosDoUsuario(db, uid)) dispositivos.push({ ...resumirAparelho(a), ok: null, erro: '' })
-      }
-      continue
-    }
+    if (!enviarDeVerdade) continue
 
     for (const uid of uids) {
-      const aparelhos = await aparelhosDoUsuario(db, uid)
-      const r = await enviar(db, messaging, soOsTokens(aparelhos), { titulo, corpo, link, imagem: ep.imagem ? `https://image.tmdb.org/t/p/w500${ep.imagem}` : null }, logger)
+      const aparelhos = aparelhosPorUid.get(uid) || []
+      const r = await enviar(db, messaging, soOsTokens(aparelhos), {
+        titulo,
+        corpo,
+        link,
+        imagem: ep.imagem ? `https://image.tmdb.org/t/p/w500${ep.imagem}` : null,
+        icone: ep.poster ? `https://image.tmdb.org/t/p/w185${ep.poster}` : null,
+        acoes: !ep.estreia, // estreia abre a temporada; marcar "visto" só faz sentido num episódio
+      }, logger)
       enviados += r.enviados
       removidos += r.removidos
-      // relatório por aparelho: mostra QUAL recebeu e qual falhou
-      for (const a of aparelhos) {
-        const resultado = (r.porToken || []).find((t) => t.token === a.token)
-        dispositivos.push({ ...resumirAparelho(a), ok: Boolean(resultado?.ok), erro: resultado?.erro || '' })
-      }
+      enviadosPorUid.set(uid, r.porToken || []) // para a lista de aparelhos mostrar o resultado
     }
     novosEnviados[chave] = agora
   }
@@ -227,6 +266,9 @@ async function executarAvisos(db, messaging, logger, { chaveTmdb, agora = Date.n
     await refEnviados.set({ episodios, atualizadoEm: agora }, { merge: true })
   }
 
+  // os aparelhos vão no fim, com o resultado do envio quando houve um
+  for (const uid of aparelhosPorUid.keys()) listarAparelhos(uid, enviadosPorUid.get(uid))
+
   return {
     inscritos: inscritos.size,
     series: ids.length,
@@ -235,6 +277,7 @@ async function executarAvisos(db, messaging, logger, { chaveTmdb, agora = Date.n
     removidos,
     avisos: relatorio,
     dispositivos,
+    series_conferidas: conferidas,
   }
 }
 
@@ -259,6 +302,34 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       }
     },
   )
+
+  /*
+   * admin: manda uma notificação de mentira para os aparelhos de QUEM está chamando.
+   * Testa o caminho inteiro — servidor → FCM → aparelho — sem depender de existir episódio
+   * novo em alguma série. Só atinge quem clicou.
+   */
+  exports.avisosTesteMeusAparelhos = onCall(REGION_OPTIONS, async (request) => {
+    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin pode testar os avisos.')
+    const uid = request.auth.uid
+    const aparelhos = await aparelhosDoUsuario(db, uid)
+    if (!aparelhos.length) return { enviados: 0, removidos: 0, dispositivos: [], semAparelhos: true }
+    const r = await enviar(db, getMessaging(), soOsTokens(aparelhos), {
+      titulo: 'Must Watch',
+      corpo: `Teste do servidor (${new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' })}): se chegou, os avisos de episódio novo vão funcionar.`,
+      link: '/ajustes?aba=avisos',
+      imagem: null,
+      // etiqueta diferente a cada teste: dois testes seguidos nunca se substituem em silêncio
+      tag: `teste-servidor-${Date.now()}`,
+    }, logger)
+    return {
+      enviados: r.enviados,
+      removidos: r.removidos,
+      dispositivos: aparelhos.map((a) => {
+        const t = (r.porToken || []).find((x) => x.token === a.token)
+        return { ...resumirAparelho(a), ok: Boolean(t?.ok), erro: t?.erro || '' }
+      }),
+    }
+  })
 
   // admin: mostra o que sairia agora (sem enviar), ou envia na hora com { enviar: true }
   exports.avisosTeste = onCall(opcoes, async (request) => {

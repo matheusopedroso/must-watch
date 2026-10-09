@@ -85,8 +85,39 @@ function bancoFalso({ inscritos, enviados = {}, aparelhos = {} }) {
 }
 
 const serieTmdb = (id, ep) => ({
-  id, name: 'Série ' + id, backdrop_path: '/b.jpg', seasons: [{ season_number: ep.season_number, air_date: '2026-01-01' }],
+  id, name: 'Série ' + id, backdrop_path: '/b.jpg', poster_path: '/p.jpg',
+  seasons: [{ season_number: ep.season_number, air_date: '2026-01-01' }],
   last_episode_to_air: ep,
+})
+
+test('rotina: o aviso leva pôster, botões, etiqueta e urgência alta', async () => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => serieTmdb(10, { season_number: 2, episode_number: 5, name: 'Trojan', air_date: '2026-10-07', still_path: '/s.jpg' }),
+  })
+  try {
+    let enviada = null
+    const messaging = {
+      sendEachForMulticast: async (m) => {
+        enviada = m
+        return { successCount: m.tokens.length, responses: m.tokens.map(() => ({ success: true })) }
+      },
+    }
+    const f = bancoFalso({
+      inscritos: [doc('ana', { series: [{ id: 10 }], pausadas: [], tipos: {} })],
+      aparelhos: { ana: ['t1'] },
+    })
+    await executarAvisos(f.db, messaging, null, { chaveTmdb: 'x', agora: AGORA, enviarDeVerdade: true })
+
+    assert.equal(enviada.data.icone, 'https://image.tmdb.org/t/p/w185/p.jpg', 'pôster vira o ícone')
+    assert.equal(enviada.data.acoes, '1', 'episódio comum tem os botões')
+    assert.equal(enviada.data.tag, '/episodio/10/2/5', 'etiqueta própria do episódio')
+    assert.equal(enviada.webpush.headers.Urgency, 'high', 'sem isso o Android segura o aviso')
+    assert.equal(enviada.webpush.notification.badge, '/badge-96.png', 'badge monocromático')
+  } finally {
+    globalThis.fetch = originalFetch
+  }
 })
 
 test('rotina: avisa quem acompanha, não repete e respeita o modo "só conferir"', async () => {
@@ -216,6 +247,31 @@ test('relatório lista os aparelhos também no modo "só conferir" (ok = null, n
       messaging, null, { chaveTmdb: 'x', agora: AGORA },
     )
     assert.equal(r.enviados, 0)
+    assert.deepEqual(r.dispositivos.map((d) => [d.aparelho, d.ok]), [['Android', null]])
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('relatório explica por que cada série foi descartada, e lista os aparelhos mesmo sem nada a enviar', async () => {
+  const originalFetch = globalThis.fetch
+  // série 10: último episódio velho; série 20: sem episódio no ar
+  globalThis.fetch = async (url) => {
+    const id = Number(/\/tv\/(\d+)/.exec(url)[1])
+    if (id === 20) return { ok: true, json: async () => ({ id, name: 'Sem nada', seasons: [] }) }
+    return { ok: true, json: async () => serieTmdb(10, { season_number: 1, episode_number: 2, air_date: '2026-09-01' }) }
+  }
+  const messaging = { sendEachForMulticast: async () => { throw new Error('não devia enviar') } }
+  try {
+    const r = await executarAvisos(
+      bancoFalso({ inscritos: [doc('ana', { series: [{ id: 10 }, { id: 20 }], pausadas: [] })], aparelhos: { ana: ['tokenCelular'] } }).db,
+      messaging, null, { chaveTmdb: 'x', agora: AGORA },
+    )
+    assert.equal(r.episodios, 0)
+    assert.equal(r.series_conferidas.length, 2)
+    assert.match(r.series_conferidas[0].motivo, /fora da janela/)
+    assert.match(r.series_conferidas[1].motivo, /não tem episódio no ar/)
+    // o essencial: mesmo sem nada a enviar, dá para ver se o aparelho está registrado
     assert.deepEqual(r.dispositivos.map((d) => [d.aparelho, d.ok]), [['Android', null]])
   } finally {
     globalThis.fetch = originalFetch

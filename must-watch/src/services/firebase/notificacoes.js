@@ -62,6 +62,9 @@ const guardarToken = (token) => {
 async function registrarServiceWorker() {
   const existente = await navigator.serviceWorker.getRegistration(SW_ESCOPO)
   const registro = existente || await navigator.serviceWorker.register(SW_URL, { scope: SW_ESCOPO })
+  // aparelho que já tinha uma versão antiga do arquivo só troca se a gente pedir: sem isto,
+  // uma correção no service worker dos avisos pode ficar meses sem chegar no celular
+  if (existente) await comLimite(registro.update(), 8_000).catch(() => {})
   if (registro.active) return registro
   const instalando = registro.installing || registro.waiting
   if (instalando) {
@@ -146,6 +149,50 @@ export async function testarAvisoLocal() {
     console.error('[Must Watch] Falha no aviso de teste:', erro)
     return { ok: false, motivo: 'erro' }
   }
+}
+
+/*
+ * O que o service worker anotou do último push que CHEGOU neste aparelho (ver
+ * public/firebase-messaging-sw.js). É o que responde a pergunta que nenhum relatório de
+ * servidor responde: o aviso chegou no aparelho e o sistema escondeu, ou nem chegou?
+ * → { quando, titulo, corpo, situacao, total } | null
+ */
+export async function ultimoPushRecebido() {
+  if (typeof caches === 'undefined') return null
+  try {
+    const cache = await caches.open('mustwatch-avisos')
+    const resposta = await cache.match('/__ultimo-push')
+    return resposta ? await resposta.json() : null
+  } catch { return null }
+}
+
+/* só o fim do token, que é o bastante para casar com a lista do painel do admin */
+export const finalDoToken = (token = tokenDesteAparelho()) => (token ? `…${String(token).slice(-10)}` : '')
+
+/*
+ * Troca o token deste aparelho por um novo. Token morto (app reinstalado, dados limpos,
+ * aparelho muito tempo sem abrir) é aceito pelo FCM e nunca entregue — e de fora não dá para
+ * distinguir isso de "o Android escondeu". Renovar resolve sem precisar desligar e religar.
+ * → { ok, motivo }
+ */
+export async function renovarRegistroPush() {
+  if (!suportaAvisosPush()) return { ok: false, motivo: 'sem-suporte' }
+  if (Notification.permission !== 'granted') return { ok: false, motivo: 'negada' }
+  const antigo = tokenDesteAparelho()
+  try {
+    const [app, { getMessaging, deleteToken }] = await Promise.all([obterAppFirebase(), import('firebase/messaging')])
+    await comLimite(deleteToken(getMessaging(app)), 10_000).catch(() => {})
+    const contexto = await obterContextoFirestore()
+    const usuario = await garantirUsuarioFirebase()
+    if (antigo && contexto && usuario?.uid) {
+      const { doc, deleteDoc } = contexto.firestore
+      await deleteDoc(doc(contexto.db, 'usuarios', usuario.uid, 'aparelhos', antigo)).catch(() => {})
+    }
+    guardarToken('')
+  } catch (erro) {
+    console.error('[Must Watch] Falha ao limpar o registro antigo:', erro)
+  }
+  return ligarAvisosPush()
 }
 
 /* Desliga só NESTE aparelho (os outros continuam recebendo) */

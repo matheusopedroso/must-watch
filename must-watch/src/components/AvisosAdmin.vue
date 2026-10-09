@@ -37,6 +37,25 @@ async function rodar(enviar) {
     ocupado.value = ''
   }
 }
+
+/*
+ * Manda um aviso de mentira só para os MEUS aparelhos. Testa servidor → FCM → aparelho sem
+ * depender de alguma série ter episódio novo hoje.
+ */
+async function testarMeusAparelhos() {
+  if (ocupado.value) return
+  ocupado.value = 'meus'
+  try {
+    const r = await chamarFuncaoFirebase('avisosTesteMeusAparelhos')
+    relatorio.value = { ...r, inscritos: null, series: null, episodios: null, avisos: [], series_conferidas: [] }
+    if (r.semAparelhos) ui.avisar('Você não tem aparelho com os avisos ligados.', { icone: 'aviso' })
+    else ui.avisar(`${r.enviados} de ${r.dispositivos.length} aparelho(s) receberam ✓`)
+  } catch (erro) {
+    ui.avisar(erro?.message || 'Não deu para enviar o teste.', { icone: 'aviso' })
+  } finally {
+    ocupado.value = ''
+  }
+}
 </script>
 
 <template>
@@ -59,6 +78,9 @@ async function rodar(enviar) {
       >
         {{ ocupado === 'enviar' ? 'Enviando…' : 'Enviar agora' }}
       </button>
+      <button class="btn-secundario" type="button" :disabled="Boolean(ocupado)" @click="testarMeusAparelhos">
+        {{ ocupado === 'meus' ? 'Enviando…' : 'Testar nos meus aparelhos' }}
+      </button>
     </div>
 
     <label class="repetir d-flex align-center gap-sx">
@@ -67,12 +89,16 @@ async function rodar(enviar) {
     </label>
 
     <template v-if="relatorio">
-      <p class="resumo">
+      <p v-if="relatorio.inscritos !== null" class="resumo">
         {{ relatorio.inscritos }} pessoa(s) com avisos ligados ·
         {{ relatorio.series }} série(s) conferida(s) no TMDB ·
         {{ relatorio.episodios }} episódio(s) para avisar
         <template v-if="relatorio.enviados"> · {{ relatorio.enviados }} aparelho(s) avisado(s)</template>
         <template v-if="relatorio.removidos"> · {{ relatorio.removidos }} token(s) recusado(s) e apagado(s)</template>
+      </p>
+
+      <p v-else class="resumo">
+        Teste enviado para os seus aparelhos: {{ relatorio.enviados }} de {{ relatorio.dispositivos?.length || 0 }} receberam.
       </p>
 
       <ul v-if="relatorio.avisos?.length" class="lista">
@@ -85,13 +111,26 @@ async function rodar(enviar) {
           <span class="pessoas">{{ a.pessoas }} pessoa(s)</span>
         </li>
       </ul>
-      <p v-else class="vazio">
+      <p v-else-if="relatorio.inscritos !== null" class="vazio">
         Nada para avisar agora. Só entra episódio que foi ao ar hoje ou ontem, de série que
         alguém acompanha, e que ainda não tenha sido avisado.
       </p>
 
+      <template v-if="relatorio.series_conferidas?.length">
+        <p class="rotulo-lista">Séries acompanhadas</p>
+        <ul class="lista">
+          <li v-for="c in relatorio.series_conferidas" :key="c.id" class="item d-flex align-center justify-between gap-default p-sx radius-sx">
+            <span class="d-grid">
+              <strong>{{ c.serie }}</strong>
+              <small v-if="c.motivo">{{ c.motivo }}</small>
+            </span>
+            <span class="estado" :class="{ recebeu: !c.motivo }">{{ c.motivo ? 'sem aviso' : 'tem aviso' }}</span>
+          </li>
+        </ul>
+      </template>
+
       <template v-if="relatorio.dispositivos?.length">
-        <p class="rotulo-lista">Aparelhos que receberiam este aviso</p>
+        <p class="rotulo-lista">{{ relatorio.inscritos === null ? 'Seus aparelhos' : 'Aparelhos com os avisos ligados' }}</p>
         <ul class="lista">
           <li v-for="(d, i) in relatorio.dispositivos" :key="d.token + i" class="item d-flex align-center justify-between gap-default p-sx radius-sx">
             <span class="d-grid">
@@ -99,7 +138,7 @@ async function rodar(enviar) {
               <small>{{ d.token }}<template v-if="d.criadoEm"> · ligado {{ new Date(d.criadoEm).toLocaleString('pt-BR') }}</template></small>
             </span>
             <span class="estado" :class="{ falhou: d.ok === false, recebeu: d.ok === true }">
-              {{ d.ok === null ? 'receberia' : d.ok ? 'recebeu' : (d.erro || 'falhou') }}
+              {{ d.ok === null ? 'registrado' : d.ok ? 'recebeu' : (d.erro || 'falhou') }}
             </span>
           </li>
         </ul>

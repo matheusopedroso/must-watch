@@ -6,15 +6,18 @@
  * A lista do que você acompanha vai para `avisosPush/{uid}` e é o que a rotina diária lê
  * (functions/notificacoes.js); ligar aqui é o que cria esse documento.
  */
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import CartaoAjuste from './CartaoAjuste.vue'
 import {
   desligarAvisosPush,
+  finalDoToken,
   ligarAvisosPush,
   motivoIndisponivel,
   permissaoAvisos,
+  renovarRegistroPush,
   testarAvisoLocal,
   tokenDesteAparelho,
+  ultimoPushRecebido,
 } from '@/services/firebase'
 import { useAvisosPush } from '@/composables/useAvisosPush'
 import { useInstalacaoStore } from '@/stores/instalacao'
@@ -30,7 +33,44 @@ const suportado = impedimento === null
 const ligado = ref(Boolean(tokenDesteAparelho()))
 const ocupado = ref(false)
 const permissao = ref(permissaoAvisos())
-onMounted(() => { permissao.value = permissaoAvisos() })
+
+/*
+ * Diagnóstico de entrega. O service worker anota todo push que CHEGA neste aparelho
+ * (public/firebase-messaging-sw.js) e aqui a gente lê essa anotação. Com isso o celular
+ * responde sozinho a única pergunta que o relatório do servidor não responde:
+ *   tem registro  → chegou aqui; quem não mostrou foi o sistema (permissão do app, bateria)
+ *   nada          → não chegou; o problema é o registro deste aparelho — daí "Renovar"
+ */
+const recebido = ref(null)
+const registro = ref(finalDoToken())
+
+const QUANDO = { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }
+const entrega = computed(() => {
+  if (!recebido.value) return 'Nenhum aviso do servidor chegou neste aparelho ainda.'
+  const quando = new Date(recebido.value.quando).toLocaleString('pt-BR', QUANDO)
+  const total = recebido.value.total > 1 ? ` · ${recebido.value.total} no total` : ''
+  if (recebido.value.situacao === 'erro-ao-mostrar') {
+    return `O último aviso chegou aqui em ${quando}, mas o sistema recusou mostrar${total}.`
+  }
+  return `Último aviso do servidor recebido aqui em ${quando}${total}.`
+})
+
+async function conferirEntrega() {
+  recebido.value = await ultimoPushRecebido()
+  registro.value = finalDoToken()
+}
+
+/* chegou um push com a tela aberta: atualiza a linha na hora */
+function ouvirServiceWorker(evento) {
+  if (evento.data?.tipo === 'must-watch:push') conferirEntrega()
+}
+
+onMounted(() => {
+  permissao.value = permissaoAvisos()
+  conferirEntrega()
+  navigator.serviceWorker?.addEventListener?.('message', ouvirServiceWorker)
+})
+onBeforeUnmount(() => navigator.serviceWorker?.removeEventListener?.('message', ouvirServiceWorker))
 
 // iPhone: push no PWA só funciona com o app instalado na tela inicial (iOS 16.4+)
 const ehIphone = computed(() => /iPhone|iPad|iPod/i.test(navigator.userAgent || ''))
@@ -84,8 +124,25 @@ async function alternar() {
     permissao.value = permissaoAvisos()
     if (!ok) { ui.avisar(MOTIVOS[motivo] || MOTIVOS.erro, { icone: 'aviso' }); return }
     ligado.value = true
+    registro.value = finalDoToken()
     await sincronizar()
     ui.avisar('Pronto: este aparelho vai avisar sobre episódio novo ✓')
+  } finally {
+    ocupado.value = false
+  }
+}
+
+/* troca o código deste aparelho por um novo (ver renovarRegistroPush) */
+async function renovar() {
+  if (ocupado.value) return
+  ocupado.value = true
+  try {
+    const { ok, motivo } = await renovarRegistroPush()
+    registro.value = finalDoToken()
+    ligado.value = Boolean(tokenDesteAparelho())
+    if (!ok) { ui.avisar(MOTIVOS[motivo] || MOTIVOS.erro, { icone: 'aviso' }); return }
+    await sincronizar()
+    ui.avisar('Registro renovado ✓ mande o teste do servidor de novo')
   } finally {
     ocupado.value = false
   }
@@ -127,9 +184,19 @@ async function testar() {
       </button>
     </template>
     <!-- só com os avisos ligados: prova que o aparelho mostra, sem depender do Firebase -->
-    <div v-if="ligado" class="aj-info">
-      <span>Não está chegando aviso? Faça um teste que não passa pelo servidor.</span>
-      <button type="button" class="btn contorno smaller" :disabled="ocupado" @click="testar">Testar aqui</button>
-    </div>
+    <template v-if="ligado">
+      <div class="aj-info">
+        <span>Não está chegando aviso? Faça um teste que não passa pelo servidor.</span>
+        <button type="button" class="btn contorno smaller" :disabled="ocupado" @click="testar">Testar aqui</button>
+      </div>
+      <div class="aj-info">
+        <span>
+          {{ entrega }}
+          <template v-if="!recebido"> Renovar troca o código deste aparelho — resolve quando ele morreu sem avisar (app reinstalado, dados do site limpos).</template>
+        </span>
+        <button type="button" class="btn contorno smaller" :disabled="ocupado" @click="renovar">Renovar registro</button>
+      </div>
+      <p v-if="registro" class="aj-nota">Código deste aparelho: {{ registro }}</p>
+    </template>
   </CartaoAjuste>
 </template>
