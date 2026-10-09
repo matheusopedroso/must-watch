@@ -4,6 +4,7 @@
     e para dar para compartilhar o link de um título: /busca?ver=filme:27205)
   - cache das mídias já carregadas (abrir de novo é instantâneo)
   - aviso rápido (toast)
+  - trailer tocando (PlayerTrailer.vue: janela grande ou mini player no canto, segue entre telas)
 */
 import { defineStore } from 'pinia'
 import { useRecentesStore } from './recentes'
@@ -124,6 +125,11 @@ export const useUiStore = defineStore('ui', () => {
   /* ── confirmação (substitui o confirm() do navegador) ──
    * const ok = await ui.confirmar({ grupo, titulo, mensagem, confirmar, perigo })
    * Resolve true/false. Um de cada vez: um novo pedido cancela o anterior. */
+  /* ── trailer tocando: { chave, nome, rotulo, titulo } (o player fica no App, sobrevive à troca de tela) ── */
+  const trailer = ref(null)
+  const abrirTrailer = (t, titulo = '') => { trailer.value = { chave: t.chave, nome: t.nome, rotulo: t.rotulo, titulo } }
+  const fecharTrailer = () => { trailer.value = null }
+
   const confirmacao = ref(null) // { grupo, titulo, mensagem, confirmar, cancelar, perigo, resolver }
   function confirmar(opcoes = {}) {
     confirmacao.value?.resolver(false)
@@ -205,5 +211,8 @@ export const useUiStore = defineStore('ui', () => {
     confirmacao,
     confirmar,
     responderConfirmacao,
+    trailer,
+    abrirTrailer,
+    fecharTrailer,
   }
 })

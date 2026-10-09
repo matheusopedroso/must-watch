@@ -1,18 +1,20 @@
 <script setup>
 /*
  * Trailers do título, discretos: uma fileira de miniaturas pequenas (uma por versão:
- * Dublado · Legendado · Original). O player do YouTube (domínio sem cookies) só carrega
- * ao tocar, numa janela por cima da página — quem não vai assistir não baixa o YouTube.
+ * Dublado · Legendado · Original). O player do YouTube só carrega ao tocar — quem não vai
+ * assistir não baixa o YouTube. O player fica no App (PlayerTrailer.vue): abre grande e vira
+ * mini no canto ao minimizar, rolar a página ou trocar de tela.
  */
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
+import { useUiStore } from '@/stores/ui'
 
 const props = defineProps({
   trailers: { type: Array, default: () => [] }, // [{ versao, rotulo, chave, nome }]
   titulo: { type: String, default: '' },
 })
 
-const aberto = ref(null) // trailer tocando na janela
+const ui = useUiStore()
 
 /*
  * Vídeo removido/privado no YouTube: a miniatura vem como a imagem cinza padrão
@@ -27,26 +29,9 @@ function conferirMiniatura(evento, t) {
 const marcarIndisponivel = (t) => { indisponiveis.value = new Set([...indisponiveis.value, t.chave]) }
 
 const miniatura = (t) => `https://i.ytimg.com/vi/${t.chave}/mqdefault.jpg`
-const player = (t) => `https://www.youtube-nocookie.com/embed/${t.chave}?autoplay=1&rel=0&modestbranding=1`
+const abrir = (t) => ui.abrirTrailer(t, props.titulo)
 
-function abrir(t) {
-  aberto.value = t
-  document.body.style.overflow = 'hidden'
-}
-function fechar() {
-  aberto.value = null
-  document.body.style.overflow = ''
-}
-const tecla = (e) => { if (e.key === 'Escape' && aberto.value) fechar() }
-window.addEventListener('keydown', tecla)
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', tecla)
-  document.body.style.overflow = ''
-})
-watch(() => props.trailers, () => {
-  if (aberto.value) fechar()
-  indisponiveis.value = new Set()
-})
+watch(() => props.trailers, () => { indisponiveis.value = new Set() })
 </script>
 
 <template>
@@ -70,23 +55,6 @@ watch(() => props.trailers, () => {
       </button>
     </TrilhoComSetas>
 
-    <Teleport to="body">
-      <div v-if="aberto" class="janela" role="dialog" aria-modal="true" :aria-label="`${aberto.nome} — ${titulo}`" @click.self="fechar">
-        <div class="janela-conteudo">
-          <button class="fechar" type="button" aria-label="Fechar trailer" @click="fechar">×</button>
-          <div class="tela">
-            <iframe
-              :key="aberto.chave"
-              :src="player(aberto)"
-              :title="`${aberto.nome} — ${titulo}`"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-              allowfullscreen
-              referrerpolicy="strict-origin-when-cross-origin"
-            ></iframe>
-          </div>
-        </div>
-      </div>
-    </Teleport>
   </section>
 </template>
 
@@ -115,20 +83,7 @@ watch(() => props.trailers, () => {
 .nome { margin-top: 4px; font-family: var(--ui); font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rotulo { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 600; }
 
-.janela {
-  position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 16px;
-  background: rgba(0, 0, 0, 0.82); animation: aparecer 0.2s ease-out;
-}
-.janela-conteudo { position: relative; width: min(1000px, 100%); }
-.tela { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: #000; }
-iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.fechar {
-  position: absolute; top: -44px; right: 0; width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
-  border: 1px solid rgba(244, 237, 224, 0.2); background: rgba(20, 16, 10, 0.8); color: var(--cream); font-size: 22px; line-height: 1;
-}
-@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .janela { animation: none; }
   .capa img { transition: none; }
 }
 </style>

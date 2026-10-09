@@ -137,6 +137,7 @@ watch(() => [conta.verificada, conta.acesso], ([verificada, acesso]) => {
 const ModalLoginObrigatorio = defineAsyncComponent(() => import('@/components/ModalLoginObrigatorio.vue'))
 const ModalListas = defineAsyncComponent(() => import('@/components/ModalListas.vue'))
 const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.vue'))
+const PlayerTrailer = defineAsyncComponent(() => import('@/components/PlayerTrailer.vue'))
 </script>
 
 <template>
@@ -166,6 +167,7 @@ const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.
   <MarcarVisto v-if="ui.midiaParaMarcar" />
   <AvisoToast />
   <ModalConfirmacao />
+  <PlayerTrailer v-if="ui.trailer" />
   <IndicadorModoTeste />
   </div>
 </template>
