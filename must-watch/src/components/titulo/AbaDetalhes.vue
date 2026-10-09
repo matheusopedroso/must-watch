@@ -10,6 +10,7 @@ import { useDublagensStore } from '@/stores/dublagens'
 import DubladoresDestaque from '@/components/DubladoresDestaque.vue'
 import OndeAssistir from '@/components/OndeAssistir.vue'
 import TrailerTitulo from '@/components/TrailerTitulo.vue'
+import GaleriaImagens from '@/components/GaleriaImagens.vue'
 import SecaoTemporadas from '@/components/titulo/SecaoTemporadas.vue'
 import ColecaoTitulo from '@/components/ColecaoTitulo.vue'
 import MaisDoElenco from '@/components/MaisDoElenco.vue'
@@ -137,6 +138,7 @@ const idDiretor = (nome) =>
     <OndeAssistir :provedores="midia.provedores" :titulo="midia.titulo" />
   </div>
 
+  <GaleriaImagens :imagens="midia.galeria || []" :titulo="midia.titulo" />
   <TrailerTitulo :trailers="midia.trailers || []" :titulo="midia.titulo" />
 
   <SecaoTemporadas

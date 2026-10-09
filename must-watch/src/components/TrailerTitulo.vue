@@ -37,7 +37,7 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
 <template>
   <section v-if="visiveis.length" class="trailers">
     <h2 class="titulo-secao">Trailers e extras</h2>
-    <TrilhoComSetas largura="240px" largura-movel="200px" espaco="12px" rotulo="Trailers">
+    <TrilhoComSetas largura="240px" largura-movel="200px" espaco="16px" rotulo="Trailers">
       <button
         v-for="t in visiveis"
         :key="t.versao + t.chave"
@@ -66,7 +66,7 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
   color: inherit; text-align: left; display: grid; gap: 4px;
 }
 .capa {
-  position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px;
+  position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px;
   border: 1px solid rgba(244, 237, 224, 0.12); background: #000;
 }
 .capa img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.9; transition: opacity 0.2s, transform 0.3s; }

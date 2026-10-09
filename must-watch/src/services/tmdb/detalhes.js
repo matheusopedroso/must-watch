@@ -40,6 +40,16 @@ function cenasDe(backdrops = [], fundo = null) {
   return [fundo, ...outras].filter(Boolean)
 }
 
+/* seção "Imagens" da página: até 10 cenas sem texto (só as sem idioma vêm na consulta),
+   grandes e no formato de tela, as mais votadas primeiro */
+export function galeriaDe(backdrops = [], max = 10) {
+  const caminhos = (backdrops || [])
+    .filter((b) => b.file_path && b.width >= 1280 && Math.abs(b.aspect_ratio - 1.778) < 0.05)
+    .sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0) || (b.vote_count || 0) - (a.vote_count || 0))
+    .map((b) => b.file_path)
+  return [...new Set(caminhos)].slice(0, max)
+}
+
 export async function detalhes(tipo, id, { comNotas = true } = {}) {
   const ehSerie = tipo === 'serie'
   const extras = ehSerie
@@ -52,6 +62,7 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
   const m = normalizar(d, tipo)
   m.trailers = trailersDe(d.videos?.results)
   m.cenas = cenasDe(d.images?.backdrops, m.fundo)
+  m.galeria = galeriaDe(d.images?.backdrops) // seção "Imagens" (mesma consulta: nada a mais)
   m.titulosAlternativos = titulosAlternativosBr(d.alternative_titles, [m.titulo, m.tituloOriginal])
 
   // sem sinopse em português: tenta em inglês

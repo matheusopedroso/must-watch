@@ -267,9 +267,15 @@ export async function detalhesEpisodio(serieId, temporada, episodio) {
     .filter((p) => !roteiroVistas.has(p.id) && roteiroVistas.add(p.id))
     .map((p) => ({ id: p.id, nome: p.nome, trabalho: p.trabalho }))
 
+  const outrasCenas = (d.images?.stills || [])
+    .filter((x) => x.file_path && x.file_path !== d.still_path)
+    .sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0))
+    .map((x) => x.file_path)
   const resultado = {
     // galeria do topo (celular): a imagem principal e as outras do episódio, as mais votadas
-    cenas: [d.still_path, ...(d.images?.stills || []).filter((x) => x.file_path && x.file_path !== d.still_path).sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0)).slice(0, 7).map((x) => x.file_path)].filter(Boolean),
+    cenas: [d.still_path, ...outrasCenas.slice(0, 7)].filter(Boolean),
+    // seção "Imagens": até 10 (a principal e as mais votadas)
+    galeria: [d.still_path, ...outrasCenas].filter(Boolean).slice(0, 10),
     id: d.id,
     serieId: sId,
     temporada: temp,

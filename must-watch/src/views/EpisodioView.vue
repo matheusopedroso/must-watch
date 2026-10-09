@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { detalhesEpisodio, imagem, imagemFundo, ondeAssistir, resumoSerie, srcsetCena } from '@/services/tmdb'
 import OndeAssistir from '@/components/OndeAssistir.vue'
+import GaleriaImagens from '@/components/GaleriaImagens.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import { useHistoricoStore } from '@/stores/historico'
@@ -378,6 +379,7 @@ watch(
             </div>
           </section>
           <OndeAssistir :provedores="provedoresSerie" :titulo="serie?.name || ''" />
+          <GaleriaImagens class="galeria-episodio" :imagens="episodio.galeria || []" :titulo="episodio.nome" episodio />
         </div>
         <SecaoAvaliacoes
           v-if="aba === 'detalhes' && chaveEpisodio"
@@ -508,6 +510,8 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 /* créditos à esquerda, "Onde assistir" à direita (no celular, um embaixo do outro) */
 .topo-episodio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 32px; align-items: start; }
 .topo-episodio > .onde-assistir { margin-top: 0; }
+/* imagens do episódio: largura toda, abaixo dos créditos e do "Onde assistir" */
+.topo-episodio > .galeria-episodio { grid-column: 1 / -1; margin-top: 0; }
 @media (max-width: 760px) {
   .topo-episodio { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .topo-episodio > .onde-assistir { margin-top: 0; margin-bottom: 16px; }
