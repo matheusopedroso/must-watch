@@ -138,6 +138,9 @@ export function destaqueDoDia(lista = [], agora = Date.now()) {
  * → itens no formato de episodiosDaSemana + { semData, filme }:
  *   filme: estreia futura (qualquer distância), estreou há até 7 dias ("novo") ou sem data ainda
  *   série: próximo episódio (qualquer distância), estreia da série, ou "em produção" sem data
+ *   temporada (tipo 'temporada', campo `temporada`): enquanto não estreia, a data do 1º episódio
+ *     (se confirmada; senão "Sem data"); no ar, o próximo episódio dela; terminada, sai
+ * Itens de série e de temporada saem com a chave da SÉRIE ("serie:1"): juntarEstreias não repete.
  */
 const EM_PRODUCAO = new Set(['In Production', 'Planned', 'Pilot'])
 export function estreiasAcompanhadas(acompanhados = [], dados = {}, agora = Date.now(), { jaVisto = () => false, janela = 7 } = {}) {
@@ -157,6 +160,20 @@ export function estreiasAcompanhadas(acompanhados = [], dados = {}, agora = Date
     const imagemSerie = d.backdrop_path || d.poster_path || a.poster || null
     const prox = d.proximoEpisodio
     const dProx = diasDesde(prox?.data, agora)
+    if (a.tipo === 'temporada') {
+      const n = Number(a.temporada)
+      const daSerie = { ...base, chave: `serie:${a.id}`, tipo: 'serie' }
+      const ultimaNoAr = Number(d.ultimoEpisodio?.temporada || 0)
+      if (prox && prox.temporada === n && dProx !== null && dProx >= 0) {
+        itens.push({ ...daSerie, temporada: n, episodio: prox.episodio, nome: prox.nome || null, data: prox.data, imagem: prox.imagem || imagemSerie, novo: false, dias: dProx, semData: false })
+      } else if (n > ultimaNoAr) {
+        const estreia = (d.seasons || []).find((t) => Number(t.season_number) === n)?.air_date || null
+        const dias = diasDesde(estreia, agora)
+        if (dias === null) itens.push({ ...daSerie, temporadaEstreia: n, data: null, imagem: imagemSerie, novo: false, dias: null, semData: true })
+        else if (dias >= 0) itens.push({ ...daSerie, temporadaEstreia: n, data: estreia, imagem: imagemSerie, novo: false, dias, semData: false })
+      }
+      continue
+    }
     const dEstreia = diasDesde(d.estreia, agora)
     if (prox && dProx !== null && dProx >= 0) {
       itens.push({ ...base, temporada: prox.temporada, episodio: prox.episodio, nome: prox.nome || null, data: prox.data, imagem: prox.imagem || imagemSerie, novo: false, dias: dProx, semData: false })
@@ -181,4 +198,24 @@ export function juntarEstreias(episodios = [], acompanhadas = [], max = 20) {
   const proximos = unicos.filter((e) => !e.novo && !e.semData).sort((a, b) => a.dias - b.dias)
   const semData = unicos.filter((e) => e.semData)
   return [...novos, ...proximos, ...semData].slice(0, max)
+}
+
+/* chave de uma temporada acompanhada: "serie:1399:t5" */
+export const chaveTemporada = (serieId, numero) => `serie:${serieId}:t${numero}`
+
+/*
+ * Temporadas que dá para acompanhar na página da série: as que ainda não estrearam (depois da
+ * última no ar) e a que está no ar com episódio marcado. → [{ numero, nome, estreia, confirmada }]
+ *   serie: detalhes do TMDB ({ temporadasDetalhes, ultimoEpisodio, proximoEpisodio })
+ */
+export function temporadasParaAcompanhar(serie, agora = Date.now()) {
+  if (!serie || serie.tipo !== 'serie') return []
+  const ultimaNoAr = Number(serie.ultimoEpisodio?.temporada || 0)
+  const noAr = serie.proximoEpisodio?.temporada
+  return (serie.temporadasDetalhes || [])
+    .filter((t) => t.numero > ultimaNoAr || t.numero === noAr)
+    .map((t) => {
+      const futura = diasDesde(t.estreia, agora)
+      return { numero: t.numero, nome: t.nome || `Temporada ${t.numero}`, estreia: t.estreia || null, confirmada: futura !== null && futura >= 0 }
+    })
 }

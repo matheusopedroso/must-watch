@@ -4,10 +4,13 @@
  *                 nem em "Suas estreias", até retomar
  *   acompanhando: { "filme:2": { tipo, id, titulo, poster, em } }  aparece em "Suas estreias" com a
  *                 data de lançamento (ou do próximo episódio), mesmo antes de sair
+ *                 temporada: { "serie:2:t5": { tipo: 'temporada', id, temporada: 5, titulo, poster, em } }
+ *                 — só aquela temporada (a data do 1º episódio, se confirmada), não a série inteira
  * Neste aparelho fica no localStorage (abre na hora); na conta, 1 leitura ao abrir e 1 gravação
  * por mudança (agrupadas em 600 ms). Mesmo padrão do stores/config.js.
  */
 import { defineStore } from 'pinia'
+import { chaveTemporada } from '@/utils/inicio'
 import { useLocalStorage } from '@vueuse/core'
 import {
   firebaseConfigurado,
@@ -97,8 +100,29 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
     return seguir
   }
 
+  /* ── acompanhar só uma temporada ── */
+  const estaAcompanhandoTemporada = (serieId, numero) => Boolean(estado.value.acompanhando[chaveTemporada(serieId, numero)])
+  // alguma coisa da série (ela inteira ou uma temporada): acende o sininho
+  const acompanhaAlgoDaSerie = (serieId) => Object.keys(estado.value.acompanhando)
+    .some((c) => c === `serie:${serieId}` || c.startsWith(`serie:${serieId}:t`))
+  function alternarAcompanharTemporada(serie, numero) {
+    const chave = chaveTemporada(serie.id, numero)
+    const acompanhando = { ...estado.value.acompanhando }
+    const seguir = !acompanhando[chave]
+    if (seguir) {
+      acompanhando[chave] = {
+        tipo: 'temporada', id: Number(serie.id), temporada: Number(numero),
+        titulo: String(serie.titulo || '').slice(0, 200), poster: serie.poster || null, em: Date.now(),
+      }
+    } else delete acompanhando[chave]
+    estado.value = { ...estado.value, acompanhando }
+    persistir()
+    return seguir
+  }
+
   return {
     estado, estaPausada, alternarPausa, estaAcompanhando, listaAcompanhando, alternarAcompanhar,
+    estaAcompanhandoTemporada, acompanhaAlgoDaSerie, alternarAcompanharTemporada,
     inicializarFirebase,
     resetarSessaoFirebase: () => { uid = null; pronto = false; inicializando = null },
   }

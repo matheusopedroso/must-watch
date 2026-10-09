@@ -26,6 +26,7 @@ import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
+import { temporadasParaAcompanhar } from '@/utils/inicio'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
 import { useNumeroAnimado } from '@/composables/useFeedback'
@@ -239,15 +240,10 @@ function voltar() {
 
 /*
  * Acompanhar (sininho, BotaoAcompanhar): sempre à vista — no canto do pôster (computador) e na linha
- * de ações no celular (lá o pôster não aparece; o Compartilhar fica na barra do topo).
- * O título entra em "Suas estreias" (Início) com a data de lançamento ou do próximo episódio.
+ * de ações no celular (lá o pôster não aparece; o Compartilhar fica na barra do topo). Em série com
+ * temporada por vir, pergunta: a série inteira ou só aquela temporada.
  */
-const acompanhando = computed(() => Boolean(midia.value && acompanhamento.estaAcompanhando(midia.value.chave)))
-async function alternarAcompanhar() {
-  if (!(await ui.exigirLogin('lista', () => alternarAcompanhar()))) return
-  const seguindo = acompanhamento.alternarAcompanhar(midia.value)
-  ui.avisar(seguindo ? 'Acompanhando ✓ — aparece em “Suas estreias”, na Início' : 'Deixou de acompanhar')
-}
+const temporadasAcompanhaveis = computed(() => temporadasParaAcompanhar(midia.value))
 /* pausar série: some do Continuar Assistindo e de "Suas estreias" até retomar */
 const pausada = computed(() => Boolean(midia.value?.tipo === 'serie' && acompanhamento.estaPausada(midia.value.chave)))
 function alternarPausa() {
@@ -397,7 +393,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
             />
             <div v-else class="poster vazio">sem pôster</div>
             <!-- acompanhar: sempre à vista, no canto do pôster -->
-            <BotaoAcompanhar :midia="midia" grande class="poster-acompanhar" />
+            <BotaoAcompanhar :midia="midia" :temporadas="temporadasAcompanhaveis" grande class="poster-acompanhar" />
           </div>
 
           <div class="hero-info">
@@ -504,13 +500,12 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
               ><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9Z" /></svg></AcaoIcone>
               <!-- celular: o pôster (com o sininho) não aparece; o "Acompanhar" fica aqui, no lugar do
                    "Compartilhar" (que está na barra do topo) — 6 ações não cabem numa linha -->
-              <AcaoIcone
+              <BotaoAcompanhar
                 class="so-celular"
-                rotulo="Acompanhar"
-                :ativa="acompanhando"
-                :titulo="acompanhando ? 'Tocar de novo deixa de acompanhar' : 'Avisar na Início quando sair (Suas estreias)'"
-                @click="alternarAcompanhar"
-              ><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg></AcaoIcone>
+                estilo="acao"
+                :midia="midia"
+                :temporadas="temporadasAcompanhaveis"
+              />
               <AcaoIcone class="so-computador" rotulo="Compartilhar" @click="compartilhar">
                 <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
               </AcaoIcone>

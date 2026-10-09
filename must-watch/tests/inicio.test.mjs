@@ -106,3 +106,29 @@ test('juntar estreias: sem repetir, novos → próximos → sem data', () => {
   ]
   assert.deepEqual(juntarEstreias(ep, ac).map((e) => e.titulo), ['Filme hoje', 'Ep novo', 'Filme amanhã', 'Ep sexta', 'Sem data'])
 })
+
+import { chaveTemporada, temporadasParaAcompanhar } from '@/utils/inicio'
+
+test('temporada acompanhada: data do 1º episódio, sem data, no ar e terminada', () => {
+  const seasons = [{ season_number: 1, air_date: '2020-01-01' }, { season_number: 2, air_date: '2022-01-01' }, { season_number: 3, air_date: iso(45) }, { season_number: 4, air_date: null }]
+  const d = { seasons, ultimoEpisodio: { temporada: 2, episodio: 8 }, proximoEpisodio: null }
+  const t = (n) => ({ chave: chaveTemporada(9, n), tipo: 'temporada', id: 9, temporada: n, titulo: 'Série' })
+  const dados = { [chaveTemporada(9, 3)]: d, [chaveTemporada(9, 4)]: d, [chaveTemporada(9, 2)]: d }
+  const itens = estreiasAcompanhadas([t(3), t(4), t(2)], dados, AGORA)
+  assert.deepEqual(itens.map((e) => `${e.chave}:${e.temporadaEstreia}:${e.semData ? 'sem' : e.dias}`), ['serie:9:3:45', 'serie:9:4:sem'])
+  // temporada no ar: mostra o próximo episódio dela
+  const noAr = { ...d, ultimoEpisodio: { temporada: 3, episodio: 2 }, proximoEpisodio: { temporada: 3, episodio: 3, data: iso(4) } }
+  const [ep] = estreiasAcompanhadas([t(3)], { [chaveTemporada(9, 3)]: noAr }, AGORA)
+  assert.deepEqual([ep.temporada, ep.episodio, ep.dias], [3, 3, 4])
+})
+
+test('temporadas para acompanhar: as que não estrearam e a que está no ar', () => {
+  const serie = {
+    tipo: 'serie',
+    ultimoEpisodio: { temporada: 2, episodio: 3 },
+    proximoEpisodio: { temporada: 2, episodio: 4, data: iso(2) },
+    temporadasDetalhes: [{ numero: 1, estreia: '2020-01-01' }, { numero: 2, estreia: '2026-09-01' }, { numero: 3, estreia: iso(200) }, { numero: 4, estreia: null }],
+  }
+  assert.deepEqual(temporadasParaAcompanhar(serie, AGORA).map((t) => `${t.numero}:${t.confirmada}`), ['2:false', '3:true', '4:false'])
+  assert.deepEqual(temporadasParaAcompanhar({ tipo: 'filme' }), [])
+})

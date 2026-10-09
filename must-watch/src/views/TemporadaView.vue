@@ -22,6 +22,8 @@ import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import ModalDubladores from '@/components/ModalDubladores.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
+import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
+import { temporadasParaAcompanhar } from '@/utils/inicio'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 
@@ -48,6 +50,8 @@ const processando = ref(false)
 const chave = computed(() => serie.value?.chave || (serieId.value ? `serie:${serieId.value}` : null))
 const temporada = computed(() => serie.value?.temporadasDetalhes?.find((t) => t.numero === numero.value) || null)
 const tituloTemporada = computed(() => temporada.value?.nome || `Temporada ${numero.value}`)
+// temporada que ainda não estreou (ou está no ar): dá para acompanhar só ela ("Suas estreias", na Início)
+const podeAcompanhar = computed(() => temporadasParaAcompanhar(serie.value).some((t) => t.numero === numero.value))
 const vistoEp = (n) => historico.episodioVisto(chave.value, numero.value, n)
 const vistos = computed(() => episodios.value.filter((e) => vistoEp(e.numero)).length)
 const todosVistos = computed(() => episodios.value.length > 0 && vistos.value === episodios.value.length)
@@ -254,10 +258,14 @@ async function compartilhar() {
                 :disabled="processando"
                 @click="alternarTodos"
               ><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.7 2.7L16.5 9.5" /></svg></AcaoIcone>
+              <BotaoAcompanhar v-if="podeAcompanhar" estilo="acao" :midia="serie" :temporada="numero" />
               <AcaoIcone rotulo="Compartilhar" @click="compartilhar">
                 <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
               </AcaoIcone>
             </div>
+            <p v-if="podeAcompanhar && !episodios.length" class="serie-agenda">
+              {{ temporada?.estreia ? `Estreia ${rotuloEstreia(temporada.estreia)}` : 'Data de estreia ainda não confirmada' }}
+            </p>
           </div>
         </div>
       </section>

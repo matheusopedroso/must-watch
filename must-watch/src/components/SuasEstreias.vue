@@ -3,8 +3,9 @@
  * Início: "Suas estreias" — junta duas coisas numa faixa só:
  *   1. das séries que você vê (episódio visto ou em Assistidos, as 20 mais recentes): o episódio que
  *      saiu nos últimos 7 dias e você não viu ("Novo") e o dos próximos 7 dias
- *   2. os títulos que você ACOMPANHA (botão Acompanhar na página do título): filme ou série, mesmo
- *      que ainda não tenha saído, com a data de lançamento (ou do próximo episódio), a qualquer distância
+ *   2. os títulos que você ACOMPANHA (botão Acompanhar na página do título): filme, série inteira ou
+ *      só uma temporada, mesmo que ainda não tenha saído, com a data de lançamento (do próximo
+ *      episódio, ou do 1º episódio da temporada), a qualquer distância
  * Séries pausadas ficam de fora. Ordem: o que acabou de sair → o que vem (mais perto antes) → sem data.
  * Custo: só TMDB (resumo de cada série e a data de cada filme acompanhado, em cache); nada no Firestore.
  * Regras em src/utils/inicio.js (testes em tests/inicio.test.mjs).
@@ -30,14 +31,16 @@ let token = 0
 const pausada = (chave) => acompanhamento.estaPausada(chave)
 const series = computed(() => seriesAcompanhadas(historico.episodiosVistos, historico.itens, 20)
   .filter((id) => !pausada(`serie:${id}`)))
-const seguidos = computed(() => acompanhamento.listaAcompanhando().filter((a) => !pausada(a.chave)))
+// série pausada some com tudo dela (inteira ou temporada)
+const seguidos = computed(() => acompanhamento.listaAcompanhando()
+  .filter((a) => !pausada(a.tipo === 'filme' ? a.chave : `serie:${a.id}`)))
 
 async function carregar() {
   const meu = ++token
   if (!temChave()) return
   const [lista, dados] = await Promise.all([
     Promise.all(series.value.map((id) => resumoSerie(id).catch(() => null))),
-    Promise.all(seguidos.value.map((a) => (a.tipo === 'serie' ? resumoSerie(a.id) : estreiaDoFilme(a.id)).catch(() => null))),
+    Promise.all(seguidos.value.map((a) => (a.tipo === 'filme' ? estreiaDoFilme(a.id) : resumoSerie(a.id)).catch(() => null))),
   ])
   if (meu !== token) return
   resumos.value = lista.filter(Boolean)
@@ -55,13 +58,14 @@ const itens = computed(() => juntarEstreias(
   chaveTitulo: e.chave,
   info: e.episodio
     ? `T${e.temporada} · E${e.episodio}${e.nome ? ` · ${e.nome}` : ''}`
-    : e.filme ? 'Filme' : 'Estreia da série',
+    : e.temporadaEstreia ? `Estreia da temporada ${e.temporadaEstreia}` : e.filme ? 'Filme' : 'Estreia da série',
   selo: e.semData ? 'Sem data' : e.novo ? (e.episodio ? 'Novo' : 'Estreou') : rotuloEstreia(e.data),
   seloClasse: e.novo ? 'novo' : '',
 })))
 
 function abrir(e) {
   if (e.episodio) router.push({ name: 'episodio', params: { serieId: e.id, temporada: e.temporada, episodio: e.episodio } })
+  else if (e.temporadaEstreia) router.push({ name: 'temporada', params: { serieId: e.id, temporada: e.temporadaEstreia } })
   else ui.abrirDetalhes({ chave: e.chaveTitulo, tipo: e.tipo, id: e.id, titulo: e.titulo })
 }
 </script>
