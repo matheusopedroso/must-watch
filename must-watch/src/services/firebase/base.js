@@ -35,15 +35,17 @@ export const firebaseConfigurado = camposObrigatorios.every(Boolean)
 /*
  * App Check (reCAPTCHA Enterprise): prova que as chamadas vêm do app de verdade, e não
  * de um script usando contas anônimas para gastar a cota do OMDb e do Firestore.
- * Só liga com VITE_RECAPTCHA_SITE_KEY definida. Em desenvolvimento usa o token de
- * depuração (aparece no console na 1ª vez: cadastre em App Check → Apps → Gerenciar
- * tokens de depuração). Falha aqui nunca derruba o app.
+ * Só liga com VITE_RECAPTCHA_SITE_KEY definida. Em desenvolvimento usa um token de
+ * depuração FIXO (VITE_APPCHECK_DEBUG_TOKEN no .env.local, cadastrado uma vez em App Check →
+ * Apps → Gerenciar tokens de depuração). Sem ele, cada navegador/aba anônima gera um token novo
+ * que não está cadastrado — e todo acesso do `npm run dev` conta como "sem verificação".
+ * Falha aqui nunca derruba o app.
  */
 const CHAVE_RECAPTCHA = import.meta.env.VITE_RECAPTCHA_SITE_KEY
 async function iniciarAppCheck(appFirebase) {
   if (!CHAVE_RECAPTCHA || typeof window === 'undefined' || window.__mwAppCheck) return
   try {
-    if (import.meta.env.DEV) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true
+    if (import.meta.env.DEV) self.FIREBASE_APPCHECK_DEBUG_TOKEN = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN || true
     const { initializeAppCheck, ReCaptchaEnterpriseProvider } = await import('firebase/app-check')
     window.__mwAppCheck = initializeAppCheck(appFirebase, {
       provider: new ReCaptchaEnterpriseProvider(CHAVE_RECAPTCHA),
