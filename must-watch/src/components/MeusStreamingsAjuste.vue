@@ -2,11 +2,12 @@
 /*
  * Ajustes → "Meus streamings": quais serviços a pessoa assina (abre o ModalStreamings) e o filtro
  * "Só nos meus streamings" (o mesmo chip da Início e do Descobrir). Abre direto o modal com
- * /ajustes?abrir=streamings (o chip leva para cá quando ainda não há serviço marcado).
+ * /ajustes?aba=conteudo&abrir=streamings (o chip leva para cá quando ainda não há serviço marcado).
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CartaoAjuste from './CartaoAjuste.vue'
+import Interruptor from './Interruptor.vue'
 import ModalStreamings from './ModalStreamings.vue'
 import { imagem, listaProvedores } from '@/services/tmdb'
 import { analisarProvedor } from '@/utils/provedores'
@@ -47,29 +48,25 @@ onMounted(() => {
     titulo="Meus streamings"
     :selo="ids.length ? plural(ids.length, 'serviço', 'serviços') : 'Nenhum'"
     :ligado="Boolean(ids.length)"
-    descricao="Os serviços que você assina aparecem primeiro em “onde assistir”. Com o filtro ligado, as sugestões da Início ficam só neles."
+    descricao="Os serviços que você assina aparecem primeiro em “onde assistir”."
   >
     <template #icone>
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
     </template>
 
-    <div v-if="marcados.length" class="streamings-logos d-flex flex-wrap gap-sx m-b-default">
+    <template #acao>
+      <button class="aj-botao" type="button" @click="aberto = true">
+        {{ ids.length ? 'Mudar' : 'Escolher' }}
+      </button>
+    </template>
+
+    <div v-if="marcados.length" class="streamings-logos d-flex flex-wrap gap-sx">
       <img v-for="p in marcados" :key="p.id" :src="imagem(p.logo, 'p')" :alt="p.nome" :title="p.nome" class="radius-sx" />
     </div>
-    <div class="aj-acoes">
-      <button class="btn secondary radius-md medium full-width" type="button" @click="aberto = true">
-        {{ ids.length ? 'Mudar serviços' : 'Escolher serviços' }}
-      </button>
-      <button
-        v-if="ids.length"
-        class="btn radius-md medium full-width"
-        :class="config.filtros.streamingAtivo ? 'primary' : 'secondary'"
-        type="button"
-        :aria-pressed="config.filtros.streamingAtivo"
-        @click="config.filtros.streamingAtivo = !config.filtros.streamingAtivo"
-      >
-        {{ config.filtros.streamingAtivo ? 'Só nos meus streamings ✓' : 'Filtrar sugestões pelos meus streamings' }}
-      </button>
+    <!-- o filtro é preferência: chave liga/desliga (o mesmo chip da Início e do Descobrir) -->
+    <div v-if="ids.length" class="aj-info">
+      <span>Sugestões só nos meus streamings</span>
+      <Interruptor v-model="config.filtros.streamingAtivo" rotulo="Sugestões só nos meus streamings" />
     </div>
   </CartaoAjuste>
   <ModalStreamings :aberto="aberto" @fechar="aberto = false" />

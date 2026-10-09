@@ -23,7 +23,7 @@ const ligado = computed(() => ids.value.length > 0)
 
 function clicar() {
   if (!selecionados.value.length) {
-    router.push({ name: 'ajustes', query: { abrir: 'streamings' } })
+    router.push({ name: 'ajustes', query: { aba: 'conteudo', abrir: 'streamings' } })
     return
   }
   config.filtros.streamingAtivo = !config.filtros.streamingAtivo

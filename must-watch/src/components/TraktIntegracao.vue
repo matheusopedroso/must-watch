@@ -68,29 +68,20 @@ const logoFalhou = ref(false)
       <span v-else class="logo-trakt sem-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.4 6.4" /><path d="M3 12A9 9 0 0 1 18.4 5.6" /><path d="M18 2v4h-4" /><path d="M6 22v-4h4" /></svg></span>
     </template>
 
-    <template v-if="!trakt.conectado">
-      <div class="aj-acoes">
-        <button class="btn primary radius-md medium full-width" :disabled="trakt.carregando" @click="trakt.conectar">
-          {{ trakt.carregando ? 'Abrindo Trakt…' : 'Conectar ao Trakt' }}
-        </button>
-      </div>
-      <p class="aj-nota">Você autoriza o acesso no site do Trakt. Sua senha não passa pelo Must Watch.</p>
-    </template>
-
-    <template v-else>
-      <div class="aj-info">
-        <span>Última sincronização</span>
-        <strong>{{ formatarData(trakt.ultimaSincronizacao) }}</strong>
-      </div>
-      <div class="aj-acoes">
-        <button class="btn secondary radius-md medium full-width" :disabled="trakt.sincronizando" @click="sincronizar">
-          {{ trakt.sincronizando ? 'Sincronizando…' : 'Sincronizar agora' }}
-        </button>
-      </div>
-      <button class="aj-link aj-link-perigo aj-link-centro" :disabled="trakt.carregando" @click="desconectar">
-        Desconectar do Trakt
+    <template #acao>
+      <button v-if="!trakt.conectado" class="aj-botao" :disabled="trakt.carregando" @click="trakt.conectar">
+        {{ trakt.carregando ? 'Abrindo Trakt…' : 'Conectar' }}
+      </button>
+      <button v-else class="aj-botao" :disabled="trakt.sincronizando" @click="sincronizar">
+        {{ trakt.sincronizando ? 'Sincronizando…' : 'Sincronizar' }}
       </button>
     </template>
+
+    <p v-if="!trakt.conectado" class="aj-nota">Você autoriza o acesso no site do Trakt. Sua senha não passa pelo Must Watch.</p>
+    <div v-else class="aj-info">
+      <span>Última sincronização: <strong>{{ formatarData(trakt.ultimaSincronizacao) }}</strong></span>
+      <button class="aj-link aj-link-perigo" :disabled="trakt.carregando" @click="desconectar">Desconectar</button>
+    </div>
 
     <p v-if="trakt.erro" class="aj-erro">{{ trakt.erro }}</p>
   </CartaoAjuste>

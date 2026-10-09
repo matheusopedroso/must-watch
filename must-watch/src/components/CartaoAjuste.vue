@@ -1,8 +1,16 @@
 <script setup>
-// Cartão da tela de Ajustes: ícone, título com selo de status, descrição e corpo.
-// Slots: "icone" (svg ou img dentro do quadradinho) e o padrão (corpo).
-// Peças prontas para o corpo: .aj-acoes (botões), .aj-info, .aj-nota, .aj-erro,
-// .aj-link (ação discreta; + .aj-link-perigo, .aj-link-centro).
+/*
+ * Cartão da tela de Ajustes, no padrão do painel do admin: ícone, título com selo de status,
+ * descrição e, à direita, UMA ação compacta (slot "acao": botão pequeno, chave liga/desliga ou link).
+ * No celular a ação desce para baixo do texto. O slot padrão (corpo) é para o que vem depois:
+ * perfil, última sincronização, logos, avisos.
+ * Hierarquia dos botões na tela: dourado (btn primary small) só para a ação principal da página
+ * (entrar com Google); o resto com .aj-botao (contorno, como no admin); preferências com a chave
+ * liga/desliga (Interruptor); sair/desconectar como link (.aj-link).
+ * Peças prontas para o corpo: .aj-acoes, .aj-info, .aj-nota, .aj-erro, .aj-link (+ .aj-link-perigo).
+ */
+import { Comment, Fragment, Text, useSlots } from 'vue'
+
 defineProps({
   titulo: { type: String, required: true },
   descricao: { type: String, default: '' },
@@ -10,6 +18,18 @@ defineProps({
   ligado: { type: Boolean, default: false }, // selo verde
   iconeLivre: { type: Boolean, default: false }, // sem o fundo dourado (logo que já tem cor)
 })
+
+/* O corpo só aparece se o slot renderizar algo de verdade: um <template> com v-if falso ainda
+   "existe" ($slots.default), mas só devolve comentários — e o .corpo vazio somava a margem. */
+const slots = useSlots()
+function temConteudo(nos) {
+  return nos.some((no) => {
+    if (no.type === Comment) return false
+    if (no.type === Fragment) return Array.isArray(no.children) && temConteudo(no.children)
+    if (no.type === Text) return String(no.children).trim() !== ''
+    return true
+  })
+}
 </script>
 
 <template>
@@ -23,24 +43,28 @@ defineProps({
         </div>
         <p v-if="descricao" class="descricao">{{ descricao }}</p>
       </div>
+      <div v-if="$slots.acao" class="acao"><slot name="acao" /></div>
     </div>
 
-    <div v-if="$slots.default" class="corpo">
+    <div v-if="slots.default && temConteudo(slots.default())" class="corpo">
       <slot />
     </div>
   </section>
 </template>
 
 <style scoped>
+/* mesmo cartão do admin (.admin .cartao) */
 .aj-card {
+  display: flex;
+  flex-direction: column;
   padding: 16px;
   border: 1px solid rgba(244, 237, 224, 0.08);
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(244, 237, 224, 0.05), rgba(244, 237, 224, 0.02));
+  background: rgba(244, 237, 224, 0.035);
 }
 .topo {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
 }
 .icone {
@@ -49,8 +73,8 @@ defineProps({
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 8px;
-  background: rgba(232, 184, 75, 0.12);
+  border-radius: 12px;
+  background: rgba(232, 184, 75, 0.1);
   color: var(--gold);
 }
 .icone.livre {
@@ -70,53 +94,57 @@ defineProps({
   flex: 1;
   min-width: 0;
 }
-/* título e selo na mesma linha; a descrição ocupa a largura toda embaixo */
 .titulo-linha {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
   margin-bottom: 4px;
 }
 .titulo {
   margin: 0;
-  font-family: var(--display);
-  font-size: 16px;
-  line-height: 1.2;
+  font-family: var(--ui);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
 }
 .descricao {
   margin: 0;
   color: var(--muted);
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.5;
 }
-/* selo de status com bolinha */
+/* selo de status, discreto (como o status dos atalhos do admin) */
 .selo {
-  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px;
+  gap: 4px;
+  padding: 4px 8px;
   border-radius: 999px;
   background: rgba(244, 237, 224, 0.06);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
 }
-.selo::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.7;
-}
 .selo.ligado {
   background: rgba(111, 168, 160, 0.12);
   color: var(--teal);
+}
+.acao {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* celular: botão desce para baixo do texto, alinhado com ele; chave liga/desliga fica ao lado */
+@media (max-width: 560px) {
+  .topo { flex-wrap: wrap; }
+  .acao { flex-basis: 100%; padding-left: 56px; }
+  .topo:has(> .acao > .interruptor) { flex-wrap: nowrap; }
+  .acao:has(> .interruptor) { flex-basis: auto; padding-left: 0; }
 }
 .corpo {
   display: flex;
@@ -125,6 +153,31 @@ defineProps({
   margin-top: 16px;
 }
 
+/* botão secundário: o contorno do admin (.admin .btn-secundario), compacto */
+:slotted(.aj-botao) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 16px;
+  border: 1px solid rgba(244, 237, 224, 0.2);
+  border-radius: 999px;
+  background: none;
+  color: var(--cream);
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+:slotted(.aj-botao:hover),
+:slotted(.aj-botao:focus-visible) { border-color: rgba(232, 184, 75, 0.6); background: rgba(232, 184, 75, 0.06); }
+:slotted(.aj-botao:disabled) { opacity: 0.5; cursor: default; }
+
 /* ── peças do corpo (vêm pelo slot) ── */
 :slotted(.aj-acoes) {
   display: flex;
@@ -132,8 +185,7 @@ defineProps({
   gap: 8px;
 }
 :slotted(.aj-acoes .btn) {
-  flex: 1 1 180px;
-  text-align: center;
+  flex: 0 0 auto;
 }
 :slotted(.aj-acoes .btn:disabled) {
   opacity: 0.55;
@@ -192,7 +244,7 @@ defineProps({
   color: #f0a995;
 }
 :slotted(.aj-link-centro) {
-  align-self: center;
+  align-self: flex-start;
 }
 :slotted(.aj-link:disabled) {
   opacity: 0.5;

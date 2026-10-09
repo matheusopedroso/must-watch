@@ -46,13 +46,13 @@ const proposta = (s) => (s.tipo === 'estudio'
       <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
     </template>
 
-    <div v-if="!itens" class="aj-acoes">
-      <button class="btn secondary radius-md medium full-width" type="button" :disabled="carregando" @click="abrir">
-        {{ carregando ? 'Carregando…' : 'Ver minhas sugestões' }}
+    <template v-if="!itens" #acao>
+      <button class="aj-botao" type="button" :disabled="carregando" @click="abrir">
+        {{ carregando ? 'Carregando…' : 'Ver' }}
       </button>
-    </div>
-    <p v-else-if="!itens.length" class="vazio">Você ainda não enviou sugestões. Use o microfone no elenco de um título.</p>
-    <ul v-else class="lista">
+    </template>
+    <p v-if="itens && !itens.length" class="vazio">Você ainda não enviou sugestões. Use o microfone no elenco de um título.</p>
+    <ul v-else-if="itens" class="lista">
       <li v-for="s in itens" :key="s.id" class="item">
         <div class="info">
           <strong>{{ s.midia?.titulo }}</strong>

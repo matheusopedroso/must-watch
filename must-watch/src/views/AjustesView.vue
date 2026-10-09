@@ -1,4 +1,10 @@
 <script setup>
+/*
+ * Ajustes em abas por tipo — Conta (Google, Trakt) · Conteúdo (streamings, adulto, sugestões) ·
+ * App (instalar) · Admin (só admin). Os cartões ficam um embaixo do outro (CartaoAjuste.vue).
+ * A aba fica na URL (?aba=conteudo): voltar reabre a mesma e o chip de streamings leva direto
+ * para /ajustes?aba=conteudo&abrir=streamings.
+ */
 import { RouterLink } from 'vue-router'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import { computed } from 'vue'
@@ -8,9 +14,11 @@ import ContaGoogle from '@/components/ContaGoogle.vue'
 import InstalarApp from '@/components/InstalarApp.vue'
 import MinhasSugestoes from '@/components/MinhasSugestoes.vue'
 import MeusStreamingsAjuste from '@/components/MeusStreamingsAjuste.vue'
+import Interruptor from '@/components/Interruptor.vue'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
+import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 
 const config = useConfigStore()
 const conta = useContaStore()
@@ -18,6 +26,22 @@ const ui = useUiStore()
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 // quem tem acesso ao beta e não é admin acompanha as próprias sugestões
 const podeSugerir = computed(() => Boolean(conta.usuario?.acesso) && !ehAdmin.value && conta.usuario?.anonimo === false)
+
+const ABAS = computed(() => [
+  { id: 'conta', rotulo: 'Conta' },
+  { id: 'conteudo', rotulo: 'Conteúdo' },
+  { id: 'app', rotulo: 'App' },
+  ...(ehAdmin.value ? [{ id: 'admin', rotulo: 'Admin' }] : []),
+])
+const aba = useAbaNaUrl({ validas: ['conta', 'conteudo', 'app', 'admin'], padrao: 'conta' })
+// ?aba=admin sem ser admin cai na primeira aba
+const abaAtual = computed(() => (ABAS.value.some((a) => a.id === aba.value) ? aba.value : 'conta'))
+const SUBTITULOS = {
+  conta: 'login e sincronização',
+  conteudo: 'o que aparece para você',
+  app: 'instalação e créditos',
+  admin: 'ferramentas de administração',
+}
 
 // Ativar pede confirmação (modal padrão do app); desativar é direto
 async function solicitarConteudoAdulto() {
@@ -37,39 +61,57 @@ async function solicitarConteudoAdulto() {
 </script>
 
 <template>
-  <CabecalhoTela titulo="Ajustes" subtitulo="conta, sincronização e preferências" />
+  <CabecalhoTela titulo="Ajustes" :subtitulo="SUBTITULOS[abaAtual]" />
 
-  <div class="aj">
-    <section class="aj-grupo">
-      <h2 class="aj-grupo-titulo">Conta e sincronização</h2>
+  <nav v-indicador class="abas-pagina aj-abas" role="tablist" aria-label="Seções dos ajustes">
+    <button
+      v-for="a in ABAS"
+      :key="a.id"
+      type="button"
+      role="tab"
+      :class="{ ativa: abaAtual === a.id }"
+      :aria-selected="abaAtual === a.id"
+      @click="aba = a.id"
+    >
+      {{ a.rotulo }}
+    </button>
+  </nav>
+
+  <!-- um cartão embaixo do outro, cada um com a ação compacta à direita (CartaoAjuste.vue) -->
+  <div class="aj" role="tabpanel">
+    <template v-if="abaAtual === 'conta'">
       <ContaGoogle />
       <TraktIntegracao />
-    </section>
+    </template>
 
-    <section class="aj-grupo">
-      <h2 class="aj-grupo-titulo">Conteúdo</h2>
+    <template v-else-if="abaAtual === 'conteudo'">
       <MeusStreamingsAjuste />
       <CartaoAjuste
         titulo="Conteúdo adulto"
         :selo="config.mostrarConteudoAdulto ? 'Permitido' : 'Oculto'"
         :ligado="config.mostrarConteudoAdulto"
-        descricao="Permitir títulos marcados como conteúdo adulto na filmografia de atores. Eles ficam ocultos por padrão."
+        descricao="Títulos marcados como adultos na filmografia de atores. Ficam ocultos por padrão."
       >
         <template #icone>
           <svg viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.4 8.8 8 10 4.6-1.2 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
         </template>
-
-        <div class="aj-acoes">
-          <button class="btn secondary radius-md medium full-width" type="button" @click="solicitarConteudoAdulto">
-            {{ config.mostrarConteudoAdulto ? 'Ocultar conteúdo adulto' : 'Permitir conteúdo adulto' }}
-          </button>
-        </div>
+        <template #acao>
+          <Interruptor :model-value="config.mostrarConteudoAdulto" rotulo="Mostrar conteúdo adulto" @update:model-value="solicitarConteudoAdulto" />
+        </template>
       </CartaoAjuste>
       <MinhasSugestoes v-if="podeSugerir" />
-    </section>
+    </template>
 
-    <section v-if="ehAdmin" class="aj-grupo">
-      <h2 class="aj-grupo-titulo">Administração</h2>
+    <template v-else-if="abaAtual === 'app'">
+      <InstalarApp />
+      <p class="aj-rodape">
+        Dados de filmes e séries: TMDB · Dublagem: <a href="https://dublagem.fandom.com" target="_blank" rel="noopener">Dublagem Wiki</a>
+        (CC BY-SA, pode conter erros) · Histórico: Trakt
+        <br /><RouterLink :to="{ name: 'sobre' }">Sobre o Must Watch e créditos</RouterLink>
+      </p>
+    </template>
+
+    <template v-else-if="abaAtual === 'admin'">
       <CartaoAjuste
         titulo="Painel de administração"
         descricao="Importar dublagens, completar dubladores e convites do beta."
@@ -77,60 +119,37 @@ async function solicitarConteudoAdulto() {
         <template #icone>
           <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z"/></svg>
         </template>
-
-        <div class="aj-acoes">
-          <RouterLink class="btn secondary radius-md medium full-width" :to="{ name: 'admin' }">Abrir</RouterLink>
-        </div>
+        <template #acao>
+          <RouterLink class="aj-botao" :to="{ name: 'admin' }">Abrir</RouterLink>
+        </template>
       </CartaoAjuste>
-    </section>
-
-    <section class="aj-grupo">
-      <h2 class="aj-grupo-titulo">Aplicativo</h2>
-      <InstalarApp />
-    </section>
-
-    <p class="aj-rodape">
-      Dados de filmes e séries: TMDB · Dublagem: <a href="https://dublagem.fandom.com" target="_blank" rel="noopener">Dublagem Wiki</a>
-      (CC BY-SA, pode conter erros) · Histórico: Trakt
-      <br /><RouterLink :to="{ name: 'sobre' }">Sobre o Must Watch e créditos</RouterLink>
-    </p>
+    </template>
   </div>
 </template>
 
 
 
-<!--
-  Estilos compartilhados pelos cartões de Ajustes (Conta, Trakt, Instalar...).
-  Não são "scoped" para valerem dentro dos componentes filhos; o prefixo aj-
-  evita conflito com o resto do app.
--->
 <style scoped>
-/* layout da tela; o cartão em si fica no CartaoAjuste.vue */
+/* abas e cartões na mesma coluna */
+.aj-abas,
+.aj {
+  width: min(700px, calc(100% - 32px));
+}
+/* o .abas-pagina é preso abaixo da barra do título nas páginas de obra; aqui não há barra */
+.aj-abas {
+  position: relative;
+  top: auto;
+  margin: 0 auto 24px;
+}
 .aj {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  max-width: 640px;
+  gap: 8px;
   margin: 0 auto;
-  padding: 4px 16px 0;
 }
-.aj-grupo {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.aj-grupo-titulo {
-  margin: 0 4px 4px;
-  color: var(--muted);
-  font-family: var(--ui);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-/* créditos no fim da tela */
+/* créditos no fim da aba App */
 .aj-rodape {
-  margin: 0 0 24px;
+  margin: 16px 0 24px;
   padding: 0 8px;
   color: var(--muted);
   font-family: var(--ui);

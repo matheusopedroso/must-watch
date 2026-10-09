@@ -24,12 +24,12 @@ async function instalar() {
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M12 8v6" /><path d="m9.5 11.5 2.5 2.5 2.5-2.5" /></svg>
     </template>
 
-    <div class="aj-acoes">
-      <button v-if="instalacao.modo === 'prompt'" class="btn primary radius-md medium full-width" @click="instalar">Instalar Must Watch</button>
-      <button v-else class="btn secondary radius-md medium full-width" @click="mostrandoPassos = !mostrandoPassos">
-        {{ mostrandoPassos ? 'Esconder passo a passo' : 'Como instalar' }}
+    <template #acao>
+      <button v-if="instalacao.modo === 'prompt'" class="aj-botao" @click="instalar">Instalar</button>
+      <button v-else class="aj-botao" :aria-expanded="mostrandoPassos" @click="mostrandoPassos = !mostrandoPassos">
+        {{ mostrandoPassos ? 'Esconder' : 'Como instalar' }}
       </button>
-    </div>
+    </template>
     <ol v-if="mostrandoPassos && instalacao.modo !== 'prompt'" class="aj-passos">
       <template v-if="instalacao.modo === 'ios'">
         <li>Abra este site no <b>Safari</b>.</li>

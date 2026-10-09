@@ -47,14 +47,13 @@ onMounted(() => {
       </div>
     </template>
 
-    <template v-else>
-      <div class="aj-acoes">
-        <button class="btn primary radius-md medium full-width" :disabled="conta.carregando" @click="entrar">
-          {{ conta.carregando ? 'Abrindo Google…' : 'Continuar com Google' }}
-        </button>
-      </div>
-      <p class="aj-nota">Ao entrar, o que você já marcou neste aparelho vai junto para a conta.</p>
+    <!-- a ação principal da tela (única em dourado) -->
+    <template v-if="!conta.conectadoGoogle" #acao>
+      <button class="btn primary radius-md small" :disabled="conta.carregando" @click="entrar">
+        {{ conta.carregando ? 'Abrindo Google…' : 'Entrar com Google' }}
+      </button>
     </template>
+    <p v-if="!conta.conectadoGoogle" class="aj-nota">Ao entrar, o que você já marcou neste aparelho vai junto para a conta.</p>
 
     <p v-if="conta.erro" class="aj-erro">{{ conta.erro }}</p>
   </CartaoAjuste>
