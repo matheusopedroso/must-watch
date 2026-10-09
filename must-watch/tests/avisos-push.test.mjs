@@ -72,7 +72,7 @@ function bancoFalso({ inscritos, enviados = {}, aparelhos = {} }) {
     if (nome === 'usuarios') {
       return {
         doc: (uid) => ({
-          collection: () => ({ get: async () => ({ docs: (aparelhos[uid] || []).map((t) => ({ id: t, ref: { delete: async () => {} } })) }) }),
+          collection: () => ({ get: async () => ({ docs: (aparelhos[uid] || []).map((t) => ({ id: t, data: () => ({ aparelho: 'Android', criadoEm: 1 }), ref: { delete: async () => {} } })) }) }),
         }),
       }
     }
@@ -150,6 +150,73 @@ test('rotina: episódio antigo ou futuro não vira aviso', async () => {
     assert.equal((await executarAvisos(bancoFalso({ inscritos }).db, messaging, null, { chaveTmdb: 'x', agora: AGORA })).episodios, 0)
     globalThis.fetch = comData('2026-10-20') // ainda não saiu
     assert.equal((await executarAvisos(bancoFalso({ inscritos }).db, messaging, null, { chaveTmdb: 'x', agora: AGORA })).episodios, 0)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('rotina: "repetir" reenvia o episódio que já tinha sido avisado (botão de teste do admin)', async () => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => ({ ok: true, json: async () => serieTmdb(10, { season_number: 2, episode_number: 5, air_date: '2026-10-07' }) })
+  const messaging = { sendEachForMulticast: async ({ tokens }) => ({ successCount: tokens.length, responses: tokens.map(() => ({ success: true })) }) }
+  const inscritos = [doc('ana', { series: [{ id: 10 }], pausadas: [] })]
+  const jaFoi = { '10:s2e5': AGORA }
+  try {
+    // sem repetir: não manda de novo
+    const normal = await executarAvisos(bancoFalso({ inscritos, enviados: jaFoi }).db, messaging, null, { chaveTmdb: 'x', agora: AGORA })
+    assert.equal(normal.episodios, 0)
+    // com repetir: manda
+    const forcado = await executarAvisos(
+      bancoFalso({ inscritos, enviados: jaFoi, aparelhos: { ana: ['t1'] } }).db,
+      messaging, null, { chaveTmdb: 'x', agora: AGORA, enviarDeVerdade: true, repetir: true },
+    )
+    assert.equal(forcado.episodios, 1)
+    assert.equal(forcado.enviados, 1)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('relatório lista os aparelhos: quem recebeu, quem falhou e com qual erro', async () => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => ({ ok: true, json: async () => serieTmdb(10, { season_number: 1, episode_number: 3, air_date: '2026-10-08' }) })
+  const inscritos = [doc('ana', { series: [{ id: 10 }], pausadas: [] })]
+  // o primeiro aparelho recebe; o segundo o FCM recusa
+  const messaging = {
+    sendEachForMulticast: async ({ tokens }) => ({
+      successCount: 1,
+      responses: tokens.map((t, i) => (i === 0
+        ? { success: true }
+        : { success: false, error: { code: 'messaging/registration-token-not-registered' } })),
+    }),
+  }
+  try {
+    const r = await executarAvisos(
+      bancoFalso({ inscritos, aparelhos: { ana: ['tokenPC', 'tokenCelular'] } }).db,
+      messaging, null, { chaveTmdb: 'x', agora: AGORA, enviarDeVerdade: true },
+    )
+    assert.equal(r.dispositivos.length, 2)
+    assert.equal(r.dispositivos[0].ok, true)
+    assert.equal(r.dispositivos[1].ok, false)
+    assert.match(r.dispositivos[1].erro, /not-registered/)
+    assert.equal(r.removidos, 1, 'o token recusado é apagado')
+    assert.ok(r.dispositivos[0].token.endsWith('…'), 'o token aparece cortado no relatório')
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('relatório lista os aparelhos também no modo "só conferir" (ok = null, nada enviado)', async () => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => ({ ok: true, json: async () => serieTmdb(10, { season_number: 1, episode_number: 3, air_date: '2026-10-08' }) })
+  const messaging = { sendEachForMulticast: async () => { throw new Error('não devia enviar no modo conferir') } }
+  try {
+    const r = await executarAvisos(
+      bancoFalso({ inscritos: [doc('ana', { series: [{ id: 10 }], pausadas: [] })], aparelhos: { ana: ['tokenPC'] } }).db,
+      messaging, null, { chaveTmdb: 'x', agora: AGORA },
+    )
+    assert.equal(r.enviados, 0)
+    assert.deepEqual(r.dispositivos.map((d) => [d.aparelho, d.ok]), [['Android', null]])
   } finally {
     globalThis.fetch = originalFetch
   }

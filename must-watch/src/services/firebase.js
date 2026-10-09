@@ -18,10 +18,12 @@ export {
 } from './firebase/base.js'
 export {
   suportaAvisosPush,
+  motivoIndisponivel,
   permissaoAvisos,
   tokenDesteAparelho,
   ligarAvisosPush,
   desligarAvisosPush,
+  testarAvisoLocal,
   salvarInscricaoPush,
 } from './firebase/notificacoes.js'
 export {

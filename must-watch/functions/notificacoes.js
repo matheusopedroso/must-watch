@@ -105,15 +105,22 @@ function destinatarios(ep, interessados) {
     .map((i) => i.uid)
 }
 
-/* tokens dos aparelhos de uma pessoa */
-async function tokensDoUsuario(db, uid) {
+/* aparelhos ligados de uma pessoa: [{ token, aparelho, criadoEm }] */
+async function aparelhosDoUsuario(db, uid) {
   const snap = await db.collection('usuarios').doc(uid).collection('aparelhos').get()
-  return snap.docs.map((d) => d.id)
+  return snap.docs.map((d) => ({ token: d.id, ...(d.data() || {}) }))
 }
+const soOsTokens = (aparelhos) => aparelhos.map((a) => a.token)
+/* para o relatório do admin, sem expor o token inteiro */
+const resumirAparelho = (a) => ({
+  aparelho: a.aparelho || 'desconhecido',
+  criadoEm: a.criadoEm || null,
+  token: String(a.token || '').slice(0, 12) + '…',
+})
 
 /* envia e apaga os tokens que o FCM recusou (aparelho trocado, app desinstalado) */
 async function enviar(db, messaging, tokens, { titulo, corpo, link, imagem }, logger) {
-  if (!tokens.length) return { enviados: 0, removidos: 0 }
+  if (!tokens.length) return { enviados: 0, removidos: 0, porToken: [] }
   const resultado = await messaging.sendEachForMulticast({
     tokens,
     notification: { title: titulo, body: corpo, ...(imagem ? { imageUrl: imagem } : {}) },
@@ -124,6 +131,12 @@ async function enviar(db, messaging, tokens, { titulo, corpo, link, imagem }, lo
     },
   })
   const invalidos = []
+  // o resultado de cada token, para o relatório do admin dizer QUAL aparelho falhou e por quê
+  const porToken = resultado.responses.map((r, i) => ({
+    token: tokens[i],
+    ok: Boolean(r.success),
+    erro: r.error?.code || (r.success ? '' : 'falhou'),
+  }))
   resultado.responses.forEach((r, i) => {
     const codigo = r.error?.code || ''
     if (codigo.includes('registration-token-not-registered') || codigo.includes('invalid-argument')) invalidos.push(tokens[i])
@@ -133,7 +146,7 @@ async function enviar(db, messaging, tokens, { titulo, corpo, link, imagem }, lo
       .then((s) => Promise.all(s.docs.map((d) => d.ref.delete())))
       .catch((e) => logger?.warn?.(`Não deu para apagar o token recusado: ${e.message}`))
   }
-  return { enviados: resultado.successCount, removidos: invalidos.length }
+  return { enviados: resultado.successCount, removidos: invalidos.length, porToken }
 }
 
 /* chave de um episódio no registro do que já foi avisado */
@@ -142,8 +155,10 @@ const chaveEpisodio = (ep) => `${ep.serieId}:s${ep.temporada}e${ep.episodio}`
 /*
  * A rotina em si. Sem `enviar`, só calcula e devolve o relatório (para o botão do admin
  * conferir o que sairia antes de sair de verdade).
+ * `repetir` ignora o registro do que já foi avisado — só para o admin testar de novo o mesmo
+ * episódio; a rotina de todo dia nunca usa isso.
  */
-async function executarAvisos(db, messaging, logger, { chaveTmdb, agora = Date.now(), enviarDeVerdade = false } = {}) {
+async function executarAvisos(db, messaging, logger, { chaveTmdb, agora = Date.now(), enviarDeVerdade = false, repetir = false } = {}) {
   const inscritos = await db.collection('avisosPush').get()
   if (inscritos.empty) return { inscritos: 0, series: 0, episodios: 0, enviados: 0, removidos: 0, avisos: [] }
 
@@ -151,9 +166,10 @@ async function executarAvisos(db, messaging, logger, { chaveTmdb, agora = Date.n
   const ids = [...series.keys()].slice(0, MAX_SERIES_POR_RODADA)
 
   const refEnviados = db.collection('indices').doc(DOC_ENVIADOS)
-  const jaEnviados = (await refEnviados.get()).data()?.episodios || {}
+  const jaEnviados = repetir ? {} : ((await refEnviados.get()).data()?.episodios || {})
 
   const relatorio = []
+  const dispositivos = [] // aparelhos atingidos (ou não) nesta rodada, para o admin conferir
   let enviados = 0
   let removidos = 0
   const novosEnviados = {}
@@ -180,13 +196,24 @@ async function executarAvisos(db, messaging, logger, { chaveTmdb, agora = Date.n
       : `/episodio/${ep.serieId}/${ep.temporada}/${ep.episodio}`
     relatorio.push({ serie: ep.serie, titulo, corpo, pessoas: uids.length, link })
 
-    if (!enviarDeVerdade) continue
+    if (!enviarDeVerdade) {
+      // sem enviar, ainda assim mostra QUAIS aparelhos receberiam
+      for (const uid of uids) {
+        for (const a of await aparelhosDoUsuario(db, uid)) dispositivos.push({ ...resumirAparelho(a), ok: null, erro: '' })
+      }
+      continue
+    }
 
     for (const uid of uids) {
-      const tokens = await tokensDoUsuario(db, uid)
-      const r = await enviar(db, messaging, tokens, { titulo, corpo, link, imagem: ep.imagem ? `https://image.tmdb.org/t/p/w500${ep.imagem}` : null }, logger)
+      const aparelhos = await aparelhosDoUsuario(db, uid)
+      const r = await enviar(db, messaging, soOsTokens(aparelhos), { titulo, corpo, link, imagem: ep.imagem ? `https://image.tmdb.org/t/p/w500${ep.imagem}` : null }, logger)
       enviados += r.enviados
       removidos += r.removidos
+      // relatório por aparelho: mostra QUAL recebeu e qual falhou
+      for (const a of aparelhos) {
+        const resultado = (r.porToken || []).find((t) => t.token === a.token)
+        dispositivos.push({ ...resumirAparelho(a), ok: Boolean(resultado?.ok), erro: resultado?.erro || '' })
+      }
     }
     novosEnviados[chave] = agora
   }
@@ -200,7 +227,15 @@ async function executarAvisos(db, messaging, logger, { chaveTmdb, agora = Date.n
     await refEnviados.set({ episodios, atualizadoEm: agora }, { merge: true })
   }
 
-  return { inscritos: inscritos.size, series: ids.length, episodios: relatorio.length, enviados, removidos, avisos: relatorio }
+  return {
+    inscritos: inscritos.size,
+    series: ids.length,
+    episodios: relatorio.length,
+    enviados,
+    removidos,
+    avisos: relatorio,
+    dispositivos,
+  }
 }
 
 function registrar(exports, { db, REGION_OPTIONS }) {
@@ -232,6 +267,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       return await executarAvisos(db, getMessaging(), logger, {
         chaveTmdb: TMDB_KEY.value(),
         enviarDeVerdade: request.data?.enviar === true,
+        repetir: request.data?.repetir === true,
       })
     } catch (erro) {
       throw new HttpsError('unavailable', erro.message)
@@ -242,6 +278,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 module.exports = {
   executarAvisos,
   juntarInteressados,
+  aparelhosDoUsuario,
   ultimoEpisodio,
   montarMensagem,
   destinatarios,

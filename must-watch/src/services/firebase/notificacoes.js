@@ -17,14 +17,23 @@ const SW_URL = '/firebase-messaging-sw.js'
 const SW_ESCOPO = '/firebase-cloud-messaging-push-scope'
 
 /* o navegador tem o que é preciso? (iPhone só com o app na tela inicial, iOS 16.4+) */
-export function suportaAvisosPush() {
-  return typeof window !== 'undefined'
-    && 'Notification' in window
-    && 'serviceWorker' in navigator
-    && 'PushManager' in window
-    && firebaseConfigurado
-    && Boolean(CHAVE_VAPID)
+/*
+ * Por que NÃO dá para ligar neste navegador (ou null, se der).
+ * Devolve o motivo em vez de só "não dá": sem isso, "Indisponível" cobre cinco causas
+ * bem diferentes e ninguém descobre qual é sem abrir o console.
+ */
+export function motivoIndisponivel() {
+  if (typeof window === 'undefined') return 'sem-janela'
+  if (!('Notification' in window)) return 'sem-notificacao'
+  if (!('serviceWorker' in navigator)) return 'sem-service-worker'
+  if (!('PushManager' in window)) return 'sem-push'
+  if (!window.isSecureContext) return 'sem-https'
+  if (!firebaseConfigurado) return 'sem-firebase'
+  if (!CHAVE_VAPID) return 'sem-chave'
+  return null
 }
+
+export const suportaAvisosPush = () => motivoIndisponivel() === null
 
 /* o pedido de token conversa com o servidor do Google; sem rede ele ficaria pendurado
    para sempre e o botão congelaria em "Um instante…" */
@@ -110,6 +119,32 @@ export async function ligarAvisosPush() {
   } catch (erro) {
     console.error('[Must Watch] Falha ao ligar os avisos no celular:', erro)
     return { ok: false, motivo: erro?.message === 'demorou demais' ? 'sem-token' : 'erro' }
+  }
+}
+
+/*
+ * Mostra um aviso de mentira AQUI, sem passar pelo Firebase. Serve para separar os dois
+ * mundos quando "enviou mas não chegou":
+ *   apareceu  → service worker e permissão do sistema estão bem; o problema é a entrega do FCM
+ *   não apareceu → é o aparelho (no Android 13+, quase sempre a permissão do app no sistema)
+ * → { ok, motivo }
+ */
+export async function testarAvisoLocal() {
+  if (!('serviceWorker' in navigator) || !('Notification' in window)) return { ok: false, motivo: 'sem-suporte' }
+  if (Notification.permission !== 'granted') return { ok: false, motivo: 'sem-permissao' }
+  try {
+    const registro = await comLimite(registrarServiceWorker(), 10_000)
+    await registro.showNotification('Must Watch', {
+      body: 'Teste: se você está vendo isto, os avisos funcionam neste aparelho.',
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      tag: 'teste-must-watch',
+      data: { link: '/ajustes?aba=avisos' },
+    })
+    return { ok: true }
+  } catch (erro) {
+    console.error('[Must Watch] Falha no aviso de teste:', erro)
+    return { ok: false, motivo: 'erro' }
   }
 }
 

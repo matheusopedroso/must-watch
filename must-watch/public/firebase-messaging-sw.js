@@ -27,6 +27,9 @@ function lerAviso(evento) {
 
 self.addEventListener('push', (evento) => {
   const aviso = lerAviso(evento)
+  /* aparece no Console quando se escolhe "firebase-messaging-sw.js" na caixa de contexto.
+     Serve para separar "o push não chegou" de "chegou e o sistema não mostrou". */
+  console.info('[Must Watch] push recebido:', aviso.titulo, '|', aviso.corpo || '(sem corpo)')
   evento.waitUntil(self.registration.showNotification(aviso.titulo, {
     body: aviso.corpo,
     icon: ICONE,
@@ -54,5 +57,5 @@ self.addEventListener('notificationclick', (evento) => {
 })
 
 /* assume o controle assim que instala, sem esperar uma recarga */
-self.addEventListener('install', () => self.skipWaiting())
+self.addEventListener('install', () => { console.info('[Must Watch] service worker dos avisos instalado'); self.skipWaiting() })
 self.addEventListener('activate', (evento) => evento.waitUntil(self.clients.claim()))
