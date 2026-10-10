@@ -242,6 +242,26 @@ export const useHistoricoStore = defineStore('historico', () => {
     if (alterado) void persistirHistorico(alterado)
   }
 
+  /*
+   * Guarda as imagens de uma vez: o pôster (2:3, das grades) e o fundo (16:9, das faixas).
+   * Os dois juntos porque vêm da mesma consulta ao TMDB — guardar só um obrigava a consultar
+   * de novo depois, e o card acabava caindo no pôster num espaço que é de cena.
+   */
+  function completarImagens(chave, { poster = null, fundo = null } = {}) {
+    if (!chave || (!poster && !fundo)) return
+    let alterado = null
+    itens.value = itens.value.map((item) => {
+      if (item.chave !== chave) return item
+      const novo = { ...item }
+      if (poster && !item.poster) novo.poster = poster
+      if (fundo && !item.fundo) novo.fundo = fundo
+      if (novo.poster === item.poster && novo.fundo === item.fundo) return item
+      alterado = novo
+      return novo
+    })
+    if (alterado) void persistirHistorico(alterado)
+  }
+
   async function persistirEpisodio(chave, quando) {
     const uid = await uidParaGravar()
     if (!uid) { marcarPendente('episodios', chave); return }
@@ -601,6 +621,7 @@ export const useHistoricoStore = defineStore('historico', () => {
     alternarEpisodio,
     alternarTemporada,
     completarPoster,
+    completarImagens,
     inicializarFirebase,
     recarregarFirebase,
     resetarSessaoFirebase: () => {

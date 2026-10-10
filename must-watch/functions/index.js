@@ -19,6 +19,15 @@ const MUST_WATCH_ORIGIN = defineString('MUST_WATCH_ORIGIN', {
   default: 'https://mustwatch-app.web.app',
 })
 
+const {
+  VERSAO: VERSAO_TRAKT,
+  agruparHistorico,
+  agruparProgresso,
+  aplicarTerminados,
+  completarComWatched,
+  inicioDaBusca,
+} = require('./traktHistorico')
+
 const REGION_OPTIONS = { region: 'southamerica-east1' }
 const STATE_TTL_MS = 10 * 60 * 1000
 const TRAKT_API = 'https://api.trakt.tv'
@@ -284,38 +293,41 @@ async function traktFetchAutenticado(uid, path, options = {}) {
     return traktFetch(path, { ...options, token })
   }
 }
+/* a conversão de data e a chave do episódio moram em traktHistorico.js, junto do resto da
+   leitura do histórico */
+
+
 /*
-  Converte a data do Trakt em milissegundos. Sem data válida devolve 0.
-  (Antes devolvia a hora atual — e todo item sem data virava "assistido agora",
-  o que jogava as séries sempre para o topo.)
-*/
-function timestampMs(valor) {
-  if (!valor) return 0
-  const ms = Date.parse(valor)
-  return Number.isFinite(ms) ? ms : 0
-}
+ * Limites do /sync/* do Trakt: 250 itens por página é o teto que ele aceita. 60 páginas
+ * cobrem 15 mil reproduções — acima de qualquer conta real — e servem de freio para a
+ * busca nunca girar sem fim se a paginação vier estranha.
+ */
+const LIMITE_PAGINA = 250
+const MAX_PAGINAS = 60
 
-function chaveEpisodio(serieId, temporada, episodio) {
-  return `serie:${serieId}:s${temporada}e${episodio}`
-}
-
-
-// O helper acima não pode carregar o token por conta própria; esta função substitui
-// o fechamento para manter o código de sincronização simples e explícito.
-async function listarTodosComToken(uid, endpoint) {
+/*
+ * Percorre um endpoint do Trakt até o fim. Desde julho de 2026 o /sync/watched também é
+ * paginado (antes vinha tudo de uma vez), então a mesma função serve para os dois.
+ *
+ * Para quando: o cabeçalho de total de páginas disser que acabou; a página vier vazia; ou,
+ * sem o cabeçalho, vier uma página menor que o limite. O cabeçalho vem primeiro porque
+ * página fora do intervalo às vezes devolve dados repetidos em vez de lista vazia.
+ */
+async function listarPaginado(uid, endpoint) {
   const resultados = []
-  let pagina = 1
 
-  for (let tentativa = 0; tentativa < 50; tentativa += 1) {
+  for (let pagina = 1; pagina <= MAX_PAGINAS; pagina += 1) {
     const separador = endpoint.includes('?') ? '&' : '?'
-    const resposta = await traktFetchAutenticado(uid, `${endpoint}${separador}page=${pagina}&limit=100`)
+    const resposta = await traktFetchAutenticado(uid, `${endpoint}${separador}page=${pagina}&limit=${LIMITE_PAGINA}`)
     if (resposta.conectado === false) return { resultados, conectado: false }
 
-    const paginaItens = Array.isArray(resposta.data) ? resposta.data : []
-    resultados.push(...paginaItens)
-    const totalPaginas = Number(resposta.headers?.get('x-pagination-page-count') || 1)
-    if (pagina >= totalPaginas || paginaItens.length === 0) break
-    pagina += 1
+    const itens = Array.isArray(resposta.data) ? resposta.data : []
+    if (!itens.length) break
+    resultados.push(...itens)
+
+    const totalPaginas = Number(resposta.headers?.get('x-pagination-page-count') || 0)
+    if (totalPaginas) { if (pagina >= totalPaginas) break }
+    else if (itens.length < LIMITE_PAGINA) break
   }
 
   return { resultados, conectado: true }
@@ -333,194 +345,266 @@ async function atividadeTrakt(uid) {
   return `${d.movies?.watched_at || ''}|${d.episodes?.watched_at || ''}`
 }
 
+/*
+ * Os documentos que já existem. Na carga completa vale ler a coleção inteira; numa
+ * sincronização comum, em que mudam dois ou três itens, ler a coleção toda custaria uma
+ * leitura por documento à toa — então buscamos só os que vamos escrever.
+ */
+async function lerExistentes(colecao, ids, completo) {
+  if (completo) {
+    const snap = await colecao.get()
+    return new Map(snap.docs.map((doc) => [doc.id, doc.data()]))
+  }
+  const mapa = new Map()
+  for (let i = 0; i < ids.length; i += 300) {
+    const refs = ids.slice(i, i + 300).map((id) => colecao.doc(id))
+    if (!refs.length) continue
+    for (const doc of await db.getAll(...refs)) if (doc.exists) mapa.set(doc.id, doc.data())
+  }
+  return mapa
+}
+
+/*
+ * Traz o que foi assistido no Trakt para o histórico do app.
+ *
+ * A fonte é o /sync/history — o registro de reproduções, com a data exata de cada uma.
+ * É o que o site do Trakt mostra em History, e é a ordem que a pessoa reconhece como certa.
+ * O porquê de não ser mais o /sync/watched está em functions/traktHistorico.js.
+ */
 async function sincronizarHistorico(uid, { forcar = false } = {}) {
+  const vazio = { filmesImportados: 0, seriesImportadas: 0, episodiosImportados: 0 }
   const atividade = await atividadeTrakt(uid)
-  if (atividade === null) return { conectado: false, filmesImportados: 0, seriesImportadas: 0, episodiosImportados: 0 }
-  if (!forcar) {
-    const integracao = await obterIntegracao(uid)
-    if (integracao?.ultimaAtividade && integracao.ultimaAtividade === atividade) {
-      const ultimaSincronizacao = Date.now()
-      await integracaoRef(uid).set({ ultimaSincronizacao }, { merge: true })
-      return { conectado: true, semMudancas: true, ultimaSincronizacao, filmesImportados: 0, seriesImportadas: 0, episodiosImportados: 0, alteracoes: 0 }
+  if (atividade === null) return { conectado: false, ...vazio }
+
+  const integracao = await obterIntegracao(uid)
+  if (!forcar && integracao?.ultimaAtividade && integracao.ultimaAtividade === atividade) {
+    const ultimaSincronizacao = Date.now()
+    await integracaoRef(uid).set({ ultimaSincronizacao }, { merge: true })
+    return { conectado: true, semMudancas: true, ultimaSincronizacao, ...vazio, alteracoes: 0 }
+  }
+
+  /*
+   * Primeira vez (ou "forçar" no app): o histórico inteiro. Depois, só as reproduções
+   * posteriores à última que já conhecemos — normalmente uma página só.
+   */
+  const desde = forcar ? null : inicioDaBusca(integracao?.ultimaReproducao)
+  const caminho = desde ? `/sync/history?start_at=${encodeURIComponent(desde)}` : '/sync/history'
+  const historico = await listarPaginado(uid, caminho)
+  if (!historico.conectado) return { conectado: false, ...vazio }
+
+  const agrupado = agruparHistorico(historico.resultados)
+
+  /*
+   * Só na carga completa: quem importou a coleção de outro serviço pode ter título marcado
+   * como visto sem nenhuma reprodução registrada, e esses só existem no /sync/watched. Ele
+   * entra apenas para ACRESCENTAR o que faltou — a data dele nunca sobrescreve a do
+   * histórico (ver completarComWatched).
+   */
+  let semHistorico = 0
+  if (!desde) {
+    const filmesWatched = await listarPaginado(uid, '/sync/watched/movies')
+    const seriesWatched = await listarPaginado(uid, '/sync/watched/shows')
+    if (filmesWatched.conectado && seriesWatched.conectado) {
+      semHistorico = completarComWatched(agrupado, {
+        filmesWatched: filmesWatched.resultados,
+        seriesWatched: seriesWatched.resultados,
+      })
     }
   }
 
-  // Em sequência (e não em paralelo): se o token precisar ser renovado, só uma
-  // chamada faz o refresh. O refresh token do Trakt só pode ser usado uma vez.
-  const filmesResposta = await listarTodosComToken(uid, '/users/me/watched/movies')
-  const seriesResposta = await listarTodosComToken(uid, '/users/me/watched/shows')
-  if (!filmesResposta.conectado || !seriesResposta.conectado) {
-    return { conectado: false, filmesImportados: 0, seriesImportadas: 0, episodiosImportados: 0 }
-  }
-  const filmes = filmesResposta.resultados
-  const series = seriesResposta.resultados
+  /*
+   * O que está pela metade. Vem sempre inteiro (é uma lista curta, sem paginação), porque
+   * ele não é cumulativo: o que foi terminado SAI da resposta, e um envio incremental
+   * deixaria lixo para sempre no documento.
+   */
+  const playback = await traktFetchAutenticado(uid, '/sync/playback')
+  const doPlayback = playback.conectado === false ? null : agruparProgresso(playback.data)
+  const progresso = doPlayback?.emProgresso || null
+  // quem parou quase no fim entra no histórico como assistido, pelo mesmo caminho das reproduções
+  const terminadosNoMeio = doPlayback ? aplicarTerminados(agrupado, doPlayback.terminados) : 0
 
   const historicoRef = db.collection(`usuarios/${uid}/historico`)
   const episodiosRef = db.collection(`usuarios/${uid}/episodiosVistos`)
-  const [historicoSnap, episodiosSnap] = await Promise.all([
-    historicoRef.get(),
-    episodiosRef.get(),
+  const idDe = (chave) => encodeURIComponent(chave)
+  const idsHistorico = [
+    ...[...agrupado.filmes.keys()].map((id) => idDe(`filme:${id}`)),
+    ...[...agrupado.series.keys()].map((id) => idDe(`serie:${id}`)),
+  ]
+  const idsEpisodios = [...agrupado.episodios.keys()].map(idDe)
+  const [historicoExistente, episodiosExistentes] = await Promise.all([
+    lerExistentes(historicoRef, idsHistorico, !desde),
+    lerExistentes(episodiosRef, idsEpisodios, !desde),
   ])
 
-  const historicoExistente = new Map(historicoSnap.docs.map((doc) => [doc.id, doc.data()]))
-  const episodiosExistentes = new Map(episodiosSnap.docs.map((doc) => [doc.id, doc.data()]))
   const escritas = []
+  const agora = Date.now()
+  let filmesImportados = 0
+  let seriesImportadas = 0
+  let episodiosImportados = 0
 
   /*
-    Filmes: todo filme do Trakt recebe/atualiza `ultimaAssistidaEm` (a data real
-    da última vez que foi assistido). É ela que ordena o Continuar Assistindo.
-    Em filmes que já existem, só esse campo é atualizado — pôster, nota pessoal
-    etc. ficam como estão (o batch usa merge).
-  */
-  for (const linha of filmes) {
-    const tmdbId = Number(linha?.movie?.ids?.tmdb || 0)
-    if (!tmdbId) continue
-
-    const chave = `filme:${tmdbId}`
-    const docId = encodeURIComponent(chave)
-    const quando = timestampMs(linha?.last_watched_at)
+   * Um título do histórico. Devolve a gravação a fazer, ou null quando não há o que mudar.
+   * Lápide (tirado no app) só é desfeita se foi assistido DEPOIS de ter sido tirado.
+   */
+  function gravarTitulo({ chave, tipo, id, dados, quando }) {
+    const docId = idDe(chave)
     let existente = historicoExistente.get(docId)
-    // lápide (tirado no app): respeita, a não ser que tenha sido assistido de novo depois
     if (existente?.removido) {
-      if (!quando || quando <= Number(existente.atualizadoEm || 0)) continue
-      existente = null // recria o item completo
+      if (quando <= Number(existente.atualizadoEm || 0)) return false
+      existente = null // assistiu de novo depois de tirar: recria o item completo
     }
-
     if (existente) {
-      if (!quando || Number(existente.ultimaAssistidaEm || 0) === quando) continue
-      escritas.push({
-        ref: historicoRef.doc(docId),
-        data: { ultimaAssistidaEm: quando, atualizadoEm: Date.now() },
-      })
-      continue
+      if (Number(existente.ultimaAssistidaEm || 0) === quando) return false
+      escritas.push({ ref: historicoRef.doc(docId), data: { ultimaAssistidaEm: quando, atualizadoEm: agora } })
+      return false
     }
-
     escritas.push({
       ref: historicoRef.doc(docId),
       data: {
         chave,
-        tipo: 'filme',
-        id: tmdbId,
-        titulo: linha?.movie?.title || `Filme ${tmdbId}`,
-        ano: Number(linha?.movie?.year || 0) || null,
+        tipo,
+        id,
+        titulo: dados.titulo,
+        ano: dados.ano,
         poster: null,
         nota: null,
         genero: null,
-        imdb: linha?.movie?.ids?.imdb || null,
+        imdb: dados.imdb,
         visto: 'antes',
         quando: null,
         notaUsuario: null,
         origem: 'trakt',
-        ultimaAssistidaEm: quando || null,
-        adicionado: quando || Date.now(),
-        atualizadoEm: Date.now(),
+        // nunca Date.now() aqui: item sem data de verdade subia para o topo da lista
+        ultimaAssistidaEm: quando,
+        adicionado: quando,
+        atualizadoEm: agora,
       },
     })
+    return true
   }
 
-  let episodiosImportados = 0
-  let seriesImportadas = 0
-
-  for (const linha of series) {
-    const serieId = Number(linha?.show?.ids?.tmdb || 0)
-    if (!serieId) continue
-
-    const serieChave = `serie:${serieId}`
-    const serieDocId = encodeURIComponent(serieChave)
-    const temporadas = Array.isArray(linha?.seasons) ? linha.seasons : []
-    // Data mais recente da série: a do próprio item ou a do último episódio
-    let ultimoQuando = timestampMs(linha?.last_watched_at)
-
-    for (const temporada of temporadas) {
-      const seasonNumber = Number(temporada?.number || 0)
-      if (!seasonNumber) continue
-      const episodios = Array.isArray(temporada?.episodes) ? temporada.episodes : []
-
-      for (const episodio of episodios) {
-        const episodeNumber = Number(episodio?.number || 0)
-        if (!episodeNumber) continue
-        // Em /watched/shows o campo do episódio é `last_watched_at`
-        // (não existe `watched_at` nessa resposta).
-        const quando = timestampMs(episodio?.last_watched_at || episodio?.watched_at) || timestampMs(linha?.last_watched_at)
-        if (!quando) continue
-        ultimoQuando = Math.max(ultimoQuando, quando)
-
-        const chave = chaveEpisodio(serieId, seasonNumber, episodeNumber)
-        const docId = encodeURIComponent(chave)
-        const existente = episodiosExistentes.get(docId)
-        // desmarcado no app (lápide): só volta se foi assistido de novo depois
-        if (existente?.removido && quando <= Number(existente.atualizadoEm || 0)) continue
-        // Regrava sempre que a data for diferente: corrige as datas erradas
-        // antigas (que tinham a hora da sincronização e nunca eram trocadas).
-        if (existente && !existente.removido && Number(existente.quando || 0) === quando) continue
-
-        escritas.push({
-          ref: episodiosRef.doc(docId),
-          data: { chave, quando, atualizadoEm: Date.now() },
-        })
-        episodiosImportados += 1
-      }
+  for (const [tmdbId, filme] of agrupado.filmes) {
+    if (gravarTitulo({ chave: `filme:${tmdbId}`, tipo: 'filme', id: tmdbId, dados: filme, quando: filme.quando })) {
+      filmesImportados += 1
     }
+  }
 
-    if (!ultimoQuando) continue
-    let existente = historicoExistente.get(serieDocId)
-    if (existente?.removido) {
-      if (ultimoQuando <= Number(existente.atualizadoEm || 0)) continue
-      existente = null // assistiu de novo depois de tirar: recria completo
+  for (const [serieId, serie] of agrupado.series) {
+    if (gravarTitulo({ chave: `serie:${serieId}`, tipo: 'serie', id: serieId, dados: serie, quando: serie.quando })) {
+      seriesImportadas += 1
     }
+  }
 
-    if (existente) {
-      if (Number(existente.ultimaAssistidaEm || 0) === ultimoQuando) continue
-      escritas.push({
-        ref: historicoRef.doc(serieDocId),
-        data: { ultimaAssistidaEm: ultimoQuando, atualizadoEm: Date.now() },
-      })
-      continue
-    }
-
-    escritas.push({
-      ref: historicoRef.doc(serieDocId),
-      data: {
-        chave: serieChave,
-        tipo: 'serie',
-        id: serieId,
-        titulo: linha?.show?.title || `Série ${serieId}`,
-        ano: Number(linha?.show?.year || 0) || null,
-        poster: null,
-        nota: null,
-        genero: null,
-        imdb: linha?.show?.ids?.imdb || null,
-        visto: 'antes',
-        quando: null,
-        notaUsuario: null,
-        origem: 'trakt',
-        ultimaAssistidaEm: ultimoQuando,
-        adicionado: ultimoQuando,
-        atualizadoEm: Date.now(),
-      },
-    })
-    seriesImportadas += 1
+  for (const [chave, quando] of agrupado.episodios) {
+    const docId = idDe(chave)
+    const existente = episodiosExistentes.get(docId)
+    // desmarcado no app (lápide): só volta se foi assistido de novo depois
+    if (existente?.removido && quando <= Number(existente.atualizadoEm || 0)) continue
+    if (existente && !existente.removido && Number(existente.quando || 0) === quando) continue
+    escritas.push({ ref: episodiosRef.doc(docId), data: { chave, quando, atualizadoEm: agora } })
+    episodiosImportados += 1
   }
 
   // `sinc` (hora do servidor): os aparelhos buscam só o que mudou; `removido: false` desfaz lápide
   const { FieldValue } = require('firebase-admin/firestore')
   for (let i = 0; i < escritas.length; i += 400) {
     const batch = db.batch()
-    const parte = escritas.slice(i, i + 400)
-    for (const escrita of parte) batch.set(escrita.ref, { ...escrita.data, removido: false, sinc: FieldValue.serverTimestamp() }, { merge: true })
+    for (const escrita of escritas.slice(i, i + 400)) {
+      batch.set(escrita.ref, { ...escrita.data, removido: false, sinc: FieldValue.serverTimestamp() }, { merge: true })
+    }
     await batch.commit()
   }
 
+  // documento único (1 gravação), sobrescrito inteiro: ver agruparProgresso
+  if (progresso) {
+    await db.doc(`usuarios/${uid}/configuracoes/playback`).set({
+      itens: progresso,
+      atualizadoEm: Date.now(),
+    })
+  }
+
   const ultimaSincronizacao = Date.now()
-  await integracaoRef(uid).set({ ultimaSincronizacao, ultimaAtividade: atividade, atualizadoEm: ultimaSincronizacao }, { merge: true })
+  // a reprodução mais nova que já vimos: é o ponto de partida da próxima sincronização
+  const ultimaReproducao = Math.max(Number(integracao?.ultimaReproducao || 0), agrupado.maisRecente)
+  await integracaoRef(uid).set({
+    ultimaSincronizacao,
+    ultimaAtividade: atividade,
+    ultimaReproducao,
+    atualizadoEm: ultimaSincronizacao,
+  }, { merge: true })
 
   return {
     conectado: true,
     ultimaSincronizacao,
-    filmesImportados: filmes.length,
+    filmesImportados,
     seriesImportadas,
     episodiosImportados,
     alteracoes: escritas.length,
+    reproducoes: historico.resultados.length,
+    semHistorico,
+    emProgresso: progresso ? Object.keys(progresso).length : 0,
+    terminadosNoMeio,
+    versao: VERSAO_TRAKT, // ausente = a função no ar ainda é a antiga
+  }
+}
+
+/*
+ * Sonda do admin: mostra lado a lado o que o Trakt devolve e o que está gravado, para a
+ * conta de quem chamou. Não escreve nada.
+ *
+ * Existe porque "a ordem está errada" tem três causas possíveis — a função publicada é
+ * antiga, o Trakt mandou datas ruins, ou a gravação não bateu — e de fora elas são
+ * indistinguíveis. Aqui as três aparecem na mesma tela.
+ */
+async function diagnosticoTrakt(uid) {
+  const integracao = await obterIntegracao(uid)
+
+  const historico = await traktFetchAutenticado(uid, '/sync/history?page=1&limit=20')
+  if (historico.conectado === false) return { versao: VERSAO_TRAKT, conectado: false }
+  const playback = await traktFetchAutenticado(uid, '/sync/playback')
+
+  const entradas = Array.isArray(historico.data) ? historico.data : []
+  const nomeDe = (e) => (e.type === 'movie'
+    ? e?.movie?.title
+    : `${e?.show?.title} · T${e?.episode?.season}E${e?.episode?.number}`)
+  const chaveDe = (e) => (e.type === 'movie'
+    ? `filme:${e?.movie?.ids?.tmdb}`
+    : `serie:${e?.show?.ids?.tmdb}`)
+
+  // o que está gravado para esses mesmos títulos
+  const chaves = [...new Set(entradas.map(chaveDe))].slice(0, 20)
+  const colecao = db.collection(`usuarios/${uid}/historico`)
+  const docs = chaves.length ? await db.getAll(...chaves.map((c) => colecao.doc(encodeURIComponent(c)))) : []
+  const gravado = new Map(docs.filter((d) => d.exists).map((d) => [decodeURIComponent(d.id), d.data()]))
+
+  return {
+    versao: VERSAO_TRAKT,
+    conectado: true,
+    integracao: {
+      ultimaSincronizacao: integracao?.ultimaSincronizacao || null,
+      ultimaReproducao: integracao?.ultimaReproducao || null,
+      temMarcaDeAtividade: Boolean(integracao?.ultimaAtividade),
+    },
+    // na ordem exata em que o Trakt mandou (ele manda do mais novo para o mais antigo)
+    historico: entradas.map((e) => {
+      const chave = chaveDe(e)
+      const d = gravado.get(chave) || null
+      return {
+        tipo: e.type,
+        titulo: nomeDe(e),
+        chave,
+        traktEm: e.watched_at || null,
+        gravadoEm: d?.ultimaAssistidaEm ? new Date(d.ultimaAssistidaEm).toISOString() : null,
+        adicionadoEm: d?.adicionado ? new Date(d.adicionado).toISOString() : null,
+        origem: d?.origem || (d ? 'sem origem' : 'não está gravado'),
+      }
+    }),
+    playback: (Array.isArray(playback.data) ? playback.data : []).map((e) => ({
+      tipo: e.type,
+      titulo: nomeDe(e),
+      progresso: Math.round(Number(e.progress || 0)),
+      pausadoEm: e.paused_at || null,
+    })),
   }
 }
 
@@ -625,6 +709,17 @@ exports.traktSync = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS, timeoutS
     return await sincronizarHistorico(uid, { forcar: request.data?.forcar === true })
   } catch (error) {
     throw paraHttpsError(error, 'sincronizar o histórico do Trakt')
+  }
+})
+
+// admin: a sonda acima, só para a conta de quem chama. Não escreve nada.
+exports.traktDiagnostico = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS, timeoutSeconds: 120 }, async (request) => {
+  const uid = authRequired(request)
+  if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin pode ver o diagnóstico.')
+  try {
+    return await diagnosticoTrakt(uid)
+  } catch (error) {
+    throw paraHttpsError(error, 'ler o diagnóstico do Trakt')
   }
 })
 

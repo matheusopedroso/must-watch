@@ -5,9 +5,11 @@ import { useHistoricoStore } from '@/stores/historico'
 import { useContinuarStore } from '@/stores/continuar'
 import { useUiStore } from '@/stores/ui'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
+import { useProgressoStore } from '@/stores/progresso'
+import { useTraktStore } from '@/stores/trakt'
 import ModalAcoes from './ModalAcoes.vue'
 import CabecalhoSecao from './CabecalhoSecao.vue'
-import { episodiosDaTemporada, imagem, resumoSerie, temChave } from '@/services/tmdb'
+import { episodiosDaTemporada, imagem, resumoSerie, temChave, tmdb } from '@/services/tmdb'
 import { useTrilho } from '@/composables/useTrilho'
 
 const MAX_ITENS = 30
@@ -16,6 +18,8 @@ const historico = useHistoricoStore()
 const continuarStore = useContinuarStore()
 const ui = useUiStore()
 const acompanhamento = useAcompanhamentoStore()
+const progresso = useProgressoStore()
+const trakt = useTraktStore()
 
 const itens = ref([])
 const token = ref(0)
@@ -152,9 +156,74 @@ function dataFutura(iso) {
 }
 
 /*
- * Séries marcadas à mão (sem episódio registrado). Filmes não entram: um filme
- * marcado como visto já terminou, não há o que continuar.
+ * Consulta enxuta do filme, só para o card: pôster, fundo e duração. Não usa `detalhes()`
+ * porque aquele traz elenco, trailers, provedores e imagens — coisa de página de título.
  */
+async function resumoFilme(id) {
+  try {
+    const d = await tmdb(`movie/${id}`)
+    if (!d) return null
+    return {
+      titulo: d.title || d.original_title || '',
+      poster: d.poster_path || null,
+      fundo: d.backdrop_path || null,
+      duracao: Number(d.runtime || 0),
+      ano: String(d.release_date || '').slice(0, 4),
+    }
+  } catch {
+    return null
+  }
+}
+
+/*
+ * Os filmes da faixa.
+ *
+ * Eles entram junto com as séries, na mesma ordem cronológica: a faixa é "o que você andou
+ * vendo", e um filme assistido ontem importa mais que uma série parada há meses.
+ *
+ * Fica de fora o filme marcado à mão como "vi antes" (o botão "Já vi" dos carrosséis): ele
+ * não tem data real, só a de quando o botão foi clicado, e iria para o topo sem motivo. Os
+ * do Trakt também chegam como "antes", mas com a data da reprodução, então seguem.
+ *
+ * Custo: o TMDB é consultado só na primeira vez de cada filme — o pôster é guardado no
+ * histórico (completarPoster) e nas próximas aberturas vem de lá.
+ */
+async function resolverFilmes() {
+  const candidatos = (historico.itens || [])
+    .filter((item) => item?.tipo === 'filme' && !(item.visto === 'antes' && item.origem !== 'trakt'))
+    .map((item) => ({ item, quando: carimboItem(item) }))
+    .sort((a, b) => b.quando - a.quando)
+    .slice(0, MAX_ITENS) // só os mais recentes podem caber na faixa: não adianta resolver o resto
+
+  return Promise.all(candidatos.map(async ({ item, quando }) => {
+    /*
+     * O card desta faixa é deitado: o que serve nele é a CENA (backdrop, 16:9), não o pôster
+     * (2:3), que fica esticado e cortado. Por isso a condição é `!item.fundo` e não
+     * `!item.poster`: antes, bastava ter o pôster guardado para o TMDB nunca mais ser
+     * consultado, e o card caía no pôster para sempre a partir da segunda abertura.
+     */
+    const filme = item.fundo ? null : await resumoFilme(Number(item.id))
+    if (filme) historico.completarImagens(item.chave, { poster: filme.poster, fundo: filme.fundo })
+
+    return {
+      chave: item.chave,
+      id: Number(item.id),
+      tipo: 'filme',
+      titulo: item.titulo || filme?.titulo || 'Filme',
+      // cena primeiro; o pôster é só o último recurso de quem não tem cena no TMDB
+      imagem: item.fundo || filme?.fundo || item.poster || filme?.poster || null,
+      etiqueta: 'Filme',
+      detalhe: String(item.ano || filme?.ano || '') || 'Filme',
+      duracao: formatarDuracao(filme?.duracao),
+      quando,
+      temporada: null,
+      episodio: null,
+      poster: item.poster || filme?.poster || null,
+    }
+  }))
+}
+
+/* Séries marcadas à mão (sem nenhum episódio registrado) */
 function resolverSeriesManuais(gruposComEpisodios) {
   const chavesComEpisodios = new Set(gruposComEpisodios.keys())
   return (historico.itens || [])
@@ -167,7 +236,8 @@ function resolverSeriesManuais(gruposComEpisodios) {
       id: Number(item.id),
       tipo: item.tipo,
       titulo: item.titulo,
-      imagem: item.poster || item.fundo || null,
+      // cena antes do pôster, como nos outros cards da faixa (ver resolverFilmes)
+      imagem: item.fundo || item.poster || null,
       etiqueta: 'Série',
       detalhe: item.ano ? String(item.ano) : 'Série',
       duracao: '',
@@ -176,6 +246,87 @@ function resolverSeriesManuais(gruposComEpisodios) {
       episodio: null,
       poster: item.poster || null,
     }))
+}
+
+/*
+ * O que está pela metade (Trakt → store progresso).
+ *
+ * Duas coisas acontecem aqui:
+ *  1. Quem já está na fila ganha a porcentagem e, se foi pausado depois da última vez que
+ *     foi assistido, sobe na ordem — parar no meio ontem é mais recente que ter terminado
+ *     um episódio na semana passada.
+ *  2. Quem NÃO está na fila entra. É o caso que mais importa: o filme que você começou e
+ *     nunca terminou não aparece em lugar nenhum do histórico, porque histórico é o que
+ *     acabou. Sem isto, justamente o que se quer continuar ficava de fora.
+ */
+async function aplicarProgresso(fila) {
+  const mapa = progresso.itens || {}
+  const chaves = Object.keys(mapa)
+  if (!chaves.length) return fila
+
+  const porChave = new Map(fila.map((item) => [item.chave, item]))
+
+  /*
+   * Acima de 95% o servidor já marcou como assistido (ver QUASE_FIM em traktHistorico.js).
+   * Aqui ele sai da faixa — senão voltaria pela porta dos fundos, agora como "assistido
+   * recentemente", bem no topo.
+   * A exceção é ter sido visto DEPOIS: aí é outra sessão, e o título volta normalmente.
+   */
+  const terminado = (chave) => {
+    const p = mapa[chave]
+    if (!p?.terminado) return false
+    const item = porChave.get(chave)
+    return Number(item?.quando || 0) <= Number(p.pausadoEm || 0)
+  }
+
+  for (const [chave, p] of Object.entries(mapa)) {
+    const naFila = porChave.get(chave)
+    if (!naFila || p.terminado) continue
+    naFila.progresso = p.progresso
+    naFila.quando = Math.max(Number(naFila.quando || 0), Number(p.pausadoEm || 0))
+    /* o card aponta para o episódio PAUSADO, não para o seguinte: quem parou no meio do
+       T2E7 quer voltar para o T2E7. Normalmente os dois coincidem (episódio pausado ainda
+       não conta como visto), mas quando não coincidem é o pausado que vale. */
+    if (p.tipo === 'serie' && p.temporada && p.episodio) {
+      naFila.temporada = p.temporada
+      naFila.episodio = p.episodio
+      naFila.etiqueta = `T${p.temporada} · E${p.episodio}`
+    }
+  }
+
+  // os que não estavam na fila: precisam do TMDB para virar card (terminado não vira card)
+  const novos = await Promise.all(chaves
+    .filter((chave) => !porChave.has(chave) && !mapa[chave]?.terminado)
+    .map(async (chave) => {
+      const p = mapa[chave]
+      try {
+        if (p.tipo === 'filme') {
+          const filme = await resumoFilme(p.id)
+          if (!filme) return null
+          return {
+            chave, id: p.id, tipo: 'filme', titulo: filme.titulo,
+            imagem: filme.fundo || filme.poster, etiqueta: 'Filme',
+            detalhe: filme.ano || 'Filme', duracao: formatarDuracao(filme.duracao),
+            quando: Number(p.pausadoEm || 0), temporada: null, episodio: null,
+            poster: filme.poster, progresso: p.progresso,
+          }
+        }
+        const serie = await resumoSerie(p.id)
+        if (!serie) return null
+        return {
+          chave, id: p.id, tipo: 'serie', titulo: serie.name,
+          imagem: serie.backdrop_path || serie.poster_path,
+          etiqueta: `T${p.temporada} · E${p.episodio}`,
+          detalhe: 'Você parou no meio', duracao: '',
+          quando: Number(p.pausadoEm || 0), temporada: p.temporada, episodio: p.episodio,
+          poster: serie.poster_path, progresso: p.progresso,
+        }
+      } catch {
+        return null
+      }
+    }))
+
+  return [...fila.filter((item) => !terminado(item.chave)), ...novos.filter(Boolean)]
 }
 
 async function carregar() {
@@ -189,6 +340,9 @@ async function carregar() {
   carregando.value = true
 
   try {
+    // aparelho novo: o progresso ainda não veio para cá. Uma leitura, e só com o Trakt ligado.
+    if (trakt.conectado && !Object.keys(progresso.itens || {}).length) await progresso.carregar()
+
     const gruposComEpisodios = agruparEpisodios()
     const grupos = [...gruposComEpisodios.values()]
       .sort((a, b) => {
@@ -198,14 +352,19 @@ async function carregar() {
       })
 
     // Uma série com erro na API não derruba o carrossel inteiro
-    const series = await Promise.all(grupos.map((g) => resolverSerie(g).catch(() => null)))
+    const [series, filmes] = await Promise.all([
+      Promise.all(grupos.map((g) => resolverSerie(g).catch(() => null))),
+      resolverFilmes().catch(() => []),
+    ])
     const manuais = resolverSeriesManuais(gruposComEpisodios)
 
-    // Uma única fila global para as séries. O relógio de visualização
-    // vem do Trakt/Firebase (`ultimaAssistidaEm`) e não da ordem de chegada
-    // das requisições ao TMDB. Assim um filme pode aparecer entre duas séries
-    // exatamente conforme a ordem real do histórico.
-    const combinados = [...series.filter(Boolean), ...manuais]
+    // Uma fila só para séries e filmes. O relógio é a data real de visualização
+    // (`ultimaAssistidaEm` do Trakt ou `quando` do app), não a ordem de chegada das
+    // requisições ao TMDB — então um filme aparece entre duas séries exatamente onde o
+    // histórico diz que ele foi visto.
+    const comProgresso = await aplicarProgresso([...series.filter(Boolean), ...manuais, ...filmes])
+
+    const combinados = comProgresso
       .filter((item) => !continuarStore.estaOculto(item.chave, item.quando))
       .filter((item) => !acompanhamento.estaPausada(item.chave)) // pausada: só volta ao retomar
       .sort((a, b) => {
@@ -255,6 +414,9 @@ const opcoesMenu = computed(() => {
     item.tipo === 'serie' && item.temporada && !item.estreia && {
       id: 'visto', icone: '✓', rotulo: `Marcar ${item.etiqueta} como visto`, descricao: 'O card passa para o próximo episódio',
     },
+    item.tipo === 'filme' && {
+      id: 'assisti', icone: '✓', rotulo: 'Já assisti', descricao: 'Entra em Assistidos e sai desta faixa',
+    },
     { id: 'onde', icone: '▶', rotulo: 'Onde assistir', descricao: 'Abre a lista de streamings do TMDB', href: linkOndeAssistir(item) },
     item.tipo === 'serie' && {
       id: 'pausar', icone: 'pausar', rotulo: 'Pausar série', descricao: 'Sai daqui e de "Suas estreias" até você retomar (na página da série)',
@@ -265,8 +427,35 @@ const opcoesMenu = computed(() => {
 function escolherMenu(acao) {
   const item = itemMenu.value
   if (acao === 'visto') marcarVisto(item)
+  else if (acao === 'assisti') marcarFilmeAssistido(item)
   else if (acao === 'remover') remover(item)
   else if (acao === 'pausar') pausar(item)
+}
+
+/*
+ * "Já assisti" do card de filme. Faz duas coisas, e a segunda não é opcional:
+ *   1. entra no histórico como assistido hoje;
+ *   2. sai da faixa.
+ * Sem a segunda, o filme iria para o TOPO do Continuar assistindo — acabou de ganhar a data
+ * de hoje —, que é o oposto do que a pessoa quis dizer ao marcar como assistido.
+ * Vale principalmente para o filme que veio só do playback: ele nem está no histórico ainda.
+ */
+async function marcarFilmeAssistido(item) {
+  if (!(await ui.exigirLogin('visto', () => marcarFilmeAssistido(item)))) return
+  if (item.tipo !== 'filme') return
+
+  historico.marcar({
+    chave: item.chave,
+    tipo: 'filme',
+    id: item.id,
+    titulo: item.titulo,
+    ano: Number(item.detalhe) || null,
+    poster: item.poster,
+  }, 'hoje')
+  continuarStore.ocultar(item.chave) // depois de marcar: a ocultação precisa ser mais recente
+
+  ui.avisar(`“${item.titulo}” marcado como assistido ✓`)
+  itemMenu.value = null
 }
 
 /* marca o episódio do card como visto: o card passa para o episódio seguinte */
@@ -370,7 +559,18 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
           <!-- selo no padrão dos cards do app (CartaoNovidade): estreia do próximo episódio
                ou a duração; temporada/episódio já aparecem embaixo do card -->
           <span v-if="item.estreia" class="capa-selo estreia">Próximo: {{ item.estreia }}</span>
+          <span v-else-if="item.progresso" class="capa-selo progresso">{{ item.progresso }}%</span>
           <span v-else-if="item.duracao" class="capa-selo">{{ item.duracao }}</span>
+
+          <!-- quanto falta, na borda de baixo da capa (Trakt → /sync/playback) -->
+          <span
+            v-if="item.progresso"
+            class="barra-progresso"
+            role="img"
+            :aria-label="`${item.progresso}% assistido`"
+          >
+            <i :style="{ width: `${Math.min(100, item.progresso)}%` }"></i>
+          </span>
         </button>
         <button
           class="menu-pontos"
@@ -517,6 +717,23 @@ font-size: 12px;
 .capa-selo.estreia {
   background: var(--gold);
   color: #231803;
+}
+/* a porcentagem fica em dourado discreto: é informação, não chamada para ação */
+.capa-selo.progresso { color: var(--gold); }
+
+.barra-progresso {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  height: 4px;
+  background: rgba(10, 8, 5, 0.62);
+}
+.barra-progresso i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
 }
 
 .continuar-item {

@@ -9,6 +9,7 @@ import { RouterLink } from 'vue-router'
 import ModoTesteAdmin from '@/components/ModoTesteAdmin.vue'
 import PlutoAdmin from '@/components/PlutoAdmin.vue'
 import AvisosAdmin from '@/components/AvisosAdmin.vue'
+import TraktAdmin from '@/components/TraktAdmin.vue'
 
 const lerLocal = (chave) => {
   try { return JSON.parse(localStorage.getItem(chave) || 'null') } catch { return null }
@@ -94,6 +95,7 @@ const GRUPOS = [
       <h2 class="grupo-titulo">Integrações</h2>
       <PlutoAdmin />
       <AvisosAdmin />
+      <TraktAdmin />
     </section>
 
     <section class="grupo">

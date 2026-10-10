@@ -8,6 +8,7 @@ import {
   desconectarTrakt,
 } from '@/services/trakt'
 import { useHistoricoStore } from '@/stores/historico'
+import { useProgressoStore } from '@/stores/progresso'
 
 // Intervalo mínimo entre sincronizações automáticas (o botão "Sincronizar" ignora isso)
 const CACHE_MINIMO_MS = 5 * 60 * 1000
@@ -116,7 +117,10 @@ export const useTraktStore = defineStore('trakt', () => {
         const historico = useHistoricoStore()
         await historico.recarregarFirebase()
       }
-      return true
+      // o que ficou pela metade muda a cada sessão, mesmo sem nada novo terminado
+      if (!resultado?.semMudancas) await useProgressoStore().carregar()
+      // devolve o relatório (e não só `true`): é com ele que o cartão diz o que entrou
+      return resultado || true
     } catch (e) {
       if (eIndisponivel(e)) pausadoAte.value = Date.now() + PAUSA_APOS_FALHA_MS
       if (!silencioso) erro.value = e?.message || 'Não foi possível sincronizar com o Trakt.'
@@ -135,6 +139,7 @@ export const useTraktStore = defineStore('trakt', () => {
     try {
       await desconectarTrakt()
       cache.value = { conectado: false, ultimaSincronizacao: null }
+      useProgressoStore().limpar() // o progresso vinha do Trakt: sem ele, some
       return true
     } catch (e) {
       erro.value = e?.message || 'Não foi possível desconectar do Trakt.'

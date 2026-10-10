@@ -207,6 +207,23 @@ export async function carregarConfigFirebase(uid) {
   return snapshot.exists() ? snapshot.data() : null
 }
 
+/*
+ * O que ficou pela metade no Trakt, gravado pela função de sincronização em um documento
+ * só (ver agruparProgresso em functions/traktHistorico.js). UMA leitura, e só para quem
+ * tem o Trakt conectado — quem não tem nunca chega aqui.
+ * → { [chave]: { progresso, pausadoEm, tipo, id, temporada, episodio } }
+ */
+export async function carregarProgressoFirebase(uid) {
+  if (!firebaseConfigurado || !uid) return null
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+
+  const { doc, getDoc } = contexto.firestore
+  const snapshot = await getDoc(doc(contexto.db, 'usuarios', uid, 'configuracoes', 'playback'))
+  return snapshot.exists() ? (snapshot.data()?.itens || {}) : {}
+}
+
 export async function salvarConfigFirebase(uid, config) {
   if (!firebaseConfigurado || !uid || !config) return
 

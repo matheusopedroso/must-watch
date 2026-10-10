@@ -35,6 +35,7 @@ export {
   carregarListasFirebase,
   salvarListasFirebase,
   carregarConfigFirebase,
+  carregarProgressoFirebase,
   salvarConfigFirebase,
   salvarHistoricoFirebase,
   removerHistoricoFirebase,

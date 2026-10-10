@@ -20,9 +20,24 @@ function formatarData(valor) {
   })
 }
 
+/*
+ * O que entrou nesta sincronização, em uma linha. Sem isso o aviso é sempre o mesmo e não
+ * dá para saber se vieram 3 ou 3 mil reproduções — que é justamente o que se quer conferir
+ * depois de mexer na importação.
+ */
+function resumoDaSincronia(r) {
+  if (!r || r === true || r.semMudancas) return 'Trakt sincronizado ✓ nada novo'
+  const partes = []
+  if (r.filmesImportados) partes.push(`${r.filmesImportados} filme(s)`)
+  if (r.seriesImportadas) partes.push(`${r.seriesImportadas} série(s)`)
+  if (r.episodiosImportados) partes.push(`${r.episodiosImportados} episódio(s)`)
+  if (!partes.length) return 'Trakt sincronizado ✓ nada novo'
+  return `Trakt sincronizado ✓ ${partes.join(' · ')}`
+}
+
 async function sincronizar() {
-  const ok = await trakt.sincronizar({ forcar: true })
-  if (ok) ui.avisar('Trakt sincronizado ✓')
+  const resultado = await trakt.sincronizar({ forcar: true })
+  if (resultado) ui.avisar(resumoDaSincronia(resultado))
 }
 
 async function desconectar() {

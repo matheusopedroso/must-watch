@@ -476,7 +476,18 @@ export async function sairDaContaGoogle() {
  * Via fetch, sem carregar o SDK de Functions. Erros da função viram Error com a
  * mensagem dela (ex.: "Este código expirou.").
  */
-const FUNCTIONS_BASE_URL = 'https://southamerica-east1-filmtoday-1276.cloudfunctions.net'
+/*
+ * Em produção, as funções publicadas. No `npm run dev`, VITE_FUNCTIONS_URL aponta para outro
+ * lugar — o emulador local, por exemplo:
+ *   firebase emulators:start --only functions
+ *   VITE_FUNCTIONS_URL=http://127.0.0.1:5001/filmtoday-1276/southamerica-east1
+ *
+ * O `import.meta.env.DEV` não é detalhe: sem ele, esquecer a variável ligada na hora do
+ * `npm run deploy` publicava um site apontando para o 127.0.0.1 da sua máquina — quebrado
+ * para todo mundo, e sem nenhum aviso. No build a condição é falsa e some do pacote.
+ */
+const FUNCTIONS_BASE_URL = (import.meta.env.DEV && import.meta.env.VITE_FUNCTIONS_URL)
+  || 'https://southamerica-east1-filmtoday-1276.cloudfunctions.net'
 
 export async function chamarFuncaoFirebase(nome, dados = {}) {
   const usuario = await garantirUsuarioFirebase()
