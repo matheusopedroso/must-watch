@@ -78,6 +78,13 @@ function configuracao(app, router, { vueIntegration }) {
   const integracoes = [vueIntegration({ app, attachProps: true, tracingOptions: { trackComponents: false } })]
   return {
     dsn: DSN,
+    /*
+     * O evento vai para o NOSSO domínio e de lá para o Sentry (functions/tunelErros.js).
+     * Bloqueador de rastreador barra `*.ingest.sentry.io` por lista — sem o túnel, o usuário
+     * com bloqueador some do Sentry, e é dele que vêm os erros que ninguém relata.
+     * Em desenvolvimento não há função para atender, então vai direto.
+     */
+    ...(ambiente() === 'desenvolvimento' ? {} : { tunnel: '/erros' }),
     environment: ambiente(),
     release: __APP_RELEASE__, // igual ao que o build sobe de source map: a pilha vira legível
     integrations: integracoes,

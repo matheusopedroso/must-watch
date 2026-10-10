@@ -935,3 +935,4 @@ exports.notasOmdb = onCall({ ...REGION_OPTIONS, secrets: [OMDB_KEY] }, async (re
 require('./vinculos').registrar(exports, { db, REGION_OPTIONS })
 require('./pluto').registrar(exports, { db, REGION_OPTIONS })
 require('./notificacoes').registrar(exports, { db, REGION_OPTIONS })
+require('./tunelErros').registrar(exports, { REGION_OPTIONS })
