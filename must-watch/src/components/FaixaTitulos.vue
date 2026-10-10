@@ -6,6 +6,9 @@
  *   formato: 'poster' (2:3, 5 por vez) | 'cena' (16:9, 3 por vez)
  *   slot "icone": troca o ícone (ex.: foto do dublador); slot "acao": link no cabeçalho
  *   secaoInicio: id da seção (utils/secoesInicio.js) — mostra o "⋮" com ocultar/organizar
+ *   comMenu: mostra um "⋮" em CADA card e emite "menu" com o item (quem usa monta a folha
+ *            de ações com o ModalAcoes, como o Continuar assistindo). É opcional de
+ *            propósito: quatro faixas usam este componente, e só uma precisa disso.
  * Some sozinha com menos de `minimo` itens (fora o carregando).
  */
 import { nextTick, ref, watch } from 'vue'
@@ -23,8 +26,9 @@ const props = defineProps({
   minimo: { type: Number, default: 3 },
   rotulo: { type: String, default: '' },
   secaoInicio: { type: String, default: '' }, // id em utils/secoesInicio.js: mostra o "⋮" (ocultar/organizar)
+  comMenu: { type: Boolean, default: false }, // "⋮" em cada card (ver o comentário no topo)
 })
-const emit = defineEmits(['abrir'])
+const emit = defineEmits(['abrir', 'menu'])
 
 const trilhoRef = ref(null)
 const trilho = useTrilho(trilhoRef)
@@ -72,6 +76,14 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
           <span v-else class="faixa-sem-capa p-sx">{{ item.titulo }}</span>
           <span v-if="item.selo" class="faixa-selo" :class="item.seloClasse">{{ item.selo }}</span>
         </button>
+        <!-- fora do botão da capa, senão clicar no "⋮" abriria o título junto -->
+        <button
+          v-if="comMenu"
+          class="faixa-menu"
+          type="button"
+          :aria-label="`Opções de ${item.titulo}`"
+          @click.stop="emit('menu', item)"
+        >⋮</button>
         <strong class="faixa-titulo" :title="item.titulo">{{ item.titulo }}</strong>
         <small v-if="item.info" class="faixa-info" :title="item.info">{{ item.info }}</small>
       </article>
@@ -100,7 +112,26 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
 }
 @media (hover: hover) and (pointer: fine) { .faixa-trilho { cursor: grab; } }
 .faixa-trilho.arrastando { cursor: grabbing; scroll-snap-type: none; user-select: none; }
-.faixa-item { min-width: 0; scroll-snap-align: start; align-content: start; }
+.faixa-item { position: relative; min-width: 0; scroll-snap-align: start; align-content: start; }
+/* mesmo "⋮" do Continuar assistindo, para os cards da Início falarem a mesma língua */
+.faixa-menu {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+}
+.faixa-menu:hover { background: rgba(20, 16, 10, 0.45); }
 .faixa-capa {
   position: relative; display: block; width: 100%; padding: 0; border: 1px solid rgba(244, 237, 224, 0.1);
   background: var(--ink-2); cursor: pointer;

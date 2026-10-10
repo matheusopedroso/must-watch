@@ -63,3 +63,14 @@ font-size: 24px;
   .cabecalho-secao-titulo { font-size: 16px; }
   .cabecalho-secao-icone { width: 26px; height: 26px; flex-basis: 26px; }
 }
+
+/*
+ * No celular as setas não servem para nada: o trilho já rola com o dedo, e elas só ocupam o
+ * canto que o "⋮" usa. A regra vale por largura (mesma linha em que a barra do app vira
+ * móvel) e também por aparelho sem mouse — um tablet largo rola com o dedo igual.
+ * `display: none` tira do foco e do leitor de tela junto; esconder só visualmente deixaria
+ * dois botões inúteis no caminho de quem navega pelo teclado.
+ */
+@media (max-width: 760px), (hover: none) {
+  .cabecalho-secao-seta { display: none; }
+}

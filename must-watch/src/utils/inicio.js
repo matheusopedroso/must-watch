@@ -58,6 +58,9 @@ export function episodiosDaSemana(resumos = [], vistos = {}, agora = Date.now(),
   for (const s of resumos || []) {
     if (!s?.id) continue
     const item = (ep, novo) => ({
+      // de onde o card veio: aqui é série que a pessoa VÊ (não tem "acompanhar" para desligar;
+      // a saída é pausar a série). Em estreiasAcompanhadas é 'acompanhado'.
+      origem: 'semana',
       chave: `serie:${s.id}`,
       id: s.id,
       titulo: s.name,
@@ -148,7 +151,24 @@ export function estreiasAcompanhadas(acompanhados = [], dados = {}, agora = Date
   for (const a of acompanhados || []) {
     const d = dados[a.chave]
     if (!d) continue
-    const base = { chave: a.chave, id: a.id, tipo: a.tipo, titulo: a.titulo || d.name || d.titulo, temporada: null, episodio: null, nome: null }
+    /*
+     * `chaveSeguida` é a chave do ACOMPANHAR ("filme:1", "serie:1" ou "serie:1:t2") e não
+     * muda nunca. Ela existe porque o item de temporada é publicado com a chave da série
+     * (para não duplicar o título na faixa), e aí a chave do card não serve para desligar o
+     * acompanhar — desligaria a série inteira, ou pior, ligaria uma que não existia.
+     */
+    const base = {
+      origem: 'acompanhado',
+      chaveSeguida: a.chave,
+      chave: a.chave,
+      id: a.id,
+      tipo: a.tipo,
+      titulo: a.titulo || d.name || d.titulo,
+      poster: a.poster || null,
+      temporada: null,
+      episodio: null,
+      nome: null,
+    }
     if (a.tipo === 'filme') {
       if (jaVisto(a.chave)) continue
       const imagem = d.fundo || d.poster || a.poster || null

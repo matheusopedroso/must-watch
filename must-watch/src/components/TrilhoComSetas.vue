@@ -100,7 +100,9 @@ onBeforeUnmount(() => window.removeEventListener('resize', atualizar))
 .seta svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .seta.esquerda { left: -10px; }
 .seta.direita { right: -10px; }
-@media (hover: none) { .seta { display: none !important; } }
+/* mesma regra do cabeçalho das seções (_cabecalho-secao.scss): sem mouse OU em tela de
+   celular, as setas não servem — e a janela estreita no PC é como se testa o celular */
+@media (max-width: 760px), (hover: none) { .seta { display: none !important; } }
 @media (max-width: 899px) {
   .trilho { grid-auto-columns: var(--trilho-largura-media); }
 }
