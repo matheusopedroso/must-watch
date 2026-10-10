@@ -139,12 +139,18 @@ function temConteudo(nos) {
   align-items: center;
   gap: 8px;
 }
-/* celular: botão desce para baixo do texto, alinhado com ele; chave liga/desliga fica ao lado */
+/* celular: o botão desce para baixo do texto e ocupa a linha inteira, de borda a borda do
+   cartão. Antes ele era recuado em 56px para alinhar com o texto, o que deixava o botão
+   curto e desalinhado do resto do cartão.
+   É o mesmo efeito do `full-width` do design system; não dá para "aplicar a classe só no
+   celular" pelo CSS, então a regra vive aqui, dentro da media query.
+   A chave liga/desliga é a exceção: continua ao lado do texto, na mesma linha. */
 @media (max-width: 560px) {
   .topo { flex-wrap: wrap; }
-  .acao { flex-basis: 100%; padding-left: 56px; }
+  .acao { flex-basis: 100%; }
+  .acao :slotted(.btn) { width: 100%; }
   .topo:has(> .acao > .interruptor) { flex-wrap: nowrap; }
-  .acao:has(> .interruptor) { flex-basis: auto; padding-left: 0; }
+  .acao:has(> .interruptor) { flex-basis: auto; }
 }
 .corpo {
   display: flex;

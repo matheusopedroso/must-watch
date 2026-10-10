@@ -14,6 +14,7 @@ import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import BotaoVoltar from '@/components/BotaoVoltar.vue'
 import TraktIntegracao from '@/components/TraktIntegracao.vue'
 import ContaGoogle from '@/components/ContaGoogle.vue'
 import InstalarApp from '@/components/InstalarApp.vue'
@@ -115,10 +116,9 @@ async function solicitarConteudoAdulto() {
   <!-- ──────────────────────── uma seção ───────────────────────── -->
   <template v-else>
     <div class="pf pf-voltar-linha">
-      <RouterLink class="pf-voltar d-inline-flex align-center gap-sx radius-md" :to="{ name: 'ajustes' }">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
-        Perfil
-      </RouterLink>
+      <!-- quem chegou pelo link de uma notificação não tem o Perfil no histórico: o chip
+           abre o Perfil mesmo assim (ver BotaoVoltar) -->
+      <BotaoVoltar :para="{ name: 'ajustes' }" rotulo="Perfil" />
     </div>
 
     <CabecalhoTela :titulo="secao.titulo" :subtitulo="secao.subtitulo" />
@@ -183,28 +183,8 @@ async function solicitarConteudoAdulto() {
 }
 .pf-lista { margin-bottom: 24px; }
 
-/* voltar: fica acima do título da seção, alinhado com a coluna */
+/* voltar: fica acima do título da seção, alinhado com a coluna (BotaoVoltar.vue) */
 .pf-voltar-linha { margin-top: 24px; }
-.pf-voltar {
-  padding: 8px 16px 8px 8px;
-  border: 1px solid rgba(244, 237, 224, 0.1);
-  background: rgba(244, 237, 224, 0.04);
-  color: var(--muted);
-  font-family: var(--ui);
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
-}
-.pf-voltar:hover { border-color: rgba(232, 184, 75, 0.35); color: var(--gold); }
-.pf-voltar svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 /* o cabeçalho da seção não precisa do respiro de topo: o voltar já está acima */
 .pf-voltar-linha + :deep(.cabecalho) { padding-top: 8px; }
 

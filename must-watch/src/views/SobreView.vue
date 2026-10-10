@@ -5,7 +5,12 @@
  */
 import { RouterLink } from 'vue-router'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import BotaoVoltar from '@/components/BotaoVoltar.vue'
+import { useContaStore } from '@/stores/conta'
 import { WIKI_BASE, WIKI_LICENCA, WIKI_NOME } from '@/utils/fontes'
+
+// quem já está no beta não precisa de um convite para entrar nele
+const conta = useContaStore()
 
 /* vêm do vite.config.js (package.json + data do build): ajuda a saber qual build
    está rodando quando alguém relata um problema */
@@ -14,6 +19,11 @@ const build = __APP_BUILD__
 </script>
 
 <template>
+  <!-- a tela é pública e pode ser aberta por um link solto: sem histórico, o voltar cai na Início -->
+  <div class="sobre-voltar">
+    <BotaoVoltar />
+  </div>
+
   <CabecalhoTela titulo="Sobre" subtitulo="o Must Watch e o beta" />
 
   <article class="sobre">
@@ -36,7 +46,7 @@ const build = __APP_BUILD__
         <li><b>Entre com o Google</b> e use o seu <b>código de convite</b> do beta.</li>
         <li>Abra um título e vá até a aba <b>Elenco</b>.</li>
         <li>No cartão do ator, toque no <b>microfone com “+”</b> para sugerir o dublador ou o estúdio.</li>
-        <li>Cada sugestão é <b>revisada antes de aparecer</b>. Em <b>Ajustes → Minhas sugestões</b> você acompanha o que foi aceito.</li>
+        <li>Cada sugestão é <b>revisada antes de aparecer</b>. Em <b>Perfil → Conteúdo</b> você acompanha o que foi aceito.</li>
       </ol>
       <p class="dica">
         Se souber, diga a fonte na observação (créditos da obra, estúdio, o próprio dublador). Isso acelera a revisão.
@@ -72,9 +82,11 @@ const build = __APP_BUILD__
       </p>
     </section>
 
-    <div class="acoes">
-      <RouterLink class="btn primary radius-md medium" :to="{ name: 'entrar' }">Entrar no beta</RouterLink>
-      <RouterLink class="btn contorno smaller" to="/">Explorar o app</RouterLink>
+    <!-- os dois na mesma altura (medium): o contorno é pílula por definição, então
+         radius-md nele não faz nada — o que destoava era o tamanho -->
+    <div class="acoes d-flex flex-wrap justify-center gap-sx">
+      <RouterLink v-if="!conta.acesso" class="btn primary radius-md medium" :to="{ name: 'entrar' }">Entrar no beta</RouterLink>
+      <RouterLink class="btn contorno medium" to="/">Explorar o app</RouterLink>
     </div>
 
     <p class="versao">Must Watch {{ versao }} · build de {{ build }}</p>
@@ -96,5 +108,8 @@ a { color: var(--gold); }
 .fontes small { display: block; color: var(--muted); font-size: 12px; }
 .dica { margin-top: 16px; color: var(--muted); font-size: 12.5px; }
 .versao { margin: 0; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-align: center; }
-.acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.acoes { margin-top: 8px; }
+/* o voltar fica acima do título, na mesma coluna do conteúdo */
+.sobre-voltar { width: min(760px, calc(100% - 32px)); margin: 24px auto 0; }
+.sobre-voltar + :deep(.cabecalho) { padding-top: 8px; }
 </style>
