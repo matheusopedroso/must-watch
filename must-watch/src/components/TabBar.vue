@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useContaStore } from '@/stores/conta'
 import AvatarConta from '@/components/AvatarConta.vue'
 import MenuAvisos from '@/components/MenuAvisos.vue'
+import MenuPerfil from '@/components/perfil/MenuPerfil.vue'
 import { useAvisosStore } from '@/stores/avisos'
 
 const props = defineProps({
@@ -84,9 +85,8 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 
     <div class="lado d-flex align-center gap-sx">
       <MenuAvisos :oculto="props.navegacaoOculta" />
-      <RouterLink to="/ajustes" class="perfil d-grid grid-center radius-full" aria-label="Abrir ajustes e perfil">
-        <AvatarConta />
-      </RouterLink>
+      <!-- a foto continua sendo link para o Perfil; passar o mouse abre o menu (MenuPerfil) -->
+      <MenuPerfil :oculto="props.navegacaoOculta" />
     </div>
   </header>
 
@@ -217,16 +217,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 .perfil-movel { position: relative; }
 .perfil-movel .contador-avisos { top: 0; right: auto; left: 22px; }
 .perfil-movel.active .contador-avisos { display: none; } /* já está em Ajustes */
-.perfil {
-  justify-self: end;
-  width: 40px;
-  height: 40px;
-  color: var(--muted);
-  background: rgba(244, 237, 224, 0.05);
-  text-decoration: none;
-  border: 1px solid rgba(244, 237, 224, 0.12);
-}
-.perfil:hover { color: var(--gold); border-color: rgba(232, 184, 75, 0.45); }
+/* a foto do PC mora no MenuPerfil; aqui fica só a do celular */
 .perfil-movel-foto {
   display: grid; place-items: center; width: 22px; height: 22px; overflow: hidden; border-radius: 50%;
   background: rgba(244, 237, 224, 0.08);
@@ -324,11 +315,6 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   .links { display: none; }
 
   .marca { width: 96px; }
-
-  .perfil {
-    width: 36px;
-    height: 36px;
-  }
 
   .mobile-tabbar { display: flex; }
   .lado { display: none; }
