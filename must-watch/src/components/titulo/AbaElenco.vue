@@ -4,7 +4,8 @@
  * cobertura da dublagem e as ações de dublagem do admin. Os modais continuam na página:
  * aqui só se avisa o que abrir (emits).
  */
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
+import { watchDebounced } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { normalizarBusca } from '@/composables/useListaPesquisavel'
@@ -82,11 +83,20 @@ function escolherAcao(id) {
   emit(id)
 }
 
-// fotos do complemento local para os cartões exibidos
-watch(elencoAtual, (lista) => {
+/*
+ * Fotos do complemento local para os cartões exibidos — cada pessoa sem cópia no aparelho é
+ * um documento lido no Firestore (stores/pessoas.js).
+ *
+ * Com espera porque a BUSCA do elenco também passa por aqui: `elencoAtual` vira a lista de
+ * resultados a cada tecla, e ela varre as DUAS listas (principais e demais). Digitar "ma"
+ * disparava de uma vez a leitura de gente que a pessoa nunca rolou até ver. Esperar o fim da
+ * digitação resolve sem tirar nada da tela: a foto do complemento é uma reserva para quem não
+ * tem foto no TMDB, não o conteúdo do cartão.
+ */
+watchDebounced(elencoAtual, (lista) => {
   const ids = (lista || []).map((p) => p.id).filter(Boolean)
   if (ids.length) pessoasStore.carregarVarios(ids)
-}, { immediate: true })
+}, { immediate: true, debounce: 300, maxWait: 1200 })
 </script>
 
 <template>

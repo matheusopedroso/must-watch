@@ -8,17 +8,35 @@ import {
   salvarPessoaFirebase,
 } from '@/services/firebase'
 import { buscarPerfilDubladorWiki } from '@/services/dublagemWiki'
+import { cacheDiario } from '@/utils/cacheDiario'
+import { MAX_GUARDADOS, ordemDaLista, paraLista, paraMapa, usar } from '@/utils/complementosPessoas'
 
 const CAMPOS_WIKI = ['foto', 'biografia', 'nascimento', 'localNascimento', 'falecimento', 'situacao']
 
 /*
  * Complemento local de pessoas (dados que faltam no TMDB, ou pessoas sem TMDB).
- * Cache em memória durante a sessão; "null" também fica guardado para não
- * consultar de novo quem não tem complemento.
+ *
+ * Cada pessoa é um documento em `pessoas/`, e o Firestore cobra por documento lido. O cache
+ * era só de memória: toda recarga da página, abrir a aba Elenco de um título relia tudo.
+ * Agora a sessão continua em memória e o aparelho guarda uma cópia que vale o dia, como os
+ * índices do app (utils/cacheDiario.js). "null" também fica guardado — é a resposta mais
+ * comum e justamente a que não pode ser perguntada de novo.
+ *
+ * Quem edita um complemento vê a mudança na hora (a gravação atualiza as duas cópias); os
+ * outros aparelhos pegam no dia seguinte, que é a mesma política dos índices.
  */
+const copiaNoAparelho = cacheDiario('mustwatch:pessoas-complementos')
+
 export const usePessoasStore = defineStore('pessoas', () => {
-  const complementos = ref({}) // id -> { nome?, foto?, biografia?, ... } | null
+  const guardados = copiaNoAparelho.ler()
+  const complementos = ref(paraMapa(guardados)) // id -> { nome?, foto?, ... } | null
+  const ordem = ordemDaLista(guardados) // ids por uso, para o corte manter os mais recentes
   const emVoo = new Map()
+
+  /* grava a cópia do dia; chamado uma vez por lote, não por pessoa */
+  function guardarNoAparelho() {
+    copiaNoAparelho.guardar(paraLista(complementos.value, ordem, MAX_GUARDADOS))
+  }
 
   const chave = (id) => (id === null || id === undefined ? '' : String(id))
   const complementoDe = (id) => complementos.value[chave(id)] || null
@@ -40,6 +58,8 @@ export const usePessoasStore = defineStore('pessoas', () => {
     const promessa = carregarPessoaFirebase(k)
       .then((dados) => {
         complementos.value = { ...complementos.value, [k]: dados }
+        usar(ordem, k)
+        guardarNoAparelho()
         return dados
       })
       .catch((erro) => {
@@ -58,8 +78,12 @@ export const usePessoasStore = defineStore('pessoas', () => {
     try {
       const achados = await carregarPessoasFirebase(faltam)
       const novos = { ...complementos.value }
-      for (const k of faltam) novos[k] = achados[k] || null
+      for (const k of faltam) {
+        novos[k] = achados[k] || null
+        usar(ordem, k)
+      }
       complementos.value = novos
+      guardarNoAparelho()
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível carregar os complementos:', erro)
     }
@@ -78,6 +102,8 @@ export const usePessoasStore = defineStore('pessoas', () => {
           else if (valor === true) limpo[campo] = true // ex.: starTalent
         }
         complementos.value = { ...complementos.value, [k]: Object.keys(limpo).length ? limpo : null }
+        usar(ordem, k)
+        guardarNoAparelho() // quem editou vê na hora, sem esperar o dia virar
       }
       return ok
     } catch (erro) {
@@ -105,6 +131,8 @@ export const usePessoasStore = defineStore('pessoas', () => {
     const url = perfil.pagina?.url
     if (!campos.length) {
       complementos.value = { ...complementos.value, [k]: Object.keys(atual).length ? atual : null }
+      usar(ordem, k)
+      guardarNoAparelho()
       return { status: 'nada-novo', url }
     }
     if (!(await salvar(k, novo))) throw new Error('não foi possível salvar')
