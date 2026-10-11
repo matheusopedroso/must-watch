@@ -2,19 +2,23 @@
 /*
  * Escolher a capa de uma lista (Listas → abrir a lista → "Capa").
  *
- * As opções são os títulos QUE JÁ ESTÃO na lista — nenhuma leitura no Firestore para abrir
- * isto. Cada opção mostra o pôster SEM O NOME da obra, buscado só quando entra na tela e no
- * mesmo cache do carrossel da Início (OpcaoDeCapa.vue): o que se vê aqui é exatamente a capa
- * que vai ficar. A arte escolhida é gravada junto com a chave, então a tela de Listas desenha
- * as capas sem consultar nada (utils/capaLista.js).
+ * As opções são os títulos QUE JÁ ESTÃO na lista, com o pôster que já veio guardado com cada
+ * um: abrir este modal não custa consulta nenhuma, nem ao TMDB nem ao Firestore.
+ *
+ * A arte SEM O NOME da obra — a mesma que o carrossel da Início usa — é buscada só para o
+ * título ESCOLHIDO, uma consulta no clique, e gravada junto com a chave. Chegou a existir aqui
+ * uma versão que buscava a arte limpa de cada miniatura para a grade já mostrar a capa final;
+ * eram ~15 consultas por abertura do modal para enfeitar quadradinhos de 100 px, onde o que
+ * importa é reconhecer QUAL filme é — e o pôster normal faz isso igual. Uma consulta, no
+ * momento em que a escolha vira capa de verdade, entrega o mesmo resultado.
  *
  * "Automático" é a primeira opção, e não um botão de desfazer escondido no rodapé: voltar ao
  * mosaico é uma escolha tão comum quanto trocar de capa.
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import ModalBase from './ModalBase.vue'
 import CapaLista from './CapaLista.vue'
-import OpcaoDeCapa from './capa/OpcaoDeCapa.vue'
+import { imagem, posterSemTitulo } from '@/services/tmdb'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
 import { capaEhAutomatica, postersDoMosaico } from '@/utils/capaLista'
@@ -33,11 +37,24 @@ const escolhida = computed(() => (capaEhAutomatica(lista.value) ? null : lista.v
 const comPoster = computed(() => (lista.value?.itens || []).filter((i) => i.poster))
 const mosaico = computed(() => postersDoMosaico(lista.value?.itens).map((poster) => ({ poster })))
 
-/* `arte` é o pôster sem o nome, se o título tiver um — vem pronto da opção (OpcaoDeCapa.vue) */
-function escolher({ chave = null, arte = null } = {}) {
-  const nova = listas.definirCapaLista(props.listaId, chave, arte)
+/*
+ * Escolher: grava na hora (com o pôster normal) e só então busca a arte sem o nome, que entra
+ * depois. O modal não fica esperando a rede para fechar — e se a consulta falhar, ou o título
+ * não tiver arte limpa, a capa já está lá com o pôster normal.
+ */
+const salvando = ref(false)
+async function escolher(item = null) {
+  if (salvando.value) return
+  salvando.value = true
+  const chave = item?.chave || null
+  const nova = listas.definirCapaLista(props.listaId, chave)
   ui.avisar(nova ? 'Capa trocada ✓' : 'Capa automática ✓')
   emit('fechar')
+  salvando.value = false
+  if (!nova || !item) return
+  const limpa = await posterSemTitulo(item.tipo, item.id)
+  // só completa se a capa ainda for esta (a pessoa pode ter trocado enquanto a resposta vinha)
+  if (limpa) listas.completarArteDaCapaLista(props.listaId, chave, limpa)
 }
 </script>
 
@@ -46,7 +63,7 @@ function escolher({ chave = null, arte = null } = {}) {
     <h2 class="titulo">Capa da lista</h2>
     <p class="desc">
       Escolha um título para ocupar a capa inteira — quando o TMDB tem a arte sem o nome da
-      obra, é ela que aparece. Ou deixe no automático, que monta o mosaico com os primeiros
+      obra, a capa usa ela. Ou deixe no automático, que monta o mosaico com os primeiros
       pôsteres da lista.
     </p>
 
@@ -71,13 +88,21 @@ function escolher({ chave = null, arte = null } = {}) {
       </button>
 
       <div class="titulos d-grid gap-sx">
-        <OpcaoDeCapa
+        <button
           v-for="i in comPoster"
           :key="i.chave"
-          :item="i"
-          :ativa="escolhida === i.chave"
-          @escolher="escolher"
-        />
+          type="button"
+          class="opcao titulo-opcao radius-default"
+          :class="{ ativa: escolhida === i.chave }"
+          role="radio"
+          :aria-checked="escolhida === i.chave"
+          :aria-label="`Usar ${i.titulo} como capa`"
+          :title="i.titulo"
+          @click="escolher(i)"
+        >
+          <img :src="imagem(i.poster, 'm')" :alt="`Pôster de ${i.titulo}`" loading="lazy" />
+          <span class="nome">{{ i.titulo }}</span>
+        </button>
       </div>
     </div>
 
@@ -110,6 +135,24 @@ function escolher({ chave = null, arte = null } = {}) {
 
 .titulos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (min-width: 560px) { .titulos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.titulo-opcao { display: grid; gap: 4px; padding: 4px; min-width: 0; }
+.titulo-opcao img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 50% 35%; /* o mesmo corte da capa de verdade */
+  border-radius: 8px;
+  display: block;
+  background: var(--ink-2);
+}
+.nome {
+  font-size: 12px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .rodape { margin-top: 16px; }
 .conta { color: var(--muted); font-size: 12px; }
 </style>

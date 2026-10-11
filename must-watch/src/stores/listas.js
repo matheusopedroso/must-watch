@@ -14,7 +14,7 @@ import { aoFaltarEspaco } from '@/utils/armazenamento'
 import { useConfigStore } from './config'
 import { useContaStore } from './conta'
 import { atingiuLimite, limiteDe, nomeDoPlano } from '@/utils/planos'
-import { definirCapa } from '@/utils/capaLista'
+import { completarArteDaCapa, definirCapa } from '@/utils/capaLista'
 
 const novoId = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 
@@ -196,6 +196,16 @@ export const useListasStore = defineStore('listas', () => {
     return nova.capa || null
   }
 
+  /* a arte sem o nome chegou do TMDB depois da escolha (ver ModalCapaLista.vue) */
+  function completarArteDaCapaLista(id, chave, arte) {
+    const lista = listaPorId(id)
+    if (!lista) return
+    const nova = completarArteDaCapa(lista, chave, arte)
+    if (nova === lista) return
+    listas.value = listas.value.map((l) => (l.id === id ? nova : l))
+    enfileirarPersistencia()
+  }
+
   /* torna pública (link + Populares) ou volta a privada — devolve o novo estado */
   function alternarPublica(id) {
     const lista = listaPorId(id)
@@ -268,6 +278,7 @@ export const useListasStore = defineStore('listas', () => {
     criarLista,
     renomearLista,
     definirCapaLista,
+    completarArteDaCapaLista,
     alternarPublica,
     uidDono,
     excluirLista,

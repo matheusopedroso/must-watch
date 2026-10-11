@@ -4,6 +4,7 @@ import {
   POSTERS_DO_MOSAICO,
   capaEhAutomatica,
   capasPublicas,
+  completarArteDaCapa,
   definirCapa,
   itemDaCapa,
   posterDaCapa,
@@ -145,4 +146,36 @@ test('chave inválida não deixa a arte entrar sozinha', () => {
 test('cópia pública: quem recebe o link vê a mesma arte limpa', () => {
   const l = { ...lista([item(1), item(2), item(3)], 'filme:2'), capaArte: '/limpo2.jpg' }
   assert.deepEqual(capasPublicas(l), ['/limpo2.jpg', '/p1.jpg', '/p2.jpg', '/p3.jpg'])
+})
+
+/* ── a arte limpa chegando DEPOIS da escolha (uma consulta, no clique) ─ */
+
+test('completar: a arte limpa entra sem desfazer a capa', () => {
+  const l = lista([item(1), item(2)], 'filme:2')
+  const nova = completarArteDaCapa(l, 'filme:2', '/limpo2.jpg')
+  assert.equal(nova.capa, 'filme:2', 'não cai na regra de "a mesma chave volta ao automático"')
+  assert.equal(nova.capaArte, '/limpo2.jpg')
+  assert.equal(posterDaCapa(nova), '/limpo2.jpg')
+})
+
+test('completar: resposta atrasada não atropela uma capa já trocada', () => {
+  const l = lista([item(1), item(2)], 'filme:1') // trocou para o 1 enquanto a resposta vinha
+  assert.equal(completarArteDaCapa(l, 'filme:2', '/limpo2.jpg'), l, 'nada muda')
+})
+
+test('completar: sem arte, sem chave ou sem lista não mexe em nada', () => {
+  const l = lista([item(1)], 'filme:1')
+  assert.equal(completarArteDaCapa(l, 'filme:1', null), l)
+  assert.equal(completarArteDaCapa(l, null, '/limpo1.jpg'), l)
+  assert.equal(completarArteDaCapa(undefined, 'filme:1', '/limpo1.jpg'), undefined)
+})
+
+test('completar: a mesma arte de novo não gera gravação', () => {
+  const l = { ...lista([item(1)], 'filme:1'), capaArte: '/limpo1.jpg' }
+  assert.equal(completarArteDaCapa(l, 'filme:1', '/limpo1.jpg'), l)
+})
+
+test('completar: capa automática não ganha arte do nada', () => {
+  const l = lista([item(1)])
+  assert.equal(completarArteDaCapa(l, 'filme:1', '/limpo1.jpg'), l)
 })

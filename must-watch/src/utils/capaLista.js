@@ -53,6 +53,17 @@ export function definirCapa(lista, chave, arte = null) {
 }
 
 /*
+ * Completar a arte limpa DEPOIS de a capa já estar escolhida — é o que o modal faz quando a
+ * consulta ao TMDB volta. Não pode passar por `definirCapa`, que entende "a mesma chave de
+ * novo" como "voltar ao automático"; e só vale se a capa ainda for aquela, porque a pessoa
+ * pode ter trocado de ideia enquanto a resposta vinha.
+ */
+export function completarArteDaCapa(lista, chave, arte) {
+  if (!lista || !arte || !chave || lista.capa !== chave || lista.capaArte === arte) return lista
+  return { ...lista, capaArte: arte }
+}
+
+/*
  * As `capas` da cópia pública: a escolhida na frente, o mosaico atrás. Assim o cartão de quem
  * recebe o link mostra a capa certa mesmo nas telas que só sabem desenhar o mosaico.
  */
