@@ -20,6 +20,7 @@ import {
   DENSIDADES,
   FORMATOS_CARTAO,
   FORMATOS_SUGESTOES,
+  INTERVALO_SUGESTOES,
   MINIMO_DE_ABAS,
   abasEscolhidas,
   aberturaAplicada,
@@ -29,8 +30,10 @@ import {
   destaqueAplicado,
   mostraNoCartao,
   moverAbaBarra,
+  passaSozinho,
   sugestoesAplicadas,
 } from '@/utils/aparencia'
+import { useMenosMovimento } from '@/composables/usePassarSozinho'
 
 const config = useConfigStore()
 const plano = usePlano()
@@ -63,6 +66,12 @@ function alternarCampo(campo, ligado) {
 
 /* densidade da grade */
 const densidade = computed(() => densidadeAplicada(config.aparencia))
+
+/* passar sozinho: o interruptor continua valendo mesmo com o sistema pedindo menos movimento,
+   que é quem manda na hora de passar — a nota do cartão explica isso */
+const passar = computed(() => passaSozinho(config.aparencia))
+const menosMovimento = useMenosMovimento()
+const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] / 1000)
 </script>
 
 <template>
@@ -221,6 +230,32 @@ const densidade = computed(() => densidadeAplicada(config.aparencia))
         </span>
       </button>
     </div>
+  </CartaoAjuste>
+
+  <CartaoAjuste
+    titulo="Passar sozinho"
+    :selo="passar && !menosMovimento ? 'Ligado' : 'Desligado'"
+    :ligado="passar && !menosMovimento"
+    :descricao="`As sugestões trocam de título a cada ${segundosParaPassar} segundos, sem você tocar.`"
+  >
+    <template #icone>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+    </template>
+    <template #acao>
+      <Interruptor
+        :model-value="passar"
+        rotulo="Passar sozinho nas sugestões"
+        @update:model-value="definir('passarSozinho', $event)"
+      />
+    </template>
+    <p v-if="menosMovimento" class="aj-nota">
+      Seu aparelho está pedindo menos movimento (nas configurações de acessibilidade), e o app
+      respeita isso: as sugestões já estão paradas, mesmo com a chave ligada aqui.
+    </p>
+    <p v-else class="aj-nota">
+      Mesmo ligado, a troca para enquanto o mouse está em cima, enquanto você mexe com o dedo,
+      com a aba em segundo plano e quando a seção não está na tela.
+    </p>
   </CartaoAjuste>
 
   <CartaoAjuste

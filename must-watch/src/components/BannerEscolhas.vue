@@ -13,7 +13,7 @@
  * nenhum backdrop, o pôster aparece inteiro no meio, com uma cópia desfocada preenchendo os
  * lados — o banner nunca fica com buraco preto.
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { extrasDoCarrossel, imagem, imagemFundo, ondeAssistir, srcsetFundo } from '@/services/tmdb'
 import { CATALOGO_GENEROS, useConfigStore } from '@/stores/config'
 import { useHistoricoStore } from '@/stores/historico'
@@ -21,6 +21,8 @@ import { useUiStore } from '@/stores/ui'
 import { analisarProvedor, resumoOndeAssistir } from '@/utils/provedores'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
+import { usePassarSozinho } from '@/composables/usePassarSozinho'
+import { INTERVALO_SUGESTOES } from '@/utils/aparencia'
 
 const props = defineProps({
   midias: { type: Array, default: () => [] },
@@ -89,40 +91,16 @@ function aoTeclar(e) {
 }
 
 /*
- * Passa sozinho, com as mesmas pausas do carrossel: mouse em cima, foco do teclado, dedo
- * na tela, aba em segundo plano e quem prefere menos movimento.
+ * Passa sozinho, com o interruptor e as pausas do carrossel — a regra inteira está em
+ * composables/usePassarSozinho.js, uma só para os dois formatos. O `alvo` é o palco: assim o
+ * banner também para quando sai da tela, o que antes só o carrossel fazia.
  */
-const INTERVALO = 7000
-const pausas = ref(new Set())
-const pausar = (motivo) => { pausas.value = new Set([...pausas.value, motivo]) }
-const retomar = (motivo) => {
-  const novas = new Set(pausas.value)
-  novas.delete(motivo)
-  pausas.value = novas
-}
-const menosMovimento = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-let timer = null
-let toqueTimer = null
-function agendar() {
-  clearInterval(timer)
-  if (menosMovimento || n.value < 2 || props.carregando || pausas.value.size) return
-  timer = setInterval(proximo, INTERVALO)
-}
-watch([pausas, n, () => props.carregando], agendar)
-function aoTocar() {
-  pausar('toque')
-  clearTimeout(toqueTimer)
-  toqueTimer = setTimeout(() => retomar('toque'), 8000)
-}
-const aoTrocarAba = () => (document.hidden ? pausar('aba') : retomar('aba'))
-onMounted(() => {
-  agendar()
-  document.addEventListener('visibilitychange', aoTrocarAba)
-})
-onBeforeUnmount(() => {
-  clearInterval(timer)
-  clearTimeout(toqueTimer)
-  document.removeEventListener('visibilitychange', aoTrocarAba)
+const palco = ref(null)
+const { pausar, retomar, aoTocar } = usePassarSozinho(proximo, {
+  intervalo: INTERVALO_SUGESTOES.banner,
+  total: () => n.value,
+  carregando: () => props.carregando,
+  alvo: palco,
 })
 
 /*
@@ -179,6 +157,7 @@ defineExpose({
 
 <template>
   <div
+    ref="palco"
     class="banner-palco"
     @mouseenter="pausar('mouse')"
     @mouseleave="retomar('mouse')"

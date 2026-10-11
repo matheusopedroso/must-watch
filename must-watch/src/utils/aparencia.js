@@ -5,6 +5,7 @@
  *   cartaoMostra  o que aparece no cartão (nota, selo de série, ano, ações)
  *   densidade     quantos cartões por linha nas grades
  *   sugestoes 'cards' (o carrossel de pôsteres) ou 'banner' (uma cena larga por vez)
+ *   passarSozinho  as Sugestões trocam de título sozinhas (ligado por padrão)
  *   destaque a cor do app (--gold e tudo que deriva dela)
  *   abertura a tela que o app abre
  *   abas     quais abas aparecem na barra, e em que ordem
@@ -116,6 +117,30 @@ export function infoDoTitulo(midia, aparencia) {
 export const densidadeAplicada = (aparencia) =>
   DENSIDADES.find((d) => d.id === aparencia?.densidade) || DENSIDADES.find((d) => d.id === 'padrao')
 
+/*
+ * "Passar sozinho": as Sugestões trocam de título a cada poucos segundos. Ligado por padrão
+ * (é como o app sempre foi), e desligar é uma escolha de conforto — não entra em plano nenhum.
+ * Valor estranho ou ausente = ligado, como no resto da aparência.
+ */
+export const passaSozinho = (aparencia) =>
+  (typeof aparencia?.passarSozinho === 'boolean' ? aparencia.passarSozinho : true)
+
+/* de quanto em quanto tempo cada formato troca de título (o banner é mais lento: tem mais
+   para ler em cada troca). Um só lugar: os dois componentes e a nota do ajuste leem daqui. */
+export const INTERVALO_SUGESTOES = { cards: 6000, banner: 7000 }
+export const intervaloDasSugestoes = (aparencia, plano = null) =>
+  INTERVALO_SUGESTOES[sugestoesAplicadas(aparencia, plano)]
+
+/*
+ * A regra do relógio, pura para dar para testar sem navegador. Tudo tem de ser verdade:
+ * a chave ligada, o sistema sem pedir menos movimento, mais de um título, nada carregando e
+ * nenhum motivo de pausa ativo (mouse, foco, dedo, aba, fora da tela, arrasto).
+ * Quem cuida dos motivos e do timer é composables/usePassarSozinho.js.
+ */
+export function devePassarSozinho({ ligado, menosMovimento, total, carregando, pausas }) {
+  return Boolean(ligado) && !menosMovimento && total > 1 && !carregando && !pausas
+}
+
 export const FORMATOS_CARTAO = [
   { id: 'poster', nome: 'Pôster', descricao: 'A arte vertical do título (2:3).' },
   { id: 'cena', nome: 'Cena', descricao: 'Um quadro do filme ou da série (16:9). Sem cena, mostra o pôster.' },
@@ -136,6 +161,7 @@ export const APARENCIA_PADRAO = {
   cartaoMostra: { ...CARTAO_MOSTRA_PADRAO },
   densidade: 'padrao',
   sugestoes: 'cards',
+  passarSozinho: true,
   destaque: 'dourado',
   abertura: 'inicio',
   abas: ABAS_BARRA.map((a) => a.id),

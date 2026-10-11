@@ -15,6 +15,8 @@ import { analisarProvedor, resumoOndeAssistir } from '@/utils/provedores'
 import { useUiStore } from '@/stores/ui'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
+import { usePassarSozinho } from '@/composables/usePassarSozinho'
+import { INTERVALO_SUGESTOES } from '@/utils/aparencia'
 
 /* artes da semana no aparelho: { semana, itens: { chave: { poster, classificacao, exibido } } } (até 60)
    exibido = a imagem que o cartão mostrou: depois de aparecer, ela não troca mais na semana */
@@ -332,50 +334,23 @@ const proximo = () => irPara(posicao.value + 1)
 const irParaTitulo = (i) => irPara(inicioMeio.value + i) // bolinhas
 
 /*
- * Passa sozinho a cada INTERVALO. Pausa com o mouse em cima, com foco do teclado,
- * enquanto o dedo mexe (volta 8 s depois do último toque), fora da tela, com a aba
- * em segundo plano e para quem prefere menos movimento.
+ * Passa sozinho a cada INTERVALO — com o interruptor de Perfil → Aparência e todas as pausas
+ * (mouse, foco, dedo, aba, fora da tela, arrasto) em composables/usePassarSozinho.js.
  */
-const INTERVALO = 6000
 const carrosselEl = ref(null)
-const pausas = ref(new Set()) // motivos de pausa ativos: 'mouse', 'foco', 'toque', 'fora', 'aba'
-const pausar = (motivo) => { pausas.value = new Set([...pausas.value, motivo]) }
-const retomar = (motivo) => {
-  const novas = new Set(pausas.value)
-  novas.delete(motivo)
-  pausas.value = novas
-}
-let autoTimer = null
-let toqueTimer = null
-const menosMovimento = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-function agendarAuto() {
-  clearInterval(autoTimer)
-  if (menosMovimento || n.value < 2 || props.carregando || pausas.value.size) return
-  autoTimer = setInterval(proximo, INTERVALO)
-}
-watch([pausas, n, () => props.carregando], agendarAuto)
-function aoTocar() {
-  pausar('toque')
-  clearTimeout(toqueTimer)
-  toqueTimer = setTimeout(() => retomar('toque'), 8000)
-}
-const aoMudarAba = () => (document.hidden ? pausar('aba') : retomar('aba'))
-let observador = null
+const { pausar, retomar, aoTocar } = usePassarSozinho(proximo, {
+  intervalo: INTERVALO_SUGESTOES.cards,
+  total: () => n.value,
+  carregando: () => props.carregando,
+  alvo: carrosselEl,
+})
 
 onMounted(() => {
   window.addEventListener('resize', medir, { passive: true })
-  document.addEventListener('visibilitychange', aoMudarAba)
-  observador = new IntersectionObserver(([e]) => (e.isIntersecting ? retomar('fora') : pausar('fora')), { threshold: 0.4 })
-  if (carrosselEl.value) observador.observe(carrosselEl.value)
-  agendarAuto()
 })
 onBeforeUnmount(() => {
   window.removeEventListener('resize', medir)
-  document.removeEventListener('visibilitychange', aoMudarAba)
-  observador?.disconnect()
   clearTimeout(paradaTimer)
-  clearTimeout(toqueTimer)
-  clearInterval(autoTimer)
 })
 
 // o cabeçalho da seção (na Início) usa as setas daqui
