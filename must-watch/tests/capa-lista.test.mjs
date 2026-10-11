@@ -1,0 +1,97 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  POSTERS_DO_MOSAICO,
+  capaEhAutomatica,
+  capasPublicas,
+  definirCapa,
+  itemDaCapa,
+  posterDaCapa,
+  postersDoMosaico,
+} from '../src/utils/capaLista.js'
+
+const item = (n, poster = `/p${n}.jpg`) => ({ chave: `filme:${n}`, titulo: `Filme ${n}`, poster })
+const lista = (itens, capa = null) => ({ id: 'l1', nome: 'Maratona', capa, itens })
+
+test('sem escolha, a capa é o mosaico com os primeiros pôsteres', () => {
+  const l = lista([item(1), item(2), item(3), item(4), item(5)])
+  assert.equal(capaEhAutomatica(l), true)
+  assert.equal(posterDaCapa(l), null)
+  assert.deepEqual(postersDoMosaico(l.itens), ['/p1.jpg', '/p2.jpg', '/p3.jpg', '/p4.jpg'])
+  assert.equal(POSTERS_DO_MOSAICO, 4)
+})
+
+test('o mosaico pula item sem pôster em vez de deixar buraco', () => {
+  const itens = [item(1), { chave: 'filme:2', titulo: 'Sem arte', poster: null }, item(3)]
+  assert.deepEqual(postersDoMosaico(itens), ['/p1.jpg', '/p3.jpg'])
+  assert.deepEqual(postersDoMosaico(undefined), [])
+  assert.deepEqual(postersDoMosaico([]), [])
+})
+
+test('escolhida, a capa é o pôster daquele título', () => {
+  const l = lista([item(1), item(2)], 'filme:2')
+  assert.equal(capaEhAutomatica(l), false)
+  assert.equal(itemDaCapa(l).titulo, 'Filme 2')
+  assert.equal(posterDaCapa(l), '/p2.jpg')
+})
+
+test('capa guardada é a CHAVE: se o TMDB trocar a arte, a capa acompanha', () => {
+  const antes = lista([item(2, '/antigo.jpg')], 'filme:2')
+  const depois = lista([item(2, '/novo.jpg')], 'filme:2')
+  assert.equal(posterDaCapa(antes), '/antigo.jpg')
+  assert.equal(posterDaCapa(depois), '/novo.jpg')
+})
+
+test('título removido da lista: a capa volta ao mosaico sozinha, sem limpeza', () => {
+  const l = lista([item(1)], 'filme:9')
+  assert.equal(capaEhAutomatica(l), true)
+  assert.equal(posterDaCapa(l), null)
+})
+
+test('título que perdeu o pôster não vira capa vazia', () => {
+  const l = lista([{ chave: 'filme:1', titulo: 'Filme 1', poster: null }], 'filme:1')
+  assert.equal(posterDaCapa(l), null)
+})
+
+test('escolher: só entra chave de título que está na lista e tem pôster', () => {
+  const l = lista([item(1), item(2)])
+  assert.equal(definirCapa(l, 'filme:2').capa, 'filme:2')
+  assert.equal(definirCapa(l, 'filme:9').capa, null, 'título que não está na lista')
+  const semArte = lista([{ chave: 'filme:3', titulo: 'x', poster: null }])
+  assert.equal(definirCapa(semArte, 'filme:3').capa, null)
+})
+
+test('escolher a capa que já está escolhida volta ao automático', () => {
+  const l = lista([item(1), item(2)], 'filme:2')
+  assert.equal(definirCapa(l, 'filme:2').capa, null)
+  assert.equal(definirCapa(l, null).capa, null)
+})
+
+test('escolher não mexe no resto da lista, e sem mudança devolve o mesmo objeto', () => {
+  const l = lista([item(1), item(2)], 'filme:1')
+  const nova = definirCapa(l, 'filme:2')
+  assert.equal(nova.nome, 'Maratona')
+  assert.equal(nova.itens, l.itens, 'os títulos não são copiados à toa')
+  assert.notEqual(nova, l)
+  const automatica = lista([item(1)])
+  assert.equal(definirCapa(automatica, 'nao-existe'), automatica, 'já era automática: nada a gravar')
+  assert.equal(definirCapa(undefined, 'filme:1'), undefined, 'lista que não existe não quebra')
+})
+
+test('cópia pública: a capa escolhida vai na frente das capas, sem repetir', () => {
+  const l = lista([item(1), item(2), item(3), item(4), item(5)], 'filme:3')
+  assert.deepEqual(capasPublicas(l), ['/p3.jpg', '/p1.jpg', '/p2.jpg', '/p4.jpg'])
+  assert.equal(new Set(capasPublicas(l)).size, 4, 'nenhum pôster duas vezes')
+})
+
+test('cópia pública sem capa escolhida: o mosaico de sempre', () => {
+  const l = lista([item(1), item(2)])
+  assert.deepEqual(capasPublicas(l), ['/p1.jpg', '/p2.jpg'])
+})
+
+test('cópia pública: a capa pode estar fora dos itens enviados (lista grande, corte em 300)', () => {
+  const l = lista([item(500)], 'filme:500')
+  // `itens` é a fatia compacta que vai para o banco; a capa ainda tem de aparecer
+  assert.deepEqual(capasPublicas(l, [item(1), item(2), item(3), item(4)]),
+    ['/p500.jpg', '/p1.jpg', '/p2.jpg', '/p3.jpg'])
+})

@@ -3,10 +3,12 @@
  *
  * A lista continua em usuarios/{uid}/listas (privada). Quando o dono a torna pública, uma cópia
  * enxuta vai para listasPublicas/{uid}_{listaId} — é o que o link, a aba Populares e a aba Salvas leem:
- *   { uid, listaId, nome, dono: { nome, foto }, itens: [compactos], total, capas: [4 pôsteres],
+ *   { uid, listaId, nome, dono: { nome, foto }, itens: [compactos], total, capa, capas: [4 pôsteres],
  *     atualizadoEm, salvos }
  * `salvos` (quantas pessoas salvaram) só nasce na criação (0) e depois só muda de 1 em 1 (regras).
  */
+import { capasPublicas, posterDaCapa } from './capaLista.js'
+
 export const MAX_ITENS_PUBLICOS = 300
 
 export const idPublico = (uid, listaId) => `${uid}_${listaId}`
@@ -38,7 +40,10 @@ export function copiaPublica(lista, uid, dono = {}, agora = Date.now()) {
     },
     itens,
     total: (lista.itens || []).length,
-    capas: itens.filter((e) => e.poster).slice(0, 4).map((e) => e.poster),
+    // a capa escolhida pelo dono viaja como CAMINHO do pôster (quem lê não tem as chaves dela)
+    // e também entra na frente das `capas`, para as telas que só desenham o mosaico
+    capa: posterDaCapa(lista),
+    capas: capasPublicas(lista, itens),
     atualizadoEm: agora,
   }
 }
@@ -73,6 +78,7 @@ export function resumoParaSalvas(pub, agora = Date.now()) {
   return {
     nome: pub.nome,
     dono: pub.dono || null,
+    capa: pub.capa || null,
     capas: (pub.capas || []).slice(0, 4),
     total: Number(pub.total) || 0,
     salvoEm: agora,

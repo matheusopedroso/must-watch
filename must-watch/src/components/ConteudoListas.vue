@@ -6,14 +6,21 @@ import CapaLista from '@/components/CapaLista.vue'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
 import { plural } from '@/utils/midia'
+import { posterDaCapa } from '@/utils/capaLista'
 
 const listas = useListasStore()
 const ui = useUiStore()
 
 /* "Quero ver" sempre primeiro, depois as listas criadas (mais novas antes) */
 const cartoes = computed(() => [
-  { id: 'quero-ver', nome: 'Quero ver', itens: listas.queroVer, queroVer: true },
-  ...listas.listas.map((l) => ({ id: l.id, nome: l.nome, itens: l.itens, publica: Boolean(l.publica) })),
+  { id: 'quero-ver', nome: 'Quero ver', itens: listas.queroVer, queroVer: true, capa: null },
+  ...listas.listas.map((l) => ({
+    id: l.id,
+    nome: l.nome,
+    itens: l.itens,
+    publica: Boolean(l.publica),
+    capa: posterDaCapa(l), // a capa escolhida (utils/capaLista.js); null = mosaico
+  })),
 ])
 </script>
 
@@ -27,7 +34,7 @@ const cartoes = computed(() => [
 
   <div class="grade">
     <RouterLink v-for="c in cartoes" :key="c.id" :to="`/listas/${c.id}`" class="cartao">
-      <CapaLista :itens="c.itens" :quero-ver="c.queroVer" />
+      <CapaLista :itens="c.itens" :capa="c.capa" :quero-ver="c.queroVer" />
       <h3>
         {{ c.nome }}
         <span v-if="c.queroVer" class="pino">❤</span>

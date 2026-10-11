@@ -105,6 +105,8 @@ export async function carregarListasFirebase(uid) {
         nome: String(dados.nome || ''),
         criada: Number(dados.criada || Date.now()),
         publica: Boolean(dados.publica),
+        // o outro lado do filtro de salvarListasFirebase: o que não for lido aqui também se perde
+        ...(dados.capa ? { capa: String(dados.capa) } : {}),
         itens: Array.isArray(dados.itens) ? dados.itens : [],
       })
     }
@@ -148,6 +150,12 @@ export async function salvarListasFirebase(uid, queroVer, listas, identidade = n
     itens: Array.isArray(queroVer) ? queroVer : [],
   })
 
+  /*
+   * ATENÇÃO: este objeto é um FILTRO, não uma cópia. Campo novo da lista que não estiver aqui
+   * funciona no aparelho e desaparece ao abrir em outro — a gravação regrava o documento
+   * inteiro, sem merge. `capa` entra só quando existe, para que tirar a capa apague o campo e
+   * para que as listas sem capa não contem como alteradas (gravação à toa).
+   */
   for (const lista of Array.isArray(listas) ? listas : []) {
     if (!lista?.id) continue
     desejados.set(idDocumento(lista.id), {
@@ -156,6 +164,7 @@ export async function salvarListasFirebase(uid, queroVer, listas, identidade = n
       nome: String(lista.nome || ''),
       criada: Number(lista.criada || Date.now()),
       publica: Boolean(lista.publica),
+      ...(lista.capa ? { capa: String(lista.capa) } : {}),
       itens: Array.isArray(lista.itens) ? lista.itens : [],
     })
   }

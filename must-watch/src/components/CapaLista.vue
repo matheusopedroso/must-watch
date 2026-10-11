@@ -1,26 +1,30 @@
 <script setup>
-/* Capa de uma lista: mosaico com até 4 pôsteres, ou um ícone quando está vazia */
+/*
+ * Capa de uma lista: o pôster escolhido ocupando tudo, ou o mosaico com até 4 pôsteres, ou um
+ * ícone quando está vazia. Quem escolhe é a pessoa, em Listas → abrir a lista → "Capa"
+ * (utils/capaLista.js). O `capa` que chega aqui é o CAMINHO do pôster, já resolvido por quem
+ * chama — a lista local resolve pela chave, a lista pública recebe pronto do banco.
+ */
 import { computed } from 'vue'
 import { imagem } from '@/services/tmdb'
+import { postersDoMosaico } from '@/utils/capaLista'
 
 const props = defineProps({
   itens: { type: Array, default: () => [] },
+  capa: { type: String, default: null }, // caminho do pôster escolhido (null = mosaico)
   queroVer: { type: Boolean, default: false },
 })
-const posters = computed(() =>
-  props.itens
-    .filter((i) => i.poster)
-    .slice(0, 4)
-    .map((i) => i.poster),
-)
+
+const posters = computed(() => (props.capa ? [props.capa] : postersDoMosaico(props.itens)))
+const unica = computed(() => Boolean(props.capa))
 </script>
 
 <template>
   <div
     class="capa"
-    :class="[`n${posters.length}`, { vazia: !posters.length, 'quero-ver': queroVer }]"
+    :class="[`n${posters.length}`, { unica, vazia: !posters.length, 'quero-ver': queroVer }]"
   >
-    <img v-for="p in posters" :key="p" :src="imagem(p, 'm')" alt="" loading="lazy" />
+    <img v-for="p in posters" :key="p" :src="imagem(p, unica ? 'c' : 'm')" alt="" loading="lazy" />
     <template v-if="!posters.length">
       <span v-if="queroVer" class="coracao">❤</span>
       <svg v-else viewBox="0 0 24 24">
@@ -49,6 +53,8 @@ img {
   display: block;
   min-height: 0;
 }
+/* pôster 2:3 num quadrado: mostra o meio para cima, onde está a arte (o nome fica embaixo) */
+.unica img { object-position: 50% 35%; }
 .n2 {
   grid-template-columns: 1fr 1fr;
 }

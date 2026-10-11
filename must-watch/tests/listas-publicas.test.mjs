@@ -44,7 +44,10 @@ test('plano: cria ao tornar pública, atualiza se já era, apaga ao tornar priva
 
 test('salvas e populares', () => {
   const r = resumoParaSalvas({ nome: 'X', dono: { nome: 'A' }, capas: ['/1', '/2', '/3', '/4', '/5'], total: 9 }, 5)
-  assert.deepEqual(r, { nome: 'X', dono: { nome: 'A' }, capas: ['/1', '/2', '/3', '/4'], total: 9, salvoEm: 5 })
+  assert.deepEqual(r, { nome: 'X', dono: { nome: 'A' }, capa: null, capas: ['/1', '/2', '/3', '/4'], total: 9, salvoEm: 5 })
+  // a capa escolhida pelo dono viaja para as Salvas de quem guardou a lista
+  const comCapa = resumoParaSalvas({ nome: 'X', capa: '/escolhida', capas: ['/escolhida', '/2'], total: 2 }, 5)
+  assert.equal(comCapa.capa, '/escolhida')
   const pop = ordenarPopulares([
     { id: 'a', total: 10, salvos: 2, atualizadoEm: 1 },
     { id: 'b', total: 2, salvos: 50 },

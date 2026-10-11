@@ -33,7 +33,7 @@ export async function carregarListaPublicaFirebase(id, { forcar = false } = {}) 
   return dados
 }
 
-/* aba Salvas: { [id]: { nome, dono, capas, total, salvoEm } } — 1 leitura */
+/* aba Salvas: { [id]: { nome, dono, capa, capas, total, salvoEm } } — 1 leitura */
 export async function carregarListasSalvasFirebase(uid) {
   if (!firebaseConfigurado || !uid) return {}
   if (salvasEmMemoria.has(uid)) return salvasEmMemoria.get(uid)
@@ -90,7 +90,7 @@ export async function carregarListasPopularesFirebase({ forcar = false } = {}) {
   // para a aba só o resumo (os títulos vêm ao abrir a lista)
   const listas = ordenarPopulares(snap.docs.map((d) => {
     const x = d.data() || {}
-    return { id: d.id, uid: x.uid, nome: x.nome, dono: x.dono, capas: x.capas || [], total: x.total, salvos: x.salvos, atualizadoEm: x.atualizadoEm }
+    return { id: d.id, uid: x.uid, nome: x.nome, dono: x.dono, capa: x.capa || null, capas: x.capas || [], total: x.total, salvos: x.salvos, atualizadoEm: x.atualizadoEm }
   }))
   try { localStorage.setItem(CHAVE_POPULARES, JSON.stringify({ lidoEm: Date.now(), listas })) } catch { /* sem espaço */ }
   return listas

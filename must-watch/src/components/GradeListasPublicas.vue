@@ -7,9 +7,10 @@ import CapaLista from './CapaLista.vue'
 import { plural } from '@/utils/midia'
 
 defineProps({
-  listas: { type: Array, default: () => [] }, // [{ id, nome, dono, capas, total, salvos? }]
+  listas: { type: Array, default: () => [] }, // [{ id, nome, dono, capa, capas, total, salvos? }]
   carregando: { type: Boolean, default: false },
 })
+/* `capa` é o pôster que o dono escolheu; sem ela, o mosaico das 4 primeiras */
 const capaDe = (l) => (l.capas || []).map((poster) => ({ poster }))
 </script>
 
@@ -22,7 +23,7 @@ const capaDe = (l) => (l.capas || []).map((poster) => ({ poster }))
       </div>
     </template>
     <RouterLink v-for="l in listas" :key="l.id" :to="{ name: 'lista-publica', params: { id: l.id } }" class="cartao-publica">
-      <CapaLista :itens="capaDe(l)" />
+      <CapaLista :itens="capaDe(l)" :capa="l.capa || null" />
       <h3>{{ l.nome }}</h3>
       <p>por {{ l.dono?.nome || 'Alguém' }} · {{ plural(l.total || 0, 'título', 'títulos') }}</p>
       <p v-if="l.salvos" class="salvos">★ {{ plural(l.salvos, 'pessoa salvou', 'pessoas salvaram') }}</p>

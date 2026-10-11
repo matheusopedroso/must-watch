@@ -14,6 +14,7 @@ import { aoFaltarEspaco } from '@/utils/armazenamento'
 import { useConfigStore } from './config'
 import { useContaStore } from './conta'
 import { atingiuLimite, limiteDe, nomeDoPlano } from '@/utils/planos'
+import { definirCapa } from '@/utils/capaLista'
 
 const novoId = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 
@@ -180,6 +181,20 @@ export const useListasStore = defineStore('listas', () => {
     enfileirarPersistencia()
     return {}
   }
+  /*
+   * Capa da lista: a chave do título que ocupa a capa inteira (null = mosaico automático).
+   * Nada de consulta nem de imagem nova: o pôster já está no item guardado (utils/capaLista.js).
+   */
+  function definirCapaLista(id, chave) {
+    const lista = listaPorId(id)
+    if (!lista) return null
+    const nova = definirCapa(lista, chave)
+    if (nova === lista) return lista.capa || null
+    listas.value = listas.value.map((l) => (l.id === id ? nova : l))
+    enfileirarPersistencia()
+    return nova.capa || null
+  }
+
   /* torna pública (link + Populares) ou volta a privada — devolve o novo estado */
   function alternarPublica(id) {
     const lista = listaPorId(id)
@@ -251,6 +266,7 @@ export const useListasStore = defineStore('listas', () => {
     nomeExiste,
     criarLista,
     renomearLista,
+    definirCapaLista,
     alternarPublica,
     uidDono,
     excluirLista,

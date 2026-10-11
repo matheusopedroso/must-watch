@@ -3,6 +3,7 @@ import { ref, computed, nextTick } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import ItemMidia from '@/components/ItemMidia.vue'
+import ModalCapaLista from '@/components/ModalCapaLista.vue'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
 import { plural, tempoRelativo, resumoTipos } from '@/utils/midia'
@@ -109,6 +110,13 @@ async function alternarPublica() {
   ui.avisar('Lista privada')
 }
 
+/*
+ * Capa: só aparece quando há pôster para escolher — "Capa" num botão que abre um modal vazio
+ * é pior que não ter o botão. "Quero ver" fica de fora: ela não é uma lista editável.
+ */
+const capaAberta = ref(false)
+const temPoster = computed(() => !ehQueroVer.value && itens.value.some((i) => i.poster))
+
 async function excluir() {
   if (!(await ui.confirmar({
     grupo: 'Lista',
@@ -135,6 +143,7 @@ async function excluir() {
         {{ publica ? 'Pública ✓' : 'Tornar pública' }}
       </button>
       <button class="btn contorno smaller" @click="comecarRenomear">Renomear</button>
+      <button v-if="temPoster" class="btn contorno smaller" @click="capaAberta = true">Capa</button>
       <button class="btn contorno smaller perigo" @click="excluir">Excluir</button>
     </div>
   </div>
@@ -180,6 +189,8 @@ async function excluir() {
       <RouterLink to="/busca" class="btn primary radius-md small ir-busca">Buscar títulos</RouterLink>
     </div>
   </template>
+
+  <ModalCapaLista v-if="lista" :aberto="capaAberta" :lista-id="id" @fechar="capaAberta = false" />
 </template>
 
 <style scoped>
