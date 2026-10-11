@@ -8,7 +8,7 @@ import { ref, watch } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
 import { titulosRelacionados } from '@/services/tmdb'
 import CartaoMidia from '@/components/CartaoMidia.vue'
-import { useSemOcultos } from '@/composables/useSemOcultos'
+import { useFaixaCartoes } from '@/composables/useFaixaCartoes'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 
 const props = defineProps({
@@ -18,7 +18,7 @@ const props = defineProps({
 const secao = ref(null)
 const itens = ref(null) // null = ainda não buscou
 // o que está em "Não me mostre" não entra nem aqui
-const visiveis = useSemOcultos(() => itens.value)
+const { visiveis, formato, medidas } = useFaixaCartoes(() => itens.value)
 const carregando = ref(false)
 
 async function carregar() {
@@ -52,12 +52,17 @@ watch(() => `${props.midia?.tipo}:${props.midia?.id}`, () => {
 <template>
   <section v-if="itens === null || itens.length" ref="secao" class="relacionados">
     <h2 class="titulo-secao">Títulos que você pode gostar</h2>
-    <TrilhoComSetas largura="210px" largura-movel="150px" rotulo="Títulos que você pode gostar">
+    <TrilhoComSetas
+      :largura="medidas.largura"
+      :largura-media="medidas.larguraMedia"
+      :largura-movel="medidas.larguraMovel"
+      espaco="16px"
+      rotulo="Títulos que você pode gostar">
       <template v-if="itens">
-        <CartaoMidia v-for="m in visiveis" :key="m.chave" :midia="m" so-poster />
+        <CartaoMidia v-for="m in visiveis" :key="m.chave" :midia="m" :formato="formato" :sizes="medidas.sizes" so-poster />
       </template>
       <template v-else>
-        <div v-for="n in 7" :key="n" class="esqueleto esq-cartao" aria-hidden="true"></div>
+        <div v-for="n in 7" :key="n" class="esqueleto esq-cartao" :class="formato" aria-hidden="true"></div>
       </template>
     </TrilhoComSetas>
   </section>
@@ -67,4 +72,5 @@ watch(() => `${props.midia?.tipo}:${props.midia?.id}`, () => {
 .relacionados { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
 .titulo-secao { margin: 0 0 16px; font-family: var(--display); font-size: 18px; font-weight: 700; }
 .esq-cartao { aspect-ratio: 2 / 3; border-radius: 12px; }
+.esq-cartao.cena { aspect-ratio: 16 / 9; }
 </style>

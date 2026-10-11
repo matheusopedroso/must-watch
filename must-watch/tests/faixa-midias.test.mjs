@@ -28,3 +28,49 @@ test('um item torto no meio não derruba a faixa', () => {
   assert.equal(temCenasSuficientes([...com(14), ...sem(1)]), true)
   assert.equal(temCenasSuficientes([null, undefined, ...com(14)]), true)
 })
+
+/* ── o formato vale para a faixa inteira, não para cada cartão ────────── */
+const { MEDIDAS_DA_FAIXA, formatoDosCartoes, medidasDaFaixa } = await import('../src/utils/faixa.js')
+
+const comCena = (n) => Array.from({ length: n }, (_, i) => ({ chave: `c${i}`, poster: '/p.jpg', fundo: '/b.jpg' }))
+const semCena = (n) => Array.from({ length: n }, (_, i) => ({ chave: `s${i}`, poster: '/p.jpg', fundo: null }))
+
+test('quem escolheu pôster vê pôster, tendo cena ou não', () => {
+  assert.equal(formatoDosCartoes(comCena(9), { cartao: 'poster' }), 'poster')
+  assert.equal(formatoDosCartoes(comCena(9), {}), 'poster')
+  assert.equal(formatoDosCartoes(comCena(9), undefined), 'poster')
+})
+
+test('quem escolheu cena só vê cena se a faixa tiver cenas de sobra', () => {
+  assert.equal(formatoDosCartoes(comCena(9), { cartao: 'cena' }), 'cena')
+  assert.equal(formatoDosCartoes([...comCena(6), ...semCena(3)], { cartao: 'cena' }), 'cena', '2/3 é o mínimo')
+  assert.equal(formatoDosCartoes([...comCena(5), ...semCena(4)], { cartao: 'cena' }), 'poster', 'abaixo do mínimo')
+  assert.equal(formatoDosCartoes([], { cartao: 'cena' }), 'poster')
+})
+
+test('é UM formato para a lista toda: nenhuma lista devolve dois', () => {
+  // o bug era o cartão decidir sozinho — um sem cena no meio deixava a linha com dois formatos
+  const misturada = [...comCena(6), ...semCena(3)]
+  const formato = formatoDosCartoes(misturada, { cartao: 'cena' })
+  assert.equal(typeof formato, 'string')
+  assert.ok(['poster', 'cena'].includes(formato))
+})
+
+test('medidas: cena mostra menos por linha que pôster, em toda tela', () => {
+  const porLinha = (valor) => Number(String(valor).match(/\/\s*([\d.]+)\)/)?.[1] || 0)
+  const p = MEDIDAS_DA_FAIXA.poster
+  const c = MEDIDAS_DA_FAIXA.cena
+  assert.equal(porLinha(c.largura), 3, 'cena: 3 por vez no computador, igual à faixa da Início')
+  assert.equal(porLinha(c.larguraMedia), 2)
+  assert.equal(porLinha(c.larguraMovel), 1.5)
+  assert.equal(p.largura, '210px', 'pôster segue como era')
+  assert.equal(p.larguraMovel, '150px')
+})
+
+test('medidas: cada formato declara o próprio `sizes` da imagem', () => {
+  assert.notEqual(MEDIDAS_DA_FAIXA.cena.sizes, MEDIDAS_DA_FAIXA.poster.sizes)
+  assert.equal(medidasDaFaixa('cena'), MEDIDAS_DA_FAIXA.cena)
+  assert.equal(medidasDaFaixa('poster'), MEDIDAS_DA_FAIXA.poster)
+  assert.equal(medidasDaFaixa('inventado'), MEDIDAS_DA_FAIXA.poster, 'formato estranho cai no pôster')
+  assert.equal(medidasDaFaixa(undefined), MEDIDAS_DA_FAIXA.poster)
+})

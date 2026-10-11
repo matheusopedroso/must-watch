@@ -11,21 +11,39 @@ import { mostraNoCartao } from '@/utils/aparencia'
 
 const props = defineProps({
   midia: { type: Object, required: true },
-  soPoster: { type: Boolean, default: false }, // sem título/ano embaixo (o pôster já identifica)
+  /*
+   * "o pôster já diz o nome", então o cartão dispensa o título embaixo. Vale só para PÔSTER:
+   * uma cena é um quadro do filme, sem nome nenhum escrito nela — nas faixas em cena o nome
+   * volta mesmo com `soPoster`, senão a faixa vira adivinhação.
+   */
+  soPoster: { type: Boolean, default: false },
   /*
    * Quanto da tela este cartão ocupa, para o navegador escolher a versão da imagem. O padrão
    * é o dos trilhos de detalhe (210 px fixos, 150 no celular — TrilhoComSetas.vue); a grade
    * manda o seu, que muda com o tamanho escolhido em Aparência (GradeMidias.vue).
    */
   sizes: { type: String, default: '(max-width: 560px) 150px, 210px' },
+  /*
+   * O formato da FAIXA/GRADE inteira ('poster' | 'cena'), decidido por quem contém os cartões
+   * (useFaixaCartoes.js). Sem ele, o cartão decide sozinho — e aí basta um título sem cena
+   * para a linha ficar com a altura de um pôster e os deitados sobrarem com um buraco embaixo.
+   */
+  formato: { type: String, default: null },
 })
 const ui = useUiStore()
 const config = useConfigStore()
 
-/* Formato do cartão (Perfil → Aparência): pôster 2:3 ou cena 16:9.
-   Sem cena no TMDB o cartão cai no pôster — melhor um pôster do que um buraco. */
-const emCena = computed(() => config.aparencia?.cartao === 'cena' && Boolean(props.midia.fundo))
-const arte = computed(() => (emCena.value ? props.midia.fundo : props.midia.poster))
+/*
+ * Formato do cartão (Perfil → Aparência): pôster 2:3 ou cena 16:9.
+ * Quem manda é a faixa, pela prop `formato`; sem ela (cartão solto), decide sozinho.
+ * Numa faixa de cena, o título que não tem cena mostra o pôster INTEIRO dentro do quadro
+ * 16:9 (sem cortar), como na faixa da Início — o quadro continua do tamanho dos outros.
+ */
+const emCena = computed(() => (props.formato
+  ? props.formato === 'cena'
+  : config.aparencia?.cartao === 'cena' && Boolean(props.midia.fundo)))
+const semCena = computed(() => emCena.value && !props.midia.fundo)
+const arte = computed(() => (emCena.value ? (props.midia.fundo || props.midia.poster) : props.midia.poster))
 
 // Só define o src quando o cartão realmente chega à viewport.
 // Isso evita que dezenas de pôsteres abaixo da dobra sejam baixados durante a abertura da tela.
@@ -49,19 +67,22 @@ const nota = computed(() => (mostra('nota') && props.midia.nota && props.midia.v
   ? props.midia.nota.toFixed(1)
   : null))
 const temSelo = computed(() => Boolean(nota.value) || (mostra('tipo') && props.midia.tipo === 'serie'))
+
+/* o nome embaixo: sempre, menos quando o pôster já o mostra (ver `soPoster`) */
+const mostraNome = computed(() => !props.soPoster || emCena.value)
 </script>
 
 <template>
-  <article ref="cartao" v-pre-carregar="midia" class="cartao pressionavel" :aria-label="soPoster ? midia.titulo : undefined" @click="ui.abrirDetalhes(midia)">
+  <article ref="cartao" v-pre-carregar="midia" class="cartao pressionavel" :aria-label="mostraNome ? undefined : midia.titulo" @click="ui.abrirDetalhes(midia)">
     <div class="poster-wrap">
       <img v-surgir
         v-if="arte"
         class="poster"
-        :class="{ cena: emCena }"
-        :src="imagemCarregada ? (emCena ? imagemFundo(arte) : imagem(arte, 'c')) : undefined"
-        :srcset="imagemCarregada ? (emCena ? srcsetCena(arte) : srcsetPoster(arte)) : undefined"
+        :class="{ cena: emCena, 'sem-cena': semCena }"
+        :src="imagemCarregada ? (emCena && !semCena ? imagemFundo(arte) : imagem(arte, 'c')) : undefined"
+        :srcset="imagemCarregada ? (emCena && !semCena ? srcsetCena(arte) : srcsetPoster(arte)) : undefined"
         :sizes="sizes"
-        :alt="emCena ? `Cena de ${midia.titulo}` : `Pôster de ${midia.titulo}`"
+        :alt="emCena && !semCena ? `Cena de ${midia.titulo}` : `Pôster de ${midia.titulo}`"
         loading="lazy"
       />
       <div v-else class="poster vazio">sem pôster</div>
@@ -76,9 +97,9 @@ const temSelo = computed(() => Boolean(nota.value) || (mostra('tipo') && props.m
         <span v-if="nota" class="selo nota">★ {{ nota }}</span>
       </div>
     </div>
-    <template v-if="!soPoster">
-      <h3 class="titulo">{{ midia.titulo }}</h3>
-      <p v-if="midia.ano && mostra('ano')" class="ano">{{ midia.ano }}</p>
+    <template v-if="mostraNome">
+      <h3 class="titulo" :class="{ 'titulo-faixa': soPoster }">{{ midia.titulo }}</h3>
+      <p v-if="midia.ano && mostra('ano') && !soPoster" class="ano">{{ midia.ano }}</p>
     </template>
   </article>
 </template>
@@ -106,6 +127,8 @@ border-radius: 8px;
   transition: transform 0.18s ease;
 }
 .poster.cena { aspect-ratio: 16 / 9; }
+/* faixa de cena, título sem cena: o pôster inteiro dentro do quadro, sem cortar nem esticar */
+.poster.sem-cena { object-fit: contain; background: var(--ink-2); }
 .poster.vazio {
   display: grid;
   place-items: center;
@@ -175,6 +198,14 @@ margin: 8px 4px 0;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+/* nas faixas compactas (soPoster) o nome só aparece em cena, e aí vem no tamanho das faixas
+   da Início (FaixaTitulos.vue) — o display de 16px é grande demais num cartão de 228px */
+.titulo-faixa {
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
 }
 .ano {
 font-size: 12px;

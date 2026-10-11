@@ -3,6 +3,7 @@ import CartaoMidia from './CartaoMidia.vue'
 import { computed } from 'vue'
 import { useSemOcultos } from '@/composables/useSemOcultos'
 import { useConfigStore } from '@/stores/config'
+import { formatoDosCartoes } from '@/utils/faixa'
 import { densidadeAplicada, sizesDaGrade } from '@/utils/aparencia'
 
 const props = defineProps({
@@ -16,6 +17,12 @@ const visiveis = useSemOcultos(() => props.midias)
 
 /* quantos por linha: Perfil → Aparência (utils/aparencia.js) */
 const config = useConfigStore()
+/*
+ * O formato vale para a grade inteira, não para cada cartão: numa linha de grade a altura é a
+ * do item mais alto, então um pôster 2:3 no meio de cenas 16:9 deixava a linha com buraco
+ * embaixo dos deitados (utils/faixa.js).
+ */
+const formato = computed(() => formatoDosCartoes(visiveis.value, config.aparencia))
 const densidade = computed(() => densidadeAplicada(config.aparencia))
 const colunas = computed(() => ({
   '--colunas': densidade.value.colunas,
@@ -40,6 +47,7 @@ const sizes = computed(() => sizesDaGrade(densidade.value))
       :key="m.chave"
       :midia="m"
       :sizes="sizes"
+      :formato="formato"
       :class="{ destaque: m.chave === destaque }"
     />
   </div>

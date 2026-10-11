@@ -150,6 +150,8 @@ const idDiretor = (nome) =>
     :progresso="progressoPorTemporada"
   />
 
+  <!-- estas três já consultam o TMDB só ao chegar perto da tela, cada uma com o próprio
+       observador (ver ColecaoTitulo.vue, MaisDoElenco.vue e TitulosRelacionados.vue) -->
   <ColecaoTitulo v-if="midia.colecao" :midia="midia" />
   <MaisDoElenco :midia="midia" />
   <TitulosRelacionados :midia="midia" />

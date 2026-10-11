@@ -7,6 +7,8 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { imagem } from '@/services/tmdb'
 import { useUiStore } from '@/stores/ui'
 import { useIntersectionObserver } from '@vueuse/core'
+import { useConfigStore } from '@/stores/config'
+import { formatoDosCartoes, medidasDaFaixa } from '@/utils/faixa'
 import { filmesDaColecao } from '@/services/tmdb'
 import CartaoMidia from '@/components/CartaoMidia.vue'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
@@ -16,9 +18,15 @@ const props = defineProps({
 })
 
 const ui = useUiStore()
+const config = useConfigStore()
 const secao = ref(null)
 const trilho = ref(null)
 const colecao = ref(null) // { nome, itens }
+/* o formato vale para a coleção INTEIRA: uma linha com 2:3 e 16:9 misturados fica com a
+   altura do mais alto, e os deitados sobram com um buraco embaixo (utils/faixa.js).
+   Aqui a lista não passa por "Não me mostre": a coleção mostra a franquia completa. */
+const formato = computed(() => formatoDosCartoes(colecao.value?.itens || [], config.aparencia))
+const medidas = computed(() => medidasDaFaixa(formato.value))
 const carregando = ref(false)
 
 async function carregar() {
@@ -79,15 +87,20 @@ watch(() => props.midia?.colecao?.id, () => {
       </button>
     </nav>
 
-    <TrilhoComSetas ref="trilho" largura="210px" largura-movel="150px" :rotulo="colecao?.nome || midia.colecao.nome">
+    <TrilhoComSetas
+      ref="trilho"
+      :largura="medidas.largura"
+      :largura-media="medidas.larguraMedia"
+      :largura-movel="medidas.larguraMovel"
+      espaco="16px" :rotulo="colecao?.nome || midia.colecao.nome">
       <template v-if="colecao">
         <div v-for="(m, i) in colecao.itens" :key="m.chave" class="parte" :class="{ atual: m.chave === midia.chave }">
-          <CartaoMidia :midia="m" so-poster />
+          <CartaoMidia :midia="m" :formato="formato" :sizes="medidas.sizes" so-poster />
           <span class="ordem">{{ m.chave === midia.chave ? 'Você está aqui' : `${i + 1}º · ${m.ano || 'em breve'}` }}</span>
         </div>
       </template>
       <template v-else>
-        <div v-for="n in 5" :key="n" class="esqueleto esq-cartao" aria-hidden="true"></div>
+        <div v-for="n in 5" :key="n" class="esqueleto esq-cartao" :class="formato" aria-hidden="true"></div>
       </template>
     </TrilhoComSetas>
   </section>
@@ -98,7 +111,8 @@ watch(() => props.midia?.colecao?.id, () => {
 .titulo-secao { margin: 0; font-family: var(--display); font-size: 18px; font-weight: 700; }
 .sub { margin: 4px 0 16px; color: var(--muted); font-size: 12px; }
 .parte { display: grid; gap: 8px; }
-.ordem { color: var(--muted); font-family: var(--ui); font-size: 11.5px; font-weight: 600; }
+/* os mesmos 4px de recuo do título dentro do cartão: as duas linhas começam juntas */
+.ordem { padding-inline: 4px; color: var(--muted); font-family: var(--ui); font-size: 11.5px; font-weight: 600; }
 /* filme atual: véu sutil do dourado (embaixo) para o escuro (em cima) sobre o pôster */
 .parte.atual :deep(.poster-wrap) { position: relative; }
 /* ::before (e sem z-index): fica acima da imagem e abaixo dos botões e selos do cartão */
@@ -110,6 +124,7 @@ watch(() => props.midia?.colecao?.id, () => {
 }
 .parte.atual .ordem { color: var(--gold); }
 .esq-cartao { aspect-ratio: 2 / 3; border-radius: 12px; }
+.esq-cartao.cena { aspect-ratio: 16 / 9; }
 .cronologia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; }
 .passo {
   display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 16px; border-radius: 14px; cursor: pointer;

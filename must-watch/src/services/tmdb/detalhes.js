@@ -9,6 +9,7 @@ import { chamarFuncaoFirebase } from '@/services/firebase'
 import { tmdb } from './cliente.js'
 import { normalizar } from './formato.js'
 import { idiomaAtual, paisAtual } from '@/utils/regiao'
+import { guardarNota, lerNota } from '@/utils/cacheNotas'
 
 /* ═══ DETALHES COMPLETOS ═══ */
 /*
@@ -349,17 +350,32 @@ export function trailersDe(videos = []) {
 
 /*
  * Notas externas pelo OMDb (IMDb, Rotten Tomatoes, Metacritic, prêmios), via a
- * Cloud Function notasOmdb — a chave fica no servidor, e lá há cache de 7 dias
- * por título. Aqui, cache da sessão: reabrir o título não pergunta de novo.
+ * Cloud Function notasOmdb — a chave fica no servidor, e lá há cache de 7 dias por título.
+ *
+ * O cache aqui era só de memória: recarregar a página, ou voltar ao app no dia seguinte,
+ * chamava a função de novo para o MESMO título. Cada chamada é uma invocação paga, e ela
+ * ainda segura a tela (o `await` em detalhes()), então o preço vinha em dinheiro e em espera.
+ *
+ * Agora o aparelho guarda a resposta pelos mesmos 7 dias do servidor (utils/cacheNotas.js).
  */
 const notasCache = new Map()
 async function notasExternas(imdbId) {
   if (!imdbId) return null
   if (!notasCache.has(imdbId)) {
-    notasCache.set(imdbId, chamarFuncaoFirebase('notasOmdb', { imdbId }).catch(() => {
-      notasCache.delete(imdbId) // falhou: tenta de novo na próxima vez
-      return null
-    }))
+    const guardada = lerNota(imdbId)
+    if (guardada) {
+      notasCache.set(imdbId, Promise.resolve(guardada))
+      return notasCache.get(imdbId)
+    }
+    notasCache.set(imdbId, chamarFuncaoFirebase('notasOmdb', { imdbId })
+      .then((notas) => {
+        guardarNota(imdbId, notas)
+        return notas
+      })
+      .catch(() => {
+        notasCache.delete(imdbId) // falhou: tenta de novo na próxima vez
+        return null
+      }))
   }
   return notasCache.get(imdbId)
 }
