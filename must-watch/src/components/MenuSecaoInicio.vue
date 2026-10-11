@@ -10,22 +10,32 @@ import ModalAcoes from './ModalAcoes.vue'
 import ModalSecoesInicio from './ModalSecoesInicio.vue'
 import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
-import { SECOES_INICIO, alternarSecao } from '@/utils/secoesInicio'
+import { useListasStore } from '@/stores/listas'
+import { SECOES_INICIO, alternarSecao, ehSecaoDeLista, idDaLista } from '@/utils/secoesInicio'
 
 const props = defineProps({
   secao: { type: String, required: true }, // id em utils/secoesInicio.js
 })
 const config = useConfigStore()
 const ui = useUiStore()
-const info = computed(() => SECOES_INICIO.find((s) => s.id === props.secao))
+const listas = useListasStore()
+/* a seção pode ser uma lista da pessoa (`lista:<id>`): aí o nome vem da lista */
+const info = computed(() => {
+  if (!ehSecaoDeLista(props.secao)) return SECOES_INICIO.find((s) => s.id === props.secao)
+  const lista = listas.listas.find((l) => String(l.id) === idDaLista(props.secao))
+  return lista ? { id: props.secao, rotulo: lista.nome, daLista: true } : null
+})
 const menuAberto = ref(false)
 const organizarAberto = ref(false)
 
 const opcoes = computed(() => [
   ...(info.value?.fixa ? [] : [{
     id: 'ocultar',
-    rotulo: 'Ocultar da Início',
-    descricao: 'Dá para mostrar de novo em Ajustes → Seções da Início.',
+    rotulo: info.value?.daLista ? 'Tirar da Início' : 'Ocultar da Início',
+    // a lista continua existindo em Listas: o que sai é a faixa
+    descricao: info.value?.daLista
+      ? 'A lista continua em Listas; o que sai é a faixa da tela inicial.'
+      : 'Dá para mostrar de novo em Ajustes → Seções da Início.',
     icone: 'desativar',
   }]),
   { id: 'organizar', rotulo: 'Organizar a Início', descricao: 'Mudar a ordem e escolher as seções.', icone: 'editar' },

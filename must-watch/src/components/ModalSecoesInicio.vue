@@ -8,16 +8,34 @@ import { computed } from 'vue'
 import ModalBase from './ModalBase.vue'
 import Interruptor from './Interruptor.vue'
 import { useConfigStore } from '@/stores/config'
-import { HOME_PADRAO, alternarSecao, ehPadrao, moverSecao, secoesOrdenadas } from '@/utils/secoesInicio'
+import { useListasStore } from '@/stores/listas'
+import {
+  HOME_PADRAO,
+  MAX_LISTAS_NA_INICIO,
+  alternarSecao,
+  ehPadrao,
+  moverSecao,
+  promoverLista,
+  secoesOrdenadas,
+} from '@/utils/secoesInicio'
 
 defineProps({ aberto: { type: Boolean, default: false } })
 const emit = defineEmits(['fechar'])
 const config = useConfigStore()
+const listas = useListasStore()
 
-const secoes = computed(() => secoesOrdenadas(config.home))
+const secoes = computed(() => secoesOrdenadas(config.home, listas.listas))
 const padrao = computed(() => ehPadrao(config.home))
 
-const mover = (id, passo) => { config.home = moverSecao(config.home, id, passo) }
+/* as listas que ainda dá para trazer (as já promovidas aparecem como seção lá em cima) */
+const promovidas = computed(() => new Set((config.home?.listas || []).map(String)))
+const naInicio = computed(() => promovidas.value.size)
+const disponiveis = computed(() => listas.listas.filter((l) => !promovidas.value.has(String(l.id))))
+const cheio = computed(() => naInicio.value >= MAX_LISTAS_NA_INICIO)
+
+const trazer = (listaId) => { config.home = promoverLista(config.home, listaId, true) }
+
+const mover = (id, passo) => { config.home = moverSecao(config.home, id, passo, listas.listas) }
 const alternar = (id, ligada) => { config.home = alternarSecao(config.home, id, ligada) }
 const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) }
 </script>
@@ -63,6 +81,28 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
       </li>
     </ol>
 
+    <!-- promover uma lista: vira a seção `lista:<id>` lá em cima, com as outras -->
+    <section v-if="listas.listas.length" class="suas-listas">
+      <p class="rotulo-bloco">Suas listas na Início</p>
+      <p v-if="!disponiveis.length" class="desc-bloco">
+        {{ cheio ? `Você já trouxe ${MAX_LISTAS_NA_INICIO} listas, que é o máximo.` : 'Todas as suas listas já estão na Início.' }}
+      </p>
+      <div v-else class="chips d-flex flex-wrap gap-sx">
+        <button
+          v-for="l in disponiveis"
+          :key="l.id"
+          type="button"
+          class="chip-lista radius-pilula p-bl-sx p-i-default"
+          :disabled="cheio"
+          :title="cheio ? `Máximo de ${MAX_LISTAS_NA_INICIO} listas na Início` : `Trazer ${l.nome} para a Início`"
+          @click="trazer(l.id)"
+        >+ {{ l.nome }}</button>
+      </div>
+      <p v-if="cheio && disponiveis.length" class="desc-bloco">
+        Tire uma lista da Início para trazer outra.
+      </p>
+    </section>
+
     <div class="rodape d-flex align-center justify-between gap-default">
       <button type="button" class="restaurar" :disabled="padrao" @click="restaurar">Restaurar padrão</button>
       <button type="button" class="btn primary radius-md medium" @click="emit('fechar')">Pronto</button>
@@ -107,6 +147,31 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+.suas-listas { margin-top: 24px; }
+.rotulo-bloco {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.desc-bloco { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.chip-lista {
+  border: 1px dashed rgba(var(--gold-rgb), 0.5);
+  background: rgba(var(--gold-rgb), 0.06);
+  color: var(--gold);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip-lista:hover:not(:disabled) { background: rgba(var(--gold-rgb), 0.14); }
+.chip-lista:disabled { cursor: default; opacity: 0.4; }
 .rodape { margin-top: 24px; }
 .restaurar {
   padding: 8px 0;

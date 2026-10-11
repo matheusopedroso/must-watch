@@ -9,7 +9,9 @@ import PorqueVoceViu from '@/components/PorqueVoceViu.vue'
 import FaixaDublagem from '@/components/FaixaDublagem.vue'
 import GratisNosStreamings from '@/components/GratisNosStreamings.vue'
 import { MOMENTOS } from '@/utils/inicio'
-import { secoesVisiveis } from '@/utils/secoesInicio'
+import { ehSecaoDeLista, idDaLista, secoesVisiveis } from '@/utils/secoesInicio'
+import FaixaDeLista from '@/components/FaixaDeLista.vue'
+import { useListasStore } from '@/stores/listas'
 import CabecalhoSecao from '@/components/CabecalhoSecao.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
 import { useSessaoStore, FILTROS_CONTEUDO, TV_SUBTIPOS_BR } from '@/stores/sessao'
@@ -30,10 +32,12 @@ const sessao = useSessaoStore()
 // celular: puxar a página para baixo no topo sorteia novas sugestões
 const { puxada, atualizando, LIMITE } = usePuxarAtualizar(() => sortearNovamente())
 const config = useConfigStore()
+const listas = useListasStore()
 // cartões ou banner nas Sugestões: Perfil → Aparência
 const formaDasSugestoes = computed(() => (config.aparencia?.sugestoes === 'banner' ? BannerEscolhas : CarrosselEscolhas))
 // seções na ordem escolhida em Ajustes (só as ligadas)
-const secoes = computed(() => secoesVisiveis(config.home))
+// as listas entram na conta: uma lista promovida vira a seção `lista:<id>` (utils/secoesInicio.js)
+const secoes = computed(() => secoesVisiveis(config.home, listas.listas))
 const ui = useUiStore()
 const conta = useContaStore()
 
@@ -316,6 +320,7 @@ async function jaVi(m) {
       <!-- filmes passando agora nos canais grátis da Pluto TV -->
       <AgoraNaPluto v-else-if="secao === 'pluto'" />
       <GratisNosStreamings v-else-if="secao === 'gratis'" />
+      <FaixaDeLista v-else-if="ehSecaoDeLista(secao)" :key="secao" :lista-id="idDaLista(secao)" />
     </template>
 
     <p class="credito">

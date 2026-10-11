@@ -16,13 +16,60 @@ export const SECOES_INICIO = [
   { id: 'pluto', rotulo: 'Agora na Pluto TV', descricao: 'Filmes passando agora, de graça.' },
   { id: 'gratis', rotulo: 'Filmes grátis nos streamings', descricao: 'Filmes de graça (com anúncios).' },
 ]
-export const HOME_PADRAO = { ordem: [], ocultas: [] }
+export const HOME_PADRAO = { ordem: [], ocultas: [], listas: [] }
 const PADRAO = SECOES_INICIO.map((s) => s.id)
 
-/* → [{ ...seção, ligada }] na ordem escolhida (com as novas encaixadas na posição padrão) */
-export function secoesOrdenadas(home = HOME_PADRAO) {
-  const salvas = (home?.ordem || []).filter((id, i, a) => PADRAO.includes(id) && a.indexOf(id) === i)
+/*
+ * ─── Listas como seção ────────────────────────────────────────────────────────
+ * Qualquer lista criada pela pessoa pode virar uma faixa da Início. O id da seção é
+ * `lista:<id da lista>`, e quais foram promovidas fica em `home.listas`.
+ *
+ * Promover é entrar em `home.listas`; tirar é sair. Não usa `ocultas` de propósito: para as
+ * seções do app, desligar é "não quero ver isto agora"; para uma lista, é "esta lista não é
+ * uma seção" — e guardar uma lista desligada para sempre só deixaria lixo em quem apaga
+ * listas. Lista apagada some da Início sozinha, porque `secoesOrdenadas` só monta seção para
+ * lista que ainda existe.
+ *
+ * Limite: a Início não é a tela de Listas. Mais do que isso vira rolagem sem fim.
+ */
+export const PREFIXO_LISTA = 'lista:'
+export const MAX_LISTAS_NA_INICIO = 5
+export const ehSecaoDeLista = (id) => String(id || '').startsWith(PREFIXO_LISTA)
+export const idDaLista = (secaoId) => String(secaoId || '').slice(PREFIXO_LISTA.length)
+export const secaoDaLista = (listaId) => `${PREFIXO_LISTA}${listaId}`
+
+/* as listas promovidas que ainda existem, na ordem em que foram promovidas */
+function secoesDeListas(home, listas = []) {
+  const existentes = new Map((listas || []).map((l) => [String(l.id), l]))
+  return (home?.listas || [])
+    .map(String)
+    .filter((id, i, a) => existentes.has(id) && a.indexOf(id) === i)
+    .slice(0, MAX_LISTAS_NA_INICIO)
+    .map((id) => {
+      const lista = existentes.get(id)
+      const total = lista.itens?.length || 0
+      return {
+        id: secaoDaLista(id),
+        rotulo: lista.nome,
+        descricao: total ? `Sua lista, com ${total} ${total === 1 ? 'título' : 'títulos'}.` : 'Sua lista, ainda vazia.',
+        daLista: true,
+        listaId: id,
+      }
+    })
+}
+
+/*
+ * → [{ ...seção, ligada }] na ordem escolhida (com as novas encaixadas na posição padrão).
+ * `listas` são as listas da pessoa ([{ id, nome, itens }]), para montar as seções de lista.
+ */
+export function secoesOrdenadas(home = HOME_PADRAO, listas = []) {
+  const deListas = secoesDeListas(home, listas)
+  const disponiveis = [...SECOES_INICIO, ...deListas]
+  const idsValidos = disponiveis.map((s) => s.id)
+  const salvas = (home?.ordem || []).filter((id, i, a) => idsValidos.includes(id) && a.indexOf(id) === i)
   const ordem = [...salvas]
+  // lista promovida que ainda não está na ordem entra no fim
+  for (const s of deListas) if (!ordem.includes(s.id)) ordem.push(s.id)
   for (const id of PADRAO) {
     if (ordem.includes(id)) continue
     // entra logo depois de todas as que vêm antes dela no padrão (ou no começo)
@@ -31,26 +78,44 @@ export function secoesOrdenadas(home = HOME_PADRAO) {
   }
   const ocultas = new Set(home?.ocultas || [])
   return ordem.map((id) => {
-    const s = SECOES_INICIO.find((x) => x.id === id)
+    const s = disponiveis.find((x) => x.id === id)
     return { ...s, ligada: s.fixa || !ocultas.has(id) }
   })
 }
 
 /* ids que a Início mostra, em ordem */
-export const secoesVisiveis = (home) => secoesOrdenadas(home).filter((s) => s.ligada).map((s) => s.id)
+export const secoesVisiveis = (home, listas = []) => secoesOrdenadas(home, listas).filter((s) => s.ligada).map((s) => s.id)
 
 /* sobe (-1) ou desce (+1) uma seção → novo config.home */
-export function moverSecao(home, id, passo) {
-  const ordem = secoesOrdenadas(home).map((s) => s.id)
+export function moverSecao(home, id, passo, listas = []) {
+  const ordem = secoesOrdenadas(home, listas).map((s) => s.id)
   const i = ordem.indexOf(id)
   const j = i + passo
   if (i < 0 || j < 0 || j >= ordem.length) return home
   ;[ordem[i], ordem[j]] = [ordem[j], ordem[i]]
-  return { ...home, ordem: igualAoPadrao(ordem) ? [] : ordem }
+  return { ...home, ordem: igualAoPadrao(ordem) && !(home?.listas || []).length ? [] : ordem }
+}
+
+/* promove uma lista a seção da Início (ou tira) → novo config.home */
+export function promoverLista(home, listaId, promover) {
+  const atuais = (home?.listas || []).map(String)
+  const id = String(listaId)
+  if (promover) {
+    if (atuais.includes(id) || atuais.length >= MAX_LISTAS_NA_INICIO) return home
+    return { ...home, listas: [...atuais, id] }
+  }
+  if (!atuais.includes(id)) return home
+  return {
+    ...home,
+    listas: atuais.filter((x) => x !== id),
+    // sai da ordem junto, senão voltar a promover a devolveria ao lugar antigo sem querer
+    ordem: (home?.ordem || []).filter((x) => x !== secaoDaLista(id)),
+  }
 }
 
 /* liga/desliga (a fixa não desliga) → novo config.home */
 export function alternarSecao(home, id, ligada) {
+  if (ehSecaoDeLista(id)) return promoverLista(home, idDaLista(id), ligada)
   if (SECOES_INICIO.find((s) => s.id === id)?.fixa) return home
   const ocultas = new Set(home?.ocultas || [])
   if (ligada) ocultas.delete(id)
@@ -58,5 +123,6 @@ export function alternarSecao(home, id, ligada) {
   return { ...home, ocultas: [...ocultas] }
 }
 
-export const ehPadrao = (home) => !(home?.ocultas || []).length && igualAoPadrao(secoesOrdenadas(home).map((s) => s.id))
+export const ehPadrao = (home) => !(home?.ocultas || []).length && !(home?.listas || []).length
+  && igualAoPadrao(secoesOrdenadas(home).map((s) => s.id))
 const igualAoPadrao = (ordem) => ordem.every((id, i) => id === PADRAO[i])

@@ -18,6 +18,9 @@ export function entradaDe(midia) {
     titulo: midia.titulo,
     ano: midia.ano ?? null,
     poster: midia.poster ?? null,
+    // a cena 16:9, para a faixa da Início respeitar o formato escolhido sem consultar nada.
+    // Entradas antigas não têm: composables/useCenasDaLista.js busca essas no TMDB.
+    fundo: midia.fundo ?? null,
     nota: midia.notaImdb ?? midia.nota ?? null,
     genero: midia.generos?.[0] ?? null,
     imdb: midia.imdb ?? null,
