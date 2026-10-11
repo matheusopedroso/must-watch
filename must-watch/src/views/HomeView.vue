@@ -11,6 +11,7 @@ import GratisNosStreamings from '@/components/GratisNosStreamings.vue'
 import { MOMENTOS } from '@/utils/inicio'
 import { ehSecaoDeLista, idDaLista, secoesVisiveis } from '@/utils/secoesInicio'
 import FaixaDeLista from '@/components/FaixaDeLista.vue'
+import SecaoPreguicosa from '@/components/SecaoPreguicosa.vue'
 import { useListasStore } from '@/stores/listas'
 import CabecalhoSecao from '@/components/CabecalhoSecao.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
@@ -180,8 +181,12 @@ async function jaVi(m) {
          utils/secoesInicio.js: primeiro o que é seu — continuar e as suas estreias —, depois as
          sugestões e o que puxa pelo gosto, a dublagem e o grátis). Desligada nem é montada. -->
     <template v-for="secao in secoes" :key="secao">
-      <ContinuarAssistindo v-if="secao === 'continuar' && conta.conectadoGoogle" />
-      <SuasEstreias v-else-if="secao === 'estreias'" />
+      <!-- "o que é seu" abre no topo da página por padrão, mas a ordem é da pessoa: se ela
+           mandou para baixo, não há motivo para consultar antes de aparecer -->
+      <template v-if="secao === 'continuar'">
+        <SecaoPreguicosa v-if="conta.conectadoGoogle"><ContinuarAssistindo /></SecaoPreguicosa>
+      </template>
+      <SecaoPreguicosa v-else-if="secao === 'estreias'"><SuasEstreias /></SecaoPreguicosa>
       <template v-else-if="secao === 'sugestoes'">
         <!-- título principal da Início (h1); as setas são as do carrossel -->
         <CabecalhoSecao
@@ -315,12 +320,17 @@ async function jaVi(m) {
           </div>
         </section>
       </template>
-      <PorqueVoceViu v-else-if="secao === 'porque'" />
-      <FaixaDublagem v-else-if="secao === 'dublagem'" />
+      <!-- as faixas abaixo das Sugestões só se montam ao chegar perto da tela, porque cada
+           uma consulta ao montar (SecaoPreguicosa.vue). O que já estiver visível monta na
+           hora: o observador não espera rolagem nenhuma. -->
+      <SecaoPreguicosa v-else-if="secao === 'porque'"><PorqueVoceViu /></SecaoPreguicosa>
+      <SecaoPreguicosa v-else-if="secao === 'dublagem'"><FaixaDublagem /></SecaoPreguicosa>
       <!-- filmes passando agora nos canais grátis da Pluto TV -->
-      <AgoraNaPluto v-else-if="secao === 'pluto'" />
-      <GratisNosStreamings v-else-if="secao === 'gratis'" />
-      <FaixaDeLista v-else-if="ehSecaoDeLista(secao)" :key="secao" :lista-id="idDaLista(secao)" />
+      <SecaoPreguicosa v-else-if="secao === 'pluto'"><AgoraNaPluto /></SecaoPreguicosa>
+      <SecaoPreguicosa v-else-if="secao === 'gratis'"><GratisNosStreamings /></SecaoPreguicosa>
+      <SecaoPreguicosa v-else-if="ehSecaoDeLista(secao)" :key="secao">
+        <FaixaDeLista :lista-id="idDaLista(secao)" />
+      </SecaoPreguicosa>
     </template>
 
     <p class="credito">

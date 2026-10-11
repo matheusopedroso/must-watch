@@ -5,7 +5,9 @@
  * Só FILMES: série "grátis" costuma ser só o 1º episódio, e o selo enganaria.
  * Lojas de aluguel (Apple TV, Google Play, Amazon Video) às vezes aparecem como "grátis" por um
  * período de teste: esses ficam de fora — só entra quem tem um serviço grátis de verdade.
- * Custo: 1 consulta ao TMDB (discover, em cache) + onde assistir de até 24 filmes (em cache).
+ * Custo: 1 consulta ao TMDB (discover, em cache) + onde assistir em ondas de 15 (em cache) —
+ * normalmente uma onda só. E a faixa só se monta ao chegar perto da tela (SecaoPreguicosa.vue),
+ * então quem não rola até aqui não paga nada disso.
  * Nenhuma leitura no Firestore. Já assistidos ficam de fora. Junto da faixa "Agora na Pluto TV" (ao vivo).
  */
 import { onMounted, ref } from 'vue'
@@ -31,18 +33,31 @@ const PARAMS = {
   'vote_count.gte': 300,
 }
 
+/*
+ * O "onde assistir" vem em ONDAS de MAXIMO, não de uma vez.
+ *
+ * O discover já garante que o filme é grátis no Brasil; esta consulta serve só para saber o
+ * NOME do serviço e para derrubar loja disfarçada de grátis — e quase todo candidato sobrevive
+ * a esse filtro. Pedir 24 para preencher 15 era pagar nove consultas a mais em toda abertura
+ * da faixa. Agora pede 15, e só volta ao poço se faltar; no pior caso gasta o mesmo de antes.
+ */
 onMounted(async () => {
   if (!temChave()) return
   try {
     const { midias } = await descobrir('filme', PARAMS)
     const candidatos = midias.filter((m) => m.poster && !historico.jaAssistiu(m.chave)).slice(0, 24)
-    const provedores = await Promise.all(candidatos.map((m) => ondeAssistir(m.tipo, m.id)))
-    filmes.value = candidatos
-      .map((m, i) => {
-        const gratis = [...(provedores[i]?.gratis || []), ...(provedores[i]?.anuncios || [])].find((p) => !LOJAS.has(p.id))
-        return gratis ? { ...m, servico: analisarProvedor(gratis.nome).nome } : null
+    const escolhidos = []
+    for (let i = 0; i < candidatos.length && escolhidos.length < MAXIMO; i += MAXIMO) {
+      const onda = candidatos.slice(i, i + MAXIMO)
+      // eslint-disable-next-line no-await-in-loop -- de propósito: a 2ª onda só existe se faltar
+      const provedores = await Promise.all(onda.map((m) => ondeAssistir(m.tipo, m.id)))
+      onda.forEach((m, j) => {
+        const livres = [...(provedores[j]?.gratis || []), ...(provedores[j]?.anuncios || [])]
+        const gratis = livres.find((p) => !LOJAS.has(p.id))
+        if (gratis) escolhidos.push({ ...m, servico: analisarProvedor(gratis.nome).nome })
       })
-      .filter(Boolean)
+    }
+    filmes.value = escolhidos
   } catch { filmes.value = [] }
 })
 
