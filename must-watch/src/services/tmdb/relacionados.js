@@ -59,7 +59,9 @@ export async function obrasDoElenco(atores = [], chaveAtual = '') {
  *   classificacao: { codigo, pais } (Brasil; senão EUA) — null se não houver.
  */
 const extrasCarrosselCache = new Map()
-export function extrasDoCarrossel(tipo, id) {
+
+/* a consulta crua, compartilhada: quem já viu a Início não gasta request nenhum aqui */
+function imagensDoTitulo(tipo, id) {
   const chave = `${tipo}:${id}`
   if (!extrasCarrosselCache.has(chave)) {
     const ehSerie = tipo === 'serie'
@@ -84,12 +86,28 @@ export function extrasDoCarrossel(tipo, id) {
       }))
       .catch(() => ({ posters: [], fundos: [], padrao: null, classificacao: null })))
   }
-  return extrasCarrosselCache.get(chave).then(({ posters, fundos, padrao, classificacao }) => ({
+  return extrasCarrosselCache.get(chave)
+}
+
+export function extrasDoCarrossel(tipo, id) {
+  const chave = `${tipo}:${id}`
+  return imagensDoTitulo(tipo, id).then(({ posters, fundos, padrao, classificacao }) => ({
     poster: posterDaSemana(posters, chave),
     fundo: escolherDaSemana(fundos, `f:${chave}`) || padrao,
     classificacao,
   }))
 }
+
+/*
+ * O MELHOR pôster sem o nome da obra — a capa de lista (utils/capaLista.js) usa este.
+ *
+ * Mesma consulta do carrossel, mesmo cache: para quem já passou pela Início, não custa
+ * request nenhum. A diferença é que aqui NÃO há rodízio semanal — capa de lista que troca
+ * sozinha toda semana é defeito, não novidade. `null` quando o título não tem arte limpa,
+ * e aí quem chama fica com o pôster normal.
+ */
+export const posterSemTitulo = (tipo, id) =>
+  imagensDoTitulo(tipo, id).then(({ posters }) => posters[0] || null).catch(() => null)
 
 /*
  * Só a cena de um título (campo backdrop_path), numa consulta leve e em cache.

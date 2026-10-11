@@ -182,13 +182,14 @@ export const useListasStore = defineStore('listas', () => {
     return {}
   }
   /*
-   * Capa da lista: a chave do título que ocupa a capa inteira (null = mosaico automático).
-   * Nada de consulta nem de imagem nova: o pôster já está no item guardado (utils/capaLista.js).
+   * Capa da lista: a chave do título que ocupa a capa inteira (null = mosaico automático) e,
+   * junto, o pôster sem o nome da obra que o modal já baixou. Guardar a arte aqui é o que faz
+   * a tela de Listas desenhar as capas sem consultar nada (utils/capaLista.js).
    */
-  function definirCapaLista(id, chave) {
+  function definirCapaLista(id, chave, arte = null) {
     const lista = listaPorId(id)
     if (!lista) return null
-    const nova = definirCapa(lista, chave)
+    const nova = definirCapa(lista, chave, arte)
     if (nova === lista) return lista.capa || null
     listas.value = listas.value.map((l) => (l.id === id ? nova : l))
     enfileirarPersistencia()

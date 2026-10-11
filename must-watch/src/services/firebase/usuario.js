@@ -107,6 +107,7 @@ export async function carregarListasFirebase(uid) {
         publica: Boolean(dados.publica),
         // o outro lado do filtro de salvarListasFirebase: o que não for lido aqui também se perde
         ...(dados.capa ? { capa: String(dados.capa) } : {}),
+        ...(dados.capaArte ? { capaArte: String(dados.capaArte) } : {}),
         itens: Array.isArray(dados.itens) ? dados.itens : [],
       })
     }
@@ -165,6 +166,7 @@ export async function salvarListasFirebase(uid, queroVer, listas, identidade = n
       criada: Number(lista.criada || Date.now()),
       publica: Boolean(lista.publica),
       ...(lista.capa ? { capa: String(lista.capa) } : {}),
+      ...(lista.capa && lista.capaArte ? { capaArte: String(lista.capaArte) } : {}),
       itens: Array.isArray(lista.itens) ? lista.itens : [],
     })
   }

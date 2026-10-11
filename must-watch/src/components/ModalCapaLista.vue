@@ -2,9 +2,11 @@
 /*
  * Escolher a capa de uma lista (Listas → abrir a lista → "Capa").
  *
- * As opções são os títulos QUE JÁ ESTÃO na lista, com o pôster que já veio guardado com cada
- * um: nenhuma consulta ao TMDB e nenhuma leitura no Firestore para abrir isto. A gravação é a
- * mesma de renomear — um campo a mais no documento da lista (utils/capaLista.js).
+ * As opções são os títulos QUE JÁ ESTÃO na lista — nenhuma leitura no Firestore para abrir
+ * isto. Cada opção mostra o pôster SEM O NOME da obra, buscado só quando entra na tela e no
+ * mesmo cache do carrossel da Início (OpcaoDeCapa.vue): o que se vê aqui é exatamente a capa
+ * que vai ficar. A arte escolhida é gravada junto com a chave, então a tela de Listas desenha
+ * as capas sem consultar nada (utils/capaLista.js).
  *
  * "Automático" é a primeira opção, e não um botão de desfazer escondido no rodapé: voltar ao
  * mosaico é uma escolha tão comum quanto trocar de capa.
@@ -12,7 +14,7 @@
 import { computed } from 'vue'
 import ModalBase from './ModalBase.vue'
 import CapaLista from './CapaLista.vue'
-import { imagem } from '@/services/tmdb'
+import OpcaoDeCapa from './capa/OpcaoDeCapa.vue'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
 import { capaEhAutomatica, postersDoMosaico } from '@/utils/capaLista'
@@ -31,8 +33,9 @@ const escolhida = computed(() => (capaEhAutomatica(lista.value) ? null : lista.v
 const comPoster = computed(() => (lista.value?.itens || []).filter((i) => i.poster))
 const mosaico = computed(() => postersDoMosaico(lista.value?.itens).map((poster) => ({ poster })))
 
-function escolher(chave) {
-  const nova = listas.definirCapaLista(props.listaId, chave)
+/* `arte` é o pôster sem o nome, se o título tiver um — vem pronto da opção (OpcaoDeCapa.vue) */
+function escolher({ chave = null, arte = null } = {}) {
+  const nova = listas.definirCapaLista(props.listaId, chave, arte)
   ui.avisar(nova ? 'Capa trocada ✓' : 'Capa automática ✓')
   emit('fechar')
 }
@@ -42,8 +45,9 @@ function escolher(chave) {
   <ModalBase :aberto="aberto" rotulo="Capa da lista" @fechar="emit('fechar')">
     <h2 class="titulo">Capa da lista</h2>
     <p class="desc">
-      Escolha um título para ocupar a capa inteira, ou deixe no automático — que monta o mosaico
-      com os primeiros pôsteres da lista.
+      Escolha um título para ocupar a capa inteira — quando o TMDB tem a arte sem o nome da
+      obra, é ela que aparece. Ou deixe no automático, que monta o mosaico com os primeiros
+      pôsteres da lista.
     </p>
 
     <div v-if="!comPoster.length" class="vazio">
@@ -57,7 +61,7 @@ function escolher(chave) {
         :class="{ ativa: !escolhida }"
         role="radio"
         :aria-checked="!escolhida"
-        @click="escolher(null)"
+        @click="escolher()"
       >
         <span class="amostra-auto"><CapaLista :itens="mosaico" /></span>
         <span class="textos d-grid">
@@ -67,21 +71,13 @@ function escolher(chave) {
       </button>
 
       <div class="titulos d-grid gap-sx">
-        <button
+        <OpcaoDeCapa
           v-for="i in comPoster"
           :key="i.chave"
-          type="button"
-          class="titulo-opcao radius-default"
-          :class="{ ativa: escolhida === i.chave }"
-          role="radio"
-          :aria-checked="escolhida === i.chave"
-          :aria-label="`Usar ${i.titulo} como capa`"
-          :title="i.titulo"
-          @click="escolher(i.chave)"
-        >
-          <img :src="imagem(i.poster, 'm')" :alt="`Pôster de ${i.titulo}`" loading="lazy" />
-          <span class="nome">{{ i.titulo }}</span>
-        </button>
+          :item="i"
+          :ativa="escolhida === i.chave"
+          @escolher="escolher"
+        />
       </div>
     </div>
 
@@ -97,7 +93,7 @@ function escolher(chave) {
 .desc { margin: 0 auto 16px; max-width: 40ch; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: center; }
 .vazio p { margin: 0; padding: 16px; border: 1px dashed rgba(244, 237, 224, 0.14); border-radius: 16px; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; }
 
-.opcao, .titulo-opcao {
+.opcao {
   border: 1px solid rgba(244, 237, 224, 0.1);
   background: rgba(244, 237, 224, 0.035);
   color: var(--cream);
@@ -105,33 +101,15 @@ function escolher(chave) {
   text-align: left;
   transition: border-color 0.15s, background 0.15s;
 }
-.opcao:hover, .titulo-opcao:hover { border-color: rgba(244, 237, 224, 0.26); }
-.opcao.ativa, .titulo-opcao.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.1); }
-.opcao:focus-visible, .titulo-opcao:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.opcao:hover { border-color: rgba(244, 237, 224, 0.26); }
+.opcao.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.1); }
+.opcao:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .amostra-auto { flex: 0 0 auto; width: 64px; }
 .textos strong { font-size: 14px; }
 .textos small { color: var(--muted); font-size: 12px; line-height: 1.5; }
 
 .titulos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (min-width: 560px) { .titulos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.titulo-opcao { display: grid; gap: 4px; padding: 4px; min-width: 0; }
-.titulo-opcao img {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  object-position: 50% 35%; /* o mesmo corte da capa de verdade */
-  border-radius: 8px;
-  display: block;
-  background: var(--ink-2);
-}
-.nome {
-  font-size: 12px;
-  line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
 .rodape { margin-top: 16px; }
 .conta { color: var(--muted); font-size: 12px; }
 </style>

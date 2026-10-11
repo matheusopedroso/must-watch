@@ -4,10 +4,15 @@
  * Por padrão é o mosaico: os quatro primeiros pôsteres da lista, como sempre foi. A pessoa
  * pode escolher UM título para ocupar a capa inteira (Listas → abrir a lista → "Capa").
  *
- * O que fica guardado em `lista.capa` é a CHAVE do título, não o caminho do pôster: se o TMDB
- * trocar a arte, a capa acompanha sozinha. E chave que não aponta mais para um título da lista
- * (foi removido, ou o pôster saiu do ar) é simplesmente ignorada — a capa volta ao mosaico em
- * vez de ficar quebrada, sem precisar de limpeza em lugar nenhum.
+ * Ficam guardados dois campos:
+ *   capa      a CHAVE do título escolhido. Chave que não aponta mais para um título da lista
+ *             (foi removido) é ignorada — a capa volta ao mosaico em vez de ficar quebrada,
+ *             sem precisar de limpeza em lugar nenhum.
+ *   capaArte  o pôster SEM O NOME da obra, se o TMDB tiver um (services/tmdb/relacionados.js).
+ *             É o mesmo tipo de arte limpa que o carrossel da Início usa. Fica gravado junto
+ *             porque a tela de Listas não pode depender de consulta para desenhar as capas:
+ *             a escolha é feita uma vez, no modal, e a partir daí a capa é instantânea.
+ *             Sem arte limpa, vale o pôster normal do item — nunca fica buraco.
  *
  * Testes em tests/capa-lista.test.mjs.
  */
@@ -21,7 +26,11 @@ export function itemDaCapa(lista) {
   return (lista.itens || []).find((i) => i?.chave === chave && i.poster) || null
 }
 
-export const posterDaCapa = (lista) => itemDaCapa(lista)?.poster || null
+/* a arte limpa escolhida vence o pôster normal, mas só enquanto a capa ainda aponta para um
+   título da lista: assim tirar o título também aposenta a arte dele */
+export const posterDaCapa = (lista) =>
+  (itemDaCapa(lista) ? lista.capaArte || itemDaCapa(lista).poster : null)
+
 export const capaEhAutomatica = (lista) => itemDaCapa(lista) === null
 
 export const postersDoMosaico = (itens) => (itens || [])
@@ -32,13 +41,15 @@ export const postersDoMosaico = (itens) => (itens || [])
 /*
  * Escolher a capa → nova lista. Tocar no título que já é a capa volta ao automático, e chave
  * de título que não está na lista não entra (grava null em vez de uma capa que não existe).
+ * `arte` é o pôster sem o nome da obra; sem ele, a capa usa o pôster normal do item.
  */
-export function definirCapa(lista, chave) {
+export function definirCapa(lista, chave, arte = null) {
   if (!lista) return lista
   const existe = chave && (lista.itens || []).some((i) => i?.chave === chave && i.poster)
   const nova = !existe || chave === lista.capa ? null : chave
-  if ((lista.capa || null) === nova) return lista
-  return { ...lista, capa: nova }
+  const novaArte = nova ? arte || null : null
+  if ((lista.capa || null) === nova && (lista.capaArte || null) === novaArte) return lista
+  return { ...lista, capa: nova, capaArte: novaArte }
 }
 
 /*

@@ -95,3 +95,54 @@ test('cópia pública: a capa pode estar fora dos itens enviados (lista grande, 
   assert.deepEqual(capasPublicas(l, [item(1), item(2), item(3), item(4)]),
     ['/p500.jpg', '/p1.jpg', '/p2.jpg', '/p3.jpg'])
 })
+
+/* ── a arte sem o nome da obra ─────────────────────────────────────── */
+
+test('a arte limpa escolhida vence o pôster normal do item', () => {
+  const l = { ...lista([item(1), item(2)], 'filme:2'), capaArte: '/limpo2.jpg' }
+  assert.equal(posterDaCapa(l), '/limpo2.jpg')
+  assert.equal(itemDaCapa(l).poster, '/p2.jpg', 'o item continua com o pôster normal dele')
+})
+
+test('tirar o título da lista aposenta a arte limpa junto', () => {
+  const l = { ...lista([item(1)], 'filme:9'), capaArte: '/limpo9.jpg' }
+  assert.equal(posterDaCapa(l), null, 'não sobra arte órfã na capa')
+  assert.equal(capaEhAutomatica(l), true)
+})
+
+test('título sem arte limpa cai no pôster normal, sem buraco', () => {
+  const l = lista([item(1), item(2)], 'filme:2')
+  assert.equal(posterDaCapa(l), '/p2.jpg')
+})
+
+test('escolher guarda a chave e a arte juntas', () => {
+  const nova = definirCapa(lista([item(1), item(2)]), 'filme:2', '/limpo2.jpg')
+  assert.equal(nova.capa, 'filme:2')
+  assert.equal(nova.capaArte, '/limpo2.jpg')
+})
+
+test('voltar ao automático limpa a arte também', () => {
+  const l = { ...lista([item(1), item(2)], 'filme:2'), capaArte: '/limpo2.jpg' }
+  const nova = definirCapa(l, 'filme:2') // tocar na mesma volta ao automático
+  assert.equal(nova.capa, null)
+  assert.equal(nova.capaArte, null, 'arte sem capa seria lixo guardado para sempre')
+})
+
+test('trocar só a arte (o TMDB passou a ter a limpa) conta como mudança', () => {
+  const l = lista([item(1), item(2)], 'filme:1')
+  const nova = definirCapa(l, 'filme:2', '/limpo2.jpg')
+  assert.notEqual(nova, l)
+  assert.equal(nova.capaArte, '/limpo2.jpg')
+})
+
+test('chave inválida não deixa a arte entrar sozinha', () => {
+  const automatica = lista([item(1)])
+  const nova = definirCapa(automatica, 'filme:9', '/limpo9.jpg')
+  assert.equal(nova, automatica, 'já era automática: nada mudou, nada a gravar')
+  assert.ok(!nova.capa && !nova.capaArte)
+})
+
+test('cópia pública: quem recebe o link vê a mesma arte limpa', () => {
+  const l = { ...lista([item(1), item(2), item(3)], 'filme:2'), capaArte: '/limpo2.jpg' }
+  assert.deepEqual(capasPublicas(l), ['/limpo2.jpg', '/p1.jpg', '/p2.jpg', '/p3.jpg'])
+})
