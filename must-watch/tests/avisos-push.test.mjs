@@ -237,14 +237,15 @@ test('relatório lista os aparelhos: quem recebeu, quem falhou e com qual erro',
   }
 })
 
-test('relatório lista os aparelhos também no modo "só conferir" (ok = null, nada enviado)', async () => {
+test('tela do admin: lista os aparelhos também no modo "só conferir" (ok = null, nada enviado)', async () => {
   const originalFetch = globalThis.fetch
   globalThis.fetch = async () => ({ ok: true, json: async () => serieTmdb(10, { season_number: 1, episode_number: 3, air_date: '2026-10-08' }) })
   const messaging = { sendEachForMulticast: async () => { throw new Error('não devia enviar no modo conferir') } }
   try {
     const r = await executarAvisos(
       bancoFalso({ inscritos: [doc('ana', { series: [{ id: 10 }], pausadas: [] })], aparelhos: { ana: ['tokenPC'] } }).db,
-      messaging, null, { chaveTmdb: 'x', agora: AGORA },
+      // comRelatorioDeAparelhos: é a tela do admin; a rotina diária não lê aparelho à toa
+      messaging, null, { chaveTmdb: 'x', agora: AGORA, comRelatorioDeAparelhos: true },
     )
     assert.equal(r.enviados, 0)
     assert.deepEqual(r.dispositivos.map((d) => [d.aparelho, d.ok]), [['Android', null]])
@@ -253,7 +254,7 @@ test('relatório lista os aparelhos também no modo "só conferir" (ok = null, n
   }
 })
 
-test('relatório explica por que cada série foi descartada, e lista os aparelhos mesmo sem nada a enviar', async () => {
+test('tela do admin: explica por que cada série foi descartada, e lista os aparelhos mesmo sem nada a enviar', async () => {
   const originalFetch = globalThis.fetch
   // série 10: último episódio velho; série 20: sem episódio no ar
   globalThis.fetch = async (url) => {
@@ -265,7 +266,7 @@ test('relatório explica por que cada série foi descartada, e lista os aparelho
   try {
     const r = await executarAvisos(
       bancoFalso({ inscritos: [doc('ana', { series: [{ id: 10 }, { id: 20 }], pausadas: [] })], aparelhos: { ana: ['tokenCelular'] } }).db,
-      messaging, null, { chaveTmdb: 'x', agora: AGORA },
+      messaging, null, { chaveTmdb: 'x', agora: AGORA, comRelatorioDeAparelhos: true },
     )
     assert.equal(r.episodios, 0)
     assert.equal(r.series_conferidas.length, 2)

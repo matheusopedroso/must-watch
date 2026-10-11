@@ -175,7 +175,17 @@ const chaveEpisodio = (ep) => `${ep.serieId}:s${ep.temporada}e${ep.episodio}`
  * `repetir` ignora o registro do que já foi avisado — só para o admin testar de novo o mesmo
  * episódio; a rotina de todo dia nunca usa isso.
  */
-async function executarAvisos(db, messaging, logger, { chaveTmdb, agora = Date.now(), enviarDeVerdade = false, repetir = false } = {}) {
+/*
+ * `comRelatorioDeAparelhos` existe por causa do custo: montar a lista de aparelhos de TODOS os
+ * inscritos é uma consulta por pessoa, e ela só serve à tela do admin — onde ver "o aparelho
+ * está registrado?" é justamente o que se quer quando nada foi enviado. Na rotina diária isso
+ * é dinheiro jogado fora: na maioria dos dias nenhuma série tem episódio novo, e mesmo quando
+ * tem, só os interessados naquela série precisam ter os aparelhos lidos.
+ */
+async function executarAvisos(db, messaging, logger, {
+  chaveTmdb, agora = Date.now(), enviarDeVerdade = false, repetir = false,
+  comRelatorioDeAparelhos = false,
+} = {}) {
   const inscritos = await db.collection('avisosPush').get()
   if (inscritos.empty) {
     return { inscritos: 0, series: 0, episodios: 0, enviados: 0, removidos: 0, avisos: [], dispositivos: [], series_conferidas: [] }
@@ -191,11 +201,18 @@ async function executarAvisos(db, messaging, logger, { chaveTmdb, agora = Date.n
   const dispositivos = [] // aparelhos atingidos (ou não) nesta rodada, para o admin conferir
   const conferidas = [] // o que o TMDB disse de cada série, inclusive por que foi descartada
 
-  /* todos os aparelhos de quem está inscrito — mostrados mesmo quando não há nada a enviar,
-     que é justamente quando se precisa saber se o aparelho está registrado */
+  /*
+   * Os aparelhos de cada pessoa, lidos SOB DEMANDA e uma vez só por pessoa. A tela do admin
+   * pede todos de propósito (ver comRelatorioDeAparelhos); a rotina diária lê só os de quem
+   * vai receber alguma coisa — e, num dia sem episódio novo, nenhum.
+   */
   const aparelhosPorUid = new Map()
-  for (const doc of inscritos.docs) {
-    aparelhosPorUid.set(doc.id, await aparelhosDoUsuario(db, doc.id))
+  async function aparelhosDe(uid) {
+    if (!aparelhosPorUid.has(uid)) aparelhosPorUid.set(uid, await aparelhosDoUsuario(db, uid))
+    return aparelhosPorUid.get(uid)
+  }
+  if (comRelatorioDeAparelhos) {
+    for (const doc of inscritos.docs) await aparelhosDe(doc.id)
   }
   const listarAparelhos = (uid, resultadoPorToken) => {
     for (const a of aparelhosPorUid.get(uid) || []) {
@@ -241,7 +258,7 @@ async function executarAvisos(db, messaging, logger, { chaveTmdb, agora = Date.n
     if (!enviarDeVerdade) continue
 
     for (const uid of uids) {
-      const aparelhos = aparelhosPorUid.get(uid) || []
+      const aparelhos = await aparelhosDe(uid)
       const r = await enviar(db, messaging, soOsTokens(aparelhos), {
         titulo,
         corpo,
@@ -266,7 +283,7 @@ async function executarAvisos(db, messaging, logger, { chaveTmdb, agora = Date.n
     await refEnviados.set({ episodios, atualizadoEm: agora }, { merge: true })
   }
 
-  // os aparelhos vão no fim, com o resultado do envio quando houve um
+  // os aparelhos vão no fim, com o resultado do envio quando houve um (só os já lidos)
   for (const uid of aparelhosPorUid.keys()) listarAparelhos(uid, enviadosPorUid.get(uid))
 
   return {
@@ -337,6 +354,8 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     try {
       return await executarAvisos(db, getMessaging(), logger, {
         chaveTmdb: TMDB_KEY.value(),
+        // a tela do admin existe para conferir aparelho: aqui vale ler os de todo mundo
+        comRelatorioDeAparelhos: true,
         enviarDeVerdade: request.data?.enviar === true,
         repetir: request.data?.repetir === true,
       })
