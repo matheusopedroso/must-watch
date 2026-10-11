@@ -1,3 +1,4 @@
+import { cacheDiario } from '@/utils/cacheDiario'
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { origemBiografiaValida } from '@/utils/origemDublagem'
 import { montarIndiceBusca, lerIndiceBusca } from '@/utils/indiceBusca'
@@ -42,9 +43,15 @@ function lerComplementoPessoa(dados) {
  * complemento) usam merge e podem criar o documento com poucas pessoas — sem essa
  * marca, a busca acharia que o índice já estava pronto e nunca o montaria inteiro.
  */
+/*
+ * Cache em duas camadas, como os outros índices do app: memória dentro da sessão e uma cópia
+ * no aparelho que vale o dia inteiro (utils/cacheDiario.js). Antes era só memória por 10
+ * minutos, então toda recarga da página pagava a leitura de novo na primeira busca.
+ */
 const CACHE_INDICE_LOCAIS = 10 * 60 * 1000
 let indiceLocais = null // { em, pessoas } | null
 let indiceLocaisEmVoo = null
+const copiaLocais = cacheDiario('mustwatch:indice-pessoas-locais')
 
 const refIndiceLocais = (contexto) => contexto.firestore.doc(contexto.db, 'indices', 'pessoasLocais')
 
@@ -99,11 +106,17 @@ export async function gerarIndicePessoasLocaisFirebase(lidos = null) {
   if (!contexto) return 0
   const pessoas = await montarIndiceLocais(contexto, lidos)
   indiceLocais = { em: Date.now(), pessoas }
+  copiaLocais.guardar(pessoas) // acabou de ser montado: a cópia do aparelho já nasce nova
   return Object.keys(pessoas).length
 }
 
 async function carregarIndiceLocais() {
   if (indiceLocais && Date.now() - indiceLocais.em < CACHE_INDICE_LOCAIS) return indiceLocais.pessoas
+  const doAparelho = copiaLocais.ler()
+  if (doAparelho) {
+    indiceLocais = { em: Date.now(), pessoas: doAparelho }
+    return doAparelho
+  }
   if (indiceLocaisEmVoo) return indiceLocaisEmVoo
   indiceLocaisEmVoo = (async () => {
     const contexto = await obterContextoFirestore()
@@ -113,6 +126,8 @@ async function carregarIndiceLocais() {
     // sem varredura aqui: incompleto ou ausente, usa o que houver (o admin completa)
     const pessoas = dados?.pessoas && typeof dados.pessoas === 'object' ? dados.pessoas : {}
     indiceLocais = { em: Date.now(), pessoas }
+    // índice ainda vazio não vira cópia: o que o admin montar hoje precisa valer hoje
+    if (Object.keys(pessoas).length) copiaLocais.guardar(pessoas)
     return pessoas
   })().finally(() => { indiceLocaisEmVoo = null })
   return indiceLocaisEmVoo
@@ -291,11 +306,19 @@ export async function salvarPessoaFirebase(pessoaId, dados = {}) {
 const CACHE_DESATIVADAS = 10 * 60 * 1000
 let desativadas = null // { em, pessoas }
 let desativadasEmVoo = null
+const copiaDesativadas = cacheDiario('mustwatch:pessoas-desativadas')
 const refDesativadas = (contexto) => contexto.firestore.doc(contexto.db, 'indices', 'pessoasDesativadas')
 
 export async function carregarPessoasDesativadasFirebase({ forcar = false } = {}) {
   if (!firebaseConfigurado) return {}
   if (!forcar && desativadas && Date.now() - desativadas.em < CACHE_DESATIVADAS) return desativadas.pessoas
+  if (!forcar) {
+    const doAparelho = copiaDesativadas.ler()
+    if (doAparelho) {
+      desativadas = { em: Date.now(), pessoas: doAparelho }
+      return doAparelho
+    }
+  }
   if (desativadasEmVoo) return desativadasEmVoo
   desativadasEmVoo = (async () => {
     const contexto = await obterContextoFirestore()
@@ -303,6 +326,8 @@ export async function carregarPessoasDesativadasFirebase({ forcar = false } = {}
     const snap = await contexto.firestore.getDoc(refDesativadas(contexto))
     const pessoas = snap.exists() && snap.data()?.pessoas && typeof snap.data().pessoas === 'object' ? snap.data().pessoas : {}
     desativadas = { em: Date.now(), pessoas }
+    // aqui a lista vazia é um estado legítimo (ninguém desativado), e vale guardar
+    if (snap.exists()) copiaDesativadas.guardar(pessoas)
     return pessoas
   })().finally(() => { desativadasEmVoo = null })
   return desativadasEmVoo
@@ -318,11 +343,15 @@ export async function definirPessoaDesativadaFirebase(pessoaId, nome, desativada
     const entrada = { n: String(nome || '').slice(0, 120), em: Date.now() }
     await setDoc(refDesativadas(contexto), { pessoas: { [id]: entrada } }, { merge: true })
     if (desativadas) desativadas.pessoas = { ...desativadas.pessoas, [id]: entrada }
+    copiaDesativadas.guardar(desativadas?.pessoas || { [id]: entrada })
   } else {
     await updateDoc(refDesativadas(contexto), new FieldPath('pessoas', id), deleteField())
     if (desativadas) {
       const { [id]: _removida, ...resto } = desativadas.pessoas
       desativadas.pessoas = resto
+      copiaDesativadas.guardar(resto)
+    } else {
+      copiaDesativadas.esquecer() // sem cópia em memória para corrigir: relê na próxima
     }
   }
   return true
