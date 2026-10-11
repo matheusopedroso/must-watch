@@ -1,3 +1,4 @@
+@use "sass:list";
 @use "config" as *;
 @use "sass:map";
 @use "../../tokens/mixins";
@@ -18,7 +19,9 @@
     @include button-special-size('min-300', 'min', 300);
     @include button-special-size('full-width', 'full');
 
+    // só os tamanhos da lista em _config.scss: ver o comentário lá sobre o porquê
     @each $size-name, $size-map in $btn-sizes {
+      @if list.index($btn-tamanhos-usados, $size-name) {
         &.#{$size-name} {
             // min-width: min-content!important;
             height: mixins.rem(map.get($size-map, 'height'));
@@ -34,5 +37,6 @@
                 }
             }
         }
+      }
     }
 }

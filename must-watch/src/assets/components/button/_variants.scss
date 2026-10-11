@@ -6,6 +6,7 @@
 @use "../../tokens/colors" as colors;
 @use "../../vars" as vars;
 @use "../../tokens/mixins" as tokens;
+@use "config";
 
 @mixin button-variant($name, $hsl-values, $color: #ffffff, $shadow-opacity: 0.25, $hover-opacity: 0.3) {
     &.#{$name} {
@@ -85,7 +86,8 @@
 
 @mixin variants-core {
     @each $name, $value in colors.$color {
-        @if $name != 'silk' {
+        // só as cores da lista em _config.scss: ver o comentário lá sobre o porquê
+        @if $name != 'silk' and list.index(config.$btn-variantes-paleta, $name) {
             $h: color.channel($value, "hue", $space: hsl);
             $s: color.channel($value, "saturation", $space: hsl);
             $l: color.channel($value, "lightness", $space: hsl);

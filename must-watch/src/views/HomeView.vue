@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import CarrosselEscolhas from '@/components/CarrosselEscolhas.vue'
 import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
 import AgoraNaPluto from '@/components/AgoraNaPluto.vue'
@@ -10,9 +10,7 @@ import GratisNosStreamings from '@/components/GratisNosStreamings.vue'
 import { MOMENTOS } from '@/utils/inicio'
 import { secoesVisiveis } from '@/utils/secoesInicio'
 import CabecalhoSecao from '@/components/CabecalhoSecao.vue'
-import ModalStreamings from '@/components/ModalStreamings.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
-import ModalFiltros from '@/components/ModalFiltros.vue'
 import { useSessaoStore, FILTROS_CONTEUDO, TV_SUBTIPOS_BR } from '@/stores/sessao'
 import { useConfigStore, CATALOGO_GENEROS } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
@@ -56,6 +54,19 @@ function sortearNovamente() {
  * Boas-vindas: depois do 1º login, pergunta uma vez quais streamings a pessoa assina (é o que mais
  * melhora "onde assistir" e as sugestões). Responder ou "Agora não" não pergunta de novo; muda em Ajustes.
  */
+/*
+ * Os dois modais da Início juntos pesavam ~45 kB que todo mundo baixava ao abrir o app,
+ * mesmo sem abrir modal nenhum — e a Início é a primeira tela de todo mundo.
+ * Carregam no primeiro clique. O `v-if` pelo "jaAbriu" é o que faz a conta fechar: com o
+ * componente sempre renderizado (só com :aberto="false"), o import aconteceria no mount
+ * do mesmo jeito. E o "jaAbriu" não volta para false, senão a animação de fechar morreria
+ * junto com o componente.
+ */
+const ModalStreamings = defineAsyncComponent(() => import('@/components/ModalStreamings.vue'))
+const ModalFiltros = defineAsyncComponent(() => import('@/components/ModalFiltros.vue'))
+const jaAbriuStreamings = ref(false)
+const jaAbriuFiltros = ref(false)
+
 const streamingsAberto = ref(false)
 const CHAVE_PERGUNTA_STREAMINGS = 'mustwatch:perguntou-streamings'
 const semServicos = () => !(config.filtros.streamingSelecionados || []).length
@@ -66,11 +77,16 @@ function perguntarStreamings() {
   setTimeout(() => {
     if (!semServicos() || !conta.conectadoGoogle) return
     try { localStorage.setItem(CHAVE_PERGUNTA_STREAMINGS, String(Date.now())) } catch { /* sem armazenamento */ }
+    jaAbriuStreamings.value = true
     streamingsAberto.value = true
   }, 3000)
 }
 watch(() => conta.conectadoGoogle, perguntarStreamings, { immediate: true })
 const filtrosAberto = ref(false)
+function abrirFiltros() {
+  jaAbriuFiltros.value = true
+  filtrosAberto.value = true
+}
 const historico = useHistoricoStore()
 
 const GENEROS_FILMES_RAPIDOS = [28, 12, 35, 18, 27, 10749]
@@ -195,7 +211,7 @@ async function jaVi(m) {
               class="filtros"
               :class="{ ativo: filtrosAtivos }"
               :aria-label="filtrosAtivos ? `Filtros: ${filtrosAtivos} aplicados` : 'Filtros'"
-              @click="filtrosAberto = true"
+              @click="abrirFiltros"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
               <span>Filtros</span>
@@ -251,7 +267,7 @@ async function jaVi(m) {
           >
             {{ genero.nome }}
           </button>
-          <button class="subtipo subtipo-mais" type="button" @click="filtrosAberto = true">
+          <button class="subtipo subtipo-mais" type="button" @click="abrirFiltros">
             Mais gêneros
           </button>
         </nav>
@@ -301,8 +317,8 @@ async function jaVi(m) {
     </p>
   </div>
 
-  <ModalStreamings :aberto="streamingsAberto" boas-vindas @fechar="streamingsAberto = false" />
-  <ModalFiltros :aberto="filtrosAberto" @fechar="filtrosAberto = false" />
+  <ModalStreamings v-if="jaAbriuStreamings" :aberto="streamingsAberto" boas-vindas @fechar="streamingsAberto = false" />
+  <ModalFiltros v-if="jaAbriuFiltros" :aberto="filtrosAberto" @fechar="filtrosAberto = false" />
 </template>
 
 <style scoped>
