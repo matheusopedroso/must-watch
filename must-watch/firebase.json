@@ -54,6 +54,31 @@
         }
       },
       {
+        "comment": "prévia do link (WhatsApp, Telegram, X, Discord): a função troca as meta tags pelo banner e pelo nome da obra antes de entregar o HTML. Ver functions/previaLink.js",
+        "source": "/titulo/**",
+        "function": { "functionId": "previaLink", "region": "southamerica-east1" }
+      },
+      {
+        "source": "/episodio/**",
+        "function": { "functionId": "previaLink", "region": "southamerica-east1" }
+      },
+      {
+        "source": "/serie/**",
+        "function": { "functionId": "previaLink", "region": "southamerica-east1" }
+      },
+      {
+        "source": "/ator/**",
+        "function": { "functionId": "previaLink", "region": "southamerica-east1" }
+      },
+      {
+        "source": "/diretor/**",
+        "function": { "functionId": "previaLink", "region": "southamerica-east1" }
+      },
+      {
+        "source": "/lista/**",
+        "function": { "functionId": "previaLink", "region": "southamerica-east1" }
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }
