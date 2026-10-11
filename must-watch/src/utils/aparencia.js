@@ -20,6 +20,8 @@
 
 /* Todas as cores aqui são claras o bastante para o texto escuro em cima delas passar de
    4.5:1 (o mínimo da WCAG AA) — foi por isso que não entrou um seletor de cor livre. */
+import { pode } from './planos.js'
+
 export const DESTAQUES = [
   { id: 'dourado', nome: 'Dourado', h: 41, s: 78, l: 60, rgb: '233, 182, 73', sobre: '#231803' },
   { id: 'coral', nome: 'Coral', h: 14, s: 85, l: 67, rgb: '242, 133, 99', sobre: '#28120b' },
@@ -60,8 +62,13 @@ export const APARENCIA_PADRAO = {
 
 const destaquePorId = (id) => DESTAQUES.find((d) => d.id === id) || DESTAQUES[0]
 
-/* ids válidos, sem repetição, na ordem escolhida; aba nova entra no fim; nunca volta vazio */
-export function abasEscolhidas(aparencia) {
+/*
+ * ids válidos, sem repetição, na ordem escolhida; aba nova entra no fim; nunca volta vazio.
+ * `plano` sem direito a reorganizar a barra recebe a barra padrão — mas o que a pessoa
+ * escolheu continua GUARDADO e volta sozinho se ela assinar (ver utils/planos.js).
+ */
+export function abasEscolhidas(aparencia, plano = null) {
+  if (plano && !pode(plano, 'abas')) return ABAS_BARRA.map((a) => ({ ...a }))
   const validas = ABAS_BARRA.map((a) => a.id)
   const escolhidas = (aparencia?.abas || [])
     .filter((id, i, lista) => validas.includes(id) && lista.indexOf(id) === i)
@@ -69,12 +76,18 @@ export function abasEscolhidas(aparencia) {
   return lista.map((id) => ABAS_BARRA.find((a) => a.id === id))
 }
 
-/* a tela de abertura só pode ser uma das abas que estão na barra */
-export function rotaDeAbertura(aparencia) {
-  const abas = abasEscolhidas(aparencia)
-  const escolhida = abas.find((a) => a.id === aparencia?.abertura)
-  return (escolhida || abas[0]).para
+/*
+ * A aba de abertura que VALE: só pode ser uma das que estão na barra, e sem plano para
+ * escolher é a primeira delas. A tela de ajuste e o roteador leem daqui, para não acontecer
+ * de o ajuste mostrar "Listas" e o app abrir na Início.
+ */
+export function aberturaAplicada(aparencia, plano = null) {
+  const abas = abasEscolhidas(aparencia, plano)
+  if (plano && !pode(plano, 'abertura')) return abas[0]
+  return abas.find((a) => a.id === aparencia?.abertura) || abas[0]
 }
+
+export const rotaDeAbertura = (aparencia, plano = null) => aberturaAplicada(aparencia, plano).para
 
 /* liga/desliga uma aba (sem deixar cair abaixo do mínimo) → nova aparência */
 export function alternarAbaBarra(aparencia, id, ligada) {
@@ -109,3 +122,20 @@ export function aplicarDestaque(id, raiz = typeof document !== 'undefined' ? doc
 }
 
 export const corDoDestaque = (id) => `rgb(${destaquePorId(id).rgb})`
+
+/*
+ * O que o app APLICA de verdade, já respeitando o plano. A escolha da pessoa nunca é apagada:
+ * estas funções só devolvem o padrão enquanto o plano não libera, e a escolha volta a valer
+ * assim que ele liberar.
+ */
+export function destaqueAplicado(aparencia, plano = null) {
+  const escolhido = aparencia?.destaque || APARENCIA_PADRAO.destaque
+  if (escolhido === APARENCIA_PADRAO.destaque) return escolhido
+  return !plano || pode(plano, 'cores') ? escolhido : APARENCIA_PADRAO.destaque
+}
+
+export function sugestoesAplicadas(aparencia, plano = null) {
+  const escolhido = aparencia?.sugestoes === 'banner' ? 'banner' : 'cards'
+  if (escolhido === 'cards') return 'cards'
+  return !plano || pode(plano, 'banner') ? 'banner' : 'cards'
+}

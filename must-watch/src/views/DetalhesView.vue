@@ -27,6 +27,7 @@ import { useDublagensStore } from '@/stores/dublagens'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useConfigStore } from '@/stores/config'
 import { mostrarTitulo, ocultarTitulo } from '@/utils/naoMostrar'
+import { atingiuLimite, limiteDe, nomeDoPlano } from '@/utils/planos'
 import { temporadasParaAcompanhar } from '@/utils/inicio'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
@@ -266,6 +267,12 @@ function alternarEscondido() {
   if (escondido.value) {
     config.naoMostrar = mostrarTitulo(config.naoMostrar, midia.value.chave)
     ui.avisar('Volta a aparecer nas sugestões')
+    return
+  }
+  // teto por plano (utils/planos.js)
+  const quantos = (config.naoMostrar?.titulos || []).length
+  if (atingiuLimite(conta.plano, 'titulosOcultos', quantos)) {
+    ui.avisar(`O plano ${nomeDoPlano(conta.plano)} esconde até ${limiteDe(conta.plano, 'titulosOcultos')} títulos.`)
     return
   }
   config.naoMostrar = ocultarTitulo(config.naoMostrar, midia.value)

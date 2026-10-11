@@ -31,7 +31,7 @@ const rotuloAvisos = computed(() => (naoVistos.value
 
 // quais abas aparecem e em que ordem: Perfil → Aparência (utils/aparencia.js)
 const config = useConfigStore()
-const abas = computed(() => abasEscolhidas(config.aparencia))
+const abas = computed(() => abasEscolhidas(config.aparencia, conta.plano))
 
 // Atalho do painel de administração: só para admin e só na barra do PC
 // (a barra do celular fica com as abas principais; lá o painel continua em Ajustes)

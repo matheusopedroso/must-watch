@@ -8,6 +8,8 @@ import { useLocalStorage } from '@vueuse/core'
 import { descobrir } from '@/services/tmdb'
 import { useConfigStore } from './config'
 import { useHistoricoStore } from './historico'
+import { useContaStore } from './conta'
+import { agendaAplicada } from '@/utils/agenda'
 import { guardarSorteio, lerSorteio } from '@/utils/sorteioDoDia'
 import { parametrosDoMomento } from '@/utils/inicio'
 import { semOcultos } from '@/utils/naoMostrar'
@@ -268,7 +270,10 @@ export const useSessaoStore = defineStore('sessao', () => {
     return p
   }
 
-  const generoDoDia = () => (modo.value === 'sessao' ? config.agenda[diaSelecionado.value]?.genero : null)
+  // a agenda passa pelo plano: sem direito a mexer, o sorteio usa a agenda padrão
+const generoDoDia = () => (modo.value === 'sessao'
+  ? agendaAplicada(config.agenda, useContaStore().plano)[diaSelecionado.value]?.genero
+  : null)
 
   const tiposAtivos = () =>
     tipoConteudo.value === 'todos' ? ['filme', 'serie'] : [tipoConteudo.value]

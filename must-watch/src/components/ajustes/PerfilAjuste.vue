@@ -12,9 +12,12 @@ import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import { CATALOGO_GENEROS, useConfigStore } from '@/stores/config'
 import { imagem } from '@/services/tmdb'
 import { CAMPOS_DO_PERFIL, idadeEm, preenchidos } from '@/utils/perfil'
+import { usePlano } from '@/composables/usePlano'
+import { nomeDoPlano } from '@/utils/planos'
 
 const emit = defineEmits(['editar'])
 const config = useConfigStore()
+const plano = usePlano()
 
 const perfil = computed(() => config.perfil || {})
 const quantos = computed(() => preenchidos(perfil.value))
@@ -43,9 +46,10 @@ const paraTitulo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id:
       <button type="button" class="btn contorno smaller" @click="emit('editar')">Editar</button>
     </template>
 
-    <ul v-if="idade !== null || genero" class="resumo d-flex flex-wrap gap-sx">
+    <ul class="resumo d-flex flex-wrap gap-sx">
       <li v-if="idade !== null" class="marca radius-pilula p-bl-sx p-i-default">{{ idade }} anos</li>
       <li v-if="genero" class="marca radius-pilula p-bl-sx p-i-default">Curte {{ genero }}</li>
+      <li class="marca radius-pilula p-bl-sx p-i-default">Plano {{ nomeDoPlano(plano.plano.value) }}</li>
     </ul>
 
     <ul v-if="favoritos.length" class="favoritos d-grid gap-sx m-t-sx">

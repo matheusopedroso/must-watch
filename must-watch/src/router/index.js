@@ -97,7 +97,7 @@ router.beforeEach((to) => {
   if (abriu) return true
   abriu = true
   if (to.path !== '/' || to.query.volta) return true
-  const destino = rotaDeAbertura(useConfigStore().aparencia)
+  const destino = rotaDeAbertura(useConfigStore().aparencia, useContaStore().plano)
   return destino === '/' ? true : { path: destino, replace: true }
 })
 

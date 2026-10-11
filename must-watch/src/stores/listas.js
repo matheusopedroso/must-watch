@@ -12,6 +12,8 @@ import {
 } from '@/services/firebase'
 import { aoFaltarEspaco } from '@/utils/armazenamento'
 import { useConfigStore } from './config'
+import { useContaStore } from './conta'
+import { atingiuLimite, limiteDe, nomeDoPlano } from '@/utils/planos'
 
 const novoId = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 
@@ -159,6 +161,12 @@ export const useListasStore = defineStore('listas', () => {
     const limpo = nome.trim().slice(0, 40)
     if (!limpo) return { erro: 'Escreva um nome para a lista.' }
     if (nomeExiste(limpo)) return { erro: 'Você já tem uma lista com esse nome.' }
+    // teto por plano (utils/planos.js). "Quero ver" não conta: ela é do app, não criada.
+    const plano = useContaStore().plano
+    if (atingiuLimite(plano, 'listas', listas.value.length)) {
+      const teto = limiteDe(plano, 'listas')
+      return { erro: `O plano ${nomeDoPlano(plano)} vai até ${teto} listas. Apague uma ou mude de plano para criar mais.` }
+    }
     const lista = { id: novoId(), nome: limpo, criada: Date.now(), itens: [] }
     listas.value = [lista, ...listas.value]
     enfileirarPersistencia()

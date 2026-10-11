@@ -26,6 +26,7 @@ import NaoMostrarAjuste from '@/components/ajustes/NaoMostrarAjuste.vue'
 import AparenciaAjuste from '@/components/ajustes/AparenciaAjuste.vue'
 import PerfilAjuste from '@/components/ajustes/PerfilAjuste.vue'
 import AgendaAjuste from '@/components/ajustes/AgendaAjuste.vue'
+import PlanosAdmin from '@/components/ajustes/PlanosAdmin.vue'
 import ModalEditarPerfil from '@/components/ajustes/ModalEditarPerfil.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import CartaoPerfil from '@/components/perfil/CartaoPerfil.vue'
@@ -180,6 +181,7 @@ async function solicitarConteudoAdulto() {
             <RouterLink class="btn contorno smaller" :to="{ name: 'admin' }">Abrir</RouterLink>
           </template>
         </CartaoAjuste>
+        <PlanosAdmin />
       </template>
     </div>
   </template>

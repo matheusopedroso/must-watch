@@ -1,6 +1,9 @@
 <script setup>
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import ModalAgenda from '@/components/ajustes/ModalAgenda.vue'
+import { agendaAplicada } from '@/utils/agenda'
+import { usePlano } from '@/composables/usePlano'
+import { useContaStore } from '@/stores/conta'
 import GradeMidias from '@/components/GradeMidias.vue'
 import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
@@ -8,7 +11,6 @@ import ModalFiltros from '@/components/ModalFiltros.vue'
 import { useConfigStore } from '@/stores/config'
 import { useSessaoStore, FILTROS_CONTEUDO, FILTROS_RAPIDOS } from '@/stores/sessao'
 import { useUiStore } from '@/stores/ui'
-import { useContaStore } from '@/stores/conta'
 import { temChave } from '@/services/tmdb'
 import { chaveData } from '@/utils/midia'
 
@@ -20,6 +22,7 @@ const conta = useContaStore()
 const hoje = new Date()
 const indiceHoje = hoje.getDay()
 const editandoAgenda = ref(false)
+const plano = usePlano()
 
 /* data real do dia escolhido, dentro da semana atual */
 const dataSelecionada = computed(() => {
@@ -28,7 +31,9 @@ const dataSelecionada = computed(() => {
   return d
 })
 const ehHoje = computed(() => chaveData(dataSelecionada.value) === chaveData(hoje))
-const dia = computed(() => config.agenda[sessao.diaSelecionado])
+// a agenda que vale: sem plano para mexer, é a padrão (utils/planos.js)
+const agenda = computed(() => agendaAplicada(config.agenda, conta.plano))
+const dia = computed(() => agenda.value[sessao.diaSelecionado])
 const dataExtenso = computed(() =>
   dataSelecionada.value.toLocaleDateString('pt-BR', {
     weekday: 'long',
@@ -97,7 +102,7 @@ const mensagemErro = computed(() => {
   <div ref="trilho" class="semana-trilho">
     <nav class="semana" aria-label="Programação da semana">
       <button
-        v-for="(d, i) in config.agenda"
+        v-for="(d, i) in agenda"
         :key="d.dia"
         :aria-current="String(i === sessao.diaSelecionado)"
         @click="sessao.diaSelecionado = i"
@@ -118,12 +123,12 @@ const mensagemErro = computed(() => {
         voltar para hoje
       </button>
       <!-- o gênero do dia é um ajuste: trocar daqui é onde a pessoa pensa nisso -->
-      <button class="voltar-hoje" @click="editandoAgenda = true">
+      <button v-if="plano.pode('agenda')" class="voltar-hoje" @click="editandoAgenda = true">
         trocar o gênero do dia
       </button>
     </div>
 
-    <ModalAgenda :aberto="editandoAgenda" @fechar="editandoAgenda = false" />
+    <ModalAgenda v-if="plano.pode('agenda')" :aberto="editandoAgenda" @fechar="editandoAgenda = false" />
   </header>
 
   <div class="tipo-trilho">

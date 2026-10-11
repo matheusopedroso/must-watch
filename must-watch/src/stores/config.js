@@ -3,9 +3,10 @@ import { defineStore } from 'pinia'
 import { watch } from 'vue'
 import { AVISOS_PADRAO } from '@/utils/avisos'
 import { HOME_PADRAO } from '@/utils/secoesInicio'
-import { APARENCIA_PADRAO, aplicarDestaque } from '@/utils/aparencia'
+import { APARENCIA_PADRAO, aplicarDestaque, destaqueAplicado } from '@/utils/aparencia'
 import { NAO_MOSTRAR_PADRAO } from '@/utils/naoMostrar'
 import { AGENDA_PADRAO } from '@/utils/agenda'
+import { useContaStore } from './conta'
 import { PERFIL_PADRAO, limparPerfil } from '@/utils/perfil'
 import { useLocalStorage } from '@vueuse/core'
 import {
@@ -77,8 +78,17 @@ export const useConfigStore = defineStore('config', () => {
   // Perfil preenchido pela pessoa (utils/perfil.js): nome, nascimento, foto, favoritos
   const perfil = useLocalStorage('mustwatch:perfil', copiar(PERFIL_PADRAO), { mergeDefaults: true })
 
-  // a cor vale no app inteiro: aplica agora e a cada troca (inclusive ao chegar de outro aparelho)
-  watch(() => aparencia.value?.destaque, (cor) => aplicarDestaque(cor), { immediate: true })
+  /*
+   * A cor vale no app inteiro: aplica agora e a cada troca (inclusive ao chegar de outro
+   * aparelho). Passa pelo plano — quem não tem direito às cores vê o dourado, mas a escolha
+   * continua guardada e volta sozinha ao assinar (utils/planos.js).
+   */
+  const planoAtual = () => useContaStore().plano
+  watch(
+    [() => aparencia.value?.destaque, planoAtual],
+    () => aplicarDestaque(destaqueAplicado(aparencia.value, planoAtual())),
+    { immediate: true },
+  )
 
   let firebaseUid = null
   let firebaseInicializado = false

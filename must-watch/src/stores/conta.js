@@ -12,6 +12,7 @@ import { useListasStore } from '@/stores/listas'
 import { useAcompanhamentoStore } from './acompanhamento'
 import { useConfigStore } from '@/stores/config'
 import { useTraktStore } from '@/stores/trakt'
+import { planoDaConta } from '@/utils/planos'
 
 const MENSAGENS_ERRO = {
   'auth/popup-closed-by-user': 'A janela do Google foi fechada antes do login.',
@@ -180,6 +181,8 @@ export const useContaStore = defineStore('conta', () => {
     verificada,
     resgatarConvite,
     anonimo: computed(() => Boolean(usuario.value?.anonimo)),
+    // plano da assinatura (claim do token; admin vale como Cinéfilo) — ver utils/planos.js
+    plano: computed(() => planoDaConta(usuario.value)),
     conectadoGoogle: computed(() => Boolean(usuario.value?.anonimo === false && usuario.value?.email)),
     atualizar,
     entrarGoogle,

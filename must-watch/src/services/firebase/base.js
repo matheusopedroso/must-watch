@@ -362,14 +362,17 @@ export async function obterEstadoContaFirebase(forcarToken = false) {
   // A claim é definida exclusivamente pelo Firebase Admin SDK em ambiente seguro;
   // o cliente apenas lê o token e nunca consegue promover a própria conta.
   // `testador` vem do resgate de um código de convite (Cloud Function resgatarConvite).
+  // `plano` segue o mesmo caminho: claim escrita só pelo Admin SDK (ver utils/planos.js).
   let admin = false
   let testador = false
+  let plano = ''
   try {
     const token = await usuario.getIdTokenResult(Boolean(forcarToken))
     admin = token?.claims?.admin === true
     testador = token?.claims?.testador === true
+    plano = typeof token?.claims?.plano === 'string' ? token.claims.plano : ''
   } catch {
-    // Sem conseguir ler o token, a conta segue como usuário comum.
+    // Sem conseguir ler o token, a conta segue como usuário comum (e no plano grátis).
   }
 
   return {
@@ -382,6 +385,7 @@ export async function obterEstadoContaFirebase(forcarToken = false) {
     provedor: google?.providerId || usuario.providerData?.[0]?.providerId || '',
     admin,
     testador,
+    plano,
     // beta fechado: só entra quem é admin ou resgatou um convite
     acesso: admin || testador,
     appInstalado: abertoComoAppInstalado(),

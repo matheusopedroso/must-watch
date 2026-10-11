@@ -7,6 +7,8 @@
  *
  * Testes em tests/agenda.test.mjs.
  */
+import { pode } from './planos.js'
+
 export const DIAS = [
   { sigla: 'dom', nome: 'domingo' },
   { sigla: 'seg', nome: 'segunda-feira' },
@@ -27,6 +29,15 @@ export const AGENDA_PADRAO = [
   { dia: 'sex', genero: 28, nome: 'Ação' },
   { dia: 'sáb', genero: 12, nome: 'Aventura' },
 ]
+
+/*
+ * A agenda que o app APLICA, já respeitando o plano: sem direito a mexer, vale a padrão.
+ * O que a pessoa montou continua guardado e volta sozinho se ela assinar (utils/planos.js).
+ */
+export function agendaAplicada(agenda, plano = null) {
+  if (plano && !pode(plano, 'agenda')) return AGENDA_PADRAO.map((d) => ({ ...d }))
+  return Array.isArray(agenda) && agenda.length === 7 ? agenda : AGENDA_PADRAO.map((d) => ({ ...d }))
+}
 
 export const nomeDoDia = (sigla) => DIAS.find((d) => d.sigla === sigla)?.nome || sigla
 

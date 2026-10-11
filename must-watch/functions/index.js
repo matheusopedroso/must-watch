@@ -3,6 +3,7 @@ const { initializeApp } = require('firebase-admin/app')
 const { getAuth } = require('firebase-admin/auth')
 const { getFirestore } = require('firebase-admin/firestore')
 const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https')
+const { PLANOS_VALIDOS, PLANO_PADRAO, esperaRestante, minutosEntreSincronizacoes, planoDoPedido } = require('./planos')
 const { defineSecret, defineString } = require('firebase-functions/params')
 
 initializeApp()
@@ -705,6 +706,21 @@ exports.traktStatus = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, asyn
 
 exports.traktSync = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS, timeoutSeconds: 300, memory: '512MiB' }, async (request) => {
   const uid = authRequired(request)
+  /*
+   * Frequência por plano (functions/planos.js). A verificação é AQUI, não no app: cada
+   * sincronização gasta chamadas ao Trakt, leitura e gravação no Firestore e tempo de
+   * function — é custo de verdade, e cliente não decide isso.
+   */
+  const plano = planoDoPedido(request)
+  const integracaoAtual = await obterIntegracao(uid)
+  const espera = esperaRestante(plano, integracaoAtual?.ultimaSincronizacao)
+  if (espera > 0) {
+    throw new HttpsError(
+      'resource-exhausted',
+      `No plano ${plano === 'gratis' ? 'Grátis' : plano} dá para sincronizar a cada ${minutosEntreSincronizacoes(plano)} minutos. Tente de novo em ${espera} ${espera === 1 ? 'minuto' : 'minutos'}.`,
+      { espera, plano },
+    )
+  }
   try {
     return await sincronizarHistorico(uid, { forcar: request.data?.forcar === true })
   } catch (error) {
@@ -959,6 +975,46 @@ exports.resgatarConvite = onCall(REGION_OPTIONS, async (request) => {
   const usuario = await auth.getUser(uid)
   await auth.setCustomUserClaims(uid, { ...(usuario.customClaims || {}), testador: true })
   return { ok: true }
+})
+
+/*
+ * Admin: define o plano de uma conta pelo e-mail.
+ *
+ * O plano é uma custom claim, então só o Admin SDK escreve — é isso que impede alguém de se
+ * promover mexendo no próprio documento. Enquanto não houver cobrança de verdade, é por aqui
+ * que se dá e tira Pro/Cinéfilo (para testar, e para os primeiros assinantes na mão). Quando
+ * entrar pagamento, o webhook da cobrança chama a mesma função daqui, e mais nada muda.
+ *
+ * A claim entra no token da pessoa na PRÓXIMA renovação (até uma hora) ou assim que o app
+ * pedir o token com força — por isso o app tem o "Atualizar conta".
+ */
+exports.definirPlano = onCall(REGION_OPTIONS, async (request) => {
+  authRequired(request)
+  if (request.auth?.token?.admin !== true) {
+    throw new HttpsError('permission-denied', 'Só o admin define planos.')
+  }
+
+  const email = String(request.data?.email || '').trim().toLowerCase().slice(0, 200)
+  const plano = String(request.data?.plano || '').trim()
+  if (!email) throw new HttpsError('invalid-argument', 'Informe o e-mail da conta.')
+  if (!PLANOS_VALIDOS.includes(plano)) {
+    throw new HttpsError('invalid-argument', `Plano inválido. Use: ${PLANOS_VALIDOS.join(', ')}.`)
+  }
+
+  const auth = getAuth()
+  let usuario
+  try {
+    usuario = await auth.getUserByEmail(email)
+  } catch {
+    throw new HttpsError('not-found', 'Nenhuma conta com esse e-mail.')
+  }
+
+  const claims = { ...(usuario.customClaims || {}) }
+  // grátis é a ausência de claim: não deixa lixo no token de quem cancelou
+  if (plano === PLANO_PADRAO) delete claims.plano
+  else claims.plano = plano
+  await auth.setCustomUserClaims(usuario.uid, claims)
+  return { ok: true, uid: usuario.uid, email, plano }
 })
 
 /* ------------------------------------------------------------------

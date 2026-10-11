@@ -10,6 +10,8 @@
 import { computed } from 'vue'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import { useConfigStore } from '@/stores/config'
+import { usePlano } from '@/composables/usePlano'
+import SeloPlano from '@/components/SeloPlano.vue'
 import {
   ABAS_BARRA,
   DESTAQUES,
@@ -17,37 +19,46 @@ import {
   FORMATOS_SUGESTOES,
   MINIMO_DE_ABAS,
   abasEscolhidas,
+  aberturaAplicada,
   alternarAbaBarra,
   corDoDestaque,
+  destaqueAplicado,
   moverAbaBarra,
+  sugestoesAplicadas,
 } from '@/utils/aparencia'
 
 const config = useConfigStore()
+const plano = usePlano()
 
-const destaque = computed(() => config.aparencia?.destaque || 'dourado')
+/* o que a pessoa escolheu continua guardado; aqui mostramos o que VALE no plano dela */
+const destaque = computed(() => destaqueAplicado(config.aparencia, plano.plano.value))
+const podeCores = computed(() => plano.pode('cores'))
 const cartao = computed(() => config.aparencia?.cartao || 'poster')
-const abas = computed(() => abasEscolhidas(config.aparencia))
+const abas = computed(() => abasEscolhidas(config.aparencia, plano.plano.value))
 const ligadas = computed(() => new Set(abas.value.map((a) => a.id)))
-const abertura = computed(() => abas.value.find((a) => a.id === config.aparencia?.abertura) || abas.value[0])
+const abertura = computed(() => aberturaAplicada(config.aparencia, plano.plano.value))
 
 const definir = (campo, valor) => { config.aparencia = { ...config.aparencia, [campo]: valor } }
 const alternarAba = (id, ligada) => { config.aparencia = alternarAbaBarra(config.aparencia, id, ligada) }
 const moverAba = (id, passo) => { config.aparencia = moverAbaBarra(config.aparencia, id, passo) }
 const nomeDoDestaque = computed(() => DESTAQUES.find((d) => d.id === destaque.value)?.nome || '')
 const nomeDoCartao = computed(() => FORMATOS_CARTAO.find((f) => f.id === cartao.value)?.nome || '')
-const sugestoes = computed(() => config.aparencia?.sugestoes || 'cards')
+const sugestoes = computed(() => sugestoesAplicadas(config.aparencia, plano.plano.value))
 const nomeDasSugestoes = computed(() => FORMATOS_SUGESTOES.find((f) => f.id === sugestoes.value)?.nome || '')
 </script>
 
 <template>
   <CartaoAjuste
     titulo="Cor de destaque"
-    :selo="nomeDoDestaque"
-    ligado
+    :selo="podeCores ? nomeDoDestaque : ''"
+    :ligado="podeCores"
     descricao="A cor dos botões, dos selos e do que está selecionado, no app inteiro."
   >
     <template #icone>
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 0 0 16" /></svg>
+    </template>
+    <template v-if="!podeCores" #acao>
+      <SeloPlano recurso="cores" />
     </template>
     <div class="cores d-flex flex-wrap gap-sx" role="radiogroup" aria-label="Cor de destaque">
       <button
@@ -60,7 +71,8 @@ const nomeDasSugestoes = computed(() => FORMATOS_SUGESTOES.find((f) => f.id === 
         role="radio"
         :aria-checked="destaque === cor.id"
         :aria-label="cor.nome"
-        :title="cor.nome"
+        :title="podeCores || cor.id === 'dourado' ? cor.nome : `${cor.nome} faz parte do plano Pro`"
+        :disabled="!podeCores && cor.id !== 'dourado'"
         @click="definir('destaque', cor.id)"
       />
     </div>
@@ -113,13 +125,17 @@ const nomeDasSugestoes = computed(() => FORMATOS_SUGESTOES.find((f) => f.id === 
         :class="{ ativa: sugestoes === f.id }"
         role="radio"
         :aria-checked="sugestoes === f.id"
+        :disabled="f.id === 'banner' && !plano.pode('banner')"
         @click="definir('sugestoes', f.id)"
       >
         <span class="amostra-sugestao radius-sx" :class="f.id" aria-hidden="true">
           <i /><i /><i />
         </span>
         <span class="formato-textos">
-          <strong>{{ f.nome }}</strong>
+          <strong>
+            {{ f.nome }}
+            <SeloPlano v-if="f.id === 'banner' && !plano.pode('banner')" recurso="banner" />
+          </strong>
           <small>{{ f.descricao }}</small>
         </span>
       </button>
@@ -128,12 +144,15 @@ const nomeDasSugestoes = computed(() => FORMATOS_SUGESTOES.find((f) => f.id === 
 
   <CartaoAjuste
     titulo="Tela de abertura"
-    :selo="abertura?.rotulo || ''"
-    ligado
+    :selo="plano.pode('abertura') ? (abertura?.rotulo || '') : ''"
+    :ligado="plano.pode('abertura')"
     descricao="Por onde o app começa quando você abre."
   >
     <template #icone>
       <svg viewBox="0 0 24 24"><path d="M4 7h16v13H4z" /><path d="M4 7l8-4 8 4" /></svg>
+    </template>
+    <template v-if="!plano.pode('abertura')" #acao>
+      <SeloPlano recurso="abertura" />
     </template>
     <div class="aberturas d-flex flex-wrap gap-sx" role="radiogroup" aria-label="Tela de abertura">
       <button
@@ -144,6 +163,7 @@ const nomeDasSugestoes = computed(() => FORMATOS_SUGESTOES.find((f) => f.id === 
         :class="{ ativa: abertura?.id === a.id }"
         role="radio"
         :aria-checked="abertura?.id === a.id"
+        :disabled="!plano.pode('abertura')"
         @click="definir('abertura', a.id)"
       >{{ a.rotulo }}</button>
     </div>
@@ -151,12 +171,15 @@ const nomeDasSugestoes = computed(() => FORMATOS_SUGESTOES.find((f) => f.id === 
 
   <CartaoAjuste
     titulo="Abas da barra"
-    :selo="`${abas.length} de ${ABAS_BARRA.length}`"
-    :ligado="abas.length !== ABAS_BARRA.length"
+    :selo="plano.pode('abas') ? `${abas.length} de ${ABAS_BARRA.length}` : ''"
+    :ligado="plano.pode('abas') && abas.length !== ABAS_BARRA.length"
     descricao="Quais atalhos ficam na barra, e em que ordem. O Perfil fica sempre."
   >
     <template #icone>
       <svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="3" /><circle cx="8" cy="12.5" r="1.2" /><circle cx="12" cy="12.5" r="1.2" /><circle cx="16" cy="12.5" r="1.2" /></svg>
+    </template>
+    <template v-if="!plano.pode('abas')" #acao>
+      <SeloPlano recurso="abas" />
     </template>
     <ul class="lista-abas d-grid gap-sx">
       <li
@@ -166,20 +189,20 @@ const nomeDasSugestoes = computed(() => FORMATOS_SUGESTOES.find((f) => f.id === 
       >
         <span class="nome-aba">{{ a.rotulo }}</span>
         <span class="setas d-flex gap-sx m-l-auto">
-          <button type="button" :disabled="i === 0" :aria-label="`Subir ${a.rotulo}`" @click="moverAba(a.id, -1)">↑</button>
-          <button type="button" :disabled="i === abas.length - 1" :aria-label="`Descer ${a.rotulo}`" @click="moverAba(a.id, 1)">↓</button>
+          <button type="button" :disabled="!plano.pode('abas') || i === 0" :aria-label="`Subir ${a.rotulo}`" @click="moverAba(a.id, -1)">↑</button>
+          <button type="button" :disabled="!plano.pode('abas') || i === abas.length - 1" :aria-label="`Descer ${a.rotulo}`" @click="moverAba(a.id, 1)">↓</button>
         </span>
         <button
           type="button"
           class="tirar"
-          :disabled="abas.length <= MINIMO_DE_ABAS"
+          :disabled="!plano.pode('abas') || abas.length <= MINIMO_DE_ABAS"
           :title="abas.length <= MINIMO_DE_ABAS ? `A barra precisa de pelo menos ${MINIMO_DE_ABAS} abas` : 'Tirar da barra'"
           :aria-label="`Tirar ${a.rotulo} da barra`"
           @click="alternarAba(a.id, false)"
         >Tirar</button>
       </li>
     </ul>
-    <div v-if="abas.length < ABAS_BARRA.length" class="fora d-flex flex-wrap align-center gap-sx m-t-sx">
+    <div v-if="plano.pode('abas') && abas.length < ABAS_BARRA.length" class="fora d-flex flex-wrap align-center gap-sx m-t-sx">
       <span class="fora-rotulo">Fora da barra:</span>
       <button
         v-for="a in ABAS_BARRA.filter((x) => !ligadas.has(x.id))"
@@ -201,7 +224,11 @@ const nomeDasSugestoes = computed(() => FORMATOS_SUGESTOES.find((f) => f.id === 
   cursor: pointer;
   transition: transform 0.18s, box-shadow 0.18s;
 }
-.cor:hover { transform: scale(1.08); }
+.cor:hover:not(:disabled) { transform: scale(1.08); }
+.cor:disabled { cursor: default; opacity: 0.35; }
+.formato:disabled,
+.escolha:disabled { cursor: default; opacity: 0.45; }
+.formato-textos strong { display: flex; align-items: center; gap: 8px; }
 .cor.ativa {
   border-color: var(--cream);
   box-shadow: 0 0 0 3px rgba(var(--gold-rgb), 0.35);
