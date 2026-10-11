@@ -12,23 +12,30 @@ import { useContaStore } from '@/stores/conta'
 import { useHistoricoStore } from '@/stores/historico'
 import { useListasStore } from '@/stores/listas'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
+import { useConfigStore } from '@/stores/config'
+import { fotoDeExibicao, idadeEm, nomeDeExibicao } from '@/utils/perfil'
 
 const conta = useContaStore()
 const historico = useHistoricoStore()
 const listas = useListasStore()
 const acompanhamento = useAcompanhamentoStore()
+const config = useConfigStore()
 
-const emit = defineEmits(['entrar'])
+const emit = defineEmits(['entrar', 'editar'])
 
 const fotoFalhou = ref(false)
-watch(() => conta.usuario?.foto, () => { fotoFalhou.value = false })
+watch(() => fotoDeExibicao(config.perfil, conta.usuario), () => { fotoFalhou.value = false })
 
-const nome = computed(() => conta.usuario?.nome || (conta.conectadoGoogle ? 'Conta Google' : 'Visitante'))
+// o que a pessoa preencheu em "Editar perfil" vence o que veio do Google (utils/perfil.js)
+const nome = computed(() => nomeDeExibicao(config.perfil, conta.usuario, conta.conectadoGoogle))
 const inicial = computed(() => nome.value.trim().charAt(0).toUpperCase() || 'M')
-const temFoto = computed(() => conta.conectadoGoogle && conta.usuario?.foto && !fotoFalhou.value)
-const recado = computed(() => (conta.conectadoGoogle
-  ? conta.usuario?.email
-  : 'Dados só neste aparelho'))
+const foto = computed(() => fotoDeExibicao(config.perfil, conta.usuario))
+const temFoto = computed(() => Boolean(foto.value) && !fotoFalhou.value)
+const idade = computed(() => idadeEm(config.perfil?.nascimento))
+const recado = computed(() => {
+  if (!conta.conectadoGoogle) return 'Dados só neste aparelho'
+  return [conta.usuario?.email, idade.value !== null ? `${idade.value} anos` : ''].filter(Boolean).join(' · ')
+})
 
 const numeros = computed(() => [
   { chave: 'vistos', valor: historico.total, rotulo: historico.total === 1 ? 'visto' : 'vistos', para: { name: 'listas', query: { aba: 'assistidos' } } },
@@ -42,7 +49,7 @@ const numeros = computed(() => [
   <section class="cartao-perfil radius-default p-default">
     <div class="identidade d-flex align-center gap-default">
       <span class="foto d-grid grid-center radius-full">
-        <img v-if="temFoto" :src="conta.usuario.foto" alt="" referrerpolicy="no-referrer" @error="fotoFalhou = true" />
+        <img v-if="temFoto" :src="foto" alt="" referrerpolicy="no-referrer" @error="fotoFalhou = true" />
         <template v-else>{{ inicial }}</template>
       </span>
 
@@ -51,9 +58,16 @@ const numeros = computed(() => [
         <span class="recado">{{ recado }}</span>
       </div>
 
-      <!-- sem conta, entrar é a ação principal da tela e mora aqui, não numa lista abaixo -->
+      <!-- com conta, editar o perfil; sem conta, entrar é a ação principal da tela -->
       <button
-        v-if="!conta.conectadoGoogle"
+        v-if="conta.conectadoGoogle"
+        type="button"
+        class="editar radius-md"
+        aria-label="Editar perfil"
+        @click="emit('editar')"
+      >Editar</button>
+      <button
+        v-else
         type="button"
         class="entrar radius-md"
         :disabled="conta.carregando"
@@ -113,7 +127,8 @@ const numeros = computed(() => [
   color: rgba(42, 31, 8, 0.72);
   font-size: 12px;
 }
-.entrar {
+.entrar,
+.editar {
   flex: 0 0 auto;
   padding: 8px 16px;
   border: 0;
@@ -124,7 +139,8 @@ const numeros = computed(() => [
   font-weight: 700;
   cursor: pointer;
 }
-.entrar:hover { background: #3d2d0c; }
+.entrar:hover,
+.editar:hover { background: #3d2d0c; }
 .entrar:disabled { opacity: 0.6; pointer-events: none; }
 
 /* os números: divisórias entre eles, como num cabeçalho de perfil */

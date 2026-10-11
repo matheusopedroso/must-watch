@@ -1,17 +1,23 @@
 <script setup>
-/* Foto da conta Google (ou a inicial; sem login, ícone de pessoa). Usado no menu do topo e na barra do celular. */
+/* Foto do perfil (a escolhida, ou a do Google, ou a inicial; sem login, ícone de pessoa).
+   Usado no menu do topo e na barra do celular. */
 import { computed, ref, watch } from 'vue'
 import { useContaStore } from '@/stores/conta'
+import { useConfigStore } from '@/stores/config'
+import { fotoDeExibicao } from '@/utils/perfil'
 
 const conta = useContaStore()
+const config = useConfigStore()
 const fotoFalhou = ref(false)
-watch(() => conta.usuario?.foto, () => { fotoFalhou.value = false })
-const inicial = computed(() => (conta.usuario?.nome || conta.usuario?.email || 'G').trim().charAt(0).toUpperCase())
+// a foto escolhida em "Editar perfil" vence a do Google
+const foto = computed(() => fotoDeExibicao(config.perfil, conta.usuario))
+watch(foto, () => { fotoFalhou.value = false })
+const inicial = computed(() => (config.perfil?.nome || conta.usuario?.nome || conta.usuario?.email || 'G').trim().charAt(0).toUpperCase())
 </script>
 
 <template>
-  <span v-if="conta.conectadoGoogle && conta.usuario?.foto && !fotoFalhou" class="avatar">
-    <img :src="conta.usuario.foto" alt="" referrerpolicy="no-referrer" @error="fotoFalhou = true" />
+  <span v-if="conta.conectadoGoogle && foto && !fotoFalhou" class="avatar">
+    <img :src="foto" alt="" referrerpolicy="no-referrer" @error="fotoFalhou = true" />
   </span>
   <span v-else-if="conta.conectadoGoogle" class="avatar">{{ inicial }}</span>
   <svg v-else class="sem-conta" viewBox="0 0 24 24" aria-hidden="true">

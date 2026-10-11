@@ -124,7 +124,13 @@ const iguaisDadosFirebase = (a, b) => {
   return JSON.stringify(normalizar(a)) === JSON.stringify(normalizar(b))
 }
 
-export async function salvarListasFirebase(uid, queroVer, listas) {
+/*
+ * `identidade` é o nome que a pessoa escolheu em "Editar perfil" (stores/listas.js manda).
+ * Vazio, vale o nome da conta Google. A FOTO continua sendo a do Google, de propósito: a
+ * escolhida é uma data URL de ~8 kB e a cópia pública é lida por quem navega em "Populares" —
+ * oito mil caracteres por lista ali custam banda de todo mundo, para uma miniatura.
+ */
+export async function salvarListasFirebase(uid, queroVer, listas, identidade = null) {
   if (!firebaseConfigurado || !uid) return
 
   const contexto = await obterContextoFirestore()
@@ -181,7 +187,7 @@ export async function salvarListasFirebase(uid, queroVer, listas) {
       const lista = listas.find((l) => String(l.id) === String(listaId))
       if (!lista) continue
       const ref = doc(publicas, idPublico(uid, listaId))
-      const copia = copiaPublica(lista, uid, { nome: perfil?.nome, foto: perfil?.foto })
+      const copia = copiaPublica(lista, uid, { nome: identidade?.nome || perfil?.nome, foto: perfil?.foto })
       // ao publicar, confere (1 leitura, só nessa hora) se outro aparelho já publicou: aí não zera `salvos`
       // (as regras recusariam, e o lote inteiro — com a lista privada — falharia)
       const criar = nova && !(await contexto.firestore.getDoc(ref).then((d) => d.exists()).catch(() => false))
@@ -238,6 +244,11 @@ export async function salvarConfigFirebase(uid, config) {
       filtros: config.filtros && typeof config.filtros === 'object' ? config.filtros : {},
       avisos: config.avisos && typeof config.avisos === 'object' ? config.avisos : {},
       home: config.home && typeof config.home === 'object' ? config.home : {},
+      // ATENÇÃO: esta lista é um filtro. Campo novo no snapshotLocal() do stores/config.js
+      // que não entre aqui sincroniza no aparelho e some ao trocar de celular.
+      aparencia: config.aparencia && typeof config.aparencia === 'object' ? config.aparencia : {},
+      naoMostrar: config.naoMostrar && typeof config.naoMostrar === 'object' ? config.naoMostrar : {},
+      perfil: config.perfil && typeof config.perfil === 'object' ? config.perfil : {},
       atualizadoEm: Date.now(),
     },
   )

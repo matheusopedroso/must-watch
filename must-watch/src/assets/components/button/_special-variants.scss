@@ -345,4 +345,32 @@
         );   
              
     }
+
+    /*
+     * Link discreto: a ação secundária que não merece contorno nem fundo — "Cancelar",
+     * "Tirar", "Voltar à foto do Google". É o mesmo desenho do .aj-link do CartaoAjuste,
+     * que só valia dentro do slot dele (:slotted); aqui vale em qualquer lugar, inclusive
+     * dentro de um modal.
+     *   <button class="btn link-discreto">Cancelar</button>
+     */
+    &.link-discreto {
+        min-height: 0 !important;
+        height: auto !important;
+        padding: 8px 4px !important;
+        border: 0 !important;
+        background: none !important;
+        color: var(--muted) !important;
+        font-family: var(--ui);
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        box-shadow: none !important;
+        cursor: pointer;
+
+        &:is(:hover, :focus-visible, :focus) {
+            color: var(--cream) !important;
+            box-shadow: none !important;
+        }
+    }
 }

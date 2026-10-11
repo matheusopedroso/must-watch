@@ -11,8 +11,16 @@ import {
   salvarListasFirebase,
 } from '@/services/firebase'
 import { aoFaltarEspaco } from '@/utils/armazenamento'
+import { useConfigStore } from './config'
 
 const novoId = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+
+/* o nome que vai na cópia pública da lista: o escolhido em "Editar perfil" (vazio = o do Google) */
+function identidade() {
+  const perfil = useConfigStore().perfil
+  const nome = [perfil?.nome, perfil?.sobrenome].filter(Boolean).join(' ').trim()
+  return nome ? { nome } : null
+}
 
 export const useListasStore = defineStore('listas', () => {
   const queroVer = useLocalStorage('mustwatch:quero-ver', [], { onError: aoFaltarEspaco('mustwatch:quero-ver', () => queroVer.value) })
@@ -49,7 +57,7 @@ export const useListasStore = defineStore('listas', () => {
         firebaseUid = firebaseUid || (await garantirUsuarioFirebase())?.uid || null
         if (!firebaseUid) return
         uidAssociado.value = firebaseUid
-        await salvarListasFirebase(firebaseUid, snapshot.queroVer, snapshot.listas)
+        await salvarListasFirebase(firebaseUid, snapshot.queroVer, snapshot.listas, identidade())
       })
       .catch((erro) => {
         console.error('[Must Watch] Falha ao sincronizar listas no Firestore:', erro)
@@ -101,7 +109,7 @@ export const useListasStore = defineStore('listas', () => {
         } else {
           // Primeira sincronização: mantém o que já existia no localStorage e
           // transforma isso em dados da conta atual.
-          await salvarListasFirebase(uid, queroVer.value, listas.value)
+          await salvarListasFirebase(uid, queroVer.value, listas.value, identidade())
         }
 
         uidAssociado.value = uid

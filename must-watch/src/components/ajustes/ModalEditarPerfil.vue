@@ -1,0 +1,221 @@
+<script setup>
+/*
+ * Editar perfil: nome, sobrenome, data de nascimento, foto, gênero favorito, filme e série
+ * da vida. Abre do cartão do topo do Perfil e do cartão em Perfil → Conta.
+ *
+ * O formulário trabalha numa CÓPIA e só grava no "Salvar": mexer e desistir não deixa rastro,
+ * e o app não fica gravando no Firestore a cada tecla (o store persiste com atraso, mas uma
+ * gravação por letra ainda seria uma gravação por letra).
+ *
+ * Tudo isso entra no mesmo documento de configurações que já é lido e gravado: nenhuma
+ * leitura a mais, e nada de Firebase Storage (ver utils/fotoPerfil.js sobre a foto).
+ */
+import { computed, ref, watch } from 'vue'
+import ModalBase from '@/components/ModalBase.vue'
+import EscolherTitulo from '@/components/ajustes/EscolherTitulo.vue'
+import { CATALOGO_GENEROS, useConfigStore } from '@/stores/config'
+import { useContaStore } from '@/stores/conta'
+import { useUiStore } from '@/stores/ui'
+import {
+  IDADE_MAXIMA,
+  LIMITE_NOME,
+  LIMITE_SOBRENOME,
+  PERFIL_PADRAO,
+  fotoDeExibicao,
+  idadeEm,
+  limparPerfil,
+  nascimentoValido,
+} from '@/utils/perfil'
+import { prepararFotoDePerfil } from '@/utils/fotoPerfil'
+
+const props = defineProps({ aberto: { type: Boolean, default: false } })
+const emit = defineEmits(['fechar'])
+
+const config = useConfigStore()
+const conta = useContaStore()
+const ui = useUiStore()
+
+const rascunho = ref({ ...PERFIL_PADRAO })
+const erroFoto = ref('')
+const carregandoFoto = ref(false)
+const arquivo = ref(null)
+
+/* abrir sempre recomeça da cópia do que está salvo */
+watch(() => props.aberto, (aberto) => {
+  if (!aberto) return
+  rascunho.value = limparPerfil(config.perfil || {})
+  erroFoto.value = ''
+}, { immediate: true })
+
+const idade = computed(() => idadeEm(rascunho.value.nascimento))
+const dataRuim = computed(() => Boolean(rascunho.value.nascimento) && !nascimentoValido(rascunho.value.nascimento))
+const fotoAtual = computed(() => fotoDeExibicao(rascunho.value, conta.usuario))
+const temFotoPropria = computed(() => Boolean(rascunho.value.foto))
+const inicial = computed(() => (rascunho.value.nome || conta.usuario?.nome || 'M').trim().charAt(0).toUpperCase())
+const hoje = new Date().toISOString().slice(0, 10)
+
+async function escolherFoto(evento) {
+  const file = evento.target.files?.[0]
+  evento.target.value = '' // escolher o mesmo arquivo de novo tem de disparar outra vez
+  if (!file) return
+  erroFoto.value = ''
+  carregandoFoto.value = true
+  try {
+    rascunho.value = { ...rascunho.value, foto: await prepararFotoDePerfil(file) }
+  } catch (erro) {
+    erroFoto.value = erro?.message || 'Não deu para usar essa imagem.'
+  } finally {
+    carregandoFoto.value = false
+  }
+}
+const tirarFoto = () => { rascunho.value = { ...rascunho.value, foto: '' }; erroFoto.value = '' }
+
+function salvar() {
+  config.perfil = limparPerfil(rascunho.value)
+  ui.avisar('Perfil salvo ✓')
+  emit('fechar')
+}
+</script>
+
+<template>
+  <ModalBase :aberto="aberto" rotulo="Editar perfil" largura="560px" @fechar="emit('fechar')">
+    <h2 class="titulo">Editar perfil</h2>
+    <p class="desc">Só você vê isto — menos o nome e a foto, que aparecem nas listas que você publicar.</p>
+
+    <form class="formulario d-grid gap-default" @submit.prevent="salvar">
+      <!-- foto -->
+      <div class="bloco-foto d-flex align-center gap-default">
+        <span class="foto d-grid grid-center radius-full">
+          <img v-if="fotoAtual" :src="fotoAtual" alt="" referrerpolicy="no-referrer" />
+          <template v-else>{{ inicial }}</template>
+        </span>
+        <div class="foto-acoes d-grid gap-sx">
+          <label class="btn contorno smaller rotulo-arquivo">
+            {{ carregandoFoto ? 'Preparando…' : (temFotoPropria ? 'Trocar foto' : 'Enviar foto') }}
+            <input ref="arquivo" type="file" accept="image/*" :disabled="carregandoFoto" @change="escolherFoto" />
+          </label>
+          <button v-if="temFotoPropria" type="button" class="btn link-discreto" @click="tirarFoto">
+            {{ conta.usuario?.foto ? 'Voltar à foto do Google' : 'Tirar foto' }}
+          </button>
+          <p v-if="erroFoto" class="erro">{{ erroFoto }}</p>
+          <p v-else class="dica">Fica quadrada, com 192 px — não ocupa espaço nem demora para carregar.</p>
+        </div>
+      </div>
+
+      <!-- nome -->
+      <div class="dupla d-grid gap-default">
+        <label class="campo-rotulo">
+          <span>Nome</span>
+          <input v-model="rascunho.nome" type="text" class="campo p-sx radius-sx" :maxlength="LIMITE_NOME" autocomplete="given-name" />
+        </label>
+        <label class="campo-rotulo">
+          <span>Sobrenome</span>
+          <input v-model="rascunho.sobrenome" type="text" class="campo p-sx radius-sx" :maxlength="LIMITE_SOBRENOME" autocomplete="family-name" />
+        </label>
+      </div>
+      <p v-if="conta.usuario?.nome && !rascunho.nome" class="dica">
+        Em branco, fica valendo o nome da conta Google: <strong>{{ conta.usuario.nome }}</strong>.
+      </p>
+
+      <!-- nascimento -->
+      <label class="campo-rotulo">
+        <span>Data de nascimento</span>
+        <input v-model="rascunho.nascimento" type="date" class="campo p-sx radius-sx" :max="hoje" autocomplete="bday" />
+      </label>
+      <p v-if="dataRuim" class="erro">Essa data não existe, está no futuro ou passa de {{ IDADE_MAXIMA }} anos.</p>
+      <p v-else-if="idade !== null" class="dica">
+        Isso dá <strong>{{ idade }} anos</strong>. Guardamos a data, não a idade — assim ela continua certa no ano que vem.
+      </p>
+
+      <!-- gênero favorito -->
+      <div>
+        <p class="campo-titulo">Gênero favorito</p>
+        <div class="generos d-flex flex-wrap gap-sx" role="radiogroup" aria-label="Gênero favorito">
+          <button
+            v-for="g in CATALOGO_GENEROS"
+            :key="g.id"
+            type="button"
+            class="genero radius-pilula p-bl-sx p-i-default"
+            :class="{ ativo: rascunho.generoFavorito === g.id }"
+            role="radio"
+            :aria-checked="rascunho.generoFavorito === g.id"
+            @click="rascunho.generoFavorito = rascunho.generoFavorito === g.id ? null : g.id"
+          >{{ g.nome }}</button>
+        </div>
+      </div>
+
+      <EscolherTitulo v-model="rascunho.filmeDaVida" tipo="filme" rotulo="Filme da vida" />
+      <EscolherTitulo v-model="rascunho.serieDaVida" tipo="serie" rotulo="Série da vida" />
+
+      <div class="acoes d-flex align-center justify-between gap-default">
+        <button type="button" class="btn link-discreto" @click="emit('fechar')">Cancelar</button>
+        <button type="submit" class="btn primary medium" :disabled="carregandoFoto || dataRuim">Salvar</button>
+      </div>
+    </form>
+  </ModalBase>
+</template>
+
+<style scoped>
+.titulo { margin: 0 0 8px; font-family: var(--display); font-size: 24px; line-height: 1.1; }
+.desc { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
+
+.foto {
+  flex: 0 0 auto;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  background: rgba(var(--gold-rgb), 0.12);
+  color: var(--gold);
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 800;
+}
+.foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-acoes { min-width: 0; justify-items: start; }
+/* o <input type=file> some: quem aparece é o <label>, com o botão do design system */
+.rotulo-arquivo { cursor: pointer; }
+.rotulo-arquivo input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.rotulo-arquivo:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.dupla { grid-template-columns: 1fr 1fr; }
+@media (max-width: 520px) {
+  .dupla { grid-template-columns: 1fr; }
+  .bloco-foto { flex-wrap: wrap; }
+}
+.campo-rotulo { display: grid; gap: 8px; }
+.campo-rotulo > span,
+.campo-titulo {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.campo-rotulo > span { margin: 0; }
+.campo {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid rgba(244, 237, 224, 0.12);
+  background: rgba(244, 237, 224, 0.03);
+  color: var(--cream);
+  font-family: var(--ui);
+  font-size: 14px;
+}
+.campo:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.genero {
+  border: 1px solid rgba(244, 237, 224, 0.12);
+  background: rgba(244, 237, 224, 0.035);
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.genero:hover { color: var(--cream); background: rgba(244, 237, 224, 0.07); }
+.genero.ativo { border-color: var(--gold); background: var(--gold); color: var(--sobre-destaque); font-weight: 700; }
+.dica { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+/* o .aj-erro do CartaoAjuste é :slotted e não alcança o modal */
+.erro { margin: 0; color: var(--erro); font-size: 12px; line-height: 1.45; }
+.acoes { margin-top: 8px; }
+</style>

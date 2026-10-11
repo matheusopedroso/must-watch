@@ -5,6 +5,7 @@ import { AVISOS_PADRAO } from '@/utils/avisos'
 import { HOME_PADRAO } from '@/utils/secoesInicio'
 import { APARENCIA_PADRAO, aplicarDestaque } from '@/utils/aparencia'
 import { NAO_MOSTRAR_PADRAO } from '@/utils/naoMostrar'
+import { PERFIL_PADRAO, limparPerfil } from '@/utils/perfil'
 import { useLocalStorage } from '@vueuse/core'
 import {
   firebaseConfigurado,
@@ -79,6 +80,8 @@ export const useConfigStore = defineStore('config', () => {
   const aparencia = useLocalStorage('mustwatch:aparencia', copiar(APARENCIA_PADRAO), { mergeDefaults: true })
   // "Não me mostre" (utils/naoMostrar.js): gêneros bloqueados e títulos escondidos
   const naoMostrar = useLocalStorage('mustwatch:nao-mostrar', copiar(NAO_MOSTRAR_PADRAO), { mergeDefaults: true })
+  // Perfil preenchido pela pessoa (utils/perfil.js): nome, nascimento, foto, favoritos
+  const perfil = useLocalStorage('mustwatch:perfil', copiar(PERFIL_PADRAO), { mergeDefaults: true })
 
   // a cor vale no app inteiro: aplica agora e a cada troca (inclusive ao chegar de outro aparelho)
   watch(() => aparencia.value?.destaque, (cor) => aplicarDestaque(cor), { immediate: true })
@@ -99,6 +102,7 @@ export const useConfigStore = defineStore('config', () => {
       home: copiar(home.value),
       aparencia: copiar(aparencia.value),
       naoMostrar: copiar(naoMostrar.value),
+      perfil: limparPerfil(perfil.value),
     }
   }
 
@@ -129,7 +133,7 @@ export const useConfigStore = defineStore('config', () => {
     }, 500)
   }
 
-  watch([agenda, filtros, avisos, home, aparencia, naoMostrar], persistirAtual, { deep: true })
+  watch([agenda, filtros, avisos, home, aparencia, naoMostrar, perfil], persistirAtual, { deep: true })
 
   async function inicializarFirebase(forcar = false) {
     if (forcar) {
@@ -161,6 +165,7 @@ export const useConfigStore = defineStore('config', () => {
             home.value = copiar(HOME_PADRAO)
             aparencia.value = copiar(APARENCIA_PADRAO)
             naoMostrar.value = copiar(NAO_MOSTRAR_PADRAO)
+            perfil.value = copiar(PERFIL_PADRAO)
             sincronizandoRemoto = false
             uidAssociado.value = ''
           }
@@ -197,6 +202,7 @@ export const useConfigStore = defineStore('config', () => {
             generos: Array.isArray(remoto.naoMostrar?.generos) ? remoto.naoMostrar.generos : [],
             titulos: Array.isArray(remoto.naoMostrar?.titulos) ? remoto.naoMostrar.titulos : [],
           }
+          perfil.value = limparPerfil(remoto.perfil || {})
           sincronizandoRemoto = false
         } else if (mudouDeConta) {
           sincronizandoRemoto = true
@@ -206,6 +212,7 @@ export const useConfigStore = defineStore('config', () => {
           home.value = copiar(HOME_PADRAO)
           aparencia.value = copiar(APARENCIA_PADRAO)
           naoMostrar.value = copiar(NAO_MOSTRAR_PADRAO)
+          perfil.value = copiar(PERFIL_PADRAO)
           sincronizandoRemoto = false
         } else {
           // Primeira sincronização: mantém os ajustes que já estavam no
@@ -244,6 +251,7 @@ export const useConfigStore = defineStore('config', () => {
     home,
     aparencia,
     naoMostrar,
+    perfil,
     definirGeneroDoDia,
     restaurarAgenda,
     inicializarFirebase,

@@ -10,7 +10,7 @@
  * seções. Os endereços antigos continuam valendo: ?aba=avisos é o que as notificações já
  * enviadas abrem, e ?aba=conteudo&abrir=streamings é o atalho do chip de streamings.
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
@@ -24,6 +24,8 @@ import AvisosAjuste from '@/components/AvisosAjuste.vue'
 import SecoesInicioAjuste from '@/components/SecoesInicioAjuste.vue'
 import NaoMostrarAjuste from '@/components/ajustes/NaoMostrarAjuste.vue'
 import AparenciaAjuste from '@/components/ajustes/AparenciaAjuste.vue'
+import PerfilAjuste from '@/components/ajustes/PerfilAjuste.vue'
+import ModalEditarPerfil from '@/components/ajustes/ModalEditarPerfil.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import CartaoPerfil from '@/components/perfil/CartaoPerfil.vue'
 import LinhaPerfil from '@/components/perfil/LinhaPerfil.vue'
@@ -62,6 +64,7 @@ const seloDaSecao = (id) => (id === 'avisos' && naoVistos.value
 const paraSecao = (id) => ({ name: 'ajustes', query: { aba: id } })
 
 const sair = useSairDaConta()
+const editandoPerfil = ref(false)
 
 async function entrar() {
   const ok = await conta.entrarGoogle()
@@ -90,7 +93,7 @@ async function solicitarConteudoAdulto() {
     <CabecalhoTela titulo="Perfil" :subtitulo="conta.conectadoGoogle ? 'sua conta e seus ajustes' : 'seus ajustes'" />
 
     <div class="pf">
-      <CartaoPerfil @entrar="entrar" />
+      <CartaoPerfil @entrar="entrar" @editar="editandoPerfil = true" />
 
       <nav class="pf-lista d-grid gap-sx m-t-default" aria-label="Seções do perfil">
         <LinhaPerfil
@@ -127,6 +130,7 @@ async function solicitarConteudoAdulto() {
 
     <div class="pf d-flex gap-sx">
       <template v-if="secao.id === 'conta'">
+        <PerfilAjuste v-if="conta.conectadoGoogle" @editar="editandoPerfil = true" />
         <ContaGoogle />
         <TraktIntegracao />
       </template>
@@ -177,6 +181,8 @@ async function solicitarConteudoAdulto() {
       </template>
     </div>
   </template>
+
+  <ModalEditarPerfil :aberto="editandoPerfil" @fechar="editandoPerfil = false" />
 </template>
 
 <style scoped>
