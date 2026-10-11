@@ -12,6 +12,12 @@ import { mostraNoCartao } from '@/utils/aparencia'
 const props = defineProps({
   midia: { type: Object, required: true },
   soPoster: { type: Boolean, default: false }, // sem título/ano embaixo (o pôster já identifica)
+  /*
+   * Quanto da tela este cartão ocupa, para o navegador escolher a versão da imagem. O padrão
+   * é o dos trilhos de detalhe (210 px fixos, 150 no celular — TrilhoComSetas.vue); a grade
+   * manda o seu, que muda com o tamanho escolhido em Aparência (GradeMidias.vue).
+   */
+  sizes: { type: String, default: '(max-width: 560px) 150px, 210px' },
 })
 const ui = useUiStore()
 const config = useConfigStore()
@@ -54,7 +60,7 @@ const temSelo = computed(() => Boolean(nota.value) || (mostra('tipo') && props.m
         :class="{ cena: emCena }"
         :src="imagemCarregada ? (emCena ? imagemFundo(arte) : imagem(arte, 'c')) : undefined"
         :srcset="imagemCarregada ? (emCena ? srcsetCena(arte) : srcsetPoster(arte)) : undefined"
-        sizes="(max-width: 560px) 46vw, (max-width: 899px) 30vw, 230px"
+        :sizes="sizes"
         :alt="emCena ? `Cena de ${midia.titulo}` : `Pôster de ${midia.titulo}`"
         loading="lazy"
       />

@@ -60,15 +60,47 @@ export function mostraNoCartao(aparencia, campo) {
 }
 
 /*
- * Quantos cartões por linha nas grades. Os números são colunas no computador e no celular,
- * nessa ordem — a grade sempre teve metade das colunas no celular, e manter isso evita
- * pôster de 40 px numa tela estreita.
+ * Quantos cartões por linha nas grades, em três faixas de tela:
+ *
+ *   colunas        computador (≥ 900 px)
+ *   colunasTablet  tablet e celular deitado (561–899 px)
+ *   colunasMovel   celular em pé (≤ 560 px)
+ *
+ * Os cortes são 560 e 900 de propósito: são os mesmos de TrilhoComSetas.vue e os mesmos que
+ * o `sizes` do cartão declara ao navegador. Quando a grade trocava de colunas em 719 px e o
+ * cartão dizia "30vw até 899", o tablet pegava a contagem do computador (seis colunas de
+ * 110 px no Compacto) e ainda baixava a imagem do tamanho errado.
  */
 export const DENSIDADES = [
-  { id: 'grande', nome: 'Grande', descricao: 'Menos títulos por linha, pôster maior.', colunas: 3, colunasMovel: 2 },
-  { id: 'padrao', nome: 'Padrão', descricao: 'O equilíbrio de sempre.', colunas: 4, colunasMovel: 2 },
-  { id: 'compacto', nome: 'Compacto', descricao: 'Mais títulos de uma vez, pôster menor.', colunas: 6, colunasMovel: 3 },
+  { id: 'grande', nome: 'Grande', descricao: 'Menos títulos por linha, pôster maior.', colunas: 3, colunasTablet: 2, colunasMovel: 2 },
+  { id: 'padrao', nome: 'Padrão', descricao: 'O equilíbrio de sempre.', colunas: 4, colunasTablet: 3, colunasMovel: 2 },
+  { id: 'compacto', nome: 'Compacto', descricao: 'Mais títulos de uma vez, pôster menor.', colunas: 6, colunasTablet: 4, colunasMovel: 3 },
 ]
+
+/*
+ * O `sizes` do <img> dos cartões DA GRADE: quanto da tela cada cartão ocupa em cada faixa.
+ * Sem isto o navegador acredita no valor fixo que estava escrito no cartão (230 px) e baixa
+ * um w500 para um cartão de 160 px no Compacto, ou um w500 borrado para os 336 px do Grande.
+ *
+ * As contas usam a grade de verdade: 1072 px de largura máxima, 16 px de espaço nas beiradas
+ * e 16 px entre cartões. Nas faixas estreitas sai em vw, arredondado para cima — declarar um
+ * pouco mais é seguro (imagem um degrau maior), declarar menos deixa borrado.
+ */
+const LARGURA_MAXIMA_GRADE = 1072
+const ESPACO_GRADE = 16
+
+const vwPorColuna = (n, larguraDeReferencia) =>
+  Math.ceil(((larguraDeReferencia - ESPACO_GRADE * (n + 1)) / n / larguraDeReferencia) * 100)
+
+export function sizesDaGrade(densidade) {
+  const d = densidade || DENSIDADES.find((x) => x.id === 'padrao')
+  const pc = Math.round((LARGURA_MAXIMA_GRADE - ESPACO_GRADE * (d.colunas + 1)) / d.colunas)
+  return [
+    `(max-width: 560px) ${vwPorColuna(d.colunasMovel, 560)}vw`,
+    `(max-width: 899px) ${vwPorColuna(d.colunasTablet, 899)}vw`,
+    `${pc}px`,
+  ].join(', ')
+}
 
 /*
  * A linha de baixo das faixas ("2014 · Filme"), montada com o que está ligado. As faixas que

@@ -3,7 +3,7 @@ import CartaoMidia from './CartaoMidia.vue'
 import { computed } from 'vue'
 import { useSemOcultos } from '@/composables/useSemOcultos'
 import { useConfigStore } from '@/stores/config'
-import { densidadeAplicada } from '@/utils/aparencia'
+import { densidadeAplicada, sizesDaGrade } from '@/utils/aparencia'
 
 const props = defineProps({
   midias: { type: Array, default: () => [] },
@@ -16,10 +16,14 @@ const visiveis = useSemOcultos(() => props.midias)
 
 /* quantos por linha: Perfil → Aparência (utils/aparencia.js) */
 const config = useConfigStore()
-const colunas = computed(() => {
-  const d = densidadeAplicada(config.aparencia)
-  return { '--colunas': d.colunas, '--colunas-movel': d.colunasMovel }
-})
+const densidade = computed(() => densidadeAplicada(config.aparencia))
+const colunas = computed(() => ({
+  '--colunas': densidade.value.colunas,
+  '--colunas-tablet': densidade.value.colunasTablet,
+  '--colunas-movel': densidade.value.colunasMovel,
+}))
+/* o cartão precisa saber quanto da tela ele ocupa para baixar a imagem do tamanho certo */
+const sizes = computed(() => sizesDaGrade(densidade.value))
 </script>
 
 <template>
@@ -35,6 +39,7 @@ const colunas = computed(() => {
       v-else
       :key="m.chave"
       :midia="m"
+      :sizes="sizes"
       :class="{ destaque: m.chave === destaque }"
     />
   </div>
@@ -49,7 +54,13 @@ padding: 0 16px;
   max-width: 1072px;
 margin: 0 auto;
 }
-@media (max-width: 719px) {
+/* tablet e celular deitado: nem a contagem do computador nem a do celular em pé serve */
+@media (max-width: 899px) {
+  .grade {
+    grid-template-columns: repeat(var(--colunas-tablet, 3), minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
   .grade {
     grid-template-columns: repeat(var(--colunas-movel, 2), minmax(0, 1fr));
   }

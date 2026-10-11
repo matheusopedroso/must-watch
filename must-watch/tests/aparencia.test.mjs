@@ -109,6 +109,7 @@ test('as abas do util batem com as rotas de verdade do app', () => {
 /* ── o que aparece no cartão e o tamanho da grade ──────────────────── */
 const {
   CARTAO_CAMPOS, CARTAO_MOSTRA_PADRAO, DENSIDADES, densidadeAplicada, infoDoTitulo, mostraNoCartao,
+  sizesDaGrade,
 } = await import('../src/utils/aparencia.js')
 
 test('por padrão o cartão mostra tudo', () => {
@@ -149,9 +150,41 @@ test('densidade: o padrão é 4 colunas, e as opções descem e sobem a partir d
   assert.equal(densidadeAplicada({ densidade: 'grande' }).colunas, 3)
 })
 
-test('densidade: o celular nunca tem mais colunas que o computador', () => {
+test('densidade: a contagem só cresce com a tela (celular ≤ tablet ≤ computador)', () => {
   for (const d of DENSIDADES) {
-    assert.ok(d.colunasMovel < d.colunas, `${d.id}: ${d.colunasMovel} no celular × ${d.colunas} no PC`)
+    assert.ok(d.colunasMovel <= d.colunasTablet, `${d.id}: ${d.colunasMovel} no celular × ${d.colunasTablet} no tablet`)
+    assert.ok(d.colunasTablet <= d.colunas, `${d.id}: ${d.colunasTablet} no tablet × ${d.colunas} no PC`)
+    assert.ok(d.colunasMovel < d.colunas, `${d.id}: o celular tem de ser mais folgado que o PC`)
     assert.ok(d.colunasMovel >= 2, `${d.id}: menos de 2 no celular deixaria o cartão gigante`)
+  }
+})
+
+test('densidade: nenhum cartão fica pequeno demais para ler o pôster', () => {
+  // (1072 − 16 de beirada × 2 − 16 entre cartões) ÷ colunas, no computador
+  for (const d of DENSIDADES) {
+    const largura = (1072 - 16 * (d.colunas + 1)) / d.colunas
+    assert.ok(largura >= 150, `${d.id}: ${Math.round(largura)} px por cartão no computador`)
+    const tablet = (899 - 16 * (d.colunasTablet + 1)) / d.colunasTablet
+    assert.ok(tablet >= 150, `${d.id}: ${Math.round(tablet)} px por cartão no tablet`)
+    const movel = (360 - 16 * (d.colunasMovel + 1)) / d.colunasMovel
+    assert.ok(movel >= 90, `${d.id}: ${Math.round(movel)} px por cartão num celular de 360`)
+  }
+})
+
+test('sizes: as três faixas batem com os cortes do CSS e com a largura real do cartão', () => {
+  assert.equal(sizesDaGrade(densidadeAplicada({})), '(max-width: 560px) 46vw, (max-width: 899px) 31vw, 248px')
+  assert.equal(sizesDaGrade(densidadeAplicada({ densidade: 'grande' })), '(max-width: 560px) 46vw, (max-width: 899px) 48vw, 336px')
+  assert.equal(sizesDaGrade(densidadeAplicada({ densidade: 'compacto' })), '(max-width: 560px) 30vw, (max-width: 899px) 23vw, 160px')
+  assert.equal(sizesDaGrade(undefined), sizesDaGrade(densidadeAplicada({})), 'sem densidade, o padrão')
+})
+
+test('sizes: nunca declara MENOS do que o cartão mede (imagem borrada)', () => {
+  const trechos = (s) => s.split(', ')
+  for (const d of DENSIDADES) {
+    const [movel, tablet, pc] = trechos(sizesDaGrade(d))
+    const vw = (t) => Number(t.match(/([\d.]+)vw/)[1])
+    assert.ok((vw(movel) / 100) * 560 >= (560 - 16 * (d.colunasMovel + 1)) / d.colunasMovel, `${d.id} celular`)
+    assert.ok((vw(tablet) / 100) * 899 >= (899 - 16 * (d.colunasTablet + 1)) / d.colunasTablet, `${d.id} tablet`)
+    assert.equal(Number(pc.replace('px', '')), Math.round((1072 - 16 * (d.colunas + 1)) / d.colunas), `${d.id} PC`)
   }
 })

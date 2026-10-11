@@ -180,8 +180,11 @@ const densidade = computed(() => densidadeAplicada(config.aparencia))
       </button>
     </div>
     <p class="aj-nota">
-      No computador são {{ DENSIDADES.map((d) => d.colunas).join(', ') }} por linha. No celular,
-      Grande e Padrão mostram 2 — abaixo disso o pôster fica maior que a tela.
+      Cada tela recebe a contagem que cabe nela: no celular em pé são
+      {{ DENSIDADES.map((d) => d.colunasMovel).join(', ') }} por linha, no tablet
+      {{ DENSIDADES.map((d) => d.colunasTablet).join(', ') }} e no computador
+      {{ DENSIDADES.map((d) => d.colunas).join(', ') }} — na mesma ordem dos três tamanhos
+      acima. Menos que isso no celular deixaria o pôster maior que a tela.
     </p>
   </CartaoAjuste>
 
