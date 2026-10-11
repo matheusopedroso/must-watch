@@ -1,0 +1,112 @@
+<script setup>
+/*
+ * Agenda da semana: qual gênero cai em cada dia da Sessão do dia.
+ *
+ * Abre de dois lugares: do cartão em Perfil → Conteúdo e do lápis ao lado da tira de dias
+ * na própria Sessão — que é onde a pessoa percebe que quinta é Terror e pensa "queria trocar".
+ *
+ * A escolha é um <select> de verdade, não uma fileira de chips: são 7 dias × 18 gêneros, e
+ * 126 pílulas numa tela de celular seriam um labirinto. O select nativo abre a roleta do
+ * sistema, já funciona com teclado e leitor de tela, e cabe nas sete linhas sem rolar.
+ *
+ * Gravação: muda e já vale — a Sessão do dia relê na hora (o store persiste com atraso,
+ * como todo o resto das configurações). Nada de botão "salvar" para um campo só.
+ */
+import { computed } from 'vue'
+import ModalBase from '@/components/ModalBase.vue'
+import { CATALOGO_GENEROS, useConfigStore } from '@/stores/config'
+import { diasRepetidos, ehPadrao, nomeDoDia, quantosTrocados } from '@/utils/agenda'
+
+defineProps({ aberto: { type: Boolean, default: false } })
+const emit = defineEmits(['fechar'])
+
+const config = useConfigStore()
+const hoje = new Date().getDay()
+
+const trocados = computed(() => quantosTrocados(config.agenda))
+const repetidos = computed(() => new Set(diasRepetidos(config.agenda)))
+const padrao = computed(() => ehPadrao(config.agenda))
+
+const trocar = (indice, valor) => config.definirGeneroDoDia(indice, Number(valor))
+</script>
+
+<template>
+  <ModalBase :aberto="aberto" rotulo="Agenda da semana" largura="520px" @fechar="emit('fechar')">
+    <h2 class="titulo">Agenda da semana</h2>
+    <p class="desc">Cada dia tem um gênero, e é dele que a Sessão do dia sorteia. Pode repetir gênero em mais de um dia.</p>
+
+    <ul class="dias d-grid gap-sx">
+      <li
+        v-for="(d, i) in config.agenda"
+        :key="d.dia"
+        class="dia d-flex align-center gap-default p-sx radius-sx"
+        :class="{ hoje: i === hoje }"
+      >
+        <span class="nome">
+          {{ nomeDoDia(d.dia) }}
+          <small v-if="i === hoje">hoje</small>
+        </span>
+        <select
+          class="escolha p-sx radius-sx m-l-auto"
+          :value="d.genero"
+          :aria-label="`Gênero de ${nomeDoDia(d.dia)}`"
+          @change="trocar(i, $event.target.value)"
+        >
+          <option v-for="g in CATALOGO_GENEROS" :key="g.id" :value="g.id">{{ g.nome }}</option>
+        </select>
+      </li>
+    </ul>
+
+    <p v-if="repetidos.size" class="aviso m-t-sx">
+      Você repetiu {{ repetidos.size === 1 ? 'um gênero' : 'alguns gêneros' }} na semana — o que é permitido,
+      só avisando para não ser engano.
+    </p>
+
+    <div class="rodape d-flex align-center justify-between gap-default m-t-default">
+      <button type="button" class="btn link-discreto" :disabled="padrao" @click="config.restaurarAgenda()">
+        {{ padrao ? 'Já está no padrão' : `Restaurar o padrão (${trocados} ${trocados === 1 ? 'dia trocado' : 'dias trocados'})` }}
+      </button>
+      <button type="button" class="btn primary medium" @click="emit('fechar')">Pronto</button>
+    </div>
+  </ModalBase>
+</template>
+
+<style scoped>
+.titulo { margin: 0 0 8px; font-family: var(--display); font-size: 24px; line-height: 1.1; }
+.desc { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
+.dias { list-style: none; margin: 0; padding: 0; }
+.dia {
+  border: 1px solid rgba(244, 237, 224, 0.1);
+  background: rgba(244, 237, 224, 0.025);
+}
+.dia.hoje { border-color: rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.07); }
+.nome {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+/* só a primeira letra: `capitalize` trata o hífen como palavra e escreve "Segunda-Feira" */
+.nome::first-letter { text-transform: uppercase; }
+.nome small {
+  margin-left: 8px;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.escolha {
+  flex: 0 0 auto;
+  max-width: 60%;
+  min-height: 40px;
+  border: 1px solid rgba(244, 237, 224, 0.14);
+  background: var(--ink-2);
+  color: var(--cream);
+  font-family: var(--ui);
+  font-size: 14px;
+  cursor: pointer;
+}
+.escolha:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.aviso { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.rodape { flex-wrap: wrap; }
+</style>

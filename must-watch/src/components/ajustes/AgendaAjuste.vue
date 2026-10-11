@@ -1,0 +1,75 @@
+<script setup>
+/* Perfil → Conteúdo → "Agenda da semana": o resumo dos sete dias e o botão que abre o editor. */
+import { computed, ref } from 'vue'
+import CartaoAjuste from '@/components/CartaoAjuste.vue'
+import ModalAgenda from '@/components/ajustes/ModalAgenda.vue'
+import { useConfigStore } from '@/stores/config'
+import { ehPadrao, nomeDoDia, quantosTrocados } from '@/utils/agenda'
+
+const config = useConfigStore()
+const aberto = ref(false)
+const hoje = new Date().getDay()
+
+const padrao = computed(() => ehPadrao(config.agenda))
+const trocados = computed(() => quantosTrocados(config.agenda))
+const generoDeHoje = computed(() => config.agenda[hoje]?.nome || '')
+</script>
+
+<template>
+  <CartaoAjuste
+    titulo="Agenda da semana"
+    :selo="padrao ? 'Padrão' : `${trocados} ${trocados === 1 ? 'dia trocado' : 'dias trocados'}`"
+    :ligado="!padrao"
+    :descricao="generoDeHoje ? `O gênero de cada dia na Sessão do dia. Hoje é dia de ${generoDeHoje}.` : 'O gênero de cada dia na Sessão do dia.'"
+  >
+    <template #icone>
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+    </template>
+    <template #acao>
+      <button type="button" class="btn contorno smaller" @click="aberto = true">Organizar</button>
+    </template>
+
+    <ul class="semana d-flex flex-wrap gap-sx">
+      <li
+        v-for="(d, i) in config.agenda"
+        :key="d.dia"
+        class="dia radius-sx p-sx"
+        :class="{ hoje: i === hoje }"
+        :title="`${nomeDoDia(d.dia)}: ${d.nome}`"
+      >
+        <small>{{ d.dia }}</small>
+        <strong>{{ d.nome }}</strong>
+      </li>
+    </ul>
+  </CartaoAjuste>
+
+  <ModalAgenda :aberto="aberto" @fechar="aberto = false" />
+</template>
+
+<style scoped>
+.semana { list-style: none; margin: 0; padding: 0; }
+.dia {
+  flex: 1 1 110px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  border: 1px solid rgba(244, 237, 224, 0.1);
+  background: rgba(244, 237, 224, 0.025);
+}
+.dia.hoje { border-color: rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.07); }
+.dia small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.dia.hoje small { color: var(--gold); }
+.dia strong {
+  font-size: 12px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>

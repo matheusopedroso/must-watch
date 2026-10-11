@@ -25,6 +25,7 @@ import SecoesInicioAjuste from '@/components/SecoesInicioAjuste.vue'
 import NaoMostrarAjuste from '@/components/ajustes/NaoMostrarAjuste.vue'
 import AparenciaAjuste from '@/components/ajustes/AparenciaAjuste.vue'
 import PerfilAjuste from '@/components/ajustes/PerfilAjuste.vue'
+import AgendaAjuste from '@/components/ajustes/AgendaAjuste.vue'
 import ModalEditarPerfil from '@/components/ajustes/ModalEditarPerfil.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import CartaoPerfil from '@/components/perfil/CartaoPerfil.vue'
@@ -138,6 +139,7 @@ async function solicitarConteudoAdulto() {
       <template v-else-if="secao.id === 'conteudo'">
         <MeusStreamingsAjuste />
         <SecoesInicioAjuste />
+        <AgendaAjuste />
         <NaoMostrarAjuste />
         <CartaoAjuste
           titulo="Conteúdo adulto"

@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
+import ModalAgenda from '@/components/ajustes/ModalAgenda.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
 import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
@@ -18,6 +19,7 @@ const conta = useContaStore()
 
 const hoje = new Date()
 const indiceHoje = hoje.getDay()
+const editandoAgenda = ref(false)
 
 /* data real do dia escolhido, dentro da semana atual */
 const dataSelecionada = computed(() => {
@@ -111,9 +113,17 @@ const mensagemErro = computed(() => {
     <h1>
       {{ ehHoje ? 'Hoje é dia de' : 'Dia de' }} <em>{{ dia?.nome }}</em>
     </h1>
-    <button v-if="!ehHoje" class="voltar-hoje" @click="sessao.diaSelecionado = indiceHoje">
-      voltar para hoje
-    </button>
+    <div class="acoes-dia d-flex align-center justify-center flex-wrap gap-sx">
+      <button v-if="!ehHoje" class="voltar-hoje" @click="sessao.diaSelecionado = indiceHoje">
+        voltar para hoje
+      </button>
+      <!-- o gênero do dia é um ajuste: trocar daqui é onde a pessoa pensa nisso -->
+      <button class="voltar-hoje" @click="editandoAgenda = true">
+        trocar o gênero do dia
+      </button>
+    </div>
+
+    <ModalAgenda :aberto="editandoAgenda" @fechar="editandoAgenda = false" />
   </header>
 
   <div class="tipo-trilho">
@@ -293,8 +303,8 @@ h1 em {
   font-style: italic;
   color: var(--gold);
 }
+.acoes-dia { margin-top: 16px; }
 .voltar-hoje {
-margin-top: 16px;
   background: none;
   border: 1px solid rgba(244, 237, 224, 0.22);
   color: var(--cream);

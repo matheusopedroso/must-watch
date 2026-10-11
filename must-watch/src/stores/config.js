@@ -5,6 +5,7 @@ import { AVISOS_PADRAO } from '@/utils/avisos'
 import { HOME_PADRAO } from '@/utils/secoesInicio'
 import { APARENCIA_PADRAO, aplicarDestaque } from '@/utils/aparencia'
 import { NAO_MOSTRAR_PADRAO } from '@/utils/naoMostrar'
+import { AGENDA_PADRAO } from '@/utils/agenda'
 import { PERFIL_PADRAO, limparPerfil } from '@/utils/perfil'
 import { useLocalStorage } from '@vueuse/core'
 import {
@@ -37,16 +38,9 @@ export const CATALOGO_GENEROS = [
   { id: 37, nome: 'Faroeste' },
 ]
 
-/* Um gênero por dia da semana (índice 0 = domingo, igual a Date.getDay()) */
-export const AGENDA_PADRAO = [
-  { dia: 'dom', genero: 18, nome: 'Drama' },
-  { dia: 'seg', genero: 878, nome: 'Ficção científica' },
-  { dia: 'ter', genero: 53, nome: 'Suspense' },
-  { dia: 'qua', genero: 35, nome: 'Comédia' },
-  { dia: 'qui', genero: 27, nome: 'Terror' },
-  { dia: 'sex', genero: 28, nome: 'Ação' },
-  { dia: 'sáb', genero: 12, nome: 'Aventura' },
-]
+/* Um gênero por dia da semana (índice 0 = domingo). Mora em utils/agenda.js, junto das
+   regras que a tela de ajuste usa; segue saindo daqui para quem já importava do store. */
+export { AGENDA_PADRAO } from '@/utils/agenda'
 
 export const FILTROS_PADRAO = {
   paginasMax: 20,
