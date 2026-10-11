@@ -195,7 +195,7 @@ border-radius: 8px;
 }
 .opcao.on {
   border-color: var(--gold);
-  background: rgba(232, 184, 75, 0.08);
+  background: rgba(var(--gold-rgb), 0.08);
 }
 .icone {
   width: 40px;
@@ -210,7 +210,7 @@ border-radius: 8px;
 }
 .icone.fixa {
   color: var(--gold);
-  background: rgba(232, 184, 75, 0.12);
+  background: rgba(var(--gold-rgb), 0.12);
 }
 .icone img {
   width: 100%;
@@ -249,7 +249,7 @@ font-size: 12px;
   place-items: center;
 font-size: 12px;
   font-weight: 900;
-  color: #231803;
+  color: var(--sobre-destaque);
 }
 .opcao.on .check {
   background: var(--gold);
@@ -281,7 +281,7 @@ gap: 8px;
   flex: 0 0 auto;
   background: linear-gradient(180deg, var(--gold), #d9a63a);
   border: 0;
-  color: #231803;
+  color: var(--sobre-destaque);
   font-family: var(--ui);
   font-weight: 700;
 font-size: 12px;

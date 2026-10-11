@@ -716,7 +716,7 @@ font-size: 12px;
 }
 .capa-selo.estreia {
   background: var(--gold);
-  color: #231803;
+  color: var(--sobre-destaque);
 }
 /* a porcentagem fica em dourado discreto: é informação, não chamada para ação */
 .capa-selo.progresso { color: var(--gold); }

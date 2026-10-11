@@ -97,7 +97,7 @@ const selo = computed(() => {
   border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.08); background: var(--ink-3);
   transition: border-color 0.15s, transform 0.15s;
 }
-.cartao:hover .poster, .cartao:focus-visible .poster { border-color: rgba(232, 184, 75, 0.5); transform: translateY(-2px); }
+.cartao:hover .poster, .cartao:focus-visible .poster { border-color: rgba(var(--gold-rgb), 0.5); transform: translateY(-2px); }
 .cartao:focus-visible { outline: none; }
 .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .selo {
@@ -105,7 +105,7 @@ const selo = computed(() => {
   background: rgba(10, 8, 5, 0.82); color: var(--cream); backdrop-filter: blur(6px);
   font-family: var(--ui); font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
 }
-.selo.estreia { background: var(--gold); color: #231803; }
+.selo.estreia { background: var(--gold); color: var(--sobre-destaque); }
 .selo.vod { background: var(--teal); color: #08201d; letter-spacing: 0.12em; }
 /* uma linha só: o pôster é o destaque, o título confirma (pôster costuma vir em inglês) */
 .titulo {

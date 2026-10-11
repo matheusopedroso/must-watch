@@ -1,11 +1,15 @@
 <script setup>
 import CartaoMidia from './CartaoMidia.vue'
+import { useSemOcultos } from '@/composables/useSemOcultos'
 
-defineProps({
+const props = defineProps({
   midias: { type: Array, default: () => [] },
   esqueletos: { type: Number, default: 0 }, // > 0 mostra cartões "carregando"
   destaque: { type: String, default: null }, // chave do cartão que deve "pulsar"
 })
+
+// o que está em "Não me mostre" nem chega a virar cartão
+const visiveis = useSemOcultos(() => props.midias)
 </script>
 
 <template>
@@ -17,7 +21,7 @@ defineProps({
       </div>
     </template>
     <CartaoMidia
-      v-for="m in midias"
+      v-for="m in visiveis"
       v-else
       :key="m.chave"
       :midia="m"

@@ -89,7 +89,7 @@ right: -4px;
   height: 14px;
   border-radius: 50%;
   background: var(--gold);
-  color: #231803;
+  color: var(--sobre-destaque);
 font-size: 12px;
   font-weight: 900;
   display: grid;

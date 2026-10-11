@@ -128,7 +128,7 @@ onBeforeUnmount(() => { document.body.style.overflow = '' })
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;
 }
-.botao-barra:hover { border-color: rgba(232, 184, 75, 0.6); color: var(--gold); }
+.botao-barra:hover { border-color: rgba(var(--gold-rgb), 0.6); color: var(--gold); }
 .botao-barra svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .tela { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px; background: #000; }
 iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }

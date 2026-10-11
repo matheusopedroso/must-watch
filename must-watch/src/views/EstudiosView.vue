@@ -118,10 +118,10 @@ const abrir = (e) => router.push({ name: 'estudio', params: { id: e.id } })
   border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
   font: inherit; color: inherit; text-align: left; cursor: pointer; animation: subir 0.25s ease both;
 }
-.cartao:hover, .cartao:focus-visible { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); outline: none; }
+.cartao:hover, .cartao:focus-visible { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); outline: none; }
 .logo {
   width: 52px; height: 52px; flex: 0 0 auto; display: grid; place-items: center; overflow: hidden; border-radius: 12px;
-  background: radial-gradient(circle at 50% 30%, rgba(232, 184, 75, 0.16), transparent 60%), var(--ink-2);
+  background: radial-gradient(circle at 50% 30%, rgba(var(--gold-rgb), 0.16), transparent 60%), var(--ink-2);
   color: var(--gold); font-family: var(--display); font-size: 22px; font-weight: 700;
 }
 .logo img { width: 86%; height: 86%; object-fit: contain; }

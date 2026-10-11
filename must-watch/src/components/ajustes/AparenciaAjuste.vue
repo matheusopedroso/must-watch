@@ -1,0 +1,274 @@
+<script setup>
+/*
+ * Perfil → Aparência. Quatro cartões: cor de destaque, formato do cartão, tela de abertura
+ * e abas da barra.
+ *
+ * Tudo grava em config.aparencia, que já vai junto no documento de configurações — nenhuma
+ * leitura ou gravação a mais no Firestore. A cor é aplicada na hora (o watch do store
+ * escreve as variáveis no <html>), então a escolha se vê enquanto se escolhe.
+ */
+import { computed } from 'vue'
+import CartaoAjuste from '@/components/CartaoAjuste.vue'
+import { useConfigStore } from '@/stores/config'
+import {
+  ABAS_BARRA,
+  DESTAQUES,
+  FORMATOS_CARTAO,
+  FORMATOS_SUGESTOES,
+  MINIMO_DE_ABAS,
+  abasEscolhidas,
+  alternarAbaBarra,
+  corDoDestaque,
+  moverAbaBarra,
+} from '@/utils/aparencia'
+
+const config = useConfigStore()
+
+const destaque = computed(() => config.aparencia?.destaque || 'dourado')
+const cartao = computed(() => config.aparencia?.cartao || 'poster')
+const abas = computed(() => abasEscolhidas(config.aparencia))
+const ligadas = computed(() => new Set(abas.value.map((a) => a.id)))
+const abertura = computed(() => abas.value.find((a) => a.id === config.aparencia?.abertura) || abas.value[0])
+
+const definir = (campo, valor) => { config.aparencia = { ...config.aparencia, [campo]: valor } }
+const alternarAba = (id, ligada) => { config.aparencia = alternarAbaBarra(config.aparencia, id, ligada) }
+const moverAba = (id, passo) => { config.aparencia = moverAbaBarra(config.aparencia, id, passo) }
+const nomeDoDestaque = computed(() => DESTAQUES.find((d) => d.id === destaque.value)?.nome || '')
+const nomeDoCartao = computed(() => FORMATOS_CARTAO.find((f) => f.id === cartao.value)?.nome || '')
+const sugestoes = computed(() => config.aparencia?.sugestoes || 'cards')
+const nomeDasSugestoes = computed(() => FORMATOS_SUGESTOES.find((f) => f.id === sugestoes.value)?.nome || '')
+</script>
+
+<template>
+  <CartaoAjuste
+    titulo="Cor de destaque"
+    :selo="nomeDoDestaque"
+    ligado
+    descricao="A cor dos botões, dos selos e do que está selecionado, no app inteiro."
+  >
+    <template #icone>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 0 0 16" /></svg>
+    </template>
+    <div class="cores d-flex flex-wrap gap-sx" role="radiogroup" aria-label="Cor de destaque">
+      <button
+        v-for="cor in DESTAQUES"
+        :key="cor.id"
+        type="button"
+        class="cor radius-full"
+        :class="{ ativa: destaque === cor.id }"
+        :style="{ '--amostra': corDoDestaque(cor.id) }"
+        role="radio"
+        :aria-checked="destaque === cor.id"
+        :aria-label="cor.nome"
+        :title="cor.nome"
+        @click="definir('destaque', cor.id)"
+      />
+    </div>
+  </CartaoAjuste>
+
+  <CartaoAjuste
+    titulo="Formato do cartão"
+    :selo="nomeDoCartao"
+    ligado
+    descricao="Como os títulos aparecem nas grades e nas listas."
+  >
+    <template #icone>
+      <svg viewBox="0 0 24 24"><rect x="4" y="3" width="7" height="18" rx="1.5" /><rect x="13" y="8" width="7" height="8" rx="1.5" /></svg>
+    </template>
+    <div class="formatos d-grid gap-sx" role="radiogroup" aria-label="Formato do cartão">
+      <button
+        v-for="f in FORMATOS_CARTAO"
+        :key="f.id"
+        type="button"
+        class="formato d-flex align-center gap-default p-sx radius-sx"
+        :class="{ ativa: cartao === f.id }"
+        role="radio"
+        :aria-checked="cartao === f.id"
+        @click="definir('cartao', f.id)"
+      >
+        <span class="amostra radius-sx" :class="f.id" aria-hidden="true" />
+        <span class="formato-textos">
+          <strong>{{ f.nome }}</strong>
+          <small>{{ f.descricao }}</small>
+        </span>
+      </button>
+    </div>
+  </CartaoAjuste>
+
+  <CartaoAjuste
+    titulo="Sugestões para você"
+    :selo="nomeDasSugestoes"
+    ligado
+    descricao="A forma da seção de sugestões na tela inicial."
+  >
+    <template #icone>
+      <svg viewBox="0 0 24 24"><path d="m12 4 2.2 4.8L19 11l-4.8 2.2L12 18l-2.2-4.8L5 11l4.8-2.2L12 4Z" /></svg>
+    </template>
+    <div class="formatos d-grid gap-sx" role="radiogroup" aria-label="Sugestões para você">
+      <button
+        v-for="f in FORMATOS_SUGESTOES"
+        :key="f.id"
+        type="button"
+        class="formato d-flex align-center gap-default p-sx radius-sx"
+        :class="{ ativa: sugestoes === f.id }"
+        role="radio"
+        :aria-checked="sugestoes === f.id"
+        @click="definir('sugestoes', f.id)"
+      >
+        <span class="amostra-sugestao radius-sx" :class="f.id" aria-hidden="true">
+          <i /><i /><i />
+        </span>
+        <span class="formato-textos">
+          <strong>{{ f.nome }}</strong>
+          <small>{{ f.descricao }}</small>
+        </span>
+      </button>
+    </div>
+  </CartaoAjuste>
+
+  <CartaoAjuste
+    titulo="Tela de abertura"
+    :selo="abertura?.rotulo || ''"
+    ligado
+    descricao="Por onde o app começa quando você abre."
+  >
+    <template #icone>
+      <svg viewBox="0 0 24 24"><path d="M4 7h16v13H4z" /><path d="M4 7l8-4 8 4" /></svg>
+    </template>
+    <div class="aberturas d-flex flex-wrap gap-sx" role="radiogroup" aria-label="Tela de abertura">
+      <button
+        v-for="a in abas"
+        :key="a.id"
+        type="button"
+        class="escolha radius-pilula p-bl-sx p-i-default"
+        :class="{ ativa: abertura?.id === a.id }"
+        role="radio"
+        :aria-checked="abertura?.id === a.id"
+        @click="definir('abertura', a.id)"
+      >{{ a.rotulo }}</button>
+    </div>
+  </CartaoAjuste>
+
+  <CartaoAjuste
+    titulo="Abas da barra"
+    :selo="`${abas.length} de ${ABAS_BARRA.length}`"
+    :ligado="abas.length !== ABAS_BARRA.length"
+    descricao="Quais atalhos ficam na barra, e em que ordem. O Perfil fica sempre."
+  >
+    <template #icone>
+      <svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="3" /><circle cx="8" cy="12.5" r="1.2" /><circle cx="12" cy="12.5" r="1.2" /><circle cx="16" cy="12.5" r="1.2" /></svg>
+    </template>
+    <ul class="lista-abas d-grid gap-sx">
+      <li
+        v-for="(a, i) in abas"
+        :key="a.id"
+        class="linha-aba d-flex align-center gap-sx p-sx radius-sx"
+      >
+        <span class="nome-aba">{{ a.rotulo }}</span>
+        <span class="setas d-flex gap-sx m-l-auto">
+          <button type="button" :disabled="i === 0" :aria-label="`Subir ${a.rotulo}`" @click="moverAba(a.id, -1)">↑</button>
+          <button type="button" :disabled="i === abas.length - 1" :aria-label="`Descer ${a.rotulo}`" @click="moverAba(a.id, 1)">↓</button>
+        </span>
+        <button
+          type="button"
+          class="tirar"
+          :disabled="abas.length <= MINIMO_DE_ABAS"
+          :title="abas.length <= MINIMO_DE_ABAS ? `A barra precisa de pelo menos ${MINIMO_DE_ABAS} abas` : 'Tirar da barra'"
+          :aria-label="`Tirar ${a.rotulo} da barra`"
+          @click="alternarAba(a.id, false)"
+        >Tirar</button>
+      </li>
+    </ul>
+    <div v-if="abas.length < ABAS_BARRA.length" class="fora d-flex flex-wrap align-center gap-sx m-t-sx">
+      <span class="fora-rotulo">Fora da barra:</span>
+      <button
+        v-for="a in ABAS_BARRA.filter((x) => !ligadas.has(x.id))"
+        :key="a.id"
+        type="button"
+        class="escolha radius-pilula p-bl-sx p-i-default"
+        @click="alternarAba(a.id, true)"
+      >+ {{ a.rotulo }}</button>
+    </div>
+  </CartaoAjuste>
+</template>
+
+<style scoped>
+.cor {
+  width: 32px;
+  height: 32px;
+  border: 2px solid transparent;
+  background: var(--amostra);
+  cursor: pointer;
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.cor:hover { transform: scale(1.08); }
+.cor.ativa {
+  border-color: var(--cream);
+  box-shadow: 0 0 0 3px rgba(var(--gold-rgb), 0.35);
+}
+
+.formato { width: 100%; border: 1px solid rgba(244, 237, 224, 0.12); background: none; color: inherit; cursor: pointer; text-align: left; }
+.formato:hover { border-color: rgba(244, 237, 224, 0.28); }
+.formato.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.08); }
+.formato-textos { display: grid; gap: 4px; min-width: 0; }
+.formato-textos strong { font-size: 14px; }
+.formato-textos small { color: var(--muted); font-size: 12px; }
+/* as duas amostras têm a MESMA altura: é a largura que muda, como nas grades de verdade */
+.amostra { flex: 0 0 auto; height: 40px; background: linear-gradient(135deg, var(--ink-3), var(--ink-2)); border: 1px solid rgba(244, 237, 224, 0.14); }
+.amostra.poster { width: 27px; }
+.amostra.cena { width: 71px; }
+
+/* miniatura das duas formas: três pôsteres lado a lado × um retângulo largo */
+.amostra-sugestao {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 71px;
+  height: 40px;
+}
+.amostra-sugestao i {
+  display: block;
+  border-radius: 2px;
+  background: linear-gradient(135deg, var(--ink-3), var(--ink-2));
+  border: 1px solid rgba(244, 237, 224, 0.14);
+}
+.amostra-sugestao.cards i { width: 21px; height: 32px; }
+.amostra-sugestao.cards i:nth-child(2) { height: 40px; }
+.amostra-sugestao.banner i { width: 100%; height: 34px; }
+.amostra-sugestao.banner i:nth-child(2),
+.amostra-sugestao.banner i:nth-child(3) { display: none; }
+
+.escolha {
+  border: 1px solid rgba(244, 237, 224, 0.12);
+  background: rgba(244, 237, 224, 0.035);
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.escolha:hover { color: var(--cream); background: rgba(244, 237, 224, 0.07); }
+.escolha.ativa { border-color: var(--gold); background: var(--gold); color: var(--sobre-destaque); }
+
+.lista-abas { list-style: none; margin: 0; padding: 0; }
+.linha-aba { border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.025); }
+.nome-aba { font-size: 14px; font-weight: 700; }
+.setas button,
+.tirar {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid rgba(244, 237, 224, 0.14);
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 12px;
+  cursor: pointer;
+}
+.setas button:hover:not(:disabled),
+.tirar:hover:not(:disabled) { color: var(--cream); border-color: rgba(244, 237, 224, 0.3); }
+.setas button:disabled,
+.tirar:disabled { opacity: 0.35; cursor: default; }
+.fora-rotulo { color: var(--muted); font-size: 12px; }
+</style>

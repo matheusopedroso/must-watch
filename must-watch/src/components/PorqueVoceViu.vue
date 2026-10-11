@@ -10,6 +10,7 @@ import { temChave, titulosRelacionados } from '@/services/tmdb'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
 import { baseDoPorqueViu } from '@/utils/inicio'
+import { useFaixaMidias } from '@/composables/useFaixaMidias'
 
 const historico = useHistoricoStore()
 const ui = useUiStore()
@@ -26,10 +27,10 @@ watch(() => base.value?.chave, async (chave) => {
   } catch { /* sem faixa */ }
 }, { immediate: true })
 
-const itens = computed(() => lista.value
-  .filter((m) => !historico.jaAssistiu(m.chave))
-  .slice(0, 15)
-  .map((m) => ({ ...m, imagem: m.poster, info: [m.ano, m.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') })))
+const { formato, itens } = useFaixaMidias(
+  () => lista.value.filter((m) => !historico.jaAssistiu(m.chave)).slice(0, 15),
+  (m) => ({ info: [m.ano, m.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }),
+)
 </script>
 
 <template>
@@ -40,6 +41,7 @@ const itens = computed(() => lista.value
     :titulo="`Porque você viu ${base.titulo}`"
     icone="↺"
     :itens="itens"
+    :formato="formato"
     :rotulo="`Recomendações parecidas com ${base.titulo}`"
     @abrir="ui.abrirDetalhes"
   />

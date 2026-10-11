@@ -133,7 +133,7 @@ async function sairDaqui() {
   text-decoration: none;
 }
 .foto:hover,
-.foto.ativo { color: var(--gold); border-color: rgba(232, 184, 75, 0.45); }
+.foto.ativo { color: var(--gold); border-color: rgba(var(--gold-rgb), 0.45); }
 
 .painel {
   position: absolute;
@@ -218,7 +218,7 @@ async function sairDaqui() {
   padding: 0 4px;
   border-radius: 999px;
   background: var(--gold);
-  color: #231803;
+  color: var(--sobre-destaque);
   font-size: 10px;
   font-style: normal;
   font-weight: 800;

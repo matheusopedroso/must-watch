@@ -118,7 +118,7 @@ async function alternarTemporada(t) {
   background: var(--ink-2); border: 1px solid rgba(244, 237, 224, 0.08); transition: border-color 0.2s, transform 0.2s;
 }
 .temporada-capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.temporada-cartao:hover .temporada-capa, .temporada-cartao:focus-visible .temporada-capa { border-color: rgba(232, 184, 75, 0.6); transform: translateY(-2px); }
+.temporada-cartao:hover .temporada-capa, .temporada-cartao:focus-visible .temporada-capa { border-color: rgba(var(--gold-rgb), 0.6); transform: translateY(-2px); }
 .temporada-cartao:focus-visible { outline: none; }
 .temporada-progresso {
   position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 999px;

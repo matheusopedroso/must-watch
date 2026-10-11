@@ -3,7 +3,8 @@
  * Faixa horizontal de títulos da Início (mesmo visual do "Agora na Pluto TV" e do
  * "Continuar Assistindo"): cabeçalho com ícone, título e setas; trilho que arrasta com o mouse.
  *   itens: [{ chave, imagem, titulo, info, selo, seloClasse, ... }]  (o item volta inteiro no @abrir)
- *   formato: 'poster' (2:3, 5 por vez) | 'cena' (16:9, 3 por vez)
+ *   formato: 'poster' (2:3, 5 por vez) | 'cena' (16:9, 3 por vez) — nas faixas de mídia
+ *            quem decide é o useFaixaMidias, conforme o ajuste de Aparência
  *   slot "icone": troca o ícone (ex.: foto do dublador); slot "acao": link no cabeçalho
  *   secaoInicio: id da seção (utils/secoesInicio.js) — mostra o "⋮" com ocultar/organizar
  *   comMenu: mostra um "⋮" em CADA card e emite "menu" com o item (quem usa monta a folha
@@ -71,7 +72,7 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
         </div>
       </template>
       <article v-for="item in itens" :key="item.chave" class="faixa-item d-grid gap-sx" role="listitem">
-        <button class="faixa-capa radius-default overflow-hidden" type="button" :aria-label="`Abrir ${item.titulo}`" @click="emit('abrir', item)">
+        <button class="faixa-capa radius-default overflow-hidden" :class="{ 'sem-cena': item.semCena }" type="button" :aria-label="`Abrir ${item.titulo}`" @click="emit('abrir', item)">
           <img v-if="item.imagem" :src="imagem(item.imagem, formato === 'cena' ? 'g' : 'c')" :alt="`Imagem de ${item.titulo}`" loading="lazy" />
           <span v-else class="faixa-sem-capa p-sx">{{ item.titulo }}</span>
           <span v-if="item.selo" class="faixa-selo" :class="item.seloClasse">{{ item.selo }}</span>
@@ -139,6 +140,9 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
 .faixa-poster .faixa-capa { aspect-ratio: 2 / 3; }
 .faixa-cena .faixa-capa { aspect-ratio: 16 / 9; border: 0; }
 .faixa-capa img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* título sem cena numa faixa de cena: o pôster aparece inteiro dentro do quadro, em vez de
+   virar uma tira do meio dele (ver composables/useFaixaMidias.js) */
+.faixa-capa.sem-cena img { object-fit: contain; background: var(--ink-2); }
 .faixa-sem-capa { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 12px; text-align: center; }
 /* selo no padrão dos cards do app (CartaoNovidade / Continuar Assistindo) */
 .faixa-selo {
@@ -149,7 +153,7 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
 }
 /* no pôster, o selo fica em cima: embaixo ele tapava o nome que vem na arte (ex.: "SILO") */
 .faixa-poster .faixa-selo { top: 8px; bottom: auto; }
-.faixa-selo.novo { background: var(--gold); color: #231803; }
+.faixa-selo.novo { background: var(--gold); color: var(--sobre-destaque); }
 .faixa-selo.gratis { background: var(--teal); color: #08201d; }
 .faixa-titulo { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .faixa-info { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }

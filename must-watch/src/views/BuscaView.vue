@@ -589,11 +589,11 @@ onBeforeUnmount(() => {
 .atalho {
   display: flex; align-items: center; gap: 16px; min-width: 0;
   padding: 16px 16px; border-radius: 16px; text-decoration: none; color: var(--cream);
-  background: linear-gradient(90deg, rgba(232, 184, 75, 0.1), rgba(232, 184, 75, 0.02));
-  border: 1px solid rgba(232, 184, 75, 0.24);
+  background: linear-gradient(90deg, rgba(var(--gold-rgb), 0.1), rgba(var(--gold-rgb), 0.02));
+  border: 1px solid rgba(var(--gold-rgb), 0.24);
 }
-.atalho:hover, .atalho:focus-visible { border-color: rgba(232, 184, 75, 0.6); outline: none; }
-.atalho-icone { width: 40px; height: 40px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: rgba(232, 184, 75, 0.14); }
+.atalho:hover, .atalho:focus-visible { border-color: rgba(var(--gold-rgb), 0.6); outline: none; }
+.atalho-icone { width: 40px; height: 40px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: rgba(var(--gold-rgb), 0.14); }
 .atalho-icone svg, .atalho-seta { width: 18px; height: 18px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .atalho-texto { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .atalho-texto strong { font-family: var(--ui); font-size: 14px; }
@@ -637,8 +637,8 @@ onBeforeUnmount(() => {
 .entidade.selecionada,
 .termo-chip:hover,
 .termo-chip.selecionada {
-  border-color: rgba(232, 184, 75, 0.55);
-  background: rgba(232, 184, 75, 0.08);
+  border-color: rgba(var(--gold-rgb), 0.55);
+  background: rgba(var(--gold-rgb), 0.08);
 }
 .entidade-foto {
   width: 42px;

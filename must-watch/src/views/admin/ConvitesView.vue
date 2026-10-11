@@ -173,10 +173,10 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
   background: rgba(244, 237, 224, 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
 }
 .campos select option { background: var(--ink-2); }
-.campos input:focus, .campos select:focus { border-color: rgba(232, 184, 75, 0.5); }
+.campos input:focus, .campos select:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 .recem {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
-  margin-top: 16px; padding: 16px; border-radius: 14px; border: 1px dashed rgba(232, 184, 75, 0.5); background: rgba(232, 184, 75, 0.06);
+  margin-top: 16px; padding: 16px; border-radius: 14px; border: 1px dashed rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.06);
 }
 .recem strong { font-family: var(--ui); font-size: 20px; letter-spacing: 0.12em; color: var(--gold); }
 .recem-acoes { display: flex; gap: 8px; flex-wrap: wrap; }

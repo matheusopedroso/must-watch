@@ -8,7 +8,16 @@
   --ink-2: #1f1810;
   --ink-3: #2a2013;
   --cream: #f6efdd;
-  --gold: #e8b84b;
+  /* A cor de destaque é escolhida em Perfil → Aparência: utils/aparencia.js reescreve
+     --gold-h/s/l, --gold-rgb e --sobre-destaque no <html>, e tudo abaixo acompanha.
+     Os valores aqui são o dourado padrão (vale para quem nunca mexeu e para o 1º quadro,
+     antes do JS rodar). */
+  --gold-h: 41;
+  --gold-s: 78%;
+  --gold-l: 60%;
+  --gold-rgb: 233, 182, 73;
+  --gold: rgb(var(--gold-rgb));
+  --sobre-destaque: #231803; /* texto/ícone em cima da cor de destaque */
   --teal: #6fa8a0;
   --muted: #a79a83;
   --erro: #d98a78;
@@ -18,4 +27,13 @@
   --nav-h: 76px;
   --nav-stack-offset: 92px;
   --topo-pagina: 92px; /* espaço reservado no topo para o menu flutuante */
+}
+
+/* O .btn.primary do design system nasce com a cor fixa nas suas próprias --button-h/s/l.
+   :root .btn.primary é mais específico que .btn.primary, então religa as três à cor
+   escolhida sem tocar no design system (ver assets/components/button/_variants.scss). */
+:root .btn.primary {
+  --button-h: var(--gold-h);
+  --button-s: var(--gold-s);
+  --button-l: var(--gold-l);
 }

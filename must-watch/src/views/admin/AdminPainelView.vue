@@ -116,10 +116,10 @@ const GRUPOS = [
   display: flex; align-items: center; gap: 16px; color: var(--cream); text-decoration: none;
   transition: border-color 0.15s, background 0.15s;
 }
-.atalho:hover, .atalho:focus-visible { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); outline: none; }
+.atalho:hover, .atalho:focus-visible { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); outline: none; }
 .icone {
   display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 auto;
-  border-radius: 12px; background: rgba(232, 184, 75, 0.1);
+  border-radius: 12px; background: rgba(var(--gold-rgb), 0.1);
 }
 svg { fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .icone svg { width: 20px; height: 20px; }

@@ -286,10 +286,10 @@ function salvar() {
   padding: 8px; border-radius: 14px; font: inherit; color: inherit; text-align: left;
   background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
 }
-.item { border-color: rgba(232, 184, 75, 0.36); }
+.item { border-color: rgba(var(--gold-rgb), 0.36); }
 .item-linha, .resultado { display: flex; align-items: center; gap: 16px; width: 100%; }
 .resultado { cursor: pointer; }
-.resultado:hover:not(:disabled) { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); }
+.resultado:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
 .resultado:disabled { opacity: 0.5; cursor: default; }
 .resultado small { color: var(--muted); font-size: 11px; }
 .desativar {
@@ -314,7 +314,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
   padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
   background: none; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; cursor: pointer;
 }
-.chip-temporada.ativa { border-color: var(--gold); background: rgba(232, 184, 75, 0.14); color: var(--gold); }
+.chip-temporada.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.14); color: var(--gold); }
 .estudios-temporada { margin: 8px 4px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .campo-estudio { margin-top: 8px; padding: 8px 16px; font-size: 12px; }
 .campo-observacao {
@@ -327,16 +327,16 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
 .aviso { font-size: 12px; color: var(--muted); margin: 0 8px 16px; }
 .manual {
   display: block; width: 100%; margin-top: 16px; padding: 16px; border-radius: 999px;
-  border: 1px dashed rgba(232, 184, 75, 0.5); background: none; color: var(--gold);
+  border: 1px dashed rgba(var(--gold-rgb), 0.5); background: none; color: var(--gold);
   font-family: var(--ui); font-size: 12px; cursor: pointer;
 }
 .salvar {
   display: block; width: 100%; margin-top: 16px; padding: 16px; border: 0; border-radius: 999px;
-  background: linear-gradient(180deg, var(--gold), #d9a63a); color: #231803;
+  background: linear-gradient(180deg, var(--gold), #d9a63a); color: var(--sobre-destaque);
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
 }
 .salvar:disabled { opacity: 0.6; cursor: default; }
-.item.trocando { border-color: var(--gold); background: rgba(232, 184, 75, 0.08); }
+.item.trocando { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.08); }
 .origem { display: block; margin-top: 4px; color: var(--muted); font-size: 10.5px; font-weight: 400; }
 .trocar { margin-right: 8px; }
 .trocar:hover { border-color: var(--gold); }
@@ -345,8 +345,8 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
 .item.trocando .trocar svg { stroke: var(--gold); }
 .aviso-troca {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
-  padding: 8px 16px; border-radius: 12px; border: 1px solid rgba(232, 184, 75, 0.4);
-  background: rgba(232, 184, 75, 0.06); color: var(--gold); font-size: 12px;
+  padding: 8px 16px; border-radius: 12px; border: 1px solid rgba(var(--gold-rgb), 0.4);
+  background: rgba(var(--gold-rgb), 0.06); color: var(--gold); font-size: 12px;
 }
 .aviso-troca b { color: var(--cream); }
 .aviso-troca button {

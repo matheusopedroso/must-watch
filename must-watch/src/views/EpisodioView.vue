@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { detalhesEpisodio, imagem, imagemFundo, ondeAssistir, resumoSerie, srcsetCena } from '@/services/tmdb'
+import Abas from '@/components/Abas.vue'
 import OndeAssistir from '@/components/OndeAssistir.vue'
 import GaleriaImagens from '@/components/GaleriaImagens.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
@@ -66,7 +67,10 @@ function escolherMaisAcao(acao) {
 // abas como nas páginas de título e temporada (aba na URL: ?aba=elenco)
 // avaliações viraram seção no fim da aba Detalhes (não são mais aba)
 const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco'], padrao: 'detalhes' })
-const abasEpisodio = ref(null)
+const ABAS = [
+  { id: 'detalhes', rotulo: 'Detalhes' },
+  { id: 'elenco', rotulo: 'Elenco' },
+]
 
 // "Avaliar" do topo: o modal do painel (a lista fica na seção da aba Detalhes)
 async function abrirAvaliacao() {
@@ -103,6 +107,13 @@ const gruposElenco = computed(() => ({
   extras: episodio.value?.extras || [],
 }))
 
+/* só as categorias que têm gente (antes era v-show no botão, dentro do v-for) */
+const ABAS_ELENCO = computed(() => [
+  { id: 'principais', rotulo: 'Atores principais', total: gruposElenco.value.principais.length },
+  { id: 'convidados', rotulo: 'Convidados', total: gruposElenco.value.convidados.length },
+  { id: 'extras', rotulo: 'Extras', total: gruposElenco.value.extras.length },
+].filter((g) => g.total > 0))
+
 const elencoAtual = computed(() => gruposElenco.value[abaElenco.value] || [])
 const elencoVisivel = computed(() => elencoAtual.value.slice(0, quantidadeVisivel.value))
 // fotos do complemento local para quem aparece sem foto (uma consulta a cada 30)
@@ -115,10 +126,8 @@ const quantidadeRestante = computed(() =>
   Math.min(12, Math.max(0, elencoAtual.value.length - quantidadeVisivel.value)),
 )
 
-function trocarAbaElenco(aba) {
-  abaElenco.value = aba
-  quantidadeVisivel.value = 12
-}
+// trocar de categoria recomeça a paginação do elenco
+watch(abaElenco, () => { quantidadeVisivel.value = 12 })
 
 function formatarData(data) {
   if (!data) return ''
@@ -353,10 +362,7 @@ async function marcarPelaNotificacao() {
       </section>
 
       <main class="conteudo">
-        <nav ref="abasEpisodio" v-indicador class="abas-pagina" role="tablist" aria-label="Seções do episódio">
-          <button role="tab" :aria-selected="aba === 'detalhes'" :class="{ ativa: aba === 'detalhes' }" type="button" @click="aba = 'detalhes'">Detalhes</button>
-          <button role="tab" :aria-selected="aba === 'elenco'" :class="{ ativa: aba === 'elenco' }" type="button" @click="aba = 'elenco'">Elenco</button>
-        </nav>
+        <Abas v-model="aba" :abas="ABAS" variante="capsula" grudada rotulo="Seções do episódio" />
 
         <div v-if="aba === 'detalhes'" class="topo-episodio">
           <section class="painel creditos-painel">
@@ -411,25 +417,7 @@ async function marcarPelaNotificacao() {
             </div>
           </div>
 
-          <div class="elenco-abas" role="tablist" aria-label="Categorias do elenco">
-            <button
-              v-for="grupo in [
-                { id: 'principais', label: 'Atores principais', total: gruposElenco.principais.length },
-                { id: 'convidados', label: 'Convidados', total: gruposElenco.convidados.length },
-                { id: 'extras', label: 'Extras', total: gruposElenco.extras.length },
-              ]"
-              v-show="grupo.total > 0"
-              :key="grupo.id"
-              class="elenco-aba"
-              :class="{ ativa: abaElenco === grupo.id }"
-              type="button"
-              role="tab"
-              :aria-selected="abaElenco === grupo.id"
-              @click="trocarAbaElenco(grupo.id)"
-            >
-              {{ grupo.label }} <span>{{ grupo.total }}</span>
-            </button>
-          </div>
+          <Abas v-model="abaElenco" :abas="ABAS_ELENCO" rotulo="Categorias do elenco" />
 
           <div v-if="elencoVisivel.length" class="lista-pessoas">
             <CartaoPessoa
@@ -503,7 +491,7 @@ async function marcarPelaNotificacao() {
 .hero { position: relative; min-height: 430px; padding: 104px 16px 48px; overflow: hidden; isolation: isolate; }
 .hero-backdrop, .hero-overlay { position: absolute; inset: 0; z-index: -2; }
 .hero-backdrop { background-image: var(--backdrop); background-size: cover; background-position: center; filter: blur(2px) saturate(0.86); transform: scale(1.035); opacity: 0.42; }
-.hero-overlay { z-index: -1; background: linear-gradient(180deg, rgba(20,16,10,0.64) 0%, rgba(20,16,10,0.57) 34%, var(--ink) 100%), radial-gradient(circle at 50% 15%, rgba(232,184,75,0.14), transparent 42%); }
+.hero-overlay { z-index: -1; background: linear-gradient(180deg, rgba(20,16,10,0.64) 0%, rgba(20,16,10,0.57) 34%, var(--ink) 100%), radial-gradient(circle at 50% 15%, rgba(var(--gold-rgb),0.14), transparent 42%); }
 .hero-inner { width: min(1040px, 100%); margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: center; gap: 32px; }
 .foto-wrap { position: relative; }
 /* topo no padrão das 3 telas (_hero-pagina): aqui a imagem é a cena 16:9, mais larga */
@@ -538,38 +526,6 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 .elenco-cabecalho { margin-bottom: 16px; }
 .elenco-cabecalho h2 { margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.05; }
 .section-kicker { margin-bottom: 16px; font-size: 12px; } /* base global em _secao-titulo.scss */
- .elenco-abas {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-.elenco-abas::-webkit-scrollbar { display: none; }
-.elenco-aba {
-  flex: 0 0 auto;
-  min-height: 40px;
-  padding: 8px 16px;
-  border: 1px solid rgba(244,237,224,0.1);
-  border-radius: 999px;
-  background: rgba(244,237,224,0.035);
-  color: var(--muted);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.elenco-aba span { margin-left: 4px; opacity: 0.72; }
-.elenco-aba:hover { background: rgba(244,237,224,0.07); color: var(--cream); }
-.elenco-aba.ativa {
-  color: var(--cream);
-  border-color: rgba(232,184,75,0.42);
-  background: rgba(232,184,75,0.1);
-}
 .lista-pessoas { display: grid; gap: 8px; }
 .vazio { color: var(--muted); font-size: 12px; margin: 16px 0 0; }
 .estado { width: min(600px, calc(100% - 32px)); margin: 144px auto 0; text-align: center; }

@@ -130,7 +130,7 @@ function soltar(e) {
   cursor: pointer;
 }
 .miniatura img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0.9; transition: opacity 0.2s, transform 0.3s; }
-.miniatura:hover, .miniatura:focus-visible { border-color: rgba(232, 184, 75, 0.6); outline: none; }
+.miniatura:hover, .miniatura:focus-visible { border-color: rgba(var(--gold-rgb), 0.6); outline: none; }
 .miniatura:hover img { opacity: 1; transform: scale(1.03); }
 
 /* visor: janela por cima da página */
@@ -173,7 +173,7 @@ function soltar(e) {
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;
 }
-.visor-botao:hover { border-color: rgba(232, 184, 75, 0.6); color: var(--gold); }
+.visor-botao:hover { border-color: rgba(var(--gold-rgb), 0.6); color: var(--gold); }
 .visor-botao svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .visor-seta { position: absolute; top: 50%; z-index: 1; transform: translateY(-50%); }
 .visor-seta.anterior { left: 16px; }

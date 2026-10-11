@@ -12,7 +12,7 @@
 }
 .hero-overlay {
   z-index: -1;
-  background: linear-gradient(180deg, rgba(20,16,10,0.66) 0%, rgba(20,16,10,0.56) 28%, var(--ink) 100%), radial-gradient(circle at 50% 15%, rgba(232,184,75,0.16), transparent 42%);
+  background: linear-gradient(180deg, rgba(20,16,10,0.66) 0%, rgba(20,16,10,0.56) 28%, var(--ink) 100%), radial-gradient(circle at 50% 15%, rgba(var(--gold-rgb),0.16), transparent 42%);
 }
 .hero-inner {
   width: min(1040px, 100%); margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0,1fr); align-items: end; gap: 32px;
@@ -182,24 +182,12 @@ padding: 4px 0;
   text-underline-offset: 3px;
 }
 
+/* as abas são o components/Abas.vue; aqui só o que é da página (ficar acima do fundo do topo) */
 .abas-pessoa {
-  position: relative; z-index: 1; /* fica acima do fundo do topo (evita o corte) */
-  margin: 16px 0 16px; padding: 4px 4px;
+  position: relative; z-index: 1;
+  margin: 16px 0;
   min-width: 0;
 }
-.abas-pessoa .trilho-setas {
-  width: 100%;
-}
-.aba-pessoa {
-  flex: 0 0 auto; min-height: 40px; padding: 8px 16px;
-  border: 1px solid rgba(244,237,224,0.1); border-radius: 999px;
-  background: rgba(244,237,224,0.035); color: var(--muted);
-  font: inherit; font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
-  cursor: pointer; white-space: nowrap;
-}
-.aba-pessoa span { margin-left: 4px; opacity: 0.72; }
-.aba-pessoa:hover { background: rgba(244,237,224,0.07); color: var(--cream); }
-.aba-pessoa.ativa { color: var(--cream); border-color: rgba(232,184,75,0.42); background: rgba(232,184,75,0.1); }
 /* Aba Dubladores: mesmo cartão do elenco na página do título */
 /* minmax(0, 1fr) + min-width: 0: sem isso o item da grade não encolhe abaixo do
    texto (o resumo não quebra linha) e o cartão empurra a página para fora no celular */
@@ -213,7 +201,7 @@ padding: 4px 0;
 .dublagem-voz { color: var(--muted); }
 .dublagem-ator {
   color: var(--cream); font-weight: 700; cursor: pointer;
-  text-decoration: underline; text-decoration-color: rgba(232, 184, 75, 0.5); text-underline-offset: 2px;
+  text-decoration: underline; text-decoration-color: rgba(var(--gold-rgb), 0.5); text-underline-offset: 2px;
 }
 .dublagem-ator:hover { color: var(--gold); }
 .desativada-label {
@@ -231,7 +219,7 @@ h1 .mais-acoes { margin-left: 8px; }
   border: 1px solid rgba(244, 237, 224, 0.14); border-radius: 999px; background: none;
   color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; cursor: pointer;
 }
-.transferir-dublagens:hover { color: var(--gold); border-color: rgba(232, 184, 75, 0.5); }
+.transferir-dublagens:hover { color: var(--gold); border-color: rgba(var(--gold-rgb), 0.5); }
 .transferir-dublagens svg {
   width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
@@ -241,9 +229,9 @@ h1 .mais-acoes { margin-left: 8px; }
   font-size: 10px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
 }
 .star-label {
-  padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(232, 184, 75, 0.5); background: rgba(232, 184, 75, 0.1);
+  padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.1);
   color: var(--gold); font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
 }
-.situacao-label.ativo { color: var(--gold); border: 1px solid rgba(232, 184, 75, 0.36); }
+.situacao-label.ativo { color: var(--gold); border: 1px solid rgba(var(--gold-rgb), 0.36); }
 .situacao-label.falecido { color: var(--muted); border: 1px solid rgba(244, 237, 224, 0.2); }
 .situacao-label.aposentado { color: var(--teal); border: 1px solid rgba(111, 168, 160, 0.36); }

@@ -56,7 +56,7 @@ margin: -4px 0 24px;
 gap: 8px;
   background: var(--gold);
   border: 0;
-  color: #231803;
+  color: var(--sobre-destaque);
   font-family: var(--ui);
 font-size: 12px;
   font-weight: 700;

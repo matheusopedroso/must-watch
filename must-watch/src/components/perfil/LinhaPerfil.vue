@@ -53,14 +53,14 @@ defineEmits(['acionar'])
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 .linha:hover {
-  border-color: rgba(232, 184, 75, 0.35);
+  border-color: rgba(var(--gold-rgb), 0.35);
   background: rgba(244, 237, 224, 0.06);
 }
 .icone {
   flex: 0 0 auto;
   width: 40px;
   height: 40px;
-  background: rgba(232, 184, 75, 0.1);
+  background: rgba(var(--gold-rgb), 0.1);
   color: var(--gold);
 }
 .icone :slotted(svg) {
@@ -92,7 +92,7 @@ defineEmits(['acionar'])
 .selo {
   padding: 4px 8px;
   border-radius: 999px;
-  background: rgba(232, 184, 75, 0.14);
+  background: rgba(var(--gold-rgb), 0.14);
   color: var(--gold);
   font-size: 10px;
   font-style: normal;

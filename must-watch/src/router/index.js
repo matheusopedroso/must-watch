@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useConfigStore } from '@/stores/config'
+import { rotaDeAbertura } from '@/utils/aparencia'
 import { TIPOS } from '@/utils/midia'
 import { useContaStore } from '@/stores/conta'
 
@@ -82,6 +84,21 @@ const router = createRouter({
     if (to.path === from.path) return false
     return posicaoSalva || { top: 0 }
   },
+})
+
+/*
+ * Tela de abertura (Perfil → Aparência): quem escolheu outra tela abre nela em vez da Início.
+ * Só na PRIMEIRA navegação da sessão e só quando se chega em "/" — depois disso, clicar em
+ * Início tem de levar à Início, e um link compartilhado para "/" também. `abriu` é o que
+ * garante isso: a troca acontece uma vez e nunca mais.
+ */
+let abriu = false
+router.beforeEach((to) => {
+  if (abriu) return true
+  abriu = true
+  if (to.path !== '/' || to.query.volta) return true
+  const destino = rotaDeAbertura(useConfigStore().aparencia)
+  return destino === '/' ? true : { path: destino, replace: true }
 })
 
 // Links antigos compartilhados pelo app usavam ?ver=filme:123. Migra silenciosamente para a página.

@@ -244,8 +244,8 @@ const idDiretor = (nome) =>
 }
 .credito-link:hover {
   color: var(--gold);
-  border-color: rgba(232, 184, 75, 0.42);
-  background: rgba(232, 184, 75, 0.08);
+  border-color: rgba(var(--gold-rgb), 0.42);
+  background: rgba(var(--gold-rgb), 0.08);
 }
 /* ficha técnica: pares rótulo/valor em duas colunas (uma no celular) */
 .ficha {
@@ -259,10 +259,10 @@ const idDiretor = (nome) =>
 }
 .sem-dublagem {
   display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
-  border: 1px dashed rgba(232, 184, 75, 0.45); background: none; color: var(--muted); font-family: var(--ui); font-size: 12px;
+  border: 1px dashed rgba(var(--gold-rgb), 0.45); background: none; color: var(--muted); font-family: var(--ui); font-size: 12px;
 }
 .sem-dublagem b { color: var(--gold); }
-.sem-dublagem.buscando { cursor: default; border-style: solid; border-color: rgba(232, 184, 75, 0.4); color: var(--gold); }
+.sem-dublagem.buscando { cursor: default; border-style: solid; border-color: rgba(var(--gold-rgb), 0.4); color: var(--gold); }
 .sem-dublagem:hover { border-style: solid; color: var(--cream); }
 .sem-dublagem svg { width: 15px; height: 15px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 760px) {
@@ -273,7 +273,7 @@ const idDiretor = (nome) =>
 }
 .credito-mais {
   border-style: dashed;
-  border-color: rgba(232, 184, 75, 0.45);
+  border-color: rgba(var(--gold-rgb), 0.45);
   background: transparent;
   color: var(--gold);
   font-family: var(--ui);
@@ -281,6 +281,6 @@ const idDiretor = (nome) =>
   cursor: pointer;
 }
 .credito-mais:hover {
-  background: rgba(232, 184, 75, 0.1);
+  background: rgba(var(--gold-rgb), 0.1);
 }
 </style>

@@ -20,7 +20,7 @@ defineProps({
   display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 0 16px; min-height: 42px;
   border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.12); background: rgba(244, 237, 224, 0.03);
 }
-.busca-lista:focus-within { border-color: rgba(232, 184, 75, 0.5); }
+.busca-lista:focus-within { border-color: rgba(var(--gold-rgb), 0.5); }
 svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
 input {
   flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--cream);

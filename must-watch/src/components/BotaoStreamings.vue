@@ -103,8 +103,8 @@ padding: 0 8px;
   border-color: rgba(244, 237, 224, 0.3);
 }
 .botao-streamings.ligado {
-  border-color: rgba(232, 184, 75, 0.55);
-  background: rgba(232, 184, 75, 0.08);
+  border-color: rgba(var(--gold-rgb), 0.55);
+  background: rgba(var(--gold-rgb), 0.08);
 }
 svg {
   width: 16px;
@@ -152,7 +152,7 @@ padding: 0 8px;
   display: grid;
   place-items: center;
   background: var(--gold);
-  color: #231803;
+  color: var(--sobre-destaque);
   font-family: var(--ui);
 font-size: 12px;
   font-weight: 800;

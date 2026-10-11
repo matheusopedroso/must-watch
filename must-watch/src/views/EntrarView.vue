@@ -165,7 +165,7 @@ async function entrarComGoogle() {
 h1 { margin: 0; font-family: var(--display); font-size: 2rem; }
 .selo {
   display: inline-block; margin: 8px 0 0; padding: 4px 8px; border-radius: 999px;
-  border: 1px solid rgba(232, 184, 75, 0.5); color: var(--gold);
+  border: 1px solid rgba(var(--gold-rgb), 0.5); color: var(--gold);
   font-family: var(--ui); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
 }
 .texto { margin: 16px 0 24px; color: var(--muted); font-size: 13px; line-height: 1.6; }
@@ -178,12 +178,12 @@ h1 { margin: 0; font-family: var(--display); font-size: 2rem; }
   background: rgba(244, 237, 224, 0.04); color: var(--cream); outline: none;
   font-family: var(--ui); font-size: 18px; font-weight: 700; letter-spacing: 0.12em; text-align: center;
 }
-.codigo input:focus { border-color: rgba(232, 184, 75, 0.6); }
+.codigo input:focus { border-color: rgba(var(--gold-rgb), 0.6); }
 .btn-principal, .btn-google {
   width: 100%; min-height: 48px; padding: 0 24px; border-radius: 999px; cursor: pointer;
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
 }
-.btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), #d9a63a); color: #231803; }
+.btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), #d9a63a); color: var(--sobre-destaque); }
 .btn-google {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   border: 1px solid rgba(244, 237, 224, 0.2); background: none; color: var(--cream);

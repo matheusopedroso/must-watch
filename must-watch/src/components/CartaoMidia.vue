@@ -4,14 +4,21 @@ import { useIntersectionObserver } from '@vueuse/core'
 import BotaoQueroVer from './BotaoQueroVer.vue'
 import BotaoLista from './BotaoLista.vue'
 import BotaoVisto from './BotaoVisto.vue'
-import { imagem, srcsetPoster } from '@/services/tmdb'
+import { imagem, imagemFundo, srcsetCena, srcsetPoster } from '@/services/tmdb'
 import { useUiStore } from '@/stores/ui'
+import { useConfigStore } from '@/stores/config'
 
 const props = defineProps({
   midia: { type: Object, required: true },
   soPoster: { type: Boolean, default: false }, // sem título/ano embaixo (o pôster já identifica)
 })
 const ui = useUiStore()
+const config = useConfigStore()
+
+/* Formato do cartão (Perfil → Aparência): pôster 2:3 ou cena 16:9.
+   Sem cena no TMDB o cartão cai no pôster — melhor um pôster do que um buraco. */
+const emCena = computed(() => config.aparencia?.cartao === 'cena' && Boolean(props.midia.fundo))
+const arte = computed(() => (emCena.value ? props.midia.fundo : props.midia.poster))
 
 // Só define o src quando o cartão realmente chega à viewport.
 // Isso evita que dezenas de pôsteres abaixo da dobra sejam baixados durante a abertura da tela.
@@ -37,12 +44,13 @@ const nota = computed(() =>
   <article ref="cartao" v-pre-carregar="midia" class="cartao pressionavel" :aria-label="soPoster ? midia.titulo : undefined" @click="ui.abrirDetalhes(midia)">
     <div class="poster-wrap">
       <img v-surgir
-        v-if="midia.poster"
+        v-if="arte"
         class="poster"
-        :src="imagemCarregada ? imagem(midia.poster, 'c') : undefined"
-        :srcset="imagemCarregada ? srcsetPoster(midia.poster) : undefined"
+        :class="{ cena: emCena }"
+        :src="imagemCarregada ? (emCena ? imagemFundo(arte) : imagem(arte, 'c')) : undefined"
+        :srcset="imagemCarregada ? (emCena ? srcsetCena(arte) : srcsetPoster(arte)) : undefined"
         sizes="(max-width: 560px) 46vw, (max-width: 899px) 30vw, 230px"
-        :alt="`Pôster de ${midia.titulo}`"
+        :alt="emCena ? `Cena de ${midia.titulo}` : `Pôster de ${midia.titulo}`"
         loading="lazy"
       />
       <div v-else class="poster vazio">sem pôster</div>
@@ -84,6 +92,7 @@ border-radius: 8px;
     0 0 0 1px rgba(244, 237, 224, 0.07);
   transition: transform 0.18s ease;
 }
+.poster.cena { aspect-ratio: 16 / 9; }
 .poster.vazio {
   display: grid;
   place-items: center;
@@ -101,7 +110,7 @@ font-size: 12px;
   50% {
     transform: scale(1.06);
     box-shadow: 0 0 0 3px var(--gold),
-      0 18px 40px rgba(232, 184, 75, 0.35);
+      0 18px 40px rgba(var(--gold-rgb), 0.35);
   }
 }
 .canto-sup {

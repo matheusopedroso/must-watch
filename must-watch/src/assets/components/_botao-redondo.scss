@@ -41,7 +41,7 @@
   height: 19px;
 }
 .botao-redondo.on {
-  background: rgba(232, 184, 75, 0.25);
+  background: rgba(var(--gold-rgb), 0.25);
 }
 
 /* botão "Assistido" (título e modal de detalhes): o certinho fica vazado até marcar.

@@ -7,6 +7,7 @@ import AcaoIcone from '@/components/AcaoIcone.vue'
 import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
+import Abas from '@/components/Abas.vue'
 import AbaElenco from '@/components/titulo/AbaElenco.vue'
 import AbaDetalhes from '@/components/titulo/AbaDetalhes.vue'
 import ModaisDublagem from '@/components/titulo/ModaisDublagem.vue'
@@ -24,6 +25,8 @@ import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
+import { useConfigStore } from '@/stores/config'
+import { mostrarTitulo, ocultarTitulo } from '@/utils/naoMostrar'
 import { temporadasParaAcompanhar } from '@/utils/inicio'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
@@ -39,6 +42,7 @@ const naLista = computed(() => Boolean(midia.value?.chave)
 const historico = useHistoricoStore()
 const acompanhamento = useAcompanhamentoStore()
 const avaliacoes = useAvaliacoesStore()
+const config = useConfigStore()
 const conta = useContaStore()
 const dublagens = useDublagensStore()
 
@@ -48,6 +52,10 @@ const erro = ref(false)
 // Guia de pais saiu (o TMDB quase nunca detalha): a classificação fica no topo e o guia do IMDb em "⋮ Mais"
 // avaliações viraram seção no fim da aba Detalhes (não são mais aba)
 const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco'], padrao: 'detalhes' })
+const ABAS = [
+  { id: 'detalhes', rotulo: 'Detalhes' },
+  { id: 'elenco', rotulo: 'Elenco' },
+]
 const abasTitulo = ref(null)
 
 // Faixa "Conheça os dubladores": vai para a aba Elenco e sobe até as abas
@@ -251,6 +259,19 @@ function alternarPausa() {
 
 /* "⋮ Mais": links externos do título num modal (IMDb, Letterboxd) */
 const vendoMaisAcoes = ref(false)
+/* "Não me mostre este" (Perfil → Conteúdo lista e desfaz) */
+const escondido = computed(() => (config.naoMostrar?.titulos || []).some((t) => t.chave === midia.value?.chave))
+function alternarEscondido() {
+  if (!midia.value) return
+  if (escondido.value) {
+    config.naoMostrar = mostrarTitulo(config.naoMostrar, midia.value.chave)
+    ui.avisar('Volta a aparecer nas sugestões')
+    return
+  }
+  config.naoMostrar = ocultarTitulo(config.naoMostrar, midia.value)
+  ui.avisar('Não aparece mais nas sugestões')
+}
+
 const maisAcoes = computed(() => [
   midia.value?.tipo === 'serie' && (pausada.value
     ? { id: 'retomar', icone: 'pausar', ativa: true, rotulo: 'Série pausada', descricao: 'Tocar retoma: volta para o Continuar Assistindo e "Suas estreias"' }
@@ -258,8 +279,12 @@ const maisAcoes = computed(() => [
   midia.value?.imdb && { id: 'imdb', icone: 'externo', rotulo: 'Ver no IMDb', descricao: 'Notas, elenco completo e curiosidades' },
   midia.value?.imdb && { id: 'guia', icone: 'externo', rotulo: 'Guia de pais (IMDb)', descricao: 'Violência, linguagem e outros conteúdos, em detalhe' },
   midia.value?.tipo === 'filme' && { id: 'letterboxd', icone: 'externo', rotulo: 'Avaliar no Letterboxd', descricao: 'Abrir o filme no Letterboxd' },
+  escondido.value
+    ? { id: 'mostrar', icone: 'visto', ativa: true, rotulo: 'Escondido das sugestões', descricao: 'Tocar desfaz: volta a aparecer nas grades, faixas e no sorteio' }
+    : { id: 'esconder', rotulo: 'Não me mostre este', descricao: 'Some das sugestões. Continua abrindo por link e pela busca' },
   ehAdmin.value && { id: 'pluto', icone: 'assistir', rotulo: 'Canal fixo na Pluto TV', descricao: 'Admin: título com canal próprio, sempre no ar' },
 ].filter(Boolean))
+
 // alguma opção do ⋮ ligada (ex.: série pausada): o botão "Mais" fica marcado, como as outras ações ligadas
 const maisAtivo = computed(() => maisAcoes.value.some((o) => o.ativa))
 // admin: canal fixo da Pluto TV (o selo relê do cache quando a versão muda)
@@ -269,6 +294,7 @@ function escolherMaisAcao(acao) {
   vendoMaisAcoes.value = false
   if (acao === 'pluto') { editandoPluto.value = true; return }
   if (acao === 'pausar' || acao === 'retomar') { alternarPausa(); return }
+  if (acao === 'esconder' || acao === 'mostrar') { alternarEscondido(); return }
   const urls = {
     imdb: linkImdb.value,
     guia: midia.value?.imdb ? `https://www.imdb.com/title/${midia.value.imdb}/parentalguide` : '',
@@ -532,10 +558,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
 
         <template v-else-if="midia.completo">
           <div ref="abasTitulo" class="ancora-abas" aria-hidden="true"></div>
-          <nav v-indicador class="abas-pagina" role="tablist" aria-label="Detalhes do título">
-            <button role="tab" :aria-selected="aba === 'detalhes'" :class="{ ativa: aba === 'detalhes' }" @click="aba = 'detalhes'">Detalhes</button>
-            <button role="tab" :aria-selected="aba === 'elenco'" :class="{ ativa: aba === 'elenco' }" @click="aba = 'elenco'">Elenco</button>
-          </nav>
+          <Abas v-model="aba" :abas="ABAS" variante="capsula" grudada rotulo="Detalhes do título" />
 
           <AbaDetalhes
             v-if="aba === 'detalhes'"
@@ -641,7 +664,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
   z-index: -1;
   background:
     linear-gradient(180deg, rgba(20, 16, 10, 0.64) 0%, rgba(20, 16, 10, 0.56) 28%, var(--ink) 100%),
-    radial-gradient(circle at 50% 15%, rgba(232, 184, 75, 0.16), transparent 42%);
+    radial-gradient(circle at 50% 15%, rgba(var(--gold-rgb), 0.16), transparent 42%);
 }
 .hero-inner {
   width: min(1040px, 100%);
@@ -754,7 +777,7 @@ h1 {
   color: #fff; font-size: 11px; font-weight: 800;
 }
 .nota-meta.boa { background: #54a72a; }
-.nota-meta.media { background: #e2a62a; color: #231803; }
+.nota-meta.media { background: #e2a62a; color: var(--sobre-destaque); }
 .nota-meta.ruim { background: #d43c34; }
 .nota-esq { display: inline-block; width: 52px; height: 16px; border-radius: 4px; }
 @keyframes nota-entra { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }

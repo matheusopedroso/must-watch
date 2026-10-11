@@ -4,6 +4,9 @@
  *   <nav class="abas" v-indicador> <button :class="{ ativa: … }">…</button> … </nav>
  * O desenho fica no CSS global (assets/components/_indicador.scss): um ::before do
  * contêiner posicionado pelas variáveis --ind-x/--ind-y/--ind-w/--ind-h.
+ *
+ * `v-indicador="false"` desliga (nada é observado). Serve para um componente que usa o
+ * deslizante só em uma das variantes — Abas.vue, que o liga na cápsula e não nas pílulas.
  */
 function medir(el) {
   const alvo = el.querySelector(':scope > .ativa, :scope > .ativo')
@@ -19,7 +22,8 @@ function medir(el) {
 }
 
 export default {
-  mounted(el) {
+  mounted(el, binding) {
+    if (binding.value === false) return
     el.classList.add('com-indicador')
     const atualizar = () => medir(el)
     // troca de aba (classe), abas novas, mudança de tamanho e rolagem lateral das abas

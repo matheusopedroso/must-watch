@@ -293,8 +293,8 @@
         transition: border-color vars.time(sol) vars.ease(ease), background-color vars.time(sol) vars.ease(ease);
 
         &:is(:hover, :focus-visible) {
-            border-color: rgba(232, 184, 75, 0.6);
-            background-color: rgba(232, 184, 75, 0.06);
+            border-color: rgba(var(--gold-rgb), 0.6);
+            background-color: rgba(var(--gold-rgb), 0.06);
         }
 
         // ligado (ex.: lista pública): dourado

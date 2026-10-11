@@ -54,6 +54,8 @@ export async function obrasDoElenco(atores = [], chaveAtual = '') {
  * Extras do carrossel da Início, numa consulta só por título (em cache):
  *   poster: pôster sem o nome da obra (imagens sem idioma, com boa resolução), trocado
  *           a cada 7 dias entre as 5 mais votadas — null se o título não tiver;
+ *   fundo:  cena larga sem texto, pela mesma regra e da MESMA consulta (o append já traz
+ *           images.backdrops) — é o que o banner das Sugestões usa;
  *   classificacao: { codigo, pais } (Brasil; senão EUA) — null se não houver.
  */
 const extrasCarrosselCache = new Map()
@@ -71,14 +73,46 @@ export function extrasDoCarrossel(tipo, id) {
           .sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0) || (b.vote_count || 0) - (a.vote_count || 0))
           .slice(0, 5)
           .map((p) => p.file_path),
+        // a mesma consulta já traz as cenas: o banner não custa request nenhum a mais
+        fundos: (d?.images?.backdrops || [])
+          .filter((b) => b.file_path && !b.iso_639_1 && b.width >= 1280)
+          .sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0) || (b.vote_count || 0) - (a.vote_count || 0))
+          .slice(0, 5)
+          .map((b) => b.file_path),
+        padrao: d?.backdrop_path || null,
         classificacao: ehSerie ? classificacaoSerie(d?.content_ratings) : classificacaoFilme(d?.release_dates),
       }))
-      .catch(() => ({ posters: [], classificacao: null })))
+      .catch(() => ({ posters: [], fundos: [], padrao: null, classificacao: null })))
   }
-  return extrasCarrosselCache.get(chave).then(({ posters, classificacao }) => ({
+  return extrasCarrosselCache.get(chave).then(({ posters, fundos, padrao, classificacao }) => ({
     poster: posterDaSemana(posters, chave),
+    fundo: escolherDaSemana(fundos, `f:${chave}`) || padrao,
     classificacao,
   }))
+}
+
+/*
+ * Só a cena de um título (campo backdrop_path), numa consulta leve e em cache.
+ * É o que a faixa "Com a voz de…" usa: o documento de destaques só guarda pôster
+ * (functions/destaques.js) e o backdrop não está em lugar nenhum do Firestore, então a
+ * cena vem do TMDB — uma consulta por título, guardada no aparelho pelo cache do cliente.
+ */
+const cenaCache = new Map()
+export function cenaDoTitulo(tipo, id) {
+  const chave = `${tipo}:${id}`
+  if (!cenaCache.has(chave)) {
+    cenaCache.set(chave, tmdb(`${TIPOS[tipo]}/${id}`)
+      .then((d) => d?.backdrop_path || null)
+      .catch(() => null))
+  }
+  return cenaCache.get(chave)
+}
+
+/* as cenas de uma lista de títulos ({ chave, tipo, id }) → { chave: caminho | null } */
+export async function cenasDosTitulos(itens = []) {
+  const alvos = itens.filter((i) => i?.chave && i.tipo && i.id)
+  const cenas = await Promise.all(alvos.map((i) => cenaDoTitulo(i.tipo, i.id)))
+  return Object.fromEntries(alvos.map((i, k) => [i.chave, cenas[k]]))
 }
 
 /*

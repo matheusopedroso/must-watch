@@ -93,7 +93,7 @@ function fechar() {
   border: 0;
   border-radius: 999px;
   background: var(--gold);
-  color: #231803;
+  color: var(--sobre-destaque);
   font-family: var(--ui);
   font-size: 14px;
   font-weight: 700;

@@ -15,6 +15,10 @@ defineProps({
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="m10 9 5 3-5 3V9Z" />
     </template>
+    <template v-else-if="nome === 'aparencia'">
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 4a8 8 0 0 0 0 16" />
+    </template>
     <template v-else-if="nome === 'avisos'">
       <path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z" />
       <path d="M10 20a2 2 0 0 0 4 0" />

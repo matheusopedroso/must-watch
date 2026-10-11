@@ -7,6 +7,7 @@ import { computed, ref, watch } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
 import { obrasDoElenco } from '@/services/tmdb'
 import CartaoMidia from '@/components/CartaoMidia.vue'
+import { useSemOcultos } from '@/composables/useSemOcultos'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 
 const props = defineProps({
@@ -15,6 +16,8 @@ const props = defineProps({
 
 const secao = ref(null)
 const itens = ref(null)
+// o que está em "Não me mostre" não entra nem aqui
+const visiveis = useSemOcultos(() => itens.value)
 const carregando = ref(false)
 const principais = computed(() => (props.midia?.elenco || []).slice(0, 3))
 const nomes = computed(() => principais.value.map((p) => p.nome).join(', '))
@@ -49,7 +52,7 @@ watch(() => props.midia?.chave, () => {
     <p class="sub">Com {{ nomes }}</p>
     <TrilhoComSetas largura="210px" largura-movel="150px" rotulo="Mais deste elenco">
       <template v-if="itens">
-        <CartaoMidia v-for="m in itens" :key="m.chave" :midia="m" so-poster />
+        <CartaoMidia v-for="m in visiveis" :key="m.chave" :midia="m" so-poster />
       </template>
       <template v-else>
         <div v-for="n in 7" :key="n" class="esqueleto esq-cartao" aria-hidden="true"></div>

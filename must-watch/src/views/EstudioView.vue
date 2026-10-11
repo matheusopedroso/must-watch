@@ -12,6 +12,7 @@ import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { limparNomeEstudio } from '@/services/firebase'
 import { idDaPessoa } from '@/utils/pessoaLocal'
+import Abas from '@/components/Abas.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
@@ -449,18 +450,13 @@ watch(
       </section>
 
       <main class="conteudo">
-        <nav v-if="abasEstudio.length > 1" class="abas-pessoa" role="tablist" aria-label="Seções do estúdio">
-          <button
-            v-for="a in abasEstudio"
-            :key="a.id"
-            class="aba-pessoa"
-            :class="{ ativa: abaEstudio === a.id }"
-            type="button"
-            role="tab"
-            :aria-selected="abaEstudio === a.id"
-            @click="abaEstudio = a.id"
-          >{{ a.rotulo }} <span>{{ a.total }}</span></button>
-        </nav>
+        <Abas
+          v-if="abasEstudio.length > 1"
+          v-model="abaEstudio"
+          :abas="abasEstudio"
+          rotulo="Seções do estúdio"
+          class="abas-pessoa"
+        />
 
         <!-- Títulos dublados no estúdio (dubladores no modal) -->
         <section v-if="abaEstudio === 'titulos'" class="painel filmografia-painel">
@@ -635,7 +631,7 @@ watch(
   place-items: center;
   color: var(--gold);
   background:
-    radial-gradient(circle at 50% 30%, rgba(232,184,75,0.16), transparent 55%),
+    radial-gradient(circle at 50% 30%, rgba(var(--gold-rgb),0.16), transparent 55%),
     var(--ink-2);
 }
 .estudio-page .poster-estudio { overflow: hidden; }
@@ -656,7 +652,7 @@ watch(
 .decadas { height: 88px; background: rgba(244, 237, 224, 0.03); }
 .decada-col { flex: 1 0 34px; display: grid; justify-items: center; gap: 4px; height: 100%; grid-template-rows: 1fr auto; }
 .decada-barra { display: flex; align-items: flex-end; width: 100%; max-width: 28px; height: 100%; }
-.decada-barra span { width: 100%; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--gold), rgba(232, 184, 75, 0.45)); }
+.decada-barra span { width: 100%; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--gold), rgba(var(--gold-rgb), 0.45)); }
 .decada-col small { color: var(--muted); font-size: 10px; font-weight: 700; }
 .decada-titulo { font-family: var(--display); font-size: 15px; font-weight: 700; }
 .decada-titulo span { color: var(--muted); font-family: var(--ui); font-size: 12px; }

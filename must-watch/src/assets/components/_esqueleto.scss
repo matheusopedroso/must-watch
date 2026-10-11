@@ -13,7 +13,7 @@
   width: var(--giro-tamanho, 11px);
   height: var(--giro-tamanho, 11px);
   border-radius: 50%;
-  border: 2px solid rgba(232, 184, 75, 0.3);
+  border: 2px solid rgba(var(--gold-rgb), 0.3);
   border-top-color: var(--gold);
   animation: girar 0.8s linear infinite;
 }

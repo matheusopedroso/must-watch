@@ -50,8 +50,8 @@
   cursor: pointer;
 }
 .previa-item.marcada {
-  border-color: rgba(232, 184, 75, 0.46);
-  background: rgba(232, 184, 75, 0.06);
+  border-color: rgba(var(--gold-rgb), 0.46);
+  background: rgba(var(--gold-rgb), 0.06);
 }
 .previa-item input {
   flex: 0 0 auto;

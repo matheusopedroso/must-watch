@@ -1,6 +1,7 @@
 <script setup>
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import CarrosselEscolhas from '@/components/CarrosselEscolhas.vue'
+import BannerEscolhas from '@/components/BannerEscolhas.vue'
 import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
 import AgoraNaPluto from '@/components/AgoraNaPluto.vue'
 import SuasEstreias from '@/components/SuasEstreias.vue'
@@ -29,6 +30,8 @@ const sessao = useSessaoStore()
 // celular: puxar a página para baixo no topo sorteia novas sugestões
 const { puxada, atualizando, LIMITE } = usePuxarAtualizar(() => sortearNovamente())
 const config = useConfigStore()
+// cartões ou banner nas Sugestões: Perfil → Aparência
+const formaDasSugestoes = computed(() => (config.aparencia?.sugestoes === 'banner' ? BannerEscolhas : CarrosselEscolhas))
 // seções na ordem escolhida em Ajustes (só as ligadas)
 const secoes = computed(() => secoesVisiveis(config.home))
 const ui = useUiStore()
@@ -282,7 +285,10 @@ async function jaVi(m) {
             <h2>Não deu para carregar</h2>
             <p>Não encontramos títulos suficientes com os filtros atuais. Tente remover algum filtro e sortear novamente.</p>
           </div>
-          <CarrosselEscolhas
+          <!-- cartões ou banner: Perfil → Aparência. Os dois têm o mesmo contrato (ver
+               BannerEscolhas.vue), então só o componente muda -->
+          <component
+            :is="formaDasSugestoes"
             v-else
             :ref="(el) => (carrossel = el)"
             :midias="sessao.midias"
@@ -373,7 +379,7 @@ font-size: 12px;
 }
 .tipo.ativo {
   background: var(--gold);
-  color: #231803;
+  color: var(--sobre-destaque);
 }
 .subtipos-tv,
 .subtipos-filmes {
@@ -401,7 +407,7 @@ font-size: 12px;
   white-space: nowrap;
 }
 .subtipo.ativo {
-  background: rgba(232, 184, 75, 0.12);
+  background: rgba(var(--gold-rgb), 0.12);
   color: var(--gold);
 }
 .subtipo-mais {
@@ -409,7 +415,7 @@ font-size: 12px;
   color: var(--cream);
 }
 .subtipo-mais:hover {
-  border-color: rgba(232, 184, 75, 0.5);
+  border-color: rgba(var(--gold-rgb), 0.5);
 }
 .acoes {
   display: flex;
@@ -433,7 +439,7 @@ font-size: 12px;
 .filtros:hover,
 .filtros.ativo {
   color: var(--cream);
-  border-color: rgba(232, 184, 75, 0.5);
+  border-color: rgba(var(--gold-rgb), 0.5);
 }
 .filtros svg {
   width: 18px;
@@ -451,7 +457,7 @@ font-size: 12px;
 padding: 0 8px;
   border-radius: 999px;
   background: var(--gold);
-  color: #231803;
+  color: var(--sobre-destaque);
 font-size: 12px;
 }
 .escolhas {
@@ -479,8 +485,8 @@ font-size: 12px;
 /* única ação do sorteio (o "Decide por mim" saiu): botão principal, dourado */
 .sortear {
   background: var(--gold);
-  color: #231803;
-  box-shadow: 0 10px 24px rgba(232, 184, 75, 0.2);
+  color: var(--sobre-destaque);
+  box-shadow: 0 10px 24px rgba(var(--gold-rgb), 0.2);
 }
 .sortear:hover {
   filter: brightness(1.06);
@@ -495,7 +501,7 @@ font-size: 12px;
   padding: 0 8px;
   border-radius: 999px;
   background: rgba(35, 24, 3, 0.16);
-  color: #231803;
+  color: var(--sobre-destaque);
   font-size: 11px;
   letter-spacing: 0;
 }

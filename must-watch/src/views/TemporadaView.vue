@@ -17,6 +17,7 @@ import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { codigoEpisodio, plural, rotuloEstreia } from '@/utils/midia'
+import Abas from '@/components/Abas.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import ModalDubladores from '@/components/ModalDubladores.vue'
@@ -38,6 +39,10 @@ const oferecerAnteriores = useMarcarAnteriores()
 const serieId = computed(() => Number(route.params.serieId))
 const numero = computed(() => Number(route.params.temporada))
 const aba = useAbaNaUrl({ validas: ['episodios', 'elenco'], padrao: 'episodios' })
+const ABAS = [
+  { id: 'episodios', rotulo: 'Episódios' },
+  { id: 'elenco', rotulo: 'Elenco' },
+]
 
 const serie = ref(null)
 const episodios = ref([])
@@ -271,10 +276,7 @@ async function compartilhar() {
       </section>
 
       <main class="conteudo">
-        <nav v-indicador class="abas-pagina" role="tablist" aria-label="Seções da temporada">
-          <button role="tab" :aria-selected="aba === 'episodios'" :class="{ ativa: aba === 'episodios' }" @click="aba = 'episodios'">Episódios</button>
-          <button role="tab" :aria-selected="aba === 'elenco'" :class="{ ativa: aba === 'elenco' }" @click="aba = 'elenco'">Elenco</button>
-        </nav>
+        <Abas v-model="aba" :abas="ABAS" variante="capsula" grudada rotulo="Seções da temporada" />
 
         <section v-if="aba === 'episodios'" class="painel">
           <div v-if="carregando" class="episodios-lista">
@@ -484,8 +486,8 @@ async function compartilhar() {
   outline: none;
 }
 .episodio-item.destacado {
-  border-color: rgba(232, 184, 75, 0.72);
-  box-shadow: 0 0 0 2px rgba(232, 184, 75, 0.14), 0 14px 36px rgba(0, 0, 0, 0.24);
+  border-color: rgba(var(--gold-rgb), 0.72);
+  box-shadow: 0 0 0 2px rgba(var(--gold-rgb), 0.14), 0 14px 36px rgba(0, 0, 0, 0.24);
 }
 .episodio-capa {
   position: relative;

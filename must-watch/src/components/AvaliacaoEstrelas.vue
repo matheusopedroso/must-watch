@@ -114,7 +114,7 @@ padding: 8px 8px;
 }
 .quando button.ativo {
   background: var(--gold);
-  color: #231803;
+  color: var(--sobre-destaque);
 }
 .pergunta {
   font-family: var(--display);
@@ -157,7 +157,7 @@ margin: 0 0 16px;
   width: 100%;
   background: linear-gradient(180deg, var(--gold), #d9a63a);
   border: 0;
-  color: #231803;
+  color: var(--sobre-destaque);
   font-family: var(--ui);
   font-weight: 700;
 font-size: 12px;

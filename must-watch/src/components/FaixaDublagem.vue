@@ -4,27 +4,47 @@
  * pela rotina de domingo entre os que mais dublaram), com títulos que ele dublou e o personagem.
  * Custo: 1 leitura por aparelho por dia (indices/dublagemDestaques). Sem o documento, não aparece.
  */
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import FaixaTitulos from './FaixaTitulos.vue'
 import { carregarDestaquesDublagemFirebase } from '@/services/firebase'
-import { imagem } from '@/services/tmdb'
+import { cenasDosTitulos, imagem, temChave } from '@/services/tmdb'
 import { useUiStore } from '@/stores/ui'
+import { useConfigStore } from '@/stores/config'
 import { destaqueDoDia } from '@/utils/inicio'
+import { useFaixaMidias } from '@/composables/useFaixaMidias'
 
 const router = useRouter()
 const ui = useUiStore()
+const config = useConfigStore()
 const lista = ref([])
 onMounted(async () => {
   try { lista.value = await carregarDestaquesDublagemFirebase() } catch { lista.value = [] }
 })
 
 const dublador = computed(() => destaqueDoDia(lista.value))
-const itens = computed(() => (dublador.value?.obras || []).map((o) => ({
-  ...o,
-  imagem: o.poster,
-  info: o.personagem ? `Voz de ${o.personagem}` : o.ano || '',
-})))
+/*
+ * Cenas: o documento de destaques só guarda pôster (functions/destaques.js) e o backdrop não
+ * está em lugar nenhum do Firestore. Então, SÓ para quem escolheu "cena" em Aparência, as 12
+ * cenas vêm do TMDB — uma consulta leve por título, guardada no cache do aparelho (o dublador
+ * do dia não muda até amanhã, então na prática é uma vez por dia). Quem está em pôster, que é
+ * o padrão, não dispara nada disso.
+ */
+const cenas = ref({})
+watch([dublador, () => config.aparencia?.cartao], async ([d, cartao]) => {
+  if (cartao !== 'cena' || !d?.obras?.length || !temChave()) return
+  const alvo = d.id
+  const achadas = await cenasDosTitulos(d.obras)
+  if (dublador.value?.id === alvo) cenas.value = { ...cenas.value, ...achadas }
+}, { immediate: true })
+
+const comCena = computed(() => (dublador.value?.obras || [])
+  .map((o) => ({ ...o, fundo: cenas.value[o.chave] || null })))
+
+const { formato, itens } = useFaixaMidias(
+  () => comCena.value,
+  (o) => ({ info: o.personagem ? `Voz de ${o.personagem}` : o.ano || '' }),
+)
 const verTodos = () => router.push({ name: 'ator', params: { id: dublador.value.id } })
 </script>
 
@@ -35,6 +55,7 @@ const verTodos = () => router.push({ name: 'ator', params: { id: dublador.value.
     secao-inicio="dublagem"
     :titulo="`Com a voz de ${dublador.nome}`"
     :itens="itens"
+    :formato="formato"
     :rotulo="`Títulos com a voz de ${dublador.nome}`"
     @abrir="ui.abrirDetalhes"
   >

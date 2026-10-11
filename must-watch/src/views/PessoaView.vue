@@ -16,7 +16,7 @@ import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import ModalBiografia from '@/components/ModalBiografia.vue'
 import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
-import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
+import Abas from '@/components/Abas.vue'
 import AbaVozes from '@/components/pessoa/AbaVozes.vue'
 import AbaTitulosDublados from '@/components/pessoa/AbaTitulosDublados.vue'
 import AbaCreditos from '@/components/pessoa/AbaCreditos.vue'
@@ -516,25 +516,13 @@ async function abrirEpisodios(obra) {
       </section>
 
       <main class="conteudo">
-        <nav v-if="abasPessoa.length > 1" class="abas-pessoa" role="tablist" aria-label="Seções da pessoa">
-          <TrilhoComSetas
-            largura="max-content"
-            espaco="8px"
-            espaco-movel="8px"
-            rotulo="Seções da pessoa"
-          >
-            <button
-              v-for="a in abasPessoa"
-              :key="a.id"
-              class="aba-pessoa"
-              :class="{ ativa: abaPessoa === a.id }"
-              type="button"
-              role="tab"
-              :aria-selected="abaPessoa === a.id"
-              @click="abaPessoa = a.id"
-            >{{ a.rotulo }} <span>{{ a.total }}</span></button>
-          </TrilhoComSetas>
-        </nav>
+        <Abas
+          v-if="abasPessoa.length > 1"
+          v-model="abaPessoa"
+          :abas="abasPessoa"
+          rotulo="Seções da pessoa"
+          class="abas-pessoa"
+        />
 
         <!-- cada tipo de aba é um componente (components/pessoa); :key="id" recomeça a busca ao trocar de pessoa -->
         <AbaVozes

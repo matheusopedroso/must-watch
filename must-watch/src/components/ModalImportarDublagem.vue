@@ -274,7 +274,7 @@ async function importar() {
   flex: 0 0 auto; border-radius: 999px; padding: 0 16px; min-height: 44px; cursor: pointer;
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
 }
-.btn-busca, .btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), #d9a63a); color: #231803; }
+.btn-busca, .btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), #d9a63a); color: var(--sobre-destaque); }
 .btn-secundario { border: 1px solid rgba(244, 237, 224, 0.2); background: none; color: var(--cream); }
 .btn-principal { display: block; width: 100%; margin-top: 8px; }
 button:disabled { opacity: 0.55; cursor: default; }
@@ -284,12 +284,12 @@ button:disabled { opacity: 0.55; cursor: default; }
   padding: 8px 16px; border-radius: 12px; font: inherit; font-size: 13px; color: var(--cream); text-align: left; cursor: pointer;
   background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
 }
-.pagina:hover:not(:disabled) { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); }
+.pagina:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
 svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .aviso { font-size: 12px; color: var(--muted); margin: 16px 4px 0; }
 .alternar {
   display: block; width: 100%; margin-top: 16px; padding: 8px; border-radius: 999px;
-  border: 1px dashed rgba(232, 184, 75, 0.5); background: none; color: var(--gold);
+  border: 1px dashed rgba(var(--gold-rgb), 0.5); background: none; color: var(--gold);
   font-family: var(--ui); font-size: 12px; cursor: pointer;
 }
 .fonte { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; color: var(--gold); font-size: 12px; text-decoration: none; }
@@ -306,7 +306,7 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted
   color: var(--muted); font-size: 10px; font-weight: 700; white-space: nowrap;
 }
 .novo .selo { border-color: rgba(111, 168, 160, 0.5); color: var(--teal); }
-.soma .selo { border-color: rgba(232, 184, 75, 0.5); color: var(--gold); }
+.soma .selo { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
 .acoes { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 16px; }
 .acoes .btn-principal { margin-top: 0; }
 /* última coluna: selo de situação */

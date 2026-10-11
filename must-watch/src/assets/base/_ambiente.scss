@@ -8,7 +8,7 @@
   height: 80vh;
   pointer-events: none;
   z-index: 0;
-  background: linear-gradient(180deg, rgba(232, 184, 75, 0.2), rgba(232, 184, 75, 0) 70%);
+  background: linear-gradient(180deg, rgba(var(--gold-rgb), 0.2), rgba(var(--gold-rgb), 0) 70%);
   clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
   filter: blur(48px);
 }

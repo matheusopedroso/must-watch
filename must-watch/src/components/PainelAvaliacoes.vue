@@ -362,9 +362,9 @@ font-size: 12px;
   align-items: baseline;
 gap: 8px;
 padding: 8px 16px;
-  border: 1px solid rgba(242, 194, 70, 0.22);
+  border: 1px solid rgba(var(--gold-rgb), 0.22);
 border-radius: 16px;
-  background: rgba(242, 194, 70, 0.06);
+  background: rgba(var(--gold-rgb), 0.06);
   color: var(--gold);
 }
 .avaliacoes-media strong {
@@ -403,8 +403,8 @@ border-radius: 16px;
   background: rgba(244, 237, 224, 0.025);
 }
 .avaliacao-comunidade.minha {
-  border-color: rgba(242, 194, 70, 0.24);
-  background: rgba(242, 194, 70, 0.045);
+  border-color: rgba(var(--gold-rgb), 0.24);
+  background: rgba(var(--gold-rgb), 0.045);
 }
 .avaliacao-comunidade-cabecalho {
   display: flex;
@@ -471,9 +471,9 @@ font-size: 12px;
   align-items: center;
 margin-top: 16px;
 padding: 8px 8px;
-  border: 1px solid rgba(242, 194, 70, 0.2);
+  border: 1px solid rgba(var(--gold-rgb), 0.2);
   border-radius: 999px;
-  background: rgba(242, 194, 70, 0.06);
+  background: rgba(var(--gold-rgb), 0.06);
   color: var(--gold);
 font-size: 12px;
   font-weight: 800;
@@ -486,9 +486,9 @@ font-size: 12px;
 gap: 16px;
 margin-top: 16px;
 padding: 16px;
-  border: 1px dashed rgba(242, 194, 70, 0.24);
+  border: 1px dashed rgba(var(--gold-rgb), 0.24);
 border-radius: 16px;
-  background: rgba(242, 194, 70, 0.045);
+  background: rgba(var(--gold-rgb), 0.045);
 }
 .avaliacao-spoiler-icone {
   display: grid;
@@ -497,7 +497,7 @@ border-radius: 16px;
   height: 34px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: rgba(242, 194, 70, 0.1);
+  background: rgba(var(--gold-rgb), 0.1);
   color: var(--gold);
 font-size: 16px;
 }
@@ -527,9 +527,9 @@ margin-top: 16px;
 }
 .avaliacao-tags span {
 padding: 8px 8px;
-  border: 1px solid rgba(242, 194, 70, 0.18);
+  border: 1px solid rgba(var(--gold-rgb), 0.18);
   border-radius: 999px;
-  background: rgba(242, 194, 70, 0.06);
+  background: rgba(var(--gold-rgb), 0.06);
   color: var(--gold);
 font-size: 12px;
   font-weight: 700;

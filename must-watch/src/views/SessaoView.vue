@@ -355,9 +355,9 @@ padding: 8px 16px;
   }
 }
 .tipo-conteudo.ativo {
-  color: #231803;
+  color: var(--sobre-destaque);
   background: var(--gold);
-  box-shadow: 0 6px 18px rgba(232, 184, 75, 0.2);
+  box-shadow: 0 6px 18px rgba(var(--gold-rgb), 0.2);
 }
 .botao-filtros {
   display: inline-flex;
@@ -380,7 +380,7 @@ padding: 0 8px;
   border-radius: 999px;
   display: inline-grid;
   place-items: center;
-  background: #231803;
+  background: var(--sobre-destaque);
   color: var(--gold);
 font-size: 12px;
   font-weight: 800;
@@ -419,7 +419,7 @@ padding: 0 16px;
 gap: 8px;
   background: linear-gradient(180deg, var(--gold), #d9a63a);
   border: 0;
-  color: #231803;
+  color: var(--sobre-destaque);
   font-family: var(--ui);
 font-size: 12px;
   font-weight: 700;
@@ -428,7 +428,7 @@ font-size: 12px;
 padding: 16px 24px;
   border-radius: 999px;
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(232, 184, 75, 0.3);
+  box-shadow: 0 10px 26px rgba(var(--gold-rgb), 0.3);
 margin-bottom: 16px;
   transition: transform 0.15s,
     box-shadow 0.15s;

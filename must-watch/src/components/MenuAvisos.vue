@@ -117,7 +117,7 @@ function escolher(a) {
   cursor: pointer;
 }
 .sino svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.sino:hover, .sino.ativo { color: var(--gold); border-color: rgba(232, 184, 75, 0.45); }
+.sino:hover, .sino.ativo { color: var(--gold); border-color: rgba(var(--gold-rgb), 0.45); }
 .contador-avisos {
   position: absolute;
   top: -4px;
@@ -130,7 +130,7 @@ function escolher(a) {
   border-radius: 999px;
   background: var(--gold);
   box-shadow: 0 0 0 2px var(--ink);
-  color: #231803;
+  color: var(--sobre-destaque);
   font-size: 10px;
   font-style: normal;
   font-weight: 800;

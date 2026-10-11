@@ -74,7 +74,7 @@ img {
   opacity: 0.6;
 }
 .vazia.quero-ver {
-  background: linear-gradient(160deg, rgba(232, 184, 75, 0.14), var(--ink-2));
+  background: linear-gradient(160deg, rgba(var(--gold-rgb), 0.14), var(--ink-2));
 }
 .coracao {
 font-size: 32px;

@@ -55,8 +55,8 @@ defineProps({
 }
 .card-voz:hover,
 .card-voz:focus-visible {
-  border-color: rgba(232, 184, 75, 0.46);
-  background: rgba(232, 184, 75, 0.07);
+  border-color: rgba(var(--gold-rgb), 0.46);
+  background: rgba(var(--gold-rgb), 0.07);
   outline: none;
 }
 .poster {

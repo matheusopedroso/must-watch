@@ -323,19 +323,19 @@ function tentarDeNovo(chave) {
 .topo .explica { flex-basis: 100%; text-align: center; }
 
 /* linha do tempo: um traço vertical liga os dias e os streamings de cada dia */
-.dia { position: relative; margin-left: 8px; padding: 24px 0 8px 24px; border-left: 1px solid rgba(232, 184, 75, 0.22); }
+.dia { position: relative; margin-left: 8px; padding: 24px 0 8px 24px; border-left: 1px solid rgba(var(--gold-rgb), 0.22); }
 .dia-titulo {
   position: relative; margin: 0 0 8px; color: var(--gold);
   font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
 }
 .ponto {
   position: absolute; left: -31px; top: 50%; width: 13px; height: 13px; transform: translateY(-50%);
-  border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(232, 184, 75, 0.15);
+  border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(var(--gold-rgb), 0.15);
 }
 .linha { position: relative; padding-top: 16px; }
 /* ramo saindo da linha do tempo até o streaming */
 .linha::before {
-  content: ''; position: absolute; left: -24px; top: 30px; width: 14px; border-top: 1px solid rgba(232, 184, 75, 0.22);
+  content: ''; position: absolute; left: -24px; top: 30px; width: 14px; border-top: 1px solid rgba(var(--gold-rgb), 0.22);
 }
 .servico {
   display: flex; align-items: center; gap: 8px; margin: 0 0 16px;

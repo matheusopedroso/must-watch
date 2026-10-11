@@ -106,7 +106,7 @@ watch(() => props.midia?.colecao?.id, () => {
   content: ''; position: absolute; inset: 0; border-radius: 8px; pointer-events: none;
   /* dourado subindo de baixo (mais forte) e sumindo até um escuro leve no topo */
   z-index: 2;
-  border:2px solid rgba(232, 184, 75, 0.5);
+  border:2px solid rgba(var(--gold-rgb), 0.5);
 }
 .parte.atual .ordem { color: var(--gold); }
 .esq-cartao { aspect-ratio: 2 / 3; border-radius: 12px; }
@@ -115,7 +115,7 @@ watch(() => props.midia?.colecao?.id, () => {
   display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 16px; border-radius: 14px; cursor: pointer;
   border: 1px solid rgba(244, 237, 224, 0.08); background: rgba(244, 237, 224, 0.03); color: inherit; font: inherit; text-align: left;
 }
-.passo:hover, .passo:focus-visible { border-color: rgba(232, 184, 75, 0.5); outline: none; }
+.passo:hover, .passo:focus-visible { border-color: rgba(var(--gold-rgb), 0.5); outline: none; }
 .passo.proximo { justify-content: flex-end; text-align: right; }
 .passo img { width: 30px; aspect-ratio: 2 / 3; flex: 0 0 auto; border-radius: 5px; object-fit: cover; }
 .passo span { display: grid; min-width: 0; }

@@ -46,7 +46,7 @@ function voltar() {
   font-weight: 700;
   cursor: pointer;
 }
-.voltar:hover { border-color: rgba(232, 184, 75, 0.35); color: var(--gold); }
+.voltar:hover { border-color: rgba(var(--gold-rgb), 0.35); color: var(--gold); }
 .voltar svg {
   width: 16px;
   height: 16px;

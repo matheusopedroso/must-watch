@@ -405,7 +405,7 @@ onBeforeUnmount(() => { parar = true })
   padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.12);
   background: rgba(244, 237, 224, 0.03); color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 700; cursor: pointer;
 }
-.chip.ativa { color: var(--cream); border-color: rgba(232, 184, 75, 0.5); background: rgba(232, 184, 75, 0.1); }
+.chip.ativa { color: var(--cream); border-color: rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.1); }
 .chip:disabled { cursor: default; }
 .inicio { display: flex; gap: 8px; margin-top: 8px; }
 .inicio .campo { flex: 1; min-width: 0; }

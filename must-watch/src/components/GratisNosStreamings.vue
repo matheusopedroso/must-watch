@@ -8,12 +8,13 @@
  * Custo: 1 consulta ao TMDB (discover, em cache) + onde assistir de até 24 filmes (em cache).
  * Nenhuma leitura no Firestore. Já assistidos ficam de fora. Junto da faixa "Agora na Pluto TV" (ao vivo).
  */
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import FaixaTitulos from './FaixaTitulos.vue'
 import { descobrir, ondeAssistir, temChave } from '@/services/tmdb'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
 import { analisarProvedor } from '@/utils/provedores'
+import { useFaixaMidias } from '@/composables/useFaixaMidias'
 
 const LOJAS = new Set([2, 3, 10]) // Apple TV (loja), Google Play Filmes, Amazon Video
 const MAXIMO = 15
@@ -45,10 +46,10 @@ onMounted(async () => {
   } catch { filmes.value = [] }
 })
 
-const itens = computed(() => filmes.value
-  .filter((m) => !historico.jaAssistiu(m.chave))
-  .slice(0, MAXIMO)
-  .map((m) => ({ ...m, imagem: m.poster, selo: 'Grátis', seloClasse: 'gratis', info: m.servico })))
+const { formato, itens } = useFaixaMidias(
+  () => filmes.value.filter((m) => !historico.jaAssistiu(m.chave)).slice(0, MAXIMO),
+  (m) => ({ selo: 'Grátis', seloClasse: 'gratis', info: m.servico }),
+)
 </script>
 
 <template>
@@ -58,6 +59,7 @@ const itens = computed(() => filmes.value
     titulo="Filmes grátis nos streamings"
     icone="◎"
     :itens="itens"
+    :formato="formato"
     rotulo="Filmes para ver de graça, com anúncios"
     @abrir="ui.abrirDetalhes"
   />

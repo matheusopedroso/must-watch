@@ -39,7 +39,7 @@ defineProps({
   cursor: pointer;
 }
 .mais-acoes:hover:not(:disabled) {
-  border-color: rgba(232, 184, 75, 0.5);
+  border-color: rgba(var(--gold-rgb), 0.5);
   color: var(--gold);
 }
 .mais-acoes:disabled {

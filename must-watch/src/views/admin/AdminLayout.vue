@@ -4,8 +4,9 @@
  * compartilhados (assets/admin.css). Quem não é admin nem chega aqui: a guarda
  * do router (meta.admin) manda de volta.
  */
-import { onMounted, provide, ref } from 'vue'
-import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { computed, onMounted, provide, ref } from 'vue'
+import { RouterView, useRoute } from 'vue-router'
+import Abas from '@/components/Abas.vue'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import { contarPedidosRemocaoFirebase, contarSugestoesPendentesFirebase } from '@/services/firebase'
 
@@ -21,7 +22,7 @@ onMounted(async () => {
 provide('definirSugestoesPendentes', (n) => { pendentes.value = { ...pendentes.value, sugestoes: n } })
 provide('definirRemocoesPendentes', (n) => { pendentes.value = { ...pendentes.value, remocoes: n } })
 
-const ABAS = [
+const ROTAS = [
   { nome: 'admin', rotulo: 'Painel' },
   { nome: 'importacao-lote', rotulo: 'Dublagens' },
   { nome: 'completar-dubladores', rotulo: 'Dubladores' },
@@ -31,25 +32,23 @@ const ABAS = [
   { nome: 'remocoes', rotulo: 'Remoções' },
   { nome: 'convites', rotulo: 'Convites' },
 ]
+
+/* abas que navegam de verdade (RouterLink): o id é o nome da rota, e quem manda na aba ativa
+   é a rota atual. `total` só aparece onde há pendência. */
+const ABAS = computed(() => ROTAS.map((r) => ({
+  id: r.nome,
+  rotulo: r.rotulo,
+  para: { name: r.nome },
+  total: pendentes.value[r.nome] || null,
+})))
+const abaAtual = computed(() => String(route.name || ''))
 </script>
 
 <template>
   <div class="admin">
     <CabecalhoTela titulo="Administração" :subtitulo="route.meta.subtitulo || ''" />
 
-    <nav class="abas" aria-label="Seções da administração">
-      <RouterLink
-        v-for="a in ABAS"
-        :key="a.nome"
-        class="aba"
-        :class="{ ativa: route.name === a.nome }"
-        :to="{ name: a.nome }"
-        :aria-current="route.name === a.nome ? 'page' : undefined"
-      >
-        {{ a.rotulo }}
-        <span v-if="pendentes[a.nome]" class="aba-contador" :aria-label="`${pendentes[a.nome]} pendentes`">{{ pendentes[a.nome] }}</span>
-      </RouterLink>
-    </nav>
+    <Abas :model-value="abaAtual" :abas="ABAS" rotulo="Seções da administração" class="abas-admin" />
 
     <RouterView />
   </div>
@@ -57,22 +56,9 @@ const ABAS = [
 
 <style src="@/assets/admin.css"></style>
 <style scoped>
-.aba-contador {
-  display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 8px; padding: 0 4px;
-  border-radius: 999px; background: var(--gold); color: #231803; font-size: 10.5px; font-weight: 800; line-height: 1;
+/* o visual é do components/Abas.vue; aqui só a largura da tira na página */
+.abas-admin {
+  width: min(900px, calc(100% - 32px));
+  margin-inline: auto;
 }
-</style>
-
-<style scoped>
-.abas {
-  display: flex; gap: 8px; width: min(900px, calc(100% - 32px)); margin: 0 auto 16px;
-  overflow-x: auto; scrollbar-width: none;
-}
-.abas::-webkit-scrollbar { display: none; }
-.aba {
-  flex: 0 0 auto; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.1);
-  color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap;
-}
-.aba:hover { color: var(--cream); border-color: rgba(244, 237, 224, 0.25); }
-.aba.ativa { color: var(--cream); border-color: rgba(232, 184, 75, 0.5); background: rgba(232, 184, 75, 0.1); }
 </style>

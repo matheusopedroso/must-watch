@@ -326,7 +326,7 @@ font-size: 12px;
 .opcao.marcada {
   background: var(--gold);
   border-color: var(--gold);
-  color: #231803;
+  color: var(--sobre-destaque);
 }
 /* classificação: código americano em cima, idade embaixo */
 .opcao.classificacao {

@@ -70,7 +70,7 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
   border: 1px solid rgba(244, 237, 224, 0.12); background: #000;
 }
 .capa img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.9; transition: opacity 0.2s, transform 0.3s; }
-.video:hover .capa, .video:focus-visible .capa { border-color: rgba(232, 184, 75, 0.6); }
+.video:hover .capa, .video:focus-visible .capa { border-color: rgba(var(--gold-rgb), 0.6); }
 .video:hover .capa img { opacity: 1; transform: scale(1.03); }
 .video:focus-visible { outline: none; }
 .play {

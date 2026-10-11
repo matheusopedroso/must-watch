@@ -355,7 +355,7 @@ function abrir(d) {
   border: 1px solid rgba(244, 237, 224, 0.14); background: none; color: var(--muted);
   font-family: var(--ui); font-size: 12px; font-weight: 700;
 }
-.aba-ficha.ativa { border-color: var(--gold); background: var(--gold); color: #231803; }
+.aba-ficha.ativa { border-color: var(--gold); background: var(--gold); color: var(--sobre-destaque); }
 .aba-ficha.nova { border-style: dashed; color: var(--gold); }
 .grade-campos { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
 .remover-versao { margin-top: 16px; }

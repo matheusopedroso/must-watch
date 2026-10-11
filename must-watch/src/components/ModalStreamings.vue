@@ -236,7 +236,7 @@ border-radius: 16px;
 }
 .item.marcado {
   border-color: var(--gold);
-  background: rgba(232, 184, 75, 0.1);
+  background: rgba(var(--gold-rgb), 0.1);
 }
 .item img {
   width: 44px;
@@ -274,7 +274,7 @@ right: 8px;
   display: grid;
   place-items: center;
   background: var(--gold);
-  color: #231803;
+  color: var(--sobre-destaque);
 font-size: 12px;
   font-weight: 900;
   opacity: 0;

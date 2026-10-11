@@ -19,5 +19,10 @@ $radius-steps: 8;
   .radius-full{
     border-radius: 50%;
   }
+  // pílula: o canto que o app usa em abas, chips e botões redondos (era 999px escrito à mão
+  // em dezenas de componentes)
+  .radius-pilula{
+    border-radius: 999px;
+  }
 }
 @include radius(radius, 1, list.length($Rsizes)); // Equivalente a margin: auto;

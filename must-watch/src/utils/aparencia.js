@@ -1,0 +1,111 @@
+/*
+ * Aparência: o que a pessoa escolhe em Perfil → Aparência.
+ *
+ *   cartao   'poster' (2:3, o padrão) ou 'cena' (16:9, o banner do título)
+ *   sugestoes 'cards' (o carrossel de pôsteres) ou 'banner' (uma cena larga por vez)
+ *   destaque a cor do app (--gold e tudo que deriva dela)
+ *   abertura a tela que o app abre
+ *   abas     quais abas aparecem na barra, e em que ordem
+ *
+ * Tudo isso viaja no mesmo documento de configurações que já era gravado (stores/config.js):
+ * nenhuma leitura ou gravação a mais no Firestore.
+ *
+ * A cor é aplicada em variáveis no <html>, não em folha de estilo: o app inteiro usa
+ * var(--gold) / rgba(var(--gold-rgb), …) / var(--sobre-destaque), então trocar as três
+ * variáveis troca a cor em todo lugar de uma vez — inclusive nos botões do design system,
+ * por causa da regra em assets/base/_variaveis.scss que liga --button-h/s/l a elas.
+ *
+ * Testes em tests/aparencia.test.mjs.
+ */
+
+/* Todas as cores aqui são claras o bastante para o texto escuro em cima delas passar de
+   4.5:1 (o mínimo da WCAG AA) — foi por isso que não entrou um seletor de cor livre. */
+export const DESTAQUES = [
+  { id: 'dourado', nome: 'Dourado', h: 41, s: 78, l: 60, rgb: '233, 182, 73', sobre: '#231803' },
+  { id: 'coral', nome: 'Coral', h: 14, s: 85, l: 67, rgb: '242, 133, 99', sobre: '#28120b' },
+  { id: 'verde', nome: 'Verde', h: 142, s: 48, l: 60, rgb: '104, 202, 140', sobre: '#0b2816' },
+  { id: 'azul', nome: 'Azul', h: 199, s: 80, l: 65, rgb: '94, 192, 237', sobre: '#0b1f28' },
+  { id: 'lilas', nome: 'Lilás', h: 270, s: 62, l: 74, rgb: '189, 148, 230', sobre: '#190b28' },
+  { id: 'rosa', nome: 'Rosa', h: 336, s: 80, l: 72, rgb: '241, 126, 172', sobre: '#280b17' },
+]
+
+/* como as Sugestões da Início aparecem: cartões de pôster ou um banner largo */
+export const FORMATOS_SUGESTOES = [
+  { id: 'cards', nome: 'Cartões', descricao: 'Pôsteres lado a lado, o do meio em destaque.' },
+  { id: 'banner', nome: 'Banner', descricao: 'Um título por vez, numa cena na largura da tela.' },
+]
+
+export const FORMATOS_CARTAO = [
+  { id: 'poster', nome: 'Pôster', descricao: 'A arte vertical do título (2:3).' },
+  { id: 'cena', nome: 'Cena', descricao: 'Um quadro do filme ou da série (16:9). Sem cena, mostra o pôster.' },
+]
+
+/* As abas da barra. A do Perfil não entra: ela é a saída para os ajustes e fica sempre lá. */
+export const ABAS_BARRA = [
+  { id: 'inicio', para: '/', rotulo: 'Início', icone: 'inicio' },
+  { id: 'busca', para: '/busca', rotulo: 'Buscar', icone: 'busca' },
+  { id: 'descobrir', para: '/descobrir', rotulo: 'Descobrir', icone: 'descobrir' },
+  { id: 'listas', para: '/listas', rotulo: 'Listas', icone: 'listas' },
+]
+
+export const MINIMO_DE_ABAS = 2
+
+export const APARENCIA_PADRAO = {
+  cartao: 'poster',
+  sugestoes: 'cards',
+  destaque: 'dourado',
+  abertura: 'inicio',
+  abas: ABAS_BARRA.map((a) => a.id),
+}
+
+const destaquePorId = (id) => DESTAQUES.find((d) => d.id === id) || DESTAQUES[0]
+
+/* ids válidos, sem repetição, na ordem escolhida; aba nova entra no fim; nunca volta vazio */
+export function abasEscolhidas(aparencia) {
+  const validas = ABAS_BARRA.map((a) => a.id)
+  const escolhidas = (aparencia?.abas || [])
+    .filter((id, i, lista) => validas.includes(id) && lista.indexOf(id) === i)
+  const lista = escolhidas.length >= MINIMO_DE_ABAS ? escolhidas : APARENCIA_PADRAO.abas
+  return lista.map((id) => ABAS_BARRA.find((a) => a.id === id))
+}
+
+/* a tela de abertura só pode ser uma das abas que estão na barra */
+export function rotaDeAbertura(aparencia) {
+  const abas = abasEscolhidas(aparencia)
+  const escolhida = abas.find((a) => a.id === aparencia?.abertura)
+  return (escolhida || abas[0]).para
+}
+
+/* liga/desliga uma aba (sem deixar cair abaixo do mínimo) → nova aparência */
+export function alternarAbaBarra(aparencia, id, ligada) {
+  const atuais = abasEscolhidas(aparencia).map((a) => a.id)
+  if (ligada && atuais.includes(id)) return aparencia
+  if (!ligada && (!atuais.includes(id) || atuais.length <= MINIMO_DE_ABAS)) return aparencia
+  const abas = ligada
+    ? ABAS_BARRA.map((a) => a.id).filter((x) => atuais.includes(x) || x === id)
+    : atuais.filter((x) => x !== id)
+  return { ...aparencia, abas, abertura: abas.includes(aparencia?.abertura) ? aparencia.abertura : abas[0] }
+}
+
+/* sobe (-1) ou desce (+1) uma aba na barra → nova aparência */
+export function moverAbaBarra(aparencia, id, passo) {
+  const abas = abasEscolhidas(aparencia).map((a) => a.id)
+  const i = abas.indexOf(id)
+  const j = i + passo
+  if (i < 0 || j < 0 || j >= abas.length) return aparencia
+  ;[abas[i], abas[j]] = [abas[j], abas[i]]
+  return { ...aparencia, abas }
+}
+
+/* escreve a cor escolhida nas variáveis do <html> */
+export function aplicarDestaque(id, raiz = typeof document !== 'undefined' ? document.documentElement : null) {
+  if (!raiz) return
+  const cor = destaquePorId(id)
+  raiz.style.setProperty('--gold-h', `${cor.h}`)
+  raiz.style.setProperty('--gold-s', `${cor.s}%`)
+  raiz.style.setProperty('--gold-l', `${cor.l}%`)
+  raiz.style.setProperty('--gold-rgb', cor.rgb)
+  raiz.style.setProperty('--sobre-destaque', cor.sobre)
+}
+
+export const corDoDestaque = (id) => `rgb(${destaquePorId(id).rgb})`

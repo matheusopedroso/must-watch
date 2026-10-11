@@ -74,7 +74,7 @@ function temConteudo(nos) {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: rgba(232, 184, 75, 0.1);
+  background: rgba(var(--gold-rgb), 0.1);
   color: var(--gold);
 }
 .icone.livre {

@@ -16,7 +16,7 @@
   min-height: 42px; padding: 0 20px; border-radius: 999px; cursor: pointer;
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
 }
-.admin .btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), #d9a63a); color: #231803; }
+.admin .btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), #d9a63a); color: var(--sobre-destaque); }
 .admin .btn-secundario { border: 1px solid rgba(244, 237, 224, 0.2); background: none; color: var(--cream); }
 .admin button:disabled { opacity: 0.5; }
 
@@ -25,7 +25,7 @@
 .admin .dica { margin: 8px 0 0; color: var(--muted); font-size: 11.5px; }
 .admin .giro {
   width: 12px; height: 12px; flex: 0 0 auto; border-radius: 50%;
-  border: 2px solid rgba(232, 184, 75, 0.3); border-top-color: var(--gold); animation: admin-girar 0.8s linear infinite;
+  border: 2px solid rgba(var(--gold-rgb), 0.3); border-top-color: var(--gold); animation: admin-girar 0.8s linear infinite;
 }
 @keyframes admin-girar { to { transform: rotate(360deg); } }
 .admin .memoria { margin: 12px 0 0; color: var(--muted); font-size: 11.5px; }

@@ -257,8 +257,8 @@ border-radius: 8px;
 }
 .nota-btn:hover,
 .nota-btn.ativa {
-  border-color: rgba(242, 194, 70, 0.6);
-  background: rgba(242, 194, 70, 0.14);
+  border-color: rgba(var(--gold-rgb), 0.6);
+  background: rgba(var(--gold-rgb), 0.14);
   color: var(--gold);
 }
 .tags-editor {
@@ -287,9 +287,9 @@ font-size: 12px;
   align-items: center;
 gap: 8px;
 padding: 8px 8px;
-  border: 1px solid rgba(242, 194, 70, 0.22);
+  border: 1px solid rgba(var(--gold-rgb), 0.22);
   border-radius: 999px;
-  background: rgba(242, 194, 70, 0.1);
+  background: rgba(var(--gold-rgb), 0.1);
   color: var(--gold);
 font-size: 12px;
   font-weight: 700;
@@ -340,7 +340,7 @@ font-size: 12px;
   line-height: 1.5;
 }
 .avaliacao-secao textarea:focus,
-.tags-editor:focus-within { border-color: rgba(242, 194, 70, 0.45); }
+.tags-editor:focus-within { border-color: rgba(var(--gold-rgb), 0.45); }
 .contador { text-align: right; }
 .avaliacao-rodape {
   display: flex;

@@ -8,6 +8,7 @@ import { computed, ref, watch } from 'vue'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { normalizarBusca } from '@/composables/useListaPesquisavel'
+import Abas from '@/components/Abas.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 
@@ -39,6 +40,10 @@ const comFotoLocal = (p) => {
 const abaElenco = ref('principais')
 const qtdSecundario = ref(20)
 const elencoSecundario = computed(() => props.midia.elencoSecundario || [])
+const ABAS_ELENCO = computed(() => [
+  { id: 'principais', rotulo: 'Principais', total: props.midia.elenco?.length || 0 },
+  { id: 'demais', rotulo: 'Demais atores', total: elencoSecundario.value.length },
+])
 const restanteSecundario = computed(() => Math.max(0, elencoSecundario.value.length - qtdSecundario.value))
 
 // quantos já têm dublador (sem consulta: usa a dublagem já carregada)
@@ -121,24 +126,12 @@ watch(elencoAtual, (lista) => {
         </button>
       </div>
 
-      <div v-if="elencoSecundario.length && !buscandoElenco" class="elenco-abas" role="tablist" aria-label="Categorias do elenco">
-        <button
-          class="elenco-aba"
-          :class="{ ativa: abaElenco === 'principais' }"
-          type="button"
-          role="tab"
-          :aria-selected="abaElenco === 'principais'"
-          @click="abaElenco = 'principais'"
-        >Principais <span>{{ midia.elenco.length }}</span></button>
-        <button
-          class="elenco-aba"
-          :class="{ ativa: abaElenco === 'demais' }"
-          type="button"
-          role="tab"
-          :aria-selected="abaElenco === 'demais'"
-          @click="abaElenco = 'demais'"
-        >Demais atores <span>{{ elencoSecundario.length }}</span></button>
-      </div>
+      <Abas
+        v-if="elencoSecundario.length && !buscandoElenco"
+        v-model="abaElenco"
+        :abas="ABAS_ELENCO"
+        rotulo="Categorias do elenco"
+      />
 
       <div class="elenco">
         <CartaoPessoa
@@ -224,8 +217,8 @@ watch(elencoAtual, (lista) => {
   color: var(--muted); font-size: 11.5px; line-height: 1.4;
 }
 .auto-dublagem.ok { border-color: rgba(111, 168, 160, 0.4); color: var(--teal); }
-.auto-dublagem.buscando { border-color: rgba(232, 184, 75, 0.4); color: var(--gold); }
-.auto-dublagem.aviso { border-color: rgba(232, 184, 75, 0.3); }
+.auto-dublagem.buscando { border-color: rgba(var(--gold-rgb), 0.4); color: var(--gold); }
+.auto-dublagem.aviso { border-color: rgba(var(--gold-rgb), 0.3); }
 .auto-dublagem.erro { border-color: rgba(217, 138, 120, 0.45); color: #d98a78; }
 .auto-texto { flex: 1; min-width: 0; }
 .auto-giro { --giro-tamanho: 12px; }
@@ -237,7 +230,7 @@ watch(elencoAtual, (lista) => {
   display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 0 8px 0 16px;
   border: 1px solid rgba(244, 237, 224, 0.12); border-radius: 999px; background: rgba(244, 237, 224, 0.04);
 }
-.busca-elenco:focus-within { border-color: rgba(232, 184, 75, 0.55); }
+.busca-elenco:focus-within { border-color: rgba(var(--gold-rgb), 0.55); }
 .busca-elenco svg {
   width: 15px; height: 15px; flex: 0 0 auto; fill: none; stroke: var(--muted);
   stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
@@ -252,18 +245,6 @@ watch(elencoAtual, (lista) => {
   border: 0; border-radius: 50%; background: none; cursor: pointer;
 }
 .busca-elenco button:hover svg { stroke: var(--cream); }
-.elenco-abas { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
-.elenco-abas::-webkit-scrollbar { display: none; }
-.elenco-aba {
-  flex: 0 0 auto; min-height: 40px; padding: 8px 16px;
-  border: 1px solid rgba(244,237,224,0.1); border-radius: 999px;
-  background: rgba(244,237,224,0.035); color: var(--muted);
-  font: inherit; font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
-  cursor: pointer; white-space: nowrap;
-}
-.elenco-aba span { margin-left: 4px; opacity: 0.72; }
-.elenco-aba:hover { background: rgba(244,237,224,0.07); color: var(--cream); }
-.elenco-aba.ativa { color: var(--cream); border-color: rgba(232,184,75,0.42); background: rgba(232,184,75,0.1); }
 .elenco-mais-wrap { display: flex; justify-content: center; margin-top: 16px; }
 @media (max-width: 760px) {
   .elenco { grid-template-columns: 1fr; }
@@ -271,7 +252,7 @@ watch(elencoAtual, (lista) => {
 .fab-dublagem {
   position: fixed; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 60;
   width: 56px; height: 56px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer;
-  background: var(--gold); color: #231803; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  background: var(--gold); color: var(--sobre-destaque); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
   transition: transform 0.15s ease;
 }
 .fab-dublagem:hover { transform: translateY(-2px); }

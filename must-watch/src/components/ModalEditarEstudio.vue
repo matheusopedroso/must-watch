@@ -181,13 +181,13 @@ function salvar() {
 
 .wiki {
   margin-bottom: 16px; padding: 16px; border-radius: 14px;
-  border: 1px dashed rgba(232, 184, 75, 0.35); background: rgba(232, 184, 75, 0.04);
+  border: 1px dashed rgba(var(--gold-rgb), 0.35); background: rgba(var(--gold-rgb), 0.04);
 }
 .wiki-linha { display: flex; gap: 8px; }
 .wiki-linha .campo { flex: 1; min-width: 0; }
 .wiki-botao {
   display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; padding: 0 16px; border-radius: 12px;
-  border: 1px solid rgba(232, 184, 75, 0.5); background: none; color: var(--gold);
+  border: 1px solid rgba(var(--gold-rgb), 0.5); background: none; color: var(--gold);
   font-family: var(--ui); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
 }
 .wiki-botao:disabled { opacity: 0.55; cursor: default; }

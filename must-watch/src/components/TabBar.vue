@@ -6,6 +6,8 @@ import AvatarConta from '@/components/AvatarConta.vue'
 import MenuAvisos from '@/components/MenuAvisos.vue'
 import MenuPerfil from '@/components/perfil/MenuPerfil.vue'
 import { useAvisosStore } from '@/stores/avisos'
+import { useConfigStore } from '@/stores/config'
+import { abasEscolhidas } from '@/utils/aparencia'
 
 const props = defineProps({
   navegacaoOculta: { type: Boolean, default: false },
@@ -27,18 +29,15 @@ const rotuloAvisos = computed(() => (naoVistos.value
   : 'Avisos'))
 
 
-const abas = [
-  { para: '/', rotulo: 'Início', icone: 'inicio' },
-  { para: '/busca', rotulo: 'Buscar', icone: 'busca' },
-  { para: '/descobrir', rotulo: 'Descobrir', icone: 'descobrir' },
-  { para: '/listas', rotulo: 'Listas', icone: 'listas' },
-]
+// quais abas aparecem e em que ordem: Perfil → Aparência (utils/aparencia.js)
+const config = useConfigStore()
+const abas = computed(() => abasEscolhidas(config.aparencia))
 
 // Atalho do painel de administração: só para admin e só na barra do PC
 // (a barra do celular fica com as abas principais; lá o painel continua em Ajustes)
 const abasPc = computed(() => (conta.usuario?.admin
-  ? [...abas, { para: '/admin', rotulo: 'Admin', icone: 'admin' }]
-  : abas))
+  ? [...abas.value, { id: 'admin', para: '/admin', rotulo: 'Admin', icone: 'admin' }]
+  : abas.value))
 
 const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWith(para))
 </script>
@@ -55,7 +54,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
     <nav class="links d-flex align-center gap-sx" aria-label="Navegação principal">
       <RouterLink
         v-for="aba in abasPc"
-        :key="aba.para"
+        :key="aba.id"
         :to="aba.para"
         :class="['p-t-sx', 'p-r-default', 'p-b-sx', 'p-l-default', 'radius-default', { active: ativa(aba.para) }]"
       >
@@ -93,7 +92,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   <nav :class="{ oculta: props.barraBaixoOculta }" class="mobile-tabbar position-fixed z-index-55 d-none align-center justify-between gap-sx p-sx radius-md" aria-label="Navegação principal móvel">
     <RouterLink
       v-for="aba in abas"
-      :key="aba.para"
+      :key="aba.id"
       :to="aba.para"
       :class="['p-t-sx', 'p-r-sx', 'p-b-sx', 'p-l-sx', 'radius-md', { active: ativa(aba.para) }]"
     >
@@ -208,7 +207,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   border-radius: 999px;
   background: var(--gold);
   box-shadow: 0 0 0 2px var(--ink);
-  color: #231803;
+  color: var(--sobre-destaque);
   font-size: 10px;
   font-style: normal;
   font-weight: 800;

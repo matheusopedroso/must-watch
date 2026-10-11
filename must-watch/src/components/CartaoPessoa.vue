@@ -85,7 +85,7 @@ const tituloVer = () => (props.dubladores.length === 1
   border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
   font: inherit; color: inherit; text-align: left; cursor: pointer;
 }
-.pessoa:hover, .pessoa:focus-visible { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); outline: none; }
+.pessoa:hover, .pessoa:focus-visible { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); outline: none; }
 svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pessoa-info { min-width: 0; flex: 1; }
 .pessoa-titulo { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
@@ -101,14 +101,14 @@ svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round
 /* Botão "DUBLADORES": pílula com texto, para ficar claro do que se trata */
 .acao-ver {
   flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px 0 8px;
-  border-radius: 999px; border: 1px solid rgba(232, 184, 75, 0.45); background: rgba(232, 184, 75, 0.08);
+  border-radius: 999px; border: 1px solid rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.08);
   color: var(--gold); font-family: var(--ui); font-size: 10.5px; font-weight: 800;
   letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
 }
-.acao-ver:hover { background: rgba(232, 184, 75, 0.18); border-color: var(--gold); }
+.acao-ver:hover { background: rgba(var(--gold-rgb), 0.18); border-color: var(--gold); }
 .acao-ver svg { width: 14px; height: 14px; stroke: var(--gold); }
 .acao-qtd {
-  min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--gold); color: #231803;
+  min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--gold); color: var(--sobre-destaque);
   font-size: 9.5px; font-weight: 800; line-height: 17px; text-align: center; letter-spacing: 0;
 }
 .pessoa-seta { width: 17px; height: 17px; flex: 0 0 auto; }

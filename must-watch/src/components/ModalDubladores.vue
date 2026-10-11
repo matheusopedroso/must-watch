@@ -129,7 +129,7 @@ async function puxarDaWiki(d) {
   background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
 }
 .clicavel { cursor: pointer; }
-.clicavel:hover { border-color: rgba(232, 184, 75, 0.46); background: rgba(232, 184, 75, 0.07); }
+.clicavel:hover { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
 .info { flex: 1; min-width: 0; }
 .nome { display: block; font-family: var(--ui); font-size: 13px; font-weight: 700; }
 .estudio { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: 11px; }
@@ -148,7 +148,7 @@ async function puxarDaWiki(d) {
 }
 .star {
   display: inline-block; margin-left: 8px; padding: 4px 8px; border-radius: 999px; vertical-align: 1px;
-  border: 1px solid rgba(232, 184, 75, 0.5); color: var(--gold);
+  border: 1px solid rgba(var(--gold-rgb), 0.5); color: var(--gold);
   font-family: var(--ui); font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
 }
 .observacao { display: block; margin-top: 4px; color: var(--gold); font-family: var(--ui); font-size: 11px; font-style: italic; }

@@ -96,7 +96,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', atualizar))
   border: 1px solid rgba(244, 237, 224, 0.2); background: rgba(20, 16, 10, 0.82); color: var(--cream);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); backdrop-filter: blur(6px); transition: background 0.2s;
 }
-.seta:hover { background: var(--gold); color: #231803; }
+.seta:hover { background: var(--gold); color: var(--sobre-destaque); }
 .seta svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .seta.esquerda { left: -10px; }
 .seta.direita { right: -10px; }

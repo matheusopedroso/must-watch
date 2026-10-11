@@ -10,6 +10,7 @@ import { useConfigStore } from './config'
 import { useHistoricoStore } from './historico'
 import { guardarSorteio, lerSorteio } from '@/utils/sorteioDoDia'
 import { parametrosDoMomento } from '@/utils/inicio'
+import { semOcultos } from '@/utils/naoMostrar'
 
 const NOTA_MINIMA = 6.2
 const VOTOS_MINIMOS = 250
@@ -330,7 +331,9 @@ export const useSessaoStore = defineStore('sessao', () => {
       }
     }
 
-    return pool.itens
+    // "Não me mostre" (gêneros e títulos escondidos) sai do sorteio inteiro, inclusive do
+    // fallback lá embaixo — tirar só no fim deixaria o sorteio voltar com menos de 4
+    return semOcultos(pool.itens, config.naoMostrar)
   }
 
   function registrarSorteados(itens) {

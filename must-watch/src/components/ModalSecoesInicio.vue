@@ -90,7 +90,7 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
   color: var(--cream);
   cursor: pointer;
 }
-.seta:hover:not(:disabled) { border-color: rgba(232, 184, 75, 0.6); color: var(--gold); }
+.seta:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.6); color: var(--gold); }
 .seta:disabled { opacity: 0.25; cursor: default; }
 .seta svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .textos { flex: 1; min-width: 0; gap: 4px; }

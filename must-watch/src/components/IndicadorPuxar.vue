@@ -28,7 +28,7 @@ defineProps({
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45); pointer-events: none;
 }
 .indicador-puxar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.indicador-puxar.pronto { color: var(--gold); border-color: rgba(232, 184, 75, 0.5); }
+.indicador-puxar.pronto { color: var(--gold); border-color: rgba(var(--gold-rgb), 0.5); }
 .indicador-puxar.atualizando { transition: transform 0.2s ease; color: var(--gold); }
 .indicador-puxar.atualizando svg { animation: girar 0.8s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }

@@ -42,7 +42,7 @@ function clicar() {
   stroke: var(--gold);
 }
 .on .sinal {
-  stroke: #231803;
+  stroke: var(--sobre-destaque);
   stroke-width: 2.4;
 }
 </style>

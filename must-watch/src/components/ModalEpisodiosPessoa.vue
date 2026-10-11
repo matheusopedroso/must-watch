@@ -287,16 +287,16 @@ font-size: 12px;
   letter-spacing: 0;
 }
 .modal-temporada-btn:hover {
-  border-color: rgba(242,194,70,0.35);
+  border-color: rgba(var(--gold-rgb),0.35);
   color: var(--text);
 }
 .modal-temporada-btn.ativa {
-  border-color: rgba(242,194,70,0.55);
-  background: rgba(242,194,70,0.14);
+  border-color: rgba(var(--gold-rgb),0.55);
+  background: rgba(var(--gold-rgb),0.14);
   color: var(--gold);
 }
 .modal-temporada-btn.ativa span {
-  background: rgba(242,194,70,0.18);
+  background: rgba(var(--gold-rgb),0.18);
   color: var(--gold);
 }
 .modal-episodios-lista { display: grid; gap: 8px; }
@@ -317,7 +317,7 @@ button.modal-episodio-item {
   transition: border-color 0.15s, background 0.15s;
 }
 button.modal-episodio-item:hover {
-  border-color: rgba(232, 184, 75, 0.35);
+  border-color: rgba(var(--gold-rgb), 0.35);
   background: rgba(244, 237, 224, 0.06);
 }
 @media (max-width: 720px) {

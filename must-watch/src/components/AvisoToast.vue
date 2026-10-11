@@ -39,7 +39,7 @@ const ICONES = {
   gap: 8px;
   text-align: center;
   background: linear-gradient(180deg, var(--gold), #d9a63a);
-  color: #231803;
+  color: var(--sobre-destaque);
   font-size: 12px;
   font-weight: 700;
   padding: 16px 16px;

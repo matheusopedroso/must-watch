@@ -96,7 +96,7 @@ const dataCurta = (valor) => {
   display: grid; gap: 8px; align-content: start; height: 100%; padding: 16px; border-radius: 16px; cursor: pointer;
   border: 1px solid rgba(244, 237, 224, 0.08); background: rgba(244, 237, 224, 0.03); color: inherit; font: inherit; text-align: left;
 }
-.cartao-avaliacao:hover { border-color: rgba(232, 184, 75, 0.4); }
+.cartao-avaliacao:hover { border-color: rgba(var(--gold-rgb), 0.4); }
 .autor { display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--ui); }
 .autor img, .autor-vazio { width: 24px; height: 24px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; }
 .autor-vazio { display: grid; place-items: center; background: var(--ink-2); color: var(--muted); font-size: 10px; }

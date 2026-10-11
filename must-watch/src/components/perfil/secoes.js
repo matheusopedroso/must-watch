@@ -23,6 +23,13 @@ export const SECOES = [
     icone: 'conteudo',
   },
   {
+    id: 'aparencia',
+    titulo: 'Aparência',
+    descricao: 'Cor, formato dos cartões, tela de abertura e abas',
+    subtitulo: 'o jeito do app',
+    icone: 'aparencia',
+  },
+  {
     id: 'avisos',
     titulo: 'Avisos',
     descricao: 'Episódio novo, estreias e avisos no celular',

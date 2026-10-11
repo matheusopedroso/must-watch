@@ -18,7 +18,7 @@
 export { esquecerObrasTMDB, esquecerPessoaTMDB, liberarEspacoCacheTmdb, limparCacheTMDB, temChave, tmdb } from './tmdb/cliente.js'
 export { imagem, imagemFundo, srcsetCena, srcsetFundo, srcsetPoster } from './tmdb/imagens.js'
 export { normalizar } from './tmdb/formato.js'
-export { extrasDoCarrossel, filmesDaColecao, obrasDoElenco, semanaAtual, titulosRelacionados } from './tmdb/relacionados.js'
+export { cenaDoTitulo, cenasDosTitulos, extrasDoCarrossel, filmesDaColecao, obrasDoElenco, semanaAtual, titulosRelacionados } from './tmdb/relacionados.js'
 export { detalhes, estreiaDoFilme, titulosAlternativosBr, trailersDe } from './tmdb/detalhes.js'
 export { detalhesEpisodio, elencoDaTemporada, episodiosDaPessoaNaSerie, episodiosDaPessoaNaTemporada, episodiosDaTemporada, resumoSerie, temporadasDaPessoaNaSerie } from './tmdb/series.js'
 export { descobrir, emAlta, lojasDoFilme, novidadeDaSerie, novidadesDoDia, ondeAssistir, popularesNoBrasil } from './tmdb/descoberta.js'

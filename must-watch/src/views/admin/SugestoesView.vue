@@ -181,7 +181,7 @@ async function resolver(s, aceitar) {
   font-family: var(--ui); font-size: 12px; font-weight: 700;
 }
 .grupo span { color: var(--gold); }
-.grupo.ativo { border-color: var(--gold); color: var(--cream); background: rgba(232, 184, 75, 0.08); }
+.grupo.ativo { border-color: var(--gold); color: var(--cream); background: rgba(var(--gold-rgb), 0.08); }
 .atualizar { margin-left: auto; }
 .itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .item {
