@@ -24,6 +24,7 @@ const {
   VERSAO: VERSAO_TRAKT,
   agruparHistorico,
   agruparProgresso,
+  assinaturaProgresso,
   aplicarTerminados,
   completarComWatched,
   inicioDaBusca,
@@ -516,8 +517,15 @@ async function sincronizarHistorico(uid, { forcar = false } = {}) {
     await batch.commit()
   }
 
-  // documento único (1 gravação), sobrescrito inteiro: ver agruparProgresso
-  if (progresso) {
+  /*
+   * Documento único, sobrescrito inteiro (ver agruparProgresso) — mas só quando MUDA. Antes
+   * ele era regravado em toda sincronização, inclusive nas muitas em que o Trakt não tinha
+   * nada novo. A comparação é por assinatura, guardada no documento de integração que já é
+   * lido e gravado logo abaixo: nenhuma leitura a mais para poupar a gravação.
+   */
+  const assinatura = assinaturaProgresso(progresso)
+  const playbackMudou = progresso !== null && assinatura !== integracao?.assinaturaPlayback
+  if (playbackMudou) {
     await db.doc(`usuarios/${uid}/configuracoes/playback`).set({
       itens: progresso,
       atualizadoEm: Date.now(),
@@ -531,6 +539,7 @@ async function sincronizarHistorico(uid, { forcar = false } = {}) {
     ultimaSincronizacao,
     ultimaAtividade: atividade,
     ultimaReproducao,
+    ...(progresso !== null ? { assinaturaPlayback: assinatura } : {}),
     atualizadoEm: ultimaSincronizacao,
   }, { merge: true })
 
@@ -544,6 +553,13 @@ async function sincronizarHistorico(uid, { forcar = false } = {}) {
     reproducoes: historico.resultados.length,
     semHistorico,
     emProgresso: progresso ? Object.keys(progresso).length : 0,
+    /*
+     * A assinatura do que está pela metade. O app guarda a última que ele leu e só relê o
+     * documento quando ela muda — inclusive quando quem mudou foi OUTRO aparelho, caso em que
+     * `playbackMudou` seria falso aqui e o app ficaria com dado velho.
+     */
+    assinaturaPlayback: progresso !== null ? assinatura : null,
+    playbackMudou,
     terminadosNoMeio,
     versao: VERSAO_TRAKT, // ausente = a função no ar ainda é a antiga
   }
@@ -722,7 +738,13 @@ exports.traktSync = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS, timeoutS
     )
   }
   try {
-    return await sincronizarHistorico(uid, { forcar: request.data?.forcar === true })
+    const resultado = await sincronizarHistorico(uid, { forcar: request.data?.forcar === true })
+    /*
+     * De quanto em quanto tempo ESTE plano pode sincronizar. Vai na resposta para o app não
+     * precisar adivinhar: sem isso ele usava um mínimo fixo de 5 minutos e, em um plano de
+     * 60, chamava a função onze vezes por hora só para ouvir "ainda não".
+     */
+    return { ...resultado, minutosEntreSincronizacoes: minutos }
   } catch (error) {
     throw paraHttpsError(error, 'sincronizar o histórico do Trakt')
   }

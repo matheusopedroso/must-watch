@@ -273,8 +273,35 @@ function aplicarTerminados(agrupado, terminados) {
  */
 const VERSAO = 'historico-2026-10-10b'
 
+/*
+ * Assinatura do que está pela metade, para não regravar o documento de playback sem motivo.
+ *
+ * O documento `configuracoes/playback` é sobrescrito inteiro a cada sincronização — inclusive
+ * quando nada mudou, que é o caso comum de quem sincroniza de hora em hora. Comparar o
+ * conteúdo custaria uma leitura; esta assinatura cabe no documento de integração, que já é
+ * lido e gravado em toda sincronização, então sai de graça.
+ *
+ * As chaves são ORDENADAS antes de somar: a ordem em que o Trakt devolve as reproduções não é
+ * garantida, e sem ordenar o mesmo progresso daria assinaturas diferentes — o contrário do que
+ * se quer. Campos que mudam sozinhos (nada aqui) ficariam de fora pelo mesmo motivo.
+ */
+function assinaturaProgresso(progresso) {
+  const chaves = Object.keys(progresso || {}).sort()
+  if (!chaves.length) return 'vazio'
+  const partes = chaves.map((k) => {
+    const p = progresso[k] || {}
+    return `${k}:${p.progresso}:${p.pausadoEm}:${p.temporada || ''}:${p.episodio || ''}`
+  })
+  const texto = partes.join('|')
+  // hash simples (djb2): o objetivo é só detectar mudança, não resistir a colisão maliciosa
+  let h = 5381
+  for (let i = 0; i < texto.length; i += 1) h = ((h * 33) ^ texto.charCodeAt(i)) >>> 0
+  return `${chaves.length}-${texto.length}-${h.toString(36)}`
+}
+
 module.exports = {
   VERSAO,
+  assinaturaProgresso,
   agruparHistorico,
   agruparProgresso,
   aplicarTerminados,

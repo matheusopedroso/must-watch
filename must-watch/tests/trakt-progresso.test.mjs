@@ -107,3 +107,52 @@ test('aplicarTerminados aceita lista vazia ou ausente', () => {
   assert.equal(aplicarTerminados(agrupado, []), 0)
   assert.equal(aplicarTerminados(agrupado, undefined), 0)
 })
+
+/* ── assinatura do "parei no meio" (para não regravar o playback à toa) ── */
+const { assinaturaProgresso } = require('../functions/traktHistorico.js')
+
+const umProgresso = () => ({
+  'filme:1': { tipo: 'filme', id: 1, progresso: 42.5, pausadoEm: 1000 },
+  'serie:2': { tipo: 'serie', id: 2, progresso: 10, pausadoEm: 2000, temporada: 1, episodio: 3 },
+})
+
+test('assinatura: mesmo conteúdo, mesma assinatura', () => {
+  assert.equal(assinaturaProgresso(umProgresso()), assinaturaProgresso(umProgresso()))
+})
+
+test('assinatura: a ordem das chaves não conta (o Trakt não garante ordem)', () => {
+  const a = umProgresso()
+  const b = { 'serie:2': a['serie:2'], 'filme:1': a['filme:1'] }
+  assert.equal(assinaturaProgresso(a), assinaturaProgresso(b))
+})
+
+test('assinatura: qualquer mudança que importa muda a assinatura', () => {
+  const base = assinaturaProgresso(umProgresso())
+  const mexido = (f) => { const p = umProgresso(); f(p); return assinaturaProgresso(p) }
+  assert.notEqual(base, mexido((p) => { p['filme:1'].progresso = 43 }), 'avançou no filme')
+  assert.notEqual(base, mexido((p) => { p['filme:1'].pausadoEm = 1001 }), 'pausou de novo')
+  assert.notEqual(base, mexido((p) => { p['serie:2'].episodio = 4 }), 'outro episódio')
+  assert.notEqual(base, mexido((p) => { delete p['filme:1'] }), 'terminou o filme')
+  assert.notEqual(base, mexido((p) => { p['filme:9'] = { progresso: 5, pausadoEm: 9 } }), 'começou outro')
+})
+
+test('assinatura: lista vazia tem assinatura própria, e não some', () => {
+  assert.equal(assinaturaProgresso({}), 'vazio')
+  assert.equal(assinaturaProgresso(null), 'vazio')
+  assert.notEqual(assinaturaProgresso({}), assinaturaProgresso(umProgresso()))
+})
+
+test('assinatura: é curta o bastante para caber no documento de integração', () => {
+  const muitos = Object.fromEntries(Array.from({ length: 500 }, (_, i) => [
+    `serie:${i}`, { progresso: i / 10, pausadoEm: 1000 + i, temporada: 1, episodio: i },
+  ]))
+  assert.ok(assinaturaProgresso(muitos).length < 40, assinaturaProgresso(muitos))
+})
+
+test('assinatura: progressos diferentes não colidem num punhado de casos reais', () => {
+  const vistas = new Set()
+  for (let i = 0; i < 200; i += 1) {
+    vistas.add(assinaturaProgresso({ 'filme:1': { progresso: i, pausadoEm: 1000 } }))
+  }
+  assert.equal(vistas.size, 200)
+})
