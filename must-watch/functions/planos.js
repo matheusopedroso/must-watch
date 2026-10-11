@@ -41,4 +41,58 @@ function esperaRestante(plano, ultima, agora = Date.now()) {
   return Math.max(1, Math.ceil((janela - desde) / 60_000))
 }
 
-module.exports = { MINUTOS_ENTRE_SINCRONIZACOES, PLANOS_VALIDOS, PLANO_PADRAO, esperaRestante, minutosEntreSincronizacoes, planoDoPedido }
+
+
+/*
+ * A matriz que o admin montou (indices/planos) manda nos minutos, se existir. O servidor lê o
+ * MESMO documento que o app, mas não confia no app: quem diz o plano é a claim do token, e o
+ * número vem daqui. Documento ausente, corrompido ou fora da faixa → vale a tabela acima.
+ *
+ * Cache de VALIDADE_MS no módulo: sincronização já é limitada, mas a instância quente não
+ * precisa reler o documento a cada chamada.
+ */
+const VALIDADE_MS = 5 * 60_000
+let cache = { em: 0, minutos: null }
+
+const minutoValido = (v) => Number.isInteger(v) && v >= 1 && v <= 1440
+
+async function minutosDaMatriz(db) {
+  if (cache.minutos && Date.now() - cache.em < VALIDADE_MS) return cache.minutos
+  const minutos = { ...MINUTOS_ENTRE_SINCRONIZACOES }
+  try {
+    const snap = await db.collection('indices').doc('planos').get()
+    const limites = snap.exists ? snap.data()?.limites : null
+    for (const plano of PLANOS_VALIDOS) {
+      const v = limites?.[plano]?.traktMinutos
+      if (minutoValido(v)) minutos[plano] = v
+    }
+  } catch {
+    // sem o documento (ou sem permissão): a tabela do código já está em `minutos`
+  }
+  cache = { em: Date.now(), minutos }
+  return minutos
+}
+
+/* a espera, já consultando a matriz. `db` é o Firestore do Admin SDK. */
+async function esperaRestanteComMatriz(db, plano, ultima, agora = Date.now()) {
+  const minutos = await minutosDaMatriz(db)
+  const janela = (minutos[plano] ?? minutos[PLANO_PADRAO]) * 60_000
+  const desde = agora - Number(ultima || 0)
+  if (!ultima || desde >= janela) return { espera: 0, minutos: minutos[plano] ?? minutos[PLANO_PADRAO] }
+  return {
+    espera: Math.max(1, Math.ceil((janela - desde) / 60_000)),
+    minutos: minutos[plano] ?? minutos[PLANO_PADRAO],
+  }
+}
+
+module.exports = {
+  MINUTOS_ENTRE_SINCRONIZACOES,
+  PLANOS_VALIDOS,
+  PLANO_PADRAO,
+  esperaRestante,
+  esperaRestanteComMatriz,
+  minutosEntreSincronizacoes,
+  minutosDaMatriz,
+  planoDoPedido,
+  limparCacheDaMatriz: () => { cache = { em: 0, minutos: null } },
+}

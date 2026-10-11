@@ -27,6 +27,7 @@ import AparenciaAjuste from '@/components/ajustes/AparenciaAjuste.vue'
 import PerfilAjuste from '@/components/ajustes/PerfilAjuste.vue'
 import AgendaAjuste from '@/components/ajustes/AgendaAjuste.vue'
 import PlanosAdmin from '@/components/ajustes/PlanosAdmin.vue'
+import MatrizPlanos from '@/components/ajustes/MatrizPlanos.vue'
 import ModalEditarPerfil from '@/components/ajustes/ModalEditarPerfil.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import CartaoPerfil from '@/components/perfil/CartaoPerfil.vue'
@@ -182,6 +183,7 @@ async function solicitarConteudoAdulto() {
           </template>
         </CartaoAjuste>
         <PlanosAdmin />
+        <MatrizPlanos />
       </template>
     </div>
   </template>

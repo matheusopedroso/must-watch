@@ -3,7 +3,7 @@ const { initializeApp } = require('firebase-admin/app')
 const { getAuth } = require('firebase-admin/auth')
 const { getFirestore } = require('firebase-admin/firestore')
 const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https')
-const { PLANOS_VALIDOS, PLANO_PADRAO, esperaRestante, minutosEntreSincronizacoes, planoDoPedido } = require('./planos')
+const { PLANOS_VALIDOS, PLANO_PADRAO, esperaRestanteComMatriz, planoDoPedido } = require('./planos')
 const { defineSecret, defineString } = require('firebase-functions/params')
 
 initializeApp()
@@ -713,12 +713,12 @@ exports.traktSync = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS, timeoutS
    */
   const plano = planoDoPedido(request)
   const integracaoAtual = await obterIntegracao(uid)
-  const espera = esperaRestante(plano, integracaoAtual?.ultimaSincronizacao)
+  const { espera, minutos } = await esperaRestanteComMatriz(db, plano, integracaoAtual?.ultimaSincronizacao)
   if (espera > 0) {
     throw new HttpsError(
       'resource-exhausted',
-      `No plano ${plano === 'gratis' ? 'Grátis' : plano} dá para sincronizar a cada ${minutosEntreSincronizacoes(plano)} minutos. Tente de novo em ${espera} ${espera === 1 ? 'minuto' : 'minutos'}.`,
-      { espera, plano },
+      `No seu plano dá para sincronizar a cada ${minutos} minutos. Tente de novo em ${espera} ${espera === 1 ? 'minuto' : 'minutos'}.`,
+      { espera, plano, minutos },
     )
   }
   try {

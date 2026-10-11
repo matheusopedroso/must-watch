@@ -8,18 +8,25 @@
  * É um <span>, não um botão: quem clica é o controle bloqueado ao lado dele. O selo só informa.
  */
 import { computed } from 'vue'
-import { RECURSOS, nomeDoPlano, planoQueLibera } from '@/utils/planos'
+import { RECURSOS, nomeDoPlano } from '@/utils/planos'
+import { usePlano } from '@/composables/usePlano'
 
 const props = defineProps({
   recurso: { type: String, required: true },
   titulo: { type: Boolean, default: true }, // tooltip explicando o que o plano libera
 })
 
-const plano = computed(() => nomeDoPlano(planoQueLibera(props.recurso)))
+const { exige } = usePlano()
+/* `null` = desligado em todos os planos: ninguém tem, então o selo diz isso */
+const liberadoPor = computed(() => exige(props.recurso))
+const plano = computed(() => (liberadoPor.value ? nomeDoPlano(liberadoPor.value) : 'Indisponível'))
 const nomeDoRecurso = computed(() => RECURSOS[props.recurso]?.nome || '')
-const explicacao = computed(() => (props.titulo && nomeDoRecurso.value
-  ? `${nomeDoRecurso.value} faz parte do plano ${plano.value}`
-  : undefined))
+const explicacao = computed(() => {
+  if (!props.titulo || !nomeDoRecurso.value) return undefined
+  return liberadoPor.value
+    ? `${nomeDoRecurso.value} faz parte do plano ${plano.value}`
+    : `${nomeDoRecurso.value} está desligado em todos os planos`
+})
 </script>
 
 <template>

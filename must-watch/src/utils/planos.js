@@ -1,29 +1,36 @@
 /*
- * Planos do Must Watch. Este arquivo é a ÚNICA fonte do que cada plano libera: mudar o que é
- * pago é mexer nas duas tabelas abaixo, e nenhum componente precisa saber disso.
+ * Planos do Must Watch.
  *
- * ─── De onde vem o plano ──────────────────────────────────────────────────────
- * De uma custom claim do Firebase Auth (`plano`), como já acontece com `admin` e `testador`.
- * A claim só é escrita pelo Admin SDK, em function; o cliente lê o token e nunca consegue se
- * promover. Plano guardado no documento de configurações NÃO serviria: aquele documento a
- * própria pessoa escreve (ver firestore.rules), então seria o mesmo que não ter plano.
+ * ─── Duas camadas ─────────────────────────────────────────────────────────────
+ * 1. O PADRÃO, aqui no código (RECURSOS e LIMITES). É o que vale quando não há mais nada,
+ *    e é a rede de segurança: documento ausente, corrompido ou com chave que não existe
+ *    mais cai aqui em vez de deixar o app sem gate nenhum — ou com tudo bloqueado.
+ * 2. A MATRIZ, num documento do Firestore (indices/planos), montada em
+ *    Perfil → Administração → Planos. Ela só MOVE o que já existe: liga e desliga recurso
+ *    por plano e troca os números dos limites. Recurso novo continua exigindo código, porque
+ *    alguém precisa chamar `pode('x')` em algum lugar — a tela lê a lista daqui, então nunca
+ *    mostra nada que não exista.
+ *
+ * A matriz entra uma vez, na abertura (aplicarMatriz), e fica num módulo em vez de ser
+ * passada de parâmetro em parâmetro: senão `pode()` precisaria do documento em cada um dos
+ * lugares que perguntam, e esquecer um deles seria um buraco no gate.
+ *
+ * ─── De onde vem o plano da pessoa ────────────────────────────────────────────
+ * De uma custom claim do Firebase Auth (`plano`), como `admin` e `testador`. Só o Admin SDK
+ * escreve; o cliente lê o token e nunca se promove. Plano guardado em configuracoes/ não
+ * serviria: aquele documento a própria pessoa escreve (ver firestore.rules).
  *
  * ─── Onde o bloqueio acontece ─────────────────────────────────────────────────
- * Duas coisas diferentes, por motivos diferentes:
- *
- * 1. CUSTOMIZAÇÃO (cor, banner, abas, abertura, agenda) — bloqueio só na interface. As
- *    preferências vivem num documento que a pessoa pode escrever pelo SDK, então quem abrir
- *    o devtools troca a cor sem pagar. Tudo bem: o prejuízo é zero, e endurecer as regras do
- *    Firestore campo a campo custaria mais do que vale.
- * 2. CUSTO DE VERDADE (frequência do Trakt, e amanhã a IA) — bloqueio na Cloud Function,
- *    lendo a claim do token. Aí a conta chega de verdade, e cliente não é lugar de confiar.
- *    A tabela do servidor está em functions/planos.js (mesmos números, veja o comentário lá).
+ * CUSTOMIZAÇÃO (cor, banner, abas, abertura, agenda) — só na interface. As preferências vivem
+ * num documento que a pessoa pode escrever pelo SDK; quem abrir o devtools troca a cor sem
+ * pagar, e tudo bem — o prejuízo é zero.
+ * CUSTO DE VERDADE (frequência do Trakt, amanhã a IA) — na Cloud Function, lendo a claim e a
+ * mesma matriz (functions/planos.js). Aí a conta chega, e cliente não é lugar de confiar.
  *
  * ─── A trava fica na LEITURA, não na gravação ─────────────────────────────────
- * Quem está no grátis e tinha escolhido coral continua com 'coral' GUARDADO; o app é que lê
- * 'dourado' enquanto o plano não permite. Assim, assinar devolve a escolha na hora, e cancelar
- * não apaga nada de ninguém. É por isso que as funções de aparência e agenda recebem `plano`
- * em vez de alguém limpar o valor salvo.
+ * Quem perde o plano continua com a escolha GUARDADA; o app é que lê o padrão enquanto o
+ * plano não permite. Assinar devolve tudo na hora, e cancelar (ou mover um recurso de plano)
+ * não apaga configuração de ninguém.
  *
  * Testes em tests/planos.test.mjs.
  */
@@ -34,10 +41,11 @@ export const PLANOS = [
 ]
 
 export const PLANO_PADRAO = 'gratis'
+export const IDS_DOS_PLANOS = PLANOS.map((p) => p.id)
 
 /*
- * O que cada recurso exige. `nome` é o que a interface mostra no selo e na mensagem
- * ("Cores de destaque é do Pro"), então escreva pensando em quem vai ler.
+ * Os recursos que existem. `nome` é o que a interface mostra no selo e na tela de admin,
+ * então escreva pensando em quem vai ler. `minimo` é só o PADRÃO — a matriz pode mudar.
  */
 export const RECURSOS = {
   cores: { nome: 'Cores de destaque', minimo: 'pro' },
@@ -48,46 +56,130 @@ export const RECURSOS = {
   ia: { nome: 'Indicação por IA', minimo: 'cinefilo' },
 }
 
-/* `null` = sem limite. `traktMinutos` é o que a function cobra de verdade. */
+/* os limites numéricos. `null` = sem limite. */
 export const LIMITES = {
   gratis: { listas: 3, titulosOcultos: 10, traktMinutos: 60 },
   pro: { listas: 30, titulosOcultos: 200, traktMinutos: 15 },
   cinefilo: { listas: null, titulosOcultos: null, traktMinutos: 5 },
 }
 
-const porId = (id) => PLANOS.find((p) => p.id === id) || PLANOS[0]
+/* o que cada limite aceita — a tela de admin usa para o rótulo e para não deixar passar absurdo */
+export const CHAVES_DE_LIMITE = {
+  listas: { nome: 'Listas criadas', minimo: 1, maximo: 1000, aceitaSemLimite: true },
+  titulosOcultos: { nome: 'Títulos escondidos', minimo: 1, maximo: 1000, aceitaSemLimite: true },
+  traktMinutos: { nome: 'Minutos entre sincronizações do Trakt', minimo: 1, maximo: 1440, aceitaSemLimite: false },
+}
 
+const porId = (id) => PLANOS.find((p) => p.id === id) || PLANOS[0]
 export const nivelDe = (plano) => porId(plano).nivel
 export const nomeDoPlano = (plano) => porId(plano).nome
+export const planoValido = (plano) => IDS_DOS_PLANOS.includes(plano)
 
-/* o plano existe mesmo? (claim estranha, plano renomeado…) */
-export const planoValido = (plano) => PLANOS.some((p) => p.id === plano)
+/* ─── a matriz ────────────────────────────────────────────────────────────── */
+
+/* o padrão em forma de matriz: cada recurso ligado do `minimo` para cima */
+export function matrizPadrao() {
+  const recursos = {}
+  for (const [id, r] of Object.entries(RECURSOS)) {
+    recursos[id] = Object.fromEntries(PLANOS.map((p) => [p.id, p.nivel >= nivelDe(r.minimo)]))
+  }
+  const limites = Object.fromEntries(PLANOS.map((p) => [p.id, { ...LIMITES[p.id] }]))
+  return { recursos, limites }
+}
 
 /*
- * O plano da conta. Admin vale como Cinéfilo — senão não dá para conferir o que a assinatura
- * libera sem assinar. Quem não tem claim nenhuma é grátis.
+ * Peneira tudo o que vem do Firestore. Chave desconhecida é descartada, valor estranho cai no
+ * padrão daquele campo. É isto que impede um documento ruim de bagunçar o app: no pior caso,
+ * volta tudo ao padrão do código.
  */
+export function normalizarMatriz(bruta) {
+  const padrao = matrizPadrao()
+  if (!bruta || typeof bruta !== 'object') return padrao
+
+  const recursos = {}
+  for (const id of Object.keys(RECURSOS)) {
+    const linha = bruta.recursos?.[id]
+    recursos[id] = Object.fromEntries(PLANOS.map((p) => [
+      p.id,
+      typeof linha?.[p.id] === 'boolean' ? linha[p.id] : padrao.recursos[id][p.id],
+    ]))
+  }
+
+  const limites = {}
+  for (const p of PLANOS) {
+    const linha = bruta.limites?.[p.id]
+    limites[p.id] = {}
+    for (const [chave, regra] of Object.entries(CHAVES_DE_LIMITE)) {
+      const valor = linha?.[chave]
+      if (valor === null && regra.aceitaSemLimite) limites[p.id][chave] = null
+      else if (Number.isInteger(valor) && valor >= regra.minimo && valor <= regra.maximo) limites[p.id][chave] = valor
+      else limites[p.id][chave] = padrao.limites[p.id][chave]
+    }
+  }
+  return { recursos, limites }
+}
+
+let matriz = matrizPadrao()
+
+/* chamado uma vez na abertura, com o que veio do Firestore (ou nada) */
+export function aplicarMatriz(bruta) {
+  matriz = normalizarMatriz(bruta)
+  return matriz
+}
+export const matrizAtual = () => matriz
+export const reporMatrizPadrao = () => { matriz = matrizPadrao() }
+
+/* a matriz é igual ao padrão do código? (a tela de admin mostra isso) */
+export function ehMatrizPadrao(m = matriz) {
+  return JSON.stringify(normalizarMatriz(m)) === JSON.stringify(matrizPadrao())
+}
+
+/* ─── as perguntas que o app faz ──────────────────────────────────────────── */
+
 export function planoDaConta(usuario) {
   if (usuario?.admin) return 'cinefilo'
   return planoValido(usuario?.plano) ? usuario.plano : PLANO_PADRAO
 }
 
 export function pode(plano, recurso) {
-  const exigido = RECURSOS[recurso]?.minimo
-  if (!exigido) return true // recurso que não está na tabela é livre
-  return nivelDe(plano) >= nivelDe(exigido)
+  if (!(recurso in RECURSOS)) return true // recurso fora da tabela é livre
+  return matriz.recursos[recurso]?.[porId(plano).id] === true
 }
 
-/* qual plano a pessoa precisa para liberar isto (para a mensagem da interface) */
-export const planoQueLibera = (recurso) => RECURSOS[recurso]?.minimo || PLANO_PADRAO
+/*
+ * O plano mais barato que libera isto — é o que o selo mostra. `null` quando o recurso está
+ * desligado em todos os planos (vira um interruptor geral: ninguém tem).
+ */
+export function planoQueLibera(recurso) {
+  const linha = matriz.recursos[recurso]
+  if (!linha) return PLANO_PADRAO
+  return PLANOS.find((p) => linha[p.id] === true)?.id || null
+}
 
 export function limiteDe(plano, chave) {
-  const tabela = LIMITES[porId(plano).id] || LIMITES.gratis
-  return chave in tabela ? tabela[chave] : null
+  const linha = matriz.limites[porId(plano).id] || {}
+  return chave in linha ? linha[chave] : null
 }
 
 /* já bateu no teto? (`null` = sem limite, então nunca bate) */
 export function atingiuLimite(plano, chave, quantidade) {
   const teto = limiteDe(plano, chave)
   return teto !== null && Number(quantidade) >= teto
+}
+
+/*
+ * Planos que têm MENOS que um plano mais barato — a tela de admin avisa, porque é quase
+ * sempre engano (ninguém paga para perder coisa). Não é proibido: a matriz é livre.
+ */
+export function incoerencias(m = matriz) {
+  const achados = []
+  for (const [id, linha] of Object.entries(m.recursos || {})) {
+    for (const plano of PLANOS) {
+      const abaixo = PLANOS.filter((p) => p.nivel < plano.nivel)
+      if (!linha[plano.id] && abaixo.some((p) => linha[p.id])) {
+        achados.push({ recurso: id, plano: plano.id })
+      }
+    }
+  }
+  return achados
 }

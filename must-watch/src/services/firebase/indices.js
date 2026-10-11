@@ -78,3 +78,48 @@ export async function carregarDestaquesDublagemFirebase() {
   }
   return lerDestaquesDublagem(doc)
 }
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * Matriz de planos (indices/planos): o que cada plano libera, montado pelo admin.
+ *
+ * Mesma economia dos destaques: UMA leitura por aparelho por dia, guardada no
+ * localStorage com a data. Quem nunca viu o documento (ou está sem rede) usa o padrão do
+ * código — utils/planos.js devolve o padrão para qualquer coisa que não seja uma matriz boa.
+ * O admin que acabou de salvar não espera o dia virar: salvar já atualiza a cópia local.
+ * ────────────────────────────────────────────────────────────────────────── */
+const CHAVE_PLANOS = 'mustwatch:planos'
+
+/* a cópia que já está no aparelho, sem esperar nada: serve para o primeiro quadro */
+export function lerPlanosDoAparelho() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_PLANOS) || 'null')
+    return salvo?.doc || null
+  } catch {
+    return null
+  }
+}
+
+export async function carregarPlanosFirebase() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_PLANOS) || 'null')
+    if (salvo?.dia === diaDeHoje() && salvo.doc) return salvo.doc
+  } catch { /* sem cópia */ }
+
+  const doc = await lerIndice('planos')
+  if (doc) {
+    try { localStorage.setItem(CHAVE_PLANOS, JSON.stringify({ dia: diaDeHoje(), doc })) } catch { /* sem espaço */ }
+  }
+  return doc
+}
+
+/* admin: grava a matriz e já deixa a cópia deste aparelho em dia */
+export async function salvarPlanosFirebase(matriz) {
+  if (!firebaseConfigurado) return null
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return null
+  const { doc: documento, setDoc } = contexto.firestore
+  const dados = { versao: 1, atualizadoEm: Date.now(), ...matriz }
+  await setDoc(documento(contexto.db, 'indices', 'planos'), dados)
+  try { localStorage.setItem(CHAVE_PLANOS, JSON.stringify({ dia: diaDeHoje(), doc: dados })) } catch { /* sem espaço */ }
+  return dados
+}

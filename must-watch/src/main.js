@@ -12,6 +12,9 @@ import router from './router'
 import { useHistoricoStore } from './stores/historico'
 import { useListasStore } from './stores/listas'
 import { useConfigStore } from './stores/config'
+import { carregarPlanosFirebase, lerPlanosDoAparelho } from './services/firebase'
+import { aplicarMatriz } from './utils/planos'
+import { definirMatrizDePlanos } from './composables/usePlano'
 import { useContaStore } from './stores/conta'
 // Importado cedo: o aviso de "pode instalar" do navegador pode chegar antes da tela montar
 import './stores/instalacao'
@@ -68,6 +71,13 @@ registerSW({
   },
 })
 
+/*
+ * A matriz de planos que já está no aparelho entra ANTES de montar: assim o primeiro quadro
+ * já sai com o gate certo, em vez de desenhar no padrão e corrigir depois. A versão do
+ * servidor chega em seguida, em iniciarFirebase (1 leitura por dia).
+ */
+aplicarMatriz(lerPlanosDoAparelho())
+
 const app = createApp(App)
 const pinia = createPinia()
 
@@ -95,9 +105,24 @@ iniciarSentry(app, router)
  * localStorage, sem virar conta. O visitante anônimo nasce na primeira ação que
  * precisa guardar algo (ver services/firebase/base.js).
  */
+/*
+ * Matriz de planos (indices/planos): o que cada plano libera, definido pelo admin. 1 leitura
+ * por aparelho por DIA (cópia no localStorage). Vem antes do resto porque é ela que decide o
+ * que a pessoa pode ver; sem documento ou sem rede, vale o padrão do código. Nunca segura a
+ * primeira tela: se demorar ou falhar, o app abre no padrão e a matriz entra quando chegar.
+ */
+const carregarPlanos = async () => {
+  try {
+    definirMatrizDePlanos(await carregarPlanosFirebase())
+  } catch (erro) {
+    console.error('[Must Watch] Falha ao ler a matriz de planos (vale o padrão):', erro)
+  }
+}
+
 const iniciarFirebase = async () => {
   try {
     await inicializarAutenticacao()
+    void carregarPlanos()
     await conta.atualizar()
     // agrupa os erros por conta no Sentry. Só o uid: nada de e-mail ou nome.
     identificarUsuario(conta.usuario?.uid || null)

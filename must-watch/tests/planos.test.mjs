@@ -86,3 +86,77 @@ test('o nome do plano é o que a tela mostra', () => {
   assert.equal(nomeDoPlano('cinefilo'), 'Cinéfilo')
   assert.equal(nomeDoPlano('nada disso'), 'Grátis', 'desconhecido cai no grátis')
 })
+
+/* ── a matriz configurável ─────────────────────────────────────────────── */
+const {
+  aplicarMatriz, ehMatrizPadrao, incoerencias, matrizAtual, matrizPadrao, normalizarMatriz, reporMatrizPadrao,
+} = await import('../src/utils/planos.js')
+
+test('sem matriz, vale o padrão do código', () => {
+  reporMatrizPadrao()
+  assert.equal(ehMatrizPadrao(), true)
+  assert.equal(pode('gratis', 'cores'), false)
+  assert.equal(pode('pro', 'cores'), true)
+})
+
+test('a matriz move recurso de plano — e a trava acompanha', () => {
+  aplicarMatriz({ recursos: { cores: { gratis: true, pro: true, cinefilo: true } } })
+  assert.equal(pode('gratis', 'cores'), true, 'cores viraram grátis')
+  assert.equal(pode('gratis', 'banner'), false, 'o resto não mudou')
+  assert.equal(planoQueLibera('cores'), 'gratis')
+  reporMatrizPadrao()
+})
+
+test('recurso desligado em todos os planos fica indisponível para todo mundo', () => {
+  aplicarMatriz({ recursos: { ia: { gratis: false, pro: false, cinefilo: false } } })
+  assert.equal(pode('cinefilo', 'ia'), false)
+  assert.equal(planoQueLibera('ia'), null, 'sem plano que libere')
+  reporMatrizPadrao()
+})
+
+test('a matriz troca os limites', () => {
+  aplicarMatriz({ limites: { gratis: { listas: 10, traktMinutos: 30 } } })
+  assert.equal(limiteDe('gratis', 'listas'), 10)
+  assert.equal(limiteDe('gratis', 'traktMinutos'), 30)
+  assert.equal(limiteDe('gratis', 'titulosOcultos'), 10, 'o que não veio fica no padrão')
+  assert.equal(limiteDe('pro', 'listas'), 30, 'outro plano não é tocado')
+  reporMatrizPadrao()
+})
+
+test('documento ruim não bagunça nada: cai no padrão campo a campo', () => {
+  aplicarMatriz({
+    recursos: { cores: { gratis: 'sim', pro: null }, inventado: { gratis: true } },
+    limites: { gratis: { listas: -5, traktMinutos: 99999 }, planoQueNaoExiste: { listas: 1 } },
+  })
+  assert.equal(pode('gratis', 'cores'), false, 'string não é booleano: volta ao padrão')
+  assert.equal(pode('pro', 'cores'), true)
+  assert.equal(limiteDe('gratis', 'listas'), 3, 'número fora da faixa volta ao padrão')
+  assert.equal(limiteDe('gratis', 'traktMinutos'), 60)
+  assert.equal('inventado' in matrizAtual().recursos, false, 'recurso que não existe é descartado')
+  assert.equal('planoQueNaoExiste' in matrizAtual().limites, false)
+  reporMatrizPadrao()
+})
+
+test('lixo no lugar da matriz vira o padrão inteiro', () => {
+  for (const ruim of [null, undefined, 'texto', 42, []]) {
+    assert.deepEqual(normalizarMatriz(ruim), matrizPadrao(), String(ruim))
+  }
+})
+
+test('"sem limite" só vale onde faz sentido', () => {
+  const m = normalizarMatriz({ limites: { gratis: { listas: null, traktMinutos: null } } })
+  assert.equal(m.limites.gratis.listas, null, 'listas aceita sem limite')
+  assert.equal(m.limites.gratis.traktMinutos, 60, 'o Trakt sempre tem espera: volta ao padrão')
+})
+
+test('aponta o plano que tem MENOS que um mais barato (quase sempre engano)', () => {
+  assert.deepEqual(incoerencias(matrizPadrao()), [], 'o padrão é coerente')
+  const torto = normalizarMatriz({ recursos: { cores: { gratis: true, pro: false, cinefilo: true } } })
+  assert.deepEqual(incoerencias(torto), [{ recurso: 'cores', plano: 'pro' }])
+})
+
+test('a matriz não inventa plano nem recurso', () => {
+  const m = normalizarMatriz({})
+  assert.deepEqual(Object.keys(m.recursos).sort(), Object.keys(RECURSOS).sort())
+  assert.deepEqual(Object.keys(m.limites).sort(), PLANOS.map((p) => p.id).sort())
+})

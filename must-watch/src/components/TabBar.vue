@@ -8,6 +8,7 @@ import MenuPerfil from '@/components/perfil/MenuPerfil.vue'
 import { useAvisosStore } from '@/stores/avisos'
 import { useConfigStore } from '@/stores/config'
 import { abasEscolhidas } from '@/utils/aparencia'
+import { usePlano } from '@/composables/usePlano'
 
 const props = defineProps({
   navegacaoOculta: { type: Boolean, default: false },
@@ -31,7 +32,9 @@ const rotuloAvisos = computed(() => (naoVistos.value
 
 // quais abas aparecem e em que ordem: Perfil → Aparência (utils/aparencia.js)
 const config = useConfigStore()
-const abas = computed(() => abasEscolhidas(config.aparencia, conta.plano))
+// o `plano.versao` entra na conta para a barra acompanhar a matriz quando ela chegar
+const plano = usePlano()
+const abas = computed(() => (plano.versao.value, abasEscolhidas(config.aparencia, conta.plano)))
 
 // Atalho do painel de administração: só para admin e só na barra do PC
 // (a barra do celular fica com as abas principais; lá o painel continua em Ajustes)
