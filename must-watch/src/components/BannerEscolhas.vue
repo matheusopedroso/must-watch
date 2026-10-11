@@ -225,7 +225,7 @@ defineExpose({
         <BotaoLista :midia="atual" />
       </div>
 
-      <div class="texto d-grid gap-sx p-default">
+      <div class="texto d-grid gap-sx p-md">
         <span v-if="novidade(atual)" class="selo radius-pilula">Novidade</span>
         <strong class="titulo">{{ atual.titulo }}</strong>
         <span class="info d-flex align-center gap-sx flex-wrap">
