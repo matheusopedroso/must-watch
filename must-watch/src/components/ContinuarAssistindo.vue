@@ -11,6 +11,7 @@ import ModalAcoes from './ModalAcoes.vue'
 import CabecalhoSecao from './CabecalhoSecao.vue'
 import { episodiosDaTemporada, imagem, resumoSerie, temChave, tmdb } from '@/services/tmdb'
 import { useTrilho } from '@/composables/useTrilho'
+import { carimboDeItem, dataDoGrupo, maisRecentes } from '@/utils/filaContinuar'
 
 const MAX_ITENS = 30
 const router = useRouter()
@@ -35,15 +36,8 @@ const temHistorico = computed(() =>
 // render, sem deixar a seção entrar vazia e o conteúdo surgir de repente.
 const carregando = ref(temHistorico.value)
 
-// Maior data entre Trakt (`ultimaAssistidaEm`) e app (`quando`). Com "||", um
-// título marcado hoje pelo app continuava com a data antiga do Trakt.
-function carimboItem(item) {
-  return (
-    Math.max(Number(item?.ultimaAssistidaEm || 0), Number(item?.quando || 0)) ||
-    Number(item?.adicionado || 0) ||
-    Number(item?.atualizadoEm || 0)
-  )
-}
+// Maior data entre Trakt (`ultimaAssistidaEm`) e app (`quando`) — ver utils/filaContinuar.js
+const carimboItem = carimboDeItem
 
 function agruparEpisodios() {
   const grupos = new Map()
@@ -189,11 +183,14 @@ async function resumoFilme(id) {
  * histórico (completarPoster) e nas próximas aberturas vem de lá.
  */
 async function resolverFilmes() {
-  const candidatos = (historico.itens || [])
-    .filter((item) => item?.tipo === 'filme' && !(item.visto === 'antes' && item.origem !== 'trakt'))
-    .map((item) => ({ item, quando: carimboItem(item) }))
-    .sort((a, b) => b.quando - a.quando)
-    .slice(0, MAX_ITENS) // só os mais recentes podem caber na faixa: não adianta resolver o resto
+  // só os mais recentes podem caber na faixa: não adianta resolver o resto
+  const candidatos = maisRecentes(
+    (historico.itens || [])
+      .filter((item) => item?.tipo === 'filme' && !(item.visto === 'antes' && item.origem !== 'trakt'))
+      .map((item) => ({ item, quando: carimboItem(item) })),
+    (c) => c.quando,
+    MAX_ITENS,
+  )
 
   return Promise.all(candidatos.map(async ({ item, quando }) => {
     /*
@@ -294,9 +291,16 @@ async function aplicarProgresso(fila) {
     }
   }
 
-  // os que não estavam na fila: precisam do TMDB para virar card (terminado não vira card)
-  const novos = await Promise.all(chaves
-    .filter((chave) => !porChave.has(chave) && !mapa[chave]?.terminado)
+  /*
+   * Os que não estavam na fila precisam do TMDB para virar cartão (terminado não vira). Aqui
+   * vale o mesmo corte das outras fontes: 1 consulta por chave, e o progresso do Trakt também
+   * acumula sem fim — resolver os 200 mais antigos para mostrar no máximo 30 é dinheiro fora.
+   */
+  const novos = await Promise.all(maisRecentes(
+    chaves.filter((chave) => !porChave.has(chave) && !mapa[chave]?.terminado),
+    (chave) => Number(mapa[chave]?.pausadoEm || 0),
+    MAX_ITENS,
+  )
     .map(async (chave) => {
       const p = mapa[chave]
       try {
@@ -344,12 +348,18 @@ async function carregar() {
     if (trakt.conectado && !Object.keys(progresso.itens || {}).length) await progresso.carregar()
 
     const gruposComEpisodios = agruparEpisodios()
-    const grupos = [...gruposComEpisodios.values()]
-      .sort((a, b) => {
-        const aa = Math.max(...a.episodios.map((e) => Number(e.quando || 0)))
-        const bb = Math.max(...b.episodios.map((e) => Number(e.quando || 0)))
-        return bb - aa
-      })
+    /*
+     * Só os MAX_ITENS mais recentes são resolvidos: cada série resolvida custa duas consultas
+     * ao TMDB, e `episodiosVistos` só cresce — sem este corte, quem acompanha 80 séries pagava
+     * 160 consultas para ver 30 cartões. A data usada aqui é a mesma que o cartão terá depois
+     * (utils/filaContinuar.js), então nada que apareceria fica de fora.
+     */
+    const registroDe = (chave) => (historico.itens || []).find((i) => i?.chave === chave)
+    const grupos = maisRecentes(
+      [...gruposComEpisodios.values()],
+      (g) => dataDoGrupo(g, registroDe(g.serieChave), (progresso.itens || {})[g.serieChave]),
+      MAX_ITENS,
+    )
 
     // Uma série com erro na API não derruba o carrossel inteiro
     const [series, filmes] = await Promise.all([
