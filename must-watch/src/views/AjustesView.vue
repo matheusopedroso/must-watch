@@ -26,6 +26,7 @@ import NaoMostrarAjuste from '@/components/ajustes/NaoMostrarAjuste.vue'
 import AparenciaAjuste from '@/components/ajustes/AparenciaAjuste.vue'
 import PerfilAjuste from '@/components/ajustes/PerfilAjuste.vue'
 import AgendaAjuste from '@/components/ajustes/AgendaAjuste.vue'
+import RegiaoAjuste from '@/components/ajustes/RegiaoAjuste.vue'
 import PlanosAdmin from '@/components/ajustes/PlanosAdmin.vue'
 import MatrizPlanos from '@/components/ajustes/MatrizPlanos.vue'
 import ModalEditarPerfil from '@/components/ajustes/ModalEditarPerfil.vue'
@@ -142,6 +143,7 @@ async function solicitarConteudoAdulto() {
         <MeusStreamingsAjuste />
         <SecoesInicioAjuste />
         <AgendaAjuste />
+        <RegiaoAjuste />
         <NaoMostrarAjuste />
         <CartaoAjuste
           titulo="Conteúdo adulto"

@@ -5,6 +5,7 @@ import { TIPOS } from '@/utils/midia'
 import { tmdb } from './cliente.js'
 import { descobrir } from './descoberta.js'
 import { comPosterPrimeiro } from './formato.js'
+import { paisAtual } from '@/utils/regiao'
 
 /* Filmes e séries de uma palavra-chave */
 const obrasKeywordCache = new Map()
@@ -55,7 +56,7 @@ const provedoresCache = {}
 export async function listaProvedores(tipo = 'filme') {
   if (provedoresCache[tipo]) return provedoresCache[tipo]
   try {
-    const d = await tmdb(`watch/providers/${TIPOS[tipo]}`, { watch_region: 'BR' })
+    const d = await tmdb(`watch/providers/${TIPOS[tipo]}`, { watch_region: paisAtual() })
     provedoresCache[tipo] = (d.results || []).map((p) => ({
       id: p.provider_id,
       nome: p.provider_name,

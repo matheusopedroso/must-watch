@@ -16,7 +16,7 @@ export function analisarProvedor(nomeOriginal) {
 /*
  * Onde assistir, resumido para um cartão: streaming (assinatura, grátis, com anúncios) primeiro,
  * os de "Meus streamings" na frente; sem streaming, mostra que dá para alugar ou comprar.
- *   provedores: saída de provedoresBR (TMDB) ou null; meus: Set de ids dos streamings da pessoa
+ *   provedores: saída de provedoresDaRegiao (TMDB) ou null; meus: Set de ids dos streamings da pessoa
  *   → { lista: [{ id, nome, logo }], rotulo: '' | 'Alugar ou comprar', meu: true se o 1º é da pessoa }
  */
 export function resumoOndeAssistir(provedores, meus = new Set(), { maxStreaming = 4, maxLoja = 3 } = {}) {

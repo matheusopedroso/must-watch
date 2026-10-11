@@ -8,6 +8,7 @@ import { NAO_MOSTRAR_PADRAO } from '@/utils/naoMostrar'
 import { AGENDA_PADRAO } from '@/utils/agenda'
 import { useContaStore } from './conta'
 import { PERFIL_PADRAO, limparPerfil } from '@/utils/perfil'
+import { REGIAO_LOCAL_PADRAO, aplicarRegiao, normalizarRegiao } from '@/utils/regiao'
 import { useLocalStorage } from '@vueuse/core'
 import {
   firebaseConfigurado,
@@ -77,6 +78,11 @@ export const useConfigStore = defineStore('config', () => {
   const naoMostrar = useLocalStorage('mustwatch:nao-mostrar', copiar(NAO_MOSTRAR_PADRAO), { mergeDefaults: true })
   // Perfil preenchido pela pessoa (utils/perfil.js): nome, nascimento, foto, favoritos
   const perfil = useLocalStorage('mustwatch:perfil', copiar(PERFIL_PADRAO), { mergeDefaults: true })
+  // Região e idioma (utils/regiao.js): mudam o que o TMDB responde, não como o app parece
+  const regiao = useLocalStorage('mustwatch:regiao', copiar(REGIAO_LOCAL_PADRAO), { mergeDefaults: true })
+
+  /* vale para a próxima consulta ao TMDB; quem troca limpa o cache e recarrega (ver a tela) */
+  watch(regiao, (r) => aplicarRegiao(r), { immediate: true, deep: true })
 
   /*
    * A cor vale no app inteiro: aplica agora e a cada troca (inclusive ao chegar de outro
@@ -107,6 +113,7 @@ export const useConfigStore = defineStore('config', () => {
       aparencia: copiar(aparencia.value),
       naoMostrar: copiar(naoMostrar.value),
       perfil: limparPerfil(perfil.value),
+      regiao: normalizarRegiao(regiao.value),
     }
   }
 
@@ -137,7 +144,7 @@ export const useConfigStore = defineStore('config', () => {
     }, 500)
   }
 
-  watch([agenda, filtros, avisos, home, aparencia, naoMostrar, perfil], persistirAtual, { deep: true })
+  watch([agenda, filtros, avisos, home, aparencia, naoMostrar, perfil, regiao], persistirAtual, { deep: true })
 
   async function inicializarFirebase(forcar = false) {
     if (forcar) {
@@ -170,6 +177,7 @@ export const useConfigStore = defineStore('config', () => {
             aparencia.value = copiar(APARENCIA_PADRAO)
             naoMostrar.value = copiar(NAO_MOSTRAR_PADRAO)
             perfil.value = copiar(PERFIL_PADRAO)
+            regiao.value = copiar(REGIAO_LOCAL_PADRAO)
             sincronizandoRemoto = false
             uidAssociado.value = ''
           }
@@ -207,6 +215,7 @@ export const useConfigStore = defineStore('config', () => {
             titulos: Array.isArray(remoto.naoMostrar?.titulos) ? remoto.naoMostrar.titulos : [],
           }
           perfil.value = limparPerfil(remoto.perfil || {})
+          regiao.value = normalizarRegiao(remoto.regiao || {})
           sincronizandoRemoto = false
         } else if (mudouDeConta) {
           sincronizandoRemoto = true
@@ -217,6 +226,7 @@ export const useConfigStore = defineStore('config', () => {
           aparencia.value = copiar(APARENCIA_PADRAO)
           naoMostrar.value = copiar(NAO_MOSTRAR_PADRAO)
           perfil.value = copiar(PERFIL_PADRAO)
+          regiao.value = copiar(REGIAO_LOCAL_PADRAO)
           sincronizandoRemoto = false
         } else {
           // Primeira sincronização: mantém os ajustes que já estavam no
@@ -256,6 +266,7 @@ export const useConfigStore = defineStore('config', () => {
     aparencia,
     naoMostrar,
     perfil,
+    regiao,
     definirGeneroDoDia,
     restaurarAgenda,
     inicializarFirebase,

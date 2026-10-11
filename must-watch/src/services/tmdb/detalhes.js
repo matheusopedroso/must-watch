@@ -8,6 +8,7 @@ import { premiosPtBr } from '@/utils/premios'
 import { chamarFuncaoFirebase } from '@/services/firebase'
 import { tmdb } from './cliente.js'
 import { normalizar } from './formato.js'
+import { idiomaAtual, paisAtual } from '@/utils/regiao'
 
 /* ═══ DETALHES COMPLETOS ═══ */
 /*
@@ -103,7 +104,7 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
   m.classificacao = ehSerie
     ? classificacaoSerie(d.content_ratings)
     : classificacaoFilme(d.release_dates)
-  m.provedores = provedoresBR(d['watch/providers'])
+  m.provedores = provedoresDaRegiao(d['watch/providers'])
   m.ficha = fichaTecnica(d, ehSerie)
   const castSerie = ehSerie
     ? (d.aggregate_credits?.cast || d.credits?.cast || [])
@@ -205,8 +206,8 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
  * Ficha técnica (tudo dos detalhes já buscados, sem consulta extra).
  * Lista de { rotulo, valor } só com o que existe, na ordem de exibição.
  */
-const nomesRegiao = typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames(['pt-BR'], { type: 'region' }) : null
-const nomesIdioma = typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames(['pt-BR'], { type: 'language' }) : null
+const nomesRegiao = typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames([idiomaAtual()], { type: 'region' }) : null
+const nomesIdioma = typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames([idiomaAtual()], { type: 'language' }) : null
 const pais = (iso) => { try { return nomesRegiao?.of(iso) || iso } catch { return iso } }
 const idioma = (iso) => {
   try {
@@ -223,7 +224,7 @@ const STATUS_SERIE = {
 const TIPO_SERIE = { Miniseries: 'Minissérie', Documentary: 'Documentário', Reality: 'Reality show', 'Talk Show': 'Talk show', News: 'Jornalístico', Scripted: null, Video: null }
 
 function estreiaNoBrasil(releaseDates) {
-  const br = (releaseDates?.results || []).find((r) => r.iso_3166_1 === 'BR')
+  const br = (releaseDates?.results || []).find((r) => r.iso_3166_1 === paisAtual())
   const datas = (br?.release_dates || [])
     .filter((x) => [2, 3, 4].includes(x.type) && x.release_date) // cinema (limitado/amplo) ou digital
     .sort((a, b) => a.release_date.localeCompare(b.release_date))
@@ -259,7 +260,7 @@ function fichaTecnica(d, ehSerie) {
 
 export function classificacaoFilme(releaseDates) {
   const resultados = releaseDates?.results || []
-  for (const pais of ['BR', 'US']) {
+  for (const pais of [paisAtual(), 'US']) {
     const bloco = resultados.find((x) => x.iso_3166_1 === pais)
     const rd = bloco?.release_dates?.find((x) => x.certification)
     if (rd) return { codigo: rd.certification, descritores: rd.descriptors || [], pais }
@@ -268,7 +269,7 @@ export function classificacaoFilme(releaseDates) {
 }
 export function classificacaoSerie(contentRatings) {
   const resultados = contentRatings?.results || []
-  for (const pais of ['BR', 'US']) {
+  for (const pais of [paisAtual(), 'US']) {
     const r = resultados.find((x) => x.iso_3166_1 === pais && x.rating)
     if (r) return { codigo: r.rating, descritores: r.descriptors || [], pais }
   }
@@ -276,8 +277,9 @@ export function classificacaoSerie(contentRatings) {
 }
 
 /* Onde assistir no Brasil, já separado por tipo de acesso */
-export function provedoresBR(watchProviders) {
-  const br = watchProviders?.results?.BR
+/* os provedores da região escolhida (utils/regiao.js); era fixo no Brasil */
+export function provedoresDaRegiao(watchProviders) {
+  const br = watchProviders?.results?.[paisAtual()]
   if (!br) return null
   const mapear = (lista) =>
     (lista || []).map((p) => ({ id: p.provider_id, nome: p.provider_name, logo: p.logo_path }))
@@ -300,7 +302,7 @@ export function titulosAlternativosBr(dados, jaMostrados = []) {
   const vistos = new Set(jaMostrados.filter(Boolean).map(comparar))
   const lista = []
   for (const t of dados?.titles || dados?.results || []) {
-    if (t?.iso_3166_1 !== 'BR' || !t.title) continue
+    if (t?.iso_3166_1 !== paisAtual() || !t.title) continue
     const chave = comparar(t.title)
     if (!chave || vistos.has(chave)) continue
     vistos.add(chave)

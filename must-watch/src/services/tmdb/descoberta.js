@@ -3,7 +3,8 @@
 */
 import { TIPOS } from '@/utils/midia'
 import { tmdb } from './cliente.js'
-import { provedoresBR } from './detalhes.js'
+import { provedoresDaRegiao } from './detalhes.js'
+import { paisAtual } from '@/utils/regiao'
 import { comPosterPrimeiro, normalizar } from './formato.js'
 
 /*
@@ -38,13 +39,13 @@ const MONETIZACAO_STREAMING = 'flatrate|free|ads'
 export async function novidadesDoDia(data, provedores = [], onde = 'tudo') {
   const vod = onde === 'vod'
   const filtroStreaming = provedores.length && !vod
-    ? { watch_region: 'BR', with_watch_providers: provedores.join('|'), with_watch_monetization_types: MONETIZACAO_STREAMING }
+    ? { watch_region: paisAtual(), with_watch_providers: provedores.join('|'), with_watch_monetization_types: MONETIZACAO_STREAMING }
     : {}
 
   const [filmes, series] = await Promise.all([
     tmdb('discover/movie', {
       include_adult: false,
-      ...(vod ? {} : { region: 'BR' }), // VOD: data digital de qualquer país
+      ...(vod ? {} : { region: paisAtual() }), // VOD: data digital de qualquer país
       with_release_type: '4', // digital
       'release_date.gte': data,
       'release_date.lte': data,
@@ -55,7 +56,7 @@ export async function novidadesDoDia(data, provedores = [], onde = 'tudo') {
       include_adult: false,
       'air_date.gte': data,
       'air_date.lte': data,
-      watch_region: 'BR',
+      watch_region: paisAtual(),
       with_watch_monetization_types: MONETIZACAO_STREAMING,
       without_genres: GENEROS_FORA_DA_DESCOBERTA,
       sort_by: 'popularity.desc',
@@ -85,7 +86,7 @@ export async function lojasDoFilme(id) {
   try {
     const regioes = (await tmdb(`movie/${id}/watch/providers`, {}, null))?.results || {}
     const total = (r) => (regioes[r]?.rent?.length || 0) + (regioes[r]?.buy?.length || 0)
-    const regiao = ['BR', 'US', ...Object.keys(regioes).sort((a, b) => total(b) - total(a))].find((r) => total(r) > 0)
+    const regiao = [paisAtual(), 'US', ...Object.keys(regioes).sort((a, b) => total(b) - total(a))].find((r) => total(r) > 0)
     if (!regiao) return null
     return { regiao, aluguel: mapaLoja(regioes[regiao].rent), compra: mapaLoja(regioes[regiao].buy) }
   } catch {
@@ -96,7 +97,7 @@ export async function lojasDoFilme(id) {
 /* Onde assistir um título no Brasil (cartões da Descobrir; carrega quando o cartão aparece) */
 export async function ondeAssistir(tipo, id) {
   try {
-    return provedoresBR(await tmdb(`${TIPOS[tipo]}/${id}/watch/providers`, {}, null))
+    return provedoresDaRegiao(await tmdb(`${TIPOS[tipo]}/${id}/watch/providers`, {}, null))
   } catch {
     return null
   }
@@ -112,7 +113,7 @@ export async function ondeAssistir(tipo, id) {
 export async function novidadeDaSerie(id, data) {
   try {
     const d = await tmdb(`tv/${id}`, { append_to_response: 'watch/providers' })
-    const provedores = provedoresBR(d['watch/providers'])
+    const provedores = provedoresDaRegiao(d['watch/providers'])
     const temporada = d.last_episode_to_air?.season_number
     if (!temporada) return { provedores, episodio: null, episodioAlvo: null }
     const s = await tmdb(`tv/${id}/season/${temporada}`).catch(() => null)
@@ -134,7 +135,7 @@ export async function popularesNoBrasil(tipo, pagina = 1) {
   const d = await tmdb(`discover/${TIPOS[tipo]}`, {
     include_adult: false,
     sort_by: 'popularity.desc',
-    watch_region: 'BR',
+    watch_region: paisAtual(),
     page: pagina,
     ...(tipo === 'serie' ? { without_genres: '10763,10766,10767' } : {}), // sem jornal/novela/talk show
   })

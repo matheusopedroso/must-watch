@@ -249,6 +249,7 @@ export async function salvarConfigFirebase(uid, config) {
       aparencia: config.aparencia && typeof config.aparencia === 'object' ? config.aparencia : {},
       naoMostrar: config.naoMostrar && typeof config.naoMostrar === 'object' ? config.naoMostrar : {},
       perfil: config.perfil && typeof config.perfil === 'object' ? config.perfil : {},
+      regiao: config.regiao && typeof config.regiao === 'object' ? config.regiao : {},
       atualizadoEm: Date.now(),
     },
   )

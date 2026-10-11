@@ -14,6 +14,7 @@ import { useListasStore } from './stores/listas'
 import { useConfigStore } from './stores/config'
 import { carregarPlanosFirebase, lerPlanosDoAparelho } from './services/firebase'
 import { aplicarMatriz } from './utils/planos'
+import { aplicarRegiao } from './utils/regiao'
 import { definirMatrizDePlanos } from './composables/usePlano'
 import { useContaStore } from './stores/conta'
 // Importado cedo: o aviso de "pode instalar" do navegador pode chegar antes da tela montar
@@ -77,6 +78,10 @@ registerSW({
  * servidor chega em seguida, em iniciarFirebase (1 leitura por dia).
  */
 aplicarMatriz(lerPlanosDoAparelho())
+/* região e idioma do aparelho antes da 1ª consulta ao TMDB (o store reaplica ao sincronizar) */
+try {
+  aplicarRegiao(JSON.parse(localStorage.getItem('mustwatch:regiao') || 'null'))
+} catch { /* sem cópia: vale o padrão */ }
 
 const app = createApp(App)
 const pinia = createPinia()

@@ -4,6 +4,7 @@
 */
 import { TIPOS } from '@/utils/midia'
 import { modoTesteAtivo, economia, lerCopia, guardarCopia } from '@/services/modoTeste'
+import { idiomaAtual } from '@/utils/regiao'
 
 const TMDB_KEY = import.meta.env.VITE_TMDB_KEY
 const BASE = 'https://api.themoviedb.org/3'
@@ -293,13 +294,18 @@ function erroHttp(status, url) {
   return err
 }
 
-/* Chamada genérica — parâmetros vazios são ignorados */
-export async function tmdb(caminho, params = {}, idioma = 'pt-BR') {
+/*
+ * Chamada genérica — parâmetros vazios são ignorados.
+ * `idioma` omitido = o escolhido pela pessoa (utils/regiao.js). `null` = sem idioma nenhum
+ * na URL, que é o que algumas rotas pedem (ex.: watch/providers, que devolve todas as regiões).
+ */
+export async function tmdb(caminho, params = {}, idioma) {
   if (!TMDB_KEY) throw new Error('TMDB sem chave configurada')
 
   const url = new URL(`${BASE}/${caminho}`)
   url.searchParams.set('api_key', TMDB_KEY)
-  if (idioma) url.searchParams.set('language', idioma)
+  const lingua = idioma === undefined ? idiomaAtual() : idioma
+  if (lingua) url.searchParams.set('language', lingua)
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v)
   }
