@@ -9,11 +9,14 @@ import FaixaTitulos from './FaixaTitulos.vue'
 import { temChave, titulosRelacionados } from '@/services/tmdb'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
+import { useConfigStore } from '@/stores/config'
 import { baseDoPorqueViu } from '@/utils/inicio'
 import { useFaixaMidias } from '@/composables/useFaixaMidias'
+import { infoDoTitulo } from '@/utils/aparencia'
 
 const historico = useHistoricoStore()
 const ui = useUiStore()
+const config = useConfigStore()
 const lista = ref([])
 
 const base = computed(() => baseDoPorqueViu(historico.itens))
@@ -29,7 +32,7 @@ watch(() => base.value?.chave, async (chave) => {
 
 const { formato, itens } = useFaixaMidias(
   () => lista.value.filter((m) => !historico.jaAssistiu(m.chave)).slice(0, 15),
-  (m) => ({ info: [m.ano, m.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }),
+  (m) => ({ info: infoDoTitulo(m, config.aparencia) }),
 )
 </script>
 

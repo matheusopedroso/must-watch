@@ -105,3 +105,53 @@ test('aplicar destaque escreve as variáveis; id inventado cai no primeiro', () 
 test('as abas do util batem com as rotas de verdade do app', () => {
   assert.deepEqual(ABAS_BARRA.map((a) => a.para), ['/', '/busca', '/descobrir', '/listas'])
 })
+
+/* ── o que aparece no cartão e o tamanho da grade ──────────────────── */
+const {
+  CARTAO_CAMPOS, CARTAO_MOSTRA_PADRAO, DENSIDADES, densidadeAplicada, infoDoTitulo, mostraNoCartao,
+} = await import('../src/utils/aparencia.js')
+
+test('por padrão o cartão mostra tudo', () => {
+  for (const c of CARTAO_CAMPOS) assert.equal(mostraNoCartao({}, c.id), true, c.id)
+  assert.deepEqual(CARTAO_MOSTRA_PADRAO, Object.fromEntries(CARTAO_CAMPOS.map((c) => [c.id, true])))
+})
+
+test('desligar um campo não mexe nos outros', () => {
+  const ap = { cartaoMostra: { nota: false } }
+  assert.equal(mostraNoCartao(ap, 'nota'), false)
+  assert.equal(mostraNoCartao(ap, 'ano'), true)
+  assert.equal(mostraNoCartao(ap, 'acoes'), true)
+})
+
+test('campo desconhecido fica ligado (nada some por engano)', () => {
+  assert.equal(mostraNoCartao({ cartaoMostra: { nota: 'sim' } }, 'nota'), true, 'valor estranho = ligado')
+  assert.equal(mostraNoCartao({}, 'campo-que-nao-existe'), true)
+  assert.equal(mostraNoCartao(null, 'nota'), true)
+})
+
+test('o título não é um campo que dá para desligar', () => {
+  assert.equal(CARTAO_CAMPOS.some((c) => c.id === 'titulo'), false)
+})
+
+test('a linha de info monta só com o que está ligado', () => {
+  const filme = { ano: '2014', tipo: 'filme' }
+  assert.equal(infoDoTitulo(filme, {}), '2014 · Filme')
+  assert.equal(infoDoTitulo(filme, { cartaoMostra: { ano: false } }), 'Filme')
+  assert.equal(infoDoTitulo(filme, { cartaoMostra: { tipo: false } }), '2014')
+  assert.equal(infoDoTitulo(filme, { cartaoMostra: { ano: false, tipo: false } }), '')
+  assert.equal(infoDoTitulo({ tipo: 'serie' }, {}), 'Série', 'sem ano, só o tipo')
+})
+
+test('densidade: o padrão é 4 colunas, e as opções descem e sobem a partir dele', () => {
+  assert.equal(densidadeAplicada({}).id, 'padrao')
+  assert.equal(densidadeAplicada({ densidade: 'inventada' }).id, 'padrao')
+  assert.equal(densidadeAplicada({ densidade: 'compacto' }).colunas, 6)
+  assert.equal(densidadeAplicada({ densidade: 'grande' }).colunas, 3)
+})
+
+test('densidade: o celular nunca tem mais colunas que o computador', () => {
+  for (const d of DENSIDADES) {
+    assert.ok(d.colunasMovel < d.colunas, `${d.id}: ${d.colunasMovel} no celular × ${d.colunas} no PC`)
+    assert.ok(d.colunasMovel >= 2, `${d.id}: menos de 2 no celular deixaria o cartão gigante`)
+  }
+})

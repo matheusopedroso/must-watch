@@ -9,12 +9,15 @@
  */
 import { computed } from 'vue'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
+import Interruptor from '@/components/Interruptor.vue'
 import { useConfigStore } from '@/stores/config'
 import { usePlano } from '@/composables/usePlano'
 import SeloPlano from '@/components/SeloPlano.vue'
 import {
   ABAS_BARRA,
   DESTAQUES,
+  CARTAO_CAMPOS,
+  DENSIDADES,
   FORMATOS_CARTAO,
   FORMATOS_SUGESTOES,
   MINIMO_DE_ABAS,
@@ -22,7 +25,9 @@ import {
   aberturaAplicada,
   alternarAbaBarra,
   corDoDestaque,
+  densidadeAplicada,
   destaqueAplicado,
+  mostraNoCartao,
   moverAbaBarra,
   sugestoesAplicadas,
 } from '@/utils/aparencia'
@@ -45,6 +50,19 @@ const nomeDoDestaque = computed(() => DESTAQUES.find((d) => d.id === destaque.va
 const nomeDoCartao = computed(() => FORMATOS_CARTAO.find((f) => f.id === cartao.value)?.nome || '')
 const sugestoes = computed(() => sugestoesAplicadas(config.aparencia, plano.plano.value))
 const nomeDasSugestoes = computed(() => FORMATOS_SUGESTOES.find((f) => f.id === sugestoes.value)?.nome || '')
+
+/* o que aparece no cartão */
+const mostra = (campo) => mostraNoCartao(config.aparencia, campo)
+const ligados = computed(() => CARTAO_CAMPOS.filter((c) => mostra(c.id)).length)
+function alternarCampo(campo, ligado) {
+  config.aparencia = {
+    ...config.aparencia,
+    cartaoMostra: { ...(config.aparencia?.cartaoMostra || {}), [campo]: ligado },
+  }
+}
+
+/* densidade da grade */
+const densidade = computed(() => densidadeAplicada(config.aparencia))
 </script>
 
 <template>
@@ -105,6 +123,66 @@ const nomeDasSugestoes = computed(() => FORMATOS_SUGESTOES.find((f) => f.id === 
         </span>
       </button>
     </div>
+  </CartaoAjuste>
+
+  <CartaoAjuste
+    titulo="O que aparece no cartão"
+    :selo="ligados === CARTAO_CAMPOS.length ? 'Tudo' : `${ligados} de ${CARTAO_CAMPOS.length}`"
+    :ligado="ligados !== CARTAO_CAMPOS.length"
+    descricao="Some com o que você não usa. O nome do título fica sempre."
+  >
+    <template #icone>
+      <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 17h8M8 14h5" /></svg>
+    </template>
+    <ul class="campos-cartao d-grid gap-sx">
+      <li v-for="c in CARTAO_CAMPOS" :key="c.id" class="campo-cartao d-flex align-center gap-default p-sx radius-sx">
+        <span class="campo-textos d-grid">
+          <strong>{{ c.nome }}</strong>
+          <small>{{ c.descricao }}</small>
+        </span>
+        <Interruptor
+          class="m-l-auto"
+          :model-value="mostra(c.id)"
+          :rotulo="`Mostrar ${c.nome} no cartão`"
+          @update:model-value="alternarCampo(c.id, $event)"
+        />
+      </li>
+    </ul>
+  </CartaoAjuste>
+
+  <CartaoAjuste
+    titulo="Tamanho da grade"
+    :selo="densidade.nome"
+    ligado
+    descricao="Quantos títulos por linha na Busca, na Descobrir e nas filmografias."
+  >
+    <template #icone>
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+    </template>
+    <div class="formatos d-grid gap-sx" role="radiogroup" aria-label="Tamanho da grade">
+      <button
+        v-for="d in DENSIDADES"
+        :key="d.id"
+        type="button"
+        class="formato d-flex align-center gap-default p-sx radius-sx"
+        :class="{ ativa: densidade.id === d.id }"
+        role="radio"
+        :aria-checked="densidade.id === d.id"
+        @click="definir('densidade', d.id)"
+      >
+        <span class="amostra-grade radius-sx" :style="{ '--n': d.colunas }" aria-hidden="true">
+          <i v-for="n in d.colunas" :key="n" />
+        </span>
+        <span class="formato-textos">
+          <strong>{{ d.nome }}</strong>
+          <small>{{ d.descricao }}</small>
+        </span>
+      </button>
+    </div>
+    <p class="aj-nota">
+      No computador são {{ DENSIDADES.map((d) => d.colunas).join(', ') }} por linha. No celular,
+      Grande e Padrão mostram 2 — abaixo disso o pôster fica maior que a tela.
+    </p>
   </CartaoAjuste>
 
   <CartaoAjuste
@@ -244,6 +322,28 @@ const nomeDasSugestoes = computed(() => FORMATOS_SUGESTOES.find((f) => f.id === 
 .amostra { flex: 0 0 auto; height: 40px; background: linear-gradient(135deg, var(--ink-3), var(--ink-2)); border: 1px solid rgba(244, 237, 224, 0.14); }
 .amostra.poster { width: 27px; }
 .amostra.cena { width: 71px; }
+
+.campos-cartao { list-style: none; margin: 0; padding: 0; }
+.campo-cartao { border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.025); }
+.campo-textos { min-width: 0; gap: 4px; }
+.campo-textos strong { font-size: 14px; }
+.campo-textos small { color: var(--muted); font-size: 12px; }
+
+/* miniatura da grade: tantas colunas quantas a opção tem */
+.amostra-grade {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 4px;
+  width: 71px;
+  height: 40px;
+}
+.amostra-grade i {
+  display: block;
+  border-radius: 2px;
+  background: linear-gradient(135deg, var(--ink-3), var(--ink-2));
+  border: 1px solid rgba(244, 237, 224, 0.14);
+}
 
 /* miniatura das duas formas: três pôsteres lado a lado × um retângulo largo */
 .amostra-sugestao {

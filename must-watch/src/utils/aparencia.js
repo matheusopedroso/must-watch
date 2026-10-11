@@ -2,6 +2,8 @@
  * Aparência: o que a pessoa escolhe em Perfil → Aparência.
  *
  *   cartao   'poster' (2:3, o padrão) ou 'cena' (16:9, o banner do título)
+ *   cartaoMostra  o que aparece no cartão (nota, selo de série, ano, ações)
+ *   densidade     quantos cartões por linha nas grades
  *   sugestoes 'cards' (o carrossel de pôsteres) ou 'banner' (uma cena larga por vez)
  *   destaque a cor do app (--gold e tudo que deriva dela)
  *   abertura a tela que o app abre
@@ -37,6 +39,51 @@ export const FORMATOS_SUGESTOES = [
   { id: 'banner', nome: 'Banner', descricao: 'Um título por vez, numa cena na largura da tela.' },
 ]
 
+/*
+ * O que aparece em cima e embaixo do cartão. Tudo ligado por padrão — isto existe para quem
+ * não liga para nota do TMDB não carregar aquele número em cada cartão para sempre.
+ * O TÍTULO não está aqui de propósito: cartão sem nome não é cartão enxuto, é adivinhação.
+ */
+export const CARTAO_CAMPOS = [
+  { id: 'nota', nome: 'Nota do TMDB', descricao: 'A estrela com a média, quando há votos suficientes.' },
+  { id: 'tipo', nome: 'Selo de série', descricao: 'A etiqueta que diferencia série de filme.' },
+  { id: 'ano', nome: 'Ano', descricao: 'O ano embaixo do título, nas grades e nas faixas.' },
+  { id: 'acoes', nome: 'Ações no cartão', descricao: 'Quero ver, Já vi e Salvar em lista, nos cantos da capa.' },
+]
+
+export const CARTAO_MOSTRA_PADRAO = Object.fromEntries(CARTAO_CAMPOS.map((c) => [c.id, true]))
+
+/* um campo está ligado? (campo desconhecido = ligado, para nada sumir por engano) */
+export function mostraNoCartao(aparencia, campo) {
+  const valor = aparencia?.cartaoMostra?.[campo]
+  return typeof valor === 'boolean' ? valor : true
+}
+
+/*
+ * Quantos cartões por linha nas grades. Os números são colunas no computador e no celular,
+ * nessa ordem — a grade sempre teve metade das colunas no celular, e manter isso evita
+ * pôster de 40 px numa tela estreita.
+ */
+export const DENSIDADES = [
+  { id: 'grande', nome: 'Grande', descricao: 'Menos títulos por linha, pôster maior.', colunas: 3, colunasMovel: 2 },
+  { id: 'padrao', nome: 'Padrão', descricao: 'O equilíbrio de sempre.', colunas: 4, colunasMovel: 2 },
+  { id: 'compacto', nome: 'Compacto', descricao: 'Mais títulos de uma vez, pôster menor.', colunas: 6, colunasMovel: 3 },
+]
+
+/*
+ * A linha de baixo das faixas ("2014 · Filme"), montada com o que está ligado. As faixas que
+ * têm texto próprio (o personagem no "Com a voz de…", o serviço nos grátis) não usam isto.
+ */
+export function infoDoTitulo(midia, aparencia) {
+  const partes = []
+  if (midia?.ano && mostraNoCartao(aparencia, 'ano')) partes.push(String(midia.ano))
+  if (mostraNoCartao(aparencia, 'tipo')) partes.push(midia?.tipo === 'serie' ? 'Série' : 'Filme')
+  return partes.join(' · ')
+}
+
+export const densidadeAplicada = (aparencia) =>
+  DENSIDADES.find((d) => d.id === aparencia?.densidade) || DENSIDADES.find((d) => d.id === 'padrao')
+
 export const FORMATOS_CARTAO = [
   { id: 'poster', nome: 'Pôster', descricao: 'A arte vertical do título (2:3).' },
   { id: 'cena', nome: 'Cena', descricao: 'Um quadro do filme ou da série (16:9). Sem cena, mostra o pôster.' },
@@ -54,6 +101,8 @@ export const MINIMO_DE_ABAS = 2
 
 export const APARENCIA_PADRAO = {
   cartao: 'poster',
+  cartaoMostra: { ...CARTAO_MOSTRA_PADRAO },
+  densidade: 'padrao',
   sugestoes: 'cards',
   destaque: 'dourado',
   abertura: 'inicio',

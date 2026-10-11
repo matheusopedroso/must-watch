@@ -14,7 +14,9 @@ import { computed } from 'vue'
 import FaixaTitulos from '@/components/FaixaTitulos.vue'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
+import { useConfigStore } from '@/stores/config'
 import { useFaixaMidias } from '@/composables/useFaixaMidias'
+import { infoDoTitulo } from '@/utils/aparencia'
 import { useCenasDaLista } from '@/composables/useCenasDaLista'
 import { secaoDaLista } from '@/utils/secoesInicio'
 
@@ -22,6 +24,7 @@ const props = defineProps({ listaId: { type: String, required: true } })
 
 const listas = useListasStore()
 const ui = useUiStore()
+const config = useConfigStore()
 
 const lista = computed(() => listas.listas.find((l) => String(l.id) === String(props.listaId)) || null)
 
@@ -33,7 +36,7 @@ const comCena = useCenasDaLista(() => recentes.value)
 
 const { formato, itens } = useFaixaMidias(
   () => comCena.value,
-  (m) => ({ info: [m.ano, m.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }),
+  (m) => ({ info: infoDoTitulo(m, config.aparencia) }),
 )
 </script>
 

@@ -7,6 +7,7 @@ import BotaoVisto from './BotaoVisto.vue'
 import { imagem, imagemFundo, srcsetCena, srcsetPoster } from '@/services/tmdb'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
+import { mostraNoCartao } from '@/utils/aparencia'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -34,10 +35,14 @@ useIntersectionObserver(
   { rootMargin: '0px' },
 )
 
+/* o que aparece no cartão: Perfil → Aparência (utils/aparencia.js) */
+const mostra = (campo) => mostraNoCartao(config.aparencia, campo)
+
 // nota só aparece com votos suficientes para significar alguma coisa
-const nota = computed(() =>
-  props.midia.nota && props.midia.votos >= 20 ? props.midia.nota.toFixed(1) : null,
-)
+const nota = computed(() => (mostra('nota') && props.midia.nota && props.midia.votos >= 20
+  ? props.midia.nota.toFixed(1)
+  : null))
+const temSelo = computed(() => Boolean(nota.value) || (mostra('tipo') && props.midia.tipo === 'serie'))
 </script>
 
 <template>
@@ -55,17 +60,19 @@ const nota = computed(() =>
       />
       <div v-else class="poster vazio">sem pôster</div>
 
-      <BotaoQueroVer :midia="midia" class="canto-sup" />
-      <div class="selos">
-        <span v-if="midia.tipo === 'serie'" class="selo serie">Série</span>
+      <template v-if="mostra('acoes')">
+        <BotaoQueroVer :midia="midia" class="canto-sup" />
+        <BotaoVisto :midia="midia" class="canto-inf-esq" />
+        <BotaoLista :midia="midia" class="canto-inf" />
+      </template>
+      <div v-if="temSelo" class="selos">
+        <span v-if="mostra('tipo') && midia.tipo === 'serie'" class="selo serie">Série</span>
         <span v-if="nota" class="selo nota">★ {{ nota }}</span>
       </div>
-      <BotaoVisto :midia="midia" class="canto-inf-esq" />
-      <BotaoLista :midia="midia" class="canto-inf" />
     </div>
     <template v-if="!soPoster">
       <h3 class="titulo">{{ midia.titulo }}</h3>
-      <p v-if="midia.ano" class="ano">{{ midia.ano }}</p>
+      <p v-if="midia.ano && mostra('ano')" class="ano">{{ midia.ano }}</p>
     </template>
   </article>
 </template>
