@@ -160,3 +160,87 @@ test('a matriz não inventa plano nem recurso', () => {
   assert.deepEqual(Object.keys(m.recursos).sort(), Object.keys(RECURSOS).sort())
   assert.deepEqual(Object.keys(m.limites).sort(), PLANOS.map((p) => p.id).sort())
 })
+
+/* ── a tela de /planos ─────────────────────────────────────────────── */
+const {
+  CHAVES_DE_LIMITE, comparativoDePlanos: comparativo, textoDoLimite: texto,
+} = await import('../src/utils/planos.js')
+
+test('comparativo: um bloco por plano, na ordem do mais barato para o mais caro', () => {
+  reporMatrizPadrao()
+  const c = comparativo()
+  assert.deepEqual(c.map((p) => p.id), ['gratis', 'pro', 'cinefilo'])
+  assert.deepEqual(c.map((p) => p.herdaDe), [null, 'Grátis', 'Pro'])
+})
+
+test('comparativo: lista TODOS os recursos, marcando o que entra e o que não entra', () => {
+  reporMatrizPadrao()
+  const [gratis, pro] = comparativo()
+  assert.deepEqual(gratis.recursos.map((r) => r.id), Object.keys(RECURSOS))
+  assert.equal(gratis.recursos.every((r) => !r.incluso), true, 'no padrão, o Grátis não tem nenhum')
+  assert.equal(pro.recursos.find((r) => r.id === 'cores').incluso, true)
+  assert.equal(pro.recursos.find((r) => r.id === 'ia').incluso, false)
+})
+
+test('comparativo: "novo" é o que o plano acrescenta em relação ao de baixo', () => {
+  reporMatrizPadrao()
+  const [gratis, pro, cinefilo] = comparativo()
+  assert.equal(gratis.recursos.some((r) => r.novo), false, 'o primeiro não acrescenta a ninguém')
+  assert.equal(pro.recursos.find((r) => r.id === 'cores').novo, true)
+  assert.equal(cinefilo.recursos.find((r) => r.id === 'cores').novo, false, 'já vinha do Pro')
+  assert.equal(cinefilo.recursos.find((r) => r.id === 'ia').novo, true)
+})
+
+test('comparativo: sai da MATRIZ, não de lista escrita à mão — mover um recurso muda a tela', () => {
+  aplicarMatriz({ recursos: { cores: { gratis: true, pro: true, cinefilo: true } } })
+  const [gratis, pro] = comparativo()
+  assert.equal(gratis.recursos.find((r) => r.id === 'cores').incluso, true)
+  assert.equal(pro.recursos.find((r) => r.id === 'cores').novo, false, 'o Pro não acrescenta o que o Grátis já tem')
+  reporMatrizPadrao()
+})
+
+test('comparativo: plano caro com MENOS que o barato não marca nada como novo', () => {
+  aplicarMatriz({ recursos: { cores: { gratis: true, pro: false, cinefilo: false } } })
+  const [, pro] = comparativo()
+  const cores = pro.recursos.find((r) => r.id === 'cores')
+  assert.equal(cores.incluso, false)
+  assert.equal(cores.novo, false)
+  reporMatrizPadrao()
+})
+
+test('limites: "melhorou" entende que no Trakt menos minutos é melhor', () => {
+  reporMatrizPadrao()
+  const [gratis, pro, cinefilo] = comparativo()
+  const trakt = (p) => p.limites.find((l) => l.chave === 'traktMinutos')
+  const listas = (p) => p.limites.find((l) => l.chave === 'listas')
+  assert.equal(trakt(gratis).melhorou, false)
+  assert.equal(trakt(pro).melhorou, true, '15 min ganha de 60')
+  assert.equal(listas(pro).melhorou, true, '30 ganha de 3')
+  assert.equal(listas(cinefilo).melhorou, true, 'sem limite ganha de 30')
+})
+
+test('limites: número igual ao do plano de baixo não é melhora', () => {
+  aplicarMatriz({ limites: { gratis: { listas: 10 }, pro: { listas: 10 }, cinefilo: { listas: 10 } } })
+  const [, pro] = comparativo()
+  assert.equal(pro.limites.find((l) => l.chave === 'listas').melhorou, false)
+  reporMatrizPadrao()
+})
+
+test('o texto do limite é o que vai na tela', () => {
+  assert.equal(texto('listas', null), 'Sem limite')
+  assert.equal(texto('listas', 1), '1 lista')
+  assert.equal(texto('listas', 30), '30 listas')
+  assert.equal(texto('titulosOcultos', 200), '200 títulos')
+  assert.equal(texto('traktMinutos', 60), 'A cada hora')
+  assert.equal(texto('traktMinutos', 120), 'A cada 2 horas')
+  assert.equal(texto('traktMinutos', 15), 'A cada 15 minutos')
+  assert.equal(texto('chave-nova', 7), '7', 'limite que eu não previ ainda mostra o número')
+})
+
+test('o rótulo público do limite é usado quando o nome técnico ficaria estranho na tela', () => {
+  reporMatrizPadrao()
+  const nomes = comparativo()[0].limites.map((l) => l.nome)
+  assert.deepEqual(nomes, ['Listas criadas', 'Títulos escondidos', 'Sincronizar com o Trakt'])
+  // a tela de admin continua com o nome técnico, que é o que descreve o campo numérico
+  assert.equal(CHAVES_DE_LIMITE.traktMinutos.nome, 'Minutos entre sincronizações do Trakt')
+})

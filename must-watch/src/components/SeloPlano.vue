@@ -5,15 +5,20 @@
  * Mostra o nome do plano que libera o recurso, lendo de utils/planos.js — não recebe o texto
  * pronto, para que mudar o que é pago não deixe selo mentindo em canto nenhum da tela.
  *
- * É um <span>, não um botão: quem clica é o controle bloqueado ao lado dele. O selo só informa.
+ * Leva para /planos com o recurso na URL, que é a pergunta que ele provoca ("o que eu ganho
+ * assinando?"). `link=false` o deixa como <span>: é obrigatório quando o selo está DENTRO de
+ * um botão (link dentro de botão é HTML inválido e o clique fica ambíguo) — hoje, o formato
+ * "Banner" em Aparência.
  */
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import { RECURSOS, nomeDoPlano } from '@/utils/planos'
 import { usePlano } from '@/composables/usePlano'
 
 const props = defineProps({
   recurso: { type: String, required: true },
   titulo: { type: Boolean, default: true }, // tooltip explicando o que o plano libera
+  link: { type: Boolean, default: true }, // false dentro de <button>
 })
 
 const { exige } = usePlano()
@@ -30,7 +35,13 @@ const explicacao = computed(() => {
 </script>
 
 <template>
-  <span class="selo-plano radius-pilula" :title="explicacao">{{ plano }}</span>
+  <component
+    :is="link ? RouterLink : 'span'"
+    class="selo-plano radius-pilula"
+    :class="{ clicavel: link }"
+    :to="link ? { name: 'planos', query: { recurso } } : undefined"
+    :title="explicacao"
+  >{{ plano }}</component>
 </template>
 
 <style scoped>
@@ -47,5 +58,9 @@ const explicacao = computed(() => {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
+  text-decoration: none;
 }
+.selo-plano.clicavel { cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.selo-plano.clicavel:hover { background: rgba(var(--gold-rgb), 0.22); border-color: var(--gold); }
+.selo-plano.clicavel:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 </style>

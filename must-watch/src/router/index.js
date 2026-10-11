@@ -69,6 +69,7 @@ const router = createRouter({
       ],
     },
     { path: '/sobre', name: 'sobre', meta: { publica: true, title: 'Sobre o Must Watch — beta', description: 'O Must Watch é um app de filmes e séries com a dublagem brasileira no centro. Saiba como ajudar no beta.' }, component: () => import('@/views/SobreView.vue') },
+    { path: '/planos', name: 'planos', meta: { title: 'Planos — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/PlanosView.vue') },
     { path: '/ajustes', name: 'ajustes', meta: { title: 'Ajustes — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/AjustesView.vue') },
     {
       path: '/titulo/:tipo/:id',

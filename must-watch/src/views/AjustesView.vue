@@ -40,6 +40,8 @@ import { useContaStore } from '@/stores/conta'
 import { useAvisosStore } from '@/stores/avisos'
 import { useUiStore } from '@/stores/ui'
 import { useSairDaConta } from '@/composables/useSairDaConta'
+import { usePlano } from '@/composables/usePlano'
+import { nomeDoPlano } from '@/utils/planos'
 
 const route = useRoute()
 const config = useConfigStore()
@@ -47,6 +49,10 @@ const conta = useContaStore()
 const ui = useUiStore()
 const avisos = useAvisosStore()
 avisos.iniciar()
+
+/* o selo da linha "Seu plano" no Perfil (utils/planos.js decide o que cada plano libera) */
+const { plano: meuPlano, versao: versaoDaMatriz } = usePlano()
+const nomeDoMeuPlano = computed(() => (versaoDaMatriz.value, nomeDoPlano(meuPlano.value)))
 
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 // quem tem acesso ao beta e não é admin acompanha as próprias sugestões
@@ -109,6 +115,15 @@ async function solicitarConteudoAdulto() {
           :selo="seloDaSecao(s.id)"
         >
           <template #icone><IconeSecao :nome="s.icone" /></template>
+        </LinhaPerfil>
+
+        <LinhaPerfil
+          titulo="Seu plano"
+          descricao="O que está liberado para você e o que vem nos outros planos"
+          :para="{ name: 'planos' }"
+          :selo="nomeDoMeuPlano"
+        >
+          <template #icone><IconeSecao nome="plano" /></template>
         </LinhaPerfil>
 
         <LinhaPerfil titulo="Sobre o Must Watch" descricao="Versão, créditos e de onde vêm os dados" :para="{ name: 'sobre' }">

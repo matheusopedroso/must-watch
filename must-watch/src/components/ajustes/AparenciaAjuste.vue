@@ -224,7 +224,8 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
         <span class="formato-textos">
           <strong>
             {{ f.nome }}
-            <SeloPlano v-if="f.id === 'banner' && !plano.pode('banner')" recurso="banner" />
+            <!-- dentro de um <button>: aqui o selo não pode virar link (ver SeloPlano.vue) -->
+            <SeloPlano v-if="f.id === 'banner' && !plano.pode('banner')" recurso="banner" :link="false" />
           </strong>
           <small>{{ f.descricao }}</small>
         </span>

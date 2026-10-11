@@ -63,11 +63,15 @@ export const LIMITES = {
   cinefilo: { listas: null, titulosOcultos: null, traktMinutos: 5 },
 }
 
-/* o que cada limite aceita — a tela de admin usa para o rótulo e para não deixar passar absurdo */
+/*
+ * O que cada limite aceita — a tela de admin usa para o rótulo e para não deixar passar
+ * absurdo. `publico` é o rótulo da tela de Planos quando o nome técnico ficaria estranho ao
+ * lado do valor ("Minutos entre sincronizações" seguido de "A cada 15 minutos").
+ */
 export const CHAVES_DE_LIMITE = {
   listas: { nome: 'Listas criadas', minimo: 1, maximo: 1000, aceitaSemLimite: true },
   titulosOcultos: { nome: 'Títulos escondidos', minimo: 1, maximo: 1000, aceitaSemLimite: true },
-  traktMinutos: { nome: 'Minutos entre sincronizações do Trakt', minimo: 1, maximo: 1440, aceitaSemLimite: false },
+  traktMinutos: { nome: 'Minutos entre sincronizações do Trakt', publico: 'Sincronizar com o Trakt', minimo: 1, maximo: 1440, aceitaSemLimite: false },
 }
 
 const porId = (id) => PLANOS.find((p) => p.id === id) || PLANOS[0]
@@ -165,6 +169,72 @@ export function limiteDe(plano, chave) {
 export function atingiuLimite(plano, chave, quantidade) {
   const teto = limiteDe(plano, chave)
   return teto !== null && Number(quantidade) >= teto
+}
+
+/* ─── a tela de Planos (/planos) ──────────────────────────────────────────── */
+
+/*
+ * Onde um número MENOR é melhor. É só o Trakt: "a cada 5 minutos" ganha de "a cada 1 hora",
+ * enquanto em listas e títulos escondidos quem manda é o maior (e `null` = sem limite).
+ */
+const MENOR_E_MELHOR = new Set(['traktMinutos'])
+
+/* o limite em português, do jeito que vai na tela */
+export function textoDoLimite(chave, valor) {
+  if (valor === null) return 'Sem limite'
+  if (chave === 'traktMinutos') {
+    if (valor % 60 === 0) return valor === 60 ? 'A cada hora' : `A cada ${valor / 60} horas`
+    return `A cada ${valor} minutos`
+  }
+  if (chave === 'listas') return valor === 1 ? '1 lista' : `${valor} listas`
+  if (chave === 'titulosOcultos') return valor === 1 ? '1 título' : `${valor} títulos`
+  return String(valor)
+}
+
+function melhorDoQue(chave, valor, antes) {
+  if (antes === undefined || valor === antes) return false
+  if (MENOR_E_MELHOR.has(chave)) return Number(valor) < Number(antes)
+  if (valor === null) return true // sem limite ganha de qualquer número
+  if (antes === null) return false
+  return Number(valor) > Number(antes)
+}
+
+/*
+ * A tela de Planos em forma de dados, lida da MATRIZ QUE ESTÁ VALENDO — não de uma lista
+ * escrita à mão na tela. Mover um recurso de plano em Administração → Planos muda a página
+ * de Planos junto, e nenhum plano fica anunciando o que não entrega.
+ *
+ * `novo`/`melhorou` marcam o que o plano acrescenta em relação ao de baixo, que é como as
+ * pessoas leem uma tabela de planos ("tudo do Pro, mais…"). São calculados, não escritos:
+ * a matriz é livre, então um plano caro pode até ter menos — e aí nada fica marcado.
+ */
+export function comparativoDePlanos(m = matriz) {
+  const ordenados = [...PLANOS].sort((a, b) => a.nivel - b.nivel)
+  return ordenados.map((p, i) => {
+    const anterior = ordenados[i - 1] || null
+    return {
+      id: p.id,
+      nome: p.nome,
+      nivel: p.nivel,
+      herdaDe: anterior?.nome || null,
+      recursos: Object.entries(RECURSOS).map(([id, r]) => ({
+        id,
+        nome: r.nome,
+        incluso: m.recursos[id]?.[p.id] === true,
+        novo: m.recursos[id]?.[p.id] === true && Boolean(anterior) && m.recursos[id]?.[anterior.id] !== true,
+      })),
+      limites: Object.entries(CHAVES_DE_LIMITE).map(([chave, regra]) => {
+        const valor = (m.limites[p.id] || {})[chave] ?? null
+        return {
+          chave,
+          nome: regra.publico || regra.nome,
+          valor,
+          texto: textoDoLimite(chave, valor),
+          melhorou: anterior ? melhorDoQue(chave, valor, (m.limites[anterior.id] || {})[chave] ?? null) : false,
+        }
+      }),
+    }
+  })
 }
 
 /*
