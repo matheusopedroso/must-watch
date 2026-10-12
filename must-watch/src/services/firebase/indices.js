@@ -1,16 +1,18 @@
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { gerarIndiceBuscaDubladoresFirebase, gerarIndicePessoasLocaisFirebase, listaDeDubladores } from './pessoas.js'
 import { apagarCopia, modoTesteAtivo } from '@/services/modoTeste'
+import { chaveCurta, lerVozes, montarVozesDasObras, partesNecessarias } from '@/utils/vozes'
 
 /*
  * Admin → "Atualizar índices": lê dubladores/ e pessoas/ UMA vez cada e monta os
  * índices de leitura a partir dos mesmos documentos:
  *   - indices/dubladoresBusca  (Busca e tela de Dubladores)
  *   - indices/pessoasLocais     (pessoas sem TMDB na Busca)
+ *   - indices/vozesDasObras     (Retrospectiva: quem dublou cada obra, utils/vozes.js)
  * O servidor também gera o índice da Busca todo domingo (functions/indices.js); este botão
  * serve para atualizar na hora, depois de uma importação grande.
  * As páginas de estúdio (estudiosObras/{slug}) são mantidas pelo servidor a cada gravação.
- * Devolve { dubladores, buscaBytes, locais, leituras }.
+ * Devolve { dubladores, buscaBytes, locais, vozes, leituras }.
  */
 export async function gerarIndicesDeLeituraFirebase() {
   if (!firebaseConfigurado) return null
@@ -25,7 +27,19 @@ export async function gerarIndicesDeLeituraFirebase() {
   const lista = listaDeDubladores(docsDubladores)
   const busca = await gerarIndiceBuscaDubladoresFirebase(lista)
   const locais = await gerarIndicePessoasLocaisFirebase({ pessoas: pessoasSnap.docs, dubladores: docsDubladores })
-  return { dubladores: busca.total, buscaBytes: busca.bytes, locais, leituras: docsDubladores.length + pessoasSnap.docs.length }
+  const vozes = await gravarVozesDasObras(contexto, docsDubladores)
+  return { dubladores: busca.total, buscaBytes: busca.bytes, locais, vozes, leituras: docsDubladores.length + pessoasSnap.docs.length }
+}
+
+// o mesmo índice que a rotina de domingo grava (functions/vozes.js), na hora
+async function gravarVozesDasObras(contexto, docsDubladores) {
+  const { doc, setDoc } = contexto.firestore
+  const r = montarVozesDasObras(docsDubladores)
+  await Promise.all([
+    setDoc(doc(contexto.db, 'indices', 'vozesDasObras'), r.principal),
+    ...r.extras.map((p, i) => setDoc(doc(contexto.db, 'indices', `vozesDasObras-${i + 1}`), p)),
+  ])
+  return { obras: r.obras, dubladores: r.dubladores, bytes: r.bytes, partes: r.principal.partes }
 }
 
 // um documento de indices/ gravado pelo servidor (1 leitura; null se ainda não existe)
@@ -36,6 +50,20 @@ async function lerIndice(id) {
   const { doc, getDoc } = contexto.firestore
   const snap = await getDoc(doc(contexto.db, 'indices', id))
   return snap.exists() ? snap.data() : null
+}
+
+/*
+ * Retrospectiva: quem dublou as obras pedidas (chaves "filme:603"…). Lê o documento principal
+ * e só as partes que têm essas obras (quase sempre nenhuma além dele) → { ids, obras }, ou
+ * null se o índice ainda não foi gerado. Quem chama guarda só o cruzamento com o histórico.
+ */
+export async function carregarVozesDasObrasFirebase(chaves = []) {
+  const principal = await lerIndice('vozesDasObras')
+  if (!principal) return null
+  const curtas = chaves.map(chaveCurta).filter(Boolean)
+  const partes = partesNecessarias(curtas, Number(principal.partes) || 1).filter((n) => n > 0)
+  const extras = await Promise.all(partes.map((n) => lerIndice(`vozesDasObras-${n}`)))
+  return lerVozes(principal, extras.filter(Boolean))
 }
 
 // tamanho dos documentos que crescem com o cadastro (reconstrução semanal)

@@ -141,7 +141,7 @@ export {
 
 export { gerarIndicePessoasLocaisFirebase } from './firebase/pessoas.js'
 
-export { gerarIndicesDeLeituraFirebase, carregarSaudeFirebase, carregarCoberturaFirebase, carregarDestaquesDublagemFirebase, carregarPlanosFirebase, lerPlanosDoAparelho, salvarPlanosFirebase } from './firebase/indices.js'
+export { gerarIndicesDeLeituraFirebase, carregarVozesDasObrasFirebase, carregarSaudeFirebase, carregarCoberturaFirebase, carregarDestaquesDublagemFirebase, carregarPlanosFirebase, lerPlanosDoAparelho, salvarPlanosFirebase } from './firebase/indices.js'
 
 export { carregarGradePlutoFirebase, carregarCanaisFixosPlutoFirebase, salvarCanalFixoPlutoFirebase, atualizarGradePlutoFirebase } from './firebase/pluto.js'
 export { carregarListaPublicaFirebase, carregarListasSalvasFirebase, definirListaSalvaFirebase, carregarListasPopularesFirebase, esquecerListasSalvas } from './firebase/listasPublicas.js'

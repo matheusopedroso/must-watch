@@ -1,0 +1,91 @@
+<script setup>
+/*
+ * Retrospectiva: o que a pessoa assistiu no mês ou no ano — números, destaques, as séries e
+ * filmes do período e "a voz que mais te acompanhou" (o dublador que mais aparece neles).
+ * Tudo sai do histórico no aparelho; a única leitura é a do índice de vozes, uma vez por dia.
+ * Lógica em composables/useRetrospectiva.js; regras em utils/retrospectiva.js e utils/vozes.js.
+ */
+import { computed } from 'vue'
+import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import EstadoVazio from '@/components/EstadoVazio.vue'
+import FaixaTitulos from '@/components/FaixaTitulos.vue'
+import NumerosDaRetrospectiva from '@/components/retrospectiva/NumerosDaRetrospectiva.vue'
+import VozDaRetrospectiva from '@/components/retrospectiva/VozDaRetrospectiva.vue'
+import DestaquesDaRetrospectiva from '@/components/retrospectiva/DestaquesDaRetrospectiva.vue'
+import { useRetrospectiva } from '@/composables/useRetrospectiva'
+import { useUiStore } from '@/stores/ui'
+import { contar, faixaDeFilmes, faixaDeSeries, vazio } from '@/utils/retrospectiva'
+
+const ui = useUiStore()
+const { id, periodos, periodo, resumo, topo, estadoVozes } = useRetrospectiva()
+
+const ehAno = computed(() => periodo.value.id !== 'mes')
+const series = computed(() => faixaDeSeries(resumo.value.series))
+const filmes = computed(() => faixaDeFilmes(resumo.value.filmes))
+
+/* "12 filmes e 22 séries, com 310 episódios" */
+const frase = computed(() => {
+  const r = resumo.value
+  const partes = [r.filmes.length && contar(r.filmes.length, 'filme', 'filmes'), r.series.length && contar(r.series.length, 'série', 'séries')].filter(Boolean)
+  const episodios = r.episodios ? `, com ${contar(r.episodios, 'episódio', 'episódios')}` : ''
+  return `${partes.join(' e ')}${episodios}.`
+})
+</script>
+
+<template>
+  <CabecalhoTela titulo="Retrospectiva" subtitulo="o que você assistiu e as vozes que estavam junto" />
+
+  <div class="retro d-grid gap-md">
+    <nav class="periodos d-flex gap-sx" aria-label="Período">
+      <button
+        v-for="p in periodos"
+        :key="p.id"
+        class="chip"
+        :class="{ ativo: p.id === periodo.id }"
+        :aria-pressed="p.id === periodo.id"
+        type="button"
+        @click="id = p.id"
+      >{{ p.rotulo }}</button>
+    </nav>
+
+    <EstadoVazio
+      v-if="vazio(resumo)"
+      titulo="Nada assistido neste período"
+      :texto="ehAno
+        ? 'Marque o que você vê como assistido (ou ligue o Trakt em Perfil → Conta) e a sua retrospectiva se monta sozinha.'
+        : 'Ainda não há nada marcado como assistido neste mês. Que tal ver o ano inteiro?'"
+    />
+
+    <template v-else>
+      <header class="abertura d-grid gap-sx">
+        <p class="sobre">{{ periodo.titulo }}</p>
+        <h2>Você assistiu <span class="dourado">{{ contar(resumo.titulos, 'título', 'títulos') }}</span></h2>
+        <p class="frase">{{ frase }}</p>
+      </header>
+
+      <NumerosDaRetrospectiva :resumo="resumo" />
+      <VozDaRetrospectiva :topo="topo" :estado="estadoVozes" />
+      <DestaquesDaRetrospectiva :resumo="resumo" :eh-ano="ehAno" />
+
+      <div>
+        <FaixaTitulos id="retro-series" titulo="As séries que mais ocuparam seu tempo" icone="▶" :itens="series" :minimo="1" @abrir="ui.abrirDetalhes" />
+        <FaixaTitulos id="retro-filmes" titulo="Os filmes do período" icone="✦" :itens="filmes" :minimo="1" @abrir="ui.abrirDetalhes" />
+      </div>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.retro {
+  width: min(1072px, calc(100% - 32px));
+  margin: 0 auto;
+  padding-bottom: 32px;
+}
+.periodos { overflow-x: auto; scrollbar-width: none; }
+.periodos::-webkit-scrollbar { display: none; }
+.abertura { text-align: center; }
+.sobre { margin: 0; color: var(--gold); font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.abertura h2 { margin: 0; font-family: var(--display); font-size: clamp(32px, 6vw, 48px); line-height: 1.05; }
+.dourado { color: var(--gold); }
+.frase { margin: 0; color: var(--muted); font-size: 16px; }
+</style>

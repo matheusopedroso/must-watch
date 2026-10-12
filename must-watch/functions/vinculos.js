@@ -380,8 +380,8 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     ...REGION_OPTIONS, schedule: 'every sunday 04:00', timeZone: 'America/Sao_Paulo', timeoutSeconds: 540, memory: '1GiB',
   }, async () => {
     const { executarRotina } = require('./rotina') // aqui dentro: rotina.js também usa este arquivo
-    const { estudios: r, limpeza, cobertura, busca, saude, leituras } = await executarRotina(db, { gravar: true })
-    logger.info(`rotina semanal (${leituras} leituras): ${r.estudios.length} estúdios, ${r.apagados} sobras de resumo apagadas, ${r.falhas} falhas; índice da Busca com ${busca.busca} dubladores; cobertura: ${cobertura.obras} obras; vínculos soltos removidos: ${limpeza.removidos}`)
+    const { estudios: r, limpeza, cobertura, busca, saude, vozes, leituras } = await executarRotina(db, { gravar: true })
+    logger.info(`rotina semanal (${leituras} leituras): ${r.estudios.length} estúdios, ${r.apagados} sobras de resumo apagadas, ${r.falhas} falhas; índice da Busca com ${busca.busca} dubladores; cobertura: ${cobertura.obras} obras; vínculos soltos removidos: ${limpeza.removidos}; vozes das obras: ${vozes.obras} obras em ${vozes.partes} parte(s)`)
     if (limpeza.pulada) logger.warn(`limpeza pulada: ${limpeza.orfaos} vínculos soltos passam do limite de ${limpeza.limite} (conferir antes de apagar)`)
     const perto = [
       ...r.estudios.filter((e) => e.maiorParte > 0.7 * LIMITE_DOC).map((e) => `estúdio ${e.slug}`),

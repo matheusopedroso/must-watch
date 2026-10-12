@@ -70,6 +70,7 @@ const estatisticas = computed(() => [
   },
 ])
 
+const anoAtual = new Date().getFullYear()
 const estrelas = (n) => '★'.repeat(n) + '☆'.repeat(5 - n)
 
 function remover(item) {
@@ -90,6 +91,9 @@ function remover(item) {
         <div class="rotulo">{{ e.rotulo }}</div>
       </div>
     </div>
+    <RouterLink class="atalho-retro d-flex align-center justify-center gap-sx" :to="{ name: 'retrospectiva' }">
+      ✦ Sua retrospectiva de {{ anoAtual }} <span aria-hidden="true">→</span>
+    </RouterLink>
 
     <div class="filtros">
       <button
@@ -174,6 +178,18 @@ margin: 0 auto 24px;
     grid-template-columns: repeat(4, 1fr);
   }
 }
+.atalho-retro {
+  width: fit-content;
+  margin: -8px auto 24px;
+  color: var(--gold);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.atalho-retro:hover { text-decoration: underline; }
 .estatistica {
   background: rgba(244, 237, 224, 0.03);
   border: 1px solid rgba(244, 237, 224, 0.08);

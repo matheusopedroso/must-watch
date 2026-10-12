@@ -1,7 +1,8 @@
 <script setup>
 /*
  * Admin → Auditoria: gera o índice de busca de dubladores (indices/dubladoresBusca) e o
- * de pessoas sem TMDB (indices/pessoasLocais). Lê as coleções uma vez e grava 2 documentos.
+ * de pessoas sem TMDB (indices/pessoasLocais), e quem dublou cada obra para a Retrospectiva
+ * (indices/vozesDasObras). Lê as coleções uma vez e grava esses documentos.
  * O servidor refaz o índice da Busca todo domingo; o botão é para atualizar na hora.
  */
 import { ref } from 'vue'
@@ -16,6 +17,7 @@ const total = ref(null)
 const bytes = ref(0)       // tamanho do índice da Busca (limite 1 MB por documento)
 const locais = ref(null)   // pessoas sem TMDB no índice da Busca
 const leituras = ref(null) // quanto custou a última atualização
+const vozes = ref(null)    // { obras, dubladores, bytes, partes } do índice da Retrospectiva
 
 async function gerar() {
   if (gerando.value) return
@@ -28,6 +30,7 @@ async function gerar() {
     bytes.value = r.buscaBytes || 0
     locais.value = r.locais
     leituras.value = r.leituras
+    vozes.value = r.vozes
     await dubladores.carregar(true)
     ui.avisar(`Índices atualizados: ${r.dubladores} dubladores e ${r.locais} pessoas locais ✓`)
   } catch (e) {
@@ -50,6 +53,9 @@ async function gerar() {
       {{ total }} dubladores no índice ({{ Math.round(bytes / 1024) }} KB, {{ Math.round((bytes / 1_048_576) * 100) }}% do limite de 1 MB).
     </p>
     <p v-if="locais !== null" class="texto">{{ locais }} pessoas sem TMDB no índice da Busca.</p>
+    <p v-if="vozes" class="texto">
+      Retrospectiva: {{ vozes.obras.toLocaleString('pt-BR') }} obras com quem as dublou ({{ Math.round(vozes.bytes / 1024) }} KB em {{ vozes.partes }} {{ vozes.partes === 1 ? 'documento' : 'documentos' }}).
+    </p>
     <p v-if="leituras !== null" class="texto">Esta atualização usou {{ leituras.toLocaleString('pt-BR') }} leituras (cota grátis: 50 mil/dia).</p>
     <button class="btn-secundario" type="button" :aria-busy="gerando" :disabled="gerando" @click="gerar">
       {{ gerando ? 'Atualizando…' : 'Atualizar índices' }}

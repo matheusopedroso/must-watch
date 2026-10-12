@@ -119,6 +119,14 @@ async function solicitarConteudoAdulto() {
         </LinhaPerfil>
 
         <LinhaPerfil
+          titulo="Sua retrospectiva"
+          descricao="O que você assistiu no mês e no ano, e a voz que mais te acompanhou"
+          :para="{ name: 'retrospectiva' }"
+        >
+          <template #icone><IconeSecao nome="retrospectiva" /></template>
+        </LinhaPerfil>
+
+        <LinhaPerfil
           titulo="Seu plano"
           descricao="O que está liberado para você e o que vem nos outros planos"
           :para="{ name: 'planos' }"
