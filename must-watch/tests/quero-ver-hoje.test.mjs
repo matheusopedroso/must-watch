@@ -6,6 +6,8 @@ import {
   RESPOSTA_PADRAO,
   TETO_DE_DURACAO,
   cabeHoje,
+  comEpisodio,
+  episodioParaHoje,
   escolherConferindo,
   escolherHoje,
   filtroDeStreaming,
@@ -365,4 +367,53 @@ test('escolherConferindo: erro ao conferir não derruba a resposta', async () =>
   const conferir = async () => { throw new Error('sem rede') }
   const achadas = await escolherConferindo(salvos, pouco, {}, { max: 3 }, { conferir })
   assert.equal(achadas.length, 3)
+})
+
+/* ─── série em andamento ("Pouco tempo") ───────────────────────────────────── */
+
+const HOJE = new Date(2026, 9, 12, 20)
+const resolvida = (id, extra = {}) => ({
+  serie: { id, name: `Série ${id}`, poster_path: '/s.jpg', ano: '2024', generoIds: [DRAMA] },
+  temporada: 2,
+  episodio: { numero: 5, nome: 'O retorno', duracao: 48, data: '2026-01-10' },
+  ...extra,
+})
+
+test('"Pouco tempo": o próximo episódio da série mais recente vem como resposta', () => {
+  const ep = episodioParaHoje([resolvida(1), resolvida(2)], pouco, {}, HOJE)
+  assert.equal(ep.midia.chave, 'serie:1')
+  assert.deepEqual(ep.midia.proximo, { temporada: 2, episodio: 5, nome: 'O retorno', duracao: 48 })
+  assert.equal(ep.motivo, 'Continue de onde parou: O retorno')
+})
+
+test('com mais tempo, não entra: a pergunta era sobre pouco tempo', () => {
+  assert.equal(episodioParaHoje([resolvida(1)], resposta, {}, HOJE), null) // "Uma sessão"
+})
+
+test('pula o que não serve e fica com a próxima série', () => {
+  const naoLancou = resolvida(1, { episodio: { numero: 6, nome: 'x', duracao: 50, data: '2026-10-20' } })
+  const semData = resolvida(2, { episodio: { numero: 1, nome: 'x', duracao: 50, data: null } })
+  const longa = resolvida(3, { episodio: { numero: 1, nome: 'x', duracao: 130, data: '2026-01-01' } })
+  const oferecida = resolvida(4)
+  const ep = episodioParaHoje([naoLancou, semData, longa, oferecida, resolvida(5)], pouco, { jaOferecidos: new Set(['serie:4']) }, HOJE)
+  assert.equal(ep.midia.chave, 'serie:5')
+})
+
+test('respeita a pegada e a família, e "Não me mostre"', () => {
+  const terror = resolvida(1, { serie: { id: 1, name: 'Assombrada', poster_path: '/s.jpg', generoIds: [TERROR] } })
+  assert.equal(episodioParaHoje([terror], { ...pouco, pegada: 'leve' }, {}, HOJE), null)
+  assert.equal(episodioParaHoje([terror], { ...pouco, companhia: 'familia' }, {}, HOJE), null)
+  assert.equal(episodioParaHoje([resolvida(2)], pouco, { ehOculto: () => true }, HOJE), null)
+})
+
+test('episódio sem nome de verdade: motivo sem o "Episódio 5"', () => {
+  const ep = episodioParaHoje([resolvida(1, { episodio: { numero: 5, nome: 'Episódio 5', duracao: 40, data: '2026-01-01' } })], pouco, {}, HOJE)
+  assert.equal(ep.motivo, 'Continue de onde parou')
+})
+
+test('o episódio vai na frente e a mesma série não se repete nas outras vagas', () => {
+  const ep = episodioParaHoje([resolvida(1)], pouco, {}, HOJE)
+  const outras = [{ midia: midia('serie:1') }, { midia: midia('a') }, { midia: midia('b') }, { midia: midia('c') }]
+  assert.deepEqual(comEpisodio(outras, ep, 3).map((i) => i.midia.chave), ['serie:1', 'a', 'b'])
+  assert.deepEqual(comEpisodio(outras.slice(1), null, 3).map((i) => i.midia.chave), ['a', 'b', 'c'])
 })

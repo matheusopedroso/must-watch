@@ -26,6 +26,7 @@ export async function resumoSerie(id) {
     proximoEpisodio: episodioResumo(d.next_episode_to_air),
     ultimoEpisodio: episodioResumo(d.last_episode_to_air), // faixa "Suas estreias"
     estreia: d.first_air_date || null, // série ainda não lançada (acompanhada)
+    generoIds: (d.genres || []).map((g) => g.id), // mesma resposta: "O que eu quero ver hoje?" filtra pela pegada
     seasons: (d.seasons || []).map((s) => ({
       season_number: Number(s.season_number),
       episode_count: Number(s.episode_count || 0),

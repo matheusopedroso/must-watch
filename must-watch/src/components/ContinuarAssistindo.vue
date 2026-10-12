@@ -9,7 +9,9 @@ import { useProgressoStore } from '@/stores/progresso'
 import { useTraktStore } from '@/stores/trakt'
 import ModalAcoes from './ModalAcoes.vue'
 import CabecalhoSecao from './CabecalhoSecao.vue'
-import { episodiosDaTemporada, imagem, resumoSerie, temChave, tmdb } from '@/services/tmdb'
+import { imagem, resumoSerie, temChave, tmdb } from '@/services/tmdb'
+import { proximoEpisodio } from '@/services/proximoEpisodio'
+import { agruparEpisodios as agruparEpisodiosVistos } from '@/utils/proximoEpisodio'
 import { useTrilho } from '@/composables/useTrilho'
 import { carimboDeItem, dataDoGrupo, maisRecentes } from '@/utils/filaContinuar'
 
@@ -39,57 +41,8 @@ const carregando = ref(temHistorico.value)
 // Maior data entre Trakt (`ultimaAssistidaEm`) e app (`quando`) — ver utils/filaContinuar.js
 const carimboItem = carimboDeItem
 
-function agruparEpisodios() {
-  const grupos = new Map()
-
-  for (const [chave, valor] of Object.entries(historico.episodiosVistos || {})) {
-    const match = /^serie:(\d+):s(\d+)e(\d+)$/.exec(chave)
-    if (!match) continue
-
-    const serieChave = `serie:${match[1]}`
-    const registro = grupos.get(serieChave) || {
-      serieChave,
-      id: Number(match[1]),
-      episodios: [],
-    }
-
-    registro.episodios.push({
-      temporada: Number(match[2]),
-      episodio: Number(match[3]),
-      quando: typeof valor === 'number' ? valor : Number(valor?.quando || 0),
-    })
-    grupos.set(serieChave, registro)
-  }
-
-  return grupos
-}
-
-function maiorProgresso(episodios) {
-  return episodios.reduce((maior, atual) => {
-    if (!maior) return atual
-    if (atual.temporada > maior.temporada) return atual
-    if (atual.temporada === maior.temporada && atual.episodio > maior.episodio) return atual
-    return maior
-  }, null)
-}
-
-function proximoCandidato(serie, ultimo) {
-  const temporadas = (serie.seasons || [])
-    .filter((s) => Number(s.season_number) > 0 && Number(s.episode_count) > 0)
-    .sort((a, b) => a.season_number - b.season_number)
-
-  const temporadaAtual = temporadas.find((s) => s.season_number === ultimo.temporada)
-  if (temporadaAtual && ultimo.episodio < temporadaAtual.episode_count) {
-    return { temporada: ultimo.temporada, episodio: ultimo.episodio + 1 }
-  }
-
-  const proximaTemporada = temporadas.find((s) => s.season_number > ultimo.temporada)
-  if (proximaTemporada) {
-    return { temporada: proximaTemporada.season_number, episodio: 1 }
-  }
-
-  return null
-}
+/* agrupar, o mais avançado e o próximo: utils/proximoEpisodio.js (o mesmo do "O que eu quero ver hoje?") */
+const agruparEpisodios = () => agruparEpisodiosVistos(historico.episodiosVistos)
 
 function formatarDuracao(minutos) {
   const minutosNumero = Number(minutos || 0)
@@ -101,18 +54,10 @@ function formatarDuracao(minutos) {
 }
 
 async function resolverSerie(grupo) {
-  const serie = await resumoSerie(grupo.id)
-  if (!serie) return null
-
-  const ultimo = maiorProgresso(grupo.episodios)
-  if (!ultimo) return null
-
-  const candidato = proximoCandidato(serie, ultimo)
-  if (!candidato) return null
-
-  const episodios = await episodiosDaTemporada(grupo.id, candidato.temporada)
-  const episodio = episodios.find((e) => e.numero === candidato.episodio)
-  if (!episodio) return null
+  const proximo = await proximoEpisodio(grupo)
+  if (!proximo) return null
+  const { serie, episodio } = proximo
+  const candidato = { temporada: proximo.temporada, episodio: episodio.numero }
 
   // Momento do último episódio ASSISTIDO (e não do episódio mais avançado),
   // comparado com a data da série no histórico (Trakt ou app)

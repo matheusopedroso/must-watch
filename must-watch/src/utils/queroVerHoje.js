@@ -24,6 +24,7 @@
 
 import { diaLocal } from '@/utils/limiteSorteio'
 import { MONETIZACAO_STREAMING, nosMeusStreamings } from '@/utils/provedores'
+import { jaLancou } from '@/utils/proximoEpisodio'
 
 /* ─── as perguntas ────────────────────────────────────────────────────────── */
 
@@ -372,4 +373,66 @@ export async function escolherConferindo(candidatos, resposta, contexto, opcoes 
     faltam.forEach((m, i) => extras.set(m.chave, vindos[i] || {}))
   }
   return escolherHoje(candidatos, resposta, ctx, opcoes)
+}
+
+/* ─── série em andamento: o próximo episódio ───────────────────────────────── */
+
+/*
+ * Para "Pouco tempo", a melhor resposta muitas vezes não é um título novo: é o próximo
+ * episódio da série que a pessoa está vendo. Ela já escolheu essa série, o episódio cabe no
+ * tempo e não há decisão nenhuma a tomar — é a resposta mais certeira que o app pode dar.
+ */
+export const TEMPOS_COM_EPISODIO = ['pouco']
+
+/* a série resolvida (services/proximoEpisodio.js) no formato de mídia do app, com o episódio junto */
+export function midiaDoEpisodio({ serie, temporada, episodio } = {}) {
+  if (!serie?.id || !episodio) return null
+  return {
+    chave: `serie:${serie.id}`,
+    id: serie.id,
+    tipo: 'serie',
+    titulo: serie.name,
+    poster: serie.poster_path || null,
+    ano: serie.ano || null,
+    generoIds: serie.generoIds || [],
+    proximo: { temporada, episodio: episodio.numero, nome: episodio.nome || '', duracao: episodio.duracao ?? null },
+  }
+}
+
+/* "Episódio 5" é o nome que o TMDB põe quando não tem nome: não diz nada a ninguém */
+const nomeDeVerdade = (nome) => Boolean(nome) && !/^Episódio \d+$/i.test(nome)
+
+/*
+ * A série em andamento que cabe hoje, ou null. `emAndamento` vem da mais recente para a mais
+ * antiga (a mesma ordem do "Continuar assistindo"); a primeira que passar é a resposta.
+ *
+ * Entra só quem: foi pedido com pouco tempo, não foi oferecido nesta conversa, não está em
+ * "Não me mostre", tem episódio JÁ lançado, cabe no tempo e respeita a pegada e a família —
+ * as mesmas regras de `cabeHoje`, menos "já visto", que aqui não faz sentido (a série está no
+ * histórico justamente porque ela está assistindo).
+ */
+export function episodioParaHoje(emAndamento, resposta, contexto = {}, hoje = new Date()) {
+  if (!TEMPOS_COM_EPISODIO.includes(resposta?.tempo)) return null
+  const teto = TETO_DE_DURACAO[resposta?.tempo]
+  for (const resolvido of emAndamento || []) {
+    const midia = midiaDoEpisodio(resolvido || {})
+    if (!midia?.poster || !String(midia.titulo || '').trim()) continue
+    if (contexto.jaOferecidos?.has?.(midia.chave) || contexto.ehOculto?.(midia)) continue
+    if (!jaLancou(resolvido.episodio.data, hoje)) continue
+    if (teto && Number(midia.proximo.duracao) > teto) continue
+    const generos = new Set(midia.generoIds)
+    if (PEGADAS[resposta?.pegada]?.evitam.some((id) => generos.has(id))) continue
+    if (resposta?.companhia === 'familia' && FORA_DA_FAMILIA.some((id) => generos.has(id))) continue
+
+    const { nome } = midia.proximo
+    const motivo = nomeDeVerdade(nome) ? `Continue de onde parou: ${nome}` : 'Continue de onde parou'
+    return { midia, pontos: Infinity, motivo, motivos: [motivo] }
+  }
+  return null
+}
+
+/* o episódio vai na frente; o resto completa as vagas, sem repetir a mesma série */
+export function comEpisodio(achadas, episodio, max = 3) {
+  if (!episodio) return (achadas || []).slice(0, max)
+  return [episodio, ...(achadas || []).filter((i) => i.midia.chave !== episodio.midia.chave)].slice(0, max)
 }

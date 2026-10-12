@@ -18,8 +18,12 @@
  *
  * "Só nos meus streamings" (o chip da Início) vale aqui também: o discover já pede filtrado,
  * e o que a pessoa salvou só entra se estiver num dos streamings dela.
+ *
+ * "Pouco tempo": o próximo episódio da série em andamento vem em 1º (até 3 séries resolvidas,
+ * as mais recentes — as mesmas consultas do "Continuar assistindo", que já estão em cache).
  */
 import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import ModalBase from './ModalBase.vue'
 import { descobrir, duracaoEOnde, imagem, ondeAssistir } from '@/services/tmdb'
 import { useListasStore } from '@/stores/listas'
@@ -27,6 +31,12 @@ import { useHistoricoStore } from '@/stores/historico'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
+import { useAcompanhamentoStore } from '@/stores/acompanhamento'
+import { useContinuarStore } from '@/stores/continuar'
+import { useProgressoStore } from '@/stores/progresso'
+import { proximoEpisodio } from '@/services/proximoEpisodio'
+import { agruparEpisodios } from '@/utils/proximoEpisodio'
+import { dataDoGrupo, maisRecentes } from '@/utils/filaContinuar'
 import { estaOculto } from '@/utils/naoMostrar'
 import { paisAtual } from '@/utils/regiao'
 import { analisarProvedor, resumoOndeAssistir } from '@/utils/provedores'
@@ -35,6 +45,9 @@ import { buscarPorFrase } from '@/services/jargao'
 import {
   PERGUNTAS,
   RESPOSTA_PADRAO,
+  TEMPOS_COM_EPISODIO,
+  comEpisodio,
+  episodioParaHoje,
   escolherConferindo,
   filtroDeStreaming,
   generosFavoritos,
@@ -55,6 +68,10 @@ const historico = useHistoricoStore()
 const avaliacoes = useAvaliacoesStore()
 const config = useConfigStore()
 const ui = useUiStore()
+const acompanhamento = useAcompanhamentoStore()
+const continuarStore = useContinuarStore()
+const progresso = useProgressoStore()
+const router = useRouter()
 
 const resposta = ref({ ...RESPOSTA_PADRAO })
 const escolhas = ref([])
@@ -145,6 +162,23 @@ function montarContexto(acervo) {
 /* ── a busca ──────────────────────────────────────────────────────────────── */
 
 /*
+ * As séries em andamento, da mais recente para a mais antiga, com o próximo episódio. Mesma
+ * ordem e mesmas exclusões do "Continuar assistindo" (pausada ou tirada de lá não volta por
+ * aqui) e as mesmas consultas, que a Início já deixou em cache. Só as SERIES_EM_ANDAMENTO
+ * mais recentes: quem acompanha 80 séries não paga 160 consultas para uma resposta.
+ */
+const SERIES_EM_ANDAMENTO = 3
+async function seriesEmAndamento() {
+  const registroDe = (chave) => (historico.itens || []).find((i) => i?.chave === chave)
+  const dataDe = (g) => dataDoGrupo(g, registroDe(g.serieChave), (progresso.itens || {})[g.serieChave])
+  const grupos = [...agruparEpisodios(historico.episodiosVistos).values()]
+    .filter((g) => !acompanhamento.estaPausada(g.serieChave) && !continuarStore.estaOculto(g.serieChave, dataDe(g)))
+  const recentes = maisRecentes(grupos, dataDe, SERIES_EM_ANDAMENTO)
+  const resolvidas = await Promise.all(recentes.map((g) => proximoEpisodio(g).catch(() => null)))
+  return resolvidas.filter(Boolean)
+}
+
+/*
  * Candidatos do TMDB, já filtrados pela resposta e por "Meus streamings". Marca em
  * `contexto.doTmdb` o que veio de lá, para não ser conferido de novo.
  */
@@ -230,6 +264,19 @@ async function decidir() {
        */
       motivoPadrao: porFrase.value ? '' : undefined,
     }
+    /*
+     * "Pouco tempo": a série em andamento vem primeiro e ocupa uma vaga. Entra em
+     * `jaOferecidos` já aqui, para a mesma série não sair de novo do Quero ver nas outras vagas.
+     */
+    const emAndamento = !porFrase.value && TEMPOS_COM_EPISODIO.includes(peneira.tempo) ? await seriesEmAndamento() : []
+    const reservarEpisodio = (ctx) => {
+      const achado = episodioParaHoje(emAndamento, peneira, ctx)
+      if (achado) jaOferecidos.value.add(achado.midia.chave)
+      opcoes.max = MAX_ESCOLHAS - (achado ? 1 : 0)
+      return achado
+    }
+    let episodio = reservarEpisodio(contexto)
+
     const conferindo = { conferir: (m) => duracaoEOnde(m.tipo, m.id) }
     let achadas = await escolherConferindo(candidatos, peneira, contexto, opcoes, conferindo)
 
@@ -237,7 +284,7 @@ async function decidir() {
      * O que ela salvou não encheu as três vagas depois de conferido (longo demais, fora dos
      * streamings dela)? Aí sim pede ao TMDB — o que antes só acontecia com acervo pequeno.
      */
-    if (!porFrase.value && achadas.length < MAX_ESCOLHAS && !contexto.pediuTmdb) {
+    if (!porFrase.value && achadas.length < opcoes.max && !contexto.pediuTmdb) {
       candidatos = [...candidatos, ...await doTmdb(contexto, pagina)]
       achadas = await escolherConferindo(candidatos, peneira, contexto, opcoes, conferindo)
     }
@@ -246,11 +293,14 @@ async function decidir() {
      * Acabaram os títulos novos? Então o "Trocar" recomeça a rodada em vez de não responder
      * nada — melhor repetir um bom título do que deixar a pessoa na mão.
      */
-    if (!achadas.length && jaOferecidos.value.size) {
+    if (!achadas.length && !episodio && jaOferecidos.value.size) {
       jaOferecidos.value = new Set()
-      achadas = await escolherConferindo(candidatos, peneira, { ...contexto, jaOferecidos: jaOferecidos.value }, opcoes, conferindo)
+      const recomeco = { ...contexto, jaOferecidos: jaOferecidos.value }
+      episodio = reservarEpisodio(recomeco) // a série em andamento também volta a valer
+      achadas = await escolherConferindo(candidatos, peneira, recomeco, opcoes, conferindo)
     }
 
+    achadas = comEpisodio(achadas, episodio, MAX_ESCOLHAS)
     for (const item of achadas) jaOferecidos.value.add(item.midia.chave)
     escolhas.value = achadas
     vazio.value = achadas.length === 0
@@ -279,10 +329,17 @@ function recomecar() {
 function abrir(midia) {
   if (!midia?.id) return
   emit('fechar')
+  // série em andamento: direto no episódio, como o card do "Continuar assistindo"
+  if (midia.proximo) {
+    router.push({ name: 'episodio', params: { serieId: midia.id, temporada: midia.proximo.temporada, episodio: midia.proximo.episodio } })
+    return
+  }
   ui.abrirDetalhes(midia)
 }
 
-const legenda = (midia) => [midia.ano, midia.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ')
+const legenda = (midia) => (midia.proximo
+  ? ['Série', `T${midia.proximo.temporada} · E${midia.proximo.episodio}`, midia.proximo.duracao ? `${midia.proximo.duracao} min` : null]
+  : [midia.ano, midia.tipo === 'serie' ? 'Série' : 'Filme']).filter(Boolean).join(' · ')
 </script>
 
 <template>
