@@ -49,7 +49,7 @@ onMounted(async () => {
     const escolhidos = []
     for (let i = 0; i < candidatos.length && escolhidos.length < MAXIMO; i += MAXIMO) {
       const onda = candidatos.slice(i, i + MAXIMO)
-      // eslint-disable-next-line no-await-in-loop -- de propósito: a 2ª onda só existe se faltar
+      // em ondas, de propósito: a 2ª onda só é pedida se a 1ª não encher as vagas
       const provedores = await Promise.all(onda.map((m) => ondeAssistir(m.tipo, m.id)))
       onda.forEach((m, j) => {
         const livres = [...(provedores[j]?.gratis || []), ...(provedores[j]?.anuncios || [])]
