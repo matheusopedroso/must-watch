@@ -1,4 +1,17 @@
 /*
+ * O que conta como "dá para ver no streaming" no TMDB: assinatura, grátis e com anúncios.
+ * Sem isso, um filtro de "Meus streamings" deixaria entrar o que só dá para alugar ou comprar.
+ */
+export const MONETIZACAO_STREAMING = 'flatrate|free|ads'
+
+/* o título está em algum dos streamings da pessoa (assinatura, grátis ou com anúncios)? */
+export function nosMeusStreamings(provedores, meus) {
+  if (!provedores || !meus?.size) return false
+  return [...(provedores.assinatura || []), ...(provedores.gratis || []), ...(provedores.anuncios || [])]
+    .some((x) => meus.has(x.id))
+}
+
+/*
   Alguns provedores do TMDB são um "canal extra" contratado dentro de outro serviço
   (ex.: Paramount+ Amazon Channel). Separa o nome do serviço do aviso de canal extra.
 */

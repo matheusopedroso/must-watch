@@ -12,26 +12,35 @@
  * ─── O que isto custa ─────────────────────────────────────────────────────────
  * Firestore: ZERO. Quero ver, listas, histórico e avaliações já estão em memória.
  * TMDB: uma chamada de `discover` por busca — e só quando o que a pessoa já separou não enche
- * as três vagas. Quem tem um Quero ver cheio quase nunca chega a pedir nada ao TMDB.
+ * as três vagas. Os finalistas que vêm do Quero ver e das listas são conferidos (duração e
+ * onde assistir, uma consulta por título, em cache): no máximo 6 por rodada, e o "Trocar" não
+ * confere de novo quem já foi conferido. Os logos das três escolhas: até 3 consultas, em cache.
+ *
+ * "Só nos meus streamings" (o chip da Início) vale aqui também: o discover já pede filtrado,
+ * e o que a pessoa salvou só entra se estiver num dos streamings dela.
  */
 import { computed, ref, watch } from 'vue'
 import ModalBase from './ModalBase.vue'
-import { descobrir, imagem } from '@/services/tmdb'
+import { descobrir, duracaoEOnde, imagem, ondeAssistir } from '@/services/tmdb'
 import { useListasStore } from '@/stores/listas'
 import { useHistoricoStore } from '@/stores/historico'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import { estaOculto } from '@/utils/naoMostrar'
+import { paisAtual } from '@/utils/regiao'
+import { analisarProvedor, resumoOndeAssistir } from '@/utils/provedores'
 import { entendeu, interpretar } from '@/utils/jargao'
 import { buscarPorFrase } from '@/services/jargao'
 import {
   PERGUNTAS,
   RESPOSTA_PADRAO,
-  escolherHoje,
+  escolherConferindo,
+  filtroDeStreaming,
   generosFavoritos,
   parametrosDaResposta,
   respostaCompleta,
+  sementeDoDia,
 } from '@/utils/queroVerHoje'
 
 const MAX_ESCOLHAS = 3
@@ -69,9 +78,14 @@ const fraseServe = computed(() => entendeu(leitura.value))
 const podeBuscar = computed(() => (porFrase.value ? fraseServe.value : respostaCompleta(resposta.value)))
 /* com resultado na tela, as perguntas recolhem: o que importa passa a ser o que eu achei */
 const mostrandoResultado = computed(() => escolhas.value.length > 0 || vazio.value)
-const resumoDaBusca = computed(() => (porFrase.value
-  ? leitura.value.entendido.map((e) => e.rotulo)
-  : PERGUNTAS.map((p) => p.opcoes.find((o) => o.id === resposta.value[p.id])?.rotulo).filter(Boolean)))
+/* "Só nos meus streamings" ligado (o chip da Início): o mesmo Set que o banner e o carrossel usam */
+const meus = computed(() => new Set(config.filtros.streamingAtivo ? config.filtros.streamingSelecionados || [] : []))
+const resumoDaBusca = computed(() => [
+  ...(porFrase.value
+    ? leitura.value.entendido.map((e) => e.rotulo)
+    : PERGUNTAS.map((p) => p.opcoes.find((o) => o.id === resposta.value[p.id])?.rotulo).filter(Boolean)),
+  ...(meus.value.size ? ['Nos seus streamings'] : []),
+])
 
 function reiniciar() {
   // pergunta ou frase nova é conversa nova: o que foi recusado antes volta a valer
@@ -113,8 +127,13 @@ function acervoProprio() {
   return { mapa, emListas }
 }
 
+/* o que já foi conferido no TMDB (chave → { duracao, provedores }): vale enquanto o app estiver aberto */
+const extras = new Map()
+
 function montarContexto(acervo) {
   return {
+    meusStreamings: meus.value,
+    extras,
     queroVer: new Set((listas.queroVer || []).map((i) => i.chave).filter(Boolean)),
     emListas: acervo.emListas,
     vistos: new Set((historico.itens || []).map((i) => i.chave).filter(Boolean)),
@@ -124,6 +143,41 @@ function montarContexto(acervo) {
 }
 
 /* ── a busca ──────────────────────────────────────────────────────────────── */
+
+/*
+ * Candidatos do TMDB, já filtrados pela resposta e por "Meus streamings". Marca em
+ * `contexto.doTmdb` o que veio de lá, para não ser conferido de novo.
+ */
+async function doTmdb(contexto, pagina) {
+  // "pouco tempo" cabe tanto num episódio quanto num filme curto: alterna a cada Trocar
+  const tipo = resposta.value.tempo === 'pouco' && rodada.value % 2 === 0 ? 'serie' : 'filme'
+  contexto.pediuTmdb = true
+  try {
+    const params = parametrosDaResposta(resposta.value, tipo, { streamings: [...meus.value], pais: paisAtual() })
+    const { midias } = await descobrir(tipo, { ...params, page: pagina })
+    for (const m of midias) contexto.doTmdb.add(m.chave)
+    return midias
+  } catch {
+    return [] // sem o TMDB ainda dá para responder com o que é dela
+  }
+}
+
+/*
+ * Onde assistir das três escolhas, com os streamings da pessoa na frente. Quem foi conferido
+ * já tem; os outros pedem `ondeAssistir` (em cache). Não segura o resultado: os logos chegam
+ * depois dos títulos.
+ */
+const onde = ref({}) // chave -> provedores | null
+async function buscarOnde(achadas) {
+  const faltam = achadas.map((i) => i.midia).filter((m) => !(m.chave in onde.value))
+  const conferidos = {}
+  for (const m of faltam) if (extras.get(m.chave) && 'provedores' in extras.get(m.chave)) conferidos[m.chave] = extras.get(m.chave).provedores
+  const pedir = faltam.filter((m) => !(m.chave in conferidos))
+  const vindos = await Promise.all(pedir.map((m) => ondeAssistir(m.tipo, m.id).catch(() => null)))
+  onde.value = { ...onde.value, ...conferidos, ...Object.fromEntries(pedir.map((m, i) => [m.chave, vindos[i]])) }
+}
+const ondeDe = (m) => resumoOndeAssistir(onde.value[m.chave], meus.value, { maxStreaming: 3, maxLoja: 1 })
+const nomeProvedor = (p) => analisarProvedor(p.nome).nome
 
 async function decidir() {
   if (!podeBuscar.value || buscando.value) return
@@ -136,6 +190,7 @@ async function decidir() {
     const pagina = 1 + (rodada.value - 1) % 3 // "Trocar" também vira a página, não só a semente
 
     let candidatos = []
+    contexto.doTmdb = new Set() // já filtrados pelo TMDB: não precisam ser conferidos
     /*
      * A peneira que o motor aplica depois. Numa busca por frase ela é neutra: quem escreveu
      * "terror violento" não quer o filtro de "pegada" tirando terror das escolhas.
@@ -150,8 +205,9 @@ async function decidir() {
        */
       peneira = { tempo: 'aberto', companhia: 'sozinho', pegada: 'qualquer' }
       const { tipo, params } = await buscarPorFrase(frase.value)
-      const { midias } = await descobrir(tipo, { ...params, page: pagina })
+      const { midias } = await descobrir(tipo, { ...params, ...filtroDeStreaming([...meus.value], paisAtual()), page: pagina })
       candidatos = midias
+      for (const m of midias) contexto.doTmdb.add(m.chave)
     } else {
       // primeiro o que é dela: o Quero ver e as listas, sem o histórico (que já foi visto)
       const proprios = [...acervo.mapa.values()].filter((m) => !contexto.vistos.has(m.chave))
@@ -161,21 +217,12 @@ async function decidir() {
        * Só pede ao TMDB quando o acervo próprio não dá base para escolher. Não é economia de
        * dinheiro (o TMDB é de graça), é de tempo: a resposta sai na hora quando não precisa ir.
        */
-      if (proprios.length < CANDIDATOS_SUFICIENTES) {
-        // "pouco tempo" cabe tanto num episódio quanto num filme curto: alterna a cada Trocar
-        const tipo = resposta.value.tempo === 'pouco' && rodada.value % 2 === 0 ? 'serie' : 'filme'
-        try {
-          const { midias } = await descobrir(tipo, { ...parametrosDaResposta(resposta.value, tipo), page: pagina })
-          candidatos = [...proprios, ...midias]
-        } catch {
-          // sem o TMDB ainda dá para responder com o que é dela
-        }
-      }
+      if (proprios.length < CANDIDATOS_SUFICIENTES) candidatos = [...proprios, ...await doTmdb(contexto, pagina)]
     }
 
     const opcoes = {
       max: MAX_ESCOLHAS,
-      semente: `${rodada.value}`,
+      semente: sementeDoDia(rodada.value),
       /*
        * Na busca por frase, título sem nada de pessoal fica SEM motivo: a linha-resumo acima
        * já diz por que os três estão ali, e repetir isso em cada cartão é só ruído. Quando há
@@ -183,7 +230,17 @@ async function decidir() {
        */
       motivoPadrao: porFrase.value ? '' : undefined,
     }
-    let achadas = escolherHoje(candidatos, peneira, contexto, opcoes)
+    const conferindo = { conferir: (m) => duracaoEOnde(m.tipo, m.id) }
+    let achadas = await escolherConferindo(candidatos, peneira, contexto, opcoes, conferindo)
+
+    /*
+     * O que ela salvou não encheu as três vagas depois de conferido (longo demais, fora dos
+     * streamings dela)? Aí sim pede ao TMDB — o que antes só acontecia com acervo pequeno.
+     */
+    if (!porFrase.value && achadas.length < MAX_ESCOLHAS && !contexto.pediuTmdb) {
+      candidatos = [...candidatos, ...await doTmdb(contexto, pagina)]
+      achadas = await escolherConferindo(candidatos, peneira, contexto, opcoes, conferindo)
+    }
 
     /*
      * Acabaram os títulos novos? Então o "Trocar" recomeça a rodada em vez de não responder
@@ -191,12 +248,13 @@ async function decidir() {
      */
     if (!achadas.length && jaOferecidos.value.size) {
       jaOferecidos.value = new Set()
-      achadas = escolherHoje(candidatos, peneira, { ...contexto, jaOferecidos: jaOferecidos.value }, opcoes)
+      achadas = await escolherConferindo(candidatos, peneira, { ...contexto, jaOferecidos: jaOferecidos.value }, opcoes, conferindo)
     }
 
     for (const item of achadas) jaOferecidos.value.add(item.midia.chave)
     escolhas.value = achadas
     vazio.value = achadas.length === 0
+    buscarOnde(achadas)
   } catch {
     ui.avisar('Não foi possível escolher agora')
   } finally {
@@ -312,7 +370,20 @@ const legenda = (midia) => [midia.ano, midia.tipo === 'serie' ? 'Série' : 'Film
           </span>
           <span class="escolha-corpo">
             <b class="escolha-titulo">{{ item.midia.titulo }}</b>
-            <small class="escolha-meta">{{ legenda(item.midia) }}</small>
+            <span class="escolha-linha d-flex align-center gap-sx">
+              <small class="escolha-meta">{{ legenda(item.midia) }}</small>
+              <span v-if="ondeDe(item.midia).lista.length" class="escolha-onde d-flex align-center gap-sx">
+                <img
+                  v-for="p in ondeDe(item.midia).lista"
+                  :key="p.id"
+                  class="escolha-logo radius-sx"
+                  :src="imagem(p.logo, 'p')"
+                  :alt="nomeProvedor(p)"
+                  :title="nomeProvedor(p)"
+                  loading="lazy"
+                />
+              </span>
+            </span>
             <small v-if="item.motivo" class="escolha-motivo">{{ item.motivo }}</small>
           </span>
           <svg class="escolha-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
@@ -321,8 +392,14 @@ const legenda = (midia) => [midia.ano, midia.tipo === 'serie' ? 'Série' : 'Film
     </ol>
 
     <p v-else-if="vazio" class="nada p-default radius-md">
-      Não achei nada novo com essas respostas — você já viu o que combinava. Mude a pegada ou o
-      tempo e eu tento de novo.
+      <template v-if="meus.size">
+        Não achei nada nos seus streamings com essas respostas. Mude a pegada ou o tempo, ou
+        desligue "Só nos meus streamings" na Início, e eu tento de novo.
+      </template>
+      <template v-else>
+        Não achei nada novo com essas respostas — você já viu o que combinava. Mude a pegada ou o
+        tempo e eu tento de novo.
+      </template>
     </p>
 
     <div class="rodape d-flex align-center justify-between gap-default">
@@ -403,6 +480,8 @@ const legenda = (midia) => [midia.ano, midia.tipo === 'serie' ? 'Série' : 'Film
 .escolha-titulo { color: var(--cream); font-family: var(--display); font-size: 15px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .escolha-meta { color: var(--muted); font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .escolha-motivo { color: var(--gold); font-size: 11.5px; line-height: 1.4; }
+.escolha-linha { min-width: 0; }
+.escolha-logo { width: 16px; height: 16px; object-fit: cover; }
 .escolha-seta { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .nada { margin: 16px 0 0; border: 1px dashed rgba(244, 237, 224, 0.12); color: var(--muted); font-size: 12.5px; line-height: 1.6; text-align: center; }

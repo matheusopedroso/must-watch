@@ -13,6 +13,7 @@ import { agendaAplicada } from '@/utils/agenda'
 import { guardarSorteio, lerSorteio } from '@/utils/sorteioDoDia'
 import { parametrosDoMomento } from '@/utils/inicio'
 import { semOcultos } from '@/utils/naoMostrar'
+import { MONETIZACAO_STREAMING } from '@/utils/provedores'
 
 const NOTA_MINIMA = 6.2
 const VOTOS_MINIMOS = 250
@@ -264,7 +265,7 @@ export const useSessaoStore = defineStore('sessao', () => {
         with_watch_providers: f.streamingSelecionados.join('|'),
         watch_region: 'BR',
         // só assinatura e grátis — sem isso entram títulos que só dá para alugar
-        with_watch_monetization_types: 'flatrate|free|ads',
+        with_watch_monetization_types: MONETIZACAO_STREAMING,
       })
     }
     return p

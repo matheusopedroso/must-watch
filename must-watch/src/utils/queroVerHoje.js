@@ -22,6 +22,9 @@
  * Testes em tests/quero-ver-hoje.test.mjs.
  */
 
+import { diaLocal } from '@/utils/limiteSorteio'
+import { MONETIZACAO_STREAMING, nosMeusStreamings } from '@/utils/provedores'
+
 /* ─── as perguntas ────────────────────────────────────────────────────────── */
 
 export const PERGUNTAS = [
@@ -96,9 +99,9 @@ const FAMILIA = { filme: 'G|PG', serie: 'TV-Y|TV-Y7|TV-G|TV-PG' }
  * Pedir ao TMDB já filtrado é mais barato que trazer tudo e peneirar aqui: menos página para
  * baixar e mais candidato aproveitável por chamada.
  */
-export function parametrosDaResposta(resposta, tipo = 'filme') {
+export function parametrosDaResposta(resposta, tipo = 'filme', { streamings = [], pais = 'BR' } = {}) {
   const t = tipo === 'serie' ? 'serie' : 'filme'
-  const params = { sort_by: 'popularity.desc', 'vote_count.gte': 80 }
+  const params = { sort_by: 'popularity.desc', 'vote_count.gte': 80, ...filtroDeStreaming(streamings, pais) }
 
   const teto = TETO_DE_DURACAO[resposta?.tempo]
   // em série, a duração do TMDB é a do EPISÓDIO: um teto de filme não faz sentido lá
@@ -116,6 +119,25 @@ export function parametrosDaResposta(resposta, tipo = 'filme') {
   }
   return params
 }
+
+/*
+ * "Só nos meus streamings" (o mesmo chip da Início): o próprio discover já filtra, na mesma
+ * chamada. Sem streaming marcado (ou com o chip desligado), não muda nada.
+ */
+export function filtroDeStreaming(streamings = [], pais = 'BR') {
+  if (!streamings?.length) return {}
+  return {
+    with_watch_providers: streamings.join('|'),
+    watch_region: pais,
+    with_watch_monetization_types: MONETIZACAO_STREAMING,
+  }
+}
+
+/*
+ * A semente do desempate muda com o DIA, não só com o "Trocar": sem a data, quem abria sem
+ * mexer em nada recebia os mesmos três títulos todo dia.
+ */
+export const sementeDoDia = (rodada, agora = Date.now()) => `${diaLocal(agora)}#${rodada}`
 
 /* ─── o gosto da pessoa, do que ela já avaliou ─────────────────────────────── */
 
@@ -250,7 +272,9 @@ const FORA_DA_FAMILIA = [G.terror, G.guerra, G.crime]
  * era a resposta errada que a primeira medição devolveu.
  *
  * Duração desconhecida NÃO elimina: a maior parte dos candidatos vem do `discover`, que não
- * manda duração — e o TMDB já aplicou o teto do lado dele.
+ * manda duração — e o TMDB já aplicou o teto do lado dele. O que a pessoa salvou não tem
+ * duração nem onde assistir; esses são conferidos antes de aparecer (`escolherConferindo`),
+ * e o que foi conferido chega em `contexto.extras` (chave → { duracao, provedores }).
  */
 export function cabeHoje(midia, resposta, contexto = {}) {
   // sem nome ou sem pôster o cartão não convida ninguém (e o TMDB às vezes manda um dos dois vazio)
@@ -259,9 +283,14 @@ export function cabeHoje(midia, resposta, contexto = {}) {
   if (contexto.jaOferecidos?.has?.(midia.chave)) return false
   if (contexto.ehOculto?.(midia)) return false
 
+  const conferido = contexto.extras?.get?.(midia.chave)
   const teto = TETO_DE_DURACAO[resposta?.tempo]
-  const duracao = Number(midia?.duracao) || 0
+  const duracao = Number(midia?.duracao) || Number(conferido?.duracao) || 0
   if (teto && midia.tipo === 'filme' && duracao > teto) return false
+
+  // conferido e fora dos streamings da pessoa (inclui "não está em lugar nenhum": provedores null)
+  if (contexto.meusStreamings?.size && conferido && 'provedores' in conferido
+    && !nosMeusStreamings(conferido.provedores, contexto.meusStreamings)) return false
 
   const generos = new Set(midia?.generoIds || [])
   if (PEGADAS[resposta?.pegada]?.evitam.some((id) => generos.has(id))) return false
@@ -302,4 +331,45 @@ export function escolherHoje(candidatos, resposta, contexto = {}, { max = 3, sem
     escolhidas.push(item)
   }
   return escolhidas
+}
+
+/* ─── conferir os finalistas ───────────────────────────────────────────────── */
+
+/*
+ * Precisa ir ao TMDB antes de ser oferecido? Só o que a pessoa salvou (Quero ver, listas):
+ * o que veio do `discover` já passou pelo teto de duração e pelo filtro de streaming do lado
+ * do TMDB (`contexto.doTmdb`). E só quando há o que conferir: filme com teto de tempo e sem
+ * duração, ou "Meus streamings" ligado.
+ */
+export function precisaConferir(midia, resposta, contexto = {}) {
+  if (!midia?.chave || contexto.doTmdb?.has?.(midia.chave) || contexto.extras?.has?.(midia.chave)) return false
+  const semDuracao = Boolean(TETO_DE_DURACAO[resposta?.tempo]) && midia.tipo === 'filme' && !(Number(midia.duracao) > 0)
+  return semDuracao || Boolean(contexto.meusStreamings?.size)
+}
+
+/* quantos finalistas a mais conferir, para sobrar quem entre no lugar de quem cair */
+export const FOLGA_DE_FINALISTAS = 3
+
+/*
+ * `escolherHoje`, mas conferindo antes os finalistas que precisam (duração e onde assistir),
+ * só eles e no máximo `rodadas` vezes: o resto dos candidatos nunca vai ao TMDB.
+ *
+ *   conferir(midia) → Promise<{ duracao, provedores }>   (services/tmdb: duracaoEOnde)
+ *
+ * Quem cai na conferência abre a vaga para o próximo, que é conferido na rodada seguinte.
+ * Erro de rede não elimina: o título fica como "não deu para conferir" e segue na disputa.
+ * As conferências ficam em `contexto.extras`, então o "Trocar" não repete nenhuma.
+ */
+export async function escolherConferindo(candidatos, resposta, contexto, opcoes = {}, { conferir, rodadas = 3 } = {}) {
+  const extras = contexto.extras || new Map()
+  const ctx = { ...contexto, extras }
+  const max = opcoes.max ?? 3
+  for (let r = 0; r < rodadas; r++) {
+    const finalistas = escolherHoje(candidatos, resposta, ctx, { ...opcoes, max: max + FOLGA_DE_FINALISTAS })
+    const faltam = finalistas.map((i) => i.midia).filter((m) => precisaConferir(m, resposta, ctx))
+    if (!faltam.length || !conferir) break
+    const vindos = await Promise.all(faltam.map((m) => Promise.resolve().then(() => conferir(m)).catch(() => null)))
+    faltam.forEach((m, i) => extras.set(m.chave, vindos[i] || {}))
+  }
+  return escolherHoje(candidatos, resposta, ctx, opcoes)
 }

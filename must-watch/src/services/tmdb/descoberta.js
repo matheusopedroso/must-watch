@@ -6,6 +6,7 @@ import { tmdb } from './cliente.js'
 import { provedoresDaRegiao } from './detalhes.js'
 import { paisAtual } from '@/utils/regiao'
 import { comPosterPrimeiro, normalizar } from './formato.js'
+import { MONETIZACAO_STREAMING } from '@/utils/provedores'
 
 /*
   Discover (usado pela Sessão do dia).
@@ -34,7 +35,6 @@ export async function descobrir(tipo, params = {}) {
  *          quem decide se entra é estar em alguma loja (ver lojasDoFilme)
  */
 const GENEROS_FORA_DA_DESCOBERTA = '10763,10766,10767' // jornalismo, novela, talk show (episódio todo dia)
-const MONETIZACAO_STREAMING = 'flatrate|free|ads'
 
 export async function novidadesDoDia(data, provedores = [], onde = 'tudo') {
   const vod = onde === 'vod'
@@ -95,6 +95,20 @@ export async function lojasDoFilme(id) {
 }
 
 /* Onde assistir um título no Brasil (cartões da Descobrir; carrega quando o cartão aparece) */
+/*
+ * Duração e onde assistir numa consulta só (detalhes básicos + watch/providers anexado).
+ * É o que o "O que eu quero ver hoje?" precisa para conferir um título salvo pela pessoa —
+ * o item do Quero ver não guarda duração. Em série, é a mesma consulta (e o mesmo cache) do
+ * novidadeDaSerie. `provedores: null` = o título não está em lugar nenhum na região.
+ */
+export async function duracaoEOnde(tipo, id) {
+  const d = await tmdb(`${TIPOS[tipo]}/${id}`, { append_to_response: 'watch/providers' })
+  return {
+    duracao: tipo === 'serie' ? (d.episode_run_time?.[0] ?? null) : (d.runtime ?? null),
+    provedores: provedoresDaRegiao(d['watch/providers']),
+  }
+}
+
 export async function ondeAssistir(tipo, id) {
   try {
     return provedoresDaRegiao(await tmdb(`${TIPOS[tipo]}/${id}/watch/providers`, {}, null))

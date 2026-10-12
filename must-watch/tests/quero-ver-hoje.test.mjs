@@ -6,11 +6,15 @@ import {
   RESPOSTA_PADRAO,
   TETO_DE_DURACAO,
   cabeHoje,
+  escolherConferindo,
   escolherHoje,
+  filtroDeStreaming,
   generosFavoritos,
   parametrosDaResposta,
   pontuar,
+  precisaConferir,
   respostaCompleta,
+  sementeDoDia,
 } from '@/utils/queroVerHoje'
 
 const COMEDIA = 35
@@ -281,4 +285,84 @@ test('tudo já visto devolve vazio (a tela avisa em vez de inventar)', () => {
 test('o peso do Quero ver é o maior de todos (é a regra do motor)', () => {
   const outros = [PESOS.lista, PESOS.generoFavorito, PESOS.pegada, PESOS.nota, PESOS.poster]
   for (const p of outros) assert.ok(PESOS.queroVer > p)
+})
+
+/* ─── conferir os finalistas (duração e Meus streamings) ───────────────────── */
+
+const NETFLIX = 8
+const MAX = 1899
+const naNetflix = { assinatura: [{ id: NETFLIX, nome: 'Netflix', logo: '/n.png' }], gratis: [], anuncios: [] }
+const naMax = { assinatura: [{ id: MAX, nome: 'Max', logo: '/m.png' }], gratis: [], anuncios: [] }
+const pouco = { ...resposta, tempo: 'pouco' }
+
+test('Meus streamings: o discover já pede filtrado, na mesma chamada', () => {
+  const p = parametrosDaResposta(resposta, 'filme', { streamings: [NETFLIX, MAX], pais: 'BR' })
+  assert.equal(p.with_watch_providers, `${NETFLIX}|${MAX}`)
+  assert.equal(p.watch_region, 'BR')
+  assert.equal(p.with_watch_monetization_types, 'flatrate|free|ads')
+  assert.deepEqual(filtroDeStreaming([]), {})
+  assert.equal(parametrosDaResposta(resposta, 'filme').with_watch_providers, undefined)
+})
+
+test('a semente muda com o dia e com o Trocar', () => {
+  const dia1 = new Date(2026, 9, 12, 10).getTime()
+  const dia2 = new Date(2026, 9, 13, 10).getTime()
+  assert.notEqual(sementeDoDia(1, dia1), sementeDoDia(1, dia2))
+  assert.notEqual(sementeDoDia(1, dia1), sementeDoDia(2, dia1))
+  assert.equal(sementeDoDia(1, dia1), sementeDoDia(1, dia1 + 3600e3))
+})
+
+test('só o que a pessoa salvou precisa ser conferido, e só quando há o que conferir', () => {
+  const salvo = midia('salvo')
+  assert.equal(precisaConferir(salvo, pouco, {}), true) // filme sem duração, com teto de tempo
+  assert.equal(precisaConferir(salvo, { ...resposta, tempo: 'aberto' }, {}), false) // sem teto e sem streaming
+  assert.equal(precisaConferir(salvo, { ...resposta, tempo: 'aberto' }, { meusStreamings: new Set([NETFLIX]) }), true)
+  assert.equal(precisaConferir(midia('curto', { duracao: 90 }), pouco, {}), false)
+  assert.equal(precisaConferir(salvo, pouco, { doTmdb: new Set(['salvo']) }), false) // o TMDB já filtrou
+  assert.equal(precisaConferir(salvo, pouco, { extras: new Map([['salvo', {}]]) }), false) // já conferido
+})
+
+test('conferido: longo demais para "pouco tempo" sai, mesmo estando no Quero ver', () => {
+  const ctx = { extras: new Map([['longo', { duracao: 175, provedores: null }]]) }
+  assert.equal(cabeHoje(midia('longo'), pouco, ctx), false)
+  assert.equal(cabeHoje(midia('longo'), { ...resposta, tempo: 'aberto' }, ctx), true)
+})
+
+test('conferido: fora dos streamings da pessoa sai; sem conferir (erro de rede), fica', () => {
+  const meus = new Set([NETFLIX])
+  const extras = new Map([['na-max', { duracao: 100, provedores: naMax }], ['em-lugar-nenhum', { duracao: 100, provedores: null }], ['na-netflix', { duracao: 100, provedores: naNetflix }], ['sem-rede', {}]])
+  const ctx = { meusStreamings: meus, extras }
+  assert.equal(cabeHoje(midia('na-max'), resposta, ctx), false)
+  assert.equal(cabeHoje(midia('em-lugar-nenhum'), resposta, ctx), false)
+  assert.equal(cabeHoje(midia('na-netflix'), resposta, ctx), true)
+  assert.equal(cabeHoje(midia('sem-rede'), resposta, ctx), true)
+  // chip desligado: o streaming não elimina ninguém
+  assert.equal(cabeHoje(midia('na-max'), resposta, { extras }), true)
+})
+
+test('escolherConferindo: confere só os finalistas e põe o próximo no lugar de quem cai', async () => {
+  const salvos = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'].map((k, i) => midia(k, { nota: 9 - i * 0.3, generoIds: [100 + i] }))
+  const duracoes = { a: 180, b: 95, c: 170, d: 90, e: 88, f: 92, g: 99, h: 91, i: 93, j: 94 }
+  const conferidos = []
+  const conferir = async (m) => { conferidos.push(m.chave); return { duracao: duracoes[m.chave], provedores: naNetflix } }
+  // o modal guarda as conferências em contexto.extras: é o que o "Trocar" reaproveita
+  const ctx = { queroVer: new Set(salvos.map((m) => m.chave)), extras: new Map() }
+
+  const achadas = await escolherConferindo(salvos, pouco, ctx, { max: 3, semente: 'x' }, { conferir })
+  assert.equal(achadas.length, 3)
+  assert.ok(achadas.every((i) => duracoes[i.midia.chave] <= 100), 'nenhum filme longo nas escolhas')
+  assert.ok(conferidos.length <= 9, `conferiu ${conferidos.length}: só os finalistas, nunca a lista toda`)
+
+  // "Trocar" com o mesmo contexto: quem já foi conferido não vai ao TMDB de novo
+  const antes = conferidos.length
+  await escolherConferindo(salvos, pouco, ctx, { max: 3, semente: 'y' }, { conferir })
+  const repetidos = conferidos.slice(antes).filter((k) => conferidos.slice(0, antes).includes(k))
+  assert.deepEqual(repetidos, [])
+})
+
+test('escolherConferindo: erro ao conferir não derruba a resposta', async () => {
+  const salvos = [midia('um', { generoIds: [1] }), midia('dois', { generoIds: [2] }), midia('tres', { generoIds: [3] })]
+  const conferir = async () => { throw new Error('sem rede') }
+  const achadas = await escolherConferindo(salvos, pouco, {}, { max: 3 }, { conferir })
+  assert.equal(achadas.length, 3)
 })
