@@ -16,7 +16,8 @@
  * semana (no máximo 6 consultas por vez; ficam no cache do TMDB). Um título que
  * está em dois serviços aparece nas duas linhas. Sem streaming, mas para alugar
  * ou comprar, vai para a linha "Alugar ou comprar".
- * Só usa o TMDB (nenhuma leitura no Firestore).
+ * "Só um streaming" (?servico=Netflix) filtra na tela as linhas já carregadas: nenhuma consulta a mais.
+ * Só usa o TMDB (nenhuma leitura no Firestore). As regras ficam em utils/descobrir.js.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
@@ -26,7 +27,8 @@ import BotaoStreamings from '@/components/BotaoStreamings.vue'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useConfigStore } from '@/stores/config'
 import { imagem, lojasDoFilme, novidadeDaSerie, novidadesDoDia, ondeAssistir } from '@/services/tmdb'
-import { analisarProvedor } from '@/utils/provedores'
+import { emParalelo } from '@/utils/paralelo'
+import { dataLocal, diaAnterior, linhasDoDia, rotuloDia, servicosDosDias, soDoServico, soEmLoja } from '@/utils/descobrir'
 
 const DIAS_POR_VEZ = 7
 const CONSULTAS_SIMULTANEAS = 6
@@ -53,24 +55,6 @@ const dias = ref([])
 const DIAS_IMEDIATOS = 2
 const carregando = computed(() => dias.value.some((d) => d.estado === 'pendente' || d.estado === 'carregando'))
 
-// data local (não UTC), para "hoje" ser o hoje de quem está usando
-const dataLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-function diaAnterior(n) {
-  const d = new Date()
-  d.setHours(12, 0, 0, 0)
-  d.setDate(d.getDate() - n)
-  return d
-}
-
-// executa `tarefa` para cada item, no máximo `limite` ao mesmo tempo
-async function emLotes(itens, limite, tarefa) {
-  let proximo = 0
-  const trabalhador = async () => {
-    while (proximo < itens.length) await tarefa(itens[proximo++])
-  }
-  await Promise.all(Array.from({ length: Math.min(limite, itens.length) }, trabalhador))
-}
-
 // cada recomeço (troca de streamings) ganha um número; respostas atrasadas de
 // um recomeço anterior são descartadas
 let geracao = 0
@@ -85,16 +69,17 @@ async function carregarDia(dia) {
     const modo = ehVod.value ? 'vod' : 'tudo'
     const { filmes, series } = await novidadesDoDia(data, provedores.value, modo)
     const itens = [...filmes, ...series]
-    await emLotes(itens, CONSULTAS_SIMULTANEAS, async (m) => {
+    const consultas = await emParalelo(itens, CONSULTAS_SIMULTANEAS, async (m) => {
       if (m.tipo === 'serie') Object.assign(m, await novidadeDaSerie(m.id, data))
       else if (modo === 'vod') m.lojas = await lojasDoFilme(m.id) // qualquer país
       else {
         m.provedores = await ondeAssistir(m.tipo, m.id)
-        // filme só em loja (sem assinatura/grátis): marca como VOD no cartão
-        const p = m.provedores
-        if (p && !p.assinatura.length && !p.gratis.length && !p.anuncios.length && (p.aluguel.length || p.compra.length)) m.novidade = 'VOD'
+        if (soEmLoja(m.provedores)) m.novidade = 'VOD' // filme só em loja: o cartão mostra VOD
       }
+      return true
     })
+    // emParalelo não desiste num erro: um título que falhou derruba o dia (como antes), para "Tentar de novo"
+    if (consultas.some((ok) => !ok)) throw new Error('consulta falhou')
     if (minha !== geracao) return
     dia.itens = itens
     dia.estado = 'pronto'
@@ -147,76 +132,25 @@ watch(() => `${ehVod.value}|${provedores.value.join()}`, () => {
   carregarMais()
 })
 
-function rotuloDia(d) {
-  const diferenca = Math.round((diaAnterior(0) - d) / 86400000)
-  if (diferenca === 0) return 'Hoje'
-  if (diferenca === 1) return 'Ontem'
-  const texto = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' }).replace('.', '')
-  return texto.charAt(0).toUpperCase() + texto.slice(1)
-}
-
-/*
- * Linhas de um dia: uma por streaming. O mesmo serviço pode vir com ids
- * diferentes (ex.: "Netflix" e "Netflix Standard with Ads"); junta pelo nome.
- * Ordem: "Meus streamings" primeiro, depois quem tem mais títulos.
- */
-const nomeBase = (nome) => analisarProvedor(nome).nome.replace(/\s+(standard|basic)?\s*with ads$/i, '').trim()
-// VOD: uma linha por loja (aluguel e compra juntos; o mesmo título pode estar em várias)
-function linhasDeLojas(itens) {
-  // a loja pode ser de outro país (Brasil e EUA têm preferência); sem loja, o filme fica de fora
-  const porLoja = new Map()
-  for (const m of itens) {
-    const p = m.lojas
-    if (!p) continue
-    const vistos = new Set()
-    for (const s of [...p.aluguel, ...p.compra]) {
-      const nome = nomeBase(s.nome).replace(/\s+(store|channel)$/i, '')
-      if (vistos.has(nome)) continue
-      vistos.add(nome)
-      const linha = porLoja.get(nome) || { chave: `loja-${nome}`, nome, logo: s.logo, itens: [] }
-      linha.itens.push(m)
-      porLoja.set(nome, linha)
-    }
-  }
-  return [...porLoja.values()].sort((a, b) => b.itens.length - a.itens.length)
-}
-
-function linhasDoDia(itens) {
-  if (ehVod.value) return linhasDeLojas(itens)
-  const meus = new Set(provedores.value)
-  const porServico = new Map()
-  const loja = []
-  for (const m of itens) {
-    const p = m.provedores
-    const streaming = p ? [...p.assinatura, ...p.gratis, ...p.anuncios] : []
-    const nomesDoTitulo = new Set()
-    for (const s of streaming) {
-      // com "Meus streamings" ligado, só as linhas dos serviços escolhidos
-      if (meus.size && !meus.has(s.id)) continue
-      const nome = nomeBase(s.nome)
-      if (nomesDoTitulo.has(nome)) continue
-      nomesDoTitulo.add(nome)
-      const linha = porServico.get(nome) || { chave: nome, nome, logo: s.logo, meu: false, itens: [] }
-      linha.meu ||= meus.has(s.id)
-      linha.itens.push(m)
-      porServico.set(nome, linha)
-    }
-    if (!nomesDoTitulo.size && !meus.size && p && (p.aluguel.length || p.compra.length)) loja.push(m)
-  }
-  const linhas = [...porServico.values()].sort((a, b) => Number(b.meu) - Number(a.meu) || b.itens.length - a.itens.length)
-  if (loja.length) linhas.push({ chave: 'loja', nome: 'VOD · alugar ou comprar', logo: null, itens: loja })
-  return linhas
-}
-
 // dias prontos viram linhas; os que ainda carregam aparecem como esqueleto (no lugar certo da ordem)
-const timeline = computed(() => dias.value
-  .map((dia) => {
-    if (dia.estado !== 'pronto') return { chave: dia.chave, rotulo: rotuloDia(dia.data), estado: dia.estado, linhas: [] }
-    const itens = dia.itens
-      .filter((m) => ehVod.value || filtro.value === 'todos' || m.tipo === filtro.value)
-      .sort((a, b) => b.popularidade - a.popularidade)
-    return { chave: dia.chave, rotulo: rotuloDia(dia.data), estado: 'pronto', linhas: linhasDoDia(itens) }
-  })
+const diasComLinhas = computed(() => dias.value.map((dia) => {
+  if (dia.estado !== 'pronto') return { chave: dia.chave, rotulo: rotuloDia(dia.data), estado: dia.estado, linhas: [] }
+  const itens = dia.itens
+    .filter((m) => ehVod.value || filtro.value === 'todos' || m.tipo === filtro.value)
+    .sort((a, b) => b.popularidade - a.popularidade)
+  return { chave: dia.chave, rotulo: rotuloDia(dia.data), estado: 'pronto', linhas: linhasDoDia(itens, { vod: ehVod.value, meus: provedores.value }) }
+}))
+
+/* só um streaming (?servico=Netflix): os botões saem dos dias já carregados */
+const servico = useAbaNaUrl({ validas: null, padrao: '', parametro: 'servico' })
+const servicos = computed(() => {
+  const lista = servicosDosDias(diasComLinhas.value)
+  // escolhido que ainda não carregou (link aberto agora): o botão aparece mesmo assim, para poder sair
+  if (servico.value && !lista.some((s) => s.nome === servico.value)) lista.unshift({ nome: servico.value, logo: null, total: 0 })
+  return lista
+})
+
+const timeline = computed(() => soDoServico(diasComLinhas.value, servico.value)
   .filter((dia) => dia.estado !== 'pronto' || dia.linhas.length))
 const temConteudo = computed(() => timeline.value.some((d) => d.estado === 'pronto'))
 function tentarDeNovo(chave) {
@@ -247,6 +181,24 @@ function tentarDeNovo(chave) {
           :aria-selected="filtro === f.id"
           @click="filtro = f.id"
         >{{ f.rotulo }}</button>
+      </div>
+
+      <!-- só um streaming: filtra na tela o que já carregou (sem consultar de novo) -->
+      <div v-if="servicos.length > 1 || servico" class="servicos d-flex gap-sx" role="group" :aria-label="ehVod ? 'Ver só uma loja' : 'Ver só um streaming'">
+        <button class="chip" :class="{ ativo: !servico }" type="button" :aria-pressed="!servico" @click="servico = ''">{{ ehVod ? 'Todas as lojas' : 'Todos os streamings' }}</button>
+        <button
+          v-for="s in servicos"
+          :key="s.nome"
+          class="chip chip-servico d-flex align-center gap-sx"
+          :class="{ ativo: servico === s.nome }"
+          type="button"
+          :aria-pressed="servico === s.nome"
+          @click="servico = servico === s.nome ? '' : s.nome"
+        >
+          <img v-if="s.logo" :src="imagem(s.logo, 'p')" alt="" class="chip-logo radius-full" loading="lazy" />
+          {{ s.nome }}
+          <small v-if="s.total">{{ s.total }}</small>
+        </button>
       </div>
     </div>
 
@@ -302,7 +254,7 @@ function tentarDeNovo(chave) {
       <template v-if="ehVod">Nenhum filme chegou para alugar ou comprar nestes dias.</template>
       <template v-else>
         Nenhuma novidade {{ filtro === 'filme' ? 'de filme' : filtro === 'serie' ? 'de série' : '' }}
-        {{ provedores.length ? 'nos seus streamings' : '' }} nestes dias.
+        {{ servico ? `em ${servico}` : provedores.length ? 'nos seus streamings' : '' }} nestes dias.
       </template>
     </p>
 
@@ -321,6 +273,13 @@ function tentarDeNovo(chave) {
 .explica { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
 .filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top:24px; }
 .topo .explica { flex-basis: 100%; text-align: center; }
+/* streamings: uma linha que rola para o lado (podem ser muitos) */
+.servicos { flex-basis: 100%; justify-content: safe center; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+.servicos::-webkit-scrollbar { display: none; }
+.servicos .chip { flex: 0 0 auto; }
+.chip-logo { width: 18px; height: 18px; object-fit: cover; }
+.chip-servico small { color: var(--muted); font-size: 10px; font-weight: 700; }
+.chip-servico.ativo small { color: inherit; opacity: 0.75; }
 
 /* linha do tempo: um traço vertical liga os dias e os streamings de cada dia */
 .dia { position: relative; margin-left: 8px; padding: 24px 0 8px 24px; border-left: 1px solid rgba(var(--gold-rgb), 0.22); }
