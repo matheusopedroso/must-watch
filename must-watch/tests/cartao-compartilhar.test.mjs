@@ -5,6 +5,8 @@ import {
   TAMANHOS,
   codigoDoEpisodio,
   dadosDoEpisodio,
+  dadosDoFilme,
+  duracaoDoCartao,
   notaDoCartao,
   quebrarEmLinhas,
   tagsDoCartao,
@@ -82,9 +84,9 @@ const cheio = {
 
 test('o cartão junta o que a pessoa fez, não só o que o TMDB tem', () => {
   const d = dadosDoEpisodio(cheio)
-  assert.equal(d.serie, 'Lanterns')
-  assert.equal(d.codigo, 'T01 · E03')
-  assert.equal(d.episodio, 'OutKast')
+  assert.equal(d.selo, 'Lanterns')
+  assert.equal(d.linha, 'T01 · E03')
+  assert.equal(d.titulo, 'OutKast')
   assert.equal(d.cena, '/cena.jpg')
   assert.equal(d.nota, 8)
   assert.deepEqual(d.tags, ['Chorei', 'Tenso'])
@@ -112,10 +114,68 @@ test('dublador sem nome não vira cartaz vazio', () => {
   assert.equal(dadosDoEpisodio({ ...cheio, dublagem: null }).dublador, null)
 })
 
-test('sem série não há o que postar', () => {
-  assert.equal(temCartao(dadosDoEpisodio({ episodio: { nome: 'X' }, temporada: 1, numero: 1 })), false)
+test('sem o texto grande não há o que postar', () => {
   assert.equal(temCartao(dadosDoEpisodio({})), false)
+  assert.equal(temCartao(dadosDoFilme({})), false)
   assert.equal(temCartao(null), false)
+})
+
+/* ── filme: o MESMO cartão, com outros três textos ───────────────────── */
+
+const filmeCheio = {
+  filme: {
+    titulo: 'O Senhor dos Anéis: A Sociedade do Anel',
+    ano: '2001', duracao: 178, generos: ['Aventura', 'Fantasia'], fundo: '/fundo.jpg',
+  },
+  avaliacao: { nota: 10, tags: ['Clássico'] },
+  dublagem: { dublador: 'Guilherme Briggs', foto: '/d.jpg', personagem: 'Gandalf' },
+  perfil: { nome: 'Nico' },
+  cor: '#e9b649',
+}
+
+test('filme: o selo é o gênero e a linha é ano e duração', () => {
+  const d = dadosDoFilme(filmeCheio)
+  assert.equal(d.selo, 'Aventura')
+  assert.equal(d.linha, '2001 · 2h 58min')
+  assert.equal(d.titulo, 'O Senhor dos Anéis: A Sociedade do Anel')
+  assert.equal(d.cena, '/fundo.jpg')
+  assert.equal(d.nota, 10)
+  assert.deepEqual(d.tags, ['Clássico'])
+  assert.equal(d.dublador.nome, 'Guilherme Briggs')
+  assert.equal(temCartao(d), true)
+})
+
+test('filme sem gênero cai em "Filme", e sem duração mostra só o ano', () => {
+  const d = dadosDoFilme({ filme: { titulo: 'Sem nada', ano: '1999' } })
+  assert.equal(d.selo, 'Filme')
+  assert.equal(d.linha, '1999')
+  assert.equal(temCartao(d), true)
+})
+
+test('filme sem ano e sem duração ainda tem selo, então ainda é cartão', () => {
+  const d = dadosDoFilme({ filme: { titulo: 'Só o nome' } })
+  assert.equal(d.linha, null)
+  assert.equal(temCartao(d), true)
+})
+
+test('episódio e filme saem com a MESMA forma (é o que evita um segundo desenho)', () => {
+  const campos = (o) => Object.keys(o).sort()
+  assert.deepEqual(campos(dadosDoEpisodio(cheio)), campos(dadosDoFilme(filmeCheio)))
+})
+
+test('duração: horas e minutos como na ficha do título', () => {
+  assert.equal(duracaoDoCartao(178), '2h 58min')
+  assert.equal(duracaoDoCartao(120), '2h')
+  assert.equal(duracaoDoCartao(48), '48min')
+  assert.equal(duracaoDoCartao(0), '')
+  assert.equal(duracaoDoCartao(null), '')
+  assert.equal(duracaoDoCartao('x'), '')
+})
+
+test('episódio sem nome no TMDB não fica sem o texto grande', () => {
+  const d = dadosDoEpisodio({ serie: { nome: 'X' }, temporada: 2, numero: 7 })
+  assert.equal(d.titulo, 'Episódio 7')
+  assert.equal(temCartao(d), true)
 })
 
 test('o formato cabe no feed sem corte e no story com folga', () => {

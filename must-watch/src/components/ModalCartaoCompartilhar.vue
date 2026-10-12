@@ -64,7 +64,7 @@ const podeCompartilharArquivo = computed(() => Boolean(
 async function compartilhar() {
   if (!arquivo.value) return
   try {
-    await navigator.share({ files: [arquivo.value], title: props.dados?.episodio || 'Must Watch' })
+    await navigator.share({ files: [arquivo.value], title: props.dados?.titulo || 'Must Watch' })
   } catch (e) {
     if (e?.name === 'AbortError') return
     ui.avisar('Não foi possível compartilhar — tente baixar a imagem')

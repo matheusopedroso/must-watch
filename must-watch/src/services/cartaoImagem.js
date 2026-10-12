@@ -172,14 +172,14 @@ export function desenharCartao(ctx, dados, imagens = {}, tamanho = TAMANHOS.cart
   ctx.restore()
 
   /*
-   * O nome da SÉRIE fica no alto, à esquerda da cena: é a informação que identifica, e no pé
-   * ela disputava espaço com o título do episódio — que é o que tem de puxar o olho.
+   * O selo (nome da série, ou gênero do filme) fica no alto, à esquerda da cena: é o que
+   * identifica, e no pé ele disputava espaço com o título — que é o que tem de puxar o olho.
    */
   ctx.textAlign = 'left'
   const xTexto = margem + 48
   const larguraTexto = interno - 96
-  if (dados.serie) {
-    etiqueta(ctx, dados.serie.toLocaleUpperCase('pt-BR'), xTexto, y + 40, {
+  if (dados.selo) {
+    etiqueta(ctx, dados.selo.toLocaleUpperCase('pt-BR'), xTexto, y + 40, {
       fundo: 'rgba(10, 8, 5, 0.78)', cor: '#f4ede0', fonte: `700 28px ${FONTE_UI}`, altura: 62, raio: 31, respiro: 28,
     })
   }
@@ -191,8 +191,8 @@ export function desenharCartao(ctx, dados, imagens = {}, tamanho = TAMANHOS.cart
    */
   const alturaLinhaTitulo = 82
   ctx.font = `800 72px ${FONTE_TITULO}`
-  const linhasTitulo = dados.episodio
-    ? quebrarEmLinhas(dados.episodio, larguraTexto, (t) => ctx.measureText(t).width, 2)
+  const linhasTitulo = dados.titulo
+    ? quebrarEmLinhas(dados.titulo, larguraTexto, (t) => ctx.measureText(t).width, 2)
     : []
 
   let base = y + alturaCena - 56 // linha de base da ÚLTIMA linha do título
@@ -203,10 +203,10 @@ export function desenharCartao(ctx, dados, imagens = {}, tamanho = TAMANHOS.cart
   // 66: o título tem 72px, então menos que isso faz o código encostar na letra de cima
   base -= (linhasTitulo.length ? (linhasTitulo.length - 1) * alturaLinhaTitulo + 66 : 0)
 
-  if (dados.codigo) {
+  if (dados.linha) {
     ctx.font = `800 34px ${FONTE_UI}`
     ctx.fillStyle = cor
-    ctx.fillText(dados.codigo, xTexto, base)
+    ctx.fillText(dados.linha, xTexto, base)
   }
   y += alturaCena + 32
 

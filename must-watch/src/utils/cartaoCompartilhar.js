@@ -94,23 +94,28 @@ export function quebrarEmLinhas(texto, largura, medir, maxLinhas = 2) {
 }
 
 /*
- * O que o cartão mostra, a partir do que a tela do episódio já tem na mão. Campo sem dado sai
- * como null e o desenho simplesmente não reserva espaço para ele — um cartão sem nota, sem
- * tags e sem dublador ainda é um cartão válido (série, episódio e cena).
+ * O cartão tem a MESMA forma para episódio e para filme, e são só três textos em cima da cena:
+ *
+ *   selo    a etiqueta no alto: o nome da série, ou o gênero do filme
+ *   linha   a linha pequena e colorida: "T01 · E03", ou "2014 · 2h 49min"
+ *   titulo  o grande: o nome do episódio, ou o nome do filme
+ *
+ * Fazer os dois caberem na mesma forma é o que evita um segundo desenho inteiro só para
+ * filmes — o desenho não precisa nem saber de qual dos dois se trata.
+ *
+ * Campo sem dado sai como null e o desenho não reserva espaço para ele: um cartão sem nota,
+ * sem tags e sem dublador ainda é um cartão válido.
  */
-export function dadosDoEpisodio({
-  serie = null, episodio = null, temporada = null, numero = null,
-  avaliacao = null, dublagem = null, perfil = null, cor = null,
-} = {}) {
+function cartaoComum({ selo, linha, titulo, cena, avaliacao, dublagem, perfil, cor }) {
   const nomeDaPessoa = [perfil?.nome, perfil?.sobrenome].filter(Boolean).join(' ').trim()
   return {
-    serie: String(serie?.nome || serie?.name || '').trim() || null,
-    codigo: codigoDoEpisodio(temporada, numero),
-    episodio: String(episodio?.nome || '').trim() || null,
-    cena: episodio?.imagem || serie?.fundo || serie?.backdrop_path || null,
+    selo: String(selo || '').trim() || null,
+    linha: String(linha || '').trim() || null,
+    titulo: String(titulo || '').trim() || null,
+    cena: cena || null,
     nota: notaDoCartao(avaliacao),
     tags: tagsDoCartao(avaliacao?.tags),
-    // a carta da casa: quem dublou o personagem principal deste episódio
+    // a carta da casa: quem dublou o personagem principal
     dublador: dublagem?.dublador ? {
       nome: String(dublagem.dublador).trim(),
       foto: dublagem.foto || null,
@@ -121,5 +126,44 @@ export function dadosDoEpisodio({
   }
 }
 
-/* vale a pena oferecer o cartão? sem série e sem episódio não há o que postar */
-export const temCartao = (dados) => Boolean(dados?.serie && (dados?.codigo || dados?.episodio))
+export function dadosDoEpisodio({
+  serie = null, episodio = null, temporada = null, numero = null,
+  avaliacao = null, dublagem = null, perfil = null, cor = null,
+} = {}) {
+  const numeroDoEpisodio = Number(numero)
+  return cartaoComum({
+    selo: serie?.nome || serie?.name,
+    linha: codigoDoEpisodio(temporada, numero),
+    // episódio sem nome no TMDB acontece, e o cartão não pode ficar sem o texto grande
+    titulo: episodio?.nome || (numeroDoEpisodio > 0 ? `Episódio ${numeroDoEpisodio}` : ''),
+    cena: episodio?.imagem || serie?.fundo || serie?.backdrop_path || null,
+    avaliacao, dublagem, perfil, cor,
+  })
+}
+
+/*
+ * O filme não tem temporada nem episódio, então a linha pequena vira ano e duração, e o selo
+ * vira o gênero — o que o título do filme não diz sozinho.
+ */
+export function dadosDoFilme({ filme = null, avaliacao = null, dublagem = null, perfil = null, cor = null } = {}) {
+  return cartaoComum({
+    selo: filme?.generos?.[0] || (filme?.titulo ? 'Filme' : ''),
+    linha: [filme?.ano, duracaoDoCartao(filme?.duracao)].filter(Boolean).join(' · '),
+    titulo: filme?.titulo,
+    cena: filme?.fundo || null,
+    avaliacao, dublagem, perfil, cor,
+  })
+}
+
+/* "2h 49min" / "48min" — a mesma forma da ficha do título */
+export function duracaoDoCartao(minutos) {
+  const total = Number(minutos || 0)
+  if (!Number.isFinite(total) || total <= 0) return ''
+  const horas = Math.floor(total / 60)
+  const resto = total % 60
+  if (!horas) return `${resto}min`
+  return resto ? `${horas}h ${resto}min` : `${horas}h`
+}
+
+/* vale a pena oferecer o cartão? sem o texto grande não há o que postar */
+export const temCartao = (dados) => Boolean(dados?.titulo && (dados?.selo || dados?.linha))

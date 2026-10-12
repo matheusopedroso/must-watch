@@ -30,6 +30,12 @@ import { mostrarTitulo, ocultarTitulo } from '@/utils/naoMostrar'
 import { atingiuLimite, limiteDe, nomeDoPlano } from '@/utils/planos'
 import { temporadasParaAcompanhar } from '@/utils/inicio'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
+import ModalCartaoCompartilhar from '@/components/ModalCartaoCompartilhar.vue'
+import { usePessoasStore } from '@/stores/pessoas'
+import { idDaPessoa } from '@/utils/pessoaLocal'
+import { dadosDoFilme, temCartao } from '@/utils/cartaoCompartilhar'
+import { corDoDestaque, destaqueAplicado } from '@/utils/aparencia'
+import { usePlano } from '@/composables/usePlano'
 import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
 import { useNumeroAnimado } from '@/composables/useFeedback'
 
@@ -46,6 +52,8 @@ const avaliacoes = useAvaliacoesStore()
 const config = useConfigStore()
 const conta = useContaStore()
 const dublagens = useDublagensStore()
+const pessoasDoCartao = usePessoasStore()
+const planoDoCartao = usePlano()
 
 const midia = ref(null)
 const erro = ref(false)
@@ -129,6 +137,37 @@ const meta = computed(() => {
   if (dur) itens.push(m.tipo === 'serie' ? `${dur} por ep.` : dur)
   return itens
 })
+
+/*
+ * A imagem de compartilhar (components/ModalCartaoCompartilhar.vue). É o mesmo cartão do
+ * episódio: o desenho não sabe de qual dos dois se trata, só recebe selo, linha e título
+ * (utils/cartaoCompartilhar.js). No filme o selo é o gênero e a linha é ano e duração.
+ *
+ * Nada aqui consulta nada — cena, nota, tags e dublagem já estão na tela.
+ */
+const cartaoAberto = ref(false)
+const dublagemDoCartao = computed(() => {
+  if (midia.value?.tipo !== 'filme') return null
+  for (const pessoa of (midia.value?.elenco || []).slice(0, 3)) {
+    const dub = dublagens.dubladoresDe(midia.value.chave, pessoa?.id)[0]
+    if (dub?.nome) {
+      return { dublador: dub.nome, foto: pessoasDoCartao.fotoFinal(idDaPessoa(dub), dub.foto), personagem: pessoa.personagem }
+    }
+  }
+  return null
+})
+const dadosDoCartao = computed(() => dadosDoFilme({
+  filme: midia.value,
+  avaliacao: avaliacaoAtual.value,
+  dublagem: dublagemDoCartao.value,
+  perfil: config.perfil,
+  cor: corDoDestaque(destaqueAplicado(config.aparencia, planoDoCartao.plano.value)),
+}))
+/* só para filme: a série tem o cartão na página do EPISÓDIO, que é o que se assiste */
+const podeCompartilharCartao = computed(() =>
+  midia.value?.tipo === 'filme' && midia.value?.completo && temCartao(dadosDoCartao.value))
+const nomeDoArquivoDoCartao = computed(() => (midia.value?.titulo || 'must-watch')
+  .toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))
 
 const linkImdb = computed(() =>
   midia.value?.imdb
@@ -539,6 +578,14 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
                 :midia="midia"
                 :temporadas="temporadasAcompanhaveis"
               />
+              <AcaoIcone
+                v-if="podeCompartilharCartao"
+                rotulo="Imagem"
+                titulo="Gerar uma imagem deste filme para postar"
+                @click="cartaoAberto = true"
+              >
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m3 16 5-5 4 4 3-3 6 6" /><circle cx="8.5" cy="9" r="1.5" /></svg>
+              </AcaoIcone>
               <AcaoIcone class="so-computador" rotulo="Compartilhar" @click="compartilhar">
                 <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
               </AcaoIcone>
@@ -638,6 +685,15 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
   />
 
   <ModaisDublagem ref="modais" :midia="midia" :elenco-completo="elencoCompleto" />
+
+  <ModalCartaoCompartilhar
+    :aberto="cartaoAberto"
+    :dados="dadosDoCartao"
+    :cena-url="midia?.fundo ? imagemFundo(midia.fundo) : null"
+    :dublador-url="dublagemDoCartao?.foto ? imagem(dublagemDoCartao.foto, 'm') : null"
+    :nome-do-arquivo="nomeDoArquivoDoCartao"
+    @fechar="cartaoAberto = false"
+  />
   <ModalCanalPluto v-if="ehAdmin" :aberto="editandoPluto" :midia="midia" @salvo="versaoPluto++" @fechar="editandoPluto = false" />
 </template>
 
