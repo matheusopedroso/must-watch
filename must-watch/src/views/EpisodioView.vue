@@ -25,8 +25,15 @@ import { useMarcarAnteriores } from '@/composables/useMarcarAnteriores'
 import { voltarPara } from '@/utils/navegacao'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
+import ModalCartaoCompartilhar from '@/components/ModalCartaoCompartilhar.vue'
+import { useConfigStore } from '@/stores/config'
+import { dadosDoEpisodio, temCartao } from '@/utils/cartaoCompartilhar'
+import { corDoDestaque, destaqueAplicado } from '@/utils/aparencia'
+import { usePlano } from '@/composables/usePlano'
 
 const oferecerAnteriores = useMarcarAnteriores()
+const config = useConfigStore()
+const plano = usePlano()
 
 const route = useRoute()
 const router = useRouter()
@@ -194,6 +201,35 @@ function dubladoresNoEpisodio(pessoa) {
   return daTemporada.length ? daTemporada : todos
 }
 
+/*
+ * A imagem de compartilhar (components/ModalCartaoCompartilhar.vue). Nada aqui consulta nada:
+ * a cena, a nota, as tags e a dublagem já estão na tela quando o botão aparece. O dublador
+ * escolhido é o do primeiro ator do elenco principal — o protagonista do episódio.
+ */
+const cartaoAberto = ref(false)
+const dublagemDoCartao = computed(() => {
+  for (const pessoa of gruposElenco.value.principais.slice(0, 3)) {
+    const dub = dubladoresNoEpisodio(pessoa)[0]
+    if (dub?.nome) return { dublador: dub.nome, foto: pessoasStore.fotoFinal(idDaPessoa(dub), dub.foto), personagem: pessoa.personagem }
+  }
+  return null
+})
+const dadosDoCartao = computed(() => dadosDoEpisodio({
+  serie: { nome: serie.value?.name, fundo: serie.value?.backdrop_path },
+  episodio: episodio.value,
+  temporada: temporada.value,
+  numero: numero.value,
+  avaliacao: minhaAvaliacao.value,
+  dublagem: dublagemDoCartao.value,
+  perfil: config.perfil,
+  cor: corDoDestaque(destaqueAplicado(config.aparencia, plano.plano.value)),
+}))
+const podeCompartilharCartao = computed(() => temCartao(dadosDoCartao.value))
+const nomeDoArquivoDoCartao = computed(() => [
+  (serie.value?.name || 'must-watch').toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+  `t${temporada.value}e${numero.value}`,
+].join('-'))
+
 // dados da série no formato que o cadastro de dublagem espera
 const serieParaDublagem = computed(() => ({
   ...midiaSerie.value,
@@ -350,6 +386,14 @@ async function marcarPelaNotificacao() {
               <AcaoIcone rotulo="Avaliações" titulo="Ver as avaliações do episódio" @click="irParaAvaliacoes">
                 <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4Z" /><path d="M8 9h8M8 12h5" /></svg>
               </AcaoIcone>
+              <AcaoIcone
+                v-if="podeCompartilharCartao"
+                rotulo="Imagem"
+                titulo="Gerar uma imagem deste episódio para postar"
+                @click="cartaoAberto = true"
+              >
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m3 16 5-5 4 4 3-3 6 6" /><circle cx="8.5" cy="9" r="1.5" /></svg>
+              </AcaoIcone>
               <AcaoIcone rotulo="Compartilhar" @click="compartilhar">
                 <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
               </AcaoIcone>
@@ -456,6 +500,14 @@ async function marcarPelaNotificacao() {
       <div class="esqueleto linha"></div>
     </div>
   </div>
+  <ModalCartaoCompartilhar
+    :aberto="cartaoAberto"
+    :dados="dadosDoCartao"
+    :cena-url="episodio?.imagem ? imagemFundo(episodio.imagem) : (serie?.backdrop_path ? imagemFundo(serie.backdrop_path) : null)"
+    :dublador-url="dublagemDoCartao?.foto ? imagem(dublagemDoCartao.foto, 'm') : null"
+    :nome-do-arquivo="nomeDoArquivoDoCartao"
+    @fechar="cartaoAberto = false"
+  />
   <ModalDubladores
     :aberto="Boolean(atorVendo)"
     :ator="atorVendo"

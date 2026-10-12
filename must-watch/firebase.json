@@ -47,6 +47,11 @@
     ],
     "rewrites": [
       {
+        "comment": "ponte para as imagens do TMDB (que não mandam CORS), para a imagem de compartilhar poder desenhá-las no canvas. Ver functions/imagemProxy.js",
+        "source": "/img/t/p/**",
+        "function": { "functionId": "imagemProxy", "region": "southamerica-east1" }
+      },
+      {
         "source": "/erros",
         "function": {
           "functionId": "tunelErros",

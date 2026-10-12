@@ -1,0 +1,347 @@
+/*
+ * Desenha o cartão de compartilhar num canvas e devolve o PNG. Tudo no navegador: nenhuma
+ * função, nenhuma leitura, nenhuma gravação — as imagens já estão no cache do app e a
+ * composição é local. Gerar no servidor seria o caminho caro para o mesmo resultado.
+ *
+ * O que entra no cartão está em utils/cartaoCompartilhar.js, que é a parte testável.
+ *
+ * ─── Imagem de outro domínio no canvas ───────────────────────────────────────
+ * Desenhar uma imagem de outra origem "suja" o canvas, e aí o navegador recusa exportar o
+ * PNG — o erro só aparece no fim, na hora de salvar. O `image.tmdb.org` NÃO manda o cabeçalho
+ * de CORS (medido: a foto de dublador guardada no Firebase entrava no cartão, a cena do TMDB
+ * não), então são quatro tentativas, da mais barata para a mais cara:
+ *   1. <img crossorigin="anonymous"> — reaproveita o cache do navegador, custo zero;
+ *   2. fetch → blob → bitmap — resolve quando o passo 1 não serve mas o CORS existe;
+ *   3. a ponte na nossa origem (functions/imagemProxy.js) — é o que salva o TMDB, e custa
+ *      uma invocação na primeira vez de cada imagem (depois é o CDN);
+ *   4. desiste daquela imagem — o cartão sai sem a cena, com a cor e o texto.
+ */
+import { TAMANHOS, quebrarEmLinhas } from '@/utils/cartaoCompartilhar'
+
+const FONTE_TITULO = '"Archivo Black", "Archivo", system-ui, sans-serif'
+const FONTE_UI = '"Archivo", system-ui, sans-serif'
+
+/* ─── carregar imagem sem sujar o canvas ──────────────────────────────────── */
+
+function porTag(url) {
+  return new Promise((ok, falhou) => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => ok(img)
+    img.onerror = () => falhou(new Error('imagem recusou o cross-origin'))
+    img.src = url
+  })
+}
+
+async function porFetch(url) {
+  const resposta = await fetch(url, { mode: 'cors' })
+  if (!resposta.ok) throw new Error(`imagem ${resposta.status}`)
+  const blob = await resposta.blob()
+  if (typeof createImageBitmap === 'function') return createImageBitmap(blob)
+  const objeto = URL.createObjectURL(blob)
+  try { return await porTag(objeto) } finally { URL.revokeObjectURL(objeto) }
+}
+
+/*
+ * A mesma imagem, pela nossa origem (ver firebase.json e functions/imagemProxy.js).
+ * Só vale para o TMDB: qualquer outro endereço devolve null e não chega a chamar a ponte.
+ */
+export function urlPelaPonte(url) {
+  try {
+    const u = new URL(url, window.location.origin)
+    if (u.hostname !== 'image.tmdb.org') return null
+    return `${window.location.origin}/img${u.pathname}`
+  } catch { return null }
+}
+
+/* null quando não dá — quem desenha trata a ausência, não quebra */
+export async function carregarImagem(url) {
+  if (!url) return null
+  try { return await porTag(url) } catch { /* tenta o próximo */ }
+  try { return await porFetch(url) } catch { /* tenta o próximo */ }
+  const ponte = urlPelaPonte(url)
+  if (!ponte) return null
+  try { return await porTag(ponte) } catch { return null }
+}
+
+/* ─── peças de desenho ────────────────────────────────────────────────────── */
+
+const retanguloArredondado = (ctx, x, y, l, a, r) => {
+  ctx.beginPath()
+  ctx.roundRect(x, y, l, a, r)
+}
+
+/* desenha a imagem preenchendo a área, cortando o excesso (como object-fit: cover) */
+function desenharCobrindo(ctx, img, x, y, l, a) {
+  const escala = Math.max(l / img.width, a / img.height)
+  const il = img.width * escala
+  const ia = img.height * escala
+  ctx.drawImage(img, x + (l - il) / 2, y + (a - ia) / 2, il, ia)
+}
+
+function textoComLimite(ctx, texto, x, y, largura, { fonte, cor, maxLinhas = 1, alturaLinha }) {
+  ctx.font = fonte
+  ctx.fillStyle = cor
+  const linhas = quebrarEmLinhas(texto, largura, (t) => ctx.measureText(t).width, maxLinhas)
+  linhas.forEach((linha, i) => ctx.fillText(linha, x, y + i * alturaLinha))
+  return linhas.length * alturaLinha
+}
+
+function etiqueta(ctx, texto, x, y, { fundo, cor, fonte, altura = 56, raio = 28, respiro = 28 }) {
+  ctx.font = fonte
+  const largura = ctx.measureText(texto).width + respiro * 2
+  ctx.fillStyle = fundo
+  retanguloArredondado(ctx, x, y, largura, altura, raio)
+  ctx.fill()
+  ctx.fillStyle = cor
+  ctx.textBaseline = 'middle'
+  ctx.fillText(texto, x + respiro, y + altura / 2 + 1)
+  ctx.textBaseline = 'alphabetic'
+  return largura
+}
+
+/* ─── o cartão ────────────────────────────────────────────────────────────── */
+
+/*
+ * `dados` vem de dadosDoEpisodio(). `imagens` traz o que já foi carregado:
+ * { cena, dublador } — qualquer um pode ser null, e o cartão se ajusta.
+ */
+export function desenharCartao(ctx, dados, imagens = {}, tamanho = TAMANHOS.cartao) {
+  const { largura: L, altura: A } = tamanho
+  const cor = dados.cor || '#e9b649'
+  const margem = 72
+  const interno = L - margem * 2
+
+  // fundo: do escuro do app para a cor escolhida, como o degradê das telas
+  const fundo = ctx.createLinearGradient(0, 0, L * 0.4, A)
+  fundo.addColorStop(0, '#14100b')
+  fundo.addColorStop(1, misturar(cor, '#14100b', 0.78))
+  ctx.fillStyle = fundo
+  ctx.fillRect(0, 0, L, A)
+
+  let y = margem + 40
+
+  // topo: a marca do app e, do outro lado, de quem é o cartão
+  ctx.textBaseline = 'alphabetic'
+  const larguraSelo = etiqueta(ctx, 'MUST WATCH', margem, y, {
+    fundo: 'rgba(244, 237, 224, 0.1)', cor, fonte: `700 28px ${FONTE_UI}`, altura: 64, raio: 32,
+  })
+  if (dados.pessoa) {
+    ctx.font = `600 30px ${FONTE_UI}`
+    ctx.fillStyle = 'rgba(244, 237, 224, 0.75)'
+    ctx.textAlign = 'right'
+    ctx.fillText(dados.pessoa, L - margem, y + 42)
+    ctx.textAlign = 'left'
+  }
+  y += 64 + 56
+  void larguraSelo
+
+  // a cena: 16:9, cantos arredondados, com véu embaixo para o texto respirar
+  const alturaCena = Math.round(interno * 9 / 16)
+  ctx.save()
+  retanguloArredondado(ctx, margem, y, interno, alturaCena, 40)
+  ctx.clip()
+  if (imagens.cena) {
+    desenharCobrindo(ctx, imagens.cena, margem, y, interno, alturaCena)
+  } else {
+    ctx.fillStyle = 'rgba(244, 237, 224, 0.08)'
+    ctx.fillRect(margem, y, interno, alturaCena)
+  }
+  const veu = ctx.createLinearGradient(0, y + alturaCena * 0.35, 0, y + alturaCena)
+  veu.addColorStop(0, 'rgba(10, 8, 5, 0)')
+  veu.addColorStop(1, 'rgba(10, 8, 5, 0.92)')
+  ctx.fillStyle = veu
+  ctx.fillRect(margem, y, interno, alturaCena)
+  ctx.restore()
+
+  /*
+   * O nome da SÉRIE fica no alto, à esquerda da cena: é a informação que identifica, e no pé
+   * ela disputava espaço com o título do episódio — que é o que tem de puxar o olho.
+   */
+  ctx.textAlign = 'left'
+  const xTexto = margem + 48
+  const larguraTexto = interno - 96
+  if (dados.serie) {
+    etiqueta(ctx, dados.serie.toLocaleUpperCase('pt-BR'), xTexto, y + 40, {
+      fundo: 'rgba(10, 8, 5, 0.78)', cor: '#f4ede0', fonte: `700 28px ${FONTE_UI}`, altura: 62, raio: 31, respiro: 28,
+    })
+  }
+
+  /*
+   * No pé da cena, de BAIXO para cima: título e, acima dele, o código do episódio. A ordem
+   * importa porque o título pode ter duas linhas, e só depois de medi-lo dá para saber onde
+   * começa a linha de cima — era aqui que o título de duas linhas escapava do quadro.
+   */
+  const alturaLinhaTitulo = 82
+  ctx.font = `800 72px ${FONTE_TITULO}`
+  const linhasTitulo = dados.episodio
+    ? quebrarEmLinhas(dados.episodio, larguraTexto, (t) => ctx.measureText(t).width, 2)
+    : []
+
+  let base = y + alturaCena - 56 // linha de base da ÚLTIMA linha do título
+  ctx.fillStyle = '#f4ede0'
+  linhasTitulo.forEach((linha, i) => {
+    ctx.fillText(linha, xTexto, base - (linhasTitulo.length - 1 - i) * alturaLinhaTitulo)
+  })
+  // 66: o título tem 72px, então menos que isso faz o código encostar na letra de cima
+  base -= (linhasTitulo.length ? (linhasTitulo.length - 1) * alturaLinhaTitulo + 66 : 0)
+
+  if (dados.codigo) {
+    ctx.font = `800 34px ${FONTE_UI}`
+    ctx.fillStyle = cor
+    ctx.fillText(dados.codigo, xTexto, base)
+  }
+  y += alturaCena + 32
+
+  // nota e tags, lado a lado
+  const alturaBloco = 208
+  if (dados.nota !== null) {
+    const larguraNota = dados.tags.length ? 324 : interno
+    cartaoInterno(ctx, margem, y, larguraNota, alturaBloco)
+    rotulo(ctx, 'MINHA NOTA', margem + 44, y + 60)
+    ctx.font = `800 96px ${FONTE_TITULO}`
+    ctx.fillStyle = '#f4ede0'
+    ctx.fillText(String(dados.nota), margem + 44, y + 164)
+    const larguraNumero = ctx.measureText(String(dados.nota)).width
+    ctx.font = `700 34px ${FONTE_UI}`
+    ctx.fillStyle = 'rgba(244, 237, 224, 0.5)'
+    ctx.fillText('/10', margem + 44 + larguraNumero + 10, y + 164)
+  }
+  if (dados.tags.length) {
+    const x = dados.nota !== null ? margem + 324 + 24 : margem
+    const largura = dados.nota !== null ? interno - 324 - 24 : interno
+    cartaoInterno(ctx, x, y, largura, alturaBloco)
+    rotulo(ctx, 'O QUE EU ACHEI', x + 44, y + 60)
+    let tx = x + 44
+    for (const tag of dados.tags) {
+      const l = etiqueta(ctx, tag, tx, y + 102, {
+        fundo: `${corComAlfa(cor, 0.16)}`, cor, fonte: `700 30px ${FONTE_UI}`, altura: 66, raio: 33, respiro: 28,
+      })
+      tx += l + 16
+      if (tx > x + largura - 60) break
+    }
+  }
+  if (dados.nota !== null || dados.tags.length) y += alturaBloco + 32
+
+  // a carta da casa: o dublador
+  if (dados.dublador) {
+    const alturaDub = 192
+    cartaoInterno(ctx, margem, y, interno, alturaDub)
+    const foto = imagens.dublador
+    const raioFoto = 58
+    const cxFoto = margem + 44 + raioFoto
+    const cyFoto = y + alturaDub / 2
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(cxFoto, cyFoto, raioFoto, 0, Math.PI * 2)
+    ctx.clip()
+    if (foto) desenharCobrindo(ctx, foto, cxFoto - raioFoto, cyFoto - raioFoto, raioFoto * 2, raioFoto * 2)
+    else { ctx.fillStyle = 'rgba(244, 237, 224, 0.12)'; ctx.fillRect(cxFoto - raioFoto, cyFoto - raioFoto, raioFoto * 2, raioFoto * 2) }
+    ctx.restore()
+    ctx.strokeStyle = cor
+    ctx.lineWidth = 4
+    ctx.beginPath()
+    ctx.arc(cxFoto, cyFoto, raioFoto, 0, Math.PI * 2)
+    ctx.stroke()
+
+    const tx = cxFoto + raioFoto + 36
+    rotulo(ctx, dados.dublador.personagem ? `COM A VOZ DE · ${dados.dublador.personagem.toLocaleUpperCase('pt-BR')}` : 'COM A VOZ DE', tx, cyFoto - 22)
+    textoComLimite(ctx, dados.dublador.nome, tx, cyFoto + 34, interno - (tx - margem) - 44, {
+      fonte: `800 44px ${FONTE_TITULO}`, cor: '#f4ede0', maxLinhas: 1, alturaLinha: 48,
+    })
+    y += alturaDub + 32
+  }
+
+  // rodapé, logo abaixo do último bloco (a altura do cartão acompanha o conteúdo)
+  ctx.font = `600 28px ${FONTE_UI}`
+  ctx.fillStyle = 'rgba(244, 237, 224, 0.45)'
+  ctx.fillText('Dublagem brasileira, episódio a episódio · mustwatch-app.web.app', margem, y + 52)
+
+  return y + 52 + margem // a altura que o conteúdo pediu
+}
+
+/*
+ * A altura que o cartão deve ter: a do conteúdo, presa entre o quadrado e o 4:5.
+ *
+ * Fixar 4:5 deixava um buraco embaixo quando o episódio não tem nota, nem tags, nem dublador
+ * — e é justamente o cartão mais comum de quem acabou de instalar o app. Entre 1:1 e 4:5 toda
+ * altura é aceita inteira no feed e entra centralizada no story, então dá para seguir o
+ * conteúdo sem perder nenhum dos dois lugares.
+ */
+export function alturaDoCartao(conteudo, largura) {
+  const minimo = largura // 1:1
+  const maximo = Math.round(largura * 5 / 4) // 4:5
+  return Math.round(Math.min(maximo, Math.max(minimo, conteudo)))
+}
+
+function cartaoInterno(ctx, x, y, l, a) {
+  ctx.fillStyle = 'rgba(244, 237, 224, 0.06)'
+  retanguloArredondado(ctx, x, y, l, a, 32)
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(244, 237, 224, 0.1)'
+  ctx.lineWidth = 2
+  ctx.stroke()
+}
+
+function rotulo(ctx, texto, x, y) {
+  ctx.font = `700 24px ${FONTE_UI}`
+  ctx.fillStyle = 'rgba(244, 237, 224, 0.5)'
+  ctx.fillText(texto, x, y)
+}
+
+/* ─── cores ───────────────────────────────────────────────────────────────── */
+
+const paraRgb = (cor) => {
+  const hex = String(cor || '').trim()
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex)
+  if (m) return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16))
+  const rgb = /rgba?\(([^)]+)\)/i.exec(hex)
+  if (rgb) return rgb[1].split(',').slice(0, 3).map((n) => Number(n.trim()) || 0)
+  return [233, 182, 73]
+}
+const corComAlfa = (cor, alfa) => `rgba(${paraRgb(cor).join(', ')}, ${alfa})`
+function misturar(a, b, peso) {
+  const [ar, ag, ab] = paraRgb(a)
+  const [br, bg, bb] = paraRgb(b)
+  const m = (x, y) => Math.round(x * (1 - peso) + y * peso)
+  return `rgb(${m(ar, br)}, ${m(ag, bg)}, ${m(ab, bb)})`
+}
+
+/* ─── a função que a tela usa ─────────────────────────────────────────────── */
+
+/*
+ * Monta o cartão e devolve { blob, url }. As fontes são esperadas antes de desenhar: sem
+ * isso o canvas desenha com a fonte do sistema e o cartão sai com outra cara.
+ */
+export async function gerarCartao(dados, { cenaUrl = null, dubladorUrl = null, tamanho = TAMANHOS.cartao } = {}) {
+  const [cena, dublador] = await Promise.all([carregarImagem(cenaUrl), carregarImagem(dubladorUrl)])
+
+  if (document.fonts?.ready) {
+    try {
+      await Promise.all([
+        document.fonts.load(`800 76px ${FONTE_TITULO}`),
+        document.fonts.load(`700 28px ${FONTE_UI}`),
+      ])
+    } catch { /* sem a fonte certa o cartão ainda sai */ }
+  }
+
+  /*
+   * Duas passadas: a primeira só para saber de quanta altura este cartão precisa (desenhar
+   * é a maneira mais confiável de medir, porque o texto quebra conforme a fonte de verdade),
+   * e a segunda no tamanho certo. Custa alguns milissegundos e evita cartão com buraco.
+   */
+  const regua = document.createElement('canvas')
+  regua.width = tamanho.largura
+  regua.height = tamanho.altura
+  const conteudo = desenharCartao(regua.getContext('2d'), dados, { cena, dublador }, tamanho)
+
+  const canvas = document.createElement('canvas')
+  canvas.width = tamanho.largura
+  canvas.height = alturaDoCartao(conteudo, tamanho.largura)
+  const ctx = canvas.getContext('2d')
+  desenharCartao(ctx, dados, { cena, dublador }, { largura: canvas.width, altura: canvas.height })
+
+  const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/png'))
+  if (!blob) throw new Error('não foi possível gerar a imagem')
+  return { blob, url: URL.createObjectURL(blob), semCena: Boolean(cenaUrl) && !cena }
+}
