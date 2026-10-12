@@ -17,6 +17,7 @@ import {
   filtroDeStreaming,
   generosFavoritos,
   generosForaDeHoje,
+  legendaDaEscolha,
   parametrosDaResposta,
   pontuar,
   precisaConferir,
@@ -550,4 +551,11 @@ test('guardado quebrado ou de versão antiga volta ao padrão, campo por campo',
   assert.deepEqual(respostaGuardada('lixo'), RESPOSTA_PADRAO)
   assert.deepEqual(respostaGuardada({ tempo: 'pouco', companhia: 'turma', pegada: 'tenso', extra: 1 }),
     { tempo: 'pouco', companhia: RESPOSTA_PADRAO.companhia, pegada: 'tenso' })
+})
+
+test('legenda: filme com ano; série em andamento com temporada, episódio e duração', () => {
+  assert.equal(legendaDaEscolha({ ano: '2014', tipo: 'filme' }), '2014 · Filme')
+  assert.equal(legendaDaEscolha({ tipo: 'serie' }), 'Série')
+  assert.equal(legendaDaEscolha({ tipo: 'serie', proximo: { temporada: 2, episodio: 5, duracao: 47 } }), 'Série · T2 · E5 · 47 min')
+  assert.equal(legendaDaEscolha({ tipo: 'serie', proximo: { temporada: 1, episodio: 1, duracao: null } }), 'Série · T1 · E1')
 })

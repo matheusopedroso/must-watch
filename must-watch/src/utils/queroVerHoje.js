@@ -532,3 +532,13 @@ export function respostaGuardada(salvo) {
     return [p.id, p.opcoes.some((o) => o.id === valor) ? valor : RESPOSTA_PADRAO[p.id]]
   }))
 }
+
+/* ─── a legenda de uma escolha ─────────────────────────────────────────────── */
+
+/* "2014 · Filme", ou, na série em andamento, "Série · T2 · E5 · 47 min" */
+export function legendaDaEscolha(midia) {
+  const partes = midia?.proximo
+    ? ['Série', `T${midia.proximo.temporada} · E${midia.proximo.episodio}`, midia.proximo.duracao ? `${midia.proximo.duracao} min` : null]
+    : [midia?.ano, midia?.tipo === 'serie' ? 'Série' : 'Filme']
+  return partes.filter(Boolean).join(' · ')
+}
