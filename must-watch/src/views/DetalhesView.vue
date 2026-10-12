@@ -16,7 +16,7 @@ import ModalCanalPluto from '@/components/titulo/ModalCanalPluto.vue'
 import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
-import { detalhes as buscarDetalhes, imagem, imagemFundo } from '@/services/tmdb'
+import { detalhes as buscarDetalhes, imagem, imagemFundo, notasDoTitulo } from '@/services/tmdb'
 import { TIPOS, formatarDuracao, plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { useUiStore } from '@/stores/ui'
 import { useListasStore } from '@/stores/listas'
@@ -100,7 +100,7 @@ watch(
 
     erro.value = false
     midia.value = ui.obter(c)
-    if (midia.value?.completo) return
+    if (midia.value?.completo) { buscarNotas(midia.value, c); return }
 
     try {
       const completo = await buscarDetalhes(tipo.value, id.value)
@@ -109,6 +109,8 @@ watch(
       midia.value = completo
       ui.lembrar(completo)
       listas.atualizarComDetalhes(completo)
+      // as notas do OMDb chegam DEPOIS, sem segurar a tela (ver services/tmdb/detalhes.js)
+      buscarNotas(completo, c)
     } catch {
       if (chave.value === c) erro.value = true
     }
@@ -116,10 +118,32 @@ watch(
   { immediate: true },
 )
 
+/*
+ * As notas externas (IMDb, Rotten Tomatoes, Metacritic) não fazem mais a página esperar.
+ *
+ * A função `notasOmdb`, fria, leva segundos; com o `await` lá no serviço, a tela ficava em
+ * branco esse tempo todo por causa de uma linha de três números. Agora o título desenha com o
+ * que o TMDB já deu, e a linha de notas mostra o esqueleto até elas chegarem — que era o que
+ * esse esqueleto sempre quis dizer.
+ */
+const notasPendentes = ref(false)
+async function buscarNotas(m, c) {
+  if (!m || m.notaImdb !== undefined) return   // já tem (veio do cache da sessão)
+  if (!m.imdb) { m.premios = null; return }
+  notasPendentes.value = true
+  try {
+    const notas = await notasDoTitulo(m.imdb)
+    if (chave.value === c) Object.assign(m, notas)
+  } catch {
+    if (chave.value === c) Object.assign(m, { notaImdb: null, rottenTomatoes: null, metacritic: null, premios: null })
+  } finally {
+    if (chave.value === c) notasPendentes.value = false
+  }
+}
+
 const carregando = computed(() => !midia.value?.completo && !erro.value)
-// Enquanto os detalhes completos (com as notas do OMDb) não chegam, a linha de notas
-// mostra um esqueleto da mesma altura
-const carregandoNotas = computed(() => Boolean(midia.value && !midia.value.completo))
+// a linha de notas mostra um esqueleto da mesma altura enquanto as notas não chegam
+const carregandoNotas = computed(() => Boolean(midia.value && (!midia.value.completo || notasPendentes.value)))
 
 // cores do Metacritic: verde (61+), amarelo (40–60), vermelho (até 39)
 const corMetacritic = (v) => (v >= 61 ? 'boa' : v >= 40 ? 'media' : 'ruim')

@@ -3,8 +3,10 @@
  *
  * Elas vêm da Cloud Function `notasOmdb`, que guarda a resposta por 7 dias no servidor. No
  * cliente o cache era só um Map de memória: recarregar a página, ou voltar ao app no dia
- * seguinte, chamava a função de novo para o MESMO título. Cada chamada é uma invocação paga
- * e ainda segura a tela, porque `detalhes()` espera por ela antes de devolver o título.
+ * seguinte, chamava a função de novo para o MESMO título. Cada chamada é uma invocação paga.
+ *
+ * (A tela não espera mais por ela: `detalhes()` dispara o pedido e segue, e a linha de notas
+ * aparece quando a resposta chega. Ver services/tmdb/detalhes.js.)
  *
  * Aqui o aparelho guarda pelos mesmos 7 dias do servidor. São poucos bytes por título, e com
  * teto: ao passar de MAX_NOTAS, as mais antigas saem. Nota é enfeite — localStorage cheio,

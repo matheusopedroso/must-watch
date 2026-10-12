@@ -191,15 +191,34 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
           'Author',
         ].includes(p.job)),
       )
-  if (comNotas) {
-    const notas = await notasExternas(m.imdb)
-    m.notaImdb = notas?.imdb || null
-    m.votosImdb = notas?.votosImdb || null
-    m.rottenTomatoes = notas?.rottenTomatoes ?? null
-    m.metacritic = notas?.metacritic ?? null
-    m.premios = premiosPtBr(notas?.premios)
-  }
+  /*
+   * As notas do OMDb NÃO são esperadas aqui.
+   *
+   * Esperar era o que fazia a página inteira ficar em branco até a função `notasOmdb`
+   * responder — e, fria, ela leva segundos. Medido num cenário com a função em 3s: o título
+   * do filme só aparecia depois de 4,3s, com a tela vazia o tempo todo.
+   *
+   * Mas o pedido SAI daqui, sem await: assim ele corre junto com o desenho da tela em vez de
+   * começar depois dela. Quem mostra as notas (views/DetalhesView.vue) chama
+   * `notasDoTitulo()` logo em seguida e cai no mesmo pedido, que já está a caminho.
+   */
+  if (comNotas && m.imdb) notasDoTitulo(m.imdb).catch(() => null)
   return m
+}
+
+/*
+ * As notas externas já no formato da tela. Chamar duas vezes o mesmo título não custa duas
+ * vezes: a promessa fica guardada (notasExternas), e o aparelho guarda a resposta por 7 dias.
+ */
+export async function notasDoTitulo(imdbId) {
+  const notas = await notasExternas(imdbId)
+  return {
+    notaImdb: notas?.imdb || null,
+    votosImdb: notas?.votosImdb || null,
+    rottenTomatoes: notas?.rottenTomatoes ?? null,
+    metacritic: notas?.metacritic ?? null,
+    premios: premiosPtBr(notas?.premios),
+  }
 }
 
 /* Classificação indicativa: Brasil primeiro, Estados Unidos como reserva */
