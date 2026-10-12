@@ -7,6 +7,10 @@ body {
   margin: 0;
   padding: 0;
 }
+/* pinça amplia (acessibilidade); o toque duplo não — evita zoom sem querer ao tocar rápido num botão */
+html {
+  touch-action: manipulation;
+}
 body {
   background: var(--ink);
   color: var(--cream);
@@ -19,6 +23,20 @@ select,
 input,
 textarea {
   font-size: 16px; /* evita o zoom automático no iPhone */
+}
+
+/*
+ * Celular/tablet: abaixo de 16px o iPhone dá zoom sozinho ao tocar no campo (e não volta).
+ * Vale para todo campo de texto, mesmo os que têm tamanho menor no próprio componente —
+ * por isso o !important. No computador (mouse) cada campo mantém o tamanho dele.
+ * O zoom de pinça continua livre (acessibilidade).
+ */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
