@@ -185,7 +185,7 @@ function tentarDeNovo(chave) {
 
       <!-- só um streaming: filtra na tela o que já carregou (sem consultar de novo) -->
       <div v-if="servicos.length > 1 || servico" class="servicos d-flex gap-sx" role="group" :aria-label="ehVod ? 'Ver só uma loja' : 'Ver só um streaming'">
-        <button class="chip" :class="{ ativo: !servico }" type="button" :aria-pressed="!servico" @click="servico = ''">{{ ehVod ? 'Todas as lojas' : 'Todos os streamings' }}</button>
+        <button class="chip" :class="{ ativo: !servico }" type="button" :aria-pressed="!servico" @click="servico = ''">{{ ehVod ? 'Todas as lojas' : provedores.length ? 'Todos os meus' : 'Todos os streamings' }}</button>
         <button
           v-for="s in servicos"
           :key="s.nome"
@@ -273,9 +273,8 @@ function tentarDeNovo(chave) {
 .explica { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
 .filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top:24px; }
 .topo .explica { flex-basis: 100%; text-align: center; }
-/* streamings: uma linha que rola para o lado (podem ser muitos) */
-.servicos { flex-basis: 100%; justify-content: safe center; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
-.servicos::-webkit-scrollbar { display: none; }
+/* streamings: no computador quebram em linhas (todos à vista, mesmo com muitos escolhidos) */
+.servicos { flex-basis: 100%; flex-wrap: wrap; justify-content: center; }
 .servicos .chip { flex: 0 0 auto; }
 .chip-logo { width: 18px; height: 18px; object-fit: cover; }
 .chip-servico small { color: var(--muted); font-size: 10px; font-weight: 700; }
@@ -320,6 +319,13 @@ function tentarDeNovo(chave) {
 
 @media (max-width: 560px) {
   .descobrir { width: calc(100% - 24px); }
+  /* celular: uma linha que rola, de borda a borda; o fim esmaece para mostrar que há mais */
+  .servicos {
+    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none;
+    flex-basis: calc(100% + 24px); margin-inline: -12px; padding: 0 32px 4px 12px; /* flex: a margem negativa sozinha não alarga */
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  .servicos::-webkit-scrollbar { display: none; }
   .dia { padding-left: 16px; }
   .ponto { left: -23px; width: 11px; height: 11px; }
   .linha::before { left: -16px; width: 9px; top: 28px; }
