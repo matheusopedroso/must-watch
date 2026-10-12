@@ -1,0 +1,40 @@
+/*
+ * A importação de dublagens em lote ligada às peças de verdade: Dublagem Wiki, TMDB (pela
+ * importação de cada página), Firestore e a Auditoria. O motor fica em
+ * composables/motorImportacaoLote.js. Ao abrir a tela, retoma o progresso do banco se o
+ * navegador o perdeu; ao sair, termina a página atual e para.
+ */
+import { onBeforeUnmount, onMounted } from 'vue'
+import { useDublagensStore } from '@/stores/dublagens'
+import { useEstudiosStore } from '@/stores/estudios'
+import { useUiStore } from '@/stores/ui'
+import { listarPaginasDaCategoria, urlDaPagina } from '@/services/dublagemWiki'
+import { carregarProgressoLoteFirebase, listarProblemasDublagemFirebase, paginasJaImportadasFirebase, salvarProgressoLoteFirebase } from '@/services/firebase'
+import { importarPaginaDaWiki } from '@/services/importacaoEmLote'
+import { idAuditoriaPagina, registrarProblemaDublagem, resolverProblemaDublagem } from '@/services/auditoriaDublagens'
+import { criarImportacaoLote } from '@/composables/motorImportacaoLote'
+
+export function useImportacaoLote() {
+  const dublagens = useDublagensStore()
+  const estudios = useEstudiosStore()
+  const ui = useUiStore()
+
+  const lote = criarImportacaoLote({
+    listarPaginas: listarPaginasDaCategoria,
+    importarPagina: (pagina, tipo) => importarPaginaDaWiki(pagina, tipo, { dublagens, estudios }),
+    urlDaPagina,
+    paginasJaImportadas: paginasJaImportadasFirebase,
+    carregarProgresso: carregarProgressoLoteFirebase,
+    salvarProgresso: salvarProgressoLoteFirebase,
+    listarErros: (opcoes) => listarProblemasDublagemFirebase('erro', opcoes),
+    registrarProblema: registrarProblemaDublagem,
+    resolverProblema: resolverProblemaDublagem,
+    idAuditoria: idAuditoriaPagina,
+    confirmar: (opcoes) => ui.confirmar({ grupo: 'Importar dublagens', ...opcoes }),
+    dormir: (ms) => new Promise((r) => setTimeout(r, ms)),
+  })
+
+  onMounted(lote.retomarDoBanco)
+  onBeforeUnmount(lote.interromper)
+  return lote
+}

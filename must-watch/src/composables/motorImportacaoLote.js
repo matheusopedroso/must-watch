@@ -1,0 +1,242 @@
+/*
+ * O motor da importação de dublagens em lote (admin). Não fala com nada sozinho: recebe as
+ * funções da wiki, do banco e da auditoria (`deps`), e por isso roda nos testes com uma wiki de
+ * mentira (tests/importacao-lote-motor.test.mjs). Quem liga as de verdade é
+ * composables/useImportacaoLote.js; as regras puras ficam em utils/importacaoLote.js.
+ *
+ * Percorre uma categoria da Dublagem Wiki em blocos de 50, pula o que já foi feito (memória
+ * deste navegador + consulta ao banco, sem abrir a página) e importa uma página por vez. O
+ * progresso fica no navegador e no Firestore: dá para pausar, fechar a aba e continuar.
+ */
+import { computed, ref } from 'vue'
+import { useLocalStorage } from '@vueuse/core'
+import {
+  LIMITE_VISTAS, MAX_ERROS_SEGUIDOS, MAX_REGISTRO, MOTIVO_AUDITORIA, PAUSA_ENTRE_PAGINAS, SALVAR_A_CADA,
+  avisoErrosNaFila, categoriaPorNome, entradaDoRegistro, estadoInicial, estadoRetomado, jaComecou as comecou,
+  linksDasPaginas, paginasNoBanco, podePular, progressoParaSalvar, semAsVistas, somarResultado, vistasLimitadas,
+} from '@/utils/importacaoLote'
+
+/*
+ * deps: {
+ *   listarPaginas(categoria, continuar, { aPartirDe }) → { titulos, pageids, continuar }
+ *   importarPagina(pagina, tipo) → { status, titulo, chave, tipo, id, atores, mensagem }
+ *   urlDaPagina(titulo), paginasJaImportadas({ pageids, urls }) → { pageids: Set, urls: Set }
+ *   carregarProgresso(categoria), salvarProgresso(categoria, progresso)
+ *   listarErros({ depoisDe, limite }) → { itens, fim }   (a Auditoria)
+ *   registrarProblema(problema), resolverProblema({ chave, pagina }), idAuditoria(pagina)
+ *   confirmar({ titulo, mensagem, confirmar }) → boolean
+ *   dormir(ms)
+ * }
+ */
+export function criarImportacaoLote(deps) {
+  const estado = useLocalStorage('mustwatch:importacao-lote', estadoInicial(), { mergeDefaults: true })
+  // páginas já vistas neste navegador (as mais recentes): título -> { status, em }
+  const vistas = useLocalStorage('mustwatch:importacao-lote-paginas', {}, { onError: () => { vistas.value = {} } })
+  // últimas páginas processadas — guardadas no navegador para aparecerem ao voltar
+  const registro = useLocalStorage('mustwatch:importacao-lote-registro', [], { onError: () => { registro.value = registro.value.slice(0, 10) } })
+
+  const rodando = ref(false)
+  const atual = ref('')
+  const retomadoDoBanco = ref(false)
+  const buscandoErros = ref(false)
+  let parar = false
+
+  const categoriaAtual = computed(() => categoriaPorNome(estado.value.categoria))
+  const jaComecou = computed(() => comecou(estado.value))
+  const totalVistas = computed(() => Object.keys(vistas.value).length)
+
+  const lembrarVistas = (novas) => { vistas.value = vistasLimitadas(vistas.value, novas, LIMITE_VISTAS) }
+
+  /* tira do bloco o que já foi feito: pela memória daqui e pelo Firestore */
+  async function filtrarJaFeitas(titulos, pageids = {}) {
+    const pendentes = titulos.filter((t) => !podePular(vistas.value[t]))
+    if (!pendentes.length) return { restantes: [], puladas: titulos.length }
+    const links = linksDasPaginas(pendentes, deps.urlDaPagina)
+    let noBanco = { pageids: new Set(), urls: new Set() }
+    try {
+      noBanco = await deps.paginasJaImportadas({
+        pageids: pendentes.map((t) => pageids[t]).filter(Boolean),
+        urls: [...links.keys()],
+      })
+    } catch (erro) {
+      console.warn('[Must Watch] Não foi possível conferir as páginas já importadas:', erro)
+    }
+    const feitas = paginasNoBanco(pendentes, pageids, noBanco, links)
+    if (feitas.size) lembrarVistas(Object.fromEntries([...feitas].map((t) => [t, { status: 'ja-tem', em: Date.now() }])))
+    const restantes = pendentes.filter((t) => !feitas.has(t))
+    return { restantes, puladas: titulos.length - restantes.length }
+  }
+
+  function anotar(pagina, resultado) {
+    // auditoria: guarda o problema (todas as páginas, em qualquer navegador) ou limpa se deu certo
+    const motivo = MOTIVO_AUDITORIA[resultado.status]
+    if (motivo) {
+      deps.registrarProblema({
+        id: deps.idAuditoria(pagina),
+        motivo,
+        origem: 'lote',
+        titulo: resultado.titulo || null,
+        chave: resultado.chave || null,
+        pagina,
+        url: deps.urlDaPagina(pagina),
+        mensagem: resultado.mensagem || null,
+      })
+    } else {
+      deps.resolverProblema({ chave: resultado.chave, pagina })
+    }
+    registro.value = [entradaDoRegistro(pagina, resultado), ...registro.value].slice(0, MAX_REGISTRO)
+    lembrarVistas({ [pagina]: { status: resultado.status, em: Date.now() } })
+    estado.value.ultima = pagina
+    estado.value.totais = somarResultado(estado.value.totais, resultado)
+  }
+
+  /* Progresso no Firestore: a cada bloco, a cada 10 páginas e ao pausar */
+  function salvarProgresso() {
+    deps.salvarProgresso(estado.value.categoria, progressoParaSalvar(estado.value)).catch(() => {})
+  }
+
+  /* o próximo bloco de páginas da categoria → false se não há mais nada */
+  async function proximoBloco() {
+    if (estado.value.terminou) return false
+    atual.value = 'Buscando mais páginas na wiki…'
+    const bloco = await deps.listarPaginas(estado.value.categoria, estado.value.continuar, { aPartirDe: estado.value.aPartirDe })
+    estado.value.continuar = bloco.continuar
+    estado.value.aPartirDe = ''
+    salvarProgresso()
+    if (!bloco.continuar) estado.value.terminou = true
+    if (!bloco.titulos.length) return false
+    // pula o que já foi feito, sem abrir cada página
+    atual.value = 'Conferindo o que já foi importado…'
+    const { restantes, puladas } = await filtrarJaFeitas(bloco.titulos, bloco.pageids)
+    estado.value.totais.puladas = (estado.value.totais.puladas || 0) + puladas
+    estado.value.fila = restantes
+    return true
+  }
+
+  async function iniciar() {
+    if (rodando.value) return
+    rodando.value = true
+    parar = false
+    let errosSeguidos = 0
+    try {
+      while (!parar) {
+        if (!estado.value.fila.length) {
+          if (!(await proximoBloco())) break
+          if (!estado.value.fila.length) continue
+        }
+
+        const pagina = estado.value.fila[0]
+        atual.value = pagina
+        try {
+          anotar(pagina, await deps.importarPagina(pagina, categoriaAtual.value.tipo))
+          errosSeguidos = 0
+        } catch (erro) {
+          anotar(pagina, { status: 'erro', mensagem: erro?.message || String(erro) })
+          errosSeguidos++
+          if (errosSeguidos >= MAX_ERROS_SEGUIDOS) {
+            atual.value = `Pausado: ${MAX_ERROS_SEGUIDOS} erros seguidos. Confira a conexão e continue.`
+            break
+          }
+        }
+        estado.value.fila = estado.value.fila.slice(1)
+        if (estado.value.totais.processadas % SALVAR_A_CADA === 0) salvarProgresso()
+        await deps.dormir(PAUSA_ENTRE_PAGINAS)
+      }
+    } catch (erro) {
+      atual.value = `Pausado: não foi possível listar as páginas (${erro?.message || erro}).`
+    } finally {
+      rodando.value = false
+      salvarProgresso()
+      if (estado.value.terminou && !estado.value.fila.length) atual.value = 'Categoria concluída ✓'
+      else if (parar) atual.value = 'Pausado.'
+    }
+  }
+
+  function pausar() {
+    parar = true
+    atual.value = 'Pausando depois desta página…'
+  }
+  /* saiu da tela: termina a página atual e para (sem mexer no aviso) */
+  function interromper() { parar = true }
+
+  /* se o navegador perdeu o estado (localStorage apagado), retoma do Firestore ao abrir */
+  async function retomarDoBanco() {
+    if (jaComecou.value || estado.value.continuar) return
+    const salvo = await deps.carregarProgresso(estado.value.categoria).catch(() => null)
+    const retomado = estadoRetomado(estado.value, salvo)
+    if (!retomado) return
+    estado.value = retomado
+    retomadoDoBanco.value = true
+  }
+
+  function trocarCategoria(nome) {
+    if (rodando.value) return
+    estado.value = estadoInicial(nome)
+    registro.value = []
+    atual.value = ''
+    retomadoDoBanco.value = false
+    retomarDoBanco()
+  }
+
+  async function recomecar() {
+    if (rodando.value) return
+    if (!(await deps.confirmar({ titulo: 'Recomeçar a categoria?', mensagem: 'Os totais serão zerados. As páginas já feitas são puladas rapidamente.', confirmar: 'Recomeçar' }))) return
+    estado.value = estadoInicial(estado.value.categoria)
+    registro.value = []
+    atual.value = ''
+    salvarProgresso() // zera também no banco
+  }
+
+  /* esquece as páginas vistas neste navegador (as que estão no banco continuam sendo puladas) */
+  async function esquecerVistas() {
+    if (rodando.value) return
+    if (!(await deps.confirmar({ titulo: 'Esquecer as páginas vistas?', mensagem: 'As que não tiveram correspondência serão tentadas de novo.', confirmar: 'Esquecer' }))) return
+    vistas.value = {}
+  }
+
+  /*
+   * Refazer os erros: as páginas com erro ficam na Auditoria (todas, em qualquer navegador).
+   * Entram no começo da fila (até 500 por vez) e a importação segue normalmente depois.
+   */
+  async function refazerErros() {
+    if (rodando.value || buscandoErros.value) return
+    buscandoErros.value = true
+    try {
+      const paginas = []
+      let depoisDe = null
+      for (let i = 0; i < 5; i++) {
+        const { itens, fim } = await deps.listarErros({ depoisDe, limite: 100 })
+        paginas.push(...itens.filter((p) => p.motivo === 'erro' && p.pagina).map((p) => p.pagina))
+        if (fim || !itens.length) break
+        depoisDe = itens[itens.length - 1].ultimaEm
+      }
+      const novas = [...new Set(paginas)].filter((p) => !estado.value.fila.includes(p))
+      if (!novas.length) {
+        atual.value = 'Nenhuma página com erro para refazer ✓'
+        return
+      }
+      vistas.value = semAsVistas(vistas.value, novas) // senão seriam puladas
+      estado.value = { ...estado.value, fila: [...novas, ...estado.value.fila] }
+      atual.value = avisoErrosNaFila(novas.length)
+      iniciar()
+    } catch (e) {
+      atual.value = `Não foi possível buscar os erros (${e?.message || e}).`
+    } finally {
+      buscandoErros.value = false
+    }
+  }
+
+  /* começar a partir de um título (ex.: depois de limpar tudo, retomar de onde parou) */
+  function comecarAPartirDe(titulo) {
+    const limpo = String(titulo || '').trim()
+    if (!limpo || rodando.value) return false
+    estado.value = { ...estado.value, continuar: null, aPartirDe: limpo, fila: [], terminou: false }
+    atual.value = `Vai começar em “${limpo}”. Toque em Continuar.`
+    return true
+  }
+
+  return {
+    estado, registro, rodando, atual, retomadoDoBanco, buscandoErros, categoriaAtual, jaComecou, totalVistas,
+    iniciar, pausar, interromper, retomarDoBanco, trocarCategoria, recomecar, esquecerVistas, refazerErros, comecarAPartirDe,
+  }
+}
