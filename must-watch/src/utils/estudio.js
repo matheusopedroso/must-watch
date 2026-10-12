@@ -4,8 +4,7 @@
  * Testes em tests/estudio.test.mjs.
  */
 import { idDaPessoa } from '@/utils/pessoaLocal'
-
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
+import { plural } from '@/utils/midia'
 
 /* ─── cabeçalho ────────────────────────────────────────────────────────────── */
 

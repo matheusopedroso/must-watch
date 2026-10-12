@@ -11,12 +11,11 @@ import ModoTesteAdmin from '@/components/ModoTesteAdmin.vue'
 import PlutoAdmin from '@/components/PlutoAdmin.vue'
 import AvisosAdmin from '@/components/AvisosAdmin.vue'
 import TraktAdmin from '@/components/TraktAdmin.vue'
+import { plural } from '@/utils/midia'
 
 const lerLocal = (chave) => {
   try { return JSON.parse(localStorage.getItem(chave) || 'null') } catch { return null }
 }
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
-
 function statusLote() {
   const e = lerLocal('mustwatch:importacao-lote')
   if (!e?.totais?.processadas && !e?.fila?.length) return 'Ainda não iniciada'

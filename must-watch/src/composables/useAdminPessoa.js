@@ -15,9 +15,10 @@ import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useSincronizarPessoa } from '@/composables/useSincronizarPessoa'
 import { useNaoDublador } from '@/composables/useNaoDublador'
+import { useDubladoresStore } from '@/stores/dubladores'
 import { opcoesAdminPessoa } from '@/utils/pessoa'
-
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
+import { avisoExcluido, confirmarExclusao } from '@/utils/dubladores'
+import { plural } from '@/utils/midia'
 
 export function useAdminPessoa(
   { id, semTmdb, pessoa, pessoaBase, dublagens, perfilDublador, dubladoresDoAtor, recarregarDublagem },
@@ -28,6 +29,7 @@ export function useAdminPessoa(
   const ui = useUiStore()
   const conta = useContaStore()
   const dublagensStore = useDublagensStore()
+  const dubladoresStore = useDubladoresStore()
   const pessoasStore = usePessoasStore()
 
   const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
@@ -75,22 +77,16 @@ export function useAdminPessoa(
   const excluindoDublador = ref(false)
   async function excluirDublador() {
     if (excluindoDublador.value || !pessoa.value) return
-    const total = dublagens.value.length
-    if (!(await ui.confirmar({
-      grupo: 'Dublador',
-      titulo: `Excluir ${nome()} das dublagens?`,
-      mensagem: `Ele sai de ${plural(total, 'dublagem', 'dublagens')} e do índice de dubladores${semTmdb.value ? ', e some da busca' : ''}. Os atores ficam sem esse dublador. Não dá para desfazer.`,
-      confirmar: 'Excluir',
-      perigo: true,
-    }))) return
+    if (!(await ui.confirmar(confirmarExclusao({ nome: nome(), total: dublagens.value.length, semTmdb: semTmdb.value })))) return
     excluindoDublador.value = true
     try {
-      const resultado = await dublagensStore.excluirDublador(route.params.id)
+      // pela lista de dubladores: além das dublagens, sai também da lista /dubladores já carregada
+      const resultado = await dubladoresStore.excluir(route.params.id)
       if (!resultado) {
         ui.avisar('Não foi possível excluir agora')
         return
       }
-      ui.avisar(`${nome()} excluído de ${plural(resultado.obras.length, 'dublagem', 'dublagens')}`)
+      ui.avisar(avisoExcluido(nome(), resultado.obras.length))
       dublagens.value = []
       if (semTmdb.value) router.back()
     } finally {

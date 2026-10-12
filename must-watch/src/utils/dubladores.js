@@ -1,0 +1,77 @@
+/*
+ * Dubladores (lista /dubladores e ações de admin sobre um dublador), na parte que é só REGRA:
+ * quem aparece em cada filtro, os textos do cartão, o menu "⋮" e as mensagens das ações.
+ * As confirmações e avisos de excluir são os mesmos na lista e na página da pessoa
+ * (composables/useAdminPessoa.js). Testes em tests/dubladores.test.mjs.
+ */
+import { plural } from '@/utils/midia'
+
+export const FILTROS_ADMIN = [
+  { id: 'todos', rotulo: 'Todos' },
+  { id: 'semTmdb', rotulo: 'Sem TMDB' },
+  { id: 'desativados', rotulo: 'Desativados' },
+]
+
+/* quem aparece: desativado nunca para o público; o admin filtra por sem TMDB ou desativados */
+export function apareceNaLista({ ehAdmin, filtro, desativado, semTmdb }) {
+  if (!ehAdmin) return !desativado
+  if (filtro === 'semTmdb') return semTmdb
+  if (filtro === 'desativados') return desativado
+  return true
+}
+
+/* "12 títulos" e "Estúdio A, Estúdio B — Título 1 · Título 2" */
+export const detalheDoDublador = (d) => plural(d.obras, 'título', 'títulos')
+export const resumoDoDublador = (d) => [d.estudios.join(', '), d.titulos.join(' · ')].filter(Boolean).join(' — ')
+
+/* o "⋮" de admin de um cartão da lista (ModalAcoes) */
+export function opcoesDoDublador(d, { semTmdb = false, temBiografia = false } = {}) {
+  if (!d) return []
+  return [
+    { id: 'wiki', icone: 'wiki', rotulo: 'Completar pela wiki', descricao: 'Preenche só o que falta (foto, biografia, datas) pela página com o mesmo nome' },
+    {
+      id: 'descricao',
+      icone: 'texto',
+      rotulo: 'Gerar descrição',
+      descricao: temBiografia
+        ? 'Substitui a biografia atual por um texto com os trabalhos cadastrados'
+        : 'Monta a biografia com os trabalhos cadastrados (atores, títulos e estúdios)',
+    },
+    {
+      id: 'sincronizar',
+      icone: 'sincronizar',
+      rotulo: 'Sincronizar dados',
+      descricao: semTmdb ? 'Sem página no TMDB para sincronizar' : 'Busca nome e foto no TMDB e atualiza as dublagens',
+      desativado: semTmdb,
+    },
+    !semTmdb && {
+      id: 'nao-dublador',
+      icone: 'nao-dublador',
+      rotulo: 'Não é dublador',
+      descricao: 'Ator ligado por engano: as dublagens vão para uma pessoa do app com o mesmo nome',
+    },
+    { id: 'excluir', icone: 'excluir', rotulo: 'Excluir dublador', descricao: `Sai de ${detalheDoDublador(d)}; não dá para desfazer`, perigo: true },
+  ].filter(Boolean)
+}
+
+/* ─── mensagens ────────────────────────────────────────────────────────────── */
+
+const ROTULOS_CAMPOS = { foto: 'foto', biografia: 'biografia', nascimento: 'nascimento', localNascimento: 'local', situacao: 'situação', falecimento: 'falecimento' }
+
+/* o aviso depois de "Completar pela wiki" (pessoas.completarPelaWiki) */
+export function avisoDaWiki(nome, r) {
+  if (r?.status === 'completado') return `${nome}: ${r.campos.map((c) => ROTULOS_CAMPOS[c] || c).join(', ')} pela wiki ✓`
+  if (r?.status === 'nada-novo') return `${nome}: nada novo na wiki`
+  return `Sem página "${nome}" na wiki. Para outra grafia, use Editar na página do dublador.`
+}
+
+/* a confirmação de excluir um dublador de todas as dublagens (ui.confirmar) */
+export const confirmarExclusao = ({ nome, total, semTmdb }) => ({
+  grupo: 'Dublador',
+  titulo: `Excluir ${nome} das dublagens?`,
+  mensagem: `Ele sai de ${plural(total, 'dublagem', 'dublagens')} e do índice de dubladores${semTmdb ? ', e some da busca' : ''}. Os atores ficam sem esse dublador. Não dá para desfazer.`,
+  confirmar: 'Excluir',
+  perigo: true,
+})
+
+export const avisoExcluido = (nome, total) => `${nome} excluído de ${plural(total, 'dublagem', 'dublagens')}`
