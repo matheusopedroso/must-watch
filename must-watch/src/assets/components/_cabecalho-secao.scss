@@ -20,7 +20,11 @@ gap: 8px;
   min-width: 0;
   font-family: var(--display);
   font-size: clamp(16px, 3.8vw, 24px);
+  font-weight: inherit;
   line-height: 1;
+  /* o das Sugestões é <h1> (o título da Início): sem a margem e o negrito do navegador,
+     ele fica igual aos das outras seções, que são <span> */
+  margin: 0;
 }
 .cabecalho-secao-icone {
   width: 28px;
