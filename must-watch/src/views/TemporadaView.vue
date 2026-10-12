@@ -1,4 +1,5 @@
 <script setup>
+import { dataCurta as formatarData } from '@/utils/midia'
 import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
 /*
  * Página de uma temporada: /serie/:serieId/temporada/:temporada
@@ -158,10 +159,6 @@ async function alternarTodos() {
   }
 }
 
-function formatarData(data) {
-  if (!data || data.split('-').length !== 3) return data || ''
-  return new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
-}
 
 function abrirEpisodio(episodio) {
   router.push({ name: 'episodio', params: { serieId: serieId.value, temporada: numero.value, episodio: episodio.numero } })

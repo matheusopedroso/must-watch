@@ -4,6 +4,7 @@
   Carrega por aba: primeiro descobre em quais temporadas ela aparece (rápido),
   abre a primeira e só busca as outras quando você toca na aba.
 */
+import { dataCurta as formatarData } from '@/utils/midia'
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { temporadasDaPessoaNaSerie, episodiosDaPessoaNaTemporada } from '@/services/tmdb'
@@ -105,10 +106,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', aoTeclar)
 })
 
-function formatarData(data) {
-  if (!data || String(data).split('-').length !== 3) return data || ''
-  return new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
-}
 
 function abrirEpisodio(ep) {
   emit('fechar')

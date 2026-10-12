@@ -37,6 +37,14 @@ export function formatarDuracao(min) {
   return h ? `${h}h${m ? ` ${m}min` : ''}` : `${m}min`
 }
 
+/* "12 de mar. de 1965" a partir de "1965-03-12"; data incompleta ("1965") volta como veio */
+export function dataCurta(data) {
+  if (!data) return ''
+  const [ano, mes, dia] = String(data).split('-').map(Number)
+  if (!ano || !mes || !dia) return String(data)
+  return new Date(ano, mes - 1, dia).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
 export function tempoRelativo(ts) {
   if (!ts) return ''
   const dias = Math.floor((Date.now() - ts) / 86400000)

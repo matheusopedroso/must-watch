@@ -104,10 +104,5 @@ export function opcoesAdminPessoa({ desativada = false, semTmdb = false, dublage
 
 /* ─── datas ────────────────────────────────────────────────────────────────── */
 
-/* "12 de mar. de 1965" a partir de "1965-03-12"; data incompleta volta como veio */
-export function formatarData(data) {
-  if (!data) return ''
-  const [ano, mes, dia] = data.split('-').map(Number)
-  if (!ano || !mes || !dia) return data
-  return new Date(ano, mes - 1, dia).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
-}
+/* "12 de mar. de 1965" (a mesma de todo o app: utils/midia.js) */
+export { dataCurta as formatarData } from '@/utils/midia'
