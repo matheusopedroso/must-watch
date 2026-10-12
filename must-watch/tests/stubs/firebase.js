@@ -13,10 +13,10 @@ export async function carregarPessoasDesativadasFirebase() {
  */
 export let firebaseConfigurado = false
 export const banco = {}
-export function ligarBancoDeTeste({ uid = 'u1', historico = [], episodios = {}, removidos = null, resetEm = 0 } = {}) {
+export function ligarBancoDeTeste({ uid = 'u1', historico = [], episodios = {}, removidos = null, resetEm = 0, listas = null } = {}) {
   firebaseConfigurado = true
   Object.assign(banco, {
-    uid, resetEm, falhar: false, gravacoes: [], leituras: [],
+    uid, resetEm, listas, falhar: false, gravacoes: [], leituras: [],
     historico: new Map(historico.map((i) => [i.chave, { ...i }])),
     episodios: { ...episodios },
     removidos: removidos || { historico: [], episodios: [] },
@@ -41,3 +41,13 @@ export async function removerHistoricoFirebase(uid, chave) { gravar('remover', c
 export async function salvarEpisodioFirebase(uid, chave, quando) { gravar('salvar', chave, () => { banco.episodios[chave] = quando }) }
 export async function removerEpisodioFirebase(uid, chave) { gravar('remover', chave, () => { delete banco.episodios[chave] }) }
 export async function limparColecaoFirebase(uid, colecao) { gravar('limpar', colecao, () => banco.historico.clear()) }
+
+/* Listas (stores/sincroniaListas.js): o mesmo banco em memória; `listas` null = a conta ainda não tem nada salvo */
+export async function carregarListasFirebase() {
+  banco.leituras.push('listas')
+  if (!banco.listas) return { existe: false, queroVer: [], listas: [] }
+  return { existe: true, queroVer: banco.listas.queroVer.map((i) => ({ ...i })), listas: banco.listas.listas.map((l) => ({ ...l, itens: [...l.itens] })) }
+}
+export async function salvarListasFirebase(uid, queroVer, listas, identidade) {
+  gravar('salvar', 'listas', () => { banco.listas = { queroVer, listas, identidade } })
+}
