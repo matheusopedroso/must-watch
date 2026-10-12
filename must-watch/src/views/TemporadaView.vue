@@ -1,4 +1,5 @@
 <script setup>
+import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
 /*
  * Página de uma temporada: /serie/:serieId/temporada/:temporada
  * Abas Episódios (marcar vistos, progresso) e Elenco (quem aparece nesta temporada,
@@ -31,11 +32,8 @@ import { temporadasParaAcompanhar } from '@/utils/inicio'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import ModalCartaoCompartilhar from '@/components/ModalCartaoCompartilhar.vue'
-import { dadosDaTemporada, notasDosEpisodios, temCartao } from '@/utils/cartaoCompartilhar'
+import { dadosDaTemporada, dubladoresDaTemporada, nomeDeArquivo, notasDosEpisodios } from '@/utils/cartaoCompartilhar'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
-import { useConfigStore } from '@/stores/config'
-import { corDoDestaque, destaqueAplicado } from '@/utils/aparencia'
-import { usePlano } from '@/composables/usePlano'
 
 const route = useRoute()
 const router = useRouter()
@@ -44,8 +42,6 @@ const ui = useUiStore()
 const dublagens = useDublagensStore()
 const pessoasStore = usePessoasStore()
 const avaliacoes = useAvaliacoesStore()
-const config = useConfigStore()
-const planoDoCartao = usePlano()
 const oferecerAnteriores = useMarcarAnteriores()
 
 const serieId = computed(() => Number(route.params.serieId))
@@ -177,11 +173,7 @@ const comFotoLocal = (p) => {
   const foto = pessoasStore.fotoFinal(p.id, p.foto)
   return foto === p.foto ? p : { ...p, foto }
 }
-function dubladoresNaTemporada(pessoa) {
-  const todos = dublagens.dubladoresDe(chave.value, pessoa?.id)
-  const daTemporada = todos.filter((d) => !d.temporadas?.length || d.temporadas.includes(numero.value))
-  return daTemporada.length ? daTemporada : todos
-}
+const dubladoresNaTemporada = (pessoa) => dubladoresDaTemporada(dublagens.dubladoresDe(chave.value, pessoa?.id), numero.value)
 // busca por ator ou personagem, 24 por vez
 const listaElenco = useListaPesquisavel(computed(() => elenco.value || []), {
   textoDe: (p) => [p.nome, p.personagem],
@@ -211,30 +203,18 @@ function voltar() {
  * hero já baixou; o elenco da TEMPORADA só é buscado ao abrir a aba, então o dublador sai do
  * elenco da série filtrado por esta temporada, sem pedido novo.
  */
-const cartaoAberto = ref(false)
-const dublagemDoCartao = computed(() => {
-  for (const pessoa of (serie.value?.elenco || []).slice(0, 3)) {
-    const dub = dubladoresNaTemporada(pessoa)[0]
-    if (dub?.nome) {
-      return { dublador: dub.nome, foto: pessoasStore.fotoFinal(idDaPessoa(dub), dub.foto), personagem: pessoa.personagem }
-    }
-  }
-  return null
-})
-const dadosDoCartao = computed(() => dadosDaTemporada({
+const { cartaoAberto, dadosDoCartao, podeCompartilharCartao, dublagemDoCartao } = useCartaoCompartilhar(({ cor, perfil, dublagem }) => dadosDaTemporada({
   serie: serie.value,
   temporada: temporada.value,
   numero: numero.value,
   episodios: episodios.value.length || temporada.value?.episodios || 0,
   progresso: progresso.value,
   notas: notasDosEpisodios(avaliacoes.dados, `${chave.value}:s${numero.value}e`),
-  dublagem: dublagemDoCartao.value,
-  perfil: config.perfil,
-  cor: corDoDestaque(destaqueAplicado(config.aparencia, planoDoCartao.plano.value)),
-}))
-const podeCompartilharCartao = computed(() => Boolean(serie.value) && temCartao(dadosDoCartao.value))
-const nomeDoArquivoDoCartao = computed(() => `${serie.value?.titulo || 'must-watch'} ${tituloTemporada.value}`
-  .toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))
+  dublagem,
+  perfil,
+  cor,
+}), { pronto: () => Boolean(serie.value), elenco: () => serie.value?.elenco, dubladoresDe: dubladoresNaTemporada })
+const nomeDoArquivoDoCartao = computed(() => nomeDeArquivo(serie.value?.titulo || 'must-watch', tituloTemporada.value))
 
 // a folha nativa do celular ou, sem ela, copiar o link (utils/compartilharLink.js)
 const compartilharNativo = useCompartilhar()

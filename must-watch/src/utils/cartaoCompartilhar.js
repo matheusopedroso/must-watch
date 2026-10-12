@@ -260,3 +260,38 @@ export function duracaoDoCartao(minutos) {
 
 /* vale a pena oferecer o cartão? sem o texto grande não há o que postar */
 export const temCartao = (dados) => Boolean(dados?.titulo && (dados?.selo || dados?.linha))
+
+/* ─── as partes que as três telas do cartão repetiam (título, temporada, episódio) ─── */
+
+/*
+ * O nome do arquivo da imagem: "breaking-bad-t2e5", sem acento. As partes vazias somem; sem
+ * nada, o nome do app.
+ */
+export function nomeDeArquivo(...partes) {
+  const nome = partes.filter(Boolean).join(' ')
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '') // "Dragão" → "dragao", "2ª" → "2a" (antes a letra sumia)
+    .toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  return nome || 'must-watch'
+}
+
+/*
+ * Os dubladores de um ator NESTA temporada: o dublador com temporadas marcadas só vale nelas.
+ * Sem nenhum marcado para a temporada, ficam todos (melhor um nome do que nenhum).
+ */
+export function dubladoresDaTemporada(todos, numero) {
+  const daTemporada = (todos || []).filter((d) => !d.temporadas?.length || d.temporadas.includes(numero))
+  return daTemporada.length ? daTemporada : (todos || [])
+}
+
+/*
+ * Quem aparece no cartão como dublador: o primeiro dublador conhecido entre os primeiros do
+ * elenco — o protagonista, quase sempre.
+ *   dubladoresDe(pessoa) → [{ nome, foto, … }]    fotoDe(dublador) → a foto a usar
+ */
+export function dublagemDoCartao(elenco, dubladoresDe, fotoDe = (d) => d.foto, max = 3) {
+  for (const pessoa of (elenco || []).slice(0, max)) {
+    const dub = dubladoresDe(pessoa)?.[0]
+    if (dub?.nome) return { dublador: dub.nome, foto: fotoDe(dub), personagem: pessoa.personagem }
+  }
+  return null
+}

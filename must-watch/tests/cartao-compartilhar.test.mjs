@@ -350,3 +350,29 @@ test('toda altura possível é aceita inteira no feed', () => {
     assert.ok(a >= 1080 && a <= 1350, `${conteudo} → ${a}`)
   }
 })
+
+/* ─── as partes que as três telas do cartão repetiam ─────────────────────────── */
+import { dublagemDoCartao, dubladoresDaTemporada, nomeDeArquivo } from '../src/utils/cartaoCompartilhar.js'
+
+test('nome do arquivo: tira o acento (sem cortar a letra), sem espaço, partes vazias somem, nada vira o nome do app', () => {
+  assert.equal(nomeDeArquivo('Breaking Bad', 't2e5'), 'breaking-bad-t2e5')
+  assert.equal(nomeDeArquivo('A Casa do Dragão', '2ª temporada'), 'a-casa-do-dragao-2a-temporada')
+  assert.equal(nomeDeArquivo('', null), 'must-watch')
+})
+
+test('dubladores da temporada: os marcados nela e os sem marca; nenhum marcado, todos', () => {
+  const todos = [{ nome: 'A', temporadas: [1] }, { nome: 'B', temporadas: [2] }, { nome: 'C' }]
+  assert.deepEqual(dubladoresDaTemporada(todos, 2).map((d) => d.nome), ['B', 'C'])
+  const soDaPrimeira = [{ nome: 'A', temporadas: [1] }]
+  assert.deepEqual(dubladoresDaTemporada(soDaPrimeira, 3).map((d) => d.nome), ['A'])
+  assert.deepEqual(dubladoresDaTemporada(null, 1), [])
+})
+
+test('dublador do cartão: o primeiro conhecido entre os 3 primeiros do elenco', () => {
+  const elenco = [{ id: 1, personagem: 'P1' }, { id: 2, personagem: 'P2' }, { id: 3, personagem: 'P3' }, { id: 4, personagem: 'P4' }]
+  const dubs = { 2: [{ nome: 'Dub 2', foto: '/d2.jpg' }], 4: [{ nome: 'Dub 4' }] }
+  const de = (p) => dubs[p.id] || []
+  assert.deepEqual(dublagemDoCartao(elenco, de, (d) => `local${d.foto}`), { dublador: 'Dub 2', foto: 'local/d2.jpg', personagem: 'P2' })
+  assert.equal(dublagemDoCartao(elenco.slice(2, 3), de), null) // o 4º não conta
+  assert.equal(dublagemDoCartao(null, de), null)
+})

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { corMetacritic, linkImdb, linksExternos, metaDoTitulo, opcoesMaisAcoes } from '../src/utils/titulo.js'
+import { corMetacritic, linkImdb, linksExternos, metaDoTitulo, opcoesMaisAcoes, statusDaSerie } from '../src/utils/titulo.js'
 import { lancadosNaTemporada, progressoPorTemporada, somarProgresso, vistosPorTemporada } from '../src/utils/progressoSerie.js'
 
 test('metadados: filme com ano e duração; série com temporadas, episódios e duração por ep.', () => {
@@ -77,4 +77,11 @@ test('links externos: guia só com IMDb, Letterboxd só para filme', () => {
   const serie = linksExternos({ tipo: 'serie', id: 5, titulo: 'X' })
   assert.equal(serie.guia, '')
   assert.equal(serie.letterboxd, '')
+})
+
+test('situação da série em português; desconhecida, nada', () => {
+  assert.equal(statusDaSerie('Returning Series'), 'Em exibição')
+  assert.equal(statusDaSerie('Canceled'), 'Cancelada')
+  assert.equal(statusDaSerie('Pilot'), null)
+  assert.equal(statusDaSerie(undefined), null)
 })

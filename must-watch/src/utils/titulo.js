@@ -65,3 +65,13 @@ export function opcoesMaisAcoes({ midia: m, podeGerarImagem = false, pausada = f
     ehAdmin && { id: 'pluto', icone: 'assistir', rotulo: 'Canal fixo na Pluto TV', descricao: 'Admin: título com canal próprio, sempre no ar' },
   ].filter(Boolean)
 }
+
+/* a situação da série, em português (o TMDB manda em inglês); desconhecida, nada */
+export const STATUS_SERIE = {
+  'Returning Series': 'Em exibição',
+  Ended: 'Finalizada',
+  Canceled: 'Cancelada',
+  'In Production': 'Em produção',
+  Planned: 'Anunciada',
+}
+export const statusDaSerie = (status) => STATUS_SERIE[status] || null

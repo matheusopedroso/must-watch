@@ -20,33 +20,25 @@ import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
 import { imagem, imagemFundo } from '@/services/tmdb'
 import { plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
-import { useUiStore } from '@/stores/ui'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
-import { useConfigStore } from '@/stores/config'
 import { temporadasParaAcompanhar } from '@/utils/inicio'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import ModalCartaoCompartilhar from '@/components/ModalCartaoCompartilhar.vue'
-import { usePessoasStore } from '@/stores/pessoas'
-import { idDaPessoa } from '@/utils/pessoaLocal'
-import { dadosDaSerie, dadosDoFilme, notasDosEpisodios, temCartao } from '@/utils/cartaoCompartilhar'
-import { corDoDestaque, destaqueAplicado } from '@/utils/aparencia'
-import { usePlano } from '@/composables/usePlano'
+import { dadosDaSerie, dadosDoFilme, nomeDeArquivo, notasDosEpisodios } from '@/utils/cartaoCompartilhar'
 import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
 import { useTitulo } from '@/composables/useTitulo'
 import { useAcoesTitulo } from '@/composables/useAcoesTitulo'
 import { useProgressoDaSerie } from '@/composables/useProgressoDaSerie'
-import { corMetacritic, metaDoTitulo } from '@/utils/titulo'
+import { corMetacritic, metaDoTitulo, statusDaSerie } from '@/utils/titulo'
+import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
+import { useApagarDublagem } from '@/composables/useApagarDublagem'
 
 const router = useRouter()
-const ui = useUiStore()
 const avaliacoes = useAvaliacoesStore()
-const config = useConfigStore()
 const conta = useContaStore()
 const dublagens = useDublagensStore()
-const pessoasDoCartao = usePessoasStore()
-const planoDoCartao = usePlano()
 
 // o título (rota, TMDB, notas que chegam depois) e o progresso na série: composables próprios
 const { chave, midia, erro, carregando, carregandoNotas } = useTitulo()
@@ -87,48 +79,23 @@ const podeSugerir = computed(() => Boolean(conta.usuario?.acesso) && !ehAdmin.va
  *
  * Nada aqui consulta nada: cena, notas (localStorage), progresso e dublagem já estão na tela.
  */
-const cartaoAberto = ref(false)
-const dublagemDoCartao = computed(() => {
-  for (const pessoa of (midia.value?.elenco || []).slice(0, 3)) {
-    const dub = dublagens.dubladoresDe(midia.value.chave, pessoa?.id)[0]
-    if (dub?.nome) {
-      return { dublador: dub.nome, foto: pessoasDoCartao.fotoFinal(idDaPessoa(dub), dub.foto), personagem: pessoa.personagem }
-    }
-  }
-  return null
+const { cartaoAberto, dadosDoCartao, podeCompartilharCartao, dublagemDoCartao } = useCartaoCompartilhar(({ cor, perfil, dublagem }) => {
+  const m = midia.value
+  return m?.tipo === 'serie'
+    ? dadosDaSerie({ serie: m, progresso: progressoSerie.value, notas: notasDosEpisodios(avaliacoes.dados, `${chave.value}:s`), dublagem, perfil, cor })
+    : dadosDoFilme({ filme: m, avaliacao: m?.chave ? avaliacoes.obter(m.chave) : null, dublagem, perfil, cor })
+}, {
+  pronto: () => Boolean(midia.value?.completo),
+  // o dublador do protagonista: o primeiro conhecido entre os 3 primeiros do elenco
+  elenco: () => midia.value?.elenco,
+  dubladoresDe: (pessoa) => dublagens.dubladoresDe(midia.value?.chave, pessoa?.id),
 })
-const corDoCartao = computed(() => corDoDestaque(destaqueAplicado(config.aparencia, planoDoCartao.plano.value)))
-const dadosDoCartao = computed(() => (midia.value?.tipo === 'serie'
-  ? dadosDaSerie({
-    serie: midia.value,
-    progresso: progressoSerie.value,
-    notas: notasDosEpisodios(avaliacoes.dados, `${chave.value}:s`),
-    dublagem: dublagemDoCartao.value,
-    perfil: config.perfil,
-    cor: corDoCartao.value,
-  })
-  : dadosDoFilme({
-    filme: midia.value,
-    avaliacao: avaliacaoAtual.value,
-    dublagem: dublagemDoCartao.value,
-    perfil: config.perfil,
-    cor: corDoCartao.value,
-  })))
-const podeCompartilharCartao = computed(() => Boolean(midia.value?.completo) && temCartao(dadosDoCartao.value))
 const descricaoDoCartao = computed(() => (midia.value?.tipo === 'serie'
   ? 'Seu progresso na série, a sua média nos episódios e quem dubla — numa imagem para postar.'
   : 'A sua nota, o que você achou e quem dublou — numa imagem para postar.'))
-const nomeDoArquivoDoCartao = computed(() => (midia.value?.titulo || 'must-watch')
-  .toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))
+const nomeDoArquivoDoCartao = computed(() => nomeDeArquivo(midia.value?.titulo))
 
-const STATUS_SERIE = {
-  'Returning Series': 'Em exibição',
-  Ended: 'Finalizada',
-  Canceled: 'Cancelada',
-  'In Production': 'Em produção',
-  Planned: 'Anunciada',
-}
-const statusSerie = computed(() => STATUS_SERIE[midia.value?.status] || null)
+const statusSerie = computed(() => statusDaSerie(midia.value?.status))
 function abrirAtor(pessoa) {
   if (!pessoa?.id) return
   router.push({ name: 'ator', params: { id: pessoa.id } })
@@ -141,33 +108,8 @@ const { importandoAuto, situacaoAuto, importarAutomaticamente } = useImportacaoA
 // modais de dublagem (ver, editar, sugerir, importar, estúdios em lote): components/titulo/ModaisDublagem
 const modais = ref(null)
 
-/* ---- Apagar a dublagem do título (admin): importação errada, dubladores inventados ---- */
-const apagandoDublagem = ref(false)
-async function apagarDublagem() {
-  const c = midia.value?.chave
-  if (!c || apagandoDublagem.value) return
-  if (!(await ui.confirmar({
-    grupo: 'Dublagem',
-    titulo: `Apagar a dublagem de ${midia.value.titulo}?`,
-    mensagem: 'Remove todos os dubladores deste título, a fonte da importação e os índices. Dubladores que não aparecem em mais nada somem da busca. A importação automática não roda de novo; dá para importar à mão depois.',
-    confirmar: 'Apagar',
-    perigo: true,
-  }))) return
-  apagandoDublagem.value = true
-  try {
-    const resultado = await dublagens.apagarObra(c)
-    if (!resultado) {
-      ui.avisar('Não foi possível apagar agora')
-      return
-    }
-    const extra = resultado.orfaos.length
-      ? ` · ${resultado.orfaos.length} ${resultado.orfaos.length === 1 ? 'dublador sem outras obras removido' : 'dubladores sem outras obras removidos'}`
-      : ''
-    ui.avisar(`Dublagem apagada${extra}`)
-  } finally {
-    apagandoDublagem.value = false
-  }
-}
+/* admin: apagar a dublagem do título (importação errada, dubladores inventados) */
+const { apagandoDublagem, apagarDublagem } = useApagarDublagem(midia)
 
 const elencoCompleto = computed(() => [...(midia.value?.elenco || []), ...(midia.value?.elencoSecundario || [])])
 // episódios de um ator na série (o modal busca e organiza por temporada)
@@ -189,7 +131,7 @@ function voltar() {
 const temporadasAcompanhaveis = computed(() => temporadasParaAcompanhar(midia.value))
 /*
  * As ações (Lista, Assistido, Avaliar, Compartilhar e o "⋮ Mais"): composables/useAcoesTitulo.js.
- * O cartão de imagem fica aqui (acima): o "Mais" só precisa saber se ele existe e como abri-lo.
+ * O cartão de imagem (useCartaoCompartilhar, acima): o "Mais" só precisa saber se ele existe e como abri-lo.
  */
 const {
   naLista,

@@ -1,4 +1,5 @@
 <script setup>
+import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
@@ -29,14 +30,9 @@ import { voltarPara } from '@/utils/navegacao'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import ModalCartaoCompartilhar from '@/components/ModalCartaoCompartilhar.vue'
-import { useConfigStore } from '@/stores/config'
-import { dadosDoEpisodio, temCartao } from '@/utils/cartaoCompartilhar'
-import { corDoDestaque, destaqueAplicado } from '@/utils/aparencia'
-import { usePlano } from '@/composables/usePlano'
+import { dadosDoEpisodio, dubladoresDaTemporada, nomeDeArquivo } from '@/utils/cartaoCompartilhar'
 
 const oferecerAnteriores = useMarcarAnteriores()
-const config = useConfigStore()
-const plano = usePlano()
 
 const route = useRoute()
 const router = useRouter()
@@ -190,40 +186,24 @@ const atorDublagem = ref(null)
 watch(serieChave, (c) => { if (c) dublagens.carregar(c) }, { immediate: true })
 
 // dublador com temporadas marcadas só aparece nas temporadas dele
-function dubladoresNoEpisodio(pessoa) {
-  const todos = dublagens.dubladoresDe(serieChave.value, pessoa?.id)
-  const daTemporada = todos.filter((d) => !d.temporadas?.length || d.temporadas.includes(temporada.value))
-  return daTemporada.length ? daTemporada : todos
-}
+const dubladoresNoEpisodio = (pessoa) => dubladoresDaTemporada(dublagens.dubladoresDe(serieChave.value, pessoa?.id), temporada.value)
 
 /*
  * A imagem de compartilhar (components/ModalCartaoCompartilhar.vue). Nada aqui consulta nada:
  * a cena, a nota, as tags e a dublagem já estão na tela quando o botão aparece. O dublador
  * escolhido é o do primeiro ator do elenco principal — o protagonista do episódio.
  */
-const cartaoAberto = ref(false)
-const dublagemDoCartao = computed(() => {
-  for (const pessoa of gruposElenco.value.principais.slice(0, 3)) {
-    const dub = dubladoresNoEpisodio(pessoa)[0]
-    if (dub?.nome) return { dublador: dub.nome, foto: pessoasStore.fotoFinal(idDaPessoa(dub), dub.foto), personagem: pessoa.personagem }
-  }
-  return null
-})
-const dadosDoCartao = computed(() => dadosDoEpisodio({
+const { cartaoAberto, dadosDoCartao, podeCompartilharCartao, dublagemDoCartao } = useCartaoCompartilhar(({ cor, perfil, dublagem }) => dadosDoEpisodio({
   serie: { nome: serie.value?.name, fundo: serie.value?.backdrop_path },
   episodio: episodio.value,
   temporada: temporada.value,
   numero: numero.value,
   avaliacao: minhaAvaliacao.value,
-  dublagem: dublagemDoCartao.value,
-  perfil: config.perfil,
-  cor: corDoDestaque(destaqueAplicado(config.aparencia, plano.plano.value)),
-}))
-const podeCompartilharCartao = computed(() => temCartao(dadosDoCartao.value))
-const nomeDoArquivoDoCartao = computed(() => [
-  (serie.value?.name || 'must-watch').toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
-  `t${temporada.value}e${numero.value}`,
-].join('-'))
+  dublagem,
+  perfil,
+  cor,
+}), { elenco: () => gruposElenco.value.principais, dubladoresDe: dubladoresNoEpisodio })
+const nomeDoArquivoDoCartao = computed(() => nomeDeArquivo(serie.value?.name || 'must-watch', `t${temporada.value}e${numero.value}`))
 
 // dados da série no formato que o cadastro de dublagem espera
 const serieParaDublagem = computed(() => ({
