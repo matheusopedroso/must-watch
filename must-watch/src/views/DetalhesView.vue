@@ -336,7 +336,7 @@ function alternarPausa() {
   ui.avisar(pausou ? 'Série pausada — sai do Continuar Assistindo até você retomar' : 'Série retomada ✓')
 }
 
-/* "⋮ Mais": links externos do título num modal (IMDb, Letterboxd) */
+/* "⋮ Mais": o que não cabe na linha de ações (imagem para postar, pausar, IMDb, Letterboxd…) num modal */
 const vendoMaisAcoes = ref(false)
 /* "Não me mostre este" (Perfil → Conteúdo lista e desfaz) */
 const escondido = computed(() => (config.naoMostrar?.titulos || []).some((t) => t.chave === midia.value?.chave))
@@ -358,6 +358,12 @@ function alternarEscondido() {
 }
 
 const maisAcoes = computed(() => [
+  podeCompartilharCartao.value && {
+    id: 'imagem',
+    icone: 'imagem',
+    rotulo: 'Gerar imagem',
+    descricao: midia.value.tipo === 'serie' ? 'Uma imagem do seu progresso nesta série para postar' : 'Uma imagem deste filme para postar',
+  },
   midia.value?.tipo === 'serie' && (pausada.value
     ? { id: 'retomar', icone: 'pausar', ativa: true, rotulo: 'Série pausada', descricao: 'Tocar retoma: volta para o Continuar Assistindo e "Suas estreias"' }
     : { id: 'pausar', icone: 'pausar', rotulo: 'Pausar série', descricao: 'Sai do Continuar Assistindo e de "Suas estreias" até você retomar' }),
@@ -377,6 +383,7 @@ const editandoPluto = ref(false)
 const versaoPluto = ref(0)
 function escolherMaisAcao(acao) {
   vendoMaisAcoes.value = false
+  if (acao === 'imagem') { cartaoAberto.value = true; return }
   if (acao === 'pluto') { editandoPluto.value = true; return }
   if (acao === 'pausar' || acao === 'retomar') { alternarPausa(); return }
   if (acao === 'esconder' || acao === 'mostrar') { alternarEscondido(); return }
@@ -591,7 +598,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
             </div>
 
             <!-- ações discretas: ícone redondo + rótulo -->
-            <!-- ações: Lista · Assistido · Avaliar · Compartilhar · ⋮ (IMDb e Letterboxd no modal) -->
+            <!-- ações: Lista · Assistido · Avaliar · Acompanhar/Compartilhar · ⋮ (Imagem, IMDb, Letterboxd… no modal) -->
             <div class="hero-actions linha-acoes">
               <div class="acao-lista" :class="{ ativa: naLista }">
                 <BotaoLista :midia="midia" grande incluir-quero-ver />
@@ -617,14 +624,6 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
                 :midia="midia"
                 :temporadas="temporadasAcompanhaveis"
               />
-              <AcaoIcone
-                v-if="podeCompartilharCartao"
-                rotulo="Imagem"
-                :titulo="midia.tipo === 'serie' ? 'Gerar uma imagem do seu progresso nesta série' : 'Gerar uma imagem deste filme para postar'"
-                @click="cartaoAberto = true"
-              >
-                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m3 16 5-5 4 4 3-3 6 6" /><circle cx="8.5" cy="9" r="1.5" /></svg>
-              </AcaoIcone>
               <AcaoIcone class="so-computador" rotulo="Compartilhar" @click="compartilhar">
                 <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
               </AcaoIcone>
@@ -632,7 +631,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
                 v-if="maisAcoes.length"
                 :rotulo="pausada ? 'Pausada' : 'Mais'"
                 :ativa="maisAtivo"
-                :titulo="pausada ? 'Série pausada — mais opções' : 'Ver no IMDb, Letterboxd…'"
+                :titulo="pausada ? 'Série pausada — mais opções' : 'Gerar imagem, ver no IMDb…'"
                 @click="vendoMaisAcoes = true"
               >
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="12" cy="18.5" r="1.4" /></svg>
