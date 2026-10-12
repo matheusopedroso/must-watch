@@ -49,6 +49,8 @@ import {
   comEpisodio,
   episodioParaHoje,
   escolherConferindo,
+  primeiroDeOutroGenero,
+  trocarNaLista,
   filtroDeStreaming,
   generosFavoritos,
   parametrosDaResposta,
@@ -109,6 +111,7 @@ function reiniciar() {
   jaOferecidos.value = new Set()
   escolhas.value = []
   vazio.value = false
+  ultima = null
 }
 
 function escolher(pergunta, opcao) {
@@ -302,6 +305,7 @@ async function decidir() {
 
     achadas = comEpisodio(achadas, episodio, MAX_ESCOLHAS)
     for (const item of achadas) jaOferecidos.value.add(item.midia.chave)
+    ultima = { candidatos, peneira, contexto, opcoes, conferindo, emAndamento }
     escolhas.value = achadas
     vazio.value = achadas.length === 0
     buscarOnde(achadas)
@@ -310,6 +314,90 @@ async function decidir() {
   } finally {
     buscando.value = false
   }
+}
+
+/* ── trocar uma escolha só ─────────────────────────────────────────────────── */
+
+/*
+ * "Não hoje" e "Já vi" trocam SÓ aquela vaga, com o que a última busca já trouxe: os mesmos
+ * candidatos, a mesma peneira, as conferências já feitas. Nenhuma consulta nova, a não ser
+ * conferir um título salvo que ainda não tinha sido conferido.
+ */
+let ultima = null // { candidatos, peneira, contexto, opcoes, conferindo, emAndamento }
+let trocas = 0
+const trocando = ref(null) // chave da vaga sendo trocada
+
+async function substituto(saindo) {
+  if (!ultima) return null
+  const ctx = { ...ultima.contexto, jaOferecidos: jaOferecidos.value }
+  // saiu um episódio: a próxima série em andamento tem a preferência
+  if (saindo.midia.proximo) {
+    const ep = episodioParaHoje(ultima.emAndamento, ultima.peneira, ctx)
+    if (ep) return ep
+  }
+  trocas += 1
+  const fila = await escolherConferindo(ultima.candidatos, ultima.peneira, ctx,
+    { ...ultima.opcoes, max: MAX_ESCOLHAS + 1, semente: sementeDoDia(`${rodada.value}.${trocas}`) }, ultima.conferindo)
+  return primeiroDeOutroGenero(fila, escolhas.value.filter((i) => i.midia.chave !== saindo.midia.chave))
+}
+
+/* põe `achar()` no lugar de `saindo`; sem ninguém para entrar, a vaga sai */
+async function colocarNoLugar(saindo, achar) {
+  trocando.value = saindo.midia.chave
+  try {
+    const novo = await achar().catch(() => null)
+    if (novo) jaOferecidos.value.add(novo.midia.chave)
+    escolhas.value = trocarNaLista(escolhas.value, saindo.midia.chave, novo)
+    vazio.value = escolhas.value.length === 0
+    if (novo) buscarOnde([novo])
+    return novo
+  } finally {
+    trocando.value = null
+  }
+}
+
+/* desfazer: a escolha volta para a vaga (no lugar de quem entrou, ou no fim se a vaga tinha saído) */
+function devolver(item, novo) {
+  escolhas.value = novo ? trocarNaLista(escolhas.value, novo.midia.chave, item) : [...escolhas.value, item]
+  vazio.value = false
+}
+
+function naoHoje(item) {
+  if (trocando.value) return
+  colocarNoLugar(item, () => substituto(item))
+}
+
+/* "Já vi": vai para Assistidos (como no banner da Início) e a vaga ganha outro título */
+async function jaVi(item) {
+  if (trocando.value) return
+  if (!(await ui.exigirLogin('visto', () => jaVi(item)))) return
+  if (item.midia.proximo) { jaViEpisodio(item); return }
+  const m = item.midia
+  const jaEstava = historico.jaAssistiu(m.chave)
+  if (!jaEstava) historico.marcar(m, 'antes')
+  const novo = await colocarNoLugar(item, () => substituto(item))
+  const desfazer = jaEstava ? null : () => { historico.desmarcar(m.chave); devolver(item, novo) }
+  ui.avisar(`“${m.titulo}” foi para Assistidos ✓`, { desfazer })
+}
+
+/*
+ * Série em andamento: "Já vi" marca ESTE episódio (como o "Continuar assistindo") e a vaga
+ * passa para o seguinte da mesma série, se ele couber hoje; senão, para outra resposta.
+ */
+async function jaViEpisodio(item) {
+  const m = item.midia
+  const { temporada, episodio } = m.proximo
+  historico.marcarEpisodio(m.chave, temporada, episodio, { chave: m.chave, tipo: 'serie', id: m.id, titulo: m.titulo, poster: m.poster })
+  const novo = await colocarNoLugar(item, async () => {
+    const grupo = agruparEpisodios(historico.episodiosVistos).get(m.chave)
+    const seguinte = grupo ? await proximoEpisodio(grupo).catch(() => null) : null
+    const semEsta = new Set([...jaOferecidos.value].filter((k) => k !== m.chave))
+    const ep = seguinte && ultima ? episodioParaHoje([seguinte], ultima.peneira, { ...ultima.contexto, jaOferecidos: semEsta }) : null
+    return ep || substituto(item)
+  })
+  ui.avisar(`T${temporada} · E${episodio} marcado como visto ✓`, {
+    desfazer: () => { historico.desmarcarEpisodio(m.chave, temporada, episodio); devolver(item, novo) },
+  })
 }
 
 function recomecar() {
@@ -418,7 +506,7 @@ const legenda = (midia) => (midia.proximo
     </div>
 
     <ol v-else-if="escolhas.length" class="escolhas d-grid gap-sx">
-      <li v-for="(item, i) in escolhas" :key="item.midia.chave">
+      <li v-for="(item, i) in escolhas" :key="item.midia.chave" class="escolha-item" :class="{ trocando: trocando === item.midia.chave }" :aria-busy="trocando === item.midia.chave">
         <button type="button" class="escolha d-flex align-center gap-default p-sx radius-md" @click="abrir(item.midia)">
           <span class="escolha-capa radius-sx">
             <!-- w154: o slot tem 48px, e numa tela retina o w92 sairia borrado -->
@@ -443,8 +531,36 @@ const legenda = (midia) => (midia.proximo
             </span>
             <small v-if="item.motivo" class="escolha-motivo">{{ item.motivo }}</small>
           </span>
-          <svg class="escolha-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
         </button>
+        <!-- trocar só esta vaga: "Já vi" (vai para Assistidos / marca o episódio) e "Não hoje" -->
+        <span class="escolha-acoes d-flex align-center gap-sx">
+          <button
+            type="button"
+            class="botao-redondo"
+            :disabled="Boolean(trocando)"
+            :aria-label="item.midia.proximo ? `Já vi T${item.midia.proximo.temporada} · E${item.midia.proximo.episodio} de ${item.midia.titulo}` : `Já vi ${item.midia.titulo}`"
+            :title="item.midia.proximo ? 'Já vi este episódio' : 'Já vi'"
+            @click="jaVi(item)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="botao-redondo"
+            :disabled="Boolean(trocando)"
+            :aria-label="`Não hoje: trocar só ${item.midia.titulo}`"
+            title="Não hoje"
+            @click="naoHoje(item)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M17 2l4 4-4 4" /><path d="M3 11V9a3 3 0 0 1 3-3h15" />
+              <path d="M7 22l-4-4 4-4" /><path d="M21 13v2a3 3 0 0 1-3 3H3" />
+            </svg>
+          </button>
+        </span>
       </li>
     </ol>
 
@@ -463,7 +579,7 @@ const legenda = (midia) => (midia.proximo
       <button type="button" class="btn contorno smaller" @click="emit('fechar')">Fechar</button>
       <button type="button" class="btn primary radius-md smaller" :disabled="!podeBuscar || buscando" @click="decidir">
         <span v-if="buscando" class="giro" aria-hidden="true" />
-        {{ mostrandoResultado ? 'Trocar' : 'Ver o que eu achei' }}
+        {{ mostrandoResultado ? 'Trocar todos' : 'Ver o que eu achei' }}
       </button>
     </div>
   </ModalBase>
@@ -520,8 +636,14 @@ const legenda = (midia) => (midia.proximo
 /* ── as escolhas ── */
 .escolhas { margin: 16px 0 0; padding: 0; list-style: none; }
 .escolha-esqueleto { height: 88px; }
+/* o cartão é o li: o botão de abrir ocupa tudo e as ações ficam por cima, à direita */
+.escolha-item { position: relative; transition: opacity 0.2s ease; }
+.escolha-item.trocando { opacity: 0.45; pointer-events: none; }
+.escolha-acoes { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); }
+.escolha-acoes .botao-redondo:disabled { opacity: 0.5; cursor: default; }
 .escolha {
   width: 100%;
+  padding-right: 96px; /* espaço das duas ações (2 × 32 + 8 + 16 de margem + 8) */
   border: 1px solid rgba(244, 237, 224, 0.08);
   background: rgba(244, 237, 224, 0.03);
   cursor: pointer;
@@ -532,14 +654,12 @@ const legenda = (midia) => (midia.proximo
 .escolha-capa { position: relative; flex: 0 0 48px; width: 48px; height: 72px; overflow: hidden; background: var(--ink-2); }
 .escolha-capa img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .escolha-selo { position: absolute; top: 0; left: 0; padding: 2px 8px; border-radius: 0 0 8px 0; background: var(--gold); color: #140f08; font-size: 9px; font-weight: 900; }
-/* `flex: 1` é o que empurra a seta para a borda direita, em vez de ela colar no texto */
 .escolha-corpo { flex: 1 1 auto; display: grid; gap: 4px; min-width: 0; text-align: left; }
 .escolha-titulo { color: var(--cream); font-family: var(--display); font-size: 15px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .escolha-meta { color: var(--muted); font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .escolha-motivo { color: var(--gold); font-size: 11.5px; line-height: 1.4; }
 .escolha-linha { min-width: 0; }
 .escolha-logo { width: 16px; height: 16px; object-fit: cover; }
-.escolha-seta { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .nada { margin: 16px 0 0; border: 1px dashed rgba(244, 237, 224, 0.12); color: var(--muted); font-size: 12.5px; line-height: 1.6; text-align: center; }
 .rodape { margin-top: 24px; }

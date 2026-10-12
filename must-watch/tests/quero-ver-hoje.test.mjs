@@ -15,6 +15,8 @@ import {
   parametrosDaResposta,
   pontuar,
   precisaConferir,
+  primeiroDeOutroGenero,
+  trocarNaLista,
   respostaCompleta,
   sementeDoDia,
 } from '@/utils/queroVerHoje'
@@ -416,4 +418,25 @@ test('o episódio vai na frente e a mesma série não se repete nas outras vagas
   const outras = [{ midia: midia('serie:1') }, { midia: midia('a') }, { midia: midia('b') }, { midia: midia('c') }]
   assert.deepEqual(comEpisodio(outras, ep, 3).map((i) => i.midia.chave), ['serie:1', 'a', 'b'])
   assert.deepEqual(comEpisodio(outras.slice(1), null, 3).map((i) => i.midia.chave), ['a', 'b', 'c'])
+})
+
+/* ─── trocar uma escolha só ────────────────────────────────────────────────── */
+
+const item = (chave, genero) => ({ midia: midia(chave, { generoIds: [genero] }) })
+
+test('o substituto prefere um gênero que ainda não está na tela', () => {
+  const naTela = [item('a', COMEDIA), item('b', DRAMA)]
+  const fila = [item('c', COMEDIA), item('d', TERROR), item('e', DRAMA)]
+  assert.equal(primeiroDeOutroGenero(fila, naTela).midia.chave, 'd')
+})
+
+test('se todos repetem gênero, fica o melhor; fila vazia, ninguém', () => {
+  assert.equal(primeiroDeOutroGenero([item('c', COMEDIA)], [item('a', COMEDIA)]).midia.chave, 'c')
+  assert.equal(primeiroDeOutroGenero([], [item('a', COMEDIA)]), null)
+})
+
+test('trocar na lista mantém a posição; sem substituto, a vaga sai', () => {
+  const lista = [item('a', 1), item('b', 2), item('c', 3)]
+  assert.deepEqual(trocarNaLista(lista, 'b', item('x', 4)).map((i) => i.midia.chave), ['a', 'x', 'c'])
+  assert.deepEqual(trocarNaLista(lista, 'b', null).map((i) => i.midia.chave), ['a', 'c'])
 })

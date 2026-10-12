@@ -436,3 +436,20 @@ export function comEpisodio(achadas, episodio, max = 3) {
   if (!episodio) return (achadas || []).slice(0, max)
   return [episodio, ...(achadas || []).filter((i) => i.midia.chave !== episodio.midia.chave)].slice(0, max)
 }
+
+/* ─── trocar uma escolha só ("Não hoje" / "Já vi") ─────────────────────────── */
+
+/*
+ * Quem entra no lugar de uma escolha: o melhor da fila cujo gênero principal ainda não está
+ * na tela — a mesma regra de variedade de `escolherHoje`, aplicada a uma vaga só. Se todos
+ * repetem, fica o melhor mesmo: repetir gênero é melhor do que deixar a vaga vazia.
+ */
+export function primeiroDeOutroGenero(fila, naTela = []) {
+  const usados = new Set(naTela.map((i) => i?.midia?.generoIds?.[0]).filter(Boolean))
+  return (fila || []).find((i) => !usados.has(i.midia.generoIds?.[0])) || fila?.[0] || null
+}
+
+/* a lista com `novo` no lugar de `chave` (null tira a vaga), sem mexer na ordem das outras */
+export function trocarNaLista(lista, chave, novo) {
+  return (lista || []).flatMap((i) => (i.midia.chave === chave ? (novo ? [novo] : []) : [i]))
+}
