@@ -1,0 +1,173 @@
+/*
+ * O motor da Busca (BuscaView): digitar busca depois de uma pausa, Enter busca na hora, e
+ * uma busca nova vence a anterior (token: a resposta que chegar de uma busca velha é descartada).
+ * Uma busca consulta tudo junto: títulos, diretores, atores (TMDB e pessoas do app),
+ * dubladores (índice do app) e palavras-chave. As regras ficam em utils/busca.js.
+ *
+ *   const busca = useBusca()   // campo: ref do <input> (o template liga com ref="campo")
+ */
+import { onBeforeUnmount, ref } from 'vue'
+import { useDebounceFn } from '@vueuse/core'
+import {
+  buscar, buscarDiretores, buscarAtores, buscarPalavrasChave, obrasDaPalavraChave, buscarGeneros, obrasDoGenero,
+} from '@/services/tmdb'
+import { buscarPessoasLocaisFirebase } from '@/services/firebase'
+import { useBuscaDubladoresStore } from '@/stores/buscaDubladores'
+import { usePessoasStore } from '@/stores/pessoas'
+import { useRecentesStore } from '@/stores/recentes'
+import { juntarPagina, separarMidias, termosDaBusca } from '@/utils/busca'
+
+const ATRASO_DIGITANDO = 380 // ms sem digitar até buscar
+const MINIMO = 2             // letras para buscar enquanto digita
+
+export function useBusca() {
+  const buscaDubladores = useBuscaDubladoresStore()
+  const pessoasStore = usePessoasStore()
+  const recentes = useRecentesStore()
+
+  const campo = ref(null)
+  const texto = ref('')
+  const filtro = ref('todos')
+  const estado = ref('inicio') // inicio | buscando | pronto | erro
+  const consulta = ref('')     // o texto da última busca pronta ("Carregar mais" usa)
+
+  const filmes = ref([])
+  const series = ref([])
+  const pagina = ref(1)
+  const totalPaginas = ref(1)
+  const carregandoMais = ref(false)
+  const diretores = ref([])
+  const atores = ref([])
+  const dubladores = ref([]) // dubladores brasileiros (índice do app, sem consulta extra por busca)
+  const termos = ref([])
+
+  const termoSelecionado = ref(null)
+  const obrasTermo = ref([])
+  const carregandoTermo = ref(false)
+
+  let token = 0
+
+  function mostrarMidias(resultado) {
+    filmes.value = resultado.filmes
+    series.value = resultado.series
+  }
+
+  async function executar(q) {
+    executarComAtraso.cancel()
+    const meu = ++token
+    estado.value = 'buscando'
+    try {
+      const [res, dirs, atoresTmdb, atoresLocais, palavras, dubs] = await Promise.all([
+        buscar(q, 1),
+        buscarDiretores(q),
+        buscarAtores(q),
+        buscarPessoasLocaisFirebase(q, 8),
+        buscarPalavrasChave(q),
+        buscaDubladores.buscar(q).catch(() => []),
+      ])
+      if (meu !== token) return
+
+      mostrarMidias(separarMidias(res.midias))
+      pagina.value = 1
+      totalPaginas.value = res.totalPaginas
+      consulta.value = q
+      diretores.value = dirs
+      atores.value = [...atoresTmdb, ...atoresLocais]
+      dubladores.value = dubs
+      if (dubs.length) pessoasStore.carregarVarios(dubs.map((d) => d.id)) // fotos do complemento local
+      // guarda a busca nos recentes só se trouxe algo
+      if (res.midias.length || atores.value.length || dubs.length || dirs.length) recentes.lembrarBusca(q)
+      termos.value = termosDaBusca(buscarGeneros(q), palavras)
+      termoSelecionado.value = null
+      obrasTermo.value = []
+      estado.value = 'pronto'
+    } catch {
+      if (meu === token) estado.value = 'erro'
+    }
+  }
+
+  const executarComAtraso = useDebounceFn(executar, ATRASO_DIGITANDO)
+
+  /* para tudo o que estava em andamento; a resposta que ainda chegar é descartada */
+  function parar() {
+    executarComAtraso.cancel()
+    token++
+  }
+
+  function aoDigitar() {
+    const q = texto.value.trim()
+    parar()
+    if (q.length < MINIMO) {
+      estado.value = 'inicio'
+      return
+    }
+    executarComAtraso(q)
+  }
+
+  /* Enter / botão do teclado: busca na hora (mesmo com 1 letra) e fecha o teclado */
+  function buscarAgora() {
+    const q = texto.value.trim()
+    executarComAtraso.cancel()
+    if (q) executar(q)
+    campo.value?.blur()
+  }
+
+  /* tocar numa busca recente: preenche o campo e busca na hora */
+  function refazerBusca(termo) {
+    texto.value = termo
+    executar(termo)
+  }
+
+  function limpar() {
+    parar()
+    texto.value = ''
+    filtro.value = 'todos'
+    estado.value = 'inicio'
+    filmes.value = []
+    series.value = []
+    diretores.value = []
+    atores.value = []
+    dubladores.value = []
+    termos.value = []
+    termoSelecionado.value = null
+    campo.value?.focus()
+  }
+
+  async function carregarMais() {
+    carregandoMais.value = true
+    const meu = token
+    try {
+      const res = await buscar(consulta.value, pagina.value + 1)
+      if (meu !== token) return
+      mostrarMidias(juntarPagina({ filmes: filmes.value, series: series.value }, res.midias))
+      pagina.value++
+    } catch {
+      /* o botão continua lá para tentar de novo */
+    } finally {
+      carregandoMais.value = false
+    }
+  }
+
+  /* gênero ou palavra-chave: os títulos dele aparecem logo abaixo dos termos */
+  async function selecionarTermo(termo) {
+    termoSelecionado.value = termo
+    carregandoTermo.value = true
+    try {
+      obrasTermo.value = termo.tipo === 'genero' ? await obrasDoGenero(termo.id) : await obrasDaPalavraChave(termo.id)
+    } catch {
+      obrasTermo.value = []
+    } finally {
+      carregandoTermo.value = false
+    }
+  }
+
+  onBeforeUnmount(parar)
+
+  return {
+    campo, texto, filtro, estado,
+    filmes, series, pagina, totalPaginas, carregandoMais,
+    diretores, atores, dubladores, termos,
+    termoSelecionado, obrasTermo, carregandoTermo,
+    aoDigitar, buscarAgora, refazerBusca, limpar, carregarMais, selecionarTermo,
+  }
+}
