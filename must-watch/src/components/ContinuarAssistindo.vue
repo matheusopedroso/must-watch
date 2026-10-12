@@ -64,11 +64,11 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
         v-for="item in itens"
         v-else
         :key="`${item.chave}-${item.temporada || 0}-${item.episodio || 0}`"
-        class="continuar-item"
+        class="continuar-item cartao-vivo"
         @click="continuar(item)"
       >
         <button
-          class="continuar-capa"
+          class="continuar-capa capa-viva"
           type="button"
           :aria-label="`Abrir ${item.titulo}`"
           @click.stop="continuar(item)"
@@ -107,7 +107,7 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
         </button>
 
         <div class="continuar-titulo-linha d-flex align-center gap-sx m-t-sx">
-          <h3 :title="item.titulo">{{ item.titulo }}</h3>
+          <h3 class="nome-vivo" :title="item.titulo">{{ item.titulo }}</h3>
           <button
             v-if="item.tipo === 'serie' && item.temporada && !item.estreia"
             class="check-continuar"

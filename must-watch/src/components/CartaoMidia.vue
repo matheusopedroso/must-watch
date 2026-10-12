@@ -73,8 +73,8 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
 </script>
 
 <template>
-  <article ref="cartao" v-pre-carregar="midia" class="cartao pressionavel" :aria-label="mostraNome ? undefined : midia.titulo" @click="ui.abrirDetalhes(midia)">
-    <div class="poster-wrap">
+  <article ref="cartao" v-pre-carregar="midia" class="cartao cartao-vivo pressionavel" :aria-label="mostraNome ? undefined : midia.titulo" @click="ui.abrirDetalhes(midia)">
+    <div class="poster-wrap capa-viva">
       <img v-surgir
         v-if="arte"
         class="poster"
@@ -98,7 +98,7 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
       </div>
     </div>
     <template v-if="mostraNome">
-      <h3 class="titulo" :class="{ 'titulo-faixa': soPoster }">{{ midia.titulo }}</h3>
+      <h3 class="titulo nome-vivo" :class="{ 'titulo-faixa': soPoster }">{{ midia.titulo }}</h3>
       <p v-if="midia.ano && mostra('ano') && !soPoster" class="ano">{{ midia.ano }}</p>
     </template>
   </article>
@@ -124,7 +124,6 @@ border-radius: 8px;
   background: var(--ink-2);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55),
     0 0 0 1px rgba(244, 237, 224, 0.07);
-  transition: transform 0.18s ease;
 }
 .poster.cena { aspect-ratio: 16 / 9; }
 /* faixa de cena, título sem cena: o pôster inteiro dentro do quadro, sem cortar nem esticar */
@@ -135,9 +134,7 @@ border-radius: 8px;
   color: var(--muted);
 font-size: 12px;
 }
-.cartao:hover .poster{
-  transform: scale(1.03);
-}
+/* passar o mouse: assets/components/_cartao-vivo.scss */
 /* "Decide por mim": o escolhido pulsa antes de abrir */
 .cartao.destaque .poster {
   animation: pulsar 0.45s ease;

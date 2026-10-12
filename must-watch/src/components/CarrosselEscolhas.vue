@@ -455,13 +455,21 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
 .cartao {
   position: relative; flex: 0 0 var(--largura); aspect-ratio: 2 / 3; /* proporção do pôster: nada é cortado */ overflow: hidden; scroll-snap-align: center;
   border-radius: 22px; border: 1px solid rgba(244, 237, 224, 0.12); background: var(--ink-2); cursor: pointer;
-  transform: scale(0.94); opacity: 0.75; transition: transform 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease;
+  transform: scale(0.94); opacity: 0.75; transition: transform 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 .cartao:not(.esqueleto) { animation: surgir 0.35s ease-out both; }
 .sem-entrada .cartao { animation: none; }
 @keyframes surgir { from { opacity: 0; } }
 .cartao.ativo { transform: none; opacity: 1; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
 .cartao.trocando { opacity: 0.45; pointer-events: none; }
+/* passar o mouse (mesma linguagem do _cartao-vivo.scss): o da vez acende a borda e aproxima a
+   arte devagar; os vizinhos clareiam um pouco, para mostrar que dá para tocar neles */
+.poster { transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .trilho:not(.arrastando) .cartao.ativo:hover { border-color: rgba(var(--gold-rgb), 0.6); }
+  .trilho:not(.arrastando) .cartao.ativo:hover .poster { scale: 1.03; }
+  .trilho:not(.arrastando) .cartao:not(.ativo, .esqueleto):hover { opacity: 0.9; }
+}
 /* "Já vi" ao lado do coração; marcado (já assistido), dourado como os outros botões ligados */
 .ja-vi.on svg { stroke: var(--gold); }
 .ja-vi:disabled { opacity: 0.5; cursor: default; }
@@ -514,5 +522,5 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
 .bolinha { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgba(244, 237, 224, 0.25); cursor: pointer; transition: width 0.25s, background 0.25s; }
 .bolinha.ativa { width: 20px; background: var(--gold); }
 .esqueleto.cartao { cursor: default; }
-@media (prefers-reduced-motion: reduce) { .cartao { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cartao, .poster { transition: none; } .cartao .poster { scale: none !important; } }
 </style>

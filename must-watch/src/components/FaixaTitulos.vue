@@ -71,8 +71,8 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
           <div class="esqueleto faixa-linha" />
         </div>
       </template>
-      <article v-for="item in itens" :key="item.chave" class="faixa-item d-grid gap-sx" role="listitem">
-        <button class="faixa-capa radius-default overflow-hidden" :class="{ 'sem-cena': item.semCena }" type="button" :aria-label="`Abrir ${item.titulo}`" @click="emit('abrir', item)">
+      <article v-for="item in itens" :key="item.chave" class="faixa-item cartao-vivo d-grid gap-sx" role="listitem">
+        <button class="faixa-capa capa-viva radius-default overflow-hidden" :class="{ 'sem-cena': item.semCena }" type="button" :aria-label="`Abrir ${item.titulo}`" @click="emit('abrir', item)">
           <img v-if="item.imagem" :src="imagem(item.imagem, formato === 'cena' ? 'g' : 'c')" :alt="`Imagem de ${item.titulo}`" loading="lazy" />
           <span v-else class="faixa-sem-capa p-sx">{{ item.titulo }}</span>
           <span v-if="item.selo" class="faixa-selo" :class="item.seloClasse">{{ item.selo }}</span>
@@ -85,7 +85,7 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
           :aria-label="`Opções de ${item.titulo}`"
           @click.stop="emit('menu', item)"
         >⋮</button>
-        <strong class="faixa-titulo" :title="item.titulo">{{ item.titulo }}</strong>
+        <strong class="faixa-titulo nome-vivo" :title="item.titulo">{{ item.titulo }}</strong>
         <small v-if="item.info" class="faixa-info" :title="item.info">{{ item.info }}</small>
       </article>
     </div>

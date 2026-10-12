@@ -104,12 +104,12 @@ async function abrir(p) {
       aria-label="Filmes passando agora na Pluto TV, de graça"
       v-on="trilho.eventos"
     >
-      <article v-for="p in filmes" :key="`${p.canal.id}-${p.inicio}`" class="agora-item d-grid gap-sx" role="listitem">
-        <button class="agora-capa radius-default overflow-hidden" type="button" :aria-label="`Abrir ${p.titulo}`" :aria-busy="abrindo === p.titulo" @click="abrir(p)">
+      <article v-for="p in filmes" :key="`${p.canal.id}-${p.inicio}`" class="agora-item cartao-vivo d-grid gap-sx" role="listitem">
+        <button class="agora-capa capa-viva radius-default overflow-hidden" type="button" :aria-label="`Abrir ${p.titulo}`" :aria-busy="abrindo === p.titulo" @click="abrir(p)">
           <img v-if="p.poster" :src="posterPluto(p.poster, imagem)" :alt="`Pôster de ${p.titulo}`" loading="lazy" />
           <span v-else class="agora-sem-capa p-sx">{{ p.titulo }}</span>
         </button>
-        <strong class="agora-titulo" :title="p.titulo">{{ p.titulo }}</strong>
+        <strong class="agora-titulo nome-vivo" :title="p.titulo">{{ p.titulo }}</strong>
         <small class="agora-info">{{ p.canal.nome }} · até {{ hora(p.fim) }}</small>
         <a class="btn contorno smaller radius-md full-width agora-assistir m-t-sx" :href="linkCanalPluto(p.canal)" target="_blank" rel="noopener" :aria-label="`Assistir ${p.titulo} na Pluto TV`">
           <span class="ponto radius-full" aria-hidden="true" />Assistir

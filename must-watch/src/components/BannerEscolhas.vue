@@ -345,7 +345,12 @@ defineExpose({
   position: absolute;
   inset: 0;
 }
-.arte-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.arte-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* passar o mouse: a cena aproxima devagar (mesma linguagem do _cartao-vivo.scss) */
+@media (hover: hover) and (pointer: fine) {
+  .trilho:not(.arrastando) .banner:hover .arte-img { scale: 1.03; }
+}
+@media (prefers-reduced-motion: reduce) { .arte-img { transition: none; scale: none !important; } }
 /* sem cena: o pôster aparece inteiro no meio e uma cópia borrada preenche os lados */
 .arte.sem-cena .arte-img { object-fit: contain; }
 .arte-desfoque {
