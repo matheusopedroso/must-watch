@@ -177,32 +177,55 @@ export const PESOS = {
   nota: 16,          // o máximo que a nota do TMDB vale sozinha
   poster: 6,
   repetirGenero: -22, // para as três escolhas não saírem todas do mesmo gênero
+  ruido: 8,          // o desempate: até quanto o acaso soma
 }
 
-/* espalhado o bastante para desempatar, estável o bastante para testar */
-function ruido(texto, semente) {
+/*
+ * "Me surpreenda": com os pesos normais, quem tem o Quero ver cheio recebia sempre os mesmos
+ * do topo — o Quero ver valia 60 e o acaso, no máximo 8. Pedir surpresa é pedir o contrário:
+ * o que ela salvou ainda conta, mas perde a dianteira absoluta, e o acaso passa a mexer de
+ * verdade na ordem. Além disso, uma vaga é sempre de fora do que ela salvou (`escolherHoje`).
+ */
+export const PESOS_SURPRESA = { queroVer: 18, lista: 12, ruido: 24 }
+export const pesosDa = (surpresa) => (surpresa ? { ...PESOS, ...PESOS_SURPRESA } : PESOS)
+
+/* a vaga de fora do "Me surpreenda", quando o título não tem um motivo pessoal para mostrar */
+export const MOTIVO_DE_FORA = 'Uma surpresa: fora do que você salvou'
+
+/*
+ * Espalhado o bastante para desempatar, estável o bastante para testar. O final (fmix32, do
+ * MurmurHash3) é o que faz a semente mexer de verdade: sem ele, trocar "dia 12" por "dia 13"
+ * mudava só os últimos bits do hash, e os pontos saíam quase iguais — a ordem não mudava.
+ */
+function ruido(texto, semente, escala = PESOS.ruido) {
   let h = 5381
   const s = `${texto}#${semente}`
   for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0
-  return (h % 1000) / 1000 * 8 // 0 a 8 pontos
+  h ^= h >>> 16
+  h = Math.imul(h, 0x85ebca6b)
+  h ^= h >>> 13
+  h = Math.imul(h, 0xc2b2ae35)
+  h ^= h >>> 16
+  return ((h >>> 0) % 1000) / 1000 * escala // 0 a `escala` pontos
 }
 
 /*
  * Quanto este título combina com a resposta — e POR QUÊ. O motivo é sempre o fato mais forte,
  * não uma soma: "está no seu Quero ver" vale mais, para quem lê, do que "nota 7,8".
  */
-export function pontuar(midia, resposta, contexto = {}, { semente = '', motivoPadrao = 'Uma aposta para hoje' } = {}) {
+export function pontuar(midia, resposta, contexto = {}, { semente = '', motivoPadrao = 'Uma aposta para hoje', surpresa = false } = {}) {
+  const pesos = pesosDa(surpresa)
   const generos = new Set(midia?.generoIds || [])
   const motivos = []
-  let pontos = ruido(midia?.chave || '', semente)
+  let pontos = ruido(midia?.chave || '', semente, pesos.ruido)
 
   if (contexto.queroVer?.has?.(midia.chave)) {
-    pontos += PESOS.queroVer
+    pontos += pesos.queroVer
     motivos.push({ peso: 4, texto: 'Está no seu Quero ver' })
   }
   const lista = contexto.emListas?.get?.(midia.chave)
   if (lista) {
-    pontos += PESOS.lista
+    pontos += pesos.lista
     motivos.push({ peso: 3, texto: `Da sua lista ${lista}` })
   }
 
@@ -215,23 +238,23 @@ export function pontuar(midia, resposta, contexto = {}, { semente = '', motivoPa
       if (peso > melhor) { melhor = peso; nomeDoMelhor = nomeDoGenero(id) }
     }
     if (melhor > 0) {
-      pontos += PESOS.generoFavorito * melhor
+      pontos += pesos.generoFavorito * melhor
       if (nomeDoMelhor) motivos.push({ peso: 2, texto: `Você avalia bem ${nomeDoMelhor}` })
     }
   }
 
   const pegada = PEGADAS[resposta?.pegada]
   if (pegada?.querem.some((id) => generos.has(id))) {
-    pontos += PESOS.pegada
+    pontos += pesos.pegada
     motivos.push({ peso: 1, texto: textoDaPegada(resposta?.pegada) })
   }
 
   const nota = Number(midia?.nota) || 0
   if (nota > 0) {
-    pontos += Math.max(0, (nota - 5) / 5) * PESOS.nota
+    pontos += Math.max(0, (nota - 5) / 5) * pesos.nota
     if (nota >= 7.5) motivos.push({ peso: 1, texto: `Nota ${String(nota).replace('.', ',')} no TMDB` })
   }
-  if (midia?.poster) pontos += PESOS.poster
+  if (midia?.poster) pontos += pesos.poster
 
   motivos.sort((a, b) => b.peso - a.peso)
   /*
@@ -239,7 +262,8 @@ export function pontuar(midia, resposta, contexto = {}, { semente = '', motivoPa
    * manda "Besteirol · Anos 2000" — dizer "uma aposta para hoje" para quem acabou de escrever
    * o que queria é não responder a pergunta.
    */
-  return { pontos, motivo: motivos[0]?.texto || motivoPadrao, motivos: motivos.map((m) => m.texto) }
+  /* pessoal = vem dos dados DELA (Quero ver, lista, gênero que ela avalia bem); nota e pegada não contam */
+  return { pontos, motivo: motivos[0]?.texto || motivoPadrao, motivos: motivos.map((m) => m.texto), pessoal: motivos.some((m) => m.peso >= 2) }
 }
 
 /* os mesmos nomes do CATALOGO_GENEROS; aqui como dado solto, para o util não depender da store */
@@ -305,14 +329,14 @@ export function cabeHoje(midia, resposta, contexto = {}) {
  * É AQUI que uma camada de IA entraria: mesma entrada, mesma saída, outra ordenação — a tela
  * não precisa saber qual das duas respondeu.
  */
-export function escolherHoje(candidatos, resposta, contexto = {}, { max = 3, semente = '', motivoPadrao } = {}) {
+export function escolherHoje(candidatos, resposta, contexto = {}, { max = 3, semente = '', motivoPadrao, surpresa = false } = {}) {
   const vistos = new Set()
   const avaliados = []
   for (const midia of candidatos || []) {
     if (!cabeHoje(midia, resposta, contexto)) continue
     if (vistos.has(midia.chave)) continue   // o mesmo título pode vir da lista E do discover
     vistos.add(midia.chave)
-    avaliados.push({ midia, ...pontuar(midia, resposta, contexto, { semente, motivoPadrao }) })
+    avaliados.push({ midia, ...pontuar(midia, resposta, contexto, { semente, motivoPadrao, surpresa }) })
   }
   avaliados.sort((a, b) => b.pontos - a.pontos)
 
@@ -331,7 +355,21 @@ export function escolherHoje(candidatos, resposta, contexto = {}, { max = 3, sem
     if (escolhidas.length >= max) break
     escolhidas.push(item)
   }
-  return escolhidas
+  return surpresa ? comVagaDeFora(escolhidas, avaliados, contexto) : escolhidas
+}
+
+/*
+ * "Me surpreenda": se tudo o que saiu é coisa que ela mesma salvou, a última vaga vai para o
+ * melhor título de fora (o que veio do TMDB). Surpresa feita só do Quero ver não surpreende.
+ * Sem nenhum título de fora na disputa, fica como está.
+ */
+const deFora = (item, contexto) => !contexto.queroVer?.has?.(item.midia.chave) && !contexto.emListas?.has?.(item.midia.chave)
+function comVagaDeFora(escolhidas, avaliados, contexto) {
+  if (!escolhidas.length || escolhidas.some((i) => deFora(i, contexto))) return escolhidas
+  const deForaMelhor = avaliados.find((i) => deFora(i, contexto) && !escolhidas.includes(i))
+  if (!deForaMelhor) return escolhidas
+  const vaga = deForaMelhor.pessoal ? deForaMelhor : { ...deForaMelhor, motivo: MOTIVO_DE_FORA, motivos: [MOTIVO_DE_FORA] }
+  return [...escolhidas.slice(0, -1), vaga]
 }
 
 /* ─── conferir os finalistas ───────────────────────────────────────────────── */

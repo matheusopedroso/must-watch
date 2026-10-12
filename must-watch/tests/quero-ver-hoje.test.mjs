@@ -2,7 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   PERGUNTAS,
+  MOTIVO_DE_FORA,
   PESOS,
+  PESOS_SURPRESA,
   RESPOSTA_PADRAO,
   TETO_DE_DURACAO,
   cabeHoje,
@@ -439,4 +441,52 @@ test('trocar na lista mantém a posição; sem substituto, a vaga sai', () => {
   const lista = [item('a', 1), item('b', 2), item('c', 3)]
   assert.deepEqual(trocarNaLista(lista, 'b', item('x', 4)).map((i) => i.midia.chave), ['a', 'x', 'c'])
   assert.deepEqual(trocarNaLista(lista, 'b', null).map((i) => i.midia.chave), ['a', 'c'])
+})
+
+/* ─── "Me surpreenda" ──────────────────────────────────────────────────────── */
+
+const surpreenda = { tempo: 'aberto', companhia: 'sozinho', pegada: 'qualquer' }
+// 6 salvos (nota alta) e 6 de fora (nota igual), cada um de um gênero
+const salvosS = Array.from({ length: 6 }, (_, i) => midia(`salvo-${i}`, { nota: 8, generoIds: [200 + i] }))
+const foraS = Array.from({ length: 6 }, (_, i) => midia(`fora-${i}`, { nota: 8, generoIds: [300 + i] }))
+const ctxS = { queroVer: new Set(salvosS.map((m) => m.chave)) }
+const deForaNas = (achadas) => achadas.filter((i) => i.midia.chave.startsWith('fora-'))
+
+test('sem surpresa, o Quero ver continua mandando nas três vagas', () => {
+  const achadas = escolherHoje([...salvosS, ...foraS], surpreenda, ctxS, { max: 3, semente: 'a' })
+  assert.equal(deForaNas(achadas).length, 0)
+})
+
+test('"Me surpreenda": pelo menos uma vaga é de fora do que ela salvou, em qualquer dia', () => {
+  for (const semente of ['a', 'b', 'c', '2026-10-12#1', '2026-10-13#1']) {
+    const achadas = escolherHoje([...salvosS, ...foraS], surpreenda, ctxS, { max: 3, semente, surpresa: true })
+    assert.equal(achadas.length, 3)
+    assert.ok(deForaNas(achadas).length >= 1, `semente ${semente}: ${achadas.map((i) => i.midia.chave)}`)
+  }
+})
+
+test('a vaga de fora sem motivo pessoal diz que é uma surpresa', () => {
+  const achadas = escolherHoje([...salvosS, ...foraS], surpreenda, ctxS, { max: 3, semente: 'a', surpresa: true })
+  for (const item of deForaNas(achadas)) assert.equal(item.motivo, MOTIVO_DE_FORA)
+})
+
+test('na surpresa o Quero ver pesa menos e o acaso pesa mais', () => {
+  assert.ok(PESOS_SURPRESA.queroVer < PESOS.queroVer)
+  assert.ok(PESOS_SURPRESA.ruido > PESOS.ruido)
+  // a ordem dos salvos muda de um dia para outro: o acaso agora mexe de verdade
+  const ordens = new Set(['d1', 'd2', 'd3', 'd4'].map((semente) =>
+    escolherHoje(salvosS, surpreenda, ctxS, { max: 3, semente, surpresa: true }).map((i) => i.midia.chave).join()))
+  assert.ok(ordens.size > 1)
+})
+
+test('sem nenhum título de fora na disputa, fica com o que ela salvou', () => {
+  const achadas = escolherHoje(salvosS, surpreenda, ctxS, { max: 3, semente: 'a', surpresa: true })
+  assert.equal(achadas.length, 3)
+})
+
+test('a semente do dia muda a ordem dos empatados (o desempate não é só nos últimos bits)', () => {
+  const iguais = Array.from({ length: 6 }, (_, i) => midia(`igual-${i}`, { nota: 7, generoIds: [400 + i] }))
+  const dias = ['2026-10-12#1', '2026-10-13#1', '2026-10-14#1', '2026-10-15#1']
+  const primeiros = new Set(dias.map((semente) => escolherHoje(iguais, resposta, {}, { max: 1, semente })[0].midia.chave))
+  assert.ok(primeiros.size > 1, 'o 1º lugar precisa mudar entre os dias')
 })

@@ -229,6 +229,12 @@ async function decidir() {
     let candidatos = []
     contexto.doTmdb = new Set() // já filtrados pelo TMDB: não precisam ser conferidos
     /*
+     * "Me surpreenda" (só nas perguntas — a frase já diz o que a pessoa quer): o que ela salvou
+     * pesa menos e uma vaga é de fora (utils/queroVerHoje.js). Por isso ele sempre pede ao
+     * TMDB, mesmo com o Quero ver cheio: sem candidato de fora, não há surpresa possível.
+     */
+    const surpresa = !porFrase.value && resposta.value.pegada === 'qualquer'
+    /*
      * A peneira que o motor aplica depois. Numa busca por frase ela é neutra: quem escreveu
      * "terror violento" não quer o filtro de "pegada" tirando terror das escolhas.
      */
@@ -254,7 +260,7 @@ async function decidir() {
        * Só pede ao TMDB quando o acervo próprio não dá base para escolher. Não é economia de
        * dinheiro (o TMDB é de graça), é de tempo: a resposta sai na hora quando não precisa ir.
        */
-      if (proprios.length < CANDIDATOS_SUFICIENTES) candidatos = [...proprios, ...await doTmdb(contexto, pagina)]
+      if (proprios.length < CANDIDATOS_SUFICIENTES || surpresa) candidatos = [...proprios, ...await doTmdb(contexto, pagina)]
     }
 
     const opcoes = {
@@ -266,6 +272,7 @@ async function decidir() {
        * um motivo de verdade ("está no seu Quero ver", a nota), ele continua aparecendo.
        */
       motivoPadrao: porFrase.value ? '' : undefined,
+      surpresa,
     }
     /*
      * "Pouco tempo": a série em andamento vem primeiro e ocupa uma vaga. Entra em
