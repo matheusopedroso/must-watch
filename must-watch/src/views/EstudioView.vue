@@ -1,21 +1,29 @@
 <script setup>
-import { voltarOu } from '@/utils/navegacao'
-import { useCompartilhar } from '@/composables/useCompartilhar'
-import IconeApp from '@/components/IconeApp.vue'
-import EstadoVazio from '@/components/EstadoVazio.vue'
-import { descricaoEstudio } from '@/utils/gerarDescricao'
+/*
+ * Página do estúdio de dublagem: títulos (linha do tempo por década) e dubladores. Quem
+ * carrega é useEstudio; admin, useAdminEstudio; o modal de dubladores de um título,
+ * useDubladoresDaObra; as fotos, useFotosDubladores; as regras, utils/estudio.js.
+ */
 import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { imagem, tmdb } from '@/services/tmdb'
+import { RouterLink, useRouter } from 'vue-router'
+import { imagem } from '@/services/tmdb'
 import { useUiStore } from '@/stores/ui'
-import { useContaStore } from '@/stores/conta'
-import { useEstudiosStore } from '@/stores/estudios'
-import { usePessoasStore } from '@/stores/pessoas'
-import { useDublagensStore } from '@/stores/dublagens'
+import { useEstudio } from '@/composables/useEstudio'
+import { useAdminEstudio } from '@/composables/useAdminEstudio'
+import { useDubladoresDaObra } from '@/composables/useDubladoresDaObra'
+import { useFotosDubladores } from '@/composables/useFotosDubladores'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
-import { limparNomeEstudio } from '@/services/firebase'
+import { useCompartilhar } from '@/composables/useCompartilhar'
+import {
+  ABAS_ESTUDIO, ROTULO_SITUACAO_ESTUDIO as ROTULO_SITUACAO, abasDoEstudio, gruposPorDecada, linkDoSite,
+  obrasDoDublador, porAnoDecrescente, resumoDeNomes, resumoDecadas as decadasDe, situacaoDoEstudio,
+} from '@/utils/estudio'
+import { voltarOu } from '@/utils/navegacao'
+import { descricaoEstudio } from '@/utils/gerarDescricao'
 import { idDaPessoa } from '@/utils/pessoaLocal'
+import IconeApp from '@/components/IconeApp.vue'
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import Abas from '@/components/Abas.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
@@ -33,124 +41,70 @@ import ModalTransferirEstudio from '@/components/ModalTransferirEstudio.vue'
 import ModalEditarEstudio from '@/components/ModalEditarEstudio.vue'
 import ModalDubladoresEstudio from '@/components/ModalDubladoresEstudio.vue'
 
-const route = useRoute()
 const router = useRouter()
 const ui = useUiStore()
-const conta = useContaStore()
-const estudiosStore = useEstudiosStore()
-const pessoas = usePessoasStore()
-const dublagensStore = useDublagensStore()
 
-const id = computed(() => String(route.params.id || ''))
-const estudo = ref(null)
-const obras = ref([])
-const dubladores = ref([])
-const erro = ref(false)
-const carregando = ref(true)
-const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
-const desativado = computed(() => estudo.value?.desativado === true)
-const situacao = computed(() => (estudo.value?.situacao === 'encerrado' ? 'encerrado' : 'ativo'))
-const ROTULO_SITUACAO = { ativo: 'Em atividade', encerrado: 'Encerrado' }
+const dados = useEstudio()
+const { id, estudo, obras, dubladores, erro, carregando, tituloPorChave } = dados
+const {
+  ehAdmin, desativado, alternandoDesativado, menuAdmin, opcoesAdmin, escolherAdmin,
+  editando, salvandoEdicao, salvarEdicao, transferindo, salvandoTransferencia, transferirDublagens,
+} = useAdminEstudio(dados)
 
-/* ---------------- Abas (mesmo padrão da página do ator) ---------------- */
-const abaEstudio = useAbaNaUrl({ validas: ['titulos', 'dubladores'], padrao: 'titulos' })
-const abasEstudio = computed(() => [
-  { id: 'titulos', rotulo: 'Títulos', total: obras.value.length },
-  { id: 'dubladores', rotulo: 'Dubladores', total: dubladores.value.length },
-].filter((a) => a.total || a.id === 'titulos'))
+const situacao = computed(() => situacaoDoEstudio(estudo.value))
+const linkSite = computed(() => linkDoSite(estudo.value?.site))
+const descricaoGerada = computed(() => descricaoEstudio(estudo.value?.nome, obras.value, dubladores.value))
 
-/* Títulos */
+/* ── abas (mesmo padrão da página do ator) ──────────────────────────────────── */
+
+const abaEstudio = useAbaNaUrl({ validas: ABAS_ESTUDIO, padrao: 'titulos' })
+const abasEstudio = computed(() => abasDoEstudio(obras.value.length, dubladores.value.length))
+
+/* ── títulos: linha do tempo, mais recentes primeiro, por década ────────────── */
+
 const tipoTitulos = ref('todos')
 const filtroTitulosUtil = computed(() => obras.value.some((o) => o.tipo === 'filme') && obras.value.some((o) => o.tipo === 'serie'))
-// linha do tempo: mais recentes primeiro, agrupados por década (sem ano vão para o fim)
-const obrasPorAno = computed(() => [...obras.value].sort((a, b) => Number(b.ano || 0) - Number(a.ano || 0)))
-const decadaDe = (o) => (Number(o.ano) > 1900 ? Math.floor(Number(o.ano) / 10) * 10 : null)
-const rotuloDecada = (d) => (!d ? 'Sem data' : d < 2000 ? `Anos ${d % 100}` : `Anos ${d}`) // Anos 90 · Anos 2010
-const listaTitulos = useListaPesquisavel(obrasPorAno, {
+const listaTitulos = useListaPesquisavel(computed(() => porAnoDecrescente(obras.value)), {
   textoDe: (o) => [o.titulo, o.ano],
   filtro: (o) => tipoTitulos.value === 'todos' || o.tipo === tipoTitulos.value,
   porPagina: 12,
 })
 watch(tipoTitulos, () => listaTitulos.voltarAoInicio())
-// grupos dos títulos visíveis (paginação continua valendo) + total de cada década no filtro
-const decadasVisiveis = computed(() => {
-  const totais = new Map()
-  for (const o of listaTitulos.filtrados.value) totais.set(decadaDe(o), (totais.get(decadaDe(o)) || 0) + 1)
-  const grupos = []
-  for (const o of listaTitulos.visiveis.value) {
-    const d = decadaDe(o)
-    let g = grupos[grupos.length - 1]
-    if (!g || g.decada !== d) { g = { decada: d, rotulo: rotuloDecada(d), total: totais.get(d) || 0, itens: [] }; grupos.push(g) }
-    g.itens.push(o)
-  }
-  return grupos
-})
-// resumo da trajetória: títulos por década (barra proporcional)
-const resumoDecadas = computed(() => {
-  const totais = new Map()
-  for (const o of listaTitulos.filtrados.value) {
-    const d = decadaDe(o)
-    if (d) totais.set(d, (totais.get(d) || 0) + 1)
-  }
-  const maior = Math.max(1, ...totais.values())
-  return [...totais].sort((a, b) => a[0] - b[0]).map(([d, n]) => ({ decada: d, rotulo: d < 2000 ? `${d % 100}` : `${d}`, total: n, pct: Math.round((n / maior) * 100) }))
-})
+const decadasVisiveis = computed(() => gruposPorDecada(listaTitulos.visiveis.value, listaTitulos.filtrados.value))
+const resumoDecadas = computed(() => decadasDe(listaTitulos.filtrados.value))
 
-/* Dubladores que trabalharam no estúdio (vêm do mesmo índice, sem leitura extra) */
-const tituloPorChave = computed(() => new Map(obras.value.map((o) => [o.chave, o])))
+/* dubladores de um título (modal ao tocar no card) */
+const { obraAberta, dubladoresObra, carregandoDubladores, abrirObra, fonteDaObra } = useDubladoresDaObra()
+
+/* ── dubladores que trabalharam no estúdio (do mesmo índice, sem leitura extra) ── */
+
 const titulosDoDublador = (d) => d.obras.map((c) => tituloPorChave.value.get(c)?.titulo).filter(Boolean)
 const listaDubladores = useListaPesquisavel(dubladores, {
   textoDe: (d) => [d.nome, ...titulosDoDublador(d)],
   porPagina: 20,
 })
-/*
- * Foto do dublador: complemento local (prevalece quando marcado "Meu", e é a única
- * para quem não tem TMDB) > foto copiada no índice > foto buscada no TMDB.
- * O TMDB só é consultado para quem aparece na tela sem foto nenhuma (fica em cache).
- */
-const fotosTmdb = ref({}) // id TMDB -> caminho | null
-const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto || fotosTmdb.value[d.id] || null)
-async function buscarFotosTmdb(lista) {
-  const faltam = lista.filter((d) => d.id && !d.foto && !(d.id in fotosTmdb.value) && !pessoas.fotoDe(d.id))
-  if (!faltam.length) return
-  fotosTmdb.value = { ...fotosTmdb.value, ...Object.fromEntries(faltam.map((d) => [d.id, null])) } // evita repetir
-  const achadas = await Promise.all(faltam.map((d) =>
-    tmdb(`person/${d.id}`).then((p) => [d.id, p?.profile_path || null]).catch(() => [d.id, null])))
-  fotosTmdb.value = { ...fotosTmdb.value, ...Object.fromEntries(achadas) }
-}
-const resumoTitulos = (d, max = 3) => {
-  const nomes = titulosDoDublador(d)
-  return nomes.slice(0, max).join(' · ') + (nomes.length > max ? ` +${nomes.length - max}` : '')
-}
-// fotos só de quem aparece na tela (um lote por página da lista)
-watch(() => listaDubladores.visiveis.value, async (lista) => {
-  const ids = lista.map(idDaPessoa).filter(Boolean)
-  if (!ids.length) return
-  await pessoas.carregarVarios(ids) // primeiro o local, para não ir ao TMDB à toa
-  buscarFotosTmdb(lista)
-}, { immediate: true })
+const resumoTitulos = (d) => resumoDeNomes(titulosDoDublador(d))
+const { fotoDe } = useFotosDubladores(listaDubladores.visiveis)
+
+// trocar de estúdio recomeça buscas e filtro
+watch(id, () => {
+  tipoTitulos.value = 'todos'
+  listaTitulos.limpar()
+  listaDubladores.limpar()
+})
 
 function abrirDublador(d) {
   const pessoaId = idDaPessoa(d)
   if (pessoaId) router.push({ name: 'ator', params: { id: pessoaId } })
 }
+function abrirDubladorDaObra(dublador) {
+  obraAberta.value = null
+  abrirDublador(dublador)
+}
 
-/* Obras do dublador neste estúdio (modal ao tocar no card) */
+/* obras do dublador neste estúdio (modal ao tocar no card) */
 const dubladorAberto = ref(null)
-const obrasDoDubladorAberto = computed(() => {
-  const d = dubladorAberto.value
-  if (!d) return []
-  return d.obras
-    .map((c) => {
-      const obra = tituloPorChave.value.get(c)
-      if (!obra) return null
-      const papeis = (d.papeis?.[c] || [])
-        .map((p) => [p.personagem, p.atorNome && `(${p.atorNome})`].filter(Boolean).join(' '))
-        .filter(Boolean)
-      return { ...obra, papeis }
-    })
-    .filter(Boolean)
-})
+const obrasDoDubladorAberto = computed(() => obrasDoDublador(dubladorAberto.value, tituloPorChave.value))
 function abrirObraDoDublador(obra) {
   dubladorAberto.value = null
   ui.abrirDetalhes(obra)
@@ -161,146 +115,14 @@ function abrirPerfilDoDublador() {
   abrirDublador(d)
 }
 
-/* ---------------- Descrição (Ler mais) ---------------- */
+/* ── descrição ("Ler mais"), voltar, compartilhar ───────────────────────────── */
+
 const descricaoAberta = ref(false)
 const podeExpandirDescricao = computed(() => (estudo.value?.descricao?.length ?? 0) > 320)
 function abrirDescricao() {
   if (estudo.value?.descricao) descricaoAberta.value = true
 }
 
-const linkSite = computed(() => {
-  const site = String(estudo.value?.site || '').trim()
-  if (!site) return ''
-  return /^https?:\/\//i.test(site) ? site : `https://${site}`
-})
-
-/* ---------------- Admin ---------------- */
-const editando = ref(false)
-const descricaoGerada = computed(() => descricaoEstudio(estudo.value?.nome, obras.value, dubladores.value))
-
-/* Admin: o "⋮" ao lado do nome abre a folha com as ações */
-const menuAdmin = ref(false)
-const opcoesAdmin = computed(() => [
-  { id: 'editar', icone: 'editar', rotulo: 'Editar estúdio', descricao: 'Logo, descrição, dados e importação da wiki' },
-  {
-    id: 'desativar',
-    icone: 'desativar',
-    rotulo: desativado.value ? 'Reativar estúdio' : 'Desativar estúdio',
-    descricao: desativado.value ? 'Volta a aparecer no seletor de estúdios' : 'Some do seletor de estúdios (duplicado, nome errado)',
-  },
-])
-function escolherAdmin(acao) {
-  if (acao === 'editar') editando.value = true
-  else if (acao === 'desativar') alternarDesativado()
-}
-const salvandoEdicao = ref(false)
-const alternandoDesativado = ref(false)
-
-async function alternarDesativado() {
-  if (!ehAdmin.value || alternandoDesativado.value || !estudo.value) return
-  const agoraDesativado = !desativado.value
-  if (agoraDesativado && !(await ui.confirmar({
-    grupo: 'Estúdio',
-    titulo: `Desativar ${estudo.value.nome}?`,
-    mensagem: 'O estúdio deixa de aparecer no seletor e nas listas de estúdios. Os trabalhos já cadastrados continuam preservados e o estúdio pode ser reativado aqui.',
-    confirmar: 'Desativar',
-    perigo: true,
-  }))) return
-
-  alternandoDesativado.value = true
-  try {
-    const ok = await estudiosStore.definirDesativado(estudo.value.id, estudo.value.nome, agoraDesativado)
-    if (ok) estudo.value = { ...estudo.value, desativado: agoraDesativado }
-    ui.avisar(ok ? (agoraDesativado ? 'Estúdio desativado' : 'Estúdio reativado') : 'Não foi possível alterar agora')
-  } finally {
-    alternandoDesativado.value = false
-  }
-}
-
-async function salvarEdicao(dados) {
-  if (!estudo.value || !dados?.nome || salvandoEdicao.value) return
-  const anterior = estudo.value
-  salvandoEdicao.value = true
-  try {
-    const novo = await estudiosStore.salvarEdicao(anterior.id, dados)
-    if (!novo) {
-      ui.avisar('Não foi possível editar o estúdio agora')
-      return
-    }
-    editando.value = false
-    estudo.value = { ...anterior, ...novo }
-    ui.avisar('Estúdio atualizado')
-    if (novo.id !== anterior.id) router.replace({ name: 'estudio', params: { id: novo.id } })
-  } finally {
-    salvandoEdicao.value = false
-  }
-}
-
-/* Transferir dublagens para outro estúdio (duplicado, nome errado) */
-const transferindo = ref(false)
-const salvandoTransferencia = ref(false)
-async function transferirDublagens({ destino, chaves, desativarOrigem }) {
-  if (!estudo.value || salvandoTransferencia.value) return
-  salvandoTransferencia.value = true
-  try {
-    const resultado = await estudiosStore.transferir(estudo.value, destino, { chaves, desativarOrigem })
-    if (!resultado) {
-      ui.avisar('Não foi possível transferir agora')
-      return
-    }
-    transferindo.value = false
-    const total = resultado.obras.length
-    // o resumo dos estúdios é refeito pelo servidor em alguns segundos
-    ui.avisar(`${total} ${total === 1 ? 'título transferido' : 'títulos transferidos'} para ${resultado.destino.nome}. As páginas dos estúdios atualizam em instantes.`)
-    if (desativarOrigem || !chaves) router.push({ name: 'estudio', params: { id: resultado.destino.id } })
-    else tirarTitulos(resultado.obras)
-  } finally {
-    salvandoTransferencia.value = false
-  }
-}
-
-/* ---------------- Dubladores de um título (modal) ---------------- */
-const obraAberta = ref(null)
-const dubladoresObra = ref([])
-const carregandoDubladores = ref(false)
-
-async function abrirObra(obra) {
-  if (!obra?.chave) return
-  obraAberta.value = obra
-  dubladoresObra.value = []
-  carregandoDubladores.value = true
-  try {
-    const dados = await dublagensStore.carregar(obra.chave)
-    if (obraAberta.value?.chave !== obra.chave) return
-    const grupos = new Map()
-    for (const valor of Object.values(dados || {})) {
-      const lista = Array.isArray(valor?.lista) ? valor.lista : (valor?.nome ? [valor] : [])
-      for (const d of lista) {
-        if (!d?.nome) continue
-        const pessoaId = idDaPessoa(d)
-        const chave = pessoaId ? `id:${pessoaId}` : `nome:${String(d.nome).toLowerCase()}`
-        const grupo = grupos.get(chave) || { ...d, _chave: chave, temporadas: d.temporadas || [] }
-        if (d.estudio) grupo.estudio = d.estudio
-        if (d.observacao) grupo.observacao = d.observacao
-        if (d.temporadas?.length && !grupo.temporadas?.length) grupo.temporadas = d.temporadas
-        grupos.set(chave, grupo)
-      }
-    }
-    dubladoresObra.value = [...grupos.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
-  } catch (e) {
-    console.warn('[Must Watch] Não foi possível carregar os dubladores do trabalho:', e)
-    dubladoresObra.value = []
-  } finally {
-    if (obraAberta.value?.chave === obra.chave) carregandoDubladores.value = false
-  }
-}
-
-function abrirDubladorDaObra(dublador) {
-  obraAberta.value = null
-  abrirDublador(dublador)
-}
-
-/* ---------------- Navegação ---------------- */
 // volta se veio de outra tela do app; chegou por link de fora, vai para '/busca' (utils/navegacao.js)
 const voltar = () => voltarOu(router, '/busca')
 
@@ -309,51 +131,6 @@ const compartilharNativo = useCompartilhar()
 function compartilhar() {
   if (estudo.value) compartilharNativo({ titulo: estudo.value.nome, texto: `Veja ${estudo.value.nome} no Must Watch` })
 }
-
-/* ---------------- Carregamento ---------------- */
-// tira da tela os títulos que saíram do estúdio (sem reler: o resumo do servidor chega depois)
-function tirarTitulos(chaves) {
-  const fora = new Set((chaves || []).map(String))
-  obras.value = obras.value.filter((o) => !fora.has(o.chave))
-  dubladores.value = dubladores.value
-    .map((d) => ({ ...d, obras: d.obras.filter((c) => !fora.has(c)) }))
-    .filter((d) => d.obras.length)
-}
-
-watch(
-  id,
-  async (valor) => {
-    carregando.value = true
-    erro.value = false
-    estudo.value = null
-    obras.value = []
-    dubladores.value = []
-    tipoTitulos.value = 'todos'
-    listaTitulos.limpar()
-    listaDubladores.limpar()
-
-    if (!valor) {
-      router.replace('/busca')
-      return
-    }
-
-    try {
-      const resultado = await estudiosStore.carregarObras(valor)
-      if (id.value !== valor) return
-      const nome = resultado?.nome || limparNomeEstudio(valor.replace(/-/g, ' ')) || 'Estúdio'
-      estudo.value = { ...(resultado?.estudo || { id: valor }), nome, desativado: resultado?.desativado === true }
-      obras.value = resultado?.obras || []
-      dubladores.value = resultado?.dubladores || []
-      document.title = `${nome} — Must Watch`
-    } catch (e) {
-      console.warn('[Must Watch] Não foi possível carregar o estúdio:', e)
-      erro.value = true
-    } finally {
-      if (id.value === valor) carregando.value = false
-    }
-  },
-  { immediate: true },
-)
 </script>
 
 <template>
@@ -609,7 +386,7 @@ watch(
       :obra="obraAberta"
       :lista="dubladoresObra"
       :carregando="carregandoDubladores"
-      :fonte="obraAberta ? dublagensStore.fonteDe(obraAberta.chave) : null"
+      :fonte="fonteDaObra()"
       @abrir="abrirDubladorDaObra"
       @fechar="obraAberta = null"
     />
