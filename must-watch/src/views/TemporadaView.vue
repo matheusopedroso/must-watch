@@ -1,27 +1,26 @@
 <script setup>
-import { dataCurta as formatarData } from '@/utils/midia'
-import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
 /*
  * Página de uma temporada: /serie/:serieId/temporada/:temporada
- * Abas Episódios (marcar vistos, progresso) e Elenco (quem aparece nesta temporada,
- * com os dubladores filtrados por ela). Os episódios só são buscados aqui.
+ * Abas Episódios (marcar vistos, progresso) e Elenco (quem aparece nesta temporada, com os
+ * dubladores filtrados por ela). Quem carrega é useTemporada; os vistos e o progresso,
+ * useVistosDaTemporada; o elenco (só ao abrir a aba), useElencoDaTemporada.
  */
+import { computed, nextTick, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { imagem, imagemFundo, srcsetCena } from '@/services/tmdb'
+import { useAvaliacoesStore } from '@/stores/avaliacoes'
+import { useTemporada } from '@/composables/useTemporada'
+import { useVistosDaTemporada } from '@/composables/useVistosDaTemporada'
+import { useElencoDaTemporada } from '@/composables/useElencoDaTemporada'
+import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
+import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
 import { useCompartilhar } from '@/composables/useCompartilhar'
+import { voltarPara } from '@/utils/navegacao'
+import { idDaPessoa } from '@/utils/pessoaLocal'
+import { codigoEpisodio, dataCurta as formatarData, plural, rotuloEstreia } from '@/utils/midia'
+import { dadosDaTemporada, nomeDeArquivo, notasDosEpisodios } from '@/utils/cartaoCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
-import { computed, nextTick, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { detalhes as buscarDetalhes, elencoDaTemporada, episodiosDaTemporada, imagem, imagemFundo, srcsetCena } from '@/services/tmdb'
-import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
-import { voltarPara } from '@/utils/navegacao'
-import { useNumeroAnimado } from '@/composables/useFeedback'
-import { useMarcarAnteriores } from '@/composables/useMarcarAnteriores'
-import { useHistoricoStore } from '@/stores/historico'
-import { useUiStore } from '@/stores/ui'
-import { useDublagensStore } from '@/stores/dublagens'
-import { usePessoasStore } from '@/stores/pessoas'
-import { idDaPessoa } from '@/utils/pessoaLocal'
-import { codigoEpisodio, plural, rotuloEstreia } from '@/utils/midia'
 import Abas from '@/components/Abas.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
@@ -29,98 +28,36 @@ import ModalDubladores from '@/components/ModalDubladores.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
-import { temporadasParaAcompanhar } from '@/utils/inicio'
-import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import ModalCartaoCompartilhar from '@/components/ModalCartaoCompartilhar.vue'
-import { dadosDaTemporada, dubladoresDaTemporada, nomeDeArquivo, notasDosEpisodios } from '@/utils/cartaoCompartilhar'
-import { useAvaliacoesStore } from '@/stores/avaliacoes'
 
 const route = useRoute()
 const router = useRouter()
-const historico = useHistoricoStore()
-const ui = useUiStore()
-const dublagens = useDublagensStore()
-const pessoasStore = usePessoasStore()
 const avaliacoes = useAvaliacoesStore()
-const oferecerAnteriores = useMarcarAnteriores()
 
-const serieId = computed(() => Number(route.params.serieId))
-const numero = computed(() => Number(route.params.temporada))
 const aba = useAbaNaUrl({ validas: ['episodios', 'elenco'], padrao: 'episodios' })
 const ABAS = [
   { id: 'episodios', rotulo: 'Episódios' },
   { id: 'elenco', rotulo: 'Elenco' },
 ]
 
-const serie = ref(null)
-const episodios = ref([])
-const elenco = ref(null) // null = ainda não carregou (só ao abrir a aba)
-const carregando = ref(true)
-const erro = ref(false)
-const carregandoElenco = ref(false)
-const processando = ref(false)
-
-const chave = computed(() => serie.value?.chave || (serieId.value ? `serie:${serieId.value}` : null))
-const temporada = computed(() => serie.value?.temporadasDetalhes?.find((t) => t.numero === numero.value) || null)
-const tituloTemporada = computed(() => temporada.value?.nome || `Temporada ${numero.value}`)
-// temporada que ainda não estreou (ou está no ar): dá para acompanhar só ela ("Suas estreias", na Início)
-const podeAcompanhar = computed(() => temporadasParaAcompanhar(serie.value).some((t) => t.numero === numero.value))
-const vistoEp = (n) => historico.episodioVisto(chave.value, numero.value, n)
-const vistos = computed(() => episodios.value.filter((e) => vistoEp(e.numero)).length)
-const todosVistos = computed(() => episodios.value.length > 0 && vistos.value === episodios.value.length)
-
-/* progresso na temporada: só contam episódios já lançados (como na página da série) */
-const proximoAqui = computed(() => (serie.value?.proximoEpisodio?.temporada === numero.value ? serie.value.proximoEpisodio : null))
-const lancados = computed(() => {
-  const total = episodios.value.length || temporada.value?.episodios || 0
-  if (!proximoAqui.value?.data) return total
-  return Math.max(0, Math.min(total, proximoAqui.value.episodio - 1))
-})
-const progresso = computed(() => {
-  const feitos = Math.min(vistos.value, lancados.value)
-  return { vistos: feitos, lancados: lancados.value, pct: lancados.value ? Math.round((feitos / lancados.value) * 100) : 0 }
-})
-// microinteração: número de vistos e % contam até o valor novo
-const vistosAnimado = useNumeroAnimado(() => progresso.value?.vistos || 0)
-const pctAnimado = useNumeroAnimado(() => progresso.value?.pct || 0)
-
-watch([serieId, numero], async ([id, n]) => {
-  carregando.value = true
-  erro.value = false
-  episodios.value = []
-  elenco.value = null
-  try {
-    const [dados, eps] = await Promise.all([
-      buscarDetalhes('serie', id, { comNotas: false }),
-      episodiosDaTemporada(id, n),
-    ])
-    if (id !== serieId.value || n !== numero.value) return
-    serie.value = dados
-    episodios.value = eps
-    document.title = `${dados.titulo} · ${tituloTemporada.value} — Must Watch`
-    if (dados.chave) dublagens.carregar(dados.chave)
+const {
+  serieId, numero, serie, episodios, carregando, erro, chave, temporada, tituloTemporada, podeAcompanhar,
+} = useTemporada({
+  aoCarregar: (dados) => {
+    if (dados.chave) dublagens.carregar(dados.chave) // dublagens: vem do elenco, logo abaixo
     focarEpisodio()
-  } catch {
-    erro.value = true
-  } finally {
-    carregando.value = false
-  }
-  if (aba.value === 'elenco') carregarElenco()
-}, { immediate: true })
+  },
+})
 
-watch(aba, (a) => { if (a === 'elenco') carregarElenco() })
-async function carregarElenco() {
-  if (elenco.value || carregandoElenco.value) return
-  carregandoElenco.value = true
-  try {
-    elenco.value = await elencoDaTemporada(serieId.value, numero.value)
-  } catch {
-    elenco.value = []
-  } finally {
-    carregandoElenco.value = false
-  }
-}
+const {
+  vistoEp, todosVistos, proximoAqui, progresso, vistosAnimado, pctAnimado,
+  alternarEpisodio, alternarTodos, processando,
+} = useVistosDaTemporada({ serieId, numero, chave, serie, episodios, temporada })
+
+const { elenco, carregandoElenco, listaElenco, comFotoLocal, dubladoresNaTemporada, dublagens } = useElencoDaTemporada({
+  serieId, numero, chave, ativa: computed(() => aba.value === 'elenco'),
+})
 
 // ?episodio=N (vindo do "Continuar assistindo" ou das novidades): rola até ele e destaca
 async function focarEpisodio() {
@@ -136,46 +73,13 @@ async function focarEpisodio() {
   })
 }
 
-async function alternarEpisodio(episodio) {
-  if (!(await ui.exigirLogin('visto', () => alternarEpisodio(episodio)))) return
-  if (!serie.value) return
-  const marcado = historico.alternarEpisodio(chave.value, numero.value, episodio.numero, serie.value)
-  if (!marcado) { ui.avisar(`Episódio ${episodio.numero} desmarcado`); return }
-  // marcou o 5 com o 1 ao 4 em aberto: pergunta se marca os anteriores também
-  const marcouAnteriores = await oferecerAnteriores({ serieChave: chave.value, serieId: serieId.value, temporada: numero.value, numero: episodio.numero, serie: serie.value })
-  if (!marcouAnteriores) ui.avisar(`Episódio ${episodio.numero} marcado como visto ✓`)
-}
-
-async function alternarTodos() {
-  if (!(await ui.exigirLogin('visto', () => alternarTodos()))) return
-  if (!serie.value || !episodios.value.length || processando.value) return
-  processando.value = true
-  try {
-    const marcar = !todosVistos.value
-    await historico.alternarTemporada(chave.value, numero.value, episodios.value, serie.value, todosVistos.value)
-    ui.avisar(marcar ? 'Temporada marcada como vista ✓' : 'Temporada desmarcada')
-  } finally {
-    processando.value = false
-  }
-}
-
+/* ── navegar ─────────────────────────────────────────────────────────────────── */
 
 function abrirEpisodio(episodio) {
   router.push({ name: 'episodio', params: { serieId: serieId.value, temporada: numero.value, episodio: episodio.numero } })
 }
 
-/* Elenco: foto local quando o TMDB não tem; dubladores desta temporada */
-const atorVendo = ref(null)
-const comFotoLocal = (p) => {
-  const foto = pessoasStore.fotoFinal(p.id, p.foto)
-  return foto === p.foto ? p : { ...p, foto }
-}
-const dubladoresNaTemporada = (pessoa) => dubladoresDaTemporada(dublagens.dubladoresDe(chave.value, pessoa?.id), numero.value)
-// busca por ator ou personagem, 24 por vez
-const listaElenco = useListaPesquisavel(computed(() => elenco.value || []), {
-  textoDe: (p) => [p.nome, p.personagem],
-  porPagina: 24,
-})
+const atorVendo = ref(null) // modal: dubladores de um ator
 function abrirPessoa(pessoa) {
   const id = idDaPessoa(pessoa)
   if (!id) return
@@ -187,6 +91,9 @@ function abrirPessoa(pessoa) {
 function voltar() {
   voltarPara(router, { name: 'detalhes', params: { tipo: 'serie', id: serieId.value } })
 }
+
+/* ── compartilhar ───────────────────────────────────────────────────────────── */
+
 /*
  * A imagem de compartilhar (components/ModalCartaoCompartilhar.vue) — o MESMO cartão do
  * episódio e do filme, com outros três textos: selo = a série, linha = ano e nº de episódios,

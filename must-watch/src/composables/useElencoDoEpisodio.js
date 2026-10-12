@@ -7,6 +7,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import { usePessoasStore } from '@/stores/pessoas'
+import { useFotoDoComplemento } from '@/composables/useFotoDoComplemento'
 import { ELENCO_POR_PAGINA, abaInicialDoElenco, abasDoElenco, gruposDoElenco } from '@/utils/episodio'
 
 export function useElencoDoEpisodio(episodio) {
@@ -38,10 +39,7 @@ export function useElencoDoEpisodio(episodio) {
     if (ids.length) pessoasStore.carregarVarios(ids)
   }, { immediate: true })
   // quem vem sem foto do TMDB usa a do complemento local
-  const comFotoLocal = (p) => {
-    const foto = pessoasStore.fotoFinal(p.id, p.foto)
-    return foto === p.foto ? p : { ...p, foto }
-  }
+  const comFotoLocal = useFotoDoComplemento()
 
   return {
     abaElenco, gruposElenco, ABAS_ELENCO, elencoAtual, elencoVisivel, podeCarregarMais, quantidadeRestante,
