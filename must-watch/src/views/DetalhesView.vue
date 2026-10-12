@@ -1,8 +1,8 @@
 <script setup>
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
-import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
@@ -18,8 +18,8 @@ import ModalCanalPluto from '@/components/titulo/ModalCanalPluto.vue'
 import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
-import { detalhes as buscarDetalhes, imagem, imagemFundo, notasDoTitulo } from '@/services/tmdb'
-import { TIPOS, formatarDuracao, plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
+import { imagem, imagemFundo } from '@/services/tmdb'
+import { plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { useUiStore } from '@/stores/ui'
 import { useListasStore } from '@/stores/listas'
 import { useHistoricoStore } from '@/stores/historico'
@@ -39,9 +39,10 @@ import { dadosDaSerie, dadosDoFilme, notasDosEpisodios, temCartao } from '@/util
 import { corDoDestaque, destaqueAplicado } from '@/utils/aparencia'
 import { usePlano } from '@/composables/usePlano'
 import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
-import { useNumeroAnimado } from '@/composables/useFeedback'
+import { useTitulo } from '@/composables/useTitulo'
+import { useProgressoDaSerie } from '@/composables/useProgressoDaSerie'
+import { corMetacritic, linkImdb as linkImdbDoTitulo, metaDoTitulo } from '@/utils/titulo'
 
-const route = useRoute()
 const router = useRouter()
 const ui = useUiStore()
 const listas = useListasStore()
@@ -57,8 +58,11 @@ const dublagens = useDublagensStore()
 const pessoasDoCartao = usePessoasStore()
 const planoDoCartao = usePlano()
 
-const midia = ref(null)
-const erro = ref(false)
+// o título (rota, TMDB, notas que chegam depois) e o progresso na série: composables próprios
+const { chave, midia, erro, carregando, carregandoNotas } = useTitulo()
+const { temporadas, progressoPorTemporada, progressoSerie, vistosAnimado, pctAnimado } = useProgressoDaSerie(midia, chave)
+const meta = computed(() => metaDoTitulo(midia.value))
+const linkImdb = computed(() => linkImdbDoTitulo(midia.value))
 // aba na URL (?aba=elenco): voltar para a página reabre a mesma aba
 // Guia de pais saiu (o TMDB quase nunca detalha): a classificação fica no topo e o guia do IMDb em "⋮ Mais"
 // avaliações viraram seção no fim da aba Detalhes (não são mais aba)
@@ -77,98 +81,8 @@ function abrirElencoDublado() {
 const marcandoComo = ref(null)
 const pessoaEpisodios = ref(null)
 
-const tipo = computed(() => String(route.params.tipo || ''))
-const id = computed(() => Number(route.params.id))
-const chave = computed(() => (TIPOS[tipo.value] && id.value ? `${tipo.value}:${id.value}` : null))
 
 
-watch(
-  () => `${tipo.value}:${id.value}`,
-  async (c) => {
-    if (!TIPOS[tipo.value] || !id.value) {
-      router.replace('/')
-      return
-    }
-
-    // links antigos/atalhos com ?temporada=N(&episodio=M): abrem a página da temporada
-    if (tipo.value === 'serie' && Number(route.query.temporada)) {
-      router.replace({
-        name: 'temporada',
-        params: { serieId: id.value, temporada: Number(route.query.temporada) },
-        query: route.query.episodio ? { episodio: route.query.episodio } : {},
-      })
-      return
-    }
-
-    erro.value = false
-    midia.value = ui.obter(c)
-    if (midia.value?.completo) { buscarNotas(midia.value, c); return }
-
-    try {
-      const completo = await buscarDetalhes(tipo.value, id.value)
-      if (chave.value !== c) return
-      completo.completo = true
-      midia.value = completo
-      ui.lembrar(completo)
-      listas.atualizarComDetalhes(completo)
-      // as notas do OMDb chegam DEPOIS, sem segurar a tela (ver services/tmdb/detalhes.js)
-      buscarNotas(completo, c)
-    } catch {
-      if (chave.value === c) erro.value = true
-    }
-  },
-  { immediate: true },
-)
-
-/*
- * As notas externas (IMDb, Rotten Tomatoes, Metacritic) não fazem mais a página esperar.
- *
- * A função `notasOmdb`, fria, leva segundos; com o `await` lá no serviço, a tela ficava em
- * branco esse tempo todo por causa de uma linha de três números. Agora o título desenha com o
- * que o TMDB já deu, e a linha de notas mostra o esqueleto até elas chegarem — que era o que
- * esse esqueleto sempre quis dizer.
- */
-const notasPendentes = ref(false)
-async function buscarNotas(m, c) {
-  if (!m || m.notaImdb !== undefined) return   // já tem (veio do cache da sessão)
-  if (!m.imdb) { m.premios = null; return }
-  notasPendentes.value = true
-  try {
-    const notas = await notasDoTitulo(m.imdb)
-    if (chave.value === c) Object.assign(m, notas)
-  } catch {
-    if (chave.value === c) Object.assign(m, { notaImdb: null, rottenTomatoes: null, metacritic: null, premios: null })
-  } finally {
-    if (chave.value === c) notasPendentes.value = false
-  }
-}
-
-const carregando = computed(() => !midia.value?.completo && !erro.value)
-// a linha de notas mostra um esqueleto da mesma altura enquanto as notas não chegam
-const carregandoNotas = computed(() => Boolean(midia.value && (!midia.value.completo || notasPendentes.value)))
-
-// cores do Metacritic: verde (61+), amarelo (40–60), vermelho (até 39)
-const corMetacritic = (v) => (v >= 61 ? 'boa' : v >= 40 ? 'media' : 'ruim')
-
-const meta = computed(() => {
-  const m = midia.value
-  if (!m) return []
-  const itens = []
-  if (m.ano) itens.push(m.ano)
-  if (m.tipo === 'serie') {
-    itens.push(m.temporadas ? plural(m.temporadas, 'temporada', 'temporadas') : 'Série')
-    if (m.episodios) itens.push(plural(m.episodios, 'episódio', 'episódios'))
-  }
-  const dur = formatarDuracao(m.duracao)
-  if (dur) itens.push(m.tipo === 'serie' ? `${dur} por ep.` : dur)
-  return itens
-})
-
-const linkImdb = computed(() =>
-  midia.value?.imdb
-    ? `https://www.imdb.com/title/${midia.value.imdb}/`
-    : `https://www.imdb.com/find/?q=${encodeURIComponent(midia.value?.titulo ?? '')}`,
-)
 const visto = computed(() => (midia.value ? historico.comoAssistiu(midia.value.chave) : null))
 const notaPessoal = computed(
   () => historico.itens.find((i) => i.chave === midia.value?.chave)?.notaUsuario ?? null,
@@ -177,48 +91,7 @@ const avaliacaoAtual = computed(() => (midia.value?.chave ? avaliacoes.obter(mid
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 // quem tem acesso (convite) e não é admin sugere dublador/estúdio em vez de editar
 const podeSugerir = computed(() => Boolean(conta.usuario?.acesso) && !ehAdmin.value && conta.usuario?.anonimo === false)
-const temporadas = computed(() => midia.value?.temporadasDetalhes ?? [])
 
-/* ── progresso na série: só contam episódios que já foram lançados ── */
-const vistosPorTemporada = computed(() => {
-  const mapa = new Map()
-  const prefixo = `${chave.value}:s`
-  for (const k of Object.keys(historico.episodiosVistos || {})) {
-    if (!k.startsWith(prefixo)) continue
-    const m = k.slice(prefixo.length).match(/^(\d+)e(\d+)$/)
-    if (m) mapa.set(Number(m[1]), (mapa.get(Number(m[1])) || 0) + 1)
-  }
-  return mapa
-})
-function lancadosNaTemporada(t) {
-  const prox = midia.value?.proximoEpisodio
-  if (!prox?.data) return t.episodios
-  if (t.numero > prox.temporada) return 0
-  if (t.numero === prox.temporada) return Math.max(0, Math.min(t.episodios, prox.episodio - 1))
-  return t.episodios
-}
-const progressoPorTemporada = computed(
-  () =>
-    new Map(
-      temporadas.value.map((t) => {
-        const lancados = lancadosNaTemporada(t)
-        const vistos = Math.min(vistosPorTemporada.value.get(t.numero) || 0, lancados)
-        return [t.numero, { lancados, vistos, completa: lancados > 0 && vistos >= lancados }]
-      }),
-    ),
-)
-const progressoSerie = computed(() => {
-  let lancados = 0
-  let vistos = 0
-  for (const p of progressoPorTemporada.value.values()) {
-    lancados += p.lancados
-    vistos += p.vistos
-  }
-  return { lancados, vistos, pct: lancados ? Math.round((vistos / lancados) * 100) : 0 }
-})
-// microinteração: o número de vistos e a % contam até o valor novo ao marcar episódios
-const vistosAnimado = useNumeroAnimado(() => progressoSerie.value?.vistos || 0)
-const pctAnimado = useNumeroAnimado(() => progressoSerie.value?.pct || 0)
 /*
  * A imagem de compartilhar (components/ModalCartaoCompartilhar.vue). É o mesmo cartão do
  * episódio: o desenho não sabe de qual caso se trata, só recebe selo, linha e título
@@ -338,7 +211,7 @@ function alternarPausa() {
   ui.avisar(pausou ? 'Série pausada — sai do Continuar Assistindo até você retomar' : 'Série retomada ✓')
 }
 
-/* "⋮ Mais": links externos do título num modal (IMDb, Letterboxd) */
+/* "⋮ Mais": o que não cabe na linha de ações (imagem para postar, pausar, IMDb, Letterboxd…) num modal */
 const vendoMaisAcoes = ref(false)
 /* "Não me mostre este" (Perfil → Conteúdo lista e desfaz) */
 const escondido = computed(() => (config.naoMostrar?.titulos || []).some((t) => t.chave === midia.value?.chave))
@@ -360,6 +233,12 @@ function alternarEscondido() {
 }
 
 const maisAcoes = computed(() => [
+  podeCompartilharCartao.value && {
+    id: 'imagem',
+    icone: 'imagem',
+    rotulo: 'Gerar imagem',
+    descricao: midia.value.tipo === 'serie' ? 'Uma imagem do seu progresso nesta série para postar' : 'Uma imagem deste filme para postar',
+  },
   midia.value?.tipo === 'serie' && (pausada.value
     ? { id: 'retomar', icone: 'pausar', ativa: true, rotulo: 'Série pausada', descricao: 'Tocar retoma: volta para o Continuar Assistindo e "Suas estreias"' }
     : { id: 'pausar', icone: 'pausar', rotulo: 'Pausar série', descricao: 'Sai do Continuar Assistindo e de "Suas estreias" até você retomar' }),
@@ -368,7 +247,7 @@ const maisAcoes = computed(() => [
   midia.value?.tipo === 'filme' && { id: 'letterboxd', icone: 'externo', rotulo: 'Avaliar no Letterboxd', descricao: 'Abrir o filme no Letterboxd' },
   escondido.value
     ? { id: 'mostrar', icone: 'visto', ativa: true, rotulo: 'Escondido das sugestões', descricao: 'Tocar desfaz: volta a aparecer nas grades, faixas e no sorteio' }
-    : { id: 'esconder', rotulo: 'Não me mostre este', descricao: 'Some das sugestões. Continua abrindo por link e pela busca' },
+    : { id: 'esconder', icone: 'ocultar', rotulo: 'Não me mostre este', descricao: 'Some das sugestões. Continua abrindo por link e pela busca' },
   ehAdmin.value && { id: 'pluto', icone: 'assistir', rotulo: 'Canal fixo na Pluto TV', descricao: 'Admin: título com canal próprio, sempre no ar' },
 ].filter(Boolean))
 
@@ -379,6 +258,7 @@ const editandoPluto = ref(false)
 const versaoPluto = ref(0)
 function escolherMaisAcao(acao) {
   vendoMaisAcoes.value = false
+  if (acao === 'imagem') { cartaoAberto.value = true; return }
   if (acao === 'pluto') { editandoPluto.value = true; return }
   if (acao === 'pausar' || acao === 'retomar') { alternarPausa(); return }
   if (acao === 'esconder' || acao === 'mostrar') { alternarEscondido(); return }
@@ -595,7 +475,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
             </div>
 
             <!-- ações discretas: ícone redondo + rótulo -->
-            <!-- ações: Lista · Assistido · Avaliar · Compartilhar · ⋮ (IMDb e Letterboxd no modal) -->
+            <!-- ações: Lista · Assistido · Avaliar · Acompanhar/Compartilhar · ⋮ (Imagem, IMDb, Letterboxd… no modal) -->
             <div class="hero-actions linha-acoes">
               <div class="acao-lista" :class="{ ativa: naLista }">
                 <BotaoLista :midia="midia" grande incluir-quero-ver />
@@ -621,14 +501,6 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
                 :midia="midia"
                 :temporadas="temporadasAcompanhaveis"
               />
-              <AcaoIcone
-                v-if="podeCompartilharCartao"
-                rotulo="Imagem"
-                :titulo="midia.tipo === 'serie' ? 'Gerar uma imagem do seu progresso nesta série' : 'Gerar uma imagem deste filme para postar'"
-                @click="cartaoAberto = true"
-              >
-                <IconeApp nome="imagem" />
-              </AcaoIcone>
               <AcaoIcone class="so-computador" rotulo="Compartilhar" @click="compartilhar">
                 <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
               </AcaoIcone>
@@ -636,7 +508,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
                 v-if="maisAcoes.length"
                 :rotulo="pausada ? 'Pausada' : 'Mais'"
                 :ativa="maisAtivo"
-                :titulo="pausada ? 'Série pausada — mais opções' : 'Ver no IMDb, Letterboxd…'"
+                :titulo="pausada ? 'Série pausada — mais opções' : 'Gerar imagem, ver no IMDb…'"
                 @click="vendoMaisAcoes = true"
               >
                 <IconeApp nome="mais-vertical-fino" />

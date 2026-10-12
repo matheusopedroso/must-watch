@@ -1,0 +1,47 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { corMetacritic, linkImdb, metaDoTitulo } from '../src/utils/titulo.js'
+import { lancadosNaTemporada, progressoPorTemporada, somarProgresso, vistosPorTemporada } from '../src/utils/progressoSerie.js'
+
+test('metadados: filme com ano e duração; série com temporadas, episódios e duração por ep.', () => {
+  const filme = metaDoTitulo({ tipo: 'filme', ano: 2019, duracao: 130 })
+  assert.equal(filme.length, 2)
+  assert.equal(filme[0], 2019)
+  const serie = metaDoTitulo({ tipo: 'serie', ano: 2021, temporadas: 3, episodios: 30, duracao: 45 })
+  assert.deepEqual(serie.slice(0, 3), [2021, '3 temporadas', '30 episódios'])
+  assert.ok(serie[3].endsWith('por ep.'))
+  assert.deepEqual(metaDoTitulo({ tipo: 'serie' }), ['Série'])
+  assert.deepEqual(metaDoTitulo(null), [])
+})
+
+test('IMDb: pelo id, ou a busca pelo nome', () => {
+  assert.equal(linkImdb({ imdb: 'tt123' }), 'https://www.imdb.com/title/tt123/')
+  assert.equal(linkImdb({ titulo: 'Cidade de Deus' }), 'https://www.imdb.com/find/?q=Cidade%20de%20Deus')
+})
+
+test('Metacritic: verde a partir de 61, amarelo de 40 a 60, vermelho abaixo', () => {
+  assert.deepEqual([corMetacritic(61), corMetacritic(60), corMetacritic(40), corMetacritic(39)], ['boa', 'media', 'media', 'ruim'])
+})
+
+test('vistos por temporada, só da série pedida', () => {
+  const vistos = vistosPorTemporada({ 'serie:5:s1e1': 1, 'serie:5:s1e2': 1, 'serie:5:s2e1': 1, 'serie:50:s1e1': 1 }, 'serie:5')
+  assert.deepEqual([...vistos], [[1, 2], [2, 1]])
+})
+
+test('lançados: tudo sem próximo anunciado; nada depois dele; até o anterior na mesma temporada', () => {
+  const proximo = { data: '2026-11-01', temporada: 2, episodio: 4 }
+  assert.equal(lancadosNaTemporada({ numero: 1, episodios: 10 }, proximo), 10)
+  assert.equal(lancadosNaTemporada({ numero: 2, episodios: 8 }, proximo), 3)
+  assert.equal(lancadosNaTemporada({ numero: 3, episodios: 8 }, proximo), 0)
+  assert.equal(lancadosNaTemporada({ numero: 2, episodios: 8 }, null), 8)
+})
+
+test('progresso por temporada e da série: em dia conta 100%, mesmo com episódios por lançar', () => {
+  const temporadas = [{ numero: 1, episodios: 10 }, { numero: 2, episodios: 8 }]
+  const proximo = { data: '2026-11-01', temporada: 2, episodio: 4 }
+  const mapa = progressoPorTemporada(temporadas, new Map([[1, 10], [2, 5]]), proximo) // 5 vistos, só 3 lançados
+  assert.deepEqual(mapa.get(1), { lancados: 10, vistos: 10, completa: true })
+  assert.deepEqual(mapa.get(2), { lancados: 3, vistos: 3, completa: true })
+  assert.deepEqual(somarProgresso(mapa), { lancados: 13, vistos: 13, pct: 100 })
+  assert.deepEqual(somarProgresso(new Map()), { lancados: 0, vistos: 0, pct: 0 })
+})
