@@ -5,10 +5,14 @@
  */
 import { computed } from 'vue'
 import { useHistoricoStore } from '@/stores/historico'
+import { useConfigStore } from '@/stores/config'
+import { usePlano } from '@/composables/usePlano'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useVozesDoHistorico } from '@/composables/useVozesDoHistorico'
 import { dataAssistido, periodosDisponiveis, resumoDoPeriodo } from '@/utils/retrospectiva'
 import { topVozes } from '@/utils/vozes'
+import { corDoDestaque, destaqueAplicado } from '@/utils/aparencia'
+import { dadosDaRetrospectiva } from '@/utils/cartaoRetrospectiva'
 
 const MAX_VOZES = 5
 const MAX_TITULOS_DA_VOZ = 8
@@ -41,5 +45,13 @@ export function useRetrospectiva() {
       titulos: v.chaves.map((c) => porChave.value.get(c)).filter(Boolean).slice(0, MAX_TITULOS_DA_VOZ),
     })))
 
-  return { id, periodos, periodo, resumo, topo, estadoVozes: vozes.estado }
+  /* o cartão de compartilhar: na cor de destaque da pessoa e com o nome do perfil, como os outros */
+  const config = useConfigStore()
+  const plano = usePlano()
+  const cor = computed(() => corDoDestaque(destaqueAplicado(config.aparencia, plano.plano.value)))
+  const dadosDoCartao = computed(() => dadosDaRetrospectiva({
+    periodo: periodo.value, resumo: resumo.value, voz: topo.value[0], perfil: config.perfil, cor: cor.value,
+  }))
+
+  return { id, periodos, periodo, resumo, topo, estadoVozes: vozes.estado, dadosDoCartao }
 }

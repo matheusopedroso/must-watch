@@ -23,8 +23,8 @@
  */
 import { TAMANHOS, quebrarEmLinhas, textoDaMedia } from '@/utils/cartaoCompartilhar'
 
-const FONTE_TITULO = '"Archivo Black", "Archivo", system-ui, sans-serif'
-const FONTE_UI = '"Archivo", system-ui, sans-serif'
+export const FONTE_TITULO = '"Archivo Black", "Archivo", system-ui, sans-serif'
+export const FONTE_UI = '"Archivo", system-ui, sans-serif'
 
 /* ─── carregar imagem sem sujar o canvas ──────────────────────────────────── */
 
@@ -83,20 +83,20 @@ export async function carregarImagem(url) {
 
 /* ─── peças de desenho ────────────────────────────────────────────────────── */
 
-const retanguloArredondado = (ctx, x, y, l, a, r) => {
+export const retanguloArredondado = (ctx, x, y, l, a, r) => {
   ctx.beginPath()
   ctx.roundRect(x, y, l, a, r)
 }
 
 /* desenha a imagem preenchendo a área, cortando o excesso (como object-fit: cover) */
-function desenharCobrindo(ctx, img, x, y, l, a) {
+export function desenharCobrindo(ctx, img, x, y, l, a) {
   const escala = Math.max(l / img.width, a / img.height)
   const il = img.width * escala
   const ia = img.height * escala
   ctx.drawImage(img, x + (l - il) / 2, y + (a - ia) / 2, il, ia)
 }
 
-function textoComLimite(ctx, texto, x, y, largura, { fonte, cor, maxLinhas = 1, alturaLinha }) {
+export function textoComLimite(ctx, texto, x, y, largura, { fonte, cor, maxLinhas = 1, alturaLinha }) {
   ctx.font = fonte
   ctx.fillStyle = cor
   const linhas = quebrarEmLinhas(texto, largura, (t) => ctx.measureText(t).width, maxLinhas)
@@ -104,7 +104,7 @@ function textoComLimite(ctx, texto, x, y, largura, { fonte, cor, maxLinhas = 1, 
   return linhas.length * alturaLinha
 }
 
-function etiqueta(ctx, texto, x, y, { fundo, cor, fonte, altura = 56, raio = 28, respiro = 28 }) {
+export function etiqueta(ctx, texto, x, y, { fundo, cor, fonte, altura = 56, raio = 28, respiro = 28 }) {
   ctx.font = fonte
   const largura = ctx.measureText(texto).width + respiro * 2
   ctx.fillStyle = fundo
@@ -321,7 +321,7 @@ export function alturaDoCartao(conteudo, largura) {
   return Math.round(Math.min(maximo, Math.max(minimo, conteudo)))
 }
 
-function cartaoInterno(ctx, x, y, l, a) {
+export function cartaoInterno(ctx, x, y, l, a) {
   ctx.fillStyle = 'rgba(244, 237, 224, 0.06)'
   retanguloArredondado(ctx, x, y, l, a, 32)
   ctx.fill()
@@ -354,7 +354,7 @@ function barra(ctx, x, y, largura, pct, cor) {
   ctx.fill()
 }
 
-function rotulo(ctx, texto, x, y, tamanho = 24) {
+export function rotulo(ctx, texto, x, y, tamanho = 24) {
   ctx.font = `700 ${tamanho}px ${FONTE_UI}`
   ctx.fillStyle = 'rgba(244, 237, 224, 0.5)'
   ctx.fillText(texto, x, y)
@@ -370,8 +370,8 @@ const paraRgb = (cor) => {
   if (rgb) return rgb[1].split(',').slice(0, 3).map((n) => Number(n.trim()) || 0)
   return [233, 182, 73]
 }
-const corComAlfa = (cor, alfa) => `rgba(${paraRgb(cor).join(', ')}, ${alfa})`
-function misturar(a, b, peso) {
+export const corComAlfa = (cor, alfa) => `rgba(${paraRgb(cor).join(', ')}, ${alfa})`
+export function misturar(a, b, peso) {
   const [ar, ag, ab] = paraRgb(a)
   const [br, bg, bb] = paraRgb(b)
   const m = (x, y) => Math.round(x * (1 - peso) + y * peso)
@@ -381,10 +381,41 @@ function misturar(a, b, peso) {
 /* ─── a função que a tela usa ─────────────────────────────────────────────── */
 
 /* deixa o navegador pintar antes de voltar (dois quadros: o primeiro só agenda o desenho) */
-const proximoQuadro = () => new Promise((ok) => {
+export const proximoQuadro = () => new Promise((ok) => {
   if (typeof requestAnimationFrame !== 'function') { setTimeout(ok, 0); return }
   requestAnimationFrame(() => requestAnimationFrame(ok))
 })
+
+/* sem esperar as fontes o canvas desenha com a do sistema e o cartão sai com outra cara */
+export async function esperarFontes() {
+  if (!document.fonts?.ready) return
+  try {
+    await Promise.all([
+      document.fonts.load(`800 76px ${FONTE_TITULO}`),
+      document.fonts.load(`700 28px ${FONTE_UI}`),
+    ])
+  } catch { /* sem a fonte certa o cartão ainda sai */ }
+}
+
+/*
+ * Desenha em duas passadas — a primeira só mede a altura que o conteúdo pede, a segunda no
+ * tamanho certo (entre 1:1 e 4:5) — e devolve o PNG { blob, url }.
+ */
+export async function desenharEmPng(desenhar, tamanho = TAMANHOS.cartao) {
+  const regua = document.createElement('canvas')
+  regua.width = tamanho.largura
+  regua.height = tamanho.altura
+  const conteudo = desenhar(regua.getContext('2d'), tamanho)
+
+  const canvas = document.createElement('canvas')
+  canvas.width = tamanho.largura
+  canvas.height = alturaDoCartao(conteudo, tamanho.largura)
+  desenhar(canvas.getContext('2d'), { largura: canvas.width, altura: canvas.height })
+
+  const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/png'))
+  if (!blob) throw new Error('não foi possível gerar a imagem')
+  return { blob, url: URL.createObjectURL(blob) }
+}
 
 /*
  * Monta o cartão e devolve { blob, url }. As fontes são esperadas antes de desenhar: sem
@@ -400,14 +431,7 @@ export async function gerarCartao(dados, {
   const [cena, dublador] = await Promise.all([carregarImagem(cenaUrl), carregarImagem(dubladorUrl)])
 
   andar('fontes')
-  if (document.fonts?.ready) {
-    try {
-      await Promise.all([
-        document.fonts.load(`800 76px ${FONTE_TITULO}`),
-        document.fonts.load(`700 28px ${FONTE_UI}`),
-      ])
-    } catch { /* sem a fonte certa o cartão ainda sai */ }
-  }
+  await esperarFontes()
 
   /*
    * Daqui em diante é tudo síncrono e trava a tela: sem esperar um quadro, o aviso de
@@ -421,18 +445,6 @@ export async function gerarCartao(dados, {
    * é a maneira mais confiável de medir, porque o texto quebra conforme a fonte de verdade),
    * e a segunda no tamanho certo. Custa alguns milissegundos e evita cartão com buraco.
    */
-  const regua = document.createElement('canvas')
-  regua.width = tamanho.largura
-  regua.height = tamanho.altura
-  const conteudo = desenharCartao(regua.getContext('2d'), dados, { cena, dublador }, tamanho)
-
-  const canvas = document.createElement('canvas')
-  canvas.width = tamanho.largura
-  canvas.height = alturaDoCartao(conteudo, tamanho.largura)
-  const ctx = canvas.getContext('2d')
-  desenharCartao(ctx, dados, { cena, dublador }, { largura: canvas.width, altura: canvas.height })
-
-  const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/png'))
-  if (!blob) throw new Error('não foi possível gerar a imagem')
-  return { blob, url: URL.createObjectURL(blob), semCena: Boolean(cenaUrl) && !cena }
+  const png = await desenharEmPng((ctx, t) => desenharCartao(ctx, dados, { cena, dublador }, t), tamanho)
+  return { ...png, semCena: Boolean(cenaUrl) && !cena }
 }

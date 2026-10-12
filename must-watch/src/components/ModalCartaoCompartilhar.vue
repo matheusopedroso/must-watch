@@ -22,6 +22,11 @@ const props = defineProps({
   nomeDoArquivo: { type: String, default: 'must-watch' },
   // o que a imagem mostra muda conforme a página (nota e tags; ou média e progresso)
   descricao: { type: String, default: 'A sua nota, o que você achou e quem dublou — numa imagem para postar.' },
+  /*
+   * Outro desenho (ex.: a Retrospectiva): ({ aoAndar }) => Promise<{ blob, url }>. Com ele o modal
+   * só cuida da prévia, de baixar e de compartilhar; `dados` aí só dá o título do compartilhamento.
+   */
+  gerador: { type: Function, default: null },
 })
 const emit = defineEmits(['fechar'])
 
@@ -41,7 +46,8 @@ const ETAPAS = {
   fontes: 'Preparando as letras…',
   desenho: 'Montando a imagem…',
 }
-const textoDaEtapa = computed(() => ETAPAS[etapa.value] || ETAPAS.desenho)
+// outro desenho (Retrospectiva) baixa pôsteres e fotos, não uma cena
+const textoDaEtapa = computed(() => (props.gerador && etapa.value === 'imagens' ? 'Baixando as imagens…' : ETAPAS[etapa.value] || ETAPAS.desenho))
 
 function soltar() {
   if (imagem.value?.url) URL.revokeObjectURL(imagem.value.url)
@@ -49,17 +55,16 @@ function soltar() {
 }
 
 async function gerar() {
-  if (!temCartao(props.dados)) { erro.value = 'Faltam dados para montar o cartão.'; return }
+  if (!props.gerador && !temCartao(props.dados)) { erro.value = 'Faltam dados para montar o cartão.'; return }
   gerando.value = true
   erro.value = ''
   etapa.value = 'imagens'
   try {
     soltar()
-    imagem.value = await gerarCartao(props.dados, {
-      cenaUrl: props.cenaUrl,
-      dubladorUrl: props.dubladorUrl,
-      aoAndar: (passo) => { etapa.value = passo },
-    })
+    const aoAndar = (passo) => { etapa.value = passo }
+    imagem.value = props.gerador
+      ? await props.gerador({ aoAndar })
+      : await gerarCartao(props.dados, { cenaUrl: props.cenaUrl, dubladorUrl: props.dubladorUrl, aoAndar })
   } catch (e) {
     erro.value = e?.message || 'Não foi possível montar a imagem.'
   } finally {
