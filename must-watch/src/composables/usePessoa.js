@@ -1,0 +1,106 @@
+/*
+ * Carrega a pessoa da PessoaView: TMDB (ou a base mínima de quem só existe no app), o
+ * complemento local e as dublagens — as que ela FEZ (dublagens/perfil) e as em que FOI
+ * dublada (dubladoresDoAtor). A regra de juntar tudo fica em utils/pessoa.js.
+ *
+ *   const p = usePessoa('ator', { aoTrocar: () => {...} })   // aoTrocar: fecha modais da pessoa anterior
+ *
+ * Toda resposta que chega depois de trocar de pessoa é descartada (compara com o id atual).
+ */
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { detalhesAtor } from '@/services/tmdb'
+import { useDublagensStore } from '@/stores/dublagens'
+import { usePessoasStore } from '@/stores/pessoas'
+import { ehIdLocal } from '@/utils/pessoaLocal'
+import { mesclarPessoa } from '@/utils/pessoa'
+import { seoPessoa } from '@/utils/seo'
+
+export function usePessoa(papel, { aoTrocar = () => {} } = {}) {
+  const route = useRoute()
+  const router = useRouter()
+  const dublagensStore = useDublagensStore()
+  const pessoasStore = usePessoasStore()
+
+  // id do TMDB (número) ou id local ("mw-nome") de quem não tem TMDB
+  const id = computed(() => {
+    const bruto = String(route.params.id || '')
+    return ehIdLocal(bruto) ? bruto : Number(bruto)
+  })
+  const semTmdb = computed(() => ehIdLocal(id.value))
+
+  const pessoaBase = ref(null)       // dados do TMDB (ou base mínima de quem não tem TMDB)
+  const complemento = computed(() => pessoasStore.complementoDe(id.value))
+  const pessoa = computed(() => mesclarPessoa(pessoaBase.value, complemento.value))
+  const erro = ref(false)
+
+  const dublagens = ref([])          // obras em que esta pessoa DUBLOU alguém
+  const perfilDublador = ref(null)
+  const dubladoresDoAtor = ref([])   // obras em que esta pessoa FOI dublada
+
+  const aindaE = (pessoaId) => id.value === pessoaId
+
+  function aplicarDadosDublador(resultado) {
+    dublagens.value = resultado?.obras || []
+    perfilDublador.value = resultado?.perfil || null
+  }
+
+  /*
+   * Relê as abas de dublagem (depois de sincronizar ou transferir). Com `dubladores`, também
+   * as em que a pessoa foi dublada. Devolve false se a página já mudou de pessoa.
+   */
+  async function recarregarDublagem(pessoaId, { dubladores = false } = {}) {
+    const [dados, lista] = await Promise.all([
+      dublagensStore.carregarDadosDublador(pessoaId),
+      dubladores ? dublagensStore.dubladoresDoAtor(pessoaId) : null,
+    ])
+    if (!aindaE(pessoaId)) return false
+    aplicarDadosDublador(dados)
+    if (dubladores) dubladoresDoAtor.value = lista
+    return true
+  }
+
+  async function carregar(valor) {
+    pessoaBase.value = null
+    erro.value = false
+    aoTrocar()
+    if (!valor) {
+      router.replace('/busca')
+      return
+    }
+    aplicarDadosDublador(null)
+    dubladoresDoAtor.value = []
+    pessoasStore.carregar(valor)
+    const dadosDublador = dublagensStore.carregarDadosDublador(valor).then((resultado) => {
+      if (aindaE(valor)) aplicarDadosDublador(resultado)
+      return resultado
+    })
+    dublagensStore.dubladoresDoAtor(valor).then((lista) => {
+      if (aindaE(valor)) dubladoresDoAtor.value = lista
+    })
+    try {
+      if (ehIdLocal(valor)) {
+        // pessoa sem TMDB: o nome vem do complemento ou do índice de dublagens
+        const [resultado, extra] = await Promise.all([dadosDublador, pessoasStore.carregar(valor)])
+        if (!aindaE(valor)) return
+        const nome = extra?.nome || resultado?.perfil?.nome
+        if (!nome && !resultado?.obras?.length) throw new Error('Pessoa não encontrada')
+        pessoaBase.value = { id: valor, local: true, nome: nome || 'Dublador', foto: null, biografia: '', obras: [] }
+      } else {
+        const base = await detalhesAtor(valor)
+        if (!aindaE(valor)) return // trocou de pessoa no meio: a resposta é da anterior
+        pessoaBase.value = base
+      }
+      seoPessoa(pessoa.value, papel)
+    } catch {
+      erro.value = true
+    }
+  }
+
+  watch(id, carregar, { immediate: true })
+
+  return {
+    id, semTmdb, pessoaBase, complemento, pessoa, erro,
+    dublagens, perfilDublador, dubladoresDoAtor, recarregarDublagem,
+  }
+}

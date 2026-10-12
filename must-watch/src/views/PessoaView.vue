@@ -1,17 +1,25 @@
 <script setup>
-import { voltarOu } from '@/utils/navegacao'
+/*
+ * Página de pessoa: a mesma tela serve /ator/:id e /diretor/:id (o papel muda o rótulo, a aba
+ * que abre primeiro e a ordem das abas). Quem carrega é usePessoa; as ações de admin,
+ * useAdminPessoa; as regras (mesclar TMDB + complemento, situação, abas), utils/pessoa.js.
+ */
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useUiStore } from '@/stores/ui'
+import { imagem, resumoSerie } from '@/services/tmdb'
+import { usePessoa } from '@/composables/usePessoa'
+import { useAdminPessoa } from '@/composables/useAdminPessoa'
+import { useDublagemDaPessoa } from '@/composables/useDublagemDaPessoa'
+import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useCompartilhar } from '@/composables/useCompartilhar'
+import { ABAS_PESSOA, ROTULO_SITUACAO, abasDaPessoa, formatarData, rotulosDeCreditos, situacaoDaPessoa } from '@/utils/pessoa'
+import { voltarOu } from '@/utils/navegacao'
+import { origemFoto } from '@/utils/origemFoto'
+import { descricaoDublador } from '@/utils/gerarDescricao'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
-import { origemFoto } from '@/utils/origemFoto'
 import ModalSolicitarRemocao from '@/components/ModalSolicitarRemocao.vue'
-import { descricaoDublador } from '@/utils/gerarDescricao'
-import { seoPessoa } from '@/utils/seo'
-import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useUiStore } from '@/stores/ui'
-import { useContaStore } from '@/stores/conta'
-import { detalhesAtor, imagem, resumoSerie } from '@/services/tmdb'
 import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
 import ModalTransferirDublagens from '@/components/ModalTransferirDublagens.vue'
 import ModalComplementoPessoa from '@/components/ModalComplementoPessoa.vue'
@@ -26,248 +34,81 @@ import AbaTitulosDublados from '@/components/pessoa/AbaTitulosDublados.vue'
 import AbaCreditos from '@/components/pessoa/AbaCreditos.vue'
 import ModalVozObras from '@/components/pessoa/ModalVozObras.vue'
 import ModalTituloDublado from '@/components/pessoa/ModalTituloDublado.vue'
-import { useDublagemDaPessoa } from '@/composables/useDublagemDaPessoa'
-import { useDublagensStore } from '@/stores/dublagens'
-import { usePessoasStore } from '@/stores/pessoas'
-import { ehIdLocal } from '@/utils/pessoaLocal'
-import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
-import { useSincronizarPessoa } from '@/composables/useSincronizarPessoa'
-import { useNaoDublador } from '@/composables/useNaoDublador'
 
-// Página de pessoa do TMDB. A mesma tela serve /ator/:id e /diretor/:id;
-// o papel muda o rótulo, a aba que abre primeiro e a ordem das abas.
 const props = defineProps({
   papel: { type: String, default: 'ator' }, // ator | diretor
 })
 const ehDiretor = props.papel === 'diretor'
 const ROTULO_PAPEL = ehDiretor ? 'Diretor' : 'Ator'
 
-const route = useRoute()
 const router = useRouter()
 const ui = useUiStore()
-const conta = useContaStore()
-const dublagensStore = useDublagensStore()
-const pessoasStore = usePessoasStore()
-const dublagens = ref([])          // obras em que esta pessoa DUBLOU alguém
-// legenda com a origem da foto exibida (TMDB, Dublagem Wiki ou o site do link)
-const creditoFoto = computed(() => origemFoto(pessoa.value?.foto))
-// pedido de remoção/correção (qualquer visitante)
-const pedindoRemocao = ref(false)
-function aoEnviarRemocao() {
-  pedindoRemocao.value = false
-  ui.avisar('Pedido enviado ✓ Será analisado em breve.')
-}
-// biografia montada com os trabalhos cadastrados (botão "Gerar" no modal; só admin abre)
-const biografiaGerada = computed(() => descricaoDublador(pessoa.value?.nome, dublagens.value))
-const perfilDublador = ref(null)
-const salvandoPerfilDublador = ref(false)
-const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 
-/* Admin: desativar a pessoa nas buscas de dublador (homônimos, duplicados) */
-const desativada = computed(() => pessoasStore.estaDesativada(route.params.id))
-const alternandoDesativada = ref(false)
-watch(ehAdmin, (sim) => { if (sim) pessoasStore.carregarDesativadas() }, { immediate: true })
-async function alternarDesativada() {
-  if (alternandoDesativada.value || !pessoa.value) return
-  const desativar = !desativada.value
-  if (desativar && !(await ui.confirmar({
-    grupo: 'Dublador',
-    titulo: `Desativar ${pessoa.value.nome}?`,
-    mensagem: 'A pessoa deixa de aparecer nas buscas de dublador e as importações não ligam mais dublagens a ela. As dublagens já salvas não mudam, e dá para reativar aqui mesmo.',
-    confirmar: 'Desativar',
-    perigo: true,
-  }))) return
-  alternandoDesativada.value = true
-  try {
-    const ok = await pessoasStore.definirDesativada(route.params.id, pessoa.value.nome, desativar)
-    ui.avisar(ok ? (desativar ? 'Desativado: não aparece mais nas buscas' : 'Reativado nas buscas') : 'Não foi possível alterar agora')
-  } finally {
-    alternandoDesativada.value = false
-  }
-}
-/* Admin: o "⋮" ao lado do nome abre a folha com todas as ações */
-const menuAdmin = ref(false)
-const ocupadoAdmin = computed(() => Boolean(
-  alternandoDesativada.value || excluindoDublador.value || sincronizando.value || marcandoNaoDublador.value,
-))
-const opcoesAdmin = computed(() => [
-  { id: 'editar', icone: 'editar', rotulo: 'Editar', descricao: 'Foto, biografia, datas e perfil de dublador' },
-  {
-    id: 'desativar',
-    icone: 'desativar',
-    rotulo: desativada.value ? 'Reativar nas buscas' : 'Desativar nas buscas',
-    descricao: desativada.value ? 'Volta a aparecer nas buscas de dublador' : 'Some das buscas de dublador (homônimo, duplicado)',
-  },
-  !semTmdb.value && { id: 'sincronizar', icone: 'sincronizar', rotulo: 'Sincronizar dados', descricao: 'Busca nome e foto no TMDB e atualiza as dublagens' },
-  !semTmdb.value && dublagens.value.length && {
-    id: 'nao-dublador', icone: 'nao-dublador', rotulo: 'Não é dublador',
-    descricao: 'Ator ligado por engano: as dublagens vão para uma pessoa do app com o mesmo nome',
-  },
-  dublagens.value.length && {
-    id: 'excluir', icone: 'excluir', rotulo: 'Excluir dublador',
-    descricao: 'Dublador que não existe, criado por engano; não dá para desfazer', perigo: true,
-  },
-].filter(Boolean))
-function escolherAdmin(acao) {
-  if (acao === 'editar') completando.value = true
-  else if (acao === 'desativar') alternarDesativada()
-  else if (acao === 'sincronizar') sincronizarComTmdb()
-  else if (acao === 'nao-dublador') naoEDublador()
-  else if (acao === 'excluir') excluirDublador()
+/* modais da pessoa: fecham ao trocar de pessoa */
+const vozAberta = ref(null)        // obras de um dublador/ator
+const tituloAberto = ref(null)     // atores dublados numa obra
+const biografiaAberta = ref(false)
+function fecharModais() {
+  vozAberta.value = null
+  tituloAberto.value = null
+  biografiaAberta.value = false
 }
 
-/* Admin: "não é dublador" — ver useNaoDublador. Aqui só limpa as abas de dublagem */
-const { marcando: marcandoNaoDublador, marcarNaoDublador } = useNaoDublador()
-async function naoEDublador() {
-  if (!pessoa.value) return
-  const titulos = new Set(dublagens.value.map((d) => d.chave)).size
-  const resultado = await marcarNaoDublador({ id: id.value, nome: pessoa.value.nome }, titulos)
-  if (resultado) {
-    dublagens.value = []
-    perfilDublador.value = null
-  }
-}
+const dados = usePessoa(props.papel, { aoTrocar: fecharModais })
+const { id, semTmdb, pessoa, pessoaBase, complemento, erro, dublagens, perfilDublador, dubladoresDoAtor } = dados
 
-/* Admin: excluir o dublador de todas as dublagens (ex.: pessoa inventada pela importação) */
-const excluindoDublador = ref(false)
-async function excluirDublador() {
-  if (excluindoDublador.value || !pessoa.value) return
-  const total = dublagens.value.length
-  if (!(await ui.confirmar({
-    grupo: 'Dublador',
-    titulo: `Excluir ${pessoa.value.nome} das dublagens?`,
-    mensagem: `Ele sai de ${total} ${total === 1 ? 'dublagem' : 'dublagens'} e do índice de dubladores${semTmdb.value ? ', e some da busca' : ''}. Os atores ficam sem esse dublador. Não dá para desfazer.`,
-    confirmar: 'Excluir',
-    perigo: true,
-  }))) return
-  excluindoDublador.value = true
-  try {
-    const resultado = await dublagensStore.excluirDublador(route.params.id)
-    if (!resultado) {
-      ui.avisar('Não foi possível excluir agora')
-      return
-    }
-    ui.avisar(`${pessoa.value.nome} excluído de ${resultado.obras.length} ${resultado.obras.length === 1 ? 'dublagem' : 'dublagens'}`)
-    dublagens.value = []
-    if (semTmdb.value) router.back()
-  } finally {
-    excluindoDublador.value = false
-  }
-}
-
-const ehDublador = computed(() => dublagens.value.length > 0 || Boolean(perfilDublador.value))
-// Situação: sua escolha marcada como "Meu" prevalece; senão, falecido pela data;
-// senão a situação escolhida (complemento ou perfil antigo de dublador); senão em atividade
-const situacao = computed(() => {
-  const extra = complemento.value || {}
-  const p = perfilDublador.value || {}
-  if (extra.sobrepor?.includes('situacao') && extra.situacao) return extra.situacao
-  if (pessoa.value?.falecimento) return 'falecido'
-  const escolhida = extra.situacao || p.situacao || (p.falecido === true ? 'falecido' : null)
-  return escolhida || 'ativo'
-})
-const falecido = computed(() => situacao.value === 'falecido')
-const ROTULO_SITUACAO = { ativo: 'Em atividade', aposentado: 'Aposentado', falecido: 'Falecido' }
-const podeApoiarDublador = computed(() => Boolean(perfilDublador.value?.urlApoio) && !falecido.value)
-const dubladoresDoAtor = ref([])   // obras em que esta pessoa FOI dublada
 // aba na URL (?aba=dublados): voltar para a página reabre a mesma aba.
 // Padrão: atuação (direção, para diretor); para pessoa só do app (sem TMDB), atores dublados.
-const ABAS_PESSOA = ['atuacao', 'direcao', 'producao', 'roteiro', 'eleMesmo', 'outros', 'dubladores', 'dublados', 'titulos']
-const abaPadrao = ehDiretor ? 'direcao' : 'atuacao'
-const abaPessoa = useAbaNaUrl({ validas: ABAS_PESSOA, padrao: () => (ehIdLocal(route.params.id) ? 'dublados' : abaPadrao) })
+const abaPessoa = useAbaNaUrl({ validas: ABAS_PESSOA, padrao: () => (semTmdb.value ? 'dublados' : ehDiretor ? 'direcao' : 'atuacao') })
 
-/* dublagem: grupos por dublador, por ator dublado e por obra (as abas e modais usam) */
+const {
+  ehAdmin, desativada, menuAdmin, ocupadoAdmin, opcoesAdmin, escolherAdmin,
+  completando, salvarComplemento, transferindo, transferirDublagens,
+} = useAdminPessoa(dados, { abaPessoa })
+
+/* ── situação, dublador ─────────────────────────────────────────────────────── */
+
+const ehDublador = computed(() => dublagens.value.length > 0 || Boolean(perfilDublador.value))
+const situacao = computed(() => situacaoDaPessoa(pessoa.value, complemento.value, perfilDublador.value))
+const falecido = computed(() => situacao.value === 'falecido')
+const podeApoiarDublador = computed(() => Boolean(perfilDublador.value?.urlApoio) && !falecido.value)
+// legenda com a origem da foto exibida (TMDB, Dublagem Wiki ou o site do link)
+const creditoFoto = computed(() => origemFoto(pessoa.value?.foto))
+// biografia montada com os trabalhos cadastrados (botão "Gerar" no modal; só admin abre)
+const biografiaGerada = computed(() => descricaoDublador(pessoa.value?.nome, dublagens.value))
+const podeExpandirBiografia = computed(() => (pessoa.value?.biografia?.length ?? 0) > 320)
+
+/* ── abas ───────────────────────────────────────────────────────────────────── */
+
+// dublagem: grupos por dublador, por ator dublado e por obra (as abas e modais usam)
 const { vozes: vozesDoAtor, atoresDublados, titulos: titulosDublados } = useDublagemDaPessoa(dubladoresDoAtor, dublagens)
-const vozAberta = ref(null)     // modal: obras de um dublador/ator
-const tituloAberto = ref(null)  // modal: atores dublados numa obra
+const rotulosCreditos = rotulosDeCreditos(ehDiretor)
+const creditosPessoa = computed(() => pessoa.value?.creditos || {})
+const abasPessoa = computed(() => abasDaPessoa({
+  rotulos: rotulosCreditos,
+  creditos: creditosPessoa.value,
+  dublados: atoresDublados.value.length,
+  titulos: titulosDublados.value.length,
+  vozes: vozesDoAtor.value.length,
+}))
+const rotuloCreditoAtual = computed(() => rotulosCreditos[abaPessoa.value] || 'Filmografia')
+const ehAbaCredito = computed(() => Object.hasOwn(rotulosCreditos, abaPessoa.value))
+
+/* ── navegação e ações de visitante ─────────────────────────────────────────── */
+
 function abrirObra(obra) {
   vozAberta.value = null
   tituloAberto.value = null
   ui.abrirDetalhes(obra)
 }
-
-const creditosPessoa = computed(() => pessoa.value?.creditos || {})
-// a ordem aqui é a ordem das abas: o papel da página vem primeiro
-const rotulosCreditosPessoa = {
-  ...(ehDiretor ? { direcao: 'Direção', atuacao: 'Atuação' } : { atuacao: 'Atuação', direcao: 'Direção' }),
-  producao: 'Produção',
-  roteiro: 'Roteiro',
-  eleMesmo: 'Ele mesmo',
-  outros: 'Outros',
-}
-const abasPessoa = computed(() => {
-  const creditos = Object.entries(rotulosCreditosPessoa).map(([id, rotulo]) => {
-    const total = creditosPessoa.value[id]?.length || 0
-    return total ? { id, rotulo, total } : null
-  }).filter(Boolean)
-
-  // As abas de dublagem ficam logo após Atuação: Atores dublados,
-  // Títulos dublados e, depois, Dubladores.
-  const abasDublagem = [
-    atoresDublados.value.length && { id: 'dublados', rotulo: 'Atores dublados', total: atoresDublados.value.length },
-    titulosDublados.value.length && { id: 'titulos', rotulo: 'Títulos dublados', total: titulosDublados.value.length },
-    vozesDoAtor.value.length && { id: 'dubladores', rotulo: 'Dubladores', total: vozesDoAtor.value.length },
-  ].filter(Boolean)
-
-  const indiceAtuacao = creditos.findIndex((aba) => aba.id === 'atuacao')
-  if (indiceAtuacao >= 0) {
-    creditos.splice(indiceAtuacao + 1, 0, ...abasDublagem)
-  } else {
-    creditos.push(...abasDublagem)
-  }
-
-  return creditos.filter(Boolean)
-})
-
-const rotuloCreditoAtual = computed(() => rotulosCreditosPessoa[abaPessoa.value] || 'Filmografia')
-const ehAbaCredito = computed(() => Object.prototype.hasOwnProperty.call(rotulosCreditosPessoa, abaPessoa.value))
-
 function abrirPessoa(pessoaId) {
   if (!pessoaId) return
   vozAberta.value = null
   tituloAberto.value = null
   router.push({ name: 'ator', params: { id: pessoaId } })
 }
-
-const pessoaBase = ref(null)   // dados do TMDB (ou base mínima de quem não tem TMDB)
-const complemento = computed(() => pessoasStore.complementoDe(id.value))
-const CAMPOS_COMPLEMENTO = ['foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento']
-// o TMDB prevalece e o complemento preenche o que falta — exceto nos campos
-// marcados como "Meu" (sobrepor), onde o dado local ganha do TMDB
-const pessoa = computed(() => {
-  const base = pessoaBase.value
-  if (!base) return null
-  const extra = complemento.value || {}
-  const sobrepor = extra.sobrepor || []
-  const mesclada = { ...base }
-  for (const campo of CAMPOS_COMPLEMENTO) {
-    mesclada[campo] = (sobrepor.includes(campo) && extra[campo]) || base[campo] || extra[campo] || null
-  }
-  // situação escolhida por você (e diferente de falecido) esconde a data de falecimento do TMDB
-  if (sobrepor.includes('situacao') && extra.situacao && extra.situacao !== 'falecido') mesclada.falecimento = null
-  if (base.local) mesclada.nome = extra.nome || base.nome
-  return mesclada
-})
-const erro = ref(false)
-const biografiaAberta = ref(false)
-
-// id do TMDB (número) ou id local ("mw-nome") de quem não tem TMDB
-const id = computed(() => {
-  const bruto = String(route.params.id || '')
-  return ehIdLocal(bruto) ? bruto : Number(bruto)
-})
-const semTmdb = computed(() => ehIdLocal(id.value))
-const podeExpandirBiografia = computed(() => (pessoa.value?.biografia?.length ?? 0) > 320)
-
-function formatarData(data) {
-  if (!data) return ''
-  const [ano, mes, dia] = data.split('-').map(Number)
-  if (!ano || !mes || !dia) return data
-  return new Date(ano, mes - 1, dia).toLocaleDateString('pt-BR', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  })
+function abrirBiografia() {
+  if (pessoa.value?.biografia) biografiaAberta.value = true
 }
 
 // volta se veio de outra tela do app; chegou por link de fora, vai para '/busca' (utils/navegacao.js)
@@ -279,119 +120,16 @@ function compartilhar() {
   if (pessoa.value) compartilharNativo({ titulo: pessoa.value.nome, texto: `Veja ${pessoa.value.nome} no Must Watch` })
 }
 
-function abrirBiografia() {
-  if (pessoa.value?.biografia) biografiaAberta.value = true
+// pedido de remoção/correção (qualquer visitante)
+const pedindoRemocao = ref(false)
+function aoEnviarRemocao() {
+  pedindoRemocao.value = false
+  ui.avisar('Pedido enviado ✓ Será analisado em breve.')
 }
 
+/* ── episódios da pessoa numa série (modal separado por temporada) ──────────── */
 
-watch(
-  id,
-  async (valor) => {
-    pessoaBase.value = null
-    erro.value = false
-    biografiaAberta.value = false
-    if (!valor) {
-      router.replace('/busca')
-      return
-    }
-    dublagens.value = []
-    perfilDublador.value = null
-    dubladoresDoAtor.value = []
-    vozAberta.value = null
-    tituloAberto.value = null
-    pessoasStore.carregar(valor)
-    const dadosDublador = dublagensStore.carregarDadosDublador(valor).then((resultado) => {
-      if (id.value !== valor) return resultado
-      dublagens.value = resultado.obras || []
-      perfilDublador.value = resultado.perfil || null
-      return resultado
-    })
-    dublagensStore.dubladoresDoAtor(valor).then((lista) => {
-      if (id.value === valor) dubladoresDoAtor.value = lista
-    })
-    try {
-      if (ehIdLocal(valor)) {
-        // pessoa sem TMDB: nome vem do complemento ou do índice de dublagens
-        const [resultado, extra] = await Promise.all([dadosDublador, pessoasStore.carregar(valor)])
-        if (id.value !== valor) return
-        const nome = extra?.nome || resultado?.perfil?.nome
-        if (!nome && !resultado?.obras?.length) throw new Error('Pessoa não encontrada')
-        pessoaBase.value = { id: valor, local: true, nome: nome || 'Dublador', foto: null, biografia: '', obras: [] }
-      } else {
-        pessoaBase.value = await detalhesAtor(valor)
-      }
-      seoPessoa(pessoa.value, props.papel)
-    } catch {
-      erro.value = true
-    }
-  },
-  { immediate: true },
-)
-
-/* Sincronizar com o TMDB (admin): ver useSincronizarPessoa; aqui só recarrega as abas */
-const { sincronizando: sincronizandoId, sincronizar } = useSincronizarPessoa()
-const sincronizando = computed(() => Boolean(sincronizandoId.value))
-async function sincronizarComTmdb() {
-  const pessoaId = id.value
-  if (!ehAdmin.value || !pessoaId) return
-  const titulos = [...dublagens.value.map((d) => d.chave), ...dubladoresDoAtor.value.map((o) => o.chave)]
-  const resultado = await sincronizar(pessoaId, { titulos })
-  if (!resultado || id.value !== pessoaId) return
-  pessoaBase.value = resultado.pessoa
-  if (!resultado.ok) return
-  // recarrega as abas de dublagem com os dados novos
-  const [dadosDublador, dubladores] = await Promise.all([
-    dublagensStore.carregarDadosDublador(pessoaId),
-    dublagensStore.dubladoresDoAtor(pessoaId),
-  ])
-  if (id.value !== pessoaId) return
-  dublagens.value = dadosDublador.obras || []
-  perfilDublador.value = dadosDublador.perfil || null
-  dubladoresDoAtor.value = dubladores
-}
-
-/* Completar dados (admin): complemento local, o TMDB prevalece quando tiver */
-const completando = ref(false)
-async function salvarComplemento({ complemento: dados, perfil }) {
-  const ok = await pessoasStore.salvar(id.value, dados)
-  // perfil de dublador (falecido / link de apoio) vai junto, no mesmo formulário
-  const okPerfil = perfil ? await salvarPerfil(perfil) : true
-  completando.value = false
-  ui.avisar(ok && okPerfil ? 'Dados salvos ✓' : 'Não foi possível salvar tudo')
-}
-
-/* Transferir dublagens desta pessoa para outra (admin; corrige homônimo da importação) */
-const transferindo = ref(false)
-async function transferirDublagens({ destino, chaves }) {
-  const origemId = id.value
-  const r = await dublagensStore.transferirDublagens(origemId, destino, chaves)
-  transferindo.value = false
-  if (!r.ok) {
-    ui.avisar('Não foi possível transferir as dublagens')
-    return
-  }
-  const dados = await dublagensStore.carregarDadosDublador(origemId)
-  if (id.value === origemId) {
-    dublagens.value = dados.obras || []
-    perfilDublador.value = dados.perfil || null
-    if (!dublagens.value.length) abaPessoa.value = 'atuacao'
-  }
-  ui.avisar(`${r.transferidas} ${r.transferidas === 1 ? 'dublagem transferida' : 'dublagens transferidas'} para ${destino.nome} ✓`)
-}
-
-async function salvarPerfil(perfil = null) {
-  if (!ehAdmin.value || !pessoa.value || salvandoPerfilDublador.value) return false
-  if (perfil) perfilDublador.value = { ...(perfilDublador.value || {}), ...perfil }
-  salvandoPerfilDublador.value = true
-  try {
-    return await dublagensStore.salvarPerfilDublador(pessoa.value.id, perfilDublador.value || {})
-  } finally {
-    salvandoPerfilDublador.value = false
-  }
-}
-
-/* ── episódios da pessoa numa série (modal separado por temporada) ── */
-const modalEpisodios = ref(null) // { serieId, titulo, temporadas, personagem }
+const modalEpisodios = ref(null)   // { serieId, titulo, temporadas, personagem }
 const abrindoEpisodios = ref(null) // chave da série enquanto busca as temporadas
 async function abrirEpisodios(obra) {
   if (!obra?.id || abrindoEpisodios.value) return
