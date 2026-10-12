@@ -11,7 +11,7 @@ defineProps({
 <template>
   <label class="busca-lista">
     <IconeApp nome="lupa" />
-    <input v-model="busca" type="search" :placeholder="placeholder" :aria-label="rotulo || placeholder" />
+    <input v-model="busca" type="search" :placeholder="placeholder" :aria-label="rotulo || placeholder" autocomplete="off" />
     <button v-if="busca" class="limpar" type="button" aria-label="Limpar busca" @click="busca = ''">×</button>
   </label>
 </template>

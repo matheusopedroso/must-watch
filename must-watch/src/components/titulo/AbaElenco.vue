@@ -5,6 +5,7 @@
  * aqui só se avisa o que abrir (emits).
  */
 import IconeApp from '@/components/IconeApp.vue'
+import BuscaLista from '@/components/BuscaLista.vue'
 import { computed, ref } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
@@ -123,19 +124,8 @@ watchDebounced(elencoAtual, (lista) => {
         <span class="auto-texto">{{ situacaoAuto.texto }}</span>
       </p>
 
-      <div class="busca-elenco">
-        <IconeApp nome="lupa" />
-        <input
-          v-model="buscaElenco"
-          type="search"
-          placeholder="Buscar ator, personagem ou dublador"
-          aria-label="Buscar no elenco"
-          autocomplete="off"
-        />
-        <button v-if="buscaElenco" type="button" aria-label="Limpar busca" title="Limpar" @click="buscaElenco = ''">
-          <IconeApp nome="fechar" />
-        </button>
-      </div>
+      <!-- o mesmo campo de busca da temporada e das listas (BuscaLista) -->
+      <BuscaLista v-model="buscaElenco" placeholder="Buscar ator, personagem ou dublador" rotulo="Buscar no elenco" />
 
       <Abas
         v-if="elencoSecundario.length && !buscandoElenco"
@@ -237,25 +227,6 @@ watchDebounced(elencoAtual, (lista) => {
 .fonte-dublagem a { color: var(--gold); }
 .elenco-cabecalho h2 { margin: 4px 0 0; font-family: var(--display); font-size: 1.55rem; line-height: 1.05; }
 .elenco { display: grid; gap: 8px; }
-.busca-elenco {
-  display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 0 8px 0 16px;
-  border: 1px solid rgba(244, 237, 224, 0.12); border-radius: 999px; background: rgba(244, 237, 224, 0.04);
-}
-.busca-elenco:focus-within { border-color: rgba(var(--gold-rgb), 0.55); }
-.busca-elenco svg {
-  width: 15px; height: 15px; flex: 0 0 auto; fill: none; stroke: var(--muted);
-  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
-}
-.busca-elenco input {
-  flex: 1; min-width: 0; padding: 8px 0; border: 0; outline: none; background: none;
-  color: var(--cream); font-family: var(--ui); font-size: 13px;
-}
-.busca-elenco input::-webkit-search-cancel-button { display: none; }
-.busca-elenco button {
-  display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
-  border: 0; border-radius: 50%; background: none; cursor: pointer;
-}
-.busca-elenco button:hover svg { stroke: var(--cream); }
 .elenco-mais-wrap { display: flex; justify-content: center; margin-top: 16px; }
 @media (max-width: 760px) {
   .elenco { grid-template-columns: 1fr; }
