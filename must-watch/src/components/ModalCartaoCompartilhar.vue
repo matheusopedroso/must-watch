@@ -16,10 +16,12 @@ import { useUiStore } from '@/stores/ui'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
-  dados: { type: Object, default: null },     // de dadosDoEpisodio()
+  dados: { type: Object, default: null },     // de dadosDoEpisodio/Filme/Temporada/Serie()
   cenaUrl: { type: String, default: null },   // já no tamanho grande, como a tela mostra
   dubladorUrl: { type: String, default: null },
   nomeDoArquivo: { type: String, default: 'must-watch' },
+  // o que a imagem mostra muda conforme a página (nota e tags; ou média e progresso)
+  descricao: { type: String, default: 'A sua nota, o que você achou e quem dublou — numa imagem para postar.' },
 })
 const emit = defineEmits(['fechar'])
 
@@ -28,18 +30,36 @@ const imagem = ref(null)   // { blob, url, semCena }
 const gerando = ref(false)
 const erro = ref('')
 
+/*
+ * Em que passo está. Baixar a cena é a parte demorada (e passa pela ponte de imagens), então
+ * o modal diz o que está acontecendo em vez de mostrar um retângulo parado — sem isso parece
+ * que travou justamente quando a rede está lenta, que é quando a pessoa mais precisa saber.
+ */
+const etapa = ref('imagens')
+const ETAPAS = {
+  imagens: 'Baixando a cena…',
+  fontes: 'Preparando as letras…',
+  desenho: 'Montando a imagem…',
+}
+const textoDaEtapa = computed(() => ETAPAS[etapa.value] || ETAPAS.desenho)
+
 function soltar() {
   if (imagem.value?.url) URL.revokeObjectURL(imagem.value.url)
   imagem.value = null
 }
 
 async function gerar() {
-  if (!temCartao(props.dados)) { erro.value = 'Faltam dados do episódio para montar o cartão.'; return }
+  if (!temCartao(props.dados)) { erro.value = 'Faltam dados para montar o cartão.'; return }
   gerando.value = true
   erro.value = ''
+  etapa.value = 'imagens'
   try {
     soltar()
-    imagem.value = await gerarCartao(props.dados, { cenaUrl: props.cenaUrl, dubladorUrl: props.dubladorUrl })
+    imagem.value = await gerarCartao(props.dados, {
+      cenaUrl: props.cenaUrl,
+      dubladorUrl: props.dubladorUrl,
+      aoAndar: (passo) => { etapa.value = passo },
+    })
   } catch (e) {
     erro.value = e?.message || 'Não foi possível montar a imagem.'
   } finally {
@@ -84,10 +104,17 @@ function baixar() {
 <template>
   <ModalBase :aberto="aberto" rotulo="Imagem para compartilhar" @fechar="emit('fechar')">
     <h2 class="titulo">Compartilhar</h2>
-    <p class="desc">A sua nota, o que você achou e quem dublou — numa imagem para postar.</p>
+    <p class="desc">{{ descricao }}</p>
 
-    <div class="palco d-grid grid-center radius-default">
-      <div v-if="gerando" class="esqueleto previa-esq radius-default" aria-hidden="true" />
+    <!-- flex e não grid: em `grid-center` a coluna é max-content e a largura em % do
+         esqueleto/prévia colapsava, deixando o quadro bem menor do que o cartão -->
+    <div class="palco flex-center radius-default">
+      <div v-if="gerando" class="gerando">
+        <div class="esqueleto previa-esq radius-default" aria-hidden="true" />
+        <p class="andamento d-flex align-center gap-sx radius-md" role="status" aria-live="polite">
+          <span class="giro" aria-hidden="true" />{{ textoDaEtapa }}
+        </p>
+      </div>
       <p v-else-if="erro" class="erro p-default">{{ erro }}</p>
       <img v-else-if="imagem" class="previa radius-default" :src="imagem.url" alt="Prévia da imagem de compartilhar" />
     </div>
@@ -117,6 +144,21 @@ function baixar() {
 .desc { margin: 0 auto 16px; max-width: 36ch; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: center; }
 .palco { min-height: 320px; background: rgba(244, 237, 224, 0.04); padding: 16px; }
 .previa, .previa-esq { width: min(300px, 100%); aspect-ratio: 4 / 5; }
+/* o aviso fica POR CIMA do esqueleto: assim o modal não muda de altura ao ficar pronto */
+.gerando { position: relative; width: min(300px, 100%); }
+.andamento {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  white-space: nowrap;
+  padding: 8px 16px;
+  background: rgba(7, 5, 3, 0.72);
+  color: var(--cream);
+  font-size: 12px;
+  --giro-tamanho: 14px;
+}
 .previa { height: auto; aspect-ratio: auto; display: block; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
 .erro { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; text-align: center; }
 .rodape { margin-top: 16px; }

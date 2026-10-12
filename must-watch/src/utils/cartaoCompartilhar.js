@@ -1,5 +1,6 @@
 /*
- * O cartão de compartilhar: a imagem que a pessoa posta depois de ver um episódio.
+ * O cartão de compartilhar: a imagem que a pessoa posta depois de ver um episódio, um filme,
+ * uma temporada ou de fechar uma série.
  *
  * Aqui mora só o que NÃO depende de navegador — o que entra no cartão e como o texto cabe —,
  * para dar para testar sem canvas. O desenho em si fica em services/cartaoImagem.js.
@@ -93,20 +94,72 @@ export function quebrarEmLinhas(texto, largura, medir, maxLinhas = 2) {
   return cortadas
 }
 
+/* a média das notas que a PESSOA deu — é o que a temporada e a série têm no lugar de uma nota */
+export function mediaDasNotas(notas) {
+  const validas = (Array.isArray(notas) ? notas : []).filter((n) => Number.isInteger(n) && n >= 0 && n <= 10)
+  if (!validas.length) return null
+  const soma = validas.reduce((a, b) => a + b, 0)
+  return { media: Math.round((soma / validas.length) * 10) / 10, quantos: validas.length }
+}
+
+/* "8,4" — vírgula, como o resto do app; inteiro não ganha decimal de enfeite */
+export const textoDaMedia = (media) => (Number.isFinite(media)
+  ? String(Number.isInteger(media) ? media : media.toFixed(1)).replace('.', ',')
+  : '')
+
 /*
- * O cartão tem a MESMA forma para episódio e para filme, e são só três textos em cima da cena:
+ * As notas dos episódios de uma série (prefixo "serie:1399:s") ou de uma temporada
+ * ("serie:1399:s2e"), lidas do que JÁ está no aparelho — as avaliações moram no
+ * localStorage, então isto não custa nem uma leitura.
+ */
+export function notasDosEpisodios(avaliacoesPorChave, prefixo) {
+  if (!prefixo) return []
+  const notas = []
+  for (const [chave, valor] of Object.entries(avaliacoesPorChave || {})) {
+    if (!String(chave).startsWith(prefixo)) continue
+    const nota = notaDoCartao(valor)
+    if (nota !== null) notas.push(nota)
+  }
+  return notas
+}
+
+/* o progresso no que a pessoa está assistindo; sem nada lançado não há progresso a mostrar */
+export function progressoDoCartao(progresso) {
+  const lancados = Math.max(0, Math.trunc(Number(progresso?.lancados) || 0))
+  if (!lancados) return null
+  const vistos = Math.max(0, Math.min(Math.trunc(Number(progresso?.vistos) || 0), lancados))
+  const pct = Math.round((vistos / lancados) * 100)
+  return {
+    vistos,
+    lancados,
+    pct,
+    completo: vistos >= lancados,
+    texto: `${vistos} de ${contagem(lancados, 'episódio', 'episódios')}`,
+  }
+}
+
+const contagem = (n, um, muitos) => (n > 0 ? `${n} ${n === 1 ? um : muitos}` : '')
+const nomeDaSerie = (serie) => serie?.titulo || serie?.nome || serie?.name || ''
+
+/*
+ * O cartão tem a MESMA forma para episódio, filme, temporada e série, e são só três textos
+ * em cima da cena:
  *
- *   selo    a etiqueta no alto: o nome da série, ou o gênero do filme
- *   linha   a linha pequena e colorida: "T01 · E03", ou "2014 · 2h 49min"
- *   titulo  o grande: o nome do episódio, ou o nome do filme
+ *   selo    a etiqueta no alto: o nome da série, ou o gênero
+ *   linha   a linha pequena e colorida: "T01 · E03", "2014 · 2h 49min", "2015 · 10 episódios"
+ *   titulo  o grande: o nome do episódio, do filme, da temporada ou da série
  *
- * Fazer os dois caberem na mesma forma é o que evita um segundo desenho inteiro só para
- * filmes — o desenho não precisa nem saber de qual dos dois se trata.
+ * Fazer todos caberem na mesma forma é o que evita um segundo desenho inteiro para cada
+ * caso — o desenho não precisa nem saber de qual deles se trata.
+ *
+ * Abaixo da cena o cartão tem dois blocos, e cada um aceita uma de duas coisas:
+ *   esquerda   a nota do episódio/filme, OU a média das notas dos episódios
+ *   direita    as tags que a pessoa escreveu, OU o progresso na temporada/série
  *
  * Campo sem dado sai como null e o desenho não reserva espaço para ele: um cartão sem nota,
  * sem tags e sem dublador ainda é um cartão válido.
  */
-function cartaoComum({ selo, linha, titulo, cena, avaliacao, dublagem, perfil, cor }) {
+function cartaoComum({ selo, linha, titulo, cena, avaliacao, notas, progresso, dublagem, perfil, cor }) {
   const nomeDaPessoa = [perfil?.nome, perfil?.sobrenome].filter(Boolean).join(' ').trim()
   return {
     selo: String(selo || '').trim() || null,
@@ -115,6 +168,8 @@ function cartaoComum({ selo, linha, titulo, cena, avaliacao, dublagem, perfil, c
     cena: cena || null,
     nota: notaDoCartao(avaliacao),
     tags: tagsDoCartao(avaliacao?.tags),
+    media: mediaDasNotas(notas),
+    progresso: progressoDoCartao(progresso),
     // a carta da casa: quem dublou o personagem principal
     dublador: dublagem?.dublador ? {
       nome: String(dublagem.dublador).trim(),
@@ -132,7 +187,7 @@ export function dadosDoEpisodio({
 } = {}) {
   const numeroDoEpisodio = Number(numero)
   return cartaoComum({
-    selo: serie?.nome || serie?.name,
+    selo: nomeDaSerie(serie),
     linha: codigoDoEpisodio(temporada, numero),
     // episódio sem nome no TMDB acontece, e o cartão não pode ficar sem o texto grande
     titulo: episodio?.nome || (numeroDoEpisodio > 0 ? `Episódio ${numeroDoEpisodio}` : ''),
@@ -152,6 +207,44 @@ export function dadosDoFilme({ filme = null, avaliacao = null, dublagem = null, 
     titulo: filme?.titulo,
     cena: filme?.fundo || null,
     avaliacao, dublagem, perfil, cor,
+  })
+}
+
+/*
+ * A temporada e a série não se "assistem" num ponto: elas se percorrem. Então o cartão delas
+ * não é sobre um veredito e sim sobre o caminho — no lugar da nota vai a MÉDIA das notas que a
+ * pessoa deu aos episódios, e no lugar das tags vai o PROGRESSO.
+ *
+ * Quem olha o cartão vê "4ª temporada, 10 de 10, minha média 8,4" — que é uma coisa que só
+ * quem acompanha de verdade tem para mostrar, e nenhum pôster diz.
+ */
+export function dadosDaTemporada({
+  serie = null, temporada = null, numero = null, episodios = 0,
+  progresso = null, notas = null, dublagem = null, perfil = null, cor = null,
+} = {}) {
+  const n = Number(numero)
+  return cartaoComum({
+    selo: nomeDaSerie(serie),
+    linha: [temporada?.estreia?.slice(0, 4), contagem(Number(episodios) || 0, 'episódio', 'episódios')]
+      .filter(Boolean).join(' · '),
+    // temporada sem nome no TMDB acontece, e o cartão não pode ficar sem o texto grande
+    titulo: temporada?.nome || (n > 0 ? `Temporada ${n}` : ''),
+    cena: serie?.fundo || serie?.backdrop_path || null,
+    notas, progresso, dublagem, perfil, cor,
+  })
+}
+
+export function dadosDaSerie({
+  serie = null, progresso = null, notas = null, dublagem = null, perfil = null, cor = null,
+} = {}) {
+  const titulo = nomeDaSerie(serie)
+  return cartaoComum({
+    selo: serie?.generos?.[0] || (titulo ? 'Série' : ''),
+    linha: [serie?.ano, contagem(Number(serie?.temporadas) || 0, 'temporada', 'temporadas')]
+      .filter(Boolean).join(' · '),
+    titulo,
+    cena: serie?.fundo || serie?.backdrop_path || null,
+    notas, progresso, dublagem, perfil, cor,
   })
 }
 

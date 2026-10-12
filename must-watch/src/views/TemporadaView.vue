@@ -27,6 +27,12 @@ import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
 import { temporadasParaAcompanhar } from '@/utils/inicio'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
+import ModalCartaoCompartilhar from '@/components/ModalCartaoCompartilhar.vue'
+import { dadosDaTemporada, notasDosEpisodios, temCartao } from '@/utils/cartaoCompartilhar'
+import { useAvaliacoesStore } from '@/stores/avaliacoes'
+import { useConfigStore } from '@/stores/config'
+import { corDoDestaque, destaqueAplicado } from '@/utils/aparencia'
+import { usePlano } from '@/composables/usePlano'
 
 const route = useRoute()
 const router = useRouter()
@@ -34,6 +40,9 @@ const historico = useHistoricoStore()
 const ui = useUiStore()
 const dublagens = useDublagensStore()
 const pessoasStore = usePessoasStore()
+const avaliacoes = useAvaliacoesStore()
+const config = useConfigStore()
+const planoDoCartao = usePlano()
 const oferecerAnteriores = useMarcarAnteriores()
 
 const serieId = computed(() => Number(route.params.serieId))
@@ -186,6 +195,44 @@ function abrirPessoa(pessoa) {
 function voltar() {
   voltarPara(router, { name: 'detalhes', params: { tipo: 'serie', id: serieId.value } })
 }
+/*
+ * A imagem de compartilhar (components/ModalCartaoCompartilhar.vue) — o MESMO cartão do
+ * episódio e do filme, com outros três textos: selo = a série, linha = ano e nº de episódios,
+ * título = o nome da temporada.
+ *
+ * No lugar da nota vai a MÉDIA das notas que a pessoa deu aos episódios desta temporada, e no
+ * lugar das tags vai o PROGRESSO: uma temporada não se avalia num ponto, se percorre.
+ *
+ * Nada aqui consulta nada — as notas estão no aparelho (localStorage), o progresso já está na
+ * tela e o elenco/dublagem veio com os detalhes da série. A cena é o fundo da série, que o
+ * hero já baixou; o elenco da TEMPORADA só é buscado ao abrir a aba, então o dublador sai do
+ * elenco da série filtrado por esta temporada, sem pedido novo.
+ */
+const cartaoAberto = ref(false)
+const dublagemDoCartao = computed(() => {
+  for (const pessoa of (serie.value?.elenco || []).slice(0, 3)) {
+    const dub = dubladoresNaTemporada(pessoa)[0]
+    if (dub?.nome) {
+      return { dublador: dub.nome, foto: pessoasStore.fotoFinal(idDaPessoa(dub), dub.foto), personagem: pessoa.personagem }
+    }
+  }
+  return null
+})
+const dadosDoCartao = computed(() => dadosDaTemporada({
+  serie: serie.value,
+  temporada: temporada.value,
+  numero: numero.value,
+  episodios: episodios.value.length || temporada.value?.episodios || 0,
+  progresso: progresso.value,
+  notas: notasDosEpisodios(avaliacoes.dados, `${chave.value}:s${numero.value}e`),
+  dublagem: dublagemDoCartao.value,
+  perfil: config.perfil,
+  cor: corDoDestaque(destaqueAplicado(config.aparencia, planoDoCartao.plano.value)),
+}))
+const podeCompartilharCartao = computed(() => Boolean(serie.value) && temCartao(dadosDoCartao.value))
+const nomeDoArquivoDoCartao = computed(() => `${serie.value?.titulo || 'must-watch'} ${tituloTemporada.value}`
+  .toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))
+
 async function compartilhar() {
   try {
     const url = window.location.href
@@ -264,6 +311,14 @@ async function compartilhar() {
                 @click="alternarTodos"
               ><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.7 2.7L16.5 9.5" /></svg></AcaoIcone>
               <BotaoAcompanhar v-if="podeAcompanhar" estilo="acao" :midia="serie" :temporada="numero" />
+              <AcaoIcone
+                v-if="podeCompartilharCartao"
+                rotulo="Imagem"
+                titulo="Gerar uma imagem do seu progresso nesta temporada"
+                @click="cartaoAberto = true"
+              >
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m3 16 5-5 4 4 3-3 6 6" /><circle cx="8.5" cy="9" r="1.5" /></svg>
+              </AcaoIcone>
               <AcaoIcone rotulo="Compartilhar" @click="compartilhar">
                 <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
               </AcaoIcone>
@@ -371,6 +426,16 @@ async function compartilhar() {
       <div class="esqueleto linha destaque"></div>
       <div class="esqueleto linha"></div>
     </div>
+
+    <ModalCartaoCompartilhar
+      :aberto="cartaoAberto"
+      :dados="dadosDoCartao"
+      :cena-url="serie?.fundo ? imagemFundo(serie.fundo) : null"
+      :dublador-url="dublagemDoCartao?.foto ? imagem(dublagemDoCartao.foto, 'm') : null"
+      :nome-do-arquivo="nomeDoArquivoDoCartao"
+      descricao="Seu progresso na temporada, a sua média nos episódios e quem dubla — numa imagem para postar."
+      @fechar="cartaoAberto = false"
+    />
 
     <ModalDubladores
       :aberto="Boolean(atorVendo)"

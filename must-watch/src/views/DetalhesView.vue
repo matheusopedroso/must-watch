@@ -33,7 +33,7 @@ import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import ModalCartaoCompartilhar from '@/components/ModalCartaoCompartilhar.vue'
 import { usePessoasStore } from '@/stores/pessoas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
-import { dadosDoFilme, temCartao } from '@/utils/cartaoCompartilhar'
+import { dadosDaSerie, dadosDoFilme, notasDosEpisodios, temCartao } from '@/utils/cartaoCompartilhar'
 import { corDoDestaque, destaqueAplicado } from '@/utils/aparencia'
 import { usePlano } from '@/composables/usePlano'
 import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
@@ -138,37 +138,6 @@ const meta = computed(() => {
   return itens
 })
 
-/*
- * A imagem de compartilhar (components/ModalCartaoCompartilhar.vue). É o mesmo cartão do
- * episódio: o desenho não sabe de qual dos dois se trata, só recebe selo, linha e título
- * (utils/cartaoCompartilhar.js). No filme o selo é o gênero e a linha é ano e duração.
- *
- * Nada aqui consulta nada — cena, nota, tags e dublagem já estão na tela.
- */
-const cartaoAberto = ref(false)
-const dublagemDoCartao = computed(() => {
-  if (midia.value?.tipo !== 'filme') return null
-  for (const pessoa of (midia.value?.elenco || []).slice(0, 3)) {
-    const dub = dublagens.dubladoresDe(midia.value.chave, pessoa?.id)[0]
-    if (dub?.nome) {
-      return { dublador: dub.nome, foto: pessoasDoCartao.fotoFinal(idDaPessoa(dub), dub.foto), personagem: pessoa.personagem }
-    }
-  }
-  return null
-})
-const dadosDoCartao = computed(() => dadosDoFilme({
-  filme: midia.value,
-  avaliacao: avaliacaoAtual.value,
-  dublagem: dublagemDoCartao.value,
-  perfil: config.perfil,
-  cor: corDoDestaque(destaqueAplicado(config.aparencia, planoDoCartao.plano.value)),
-}))
-/* só para filme: a série tem o cartão na página do EPISÓDIO, que é o que se assiste */
-const podeCompartilharCartao = computed(() =>
-  midia.value?.tipo === 'filme' && midia.value?.completo && temCartao(dadosDoCartao.value))
-const nomeDoArquivoDoCartao = computed(() => (midia.value?.titulo || 'must-watch')
-  .toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))
-
 const linkImdb = computed(() =>
   midia.value?.imdb
     ? `https://www.imdb.com/title/${midia.value.imdb}/`
@@ -224,6 +193,52 @@ const progressoSerie = computed(() => {
 // microinteração: o número de vistos e a % contam até o valor novo ao marcar episódios
 const vistosAnimado = useNumeroAnimado(() => progressoSerie.value?.vistos || 0)
 const pctAnimado = useNumeroAnimado(() => progressoSerie.value?.pct || 0)
+/*
+ * A imagem de compartilhar (components/ModalCartaoCompartilhar.vue). É o mesmo cartão do
+ * episódio: o desenho não sabe de qual caso se trata, só recebe selo, linha e título
+ * (utils/cartaoCompartilhar.js).
+ *
+ *   filme   selo = gênero, linha = ano e duração, e o bloco é a NOTA que a pessoa deu
+ *   série   selo = gênero, linha = ano e temporadas, e os blocos são a MÉDIA das notas que
+ *           ela deu aos episódios e o PROGRESSO — uma série não se avalia num ponto, se
+ *           percorre, e é isso que o cartão dela tem para mostrar.
+ *
+ * Nada aqui consulta nada: cena, notas (localStorage), progresso e dublagem já estão na tela.
+ */
+const cartaoAberto = ref(false)
+const dublagemDoCartao = computed(() => {
+  for (const pessoa of (midia.value?.elenco || []).slice(0, 3)) {
+    const dub = dublagens.dubladoresDe(midia.value.chave, pessoa?.id)[0]
+    if (dub?.nome) {
+      return { dublador: dub.nome, foto: pessoasDoCartao.fotoFinal(idDaPessoa(dub), dub.foto), personagem: pessoa.personagem }
+    }
+  }
+  return null
+})
+const corDoCartao = computed(() => corDoDestaque(destaqueAplicado(config.aparencia, planoDoCartao.plano.value)))
+const dadosDoCartao = computed(() => (midia.value?.tipo === 'serie'
+  ? dadosDaSerie({
+    serie: midia.value,
+    progresso: progressoSerie.value,
+    notas: notasDosEpisodios(avaliacoes.dados, `${chave.value}:s`),
+    dublagem: dublagemDoCartao.value,
+    perfil: config.perfil,
+    cor: corDoCartao.value,
+  })
+  : dadosDoFilme({
+    filme: midia.value,
+    avaliacao: avaliacaoAtual.value,
+    dublagem: dublagemDoCartao.value,
+    perfil: config.perfil,
+    cor: corDoCartao.value,
+  })))
+const podeCompartilharCartao = computed(() => Boolean(midia.value?.completo) && temCartao(dadosDoCartao.value))
+const descricaoDoCartao = computed(() => (midia.value?.tipo === 'serie'
+  ? 'Seu progresso na série, a sua média nos episódios e quem dubla — numa imagem para postar.'
+  : 'A sua nota, o que você achou e quem dublou — numa imagem para postar.'))
+const nomeDoArquivoDoCartao = computed(() => (midia.value?.titulo || 'must-watch')
+  .toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))
+
 const STATUS_SERIE = {
   'Returning Series': 'Em exibição',
   Ended: 'Finalizada',
@@ -581,7 +596,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
               <AcaoIcone
                 v-if="podeCompartilharCartao"
                 rotulo="Imagem"
-                titulo="Gerar uma imagem deste filme para postar"
+                :titulo="midia.tipo === 'serie' ? 'Gerar uma imagem do seu progresso nesta série' : 'Gerar uma imagem deste filme para postar'"
                 @click="cartaoAberto = true"
               >
                 <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m3 16 5-5 4 4 3-3 6 6" /><circle cx="8.5" cy="9" r="1.5" /></svg>
@@ -692,6 +707,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
     :cena-url="midia?.fundo ? imagemFundo(midia.fundo) : null"
     :dublador-url="dublagemDoCartao?.foto ? imagem(dublagemDoCartao.foto, 'm') : null"
     :nome-do-arquivo="nomeDoArquivoDoCartao"
+    :descricao="descricaoDoCartao"
     @fechar="cartaoAberto = false"
   />
   <ModalCanalPluto v-if="ehAdmin" :aberto="editandoPluto" :midia="midia" @salvo="versaoPluto++" @fechar="editandoPluto = false" />

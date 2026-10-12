@@ -21,7 +21,7 @@
  *     de graça e aproveita o cache do navegador, e só cai na ponte se precisar.
  * Em último caso, desiste daquela imagem: o cartão sai sem a cena, com a cor e o texto.
  */
-import { TAMANHOS, quebrarEmLinhas } from '@/utils/cartaoCompartilhar'
+import { TAMANHOS, quebrarEmLinhas, textoDaMedia } from '@/utils/cartaoCompartilhar'
 
 const FONTE_TITULO = '"Archivo Black", "Archivo", system-ui, sans-serif'
 const FONTE_UI = '"Archivo", system-ui, sans-serif'
@@ -120,7 +120,9 @@ function etiqueta(ctx, texto, x, y, { fundo, cor, fonte, altura = 56, raio = 28,
 /* ─── o cartão ────────────────────────────────────────────────────────────── */
 
 /*
- * `dados` vem de dadosDoEpisodio(). `imagens` traz o que já foi carregado:
+ * `dados` vem de dadosDoEpisodio(), dadosDoFilme(), dadosDaTemporada() ou dadosDaSerie() — o
+ * desenho não sabe de qual deles, só recebe selo/linha/título e os blocos. `imagens` traz o
+ * que já foi carregado:
  * { cena, dublador } — qualquer um pode ser null, e o cartão se ajusta.
  */
 export function desenharCartao(ctx, dados, imagens = {}, tamanho = TAMANHOS.cartao) {
@@ -210,35 +212,63 @@ export function desenharCartao(ctx, dados, imagens = {}, tamanho = TAMANHOS.cart
   }
   y += alturaCena + 32
 
-  // nota e tags, lado a lado
+  /*
+   * Dois blocos lado a lado, e cada um aceita uma de duas coisas:
+   *   esquerda   a nota do episódio/filme, OU a média das notas dos episódios (temporada, série)
+   *   direita    as tags que a pessoa escreveu, OU o progresso (temporada, série)
+   * Faltando um dos dois, o outro ocupa a linha inteira; faltando os dois, não há linha.
+   */
   const alturaBloco = 208
-  if (dados.nota !== null) {
-    const larguraNota = dados.tags.length ? 324 : interno
-    cartaoInterno(ctx, margem, y, larguraNota, alturaBloco)
-    rotulo(ctx, 'MINHA NOTA', margem + 44, y + 60)
-    ctx.font = `800 96px ${FONTE_TITULO}`
-    ctx.fillStyle = '#f4ede0'
-    ctx.fillText(String(dados.nota), margem + 44, y + 164)
-    const larguraNumero = ctx.measureText(String(dados.nota)).width
-    ctx.font = `700 34px ${FONTE_UI}`
-    ctx.fillStyle = 'rgba(244, 237, 224, 0.5)'
-    ctx.fillText('/10', margem + 44 + larguraNumero + 10, y + 164)
-  }
-  if (dados.tags.length) {
-    const x = dados.nota !== null ? margem + 324 + 24 : margem
-    const largura = dados.nota !== null ? interno - 324 - 24 : interno
-    cartaoInterno(ctx, x, y, largura, alturaBloco)
-    rotulo(ctx, 'O QUE EU ACHEI', x + 44, y + 60)
-    let tx = x + 44
-    for (const tag of dados.tags) {
-      const l = etiqueta(ctx, tag, tx, y + 102, {
-        fundo: `${corComAlfa(cor, 0.16)}`, cor, fonte: `700 30px ${FONTE_UI}`, altura: 66, raio: 33, respiro: 28,
-      })
-      tx += l + 16
-      if (tx > x + largura - 60) break
+  const temEsquerda = dados.nota !== null || Boolean(dados.media)
+  const temDireita = dados.tags.length > 0 || Boolean(dados.progresso)
+  const larguraEsquerda = 324
+
+  if (temEsquerda) {
+    const largura = temDireita ? larguraEsquerda : interno
+    cartaoInterno(ctx, margem, y, largura, alturaBloco)
+    const x = margem + 44
+    if (dados.nota !== null) {
+      rotulo(ctx, 'MINHA NOTA', x, y + 60)
+      notaGrande(ctx, String(dados.nota), x, y + 164, 96, 34)
+    } else {
+      // "DE 12 EPISÓDIOS" e não "12 EPISÓDIOS AVALIADOS": a frase longa estourava o bloco
+      rotulo(ctx, 'MINHA MÉDIA', x, y + 56)
+      // o número sobe 6px: a vírgula de "8,2" desce abaixo da linha e encostava no rótulo
+      notaGrande(ctx, textoDaMedia(dados.media.media), x, y + 144, 82, 30)
+      rotulo(ctx, `DE ${dados.media.quantos} ${dados.media.quantos === 1 ? 'EPISÓDIO' : 'EPISÓDIOS'}`, x, y + 190, 22)
     }
   }
-  if (dados.nota !== null || dados.tags.length) y += alturaBloco + 32
+
+  if (temDireita) {
+    const x = temEsquerda ? margem + larguraEsquerda + 24 : margem
+    const largura = temEsquerda ? interno - larguraEsquerda - 24 : interno
+    cartaoInterno(ctx, x, y, largura, alturaBloco)
+    if (dados.tags.length) {
+      rotulo(ctx, 'O QUE EU ACHEI', x + 44, y + 60)
+      let tx = x + 44
+      for (const tag of dados.tags) {
+        const l = etiqueta(ctx, tag, tx, y + 102, {
+          fundo: `${corComAlfa(cor, 0.16)}`, cor, fonte: `700 30px ${FONTE_UI}`, altura: 66, raio: 33, respiro: 28,
+        })
+        tx += l + 16
+        if (tx > x + largura - 60) break
+      }
+    } else {
+      const interior = largura - 88
+      rotulo(ctx, 'MEU PROGRESSO', x + 44, y + 60)
+      // à direita do rótulo, a mesma leitura da barra do app: "Em dia" ou a porcentagem
+      ctx.font = `800 26px ${FONTE_UI}`
+      ctx.fillStyle = cor
+      ctx.textAlign = 'right'
+      ctx.fillText(dados.progresso.completo ? 'EM DIA' : `${dados.progresso.pct}%`, x + 44 + interior, y + 60)
+      ctx.textAlign = 'left'
+      textoComLimite(ctx, dados.progresso.texto, x + 44, y + 126, interior, {
+        fonte: `800 46px ${FONTE_TITULO}`, cor: '#f4ede0', maxLinhas: 1, alturaLinha: 50,
+      })
+      barra(ctx, x + 44, y + 154, interior, dados.progresso.pct, cor)
+    }
+  }
+  if (temEsquerda || temDireita) y += alturaBloco + 32
 
   // a carta da casa: o dublador
   if (dados.dublador) {
@@ -300,8 +330,32 @@ function cartaoInterno(ctx, x, y, l, a) {
   ctx.stroke()
 }
 
-function rotulo(ctx, texto, x, y) {
-  ctx.font = `700 24px ${FONTE_UI}`
+/* o número grande com o "/10" discreto ao lado — serve para a nota e para a média */
+function notaGrande(ctx, texto, x, y, tamanho, tamanhoDe10) {
+  ctx.font = `800 ${tamanho}px ${FONTE_TITULO}`
+  ctx.fillStyle = '#f4ede0'
+  ctx.fillText(texto, x, y)
+  const largura = ctx.measureText(texto).width
+  ctx.font = `700 ${tamanhoDe10}px ${FONTE_UI}`
+  ctx.fillStyle = 'rgba(244, 237, 224, 0.5)'
+  ctx.fillText('/10', x + largura + 10, y)
+}
+
+/* a barra de progresso da tela, do mesmo jeito: trilho fraco e preenchimento na cor da pessoa */
+function barra(ctx, x, y, largura, pct, cor) {
+  const altura = 14
+  ctx.fillStyle = 'rgba(244, 237, 224, 0.14)'
+  retanguloArredondado(ctx, x, y, largura, altura, altura / 2)
+  ctx.fill()
+  const cheio = Math.round((largura * Math.max(0, Math.min(100, pct))) / 100)
+  if (cheio < 2) return
+  ctx.fillStyle = cor
+  retanguloArredondado(ctx, x, y, cheio, altura, altura / 2)
+  ctx.fill()
+}
+
+function rotulo(ctx, texto, x, y, tamanho = 24) {
+  ctx.font = `700 ${tamanho}px ${FONTE_UI}`
   ctx.fillStyle = 'rgba(244, 237, 224, 0.5)'
   ctx.fillText(texto, x, y)
 }
@@ -326,13 +380,26 @@ function misturar(a, b, peso) {
 
 /* ─── a função que a tela usa ─────────────────────────────────────────────── */
 
+/* deixa o navegador pintar antes de voltar (dois quadros: o primeiro só agenda o desenho) */
+const proximoQuadro = () => new Promise((ok) => {
+  if (typeof requestAnimationFrame !== 'function') { setTimeout(ok, 0); return }
+  requestAnimationFrame(() => requestAnimationFrame(ok))
+})
+
 /*
  * Monta o cartão e devolve { blob, url }. As fontes são esperadas antes de desenhar: sem
  * isso o canvas desenha com a fonte do sistema e o cartão sai com outra cara.
  */
-export async function gerarCartao(dados, { cenaUrl = null, dubladorUrl = null, tamanho = TAMANHOS.cartao } = {}) {
+export async function gerarCartao(dados, {
+  cenaUrl = null, dubladorUrl = null, tamanho = TAMANHOS.cartao, aoAndar = null,
+} = {}) {
+  /* a tela acompanha em que passo está; um aviso que falhe não pode derrubar a geração */
+  const andar = (etapa) => { try { aoAndar?.(etapa) } catch { /* só um aviso */ } }
+
+  andar('imagens')
   const [cena, dublador] = await Promise.all([carregarImagem(cenaUrl), carregarImagem(dubladorUrl)])
 
+  andar('fontes')
   if (document.fonts?.ready) {
     try {
       await Promise.all([
@@ -341,6 +408,13 @@ export async function gerarCartao(dados, { cenaUrl = null, dubladorUrl = null, t
       ])
     } catch { /* sem a fonte certa o cartão ainda sai */ }
   }
+
+  /*
+   * Daqui em diante é tudo síncrono e trava a tela: sem esperar um quadro, o aviso de
+   * "montando a imagem" nunca chegaria a ser pintado. Um quadro custa ~16ms.
+   */
+  andar('desenho')
+  await proximoQuadro()
 
   /*
    * Duas passadas: a primeira só para saber de quanta altura este cartão precisa (desenhar

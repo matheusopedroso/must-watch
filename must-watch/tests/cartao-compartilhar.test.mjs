@@ -4,13 +4,19 @@ import {
   MAX_TAGS,
   TAMANHOS,
   codigoDoEpisodio,
+  dadosDaSerie,
+  dadosDaTemporada,
   dadosDoEpisodio,
   dadosDoFilme,
   duracaoDoCartao,
+  mediaDasNotas,
   notaDoCartao,
+  notasDosEpisodios,
+  progressoDoCartao,
   quebrarEmLinhas,
   tagsDoCartao,
   temCartao,
+  textoDaMedia,
 } from '@/utils/cartaoCompartilhar'
 
 /* régua de mentira: cada letra mede 10 (no navegador quem mede é o canvas) */
@@ -158,9 +164,145 @@ test('filme sem ano e sem duração ainda tem selo, então ainda é cartão', ()
   assert.equal(temCartao(d), true)
 })
 
-test('episódio e filme saem com a MESMA forma (é o que evita um segundo desenho)', () => {
+/* ── temporada e série: o mesmo cartão, com média e progresso no lugar da nota ───── */
+
+const temporadaCheia = {
+  serie: { titulo: 'Lanterns', fundo: '/fundo.jpg', elenco: [] },
+  temporada: { nome: 'Temporada 2', estreia: '2015-04-10', episodios: 10 },
+  numero: 2,
+  episodios: 10,
+  progresso: { vistos: 7, lancados: 10 },
+  notas: [8, 9, 10],
+  dublagem: { dublador: 'César Marchetti', foto: '/d.jpg', personagem: 'John Stewart' },
+  perfil: { nome: 'Nico' },
+  cor: '#e9b649',
+}
+
+test('temporada: o selo é a série e a linha é ano e nº de episódios', () => {
+  const d = dadosDaTemporada(temporadaCheia)
+  assert.equal(d.selo, 'Lanterns')
+  assert.equal(d.linha, '2015 · 10 episódios')
+  assert.equal(d.titulo, 'Temporada 2')
+  assert.equal(d.cena, '/fundo.jpg')
+  assert.equal(temCartao(d), true)
+})
+
+test('temporada: no lugar da nota vai a média, no lugar das tags vai o progresso', () => {
+  const d = dadosDaTemporada(temporadaCheia)
+  assert.equal(d.nota, null, 'ninguém avalia uma temporada num ponto')
+  assert.deepEqual(d.tags, [])
+  assert.deepEqual(d.media, { media: 9, quantos: 3 })
+  assert.equal(d.progresso.texto, '7 de 10 episódios')
+  assert.equal(d.progresso.pct, 70)
+  assert.equal(d.progresso.completo, false)
+})
+
+test('temporada sem nome no TMDB não fica sem o texto grande', () => {
+  const d = dadosDaTemporada({ serie: { titulo: 'X' }, numero: 4, episodios: 6 })
+  assert.equal(d.titulo, 'Temporada 4')
+  assert.equal(d.linha, '6 episódios')
+  assert.equal(temCartao(d), true)
+})
+
+test('série: o selo é o gênero e a linha é ano e temporadas', () => {
+  const d = dadosDaSerie({
+    serie: { titulo: 'Lanterns', ano: '2014', temporadas: 4, generos: ['Drama'], fundo: '/f.jpg' },
+    progresso: { vistos: 42, lancados: 42 },
+    notas: [7, 8],
+  })
+  assert.equal(d.selo, 'Drama')
+  assert.equal(d.linha, '2014 · 4 temporadas')
+  assert.equal(d.titulo, 'Lanterns')
+  assert.equal(d.progresso.completo, true, 'tudo visto: o cartão diz "em dia"')
+  assert.equal(d.progresso.pct, 100)
+  assert.deepEqual(d.media, { media: 7.5, quantos: 2 })
+})
+
+test('série sem gênero cai em "Série"', () => {
+  assert.equal(dadosDaSerie({ serie: { titulo: 'Só o nome' } }).selo, 'Série')
+  assert.equal(dadosDaSerie({}).selo, null)
+})
+
+test('série de uma temporada fala no singular', () => {
+  assert.equal(dadosDaSerie({ serie: { titulo: 'X', ano: '2020', temporadas: 1 } }).linha, '2020 · 1 temporada')
+})
+
+test('quem não marcou nem avaliou nada ainda tem cartão — só sem os blocos', () => {
+  const d = dadosDaTemporada({ serie: { titulo: 'X' }, numero: 1, episodios: 8 })
+  assert.equal(d.media, null)
+  assert.equal(d.progresso, null, 'sem episódio lançado não há barra a desenhar')
+  assert.equal(temCartao(d), true)
+})
+
+test('média: arredonda numa casa e o texto sai com vírgula', () => {
+  assert.deepEqual(mediaDasNotas([8, 9]), { media: 8.5, quantos: 2 })
+  assert.deepEqual(mediaDasNotas([8, 8, 9]), { media: 8.3, quantos: 3 })
+  assert.deepEqual(mediaDasNotas([10, 10]), { media: 10, quantos: 2 })
+  assert.equal(textoDaMedia(8.5), '8,5')
+  assert.equal(textoDaMedia(10), '10', 'inteiro não ganha decimal de enfeite')
+  assert.equal(textoDaMedia(null), '')
+})
+
+test('média: nota que não existe não entra na conta', () => {
+  assert.equal(mediaDasNotas([]), null)
+  assert.equal(mediaDasNotas(null), null)
+  assert.equal(mediaDasNotas(['8', null, 11, 7.5]), null)
+  assert.deepEqual(mediaDasNotas([0, 10]), { media: 5, quantos: 2 }, 'zero É uma nota')
+})
+
+test('progresso: mais vistos que lançados não passa de 100%', () => {
+  const p = progressoDoCartao({ vistos: 12, lancados: 10 })
+  assert.equal(p.vistos, 10)
+  assert.equal(p.pct, 100)
+  assert.equal(p.texto, '10 de 10 episódios')
+})
+
+test('progresso: temporada de um episódio fala no singular', () => {
+  assert.equal(progressoDoCartao({ vistos: 1, lancados: 1 }).texto, '1 de 1 episódio')
+})
+
+test('progresso: sem nada lançado não há progresso', () => {
+  assert.equal(progressoDoCartao({ vistos: 0, lancados: 0 }), null)
+  assert.equal(progressoDoCartao(null), null)
+  assert.equal(progressoDoCartao({ vistos: 3 }), null)
+})
+
+const avaliacoesSalvas = {
+  'serie:1399:s1e1': { nota: 8 },
+  'serie:1399:s1e2': { nota: 10 },
+  'serie:1399:s2e1': { nota: 6 },
+  'serie:1399:s21e1': { nota: 1 },      // T21: não é da temporada 2
+  'serie:1399': { nota: 9 },            // a nota da série em si não é nota de episódio
+  'filme:550': { nota: 4 },
+  'serie:1399:s1e9': { nota: null },    // marcou tags, não deu nota
+}
+
+test('notas: a temporada 2 não pega os episódios da 21', () => {
+  assert.deepEqual(notasDosEpisodios(avaliacoesSalvas, 'serie:1399:s2e').sort(), [6])
+})
+
+test('notas: a série pega todos os episódios dela e nada mais', () => {
+  assert.deepEqual(notasDosEpisodios(avaliacoesSalvas, 'serie:1399:s').sort((a, b) => a - b), [1, 6, 8, 10])
+})
+
+test('notas: sem prefixo não sai nada (senão a série inteira viraria média de tudo)', () => {
+  assert.deepEqual(notasDosEpisodios(avaliacoesSalvas, ''), [])
+  assert.deepEqual(notasDosEpisodios(null, 'serie:1399:s'), [])
+})
+
+test('os quatro cartões saem com a MESMA forma (é o que evita um segundo desenho)', () => {
   const campos = (o) => Object.keys(o).sort()
-  assert.deepEqual(campos(dadosDoEpisodio(cheio)), campos(dadosDoFilme(filmeCheio)))
+  const esperado = campos(dadosDoEpisodio(cheio))
+  assert.deepEqual(campos(dadosDoFilme(filmeCheio)), esperado)
+  assert.deepEqual(campos(dadosDaTemporada(temporadaCheia)), esperado)
+  assert.deepEqual(campos(dadosDaSerie({ serie: { titulo: 'X' } })), esperado)
+})
+
+test('episódio e filme não ganham média nem progresso', () => {
+  for (const d of [dadosDoEpisodio(cheio), dadosDoFilme(filmeCheio)]) {
+    assert.equal(d.media, null)
+    assert.equal(d.progresso, null)
+  }
 })
 
 test('duração: horas e minutos como na ficha do título', () => {
