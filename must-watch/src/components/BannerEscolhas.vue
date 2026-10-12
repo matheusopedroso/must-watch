@@ -17,11 +17,14 @@
  */
 import IconeApp from '@/components/IconeApp.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { extrasDoCarrossel, imagem, imagemFundo, ondeAssistir, srcsetFundo } from '@/services/tmdb'
-import { CATALOGO_GENEROS, useConfigStore } from '@/stores/config'
+import { imagem, imagemFundo, srcsetFundo } from '@/services/tmdb'
+import { CATALOGO_GENEROS } from '@/stores/config'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
-import { analisarProvedor, resumoOndeAssistir } from '@/utils/provedores'
+import { useOndeDasEscolhas } from '@/composables/useOndeDasEscolhas'
+import { useArtesDasEscolhas } from '@/composables/useArtesDasEscolhas'
+import { ESPERA_MAX, criarTextos, umaTroca } from '@/utils/escolhas'
+import { baixarImagem } from '@/utils/baixarImagem'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 import { usePassarSozinho, useMenosMovimento } from '@/composables/usePassarSozinho'
@@ -37,7 +40,6 @@ const props = defineProps({
 const emit = defineEmits(['ja-vi'])
 
 const ui = useUiStore()
-const config = useConfigStore()
 const historico = useHistoricoStore()
 
 const n = computed(() => props.midias.length)
@@ -45,20 +47,12 @@ const posicao = ref(0)
 const atual = computed(() => props.midias[posicao.value] || null)
 const chavesDe = () => props.midias.map((m) => m.chave).join()
 
-const NOME_GENERO = new Map(CATALOGO_GENEROS.map((g) => [g.id, g.nome]))
-const anoAtual = new Date().getFullYear()
-const novidade = (m) => Number(m?.ano) >= anoAtual
-const genero = (m) => m?.generos?.[0] || NOME_GENERO.get(m?.generoIds?.[0]) || ''
-const infoDe = (m) => [m?.ano, m?.tipo === 'serie' ? 'Série' : 'Filme', genero(m)].filter(Boolean).join(' • ')
+// textos do cartão, iguais aos do carrossel (utils/escolhas.js)
+const { infoDe, ehNovidade: novidade } = criarTextos(CATALOGO_GENEROS)
 
 /* cena sem texto + classificação: a mesma consulta (em cache) que o carrossel já usa */
-const extras = ref({}) // chave -> { fundo, classificacao }
-watch(chavesDe, async () => {
-  const faltam = props.midias.filter((m) => !(m.chave in extras.value))
-  if (!faltam.length) return
-  const vindos = await Promise.all(faltam.map((m) => extrasDoCarrossel(m.tipo, m.id).catch(() => ({}))))
-  extras.value = { ...extras.value, ...Object.fromEntries(faltam.map((m, i) => [m.chave, vindos[i]])) }
-}, { immediate: true })
+const { extras, carregarExtras, garantirExtra, definirExtra } = useArtesDasEscolhas()
+watch(chavesDe, () => carregarExtras(props.midias), { immediate: true })
 
 const cenaDe = (m) => extras.value[m?.chave]?.fundo || m?.fundo || null
 const semCena = (m) => !cenaDe(m) && Boolean(m?.poster)
@@ -69,18 +63,10 @@ const classificacaoDe = (m) => extras.value[m?.chave]?.classificacao?.codigo || 
  * Onde assistir do título à vista e dos dois vizinhos (consulta em cache, uma por título):
  * arrastando, o vizinho aparece antes de virar o atual, e já chega com os logos.
  */
-const onde = ref({})
+const { carregarOnde, garantirOnde, ondeDe, nomeProvedor } = useOndeDasEscolhas()
 const vizinhos = () => (n.value ? [...new Set([posicao.value - 1, posicao.value, posicao.value + 1])]
   .map((i) => props.midias[((i % n.value) + n.value) % n.value]) : [])
-watch([posicao, chavesDe], async () => {
-  const faltam = vizinhos().filter((m) => m && !(m.chave in onde.value))
-  if (!faltam.length) return
-  const vindos = await Promise.all(faltam.map((m) => ondeAssistir(m.tipo, m.id).catch(() => null)))
-  onde.value = { ...onde.value, ...Object.fromEntries(faltam.map((m, i) => [m.chave, vindos[i]])) }
-}, { immediate: true })
-const meus = computed(() => new Set(config.filtros.streamingAtivo ? config.filtros.streamingSelecionados || [] : []))
-const ondeDe = (m) => resumoOndeAssistir(onde.value[m?.chave], meus.value, { maxStreaming: 3, maxLoja: 2 })
-const nomeProvedor = (p) => analisarProvedor(p.nome).nome
+watch([posicao, chavesDe], () => carregarOnde(vizinhos()), { immediate: true })
 
 /* ─── navegação ─────────────────────────────────────────── */
 /*
@@ -135,10 +121,7 @@ const proximo = () => irPara(posicao.value + 1)
 
 /* sorteio novo volta para o primeiro; trocar um cartão ("Já vi") deixa onde está */
 watch(chavesDe, async (agora, antes) => {
-  const a = (agora || '').split(',')
-  const b = (antes || '').split(',')
-  const umaTroca = antes !== undefined && a.length === b.length && a.filter((k, i) => k !== b[i]).length === 1
-  if (umaTroca) return
+  if (umaTroca(agora, antes)) return
   posicao.value = 0
   await nextTick()
   if (trilho.value) trilho.value.scrollLeft = 0
@@ -184,7 +167,6 @@ const { pausar, retomar, aoTocar } = usePassarSozinho(proximo, {
  * O carrossel faz isso quando as artes dele carregam; aqui é quando a primeira cena carrega,
  * com teto de tempo para rede ruim não segurar a splash.
  */
-const ESPERA_MAX = 1200
 let avisou = false
 const avisarPronto = () => { if (!avisou) { avisou = true; ui.inicioPronto = true } }
 watch([atual, extras], async () => {
@@ -192,12 +174,7 @@ watch([atual, extras], async () => {
   if (avisou || !m) return
   const arte = arteDe(m)
   if (!arte) { avisarPronto(); return }
-  await new Promise((pronto) => {
-    const img = new Image()
-    img.onload = img.onerror = () => pronto()
-    img.src = semCena(m) ? imagem(m.poster, 'g') : imagemFundo(arte)
-    setTimeout(pronto, ESPERA_MAX)
-  })
+  await baixarImagem(semCena(m) ? imagem(m.poster, 'g') : imagemFundo(arte), ESPERA_MAX)
   avisarPronto()
 }, { immediate: true })
 onMounted(() => setTimeout(avisarPronto, ESPERA_MAX * 3)) // rede lenta: a splash não fica presa
@@ -205,21 +182,10 @@ onMounted(() => setTimeout(avisarPronto, ESPERA_MAX * 3)) // rede lenta: a splas
 /* "Já vi": a Início pede a arte do título novo antes de trocar, para ele entrar pronto */
 async function prepararArte(m) {
   if (!m) return
-  const [extra, provedores] = await Promise.all([
-    m.chave in extras.value ? extras.value[m.chave] : extrasDoCarrossel(m.tipo, m.id).catch(() => ({})),
-    m.chave in onde.value ? onde.value[m.chave] : ondeAssistir(m.tipo, m.id).catch(() => null),
-  ])
-  extras.value = { ...extras.value, [m.chave]: extra }
-  onde.value = { ...onde.value, [m.chave]: provedores }
+  const [extra] = await Promise.all([garantirExtra(m), garantirOnde(m)])
+  definirExtra(m.chave, extra)
   const arte = extra?.fundo || m.fundo
-  if (arte) {
-    await new Promise((pronto) => {
-      const img = new Image()
-      img.onload = img.onerror = () => pronto()
-      img.src = imagemFundo(arte)
-      setTimeout(pronto, ESPERA_MAX)
-    })
-  }
+  if (arte) await baixarImagem(imagemFundo(arte), ESPERA_MAX)
 }
 
 defineExpose({

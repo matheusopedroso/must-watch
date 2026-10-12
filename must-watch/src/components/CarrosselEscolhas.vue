@@ -9,11 +9,14 @@
  */
 import IconeApp from '@/components/IconeApp.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { extrasDoCarrossel, imagem, ondeAssistir, semanaAtual, srcsetPoster } from '@/services/tmdb'
-import { CATALOGO_GENEROS, useConfigStore } from '@/stores/config'
+import { imagem, semanaAtual, srcsetPoster } from '@/services/tmdb'
+import { CATALOGO_GENEROS } from '@/stores/config'
 import { useHistoricoStore } from '@/stores/historico'
-import { analisarProvedor, resumoOndeAssistir } from '@/utils/provedores'
 import { useUiStore } from '@/stores/ui'
+import { useOndeDasEscolhas } from '@/composables/useOndeDasEscolhas'
+import { useArtesDasEscolhas } from '@/composables/useArtesDasEscolhas'
+import { ESPERA_MAX, criarTextos, umaTroca } from '@/utils/escolhas'
+import { baixarImagem } from '@/utils/baixarImagem'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 import { usePassarSozinho } from '@/composables/usePassarSozinho'
@@ -45,25 +48,14 @@ const props = defineProps({
 const emit = defineEmits(['ja-vi'])
 
 const ui = useUiStore()
-const config = useConfigStore()
 const historico = useHistoricoStore()
 
-// lista nova ou só um cartão trocado ("Já vi")? A troca não recomeça o carrossel nem volta ao esqueleto
+// lista nova ou só um cartão trocado ("Já vi", utils/escolhas.js)? A troca não recomeça o carrossel nem volta ao esqueleto
 const chavesDe = () => props.midias.map((m) => m.chave).join()
-function umaTroca(atual, anterior) {
-  if (!anterior) return false
-  const a = atual.split(',')
-  const b = anterior.split(',')
-  return a.length === b.length && a.filter((k, i) => k !== b[i]).length === 1
-}
 const trilho = ref(null)
 
-const NOME_GENERO = new Map(CATALOGO_GENEROS.map((g) => [g.id, g.nome]))
-const genero = (m) => m.generos?.[0] || NOME_GENERO.get(m.generoIds?.[0]) || ''
-const detalhe = (m) => [m.ano, genero(m)].filter(Boolean).join(' • ')
-// "Novidade": lançado no ano atual (a lista não traz a data completa de todos)
-const anoAtual = new Date().getFullYear()
-const novidade = (m) => Number(m.ano) >= anoAtual
+// textos do cartão, iguais aos do banner ("Novidade" = lançado no ano atual)
+const { detalheDe: detalhe, infoDe, ehNovidade: novidade } = criarTextos(CATALOGO_GENEROS)
 
 /*
  * Looping (como no Disney+): o trilho tem os títulos repetidos em "cópias".
@@ -150,14 +142,11 @@ watch(chavesDe, async (atual, anterior) => {
  */
 // guardado no aparelho por dia: ao voltar à Início (ou recarregar), a arte do dia aparece
 // direto, sem passar pelo pôster normal antes (o que parecia uma "troca" a cada visita)
-const extras = ref(lerArtesDaSemana()) // chave -> { poster, classificacao }
-watch(() => props.midias.map((m) => m.chave).join(), async () => {
-  const lista = props.midias.filter((m) => !(m.chave in extras.value))
-  if (!lista.length) return
-  const resultados = await Promise.all(lista.map((m) => extrasDoCarrossel(m.tipo, m.id)))
-  extras.value = { ...extras.value, ...Object.fromEntries(lista.map((m, i) => [m.chave, { ...resultados[i], ...(extras.value[m.chave]?.exibido ? { exibido: extras.value[m.chave].exibido } : {}) }])) }
-  guardarArtesDaSemana(extras.value)
-}, { immediate: true })
+const { extras, carregarExtras, garantirExtra, definirExtra } = useArtesDasEscolhas({
+  inicial: lerArtesDaSemana(), // chave -> { poster, fundo, classificacao, exibido }
+  aoGuardar: guardarArtesDaSemana,
+})
+watch(chavesDe, () => carregarExtras(props.midias), { immediate: true })
 const posterLimpo = (m) => extras.value[m.chave]?.poster || null
 const posterDe = (m) => extras.value[m.chave]?.exibido || posterLimpo(m) || m.poster
 // texto por cima só quando a imagem mostrada é a limpa (a normal já traz o nome na arte)
@@ -183,35 +172,26 @@ function travarExibidos() {
   }
 }
 const classificacaoDe = (m) => extras.value[m.chave]?.classificacao?.codigo || null
-const infoDe = (m) => [m.ano, m.tipo === 'serie' ? 'Série' : 'Filme', genero(m)].filter(Boolean).join(' • ')
 
 /*
  * Sem flicker: os cartões ficam no skeleton até as artes (limpas ou normais) estarem
  * baixadas e decodificadas — no máximo ESPERA_MAX; então aparecem de uma vez, com fade.
  * Na primeira carga, avisa a abertura do app (splash) que a Início está pronta.
  */
-const ESPERA_MAX = 1200
 // voltando à Início com as artes já guardadas: mostra direto (sem skeleton + fade, que
 // parecia o banner "atualizando" a cada visita); o navegador já tem as imagens em cache
 const artesProntas = ref(props.midias.length > 0 && props.midias.every((m) => extras.value[m.chave]?.exibido))
 const entrouPronto = artesProntas.value // sem a animação de entrada dos cartões nesse caso
-const baixar = (url) => new Promise((ok) => {
-  const img = new Image()
-  img.onload = img.onerror = () => ok()
-  // mesma escolha de tamanho dos cartões (srcset/sizes), para aproveitar o cache
-  img.sizes = window.innerWidth <= 560 ? '72vw' : '320px'
-  img.srcset = url.srcset || ''
-  img.src = url.src || url
-  img.decode?.().then(ok, ok)
-})
+// mesma escolha de tamanho dos cartões (srcset/sizes), para aproveitar o cache do navegador
+const urlDoPoster = (caminho) => ({ src: imagem(caminho, 'g'), srcset: srcsetPoster(caminho), sizes: window.innerWidth <= 560 ? '72vw' : '320px' })
 watch(
   () => [props.midias.map((m) => m.chave).join(), Object.keys(extras.value).length],
   async () => {
     if (!props.midias.length) return
     const faltam = props.midias.some((m) => !(m.chave in extras.value))
     if (faltam) return // espera as artes do dia chegarem
-    const urls = props.midias.slice(0, 3).map((m) => ({ src: imagem(posterDe(m), 'g'), srcset: srcsetPoster(posterDe(m)) })) // as que aparecem primeiro
-    await Promise.race([Promise.all(urls.map(baixar)), new Promise((ok) => setTimeout(ok, ESPERA_MAX))])
+    const urls = props.midias.slice(0, 3).map((m) => urlDoPoster(posterDe(m))) // as que aparecem primeiro
+    await Promise.race([Promise.all(urls.map((u) => baixarImagem(u))), new Promise((ok) => setTimeout(ok, ESPERA_MAX))])
     travarExibidos()
     artesProntas.value = true
     ui.inicioPronto = true
@@ -229,31 +209,16 @@ watch(chavesDe, (atual, anterior) => {
  */
 async function prepararArte(m) {
   if (!m) return
-  const [extra, provedores] = await Promise.all([
-    m.chave in extras.value ? extras.value[m.chave] : extrasDoCarrossel(m.tipo, m.id).catch(() => ({ poster: null, classificacao: null })),
-    m.chave in onde.value ? onde.value[m.chave] : ondeAssistir(m.tipo, m.id),
-  ])
-  onde.value = { ...onde.value, [m.chave]: provedores }
+  const [extra] = await Promise.all([garantirExtra(m), garantirOnde(m)])
   const exibido = extra?.exibido || extra?.poster || m.poster
-  if (exibido) {
-    await Promise.race([baixar({ src: imagem(exibido, 'g'), srcset: srcsetPoster(exibido) }), new Promise((ok) => setTimeout(ok, ESPERA_MAX))])
-  }
-  extras.value = { ...extras.value, [m.chave]: { ...extra, exibido } }
-  guardarArtesDaSemana(extras.value)
+  if (exibido) await baixarImagem(urlDoPoster(exibido), ESPERA_MAX)
+  definirExtra(m.chave, { ...extra, exibido })
 }
 
 /* onde assistir de cada título do sorteio (consulta em cache: voltar à Início não repete) */
-const onde = ref({}) // chave -> provedores (TMDB) | null
-watch(chavesDe, async () => {
-  const faltam = props.midias.filter((m) => !(m.chave in onde.value))
-  if (!faltam.length) return
-  const resultados = await Promise.all(faltam.map((m) => ondeAssistir(m.tipo, m.id)))
-  onde.value = { ...onde.value, ...Object.fromEntries(faltam.map((m, i) => [m.chave, resultados[i]])) }
-}, { immediate: true })
-const meus = computed(() => new Set(config.filtros.streamingAtivo ? config.filtros.streamingSelecionados || [] : []))
-const ondePorChave = computed(() => Object.fromEntries(props.midias.map((m) =>
-  [m.chave, resumoOndeAssistir(onde.value[m.chave], meus.value, { maxStreaming: 3, maxLoja: 2 })])))
-const nomeProvedor = (p) => analisarProvedor(p.nome).nome
+const { carregarOnde, garantirOnde, ondeDe, nomeProvedor } = useOndeDasEscolhas()
+watch(chavesDe, () => carregarOnde(props.midias), { immediate: true })
+const ondePorChave = computed(() => Object.fromEntries(props.midias.map((m) => [m.chave, ondeDe(m)])))
 // rede lenta: não segura o skeleton para sempre
 setTimeout(() => { if (props.midias.length && !artesProntas.value) { travarExibidos(); artesProntas.value = true; ui.inicioPronto = true } }, ESPERA_MAX * 3)
 
