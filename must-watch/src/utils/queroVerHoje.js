@@ -43,7 +43,7 @@ export const PERGUNTAS = [
     titulo: 'Com quem?',
     opcoes: [
       { id: 'sozinho', rotulo: 'Sozinho' },
-      { id: 'dois', rotulo: 'A dois' },
+      { id: 'dois', rotulo: 'A dois', dica: 'Mais romance e comédia' },
       { id: 'familia', rotulo: 'Em família', dica: 'Classificação livre ou 10 anos' },
     ],
   },
@@ -89,6 +89,27 @@ export const PEGADAS = {
   qualquer: { querem: [], evitam: [] },
 }
 
+/*
+ * O que cada companhia FAVORECE (soma pontos, não obriga) e o que ela TIRA da disputa.
+ *   a dois    romance e comédia ganham um empurrão; animação e família saem (programa de casal)
+ *   família   terror, guerra e crime saem, por melhor que seja a classificação
+ *   sozinho   nada muda: é a pergunta neutra
+ * Uma tabela só, usada pelo discover, pela peneira (`cabeHoje`) e pela série em andamento.
+ */
+export const COMPANHIAS = {
+  sozinho: { favorecem: [], evitam: [] },
+  dois: { favorecem: [G.romance, G.comedia], evitam: [G.animacao, G.familia] },
+  familia: { favorecem: [], evitam: [G.terror, G.guerra, G.crime] },
+}
+
+/* tudo o que sai da disputa com esta resposta: a pegada e a companhia somadas */
+export function generosForaDeHoje(resposta) {
+  return [...new Set([
+    ...(PEGADAS[resposta?.pegada]?.evitam || []),
+    ...(COMPANHIAS[resposta?.companhia]?.evitam || []),
+  ])]
+}
+
 /* o teto de duração de cada resposta, em minutos (null = sem teto) */
 export const TETO_DE_DURACAO = { pouco: 100, sessao: 140, aberto: null }
 
@@ -108,15 +129,16 @@ export function parametrosDaResposta(resposta, tipo = 'filme', { streamings = []
   // em série, a duração do TMDB é a do EPISÓDIO: um teto de filme não faz sentido lá
   if (teto && t === 'filme') params['with_runtime.lte'] = teto
 
-  const pegada = PEGADAS[resposta?.pegada]
-  if (pegada?.querem.length) params.with_genres = pegada.querem.join('|')
-  if (pegada?.evitam.length) params.without_genres = pegada.evitam.join(',')
+  // o que sai (pegada + companhia) também sai do que a pegada pede: "leve, a dois" pede comédia e
+  // romance, não animação — e pedir e excluir o mesmo gênero na mesma chamada só confunde a leitura
+  const fora = generosForaDeHoje(resposta)
+  const querem = (PEGADAS[resposta?.pegada]?.querem || []).filter((id) => !fora.includes(id))
+  if (querem.length) params.with_genres = querem.join('|')
+  if (fora.length) params.without_genres = fora.join(',')
 
   if (resposta?.companhia === 'familia') {
     params.certification_country = 'US'
     params.certification = FAMILIA[t]
-    // terror e guerra não entram em noite de família nem com classificação boa
-    params.without_genres = [...new Set([...(params.without_genres || '').split(',').filter(Boolean), G.terror, G.guerra])].join(',')
   }
   return params
 }
@@ -177,6 +199,7 @@ export const PESOS = {
   nota: 16,          // o máximo que a nota do TMDB vale sozinha
   poster: 6,
   repetirGenero: -22, // para as três escolhas não saírem todas do mesmo gênero
+  companhia: 10,     // o empurrão de "a dois" (romance, comédia): menor que o da pegada
   ruido: 8,          // o desempate: até quanto o acaso soma
 }
 
@@ -249,6 +272,12 @@ export function pontuar(midia, resposta, contexto = {}, { semente = '', motivoPa
     motivos.push({ peso: 1, texto: textoDaPegada(resposta?.pegada) })
   }
 
+  const companhia = COMPANHIAS[resposta?.companhia]
+  if (companhia?.favorecem.some((id) => generos.has(id))) {
+    pontos += pesos.companhia
+    motivos.push({ peso: 1, texto: TEXTO_DA_COMPANHIA[resposta?.companhia] || 'Combina com quem vai ver junto' })
+  }
+
   const nota = Number(midia?.nota) || 0
   if (nota > 0) {
     pontos += Math.max(0, (nota - 5) / 5) * pesos.nota
@@ -281,11 +310,9 @@ const TEXTO_DA_PEGADA = {
   emocionante: 'Para se emocionar, como você pediu',
 }
 const textoDaPegada = (p) => TEXTO_DA_PEGADA[p] || 'Combina com o que você pediu'
+const TEXTO_DA_COMPANHIA = { dois: 'Bom para ver a dois' }
 
 /* ─── quem entra na disputa ────────────────────────────────────────────────── */
-
-/* gêneros que não entram numa noite em família, por melhor que seja a classificação */
-const FORA_DA_FAMILIA = [G.terror, G.guerra, G.crime]
 
 /*
  * Título que não pode ser oferecido hoje: já visto, escondido pela pessoa, sem pôster (cartão
@@ -318,9 +345,7 @@ export function cabeHoje(midia, resposta, contexto = {}) {
     && !nosMeusStreamings(conferido.provedores, contexto.meusStreamings)) return false
 
   const generos = new Set(midia?.generoIds || [])
-  if (PEGADAS[resposta?.pegada]?.evitam.some((id) => generos.has(id))) return false
-  if (resposta?.companhia === 'familia' && FORA_DA_FAMILIA.some((id) => generos.has(id))) return false
-  return true
+  return !generosForaDeHoje(resposta).some((id) => generos.has(id))
 }
 
 /*
@@ -459,8 +484,7 @@ export function episodioParaHoje(emAndamento, resposta, contexto = {}, hoje = ne
     if (!jaLancou(resolvido.episodio.data, hoje)) continue
     if (teto && Number(midia.proximo.duracao) > teto) continue
     const generos = new Set(midia.generoIds)
-    if (PEGADAS[resposta?.pegada]?.evitam.some((id) => generos.has(id))) continue
-    if (resposta?.companhia === 'familia' && FORA_DA_FAMILIA.some((id) => generos.has(id))) continue
+    if (generosForaDeHoje(resposta).some((id) => generos.has(id))) continue
 
     const { nome } = midia.proximo
     const motivo = nomeDeVerdade(nome) ? `Continue de onde parou: ${nome}` : 'Continue de onde parou'

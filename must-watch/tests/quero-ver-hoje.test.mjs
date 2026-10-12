@@ -7,6 +7,7 @@ import {
   PESOS_SURPRESA,
   RESPOSTA_PADRAO,
   TETO_DE_DURACAO,
+  COMPANHIAS,
   cabeHoje,
   comEpisodio,
   episodioParaHoje,
@@ -14,6 +15,7 @@ import {
   escolherHoje,
   filtroDeStreaming,
   generosFavoritos,
+  generosForaDeHoje,
   parametrosDaResposta,
   pontuar,
   precisaConferir,
@@ -489,4 +491,48 @@ test('a semente do dia muda a ordem dos empatados (o desempate não é só nos �
   const dias = ['2026-10-12#1', '2026-10-13#1', '2026-10-14#1', '2026-10-15#1']
   const primeiros = new Set(dias.map((semente) => escolherHoje(iguais, resposta, {}, { max: 1, semente })[0].midia.chave))
   assert.ok(primeiros.size > 1, 'o 1º lugar precisa mudar entre os dias')
+})
+
+/* ─── "A dois" ─────────────────────────────────────────────────────────────── */
+
+const ROMANCE = 10749
+const FAMILIA = 10751
+const aDois = { ...resposta, companhia: 'dois' }
+
+test('"A dois" tira animação e família da disputa, no discover e na peneira', () => {
+  const p = parametrosDaResposta(aDois, 'filme')
+  const fora = p.without_genres.split(',')
+  assert.ok(fora.includes(String(ANIMACAO)) && fora.includes(String(FAMILIA)))
+  assert.equal(cabeHoje(midia('anim', { generoIds: [ANIMACAO, COMEDIA] }), aDois, {}), false)
+  assert.equal(cabeHoje(midia('rom', { generoIds: [ROMANCE] }), aDois, {}), true)
+})
+
+test('"Leve, a dois": a pegada pede comédia e romance, sem pedir o que a companhia tira', () => {
+  const p = parametrosDaResposta({ ...aDois, pegada: 'leve' }, 'filme')
+  const querem = p.with_genres.split('|')
+  assert.ok(querem.includes(String(COMEDIA)) && querem.includes(String(ROMANCE)))
+  assert.ok(!querem.includes(String(ANIMACAO)) && !querem.includes(String(FAMILIA)))
+})
+
+test('"A dois" favorece romance e comédia (soma, não obriga) e diz por quê', () => {
+  const romance = pontuar(midia('r', { generoIds: [ROMANCE], nota: 7 }), aDois, {}, { semente: 'x' })
+  const drama = pontuar(midia('r', { generoIds: [DRAMA], nota: 7 }), aDois, {}, { semente: 'x' })
+  assert.equal(romance.pontos - drama.pontos, PESOS.companhia)
+  assert.ok(romance.motivos.includes('Bom para ver a dois'))
+  assert.equal(cabeHoje(midia('d', { generoIds: [DRAMA] }), aDois, {}), true) // drama continua valendo
+})
+
+test('o empurrão da companhia é menor que o da pegada e que o do Quero ver', () => {
+  assert.ok(PESOS.companhia < PESOS.pegada && PESOS.companhia < PESOS.queroVer)
+})
+
+test('"Sozinho" não muda nada; a família continua tirando terror, guerra e crime', () => {
+  assert.deepEqual(COMPANHIAS.sozinho, { favorecem: [], evitam: [] })
+  assert.deepEqual(generosForaDeHoje({ companhia: 'sozinho', pegada: 'qualquer' }), [])
+  assert.deepEqual(generosForaDeHoje({ companhia: 'familia', pegada: 'qualquer' }).sort(), [TERROR, 10752, 80].sort())
+})
+
+test('série em andamento de animação não aparece para "a dois"', () => {
+  const anim = resolvida(1, { serie: { id: 1, name: 'Desenho', poster_path: '/s.jpg', generoIds: [ANIMACAO] } })
+  assert.equal(episodioParaHoje([anim], { ...pouco, companhia: 'dois' }, {}, HOJE), null)
 })
