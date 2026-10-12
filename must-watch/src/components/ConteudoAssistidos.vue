@@ -3,6 +3,7 @@
  * Aba "Assistidos" da tela de Listas: estatísticas, filtro e histórico do que foi visto.
  * (Antes era a tela /assistidos; o endereço antigo redireciona para cá.)
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { ref, computed, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import ItemMidia from '@/components/ItemMidia.vue'
@@ -142,21 +143,21 @@ function remover(item) {
       @carregar="quantidadeVisivel += POR_PAGINA"
     />
 
-    <div v-if="!itensVisiveis.length" class="estado estado-filtro-vazio">
-      <div class="emoji">{{ vazioDoFiltro.emoji }}</div>
-      <h2>{{ vazioDoFiltro.titulo }}</h2>
-      <p>{{ vazioDoFiltro.texto }}</p>
-    </div>
+    <EstadoVazio
+      v-if="!itensVisiveis.length"
+      class="estado-filtro-vazio"
+      :emoji="vazioDoFiltro.emoji"
+      :titulo="vazioDoFiltro.titulo"
+      :texto="vazioDoFiltro.texto" />
   </template>
 
-  <div v-else class="estado">
-    <div class="emoji">🎞️</div>
-    <h2>Nada por aqui</h2>
-    <p>
-      Abra um filme ou série e toque em “Assistido” para ele aparecer nesta lista.
-    </p>
+  <EstadoVazio
+    v-else
+    emoji="🎞️"
+    titulo="Nada por aqui"
+    texto="Abra um filme ou série e toque em “Assistido” para ele aparecer nesta lista.">
     <RouterLink to="/busca" class="btn primary radius-md small ir-busca">Buscar títulos</RouterLink>
-  </div>
+  </EstadoVazio>
 </template>
 
 <style scoped>
@@ -229,11 +230,6 @@ font-size: 12px;
   color: var(--gold);
 margin-top: 4px;
   letter-spacing: 0.02em;
-}
-.emoji {
-font-size: 40px;
-  opacity: 0.5;
-margin-bottom: 16px;
 }
 /* ação principal do estado vazio: dourada, centralizada (o .btn é bloco) */
 .ir-busca {

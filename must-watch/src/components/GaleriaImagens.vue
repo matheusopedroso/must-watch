@@ -7,6 +7,7 @@
  * miniaturas carregam só quando o trilho aparece e a grande só ao abrir (e a vizinha, para a
  * próxima já estar pronta).
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { onKeyStroke } from '@vueuse/core'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
@@ -96,7 +97,7 @@ function soltar(e) {
             <small>{{ aberta + 1 }} / {{ lista.length }}</small>
           </span>
           <button type="button" class="visor-botao d-grid grid-center radius-full" aria-label="Fechar imagens" title="Fechar" @click="fechar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12" /><path d="M18 6 6 18" /></svg>
+            <IconeApp nome="fechar" />
           </button>
         </div>
 

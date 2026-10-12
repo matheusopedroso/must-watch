@@ -3,6 +3,7 @@
  * Coleção do filme (franquia): todos os filmes dela em ordem de lançamento, com o
  * filme atual marcado. Só busca quando a seção chega perto da tela (1 consulta, em cache).
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { imagem } from '@/services/tmdb'
 import { useUiStore } from '@/stores/ui'
@@ -75,7 +76,7 @@ watch(() => props.midia?.colecao?.id, () => {
     <!-- anterior / próximo: atalho para seguir a franquia sem procurar no trilho -->
     <nav v-if="anterior || proximo" class="cronologia" aria-label="Cronologia da coleção">
       <button v-if="anterior" class="passo" type="button" @click="ui.abrirDetalhes(anterior)">
-        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+        <IconeApp nome="seta-esquerda" class="seta" />
         <img :src="imagem(anterior.poster, 'p')" alt="" loading="lazy" />
         <span><small>Anterior</small><strong>{{ anterior.titulo }}</strong></span>
       </button>
@@ -83,7 +84,7 @@ watch(() => props.midia?.colecao?.id, () => {
       <button v-if="proximo" class="passo proximo" type="button" @click="ui.abrirDetalhes(proximo)">
         <span><small>Próximo</small><strong>{{ proximo.titulo }}</strong></span>
         <img :src="imagem(proximo.poster, 'p')" alt="" loading="lazy" />
-        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+        <IconeApp nome="seta-direita-curta" class="seta" />
       </button>
     </nav>
 

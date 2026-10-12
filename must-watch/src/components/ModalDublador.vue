@@ -1,4 +1,5 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
 import { ROTULO_ORIGEM } from '@/utils/origemDublagem'
 import { computed, nextTick, ref, watch } from 'vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
@@ -187,10 +188,10 @@ function salvar() {
             title="Trocar pessoa (mantém estúdio e temporadas)"
             @click="trocando === i ? cancelarTroca() : iniciarTroca(i)"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg>
+            <IconeApp nome="trocar" />
           </button>
           <button class="remover" type="button" aria-label="Remover" title="Remover" @click="remover(i)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            <IconeApp nome="fechar" />
           </button>
         </div>
         <SeletorEstudio v-model="d.estudio" />

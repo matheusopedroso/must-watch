@@ -6,6 +6,7 @@
  *
  * Nada aqui consulta nada: tudo já veio no documento de configurações da abertura.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
@@ -40,7 +41,7 @@ const paraTitulo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id:
     descricao="Nome, foto, data de nascimento, gênero favorito e os títulos da sua vida."
   >
     <template #icone>
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
+      <IconeApp nome="perfil" />
     </template>
     <template #acao>
       <button type="button" class="btn contorno smaller" @click="emit('editar')">Editar</button>

@@ -3,6 +3,7 @@
  * Ajustes → Minhas sugestões: o que o usuário sugeriu e se foi aceito ou recusado.
  * Carrega só quando ele abre (1 consulta, até 50 sugestões).
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed, ref } from 'vue'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import { listarMinhasSugestoesFirebase } from '@/services/firebase'
@@ -43,7 +44,7 @@ const proposta = (s) => (s.tipo === 'estudio'
     descricao="Dubladores e estúdios que você sugeriu e o resultado da revisão."
   >
     <template #icone>
-      <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+      <IconeApp nome="microfone" />
     </template>
 
     <template v-if="!itens" #acao>

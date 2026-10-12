@@ -1,4 +1,5 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
@@ -57,7 +58,7 @@ watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
           <span v-if="d.estudio || d.temporadas?.length" class="extra gold">{{ [rotuloTemporadas(d.temporadas), d.estudio].filter(Boolean).join(' · ') }}</span>
           <span v-if="d.observacao" class="obs">{{ d.observacao }}</span>
         </div>
-        <svg v-if="idDaPessoa(d)" class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        <IconeApp nome="seta-direita" v-if="idDaPessoa(d)" class="seta" />
       </button>
     </div>
     <p v-else class="vazio">Nenhum dublador cadastrado para este trabalho.</p>

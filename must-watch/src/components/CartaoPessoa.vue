@@ -7,6 +7,7 @@
  *   - microfone: editar os dubladores (admin) ou sugerir dublador/estúdio (usuário com acesso)
  * O slot "extra" fica ao lado do nome (ex.: "73 episódios" nas séries).
  */
+import IconeApp from '@/components/IconeApp.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 
 const props = defineProps({
@@ -68,13 +69,10 @@ const tituloVer = () => (props.dubladores.length === 1
       :aria-label="dubladores.length ? 'Editar dubladores' : 'Adicionar dublador'"
       @click.stop="emit('editar-dubladores', pessoa)"
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="9" y="3" width="6" height="11" rx="3" />
-        <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-      </svg>
+      <IconeApp nome="microfone" />
     </span>
 
-    <svg class="pessoa-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+    <IconeApp nome="seta-direita" class="pessoa-seta" />
   </button>
 </template>
 

@@ -3,6 +3,7 @@
   "Salvar em lista" (URL ?salvar=filme:123) ou "Nova lista" (URL ?salvar=nova).
   Abre por cima do modal de detalhes, se ele estiver aberto.
 */
+import IconeApp from '@/components/IconeApp.vue'
 import { ref, computed, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import ModalBase from './ModalBase.vue'
@@ -113,9 +114,7 @@ function criar() {
           <span class="icone" :class="{ fixa: o.fixa }">
             <template v-if="o.fixa">❤</template>
             <img v-else-if="o.capa" :src="imagem(o.capa, 'p')" alt="" />
-            <svg v-else viewBox="0 0 24 24">
-              <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />
-            </svg>
+            <IconeApp nome="lista" v-else />
           </span>
           <span class="nome">
             {{ o.nome }}

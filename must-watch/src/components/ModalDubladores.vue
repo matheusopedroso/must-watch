@@ -1,4 +1,5 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
 import { estudiosParaExibir } from '@/utils/estudiosDublagem'
 import ModalBase from '@/components/ModalBase.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
@@ -114,7 +115,7 @@ async function puxarDaWiki(d) {
           <svg v-if="estadoDe(d) === 'completado'" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
           <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
         </button>
-        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        <IconeApp nome="seta-direita" class="seta" />
       </div>
     </div>
     <CreditoDublagem :url="fonte?.url || ''" />

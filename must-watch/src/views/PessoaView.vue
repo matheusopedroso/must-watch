@@ -1,4 +1,6 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { origemFoto } from '@/utils/origemFoto'
 import ModalSolicitarRemocao from '@/components/ModalSolicitarRemocao.vue'
 import { descricaoDublador } from '@/utils/gerarDescricao'
@@ -428,11 +430,13 @@ async function abrirEpisodios(obra) {
       @compartilhar="compartilhar"
     />
 
-    <div v-if="erro" class="estado detalhe-erro">
-      <h2>Não foi possível carregar o {{ ROTULO_PAPEL.toLowerCase() }}</h2>
-      <p>Verifique sua conexão e tente novamente.</p>
+    <EstadoVazio
+      v-if="erro"
+      class="detalhe-erro"
+      :titulo="`Não foi possível carregar o ${ROTULO_PAPEL.toLowerCase()}`"
+      texto="Verifique sua conexão e tente novamente.">
       <button class="btn contorno radius-md smaller" type="button" @click="voltar">Voltar</button>
-    </div>
+    </EstadoVazio>
 
     <template v-else-if="pessoa">
       <section
@@ -556,7 +560,7 @@ async function abrirEpisodios(obra) {
               title="Passar estas dublagens para outra pessoa (ex.: homônimo errado)"
               @click="transferindo = true"
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg>
+              <IconeApp nome="trocar" />
               Transferir
             </button>
           </template>

@@ -1,4 +1,6 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { useBuscaDubladoresStore } from '@/stores/buscaDubladores'
 import { usePessoasStore } from '@/stores/pessoas'
 import { ref, computed, onMounted, onActivated, onBeforeUnmount } from 'vue'
@@ -302,10 +304,7 @@ onBeforeUnmount(() => {
 
   <div class="barra">
     <form class="campo-wrap" role="search" @submit.prevent="buscarAgora">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" />
-      </svg>
+      <IconeApp nome="lupa" />
       <input
         id="campo-busca"
         ref="campo"
@@ -369,7 +368,7 @@ onBeforeUnmount(() => {
         <strong>Estúdios de dublagem</strong>
         <small>Os estúdios, seus títulos e dubladores</small>
       </span>
-      <svg class="atalho-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+      <IconeApp nome="seta-direita" class="atalho-seta" />
     </RouterLink>
     <RouterLink class="atalho" :to="{ name: 'dubladores' }">
       <span class="atalho-icone" aria-hidden="true">
@@ -379,7 +378,7 @@ onBeforeUnmount(() => {
         <strong>Dubladores</strong>
         <small>As vozes e os títulos que dublaram</small>
       </span>
-      <svg class="atalho-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+      <IconeApp nome="seta-direita" class="atalho-seta" />
     </RouterLink>
     </nav>
     <p class="secao">Em alta esta semana</p>
@@ -388,15 +387,12 @@ onBeforeUnmount(() => {
 
   <GradeMidias v-else-if="estado === 'buscando'" :esqueletos="4" />
 
-  <div v-else-if="estado === 'erro'" class="estado">
-    <h2>Não deu para buscar</h2>
-    <p>Verifique sua conexão e tente de novo.</p>
-  </div>
+  <EstadoVazio v-else-if="estado === 'erro'" titulo="Não deu para buscar" texto="Verifique sua conexão e tente de novo." />
 
-  <div v-else-if="nadaEncontrado" class="estado">
-    <h2>Nada encontrado</h2>
-    <p>Confira a grafia ou tente pelo título original, nome de ator/diretor ou um termo.</p>
-  </div>
+  <EstadoVazio
+    v-else-if="nadaEncontrado"
+    titulo="Nada encontrado"
+    texto="Confira a grafia ou tente pelo título original, nome de ator/diretor ou um termo." />
 
   <template v-else>
     <section v-if="mostrarFilmes && filmesVisiveis.length" class="resultado-grupo">

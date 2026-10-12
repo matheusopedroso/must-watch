@@ -1,5 +1,6 @@
 <script setup>
 /* Aba "Listas" da tela de Listas: "Quero ver" e as listas criadas. */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import CapaLista from '@/components/CapaLista.vue'
@@ -27,7 +28,7 @@ const cartoes = computed(() => [
 <template>
   <div class="acoes">
     <button class="nova" @click="ui.abrirSalvar()">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      <IconeApp nome="mais" />
       Nova lista
     </button>
   </div>

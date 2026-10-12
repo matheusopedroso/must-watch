@@ -1,4 +1,6 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import CarrosselEscolhas from '@/components/CarrosselEscolhas.vue'
@@ -239,7 +241,7 @@ async function jaVi(m) {
               :aria-label="filtrosAtivos ? `Filtros: ${filtrosAtivos} aplicados` : 'Filtros'"
               @click="abrirFiltros"
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+              <IconeApp nome="filtro" />
               <span>Filtros</span>
               <b v-if="filtrosAtivos">{{ filtrosAtivos }}</b>
             </button>
@@ -300,14 +302,13 @@ async function jaVi(m) {
 
         <section class="escolhas m-b-md">
 
-          <div v-if="!temChave()" class="estado">
-            <h2>Falta a chave da API</h2>
-            <p>Crie o arquivo <code>.env.local</code> com a sua <code>VITE_TMDB_KEY</code> e reinicie o <code>npm run dev</code>.</p>
-          </div>
-          <div v-else-if="sessao.estado === 'erro'" class="estado">
-            <h2>Não deu para carregar</h2>
-            <p>Não encontramos títulos suficientes com os filtros atuais. Tente remover algum filtro e sortear novamente.</p>
-          </div>
+          <EstadoVazio v-if="!temChave()" titulo="Falta a chave da API">
+            <template #texto>Crie o arquivo <code>.env.local</code> com a sua <code>VITE_TMDB_KEY</code> e reinicie o <code>npm run dev</code>.</template>
+          </EstadoVazio>
+          <EstadoVazio
+            v-else-if="sessao.estado === 'erro'"
+            titulo="Não deu para carregar"
+            texto="Não encontramos títulos suficientes com os filtros atuais. Tente remover algum filtro e sortear novamente." />
           <!-- cartões ou banner: Perfil → Aparência. Os dois têm o mesmo contrato (ver
                BannerEscolhas.vue), então só o componente muda -->
           <component

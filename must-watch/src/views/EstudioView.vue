@@ -1,4 +1,6 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { descricaoEstudio } from '@/utils/gerarDescricao'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -373,11 +375,13 @@ watch(
       @compartilhar="compartilhar"
     />
 
-    <div v-if="erro" class="estado detalhe-erro">
-      <h2>Não foi possível carregar o estúdio</h2>
-      <p>Verifique sua conexão e tente novamente.</p>
+    <EstadoVazio
+      v-if="erro"
+      class="detalhe-erro"
+      titulo="Não foi possível carregar o estúdio"
+      texto="Verifique sua conexão e tente novamente.">
       <button class="btn contorno radius-md smaller" type="button" @click="voltar">Voltar</button>
-    </div>
+    </EstadoVazio>
 
     <template v-else-if="estudo">
       <section class="hero hero-topo" :style="estudo.logo ? { '--backdrop': `url(${estudo.logo})` } : undefined">
@@ -468,7 +472,7 @@ watch(
               title="Passar estas dublagens para outro estúdio (duplicado, nome errado)"
               @click="transferindo = true"
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg>
+              <IconeApp nome="trocar" />
               Transferir
             </button>
             <FiltroTipo v-if="filtroTitulosUtil" v-model="tipoTitulos" />
@@ -587,7 +591,7 @@ watch(
               <span>{{ [o.ano, o.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }}</span>
               <span v-if="o.papeis.length" class="voz-modal-extra">{{ o.papeis.join(' · ') }}</span>
             </div>
-            <svg class="voz-modal-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+            <IconeApp nome="seta-direita" class="voz-modal-seta" />
           </button>
         </div>
 

@@ -8,6 +8,7 @@
  * PiP do sistema: o próprio player do YouTube oferece onde o navegador deixa (Safari no iPhone,
  * pelo menu do vídeo no Chrome); de fora do iframe não dá para acionar.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { onBeforeUnmount, ref, watch, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import { onKeyStroke } from '@vueuse/core'
@@ -64,7 +65,7 @@ onBeforeUnmount(() => { document.body.style.overflow = '' })
               <svg v-else viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><rect x="12" y="12" width="7" height="5" rx="1" /></svg>
             </button>
             <button type="button" class="botao-barra d-grid grid-center radius-full" aria-label="Fechar trailer" title="Fechar" @click="fechar">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12" /><path d="M18 6 6 18" /></svg>
+              <IconeApp nome="fechar" />
             </button>
           </span>
         </div>

@@ -1,5 +1,6 @@
 <script setup>
 /* Modal com os atores que esta pessoa dublou numa obra. */
+import IconeApp from '@/components/IconeApp.vue'
 import { imagem } from '@/services/tmdb'
 import { rotuloTemporadas } from '@/utils/temporadas'
 import { usePessoasStore } from '@/stores/pessoas'
@@ -54,7 +55,7 @@ watch(() => props.titulo, (t) => {
             </span>
             <span v-if="a.observacao" class="voz-modal-obs">{{ a.observacao }}</span>
           </div>
-          <svg v-if="a.id" class="voz-modal-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+          <IconeApp nome="seta-direita" v-if="a.id" class="voz-modal-seta" />
         </button>
       </div>
 

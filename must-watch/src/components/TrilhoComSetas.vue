@@ -11,6 +11,7 @@
  * largura / larguraMedia / larguraMovel: largura de cada item (qualquer valor CSS, ex.:
  * '140px', 'calc((100% - 48px) / 4)'); larguraMedia vale até 899px, larguraMovel até 560px.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { nextTick, onBeforeUnmount, onMounted, onUpdated, ref } from 'vue'
 
 defineProps({
@@ -68,13 +69,13 @@ onBeforeUnmount(() => window.removeEventListener('resize', atualizar))
     }"
   >
     <button v-show="podeEsq" class="seta esquerda" type="button" aria-label="Anteriores" @click="rolar(-1)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+      <IconeApp nome="seta-esquerda" />
     </button>
     <div ref="trilho" class="trilho" :aria-label="rotulo || undefined" @scroll.passive="atualizar">
       <slot />
     </div>
     <button v-show="podeDir" class="seta direita" type="button" aria-label="Próximos" @click="rolar(1)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+      <IconeApp nome="seta-direita-curta" />
     </button>
   </div>
 </template>

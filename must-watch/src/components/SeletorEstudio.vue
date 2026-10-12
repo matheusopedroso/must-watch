@@ -1,4 +1,5 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
 import { computed, onMounted, ref } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import { useEstudiosStore } from '@/stores/estudios'
@@ -88,7 +89,7 @@ function aoEnter() {
         @keydown.esc.stop="fechar"
       />
       <button v-if="modelo" class="limpar" type="button" aria-label="Limpar estúdio" title="Limpar" @click="limpar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        <IconeApp nome="fechar" />
       </button>
     </div>
 
@@ -105,7 +106,7 @@ function aoEnter() {
       >{{ e.nome }}</button>
 
       <button v-if="podeAdicionar" class="opcao adicionar" type="button" :disabled="adicionando" @click="adicionar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <IconeApp nome="mais" />
         {{ adicionando ? 'Adicionando…' : `Adicionar “${texto.trim()}”` }}
       </button>
 

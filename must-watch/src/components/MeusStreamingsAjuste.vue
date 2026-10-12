@@ -4,6 +4,7 @@
  * "Só nos meus streamings" (o mesmo chip da Início e do Descobrir). Abre direto o modal com
  * /ajustes?aba=conteudo&abrir=streamings (o chip leva para cá quando ainda não há serviço marcado).
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CartaoAjuste from './CartaoAjuste.vue'
@@ -51,7 +52,7 @@ onMounted(() => {
     descricao="Os serviços que você assina aparecem primeiro em “onde assistir”."
   >
     <template #icone>
-      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
+      <IconeApp nome="tela" />
     </template>
 
     <template #acao>

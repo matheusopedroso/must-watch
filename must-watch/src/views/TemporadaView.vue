@@ -4,6 +4,8 @@
  * Abas Episódios (marcar vistos, progresso) e Elenco (quem aparece nesta temporada,
  * com os dubladores filtrados por ela). Os episódios só são buscados aqui.
  */
+import IconeApp from '@/components/IconeApp.vue'
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { detalhes as buscarDetalhes, elencoDaTemporada, episodiosDaTemporada, imagem, imagemFundo, srcsetCena } from '@/services/tmdb'
@@ -255,11 +257,13 @@ async function compartilhar() {
       @compartilhar="compartilhar"
     />
 
-    <div v-if="erro" class="estado detalhe-erro">
-      <h2>Não foi possível carregar a temporada</h2>
-      <p>Verifique sua conexão e tente novamente.</p>
+    <EstadoVazio
+      v-if="erro"
+      class="detalhe-erro"
+      titulo="Não foi possível carregar a temporada"
+      texto="Verifique sua conexão e tente novamente.">
       <button class="btn contorno radius-md smaller" type="button" @click="voltar">Voltar</button>
-    </div>
+    </EstadoVazio>
 
     <template v-else-if="serie">
       <section class="hero hero-topo hero-pagina hero-celular" :style="serie.fundo ? { '--backdrop': `url(${imagemFundo(serie.fundo)})` } : undefined">
@@ -309,7 +313,7 @@ async function compartilhar() {
                 :ativa="todosVistos"
                 :disabled="processando"
                 @click="alternarTodos"
-              ><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.7 2.7L16.5 9.5" /></svg></AcaoIcone>
+              ><IconeApp nome="visto-circulo" /></AcaoIcone>
               <BotaoAcompanhar v-if="podeAcompanhar" estilo="acao" :midia="serie" :temporada="numero" />
               <AcaoIcone
                 v-if="podeCompartilharCartao"
@@ -317,7 +321,7 @@ async function compartilhar() {
                 titulo="Gerar uma imagem do seu progresso nesta temporada"
                 @click="cartaoAberto = true"
               >
-                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m3 16 5-5 4 4 3-3 6 6" /><circle cx="8.5" cy="9" r="1.5" /></svg>
+                <IconeApp nome="imagem" />
               </AcaoIcone>
               <AcaoIcone rotulo="Compartilhar" @click="compartilhar">
                 <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
@@ -381,7 +385,7 @@ async function compartilhar() {
                     @click.stop="alternarEpisodio(episodio)"
                   >
                     <svg v-if="vistoEp(episodio.numero)" viewBox="0 0 24 24" aria-hidden="true"><path class="check" d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-                    <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+                    <IconeApp nome="olho" v-else />
                   </button>
                 </div>
                 <p>{{ episodio.sinopse || 'Sinopse ainda não disponível.' }}</p>

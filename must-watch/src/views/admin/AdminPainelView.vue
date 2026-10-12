@@ -5,6 +5,7 @@
  * guardam neste navegador — não há leitura no banco para montar o painel.
  * No fim, o modo de teste (cópia local das leituras, por aparelho).
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { RouterLink } from 'vue-router'
 import ModoTesteAdmin from '@/components/ModoTesteAdmin.vue'
 import PlutoAdmin from '@/components/PlutoAdmin.vue'
@@ -86,7 +87,7 @@ const GRUPOS = [
             <span class="descricao">{{ item.descricao }}</span>
             <span v-if="item.status" class="status">{{ item.status() }}</span>
           </span>
-          <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+          <IconeApp nome="seta-direita" class="seta" />
         </RouterLink>
       </div>
     </section>

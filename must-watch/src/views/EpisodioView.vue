@@ -1,4 +1,6 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { detalhesEpisodio, imagem, imagemFundo, ondeAssistir, resumoSerie, srcsetCena } from '@/services/tmdb'
@@ -324,11 +326,13 @@ async function marcarPelaNotificacao() {
       @compartilhar="compartilhar"
     />
 
-    <div v-if="erro" class="estado detalhe-erro">
-      <h2>Não foi possível carregar o episódio</h2>
-      <p>Verifique sua conexão e tente novamente.</p>
+    <EstadoVazio
+      v-if="erro"
+      class="detalhe-erro"
+      titulo="Não foi possível carregar o episódio"
+      texto="Verifique sua conexão e tente novamente.">
       <button class="btn contorno radius-md smaller" type="button" @click="voltar">Voltar</button>
-    </div>
+    </EstadoVazio>
 
     <template v-else-if="episodio">
       <section
@@ -375,14 +379,14 @@ async function marcarPelaNotificacao() {
             <!-- ações discretas: ícone redondo + rótulo (mesmo padrão do título e da temporada) -->
             <div class="hero-actions linha-acoes">
               <AcaoIcone rotulo="Visto" :titulo="visto ? 'Desmarcar episódio como visto' : 'Marcar episódio como visto'" :ativa="visto" @click="alternarVisto">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.7 2.7L16.5 9.5" /></svg>
+                <IconeApp nome="visto-circulo" />
               </AcaoIcone>
               <AcaoIcone
                 :rotulo="minhaAvaliacao ? `Sua nota: ${minhaAvaliacao.nota}` : 'Avaliar'"
                 :ativa="Boolean(minhaAvaliacao)"
                 :titulo="minhaAvaliacao ? 'Editar sua avaliação' : 'Avaliar o episódio'"
                 @click="abrirAvaliacao()"
-              ><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9Z" /></svg></AcaoIcone>
+              ><IconeApp nome="estrela" /></AcaoIcone>
               <AcaoIcone rotulo="Avaliações" titulo="Ver as avaliações do episódio" @click="irParaAvaliacoes">
                 <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4Z" /><path d="M8 9h8M8 12h5" /></svg>
               </AcaoIcone>
@@ -392,13 +396,13 @@ async function marcarPelaNotificacao() {
                 titulo="Gerar uma imagem deste episódio para postar"
                 @click="cartaoAberto = true"
               >
-                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m3 16 5-5 4 4 3-3 6 6" /><circle cx="8.5" cy="9" r="1.5" /></svg>
+                <IconeApp nome="imagem" />
               </AcaoIcone>
               <AcaoIcone rotulo="Compartilhar" @click="compartilhar">
                 <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
               </AcaoIcone>
               <AcaoIcone v-if="maisAcoes.length" rotulo="Mais" titulo="Ver no IMDb…" @click="vendoMaisAcoes = true">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="12" cy="18.5" r="1.4" /></svg>
+                <IconeApp nome="mais-vertical-fino" />
               </AcaoIcone>
             </div>
           </div>

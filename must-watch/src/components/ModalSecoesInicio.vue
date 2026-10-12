@@ -4,6 +4,7 @@
  * ligar/desligar. Vale na hora (config.home, vai com a conta). "Sugestões" é fixa: só muda de lugar.
  * Setas em vez de arrastar: no celular, arrastar dentro de uma lista que rola é fácil de errar.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed } from 'vue'
 import ModalBase from './ModalBase.vue'
 import Interruptor from './Interruptor.vue'
@@ -69,7 +70,7 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
             :disabled="i === secoes.length - 1"
             @click="mover(s.id, 1)"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            <IconeApp nome="seta-baixo" />
           </button>
         </span>
         <span class="textos d-grid">

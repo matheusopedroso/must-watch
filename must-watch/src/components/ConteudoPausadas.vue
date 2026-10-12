@@ -4,6 +4,7 @@
  * Pausada não aparece no Continuar Assistindo nem em "Suas estreias"; "Retomar" devolve.
  * Tudo vem do store de acompanhamento (já carregado com a conta): nenhuma leitura extra no Firestore.
  */
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import ItemMidia from '@/components/ItemMidia.vue'
@@ -62,24 +63,17 @@ function retomar(item) {
     </ItemMidia>
   </TransitionGroup>
 
-  <div v-else class="estado">
-    <div class="emoji">⏸️</div>
-    <h2>Nenhuma série pausada</h2>
-    <p>
-      Deu um tempo em alguma série? Pause pelo “⋮” do Continuar Assistindo ou na página da série.
-      Ela some da Início até você retomar.
-    </p>
+  <EstadoVazio
+    v-else
+    emoji="⏸️"
+    titulo="Nenhuma série pausada"
+    texto="Deu um tempo em alguma série? Pause pelo “⋮” do Continuar Assistindo ou na página da série. Ela some da Início até você retomar.">
     <RouterLink to="/" class="btn contorno smaller radius-md m-t-default">Ir para a Início</RouterLink>
-  </div>
+  </EstadoVazio>
 </template>
 
 <style scoped>
 .quando { color: var(--muted); font-style: italic; }
 .separador { color: var(--muted); font-weight: 700; }
 .retomar { display: inline-flex; }
-.emoji {
-  font-size: 40px;
-  opacity: 0.5;
-  margin-bottom: 16px;
-}
 </style>

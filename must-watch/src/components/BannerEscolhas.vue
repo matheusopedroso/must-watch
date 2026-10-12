@@ -15,6 +15,7 @@
  * nenhum backdrop, o pôster aparece inteiro no meio, com uma cópia desfocada preenchendo os
  * lados — o banner nunca fica com buraco preto.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { extrasDoCarrossel, imagem, imagemFundo, ondeAssistir, srcsetFundo } from '@/services/tmdb'
 import { CATALOGO_GENEROS, useConfigStore } from '@/stores/config'
@@ -295,10 +296,7 @@ defineExpose({
             title="Já vi"
             @click.stop="emit('ja-vi', m)"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
+            <IconeApp nome="ja-vi" />
           </button>
           <BotaoLista :midia="m" />
         </div>

@@ -3,6 +3,7 @@
  * Central dos estúdios: todos os estúdios cadastrados, com busca e "carregar mais".
  * A lista vem do cache da store (1 dia); "atualizar" força a leitura do Firestore.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useEstudiosStore } from '@/stores/estudios'
@@ -89,7 +90,7 @@ const abrir = (e) => router.push({ name: 'estudio', params: { id: e.id } })
           <span v-if="detalhe(e)">{{ detalhe(e) }}</span>
           <span v-if="e.situacao === 'encerrado'" class="selo">Encerrado</span>
         </div>
-        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        <IconeApp nome="seta-direita" class="seta" />
       </button>
     </div>
 

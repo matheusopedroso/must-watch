@@ -1,4 +1,5 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import { onMounted } from 'vue'
 import { useContaStore } from '@/stores/conta'
@@ -30,7 +31,7 @@ onMounted(() => {
     :descricao="conta.conectadoGoogle ? 'Histórico, listas e agenda acompanham sua conta em qualquer aparelho.' : 'Você está como visitante: os dados ficam só neste aparelho.'"
   >
     <template #icone>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
+      <IconeApp nome="perfil" />
     </template>
 
     <template v-if="conta.conectadoGoogle">

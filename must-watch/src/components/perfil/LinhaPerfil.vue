@@ -5,6 +5,7 @@
  * para abrir uma seção dos Ajustes e para uma ação solta como "Sair".
  * O ícone entra pelo slot, no mesmo traço dos outros ícones do app.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { RouterLink } from 'vue-router'
 
 defineProps({
@@ -36,7 +37,7 @@ defineEmits(['acionar'])
       <span v-if="descricao" class="descricao">{{ descricao }}</span>
     </span>
 
-    <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+    <IconeApp nome="seta-direita" class="seta" />
   </component>
 </template>
 

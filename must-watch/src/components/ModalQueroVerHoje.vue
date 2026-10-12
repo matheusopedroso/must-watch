@@ -11,6 +11,7 @@
  *   utils/queroVerHoje.js              as regras, puras e testadas
  * O custo de cada busca está explicado em useEscolhasDeHoje.js.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { watch } from 'vue'
 import { useRouter } from 'vue-router'
 import ModalBase from './ModalBase.vue'
@@ -82,7 +83,7 @@ function abrir(midia) {
         ignorado.
       -->
       <label class="frase-campo d-flex align-center gap-sx p-sx radius-md">
-        <svg class="frase-lupa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <IconeApp nome="lupa" class="frase-lupa" />
         <input
           v-model="frase"
           type="search"
@@ -164,10 +165,7 @@ function abrir(midia) {
             :title="item.midia.proximo ? 'Já vi este episódio' : 'Já vi'"
             @click="jaVi(item)"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
+            <IconeApp nome="ja-vi" />
           </button>
           <button
             type="button"

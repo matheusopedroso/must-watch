@@ -10,6 +10,12 @@
   font-size: 1.4rem;
   margin: 0 0 8px;
 }
+/* o emoji grande e apagado em cima do título (EstadoVazio.vue) */
+.estado-emoji {
+  font-size: 40px;
+  opacity: 0.5;
+  margin-bottom: 16px;
+}
 .estado p {
   font-size: 13.5px;
   line-height: 1.7;

@@ -5,6 +5,7 @@
  * Em cada campo que o TMDB tem, dá para escolher "Usar: Meu" — aí o dado local prevalece.
  * Para quem não tem TMDB, vale tudo o que for preenchido aqui.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { imagem } from '@/services/tmdb'
@@ -308,7 +309,7 @@ function salvar() {
             @load="fonteEfetiva('foto') === 'meu' && (fotoOk = true)"
             @error="fonteEfetiva('foto') === 'meu' && (fotoOk = false)"
           />
-          <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+          <IconeApp nome="pessoa" v-else />
         </div>
         <input v-model="form.foto" class="campo" type="url" maxlength="500" placeholder="https://…/foto.jpg" />
         <template v-if="pessoaId">

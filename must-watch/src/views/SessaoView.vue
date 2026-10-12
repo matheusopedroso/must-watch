@@ -1,4 +1,6 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import ModalAgenda from '@/components/ajustes/ModalAgenda.vue'
 import { agendaAplicada } from '@/utils/agenda'
@@ -165,7 +167,7 @@ const mensagemErro = computed(() => {
         :aria-label="sessao.extrasAtivos ? `Filtros: ${sessao.extrasAtivos} aplicados` : 'Filtros'"
         @click="filtrosAberto = true"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+        <IconeApp nome="filtro" />
         Filtros
         <span v-if="sessao.extrasAtivos" class="filtros-total">{{ sessao.extrasAtivos }}</span>
       </button>
@@ -175,17 +177,10 @@ const mensagemErro = computed(() => {
   <!-- Continuar Assistindo é da conta: só aparece para quem entrou com o Google -->
   <ContinuarAssistindo v-if="conta.conectadoGoogle" />
 
-  <div v-if="!temChave()" class="estado">
-    <h2>Falta a chave da API</h2>
-    <p>
-      Crie o arquivo <code>.env.local</code> com a sua <code>VITE_TMDB_KEY</code> e reinicie o
-      <code>npm run dev</code>.
-    </p>
-  </div>
-  <div v-else-if="sessao.estado === 'erro'" class="estado">
-    <h2>Não deu para carregar</h2>
-    <p>{{ mensagemErro }}</p>
-  </div>
+  <EstadoVazio v-if="!temChave()" titulo="Falta a chave da API">
+    <template #texto>Crie o arquivo <code>.env.local</code> com a sua <code>VITE_TMDB_KEY</code> e reinicie o <code>npm run dev</code>.</template>
+  </EstadoVazio>
+  <EstadoVazio v-else-if="sessao.estado === 'erro'" titulo="Não deu para carregar" :texto="mensagemErro" />
   <GradeMidias
     v-else
     :midias="sessao.midias"

@@ -1,5 +1,6 @@
 <script setup>
 /* Modal com as obras de um grupo de voz (dublador desta pessoa, ou ator que ela dublou). */
+import IconeApp from '@/components/IconeApp.vue'
 import { imagem } from '@/services/tmdb'
 import { rotuloTemporadas } from '@/utils/temporadas'
 import ModalBase from '@/components/ModalBase.vue'
@@ -39,7 +40,7 @@ const emit = defineEmits(['fechar', 'abrir-obra', 'abrir-pessoa'])
             </span>
             <span v-if="o.observacao" class="voz-modal-obs">{{ o.observacao }}</span>
           </div>
-          <svg class="voz-modal-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+          <IconeApp nome="seta-direita" class="voz-modal-seta" />
         </button>
       </div>
 

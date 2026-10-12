@@ -1,4 +1,6 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BotaoLista from '@/components/BotaoLista.vue'
@@ -336,7 +338,7 @@ function alternarPausa() {
   ui.avisar(pausou ? 'Série pausada — sai do Continuar Assistindo até você retomar' : 'Série retomada ✓')
 }
 
-/* "⋮ Mais": o que não cabe na linha de ações (imagem para postar, pausar, IMDb, Letterboxd…) num modal */
+/* "⋮ Mais": links externos do título num modal (IMDb, Letterboxd) */
 const vendoMaisAcoes = ref(false)
 /* "Não me mostre este" (Perfil → Conteúdo lista e desfaz) */
 const escondido = computed(() => (config.naoMostrar?.titulos || []).some((t) => t.chave === midia.value?.chave))
@@ -358,12 +360,6 @@ function alternarEscondido() {
 }
 
 const maisAcoes = computed(() => [
-  podeCompartilharCartao.value && {
-    id: 'imagem',
-    icone: 'imagem',
-    rotulo: 'Gerar imagem',
-    descricao: midia.value.tipo === 'serie' ? 'Uma imagem do seu progresso nesta série para postar' : 'Uma imagem deste filme para postar',
-  },
   midia.value?.tipo === 'serie' && (pausada.value
     ? { id: 'retomar', icone: 'pausar', ativa: true, rotulo: 'Série pausada', descricao: 'Tocar retoma: volta para o Continuar Assistindo e "Suas estreias"' }
     : { id: 'pausar', icone: 'pausar', rotulo: 'Pausar série', descricao: 'Sai do Continuar Assistindo e de "Suas estreias" até você retomar' }),
@@ -383,7 +379,6 @@ const editandoPluto = ref(false)
 const versaoPluto = ref(0)
 function escolherMaisAcao(acao) {
   vendoMaisAcoes.value = false
-  if (acao === 'imagem') { cartaoAberto.value = true; return }
   if (acao === 'pluto') { editandoPluto.value = true; return }
   if (acao === 'pausar' || acao === 'retomar') { alternarPausa(); return }
   if (acao === 'esconder' || acao === 'mostrar') { alternarEscondido(); return }
@@ -485,11 +480,13 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
       @compartilhar="compartilhar"
     />
 
-    <div v-if="erro && !midia" class="estado detalhe-erro">
-      <h2>Não deu para carregar</h2>
-      <p>Volte e tente abrir o título novamente.</p>
+    <EstadoVazio
+      v-if="erro && !midia"
+      class="detalhe-erro"
+      titulo="Não deu para carregar"
+      texto="Volte e tente abrir o título novamente.">
       <button class="btn contorno radius-md smaller" @click="voltar">Voltar</button>
-    </div>
+    </EstadoVazio>
 
     <template v-else-if="midia">
       <section
@@ -598,7 +595,7 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
             </div>
 
             <!-- ações discretas: ícone redondo + rótulo -->
-            <!-- ações: Lista · Assistido · Avaliar · Acompanhar/Compartilhar · ⋮ (Imagem, IMDb, Letterboxd… no modal) -->
+            <!-- ações: Lista · Assistido · Avaliar · Compartilhar · ⋮ (IMDb e Letterboxd no modal) -->
             <div class="hero-actions linha-acoes">
               <div class="acao-lista" :class="{ ativa: naLista }">
                 <BotaoLista :midia="midia" grande incluir-quero-ver />
@@ -609,13 +606,13 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
                 :ativa="Boolean(visto)"
                 :titulo="visto ? 'Tocar de novo tira dos Assistidos' : 'Marcar como assistido e dar uma nota'"
                 @click="clicarAssistido"
-              ><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.7 2.7L16.5 9.5" /></svg></AcaoIcone>
+              ><IconeApp nome="visto-circulo" /></AcaoIcone>
               <AcaoIcone
                 :rotulo="avaliacaoAtual ? `Nota ${avaliacaoAtual.nota}` : 'Avaliar'"
                 :ativa="Boolean(avaliacaoAtual)"
                 :titulo="avaliacaoAtual ? 'Editar sua avaliação' : 'Avaliar e escrever uma análise'"
                 @click="abrirAvaliacao()"
-              ><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9Z" /></svg></AcaoIcone>
+              ><IconeApp nome="estrela" /></AcaoIcone>
               <!-- celular: o pôster (com o sininho) não aparece; o "Acompanhar" fica aqui, no lugar do
                    "Compartilhar" (que está na barra do topo) — 6 ações não cabem numa linha -->
               <BotaoAcompanhar
@@ -624,6 +621,14 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
                 :midia="midia"
                 :temporadas="temporadasAcompanhaveis"
               />
+              <AcaoIcone
+                v-if="podeCompartilharCartao"
+                rotulo="Imagem"
+                :titulo="midia.tipo === 'serie' ? 'Gerar uma imagem do seu progresso nesta série' : 'Gerar uma imagem deste filme para postar'"
+                @click="cartaoAberto = true"
+              >
+                <IconeApp nome="imagem" />
+              </AcaoIcone>
               <AcaoIcone class="so-computador" rotulo="Compartilhar" @click="compartilhar">
                 <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
               </AcaoIcone>
@@ -631,10 +636,10 @@ function confirmarNota(notaUsuario, quando = 'hoje') {
                 v-if="maisAcoes.length"
                 :rotulo="pausada ? 'Pausada' : 'Mais'"
                 :ativa="maisAtivo"
-                :titulo="pausada ? 'Série pausada — mais opções' : 'Gerar imagem, ver no IMDb…'"
+                :titulo="pausada ? 'Série pausada — mais opções' : 'Ver no IMDb, Letterboxd…'"
                 @click="vendoMaisAcoes = true"
               >
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="12" cy="18.5" r="1.4" /></svg>
+                <IconeApp nome="mais-vertical-fino" />
               </AcaoIcone>
             </div>
           </div>

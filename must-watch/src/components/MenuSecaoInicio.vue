@@ -5,6 +5,7 @@
  * Uso: <MenuSecaoInicio secao="pluto" /> dentro do .cabecalho-secao-nav.
  * Um elemento raiz só (span): classe e estilos de quem usa chegam certo.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed, ref } from 'vue'
 import ModalAcoes from './ModalAcoes.vue'
 import ModalSecoesInicio from './ModalSecoesInicio.vue'
@@ -69,7 +70,7 @@ function escolher(id) {
       :aria-expanded="menuAberto"
       @click="menuAberto = true"
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg>
+      <IconeApp nome="mais-vertical" />
     </button>
     <ModalAcoes
       :aberto="menuAberto"

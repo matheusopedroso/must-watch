@@ -6,6 +6,7 @@
   - Desligado: só o ícone.
   - Ligado: logos dos serviços marcados encavalados (no máximo 5) e um selo com o total por cima.
 */
+import IconeApp from '@/components/IconeApp.vue'
 import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { listaProvedores, imagem } from '@/services/tmdb'
@@ -73,10 +74,7 @@ const rotulo = computed(() => {
         :style="{ zIndex: MAX_LOGOS - i }"
       />
     </span>
-    <svg v-else viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="3" y="4" width="18" height="13" rx="2" />
-      <path d="M8 21h8M12 17v4" />
-    </svg>
+    <IconeApp nome="tela" v-else />
     <span v-if="ligado" class="total">{{ ids.length }}</span>
   </button>
 </template>

@@ -1,4 +1,5 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
 import { usePulo, vibrar } from '@/composables/useFeedback'
 /*
  * Olho no pôster: marca como visto (abre a nota) ou, se já estiver em Assistidos, desmarca.
@@ -61,10 +62,7 @@ function clicar() {
     @click.stop="clicar"
   >
     <svg v-if="visto || parcial" viewBox="0 0 24 24"><path class="check" d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-    <svg v-else viewBox="0 0 24 24">
-      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
+    <IconeApp nome="olho" v-else />
   </button>
 </template>
 

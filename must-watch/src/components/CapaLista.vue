@@ -5,6 +5,7 @@
  * (utils/capaLista.js). O `capa` que chega aqui é o CAMINHO do pôster, já resolvido por quem
  * chama — a lista local resolve pela chave, a lista pública recebe pronto do banco.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed } from 'vue'
 import { imagem } from '@/services/tmdb'
 import { postersDoMosaico } from '@/utils/capaLista'
@@ -27,9 +28,7 @@ const unica = computed(() => Boolean(props.capa))
     <img v-for="p in posters" :key="p" :src="imagem(p, unica ? 'c' : 'm')" alt="" loading="lazy" />
     <template v-if="!posters.length">
       <span v-if="queroVer" class="coracao">❤</span>
-      <svg v-else viewBox="0 0 24 24">
-        <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />
-      </svg>
+      <IconeApp nome="lista" v-else />
     </template>
   </div>
 </template>

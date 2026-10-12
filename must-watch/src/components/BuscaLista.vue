@@ -1,5 +1,6 @@
 <script setup>
 /* Campo de busca das listas (lupa + limpar). Uso: <BuscaLista v-model="busca" placeholder="..." /> */
+import IconeApp from '@/components/IconeApp.vue'
 const busca = defineModel({ type: String, default: '' })
 defineProps({
   placeholder: { type: String, default: 'Buscar' },
@@ -9,7 +10,7 @@ defineProps({
 
 <template>
   <label class="busca-lista">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    <IconeApp nome="lupa" />
     <input v-model="busca" type="search" :placeholder="placeholder" :aria-label="rotulo || placeholder" />
     <button v-if="busca" class="limpar" type="button" aria-label="Limpar busca" @click="busca = ''">×</button>
   </label>

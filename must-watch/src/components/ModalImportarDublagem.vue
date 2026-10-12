@@ -1,4 +1,5 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
 import { computed, ref, watch } from 'vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 import ModalBase from '@/components/ModalBase.vue'
@@ -176,7 +177,7 @@ async function importar() {
             @click="escolherPagina(p)"
           >
             <span>{{ p.titulo }}</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+            <IconeApp nome="seta-direita" />
           </button>
         </div>
       </div>

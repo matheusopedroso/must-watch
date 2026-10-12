@@ -4,6 +4,7 @@
  * (foto, nome, quem dubla e o estúdio). Cabeçalho com estúdio(s) e total de vozes,
  * e "Ver todos" leva à aba Elenco. Sem leitura extra: usa a dublagem já carregada.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { useContaStore } from '@/stores/conta'
@@ -193,7 +194,7 @@ function abrir(d) {
           >
             <span class="recorte">
               <img v-if="fotoDe(d)" :src="imagem(fotoDe(d), 'm')" alt="" loading="lazy" />
-              <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+              <IconeApp nome="pessoa" v-else />
             </span>
           </button>
           <span v-if="g.dubladores.length > 2" class="mais" :title="nomesDoGrupo(g)">+{{ g.dubladores.length - 2 }}</span>

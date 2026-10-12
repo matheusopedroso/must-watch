@@ -14,6 +14,7 @@
  * Chega por três caminhos: Perfil → "Seu plano", o selo de plano ao lado de um ajuste
  * bloqueado (que manda ?recurso=<id> e faz a linha dele piscar) e o link direto.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
@@ -82,7 +83,7 @@ const liberaODestacado = (p) => destacado.value && p.recursos.find((r) => r.id =
         >
           <span class="marca d-grid grid-center" aria-hidden="true">
             <svg v-if="r.incluso" viewBox="0 0 24 24"><path d="m5 13 4 4 10-10" /></svg>
-            <svg v-else viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            <IconeApp nome="fechar" v-else />
           </span>
           <span class="rotulo">{{ r.nome }}</span>
           <span class="sr-so">{{ r.incluso ? 'incluído' : 'não incluído' }}</span>

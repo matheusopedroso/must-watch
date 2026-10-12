@@ -1,4 +1,6 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { ref, computed, nextTick } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
@@ -134,7 +136,7 @@ async function excluir() {
 <template>
   <div class="topo">
     <RouterLink to="/listas" class="voltar">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+      <IconeApp nome="seta-esquerda" />
       Listas
     </RouterLink>
     <div v-if="lista && !editando" class="acoes">
@@ -148,10 +150,7 @@ async function excluir() {
     </div>
   </div>
 
-  <div v-if="!existe" class="estado">
-    <h2>Lista não encontrada</h2>
-    <p>Ela pode ter sido excluída.</p>
-  </div>
+  <EstadoVazio v-if="!existe" titulo="Lista não encontrada" texto="Ela pode ter sido excluída." />
 
   <template v-else>
     <form v-if="editando" class="renomear" @submit.prevent="salvarNome">
@@ -176,18 +175,13 @@ async function excluir() {
       </ItemMidia>
     </TransitionGroup>
 
-    <div v-else class="estado">
-      <div class="emoji">{{ ehQueroVer ? '❤' : '🎞️' }}</div>
-      <h2>{{ ehQueroVer ? 'Sua lista está vazia' : 'Nenhum título ainda' }}</h2>
-      <p>
-        {{
-          ehQueroVer
-            ? 'Toque no coração sobre o pôster de um filme ou série para guardá-lo aqui.'
-            : 'Toque no ícone de marcador em qualquer filme ou série para salvar aqui.'
-        }}
-      </p>
+    <EstadoVazio
+      v-else
+      :emoji="ehQueroVer ? '❤' : '🎞️'"
+      :titulo="ehQueroVer ? 'Sua lista está vazia' : 'Nenhum título ainda'"
+      :texto="ehQueroVer ? 'Toque no coração sobre o pôster de um filme ou série para guardá-lo aqui.' : 'Toque no ícone de marcador em qualquer filme ou série para salvar aqui.'">
       <RouterLink to="/busca" class="btn primary radius-md small ir-busca">Buscar títulos</RouterLink>
-    </div>
+    </EstadoVazio>
   </template>
 
   <ModalCapaLista v-if="lista" :aberto="capaAberta" :lista-id="id" @fechar="capaAberta = false" />
@@ -257,11 +251,6 @@ font-size: 24px;
   justify-content: center;
 gap: 8px;
 margin-top: 16px;
-}
-.emoji {
-font-size: 40px;
-  opacity: 0.5;
-margin-bottom: 16px;
 }
 /* ação principal do estado vazio: dourada, centralizada (o .btn é bloco) */
 .ir-busca {

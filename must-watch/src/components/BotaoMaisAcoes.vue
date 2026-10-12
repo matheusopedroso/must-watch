@@ -1,4 +1,5 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
 // Botão "⋮" que abre a folha de ações (ModalAcoes). @click e title passam direto.
 // Com `ocupado`, gira no lugar dos pontinhos e não abre.
 defineProps({
@@ -19,7 +20,7 @@ defineProps({
     aria-haspopup="dialog"
   >
     <span v-if="ocupado" class="giro" aria-hidden="true"></span>
-    <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg>
+    <IconeApp nome="mais-vertical" v-else />
   </button>
 </template>
 

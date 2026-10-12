@@ -3,6 +3,7 @@
   Filtros extras da Sessão do dia, numa folha que sobe de baixo.
   As mudanças ficam num rascunho e só valem ao tocar em "Aplicar".
 */
+import IconeApp from '@/components/IconeApp.vue'
 import { ref, computed, watch } from 'vue'
 import ModalBase from './ModalBase.vue'
 import FaixaDupla from './FaixaDupla.vue'
@@ -114,7 +115,7 @@ watch(
         <button class="fs-topo" :aria-expanded="abertos.has(s.id)" @click="alternarSecao(s.id)">
           <span class="fs-titulo">{{ s.titulo }}</span>
           <span class="fs-resumo" :class="{ ativo: resumo(s.id) !== 'Qualquer' }">{{ resumo(s.id) }}</span>
-          <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          <IconeApp nome="seta-baixo" class="seta" />
         </button>
 
         <div v-show="abertos.has(s.id)" class="fs-corpo">

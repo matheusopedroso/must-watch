@@ -4,6 +4,7 @@
  * Percorre o "populares" do TMDB página a página (20 por vez) e esconde o que já
  * tem dubladores — cada página custa 1 consulta ao TMDB + 1 leitura agrupada no Firestore.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed, ref, watch } from 'vue'
 import { obrasComDublagemFirebase } from '@/services/firebase'
 import { imagem, popularesNoBrasil } from '@/services/tmdb'
@@ -86,7 +87,7 @@ const podeMais = computed(() => pagina.value < Math.min(totalPaginas.value, 50))
               <strong>{{ m.titulo }}</strong>
               <small>{{ [m.ano, m.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }}</small>
             </span>
-            <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+            <IconeApp nome="seta-direita" class="seta" />
           </button>
         </li>
       </ol>

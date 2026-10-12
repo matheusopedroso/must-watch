@@ -7,6 +7,7 @@
  * Em cada cartão: onde assistir (logos, os de "Meus streamings" na frente; 1 consulta ao TMDB
  * por título, em cache) e "Já vi" (a Início marca como assistido e troca só aquele cartão).
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { extrasDoCarrossel, imagem, ondeAssistir, semanaAtual, srcsetPoster } from '@/services/tmdb'
 import { CATALOGO_GENEROS, useConfigStore } from '@/stores/config'
@@ -417,10 +418,7 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
             title="Já vi"
             @click.stop="emit('ja-vi', m)"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
+            <IconeApp nome="ja-vi" />
           </button>
         </span>
         <BotaoLista :midia="m" class="canto-sup-dir" />

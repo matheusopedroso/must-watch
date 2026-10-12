@@ -4,6 +4,8 @@
  * 1 leitura (listasPublicas/{id}). Quem não é o dono pode salvar (vai para a aba Salvas e conta
  * para as Populares); o dono vê "Editar", que leva à lista dele.
  */
+import IconeApp from '@/components/IconeApp.vue'
+import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
@@ -88,7 +90,7 @@ const voltar = () => voltarPara(router, { name: 'listas', query: { aba: salva.va
 <template>
   <div class="topo-publica d-flex align-center justify-between gap-sx">
     <button class="voltar-publica d-inline-flex align-center gap-sx" type="button" @click="voltar">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+      <IconeApp nome="seta-esquerda" />
       Listas
     </button>
     <div v-if="lista" class="d-flex flex-wrap gap-sx">
@@ -108,16 +110,17 @@ const voltar = () => voltarPara(router, { name: 'listas', query: { aba: salva.va
     </div>
   </div>
 
-  <div v-if="carregando" class="estado"><p>Carregando a lista…</p></div>
-  <div v-else-if="!lista" class="estado">
-    <h2>Esta lista não está mais pública</h2>
-    <p>Quem fez pode ter tornado a lista privada ou excluído.</p>
+  <EstadoVazio v-if="carregando" texto="Carregando a lista…" />
+  <EstadoVazio
+    v-else-if="!lista"
+    titulo="Esta lista não está mais pública"
+    texto="Quem fez pode ter tornado a lista privada ou excluído.">
     <button v-if="salva" class="btn contorno radius-md smaller m-t-default" type="button" @click="tirarDasSalvas">Tirar das Salvas</button>
-  </div>
+  </EstadoVazio>
   <template v-else>
     <CabecalhoTela :titulo="lista.nome" :subtitulo="subtitulo" />
     <GradeMidias v-if="lista.itens?.length" :midias="lista.itens" />
-    <div v-else class="estado"><p>Esta lista ainda não tem títulos.</p></div>
+    <EstadoVazio v-else texto="Esta lista ainda não tem títulos." />
     <p v-if="(lista.total || 0) > (lista.itens?.length || 0)" class="estado">
       Mostrando os primeiros {{ lista.itens.length }} de {{ lista.total }} títulos.
     </p>
