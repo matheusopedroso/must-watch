@@ -22,6 +22,6 @@ export { cenaDoTitulo, cenasDosTitulos, extrasDoCarrossel, filmesDaColecao, obra
 export { detalhes, estreiaDoFilme, notasDoTitulo, titulosAlternativosBr, trailersDe } from './tmdb/detalhes.js'
 export { detalhesEpisodio, elencoDaTemporada, episodiosDaPessoaNaSerie, episodiosDaPessoaNaTemporada, episodiosDaTemporada, resumoSerie, temporadasDaPessoaNaSerie } from './tmdb/series.js'
 export { descobrir, duracaoEOnde, emAlta, lojasDoFilme, novidadeDaSerie, novidadesDoDia, ondeAssistir, popularesNoBrasil } from './tmdb/descoberta.js'
-export { buscar, buscarAtores, buscarDiretores, buscarGeneros, buscarPalavrasChave } from './tmdb/busca.js'
+export { buscar, buscarAtores, buscarDiretores, buscarGeneros, buscarPalavrasChave, procurarFilme } from './tmdb/busca.js'
 export { detalhesAtor, obrasDoAtor, origemDaPessoa } from './tmdb/pessoas.js'
 export { listaProvedores, obrasDaPalavraChave, obrasDoGenero } from './tmdb/listas.js'

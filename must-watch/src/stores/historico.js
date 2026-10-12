@@ -17,6 +17,7 @@ import {
   carregarDadosFirebase,
   carregarResetSincFirebase,
   salvarHistoricoFirebase,
+  salvarHistoricoEmLoteFirebase,
   removerHistoricoFirebase,
   salvarEpisodioFirebase,
   removerEpisodioFirebase,
@@ -534,6 +535,30 @@ export const useHistoricoStore = defineStore('historico', () => {
     }
   }
 
+  /*
+   * Importação (Letterboxd): acrescenta os novos e troca os completados, reordena pela data
+   * (como a sincronia faz) e grava tudo em lote. Não avisa o Trakt: são filmes antigos, e um
+   * pedido por filme estouraria o limite deles. Sem conta ou sem rede, sobem na próxima abertura.
+   */
+  async function importarItens(lista) {
+    if (!lista?.length) return
+    const porChave = new Map(lista.map((i) => [i.chave, i]))
+    itens.value = [...itens.value.filter((i) => !porChave.has(i.chave)), ...porChave.values()]
+      .sort((a, b) => carimboHistorico(b) - carimboHistorico(a))
+    const chaves = [...porChave.keys()]
+    const marcarTodos = () => {
+      pendentes.value = { ...pendentes.value, historico: chaves.reduce(comPendente, pendentes.value?.historico || []) }
+    }
+    const uid = await uidParaGravar()
+    if (!uid) { marcarTodos(); return }
+    try {
+      await salvarHistoricoEmLoteFirebase(uid, [...porChave.values()])
+    } catch (erro) {
+      marcarTodos()
+      console.error('[Must Watch] Falha ao salvar a importação no Firestore:', erro)
+    }
+  }
+
   function desmarcar(chave) {
     const item = itens.value.find((i) => i.chave === chave)
     itens.value = itens.value.filter((i) => i.chave !== chave)
@@ -608,6 +633,7 @@ export const useHistoricoStore = defineStore('historico', () => {
     comoAssistiu,
     jaAssistiu,
     marcar,
+    importarItens,
     desmarcar,
     limpar,
     generoFavorito,

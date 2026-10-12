@@ -16,6 +16,7 @@ import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import BotaoVoltar from '@/components/BotaoVoltar.vue'
 import TraktIntegracao from '@/components/TraktIntegracao.vue'
+import LetterboxdImportar from '@/components/ajustes/LetterboxdImportar.vue'
 import ContaGoogle from '@/components/ContaGoogle.vue'
 import InstalarApp from '@/components/InstalarApp.vue'
 import MinhasSugestoes from '@/components/MinhasSugestoes.vue'
@@ -152,6 +153,7 @@ async function solicitarConteudoAdulto() {
         <PerfilAjuste v-if="conta.conectadoGoogle" @editar="editandoPerfil = true" />
         <ContaGoogle />
         <TraktIntegracao />
+        <LetterboxdImportar />
       </template>
 
       <template v-else-if="secao.id === 'conteudo'">

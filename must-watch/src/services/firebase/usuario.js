@@ -266,6 +266,17 @@ export async function salvarConfigFirebase(uid, config) {
   )
 }
 
+/* o documento do histórico como é gravado (lápide desfeita, marca de sincronia do servidor) */
+function documentoDoHistorico(item, serverTimestamp) {
+  return {
+    ...itemDoHistorico(item),
+    adicionado: Number(item.adicionado || Date.now()),
+    atualizadoEm: Number(item.atualizadoEm || Date.now()),
+    removido: false, // volta a valer se havia uma lápide
+    sinc: serverTimestamp(),
+  }
+}
+
 export async function salvarHistoricoFirebase(uid, item) {
   if (!firebaseConfigurado || !uid || !item?.chave) return
 
@@ -275,15 +286,35 @@ export async function salvarHistoricoFirebase(uid, item) {
   const { doc, setDoc, serverTimestamp } = contexto.firestore
   await setDoc(
     doc(contexto.db, 'usuarios', uid, 'historico', idDocumento(item.chave)),
-    {
-      ...itemDoHistorico(item),
-      adicionado: Number(item.adicionado || Date.now()),
-      atualizadoEm: Number(item.atualizadoEm || Date.now()),
-      removido: false, // volta a valer se havia uma lápide
-      sinc: serverTimestamp(),
-    },
+    documentoDoHistorico(item, serverTimestamp),
     { merge: true },
   )
+}
+
+/*
+ * Muitos itens de uma vez (importação): lotes de até 450 gravações por commit (o Firestore
+ * aceita 500). Cada documento ainda conta como uma gravação; o ganho é em pedidos e tempo.
+ */
+const POR_LOTE = 450
+export async function salvarHistoricoEmLoteFirebase(uid, itens) {
+  const validos = (itens || []).filter((i) => i?.chave)
+  if (!firebaseConfigurado || !uid || !validos.length) return
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return
+
+  const { doc, writeBatch, serverTimestamp } = contexto.firestore
+  for (let i = 0; i < validos.length; i += POR_LOTE) {
+    const lote = writeBatch(contexto.db)
+    for (const item of validos.slice(i, i + POR_LOTE)) {
+      lote.set(
+        doc(contexto.db, 'usuarios', uid, 'historico', idDocumento(item.chave)),
+        documentoDoHistorico(item, serverTimestamp),
+        { merge: true },
+      )
+    }
+    await lote.commit()
+  }
 }
 
 export async function removerHistoricoFirebase(uid, chave) {

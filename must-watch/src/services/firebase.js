@@ -38,6 +38,7 @@ export {
   carregarProgressoFirebase,
   salvarConfigFirebase,
   salvarHistoricoFirebase,
+  salvarHistoricoEmLoteFirebase,
   removerHistoricoFirebase,
   salvarEpisodioFirebase,
   removerEpisodioFirebase,

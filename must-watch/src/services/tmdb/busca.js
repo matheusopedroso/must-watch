@@ -3,6 +3,20 @@
 */
 import { tmdb } from './cliente.js'
 import { comPosterPrimeiro, normalizar } from './formato.js'
+import { escolherFilme } from '@/utils/letterboxd'
+
+/*
+ * Um filme pelo título e ano de outro site (importar do Letterboxd). Primeiro a busca com o
+ * ano; só se vier vazia, sem o ano (a escolha entre os resultados: utils/letterboxd.js).
+ * Devolve o filme normalizado ou null.
+ */
+export async function procurarFilme(nome, ano) {
+  const consulta = (extra) => tmdb('search/movie', { query: nome, include_adult: false, ...extra })
+    .then((d) => (d.results || []).map((x) => normalizar(x, 'filme')))
+  const comAno = ano ? await consulta({ primary_release_year: ano }) : []
+  if (comAno.length) return escolherFilme(comAno, [], nome, ano)
+  return escolherFilme([], await consulta({}), nome, ano)
+}
 
 /* Busca por título — traz filmes e séries juntos */
 export async function buscar(texto, pagina = 1) {
