@@ -5,3 +5,39 @@ export async function chamarFuncaoFirebase() {
 export async function carregarPessoasDesativadasFirebase() {
   return {}
 }
+
+/*
+ * Histórico (stores/sincroniaHistorico.js). Padrão: como um app sem Firebase configurado — tudo
+ * fica no aparelho. Um teste pode ligar um banco em memória com ligarBancoDeTeste(); `banco`
+ * registra as gravações e pode falhar de propósito (banco.falhar = true).
+ */
+export let firebaseConfigurado = false
+export const banco = {}
+export function ligarBancoDeTeste({ uid = 'u1', historico = [], episodios = {}, removidos = null, resetEm = 0 } = {}) {
+  firebaseConfigurado = true
+  Object.assign(banco, {
+    uid, resetEm, falhar: false, gravacoes: [], leituras: [],
+    historico: new Map(historico.map((i) => [i.chave, { ...i }])),
+    episodios: { ...episodios },
+    removidos: removidos || { historico: [], episodios: [] },
+  })
+}
+export function desligarBancoDeTeste() { firebaseConfigurado = false }
+const gravar = (acao, chave, fazer) => {
+  if (banco.falhar) throw new Error('sem rede (teste)')
+  banco.gravacoes.push(`${acao} ${chave}`)
+  fazer()
+}
+export async function obterUsuarioFirebase() { return banco.uid ? { uid: banco.uid } : null }
+export async function garantirUsuarioFirebase() { return banco.uid ? { uid: banco.uid } : null }
+export async function carregarResetSincFirebase() { return banco.resetEm || 0 }
+export async function carregarDadosFirebase(uid, { desde = null } = {}) {
+  banco.leituras.push(desde ? 'incremental' : 'completa')
+  return { historico: [...(banco.historico?.values() || [])], episodiosVistos: { ...(banco.episodios || {}) }, removidos: banco.removidos || { historico: [], episodios: [] }, marca: 5, completo: !desde }
+}
+export async function salvarHistoricoFirebase(uid, item) { gravar('salvar', item.chave, () => banco.historico.set(item.chave, { ...item })) }
+export async function salvarHistoricoEmLoteFirebase(uid, itens) { for (const i of itens) await salvarHistoricoFirebase(uid, i) }
+export async function removerHistoricoFirebase(uid, chave) { gravar('remover', chave, () => banco.historico.delete(chave)) }
+export async function salvarEpisodioFirebase(uid, chave, quando) { gravar('salvar', chave, () => { banco.episodios[chave] = quando }) }
+export async function removerEpisodioFirebase(uid, chave) { gravar('remover', chave, () => { delete banco.episodios[chave] }) }
+export async function limparColecaoFirebase(uid, colecao) { gravar('limpar', colecao, () => banco.historico.clear()) }

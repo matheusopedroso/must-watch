@@ -8,6 +8,7 @@ const STUBS = new URL('./stubs/', import.meta.url)
 // "@/services/firebase" e o "./base.js" dos módulos do Firebase viram stubs
 const STUB = {
   '@/services/firebase': 'firebase.js',
+  '@/utils/armazenamento': 'armazenamento.js', // puxa o cliente do TMDB, que precisa do Vite
 }
 
 function comExtensao(url) {
