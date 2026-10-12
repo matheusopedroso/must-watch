@@ -4,6 +4,7 @@
  * 1 leitura (listasPublicas/{id}). Quem não é o dono pode salvar (vai para a aba Salvas e conta
  * para as Populares); o dono vê "Editar", que leva à lista dele.
  */
+import { useCompartilhar } from '@/composables/useCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref, watch } from 'vue'
@@ -73,15 +74,10 @@ async function tirarDasSalvas() {
   router.replace({ name: 'listas', query: { aba: 'salvas' } })
 }
 
-async function compartilhar() {
-  const url = linkListaPublica(props.id)
-  try {
-    if (navigator.share) await navigator.share({ title: lista.value?.nome || 'Lista', text: `Lista “${lista.value?.nome}” no Must Watch`, url })
-    else {
-      await navigator.clipboard?.writeText(url)
-      ui.avisar('Link copiado ✓')
-    }
-  } catch { /* cancelou */ }
+// a folha nativa do celular ou, sem ela, copiar o link (utils/compartilharLink.js)
+const compartilharNativo = useCompartilhar()
+function compartilhar() {
+  compartilharNativo({ titulo: lista.value?.nome || 'Lista', texto: `Lista “${lista.value?.nome}” no Must Watch`, url: linkListaPublica(props.id) })
 }
 
 const voltar = () => voltarPara(router, { name: 'listas', query: { aba: salva.value ? 'salvas' : 'populares' } })

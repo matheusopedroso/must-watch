@@ -4,6 +4,7 @@
  * Abas Episódios (marcar vistos, progresso) e Elenco (quem aparece nesta temporada,
  * com os dubladores filtrados por ela). Os episódios só são buscados aqui.
  */
+import { useCompartilhar } from '@/composables/useCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, nextTick, ref, watch } from 'vue'
@@ -235,15 +236,10 @@ const podeCompartilharCartao = computed(() => Boolean(serie.value) && temCartao(
 const nomeDoArquivoDoCartao = computed(() => `${serie.value?.titulo || 'must-watch'} ${tituloTemporada.value}`
   .toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))
 
-async function compartilhar() {
-  try {
-    const url = window.location.href
-    if (navigator.share) await navigator.share({ title: `${serie.value?.titulo} · ${tituloTemporada.value}`, url })
-    else {
-      await navigator.clipboard?.writeText(url)
-      ui.avisar('Link copiado')
-    }
-  } catch { /* cancelado */ }
+// a folha nativa do celular ou, sem ela, copiar o link (utils/compartilharLink.js)
+const compartilharNativo = useCompartilhar()
+function compartilhar() {
+  compartilharNativo({ titulo: `${serie.value?.titulo} · ${tituloTemporada.value}` })
 }
 </script>
 

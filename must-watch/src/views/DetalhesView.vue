@@ -21,15 +21,10 @@ import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
 import { imagem, imagemFundo } from '@/services/tmdb'
 import { plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { useUiStore } from '@/stores/ui'
-import { useListasStore } from '@/stores/listas'
-import { useHistoricoStore } from '@/stores/historico'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
-import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useConfigStore } from '@/stores/config'
-import { mostrarTitulo, ocultarTitulo } from '@/utils/naoMostrar'
-import { atingiuLimite, limiteDe, nomeDoPlano } from '@/utils/planos'
 import { temporadasParaAcompanhar } from '@/utils/inicio'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import ModalCartaoCompartilhar from '@/components/ModalCartaoCompartilhar.vue'
@@ -40,17 +35,12 @@ import { corDoDestaque, destaqueAplicado } from '@/utils/aparencia'
 import { usePlano } from '@/composables/usePlano'
 import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
 import { useTitulo } from '@/composables/useTitulo'
+import { useAcoesTitulo } from '@/composables/useAcoesTitulo'
 import { useProgressoDaSerie } from '@/composables/useProgressoDaSerie'
-import { corMetacritic, linkImdb as linkImdbDoTitulo, metaDoTitulo } from '@/utils/titulo'
+import { corMetacritic, metaDoTitulo } from '@/utils/titulo'
 
 const router = useRouter()
 const ui = useUiStore()
-const listas = useListasStore()
-// "Lista" acesa quando o título está em alguma lista ou no Quero ver
-const naLista = computed(() => Boolean(midia.value?.chave)
-  && (listas.estaEmAlgumaLista(midia.value.chave) || listas.estaEmQueroVer(midia.value.chave)))
-const historico = useHistoricoStore()
-const acompanhamento = useAcompanhamentoStore()
 const avaliacoes = useAvaliacoesStore()
 const config = useConfigStore()
 const conta = useContaStore()
@@ -62,7 +52,6 @@ const planoDoCartao = usePlano()
 const { chave, midia, erro, carregando, carregandoNotas } = useTitulo()
 const { temporadas, progressoPorTemporada, progressoSerie, vistosAnimado, pctAnimado } = useProgressoDaSerie(midia, chave)
 const meta = computed(() => metaDoTitulo(midia.value))
-const linkImdb = computed(() => linkImdbDoTitulo(midia.value))
 // aba na URL (?aba=elenco): voltar para a página reabre a mesma aba
 // Guia de pais saiu (o TMDB quase nunca detalha): a classificação fica no topo e o guia do IMDb em "⋮ Mais"
 // avaliações viraram seção no fim da aba Detalhes (não são mais aba)
@@ -78,16 +67,10 @@ function abrirElencoDublado() {
   aba.value = 'elenco'
   abasTitulo.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
-const marcandoComo = ref(null)
 const pessoaEpisodios = ref(null)
 
 
 
-const visto = computed(() => (midia.value ? historico.comoAssistiu(midia.value.chave) : null))
-const notaPessoal = computed(
-  () => historico.itens.find((i) => i.chave === midia.value?.chave)?.notaUsuario ?? null,
-)
-const avaliacaoAtual = computed(() => (midia.value?.chave ? avaliacoes.obter(midia.value.chave) : null))
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 // quem tem acesso (convite) e não é admin sugere dublador/estúdio em vez de editar
 const podeSugerir = computed(() => Boolean(conta.usuario?.acesso) && !ehAdmin.value && conta.usuario?.anonimo === false)
@@ -204,143 +187,18 @@ function voltar() {
  * temporada por vir, pergunta: a série inteira ou só aquela temporada.
  */
 const temporadasAcompanhaveis = computed(() => temporadasParaAcompanhar(midia.value))
-/* pausar série: some do Continuar Assistindo e de "Suas estreias" até retomar */
-const pausada = computed(() => Boolean(midia.value?.tipo === 'serie' && acompanhamento.estaPausada(midia.value.chave)))
-function alternarPausa() {
-  const pausou = acompanhamento.alternarPausa(midia.value)
-  ui.avisar(pausou ? 'Série pausada — sai do Continuar Assistindo até você retomar' : 'Série retomada ✓')
-}
-
-/* "⋮ Mais": o que não cabe na linha de ações (imagem para postar, pausar, IMDb, Letterboxd…) num modal */
-const vendoMaisAcoes = ref(false)
-/* "Não me mostre este" (Perfil → Conteúdo lista e desfaz) */
-const escondido = computed(() => (config.naoMostrar?.titulos || []).some((t) => t.chave === midia.value?.chave))
-function alternarEscondido() {
-  if (!midia.value) return
-  if (escondido.value) {
-    config.naoMostrar = mostrarTitulo(config.naoMostrar, midia.value.chave)
-    ui.avisar('Volta a aparecer nas sugestões')
-    return
-  }
-  // teto por plano (utils/planos.js)
-  const quantos = (config.naoMostrar?.titulos || []).length
-  if (atingiuLimite(conta.plano, 'titulosOcultos', quantos)) {
-    ui.avisar(`O plano ${nomeDoPlano(conta.plano)} esconde até ${limiteDe(conta.plano, 'titulosOcultos')} títulos.`)
-    return
-  }
-  config.naoMostrar = ocultarTitulo(config.naoMostrar, midia.value)
-  ui.avisar('Não aparece mais nas sugestões')
-}
-
-const maisAcoes = computed(() => [
-  podeCompartilharCartao.value && {
-    id: 'imagem',
-    icone: 'imagem',
-    rotulo: 'Gerar imagem',
-    descricao: midia.value.tipo === 'serie' ? 'Uma imagem do seu progresso nesta série para postar' : 'Uma imagem deste filme para postar',
-  },
-  midia.value?.tipo === 'serie' && (pausada.value
-    ? { id: 'retomar', icone: 'pausar', ativa: true, rotulo: 'Série pausada', descricao: 'Tocar retoma: volta para o Continuar Assistindo e "Suas estreias"' }
-    : { id: 'pausar', icone: 'pausar', rotulo: 'Pausar série', descricao: 'Sai do Continuar Assistindo e de "Suas estreias" até você retomar' }),
-  midia.value?.imdb && { id: 'imdb', icone: 'externo', rotulo: 'Ver no IMDb', descricao: 'Notas, elenco completo e curiosidades' },
-  midia.value?.imdb && { id: 'guia', icone: 'externo', rotulo: 'Guia de pais (IMDb)', descricao: 'Violência, linguagem e outros conteúdos, em detalhe' },
-  midia.value?.tipo === 'filme' && { id: 'letterboxd', icone: 'externo', rotulo: 'Avaliar no Letterboxd', descricao: 'Abrir o filme no Letterboxd' },
-  escondido.value
-    ? { id: 'mostrar', icone: 'visto', ativa: true, rotulo: 'Escondido das sugestões', descricao: 'Tocar desfaz: volta a aparecer nas grades, faixas e no sorteio' }
-    : { id: 'esconder', icone: 'ocultar', rotulo: 'Não me mostre este', descricao: 'Some das sugestões. Continua abrindo por link e pela busca' },
-  ehAdmin.value && { id: 'pluto', icone: 'assistir', rotulo: 'Canal fixo na Pluto TV', descricao: 'Admin: título com canal próprio, sempre no ar' },
-].filter(Boolean))
-
-// alguma opção do ⋮ ligada (ex.: série pausada): o botão "Mais" fica marcado, como as outras ações ligadas
-const maisAtivo = computed(() => maisAcoes.value.some((o) => o.ativa))
-// admin: canal fixo da Pluto TV (o selo relê do cache quando a versão muda)
-const editandoPluto = ref(false)
-const versaoPluto = ref(0)
-function escolherMaisAcao(acao) {
-  vendoMaisAcoes.value = false
-  if (acao === 'imagem') { cartaoAberto.value = true; return }
-  if (acao === 'pluto') { editandoPluto.value = true; return }
-  if (acao === 'pausar' || acao === 'retomar') { alternarPausa(); return }
-  if (acao === 'esconder' || acao === 'mostrar') { alternarEscondido(); return }
-  const urls = {
-    imdb: linkImdb.value,
-    guia: midia.value?.imdb ? `https://www.imdb.com/title/${midia.value.imdb}/parentalguide` : '',
-    letterboxd: `https://letterboxd.com/tmdb/${midia.value?.id}/`,
-  }
-  const url = urls[acao] || ''
-  if (url) window.open(url, '_blank', 'noopener')
-}
-
-async function compartilhar() {
-  if (!midia.value) return
-  const url = window.location.href
-  try {
-    if (navigator.share) {
-      await navigator.share({
-        title: midia.value.titulo,
-        text: `Confira ${midia.value.titulo} no Must Watch`,
-        url,
-      })
-      return
-    }
-    await copiarLink(url)
-    ui.avisar('Link copiado ✓')
-  } catch (e) {
-    if (e?.name === 'AbortError') return
-    try {
-      await copiarLink(url)
-      ui.avisar('Link copiado ✓')
-    } catch {
-      ui.avisar('Não foi possível compartilhar')
-    }
-  }
-}
-
-async function copiarLink(url) {
-  if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(url)
-    return
-  }
-  const area = document.createElement('textarea')
-  area.value = url
-  area.setAttribute('readonly', '')
-  area.style.position = 'fixed'
-  area.style.opacity = '0'
-  document.body.appendChild(area)
-  area.select()
-  const ok = document.execCommand('copy')
-  area.remove()
-  if (!ok) throw new Error('copy failed')
-}
-
 /*
- * Um botão só, "Assistido": marca e abre o modal da nota, onde também dá para
- * dizer se assistiu hoje (padrão) ou se já tinha visto antes. Tocar de novo desmarca.
+ * As ações (Lista, Assistido, Avaliar, Compartilhar e o "⋮ Mais"): composables/useAcoesTitulo.js.
+ * O cartão de imagem fica aqui (acima): o "Mais" só precisa saber se ele existe e como abri-lo.
  */
-async function clicarAssistido() {
-  if (!(await ui.exigirLogin('visto', clicarAssistido))) return
-  if (visto.value) {
-    historico.desmarcar(midia.value.chave)
-    ui.avisar('Removido de Assistidos')
-    return
-  }
-  marcandoComo.value = 'escolher'
-}
-
-// "Avaliar" do topo: abre o modal do painel (a lista de avaliações é uma seção da aba Detalhes)
-const painelAvaliacoes = ref(null)
-async function abrirAvaliacao() {
-  painelAvaliacoes.value?.abrirAvaliacao()
-}
-
-function confirmarNota(notaUsuario, quando = 'hoje') {
-  historico.marcar(midia.value, quando, notaUsuario)
-  marcandoComo.value = null
-  ui.avisar('Salvo em Assistidos ✓')
-}
-
-
-
+const {
+  naLista,
+  visto, notaPessoal, avaliacaoAtual, marcandoComo, clicarAssistido, confirmarNota,
+  painelAvaliacoes, abrirAvaliacao,
+  pausada,
+  vendoMaisAcoes, maisAcoes, maisAtivo, escolherMaisAcao, editandoPluto, versaoPluto,
+  compartilhar,
+} = useAcoesTitulo(midia, { podeGerarImagem: podeCompartilharCartao, abrirImagem: () => { cartaoAberto.value = true } })
 
 // outro título: as listas de Direção/Roteiro voltam a mostrar só 5 nomes
 </script>

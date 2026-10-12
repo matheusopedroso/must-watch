@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { corMetacritic, linkImdb, metaDoTitulo } from '../src/utils/titulo.js'
+import { corMetacritic, linkImdb, linksExternos, metaDoTitulo, opcoesMaisAcoes } from '../src/utils/titulo.js'
 import { lancadosNaTemporada, progressoPorTemporada, somarProgresso, vistosPorTemporada } from '../src/utils/progressoSerie.js'
 
 test('metadados: filme com ano e duração; série com temporadas, episódios e duração por ep.', () => {
@@ -44,4 +44,37 @@ test('progresso por temporada e da série: em dia conta 100%, mesmo com episódi
   assert.deepEqual(mapa.get(2), { lancados: 3, vistos: 3, completa: true })
   assert.deepEqual(somarProgresso(mapa), { lancados: 13, vistos: 13, pct: 100 })
   assert.deepEqual(somarProgresso(new Map()), { lancados: 0, vistos: 0, pct: 0 })
+})
+
+const ids = (estado) => opcoesMaisAcoes(estado).map((o) => o.id)
+
+test('"⋮ Mais" de um filme: imagem, IMDb, guia, Letterboxd e "Não me mostre"', () => {
+  const filme = { tipo: 'filme', id: 7, imdb: 'tt7' }
+  assert.deepEqual(ids({ midia: filme, podeGerarImagem: true }), ['imagem', 'imdb', 'guia', 'letterboxd', 'esconder'])
+  assert.deepEqual(ids({ midia: { tipo: 'filme', id: 7 } }), ['letterboxd', 'esconder']) // sem IMDb nem imagem
+})
+
+test('"⋮ Mais" de uma série: pausar (ou retomar, ligada), sem Letterboxd; admin vê a Pluto', () => {
+  const serie = { tipo: 'serie', id: 5, imdb: 'tt5' }
+  assert.deepEqual(ids({ midia: serie }), ['pausar', 'imdb', 'guia', 'esconder'])
+  const pausada = opcoesMaisAcoes({ midia: serie, pausada: true, escondido: true, ehAdmin: true })
+  assert.deepEqual(pausada.map((o) => o.id), ['retomar', 'imdb', 'guia', 'mostrar', 'pluto'])
+  assert.deepEqual(pausada.filter((o) => o.ativa).map((o) => o.id), ['retomar', 'mostrar']) // acendem o "Mais"
+})
+
+test('a descrição da imagem muda entre série e filme; sem título, nada', () => {
+  const [img] = opcoesMaisAcoes({ midia: { tipo: 'serie', id: 1 }, podeGerarImagem: true })
+  assert.match(img.descricao, /progresso nesta série/)
+  assert.deepEqual(opcoesMaisAcoes({ midia: null }), [])
+})
+
+test('links externos: guia só com IMDb, Letterboxd só para filme', () => {
+  assert.deepEqual(linksExternos({ tipo: 'filme', id: 7, imdb: 'tt7' }), {
+    imdb: 'https://www.imdb.com/title/tt7/',
+    guia: 'https://www.imdb.com/title/tt7/parentalguide',
+    letterboxd: 'https://letterboxd.com/tmdb/7/',
+  })
+  const serie = linksExternos({ tipo: 'serie', id: 5, titulo: 'X' })
+  assert.equal(serie.guia, '')
+  assert.equal(serie.letterboxd, '')
 })

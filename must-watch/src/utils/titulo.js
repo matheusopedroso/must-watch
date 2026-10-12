@@ -28,3 +28,40 @@ export const corMetacritic = (v) => (v >= 61 ? 'boa' : v >= 40 ? 'media' : 'ruim
 
 /* notas externas que não vieram (erro ao buscar): a linha some em vez de ficar carregando */
 export const NOTAS_VAZIAS = { notaImdb: null, rottenTomatoes: null, metacritic: null, premios: null }
+
+/* os links para fora do app: IMDb, o guia de pais do IMDb e o Letterboxd (só filme) */
+export function linksExternos(m) {
+  return {
+    imdb: linkImdb(m),
+    guia: m?.imdb ? `https://www.imdb.com/title/${m.imdb}/parentalguide` : '',
+    letterboxd: m?.tipo === 'filme' ? `https://letterboxd.com/tmdb/${m.id}/` : '',
+  }
+}
+
+/*
+ * As opções do "⋮ Mais" (ModalAcoes): o que não cabe na linha de ações. As ligadas (`ativa`)
+ * acendem o próprio botão "Mais", como as outras ações ligadas.
+ *   estado: { midia, podeGerarImagem, pausada, escondido, ehAdmin }
+ */
+export function opcoesMaisAcoes({ midia: m, podeGerarImagem = false, pausada = false, escondido = false, ehAdmin = false } = {}) {
+  if (!m) return []
+  const serie = m.tipo === 'serie'
+  return [
+    podeGerarImagem && {
+      id: 'imagem',
+      icone: 'imagem',
+      rotulo: 'Gerar imagem',
+      descricao: serie ? 'Uma imagem do seu progresso nesta série para postar' : 'Uma imagem deste filme para postar',
+    },
+    serie && (pausada
+      ? { id: 'retomar', icone: 'pausar', ativa: true, rotulo: 'Série pausada', descricao: 'Tocar retoma: volta para o Continuar Assistindo e "Suas estreias"' }
+      : { id: 'pausar', icone: 'pausar', rotulo: 'Pausar série', descricao: 'Sai do Continuar Assistindo e de "Suas estreias" até você retomar' }),
+    m.imdb && { id: 'imdb', icone: 'externo', rotulo: 'Ver no IMDb', descricao: 'Notas, elenco completo e curiosidades' },
+    m.imdb && { id: 'guia', icone: 'externo', rotulo: 'Guia de pais (IMDb)', descricao: 'Violência, linguagem e outros conteúdos, em detalhe' },
+    m.tipo === 'filme' && { id: 'letterboxd', icone: 'externo', rotulo: 'Avaliar no Letterboxd', descricao: 'Abrir o filme no Letterboxd' },
+    escondido
+      ? { id: 'mostrar', icone: 'visto', ativa: true, rotulo: 'Escondido das sugestões', descricao: 'Tocar desfaz: volta a aparecer nas grades, faixas e no sorteio' }
+      : { id: 'esconder', icone: 'ocultar', rotulo: 'Não me mostre este', descricao: 'Some das sugestões. Continua abrindo por link e pela busca' },
+    ehAdmin && { id: 'pluto', icone: 'assistir', rotulo: 'Canal fixo na Pluto TV', descricao: 'Admin: título com canal próprio, sempre no ar' },
+  ].filter(Boolean)
+}

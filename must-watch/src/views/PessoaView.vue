@@ -1,4 +1,5 @@
 <script setup>
+import { useCompartilhar } from '@/composables/useCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { origemFoto } from '@/utils/origemFoto'
@@ -273,18 +274,10 @@ function voltar() {
   else router.push('/busca')
 }
 
-async function compartilhar() {
-  if (!pessoa.value) return
-  const url = window.location.href
-  try {
-    if (navigator.share) {
-      await navigator.share({ title: pessoa.value.nome, text: `Veja ${pessoa.value.nome} no Must Watch`, url })
-      return
-    }
-    await navigator.clipboard.writeText(url)
-  } catch {
-    /* cancelamento do compartilhamento não é erro da tela */
-  }
+// a folha nativa do celular ou, sem ela, copiar o link (utils/compartilharLink.js)
+const compartilharNativo = useCompartilhar()
+function compartilhar() {
+  if (pessoa.value) compartilharNativo({ titulo: pessoa.value.nome, texto: `Veja ${pessoa.value.nome} no Must Watch` })
 }
 
 function abrirBiografia() {

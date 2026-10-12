@@ -1,4 +1,5 @@
 <script setup>
+import { useCompartilhar } from '@/composables/useCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, nextTick, ref, watch } from 'vue'
@@ -158,22 +159,14 @@ function voltar() {
   voltarPara(router, { name: 'temporada', params: { serieId: serieId.value, temporada: temporada.value } })
 }
 
-async function compartilhar() {
+// a folha nativa do celular ou, sem ela, copiar o link (utils/compartilharLink.js)
+const compartilharNativo = useCompartilhar()
+function compartilhar() {
   if (!episodio.value) return
-  const url = window.location.href
-  try {
-    if (navigator.share) {
-      await navigator.share({
-        title: `${episodio.value.nome} · ${serie.value?.name || 'Série'}`,
-        text: `Confira ${episodio.value.nome} no Must Watch`,
-        url,
-      })
-      return
-    }
-    await navigator.clipboard?.writeText(url)
-  } catch {
-    /* cancelamento/indisponibilidade do compartilhamento não é erro da tela */
-  }
+  compartilharNativo({
+    titulo: `${episodio.value.nome} · ${serie.value?.name || 'Série'}`,
+    texto: `Confira ${episodio.value.nome} no Must Watch`,
+  })
 }
 
 function abrirPessoa(pessoa) {

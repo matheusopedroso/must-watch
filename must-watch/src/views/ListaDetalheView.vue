@@ -1,4 +1,5 @@
 <script setup>
+import { useCompartilhar } from '@/composables/useCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { ref, computed, nextTick } from 'vue'
@@ -78,16 +79,11 @@ const linkPublico = () => {
   const uid = listas.uidDono()
   return uid ? linkListaPublica(idPublico(uid, props.id)) : ''
 }
-async function compartilharLink() {
+// a folha nativa do celular ou, sem ela, copiar o link (utils/compartilharLink.js)
+const compartilharNativo = useCompartilhar()
+function compartilharLink() {
   const url = linkPublico()
-  if (!url) return
-  try {
-    if (navigator.share) await navigator.share({ title: nome.value, text: `Minha lista “${nome.value}” no Must Watch`, url })
-    else {
-      await navigator.clipboard?.writeText(url)
-      ui.avisar('Link copiado ✓')
-    }
-  } catch { /* cancelou */ }
+  if (url) compartilharNativo({ titulo: nome.value, texto: `Minha lista “${nome.value}” no Must Watch`, url })
 }
 async function alternarPublica() {
   if (!(await ui.exigirLogin('lista', () => alternarPublica()))) return
