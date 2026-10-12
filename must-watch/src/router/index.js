@@ -97,7 +97,8 @@ let abriu = false
 router.beforeEach((to) => {
   if (abriu) return true
   abriu = true
-  if (to.path !== '/' || to.query.volta) return true
+  // ?abrir= (atalho do ícone, ex.: "/?abrir=hoje") quer a Início, não a tela de abertura
+  if (to.path !== '/' || to.query.volta || to.query.abrir) return true
   const destino = rotaDeAbertura(useConfigStore().aparencia, useContaStore().plano)
   return destino === '/' ? true : { path: destino, replace: true }
 })

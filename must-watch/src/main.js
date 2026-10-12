@@ -9,6 +9,7 @@ import { registerSW } from 'virtual:pwa-register'
 
 import App from './App.vue'
 import router from './router'
+import { preCarregarTelas } from './router/preCarregarTelas'
 import { useHistoricoStore } from './stores/historico'
 import { useListasStore } from './stores/listas'
 import { useConfigStore } from './stores/config'
@@ -100,6 +101,9 @@ const listas = useListasStore(pinia)
 const config = useConfigStore(pinia)
 const conta = useContaStore(pinia)
 app.mount('#app')
+
+// depois da primeira tela, com o navegador parado: o código da página do título e do episódio
+router.isReady().then(() => preCarregarTelas(router))
 
 // coleta de erros: sobe sozinha quando o navegador estiver ocioso (ver services/sentry.js)
 iniciarSentry(app, router)

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import CarrosselEscolhas from '@/components/CarrosselEscolhas.vue'
 import BannerEscolhas from '@/components/BannerEscolhas.vue'
 import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
@@ -40,6 +41,15 @@ const formaDasSugestoes = computed(() => (config.aparencia?.sugestoes === 'banne
 // seções na ordem escolhida em Ajustes (só as ligadas)
 // as listas entram na conta: uma lista promovida vira a seção `lista:<id>` (utils/secoesInicio.js)
 const secoes = computed(() => secoesVisiveis(config.home, listas.listas))
+/*
+ * Atalho "/?abrir=hoje" com a seção escondida: a Início monta só o modal (QueroVerHoje.vue).
+ * Liga e não desliga — o modal limpa o endereço ao abrir, e desmontar junto o fecharia.
+ */
+const route = useRoute()
+const hojeSoModal = ref(false)
+watch(() => route.query.abrir, (abrir) => {
+  if (abrir === 'hoje' && !secoes.value.includes('hoje')) hojeSoModal.value = true
+}, { immediate: true })
 const ui = useUiStore()
 const conta = useContaStore()
 
@@ -181,6 +191,7 @@ async function jaVi(m) {
     <!-- Seções na ordem da pessoa (Ajustes → Conteúdo → Seções da Início; padrão em
          utils/secoesInicio.js: primeiro o que é seu — continuar e as suas estreias —, depois as
          sugestões e o que puxa pelo gosto, a dublagem e o grátis). Desligada nem é montada. -->
+    <QueroVerHoje v-if="hojeSoModal" so-modal />
     <template v-for="secao in secoes" :key="secao">
       <!-- "o que é seu" abre no topo da página por padrão, mas a ordem é da pessoa: se ela
            mandou para baixo, não há motivo para consultar antes de aparecer -->

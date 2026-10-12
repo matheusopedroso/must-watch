@@ -95,6 +95,16 @@ export default defineConfig(async ({ command }) => {
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        /*
+         * Atalhos do ícone (segurar o ícone do app no Android; menu do ícone no PC). Os endereços
+         * são os mesmos do app: "/?abrir=hoje" abre o "O que eu quero ver hoje?" na Início
+         * (QueroVerHoje.vue), mesmo com a seção escondida.
+         */
+        shortcuts: [
+          { name: 'Buscar', short_name: 'Buscar', url: '/busca', icons: [{ src: 'atalho-buscar.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Quero ver', short_name: 'Quero ver', url: '/listas/quero-ver', icons: [{ src: 'atalho-quero-ver.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'O que eu quero ver hoje?', short_name: 'Decidir por mim', url: '/?abrir=hoje', icons: [{ src: 'atalho-hoje.png', sizes: '192x192', type: 'image/png' }] },
+        ],
       },
     }),
   ]

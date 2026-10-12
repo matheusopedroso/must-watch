@@ -7,8 +7,17 @@
  * uma linha, e as perguntas e as escolhas acontecem no modal (ModalQueroVerHoje.vue), que só é
  * montado quando alguém abre: a Início não consulta nada por causa desta seção.
  */
-import { defineAsyncComponent, ref } from 'vue'
+import { defineAsyncComponent, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import CabecalhoSecao from './CabecalhoSecao.vue'
+
+/*
+ * `soModal`: só o modal, sem a faixa — é como a Início atende o atalho "/?abrir=hoje" quando a
+ * pessoa escondeu esta seção (Ajustes → Seções da Início).
+ */
+const props = defineProps({ soModal: { type: Boolean, default: false } })
+const route = useRoute()
+const router = useRouter()
 
 // montado na primeira abertura: quem nunca usa não baixa nem o código do modal
 const ModalQueroVerHoje = defineAsyncComponent(() => import('./ModalQueroVerHoje.vue'))
@@ -20,10 +29,22 @@ function abrir() {
   jaAbriu.value = true
   aberto.value = true
 }
+
+/*
+ * "/?abrir=hoje" (atalho do ícone do app): abre direto e limpa o endereço (voltar não reabre).
+ * É um watch, não onMounted: com o app já aberto, o atalho só troca o endereço da Início.
+ */
+watch(() => route.query.abrir, (pedido) => {
+  if (pedido !== 'hoje') return
+  abrir()
+  const { abrir: _abrir, ...resto } = route.query
+  router.replace({ query: resto })
+}, { immediate: true })
 </script>
 
 <template>
-  <section class="hoje" aria-labelledby="hoje-titulo">
+  <ModalQueroVerHoje v-if="props.soModal" :aberto="aberto" @fechar="aberto = false" />
+  <section v-else class="hoje" aria-labelledby="hoje-titulo">
     <CabecalhoSecao id="hoje" titulo="O que eu quero ver hoje?" icone="✨" secao-inicio="hoje" :setas="false" />
 
     <button type="button" class="convite d-flex align-center gap-default p-default radius-md" @click="abrir">
