@@ -1,0 +1,305 @@
+/*
+ * "O que eu quero ver hoje?" — o decide-por-mim da Início.
+ *
+ * A pessoa responde três coisas (tempo, companhia, pegada) e o app escolhe. A escolha sai
+ * primeiro do que ela JÁ separou (Quero ver, listas) e só depois do TMDB: recomendar um título
+ * que ela mesma salvou é melhor palpite do que qualquer catálogo, e é de graça.
+ *
+ * ─── Por que isto não é uma chamada de IA ─────────────────────────────────────
+ * O que um modelo acrescentaria aqui é entender texto solto ("algo tipo Succession, mas mais
+ * leve") e escrever o porquê numa frase. O resto — filtrar por duração, por classificação, por
+ * gênero, e saber o que ela já viu e o que ela avalia bem — são dados que o app já tem na mão.
+ * Pagar por pedido para refazer essa conta seria caro pelo mesmo resultado.
+ *
+ * O encaixe para a IA depois é `escolherHoje`: ela recebe candidatos e devolve escolhas com
+ * motivo. Trocar quem ordena (ou quem escreve o motivo) não mexe na tela.
+ *
+ * ─── O motivo ────────────────────────────────────────────────────────────────
+ * Toda escolha vem com uma frase do PORQUÊ, e ela sai dos dados da pessoa — "está no seu Quero
+ * ver", "da sua lista Clássicos", "você avalia bem Drama". Uma indicação sem motivo é um
+ * sorteio; com motivo, é uma conversa.
+ *
+ * Testes em tests/quero-ver-hoje.test.mjs.
+ */
+
+/* ─── as perguntas ────────────────────────────────────────────────────────── */
+
+export const PERGUNTAS = [
+  {
+    id: 'tempo',
+    titulo: 'Quanto tempo você tem?',
+    opcoes: [
+      { id: 'pouco', rotulo: 'Pouco', dica: 'Até 1h40' },
+      { id: 'sessao', rotulo: 'Uma sessão', dica: 'Até 2h20' },
+      { id: 'aberto', rotulo: 'A noite toda', dica: 'Tanto faz a duração' },
+    ],
+  },
+  {
+    id: 'companhia',
+    titulo: 'Com quem?',
+    opcoes: [
+      { id: 'sozinho', rotulo: 'Sozinho' },
+      { id: 'dois', rotulo: 'A dois' },
+      { id: 'familia', rotulo: 'Em família', dica: 'Classificação livre ou 10 anos' },
+    ],
+  },
+  {
+    id: 'pegada',
+    titulo: 'Que pegada?',
+    opcoes: [
+      { id: 'leve', rotulo: 'Leve' },
+      { id: 'tenso', rotulo: 'Tenso' },
+      { id: 'emocionante', rotulo: 'De chorar' },
+      { id: 'qualquer', rotulo: 'Me surpreenda' },
+    ],
+  },
+]
+
+export const RESPOSTA_PADRAO = { tempo: 'sessao', companhia: 'sozinho', pegada: 'qualquer' }
+
+/* a resposta completa? (a tela só deixa buscar quando as três estão escolhidas) */
+export const respostaCompleta = (r) => PERGUNTAS.every(
+  (p) => p.opcoes.some((o) => o.id === r?.[p.id]),
+)
+
+/* ─── o vocabulário de gêneros (os mesmos ids de utils/inicio.js) ──────────── */
+
+const G = {
+  acao: 28, aventura: 12, animacao: 16, comedia: 35, crime: 80, documentario: 99,
+  drama: 18, familia: 10751, fantasia: 14, terror: 27, misterio: 9648, romance: 10749,
+  ficcao: 878, suspense: 53, guerra: 10752,
+}
+
+/*
+ * O que cada pegada PUXA e o que ela EMPURRA para longe.
+ *
+ * "leve" é a MESMA definição do momento "Leve" da Início (utils/inicio.js): comédia, animação,
+ * família e romance, sem terror, suspense, crime e guerra. Duas definições de "leve" no mesmo
+ * app seriam duas respostas diferentes para a mesma palavra — e aventura entrando aqui fez o
+ * motor chamar Mad Max de "clima leve" na primeira medição.
+ */
+export const PEGADAS = {
+  leve: { querem: [G.comedia, G.animacao, G.familia, G.romance], evitam: [G.terror, G.suspense, G.crime, G.guerra] },
+  tenso: { querem: [G.suspense, G.terror, G.crime, G.misterio], evitam: [G.familia, G.animacao, G.romance] },
+  emocionante: { querem: [G.drama, G.romance], evitam: [G.terror, G.acao] },
+  qualquer: { querem: [], evitam: [] },
+}
+
+/* o teto de duração de cada resposta, em minutos (null = sem teto) */
+export const TETO_DE_DURACAO = { pouco: 100, sessao: 140, aberto: null }
+
+/* ─── os parâmetros do TMDB (o `discover` faz o grosso do filtro de graça) ─── */
+
+const FAMILIA = { filme: 'G|PG', serie: 'TV-Y|TV-Y7|TV-G|TV-PG' }
+
+/*
+ * Pedir ao TMDB já filtrado é mais barato que trazer tudo e peneirar aqui: menos página para
+ * baixar e mais candidato aproveitável por chamada.
+ */
+export function parametrosDaResposta(resposta, tipo = 'filme') {
+  const t = tipo === 'serie' ? 'serie' : 'filme'
+  const params = { sort_by: 'popularity.desc', 'vote_count.gte': 80 }
+
+  const teto = TETO_DE_DURACAO[resposta?.tempo]
+  // em série, a duração do TMDB é a do EPISÓDIO: um teto de filme não faz sentido lá
+  if (teto && t === 'filme') params['with_runtime.lte'] = teto
+
+  const pegada = PEGADAS[resposta?.pegada]
+  if (pegada?.querem.length) params.with_genres = pegada.querem.join('|')
+  if (pegada?.evitam.length) params.without_genres = pegada.evitam.join(',')
+
+  if (resposta?.companhia === 'familia') {
+    params.certification_country = 'US'
+    params.certification = FAMILIA[t]
+    // terror e guerra não entram em noite de família nem com classificação boa
+    params.without_genres = [...new Set([...(params.without_genres || '').split(',').filter(Boolean), G.terror, G.guerra])].join(',')
+  }
+  return params
+}
+
+/* ─── o gosto da pessoa, do que ela já avaliou ─────────────────────────────── */
+
+const NOTA_BOA = 8
+
+/*
+ * Os gêneros que a pessoa avalia bem → Map(idDoGênero → peso de 0 a 1). Sai do que ela já
+ * pontuou com 8 ou mais; quem nunca avaliou nada simplesmente não tem essa vantagem no placar.
+ *
+ * `conhecidos` é um Map(chave → mídia) do que o app já tem em memória (listas, Quero ver,
+ * cache da sessão): não busca nada para descobrir o gênero de um título avaliado.
+ */
+export function generosFavoritos(avaliacoesPorChave, conhecidos) {
+  const contagem = new Map()
+  let total = 0
+  for (const [chave, avaliacao] of Object.entries(avaliacoesPorChave || {})) {
+    if (!(Number(avaliacao?.nota) >= NOTA_BOA)) continue
+    const midia = conhecidos?.get?.(chave) || conhecidos?.[chave]
+    for (const id of midia?.generoIds || []) {
+      contagem.set(id, (contagem.get(id) || 0) + 1)
+      total += 1
+    }
+  }
+  if (!total) return new Map()
+  const maior = Math.max(...contagem.values())
+  return new Map([...contagem].map(([id, n]) => [id, n / maior]))
+}
+
+/* ─── o placar ─────────────────────────────────────────────────────────────── */
+
+export const PESOS = {
+  queroVer: 60,      // ela mesma separou: nada supera isso
+  lista: 44,
+  generoFavorito: 26,
+  pegada: 18,
+  nota: 16,          // o máximo que a nota do TMDB vale sozinha
+  poster: 6,
+  repetirGenero: -22, // para as três escolhas não saírem todas do mesmo gênero
+}
+
+/* espalhado o bastante para desempatar, estável o bastante para testar */
+function ruido(texto, semente) {
+  let h = 5381
+  const s = `${texto}#${semente}`
+  for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0
+  return (h % 1000) / 1000 * 8 // 0 a 8 pontos
+}
+
+/*
+ * Quanto este título combina com a resposta — e POR QUÊ. O motivo é sempre o fato mais forte,
+ * não uma soma: "está no seu Quero ver" vale mais, para quem lê, do que "nota 7,8".
+ */
+export function pontuar(midia, resposta, contexto = {}, { semente = '', motivoPadrao = 'Uma aposta para hoje' } = {}) {
+  const generos = new Set(midia?.generoIds || [])
+  const motivos = []
+  let pontos = ruido(midia?.chave || '', semente)
+
+  if (contexto.queroVer?.has?.(midia.chave)) {
+    pontos += PESOS.queroVer
+    motivos.push({ peso: 4, texto: 'Está no seu Quero ver' })
+  }
+  const lista = contexto.emListas?.get?.(midia.chave)
+  if (lista) {
+    pontos += PESOS.lista
+    motivos.push({ peso: 3, texto: `Da sua lista ${lista}` })
+  }
+
+  const favoritos = contexto.generosFavoritos
+  if (favoritos?.size) {
+    let melhor = 0
+    let nomeDoMelhor = null
+    for (const id of generos) {
+      const peso = favoritos.get(id) || 0
+      if (peso > melhor) { melhor = peso; nomeDoMelhor = nomeDoGenero(id) }
+    }
+    if (melhor > 0) {
+      pontos += PESOS.generoFavorito * melhor
+      if (nomeDoMelhor) motivos.push({ peso: 2, texto: `Você avalia bem ${nomeDoMelhor}` })
+    }
+  }
+
+  const pegada = PEGADAS[resposta?.pegada]
+  if (pegada?.querem.some((id) => generos.has(id))) {
+    pontos += PESOS.pegada
+    motivos.push({ peso: 1, texto: textoDaPegada(resposta?.pegada) })
+  }
+
+  const nota = Number(midia?.nota) || 0
+  if (nota > 0) {
+    pontos += Math.max(0, (nota - 5) / 5) * PESOS.nota
+    if (nota >= 7.5) motivos.push({ peso: 1, texto: `Nota ${String(nota).replace('.', ',')} no TMDB` })
+  }
+  if (midia?.poster) pontos += PESOS.poster
+
+  motivos.sort((a, b) => b.peso - a.peso)
+  /*
+   * Sem nenhum fato da pessoa, o motivo é o de quem perguntou. Numa busca por frase quem chama
+   * manda "Besteirol · Anos 2000" — dizer "uma aposta para hoje" para quem acabou de escrever
+   * o que queria é não responder a pergunta.
+   */
+  return { pontos, motivo: motivos[0]?.texto || motivoPadrao, motivos: motivos.map((m) => m.texto) }
+}
+
+/* os mesmos nomes do CATALOGO_GENEROS; aqui como dado solto, para o util não depender da store */
+export const NOMES_DE_GENERO = {
+  [G.acao]: 'Ação', [G.aventura]: 'Aventura', [G.animacao]: 'Animação', [G.comedia]: 'Comédia',
+  [G.crime]: 'Crime', [G.documentario]: 'Documentário', [G.drama]: 'Drama', [G.familia]: 'Família',
+  [G.fantasia]: 'Fantasia', [G.terror]: 'Terror', [G.misterio]: 'Mistério', [G.romance]: 'Romance',
+  [G.ficcao]: 'Ficção científica', [G.suspense]: 'Suspense', [G.guerra]: 'Guerra',
+}
+const nomeDoGenero = (id) => NOMES_DE_GENERO[id] || null
+
+const TEXTO_DA_PEGADA = {
+  leve: 'Do clima leve que você pediu',
+  tenso: 'Tenso, como você pediu',
+  emocionante: 'Para se emocionar, como você pediu',
+}
+const textoDaPegada = (p) => TEXTO_DA_PEGADA[p] || 'Combina com o que você pediu'
+
+/* ─── quem entra na disputa ────────────────────────────────────────────────── */
+
+/* gêneros que não entram numa noite em família, por melhor que seja a classificação */
+const FORA_DA_FAMILIA = [G.terror, G.guerra, G.crime]
+
+/*
+ * Título que não pode ser oferecido hoje: já visto, escondido pela pessoa, sem pôster (cartão
+ * vazio não convida ninguém), longo demais para o tempo que ela tem, contra a pegada que ela
+ * pediu, ou já oferecido nesta mesma conversa (é o que faz o "Trocar" trocar de verdade).
+ *
+ * A pegada ELIMINA, não só desconta — e vale inclusive para o que ela mesma separou. Quem
+ * pediu "leve, em família" não quer ver terror só porque o terror está no Quero ver dela; essa
+ * era a resposta errada que a primeira medição devolveu.
+ *
+ * Duração desconhecida NÃO elimina: a maior parte dos candidatos vem do `discover`, que não
+ * manda duração — e o TMDB já aplicou o teto do lado dele.
+ */
+export function cabeHoje(midia, resposta, contexto = {}) {
+  // sem nome ou sem pôster o cartão não convida ninguém (e o TMDB às vezes manda um dos dois vazio)
+  if (!midia?.chave || !midia?.poster || !String(midia?.titulo || '').trim()) return false
+  if (contexto.vistos?.has?.(midia.chave)) return false
+  if (contexto.jaOferecidos?.has?.(midia.chave)) return false
+  if (contexto.ehOculto?.(midia)) return false
+
+  const teto = TETO_DE_DURACAO[resposta?.tempo]
+  const duracao = Number(midia?.duracao) || 0
+  if (teto && midia.tipo === 'filme' && duracao > teto) return false
+
+  const generos = new Set(midia?.generoIds || [])
+  if (PEGADAS[resposta?.pegada]?.evitam.some((id) => generos.has(id))) return false
+  if (resposta?.companhia === 'familia' && FORA_DA_FAMILIA.some((id) => generos.has(id))) return false
+  return true
+}
+
+/*
+ * As escolhas do dia, da melhor para a menos boa, sem repetir gênero à toa.
+ *
+ * É AQUI que uma camada de IA entraria: mesma entrada, mesma saída, outra ordenação — a tela
+ * não precisa saber qual das duas respondeu.
+ */
+export function escolherHoje(candidatos, resposta, contexto = {}, { max = 3, semente = '', motivoPadrao } = {}) {
+  const vistos = new Set()
+  const avaliados = []
+  for (const midia of candidatos || []) {
+    if (!cabeHoje(midia, resposta, contexto)) continue
+    if (vistos.has(midia.chave)) continue   // o mesmo título pode vir da lista E do discover
+    vistos.add(midia.chave)
+    avaliados.push({ midia, ...pontuar(midia, resposta, contexto, { semente, motivoPadrao }) })
+  }
+  avaliados.sort((a, b) => b.pontos - a.pontos)
+
+  const escolhidas = []
+  const generosUsados = new Set()
+  const sobraram = []
+  for (const item of avaliados) {
+    if (escolhidas.length >= max) break
+    const principal = item.midia.generoIds?.[0]
+    // repetir gênero não elimina, só manda para o fim da fila: três comédias é uma resposta ruim
+    if (principal && generosUsados.has(principal)) { sobraram.push(item); continue }
+    if (principal) generosUsados.add(principal)
+    escolhidas.push(item)
+  }
+  for (const item of sobraram) {
+    if (escolhidas.length >= max) break
+    escolhidas.push(item)
+  }
+  return escolhidas
+}

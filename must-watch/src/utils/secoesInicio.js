@@ -8,6 +8,7 @@
  * Testes em tests/secoes-inicio.test.mjs.
  */
 export const SECOES_INICIO = [
+  { id: 'hoje', rotulo: 'O que eu quero ver hoje?', descricao: 'Três perguntas e o app escolhe por você.' },
   { id: 'continuar', rotulo: 'Continuar assistindo', descricao: 'O que você começou a ver (com conta).' },
   { id: 'estreias', rotulo: 'Suas estreias', descricao: 'Episódios novos e estreias do que você acompanha.' },
   { id: 'sugestoes', rotulo: 'Sugestões para você', descricao: 'Os títulos sorteados do dia.', fixa: true },

@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import CarrosselEscolhas from '@/components/CarrosselEscolhas.vue'
 import BannerEscolhas from '@/components/BannerEscolhas.vue'
 import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
+import QueroVerHoje from '@/components/QueroVerHoje.vue'
 import AgoraNaPluto from '@/components/AgoraNaPluto.vue'
 import SuasEstreias from '@/components/SuasEstreias.vue'
 import PorqueVoceViu from '@/components/PorqueVoceViu.vue'
@@ -183,7 +184,9 @@ async function jaVi(m) {
     <template v-for="secao in secoes" :key="secao">
       <!-- "o que é seu" abre no topo da página por padrão, mas a ordem é da pessoa: se ela
            mandou para baixo, não há motivo para consultar antes de aparecer -->
-      <template v-if="secao === 'continuar'">
+      <!-- o decide-por-mim: nada é consultado enquanto ninguém abrir, então não vai no preguiçoso -->
+      <QueroVerHoje v-if="secao === 'hoje'" />
+      <template v-else-if="secao === 'continuar'">
         <SecaoPreguicosa v-if="conta.conectadoGoogle"><ContinuarAssistindo /></SecaoPreguicosa>
       </template>
       <SecaoPreguicosa v-else-if="secao === 'estreias'"><SuasEstreias /></SecaoPreguicosa>

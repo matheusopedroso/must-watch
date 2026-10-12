@@ -1,0 +1,284 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  PERGUNTAS,
+  PESOS,
+  RESPOSTA_PADRAO,
+  TETO_DE_DURACAO,
+  cabeHoje,
+  escolherHoje,
+  generosFavoritos,
+  parametrosDaResposta,
+  pontuar,
+  respostaCompleta,
+} from '@/utils/queroVerHoje'
+
+const COMEDIA = 35
+const DRAMA = 18
+const TERROR = 27
+const ANIMACAO = 16
+
+const midia = (chave, extra = {}) => ({
+  chave, tipo: 'filme', titulo: chave, poster: '/p.jpg', nota: 7, generoIds: [DRAMA], ...extra,
+})
+const resposta = { tempo: 'sessao', companhia: 'sozinho', pegada: 'qualquer' }
+
+test('a resposta padrão é uma resposta válida', () => {
+  assert.equal(respostaCompleta(RESPOSTA_PADRAO), true)
+})
+
+test('resposta pela metade não vale (a tela não deixa buscar)', () => {
+  assert.equal(respostaCompleta({ tempo: 'pouco' }), false)
+  assert.equal(respostaCompleta({ ...RESPOSTA_PADRAO, pegada: 'inventada' }), false)
+  assert.equal(respostaCompleta(null), false)
+})
+
+test('toda pergunta tem id, título e pelo menos duas opções', () => {
+  for (const p of PERGUNTAS) {
+    assert.ok(p.id && p.titulo, p.id)
+    assert.ok(p.opcoes.length >= 2, p.id)
+    for (const o of p.opcoes) assert.ok(o.id && o.rotulo, `${p.id}/${o.id}`)
+  }
+})
+
+/* ── o filtro vai para o TMDB: menos página baixada por candidato aproveitado ── */
+
+test('tempo curto vira teto de duração — mas só em filme', () => {
+  assert.equal(parametrosDaResposta({ tempo: 'pouco' }, 'filme')['with_runtime.lte'], TETO_DE_DURACAO.pouco)
+  assert.equal(
+    parametrosDaResposta({ tempo: 'pouco' }, 'serie')['with_runtime.lte'],
+    undefined,
+    'em série o runtime do TMDB é o do episódio: o teto do filme não se aplica',
+  )
+})
+
+test('a noite toda não limita duração', () => {
+  assert.equal(parametrosDaResposta({ tempo: 'aberto' }, 'filme')['with_runtime.lte'], undefined)
+})
+
+test('a pegada puxa uns gêneros e empurra outros', () => {
+  const p = parametrosDaResposta({ pegada: 'leve' }, 'filme')
+  assert.ok(p.with_genres.includes(String(COMEDIA)))
+  assert.ok(p.without_genres.includes(String(TERROR)))
+})
+
+test('"me surpreenda" não filtra gênero nenhum', () => {
+  const p = parametrosDaResposta({ pegada: 'qualquer' }, 'filme')
+  assert.equal(p.with_genres, undefined)
+  assert.equal(p.without_genres, undefined)
+})
+
+test('em família: classificação e, mesmo assim, sem terror', () => {
+  const p = parametrosDaResposta({ companhia: 'familia', pegada: 'qualquer' }, 'filme')
+  assert.equal(p.certification_country, 'US')
+  assert.ok(p.certification.includes('PG'))
+  assert.ok(p.without_genres.split(',').includes(String(TERROR)))
+})
+
+test('em família com pegada tensa: o terror entra uma vez só na lista de exclusão', () => {
+  const fora = parametrosDaResposta({ companhia: 'familia', pegada: 'tenso' }, 'filme').without_genres.split(',')
+  assert.equal(fora.filter((g) => g === String(TERROR)).length, 1)
+})
+
+/* ── quem entra na disputa ──────────────────────────────────────────────────── */
+
+test('já visto, escondido e sem pôster ficam de fora', () => {
+  const contexto = { vistos: new Set(['filme:2']), ehOculto: (m) => m.chave === 'filme:3' }
+  assert.equal(cabeHoje(midia('filme:1'), resposta, contexto), true)
+  assert.equal(cabeHoje(midia('filme:2'), resposta, contexto), false)
+  assert.equal(cabeHoje(midia('filme:3'), resposta, contexto), false)
+  assert.equal(cabeHoje(midia('filme:4', { poster: null }), resposta, contexto), false)
+})
+
+test('filme mais longo que o tempo disponível fica de fora', () => {
+  const curto = { ...resposta, tempo: 'pouco' }
+  assert.equal(cabeHoje(midia('filme:1', { duracao: 95 }), curto, {}), true)
+  assert.equal(cabeHoje(midia('filme:1', { duracao: 180 }), curto, {}), false)
+  assert.equal(cabeHoje(midia('filme:1', { duracao: 180 }), { ...resposta, tempo: 'aberto' }, {}), true)
+})
+
+test('o que a pegada evita NÃO entra, nem vindo do Quero ver', () => {
+  // a primeira medição devolvia terror numa noite "leve, em família": o Quero ver mandava mais
+  // que a pegada, e a resposta ficava errada
+  const leve = { ...resposta, pegada: 'leve' }
+  const contexto = { queroVer: new Set(['filme:1']) }
+  assert.equal(cabeHoje(midia('filme:1', { generoIds: [TERROR] }), leve, contexto), false)
+  assert.equal(cabeHoje(midia('filme:1', { generoIds: [COMEDIA] }), leve, contexto), true)
+})
+
+test('"leve" é a mesma definição do momento Leve da Início', () => {
+  const { with_genres: querem, without_genres: evitam } = parametrosDaResposta({ pegada: 'leve' }, 'filme')
+  assert.deepEqual(querem.split('|').map(Number).sort((a, b) => a - b), [16, 35, 10749, 10751])
+  assert.deepEqual(evitam.split(',').map(Number).sort((a, b) => a - b), [27, 53, 80, 10752])
+  assert.equal(querem.includes('12'), false, 'aventura em "leve" fez o motor chamar Mad Max de leve')
+})
+
+test('em família: terror, guerra e crime ficam de fora mesmo com classificação boa', () => {
+  const familia = { ...resposta, companhia: 'familia' }
+  for (const g of [27, 10752, 80]) {
+    assert.equal(cabeHoje(midia('filme:1', { generoIds: [g] }), familia, {}), false, String(g))
+  }
+  assert.equal(cabeHoje(midia('filme:1', { generoIds: [ANIMACAO] }), familia, {}), true)
+})
+
+test('o que já foi oferecido não volta (é o que faz o "Trocar" trocar)', () => {
+  const contexto = { jaOferecidos: new Set(['filme:1']) }
+  assert.equal(cabeHoje(midia('filme:1'), resposta, contexto), false)
+  assert.equal(cabeHoje(midia('filme:2'), resposta, contexto), true)
+  const r = escolherHoje([midia('filme:1'), midia('filme:2')], resposta, contexto, { max: 3 })
+  assert.deepEqual(r.map((i) => i.midia.chave), ['filme:2'])
+})
+
+test('título sem nome não é oferecido (o TMDB às vezes manda um vazio)', () => {
+  assert.equal(cabeHoje(midia('filme:1', { titulo: '' }), resposta, {}), false)
+  assert.equal(cabeHoje(midia('filme:1', { titulo: '   ' }), resposta, {}), false)
+})
+
+test('duração desconhecida não elimina (o discover não manda duração)', () => {
+  assert.equal(cabeHoje(midia('filme:1'), { ...resposta, tempo: 'pouco' }, {}), true)
+})
+
+test('série não é medida pelo teto de filme', () => {
+  const serie = midia('serie:1', { tipo: 'serie', duracao: 200 })
+  assert.equal(cabeHoje(serie, { ...resposta, tempo: 'pouco' }, {}), true)
+})
+
+/* ── o placar e o porquê ────────────────────────────────────────────────────── */
+
+test('o que ela mesma separou ganha de um título qualquer', () => {
+  const contexto = { queroVer: new Set(['filme:1']) }
+  const dela = pontuar(midia('filme:1', { nota: 6 }), resposta, contexto)
+  const outro = pontuar(midia('filme:2', { nota: 8.5 }), resposta, contexto)
+  assert.ok(dela.pontos > outro.pontos, `${dela.pontos} vs ${outro.pontos}`)
+  assert.equal(dela.motivo, 'Está no seu Quero ver')
+})
+
+test('o motivo é o fato mais forte, não o último encontrado', () => {
+  const contexto = {
+    queroVer: new Set(['filme:1']),
+    emListas: new Map([['filme:1', 'Clássicos']]),
+    generosFavoritos: new Map([[DRAMA, 1]]),
+  }
+  const r = pontuar(midia('filme:1', { nota: 9 }), resposta, contexto)
+  assert.equal(r.motivo, 'Está no seu Quero ver')
+  assert.ok(r.motivos.includes('Da sua lista Clássicos'))
+  assert.ok(r.motivos.includes('Você avalia bem Drama'))
+})
+
+test('sem nenhum dado da pessoa ainda sai um motivo', () => {
+  const r = pontuar(midia('filme:9', { nota: 0, poster: '/p.jpg' }), resposta, {})
+  assert.ok(r.motivo, 'nenhuma escolha pode aparecer sem porquê')
+})
+
+test('quem chama pode dar o motivo de reserva (é o que a busca por frase usa)', () => {
+  const simples = midia('filme:9', { nota: 0 })
+  const r = pontuar(simples, resposta, {}, { motivoPadrao: 'Besteirol · Anos 2000' })
+  assert.equal(r.motivo, 'Besteirol · Anos 2000')
+  // mas um fato da pessoa continua ganhando: "está no seu Quero ver" diz mais
+  const dela = pontuar(simples, resposta, { queroVer: new Set(['filme:9']) }, { motivoPadrao: 'Besteirol · Anos 2000' })
+  assert.equal(dela.motivo, 'Está no seu Quero ver')
+})
+
+test('o motivo de reserva chega até as escolhas', () => {
+  const r = escolherHoje([midia('filme:1', { nota: 0 })], resposta, {}, { motivoPadrao: 'Terror · Anos 80' })
+  assert.equal(r[0].motivo, 'Terror · Anos 80')
+})
+
+test('nota alta vira motivo; nota morna não', () => {
+  assert.ok(pontuar(midia('filme:1', { nota: 8.2 }), resposta, {}).motivos.some((m) => m.includes('8,2')))
+  assert.equal(pontuar(midia('filme:1', { nota: 6.1 }), resposta, {}).motivos.some((m) => m.includes('6,1')), false)
+})
+
+test('o gênero da pegada pontua e se explica', () => {
+  const leve = { ...resposta, pegada: 'leve' }
+  const comedia = pontuar(midia('filme:1', { generoIds: [COMEDIA] }), leve, {})
+  const drama = pontuar(midia('filme:1', { generoIds: [DRAMA] }), leve, {})
+  assert.ok(comedia.pontos > drama.pontos)
+  assert.ok(comedia.motivos.some((m) => m.toLowerCase().includes('leve')))
+})
+
+test('o mesmo título com a mesma semente dá o mesmo placar (dá para testar e para repetir)', () => {
+  const a = pontuar(midia('filme:1'), resposta, {}, { semente: 'x' })
+  const b = pontuar(midia('filme:1'), resposta, {}, { semente: 'x' })
+  const c = pontuar(midia('filme:1'), resposta, {}, { semente: 'y' })
+  assert.equal(a.pontos, b.pontos)
+  assert.notEqual(a.pontos, c.pontos, '"Trocar" precisa mudar de resultado')
+})
+
+/* ── as gêneros favoritos saem do que ela avaliou, sem buscar nada ─────────── */
+
+test('gêneros favoritos: só conta o que ela avaliou bem', () => {
+  const conhecidos = new Map([
+    ['filme:1', { generoIds: [DRAMA] }],
+    ['filme:2', { generoIds: [DRAMA] }],
+    ['filme:3', { generoIds: [TERROR] }],
+  ])
+  const favoritos = generosFavoritos({
+    'filme:1': { nota: 9 },
+    'filme:2': { nota: 8 },
+    'filme:3': { nota: 3 },   // avaliou mal: não vira gosto
+  }, conhecidos)
+  assert.equal(favoritos.get(DRAMA), 1)
+  assert.equal(favoritos.get(TERROR), undefined)
+})
+
+test('gêneros favoritos: título avaliado que o app não conhece não quebra nada', () => {
+  assert.equal(generosFavoritos({ 'filme:7': { nota: 10 } }, new Map()).size, 0)
+  assert.equal(generosFavoritos(null, new Map()).size, 0)
+})
+
+/* ── a escolha ──────────────────────────────────────────────────────────────── */
+
+test('devolve no máximo o que foi pedido, do melhor para o pior', () => {
+  const candidatos = [
+    midia('filme:1', { nota: 5 }),
+    midia('filme:2', { nota: 9, generoIds: [COMEDIA] }),
+    midia('filme:3', { nota: 7, generoIds: [TERROR] }),
+    midia('filme:4', { nota: 6, generoIds: [ANIMACAO] }),
+  ]
+  const r = escolherHoje(candidatos, resposta, {}, { max: 2 })
+  assert.equal(r.length, 2)
+  assert.ok(r[0].pontos >= r[1].pontos)
+  for (const item of r) assert.ok(item.motivo, 'toda escolha vem com o porquê')
+})
+
+test('o mesmo título vindo da lista E do discover aparece uma vez só', () => {
+  const r = escolherHoje([midia('filme:1'), midia('filme:1')], resposta, {}, { max: 3 })
+  assert.equal(r.length, 1)
+})
+
+test('não devolve três do mesmo gênero quando há variedade disponível', () => {
+  const candidatos = [
+    midia('a', { generoIds: [COMEDIA], nota: 9 }),
+    midia('b', { generoIds: [COMEDIA], nota: 8.9 }),
+    midia('c', { generoIds: [COMEDIA], nota: 8.8 }),
+    midia('d', { generoIds: [DRAMA], nota: 7 }),
+    midia('e', { generoIds: [TERROR], nota: 6.5 }),
+  ]
+  const generos = escolherHoje(candidatos, resposta, {}, { max: 3 }).map((i) => i.midia.generoIds[0])
+  assert.equal(new Set(generos).size, 3, generos.join(','))
+})
+
+test('sem variedade, repete gênero em vez de devolver menos', () => {
+  const candidatos = [
+    midia('a', { generoIds: [COMEDIA] }),
+    midia('b', { generoIds: [COMEDIA] }),
+    midia('c', { generoIds: [COMEDIA] }),
+  ]
+  assert.equal(escolherHoje(candidatos, resposta, {}, { max: 3 }).length, 3)
+})
+
+test('sem candidato nenhum devolve lista vazia, não quebra', () => {
+  assert.deepEqual(escolherHoje([], resposta, {}), [])
+  assert.deepEqual(escolherHoje(null, resposta, {}), [])
+})
+
+test('tudo já visto devolve vazio (a tela avisa em vez de inventar)', () => {
+  const vistos = new Set(['filme:1', 'filme:2'])
+  assert.deepEqual(escolherHoje([midia('filme:1'), midia('filme:2')], resposta, { vistos }), [])
+})
+
+test('o peso do Quero ver é o maior de todos (é a regra do motor)', () => {
+  const outros = [PESOS.lista, PESOS.generoFavorito, PESOS.pegada, PESOS.nota, PESOS.poster]
+  for (const p of outros) assert.ok(PESOS.queroVer > p)
+})

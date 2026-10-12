@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { secoesOrdenadas, secoesVisiveis, moverSecao, alternarSecao, ehPadrao } from '@/utils/secoesInicio'
 
-const PADRAO = ['continuar', 'estreias', 'sugestoes', 'porque', 'dublagem', 'pluto', 'gratis']
+const PADRAO = ['hoje', 'continuar', 'estreias', 'sugestoes', 'porque', 'dublagem', 'pluto', 'gratis']
 
 test('sem nada salvo: a ordem padrão, tudo ligado', () => {
   assert.deepEqual(secoesVisiveis(), PADRAO)
@@ -10,9 +10,10 @@ test('sem nada salvo: a ordem padrão, tudo ligado', () => {
 })
 
 test('ordem salva vale; id desconhecido some; seção nova entra na posição padrão', () => {
-  // salvo antes de existir "dublagem" e "gratis", com "pluto" no começo
+  // salvo antes de existir "hoje", "dublagem" e "gratis", com "pluto" no começo
   const home = { ordem: ['pluto', 'continuar', 'estreias', 'sugestoes', 'velha', 'porque'], ocultas: [] }
-  assert.deepEqual(secoesVisiveis(home), ['pluto', 'continuar', 'estreias', 'sugestoes', 'porque', 'dublagem', 'gratis'])
+  // "hoje" é a primeira do padrão: não tem ninguém antes dela para se encaixar depois, então abre a lista
+  assert.deepEqual(secoesVisiveis(home), ['hoje', 'pluto', 'continuar', 'estreias', 'sugestoes', 'porque', 'dublagem', 'gratis'])
 })
 
 test('desligar esconde; a fixa (sugestões) não desliga', () => {
@@ -25,10 +26,10 @@ test('desligar esconde; a fixa (sugestões) não desliga', () => {
 
 test('mover sobe/desce, não passa das pontas e volta ao padrão sem guardar ordem', () => {
   const desceu = moverSecao({ ordem: [], ocultas: [] }, 'continuar', 1)
-  assert.deepEqual(desceu.ordem.slice(0, 2), ['estreias', 'continuar'])
+  assert.deepEqual(desceu.ordem.slice(0, 3), ['hoje', 'estreias', 'continuar'])
   assert.deepEqual(moverSecao(desceu, 'continuar', -1).ordem, [])
   const topo = { ordem: [], ocultas: [] }
-  assert.equal(moverSecao(topo, 'continuar', -1), topo)
+  assert.equal(moverSecao(topo, 'hoje', -1), topo, 'a primeira não sobe mais')
 })
 
 /* ── listas como seção da Início ──────────────────────────────────────── */
