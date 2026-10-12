@@ -35,13 +35,34 @@ export const ICONES = {
   microfone: '<rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" />',
   pessoa: '<circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" />',
   perfil: '<circle cx="12" cy="8" r="4" /><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" />',
+  /* os da folha de ações (ModalAcoes), que tinha um dicionário só dela */
+  excluir: '<path d="M4 7h16" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" />',
+  sincronizar: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15 6.7L3 16" /><path d="M3 21v-5h5" />',
+  editar: '<path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" />',
+  importar: '<path d="M12 4v11" /><path d="M7 10l5 5 5-5" /><path d="M5 20h14" />',
+  estudio: '<path d="M4 20h16" /><path d="M6 20V10l6-5 6 5v10" /><path d="M10 20v-5h4v5" />',
+  externo: '<path d="M14 4h6v6" /><path d="M20 4 11 13" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />',
+  texto: '<path d="M5 6h14" /><path d="M5 10h14" /><path d="M5 14h9" /><path d="m15 18 2-4 2 4" /><path d="M15.6 17h2.8" />',
+  visto: '<path d="m5 12.5 4.5 4.5L19 7.5" />',
+  pausar: '<path d="M9 5v14" /><path d="M15 5v14" />',
+  retomar: '<path d="M8 5v14l11-7Z" />',
+  sino: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z" /><path d="M10 20a2 2 0 0 0 4 0" />',
+  assistir: '<path d="M8 5v14l11-7Z" />',
+  desativar: '<path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Z" /><path d="m5.6 5.6 12.8 12.8" />',
+  ocultar: '<path d="M3 3l18 18" /><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4" /><path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />',
+  wiki: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z" /><path d="M4 19a2 2 0 0 1 2-2h13" /><path d="M9 7h6" /><path d="M9 11h4" />',
+  'nao-dublador': '<path d="M10 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" /><path d="M3 21a7 7 0 0 1 11-5.7" /><path d="m16 16 5 5" /><path d="m21 16-5 5" />',
 }
+/* o mesmo desenho com outro nome: a folha de ações chama o "fechar" de "remover" */
+ICONES.remover = ICONES.fechar
 
 /*
  * O desenho em elementos ({ tag, attrs }), para o IconeApp montar sem v-html. Lido uma vez
  * por ícone e guardado: a mesma seta em 14 cartões não é lida 14 vezes.
  */
 const lidos = new Map()
+export const temIcone = (nome) => Boolean(nome && ICONES[nome])
+
 export function elementosDoIcone(nome) {
   if (lidos.has(nome)) return lidos.get(nome)
   const desenho = ICONES[nome] || ''

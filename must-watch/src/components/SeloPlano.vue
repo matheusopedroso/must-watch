@@ -48,7 +48,7 @@ const explicacao = computed(() => {
 .selo-plano {
   display: inline-grid;
   place-items: center;
-  padding: 2px 8px;
+  padding: 4px 8px;
   border: 1px solid rgba(var(--gold-rgb), 0.5);
   background: rgba(var(--gold-rgb), 0.12);
   color: var(--gold);

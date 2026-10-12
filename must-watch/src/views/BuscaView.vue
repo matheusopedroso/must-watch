@@ -417,7 +417,7 @@ onBeforeUnmount(() => {
           @click="router.push({ name: 'ator', params: { id: d.id }, query: { aba: 'dublados' } })"
         >
           <span class="entidade-foto">
-            <img v-if="pessoasStore.fotoFinal(d.id, d.foto)" :src="imagem(pessoasStore.fotoFinal(d.id, d.foto), 'p')" alt="" />
+            <img loading="lazy" v-if="pessoasStore.fotoFinal(d.id, d.foto)" :src="imagem(pessoasStore.fotoFinal(d.id, d.foto), 'p')" alt="" />
             <span v-else>🎙️</span>
           </span>
           <span class="entidade-texto">
@@ -439,7 +439,7 @@ onBeforeUnmount(() => {
           @click="selecionarAtor(ator)"
         >
           <span class="entidade-foto">
-            <img v-if="ator.foto" :src="imagem(ator.foto, 'p')" alt="" />
+            <img loading="lazy" v-if="ator.foto" :src="imagem(ator.foto, 'p')" alt="" />
             <span v-else>🎭</span>
           </span>
           <span class="entidade-texto">
@@ -461,7 +461,7 @@ onBeforeUnmount(() => {
           @click="selecionarDiretor(diretor)"
         >
           <span class="entidade-foto">
-            <img v-if="diretor.foto" :src="imagem(diretor.foto, 'p')" alt="" />
+            <img loading="lazy" v-if="diretor.foto" :src="imagem(diretor.foto, 'p')" alt="" />
             <span v-else>🎬</span>
           </span>
           <span class="entidade-texto">

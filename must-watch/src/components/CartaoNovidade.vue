@@ -65,7 +65,7 @@ const selo = computed(() => {
 <template>
   <button ref="cartao" v-pre-carregar="midia" class="cartao pressionavel" type="button" @click="abrir">
     <span class="poster">
-      <img v-surgir v-if="visivel && midia.poster" :src="imagem(midia.poster, 'c')" :alt="`Pôster de ${midia.titulo}`" />
+      <img loading="lazy" v-surgir v-if="visivel && midia.poster" :src="imagem(midia.poster, 'c')" :alt="`Pôster de ${midia.titulo}`" />
       <span class="selo" :class="{ estreia: midia.novidade === 'Estreia', vod: midia.novidade === 'VOD' }">{{ selo }}</span>
     </span>
     <span class="titulo" :title="midia.titulo">{{ midia.titulo }}</span>

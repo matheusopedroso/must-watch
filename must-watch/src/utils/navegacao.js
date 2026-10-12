@@ -11,3 +11,16 @@ export function voltarPara(router, destino) {
   if (anterior && caminho(anterior) === caminho(alvo.fullPath)) router.back()
   else router.push(alvo)
 }
+
+/*
+ * "Voltar" simples: volta se houve uma tela anterior DENTRO do app; senão, vai para `reserva`.
+ *
+ * Antes era `window.history.length > 1`, que conta também o que veio antes do app na aba: quem
+ * abria um link compartilhado (WhatsApp, Google) e tocava em voltar SAÍA do app. O vue-router
+ * registra a tela anterior do app em `history.state.back` — é ela que diz se há para onde voltar.
+ * (`estado` existe para o teste; na tela, é o do navegador.)
+ */
+export function voltarOu(router, reserva = '/', estado = window.history.state) {
+  if (estado?.back) router.back()
+  else router.push(reserva)
+}

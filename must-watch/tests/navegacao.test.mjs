@@ -1,7 +1,7 @@
 /* Voltar hierárquico (episódio → temporada → série) */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { voltarPara } from '@/utils/navegacao'
+import { voltarOu, voltarPara } from '@/utils/navegacao'
 
 // roteador falso: resolve devolve o caminho; back/push registram a chamada
 function roteador(caminho) {
@@ -41,4 +41,23 @@ test('outra temporada da mesma série não conta como a tela mãe', () => {
   const r = roteador('/serie/1399/temporada/2')
   voltarPara(r, {})
   assert.deepEqual(r.chamadas, [['push', '/serie/1399/temporada/2']])
+})
+
+/* Voltar simples: só volta se a tela anterior é do app */
+function simples() {
+  const chamadas = []
+  return { chamadas, back: () => chamadas.push('back'), push: (r) => chamadas.push(`push:${r}`) }
+}
+
+test('veio de outra tela do app: volta', () => {
+  const r = simples()
+  voltarOu(r, '/', { back: '/busca' })
+  assert.deepEqual(r.chamadas, ['back'])
+})
+
+test('chegou por link de fora (sem tela anterior do app): vai para a reserva, não sai do app', () => {
+  const r = simples()
+  voltarOu(r, '/busca', { back: null })
+  voltarOu(r, '/', null)
+  assert.deepEqual(r.chamadas, ['push:/busca', 'push:/'])
 })

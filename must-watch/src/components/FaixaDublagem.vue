@@ -44,7 +44,7 @@ const verTodos = () => router.push({ name: 'ator', params: { id: dublador.value.
     @abrir="ui.abrirDetalhes"
   >
     <template #icone>
-      <img class="voz-foto radius-full" :src="imagem(dublador.foto, 'p')" alt="" />
+      <img loading="lazy" class="voz-foto radius-full" :src="imagem(dublador.foto, 'p')" alt="" />
     </template>
     <template #acao>
       <button class="voz-todos" type="button" @click="verTodos">Ver os {{ dublador.total }}</button>

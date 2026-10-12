@@ -1,12 +1,14 @@
 <script setup>
 import ModalBase from '@/components/ModalBase.vue'
+import IconeApp from '@/components/IconeApp.vue'
+import { temIcone } from '@/utils/icones'
 
 /*
  * Folha de ações do botão "⋮" (Continuar assistindo, lista de dubladores...).
  *   <ModalAcoes :aberto="Boolean(item)" :titulo="item?.nome" :opcoes="opcoes" @escolher="..." @fechar="item = null" />
  * Opção: { id, rotulo, descricao?, icone?, perigo?, desativado?, href?, ativa? }
  *   ativa: o que a opção liga está ligado agora (série pausada, acompanhando…) — fica em destaque
- *   icone: nome do ícone abaixo (ou um caractere, ex.: "✓")
+ *   icone: nome de um ícone de utils/icones.js (ou um caractere, ex.: "✓")
  *   href: vira link externo (abre em nova aba)
  * Escolher uma opção emite "escolher" com o id e fecha o modal.
  */
@@ -19,26 +21,7 @@ defineProps({
 })
 const emit = defineEmits(['escolher', 'fechar'])
 
-const ICONES = {
-  excluir: ['M4 7h16', 'M10 11v6', 'M14 11v6', 'M6 7l1 13h10l1-13', 'M9 7V4h6v3'],
-  sincronizar: ['M3 12a9 9 0 0 1 15-6.7L21 8', 'M21 3v5h-5', 'M21 12a9 9 0 0 1-15 6.7L3 16', 'M3 21v-5h5'],
-  editar: ['M4 20h4L19 9l-4-4L4 16v4Z', 'm13.5 6.5 4 4'],
-  importar: ['M12 4v11', 'M7 10l5 5 5-5', 'M5 20h14'],
-  estudio: ['M4 20h16', 'M6 20V10l6-5 6 5v10', 'M10 20v-5h4v5'],
-  externo: ['M14 4h6v6', 'M20 4 11 13', 'M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'],
-  texto: ['M5 6h14', 'M5 10h14', 'M5 14h9', 'm15 18 2-4 2 4', 'M15.6 17h2.8'],
-  visto: ['m5 12.5 4.5 4.5L19 7.5'],
-  pausar: ['M9 5v14', 'M15 5v14'],
-  retomar: ['M8 5v14l11-7Z'],
-  sino: ['M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z', 'M10 20a2 2 0 0 0 4 0'],
-  assistir: ['M8 5v14l11-7Z'],
-  remover: ['M6 6l12 12', 'M18 6 6 18'],
-  desativar: ['M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Z', 'm5.6 5.6 12.8 12.8'],
-  imagem: ['M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z', 'm3 16 5-5 4 4 3-3 6 6', 'M8.5 7.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z'],
-  ocultar: ['M3 3l18 18', 'M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4', 'M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3', 'M9.9 9.9a3 3 0 0 0 4.2 4.2'],
-  wiki: ['M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z', 'M4 19a2 2 0 0 1 2-2h13', 'M9 7h6', 'M9 11h4'],
-  'nao-dublador': ['M10 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z', 'M3 21a7 7 0 0 1 11-5.7', 'm16 16 5 5', 'm21 16-5 5'],
-}
+
 
 function escolher(opcao) {
   if (opcao.desativado) return
@@ -67,7 +50,7 @@ function escolher(opcao) {
         @click="escolher(o)"
       >
         <span class="acao-icone" aria-hidden="true">
-          <svg v-if="ICONES[o.icone]" viewBox="0 0 24 24"><path v-for="d in ICONES[o.icone]" :key="d" :d="d" /></svg>
+          <IconeApp v-if="temIcone(o.icone)" :nome="o.icone" />
           <template v-else>{{ o.icone }}</template>
         </span>
         <span class="acao-textos">{{ o.rotulo }}<small v-if="o.descricao">{{ o.descricao }}</small></span>

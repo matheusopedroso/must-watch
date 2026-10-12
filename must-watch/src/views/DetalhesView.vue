@@ -1,4 +1,5 @@
 <script setup>
+import { voltarOu } from '@/utils/navegacao'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref } from 'vue'
@@ -118,10 +119,8 @@ function abrirEpisodiosPessoa(pessoa) {
   pessoaEpisodios.value = pessoa
 }
 
-function voltar() {
-  if (window.history.length > 1) router.back()
-  else router.push('/')
-}
+// volta se veio de outra tela do app; chegou por link de fora, vai para '/' (utils/navegacao.js)
+const voltar = () => voltarOu(router, '/')
 
 /*
  * Acompanhar (sininho, BotaoAcompanhar): sempre à vista — no canto do pôster (computador) e na linha

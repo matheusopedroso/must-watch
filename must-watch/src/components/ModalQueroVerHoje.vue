@@ -273,7 +273,7 @@ function abrir(midia) {
 .escolha:hover, .escolha:focus-visible { background: rgba(244, 237, 224, 0.07); border-color: rgba(var(--gold-rgb), 0.4); transform: translateY(-1px); outline: none; }
 .escolha-capa { position: relative; flex: 0 0 48px; width: 48px; height: 72px; overflow: hidden; background: var(--ink-2); }
 .escolha-capa img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.escolha-selo { position: absolute; top: 0; left: 0; padding: 2px 8px; border-radius: 0 0 8px 0; background: var(--gold); color: #140f08; font-size: 9px; font-weight: 900; }
+.escolha-selo { position: absolute; top: 0; left: 0; padding: 4px 8px; border-radius: 0 0 8px 0; background: var(--gold); color: #140f08; font-size: 9px; font-weight: 900; }
 .escolha-corpo { flex: 1 1 auto; display: grid; gap: 4px; min-width: 0; text-align: left; }
 .escolha-titulo { color: var(--cream); font-family: var(--display); font-size: 15px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .escolha-meta { color: var(--muted); font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }

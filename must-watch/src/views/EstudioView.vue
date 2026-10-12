@@ -1,4 +1,5 @@
 <script setup>
+import { voltarOu } from '@/utils/navegacao'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
@@ -300,10 +301,8 @@ function abrirDubladorDaObra(dublador) {
 }
 
 /* ---------------- Navegação ---------------- */
-function voltar() {
-  if (window.history.length > 1) router.back()
-  else router.push('/busca')
-}
+// volta se veio de outra tela do app; chegou por link de fora, vai para '/busca' (utils/navegacao.js)
+const voltar = () => voltarOu(router, '/busca')
 
 // a folha nativa do celular ou, sem ela, copiar o link (utils/compartilharLink.js)
 const compartilharNativo = useCompartilhar()

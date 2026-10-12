@@ -62,7 +62,7 @@ onMounted(() => {
     </template>
 
     <div v-if="marcados.length" class="streamings-logos d-flex flex-wrap gap-sx">
-      <img v-for="p in marcados" :key="p.id" :src="imagem(p.logo, 'p')" :alt="p.nome" :title="p.nome" class="radius-sx" />
+      <img loading="lazy" v-for="p in marcados" :key="p.id" :src="imagem(p.logo, 'p')" :alt="p.nome" :title="p.nome" class="radius-sx" />
     </div>
     <!-- o filtro é preferência: chave liga/desliga (o mesmo chip da Início e do Descobrir) -->
     <div v-if="ids.length" class="aj-info">

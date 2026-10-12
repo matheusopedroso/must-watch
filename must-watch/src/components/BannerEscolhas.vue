@@ -269,7 +269,7 @@ defineExpose({
         :inert="i !== posicao"
       >
         <div class="arte" :class="{ 'sem-cena': semCena(m) }" aria-hidden="true">
-          <img v-if="semCena(m)" class="arte-desfoque" :src="imagem(m.poster, 'c')" alt="" />
+          <img v-if="semCena(m)" class="arte-desfoque" :src="imagem(m.poster, 'c')" alt="" :loading="i === 0 ? 'eager' : 'lazy'" />
           <img
             v-if="arteDe(m)"
             class="arte-img"

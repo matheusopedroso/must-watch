@@ -26,7 +26,7 @@ watch(() => props.titulo, (t) => {
   <ModalBase :aberto="Boolean(titulo)" :camada="250" rotulo="Atores dublados" @fechar="emit('fechar')">
     <template v-if="titulo">
       <div class="voz-modal-topo">
-        <img v-if="titulo.poster" class="titulo-modal-poster" :src="imagem(titulo.poster, 'm')" :alt="`Pôster de ${titulo.titulo}`" />
+        <img loading="lazy" v-if="titulo.poster" class="titulo-modal-poster" :src="imagem(titulo.poster, 'm')" :alt="`Pôster de ${titulo.titulo}`" />
         <div v-else class="titulo-modal-poster card-titulo-sem-poster" aria-hidden="true"></div>
         <div>
           <h2 class="voz-modal-nome">{{ titulo.titulo }}</h2>

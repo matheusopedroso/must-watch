@@ -33,7 +33,7 @@ watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
 <template>
   <ModalBase :aberto="aberto" :camada="255" rotulo="Dubladores" @fechar="emit('fechar')">
     <div v-if="obra" class="topo">
-      <img v-if="obra.poster" class="poster" :src="imagem(obra.poster, 'm')" :alt="`Pôster de ${obra.titulo}`" />
+      <img loading="lazy" v-if="obra.poster" class="poster" :src="imagem(obra.poster, 'm')" :alt="`Pôster de ${obra.titulo}`" />
       <div v-else class="poster sem-poster">sem pôster</div>
       <div>
         <h2 class="titulo">{{ obra.titulo }}</h2>

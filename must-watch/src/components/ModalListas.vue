@@ -100,7 +100,7 @@ function criar() {
 
     <template v-if="midia">
       <div class="midia">
-        <img v-if="midia.poster" :src="imagem(midia.poster, 'p')" alt="" />
+        <img loading="lazy" v-if="midia.poster" :src="imagem(midia.poster, 'p')" alt="" />
         <span>{{ midia.titulo }}</span>
       </div>
       <div class="opcoes">
@@ -113,7 +113,7 @@ function criar() {
         >
           <span class="icone" :class="{ fixa: o.fixa }">
             <template v-if="o.fixa">❤</template>
-            <img v-else-if="o.capa" :src="imagem(o.capa, 'p')" alt="" />
+            <img loading="lazy" v-else-if="o.capa" :src="imagem(o.capa, 'p')" alt="" />
             <IconeApp nome="lista" v-else />
           </span>
           <span class="nome">

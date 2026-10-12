@@ -467,7 +467,7 @@ function compartilhar() {
   margin-bottom: 16px;
 }
 .episodios-cabecalho h2 {
-  margin: -2px 0 0;
+  margin: 0;
   color: var(--cream);
   font-family: var(--display);
   font-size: 1.65rem;

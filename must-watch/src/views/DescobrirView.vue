@@ -256,7 +256,7 @@ function tentarDeNovo(chave) {
 
         <div v-for="linha in dia.linhas" :key="linha.chave" class="linha">
           <h3 class="servico">
-            <img v-if="linha.logo" :src="imagem(linha.logo, 'p')" alt="" class="servico-logo" />
+            <img loading="lazy" v-if="linha.logo" :src="imagem(linha.logo, 'p')" alt="" class="servico-logo" />
             <span v-else class="servico-logo servico-loja" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
             </span>

@@ -66,7 +66,7 @@ const rotulo = computed(() => {
     @click="clicar"
   >
     <span v-if="ligado && visiveis.length" class="pilha">
-      <img
+      <img loading="lazy"
         v-for="(p, i) in visiveis"
         :key="p.id"
         :src="imagem(p.logo, 'p')"

@@ -298,12 +298,12 @@ function abrir(d) {
 .recorte svg { width: 40px; height: 40px; fill: none; stroke: var(--muted); stroke-width: 1.6; }
 /* vários dubladores: rostos menores e encavalados; o que está sob o mouse sobe */
 .rostos.varios .foto { width: 68px; height: 68px; border-color: var(--ink); }
-.rostos.varios .foto + .foto { margin-left: -22px; }
+.rostos.varios .foto + .foto { margin-left: -24px; }
 .rostos.varios .foto:hover, .rostos.varios .foto:focus-visible { z-index: 5 !important; transform: translateY(-3px); }
 .foto:hover, .foto:focus-visible { border-color: var(--gold) !important; outline: none; }
 /* mais de 2 vozes: os 2 primeiros rostos + um selo "+N" (cabe no cartão) */
 .mais {
-  display: grid; place-items: center; width: 30px; height: 30px; margin-left: -12px; align-self: flex-end;
+  display: grid; place-items: center; width: 30px; height: 30px; margin-left: -8px; align-self: flex-end;
   border-radius: 50%; border: 2px solid var(--ink); background: var(--ink-2); color: var(--cream);
   font-size: 11px; font-weight: 800; position: relative; z-index: 4;
 }
@@ -323,7 +323,7 @@ function abrir(d) {
   .rostos { height: 84px; }
   .foto { width: 78px; height: 78px; }
   .rostos.varios .foto { width: 58px; height: 58px; }
-  .rostos.varios .foto + .foto { margin-left: -18px; }
+  .rostos.varios .foto + .foto { margin-left: -16px; }
 }
 .ficha-dublagem {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 24px; margin: 0;

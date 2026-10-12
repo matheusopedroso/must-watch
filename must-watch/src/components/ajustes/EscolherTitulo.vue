@@ -88,7 +88,7 @@ const tirar = () => emit('update:modelValue', null)
 
     <!-- já escolhido: o cartão com pôster, e a opção de trocar -->
     <div v-if="escolhido && !procurando" class="escolhido d-flex align-center gap-default p-sx radius-sx">
-      <img v-if="escolhido.poster" class="capa radius-sx" :src="imagem(escolhido.poster, 'm')" :alt="`Pôster de ${escolhido.titulo}`" />
+      <img loading="lazy" v-if="escolhido.poster" class="capa radius-sx" :src="imagem(escolhido.poster, 'm')" :alt="`Pôster de ${escolhido.titulo}`" />
       <span v-else class="capa capa-vazia radius-sx" aria-hidden="true" />
       <span class="dados">
         <strong>{{ escolhido.titulo }}</strong>
