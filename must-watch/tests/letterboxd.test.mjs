@@ -2,20 +2,22 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  completarExistente, csvQueInteressa, dataDoLetterboxd, escolherFilme, filmesDoLetterboxd, filmesDosCsvs,
-  itemImportado, normalizarTitulo, notaParaEstrelas, tipoDoCsv,
+  MAX_QUERO_VER, completarExistente, csvQueInteressa, dataDoLetterboxd, entradaQueroVer, escolherFilme,
+  filmesDoLetterboxd, filmesDosCsvs, itemImportado, normalizarTitulo, notaParaEstrelas, separarCsvs, tipoDoCsv,
+  watchlistDoLetterboxd,
 } from '@/utils/letterboxd'
 
 const dia = (t) => dataDoLetterboxd(t)
 
-test('csvQueInteressa: os três CSVs, fora das pastas de apagados/curtidos', () => {
+test('csvQueInteressa: os quatro CSVs, fora das pastas de apagados/curtidos', () => {
   assert.ok(csvQueInteressa('watched.csv'))
   assert.ok(csvQueInteressa('Diary.csv'))
   assert.ok(csvQueInteressa('letterboxd-fulano-2026/ratings.csv'))
   assert.ok(!csvQueInteressa('deleted/watched.csv'))
   assert.ok(!csvQueInteressa('likes/films.csv'))
   assert.ok(!csvQueInteressa('orphaned/diary.csv'))
-  assert.ok(!csvQueInteressa('watchlist.csv'))
+  assert.ok(csvQueInteressa('watchlist.csv'))
+  assert.ok(!csvQueInteressa('profile.csv'))
 })
 
 test('data e nota', () => {
@@ -109,4 +111,38 @@ test('completarExistente: só o que falta; a nota do app fica', () => {
     { chave: 'a', notaUsuario: 2, quando: null, ultimaAssistidaEm: 1000, atualizadoEm: 9 })
   assert.equal(completarExistente({ chave: 'a', notaUsuario: 2, quando: 77 }, filme, 9), null) // visto pelo app: tem data
   assert.equal(completarExistente({ chave: 'a', notaUsuario: null }, { nota: null, quando: null }, 9), null)
+})
+
+test('separarCsvs: watchlist só pelo nome do arquivo (o cabeçalho é igual ao do watched)', () => {
+  const cab = 'Date,Name,Year,Letterboxd URI\n'
+  const partes = separarCsvs(new Map([
+    ['watchlist.csv', cab + '2024-01-01,Dune,2021,u'],
+    ['minha-lista.csv', cab + '2024-01-01,Heat,1995,u'],
+  ]))
+  assert.deepEqual(partes.watchlist.map((l) => l.Name), ['Dune'])
+  assert.deepEqual(partes.watched.map((l) => l.Name), ['Heat'])
+})
+
+test('watchlistDoLetterboxd: sem os já vistos e repetidos, do mais novo para o mais velho', () => {
+  const vistos = [{ nome: 'Heat', ano: 1995 }]
+  const lista = watchlistDoLetterboxd([
+    { Date: '2020-01-01', Name: 'Velho', Year: '1950' },
+    { Date: '2024-06-01', Name: 'Dune: Part Two', Year: '2024' },
+    { Date: '2022-01-01', Name: 'Heat', Year: '1995' },          // já visto: fora
+    { Date: '2023-01-01', Name: 'dune: part two', Year: '2024' }, // repetido: fica o primeiro
+    { Date: '', Name: 'Sem data', Year: '' },
+    { Date: '2023-01-01', Name: '', Year: '2000' },
+  ], vistos)
+  assert.deepEqual(lista.map((f) => f.nome), ['Dune: Part Two', 'Velho', 'Sem data'])
+  assert.equal(lista[0].adicionado, dataDoLetterboxd('2024-06-01'))
+  assert.equal(lista[2].ano, null)
+  assert.deepEqual(watchlistDoLetterboxd(), [])
+})
+
+test('entradaQueroVer: entrada da lista com a data da watchlist', () => {
+  const midia = { chave: 'filme:1', tipo: 'filme', id: 1, titulo: 'Duna', ano: '2021', generos: [] }
+  assert.equal(entradaQueroVer({ adicionado: 123 }, midia, 999).adicionado, 123)
+  assert.equal(entradaQueroVer({ adicionado: null }, midia, 999).adicionado, 999)
+  assert.equal(entradaQueroVer({}, midia).chave, 'filme:1')
+  assert.ok(MAX_QUERO_VER >= 1000)
 })

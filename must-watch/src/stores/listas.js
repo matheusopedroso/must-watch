@@ -146,6 +146,25 @@ export const useListasStore = defineStore('listas', () => {
     enfileirarPersistencia()
   }
 
+  /*
+   * Vários de uma vez (importação), já no formato da lista (entradaDe): entram DEPOIS dos que
+   * você pôs no app, na ordem recebida; quem já está fica onde está. Uma gravação só.
+   * Devolve quantos entraram.
+   */
+  function adicionarVariosAoQueroVer(entradas) {
+    const novas = []
+    const vistas = new Set(chavesQueroVer.value)
+    for (const e of entradas || []) {
+      if (!e?.chave || vistas.has(e.chave)) continue
+      vistas.add(e.chave)
+      novas.push(e)
+    }
+    if (!novas.length) return 0
+    queroVer.value = [...queroVer.value, ...novas]
+    enfileirarPersistencia()
+    return novas.length
+  }
+
   /* ── listas personalizadas ── */
   const listaPorId = (id) => listas.value.find((l) => l.id === id) ?? null
 
@@ -273,6 +292,7 @@ export const useListasStore = defineStore('listas', () => {
     estaEmQueroVer,
     alternarQueroVer,
     removerDeQueroVer,
+    adicionarVariosAoQueroVer,
     listaPorId,
     nomeExiste,
     criarLista,

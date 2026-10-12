@@ -1,10 +1,11 @@
 /*
  * Importar do Letterboxd, na parte que é só REGRA. O Letterboxd exporta um ZIP com CSVs
- * (letterboxd.com → Settings → Data → Export your data); três interessam aqui:
- *   watched.csv   Date, Name, Year, Letterboxd URI              (todo filme marcado como visto)
- *   ratings.csv   Date, Name, Year, Letterboxd URI, Rating      (nota atual, 0.5 a 5)
- *   diary.csv     Date, Name, Year, Letterboxd URI, Rating, Rewatch, Tags, Watched Date
- * No diary a URI é da ENTRADA do diário, não do filme: por isso os três se juntam por nome + ano.
+ * (letterboxd.com → Settings → Data → Export your data); quatro interessam aqui:
+ *   watched.csv    Date, Name, Year, Letterboxd URI              (todo filme marcado como visto)
+ *   ratings.csv    Date, Name, Year, Letterboxd URI, Rating      (nota atual, 0.5 a 5)
+ *   diary.csv      Date, Name, Year, Letterboxd URI, Rating, Rewatch, Tags, Watched Date
+ *   watchlist.csv  Date, Name, Year, Letterboxd URI              (→ Quero ver; Date = quando entrou)
+ * No diary a URI é da ENTRADA do diário, não do filme: por isso os vistos se juntam por nome + ano.
  * Quem lê o arquivo e procura no TMDB é composables/useImportarLetterboxd.js.
  * Testes em tests/letterboxd.test.mjs.
  */
@@ -15,7 +16,7 @@ export const ORIGEM_LETTERBOXD = 'letterboxd'
 
 /* ─── os arquivos ──────────────────────────────────────────────────────────── */
 
-const CSVS = ['watched.csv', 'ratings.csv', 'diary.csv']
+const CSVS = ['watched.csv', 'ratings.csv', 'diary.csv', 'watchlist.csv']
 // pastas do export que repetem nomes de arquivo com outro conteúdo (apagados, curtidos…)
 const PASTAS_FORA = /(^|\/)(deleted|orphaned|likes|lists|reviews)\//i
 
@@ -25,7 +26,10 @@ export function csvQueInteressa(caminho) {
   return CSVS.includes(nome) && !PASTAS_FORA.test(caminho)
 }
 
-/* de qual tipo é um CSV solto (quem envia só um arquivo), pelo cabeçalho */
+/*
+ * de qual tipo é um CSV solto (quem envia só um arquivo), pelo cabeçalho. A watchlist tem o
+ * mesmo cabeçalho do watched: só é reconhecida pelo nome do arquivo.
+ */
 export function tipoDoCsv(linhas) {
   const campos = Object.keys(linhas[0] || {})
   if (campos.includes('Watched Date')) return 'diary'
@@ -96,9 +100,9 @@ export function filmesDoLetterboxd({ watched = [], ratings = [], diary = [] } = 
   }))
 }
 
-/* os CSVs (texto) → filmes; aceita o mapa do ZIP ou um CSV solto */
-export function filmesDosCsvs(textos) {
-  const porTipo = { watched: [], ratings: [], diary: [] }
+/* os CSVs (Map nome → texto, do ZIP ou soltos) → as linhas de cada tipo */
+export function separarCsvs(textos) {
+  const porTipo = { watched: [], ratings: [], diary: [], watchlist: [] }
   for (const [nome, texto] of textos) {
     const linhas = lerCsv(texto)
     const arquivo = String(nome).split('/').pop().toLowerCase()
@@ -106,7 +110,26 @@ export function filmesDosCsvs(textos) {
     const tipo = CSVS.includes(arquivo) ? arquivo.replace('.csv', '') : tipoDoCsv(linhas)
     if (tipo) porTipo[tipo].push(...linhas)
   }
-  return filmesDoLetterboxd(porTipo)
+  return porTipo
+}
+
+/* os CSVs → os filmes vistos */
+export const filmesDosCsvs = (textos) => filmesDoLetterboxd(separarCsvs(textos))
+
+/*
+ * A watchlist → { nome, ano, adicionado }, um por filme, do que entrou por último para o
+ * primeiro. Fica de fora o que também está entre os vistos (`vistos`: os de filmesDoLetterboxd).
+ */
+export function watchlistDoLetterboxd(linhas = [], vistos = []) {
+  const jaVistos = new Set(vistos.map((f) => chaveDoFilme({ Name: f.nome, Year: f.ano ?? '' })))
+  const filmes = new Map()
+  for (const linha of linhas) {
+    const nome = String(linha?.Name || '').trim()
+    const chave = chaveDoFilme(linha)
+    if (!nome || jaVistos.has(chave) || filmes.has(chave)) continue
+    filmes.set(chave, { nome, ano: Number(linha.Year) || null, adicionado: dataDoLetterboxd(linha.Date) })
+  }
+  return [...filmes.values()].sort((a, b) => (b.adicionado || 0) - (a.adicionado || 0))
 }
 
 /* ─── achar no TMDB ────────────────────────────────────────────────────────── */
@@ -159,3 +182,11 @@ export function completarExistente(existente, filme, agora = Date.now()) {
     atualizadoEm: agora,
   }
 }
+
+/* ─── Quero ver ────────────────────────────────────────────────────────────── */
+
+/* o Quero ver é UM documento no Firestore (até 1 MB): a importação para neste total */
+export const MAX_QUERO_VER = 1500
+
+/* a entrada do Quero ver, com a data em que entrou na watchlist do Letterboxd */
+export const entradaQueroVer = (filme, midia, agora = Date.now()) => ({ ...entradaDe(midia), adicionado: filme.adicionado || agora })

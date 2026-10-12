@@ -8,6 +8,7 @@ import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import { useImportarLetterboxd } from '@/composables/useImportarLetterboxd'
 import { plural } from '@/utils/midia'
+import { MAX_QUERO_VER } from '@/utils/letterboxd'
 
 const { etapa, progresso, resultado, erro, ocupado, importar, cancelar } = useImportarLetterboxd()
 
@@ -35,6 +36,7 @@ const resumo = computed(() => {
     r.novos && plural(r.novos, 'filme novo', 'filmes novos'),
     r.completados && `${plural(r.completados, 'filme', 'filmes')} com nota ou data completada`,
     r.jaTinha && `${plural(r.jaTinha, 'já estava', 'já estavam')} no histórico`,
+    r.queroVer && `${plural(r.queroVer, 'filme', 'filmes')} no Quero ver`,
   ].filter(Boolean).join(' · ') || 'Nada novo para importar'
 })
 </script>
@@ -44,7 +46,7 @@ const resumo = computed(() => {
     titulo="Letterboxd"
     :selo="etapa === 'pronto' ? 'Importado' : ''"
     :ligado="etapa === 'pronto'"
-    descricao="Traz os filmes que você marcou como vistos no Letterboxd, com a sua nota e a data."
+    descricao="Traz os filmes que você marcou como vistos no Letterboxd, com a sua nota e a data, e a sua watchlist para o Quero ver."
   >
     <template #icone><IconeApp nome="importar" /></template>
 
@@ -59,7 +61,7 @@ const resumo = computed(() => {
 
     <p v-if="etapa === 'parado'" class="aj-nota">
       No Letterboxd: <strong>Settings → Data → Export your data</strong>. Envie aqui o ZIP baixado, sem descompactar.
-      Filmes que você já tem no app só ganham a nota que faltava.
+      Filmes que você já tem no app só ganham a nota que faltava; da watchlist, entra no Quero ver só o que você ainda não viu.
     </p>
 
     <div v-if="ocupado" class="d-flex d-flex-col gap-sx">
@@ -80,6 +82,9 @@ const resumo = computed(() => {
           @click="verNaoAchados = !verNaoAchados"
         >{{ plural(resultado.naoAchados.length, 'não achado', 'não achados') }}</button>
       </div>
+      <p v-if="resultado.semVaga" class="aj-nota">
+        {{ plural(resultado.semVaga, 'filme da watchlist ficou', 'filmes da watchlist ficaram') }} de fora: o Quero ver chegou a {{ MAX_QUERO_VER }} títulos.
+      </p>
       <ul v-if="verNaoAchados" class="nao-achados aj-nota p-l-default">
         <li v-for="f in resultado.naoAchados" :key="`${f.nome}-${f.ano}`">{{ f.nome }}<template v-if="f.ano"> ({{ f.ano }})</template></li>
       </ul>
