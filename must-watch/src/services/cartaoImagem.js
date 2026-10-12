@@ -7,14 +7,19 @@
  *
  * ─── Imagem de outro domínio no canvas ───────────────────────────────────────
  * Desenhar uma imagem de outra origem "suja" o canvas, e aí o navegador recusa exportar o
- * PNG — o erro só aparece no fim, na hora de salvar. O `image.tmdb.org` NÃO manda o cabeçalho
- * de CORS (medido: a foto de dublador guardada no Firebase entrava no cartão, a cena do TMDB
- * não), então são quatro tentativas, da mais barata para a mais cara:
- *   1. <img crossorigin="anonymous"> — reaproveita o cache do navegador, custo zero;
- *   2. fetch → blob → bitmap — resolve quando o passo 1 não serve mas o CORS existe;
- *   3. a ponte na nossa origem (functions/imagemProxy.js) — é o que salva o TMDB, e custa
- *      uma invocação na primeira vez de cada imagem (depois é o CDN);
- *   4. desiste daquela imagem — o cartão sai sem a cena, com a cor e o texto.
+ * PNG — o erro só aparece no fim, na hora de salvar.
+ *
+ * O `image.tmdb.org` NÃO manda o cabeçalho de CORS. Isso deixou de ser suspeita e virou
+ * medição, no console do app no ar:
+ *   "Access to image at 'https://image.tmdb.org/...' has been blocked by CORS policy:
+ *    No 'Access-Control-Allow-Origin' header is present on the requested resource."
+ *
+ * Por isso a ordem muda conforme a origem:
+ *   - TMDB: vai DIRETO para a ponte (functions/imagemProxy.js). Tentar antes era gastar duas
+ *     viagens de rede que já se sabe que vão falhar, por imagem, em todo cartão.
+ *   - qualquer outra origem (foto de dublador no Firebase, por exemplo): tenta direto, que é
+ *     de graça e aproveita o cache do navegador, e só cai na ponte se precisar.
+ * Em último caso, desiste daquela imagem: o cartão sai sem a cena, com a cor e o texto.
  */
 import { TAMANHOS, quebrarEmLinhas } from '@/utils/cartaoCompartilhar'
 
@@ -33,8 +38,8 @@ function porTag(url) {
   })
 }
 
-async function porFetch(url) {
-  const resposta = await fetch(url, { mode: 'cors' })
+async function porFetch(url, cache = 'default') {
+  const resposta = await fetch(url, { mode: 'cors', cache })
   if (!resposta.ok) throw new Error(`imagem ${resposta.status}`)
   const blob = await resposta.blob()
   if (typeof createImageBitmap === 'function') return createImageBitmap(blob)
@@ -57,11 +62,23 @@ export function urlPelaPonte(url) {
 /* null quando não dá — quem desenha trata a ausência, não quebra */
 export async function carregarImagem(url) {
   if (!url) return null
-  try { return await porTag(url) } catch { /* tenta o próximo */ }
-  try { return await porFetch(url) } catch { /* tenta o próximo */ }
   const ponte = urlPelaPonte(url)
-  if (!ponte) return null
-  try { return await porTag(ponte) } catch { return null }
+
+  /*
+   * TMDB: a ponte é o único caminho que funciona, então é por onde se começa.
+   *
+   * Duas tentativas, e a segunda existe por um motivo concreto: num deploy em que o hosting
+   * sobe antes da função, a ponte responde 404 — e o navegador GUARDA esse 404. Aí a imagem
+   * continuaria falhando mesmo depois de a função existir, até o cache vencer. A segunda
+   * tentativa usa `cache: 'reload'`, que ignora o que está guardado e pergunta de novo.
+   */
+  if (ponte) {
+    try { return await porTag(ponte) } catch { /* talvez seja um 404 guardado */ }
+    try { return await porFetch(ponte, 'reload') } catch { /* ponte fora do ar mesmo */ }
+  }
+
+  try { return await porTag(url) } catch { /* tenta o próximo */ }
+  try { return await porFetch(url) } catch { return null }
 }
 
 /* ─── peças de desenho ────────────────────────────────────────────────────── */

@@ -43,6 +43,12 @@ function registrar(exports, { REGION_OPTIONS }) {
     maxInstances: 5,
     cors: true,
   }, async (req, res) => {
+    /*
+     * Erro NUNCA é guardado: um 404 ou 502 passageiro ficaria no cache do navegador e do CDN,
+     * e a imagem continuaria falhando muito depois de o problema ter passado.
+     */
+    res.set('Cache-Control', 'no-store')
+
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.status(405).send('')
 
     const caminho = caminhoDaImagem(req.path)
