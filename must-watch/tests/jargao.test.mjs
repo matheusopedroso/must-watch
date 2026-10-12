@@ -1,6 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { JARGOES, entendeu, faixaDeAnos, interpretar, juntarParams, semAcentos } from '@/utils/jargao'
+import {
+  JARGOES,
+  entendeu,
+  faixaDeAnos,
+  interpretar,
+  juntarParams,
+  semAcentos,
+  casaComLeitura,
+  leituraVerificavel,
+} from '@/utils/jargao'
 
 const rotulos = (leitura) => leitura.entendido.map((e) => e.rotulo)
 
@@ -186,4 +195,38 @@ test('as palavras-chave são termos em inglês, não ids (id errado falha em sil
       assert.equal(/^\d+$/.test(p), false, `${j.rotulo}: "${p}" parece um id`)
     }
   }
+})
+
+/* ─── a frase contra o que a pessoa já salvou ──────────────────────────────── */
+
+const salvo = (extra) => ({ chave: 'filme:1', tipo: 'filme', titulo: 'x', ano: '1984', generoIds: [27], ...extra })
+
+test('gênero e década dá para conferir no item salvo; palavra-chave e idioma, não', () => {
+  assert.equal(leituraVerificavel(interpretar('terror anos 80')), true)
+  assert.equal(leituraVerificavel(interpretar('comédia romântica')), true)
+  assert.equal(leituraVerificavel(interpretar('besteirol anos 2000')), false) // palavra-chave
+  assert.equal(leituraVerificavel(interpretar('terror coreano')), false) // idioma
+  assert.equal(leituraVerificavel(interpretar('drama aclamado')), false) // nota
+  assert.equal(leituraVerificavel(interpretar('xyzabc')), false) // nada entendido
+})
+
+test('"terror anos 80": casa o terror de 1984, não o de 1994 nem a comédia de 1984', () => {
+  const leitura = interpretar('terror anos 80')
+  assert.equal(casaComLeitura(salvo(), leitura), true)
+  assert.equal(casaComLeitura(salvo({ ano: '1994' }), leitura), false)
+  assert.equal(casaComLeitura(salvo({ generoIds: [35] }), leitura), false)
+  assert.equal(casaComLeitura(salvo({ ano: null }), leitura), false) // sem ano, não dá para dizer
+})
+
+test('"comédia romântica" exige os dois gêneros; dois gêneros soltos, qualquer um', () => {
+  const romcom = interpretar('comédia romântica')
+  assert.equal(casaComLeitura(salvo({ generoIds: [35, 10749] }), romcom), true)
+  assert.equal(casaComLeitura(salvo({ generoIds: [35] }), romcom), false)
+  const terrorOuComedia = interpretar('terror comédia')
+  assert.equal(casaComLeitura(salvo({ generoIds: [35] }), terrorOuComedia), true)
+})
+
+test('o tipo da frase vale: "série de terror" não traz filme de terror', () => {
+  assert.equal(casaComLeitura(salvo(), interpretar('série de terror')), false)
+  assert.equal(casaComLeitura(salvo({ tipo: 'serie' }), interpretar('série de terror')), true)
 })

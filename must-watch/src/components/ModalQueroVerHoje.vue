@@ -24,6 +24,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { useLocalStorage } from '@vueuse/core'
 import ModalBase from './ModalBase.vue'
 import { descobrir, duracaoEOnde, imagem, ondeAssistir } from '@/services/tmdb'
 import { useListasStore } from '@/stores/listas'
@@ -40,9 +41,10 @@ import { dataDoGrupo, maisRecentes } from '@/utils/filaContinuar'
 import { estaOculto } from '@/utils/naoMostrar'
 import { paisAtual } from '@/utils/regiao'
 import { analisarProvedor, resumoOndeAssistir } from '@/utils/provedores'
-import { entendeu, interpretar } from '@/utils/jargao'
+import { casaComLeitura, entendeu, interpretar, leituraVerificavel } from '@/utils/jargao'
 import { buscarPorFrase } from '@/services/jargao'
 import {
+  CHAVE_RESPOSTA,
   PERGUNTAS,
   RESPOSTA_PADRAO,
   TEMPOS_COM_EPISODIO,
@@ -50,6 +52,7 @@ import {
   episodioParaHoje,
   escolherConferindo,
   primeiroDeOutroGenero,
+  respostaGuardada,
   trocarNaLista,
   filtroDeStreaming,
   generosFavoritos,
@@ -75,7 +78,9 @@ const continuarStore = useContinuarStore()
 const progresso = useProgressoStore()
 const router = useRouter()
 
-const resposta = ref({ ...RESPOSTA_PADRAO })
+/* a última resposta usada, guardada no aparelho: o modal já abre com ela marcada */
+const guardada = useLocalStorage(CHAVE_RESPOSTA, { ...RESPOSTA_PADRAO })
+const resposta = ref(respostaGuardada(guardada.value))
 const escolhas = ref([])
 const buscando = ref(false)
 const vazio = ref(false)
@@ -242,16 +247,22 @@ async function decidir() {
 
     if (porFrase.value) {
       /*
-       * Frase: o dicionário (utils/jargao.js) vira parâmetros e o TMDB responde. O acervo
-       * próprio NÃO entra como candidato — ele não foi filtrado por esta frase —, mas um
-       * título dela que volte do TMDB continua ganhando pontos por estar no Quero ver.
+       * Frase: o dicionário (utils/jargao.js) vira parâmetros e o TMDB responde. O que a
+       * pessoa salvou entra também quando a frase só pede o que dá para conferir no próprio
+       * item — tipo, gênero, década ("terror anos 80") —, sem consulta nenhuma. Com
+       * palavra-chave ("besteirol"), idioma ou nota, não entra: o item salvo não guarda isso, e
+       * oferecer um "besteirol" que não é besteirol é pior do que não oferecer.
        */
       peneira = { tempo: 'aberto', companhia: 'sozinho', pegada: 'qualquer' }
+      const proprios = leituraVerificavel(leitura.value)
+        ? [...acervo.mapa.values()].filter((m) => !contexto.vistos.has(m.chave) && casaComLeitura(m, leitura.value))
+        : []
       const { tipo, params } = await buscarPorFrase(frase.value)
       const { midias } = await descobrir(tipo, { ...params, ...filtroDeStreaming([...meus.value], paisAtual()), page: pagina })
-      candidatos = midias
+      candidatos = [...proprios, ...midias]
       for (const m of midias) contexto.doTmdb.add(m.chave)
     } else {
+      guardada.value = { ...resposta.value } // a próxima abertura já vem com esta resposta
       // primeiro o que é dela: o Quero ver e as listas, sem o histórico (que já foi visto)
       const proprios = [...acervo.mapa.values()].filter((m) => !contexto.vistos.has(m.chave))
       candidatos = proprios

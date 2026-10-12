@@ -6,6 +6,7 @@ import {
   PESOS,
   PESOS_SURPRESA,
   RESPOSTA_PADRAO,
+  respostaGuardada,
   TETO_DE_DURACAO,
   COMPANHIAS,
   cabeHoje,
@@ -535,4 +536,18 @@ test('"Sozinho" não muda nada; a família continua tirando terror, guerra e cri
 test('série em andamento de animação não aparece para "a dois"', () => {
   const anim = resolvida(1, { serie: { id: 1, name: 'Desenho', poster_path: '/s.jpg', generoIds: [ANIMACAO] } })
   assert.equal(episodioParaHoje([anim], { ...pouco, companhia: 'dois' }, {}, HOJE), null)
+})
+
+/* ─── lembrar a última resposta ────────────────────────────────────────────── */
+
+test('a resposta guardada volta como estava', () => {
+  const salva = { tempo: 'pouco', companhia: 'dois', pegada: 'tenso' }
+  assert.deepEqual(respostaGuardada(salva), salva)
+})
+
+test('guardado quebrado ou de versão antiga volta ao padrão, campo por campo', () => {
+  assert.deepEqual(respostaGuardada(null), RESPOSTA_PADRAO)
+  assert.deepEqual(respostaGuardada('lixo'), RESPOSTA_PADRAO)
+  assert.deepEqual(respostaGuardada({ tempo: 'pouco', companhia: 'turma', pegada: 'tenso', extra: 1 }),
+    { tempo: 'pouco', companhia: RESPOSTA_PADRAO.companhia, pegada: 'tenso' })
 })

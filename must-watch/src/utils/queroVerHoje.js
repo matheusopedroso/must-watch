@@ -515,3 +515,20 @@ export function primeiroDeOutroGenero(fila, naTela = []) {
 export function trocarNaLista(lista, chave, novo) {
   return (lista || []).flatMap((i) => (i.midia.chave === chave ? (novo ? [novo] : []) : [i]))
 }
+
+/* ─── lembrar a última resposta (no aparelho) ──────────────────────────────── */
+
+/*
+ * A última resposta usada, para o modal já abrir com ela marcada. Guardado no aparelho
+ * (localStorage), não na conta: é um atalho de uso, e não vale uma gravação no Firestore.
+ * O que vier quebrado ou de uma versão antiga (opção que não existe mais) volta ao padrão,
+ * campo por campo.
+ */
+export const CHAVE_RESPOSTA = 'mustwatch:quero-ver-hoje-resposta'
+
+export function respostaGuardada(salvo) {
+  return Object.fromEntries(PERGUNTAS.map((p) => {
+    const valor = salvo?.[p.id]
+    return [p.id, p.opcoes.some((o) => o.id === valor) ? valor : RESPOSTA_PADRAO[p.id]]
+  }))
+}

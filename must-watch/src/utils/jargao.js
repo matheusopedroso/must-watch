@@ -241,3 +241,48 @@ export function interpretar(frase) {
 
 /* a frase diz alguma coisa que o app saiba buscar? */
 export const entendeu = (leitura) => Boolean(leitura?.entendido?.length)
+
+/* ─── a frase contra o que a pessoa já salvou (sem consultar nada) ─────────── */
+
+/*
+ * O que dá para conferir só com o que o item salvo traz (tipo, gêneros, ano). Palavra-chave
+ * ("besteirol"), idioma, classificação, nota e duração NÃO dá: o item do Quero ver não guarda
+ * isso. Uma frase que pede qualquer coisa fora desta lista não olha o que a pessoa salvou —
+ * melhor não oferecer do que oferecer um "besteirol" que não é besteirol.
+ */
+const CAMPOS_LOCAIS = new Set([
+  'with_genres',
+  'primary_release_date.gte', 'primary_release_date.lte',
+  'first_air_date.gte', 'first_air_date.lte',
+])
+
+export function leituraVerificavel(leitura) {
+  if (!leitura?.entendido?.length || leitura.palavras?.length) return false
+  return Object.keys(leitura.params || {}).every((campo) => CAMPOS_LOCAIS.has(campo))
+}
+
+/*
+ * O item salvo casa com a frase? `with_genres` segue o TMDB: "|" é qualquer um, "," é todos
+ * ("comédia romântica" = 35,10749). Ano: só pelo ano do item, sem ano não casa.
+ */
+export function casaComLeitura(midia, leitura) {
+  if (!midia || midia.tipo !== (leitura?.tipo || 'filme')) return false
+  const p = leitura?.params || {}
+
+  if (p.with_genres) {
+    const generos = new Set(midia.generoIds || [])
+    const algumGrupo = String(p.with_genres).split('|')
+      .some((grupo) => grupo.split(',').every((id) => generos.has(Number(id))))
+    if (!algumGrupo) return false
+  }
+
+  const de = p['primary_release_date.gte'] || p['first_air_date.gte']
+  const ate = p['primary_release_date.lte'] || p['first_air_date.lte']
+  if (de || ate) {
+    const ano = Number(midia.ano)
+    if (!ano) return false
+    if (de && ano < Number(String(de).slice(0, 4))) return false
+    if (ate && ano > Number(String(ate).slice(0, 4))) return false
+  }
+  return true
+}
