@@ -7,6 +7,19 @@ service cloud.firestore {
         && request.auth.token.admin == true;
     }
 
+    /*
+     * Beta fechado: só lê o catálogo do app quem é admin ou resgatou um convite (claim
+     * `testador`, gravada pela Cloud Function resgatarConvite). O router já manda quem não tem
+     * acesso para /entrar; isto fecha o mesmo acesso direto pela API do Firestore.
+     * O app só consulta depois de restaurar a sessão (prepararFirestore), então a leitura
+     * sempre sai com o token. As Cloud Functions usam o Admin SDK e não passam por aqui.
+     * No lançamento aberto: trocar o corpo por `return true` (um lugar só).
+     */
+    function temAcesso() {
+      return request.auth != null
+        && (request.auth.token.get('testador', false) == true || request.auth.token.get('admin', false) == true);
+    }
+
     // Conta de verdade (Google), não a anônima criada automaticamente para todo visitante
     function contaReal() {
       return request.auth != null
@@ -33,16 +46,16 @@ service cloud.firestore {
     }
 
     // Listas públicas: cópia de uma lista que o dono tornou pública (link, Populares, Salvas).
-    //   id = {uid}_{listaId}. Leitura de todos.
+    //   id = {uid}_{listaId}. Leitura de quem tem acesso ao beta.
     //   Dono: cria (com salvos 0), atualiza (sem mexer em salvos) e apaga.
     //   Qualquer pessoa logada: só muda `salvos`, de 1 em 1 (salvar / tirar das salvas).
     match /listasPublicas/{listaPublicaId} {
-      allow read: if true;
-      allow create: if request.auth != null
+      allow read: if temAcesso();
+      allow create: if temAcesso()
         && request.resource.data.uid == request.auth.uid
         && listaPublicaId == request.auth.uid + '_' + request.resource.data.listaId
         && request.resource.data.salvos == 0;
-      allow update: if request.auth != null && (
+      allow update: if temAcesso() && (
         (resource.data.uid == request.auth.uid
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.listaId == resource.data.listaId
@@ -75,8 +88,8 @@ service cloud.firestore {
     }
 
     match /avaliacoesPublicas/{midiaId}/itens/{userId} {
-      allow read: if true;
-      allow create: if contaReal()
+      allow read: if temAcesso();
+      allow create: if contaReal() && temAcesso()
         && request.auth.uid == userId
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.chave == midiaId
@@ -94,7 +107,7 @@ service cloud.firestore {
         && request.resource.data.nome.size() <= 120
         && request.resource.data.foto is string
         && request.resource.data.foto.size() <= 500;
-      allow update: if (contaReal()
+      allow update: if (contaReal() && temAcesso()
         && request.auth.uid == userId
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.chave == midiaId
@@ -118,9 +131,9 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Dublador de cada ator, por obra. Leitura pública; só administradores editam.
+    // Dublador de cada ator, por obra. Leitura de quem tem acesso; só administradores editam.
     match /dublagens/{midiaId} {
-      allow read: if true;
+      allow read: if temAcesso();
       allow write: if isAdmin()
         && request.resource.data.chave == midiaId
         && request.resource.data.get('atores', {}) is map
@@ -131,7 +144,7 @@ service cloud.firestore {
     // get(...) aceita o documento sem o campo `obras`, que é o caso de
     // remover um dublador cujo índice ainda não existia.
     match /dubladores/{dubladorId} {
-      allow read: if true;
+      allow read: if temAcesso();
       allow delete: if isAdmin(); // dublador sem nenhuma obra / excluído
       allow write: if isAdmin()
         && request.resource.data.get('obras', {}) is map
@@ -140,7 +153,7 @@ service cloud.firestore {
 
     // Índice por ator: dubladores que já deram voz a cada ator (página do ator).
     match /atoresDublados/{atorId} {
-      allow read: if true;
+      allow read: if temAcesso();
       allow write: if isAdmin()
         && request.resource.data.get('obras', {}) is map
         && request.resource.data.get('obras', {}).size() <= 1000;
@@ -148,7 +161,7 @@ service cloud.firestore {
 
     // Complemento local de pessoas (dados que faltam no TMDB, ou pessoas sem TMDB).
     match /pessoas/{pessoaId} {
-      allow read: if true;
+      allow read: if temAcesso();
       allow write: if isAdmin()
         && request.resource.data.keys().hasOnly(['nome', 'foto', 'biografia', 'origemBiografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao', 'sobrepor', 'starTalent', 'atualizadoEm'])
         && request.resource.data.get('origemBiografia', 'manual') in ['manual', 'gerada', 'wiki']
@@ -164,34 +177,34 @@ service cloud.firestore {
     }
 
     // Índices leves (ex.: indices/pessoasLocais para a busca de pessoas sem TMDB).
-    // Leitura pública; só administradores gravam.
+    // Leitura de quem tem acesso; só administradores gravam.
     // Pluto TV: grade (só a Cloud Function plutoGrade grava) e canais fixos por título (admin)
     match /pluto/{docId} {
-      allow read: if true;
+      allow read: if temAcesso();
       allow write: if docId == 'canais' && isAdmin();
     }
 
     // Vínculos dublador × ator × obra: espelho mantido só pela Cloud Function espelharVinculos
     match /vinculos/{vinculoId} {
-      allow read: if true;
+      allow read: if temAcesso();
       allow write: if false;
     }
 
     // Resumo da página de cada estúdio (obras e dubladores): mantido só pelo servidor
     // (função espelharVinculos); o app apenas lê
     match /estudiosObras/{estudioId} {
-      allow read: if true;
+      allow read: if temAcesso();
       allow write: if false;
 
       // estúdio grande fica dividido em partes (limite de 1 MB por documento)
       match /partes/{parteId} {
-        allow read: if true;
+        allow read: if temAcesso();
         allow write: if false;
       }
     }
 
     match /indices/{indiceId} {
-      allow read: if true;
+      allow read: if temAcesso();
       allow write: if isAdmin() && request.resource.data.get('pessoas', {}) is map;
     }
 
@@ -217,7 +230,8 @@ service cloud.firestore {
 
     // Estúdios de dublagem (lista compartilhada do seletor).
     // Pedidos de remoção/correção (foto, dados) abertos na página de uma pessoa.
-    // Qualquer sessão cria (inclusive anônima), sempre pendente; só o admin lê e resolve.
+    // Qualquer sessão cria (inclusive anônima, SEM exigir acesso ao beta: é o canal de quem
+    // aparece no app pedir remoção), sempre pendente; só o admin lê e resolve.
     match /remocoes/{pedidoId} {
       allow create: if request.auth != null
         && request.resource.data.keys().hasOnly(['tipo', 'status', 'pessoa', 'motivo', 'contato', 'uid', 'criadoEm'])
@@ -234,8 +248,7 @@ service cloud.firestore {
     // Sugestões de dublador/estúdio enviadas pelos usuários com acesso ao beta.
     // Cada um cria só as próprias (sempre pendentes) e lê só as próprias; o admin lê e resolve.
     match /sugestoes/{sugestaoId} {
-      allow create: if request.auth != null
-        && (request.auth.token.testador == true || isAdmin())
+      allow create: if temAcesso()
         && request.resource.data.keys().hasOnly(['tipo', 'status', 'midia', 'ator', 'dublador', 'estudio', 'observacao', 'autor', 'criadoEm'])
         && request.resource.data.tipo in ['dublador', 'estudio']
         && request.resource.data.status == 'pendente'
@@ -252,7 +265,7 @@ service cloud.firestore {
     }
 
     match /estudios/{estudioId} {
-      allow read: if true;
+      allow read: if temAcesso();
       allow write: if isAdmin()
         && request.resource.data.nome is string
         && request.resource.data.nome.size() > 0

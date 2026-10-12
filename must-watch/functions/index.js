@@ -4,6 +4,7 @@ const { getAuth } = require('firebase-admin/auth')
 const { getFirestore } = require('firebase-admin/firestore')
 const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https')
 const { PLANOS_VALIDOS, PLANO_PADRAO, esperaRestanteComMatriz, planoDoPedido } = require('./planos')
+const { temAcesso } = require('./acesso')
 const { defineSecret, defineString } = require('firebase-functions/params')
 
 initializeApp()
@@ -54,6 +55,15 @@ function authRequired(request) {
     throw new HttpsError('unauthenticated', 'É necessário estar autenticado no Firebase.')
   }
   return request.auth.uid
+}
+
+/* logado E com acesso ao beta (admin ou convite): para o que gasta cota de API ou trabalho */
+function acessoRequired(request) {
+  const uid = authRequired(request)
+  if (!temAcesso(request.auth.token)) {
+    throw new HttpsError('permission-denied', 'Sua conta ainda não tem acesso ao Must Watch.')
+  }
+  return uid
 }
 
 function traktHeaders() {
@@ -626,7 +636,7 @@ async function diagnosticoTrakt(uid) {
 }
 
 exports.traktAuthStart = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, async (request) => {
-  const uid = authRequired(request)
+  const uid = acessoRequired(request)
   const state = crypto.randomBytes(24).toString('hex')
   await db.doc(`traktOAuthStates/${state}`).set({
     uid,
@@ -721,7 +731,7 @@ exports.traktStatus = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, asyn
 })
 
 exports.traktSync = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS, timeoutSeconds: 300, memory: '512MiB' }, async (request) => {
-  const uid = authRequired(request)
+  const uid = acessoRequired(request)
   /*
    * Frequência por plano (functions/planos.js). A verificação é AQUI, não no app: cada
    * sincronização gasta chamadas ao Trakt, leitura e gravação no Firestore e tempo de
@@ -762,7 +772,7 @@ exports.traktDiagnostico = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS, t
 })
 
 exports.traktSetWatched = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, async (request) => {
-  const uid = authRequired(request)
+  const uid = acessoRequired(request)
   const data = request.data || {}
   let token
   try {
@@ -1073,7 +1083,7 @@ const respostaNotas = (dados) => ({
 })
 
 exports.notasOmdb = onCall({ ...REGION_OPTIONS, secrets: [OMDB_KEY] }, async (request) => {
-  authRequired(request)
+  acessoRequired(request)
   const imdbId = String(request.data?.imdbId || '').trim()
   if (!/^tt\d{5,10}$/.test(imdbId)) throw new HttpsError('invalid-argument', 'Código do IMDb inválido.')
 
