@@ -383,7 +383,7 @@ onBeforeUnmount(() => {
     </RouterLink>
     </nav>
     <p class="secao">Em alta esta semana</p>
-    <GradeMidias :midias="emAltaVisiveis" :esqueletos="carregandoEmAlta ? 4 : 0" />
+    <GradeMidias formato-fixo="poster" :midias="emAltaVisiveis" :esqueletos="carregandoEmAlta ? 4 : 0" />
   </template>
 
   <GradeMidias v-else-if="estado === 'buscando'" :esqueletos="4" />
@@ -401,12 +401,12 @@ onBeforeUnmount(() => {
   <template v-else>
     <section v-if="mostrarFilmes && filmesVisiveis.length" class="resultado-grupo">
       <p class="secao">Filmes</p>
-      <GradeMidias :midias="filmesVisiveis" />
+      <GradeMidias formato-fixo="poster" :midias="filmesVisiveis" />
     </section>
 
     <section v-if="mostrarSeries && seriesVisiveis.length" class="resultado-grupo">
       <p class="secao">Séries</p>
-      <GradeMidias :midias="seriesVisiveis" />
+      <GradeMidias formato-fixo="poster" :midias="seriesVisiveis" />
     </section>
 
     <!-- dubladores brasileiros: abre a página com todos os trabalhos de dublagem -->
@@ -495,7 +495,7 @@ onBeforeUnmount(() => {
 
     <section v-if="mostrarTermos && termoSelecionado" class="resultado-especial">
       <p class="secao">Títulos de {{ termoSelecionado.nome }}</p>
-      <GradeMidias v-if="!carregandoTermo && obrasTermoVisiveis.length" :midias="obrasTermoVisiveis" />
+      <GradeMidias v-if="!carregandoTermo && obrasTermoVisiveis.length" formato-fixo="poster" :midias="obrasTermoVisiveis" />
       <GradeMidias v-else-if="carregandoTermo" :esqueletos="4" />
       <p v-else class="aviso-filtro">Nenhum título desse tipo para este termo.</p>
     </section>

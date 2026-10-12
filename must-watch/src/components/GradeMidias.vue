@@ -10,6 +10,11 @@ const props = defineProps({
   midias: { type: Array, default: () => [] },
   esqueletos: { type: Number, default: 0 }, // > 0 mostra cartões "carregando"
   destaque: { type: String, default: null }, // chave do cartão que deve "pulsar"
+  /*
+   * Fixa o formato da grade ('poster' | 'cena'), ignorando o escolhido em Aparência.
+   * A Busca usa 'poster': lá o cartão é sempre o padrão. Sem a prop, segue Aparência.
+   */
+  formatoFixo: { type: String, default: null },
 })
 
 // o que está em "Não me mostre" nem chega a virar cartão
@@ -22,7 +27,7 @@ const config = useConfigStore()
  * do item mais alto, então um pôster 2:3 no meio de cenas 16:9 deixava a linha com buraco
  * embaixo dos deitados (utils/faixa.js).
  */
-const formato = computed(() => formatoDosCartoes(visiveis.value, config.aparencia))
+const formato = computed(() => props.formatoFixo || formatoDosCartoes(visiveis.value, config.aparencia))
 const densidade = computed(() => densidadeAplicada(config.aparencia))
 const colunas = computed(() => ({
   '--colunas': densidade.value.colunas,
