@@ -4,6 +4,8 @@
  * Padrão: o TMDB prevalece e o dado local fica de reserva.
  * Em cada campo que o TMDB tem, dá para escolher "Usar: Meu" — aí o dado local prevalece.
  * Para quem não tem TMDB, vale tudo o que for preenchido aqui.
+ * As regras (de onde vem cada campo, situação, origem da biografia, o que salvar) ficam em
+ * utils/complementoPessoa.js; aqui, o formulário e as duas ajudas: a Dublagem Wiki e enviar foto.
  */
 import IconeApp from '@/components/IconeApp.vue'
 import { computed, ref, watch } from 'vue'
@@ -11,6 +13,10 @@ import ModalBase from '@/components/ModalBase.vue'
 import { imagem } from '@/services/tmdb'
 import { buscarPerfilDubladorWiki } from '@/services/dublagemWiki'
 import SeletorSituacao from '@/components/SeletorSituacao.vue'
+import {
+  CAMPOS_DO_FORM as CAMPOS, SITUACOES, camposDaWiki, dadosParaSalvar, fonteDoCampo, formDoComplemento,
+  origemDaBiografia, pareceLinkDeImagem, resumoDoCampo, urlValida, valorDoTmdb,
+} from '@/utils/complementoPessoa'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -20,14 +26,111 @@ const props = defineProps({
   nomeAtual: { type: String, default: '' },
   ehDublador: { type: Boolean, default: false }, // mostra o link de apoio
   perfil: { type: Object, default: null },       // perfil de dublador: { situacao, falecido, urlApoio }
-  textoGerado: { type: String, default: '' },
-  pessoaId: { type: [String, Number], default: null }, // para enviar a foto ao Storage    // biografia montada com os dados do app (botão "Gerar")
+  textoGerado: { type: String, default: '' },    // biografia montada com os dados do app (botão "Gerar")
+  pessoaId: { type: [String, Number], default: null }, // para enviar a foto ao Storage
 })
 const emit = defineEmits(['salvar', 'fechar'])
 
 const form = ref({})
-const sobrepor = ref(new Set())
+const sobrepor = ref(new Set()) // campos em que o dado local prevalece ("Usar: Meu")
+const urlApoio = ref('')
 const salvando = ref(false)
+const fotoOk = ref(null) // null = sem foto / carregando, true = carregou, false = falhou
+const bioOriginal = ref({ texto: '', origem: null }) // para saber se a biografia foi editada
+const bioDaWiki = ref('')
+
+/* ao abrir: o que já foi salvo */
+watch(() => props.aberto, (v) => {
+  if (!v) return
+  const c = props.complemento || {}
+  form.value = formDoComplemento(c, props.perfil, { semTmdb: props.semTmdb, nomeAtual: props.nomeAtual })
+  sobrepor.value = new Set(c.sobrepor || [])
+  bioOriginal.value = { texto: (c.biografia || '').trim(), origem: c.origemBiografia || null }
+  bioDaWiki.value = ''
+  urlApoio.value = String(props.perfil?.urlApoio || '')
+  salvando.value = false
+  fotoOk.value = null
+  nomeWiki.value = props.nomeAtual || ''
+  avisoWiki.value = null
+})
+watch(() => form.value.foto, () => { fotoOk.value = null })
+
+/* ── de onde vem cada campo ─────────────────────────────────────────────────── */
+
+const doTmdb = (campo) => valorDoTmdb(props.pessoaTmdb, campo, props.semTmdb)
+const usaMeu = (campo) => sobrepor.value.has(campo)
+function escolherFonte(campo, meu) {
+  const novo = new Set(sobrepor.value)
+  if (meu) novo.add(campo)
+  else novo.delete(campo)
+  sobrepor.value = novo
+}
+// qual valor vai aparecer no app para o campo
+const fonteEfetiva = (campo) => fonteDoCampo(doTmdb(campo), form.value[campo], usaMeu(campo))
+const resumoTmdb = (campo) => resumoDoCampo(campo, doTmdb(campo))
+
+const linkPareceImagem = computed(() => pareceLinkDeImagem(form.value.foto))
+const fotoTmdb = computed(() => doTmdb('foto'))
+const fotoExibida = computed(() => {
+  if (fonteEfetiva('foto') === 'meu' && linkPareceImagem.value) return form.value.foto
+  if (fotoTmdb.value) return imagem(fotoTmdb.value, 'm')
+  return linkPareceImagem.value ? form.value.foto : null
+})
+
+// situação: com data de falecimento (efetiva), vira "Falecido" — a não ser que você escolha "Meu"
+const falecimentoEfetivo = computed(() => {
+  const f = fonteEfetiva('falecimento')
+  return f === 'tmdb' ? doTmdb('falecimento') : f === 'meu' ? form.value.falecimento : null
+})
+const situacaoTravada = computed(() => Boolean(falecimentoEfetivo.value) && !usaMeu('situacao'))
+const situacaoExibida = computed(() => (situacaoTravada.value ? 'falecido' : form.value.situacao || 'ativo'))
+function escolherSituacao(valor) {
+  form.value.situacao = valor
+  // escolher algo diferente de "Falecido" com data de falecimento = sua escolha prevalece
+  if (falecimentoEfetivo.value) escolherFonte('situacao', valor !== 'falecido')
+}
+
+const apoioValido = computed(() => urlValida(urlApoio.value))
+
+/* ── ajudas: biografia gerada, Dublagem Wiki, enviar foto ───────────────────── */
+
+function gerarBiografia() {
+  form.value.biografia = props.textoGerado
+  if (doTmdb('biografia')) escolherFonte('biografia', true) // passa a usar o texto próprio
+}
+
+/* Preencher pela Dublagem Wiki: só preenche o formulário; nada é salvo sem você confirmar */
+const nomeWiki = ref('')
+const buscandoWiki = ref(false)
+const avisoWiki = ref(null) // { tipo: 'ok' | 'erro', texto, url?, titulo? }
+async function preencherPelaWiki() {
+  const nome = nomeWiki.value.trim()
+  if (!nome || buscandoWiki.value) return
+  buscandoWiki.value = true
+  avisoWiki.value = null
+  try {
+    const perfil = await buscarPerfilDubladorWiki(nome)
+    if (!perfil) {
+      avisoWiki.value = { tipo: 'erro', texto: 'Não encontrei a página dessa pessoa na wiki. Tente outra grafia do nome.' }
+      return
+    }
+    const { valores, preenchidos, situacao } = camposDaWiki(perfil, { semTmdb: props.semTmdb })
+    Object.assign(form.value, valores)
+    if (valores.biografia) bioDaWiki.value = valores.biografia.trim()
+    if (situacao) escolherSituacao(situacao)
+    avisoWiki.value = {
+      tipo: 'ok',
+      texto: preenchidos.length ? `Preenchido: ${preenchidos.join(', ')}. Revise e salve.` : 'A página foi encontrada, mas sem dados para preencher.',
+      url: perfil.pagina.url,
+      titulo: perfil.pagina.titulo,
+    }
+  } catch (erro) {
+    avisoWiki.value = { tipo: 'erro', texto: `Não foi possível consultar a wiki agora (${erro?.message || erro}).` }
+  } finally {
+    buscandoWiki.value = false
+  }
+}
+
 /* Enviar foto: reduz no navegador (256px WebP) e sobe para o Storage */
 const inputFoto = ref(null)
 const enviandoFoto = ref(false)
@@ -54,200 +157,24 @@ async function enviarFoto(evento) {
   }
 }
 
-const fotoOk = ref(null) // null = sem foto / carregando, true = carregou, false = falhou
-const urlApoio = ref('')
-
-/* Preencher pela Dublagem Wiki: só preenche o formulário; nada é salvo sem você confirmar */
-const nomeWiki = ref('')
-const buscandoWiki = ref(false)
-const avisoWiki = ref(null) // { tipo: 'ok' | 'erro', texto, url? }
-async function preencherPelaWiki() {
-  const nome = nomeWiki.value.trim()
-  if (!nome || buscandoWiki.value) return
-  buscandoWiki.value = true
-  avisoWiki.value = null
-  try {
-    const perfil = await buscarPerfilDubladorWiki(nome)
-    if (!perfil) {
-      avisoWiki.value = { tipo: 'erro', texto: 'Não encontrei a página dessa pessoa na wiki. Tente outra grafia do nome.' }
-      return
-    }
-    const preenchidos = []
-    const aplicar = (campo, valor, rotulo) => {
-      if (!valor) return
-      form.value[campo] = valor
-      preenchidos.push(rotulo)
-    }
-    if (props.semTmdb) aplicar('nome', perfil.nome, 'nome')
-    aplicar('foto', perfil.foto, 'foto')
-    aplicar('biografia', perfil.biografia, 'biografia')
-    if (perfil.biografia) bioDaWiki.value = perfil.biografia.trim()
-    aplicar('localNascimento', perfil.localNascimento, 'local')
-    aplicar('nascimento', perfil.nascimento, 'nascimento')
-    aplicar('falecimento', perfil.falecimento, 'falecimento')
-    if (perfil.situacao) { escolherSituacao(perfil.situacao); preenchidos.push('situação') }
-    avisoWiki.value = {
-      tipo: 'ok',
-      texto: preenchidos.length
-        ? `Preenchido: ${preenchidos.join(', ')}. Revise e salve.`
-        : 'A página foi encontrada, mas sem dados para preencher.',
-      url: perfil.pagina.url,
-      titulo: perfil.pagina.titulo,
-    }
-  } catch (erro) {
-    avisoWiki.value = { tipo: 'erro', texto: `Não foi possível consultar a wiki agora (${erro?.message || erro}).` }
-  } finally {
-    buscandoWiki.value = false
-  }
-}
-
-function gerarBiografia() {
-  form.value.biografia = props.textoGerado
-  if (doTmdb('biografia')) escolherFonte('biografia', true) // passa a usar o texto próprio
-}
-
-const CAMPOS = [
-  { campo: 'biografia', rotulo: 'Biografia', tipo: 'area' },
-  { campo: 'localNascimento', rotulo: 'Local de nascimento', tipo: 'texto', dica: 'Ex.: Rio de Janeiro, RJ' },
-  { campo: 'nascimento', rotulo: 'Nascimento', tipo: 'data' },
-  { campo: 'falecimento', rotulo: 'Falecimento', tipo: 'data' },
-]
-const SITUACOES = [
-  { valor: 'ativo', rotulo: 'Em atividade' },
-  { valor: 'aposentado', rotulo: 'Aposentado' },
-  { valor: 'falecido', rotulo: 'Falecido' },
-]
-
-watch(() => props.aberto, (v) => {
-  if (!v) return
-  const c = props.complemento || {}
-  const p = props.perfil || {}
-  form.value = {
-    nome: c.nome || (props.semTmdb ? props.nomeAtual : ''),
-    foto: c.foto || '',
-    biografia: c.biografia || '',
-    localNascimento: c.localNascimento || '',
-    nascimento: c.nascimento || '',
-    falecimento: c.falecimento || '',
-    // situação salva aqui; registros antigos de dublador ficavam no perfil
-    situacao: c.situacao || p.situacao || (p.falecido ? 'falecido' : ''),
-    starTalent: c.starTalent === true,
-  }
-  sobrepor.value = new Set(c.sobrepor || [])
-  bioOriginal.value = { texto: (c.biografia || '').trim(), origem: c.origemBiografia || null }
-  bioDaWiki.value = ''
-  urlApoio.value = String(p.urlApoio || '')
-  salvando.value = false
-  fotoOk.value = null
-  nomeWiki.value = props.nomeAtual || ''
-  avisoWiki.value = null
-})
-
-watch(() => form.value.foto, () => { fotoOk.value = null })
-
-// dado vindo do TMDB para aquele campo
-const doTmdb = (campo) => {
-  if (props.semTmdb) return null
-  // o TMDB não tem "situação": só dá para inferir "falecido" pela data
-  if (campo === 'situacao') return props.pessoaTmdb?.falecimento ? 'falecido' : null
-  return props.pessoaTmdb?.[campo] || null
-}
-const usaMeu = (campo) => sobrepor.value.has(campo)
-function escolherFonte(campo, meu) {
-  const novo = new Set(sobrepor.value)
-  if (meu) novo.add(campo)
-  else novo.delete(campo)
-  sobrepor.value = novo
-}
-// qual valor vai aparecer no app para o campo
-const fonteEfetiva = (campo) => {
-  const tmdb = doTmdb(campo)
-  const meu = form.value[campo]
-  if (tmdb && meu && usaMeu(campo)) return 'meu'
-  if (tmdb) return 'tmdb'
-  return meu ? 'meu' : null
-}
-
-const linkPareceImagem = computed(() => /^https?:\/\/\S+$/i.test(String(form.value.foto || '').trim()))
-const fotoTmdb = computed(() => doTmdb('foto'))
-const fotoExibida = computed(() => {
-  if (fonteEfetiva('foto') === 'meu' && linkPareceImagem.value) return form.value.foto
-  if (fotoTmdb.value) return imagem(fotoTmdb.value, 'm')
-  return linkPareceImagem.value ? form.value.foto : null
-})
-
-// situação: com data de falecimento (efetiva), vira "Falecido" — a não ser que você escolha "Meu"
-const falecimentoEfetivo = computed(() => {
-  const f = fonteEfetiva('falecimento')
-  return f === 'tmdb' ? doTmdb('falecimento') : f === 'meu' ? form.value.falecimento : null
-})
-const situacaoTravada = computed(() => Boolean(falecimentoEfetivo.value) && !usaMeu('situacao'))
-const situacaoExibida = computed(() => (situacaoTravada.value ? 'falecido' : form.value.situacao || 'ativo'))
-function escolherSituacao(valor) {
-  form.value.situacao = valor
-  // escolher algo diferente de "Falecido" com data de falecimento = sua escolha prevalece
-  if (falecimentoEfetivo.value) escolherFonte('situacao', valor !== 'falecido')
-}
-
-const apoioValido = computed(() => {
-  const url = urlApoio.value.trim()
-  if (!url) return true
-  try { return ['http:', 'https:'].includes(new URL(url).protocol) } catch { return false }
-})
-
-const formatarData = (iso) => {
-  if (!iso) return ''
-  const [a, m, d] = String(iso).split('-')
-  return d && m && a ? `${d}/${m}/${a}` : iso
-}
-const resumoTmdb = (campo) => {
-  const v = doTmdb(campo)
-  if (!v) return ''
-  if (campo === 'nascimento' || campo === 'falecimento') return formatarData(v)
-  return v.length > 70 ? `${v.slice(0, 70)}…` : v
-}
-
-/*
- * Origem da biografia ao salvar: igual ao texto da wiki → 'wiki'; igual ao gerado → 'gerada';
- * igual ao que já estava → mantém; qualquer edição sua → 'manual'.
- */
-const bioOriginal = ref({ texto: '', origem: null })
-const bioDaWiki = ref('')
-function origemDaBiografia() {
-  const bio = form.value.biografia.trim()
-  if (!bio) return null
-  if (bioDaWiki.value && bio === bioDaWiki.value) return 'wiki'
-  if (props.textoGerado && bio === props.textoGerado.trim()) return 'gerada'
-  if (bio === bioOriginal.value.texto) return bioOriginal.value.origem
-  return 'manual'
-}
+/* ── salvar ─────────────────────────────────────────────────────────────────── */
 
 function salvar() {
   if (salvando.value) return
   if (form.value.foto.trim() && !linkPareceImagem.value) return
   if (props.ehDublador && !apoioValido.value) return
   salvando.value = true
-
-  const situacao = situacaoExibida.value
-  const complemento = {
-    ...form.value,
-    origemBiografia: origemDaBiografia(),
-    // "ativo" sem nada escolhido não precisa ser gravado
-    situacao: form.value.situacao || (situacao !== 'ativo' ? situacao : ''),
-    // só vale "Meu" onde há dado seu
-    sobrepor: [...sobrepor.value].filter((c) => (c === 'situacao' ? form.value.situacao : form.value[c])),
-  }
-  if (!props.semTmdb) complemento.nome = '' // nome de quem tem TMDB vem sempre do TMDB
-  const perfil = props.ehDublador
-    ? {
-        situacao,
-        // campos antigos, mantidos por compatibilidade
-        falecido: situacao === 'falecido',
-        emAtividade: situacao === 'ativo',
-        urlApoio: urlApoio.value.trim() || null,
-      }
-    : null
-  emit('salvar', { complemento, perfil })
+  emit('salvar', dadosParaSalvar({
+    form: form.value,
+    sobrepor: sobrepor.value,
+    situacao: situacaoExibida.value,
+    semTmdb: props.semTmdb,
+    ehDublador: props.ehDublador,
+    urlApoio: urlApoio.value,
+    origemBiografia: origemDaBiografia({
+      bio: form.value.biografia, daWiki: bioDaWiki.value, gerado: props.textoGerado, original: bioOriginal.value,
+    }),
+  }))
 }
 </script>
 
