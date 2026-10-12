@@ -16,6 +16,8 @@ import { useUiStore } from '@/stores/ui'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 import { usePassarSozinho } from '@/composables/usePassarSozinho'
+import { useArrastarSlides } from '@/composables/useArrastarSlides'
+import { alvoDoArrasto } from '@/utils/arrasto'
 import { INTERVALO_SUGESTOES } from '@/utils/aparencia'
 
 /* artes da semana no aparelho: { semana, itens: { chave: { poster, classificacao, exibido } } } (até 60)
@@ -115,7 +117,7 @@ function irPara(i, suave = true) {
 
 // mantém o centro na cópia do meio (salto sem animação = mesma imagem na tela)
 async function normalizar() {
-  if (n.value < 2 || arrasto?.moveu) return // arrastando: o salto tiraria o trilho do mouse
+  if (n.value < 2 || arrasto.emAndamento()) return // arrastando: o salto tiraria o trilho do mouse
   const p = posicao.value
   if (!loopou.value) {
     if (p < n.value) return
@@ -256,56 +258,30 @@ setTimeout(() => { if (props.midias.length && !artesProntas.value) { travarExibi
 
 
 /*
- * Arrastar com o mouse (no celular o dedo já rola o trilho nativamente).
- * Durante o arrasto o "snap" fica desligado e o trilho segue o mouse; ao soltar, vai para
- * o cartão seguinte/anterior (ou para o mais próximo, se arrastou vários). O clique que
- * vem depois de um arrasto é ignorado, para não abrir o título sem querer.
+ * Arrastar com o mouse (no celular o dedo já rola o trilho nativamente): composables/
+ * useArrastarSlides.js, o mesmo do banner. Antes de dar a volta, o mouse não leva o trilho
+ * para antes do 1º título; ao soltar, vai para o vizinho (utils/arrasto.js).
  */
-const LIMIAR_ARRASTO = 6   // px até contar como arrasto (abaixo disso é clique)
-const LIMIAR_TROCA = 40    // px para passar ao próximo cartão
-const arrastando = ref(false)
-let arrasto = null // { x, scroll, inicio, moveu }
-function aoPressionar(e) {
-  if (e.pointerType !== 'mouse' || e.button !== 0 || !trilho.value) return
-  arrasto = { x: e.clientX, scroll: trilho.value.scrollLeft, inicio: posicao.value, moveu: false }
+const minimoDoArrasto = () => {
+  if (loopou.value) return 0
+  const primeiro = cartoes()[0]
+  return (primeiro?.offsetLeft ?? 0) - ((trilho.value?.clientWidth ?? 0) - (primeiro?.offsetWidth ?? 0)) / 2
 }
-function aoMover(e) {
-  if (!arrasto || !trilho.value) return
-  const dx = e.clientX - arrasto.x
-  if (!arrasto.moveu) {
-    if (Math.abs(dx) < LIMIAR_ARRASTO) return
-    arrasto.moveu = true
-    arrastando.value = true
-    pausar('arrasto')
-    trilho.value.setPointerCapture?.(e.pointerId)
-  }
-  // antes de dar a volta, não passa do 1º título para a esquerda
-  const minimo = loopou.value ? 0 : (cartoes()[0]?.offsetLeft ?? 0) - (trilho.value.clientWidth - (cartoes()[0]?.offsetWidth ?? 0)) / 2
-  trilho.value.scrollLeft = Math.max(minimo, arrasto.scroll - dx)
-}
-function aoSoltar(e) {
-  if (!arrasto) return
-  const { x, inicio, moveu } = arrasto
-  arrasto = null
-  if (!moveu) return
-  trilho.value?.releasePointerCapture?.(e.pointerId)
-  medir()
-  const dx = e.clientX - x
-  let alvo = posicao.value
-  if (dx <= -LIMIAR_TROCA) alvo = Math.max(alvo, inicio + 1)
-  else if (dx >= LIMIAR_TROCA) alvo = Math.min(alvo, inicio - 1)
-  else alvo = inicio
-  if (!loopou.value) alvo = Math.max(0, alvo)
-  alvo = Math.min(alvo, cartoes().length - 1)
-  arrastando.value = false
-  irPara(alvo)
-  retomar('arrasto')
-  ignorarClique = true
-  setTimeout(() => { ignorarClique = false }, 0)
-}
-let ignorarClique = false
+const arrasto = useArrastarSlides(trilho, {
+  posicao: () => posicao.value,
+  limitar: (scroll) => Math.max(minimoDoArrasto(), scroll),
+  aoComecar: () => pausar('arrasto'),
+  aoSoltar({ dx, inicio }) {
+    medir()
+    let alvo = alvoDoArrasto({ dx, inicio, perto: posicao.value })
+    if (!loopou.value) alvo = Math.max(0, alvo)
+    irPara(Math.min(alvo, cartoes().length - 1))
+    retomar('arrasto')
+  },
+})
+const arrastando = arrasto.arrastando
 function aoClicarCartao(e, k, m) {
-  if (ignorarClique) return
+  if (!arrasto.cliqueLiberado()) return
   if (k === posicao.value) ui.abrirDetalhes(m)
   else irPara(k)
 }
@@ -380,11 +356,7 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
       class="trilho"
       :class="{ arrastando }"
       @scroll.passive="aoRolar"
-      @pointerdown="aoPressionar"
-      @pointermove="aoMover"
-      @pointerup="aoSoltar"
-      @pointercancel="aoSoltar"
-      @dragstart.prevent
+      v-on="arrasto.eventos"
     >
       <template v-if="carregando || !artesProntas">
         <div v-for="e in 2" :key="`e${e}`" class="cartao esqueleto espiao" :style="{ '--espioes': 2 }" aria-hidden="true"></div>

@@ -1,7 +1,9 @@
 <script setup>
 /*
  * Sugestões da Início no formato BANNER: um título por vez, numa cena larga na largura do
- * container, com o texto por cima. A outra forma é o CarrosselEscolhas (cartões de pôster);
+ * container, com o texto por cima. Os títulos ficam lado a lado num trilho com scroll-snap:
+ * o dedo arrasta nativamente, o touchpad rola para o lado e o mouse arrasta
+ * (composables/useArrastarSlides.js, o mesmo do carrossel). A outra forma é o CarrosselEscolhas (cartões de pôster);
  * quem escolhe é a pessoa, em Perfil → Aparência → "Sugestões para você".
  *
  * Os dois componentes têm o MESMO contrato com a Início (props, @ja-vi e o que é exposto),
@@ -13,7 +15,7 @@
  * nenhum backdrop, o pôster aparece inteiro no meio, com uma cópia desfocada preenchendo os
  * lados — o banner nunca fica com buraco preto.
  */
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { extrasDoCarrossel, imagem, imagemFundo, ondeAssistir, srcsetFundo } from '@/services/tmdb'
 import { CATALOGO_GENEROS, useConfigStore } from '@/stores/config'
 import { useHistoricoStore } from '@/stores/historico'
@@ -21,7 +23,9 @@ import { useUiStore } from '@/stores/ui'
 import { analisarProvedor, resumoOndeAssistir } from '@/utils/provedores'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
-import { usePassarSozinho } from '@/composables/usePassarSozinho'
+import { usePassarSozinho, useMenosMovimento } from '@/composables/usePassarSozinho'
+import { useArrastarSlides } from '@/composables/useArrastarSlides'
+import { alvoDoArrasto } from '@/utils/arrasto'
 import { INTERVALO_SUGESTOES } from '@/utils/aparencia'
 
 const props = defineProps({
@@ -60,35 +64,106 @@ const semCena = (m) => !cenaDe(m) && Boolean(m?.poster)
 const arteDe = (m) => cenaDe(m) || m?.poster || null
 const classificacaoDe = (m) => extras.value[m?.chave]?.classificacao?.codigo || null
 
-/* onde assistir do título à vista (consulta em cache, uma por título) */
+/*
+ * Onde assistir do título à vista e dos dois vizinhos (consulta em cache, uma por título):
+ * arrastando, o vizinho aparece antes de virar o atual, e já chega com os logos.
+ */
 const onde = ref({})
-watch([atual, chavesDe], async () => {
-  const m = atual.value
-  if (!m || m.chave in onde.value) return
-  const r = await ondeAssistir(m.tipo, m.id).catch(() => null)
-  onde.value = { ...onde.value, [m.chave]: r }
+const vizinhos = () => (n.value ? [...new Set([posicao.value - 1, posicao.value, posicao.value + 1])]
+  .map((i) => props.midias[((i % n.value) + n.value) % n.value]) : [])
+watch([posicao, chavesDe], async () => {
+  const faltam = vizinhos().filter((m) => m && !(m.chave in onde.value))
+  if (!faltam.length) return
+  const vindos = await Promise.all(faltam.map((m) => ondeAssistir(m.tipo, m.id).catch(() => null)))
+  onde.value = { ...onde.value, ...Object.fromEntries(faltam.map((m, i) => [m.chave, vindos[i]])) }
 }, { immediate: true })
 const meus = computed(() => new Set(config.filtros.streamingAtivo ? config.filtros.streamingSelecionados || [] : []))
-const ondeAtual = computed(() => resumoOndeAssistir(onde.value[atual.value?.chave], meus.value, { maxStreaming: 3, maxLoja: 2 }))
+const ondeDe = (m) => resumoOndeAssistir(onde.value[m?.chave], meus.value, { maxStreaming: 3, maxLoja: 2 })
 const nomeProvedor = (p) => analisarProvedor(p.nome).nome
 
 /* ─── navegação ─────────────────────────────────────────── */
-const irPara = (i) => { if (n.value) posicao.value = ((i % n.value) + n.value) % n.value }
+/*
+ * A posição sai do trilho (quem está mais perto da borda esquerda), não o contrário: assim o
+ * dedo, o touchpad, o mouse, as setas e as bolinhas usam a mesma régua.
+ */
+const trilho = ref(null)
+const slides = () => [...(trilho.value?.children || [])]
+let medindo = false
+function medir() {
+  medindo = false
+  const el = trilho.value
+  if (!el) return
+  let melhor = 0
+  let menor = Infinity
+  slides().forEach((item, i) => {
+    const d = Math.abs(item.offsetLeft - el.scrollLeft)
+    if (d < menor) { menor = d; melhor = i }
+  })
+  posicao.value = melhor
+}
+const aoRolar = () => { if (!medindo) { medindo = true; requestAnimationFrame(medir) } }
+
+/*
+ * Dar a volta (do último para o 1º e vice-versa) não atravessa a fila toda rolando: o trilho
+ * some rápido, salta sem animação e volta. Com "reduzir movimento", só salta.
+ */
+const menosMovimento = useMenosMovimento()
+const virando = ref(false)
+const ROLAGEM = { suave: 'smooth', salto: 'auto' }
+let viradaTimer = null
+function rolarAte(i, jeito = ROLAGEM.suave) {
+  const el = trilho.value
+  const item = slides()[i]
+  if (el && item) el.scrollTo({ left: item.offsetLeft, behavior: jeito })
+}
+function irPara(i) {
+  if (!n.value) return
+  const alvo = ((i % n.value) + n.value) % n.value
+  const deuVolta = Math.abs(alvo - posicao.value) > 1 && (i < 0 || i >= n.value)
+  if (!deuVolta) { rolarAte(alvo); return }
+  if (menosMovimento.value) { rolarAte(alvo, ROLAGEM.salto); return }
+  virando.value = true
+  clearTimeout(viradaTimer)
+  viradaTimer = setTimeout(() => {
+    rolarAte(alvo, ROLAGEM.salto)
+    virando.value = false
+  }, 200)
+}
 const anterior = () => irPara(posicao.value - 1)
 const proximo = () => irPara(posicao.value + 1)
 
 /* sorteio novo volta para o primeiro; trocar um cartão ("Já vi") deixa onde está */
-watch(chavesDe, (agora, antes) => {
+watch(chavesDe, async (agora, antes) => {
   const a = (agora || '').split(',')
   const b = (antes || '').split(',')
   const umaTroca = antes !== undefined && a.length === b.length && a.filter((k, i) => k !== b[i]).length === 1
-  if (!umaTroca) posicao.value = 0
+  if (umaTroca) return
+  posicao.value = 0
+  await nextTick()
+  if (trilho.value) trilho.value.scrollLeft = 0
 })
 
 function aoTeclar(e) {
   if (e.key === 'ArrowRight') { e.preventDefault(); proximo() }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); anterior() }
 }
+
+/* mouse: arrastar o trilho, como no carrossel (o dedo já rola sozinho) */
+const arrasto = useArrastarSlides(trilho, {
+  posicao: () => posicao.value,
+  aoComecar: () => pausar('arrasto'),
+  aoSoltar({ dx, inicio }) {
+    medir()
+    rolarAte(Math.min(Math.max(alvoDoArrasto({ dx, inicio, perto: posicao.value }), 0), n.value - 1))
+    retomar('arrasto')
+  },
+  /* touchpad: um título por gesto, parando nas pontas como o dedo e o mouse */
+  aoRodar: (direcao) => rolarAte(Math.min(Math.max(posicao.value + direcao, 0), n.value - 1)),
+})
+function abrir(m) {
+  if (arrasto.cliqueLiberado()) ui.abrirDetalhes(m)
+}
+onBeforeUnmount(() => clearTimeout(viradaTimer))
 
 /*
  * Passa sozinho, com o interruptor e as pausas do carrossel — a regra inteira está em
@@ -167,83 +242,87 @@ defineExpose({
   >
     <div v-if="carregando || !atual" class="banner esqueleto" aria-hidden="true" />
 
+    <!-- um slide por título, lado a lado: o trilho rola (dedo, touchpad, mouse, setas) -->
     <div
       v-else
-      class="banner radius-default overflow-hidden"
-      :class="{ trocando: atual.chave === trocando }"
-      role="group"
+      ref="trilho"
+      class="trilho d-flex gap-default"
+      :class="{ arrastando: arrasto.arrastando.value, virando }"
+      role="region"
+      aria-roledescription="carrossel"
+      aria-label="Sugestões para você"
       tabindex="0"
-      :aria-label="`Sugestão ${posicao + 1} de ${n}: ${atual.titulo}`"
-      :aria-busy="atual.chave === trocando"
+      v-on="arrasto.eventos"
+      @scroll.passive="aoRolar"
       @keydown="aoTeclar"
     >
-      <!-- as artes ficam empilhadas: a que está à vista aparece por cima, com fade -->
       <div
         v-for="(m, i) in midias"
         :key="m.chave"
-        class="arte"
-        :class="{ visivel: i === posicao, 'sem-cena': semCena(m) }"
-        aria-hidden="true"
+        class="banner radius-default overflow-hidden"
+        :class="{ trocando: m.chave === trocando }"
+        role="group"
+        aria-roledescription="slide"
+        :aria-label="`Sugestão ${i + 1} de ${n}: ${m.titulo}`"
+        :aria-busy="m.chave === trocando"
+        :inert="i !== posicao"
       >
-        <img v-if="semCena(m)" class="arte-desfoque" :src="imagem(m.poster, 'c')" alt="" />
-        <img
-          v-if="arteDe(m)"
-          class="arte-img"
-          :src="semCena(m) ? imagem(m.poster, 'g') : imagemFundo(arteDe(m))"
-          :srcset="semCena(m) ? undefined : srcsetFundo(arteDe(m))"
-          sizes="(max-width: 1100px) 100vw, 1072px"
-          alt=""
-          :loading="i === 0 ? 'eager' : 'lazy'"
-        />
-      </div>
-      <div class="veu" aria-hidden="true" />
-
-      <!-- a área clicável é só a arte: os botões em cima continuam clicáveis -->
-      <button
-        class="abrir"
-        type="button"
-        :aria-label="`Abrir ${atual.titulo}`"
-        @click="ui.abrirDetalhes(atual)"
-      />
-
-      <div class="acoes-topo d-flex gap-sx">
-        <BotaoQueroVer :midia="atual" />
-        <button
-          class="botao-redondo ja-vi"
-          :class="{ on: historico.jaAssistiu(atual.chave) }"
-          type="button"
-          :disabled="Boolean(trocando)"
-          :aria-label="`Já vi ${atual.titulo}: tirar das sugestões`"
-          title="Já vi"
-          @click.stop="emit('ja-vi', atual)"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-            <path d="m9 12 2 2 4-4" />
-          </svg>
-        </button>
-        <BotaoLista :midia="atual" />
-      </div>
-
-      <div class="texto d-grid gap-sx p-md">
-        <span v-if="novidade(atual)" class="selo radius-pilula">Novidade</span>
-        <strong class="titulo">{{ atual.titulo }}</strong>
-        <span class="info d-flex align-center gap-sx flex-wrap">
-          <span v-if="classificacaoDe(atual)" class="classif" :class="`c-${classificacaoDe(atual)}`">{{ classificacaoDe(atual) }}</span>
-          {{ infoDe(atual) }}
-        </span>
-        <p v-if="atual.sinopse" class="sinopse">{{ atual.sinopse }}</p>
-        <span v-if="ondeAtual?.lista.length" class="onde d-flex align-center gap-sx">
+        <div class="arte" :class="{ 'sem-cena': semCena(m) }" aria-hidden="true">
+          <img v-if="semCena(m)" class="arte-desfoque" :src="imagem(m.poster, 'c')" alt="" />
           <img
-            v-for="p in ondeAtual.lista"
-            :key="p.id"
-            class="onde-logo radius-sx"
-            :src="imagem(p.logo, 'p')"
-            :alt="nomeProvedor(p)"
-            :title="nomeProvedor(p)"
-            loading="lazy"
+            v-if="arteDe(m)"
+            class="arte-img"
+            :src="semCena(m) ? imagem(m.poster, 'g') : imagemFundo(arteDe(m))"
+            :srcset="semCena(m) ? undefined : srcsetFundo(arteDe(m))"
+            sizes="(max-width: 1100px) 100vw, 1072px"
+            alt=""
+            :loading="i === 0 ? 'eager' : 'lazy'"
           />
-        </span>
+        </div>
+        <div class="veu" aria-hidden="true" />
+
+        <!-- a área clicável é só a arte: os botões em cima continuam clicáveis -->
+        <button class="abrir" type="button" :aria-label="`Abrir ${m.titulo}`" @click="abrir(m)" />
+
+        <div class="acoes-topo d-flex gap-sx">
+          <BotaoQueroVer :midia="m" />
+          <button
+            class="botao-redondo ja-vi"
+            :class="{ on: historico.jaAssistiu(m.chave) }"
+            type="button"
+            :disabled="Boolean(trocando)"
+            :aria-label="`Já vi ${m.titulo}: tirar das sugestões`"
+            title="Já vi"
+            @click.stop="emit('ja-vi', m)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </button>
+          <BotaoLista :midia="m" />
+        </div>
+
+        <div class="texto d-grid gap-sx p-md">
+          <span v-if="novidade(m)" class="selo radius-pilula">Novidade</span>
+          <strong class="titulo">{{ m.titulo }}</strong>
+          <span class="info d-flex align-center gap-sx flex-wrap">
+            <span v-if="classificacaoDe(m)" class="classif" :class="`c-${classificacaoDe(m)}`">{{ classificacaoDe(m) }}</span>
+            {{ infoDe(m) }}
+          </span>
+          <p v-if="m.sinopse" class="sinopse">{{ m.sinopse }}</p>
+          <span v-if="ondeDe(m)?.lista.length" class="onde d-flex align-center gap-sx">
+            <img
+              v-for="p in ondeDe(m).lista"
+              :key="p.id"
+              class="onde-logo radius-sx"
+              :src="imagem(p.logo, 'p')"
+              :alt="nomeProvedor(p)"
+              :title="nomeProvedor(p)"
+              loading="lazy"
+            />
+          </span>
+        </div>
       </div>
     </div>
 
@@ -265,8 +344,28 @@ defineExpose({
 
 <style scoped>
 .banner-palco { position: relative; }
+/* trilho: um slide por vez, preso pelo snap; a barra de rolagem fica escondida */
+.trilho {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain; /* puxar além do último não vira "voltar página" */
+  scrollbar-width: none;
+  border-radius: 16px;
+  transition: opacity 0.2s ease;
+}
+.trilho::-webkit-scrollbar { display: none; }
+.trilho:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .trilho { cursor: grab; } }
+/* arrastando com o mouse: segue o ponteiro (sem snap) e nada é selecionado */
+.trilho.arrastando { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.trilho.arrastando .abrir { cursor: grabbing; }
+/* dando a volta (último → 1º): some rápido, salta e volta */
+.trilho.virando { opacity: 0; }
 .banner {
   position: relative;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always; /* um puxão rápido passa um título, não vários */
   width: 100%;
   /* desktop: panorâmico; o texto cabe ao lado da imagem. Telas menores vão ficando mais
      altas, senão sobra faixa de imagem e falta espaço para o título e a sinopse. */
@@ -276,14 +375,12 @@ defineExpose({
 }
 .banner.esqueleto { border-radius: 16px; }
 .banner.trocando { opacity: 0.55; transition: opacity 0.2s; }
+.banner .arte-img { -webkit-user-drag: none; }
 
 .arte {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 0.5s ease;
 }
-.arte.visivel { opacity: 1; }
 .arte-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* sem cena: o pôster aparece inteiro no meio e uma cópia borrada preenche os lados */
 .arte.sem-cena .arte-img { object-fit: contain; }
@@ -298,7 +395,7 @@ defineExpose({
   opacity: 0.6;
 }
 @media (prefers-reduced-motion: reduce) {
-  .arte { transition: none; }
+  .trilho { transition: none; }
 }
 
 /* escuro embaixo e à esquerda, para o texto ler sobre qualquer cena */
