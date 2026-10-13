@@ -13,6 +13,7 @@ import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import ItemAviso from '@/components/ItemAviso.vue'
 import AvisosNoCelular from '@/components/AvisosNoCelular.vue'
+import DubladoresSeguidos from '@/components/DubladoresSeguidos.vue'
 import { useAbrirAviso, useDestaqueAvisos } from '@/composables/useDestaqueAvisos'
 import { useAvisosStore } from '@/stores/avisos'
 import { useConfigStore } from '@/stores/config'
@@ -89,6 +90,8 @@ function alternarTipo(id, valor) {
       @click="abrirProximo(e)"
     />
   </section>
+
+  <DubladoresSeguidos class="av-grupo" />
 
   <section class="av-grupo d-grid gap-sx">
     <h2 class="av-titulo">Avisar sobre</h2>

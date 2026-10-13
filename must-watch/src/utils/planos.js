@@ -58,9 +58,9 @@ export const RECURSOS = {
 
 /* os limites numéricos. `null` = sem limite. */
 export const LIMITES = {
-  gratis: { listas: 3, titulosOcultos: 10, traktMinutos: 60 },
-  pro: { listas: 30, titulosOcultos: 200, traktMinutos: 15 },
-  cinefilo: { listas: null, titulosOcultos: null, traktMinutos: 5 },
+  gratis: { listas: 3, titulosOcultos: 10, traktMinutos: 60, dubladores: 5 },
+  pro: { listas: 30, titulosOcultos: 200, traktMinutos: 15, dubladores: 50 },
+  cinefilo: { listas: null, titulosOcultos: null, traktMinutos: 5, dubladores: null },
 }
 
 /*
@@ -72,6 +72,7 @@ export const CHAVES_DE_LIMITE = {
   listas: { nome: 'Listas criadas', minimo: 1, maximo: 1000, aceitaSemLimite: true },
   titulosOcultos: { nome: 'Títulos escondidos', minimo: 1, maximo: 1000, aceitaSemLimite: true },
   traktMinutos: { nome: 'Minutos entre sincronizações do Trakt', publico: 'Sincronizar com o Trakt', minimo: 1, maximo: 1440, aceitaSemLimite: false },
+  dubladores: { nome: 'Dubladores seguidos', minimo: 1, maximo: 1000, aceitaSemLimite: true },
 }
 
 const porId = (id) => PLANOS.find((p) => p.id === id) || PLANOS[0]
@@ -188,6 +189,7 @@ export function textoDoLimite(chave, valor) {
   }
   if (chave === 'listas') return valor === 1 ? '1 lista' : `${valor} listas`
   if (chave === 'titulosOcultos') return valor === 1 ? '1 título' : `${valor} títulos`
+  if (chave === 'dubladores') return valor === 1 ? '1 dublador' : `${valor} dubladores`
   return String(valor)
 }
 
@@ -253,3 +255,7 @@ export function incoerencias(m = matriz) {
   }
   return achados
 }
+
+/* o aviso de quem tentou seguir mais dubladores do que o plano deixa */
+export const avisoLimiteDubladores = (plano) =>
+  `O plano ${nomeDoPlano(plano)} segue até ${textoDoLimite('dubladores', limiteDe(plano, 'dubladores'))}. Deixe de seguir alguém (Perfil → Avisos) ou mude de plano.`

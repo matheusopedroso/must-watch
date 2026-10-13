@@ -240,7 +240,17 @@ test('o texto do limite é o que vai na tela', () => {
 test('o rótulo público do limite é usado quando o nome técnico ficaria estranho na tela', () => {
   reporMatrizPadrao()
   const nomes = comparativo()[0].limites.map((l) => l.nome)
-  assert.deepEqual(nomes, ['Listas criadas', 'Títulos escondidos', 'Sincronizar com o Trakt'])
+  assert.deepEqual(nomes, ['Listas criadas', 'Títulos escondidos', 'Sincronizar com o Trakt', 'Dubladores seguidos'])
   // a tela de admin continua com o nome técnico, que é o que descreve o campo numérico
   assert.equal(CHAVES_DE_LIMITE.traktMinutos.nome, 'Minutos entre sincronizações do Trakt')
+})
+
+import { avisoLimiteDubladores, textoDoLimite as textoLimite } from '@/utils/planos'
+
+test('dubladores seguidos: texto do limite e aviso de quem passou do teto', () => {
+  reporMatrizPadrao()
+  assert.equal(textoLimite('dubladores', 5), '5 dubladores')
+  assert.equal(textoLimite('dubladores', 1), '1 dublador')
+  assert.equal(textoLimite('dubladores', null), 'Sem limite')
+  assert.match(avisoLimiteDubladores('gratis'), /^O plano Grátis segue até 5 dubladores\./)
 })

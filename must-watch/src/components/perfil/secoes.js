@@ -32,8 +32,8 @@ export const SECOES = [
   {
     id: 'avisos',
     titulo: 'Avisos',
-    descricao: 'Episódio novo, estreias e avisos no celular',
-    subtitulo: 'episódios novos e estreias',
+    descricao: 'Episódio novo, estreias, vozes que você segue e avisos no celular',
+    subtitulo: 'episódios novos, estreias e vozes',
     icone: 'avisos',
   },
   {

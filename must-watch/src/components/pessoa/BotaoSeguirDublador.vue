@@ -2,24 +2,32 @@
 /*
  * "Seguir" na página do dublador: título novo no app com a voz dele vira aviso (Perfil → Avisos
  * e, com os avisos no celular ligados, notificação — functions/notificacoes.js). Fica na conta,
- * junto do que a pessoa acompanha (stores/acompanhamento.js). Precisa de conta Google.
+ * junto do que a pessoa acompanha (stores/acompanhamento.js). Precisa de conta Google, e o
+ * plano tem um teto de dubladores seguidos (utils/planos.js). A lista fica em Perfil → Avisos.
  */
 import { computed } from 'vue'
 import { usePulo, vibrar } from '@/composables/useFeedback'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useUiStore } from '@/stores/ui'
+import { usePlano } from '@/composables/usePlano'
+import { avisoLimiteDubladores } from '@/utils/planos'
 
 const props = defineProps({
   pessoa: { type: Object, required: true }, // { id, nome, foto }
 })
 const acompanhamento = useAcompanhamentoStore()
 const ui = useUiStore()
+const plano = usePlano()
 
 const seguindo = computed(() => acompanhamento.estaSeguindoDublador(props.pessoa.id))
 const pulou = usePulo(seguindo, 500)
 
 async function clicar() {
   if (!(await ui.exigirLogin('lista', () => clicar()))) return
+  if (!seguindo.value && plano.atingiu('dubladores', acompanhamento.listaDubladoresSeguidos().length)) {
+    ui.avisar(avisoLimiteDubladores(plano.plano.value))
+    return
+  }
   vibrar()
   const agora = acompanhamento.alternarSeguirDublador(props.pessoa)
   ui.avisar(agora
