@@ -23,6 +23,8 @@ const props = defineProps({
   titulos: { type: Array, default: () => [] },        // as mesmas, por obra (useDublagemDaPessoa)
   atoresDublados: { type: Array, default: () => [] }, // as mesmas, por ator
   vozes: { type: Array, default: () => [] },          // quem já dublou esta pessoa
+  direcaoDublagem: { type: Array, default: () => [] }, // obras em que dirigiu a dublagem (indices/creditosFicha)
+  traducao: { type: Array, default: () => [] },        // obras em que traduziu
 })
 const emit = defineEmits(['abrir-voz', 'ver-trabalhos'])
 
@@ -32,7 +34,10 @@ const LIMITE_VOZES = 4
 const biografiaAberta = ref(false)
 const biografiaLonga = computed(() => (props.pessoa.biografia?.length || 0) > 600)
 
-const ficha = computed(() => fichaDaPessoa({ pessoa: props.pessoa, creditos: props.pessoa.creditos, dublagens: props.dublagens }))
+const ficha = computed(() => fichaDaPessoa({
+  pessoa: props.pessoa, creditos: props.pessoa.creditos, dublagens: props.dublagens,
+  direcaoDublagem: props.direcaoDublagem, traducao: props.traducao,
+}))
 const estudios = computed(() => estudiosFrequentes(props.dublagens).map((e) => ({ ...e, id: slugEstudio(e.nome) })))
 const conhecidas = computed(() => conhecidoPor(props.pessoa.creditos, { ehDiretor: props.ehDiretor }))
 const recentes = computed(() => dublagensRecentes(props.titulos))

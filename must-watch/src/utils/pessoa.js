@@ -6,7 +6,7 @@
 import { dataCurta } from '@/utils/midia'
 
 /* as abas válidas na URL (?aba=…): créditos do TMDB e as três de dublagem */
-export const ABAS_PESSOA = ['atuacao', 'direcao', 'producao', 'roteiro', 'eleMesmo', 'outros', 'dubladores', 'dublados', 'titulos']
+export const ABAS_PESSOA = ['atuacao', 'direcao', 'producao', 'roteiro', 'eleMesmo', 'outros', 'dubladores', 'dublados', 'titulos', 'dirDublagem', 'traducao']
 /* as duas seções da página (?secao=…), como Detalhes | Elenco no título; as abas acima ficam em Trabalhos */
 export const SECOES_PESSOA = ['detalhes', 'trabalhos']
 
@@ -107,10 +107,11 @@ export function rotulosDeCreditos(ehDiretor) {
 
 /*
  * As abas que aparecem (só as que têm algo), com o total. As de dublagem — Atores dublados,
- * Títulos dublados, Dubladores — entram logo depois de Atuação (ou no fim, sem Atuação).
- *   { rotulos, creditos, dublados, titulos, vozes }   (os três últimos: quantos de cada)
+ * Títulos dublados, Dubladores, Direção de dublagem, Tradução — entram logo depois de Atuação
+ * (ou no fim, sem Atuação).
+ *   { rotulos, creditos, dublados, titulos, vozes, dirDublagem, traducao }   (os cinco últimos: quantos de cada)
  */
-export function abasDaPessoa({ rotulos, creditos = {}, dublados = 0, titulos = 0, vozes = 0 }) {
+export function abasDaPessoa({ rotulos, creditos = {}, dublados = 0, titulos = 0, vozes = 0, dirDublagem = 0, traducao = 0 }) {
   const abas = Object.entries(rotulos)
     .map(([id, rotulo]) => ({ id, rotulo, total: creditos[id]?.length || 0 }))
     .filter((aba) => aba.total)
@@ -118,6 +119,8 @@ export function abasDaPessoa({ rotulos, creditos = {}, dublados = 0, titulos = 0
     dublados && { id: 'dublados', rotulo: 'Atores dublados', total: dublados },
     titulos && { id: 'titulos', rotulo: 'Títulos dublados', total: titulos },
     vozes && { id: 'dubladores', rotulo: 'Dubladores', total: vozes },
+    dirDublagem && { id: 'dirDublagem', rotulo: 'Direção de dublagem', total: dirDublagem },
+    traducao && { id: 'traducao', rotulo: 'Tradução', total: traducao },
   ].filter(Boolean)
   const atuacao = abas.findIndex((aba) => aba.id === 'atuacao')
   if (atuacao >= 0) abas.splice(atuacao + 1, 0, ...abasDublagem)

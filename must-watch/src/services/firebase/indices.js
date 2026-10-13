@@ -2,6 +2,8 @@ import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { gerarIndiceBuscaDubladoresFirebase, gerarIndicePessoasLocaisFirebase, listaDeDubladores } from './pessoas.js'
 import { apagarCopia, modoTesteAtivo } from '@/services/modoTeste'
 import { chaveCurta, lerVozes, montarVozesDasObras, partesNecessarias } from '@/utils/vozes'
+import { cacheDiario } from '@/utils/cacheDiario'
+import { chaveDeNome, creditosDoNome, parteDoNome } from '@/utils/creditosFicha'
 
 /*
  * Admin → "Atualizar índices": lê dubladores/ e pessoas/ UMA vez cada e monta os
@@ -64,6 +66,31 @@ export async function carregarVozesDasObrasFirebase(chaves = []) {
   const partes = partesNecessarias(curtas, Number(principal.partes) || 1).filter((n) => n > 0)
   const extras = await Promise.all(partes.map((n) => lerIndice(`vozesDasObras-${n}`)))
   return lerVozes(principal, extras.filter(Boolean))
+}
+
+/*
+ * Página da pessoa: "Direção de dublagem" e "Tradução" (indices/creditosFicha, rotina de domingo,
+ * functions/creditosFicha.js). Lê o documento principal e, se o nome cair noutra parte, só ela;
+ * cada um fica guardado no aparelho até virar o dia (1 ou 2 leituras por aparelho por dia).
+ *   → { direcao: [obra], traducao: [obra] } (vazio se o índice ainda não existe)
+ */
+const docsCreditos = new Map() // memória da sessão (vale também quando o aparelho não guardou)
+async function docCreditos(parte) {
+  if (docsCreditos.has(parte)) return docsCreditos.get(parte)
+  const cache = cacheDiario(`mustwatch:creditos-ficha-${parte}`)
+  let doc = cache.ler()
+  if (!doc) {
+    doc = await lerIndice(parte ? `creditosFicha-${parte}` : 'creditosFicha')
+    cache.guardar(doc)
+  }
+  docsCreditos.set(parte, doc)
+  return doc
+}
+export async function carregarCreditosFichaFirebase(nome) {
+  const principal = await docCreditos(0)
+  if (!principal) return creditosDoNome(null, nome)
+  const parte = parteDoNome(chaveDeNome(nome), Number(principal.partes) || 1)
+  return creditosDoNome(parte ? await docCreditos(parte) : principal, nome)
 }
 
 // tamanho dos documentos que crescem com o cadastro (reconstrução semanal)

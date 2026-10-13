@@ -18,6 +18,7 @@ import { useDublagemDaPessoa } from '@/composables/useDublagemDaPessoa'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { useCartaoDublador } from '@/composables/useCartaoDublador'
+import { useCreditosFicha } from '@/composables/useCreditosFicha'
 import { ABAS_PESSOA, ROTULO_SITUACAO, SECOES_PESSOA, abasDaPessoa, linhaDaPessoa, linkImdbDaPessoa, opcoesMaisDaPessoa, rotulosDeCreditos, situacaoDaPessoa } from '@/utils/pessoa'
 import { voltarOu } from '@/utils/navegacao'
 import { origemFoto } from '@/utils/origemFoto'
@@ -65,7 +66,15 @@ const { id, semTmdb, pessoa, pessoaBase, complemento, erro, dublagens, perfilDub
 
 // aba na URL (?aba=dublados): voltar para a página reabre a mesma aba.
 // Padrão: atuação (direção, para diretor); para pessoa só do app (sem TMDB), atores dublados.
-const abaPessoa = useAbaNaUrl({ validas: ABAS_PESSOA, padrao: () => (semTmdb.value ? 'dublados' : ehDiretor ? 'direcao' : 'atuacao') })
+// Se a pessoa não tem essa categoria (ex.: só dirige dublagens), abre a primeira que ela tem.
+const abaPreferida = () => (semTmdb.value ? 'dublados' : ehDiretor ? 'direcao' : 'atuacao')
+const abaPessoa = useAbaNaUrl({
+  validas: ABAS_PESSOA,
+  padrao: () => {
+    const existentes = abasPessoa.value.map((a) => a.id)
+    return !existentes.length || existentes.includes(abaPreferida()) ? abaPreferida() : existentes[0]
+  },
+})
 
 const {
   ehAdmin, desativada, menuAdmin, ocupadoAdmin, opcoesAdmin, escolherAdmin,
@@ -103,6 +112,10 @@ const { vozes: vozesDoAtor, atoresDublados, titulos: titulosDublados } = useDubl
 const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
 const cartao = useCartaoDublador({ pessoa, dublagens, titulos: titulosDublados, atoresDublados })
 const rotulosCreditos = rotulosDeCreditos(ehDiretor)
+// direção e tradução das dublagens (fichas das obras), pelo nome: indices/creditosFicha
+const creditosFicha = useCreditosFicha(() => pessoa.value?.nome)
+const ROTULO_FICHA = { dirDublagem: 'Direção de dublagem', traducao: 'Tradução' }
+const obrasDaFicha = computed(() => (abaPessoa.value === 'dirDublagem' ? creditosFicha.direcao.value : creditosFicha.traducao.value))
 const creditosPessoa = computed(() => pessoa.value?.creditos || {})
 const abasPessoa = computed(() => abasDaPessoa({
   rotulos: rotulosCreditos,
@@ -110,6 +123,8 @@ const abasPessoa = computed(() => abasDaPessoa({
   dublados: atoresDublados.value.length,
   titulos: titulosDublados.value.length,
   vozes: vozesDoAtor.value.length,
+  dirDublagem: creditosFicha.direcao.value.length,
+  traducao: creditosFicha.traducao.value.length,
 }))
 const rotuloCreditoAtual = computed(() => rotulosCreditos[abaPessoa.value] || 'Filmografia')
 const ehAbaCredito = computed(() => Object.hasOwn(rotulosCreditos, abaPessoa.value))
@@ -290,6 +305,8 @@ async function abrirEpisodios(obra) {
           :titulos="titulosDublados"
           :atores-dublados="atoresDublados"
           :vozes="vozesDoAtor"
+          :direcao-dublagem="creditosFicha.direcao.value"
+          :traducao="creditosFicha.traducao.value"
           @abrir-voz="vozAberta = $event"
           @ver-trabalhos="verTrabalhos"
         />
@@ -360,6 +377,15 @@ async function abrirEpisodios(obra) {
             :obras="creditosPessoa[abaPessoa] || []"
             :tem-adulto-oculto="Boolean(pessoa.obras?.some((obra) => obra.adulto))"
             @episodios="abrirEpisodios"
+          />
+
+          <!-- direção e tradução das dublagens: o mesmo cartão de crédito, com "Delart · 2011" -->
+          <AbaCreditos
+            v-if="ROTULO_FICHA[abaPessoa]"
+            :key="`ficha-${id}-${abaPessoa}`"
+            :aba="abaPessoa"
+            :rotulo="ROTULO_FICHA[abaPessoa]"
+            :obras="obrasDaFicha"
           />
         </template>
       </main>

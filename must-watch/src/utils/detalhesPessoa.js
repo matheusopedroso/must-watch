@@ -136,7 +136,7 @@ export function dublagensRecentes(titulos = [], limite = 12) {
  * A ficha da aba Detalhes: [{ rotulo, valor }], só com o que existir.
  * Nascimento e local já estão no topo da página — não se repetem aqui.
  */
-export function fichaDaPessoa({ pessoa, creditos, dublagens = [] }) {
+export function fichaDaPessoa({ pessoa, creditos, dublagens = [], direcaoDublagem = [], traducao = [] }) {
   const ficha = []
   const area = AREAS_TMDB[pessoa?.departamento]
   if (area && !pessoa?.local) ficha.push({ rotulo: 'Área', valor: area })
@@ -164,6 +164,9 @@ export function fichaDaPessoa({ pessoa, creditos, dublagens = [] }) {
       ].filter(Boolean).join(' · '),
     })
   }
+  // da ficha das obras (indices/creditosFicha): quem dirigiu ou traduziu a dublagem
+  if (direcaoDublagem.length) ficha.push({ rotulo: 'Direção de dublagem', valor: plural(direcaoDublagem.length, 'título', 'títulos') })
+  if (traducao.length) ficha.push({ rotulo: 'Tradução', valor: plural(traducao.length, 'título', 'títulos') })
   return ficha
 }
 

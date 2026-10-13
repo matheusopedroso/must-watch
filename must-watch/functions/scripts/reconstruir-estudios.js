@@ -6,6 +6,7 @@
     3. gera o índice da Busca (indices/dubladoresBusca) e a cobertura (indices/cobertura)
     4. registra os tamanhos e o resultado da limpeza (indices/saude, visto em Admin → Auditoria)
     5. escolhe os dubladores da semana da faixa "Com a voz de…" da Início (indices/dublagemDestaques)
+    6. quem dublou cada obra (indices/vozesDasObras) e 7. quem dirigiu e traduziu (indices/creditosFicha)
   Rode quando quiser ver tudo atualizado na hora (ex.: depois de uma importação grande).
   Sem --gravar, só mostra o que faria. Em ambos os casos salva a lista completa dos vínculos soltos
   num CSV ao lado do script (vinculos-soltos-AAAA-MM-DD.csv): serve de cópia do que foi apagado.
@@ -33,7 +34,7 @@ async function main() {
   const db = getFirestore()
   const { executarRotina } = require('../rotina.js')
 
-  const { estudios: r, limpeza, cobertura, busca, destaques, vozes, leituras, orfaos, revisar } = await executarRotina(db, { gravar })
+  const { estudios: r, limpeza, cobertura, busca, destaques, vozes, creditosFicha, leituras, orfaos, revisar } = await executarRotina(db, { gravar })
 
   // lista completa num CSV (abre no Excel): o que seria/foi apagado e o que ficou para revisar
   if (orfaos.length || revisar.length) {
@@ -50,6 +51,7 @@ async function main() {
   console.log(`${leituras} leituras (dubladores + dublagens)`)
   console.log(`Faixa "Com a voz de…" da Início: ${destaques.dubladores} dubladores nesta semana${gravar ? ' (gravado)' : ''}`)
   console.log(`Vozes das obras (Retrospectiva): ${vozes.obras} obras, ${vozes.dubladores} dubladores, ${Math.round(vozes.bytes / 1024)} KB em ${vozes.partes} parte(s)${gravar ? ' (gravado)' : ''}`)
+  console.log(`Direção e tradução (página da pessoa): ${creditosFicha.pessoas} pessoas, ${Math.round(creditosFicha.bytes / 1024)} KB em ${creditosFicha.partes} parte(s)${gravar ? ' (gravado)' : ''}`)
   console.log(`Vínculos soltos (dublador não está mais no título): ${limpeza.orfaos} (limite de segurança: ${limpeza.limite})`)
   for (const e of limpeza.exemplos) console.log(`  ex.: ${e}`)
   console.log(`Para revisar (dublador está no título, mas com outro ator; não apaga): ${limpeza.revisar}`)
