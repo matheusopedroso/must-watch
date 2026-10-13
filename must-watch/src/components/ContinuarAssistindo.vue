@@ -9,6 +9,7 @@
 import { nextTick, ref, watch } from 'vue'
 import ModalAcoes from './ModalAcoes.vue'
 import CabecalhoSecao from './CabecalhoSecao.vue'
+import IconeApp from './IconeApp.vue'
 import { imagem } from '@/services/tmdb'
 import { useTrilho } from '@/composables/useTrilho'
 import { useFilaContinuar } from '@/composables/useFilaContinuar'
@@ -68,60 +69,60 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
         class="continuar-item cartao-vivo"
         @click="continuar(item)"
       >
-        <button
-          class="continuar-capa capa-viva"
-          type="button"
-          :aria-label="`Abrir ${item.titulo}`"
-          @click.stop="continuar(item)"
-        >
-          <img
-            v-if="item.imagem"
-            :src="imagem(item.imagem, 'g')"
-            :alt="`Imagem de ${item.titulo}`"
-            loading="lazy"
-          />
-          <div v-else class="capa-vazia">sem imagem</div>
-
-          <!-- selo no padrão dos cards do app (CartaoNovidade): estreia do próximo episódio
-               ou a duração; temporada/episódio já aparecem embaixo do card -->
-          <span v-if="item.estreia" class="capa-selo estreia">Próximo: {{ item.estreia }}</span>
-          <span v-else-if="item.progresso" class="capa-selo progresso">{{ item.progresso }}%</span>
-          <span v-else-if="item.duracao" class="capa-selo">{{ item.duracao }}</span>
-
-          <!-- quanto falta, na borda de baixo da capa (Trakt → /sync/playback) -->
-          <span
-            v-if="item.progresso"
-            class="barra-progresso"
-            role="img"
-            :aria-label="`${item.progresso}% assistido`"
+        <!-- a capa e os botões por cima dela (⋮ no alto, "visto" embaixo, como nos cartões de título) -->
+        <div class="position-relative">
+          <button
+            class="continuar-capa capa-viva"
+            type="button"
+            :aria-label="`Abrir ${item.titulo}`"
+            @click.stop="continuar(item)"
           >
-            <i :style="{ width: `${Math.min(100, item.progresso)}%` }"></i>
-          </span>
-        </button>
-        <button
-          class="menu-pontos"
-          type="button"
-          :aria-label="`Opções de ${item.titulo}`"
-          @click.stop="itemMenu = item"
-        >
-          ⋮
-        </button>
+            <img
+              v-if="item.imagem"
+              :src="imagem(item.imagem, 'g')"
+              :alt="`Imagem de ${item.titulo}`"
+              loading="lazy"
+            />
+            <div v-else class="capa-vazia">sem imagem</div>
 
-        <div class="continuar-titulo-linha d-flex align-center gap-sx m-t-sx">
-          <h3 class="nome-vivo" :title="item.titulo">{{ item.titulo }}</h3>
+            <!-- selo no padrão dos cards do app (CartaoNovidade): estreia do próximo episódio
+                 ou a duração; temporada/episódio já aparecem embaixo do card -->
+            <span v-if="item.estreia" class="capa-selo estreia">Próximo: {{ item.estreia }}</span>
+            <span v-else-if="item.progresso" class="capa-selo progresso">{{ item.progresso }}%</span>
+            <span v-else-if="item.duracao" class="capa-selo">{{ item.duracao }}</span>
+
+            <!-- quanto falta, na borda de baixo da capa (Trakt → /sync/playback) -->
+            <span
+              v-if="item.progresso"
+              class="barra-progresso"
+              role="img"
+              :aria-label="`${item.progresso}% assistido`"
+            >
+              <i :style="{ width: `${Math.min(100, item.progresso)}%` }"></i>
+            </span>
+          </button>
+          <button
+            class="menu-pontos"
+            type="button"
+            :aria-label="`Opções de ${item.titulo}`"
+            @click.stop="itemMenu = item"
+          >
+            ⋮
+          </button>
+          <!-- marcar o episódio como visto: o mesmo botão redondo do canto dos cartões de título -->
           <button
             v-if="item.tipo === 'serie' && item.temporada && !item.estreia"
-            class="check-continuar"
+            class="botao-redondo position-absolute inset-b-sx inset-r-sx z-index-3"
             type="button"
             :aria-label="`Marcar ${item.etiqueta} como visto`"
             :title="`Marcar ${item.etiqueta} como visto`"
             @click.stop="marcarVisto(item)"
           >
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="M5 12.5 9.2 17 19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <IconeApp nome="olho" />
           </button>
         </div>
+
+        <h3 class="nome-vivo m-t-sx" :title="item.titulo">{{ item.titulo }}</h3>
 
         <p class="continuar-meta">
           {{ item.etiqueta }}
@@ -287,10 +288,9 @@ font-size: 24px;
   background: rgba(20, 16, 10, 0.45);
 }
 
-.continuar-titulo-linha h3 {
+.continuar-item h3 {
   min-width: 0;
-  flex: 1 1 auto;
-margin: 0;
+  margin-bottom: 0;
   color: var(--cream);
 font-size: 12px;
   line-height: 1.2;
@@ -298,32 +298,6 @@ font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.check-continuar {
-  width: 26px;
-  height: 26px;
-  flex: 0 0 26px;
-padding: 4px;
-margin: -4px -4px -4px 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: #9a3ce6;
-  cursor: pointer;
-  transition: background .15s, transform .15s;
-}
-.check-continuar:hover {
-  background: rgba(154, 60, 230, 0.15);
-}
-.check-continuar:active {
-  transform: scale(.88);
-}
-
-.check-continuar svg {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 .continuar-meta {
