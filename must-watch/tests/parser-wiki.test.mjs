@@ -140,3 +140,17 @@ test('Correções de nomes: grafias erradas e apelidos viram o nome certo', asyn
   assert.equal(corrigirNome('Tatiane Kelpmair'), 'Tatiane Keplmair')
   assert.equal(corrigirNome('Fulano de Tal'), 'Fulano de Tal') // sem correção: fica como veio
 })
+
+test('O Estranho Mundo de Jack: cada dublador na(s) versão(ões) da coluna — o colspan dá as duas', () => {
+  const r = interpretarWikitexto(pagina('o-estranho-mundo-de-jack'))
+  const versoes = (personagem) => r.linhas.find((l) => l.personagem === personagem).dubladores.map((d) => `${d.nome}:${d.versoes.join('+')}`)
+  assert.deepEqual(versoes('Jack Esqueleto'), ['Nelson Machado:v1', 'Marcelo Coutinho:v2+v3'])
+  assert.deepEqual(versoes('Sally'), ['Marli Bortoletto:v1', 'Sylvia Salustti:v2+v3', 'Elisa Villon:v1', 'Nanná Tribuzy:v2']) // as duas últimas: canções
+  assert.deepEqual(versoes('Dr. Finklestein'), ['Eleu Salvador:v1', 'Waldir Fiori:v2+v3'])
+  assert.deepEqual(versoes('Behemoth'), ['Mário Vilela:v1', 'Luiz Brandão:v2', 'Clécio Souto:v3'])
+})
+
+test('obra com uma dublagem só: ninguém ganha versão (não precisa)', () => {
+  const r = interpretarWikitexto(pagina('o-senhor-dos-aneis-o-retorno-do-rei'))
+  assert.ok(r.linhas.every((l) => l.dubladores.every((d) => d.versoes.length === 0)))
+})

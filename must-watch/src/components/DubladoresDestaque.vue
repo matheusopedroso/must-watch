@@ -17,6 +17,7 @@ import { idDaPessoa } from '@/utils/pessoaLocal'
 import { nomesDosEstudios } from '@/utils/estudiosDublagem'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import { MAX_VERSOES, estudiosFormatados, nomeDoEstudio, pessoasFormatadas, rotuloVersao, versaoParaEdicao, versoesParaExibir } from '@/utils/fichaDublagem'
+import { elencoDaVersao } from '@/utils/versoesDublagem'
 
 const props = defineProps({
   chave: { type: String, default: '' },
@@ -64,6 +65,13 @@ const visiveis = computed(() => grupos.value.slice(0, MAX))
 // para exibir: versões sem estúdio herdam o único estúdio da obra ("Delart - 1ª Dublagem")
 const versoes = computed(() => versoesParaExibir(props.ficha?.versoes || [], estudios.value))
 const temFicha = computed(() => versoes.value.length > 0)
+/*
+ * Com mais de uma dublagem, a aba de cada versão mostra quem dubla nela: o dublador aponta para
+ * a(s) versão(ões) dele; os salvos antes disso caem na versão do estúdio (utils/versoesDublagem.js)
+ */
+const elencoDaAba = computed(() => (versoes.value.length > 1 && versoes.value[abaFicha.value]
+  ? elencoDaVersao(grupos.value, versoes.value, versoes.value[abaFicha.value].id)
+  : []))
 const vendoFicha = ref(false)
 const abaFicha = ref(0)
 const CAMPOS_FICHA = [
@@ -231,6 +239,16 @@ function abrir(d) {
         <dd :class="{ pilulas: campo.pilulas }"><span v-for="(parte, i) in campo.partes" :key="i">{{ parte }}</span></dd>
       </div>
     </dl>
+    <!-- quem dubla nesta versão (só quando a obra tem mais de uma dublagem) -->
+    <section v-if="elencoDaAba.length" class="elenco-versao d-grid gap-sx m-t-default" aria-label="Elenco desta dublagem">
+      <h3 class="section-kicker">Elenco desta dublagem</h3>
+      <ul class="d-grid gap-sx">
+        <li v-for="g in elencoDaAba" :key="g.ator.id" class="d-flex justify-between gap-default">
+          <span class="txt-color-muted">{{ g.ator.personagem || g.ator.nome }}</span>
+          <span class="txt-weight-bold txt-align-right">{{ g.dubladores.map((d) => d.nome).join(', ') }}</span>
+        </li>
+      </ul>
+    </section>
     <div class="modal-acoes">
       <button v-if="ehAdmin" class="btn muted radius-md medium" type="button" @click="abrirFicha">Editar</button>
       <button class="btn primary radius-md medium" type="button" @click="vendoFicha = false">Fechar</button>
@@ -393,4 +411,7 @@ function abrir(d) {
   .papel { font-size: 10.5px; }
   .estudio { font-size: 9.5px; }
 }
+/* elenco da versão: lista simples, no tamanho dos campos da ficha */
+.elenco-versao ul { margin: 0; padding: 0 16px; list-style: none; font-size: 13.5px; line-height: 1.45; }
+.elenco-versao .section-kicker { margin: 0; padding: 0 16px; }
 </style>

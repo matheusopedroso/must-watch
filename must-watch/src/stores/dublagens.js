@@ -3,6 +3,7 @@ import { watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { limparTemporadas } from '@/utils/temporadas'
 import { normalizarFicha } from '@/utils/fichaDublagem'
+import { limparVersoesDoDublador } from '@/utils/versoesDublagem'
 import { origemValida } from '@/utils/origemDublagem'
 import { idDaPessoa, idLocalDe } from '@/utils/pessoaLocal'
 import {
@@ -197,6 +198,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
           estudios: Array.isArray(d.estudios) && d.estudios.length > 1 ? d.estudios : null,
           temporadas: lista.length > 1 && serie ? limparTemporadas(d.temporadas) : [],
           observacao: typeof d.observacao === 'string' && d.observacao.trim() ? d.observacao.trim().slice(0, 80) : null,
+          versoes: limparVersoesDoDublador(d.versoes),
           origem: origemValida(d.origem),
         }))
         if (limpa.length) atores[atorId] = { lista: limpa }

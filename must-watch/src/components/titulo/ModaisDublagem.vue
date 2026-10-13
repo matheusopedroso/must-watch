@@ -6,11 +6,12 @@
  *  - sugerir dublador/estúdio (quem tem convite).
  * A página abre pelo método exposto: modais.value.abrir('vendo' | 'editar' | 'sugerir' | 'importar' | 'estudios', ator?)
  */
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useUiStore } from '@/stores/ui'
 import { idDaPessoa } from '@/utils/pessoaLocal'
+import { versoesParaExibir } from '@/utils/fichaDublagem'
 import ModalDublador from '@/components/ModalDublador.vue'
 import ModalDubladores from '@/components/ModalDubladores.vue'
 import ModalImportarDublagem from '@/components/ModalImportarDublagem.vue'
@@ -33,6 +34,9 @@ const importando = ref(false)
 const estudiosEmLote = ref(false)
 
 const dubladoresDe = (p) => dublagens.dubladoresDe(props.midia?.chave, p?.id)
+// as dublagens (versões) da ficha, para o editor marcar em qual cada voz está
+const versoesDaFicha = computed(() => versoesParaExibir(dublagens.fichaDe(props.midia?.chave)?.versoes || [])
+  .map((v) => ({ id: v.id, rotulo: v.rotulo, estudio: v.estudio })))
 
 function abrir(tipo, ator = null) {
   if (tipo === 'vendo') atorVendo.value = ator
@@ -95,6 +99,7 @@ function aoAplicarEstudios({ total, estudio }) {
     :titulo="midia?.titulo ?? ''"
     :atuais="atorDublagem ? dubladoresDe(atorDublagem) : []"
     :temporadas="midia?.tipo === 'serie' ? (midia.temporadasDetalhes || []).map((t) => t.numero) : []"
+    :versoes="versoesDaFicha"
     @salvar="salvarDublador"
     @fechar="atorDublagem = null"
   />

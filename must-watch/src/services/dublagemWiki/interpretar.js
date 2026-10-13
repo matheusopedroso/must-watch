@@ -2,24 +2,29 @@
  Interpretação da página de uma obra (tabelas de elenco → linhas de dublagem).
 */
 import { interpretarFormatoDublanet } from './dublanet.js'
-import { contextoDoTitulo, estudiosDoInfobox, lerTemporadas } from './infobox.js'
+import { contextoDoTitulo, estudiosDoInfobox, lerFichaDublagem, lerTemporadas } from './infobox.js'
 import { ehImagem, estudioDaColuna, lerTabelas, limparMarcacao, normalizarNome, secao, semValor, separarNomes, separarNomesComNota } from './marcacao.js'
+import { comIds, versaoDaColuna } from '@/utils/versoesDublagem'
 
 /*
  * Resultado:
  *   {
  *     estudios: [nome],   // do infobox
- *     linhas: [{ personagem, original, dubladores: [{ nome, estudio, temporadas: [n] }] }],
+ *     linhas: [{ personagem, original, dubladores: [{ nome, estudio, temporadas: [n], versoes: ['v2'] }] }],
  *     adicionais: [nome],
  *   }
  * Estúdio de cada dublador, em ordem de prioridade: cabeçalho da coluna,
  * subtítulo da tabela, estúdio do infobox para as temporadas dele (se for um só),
  * ou o estúdio único do infobox. Temporadas só existem em séries.
+ * Versões: com mais de uma dublagem no infobox, cada coluna de dubladores vira a versão dela
+ * (utils/versoesDublagem.js → versaoDaColuna); a célula esticada sobre duas colunas (colspan)
+ * dá as duas versões ao mesmo dublador.
  */
 
 export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
   const wiki = String(texto || '')
   const estudiosInfobox = estudiosDoInfobox(wiki, totalTemporadas)
+  const versoesFicha = comIds(lerFichaDublagem(wiki).versoes)
 
   // estúdio de um conjunto de temporadas pelo infobox (só quando todas caem no mesmo)
   const estudioPorTemporadas = (temporadas) => {
@@ -78,9 +83,12 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
         : []
       const temporadas = temporadasLinha.length ? temporadasLinha : temporadasDoBloco
 
-      const dubladores = colunasDublador.flatMap((i) => {
+      const dubladores = colunasDublador.flatMap((i, k) => {
         const estudio = canonico(estudioDaColuna(colunas[i] || []) || contexto.estudio) || estudioPorTemporadas(temporadas)
-        return separarNomesComNota(celulas[i] || '').map(({ nome, observacao }) => ({ nome, estudio, temporadas: [...temporadas], observacao }))
+        const versao = versaoDaColuna({ indice: k, total: colunasDublador.length, estudio, cabecalho: (colunas[i] || []).join(' ') }, versoesFicha)
+        return separarNomesComNota(celulas[i] || '').map(({ nome, observacao }) => ({
+          nome, estudio, temporadas: [...temporadas], observacao, versoes: versao ? [versao] : [],
+        }))
       })
       if (!original || !dubladores.length) continue
 
@@ -91,6 +99,7 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
         const existente = atual.dubladores.find((x) => normalizarNome(x.nome) === normalizarNome(d.nome))
         if (!existente) { atual.dubladores.push(d); continue }
         existente.temporadas = [...new Set([...existente.temporadas, ...d.temporadas])].sort((a, b) => a - b)
+        existente.versoes = [...new Set([...existente.versoes, ...d.versoes])].sort()
         if (!existente.estudio) existente.estudio = d.estudio
         if (d.observacao && !(existente.observacao || '').includes(d.observacao)) {
           existente.observacao = [existente.observacao, d.observacao].filter(Boolean).join('; ')

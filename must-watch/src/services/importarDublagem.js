@@ -37,7 +37,7 @@ async function confirmarDublador(pessoaId) {
   return BRASIL.test(origem.localNascimento)
 }
 
-async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, observacao }, validas) {
+async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, observacao, versoes }, validas) {
   const nome = corrigirNome(nomeLido) // grafias erradas/apelidos → nome certo (src/dados/correcoesDeNomes.js)
   const alvo = normalizarNome(nome)
   const [achados, desativadas, aprendidos] = await Promise.all([
@@ -57,7 +57,7 @@ async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, o
   }
   // 3) sem confirmação: pessoa do app (sem TMDB)
   base ||= { id: null, nome, foto: null }
-  return { ...base, estudio: estudio || null, estudios: estudios || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null }
+  return { ...base, estudio: estudio || null, estudios: estudios || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null, versoes: versoes || [] }
 }
 
 /*
@@ -87,7 +87,7 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
     // sem ator no elenco não vale a pena buscar os dubladores no TMDB
     const lidos = ator
       ? await Promise.all(linha.dubladores.map((d) => dubladorNoTmdb(d, validas)))
-      : linha.dubladores.map((d) => ({ id: null, nome: corrigirNome(d.nome), foto: null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: [], observacao: d.observacao || null }))
+      : linha.dubladores.map((d) => ({ id: null, nome: corrigirNome(d.nome), foto: null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: [], observacao: d.observacao || null, versoes: d.versoes || [] }))
     // duas grafias da mesma pessoa ("Tai Keplmair" e "Tatiane Kelpmair") viram uma só
     const dubladores = lidos.filter((d, i) => lidos.findIndex((x) => mesmoDublador(x, d)) === i)
     const existentes = ator ? existentesDe(ator.id) : []
@@ -97,7 +97,7 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
     const completa = existentes.some((e) => {
       const d = dubladores.find((x) => mesmoDublador(e, x))
       if (!d) return false
-      return (!e.estudio && d.estudio) || (!e.observacao && d.observacao)
+      return (!e.estudio && d.estudio) || (!e.observacao && d.observacao) || (!e.versoes?.length && d.versoes?.length)
         || unir(e.temporadas, d.temporadas).length > (e.temporadas || []).length
     })
     let situacao = 'novo'
@@ -125,7 +125,14 @@ export function listaFinal(linha, estudioPadrao = null) {
       const d = linha.dubladores.find((x) => mesmoDublador(e, x))
       if (!d) return e
       // o que já foi escrito à mão prevalece; a wiki só completa o que falta
-      return { ...e, estudio: e.estudio || estudioDe(d), estudios: e.estudios || d.estudios || null, temporadas: unir(e.temporadas, d.temporadas), observacao: e.observacao || d.observacao || null }
+      return {
+        ...e,
+        estudio: e.estudio || estudioDe(d),
+        estudios: e.estudios || d.estudios || null,
+        temporadas: unir(e.temporadas, d.temporadas),
+        observacao: e.observacao || d.observacao || null,
+        versoes: e.versoes?.length ? e.versoes : d.versoes || [], // a versão marcada à mão prevalece
+      }
     }),
     // novos levam a origem da importação; os existentes mantêm a deles
     ...linha.novos.map((d) => ({ ...d, estudio: estudioDe(d), temporadas: d.temporadas || [], origem: linha.origem || 'wiki' })),

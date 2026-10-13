@@ -7,6 +7,7 @@ import { origemValida } from '@/utils/origemDublagem'
 import { limparEstudiosPorTemporada, nomesDosEstudios } from '@/utils/estudiosDublagem'
 import { limparTemporadas } from '@/utils/temporadas'
 import { normalizarFicha } from '@/utils/fichaDublagem'
+import { limparVersoesDoDublador } from '@/utils/versoesDublagem'
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
 import { limparNomeEstudio } from '../estudios.js'
 import { juntarNoIndiceLocais } from '../pessoas.js'
@@ -104,7 +105,7 @@ function limparFonte(fonte, agora) {
 }
 
 /*
- * Formato por ator: atores[atorId] = { lista: [{ id, nome, foto, estudio, temporadas }], atualizadoEm }
+ * Formato por ator: atores[atorId] = { lista: [{ id, nome, foto, estudio, temporadas, versoes }], atualizadoEm }
  * O formato antigo ({ id, nome, foto }) continua sendo lido pela store.
  *
  * Toda gravação de dublagem mexe em três lugares, sempre no mesmo lote:
@@ -134,6 +135,8 @@ function limparListaDublagem(lista, tipo) {
         temporadas: tipo === 'serie' ? limparTemporadas(d?.temporadas) : [],
         // opcional: por que este dublador (ex.: "Versão Estendida", "canções")
         observacao: textoDublagem(d?.observacao, 80),
+        // em quais versões da ficha ele dubla ('v1', 'v2'…; utils/versoesDublagem.js); vazio = não marcado
+        versoes: limparVersoesDoDublador(d?.versoes),
         // de onde veio o vínculo (manual, ficha, sugestao, wiki); antigos ficam null
         origem: origemValida(d?.origem),
       }

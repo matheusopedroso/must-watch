@@ -1,10 +1,12 @@
 /*
  * Ficha da dublagem de uma obra: uma "versão" por dublagem/estúdio
  * (ex.: Herbert Richers 1980 · Delart 1997 · Delart 2015).
- *   { versoes: [{ estudio, ano, direcao, traducao, midia }] }
+ *   { versoes: [{ id, estudio, ano, direcao, traducao, midia }] }
+ * `id` ('v1', 'v2'…) é estável: é para ele que cada dublador aponta (utils/versoesDublagem.js).
  * Formato antigo ({ direcao, traducao, midia } soltos) vira uma versão só.
  */
 import { corrigirNome } from '@/utils/corrigirNome'
+import { comIds } from '@/utils/versoesDublagem'
 
 const CAMPOS = ['estudio', 'ano', 'direcao', 'traducao', 'midia']
 const LIMITES = { estudio: 120, ano: 20, direcao: 300, traducao: 300, midia: 300 }
@@ -30,9 +32,13 @@ export function normalizarFicha(ficha) {
   if (!versoes.length && (ficha.direcao || ficha.traducao || ficha.midia)) {
     versoes = [{ direcao: ficha.direcao, traducao: ficha.traducao, midia: ficha.midia }]
   }
-  // mídia geral (wiki) vale para as versões que não têm a própria
-  const versoesLimpas = versoes.map((v) => limparVersao({ ...v, midia: v?.midia || ficha.midia }))
-  return { versoes: versoesLimpas.filter(temConteudo).slice(0, MAX_VERSOES) }
+  // mídia geral (wiki) vale para as versões que não têm a própria; o id (ou o número da wiki) segue junto
+  const versoesLimpas = versoes
+    .map((v) => ({ ...limparVersao({ ...v, midia: v?.midia || ficha.midia }), id: v?.id, numero: v?.numero }))
+    .filter(temConteudo)
+    .slice(0, MAX_VERSOES)
+  const semNumero = (v) => { const c = { ...v }; delete c.numero; return c }
+  return { versoes: comIds(versoesLimpas).map(semNumero) }
 }
 
 /*
@@ -124,6 +130,7 @@ export function pessoasFormatadas(valor) {
 export function versaoParaEdicao(v = {}) {
   const nomes = (valor) => pessoasFormatadas(valor).join(', ')
   return {
+    id: v.id,
     estudio: estudiosFormatados(v.estudio).join(', '),
     ano: v.ano || '',
     direcao: nomes(v.direcao),

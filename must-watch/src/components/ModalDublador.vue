@@ -10,6 +10,7 @@ import { buscarAtores } from '@/services/tmdb'
 import { buscarPessoasLocaisFirebase } from '@/services/firebase'
 import { limparTemporadas } from '@/utils/temporadas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
+import { limparVersoesDoDublador, versoesDoDublador } from '@/utils/versoesDublagem'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useUiStore } from '@/stores/ui'
 
@@ -19,6 +20,8 @@ const props = defineProps({
   titulo: { type: String, default: '' },     // nome da obra
   atuais: { type: Array, default: () => [] }, // dubladores já salvos
   temporadas: { type: Array, default: () => [] }, // números das temporadas (só séries)
+  // versões da ficha ([{ id, rotulo, estudio }]); com mais de uma, cada dublador marca as dele
+  versoes: { type: Array, default: () => [] },
 })
 const emit = defineEmits(['salvar', 'fechar'])
 
@@ -40,10 +43,15 @@ watch(() => lista.value.map(idDaPessoa).filter(Boolean).join(','), (ids) => {
 
 const varios = computed(() => lista.value.length > 1)
 const mostrarTemporadas = computed(() => varios.value && props.temporadas.length > 1)
+const mostrarVersoes = computed(() => props.versoes.length > 1)
 
 watch(() => props.aberto, (v) => {
   if (!v) return
-  lista.value = props.atuais.map((d) => ({ ...d, estudio: d.estudio || '', observacao: d.observacao || '', temporadas: limparTemporadas(d.temporadas) }))
+  // versões: as marcadas; sem nenhuma, já vem sugerida pelo estúdio (salvar grava a sugestão)
+  lista.value = props.atuais.map((d) => ({
+    ...d, estudio: d.estudio || '', observacao: d.observacao || '', temporadas: limparTemporadas(d.temporadas),
+    versoes: versoesDoDublador(d, props.versoes),
+  }))
   texto.value = ''
   resultados.value = []
   salvando.value = false
@@ -105,7 +113,7 @@ function adicionar(pessoa) {
     trocando.value = null
   } else {
     if (lista.value.length >= 10) return
-    lista.value.push({ id: pessoa.id || null, local: pessoa.local || null, nome: pessoa.nome, foto: pessoa.foto || null, estudio: '', observacao: '', temporadas: [], origem: 'manual' })
+    lista.value.push({ id: pessoa.id || null, local: pessoa.local || null, nome: pessoa.nome, foto: pessoa.foto || null, estudio: '', observacao: '', temporadas: [], versoes: [], origem: 'manual' })
   }
   texto.value = ''
   resultados.value = []
@@ -137,6 +145,10 @@ function alternarTemporada(d, numero) {
     : limparTemporadas([...d.temporadas, numero])
 }
 
+function alternarVersao(d, id) {
+  d.versoes = d.versoes.includes(id) ? d.versoes.filter((x) => x !== id) : [...d.versoes, id].sort()
+}
+
 function remover(i) {
   if (trocando.value === i) cancelarTroca()
   else if (trocando.value !== null && trocando.value > i) trocando.value--
@@ -157,6 +169,7 @@ function salvar() {
     estudios: d.estudios?.length && (d.estudio || '').trim() === d.estudios[0].nome ? d.estudios : null,
     observacao: (d.observacao || '').trim() || null,
     temporadas: mostrarTemporadas.value ? limparTemporadas(d.temporadas) : [],
+    versoes: mostrarVersoes.value ? limparVersoesDoDublador(d.versoes) : [],
   })))
 }
 </script>
@@ -207,6 +220,19 @@ function salvar() {
           placeholder="Observação (opcional) — ex.: versão estendida, canções"
           aria-label="Observação sobre este dublador"
         />
+        <!-- em qual dublagem (versão da ficha) esta voz está -->
+        <div v-if="mostrarVersoes" class="temporadas">
+          <span class="temporadas-rotulo">Dublagens</span>
+          <button
+            v-for="v in versoes"
+            :key="v.id"
+            class="chip-temporada"
+            :class="{ ativa: d.versoes.includes(v.id) }"
+            type="button"
+            :aria-pressed="d.versoes.includes(v.id)"
+            @click="alternarVersao(d, v.id)"
+          >{{ v.rotulo }}</button>
+        </div>
         <div v-if="mostrarTemporadas" class="temporadas">
           <span class="temporadas-rotulo">Temporadas</span>
           <button

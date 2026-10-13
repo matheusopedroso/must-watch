@@ -152,7 +152,7 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
       nova = itens
         .filter((d) => !ehOrigem(d))
         .map((d) => (ehDestino(d)
-          ? { ...d, id: idValidoDublagem(destino?.id), local: destinoLocal, nome: nomeDestino, foto: fotoDestino || d.foto || null, estudio: d.estudio || daOrigem.estudio || null, temporadas }
+          ? { ...d, id: idValidoDublagem(destino?.id), local: destinoLocal, nome: nomeDestino, foto: fotoDestino || d.foto || null, estudio: d.estudio || daOrigem.estudio || null, temporadas, versoes: [...new Set([...(d.versoes || []), ...(daOrigem.versoes || [])])].sort() }
           : d))
     } else {
       nova = itens.map((d) => (ehOrigem(d) ? { ...d, id: idValidoDublagem(destino?.id), local: destinoLocal, nome: nomeDestino, foto: fotoDestino } : d))
