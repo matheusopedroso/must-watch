@@ -24,6 +24,7 @@ import { inicializarAutenticacao } from '@/services/firebase/base'
 import { identificarUsuario, iniciarSentry, rastrearErro } from './services/sentry'
 import { limparCachesGrandes } from './utils/armazenamento'
 import { depoisDaAbertura } from './utils/quandoParado'
+import { enviarDesempenho, iniciarDesempenho } from './services/desempenho'
 
 // antes de tudo: sem espaço no localStorage, até o login do Firebase deixa de ser salvo
 limparCachesGrandes()
@@ -101,6 +102,8 @@ const historico = useHistoricoStore(pinia)
 const listas = useListasStore(pinia)
 const config = useConfigStore(pinia)
 const conta = useContaStore(pinia)
+// desempenho real (Admin → Desempenho): os observadores sobem antes da tela, para pegar a abertura
+iniciarDesempenho(router)
 app.mount('#app')
 
 // depois da primeira tela, com o navegador parado: o código da página do título e do episódio
@@ -136,6 +139,8 @@ const iniciarFirebase = async () => {
     await conta.atualizar()
     // agrupa os erros por conta no Sentry. Só o uid: nada de e-mail ou nome.
     identificarUsuario(conta.usuario?.uid || null)
+    // as medições de desempenho do aparelho (~1 envio por dia); o admin não entra na conta
+    if (conta.acesso && !conta.usuario?.admin) void enviarDesempenho()
     await Promise.all([
       historico.inicializarFirebase(),
       listas.inicializarFirebase(),

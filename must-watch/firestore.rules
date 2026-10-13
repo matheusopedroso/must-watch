@@ -279,6 +279,20 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Desempenho real dos testadores (services/desempenho.js): um envio por aparelho por dia;
+    // expiraEm é o campo da política de TTL (o documento some sozinho). Só o admin lê.
+    match /desempenho/{envioId} {
+      allow create: if temAcesso()
+        && request.resource.data.keys().hasOnly(['aparelhoId', 'aparelho', 'amostras', 'criadoEm', 'expiraEm'])
+        && request.resource.data.aparelhoId is string && request.resource.data.aparelhoId.size() <= 20
+        && request.resource.data.aparelho is map && request.resource.data.aparelho.size() <= 4
+        && request.resource.data.amostras is list
+        && request.resource.data.amostras.size() > 0 && request.resource.data.amostras.size() <= 60
+        && request.resource.data.criadoEm is number
+        && request.resource.data.expiraEm is timestamp;
+      allow read, delete: if isAdmin();
+    }
+
     match /estudios/{estudioId} {
       allow read: if temAcesso();
       allow write: if isAdmin()

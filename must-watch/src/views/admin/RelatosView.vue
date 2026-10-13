@@ -64,12 +64,12 @@ const abrirTela = (r) => { if (r.contexto?.rota) router.push(r.contexto.rota) }
         a pessoa estava, a versão do app e o aparelho. Resolva e marque; o que não for para agora, arquive.
       </p>
       <div class="d-flex flex-wrap align-center gap-sx">
-        <button class="chip" :class="{ ativa: !filtro }" type="button" @click="filtro = ''">Todos · {{ itens.length }}</button>
+        <button class="chip" :class="{ ativo: !filtro }" type="button" @click="filtro = ''">Todos · {{ itens.length }}</button>
         <button
           v-for="t in TIPOS_RELATO"
           :key="t.id"
           class="chip"
-          :class="{ ativa: filtro === t.id }"
+          :class="{ ativo: filtro === t.id }"
           type="button"
           @click="filtro = t.id"
         >{{ t.rotulo }} · {{ totalDe(t.id) }}</button>

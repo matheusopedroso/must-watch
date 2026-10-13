@@ -31,6 +31,7 @@ const ROTAS = [
   { nome: 'completar-dubladores', rotulo: 'Dubladores' },
   { nome: 'auditoria', rotulo: 'Auditoria' },
   { nome: 'fila-dublagem', rotulo: 'Fila' },
+  { nome: 'desempenho', rotulo: 'Desempenho' },
   { nome: 'relatos', rotulo: 'Relatos' },
   { nome: 'sugestoes', rotulo: 'Sugestões' },
   { nome: 'remocoes', rotulo: 'Remoções' },
