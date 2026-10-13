@@ -76,7 +76,7 @@ const idDiretor = (nome) =>
       </div>
       <p class="sinopse">{{ midia.sinopse || 'Sinopse ainda não disponível.' }}</p>
 
-      <div v-if="midia.direcaoSerie?.length || midia.roteiro?.length || midia.titulosAlternativos?.length || midia.premios" class="creditos-titulo">
+      <div v-if="midia.direcaoSerie?.length || midia.roteiro?.length || midia.titulosAlternativos?.length || midia.premios" class="creditos-titulo m-bl-md">
         <div v-if="midia.premios" class="credito-linha">
           <span class="credito-rotulo">Prêmios</span>
           <p class="premios">🏆 {{ midia.premios }}</p>
@@ -203,13 +203,12 @@ const idDiretor = (nome) =>
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+/* o respiro de cima e de baixo (até a ficha técnica) é o m-bl-md (32px) no template */
 .creditos-titulo {
   display: grid;
   gap: 16px;
-  margin-top: 24px;
   padding-top: 4px;
 }
-.creditos-titulo + * { margin-top: 0; }
 .credito-linha {
   display: grid;
   grid-template-columns: 76px minmax(0, 1fr);
