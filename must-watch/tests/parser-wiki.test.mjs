@@ -63,6 +63,11 @@ test('limparNomeEstudio: corrige o que já foi salvo sujo no banco', () => {
     ['VTI }}', 'VTI'],
     ['Álamo - SP', 'Álamo'],
     ['S&C', 'S&C'],
+    // trecho de temporada colado no nome (vinha de fichas de série): vira o estúdio de verdade
+    ['Tecniart 4ª Temporada', 'Tecniart'],
+    ['AK Produções 1ª-4ª', 'AK Produções'],
+    ['Vox Mundi 4ª em diante', 'Vox Mundi'],
+    ['Rio Art 7ª', 'Rio Art'],
     ['?-SP', null],
     ['RJ', null],
     ['São Paulo', null],

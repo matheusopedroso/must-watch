@@ -24,6 +24,8 @@ export function limparNomeEstudio(nome) {
     .replace(/[[\]{}]/g, '')          // colchetes/chaves soltos: "[Master Sound", "VTI }}"
     .replace(/\s*[-–—]\s*(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\s*$/, '')  // "Álamo - SP" -> "Álamo"
     .replace(/\s+/g, ' ').trim()
+    // trecho de temporada colado no nome: "Tecniart 4ª Temporada", "AK Produções 1ª-4ª", "Vox Mundi 4ª em diante"
+    .replace(/\s+\d+\s*[ªº°](?:\s*[-–]\s*\d+\s*[ªº°]?)?(?:\s.*)?$|\s+temporadas?\b.*$|\s+em diante\b.*$/i, '')
     .slice(0, 120)
   // "?", "?-SP", "-": estúdio desconhecido; "RJ", "São Paulo": só o local
   // menos de 2 letras/números ("a", "-") não é nome
