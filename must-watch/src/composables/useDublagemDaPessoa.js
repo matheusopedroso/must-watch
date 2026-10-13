@@ -23,7 +23,7 @@ export function useDublagemDaPessoa(dubladoresDoAtor, dublagens) {
         const chave = `id:${id}`
         const g = grupos.get(chave) || { chave, id, nome: d.nome, foto: d.foto || null, legenda: 'Voz de', obras: [] }
         if (!g.foto && d.foto) g.foto = d.foto
-        g.obras.push({ ...obra, estudio: d.estudio || null, temporadas: d.temporadas || [], observacao: d.observacao || null })
+        g.obras.push({ ...obra, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: d.temporadas || [], observacao: d.observacao || null })
         grupos.set(chave, g)
       }
     }
@@ -51,7 +51,7 @@ export function useDublagemDaPessoa(dubladoresDoAtor, dublagens) {
       if (!g.poster && d.poster) g.poster = d.poster
       g.atores.push({
         id: d.atorId || null, nome: d.atorNome || 'Ator', foto: d.atorFoto || null,
-        personagem: d.personagem || null, estudio: d.estudio || null, temporadas: d.temporadas || [], observacao: d.observacao || null,
+        personagem: d.personagem || null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: d.temporadas || [], observacao: d.observacao || null,
       })
       grupos.set(d.chave, g)
     }

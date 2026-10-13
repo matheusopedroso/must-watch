@@ -44,7 +44,7 @@ const montarEstudios = useJaAbriu(estudiosEmLote)
 const dubladoresDe = (p) => dublagens.dubladoresDe(props.midia?.chave, p?.id)
 // as dublagens (versões) da ficha, para o editor marcar em qual cada voz está
 const versoesDaFicha = computed(() => versoesParaExibir(dublagens.fichaDe(props.midia?.chave)?.versoes || [])
-  .map((v) => ({ id: v.id, rotulo: v.rotulo, estudio: v.estudio })))
+  .map((v) => ({ id: v.id, rotulo: v.rotulo, estudio: v.estudio, ano: v.ano })))
 
 function abrir(tipo, ator = null) {
   if (tipo === 'vendo') atorVendo.value = ator
@@ -98,6 +98,7 @@ function aoAplicarEstudios({ total, estudio }) {
     :titulo="midia?.titulo ?? ''"
     :lista="atorVendo ? dubladoresDe(atorVendo) : []"
     :fonte="dublagens.fonteDe(midia?.chave)"
+    :versoes="versoesDaFicha"
     @abrir="abrirDublador"
     @fechar="atorVendo = null"
   />

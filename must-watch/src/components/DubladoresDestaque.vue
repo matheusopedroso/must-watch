@@ -49,7 +49,7 @@ const vozes = computed(() => {
     return true
   })
 })
-const estudios = computed(() => [...new Set(vozes.value.flatMap(nomesDosEstudios))])
+const estudios = computed(() => [...new Set(vozes.value.flatMap((d) => nomesDosEstudios(d, props.ficha?.versoes || [])))])
 const resumo = computed(() => {
   const partes = []
   if (estudios.value.length === 1) partes.push(estudios.value[0])
@@ -153,7 +153,8 @@ async function salvarFicha() {
 }
 
 const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto)
-const estudiosDoGrupo = (g) => [...new Set(g.dubladores.flatMap(nomesDosEstudios))]
+// com as versões: quem está na 2ª e na 3ª dublagem conta os dois estúdios
+const estudiosDoGrupo = (g) => [...new Set(g.dubladores.flatMap((d) => nomesDosEstudios(d, props.ficha?.versoes || [])))]
 const nomesDoGrupo = (g) => g.dubladores.map((d) => d.nome).join(' · ')
 watch(visiveis, (lista) => {
   const ids = lista.flatMap((g) => g.dubladores.map(idDaPessoa)).filter(Boolean)

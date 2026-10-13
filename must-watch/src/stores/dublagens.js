@@ -173,7 +173,8 @@ export const useDublagensStore = defineStore('dublagens', () => {
       .filter((e) => e.ator?.id)
       .map((e) => ({ ...e, anteriores: dubladoresDe(chave, e.ator.id) }))
     try {
-      const ok = await salvarDublagensEmLoteFirebase(chave, completas, obra, extras)
+      // a ficha já gravada dá o estúdio de cada versão ao índice do dublador (página do estúdio)
+      const ok = await salvarDublagensEmLoteFirebase(chave, completas, obra, { versoesDaObra: fichaDe(chave)?.versoes || [], ...extras })
       if (!ok) return false
 
       const atores = { ...(dados.value?.[chave] || {}) }

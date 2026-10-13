@@ -2,6 +2,8 @@
  * Rotina semanal (domingo 4h, função reconstruirEstudiosSemanal) e script
  * reconstruir-estudios.js: UMA leitura de dubladores/ e uma de dublagens/ para tudo:
  *   1. limpeza dos vínculos soltos no índice reverso (dubladores/{id}.obras sem par em dublagens/)
+ *  1b. estúdio de cada versão no índice (quem dubla na 2ª e na 3ª dublagem é dos dois estúdios;
+ *      estudiosVersoes.js): acerta as dublagens antigas e as fichas editadas depois
  *   2. resumo de todos os estúdios (estudiosObras/{slug} + partes)
  *   3. índice da Busca (indices/dubladoresBusca) e cobertura (indices/cobertura)
  *   4. tamanhos dos documentos + resultado da limpeza (indices/saude)
@@ -15,6 +17,7 @@ const { gravarIndiceBusca, calcularCobertura, encontrarOrfaos, semOrfaos, limpar
 const { montarDestaquesDublagem, gravarDestaquesDublagem } = require('./destaques')
 const { montarVozesDasObras, gravarVozesDasObras, resumoDasVozes } = require('./vozes')
 const { montarCreditosFicha, gravarCreditosFicha, resumoDosCreditos } = require('./creditosFicha')
+const { correcoesDeEstudios, comCorrecoes, gravarCorrecoes } = require('./estudiosVersoes')
 
 // trava de segurança: muitas sobras de uma vez indica erro de comparação, não sujeira de verdade
 const limiteDeLimpeza = (totalIndice) => Math.max(500, Math.round(totalIndice * 0.01))
@@ -40,6 +43,14 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
     limpeza.removidos = orfaos.length
     limpeza.falhas = r.falhas
     docsDubladores = semOrfaos(dubladores.docs, orfaos) // a reconstrução já usa os dados limpos
+  }
+
+  // 1b. estúdio de cada versão (só grava as entradas que mudaram)
+  const correcoes = correcoesDeEstudios(docsDubladores, dublagens.docs)
+  const versoes = { corrigidas: correcoes.length, exemplos: correcoes.slice(0, 5).map((c) => `${c.dubladorId} → ${c.chaveIndice}: ${(c.estudios || [c.estudio]).join(', ')}`), falhas: 0 }
+  if (correcoes.length) {
+    if (gravar) versoes.falhas = (await gravarCorrecoes(db, correcoes)).falhas
+    docsDubladores = comCorrecoes(docsDubladores, correcoes) // o resumo dos estúdios já sai certo
   }
 
   // 2. estúdios
@@ -68,7 +79,7 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const creditosFicha = gravar
     ? await gravarCreditosFicha(db, dublagens.docs, docsDubladores, agora)
     : resumoDosCreditos(montarCreditosFicha(dublagens.docs, docsDubladores, agora))
-  return { estudios, limpeza, cobertura, busca, saude, destaques, vozes, creditosFicha, orfaos, revisar, leituras: dubladores.size + dublagens.size }
+  return { estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, orfaos, revisar, leituras: dubladores.size + dublagens.size }
 }
 
 module.exports = { executarRotina, limiteDeLimpeza }

@@ -335,6 +335,7 @@ function compartilhar() {
       :titulo="serie?.titulo || ''"
       :lista="atorVendo ? dubladoresNaTemporada(atorVendo) : []"
       :fonte="dublagens.fonteDe(chave)"
+      :versoes="dublagens.fichaDe(chave)?.versoes || []"
       @abrir="abrirPessoa"
       @fechar="atorVendo = null"
     />

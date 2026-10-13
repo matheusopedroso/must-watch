@@ -18,8 +18,11 @@ const props = defineProps({
   titulo: { type: String, default: '' },
   lista: { type: Array, default: () => [] },
   fonte: { type: Object, default: null }, // { nome, url } da página de origem na wiki
+  // versões da ficha ({ id, estudio, ano }): quem está em mais de uma mostra o estúdio de cada uma
+  versoes: { type: Array, default: () => [] },
 })
 const emit = defineEmits(['abrir', 'fechar'])
+const estudiosDe = (d) => estudiosParaExibir(d, props.versoes)
 
 // foto do complemento local para quem não tem foto (ex.: dublador sem TMDB)
 const pessoas = usePessoasStore()
@@ -89,11 +92,12 @@ async function puxarDaWiki(d) {
             {{ d.nome }}
             <span v-if="pessoas.complementoDe(idDaPessoa(d))?.starTalent" class="star" title="Star talent: celebridade convidada para dublar">★ Star talent</span>
           </span>
-          <span v-if="d.estudio || d.temporadas?.length" class="estudio">
+          <span v-if="estudiosDe(d).length || d.temporadas?.length" class="estudio">
             <template v-if="d.temporadas?.length">{{ rotuloTemporadas(d.temporadas) }}</template>
-            <span v-if="d.temporadas?.length && d.estudio"> · </span>
-            <!-- um estúdio, ou vários com as temporadas de cada (ex.: Herbert Richers T1–7 · Cinevideo T8–10) -->
-            <template v-for="(e, i) in estudiosParaExibir(d)" :key="e.nome">
+            <span v-if="d.temporadas?.length && estudiosDe(d).length"> · </span>
+            <!-- um estúdio, vários com as temporadas de cada (Herbert Richers T1–7 · Cinevideo T8–10)
+                 ou um por dublagem (Double Sound (1998) · Delart (2011)) -->
+            <template v-for="(e, i) in estudiosDe(d)" :key="e.nome">
               <span v-if="i"> · </span>
               <button class="estudio-link" type="button" @click.stop="abrirEstudio(e.nome)">{{ e.nome }}</button>
               <template v-if="e.detalhe"> ({{ e.detalhe.replace(/^Temporadas? /, 'T') }})</template>

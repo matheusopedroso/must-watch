@@ -2,6 +2,7 @@
   Faz à mão a rotina que a função reconstruirEstudiosSemanal roda todo domingo (functions/rotina.js),
   com UMA leitura de dubladores/ e uma de dublagens/:
     1. limpa vínculos soltos no índice reverso (dubladores/{id}.obras sem par em dublagens/)
+       e acerta o estúdio de cada versão (quem dubla em duas dublagens fica nos dois estúdios)
     2. refaz o resumo de todos os estúdios (estudiosObras/{slug} + partes)
     3. gera o índice da Busca (indices/dubladoresBusca) e a cobertura (indices/cobertura)
     4. registra os tamanhos e o resultado da limpeza (indices/saude, visto em Admin → Auditoria)
@@ -34,7 +35,7 @@ async function main() {
   const db = getFirestore()
   const { executarRotina } = require('../rotina.js')
 
-  const { estudios: r, limpeza, cobertura, busca, destaques, vozes, creditosFicha, leituras, orfaos, revisar } = await executarRotina(db, { gravar })
+  const { estudios: r, limpeza, versoes, cobertura, busca, destaques, vozes, creditosFicha, leituras, orfaos, revisar } = await executarRotina(db, { gravar })
 
   // lista completa num CSV (abre no Excel): o que seria/foi apagado e o que ficou para revisar
   if (orfaos.length || revisar.length) {
@@ -56,6 +57,8 @@ async function main() {
   for (const e of limpeza.exemplos) console.log(`  ex.: ${e}`)
   console.log(`Para revisar (dublador está no título, mas com outro ator; não apaga): ${limpeza.revisar}`)
   for (const e of limpeza.exemplosRevisar) console.log(`  ex.: ${e}`)
+  console.log(`Estúdio de cada versão: ${versoes.corrigidas} entradas ${gravar ? 'corrigidas' : 'a corrigir'}${versoes.falhas ? ` (${versoes.falhas} falhas)` : ''}`)
+  for (const e of versoes.exemplos) console.log(`  ex.: ${e}`)
   console.log(`Faltando no índice (está no título, mas não na página do dublador): ${limpeza.faltando}`)
   if (limpeza.pulada) console.warn('ATENÇÃO: acima do limite de segurança, a limpeza NÃO foi feita. Me mande estes números antes de seguir.')
 

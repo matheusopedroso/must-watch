@@ -3,6 +3,7 @@
 import IconeApp from '@/components/IconeApp.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { rotuloTemporadas } from '@/utils/temporadas'
+import { nomesDosEstudios } from '@/utils/estudiosDublagem'
 import ModalBase from '@/components/ModalBase.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 
@@ -35,8 +36,9 @@ const emit = defineEmits(['fechar', 'abrir-obra', 'abrir-pessoa'])
             <strong>{{ o.titulo }}</strong>
             <span>{{ [o.ano, o.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }}</span>
             <span v-if="o.personagem">como {{ o.personagem }}</span>
-            <span v-if="o.estudio || o.temporadas?.length" class="voz-modal-extra">
-              {{ [rotuloTemporadas(o.temporadas), o.estudio].filter(Boolean).join(' · ') }}
+            <!-- todos os estúdios: por temporada ou um por dublagem (Double Sound · Delart) -->
+            <span v-if="nomesDosEstudios(o).length || o.temporadas?.length" class="voz-modal-extra">
+              {{ [rotuloTemporadas(o.temporadas), ...nomesDosEstudios(o)].filter(Boolean).join(' · ') }}
             </span>
             <span v-if="o.observacao" class="voz-modal-obs">{{ o.observacao }}</span>
           </div>

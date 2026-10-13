@@ -150,7 +150,8 @@ function limparListaDublagem(lista, tipo) {
 
 /*
  * entradas: [{ ator: { id, nome, foto, personagem }, lista: [...], anteriores: [...] }]
- * extras:   { fonte?: { nome, url }, autoImport?: { status, pagina? }, ficha?: { direcao, traducao, midia } }
+ * extras:   { fonte?: { nome, url }, autoImport?: { status, pagina? }, ficha?: { versoes },
+ *            versoesDaObra?: [...] }  — a ficha já gravada (não regrava; só dá o estúdio de cada versão ao índice)
  */
 export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra = {}, extras = {}) {
   if (!firebaseConfigurado || !chave) return false
@@ -168,6 +169,16 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
     titulo: String(obra.titulo || '').slice(0, 200),
     poster: textoDublagem(obra.poster, 300),
     ano: obra.ano ? String(obra.ano).slice(0, 4) : null,
+  }
+
+  // versões da obra (a ficha que veio na importação, ou a já gravada): o estúdio de cada uma
+  const versoesObra = normalizarFicha(extras.ficha).versoes.length
+    ? normalizarFicha(extras.ficha).versoes
+    : normalizarFicha({ versoes: extras.versoesDaObra }).versoes
+  const estudiosNoIndice = (d) => {
+    const nomes = nomesDosEstudios(d, versoesObra).map(limparNomeEstudio).filter(Boolean)
+    const unicos = nomes.filter((n, i) => nomes.findIndex((x) => x.toLowerCase() === n.toLowerCase()) === i)
+    return { estudio: d.estudio || unicos[0] || null, estudios: unicos.length > 1 ? unicos : null }
   }
 
   const atores = {}                // dublagens/{obra}.atores
@@ -207,8 +218,9 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
         atorFoto: textoDublagem(ator.foto, 300),
         personagem: textoDublagem(ator.personagem, 200),
         dubladorFoto: d.foto || null, // foto do dublador (TMDB) para telas que só leem o índice
-        estudio: d.estudio,
-        estudios: d.estudios ? nomesDosEstudios(d) : null, // nomes, para a página de cada estúdio
+        // nomes, para a página de cada estúdio: os por temporada e os das versões em que ele
+        // está (Double Sound E Delart, para quem dubla na 2ª e na 3ª dublagem)
+        ...estudiosNoIndice(d),
         temporadas: d.temporadas,
         observacao: d.observacao,
         origem: d.origem,

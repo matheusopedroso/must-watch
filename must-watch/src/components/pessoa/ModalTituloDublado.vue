@@ -3,6 +3,7 @@
 import IconeApp from '@/components/IconeApp.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { rotuloTemporadas } from '@/utils/temporadas'
+import { nomesDosEstudios } from '@/utils/estudiosDublagem'
 import { usePessoasStore } from '@/stores/pessoas'
 import ModalBase from '@/components/ModalBase.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
@@ -50,8 +51,9 @@ watch(() => props.titulo, (t) => {
           <div class="voz-modal-info">
             <strong>{{ a.nome }}</strong>
             <span v-if="a.personagem">como {{ a.personagem }}</span>
-            <span v-if="a.estudio || a.temporadas?.length" class="voz-modal-extra">
-              {{ [rotuloTemporadas(a.temporadas), a.estudio].filter(Boolean).join(' · ') }}
+            <!-- todos os estúdios: por temporada ou um por dublagem (Double Sound · Delart) -->
+            <span v-if="nomesDosEstudios(a).length || a.temporadas?.length" class="voz-modal-extra">
+              {{ [rotuloTemporadas(a.temporadas), ...nomesDosEstudios(a)].filter(Boolean).join(' · ') }}
             </span>
             <span v-if="a.observacao" class="voz-modal-obs">{{ a.observacao }}</span>
           </div>
