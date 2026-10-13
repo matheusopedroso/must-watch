@@ -1,0 +1,35 @@
+<!-- Caso montado para o teste (nomes de dublador fictícios): uma coluna só de dubladores para as duas dublagens, com a versão na anotação -->
+{{Infobox de produção
+|título_original=''The Godfather''
+|estúdio_de_dublagem_1=[[Herbert Richers]]|direção_de_dublagem_1=[[Diretor Um]]|mídia_1=TV
+|estúdio_de_dublagem_2=[[Delart]]|direção_de_dublagem_2=[[Diretor Dois]]|mídia_2=DVD / Blu-ray
+|data_de_gravação=1980 <small>(Herbert Richers)</small><br>2008 <small>(Delart)</small>
+|ano=1972}}'''Caso de teste''' é um filme.
+
+==Elenco==
+{| class="wikitable"
+|-
+!Personagens
+!Atores Originais
+!Dubladores
+|-
+|Vito Corleone
+|[[Marlon Brando]]
+|[[Dublador Um]]<br>[[Dublador Dois]] <small>(Redublagem)</small>
+|-
+|Michael Corleone
+|[[Al Pacino]]
+|[[Dublador Três]] <small>(Herbert Richers)</small><br>[[Dublador Quatro]] <small>(Delart, 2008)</small>
+|-
+|Sonny Corleone
+|[[James Caan]]
+|[[Dublador Cinco]]
+|-
+|Tom Hagen
+|[[Robert Duvall]]
+|[[Dublador Seis]] <small>(1ª dublagem; versão de TV)</small>
+|-
+|Clemenza
+|[[Richard S. Castellano]]<br>[[Ator Substituto]] <small>(cenas extras)</small>
+|[[Dublador Sete]]
+|}

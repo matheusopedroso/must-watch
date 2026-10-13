@@ -1,7 +1,7 @@
 /* Versões da dublagem e quem dubla em cada uma (utils/versoesDublagem.js, ids na ficha) */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { comIds, elencoDaVersao, limparVersoesDoDublador, versaoDaColuna, versoesDoDublador } from '@/utils/versoesDublagem'
+import { comIds, elencoDaVersao, limparVersoesDoDublador, versaoDaAnotacao, versaoDaColuna, versoesDoDublador } from '@/utils/versoesDublagem'
 import { normalizarFicha, versaoParaEdicao } from '@/utils/fichaDublagem'
 
 const JACK = [
@@ -50,4 +50,33 @@ test('elencoDaVersao: só quem dubla naquela versão, na ordem', () => {
   ]
   assert.deepEqual(elencoDaVersao(grupos, JACK, 'v3').map((g) => g.dubladores.map((d) => d.nome)), [['Marcelo']])
   assert.deepEqual(elencoDaVersao(grupos, JACK, 'v1').map((g) => g.dubladores.map((d) => d.nome)), [['Nelson'], ['Eleu']])
+})
+
+test('versaoDaColuna: "Redublagem" com duas versões é a 2ª; "Dublagem original" a 1ª', () => {
+  const duas = [{ id: 'v1', estudio: 'Herbert Richers' }, { id: 'v2', estudio: 'Delart' }]
+  assert.equal(versaoDaColuna({ indice: 0, total: 1, cabecalho: 'Redublagem' }, duas), 'v2')
+  assert.equal(versaoDaColuna({ indice: 0, total: 1, cabecalho: 'Dublagem Original' }, duas), 'v1')
+  assert.equal(versaoDaColuna({ indice: 0, total: 1, cabecalho: 'Redublagem' }, JACK), null) // três: qual?
+})
+
+test('versaoDaAnotacao: estúdio, ano, ordem e o trecho da versão', () => {
+  const duas = [{ id: 'v1', estudio: 'Herbert Richers', ano: '1980', midia: 'TV' }, { id: 'v2', estudio: 'Delart', ano: '2008', midia: 'DVD / Blu-ray' }]
+  assert.deepEqual(versaoDaAnotacao('Delart', duas), { id: 'v2', so: true })
+  assert.deepEqual(versaoDaAnotacao('Delart, 2008', duas), { id: 'v2', so: true })
+  assert.deepEqual(versaoDaAnotacao('1980', duas), { id: 'v1', so: true })
+  assert.deepEqual(versaoDaAnotacao('2ª Dublagem', duas), { id: 'v2', so: true })
+  assert.deepEqual(versaoDaAnotacao('Redublagem', duas), { id: 'v2', so: true })
+  // a anotação diz mais do que a versão: fica na observação
+  assert.deepEqual(versaoDaAnotacao('Delart, só nas canções', duas), { id: 'v2', so: false })
+  // "Versão Estendida" → a versão cujo trecho é a estendida (o rótulo também fica)
+  const sda = [{ id: 'v1', estudio: 'Marshmallow', midia: 'Versão de Cinema' }, { id: 'v2', estudio: 'Álamo', midia: 'cenas da Versão Estendida' }]
+  assert.deepEqual(versaoDaAnotacao('Versão Estendida', sda), { id: 'v2', so: false })
+  // sem certeza: nada
+  assert.equal(versaoDaAnotacao('canções', duas), null)
+  assert.equal(versaoDaAnotacao('jovem', sda), null)
+  assert.equal(versaoDaAnotacao('Delart', [duas[1]]), null) // uma versão só
+  // dois estúdios Delart: o ano decide
+  const delarts = [{ id: 'v1', estudio: 'Delart', ano: '1997' }, { id: 'v2', estudio: 'Delart', ano: '2015' }]
+  assert.deepEqual(versaoDaAnotacao('Delart, 2015', delarts), { id: 'v2', so: true })
+  assert.equal(versaoDaAnotacao('Delart', delarts), null)
 })

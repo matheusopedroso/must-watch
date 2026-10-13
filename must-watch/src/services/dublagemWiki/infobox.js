@@ -72,7 +72,13 @@ export function lerFichaDublagem(texto) {
     const v = limparMarcacao(String(valor).replace(/<(br|hr)\s*\/?>/gi, ' / ')).replace(/\s*\n\s*/g, ' / ').replace(/(\s*\/\s*)+/g, ' / ').replace(/^\s*\/\s*|\s*\/\s*$/g, '').trim()
     if (!v || semValor(v)) continue
     if (/^data de gravacao/.test(c)) { gravacao = valor; continue }
-    if (/^(midia|exibicao)/.test(c)) { midia = midia || v; continue }
+    if (/^(midia|exibicao)/.test(c)) {
+      // "mídia_2" é da 2ª dublagem; sem número, vale para todas
+      const n = Number((c.match(/(\d+)\s*$/) || [])[1] || 0)
+      if (n) versoes.set(n, { numero: n, ...versoes.get(n), midia: versoes.get(n)?.midia || v })
+      else midia = midia || v
+      continue
+    }
     let campo = null
     if (/^estudio de dublagem/.test(c)) campo = 'estudio'
     else if (/^(direcao|diretor) de dublagem/.test(c)) campo = 'direcao'
@@ -94,11 +100,44 @@ export function lerFichaDublagem(texto) {
       if (alvo && !alvo.ano) alvo.ano = ano
     }
   }
+  dividirEstudiosSemNumero(versoes)
   const lista = [...versoes.values()]
     .filter((x) => x.estudio || x.direcao || x.traducao)
     .sort((a, b) => a.numero - b.numero)
-    .map((x) => ({ ...x, midia: midia || undefined }))
+    .map((x) => ({ ...x, midia: x.midia || midia || undefined }))
   return { versoes: lista }
+}
+
+/*
+ * Campo sem número com mais de um estúdio, cada um com o seu trecho:
+ *   "Marshmallow / (Versão de Cinema) / Álamo / (cenas da Versão Estendida)"
+ * vira uma versão por estúdio, com o trecho na mídia. Direção e tradução sem número ficam na
+ * 1ª. Não divide quando o trecho é de temporada (série com estúdio por temporada: é uma
+ * dublagem só) nem quando não há trecho que diga a versão.
+ */
+const TRECHO_DE_VERSAO = /vers[aã]o|cenas|redublag|dublagem|cinema|\btv\b|vhs|dvd|blu|streaming|netflix|disney|globo|sbt|record|band|\b(19|20)\d{2}\b/i
+function dividirEstudiosSemNumero(versoes) {
+  const unica = versoes.size === 1 ? versoes.get(1) : null
+  if (!unica?.estudio || !unica.estudio.includes(' / ')) return
+  const estudios = []
+  for (const parte of unica.estudio.split(' / ').map((p) => p.trim()).filter(Boolean)) {
+    const soNota = parte.match(/^\((.*)\)$/)
+    if (soNota) {
+      if (estudios.length) estudios[estudios.length - 1].notas.push(soNota[1])
+      continue
+    }
+    const notas = [...parte.matchAll(/\(([^)]*)\)/g)].map((m) => m[1])
+    estudios.push({ nome: parte.replace(/\s*\([^)]*\)\s*/g, ' ').trim(), notas })
+  }
+  const validos = estudios.filter((e) => e.nome && !naoEhEstudio(e.nome))
+  if (validos.length < 2 || validos.length !== estudios.length) return
+  const notas = validos.flatMap((e) => e.notas)
+  if (notas.some((n) => /temporad|epis[oó]d/i.test(n)) || !notas.some((n) => TRECHO_DE_VERSAO.test(n))) return
+  versoes.clear()
+  validos.forEach((e, i) => {
+    const base = i === 0 ? { direcao: unica.direcao, traducao: unica.traducao } : {}
+    versoes.set(i + 1, { numero: i + 1, ...base, estudio: e.nome, midia: e.notas.join(' / ') || unica.midia })
+  })
 }
 
 /* ------------------------------------------------------------------

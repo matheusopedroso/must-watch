@@ -3,14 +3,14 @@
 */
 import { interpretarFormatoDublanet } from './dublanet.js'
 import { contextoDoTitulo, estudiosDoInfobox, lerFichaDublagem, lerTemporadas } from './infobox.js'
-import { ehImagem, estudioDaColuna, lerTabelas, limparMarcacao, normalizarNome, secao, semValor, separarNomes, separarNomesComNota } from './marcacao.js'
-import { comIds, versaoDaColuna } from '@/utils/versoesDublagem'
+import { ehImagem, estudioDaColuna, lerTabelas, limparMarcacao, naoEhEstudio, normalizarNome, secao, semValor, separarNomes, separarNomesComNota } from './marcacao.js'
+import { comIds, versaoDaAnotacao, versaoDaColuna } from '@/utils/versoesDublagem'
 
 /*
  * Resultado:
  *   {
  *     estudios: [nome],   // do infobox
- *     linhas: [{ personagem, original, dubladores: [{ nome, estudio, temporadas: [n], versoes: ['v2'] }] }],
+ *     linhas: [{ personagem, original, originais: [nome], dubladores: [{ nome, estudio, temporadas: [n], versoes: ['v2'] }] }],
  *     adicionais: [nome],
  *   }
  * Estúdio de cada dublador, em ordem de prioridade: cabeçalho da coluna,
@@ -18,7 +18,8 @@ import { comIds, versaoDaColuna } from '@/utils/versoesDublagem'
  * ou o estúdio único do infobox. Temporadas só existem em séries.
  * Versões: com mais de uma dublagem no infobox, cada coluna de dubladores vira a versão dela
  * (utils/versoesDublagem.js → versaoDaColuna); a célula esticada sobre duas colunas (colspan)
- * dá as duas versões ao mesmo dublador.
+ * dá as duas versões ao mesmo dublador. Com uma coluna só, vale a anotação de cada dublador
+ * ("(Redublagem)", "(Delart)" → versaoDaAnotacao), e quem não tem anotação fica na 1ª.
  */
 
 export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
@@ -46,6 +47,30 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
     return achado?.nome || nome
   }
 
+  const estudioDaVersao = (id) => {
+    const nome = versoesFicha.find((v) => v.id === id)?.estudio
+    return nome && !naoEhEstudio(nome) ? canonico(nome) : null
+  }
+
+  /*
+   * Coluna sem versão: a anotação do dublador pode dizer qual é ("(Delart)", "(Redublagem)",
+   * "(Versão Estendida)"). A que só dizia a versão sai da observação; o estúdio vem junto.
+   * Devolve true quando achou.
+   */
+  const anotarVersao = (d) => {
+    if (versoesFicha.length < 2 || !d.observacao) return false
+    const notas = d.observacao.split('; ')
+    for (const nota of notas) {
+      const achada = versaoDaAnotacao(nota, versoesFicha)
+      if (!achada) continue
+      d.versoes = [achada.id]
+      d.estudio ||= estudioDaVersao(achada.id)
+      if (achada.so) d.observacao = notas.filter((n) => n !== nota).join('; ') || null
+      return true
+    }
+    return false
+  }
+
   const trechoElenco = secao(wiki, ['Elenco', 'Elenco de dublagem', 'Dublagem'])
   const porAtor = new Map()
 
@@ -70,6 +95,8 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
     if (!colunasDublador.length) colunasDublador = [base + 2]
 
     let temporadasDoBloco = contexto.temporadas // "Primeira Temporada" no meio da tabela muda isso
+    const registros = [] // as linhas desta tabela; juntam no fim (a regra da versão olha a tabela inteira)
+    let versaoPorAnotacao = false
     for (const linha of linhas) {
       if (linha.separador !== undefined) {
         if (/temporad/i.test(linha.separador)) temporadasDoBloco = lerTemporadas(linha.separador, totalTemporadas)
@@ -77,24 +104,45 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
       }
       const celulas = temCabecalho ? linha : linha.filter((c) => !ehImagem(c || ''))
       const personagem = limparMarcacao(celulas[iPersonagem] || '').replace(/\s*\n\s*/g, ' ')
-      const original = separarNomes(celulas[iOriginal] || '')[0] || ''
+      // todos os nomes da célula: o 1º é o principal; os outros ajudam a achar o ator no elenco
+      const originais = separarNomes(celulas[iOriginal] || '')
+      const original = originais[0] || ''
       const temporadasLinha = iTemporadas >= 0
         ? lerTemporadas(celulas[iTemporadas] || '', totalTemporadas)
         : []
       const temporadas = temporadasLinha.length ? temporadasLinha : temporadasDoBloco
 
       const dubladores = colunasDublador.flatMap((i, k) => {
-        const estudio = canonico(estudioDaColuna(colunas[i] || []) || contexto.estudio) || estudioPorTemporadas(temporadas)
-        const versao = versaoDaColuna({ indice: k, total: colunasDublador.length, estudio, cabecalho: (colunas[i] || []).join(' ') }, versoesFicha)
-        return separarNomesComNota(celulas[i] || '').map(({ nome, observacao }) => ({
-          nome, estudio, temporadas: [...temporadas], observacao, versoes: versao ? [versao] : [],
-        }))
+        const cabecalho = (colunas[i] || []).join(' ')
+        let estudio = canonico(estudioDaColuna(colunas[i] || []) || contexto.estudio) || estudioPorTemporadas(temporadas)
+        const versao = versaoDaColuna({ indice: k, total: colunasDublador.length, estudio, cabecalho }, versoesFicha)
+        // coluna "1ª Dublagem (1972)": o estúdio vem da versão
+        if (!estudio && versao) estudio = estudioDaVersao(versao)
+        return separarNomesComNota(celulas[i] || '').map(({ nome, observacao }) => {
+          const d = { nome, estudio, temporadas: [...temporadas], observacao, versoes: versao ? [versao] : [] }
+          if (!versao && anotarVersao(d)) versaoPorAnotacao = true
+          return d
+        })
       })
-      if (!original || !dubladores.length) continue
+      if (original && dubladores.length) registros.push({ personagem, original, originais, dubladores })
+    }
 
+    /*
+     * Coluna única com as dublagens marcadas na anotação ("Fulano<br>Beltrano (Redublagem)"): na
+     * convenção da wiki, quem não tem anotação é da primeira dublagem.
+     */
+    if (versaoPorAnotacao && versoesFicha.length > 1 && colunasDublador.length === 1) {
+      for (const d of registros.flatMap((r) => r.dubladores)) {
+        if (d.versoes.length) continue
+        d.versoes = [versoesFicha[0].id]
+        d.estudio ||= versoesFicha[0].estudio ? canonico(versoesFicha[0].estudio) : null
+      }
+    }
+
+    for (const { personagem, original, originais, dubladores } of registros) {
       // Junta tudo do mesmo ator: dublador repetido soma as temporadas
       const chave = normalizarNome(original)
-      const atual = porAtor.get(chave) || { personagem, original, dubladores: [] }
+      const atual = porAtor.get(chave) || { personagem, original, originais, dubladores: [] }
       for (const d of dubladores) {
         const existente = atual.dubladores.find((x) => normalizarNome(x.nome) === normalizarNome(d.nome))
         if (!existente) { atual.dubladores.push(d); continue }

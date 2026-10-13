@@ -4,18 +4,18 @@
  * Para cada página da wiki (vinda de uma categoria como "Filmes" ou "Séries"):
  *   1. lê o título original e o ano no infobox;
  *   2. procura o título no TMDB (até 3 candidatos);
- *   3. confere cada candidato pelo elenco — mesma regra de segurança da
- *      importação automática (3+ atores, ou 1+ com título/ano batendo);
+ *   3. confere cada candidato pelo elenco — mesmas regras da importação automática
+ *      (utils/correspondenciaWiki.js: elenco + título/ano, nunca a continuação ou o remake),
+ *      com a prova barata (sem buscar dubladores no TMDB);
  *   4. grava só o que é seguro: atores do elenco que ainda não têm dublador.
  */
 import { detalhes } from '@/services/tmdb/detalhes'
 import { tmdb } from '@/services/tmdb/cliente'
 import { fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki/api'
 import { lerInfoboxObra } from '@/services/dublagemWiki/infobox'
-import { normalizarNome } from '@/services/dublagemWiki/marcacao'
-import { estudiosUsados, listaFinal, montarLinhas } from '@/services/importarDublagem'
-
-const anoProximo = (a, b) => a && b && Math.abs(Number(a) - Number(b)) <= 1
+import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
+import { casadosNaPagina, estudiosUsados, listaFinal, montarLinhas } from '@/services/importarDublagem'
+import { avaliarPagina } from '@/utils/correspondenciaWiki'
 
 // Candidatos no TMDB: título original e título da página, com e sem ano
 async function candidatosTmdb(tipo, titulos, ano) {
@@ -45,39 +45,37 @@ const limparTituloPagina = (t) => String(t || '').replace(/\s*\([^)]*\)\s*$/, ''
 export async function importarPaginaDaWiki(tituloPagina, tipo, { dublagens, estudios }) {
   const pagina = await obterWikitexto(tituloPagina)
   if (!pagina.wikitexto) return { status: 'sem-tabela' }
+  // sem tabela de elenco não adianta procurar no TMDB
+  if (!interpretarWikitexto(pagina.wikitexto).linhas.length) return { status: 'sem-tabela' }
   const { tituloOriginal, ano } = lerInfoboxObra(pagina.wikitexto)
   const titulos = [...new Set([tituloOriginal, limparTituloPagina(pagina.titulo)].filter(Boolean))]
   const ids = await candidatosTmdb(tipo, titulos, ano)
   if (!ids.length) return { status: 'sem-correspondencia' }
 
-  const alvos = titulos.map(normalizarNome)
+  /*
+   * Escolhe a obra antes de olhar se ela já tem dublagem: antes, a 1ª candidata com dublagem
+   * "ganhava" sem conferência e a seguinte (a continuação, com elenco em comum) era importada.
+   */
   let melhor = null
   for (const id of ids) {
     const midia = await detalhes(tipo, id, { comNotas: false }) // notas do OMDb não servem aqui
-    await dublagens.carregar(midia.chave)
-    if (dublagens.temDublagem(midia.chave)) {
-      // já cadastrada (manual ou importada antes): não mexe
-      if (!melhor) melhor = { jaTem: true, midia }
-      continue
-    }
-    const resultado = await montarLinhas(pagina.wikitexto, midia, (atorId) => dublagens.dubladoresDe(midia.chave, atorId))
-    if (!resultado.linhas.length) return { status: 'sem-tabela', titulo: midia.titulo }
-
-    const casados = resultado.linhas.filter((l) => l.ator).length
-    // inclui os títulos brasileiros antigos: a página da wiki pode ter o nome da época
-    const tituloBate = [midia.titulo, midia.tituloOriginal, ...(midia.titulosAlternativos || [])]
-      .some((t) => t && alvos.includes(normalizarNome(t)))
-    const anoBate = anoProximo(ano, midia.ano)
-    const confiavel = casados >= 3 || (casados >= 1 && (tituloBate || anoBate))
-    if (!confiavel) continue
-    const pontos = casados * 2 + (tituloBate ? 3 : 0) + (anoBate ? 2 : 0)
-    if (!melhor || melhor.jaTem || pontos > melhor.pontos) melhor = { pontos, midia, resultado }
+    const avaliacao = avaliarPagina(
+      { titulo: pagina.titulo, tituloOriginal, ano, casados: casadosNaPagina(pagina.wikitexto, midia).casados },
+      // inclui os títulos brasileiros antigos: a página da wiki pode ter o nome da época
+      { titulos: [midia.titulo, midia.tituloOriginal, ...(midia.titulosAlternativos || [])].filter(Boolean), ano: midia.ano },
+    )
+    if (!avaliacao.confiavel) continue
+    if (!melhor || avaliacao.pontos > melhor.pontos) melhor = { pontos: avaliacao.pontos, midia }
+    if (avaliacao.certeza) break
   }
 
   if (!melhor) return { status: 'sem-correspondencia' }
   const { midia } = melhor
   const base = { titulo: midia.titulo, chave: midia.chave, tipo: midia.tipo, id: midia.id }
-  if (melhor.jaTem) return { status: 'ja-tem', ...base }
+  // já cadastrada (manual ou importada antes): não mexe
+  await dublagens.carregar(midia.chave)
+  if (dublagens.temDublagem(midia.chave)) return { status: 'ja-tem', ...base }
+  melhor.resultado = await montarLinhas(pagina.wikitexto, midia, (atorId) => dublagens.dubladoresDe(midia.chave, atorId))
 
   const seguras = melhor.resultado.linhas.filter((l) => l.situacao === 'novo')
   if (!seguras.length) return { status: 'nada-novo', ...base }
@@ -93,7 +91,7 @@ export async function importarPaginaDaWiki(tituloPagina, tipo, { dublagens, estu
     {
       fonte: fonteDaPagina(pagina),
       autoImport: { status: 'importado', pagina: pagina.url },
-      ficha: melhor.resultado.ficha || null, // "resultado" é do laço acima; o escolhido é o do melhor
+      ficha: melhor.resultado.ficha || null,
     },
   )
   if (!ok) throw new Error('A gravação foi recusada')

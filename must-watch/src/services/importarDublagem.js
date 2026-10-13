@@ -12,6 +12,7 @@ import { interpretarTextoSimples, pareceWikitexto } from '@/services/dublagemWik
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
 import { normalizarNome } from '@/services/dublagemWiki/marcacao'
+import { atorDaLinha, avaliarPagina, ordenarCandidatas } from '@/utils/correspondenciaWiki'
 
 export const mesmoDublador = (a, b) =>
   (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
@@ -65,6 +66,20 @@ async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, o
   return { ...base, estudio: estudio || null, estudios: estudios || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null, versoes: versoes || [] }
 }
 
+const totalDeTemporadas = (midia) => Math.max(0, ...(midia?.tipo === 'serie' ? numerosTemporadas(midia) : []))
+const elencoDe = (midia) => [...(midia?.elenco || []), ...(midia?.elencoSecundario || [])]
+
+/*
+ * Prova barata de que a página é da obra: quantos atores da tabela estão no elenco dela, sem
+ * buscar ninguém no TMDB. Serve para escolher a página (ou a obra) ANTES da prévia completa
+ * (montarLinhas procura cada dublador no TMDB — só vale a pena para a escolhida).
+ */
+export function casadosNaPagina(wikitexto, midia) {
+  const lido = interpretarWikitexto(wikitexto, { totalTemporadas: totalDeTemporadas(midia) })
+  const elenco = elencoDe(midia)
+  return { casados: lido.linhas.filter((l) => atorDaLinha(l, elenco)).length, linhas: lido.linhas.length }
+}
+
 /*
  * Lê o wikitexto (ou uma ficha em texto simples, "Ator: Dublador") e monta as linhas da prévia.
  * existentesDe(atorId) devolve os dubladores já cadastrados para o ator.
@@ -75,16 +90,14 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
   const validas = midia?.tipo === 'serie' ? numerosTemporadas(midia) : []
   const ehWiki = pareceWikitexto(wikitexto)
   const lido = ehWiki
-    ? interpretarWikitexto(wikitexto, { totalTemporadas: Math.max(0, ...validas) })
+    ? interpretarWikitexto(wikitexto, { totalTemporadas: totalDeTemporadas(midia) })
     : interpretarTextoSimples(wikitexto)
 
-  const elenco = [...(midia?.elenco || []), ...(midia?.elencoSecundario || [])]
-  const porNome = new Map(elenco.map((p) => [normalizarNome(p.nome), p]))
+  const elenco = elencoDe(midia)
 
   const linhas = await Promise.all(lido.linhas.map(async (linha, i) => {
-    const ator = porNome.get(normalizarNome(linha.original))
-      || elenco.find((p) => p.personagem && linha.personagem
-        && normalizarNome(p.personagem) === normalizarNome(linha.personagem))
+    // nome (também escrito diferente: "Richard S. Castellano"), depois personagem (utils/correspondenciaWiki.js)
+    const ator = atorDaLinha(linha, elenco)
       // fichas costumam trazer só o personagem à esquerda ("Homer: Carlos Alberto")
       || (!ehWiki && elenco.find((p) => p.personagem
         && normalizarNome(p.personagem).split(' / ').includes(normalizarNome(linha.original))))
@@ -151,13 +164,6 @@ export const estudiosUsados = (linhas, estudioPadrao = null) =>
 /* ------------------------------------------------------------------
  * Escolha automática da página
  * ------------------------------------------------------------------ */
-const anoProximo = (a, b) => a && b && Math.abs(Number(a) - Number(b)) <= 1
-
-/*
- * Procura a página da obra e confere se é a certa antes de usar:
- * precisa casar atores com o elenco do TMDB e, de preferência, título original/ano.
- * Devolve { pagina, resultado } ou null quando não encontra com segurança.
- */
 /*
  * Ficha da dublagem direto da wiki (botão "Puxar da wiki" no editor da ficha).
  * Usa a página já ligada à obra (fonte da importação); sem ela, procura com as
@@ -180,36 +186,40 @@ export async function buscarFichaNaWiki(midia, fonte, existentesDe) {
   return ficha.versoes.length ? { ...ficha, pagina } : { versoes: [], pagina }
 }
 
+/*
+ * Procura a página da obra e confere se é a certa antes de usar: atores do elenco do TMDB na
+ * tabela e, de preferência, título/ano conferindo — e nunca uma página que contradiz os dois
+ * (a continuação ou o remake, com elenco em comum). Devolve { pagina, resultado } ou null.
+ */
 export async function encontrarPaginaAutomatica(midia, existentesDe) {
-  // títulos brasileiros antigos entram por último: a wiki às vezes usa o nome da época (VHS, TV)
-  const termos = [...new Set([midia?.titulo, midia?.tituloOriginal, ...(midia?.titulosAlternativos || [])].filter(Boolean))]
+  const titulos = [...new Set([midia?.titulo, midia?.tituloOriginal, ...(midia?.titulosAlternativos || [])].filter(Boolean))]
+  // a busca do 1º título traz até 8; os outros só entram se nenhuma tiver o título da obra
+  // (títulos brasileiros antigos por último: a wiki às vezes usa o nome da época, VHS, TV)
   const candidatas = []
-  for (const termo of termos) {
+  for (const termo of titulos) {
     for (const p of await buscarPaginasWiki(termo)) {
       if (!candidatas.some((c) => c.titulo === p.titulo)) candidatas.push(p)
     }
-    if (candidatas.length >= 3) break
+    if (candidatas.some((c) => avaliarPagina({ titulo: c.titulo }, { titulos }).tituloBate)) break
   }
 
-  const alvoTitulos = [midia?.titulo, midia?.tituloOriginal, ...(midia?.titulosAlternativos || [])].filter(Boolean).map(normalizarNome)
+  // título igual primeiro (a busca da wiki às vezes põe a continuação na frente); no máximo 4 leituras.
+  // A escolha usa a prova barata (casadosNaPagina); a prévia completa só sai para a escolhida.
   let melhor = null
-  for (const candidata of candidatas.slice(0, 3)) {
+  for (const candidata of ordenarCandidatas(candidatas, titulos).slice(0, 4)) {
     const pagina = await obterWikitexto(candidata.titulo)
     if (!pagina.wikitexto) continue
-    const resultado = await montarLinhas(pagina.wikitexto, midia, existentesDe)
-    const casados = resultado.linhas.filter((l) => l.ator).length
-    const { tituloOriginal, ano } = resultado.infobox
-    const tituloBate = [normalizarNome(pagina.titulo), normalizarNome(tituloOriginal || '')]
-      .some((t) => t && alvoTitulos.includes(t))
-    const anoBate = anoProximo(ano, midia?.ano)
-
-    // regra de segurança: 3+ atores do elenco, ou 1+ com título/ano conferindo
-    const confiavel = casados >= 3 || (casados >= 1 && (tituloBate || anoBate))
-    if (!confiavel) continue
-    const pontos = casados * 2 + (tituloBate ? 3 : 0) + (anoBate ? 2 : 0)
-    if (!melhor || pontos > melhor.pontos) {
-      melhor = { pontos, pagina: fonteDaPagina(pagina), resultado }
-    }
+    const avaliacao = avaliarPagina({
+      titulo: pagina.titulo,
+      ...lerInfoboxObra(pagina.wikitexto),
+      casados: casadosNaPagina(pagina.wikitexto, midia).casados,
+    }, { titulos, ano: midia?.ano })
+    // regras em utils/correspondenciaWiki.js: elenco + título/ano, e nunca uma continuação ou remake
+    if (!avaliacao.confiavel) continue
+    if (!melhor || avaliacao.pontos > melhor.pontos) melhor = { pontos: avaliacao.pontos, pagina }
+    if (avaliacao.certeza) break // título e ano conferem: as outras não têm como ganhar
   }
-  return melhor
+  if (!melhor) return null
+  const resultado = await montarLinhas(melhor.pagina.wikitexto, midia, existentesDe)
+  return { pontos: melhor.pontos, pagina: fonteDaPagina(melhor.pagina), resultado }
 }

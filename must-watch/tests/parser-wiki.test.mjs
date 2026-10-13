@@ -153,6 +153,58 @@ test('O Estranho Mundo de Jack: cada dublador na(s) versão(ões) da coluna — 
 })
 
 test('obra com uma dublagem só: ninguém ganha versão (não precisa)', () => {
+  const r = interpretarWikitexto(`{{Infobox de produção
+|estúdio_de_dublagem=[[Delart]]
+|ano=2001}}
+==Elenco==
+{| class="wikitable"
+!Personagens
+!Atores Originais
+!Dubladores
+|-
+|Fulano
+|[[Ator Um]]
+|[[Dublador Um]] <small>(Redublagem)</small>
+|}`)
+  assert.deepEqual(r.linhas.map((l) => l.dubladores.map((d) => `${d.nome}@${d.estudio}:${d.versoes.join('+')}:${d.observacao}`)), [['Dublador Um@Delart::Redublagem']])
+})
+
+test('O Senhor dos Anéis: dois estúdios num campo sem número, cada um com o seu trecho, viram duas versões', () => {
+  const { versoes } = lerFichaDublagem(pagina('o-senhor-dos-aneis-o-retorno-do-rei'))
+  assert.deepEqual(versoes.map(({ numero, estudio, midia, direcao }) => ({ numero, estudio, midia, direcao })), [
+    { numero: 1, estudio: 'Marshmallow', midia: 'Versão de Cinema', direcao: 'Neuza Azevedo' },
+    { numero: 2, estudio: 'Álamo', midia: 'cenas da Versão Estendida', direcao: undefined },
+  ])
+  // "(Versão Estendida)" leva à versão do Álamo; quem não tem anotação é da de cinema
   const r = interpretarWikitexto(pagina('o-senhor-dos-aneis-o-retorno-do-rei'))
-  assert.ok(r.linhas.every((l) => l.dubladores.every((d) => d.versoes.length === 0)))
+  const quem = (p) => r.linhas.find((l) => l.personagem === p).dubladores.map((d) => `${d.nome}@${d.estudio}:${d.versoes.join('+')}`)
+  assert.deepEqual(quem('Legolas'), ['Alexandre Marconato@Marshmallow:v1', 'Sérgio Moreno@Álamo:v2'])
+  assert.deepEqual(quem('Saruman'), ['Jonas Mello@Álamo:v2'])
+  assert.deepEqual(quem('Frodo Bolseiro'), ['Vagner Fagundes@Marshmallow:v1'])
+})
+
+test('estúdios por temporada num campo sem número: continua uma dublagem só', () => {
+  const { versoes } = lerFichaDublagem('{{Infobox\n|estúdio_de_dublagem=[[MGE Studios]] <small>(1ª-5ª Temporada)</small><br>[[Delart]] <small>(6ª Temporada)</small>\n}}')
+  assert.equal(versoes.length, 1)
+})
+
+test('coluna única com as duas dublagens na anotação: versão, estúdio e a anotação que sobra', () => {
+  const texto = pagina('coluna-unica-com-anotacoes')
+  const { versoes } = lerFichaDublagem(texto)
+  // mídia por número ("mídia_2") fica na versão dela
+  assert.deepEqual(versoes.map(({ estudio, ano, midia }) => ({ estudio, ano, midia })), [
+    { estudio: 'Herbert Richers', ano: '1980', midia: 'TV' },
+    { estudio: 'Delart', ano: '2008', midia: 'DVD / Blu-ray' },
+  ])
+  const r = interpretarWikitexto(texto)
+  const quem = (p) => r.linhas.find((l) => l.personagem === p).dubladores.map((d) => `${d.nome}@${d.estudio}:${d.versoes.join('+')}${d.observacao ? ` [${d.observacao}]` : ''}`)
+  // "(Redublagem)" com duas versões = a 2ª; sem anotação = a 1ª (convenção da wiki)
+  assert.deepEqual(quem('Vito Corleone'), ['Dublador Um@Herbert Richers:v1', 'Dublador Dois@Delart:v2'])
+  // estúdio (e ano) na anotação: sai da observação, que só repetiria a versão
+  assert.deepEqual(quem('Michael Corleone'), ['Dublador Três@Herbert Richers:v1', 'Dublador Quatro@Delart:v2'])
+  assert.deepEqual(quem('Sonny Corleone'), ['Dublador Cinco@Herbert Richers:v1'])
+  // "1ª dublagem" vira a versão; "versão de TV" é informação: fica
+  assert.deepEqual(quem('Tom Hagen'), ['Dublador Seis@Herbert Richers:v1 [versão de TV]'])
+  // todos os nomes da célula do ator ficam guardados (o 2º ajuda a achar no elenco)
+  assert.deepEqual(r.linhas.find((l) => l.personagem === 'Clemenza').originais, ['Richard S. Castellano', 'Ator Substituto'])
 })

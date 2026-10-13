@@ -67,10 +67,68 @@ export function versaoDaColuna({ indice = 0, total = 1, estudio = '', cabecalho 
   const ano = (String(cabecalho).match(/\b(19|20)\d{2}\b/) || [])[0]
   const doAno = ano ? candidatas.filter((v) => String(v.ano || '').includes(ano)) : []
   if (doAno.length === 1) return doAno[0].id
-  const ordinal = Number((String(cabecalho).match(/(\d+)\s*[ªa°º]?\s*dublagem/i) || [])[1] || 0)
-  if (ordinal > 0 && versoes[ordinal - 1]) return versoes[ordinal - 1].id
+  const porNome = versaoPelaOrdem(cabecalho, versoes)
+  if (porNome) return porNome
   if (total === versoes.length) return versoes[indice]?.id || null
   return null
+}
+
+/* "2ª dublagem" → a 2ª; "redublagem" → a última, se forem só duas; "dublagem original" → a 1ª */
+function versaoPelaOrdem(texto, versoes) {
+  const t = semAcento(texto)
+  const ordinal = Number((t.match(/(\d+)\s*[ªa°º]?\s*(?:dublagem|versao)/) || [])[1] || 0)
+  if (ordinal > 0 && versoes[ordinal - 1]) return versoes[ordinal - 1].id
+  if (/redublag/.test(t) && versoes.length === 2) return versoes[1].id
+  if (/(?:dublagem|versao) original|primeira dublagem/.test(t)) return versoes[0].id
+  return null
+}
+
+const semAcento = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+const palavras = (t) => semAcento(t).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean)
+// o que não ajuda a distinguir uma versão da outra ("versão de cinema" x "versão estendida")
+const VAZIAS = new Set(['a', 'o', 'as', 'os', 'da', 'de', 'do', 'das', 'dos', 'e', 'em', 'na', 'no', 'versao', 'dublagem', 'cenas', 'so', 'apenas'])
+
+/*
+ * A versão citada na anotação de um dublador, quando a tabela tem uma coluna só para todas as
+ * dublagens e quem é de qual vem anotado: "(Delart)", "(1998)", "(2ª dublagem)", "(Redublagem)",
+ * "(Versão Estendida)", "(TV Globo)". Na ordem: estúdio de uma versão só → ano → ordem → a
+ * mídia/rótulo da versão (todas as palavras que importam da anotação estão na dela).
+ *   → { id, so }: `so` = a anotação só dizia a versão (sai da observação, que ficaria repetida)
+ *   → null sem certeza (ou com uma versão só)
+ */
+export function versaoDaAnotacao(nota, versoes = []) {
+  if (versoes.length < 2 || !String(nota || '').trim()) return null
+  const texto = ` ${palavras(nota).join(' ')} `
+  let resto = texto
+  const tirar = (trecho) => { resto = resto.replace(` ${trecho} `, ' ') }
+  let id = null
+
+  const doEstudio = versoes.filter((v) => {
+    const c = chaveEstudio(v.estudio)
+    return c && texto.includes(` ${c} `)
+  })
+  doEstudio.forEach((v) => tirar(chaveEstudio(v.estudio)))
+  const candidatas = doEstudio.length ? doEstudio : versoes
+  const ano = (texto.match(/ ((?:19|20)\d{2}) /) || [])[1]
+  if (ano) tirar(ano)
+  const doAno = ano ? candidatas.filter((v) => String(v.ano || '').includes(ano)) : []
+
+  if (doEstudio.length === 1) id = doEstudio[0].id
+  else if (doAno.length === 1) id = doAno[0].id
+  else id = versaoPelaOrdem(nota, versoes)
+  if (id) {
+    resto = resto.replace(/ \d+ (?:a )?(?:dublagem|versao) | redublagem | (?:dublagem|versao) original | primeira dublagem /g, ' ')
+  } else {
+    // a mídia/rótulo da versão: "Versão Estendida" → a de "cenas da Versão Estendida"
+    const chaves = palavras(nota).filter((p) => !VAZIAS.has(p))
+    const daMidia = chaves.length
+      ? versoes.filter((v) => { const m = new Set(palavras(v.midia)); return chaves.every((p) => m.has(p)) })
+      : []
+    if (daMidia.length !== 1) return null
+    return { id: daMidia[0].id, so: false } // o rótulo descreve o trecho: fica na observação
+  }
+  const sobra = resto.trim().split(' ').filter((p) => p && !VAZIAS.has(p) && p !== 'redublagem')
+  return { id, so: !sobra.length }
 }
 
 /*
