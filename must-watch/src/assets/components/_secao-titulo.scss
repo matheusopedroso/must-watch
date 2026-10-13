@@ -17,3 +17,12 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
+
+/* título de seção das páginas de detalhe ("Imagens", "Mais deste elenco", "Conhecido por"…);
+   cada seção só põe a margem de baixo quando precisa */
+.titulo-secao {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 700;
+}

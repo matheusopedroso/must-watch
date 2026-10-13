@@ -60,7 +60,7 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
 
 <style scoped>
 .trailers { margin-top: 32px; }
-.titulo-secao { margin: 0 0 16px; font-family: var(--display); font-size: 18px; font-weight: 700; }
+.titulo-secao { margin-bottom: 16px; }
 .video {
   padding: 0; border: 0; background: none; cursor: pointer;
   color: inherit; text-align: left; display: grid; gap: 4px;

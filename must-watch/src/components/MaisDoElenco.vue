@@ -68,7 +68,6 @@ watch(() => props.midia?.chave, () => {
 
 <style scoped>
 .mais-elenco { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
-.titulo-secao { margin: 0; font-family: var(--display); font-size: 18px; font-weight: 700; }
 .sub { margin: 4px 0 16px; color: var(--muted); font-size: 12px; }
 .esq-cartao { aspect-ratio: 2 / 3; border-radius: 12px; }
 .esq-cartao.cena { aspect-ratio: 16 / 9; }

@@ -1,0 +1,179 @@
+/*
+ * A aba Detalhes da página de pessoa (components/pessoa/AbaDetalhesPessoa.vue), na parte que
+ * é só REGRA. Tudo sai do que a página já carregou — créditos do TMDB e dublagens do app —,
+ * então a aba não faz nenhuma consulta a mais. Testes em tests/detalhes-pessoa.test.mjs.
+ */
+import { plural } from '@/utils/midia'
+
+/* a área do TMDB (known_for_department), em português */
+export const AREAS_TMDB = {
+  Acting: 'Atuação',
+  Directing: 'Direção',
+  Writing: 'Roteiro',
+  Production: 'Produção',
+  Sound: 'Som',
+  Camera: 'Fotografia',
+  Editing: 'Montagem',
+  Art: 'Direção de arte',
+  'Costume & Make-Up': 'Figurino e maquiagem',
+  'Visual Effects': 'Efeitos visuais',
+  Lighting: 'Iluminação',
+  Creator: 'Criação',
+  Crew: 'Equipe técnica',
+}
+
+/* a ordem em que as categorias de crédito servem ao "Conhecido por" */
+const ORDEM_ATOR = ['atuacao', 'direcao', 'roteiro', 'producao', 'eleMesmo', 'outros']
+const ORDEM_DIRETOR = ['direcao', 'roteiro', 'producao', 'atuacao', 'eleMesmo', 'outros']
+
+/* 1999 de "1999", "1999-05-02" ou 1999; null para o que não é ano */
+export function anoDe(valor) {
+  const ano = Number(String(valor ?? '').slice(0, 4))
+  return ano >= 1880 && ano <= 2100 ? ano : null
+}
+
+/* todas as obras dos créditos, uma vez cada (a mesma obra pode estar em Atuação e Produção) */
+function obrasDosCreditos(creditos, ordem = ORDEM_ATOR) {
+  const vistas = new Map()
+  for (const categoria of ordem) {
+    for (const obra of creditos?.[categoria] || []) {
+      if (obra?.chave && !vistas.has(obra.chave)) vistas.set(obra.chave, obra)
+    }
+  }
+  return [...vistas.values()]
+}
+
+/*
+ * "Conhecido por": as obras mais populares da pessoa, com pôster e sem conteúdo adulto.
+ * Participação de 1 ou 2 episódios numa série famosa não define ninguém: só completa a lista
+ * quando faltam obras de verdade. Cada categoria já vem ordenada por popularidade
+ * (services/tmdb/pessoas.js); aqui a mistura é reordenada.
+ */
+export function conhecidoPor(creditos, { ehDiretor = false, limite = 12 } = {}) {
+  const obras = obrasDosCreditos(creditos, ehDiretor ? ORDEM_DIRETOR : ORDEM_ATOR)
+    .filter((o) => o.poster && !o.adulto)
+    .sort((a, b) => (b.popularidade || 0) - (a.popularidade || 0))
+  const pontual = (o) => o.tipo === 'serie' && o.episodios > 0 && o.episodios < 3
+  return [...obras.filter((o) => !pontual(o)), ...obras.filter(pontual)].slice(0, limite)
+}
+
+/* { de, ate } dos anos que existirem; null sem nenhum */
+export function periodoDosAnos(anos) {
+  const validos = anos.map(anoDe).filter(Boolean)
+  if (!validos.length) return null
+  return { de: Math.min(...validos), ate: Math.max(...validos) }
+}
+
+/* "1995 – 2026", ou só "2026" quando é um ano só */
+export const textoDoPeriodo = (periodo) => (!periodo ? '' : periodo.de === periodo.ate ? String(periodo.de) : `${periodo.de} – ${periodo.ate}`)
+
+/* filmes e séries nos créditos do TMDB (cada obra conta uma vez) */
+export function contarObras(creditos) {
+  const obras = obrasDosCreditos(creditos)
+  return {
+    filmes: obras.filter((o) => o.tipo === 'filme').length,
+    series: obras.filter((o) => o.tipo === 'serie').length,
+  }
+}
+
+/* quantos títulos, atores e personagens a pessoa dublou (o ano da obra não é o da dublagem:
+   uma redublagem de um filme de 1950 é de agora — por isso não há "dublando desde") */
+export function resumoDaDublagem(dublagens = []) {
+  const titulos = new Set()
+  const atores = new Set()
+  const personagens = new Set()
+  for (const d of dublagens) {
+    if (d.chave) titulos.add(d.chave)
+    const ator = d.atorId || d.atorNome
+    if (ator) atores.add(String(ator))
+    for (const p of String(d.personagem || '').split(' / ')) {
+      const nome = p.trim().toLowerCase()
+      if (nome) personagens.add(nome)
+    }
+  }
+  return {
+    titulos: titulos.size,
+    atores: atores.size,
+    personagens: personagens.size,
+  }
+}
+
+/* os nomes de estúdio de uma dublagem (a lista por temporada ou o estúdio único), sem repetir */
+function estudiosDe(d) {
+  const nomes = (d.estudios?.length ? d.estudios : [d.estudio])
+    .map((e) => String((typeof e === 'string' ? e : e?.nome) || '').trim())
+    .filter(Boolean)
+  return [...new Set(nomes)]
+}
+
+/* os estúdios em que a pessoa mais dublou: [{ nome, total }] (total = títulos diferentes) */
+export function estudiosFrequentes(dublagens = [], limite = 8) {
+  const porEstudio = new Map()
+  for (const d of dublagens) {
+    for (const nome of estudiosDe(d)) {
+      const titulos = porEstudio.get(nome) || new Set()
+      titulos.add(d.chave)
+      porEstudio.set(nome, titulos)
+    }
+  }
+  return [...porEstudio]
+    .map(([nome, titulos]) => ({ nome, total: titulos.size }))
+    .sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome, 'pt-BR'))
+    .slice(0, limite)
+}
+
+/* os títulos dublados de lançamento mais novo primeiro (pelo ano da obra; sem ano, no fim) */
+export function dublagensRecentes(titulos = [], limite = 12) {
+  return titulos
+    .filter((t) => t.poster)
+    .map((t, i) => ({ t, i, ano: anoDe(t.ano) || 0 }))
+    .sort((a, b) => b.ano - a.ano || a.i - b.i)
+    .slice(0, limite)
+    .map(({ t }) => t)
+}
+
+/*
+ * A ficha da aba Detalhes: [{ rotulo, valor }], só com o que existir.
+ * Nascimento e local já estão no topo da página — não se repetem aqui.
+ */
+export function fichaDaPessoa({ pessoa, creditos, dublagens = [] }) {
+  const ficha = []
+  const area = AREAS_TMDB[pessoa?.departamento]
+  if (area && !pessoa?.local) ficha.push({ rotulo: 'Área', valor: area })
+
+  // pelos lançamentos no TMDB (o ano de uma obra dublada não é o ano da dublagem)
+  const carreira = periodoDosAnos(obrasDosCreditos(creditos).map((o) => o.ano))
+  if (carreira) ficha.push({ rotulo: 'Carreira', valor: textoDoPeriodo(carreira) })
+
+  const { filmes, series } = contarObras(creditos)
+  if (filmes || series) {
+    ficha.push({
+      rotulo: 'Cinema e TV',
+      valor: [filmes && plural(filmes, 'filme', 'filmes'), series && plural(series, 'série', 'séries')].filter(Boolean).join(' · '),
+    })
+  }
+
+  const dublagem = resumoDaDublagem(dublagens)
+  if (dublagem.titulos) {
+    ficha.push({
+      rotulo: 'Na dublagem',
+      valor: [
+        plural(dublagem.titulos, 'título', 'títulos'),
+        dublagem.atores && plural(dublagem.atores, 'ator', 'atores'),
+        dublagem.personagens && plural(dublagem.personagens, 'personagem', 'personagens'),
+      ].filter(Boolean).join(' · '),
+    })
+  }
+  return ficha
+}
+
+/*
+ * O resumo de um grupo de vozes numa linha (cartão das abas de dublagem e da aba Detalhes):
+ * "Matrix, Velozes e Furiosos (Versão Estendida), Up +4" — a observação explica por que a voz está ali
+ */
+export function resumoDasObras(grupo, limite = 3) {
+  const obras = grupo?.obras || []
+  const titulos = obras.slice(0, limite).map((o) => (o.observacao ? `${o.titulo} (${o.observacao})` : o.titulo)).join(', ')
+  const restantes = Math.max(0, obras.length - limite)
+  return restantes ? `${titulos} +${restantes}` : titulos
+}

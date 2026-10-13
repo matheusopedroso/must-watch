@@ -117,7 +117,7 @@ function soltar(e) {
 
 <style scoped>
 .galeria-imagens { margin-top: 32px; }
-.titulo-secao { margin: 0 0 16px; font-family: var(--display); font-size: 18px; font-weight: 700; }
+.titulo-secao { margin-bottom: 16px; }
 /* miniatura: mesmo cartão dos trailers */
 .miniatura {
   display: block;

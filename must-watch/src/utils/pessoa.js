@@ -7,6 +7,8 @@ import { dataCurta } from '@/utils/midia'
 
 /* as abas válidas na URL (?aba=…): créditos do TMDB e as três de dublagem */
 export const ABAS_PESSOA = ['atuacao', 'direcao', 'producao', 'roteiro', 'eleMesmo', 'outros', 'dubladores', 'dublados', 'titulos']
+/* as duas seções da página (?secao=…), como Detalhes | Elenco no título; as abas acima ficam em Trabalhos */
+export const SECOES_PESSOA = ['detalhes', 'trabalhos']
 
 /* ─── TMDB + complemento local ─────────────────────────────────────────────── */
 
@@ -35,11 +37,14 @@ export function mesclarPessoa(base, complemento) {
  * Biografia sem as sobras de marcação da wiki: a abertura de algumas páginas emenda no
  * começo de uma tabela ou de abas ("… Drummond. |- |Dublagem=") — tudo dali em diante sai.
  * O leitor da wiki (services/dublagemWiki/perfis.js) já para antes; isto limpa as já salvas.
+ * As quebras de parágrafo ficam.
  */
 export function limparBiografia(texto) {
   return String(texto || '')
     .replace(/\s*(?:\|-|\{\||<tabber|\|[^\s|=]{1,40}=)[\s\S]*$/i, '')
-    .replace(/\s+/g, ' ')
+    .replace(/[^\S\n]+/g, ' ')        // espaços repetidos viram um…
+    .replace(/ ?\n[\s]*\n\s*/g, '\n\n') // …mas os parágrafos ficam (a aba Detalhes mostra com pre-line)
+    .replace(/ ?\n ?/g, '\n')
     .trim()
 }
 

@@ -1,0 +1,108 @@
+/* Aba Detalhes da página de pessoa: as regras (utils/detalhesPessoa.js) */
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  anoDe, conhecidoPor, contarObras, dublagensRecentes, estudiosFrequentes, fichaDaPessoa,
+  periodoDosAnos, resumoDaDublagem, resumoDasObras, textoDoPeriodo,
+} from '@/utils/detalhesPessoa'
+
+const obra = (id, extra = {}) => ({ chave: `filme:${id}`, tipo: 'filme', id, titulo: `F${id}`, poster: `/p${id}.jpg`, popularidade: 0, ...extra })
+const serie = (id, extra = {}) => obra(id, { chave: `serie:${id}`, tipo: 'serie', ...extra })
+
+test('anoDe e período: só anos de verdade; um ano só não vira intervalo', () => {
+  assert.equal(anoDe('1999-05-02'), 1999)
+  assert.equal(anoDe(2004), 2004)
+  assert.equal(anoDe(''), null)
+  assert.equal(anoDe('abc'), null)
+  assert.deepEqual(periodoDosAnos(['2010', null, '1995-01-01', 2026]), { de: 1995, ate: 2026 })
+  assert.equal(periodoDosAnos([null, '']), null)
+  assert.equal(textoDoPeriodo({ de: 1995, ate: 2026 }), '1995 – 2026')
+  assert.equal(textoDoPeriodo({ de: 2020, ate: 2020 }), '2020')
+  assert.equal(textoDoPeriodo(null), '')
+})
+
+test('conhecidoPor: mais populares, sem adulto/sem pôster, e participação pontual só completa', () => {
+  const creditos = {
+    atuacao: [
+      serie(1, { popularidade: 90, episodios: 1 }),  // participação: vai para o fim
+      obra(2, { popularidade: 50 }),
+      obra(3, { popularidade: 70, adulto: true }),
+      obra(4, { popularidade: 60, poster: null }),
+      serie(5, { popularidade: 40, episodios: 30 }),
+    ],
+    producao: [obra(2, { popularidade: 50 }), obra(6, { popularidade: 80 })], // a 2 não repete
+  }
+  assert.deepEqual(conhecidoPor(creditos).map((o) => o.chave), ['filme:6', 'filme:2', 'serie:5', 'serie:1'])
+  assert.deepEqual(conhecidoPor(creditos, { limite: 2 }).map((o) => o.chave), ['filme:6', 'filme:2'])
+  assert.deepEqual(conhecidoPor({}), [])
+  assert.deepEqual(conhecidoPor(null), [])
+})
+
+test('contarObras: cada obra conta uma vez, mesmo em duas categorias', () => {
+  assert.deepEqual(contarObras({ atuacao: [obra(1), serie(2)], direcao: [obra(1), obra(3)] }), { filmes: 2, series: 1 })
+  assert.deepEqual(contarObras(undefined), { filmes: 0, series: 0 })
+})
+
+test('resumoDaDublagem: títulos, atores e personagens diferentes', () => {
+  const dublagens = [
+    { chave: 'filme:1', atorId: 10, personagem: 'Batman / Bruce Wayne' },
+    { chave: 'filme:1', atorId: 11, personagem: 'Coringa' },
+    { chave: 'serie:2', atorId: 10, personagem: 'batman' },
+    { chave: 'serie:3', atorNome: 'Sem id', personagem: '' },
+  ]
+  assert.deepEqual(resumoDaDublagem(dublagens), { titulos: 3, atores: 3, personagens: 3 })
+  assert.deepEqual(resumoDaDublagem(), { titulos: 0, atores: 0, personagens: 0 })
+})
+
+test('estudiosFrequentes: títulos diferentes por estúdio, a lista por temporada conta cada um', () => {
+  const dublagens = [
+    { chave: 'filme:1', estudio: 'Delart' },
+    { chave: 'filme:1', estudio: 'Delart' },            // o mesmo título não conta duas vezes
+    { chave: 'filme:2', estudio: 'Delart' },
+    { chave: 'serie:3', estudio: 'Delart', estudios: ['Herbert Richers', { nome: 'Delart' }] },
+    { chave: 'serie:4', estudio: '  ' },
+    { chave: 'filme:5', estudio: 'Alcateia' },
+  ]
+  assert.deepEqual(estudiosFrequentes(dublagens), [
+    { nome: 'Delart', total: 3 },
+    { nome: 'Alcateia', total: 1 },
+    { nome: 'Herbert Richers', total: 1 },
+  ])
+  assert.equal(estudiosFrequentes(dublagens, 1).length, 1)
+})
+
+test('dublagensRecentes: lançamento mais novo primeiro, sem ano no fim, só com pôster', () => {
+  const titulos = [
+    { chave: 'a', ano: '2001', poster: '/a' },
+    { chave: 'b', ano: null, poster: '/b' },
+    { chave: 'c', ano: '2024', poster: '/c' },
+    { chave: 'd', ano: '2030', poster: null },
+    { chave: 'e', ano: '2024', poster: '/e' },
+  ]
+  assert.deepEqual(dublagensRecentes(titulos).map((t) => t.chave), ['c', 'e', 'a', 'b'])
+  assert.deepEqual(dublagensRecentes(titulos, 2).map((t) => t.chave), ['c', 'e'])
+})
+
+test('fichaDaPessoa: área, carreira, cinema e TV e dublagem — só o que existir', () => {
+  const pessoa = { departamento: 'Acting' }
+  const creditos = { atuacao: [obra(1, { ano: '1995' }), serie(2, { ano: '2019' })], direcao: [obra(3, { ano: '2026' })] }
+  const dublagens = [{ chave: 'filme:9', atorId: 1, personagem: 'X' }]
+  assert.deepEqual(fichaDaPessoa({ pessoa, creditos, dublagens }), [
+    { rotulo: 'Área', valor: 'Atuação' },
+    { rotulo: 'Carreira', valor: '1995 – 2026' },
+    { rotulo: 'Cinema e TV', valor: '2 filmes · 1 série' },
+    { rotulo: 'Na dublagem', valor: '1 título · 1 ator · 1 personagem' },
+  ])
+  // pessoa só do app (sem TMDB): a área "Acting" padrão não diz nada
+  assert.deepEqual(fichaDaPessoa({ pessoa: { local: true, departamento: 'Acting' }, creditos: {}, dublagens: [] }), [])
+  assert.deepEqual(fichaDaPessoa({ pessoa: { departamento: 'Outra' }, creditos: { atuacao: [serie(1)] } }), [
+    { rotulo: 'Cinema e TV', valor: '1 série' },
+  ])
+})
+
+test('resumoDasObras: três títulos, a observação entre parênteses e o resto em "+N"', () => {
+  const grupo = { obras: [{ titulo: 'A' }, { titulo: 'B', observacao: 'Versão Estendida' }, { titulo: 'C' }, { titulo: 'D' }, { titulo: 'E' }] }
+  assert.equal(resumoDasObras(grupo), 'A, B (Versão Estendida), C +2')
+  assert.equal(resumoDasObras(grupo, 5), 'A, B (Versão Estendida), C, D, E')
+  assert.equal(resumoDasObras(null), '')
+})

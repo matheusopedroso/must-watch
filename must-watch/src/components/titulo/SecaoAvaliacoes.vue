@@ -89,7 +89,6 @@ const dataCurta = (valor) => {
 <style scoped>
 .secao-avaliacoes { margin-top: 32px; padding-top: 24px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
 .cabecalho { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.titulo-secao { margin: 0; font-family: var(--display); font-size: 18px; font-weight: 700; }
 .resumo { margin: 4px 0 0; color: var(--muted); font-family: var(--ui); font-size: 12px; }
 .media { color: var(--gold); font-weight: 800; }
 .cartao-avaliacao {

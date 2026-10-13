@@ -10,6 +10,7 @@ import BuscaLista from '@/components/BuscaLista.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import CabecalhoPainel from '@/components/CabecalhoPainel.vue'
 import CartaoVoz from '@/components/CartaoVoz.vue'
+import { resumoDasObras } from '@/utils/detalhesPessoa'
 
 const props = defineProps({
   grupos: { type: Array, required: true },
@@ -24,13 +25,6 @@ const emit = defineEmits(['abrir'])
 const lista = useListaPesquisavel(computed(() => props.grupos), {
   textoDe: (v) => [v.nome, ...v.obras.flatMap((o) => [o.titulo, o.personagem])],
 })
-
-// "O Retorno do Rei (Versão Estendida)": a observação explica por que a voz está ali
-const resumoObras = (v, limite = 3) => {
-  const titulos = v.obras.slice(0, limite).map((o) => (o.observacao ? `${o.titulo} (${o.observacao})` : o.titulo)).join(', ')
-  const restantes = Math.max(0, v.obras.length - limite)
-  return restantes ? `${titulos} +${restantes}` : titulos
-}
 </script>
 
 <template>
@@ -48,7 +42,7 @@ const resumoObras = (v, limite = 3) => {
         :title="`Ver as dublagens de ${v.nome}`"
         :nome="v.nome"
         :detalhe="`${v.obras.length} ${v.obras.length === 1 ? 'título' : 'títulos'}`"
-        :resumo="resumoObras(v)"
+        :resumo="resumoDasObras(v)"
         :foto="v.foto"
         @click="emit('abrir', v)"
       />

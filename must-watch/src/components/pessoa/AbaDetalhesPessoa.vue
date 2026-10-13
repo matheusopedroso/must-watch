@@ -1,0 +1,154 @@
+<script setup>
+/*
+ * Aba Detalhes da página de pessoa (a outra é Trabalhos): a biografia inteira, a ficha (área,
+ * carreira, números da dublagem), os estúdios onde mais dublou, "Conhecido por", os lançamentos
+ * mais novos com a voz dela, quem ela mais dublou e quem a dubla no Brasil.
+ * Tudo sai do que a página já carregou — nenhuma consulta a mais. As regras ficam em
+ * utils/detalhesPessoa.js; os modais são da página, aqui só se avisa o que abrir.
+ */
+import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import { slugEstudio } from '@/services/firebase'
+import { conhecidoPor, dublagensRecentes, estudiosFrequentes, fichaDaPessoa, resumoDasObras } from '@/utils/detalhesPessoa'
+import { plural } from '@/utils/midia'
+import CartaoVoz from '@/components/CartaoVoz.vue'
+import FaixaObrasPessoa from './FaixaObrasPessoa.vue'
+
+const props = defineProps({
+  pessoa: { type: Object, required: true },
+  ehDiretor: { type: Boolean, default: false },
+  dublagens: { type: Array, default: () => [] },      // o que a pessoa dublou (entradas soltas)
+  titulos: { type: Array, default: () => [] },        // as mesmas, por obra (useDublagemDaPessoa)
+  atoresDublados: { type: Array, default: () => [] }, // as mesmas, por ator
+  vozes: { type: Array, default: () => [] },          // quem já dublou esta pessoa
+})
+const emit = defineEmits(['abrir-voz', 'ver-trabalhos'])
+
+const LIMITE_VOZES = 4
+
+/* biografia longa: recolhida em algumas linhas, abre ali mesmo */
+const biografiaAberta = ref(false)
+const biografiaLonga = computed(() => (props.pessoa.biografia?.length || 0) > 600)
+
+const ficha = computed(() => fichaDaPessoa({ pessoa: props.pessoa, creditos: props.pessoa.creditos, dublagens: props.dublagens }))
+const estudios = computed(() => estudiosFrequentes(props.dublagens).map((e) => ({ ...e, id: slugEstudio(e.nome) })))
+const conhecidas = computed(() => conhecidoPor(props.pessoa.creditos, { ehDiretor: props.ehDiretor }))
+const recentes = computed(() => dublagensRecentes(props.titulos))
+
+/* os dois blocos de pessoas: quem ela mais dublou e quem mais a dublou (os 4 primeiros) */
+const blocosVozes = computed(() => [
+  {
+    id: 'dublados', titulo: 'Quem mais dublou', sub: `Os atores que mais ganharam a voz de ${props.pessoa.nome}`,
+    grupos: props.atoresDublados, todos: plural(props.atoresDublados.length, 'ator', 'atores'),
+  },
+  {
+    id: 'dubladores', titulo: 'Vozes no Brasil', sub: `Quem mais dublou ${props.pessoa.nome}`,
+    grupos: props.vozes, todos: plural(props.vozes.length, 'dublador', 'dubladores'),
+  },
+].filter((b) => b.grupos.length))
+
+const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !conhecidas.value.length
+  && !props.dublagens.length && !props.vozes.length)
+</script>
+
+<template>
+  <section class="painel detalhes-pessoa">
+    <div v-if="pessoa.biografia || ficha.length" class="sobre-pessoa">
+      <template v-if="pessoa.biografia">
+        <div class="section-kicker">Biografia</div>
+        <p class="biografia" :class="{ recolhida: biografiaLonga && !biografiaAberta }">{{ pessoa.biografia }}</p>
+        <button
+          v-if="biografiaLonga"
+          class="biografia-ler-mais m-t-sx"
+          type="button"
+          :aria-expanded="biografiaAberta"
+          @click="biografiaAberta = !biografiaAberta"
+        >
+          {{ biografiaAberta ? 'Mostrar menos' : 'Ler mais' }}
+        </button>
+      </template>
+
+      <dl v-if="ficha.length" class="ficha-tecnica">
+        <div v-for="item in ficha" :key="item.rotulo">
+          <dt>{{ item.rotulo }}</dt>
+          <dd>{{ item.valor }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <!-- estúdios: cada um leva à página do estúdio -->
+    <section v-if="estudios.length" class="bloco-pessoa">
+      <h2 class="titulo-secao">Estúdios</h2>
+      <p class="sub-secao">Onde {{ pessoa.nome }} mais dublou</p>
+      <div class="d-flex flex-wrap gap-sx">
+        <RouterLink
+          v-for="e in estudios"
+          :key="e.nome"
+          class="chip estudio-chip d-flex align-center gap-sx"
+          :to="{ name: 'estudio', params: { id: e.id } }"
+          :title="`${plural(e.total, 'título', 'títulos')} em ${e.nome}`"
+        >
+          {{ e.nome }}<span class="estudio-total">{{ e.total }}</span>
+        </RouterLink>
+      </div>
+    </section>
+
+    <FaixaObrasPessoa titulo="Conhecido por" sub="Os trabalhos mais populares" :obras="conhecidas" />
+    <FaixaObrasPessoa titulo="Lançamentos mais recentes" :sub="`Os títulos mais novos com a voz de ${pessoa.nome}`" :obras="recentes" />
+
+    <section v-for="bloco in blocosVozes" :key="bloco.id" class="bloco-pessoa">
+      <div class="d-flex align-center justify-between gap-default">
+        <h2 class="titulo-secao">{{ bloco.titulo }}</h2>
+        <button
+          v-if="bloco.grupos.length > LIMITE_VOZES"
+          class="ver-todos"
+          type="button"
+          @click="emit('ver-trabalhos', bloco.id)"
+        >
+          Ver {{ bloco.todos }}
+        </button>
+      </div>
+      <p class="sub-secao">{{ bloco.sub }}</p>
+      <div class="grade-vozes d-grid gap-sx">
+        <CartaoVoz
+          v-for="v in bloco.grupos.slice(0, LIMITE_VOZES)"
+          :key="v.chave"
+          :title="`Ver as dublagens de ${v.nome}`"
+          :nome="v.nome"
+          :detalhe="plural(v.obras.length, 'título', 'títulos')"
+          :resumo="resumoDasObras(v)"
+          :foto="v.foto"
+          @click="emit('abrir-voz', v)"
+        />
+      </div>
+    </section>
+
+    <p v-if="vazia" class="vazio">Ainda não há detalhes sobre {{ pessoa.nome }}.</p>
+  </section>
+</template>
+
+<style scoped>
+.detalhes-pessoa { animation: subir 0.25s ease both; }
+.biografia {
+  margin: 0; max-width: 72ch; color: rgba(246, 239, 221, 0.82); font-size: 15px; line-height: 1.75; white-space: pre-line;
+}
+.biografia.recolhida { display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
+/* sem biografia, a ficha abre a aba: sem a linha e o respiro de cima */
+.ficha-tecnica:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.sobre-pessoa .ficha-tecnica { max-width: 720px; }
+
+.estudio-chip { color: var(--cream); text-decoration: none; }
+.estudio-chip:hover { color: var(--gold); border-color: rgba(var(--gold-rgb), 0.42); }
+.estudio-total { color: var(--muted); font-size: 11px; font-weight: 800; }
+
+.ver-todos {
+  flex: 0 0 auto; padding: 0; border: 0; background: none; color: var(--gold); cursor: pointer;
+  font-family: var(--ui); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.ver-todos:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* 4 cartões: dois por linha no computador, um embaixo do outro no celular */
+.grade-vozes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) {
+  .grade-vozes { grid-template-columns: minmax(0, 1fr); }
+}
+</style>

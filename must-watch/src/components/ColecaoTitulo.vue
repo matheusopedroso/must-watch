@@ -109,7 +109,6 @@ watch(() => props.midia?.colecao?.id, () => {
 
 <style scoped>
 .colecao { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
-.titulo-secao { margin: 0; font-family: var(--display); font-size: 18px; font-weight: 700; }
 .sub { margin: 4px 0 16px; color: var(--muted); font-size: 12px; }
 .parte { display: grid; gap: 8px; }
 /* os mesmos 4px de recuo do título dentro do cartão: as duas linhas começam juntas */

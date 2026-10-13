@@ -93,6 +93,7 @@ test('biografia sem as sobras da wiki (tabela, abas)', () => {
   assert.equal(limparBiografia('Texto <tabber> Dublagem='), 'Texto')
   assert.equal(limparBiografia('Normal, com 10 = 10 e a|b no meio.'), 'Normal, com 10 = 10 e a|b no meio.')
   assert.equal(limparBiografia(null), '')
+  assert.equal(limparBiografia('  Um   dois. \n\n\n  Três \nquatro.  '), 'Um dois.\n\nTrês\nquatro.')
 })
 
 test('idade e a linha embaixo do nome', () => {

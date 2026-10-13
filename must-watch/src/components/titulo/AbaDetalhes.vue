@@ -127,8 +127,8 @@ const idDiretor = (nome) =>
       </div>
 
       <!-- ficha técnica: dados dos detalhes do TMDB (sem consulta extra) -->
-      <dl v-if="midia.ficha?.length" class="ficha">
-        <div v-for="item in midia.ficha" :key="item.rotulo" class="ficha-item">
+      <dl v-if="midia.ficha?.length" class="ficha-tecnica">
+        <div v-for="item in midia.ficha" :key="item.rotulo">
           <dt>{{ item.rotulo }}</dt>
           <dd>{{ item.valor }}</dd>
         </div>
@@ -249,16 +249,6 @@ const idDiretor = (nome) =>
   border-color: rgba(var(--gold-rgb), 0.42);
   background: rgba(var(--gold-rgb), 0.08);
 }
-/* ficha técnica: pares rótulo/valor em duas colunas (uma no celular) */
-.ficha {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 24px 0 0;
-  padding-top: 16px; border-top: 1px solid rgba(244, 237, 224, 0.08);
-}
-.ficha-item { min-width: 0; }
-.ficha dt { color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-.ficha dd { margin: 4px 0 0; color: var(--cream); font-size: 13.5px; line-height: 1.45; }
-@media (max-width: 560px) { .ficha { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-}
 .sem-dublagem {
   display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
   border: 1px dashed rgba(var(--gold-rgb), 0.45); background: none; color: var(--muted); font-family: var(--ui); font-size: 12px;
@@ -270,7 +260,7 @@ const idDiretor = (nome) =>
 @media (max-width: 760px) {
   .top-grid { grid-template-columns: 1fr; gap: 24px; }
   .tags { justify-content: flex-start; }
-    .credito-linha { grid-template-columns: 1fr; gap: 8px; }
+  .credito-linha { grid-template-columns: 1fr; gap: 8px; }
   .credito-rotulo { padding-top: 0; }
 }
 .credito-mais {

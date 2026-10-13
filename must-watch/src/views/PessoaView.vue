@@ -3,9 +3,13 @@
  * Página de pessoa: a mesma tela serve /ator/:id e /diretor/:id (o papel muda o rótulo, a aba
  * que abre primeiro e a ordem das abas). Quem carrega é usePessoa; as ações de admin,
  * useAdminPessoa; as regras (mesclar TMDB + complemento, situação, abas), utils/pessoa.js.
+ *
+ * Duas seções, na mesma ordem da página do título (Detalhes | Elenco): Detalhes (biografia, ficha
+ * e destaques — components/pessoa/AbaDetalhesPessoa.vue) e Trabalhos (as categorias em pílulas:
+ * Atuação, Atores dublados…).
  */
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { imagem, resumoSerie } from '@/services/tmdb'
 import { usePessoa } from '@/composables/usePessoa'
@@ -13,7 +17,7 @@ import { useAdminPessoa } from '@/composables/useAdminPessoa'
 import { useDublagemDaPessoa } from '@/composables/useDublagemDaPessoa'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useCompartilhar } from '@/composables/useCompartilhar'
-import { ABAS_PESSOA, ROTULO_SITUACAO, abasDaPessoa, linhaDaPessoa, linkImdbDaPessoa, opcoesMaisDaPessoa, rotulosDeCreditos, situacaoDaPessoa } from '@/utils/pessoa'
+import { ABAS_PESSOA, ROTULO_SITUACAO, SECOES_PESSOA, abasDaPessoa, linhaDaPessoa, linkImdbDaPessoa, opcoesMaisDaPessoa, rotulosDeCreditos, situacaoDaPessoa } from '@/utils/pessoa'
 import { voltarOu } from '@/utils/navegacao'
 import { origemFoto } from '@/utils/origemFoto'
 import { descricaoDublador } from '@/utils/gerarDescricao'
@@ -25,12 +29,12 @@ import ModalTransferirDublagens from '@/components/ModalTransferirDublagens.vue'
 import ModalComplementoPessoa from '@/components/ModalComplementoPessoa.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
-import ModalBiografia from '@/components/ModalBiografia.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import Abas from '@/components/Abas.vue'
 import AbaVozes from '@/components/pessoa/AbaVozes.vue'
 import AbaTitulosDublados from '@/components/pessoa/AbaTitulosDublados.vue'
 import AbaCreditos from '@/components/pessoa/AbaCreditos.vue'
+import AbaDetalhesPessoa from '@/components/pessoa/AbaDetalhesPessoa.vue'
 import ModalVozObras from '@/components/pessoa/ModalVozObras.vue'
 import ModalTituloDublado from '@/components/pessoa/ModalTituloDublado.vue'
 import BotaoSeguirDublador from '@/components/pessoa/BotaoSeguirDublador.vue'
@@ -42,17 +46,16 @@ const props = defineProps({
 const ehDiretor = props.papel === 'diretor'
 const ROTULO_PAPEL = ehDiretor ? 'Diretor' : 'Ator'
 
+const route = useRoute()
 const router = useRouter()
 const ui = useUiStore()
 
 /* modais da pessoa: fecham ao trocar de pessoa */
 const vozAberta = ref(null)        // obras de um dublador/ator
 const tituloAberto = ref(null)     // atores dublados numa obra
-const biografiaAberta = ref(false)
 function fecharModais() {
   vozAberta.value = null
   tituloAberto.value = null
-  biografiaAberta.value = false
 }
 
 const dados = usePessoa(props.papel, { aoTrocar: fecharModais })
@@ -77,7 +80,6 @@ const podeApoiarDublador = computed(() => Boolean(perfilDublador.value?.urlApoio
 const creditoFoto = computed(() => origemFoto(pessoa.value?.foto))
 // biografia montada com os trabalhos cadastrados (botão "Gerar" no modal; só admin abre)
 const biografiaGerada = computed(() => descricaoDublador(pessoa.value?.nome, dublagens.value))
-const podeExpandirBiografia = computed(() => (pessoa.value?.biografia?.length ?? 0) > 240)
 // "Nasceu em 10 de dez. de 1986 · 39 anos", "Rio de Janeiro, RJ"
 const linhaPessoa = computed(() => linhaDaPessoa(pessoa.value))
 
@@ -105,6 +107,28 @@ const abasPessoa = computed(() => abasDaPessoa({
 const rotuloCreditoAtual = computed(() => rotulosCreditos[abaPessoa.value] || 'Filmografia')
 const ehAbaCredito = computed(() => Object.hasOwn(rotulosCreditos, abaPessoa.value))
 
+/*
+ * Detalhes | Trabalhos na URL (?secao=trabalhos; Detalhes é o padrão e não aparece). As
+ * categorias seguem em ?aba= — e um link antigo só com ela (?aba=dublados) abre em Trabalhos.
+ * Sem nenhum trabalho, só Detalhes — e sem a cápsula.
+ */
+const temTrabalhos = computed(() => abasPessoa.value.length > 0)
+const secao = useAbaNaUrl({
+  validas: SECOES_PESSOA,
+  padrao: () => (temTrabalhos.value && route.query.aba ? 'trabalhos' : 'detalhes'),
+  parametro: 'secao',
+})
+const secoes = [{ id: 'detalhes', rotulo: 'Detalhes' }, { id: 'trabalhos', rotulo: 'Trabalhos' }]
+const ancoraSecoes = ref(null)
+
+/* "Ver todos" da aba Detalhes: Trabalhos já na categoria, numa troca de URL só (duas trocas
+   seguidas leriam a URL antiga e uma desfaria a outra) */
+function verTrabalhos(aba) {
+  const query = { ...route.query, aba, secao: 'trabalhos' }
+  router.replace({ query, hash: route.hash })
+  ancoraSecoes.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
 /* ── navegação e ações de visitante ─────────────────────────────────────────── */
 
 function abrirObra(obra) {
@@ -118,10 +142,6 @@ function abrirPessoa(pessoaId) {
   tituloAberto.value = null
   router.push({ name: 'ator', params: { id: pessoaId } })
 }
-function abrirBiografia() {
-  if (pessoa.value?.biografia) biografiaAberta.value = true
-}
-
 // volta se veio de outra tela do app; chegou por link de fora, vai para '/busca' (utils/navegacao.js)
 const voltar = () => voltarOu(router, '/busca')
 
@@ -218,18 +238,6 @@ async function abrirEpisodios(obra) {
               <span v-for="parte in linhaPessoa" :key="parte">{{ parte }}</span>
             </p>
 
-            <!-- sem biografia, nada: o aviso "não disponível" só ocupava espaço -->
-            <p v-if="pessoa.biografia" class="biografia-hero">{{ pessoa.biografia }}</p>
-
-            <button
-              v-if="pessoa.biografia && podeExpandirBiografia"
-              class="biografia-ler-mais"
-              type="button"
-              @click="abrirBiografia"
-            >
-              Ler mais
-            </button>
-
             <!-- ações como na página do título: ícone redondo + rótulo, e o resto no "Mais" -->
             <div class="hero-actions linha-acoes">
               <!-- seguir: título novo com essa voz vira aviso (o id é o do índice de dubladores) -->
@@ -255,71 +263,98 @@ async function abrirEpisodios(obra) {
       </section>
 
       <main class="conteudo">
+        <!-- a biografia mora na aba Detalhes: o topo fica só com nome, nascimento e ações -->
+        <div ref="ancoraSecoes" class="ancora-abas" aria-hidden="true"></div>
         <Abas
-          v-if="abasPessoa.length > 1"
-          v-model="abaPessoa"
-          :abas="abasPessoa"
+          v-if="temTrabalhos"
+          v-model="secao"
+          :abas="secoes"
+          variante="capsula"
+          grudada
           rotulo="Seções da pessoa"
-          class="abas-pessoa"
+          class="abas-secao-pessoa"
         />
 
-        <!-- cada tipo de aba é um componente (components/pessoa); :key="id" recomeça a busca ao trocar de pessoa -->
-        <AbaVozes
-          v-if="abaPessoa === 'dubladores'"
-          :key="`vozes-${id}`"
-          :grupos="vozesDoAtor"
-          rotulo="Dubladores"
-          singular="dublador"
-          plural="dubladores"
-          placeholder="Buscar por dublador, título ou personagem"
-          vazio="Nenhum dublador encontrado para essa busca."
-          @abrir="vozAberta = $event"
-        />
-
-        <AbaVozes
-          v-if="abaPessoa === 'dublados'"
-          :key="`dublados-${id}`"
-          :grupos="atoresDublados"
-          rotulo="Atores dublados"
-          singular="ator"
-          plural="atores"
-          placeholder="Buscar por ator, título ou personagem"
-          vazio="Nenhum ator encontrado para essa busca."
-          @abrir="vozAberta = $event"
-        >
-          <template #acoes>
-            <button
-              v-if="ehAdmin"
-              class="transferir-dublagens"
-              type="button"
-              title="Passar estas dublagens para outra pessoa (ex.: homônimo errado)"
-              @click="transferindo = true"
-            >
-              <IconeApp nome="trocar" />
-              Transferir
-            </button>
-          </template>
-        </AbaVozes>
-
-        <AbaTitulosDublados
-          v-if="abaPessoa === 'titulos'"
-          :key="`titulos-${id}`"
+        <AbaDetalhesPessoa
+          v-if="secao === 'detalhes'"
+          :key="`detalhes-${id}`"
+          :pessoa="pessoa"
+          :eh-diretor="ehDiretor"
+          :dublagens="dublagens"
           :titulos="titulosDublados"
-          :nome-pessoa="pessoa?.nome || ''"
-          @abrir="tituloAberto = $event"
+          :atores-dublados="atoresDublados"
+          :vozes="vozesDoAtor"
+          @abrir-voz="vozAberta = $event"
+          @ver-trabalhos="verTrabalhos"
         />
 
-        <CreditoDublagem v-if="['dubladores', 'dublados', 'titulos'].includes(abaPessoa)" />
+        <template v-else>
+          <Abas
+            v-if="abasPessoa.length > 1"
+            v-model="abaPessoa"
+            :abas="abasPessoa"
+            rotulo="Categorias de trabalho"
+            class="abas-pessoa"
+          />
 
-        <AbaCreditos
-          v-if="ehAbaCredito"
-          :key="`creditos-${id}`"
-          :aba="abaPessoa"
-          :rotulo="rotuloCreditoAtual"
-          :obras="creditosPessoa[abaPessoa] || []"
-          :tem-adulto-oculto="Boolean(pessoa.obras?.some((obra) => obra.adulto))"
-          @episodios="abrirEpisodios"
-        />
+          <!-- cada tipo de aba é um componente (components/pessoa); :key="id" recomeça a busca ao trocar de pessoa -->
+          <AbaVozes
+            v-if="abaPessoa === 'dubladores'"
+            :key="`vozes-${id}`"
+            :grupos="vozesDoAtor"
+            rotulo="Dubladores"
+            singular="dublador"
+            plural="dubladores"
+            placeholder="Buscar por dublador, título ou personagem"
+            vazio="Nenhum dublador encontrado para essa busca."
+            @abrir="vozAberta = $event"
+          />
+
+          <AbaVozes
+            v-if="abaPessoa === 'dublados'"
+            :key="`dublados-${id}`"
+            :grupos="atoresDublados"
+            rotulo="Atores dublados"
+            singular="ator"
+            plural="atores"
+            placeholder="Buscar por ator, título ou personagem"
+            vazio="Nenhum ator encontrado para essa busca."
+            @abrir="vozAberta = $event"
+          >
+            <template #acoes>
+              <button
+                v-if="ehAdmin"
+                class="transferir-dublagens"
+                type="button"
+                title="Passar estas dublagens para outra pessoa (ex.: homônimo errado)"
+                @click="transferindo = true"
+              >
+                <IconeApp nome="trocar" />
+                Transferir
+              </button>
+            </template>
+          </AbaVozes>
+
+          <AbaTitulosDublados
+            v-if="abaPessoa === 'titulos'"
+            :key="`titulos-${id}`"
+            :titulos="titulosDublados"
+            :nome-pessoa="pessoa?.nome || ''"
+            @abrir="tituloAberto = $event"
+          />
+
+          <CreditoDublagem v-if="['dubladores', 'dublados', 'titulos'].includes(abaPessoa)" />
+
+          <AbaCreditos
+            v-if="ehAbaCredito"
+            :key="`creditos-${id}`"
+            :aba="abaPessoa"
+            :rotulo="rotuloCreditoAtual"
+            :obras="creditosPessoa[abaPessoa] || []"
+            :tem-adulto-oculto="Boolean(pessoa.obras?.some((obra) => obra.adulto))"
+            @episodios="abrirEpisodios"
+          />
+        </template>
       </main>
       <ModalAcoes
         :aberto="menuAdmin"
@@ -337,7 +372,6 @@ async function abrirEpisodios(obra) {
         @escolher="escolherMais"
         @fechar="vendoMais = false"
       />
-      <ModalBiografia :aberto="biografiaAberta" :titulo="pessoa.nome" :texto="pessoa.biografia" @fechar="biografiaAberta = false" />
     </template>
 
     <div v-else class="carregando">
@@ -404,6 +438,7 @@ async function abrirEpisodios(obra) {
 </template>
 
 <style scoped lang="scss">
+.ancora-abas { scroll-margin-top: calc(var(--nav-stack-offset) + 72px); }
 @media (min-width: 761px) {
   .rodape-foto { position: absolute; top: 100%; left: 0; right: 0; }
 }
