@@ -159,6 +159,18 @@
       "fieldPath": "pausadas",
       "ttl": false,
       "indexes": []
+    },
+    {
+      "collectionGroup": "desempenho",
+      "fieldPath": "expiraEm",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "desempenho",
+      "fieldPath": "amostras",
+      "ttl": false,
+      "indexes": []
     }
   ]
 }
