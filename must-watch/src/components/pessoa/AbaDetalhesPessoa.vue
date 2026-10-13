@@ -11,7 +11,9 @@ import { RouterLink } from 'vue-router'
 import { slugEstudio } from '@/services/firebase'
 import { conhecidoPor, dublagensRecentes, estudiosFrequentes, fichaDaPessoa, resumoDasObras } from '@/utils/detalhesPessoa'
 import { plural } from '@/utils/midia'
+import CabecalhoSecao from '@/components/CabecalhoSecao.vue'
 import CartaoVoz from '@/components/CartaoVoz.vue'
+import IconeApp from '@/components/IconeApp.vue'
 import FaixaObrasPessoa from './FaixaObrasPessoa.vue'
 
 const props = defineProps({
@@ -34,17 +36,14 @@ const ficha = computed(() => fichaDaPessoa({ pessoa: props.pessoa, creditos: pro
 const estudios = computed(() => estudiosFrequentes(props.dublagens).map((e) => ({ ...e, id: slugEstudio(e.nome) })))
 const conhecidas = computed(() => conhecidoPor(props.pessoa.creditos, { ehDiretor: props.ehDiretor }))
 const recentes = computed(() => dublagensRecentes(props.titulos))
+// linha de baixo do cartão: o personagem, como na faixa "Com a voz de…" da Início
+const infoConhecida = (o) => o.personagem || o.ano || ''
+const infoRecente = (t) => (t.atores?.[0]?.personagem ? `Voz de ${t.atores[0].personagem}` : t.ano || '')
 
 /* os dois blocos de pessoas: quem ela mais dublou e quem mais a dublou (os 4 primeiros) */
 const blocosVozes = computed(() => [
-  {
-    id: 'dublados', titulo: 'Quem mais dublou', sub: `Os atores que mais ganharam a voz de ${props.pessoa.nome}`,
-    grupos: props.atoresDublados, todos: plural(props.atoresDublados.length, 'ator', 'atores'),
-  },
-  {
-    id: 'dubladores', titulo: 'Vozes no Brasil', sub: `Quem mais dublou ${props.pessoa.nome}`,
-    grupos: props.vozes, todos: plural(props.vozes.length, 'dublador', 'dubladores'),
-  },
+  { id: 'dublados', titulo: 'Quem mais dublou', icone: 'pessoa', grupos: props.atoresDublados, todos: plural(props.atoresDublados.length, 'ator', 'atores') },
+  { id: 'dubladores', titulo: 'Vozes no Brasil', icone: 'microfone', grupos: props.vozes, todos: plural(props.vozes.length, 'dublador', 'dubladores') },
 ].filter((b) => b.grupos.length))
 
 const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !conhecidas.value.length
@@ -76,10 +75,12 @@ const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !
       </dl>
     </div>
 
+    <!-- os blocos usam o cabeçalho das seções da Início (ícone redondo + título), como as faixas -->
     <!-- estúdios: cada um leva à página do estúdio -->
-    <section v-if="estudios.length" class="bloco-pessoa">
-      <h2 class="titulo-secao">Estúdios</h2>
-      <p class="sub-secao">Onde {{ pessoa.nome }} mais dublou</p>
+    <section v-if="estudios.length" class="bloco-pessoa" aria-labelledby="pessoa-estudios-titulo">
+      <CabecalhoSecao id="pessoa-estudios" titulo="Estúdios onde mais dublou" :setas="false">
+        <template #icone><span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp nome="estudio" /></span></template>
+      </CabecalhoSecao>
       <div class="d-flex flex-wrap gap-sx">
         <RouterLink
           v-for="e in estudios"
@@ -93,22 +94,16 @@ const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !
       </div>
     </section>
 
-    <FaixaObrasPessoa titulo="Conhecido por" sub="Os trabalhos mais populares" :obras="conhecidas" />
-    <FaixaObrasPessoa titulo="Lançamentos mais recentes" :sub="`Os títulos mais novos com a voz de ${pessoa.nome}`" :obras="recentes" />
+    <FaixaObrasPessoa id="pessoa-conhecido" titulo="Conhecido por" icone="estrela" :obras="conhecidas" :info="infoConhecida" />
+    <FaixaObrasPessoa id="pessoa-recentes" titulo="Lançamentos mais recentes" icone="tela" :obras="recentes" :info="infoRecente" />
 
-    <section v-for="bloco in blocosVozes" :key="bloco.id" class="bloco-pessoa">
-      <div class="d-flex align-center justify-between gap-default">
-        <h2 class="titulo-secao">{{ bloco.titulo }}</h2>
-        <button
-          v-if="bloco.grupos.length > LIMITE_VOZES"
-          class="ver-todos"
-          type="button"
-          @click="emit('ver-trabalhos', bloco.id)"
-        >
-          Ver {{ bloco.todos }}
-        </button>
-      </div>
-      <p class="sub-secao">{{ bloco.sub }}</p>
+    <section v-for="bloco in blocosVozes" :key="bloco.id" class="bloco-pessoa" :aria-labelledby="`pessoa-${bloco.id}-titulo`">
+      <CabecalhoSecao :id="`pessoa-${bloco.id}`" :titulo="bloco.titulo" :setas="false">
+        <template #icone><span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp :nome="bloco.icone" /></span></template>
+        <template v-if="bloco.grupos.length > LIMITE_VOZES" #acao>
+          <button class="ver-todos" type="button" @click="emit('ver-trabalhos', bloco.id)">Ver {{ bloco.todos }}</button>
+        </template>
+      </CabecalhoSecao>
       <div class="grade-vozes d-grid gap-sx">
         <CartaoVoz
           v-for="v in bloco.grupos.slice(0, LIMITE_VOZES)"
@@ -141,9 +136,10 @@ const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !
 .estudio-chip:hover { color: var(--gold); border-color: rgba(var(--gold-rgb), 0.42); }
 .estudio-total { color: var(--muted); font-size: 11px; font-weight: 800; }
 
+/* o mesmo "Ver os N" da faixa "Com a voz de…" da Início */
 .ver-todos {
-  flex: 0 0 auto; padding: 0; border: 0; background: none; color: var(--gold); cursor: pointer;
-  font-family: var(--ui); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 4px 8px; border: 0; border-radius: 999px; background: none; color: var(--gold); cursor: pointer;
+  font-family: var(--ui); font-size: 12px; font-weight: 700; white-space: nowrap;
 }
 .ver-todos:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* 4 cartões: dois por linha no computador, um embaixo do outro no celular */

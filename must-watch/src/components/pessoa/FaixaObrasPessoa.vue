@@ -1,34 +1,41 @@
 <script setup>
 /*
- * Faixa de pôsteres da aba Detalhes da pessoa ("Conhecido por", "Lançamentos mais recentes"):
- * o mesmo trilho e cartão do "Mais deste elenco" da página do título, só que com obras que a
- * página já carregou — sem consulta. O cartão abre o título sozinho (CartaoMidia).
+ * Faixa de títulos da aba Detalhes da pessoa ("Conhecido por", "Lançamentos mais recentes"):
+ * a MESMA faixa da Início (FaixaTitulos + useFaixaMidias) — cartão, formato pôster/cena,
+ * "Não me mostre" e o arrastar iguais. As obras já vêm carregadas pela página: sem consulta.
+ *   info: (obra) => texto da linha de baixo do cartão (ex.: "Voz de Woody")
  */
-import { useFaixaCartoes } from '@/composables/useFaixaCartoes'
-import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
-import CartaoMidia from '@/components/CartaoMidia.vue'
+import { useUiStore } from '@/stores/ui'
+import { useFaixaMidias } from '@/composables/useFaixaMidias'
+import FaixaTitulos from '@/components/FaixaTitulos.vue'
+import IconeApp from '@/components/IconeApp.vue'
 
 const props = defineProps({
+  id: { type: String, required: true },
   titulo: { type: String, required: true },
-  sub: { type: String, default: '' },
+  icone: { type: String, required: true }, // nome em utils/icones.js
   obras: { type: Array, default: () => [] },
+  info: { type: Function, default: (o) => o.ano || '' },
 })
 
-const { visiveis, formato, medidas } = useFaixaCartoes(() => props.obras)
+const ui = useUiStore()
+const { formato, itens } = useFaixaMidias(() => props.obras, (o) => ({ info: props.info(o) }))
 </script>
 
 <template>
-  <section v-if="visiveis.length" class="bloco-pessoa">
-    <h2 class="titulo-secao">{{ titulo }}</h2>
-    <p v-if="sub" class="sub-secao">{{ sub }}</p>
-    <TrilhoComSetas
-      :largura="medidas.largura"
-      :largura-media="medidas.larguraMedia"
-      :largura-movel="medidas.larguraMovel"
-      espaco="16px"
-      :rotulo="titulo"
-    >
-      <CartaoMidia v-for="m in visiveis" :key="m.chave" :midia="m" :formato="formato" :sizes="medidas.sizes" so-poster />
-    </TrilhoComSetas>
-  </section>
+  <!-- minimo 1: na pessoa, um título só já diz algo (na Início, a faixa some com menos de 3) -->
+  <FaixaTitulos
+    :id="id"
+    class="bloco-pessoa"
+    :titulo="titulo"
+    :itens="itens"
+    :formato="formato"
+    :minimo="1"
+    :rotulo="titulo"
+    @abrir="ui.abrirDetalhes"
+  >
+    <template #icone>
+      <span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp :nome="icone" /></span>
+    </template>
+  </FaixaTitulos>
 </template>

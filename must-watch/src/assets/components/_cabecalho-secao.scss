@@ -37,6 +37,10 @@ gap: 8px;
   color: var(--cream);
 font-size: 12px;
 }
+/* ícone do app no lugar do símbolo (slot "icone"): <span class="cabecalho-secao-icone"><IconeApp …/></span> */
+.cabecalho-secao-icone svg {
+  width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
 /* ▶ fica visualmente centrado com um empurrão para a direita */
 .cabecalho-secao-icone.play { padding-left: 4px; }
 .cabecalho-secao-nav {

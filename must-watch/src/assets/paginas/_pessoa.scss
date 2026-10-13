@@ -208,10 +208,9 @@ padding: 4px 0;
 .abas-secao-pessoa + .abas-pessoa { margin-top: -8px; }
 
 /* blocos da aba Detalhes (biografia, estúdios, faixas, vozes): separados por uma linha,
-   como as seções da aba Detalhes do título */
-.bloco-pessoa { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
+   como as seções da aba Detalhes do título; o cabeçalho é o das seções da Início */
+.bloco-pessoa { margin: 32px 0 0; padding-top: 32px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
 .bloco-pessoa:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
-.sub-secao { margin: 4px 0 16px; color: var(--muted); font-size: 12px; }
 /* Aba Dubladores: mesmo cartão do elenco na página do título */
 /* minmax(0, 1fr) + min-width: 0: sem isso o item da grade não encolhe abaixo do
    texto (o resumo não quebra linha) e o cartão empurra a página para fora no celular */
