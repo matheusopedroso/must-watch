@@ -25,8 +25,11 @@
  *
  * `variante`:
  *   pilula  (padrão) — pílulas soltas, a ativa dourada. Listas, Pessoa, Estúdio, Elenco, Admin.
- *   capsula          — cápsula de vidro com o fundo dourado deslizante (v-indicador).
- *                      Páginas de título, temporada e episódio.
+ *   capsula          — cápsula de vidro com o fundo dourado deslizante (v-indicador), alinhada
+ *                      à esquerda com o conteúdo. Páginas de título, temporada, episódio e pessoa.
+ *
+ * `esquerda`: as pílulas começam à esquerda em vez de centralizar (ex.: as categorias da
+ * pessoa, logo abaixo da cápsula, que já fica à esquerda).
  *
  * Teclado: ← → andam entre as abas e já trocam (padrão ARIA de ativação automática),
  * Home/End vão para a primeira/última. Só a aba ativa é alcançável por Tab.
@@ -42,6 +45,7 @@ const props = defineProps({
   variante: { type: String, default: 'pilula' },
   rotulo: { type: String, default: 'Abas' },
   grudada: { type: Boolean, default: false },
+  esquerda: { type: Boolean, default: false },
 })
 
 const ativa = defineModel({ type: String, default: '' })
@@ -82,7 +86,7 @@ onMounted(() => trazerAtivaParaAVista(false))
 </script>
 
 <template>
-  <div class="abas-raiz" :class="[`v-${props.variante}`, { grudada: props.grudada }]">
+  <div class="abas-raiz" :class="[`v-${props.variante}`, { grudada: props.grudada, 'a-esquerda': props.esquerda }]">
     <div
       ref="trilho"
       v-indicador="props.variante === 'capsula'"
@@ -132,6 +136,7 @@ onMounted(() => trazerAtivaParaAVista(false))
   min-width: 100%;
   justify-content: center;
 }
+.a-esquerda .abas-trilho { justify-content: flex-start; }
 .aba-item {
   flex: 0 0 auto;
   min-height: 40px;
@@ -183,10 +188,11 @@ onMounted(() => trazerAtivaParaAVista(false))
 /* ── cápsula de vidro com o fundo deslizante ──────────────── */
 .v-capsula {
   /* a cápsula abraça as abas (antes era 700px fixos e sobrava vidro vazio dos dois lados);
-     quando não couber, ela para na largura da tela e rola por dentro */
+     quando não couber, ela para na largura da tela e rola por dentro. Fica à esquerda, alinhada
+     com o conteúdo, e com 32px em cima também: antes vinha grudada no topo da página */
   width: fit-content;
   max-width: min(700px, 100%);
-  margin: 0 auto 32px;
+  margin-block: 32px;
   border: 1px solid rgba(244, 237, 224, 0.09);
   border-radius: 999px;
   background: rgba(20, 16, 10, 0.66);

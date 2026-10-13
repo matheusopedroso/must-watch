@@ -301,6 +301,7 @@ async function abrirEpisodios(obra) {
             v-model="abaPessoa"
             :abas="abasPessoa"
             rotulo="Categorias de trabalho"
+            esquerda
             class="abas-pessoa"
           />
 
