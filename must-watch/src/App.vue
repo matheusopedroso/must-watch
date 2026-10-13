@@ -8,9 +8,11 @@ import AvisoConexao from '@/components/AvisoConexao.vue'
 import AvisoToast from '@/components/AvisoToast.vue'
 import IndicadorModoTeste from '@/components/IndicadorModoTeste.vue'
 import ModalConfirmacao from '@/components/ModalConfirmacao.vue'
+import RodapeApp from '@/components/app/RodapeApp.vue'
 import { useUiStore } from '@/stores/ui'
 import { useTraktStore } from '@/stores/trakt'
 import { useContaStore } from '@/stores/conta'
+import { useInstalacaoStore } from '@/stores/instalacao'
 
 const route = useRoute()
 const router = useRouter()
@@ -138,6 +140,9 @@ const ModalLoginObrigatorio = defineAsyncComponent(() => import('@/components/Mo
 const ModalListas = defineAsyncComponent(() => import('@/components/ModalListas.vue'))
 const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.vue'))
 const PlayerTrailer = defineAsyncComponent(() => import('@/components/PlayerTrailer.vue'))
+// o banner de instalar só é baixado por quem ainda não instalou (instalacao.modo)
+const BannerInstalar = defineAsyncComponent(() => import('@/components/app/BannerInstalar.vue'))
+const instalacao = useInstalacaoStore()
 </script>
 
 <template>
@@ -155,11 +160,14 @@ const PlayerTrailer = defineAsyncComponent(() => import('@/components/PlayerTrai
         <component :is="Component" />
       </KeepAlive>
     </RouterView>
+    <!-- créditos dos dados, Sobre e "Instalar o app" (antes, em Perfil → App) -->
+    <RodapeApp v-if="mostrarNavegacao" />
   </main>
 
   <template v-if="mostrarNavegacao">
     <TabBar :navegacao-oculta="navegacaoOculta" :barra-baixo-oculta="barraBaixoOculta" />
     <ModalLoginObrigatorio />
+    <BannerInstalar v-if="instalacao.modo" />
   </template>
 
   <!-- Carregados somente quando o estado correspondente existe. -->

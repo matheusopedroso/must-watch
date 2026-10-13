@@ -18,17 +18,12 @@ export const SECOES = [
   },
   {
     id: 'conteudo',
-    titulo: 'Conteúdo',
-    descricao: 'Streamings, seções da Início e mais',
-    subtitulo: 'o que aparece para você',
+    titulo: 'Conteúdo e Aparência',
+    descricao: 'Streamings, seções da Início, cor, cartões e abas',
+    subtitulo: 'o que aparece e o jeito do app',
     icone: 'conteudo',
-  },
-  {
-    id: 'aparencia',
-    titulo: 'Aparência',
-    descricao: 'Cor, formato dos cartões, tela de abertura e abas',
-    subtitulo: 'o jeito do app',
-    icone: 'aparencia',
+    // duas abas dentro (?parte=aparencia); o endereço antigo ?aba=aparencia abre a segunda
+    partes: [{ id: 'conteudo', rotulo: 'Conteúdo' }, { id: 'aparencia', rotulo: 'Aparência' }],
   },
   {
     id: 'avisos',
@@ -36,13 +31,6 @@ export const SECOES = [
     descricao: 'Episódio novo, estreias e avisos no celular',
     subtitulo: 'episódios novos, estreias e vozes',
     icone: 'avisos',
-  },
-  {
-    id: 'app',
-    titulo: 'App',
-    descricao: 'Instalar na tela inicial, versão e créditos',
-    subtitulo: 'instalação e créditos',
-    icone: 'app',
   },
   {
     id: 'admin',
@@ -54,7 +42,11 @@ export const SECOES = [
   },
 ]
 
-export const IDS_VALIDOS = SECOES.map((s) => s.id)
+/*
+ * Endereços de seções que viraram parte de outra: continuam abrindo no lugar certo.
+ * (A seção App saiu: instalar virou o banner do app e os créditos, o rodapé.)
+ */
+const APELIDOS = { aparencia: 'conteudo' }
 
 /* as linhas do Perfil que levam a OUTRA tela (não a uma seção de /ajustes) */
 const ATALHOS = {
@@ -80,7 +72,7 @@ const ATALHOS = {
  * A ORDEM das linhas do Perfil (e do menu do topo no PC): seções e atalhos misturados.
  * "Sair da conta" fica sempre por último, fora daqui (é uma ação, não um lugar).
  */
-export const ORDEM_PERFIL = ['conta', 'plano', 'admin', 'vozes', 'conteudo', 'aparencia', 'retrospectiva', 'avisos', 'app', 'sobre']
+export const ORDEM_PERFIL = ['conta', 'plano', 'admin', 'vozes', 'conteudo', 'retrospectiva', 'avisos', 'sobre']
 
 /* as linhas que esta pessoa vê, na ordem: { id, titulo, descricao, icone, para } */
 export function itensDoPerfil(ehAdmin) {
@@ -93,4 +85,4 @@ export function itensDoPerfil(ehAdmin) {
     .filter((item) => item && (!item.soAdmin || ehAdmin))
 }
 
-export const secaoPorId = (id) => SECOES.find((s) => s.id === id) || null
+export const secaoPorId = (id) => SECOES.find((s) => s.id === (APELIDOS[id] || id)) || null

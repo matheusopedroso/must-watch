@@ -5,9 +5,9 @@ import { itensDoPerfil, secaoPorId } from '@/components/perfil/secoes'
 
 test('itensDoPerfil: a ordem combinada, com Administração só para admin', () => {
   assert.deepEqual(itensDoPerfil(true).map((i) => i.id),
-    ['conta', 'plano', 'admin', 'vozes', 'conteudo', 'aparencia', 'retrospectiva', 'avisos', 'app', 'sobre'])
+    ['conta', 'plano', 'admin', 'vozes', 'conteudo', 'retrospectiva', 'avisos', 'sobre'])
   assert.deepEqual(itensDoPerfil(false).map((i) => i.id),
-    ['conta', 'plano', 'vozes', 'conteudo', 'aparencia', 'retrospectiva', 'avisos', 'app', 'sobre'])
+    ['conta', 'plano', 'vozes', 'conteudo', 'retrospectiva', 'avisos', 'sobre'])
 })
 
 test('itensDoPerfil: seção abre /ajustes?aba=…; atalho abre a própria tela', () => {
@@ -17,4 +17,11 @@ test('itensDoPerfil: seção abre /ajustes?aba=…; atalho abre a própria tela'
   assert.deepEqual(porId.plano.para, { name: 'planos' })
   assert.ok(Object.values(porId).every((i) => i.titulo && i.descricao && i.icone))
   assert.equal(secaoPorId('vozes'), null) // atalho não é seção de /ajustes
+})
+
+test('Conteúdo e Aparência numa seção só; o endereço antigo ?aba=aparencia ainda abre; App saiu', () => {
+  assert.equal(secaoPorId('conteudo').titulo, 'Conteúdo e Aparência')
+  assert.deepEqual(secaoPorId('conteudo').partes.map((p) => p.id), ['conteudo', 'aparencia'])
+  assert.equal(secaoPorId('aparencia').id, 'conteudo')
+  assert.equal(secaoPorId('app'), null)
 })

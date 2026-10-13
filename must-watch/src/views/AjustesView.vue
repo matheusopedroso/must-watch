@@ -18,7 +18,7 @@ import BotaoVoltar from '@/components/BotaoVoltar.vue'
 import TraktIntegracao from '@/components/TraktIntegracao.vue'
 import LetterboxdImportar from '@/components/ajustes/LetterboxdImportar.vue'
 import ContaGoogle from '@/components/ContaGoogle.vue'
-import InstalarApp from '@/components/InstalarApp.vue'
+import Abas from '@/components/Abas.vue'
 import MinhasSugestoes from '@/components/MinhasSugestoes.vue'
 import MeusStreamingsAjuste from '@/components/MeusStreamingsAjuste.vue'
 import AvisosAjuste from '@/components/AvisosAjuste.vue'
@@ -43,6 +43,7 @@ import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useUiStore } from '@/stores/ui'
 import { useSairDaConta } from '@/composables/useSairDaConta'
 import { usePlano } from '@/composables/usePlano'
+import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { nomeDoPlano } from '@/utils/planos'
 
 const route = useRoute()
@@ -69,6 +70,17 @@ const secao = computed(() => {
   const id = typeof route.query.aba === 'string' ? route.query.aba : ''
   const achada = secaoPorId(id)
   return achada && (!achada.soAdmin || ehAdmin.value) ? achada : null
+})
+
+/*
+ * Conteúdo e Aparência: duas abas na mesma seção (?parte=aparencia). Quem chega pelo endereço
+ * antigo ?aba=aparencia já cai na segunda.
+ */
+const PARTES = secaoPorId('conteudo').partes
+const parte = useAbaNaUrl({
+  validas: PARTES.map((p) => p.id),
+  padrao: () => (route.query.aba === 'aparencia' ? 'aparencia' : 'conteudo'),
+  parametro: 'parte',
 })
 
 const naoVistos = computed(() => avisos.naoVistos.length)
@@ -151,6 +163,10 @@ async function solicitarConteudoAdulto() {
       </template>
 
       <template v-else-if="secao.id === 'conteudo'">
+        <Abas v-model="parte" :abas="PARTES" variante="capsula" rotulo="Conteúdo e Aparência" class="pf-partes" />
+      </template>
+
+      <template v-if="secao.id === 'conteudo' && parte === 'conteudo'">
         <MeusStreamingsAjuste />
         <SecoesInicioAjuste />
         <AgendaAjuste />
@@ -172,18 +188,9 @@ async function solicitarConteudoAdulto() {
         <MinhasSugestoes v-if="podeSugerir" />
       </template>
 
-      <AparenciaAjuste v-else-if="secao.id === 'aparencia'" />
+      <AparenciaAjuste v-else-if="secao.id === 'conteudo' && parte === 'aparencia'" />
 
       <AvisosAjuste v-else-if="secao.id === 'avisos'" />
-
-      <template v-else-if="secao.id === 'app'">
-        <InstalarApp />
-        <p class="pf-rodape">
-          Dados de filmes e séries: TMDB · Dublagem: <a href="https://dublagem.fandom.com" target="_blank" rel="noopener">Dublagem Wiki</a>
-          (CC BY-SA, pode conter erros) · Histórico: Trakt
-          <br /><RouterLink :to="{ name: 'sobre' }">Sobre o Must Watch e créditos</RouterLink>
-        </p>
-      </template>
 
       <template v-else-if="secao.id === 'admin'">
         <CartaoAjuste
@@ -218,20 +225,6 @@ async function solicitarConteudoAdulto() {
 /* o cabeçalho da seção não precisa do respiro de topo: o voltar já está acima */
 .pf-voltar-linha + :deep(.cabecalho) { padding-top: 8px; }
 
-/* créditos no fim da seção App */
-.pf-rodape {
-  margin: 16px 0 24px;
-  padding: 0 8px;
-  color: var(--muted);
-  font-family: var(--ui);
-  font-size: 11px;
-  line-height: 1.6;
-  text-align: center;
-}
-.pf-rodape a {
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.pf-rodape a:hover { color: var(--gold); }
+/* Conteúdo e Aparência: a cápsula das duas abas, sem o respiro de cima (o título já está logo acima) */
+.pf .pf-partes { margin-block: 0 8px; }
 </style>

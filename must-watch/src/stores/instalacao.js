@@ -63,5 +63,9 @@ export const useInstalacaoStore = defineStore('instalacao', () => {
     return outcome === 'accepted'
   }
 
-  return { modo, instalado, instalar }
+  /* "Instalar o app" do rodapé: reabre o banner mesmo depois do "Agora não" */
+  const bannerPedido = ref(false)
+  const pedirBanner = () => { bannerPedido.value = true }
+
+  return { modo, instalado, instalar, bannerPedido, pedirBanner }
 })

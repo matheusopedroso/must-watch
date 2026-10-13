@@ -1,0 +1,54 @@
+<script setup>
+/*
+ * O rodapé de todas as telas (App.vue): de onde vêm os dados, o link para o Sobre e, para quem
+ * ainda não instalou, "Instalar o app" — que reabre o banner (BannerInstalar.vue) mesmo depois
+ * do "Agora não". Antes os créditos ficavam escondidos em Perfil → App.
+ */
+import { RouterLink } from 'vue-router'
+import { useInstalacaoStore } from '@/stores/instalacao'
+
+const instalacao = useInstalacaoStore()
+</script>
+
+<template>
+  <footer class="rodape-app d-grid gap-sx">
+    <p>
+      Dados de filmes e séries: TMDB · Dublagem:
+      <a href="https://dublagem.fandom.com/" target="_blank" rel="noopener">Dublagem Wiki</a>
+      (CC BY-SA, pode conter erros) · Histórico: Trakt
+    </p>
+    <p class="d-flex justify-center flex-wrap gap-sx">
+      <RouterLink :to="{ name: 'sobre' }">Sobre o Must Watch e créditos</RouterLink>
+      <template v-if="instalacao.modo">
+        <span aria-hidden="true">·</span>
+        <button type="button" @click="instalacao.pedirBanner()">Instalar o app</button>
+      </template>
+    </p>
+  </footer>
+</template>
+
+<style scoped>
+.rodape-app {
+  width: min(700px, calc(100% - 32px));
+  margin: 32px auto 0;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+.rodape-app p { margin: 0; }
+.rodape-app a,
+.rodape-app button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.rodape-app a:hover,
+.rodape-app button:hover { color: var(--gold); }
+</style>
