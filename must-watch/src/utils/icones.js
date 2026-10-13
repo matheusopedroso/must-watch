@@ -51,6 +51,9 @@ export const ICONES = {
   desativar: '<path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Z" /><path d="m5.6 5.6 12.8 12.8" />',
   ocultar: '<path d="M3 3l18 18" /><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4" /><path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />',
   wiki: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z" /><path d="M4 19a2 2 0 0 1 2-2h13" /><path d="M9 7h6" /><path d="M9 11h4" />',
+  reportar: '<path d="M5 21V4" /><path d="M5 4h11l-2 4 2 4H5" />',
+  apoiar: '<path d="M12 20s-7-4.5-9.3-8.7C1.3 8.4 2.7 5 5.8 5c1.9 0 3.2 1.1 4 2.4h4.4C15 6.1 16.3 5 18.2 5c3.1 0 4.5 3.4 3.1 6.3C19 15.5 12 20 12 20Z" />',
+  compartilhar: '<path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />',
   'nao-dublador': '<path d="M10 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" /><path d="M3 21a7 7 0 0 1 11-5.7" /><path d="m16 16 5 5" /><path d="m21 16-5 5" />',
 }
 /* o mesmo desenho com outro nome: a folha de ações chama o "fechar" de "remover" */

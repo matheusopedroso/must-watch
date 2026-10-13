@@ -148,3 +148,16 @@ export function opcoesAdminPessoa({ desativada = false, semTmdb = false, dublage
 
 /* "12 de mar. de 1965" (a mesma de todo o app: utils/midia.js) */
 export { dataCurta as formatarData } from '@/utils/midia'
+
+/*
+ * O "Mais" da página da pessoa (ModalAcoes), como o "⋮ Mais" da página do título: o que não
+ * precisa estar à vista. Seguir, Apoiar, Compartilhar, Reportar e (admin) Editar ficam na linha.
+ * Vazio = o "Mais" nem aparece.
+ */
+export function opcoesMaisDaPessoa(pessoa) {
+  if (!pessoa) return []
+  return [
+    pessoa.imdb && { id: 'imdb', icone: 'externo', rotulo: 'Ver no IMDb', descricao: 'Filmografia completa e curiosidades' },
+  ].filter(Boolean)
+}
+export const linkImdbDaPessoa = (pessoa) => (pessoa?.imdb ? `https://www.imdb.com/name/${pessoa.imdb}/` : null)

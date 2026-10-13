@@ -106,3 +106,13 @@ test('idade e a linha embaixo do nome', () => {
   assert.match(linhaDaPessoa({ falecimento: '2015-03-02' }, hoje)[0], /^Faleceu em /)
   assert.deepEqual(linhaDaPessoa(null), [])
 })
+
+import { linkImdbDaPessoa, opcoesMaisDaPessoa } from '@/utils/pessoa'
+
+test('o "Mais" da pessoa: só o IMDb, quando tem (sem ele, o "Mais" some)', () => {
+  assert.deepEqual(opcoesMaisDaPessoa({ imdb: 'nm1' }).map((o) => o.id), ['imdb'])
+  assert.deepEqual(opcoesMaisDaPessoa({}), [])
+  assert.deepEqual(opcoesMaisDaPessoa(null), [])
+  assert.equal(linkImdbDaPessoa({ imdb: 'nm1' }), 'https://www.imdb.com/name/nm1/')
+  assert.equal(linkImdbDaPessoa({}), null)
+})

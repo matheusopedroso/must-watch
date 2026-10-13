@@ -13,7 +13,7 @@ import { useAdminPessoa } from '@/composables/useAdminPessoa'
 import { useDublagemDaPessoa } from '@/composables/useDublagemDaPessoa'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useCompartilhar } from '@/composables/useCompartilhar'
-import { ABAS_PESSOA, ROTULO_SITUACAO, abasDaPessoa, linhaDaPessoa, rotulosDeCreditos, situacaoDaPessoa } from '@/utils/pessoa'
+import { ABAS_PESSOA, ROTULO_SITUACAO, abasDaPessoa, linhaDaPessoa, linkImdbDaPessoa, opcoesMaisDaPessoa, rotulosDeCreditos, situacaoDaPessoa } from '@/utils/pessoa'
 import { voltarOu } from '@/utils/navegacao'
 import { origemFoto } from '@/utils/origemFoto'
 import { descricaoDublador } from '@/utils/gerarDescricao'
@@ -26,7 +26,6 @@ import ModalComplementoPessoa from '@/components/ModalComplementoPessoa.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import ModalBiografia from '@/components/ModalBiografia.vue'
-import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import Abas from '@/components/Abas.vue'
 import AbaVozes from '@/components/pessoa/AbaVozes.vue'
@@ -35,6 +34,7 @@ import AbaCreditos from '@/components/pessoa/AbaCreditos.vue'
 import ModalVozObras from '@/components/pessoa/ModalVozObras.vue'
 import ModalTituloDublado from '@/components/pessoa/ModalTituloDublado.vue'
 import BotaoSeguirDublador from '@/components/pessoa/BotaoSeguirDublador.vue'
+import AcaoIcone from '@/components/AcaoIcone.vue'
 
 const props = defineProps({
   papel: { type: String, default: 'ator' }, // ator | diretor
@@ -80,6 +80,14 @@ const biografiaGerada = computed(() => descricaoDublador(pessoa.value?.nome, dub
 const podeExpandirBiografia = computed(() => (pessoa.value?.biografia?.length ?? 0) > 240)
 // "Nasceu em 10 de dez. de 1986 · 39 anos", "Rio de Janeiro, RJ"
 const linhaPessoa = computed(() => linhaDaPessoa(pessoa.value))
+
+/* "Mais": o que não precisa ficar à vista (hoje, o IMDb) */
+const vendoMais = ref(false)
+const opcoesMais = computed(() => opcoesMaisDaPessoa(pessoa.value))
+function escolherMais(id) {
+  vendoMais.value = false
+  if (id === 'imdb') window.open(linkImdbDaPessoa(pessoa.value), '_blank', 'noopener')
+}
 
 /* ── abas ───────────────────────────────────────────────────────────────────── */
 
@@ -189,7 +197,6 @@ async function abrirEpisodios(obra) {
               <p v-if="creditoFoto" class="credito-foto">
                 Foto: <a :href="creditoFoto.url" target="_blank" rel="noopener">{{ creditoFoto.nome }}</a>
               </p>
-              <button class="pedir-remocao" type="button" @click="pedindoRemocao = true">Solicitar remoção ou correção</button>
             </div>
           </div>
 
@@ -199,18 +206,10 @@ async function abrirEpisodios(obra) {
               <span class="situacao-label" :class="situacao">{{ ROTULO_SITUACAO[situacao] }}</span>
               <span v-if="complemento?.starTalent" class="star-label" title="Celebridade convidada para dublar, não é dublador de carreira">★ Star talent</span>
               <span v-if="ehAdmin && desativada" class="desativada-label" title="Não aparece nas buscas de dublador">Desativado</span>
-              <!-- admin: o id e o "⋮" ficam aqui, longe do nome -->
-              <span v-if="ehAdmin" class="admin-etiquetas d-inline-flex align-center gap-sx">
-                <small class="id-admin" :title="semTmdb ? 'Sem página no TMDB (id do app)' : 'Id da pessoa no TMDB'">
-                  {{ semTmdb ? 'sem TMDB' : `#${pessoa.id}` }}
-                </small>
-                <BotaoMaisAcoes
-                  compacto
-                  :ocupado="ocupadoAdmin"
-                  :rotulo="`Ações de admin para ${pessoa.nome}`"
-                  @click="menuAdmin = true"
-                />
-              </span>
+              <!-- admin: o id; as ações de admin ficam no "Editar" da linha de ações -->
+              <small v-if="ehAdmin" class="id-admin" :title="semTmdb ? 'Sem página no TMDB (id do app)' : 'Id da pessoa no TMDB'">
+                {{ semTmdb ? 'sem TMDB' : `#${pessoa.id}` }}
+              </small>
             </div>
             <h1>{{ pessoa.nome }}</h1>
 
@@ -231,27 +230,25 @@ async function abrirEpisodios(obra) {
               Ler mais
             </button>
 
-            <div class="acoes-pessoa">
+            <!-- ações como na página do título: ícone redondo + rótulo, e o resto no "Mais" -->
+            <div class="hero-actions linha-acoes">
               <!-- seguir: título novo com essa voz vira aviso (o id é o do índice de dubladores) -->
               <BotaoSeguirDublador v-if="ehDublador" :pessoa="{ id: String(id), nome: pessoa.nome, foto: pessoa.foto || null }" />
-              <a
-                v-if="pessoa.imdb"
-                class="btn contorno radius-md smaller acao-imdb"
-                :href="`https://www.imdb.com/name/${pessoa.imdb}/`"
-                target="_blank"
-                rel="noopener"
-              >
-                Ver no IMDb
-              </a>
-              <a
-                v-if="podeApoiarDublador"
-                class="btn contorno radius-md smaller acao-apoiar-dublador"
-                :href="perfilDublador.urlApoio"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Apoiar dublador
-              </a>
+              <AcaoIcone v-if="podeApoiarDublador" rotulo="Apoiar" :href="perfilDublador.urlApoio" titulo="Apoiar o trabalho do dublador">
+                <IconeApp nome="apoiar" />
+              </AcaoIcone>
+              <!-- no celular, compartilhar já está na barra do topo -->
+              <AcaoIcone class="so-computador" rotulo="Compartilhar" @click="compartilhar"><IconeApp nome="compartilhar" /></AcaoIcone>
+              <AcaoIcone rotulo="Reportar" titulo="Solicitar remoção ou correção" @click="pedindoRemocao = true">
+                <IconeApp nome="reportar" />
+              </AcaoIcone>
+              <!-- admin: completar, sincronizar, desativar… (o menu de admin) -->
+              <AcaoIcone v-if="ehAdmin" rotulo="Editar" titulo="Ações de admin" :carregando="ocupadoAdmin" @click="menuAdmin = true">
+                <IconeApp nome="editar" />
+              </AcaoIcone>
+              <AcaoIcone v-if="opcoesMais.length" rotulo="Mais" titulo="Ver no IMDb" @click="vendoMais = true">
+                <IconeApp nome="mais-vertical-fino" />
+              </AcaoIcone>
             </div>
           </div>
         </div>
@@ -332,6 +329,14 @@ async function abrirEpisodios(obra) {
         @escolher="escolherAdmin"
         @fechar="menuAdmin = false"
       />
+      <ModalAcoes
+        :aberto="vendoMais"
+        :titulo="pessoa.nome"
+        subtitulo="Mais ações"
+        :opcoes="opcoesMais"
+        @escolher="escolherMais"
+        @fechar="vendoMais = false"
+      />
       <ModalBiografia :aberto="biografiaAberta" :titulo="pessoa.nome" :texto="pessoa.biografia" @fechar="biografiaAberta = false" />
     </template>
 
@@ -401,17 +406,14 @@ async function abrirEpisodios(obra) {
 <style scoped lang="scss">
 @media (min-width: 761px) {
   .rodape-foto { position: absolute; top: 100%; left: 0; right: 0; }
-  /* espaço para a legenda, que não conta mais na altura da foto */
-  .hero { padding-bottom: 72px; }
 }
 .credito-foto {
   margin: 8px 0 0; color: var(--muted); font-family: var(--ui); font-size: 10.5px; text-align: center;
 }
 .credito-foto a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .credito-foto a:hover { color: var(--gold); }
-.pedir-remocao {
-  display: block; margin: 4px auto 0; padding: 4px 4px; border: none; background: none; cursor: pointer;
-  color: var(--muted); font-family: var(--ui); font-size: 10.5px; text-decoration: underline; text-underline-offset: 2px; opacity: 0.75;
+/* "Compartilhar" na linha só no computador: no celular ele está na barra do topo */
+@media (max-width: 560px) {
+  .hero-actions .so-computador { display: none; }
 }
-.pedir-remocao:hover { color: var(--gold); opacity: 1; }
 </style>
