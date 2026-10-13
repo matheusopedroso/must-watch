@@ -5,6 +5,7 @@ import { interpretarFormatoDublanet } from './dublanet.js'
 import { contextoDoTitulo, estudiosDoInfobox, lerFichaDublagem, lerTemporadas } from './infobox.js'
 import { ehImagem, estudioDaColuna, lerTabelas, limparMarcacao, naoEhEstudio, normalizarNome, secao, semValor, separarNomes, separarNomesComNota } from './marcacao.js'
 import { comIds, versaoDaAnotacao, versaoDaColuna } from '@/utils/versoesDublagem'
+import { estudioUnicoDaVersao } from '@/utils/estudiosDublagem'
 
 /*
  * Resultado:
@@ -47,8 +48,9 @@ export function interpretarWikitexto(texto, { totalTemporadas = 0 } = {}) {
     return achado?.nome || nome
   }
 
+  // só versão de um estúdio só ("Rio Art 7ª" → Rio Art; dividida por temporada, nenhum)
   const estudioDaVersao = (id) => {
-    const nome = versoesFicha.find((v) => v.id === id)?.estudio
+    const nome = estudioUnicoDaVersao(versoesFicha.find((v) => v.id === id)?.estudio)
     return nome && !naoEhEstudio(nome) ? canonico(nome) : null
   }
 

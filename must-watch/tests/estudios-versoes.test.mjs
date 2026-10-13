@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import { estudiosDasVersoes, estudiosParaExibir, nomesDosEstudios } from '@/utils/estudiosDublagem'
+import { estudioUnicoDaVersao, estudiosDasVersoes, estudiosParaExibir, nomesDosEstudios } from '@/utils/estudiosDublagem'
 
 const require = createRequire(import.meta.url)
 const servidor = require('../functions/estudiosVersoes.js')
@@ -80,4 +80,27 @@ test('correcoesDeEstudios: acerta só quem precisa, e só em obra com mais de um
 test('resumoDasVersoes: obras com 2+ dublagens e quem ainda não tem versão marcada', () => {
   const r = servidor.resumoDasVersoes([obra(JACK, [nelson, marcelo, { id: 9, nome: 'Antigo' }]), obra([JACK[0]], [{ id: 8, nome: 'Só uma' }])])
   assert.deepEqual(r, { obras: 1, dubladores: 3, semVersao: 1, exemplos: ['filme:9479: 1 de 3 sem versão'] })
+})
+
+test('estudioUnicoDaVersao: o nome sem o trecho de temporada; dividida entre estúdios, nenhum (app e servidor)', () => {
+  const casos = [
+    ['Delart', 'Delart'],
+    ['[[Delart]] (2011)', 'Delart'],
+    ['Rio Art 7ª', 'Rio Art'],
+    ['Tecniart 4ª Temporada', 'Tecniart'],
+    ['Vox Mundi 4ª em diante', 'Vox Mundi'],
+    ['AK Produções 1ª-4ª', 'AK Produções'],
+    ['MGE Studios / (1ª-5ª Temporada)', 'MGE Studios'],
+    ['AK Produções 1ª-4ª / Tecniart 4ª / Vox Mundi 4ª em diante', null],
+    ['Herbert Richers / Em Nome do Pai', null],
+    ['', null],
+  ]
+  for (const [valor, esperado] of casos) {
+    assert.equal(estudioUnicoDaVersao(valor), esperado, `app: ${valor}`)
+    assert.equal(servidor.estudioUnicoDaVersao(valor.replace(/\[\[|\]\]/g, '')), esperado, `servidor: ${valor}`)
+  }
+  // série com a versão dividida por temporada: o dublador fica só com o estúdio dele
+  const serie = [{ id: 'v1', estudio: 'AK Produções 1ª-4ª / Vox Mundi 4ª em diante' }, { id: 'v2', estudio: 'Delart' }]
+  assert.deepEqual(nomesDosEstudios({ estudio: 'Vox Mundi', versoes: ['v1'] }, serie), ['Vox Mundi'])
+  assert.deepEqual(servidor.estudiosEsperados({ estudio: 'Vox Mundi', versoes: ['v1', 'v2'] }, serie), ['Vox Mundi', 'Delart'])
 })

@@ -17,10 +17,16 @@ const { chaveDoDublador } = require('./indices')
 
 const dadosDe = (d) => (typeof d.data === 'function' ? d.data() : d.dados) || {}
 
-// "MGE Studios / (1ª-5ª Temporada)" → ['MGE Studios']: só os nomes, sem o trecho entre parênteses
-const nomesDoCampo = (valor) => String(valor || '').split(/\s+\/\s+/)
-  .map((p) => limparNomeEstudio(p.replace(/\([^)]*\)/g, '')))
-  .filter(Boolean)
+// o mesmo que estudioUnicoDaVersao do app (src/utils/estudiosDublagem.js): um estúdio só, sem o
+// trecho de temporada ("Rio Art 7ª", "Tecniart 4ª Temporada"); dividido entre estúdios, nenhum
+const TRECHO_TEMPORADA = /\s+\d+\s*[ªº°](?:\s*[-–]\s*\d+\s*[ªº°]?)?(?:\s.*)?$|\s+temporadas?\b.*$|\s+em diante\b.*$/i
+function estudioUnicoDaVersao(valor) {
+  const nomes = String(valor || '').split(/\s+\/\s+/)
+    .map((p) => limparNomeEstudio(p.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().replace(TRECHO_TEMPORADA, '')))
+    .filter(Boolean)
+  return nomes.length === 1 ? nomes[0] : null
+}
+const nomesDoCampo = (valor) => [estudioUnicoDaVersao(valor)].filter(Boolean)
 
 // todos os estúdios de um dublador da lista da obra, com os das versões dele (sem repetir)
 function estudiosEsperados(d, versoes = []) {
@@ -184,4 +190,4 @@ async function gravarCorrecoes(db, correcoes) {
   return { dubladores: porDublador.size, falhas }
 }
 
-module.exports = { estudiosEsperados, estudiosDaEntrada, correcoesDeEstudios, resumoDasVersoes, listaDePendentes, gravarPendentes, comCorrecoes, gravarCorrecoes }
+module.exports = { estudioUnicoDaVersao, estudiosEsperados, estudiosDaEntrada, correcoesDeEstudios, resumoDasVersoes, listaDePendentes, gravarPendentes, comCorrecoes, gravarCorrecoes }

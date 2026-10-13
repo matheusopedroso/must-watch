@@ -23,10 +23,27 @@ export function limparEstudiosPorTemporada(lista) {
 }
 
 /*
+ * O estúdio de UMA versão da ficha, do jeito que veio da wiki ("Rio Art 7ª", "Tecniart 4ª
+ * Temporada", "Delart (2011)"): só o nome. Quando o campo divide a versão entre estúdios
+ * ("AK Produções 1ª-4ª / Vox Mundi 4ª em diante"), é a divisão por temporada de uma série — não
+ * dá para saber qual é de quem, e o estúdio de cada dublador já diz isso: null.
+ * Mesma regra no servidor (functions/estudiosVersoes.js, estudioUnicoDaVersao).
+ */
+const TRECHO_TEMPORADA = /\s+\d+\s*[ªº°](?:\s*[-–]\s*\d+\s*[ªº°]?)?(?:\s.*)?$|\s+temporadas?\b.*$|\s+em diante\b.*$/i
+export function estudioUnicoDaVersao(valor) {
+  const nomes = String(valor || '').split(/\s+\/\s+/)
+    .map((parte) => nomeLimpo(parte
+      .replace(/\[\[([^\]|]*)\|?[^\]]*\]\]/g, '$1') // [[Delart|Delart Rio]] → Delart
+      .replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim()
+      .replace(TRECHO_TEMPORADA, '')))
+    .filter(Boolean)
+  return nomes.length === 1 ? nomes[0] : null
+}
+
+/*
  * Estúdios das versões em que o dublador está (d.versoes → ficha.versoes): quem dubla na 2ª e na
  * 3ª dublagem de O Estranho Mundo de Jack é da Double Sound (1998) E da Delart (2011).
- * O estúdio da versão vem como foi escrito na ficha ("MGE Studios / (1ª-5ª Temporada)"):
- * sai só o nome. → [{ nome, ano }], na ordem da ficha, sem repetir.
+ * Só as versões de um estúdio só (estudioUnicoDaVersao). → [{ nome, ano }], na ordem da ficha.
  */
 export function estudiosDasVersoes(d, versoes = []) {
   const ids = new Set(Array.isArray(d?.versoes) ? d.versoes : [])
@@ -34,10 +51,8 @@ export function estudiosDasVersoes(d, versoes = []) {
   const saida = []
   for (const v of versoes) {
     if (!ids.has(v?.id)) continue
-    for (const parte of String(v.estudio || '').split(/\s+\/\s+/)) {
-      const nome = nomeLimpo(parte.replace(/\([^)]*\)/g, ''))
-      if (nome && !saida.some((e) => e.nome.toLowerCase() === nome.toLowerCase())) saida.push({ nome, ano: v.ano ? String(v.ano) : '' })
-    }
+    const nome = estudioUnicoDaVersao(v.estudio)
+    if (nome && !saida.some((e) => e.nome.toLowerCase() === nome.toLowerCase())) saida.push({ nome, ano: v.ano ? String(v.ano) : '' })
   }
   return saida
 }
