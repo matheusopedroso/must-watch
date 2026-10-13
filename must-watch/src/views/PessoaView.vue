@@ -34,6 +34,7 @@ import AbaTitulosDublados from '@/components/pessoa/AbaTitulosDublados.vue'
 import AbaCreditos from '@/components/pessoa/AbaCreditos.vue'
 import ModalVozObras from '@/components/pessoa/ModalVozObras.vue'
 import ModalTituloDublado from '@/components/pessoa/ModalTituloDublado.vue'
+import BotaoSeguirDublador from '@/components/pessoa/BotaoSeguirDublador.vue'
 
 const props = defineProps({
   papel: { type: String, default: 'ator' }, // ator | diretor
@@ -226,6 +227,8 @@ async function abrirEpisodios(obra) {
             </div>
 
             <div class="acoes-pessoa">
+              <!-- seguir: título novo com essa voz vira aviso (o id é o do índice de dubladores) -->
+              <BotaoSeguirDublador v-if="ehDublador" :pessoa="{ id: String(id), nome: pessoa.nome, foto: pessoa.foto || null }" />
               <a
                 v-if="pessoa.imdb"
                 class="btn primary radius-md acao-imdb"

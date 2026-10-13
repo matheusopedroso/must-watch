@@ -62,3 +62,54 @@ test('destino e texto do aviso', () => {
   assert.equal(destinoDoAviso({ tipo: 'estreia', filme: true }), null)
   assert.deepEqual([quandoSaiu(0), quandoSaiu(-1), quandoSaiu(-4)], ['Saiu hoje', 'Saiu ontem', 'Há 4 dias'])
 })
+
+/* ── dubladores que você segue ── */
+import { avisosDeDublagens, inscricaoPush, novasDublagens, TIPOS_AVISO as TIPOS } from '@/utils/avisos'
+
+test('novas dublagens: só as que entraram na janela, um por título, mais recentes primeiro', () => {
+  const agora = new Date(2026, 9, 12, 12).getTime()
+  const dia = 86_400_000
+  const obras = [
+    { chave: 'filme:1', id: 1, tipo: 'filme', titulo: 'Duna', poster: '/d.jpg', personagem: 'Paul', adicionadoEm: agora - dia },
+    { chave: 'filme:1', id: 1, tipo: 'filme', titulo: 'Duna', personagem: 'Outro', adicionadoEm: agora - dia }, // mesmo título
+    { chave: 'serie:9', id: 9, tipo: 'serie', titulo: 'Dark', adicionadoEm: agora - 2 * 3600_000 },
+    { chave: 'filme:2', titulo: 'Velho', adicionadoEm: agora - 9 * dia }, // fora da janela
+    { chave: 'filme:3', titulo: 'Sem data' }, // entrada antiga
+  ]
+  const novas = novasDublagens(obras, { id: 7339, nome: 'Wendel' }, agora)
+  assert.deepEqual(novas.map((n) => [n.chave, n.personagem]), [['serie:9', null], ['filme:1', 'Paul']])
+  assert.equal(novas[0].dubladorId, '7339')
+
+  const avisos = avisosDeDublagens(novas, agora)
+  assert.equal(avisos[1].chave, 'dublagem:7339:filme:1')
+  assert.equal(avisos[1].rotulo, 'Com a voz de Wendel · Paul')
+  assert.equal(avisos[1].dias, -1)
+  assert.equal(avisos[0].rotulo, 'Com a voz de Wendel')
+  assert.equal(destinoDoAviso(avisos[0]), null) // abre a página do título
+  assert.equal(quandoSaiu(0, 'dublagem'), 'Entrou hoje')
+  assert.equal(quandoSaiu(-1), 'Saiu ontem')
+  // entram na lista geral e respeitam o tipo desligado
+  assert.equal(gerarAvisos({ dublagens: avisos, agora }).length, 2)
+  assert.equal(gerarAvisos({ dublagens: avisos, agora, tipos: { dublagem: false } }).length, 0)
+  assert.ok(TIPOS.some((t) => t.id === 'dublagem'))
+})
+
+test('inscrição do push: séries (inteiras e temporadas), pausadas e dubladores; filme fica de fora', () => {
+  const estado = {
+    acompanhando: {
+      'serie:1': { tipo: 'serie', id: 1 },
+      'serie:2:t3': { tipo: 'temporada', id: 2, temporada: 3 },
+      'filme:5': { tipo: 'filme', id: 5 },
+      'dublador:7339': { tipo: 'dublador', id: '7339' },
+      'dublador:mw-ana': { tipo: 'dublador', id: 'mw-ana' },
+    },
+    pausadas: { 'serie:8': {} },
+  }
+  assert.deepEqual(inscricaoPush(estado, { episodio: false }), {
+    series: [{ id: 1 }, { id: 2, temporada: 3 }],
+    pausadas: [8],
+    dubladores: ['7339', 'mw-ana'],
+    tipos: { episodio: false },
+  })
+  assert.deepEqual(inscricaoPush(null), { series: [], pausadas: [], dubladores: [], tipos: {} })
+})

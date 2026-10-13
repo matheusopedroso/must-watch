@@ -11,12 +11,18 @@
  *   - Os aparelhos ficam em `usuarios/{uid}/aparelhos/{token}`; token recusado pelo FCM
  *     é apagado na hora (aparelho trocado, app desinstalado).
  *
+ * Dubladores seguidos (`dubladores` em avisosPush/{uid}): o documento de cada um é lido uma
+ * vez por rodada, não por pessoa, e o que entrou nos últimos 2 dias (`adicionadoEm` no índice
+ * reverso, gravado só quando o par dublador × título é novo) vira UM aviso por dublador:
+ * "Nova dublagem: Duna (Paul)" ou "3 novas dublagens: Duna, Dark e mais 1".
+ *
  * Roda uma vez por dia, de manhã (horário de São Paulo) — nunca de madrugada.
  */
 const TMDB_API = 'https://api.themoviedb.org/3'
 const DOC_ENVIADOS = 'avisosEnviados'
 const JANELA_DIAS = 2 // episódio que saiu hoje ou ontem (cobre uma falha isolada da rotina)
 const MAX_SERIES_POR_RODADA = 400
+const MAX_DUBLADORES_POR_RODADA = 200
 const VALIDADE_ENVIADOS_MS = 30 * 86_400_000
 
 const soData = (iso) => String(iso || '').slice(0, 10)
@@ -56,6 +62,48 @@ function juntarInteressados(docs) {
   }
   return series
 }
+
+/* quem segue cada dublador → Map<dubladorId, [uid]> (sem quem desligou o tipo "dublagem") */
+function juntarSeguidores(docs) {
+  const dubladores = new Map()
+  for (const doc of docs) {
+    const d = doc.data() || {}
+    if (d.ativo === false || d.tipos?.dublagem === false) continue
+    for (const id of new Set((d.dubladores || []).map(String).filter(Boolean))) {
+      dubladores.set(id, [...(dubladores.get(id) || []), doc.id])
+    }
+  }
+  return dubladores
+}
+
+/*
+ * Os títulos que entraram nos últimos `janela` dias no índice do dublador (dubladores/{id}),
+ * um por título, mais recentes primeiro — o mesmo critério de src/utils/avisos.js novasDublagens.
+ */
+function novasDoDublador(dados, agora, janela = JANELA_DIAS) {
+  const limite = agora - janela * 86_400_000
+  const porChave = new Map()
+  for (const o of Object.values(dados?.obras && typeof dados.obras === 'object' ? dados.obras : {})) {
+    const quando = Number(o?.adicionadoEm || 0)
+    if (!o?.chave || !quando || quando < limite || quando > agora || porChave.has(o.chave)) continue
+    porChave.set(o.chave, { chave: String(o.chave), titulo: String(o.titulo || ''), personagem: o.personagem || null, poster: o.poster || null, quando })
+  }
+  return [...porChave.values()].sort((a, b) => b.quando - a.quando)
+}
+
+/* o texto do aviso de um dublador (uma notificação por dublador, com todos os títulos novos) */
+function mensagemDeDublagens(nome, novas) {
+  const primeiro = novas[0]
+  if (novas.length === 1) {
+    return { titulo: nome, corpo: `Nova dublagem: ${primeiro.titulo}${primeiro.personagem ? ` (${primeiro.personagem})` : ''}` }
+  }
+  const nomes = novas.slice(0, 2).map((n) => n.titulo)
+  const resto = novas.length - nomes.length
+  return { titulo: nome, corpo: `${novas.length} novas dublagens: ${nomes.join(', ')}${resto ? ` e mais ${resto}` : ''}` }
+}
+
+/* chave de um título novo de um dublador no registro do que já foi avisado */
+const chaveDublagem = (dubladorId, chave) => `${dubladorId}|${chave}`
 
 /* último episódio que já foi ao ar, se foi nos últimos `janela` dias */
 async function ultimoEpisodio(serieId, chaveTmdb, agora, janela = JANELA_DIAS) {
@@ -193,9 +241,12 @@ async function executarAvisos(db, messaging, logger, {
 
   const series = juntarInteressados(inscritos.docs)
   const ids = [...series.keys()].slice(0, MAX_SERIES_POR_RODADA)
+  const seguidores = juntarSeguidores(inscritos.docs)
 
   const refEnviados = db.collection('indices').doc(DOC_ENVIADOS)
-  const jaEnviados = repetir ? {} : ((await refEnviados.get()).data()?.episodios || {})
+  const registro = repetir ? {} : ((await refEnviados.get()).data() || {})
+  const jaEnviados = registro.episodios || {}
+  const dublagensJaAvisadas = registro.dublagens || {}
 
   const relatorio = []
   const dispositivos = [] // aparelhos atingidos (ou não) nesta rodada, para o admin conferir
@@ -223,6 +274,7 @@ async function executarAvisos(db, messaging, logger, {
   let enviados = 0
   let removidos = 0
   const novosEnviados = {}
+  const novasDublagensAvisadas = {}
   const enviadosPorUid = new Map()
 
   for (const serieId of ids) {
@@ -274,13 +326,57 @@ async function executarAvisos(db, messaging, logger, {
     novosEnviados[chave] = agora
   }
 
-  if (enviarDeVerdade && Object.keys(novosEnviados).length) {
+  /* dubladores seguidos: um documento por dublador, um aviso por dublador para cada pessoa */
+  for (const dubladorId of [...seguidores.keys()].slice(0, MAX_DUBLADORES_POR_RODADA)) {
+    let dados = null
+    try {
+      const snap = await db.collection('dubladores').doc(dubladorId).get()
+      dados = snap.exists ? snap.data() : null
+    } catch (erro) {
+      logger?.warn?.(`Avisos: dublador ${dubladorId} falhou (${erro.message})`)
+      conferidas.push({ id: dubladorId, serie: `Dublador ${dubladorId}`, motivo: `erro ao ler o dublador: ${erro.message}` })
+      continue
+    }
+    const nome = String(dados?.nome || `Dublador ${dubladorId}`)
+    const novas = novasDoDublador(dados, agora).filter((n) => !dublagensJaAvisadas[chaveDublagem(dubladorId, n.chave)])
+    if (!novas.length) {
+      conferidas.push({ id: dubladorId, serie: nome, motivo: 'nenhum título novo com essa voz nos últimos dias' })
+      continue
+    }
+    conferidas.push({ id: dubladorId, serie: nome, motivo: '' })
+    const uids = seguidores.get(dubladorId) || []
+    const { titulo, corpo } = mensagemDeDublagens(nome, novas)
+    const link = `/ator/${encodeURIComponent(dubladorId)}`
+    relatorio.push({ serie: nome, titulo, corpo, pessoas: uids.length, link })
+    if (!enviarDeVerdade) continue
+
+    // a foto do dublador vira o ícone (a do perfil ou a que veio com as dublagens)
+    const foto = dados?.foto || Object.values(dados?.obras || {}).find((o) => o?.dubladorFoto)?.dubladorFoto || null
+    for (const uid of uids) {
+      const r = await enviar(db, messaging, soOsTokens(await aparelhosDe(uid)), {
+        titulo,
+        corpo,
+        link,
+        imagem: novas[0].poster ? `https://image.tmdb.org/t/p/w500${novas[0].poster}` : null,
+        icone: foto && !/^https?:/i.test(foto) ? `https://image.tmdb.org/t/p/w185${foto}` : (foto || null),
+        tag: `dublador-${dubladorId}`,
+      }, logger)
+      enviados += r.enviados
+      removidos += r.removidos
+      enviadosPorUid.set(uid, r.porToken || [])
+    }
+    for (const n of novas) novasDublagensAvisadas[chaveDublagem(dubladorId, n.chave)] = agora
+  }
+
+  if (enviarDeVerdade && (Object.keys(novosEnviados).length || Object.keys(novasDublagensAvisadas).length)) {
     // guarda o que acabou de sair e descarta o que é velho demais para repetir
     const limite = agora - VALIDADE_ENVIADOS_MS
-    const episodios = Object.fromEntries(
-      Object.entries({ ...jaEnviados, ...novosEnviados }).filter(([, quando]) => Number(quando) > limite),
-    )
-    await refEnviados.set({ episodios, atualizadoEm: agora }, { merge: true })
+    const recentes = (mapa) => Object.fromEntries(Object.entries(mapa).filter(([, quando]) => Number(quando) > limite))
+    await refEnviados.set({
+      episodios: recentes({ ...jaEnviados, ...novosEnviados }),
+      dublagens: recentes({ ...dublagensJaAvisadas, ...novasDublagensAvisadas }),
+      atualizadoEm: agora,
+    }, { merge: true })
   }
 
   // os aparelhos vão no fim, com o resultado do envio quando houve um (só os já lidos)
@@ -368,6 +464,9 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 module.exports = {
   executarAvisos,
   juntarInteressados,
+  juntarSeguidores,
+  novasDoDublador,
+  mensagemDeDublagens,
   aparelhosDoUsuario,
   ultimoEpisodio,
   montarMensagem,

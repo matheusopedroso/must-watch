@@ -62,7 +62,7 @@ function alternarTipo(id, valor) {
         :key="a.chave"
         :titulo="a.titulo"
         :rotulo="a.rotulo"
-        :quando="quandoSaiu(a.dias)"
+        :quando="quandoSaiu(a.dias, a.tipo)"
         :capa="a.imagem"
         :estreia="a.tipo === 'estreia'"
         :novo="destacados.has(a.chave)"
@@ -70,8 +70,9 @@ function alternarTipo(id, valor) {
       />
     </template>
     <p v-else-if="avisos.carregado" class="av-vazio p-default radius-default">
-      Nada novo nos últimos 7 dias. Quando sair episódio das séries que você vê, ou estrear algo que
-      você acompanha (o sininho na página do título), aparece aqui.
+      Nada novo nos últimos 7 dias. Quando sair episódio das séries que você vê, estrear algo que
+      você acompanha (o sininho na página do título) ou entrar título novo com a voz de um dublador
+      que você segue ("Seguir" na página dele), aparece aqui.
     </p>
     <div v-else class="av-esqueleto radius-default" />
   </section>

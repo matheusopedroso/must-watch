@@ -186,6 +186,7 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
     // sai do índice de quem deixou a lista (TMDB ou id local)
     const chaveDublador = (d) => (idValidoDublagem(d?.id) ? String(idValidoDublagem(d.id)) : (d?.local || (d?.nome ? idLocalDe(d.nome) : null)))
     const idsNovos = new Set(limpa.map(chaveDublador).filter(Boolean))
+    const idsAnteriores = new Set(anteriores.map(chaveDublador).filter(Boolean))
     for (const d of anteriores) {
       const idAnterior = chaveDublador(d)
       if (idAnterior && !idsNovos.has(idAnterior)) noDublador(idAnterior).obras[chaveIndice] = deleteField()
@@ -209,6 +210,9 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
         observacao: d.observacao,
         origem: d.origem,
         atualizadoEm: agora,
+        // só quando o par é novo: a gravação é com merge, então editar depois mantém a data
+        // original — é ela que diz "título novo com a voz de…" para quem segue o dublador
+        ...(idsAnteriores.has(idIndice) ? {} : { adicionadoEm: agora }),
       }
     }
     // índice do ator

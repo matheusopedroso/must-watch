@@ -221,7 +221,7 @@ export async function desligarAvisosPush() {
  * rotina diária. Chamado quando ela liga os avisos e quando acompanha/pausa algo depois.
  * `ativo: false` (nenhum aparelho ligado) faz a rotina pular a conta sem apagar nada.
  */
-export async function salvarInscricaoPush(uid, { series = [], pausadas = [], tipos = {}, ativo = true } = {}) {
+export async function salvarInscricaoPush(uid, { series = [], pausadas = [], dubladores = [], tipos = {}, ativo = true } = {}) {
   if (!firebaseConfigurado || !uid) return
   const contexto = await obterContextoFirestore()
   if (!contexto) return
@@ -230,6 +230,7 @@ export async function salvarInscricaoPush(uid, { series = [], pausadas = [], tip
     ativo,
     series: series.slice(0, 300),
     pausadas: pausadas.slice(0, 300),
+    dubladores: dubladores.slice(0, 100),
     tipos,
     atualizadoEm: Date.now(),
   })

@@ -8,6 +8,7 @@
  */
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useConfigStore } from '@/stores/config'
+import { inscricaoPush } from '@/utils/avisos'
 import { garantirUsuarioFirebase, salvarInscricaoPush, tokenDesteAparelho } from '@/services/firebase'
 
 let timer = null
@@ -30,16 +31,8 @@ export function useAvisosPush() {
   const acompanhamento = useAcompanhamentoStore()
   const config = useConfigStore()
 
-  /* o que a rotina precisa saber: séries acompanhadas (inteiras ou por temporada) e as pausadas */
-  function montarLista() {
-    const series = acompanhamento.listaAcompanhando()
-      .filter((a) => a.tipo !== 'filme' && a.id)
-      .map((a) => (a.tipo === 'temporada' ? { id: Number(a.id), temporada: Number(a.temporada) } : { id: Number(a.id) }))
-    const pausadas = Object.keys(acompanhamento.estado.pausadas)
-      .map((chave) => Number(String(chave).split(':')[1]))
-      .filter(Boolean)
-    return { series, pausadas, tipos: { ...config.avisos } }
-  }
+  /* o que a rotina precisa saber: séries acompanhadas, pausadas e dubladores seguidos (utils/avisos.js) */
+  const montarLista = () => inscricaoPush(acompanhamento.estado, config.avisos)
 
   /* `ativo: false` desliga sem apagar: a rotina pula a conta e a lista fica guardada */
   async function sincronizar({ ativo = true } = {}) {

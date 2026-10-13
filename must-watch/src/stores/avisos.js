@@ -2,7 +2,9 @@
  * Dados de "Suas estreias" (Início) e dos Avisos (Ajustes → Avisos, bolinha do Perfil/sininho),
  * carregados uma vez só para as três telas:
  *   - séries que você vê (as 20 mais recentes) e títulos que você acompanha, sem os pausados
- *   - resumo de cada uma no TMDB (em cache na sessão) — nada no Firestore
+ *   - resumo de cada uma no TMDB (em cache na sessão)
+ *   - dubladores seguidos: o documento de cada um (dubladores/{id}), 1 leitura por dublador por
+ *     dia — no aparelho fica só o que entrou nos últimos 7 dias (pequeno)
  * "Já vi este aviso" fica só no aparelho (mustwatch:avisos-vistos): abrir a aba Avisos marca todos.
  * Regras em utils/inicio.js (faixa) e utils/avisos.js (avisos).
  */
@@ -10,11 +12,30 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { estreiaDoFilme, resumoSerie, temChave } from '@/services/tmdb'
+import { carregarDublagensDoDubladorFirebase } from '@/services/firebase'
+import { cacheDiario } from '@/utils/cacheDiario'
 import { useHistoricoStore } from '@/stores/historico'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useConfigStore } from '@/stores/config'
 import { episodiosDaSemana, estreiasAcompanhadas, juntarEstreias, seriesAcompanhadas } from '@/utils/inicio'
-import { gerarAvisos } from '@/utils/avisos'
+import { avisosDeDublagens, gerarAvisos, novasDublagens } from '@/utils/avisos'
+
+/* { ids: "7339,mw-ana", novas: [...] } de hoje: seguir ou deixar de seguir alguém relê */
+const novasGuardadas = cacheDiario('mustwatch:novas-dublagens')
+
+async function lerNovasDublagens(dubladores) {
+  const ids = dubladores.map((d) => String(d.id)).sort().join(',')
+  if (!ids) return []
+  const salvo = novasGuardadas.ler()
+  if (salvo?.ids === ids) return salvo.novas
+  const listas = await Promise.all(dubladores.map((d) => carregarDublagensDoDubladorFirebase(d.id)
+    .then((obras) => novasDublagens(obras, d))
+    .catch(() => null)))
+  const novas = listas.filter(Boolean).flat()
+  // só guarda quando todos responderam: uma falha não pode esconder avisos até amanhã
+  if (listas.every(Boolean)) novasGuardadas.guardar({ ids, novas })
+  return novas
+}
 
 export const useAvisosStore = defineStore('avisos', () => {
   const historico = useHistoricoStore()
@@ -23,6 +44,7 @@ export const useAvisosStore = defineStore('avisos', () => {
 
   const resumos = ref([])       // séries que você vê
   const dadosSeguidos = ref({}) // chave do acompanhado -> resumo da série / estreia do filme
+  const novas = ref([])         // títulos novos com a voz de quem você segue
   const carregado = ref(false)
   const vistos = useLocalStorage('mustwatch:avisos-vistos', [])
   let token = 0
@@ -38,11 +60,13 @@ export const useAvisosStore = defineStore('avisos', () => {
   async function carregar() {
     const meu = ++token
     if (!temChave()) return
-    const [lista, dados] = await Promise.all([
+    const [lista, dados, dublagens] = await Promise.all([
       Promise.all(series.value.map((id) => resumoSerie(id).catch(() => null))),
       Promise.all(seguidos.value.map((a) => (a.tipo === 'filme' ? estreiaDoFilme(a.id) : resumoSerie(a.id)).catch(() => null))),
+      lerNovasDublagens(acompanhamento.listaDubladoresSeguidos()).catch(() => []),
     ])
     if (meu !== token) return
+    novas.value = dublagens
     resumos.value = lista.filter(Boolean)
     dadosSeguidos.value = Object.fromEntries(seguidos.value.map((a, i) => [a.chave, dados[i]]).filter(([, d]) => d))
     carregado.value = true
@@ -51,7 +75,7 @@ export const useAvisosStore = defineStore('avisos', () => {
   /* chamado por quem mostra (TabBar, Suas estreias): recarrega quando muda série vista,
      título acompanhado ou pausa */
   // (o watch fica no escopo do store, não no do componente que chamou: não para quando ele sai)
-  watch(() => `${series.value.join(',')}|${seguidos.value.map((a) => a.chave).join(',')}`, () => {
+  watch(() => `${series.value.join(',')}|${seguidos.value.map((a) => a.chave).join(',')}|${acompanhamento.listaDubladoresSeguidos().map((d) => d.id).join(',')}`, () => {
     if (iniciado) carregar()
   })
   function iniciar() {
@@ -74,6 +98,7 @@ export const useAvisosStore = defineStore('avisos', () => {
     dados: dadosSeguidos.value,
     jaVisto: historico.jaAssistiu,
     tipos: config.avisos,
+    dublagens: avisosDeDublagens(novas.value),
   }))
   const vistosSet = computed(() => new Set(vistos.value))
   const naoVistos = computed(() => avisos.value.filter((a) => !vistosSet.value.has(a.chave)))

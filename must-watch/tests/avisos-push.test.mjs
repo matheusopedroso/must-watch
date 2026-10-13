@@ -278,3 +278,65 @@ test('tela do admin: explica por que cada série foi descartada, e lista os apar
     globalThis.fetch = originalFetch
   }
 })
+
+/* ── dubladores seguidos ── */
+const { juntarSeguidores, novasDoDublador, mensagemDeDublagens } = require('../functions/notificacoes.js')
+
+test('dubladores: quem segue, sem quem desligou o tipo; títulos novos na janela; o texto', () => {
+  const seguidores = juntarSeguidores([
+    doc('ana', { dubladores: ['7339', '7339', 'mw-bia'] }),
+    doc('bia', { dubladores: ['7339'], tipos: { dublagem: false } }),
+    doc('caio', { ativo: false, dubladores: ['7339'] }),
+  ])
+  assert.deepEqual([...seguidores.entries()], [['7339', ['ana']], ['mw-bia', ['ana']]])
+
+  const dia = 86_400_000
+  const novas = novasDoDublador({ obras: {
+    'filme:1|a': { chave: 'filme:1', titulo: 'Duna', personagem: 'Paul', adicionadoEm: AGORA - dia },
+    'filme:1|b': { chave: 'filme:1', titulo: 'Duna', personagem: 'Outro', adicionadoEm: AGORA - dia },
+    'serie:2|a': { chave: 'serie:2', titulo: 'Dark', adicionadoEm: AGORA - 3600_000 },
+    'filme:3|a': { chave: 'filme:3', titulo: 'Velho', adicionadoEm: AGORA - 5 * dia },
+    'filme:4|a': { chave: 'filme:4', titulo: 'Sem data' },
+  } }, AGORA)
+  assert.deepEqual(novas.map((n) => n.chave), ['serie:2', 'filme:1'])
+  assert.deepEqual(mensagemDeDublagens('Wendel', novas.slice(1)), { titulo: 'Wendel', corpo: 'Nova dublagem: Duna (Paul)' })
+  assert.equal(mensagemDeDublagens('Wendel', [...novas, { titulo: 'X' }]).corpo, '3 novas dublagens: Dark, Duna e mais 1')
+})
+
+test('rotina: avisa quem segue o dublador, uma vez por dublador, sem repetir', async () => {
+  const dia = 86_400_000
+  const inscritos = [doc('ana', { series: [], dubladores: ['7339'], tipos: {} })]
+  const dubladorDoc = { nome: 'Wendel Bezerra', obras: {
+    'filme:1|a': { chave: 'filme:1', titulo: 'Duna', personagem: 'Paul', poster: '/d.jpg', dubladorFoto: '/w.jpg', adicionadoEm: AGORA - dia },
+    'serie:2|a': { chave: 'serie:2', titulo: 'Dark', adicionadoEm: AGORA - 3600_000 },
+  } }
+  const comDubladores = (f) => {
+    const original = f.db.collection
+    f.db.collection = (nome) => (nome === 'dubladores'
+      ? { doc: () => ({ get: async () => ({ exists: true, data: () => dubladorDoc }) }) }
+      : original(nome))
+    return f
+  }
+  const mensagens = []
+  const messaging = { sendEachForMulticast: async (m) => { mensagens.push(m); return { successCount: m.tokens.length, responses: m.tokens.map(() => ({ success: true })) } } }
+
+  const f = comDubladores(bancoFalso({ inscritos, aparelhos: { ana: ['t1'] } }))
+  const r = await executarAvisos(f.db, messaging, null, { chaveTmdb: 'x', agora: AGORA, enviarDeVerdade: true })
+  assert.equal(r.episodios, 1)
+  assert.equal(mensagens.length, 1, 'um aviso por dublador, não um por título')
+  assert.equal(mensagens[0].notification.title, 'Wendel Bezerra')
+  assert.equal(mensagens[0].notification.body, '2 novas dublagens: Dark, Duna')
+  assert.equal(mensagens[0].data.link, '/ator/7339')
+  assert.equal(mensagens[0].data.icone, 'https://image.tmdb.org/t/p/w185/w.jpg')
+  assert.ok(f.gravado.enviados.dublagens['7339|filme:1'])
+
+  // de novo, com o registro: nada sai
+  mensagens.length = 0
+  const f2 = comDubladores(bancoFalso({ inscritos, aparelhos: { ana: ['t1'] } }))
+  f2.db.collection = ((original) => (nome) => (nome === 'indices'
+    ? { doc: () => ({ get: async () => ({ data: () => ({ episodios: {}, dublagens: f.gravado.enviados.dublagens }) }), set: async () => {} }) }
+    : original(nome)))(f2.db.collection)
+  const r2 = await executarAvisos(f2.db, messaging, null, { chaveTmdb: 'x', agora: AGORA, enviarDeVerdade: true })
+  assert.equal(r2.episodios, 0)
+  assert.equal(mensagens.length, 0)
+})

@@ -79,7 +79,7 @@ function escolher(a) {
             compacto
             :titulo="a.titulo"
             :rotulo="a.rotulo"
-            :quando="quandoSaiu(a.dias)"
+            :quando="quandoSaiu(a.dias, a.tipo)"
             :capa="a.imagem"
             :estreia="a.tipo === 'estreia'"
             :novo="destacados.has(a.chave)"

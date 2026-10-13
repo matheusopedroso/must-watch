@@ -5,6 +5,7 @@
  * Tipos (escolhidos em Ajustes → Avisos, todos ligados por padrão):
  *   episodio  episódio novo de série que você vê ou acompanha
  *   estreia   estreia de série, de temporada (1º episódio ou temporada inteira de uma vez) e de filme
+ *   dublagem  título novo no app com a voz de um dublador que você segue
  * Testes em tests/avisos.test.mjs.
  */
 import { diasDesde } from '@/utils/inicio'
@@ -12,8 +13,11 @@ import { diasDesde } from '@/utils/inicio'
 export const TIPOS_AVISO = [
   { id: 'episodio', rotulo: 'Episódios novos', descricao: 'Das séries que você vê ou acompanha.' },
   { id: 'estreia', rotulo: 'Estreias', descricao: 'Série, temporada ou filme que você acompanha.' },
+  { id: 'dublagem', rotulo: 'Vozes que você segue', descricao: 'Título novo com a voz de um dublador que você segue.' },
 ]
-export const AVISOS_PADRAO = { episodio: true, estreia: true }
+export const AVISOS_PADRAO = { episodio: true, estreia: true, dublagem: true }
+
+const DIA_MS = 86_400_000
 
 const chaveEpisodio = (id, t, e) => `serie:${id}:s${t}e${e}`
 
@@ -55,11 +59,12 @@ function avisoDoEpisodio(serie, ep, { vistos, agora, janela, titulo, poster }) {
  *   vistos:       historico.episodiosVistos
  *   acompanhados: acompanhamento.listaAcompanhando() sem as pausadas
  *   dados:        chave do acompanhado → resumoSerie (série/temporada) ou estreiaDoFilme (filme)
- *   tipos:        { episodio, estreia } — false esconde aquele tipo
+ *   dublagens:    avisosDeDublagens() dos dubladores que você segue
+ *   tipos:        { episodio, estreia, dublagem } — false esconde aquele tipo
  */
 export function gerarAvisos({
   resumos = [], vistos = {}, acompanhados = [], dados = {}, jaVisto = () => false,
-  agora = Date.now(), tipos = AVISOS_PADRAO, janela = 7,
+  agora = Date.now(), tipos = AVISOS_PADRAO, janela = 7, dublagens = [],
 } = {}) {
   const porChave = new Map()
   const juntar = (aviso) => {
@@ -90,6 +95,8 @@ export function gerarAvisos({
     juntar(avisoDoEpisodio(d, ultimo, { ...ctx, titulo: a.titulo, poster: a.poster }))
   }
 
+  for (const a of dublagens || []) juntar(a)
+
   return [...porChave.values()]
     .filter((a) => tipos?.[a.tipo] !== false)
     .sort((x, y) => y.dias - x.dias || String(x.titulo).localeCompare(String(y.titulo)))
@@ -97,15 +104,16 @@ export function gerarAvisos({
 
 /* para onde o aviso leva: episódio, temporada (estreia) ou null (página do título) */
 export function destinoDoAviso(a) {
-  if (!a || a.filme) return null
+  if (!a || a.filme || a.tipo === 'dublagem') return null
   if (a.tipo === 'estreia') return { name: 'temporada', params: { serieId: a.id, temporada: a.temporada } }
   return { name: 'episodio', params: { serieId: a.id, temporada: a.temporada, episodio: a.episodio } }
 }
 
-/* "Saiu hoje", "Saiu ontem", "Há 3 dias" */
-export function quandoSaiu(dias) {
-  if (dias === 0) return 'Saiu hoje'
-  if (dias === -1) return 'Saiu ontem'
+/* "Saiu hoje", "Saiu ontem", "Há 3 dias" (título novo com uma voz que você segue: "Entrou hoje") */
+export function quandoSaiu(dias, tipo = null) {
+  const verbo = tipo === 'dublagem' ? 'Entrou' : 'Saiu'
+  if (dias === 0) return `${verbo} hoje`
+  if (dias === -1) return `${verbo} ontem`
   return `Há ${Math.abs(dias)} dias`
 }
 
@@ -114,4 +122,73 @@ export function destinoDaEstreia(e) {
   if (e?.episodio) return { name: 'episodio', params: { serieId: e.id, temporada: e.temporada, episodio: e.episodio } }
   if (e?.temporadaEstreia) return { name: 'temporada', params: { serieId: e.id, temporada: e.temporadaEstreia } }
   return null
+}
+
+/* ─── dubladores que você segue ────────────────────────────────────────────── */
+
+/*
+ * As obras de um dublador (dubladores/{id}.obras, ver services/firebase/dublagens/obra.js) que
+ * entraram no app nos últimos `janela` dias: [{ dubladorId, dublador, chave, tipo, id, titulo,
+ * poster, personagem, adicionadoEm }], um por título (o mesmo título com dois personagens vira
+ * um só, com o primeiro). Entradas antigas, sem `adicionadoEm`, nunca contam como novas.
+ */
+export function novasDublagens(obras, dublador, agora = Date.now(), janela = 7) {
+  const limite = agora - janela * DIA_MS
+  const porChave = new Map()
+  for (const o of obras || []) {
+    const quando = Number(o?.adicionadoEm || 0)
+    if (!o?.chave || !quando || quando < limite || quando > agora || porChave.has(o.chave)) continue
+    porChave.set(o.chave, {
+      dubladorId: String(dublador?.id ?? ''),
+      dublador: dublador?.nome || '',
+      chave: o.chave,
+      tipo: o.tipo || String(o.chave).split(':')[0],
+      id: Number(o.id) || Number(String(o.chave).split(':')[1]) || null,
+      titulo: o.titulo || '',
+      poster: o.poster || null,
+      personagem: o.personagem || null,
+      adicionadoEm: quando,
+    })
+  }
+  return [...porChave.values()].sort((a, b) => b.adicionadoEm - a.adicionadoEm)
+}
+
+/* data local "AAAA-MM-DD" de um instante (para diasDesde) */
+const isoLocal = (ms) => {
+  const d = new Date(ms)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/* novas dublagens → avisos da lista ("Com a voz de Wendel Bezerra · Goku"); abre o título */
+export const avisosDeDublagens = (novas, agora = Date.now()) => (novas || []).map((n) => ({
+  chave: `dublagem:${n.dubladorId}:${n.chave}`,
+  tipo: 'dublagem',
+  chaveTitulo: n.chave,
+  id: n.id,
+  midiaTipo: n.tipo,
+  titulo: n.titulo,
+  rotulo: `Com a voz de ${n.dublador}${n.personagem ? ` · ${n.personagem}` : ''}`,
+  data: isoLocal(n.adicionadoEm),
+  dias: diasDesde(isoLocal(n.adicionadoEm), agora),
+  imagem: n.poster,
+}))
+
+/*
+ * O que a rotina diária de avisos no celular precisa saber (avisosPush/{uid}, lido por
+ * functions/notificacoes.js): séries acompanhadas (inteiras ou por temporada), as pausadas e os
+ * dubladores seguidos. Montado aqui para o store e o cartão "Avisos no celular" mandarem igual.
+ *   estado: { acompanhando, pausadas } (stores/acompanhamento.js)
+ */
+export function inscricaoPush(estado, tipos = {}) {
+  const acompanhando = Object.values(estado?.acompanhando || {})
+  return {
+    series: acompanhando
+      .filter((a) => (a.tipo === 'serie' || a.tipo === 'temporada') && a.id)
+      .map((a) => (a.tipo === 'temporada' ? { id: Number(a.id), temporada: Number(a.temporada) } : { id: Number(a.id) })),
+    pausadas: Object.keys(estado?.pausadas || {})
+      .map((chave) => Number(String(chave).split(':')[1]))
+      .filter(Boolean),
+    dubladores: acompanhando.filter((a) => a.tipo === 'dublador' && a.id).map((a) => String(a.id)),
+    tipos: { ...tipos },
+  }
 }

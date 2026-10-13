@@ -7,11 +7,15 @@
  *                 data de lançamento (ou do próximo episódio), mesmo antes de sair
  *                 temporada: { "serie:2:t5": { tipo: 'temporada', id, temporada: 5, titulo, poster, em } }
  *                 — só aquela temporada (a data do 1º episódio, se confirmada), não a série inteira
+ *                 dublador: { "dublador:7339": { tipo: 'dublador', id: '7339', nome, foto, em } } — título
+ *                 novo com a voz dele vira aviso (utils/avisos.js novasDublagens); fica fora de
+ *                 listaAcompanhando(), que é só de títulos
  * Neste aparelho fica no localStorage (abre na hora); na conta, 1 leitura ao abrir e 1 gravação
  * por mudança (agrupadas em 600 ms). Mesmo padrão do stores/config.js.
  */
 import { defineStore } from 'pinia'
 import { chaveTemporada } from '@/utils/inicio'
+import { inscricaoPush } from '@/utils/avisos'
 import { useLocalStorage } from '@vueuse/core'
 import {
   firebaseConfigurado,
@@ -94,13 +98,7 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
   async function avisarServidorDoPush(uidAtual) {
     try {
       const { salvarInscricaoPush } = await import('@/services/firebase')
-      const series = Object.entries(estado.value.acompanhando)
-        .filter(([, a]) => a.tipo !== 'filme' && a.id)
-        .map(([, a]) => (a.tipo === 'temporada' ? { id: Number(a.id), temporada: Number(a.temporada) } : { id: Number(a.id) }))
-      const pausadas = Object.keys(estado.value.pausadas)
-        .map((chave) => Number(String(chave).split(':')[1]))
-        .filter(Boolean)
-      await salvarInscricaoPush(uidAtual, { series, pausadas, tipos: tiposDeAviso() })
+      await salvarInscricaoPush(uidAtual, inscricaoPush(estado.value, tiposDeAviso()))
     } catch (erro) {
       console.error('[Must Watch] Falha ao atualizar os avisos do celular:', erro)
     }
@@ -144,7 +142,9 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
 
   /* ── acompanhar título ── */
   const estaAcompanhando = (chave) => Boolean(estado.value.acompanhando[chave])
-  const listaAcompanhando = () => Object.entries(estado.value.acompanhando).map(([chave, a]) => ({ chave, ...a }))
+  const listaAcompanhando = () => Object.entries(estado.value.acompanhando)
+    .filter(([, a]) => a.tipo !== 'dublador')
+    .map(([chave, a]) => ({ chave, ...a }))
   function alternarAcompanhar(midia) {
     const acompanhando = { ...estado.value.acompanhando }
     const seguir = !acompanhando[midia.chave]
@@ -182,7 +182,28 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
     return seguir
   }
 
+  /* ── seguir dublador ── */
+  const chaveDublador = (id) => `dublador:${id}`
+  const estaSeguindoDublador = (id) => Boolean(estado.value.acompanhando[chaveDublador(id)])
+  const listaDubladoresSeguidos = () => Object.values(estado.value.acompanhando).filter((a) => a.tipo === 'dublador')
+  /* pessoa: { id, nome, foto } — devolve true se passou a seguir */
+  function alternarSeguirDublador(pessoa) {
+    const chave = chaveDublador(pessoa.id)
+    const acompanhando = { ...estado.value.acompanhando }
+    const seguir = !acompanhando[chave]
+    if (seguir) {
+      acompanhando[chave] = {
+        tipo: 'dublador', id: String(pessoa.id),
+        nome: String(pessoa.nome || '').slice(0, 120), foto: pessoa.foto || null, em: Date.now(),
+      }
+    } else delete acompanhando[chave]
+    estado.value = { ...estado.value, acompanhando }
+    persistir()
+    return seguir
+  }
+
   return {
+    estaSeguindoDublador, listaDubladoresSeguidos, alternarSeguirDublador,
     estado, estaPausada, alternarPausa, listaPausadas, completarPosterPausada, estaAcompanhando, listaAcompanhando, alternarAcompanhar,
     estaAcompanhandoTemporada, acompanhaAlgoDaSerie, alternarAcompanharTemporada,
     inicializarFirebase,
