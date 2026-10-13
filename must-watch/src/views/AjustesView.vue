@@ -39,6 +39,7 @@ import { secaoPorId, secoesDe } from '@/components/perfil/secoes'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
 import { useAvisosStore } from '@/stores/avisos'
+import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useUiStore } from '@/stores/ui'
 import { useSairDaConta } from '@/composables/useSairDaConta'
 import { usePlano } from '@/composables/usePlano'
@@ -54,6 +55,9 @@ avisos.iniciar()
 /* o selo da linha "Seu plano" no Perfil (utils/planos.js decide o que cada plano libera) */
 const { plano: meuPlano, versao: versaoDaMatriz } = usePlano()
 const nomeDoMeuPlano = computed(() => (versaoDaMatriz.value, nomeDoPlano(meuPlano.value)))
+// quantas vozes a pessoa segue: o selo da linha "Vozes que você segue"
+const acompanhamento = useAcompanhamentoStore()
+const totalVozes = computed(() => acompanhamento.listaDubladoresSeguidos().length)
 
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 // quem tem acesso ao beta e não é admin acompanha as próprias sugestões
@@ -116,6 +120,15 @@ async function solicitarConteudoAdulto() {
           :selo="seloDaSecao(s.id)"
         >
           <template #icone><IconeSecao :nome="s.icone" /></template>
+        </LinhaPerfil>
+
+        <LinhaPerfil
+          titulo="Vozes que você segue"
+          descricao="Os dubladores que você segue: título novo com a voz deles vira aviso"
+          :para="{ name: 'vozes' }"
+          :selo="totalVozes ? String(totalVozes) : ''"
+        >
+          <template #icone><IconeSecao nome="vozes" /></template>
         </LinhaPerfil>
 
         <LinhaPerfil

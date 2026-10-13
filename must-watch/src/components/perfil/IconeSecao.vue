@@ -30,6 +30,10 @@ defineProps({
     <template v-else-if="nome === 'admin'">
       <path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z" />
     </template>
+    <template v-else-if="nome === 'vozes'">
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+    </template>
     <template v-else-if="nome === 'retrospectiva'">
       <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
     </template>
