@@ -85,6 +85,67 @@ function correcoesDeEstudios(docsDubladores = [], docsDublagens = []) {
   return correcoes
 }
 
+/*
+ * Quanto da base já tem as vozes ligadas às versões: obras com 2+ dublagens na ficha, e nelas
+ * quantos dubladores ainda sem versão marcada (importados antes de 13/10 ou cadastrados à mão).
+ * Esses só ganham o 2º estúdio quando a versão for marcada — pela wiki ou no editor.
+ * → { obras, dubladores, semVersao, exemplos: ['Título (chave): 12 de 15 sem versão'] }
+ */
+function resumoDasVersoes(docsDublagens = []) {
+  const r = { obras: 0, dubladores: 0, semVersao: 0, exemplos: [] }
+  for (const doc of docsDublagens) {
+    const dados = dadosDe(doc)
+    if (!Array.isArray(dados.ficha?.versoes) || dados.ficha.versoes.length < 2) continue
+    r.obras++
+    let total = 0
+    let sem = 0
+    for (const valor of Object.values(dados.atores || {})) {
+      for (const d of Array.isArray(valor?.lista) ? valor.lista : []) {
+        total++
+        if (!Array.isArray(d?.versoes) || !d.versoes.length) sem++
+      }
+    }
+    r.dubladores += total
+    r.semVersao += sem
+    if (sem && r.exemplos.length < 5) r.exemplos.push(`${dados.chave || doc.id}: ${sem} de ${total} sem versão`)
+  }
+  return r
+}
+
+/*
+ * A fila da ferramenta "Completar versões pela wiki" (Admin → Dublagens), gravada em
+ * indices/versoesPendentes: as obras com 2+ dublagens na ficha, página da wiki ligada e voz
+ * sem versão marcada. O título sai do índice dos dubladores (a obra não guarda o nome).
+ *   { obras: [{ c: chave, t: título, p: página da wiki, s: sem versão, n: total }], semPagina, atualizadoEm }
+ * Campos curtos: é um documento só, lido uma vez pelo admin.
+ */
+function listaDePendentes(docsDublagens = [], docsDubladores = []) {
+  const titulos = new Map()
+  for (const d of docsDubladores) {
+    for (const e of Object.values(dadosDe(d).obras || {})) if (e?.chave && e.titulo && !titulos.has(e.chave)) titulos.set(String(e.chave), String(e.titulo).slice(0, 120))
+  }
+  const obras = []
+  let semPagina = 0
+  for (const doc of docsDublagens) {
+    const dados = dadosDe(doc)
+    if (!Array.isArray(dados.ficha?.versoes) || dados.ficha.versoes.length < 2) continue
+    const listas = Object.values(dados.atores || {}).flatMap((v) => (Array.isArray(v?.lista) ? v.lista : []))
+    const sem = listas.filter((d) => !Array.isArray(d?.versoes) || !d.versoes.length).length
+    if (!sem) continue
+    const chave = String(dados.chave || doc.id)
+    // a página: o título salvo na fonte ou o do link (".../wiki/Título")
+    const url = String(dados.fonte?.url || '')
+    const pagina = dados.fonte?.titulo || (url.includes('/wiki/') ? decodeURIComponent(url.split('/wiki/')[1].split(/[?#]/)[0]).replace(/_/g, ' ') : '')
+    if (!pagina) { semPagina++; continue }
+    obras.push({ c: chave, t: titulos.get(chave) || chave, p: String(pagina).slice(0, 200), s: sem, n: listas.length })
+  }
+  return { obras: obras.sort((a, b) => b.s - a.s), semPagina }
+}
+
+async function gravarPendentes(db, lista, agora = Date.now()) {
+  await db.collection('indices').doc('versoesPendentes').set({ ...lista, total: lista.obras.length, atualizadoEm: agora })
+}
+
 // cópia dos documentos com as correções (para o resto da rotina usar os dados certos)
 function comCorrecoes(docsDubladores, correcoes) {
   const porDublador = new Map()
@@ -123,4 +184,4 @@ async function gravarCorrecoes(db, correcoes) {
   return { dubladores: porDublador.size, falhas }
 }
 
-module.exports = { estudiosEsperados, estudiosDaEntrada, correcoesDeEstudios, comCorrecoes, gravarCorrecoes }
+module.exports = { estudiosEsperados, estudiosDaEntrada, correcoesDeEstudios, resumoDasVersoes, listaDePendentes, gravarPendentes, comCorrecoes, gravarCorrecoes }

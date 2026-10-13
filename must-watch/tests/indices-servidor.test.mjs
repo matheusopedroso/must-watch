@@ -78,4 +78,5 @@ test('vínculo na obra sem entrada no índice é contado como faltando', () => {
   const r = servidor.encontrarOrfaos(dubladores, dublagens)
   assert.equal(r.orfaos.length, 0)
   assert.equal(r.faltando, 1)
+  assert.deepEqual(r.exemplosFaltando, ['B → filme:1 (ator 10)']) // e diz qual
 })

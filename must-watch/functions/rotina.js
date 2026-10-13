@@ -17,7 +17,7 @@ const { gravarIndiceBusca, calcularCobertura, encontrarOrfaos, semOrfaos, limpar
 const { montarDestaquesDublagem, gravarDestaquesDublagem } = require('./destaques')
 const { montarVozesDasObras, gravarVozesDasObras, resumoDasVozes } = require('./vozes')
 const { montarCreditosFicha, gravarCreditosFicha, resumoDosCreditos } = require('./creditosFicha')
-const { correcoesDeEstudios, comCorrecoes, gravarCorrecoes } = require('./estudiosVersoes')
+const { correcoesDeEstudios, resumoDasVersoes, listaDePendentes, gravarPendentes, comCorrecoes, gravarCorrecoes } = require('./estudiosVersoes')
 
 // trava de segurança: muitas sobras de uma vez indica erro de comparação, não sujeira de verdade
 const limiteDeLimpeza = (totalIndice) => Math.max(500, Math.round(totalIndice * 0.01))
@@ -29,13 +29,14 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   ])
 
   // 1. vínculos soltos
-  const { orfaos, revisar, faltando, totalIndice } = encontrarOrfaos(dubladores.docs, dublagens.docs)
+  const { orfaos, revisar, faltando, exemplosFaltando, totalIndice } = encontrarOrfaos(dubladores.docs, dublagens.docs)
   const limite = limiteDeLimpeza(totalIndice)
   const podeLimpar = orfaos.length > 0 && orfaos.length <= limite
   const limpeza = {
     orfaos: orfaos.length, revisar: revisar.length, faltando, limite, removidos: 0, pulada: orfaos.length > limite,
     exemplos: orfaos.slice(0, 5).map((o) => `${o.dublador || o.dubladorId} → ${o.titulo || o.chave}`),
     exemplosRevisar: revisar.slice(0, 5).map((o) => `${o.dublador || o.dubladorId} → ${o.titulo || o.chave}`),
+    exemplosFaltando,
   }
   let docsDubladores = dubladores.docs
   if (gravar && podeLimpar) {
@@ -47,11 +48,16 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
 
   // 1b. estúdio de cada versão (só grava as entradas que mudaram)
   const correcoes = correcoesDeEstudios(docsDubladores, dublagens.docs)
-  const versoes = { corrigidas: correcoes.length, exemplos: correcoes.slice(0, 5).map((c) => `${c.dubladorId} → ${c.chaveIndice}: ${(c.estudios || [c.estudio]).join(', ')}`), falhas: 0 }
+  const versoes = { ...resumoDasVersoes(dublagens.docs), corrigidas: correcoes.length, exemplosCorrigidas: correcoes.slice(0, 5).map((c) => `${c.dubladorId} → ${c.chaveIndice}: ${(c.estudios || [c.estudio]).join(', ')}`), falhas: 0 }
   if (correcoes.length) {
     if (gravar) versoes.falhas = (await gravarCorrecoes(db, correcoes)).falhas
     docsDubladores = comCorrecoes(docsDubladores, correcoes) // o resumo dos estúdios já sai certo
   }
+  // a fila do "Completar versões pela wiki" (Admin → Dublagens): obras com voz sem versão marcada
+  const pendentes = listaDePendentes(dublagens.docs, docsDubladores)
+  versoes.fila = pendentes.obras.length
+  versoes.semPagina = pendentes.semPagina
+  if (gravar) await gravarPendentes(db, pendentes, agora)
 
   // 2. estúdios
   const estudios = await reconstruirEstudios(db, { gravar, agora, dubladores: { size: dubladores.size, docs: docsDubladores } })

@@ -4,11 +4,13 @@
  * Percorre uma categoria da Dublagem Wiki, página por página, e importa o que for seguro. O
  * progresso fica salvo neste navegador e no banco: dá para pausar, fechar a aba e continuar
  * depois de onde parou. A lógica toda está em composables/useImportacaoLote.js (motor em
- * composables/motorImportacaoLote.js, regras em utils/importacaoLote.js).
+ * composables/motorImportacaoLote.js, regras em utils/importacaoLote.js). Embaixo, o "Completar
+ * versões pela wiki" das obras já importadas (components/admin/CompletarVersoes.vue).
  */
 import { ref } from 'vue'
 import NumerosDoLote from '@/components/admin/NumerosDoLote.vue'
 import RegistroDoLote from '@/components/admin/RegistroDoLote.vue'
+import CompletarVersoes from '@/components/admin/CompletarVersoes.vue'
 import { useImportacaoLote } from '@/composables/useImportacaoLote'
 import { CATEGORIAS, LIMITE_VISTAS } from '@/utils/importacaoLote'
 
@@ -84,6 +86,9 @@ function usarTitulo() {
 
     <NumerosDoLote :totais="estado.totais" />
     <RegistroDoLote :registro="registro" />
+
+    <!-- as obras já importadas: em qual dublagem cada voz está (components/admin/CompletarVersoes.vue) -->
+    <CompletarVersoes />
   </div>
 </template>
 

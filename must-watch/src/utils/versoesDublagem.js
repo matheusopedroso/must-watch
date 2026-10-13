@@ -140,3 +140,23 @@ export function elencoDaVersao(grupos = [], versoes = [], idVersao) {
     .map((g) => ({ ...g, dubladores: g.dubladores.filter((d) => versoesDoDublador(d, versoes).includes(idVersao)) }))
     .filter((g) => g.dubladores.length)
 }
+
+/*
+ * As versões da wiki nas versões já gravadas da obra (o admin pode ter editado a ficha: a ordem
+ * e os números podem não bater). Mesmo estúdio → ela (dois do mesmo estúdio: o ano decide);
+ * sem estúdio, a mesma posição quando as duas listas têm o mesmo tamanho.
+ *   → Map(id da wiki → id gravado); a que não tem par fica de fora
+ */
+export function mapearVersoes(daWiki = [], gravadas = []) {
+  const mapa = new Map()
+  daWiki.forEach((v, i) => {
+    const doEstudio = gravadas.filter((g) => chaveEstudio(g.estudio) && chaveEstudio(g.estudio) === chaveEstudio(v.estudio))
+    let par = doEstudio.length === 1 ? doEstudio[0] : null
+    if (doEstudio.length > 1) par = doEstudio.filter((g) => v.ano && String(g.ano || '').includes(String(v.ano)))[0] || null
+    // estúdio faltando de um dos lados: a mesma posição (com estúdios diferentes, não é ela)
+    const semEstudio = !chaveEstudio(v.estudio) || !chaveEstudio(gravadas[i]?.estudio)
+    if (!par && !doEstudio.length && semEstudio && daWiki.length === gravadas.length) par = gravadas[i]
+    if (par) mapa.set(v.id, par.id)
+  })
+  return mapa
+}

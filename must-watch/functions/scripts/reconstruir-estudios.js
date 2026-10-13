@@ -58,8 +58,12 @@ async function main() {
   console.log(`Para revisar (dublador está no título, mas com outro ator; não apaga): ${limpeza.revisar}`)
   for (const e of limpeza.exemplosRevisar) console.log(`  ex.: ${e}`)
   console.log(`Estúdio de cada versão: ${versoes.corrigidas} entradas ${gravar ? 'corrigidas' : 'a corrigir'}${versoes.falhas ? ` (${versoes.falhas} falhas)` : ''}`)
+  for (const e of versoes.exemplosCorrigidas) console.log(`  ex.: ${e}`)
+  console.log(`Obras com 2+ dublagens na ficha: ${versoes.obras} (${versoes.dubladores} dubladores, ${versoes.semVersao} ainda sem versão marcada)`)
   for (const e of versoes.exemplos) console.log(`  ex.: ${e}`)
+  console.log(`  fila do "Completar versões pela wiki" (Admin → Dublagens): ${versoes.fila} obras${versoes.semPagina ? ` (+${versoes.semPagina} sem página da wiki ligada)` : ''}${gravar ? ' (gravada)' : ''}`)
   console.log(`Faltando no índice (está no título, mas não na página do dublador): ${limpeza.faltando}`)
+  for (const e of limpeza.exemplosFaltando || []) console.log(`  ex.: ${e} — salvar o título de novo no app corrige`)
   if (limpeza.pulada) console.warn('ATENÇÃO: acima do limite de segurança, a limpeza NÃO foi feita. Me mande estes números antes de seguir.')
 
   const partes = r.estudios.reduce((n, e) => n + e.partes, 0)

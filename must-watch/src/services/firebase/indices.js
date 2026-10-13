@@ -45,6 +45,9 @@ async function gravarVozesDasObras(contexto, docsDubladores) {
   return { obras: r.obras, dubladores: r.dubladores, bytes: r.bytes, partes: r.principal.partes }
 }
 
+/* Admin → Dublagens: a fila do "Completar versões pela wiki" (rotina de domingo; functions/estudiosVersoes.js) */
+export const carregarVersoesPendentesFirebase = () => lerIndice('versoesPendentes')
+
 // um documento de indices/ gravado pelo servidor (1 leitura; null se ainda não existe)
 async function lerIndice(id) {
   if (!firebaseConfigurado) return null

@@ -76,3 +76,8 @@ test('correcoesDeEstudios: acerta só quem precisa, e só em obra com mais de um
   // obra com uma versão: não mexe
   assert.deepEqual(servidor.correcoesDeEstudios(dubladores, [obra([JACK[0]], [marcelo])]), [])
 })
+
+test('resumoDasVersoes: obras com 2+ dublagens e quem ainda não tem versão marcada', () => {
+  const r = servidor.resumoDasVersoes([obra(JACK, [nelson, marcelo, { id: 9, nome: 'Antigo' }]), obra([JACK[0]], [{ id: 8, nome: 'Só uma' }])])
+  assert.deepEqual(r, { obras: 1, dubladores: 3, semVersao: 1, exemplos: ['filme:9479: 1 de 3 sem versão'] })
+})
