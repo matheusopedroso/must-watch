@@ -322,7 +322,7 @@ const nomeDoArquivoDoCartao = computed(() => nomeDeArquivo(serie.value?.name || 
             </div>
           </div>
 
-          <Abas v-model="abaElenco" :abas="ABAS_ELENCO" rotulo="Categorias do elenco" />
+          <Abas v-model="abaElenco" :abas="ABAS_ELENCO" rotulo="Categorias do elenco" esquerda />
 
           <div v-if="elencoVisivel.length" class="lista-pessoas">
             <CartaoPessoa

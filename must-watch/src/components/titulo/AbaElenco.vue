@@ -132,6 +132,7 @@ watchDebounced(elencoAtual, (lista) => {
         v-model="abaElenco"
         :abas="ABAS_ELENCO"
         rotulo="Categorias do elenco"
+        esquerda
       />
 
       <div class="elenco">
