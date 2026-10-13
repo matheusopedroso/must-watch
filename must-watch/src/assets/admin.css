@@ -4,8 +4,8 @@
  * Estilo que só uma tela usa continua no <style scoped> dela.
  */
 
-/* Conteúdo e cartões */
-.admin .lote { width: min(900px, calc(100% - 32px)); margin: 0 auto 40px; display: grid; gap: 16px; }
+/* Conteúdo e cartões (minmax(0, 1fr): um cartão largo não estica a coluna além da tela) */
+.admin .lote { width: min(900px, calc(100% - 32px)); margin: 0 auto 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .admin .cartao { padding: 16px; border-radius: 16px; background: rgba(244, 237, 224, 0.035); border: 1px solid rgba(244, 237, 224, 0.08); }
 .admin .cartao h2 { margin: 0 0 8px; font-family: var(--display); font-size: 1.3rem; }
 .admin .texto { margin: 0 0 16px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }

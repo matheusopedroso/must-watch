@@ -229,7 +229,8 @@ watchDebounced(elencoAtual, (lista) => {
 .elenco { display: grid; gap: 8px; }
 .elenco-mais-wrap { display: flex; justify-content: center; margin-top: 16px; }
 @media (max-width: 760px) {
-  .elenco { grid-template-columns: 1fr; }
+  /* minmax(0, 1fr): o cartão encolhe com a tela (com 1fr ele ficava na largura do nome e estourava em 320 px) */
+  .elenco { grid-template-columns: minmax(0, 1fr); }
 }
 .fab-dublagem {
   position: fixed; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 60;

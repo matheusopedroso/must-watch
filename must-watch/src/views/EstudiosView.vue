@@ -108,7 +108,7 @@ const abrir = (e) => router.push({ name: 'estudio', params: { id: e.id } })
 
 <style scoped>
 .estudios { width: min(1040px, calc(100% - 32px)); margin: 0 auto 48px; }
-.topo { display: grid; gap: 8px; }
+.topo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } /* não cresce até a largura da busca */
 .topo :deep(.busca-lista) { margin: 0; }
 .filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 .contagem { margin: 16px 4px 8px; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }

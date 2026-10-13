@@ -155,8 +155,10 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
   width: min(1040px, calc(100% - 32px));
   margin: 0 auto 48px;
 }
+/* minmax(0, 1fr): a coluna não cresce até a largura natural da busca (estourava em 320 px) */
 .topo {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 .topo :deep(.busca-lista) {
