@@ -158,10 +158,10 @@ onActivated(focarSeVazio)
     </RouterLink>
     </nav>
     <p class="secao">Em alta esta semana</p>
-    <GradeMidias formato-fixo="poster" :midias="emAltaVisiveis" :esqueletos="carregandoEmAlta ? 4 : 0" />
+    <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="emAltaVisiveis" :esqueletos="carregandoEmAlta ? 4 : 0" />
   </template>
 
-  <GradeMidias v-else-if="estado === 'buscando'" :esqueletos="4" />
+  <GradeMidias v-else-if="estado === 'buscando'" densidade-fixa="padrao" :esqueletos="4" />
 
   <EstadoVazio v-else-if="estado === 'erro'" titulo="Não deu para buscar" texto="Verifique sua conexão e tente de novo." />
 
@@ -173,12 +173,12 @@ onActivated(focarSeVazio)
   <template v-else>
     <section v-if="mostrar('filme') && filmesVisiveis.length" class="resultado-grupo">
       <p class="secao">Filmes</p>
-      <GradeMidias formato-fixo="poster" :midias="filmesVisiveis" />
+      <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="filmesVisiveis" />
     </section>
 
     <section v-if="mostrar('serie') && seriesVisiveis.length" class="resultado-grupo">
       <p class="secao">Séries</p>
-      <GradeMidias formato-fixo="poster" :midias="seriesVisiveis" />
+      <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="seriesVisiveis" />
     </section>
 
     <!-- dubladores brasileiros: abre a página com todos os trabalhos de dublagem -->
@@ -216,8 +216,8 @@ onActivated(focarSeVazio)
 
     <section v-if="mostrar('termo') && termoSelecionado" class="resultado-especial">
       <p class="secao">Títulos de {{ termoSelecionado.nome }}</p>
-      <GradeMidias v-if="!carregandoTermo && obrasTermoVisiveis.length" formato-fixo="poster" :midias="obrasTermoVisiveis" />
-      <GradeMidias v-else-if="carregandoTermo" :esqueletos="4" />
+      <GradeMidias v-if="!carregandoTermo && obrasTermoVisiveis.length" formato-fixo="poster" densidade-fixa="padrao" :midias="obrasTermoVisiveis" />
+      <GradeMidias v-else-if="carregandoTermo" densidade-fixa="padrao" :esqueletos="4" />
       <p v-else class="aviso-filtro">Nenhum título desse tipo para este termo.</p>
     </section>
 

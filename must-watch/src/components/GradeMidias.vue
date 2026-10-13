@@ -15,6 +15,11 @@ const props = defineProps({
    * A Busca usa 'poster': lá o cartão é sempre o padrão. Sem a prop, segue Aparência.
    */
   formatoFixo: { type: String, default: null },
+  /*
+   * Fixa quantos por linha (id em DENSIDADES: 'grande' | 'padrao' | 'compacto'), ignorando
+   * Aparência. A Busca usa 'padrao': 4 no computador, 3 no tablet, 2 no celular.
+   */
+  densidadeFixa: { type: String, default: null },
 })
 
 // o que está em "Não me mostre" nem chega a virar cartão
@@ -28,7 +33,7 @@ const config = useConfigStore()
  * embaixo dos deitados (utils/faixa.js).
  */
 const formato = computed(() => props.formatoFixo || formatoDosCartoes(visiveis.value, config.aparencia))
-const densidade = computed(() => densidadeAplicada(config.aparencia))
+const densidade = computed(() => densidadeAplicada(props.densidadeFixa ? { densidade: props.densidadeFixa } : config.aparencia))
 const colunas = computed(() => ({
   '--colunas': densidade.value.colunas,
   '--colunas-tablet': densidade.value.colunasTablet,
