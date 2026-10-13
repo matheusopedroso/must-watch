@@ -78,15 +78,17 @@ const abrirDublador = (v) => router.push({ name: 'ator', params: { id: v.id } })
 </template>
 
 <style scoped>
-.vozes { display: grid; gap: 16px; }
+.vozes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .sobre { margin: 0; color: var(--gold); font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .vazio { margin: 0; color: var(--muted); font-size: 14px; }
 .voz-principal {
+  grid-template-columns: minmax(0, 1fr); /* a fileira de pôsteres rola por dentro, não alarga o cartão */
   border: 1px solid rgba(var(--gold-rgb), 0.3);
   background: radial-gradient(120% 140% at 0% 0%, rgba(var(--gold-rgb), 0.16), rgba(31, 24, 16, 0.6) 60%);
 }
 .quem { padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
-.nome { font-family: var(--display); font-size: clamp(24px, 4vw, 32px); line-height: 1.1; }
+.quem > span { min-width: 0; }
+.nome { overflow-wrap: anywhere; font-family: var(--display); font-size: clamp(24px, 4vw, 32px); line-height: 1.1; }
 .quem:hover .nome { color: var(--gold); }
 .conta { color: var(--muted); font-size: 14px; }
 .conta b { color: var(--cream); }

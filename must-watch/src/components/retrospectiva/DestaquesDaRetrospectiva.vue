@@ -41,9 +41,9 @@ const estrelas = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.roun
 </template>
 
 <style scoped>
-.destaques { grid-template-columns: 1fr; }
-@media (min-width: 720px) { .destaques { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1000px) { .destaques { grid-template-columns: 2fr repeat(3, 1fr); } }
+.destaques { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .destaques { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .destaques { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); } }
 .favorito,
 .destaque-cartao {
   border: 1px solid rgba(244, 237, 224, 0.08);
@@ -56,7 +56,8 @@ const estrelas = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.roun
 .favorito:hover { border-color: rgba(var(--gold-rgb), 0.4); }
 .favorito img { flex: 0 0 64px; width: 64px; aspect-ratio: 2 / 3; object-fit: cover; }
 .sobre { color: var(--muted); font-size: 12px; }
-.valor { font-family: var(--display); font-size: 20px; line-height: 1.2; text-transform: capitalize; }
+.valor { font-family: var(--display); font-size: 20px; line-height: 1.2; text-transform: capitalize; overflow-wrap: anywhere; }
+.favorito > span { min-width: 0; }
 .favorito .valor { text-transform: none; }
 .estrelas { color: var(--gold); letter-spacing: 0.1em; }
 .detalhe { color: var(--muted); font-size: 12px; }

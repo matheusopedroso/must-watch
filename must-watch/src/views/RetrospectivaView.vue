@@ -119,7 +119,10 @@ const frase = computed(() => {
 </template>
 
 <style scoped>
+/* minmax(0, 1fr): sem isso a coluna da grade cresce até o conteúdo mais largo (a fileira de
+   pôsteres da voz, as faixas) e a tela inteira ganha rolagem de lado no celular */
 .retro {
+  grid-template-columns: minmax(0, 1fr);
   width: min(1072px, calc(100% - 32px));
   margin: 0 auto;
   padding-bottom: 32px;

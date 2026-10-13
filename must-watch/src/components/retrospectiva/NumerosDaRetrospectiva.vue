@@ -30,9 +30,10 @@ const legenda = computed(() => contar(props.resumo.titulos, 'título assistido',
 </template>
 
 <style scoped>
-.numeros { grid-template-columns: repeat(2, 1fr); }
-@media (min-width: 720px) { .numeros { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 1000px) { .numeros { grid-template-columns: repeat(6, 1fr); } }
+/* minmax(0, 1fr): um número comprido não alarga a coluna (o texto corta com "…") */
+.numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 720px) { .numeros { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .numeros { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .numero {
   display: grid;
   gap: 4px;
