@@ -78,8 +78,16 @@ const alerta = computed(() => linhas.value.some((l) => nivel(l.bytes) !== 'ok'))
       <p v-if="saude.limpeza" class="texto">
         Limpeza semanal: {{ saude.limpeza.removidos }} {{ saude.limpeza.removidos === 1 ? 'vínculo solto removido' : 'vínculos soltos removidos' }}
         (estavam na página da pessoa/estúdio, mas não na do título).
-        <template v-if="saude.limpeza.revisar">{{ saude.limpeza.revisar }} com ator trocado (não apagados; salvar o título de novo corrige).</template>
-        <template v-if="saude.limpeza.faltando">{{ saude.limpeza.faltando }} vínculos de títulos ainda sem entrada no índice.</template>
+        <!-- reparo (functions/repararIndice.js): cria as entradas que faltavam e tira as do ator trocado -->
+        <template v-if="saude.limpeza.reparo">
+          Reparo: {{ saude.limpeza.reparo.criadas }} {{ saude.limpeza.reparo.criadas === 1 ? 'entrada criada' : 'entradas criadas' }} e
+          {{ saude.limpeza.reparo.apagadas }} com ator trocado {{ saude.limpeza.reparo.apagadas === 1 ? 'acertada' : 'acertadas' }}.
+          <template v-if="saude.limpeza.reparo.semDados">{{ saude.limpeza.reparo.semDados }} sem dados para refazer (salvar o título de novo corrige).</template>
+        </template>
+        <template v-else>
+          <template v-if="saude.limpeza.revisar">{{ saude.limpeza.revisar }} com ator trocado (não apagados; salvar o título de novo corrige).</template>
+          <template v-if="saude.limpeza.faltando">{{ saude.limpeza.faltando }} vínculos de títulos ainda sem entrada no índice.</template>
+        </template>
         <strong v-if="saude.limpeza.pulada" class="atencao">
           Pulada: {{ saude.limpeza.orfaos }} vínculos soltos passam do limite de segurança ({{ saude.limpeza.limite }}). Vale conferir.
         </strong>

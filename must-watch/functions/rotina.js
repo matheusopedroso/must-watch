@@ -17,6 +17,7 @@ const { gravarIndiceBusca, calcularCobertura, encontrarOrfaos, semOrfaos, limpar
 const { montarDestaquesDublagem, gravarDestaquesDublagem } = require('./destaques')
 const { montarVozesDasObras, gravarVozesDasObras, resumoDasVozes } = require('./vozes')
 const { montarCreditosFicha, gravarCreditosFicha, resumoDosCreditos } = require('./creditosFicha')
+const { prepararReparo, gravarReparo, comReparo } = require('./repararIndice')
 const { correcoesDeEstudios, resumoDasVersoes, listaDePendentes, gravarPendentes, comCorrecoes, gravarCorrecoes } = require('./estudiosVersoes')
 
 // trava de segurança: muitas sobras de uma vez indica erro de comparação, não sujeira de verdade
@@ -29,7 +30,7 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   ])
 
   // 1. vínculos soltos
-  const { orfaos, revisar, faltando, exemplosFaltando, totalIndice } = encontrarOrfaos(dubladores.docs, dublagens.docs)
+  const { orfaos, revisar, faltando, exemplosFaltando, ausentes, totalIndice } = encontrarOrfaos(dubladores.docs, dublagens.docs)
   const limite = limiteDeLimpeza(totalIndice)
   const podeLimpar = orfaos.length > 0 && orfaos.length <= limite
   const limpeza = {
@@ -44,6 +45,20 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
     limpeza.removidos = orfaos.length
     limpeza.falhas = r.falhas
     docsDubladores = semOrfaos(dubladores.docs, orfaos) // a reconstrução já usa os dados limpos
+  }
+
+  /*
+   * 1a. reparo: cria as entradas que faltam e tira as que apontam para o ator errado ("para
+   * revisar"), nessa ordem — a obra nunca some da página do dublador (repararIndice.js)
+   */
+  const reparo = await prepararReparo(db, docsDubladores, { revisar, ausentes }, agora)
+  const reparoSeguro = reparo.apagadas <= limite // a mesma trava da limpeza
+  reparo.falhas = 0
+  if (gravar && reparoSeguro && (reparo.criadas || reparo.apagadas)) reparo.falhas = (await gravarReparo(db, reparo)).falhas
+  if (reparoSeguro) docsDubladores = comReparo(docsDubladores, reparo.prontas, reparo.apagaveis)
+  limpeza.reparo = {
+    criadas: reparo.criadas, apagadas: reparo.apagadas, semDados: reparo.semDados, falhas: reparo.falhas, pulado: !reparoSeguro,
+    exemplos: reparo.prontas.slice(0, 5).map((p) => `${p.nome || p.dubladorId} → ${p.entrada.titulo || p.chaveIndice} (${p.entrada.atorNome || p.entrada.atorId})`),
   }
 
   // 1b. estúdio de cada versão (só grava as entradas que mudaram)
@@ -85,7 +100,7 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const creditosFicha = gravar
     ? await gravarCreditosFicha(db, dublagens.docs, docsDubladores, agora)
     : resumoDosCreditos(montarCreditosFicha(dublagens.docs, docsDubladores, agora))
-  return { estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, orfaos, revisar, leituras: dubladores.size + dublagens.size }
+  return { estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, orfaos, revisar, leituras: dubladores.size + dublagens.size + reparo.leituras }
 }
 
 module.exports = { executarRotina, limiteDeLimpeza }

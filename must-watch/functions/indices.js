@@ -124,13 +124,13 @@ async function gravarIndiceBusca(db, docsDubladores, agora = Date.now()) {
  * mas não na do título. Compara pelo trio obra + ator + dublador.
  * Devolve { orfaos: [{ dubladorId, chaveIndice, chave, titulo, dublador }], revisar: [...], faltando, totalIndice }
  *   orfaos:   o dublador não está mais na obra → pode apagar
- *   revisar:  o dublador está na obra com outro ator → não apaga (só conta)
- *   faltando: o contrário (vínculo na obra sem entrada no índice); só contado, não corrigido —
- *   exemplosFaltando diz quais (salvar o título de novo no app corrige).
+ *   revisar:  o dublador está na obra com outro ator → não apaga aqui (repararIndice.js cuida)
+ *   faltando: o contrário (vínculo na obra sem entrada no índice); exemplosFaltando diz quais e
+ *   ausentes traz cada um ({ chave, atorId, dubladorId, d }) para o reparo (repararIndice.js).
  */
 function encontrarOrfaos(docsDubladores = [], docsDublagens = []) {
   const presentes = new Set()
-  const quemE = new Map() // trio -> "Nome → obra (ator)", para dizer quais estão faltando
+  const naObra = new Map() // trio -> { chave, atorId, dubladorId, d }: para dizer (e reparar) os que faltam
   const obraDublador = new Set() // o dublador está na obra (com qualquer ator)
   for (const d of docsDublagens) {
     const dados = (typeof d.data === 'function' ? d.data() : d.dados) || {}
@@ -142,7 +142,7 @@ function encontrarOrfaos(docsDubladores = [], docsDublagens = []) {
         const id = chaveDoDublador(x)
         if (id) {
           presentes.add(`${chave}|${atorId}|${id}`)
-          quemE.set(`${chave}|${atorId}|${id}`, `${x.nome || id} → ${chave} (ator ${atorId})`)
+          naObra.set(`${chave}|${atorId}|${id}`, { chave, atorId: String(atorId), dubladorId: id, d: x })
           obraDublador.add(`${chave}|${id}`)
         }
       }
@@ -174,8 +174,9 @@ function encontrarOrfaos(docsDubladores = [], docsDublagens = []) {
       else orfaos.push(item)
     }
   }
-  const ausentes = [...presentes].filter((trio) => !noIndice.has(trio))
-  return { orfaos, revisar, faltando: ausentes.length, exemplosFaltando: ausentes.slice(0, 5).map((t) => quemE.get(t)), totalIndice }
+  const ausentes = [...presentes].filter((trio) => !noIndice.has(trio)).map((t) => naObra.get(t))
+  const exemplosFaltando = ausentes.slice(0, 5).map((a) => `${a.d?.nome || a.dubladorId} → ${a.chave} (ator ${a.atorId})`)
+  return { orfaos, revisar, faltando: ausentes.length, exemplosFaltando, ausentes, totalIndice }
 }
 
 // cópia dos documentos sem as entradas soltas (para a reconstrução usar os dados já limpos)

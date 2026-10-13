@@ -381,7 +381,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   }, async () => {
     const { executarRotina } = require('./rotina') // aqui dentro: rotina.js também usa este arquivo
     const { estudios: r, limpeza, versoes, cobertura, busca, saude, vozes, creditosFicha, leituras } = await executarRotina(db, { gravar: true })
-    logger.info(`rotina semanal (${leituras} leituras): ${r.estudios.length} estúdios, ${r.apagados} sobras de resumo apagadas, ${r.falhas} falhas; índice da Busca com ${busca.busca} dubladores; cobertura: ${cobertura.obras} obras; vínculos soltos removidos: ${limpeza.removidos}; estúdio por versão: ${versoes.corrigidas} entradas acertadas; vozes das obras: ${vozes.obras} obras em ${vozes.partes} parte(s); direção e tradução: ${creditosFicha.pessoas} pessoas`)
+    logger.info(`rotina semanal (${leituras} leituras): ${r.estudios.length} estúdios, ${r.apagados} sobras de resumo apagadas, ${r.falhas} falhas; índice da Busca com ${busca.busca} dubladores; cobertura: ${cobertura.obras} obras; vínculos soltos removidos: ${limpeza.removidos}; reparo: ${limpeza.reparo.criadas} criadas, ${limpeza.reparo.apagadas} com ator trocado acertadas; estúdio por versão: ${versoes.corrigidas} entradas acertadas; vozes das obras: ${vozes.obras} obras em ${vozes.partes} parte(s); direção e tradução: ${creditosFicha.pessoas} pessoas`)
     if (limpeza.pulada) logger.warn(`limpeza pulada: ${limpeza.orfaos} vínculos soltos passam do limite de ${limpeza.limite} (conferir antes de apagar)`)
     const perto = [
       ...r.estudios.filter((e) => e.maiorParte > 0.7 * LIMITE_DOC).map((e) => `estúdio ${e.slug}`),

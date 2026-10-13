@@ -2,6 +2,7 @@
   Faz à mão a rotina que a função reconstruirEstudiosSemanal roda todo domingo (functions/rotina.js),
   com UMA leitura de dubladores/ e uma de dublagens/:
     1. limpa vínculos soltos no índice reverso (dubladores/{id}.obras sem par em dublagens/)
+      , refaz as entradas que faltam ou apontam para o ator errado
        e acerta o estúdio de cada versão (quem dubla em duas dublagens fica nos dois estúdios)
     2. refaz o resumo de todos os estúdios (estudiosObras/{slug} + partes)
     3. gera o índice da Busca (indices/dubladoresBusca) e a cobertura (indices/cobertura)
@@ -55,7 +56,7 @@ async function main() {
   console.log(`Direção e tradução (página da pessoa): ${creditosFicha.pessoas} pessoas, ${Math.round(creditosFicha.bytes / 1024)} KB em ${creditosFicha.partes} parte(s)${gravar ? ' (gravado)' : ''}`)
   console.log(`Vínculos soltos (dublador não está mais no título): ${limpeza.orfaos} (limite de segurança: ${limpeza.limite})`)
   for (const e of limpeza.exemplos) console.log(`  ex.: ${e}`)
-  console.log(`Para revisar (dublador está no título, mas com outro ator; não apaga): ${limpeza.revisar}`)
+  console.log(`Para revisar (dublador está no título, mas com outro ator; o reparo abaixo acerta): ${limpeza.revisar}`)
   for (const e of limpeza.exemplosRevisar) console.log(`  ex.: ${e}`)
   console.log(`Estúdio de cada versão: ${versoes.corrigidas} entradas ${gravar ? 'corrigidas' : 'a corrigir'}${versoes.falhas ? ` (${versoes.falhas} falhas)` : ''}`)
   for (const e of versoes.exemplosCorrigidas) console.log(`  ex.: ${e}`)
@@ -63,7 +64,11 @@ async function main() {
   for (const e of versoes.exemplos) console.log(`  ex.: ${e}`)
   console.log(`  fila do "Completar versões pela wiki" (Admin → Dublagens): ${versoes.fila} obras${versoes.semPagina ? ` (+${versoes.semPagina} sem página da wiki ligada)` : ''}${gravar ? ' (gravada)' : ''}`)
   console.log(`Faltando no índice (está no título, mas não na página do dublador): ${limpeza.faltando}`)
-  for (const e of limpeza.exemplosFaltando || []) console.log(`  ex.: ${e} — salvar o título de novo no app corrige`)
+  for (const e of limpeza.exemplosFaltando || []) console.log(`  ex.: ${e}`)
+  const rp = limpeza.reparo
+  console.log(`Reparo do índice: ${rp.criadas} entradas ${gravar ? 'criadas' : 'a criar'}, ${rp.apagadas} com ator trocado ${gravar ? 'apagadas' : 'a apagar'}${rp.semDados ? ` (${rp.semDados} sem dados: salvar o título de novo no app corrige)` : ''}${rp.falhas ? ` — ${rp.falhas} falhas` : ''}`)
+  for (const e of rp.exemplos) console.log(`  ex.: ${e}`)
+  if (rp.pulado) console.warn('ATENÇÃO: o reparo passa do limite de segurança e NÃO foi feito. Me mande estes números.')
   if (limpeza.pulada) console.warn('ATENÇÃO: acima do limite de segurança, a limpeza NÃO foi feita. Me mande estes números antes de seguir.')
 
   const partes = r.estudios.reduce((n, e) => n + e.partes, 0)
