@@ -12,7 +12,10 @@ import { readFileSync } from 'node:fs'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
 import { limparMarcacao } from '@/services/dublagemWiki/marcacao'
-import { limparNomeEstudio } from '@/services/firebase/estudios'
+import { createRequire } from 'node:module'
+import { limparNomeEstudio, slugEstudio } from '@/services/firebase/estudios'
+
+const require = createRequire(import.meta.url)
 
 const pagina = (nome) => readFileSync(new URL(`./fixtures/wiki/${nome}.txt`, import.meta.url), 'utf8')
 
@@ -68,15 +71,25 @@ test('limparNomeEstudio: corrige o que já foi salvo sujo no banco', () => {
     ['AK Produções 1ª-4ª', 'AK Produções'],
     ['Vox Mundi 4ª em diante', 'Vox Mundi'],
     ['Rio Art 7ª', 'Rio Art'],
+    ['Dubbing Company (1ª-4ª)', 'Dubbing Company'],
+    ['Herbert Richers (4ª Temporada)', 'Herbert Richers'],
+    ['Studio 8', 'Studio 8'],
+    ['Dubbing Company (1-4)', 'Dubbing Company'],
+    ['Dubbing Company 1-4', 'Dubbing Company'],
+    ['Dubbing Company (T1 a 4)', 'Dubbing Company'],
     ['?-SP', null],
     ['RJ', null],
     ['São Paulo', null],
     ['a', null],
     ['', null],
   ]
+  const servidor = require('../functions/vinculos.js')
   for (const [entrada, esperado] of casos) {
     assert.equal(limparNomeEstudio(entrada), esperado, `limparNomeEstudio(${JSON.stringify(entrada)})`)
+    assert.equal(servidor.limparNomeEstudio(entrada), esperado, `servidor: ${JSON.stringify(entrada)}`)
   }
+  // o link do nome sujo leva à página do estúdio de verdade
+  assert.equal(slugEstudio('Tecniart 4ª Temporada'), 'tecniart')
 })
 
 // "Nome [observação]" de cada dublador de um personagem

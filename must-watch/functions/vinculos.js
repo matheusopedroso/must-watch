@@ -28,6 +28,8 @@ function limparNomeEstudio(nome) {
     .replace(/\s*[-–—]\s*(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\s*$/, '')
     .replace(/\s+/g, ' ').trim()
     // trecho de temporada colado no nome ("Tecniart 4ª Temporada" → Tecniart): vira o estúdio de verdade
+    .replace(/\s*\((?=[^)]*(?:\d+\s*[ªº°]|temporad|em diante))[^)]*\)\s*$/i, '')
+    .replace(/\s*\(\s*T?\d+(?:\s*(?:[-–]|a|e)\s*\d+)*\s*\)\s*$|\s+T?\d+\s*[-–]\s*\d+\s*$/i, '') // "(1-4)", "(T1 a 4)", "1-4"
     .replace(/\s+\d+\s*[ªº°](?:\s*[-–]\s*\d+\s*[ªº°]?)?(?:\s.*)?$|\s+temporadas?\b.*$|\s+em diante\b.*$/i, '')
     .slice(0, 120)
   if (!limpo || limpo.startsWith('?') || limpo.normalize('NFD').replace(/[^a-z0-9]/gi, '').length < 2) return null
@@ -266,6 +268,7 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dub
   }
   const estudios = [...planos].map(([slug, p]) => ({
     slug,
+    nome: p.principal.nome || slug,
     bytes: p.bytes,
     partes: p.principal.partes,
     vinculos: p.partes.reduce((n, x) => n + Object.keys(x.pares).length, 0),

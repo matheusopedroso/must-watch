@@ -4,6 +4,7 @@
  *   d.estudios → [{ nome, temporadas: [n] }], só quando há mais de um estúdio
  */
 import { limparTemporadas, rotuloTemporadas } from '@/utils/temporadas'
+import { limparNomeEstudio } from '@/utils/nomeEstudio'
 
 const nomeLimpo = (v) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 120)
 
@@ -65,7 +66,8 @@ export function estudiosDasVersoes(d, versoes = []) {
 export function nomesDosEstudios(d, versoes = []) {
   const proprios = d?.estudios?.length ? d.estudios.map((e) => (typeof e === 'string' ? e : e?.nome)) : [d?.estudio]
   const nomes = []
-  for (const nome of [...proprios, ...estudiosDasVersoes(d, versoes).map((e) => e.nome)].map(nomeLimpo)) {
+  // limpos ("Tecniart 4ª Temporada" → Tecniart): é o nome da página do estúdio
+  for (const nome of [...proprios, ...estudiosDasVersoes(d, versoes).map((e) => e.nome)].map((n) => limparNomeEstudio(n))) {
     if (nome && !nomes.some((n) => n.toLowerCase() === nome.toLowerCase())) nomes.push(nome)
   }
   return nomes
@@ -79,11 +81,11 @@ export function estudiosParaExibir(d, versoes = []) {
   if (d?.estudios?.length) {
     return d.estudios.map((e) => (typeof e === 'string'
       ? { nome: e, detalhe: '' }
-      : { nome: e.nome, detalhe: e.temporadas?.length ? rotuloTemporadas(e.temporadas) : '' }))
+      : { nome: limparNomeEstudio(e.nome) || e.nome, detalhe: e.temporadas?.length ? rotuloTemporadas(e.temporadas) : '' }))
   }
   const porVersao = estudiosDasVersoes(d, versoes)
   if (porVersao.length > 1 || (porVersao.length === 1 && versoes.length > 1)) {
     return porVersao.map((e) => ({ nome: e.nome, detalhe: e.ano }))
   }
-  return d?.estudio ? [{ nome: d.estudio, detalhe: '' }] : []
+  return d?.estudio ? [{ nome: limparNomeEstudio(d.estudio) || d.estudio, detalhe: '' }] : []
 }

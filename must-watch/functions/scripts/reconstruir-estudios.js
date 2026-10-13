@@ -78,7 +78,8 @@ async function main() {
     console.log(`  ${e.slug}: ${kb(e.bytes)}, ${e.vinculos} vínculos → ${e.partes} ${e.partes === 1 ? 'parte' : 'partes'} (maior: ${kb(e.maiorParte)})`)
   }
   // estúdio com 1 ou 2 vínculos costuma ser nome sujo ou grafia diferente de um que já existe: vale bater o olho
-  const pequenos = r.estudios.filter((e) => e.vinculos <= 2).map((e) => e.slug)
+  // com o nome como ficou gravado, para saber de onde veio
+  const pequenos = r.estudios.filter((e) => e.vinculos <= 2).map((e) => `${e.slug} ("${e.nome}")`)
   if (pequenos.length) console.log(`Estúdios com até 2 vínculos (${pequenos.length}): ${pequenos.slice(0, 30).join(', ')}${pequenos.length > 30 ? '…' : ''}`)
   console.log('Maiores documentos de dublador (limite 1 MB):')
   for (const d of r.dubladoresMaiores.slice(0, 5)) console.log(`  ${d.nome || d.id}: ${kb(d.bytes)}, ${d.obras} vínculos`)
