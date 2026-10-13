@@ -326,7 +326,7 @@ const {
 
         <template v-else-if="midia.completo">
           <div ref="abasTitulo" class="ancora-abas" aria-hidden="true"></div>
-          <Abas v-model="aba" :abas="ABAS" variante="capsula" grudada rotulo="Detalhes do título" />
+          <Abas v-model="aba" :abas="ABAS" variante="capsula" rotulo="Detalhes do título" />
 
           <AbaDetalhes
             v-if="aba === 'detalhes'"

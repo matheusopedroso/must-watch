@@ -16,7 +16,7 @@
  *
  * Uso:
  *   <Abas v-model="aba" :abas="ABAS" rotulo="Listas e assistidos" />
- *   <Abas v-model="aba" :abas="ABAS" variante="capsula" grudada rotulo="Detalhes do título" />
+ *   <Abas v-model="aba" :abas="ABAS" variante="capsula" rotulo="Detalhes do título" />
  *
  * `abas`: [{ id, rotulo, total?, para? }]
  *   total  → contador ao lado do nome (null/undefined = sem contador; 0 aparece)
@@ -44,7 +44,6 @@ const props = defineProps({
   abas: { type: Array, required: true },
   variante: { type: String, default: 'pilula' },
   rotulo: { type: String, default: 'Abas' },
-  grudada: { type: Boolean, default: false },
   esquerda: { type: Boolean, default: false },
 })
 
@@ -86,7 +85,7 @@ onMounted(() => trazerAtivaParaAVista(false))
 </script>
 
 <template>
-  <div class="abas-raiz" :class="[`v-${props.variante}`, { grudada: props.grudada, 'a-esquerda': props.esquerda }]">
+  <div class="abas-raiz" :class="[`v-${props.variante}`, { 'a-esquerda': props.esquerda }]">
     <div
       ref="trilho"
       v-indicador="props.variante === 'capsula'"
@@ -219,16 +218,4 @@ onMounted(() => trazerAtivaParaAVista(false))
   }
 }
 
-/* presas abaixo da barra do título ao rolar */
-.grudada {
-  position: sticky;
-  top: calc(var(--nav-stack-offset) + 72px);
-  z-index: 25;
-  transition: top 220ms ease;
-}
-@media (max-width: 500px) {
-  .grudada {
-    top: calc(var(--nav-stack-offset) + 64px); /* a barra do título é mais baixa no celular */
-  }
-}
 </style>

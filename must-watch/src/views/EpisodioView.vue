@@ -267,7 +267,7 @@ const nomeDoArquivoDoCartao = computed(() => nomeDeArquivo(serie.value?.name || 
       </section>
 
       <main class="conteudo">
-        <Abas v-model="aba" :abas="ABAS" variante="capsula" grudada rotulo="Seções do episódio" />
+        <Abas v-model="aba" :abas="ABAS" variante="capsula" rotulo="Seções do episódio" />
 
         <div v-if="aba === 'detalhes'" class="topo-episodio">
           <section class="painel creditos-painel">

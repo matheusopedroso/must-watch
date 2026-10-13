@@ -215,7 +215,7 @@ function compartilhar() {
       </section>
 
       <main class="conteudo">
-        <Abas v-model="aba" :abas="ABAS" variante="capsula" grudada rotulo="Seções da temporada" />
+        <Abas v-model="aba" :abas="ABAS" variante="capsula" rotulo="Seções da temporada" />
 
         <section v-if="aba === 'episodios'" class="painel">
           <div v-if="carregando" class="episodios-lista">

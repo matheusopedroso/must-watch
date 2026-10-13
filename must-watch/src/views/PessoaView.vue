@@ -277,7 +277,6 @@ async function abrirEpisodios(obra) {
           v-model="secao"
           :abas="secoes"
           variante="capsula"
-          grudada
           rotulo="Seções da pessoa"
           class="abas-secao-pessoa"
         />
