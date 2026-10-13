@@ -5,9 +5,9 @@
  *
  * Fontes, numa fila só e pela data real de visualização:
  *   séries com episódios vistos  → o próximo episódio (services/proximoEpisodio.js)
- *   filmes do histórico           → o filme (cena do TMDB na 1ª vez; depois vem do histórico)
  *   séries marcadas à mão         → a página da série (sem consulta)
- *   progresso do Trakt            → o que ficou pela metade, inclusive o que nunca terminou
+ *   progresso do Trakt            → o que ficou pela metade (é só por aqui que filme entra:
+ *                                   filme assistido até o fim não tem o que continuar)
  *
  * ─── O que isto custa ─────────────────────────────────────────────────────────
  * Só os MAX_ITENS mais recentes de cada fonte são resolvidos: `episodiosVistos` só cresce, e
@@ -29,9 +29,7 @@ import {
   MAX_ITENS,
   aplicarProgressoNaFila,
   cartaoDaSerie,
-  cartaoDoFilme,
   cartaoDoProgresso,
-  filmeEntraNaFila,
   ordenarFila,
   progressoDeFora,
   seriesManuais,
@@ -88,29 +86,12 @@ export function useFilaContinuar() {
     return cartoes.filter(Boolean)
   }
 
-  /*
-   * Filmes do histórico. O cartão é deitado e usa a CENA: o TMDB só é consultado enquanto o
-   * filme não tem cena guardada (`!item.fundo`), e o que vem é guardado no histórico.
-   */
-  async function filmes() {
-    const candidatos = maisRecentes(
-      (historico.itens || []).filter(filmeEntraNaFila).map((item) => ({ item, quando: carimboDeItem(item) })),
-      (c) => c.quando,
-      MAX_ITENS,
-    )
-    return Promise.all(candidatos.map(async ({ item, quando }) => {
-      const filme = item.fundo ? null : await resumoFilme(Number(item.id))
-      if (filme) historico.completarImagens(item.chave, { poster: filme.poster, fundo: filme.fundo })
-      return cartaoDoFilme(item, filme, quando)
-    }))
-  }
-
   /* o progresso do Trakt: anota quem está na fila e traz quem ficou pela metade e não está */
   async function comProgresso(fila) {
     const mapa = progresso.itens || {}
     if (!Object.keys(mapa).length) return fila
     const deFora = maisRecentes(
-      progressoDeFora(mapa, new Set(fila.map((i) => i.chave))),
+      progressoDeFora(mapa, new Set(fila.map((i) => i.chave)), (chave) => carimboDeItem(registroDe(chave))),
       (chave) => Number(mapa[chave]?.pausadoEm || 0),
       MAX_ITENS,
     )
@@ -135,8 +116,8 @@ export function useFilaContinuar() {
       if (trakt.conectado && !Object.keys(progresso.itens || {}).length) await progresso.carregar()
 
       const grupos = agruparEpisodios(historico.episodiosVistos)
-      const [daSeries, dosFilmes] = await Promise.all([series(grupos).catch(() => []), filmes().catch(() => [])])
-      const fila = await comProgresso([...daSeries, ...seriesManuais(historico.itens, new Set(grupos.keys())), ...dosFilmes])
+      const daSeries = await series(grupos).catch(() => [])
+      const fila = await comProgresso([...daSeries, ...seriesManuais(historico.itens, new Set(grupos.keys()))])
       const prontos = ordenarFila(fila, {
         estaOculto: continuarStore.estaOculto,
         estaPausada: acompanhamento.estaPausada, // pausada: só volta ao retomar

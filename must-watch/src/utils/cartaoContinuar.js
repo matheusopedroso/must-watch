@@ -61,32 +61,10 @@ export function cartaoDaSerie(grupo, { serie, temporada, episodio }, registroHis
 }
 
 /*
- * Filme do histórico → cartão. O cartão é deitado: a CENA (16:9) vem primeiro; o pôster é o
- * último recurso de quem não tem cena no TMDB. `filme` é o resumo do TMDB, quando precisou.
+ * Filme só entra pela METADE (o progresso do Trakt, cartaoDoProgresso): filme assistido até o
+ * fim não tem o que continuar. Antes, todo filme do histórico entrava — e marcar um como visto
+ * (no cartão ou na página do título) o trazia de volta para o topo, com a data de hoje.
  */
-export function cartaoDoFilme(item, filme, quando) {
-  return {
-    chave: item.chave,
-    id: Number(item.id),
-    tipo: 'filme',
-    titulo: item.titulo || filme?.titulo || 'Filme',
-    imagem: item.fundo || filme?.fundo || item.poster || filme?.poster || null,
-    etiqueta: 'Filme',
-    detalhe: String(item.ano || filme?.ano || '') || 'Filme',
-    duracao: formatarDuracao(filme?.duracao),
-    quando,
-    temporada: null,
-    episodio: null,
-    poster: item.poster || filme?.poster || null,
-  }
-}
-
-/*
- * Os filmes do histórico que entram: fica de fora o marcado à mão como "vi antes" (o "Já vi"
- * dos carrosséis) — não tem data real, só a do clique, e iria para o topo sem motivo. Os do
- * Trakt também chegam como "antes", mas com a data da reprodução, então seguem.
- */
-export const filmeEntraNaFila = (item) => item?.tipo === 'filme' && !(item.visto === 'antes' && item.origem !== 'trakt')
 
 /*
  * Série marcada à mão, sem nenhum episódio registrado → cartão que abre a página da série.
@@ -155,9 +133,17 @@ export function aplicarProgressoNaFila(fila, mapa = {}) {
   })
 }
 
-/* as chaves do progresso que ainda não estão na fila e não terminaram: as candidatas a entrar */
-export const progressoDeFora = (mapa = {}, naFila = new Set()) =>
-  Object.keys(mapa).filter((chave) => !naFila.has(chave) && !mapa[chave]?.terminado)
+/*
+ * As chaves do progresso que ainda não estão na fila e não terminaram: as candidatas a entrar.
+ * Filme pausado que depois foi marcado como assistido (`assistidoEm`, a data do histórico)
+ * também fica de fora: a pessoa disse que terminou.
+ */
+export const progressoDeFora = (mapa = {}, naFila = new Set(), assistidoEm = () => 0) =>
+  Object.keys(mapa).filter((chave) => {
+    const p = mapa[chave]
+    if (naFila.has(chave) || p?.terminado) return false
+    return p?.tipo !== 'filme' || Number(assistidoEm(chave) || 0) < Number(p.pausadoEm || 0)
+  })
 
 /*
  * A fila final: sem o que a pessoa tirou daqui (volta se assistir algo novo dele) nem as

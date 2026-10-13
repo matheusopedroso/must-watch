@@ -3,11 +3,9 @@ import assert from 'node:assert/strict'
 import {
   aplicarProgressoNaFila,
   cartaoDaSerie,
-  cartaoDoFilme,
   cartaoDoProgresso,
   dataFutura,
   destinoDoCartao,
-  filmeEntraNaFila,
   formatarDuracao,
   opcoesDoCartao,
   ordenarFila,
@@ -43,17 +41,7 @@ test('série: cartão do próximo episódio, com a data do último episódio ASS
   assert.equal(c.estreia, '20/10')
 })
 
-test('filme: a cena vem antes do pôster', () => {
-  const c = cartaoDoFilme({ chave: 'filme:1', id: '1', titulo: 'X', poster: '/p.jpg' }, { fundo: '/f.jpg', duracao: 100, ano: '2020' }, 10)
-  assert.equal(c.imagem, '/f.jpg')
-  assert.equal(c.detalhe, '2020')
-  assert.equal(c.id, 1)
-})
-
-test('"vi antes" marcado à mão fica de fora; o do Trakt entra', () => {
-  assert.equal(filmeEntraNaFila({ tipo: 'filme', visto: 'antes', origem: 'manual' }), false)
-  assert.equal(filmeEntraNaFila({ tipo: 'filme', visto: 'antes', origem: 'trakt' }), true)
-  assert.equal(filmeEntraNaFila({ tipo: 'filme', visto: 'hoje' }), true)
+test('série "vi antes" marcada à mão fica de fora; a do Trakt entra', () => {
   const manuais = seriesManuais([
     { chave: 'serie:1', id: 1, tipo: 'serie', titulo: 'A', visto: 'hoje', quando: 5 },
     { chave: 'serie:2', id: 2, tipo: 'serie', titulo: 'B', visto: 'antes' },
@@ -78,6 +66,10 @@ test('progresso terminado (>95%) sai, a não ser que tenha sido visto depois', (
 test('de fora da fila: só o que não está nela e não terminou; vira cartão com o resumo', () => {
   const mapa = { a: {}, b: { terminado: true }, c: {} }
   assert.deepEqual(progressoDeFora(mapa, new Set(['c'])), ['a'])
+  // filme pausado e depois marcado como assistido (na faixa ou na página do título) sai; pausado de novo, volta
+  const filmes = { 'filme:1': { tipo: 'filme', pausadoEm: 500 }, 'filme:2': { tipo: 'filme', pausadoEm: 500 }, 'serie:3': { tipo: 'serie', pausadoEm: 500 } }
+  const assistidoEm = (chave) => ({ 'filme:1': 900, 'filme:2': 100, 'serie:3': 900 })[chave]
+  assert.deepEqual(progressoDeFora(filmes, new Set(), assistidoEm), ['filme:2', 'serie:3'])
   assert.equal(cartaoDoProgresso('x', { tipo: 'filme', id: 1 }, null), null)
   const s = cartaoDoProgresso('serie:9', { tipo: 'serie', id: 9, temporada: 1, episodio: 3, progresso: 20, pausadoEm: 7 }, { name: 'S', backdrop_path: '/b.jpg', poster_path: '/p.jpg' })
   assert.deepEqual([s.etiqueta, s.detalhe, s.quando, s.progresso], ['T1 · E3', 'Você parou no meio', 7, 20])

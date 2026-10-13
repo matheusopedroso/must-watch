@@ -25,8 +25,9 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
 </script>
 
 <template>
+  <!-- sem nada para continuar (tudo visto, removido ou pausado), a faixa some em vez de ficar vazia -->
   <section
-    v-if="temHistorico"
+    v-if="temHistorico && (carregando || itens.length)"
     class="continuar"
     aria-labelledby="continuar-titulo"
   >

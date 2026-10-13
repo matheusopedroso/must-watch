@@ -29,9 +29,9 @@ export function useAcoesContinuar() {
   const fecharMenu = () => { itemMenu.value = null }
 
   /*
-   * "Já assisti" do cartão de filme: entra no histórico como assistido hoje E sai da faixa.
-   * Sem a segunda parte o filme iria para o TOPO (acabou de ganhar a data de hoje) — o oposto
-   * do que a pessoa quis dizer. Vale sobretudo para o filme que veio só do playback do Trakt.
+   * "Já assisti" do cartão de filme (que só vem do progresso do Trakt): entra no histórico como
+   * assistido hoje, e com isso sai da faixa — a data de agora é mais nova que a da pausa
+   * (utils/cartaoContinuar.js progressoDeFora). Nada a ocultar: se pausar de novo depois, volta.
    */
   async function marcarFilmeAssistido(item) {
     if (!(await ui.exigirLogin('visto', () => marcarFilmeAssistido(item)))) return
@@ -40,7 +40,6 @@ export function useAcoesContinuar() {
       chave: item.chave, tipo: 'filme', id: item.id, titulo: item.titulo,
       ano: Number(item.detalhe) || null, poster: item.poster,
     }, 'hoje')
-    continuarStore.ocultar(item.chave) // depois de marcar: a ocultação precisa ser mais recente
     ui.avisar(`“${item.titulo}” marcado como assistido ✓`)
     fecharMenu()
   }
