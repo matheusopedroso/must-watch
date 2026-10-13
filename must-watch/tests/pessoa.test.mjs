@@ -110,8 +110,10 @@ test('idade e a linha embaixo do nome', () => {
 
 import { linkImdbDaPessoa, opcoesMaisDaPessoa } from '@/utils/pessoa'
 
-test('o "Mais" da pessoa: só o IMDb, quando tem (sem ele, o "Mais" some)', () => {
+test('o "Mais" da pessoa: a imagem (dublador) e o IMDb, quando tem (sem nada, o "Mais" some)', () => {
   assert.deepEqual(opcoesMaisDaPessoa({ imdb: 'nm1' }).map((o) => o.id), ['imdb'])
+  assert.deepEqual(opcoesMaisDaPessoa({ imdb: 'nm1' }, { podeGerarImagem: true }).map((o) => o.id), ['imagem', 'imdb'])
+  assert.deepEqual(opcoesMaisDaPessoa({}, { podeGerarImagem: true }).map((o) => o.id), ['imagem'])
   assert.deepEqual(opcoesMaisDaPessoa({}), [])
   assert.deepEqual(opcoesMaisDaPessoa(null), [])
   assert.equal(linkImdbDaPessoa({ imdb: 'nm1' }), 'https://www.imdb.com/name/nm1/')

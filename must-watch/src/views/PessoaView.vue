@@ -8,7 +8,7 @@
  * e destaques — components/pessoa/AbaDetalhesPessoa.vue) e Trabalhos (as categorias em pílulas:
  * Atuação, Atores dublados…).
  */
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { imagem, resumoSerie } from '@/services/tmdb'
@@ -17,10 +17,12 @@ import { useAdminPessoa } from '@/composables/useAdminPessoa'
 import { useDublagemDaPessoa } from '@/composables/useDublagemDaPessoa'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useCompartilhar } from '@/composables/useCompartilhar'
+import { useCartaoDublador } from '@/composables/useCartaoDublador'
 import { ABAS_PESSOA, ROTULO_SITUACAO, SECOES_PESSOA, abasDaPessoa, linhaDaPessoa, linkImdbDaPessoa, opcoesMaisDaPessoa, rotulosDeCreditos, situacaoDaPessoa } from '@/utils/pessoa'
 import { voltarOu } from '@/utils/navegacao'
 import { origemFoto } from '@/utils/origemFoto'
 import { descricaoDublador } from '@/utils/gerarDescricao'
+import { nomeDeArquivo } from '@/utils/cartaoCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import ModalSolicitarRemocao from '@/components/ModalSolicitarRemocao.vue'
@@ -85,9 +87,10 @@ const linhaPessoa = computed(() => linhaDaPessoa(pessoa.value))
 
 /* "Mais": o que não precisa ficar à vista (hoje, o IMDb) */
 const vendoMais = ref(false)
-const opcoesMais = computed(() => opcoesMaisDaPessoa(pessoa.value))
+const opcoesMais = computed(() => opcoesMaisDaPessoa(pessoa.value, { podeGerarImagem: cartao.pode.value }))
 function escolherMais(id) {
   vendoMais.value = false
+  if (id === 'imagem') cartao.abrir()
   if (id === 'imdb') window.open(linkImdbDaPessoa(pessoa.value), '_blank', 'noopener')
 }
 
@@ -95,6 +98,10 @@ function escolherMais(id) {
 
 // dublagem: grupos por dublador, por ator dublado e por obra (as abas e modais usam)
 const { vozes: vozesDoAtor, atoresDublados, titulos: titulosDublados } = useDublagemDaPessoa(dubladoresDoAtor, dublagens)
+
+/* a imagem para postar (só de quem dubla): o modal e o desenho só baixam no primeiro clique */
+const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
+const cartao = useCartaoDublador({ pessoa, dublagens, titulos: titulosDublados, atoresDublados })
 const rotulosCreditos = rotulosDeCreditos(ehDiretor)
 const creditosPessoa = computed(() => pessoa.value?.creditos || {})
 const abasPessoa = computed(() => abasDaPessoa({
@@ -254,7 +261,7 @@ async function abrirEpisodios(obra) {
               <AcaoIcone v-if="ehAdmin" rotulo="Editar" titulo="Ações de admin" :carregando="ocupadoAdmin" @click="menuAdmin = true">
                 <IconeApp nome="editar" />
               </AcaoIcone>
-              <AcaoIcone v-if="opcoesMais.length" rotulo="Mais" titulo="Ver no IMDb" @click="vendoMais = true">
+              <AcaoIcone v-if="opcoesMais.length" rotulo="Mais" titulo="Gerar imagem, ver no IMDb…" @click="vendoMais = true">
                 <IconeApp nome="mais-vertical-fino" />
               </AcaoIcone>
             </div>
@@ -371,6 +378,15 @@ async function abrirEpisodios(obra) {
         :opcoes="opcoesMais"
         @escolher="escolherMais"
         @fechar="vendoMais = false"
+      />
+      <ModalCartaoCompartilhar
+        v-if="cartao.jaAbriu.value"
+        :aberto="cartao.aberto.value"
+        :dados="cartao.dados.value"
+        :gerador="cartao.gerar"
+        :nome-do-arquivo="nomeDeArquivo('must-watch', pessoa.nome)"
+        descricao="A voz, os números da carreira e os títulos que você já viu com ela — numa imagem para postar."
+        @fechar="cartao.aberto.value = false"
       />
     </template>
 

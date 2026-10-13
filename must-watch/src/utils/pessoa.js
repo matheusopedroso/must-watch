@@ -157,11 +157,15 @@ export { dataCurta as formatarData } from '@/utils/midia'
 /*
  * O "Mais" da página da pessoa (ModalAcoes), como o "⋮ Mais" da página do título: o que não
  * precisa estar à vista. Seguir, Apoiar, Compartilhar, Reportar e (admin) Editar ficam na linha.
- * Vazio = o "Mais" nem aparece.
+ * Vazio = o "Mais" nem aparece. `podeGerarImagem`: tem o cartão do dublador (utils/cartaoDublador.js).
  */
-export function opcoesMaisDaPessoa(pessoa) {
+export function opcoesMaisDaPessoa(pessoa, { podeGerarImagem = false } = {}) {
   if (!pessoa) return []
   return [
+    podeGerarImagem && {
+      id: 'imagem', icone: 'imagem', rotulo: 'Gerar imagem',
+      descricao: 'A voz, os números da carreira e os títulos que você viu, numa imagem para postar',
+    },
     pessoa.imdb && { id: 'imdb', icone: 'externo', rotulo: 'Ver no IMDb', descricao: 'Filmografia completa e curiosidades' },
   ].filter(Boolean)
 }
