@@ -16,7 +16,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { onKeyStroke } from '@vueuse/core'
 import AvatarConta from '@/components/AvatarConta.vue'
 import IconeSecao from '@/components/perfil/IconeSecao.vue'
-import { secoesDe } from '@/components/perfil/secoes'
+import { itensDoPerfil } from '@/components/perfil/secoes'
 import { useContaStore } from '@/stores/conta'
 import { useAvisosStore } from '@/stores/avisos'
 import { useSairDaConta } from '@/composables/useSairDaConta'
@@ -48,7 +48,8 @@ watch(() => props.oculto, (sumiu) => { if (sumiu) fechar() })
 onBeforeUnmount(cancelar)
 
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
-const minhasSecoes = computed(() => secoesDe(ehAdmin.value))
+// as mesmas linhas da tela do Perfil, na mesma ordem (components/perfil/secoes.js)
+const meusItens = computed(() => itensDoPerfil(ehAdmin.value))
 const naoVistos = computed(() => avisos.naoVistos.length)
 
 const nome = computed(() => conta.usuario?.nome || (conta.conectadoGoogle ? 'Conta Google' : 'Visitante'))
@@ -94,21 +95,16 @@ async function sairDaqui() {
 
         <div class="itens p-sx">
           <RouterLink
-            v-for="s in minhasSecoes"
-            :key="s.id"
-            :to="{ name: 'ajustes', query: { aba: s.id } }"
+            v-for="item in meusItens"
+            :key="item.id"
+            :to="item.para"
             class="item d-flex align-center gap-sx p-sx radius-md"
             role="menuitem"
             @click="fechar"
           >
-            <IconeSecao :nome="s.icone" />
-            <span>{{ s.titulo }}</span>
-            <i v-if="s.id === 'avisos' && naoVistos" class="contador">{{ naoVistos > 9 ? '9+' : naoVistos }}</i>
-          </RouterLink>
-
-          <RouterLink :to="{ name: 'sobre' }" class="item d-flex align-center gap-sx p-sx radius-md" role="menuitem" @click="fechar">
-            <IconeSecao nome="sobre" />
-            <span>Sobre o Must Watch</span>
+            <IconeSecao :nome="item.icone" />
+            <span>{{ item.titulo }}</span>
+            <i v-if="item.id === 'avisos' && naoVistos" class="contador">{{ naoVistos > 9 ? '9+' : naoVistos }}</i>
           </RouterLink>
 
           <button v-if="conta.conectadoGoogle" type="button" class="item perigo d-flex align-center gap-sx p-sx radius-md" role="menuitem" @click="sairDaqui">

@@ -35,7 +35,7 @@ import Interruptor from '@/components/Interruptor.vue'
 import CartaoPerfil from '@/components/perfil/CartaoPerfil.vue'
 import LinhaPerfil from '@/components/perfil/LinhaPerfil.vue'
 import IconeSecao from '@/components/perfil/IconeSecao.vue'
-import { secaoPorId, secoesDe } from '@/components/perfil/secoes'
+import { itensDoPerfil, secaoPorId } from '@/components/perfil/secoes'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
 import { useAvisosStore } from '@/stores/avisos'
@@ -63,7 +63,7 @@ const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 // quem tem acesso ao beta e não é admin acompanha as próprias sugestões
 const podeSugerir = computed(() => Boolean(conta.usuario?.acesso) && !ehAdmin.value && conta.usuario?.anonimo === false)
 
-const minhasSecoes = computed(() => secoesDe(ehAdmin.value))
+const meusItens = computed(() => itensDoPerfil(ehAdmin.value))
 /* a seção aberta, ou null (= o perfil). ?aba desconhecida, ou de admin sem ser admin, cai no perfil */
 const secao = computed(() => {
   const id = typeof route.query.aba === 'string' ? route.query.aba : ''
@@ -72,11 +72,13 @@ const secao = computed(() => {
 })
 
 const naoVistos = computed(() => avisos.naoVistos.length)
-const seloDaSecao = (id) => (id === 'avisos' && naoVistos.value
-  ? `${naoVistos.value} ${naoVistos.value === 1 ? 'novo' : 'novos'}`
-  : '')
-
-const paraSecao = (id) => ({ name: 'ajustes', query: { aba: id } })
+/* o selo à direita de cada linha: avisos novos, quantas vozes, o nome do plano */
+function seloDe(id) {
+  if (id === 'avisos' && naoVistos.value) return `${naoVistos.value} ${naoVistos.value === 1 ? 'novo' : 'novos'}`
+  if (id === 'vozes' && totalVozes.value) return String(totalVozes.value)
+  if (id === 'plano') return nomeDoMeuPlano.value
+  return ''
+}
 
 const sair = useSairDaConta()
 const editandoPerfil = ref(false)
@@ -111,45 +113,16 @@ async function solicitarConteudoAdulto() {
       <CartaoPerfil @entrar="entrar" @editar="editandoPerfil = true" />
 
       <nav class="pf-lista d-grid gap-sx m-t-default" aria-label="Seções do perfil">
+        <!-- a ordem é a de ORDEM_PERFIL (components/perfil/secoes.js), a mesma do menu do topo no PC -->
         <LinhaPerfil
-          v-for="s in minhasSecoes"
-          :key="s.id"
-          :titulo="s.titulo"
-          :descricao="s.descricao"
-          :para="paraSecao(s.id)"
-          :selo="seloDaSecao(s.id)"
+          v-for="item in meusItens"
+          :key="item.id"
+          :titulo="item.titulo"
+          :descricao="item.descricao"
+          :para="item.para"
+          :selo="seloDe(item.id)"
         >
-          <template #icone><IconeSecao :nome="s.icone" /></template>
-        </LinhaPerfil>
-
-        <LinhaPerfil
-          titulo="Vozes que você segue"
-          descricao="Os dubladores que você segue: título novo com a voz deles vira aviso"
-          :para="{ name: 'vozes' }"
-          :selo="totalVozes ? String(totalVozes) : ''"
-        >
-          <template #icone><IconeSecao nome="vozes" /></template>
-        </LinhaPerfil>
-
-        <LinhaPerfil
-          titulo="Sua retrospectiva"
-          descricao="O que você assistiu no mês e no ano, e a voz que mais te acompanhou"
-          :para="{ name: 'retrospectiva' }"
-        >
-          <template #icone><IconeSecao nome="retrospectiva" /></template>
-        </LinhaPerfil>
-
-        <LinhaPerfil
-          titulo="Seu plano"
-          descricao="O que está liberado para você e o que vem nos outros planos"
-          :para="{ name: 'planos' }"
-          :selo="nomeDoMeuPlano"
-        >
-          <template #icone><IconeSecao nome="plano" /></template>
-        </LinhaPerfil>
-
-        <LinhaPerfil titulo="Sobre o Must Watch" descricao="Versão, créditos e de onde vêm os dados" :para="{ name: 'sobre' }">
-          <template #icone><IconeSecao nome="sobre" /></template>
+          <template #icone><IconeSecao :nome="item.icone" /></template>
         </LinhaPerfil>
 
         <LinhaPerfil v-if="conta.conectadoGoogle" titulo="Sair da conta" descricao="Seus dados continuam salvos na conta" perigo @acionar="sair">
