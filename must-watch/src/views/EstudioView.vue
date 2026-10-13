@@ -176,22 +176,28 @@ function compartilhar() {
               <RouterLink class="tipo-label tipo-link" :to="{ name: 'estudios' }" title="Ver todos os estúdios">Estúdio de dublagem</RouterLink>
               <span class="situacao-label" :class="situacao === 'encerrado' ? 'falecido' : 'ativo'">{{ ROTULO_SITUACAO[situacao] }}</span>
               <span v-if="ehAdmin && desativado" class="desativada-label" title="Não aparece no seletor de estúdios">Desativado</span>
+              <!-- admin: o id e o "⋮" ficam aqui, longe do nome -->
+              <span v-if="ehAdmin" class="admin-etiquetas d-inline-flex align-center gap-sx">
+                <small class="id-admin" title="Id do estúdio">{{ estudo.id }}</small>
+                <BotaoMaisAcoes
+                  compacto
+                  :ocupado="alternandoDesativado"
+                  :rotulo="`Ações de admin para ${estudo.nome}`"
+                  @click="menuAdmin = true"
+                />
+              </span>
             </div>
 
-            <h1>
-              {{ estudo.nome }}
-              <small v-if="ehAdmin" class="id-admin" title="Id do estúdio">{{ estudo.id }}</small>
-              <BotaoMaisAcoes
-                v-if="ehAdmin"
-                compacto
-                :ocupado="alternandoDesativado"
-                :rotulo="`Ações de admin para ${estudo.nome}`"
-                @click="menuAdmin = true"
-              />
-            </h1>
+            <h1>{{ estudo.nome }}</h1>
+
+            <p v-if="estudo.fundacao || estudo.encerramento || estudo.localizacao || estudo.fundadores" class="linha-pessoa">
+              <span v-if="estudo.fundacao">Fundado em {{ estudo.fundacao }}</span>
+              <span v-if="estudo.encerramento">Encerrado em {{ estudo.encerramento }}</span>
+              <span v-if="estudo.localizacao">{{ estudo.localizacao }}</span>
+              <span v-if="estudo.fundadores">Fundadores: {{ estudo.fundadores }}</span>
+            </p>
 
             <p v-if="estudo.descricao" class="biografia-hero">{{ estudo.descricao }}</p>
-            <p v-else class="biografia-hero indisponivel">Descrição não disponível.</p>
 
             <button
               v-if="estudo.descricao && podeExpandirDescricao"
@@ -202,12 +208,6 @@ function compartilhar() {
               Ler mais
             </button>
 
-            <div class="hero-meta">
-              <span v-if="estudo.fundacao">Fundação: {{ estudo.fundacao }}</span>
-              <span v-if="estudo.encerramento">Encerramento: {{ estudo.encerramento }}</span>
-              <span v-if="estudo.localizacao">{{ estudo.localizacao }}</span>
-              <span v-if="estudo.fundadores">Fundadores: {{ estudo.fundadores }}</span>
-            </div>
 
             <div v-if="linkSite || estudo.fonte?.url" class="acoes-pessoa">
               <a v-if="linkSite" class="btn primary radius-md medium acao-imdb" :href="linkSite" target="_blank" rel="noopener noreferrer">

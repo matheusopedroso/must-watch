@@ -24,26 +24,41 @@
 }
 .poster.vazio { display: grid; place-items: center; color: var(--muted); }
 .hero-info { max-width: 720px; padding-bottom: 4px; }
-.tipo-label {
-  display: inline-flex; padding: 8px 8px; border-radius: 999px; color: var(--teal); border: 1px solid rgba(111,168,160,0.36);
-  background: rgba(20,16,10,0.34); font-size: 12px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
+/* as etiquetas do topo (papel, situação, star talent, desativado): todas do mesmo tamanho,
+   só a cor muda */
+.tipo-label, .situacao-label, .star-label, .desativada-label {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border: 1px solid; border-radius: 999px;
+  background: rgba(20,16,10,0.34); font-family: var(--ui); font-size: 10px; font-weight: 800; line-height: 1;
+  letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
 }
-h1 { font-family: var(--display); font-size: clamp(32px,5vw,64px); line-height: 0.98; margin: 16px 0 16px; }
+.tipo-label { color: var(--teal); border-color: rgba(111,168,160,0.36); }
+h1 { font-family: var(--display); font-size: clamp(32px,4.6vw,56px); line-height: 1; margin: 16px 0 8px; }
+/* nascimento, idade e local (estúdio: fundação, local…): uma linha discreta, sem caixa-alta */
+.linha-pessoa {
+  display: flex; flex-wrap: wrap; gap: 0 8px; margin: 0 0 16px; color: rgba(246,239,221,0.72); font-family: var(--ui); font-size: 14px;
+}
+.linha-pessoa > span + span::before { content: '·'; margin-right: 8px; color: var(--muted); }
+/* celular: uma informação por linha (o "·" no começo de uma linha quebrada ficava solto) */
+@media (max-width: 560px) {
+  .linha-pessoa { flex-direction: column; }
+  .linha-pessoa > span + span::before { content: none; }
+}
 
 .biografia-hero {
-margin: 0 0 8px; max-width: 68ch; color: rgba(246,239,221,0.82); font-size: 12px; line-height: 1.72;
-  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+  margin: 0 0 8px; max-width: 68ch; color: rgba(246,239,221,0.82); font-size: 14px; line-height: 1.6;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .biografia-ler-mais {
-padding: 0; margin-bottom: 24px; border: 0; background: transparent; color: var(--gold); font: inherit; font-size: 12px; font-weight: 700;
+padding: 0; margin-bottom: 0; border: 0; background: transparent; color: var(--gold); font: inherit; font-size: 12px; font-weight: 700;
   letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
 }
 .biografia-ler-mais:hover { color: #f4d88c; text-decoration: underline; text-underline-offset: 3px; }
 .biografia-hero.indisponivel { color: var(--muted); margin-bottom: 16px; }
 .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; color: rgba(246,239,221,0.78); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .acoes-pessoa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+/* seguir, IMDb, apoiar, site: todos da mesma altura */
+.acoes-pessoa .btn { min-height: 40px; }
 .acao-imdb { margin-top: 0; }
-.acao-editar-dublador, .acao-apoiar-dublador { min-height: 42px; }
 .conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
 .filmografia-painel { animation: subir 0.25s ease both; }
 .lista-filmografia { display: flex; flex-direction: column; gap: 8px; }
@@ -133,7 +148,8 @@ border-radius: 8px;
 
 @media (max-width: 760px) {
   .item-poster-wrap .adult-eye { opacity: 1; pointer-events: auto; }
-  .hero { min-height: auto; padding: 96px 16px 32px; }
+  /* o espaço da barra do topo já vem do .hero-topo (::before): aqui só um respiro, como nas outras telas */
+  .hero { min-height: auto; padding: 8px 16px 32px; }
   .hero-inner { grid-template-columns: 1fr; gap: 16px; align-items: center; }
   .poster-wrap { width: min(190px, 54vw); margin: 0 auto; }
   .poster { width: 100%; }
@@ -142,7 +158,6 @@ border-radius: 8px;
   .acoes-pessoa .btn { justify-content: center; }
 }
 @media (max-width: 500px) {
-  .hero { padding-top: 88px; }
   .conteudo { width: min(100% - 24px, 1040px); }
 }
 
@@ -204,16 +219,9 @@ padding: 4px 0;
   text-decoration: underline; text-decoration-color: rgba(var(--gold-rgb), 0.5); text-underline-offset: 2px;
 }
 .dublagem-ator:hover { color: var(--gold); }
-.desativada-label {
-  padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(217, 138, 120, 0.5);
-  color: #d98a78; font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
-}
-/* "⋮" de admin ao lado do nome */
-h1 .mais-acoes { margin-left: 8px; }
-.id-admin {
-  margin-left: 8px; vertical-align: middle; color: var(--muted);
-  font-family: var(--ui); font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
-}
+.desativada-label { color: #d98a78; border-color: rgba(217, 138, 120, 0.5); }
+/* admin: o id e o "⋮" no fim da linha das etiquetas */
+.id-admin { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; }
 .transferir-dublagens {
   display: inline-flex; align-items: center; gap: 8px; align-self: end; padding: 8px 16px;
   border: 1px solid rgba(244, 237, 224, 0.14); border-radius: 999px; background: none;
@@ -224,14 +232,7 @@ h1 .mais-acoes { margin-left: 8px; }
   width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
 .etiquetas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.situacao-label {
-  display: inline-flex; padding: 4px 8px; border-radius: 999px; background: rgba(20, 16, 10, 0.34);
-  font-size: 10px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
-}
-.star-label {
-  padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.1);
-  color: var(--gold); font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
-}
-.situacao-label.ativo { color: var(--gold); border: 1px solid rgba(var(--gold-rgb), 0.36); }
-.situacao-label.falecido { color: var(--muted); border: 1px solid rgba(244, 237, 224, 0.2); }
-.situacao-label.aposentado { color: var(--teal); border: 1px solid rgba(111, 168, 160, 0.36); }
+.star-label { color: var(--gold); border-color: rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.1); }
+.situacao-label.ativo { color: var(--gold); border-color: rgba(var(--gold-rgb), 0.36); }
+.situacao-label.falecido { color: var(--muted); border-color: rgba(244, 237, 224, 0.2); }
+.situacao-label.aposentado { color: var(--teal); border-color: rgba(111, 168, 160, 0.36); }

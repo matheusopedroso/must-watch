@@ -54,7 +54,7 @@ async function clicar() {
 </template>
 
 <style scoped>
-.seguir { min-height: 42px; }
+.seguir { min-height: 40px; }
 .seguir svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .seguir.on { border-color: rgba(var(--gold-rgb), 0.6); color: var(--gold); }
 .seguir.on svg path:first-child { fill: var(--gold); }

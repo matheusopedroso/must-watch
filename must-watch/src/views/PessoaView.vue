@@ -13,7 +13,7 @@ import { useAdminPessoa } from '@/composables/useAdminPessoa'
 import { useDublagemDaPessoa } from '@/composables/useDublagemDaPessoa'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useCompartilhar } from '@/composables/useCompartilhar'
-import { ABAS_PESSOA, ROTULO_SITUACAO, abasDaPessoa, formatarData, rotulosDeCreditos, situacaoDaPessoa } from '@/utils/pessoa'
+import { ABAS_PESSOA, ROTULO_SITUACAO, abasDaPessoa, linhaDaPessoa, rotulosDeCreditos, situacaoDaPessoa } from '@/utils/pessoa'
 import { voltarOu } from '@/utils/navegacao'
 import { origemFoto } from '@/utils/origemFoto'
 import { descricaoDublador } from '@/utils/gerarDescricao'
@@ -77,7 +77,9 @@ const podeApoiarDublador = computed(() => Boolean(perfilDublador.value?.urlApoio
 const creditoFoto = computed(() => origemFoto(pessoa.value?.foto))
 // biografia montada com os trabalhos cadastrados (botão "Gerar" no modal; só admin abre)
 const biografiaGerada = computed(() => descricaoDublador(pessoa.value?.nome, dublagens.value))
-const podeExpandirBiografia = computed(() => (pessoa.value?.biografia?.length ?? 0) > 320)
+const podeExpandirBiografia = computed(() => (pessoa.value?.biografia?.length ?? 0) > 240)
+// "Nasceu em 10 de dez. de 1986 · 39 anos", "Rio de Janeiro, RJ"
+const linhaPessoa = computed(() => linhaDaPessoa(pessoa.value))
 
 /* ── abas ───────────────────────────────────────────────────────────────────── */
 
@@ -181,10 +183,14 @@ async function abrirEpisodios(obra) {
           <div class="poster-wrap">
             <img v-if="pessoa.foto" class="poster" :class="{ 'is-falecido': situacao === 'falecido' }" :src="imagem(pessoa.foto, 'g')" :alt="`Foto de ${pessoa.nome}`" />
             <div v-else class="poster vazio">sem foto</div>
-            <p v-if="creditoFoto" class="credito-foto">
-              Foto: <a :href="creditoFoto.url" target="_blank" rel="noopener">{{ creditoFoto.nome }}</a>
-            </p>
-            <button class="pedir-remocao" type="button" @click="pedindoRemocao = true">Solicitar remoção ou correção</button>
+            <!-- no computador fica embaixo da foto sem contar na altura: as informações ao lado
+                 alinham com o pé da FOTO, não com o pé desta legenda -->
+            <div class="rodape-foto">
+              <p v-if="creditoFoto" class="credito-foto">
+                Foto: <a :href="creditoFoto.url" target="_blank" rel="noopener">{{ creditoFoto.nome }}</a>
+              </p>
+              <button class="pedir-remocao" type="button" @click="pedindoRemocao = true">Solicitar remoção ou correção</button>
+            </div>
           </div>
 
           <div class="hero-info">
@@ -193,23 +199,28 @@ async function abrirEpisodios(obra) {
               <span class="situacao-label" :class="situacao">{{ ROTULO_SITUACAO[situacao] }}</span>
               <span v-if="complemento?.starTalent" class="star-label" title="Celebridade convidada para dublar, não é dublador de carreira">★ Star talent</span>
               <span v-if="ehAdmin && desativada" class="desativada-label" title="Não aparece nas buscas de dublador">Desativado</span>
+              <!-- admin: o id e o "⋮" ficam aqui, longe do nome -->
+              <span v-if="ehAdmin" class="admin-etiquetas d-inline-flex align-center gap-sx">
+                <small class="id-admin" :title="semTmdb ? 'Sem página no TMDB (id do app)' : 'Id da pessoa no TMDB'">
+                  {{ semTmdb ? 'sem TMDB' : `#${pessoa.id}` }}
+                </small>
+                <BotaoMaisAcoes
+                  compacto
+                  :ocupado="ocupadoAdmin"
+                  :rotulo="`Ações de admin para ${pessoa.nome}`"
+                  @click="menuAdmin = true"
+                />
+              </span>
             </div>
-            <h1>
-              {{ pessoa.nome }}
-              <small v-if="ehAdmin" class="id-admin" :title="semTmdb ? 'Sem página no TMDB (id do app)' : 'Id da pessoa no TMDB'">
-                {{ semTmdb ? 'sem TMDB' : `#${pessoa.id}` }}
-              </small>
-              <BotaoMaisAcoes
-                v-if="ehAdmin"
-                compacto
-                :ocupado="ocupadoAdmin"
-                :rotulo="`Ações de admin para ${pessoa.nome}`"
-                @click="menuAdmin = true"
-              />
-            </h1>
+            <h1>{{ pessoa.nome }}</h1>
 
+            <!-- nascimento (com a idade) e local numa linha discreta, logo abaixo do nome -->
+            <p v-if="linhaPessoa.length" class="linha-pessoa">
+              <span v-for="parte in linhaPessoa" :key="parte">{{ parte }}</span>
+            </p>
+
+            <!-- sem biografia, nada: o aviso "não disponível" só ocupava espaço -->
             <p v-if="pessoa.biografia" class="biografia-hero">{{ pessoa.biografia }}</p>
-            <p v-else class="biografia-hero indisponivel">Biografia não disponível.</p>
 
             <button
               v-if="pessoa.biografia && podeExpandirBiografia"
@@ -220,18 +231,12 @@ async function abrirEpisodios(obra) {
               Ler mais
             </button>
 
-            <div class="hero-meta">
-              <span v-if="pessoa.nascimento">Nascimento: {{ formatarData(pessoa.nascimento) }}</span>
-              <span v-if="pessoa.falecimento">Falecimento: {{ formatarData(pessoa.falecimento) }}</span>
-              <span v-if="pessoa.localNascimento">{{ pessoa.localNascimento }}</span>
-            </div>
-
             <div class="acoes-pessoa">
               <!-- seguir: título novo com essa voz vira aviso (o id é o do índice de dubladores) -->
               <BotaoSeguirDublador v-if="ehDublador" :pessoa="{ id: String(id), nome: pessoa.nome, foto: pessoa.foto || null }" />
               <a
                 v-if="pessoa.imdb"
-                class="btn primary radius-md acao-imdb"
+                class="btn contorno radius-md smaller acao-imdb"
                 :href="`https://www.imdb.com/name/${pessoa.imdb}/`"
                 target="_blank"
                 rel="noopener"
@@ -394,6 +399,11 @@ async function abrirEpisodios(obra) {
 </template>
 
 <style scoped lang="scss">
+@media (min-width: 761px) {
+  .rodape-foto { position: absolute; top: 100%; left: 0; right: 0; }
+  /* espaço para a legenda, que não conta mais na altura da foto */
+  .hero { padding-bottom: 72px; }
+}
 .credito-foto {
   margin: 8px 0 0; color: var(--muted); font-family: var(--ui); font-size: 10.5px; text-align: center;
 }

@@ -46,7 +46,8 @@ function lerAbertura(wiki) {
   let atual = []
   for (const linha of texto.split('\n')) {
     const l = linha.trim()
-    if (/^(==|\{\{|\{\||\[\[(Arquivo|File|Categoria):)/i.test(l)) {
+    // seção, predefinição, tabela (e as linhas dela: "|-", "|Dublagem="), abas (<tabber>) ou imagem
+    if (/^(==|\{\{|\{\||\||!|<tabber|\[\[(Arquivo|File|Categoria):)/i.test(l)) {
       if (paragrafos.length || atual.length) break
       continue
     }

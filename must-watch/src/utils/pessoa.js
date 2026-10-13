@@ -3,6 +3,7 @@
  * carrega é composables/usePessoa.js; as ações de admin, composables/useAdminPessoa.js.
  * Testes em tests/pessoa.test.mjs.
  */
+import { dataCurta } from '@/utils/midia'
 
 /* as abas válidas na URL (?aba=…): créditos do TMDB e as três de dublagem */
 export const ABAS_PESSOA = ['atuacao', 'direcao', 'producao', 'roteiro', 'eleMesmo', 'outros', 'dubladores', 'dublados', 'titulos']
@@ -26,7 +27,48 @@ export function mesclarPessoa(base, complemento) {
   // situação escolhida por você (e diferente de falecido) esconde a data de falecimento do TMDB
   if (sobrepor.includes('situacao') && extra.situacao && extra.situacao !== 'falecido') mesclada.falecimento = null
   if (base.local) mesclada.nome = extra.nome || base.nome
+  mesclada.biografia = limparBiografia(mesclada.biografia) || null
   return mesclada
+}
+
+/*
+ * Biografia sem as sobras de marcação da wiki: a abertura de algumas páginas emenda no
+ * começo de uma tabela ou de abas ("… Drummond. |- |Dublagem=") — tudo dali em diante sai.
+ * O leitor da wiki (services/dublagemWiki/perfis.js) já para antes; isto limpa as já salvas.
+ */
+export function limparBiografia(texto) {
+  return String(texto || '')
+    .replace(/\s*(?:\|-|\{\||<tabber|\|[^\s|=]{1,40}=)[\s\S]*$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/* idade completa entre duas datas "AAAA-MM-DD" (até hoje, sem a segunda); null se não der */
+export function idadeDe(nascimento, ate = null, hoje = new Date()) {
+  const [a, m, d] = String(nascimento || '').split('-').map(Number)
+  if (!a || !m || !d) return null
+  const fim = ate ? new Date(...String(ate).split('-').map((n, i) => (i === 1 ? Number(n) - 1 : Number(n)))) : hoje
+  if (Number.isNaN(fim.getTime())) return null
+  let idade = fim.getFullYear() - a
+  if (fim.getMonth() + 1 < m || (fim.getMonth() + 1 === m && fim.getDate() < d)) idade--
+  return idade >= 0 && idade < 130 ? idade : null
+}
+
+/*
+ * A linha discreta embaixo do nome, em vez de rótulos em caixa-alta:
+ *   ["Nasceu em 10 de dez. de 1986 · 39 anos", "Rio de Janeiro, RJ"]
+ *   ["10 de jan. de 1940 – 2 de mar. de 2015 · 75 anos", …]
+ */
+export function linhaDaPessoa(pessoa, hoje = new Date()) {
+  const p = pessoa || {}
+  const partes = []
+  const idade = idadeDe(p.nascimento, p.falecimento, hoje)
+  const comIdade = (texto) => (idade !== null ? `${texto} · ${idade} anos` : texto)
+  if (p.nascimento && p.falecimento) partes.push(comIdade(`${dataCurta(p.nascimento)} – ${dataCurta(p.falecimento)}`))
+  else if (p.nascimento) partes.push(comIdade(`Nasceu em ${dataCurta(p.nascimento)}`))
+  else if (p.falecimento) partes.push(`Faleceu em ${dataCurta(p.falecimento)}`)
+  if (p.localNascimento) partes.push(p.localNascimento)
+  return partes
 }
 
 /* ─── situação ─────────────────────────────────────────────────────────────── */

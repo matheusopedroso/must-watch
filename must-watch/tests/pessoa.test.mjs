@@ -84,3 +84,25 @@ test('formatarData: data completa por extenso, incompleta como veio', () => {
   assert.equal(formatarData('1965'), '1965')
   assert.match(formatarData('1965-03-12'), /12.*mar.*1965/)
 })
+
+import { idadeDe, limparBiografia, linhaDaPessoa } from '@/utils/pessoa'
+
+test('biografia sem as sobras da wiki (tabela, abas)', () => {
+  assert.equal(limparBiografia('Ele é irmão de Alexandre e Eduardo Drummond. |- |Dublagem='), 'Ele é irmão de Alexandre e Eduardo Drummond.')
+  assert.equal(limparBiografia('Texto. {| class="wikitable" |}'), 'Texto.')
+  assert.equal(limparBiografia('Texto <tabber> Dublagem='), 'Texto')
+  assert.equal(limparBiografia('Normal, com 10 = 10 e a|b no meio.'), 'Normal, com 10 = 10 e a|b no meio.')
+  assert.equal(limparBiografia(null), '')
+})
+
+test('idade e a linha embaixo do nome', () => {
+  const hoje = new Date(2026, 9, 12)
+  assert.equal(idadeDe('1986-12-10', null, hoje), 39)
+  assert.equal(idadeDe('1986-10-12', null, hoje), 40)
+  assert.equal(idadeDe('1940-01-10', '2015-03-02'), 75)
+  assert.equal(idadeDe('', null, hoje), null)
+  assert.deepEqual(linhaDaPessoa({ nascimento: '1986-12-10', localNascimento: 'Rio de Janeiro, RJ' }, hoje), [`Nasceu em ${new Date(1986, 11, 10).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })} · 39 anos`, 'Rio de Janeiro, RJ'])
+  assert.match(linhaDaPessoa({ nascimento: '1940-01-10', falecimento: '2015-03-02' }, hoje)[0], / – .* · 75 anos$/)
+  assert.match(linhaDaPessoa({ falecimento: '2015-03-02' }, hoje)[0], /^Faleceu em /)
+  assert.deepEqual(linhaDaPessoa(null), [])
+})
