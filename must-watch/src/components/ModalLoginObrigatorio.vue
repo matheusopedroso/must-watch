@@ -13,6 +13,7 @@ const tituloAcao = computed(() => {
     case 'lista': return 'criar ou salvar listas'
     case 'avaliar': return 'avaliar títulos'
     case 'visto': return 'marcar títulos como vistos'
+    case 'seguir': return 'seguir vozes'
     default: return 'usar esta funcionalidade'
   }
 })

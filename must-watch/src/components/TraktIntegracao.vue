@@ -45,10 +45,16 @@ async function desconectar() {
   if (ok) ui.avisar('Trakt desconectado')
 }
 
+// tira só o resultado do Trakt do endereço (?aba=conta e o resto ficam)
+const limparRetorno = () => {
+  const { trakt: _t, motivo: _m, ...resto } = route.query
+  return router.replace({ query: resto })
+}
+
 onMounted(async () => {
   const resultado = String(route.query.trakt || '')
   if (resultado === 'connected') {
-    await router.replace({ query: {} })
+    await limparRetorno()
     const conectado = await trakt.atualizarStatus()
     if (conectado) {
       const ok = await trakt.sincronizar({ forcar: true })
@@ -56,7 +62,7 @@ onMounted(async () => {
     }
   } else if (resultado === 'error') {
     const motivo = String(route.query.motivo || 'Não foi possível concluir a autorização.')
-    await router.replace({ query: {} })
+    await limparRetorno()
     trakt.erro = motivo
     ui.avisar('Não foi possível conectar ao Trakt')
   } else if (trakt.conectado) {

@@ -10,6 +10,7 @@ import { rotaDeAbertura } from '@/utils/aparencia'
 import { TIPOS } from '@/utils/midia'
 import { preCarregar } from '@/diretivas/preCarregar'
 import { useContaStore } from '@/stores/conta'
+import { boasVindasPendentes, retornoDoTrakt } from '@/utils/boasVindas'
 
 /*
   Cada tela tem sua própria URL. As telas são carregadas sob demanda
@@ -76,6 +77,8 @@ const router = createRouter({
         { path: 'convites', name: 'convites', meta: { title: 'Convites — Must Watch', subtitulo: 'acesso ao beta fechado' }, component: () => import('@/views/admin/ConvitesView.vue') },
       ],
     },
+    // primeiro acesso, depois do código de convite (EntrarView); sem o menu do app
+    { path: '/boas-vindas', name: 'boas-vindas', meta: { semNavegacao: true, title: 'Boas-vindas — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/BoasVindasView.vue') },
     { path: '/sobre', name: 'sobre', meta: { publica: true, title: 'Sobre o Must Watch — beta', description: 'O Must Watch é um app de filmes e séries com a dublagem brasileira no centro. Saiba como ajudar no beta.' }, component: () => import('@/views/SobreView.vue') },
     { path: '/vozes', name: 'vozes', meta: { title: 'Vozes que você segue — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/VozesSeguidasView.vue') },
     { path: '/retrospectiva', name: 'retrospectiva', meta: { title: 'Retrospectiva — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/RetrospectivaView.vue') },
@@ -117,6 +120,10 @@ router.beforeEach((to) => {
   const destino = rotaDeAbertura(useConfigStore().aparencia, useContaStore().plano)
   return destino === '/' ? true : { path: destino, replace: true }
 })
+
+// Volta do Trakt (/ajustes?trakt=…): para a seção Conta, onde o cartão conclui a conexão —
+// ou para as boas-vindas, se a pessoa conectou de lá (utils/boasVindas.js)
+router.beforeEach((to) => (to.name === 'ajustes' && retornoDoTrakt(to.query, boasVindasPendentes())) || true)
 
 // Links antigos compartilhados pelo app usavam ?ver=filme:123. Migra silenciosamente para a página.
 router.beforeEach((to) => {

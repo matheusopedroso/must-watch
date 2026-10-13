@@ -12,6 +12,7 @@ import { imagem } from '@/services/tmdb/imagens'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
+import { boasVindasPendentes, cancelarBoasVindas, iniciarBoasVindas } from '@/utils/boasVindas'
 
 const conta = useContaStore()
 
@@ -39,9 +40,11 @@ const destino = computed(() => {
   return volta.startsWith('/') && !volta.startsWith('//') ? volta : '/'
 })
 
-// Já tem acesso (ou acabou de ganhar): segue para onde ia
+// Já tem acesso (ou acabou de ganhar): segue para onde ia — quem acabou de resgatar o convite
+// passa antes pelas boas-vindas (views/BoasVindasView.vue), que depois levam ao destino
 watch(() => [conta.verificada, conta.acesso], ([verificada, acesso]) => {
-  if (verificada && acesso) router.replace(destino.value)
+  if (!verificada || !acesso) return
+  router.replace(boasVindasPendentes() ? { name: 'boas-vindas' } : destino.value)
 }, { immediate: true })
 if (!conta.verificada) void conta.atualizar()
 
@@ -57,10 +60,12 @@ const mostrarCodigo = ref(Boolean(route.query.convite))
 
 async function usarCodigo() {
   if (!codigoCompleto.value || conta.carregando) return
+  // marcado antes de resgatar: o acesso chega no meio do resgate e o watch acima já redireciona
+  const novo = iniciarBoasVindas(destino.value)
   const ok = await conta.resgatarConvite(codigo.value)
-  if (ok && conta.anonimo) {
-    ui.avisar('Acesso liberado! Dica: vincule sua conta Google em Ajustes para não perder o acesso.')
-  }
+  if (!ok && novo) cancelarBoasVindas()
+  // visitante: o 1º passo das boas-vindas já oferece o Google
+  if (ok) ui.avisar('Acesso liberado! ✓')
 }
 
 // Google sem acesso: explica em vez de só "não fazer nada"

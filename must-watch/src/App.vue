@@ -128,8 +128,11 @@ useEventListener(document, 'visibilitychange', () => {
 // barra piscava antes de ir para /entrar.
 // Rotas públicas não têm o menu, exceto as abertas por link que também servem a quem tem conta
 // (meta.menuComConta, ex.: lista pública): aí o menu aparece para quem tem acesso ao beta.
-const mostrarNavegacao = computed(() => route.matched.length > 0
+// Telas de passo a passo (meta.semNavegacao, ex.: /boas-vindas) ficam sem menu e sem rodapé,
+// mas com o "Entre para continuar" (seguir uma voz pede o Google).
+const comConta = computed(() => route.matched.length > 0
   && (!route.meta.publica || (route.meta.menuComConta && conta.acesso)))
+const mostrarNavegacao = computed(() => comConta.value && !route.meta.semNavegacao)
 
 // Beta fechado: se a confirmação com o Firebase disser que não há acesso
 // (ou o acesso foi retirado, ou a pessoa saiu da conta), volta para /entrar.
@@ -174,9 +177,9 @@ const instalacao = useInstalacaoStore()
 
   <template v-if="mostrarNavegacao">
     <TabBar :navegacao-oculta="navegacaoOculta" :barra-baixo-oculta="barraBaixoOculta" />
-    <ModalLoginObrigatorio />
     <BannerInstalar v-if="instalacao.modo" />
   </template>
+  <ModalLoginObrigatorio v-if="comConta" />
 
   <!-- Carregados somente quando o estado correspondente existe. -->
   <ModalListas v-if="typeof route.query.salvar === 'string'" />
