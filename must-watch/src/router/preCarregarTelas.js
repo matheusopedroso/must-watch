@@ -11,6 +11,8 @@
  * do service worker dali em diante. Não roda com "economia de dados" ligada nem em conexão 2G.
  */
 
+import { quandoParado } from '@/utils/quandoParado'
+
 /* as telas que quase toda sessão abre: o título, e o episódio (Continuar assistindo) */
 export const TELAS_FREQUENTES = ['detalhes', 'episodio']
 
@@ -22,9 +24,6 @@ export function deveAdiantar(conexao) {
 
 export function preCarregarTelas(router, nomes = TELAS_FREQUENTES) {
   if (typeof window === 'undefined' || !deveAdiantar(navigator.connection)) return
-  const quandoParado = window.requestIdleCallback
-    ? (fn) => window.requestIdleCallback(fn, { timeout: 4000 })
-    : (fn) => setTimeout(fn, 2000) // Safari: sem requestIdleCallback, espera a abertura assentar
   quandoParado(() => {
     for (const nome of nomes) {
       const carregar = router.getRoutes().find((r) => r.name === nome)?.components?.default

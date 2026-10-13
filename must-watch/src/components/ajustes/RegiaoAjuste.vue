@@ -16,7 +16,7 @@ import { computed, ref } from 'vue'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
-import { limparCacheTMDB } from '@/services/tmdb'
+import { limparCacheTMDB } from '@/services/tmdb/cliente'
 import {
   IDIOMAS,
   IDIOMA_PADRAO,

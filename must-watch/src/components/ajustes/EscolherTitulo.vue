@@ -11,7 +11,9 @@
  * por tecla não serve para nada.
  */
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { buscar, imagem, temChave } from '@/services/tmdb'
+import { buscar } from '@/services/tmdb/busca'
+import { imagem } from '@/services/tmdb/imagens'
+import { temChave } from '@/services/tmdb/cliente'
 import { tituloEscolhido } from '@/utils/perfil'
 
 const props = defineProps({

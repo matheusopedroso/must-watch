@@ -3,12 +3,7 @@
  * em lote. Nunca atrapalham a importação: se a gravação da auditoria falhar,
  * só fica um aviso no console.
  */
-import {
-  idAuditoriaObra,
-  idAuditoriaPagina,
-  registrarProblemaDublagemFirebase,
-  resolverProblemasDublagemFirebase,
-} from '@/services/firebase'
+import { idAuditoriaObra, idAuditoriaPagina, registrarProblemaDublagemFirebase, resolverProblemasDublagemFirebase } from '@/services/firebase/auditoria'
 
 export async function registrarProblemaDublagem(dados) {
   try {

@@ -6,7 +6,7 @@
  */
 import { inject, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { listarPedidosRemocaoFirebase, resolverPedidoRemocaoFirebase } from '@/services/firebase'
+import { listarPedidosRemocaoFirebase, resolverPedidoRemocaoFirebase } from '@/services/firebase/remocoes'
 import { useUiStore } from '@/stores/ui'
 
 const router = useRouter()

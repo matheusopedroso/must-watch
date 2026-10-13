@@ -11,8 +11,9 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
-import { estreiaDoFilme, resumoSerie, temChave } from '@/services/tmdb'
-import { carregarDublagensDoDubladorFirebase } from '@/services/firebase'
+import { estreiaDoFilme } from '@/services/tmdb/detalhes'
+import { resumoSerie } from '@/services/tmdb/series'
+import { temChave } from '@/services/tmdb/cliente'
 import { cacheDiario } from '@/utils/cacheDiario'
 import { useHistoricoStore } from '@/stores/historico'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
@@ -28,6 +29,8 @@ async function lerNovasDublagens(dubladores) {
   if (!ids) return []
   const salvo = novasGuardadas.ler()
   if (salvo?.ids === ids) return salvo.novas
+  // sob demanda: o módulo das dublagens não entra na abertura (o menu de avisos é montado nela)
+  const { carregarDublagensDoDubladorFirebase } = await import('@/services/firebase/dublagens/dubladores')
   const listas = await Promise.all(dubladores.map((d) => carregarDublagensDoDubladorFirebase(d.id)
     .then((obras) => novasDublagens(obras, d))
     .catch(() => null)))

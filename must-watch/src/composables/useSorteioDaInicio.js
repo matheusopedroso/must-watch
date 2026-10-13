@@ -9,7 +9,7 @@ import { useSessaoStore } from '@/stores/sessao'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
-import { temChave } from '@/services/tmdb'
+import { temChave } from '@/services/tmdb/cliente'
 import { LIMITE_SORTEIOS, registrarSorteio, restantesHoje } from '@/utils/limiteSorteio'
 import { avisoSemSorteios } from '@/utils/sugestoes'
 

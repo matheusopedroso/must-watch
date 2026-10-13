@@ -12,7 +12,7 @@
  */
 import { ref } from 'vue'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
-import { chamarFuncaoFirebase } from '@/services/firebase'
+import { chamarFuncaoFirebase } from '@/services/firebase/base'
 import { PLANOS, nomeDoPlano } from '@/utils/planos'
 import { useUiStore } from '@/stores/ui'
 

@@ -1,7 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router'
+/*
+ * A Início vem junto com o app (não sob demanda): é a tela de quase toda abertura, e assim o
+ * código dela baixa em paralelo com o resto, em vez de só depois que o app sobe — no celular
+ * fraco, os primeiros cartões saíam ~1 s depois por isso. As outras telas seguem sob demanda.
+ */
+import HomeView from '@/views/HomeView.vue'
 import { useConfigStore } from '@/stores/config'
 import { rotaDeAbertura } from '@/utils/aparencia'
 import { TIPOS } from '@/utils/midia'
+import { preCarregar } from '@/diretivas/preCarregar'
 import { useContaStore } from '@/stores/conta'
 
 /*
@@ -13,7 +20,7 @@ const router = createRouter({
   routes: [
     // Beta fechado: a única tela aberta a quem ainda não tem acesso
     { path: '/entrar', name: 'entrar', meta: { publica: true, title: 'Entrar — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/EntrarView.vue') },
-    { path: '/', name: 'home', meta: { title: 'Must Watch — Filmes e Séries', description: 'Descubra filmes e séries e escolha o que assistir no Must Watch.' }, component: () => import('@/views/HomeView.vue') },
+    { path: '/', name: 'home', meta: { title: 'Must Watch — Filmes e Séries', description: 'Descubra filmes e séries e escolha o que assistir no Must Watch.' }, component: HomeView },
     { path: '/sessao', name: 'sessao', meta: { title: 'Sessão do dia — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/SessaoView.vue') },
     { path: '/busca', name: 'busca', meta: { title: 'Busca — Must Watch', robots: 'noindex,follow' }, component: () => import('@/views/BuscaView.vue') },
     { path: '/ator/:id', name: 'ator', meta: { title: 'Filmografia — Must Watch' }, component: () => import('@/views/PessoaView.vue') },
@@ -77,6 +84,11 @@ const router = createRouter({
       path: '/titulo/:tipo/:id',
       name: 'detalhes',
       meta: { title: 'Filme ou série — Must Watch' },
+      // os dados do título já saem enquanto o código da página baixa (link direto, recarga):
+      // antes, a consulta ao TMDB só começava depois. Com o cache, a página pega a mesma resposta.
+      beforeEnter: (to) => {
+        if (TIPOS[to.params.tipo] && !to.query.temporada) preCarregar({ tipo: to.params.tipo, id: to.params.id })
+      },
       component: () => import('@/views/DetalhesView.vue'),
     },
     // endereço desconhecido: volta para o início

@@ -1,4 +1,4 @@
-/* Stub de '@/services/firebase' para os testes: sem rede, sem banco */
+/* Stub dos módulos do Firebase (@/services/firebase/*) para os testes: sem rede, sem banco */
 export async function chamarFuncaoFirebase() {
   throw new Error('Cloud Functions indisponíveis nos testes')
 }
@@ -51,3 +51,6 @@ export async function carregarListasFirebase() {
 export async function salvarListasFirebase(uid, queroVer, listas, identidade) {
   gravar('salvar', 'listas', () => { banco.listas = { queroVer, listas, identidade } })
 }
+
+/* stores/conta.js: marca de sessão Google do aparelho (nos testes, nunca houve) */
+export const haviaSessaoGoogle = () => false

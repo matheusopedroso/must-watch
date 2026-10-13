@@ -7,7 +7,7 @@
  */
 import IconeApp from '@/components/IconeApp.vue'
 import { computed } from 'vue'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 import { postersDoMosaico } from '@/utils/capaLista'
 
 const props = defineProps({

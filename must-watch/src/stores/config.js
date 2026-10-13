@@ -10,13 +10,8 @@ import { useContaStore } from './conta'
 import { PERFIL_PADRAO, limparPerfil } from '@/utils/perfil'
 import { REGIAO_LOCAL_PADRAO, aplicarRegiao, normalizarRegiao } from '@/utils/regiao'
 import { useLocalStorage } from '@vueuse/core'
-import {
-  firebaseConfigurado,
-  obterUsuarioFirebase,
-  garantirUsuarioFirebase,
-  carregarConfigFirebase,
-  salvarConfigFirebase,
-} from '@/services/firebase'
+import { firebaseConfigurado, obterUsuarioFirebase, garantirUsuarioFirebase } from '@/services/firebase/base'
+import { carregarConfigFirebase, salvarConfigFirebase } from '@/services/firebase/usuario'
 
 /* Gêneros de FILME do TMDB (séries usam uma lista um pouco diferente — fica para depois) */
 export const CATALOGO_GENEROS = [

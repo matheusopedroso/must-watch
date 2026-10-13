@@ -10,8 +10,8 @@
 import IconeApp from '@/components/IconeApp.vue'
 import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
-import { imagem } from '@/services/tmdb'
-import { buscarPerfilDubladorWiki } from '@/services/dublagemWiki'
+import { imagem } from '@/services/tmdb/imagens'
+import { buscarPerfilDubladorWiki } from '@/services/dublagemWiki/perfis'
 import SeletorSituacao from '@/components/SeletorSituacao.vue'
 import {
   CAMPOS_DO_FORM as CAMPOS, SITUACOES, camposDaWiki, dadosParaSalvar, fonteDoCampo, formDoComplemento,
@@ -144,7 +144,7 @@ async function enviarFoto(evento) {
   try {
     const [{ reduzirParaRetrato }, { enviarFotoPessoaFirebase }] = await Promise.all([
       import('@/utils/reduzirImagem'),
-      import('@/services/firebase'),
+      import('@/services/firebase/imagens.js'),
     ])
     const url = await enviarFotoPessoaFirebase(props.pessoaId, await reduzirParaRetrato(arquivo))
     if (!url) throw new Error('sem conexão')

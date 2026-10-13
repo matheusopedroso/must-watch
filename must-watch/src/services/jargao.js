@@ -12,7 +12,7 @@
  * chamadas de TMDB — que é de graça —, e depois nenhuma. Palavra que o TMDB não conhece fica
  * guardada como "não existe", senão toda busca tentaria de novo.
  */
-import { buscarPalavrasChave } from './tmdb'
+import { buscarPalavrasChave } from '@/services/tmdb/busca'
 import { cacheDiario } from '@/utils/cacheDiario'
 import { interpretar, juntarParams, semAcentos } from '@/utils/jargao'
 

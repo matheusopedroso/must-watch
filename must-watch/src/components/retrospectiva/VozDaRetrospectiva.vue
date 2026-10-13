@@ -7,7 +7,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import FotoPessoa from '@/components/FotoPessoa.vue'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
 import { contar } from '@/utils/retrospectiva'
 

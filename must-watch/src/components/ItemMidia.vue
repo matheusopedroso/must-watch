@@ -1,6 +1,7 @@
 <script>
 /* cache compartilhado por todas as linhas: cada título é buscado no TMDB uma vez só */
-import { resumoSerie as resumoSerieCache, tmdb as tmdbCache } from '@/services/tmdb'
+import { resumoSerie as resumoSerieCache } from '@/services/tmdb/series'
+import { tmdb as tmdbCache } from '@/services/tmdb/cliente'
 const postersCache = new Map()
 function posterDoTmdb(tipo, id) {
   const chave = `${tipo}:${id}`
@@ -23,7 +24,7 @@ function posterDoTmdb(tipo, id) {
 import { computed, ref } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
 import BotaoVisto from './BotaoVisto.vue'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 import { midiaDeEntrada } from '@/utils/midia'
 import { useUiStore } from '@/stores/ui'
 

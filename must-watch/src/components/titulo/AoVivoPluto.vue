@@ -7,7 +7,7 @@
  * pluto/canais e pluto/grade: 1 leitura cada a cada 30 min, guardadas no aparelho.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { carregarCanaisFixosPlutoFirebase, carregarGradePlutoFirebase } from '@/services/firebase'
+import { carregarCanaisFixosPlutoFirebase, carregarGradePlutoFirebase } from '@/services/firebase/pluto'
 import { exibicaoDoTitulo, linkCanalPluto, noAr, quandoPassaPluto } from '@/utils/pluto'
 
 const props = defineProps({

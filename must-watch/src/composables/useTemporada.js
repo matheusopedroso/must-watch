@@ -6,7 +6,8 @@
  */
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { detalhes as buscarDetalhes, episodiosDaTemporada } from '@/services/tmdb'
+import { detalhes as buscarDetalhes } from '@/services/tmdb/detalhes'
+import { episodiosDaTemporada } from '@/services/tmdb/series'
 import { temporadasParaAcompanhar } from '@/utils/inicio'
 
 export function useTemporada({ aoCarregar = () => {} } = {}) {

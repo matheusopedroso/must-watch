@@ -9,7 +9,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { usePessoasStore } from '@/stores/pessoas'
-import { listarDubladoresIncompletosFirebase } from '@/services/firebase'
+import { listarDubladoresIncompletosFirebase } from '@/services/firebase/pessoas'
 import { useUiStore } from '@/stores/ui'
 import DescricoesEmLote from '@/components/DescricoesEmLote.vue'
 

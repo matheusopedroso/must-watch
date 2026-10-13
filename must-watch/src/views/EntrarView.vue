@@ -7,7 +7,8 @@
  * Link de convite: /entrar?convite=MW-XXXX-XXXX já preenche o código.
  */
 import { computed, onMounted, ref, watch } from 'vue'
-import { emAlta, imagem } from '@/services/tmdb'
+import { emAlta } from '@/services/tmdb/descoberta'
+import { imagem } from '@/services/tmdb/imagens'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'

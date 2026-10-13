@@ -2,7 +2,7 @@
 import { voltarOu } from '@/utils/navegacao'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
@@ -15,18 +15,15 @@ import AbaElenco from '@/components/titulo/AbaElenco.vue'
 import AbaDetalhes from '@/components/titulo/AbaDetalhes.vue'
 import ModaisDublagem from '@/components/titulo/ModaisDublagem.vue'
 import AoVivoPluto from '@/components/titulo/AoVivoPluto.vue'
-import ModalCanalPluto from '@/components/titulo/ModalCanalPluto.vue'
-import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
-import { imagem, imagemFundo } from '@/services/tmdb'
+import { imagem, imagemFundo } from '@/services/tmdb/imagens'
 import { plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
 import { temporadasParaAcompanhar } from '@/utils/inicio'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
-import ModalCartaoCompartilhar from '@/components/ModalCartaoCompartilhar.vue'
 import { dadosDaSerie, dadosDoFilme, nomeDeArquivo, notasDosEpisodios } from '@/utils/cartaoCompartilhar'
 import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
 import { useTitulo } from '@/composables/useTitulo'
@@ -35,6 +32,12 @@ import { useProgressoDaSerie } from '@/composables/useProgressoDaSerie'
 import { corMetacritic, metaDoTitulo, statusDaSerie } from '@/utils/titulo'
 import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
 import { useApagarDublagem } from '@/composables/useApagarDublagem'
+import { useJaAbriu } from '@/composables/useJaAbriu'
+
+/* modais que a maioria nunca abre: baixam no primeiro uso (useJaAbriu), não com a página */
+const ModalCanalPluto = defineAsyncComponent(() => import('@/components/titulo/ModalCanalPluto.vue'))
+const ModalEpisodiosPessoa = defineAsyncComponent(() => import('@/components/ModalEpisodiosPessoa.vue'))
+const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
 
 const router = useRouter()
 const avaliacoes = useAvaliacoesStore()
@@ -140,6 +143,10 @@ const {
   vendoMaisAcoes, maisAcoes, maisAtivo, escolherMaisAcao, editandoPluto, versaoPluto,
   compartilhar,
 } = useAcoesTitulo(midia, { podeGerarImagem: podeCompartilharCartao, abrirImagem: () => { cartaoAberto.value = true } })
+// os modais preguiçosos (lá em cima) entram na página na primeira vez que abrem
+const montarEpisodios = useJaAbriu(pessoaEpisodios)
+const montarCartao = useJaAbriu(cartaoAberto)
+const montarPluto = useJaAbriu(editandoPluto)
 
 // outro título: as listas de Direção/Roteiro voltam a mostrar só 5 nomes
 </script>
@@ -373,6 +380,7 @@ const {
 
   <!-- episódios de um ator na série: o mesmo modal da página da pessoa -->
   <ModalEpisodiosPessoa
+    v-if="montarEpisodios"
     :aberto="Boolean(pessoaEpisodios)"
     :serie-id="midia?.id ?? null"
     :temporadas="(midia?.temporadasDetalhes || []).map((t) => t.numero)"
@@ -401,6 +409,7 @@ const {
   <ModaisDublagem ref="modais" :midia="midia" :elenco-completo="elencoCompleto" />
 
   <ModalCartaoCompartilhar
+    v-if="montarCartao"
     :aberto="cartaoAberto"
     :dados="dadosDoCartao"
     :cena-url="midia?.fundo ? imagemFundo(midia.fundo) : null"
@@ -409,7 +418,7 @@ const {
     :descricao="descricaoDoCartao"
     @fechar="cartaoAberto = false"
   />
-  <ModalCanalPluto v-if="ehAdmin" :aberto="editandoPluto" :midia="midia" @salvo="versaoPluto++" @fechar="editandoPluto = false" />
+  <ModalCanalPluto v-if="ehAdmin && montarPluto" :aberto="editandoPluto" :midia="midia" @salvo="versaoPluto++" @fechar="editandoPluto = false" />
 </template>
 
 <style scoped>

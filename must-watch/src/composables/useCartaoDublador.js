@@ -13,7 +13,7 @@ import { computed, ref } from 'vue'
 import { useConfigStore } from '@/stores/config'
 import { useHistoricoStore } from '@/stores/historico'
 import { usePlano } from '@/composables/usePlano'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 import { corDoDestaque, destaqueAplicado } from '@/utils/aparencia'
 import { dadosDoDublador, temCartaoDublador } from '@/utils/cartaoDublador'
 

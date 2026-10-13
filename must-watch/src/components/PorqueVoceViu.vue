@@ -6,7 +6,8 @@
  */
 import { computed, ref, watch } from 'vue'
 import FaixaTitulos from './FaixaTitulos.vue'
-import { temChave, titulosRelacionados } from '@/services/tmdb'
+import { temChave } from '@/services/tmdb/cliente'
+import { titulosRelacionados } from '@/services/tmdb/relacionados'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'

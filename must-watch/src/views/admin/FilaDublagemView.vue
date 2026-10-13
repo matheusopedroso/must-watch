@@ -6,8 +6,9 @@
  */
 import IconeApp from '@/components/IconeApp.vue'
 import { computed, ref, watch } from 'vue'
-import { obrasComDublagemFirebase } from '@/services/firebase'
-import { imagem, popularesNoBrasil } from '@/services/tmdb'
+import { obrasComDublagemFirebase } from '@/services/firebase/dublagens/importacao'
+import { imagem } from '@/services/tmdb/imagens'
+import { popularesNoBrasil } from '@/services/tmdb/descoberta'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useUiStore } from '@/stores/ui'
 

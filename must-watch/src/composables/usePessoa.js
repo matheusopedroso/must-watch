@@ -9,7 +9,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { detalhesAtor } from '@/services/tmdb'
+import { detalhesAtor } from '@/services/tmdb/pessoas'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { ehIdLocal } from '@/utils/pessoaLocal'

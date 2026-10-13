@@ -8,13 +8,8 @@
  */
 import { useLocalStorage } from '@vueuse/core'
 import { copiaDasListas, decisaoAoAbrir } from '@/utils/listas'
-import {
-  firebaseConfigurado,
-  obterUsuarioFirebase,
-  garantirUsuarioFirebase,
-  carregarListasFirebase,
-  salvarListasFirebase,
-} from '@/services/firebase'
+import { firebaseConfigurado, obterUsuarioFirebase, garantirUsuarioFirebase } from '@/services/firebase/base'
+import { carregarListasFirebase, salvarListasFirebase } from '@/services/firebase/usuario'
 
 export function criarSincroniaListas({ queroVer, listas, identidade = () => null }) {
   let firebaseUid = null

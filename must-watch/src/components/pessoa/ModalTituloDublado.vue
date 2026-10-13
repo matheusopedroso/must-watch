@@ -1,7 +1,7 @@
 <script setup>
 /* Modal com os atores que esta pessoa dublou numa obra. */
 import IconeApp from '@/components/IconeApp.vue'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 import { rotuloTemporadas } from '@/utils/temporadas'
 import { usePessoasStore } from '@/stores/pessoas'
 import ModalBase from '@/components/ModalBase.vue'

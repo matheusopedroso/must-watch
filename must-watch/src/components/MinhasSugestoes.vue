@@ -6,7 +6,7 @@
 import IconeApp from '@/components/IconeApp.vue'
 import { computed, ref } from 'vue'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
-import { listarMinhasSugestoesFirebase } from '@/services/firebase'
+import { listarMinhasSugestoesFirebase } from '@/services/firebase/sugestoes'
 import { useUiStore } from '@/stores/ui'
 
 const ui = useUiStore()

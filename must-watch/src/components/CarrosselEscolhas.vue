@@ -9,7 +9,8 @@
  */
 import IconeApp from '@/components/IconeApp.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { imagem, semanaAtual, srcsetPoster } from '@/services/tmdb'
+import { imagem, srcsetPoster } from '@/services/tmdb/imagens'
+import { semanaAtual } from '@/services/tmdb/relacionados'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'

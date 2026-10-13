@@ -14,7 +14,7 @@ import VozDaRetrospectiva from '@/components/retrospectiva/VozDaRetrospectiva.vu
 import DestaquesDaRetrospectiva from '@/components/retrospectiva/DestaquesDaRetrospectiva.vue'
 import { useRetrospectiva } from '@/composables/useRetrospectiva'
 import { useUiStore } from '@/stores/ui'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 import { contar, faixaDeFilmes, faixaDeSeries, vazio } from '@/utils/retrospectiva'
 import { nomeDeArquivo } from '@/utils/cartaoCompartilhar'
 import { temCartaoRetrospectiva } from '@/utils/cartaoRetrospectiva'

@@ -6,8 +6,8 @@
  * consulta a API da wiki só ao pedir (não usa o Firestore).
  */
 import { computed, onMounted, ref } from 'vue'
-import { carregarCoberturaFirebase } from '@/services/firebase'
-import { contarPaginasDasCategorias } from '@/services/dublagemWiki'
+import { carregarCoberturaFirebase } from '@/services/firebase/indices'
+import { contarPaginasDasCategorias } from '@/services/dublagemWiki/api'
 import { ROTULO_ORIGEM } from '@/utils/origemDublagem'
 import { useUiStore } from '@/stores/ui'
 

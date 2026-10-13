@@ -13,7 +13,7 @@ import ModalFiltros from '@/components/ModalFiltros.vue'
 import { useConfigStore } from '@/stores/config'
 import { useSessaoStore, FILTROS_CONTEUDO, FILTROS_RAPIDOS } from '@/stores/sessao'
 import { useUiStore } from '@/stores/ui'
-import { temChave } from '@/services/tmdb'
+import { temChave } from '@/services/tmdb/cliente'
 import { chaveData } from '@/utils/midia'
 
 const config = useConfigStore()
@@ -175,7 +175,7 @@ const mensagemErro = computed(() => {
   </div>
 
   <!-- Continuar Assistindo é da conta: só aparece para quem entrou com o Google -->
-  <ContinuarAssistindo v-if="conta.conectadoGoogle" />
+  <ContinuarAssistindo v-if="conta.pareceGoogle" />
 
   <EstadoVazio v-if="!temChave()" titulo="Falta a chave da API">
     <template #texto>Crie o arquivo <code>.env.local</code> com a sua <code>VITE_TMDB_KEY</code> e reinicie o <code>npm run dev</code>.</template>

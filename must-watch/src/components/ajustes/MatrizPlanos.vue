@@ -17,7 +17,7 @@
 import { computed, ref, watch } from 'vue'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import Interruptor from '@/components/Interruptor.vue'
-import { salvarPlanosFirebase } from '@/services/firebase'
+import { salvarPlanosFirebase } from '@/services/firebase/indices'
 import { definirMatrizDePlanos, usePlano } from '@/composables/usePlano'
 import {
   CHAVES_DE_LIMITE,

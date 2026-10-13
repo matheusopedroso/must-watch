@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
-import { listarDubladoresFirebase, carregarIndiceBuscaDubladoresFirebase } from '@/services/firebase'
+import { listarDubladoresFirebase, carregarIndiceBuscaDubladoresFirebase } from '@/services/firebase/pessoas'
 import { useDublagensStore } from '@/stores/dublagens'
 
 /*

@@ -9,10 +9,10 @@
  * (só ao abrir a lista; ao salvar de novo pela página do título, passam a guardar).
  */
 import { computed, onMounted, ref } from 'vue'
-import {
-  atualizarGradePlutoFirebase, carregarCanaisFixosPlutoFirebase, carregarGradePlutoFirebase, salvarCanalFixoPlutoFirebase,
-} from '@/services/firebase'
-import { imagem, normalizar, tmdb } from '@/services/tmdb'
+import { atualizarGradePlutoFirebase, carregarCanaisFixosPlutoFirebase, carregarGradePlutoFirebase, salvarCanalFixoPlutoFirebase } from '@/services/firebase/pluto'
+import { imagem } from '@/services/tmdb/imagens'
+import { normalizar } from '@/services/tmdb/formato'
+import { tmdb } from '@/services/tmdb/cliente'
 import { useUiStore } from '@/stores/ui'
 import { linkCanalPluto, listaCanaisFixos, noAr, normalizarTituloPluto } from '@/utils/pluto'
 

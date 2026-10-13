@@ -6,8 +6,8 @@ import FotoPessoa from '@/components/FotoPessoa.vue'
 import { watchDebounced } from '@vueuse/core'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
-import { buscarAtores } from '@/services/tmdb'
-import { buscarPessoasLocaisFirebase } from '@/services/firebase'
+import { buscarAtores } from '@/services/tmdb/busca'
+import { buscarPessoasLocaisFirebase } from '@/services/firebase/pessoas'
 import { limparTemporadas } from '@/utils/temporadas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { limparVersoesDoDublador, versoesDoDublador } from '@/utils/versoesDublagem'
@@ -106,7 +106,7 @@ function adicionar(pessoa) {
     lista.value[trocando.value] = { ...atual, id: pessoa.id || null, local: pessoa.local || null, nome: pessoa.nome, foto: pessoa.foto || null, origem: 'manual' }
     // aprende: o nome antigo (como veio da wiki) passa a apontar para esta pessoa nas próximas importações
     if (atual?.nome) {
-      Promise.all([import('@/services/firebase'), import('@/services/dublagemWiki')])
+      Promise.all([import('@/services/firebase/pessoas.js'), import('@/services/dublagemWiki/marcacao')])
         .then(([{ salvarApelidoDublagemFirebase }, { normalizarNome }]) => salvarApelidoDublagemFirebase(normalizarNome(atual.nome), pessoa))
         .catch(() => {})
     }

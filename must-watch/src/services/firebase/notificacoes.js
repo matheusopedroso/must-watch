@@ -10,6 +10,7 @@
  * O SDK do FCM só é baixado quando a pessoa liga de verdade.
  */
 import { firebaseConfigurado, garantirUsuarioFirebase, obterAppFirebase, obterContextoFirestore } from './base.js'
+import { guardarTokenDoAparelho, tokenDesteAparelho } from '@/utils/tokenPush'
 
 const CHAVE_VAPID = import.meta.env.VITE_FIREBASE_VAPID_KEY || ''
 // fica em /public e trata o push na mão (sem SDK): ver o comentário lá
@@ -45,14 +46,8 @@ const comLimite = (promessa, ms = TEMPO_LIMITE_MS) => Promise.race([
 
 export const permissaoAvisos = () => (typeof Notification === 'undefined' ? 'indisponivel' : Notification.permission)
 
-/* este aparelho já está ligado? (o token guardado é só deste navegador) */
-const CHAVE_LOCAL = 'mustwatch:push-token'
-export const tokenDesteAparelho = () => {
-  try { return localStorage.getItem(CHAVE_LOCAL) || '' } catch { return '' }
-}
-const guardarToken = (token) => {
-  try { token ? localStorage.setItem(CHAVE_LOCAL, token) : localStorage.removeItem(CHAVE_LOCAL) } catch { /* sem armazenamento */ }
-}
+/* este aparelho já está ligado? (o token guardado é só deste navegador — utils/tokenPush.js) */
+export { tokenDesteAparelho }
 
 /*
  * register() devolve o registro assim que ele existe, mas o service worker ainda pode estar
@@ -117,7 +112,7 @@ export async function ligarAvisosPush() {
       criadoEm: Date.now(),
     }, { merge: true })
 
-    guardarToken(token)
+    guardarTokenDoAparelho(token)
     return { ok: true }
   } catch (erro) {
     console.error('[Must Watch] Falha ao ligar os avisos no celular:', erro)
@@ -188,7 +183,7 @@ export async function renovarRegistroPush() {
       const { doc, deleteDoc } = contexto.firestore
       await deleteDoc(doc(contexto.db, 'usuarios', usuario.uid, 'aparelhos', antigo)).catch(() => {})
     }
-    guardarToken('')
+    guardarTokenDoAparelho('')
   } catch (erro) {
     console.error('[Must Watch] Falha ao limpar o registro antigo:', erro)
   }
@@ -198,7 +193,7 @@ export async function renovarRegistroPush() {
 /* Desliga só NESTE aparelho (os outros continuam recebendo) */
 export async function desligarAvisosPush() {
   const token = tokenDesteAparelho()
-  guardarToken('')
+  guardarTokenDoAparelho('')
   if (!token) return { ok: true }
   try {
     const [app, { getMessaging, deleteToken }] = await Promise.all([obterAppFirebase(), import('firebase/messaging')])

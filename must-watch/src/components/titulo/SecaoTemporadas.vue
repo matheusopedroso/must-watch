@@ -3,7 +3,8 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
-import { episodiosDaTemporada, imagem } from '@/services/tmdb'
+import { episodiosDaTemporada } from '@/services/tmdb/series'
+import { imagem } from '@/services/tmdb/imagens'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
 

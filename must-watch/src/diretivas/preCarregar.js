@@ -1,4 +1,4 @@
-import { detalhes } from '@/services/tmdb'
+import { detalhes } from '@/services/tmdb/detalhes'
 
 /*
  * v-pre-carregar="midia": começa a buscar os detalhes do título antes da página abrir —
@@ -9,7 +9,7 @@ import { detalhes } from '@/services/tmdb'
  */
 const jaPedidos = new Set()
 
-function preCarregar(midia) {
+export function preCarregar(midia) {
   if (!midia?.tipo || !midia?.id) return
   const chave = `${midia.tipo}:${midia.id}`
   if (jaPedidos.has(chave)) return

@@ -10,19 +10,8 @@
 import { useLocalStorage } from '@vueuse/core'
 import { precisaCargaCompleta, semRemovidosLista, semRemovidosMapa, proximaMarca, comPendente, semPendente } from '@/utils/sincronia'
 import { mesclarEpisodios, mesclarHistorico, oQueSubir } from '@/utils/historico'
-import {
-  firebaseConfigurado,
-  obterUsuarioFirebase,
-  garantirUsuarioFirebase,
-  carregarDadosFirebase,
-  carregarResetSincFirebase,
-  salvarHistoricoFirebase,
-  salvarHistoricoEmLoteFirebase,
-  removerHistoricoFirebase,
-  salvarEpisodioFirebase,
-  removerEpisodioFirebase,
-  limparColecaoFirebase,
-} from '@/services/firebase'
+import { firebaseConfigurado, obterUsuarioFirebase, garantirUsuarioFirebase } from '@/services/firebase/base'
+import { carregarDadosFirebase, carregarResetSincFirebase, salvarHistoricoFirebase, salvarHistoricoEmLoteFirebase, removerHistoricoFirebase, salvarEpisodioFirebase, removerEpisodioFirebase, limparColecaoFirebase } from '@/services/firebase/usuario'
 
 const pendentesVazios = () => ({ historico: [], episodios: [] })
 

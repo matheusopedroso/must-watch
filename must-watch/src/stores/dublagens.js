@@ -6,20 +6,10 @@ import { normalizarFicha } from '@/utils/fichaDublagem'
 import { limparVersoesDoDublador } from '@/utils/versoesDublagem'
 import { origemValida } from '@/utils/origemDublagem'
 import { idDaPessoa, idLocalDe } from '@/utils/pessoaLocal'
-import {
-  carregarDublagensFirebase,
-  carregarPerfilEDublagensDoDubladorFirebase,
-  salvarPerfilDubladorFirebase,
-  carregarDubladoresDoAtorFirebase,
-  marcarAutoImportFirebase,
-  salvarDublagensEmLoteFirebase,
-  sincronizarPessoaFirebase,
-  apagarDublagemObraFirebase,
-  excluirDubladorFirebase,
-  desligarDubladorDoTmdbFirebase,
-  transferirDublagensFirebase, limparNomeEstudio,
-  salvarFichaDublagemFirebase,
-} from '@/services/firebase'
+import { carregarDublagensFirebase, marcarAutoImportFirebase, salvarDublagensEmLoteFirebase, salvarFichaDublagemFirebase } from '@/services/firebase/dublagens/obra'
+import { carregarPerfilEDublagensDoDubladorFirebase, salvarPerfilDubladorFirebase, carregarDubladoresDoAtorFirebase, sincronizarPessoaFirebase, transferirDublagensFirebase } from '@/services/firebase/dublagens/dubladores'
+import { apagarDublagemObraFirebase, excluirDubladorFirebase, desligarDubladorDoTmdbFirebase } from '@/services/firebase/dublagens/exclusoes'
+import { limparNomeEstudio } from '@/services/firebase/estudios'
 
 /*
  * Dubladores por obra: dados.value[chaveDaObra][atorId] = { lista: [{ id, nome, foto, estudio, temporadas, observacao, origem }] }

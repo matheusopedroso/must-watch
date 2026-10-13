@@ -1,7 +1,7 @@
 <script setup>
 /* Os destaques do período: o título com a sua maior nota, o gênero, o mês e o dia da semana */
 import { computed } from 'vue'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
 import { contar } from '@/utils/retrospectiva'
 

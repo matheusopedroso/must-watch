@@ -1,13 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import {
-  carregarPessoaFirebase,
-  carregarPessoasDesativadasFirebase,
-  carregarPessoasFirebase,
-  definirPessoaDesativadaFirebase,
-  salvarPessoaFirebase,
-} from '@/services/firebase'
-import { buscarPerfilDubladorWiki } from '@/services/dublagemWiki'
+import { carregarPessoaFirebase, carregarPessoasDesativadasFirebase, carregarPessoasFirebase, definirPessoaDesativadaFirebase, salvarPessoaFirebase } from '@/services/firebase/pessoas'
 import { cacheDiario } from '@/utils/cacheDiario'
 import { MAX_GUARDADOS, ordemDaLista, paraLista, paraMapa, usar } from '@/utils/complementosPessoas'
 
@@ -120,6 +113,8 @@ export const usePessoasStore = defineStore('pessoas', () => {
   async function completarPelaWiki(id, nome) {
     const k = chave(id)
     if (!k || !nome) return { status: 'sem-pagina' }
+    // sob demanda: o leitor da wiki não entra nas páginas que só leem pessoas
+    const { buscarPerfilDubladorWiki } = await import('@/services/dublagemWiki/perfis')
     const perfil = await buscarPerfilDubladorWiki(nome, { exato: true })
     if (!perfil) return { status: 'sem-pagina' }
 

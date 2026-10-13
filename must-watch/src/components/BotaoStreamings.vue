@@ -9,7 +9,8 @@
 import IconeApp from '@/components/IconeApp.vue'
 import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { listaProvedores, imagem } from '@/services/tmdb'
+import { listaProvedores } from '@/services/tmdb/listas'
+import { imagem } from '@/services/tmdb/imagens'
 import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 

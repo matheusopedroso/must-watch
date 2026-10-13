@@ -8,7 +8,7 @@
  *   - índice da Busca: indices/dubladoresBusca (sem fotos se passar de ~900 KB)
  */
 import { computed, onMounted, ref } from 'vue'
-import { carregarSaudeFirebase } from '@/services/firebase'
+import { carregarSaudeFirebase } from '@/services/firebase/indices'
 
 const saude = ref(null)
 const carregando = ref(true)

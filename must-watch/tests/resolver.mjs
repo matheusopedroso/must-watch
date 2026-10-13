@@ -5,7 +5,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const SRC = new URL('../src/', import.meta.url)
 const STUBS = new URL('./stubs/', import.meta.url)
 
-// "@/services/firebase" e o "./base.js" dos módulos do Firebase viram stubs
+// "@/services/firebase" (os testes) e "@/services/firebase/<módulo>" (o app) viram o stub;
+// o "./base.js" dos módulos do Firebase, o stub da base
 const STUB = {
   '@/services/firebase': 'firebase.js',
   '@/utils/armazenamento': 'armazenamento.js', // puxa o cliente do TMDB, que precisa do Vite
@@ -23,7 +24,7 @@ const trocarStore = (url) => {
 
 function comExtensao(url) {
   const caminho = fileURLToPath(url)
-  // só arquivos: "@/services/tmdb" é o tmdb.js, não a pasta tmdb/ ao lado dele
+  // só arquivos: "@/x" é o x.js, não uma pasta x/ ao lado dele
   for (const c of [caminho, `${caminho}.js`, `${caminho}/index.js`]) {
     if (existsSync(c) && statSync(c).isFile()) return pathToFileURL(c).href
   }
@@ -32,6 +33,10 @@ function comExtensao(url) {
 
 export async function resolve(especificador, contexto, proximo) {
   if (STUB[especificador]) return { url: new URL(STUB[especificador], STUBS).href, shortCircuit: true }
+  // o app importa cada módulo do Firebase direto (sem barril); um teste ainda pode testar o módulo de verdade
+  if (especificador.startsWith('@/services/firebase/') && contexto.parentURL?.startsWith(SRC.href)) {
+    return { url: new URL(STUB['@/services/firebase'], STUBS).href, shortCircuit: true }
+  }
   // ./base.js (firebase/*.js) e ../base.js (firebase/dublagens/*.js) viram o stub
   if ((especificador === './base.js' || especificador === '../base.js') && contexto.parentURL?.includes('/services/firebase/')) {
     return { url: new URL('firebase-base.js', STUBS).href, shortCircuit: true }

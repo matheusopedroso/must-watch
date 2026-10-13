@@ -9,7 +9,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useEstudiosStore } from '@/stores/estudios'
-import { limparNomeEstudio } from '@/services/firebase'
+import { limparNomeEstudio } from '@/services/firebase/estudios'
 import { semTitulos } from '@/utils/estudio'
 
 export function useEstudio() {

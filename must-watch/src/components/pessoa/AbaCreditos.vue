@@ -5,7 +5,7 @@
  * conteúdo adulto borrado (só em Atuação, quando não liberado nos Ajustes).
  */
 import { computed, ref, watch } from 'vue'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'

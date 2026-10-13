@@ -15,6 +15,8 @@
  *
  * Sem VITE_SENTRY_DSN no build, nada disso roda — é o caso do ambiente de desenvolvimento.
  */
+import { quandoParado } from '@/utils/quandoParado'
+
 const DSN = import.meta.env.VITE_SENTRY_DSN || ''
 /*
  * Só erros, de propósito. O rastro de desempenho (browserTracingIntegration) custa 17 KB
@@ -118,10 +120,7 @@ function ouvirCedo() {
 }
 
 /* roda quando o navegador estiver à toa — e no máximo em 5 s, se ele nunca ficar */
-function quandoOcioso(fn) {
-  if ('requestIdleCallback' in window) requestIdleCallback(fn, { timeout: 5_000 })
-  else setTimeout(fn, 2_000)
-}
+const quandoOcioso = (fn) => quandoParado(fn, { limite: 5_000 })
 
 /*
  * Liga o Sentry. Chamado no main.js depois do app.mount().

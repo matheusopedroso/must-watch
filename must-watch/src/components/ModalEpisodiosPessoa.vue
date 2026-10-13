@@ -7,7 +7,7 @@
 import { dataCurta as formatarData } from '@/utils/midia'
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
-import { temporadasDaPessoaNaSerie, episodiosDaPessoaNaTemporada } from '@/services/tmdb'
+import { temporadasDaPessoaNaSerie, episodiosDaPessoaNaTemporada } from '@/services/tmdb/series'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },

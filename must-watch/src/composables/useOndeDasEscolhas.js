@@ -8,7 +8,7 @@
  *   ondeDe(m)              { lista, rotulo, meu } (utils/provedores.js)
  */
 import { computed, ref } from 'vue'
-import { ondeAssistir } from '@/services/tmdb'
+import { ondeAssistir } from '@/services/tmdb/descoberta'
 import { useConfigStore } from '@/stores/config'
 import { analisarProvedor, resumoOndeAssistir } from '@/utils/provedores'
 import { OPCOES_ONDE } from '@/utils/escolhas'

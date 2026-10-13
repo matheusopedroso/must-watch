@@ -6,8 +6,8 @@
 import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
-import { imagem } from '@/services/tmdb'
-import { limparNomeEstudio, slugEstudio } from '@/services/firebase'
+import { imagem } from '@/services/tmdb/imagens'
+import { limparNomeEstudio, slugEstudio } from '@/services/firebase/estudios'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },

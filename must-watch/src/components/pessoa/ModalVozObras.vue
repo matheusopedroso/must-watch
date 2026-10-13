@@ -1,7 +1,7 @@
 <script setup>
 /* Modal com as obras de um grupo de voz (dublador desta pessoa, ou ator que ela dublou). */
 import IconeApp from '@/components/IconeApp.vue'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 import { rotuloTemporadas } from '@/utils/temporadas'
 import ModalBase from '@/components/ModalBase.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'

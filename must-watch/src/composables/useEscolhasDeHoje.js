@@ -20,7 +20,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
-import { descobrir, duracaoEOnde, ondeAssistir } from '@/services/tmdb'
+import { descobrir, duracaoEOnde, ondeAssistir } from '@/services/tmdb/descoberta'
 import { buscarPorFrase } from '@/services/jargao'
 import { useHistoricoStore } from '@/stores/historico'
 import { useConfigStore } from '@/stores/config'

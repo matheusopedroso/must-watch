@@ -5,7 +5,7 @@
 import { TIPOS } from '@/utils/midia'
 import { personagemPtBr } from '@/utils/personagem'
 import { premiosPtBr } from '@/utils/premios'
-import { chamarFuncaoFirebase } from '@/services/firebase'
+import { chamarFuncaoFirebase } from '@/services/firebase/base'
 import { tmdb } from './cliente.js'
 import { normalizar } from './formato.js'
 import { idiomaAtual, paisAtual } from '@/utils/regiao'

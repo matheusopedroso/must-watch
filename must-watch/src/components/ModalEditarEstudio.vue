@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorSituacao from '@/components/SeletorSituacao.vue'
-import { buscarPerfilEstudioWiki } from '@/services/dublagemWiki'
+import { buscarPerfilEstudioWiki } from '@/services/dublagemWiki/perfis'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },

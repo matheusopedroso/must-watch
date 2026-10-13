@@ -7,7 +7,7 @@
  *   estado: 'carregando' | 'pronto' | 'indisponivel' (sem Firebase, índice ainda não gerado ou erro)
  */
 import { computed, ref, watch } from 'vue'
-import { carregarVozesDasObrasFirebase } from '@/services/firebase'
+import { carregarVozesDasObrasFirebase } from '@/services/firebase/indices'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { cacheDiario } from '@/utils/cacheDiario'
 import { vozesCobrem, vozesDasChaves } from '@/utils/vozes'

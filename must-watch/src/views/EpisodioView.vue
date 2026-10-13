@@ -4,9 +4,9 @@
  * useElencoDoEpisodio; a dublagem (da série, filtrada pela temporada), useDublagemDoEpisodio;
  * as regras, utils/episodio.js. Aqui ficam as ações da tela: visto, avaliar, compartilhar.
  */
-import { computed, nextTick, ref } from 'vue'
+import { computed, defineAsyncComponent, nextTick, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { imagem, imagemFundo, srcsetCena } from '@/services/tmdb'
+import { imagem, imagemFundo, srcsetCena } from '@/services/tmdb/imagens'
 import { useHistoricoStore } from '@/stores/historico'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useUiStore } from '@/stores/ui'
@@ -37,10 +37,13 @@ import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import SecaoAvaliacoes from '@/components/titulo/SecaoAvaliacoes.vue'
-import ModalDubladores from '@/components/ModalDubladores.vue'
-import ModalDublador from '@/components/ModalDublador.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
-import ModalCartaoCompartilhar from '@/components/ModalCartaoCompartilhar.vue'
+import { useJaAbriu } from '@/composables/useJaAbriu'
+
+/* modais que baixam no primeiro uso (useJaAbriu), não com a página */
+const ModalDubladores = defineAsyncComponent(() => import('@/components/ModalDubladores.vue'))
+const ModalDublador = defineAsyncComponent(() => import('@/components/ModalDublador.vue'))
+const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
 
 const route = useRoute()
 const router = useRouter()
@@ -171,6 +174,10 @@ const { cartaoAberto, dadosDoCartao, podeCompartilharCartao, dublagemDoCartao } 
   cor,
 }), { elenco: () => gruposElenco.value.principais, dubladoresDe: dubladoresNoEpisodio })
 const nomeDoArquivoDoCartao = computed(() => nomeDeArquivo(serie.value?.name || 'must-watch', `t${temporada.value}e${numero.value}`))
+// os modais preguiçosos (lá em cima) entram na página na primeira vez que abrem
+const montarVendo = useJaAbriu(atorVendo)
+const montarEditando = useJaAbriu(atorDublagem)
+const montarCartao = useJaAbriu(cartaoAberto)
 </script>
 
 <template>
@@ -362,6 +369,7 @@ const nomeDoArquivoDoCartao = computed(() => nomeDeArquivo(serie.value?.name || 
     </div>
   </div>
   <ModalCartaoCompartilhar
+    v-if="montarCartao"
     :aberto="cartaoAberto"
     :dados="dadosDoCartao"
     :cena-url="episodio?.imagem ? imagemFundo(episodio.imagem) : (serie?.backdrop_path ? imagemFundo(serie.backdrop_path) : null)"
@@ -370,6 +378,7 @@ const nomeDoArquivoDoCartao = computed(() => nomeDeArquivo(serie.value?.name || 
     @fechar="cartaoAberto = false"
   />
   <ModalDubladores
+    v-if="montarVendo"
     :aberto="Boolean(atorVendo)"
     :ator="atorVendo"
     :titulo="serie?.name || ''"
@@ -380,6 +389,7 @@ const nomeDoArquivoDoCartao = computed(() => nomeDeArquivo(serie.value?.name || 
   />
 
   <ModalDublador
+    v-if="montarEditando"
     :aberto="Boolean(atorDublagem)"
     :ator="atorDublagem"
     :titulo="serie?.name || ''"

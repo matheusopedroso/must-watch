@@ -5,7 +5,7 @@
  * prévia com seleção e gravação em lote. Biografias escritas à mão nunca entram.
  */
 import { computed, ref } from 'vue'
-import { listarDubladoresParaDescricaoFirebase, salvarBiografiasEmLoteFirebase } from '@/services/firebase'
+import { listarDubladoresParaDescricaoFirebase, salvarBiografiasEmLoteFirebase } from '@/services/firebase/pessoas'
 import { descricaoDublador } from '@/utils/gerarDescricao'
 import { useUiStore } from '@/stores/ui'
 

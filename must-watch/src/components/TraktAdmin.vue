@@ -10,7 +10,7 @@
  * a função no ar ainda é a antiga e qualquer outra conclusão daqui é inútil.
  */
 import { computed, ref } from 'vue'
-import { chamarFuncaoFirebase } from '@/services/firebase'
+import { chamarFuncaoFirebase } from '@/services/firebase/base'
 import { useUiStore } from '@/stores/ui'
 
 const VERSAO_ESPERADA = 'historico-2026-10-10b'

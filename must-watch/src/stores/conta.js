@@ -1,12 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import {
-  consumirErroLoginGoogle,
-  entrarComGoogle,
-  obterEstadoContaFirebase,
-  resgatarConviteFirebase,
-  sairDaContaGoogle,
-} from '@/services/firebase'
+import { consumirErroLoginGoogle, entrarComGoogle, haviaSessaoGoogle, obterEstadoContaFirebase, sairDaContaGoogle } from '@/services/firebase/base'
 import { useHistoricoStore } from '@/stores/historico'
 import { useListasStore } from '@/stores/listas'
 import { useAcompanhamentoStore } from './acompanhamento'
@@ -60,6 +54,16 @@ export const useContaStore = defineStore('conta', () => {
    * precisa do código de novo. Sair da conta apaga esse salvo.
    */
   const acesso = computed(() => (usuario.value ? Boolean(usuario.value.acesso) : acessoSalvo.value))
+
+  const conectadoGoogle = computed(() => Boolean(usuario.value?.anonimo === false && usuario.value?.email))
+  /*
+   * "Parece Google" até a conferência: o Firebase só sobe depois da primeira tela (main.js), e a
+   * marca de sessão Google deste aparelho deixa a Início desenhar o "Continuar assistindo" de
+   * cara, em vez de ele surgir segundos depois empurrando tudo. Só para o que é do aparelho
+   * (o histórico local); o que precisa da conta de verdade continua em `conectadoGoogle`.
+   */
+  const sessaoGoogleSalva = haviaSessaoGoogle()
+  const pareceGoogle = computed(() => conectadoGoogle.value || (!verificada.value && sessaoGoogleSalva))
 
   async function atualizar(forcarToken = false) {
     if (atualizacaoPendente) return atualizacaoPendente
@@ -161,6 +165,8 @@ export const useContaStore = defineStore('conta', () => {
     erro.value = ''
     carregando.value = true
     try {
+      // sob demanda: só quem digita um código precisa do módulo dos convites
+      const { resgatarConviteFirebase } = await import('@/services/firebase/convites')
       await resgatarConviteFirebase(codigo)
       await atualizar(true)
       if (!usuario.value?.acesso) throw new Error('O código foi aceito, mas o acesso ainda não chegou. Tente entrar de novo.')
@@ -183,7 +189,8 @@ export const useContaStore = defineStore('conta', () => {
     anonimo: computed(() => Boolean(usuario.value?.anonimo)),
     // plano da assinatura (claim do token; admin vale como Cinéfilo) — ver utils/planos.js
     plano: computed(() => planoDaConta(usuario.value)),
-    conectadoGoogle: computed(() => Boolean(usuario.value?.anonimo === false && usuario.value?.email)),
+    conectadoGoogle,
+    pareceGoogle,
     atualizar,
     entrarGoogle,
     sairGoogle,

@@ -8,8 +8,9 @@
  * Respeita "Meus streamings": com o filtro ligado e sem a Pluto TV marcada, nem lê a grade.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { carregarGradePlutoFirebase } from '@/services/firebase'
-import { buscar, imagem } from '@/services/tmdb'
+import { carregarGradePlutoFirebase } from '@/services/firebase/pluto'
+import { buscar } from '@/services/tmdb/busca'
+import { imagem } from '@/services/tmdb/imagens'
 import { filmesNoAr, posterPluto, linkCanalPluto, normalizarTituloPluto, mostrarFaixaPluto } from '@/utils/pluto'
 import { useUiStore } from '@/stores/ui'
 import { useHistoricoStore } from '@/stores/historico'

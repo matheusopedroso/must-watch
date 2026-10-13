@@ -16,7 +16,8 @@
  *   const { formato, itens } = useFaixaMidias(() => comCena.value, …)
  */
 import { computed, ref, watch } from 'vue'
-import { cenasDosTitulos, temChave } from '@/services/tmdb'
+import { cenasDosTitulos } from '@/services/tmdb/relacionados'
+import { temChave } from '@/services/tmdb/cliente'
 import { useConfigStore } from '@/stores/config'
 
 export function useCenasDaLista(obterItens) {

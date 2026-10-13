@@ -7,8 +7,10 @@ import { computed, ref, watch } from 'vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 import { watchDebounced } from '@vueuse/core'
 import ModalBase from '@/components/ModalBase.vue'
-import { buscarAtores, detalhesAtor, imagem } from '@/services/tmdb'
-import { buscarPessoasLocaisFirebase, carregarPessoasDesativadasFirebase } from '@/services/firebase'
+import { buscarAtores } from '@/services/tmdb/busca'
+import { detalhesAtor } from '@/services/tmdb/pessoas'
+import { imagem } from '@/services/tmdb/imagens'
+import { buscarPessoasLocaisFirebase, carregarPessoasDesativadasFirebase } from '@/services/firebase/pessoas'
 import { idLocalDe } from '@/utils/pessoaLocal'
 
 const props = defineProps({

@@ -1,4 +1,4 @@
-import { episodiosDaTemporada } from '@/services/tmdb'
+import { episodiosDaTemporada } from '@/services/tmdb/series'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
 import { lancadosNaoVistos, planejarAnteriores, temporadasDe, textosAnteriores } from '@/utils/anteriores'

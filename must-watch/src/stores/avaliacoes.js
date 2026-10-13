@@ -1,15 +1,8 @@
 import { defineStore } from 'pinia'
 import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
-import {
-  carregarAvaliacoesPublicas,
-  obterUsuarioFirebase,
-  garantirUsuarioFirebase,
-  obterEstadoContaFirebase,
-  removerAvaliacaoPublicaFirebase,
-  ocultarAvaliacaoPublicaFirebase,
-  salvarAvaliacaoPublicaFirebase,
-} from '@/services/firebase'
+import { carregarAvaliacoesPublicas, removerAvaliacaoPublicaFirebase, ocultarAvaliacaoPublicaFirebase, salvarAvaliacaoPublicaFirebase } from '@/services/firebase/avaliacoes'
+import { obterUsuarioFirebase, garantirUsuarioFirebase, obterEstadoContaFirebase } from '@/services/firebase/base'
 
 export const useAvaliacoesStore = defineStore('avaliacoes', () => {
   const dados = useLocalStorage('mustwatch:avaliacoes', {})

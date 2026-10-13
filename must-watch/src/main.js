@@ -13,16 +13,17 @@ import { preCarregarTelas } from './router/preCarregarTelas'
 import { useHistoricoStore } from './stores/historico'
 import { useListasStore } from './stores/listas'
 import { useConfigStore } from './stores/config'
-import { carregarPlanosFirebase, lerPlanosDoAparelho } from './services/firebase'
+import { carregarPlanosFirebase, lerPlanosDoAparelho } from '@/services/firebase/indices'
 import { aplicarMatriz } from './utils/planos'
 import { aplicarRegiao } from './utils/regiao'
 import { definirMatrizDePlanos } from './composables/usePlano'
 import { useContaStore } from './stores/conta'
 // Importado cedo: o aviso de "pode instalar" do navegador pode chegar antes da tela montar
 import './stores/instalacao'
-import { inicializarAutenticacao } from './services/firebase'
+import { inicializarAutenticacao } from '@/services/firebase/base'
 import { identificarUsuario, iniciarSentry, rastrearErro } from './services/sentry'
 import { limparCachesGrandes } from './utils/armazenamento'
+import { depoisDaAbertura } from './utils/quandoParado'
 
 // antes de tudo: sem espaço no localStorage, até o login do Firebase deixa de ser salvo
 limparCachesGrandes()
@@ -94,8 +95,8 @@ app.directive('surgir', surgir) // imagem aparece com fade ao carregar (v-surgir
 app.directive('pre-carregar', preCarregar) // detalhes do título buscados no toque/hover (v-pre-carregar)
 
 // O localStorage já está disponível de imediato. A sincronização remota fica
-// para depois da primeira renderização, evitando que Auth/Firestore concorram
-// com os recursos críticos da tela inicial.
+// para depois da primeira tela (iniciarFirebase, no fim), evitando que Auth/Firestore
+// concorram com os recursos críticos da tela inicial.
 const historico = useHistoricoStore(pinia)
 const listas = useListasStore(pinia)
 const config = useConfigStore(pinia)
@@ -147,4 +148,14 @@ const iniciarFirebase = async () => {
   }
 }
 
-void iniciarFirebase()
+/*
+ * Depois da primeira tela (utils/quandoParado.js). O SDK do Firebase baixava e compilava junto
+ * com a Início e atrasava os primeiros cartões no celular. O que a tela pede antes disso
+ * (salvar, ler um índice) sobe o Firebase sozinho — tudo nele é sob demanda. Voltando do login
+ * do Google (redirect), não espera: a sessão nova precisa entrar na hora.
+ */
+const voltandoDoGoogle = () => {
+  try { return Object.keys(sessionStorage).some((k) => k.startsWith('firebase:pendingRedirect')) } catch { return false }
+}
+if (voltandoDoGoogle()) void iniciarFirebase()
+else depoisDaAbertura(router, iniciarFirebase)

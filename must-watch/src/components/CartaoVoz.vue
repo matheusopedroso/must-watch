@@ -1,6 +1,6 @@
 <script setup>
 import IconeApp from '@/components/IconeApp.vue'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 
 // Cartão das listas de dublagem: foto redonda (pessoa) ou pôster (título),

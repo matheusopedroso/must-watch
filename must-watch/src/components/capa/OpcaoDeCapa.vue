@@ -12,7 +12,8 @@
  */
 import { onMounted, ref } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
-import { imagem, posterSemTitulo } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
+import { posterSemTitulo } from '@/services/tmdb/relacionados'
 
 const props = defineProps({
   item: { type: Object, required: true },

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 import { analisarProvedor } from '@/utils/provedores'
 
 const props = defineProps({ provedores: { type: Object, default: null } })

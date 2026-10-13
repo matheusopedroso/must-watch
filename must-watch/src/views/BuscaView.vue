@@ -6,7 +6,7 @@
  */
 import { computed, onActivated, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { emAlta } from '@/services/tmdb'
+import { emAlta } from '@/services/tmdb/descoberta'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useRecentesStore } from '@/stores/recentes'
 import { useBusca } from '@/composables/useBusca'

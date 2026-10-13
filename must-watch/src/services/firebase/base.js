@@ -171,7 +171,7 @@ function lembrarSessaoGoogle(usuario) {
     if (usuario && !usuario.isAnonymous) localStorage.setItem(MARCA_GOOGLE, usuario.uid)
   } catch { /* sem localStorage */ }
 }
-function haviaSessaoGoogle() {
+export function haviaSessaoGoogle() {
   try { return Boolean(localStorage.getItem(MARCA_GOOGLE)) } catch { return false }
 }
 function esquecerSessaoGoogle() {

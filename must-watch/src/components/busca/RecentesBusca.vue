@@ -4,7 +4,7 @@
  * recentes (tocar refaz a busca; × tira da lista) e os últimos títulos abertos.
  * Fica dentro do <form> do campo: o mousedown.prevent não tira o foco do campo ao tocar.
  */
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 import { useRecentesStore } from '@/stores/recentes'
 import { useUiStore } from '@/stores/ui'
 

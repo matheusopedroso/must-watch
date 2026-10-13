@@ -17,7 +17,7 @@
  */
 import IconeApp from '@/components/IconeApp.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { imagem, imagemFundo, srcsetFundo } from '@/services/tmdb'
+import { imagem, imagemFundo, srcsetFundo } from '@/services/tmdb/imagens'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'

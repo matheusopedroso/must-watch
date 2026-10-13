@@ -6,12 +6,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { useContaStore } from './conta'
-import {
-  carregarListasSalvasFirebase,
-  carregarListasPopularesFirebase,
-  definirListaSalvaFirebase,
-  esquecerListasSalvas,
-} from '@/services/firebase'
+import { carregarListasSalvasFirebase, carregarListasPopularesFirebase, definirListaSalvaFirebase, esquecerListasSalvas } from '@/services/firebase/listasPublicas'
 
 export const useListasPublicasStore = defineStore('listasPublicas', () => {
   const conta = useContaStore()

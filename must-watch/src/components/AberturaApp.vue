@@ -14,6 +14,8 @@ import AvatarConta from '@/components/AvatarConta.vue'
 
 const MAX_SPLASH = 1500
 const TEMPO_SAUDACAO = 3200
+// o Firebase sobe depois da primeira tela (main.js): o "olá" espera a conta por até isto
+const MAX_ESPERA_SAUDACAO = 5000
 const CHAVE = 'mustwatch:abertura-vista'
 
 const ui = useUiStore()
@@ -29,14 +31,25 @@ const saudacao = ref(false)
 
 const primeiroNome = computed(() => String(conta.usuario?.nome || '').trim().split(/\s+/)[0] || '')
 
+function saudar() {
+  if (!conta.conectadoGoogle || !primeiroNome.value) return
+  saudacao.value = true
+  setTimeout(() => { saudacao.value = false }, TEMPO_SAUDACAO)
+}
+
 function encerrar() {
   if (!splash.value) return
   splash.value = false
   try { sessionStorage.setItem(CHAVE, '1') } catch { /* sem sessionStorage */ }
-  if (conta.conectadoGoogle && primeiroNome.value) {
-    saudacao.value = true
-    setTimeout(() => { saudacao.value = false }, TEMPO_SAUDACAO)
-  }
+  // conta Google ainda não conferida: o "olá" vem quando ela chegar (depois disso, já é tarde)
+  if (conta.verificada || !conta.pareceGoogle) return saudar()
+  const limite = setTimeout(() => parar(), MAX_ESPERA_SAUDACAO)
+  const parar = watch(() => conta.verificada, (ok) => {
+    if (!ok) return
+    parar()
+    clearTimeout(limite)
+    saudar()
+  })
 }
 
 onMounted(async () => {

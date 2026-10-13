@@ -6,7 +6,7 @@
  *   grupo: um item de agruparEpisodios (utils/proximoEpisodio.js)
  *   → { serie, temporada, episodio } | null   (null: em dia com tudo que existe, ou erro)
  */
-import { episodiosDaTemporada, resumoSerie } from '@/services/tmdb'
+import { episodiosDaTemporada, resumoSerie } from '@/services/tmdb/series'
 import { maiorProgresso, proximoCandidato } from '@/utils/proximoEpisodio'
 
 export async function proximoEpisodio(grupo) {

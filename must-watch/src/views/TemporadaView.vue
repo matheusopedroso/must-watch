@@ -5,9 +5,9 @@
  * dubladores filtrados por ela). Quem carrega é useTemporada; os vistos e o progresso,
  * useVistosDaTemporada; o elenco (só ao abrir a aba), useElencoDaTemporada.
  */
-import { computed, nextTick, ref } from 'vue'
+import { computed, defineAsyncComponent, nextTick, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { imagem, imagemFundo, srcsetCena } from '@/services/tmdb'
+import { imagem, imagemFundo, srcsetCena } from '@/services/tmdb/imagens'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useTemporada } from '@/composables/useTemporada'
 import { useVistosDaTemporada } from '@/composables/useVistosDaTemporada'
@@ -24,12 +24,15 @@ import EstadoVazio from '@/components/EstadoVazio.vue'
 import Abas from '@/components/Abas.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
-import ModalDubladores from '@/components/ModalDubladores.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
-import ModalCartaoCompartilhar from '@/components/ModalCartaoCompartilhar.vue'
+import { useJaAbriu } from '@/composables/useJaAbriu'
+
+/* modais que baixam no primeiro uso (useJaAbriu), não com a página */
+const ModalDubladores = defineAsyncComponent(() => import('@/components/ModalDubladores.vue'))
+const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
 
 const route = useRoute()
 const router = useRouter()
@@ -119,6 +122,9 @@ const { cartaoAberto, dadosDoCartao, podeCompartilharCartao, dublagemDoCartao } 
   cor,
 }), { pronto: () => Boolean(serie.value), elenco: () => serie.value?.elenco, dubladoresDe: dubladoresNaTemporada })
 const nomeDoArquivoDoCartao = computed(() => nomeDeArquivo(serie.value?.titulo || 'must-watch', tituloTemporada.value))
+// os modais preguiçosos (lá em cima) entram na página na primeira vez que abrem
+const montarVendo = useJaAbriu(atorVendo)
+const montarCartao = useJaAbriu(cartaoAberto)
 
 // a folha nativa do celular ou, sem ela, copiar o link (utils/compartilharLink.js)
 const compartilharNativo = useCompartilhar()
@@ -312,6 +318,7 @@ function compartilhar() {
     </div>
 
     <ModalCartaoCompartilhar
+      v-if="montarCartao"
       :aberto="cartaoAberto"
       :dados="dadosDoCartao"
       :cena-url="serie?.fundo ? imagemFundo(serie.fundo) : null"
@@ -322,6 +329,7 @@ function compartilhar() {
     />
 
     <ModalDubladores
+      v-if="montarVendo"
       :aberto="Boolean(atorVendo)"
       :ator="atorVendo"
       :titulo="serie?.titulo || ''"

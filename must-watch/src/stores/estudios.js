@@ -2,16 +2,7 @@ import { defineStore } from 'pinia'
 import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
-import {
-  carregarEstudiosFirebase,
-  carregarObrasDoEstudioFirebase,
-  salvarEstudioFirebase,
-  salvarDadosEstudioFirebase,
-  definirEstudioDesativadoFirebase,
-  renomearEstudioFirebase,
-  transferirDublagensEstudioFirebase,
-  slugEstudio,
-} from '@/services/firebase'
+import { carregarEstudiosFirebase, carregarObrasDoEstudioFirebase, salvarEstudioFirebase, salvarDadosEstudioFirebase, definirEstudioDesativadoFirebase, renomearEstudioFirebase, transferirDublagensEstudioFirebase, slugEstudio } from '@/services/firebase/estudios'
 
 export const useEstudiosStore = defineStore('estudios', () => {
   const itens = useLocalStorage('mustwatch:estudios-cache', [])

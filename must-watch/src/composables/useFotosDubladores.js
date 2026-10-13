@@ -9,7 +9,7 @@
  * local de todos de uma vez; o TMDB só para quem continua sem foto nenhuma (fica em cache).
  */
 import { ref, watch } from 'vue'
-import { tmdb } from '@/services/tmdb'
+import { tmdb } from '@/services/tmdb/cliente'
 import { usePessoasStore } from '@/stores/pessoas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 

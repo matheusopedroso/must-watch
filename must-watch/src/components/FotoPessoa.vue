@@ -1,7 +1,7 @@
 <script setup>
 import IconeApp from '@/components/IconeApp.vue'
 import { computed } from 'vue'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 
 // Foto redonda de pessoa; sem foto, mostra a silhueta.
 // Tamanho: prop `tamanho` (px) ou a variável --foto-tamanho num elemento acima

@@ -5,8 +5,9 @@
  * Leituras: 1 consulta da fila + 1 da dublagem da obra ao aceitar (com cache).
  */
 import { computed, inject, onMounted, ref, watch } from 'vue'
-import { imagem } from '@/services/tmdb'
-import { limparNomeEstudio, listarSugestoesPendentesFirebase, resolverSugestaoFirebase } from '@/services/firebase'
+import { imagem } from '@/services/tmdb/imagens'
+import { limparNomeEstudio } from '@/services/firebase/estudios'
+import { listarSugestoesPendentesFirebase, resolverSugestaoFirebase } from '@/services/firebase/sugestoes'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { useUiStore } from '@/stores/ui'

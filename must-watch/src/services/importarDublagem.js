@@ -2,11 +2,16 @@
  * Importação de dublagem da Dublagem Wiki — lógica compartilhada entre o
  * modal (manual, com prévia) e a importação automática ao abrir um título.
  */
-import { buscarAtores, origemDaPessoa } from '@/services/tmdb'
-import { carregarApelidosDublagemFirebase, carregarPessoasDesativadasFirebase } from '@/services/firebase'
+import { buscarAtores } from '@/services/tmdb/busca'
+import { origemDaPessoa } from '@/services/tmdb/pessoas'
+import { carregarApelidosDublagemFirebase, carregarPessoasDesativadasFirebase } from '@/services/firebase/pessoas'
 import { normalizarFicha } from '@/utils/fichaDublagem'
 import { corrigirNome } from '@/utils/corrigirNome'
-import { buscarPaginasWiki, fonteDaPagina, interpretarTextoSimples, interpretarWikitexto, lerFichaDublagem, lerInfoboxObra, normalizarNome, obterWikitexto, pareceWikitexto } from '@/services/dublagemWiki'
+import { buscarPaginasWiki, fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki/api'
+import { interpretarTextoSimples, pareceWikitexto } from '@/services/dublagemWiki/textoSimples'
+import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
+import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
+import { normalizarNome } from '@/services/dublagemWiki/marcacao'
 
 export const mesmoDublador = (a, b) =>
   (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)

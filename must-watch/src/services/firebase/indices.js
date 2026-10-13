@@ -1,5 +1,4 @@
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
-import { gerarIndiceBuscaDubladoresFirebase, gerarIndicePessoasLocaisFirebase, listaDeDubladores } from './pessoas.js'
 import { apagarCopia, modoTesteAtivo } from '@/services/modoTeste'
 import { chaveCurta, lerVozes, montarVozesDasObras, partesNecessarias } from '@/utils/vozes'
 import { cacheDiario } from '@/utils/cacheDiario'
@@ -25,6 +24,8 @@ export async function gerarIndicesDeLeituraFirebase() {
     getDocs(collection(contexto.db, 'dubladores')),
     getDocs(collection(contexto.db, 'pessoas')),
   ])
+  // só o admin gera: o módulo de pessoas fica fora da abertura (main.js lê os planos daqui)
+  const { gerarIndiceBuscaDubladoresFirebase, gerarIndicePessoasLocaisFirebase, listaDeDubladores } = await import('./pessoas.js')
   const docsDubladores = dubladoresSnap.docs
   const lista = listaDeDubladores(docsDubladores)
   const busca = await gerarIndiceBuscaDubladoresFirebase(lista)

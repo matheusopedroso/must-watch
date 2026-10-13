@@ -5,7 +5,7 @@
  *
  *   const itens = useLocalStorage('mustwatch:historico', [], { onError: aoFaltarEspaco('mustwatch:historico', () => itens.value) })
  */
-import { liberarEspacoCacheTmdb } from '@/services/tmdb'
+import { liberarEspacoCacheTmdb } from '@/services/tmdb/cliente'
 
 const ehFaltaDeEspaco = (erro) =>
   erro?.name === 'QuotaExceededError' || erro?.name === 'NS_ERROR_DOM_QUOTA_REACHED' || erro?.code === 22 || erro?.code === 1014

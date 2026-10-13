@@ -13,7 +13,7 @@
  * Some sozinha com menos de `minimo` itens (fora o carregando).
  */
 import { nextTick, ref, watch } from 'vue'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 import { useTrilho } from '@/composables/useTrilho'
 import CabecalhoSecao from './CabecalhoSecao.vue'
 

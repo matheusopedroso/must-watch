@@ -6,7 +6,7 @@
  *   compacto: menu do sininho (imagem e textos menores)
  * Quem usa decide o que o clique faz (@click).
  */
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 
 defineProps({
   titulo: { type: String, required: true },

@@ -15,11 +15,7 @@ import { useUiStore } from '@/stores/ui'
 import CoberturaDublagem from '@/components/CoberturaDublagem.vue'
 import IndiceBuscaDubladores from '@/components/IndiceBuscaDubladores.vue'
 import SaudeDocumentos from '@/components/SaudeDocumentos.vue'
-import {
-  contarProblemasDublagemFirebase,
-  listarProblemasDublagemFirebase,
-  resolverProblemasDublagemFirebase,
-} from '@/services/firebase'
+import { contarProblemasDublagemFirebase, listarProblemasDublagemFirebase, resolverProblemasDublagemFirebase } from '@/services/firebase/auditoria'
 
 const ui = useUiStore()
 

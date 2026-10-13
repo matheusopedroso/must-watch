@@ -10,7 +10,7 @@
  * carrossel já mostrou (`exibido`) nunca é apagada por uma resposta nova.
  */
 import { ref } from 'vue'
-import { extrasDoCarrossel } from '@/services/tmdb'
+import { extrasDoCarrossel } from '@/services/tmdb/relacionados'
 
 export function useArtesDasEscolhas({ inicial = {}, aoGuardar = () => {} } = {}) {
   const extras = ref(inicial) // chave -> { poster, fundo, classificacao, exibido? }

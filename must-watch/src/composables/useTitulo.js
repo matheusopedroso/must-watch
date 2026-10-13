@@ -11,7 +11,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { detalhes as buscarDetalhes, notasDoTitulo } from '@/services/tmdb'
+import { detalhes as buscarDetalhes, notasDoTitulo } from '@/services/tmdb/detalhes'
 import { useUiStore } from '@/stores/ui'
 import { useListasStore } from '@/stores/listas'
 import { TIPOS } from '@/utils/midia'

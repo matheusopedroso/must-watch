@@ -1,6 +1,6 @@
 <script setup>
 /* "Últimas páginas" da importação em lote: o resultado de cada uma, com link para o título e para a wiki */
-import { urlDaPagina } from '@/services/dublagemWiki'
+import { urlDaPagina } from '@/services/dublagemWiki/api'
 import { ROTULOS } from '@/utils/importacaoLote'
 
 defineProps({ registro: { type: Array, required: true } })

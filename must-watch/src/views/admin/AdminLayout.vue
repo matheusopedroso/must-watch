@@ -8,7 +8,8 @@ import { computed, onMounted, provide, ref } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import Abas from '@/components/Abas.vue'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
-import { contarPedidosRemocaoFirebase, contarSugestoesPendentesFirebase } from '@/services/firebase'
+import { contarPedidosRemocaoFirebase } from '@/services/firebase/remocoes'
+import { contarSugestoesPendentesFirebase } from '@/services/firebase/sugestoes'
 
 const route = useRoute()
 

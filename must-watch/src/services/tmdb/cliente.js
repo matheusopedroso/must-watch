@@ -1,6 +1,20 @@
 /*
  Cliente do TMDB: a chave, a função tmdb() (timeout, retry, fila de concorrência,
  deduplicação) e o cache em memória/localStorage com validade por tipo de consulta.
+
+ Toda comunicação com o TMDB (e o OMDb, via Cloud Function) passa por esta pasta, e as telas
+ nunca recebem os dados crus: tudo sai no formato de normalizar(). Cada tela importa direto do
+ módulo do assunto (sem um arquivo que reúna todos: ele puxava a pasta inteira para a abertura):
+   cliente      chave, tmdb() (timeout, retry, fila), cache e "esquecer"
+   imagens      endereços e srcset das imagens
+   formato      normalizar() — filme e série no mesmo objeto
+   detalhes     detalhes completos, ficha técnica, classificação, trailers, notas
+   series       temporadas, episódios e participação de pessoas
+   relacionados coleção, mais deste elenco, carrossel da Início, recomendações
+   descoberta   discover, novidades, onde assistir, populares, em alta
+   busca        títulos, pessoas, palavras-chave e gêneros
+   pessoas      filmografia e perfil de atores e diretores
+   listas       por palavra-chave, por gênero e provedores
 */
 import { TIPOS } from '@/utils/midia'
 import { modoTesteAtivo, economia, lerCopia, guardarCopia } from '@/services/modoTeste'

@@ -7,7 +7,7 @@
  * Trocar de temporada recomeça; resposta da temporada anterior é descartada.
  */
 import { computed, ref, watch } from 'vue'
-import { elencoDaTemporada } from '@/services/tmdb'
+import { elencoDaTemporada } from '@/services/tmdb/series'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useFotoDoComplemento } from '@/composables/useFotoDoComplemento'

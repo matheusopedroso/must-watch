@@ -5,7 +5,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
-import { descobrir } from '@/services/tmdb'
+import { descobrir } from '@/services/tmdb/descoberta'
 import { useConfigStore } from './config'
 import { useHistoricoStore } from './historico'
 import { useContaStore } from './conta'

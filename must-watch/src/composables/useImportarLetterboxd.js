@@ -10,7 +10,7 @@
  *   const { etapa, progresso, resultado, erro, importar, cancelar } = useImportarLetterboxd()
  */
 import { computed, ref } from 'vue'
-import { procurarFilme } from '@/services/tmdb'
+import { procurarFilme } from '@/services/tmdb/busca'
 import { useHistoricoStore } from '@/stores/historico'
 import { useListasStore } from '@/stores/listas'
 import { lerZip, zipSuportado } from '@/utils/zip'

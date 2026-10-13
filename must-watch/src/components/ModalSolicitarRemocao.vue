@@ -5,7 +5,7 @@
  */
 import { ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
-import { criarPedidoRemocaoFirebase } from '@/services/firebase'
+import { criarPedidoRemocaoFirebase } from '@/services/firebase/remocoes'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },

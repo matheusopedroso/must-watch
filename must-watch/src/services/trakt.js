@@ -4,7 +4,7 @@
  * protocolo HTTP oficial de callable diretamente, evitando carregar
  * firebase/functions no bundle do navegador.
  */
-import { garantirUsuarioFirebase, obterUsuarioFirebase } from '@/services/firebase'
+import { garantirUsuarioFirebase, obterUsuarioFirebase } from '@/services/firebase/base'
 
 const FUNCTIONS_BASE_URL = 'https://southamerica-east1-filmtoday-1276.cloudfunctions.net'
 

@@ -5,12 +5,12 @@
  */
 import IconeApp from '@/components/IconeApp.vue'
 import { computed, nextTick, ref, watch } from 'vue'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
 import { useIntersectionObserver } from '@vueuse/core'
 import { useConfigStore } from '@/stores/config'
 import { formatoDosCartoes, medidasDaFaixa } from '@/utils/faixa'
-import { filmesDaColecao } from '@/services/tmdb'
+import { filmesDaColecao } from '@/services/tmdb/relacionados'
 import CartaoMidia from '@/components/CartaoMidia.vue'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 

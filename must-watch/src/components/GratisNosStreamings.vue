@@ -12,7 +12,8 @@
  */
 import { onMounted, ref } from 'vue'
 import FaixaTitulos from './FaixaTitulos.vue'
-import { descobrir, ondeAssistir, temChave } from '@/services/tmdb'
+import { descobrir, ondeAssistir } from '@/services/tmdb/descoberta'
+import { temChave } from '@/services/tmdb/cliente'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
 import { analisarProvedor } from '@/utils/provedores'

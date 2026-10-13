@@ -6,7 +6,7 @@
  * O servidor refaz o índice da Busca todo domingo; o botão é para atualizar na hora.
  */
 import { ref } from 'vue'
-import { gerarIndicesDeLeituraFirebase } from '@/services/firebase'
+import { gerarIndicesDeLeituraFirebase } from '@/services/firebase/indices'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { useUiStore } from '@/stores/ui'
 

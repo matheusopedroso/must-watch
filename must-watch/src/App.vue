@@ -10,6 +10,7 @@ import AvisoToast from '@/components/AvisoToast.vue'
 import IndicadorModoTeste from '@/components/IndicadorModoTeste.vue'
 import ModalConfirmacao from '@/components/ModalConfirmacao.vue'
 import RodapeApp from '@/components/app/RodapeApp.vue'
+import { depoisDaAbertura } from '@/utils/quandoParado'
 import { useUiStore } from '@/stores/ui'
 import { useTraktStore } from '@/stores/trakt'
 import { useContaStore } from '@/stores/conta'
@@ -108,7 +109,8 @@ onMounted(() => {
     if (conectado) void trakt.sincronizar({ silencioso: true })
   }
 
-  void iniciar()
+  // junto com o Firebase, depois da primeira tela (main.js; utils/quandoParado.js)
+  depoisDaAbertura(router, iniciar)
 })
 
 // No celular o app fica aberto em segundo plano por dias, e o onMounted acima só

@@ -1,8 +1,22 @@
 /*
  Acesso à Dublagem Wiki: JSONP direto do navegador com reserva na Cloud Function,
  busca de páginas, wikitexto, categorias e imagens.
+
+ Dublagem Wiki (Fandom / MediaWiki), conteúdo sob CC BY-SA: sempre exibir o crédito com link
+ para a página de origem (o app grava `fonte` junto com a dublagem). A API do Fandom não libera
+ CORS, então as consultas vão por JSONP e, se falharem, pela Cloud Function `dublagemWiki` (só
+ admin); a leitura do wikitexto fica no app. Cada tela importa direto do módulo do assunto (sem
+ um arquivo que reúna todos — ele puxava o leitor inteiro para páginas que não o usam):
+   api          busca, wikitexto, categorias, imagens (JSONP + Cloud Function)
+   marcacao     limpar marcação, campos, seções, tabelas, nomes
+   infobox      título/ano, ficha da dublagem, temporadas, estúdios
+   interpretar  página da obra → linhas de dublagem
+   dublanet     páginas antigas em texto corrido
+   perfis       perfil de dublador e de estúdio
+   textoSimples ficha colada como texto
+ WIKI_BASE e WIKI_NOME ficam em utils/fontes.js.
 */
-import { chamarFuncaoFirebase } from '@/services/firebase'
+import { chamarFuncaoFirebase } from '@/services/firebase/base'
 import { WIKI_BASE, WIKI_NOME } from '@/utils/fontes'
 
 export const urlDaPagina = (titulo) =>

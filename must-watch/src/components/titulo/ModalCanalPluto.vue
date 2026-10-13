@@ -5,7 +5,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
-import { carregarCanaisFixosPlutoFirebase, salvarCanalFixoPlutoFirebase } from '@/services/firebase'
+import { carregarCanaisFixosPlutoFirebase, salvarCanalFixoPlutoFirebase } from '@/services/firebase/pluto'
 import { slugDoCanalPluto, linkCanalPluto } from '@/utils/pluto'
 import { useUiStore } from '@/stores/ui'
 

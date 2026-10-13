@@ -7,7 +7,8 @@
  */
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { detalhesEpisodio, ondeAssistir, resumoSerie } from '@/services/tmdb'
+import { detalhesEpisodio, resumoSerie } from '@/services/tmdb/series'
+import { ondeAssistir } from '@/services/tmdb/descoberta'
 import { chaveDoEpisodio } from '@/utils/episodio'
 
 export function useEpisodio({ aoCarregar = async () => {} } = {}) {

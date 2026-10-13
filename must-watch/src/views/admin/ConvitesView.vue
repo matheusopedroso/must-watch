@@ -6,7 +6,7 @@
  */
 import { onMounted, ref, computed } from 'vue'
 import { useUiStore } from '@/stores/ui'
-import { alterarAtivoConviteFirebase, criarConviteFirebase, listarConvitesFirebase } from '@/services/firebase'
+import { alterarAtivoConviteFirebase, criarConviteFirebase, listarConvitesFirebase } from '@/services/firebase/convites'
 
 const ui = useUiStore()
 

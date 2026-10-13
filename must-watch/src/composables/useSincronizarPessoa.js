@@ -1,5 +1,6 @@
 import { ref } from 'vue'
-import { detalhesAtor, esquecerObrasTMDB, esquecerPessoaTMDB } from '@/services/tmdb'
+import { detalhesAtor } from '@/services/tmdb/pessoas'
+import { esquecerObrasTMDB, esquecerPessoaTMDB } from '@/services/tmdb/cliente'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useUiStore } from '@/stores/ui'
 

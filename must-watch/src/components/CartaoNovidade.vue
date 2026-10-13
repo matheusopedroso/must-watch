@@ -8,7 +8,8 @@
  */
 import { computed, ref } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
-import { imagem, ondeAssistir } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
+import { ondeAssistir } from '@/services/tmdb/descoberta'
 import { analisarProvedor, resumoOndeAssistir } from '@/utils/provedores'
 import { useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'

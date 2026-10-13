@@ -17,14 +17,9 @@ import { defineStore } from 'pinia'
 import { chaveTemporada } from '@/utils/inicio'
 import { inscricaoPush } from '@/utils/avisos'
 import { useLocalStorage } from '@vueuse/core'
-import {
-  firebaseConfigurado,
-  obterUsuarioFirebase,
-  garantirUsuarioFirebase,
-  tokenDesteAparelho,
-  carregarAcompanhamentoFirebase,
-  salvarAcompanhamentoFirebase,
-} from '@/services/firebase'
+import { firebaseConfigurado, obterUsuarioFirebase, garantirUsuarioFirebase } from '@/services/firebase/base'
+import { tokenDesteAparelho } from '@/utils/tokenPush'
+import { carregarAcompanhamentoFirebase, salvarAcompanhamentoFirebase } from '@/services/firebase/usuario'
 
 const vazio = () => ({ pausadas: {}, acompanhando: {} })
 
@@ -97,7 +92,7 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
   /* lista enxuta para a rotina diária de avisos (functions/notificacoes.js) */
   async function avisarServidorDoPush(uidAtual) {
     try {
-      const { salvarInscricaoPush } = await import('@/services/firebase')
+      const { salvarInscricaoPush } = await import('@/services/firebase/notificacoes.js')
       await salvarInscricaoPush(uidAtual, inscricaoPush(estado.value, tiposDeAviso()))
     } catch (erro) {
       console.error('[Must Watch] Falha ao atualizar os avisos do celular:', erro)

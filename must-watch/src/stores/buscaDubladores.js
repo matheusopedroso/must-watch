@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
-import { carregarIndiceBuscaDubladoresFirebase } from '@/services/firebase'
+import { carregarIndiceBuscaDubladoresFirebase } from '@/services/firebase/pessoas'
 import { normalizarBusca } from '@/composables/useListaPesquisavel'
 
 /*

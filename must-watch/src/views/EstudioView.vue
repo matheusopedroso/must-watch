@@ -6,7 +6,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
 import { useEstudio } from '@/composables/useEstudio'
 import { useAdminEstudio } from '@/composables/useAdminEstudio'

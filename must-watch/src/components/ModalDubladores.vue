@@ -10,7 +10,7 @@ import { usePessoasStore } from '@/stores/pessoas'
 import { useContaStore } from '@/stores/conta'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { slugEstudio } from '@/services/firebase'
+import { slugEstudio } from '@/services/firebase/estudios'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },

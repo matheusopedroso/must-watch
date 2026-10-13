@@ -6,7 +6,7 @@
  * A rotina de verdade roda sozinha todo dia às 9h (functions/notificacoes.js).
  */
 import { ref } from 'vue'
-import { chamarFuncaoFirebase } from '@/services/firebase'
+import { chamarFuncaoFirebase } from '@/services/firebase/base'
 import { useUiStore } from '@/stores/ui'
 
 const ui = useUiStore()

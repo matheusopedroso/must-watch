@@ -8,10 +8,9 @@
  */
 import { onBeforeUnmount, ref } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
-import {
-  buscar, buscarDiretores, buscarAtores, buscarPalavrasChave, obrasDaPalavraChave, buscarGeneros, obrasDoGenero,
-} from '@/services/tmdb'
-import { buscarPessoasLocaisFirebase } from '@/services/firebase'
+import { buscar, buscarDiretores, buscarAtores, buscarPalavrasChave, buscarGeneros } from '@/services/tmdb/busca'
+import { obrasDaPalavraChave, obrasDoGenero } from '@/services/tmdb/listas'
+import { buscarPessoasLocaisFirebase } from '@/services/firebase/pessoas'
 import { useBuscaDubladoresStore } from '@/stores/buscaDubladores'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useRecentesStore } from '@/stores/recentes'

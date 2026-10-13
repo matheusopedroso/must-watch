@@ -159,10 +159,23 @@ export default defineConfig(async ({ command }) => {
           codeSplitting: {
             minSize: 20_000,
             groups: [
+              /*
+               * O Firebase em pedaços por produto: num grupo só, quem precisava do login baixava
+               * junto o Firestore, o Storage e o Messaging (~95 KB). Cada um sobe sob demanda
+               * (import() em services/firebase/*), e o núcleo (app, util…) fica no 'firebase'.
+               */
+              ...['auth', 'firestore', 'app-check', 'storage', 'messaging|installations'].map((produto) => ({
+                name: `firebase-${produto.split('|')[0]}`,
+                test: new RegExp(`node_modules[\\\\/](@firebase[\\\\/](${produto})|firebase[\\\\/](${produto}))[\\\\/]`),
+                minSize: 0,
+                priority: 31,
+              })),
               {
+                // o núcleo (app, util, component, logger e o idb do Auth): sem mínimo de tamanho,
+                // senão ele se espalha pelos outros pedaços e um 'vendor' da abertura passa a puxar o Auth
                 name: 'firebase',
-                test: /node_modules[\\/](@firebase|firebase)[\\/]/,
-                minSize: 20_000,
+                test: /node_modules[\\/](@firebase|firebase|idb)[\\/]/,
+                minSize: 0,
                 priority: 30,
               },
               {

@@ -2,8 +2,6 @@ import { computed, ref, watch } from 'vue'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { useUiStore } from '@/stores/ui'
-import { encontrarPaginaAutomatica, estudiosUsados, listaFinal } from '@/services/importarDublagem'
-import { idAuditoriaObra, registrarProblemaDublagem, resolverProblemaDublagem } from '@/services/auditoriaDublagens'
 
 // obras já tentadas nesta aba do navegador (evita repetir ao voltar para o mesmo título)
 const tentadosNaSessao = new Set()
@@ -13,7 +11,8 @@ const tentadosNaSessao = new Set()
  *  - carrega a dublagem assim que o título abre (1 leitura, cache de 30 min);
  *  - para o admin, se a obra não tem dublador e não houve tentativa recente,
  *    busca a página na Dublagem Wiki e importa em segundo plano (só o que é seguro).
- * midia e ehAdmin são refs/computeds da página.
+ * midia e ehAdmin são refs/computeds da página. A importação (wiki, parser, auditoria) só é
+ * baixada quando roda — e só roda para o admin: a página do título não carrega nada disso.
  * Devolve { importandoAuto, situacaoAuto, importarAutomaticamente }.
  */
 export function useImportacaoAutomatica(midia, ehAdmin) {
@@ -54,7 +53,14 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
     if (!c) return
     importandoAuto.value = c
     ui.avisar('Procurando a dublagem na Dublagem Wiki…')
+    let auditoria = null
     try {
+      const [{ encontrarPaginaAutomatica, estudiosUsados, listaFinal }, modAuditoria] = await Promise.all([
+        import('@/services/importarDublagem'),
+        import('@/services/auditoriaDublagens'),
+      ])
+      auditoria = modAuditoria
+      const { idAuditoriaObra, registrarProblemaDublagem, resolverProblemaDublagem } = auditoria
       const existentesDe = (atorId) => dublagens.dubladoresDe(c, atorId)
       const achado = await encontrarPaginaAutomatica(obra, existentesDe)
       // só grava o que é seguro: ator do elenco do TMDB que ainda não tem dublador
@@ -97,8 +103,8 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
     } catch (erro) {
       console.warn('[Must Watch] Importação automática da dublagem falhou:', erro?.message || erro, erro)
       await dublagens.marcarTentativa(c, 'erro')
-      registrarProblemaDublagem({
-        id: idAuditoriaObra(c), motivo: 'erro', origem: 'automatica', titulo: obra.titulo, chave: c,
+      auditoria?.registrarProblemaDublagem({
+        id: auditoria.idAuditoriaObra(c), motivo: 'erro', origem: 'automatica', titulo: obra.titulo, chave: c,
         mensagem: erro?.message || String(erro),
       })
       if (midia.value?.chave === c) ui.avisar('Não foi possível buscar a dublagem na wiki agora')

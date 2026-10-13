@@ -5,7 +5,7 @@
  *   { chave, foto, emoji, nome, detalhe, destino }   (destino: rota do vue-router ou null)
  */
 import { useRouter } from 'vue-router'
-import { imagem } from '@/services/tmdb'
+import { imagem } from '@/services/tmdb/imagens'
 
 defineProps({
   itens: { type: Array, required: true },

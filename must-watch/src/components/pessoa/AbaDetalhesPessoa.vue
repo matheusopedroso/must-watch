@@ -8,7 +8,7 @@
  */
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { slugEstudio } from '@/services/firebase'
+import { slugEstudio } from '@/services/firebase/estudios'
 import { conhecidoPor, dublagensRecentes, estudiosFrequentes, fichaDaPessoa, resumoDasObras } from '@/utils/detalhesPessoa'
 import { plural } from '@/utils/midia'
 import CabecalhoSecao from '@/components/CabecalhoSecao.vue'

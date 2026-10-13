@@ -9,7 +9,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { interpretarWikitexto, lerFichaDublagem, lerInfoboxObra, limparMarcacao } from '@/services/dublagemWiki'
+import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
+import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
+import { limparMarcacao } from '@/services/dublagemWiki/marcacao'
 import { limparNomeEstudio } from '@/services/firebase/estudios'
 
 const pagina = (nome) => readFileSync(new URL(`./fixtures/wiki/${nome}.txt`, import.meta.url), 'utf8')

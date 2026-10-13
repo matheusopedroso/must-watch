@@ -9,7 +9,7 @@ import { usePulo, vibrar } from '@/composables/useFeedback'
  */
 import { computed, ref } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
-import { resumoSerie } from '@/services/tmdb'
+import { resumoSerie } from '@/services/tmdb/series'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
 import { progressoSerie } from '@/utils/progressoSerie'

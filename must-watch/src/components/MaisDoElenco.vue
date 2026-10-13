@@ -5,7 +5,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
-import { obrasDoElenco } from '@/services/tmdb'
+import { obrasDoElenco } from '@/services/tmdb/relacionados'
 import CartaoMidia from '@/components/CartaoMidia.vue'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import { useFaixaCartoes } from '@/composables/useFaixaCartoes'

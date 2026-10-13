@@ -55,7 +55,7 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
       <!-- o decide-por-mim: nada é consultado enquanto ninguém abrir, então não vai no preguiçoso -->
       <QueroVerHoje v-if="secao === 'hoje'" />
       <template v-else-if="secao === 'continuar'">
-        <SecaoPreguicosa v-if="conta.conectadoGoogle"><ContinuarAssistindo /></SecaoPreguicosa>
+        <SecaoPreguicosa v-if="conta.pareceGoogle"><ContinuarAssistindo /></SecaoPreguicosa>
       </template>
       <SecaoPreguicosa v-else-if="secao === 'estreias'"><SuasEstreias /></SecaoPreguicosa>
       <SugestoesDaInicio v-else-if="secao === 'sugestoes'" />

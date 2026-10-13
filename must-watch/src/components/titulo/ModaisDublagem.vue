@@ -6,17 +6,19 @@
  *  - sugerir dublador/estúdio (quem tem convite).
  * A página abre pelo método exposto: modais.value.abrir('vendo' | 'editar' | 'sugerir' | 'importar' | 'estudios', ator?)
  */
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useUiStore } from '@/stores/ui'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { versoesParaExibir } from '@/utils/fichaDublagem'
-import ModalDublador from '@/components/ModalDublador.vue'
-import ModalDubladores from '@/components/ModalDubladores.vue'
-import ModalImportarDublagem from '@/components/ModalImportarDublagem.vue'
-import ModalSugerirDublagem from '@/components/ModalSugerirDublagem.vue'
-import ModalEstudiosLote from '@/components/ModalEstudiosLote.vue'
+import { useJaAbriu } from '@/composables/useJaAbriu'
+
+const ModalDublador = defineAsyncComponent(() => import('@/components/ModalDublador.vue'))
+const ModalDubladores = defineAsyncComponent(() => import('@/components/ModalDubladores.vue'))
+const ModalImportarDublagem = defineAsyncComponent(() => import('@/components/ModalImportarDublagem.vue'))
+const ModalSugerirDublagem = defineAsyncComponent(() => import('@/components/ModalSugerirDublagem.vue'))
+const ModalEstudiosLote = defineAsyncComponent(() => import('@/components/ModalEstudiosLote.vue'))
 
 const props = defineProps({
   midia: { type: Object, default: null },
@@ -32,6 +34,12 @@ const atorDublagem = ref(null)  // editando (admin)
 const atorSugerindo = ref(null) // sugestão (usuário)
 const importando = ref(false)
 const estudiosEmLote = ref(false)
+// cada modal entra na página na primeira vez que abre (e o código dele só baixa aí)
+const montarVendo = useJaAbriu(atorVendo)
+const montarEditando = useJaAbriu(atorDublagem)
+const montarSugerindo = useJaAbriu(atorSugerindo)
+const montarImportando = useJaAbriu(importando)
+const montarEstudios = useJaAbriu(estudiosEmLote)
 
 const dubladoresDe = (p) => dublagens.dubladoresDe(props.midia?.chave, p?.id)
 // as dublagens (versões) da ficha, para o editor marcar em qual cada voz está
@@ -84,6 +92,7 @@ function aoAplicarEstudios({ total, estudio }) {
 
 <template>
   <ModalDubladores
+    v-if="montarVendo"
     :aberto="Boolean(atorVendo)"
     :ator="atorVendo"
     :titulo="midia?.titulo ?? ''"
@@ -94,6 +103,7 @@ function aoAplicarEstudios({ total, estudio }) {
   />
 
   <ModalDublador
+    v-if="montarEditando"
     :aberto="Boolean(atorDublagem)"
     :ator="atorDublagem"
     :titulo="midia?.titulo ?? ''"
@@ -105,6 +115,7 @@ function aoAplicarEstudios({ total, estudio }) {
   />
 
   <ModalImportarDublagem
+    v-if="montarImportando"
     :aberto="importando"
     :midia="midia"
     @concluido="aoImportar"
@@ -112,6 +123,7 @@ function aoAplicarEstudios({ total, estudio }) {
   />
 
   <ModalSugerirDublagem
+    v-if="montarSugerindo"
     :aberto="Boolean(atorSugerindo)"
     :ator="atorSugerindo"
     :midia="midia"
@@ -121,6 +133,7 @@ function aoAplicarEstudios({ total, estudio }) {
   />
 
   <ModalEstudiosLote
+    v-if="montarEstudios"
     :aberto="estudiosEmLote"
     :midia="midia"
     :elenco="elencoCompleto"

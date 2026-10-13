@@ -10,7 +10,8 @@
  */
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
-import { carregarProgressoFirebase, firebaseConfigurado, obterUsuarioFirebase } from '@/services/firebase'
+import { carregarProgressoFirebase } from '@/services/firebase/usuario'
+import { firebaseConfigurado, obterUsuarioFirebase } from '@/services/firebase/base'
 
 export const useProgressoStore = defineStore('progresso', () => {
   const itens = useLocalStorage('mustwatch:progresso', {})
