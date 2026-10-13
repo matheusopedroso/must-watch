@@ -5,6 +5,7 @@ import { RouterView, useRoute, useRouter } from 'vue-router'
 import TabBar from '@/components/TabBar.vue'
 import AberturaApp from '@/components/AberturaApp.vue'
 import AvisoConexao from '@/components/AvisoConexao.vue'
+import AvisoAppCheck from '@/components/app/AvisoAppCheck.vue'
 import AvisoToast from '@/components/AvisoToast.vue'
 import IndicadorModoTeste from '@/components/IndicadorModoTeste.vue'
 import ModalConfirmacao from '@/components/ModalConfirmacao.vue'
@@ -152,6 +153,7 @@ const instalacao = useInstalacaoStore()
 
   <AberturaApp />
   <AvisoConexao />
+  <AvisoAppCheck />
 
   <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
   <main id="conteudo" class="wrap" tabindex="-1">

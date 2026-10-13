@@ -6,6 +6,7 @@
  * Google sem trocar o UID quando o vínculo é possível.
  */
 import { modoTesteAtivo } from '../modoTeste.js'
+import { motivoDaFalhaAppCheck } from '@/utils/appCheck'
 
 const hostAtual = typeof window !== 'undefined' ? window.location.hostname : ''
 const authDomainDaPagina = hostAtual === 'mustwatch-app.web.app'
@@ -51,8 +52,27 @@ async function iniciarAppCheck(appFirebase) {
       provider: new ReCaptchaEnterpriseProvider(CHAVE_RECAPTCHA),
       isTokenAutoRefreshEnabled: true,
     })
+    conferirTokenAppCheck(window.__mwAppCheck)
   } catch (erro) {
     console.warn('[Must Watch] App Check não iniciou:', erro?.message || erro)
+  }
+}
+
+/*
+ * Pede o token uma vez (o SDK guarda; não custa uma ida a mais) só para saber se a verificação
+ * funciona. Se não, avisa a tela pelo evento `mw:app-check` (components/app/AvisoAppCheck.vue)
+ * e deixa o motivo em window.__mwAppCheckFalha para quem montar depois. Sem bloquear nada.
+ */
+async function conferirTokenAppCheck(instancia) {
+  try {
+    const { getToken } = await import('firebase/app-check')
+    await getToken(instancia)
+  } catch (erro) {
+    const motivo = motivoDaFalhaAppCheck(erro, { dev: import.meta.env.DEV })
+    console.warn('[Must Watch] App Check sem token:', erro?.code || erro?.message || erro)
+    if (!motivo) return
+    window.__mwAppCheckFalha = motivo
+    window.dispatchEvent(new CustomEvent('mw:app-check', { detail: motivo }))
   }
 }
 
