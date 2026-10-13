@@ -11,6 +11,7 @@ import IndicadorModoTeste from '@/components/IndicadorModoTeste.vue'
 import ModalConfirmacao from '@/components/ModalConfirmacao.vue'
 import RodapeApp from '@/components/app/RodapeApp.vue'
 import { depoisDaAbertura } from '@/utils/quandoParado'
+import { useJaAbriu } from '@/composables/useJaAbriu'
 import { useUiStore } from '@/stores/ui'
 import { useTraktStore } from '@/stores/trakt'
 import { useContaStore } from '@/stores/conta'
@@ -145,6 +146,9 @@ const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.
 const PlayerTrailer = defineAsyncComponent(() => import('@/components/PlayerTrailer.vue'))
 // o banner de instalar só é baixado por quem ainda não instalou (instalacao.modo)
 const BannerInstalar = defineAsyncComponent(() => import('@/components/app/BannerInstalar.vue'))
+// "Reportar um problema": baixa no primeiro uso (ui.abrirRelato, no menu do perfil e no rodapé)
+const ModalRelato = defineAsyncComponent(() => import('@/components/app/ModalRelato.vue'))
+const montarRelato = useJaAbriu(() => ui.relatoAberto)
 const instalacao = useInstalacaoStore()
 </script>
 
@@ -180,6 +184,7 @@ const instalacao = useInstalacaoStore()
   <AvisoToast />
   <ModalConfirmacao />
   <PlayerTrailer v-if="ui.trailer" />
+  <ModalRelato v-if="montarRelato" />
   <IndicadorModoTeste />
   </div>
 </template>

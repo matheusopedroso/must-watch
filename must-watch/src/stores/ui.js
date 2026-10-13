@@ -185,8 +185,16 @@ export const useUiStore = defineStore('ui', () => {
   // abertura do app: a Início avisa quando o carrossel está pronto (artes baixadas)
   const inicioPronto = ref(false)
 
+  /* "Reportar um problema" (components/app/ModalRelato.vue, montado no App.vue no 1º uso) */
+  const relatoAberto = ref(false)
+  const abrirRelato = () => { relatoAberto.value = true }
+  const fecharRelato = () => { relatoAberto.value = false }
+
   return {
     inicioPronto,
+    relatoAberto,
+    abrirRelato,
+    fecharRelato,
     lembrar,
     obter,
     esquecer,

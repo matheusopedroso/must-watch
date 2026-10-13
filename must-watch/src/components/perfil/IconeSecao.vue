@@ -44,6 +44,10 @@ defineProps({
       <circle cx="12" cy="12" r="9" />
       <path d="M12 11v5M12 8h.01" />
     </template>
+    <template v-else-if="nome === 'relatar'">
+      <path d="M4 5h16v11H9l-5 4V5Z" />
+      <path d="M12 8v4M12 14.5h.01" />
+    </template>
     <template v-else-if="nome === 'sair'">
       <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
       <path d="M10 8 6 12l4 4M6 12h9" />

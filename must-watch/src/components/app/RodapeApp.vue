@@ -6,8 +6,10 @@
  */
 import { RouterLink } from 'vue-router'
 import { useInstalacaoStore } from '@/stores/instalacao'
+import { useUiStore } from '@/stores/ui'
 
 const instalacao = useInstalacaoStore()
+const ui = useUiStore()
 </script>
 
 <template>
@@ -19,6 +21,8 @@ const instalacao = useInstalacaoStore()
     </p>
     <p class="d-flex justify-center flex-wrap gap-sx">
       <RouterLink :to="{ name: 'sobre' }">Sobre o Must Watch e créditos</RouterLink>
+      <span aria-hidden="true">·</span>
+      <button type="button" @click="ui.abrirRelato()">Reportar um problema</button>
       <template v-if="instalacao.modo">
         <span aria-hidden="true">·</span>
         <button type="button" @click="instalacao.pedirBanner()">Instalar o app</button>

@@ -10,18 +10,20 @@ import Abas from '@/components/Abas.vue'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import { contarPedidosRemocaoFirebase } from '@/services/firebase/remocoes'
 import { contarSugestoesPendentesFirebase } from '@/services/firebase/sugestoes'
+import { contarRelatosFirebase } from '@/services/firebase/relatos'
 
 const route = useRoute()
 
 // pendentes nas abas de fila (1 contagem de cada ao abrir o painel;
 // as próprias telas atualizam o número conforme resolvem os itens)
-const pendentes = ref({ sugestoes: null, remocoes: null })
+const pendentes = ref({ sugestoes: null, remocoes: null, relatos: null })
 onMounted(async () => {
-  const [sugestoes, remocoes] = await Promise.all([contarSugestoesPendentesFirebase(), contarPedidosRemocaoFirebase()])
-  pendentes.value = { sugestoes, remocoes }
+  const [sugestoes, remocoes, relatos] = await Promise.all([contarSugestoesPendentesFirebase(), contarPedidosRemocaoFirebase(), contarRelatosFirebase()])
+  pendentes.value = { sugestoes, remocoes, relatos }
 })
 provide('definirSugestoesPendentes', (n) => { pendentes.value = { ...pendentes.value, sugestoes: n } })
 provide('definirRemocoesPendentes', (n) => { pendentes.value = { ...pendentes.value, remocoes: n } })
+provide('definirRelatosPendentes', (n) => { pendentes.value = { ...pendentes.value, relatos: n } })
 
 const ROTAS = [
   { nome: 'admin', rotulo: 'Painel' },
@@ -29,6 +31,7 @@ const ROTAS = [
   { nome: 'completar-dubladores', rotulo: 'Dubladores' },
   { nome: 'auditoria', rotulo: 'Auditoria' },
   { nome: 'fila-dublagem', rotulo: 'Fila' },
+  { nome: 'relatos', rotulo: 'Relatos' },
   { nome: 'sugestoes', rotulo: 'Sugestões' },
   { nome: 'remocoes', rotulo: 'Remoções' },
   { nome: 'convites', rotulo: 'Convites' },

@@ -19,6 +19,7 @@ import IconeSecao from '@/components/perfil/IconeSecao.vue'
 import { itensDoPerfil } from '@/components/perfil/secoes'
 import { useContaStore } from '@/stores/conta'
 import { useAvisosStore } from '@/stores/avisos'
+import { useUiStore } from '@/stores/ui'
 import { useSairDaConta } from '@/composables/useSairDaConta'
 
 const props = defineProps({
@@ -54,6 +55,12 @@ const naoVistos = computed(() => avisos.naoVistos.length)
 
 const nome = computed(() => conta.usuario?.nome || (conta.conectadoGoogle ? 'Conta Google' : 'Visitante'))
 const recado = computed(() => (conta.conectadoGoogle ? conta.usuario?.email : 'Dados só neste aparelho'))
+
+const ui = useUiStore()
+function relatar() {
+  fechar()
+  ui.abrirRelato()
+}
 
 async function sairDaqui() {
   fechar()
@@ -106,6 +113,12 @@ async function sairDaqui() {
             <span>{{ item.titulo }}</span>
             <i v-if="item.id === 'avisos' && naoVistos" class="contador">{{ naoVistos > 9 ? '9+' : naoVistos }}</i>
           </RouterLink>
+
+          <!-- "Reportar um problema": modal global (components/app/ModalRelato.vue) -->
+          <button type="button" class="item d-flex align-center gap-sx p-sx radius-md" role="menuitem" @click="relatar">
+            <IconeSecao nome="relatar" />
+            <span>Reportar um problema</span>
+          </button>
 
           <button v-if="conta.conectadoGoogle" type="button" class="item perigo d-flex align-center gap-sx p-sx radius-md" role="menuitem" @click="sairDaqui">
             <IconeSecao nome="sair" />

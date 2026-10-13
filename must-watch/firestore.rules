@@ -264,6 +264,21 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Relatos do beta ("Reportar um problema" no menu do perfil): quem tem acesso cria os
+    // próprios (sempre abertos, com limites); só o admin lê e resolve (Admin → Relatos).
+    match /relatos/{relatoId} {
+      allow create: if temAcesso()
+        && request.resource.data.keys().hasOnly(['tipo', 'status', 'texto', 'contexto', 'autor', 'criadoEm'])
+        && request.resource.data.tipo in ['problema', 'dublagem', 'ideia']
+        && request.resource.data.status == 'aberto'
+        && request.resource.data.autor is map && request.resource.data.autor.uid == request.auth.uid
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() > 0 && request.resource.data.texto.size() <= 2000
+        && request.resource.data.contexto is map && request.resource.data.contexto.size() <= 4
+        && request.resource.data.criadoEm is number;
+      allow read, update, delete: if isAdmin();
+    }
+
     match /estudios/{estudioId} {
       allow read: if temAcesso();
       allow write: if isAdmin()

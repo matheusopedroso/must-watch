@@ -137,6 +137,10 @@ async function solicitarConteudoAdulto() {
           <template #icone><IconeSecao :nome="item.icone" /></template>
         </LinhaPerfil>
 
+        <LinhaPerfil titulo="Reportar um problema" descricao="Algo estranho, dublagem errada ou uma ideia" @acionar="ui.abrirRelato()">
+          <template #icone><IconeSecao nome="relatar" /></template>
+        </LinhaPerfil>
+
         <LinhaPerfil v-if="conta.conectadoGoogle" titulo="Sair da conta" descricao="Seus dados continuam salvos na conta" perigo @acionar="sair">
           <template #icone><IconeSecao nome="sair" /></template>
         </LinhaPerfil>
