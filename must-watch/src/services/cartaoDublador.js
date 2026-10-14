@@ -5,6 +5,7 @@
  * viu), os números da carreira e os atores que essa voz mais dublou. O que entra vem de
  * utils/cartaoDublador.js (a parte testável).
  */
+import { DOMINIO } from '@/utils/dominio'
 import {
   FONTE_TITULO, FONTE_UI, carregarImagem, cartaoInterno, desenharCobrindo, desenharEmPng, esperarFontes, etiqueta,
   misturar, proximoQuadro, retanguloArredondado, rotulo, textoComLimite,
@@ -147,7 +148,7 @@ export function desenharDublador(ctx, dados, imagens = {}, tamanho = TAMANHOS.ca
 
   ctx.font = `600 28px ${FONTE_UI}`
   ctx.fillStyle = 'rgba(244, 237, 224, 0.45)'
-  ctx.fillText('Dublagem brasileira, episódio a episódio · mustwatch-app.web.app', margem, y + 52)
+  ctx.fillText(`Dublagem brasileira, episódio a episódio · ${DOMINIO}`, margem, y + 52)
   return y + 52 + margem
 }
 

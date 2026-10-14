@@ -7,6 +7,7 @@
 import { onMounted, ref, computed } from 'vue'
 import { useUiStore } from '@/stores/ui'
 import { alterarAtivoConviteFirebase, criarConviteFirebase, listarConvitesFirebase } from '@/services/firebase/convites'
+import { ehProducao, origemPublica } from '@/utils/dominio'
 
 const ui = useUiStore()
 
@@ -70,11 +71,13 @@ const caminhoDestino = computed(() => {
   if (!texto) return ''
   try {
     const url = new URL(texto, window.location.origin)
-    if (url.origin !== window.location.origin) return ''
+    // aceita link do endereço atual, do oficial ou do antigo
+    if (url.origin !== window.location.origin && !ehProducao(url.hostname)) return ''
     return url.pathname + url.search
   } catch { return '' }
 })
-const linkDo = (codigo) => `${window.location.origin}/entrar?convite=${codigo}`
+// o link vai para o endereço oficial, mesmo gerado no antigo (utils/dominio.js)
+const linkDo = (codigo) => `${origemPublica()}/entrar?convite=${codigo}`
   + (caminhoDestino.value && caminhoDestino.value !== '/' ? `&volta=${encodeURIComponent(caminhoDestino.value)}` : '')
 async function copiar(texto, rotulo) {
   try {

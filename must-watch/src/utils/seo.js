@@ -1,3 +1,5 @@
+import { origemPublica } from '@/utils/dominio'
+
 const SITE_NAME = 'Must Watch'
 const TMDB_IMAGE = 'https://image.tmdb.org/t/p/'
 
@@ -59,7 +61,8 @@ export function definirSeo({
   document.title = titulo
 
   const url = window.location.href
-  const canonical = new URL(window.location.pathname + window.location.search, window.location.origin).href
+  // canonical no endereço oficial: o antigo não concorre com o novo na busca do Google
+  const canonical = new URL(window.location.pathname + window.location.search, origemPublica()).href
 
   garantirMeta('description', descricao)
   garantirMeta('robots', robots)

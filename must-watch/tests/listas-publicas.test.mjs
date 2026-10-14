@@ -6,7 +6,7 @@ const item = (i, poster = true) => ({ chave: `filme:${i}`, tipo: 'filme', id: i,
 
 test('id e link públicos', () => {
   assert.equal(idPublico('abc', 'l1'), 'abc_l1')
-  assert.equal(linkListaPublica('abc_l1', 'https://mustwatch-app.web.app'), 'https://mustwatch-app.web.app/lista/abc_l1')
+  assert.equal(linkListaPublica('abc_l1', 'https://mustwatch.com.br'), 'https://mustwatch.com.br/lista/abc_l1')
 })
 
 test('cópia pública: enxuta, com capas e sem salvos', () => {

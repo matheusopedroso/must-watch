@@ -21,6 +21,7 @@
  *     de graça e aproveita o cache do navegador, e só cai na ponte se precisar.
  * Em último caso, desiste daquela imagem: o cartão sai sem a cena, com a cor e o texto.
  */
+import { DOMINIO } from '@/utils/dominio'
 import { TAMANHOS, quebrarEmLinhas, textoDaMedia } from '@/utils/cartaoCompartilhar'
 
 export const FONTE_TITULO = '"Archivo Black", "Archivo", system-ui, sans-serif'
@@ -302,7 +303,7 @@ export function desenharCartao(ctx, dados, imagens = {}, tamanho = TAMANHOS.cart
   // rodapé, logo abaixo do último bloco (a altura do cartão acompanha o conteúdo)
   ctx.font = `600 28px ${FONTE_UI}`
   ctx.fillStyle = 'rgba(244, 237, 224, 0.45)'
-  ctx.fillText('Dublagem brasileira, episódio a episódio · mustwatch-app.web.app', margem, y + 52)
+  ctx.fillText(`Dublagem brasileira, episódio a episódio · ${DOMINIO}`, margem, y + 52)
 
   return y + 52 + margem // a altura que o conteúdo pediu
 }

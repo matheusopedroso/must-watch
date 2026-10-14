@@ -7,9 +7,11 @@
  */
 import { modoTesteAtivo } from '../modoTeste.js'
 import { motivoDaFalhaAppCheck } from '@/utils/appCheck'
+import { ehProducao } from '@/utils/dominio'
 
 const hostAtual = typeof window !== 'undefined' ? window.location.hostname : ''
-const authDomainDaPagina = hostAtual === 'mustwatch-app.web.app'
+// no ar (mustwatch.com.br ou o endereço antigo), o login do Google passa pelo próprio endereço
+const authDomainDaPagina = ehProducao(hostAtual)
   ? hostAtual
   : import.meta.env.VITE_FIREBASE_AUTH_DOMAIN
 

@@ -11,6 +11,7 @@ import IndicadorModoTeste from '@/components/IndicadorModoTeste.vue'
 import ModalConfirmacao from '@/components/ModalConfirmacao.vue'
 import RodapeApp from '@/components/app/RodapeApp.vue'
 import { depoisDaAbertura } from '@/utils/quandoParado'
+import { ehDominioAntigo } from '@/utils/dominio'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import { useUiStore } from '@/stores/ui'
 import { useTraktStore } from '@/stores/trakt'
@@ -149,6 +150,9 @@ const MarcarVisto = defineAsyncComponent(() => import('@/components/MarcarVisto.
 const PlayerTrailer = defineAsyncComponent(() => import('@/components/PlayerTrailer.vue'))
 // o banner de instalar só é baixado por quem ainda não instalou (instalacao.modo)
 const BannerInstalar = defineAsyncComponent(() => import('@/components/app/BannerInstalar.vue'))
+// endereço antigo (mustwatch-app.web.app): o aviso da mudança no lugar do de instalar (utils/dominio.js)
+const AvisoNovoEndereco = defineAsyncComponent(() => import('@/components/app/AvisoNovoEndereco.vue'))
+const noEnderecoAntigo = ehDominioAntigo(window.location.hostname)
 // "Reportar um problema": baixa no primeiro uso (ui.abrirRelato, no menu do perfil e no rodapé)
 const ModalRelato = defineAsyncComponent(() => import('@/components/app/ModalRelato.vue'))
 const montarRelato = useJaAbriu(() => ui.relatoAberto)
@@ -177,9 +181,11 @@ const instalacao = useInstalacaoStore()
 
   <template v-if="mostrarNavegacao">
     <TabBar :navegacao-oculta="navegacaoOculta" :barra-baixo-oculta="barraBaixoOculta" />
-    <BannerInstalar v-if="instalacao.modo" />
+    <BannerInstalar v-if="instalacao.modo && !noEnderecoAntigo" />
   </template>
   <ModalLoginObrigatorio v-if="comConta" />
+  <!-- em qualquer tela do endereço antigo, inclusive no /entrar -->
+  <AvisoNovoEndereco v-if="noEnderecoAntigo" />
 
   <!-- Carregados somente quando o estado correspondente existe. -->
   <ModalListas v-if="typeof route.query.salvar === 'string'" />

@@ -18,7 +18,7 @@ const TRAKT_REDIRECT_URI = defineString('TRAKT_REDIRECT_URI', {
   default: 'https://southamerica-east1-filmtoday-1276.cloudfunctions.net/traktOAuthCallback',
 })
 const MUST_WATCH_ORIGIN = defineString('MUST_WATCH_ORIGIN', {
-  default: 'https://mustwatch-app.web.app',
+  default: 'https://mustwatch.com.br',
 })
 
 const {
@@ -37,7 +37,7 @@ const TRAKT_API = 'https://api.trakt.tv'
 const TRAKT_AUTH = 'https://auth.trakt.tv'
 // O Trakt fica atrás do Cloudflare, que bloqueia (HTTP 403) requisições sem um
 // User-Agent identificável. O fetch do Node manda só "node", o que não basta.
-const USER_AGENT = 'MustWatch/1.0 (+https://mustwatch-app.web.app)'
+const USER_AGENT = 'MustWatch/1.0 (+https://mustwatch.com.br)'
 
 
 /*

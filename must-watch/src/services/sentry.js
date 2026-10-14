@@ -16,6 +16,7 @@
  * Sem VITE_SENTRY_DSN no build, nada disso roda — é o caso do ambiente de desenvolvimento.
  */
 import { quandoParado } from '@/utils/quandoParado'
+import { ehProducao } from '@/utils/dominio'
 
 const DSN = import.meta.env.VITE_SENTRY_DSN || ''
 /*
@@ -36,7 +37,7 @@ export const sentryLigado = () => Boolean(DSN)
 function ambiente() {
   const host = location.hostname
   if (host === 'localhost' || host === '127.0.0.1') return 'desenvolvimento'
-  if (host === 'mustwatch-app.web.app' || host === 'mustwatch.app') return 'producao'
+  if (ehProducao(host)) return 'producao'
   return 'teste' // canais de pré-visualização do Firebase Hosting
 }
 

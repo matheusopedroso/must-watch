@@ -12,6 +12,7 @@ import { useInstalacaoStore } from '@/stores/instalacao'
 import { useUiStore } from '@/stores/ui'
 import { deveMostrarBanner } from '@/utils/instalacao'
 import PassosInstalar from './PassosInstalar.vue'
+import AvisoFlutuante from './AvisoFlutuante.vue'
 
 const ESPERA_MS = 4000 // deixa a pessoa ver a tela antes de pedir alguma coisa
 
@@ -50,57 +51,18 @@ async function instalar() {
 </script>
 
 <template>
-  <Transition name="banner">
-    <aside v-if="visivel" class="banner-instalar radius-default d-grid gap-sx p-default" aria-labelledby="banner-instalar-titulo">
-      <div class="d-flex align-center gap-default">
-        <img class="icone radius-sx" src="/icon-192.png" alt="" width="48" height="48" />
-        <div class="textos d-grid">
-          <strong id="banner-instalar-titulo">Instale o Must Watch</strong>
-          <span>Abra direto da tela inicial, em tela cheia, e receba avisos no celular.</span>
-        </div>
-      </div>
-      <PassosInstalar v-if="vendoPassos && instalacao.modo !== 'prompt'" :modo="instalacao.modo" />
-      <div class="acoes d-flex justify-end align-center gap-sx">
-        <button class="agora-nao" type="button" @click="dispensar">Agora não</button>
-        <button v-if="instalacao.modo === 'prompt'" class="btn primary radius-md smaller" type="button" @click="instalar">Instalar</button>
-        <button v-else class="btn primary radius-md smaller" type="button" :aria-expanded="vendoPassos" @click="vendoPassos = !vendoPassos">
-          {{ vendoPassos ? 'Esconder' : 'Como instalar' }}
-        </button>
-      </div>
-    </aside>
-  </Transition>
+  <AvisoFlutuante
+    :aberto="visivel"
+    titulo="Instale o Must Watch"
+    texto="Abra direto da tela inicial, em tela cheia, e receba avisos no celular."
+  >
+    <PassosInstalar v-if="vendoPassos && instalacao.modo !== 'prompt'" :modo="instalacao.modo" />
+    <template #acoes>
+      <button class="agora-nao" type="button" @click="dispensar">Agora não</button>
+      <button v-if="instalacao.modo === 'prompt'" class="btn primary radius-md smaller" type="button" @click="instalar">Instalar</button>
+      <button v-else class="btn primary radius-md smaller" type="button" :aria-expanded="vendoPassos" @click="vendoPassos = !vendoPassos">
+        {{ vendoPassos ? 'Esconder' : 'Como instalar' }}
+      </button>
+    </template>
+  </AvisoFlutuante>
 </template>
-
-<style scoped>
-/* celular: acima da barra de baixo; computador: no canto, sem cobrir o conteúdo do meio */
-.banner-instalar {
-  position: fixed;
-  z-index: 54; /* abaixo da barra de navegação (55) */
-  left: 16px;
-  right: 16px;
-  bottom: calc(env(safe-area-inset-bottom) + 88px);
-  border: 1px solid rgba(var(--gold-rgb), 0.3);
-  background: var(--ink); /* opaco: o texto da página não pode aparecer por trás */
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
-}
-@media (min-width: 761px) {
-  .banner-instalar { left: auto; right: 24px; bottom: 24px; width: 400px; }
-}
-.icone { flex: 0 0 48px; }
-.textos { flex: 1; min-width: 0; }
-.textos strong { font-family: var(--display); font-size: 16px; }
-.textos span { color: var(--muted); font-size: 12px; line-height: 1.5; }
-/* "Agora não" discreto: o destaque é de instalar */
-.agora-nao {
-  min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--muted);
-  font-family: var(--ui); font-size: 13px; font-weight: 700; cursor: pointer;
-}
-.agora-nao:hover { color: var(--cream); background: rgba(244, 237, 224, 0.06); }
-.banner-enter-active, .banner-leave-active { transition: opacity 0.25s ease, translate 0.25s ease; }
-.banner-enter-from, .banner-leave-to { opacity: 0; translate: 0 16px; }
-@media (prefers-reduced-motion: reduce) {
-  .banner-enter-active, .banner-leave-active { transition: none; }
-}
-</style>

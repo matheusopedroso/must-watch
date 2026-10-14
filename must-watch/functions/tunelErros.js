@@ -5,7 +5,7 @@
  * barram os domínios `*.ingest.sentry.io` por lista. Para esses usuários o Sentry
  * simplesmente não existe — e são justamente os erros que ninguém nunca vai relatar.
  *
- * Aqui o app manda o evento para `mustwatch-app.web.app/erros` (o próprio domínio, que
+ * Aqui o app manda o evento para `mustwatch.com.br/erros` (o próprio domínio, que
  * nenhuma lista bloqueia) e esta função repassa ao Sentry.
  *
  * Sobre segurança: o DSN já é público, ele está no JavaScript da página. Quem quisesse

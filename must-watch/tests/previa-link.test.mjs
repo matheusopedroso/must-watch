@@ -9,16 +9,16 @@ const { rotaDoCaminho, montarTags, injetarTags, resumir, bannerDe } = require('.
 const HTML = `<!doctype html><html><head>
 <title>Must Watch</title>
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://mustwatch-app.web.app/">
+<meta property="og:url" content="https://mustwatch.com.br/">
 <meta property="og:title" content="Must Watch — filmes e séries com a dublagem brasileira">
 <meta property="og:description" content="Descubra o que assistir.">
-<meta property="og:image" content="https://mustwatch-app.web.app/og-image.png">
+<meta property="og:image" content="https://mustwatch.com.br/og-image.png">
 <meta property="og:image:alt" content="Logo do Must Watch">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:title" content="Must Watch">
 <meta name="twitter:description" content="Descubra o que assistir.">
-<meta name="twitter:image" content="https://mustwatch-app.web.app/og-image.png">
+<meta name="twitter:image" content="https://mustwatch.com.br/og-image.png">
 <meta name="description" content="Descubra filmes e séries.">
 </head><body><div id="app"></div></body></html>`
 
@@ -54,7 +54,7 @@ test('tags: com dados, o nome vem na frente e a imagem é o banner', () => {
     titulo: 'Duna (2021)',
     descricao: 'Paul Atreides vai até o planeta mais perigoso do universo.',
     imagem: bannerDe('/abc.jpg'),
-    url: 'https://mustwatch-app.web.app/titulo/filme/438631',
+    url: 'https://mustwatch.com.br/titulo/filme/438631',
     tipo: 'video.movie',
   })
   assert.equal(t.titulo, 'Duna (2021) — Must Watch')
@@ -75,7 +75,7 @@ test('resumo: corta no espaço e marca com reticências', () => {
 test('injeção: troca o conteúdo das tags que já existem, sem duplicar', () => {
   const html = injetarTags(HTML, montarTags({
     titulo: 'Duna (2021)', descricao: 'Paul Atreides.', imagem: bannerDe('/b.jpg'),
-    url: 'https://mustwatch-app.web.app/titulo/filme/438631', tipo: 'video.movie',
+    url: 'https://mustwatch.com.br/titulo/filme/438631', tipo: 'video.movie',
   }))
 
   assert.match(html, /<meta property="og:title" content="Duna \(2021\) — Must Watch">/)

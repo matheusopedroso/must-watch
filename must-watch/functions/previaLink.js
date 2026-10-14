@@ -21,7 +21,7 @@
  */
 const TMDB_API = 'https://api.themoviedb.org/3'
 const IMAGEM = 'https://image.tmdb.org/t/p'
-const SITE = 'https://mustwatch-app.web.app'
+const SITE = 'https://mustwatch.com.br' // o mesmo de src/utils/dominio.js
 
 /* 1200x630 é o formato que as redes recortam; o w1280 do TMDB cai certinho nele */
 const bannerDe = (caminho) => (caminho ? `${IMAGEM}/w1280${caminho}` : '')

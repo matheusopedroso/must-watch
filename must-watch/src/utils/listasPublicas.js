@@ -8,11 +8,12 @@
  * `salvos` (quantas pessoas salvaram) só nasce na criação (0) e depois só muda de 1 em 1 (regras).
  */
 import { capasPublicas, posterDaCapa } from './capaLista.js'
+import { origemPublica } from './dominio.js'
 
 export const MAX_ITENS_PUBLICOS = 300
 
 export const idPublico = (uid, listaId) => `${uid}_${listaId}`
-export const linkListaPublica = (id, origem = typeof window !== 'undefined' ? window.location.origin : '') =>
+export const linkListaPublica = (id, origem = typeof window !== 'undefined' ? origemPublica() : '') =>
   `${origem}/lista/${encodeURIComponent(id)}`
 
 // só o que a página pública mostra (o resto fica na lista privada)

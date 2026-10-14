@@ -5,6 +5,7 @@
  * os números e, no fim, a voz que mais a acompanhou. O que entra vem de
  * utils/cartaoRetrospectiva.js (a parte testável).
  */
+import { DOMINIO } from '@/utils/dominio'
 import {
   FONTE_TITULO, FONTE_UI, carregarImagem, cartaoInterno, desenharCobrindo, desenharEmPng, esperarFontes, etiqueta,
   misturar, proximoQuadro, retanguloArredondado, rotulo, textoComLimite,
@@ -131,7 +132,7 @@ export function desenharRetrospectiva(ctx, dados, imagens = {}, tamanho = TAMANH
 
   ctx.font = `600 28px ${FONTE_UI}`
   ctx.fillStyle = 'rgba(244, 237, 224, 0.45)'
-  ctx.fillText('Dublagem brasileira, episódio a episódio · mustwatch-app.web.app', margem, y + 52)
+  ctx.fillText(`Dublagem brasileira, episódio a episódio · ${DOMINIO}`, margem, y + 52)
   return y + 52 + margem
 }
 
