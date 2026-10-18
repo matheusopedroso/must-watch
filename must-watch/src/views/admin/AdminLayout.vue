@@ -28,10 +28,12 @@ provide('definirSugestoesPendentes', (n) => { pendentes.value = { ...pendentes.v
 provide('definirRemocoesPendentes', (n) => { pendentes.value = { ...pendentes.value, remocoes: n } })
 provide('definirRelatosPendentes', (n) => { pendentes.value = { ...pendentes.value, relatos: n } })
 provide('definirListaPendentes', (n) => { pendentes.value = { ...pendentes.value, 'lista-espera': n } })
+// a Divulgação mostra o número da lista de espera na aba interna dela
+provide('pendentesAdmin', pendentes)
 
 /*
- * As abas: o Painel e as filas de pedidos (com o número de pendentes) ficam sempre; as
- * ferramentas (importar, completar, auditoria, desempenho, divulgação, convites…) são abertas
+ * As abas: o Painel, a Divulgação e as filas de pedidos (com o número de pendentes) ficam sempre; as
+ * ferramentas (importar, completar, auditoria, desempenho…) são abertas
  * pelos cartões do Painel e só ganham aba enquanto estão abertas. Assim a fileira não cresce a
  * cada ferramenta nova e cabe na tela.
  */
@@ -42,9 +44,8 @@ const ROTAS = [
   { nome: 'auditoria', rotulo: 'Auditoria' },
   { nome: 'fila-dublagem', rotulo: 'Fila' },
   { nome: 'desempenho', rotulo: 'Desempenho' },
-  { nome: 'divulgacao', rotulo: 'Divulgação' },
-  { nome: 'convites', rotulo: 'Convites' },
-  { nome: 'lista-espera', rotulo: 'Lista de espera', fixa: true },
+  // cartões, convites, lista de espera e canais (abas internas); o número é o da lista de espera
+  { nome: 'divulgacao', rotulo: 'Divulgação', fixa: true, pendente: 'lista-espera' },
   { nome: 'relatos', rotulo: 'Relatos', fixa: true },
   { nome: 'sugestoes', rotulo: 'Sugestões', fixa: true },
   { nome: 'remocoes', rotulo: 'Remoções', fixa: true },
@@ -58,7 +59,7 @@ const ABAS = computed(() => ROTAS
     id: r.nome,
     rotulo: r.rotulo,
     para: { name: r.nome },
-    total: pendentes.value[r.nome] || null,
+    total: pendentes.value[r.pendente || r.nome] || null,
   })))
 const abaAtual = computed(() => String(route.name || ''))
 </script>

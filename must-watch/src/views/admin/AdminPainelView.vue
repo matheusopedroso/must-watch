@@ -65,30 +65,31 @@ const GRUPOS = [
     ],
   },
   {
-    titulo: 'Divulgação e uso',
+    // a Divulgação reúne cartões, convites, lista de espera e canais (abas internas)
+    titulo: 'Divulgação e acesso',
     itens: [
       {
-        rota: 'divulgacao', titulo: 'Divulgação',
-        descricao: 'Imagens para divulgar o app: o app, os números da base e a voz da semana, em feed, story e quadrado.',
+        rota: 'divulgacao', aba: 'cartoes', titulo: 'Cartões de divulgação',
+        descricao: 'O app, os números, as dublagens de um título, uma voz e o convite com QR, em feed, story e quadrado.',
         status: null,
         icone: 'M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01',
       },
+      {
+        rota: 'divulgacao', aba: 'convites', titulo: 'Convites e lista de espera',
+        descricao: 'Gere códigos com canal, convide quem pediu e veja de onde vem quem entra.',
+        status: null,
+        icone: 'M3 7h18v12H3zM3 11h18M8 7V5h8v2',
+      },
+    ],
+  },
+  {
+    titulo: 'Uso',
+    itens: [
       {
         rota: 'desempenho', titulo: 'Desempenho real',
         descricao: 'Quanto o app demora para abrir e responder no aparelho de cada testador.',
         status: null,
         icone: 'M3 3v18h18M7 15l4-4 3 3 5-6',
-      },
-    ],
-  },
-  {
-    titulo: 'Acesso',
-    itens: [
-      {
-        rota: 'convites', titulo: 'Convites',
-        descricao: 'Gere códigos de acesso ao beta fechado e acompanhe quantos já foram usados.',
-        status: null,
-        icone: 'M3 7h18v12H3zM3 11h18M8 7V5h8v2',
       },
     ],
   },
@@ -100,7 +101,12 @@ const GRUPOS = [
     <section v-for="g in GRUPOS" :key="g.titulo" class="grupo">
       <h2 class="grupo-titulo">{{ g.titulo }}</h2>
       <div class="grade">
-        <RouterLink v-for="item in g.itens" :key="item.rota" :to="{ name: item.rota }" class="cartao atalho">
+        <RouterLink
+          v-for="item in g.itens"
+          :key="`${item.rota}-${item.aba || ''}`"
+          :to="{ name: item.rota, query: item.aba ? { aba: item.aba } : {} }"
+          class="cartao atalho"
+        >
           <span class="icone" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path :d="item.icone" /></svg>
           </span>
