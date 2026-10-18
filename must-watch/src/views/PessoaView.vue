@@ -26,6 +26,7 @@ import { origemFoto } from '@/utils/origemFoto'
 import { descricaoDublador } from '@/utils/gerarDescricao'
 import { nomeDeArquivo } from '@/utils/cartaoCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
+import VozPrincipal from '@/components/pessoa/VozPrincipal.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import ModalSolicitarRemocao from '@/components/ModalSolicitarRemocao.vue'
 import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
@@ -260,6 +261,8 @@ async function abrirEpisodios(obra) {
             <p v-if="linhaPessoa.length" class="linha-pessoa">
               <span v-for="parte in linhaPessoa" :key="parte">{{ parte }}</span>
             </p>
+            <!-- ator dublado no app: a voz que mais o dublou (com link para o dublador) -->
+            <VozPrincipal :vozes="vozesDoAtor" :total-obras="dubladoresDoAtor.length" />
 
             <!-- ações como na página do título: ícone redondo + rótulo, e o resto no "Mais" -->
             <div class="hero-actions linha-acoes">

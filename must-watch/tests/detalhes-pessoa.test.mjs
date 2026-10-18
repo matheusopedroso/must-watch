@@ -106,3 +106,16 @@ test('resumoDasObras: três títulos, a observação entre parênteses e o resto
   assert.equal(resumoDasObras(grupo, 5), 'A, B (Versão Estendida), C, D, E')
   assert.equal(resumoDasObras(null), '')
 })
+
+test('vozPrincipal: a voz que mais dublou o ator, empate de duas, um título só', async () => {
+  const { vozPrincipal } = await import('@/utils/detalhesPessoa')
+  const voz = (id, nome, n) => ({ id, nome, obras: Array.from({ length: n }, (_, i) => ({ chave: `filme:${i}` })) })
+  assert.deepEqual(vozPrincipal([voz(1, 'Briggs', 12), voz(2, 'Mauro', 3)], 15), { vozes: [{ id: 1, nome: 'Briggs' }], rotulo: 'Voz mais frequente no Brasil', texto: 'em 12 de 15 títulos' })
+  assert.equal(vozPrincipal([voz(1, 'Briggs', 4)], 4).texto, 'em todos os 4 títulos')
+  assert.deepEqual(vozPrincipal([voz(1, 'Briggs', 1)], 1), { vozes: [{ id: 1, nome: 'Briggs' }], rotulo: 'Voz no Brasil', texto: '' })
+  const empate = vozPrincipal([voz(1, 'A', 3), voz(2, 'B', 3), voz(3, 'C', 1)], 7)
+  assert.deepEqual(empate.vozes.map((v) => v.nome), ['A', 'B'])
+  assert.equal(empate.texto, '3 títulos cada')
+  assert.equal(vozPrincipal([voz(1, 'A', 1), voz(2, 'B', 1), voz(3, 'C', 1)], 3), null)
+  assert.equal(vozPrincipal([], 0), null)
+})

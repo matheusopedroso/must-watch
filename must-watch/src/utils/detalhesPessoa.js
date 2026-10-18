@@ -180,3 +180,24 @@ export function resumoDasObras(grupo, limite = 3) {
   const restantes = Math.max(0, obras.length - limite)
   return restantes ? `${titulos} +${restantes}` : titulos
 }
+
+/*
+ * O topo da página do ator: a voz que mais o dublou no Brasil (components/pessoa/VozPrincipal.vue).
+ *   vozes: os grupos por dublador (composables/useDublagemDaPessoa.js → vozes), do que mais fez para o que menos
+ *   totalObras: quantos títulos dele têm dublagem no app
+ * → { vozes: [{ id, nome }] (uma, ou as empatadas no topo — até 2), texto } ou null
+ */
+export function vozPrincipal(vozes = [], totalObras = 0) {
+  const topo = vozes[0]
+  if (!topo?.obras?.length || !totalObras) return null
+  const n = topo.obras.length
+  const empatadas = vozes.filter((v) => v.obras?.length === n)
+  if (empatadas.length > 2) return null // três ou mais empatadas: não há "a voz" dele
+  const lista = empatadas.map((v) => ({ id: v.id, nome: v.nome }))
+  if (lista.length === 2) {
+    return { vozes: lista, rotulo: 'Vozes mais frequentes no Brasil', texto: n === 1 ? 'um título cada' : `${n} títulos cada` }
+  }
+  if (totalObras === 1) return { vozes: lista, rotulo: 'Voz no Brasil', texto: '' }
+  if (n === totalObras) return { vozes: lista, rotulo: 'Voz no Brasil', texto: `em todos os ${totalObras} títulos` }
+  return { vozes: lista, rotulo: 'Voz mais frequente no Brasil', texto: `em ${n} de ${plural(totalObras, 'título', 'títulos')}` }
+}
