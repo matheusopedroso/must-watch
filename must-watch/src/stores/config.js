@@ -9,6 +9,7 @@ import { AGENDA_PADRAO } from '@/utils/agenda'
 import { useContaStore } from './conta'
 import { PERFIL_PADRAO, limparPerfil } from '@/utils/perfil'
 import { REGIAO_LOCAL_PADRAO, aplicarRegiao, normalizarRegiao } from '@/utils/regiao'
+import { FOCO_PADRAO, focoValido } from '@/utils/foco'
 import { useLocalStorage } from '@vueuse/core'
 import { firebaseConfigurado, obterUsuarioFirebase, garantirUsuarioFirebase } from '@/services/firebase/base'
 import { carregarConfigFirebase, salvarConfigFirebase } from '@/services/firebase/usuario'
@@ -75,6 +76,8 @@ export const useConfigStore = defineStore('config', () => {
   const perfil = useLocalStorage('mustwatch:perfil', copiar(PERFIL_PADRAO), { mergeDefaults: true })
   // Região e idioma (utils/regiao.js): mudam o que o TMDB responde, não como o app parece
   const regiao = useLocalStorage('mustwatch:regiao', copiar(REGIAO_LOCAL_PADRAO), { mergeDefaults: true })
+  // O foco (utils/foco.js): organizar, dublagem ou os dois — arruma a Início e a aba dos títulos
+  const foco = useLocalStorage('mustwatch:foco', FOCO_PADRAO)
 
   /* vale para a próxima consulta ao TMDB; quem troca limpa o cache e recarrega (ver a tela) */
   watch(regiao, (r) => aplicarRegiao(r), { immediate: true, deep: true })
@@ -109,6 +112,7 @@ export const useConfigStore = defineStore('config', () => {
       naoMostrar: copiar(naoMostrar.value),
       perfil: limparPerfil(perfil.value),
       regiao: normalizarRegiao(regiao.value),
+      foco: focoValido(foco.value),
     }
   }
 
@@ -139,7 +143,7 @@ export const useConfigStore = defineStore('config', () => {
     }, 500)
   }
 
-  watch([agenda, filtros, avisos, home, aparencia, naoMostrar, perfil, regiao], persistirAtual, { deep: true })
+  watch([agenda, filtros, avisos, home, aparencia, naoMostrar, perfil, regiao, foco], persistirAtual, { deep: true })
 
   async function inicializarFirebase(forcar = false) {
     if (forcar) {
@@ -173,6 +177,7 @@ export const useConfigStore = defineStore('config', () => {
             naoMostrar.value = copiar(NAO_MOSTRAR_PADRAO)
             perfil.value = copiar(PERFIL_PADRAO)
             regiao.value = copiar(REGIAO_LOCAL_PADRAO)
+            foco.value = FOCO_PADRAO
             sincronizandoRemoto = false
             uidAssociado.value = ''
           }
@@ -199,6 +204,8 @@ export const useConfigStore = defineStore('config', () => {
           home.value = {
             ordem: Array.isArray(remoto.home?.ordem) ? remoto.home.ordem : [],
             ocultas: Array.isArray(remoto.home?.ocultas) ? remoto.home.ocultas : [],
+            // as listas promovidas a seção também vêm da conta (antes ficavam para trás)
+            listas: Array.isArray(remoto.home?.listas) ? remoto.home.listas : [],
           }
           aparencia.value = {
             ...APARENCIA_PADRAO,
@@ -211,6 +218,8 @@ export const useConfigStore = defineStore('config', () => {
           }
           perfil.value = limparPerfil(remoto.perfil || {})
           regiao.value = normalizarRegiao(remoto.regiao || {})
+          // conta antiga, sem foco salvo: fica o que a pessoa acabou de escolher neste aparelho
+          foco.value = remoto.foco ? focoValido(remoto.foco) : mudouDeConta ? FOCO_PADRAO : focoValido(foco.value)
           sincronizandoRemoto = false
         } else if (mudouDeConta) {
           sincronizandoRemoto = true
@@ -222,6 +231,7 @@ export const useConfigStore = defineStore('config', () => {
           naoMostrar.value = copiar(NAO_MOSTRAR_PADRAO)
           perfil.value = copiar(PERFIL_PADRAO)
           regiao.value = copiar(REGIAO_LOCAL_PADRAO)
+          foco.value = FOCO_PADRAO
           sincronizandoRemoto = false
         } else {
           // Primeira sincronização: mantém os ajustes que já estavam no
@@ -262,6 +272,7 @@ export const useConfigStore = defineStore('config', () => {
     naoMostrar,
     perfil,
     regiao,
+    foco,
     definirGeneroDoDia,
     restaurarAgenda,
     inicializarFirebase,

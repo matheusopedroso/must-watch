@@ -14,16 +14,24 @@ const memoria = () => {
 }
 
 test('passos: a conta só para quem entrou sem Google; todos com título e texto', () => {
-  assert.deepEqual(passosDoPrimeiroAcesso({ google: false }), ['conta', 'streamings', 'historico', 'vozes'])
-  assert.deepEqual(passosDoPrimeiroAcesso({ google: true }), ['streamings', 'historico', 'vozes'])
+  assert.deepEqual(passosDoPrimeiroAcesso({ google: false }), ['conta', 'foco', 'streamings', 'historico', 'vozes'])
+  assert.deepEqual(passosDoPrimeiroAcesso({ google: true }), ['foco', 'streamings', 'historico', 'vozes'])
   for (const p of passosDoPrimeiroAcesso()) assert.ok(PASSOS_BOAS_VINDAS[p]?.titulo && PASSOS_BOAS_VINDAS[p]?.texto, p)
+})
+
+test('passos: o foco na dublagem traz o histórico e as vozes antes dos streamings', () => {
+  assert.deepEqual(passosDoPrimeiroAcesso({ google: true, foco: 'dublagem' }), ['foco', 'historico', 'vozes', 'streamings'])
+  assert.deepEqual(passosDoPrimeiroAcesso({ google: true, foco: 'organizar' }), ['foco', 'streamings', 'historico', 'vozes'])
+  // trocar o foco no meio não perde o passo em que a pessoa está
+  assert.equal(passoValido(passosDoPrimeiroAcesso({ google: true, foco: 'dublagem' }), 'foco'), 'foco')
+  assert.equal(proximoPasso(passosDoPrimeiroAcesso({ google: true, foco: 'dublagem' }), 'foco'), 'historico')
 })
 
 test('passoValido e proximoPasso: entrar com o Google no passo da conta segue para o seguinte', () => {
   const comGoogle = passosDoPrimeiroAcesso({ google: true })
-  assert.equal(passoValido(comGoogle, 'conta'), 'streamings')
+  assert.equal(passoValido(comGoogle, 'conta'), 'foco')
   assert.equal(passoValido(comGoogle, 'historico'), 'historico')
-  assert.equal(passoValido(comGoogle, null), 'streamings')
+  assert.equal(passoValido(comGoogle, null), 'foco')
   assert.equal(proximoPasso(comGoogle, 'streamings'), 'historico')
   assert.equal(proximoPasso(comGoogle, 'vozes'), null)
   assert.equal(proximoPasso(comGoogle, 'outro'), null)

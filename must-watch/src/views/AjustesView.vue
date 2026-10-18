@@ -21,6 +21,7 @@ import ContaGoogle from '@/components/ContaGoogle.vue'
 import Abas from '@/components/Abas.vue'
 import MinhasSugestoes from '@/components/MinhasSugestoes.vue'
 import MeusStreamingsAjuste from '@/components/MeusStreamingsAjuste.vue'
+import FocoAjuste from '@/components/ajustes/FocoAjuste.vue'
 import AvisosAjuste from '@/components/AvisosAjuste.vue'
 import SecoesInicioAjuste from '@/components/SecoesInicioAjuste.vue'
 import NaoMostrarAjuste from '@/components/ajustes/NaoMostrarAjuste.vue'
@@ -171,6 +172,7 @@ async function solicitarConteudoAdulto() {
       </template>
 
       <template v-if="secao.id === 'conteudo' && parte === 'conteudo'">
+        <FocoAjuste />
         <MeusStreamingsAjuste />
         <SecoesInicioAjuste />
         <AgendaAjuste />

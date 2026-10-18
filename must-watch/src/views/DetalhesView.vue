@@ -24,6 +24,8 @@ import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
 import { temporadasParaAcompanhar } from '@/utils/inicio'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
+import { useConfigStore } from '@/stores/config'
+import { abaInicialDoTitulo } from '@/utils/foco'
 import { dadosDaSerie, dadosDoFilme, nomeDeArquivo, notasDosEpisodios } from '@/utils/cartaoCompartilhar'
 import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
 import { useTitulo } from '@/composables/useTitulo'
@@ -51,7 +53,9 @@ const meta = computed(() => metaDoTitulo(midia.value))
 // aba na URL (?aba=elenco): voltar para a página reabre a mesma aba
 // Guia de pais saiu (o TMDB quase nunca detalha): a classificação fica no topo e o guia do IMDb em "⋮ Mais"
 // avaliações viraram seção no fim da aba Detalhes (não são mais aba)
-const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco'], padrao: 'detalhes' })
+// quem escolheu o foco na dublagem abre direto no Elenco, com as vozes (utils/foco.js)
+const configFoco = useConfigStore()
+const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco'], padrao: () => abaInicialDoTitulo(configFoco.foco) })
 const ABAS = [
   { id: 'detalhes', rotulo: 'Detalhes' },
   { id: 'elenco', rotulo: 'Elenco' },

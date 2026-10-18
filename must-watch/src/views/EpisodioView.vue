@@ -17,6 +17,8 @@ import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { useMarcarAnteriores } from '@/composables/useMarcarAnteriores'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
+import { useConfigStore } from '@/stores/config'
+import { abaInicialDoTitulo } from '@/utils/foco'
 import {
   duracaoDoEpisodio as formatarDuracao, linkImdbDoEpisodio, opcoesMaisDoEpisodio, serieParaDublagem as paraDublagem,
   tituloDaAvaliacao,
@@ -74,7 +76,9 @@ const { ehAdmin, atorVendo, atorDublagem, dubladoresNoEpisodio, salvarDubladores
 })
 
 // abas como nas páginas de título e temporada (aba na URL: ?aba=elenco); avaliações são seção da aba Detalhes
-const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco'], padrao: 'detalhes' })
+// quem escolheu o foco na dublagem abre direto no Elenco, com as vozes (utils/foco.js)
+const configFoco = useConfigStore()
+const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco'], padrao: () => abaInicialDoTitulo(configFoco.foco) })
 const ABAS = [
   { id: 'detalhes', rotulo: 'Detalhes' },
   { id: 'elenco', rotulo: 'Elenco' },

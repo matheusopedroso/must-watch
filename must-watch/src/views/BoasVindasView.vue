@@ -1,13 +1,14 @@
 <script setup>
 /*
  * Primeiro acesso (/boas-vindas): quem acabou de resgatar o código de convite (EntrarView) passa
- * por até 4 passos curtos — conta, streamings, histórico e vozes — antes da Início. Cada um pode
+ * por até 5 passos curtos — conta, foco, streamings, histórico e vozes (na ordem do foco) — antes da Início. Cada um pode
  * ser pulado, e "Pular tudo" encerra. Os passos, o estado guardado no aparelho e as vozes
  * sugeridas: utils/boasVindas.js. Sem o menu do app (meta.semNavegacao), para não dispersar.
  */
 import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ContaGoogle from '@/components/ContaGoogle.vue'
+import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
 import {
@@ -17,6 +18,7 @@ import {
 
 // cada passo só é baixado quando a pessoa chega nele
 const COMPONENTES = {
+  foco: defineAsyncComponent(() => import('@/components/boas-vindas/PassoFoco.vue')),
   streamings: defineAsyncComponent(() => import('@/components/boas-vindas/PassoStreamings.vue')),
   historico: defineAsyncComponent(() => import('@/components/boas-vindas/PassoHistorico.vue')),
   vozes: defineAsyncComponent(() => import('@/components/boas-vindas/PassoVozes.vue')),
@@ -25,13 +27,15 @@ const COMPONENTES = {
 const route = useRoute()
 const router = useRouter()
 const conta = useContaStore()
+const config = useConfigStore()
 const ui = useUiStore()
 
 const salvo = lerBoasVindas()
 const volta = voltaSegura(salvo?.volta || route.query.volta)
 
 // a conta some da lista ao entrar com o Google (e a pessoa segue para o passo seguinte)
-const passos = computed(() => passosDoPrimeiroAcesso({ google: conta.conectadoGoogle }))
+// e os passos depois do foco seguem a escolha (dublagem traz o histórico antes das vozes)
+const passos = computed(() => passosDoPrimeiroAcesso({ google: conta.conectadoGoogle, foco: config.foco }))
 const escolhido = ref(salvo?.estado === 'pendente' ? salvo.passo : null)
 const atual = computed(() => passoValido(passos.value, escolhido.value))
 const indice = computed(() => passos.value.indexOf(atual.value))

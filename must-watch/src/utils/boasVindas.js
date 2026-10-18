@@ -2,6 +2,7 @@
  * Primeiro acesso (/boas-vindas, views/BoasVindasView.vue): quem acabou de entrar com um código
  * de convite passa por poucos passos que deixam o app com a cara dela logo no primeiro uso.
  *   conta       só para quem entrou sem Google (visitante): salvar o acesso na conta
+ *   foco        organizar, dublagem ou os dois (utils/foco.js): ordena os passos seguintes
  *   streamings  onde assiste (o "onde assistir" e o filtro da Início)
  *   historico   trazer o que já viu (Trakt, Letterboxd)
  *   vozes       seguir dubladores (das obras que viu + os destaques da semana)
@@ -12,6 +13,7 @@
  * Tudo puro (o armazenamento é injetável): tests/boas-vindas.test.mjs.
  */
 import { plural } from '@/utils/midia'
+import { passosDoFoco } from '@/utils/foco'
 
 export const CHAVE_BOAS_VINDAS = 'mustwatch:boas-vindas'
 // a pergunta de streamings da Início (composables/usePerguntaStreamings.js): quem passou
@@ -22,6 +24,10 @@ export const PASSOS_BOAS_VINDAS = {
   conta: {
     titulo: 'Guarde seu acesso',
     texto: 'Você entrou com o código, como visitante: o que marcar fica só neste aparelho. Com o Google, o acesso e tudo o que você marcar seguem com você em qualquer aparelho.',
+  },
+  foco: {
+    titulo: 'O que te trouxe ao Must Watch?',
+    texto: 'Escolha o que mais te interessa e o app coloca isso em primeiro lugar na Início e nos títulos.',
   },
   streamings: {
     titulo: 'Onde você assiste?',
@@ -37,9 +43,10 @@ export const PASSOS_BOAS_VINDAS = {
   },
 }
 
-/* os passos de quem está entrando: o da conta só para quem ainda não tem Google */
-export const passosDoPrimeiroAcesso = ({ google = false } = {}) =>
-  [...(google ? [] : ['conta']), 'streamings', 'historico', 'vozes']
+/* os passos de quem está entrando: o da conta só para quem ainda não tem Google; depois do foco,
+   a ordem segue o que a pessoa escolheu */
+export const passosDoPrimeiroAcesso = ({ google = false, foco } = {}) =>
+  [...(google ? [] : ['conta']), 'foco', ...passosDoFoco(foco)]
 
 /* o passo a mostrar: o salvo, se ainda existe (a conta some ao entrar com o Google), ou o 1º */
 export const passoValido = (passos, salvo) => (passos.includes(salvo) ? salvo : passos[0])
