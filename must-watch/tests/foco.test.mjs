@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  FOCOS, FOCO_PADRAO, abaInicialDoTitulo, avisoDoFoco, focoPorId, focoValido, homeDoFoco, passosDoFoco,
+  FOCOS, FOCO_PADRAO, abaInicialDoTitulo, avisoDoFoco, distribuicaoDoFoco, focoEscolhido, focoPorId, focoValido, homeDoFoco, passosDoFoco,
 } from '@/utils/foco'
 import { SECOES_INICIO, secoesOrdenadas } from '@/utils/secoesInicio'
 
@@ -53,4 +53,26 @@ test('aba inicial do título e passos das boas-vindas pelo foco', () => {
   assert.deepEqual(passosDoFoco('dublagem'), ['historico', 'vozes', 'streamings'])
   assert.deepEqual(passosDoFoco('ambos'), ['streamings', 'historico', 'vozes'])
   for (const f of FOCOS) assert.ok(avisoDoFoco(f.id))
+})
+
+test('focoEscolhido: o que vai para a conta ("" = ainda não escolheu)', () => {
+  assert.equal(focoEscolhido('dublagem'), 'dublagem')
+  assert.equal(focoEscolhido('ambos'), 'ambos')
+  assert.equal(focoEscolhido(''), '')
+  assert.equal(focoEscolhido('xyz'), '')
+  // sem escolha, o app age como "os dois"
+  assert.equal(abaInicialDoTitulo(''), 'detalhes')
+  assert.deepEqual(passosDoFoco(''), passosDoFoco('ambos'))
+})
+
+test('distribuicaoDoFoco: fatia entre quem escolheu; sem escolha à parte', () => {
+  const r = distribuicaoDoFoco({ organizar: 3, dublagem: 6, ambos: 1, semEscolha: 5 })
+  assert.deepEqual(r.linhas.map((l) => [l.id, l.n, l.pct]), [['organizar', 3, 30], ['dublagem', 6, 60], ['ambos', 1, 10]])
+  assert.equal(r.escolheram, 10)
+  assert.equal(r.semEscolha, 5)
+  assert.equal(r.total, 15)
+  const vazio = distribuicaoDoFoco({})
+  assert.equal(vazio.escolheram, 0)
+  assert.ok(vazio.linhas.every((l) => l.pct === 0))
+  assert.equal(distribuicaoDoFoco({ dublagem: -2, ambos: 'x' }).escolheram, 0)
 })

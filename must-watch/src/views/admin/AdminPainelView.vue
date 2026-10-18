@@ -11,6 +11,7 @@ import ModoTesteAdmin from '@/components/ModoTesteAdmin.vue'
 import PlutoAdmin from '@/components/PlutoAdmin.vue'
 import AvisosAdmin from '@/components/AvisosAdmin.vue'
 import TraktAdmin from '@/components/TraktAdmin.vue'
+import FocoAdmin from '@/components/admin/FocoAdmin.vue'
 import { plural } from '@/utils/midia'
 
 const lerLocal = (chave) => {
@@ -118,6 +119,8 @@ const GRUPOS = [
           <IconeApp nome="seta-direita" class="seta" />
         </RouterLink>
       </div>
+      <!-- Uso: o foco de quem usa (conta só ao tocar em "Contar") -->
+      <FocoAdmin v-if="g.titulo === 'Uso'" />
     </section>
 
     <section class="grupo">

@@ -261,7 +261,7 @@ export async function salvarConfigFirebase(uid, config) {
       naoMostrar: config.naoMostrar && typeof config.naoMostrar === 'object' ? config.naoMostrar : {},
       perfil: config.perfil && typeof config.perfil === 'object' ? config.perfil : {},
       regiao: config.regiao && typeof config.regiao === 'object' ? config.regiao : {},
-      foco: typeof config.foco === 'string' ? config.foco.slice(0, 20) : 'ambos',
+      foco: typeof config.foco === 'string' ? config.foco.slice(0, 20) : '', // '' = ainda não escolheu
       atualizadoEm: Date.now(),
     },
   )

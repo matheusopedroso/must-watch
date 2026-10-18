@@ -28,8 +28,8 @@ const escolha = computed({
   <CartaoAjuste
     id="foco"
     titulo="O que vem primeiro"
-    :selo="focoPorId(foco).curto"
-    :ligado="foco !== 'ambos'"
+    :selo="foco ? focoPorId(foco).curto : 'Padrão'"
+    :ligado="Boolean(foco) && foco !== 'ambos'"
     descricao="O app arruma a Início e a aba em que os títulos abrem para o que mais te interessa. Nada some."
   >
     <template #icone>

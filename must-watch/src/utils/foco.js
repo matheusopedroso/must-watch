@@ -6,7 +6,9 @@
  *   - a aba em que o título e o episódio abrem (Detalhes ou Elenco, que traz a dublagem);
  *   - a ordem dos passos das boas-vindas (utils/boasVindas.js).
  * Escolher de novo reorganiza a Início; mexer na ordem à mão depois continua valendo.
- * Fica em config.foco e vai com a conta. Testes em tests/foco.test.mjs.
+ * Fica em config.foco e vai com a conta: '' = ainda não escolheu (o app age como "os dois"), para
+ * a métrica do admin separar quem escolheu "os dois" de quem nunca escolheu.
+ * Testes em tests/foco.test.mjs.
  */
 
 export const FOCOS = [
@@ -34,6 +36,8 @@ export const FOCOS = [
 ]
 export const FOCO_PADRAO = 'ambos'
 export const focoValido = (foco) => (FOCOS.some((f) => f.id === foco) ? foco : FOCO_PADRAO)
+/* o que a pessoa escolheu, ou '' se ainda não escolheu (é o que vai para a conta) */
+export const focoEscolhido = (foco) => (FOCOS.some((f) => f.id === foco) ? foco : '')
 export const focoPorId = (foco) => FOCOS.find((f) => f.id === focoValido(foco))
 
 /*
@@ -78,3 +82,20 @@ export const avisoDoFoco = (foco) => ({
   dublagem: 'Pronto: a dublagem vem primeiro na Início e nos títulos ✓',
   ambos: 'Pronto: a Início volta ao equilíbrio de sempre ✓',
 }[focoValido(foco)])
+
+/*
+ * Admin → Uso: quantos escolheram cada foco (função resumoDoFoco, que só conta).
+ *   contagens { organizar, dublagem, ambos, semEscolha } → { linhas, escolheram, total }
+ *   linhas: um por foco, com o número e a fatia entre quem escolheu (em %, arredondada)
+ */
+export function distribuicaoDoFoco(contagens = {}) {
+  const n = (v) => Math.max(0, Number(v) || 0)
+  const escolheram = FOCOS.reduce((soma, f) => soma + n(contagens[f.id]), 0)
+  const linhas = FOCOS.map((f) => ({
+    id: f.id,
+    rotulo: f.curto,
+    n: n(contagens[f.id]),
+    pct: escolheram ? Math.round((n(contagens[f.id]) / escolheram) * 100) : 0,
+  }))
+  return { linhas, escolheram, semEscolha: n(contagens.semEscolha), total: escolheram + n(contagens.semEscolha) }
+}
