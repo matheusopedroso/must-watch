@@ -25,28 +25,36 @@ provide('definirSugestoesPendentes', (n) => { pendentes.value = { ...pendentes.v
 provide('definirRemocoesPendentes', (n) => { pendentes.value = { ...pendentes.value, remocoes: n } })
 provide('definirRelatosPendentes', (n) => { pendentes.value = { ...pendentes.value, relatos: n } })
 
+/*
+ * As abas: o Painel e as filas de pedidos (com o número de pendentes) ficam sempre; as
+ * ferramentas (importar, completar, auditoria, desempenho, divulgação, convites…) são abertas
+ * pelos cartões do Painel e só ganham aba enquanto estão abertas. Assim a fileira não cresce a
+ * cada ferramenta nova e cabe na tela.
+ */
 const ROTAS = [
-  { nome: 'admin', rotulo: 'Painel' },
+  { nome: 'admin', rotulo: 'Painel', fixa: true },
   { nome: 'importacao-lote', rotulo: 'Dublagens' },
   { nome: 'completar-dubladores', rotulo: 'Dubladores' },
   { nome: 'auditoria', rotulo: 'Auditoria' },
   { nome: 'fila-dublagem', rotulo: 'Fila' },
   { nome: 'desempenho', rotulo: 'Desempenho' },
   { nome: 'divulgacao', rotulo: 'Divulgação' },
-  { nome: 'relatos', rotulo: 'Relatos' },
-  { nome: 'sugestoes', rotulo: 'Sugestões' },
-  { nome: 'remocoes', rotulo: 'Remoções' },
   { nome: 'convites', rotulo: 'Convites' },
+  { nome: 'relatos', rotulo: 'Relatos', fixa: true },
+  { nome: 'sugestoes', rotulo: 'Sugestões', fixa: true },
+  { nome: 'remocoes', rotulo: 'Remoções', fixa: true },
 ]
 
 /* abas que navegam de verdade (RouterLink): o id é o nome da rota, e quem manda na aba ativa
    é a rota atual. `total` só aparece onde há pendência. */
-const ABAS = computed(() => ROTAS.map((r) => ({
-  id: r.nome,
-  rotulo: r.rotulo,
-  para: { name: r.nome },
-  total: pendentes.value[r.nome] || null,
-})))
+const ABAS = computed(() => ROTAS
+  .filter((r) => r.fixa || r.nome === route.name)
+  .map((r) => ({
+    id: r.nome,
+    rotulo: r.rotulo,
+    para: { name: r.nome },
+    total: pendentes.value[r.nome] || null,
+  })))
 const abaAtual = computed(() => String(route.name || ''))
 </script>
 

@@ -56,6 +56,12 @@ const GRUPOS = [
         status: null,
         icone: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9',
       },
+      {
+        rota: 'fila-dublagem', titulo: 'Fila de dublagem',
+        descricao: 'Títulos populares que ainda não têm dublagem no app, para importar primeiro.',
+        status: null,
+        icone: 'M4 6h16M4 12h16M4 18h10',
+      },
     ],
   },
   {
