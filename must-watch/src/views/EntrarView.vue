@@ -5,8 +5,10 @@
  * - Código de convite: para os testadores. O código é validado pela Cloud Function
  *   resgatarConvite, que libera a conta atual (anônima ou Google).
  * Link de convite: /entrar?convite=MW-XXXX-XXXX já preenche o código.
+ * Sem código: "Entre na lista de espera" (components/app/FormListaEspera.vue); /entrar?lista=1
+ * já abre nela (o "Pedir convite" do /sobre e os links dos posts).
  */
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { emAlta } from '@/services/tmdb/descoberta'
 import { imagem } from '@/services/tmdb/imagens'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
@@ -57,6 +59,9 @@ function formatarCodigo(valor) {
 const codigo = ref(formatarCodigo(route.query.convite))
 const codigoCompleto = computed(() => /^MW-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(codigo.value))
 const mostrarCodigo = ref(Boolean(route.query.convite))
+// a lista de espera só é baixada por quem abre
+const FormListaEspera = defineAsyncComponent(() => import('@/components/app/FormListaEspera.vue'))
+const mostrarLista = ref(route.query.lista === '1' && !route.query.convite)
 
 async function usarCodigo() {
   if (!codigoCompleto.value || conta.carregando) return
@@ -88,13 +93,17 @@ async function entrarComGoogle() {
       <h1>Must Watch</h1>
       <p class="selo">Beta fechado</p>
       <p class="texto">
-        O app está em testes com um grupo pequeno. Se você recebeu um código de convite, use-o abaixo.
+        {{ mostrarLista
+          ? 'O app está em testes com um grupo pequeno. Deixe seu e-mail: os convites saem por ordem de chegada.'
+          : 'O app está em testes com um grupo pequeno. Se você recebeu um código de convite, use-o abaixo.' }}
       </p>
 
       <div v-if="!conta.verificada" class="verificando">
         <span class="giro" aria-hidden="true"></span>
         Verificando sua conta…
       </div>
+
+      <FormListaEspera v-else-if="mostrarLista" @fechar="mostrarLista = false" />
 
       <template v-else>
         <form v-if="mostrarCodigo" class="codigo" @submit.prevent="usarCodigo">
@@ -131,6 +140,7 @@ async function entrarComGoogle() {
           o acesso fica ligado a esta conta.
         </p>
         <p v-if="conta.erro" class="msg-erro" role="alert">{{ conta.erro }}</p>
+        <button class="link-lista" type="button" @click="mostrarLista = true">Não tem convite? Entre na lista de espera</button>
       </template>
       <RouterLink class="link-sobre" :to="{ name: 'sobre' }">Conheça o projeto e como ajudar com a dublagem</RouterLink>
     </section>
@@ -200,6 +210,11 @@ button:disabled { opacity: 0.5; cursor: default; }
 .ou { display: flex; align-items: center; gap: 8px; margin: 16px 0; color: var(--muted); font-size: 11px; }
 .ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: rgba(244, 237, 224, 0.1); }
 .aviso { margin: 16px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.link-lista {
+  display: block; width: 100%; margin-top: 16px; padding: 8px; border: 0; background: none; cursor: pointer;
+  color: var(--gold); font-family: var(--ui); font-size: 13px; font-weight: 700;
+}
+.link-lista:hover { text-decoration: underline; text-underline-offset: 3px; }
 .link-sobre {
   display: block; margin-top: 16px; color: var(--muted); font-size: 12px; text-align: center;
   text-decoration: underline; text-underline-offset: 3px;

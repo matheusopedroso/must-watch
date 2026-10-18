@@ -223,6 +223,23 @@ service cloud.firestore {
     match /convites/{codigo} {
       allow read, write: if isAdmin();
     }
+    // Lista de espera do beta (utils/listaEspera.js): qualquer sessão, mesmo sem acesso, pede o
+    // PRÓPRIO convite (id = uid, então um pedido por sessão) e lê o próprio; só o admin lista,
+    // convida e arquiva.
+    match /pedidosConvite/{uid} {
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nome', 'email', 'canal', 'origem', 'status', 'criadoEm'])
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 80
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 200 && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && request.resource.data.canal is string && request.resource.data.canal.size() <= 40
+        && (request.resource.data.origem == null || (request.resource.data.origem is string && request.resource.data.origem.size() <= 40))
+        && request.resource.data.criadoEm is number;
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow read, update, delete: if isAdmin();
+    }
     // Contador de tentativas de resgate (só a Cloud Function mexe).
     match /convitesTentativas/{uid} {
       allow read, write: if false;

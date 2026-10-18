@@ -11,19 +11,23 @@ import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import { contarPedidosRemocaoFirebase } from '@/services/firebase/remocoes'
 import { contarSugestoesPendentesFirebase } from '@/services/firebase/sugestoes'
 import { contarRelatosFirebase } from '@/services/firebase/relatos'
+import { contarPedidosConviteFirebase } from '@/services/firebase/listaEspera'
 
 const route = useRoute()
 
 // pendentes nas abas de fila (1 contagem de cada ao abrir o painel;
 // as próprias telas atualizam o número conforme resolvem os itens)
-const pendentes = ref({ sugestoes: null, remocoes: null, relatos: null })
+const pendentes = ref({ sugestoes: null, remocoes: null, relatos: null, 'lista-espera': null })
 onMounted(async () => {
-  const [sugestoes, remocoes, relatos] = await Promise.all([contarSugestoesPendentesFirebase(), contarPedidosRemocaoFirebase(), contarRelatosFirebase()])
-  pendentes.value = { sugestoes, remocoes, relatos }
+  const [sugestoes, remocoes, relatos, lista] = await Promise.all([
+    contarSugestoesPendentesFirebase(), contarPedidosRemocaoFirebase(), contarRelatosFirebase(), contarPedidosConviteFirebase(),
+  ])
+  pendentes.value = { sugestoes, remocoes, relatos, 'lista-espera': lista }
 })
 provide('definirSugestoesPendentes', (n) => { pendentes.value = { ...pendentes.value, sugestoes: n } })
 provide('definirRemocoesPendentes', (n) => { pendentes.value = { ...pendentes.value, remocoes: n } })
 provide('definirRelatosPendentes', (n) => { pendentes.value = { ...pendentes.value, relatos: n } })
+provide('definirListaPendentes', (n) => { pendentes.value = { ...pendentes.value, 'lista-espera': n } })
 
 /*
  * As abas: o Painel e as filas de pedidos (com o número de pendentes) ficam sempre; as
@@ -40,6 +44,7 @@ const ROTAS = [
   { nome: 'desempenho', rotulo: 'Desempenho' },
   { nome: 'divulgacao', rotulo: 'Divulgação' },
   { nome: 'convites', rotulo: 'Convites' },
+  { nome: 'lista-espera', rotulo: 'Lista de espera', fixa: true },
   { nome: 'relatos', rotulo: 'Relatos', fixa: true },
   { nome: 'sugestoes', rotulo: 'Sugestões', fixa: true },
   { nome: 'remocoes', rotulo: 'Remoções', fixa: true },

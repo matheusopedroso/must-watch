@@ -3,8 +3,11 @@
  * O admin cria, lista e desativa pelo app (regras: só admin).
  * O resgate passa pela Cloud Function resgatarConvite, que valida o código
  * e grava a Custom Claim `testador` na conta.
+ * `canal` (instagram, grupo…) é de onde o convite veio: o resumo por canal fica em Admin → Convites
+ * (utils/listaEspera.js) e quem continua usando vem da função resumoDosConvites.
  */
 import { chamarFuncaoFirebase, firebaseConfigurado, obterContextoFirestore } from './base.js'
+import { slugCanal } from '@/utils/listaEspera'
 
 // Sem letras/números que se confundem (0/O, 1/I/L)
 const ALFABETO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
@@ -22,6 +25,7 @@ const lerConvite = (id, dados = {}) => ({
   expiraEm: dados.expiraEm ? Number(dados.expiraEm) : null,
   ativo: dados.ativo !== false,
   nota: typeof dados.nota === 'string' ? dados.nota : '',
+  canal: typeof dados.canal === 'string' ? dados.canal : '',
   criadoEm: Number(dados.criadoEm || 0),
 })
 
@@ -34,8 +38,8 @@ export async function listarConvitesFirebase() {
   return snap.docs.map((d) => lerConvite(d.id, d.data())).sort((a, b) => b.criadoEm - a.criadoEm)
 }
 
-// { limite, validadeDias (0 = sem validade), nota } -> convite criado
-export async function criarConviteFirebase({ limite = 1, validadeDias = 30, nota = '' } = {}) {
+// { limite, validadeDias (0 = sem validade), nota, canal } -> convite criado
+export async function criarConviteFirebase({ limite = 1, validadeDias = 30, nota = '', canal = '' } = {}) {
   const contexto = await obterContextoFirestore()
   if (!contexto) throw new Error('Sem conexão com o Firebase')
   const { doc, setDoc } = contexto.firestore
@@ -47,6 +51,7 @@ export async function criarConviteFirebase({ limite = 1, validadeDias = 30, nota
     expiraEm: Number(validadeDias) > 0 ? agora + Number(validadeDias) * 24 * 60 * 60 * 1000 : null,
     ativo: true,
     nota: String(nota || '').trim().slice(0, 120),
+    canal: slugCanal(canal),
     criadoEm: agora,
   }
   const codigo = gerarCodigoConvite()
@@ -63,4 +68,9 @@ export async function alterarAtivoConviteFirebase(codigo, ativo) {
 
 export async function resgatarConviteFirebase(codigo) {
   return chamarFuncaoFirebase('resgatarConvite', { codigo: String(codigo || '').trim() })
+}
+
+/* Admin: quem continua usando, por canal → { porCanal: { [canal]: { resgates, ativos7, voltaram } }, contas } */
+export async function resumoDosConvitesFirebase() {
+  return chamarFuncaoFirebase('resumoDosConvites', {})
 }

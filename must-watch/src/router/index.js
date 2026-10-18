@@ -73,6 +73,7 @@ const router = createRouter({
         { path: 'fila-dublagem', name: 'fila-dublagem', meta: { title: 'Fila de dublagem — Must Watch', subtitulo: 'títulos populares sem dublagem' }, component: () => import('@/views/admin/FilaDublagemView.vue') },
         { path: 'divulgacao', name: 'divulgacao', meta: { title: 'Divulgação — Must Watch', subtitulo: 'imagens para divulgar o app' }, component: () => import('@/views/admin/DivulgacaoView.vue') },
         { path: 'desempenho', name: 'desempenho', meta: { title: 'Desempenho — Must Watch', subtitulo: 'o que os testadores sentem no aparelho' }, component: () => import('@/views/admin/DesempenhoView.vue') },
+        { path: 'lista-espera', name: 'lista-espera', meta: { title: 'Lista de espera — Must Watch', subtitulo: 'quem pediu convite' }, component: () => import('@/views/admin/ListaEsperaView.vue') },
         { path: 'relatos', name: 'relatos', meta: { title: 'Relatos — Must Watch', subtitulo: 'o que os testadores mandaram' }, component: () => import('@/views/admin/RelatosView.vue') },
         { path: 'remocoes', name: 'remocoes', meta: { title: 'Remoções — Must Watch', subtitulo: 'pedidos de remoção' }, component: () => import('@/views/admin/RemocoesView.vue') },
         { path: 'sugestoes', name: 'sugestoes', meta: { title: 'Sugestões — Must Watch', subtitulo: 'sugestões dos usuários' }, component: () => import('@/views/admin/SugestoesView.vue') },

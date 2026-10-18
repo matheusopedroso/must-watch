@@ -7,7 +7,9 @@
 import { onMounted, ref, computed } from 'vue'
 import { useUiStore } from '@/stores/ui'
 import { alterarAtivoConviteFirebase, criarConviteFirebase, listarConvitesFirebase } from '@/services/firebase/convites'
-import { ehProducao, origemPublica } from '@/utils/dominio'
+import { ehProducao } from '@/utils/dominio'
+import { CANAIS, linkDoConvite } from '@/utils/listaEspera'
+import ResumoPorCanal from '@/components/admin/ResumoPorCanal.vue'
 
 const ui = useUiStore()
 
@@ -21,7 +23,9 @@ const VALIDADES = [
 const convites = ref([])
 const carregando = ref(false)
 const criando = ref(false)
-const novo = ref({ limite: 1, validadeDias: 30, nota: '' })
+const novo = ref({ limite: 1, validadeDias: 30, nota: '', canal: '' })
+// as sugestões do campo canal: os de sempre + os que já foram usados
+const canaisSugeridos = computed(() => [...new Set([...CANAIS.map((c) => c.id), ...convites.value.map((c) => c.canal).filter(Boolean)])])
 const recemCriado = ref(null)
 
 async function carregar() {
@@ -77,8 +81,7 @@ const caminhoDestino = computed(() => {
   } catch { return '' }
 })
 // o link vai para o endereço oficial, mesmo gerado no antigo (utils/dominio.js)
-const linkDo = (codigo) => `${origemPublica()}/entrar?convite=${codigo}`
-  + (caminhoDestino.value && caminhoDestino.value !== '/' ? `&volta=${encodeURIComponent(caminhoDestino.value)}` : '')
+const linkDo = (codigo) => linkDoConvite(codigo, { volta: caminhoDestino.value })
 async function copiar(texto, rotulo) {
   try {
     await navigator.clipboard.writeText(texto)
@@ -118,11 +121,18 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
             <option v-for="v in VALIDADES" :key="v.dias" :value="v.dias">{{ v.rotulo }}</option>
           </select>
         </label>
+        <label>
+          <span>Canal</span>
+          <input v-model="novo.canal" type="text" maxlength="40" list="canais-convite" placeholder="instagram" />
+          <datalist id="canais-convite">
+            <option v-for="c in canaisSugeridos" :key="c" :value="c" />
+          </datalist>
+        </label>
         <label class="nota">
           <span>Para quem (opcional)</span>
           <input v-model="novo.nota" type="text" maxlength="120" placeholder="Ex.: Ana, grupo de dublagem" />
         </label>
-        <label class="nota">
+        <label class="nota pagina">
           <span>Abrir na página (opcional)</span>
           <input v-model="paginaDestino" type="text" placeholder="Cole o link da página (ex.: a do dublador)" />
           <small v-if="paginaDestino && !caminhoDestino" class="aviso-link">Use um link do próprio Must Watch.</small>
@@ -143,6 +153,8 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
       </div>
     </section>
 
+    <ResumoPorCanal :convites="convites" />
+
     <section class="cartao">
       <h2>Códigos</h2>
       <p v-if="carregando" class="texto">Carregando…</p>
@@ -154,6 +166,7 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
             <strong>{{ c.codigo }}</strong>
             <small> · {{ c.usos }}/{{ c.limite }} {{ c.limite === 1 ? 'uso' : 'usos' }}</small>
             <small v-if="c.expiraEm"> · até {{ data(c.expiraEm) }}</small>
+            <small v-if="c.canal"> · {{ c.canal }}</small>
             <small v-if="c.nota"> · {{ c.nota }}</small>
           </span>
           <span class="linha-acoes">
@@ -167,12 +180,13 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
 </template>
 
 <style scoped>
-.campos { display: grid; grid-template-columns: 110px 150px minmax(0, 1fr); gap: 8px; }
-@media (max-width: 560px) { .campos { grid-template-columns: 1fr 1fr; } .campos .nota { grid-column: 1 / -1; } }
-.campos label { display: grid; gap: 8px; }
+.campos { display: grid; grid-template-columns: 110px 150px 160px minmax(0, 1fr); gap: 8px; }
+@media (max-width: 760px) { .campos { grid-template-columns: 1fr 1fr; } .campos .nota { grid-column: 1 / -1; } }
+.campos label { display: grid; gap: 8px; min-width: 0; }
+.campos .pagina { grid-column: 1 / -1; }
 .campos span { color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .campos input, .campos select {
-  min-height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.14);
+  width: 100%; min-width: 0; min-height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.14);
   background: rgba(244, 237, 224, 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
 }
 .campos select option { background: var(--ink-2); }

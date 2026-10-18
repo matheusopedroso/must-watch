@@ -85,8 +85,11 @@ const build = __APP_BUILD__
     <!-- os dois na mesma altura (medium): o contorno é pílula por definição, então
          radius-md nele não faz nada — o que destoava era o tamanho -->
     <div class="acoes d-flex flex-wrap justify-center gap-sx">
-      <RouterLink v-if="!conta.acesso" class="btn primary radius-md medium" :to="{ name: 'entrar' }">Entrar no beta</RouterLink>
-      <RouterLink class="btn contorno medium" to="/">Explorar o app</RouterLink>
+      <template v-if="!conta.acesso">
+        <RouterLink class="btn primary radius-md medium" :to="{ name: 'entrar', query: { lista: '1' } }">Pedir meu convite</RouterLink>
+        <RouterLink class="btn contorno medium" :to="{ name: 'entrar' }">Já tenho um código</RouterLink>
+      </template>
+      <RouterLink v-else class="btn contorno medium" to="/">Explorar o app</RouterLink>
     </div>
 
     <p class="versao">Must Watch {{ versao }} · build de {{ build }}</p>

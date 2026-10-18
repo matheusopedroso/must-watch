@@ -23,11 +23,14 @@ import './stores/instalacao'
 import { inicializarAutenticacao } from '@/services/firebase/base'
 import { identificarUsuario, iniciarSentry, rastrearErro } from './services/sentry'
 import { limparCachesGrandes } from './utils/armazenamento'
+import { guardarOrigem } from './utils/listaEspera'
 import { depoisDaAbertura } from './utils/quandoParado'
 import { enviarDesempenho, iniciarDesempenho } from './services/desempenho'
 
 // antes de tudo: sem espaço no localStorage, até o login do Firebase deixa de ser salvo
 limparCachesGrandes()
+// de onde veio quem abriu (o ?ref= do link de um post): vai com o pedido da lista de espera
+guardarOrigem(window.location.search)
 
 // iPhone: sem um ouvinte de toque, o :active (efeito de pressionar) não dispara
 document.addEventListener('touchstart', () => {}, { passive: true })
