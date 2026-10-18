@@ -2,6 +2,7 @@
 /*
  * Admin → Divulgação: tudo o que traz gente para o beta, numa área só (antes eram três telas).
  *   Cartões        imagens para postar e o cartão de convite com QR (GeradorCartoes)
+ *   Carrossel      um post de Instagram em vários slides, com a legenda (GeradorCarrossel)
  *   Convites       gerar códigos, com canal (ConvitesAdmin)
  *   Lista de espera quem pediu convite; convidar com um toque (ListaEspera)
  *   Canais         de onde vem quem entra e quem continua usando (ResumoPorCanal)
@@ -14,17 +15,19 @@ import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 
 // cada aba é baixada só quando é aberta
 const GeradorCartoes = defineAsyncComponent(() => import('@/components/admin/divulgacao/GeradorCartoes.vue'))
+const GeradorCarrossel = defineAsyncComponent(() => import('@/components/admin/divulgacao/GeradorCarrossel.vue'))
 const ConvitesAdmin = defineAsyncComponent(() => import('@/components/admin/divulgacao/ConvitesAdmin.vue'))
 const ListaEspera = defineAsyncComponent(() => import('@/components/admin/divulgacao/ListaEspera.vue'))
 const ResumoPorCanal = defineAsyncComponent(() => import('@/components/admin/divulgacao/ResumoPorCanal.vue'))
 
-const ABAS_IDS = ['cartoes', 'convites', 'lista', 'canais']
+const ABAS_IDS = ['cartoes', 'carrossel', 'convites', 'lista', 'canais']
 const aba = useAbaNaUrl({ validas: ABAS_IDS, padrao: 'cartoes' })
 
 // o número de quem espera convite (contado pelo AdminLayout; a lista o mantém em dia)
 const pendentes = inject('pendentesAdmin', null)
 const ABAS = computed(() => [
   { id: 'cartoes', rotulo: 'Cartões' },
+  { id: 'carrossel', rotulo: 'Carrossel' },
   { id: 'convites', rotulo: 'Convites' },
   { id: 'lista', rotulo: 'Lista de espera', total: pendentes?.value?.['lista-espera'] || null },
   { id: 'canais', rotulo: 'Canais' },
@@ -38,6 +41,7 @@ const ABAS = computed(() => [
     </div>
 
     <GeradorCartoes v-if="aba === 'cartoes'" />
+    <GeradorCarrossel v-else-if="aba === 'carrossel'" />
     <ConvitesAdmin v-else-if="aba === 'convites'" />
     <ListaEspera v-else-if="aba === 'lista'" />
     <div v-else class="lote">

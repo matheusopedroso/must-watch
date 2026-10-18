@@ -10,10 +10,14 @@
  *   versoes  as dublagens brasileiras de um mesmo título, lado a lado (estúdio, ano e vozes)
  *   convite  um convite para alguém: o código e o QR que abre o link de entrada (Admin → Convites
  *            e Lista de espera levam para cá com o código já preenchido)
+ *   lista    "Peça seu convite": o QR abre a lista de espera, com o canal (?ref=) para Admin → Canais
  * Formatos: feed (4:5), story (9:16) e quadrado (1:1).
+ *
+ * Carrossel (Admin → Divulgação → Carrossel): os mesmos modelos em sequência, numerados ("2/4 →"),
+ * no feed ou no quadrado — slidesDoCarrossel() — e a legenda sugerida para o post.
  * Testes em tests/cartao-divulgacao.test.mjs.
  */
-import { DOMINIO } from '@/utils/dominio'
+import { DOMINIO, SITE } from '@/utils/dominio'
 import { limparNomeEstudio } from '@/utils/nomeEstudio'
 import { estudioUnicoDaVersao } from '@/utils/estudiosDublagem'
 import { elencoDaVersao } from '@/utils/versoesDublagem'
@@ -78,8 +82,22 @@ export const MODELOS = [
     texto: 'Alguns dos personagens que ganharam essa voz no Brasil.',
     chamada: 'Veja todos no Must Watch',
   },
+  {
+    id: 'lista',
+    rotulo: 'Peça seu convite',
+    titulo: 'Quer entrar no beta?',
+    subtitulo: '',
+    texto: 'Entre na lista de espera e receba o seu convite. Aponte a câmera para o QR ou use o link da bio.',
+    chamada: 'Convites abrindo aos poucos',
+  },
 ]
 export const modeloPorId = (id) => MODELOS.find((m) => m.id === id) || MODELOS[0]
+
+/* o link da lista de espera, com o canal para Admin → Canais (utils/listaEspera.js → origemDaVisita) */
+export const linkDaLista = (canal = 'instagram') => {
+  const ref = String(canal || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40)
+  return `${SITE}/entrar?lista=1${ref ? `&ref=${ref}` : ''}`
+}
 
 export const MAX_POSTERES_MOSAICO = 20
 export const MAX_OBRAS_DA_VOZ = 6
@@ -145,6 +163,7 @@ export const codigoValido = (codigo) => CODIGO_CONVITE.test(String(codigo || '')
  */
 export function dadosDaDivulgacao({
   modelo = 'app', formato = 'feed', cor = CORES[0].cor, textos = {}, posteres = [], numeros = [], voz = null, convite = null, obra = null,
+  canal = 'instagram', pagina = null,
 } = {}) {
   const base = modeloPorId(modelo)
   const fmt = FORMATOS[formato] ? formato : 'feed'
@@ -171,6 +190,10 @@ export function dadosDaDivulgacao({
     convite: base.id === 'convite' && codigoValido(convite?.codigo) && convite?.link
       ? { codigo: convite.codigo.trim().toUpperCase(), link: convite.link, endereco: `${DOMINIO}/entrar` }
       : null,
+    // "Peça seu convite": o QR abre a lista de espera
+    lista: base.id === 'lista' ? { link: linkDaLista(canal), endereco: DOMINIO } : null,
+    // no carrossel: { atual, total } (o "2/4 →" no canto)
+    pagina: pagina?.total > 1 ? { atual: pagina.atual, total: pagina.total } : null,
   }
   if (!dados.titulo) return null
   if (base.id === 'numeros' && !dados.numeros.length) return null
@@ -183,7 +206,8 @@ export function dadosDaDivulgacao({
 /* o nome do arquivo baixado: must-watch-voz-guilherme-briggs-story.png */
 export function nomeDoArquivo(dados) {
   const slug = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-  return ['must-watch', dados?.modelo, dados?.voz ? slug(dados.voz.nome) : '', dados?.obra ? slug(dados.obra.titulo) : '', dados?.convite ? slug(dados.convite.codigo) : '', dados?.formato].filter(Boolean).join('-')
+  const pagina = dados?.pagina ? ['carrossel', `${dados.pagina.atual}-de-${dados.pagina.total}`] : []
+  return ['must-watch', ...pagina, dados?.modelo, dados?.voz ? slug(dados.voz.nome) : '', dados?.obra ? slug(dados.obra.titulo) : '', dados?.convite ? slug(dados.convite.codigo) : '', dados?.formato].filter(Boolean).join('-')
 }
 
 /* ─── uma voz qualquer: os personagens para escolher ─── */
@@ -260,3 +284,42 @@ export function versoesDoCartao({ atores = {}, elenco = [], versoes = [], max = 
   return lista.length >= 2 ? lista.slice(0, max) : []
 }
 
+
+/* ─── carrossel ─── */
+
+// a ordem dos slides é fixa (o post conta uma história: o app → o tamanho → a dublagem → a chamada)
+export const SLIDES_CARROSSEL = ['app', 'numeros', 'voz', 'versoes', 'lista']
+export const CARROSSEL_PADRAO = ['app', 'numeros', 'voz', 'lista']
+// o Instagram aceita 4:5 e 1:1 no carrossel (o story não tem carrossel)
+export const FORMATOS_CARROSSEL = ['feed', 'quadrado']
+
+/*
+ * Os slides escolhidos, na ordem do post e numerados. O que não tem com o que montar (sem voz
+ * escolhida, sem números) fica de fora e volta em `pulados`, para a tela dizer o que falta.
+ *   → { slides: [dados], pulados: [modelo] }
+ */
+export function slidesDoCarrossel({ escolhidos = CARROSSEL_PADRAO, formato = 'feed', cor = CORES[0].cor, posteres = [], numeros = [], voz = null, obra = null, canal = 'instagram' } = {}) {
+  const fmt = FORMATOS_CARROSSEL.includes(formato) ? formato : 'feed'
+  const ordem = SLIDES_CARROSSEL.filter((id) => escolhidos.includes(id))
+  const montar = (modelo, pagina) => dadosDaDivulgacao({
+    modelo, formato: fmt, cor, numeros, voz, obra, canal, pagina,
+    // na voz, o mosaico é feito dos títulos dela; no resto, dos pôsteres em alta
+    posteres: modelo === 'voz' ? (voz?.obras || []).map((o) => o.poster) : posteres,
+  })
+  const prontos = ordem.filter((id) => montar(id, null))
+  const slides = prontos.map((id, i) => montar(id, { atual: i + 1, total: prontos.length }))
+  return { slides, pulados: ordem.filter((id) => !prontos.includes(id)) }
+}
+
+/* a legenda sugerida do post (o que os slides mostram, a chamada e as hashtags) */
+export function legendaDoCarrossel({ slides = [], numeros = [], voz = null, obra = null } = {}) {
+  const tem = (id) => slides.some((s) => s.modelo === id)
+  const partes = ['O Must Watch é o app de filmes e séries com a dublagem brasileira no centro: quem dublou cada personagem, onde assistir e aviso quando a sua voz favorita dublar algo novo.']
+  if (tem('numeros') && numeros.length) partes.push(`Já são ${numeros.map((n) => `${n.valor} ${n.rotulo.toLocaleLowerCase('pt-BR')}`).join(', ')}.`)
+  if (tem('voz') && voz?.nome) partes.push(`No carrossel, alguns personagens de ${voz.nome}.`)
+  if (tem('versoes') && obra?.titulo) partes.push(`${obra.titulo} tem ${obra.versoes?.length || 'várias'} dublagens brasileiras: com qual você cresceu?`)
+  partes.push(tem('lista') ? 'Estamos em beta fechado: peça seu convite pelo QR ou pelo link da bio.' : 'Estamos em beta fechado: peça seu convite pelo link da bio.')
+  const tags = ['#dublagem', '#dublagembrasileira', '#dubladores', '#filmes', '#series', '#mustwatch']
+  if (voz?.nome) tags.splice(3, 0, `#${voz.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]/g, '').toLowerCase()}`)
+  return `${partes.join('\n\n')}\n\n${tags.join(' ')}`
+}

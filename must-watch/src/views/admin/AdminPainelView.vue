@@ -76,6 +76,12 @@ const GRUPOS = [
         icone: 'M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01',
       },
       {
+        rota: 'divulgacao', aba: 'carrossel', titulo: 'Carrossel do Instagram',
+        descricao: 'Um post em vários slides numerados (o app, os números, uma voz, o pedido de convite), com a legenda.',
+        status: null,
+        icone: 'M3 6h12v12H3zM18 8v8M21 10v4',
+      },
+      {
         rota: 'divulgacao', aba: 'convites', titulo: 'Convites e lista de espera',
         descricao: 'Gere códigos com canal, convide quem pediu e veja de onde vem quem entra.',
         status: null,

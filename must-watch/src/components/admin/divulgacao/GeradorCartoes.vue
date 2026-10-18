@@ -1,7 +1,7 @@
 <script setup>
 /*
  * Admin → Divulgação → Cartões: imagens para divulgar o Must Watch, no visual dos cartões de título e de
- * dublador. Escolhe o modelo (o app, números, dublagens de um título, uma voz, convite), o
+ * dublador. Escolhe o modelo (o app, números, dublagens de um título, uma voz, convite, lista de espera), o
  * formato (feed, story, quadrado), a cor e os textos; a prévia se refaz sozinha e sai para
  * baixar ou compartilhar. O que é de cada modelo fica em components/admin/divulgacao/.
  * O que entra: utils/cartaoDivulgacao.js; o desenho: services/cartaoDivulgacao.js (baixado
@@ -10,21 +10,14 @@
  * Convite: /admin/divulgacao?modelo=convite&convite=MW-…&para=Ana já abre preenchido (é o
  * "Cartão" de Admin → Convites e da Lista de espera); dá também para gerar um código aqui.
  */
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { emAlta } from '@/services/tmdb/descoberta'
-import { imagem } from '@/services/tmdb/imagens'
-import { carregarCoberturaFirebase } from '@/services/firebase/indices'
-import { useDubladoresStore } from '@/stores/dubladores'
-import { useEstudiosStore } from '@/stores/estudios'
 import { useArquivoImagem } from '@/composables/useArquivoImagem'
+import { gerarImagemDivulgacao, useMaterialDivulgacao } from '@/composables/useMaterialDivulgacao'
 import EscolhaConvite from '@/components/admin/divulgacao/EscolhaConvite.vue'
 import EscolhaTitulo from '@/components/admin/divulgacao/EscolhaTitulo.vue'
 import EscolhaVoz from '@/components/admin/divulgacao/EscolhaVoz.vue'
-import { CORES, FORMATOS, MODELOS, dadosDaDivulgacao, modeloPorId, nomeDoArquivo, numerosDaBase } from '@/utils/cartaoDivulgacao'
-
-const dubladores = useDubladoresStore()
-const estudios = useEstudiosStore()
+import { CORES, FORMATOS, MODELOS, dadosDaDivulgacao, modeloPorId, nomeDoArquivo } from '@/utils/cartaoDivulgacao'
 
 const route = useRoute()
 const deQuery = (k) => (typeof route.query[k] === 'string' ? route.query[k] : '')
@@ -50,22 +43,9 @@ const editar = (campo, valor) => { editados[modelo.value][campo] = valor }
 const restaurar = () => { editados[modelo.value] = {} }
 const mexido = computed(() => Object.keys(editados[modelo.value]).length > 0)
 
-/* o que cada modelo precisa, carregado uma vez */
-const posteres = ref([])
-const cobertura = ref(null)
-onMounted(async () => {
-  try { posteres.value = (await emAlta('todos')).map((m) => m.poster).filter(Boolean) } catch { posteres.value = [] }
-})
-let numerosPedidos = false
-watch(modelo, async (m) => {
-  if (m === 'numeros' && !numerosPedidos) {
-    numerosPedidos = true
-    const [c] = await Promise.all([carregarCoberturaFirebase().catch(() => null), dubladores.carregar(), estudios.carregar()])
-    cobertura.value = c
-  }
-}, { immediate: true })
-
-const numeros = computed(() => numerosDaBase({ cobertura: cobertura.value, dubladores: dubladores.itens.length, estudios: estudios.itens.length }))
+/* o que cada modelo precisa, carregado uma vez (composables/useMaterialDivulgacao.js) */
+const { posteres, numeros, numerosPedidos, carregarNumeros } = useMaterialDivulgacao()
+watch(modelo, (m) => { if (m === 'numeros') carregarNumeros() }, { immediate: true })
 const dados = computed(() => dadosDaDivulgacao({
   modelo: modelo.value,
   formato: formato.value,
@@ -81,7 +61,7 @@ const dados = computed(() => dadosDaDivulgacao({
 const faltando = computed(() => {
   if (dados.value) return ''
   if (!valorDe('titulo')?.trim()) return 'Escreva um título.'
-  if (modelo.value === 'numeros') return numerosPedidos ? 'Ainda sem números: gere os índices em Admin → Painel.' : 'Carregando os números…'
+  if (modelo.value === 'numeros') return numerosPedidos.value ? 'Ainda sem números: gere os índices em Admin → Painel.' : 'Carregando os números…'
   return seletor.value?.faltando || ''
 })
 
@@ -99,13 +79,7 @@ async function gerar() {
   gerando.value = true
   erro.value = ''
   try {
-    const { gerarCartaoDivulgacao } = await import('@/services/cartaoDivulgacao')
-    const png = await gerarCartaoDivulgacao(d, {
-      posteres: d.posteres.map((p) => imagem(p, 'c')),
-      foto: d.voz ? imagem(d.voz.foto, 'm') : null,
-      obras: d.voz ? d.voz.obras.map((o) => imagem(o.poster, 'c')) : [],
-      capa: d.obra ? imagem(d.obra.poster, 'c') : null,
-    })
+    const png = await gerarImagemDivulgacao(d)
     if (meu !== pedido) { URL.revokeObjectURL(png.url); return }
     soltar()
     previa.value = png

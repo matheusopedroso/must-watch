@@ -114,3 +114,42 @@ test('dublagens de um título: estúdio, ano e as primeiras vozes de cada versã
   assert.equal(d.obra.versoes.length, 2)
   assert.equal(dadosDaDivulgacao({ modelo: 'versoes', obra: null }), null)
 })
+
+test('lista de espera: QR com o canal (?ref=) e sem código', async () => {
+  const { linkDaLista } = await import('@/utils/cartaoDivulgacao')
+  assert.equal(linkDaLista('Instagram'), 'https://mustwatch.com.br/entrar?lista=1&ref=instagram')
+  assert.equal(linkDaLista('Grupo de Dublagem!'), 'https://mustwatch.com.br/entrar?lista=1&ref=grupo-de-dublagem')
+  assert.equal(linkDaLista(''), 'https://mustwatch.com.br/entrar?lista=1')
+  const l = dadosDaDivulgacao({ modelo: 'lista', canal: 'tiktok' })
+  assert.deepEqual(l.lista, { link: 'https://mustwatch.com.br/entrar?lista=1&ref=tiktok', endereco: 'mustwatch.com.br' })
+  assert.equal(l.convite, null)
+  assert.equal(dadosDaDivulgacao({ modelo: 'app' }).lista, null)
+})
+
+test('carrossel: ordem fixa, numerado, só feed ou quadrado; o que falta fica de fora', async () => {
+  const { slidesDoCarrossel, legendaDoCarrossel } = await import('@/utils/cartaoDivulgacao')
+  const numeros = [{ valor: '12.300+', rotulo: 'TÍTULOS COM DUBLAGEM' }]
+  const voz = { nome: 'Guilherme Briggs', foto: '/gb', obras: [{ poster: '/p', personagem: 'Buzz' }] }
+  // escolhidos fora de ordem: o post sai na ordem da história
+  const { slides, pulados } = slidesDoCarrossel({ escolhidos: ['lista', 'voz', 'app', 'numeros'], formato: 'story', posteres: ['/a'], numeros, voz })
+  assert.deepEqual(slides.map((s) => s.modelo), ['app', 'numeros', 'voz', 'lista'])
+  assert.deepEqual(pulados, [])
+  assert.ok(slides.every((s) => s.formato === 'feed')) // story não tem carrossel
+  assert.deepEqual(slides.map((s) => s.pagina), [1, 2, 3, 4].map((atual) => ({ atual, total: 4 })))
+  assert.deepEqual(slides[2].posteres, ['/p']) // a voz usa os pôsteres dela
+  assert.equal(nomeDoArquivo(slides[1]), 'must-watch-carrossel-2-de-4-numeros-feed')
+
+  const semDados = slidesDoCarrossel({ escolhidos: ['app', 'numeros', 'voz', 'versoes', 'lista'], formato: 'quadrado' })
+  assert.deepEqual(semDados.slides.map((s) => s.modelo), ['app', 'lista'])
+  assert.deepEqual(semDados.pulados, ['numeros', 'voz', 'versoes'])
+  assert.deepEqual(semDados.slides[1].pagina, { atual: 2, total: 2 })
+  // um slide só não é carrossel: sem número no canto
+  assert.equal(slidesDoCarrossel({ escolhidos: ['app'] }).slides[0].pagina, null)
+
+  const legenda = legendaDoCarrossel({ slides, numeros, voz })
+  assert.match(legenda, /12\.300\+ títulos com dublagem/)
+  assert.match(legenda, /personagens de Guilherme Briggs/)
+  assert.match(legenda, /pelo QR ou pelo link da bio/)
+  assert.match(legenda, /#guilhermebriggs/)
+  assert.doesNotMatch(legendaDoCarrossel({ slides: slides.slice(0, 1) }), /QR/)
+})

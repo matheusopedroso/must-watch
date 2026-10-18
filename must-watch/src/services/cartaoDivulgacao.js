@@ -5,8 +5,9 @@
  *
  * Composição: um mosaico de pôsteres inclinado no topo (o mesmo da tela de entrar), que se
  * desfaz no fundo; embaixo, ancorado no rodapé, o conteúdo — marca, título, texto e o bloco do
- * modelo (recursos, números ou os personagens da voz) — e a chamada com o endereço. O mosaico
- * fica com o espaço que sobrar: o conteúdo nunca é cortado, em nenhum formato.
+ * modelo (recursos, números, os personagens da voz, as dublagens ou o QR) — e a chamada com o
+ * endereço. O mosaico fica com o espaço que sobrar: o conteúdo nunca é cortado, em nenhum formato.
+ * No carrossel, o número do slide ("2/4 →") vai no canto de cima.
  */
 import {
   FONTE_TITULO, FONTE_UI, carregarImagem, cartaoInterno, desenharCobrindo, desenharEmPngNoTamanho, esperarFontes,
@@ -329,11 +330,16 @@ function planejar(ctx, d, im, L) {
     })
   }
 
-  if (d.convite && im.qr) {
-    // QR num quadro claro (a câmera lê melhor) e, ao lado (embaixo no story), o código
+  if ((d.convite || d.lista) && im.qr) {
+    // QR num quadro claro (a câmera lê melhor) e, ao lado (embaixo no story), o código — ou, na
+    // lista de espera, o endereço do site
+    const rotuloQr = d.convite ? 'SEU CÓDIGO' : 'APONTE A CÂMERA'
+    const destaqueQr = d.convite ? d.convite.codigo : d.lista.endereco
+    const linhaQr = d.convite ? `em ${d.convite.endereco}` : 'ou use o link da bio'
     const empilhado = d.formato === 'story'
     const lado = d.formato === 'story' ? 440 : d.formato === 'quadrado' ? 280 : 380
-    const fonteCodigo = `800 ${empilhado ? 72 : d.formato === 'quadrado' ? 52 : 60}px ${FONTE_TITULO}`
+    const tamanhoCodigo = (empilhado ? 72 : d.formato === 'quadrado' ? 52 : 60) - (d.lista ? 12 : 0)
+    const fonteCodigo = `800 ${tamanhoCodigo}px ${FONTE_TITULO}`
     const altura = (empilhado ? lado + 48 + 40 + 84 + 44 : lado) + 24
     bloco(altura, (y) => {
       const x = empilhado ? (L - lado) / 2 : MARGEM
@@ -345,15 +351,15 @@ function planejar(ctx, d, im, L) {
       let ty = empilhado ? yy + lado + 64 : yy + lado / 2 - 56
       ctx.font = `800 ${empilhado ? 26 : 22}px ${FONTE_UI}`
       ctx.fillStyle = d.cor
-      ctx.fillText('SEU CÓDIGO', tx, ty)
+      ctx.fillText(rotuloQr, tx, ty)
       ty += empilhado ? 84 : 68
       ctx.font = fonteCodigo
       ctx.fillStyle = CREME
-      ctx.fillText(d.convite.codigo, tx, ty, largura)
+      ctx.fillText(destaqueQr, tx, ty, largura)
       ty += empilhado ? 52 : 44
       ctx.font = `600 ${empilhado ? 30 : 24}px ${FONTE_UI}`
       ctx.fillStyle = 'rgba(244, 237, 224, 0.6)'
-      ctx.fillText(`em ${d.convite.endereco}`, tx, ty, largura)
+      ctx.fillText(linhaQr, tx, ty, largura)
       ctx.textAlign = 'left'
     })
   }
@@ -384,6 +390,15 @@ export function desenharDivulgacao(ctx, d, im, tamanho = d.tamanho) {
   let y = inicio
   for (const b of blocos) { b.desenhar(y); y += b.altura }
 
+  // carrossel: "2/4 →" no canto de cima (a seta some no último), sobre o mosaico
+  if (d.pagina) {
+    const texto = `${d.pagina.atual}/${d.pagina.total}${d.pagina.atual < d.pagina.total ? '  →' : ''}`
+    const fonte = `800 28px ${FONTE_UI}`
+    ctx.font = fonte
+    const largura = ctx.measureText(texto).width + 56
+    etiqueta(ctx, texto, L - MARGEM - largura, MARGEM, { fundo: 'rgba(20, 16, 11, 0.78)', cor: CREME, fonte, altura: 64, raio: 32, respiro: 28 })
+  }
+
   // rodapé: a chamada na cor e o endereço do outro lado
   ctx.font = `600 30px ${FONTE_UI}`
   const larguraDominio = ctx.measureText(d.dominio).width
@@ -408,10 +423,11 @@ export async function gerarCartaoDivulgacao(dados, { posteres = [], foto = null,
   andar('imagens')
   const [logo, fotoImg, capaImg, ...resto] = await Promise.all([LOGO, foto, capa, ...posteres, ...obras].map(carregarImagem))
   const im = { logo, foto: fotoImg, capa: capaImg, posteres: resto.slice(0, posteres.length), obras: resto.slice(posteres.length), qr: null }
-  if (dados.convite) {
-    // o gerador de QR só é baixado para o cartão de convite
+  const linkQr = dados.convite?.link || dados.lista?.link
+  if (linkQr) {
+    // o gerador de QR só é baixado para o convite e a lista de espera
     const { encode } = await import('uqr')
-    im.qr = encode(dados.convite.link, { ecc: 'M', border: 0 }).data
+    im.qr = encode(linkQr, { ecc: 'M', border: 0 }).data
   }
   andar('fontes')
   await esperarFontes()
