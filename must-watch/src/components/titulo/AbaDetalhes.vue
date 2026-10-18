@@ -231,6 +231,9 @@ const idDiretor = (nome) =>
 .credito-tag {
   display: inline-flex;
   align-items: center;
+  /* nome comprido (produtora, criador) quebra dentro do próprio chip */
+  max-width: 100%;
+  overflow-wrap: anywhere;
   min-height: 30px;
   padding: 4px 8px;
   border-radius: 999px;
@@ -257,9 +260,10 @@ const idDiretor = (nome) =>
 .sem-dublagem:hover { border-style: solid; color: var(--cream); }
 .sem-dublagem svg { width: 15px; height: 15px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 760px) {
-  .top-grid { grid-template-columns: 1fr; gap: 24px; }
+  /* minmax(0, …): um nome comprido nos créditos não alarga a coluna (antes o texto saía cortado da tela) */
+  .top-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .tags { justify-content: flex-start; }
-  .credito-linha { grid-template-columns: 1fr; gap: 8px; }
+  .credito-linha { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .credito-rotulo { padding-top: 0; }
 }
 .credito-mais {

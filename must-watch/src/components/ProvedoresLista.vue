@@ -67,7 +67,9 @@ font-size: 12px;
 }
 .logos {
   display: flex;
-gap: 8px;
+  /* muitos serviços: as logos descem de linha em vez de sair da caixa */
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .logo {
   position: relative;

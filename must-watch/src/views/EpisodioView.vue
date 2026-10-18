@@ -468,7 +468,7 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
   .foto-wrap { width: min(560px, 100%); margin: 0 auto; }
   .foto-episodio { width: 100%; }
   .hero-info { text-align: left; }
-  .credito-linha { grid-template-columns: 1fr; gap: 8px; }
+  .credito-linha { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .credito-pessoas { padding: 0 4px; }
 }
 @media (max-width: 500px) {
