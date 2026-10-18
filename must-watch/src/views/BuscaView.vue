@@ -170,7 +170,7 @@ onActivated(focarSeVazio)
       </span>
       <span class="atalho-texto">
         <strong>Jogo da voz</strong>
-        <small>Adivinhe quem dubla cada personagem</small>
+        <small>O desafio do dia e o jogo livre: quem dubla quem?</small>
       </span>
       <IconeApp nome="seta-direita" class="atalho-seta" />
     </RouterLink>
