@@ -50,7 +50,9 @@ test('dadosDaDivulgacao: cada modelo leva o seu bloco; textos editados valem', (
 
   const voz = { nome: 'Guilherme Briggs', foto: '/gb', obras: [{ poster: '/p', personagem: 'Buzz' }] }
   const v = dadosDaDivulgacao({ modelo: 'voz', formato: 'quadrado', voz })
-  assert.equal(v.titulo, 'Com a voz de Guilherme Briggs')
+  assert.equal(v.titulo, 'Guilherme Briggs')
+  assert.equal(v.subtitulo, 'Uma voz, muitos personagens')
+  assert.equal(app.subtitulo, '')
   assert.deepEqual(v.voz, { nome: 'Guilherme Briggs', foto: '/gb', obras: [{ poster: '/p', personagem: 'Buzz' }] })
   assert.equal(dadosDaDivulgacao({ modelo: 'voz', voz: null }), null)
   assert.equal(dadosDaDivulgacao({ modelo: 'inexistente', formato: 'x' }).modelo, 'app')
@@ -105,7 +107,10 @@ test('dublagens de um título: estúdio, ano e as primeiras vozes de cada versã
   ])
   assert.deepEqual(versoesDoCartao({ atores, elenco, versoes: [versoes[0]] }), []) // uma dublagem só
   const d = dadosDaDivulgacao({ modelo: 'versoes', obra: { titulo: 'O Estranho Mundo de Jack', ano: '1993', poster: '/j', versoes: r } })
-  assert.equal(d.titulo, 'O Estranho Mundo de Jack: 2 dublagens brasileiras')
+  assert.equal(d.titulo, 'O Estranho Mundo de Jack')
+  assert.equal(d.subtitulo, '2 dublagens brasileiras')
+  // o subtítulo também se edita (e pode ficar vazio)
+  assert.equal(dadosDaDivulgacao({ modelo: 'versoes', textos: { subtitulo: '' }, obra: { titulo: 'X', versoes: r } }).subtitulo, '')
   assert.equal(d.obra.versoes.length, 2)
   assert.equal(dadosDaDivulgacao({ modelo: 'versoes', obra: null }), null)
 })

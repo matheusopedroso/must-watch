@@ -41,6 +41,7 @@ const cor = ref(CORES[0].cor)
 const editados = reactive(Object.fromEntries(MODELOS.map((m) => [m.id, {}])))
 const CAMPOS = [
   { id: 'titulo', rotulo: 'Título', max: 90 },
+  { id: 'subtitulo', rotulo: 'Embaixo do título (menor, na cor; opcional)', max: 60 },
   { id: 'texto', rotulo: 'Texto', max: 160 },
   { id: 'chamada', rotulo: 'Chamada (no rodapé)', max: 48 },
 ]
@@ -186,8 +187,8 @@ const proporcao = computed(() => `${FORMATOS[formato.value].largura} / ${FORMATO
           ></textarea>
           <input v-else class="campo w-full" type="text" :maxlength="c.max" :value="valorDe(c.id)" @input="editar(c.id, $event.target.value)" />
         </label>
-        <p v-if="modelo === 'voz'" class="dica">{nome} vira o nome da voz.</p>
-        <p v-else-if="modelo === 'versoes'" class="dica">{titulo} vira o nome do título e {n}, quantas dublagens ele tem.</p>
+        <p v-if="modelo === 'voz'" class="dica">{nome} vira o nome da voz. Título longo diminui sozinho antes de cortar.</p>
+        <p v-else-if="modelo === 'versoes'" class="dica">{titulo} vira o nome do título e {n}, quantas dublagens ele tem. Título longo diminui sozinho antes de cortar.</p>
         <div class="d-flex flex-wrap align-center gap-sx">
           <button v-if="mexido" class="btn-secundario" type="button" @click="restaurar">Restaurar textos</button>
           <button class="btn-secundario" type="button" :disabled="!previa" @click="arquivo.baixar">Baixar</button>

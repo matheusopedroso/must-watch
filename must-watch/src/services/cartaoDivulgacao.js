@@ -31,6 +31,19 @@ const linhasDe = (ctx, texto, fonte, largura, max) => {
   return quebrarEmLinhas(texto, largura, (t) => ctx.measureText(t).width, max)
 }
 
+/*
+ * O maior tamanho (de `base` até 70% dele, de 4 em 4 px) em que o título cabe inteiro em
+ * `maxLinhas`; se nem assim couber, o menor tamanho com reticências. → { tamanho, linhas }
+ */
+function ajustarTitulo(ctx, texto, largura, base, maxLinhas) {
+  const minimo = Math.round(base * 0.7)
+  for (let tamanho = base; tamanho >= minimo; tamanho -= 4) {
+    const todas = linhasDe(ctx, texto, `800 ${tamanho}px ${FONTE_TITULO}`, largura, 99)
+    if (todas.length <= maxLinhas) return { tamanho, linhas: todas }
+  }
+  return { tamanho: minimo, linhas: linhasDe(ctx, texto, `800 ${minimo}px ${FONTE_TITULO}`, largura, maxLinhas) }
+}
+
 /* ─── o mosaico do topo ─── */
 function mosaico(ctx, imagens, largura, altura, cor) {
   if (altura <= 0) return
@@ -166,15 +179,27 @@ function planejar(ctx, d, im, L) {
     }
   })
 
-  // o título (até 3 linhas)
-  const fonteTitulo = `800 ${e.titulo}px ${FONTE_TITULO}`
-  const linhasTitulo = linhasDe(ctx, d.titulo, fonteTitulo, interno, d.formato === 'story' ? 4 : 3)
-  const lhTitulo = Math.round(e.titulo * 1.08)
-  bloco(linhasTitulo.length * lhTitulo + 8, (y) => {
-    ctx.font = fonteTitulo
+  // o título: diminui (até 70%) antes de cortar, para nome comprido não virar um bloco; e,
+  // embaixo, menor e na cor, a informação (ex.: "3 dublagens brasileiras")
+  const maxTitulo = d.formato === 'story' ? 4 : 3
+  const titulo = ajustarTitulo(ctx, d.titulo, interno, e.titulo, maxTitulo)
+  const lhTitulo = Math.round(titulo.tamanho * 1.08)
+  bloco(titulo.linhas.length * lhTitulo + 8, (y) => {
+    ctx.font = `800 ${titulo.tamanho}px ${FONTE_TITULO}`
     ctx.fillStyle = CREME
-    linhasTitulo.forEach((l, i) => ctx.fillText(l, MARGEM, y + e.titulo + i * lhTitulo))
+    titulo.linhas.forEach((l, i) => ctx.fillText(l, MARGEM, y + titulo.tamanho + i * lhTitulo))
   })
+  if (d.subtitulo) {
+    const tamanho = Math.round(e.titulo * 0.5)
+    const fonte = `800 ${tamanho}px ${FONTE_TITULO}`
+    const linhas = linhasDe(ctx, d.subtitulo, fonte, interno, 2)
+    const lh = Math.round(tamanho * 1.15)
+    bloco(linhas.length * lh + 12, (y) => {
+      ctx.font = fonte
+      ctx.fillStyle = d.cor
+      linhas.forEach((l, i) => ctx.fillText(l, MARGEM, y + 8 + tamanho + i * lh))
+    })
+  }
 
   // o texto (até 3 linhas)
   if (d.texto) {
