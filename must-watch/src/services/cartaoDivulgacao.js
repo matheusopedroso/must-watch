@@ -147,11 +147,28 @@ function planejar(ctx, d, im, L) {
     if (im.logo) ctx.drawImage(im.logo, MARGEM, y, Math.round((logoA * 600) / 261), logoA)
     else { ctx.font = `800 56px ${FONTE_TITULO}`; ctx.fillStyle = d.cor; ctx.fillText('Must Watch', MARGEM, y + 72) }
     if (d.voz) fotoRedonda(ctx, im.foto, L - MARGEM - 60, y + logoA / 2, 60, d.cor)
+    // as dublagens de um título: o pôster dele do outro lado da marca
+    if (d.obra) {
+      const l = 84
+      const a = 126
+      const x = L - MARGEM - l
+      const yy = y + logoA / 2 - a / 2
+      ctx.save()
+      retanguloArredondado(ctx, x, yy, l, a, 12)
+      ctx.clip()
+      if (im.capa) desenharCobrindo(ctx, im.capa, x, yy, l, a)
+      else { ctx.fillStyle = 'rgba(244, 237, 224, 0.1)'; ctx.fillRect(x, yy, l, a) }
+      ctx.restore()
+      ctx.strokeStyle = 'rgba(244, 237, 224, 0.2)'
+      ctx.lineWidth = 2
+      retanguloArredondado(ctx, x, yy, l, a, 12)
+      ctx.stroke()
+    }
   })
 
   // o título (até 3 linhas)
   const fonteTitulo = `800 ${e.titulo}px ${FONTE_TITULO}`
-  const linhasTitulo = linhasDe(ctx, d.titulo, fonteTitulo, interno, 3)
+  const linhasTitulo = linhasDe(ctx, d.titulo, fonteTitulo, interno, d.formato === 'story' ? 4 : 3)
   const lhTitulo = Math.round(e.titulo * 1.08)
   bloco(linhasTitulo.length * lhTitulo + 8, (y) => {
     ctx.font = fonteTitulo
@@ -242,6 +259,51 @@ function planejar(ctx, d, im, L) {
     })
   }
 
+  if (d.obra) {
+    // uma coluna por dublagem: o estúdio e o ano no topo, embaixo personagem → voz. O nome da
+    // voz quebra em 2 linhas antes de cortar ("Mário Jorge Andrade" não cabe numa coluna de 3)
+    const n = d.obra.versoes.length
+    const espaco = 24
+    const l = (interno - espaco * (n - 1)) / n
+    const dentro = l - 56
+    const maxLinhas = d.formato === 'quadrado' ? 2 : 3
+    const fonteVoz = `800 ${n >= 3 ? 24 : 26}px ${FONTE_TITULO}`
+    const colunas = d.obra.versoes.map((v) => v.linhas.slice(0, maxLinhas).map((li) => ({
+      personagem: linhasDe(ctx, li.personagem, `600 20px ${FONTE_UI}`, dentro, 1)[0] || '',
+      voz: linhasDe(ctx, li.dublador, fonteVoz, dentro, 2),
+    })))
+    // a altura de cada linha é a da coluna que mais precisa (as colunas ficam alinhadas)
+    const alturas = Array.from({ length: maxLinhas }, (_, j) => {
+      const usadas = colunas.map((c) => c[j]?.voz.length || 0)
+      return Math.max(...usadas) ? 34 + Math.max(...usadas) * 30 + 10 : 0
+    })
+    const alturaCartao = 104 + alturas.reduce((a, b) => a + b, 0) + 12
+    bloco(alturaCartao + 16, (y) => {
+      d.obra.versoes.forEach((v, i) => {
+        const x = MARGEM + i * (l + espaco)
+        const yy = y + 16
+        cartaoInterno(ctx, x, yy, l, alturaCartao)
+        const estudio = linhasDe(ctx, v.estudio, `800 28px ${FONTE_UI}`, dentro, 1)[0] || ''
+        ctx.font = `800 28px ${FONTE_UI}`
+        ctx.fillStyle = d.cor
+        ctx.fillText(estudio, x + 28, yy + 52)
+        ctx.font = `600 22px ${FONTE_UI}`
+        ctx.fillStyle = 'rgba(244, 237, 224, 0.55)'
+        ctx.fillText(v.ano ? `${i + 1}ª dublagem · ${v.ano}` : `${i + 1}ª dublagem`, x + 28, yy + 84)
+        let ly = yy + 104
+        colunas[i].forEach((li, j) => {
+          ctx.font = `600 20px ${FONTE_UI}`
+          ctx.fillStyle = 'rgba(244, 237, 224, 0.6)'
+          ctx.fillText(li.personagem, x + 28, ly + 24)
+          ctx.font = fonteVoz
+          ctx.fillStyle = CREME
+          li.voz.forEach((t, k) => ctx.fillText(t, x + 28, ly + 56 + k * 30))
+          ly += alturas[j]
+        })
+      })
+    })
+  }
+
   if (d.convite && im.qr) {
     // QR num quadro claro (a câmera lê melhor) e, ao lado (embaixo no story), o código
     const empilhado = d.formato === 'story'
@@ -314,13 +376,13 @@ export function desenharDivulgacao(ctx, d, im, tamanho = d.tamanho) {
 
 /*
  * dados (utils/cartaoDivulgacao.js) + endereços das imagens → { blob, url }
- *   urls: { posteres: [], foto, obras: [] }
+ *   urls: { posteres: [], foto, obras: [], capa }
  */
-export async function gerarCartaoDivulgacao(dados, { posteres = [], foto = null, obras = [], aoAndar = null } = {}) {
+export async function gerarCartaoDivulgacao(dados, { posteres = [], foto = null, obras = [], capa = null, aoAndar = null } = {}) {
   const andar = (etapa) => { try { aoAndar?.(etapa) } catch { /* só um aviso */ } }
   andar('imagens')
-  const [logo, fotoImg, ...resto] = await Promise.all([LOGO, foto, ...posteres, ...obras].map(carregarImagem))
-  const im = { logo, foto: fotoImg, posteres: resto.slice(0, posteres.length), obras: resto.slice(posteres.length), qr: null }
+  const [logo, fotoImg, capaImg, ...resto] = await Promise.all([LOGO, foto, capa, ...posteres, ...obras].map(carregarImagem))
+  const im = { logo, foto: fotoImg, capa: capaImg, posteres: resto.slice(0, posteres.length), obras: resto.slice(posteres.length), qr: null }
   if (dados.convite) {
     // o gerador de QR só é baixado para o cartão de convite
     const { encode } = await import('uqr')

@@ -6,13 +6,17 @@
  * Três modelos, cada um com textos que dá para editar antes de gerar:
  *   app      o que é o Must Watch, com pôsteres em alta e três recursos
  *   numeros  o tamanho da base (títulos com dublagem, dubladores, estúdios)
- *   voz      uma voz da semana (indices/dublagemDestaques) com os títulos e personagens dela
+ *   voz      uma voz (da semana ou qualquer outra) com os personagens que ela dublou
+ *   versoes  as dublagens brasileiras de um mesmo título, lado a lado (estúdio, ano e vozes)
  *   convite  um convite para alguém: o código e o QR que abre o link de entrada (Admin → Convites
  *            e Lista de espera levam para cá com o código já preenchido)
  * Formatos: feed (4:5), story (9:16) e quadrado (1:1).
  * Testes em tests/cartao-divulgacao.test.mjs.
  */
 import { DOMINIO } from '@/utils/dominio'
+import { limparNomeEstudio } from '@/utils/nomeEstudio'
+import { estudioUnicoDaVersao } from '@/utils/estudiosDublagem'
+import { elencoDaVersao } from '@/utils/versoesDublagem'
 
 export const FORMATOS = {
   feed: { rotulo: 'Feed (4:5)', largura: 1080, altura: 1350 },
@@ -56,8 +60,15 @@ export const MODELOS = [
     chamada: 'Válido por 30 dias',
   },
   {
+    id: 'versoes',
+    rotulo: 'Dublagens de um título',
+    titulo: '{titulo}: {n} dublagens brasileiras',
+    texto: 'Cada versão com o seu estúdio e as suas vozes. Com qual você cresceu?',
+    chamada: 'Compare no Must Watch',
+  },
+  {
     id: 'voz',
-    rotulo: 'Voz da semana',
+    rotulo: 'Uma voz',
     titulo: 'Com a voz de {nome}',
     texto: 'Alguns dos personagens que ganharam essa voz no Brasil.',
     chamada: 'Veja todos no Must Watch',
@@ -67,6 +78,8 @@ export const modeloPorId = (id) => MODELOS.find((m) => m.id === id) || MODELOS[0
 
 export const MAX_POSTERES_MOSAICO = 20
 export const MAX_OBRAS_DA_VOZ = 6
+export const MAX_VERSOES_CARTAO = 3
+export const VOZES_POR_VERSAO = 3
 
 /*
  * Número de divulgação: arredondado para baixo e com "+" — "12.300+" é verdade amanhã também,
@@ -101,14 +114,17 @@ export const obrasDaVoz = (voz, max = MAX_OBRAS_DA_VOZ) =>
 
 /* {nome} no texto vira o nome da voz */
 /*
- * {nome} vira o nome da voz; {para}, o primeiro nome de quem recebe o convite. Sem ele, o que
+ * {nome} vira o nome da voz; {titulo} e {n}, o título e quantas dublagens ele tem; {para}, o
+ * primeiro nome de quem recebe o convite. Sem ele, o que
  * sobra na frente (", seu convite chegou") sai, e a frase começa com maiúscula.
  */
-export function preencher(texto, voz, convite = null) {
+export function preencher(texto, voz, convite = null, obra = null) {
   const para = (String(convite?.para || '').trim().split(/\s+/)[0] || '').replace(/[^\p{L}'-]/gu, '')
   const limpo = String(texto || '')
     .replaceAll('{nome}', voz?.nome || '')
     .replaceAll('{para}', para)
+    .replaceAll('{titulo}', obra?.titulo || '')
+    .replaceAll('{n}', obra?.versoes?.length ? String(obra.versoes.length) : '')
     .replace(/\s+/g, ' ').trim()
     .replace(/^[,·\s]+/, '')
   return limpo.charAt(0).toLocaleUpperCase('pt-BR') + limpo.slice(1)
@@ -123,11 +139,11 @@ export const codigoValido = (codigo) => CODIGO_CONVITE.test(String(codigo || '')
  * null quando o modelo não tem com o que montar (sem números, sem voz).
  */
 export function dadosDaDivulgacao({
-  modelo = 'app', formato = 'feed', cor = CORES[0].cor, textos = {}, posteres = [], numeros = [], voz = null, convite = null,
+  modelo = 'app', formato = 'feed', cor = CORES[0].cor, textos = {}, posteres = [], numeros = [], voz = null, convite = null, obra = null,
 } = {}) {
   const base = modeloPorId(modelo)
   const fmt = FORMATOS[formato] ? formato : 'feed'
-  const t = (campo) => preencher(textos[campo] ?? base[campo], voz, convite)
+  const t = (campo) => preencher(textos[campo] ?? base[campo], voz, convite, obra)
   const dados = {
     modelo: base.id,
     formato: fmt,
@@ -141,6 +157,9 @@ export function dadosDaDivulgacao({
     recursos: base.id === 'app' ? RECURSOS_DO_APP : [],
     numeros: base.id === 'numeros' ? numeros.slice(0, 3) : [],
     voz: base.id === 'voz' && voz?.nome ? { nome: voz.nome, foto: voz.foto || null, obras: obrasDaVoz(voz) } : null,
+    obra: base.id === 'versoes' && obra?.versoes?.length >= 2
+      ? { titulo: obra.titulo, ano: obra.ano || '', poster: obra.poster || null, versoes: obra.versoes.slice(0, MAX_VERSOES_CARTAO) }
+      : null,
     // o QR leva ao link de entrada com o código (utils/listaEspera.js → linkDoConvite)
     convite: base.id === 'convite' && codigoValido(convite?.codigo) && convite?.link
       ? { codigo: convite.codigo.trim().toUpperCase(), link: convite.link, endereco: `${DOMINIO}/entrar` }
@@ -150,11 +169,87 @@ export function dadosDaDivulgacao({
   if (base.id === 'numeros' && !dados.numeros.length) return null
   if (base.id === 'voz' && !dados.voz?.obras.length) return null
   if (base.id === 'convite' && !dados.convite) return null
+  if (base.id === 'versoes' && !dados.obra) return null
   return dados
 }
 
 /* o nome do arquivo baixado: must-watch-voz-guilherme-briggs-story.png */
 export function nomeDoArquivo(dados) {
   const slug = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-  return ['must-watch', dados?.modelo, dados?.voz ? slug(dados.voz.nome) : '', dados?.convite ? slug(dados.convite.codigo) : '', dados?.formato].filter(Boolean).join('-')
+  return ['must-watch', dados?.modelo, dados?.voz ? slug(dados.voz.nome) : '', dados?.obra ? slug(dados.obra.titulo) : '', dados?.convite ? slug(dados.convite.codigo) : '', dados?.formato].filter(Boolean).join('-')
 }
+
+/* ─── uma voz qualquer: os personagens para escolher ─── */
+
+/*
+ * As obras de um dublador (dubladores/{id}.obras, ou os destaques da semana) prontas para o
+ * cartão: com pôster e personagem, sem repetir o mesmo papel. → [{ chave, titulo, poster, personagem, atorId }]
+ */
+export function obrasParaEscolher(entradas = []) {
+  const vistos = new Set()
+  const lista = []
+  for (const e of entradas) {
+    const personagem = String(e?.personagem || '').trim()
+    if (!e?.poster || !personagem || !e.chave) continue
+    const chave = `${e.chave}|${personagem.toLocaleLowerCase('pt-BR')}`
+    if (vistos.has(chave)) continue
+    vistos.add(chave)
+    lista.push({ chave: String(e.chave), titulo: String(e.titulo || ''), poster: e.poster, personagem, atorId: e.atorId ?? null })
+  }
+  return lista
+}
+
+/* a escolha inicial: atores diferentes primeiro (mostra o alcance da voz), na ordem que veio */
+export function escolhaInicialDeObras(lista = [], max = MAX_OBRAS_DA_VOZ) {
+  const atores = new Set()
+  const primeiro = []
+  const depois = []
+  for (const o of lista) {
+    const a = o.atorId == null ? `sem:${o.chave}` : String(o.atorId)
+    if (atores.has(a)) depois.push(o)
+    else { atores.add(a); primeiro.push(o) }
+  }
+  return [...primeiro, ...depois].slice(0, max).map((o) => `${o.chave}|${o.personagem}`)
+}
+export const idDaObra = (o) => `${o.chave}|${o.personagem}`
+
+/* busca na lista de dubladores (nome sem acento, os que mais dublaram primeiro) */
+export function buscarVozes(lista = [], texto = '', max = 6) {
+  const normal = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const termo = normal(texto).trim()
+  if (termo.length < 2) return []
+  return lista
+    .filter((d) => normal(d.nome).includes(termo))
+    .sort((a, b) => Number(normal(b.nome).startsWith(termo)) - Number(normal(a.nome).startsWith(termo)) || Number(b.obras || 0) - Number(a.obras || 0))
+    .slice(0, max)
+}
+
+/* ─── as dublagens de um título ─── */
+
+/*
+ * Cada versão da ficha com o estúdio, o ano e as primeiras vozes do elenco nela.
+ *   atores:  dublagens/{obra}.atores  ({ [atorId]: { lista: [dubladores] } })
+ *   elenco:  o elenco do TMDB, na ordem dos créditos ([{ id, nome, personagem }])
+ *   versoes: a ficha (dublagens/{obra}.ficha.versoes)
+ * → [{ id, estudio, ano, linhas: [{ personagem, dublador }] }] (só versões com alguém; [] com menos de 2)
+ */
+export function versoesDoCartao({ atores = {}, elenco = [], versoes = [], max = MAX_VERSOES_CARTAO, porVersao = VOZES_POR_VERSAO } = {}) {
+  if (!Array.isArray(versoes) || versoes.length < 2) return []
+  const grupos = elenco
+    .filter((a) => atores[a.id]?.lista?.length)
+    .map((a) => ({ ator: a, dubladores: atores[a.id].lista }))
+  const lista = versoes.map((v) => ({
+    id: v.id,
+    // "MGE Studios / (1ª-5ª Temporada)" → "MGE Studios"; dividida entre estúdios, os dois primeiros
+    estudio: estudioUnicoDaVersao(v.estudio)
+      || String(v.estudio || '').split(/\s+\/\s+/).map(limparNomeEstudio).filter(Boolean).slice(0, 2).join(' / ')
+      || 'Estúdio não informado',
+    ano: String(v.ano || '').trim(),
+    linhas: elencoDaVersao(grupos, versoes, v.id).slice(0, porVersao).map((g) => ({
+      personagem: String(g.ator.personagem || g.ator.nome || '').trim(),
+      dublador: String(g.dubladores[0]?.nome || '').trim(),
+    })).filter((l) => l.personagem && l.dublador),
+  })).filter((v) => v.linhas.length)
+  return lista.length >= 2 ? lista.slice(0, max) : []
+}
+

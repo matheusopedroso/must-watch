@@ -70,3 +70,42 @@ test('convite: {para} com o primeiro nome (ou some), código válido e o link do
   assert.equal(nomeDoArquivo(c), 'must-watch-convite-mw-abcd-efgh-story')
   assert.equal(dadosDaDivulgacao({ modelo: 'convite', convite: { codigo: 'errado', link: 'x' } }), null)
 })
+
+test('uma voz: personagens sem repetir, atores diferentes primeiro, busca sem acento', async () => {
+  const { obrasParaEscolher, escolhaInicialDeObras, buscarVozes } = await import('@/utils/cartaoDivulgacao')
+  const obras = obrasParaEscolher([
+    { chave: 'filme:1', titulo: 'Toy Story', poster: '/a', personagem: 'Buzz', atorId: 10 },
+    { chave: 'filme:2', titulo: 'Toy Story 2', poster: '/b', personagem: 'Buzz', atorId: 10 },
+    { chave: 'filme:2', titulo: 'Toy Story 2', poster: '/b', personagem: 'buzz', atorId: 10 }, // mesmo papel, mesma obra
+    { chave: 'filme:3', titulo: 'Sem pôster', poster: null, personagem: 'X', atorId: 11 },
+    { chave: 'filme:4', titulo: 'Shrek', poster: '/c', personagem: 'Burro', atorId: 12 },
+    { chave: 'filme:5', titulo: 'Sem papel', poster: '/d', personagem: '', atorId: 13 },
+  ])
+  assert.deepEqual(obras.map((o) => o.chave), ['filme:1', 'filme:2', 'filme:4'])
+  assert.deepEqual(escolhaInicialDeObras(obras, 2), ['filme:1|Buzz', 'filme:4|Burro'])
+  const lista = [{ id: 1, nome: 'Guilherme Briggs', obras: 300 }, { id: 2, nome: 'Ângela Bonatti', obras: 50 }, { id: 3, nome: 'Briggs Júnior', obras: 2 }]
+  assert.deepEqual(buscarVozes(lista, 'briggs').map((d) => d.id), [3, 1]) // começa com o termo vem antes
+  assert.deepEqual(buscarVozes(lista, 'angela').map((d) => d.id), [2])
+  assert.deepEqual(buscarVozes(lista, 'b'), [])
+})
+
+test('dublagens de um título: estúdio, ano e as primeiras vozes de cada versão', async () => {
+  const { versoesDoCartao, dadosDaDivulgacao } = await import('@/utils/cartaoDivulgacao')
+  const versoes = [{ id: 'v1', estudio: 'Megassom', ano: '1995' }, { id: 'v2', estudio: 'Double Sound / (1ª-2ª Temporada)', ano: '1998' }]
+  const atores = {
+    10: { lista: [{ nome: 'Nelson Machado', versoes: ['v1'] }, { nome: 'Marcelo Coutinho', versoes: ['v2'] }] },
+    11: { lista: [{ nome: 'Fulana', versoes: ['v1', 'v2'] }] },
+    99: { lista: [{ nome: 'Fora do elenco', versoes: ['v1'] }] },
+  }
+  const elenco = [{ id: 10, nome: 'Chris Sarandon', personagem: 'Jack Skellington' }, { id: 11, nome: 'Catherine O\'Hara', personagem: 'Sally' }, { id: 12, nome: 'Sem voz', personagem: 'X' }]
+  const r = versoesDoCartao({ atores, elenco, versoes })
+  assert.deepEqual(r, [
+    { id: 'v1', estudio: 'Megassom', ano: '1995', linhas: [{ personagem: 'Jack Skellington', dublador: 'Nelson Machado' }, { personagem: 'Sally', dublador: 'Fulana' }] },
+    { id: 'v2', estudio: 'Double Sound', ano: '1998', linhas: [{ personagem: 'Jack Skellington', dublador: 'Marcelo Coutinho' }, { personagem: 'Sally', dublador: 'Fulana' }] },
+  ])
+  assert.deepEqual(versoesDoCartao({ atores, elenco, versoes: [versoes[0]] }), []) // uma dublagem só
+  const d = dadosDaDivulgacao({ modelo: 'versoes', obra: { titulo: 'O Estranho Mundo de Jack', ano: '1993', poster: '/j', versoes: r } })
+  assert.equal(d.titulo, 'O Estranho Mundo de Jack: 2 dublagens brasileiras')
+  assert.equal(d.obra.versoes.length, 2)
+  assert.equal(dadosDaDivulgacao({ modelo: 'versoes', obra: null }), null)
+})
