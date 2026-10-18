@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  FORMATOS, MODELOS, dadosDaDivulgacao, nomeDoArquivo, numeroDeDivulgacao, numerosDaBase, obrasDaVoz, posteresDoMosaico, preencher,
+  FORMATOS, MODELOS, codigoValido, dadosDaDivulgacao, nomeDoArquivo, numeroDeDivulgacao, numerosDaBase, obrasDaVoz, posteresDoMosaico, preencher,
 } from '@/utils/cartaoDivulgacao'
 
 test('numeroDeDivulgacao: arredonda para baixo com "+", exato abaixo de 100', () => {
@@ -56,4 +56,17 @@ test('dadosDaDivulgacao: cada modelo leva o seu bloco; textos editados valem', (
   assert.equal(dadosDaDivulgacao({ modelo: 'inexistente', formato: 'x' }).modelo, 'app')
   assert.equal(nomeDoArquivo(v), 'must-watch-voz-guilherme-briggs-quadrado')
   assert.equal(nomeDoArquivo(app), 'must-watch-app-story')
+})
+
+test('convite: {para} com o primeiro nome (ou some), código válido e o link do QR', () => {
+  assert.equal(preencher('{para}, seu convite chegou', null, { para: 'Ana Lima' }), 'Ana, seu convite chegou')
+  assert.equal(preencher('{para}, seu convite chegou', null, { para: 'Ana, grupo de dublagem' }), 'Ana, seu convite chegou')
+  assert.equal(preencher('{para}, seu convite chegou', null, { para: '' }), 'Seu convite chegou')
+  assert.ok(codigoValido(' mw-abcd-efgh '))
+  assert.ok(!codigoValido('MW-ABCD'))
+  const c = dadosDaDivulgacao({ modelo: 'convite', formato: 'story', convite: { codigo: 'mw-abcd-efgh', para: 'Bia', link: 'https://mustwatch.com.br/entrar?convite=MW-ABCD-EFGH' } })
+  assert.equal(c.titulo, 'Bia, seu convite chegou')
+  assert.deepEqual(c.convite, { codigo: 'MW-ABCD-EFGH', link: 'https://mustwatch.com.br/entrar?convite=MW-ABCD-EFGH', endereco: 'mustwatch.com.br/entrar' })
+  assert.equal(nomeDoArquivo(c), 'must-watch-convite-mw-abcd-efgh-story')
+  assert.equal(dadosDaDivulgacao({ modelo: 'convite', convite: { codigo: 'errado', link: 'x' } }), null)
 })

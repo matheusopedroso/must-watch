@@ -6,6 +6,7 @@
  * e-mail em mais de um pedido aparece marcado. Regras: utils/listaEspera.js. 1 consulta.
  */
 import { computed, inject, onMounted, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import { listarPedidosConviteFirebase, marcarPedidoConviteFirebase } from '@/services/firebase/listaEspera'
 import { criarConviteFirebase } from '@/services/firebase/convites'
 import { useUiStore } from '@/stores/ui'
@@ -109,6 +110,7 @@ async function copiarMensagem(p) {
           </div>
           <div class="acoes-item d-flex gap-sx">
             <template v-if="p.status === 'convidado'">
+              <RouterLink class="btn-secundario" :to="{ name: 'divulgacao', query: { modelo: 'convite', convite: p.codigo, para: p.nome } }">Cartão</RouterLink>
               <button class="btn-secundario" type="button" @click="copiarMensagem(p)">Copiar mensagem</button>
               <a class="btn-principal" :href="mailtoDoConvite(dadosDoConvite(p))">Abrir e-mail</a>
             </template>
@@ -136,7 +138,7 @@ async function copiarMensagem(p) {
 .codigo { color: var(--gold); letter-spacing: 0.08em; }
 .selo.repetido { border-color: rgba(217, 138, 120, 0.5); color: #d98a78; }
 .selo.ok { border-color: rgba(111, 168, 160, 0.5); color: var(--teal); }
-.acoes-item a { display: inline-flex; align-items: center; text-decoration: none; }
+.acoes-item a, .acoes-item .btn-secundario { display: inline-flex; align-items: center; text-decoration: none; }
 @media (max-width: 560px) {
   .item { grid-template-columns: minmax(0, 1fr); }
   .acoes-item { justify-content: flex-end; }

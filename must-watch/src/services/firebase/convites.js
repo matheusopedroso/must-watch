@@ -59,6 +59,16 @@ export async function criarConviteFirebase({ limite = 1, validadeDias = 30, nota
   return lerConvite(codigo, dados)
 }
 
+/* Admin: um convite pelo código (null se não existir; undefined se não deu para conferir) */
+export async function lerConviteFirebase(codigo) {
+  if (!firebaseConfigurado || !codigo) return undefined
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return undefined
+  const { doc, getDoc } = contexto.firestore
+  const snap = await getDoc(doc(contexto.db, 'convites', String(codigo)))
+  return snap.exists() ? lerConvite(snap.id, snap.data()) : null
+}
+
 export async function alterarAtivoConviteFirebase(codigo, ativo) {
   const contexto = await obterContextoFirestore()
   if (!contexto) throw new Error('Sem conexão com o Firebase')

@@ -106,6 +106,21 @@ export function marcarRepetidos(pedidos = []) {
 export const linkDoConvite = (codigo, { volta = '', origem = origemPublica() } = {}) =>
   `${origem}/entrar?convite=${encodeURIComponent(codigo)}${volta && volta !== '/' ? `&volta=${encodeURIComponent(volta)}` : ''}`
 
+/* ativo | esgotado | expirado | desativado (o que a tela de convites e a Divulgação mostram) */
+export function situacaoDoConvite(c, agora = Date.now()) {
+  if (!c) return 'inexistente'
+  if (c.ativo === false) return 'desativado'
+  if (c.expiraEm && agora > Number(c.expiraEm)) return 'expirado'
+  if (Number(c.usos || 0) >= Number(c.limite || 1)) return 'esgotado'
+  return 'ativo'
+}
+export const AVISO_DO_CONVITE = {
+  inexistente: 'Esse código não existe na lista de convites.',
+  desativado: 'Esse código foi desativado: quem tentar usar não entra.',
+  expirado: 'Esse código expirou: quem tentar usar não entra.',
+  esgotado: 'Esse código já foi usado. Para mandar a outra pessoa, gere um novo.',
+}
+
 /* a mensagem para mandar o convite (WhatsApp, direct, e-mail) */
 export function mensagemDoConvite({ nome = '', codigo, link }) {
   const primeiro = String(nome || '').trim().split(' ')[0]

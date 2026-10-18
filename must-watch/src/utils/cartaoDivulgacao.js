@@ -7,6 +7,8 @@
  *   app      o que é o Must Watch, com pôsteres em alta e três recursos
  *   numeros  o tamanho da base (títulos com dublagem, dubladores, estúdios)
  *   voz      uma voz da semana (indices/dublagemDestaques) com os títulos e personagens dela
+ *   convite  um convite para alguém: o código e o QR que abre o link de entrada (Admin → Convites
+ *            e Lista de espera levam para cá com o código já preenchido)
  * Formatos: feed (4:5), story (9:16) e quadrado (1:1).
  * Testes em tests/cartao-divulgacao.test.mjs.
  */
@@ -45,6 +47,13 @@ export const MODELOS = [
     titulo: 'Quem dublou o que você assiste',
     texto: 'Uma base que cresce toda semana, título a título.',
     chamada: 'Descubra no Must Watch',
+  },
+  {
+    id: 'convite',
+    rotulo: 'Convite',
+    titulo: '{para}, seu convite chegou',
+    texto: 'O app de filmes e séries com a dublagem brasileira no centro. Aponte a câmera para o QR ou use o código na tela de entrada.',
+    chamada: 'Válido por 30 dias',
   },
   {
     id: 'voz',
@@ -91,7 +100,22 @@ export const obrasDaVoz = (voz, max = MAX_OBRAS_DA_VOZ) =>
   (voz?.obras || []).filter((o) => o?.poster).slice(0, max).map((o) => ({ poster: o.poster, personagem: String(o.personagem || o.titulo || '').trim() }))
 
 /* {nome} no texto vira o nome da voz */
-export const preencher = (texto, voz) => String(texto || '').replaceAll('{nome}', voz?.nome || '').replace(/\s+/g, ' ').trim()
+/*
+ * {nome} vira o nome da voz; {para}, o primeiro nome de quem recebe o convite. Sem ele, o que
+ * sobra na frente (", seu convite chegou") sai, e a frase começa com maiúscula.
+ */
+export function preencher(texto, voz, convite = null) {
+  const para = (String(convite?.para || '').trim().split(/\s+/)[0] || '').replace(/[^\p{L}'-]/gu, '')
+  const limpo = String(texto || '')
+    .replaceAll('{nome}', voz?.nome || '')
+    .replaceAll('{para}', para)
+    .replace(/\s+/g, ' ').trim()
+    .replace(/^[,·\s]+/, '')
+  return limpo.charAt(0).toLocaleUpperCase('pt-BR') + limpo.slice(1)
+}
+
+const CODIGO_CONVITE = /^MW-[A-Z0-9]{4}-[A-Z0-9]{4}$/
+export const codigoValido = (codigo) => CODIGO_CONVITE.test(String(codigo || '').trim().toUpperCase())
 
 /*
  * Tudo o que o desenho precisa:
@@ -99,11 +123,11 @@ export const preencher = (texto, voz) => String(texto || '').replaceAll('{nome}'
  * null quando o modelo não tem com o que montar (sem números, sem voz).
  */
 export function dadosDaDivulgacao({
-  modelo = 'app', formato = 'feed', cor = CORES[0].cor, textos = {}, posteres = [], numeros = [], voz = null,
+  modelo = 'app', formato = 'feed', cor = CORES[0].cor, textos = {}, posteres = [], numeros = [], voz = null, convite = null,
 } = {}) {
   const base = modeloPorId(modelo)
   const fmt = FORMATOS[formato] ? formato : 'feed'
-  const t = (campo) => preencher(textos[campo] ?? base[campo], voz)
+  const t = (campo) => preencher(textos[campo] ?? base[campo], voz, convite)
   const dados = {
     modelo: base.id,
     formato: fmt,
@@ -117,15 +141,20 @@ export function dadosDaDivulgacao({
     recursos: base.id === 'app' ? RECURSOS_DO_APP : [],
     numeros: base.id === 'numeros' ? numeros.slice(0, 3) : [],
     voz: base.id === 'voz' && voz?.nome ? { nome: voz.nome, foto: voz.foto || null, obras: obrasDaVoz(voz) } : null,
+    // o QR leva ao link de entrada com o código (utils/listaEspera.js → linkDoConvite)
+    convite: base.id === 'convite' && codigoValido(convite?.codigo) && convite?.link
+      ? { codigo: convite.codigo.trim().toUpperCase(), link: convite.link, endereco: `${DOMINIO}/entrar` }
+      : null,
   }
   if (!dados.titulo) return null
   if (base.id === 'numeros' && !dados.numeros.length) return null
   if (base.id === 'voz' && !dados.voz?.obras.length) return null
+  if (base.id === 'convite' && !dados.convite) return null
   return dados
 }
 
 /* o nome do arquivo baixado: must-watch-voz-guilherme-briggs-story.png */
 export function nomeDoArquivo(dados) {
   const slug = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-  return ['must-watch', dados?.modelo, dados?.voz ? slug(dados.voz.nome) : '', dados?.formato].filter(Boolean).join('-')
+  return ['must-watch', dados?.modelo, dados?.voz ? slug(dados.voz.nome) : '', dados?.convite ? slug(dados.convite.codigo) : '', dados?.formato].filter(Boolean).join('-')
 }

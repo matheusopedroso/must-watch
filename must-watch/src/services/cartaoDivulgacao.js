@@ -80,6 +80,24 @@ function mosaico(ctx, imagens, largura, altura, cor) {
   ctx.drawImage(tela, 0, 0)
 }
 
+/* o QR (matriz de booleanos do uqr) num quadro claro, com a margem que as câmeras pedem */
+function qrCode(ctx, matriz, x, y, lado) {
+  ctx.fillStyle = CREME
+  retanguloArredondado(ctx, x, y, lado, lado, 28)
+  ctx.fill()
+  const n = matriz.length
+  const respiro = 4 // módulos de margem (a "zona quieta" do QR)
+  const modulo = lado / (n + respiro * 2)
+  ctx.fillStyle = TINTA
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      if (!matriz[i][j]) continue
+      // um tico maior que o módulo: sem fresta entre os quadradinhos vizinhos
+      ctx.fillRect(x + (respiro + j) * modulo, y + (respiro + i) * modulo, modulo + 0.6, modulo + 0.6)
+    }
+  }
+}
+
 /* foto redonda com aro (a voz da semana) */
 function fotoRedonda(ctx, img, cx, cy, raio, cor) {
   ctx.save()
@@ -224,6 +242,35 @@ function planejar(ctx, d, im, L) {
     })
   }
 
+  if (d.convite && im.qr) {
+    // QR num quadro claro (a câmera lê melhor) e, ao lado (embaixo no story), o código
+    const empilhado = d.formato === 'story'
+    const lado = d.formato === 'story' ? 440 : d.formato === 'quadrado' ? 280 : 380
+    const fonteCodigo = `800 ${empilhado ? 72 : d.formato === 'quadrado' ? 52 : 60}px ${FONTE_TITULO}`
+    const altura = (empilhado ? lado + 48 + 40 + 84 + 44 : lado) + 24
+    bloco(altura, (y) => {
+      const x = empilhado ? (L - lado) / 2 : MARGEM
+      const yy = y + 24
+      qrCode(ctx, im.qr, x, yy, lado)
+      ctx.textAlign = empilhado ? 'center' : 'left'
+      const tx = empilhado ? L / 2 : MARGEM + lado + 48
+      const largura = empilhado ? interno : L - MARGEM - tx
+      let ty = empilhado ? yy + lado + 64 : yy + lado / 2 - 56
+      ctx.font = `800 ${empilhado ? 26 : 22}px ${FONTE_UI}`
+      ctx.fillStyle = d.cor
+      ctx.fillText('SEU CÓDIGO', tx, ty)
+      ty += empilhado ? 84 : 68
+      ctx.font = fonteCodigo
+      ctx.fillStyle = CREME
+      ctx.fillText(d.convite.codigo, tx, ty, largura)
+      ty += empilhado ? 52 : 44
+      ctx.font = `600 ${empilhado ? 30 : 24}px ${FONTE_UI}`
+      ctx.fillStyle = 'rgba(244, 237, 224, 0.6)'
+      ctx.fillText(`em ${d.convite.endereco}`, tx, ty, largura)
+      ctx.textAlign = 'left'
+    })
+  }
+
   return { blocos, total: blocos.reduce((s, b) => s + b.altura, 0) }
 }
 
@@ -273,7 +320,12 @@ export async function gerarCartaoDivulgacao(dados, { posteres = [], foto = null,
   const andar = (etapa) => { try { aoAndar?.(etapa) } catch { /* só um aviso */ } }
   andar('imagens')
   const [logo, fotoImg, ...resto] = await Promise.all([LOGO, foto, ...posteres, ...obras].map(carregarImagem))
-  const im = { logo, foto: fotoImg, posteres: resto.slice(0, posteres.length), obras: resto.slice(posteres.length) }
+  const im = { logo, foto: fotoImg, posteres: resto.slice(0, posteres.length), obras: resto.slice(posteres.length), qr: null }
+  if (dados.convite) {
+    // o gerador de QR só é baixado para o cartão de convite
+    const { encode } = await import('uqr')
+    im.qr = encode(dados.convite.link, { ecc: 'M', border: 0 }).data
+  }
   andar('fontes')
   await esperarFontes()
   andar('desenho')

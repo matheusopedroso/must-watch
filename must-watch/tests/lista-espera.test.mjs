@@ -98,3 +98,13 @@ test('regras: pedidosConvite só cria o próprio, pendente; só o admin lista', 
   const index = readFileSync(new URL('../functions/index.js', import.meta.url), 'utf8')
   assert.match(index, /require\('\.\/convites'\)\.registrar\(exports/)
 })
+
+test('situacaoDoConvite: ativo, esgotado, expirado, desativado e inexistente', async () => {
+  const { situacaoDoConvite, AVISO_DO_CONVITE } = await import('@/utils/listaEspera')
+  assert.equal(situacaoDoConvite({ ativo: true, usos: 0, limite: 1 }, 10), 'ativo')
+  assert.equal(situacaoDoConvite({ ativo: true, usos: 1, limite: 1 }, 10), 'esgotado')
+  assert.equal(situacaoDoConvite({ ativo: true, usos: 0, limite: 1, expiraEm: 5 }, 10), 'expirado')
+  assert.equal(situacaoDoConvite({ ativo: false, usos: 0, limite: 1 }, 10), 'desativado')
+  assert.equal(situacaoDoConvite(null), 'inexistente')
+  assert.ok(AVISO_DO_CONVITE.esgotado.includes('já foi usado'))
+})

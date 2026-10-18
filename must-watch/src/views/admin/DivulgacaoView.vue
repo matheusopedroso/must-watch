@@ -6,8 +6,11 @@
  * O que entra: utils/cartaoDivulgacao.js; o desenho: services/cartaoDivulgacao.js (baixado
  * só aqui). Leituras: os pôsteres em alta (TMDB, em cache) e, conforme o modelo, os índices
  * que o app já guarda por um dia (cobertura, dubladores, estúdios, destaques da semana).
+ * Convite: /admin/divulgacao?modelo=convite&convite=MW-…&para=Ana já abre preenchido (é o
+ * "Cartão" de Admin → Convites e da Lista de espera); dá também para gerar um código aqui.
  */
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { emAlta } from '@/services/tmdb/descoberta'
 import { imagem } from '@/services/tmdb/imagens'
 import { carregarCoberturaFirebase, carregarDestaquesDublagemFirebase } from '@/services/firebase/indices'
@@ -15,12 +18,53 @@ import { useDubladoresStore } from '@/stores/dubladores'
 import { useEstudiosStore } from '@/stores/estudios'
 import { useArquivoImagem } from '@/composables/useArquivoImagem'
 import { destaqueDoDia } from '@/utils/inicio'
-import { CORES, FORMATOS, MODELOS, dadosDaDivulgacao, modeloPorId, nomeDoArquivo, numerosDaBase } from '@/utils/cartaoDivulgacao'
+import { CORES, FORMATOS, MODELOS, codigoValido, dadosDaDivulgacao, modeloPorId, nomeDoArquivo, numerosDaBase } from '@/utils/cartaoDivulgacao'
+import { AVISO_DO_CONVITE, linkDoConvite, situacaoDoConvite } from '@/utils/listaEspera'
+import { useUiStore } from '@/stores/ui'
 
 const dubladores = useDubladoresStore()
 const estudios = useEstudiosStore()
 
-const modelo = ref('app')
+const route = useRoute()
+const ui = useUiStore()
+const deQuery = (k) => (typeof route.query[k] === 'string' ? route.query[k] : '')
+const modelo = ref(MODELOS.some((m) => m.id === deQuery('modelo')) ? deQuery('modelo') : 'app')
+
+/* o convite: o código (colado, vindo do link ou gerado aqui) e para quem */
+const codigo = ref(deQuery('convite').toUpperCase())
+const para = ref(deQuery('para'))
+const canalNovo = ref('cartao')
+const gerandoCodigo = ref(false)
+async function gerarCodigo() {
+  if (gerandoCodigo.value) return
+  gerandoCodigo.value = true
+  try {
+    const { criarConviteFirebase } = await import('@/services/firebase/convites')
+    const c = await criarConviteFirebase({ limite: 1, validadeDias: 30, nota: para.value ? `Cartão: ${para.value}` : 'Cartão de convite', canal: canalNovo.value })
+    codigo.value = c.codigo
+    ui.avisar(`Código ${c.codigo} criado ✓`)
+  } catch (e) {
+    ui.avisar(`Não foi possível gerar o código (${e?.message || e})`)
+  } finally {
+    gerandoCodigo.value = false
+  }
+}
+const convite = computed(() => (codigoValido(codigo.value)
+  ? { codigo: codigo.value.trim().toUpperCase(), para: para.value, link: linkDoConvite(codigo.value.trim().toUpperCase()) }
+  : null))
+/* confere o código no banco (1 leitura por código digitado): usado, vencido ou desativado avisa */
+const avisoDoCodigo = ref('')
+let conferido = ''
+watch(() => convite.value?.codigo, async (cod) => {
+  avisoDoCodigo.value = ''
+  if (!cod || cod === conferido) return
+  conferido = cod
+  try {
+    const { lerConviteFirebase } = await import('@/services/firebase/convites')
+    const c = await lerConviteFirebase(cod)
+    if (c !== undefined && convite.value?.codigo === cod) avisoDoCodigo.value = AVISO_DO_CONVITE[situacaoDoConvite(c)] || ''
+  } catch { /* sem conferir: o cartão sai do mesmo jeito */ }
+}, { immediate: true })
 const formato = ref('feed')
 const cor = ref(CORES[0].cor)
 // os textos editados, por modelo (o que não foi mexido segue o padrão do modelo)
@@ -69,11 +113,13 @@ const dados = computed(() => dadosDaDivulgacao({
   posteres: modelo.value === 'voz' ? (voz.value?.obras || []).map((o) => o.poster) : posteres.value,
   numeros: numeros.value,
   voz: voz.value,
+  convite: convite.value,
 }))
 const faltando = computed(() => {
   if (dados.value) return ''
   if (!valorDe('titulo')?.trim()) return 'Escreva um título.'
   if (modelo.value === 'numeros') return numerosPedidos ? 'Ainda sem números: gere os índices em Admin → Painel.' : 'Carregando os números…'
+  if (modelo.value === 'convite') return codigo.value ? 'Esse código não parece um convite (MW-XXXX-XXXX).' : 'Cole um código de convite ou gere um novo.'
   if (modelo.value === 'voz') return vozesPedidas && !destaques.value.length ? 'Ainda sem vozes da semana (a rotina de domingo gera).' : 'Carregando as vozes…'
   return ''
 })
@@ -153,6 +199,23 @@ const proporcao = computed(() => `${FORMATOS[formato.value].largura} / ${FORMATO
             ><span class="amostra radius-full" :style="{ background: c.cor }" />{{ c.rotulo }}</button>
           </div>
         </div>
+        <div v-if="modelo === 'convite'" class="convite d-grid gap-sx">
+          <label class="d-grid gap-sx">
+            <span class="legenda txt-color-muted">Para quem (o primeiro nome entra no título)</span>
+            <input v-model="para" class="campo w-full" type="text" maxlength="60" placeholder="Ana" />
+          </label>
+          <label class="d-grid gap-sx">
+            <span class="legenda txt-color-muted">Código do convite</span>
+            <input v-model="codigo" class="campo w-full" type="text" maxlength="12" placeholder="MW-XXXX-XXXX" autocapitalize="characters" spellcheck="false" />
+            <small v-if="avisoDoCodigo" class="aviso-codigo" role="status">{{ avisoDoCodigo }}</small>
+          </label>
+          <div class="d-flex flex-wrap align-center gap-sx">
+            <input v-model="canalNovo" class="campo canal" type="text" maxlength="40" aria-label="Canal do código novo" placeholder="canal" />
+            <button class="btn-secundario" type="button" :disabled="gerandoCodigo" @click="gerarCodigo">
+              {{ gerandoCodigo ? 'Gerando…' : 'Gerar código novo (1 pessoa, 30 dias)' }}
+            </button>
+          </div>
+        </div>
         <div v-if="modelo === 'voz' && destaques.length" class="d-grid gap-sx">
           <span class="legenda txt-color-muted">Voz (os destaques desta semana)</span>
           <div class="d-flex flex-wrap gap-sx">
@@ -198,6 +261,9 @@ const proporcao = computed(() => `${FORMATOS[formato.value].largura} / ${FORMATO
 <style scoped>
 .legenda { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .amostra { width: 12px; height: 12px; flex: 0 0 12px; }
+.convite { max-width: 520px; }
+.campo.canal { width: 160px; }
+.aviso-codigo { color: #d98a78; font-size: 12px; line-height: 1.4; }
 .trabalho { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) {
   .trabalho { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }

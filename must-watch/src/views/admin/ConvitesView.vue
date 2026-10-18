@@ -5,10 +5,11 @@
  * criar/desativar atualiza a lista local, sem ler de novo.
  */
 import { onMounted, ref, computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { alterarAtivoConviteFirebase, criarConviteFirebase, listarConvitesFirebase } from '@/services/firebase/convites'
 import { ehProducao } from '@/utils/dominio'
-import { CANAIS, linkDoConvite } from '@/utils/listaEspera'
+import { CANAIS, linkDoConvite, situacaoDoConvite } from '@/utils/listaEspera'
 import ResumoPorCanal from '@/components/admin/ResumoPorCanal.vue'
 
 const ui = useUiStore()
@@ -91,13 +92,7 @@ async function copiar(texto, rotulo) {
   }
 }
 
-// ativo | esgotado | expirado | desativado
-function situacao(c) {
-  if (!c.ativo) return 'desativado'
-  if (c.expiraEm && Date.now() > c.expiraEm) return 'expirado'
-  if (c.usos >= c.limite) return 'esgotado'
-  return 'ativo'
-}
+const situacao = (c) => situacaoDoConvite(c)
 const ROTULOS = { ativo: 'ativo', esgotado: 'esgotado', expirado: 'expirado', desativado: 'desativado' }
 const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
 </script>
@@ -149,6 +144,7 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
         <div class="recem-acoes">
           <button class="btn-secundario" type="button" @click="copiar(recemCriado.codigo, 'Código')">Copiar código</button>
           <button class="btn-secundario" type="button" @click="copiar(linkDo(recemCriado.codigo), 'Link')">Copiar link</button>
+          <RouterLink class="btn-secundario" :to="{ name: 'divulgacao', query: { modelo: 'convite', convite: recemCriado.codigo, para: recemCriado.nota } }">Cartão com QR</RouterLink>
         </div>
       </div>
     </section>
@@ -171,6 +167,7 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
           </span>
           <span class="linha-acoes">
             <button class="link" type="button" title="Copiar link de convite" @click="copiar(linkDo(c.codigo), 'Link')">link</button>
+            <RouterLink v-if="situacao(c) === 'ativo'" class="link" title="Cartão de convite com QR (Divulgação)" :to="{ name: 'divulgacao', query: { modelo: 'convite', convite: c.codigo } }">cartão</RouterLink>
             <button class="link" type="button" @click="alternarAtivo(c)">{{ c.ativo ? 'desativar' : 'reativar' }}</button>
           </span>
         </li>
@@ -201,6 +198,7 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
 .desativado, .expirado, .esgotado { opacity: 0.7; }
 .pagina strong { font-family: var(--ui); letter-spacing: 0.08em; }
 .linha-acoes { display: flex; gap: 8px; }
+.btn-secundario { display: inline-flex; align-items: center; text-decoration: none; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; }
 .aviso-link { color: #d98a78; font-size: 11px; }
 </style>
