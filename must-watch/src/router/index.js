@@ -74,11 +74,12 @@ const router = createRouter({
         { path: 'divulgacao', name: 'divulgacao', meta: { title: 'Divulgação — Must Watch', subtitulo: 'cartões, convites e lista de espera' }, component: () => import('@/views/admin/DivulgacaoView.vue') },
         { path: 'desempenho', name: 'desempenho', meta: { title: 'Desempenho — Must Watch', subtitulo: 'o que os testadores sentem no aparelho' }, component: () => import('@/views/admin/DesempenhoView.vue') },
         // os endereços antigos de Convites e Lista de espera abrem as abas da Divulgação
-        { path: 'lista-espera', redirect: { name: 'divulgacao', query: { aba: 'lista' } } },
+        // com o nome antigo: uma aba aberta antes da mudança ainda navega por ele (era um erro no Sentry)
+        { path: 'lista-espera', name: 'lista-espera', redirect: { name: 'divulgacao', query: { aba: 'lista' } } },
         { path: 'relatos', name: 'relatos', meta: { title: 'Relatos — Must Watch', subtitulo: 'o que os testadores mandaram' }, component: () => import('@/views/admin/RelatosView.vue') },
         { path: 'remocoes', name: 'remocoes', meta: { title: 'Remoções — Must Watch', subtitulo: 'pedidos de remoção' }, component: () => import('@/views/admin/RemocoesView.vue') },
         { path: 'sugestoes', name: 'sugestoes', meta: { title: 'Sugestões — Must Watch', subtitulo: 'sugestões dos usuários' }, component: () => import('@/views/admin/SugestoesView.vue') },
-        { path: 'convites', redirect: { name: 'divulgacao', query: { aba: 'convites' } } },
+        { path: 'convites', name: 'convites', redirect: { name: 'divulgacao', query: { aba: 'convites' } } },
       ],
     },
     // primeiro acesso, depois do código de convite (EntrarView); sem o menu do app

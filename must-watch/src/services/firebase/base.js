@@ -46,7 +46,10 @@ export const firebaseConfigurado = camposObrigatorios.every(Boolean)
  */
 const CHAVE_RECAPTCHA = import.meta.env.VITE_RECAPTCHA_SITE_KEY
 async function iniciarAppCheck(appFirebase) {
-  if (!CHAVE_RECAPTCHA || typeof window === 'undefined' || window.__mwAppCheck) return
+  // a trava vale ANTES de esperar o import: duas chamadas juntas iniciavam duas vezes e o
+  // reCAPTCHA reclamava ("has already been rendered in this element", no Sentry)
+  if (!CHAVE_RECAPTCHA || typeof window === 'undefined' || window.__mwAppCheck || window.__mwAppCheckIniciando) return
+  window.__mwAppCheckIniciando = true
   try {
     if (import.meta.env.DEV) self.FIREBASE_APPCHECK_DEBUG_TOKEN = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN || true
     const { initializeAppCheck, ReCaptchaEnterpriseProvider } = await import('firebase/app-check')

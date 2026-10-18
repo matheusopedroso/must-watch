@@ -9,6 +9,7 @@ import { registerSW } from 'virtual:pwa-register'
 
 import App from './App.vue'
 import router from './router'
+import { ehArquivoDeDeployAntigo, recarregarUmaVez } from './utils/recarregarAposDeploy'
 import { preCarregarTelas } from './router/preCarregarTelas'
 import { useHistoricoStore } from './stores/historico'
 import { useListasStore } from './stores/listas'
@@ -94,6 +95,10 @@ const pinia = createPinia()
 
 app.use(pinia)
 app.use(router)
+
+// deploy novo com a aba antiga aberta: o arquivo pedido já não existe → recarrega uma vez (utils/recarregarAposDeploy.js)
+window.addEventListener('vite:preloadError', (evento) => { if (recarregarUmaVez()) evento.preventDefault() })
+router.onError((erro, para) => { if (ehArquivoDeDeployAntigo(erro)) recarregarUmaVez(para?.fullPath) })
 app.directive('indicador', indicador) // fundo deslizante da aba ativa (v-indicador)
 app.directive('surgir', surgir) // imagem aparece com fade ao carregar (v-surgir)
 app.directive('pre-carregar', preCarregar) // detalhes do título buscados no toque/hover (v-pre-carregar)

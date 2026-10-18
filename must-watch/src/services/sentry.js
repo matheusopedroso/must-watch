@@ -54,10 +54,13 @@ const IGNORAR = [
   /ChunkLoadError|Importing a module script failed|Failed to fetch dynamically imported module/i, // deploy novo com a aba velha aberta
   /quota|QuotaExceeded/i, // armazenamento cheio: o app já trata (limparCachesGrandes)
   /play\(\) request was interrupted|The play\(\) request/i, // trailer: play cancelado pelo usuário
+  /Unable to preload CSS/i, // deploy novo com a aba velha aberta (o main.js recarrega a página)
+  /reCAPTCHA has already been rendered/i, // App Check iniciado duas vezes: o primeiro segue valendo
+  /has no method 'updateFrom'/i, // script injetado pelo navegador (sentry/scripts/views.js), não é nosso
 ]
 
 /* scripts que não são nossos: extensão, tradutor da página, injeção de terceiro */
-const DENY = [/^chrome-extension:\/\//, /^moz-extension:\/\//, /^safari-extension:\/\//, /extensions\//i]
+const DENY = [/^chrome-extension:\/\//, /^moz-extension:\/\//, /^safari-extension:\/\//, /extensions\//i, /sentry\/scripts\//i]
 
 const ehDeFora = (nome) => /^(chrome|moz|safari|webkit)-extension:/.test(nome)
   || (/^https?:\/\//.test(nome) && !nome.startsWith(location.origin))
