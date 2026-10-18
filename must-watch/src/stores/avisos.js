@@ -5,12 +5,14 @@
  *   - resumo de cada uma no TMDB (em cache na sessão)
  *   - dubladores seguidos: o documento de cada um (dubladores/{id}), 1 leitura por dublador por
  *     dia — no aparelho fica só o que entrou nos últimos 7 dias (pequeno)
+ *   - "Agora com dublagem": os títulos guardados (listas, Quero ver, acompanhados) contra o índice
+ *     das obras com voz (1 leitura por dia); só o que mudou fica no aparelho (utils/agoraDubladas.js)
  * "Já vi este aviso" fica só no aparelho (mustwatch:avisos-vistos): abrir a aba Avisos marca todos.
  * Regras em utils/inicio.js (faixa) e utils/avisos.js (avisos).
  */
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
+import { StorageSerializers, useLocalStorage } from '@vueuse/core'
 import { estreiaDoFilme } from '@/services/tmdb/detalhes'
 import { resumoSerie } from '@/services/tmdb/series'
 import { temChave } from '@/services/tmdb/cliente'
@@ -20,6 +22,9 @@ import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useConfigStore } from '@/stores/config'
 import { episodiosDaSemana, estreiasAcompanhadas, juntarEstreias, seriesAcompanhadas } from '@/utils/inicio'
 import { avisosDeDublagens, gerarAvisos, novasDublagens } from '@/utils/avisos'
+import { atualizarAgoraDubladas, avisosDeAgoraDubladas, titulosGuardados } from '@/utils/agoraDubladas'
+import { useListasStore } from '@/stores/listas'
+import { useObrasDubladas } from '@/composables/useObrasDubladas'
 
 /* { ids: "7339,mw-ana", novas: [...] } de hoje: seguir ou deixar de seguir alguém relê */
 const novasGuardadas = cacheDiario('mustwatch:novas-dublagens')
@@ -44,12 +49,15 @@ export const useAvisosStore = defineStore('avisos', () => {
   const historico = useHistoricoStore()
   const acompanhamento = useAcompanhamentoStore()
   const config = useConfigStore()
+  const listas = useListasStore()
+  const obrasDubladas = useObrasDubladas()
 
   const resumos = ref([])       // séries que você vê
   const dadosSeguidos = ref({}) // chave do acompanhado -> resumo da série / estreia do filme
   const novas = ref([])         // títulos novos com a voz de quem você segue
   const carregado = ref(false)
   const vistos = useLocalStorage('mustwatch:avisos-vistos', [])
+  const agoraDubladas = useLocalStorage('mustwatch:agora-dubladas', null, { serializer: StorageSerializers.object })
   let token = 0
   let iniciado = false
 
@@ -60,6 +68,20 @@ export const useAvisosStore = defineStore('avisos', () => {
   const seguidos = computed(() => acompanhamento.listaAcompanhando()
     .filter((a) => !pausada(a.tipo === 'filme' ? a.chave : `serie:${a.id}`)))
 
+  // o que a pessoa guarda: Quero ver, listas e o que acompanha (temporada conta como a série)
+  const guardados = computed(() => titulosGuardados(
+    listas.queroVer,
+    ...listas.listas.map((l) => l.itens || []),
+    acompanhamento.listaAcompanhando().filter((a) => a.tipo !== 'dublador').map((a) => ({ ...a, chave: a.tipo === 'filme' ? a.chave : `serie:${a.id}` })),
+  ))
+
+  /* "Agora com dublagem": compara com o índice do dia (baixado só para quem tem algo guardado e o aviso ligado) */
+  async function conferirDubladas() {
+    if (config.avisos?.dublada === false || !guardados.value.length) return
+    await obrasDubladas.carregar()
+    agoraDubladas.value = atualizarAgoraDubladas(agoraDubladas.value, { titulos: guardados.value, dubladas: obrasDubladas.dubladas.value })
+  }
+
   async function carregar() {
     const meu = ++token
     if (!temChave()) return
@@ -67,6 +89,7 @@ export const useAvisosStore = defineStore('avisos', () => {
       Promise.all(series.value.map((id) => resumoSerie(id).catch(() => null))),
       Promise.all(seguidos.value.map((a) => (a.tipo === 'filme' ? estreiaDoFilme(a.id) : resumoSerie(a.id)).catch(() => null))),
       lerNovasDublagens(acompanhamento.listaDubladoresSeguidos()).catch(() => []),
+      conferirDubladas().catch(() => {}),
     ])
     if (meu !== token) return
     novas.value = dublagens
@@ -102,6 +125,7 @@ export const useAvisosStore = defineStore('avisos', () => {
     jaVisto: historico.jaAssistiu,
     tipos: config.avisos,
     dublagens: avisosDeDublagens(novas.value),
+    dubladas: avisosDeAgoraDubladas(agoraDubladas.value?.novas),
   }))
   const vistosSet = computed(() => new Set(vistos.value))
   const naoVistos = computed(() => avisos.value.filter((a) => !vistosSet.value.has(a.chave)))

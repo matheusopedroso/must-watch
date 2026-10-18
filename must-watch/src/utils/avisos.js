@@ -6,6 +6,7 @@
  *   episodio  episódio novo de série que você vê ou acompanha
  *   estreia   estreia de série, de temporada (1º episódio ou temporada inteira de uma vez) e de filme
  *   dublagem  título novo no app com a voz de um dublador que você segue
+ *   dublada   título das suas listas que ganhou dublagem no app (utils/agoraDubladas.js)
  * Testes em tests/avisos.test.mjs.
  */
 import { diasDesde } from '@/utils/inicio'
@@ -14,8 +15,9 @@ export const TIPOS_AVISO = [
   { id: 'episodio', rotulo: 'Episódios novos', descricao: 'Das séries que você vê ou acompanha.' },
   { id: 'estreia', rotulo: 'Estreias', descricao: 'Série, temporada ou filme que você acompanha.' },
   { id: 'dublagem', rotulo: 'Vozes que você segue', descricao: 'Título novo com a voz de um dublador que você segue.' },
+  { id: 'dublada', rotulo: 'Agora com dublagem', descricao: 'Título das suas listas que ganhou dublagem no app.' },
 ]
-export const AVISOS_PADRAO = { episodio: true, estreia: true, dublagem: true }
+export const AVISOS_PADRAO = { episodio: true, estreia: true, dublagem: true, dublada: true }
 
 const DIA_MS = 86_400_000
 
@@ -60,11 +62,12 @@ function avisoDoEpisodio(serie, ep, { vistos, agora, janela, titulo, poster }) {
  *   acompanhados: acompanhamento.listaAcompanhando() sem as pausadas
  *   dados:        chave do acompanhado → resumoSerie (série/temporada) ou estreiaDoFilme (filme)
  *   dublagens:    avisosDeDublagens() dos dubladores que você segue
+ *   dubladas:     avisosDeAgoraDubladas() — títulos das suas listas que ganharam dublagem
  *   tipos:        { episodio, estreia, dublagem } — false esconde aquele tipo
  */
 export function gerarAvisos({
   resumos = [], vistos = {}, acompanhados = [], dados = {}, jaVisto = () => false,
-  agora = Date.now(), tipos = AVISOS_PADRAO, janela = 7, dublagens = [],
+  agora = Date.now(), tipos = AVISOS_PADRAO, janela = 7, dublagens = [], dubladas = [],
 } = {}) {
   const porChave = new Map()
   const juntar = (aviso) => {
@@ -96,6 +99,7 @@ export function gerarAvisos({
   }
 
   for (const a of dublagens || []) juntar(a)
+  for (const a of dubladas || []) juntar(a)
 
   return [...porChave.values()]
     .filter((a) => tipos?.[a.tipo] !== false)
@@ -104,14 +108,14 @@ export function gerarAvisos({
 
 /* para onde o aviso leva: episódio, temporada (estreia) ou null (página do título) */
 export function destinoDoAviso(a) {
-  if (!a || a.filme || a.tipo === 'dublagem') return null
+  if (!a || a.filme || a.tipo === 'dublagem' || a.tipo === 'dublada') return null
   if (a.tipo === 'estreia') return { name: 'temporada', params: { serieId: a.id, temporada: a.temporada } }
   return { name: 'episodio', params: { serieId: a.id, temporada: a.temporada, episodio: a.episodio } }
 }
 
 /* "Saiu hoje", "Saiu ontem", "Há 3 dias" (título novo com uma voz que você segue: "Entrou hoje") */
 export function quandoSaiu(dias, tipo = null) {
-  const verbo = tipo === 'dublagem' ? 'Entrou' : 'Saiu'
+  const verbo = tipo === 'dublagem' || tipo === 'dublada' ? 'Entrou' : 'Saiu'
   if (dias === 0) return `${verbo} hoje`
   if (dias === -1) return `${verbo} ontem`
   return `Há ${Math.abs(dias)} dias`

@@ -152,6 +152,9 @@ const PlayerTrailer = defineAsyncComponent(() => import('@/components/PlayerTrai
 const BannerInstalar = defineAsyncComponent(() => import('@/components/app/BannerInstalar.vue'))
 // endereço antigo (mustwatch-app.web.app): o aviso da mudança no lugar do de instalar (utils/dominio.js)
 const AvisoNovoEndereco = defineAsyncComponent(() => import('@/components/app/AvisoNovoEndereco.vue'))
+// "De 0 a 10, quanto você indicaria?": baixado só por testadores (não pelo admin); as regras de quando
+// aparecer ficam em utils/satisfacao.js
+const PerguntaSatisfacao = defineAsyncComponent(() => import('@/components/app/PerguntaSatisfacao.vue'))
 const noEnderecoAntigo = ehDominioAntigo(window.location.hostname)
 // "Reportar um problema": baixa no primeiro uso (ui.abrirRelato, no menu do perfil e no rodapé)
 const ModalRelato = defineAsyncComponent(() => import('@/components/app/ModalRelato.vue'))
@@ -182,6 +185,7 @@ const instalacao = useInstalacaoStore()
   <template v-if="mostrarNavegacao">
     <TabBar :navegacao-oculta="navegacaoOculta" :barra-baixo-oculta="barraBaixoOculta" />
     <BannerInstalar v-if="instalacao.modo && !noEnderecoAntigo" />
+    <PerguntaSatisfacao v-if="conta.acesso && conta.verificada && !conta.usuario?.admin && !noEnderecoAntigo" />
   </template>
   <ModalLoginObrigatorio v-if="comConta" />
   <!-- em qualquer tela do endereço antigo, inclusive no /entrar -->

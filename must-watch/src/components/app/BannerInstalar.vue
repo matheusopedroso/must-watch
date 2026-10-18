@@ -34,6 +34,10 @@ onBeforeUnmount(() => clearTimeout(relogio))
 const visivel = computed(() => Boolean(instalacao.modo) && (instalacao.bannerPedido
   || (pronto.value && deveMostrarBanner({ modo: instalacao.modo, celular: celular.value, dispensadoEm: dispensadoEm.value }))))
 
+// os outros cartões flutuantes esperam a vez (PerguntaSatisfacao)
+watch(visivel, (v) => { instalacao.bannerVisivel = v }, { immediate: true })
+onBeforeUnmount(() => { instalacao.bannerVisivel = false })
+
 // pedido pelo rodapé: já abre com os passos (quem tocou ali quer saber como)
 watch(() => instalacao.bannerPedido, (pedido) => { if (pedido) vendoPassos.value = instalacao.modo !== 'prompt' })
 

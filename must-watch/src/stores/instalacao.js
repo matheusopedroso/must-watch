@@ -65,7 +65,9 @@ export const useInstalacaoStore = defineStore('instalacao', () => {
 
   /* "Instalar o app" do rodapé: reabre o banner mesmo depois do "Agora não" */
   const bannerPedido = ref(false)
+  // o banner está na tela agora (outros cartões flutuantes esperam a vez: PerguntaSatisfacao)
+  const bannerVisivel = ref(false)
   const pedirBanner = () => { bannerPedido.value = true }
 
-  return { modo, instalado, instalar, bannerPedido, pedirBanner }
+  return { modo, instalado, instalar, bannerPedido, pedirBanner, bannerVisivel }
 })

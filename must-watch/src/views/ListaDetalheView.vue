@@ -2,11 +2,13 @@
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
-import { ref, computed, nextTick } from 'vue'
+import { ref, computed, nextTick, reactive } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import ItemMidia from '@/components/ItemMidia.vue'
 import ModalCapaLista from '@/components/ModalCapaLista.vue'
+import ChipDublagem from '@/components/ChipDublagem.vue'
+import { useFiltroDublagem } from '@/composables/useFiltroDublagem'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
 import { plural, tempoRelativo, resumoTipos } from '@/utils/midia'
@@ -23,9 +25,13 @@ const lista = computed(() => (ehQueroVer.value ? null : listas.listaPorId(props.
 const existe = computed(() => ehQueroVer.value || Boolean(lista.value))
 const nome = computed(() => (ehQueroVer.value ? 'Quero ver' : (lista.value?.nome ?? '')))
 const itens = computed(() => (ehQueroVer.value ? listas.queroVer : (lista.value?.itens ?? [])))
+// "Com dublagem" (?dublagem=1): só os títulos da lista com voz cadastrada no app
+const dublagem = reactive(useFiltroDublagem())
+const visiveis = computed(() => dublagem.filtrar(itens.value))
 
 const subtitulo = computed(() => {
   if (!itens.value.length) return 'lista vazia'
+  if (dublagem.ativo && !dublagem.esperando) return `${visiveis.value.length} de ${plural(itens.value.length, 'título', 'títulos')} com dublagem`
   const tipos = resumoTipos(itens.value)
   // só detalha "filmes · séries" quando a lista mistura os dois
   return tipos.includes('·') ? tipos : plural(itens.value.length, 'título', 'títulos')
@@ -165,8 +171,14 @@ async function excluir() {
     </form>
     <CabecalhoTela v-else :titulo="nome" :subtitulo="subtitulo" />
 
+    <div v-if="itens.length" class="filtro-lista d-flex gap-sx">
+      <ChipDublagem v-model="dublagem.ativo" />
+    </div>
+    <p v-if="itens.length && dublagem.ativo && !dublagem.esperando && !visiveis.length" class="sem-dublagem txt-color-muted txt-align-center">
+      Nenhum título desta lista tem dublagem cadastrada no app ainda.
+    </p>
     <TransitionGroup v-if="itens.length" name="lista-item" tag="div" class="lista-itens">
-      <ItemMidia v-for="item in itens" :key="item.chave" :item="item" @remover="remover(item)">
+      <ItemMidia v-for="item in visiveis" :key="item.chave" :item="item" @remover="remover(item)">
         adicionado {{ tempoRelativo(item.adicionado) }}
       </ItemMidia>
     </TransitionGroup>
@@ -184,6 +196,9 @@ async function excluir() {
 </template>
 
 <style scoped>
+/* o chip na mesma largura da lista */
+.filtro-lista { max-width: 620px; margin: 0 auto; padding: 0 16px 16px; }
+.sem-dublagem { margin: 0 auto; padding: 16px; max-width: 620px; font-size: 13px; }
 .topo {
   display: flex;
   align-items: center;

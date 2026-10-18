@@ -4,12 +4,14 @@
  * (atraso ao digitar, cancelar a anterior, carregar mais) é useBusca; as regras, utils/busca.js;
  * os recentes e as listas de pessoas, components/busca/.
  */
-import { computed, onActivated, onMounted, ref } from 'vue'
+import { computed, onActivated, onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { emAlta } from '@/services/tmdb/descoberta'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useRecentesStore } from '@/stores/recentes'
 import { useBusca } from '@/composables/useBusca'
+import { useFiltroDublagem } from '@/composables/useFiltroDublagem'
+import ChipDublagem from '@/components/ChipDublagem.vue'
 import {
   FILTROS_BUSCA as FILTROS, cartaoAtor, cartaoDiretor, cartaoDublador, filtrarMidias, mesmoTermo,
   mostraGrupo, mostraMidias, nadaEncontrado as nadaNaBusca, subtituloDaBusca,
@@ -44,10 +46,14 @@ function refazer(termo) {
 
 /* ── o que aparece com o filtro escolhido ───────────────────────────────────── */
 
+// "Com dublagem" (?dublagem=1): filtra na tela os títulos que já vieram (pessoas e termos não mudam)
+const dublagem = reactive(useFiltroDublagem())
+const visiveis = (lista) => dublagem.filtrar(filtrarMidias(lista, filtro.value))
+
 const mostrar = (grupo) => mostraGrupo(filtro.value, grupo)
-const filmesVisiveis = computed(() => filtrarMidias(filmes.value, filtro.value))
-const seriesVisiveis = computed(() => filtrarMidias(series.value, filtro.value))
-const obrasTermoVisiveis = computed(() => filtrarMidias(obrasTermo.value, filtro.value))
+const filmesVisiveis = computed(() => visiveis(filmes.value))
+const seriesVisiveis = computed(() => visiveis(series.value))
+const obrasTermoVisiveis = computed(() => visiveis(obrasTermo.value))
 const contagens = computed(() => ({
   filme: filmesVisiveis.value.length,
   serie: seriesVisiveis.value.length,
@@ -68,7 +74,7 @@ const cartoesDiretores = computed(() => diretores.value.map(cartaoDiretor))
 
 const emAltaLista = ref([])
 const carregandoEmAlta = ref(false)
-const emAltaVisiveis = computed(() => filtrarMidias(emAltaLista.value, filtro.value).slice(0, 12))
+const emAltaVisiveis = computed(() => visiveis(emAltaLista.value).slice(0, 12))
 async function carregarEmAlta() {
   if (emAltaLista.value.length || carregandoEmAlta.value) return
   carregandoEmAlta.value = true
@@ -131,6 +137,8 @@ onActivated(focarSeVazio)
       >
         {{ f.rotulo }}
       </button>
+      <!-- só faz sentido onde há títulos (Tudo, Filmes, Séries e Termos) -->
+      <ChipDublagem v-if="mostraMidias(filtro) || filtro === 'termo'" v-model="dublagem.ativo" />
     </div>
   </div>
 
@@ -153,6 +161,16 @@ onActivated(focarSeVazio)
       <span class="atalho-texto">
         <strong>Dubladores</strong>
         <small>As vozes e os títulos que dublaram</small>
+      </span>
+      <IconeApp nome="seta-direita" class="atalho-seta" />
+    </RouterLink>
+    <RouterLink class="atalho" :to="{ name: 'jogo-voz' }">
+      <span class="atalho-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="4" /><path d="M8 11v3M6.5 12.5h3" /><path d="M15 12h.01M17.5 13.5h.01" /></svg>
+      </span>
+      <span class="atalho-texto">
+        <strong>Jogo da voz</strong>
+        <small>Adivinhe quem dubla cada personagem</small>
       </span>
       <IconeApp nome="seta-direita" class="atalho-seta" />
     </RouterLink>
@@ -222,10 +240,10 @@ onActivated(focarSeVazio)
     </section>
 
     <section
-      v-if="mostraMidias(filtro) && !filmesVisiveis.length && !seriesVisiveis.length"
+      v-if="mostraMidias(filtro) && !dublagem.esperando && !filmesVisiveis.length && !seriesVisiveis.length"
       class="aviso-filtro"
     >
-      <p>Não há filmes ou séries para o filtro selecionado.</p>
+      <p>{{ dublagem.ativo ? 'Nenhum título desta busca tem dublagem cadastrada no app.' : 'Não há filmes ou séries para o filtro selecionado.' }}</p>
     </section>
 
     <div v-if="mostraMidias(filtro) && pagina < totalPaginas" class="mais">
