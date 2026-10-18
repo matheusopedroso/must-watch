@@ -418,6 +418,17 @@ export async function desenharEmPng(desenhar, tamanho = TAMANHOS.cartao) {
   return { blob, url: URL.createObjectURL(blob) }
 }
 
+/* um desenho de tamanho fixo (story, feed, quadrado), numa passada só → { blob, url } */
+export async function desenharEmPngNoTamanho(desenhar, tamanho) {
+  const canvas = document.createElement('canvas')
+  canvas.width = tamanho.largura
+  canvas.height = tamanho.altura
+  desenhar(canvas.getContext('2d'), tamanho)
+  const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/png'))
+  if (!blob) throw new Error('não foi possível gerar a imagem')
+  return { blob, url: URL.createObjectURL(blob) }
+}
+
 /*
  * Monta o cartão e devolve { blob, url }. As fontes são esperadas antes de desenhar: sem
  * isso o canvas desenha com a fonte do sistema e o cartão sai com outra cara.

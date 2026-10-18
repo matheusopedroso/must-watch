@@ -12,7 +12,7 @@ import { computed, ref, watch } from 'vue'
 import ModalBase from './ModalBase.vue'
 import { gerarCartao } from '@/services/cartaoImagem'
 import { temCartao } from '@/utils/cartaoCompartilhar'
-import { useUiStore } from '@/stores/ui'
+import { useArquivoImagem } from '@/composables/useArquivoImagem'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -30,7 +30,6 @@ const props = defineProps({
 })
 const emit = defineEmits(['fechar'])
 
-const ui = useUiStore()
 const imagem = ref(null)   // { blob, url, semCena }
 const gerando = ref(false)
 const erro = ref('')
@@ -77,33 +76,11 @@ watch(() => props.aberto, (aberto) => {
   else soltar()
 }, { immediate: true })
 
-const arquivo = computed(() => (imagem.value
-  ? new File([imagem.value.blob], `${props.nomeDoArquivo}.png`, { type: 'image/png' })
-  : null))
-
-/* o aparelho sabe compartilhar arquivo? (o celular sabe; o computador quase nunca) */
-const podeCompartilharArquivo = computed(() => Boolean(
-  arquivo.value && navigator.canShare?.({ files: [arquivo.value] }),
-))
-
-async function compartilhar() {
-  if (!arquivo.value) return
-  try {
-    await navigator.share({ files: [arquivo.value], title: props.dados?.titulo || 'Must Watch' })
-  } catch (e) {
-    if (e?.name === 'AbortError') return
-    ui.avisar('Não foi possível compartilhar — tente baixar a imagem')
-  }
-}
-
-function baixar() {
-  if (!imagem.value) return
-  const a = document.createElement('a')
-  a.href = imagem.value.url
-  a.download = `${props.nomeDoArquivo}.png`
-  a.click()
-  ui.avisar('Imagem baixada ✓')
-}
+// baixar e compartilhar (o compartilhar só aparece onde o aparelho sabe mandar arquivo)
+const arquivo = useArquivoImagem(imagem, () => props.nomeDoArquivo)
+const podeCompartilharArquivo = arquivo.podeCompartilhar
+const compartilhar = () => arquivo.compartilhar(props.dados?.titulo || 'Must Watch')
+const baixar = arquivo.baixar
 </script>
 
 <template>

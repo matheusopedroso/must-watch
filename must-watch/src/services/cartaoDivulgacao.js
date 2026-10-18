@@ -1,0 +1,282 @@
+/*
+ * Desenha os cartões de divulgação do Must Watch (Admin → Divulgação) num canvas de tamanho
+ * fixo (feed 4:5, story 9:16, quadrado 1:1) e devolve o PNG. Mesmas peças e fontes dos outros
+ * cartões (services/cartaoImagem.js); o que entra vem de utils/cartaoDivulgacao.js.
+ *
+ * Composição: um mosaico de pôsteres inclinado no topo (o mesmo da tela de entrar), que se
+ * desfaz no fundo; embaixo, ancorado no rodapé, o conteúdo — marca, título, texto e o bloco do
+ * modelo (recursos, números ou os personagens da voz) — e a chamada com o endereço. O mosaico
+ * fica com o espaço que sobrar: o conteúdo nunca é cortado, em nenhum formato.
+ */
+import {
+  FONTE_TITULO, FONTE_UI, carregarImagem, cartaoInterno, desenharCobrindo, desenharEmPngNoTamanho, esperarFontes,
+  etiqueta, misturar, proximoQuadro, retanguloArredondado,
+} from '@/services/cartaoImagem'
+import { quebrarEmLinhas } from '@/utils/cartaoCompartilhar'
+
+const CREME = '#f4ede0'
+const TINTA = '#14100b'
+const MARGEM = 72
+const LOGO = '/must-watch-logo-600.png' // 600×261, na própria origem
+
+/* tamanhos de letra por formato: o story tem espaço para mais, o quadrado para menos */
+const ESCALA = {
+  feed: { titulo: 84, texto: 34, item: 32 },
+  story: { titulo: 96, texto: 38, item: 36 },
+  quadrado: { titulo: 72, texto: 30, item: 30 },
+}
+
+const linhasDe = (ctx, texto, fonte, largura, max) => {
+  ctx.font = fonte
+  return quebrarEmLinhas(texto, largura, (t) => ctx.measureText(t).width, max)
+}
+
+/* ─── o mosaico do topo ─── */
+function mosaico(ctx, imagens, largura, altura, cor) {
+  if (altura <= 0) return
+  const tela = document.createElement('canvas')
+  tela.width = largura
+  tela.height = altura
+  const c = tela.getContext('2d')
+  const posteres = imagens.filter(Boolean)
+  if (posteres.length) {
+    const l = 200
+    const a = 300
+    const espaco = 18
+    c.save()
+    c.translate(largura / 2, altura / 2)
+    c.rotate((-8 * Math.PI) / 180)
+    const colunas = Math.ceil((largura * 1.5) / (l + espaco)) + 1
+    const linhas = Math.ceil((altura * 1.5 + 300) / (a + espaco)) + 1
+    let i = 0
+    for (let lin = 0; lin < linhas; lin++) {
+      for (let col = 0; col < colunas; col++) {
+        // linhas alternadas deslocadas: parece parede de cartazes, não planilha
+        const x = -((colunas * (l + espaco)) / 2) + col * (l + espaco) + (lin % 2 ? (l + espaco) / 2 : 0)
+        const y = -((linhas * (a + espaco)) / 2) + lin * (a + espaco)
+        const img = posteres[i++ % posteres.length]
+        c.save()
+        retanguloArredondado(c, x, y, l, a, 16)
+        c.clip()
+        desenharCobrindo(c, img, x, y, l, a)
+        c.restore()
+      }
+    }
+    c.restore()
+    // um véu na cor, para o mosaico conversar com o resto do cartão
+    c.fillStyle = misturar(cor, TINTA, 0.55)
+    c.globalAlpha = 0.28
+    c.fillRect(0, 0, largura, altura)
+    c.globalAlpha = 1
+  }
+  // some aos poucos no fundo (sem linha de corte)
+  const veu = c.createLinearGradient(0, 0, 0, altura)
+  veu.addColorStop(0, 'rgba(0, 0, 0, 0.75)')
+  veu.addColorStop(0.55, 'rgba(0, 0, 0, 0.55)')
+  veu.addColorStop(1, 'rgba(0, 0, 0, 0)')
+  c.globalCompositeOperation = 'destination-in'
+  c.fillStyle = veu
+  c.fillRect(0, 0, largura, altura)
+  ctx.drawImage(tela, 0, 0)
+}
+
+/* foto redonda com aro (a voz da semana) */
+function fotoRedonda(ctx, img, cx, cy, raio, cor) {
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(cx, cy, raio, 0, Math.PI * 2)
+  ctx.clip()
+  if (img) desenharCobrindo(ctx, img, cx - raio, cy - raio, raio * 2, raio * 2)
+  else { ctx.fillStyle = 'rgba(244, 237, 224, 0.12)'; ctx.fillRect(cx - raio, cy - raio, raio * 2, raio * 2) }
+  ctx.restore()
+  ctx.strokeStyle = cor
+  ctx.lineWidth = 5
+  ctx.beginPath()
+  ctx.arc(cx, cy, raio, 0, Math.PI * 2)
+  ctx.stroke()
+}
+
+/* o "✓" redondo dos recursos */
+function marca(ctx, cx, cy, r, cor) {
+  ctx.fillStyle = cor
+  ctx.beginPath()
+  ctx.arc(cx, cy, r, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.strokeStyle = TINTA
+  ctx.lineWidth = 5
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.beginPath()
+  ctx.moveTo(cx - r * 0.42, cy + r * 0.02)
+  ctx.lineTo(cx - r * 0.1, cy + r * 0.34)
+  ctx.lineTo(cx + r * 0.45, cy - r * 0.3)
+  ctx.stroke()
+}
+
+/*
+ * Planeja (mede) cada bloco antes de desenhar: o conteúdo é ancorado no rodapé e o mosaico
+ * fica com a sobra. → { blocos: [{ altura, desenhar(y) }], total }
+ */
+function planejar(ctx, d, im, L) {
+  const e = ESCALA[d.formato] || ESCALA.feed
+  const interno = L - MARGEM * 2
+  const blocos = []
+  const bloco = (altura, desenhar) => blocos.push({ altura, desenhar })
+
+  // a marca (e, na voz, a foto do outro lado)
+  const logoA = 104
+  bloco(logoA + 40, (y) => {
+    if (im.logo) ctx.drawImage(im.logo, MARGEM, y, Math.round((logoA * 600) / 261), logoA)
+    else { ctx.font = `800 56px ${FONTE_TITULO}`; ctx.fillStyle = d.cor; ctx.fillText('Must Watch', MARGEM, y + 72) }
+    if (d.voz) fotoRedonda(ctx, im.foto, L - MARGEM - 60, y + logoA / 2, 60, d.cor)
+  })
+
+  // o título (até 3 linhas)
+  const fonteTitulo = `800 ${e.titulo}px ${FONTE_TITULO}`
+  const linhasTitulo = linhasDe(ctx, d.titulo, fonteTitulo, interno, 3)
+  const lhTitulo = Math.round(e.titulo * 1.08)
+  bloco(linhasTitulo.length * lhTitulo + 8, (y) => {
+    ctx.font = fonteTitulo
+    ctx.fillStyle = CREME
+    linhasTitulo.forEach((l, i) => ctx.fillText(l, MARGEM, y + e.titulo + i * lhTitulo))
+  })
+
+  // o texto (até 3 linhas)
+  if (d.texto) {
+    const fonteTexto = `600 ${e.texto}px ${FONTE_UI}`
+    const linhas = linhasDe(ctx, d.texto, fonteTexto, interno, 3)
+    const lh = Math.round(e.texto * 1.38)
+    bloco(linhas.length * lh + 40, (y) => {
+      ctx.font = fonteTexto
+      ctx.fillStyle = 'rgba(244, 237, 224, 0.72)'
+      linhas.forEach((l, i) => ctx.fillText(l, MARGEM, y + 24 + e.texto + i * lh))
+    })
+  }
+
+  // o bloco do modelo
+  if (d.recursos.length) {
+    const fonte = `700 ${e.item}px ${FONTE_UI}`
+    const r = Math.round(e.item * 0.68)
+    const lh = Math.round(e.item * 1.3)
+    const itens = d.recursos.map((t) => linhasDe(ctx, t, fonte, interno - r * 2 - 28, 2))
+    const altura = itens.reduce((s, ls) => s + Math.max(r * 2, ls.length * lh) + 24, 8)
+    bloco(altura, (y) => {
+      let yy = y + 8
+      for (const ls of itens) {
+        const h = Math.max(r * 2, ls.length * lh)
+        marca(ctx, MARGEM + r, yy + h / 2, r, d.cor)
+        ctx.font = fonte
+        ctx.fillStyle = CREME
+        const topo = yy + (h - ls.length * lh) / 2
+        ls.forEach((l, i) => ctx.fillText(l, MARGEM + r * 2 + 28, topo + e.item + i * lh - 4))
+        yy += h + 24
+      }
+    })
+  }
+
+  if (d.numeros.length) {
+    const empilhado = d.formato === 'story'
+    const n = d.numeros.length
+    const espaco = 24
+    const alturaCartao = empilhado ? 176 : 196
+    const altura = empilhado ? n * alturaCartao + (n - 1) * espaco + 16 : alturaCartao + 16
+    bloco(altura, (y) => {
+      d.numeros.forEach((num, i) => {
+        const l = empilhado ? interno : (interno - espaco * (n - 1)) / n
+        const x = empilhado ? MARGEM : MARGEM + i * (l + espaco)
+        const yy = y + 16 + (empilhado ? i * (alturaCartao + espaco) : 0)
+        cartaoInterno(ctx, x, yy, l, alturaCartao)
+        ctx.font = `800 ${empilhado ? 84 : 60}px ${FONTE_TITULO}`
+        ctx.fillStyle = d.cor
+        ctx.fillText(num.valor, x + 36, yy + (empilhado ? 104 : 88))
+        const fonteRotulo = `700 ${empilhado ? 26 : 21}px ${FONTE_UI}`
+        const ls = linhasDe(ctx, num.rotulo, fonteRotulo, l - 72, 2)
+        ctx.fillStyle = 'rgba(244, 237, 224, 0.6)'
+        ls.forEach((t, j) => ctx.fillText(t, x + 36, yy + (empilhado ? 144 : 128) + j * 26))
+      })
+    })
+  }
+
+  if (d.voz) {
+    const colunas = d.formato === 'story' ? 3 : d.formato === 'quadrado' ? 5 : 4
+    const obras = d.voz.obras.slice(0, d.formato === 'story' ? 6 : colunas)
+    const linhas = Math.ceil(obras.length / colunas)
+    const espaco = 16
+    const l = (interno - espaco * (colunas - 1)) / colunas
+    const a = Math.round(l * 1.5)
+    const legenda = d.formato === 'quadrado' ? 56 : 68
+    const altura = linhas * (a + legenda) + (linhas - 1) * 16 + 16
+    bloco(altura, (y) => {
+      obras.forEach((o, i) => {
+        const x = MARGEM + (i % colunas) * (l + espaco)
+        const yy = y + 16 + Math.floor(i / colunas) * (a + legenda + 16)
+        ctx.save()
+        retanguloArredondado(ctx, x, yy, l, a, 18)
+        ctx.clip()
+        if (im.obras[i]) desenharCobrindo(ctx, im.obras[i], x, yy, l, a)
+        else { ctx.fillStyle = 'rgba(244, 237, 224, 0.08)'; ctx.fillRect(x, yy, l, a) }
+        ctx.restore()
+        const fonte = `700 ${d.formato === 'quadrado' ? 20 : 24}px ${FONTE_UI}`
+        const ls = linhasDe(ctx, o.personagem, fonte, l, 2)
+        ctx.fillStyle = 'rgba(244, 237, 224, 0.8)'
+        ls.forEach((t, j) => ctx.fillText(t, x, yy + a + 30 + j * 26))
+      })
+    })
+  }
+
+  return { blocos, total: blocos.reduce((s, b) => s + b.altura, 0) }
+}
+
+export function desenharDivulgacao(ctx, d, im, tamanho = d.tamanho) {
+  const { largura: L, altura: A } = tamanho
+  ctx.textBaseline = 'alphabetic'
+  ctx.textAlign = 'left'
+
+  const fundo = ctx.createLinearGradient(0, 0, L * 0.4, A)
+  fundo.addColorStop(0, TINTA)
+  fundo.addColorStop(1, misturar(d.cor, TINTA, 0.78))
+  ctx.fillStyle = fundo
+  ctx.fillRect(0, 0, L, A)
+
+  const rodape = 72
+  // no story, o Instagram cobre o fim da tela (responder, curtir): o rodapé sobe para fora dela
+  const respiroBaixo = d.formato === 'story' ? 240 : MARGEM
+  const topoRodape = A - respiroBaixo - rodape
+  const { blocos, total } = planejar(ctx, d, im, L)
+  const inicio = Math.max(MARGEM, topoRodape - 48 - total)
+  // o mosaico entra por baixo do começo do conteúdo (e some nele)
+  mosaico(ctx, im.posteres, L, Math.min(A, inicio + 160), d.cor)
+
+  let y = inicio
+  for (const b of blocos) { b.desenhar(y); y += b.altura }
+
+  // rodapé: a chamada na cor e o endereço do outro lado
+  ctx.font = `600 30px ${FONTE_UI}`
+  const larguraDominio = ctx.measureText(d.dominio).width
+  const fonteChamada = `800 30px ${FONTE_UI}`
+  const chamada = d.chamada ? linhasDe(ctx, d.chamada, fonteChamada, L - MARGEM * 2 - larguraDominio - 48 - 64, 1)[0] : ''
+  if (chamada) etiqueta(ctx, chamada, MARGEM, topoRodape, { fundo: d.cor, cor: TINTA, fonte: fonteChamada, altura: rodape, raio: rodape / 2, respiro: 32 })
+  ctx.font = `600 30px ${FONTE_UI}`
+  ctx.fillStyle = 'rgba(244, 237, 224, 0.6)'
+  ctx.textAlign = 'right'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(d.dominio, L - MARGEM, topoRodape + rodape / 2 + 1)
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'alphabetic'
+}
+
+/*
+ * dados (utils/cartaoDivulgacao.js) + endereços das imagens → { blob, url }
+ *   urls: { posteres: [], foto, obras: [] }
+ */
+export async function gerarCartaoDivulgacao(dados, { posteres = [], foto = null, obras = [], aoAndar = null } = {}) {
+  const andar = (etapa) => { try { aoAndar?.(etapa) } catch { /* só um aviso */ } }
+  andar('imagens')
+  const [logo, fotoImg, ...resto] = await Promise.all([LOGO, foto, ...posteres, ...obras].map(carregarImagem))
+  const im = { logo, foto: fotoImg, posteres: resto.slice(0, posteres.length), obras: resto.slice(posteres.length) }
+  andar('fontes')
+  await esperarFontes()
+  andar('desenho')
+  await proximoQuadro()
+  return desenharEmPngNoTamanho((ctx, t) => desenharDivulgacao(ctx, dados, im, t), dados.tamanho)
+}
