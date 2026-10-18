@@ -59,6 +59,23 @@ const GRUPOS = [
     ],
   },
   {
+    titulo: 'Divulgação e uso',
+    itens: [
+      {
+        rota: 'divulgacao', titulo: 'Divulgação',
+        descricao: 'Imagens para divulgar o app: o app, os números da base e a voz da semana, em feed, story e quadrado.',
+        status: null,
+        icone: 'M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01',
+      },
+      {
+        rota: 'desempenho', titulo: 'Desempenho real',
+        descricao: 'Quanto o app demora para abrir e responder no aparelho de cada testador.',
+        status: null,
+        icone: 'M3 3v18h18M7 15l4-4 3 3 5-6',
+      },
+    ],
+  },
+  {
     titulo: 'Acesso',
     itens: [
       {
