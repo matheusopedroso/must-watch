@@ -2,12 +2,14 @@
 import { computed, ref } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
 import BotaoQueroVer from './BotaoQueroVer.vue'
+import IconeApp from './IconeApp.vue'
 import BotaoLista from './BotaoLista.vue'
 import BotaoVisto from './BotaoVisto.vue'
 import { imagem, imagemFundo, srcsetCena, srcsetPoster } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
 import { mostraNoCartao } from '@/utils/aparencia'
+import { useSeloDublado } from '@/composables/useObrasDubladas'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -66,7 +68,9 @@ const mostra = (campo) => mostraNoCartao(config.aparencia, campo)
 const nota = computed(() => (mostra('nota') && props.midia.nota && props.midia.votos >= 20
   ? props.midia.nota.toFixed(1)
   : null))
-const temSelo = computed(() => Boolean(nota.value) || (mostra('tipo') && props.midia.tipo === 'serie'))
+// foco na dublagem: "Dublado" nos títulos com voz cadastrada no app (composables/useObrasDubladas.js)
+const dublado = useSeloDublado(() => props.midia)
+const temSelo = computed(() => Boolean(nota.value) || dublado.value || (mostra('tipo') && props.midia.tipo === 'serie'))
 
 /* o nome embaixo: sempre, menos quando o pôster já o mostra (ver `soPoster`) */
 const mostraNome = computed(() => !props.soPoster || emCena.value)
@@ -95,6 +99,8 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
       <div v-if="temSelo" class="selos">
         <span v-if="mostra('tipo') && midia.tipo === 'serie'" class="selo serie">Série</span>
         <span v-if="nota" class="selo nota">★ {{ nota }}</span>
+        <!-- ícone (cabe ao lado da nota e de "Série" no cartão do celular); o nome vai na dica e no leitor -->
+        <span v-if="dublado" class="selo dublado d-flex align-center" title="Dublado no app" role="img" aria-label="Dublado"><IconeApp nome="microfone" /></span>
       </div>
     </div>
     <template v-if="mostraNome">
@@ -180,6 +186,14 @@ border-radius: 8px;
 }
 .selo.nota {
   color: var(--gold);
+}
+.selo.dublado {
+  color: var(--gold);
+  border: 1px solid rgba(var(--gold-rgb), 0.45);
+}
+.selo.dublado svg {
+  width: 16px; height: 16px;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
 .selo.serie {
   color: var(--teal);

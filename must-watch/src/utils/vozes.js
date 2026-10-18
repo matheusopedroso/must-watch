@@ -55,9 +55,12 @@ export function montarVozesDasObras(docs = [], agora = Date.now(), alvo = ALVO_B
   const total = Math.max(1, Math.ceil(bytes / alvo))
   const partes = Array.from({ length: total }, () => ({}))
   for (const [curta, lista] of Object.entries(obras)) partes[parteDaObra(curta, total)][curta] = lista
+  // indices/obrasDubladas: só as chaves curtas, para o selo "Dublado" e o filtro do Descobrir
+  const chaves = Object.keys(obras).sort()
   return {
     principal: { versao: 1, atualizadoEm: agora, partes: total, ids: textoIds, obras: JSON.stringify(partes[0]) },
     extras: partes.slice(1).map((p) => ({ versao: 1, atualizadoEm: agora, obras: JSON.stringify(p) })),
+    dubladas: { versao: 1, atualizadoEm: agora, total: chaves.length, obras: chaves.join(' ') },
     dubladores: ids.length,
     obras: Object.keys(obras).length,
     bytes,
@@ -69,6 +72,16 @@ const lerJson = (texto, padrao) => {
 }
 
 /* documentos lidos (principal + partes) → { ids, obras } (estragado vira vazio) */
+/* indices/obrasDubladas → Set das chaves curtas ("f603"); vazio se não existe ou é de outra versão */
+export function lerObrasDubladas(doc) {
+  if (!doc || doc.versao !== 1 || typeof doc.obras !== 'string') return new Set()
+  return new Set(doc.obras.split(' ').filter(Boolean))
+}
+/* a chave da mídia ("filme:603"), mesmo quando ela só traz tipo e id */
+export const chaveDaMidia = (m) => m?.chave || (m?.tipo && m?.id ? `${m.tipo}:${m.id}` : '')
+/* o título tem voz cadastrada no app? */
+export const temDublagem = (dubladas, midia) => Boolean(dubladas?.has(chaveCurta(chaveDaMidia(midia))))
+
 export function lerVozes(principal, extras = []) {
   if (!principal || principal.versao !== 1) return { ids: [], obras: {} }
   const ids = lerJson(principal.ids, [])

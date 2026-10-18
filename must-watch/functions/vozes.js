@@ -9,6 +9,10 @@
  *     ids   = ["7339", "mw-fulano", …]             (cada dublador uma vez)
  *     obras = { "f603": [0, 12], "s1399": [4], … }  (chave curta → posições em `ids`)
  *
+ *   indices/obrasDubladas     → { versao: 1, atualizadoEm, total, obras: "f603 s1399 …" }
+ *     só as obras com voz cadastrada: o selo "Dublado" dos pôsteres e o filtro "Com dublagem" do
+ *     Descobrir (o app lê 1 vez por dia, src/utils/vozes.js → lerObrasDubladas)
+ *
  * Chave curta: "filme:603" → "f603", "serie:1399" → "s1399". A obra fica na parte
  * hash(chave curta) % N, igual a src/utils/vozes.js (o app só lê as partes de que precisa).
  * Dublador desativado não entra.
@@ -50,9 +54,12 @@ function montarVozesDasObras(docs = [], agora = Date.now(), alvo = ALVO_BYTES) {
   const total = Math.max(1, Math.ceil(bytes / alvo))
   const partes = Array.from({ length: total }, () => ({}))
   for (const [curta, lista] of Object.entries(obras)) partes[parteDaObra(curta, total)][curta] = lista
+  // indices/obrasDubladas: só as chaves curtas, para o selo "Dublado" e o filtro do Descobrir
+  const chaves = Object.keys(obras).sort()
   return {
     principal: { versao: 1, atualizadoEm: agora, partes: total, ids: textoIds, obras: JSON.stringify(partes[0]) },
     extras: partes.slice(1).map((p) => ({ versao: 1, atualizadoEm: agora, obras: JSON.stringify(p) })),
+    dubladas: { versao: 1, atualizadoEm: agora, total: chaves.length, obras: chaves.join(' ') },
     dubladores: ids.length,
     obras: Object.keys(obras).length,
     bytes,
@@ -68,6 +75,7 @@ async function gravarVozesDasObras(db, docsDubladores, agora = Date.now()) {
   await Promise.all([
     indices.doc('vozesDasObras').set(r.principal),
     ...r.extras.map((p, i) => indices.doc(`vozesDasObras-${i + 1}`).set(p)),
+    indices.doc('obrasDubladas').set(r.dubladas),
   ])
   return resumoDasVozes(r)
 }

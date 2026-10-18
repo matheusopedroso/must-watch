@@ -72,3 +72,23 @@ test('cruzar com o histórico e escolher as vozes do período', () => {
   assert.deepEqual(topVozes(minhas, ['filme:2']), [])
   assert.deepEqual(topVozes(minhas, ['filme:2'], { minimo: 1 }).map((v) => v.id), ['mw-ana'])
 })
+
+test('obrasDubladas: as chaves curtas das obras com voz, iguais no servidor e no app; selo e filtro', async () => {
+  const { lerObrasDubladas, temDublagem, chaveDaMidia } = await import('@/utils/vozes')
+  const docs = [
+    { id: '1', dados: { nome: 'A', obras: { x: { chave: 'serie:9' }, y: { chave: 'filme:2' } } } },
+    { id: '2', dados: { nome: 'B', obras: { x: { chave: 'filme:2' }, y: { chave: 'pessoa:3' } } } },
+    { id: '3', dados: { nome: 'C', desativado: true, obras: { x: { chave: 'filme:77' } } } },
+  ]
+  const r = montarVozesDasObras(docs, 5)
+  assert.deepEqual(r.dubladas, { versao: 1, atualizadoEm: 5, total: 2, obras: 'f2 s9' })
+  const conjunto = lerObrasDubladas(r.dubladas)
+  assert.ok(temDublagem(conjunto, { chave: 'filme:2' }))
+  assert.ok(temDublagem(conjunto, { tipo: 'serie', id: 9 }))
+  assert.equal(temDublagem(conjunto, { chave: 'filme:77' }), false)
+  assert.equal(temDublagem(null, { chave: 'filme:2' }), false)
+  assert.equal(lerObrasDubladas(null).size, 0)
+  assert.equal(lerObrasDubladas({ versao: 2, obras: 'f1' }).size, 0)
+  assert.equal(chaveDaMidia({ tipo: 'filme', id: 3 }), 'filme:3')
+  assert.equal(chaveDaMidia({}), '')
+})

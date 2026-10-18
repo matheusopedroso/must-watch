@@ -1,6 +1,6 @@
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { apagarCopia, modoTesteAtivo } from '@/services/modoTeste'
-import { chaveCurta, lerVozes, montarVozesDasObras, partesNecessarias } from '@/utils/vozes'
+import { chaveCurta, lerObrasDubladas, lerVozes, montarVozesDasObras, partesNecessarias } from '@/utils/vozes'
 import { cacheDiario } from '@/utils/cacheDiario'
 import { chaveDeNome, creditosDoNome, parteDoNome } from '@/utils/creditosFicha'
 
@@ -41,7 +41,10 @@ async function gravarVozesDasObras(contexto, docsDubladores) {
   await Promise.all([
     setDoc(doc(contexto.db, 'indices', 'vozesDasObras'), r.principal),
     ...r.extras.map((p, i) => setDoc(doc(contexto.db, 'indices', `vozesDasObras-${i + 1}`), p)),
+    setDoc(doc(contexto.db, 'indices', 'obrasDubladas'), r.dubladas),
   ])
+  // o selo "Dublado" deste aparelho já usa o índice novo (sem esperar o dia virar)
+  cacheObrasDubladas.guardar(r.dubladas)
   return { obras: r.obras, dubladores: r.dubladores, bytes: r.bytes, partes: r.principal.partes }
 }
 
@@ -70,6 +73,21 @@ export async function carregarVozesDasObrasFirebase(chaves = []) {
   const partes = partesNecessarias(curtas, Number(principal.partes) || 1).filter((n) => n > 0)
   const extras = await Promise.all(partes.map((n) => lerIndice(`vozesDasObras-${n}`)))
   return lerVozes(principal, extras.filter(Boolean))
+}
+
+/*
+ * Selo "Dublado" e filtro "Com dublagem" do Descobrir: indices/obrasDubladas (rotina de domingo e
+ * "Atualizar índices", utils/vozes.js). 1 leitura por aparelho por dia (guardado no aparelho até
+ * virar o dia). → Set das chaves curtas; vazio se ainda não existe.
+ */
+const cacheObrasDubladas = cacheDiario('mustwatch:obras-dubladas', { maxBytes: 600_000 })
+export async function carregarObrasDubladasFirebase() {
+  let doc = cacheObrasDubladas.ler()
+  if (!doc) {
+    doc = await lerIndice('obrasDubladas')
+    if (doc) cacheObrasDubladas.guardar(doc)
+  }
+  return lerObrasDubladas(doc)
 }
 
 /*

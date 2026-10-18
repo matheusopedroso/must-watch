@@ -17,14 +17,18 @@
  * está em dois serviços aparece nas duas linhas. Sem streaming, mas para alugar
  * ou comprar, vai para a linha "Alugar ou comprar".
  * "Só um streaming" (?servico=Netflix) filtra na tela as linhas já carregadas: nenhuma consulta a mais.
- * Só usa o TMDB (nenhuma leitura no Firestore). As regras ficam em utils/descobrir.js.
+ * Só usa o TMDB; a exceção é o "Com dublagem" (?dublagem=1), que filtra na tela pelo índice das
+ * obras com voz cadastrada (1 leitura por aparelho por dia, composables/useObrasDubladas.js).
+ * As regras ficam em utils/descobrir.js.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import IconeApp from '@/components/IconeApp.vue'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import CartaoNovidade from '@/components/CartaoNovidade.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
+import { useObrasDubladas } from '@/composables/useObrasDubladas'
 import { useConfigStore } from '@/stores/config'
 import { imagem } from '@/services/tmdb/imagens'
 import { lojasDoFilme, novidadeDaSerie, novidadesDoDia, ondeAssistir } from '@/services/tmdb/descoberta'
@@ -133,11 +137,20 @@ watch(() => `${ehVod.value}|${provedores.value.join()}`, () => {
   carregarMais()
 })
 
+// "Com dublagem" (?dublagem=1): só os títulos com voz cadastrada no app; filtra na tela, sem consultar de novo
+const dublagem = useAbaNaUrl({ validas: ['1'], padrao: '', parametro: 'dublagem' })
+const soDublados = computed(() => dublagem.value === '1')
+const obrasDubladas = useObrasDubladas()
+watch(soDublados, (sim) => { if (sim) obrasDubladas.carregar() }, { immediate: true })
+// o índice ainda está chegando: não diz "nenhuma novidade" antes da hora
+const esperandoDublagem = computed(() => soDublados.value && !obrasDubladas.dubladas.value)
+
 // dias prontos viram linhas; os que ainda carregam aparecem como esqueleto (no lugar certo da ordem)
 const diasComLinhas = computed(() => dias.value.map((dia) => {
   if (dia.estado !== 'pronto') return { chave: dia.chave, rotulo: rotuloDia(dia.data), estado: dia.estado, linhas: [] }
   const itens = dia.itens
     .filter((m) => ehVod.value || filtro.value === 'todos' || m.tipo === filtro.value)
+    .filter((m) => !soDublados.value || obrasDubladas.tem(m))
     .sort((a, b) => b.popularidade - a.popularidade)
   return { chave: dia.chave, rotulo: rotuloDia(dia.data), estado: 'pronto', linhas: linhasDoDia(itens, { vod: ehVod.value, meus: provedores.value }) }
 }))
@@ -182,6 +195,13 @@ function tentarDeNovo(chave) {
           :aria-selected="filtro === f.id"
           @click="filtro = f.id"
         >{{ f.rotulo }}</button>
+        <button
+          class="chip d-flex align-center gap-sx"
+          :class="{ ativo: soDublados }"
+          type="button"
+          :aria-pressed="soDublados"
+          @click="dublagem = soDublados ? '' : '1'"
+        ><IconeApp nome="microfone" class="chip-icone" />Com dublagem</button>
       </div>
 
       <!-- só um streaming: filtra na tela o que já carregou (sem consultar de novo) -->
@@ -251,10 +271,10 @@ function tentarDeNovo(chave) {
       </section>
     </template>
 
-    <p v-if="!carregando && dias.length && !temConteudo" class="vazio">
-      <template v-if="ehVod">Nenhum filme chegou para alugar ou comprar nestes dias.</template>
+    <p v-if="!carregando && !esperandoDublagem && dias.length && !temConteudo" class="vazio">
+      <template v-if="ehVod">Nenhum filme{{ soDublados ? ' com dublagem no app' : '' }} chegou para alugar ou comprar nestes dias.</template>
       <template v-else>
-        Nenhuma novidade {{ filtro === 'filme' ? 'de filme' : filtro === 'serie' ? 'de série' : '' }}
+        Nenhuma novidade {{ filtro === 'filme' ? 'de filme' : filtro === 'serie' ? 'de série' : '' }}{{ soDublados ? ' com dublagem no app' : '' }}
         {{ servico ? `em ${servico}` : provedores.length ? 'nos seus streamings' : '' }} nestes dias.
       </template>
     </p>
@@ -277,6 +297,7 @@ function tentarDeNovo(chave) {
 /* streamings: no computador quebram em linhas (todos à vista, mesmo com muitos escolhidos) */
 .servicos { flex-basis: 100%; flex-wrap: wrap; justify-content: center; }
 .servicos .chip { flex: 0 0 auto; }
+.chip-icone { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .chip-logo { width: 18px; height: 18px; object-fit: cover; }
 .chip-servico small { color: var(--muted); font-size: 10px; font-weight: 700; }
 .chip-servico.ativo small { color: inherit; opacity: 0.75; }

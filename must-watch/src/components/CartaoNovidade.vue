@@ -14,6 +14,7 @@ import { analisarProvedor, resumoOndeAssistir } from '@/utils/provedores'
 import { useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
+import { useSeloDublado } from '@/composables/useObrasDubladas'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -35,6 +36,8 @@ function abrir() {
     query: { episodio: String(alvo.episodio) },
   })
 }
+// foco na dublagem: "Dublado" nos títulos com voz cadastrada no app
+const dublado = useSeloDublado(() => props.midia)
 const meus = computed(() => new Set(config.filtros.streamingAtivo ? config.filtros.streamingSelecionados || [] : []))
 
 const cartao = ref(null)
@@ -67,6 +70,7 @@ const selo = computed(() => {
   <button ref="cartao" v-pre-carregar="midia" class="cartao pressionavel" type="button" @click="abrir">
     <span class="poster">
       <img loading="lazy" v-surgir v-if="visivel && midia.poster" :src="imagem(midia.poster, 'c')" :alt="`Pôster de ${midia.titulo}`" />
+      <span v-if="dublado" class="selo selo-dublado">Dublado</span>
       <span class="selo" :class="{ estreia: midia.novidade === 'Estreia', vod: midia.novidade === 'VOD' }">{{ selo }}</span>
     </span>
     <span class="titulo" :title="midia.titulo">{{ midia.titulo }}</span>
@@ -107,6 +111,7 @@ const selo = computed(() => {
   font-family: var(--ui); font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
 }
 .selo.estreia { background: var(--gold); color: var(--sobre-destaque); }
+.selo.selo-dublado { top: 8px; bottom: auto; border: 1px solid rgba(var(--gold-rgb), 0.45); }
 .selo.vod { background: var(--teal); color: #08201d; letter-spacing: 0.12em; }
 /* uma linha só: o pôster é o destaque, o título confirma (pôster costuma vir em inglês) */
 .titulo {
