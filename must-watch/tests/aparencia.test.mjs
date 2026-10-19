@@ -188,3 +188,13 @@ test('sizes: nunca declara MENOS do que o cartão mede (imagem borrada)', () => 
     assert.equal(Number(pc.replace('px', '')), Math.round((1072 - 16 * (d.colunas + 1)) / d.colunas), `${d.id} PC`)
   }
 })
+
+test('nome do título: logo por padrão; "texto" desliga a logo', async () => {
+  const { APARENCIA_PADRAO, NOMES_DO_TITULO, usaLogoNoTitulo } = await import('@/utils/aparencia')
+  assert.equal(APARENCIA_PADRAO.nomeTitulo, 'logo')
+  assert.deepEqual(NOMES_DO_TITULO.map((n) => n.id), ['logo', 'texto'])
+  assert.equal(usaLogoNoTitulo(APARENCIA_PADRAO), true)
+  assert.equal(usaLogoNoTitulo({}), true)                 // quem tinha a aparência de antes do campo
+  assert.equal(usaLogoNoTitulo(null), true)
+  assert.equal(usaLogoNoTitulo({ nomeTitulo: 'texto' }), false)
+})

@@ -6,6 +6,7 @@
  *   densidade     quantos cartões por linha nas grades
  *   sugestoes 'cards' (o carrossel de pôsteres) ou 'banner' (uma cena larga por vez)
  *   passarSozinho  as Sugestões trocam de título sozinhas (ligado por padrão)
+ *   nomeTitulo 'logo' (a logo oficial no topo da página do título, quando há uma legível) ou 'texto'
  *   destaque a cor do app (--gold e tudo que deriva dela)
  *   abertura a tela que o app abre
  *   abas     quais abas aparecem na barra, e em que ordem
@@ -39,6 +40,13 @@ export const FORMATOS_SUGESTOES = [
   { id: 'cards', nome: 'Cartões', descricao: 'Pôsteres lado a lado, o do meio em destaque.' },
   { id: 'banner', nome: 'Banner', descricao: 'Um título por vez, numa cena na largura da tela.' },
 ]
+
+/* o nome no topo da página do título: a logo oficial (utils/logoTitulo.js) ou sempre em texto */
+export const NOMES_DO_TITULO = [
+  { id: 'logo', nome: 'Logo oficial', descricao: 'A logo do filme ou da série, quando há uma em português que aparece bem.' },
+  { id: 'texto', nome: 'Texto', descricao: 'Sempre o nome escrito, na fonte do app.' },
+]
+export const usaLogoNoTitulo = (aparencia) => aparencia?.nomeTitulo !== 'texto'
 
 /*
  * O que aparece em cima e embaixo do cartão. Tudo ligado por padrão — isto existe para quem
@@ -162,6 +170,7 @@ export const APARENCIA_PADRAO = {
   densidade: 'padrao',
   sugestoes: 'cards',
   passarSozinho: true,
+  nomeTitulo: 'logo',
   destaque: 'dourado',
   abertura: 'inicio',
   abas: ABAS_BARRA.map((a) => a.id),

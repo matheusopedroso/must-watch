@@ -38,6 +38,7 @@ import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
 import { useApagarDublagem } from '@/composables/useApagarDublagem'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import { useLogoTitulo } from '@/composables/useLogoTitulo'
+import { usaLogoNoTitulo } from '@/utils/aparencia'
 
 /* modais que a maioria nunca abre: baixam no primeiro uso (useJaAbriu), não com a página */
 const ModalCanalPluto = defineAsyncComponent(() => import('@/components/titulo/ModalCanalPluto.vue'))
@@ -55,13 +56,14 @@ const { chave, midia, erro, carregando, carregandoNotas } = useTitulo()
 const { temporadas, progressoPorTemporada, progressoSerie, vistosAnimado, pctAnimado } = useProgressoDaSerie(midia, chave)
 const meta = computed(() => metaDoTitulo(midia.value))
 // a logo oficial no lugar do nome, quando há uma com o nome do Brasil que aparece no fundo escuro
-const { logo, logoFalhou } = useLogoTitulo(midia)
+// (quem escolheu "Texto" em Perfil → Aparência fica sempre com o nome escrito)
+const config = useConfigStore() // foco (aba inicial) e aparência (nome do título)
+const { logo, logoFalhou } = useLogoTitulo(midia, () => usaLogoNoTitulo(config.aparencia))
 // aba na URL (?aba=elenco): voltar para a página reabre a mesma aba
 // Guia de pais saiu (o TMDB quase nunca detalha): a classificação fica no topo e o guia do IMDb em "⋮ Mais"
 // avaliações viraram seção no fim da aba Detalhes (não são mais aba)
 // quem escolheu o foco na dublagem abre direto no Elenco, com as vozes (utils/foco.js)
-const configFoco = useConfigStore()
-const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco', 'novidades'], padrao: () => abaInicialDoTitulo(configFoco.foco) })
+const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco', 'novidades'], padrao: () => abaInicialDoTitulo(config.foco) })
 // Novidades (trailers, temporadas, estreias, dublagem): só com o que a página já carregou (utils/novidadesTitulo.js)
 const novidades = computed(() => novidadesDoTitulo({ midia: midia.value, atores: dublagens.dados?.[midia.value?.chave] }))
 // a aba só aparece quando há o que contar

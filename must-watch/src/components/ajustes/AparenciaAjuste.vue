@@ -1,7 +1,7 @@
 <script setup>
 /*
- * Perfil → Aparência. Quatro cartões: cor de destaque, formato do cartão, tela de abertura
- * e abas da barra.
+ * Perfil → Aparência: cor de destaque, formato e conteúdo do cartão, densidade, sugestões,
+ * nome do título (logo ou texto), tela de abertura e abas da barra.
  *
  * Tudo grava em config.aparencia, que já vai junto no documento de configurações — nenhuma
  * leitura ou gravação a mais no Firestore. A cor é aplicada na hora (o watch do store
@@ -22,6 +22,7 @@ import {
   FORMATOS_SUGESTOES,
   INTERVALO_SUGESTOES,
   MINIMO_DE_ABAS,
+  NOMES_DO_TITULO,
   abasEscolhidas,
   aberturaAplicada,
   alternarAbaBarra,
@@ -32,6 +33,7 @@ import {
   moverAbaBarra,
   passaSozinho,
   sugestoesAplicadas,
+  usaLogoNoTitulo,
 } from '@/utils/aparencia'
 import { useMenosMovimento } from '@/composables/usePassarSozinho'
 
@@ -53,6 +55,9 @@ const nomeDoDestaque = computed(() => DESTAQUES.find((d) => d.id === destaque.va
 const nomeDoCartao = computed(() => FORMATOS_CARTAO.find((f) => f.id === cartao.value)?.nome || '')
 const sugestoes = computed(() => sugestoesAplicadas(config.aparencia, plano.plano.value))
 const nomeDasSugestoes = computed(() => FORMATOS_SUGESTOES.find((f) => f.id === sugestoes.value)?.nome || '')
+/* o nome no topo da página do título: logo oficial ou texto */
+const nomeTitulo = computed(() => (usaLogoNoTitulo(config.aparencia) ? 'logo' : 'texto'))
+const rotuloNomeTitulo = computed(() => NOMES_DO_TITULO.find((n) => n.id === nomeTitulo.value)?.nome || '')
 
 /* o que aparece no cartão */
 const mostra = (campo) => mostraNoCartao(config.aparencia, campo)
@@ -260,6 +265,35 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
   </CartaoAjuste>
 
   <CartaoAjuste
+    titulo="Nome do título"
+    :selo="rotuloNomeTitulo"
+    ligado
+    descricao="Como o nome aparece no topo da página de um filme ou série."
+  >
+    <template #icone>
+      <svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14" /></svg>
+    </template>
+    <div class="formatos d-grid gap-sx" role="radiogroup" aria-label="Nome do título">
+      <button
+        v-for="n in NOMES_DO_TITULO"
+        :key="n.id"
+        type="button"
+        class="formato d-flex align-center gap-default p-sx radius-sx"
+        :class="{ ativa: nomeTitulo === n.id }"
+        role="radio"
+        :aria-checked="nomeTitulo === n.id"
+        @click="definir('nomeTitulo', n.id)"
+      >
+        <span class="amostra-nome flex-center radius-sx" :class="n.id" aria-hidden="true">{{ n.id === 'logo' ? 'FILME' : 'Filme' }}</span>
+        <span class="formato-textos">
+          <strong>{{ n.nome }}</strong>
+          <small>{{ n.descricao }}</small>
+        </span>
+      </button>
+    </div>
+  </CartaoAjuste>
+
+  <CartaoAjuste
     titulo="Tela de abertura"
     :selo="plano.pode('abertura') ? (abertura?.rotulo || '') : ''"
     :ligado="plano.pode('abertura')"
@@ -404,6 +438,18 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
 .amostra-sugestao.banner i { width: 100%; height: 34px; }
 .amostra-sugestao.banner i:nth-child(2),
 .amostra-sugestao.banner i:nth-child(3) { display: none; }
+
+/* miniatura do nome do título: uma "logo" (letras largas, com brilho) × o texto na fonte do app */
+.amostra-nome {
+  flex: 0 0 auto; width: 71px; height: 40px;
+  border: 1px solid rgba(244, 237, 224, 0.14); background: linear-gradient(135deg, var(--ink-3), var(--ink-2));
+  color: var(--cream); line-height: 1;
+}
+.amostra-nome.logo {
+  font-family: var(--display); font-size: 15px; font-weight: 900; letter-spacing: 0.06em;
+  background-clip: padding-box; text-shadow: 0 0 8px rgba(var(--gold-rgb), 0.55);
+}
+.amostra-nome.texto { font-family: var(--display); font-size: 14px; font-weight: 700; }
 
 .escolha {
   border: 1px solid rgba(244, 237, 224, 0.12);
