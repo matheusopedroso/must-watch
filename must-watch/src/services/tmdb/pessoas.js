@@ -1,6 +1,7 @@
 /*
  Pessoas: filmografia, detalhes do ator/diretor e origem (local de nascimento).
 */
+import { nomeLatino } from '@/utils/nomeLatino'
 import { personagemPtBr } from '@/utils/personagem'
 import { detalhesPessoaCache, tmdb } from './cliente.js'
 import { comPosterPrimeiro, normalizar } from './formato.js'
@@ -137,6 +138,8 @@ export async function detalhesAtor(pessoaId) {
   const perfil = {
     id,
     nome: d.name || `Pessoa ${id}`,
+    // 朝倉あき → "Aki Asakura" (os outros nomes do TMDB); null quando o nome já é latino
+    nomeLatino: nomeLatino(d.name, d.also_known_as),
     foto: d.profile_path || null,
     biografia,
     departamento: d.known_for_department || 'Acting',

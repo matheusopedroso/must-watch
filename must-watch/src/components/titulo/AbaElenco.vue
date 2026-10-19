@@ -14,6 +14,7 @@ import { useUiStore } from '@/stores/ui'
 import { normalizarBusca } from '@/composables/useListaPesquisavel'
 import Abas from '@/components/Abas.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
+import { buscarNomesLatinos, nomeLatinoDe } from '@/services/nomesLatinos'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 
 const props = defineProps({
@@ -48,10 +49,11 @@ async function marcarConferida() {
     marcando.value = false
   }
 }
-// quem vem sem foto do TMDB usa a do complemento local
+// quem vem sem foto do TMDB usa a do complemento local; nome em outro alfabeto ganha o latino
 const comFotoLocal = (p) => {
   const foto = pessoasStore.fotoFinal(p.id, p.foto)
-  return foto === p.foto ? p : { ...p, foto }
+  const nomeLatino = nomeLatinoDe(p)
+  return foto === p.foto && !nomeLatino ? p : { ...p, foto, nomeLatino }
 }
 
 /* principais × demais (os demais só são renderizados ao clicar) */
@@ -75,7 +77,7 @@ const buscaElenco = ref('')
 const termoElenco = computed(() => normalizarBusca(buscaElenco.value))
 const buscandoElenco = computed(() => termoElenco.value.length >= 2)
 const resultadosElenco = computed(() => (!buscandoElenco.value ? [] : [...(props.midia.elenco || []), ...elencoSecundario.value]
-  .filter((p) => [p.nome, p.personagem, ...dubladoresDe(p).map((d) => d.nome)].some((t) => normalizarBusca(t).includes(termoElenco.value)))))
+  .filter((p) => [p.nome, nomeLatinoDe(p), p.personagem, ...dubladoresDe(p).map((d) => d.nome)].some((t) => normalizarBusca(t).includes(termoElenco.value)))))
 
 const elencoAtual = computed(() => {
   if (buscandoElenco.value) return resultadosElenco.value
@@ -113,6 +115,7 @@ function escolherAcao(id) {
 watchDebounced(elencoAtual, (lista) => {
   const ids = (lista || []).map((p) => p.id).filter(Boolean)
   if (ids.length) pessoasStore.carregarVarios(ids)
+  buscarNomesLatinos(lista) // 朝倉あき → "Aki Asakura": só quem tem nome em outro alfabeto, 1×
 }, { immediate: true, debounce: 300, maxWait: 1200 })
 </script>
 

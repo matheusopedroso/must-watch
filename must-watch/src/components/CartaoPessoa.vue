@@ -11,7 +11,7 @@ import IconeApp from '@/components/IconeApp.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 
 const props = defineProps({
-  pessoa: { type: Object, required: true },       // { id, nome, personagem, foto }
+  pessoa: { type: Object, required: true },       // { id, nome, personagem, foto, nomeLatino? }
   dubladores: { type: Array, default: () => [] },
   podeEditar: { type: Boolean, default: false },
   podeSugerir: { type: Boolean, default: false },
@@ -29,7 +29,7 @@ const tituloVer = () => (props.dubladores.length === 1
 
     <div class="pessoa-info">
       <div class="pessoa-titulo">
-        <span class="nome">{{ pessoa.nome }}</span>
+        <span class="nome">{{ pessoa.nomeLatino || pessoa.nome }}<small v-if="pessoa.nomeLatino" class="nome-original txt-color-muted">{{ pessoa.nome }}</small></span>
         <slot name="extra" />
       </div>
       <span v-if="pessoa.personagem" class="personagem">{{ pessoa.personagem }}</span>
@@ -88,6 +88,7 @@ svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round
 .pessoa-info { min-width: 0; flex: 1; }
 .pessoa-titulo { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
 .nome { display: block; min-width: 0; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; }
+.nome-original { margin-left: 8px; font-size: 11px; font-weight: 600; }
 .personagem { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: 11px; line-height: 1.3; }
 .acao-dublagem {
   position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px;

@@ -1,6 +1,7 @@
 /* Importação da Dublagem Wiki: quem é qual ator do elenco e se a página é a da obra (utils/correspondenciaWiki.js) */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { nomeLatino } from '@/utils/nomeLatino'
 import { atorDaLinha, avaliarPagina, comoCasou, completarNomesDoElenco, mesmoNomeDeAtor, mesmoPersonagem, nomeForaDoLatim, nomesLatinos, ordenarCandidatas, tituloDaPagina } from '@/utils/correspondenciaWiki'
 
 test('mesmoNomeDeAtor: inicial do meio, sobrenome junto; só o primeiro nome não basta', () => {
@@ -134,4 +135,11 @@ test('completarNomesDoElenco: só busca quando falta casar, só quem tem nome em
   // de novo (outra página, a prévia): nada a consultar
   await completarNomesDoElenco([{ original: 'Ninguém' }], elenco, buscar)
   assert.deepEqual(pedidos, [11, 12])
+})
+
+test('nomeLatino: só para nome em outro alfabeto, o primeiro latino do TMDB', () => {
+  assert.equal(nomeLatino('朝倉あき', ['あさくら あき', 'Aki Asakura', 'Asakura Aki']), 'Aki Asakura')
+  assert.equal(nomeLatino('朝倉あき', ['朝倉亜紀']), null)
+  assert.equal(nomeLatino('Takaya Kamikawa', ['上川隆也']), null)
+  assert.equal(nomeLatino('김태리', null), null)
 })

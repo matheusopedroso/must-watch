@@ -2,6 +2,7 @@
  Dublagem de uma obra (dublagens/{obra}): ler, gravar (um ator ou em lote),
  ficha da dublagem, fonte da wiki e situação da importação automática.
 */
+import { nomeParaExibir } from '@/services/nomesLatinos'
 import { idLocalDe } from '@/utils/pessoaLocal'
 import { origemValida } from '@/utils/origemDublagem'
 import { limparEstudiosPorTemporada, nomesDosEstudios } from '@/utils/estudiosDublagem'
@@ -220,7 +221,7 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
       alvo.obras[chaveIndice] = {
         ...dadosObra,
         atorId,
-        atorNome: String(ator.nome || '').slice(0, 120),
+        atorNome: String(nomeParaExibir(ator)).slice(0, 120), // 朝倉あき → "Aki Asakura" quando o TMDB tem
         atorFoto: textoDublagem(ator.foto, 300),
         personagem: textoDublagem(ator.personagem, 200),
         dubladorFoto: d.foto || null, // foto do dublador (TMDB) para telas que só leem o índice

@@ -9,6 +9,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import ModalBase from '@/components/ModalBase.vue'
 import { idDaPessoa } from '@/utils/pessoaLocal'
+import { nomeParaExibir } from '@/services/nomesLatinos'
 import { resumoDaComparacao, tabelaDeComparacao } from '@/utils/compararDublagens'
 
 const props = defineProps({
@@ -51,8 +52,8 @@ function abrir(d) {
       </div>
       <div v-for="l in linhas" :key="l.ator.id" class="linha" :class="{ mudou: l.mudou }" role="row">
         <span class="personagem d-grid" role="rowheader">
-          <strong>{{ l.ator.personagem || l.ator.nome }}</strong>
-          <small v-if="l.ator.personagem" class="txt-color-muted">{{ l.ator.nome }}</small>
+          <strong>{{ l.ator.personagem || nomeParaExibir(l.ator) }}</strong>
+          <small v-if="l.ator.personagem" class="txt-color-muted">{{ nomeParaExibir(l.ator) }}</small>
         </span>
         <span v-for="(cel, i) in l.celulas" :key="tabela.colunas[i].id" class="celula" role="cell" :data-versao="tabela.colunas[i].rotulo">
           <template v-if="cel.length">

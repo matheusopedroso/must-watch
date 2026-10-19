@@ -11,15 +11,12 @@ const palavras = (t) => String(t || '')
 const normal = (t) => palavras(t).join(' ')
 
 /*
- * Nome fora do alfabeto latino (朝倉あき, 김태리, 周星驰): o TMDB guarda assim e a wiki escreve
- * "Aki Asakura". Para esses, a importação busca os outros nomes da pessoa no TMDB (also_known_as)
- * e eles entram como p.outrosNomes (services/importarDublagem.js).
+ * Nome fora do alfabeto latino (朝倉あき): o TMDB guarda assim e a wiki escreve "Aki Asakura".
+ * Para esses, a importação busca os outros nomes da pessoa no TMDB (also_known_as) e os latinos
+ * entram como p.outrosNomes (completarNomesDoElenco, abaixo). Regras em utils/nomeLatino.js.
  */
-export const nomeForaDoLatim = (nome) => Boolean(String(nome || '').trim()) && !/\p{Script=Latin}/u.test(nome)
-/* dos outros nomes do TMDB, os escritos em letras latinas ("Aki Asakura", "Asakura Aki") */
-export const nomesLatinos = (nomes = []) => [...new Set((Array.isArray(nomes) ? nomes : [])
-  .map((n) => String(n || '').trim())
-  .filter((n) => /\p{Script=Latin}/u.test(n) && /^[\p{Script=Latin}\s.'’-]+$/u.test(n)))].slice(0, 8)
+import { nomeForaDoLatim, nomesLatinos } from '@/utils/nomeLatino'
+export { nomeForaDoLatim, nomesLatinos }
 
 /* romanização japonesa com e sem vogal longa: "Kôra" = "Koura" = "Kora", "Ohno" = "Ono" */
 const semVogalLonga = (p) => p.replace(/ou|oo|oh(?![aeiou])/g, 'o').replace(/uu/g, 'u').replace(/ii/g, 'i').replace(/aa/g, 'a').replace(/ee/g, 'e')

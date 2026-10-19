@@ -12,6 +12,8 @@ import { interpretarTextoSimples, pareceWikitexto } from '@/services/dublagemWik
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
 import { normalizarNome } from '@/services/dublagemWiki/marcacao'
+import { lembrarNomeLatino } from '@/services/nomesLatinos'
+import { nomeLatino } from '@/utils/nomeLatino'
 import { avaliarPagina, comoCasou, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
 
 export const mesmoDublador = (a, b) =>
@@ -76,6 +78,8 @@ const elencoDe = (midia) => [...(midia?.elenco || []), ...(midia?.elencoSecundar
  */
 export const completarNomesDoElenco = (linhas, elenco) =>
   completarNomes(linhas, elenco, async (id) => (await origemDaPessoa(id))?.outrosNomes)
+    // os cartões do elenco passam a mostrar o nome latino sem consultar de novo
+    .finally(() => elenco.forEach((p) => { if (p.outrosNomes) lembrarNomeLatino(p.id, nomeLatino(p.nome, p.outrosNomes)) }))
 
 /*
  * Prova barata de que a página é da obra: quantos atores da tabela estão no elenco dela, sem

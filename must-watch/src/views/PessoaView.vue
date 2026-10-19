@@ -8,12 +8,14 @@
  * e destaques — components/pessoa/AbaDetalhesPessoa.vue) e Trabalhos (as categorias em pílulas:
  * Atuação, Atores dublados…).
  */
-import { computed, defineAsyncComponent, ref } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { imagem } from '@/services/tmdb/imagens'
 import { resumoSerie } from '@/services/tmdb/series'
 import { usePessoa } from '@/composables/usePessoa'
+import { lembrarNomeLatino } from '@/services/nomesLatinos'
+import { nomeForaDoLatim } from '@/utils/nomeLatino'
 import { useAdminPessoa } from '@/composables/useAdminPessoa'
 import { useDublagemDaPessoa } from '@/composables/useDublagemDaPessoa'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
@@ -95,6 +97,16 @@ const creditoFoto = computed(() => origemFoto(pessoa.value?.foto))
 const biografiaGerada = computed(() => descricaoDublador(pessoa.value?.nome, dublagens.value))
 // "Nasceu em 10 de dez. de 1986 · 39 anos", "Rio de Janeiro, RJ"
 const linhaPessoa = computed(() => linhaDaPessoa(pessoa.value))
+/*
+ * Nome em outro alfabeto (朝倉あき): o título mostra o latino do TMDB ("Aki Asakura") e o original
+ * logo abaixo; o elenco dos títulos passa a usar o mesmo nome sem consultar de novo.
+ */
+const nomeExibido = computed(() => {
+  const p = pessoa.value
+  return p?.nomeLatino && nomeForaDoLatim(p.nome) ? p.nomeLatino : p?.nome || ''
+})
+const nomeOriginal = computed(() => (pessoa.value && nomeExibido.value !== pessoa.value.nome ? pessoa.value.nome : ''))
+watch(() => pessoa.value?.nomeLatino, (nome) => { if (nome && pessoa.value?.id) lembrarNomeLatino(pessoa.value.id, nome) })
 
 /* "Mais": o que não precisa ficar à vista (hoje, o IMDb) */
 const vendoMais = ref(false)
@@ -208,7 +220,7 @@ async function abrirEpisodios(obra) {
 <template>
   <div class="detalhes-page ator-page">
     <BarraFlutuante
-      :titulo="pessoa?.nome"
+      :titulo="nomeExibido"
       :titulo-fallback="ROTULO_PAPEL"
       :compartilhar-desabilitado="!pessoa"
       @voltar="voltar"
@@ -255,7 +267,8 @@ async function abrirEpisodios(obra) {
                 {{ semTmdb ? 'sem TMDB' : `#${pessoa.id}` }}
               </small>
             </div>
-            <h1 class="titulo-pagina" :class="{ 'titulo-longo': (pessoa.nome || '').length > 40 }">{{ pessoa.nome }}</h1>
+            <h1 class="titulo-pagina" :class="{ 'titulo-longo': nomeExibido.length > 40 }">{{ nomeExibido }}</h1>
+            <p v-if="nomeOriginal" class="nome-original txt-color-muted">{{ nomeOriginal }}</p>
 
             <!-- nascimento (com a idade) e local numa linha discreta, logo abaixo do nome -->
             <p v-if="linhaPessoa.length" class="linha-pessoa">
