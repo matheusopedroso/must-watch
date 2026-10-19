@@ -24,6 +24,8 @@ function posterDoTmdb(tipo, id) {
 import { computed, ref } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
 import BotaoVisto from './BotaoVisto.vue'
+import MarcaDublagem from './MarcaDublagem.vue'
+import { useMarcaDublagemAdmin } from '@/composables/useObrasDubladas'
 import { imagem } from '@/services/tmdb/imagens'
 import { midiaDeEntrada } from '@/utils/midia'
 import { useUiStore } from '@/stores/ui'
@@ -65,6 +67,7 @@ async function buscarPoster() {
 }
 
 const midia = computed(() => ({ ...midiaDeEntrada(props.item), poster: poster.value }))
+const marcaAdmin = useMarcaDublagemAdmin(midia) // admin: "D" quando o título tem dublagem cadastrada
 const detalhes = computed(() =>
   [props.item.ano, props.item.tipo === 'serie' ? 'Série' : 'Filme', props.item.genero].filter(
     Boolean,
@@ -87,7 +90,8 @@ const detalhes = computed(() =>
       <div class="extra"><slot /></div>
     </div>
 
-    <div v-if="mostrarVisto || removivel" class="lado">
+    <div v-if="mostrarVisto || removivel || marcaAdmin" class="lado">
+      <MarcaDublagem v-if="marcaAdmin" />
       <BotaoVisto v-if="mostrarVisto" :midia="midia" />
       <button
         v-if="removivel"

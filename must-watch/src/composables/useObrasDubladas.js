@@ -3,12 +3,17 @@
  * sessão e no máximo 1 leitura por aparelho por dia (o resto vem da cópia do dia).
  *   useObrasDubladas()   → { dubladas (Set | null), carregar(), tem(midia) }   (filtro do Descobrir)
  *   useSeloDublado(midia) → computed: mostra o selo "Dublado" no pôster?
- * O selo só aparece (e o índice só é baixado) para quem escolheu o foco na dublagem (utils/foco.js).
+ *   useMarcaDublagemAdmin(midia) → computed: mostra o "D" do admin no cartão?
+ *   useDublagemParaAdmin() → (midia) => boolean, para faixas com vários itens
+ *   anotarDublagens([[chave, temVoz]]) → a store de dublagens avisa o que leu/gravou/apagou na sessão
+ * O selo só aparece (e o índice só é baixado) para quem escolheu o foco na dublagem (utils/foco.js);
+ * a marca "D", só para o admin, que vê também o que entrou depois da rotina (temDublagemAgora).
  */
 import { computed, shallowRef, toValue, watch } from 'vue'
 import { useConfigStore } from '@/stores/config'
+import { useContaStore } from '@/stores/conta'
 import { focoValido } from '@/utils/foco'
-import { temDublagem } from '@/utils/vozes'
+import { chaveCurta, temDublagem, temDublagemAgora } from '@/utils/vozes'
 
 const dubladas = shallowRef(null)
 let pedido = null
@@ -33,4 +38,32 @@ export function useSeloDublado(midia) {
   // a primeira vez que um cartão aparece com o foco na dublagem, baixa o índice (os outros esperam o mesmo pedido)
   watch(ativo, (sim) => { if (sim) carregar() }, { immediate: true })
   return computed(() => ativo.value && temDublagem(dubladas.value, toValue(midia)))
+}
+
+/* o que a sessão sabe a mais que o índice (só leitura/gravação/remoção da própria store, sem consulta) */
+const daSessao = shallowRef({ comVoz: new Set(), semVoz: new Set() })
+export function anotarDublagens(entradas = []) {
+  const comVoz = new Set(daSessao.value.comVoz)
+  const semVoz = new Set(daSessao.value.semVoz)
+  let mudou = false
+  for (const [chave, temVoz, apagada = false] of entradas) {
+    const curta = chaveCurta(chave)
+    if (!curta) continue
+    if (temVoz && (!comVoz.has(curta) || semVoz.has(curta))) { comVoz.add(curta); semVoz.delete(curta); mudou = true }
+    // só a remoção explícita esconde o que o índice diz (cache vazio pode ser só antigo)
+    if (!temVoz && apagada && !semVoz.has(curta)) { semVoz.add(curta); comVoz.delete(curta); mudou = true }
+  }
+  if (mudou) daSessao.value = { comVoz, semVoz }
+}
+
+/* admin: (midia) → tem dublagem cadastrada? Para listas (uma chamada por item no template) */
+export function useDublagemParaAdmin() {
+  const conta = useContaStore()
+  const ativo = computed(() => Boolean(conta.usuario?.admin))
+  watch(ativo, (sim) => { if (sim) carregar() }, { immediate: true })
+  return (midia) => ativo.value && temDublagemAgora(dubladas.value, midia, daSessao.value)
+}
+export function useMarcaDublagemAdmin(midia) {
+  const tem = useDublagemParaAdmin()
+  return computed(() => tem(toValue(midia)))
 }

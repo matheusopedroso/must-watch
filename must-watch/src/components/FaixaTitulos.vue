@@ -16,6 +16,8 @@ import { nextTick, ref, watch } from 'vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { useTrilho } from '@/composables/useTrilho'
 import CabecalhoSecao from './CabecalhoSecao.vue'
+import MarcaDublagem from './MarcaDublagem.vue'
+import { useDublagemParaAdmin } from '@/composables/useObrasDubladas'
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -32,6 +34,7 @@ const props = defineProps({
 const emit = defineEmits(['abrir', 'menu'])
 
 const trilhoRef = ref(null)
+const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com dublagem cadastrada
 const trilho = useTrilho(trilhoRef)
 watch(() => props.itens.length, () => nextTick(trilho.atualizar))
 </script>
@@ -76,6 +79,7 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
           <img v-if="item.imagem" :src="imagem(item.imagem, formato === 'cena' ? 'g' : 'c')" :alt="`Imagem de ${item.titulo}`" loading="lazy" />
           <span v-else class="faixa-sem-capa p-sx">{{ item.titulo }}</span>
           <span v-if="item.selo" class="faixa-selo" :class="item.seloClasse">{{ item.selo }}</span>
+          <MarcaDublagem v-if="temDublagemAdmin(item)" class="faixa-marca" />
         </button>
         <!-- fora do botão da capa, senão clicar no "⋮" abriria o título junto -->
         <button
@@ -153,6 +157,7 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
 }
 /* no pôster, o selo fica em cima: embaixo ele tapava o nome que vem na arte (ex.: "SILO") */
 .faixa-poster .faixa-selo { top: 8px; bottom: auto; }
+.faixa-marca { position: absolute; right: 8px; bottom: 8px; z-index: 1; }
 .faixa-selo.novo { background: var(--gold); color: var(--sobre-destaque); }
 .faixa-selo.gratis { background: var(--teal); color: #08201d; }
 .faixa-titulo { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }

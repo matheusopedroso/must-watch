@@ -6,6 +6,7 @@ import { normalizarFicha } from '@/utils/fichaDublagem'
 import { limparVersoesDoDublador } from '@/utils/versoesDublagem'
 import { origemValida } from '@/utils/origemDublagem'
 import { idDaPessoa, idLocalDe } from '@/utils/pessoaLocal'
+import { anotarDublagens } from '@/composables/useObrasDubladas'
 import { carregarDublagensFirebase, marcarAutoImportFirebase, marcarRevisaoFirebase, salvarDublagensEmLoteFirebase, salvarFichaDublagemFirebase } from '@/services/firebase/dublagens/obra'
 import { carregarPerfilEDublagensDoDubladorFirebase, salvarPerfilDubladorFirebase, carregarDubladoresDoAtorFirebase, sincronizarPessoaFirebase, transferirDublagensFirebase } from '@/services/firebase/dublagens/dubladores'
 import { apagarDublagemObraFirebase, excluirDubladorFirebase, desligarDubladorDoTmdbFirebase } from '@/services/firebase/dublagens/exclusoes'
@@ -90,6 +91,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   async function apagarObra(chave) {
     const resultado = await apagarDublagemObraFirebase(chave)
     if (!resultado) return null
+    anotarDublagens([[chave, false, true]])
     dados.value = { ...dados.value, [chave]: {} }
     fontes.value = { ...fontes.value, [chave]: null }
     fichas.value = { ...fichas.value, [chave]: null }
@@ -141,6 +143,8 @@ export const useDublagensStore = defineStore('dublagens', () => {
 
   const temDublagem = (chave) =>
     Object.values(dados.value?.[chave] || {}).some((v) => listaDe(v).length)
+  // a marca "D" do admin nos cartões vê na hora o que esta sessão leu ou gravou (o índice é semanal)
+  watch(dados, (d) => anotarDublagens(Object.keys(d || {}).filter(temDublagem).map((c) => [c, true])), { immediate: true })
 
   /*
    * Importação automática: só quando a obra não tem nenhum dublador e

@@ -81,6 +81,15 @@ export function lerObrasDubladas(doc) {
 export const chaveDaMidia = (m) => m?.chave || (m?.tipo && m?.id ? `${m.tipo}:${m.id}` : '')
 /* o título tem voz cadastrada no app? */
 export const temDublagem = (dubladas, midia) => Boolean(dubladas?.has(chaveCurta(chaveDaMidia(midia))))
+/*
+ * Para a marca do admin: o índice da rotina (semanal) mais o que este aparelho viu depois dele —
+ * comVoz: obras com voz lidas/gravadas na sessão; semVoz: dublagem apagada na sessão (prevalece).
+ */
+export function temDublagemAgora(dubladas, midia, { comVoz, semVoz } = {}) {
+  const curta = chaveCurta(chaveDaMidia(midia))
+  if (!curta || semVoz?.has(curta)) return false
+  return Boolean(comVoz?.has(curta) || dubladas?.has(curta))
+}
 
 export function lerVozes(principal, extras = []) {
   if (!principal || principal.versao !== 1) return { ids: [], obras: {} }

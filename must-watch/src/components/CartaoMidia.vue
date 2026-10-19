@@ -5,11 +5,12 @@ import BotaoQueroVer from './BotaoQueroVer.vue'
 import IconeApp from './IconeApp.vue'
 import BotaoLista from './BotaoLista.vue'
 import BotaoVisto from './BotaoVisto.vue'
+import MarcaDublagem from './MarcaDublagem.vue'
 import { imagem, imagemFundo, srcsetCena, srcsetPoster } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
 import { mostraNoCartao } from '@/utils/aparencia'
-import { useSeloDublado } from '@/composables/useObrasDubladas'
+import { useMarcaDublagemAdmin, useSeloDublado } from '@/composables/useObrasDubladas'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -69,7 +70,10 @@ const nota = computed(() => (mostra('nota') && props.midia.nota && props.midia.v
   ? props.midia.nota.toFixed(1)
   : null))
 // foco na dublagem: "Dublado" nos títulos com voz cadastrada no app (composables/useObrasDubladas.js)
-const dublado = useSeloDublado(() => props.midia)
+// admin: o "D" ao lado do Visto em todo título com dublagem cadastrada (no lugar do selo, se houver)
+const marcaAdmin = useMarcaDublagemAdmin(() => props.midia)
+const selo = useSeloDublado(() => props.midia)
+const dublado = computed(() => selo.value && !marcaAdmin.value)
 const temSelo = computed(() => Boolean(nota.value) || dublado.value || (mostra('tipo') && props.midia.tipo === 'serie'))
 
 /* o nome embaixo: sempre, menos quando o pôster já o mostra (ver `soPoster`) */
@@ -93,9 +97,12 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
 
       <template v-if="mostra('acoes')">
         <BotaoQueroVer :midia="midia" class="canto-sup" />
-        <BotaoVisto :midia="midia" class="canto-inf-esq" />
         <BotaoLista :midia="midia" class="canto-inf" />
       </template>
+      <div v-if="mostra('acoes') || marcaAdmin" class="canto-inf-esq d-flex gap-sx">
+        <BotaoVisto v-if="mostra('acoes')" :midia="midia" />
+        <MarcaDublagem v-if="marcaAdmin" />
+      </div>
       <div v-if="temSelo" class="selos">
         <span v-if="mostra('tipo') && midia.tipo === 'serie'" class="selo serie">Série</span>
         <span v-if="nota" class="selo nota">★ {{ nota }}</span>

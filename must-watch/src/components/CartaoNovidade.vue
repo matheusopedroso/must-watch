@@ -14,7 +14,8 @@ import { analisarProvedor, resumoOndeAssistir } from '@/utils/provedores'
 import { useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
-import { useSeloDublado } from '@/composables/useObrasDubladas'
+import { useMarcaDublagemAdmin, useSeloDublado } from '@/composables/useObrasDubladas'
+import MarcaDublagem from '@/components/MarcaDublagem.vue'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -36,8 +37,10 @@ function abrir() {
     query: { episodio: String(alvo.episodio) },
   })
 }
-// foco na dublagem: "Dublado" nos títulos com voz cadastrada no app
-const dublado = useSeloDublado(() => props.midia)
+// foco na dublagem: "Dublado" nos títulos com voz cadastrada no app; o admin vê o "D" no lugar
+const marcaAdmin = useMarcaDublagemAdmin(() => props.midia)
+const seloDublado = useSeloDublado(() => props.midia)
+const dublado = computed(() => seloDublado.value && !marcaAdmin.value)
 const meus = computed(() => new Set(config.filtros.streamingAtivo ? config.filtros.streamingSelecionados || [] : []))
 
 const cartao = ref(null)
@@ -71,6 +74,7 @@ const selo = computed(() => {
     <span class="poster">
       <img loading="lazy" v-surgir v-if="visivel && midia.poster" :src="imagem(midia.poster, 'c')" :alt="`Pôster de ${midia.titulo}`" />
       <span v-if="dublado" class="selo selo-dublado">Dublado</span>
+      <MarcaDublagem v-if="marcaAdmin" class="marca" />
       <span class="selo" :class="{ estreia: midia.novidade === 'Estreia', vod: midia.novidade === 'VOD' }">{{ selo }}</span>
     </span>
     <span class="titulo" :title="midia.titulo">{{ midia.titulo }}</span>
@@ -112,6 +116,7 @@ const selo = computed(() => {
 }
 .selo.estreia { background: var(--gold); color: var(--sobre-destaque); }
 .selo.selo-dublado { top: 8px; bottom: auto; border: 1px solid rgba(var(--gold-rgb), 0.45); }
+.marca { position: absolute; top: 8px; right: 8px; }
 .selo.vod { background: var(--teal); color: #08201d; letter-spacing: 0.12em; }
 /* uma linha só: o pôster é o destaque, o título confirma (pôster costuma vir em inglês) */
 .titulo {
