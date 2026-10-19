@@ -4,6 +4,8 @@
 import { tmdb } from './cliente.js'
 import { comPosterPrimeiro, normalizar } from './formato.js'
 import { escolherFilme } from '@/utils/letterboxd'
+import { alvoDoFind } from '@/utils/codigoExterno'
+import { TIPOS } from '@/utils/midia'
 
 /*
  * Um filme pelo título e ano de outro site (importar do Letterboxd). Primeiro a busca com o
@@ -16,6 +18,25 @@ export async function procurarFilme(nome, ano) {
   const comAno = ano ? await consulta({ primary_release_year: ano }) : []
   if (comAno.length) return escolherFilme(comAno, [], nome, ano)
   return escolherFilme([], await consulta({}), nome, ano)
+}
+
+/*
+ * Um título pelo código/link de outro site (utils/codigoExterno.js): IMDb pelo /find do TMDB,
+ * link do TMDB direto. Código de episódio do IMDb traz a série. → [mídia] (vazio se não achou)
+ */
+export async function acharPorCodigo(codigo) {
+  if (codigo?.fonte === 'tmdb') {
+    const d = await tmdb(`${TIPOS[codigo.tipo]}/${codigo.id}`).catch(() => null)
+    return d?.id ? [normalizar(d, codigo.tipo)] : []
+  }
+  if (codigo?.fonte !== 'imdb') return []
+  const alvo = alvoDoFind(await tmdb(`find/${codigo.codigo}`, { external_source: 'imdb_id' }))
+  if (!alvo) return []
+  if (alvo.tipo === 'episodio') {
+    const d = await tmdb(`tv/${alvo.serieId}`).catch(() => null)
+    return d?.id ? [normalizar(d, 'serie')] : []
+  }
+  return [normalizar(alvo.item, alvo.tipo)]
 }
 
 /* Busca por título — traz filmes e séries juntos */

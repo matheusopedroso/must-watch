@@ -13,6 +13,7 @@ const db = getFirestore()
 const TRAKT_CLIENT_ID = defineSecret('TRAKT_CLIENT_ID')
 const TRAKT_CLIENT_SECRET = defineSecret('TRAKT_CLIENT_SECRET')
 const OMDB_KEY = defineSecret('OMDB_KEY')
+const TMDB_KEY = defineSecret('TMDB_KEY') // a mesma do app: o /find dos itens do Trakt sem código do TMDB
 const TRAKT_SECRETS = [TRAKT_CLIENT_ID, TRAKT_CLIENT_SECRET]
 const TRAKT_REDIRECT_URI = defineString('TRAKT_REDIRECT_URI', {
   default: 'https://southamerica-east1-filmtoday-1276.cloudfunctions.net/traktOAuthCallback',
@@ -30,6 +31,7 @@ const {
   completarComWatched,
   inicioDaBusca,
 } = require('./traktHistorico')
+const { buscarFindNoTmdb, criarRecuperador } = require('./idsExternos')
 
 const REGION_OPTIONS = { region: 'southamerica-east1' }
 const STATE_TTL_MS = 10 * 60 * 1000
@@ -383,7 +385,7 @@ async function lerExistentes(colecao, ids, completo) {
  * É o que o site do Trakt mostra em History, e é a ordem que a pessoa reconhece como certa.
  * O porquê de não ser mais o /sync/watched está em functions/traktHistorico.js.
  */
-async function sincronizarHistorico(uid, { forcar = false } = {}) {
+async function sincronizarHistorico(uid, { forcar = false, chaveTmdb = '' } = {}) {
   const vazio = { filmesImportados: 0, seriesImportadas: 0, episodiosImportados: 0 }
   const atividade = await atividadeTrakt(uid)
   if (atividade === null) return { conectado: false, ...vazio }
@@ -404,6 +406,12 @@ async function sincronizarHistorico(uid, { forcar = false } = {}) {
   const historico = await listarPaginado(uid, caminho)
   if (!historico.conectado) return { conectado: false, ...vazio }
 
+  /*
+   * Item sem o código do TMDB (só com o do IMDb/TVDB) era descartado ao agrupar: o /find completa
+   * antes (functions/idsExternos.js). Sem a chave do TMDB, segue como antes.
+   */
+  const ids = chaveTmdb ? criarRecuperador(buscarFindNoTmdb(chaveTmdb)) : null
+  if (ids) await ids.recuperar(historico.resultados)
   const agrupado = agruparHistorico(historico.resultados)
 
   /*
@@ -417,6 +425,7 @@ async function sincronizarHistorico(uid, { forcar = false } = {}) {
     const filmesWatched = await listarPaginado(uid, '/sync/watched/movies')
     const seriesWatched = await listarPaginado(uid, '/sync/watched/shows')
     if (filmesWatched.conectado && seriesWatched.conectado) {
+      if (ids) { await ids.recuperar(filmesWatched.resultados); await ids.recuperar(seriesWatched.resultados) }
       semHistorico = completarComWatched(agrupado, {
         filmesWatched: filmesWatched.resultados,
         seriesWatched: seriesWatched.resultados,
@@ -430,6 +439,7 @@ async function sincronizarHistorico(uid, { forcar = false } = {}) {
    * deixaria lixo para sempre no documento.
    */
   const playback = await traktFetchAutenticado(uid, '/sync/playback')
+  if (ids && playback.conectado !== false) await ids.recuperar(playback.data)
   const doPlayback = playback.conectado === false ? null : agruparProgresso(playback.data)
   const progresso = doPlayback?.emProgresso || null
   // quem parou quase no fim entra no histórico como assistido, pelo mesmo caminho das reproduções
@@ -562,6 +572,8 @@ async function sincronizarHistorico(uid, { forcar = false } = {}) {
     alteracoes: escritas.length,
     reproducoes: historico.resultados.length,
     semHistorico,
+    // itens que vieram sem o código do TMDB: quantos o /find achou e quantos ficaram de fora
+    semCodigoTmdb: ids ? ids.resumo() : null,
     emProgresso: progresso ? Object.keys(progresso).length : 0,
     /*
      * A assinatura do que está pela metade. O app guarda a última que ele leu e só relê o
@@ -730,7 +742,7 @@ exports.traktStatus = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS }, asyn
   }
 })
 
-exports.traktSync = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS, timeoutSeconds: 300, memory: '512MiB' }, async (request) => {
+exports.traktSync = onCall({ ...REGION_OPTIONS, secrets: [...TRAKT_SECRETS, TMDB_KEY], timeoutSeconds: 300, memory: '512MiB' }, async (request) => {
   const uid = acessoRequired(request)
   /*
    * Frequência por plano (functions/planos.js). A verificação é AQUI, não no app: cada
@@ -748,7 +760,10 @@ exports.traktSync = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS, timeoutS
     )
   }
   try {
-    const resultado = await sincronizarHistorico(uid, { forcar: request.data?.forcar === true })
+    const resultado = await sincronizarHistorico(uid, { forcar: request.data?.forcar === true, chaveTmdb: TMDB_KEY.value() })
+    // quanto o /find está valendo (Cloud Logging): itens que antes eram descartados
+    const ids = resultado.semCodigoTmdb
+    if (ids?.recuperados || ids?.semCodigo) console.info(`[trakt] sem código do TMDB: ${ids.recuperados} achados pelo IMDb/TVDB, ${ids.semCodigo} de fora (${ids.consultas} consultas)`)
     /*
      * De quanto em quanto tempo ESTE plano pode sincronizar. Vai na resposta para o app não
      * precisar adivinhar: sem isso ele usava um mínimo fixo de 5 minutos e, em um plano de

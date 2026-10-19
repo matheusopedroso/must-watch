@@ -3,18 +3,20 @@
  * uma busca nova vence a anterior (token: a resposta que chegar de uma busca velha é descartada).
  * Uma busca consulta tudo junto: títulos, diretores, atores (TMDB e pessoas do app),
  * dubladores (índice do app) e palavras-chave. As regras ficam em utils/busca.js.
+ * Código ou link do IMDb/TMDB ("tt0133093", "imdb.com/title/…"): vai direto no título (utils/codigoExterno.js).
  *
  *   const busca = useBusca()   // campo: ref do <input> (o template liga com ref="campo")
  */
 import { onBeforeUnmount, ref } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
-import { buscar, buscarDiretores, buscarAtores, buscarPalavrasChave, buscarGeneros } from '@/services/tmdb/busca'
+import { acharPorCodigo, buscar, buscarDiretores, buscarAtores, buscarPalavrasChave, buscarGeneros } from '@/services/tmdb/busca'
 import { obrasDaPalavraChave, obrasDoGenero } from '@/services/tmdb/listas'
 import { buscarPessoasLocaisFirebase } from '@/services/firebase/pessoas'
 import { useBuscaDubladoresStore } from '@/stores/buscaDubladores'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useRecentesStore } from '@/stores/recentes'
 import { juntarPagina, separarMidias, termosDaBusca } from '@/utils/busca'
+import { codigoExterno } from '@/utils/codigoExterno'
 
 const ATRASO_DIGITANDO = 380 // ms sem digitar até buscar
 const MINIMO = 2             // letras para buscar enquanto digita
@@ -55,6 +57,8 @@ export function useBusca() {
     executarComAtraso.cancel()
     const meu = ++token
     estado.value = 'buscando'
+    const codigo = codigoExterno(q)
+    if (codigo) return executarCodigo(q, codigo, meu)
     try {
       const [res, dirs, atoresTmdb, atoresLocais, palavras, dubs] = await Promise.all([
         buscar(q, 1),
@@ -77,6 +81,27 @@ export function useBusca() {
       // guarda a busca nos recentes só se trouxe algo
       if (res.midias.length || atores.value.length || dubs.length || dirs.length) recentes.lembrarBusca(q)
       termos.value = termosDaBusca(buscarGeneros(q), palavras)
+      termoSelecionado.value = null
+      obrasTermo.value = []
+      estado.value = 'pronto'
+    } catch {
+      if (meu === token) estado.value = 'erro'
+    }
+  }
+
+  /* código/link de outro site: só o título dele (sem pessoas nem termos) */
+  async function executarCodigo(q, codigo, meu) {
+    try {
+      const midias = await acharPorCodigo(codigo)
+      if (meu !== token) return
+      mostrarMidias(separarMidias(midias))
+      pagina.value = 1
+      totalPaginas.value = 1
+      consulta.value = q
+      diretores.value = []
+      atores.value = []
+      dubladores.value = []
+      termos.value = []
       termoSelecionado.value = null
       obrasTermo.value = []
       estado.value = 'pronto'
