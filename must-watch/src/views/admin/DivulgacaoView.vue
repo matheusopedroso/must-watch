@@ -6,6 +6,7 @@
  *   Convites       gerar códigos, com canal (ConvitesAdmin)
  *   Lista de espera quem pediu convite; convidar com um toque (ListaEspera)
  *   Canais         de onde vem quem entra e quem continua usando (ResumoPorCanal)
+ *   Contatos       quem abordar (dubladores, canais, podcasts) e em que pé está cada conversa (ContatosDivulgacao)
  * A aba fica na URL (?aba=convites); os links "Cartão" das outras abas abrem os Cartões já com
  * o convite. Cada aba só carrega o que é dela quando é aberta.
  */
@@ -19,8 +20,9 @@ const GeradorCarrossel = defineAsyncComponent(() => import('@/components/admin/d
 const ConvitesAdmin = defineAsyncComponent(() => import('@/components/admin/divulgacao/ConvitesAdmin.vue'))
 const ListaEspera = defineAsyncComponent(() => import('@/components/admin/divulgacao/ListaEspera.vue'))
 const ResumoPorCanal = defineAsyncComponent(() => import('@/components/admin/divulgacao/ResumoPorCanal.vue'))
+const ContatosDivulgacao = defineAsyncComponent(() => import('@/components/admin/divulgacao/ContatosDivulgacao.vue'))
 
-const ABAS_IDS = ['cartoes', 'carrossel', 'convites', 'lista', 'canais']
+const ABAS_IDS = ['cartoes', 'carrossel', 'convites', 'lista', 'canais', 'contatos']
 const aba = useAbaNaUrl({ validas: ABAS_IDS, padrao: 'cartoes' })
 
 // o número de quem espera convite (contado pelo AdminLayout; a lista o mantém em dia)
@@ -31,6 +33,7 @@ const ABAS = computed(() => [
   { id: 'convites', rotulo: 'Convites' },
   { id: 'lista', rotulo: 'Lista de espera', total: pendentes?.value?.['lista-espera'] || null },
   { id: 'canais', rotulo: 'Canais' },
+  { id: 'contatos', rotulo: 'Contatos' },
 ])
 </script>
 
@@ -44,6 +47,7 @@ const ABAS = computed(() => [
     <GeradorCarrossel v-else-if="aba === 'carrossel'" />
     <ConvitesAdmin v-else-if="aba === 'convites'" />
     <ListaEspera v-else-if="aba === 'lista'" />
+    <ContatosDivulgacao v-else-if="aba === 'contatos'" />
     <div v-else class="lote">
       <ResumoPorCanal />
     </div>

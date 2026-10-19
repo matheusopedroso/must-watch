@@ -4,8 +4,10 @@
  * ou qualquer outra voz da lista de dubladores (busca no índice que o app já guarda); depois,
  * quais personagens entram (até 6, os de atores diferentes já vêm marcados).
  * Outra voz custa 1 leitura (dubladores/{id}). Emite { id, nome, foto, obras } ou null.
+ * ?voz={id} (o "Cartão" de Divulgação → Contatos) já abre com essa voz no lugar do destaque do dia.
  */
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { carregarDestaquesDublagemFirebase } from '@/services/firebase/indices'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { destaqueDoDia } from '@/utils/inicio'
@@ -13,6 +15,8 @@ import { MAX_OBRAS_DA_VOZ, buscarVozes, escolhaInicialDeObras, idDaObra, obrasPa
 
 const emit = defineEmits(['update:voz'])
 const dubladores = useDubladoresStore()
+const route = useRoute()
+const vozPedida = typeof route.query.voz === 'string' ? route.query.voz : ''
 
 const destaques = ref([])
 const carregandoDestaques = ref(true)
@@ -29,10 +33,11 @@ async function usar(p, obras) {
 }
 
 onMounted(async () => {
+  if (vozPedida) abrirPedida()
   try { destaques.value = await carregarDestaquesDublagemFirebase() } catch { destaques.value = [] }
   carregandoDestaques.value = false
   const hoje = destaqueDoDia(destaques.value)
-  if (hoje && !pessoa.value) usar(hoje, hoje.obras)
+  if (hoje && !pessoa.value && !vozPedida) usar(hoje, hoje.obras)
 })
 
 /* outra voz: a lista de dubladores (cache de 1 dia) e, ao escolher, as obras dela */
@@ -44,6 +49,22 @@ async function escolherOutra(d) {
   try {
     const { carregarDublagensDoDubladorFirebase } = await import('@/services/firebase/dublagens/dubladores')
     usar(d, await carregarDublagensDoDubladorFirebase(d.id))
+  } finally {
+    carregandoObras.value = false
+  }
+}
+
+/* a voz do link: o nome vem do índice dela (ou da lista de dubladores), a foto da lista */
+async function abrirPedida() {
+  carregandoObras.value = true
+  try {
+    const [{ carregarPerfilEDublagensDoDubladorFirebase }] = await Promise.all([
+      import('@/services/firebase/dublagens/dubladores'),
+      dubladores.carregar(),
+    ])
+    const { obras, perfil } = await carregarPerfilEDublagensDoDubladorFirebase(vozPedida)
+    const daLista = dubladores.itens.find((d) => String(d.id) === vozPedida)
+    usar({ id: vozPedida, nome: perfil?.nome || daLista?.nome || '', foto: daLista?.foto || null }, obras)
   } finally {
     carregandoObras.value = false
   }

@@ -177,15 +177,7 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
 <style scoped>
 .campos { display: grid; grid-template-columns: 110px 150px 160px minmax(0, 1fr); gap: 8px; }
 @media (max-width: 760px) { .campos { grid-template-columns: 1fr 1fr; } .campos .nota { grid-column: 1 / -1; } }
-.campos label { display: grid; gap: 8px; min-width: 0; }
 .campos .pagina { grid-column: 1 / -1; }
-.campos span { color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-.campos input, .campos select {
-  width: 100%; min-width: 0; min-height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.14);
-  background: rgba(244, 237, 224, 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
-}
-.campos select option { background: var(--ink-2); }
-.campos input:focus, .campos select:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 .recem {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
   margin-top: 16px; padding: 16px; border-radius: 14px; border: 1px dashed rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.06);

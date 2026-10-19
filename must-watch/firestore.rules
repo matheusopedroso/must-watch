@@ -253,6 +253,11 @@ service cloud.firestore {
         && request.resource.data.em is int;
     }
 
+    // Admin → Divulgação → Contatos: quem abordar e em que pé está a conversa. Só o admin.
+    match /contatosDivulgacao/{contatoId} {
+      allow read, write: if isAdmin();
+    }
+
     match /pedidosConvite/{uid} {
       allow create: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['nome', 'email', 'canal', 'origem', 'status', 'criadoEm'])
