@@ -75,3 +75,29 @@ export async function importarContatosFirebase(lista = [], idsExistentes = []) {
   await lote.commit()
   return novos
 }
+
+/* liga vários contatos às páginas do app de uma vez (pares: [{ id, pessoaId }]): 1 gravação em lote */
+export async function ligarPaginasFirebase(pares = []) {
+  if (!pares.length) return
+  const ctx = await contexto()
+  const { doc, writeBatch } = ctx.firestore
+  const lote = writeBatch(ctx.db)
+  const agora = Date.now()
+  for (const { id, pessoaId } of pares) lote.update(doc(ctx.db, COLECAO, String(id)), { pessoaId: String(pessoaId), atualizadoEm: agora })
+  await lote.commit()
+}
+
+/* quantas vezes cada convite dos contatos já foi usado → { codigo: usos } (consultas de até 30) */
+export async function usosDosConvitesFirebase(codigos = []) {
+  const unicos = [...new Set(codigos.filter(Boolean))]
+  if (!unicos.length) return {}
+  const ctx = await contexto()
+  const { collection, documentId, getDocs, limit, query, where } = ctx.firestore
+  const usos = {}
+  for (let i = 0; i < unicos.length; i += 30) {
+    const bloco = unicos.slice(i, i + 30)
+    const snap = await getDocs(query(collection(ctx.db, 'convites'), where(documentId(), 'in', bloco), limit(bloco.length)))
+    snap.forEach((d) => { usos[d.id] = Number(d.data()?.usos || 0) })
+  }
+  return usos
+}

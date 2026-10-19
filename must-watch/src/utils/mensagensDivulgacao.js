@@ -56,7 +56,7 @@ function trabalhos(v) {
 /* ─── os modelos ─── */
 export const MODELOS = [
   {
-    id: 'creditos', rotulo: 'Primeiro contato', tipos: ['dublador'], etapa: 'enviada',
+    id: 'creditos', rotulo: 'Corrigir créditos', tipos: ['dublador'], etapa: 'enviada',
     texto: (v) => linhas(
       `Oi, ${v.nome}! Montei uma página com os seus trabalhos de dublagem no Must Watch, um app sobre a dublagem brasileira${trabalhos(v) ? `: ${trabalhos(v)}` : ''}.`,
       'Os dados vêm da Dublagem Wiki e de fichas, então pode ter erro: tem algum personagem faltando ou que não é seu? Corrijo na hora.',
@@ -64,7 +64,7 @@ export const MODELOS = [
     ),
   },
   {
-    id: 'pauta', rotulo: 'Primeiro contato', tipos: ['canal', 'podcast', 'outro'], etapa: 'enviada',
+    id: 'pauta', rotulo: 'Pauta com dados', tipos: ['canal', 'podcast', 'outro'], etapa: 'enviada',
     texto: (v) => linhas(
       `Oi, ${v.nome}! Acompanho o conteúdo de vocês sobre dublagem${v.papeis ? ` (${v.papeis})` : ''}.`,
       'Estou fazendo o Must Watch, um app que cruza a dublagem brasileira de milhares de filmes e séries: quem dublou cada personagem, as redublagens, as vozes que mais se repetem. Sai muito dado que pode virar pauta para vocês, como os títulos com mais dublagens diferentes ou o mesmo personagem com vozes diferentes em cada versão.',

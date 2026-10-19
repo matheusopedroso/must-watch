@@ -4,7 +4,8 @@
  * gravação services/firebase/contatosDivulgacao.js. Testes em tests/contatos-divulgacao.test.mjs.
  *
  *   contatosDivulgacao/{id} → { nome, tipo, prioridade, papeis, seguidores, redes: [{ rede, handle, url }],
- *     motivo, fonte, pessoaId, status, contatoEm, notas, criadoEm, atualizadoEm }
+ *     motivo, fonte, pessoaId, status, contatoEm, notas, convite, historico, criadoEm, atualizadoEm }
+ *   historico: [{ em, tipo: 'etapa' | 'convite', etapa?, modelo?, codigo?, automatico? }] (os 40 mais novos)
  */
 import { origemPublica } from '@/utils/dominio'
 
@@ -77,10 +78,11 @@ export function contagemPorEtapa(lista = []) {
 const normal = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 /* hora do follow-up primeiro, descartados por último; depois a prioridade e o nome */
-export function contatosVisiveis(lista = [], { etapa = '', busca = '', agora = Date.now() } = {}) {
+export function contatosVisiveis(lista = [], { etapa = '', tipo = '', busca = '', agora = Date.now() } = {}) {
   const termo = normal(busca).trim()
   return lista
     .filter((c) => !etapa || (c.status || 'abordar') === etapa)
+    .filter((c) => !tipo || (c.tipo || 'dublador') === tipo)
     .filter((c) => !termo || normal([c.nome, c.papeis, c.motivo, ...(c.redes || []).map((r) => r.handle)].join(' ')).includes(termo))
     .sort((a, b) => Number(horaDoFollowup(b, agora)) - Number(horaDoFollowup(a, agora))
       || Number(a.status === 'descartado') - Number(b.status === 'descartado')
@@ -93,6 +95,63 @@ export function mudancaDeEtapa(etapa, agora = Date.now()) {
   if (!ETAPAS_IDS.includes(etapa)) return null
   return ['enviada', 'followup'].includes(etapa) ? { status: etapa, contatoEm: agora } : { status: etapa }
 }
+
+/* ─── histórico: o que aconteceu com o contato (e com qual mensagem) ─── */
+export const MAX_HISTORICO = 40
+export const comEvento = (historico = [], evento = {}, agora = Date.now()) =>
+  [...(Array.isArray(historico) ? historico : []), { em: agora, ...evento }].slice(-MAX_HISTORICO)
+
+export function textoDoEvento(e = {}, rotuloDoModelo = (id) => id) {
+  if (e.tipo === 'convite') return `Convite ${e.codigo || ''} criado`.trim()
+  if (e.tipo === 'etapa' && e.etapa === 'entrou' && e.automatico) return 'Entrou no app com o convite'
+  if (e.tipo === 'etapa') return `${rotuloDaEtapa(e.etapa)}${e.modelo ? ` · mensagem "${rotuloDoModelo(e.modelo)}"` : ''}`
+  return ''
+}
+
+/*
+ * Qual primeira mensagem dá mais resposta: para cada contato que recebeu mensagem, o modelo da
+ * primeira "Mensagem enviada" do histórico (sem modelo = "outra") e se ele respondeu (etapa
+ * Respondeu ou Entrou no app). → { enviados, responderam, porModelo: [{ modelo, enviados, responderam }] }
+ */
+export function respostasPorModelo(lista = []) {
+  const porModelo = new Map()
+  let enviados = 0
+  let responderam = 0
+  for (const c of lista) {
+    const historico = Array.isArray(c.historico) ? c.historico : []
+    const primeira = historico.find((e) => e.tipo === 'etapa' && e.etapa === 'enviada')
+    const recebeu = primeira || ['enviada', 'followup', 'respondeu', 'entrou'].includes(c.status)
+    if (!recebeu) continue
+    const respondeu = ['respondeu', 'entrou'].includes(c.status) || historico.some((e) => e.tipo === 'etapa' && ['respondeu', 'entrou'].includes(e.etapa))
+    enviados++
+    if (respondeu) responderam++
+    const modelo = primeira?.modelo || 'outra'
+    const linha = porModelo.get(modelo) || { modelo, enviados: 0, responderam: 0 }
+    linha.enviados++
+    if (respondeu) linha.responderam++
+    porModelo.set(modelo, linha)
+  }
+  return { enviados, responderam, porModelo: [...porModelo.values()].sort((a, b) => b.enviados - a.enviados) }
+}
+export const porcentagem = (parte, total) => (total ? `${Math.round((parte / total) * 100)}%` : '—')
+
+/* ─── ligar as páginas sozinho: dublador do contato com o mesmo nome de UM dublador do app ─── */
+export function paginasParaLigar(contatos = [], dubladores = []) {
+  const porNome = new Map()
+  for (const d of dubladores) {
+    const n = normal(d?.nome).trim()
+    if (!n) continue
+    porNome.set(n, porNome.has(n) ? null : d) // homônimo: não liga sozinho
+  }
+  return contatos
+    .filter((c) => (c.tipo || 'dublador') === 'dublador' && !c.pessoaId)
+    .map((c) => ({ contato: c, dublador: porNome.get(normal(c.nome).trim()) }))
+    .filter((p) => p.dublador)
+}
+
+/* quem tem convite já usado e ainda não está em "Entrou no app" (usos: { codigo: n }) */
+export const entraramPeloConvite = (contatos = [], usos = {}) =>
+  contatos.filter((c) => c.convite && c.status !== 'entrou' && Number(usos[c.convite]) > 0)
 
 /* ─── a página do dublador no app (as mensagens: utils/mensagensDivulgacao.js) ─── */
 export const linkDaPagina = (pessoaId, origem = origemPublica()) =>
@@ -142,5 +201,6 @@ export const lerContato = (id, d = {}) => ({
   contatoEm: Number(d.contatoEm) || null,
   notas: d.notas || '',
   convite: d.convite || null, // o código gerado pelo "Escrever mensagem" (1 por contato)
+  historico: Array.isArray(d.historico) ? d.historico : [],
   criadoEm: Number(d.criadoEm) || 0,
 })

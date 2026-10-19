@@ -86,7 +86,7 @@ async function copiar(marcar = false) {
     return
   }
   if (marcar && modelo.value?.etapa) {
-    emit('marcar', modelo.value.etapa)
+    emit('marcar', { etapa: modelo.value.etapa, modelo: modeloId.value })
     ui.avisar(`Mensagem copiada ✓ ${props.contato.nome} foi para "${rotuloDaEtapa(modelo.value.etapa)}"`)
   } else {
     ui.avisar('Mensagem copiada ✓')

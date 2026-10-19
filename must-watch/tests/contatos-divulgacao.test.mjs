@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
   contagemPorEtapa, contatosVisiveis, handlesDasRedes, horaDoFollowup, idDoContato, lerContato, limparHandle, linkDaPagina,
-  mudancaDeEtapa, redesDoFormulario, validarContato,
+  mudancaDeEtapa, redesDoFormulario, validarContato, comEvento, MAX_HISTORICO, textoDoEvento, respostasPorModelo, porcentagem,
+  paginasParaLigar, entraramPeloConvite,
 } from '@/utils/contatosDivulgacao'
 import {
   escreverMensagem, modeloSugerido, modelosDoTipo, personagensDaCarreira, textoDosDestaques, variaveisDoContato,
@@ -128,4 +129,56 @@ test('regras: contatos da divulgação só para o admin', () => {
   const regras = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8')
   const bloco = regras.slice(regras.indexOf('match /contatosDivulgacao/'), regras.indexOf('match /pedidosConvite/'))
   assert.match(bloco, /allow read, write: if isAdmin\(\);/)
+})
+
+test('histórico: guarda os eventos com a data, só os 40 mais novos, e vira texto', () => {
+  const h = comEvento([], { tipo: 'etapa', etapa: 'enviada', modelo: 'creditos' }, AGORA)
+  assert.deepEqual(h, [{ em: AGORA, tipo: 'etapa', etapa: 'enviada', modelo: 'creditos' }])
+  let longo = []
+  for (let i = 0; i < 50; i++) longo = comEvento(longo, { tipo: 'etapa', etapa: 'abordar' }, i)
+  assert.equal(longo.length, MAX_HISTORICO)
+  assert.equal(longo[0].em, 10)
+  const rotulo = (id) => ({ creditos: 'Primeiro contato' }[id] || id)
+  assert.equal(textoDoEvento(h[0], rotulo), 'Mensagem enviada · mensagem "Primeiro contato"')
+  assert.equal(textoDoEvento({ tipo: 'convite', codigo: 'MW-AAAA-BBBB' }), 'Convite MW-AAAA-BBBB criado')
+  assert.equal(textoDoEvento({ tipo: 'etapa', etapa: 'entrou', automatico: true }), 'Entrou no app com o convite')
+})
+
+test('respostas: pela primeira mensagem enviada; quem nunca recebeu não conta', () => {
+  const ev = (etapa, modelo) => ({ tipo: 'etapa', etapa, ...(modelo ? { modelo } : {}), em: 1 })
+  const lista = [
+    { status: 'respondeu', historico: [ev('enviada', 'creditos'), ev('followup', 'followup'), ev('respondeu')] },
+    { status: 'followup', historico: [ev('enviada', 'creditos'), ev('followup', 'followup')] },
+    { status: 'entrou', historico: [ev('enviada', 'pauta'), ev('entrou')] },
+    { status: 'descartado', historico: [ev('enviada', 'creditos'), ev('respondeu'), ev('descartado')] }, // respondeu um dia
+    { status: 'enviada', historico: [] }, // marcado antes do histórico existir
+    { status: 'abordar', historico: [] },
+  ]
+  const r = respostasPorModelo(lista)
+  assert.equal(r.enviados, 5)
+  assert.equal(r.responderam, 3)
+  assert.deepEqual(r.porModelo, [
+    { modelo: 'creditos', enviados: 3, responderam: 2 },
+    { modelo: 'pauta', enviados: 1, responderam: 1 },
+    { modelo: 'outra', enviados: 1, responderam: 0 },
+  ])
+  assert.equal(porcentagem(2, 3), '67%')
+  assert.equal(porcentagem(0, 0), '—')
+})
+
+test('ligar páginas: mesmo nome de um só dublador do app; homônimo e quem já tem página ficam de fora', () => {
+  const contatos = [
+    { id: 'a', nome: 'Flora Paulita', tipo: 'dublador' },
+    { id: 'b', nome: 'Ítalo Luiz', tipo: 'dublador' },
+    { id: 'c', nome: 'Duda', tipo: 'dublador' },
+    { id: 'd', nome: 'Glauco Marques', tipo: 'dublador', pessoaId: '9' },
+    { id: 'e', nome: 'Storicast', tipo: 'podcast' },
+  ]
+  const dubladores = [{ id: 1, nome: 'Flora Paulita' }, { id: 2, nome: 'Italo Luiz' }, { id: 3, nome: 'Duda' }, { id: 4, nome: 'duda' }, { id: 5, nome: 'Glauco Marques' }, { id: 6, nome: 'Storicast' }]
+  assert.deepEqual(paginasParaLigar(contatos, dubladores).map((p) => [p.contato.id, p.dublador.id]), [['a', 1], ['b', 2]])
+})
+
+test('convite usado: vai para "Entrou no app" (só quem ainda não está lá)', () => {
+  const contatos = [{ id: 'a', convite: 'MW-1', status: 'respondeu' }, { id: 'b', convite: 'MW-2', status: 'respondeu' }, { id: 'c', convite: 'MW-3', status: 'entrou' }, { id: 'd', status: 'respondeu' }]
+  assert.deepEqual(entraramPeloConvite(contatos, { 'MW-1': 1, 'MW-2': 0, 'MW-3': 1 }).map((c) => c.id), ['a'])
 })

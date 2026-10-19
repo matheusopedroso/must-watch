@@ -5,29 +5,38 @@
  * com "hora do follow-up". "Escrever mensagem" abre o gerador (GeradorMensagem.vue): modelo por
  * etapa, já com o nome, os personagens no app, o link da página aberta e o convite. Ligado a um
  * dublador do app, o contato também ganha o atalho para o cartão da voz.
+ * Cada mudança de etapa entra no histórico do contato, com a mensagem usada: o painel "Respostas"
+ * mostra qual primeira mensagem responde mais. Ao abrir: quem usou o convite que recebeu vai sozinho
+ * para "Entrou no app" (1 consulta aos convites), e dubladores com o mesmo nome de um do app podem
+ * ser ligados de uma vez (a lista de dubladores que o app já guarda por 1 dia).
  * Regras: utils/contatosDivulgacao.js. Gravação: services/firebase/contatosDivulgacao.js
  * (1 consulta ao abrir, 1 gravação por mudança). Lista vazia: "Importar sugestões" (src/dados/contatosIniciais.js).
  */
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
+import { useDubladoresStore } from '@/stores/dubladores'
 import FormContato from '@/components/admin/divulgacao/FormContato.vue'
 import GeradorMensagem from '@/components/admin/divulgacao/GeradorMensagem.vue'
 import {
-  apagarContatoFirebase, atualizarContatoFirebase, importarContatosFirebase, listarContatosFirebase, salvarContatoFirebase,
+  apagarContatoFirebase, atualizarContatoFirebase, importarContatosFirebase, ligarPaginasFirebase, listarContatosFirebase,
+  salvarContatoFirebase, usosDosConvitesFirebase,
 } from '@/services/firebase/contatosDivulgacao'
 import {
-  ETAPAS, contagemPorEtapa, contatosVisiveis, diasDesde, horaDoFollowup, linkDaPagina, mudancaDeEtapa,
-  rotuloDaPrioridade, rotuloDoTipo,
+  ETAPAS, TIPOS, comEvento, contagemPorEtapa, contatosVisiveis, diasDesde, entraramPeloConvite, horaDoFollowup, linkDaPagina,
+  mudancaDeEtapa, paginasParaLigar, porcentagem, respostasPorModelo, rotuloDaPrioridade, rotuloDoTipo, textoDoEvento,
 } from '@/utils/contatosDivulgacao'
+import { modeloPorId } from '@/utils/mensagensDivulgacao'
 
 const ui = useUiStore()
+const dubladores = useDubladoresStore()
 const contatos = ref([])
 const carregando = ref(false)
 const ocupado = ref(null) // id do contato sendo gravado ('novo' no formulário de criação)
 const editando = ref(null) // id do contato aberto no formulário, ou 'novo'
 const escrevendo = ref(null) // id do contato com o gerador de mensagem aberto
 const etapa = ref('')
+const tipo = ref('')
 const busca = ref('')
 
 async function carregar() {
@@ -39,18 +48,64 @@ async function carregar() {
   } finally {
     carregando.value = false
   }
+  verificarConvites()
 }
-onMounted(carregar)
+onMounted(() => {
+  carregar()
+  dubladores.carregar() // para ligar as páginas pelo nome (cache de 1 dia)
+})
+
+/* quem usou o convite que recebeu vai sozinho para "Entrou no app" */
+async function verificarConvites() {
+  const comConvite = contatos.value.filter((c) => c.convite && c.status !== 'entrou')
+  if (!comConvite.length) return
+  try {
+    const usos = await usosDosConvitesFirebase(comConvite.map((c) => c.convite))
+    for (const c of entraramPeloConvite(comConvite, usos)) {
+      const campos = { status: 'entrou', historico: comEvento(c.historico, { tipo: 'etapa', etapa: 'entrou', automatico: true }) }
+      trocar(c.id, campos)
+      await atualizarContatoFirebase(c.id, campos)
+      ui.avisar(`${c.nome} entrou no app com o convite ✓`)
+    }
+  } catch {
+    /* sem conferir agora: na próxima abertura confere de novo */
+  }
+}
 
 const contagem = computed(() => contagemPorEtapa(contatos.value))
-const lista = computed(() => contatosVisiveis(contatos.value, { etapa: etapa.value, busca: busca.value }))
+const lista = computed(() => contatosVisiveis(contatos.value, { etapa: etapa.value, tipo: tipo.value, busca: busca.value }))
+// os tipos que existem na lista (o filtro só aparece quando há mais de um)
+const tiposPresentes = computed(() => TIPOS.filter((t) => contatos.value.some((c) => (c.tipo || 'dublador') === t.id)))
+const respostas = computed(() => respostasPorModelo(contatos.value))
+const rotuloDoModelo = (id) => (id === 'outra' ? 'Outra / sem o gerador' : modeloPorId(id)?.rotulo || id)
+const historicoDe = (c) => [...c.historico].reverse().map((e) => ({ ...e, texto: textoDoEvento(e, rotuloDoModelo) })).filter((e) => e.texto)
+const dataCurta = (ms) => new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
+
+/* ligar as páginas de uma vez: mesmo nome de UM dublador do app (homônimo fica de fora) */
+const paraLigar = computed(() => paginasParaLigar(contatos.value, dubladores.itens))
+async function ligarPaginas() {
+  const pares = paraLigar.value.map((p) => ({ id: p.contato.id, pessoaId: String(p.dublador.id) }))
+  if (!pares.length || ocupado.value) return
+  ocupado.value = 'ligar'
+  try {
+    await ligarPaginasFirebase(pares)
+    for (const { id, pessoaId } of pares) trocar(id, { pessoaId })
+    ui.avisar(`${pares.length} ${pares.length === 1 ? 'página ligada' : 'páginas ligadas'} ✓`)
+  } catch (e) {
+    ui.avisar(`Não deu para ligar (${e?.message || e})`)
+  } finally {
+    ocupado.value = null
+  }
+}
 const atrasados = computed(() => contatos.value.filter((c) => horaDoFollowup(c)).length)
 const trocar = (id, mudanca) => { contatos.value = contatos.value.map((c) => (c.id === id ? { ...c, ...mudanca } : c)) }
 
-async function mudarEtapa(c, nova) {
-  const mudanca = mudancaDeEtapa(nova)
-  if (!mudanca || ocupado.value) return
-  const antes = { status: c.status, contatoEm: c.contatoEm }
+async function mudarEtapa(c, nova, modelo = null) {
+  const base = mudancaDeEtapa(nova)
+  if (!base || ocupado.value) return
+  // o histórico guarda a etapa e, vindo do "Copiar e marcar", a mensagem usada
+  const mudanca = { ...base, historico: comEvento(c.historico, { tipo: 'etapa', etapa: nova, ...(modelo ? { modelo } : {}) }) }
+  const antes = { status: c.status, contatoEm: c.contatoEm, historico: c.historico }
   trocar(c.id, mudanca)
   ocupado.value = c.id
   try {
@@ -122,9 +177,10 @@ async function importarSugestoes() {
 
 /* o convite gerado no "Escrever mensagem" fica no contato (o próximo texto usa o mesmo) */
 async function guardarConvite(c, codigo) {
-  trocar(c.id, { convite: codigo })
+  const campos = { convite: codigo, historico: comEvento(c.historico, { tipo: 'convite', codigo }) }
+  trocar(c.id, campos)
   try {
-    await atualizarContatoFirebase(c.id, { convite: codigo })
+    await atualizarContatoFirebase(c.id, campos)
   } catch (e) {
     ui.avisar(`O convite foi criado, mas não ficou guardado no contato (${e?.message || e})`)
   }
@@ -161,6 +217,37 @@ const ultimoContato = (c) => {
         <button class="btn-secundario m-l-auto" type="button" :disabled="carregando" @click="carregar">Atualizar</button>
         <button class="btn-principal" type="button" :disabled="editando === 'novo'" @click="editando = 'novo'">Novo contato</button>
       </div>
+      <div v-if="tiposPresentes.length > 1" class="d-flex flex-wrap gap-sx m-t-default" role="group" aria-label="Filtrar por tipo">
+        <button class="chip" :class="{ ativo: !tipo }" type="button" :aria-pressed="!tipo" @click="tipo = ''">Todos</button>
+        <button
+          v-for="t in tiposPresentes" :key="t.id" class="chip" :class="{ ativo: tipo === t.id }" type="button"
+          :aria-pressed="tipo === t.id" @click="tipo = tipo === t.id ? '' : t.id"
+        >{{ t.rotulo }}</button>
+      </div>
+      <div v-if="paraLigar.length" class="ligar d-flex flex-wrap align-center gap-sx p-default m-t-default">
+        <span>
+          {{ paraLigar.length }} {{ paraLigar.length === 1 ? 'dublador tem' : 'dubladores têm' }} página no app com o mesmo nome
+          ({{ paraLigar.slice(0, 3).map((p) => p.contato.nome).join(', ') }}{{ paraLigar.length > 3 ? '…' : '' }}).
+        </span>
+        <button class="btn-secundario m-l-auto" type="button" :disabled="ocupado === 'ligar'" @click="ligarPaginas">
+          {{ ocupado === 'ligar' ? 'Ligando…' : 'Ligar as páginas' }}
+        </button>
+      </div>
+    </section>
+
+    <section v-if="respostas.enviados" class="cartao">
+      <h2>Respostas</h2>
+      <p class="texto">
+        {{ respostas.responderam }} de {{ respostas.enviados }} responderam ({{ porcentagem(respostas.responderam, respostas.enviados) }}).
+        Pela primeira mensagem enviada (o modelo fica guardado quando você usa "Copiar e marcar"):
+      </p>
+      <ul class="respostas d-grid gap-sx">
+        <li v-for="r in respostas.porModelo" :key="r.modelo" class="d-flex flex-wrap align-center gap-sx">
+          <span class="resposta-nome">{{ rotuloDoModelo(r.modelo) }}</span>
+          <span class="barra" aria-hidden="true"><span :style="{ width: porcentagem(r.responderam, r.enviados) }"></span></span>
+          <span class="detalhe">{{ r.responderam }}/{{ r.enviados }} · {{ porcentagem(r.responderam, r.enviados) }}</span>
+        </li>
+      </ul>
     </section>
 
     <section v-if="editando === 'novo'" class="cartao">
@@ -200,6 +287,12 @@ const ultimoContato = (c) => {
               <span v-else-if="c.tipo === 'dublador'">Sem página ligada</span>
               <a v-if="c.fonte" :href="c.fonte" target="_blank" rel="noopener">Fonte</a>
             </div>
+            <details v-if="historicoDe(c).length" class="historico detalhe">
+              <summary>Histórico ({{ historicoDe(c).length }})</summary>
+              <ol class="d-grid gap-sx m-t-sx">
+                <li v-for="(e, i) in historicoDe(c)" :key="i"><time>{{ dataCurta(e.em) }}</time> {{ e.texto }}</li>
+              </ol>
+            </details>
             <div class="d-flex flex-wrap align-center gap-sx m-t-sx">
               <button class="btn-principal" type="button" :aria-expanded="escrevendo === c.id" @click="escrevendo = escrevendo === c.id ? null : c.id">Escrever mensagem</button>
               <RouterLink
@@ -235,7 +328,7 @@ const ultimoContato = (c) => {
         </div>
         <GeradorMensagem
           v-if="escrevendo === c.id && editando !== c.id" class="m-t-default" :contato="c"
-          @fechar="escrevendo = null" @marcar="mudarEtapa(c, $event)" @convite="guardarConvite(c, $event)"
+          @fechar="escrevendo = null" @marcar="mudarEtapa(c, $event.etapa, $event.modelo)" @convite="guardarConvite(c, $event)"
         />
       </li>
     </ul>
@@ -289,6 +382,14 @@ const ultimoContato = (c) => {
 .campo-lista option { background: var(--ink-2); }
 textarea.campo-lista { resize: vertical; line-height: 1.5; }
 .btn-secundario { display: inline-flex; align-items: center; text-decoration: none; }
+.ligar { border-radius: 14px; border: 1px dashed rgba(var(--gold-rgb), 0.45); font-size: 12.5px; color: rgba(246, 239, 221, 0.86); }
+.respostas { list-style: none; margin: 0; padding: 0; }
+.resposta-nome { flex: 0 0 180px; font-size: 13px; font-weight: 700; }
+.barra { flex: 1 1 120px; height: 8px; border-radius: 999px; background: rgba(244, 237, 224, 0.08); overflow: hidden; }
+.barra span { display: block; height: 100%; border-radius: inherit; background: var(--gold); }
+.historico summary { cursor: pointer; color: var(--gold); width: fit-content; }
+.historico ol { margin: 0; padding-left: 16px; }
+.historico time { color: rgba(246, 239, 221, 0.86); font-variant-numeric: tabular-nums; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; }
 @media (max-width: 760px) {
   .funil { grid-template-columns: repeat(3, minmax(0, 1fr)); }
