@@ -11,6 +11,8 @@ import { tmdb } from './cliente.js'
 import { normalizar } from './formato.js'
 import { idiomaAtual, paisAtual } from '@/utils/regiao'
 import { guardarNota, lerNota } from '@/utils/cacheNotas'
+import { escolherLogos } from '@/utils/logoTitulo'
+import { temasDoTitulo } from '@/utils/temasTitulo'
 
 /* ═══ DETALHES COMPLETOS ═══ */
 /*
@@ -36,7 +38,7 @@ export function episodioResumo(e) {
  */
 function cenasDe(backdrops = [], fundo = null) {
   const outras = (backdrops || [])
-    .filter((b) => b.file_path && b.file_path !== fundo && b.width >= 1280 && Math.abs(b.aspect_ratio - 1.778) < 0.05)
+    .filter((b) => b.file_path && !b.iso_639_1 && b.file_path !== fundo && b.width >= 1280 && Math.abs(b.aspect_ratio - 1.778) < 0.05)
     .sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0) || (b.vote_count || 0) - (a.vote_count || 0))
     .slice(0, 7)
     .map((b) => b.file_path)
@@ -47,7 +49,7 @@ function cenasDe(backdrops = [], fundo = null) {
    grandes e no formato de tela, as mais votadas primeiro */
 export function galeriaDe(backdrops = [], max = 10) {
   const caminhos = (backdrops || [])
-    .filter((b) => b.file_path && b.width >= 1280 && Math.abs(b.aspect_ratio - 1.778) < 0.05)
+    .filter((b) => b.file_path && !b.iso_639_1 && b.width >= 1280 && Math.abs(b.aspect_ratio - 1.778) < 0.05)
     .sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0) || (b.vote_count || 0) - (a.vote_count || 0))
     .map((b) => b.file_path)
   return [...new Set(caminhos)].slice(0, max)
@@ -56,12 +58,14 @@ export function galeriaDe(backdrops = [], max = 10) {
 export async function detalhes(tipo, id, { comNotas = true } = {}) {
   const ehSerie = tipo === 'serie'
   const extras = ehSerie
-    ? 'credits,aggregate_credits,content_ratings,watch/providers,external_ids,videos,alternative_titles,images'
-    : 'credits,release_dates,watch/providers,videos,alternative_titles,images'
+    ? 'credits,aggregate_credits,content_ratings,watch/providers,external_ids,videos,alternative_titles,images,keywords'
+    : 'credits,release_dates,watch/providers,videos,alternative_titles,images,keywords'
   // videos: sem include_video_language viriam só os de pt-BR; pedimos também os
   // do idioma original (en) e os sem idioma, na mesma requisição.
-  // images: só as sem idioma (cenas sem texto), para a galeria do topo no celular
-  const d = await tmdb(`${TIPOS[tipo]}/${id}`, { append_to_response: extras, include_video_language: 'pt,en,null', include_image_language: 'null' })
+  // images: as sem idioma (cenas sem texto: galerias, filtradas em cenasDe/galeriaDe) e as em
+  // português e inglês, por causa das logos (utils/logoTitulo.js)
+  // keywords: os temas (utils/temasTitulo.js) — tudo na mesma requisição
+  const d = await tmdb(`${TIPOS[tipo]}/${id}`, { append_to_response: extras, include_video_language: 'pt,en,null', include_image_language: 'null,pt,en' })
   const m = normalizar(d, tipo)
   m.trailers = trailersDe(d.videos?.results)
   // aba Novidades (utils/novidadesTitulo.js): os vídeos com data, da mesma resposta
@@ -69,6 +73,9 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
   m.cenas = cenasDe(d.images?.backdrops, m.fundo)
   m.galeria = galeriaDe(d.images?.backdrops) // seção "Imagens" (mesma consulta: nada a mais)
   m.titulosAlternativos = titulosAlternativosBr(d.alternative_titles, [m.titulo, m.tituloOriginal])
+  // a logo no topo (só a que diz o nome do Brasil) e os temas: da mesma resposta
+  m.logos = escolherLogos(d.images?.logos, { titulo: m.titulo, tituloOriginal: m.tituloOriginal, idiomaOriginal: d.original_language })
+  m.temas = temasDoTitulo(d.keywords, { generos: m.generos })
 
   // sem sinopse em português: tenta em inglês
   if (!m.sinopse) {

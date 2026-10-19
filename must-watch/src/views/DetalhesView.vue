@@ -37,6 +37,7 @@ import { corMetacritic, metaDoTitulo, statusDaSerie } from '@/utils/titulo'
 import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
 import { useApagarDublagem } from '@/composables/useApagarDublagem'
 import { useJaAbriu } from '@/composables/useJaAbriu'
+import { useLogoTitulo } from '@/composables/useLogoTitulo'
 
 /* modais que a maioria nunca abre: baixam no primeiro uso (useJaAbriu), não com a página */
 const ModalCanalPluto = defineAsyncComponent(() => import('@/components/titulo/ModalCanalPluto.vue'))
@@ -53,6 +54,8 @@ const dublagens = useDublagensStore()
 const { chave, midia, erro, carregando, carregandoNotas } = useTitulo()
 const { temporadas, progressoPorTemporada, progressoSerie, vistosAnimado, pctAnimado } = useProgressoDaSerie(midia, chave)
 const meta = computed(() => metaDoTitulo(midia.value))
+// a logo oficial no lugar do nome, quando há uma com o nome do Brasil que aparece no fundo escuro
+const { logo, logoFalhou } = useLogoTitulo(midia)
 // aba na URL (?aba=elenco): voltar para a página reabre a mesma aba
 // Guia de pais saiu (o TMDB quase nunca detalha): a classificação fica no topo e o guia do IMDb em "⋮ Mais"
 // avaliações viraram seção no fim da aba Detalhes (não são mais aba)
@@ -227,7 +230,10 @@ const montarPluto = useJaAbriu(editandoPluto)
               <!-- passando agora num canal da Pluto TV -->
               <AoVivoPluto v-if="midia.titulo" :midia="midia" :versao="versaoPluto" />
             </span>
-            <h1>{{ midia.titulo }}</h1>
+            <h1 :class="{ 'com-logo': logo }">
+              <img v-if="logo" class="logo-titulo" :src="imagem(logo, 'g')" :alt="midia.titulo" @error="logoFalhou" />
+              <template v-else>{{ midia.titulo }}</template>
+            </h1>
             <p
               v-if="midia.tituloOriginal && midia.tituloOriginal !== midia.titulo"
               class="original"
@@ -556,6 +562,18 @@ h1 {
   font-size: clamp(2rem, 5vw, 4.2rem);
   line-height: 0.98;
   margin: 16px 0 8px;
+}
+/* logo: no lugar do nome, do tamanho de um título de duas linhas (no celular: _hero-celular.scss) */
+h1.com-logo { line-height: 0; }
+.logo-titulo {
+  display: block; width: auto; max-width: min(100%, 440px); height: auto; max-height: 128px;
+  object-fit: contain; object-position: left bottom; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.55));
+  animation: surgir-logo 0.35s ease both;
+}
+@keyframes surgir-logo { from { opacity: 0; } }
+/* celular: o topo é centralizado (_hero-celular.scss), a logo também */
+@media (max-width: 560px) {
+  .logo-titulo { max-width: min(100%, 280px); max-height: 80px; margin-inline: auto; object-position: center bottom; }
 }
 .original {
   color: var(--muted);

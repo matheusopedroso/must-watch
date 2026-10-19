@@ -15,6 +15,7 @@ import SecaoTemporadas from '@/components/titulo/SecaoTemporadas.vue'
 import ColecaoTitulo from '@/components/ColecaoTitulo.vue'
 import MaisDoElenco from '@/components/MaisDoElenco.vue'
 import TitulosRelacionados from '@/components/TitulosRelacionados.vue'
+import TemasTitulo from '@/components/titulo/TemasTitulo.vue'
 import SecaoAvaliacoes from '@/components/titulo/SecaoAvaliacoes.vue'
 
 const props = defineProps({
@@ -150,11 +151,13 @@ const idDiretor = (nome) =>
     :progresso="progressoPorTemporada"
   />
 
-  <!-- estas três já consultam o TMDB só ao chegar perto da tela, cada uma com o próprio
-       observador (ver ColecaoTitulo.vue, MaisDoElenco.vue e TitulosRelacionados.vue) -->
+  <!-- estas quatro já consultam o TMDB só ao chegar perto da tela, cada uma com o próprio
+       observador (ver ColecaoTitulo.vue, MaisDoElenco.vue, TitulosRelacionados.vue e TemasTitulo.vue) -->
   <ColecaoTitulo v-if="midia.colecao" :midia="midia" />
   <MaisDoElenco :midia="midia" />
   <TitulosRelacionados :midia="midia" />
+  <!-- temas (palavras-chave traduzidas) e os títulos do tema escolhido -->
+  <TemasTitulo :midia="midia" />
 
   <!-- avaliações da comunidade (antes eram uma aba) -->
   <SecaoAvaliacoes :chave="midia.chave" :titulo="midia.titulo" :rotulo="midia.tipo === 'serie' ? 'série' : 'filme'" @avaliar="emit('avaliar')" />
