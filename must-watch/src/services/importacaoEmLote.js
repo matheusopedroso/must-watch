@@ -60,7 +60,7 @@ export async function importarPaginaDaWiki(tituloPagina, tipo, { dublagens, estu
   for (const id of ids) {
     const midia = await detalhes(tipo, id, { comNotas: false }) // notas do OMDb não servem aqui
     const avaliacao = avaliarPagina(
-      { titulo: pagina.titulo, tituloOriginal, ano, ...casadosNaPagina(pagina.wikitexto, midia) },
+      { titulo: pagina.titulo, tituloOriginal, ano, ...(await casadosNaPagina(pagina.wikitexto, midia)) },
       // inclui os títulos brasileiros antigos: a página da wiki pode ter o nome da época
       { titulos: [midia.titulo, midia.tituloOriginal, ...(midia.titulosAlternativos || [])].filter(Boolean), ano: midia.ano },
     )

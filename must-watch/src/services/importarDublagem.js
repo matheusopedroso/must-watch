@@ -12,7 +12,7 @@ import { interpretarTextoSimples, pareceWikitexto } from '@/services/dublagemWik
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
 import { normalizarNome } from '@/services/dublagemWiki/marcacao'
-import { avaliarPagina, comoCasou, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
+import { avaliarPagina, comoCasou, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
 
 export const mesmoDublador = (a, b) =>
   (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
@@ -70,13 +70,23 @@ const totalDeTemporadas = (midia) => Math.max(0, ...(midia?.tipo === 'serie' ? n
 const elencoDe = (midia) => [...(midia?.elenco || []), ...(midia?.elencoSecundario || [])]
 
 /*
- * Prova barata de que a página é da obra: quantos atores da tabela estão no elenco dela, sem
- * buscar ninguém no TMDB. Serve para escolher a página (ou a obra) ANTES da prévia completa
- * (montarLinhas procura cada dublador no TMDB — só vale a pena para a escolhida).
+ * Elenco com nome em outro alfabeto (朝倉あき; a wiki escreve "Aki Asakura"): os outros nomes vêm
+ * do TMDB (also_known_as), na mesma consulta em cache que confere a origem dos dubladores.
+ * Regras em utils/correspondenciaWiki.js.
  */
-export function casadosNaPagina(wikitexto, midia) {
+export const completarNomesDoElenco = (linhas, elenco) =>
+  completarNomes(linhas, elenco, async (id) => (await origemDaPessoa(id))?.outrosNomes)
+
+/*
+ * Prova barata de que a página é da obra: quantos atores da tabela estão no elenco dela, sem
+ * buscar dublador no TMDB (no máximo os outros nomes do elenco em outro alfabeto, acima). Serve
+ * para escolher a página (ou a obra) ANTES da prévia completa (montarLinhas procura cada dublador
+ * no TMDB — só vale a pena para a escolhida).
+ */
+export async function casadosNaPagina(wikitexto, midia) {
   const lido = interpretarWikitexto(wikitexto, { totalTemporadas: totalDeTemporadas(midia) })
   const elenco = elencoDe(midia)
+  await completarNomesDoElenco(lido.linhas, elenco)
   const casamentos = lido.linhas.map((l) => comoCasou(l, elenco).como).filter(Boolean)
   return { casados: casamentos.length, porNome: casamentos.filter((c) => c === 'nome').length, linhas: lido.linhas.length }
 }
@@ -95,6 +105,7 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
     : interpretarTextoSimples(wikitexto)
 
   const elenco = elencoDe(midia)
+  if (ehWiki) await completarNomesDoElenco(lido.linhas, elenco)
 
   const linhas = await Promise.all(lido.linhas.map(async (linha, i) => {
     // nome (também escrito diferente: "Richard S. Castellano"), depois personagem (utils/correspondenciaWiki.js)
@@ -226,7 +237,7 @@ export async function encontrarPaginaAutomatica(midia, existentesDe) {
     const avaliacao = avaliarPagina({
       titulo: pagina.titulo,
       ...lerInfoboxObra(pagina.wikitexto),
-      ...casadosNaPagina(pagina.wikitexto, midia),
+      ...(await casadosNaPagina(pagina.wikitexto, midia)),
     }, { titulos, ano: midia?.ano })
     // regras em utils/correspondenciaWiki.js: elenco + título/ano, e nunca uma continuação ou remake
     if (!avaliacao.confiavel) continue

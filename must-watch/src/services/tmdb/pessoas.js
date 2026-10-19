@@ -81,8 +81,9 @@ function agruparCreditosPessoa(creditos, tipo) {
 }
 
 /*
- * Local de nascimento e área de uma pessoa (para confirmar dubladores na importação).
- * 1 consulta leve por pessoa, em cache. { localNascimento, area } ou null.
+ * Local de nascimento, área e outros nomes de uma pessoa, para a importação da wiki: confirmar
+ * dubladores (nascido no Brasil?) e achar o ator com nome em outro alfabeto (朝倉あき → "Aki Asakura").
+ * 1 consulta leve por pessoa, em cache. { localNascimento, area, outrosNomes } ou null.
  */
 const origemPessoaCache = new Map()
 export function origemDaPessoa(pessoaId) {
@@ -90,7 +91,7 @@ export function origemDaPessoa(pessoaId) {
   if (!id) return Promise.resolve(null)
   if (!origemPessoaCache.has(id)) {
     origemPessoaCache.set(id, tmdb(`person/${id}`, {}, 'en-US')
-      .then((d) => ({ localNascimento: d?.place_of_birth || '', area: d?.known_for_department || '' }))
+      .then((d) => ({ localNascimento: d?.place_of_birth || '', area: d?.known_for_department || '', outrosNomes: Array.isArray(d?.also_known_as) ? d.also_known_as : [] }))
       .catch(() => null))
   }
   return origemPessoaCache.get(id)

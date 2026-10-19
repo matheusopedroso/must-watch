@@ -1,7 +1,7 @@
 /* Importação da Dublagem Wiki: quem é qual ator do elenco e se a página é a da obra (utils/correspondenciaWiki.js) */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { atorDaLinha, avaliarPagina, mesmoNomeDeAtor, mesmoPersonagem, ordenarCandidatas, tituloDaPagina } from '@/utils/correspondenciaWiki'
+import { atorDaLinha, avaliarPagina, comoCasou, completarNomesDoElenco, mesmoNomeDeAtor, mesmoPersonagem, nomeForaDoLatim, nomesLatinos, ordenarCandidatas, tituloDaPagina } from '@/utils/correspondenciaWiki'
 
 test('mesmoNomeDeAtor: inicial do meio, sobrenome junto; só o primeiro nome não basta', () => {
   assert.equal(mesmoNomeDeAtor('Richard Castellano', 'Richard S. Castellano'), true)
@@ -95,4 +95,43 @@ test('nomes prováveis da página e a ordem: "Título (ano)" vem antes da outra 
   assert.deepEqual(ordem.map((c) => c.titulo), ['Aladdin (filme de 2019)', 'Aladdin', 'Aladdin e os 40 Ladrões'])
   // sem o ano da obra, a ordem é a de antes
   assert.deepEqual(ordenarCandidatas([{ titulo: 'Aladdin (filme de 2019)' }, { titulo: 'Aladdin' }], ['Aladdin']).map((c) => c.titulo), ['Aladdin (filme de 2019)', 'Aladdin'])
+})
+
+test('nome em outro alfabeto: ordem japonesa, vogal longa e os outros nomes do TMDB', () => {
+  assert.equal(nomeForaDoLatim('朝倉あき'), true)
+  assert.equal(nomeForaDoLatim('김태리'), true)
+  assert.equal(nomeForaDoLatim('Takaya Kamikawa'), false)
+  assert.equal(nomeForaDoLatim(''), false)
+  assert.deepEqual(nomesLatinos(['あさくら あき', 'Aki Asakura', 'Asakura Aki', 'Aki Asakura', '朝倉亜紀', null]), ['Aki Asakura', 'Asakura Aki'])
+  // sobrenome primeiro e vogal longa
+  assert.equal(mesmoNomeDeAtor('Asakura Aki', 'Aki Asakura'), true)
+  assert.equal(mesmoNomeDeAtor('Kengo Kôra', 'Kengo Koura'), true)
+  assert.equal(mesmoNomeDeAtor('Kôra Kengo', 'Kengo Kora'), true)
+  assert.equal(mesmoNomeDeAtor('Aki Asakura', 'Aki Tanaka'), false)
+  // "(voz)" do TMDB não atrapalha o personagem
+  assert.equal(mesmoPersonagem('Sutemaru (voz)', 'Sutemaru'), true)
+  const elenco = [
+    { id: 1, nome: '朝倉あき', personagem: 'The Princess Kaguya (voz)', outrosNomes: ['Aki Asakura'] },
+    { id: 2, nome: '地井武男', personagem: 'Sanuki no Miyatsuko (voz)', outrosNomes: ['Chii Takeo'] },
+  ]
+  assert.deepEqual(comoCasou({ original: 'Aki Asakura', personagem: 'Princesa Kaguya' }, elenco), { ator: elenco[0], como: 'nome' })
+  assert.equal(comoCasou({ original: 'Takeo Chii', personagem: 'Okina, o Cortador de Bambu' }, elenco).ator?.id, 2)
+})
+
+test('completarNomesDoElenco: só busca quando falta casar, só quem tem nome em outro alfabeto, uma vez', async () => {
+  const pedidos = []
+  const buscar = async (id) => { pedidos.push(id); return { 11: ['Aki Asakura', 'あさくら あき'], 12: [] }[id] }
+  const elenco = [{ id: 11, nome: '朝倉あき' }, { id: 12, nome: '高畑淳子' }, { id: 13, nome: 'Takaya Kamikawa' }]
+  // tudo casou pelo nome: nenhuma consulta
+  assert.equal(await completarNomesDoElenco([{ original: 'Takaya Kamikawa' }], elenco, buscar), false)
+  assert.deepEqual(pedidos, [])
+  const linhas = [{ original: 'Aki Asakura', personagem: 'Princesa Kaguya' }, { original: 'Takaya Kamikawa' }]
+  assert.equal(await completarNomesDoElenco(linhas, elenco, buscar), true)
+  assert.deepEqual(pedidos, [11, 12]) // o de nome latino não é consultado
+  assert.deepEqual(elenco[0].outrosNomes, ['Aki Asakura'])
+  assert.deepEqual(elenco[1].outrosNomes, [])
+  assert.equal(comoCasou(linhas[0], elenco).ator.id, 11)
+  // de novo (outra página, a prévia): nada a consultar
+  await completarNomesDoElenco([{ original: 'Ninguém' }], elenco, buscar)
+  assert.deepEqual(pedidos, [11, 12])
 })

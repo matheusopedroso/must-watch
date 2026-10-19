@@ -14,6 +14,7 @@ import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { lerFichaDublagem } from '@/services/dublagemWiki/infobox'
 import { comIds } from '@/utils/versoesDublagem'
 import { completarVersoes } from '@/utils/completarVersoes'
+import { completarNomesDoElenco } from '@/services/importarDublagem'
 
 export async function completarVersoesDaObra(item, { dublagens }) {
   const chave = String(item?.c || '')
@@ -35,9 +36,11 @@ export async function completarVersoesDaObra(item, { dublagens }) {
 
   const elenco = [...(midia.elenco || []), ...(midia.elencoSecundario || [])]
   const totalTemporadas = Math.max(0, ...(midia.temporadasDetalhes || []).map((t) => t.numero))
+  const linhas = interpretarWikitexto(pagina.wikitexto, { totalTemporadas }).linhas
+  await completarNomesDoElenco(linhas, elenco) // ator com nome em outro alfabeto (朝倉あき → "Aki Asakura")
   const r = completarVersoes({
     atores,
-    linhas: interpretarWikitexto(pagina.wikitexto, { totalTemporadas }).linhas,
+    linhas,
     elenco,
     versoesWiki: comIds(lerFichaDublagem(pagina.wikitexto).versoes),
     versoesGravadas,

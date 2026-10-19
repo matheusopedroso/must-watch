@@ -11,6 +11,20 @@ const palavras = (t) => String(t || '')
 const normal = (t) => palavras(t).join(' ')
 
 /*
+ * Nome fora do alfabeto latino (朝倉あき, 김태리, 周星驰): o TMDB guarda assim e a wiki escreve
+ * "Aki Asakura". Para esses, a importação busca os outros nomes da pessoa no TMDB (also_known_as)
+ * e eles entram como p.outrosNomes (services/importarDublagem.js).
+ */
+export const nomeForaDoLatim = (nome) => Boolean(String(nome || '').trim()) && !/\p{Script=Latin}/u.test(nome)
+/* dos outros nomes do TMDB, os escritos em letras latinas ("Aki Asakura", "Asakura Aki") */
+export const nomesLatinos = (nomes = []) => [...new Set((Array.isArray(nomes) ? nomes : [])
+  .map((n) => String(n || '').trim())
+  .filter((n) => /\p{Script=Latin}/u.test(n) && /^[\p{Script=Latin}\s.'’-]+$/u.test(n)))].slice(0, 8)
+
+/* romanização japonesa com e sem vogal longa: "Kôra" = "Koura" = "Kora", "Ohno" = "Ono" */
+const semVogalLonga = (p) => p.replace(/ou|oo|oh(?![aeiou])/g, 'o').replace(/uu/g, 'u').replace(/ii/g, 'i').replace(/aa/g, 'a').replace(/ee/g, 'e')
+
+/*
  * O mesmo ator escrito de jeitos diferentes na wiki e no TMDB:
  *   "Richard Castellano" = "Richard S. Castellano" (inicial do meio)
  *   "Al Pacino" = "Al Pacino"; "Robert De Niro" = "Robert DeNiro"
@@ -26,16 +40,19 @@ export function mesmoNomeDeAtor(a, b) {
   const xs = semIniciais(x)
   const ys = semIniciais(y)
   if (xs.length < 2 || ys.length < 2) return false
-  return xs[0] === ys[0] && xs[xs.length - 1] === ys[ys.length - 1]
+  const [x1, xn, y1, yn] = [xs[0], xs[xs.length - 1], ys[0], ys[ys.length - 1]].map(semVogalLonga)
+  // a ordem do Japão/China/Coreia (sobrenome primeiro) também vale: "Asakura Aki" = "Aki Asakura"
+  return (x1 === y1 && xn === yn) || (x1 === yn && xn === y1)
 }
 
 /*
  * O mesmo personagem: igual, ou um dentro do outro com pelo menos 2 palavras
  * ("Vito Corleone" ⊂ "Don Vito Corleone"). Uma palavra só ("Policial") não vale.
  */
+const semAnotacao = (t) => String(t || '').replace(/\s*\([^)]*\)\s*$/, '') // "Sutemaru (voz)" → "Sutemaru"
 export function mesmoPersonagem(a, b) {
-  const x = normal(a)
-  const y = normal(b)
+  const x = normal(semAnotacao(a))
+  const y = normal(semAnotacao(b))
   if (!x || !y) return false
   if (x === y) return true
   const [menor, maior] = x.length < y.length ? [x, y] : [y, x]
@@ -44,19 +61,20 @@ export function mesmoPersonagem(a, b) {
 
 /*
  * O ator do elenco de uma linha da tabela: pelo nome (todos os da célula, em ordem), depois pelo
- * nome escrito diferente, por último pelo personagem. comoCasou diz também COMO casou ('nome' ou
+ * nome escrito diferente (inclusive os outros nomes do TMDB, p.outrosNomes), por último pelo personagem. comoCasou diz também COMO casou ('nome' ou
  * 'personagem'): pelo personagem é prova fraca — o remake tem os mesmos personagens ("Jasmine",
  * "Gênio") com outros atores. atorDaLinha devolve só o ator.
- *   linha: { original, originais?, personagem }  elenco: [{ id, nome, personagem }]
+ *   linha: { original, originais?, personagem }  elenco: [{ id, nome, personagem, outrosNomes? }]
  */
+const nomesDoAtor = (p) => [p.nome, ...(p.outrosNomes || [])]
 export function comoCasou(linha, elenco = []) {
   const nomes = linha.originais?.length ? linha.originais : [linha.original]
   for (const nome of nomes) {
-    const exato = elenco.find((p) => normal(p.nome) === normal(nome))
+    const exato = elenco.find((p) => nomesDoAtor(p).some((n) => normal(n) && normal(n) === normal(nome)))
     if (exato) return { ator: exato, como: 'nome' }
   }
   for (const nome of nomes) {
-    const parecido = elenco.find((p) => mesmoNomeDeAtor(p.nome, nome))
+    const parecido = elenco.find((p) => nomesDoAtor(p).some((n) => mesmoNomeDeAtor(n, nome)))
     if (parecido) return { ator: parecido, como: 'nome' }
   }
   if (!linha.personagem) return { ator: null, como: null }
@@ -65,6 +83,24 @@ export function comoCasou(linha, elenco = []) {
   return porPersonagem ? { ator: porPersonagem, como: 'personagem' } : { ator: null, como: null }
 }
 export const atorDaLinha = (linha, elenco = []) => comoCasou(linha, elenco).ator
+
+/*
+ * Antes de casar: elenco com nome fora do alfabeto latino ganha os outros nomes da pessoa
+ * (p.outrosNomes, só os latinos). Só quando alguma linha não casou pelo nome; até 60 atores, na
+ * ordem do elenco. Grava no próprio objeto do elenco, então a 2ª página ou a prévia não consultam
+ * de novo (quem não tem outro nome fica com []). buscar(id) → nomes (services/importarDublagem.js).
+ * → true quando algum ator ganhou nome
+ */
+const MAX_OUTROS_NOMES = 60
+export async function completarNomesDoElenco(linhas = [], elenco = [], buscar) {
+  if (linhas.every((l) => comoCasou(l, elenco).como === 'nome')) return false
+  const faltam = elenco.filter((p) => p?.id && !p.outrosNomes && nomeForaDoLatim(p.nome)).slice(0, MAX_OUTROS_NOMES)
+  if (!faltam.length) return false
+  await Promise.all(faltam.map(async (p) => {
+    try { p.outrosNomes = nomesLatinos(await buscar(p.id)) } catch { p.outrosNomes = [] }
+  }))
+  return faltam.some((p) => p.outrosNomes.length)
+}
 
 /* "O Rei Leão (2019)" → { base: 'o rei leao', ano: '2019' }; "Heroes (série)" → { base: 'heroes', ano: null } */
 export function tituloDaPagina(titulo) {
