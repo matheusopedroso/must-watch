@@ -149,6 +149,11 @@ export function desenharDublador(ctx, dados, imagens = {}, tamanho = TAMANHOS.ca
   ctx.font = `600 28px ${FONTE_UI}`
   ctx.fillStyle = 'rgba(244, 237, 224, 0.45)'
   ctx.fillText(`Dublagem brasileira, episódio a episódio · ${DOMINIO}`, margem, y + 52)
+  // foto do Commons: o autor e a licença (obrigatório), discreto, embaixo de tudo
+  if (dados.creditoFoto) {
+    textoComLimite(ctx, dados.creditoFoto, margem, y + 92, interno, { fonte: `600 20px ${FONTE_UI}`, cor: 'rgba(244, 237, 224, 0.4)', maxLinhas: 1, alturaLinha: 24 })
+    return y + 92 + margem
+  }
   return y + 52 + margem
 }
 

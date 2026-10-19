@@ -2,8 +2,10 @@
 /*
  * Completar dubladores (admin).
  * Lista os dubladores com dados faltando (foto, biografia, nascimento, local, situação)
- * e preenche pela Dublagem Wiki. Só preenche campos VAZIOS: nada que já foi salvo é trocado.
- * Só aceita a página da wiki cujo título bate com o nome, para não misturar pessoas.
+ * e preenche pela Dublagem Wiki e, no que continuar vazio, pela Wikipédia/Wikidata (foto livre do
+ * Commons com o crédito, biografia, datas, local). Só preenche campos VAZIOS: nada salvo é trocado.
+ * Só aceita a página da wiki cujo título bate com o nome, e no Wikidata só a pessoa com o mesmo
+ * nome marcada como dubladora — para não misturar pessoas.
  * A fila e o progresso ficam salvos neste navegador: dá para pausar e continuar depois.
  */
 import { computed, onBeforeUnmount, ref } from 'vue'
@@ -23,7 +25,7 @@ const ROTULOS_CAMPOS = {
   foto: 'foto', biografia: 'biografia', nascimento: 'nascimento',
   localNascimento: 'local', situacao: 'situação', falecimento: 'falecimento',
 }
-const ROTULOS = { completado: 'completado', 'nada-novo': 'nada novo', 'sem-pagina': 'sem página na wiki', erro: 'erro' }
+const ROTULOS = { completado: 'completado', 'nada-novo': 'nada novo', 'sem-pagina': 'sem página (wiki nem Wikipédia)', erro: 'erro' }
 
 const estadoInicial = () => ({
   fila: [],            // [{ id, nome, obras }] ainda por processar
@@ -147,7 +149,8 @@ onBeforeUnmount(() => { parar = true })
     <section class="cartao">
       <h2>Dubladores com dados faltando</h2>
       <p class="texto">
-        Procura quem está sem foto, biografia, nascimento, local ou situação e busca a página da pessoa na wiki.
+        Procura quem está sem foto, biografia, nascimento, local ou situação e busca a página da pessoa na Dublagem Wiki;
+        o que continuar faltando vem da Wikipédia e do Wikidata (a foto, só com licença livre e com o crédito).
         Só aceita a página cujo título é exatamente o nome do dublador, e só preenche campos vazios:
         nada que você já salvou é trocado. O progresso fica salvo: dá para pausar, fechar a aba e continuar depois.
       </p>
@@ -195,6 +198,7 @@ onBeforeUnmount(() => { parar = true })
           <span class="pagina">
             <RouterLink :to="{ name: 'ator', params: { id: r.id } }">{{ r.nome }}</RouterLink>
             <small v-if="r.campos"> · {{ r.campos.map((c) => ROTULOS_CAMPOS[c] || c).join(', ') }}</small>
+            <small v-if="r.fontes?.length"> · de {{ r.fontes.join(' e ') }}</small>
             <small v-if="r.mensagem"> · {{ r.mensagem }}</small>
           </span>
           <a v-if="r.url" class="wiki" :href="r.url" target="_blank" rel="noopener" title="Abrir na wiki">wiki</a>

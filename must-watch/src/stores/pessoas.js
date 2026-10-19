@@ -85,6 +85,11 @@ export const usePessoasStore = defineStore('pessoas', () => {
   async function salvar(id, dados) {
     const k = chave(id)
     if (!k) return false
+    // o formulário de edição não conhece o crédito da foto: com a mesma foto, ele continua (a licença exige)
+    const anterior = complementos.value?.[k]
+    if (dados && dados.creditoFoto === undefined && anterior?.creditoFoto && dados.foto === anterior.foto) {
+      dados = { ...dados, creditoFoto: anterior.creditoFoto }
+    }
     try {
       const ok = await salvarPessoaFirebase(k, dados)
       if (ok) {
@@ -106,8 +111,9 @@ export const usePessoasStore = defineStore('pessoas', () => {
   }
 
   /*
-   * Completa pela Dublagem Wiki, sem revisão: só aceita a página cujo título é o nome
-   * da pessoa e só preenche campos VAZIOS (nada salvo antes é trocado).
+   * Completa pela Dublagem Wiki e, no que continuar vazio, pela Wikipédia/Wikidata (services/wikipedia.js),
+   * sem revisão: na wiki, só a página cujo título é o nome da pessoa; no Wikidata, só a pessoa com o
+   * mesmo nome e marcada como dubladora. Só preenche campos VAZIOS (nada salvo antes é trocado).
    * Devolve { status: 'completado' | 'nada-novo' | 'sem-pagina', campos?, url? }; lança erro se falhar.
    */
   async function completarPelaWiki(id, nome) {
@@ -116,14 +122,34 @@ export const usePessoasStore = defineStore('pessoas', () => {
     // sob demanda: o leitor da wiki não entra nas páginas que só leem pessoas
     const { buscarPerfilDubladorWiki } = await import('@/services/dublagemWiki/perfis')
     const perfil = await buscarPerfilDubladorWiki(nome, { exato: true })
-    if (!perfil) return { status: 'sem-pagina' }
 
     const atual = (await carregarPessoaFirebase(k)) || {} // lê do banco: o cache pode estar velho
     const novo = { ...atual }
-    const campos = CAMPOS_WIKI.filter((c) => !novo[c] && perfil[c])
+    const campos = perfil ? CAMPOS_WIKI.filter((c) => !novo[c] && perfil[c]) : []
     for (const c of campos) novo[c] = perfil[c]
     if (campos.includes('biografia')) novo.origemBiografia = 'wiki'
-    const url = perfil.pagina?.url
+    const fontes = campos.length ? ['Dublagem Wiki'] : []
+
+    // o que continuou vazio: Wikipédia e Wikidata (foto livre do Commons, biografia, datas e local)
+    let daWikipedia = []
+    if (CAMPOS_WIKI.some((c) => !novo[c])) {
+      try {
+        const { buscarPerfilNaWikipedia } = await import('@/services/wikipedia')
+        const w = await buscarPerfilNaWikipedia(nome)
+        if (w) {
+          daWikipedia = CAMPOS_WIKI.filter((c) => !novo[c] && w[c])
+          for (const c of daWikipedia) novo[c] = w[c]
+          if (daWikipedia.includes('biografia')) novo.origemBiografia = 'wikipedia'
+          if (daWikipedia.includes('foto')) novo.creditoFoto = w.creditoFoto || ''
+          if (daWikipedia.length) fontes.push('Wikipédia')
+        }
+      } catch (erro) {
+        console.warn('[Must Watch] Wikipédia indisponível agora:', erro?.message || erro)
+      }
+    }
+    if (!perfil && !daWikipedia.length) return { status: 'sem-pagina' }
+    campos.push(...daWikipedia)
+    const url = perfil?.pagina?.url
     if (!campos.length) {
       complementos.value = { ...complementos.value, [k]: Object.keys(atual).length ? atual : null }
       usar(ordem, k)
@@ -131,7 +157,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
       return { status: 'nada-novo', url }
     }
     if (!(await salvar(k, novo))) throw new Error('não foi possível salvar')
-    return { status: 'completado', campos, url }
+    return { status: 'completado', campos, url, fontes }
   }
 
   /*

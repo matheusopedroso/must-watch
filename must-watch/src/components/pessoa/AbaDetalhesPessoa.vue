@@ -6,6 +6,7 @@
  * Tudo sai do que a página já carregou — nenhuma consulta a mais. As regras ficam em
  * utils/detalhesPessoa.js; os modais são da página, aqui só se avisa o que abrir.
  */
+import { WIKI_BASE, WIKI_NOME } from '@/utils/fontes'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { slugEstudio } from '@/services/firebase/estudios'
@@ -40,6 +41,13 @@ const ficha = computed(() => fichaDaPessoa({
 }))
 const estudios = computed(() => estudiosFrequentes(props.dublagens).map((e) => ({ ...e, id: slugEstudio(e.nome) })))
 const conhecidas = computed(() => conhecidoPor(props.pessoa.creditos, { ehDiretor: props.ehDiretor }))
+// a biografia veio da Wikipédia ou da Dublagem Wiki: o crédito, com a busca pelo nome na fonte
+const creditoBiografia = computed(() => {
+  const nome = encodeURIComponent(props.pessoa.nome || '')
+  if (props.pessoa.origemBiografia === 'wikipedia') return { nome: 'Wikipédia', url: `https://pt.wikipedia.org/w/index.php?search=${nome}` }
+  if (props.pessoa.origemBiografia === 'wiki') return { nome: WIKI_NOME, url: `${WIKI_BASE}/wiki/Special:Search?query=${nome}` }
+  return null
+})
 const recentes = computed(() => dublagensRecentes(props.titulos))
 // linha de baixo do cartão: o personagem, como na faixa "Com a voz de…" da Início
 const infoConhecida = (o) => o.personagem || o.ano || ''
@@ -70,6 +78,10 @@ const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !
         >
           {{ biografiaAberta ? 'Mostrar menos' : 'Ler mais' }}
         </button>
+        <!-- texto de fonte aberta (CC BY-SA): o crédito vai junto -->
+        <p v-if="creditoBiografia" class="credito-biografia txt-color-muted m-t-sx">
+          Biografia: <a :href="creditoBiografia.url" target="_blank" rel="noopener">{{ creditoBiografia.nome }}</a> (CC BY-SA)
+        </p>
       </template>
 
       <dl v-if="ficha.length" class="ficha-tecnica">
@@ -152,4 +164,6 @@ const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !
 @media (max-width: 760px) {
   .grade-vozes { grid-template-columns: minmax(0, 1fr); }
 }
+.credito-biografia { font-size: 11px; }
+.credito-biografia a { color: var(--gold); }
 </style>

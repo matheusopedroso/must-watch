@@ -82,7 +82,7 @@ async function aplicar() {
   }
 }
 
-const rotuloAtual = (d) => (!d.biografia ? 'sem biografia' : d.origemBiografia === 'wiki' ? 'texto da wiki' : 'gerada antes')
+const rotuloAtual = (d) => (!d.biografia ? 'sem biografia' : d.origemBiografia === 'wiki' ? 'texto da wiki' : d.origemBiografia === 'wikipedia' ? 'texto da Wikipédia' : 'gerada antes')
 </script>
 
 <template>

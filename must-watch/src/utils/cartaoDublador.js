@@ -60,6 +60,8 @@ export function dadosDoDublador({
     nome: String(pessoa.nome).trim(),
     titulo: String(pessoa.nome).trim(), // o título do compartilhamento (navigator.share)
     foto: pessoa.foto || null,
+    // foto do Wikimedia Commons: a licença exige o crédito junto da imagem
+    creditoFoto: pessoa.foto && pessoa.creditoFoto ? `Foto: ${pessoa.creditoFoto} (Wikimedia Commons)` : null,
     // o pessoal primeiro: quantos títulos com essa voz quem posta já viu
     linha: vistos ? `Já vi ${plural(vistos, 'título', 'títulos')} com essa voz` : null,
     posteres: posteresDoDublador(titulos, jaVi),

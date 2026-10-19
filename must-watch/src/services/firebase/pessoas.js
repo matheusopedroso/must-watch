@@ -12,8 +12,9 @@ import { montarIndiceBusca, lerIndiceBusca } from '@/utils/indiceBusca'
  *   { nome?, foto?, biografia?, origemBiografia? ('manual' | 'gerada' | 'wiki'), localNascimento?, nascimento?, falecimento?, atualizadoEm }
  * Para quem tem TMDB, cada campo só aparece quando o TMDB não tem aquele dado.
  * ------------------------------------------------------------------ */
-const CAMPOS_PESSOA = ['nome', 'foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao']
-const LIMITES_PESSOA = { nome: 120, foto: 500, biografia: 5000, localNascimento: 160, nascimento: 10, falecimento: 10, situacao: 12 }
+// creditoFoto: autor e licença da foto do Wikimedia Commons ("Fulano · CC BY-SA 4.0"), que a licença exige mostrar
+const CAMPOS_PESSOA = ['nome', 'foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao', 'creditoFoto']
+const LIMITES_PESSOA = { nome: 120, foto: 500, biografia: 5000, localNascimento: 160, nascimento: 10, falecimento: 10, situacao: 12, creditoFoto: 200 }
 // campos em que o dado local prevalece sobre o TMDB ("Usar: Meu")
 const CAMPOS_SOBREPOR = ['foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao']
 
@@ -27,6 +28,9 @@ function lerComplementoPessoa(dados) {
   if (sobrepor.length) saida.sobrepor = sobrepor
   // star talent: celebridade convidada para dublar (não é dublador de carreira)
   if (dados?.starTalent === true) saida.starTalent = true
+  // de onde veio a biografia (o crédito na página da pessoa depende disso)
+  const origem = origemBiografiaValida(dados?.origemBiografia)
+  if (origem && saida.biografia) saida.origemBiografia = origem
   return saida
 }
 
@@ -273,6 +277,8 @@ export async function salvarPessoaFirebase(pessoaId, dados = {}) {
     const texto = typeof dados[campo] === 'string' ? dados[campo].trim().slice(0, LIMITES_PESSOA[campo]) : ''
     valor[campo] = texto || deleteField() // campo vazio = remove
   }
+  // o crédito só vale para a foto do Commons: trocou a foto, o crédito sai junto
+  if (typeof valor.foto !== 'string' || !/upload\.wikimedia\.org/.test(valor.foto)) valor.creditoFoto = deleteField()
   if (valor.situacao && typeof valor.situacao === 'string' && !['ativo', 'aposentado', 'falecido'].includes(valor.situacao)) {
     valor.situacao = deleteField()
   }

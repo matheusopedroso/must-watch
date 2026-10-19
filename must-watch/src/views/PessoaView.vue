@@ -239,7 +239,7 @@ async function abrirEpisodios(obra) {
                  alinham com o pé da FOTO, não com o pé desta legenda -->
             <div class="rodape-foto">
               <p v-if="creditoFoto" class="credito-foto">
-                Foto: <a :href="creditoFoto.url" target="_blank" rel="noopener">{{ creditoFoto.nome }}</a>
+                Foto: <a :href="creditoFoto.url" target="_blank" rel="noopener">{{ creditoFoto.nome }}</a><template v-if="pessoa.creditoFoto"> · {{ pessoa.creditoFoto }}</template>
               </p>
             </div>
           </div>
