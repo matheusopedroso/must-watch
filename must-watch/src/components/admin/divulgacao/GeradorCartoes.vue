@@ -9,6 +9,9 @@
  * que o app já guarda por um dia (cobertura, dubladores, estúdios, destaques da semana).
  * Convite: /admin/divulgacao?modelo=convite&convite=MW-…&para=Ana já abre preenchido (é o
  * "Cartão" de Admin → Convites e da Lista de espera); dá também para gerar um código aqui.
+ * Prévia do link (formato só da voz, 1200×630): "Usar na prévia do link" publica a imagem no Storage
+ * (previas/ator/{id}.jpg), e o link /ator/{id} passa a mostrá-la no WhatsApp/Facebook/X
+ * (functions/previaLink.js). ?modelo=voz&voz={id}&formato=link abre pronto (Divulgação → Contatos).
  */
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -17,7 +20,8 @@ import { gerarImagemDivulgacao, useMaterialDivulgacao } from '@/composables/useM
 import EscolhaConvite from '@/components/admin/divulgacao/EscolhaConvite.vue'
 import EscolhaTitulo from '@/components/admin/divulgacao/EscolhaTitulo.vue'
 import EscolhaVoz from '@/components/admin/divulgacao/EscolhaVoz.vue'
-import { CORES, FORMATOS, MODELOS, dadosDaDivulgacao, modeloPorId, nomeDoArquivo } from '@/utils/cartaoDivulgacao'
+import { CORES, FORMATOS, MODELOS, dadosDaDivulgacao, formatosDoModelo, modeloPorId, nomeDoArquivo } from '@/utils/cartaoDivulgacao'
+import { useUiStore } from '@/stores/ui'
 
 const route = useRoute()
 const deQuery = (k) => (typeof route.query[k] === 'string' ? route.query[k] : '')
@@ -28,7 +32,10 @@ const convite = ref(null)
 const voz = ref(null)
 const obra = ref(null)
 const seletor = ref(null) // o seletor aberto: diz o que falta
-const formato = ref('feed')
+const formato = ref(FORMATOS[deQuery('formato')] ? deQuery('formato') : 'feed')
+// a prévia do link é só da voz: trocando de modelo, volta para o feed
+const formatos = computed(() => formatosDoModelo(modelo.value))
+watch(modelo, () => { if (!formatos.value[formato.value]) formato.value = 'feed' })
 const cor = ref(CORES[0].cor)
 // os textos editados, por modelo (o que não foi mexido segue o padrão do modelo)
 const editados = reactive(Object.fromEntries(MODELOS.map((m) => [m.id, {}])))
@@ -96,6 +103,41 @@ watch(dados, () => {
 onBeforeUnmount(() => { clearTimeout(relogio); soltar() })
 
 const arquivo = useArquivoImagem(previa, () => nomeDoArquivo(dados.value))
+
+/* a prévia do link: a imagem desta voz vira a do link /ator/{id} */
+const ui = useUiStore()
+const ehPreviaLink = computed(() => formato.value === 'link' && modelo.value === 'voz')
+const publicando = ref(false)
+async function usarNaPreviaDoLink() {
+  if (!previa.value || !voz.value?.id || publicando.value) return
+  publicando.value = true
+  try {
+    const [{ pngParaJpeg }, { publicarPreviaLinkFirebase }] = await Promise.all([
+      import('@/services/cartaoDivulgacao'),
+      import('@/services/firebase/previasLink'),
+    ])
+    await publicarPreviaLinkFirebase(voz.value.id, await pngParaJpeg(previa.value.blob))
+    ui.avisar(`Prévia do link de ${voz.value.nome} publicada ✓`)
+  } catch (e) {
+    ui.avisar(`Não deu para publicar a prévia (${e?.message || e})`)
+  } finally {
+    publicando.value = false
+  }
+}
+async function voltarParaFoto() {
+  if (!voz.value?.id || publicando.value) return
+  if (!(await ui.confirmar({ grupo: 'Cartões', titulo: 'Voltar a prévia para a foto?', mensagem: `O link de ${voz.value.nome} volta a mostrar a foto do perfil.`, confirmar: 'Voltar para a foto' }))) return
+  publicando.value = true
+  try {
+    const { removerPreviaLinkFirebase } = await import('@/services/firebase/previasLink')
+    await removerPreviaLinkFirebase(voz.value.id)
+    ui.avisar('A prévia voltou para a foto ✓')
+  } catch (e) {
+    ui.avisar(e?.code === 'storage/object-not-found' ? 'Essa voz já estava com a foto.' : `Não deu para voltar (${e?.message || e})`)
+  } finally {
+    publicando.value = false
+  }
+}
 const proporcao = computed(() => `${FORMATOS[formato.value].largura} / ${FORMATOS[formato.value].altura}`)
 </script>
 
@@ -118,7 +160,7 @@ const proporcao = computed(() => `${FORMATOS[formato.value].largura} / ${FORMATO
         <div class="d-grid gap-sx">
           <span class="legenda txt-color-muted">Formato</span>
           <div class="d-flex flex-wrap gap-sx">
-            <button v-for="(f, id) in FORMATOS" :key="id" class="chip" :class="{ ativo: formato === id }" type="button" :aria-pressed="formato === id" @click="formato = id">{{ f.rotulo }}</button>
+            <button v-for="(f, id) in formatos" :key="id" class="chip" :class="{ ativo: formato === id }" type="button" :aria-pressed="formato === id" @click="formato = id">{{ f.rotulo }}</button>
           </div>
         </div>
         <div class="d-grid gap-sx">
@@ -166,12 +208,22 @@ const proporcao = computed(() => `${FORMATOS[formato.value].largura} / ${FORMATO
         <div class="d-flex flex-wrap align-center gap-sx">
           <button v-if="mexido" class="btn-secundario" type="button" @click="restaurar">Restaurar textos</button>
           <button class="btn-secundario" type="button" :disabled="!previa" @click="arquivo.baixar">Baixar</button>
-          <button v-if="arquivo.podeCompartilhar.value" class="btn-principal" type="button" @click="arquivo.compartilhar('Must Watch')">Compartilhar</button>
+          <button v-if="arquivo.podeCompartilhar.value && !ehPreviaLink" class="btn-principal" type="button" @click="arquivo.compartilhar('Must Watch')">Compartilhar</button>
+          <template v-if="ehPreviaLink">
+            <button class="btn-principal" type="button" :disabled="!previa || !voz?.id || publicando" @click="usarNaPreviaDoLink">
+              {{ publicando ? 'Publicando…' : 'Usar na prévia do link' }}
+            </button>
+            <button class="btn-secundario" type="button" :disabled="!voz?.id || publicando" @click="voltarParaFoto">Voltar para a foto</button>
+          </template>
         </div>
+        <p v-if="ehPreviaLink" class="dica">
+          Vale para o link da página dele (/ator/…). WhatsApp e Facebook guardam a prévia antiga por um tempo: a nova aparece
+          em até 1 dia, ou na hora pelo "Extrair novamente" do depurador do Facebook.
+        </p>
       </section>
 
       <section class="cartao palco flex-center">
-        <div class="quadro position-relative" :style="{ aspectRatio: proporcao }">
+        <div class="quadro position-relative" :class="{ deitado: formato === 'link' }" :style="{ aspectRatio: proporcao }">
           <img v-if="previa" class="previa radius-default" :class="{ refazendo: gerando }" :src="previa.url" alt="Prévia da imagem de divulgação" />
           <div v-else class="esqueleto previa radius-default" aria-hidden="true" />
           <p v-if="faltando || erro" class="aviso-previa p-default txt-align-center radius-default">{{ erro || faltando }}</p>
@@ -191,6 +243,7 @@ const proporcao = computed(() => `${FORMATOS[formato.value].largura} / ${FORMATO
 textarea.campo { resize: vertical; min-height: 88px; border-radius: 16px; }
 .palco { min-height: 320px; }
 .quadro { width: min(360px, 100%); }
+.quadro.deitado { width: min(560px, 100%); }
 .previa { display: block; width: 100%; height: 100%; object-fit: contain; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); transition: opacity 0.2s; }
 .previa.refazendo { opacity: 0.6; }
 .aviso-previa {

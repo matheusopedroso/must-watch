@@ -206,6 +206,10 @@ const ultimoContato = (c) => {
                 v-if="c.pessoaId" class="btn-secundario"
                 :to="{ name: 'divulgacao', query: { aba: 'cartoes', modelo: 'voz', voz: c.pessoaId } }"
               >Cartão</RouterLink>
+              <RouterLink
+                v-if="c.pessoaId" class="link"
+                :to="{ name: 'divulgacao', query: { aba: 'cartoes', modelo: 'voz', voz: c.pessoaId, formato: 'link' } }"
+              >prévia do link</RouterLink>
               <button class="link" type="button" @click="editando = c.id; escrevendo = null">editar</button>
               <button class="link" type="button" :disabled="ocupado === c.id" @click="apagar(c)">tirar</button>
             </div>

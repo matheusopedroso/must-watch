@@ -8,6 +8,10 @@
  * modelo (recursos, números, os personagens da voz, as dublagens ou o QR) — e a chamada com o
  * endereço. O mosaico fica com o espaço que sobrar: o conteúdo nunca é cortado, em nenhum formato.
  * No carrossel, o número do slide ("2/4 →") vai no canto de cima.
+ *
+ * Prévia do link (1200×630, só a voz): deitada, para o WhatsApp/Facebook/X. À esquerda a marca, a
+ * foto, o nome, a linha na cor e a chamada; à direita até 3 personagens com pôster; no fundo o
+ * mosaico dos títulos dela, apagado do lado do texto (desenharLink).
  */
 import {
   FONTE_TITULO, FONTE_UI, carregarImagem, cartaoInterno, desenharCobrindo, desenharEmPngNoTamanho, esperarFontes,
@@ -367,6 +371,101 @@ function planejar(ctx, d, im, L) {
   return { blocos, total: blocos.reduce((s, b) => s + b.altura, 0) }
 }
 
+/* ─── a prévia do link (1200×630) ─── */
+function desenharLink(ctx, d, im, L, A) {
+  const M = 56
+  const coluna = 600 // a largura do texto (à direita ficam os pôsteres)
+
+  // o mosaico dos títulos dela no fundo, apagado do lado do texto
+  mosaico(ctx, im.posteres, L, A, d.cor)
+  const lado = ctx.createLinearGradient(0, 0, L, 0)
+  lado.addColorStop(0, 'rgba(20, 16, 11, 0.96)')
+  lado.addColorStop(0.5, 'rgba(20, 16, 11, 0.88)')
+  lado.addColorStop(1, 'rgba(20, 16, 11, 0.45)')
+  ctx.fillStyle = lado
+  ctx.fillRect(0, 0, L, A)
+
+  // a marca e a foto
+  const logoA = 52
+  if (im.logo) ctx.drawImage(im.logo, M, M - 8, Math.round((logoA * 600) / 261), logoA)
+  else { ctx.font = `800 40px ${FONTE_TITULO}`; ctx.fillStyle = d.cor; ctx.fillText('Must Watch', M, M + 32) }
+  const raio = 56
+  let y = M + logoA + 32
+  fotoRedonda(ctx, im.foto, M + raio, y + raio, raio, d.cor)
+  y += raio * 2 + 24
+
+  // o nome (diminui antes de cortar), a linha na cor e o texto
+  const titulo = ajustarTitulo(ctx, d.titulo, coluna, 64, 2)
+  const lh = Math.round(titulo.tamanho * 1.08)
+  ctx.font = `800 ${titulo.tamanho}px ${FONTE_TITULO}`
+  ctx.fillStyle = CREME
+  titulo.linhas.forEach((l, i) => ctx.fillText(l, M, y + titulo.tamanho + i * lh))
+  y += titulo.linhas.length * lh + 8
+  if (d.subtitulo) {
+    const fonte = `800 30px ${FONTE_TITULO}`
+    const linha = linhasDe(ctx, d.subtitulo, fonte, coluna, 1)[0] || ''
+    ctx.font = fonte
+    ctx.fillStyle = d.cor
+    ctx.fillText(linha, M, y + 34)
+    y += 48
+  }
+  const rodape = 56
+  const topoRodape = A - M - rodape
+  if (d.texto) {
+    const fonte = `600 22px ${FONTE_UI}`
+    // só as linhas que cabem antes do rodapé
+    const cabem = Math.max(0, Math.min(2, Math.floor((topoRodape - 24 - y) / 30)))
+    const linhas = cabem ? linhasDe(ctx, d.texto, fonte, coluna, cabem) : []
+    ctx.font = fonte
+    ctx.fillStyle = 'rgba(244, 237, 224, 0.72)'
+    linhas.forEach((l, i) => ctx.fillText(l, M, y + 26 + i * 30))
+  }
+
+  // até 3 personagens com pôster, à direita
+  const obras = (d.voz?.obras || []).slice(0, 3)
+  if (obras.length) {
+    const area = L - M - (M + coluna + 40)
+    const espaco = 16
+    const l = Math.min(150, (area - espaco * 2) / 3)
+    const a = Math.round(l * 1.5)
+    const total = obras.length * l + (obras.length - 1) * espaco
+    const x0 = L - M - total
+    const y0 = Math.round((A - a - 56) / 2)
+    obras.forEach((o, i) => {
+      const x = x0 + i * (l + espaco)
+      ctx.save()
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.5)'
+      ctx.shadowBlur = 24
+      ctx.shadowOffsetY = 8
+      retanguloArredondado(ctx, x, y0, l, a, 14)
+      ctx.fillStyle = TINTA
+      ctx.fill()
+      ctx.restore()
+      ctx.save()
+      retanguloArredondado(ctx, x, y0, l, a, 14)
+      ctx.clip()
+      if (im.obras[i]) desenharCobrindo(ctx, im.obras[i], x, y0, l, a)
+      ctx.restore()
+      const fonte = `700 18px ${FONTE_UI}`
+      const ls = linhasDe(ctx, o.personagem, fonte, l, 2)
+      ctx.fillStyle = 'rgba(244, 237, 224, 0.86)'
+      ls.forEach((t, j) => ctx.fillText(t, x, y0 + a + 26 + j * 22))
+    })
+  }
+
+  // rodapé: a chamada na cor e o endereço
+  const fonteChamada = `800 22px ${FONTE_UI}`
+  const chamada = d.chamada ? linhasDe(ctx, d.chamada, fonteChamada, coluna - 48, 1)[0] : ''
+  if (chamada) etiqueta(ctx, chamada, M, topoRodape, { fundo: d.cor, cor: TINTA, fonte: fonteChamada, altura: rodape, raio: rodape / 2, respiro: 24 })
+  ctx.font = `600 22px ${FONTE_UI}`
+  ctx.fillStyle = 'rgba(244, 237, 224, 0.7)'
+  ctx.textAlign = 'right'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(d.dominio, L - M, topoRodape + rodape / 2 + 1)
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'alphabetic'
+}
+
 export function desenharDivulgacao(ctx, d, im, tamanho = d.tamanho) {
   const { largura: L, altura: A } = tamanho
   ctx.textBaseline = 'alphabetic'
@@ -377,6 +476,7 @@ export function desenharDivulgacao(ctx, d, im, tamanho = d.tamanho) {
   fundo.addColorStop(1, misturar(d.cor, TINTA, 0.78))
   ctx.fillStyle = fundo
   ctx.fillRect(0, 0, L, A)
+  if (d.formato === 'link') return desenharLink(ctx, d, im, L, A)
 
   const rodape = 72
   // no story, o Instagram cobre o fim da tela (responder, curtir): o rodapé sobe para fora dela
@@ -434,4 +534,20 @@ export async function gerarCartaoDivulgacao(dados, { posteres = [], foto = null,
   andar('desenho')
   await proximoQuadro()
   return desenharEmPngNoTamanho((ctx, t) => desenharDivulgacao(ctx, dados, im, t), dados.tamanho)
+}
+
+/*
+ * A prévia do link vai em JPEG: as redes (o WhatsApp principalmente) desistem de imagem pesada, e
+ * o PNG com pôsteres passa fácil de 1 MB. 1200×630 a 86% fica perto de 150 KB.
+ */
+export async function pngParaJpeg(blob, qualidade = 0.86) {
+  const bitmap = await createImageBitmap(blob)
+  const canvas = document.createElement('canvas')
+  canvas.width = bitmap.width
+  canvas.height = bitmap.height
+  canvas.getContext('2d').drawImage(bitmap, 0, 0)
+  bitmap.close?.()
+  const jpeg = await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', qualidade))
+  if (!jpeg) throw new Error('não foi possível converter a imagem')
+  return jpeg
 }

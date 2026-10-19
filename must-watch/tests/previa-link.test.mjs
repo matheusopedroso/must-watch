@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const { rotaDoCaminho, montarTags, injetarTags, resumir, bannerDe } = require('../functions/previaLink.js')
+const { rotaDoCaminho, montarTags, injetarTags, resumir, bannerDe, dadosDaRota, descricaoDaVoz, urlDaPrevia } = require('../functions/previaLink.js')
 
 /* o mesmo bloco de tags do index.html publicado, encurtado */
 const HTML = `<!doctype html><html><head>
@@ -106,4 +106,50 @@ test('injeção: as medidas acompanham a imagem que entrou', () => {
   const padrao = injetarTags(HTML, montarTags({}))
   assert.match(padrao, /og:image:width" content="1200"/)
   assert.match(padrao, /og:image:height" content="630"/)
+})
+
+test('rota: dublador só do app (mw-…) também tem prévia', () => {
+  assert.deepEqual(rotaDoCaminho('/ator/mw-glauco-marques'), { tipo: 'pessoa', papel: 'ator', id: 'mw-glauco-marques' })
+  assert.equal(rotaDoCaminho('/diretor/mw-fulano'), null)
+  assert.equal(rotaDoCaminho('/ator/mw-<script>'), null)
+})
+
+test('voz: o texto da prévia sai dos personagens no app (os mais novos primeiro, sem repetir)', () => {
+  const obras = {
+    a: { chave: 'serie:1', titulo: 'Bob Esponja', ano: '2025', personagem: 'Lula Molusco' },
+    b: { chave: 'serie:2', titulo: 'One Piece', ano: '2023', personagem: 'Zoro' },
+    c: { chave: 'serie:2', titulo: 'One Piece', ano: '2023', personagem: 'Zoro' },
+    d: { chave: 'filme:3', titulo: 'Pokémon', ano: '2019', personagem: 'Ash' },
+    e: { chave: 'filme:4', titulo: 'Outro', ano: '2010', personagem: 'Fulano' },
+    f: { chave: 'filme:5', titulo: 'Sem papel', ano: '2026', personagem: '' },
+  }
+  assert.equal(descricaoDaVoz(obras), 'Voz brasileira de Lula Molusco (Bob Esponja), Zoro (One Piece) e Ash (Pokémon), e de mais 1 personagem. Veja todos no Must Watch.')
+  assert.equal(descricaoDaVoz({ a: obras.b }), 'Voz brasileira de Zoro (One Piece). Veja todos no Must Watch.')
+  assert.equal(descricaoDaVoz({}), null)
+  assert.equal(descricaoDaVoz(null), null)
+})
+
+test('voz: a imagem própria (1200x630) entra no lugar da foto; sem ela, segue a foto do TMDB', async () => {
+  const banco = (doc) => ({ collection: () => ({ doc: () => ({ get: async () => ({ exists: Boolean(doc), data: () => doc }) }) }) })
+  const voz = { nome: 'Glauco Marques', obras: { a: { chave: 'serie:1', titulo: 'Bob Esponja', ano: '2025', personagem: 'Lula Molusco' } } }
+  const fetchOriginal = globalThis.fetch
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ name: 'Glauco Marques', biography: '', profile_path: '/foto.jpg' }) })
+  try {
+    const url = urlDaPrevia('mw.appspot.com', 'previas/ator/3208328.jpg', 99)
+    assert.equal(url, 'https://firebasestorage.googleapis.com/v0/b/mw.appspot.com/o/previas%2Fator%2F3208328.jpg?alt=media&v=99')
+    const com = await dadosDaRota({ tipo: 'pessoa', papel: 'ator', id: 3208328 }, { chaveTmdb: 'x', db: banco(voz), previaPropria: async () => ({ url }) })
+    assert.equal(com.imagem, url)
+    assert.match(com.descricao, /^Voz brasileira de Lula Molusco \(Bob Esponja\)/)
+    const tags = montarTags({ ...com, url: 'https://mustwatch.com.br/ator/3208328' })
+    assert.deepEqual([tags.largura, tags.altura], [1200, 630])
+    const sem = await dadosDaRota({ tipo: 'pessoa', papel: 'ator', id: 3208328 }, { chaveTmdb: 'x', db: banco(voz) })
+    assert.match(sem.imagem, /w780\/foto\.jpg$/)
+    assert.deepEqual([montarTags(sem).largura, montarTags(sem).altura], [780, 1170])
+    // só do app: sem TMDB, o nome vem do índice
+    const local = await dadosDaRota({ tipo: 'pessoa', papel: 'ator', id: 'mw-fulano' }, { chaveTmdb: 'x', db: banco({ nome: 'Fulano', obras: {} }) })
+    assert.equal(local.titulo, 'Fulano')
+    assert.equal(local.imagem, '')
+  } finally {
+    globalThis.fetch = fetchOriginal
+  }
 })

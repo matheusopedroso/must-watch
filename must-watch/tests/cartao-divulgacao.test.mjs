@@ -153,3 +153,15 @@ test('carrossel: ordem fixa, numerado, só feed ou quadrado; o que falta fica de
   assert.match(legenda, /#guilhermebriggs/)
   assert.doesNotMatch(legendaDoCarrossel({ slides: slides.slice(0, 1) }), /QR/)
 })
+
+test('prévia do link: formato só da voz (1200x630); em outro modelo volta para o feed', async () => {
+  const { formatosDoModelo } = await import('@/utils/cartaoDivulgacao')
+  assert.ok(formatosDoModelo('voz').link)
+  assert.equal(formatosDoModelo('app').link, undefined)
+  assert.deepEqual([FORMATOS.link.largura, FORMATOS.link.altura], [1200, 630])
+  assert.equal(dadosDaDivulgacao({ modelo: 'app', formato: 'link' }).formato, 'feed')
+  const voz = { nome: 'Glauco Marques', foto: null, obras: [{ chave: 'serie:1', titulo: 'Bob Esponja', poster: '/b.jpg', personagem: 'Lula Molusco' }] }
+  const d = dadosDaDivulgacao({ modelo: 'voz', formato: 'link', voz })
+  assert.equal(d.formato, 'link')
+  assert.deepEqual(d.tamanho, FORMATOS.link)
+})

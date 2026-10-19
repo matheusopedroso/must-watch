@@ -16,6 +16,12 @@
  * CUSTO: a resposta vai com cache de CDN de um dia, então a função roda uma vez por título
  * por dia, não uma vez por visita. Cartão de título não muda de hora em hora.
  *
+ * PÁGINA DE UMA VOZ (/ator/{id}): se o admin publicou a imagem da prévia (Divulgação → Cartões →
+ * Prévia do link, Storage previas/ator/{id}.jpg, 1200x630), ela entra no lugar da foto do TMDB, que
+ * sai em retrato e as redes cortam. O texto vem dos personagens dela no app (dubladores/{id}):
+ * "Voz brasileira de Lula Molusco (Bob Esponja), Zoro (One Piece)…". Dublador sem TMDB (mw-…) também.
+ * Custo a mais: 1 leitura no Firestore e 1 consulta ao Storage por pessoa por dia (o cache do CDN).
+ *
  * Este arquivo tem a parte pura (ler a rota, montar e injetar as tags) separada da busca,
  * que é o que os testes cobrem.
  */
@@ -49,6 +55,8 @@ function rotaDoCaminho(caminho) {
   }
   if ((m = /^\/serie\/(\d+)\/temporada\/(\d+)$/.exec(limpo))) return { tipo: 'temporada', id: Number(m[1]), temporada: Number(m[2]) }
   if ((m = /^\/(ator|diretor)\/(\d+)$/.exec(limpo))) return { tipo: 'pessoa', papel: m[1], id: Number(m[2]) }
+  // dublador cadastrado só no app (sem TMDB): o id é "mw-nome"
+  if ((m = /^\/ator\/(mw-[a-z0-9-]{1,80})$/.exec(limpo))) return { tipo: 'pessoa', papel: 'ator', id: m[1] }
   if ((m = /^\/lista\/([A-Za-z0-9_-]{1,120})$/.exec(limpo))) return { tipo: 'lista', id: m[1] }
   return null
 }
@@ -57,7 +65,7 @@ function rotaDoCaminho(caminho) {
  * As tags, já com o texto pronto. Fica separado da busca porque é o que mais muda de ideia
  * (texto, emoji, formato) e é o que os testes olham.
  */
-function montarTags({ titulo, descricao, imagem, url, tipo = 'website' }) {
+function montarTags({ titulo, descricao, imagem, url, tipo = 'website', largura = null, altura = null }) {
   const t = titulo ? `${titulo} — Must Watch` : 'Must Watch — filmes e séries com a dublagem brasileira'
   const d = resumir(descricao) || 'Descubra o que assistir e quem dá voz aos personagens: dubladores, estúdios e a ficha da dublagem de cada título.'
   const img = imagem || `${SITE}/og-image.png`
@@ -70,8 +78,8 @@ function montarTags({ titulo, descricao, imagem, url, tipo = 'website' }) {
     imagem: img,
     url: url || SITE,
     tipo,
-    largura: banner ? 1280 : poster ? 780 : null,
-    altura: banner ? 720 : poster ? 1170 : null,
+    largura: largura || (banner ? 1280 : poster ? 780 : null),
+    altura: altura || (banner ? 720 : poster ? 1170 : null),
   }
 }
 
@@ -111,6 +119,32 @@ function injetarTags(html, tags) {
   return saida
 }
 
+/*
+ * O texto da prévia de uma voz, com os personagens dela no app (dubladores/{id}.obras, os mais
+ * novos primeiro): "Voz brasileira de Lula Molusco (Bob Esponja), Zoro (One Piece) e Ash
+ * (Pokémon), e de mais 37 personagens. Veja todos no Must Watch." null sem personagem.
+ */
+function descricaoDaVoz(obras = {}) {
+  const vistos = new Set()
+  const lista = Object.values(obras && typeof obras === 'object' ? obras : {})
+    .filter((o) => String(o?.personagem || '').trim() && o.titulo)
+    .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
+    .filter((o) => {
+      const chave = `${String(o.personagem).trim().toLowerCase()}|${o.chave || o.titulo}`
+      return vistos.has(chave) ? false : vistos.add(chave)
+    })
+  if (!lista.length) return null
+  const nomes = lista.slice(0, 3).map((o) => `${String(o.personagem).trim()} (${o.titulo})`)
+  const juntos = nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : nomes[0]
+  const resto = lista.length - nomes.length
+  return `Voz brasileira de ${juntos}${resto > 0 ? `, e de mais ${resto} ${resto === 1 ? 'personagem' : 'personagens'}` : ''}. Veja todos no Must Watch.`
+}
+
+/* a imagem da prévia publicada pelo admin (Storage): o ?v= muda a cada nova publicação */
+const CAMINHO_PREVIA = (id) => `previas/ator/${encodeURIComponent(String(id))}.jpg`
+const urlDaPrevia = (bucket, caminho, versao) =>
+  `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(caminho)}?alt=media${versao ? `&v=${versao}` : ''}`
+
 /* ─────────────── a busca de cada tipo de página ─────────────── */
 
 async function doTmdb(caminho, chave, params = '') {
@@ -119,7 +153,7 @@ async function doTmdb(caminho, chave, params = '') {
   return r.json()
 }
 
-async function dadosDaRota(rota, { chaveTmdb, db }) {
+async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => null }) {
   if (rota.tipo === 'titulo') {
     const d = await doTmdb(`/${rota.midia === 'serie' ? 'tv' : 'movie'}/${rota.id}`, chaveTmdb)
     const nome = d.title || d.name || ''
@@ -159,6 +193,25 @@ async function dadosDaRota(rota, { chaveTmdb, db }) {
     }
   }
 
+  if (rota.tipo === 'pessoa' && rota.papel === 'ator') {
+    // TMDB (quem tem), o índice da voz no app e a imagem própria, ao mesmo tempo; o que falhar fica de fora
+    const [d, voz, previa] = await Promise.all([
+      typeof rota.id === 'number' ? doTmdb(`/person/${rota.id}`, chaveTmdb).catch(() => null) : null,
+      db.collection('dubladores').doc(String(rota.id)).get().then((s) => (s.exists ? s.data() : null)).catch(() => null),
+      previaPropria(rota.id).catch(() => null),
+    ])
+    const nome = d?.name || voz?.nome || ''
+    if (!nome) return null
+    return {
+      titulo: nome,
+      descricao: descricaoDaVoz(voz?.obras) || d?.biography || `Filmografia de ${nome} no Must Watch: filmes, séries e a ficha da dublagem brasileira.`,
+      imagem: previa?.url || posterDe(d?.profile_path),
+      largura: previa ? 1200 : null,
+      altura: previa ? 630 : null,
+      tipo: 'profile',
+    }
+  }
+
   if (rota.tipo === 'pessoa') {
     const d = await doTmdb(`/person/${rota.id}`, chaveTmdb)
     const papel = rota.papel === 'diretor' ? 'Direção' : 'Filmografia'
@@ -193,7 +246,21 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const { onRequest } = require('firebase-functions/v2/https')
   const { defineSecret } = require('firebase-functions/params')
   const { logger } = require('firebase-functions')
+  const { getStorage } = require('firebase-admin/storage')
   const TMDB_KEY = defineSecret('TMDB_KEY') // a mesma do app, da Pluto e dos avisos
+
+  /* a imagem própria da prévia de uma voz, se o admin publicou (404 = não tem) */
+  async function previaPropria(id) {
+    const bucket = getStorage().bucket()
+    const caminho = CAMINHO_PREVIA(id)
+    try {
+      const [meta] = await bucket.file(caminho).getMetadata()
+      return { url: urlDaPrevia(bucket.name, caminho, Date.parse(meta.updated) || meta.generation) }
+    } catch (erro) {
+      if (erro?.code === 404) return null
+      throw erro
+    }
+  }
 
   /*
    * O index.html publicado. Buscado do próprio site (e não embutido aqui) para nunca ficar
@@ -239,7 +306,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     if (!rota) return res.status(200).send(html)
 
     try {
-      const dados = await dadosDaRota(rota, { chaveTmdb: TMDB_KEY.value(), db })
+      const dados = await dadosDaRota(rota, { chaveTmdb: TMDB_KEY.value(), db, previaPropria })
       if (!dados) return res.status(200).send(html)
       const tags = montarTags({ ...dados, url: `${SITE}${req.path}` })
       return res.status(200).send(injetarTags(html, tags))
@@ -256,6 +323,8 @@ module.exports = {
   registrar,
   rotaDoCaminho,
   dadosDaRota,
+  descricaoDaVoz,
+  urlDaPrevia,
   montarTags,
   injetarTags,
   resumir,

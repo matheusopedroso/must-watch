@@ -26,7 +26,11 @@ export const FORMATOS = {
   feed: { rotulo: 'Feed (4:5)', largura: 1080, altura: 1350 },
   story: { rotulo: 'Story (9:16)', largura: 1080, altura: 1920 },
   quadrado: { rotulo: 'Quadrado (1:1)', largura: 1080, altura: 1080 },
+  // a imagem do link da página da voz no WhatsApp/Facebook/X (functions/previaLink.js): deitada, 1.91:1
+  link: { rotulo: 'Prévia do link', largura: 1200, altura: 630, modelos: ['voz'] },
 }
+/* os formatos que o modelo aceita (a prévia do link só existe para uma voz) */
+export const formatosDoModelo = (modelo) => Object.fromEntries(Object.entries(FORMATOS).filter(([, f]) => !f.modelos || f.modelos.includes(modelo)))
 
 export const CORES = [
   { id: 'dourado', rotulo: 'Dourado', cor: '#e9b649' },
@@ -166,7 +170,7 @@ export function dadosDaDivulgacao({
   canal = 'instagram', pagina = null,
 } = {}) {
   const base = modeloPorId(modelo)
-  const fmt = FORMATOS[formato] ? formato : 'feed'
+  const fmt = formatosDoModelo(modelo)[formato] ? formato : 'feed'
   const t = (campo) => preencher(textos[campo] ?? base[campo], voz, convite, obra)
   const dados = {
     modelo: base.id,
