@@ -216,13 +216,13 @@ function abrir(midia) {
 .frase-input { flex: 1 1 auto; min-width: 0; border: 0; background: none; color: var(--cream); font: 400 13px/1.4 var(--ui); outline: none; }
 .frase-input::placeholder { color: var(--muted); }
 .frase-leitura { margin: 8px 0 0; flex-wrap: wrap; min-height: 24px; }
-.ficha { padding: 4px 8px; background: rgba(var(--gold-rgb), 0.14); color: var(--gold); font-size: 10.5px; font-weight: 800; }
+.ficha { padding: 4px 8px; background: rgba(var(--gold-rgb), 0.14); color: var(--gold); font-size: 11px; font-weight: 800; }
 .frase-sobra { color: var(--muted); font-size: 11px; line-height: 1.45; }
 .perguntas { margin-top: 16px; }
 
 /* ── perguntas: uma coluna por opção, para o rótulo e a dica caberem lado a lado ── */
 .pergunta { margin: 0; padding: 0; border: 0; }
-.pergunta-titulo { padding: 0 0 8px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.pergunta-titulo { padding: 0 0 8px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 /* uma linha por pergunta: colunas pelo nº de opções, para as três linhas terem o mesmo ritmo */
 .opcoes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pergunta:last-child .opcoes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -241,7 +241,7 @@ function abrir(midia) {
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 .opcao b { color: var(--cream); font-size: 12.5px; font-weight: 700; }
-.opcao small { font-size: 10px; line-height: 1.3; }
+.opcao small { font-size: 11px; line-height: 1.3; }
 .opcao:hover { border-color: rgba(244, 237, 224, 0.24); background: rgba(244, 237, 224, 0.06); }
 .opcao.ativo { border-color: rgba(var(--gold-rgb), 0.55); background: rgba(var(--gold-rgb), 0.12); }
 .opcao.ativo b { color: var(--gold); }
@@ -273,10 +273,10 @@ function abrir(midia) {
 .escolha:hover, .escolha:focus-visible { background: rgba(244, 237, 224, 0.07); border-color: rgba(var(--gold-rgb), 0.4); transform: translateY(-1px); outline: none; }
 .escolha-capa { position: relative; flex: 0 0 48px; width: 48px; height: 72px; overflow: hidden; background: var(--ink-2); }
 .escolha-capa img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.escolha-selo { position: absolute; top: 0; left: 0; padding: 4px 8px; border-radius: 0 0 8px 0; background: var(--gold); color: #140f08; font-size: 9px; font-weight: 900; }
+.escolha-selo { position: absolute; top: 0; left: 0; padding: 4px 8px; border-radius: 0 0 8px 0; background: var(--gold); color: #140f08; font-size: 10.5px; font-weight: 900; }
 .escolha-corpo { flex: 1 1 auto; display: grid; gap: 4px; min-width: 0; text-align: left; }
 .escolha-titulo { color: var(--cream); font-family: var(--display); font-size: 15px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.escolha-meta { color: var(--muted); font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.escolha-meta { color: var(--muted); font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .escolha-motivo { color: var(--gold); font-size: 11.5px; line-height: 1.4; }
 .escolha-linha { min-width: 0; }
 .escolha-logo { width: 16px; height: 16px; object-fit: cover; }

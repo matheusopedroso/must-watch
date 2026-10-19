@@ -1,4 +1,6 @@
 import './assets/main.scss'
+// antes de tudo (e do roteador): o voltar do celular fecha o modal aberto (utils/voltarDoNavegador.js)
+import './utils/voltarDoNavegador'
 
 import { createApp } from 'vue'
 import indicador from './diretivas/indicador'

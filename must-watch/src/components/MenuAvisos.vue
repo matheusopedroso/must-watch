@@ -131,7 +131,7 @@ function escolher(a) {
   background: var(--gold);
   box-shadow: 0 0 0 2px var(--ink);
   color: var(--sobre-destaque);
-  font-size: 10px;
+  font-size: 11px;
   font-style: normal;
   font-weight: 800;
   line-height: 1;
@@ -152,7 +152,7 @@ function escolher(a) {
 .painel-titulo { font-family: var(--ui); font-size: 14px; font-weight: 700; }
 .painel-sub {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;

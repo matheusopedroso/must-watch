@@ -120,7 +120,7 @@ onActivated(focarSeVazio)
         @focus="campoComFoco = true"
         @blur="campoComFoco = false"
       />
-      <button v-if="texto" type="button" class="limpar" aria-label="Limpar busca" @click="limpar">
+      <button v-if="texto" type="button" class="limpar alvo-toque" aria-label="Limpar busca" @click="limpar">
         ×
       </button>
 
@@ -189,16 +189,8 @@ onActivated(focarSeVazio)
     texto="Confira a grafia ou tente pelo título original, nome de ator/diretor ou um termo." />
 
   <template v-else>
-    <section v-if="mostrar('filme') && filmesVisiveis.length" class="resultado-grupo">
-      <p class="secao">Filmes</p>
-      <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="filmesVisiveis" />
-    </section>
-
-    <section v-if="mostrar('serie') && seriesVisiveis.length" class="resultado-grupo">
-      <p class="secao">Séries</p>
-      <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="seriesVisiveis" />
-    </section>
-
+    <!-- pessoas primeiro: são faixas baixas (uma linha de cartões) e, buscando um nome, é o que se quer;
+         buscando um título, quase sempre vêm vazias e nem aparecem -->
     <!-- dubladores brasileiros: abre a página com todos os trabalhos de dublagem -->
     <section v-if="mostrar('dublador') && dubladores.length" class="entidades">
       <p class="secao">Dubladores</p>
@@ -213,6 +205,16 @@ onActivated(focarSeVazio)
     <section v-if="mostrar('diretor') && diretores.length" class="entidades">
       <p class="secao">Diretores</p>
       <PessoasEncontradas :itens="cartoesDiretores" rotulo="Diretores" />
+    </section>
+
+    <section v-if="mostrar('filme') && filmesVisiveis.length" class="resultado-grupo">
+      <p class="secao">Filmes</p>
+      <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="filmesVisiveis" />
+    </section>
+
+    <section v-if="mostrar('serie') && seriesVisiveis.length" class="resultado-grupo">
+      <p class="secao">Séries</p>
+      <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="seriesVisiveis" />
     </section>
 
     <section v-if="mostrar('termo') && termos.length" class="entidades">
@@ -338,7 +340,7 @@ onActivated(focarSeVazio)
 .atalho-texto strong { font-family: var(--ui); font-size: 14px; }
 .atalho-texto small { color: var(--muted); font-size: 12px; }
 .secao {
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted);
@@ -364,7 +366,7 @@ onActivated(focarSeVazio)
   background: rgba(var(--gold-rgb), 0.08);
 }
 .termo-chip small {
-  font-size: 9px;
+  font-size: 10.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);

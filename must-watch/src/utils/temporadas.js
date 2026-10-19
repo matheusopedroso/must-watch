@@ -17,3 +17,15 @@ export function rotuloTemporadas(valor) {
   }
   return `${lista.length === 1 ? 'Temporada' : 'Temporadas'} ${partes.join(', ')}`
 }
+
+/*
+ * Página da temporada → "Ir para o próximo": o primeiro episódio já exibido (sem data conta como
+ * exibido) que a pessoa ainda não marcou. Só quando ela já viu algum desta temporada (quem não
+ * começou tem o primeiro logo no topo). → número do episódio ou null.
+ *   episodios: [{ numero, data: 'AAAA-MM-DD' | null }], visto(numero) → boolean, hoje: 'AAAA-MM-DD'
+ */
+export function proximoNaoVisto(episodios = [], visto = () => false, hoje = '') {
+  const exibidos = episodios.filter((e) => !e.data || !hoje || e.data <= hoje)
+  if (!exibidos.some((e) => visto(e.numero))) return null
+  return exibidos.find((e) => !visto(e.numero))?.numero ?? null
+}

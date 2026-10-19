@@ -230,7 +230,7 @@ const montarPluto = useJaAbriu(editandoPluto)
               <!-- passando agora num canal da Pluto TV -->
               <AoVivoPluto v-if="midia.titulo" :midia="midia" :versao="versaoPluto" />
             </span>
-            <h1 :class="{ 'com-logo': logo }">
+            <h1 class="titulo-pagina" :class="{ 'com-logo': logo, 'titulo-longo': !logo && (midia.titulo || '').length > 40 }">
               <img v-if="logo" class="logo-titulo" :src="imagem(logo, 'g')" :alt="midia.titulo" @error="logoFalhou" />
               <template v-else>{{ midia.titulo }}</template>
             </h1>
@@ -552,7 +552,7 @@ const montarPluto = useJaAbriu(editandoPluto)
   color: var(--teal);
   border: 1px solid rgba(111, 168, 160, 0.36);
   background: rgba(20, 16, 10, 0.34);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.15em;
   text-transform: uppercase;

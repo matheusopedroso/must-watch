@@ -95,14 +95,14 @@ const idDiretor = (nome) =>
               <RouterLink
                 v-if="idDiretor(nome)"
                 :to="`/diretor/${idDiretor(nome)}`"
-                class="credito-tag credito-link"
+                class="credito-tag credito-link alvo-toque"
               >{{ nome }}</RouterLink>
               <span v-else class="credito-tag">{{ nome }}</span>
             </template>
             <button
               v-if="midia.direcaoSerie.length > LIMITE_CREDITOS"
               type="button"
-              class="credito-tag credito-mais"
+              class="credito-tag credito-mais alvo-toque"
               :aria-expanded="creditoAberto('direcao')"
               @click="alternarCreditos('direcao')"
             >
@@ -117,7 +117,7 @@ const idDiretor = (nome) =>
             <button
               v-if="midia.roteiro.length > LIMITE_CREDITOS"
               type="button"
-              class="credito-tag credito-mais"
+              class="credito-tag credito-mais alvo-toque"
               :aria-expanded="creditoAberto('roteiro')"
               @click="alternarCreditos('roteiro')"
             >
@@ -187,7 +187,7 @@ const idDiretor = (nome) =>
   border-radius: 999px;
   border: 1px solid rgba(111, 168, 160, 0.34);
   color: var(--teal);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -202,7 +202,7 @@ const idDiretor = (nome) =>
   margin: 16px 0 0;
   min-height: 14px;
   color: var(--teal);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -221,7 +221,7 @@ const idDiretor = (nome) =>
 .credito-rotulo {
   padding-top: 8px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;

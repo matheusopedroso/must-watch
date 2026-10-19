@@ -112,7 +112,7 @@ const selo = computed(() => {
 .selo {
   position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 999px;
   background: rgba(10, 8, 5, 0.82); color: var(--cream); backdrop-filter: blur(6px);
-  font-family: var(--ui); font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+  font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
 }
 .selo.estreia { background: var(--gold); color: var(--sobre-destaque); }
 .selo.selo-dublado { top: 8px; bottom: auto; border: 1px solid rgba(var(--gold-rgb), 0.45); }
@@ -125,6 +125,6 @@ const selo = computed(() => {
 }
 .onde { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 22px; margin-top: 4px; }
 .logo { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; }
-.onde small { color: var(--muted); font-size: 10.5px; }
+.onde small { color: var(--muted); font-size: 11px; }
 .onde .sem { opacity: 0.7; }
 </style>

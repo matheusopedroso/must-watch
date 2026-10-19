@@ -365,7 +365,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
 }
 .salvar:disabled { opacity: 0.6; cursor: default; }
 .item.trocando { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.08); }
-.origem { display: block; margin-top: 4px; color: var(--muted); font-size: 10.5px; font-weight: 400; }
+.origem { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; font-weight: 400; }
 .trocar { margin-right: 8px; }
 .trocar:hover { border-color: var(--gold); }
 .trocar:hover svg { stroke: var(--gold); }

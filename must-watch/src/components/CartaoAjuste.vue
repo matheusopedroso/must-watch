@@ -123,7 +123,7 @@ function temConteudo(nos) {
   border-radius: 999px;
   background: rgba(244, 237, 224, 0.06);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;

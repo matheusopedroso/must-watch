@@ -228,7 +228,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
 
           <div class="hero-info">
             <span class="tipo-label">Episódio</span>
-            <h1>{{ episodio.nome }}</h1>
+            <h1 class="titulo-pagina" :class="{ 'titulo-longo': (episodio.nome || '').length > 40 }">{{ episodio.nome }}</h1>
             <button class="serie-link" type="button" @click="router.push({ name: 'detalhes', params: { tipo: 'serie', id: serieId } })">
               {{ serie?.name || 'Série' }}
             </button>

@@ -254,7 +254,7 @@ function tentarDeNovo(chave) {
 .servicos { flex-basis: 100%; flex-wrap: wrap; justify-content: center; }
 .servicos .chip { flex: 0 0 auto; }
 .chip-logo { width: 18px; height: 18px; object-fit: cover; }
-.chip-servico small { color: var(--muted); font-size: 10px; font-weight: 700; }
+.chip-servico small { color: var(--muted); font-size: 11px; font-weight: 700; }
 .chip-servico.ativo small { color: inherit; opacity: 0.75; }
 
 .vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 13px; }
@@ -269,5 +269,13 @@ function tentarDeNovo(chave) {
     mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
   }
   .servicos::-webkit-scrollbar { display: none; }
+  /* os tipos (Tudo… Cinema, Com dublagem) também numa linha só que rola, em vez de quebrar em duas */
+  .filtros {
+    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none;
+    width: calc(100% + 24px); margin-inline: -12px; padding: 0 32px 4px 12px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  .filtros::-webkit-scrollbar { display: none; }
+  .filtros > * { flex: 0 0 auto; }
 }
 </style>

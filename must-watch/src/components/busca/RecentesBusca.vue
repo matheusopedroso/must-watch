@@ -41,7 +41,7 @@ const ui = useUiStore()
   border-radius: 18px; border: 1px solid rgba(244, 237, 224, 0.12);
   background: rgba(26, 20, 13, 0.97); backdrop-filter: blur(14px); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
 }
-.recentes-topo { display: flex; justify-content: space-between; align-items: center; padding: 8px 8px 4px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.recentes-topo { display: flex; justify-content: space-between; align-items: center; padding: 8px 8px 4px; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .recentes-limpar { border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; letter-spacing: 0.06em; }
 .recentes-limpar:hover { color: var(--gold); }
 .recente { display: flex; align-items: center; border-radius: 12px; }

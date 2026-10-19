@@ -132,7 +132,7 @@ const abrir = (e) => router.push({ name: 'estudio', params: { id: e.id } })
 .info span { color: var(--muted); font-family: var(--ui); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .info .selo {
   justify-self: start; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(217, 138, 120, 0.5);
-  color: #d98a78; font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  color: #d98a78; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
 }
 .seta { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .cartao-esqueleto { cursor: default; animation: none; }

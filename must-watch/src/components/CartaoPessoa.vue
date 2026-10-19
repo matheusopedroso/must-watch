@@ -88,7 +88,7 @@ svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round
 .pessoa-info { min-width: 0; flex: 1; }
 .pessoa-titulo { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
 .nome { display: block; min-width: 0; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; }
-.personagem { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; line-height: 1.3; }
+.personagem { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: 11px; line-height: 1.3; }
 .acao-dublagem {
   position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px;
   border-radius: 50%; border: 1px solid rgba(244, 237, 224, 0.12); cursor: pointer;
@@ -100,7 +100,7 @@ svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round
 .acao-ver {
   flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px 0 8px;
   border-radius: 999px; border: 1px solid rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.08);
-  color: var(--gold); font-family: var(--ui); font-size: 10.5px; font-weight: 800;
+  color: var(--gold); font-family: var(--ui); font-size: 11px; font-weight: 800;
   letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
 }
 .acao-ver:hover { background: rgba(var(--gold-rgb), 0.18); border-color: var(--gold); }
@@ -124,7 +124,7 @@ svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round
   .pessoa { --foto-tamanho: 44px; }
   .pessoa-titulo { flex-direction: column; align-items: flex-start; gap: 4px; }
   .nome { font-size: 13.5px; }
-  .pessoa-titulo :slotted(.pessoa-extra) { font-size: 10px; letter-spacing: 0.06em; }
+  .pessoa-titulo :slotted(.pessoa-extra) { font-size: 11px; letter-spacing: 0.06em; }
   .acao-dublagem { width: 28px; height: 28px; }
   /* celular: volta ao ícone redondo, quantidade em bolinha no canto */
   .acao-ver { position: relative; justify-content: center; width: 28px; height: 28px; padding: 0; gap: 0; }

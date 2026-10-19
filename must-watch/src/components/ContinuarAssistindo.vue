@@ -234,7 +234,7 @@ font-size: 12px;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   font-family: var(--ui);
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.08em;
   line-height: 1.2;

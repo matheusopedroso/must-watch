@@ -134,7 +134,7 @@ watch(() => props.midia?.colecao?.id, () => {
 .passo.proximo { justify-content: flex-end; text-align: right; }
 .passo img { width: 30px; aspect-ratio: 2 / 3; flex: 0 0 auto; border-radius: 5px; object-fit: cover; }
 .passo span { display: grid; min-width: 0; }
-.passo small { color: var(--muted); font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.passo small { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .passo strong { font-family: var(--ui); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .passo .seta { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 </style>

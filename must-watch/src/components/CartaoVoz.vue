@@ -97,7 +97,7 @@ defineProps({
   border-radius: 999px;
   color: var(--erro);
   font-family: var(--ui);
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -118,7 +118,7 @@ defineProps({
   margin-top: 4px;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
@@ -151,7 +151,7 @@ defineProps({
   }
   .detalhe {
     margin-left: 0;
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.06em;
   }
   .selo {

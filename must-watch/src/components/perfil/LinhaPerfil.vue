@@ -95,7 +95,7 @@ defineEmits(['acionar'])
   border-radius: 999px;
   background: rgba(var(--gold-rgb), 0.14);
   color: var(--gold);
-  font-size: 10px;
+  font-size: 11px;
   font-style: normal;
   font-weight: 800;
   letter-spacing: 0.06em;

@@ -29,7 +29,7 @@ const linkJustWatch = computed(() => `https://www.justwatch.com/br/busca?q=${enc
   padding: 16px; border-radius: 18px;
   background: rgba(244, 237, 224, 0.035); border: 1px solid rgba(244, 237, 224, 0.08);
 }
-.kicker { margin-bottom: 16px; color: var(--muted); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
+.kicker { margin-bottom: 16px; color: var(--muted); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; }
 
 .largura-total { width: 100%; justify-content: center; margin-top: 4px; }
 </style>

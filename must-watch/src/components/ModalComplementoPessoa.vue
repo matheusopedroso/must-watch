@@ -349,10 +349,10 @@ function salvar() {
   display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px;
   border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.03);
 }
-.fonte-rotulo { padding: 0 8px 0 8px; color: var(--muted); font-size: 10.5px; }
+.fonte-rotulo { padding: 0 8px 0 8px; color: var(--muted); font-size: 11px; }
 .fonte button {
   padding: 4px 8px; border: 0; border-radius: 999px; background: none; color: var(--muted);
-  font-family: var(--ui); font-size: 10.5px; font-weight: 700; cursor: pointer;
+  font-family: var(--ui); font-size: 11px; font-weight: 700; cursor: pointer;
 }
 .fonte button.ativa { background: rgba(var(--gold-rgb), 0.9); color: var(--sobre-destaque); }
 .fonte button:disabled { opacity: 0.4; cursor: default; }

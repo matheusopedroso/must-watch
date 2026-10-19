@@ -317,7 +317,7 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted
 .previa-atual { color: #d9a63a !important; }
 .selo {
   padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
-  color: var(--muted); font-size: 10px; font-weight: 700; white-space: nowrap;
+  color: var(--muted); font-size: 11px; font-weight: 700; white-space: nowrap;
 }
 .novo .selo { border-color: rgba(111, 168, 160, 0.5); color: var(--teal); }
 .soma .selo { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }

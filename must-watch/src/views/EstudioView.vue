@@ -188,7 +188,7 @@ function compartilhar() {
               </span>
             </div>
 
-            <h1>{{ estudo.nome }}</h1>
+            <h1 class="titulo-pagina" :class="{ 'titulo-longo': (estudo.nome || '').length > 40 }">{{ estudo.nome }}</h1>
 
             <p v-if="estudo.fundacao || estudo.encerramento || estudo.localizacao || estudo.fundadores" class="linha-pessoa">
               <span v-if="estudo.fundacao">Fundado em {{ estudo.fundacao }}</span>
@@ -397,7 +397,7 @@ function compartilhar() {
 
 /* só do Estúdio */
 
-.estudio-page .desativada-label { padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(217,138,120,.5); color: #d98a78; font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.estudio-page .desativada-label { padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(217,138,120,.5); color: #d98a78; font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .estudio-page .poster-estudio {
   display: grid;
   place-items: center;
@@ -425,7 +425,7 @@ function compartilhar() {
 .decada-col { flex: 1 0 34px; display: grid; justify-items: center; gap: 4px; height: 100%; grid-template-rows: 1fr auto; }
 .decada-barra { display: flex; align-items: flex-end; width: 100%; max-width: 28px; height: 100%; }
 .decada-barra span { width: 100%; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--gold), rgba(var(--gold-rgb), 0.45)); }
-.decada-col small { color: var(--muted); font-size: 10px; font-weight: 700; }
+.decada-col small { color: var(--muted); font-size: 11px; font-weight: 700; }
 .decada-titulo { font-family: var(--display); font-size: 15px; font-weight: 700; }
 .decada-titulo span { color: var(--muted); font-family: var(--ui); font-size: 12px; }
 </style>

@@ -1,4 +1,5 @@
 <script>
+import { veioDoVoltar } from '@/utils/voltarDoNavegador'
 /*
  * Pilha compartilhada por todos os modais: o Esc e o "voltar" fecham só o de cima.
  * Cada item: { id, fechar }.
@@ -11,27 +12,17 @@ let sequencia = 0
  * Botão/gesto "voltar" do celular com modal aberto: fecha o modal em vez de sair da
  * página. Sem mexer no histórico (pushState/back brigavam com o roteador: um modal
  * fechando desfazia a navegação seguinte e outro modal abria e fechava na hora).
- * Como funciona: um "popstate" (voltar do navegador) marca a navegação; o guarda do
- * roteador a cancela se houver modal aberto (o roteador repõe a URL) e fecha o de cima.
+ * Como funciona: um "popstate" (voltar do navegador) marca a navegação (utils/voltarDoNavegador.js,
+ * registrado antes do roteador); o guarda do roteador a cancela se houver modal aberto (o
+ * roteador repõe a URL) e fecha o de cima.
  * Cliques em links (router.push) não passam pelo popstate e seguem normalmente.
  */
 let instalado = false
-let veioDoVoltar = false
 function instalarVoltar(router) {
   if (instalado || !router) return
   instalado = true
-  // a marca vale só para a navegação que o próprio popstate dispara (logo em seguida);
-  // a reposição de URL feita pelo roteador também gera popstate, e não pode ficar valendo
-  let limpar = null
-  window.addEventListener('popstate', () => {
-    veioDoVoltar = true
-    clearTimeout(limpar)
-    limpar = setTimeout(() => { veioDoVoltar = false }, 400)
-  })
   router.beforeEach(() => {
-    const voltar = veioDoVoltar
-    veioDoVoltar = false
-    if (!voltar || !pilha.length) return true
+    if (!veioDoVoltar() || !pilha.length) return true
     pilha[pilha.length - 1].fechar()
     return false
   })

@@ -1,5 +1,6 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import ModalBase from './ModalBase.vue'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
@@ -27,6 +28,9 @@ async function entrar() {
 function fechar() {
   ui.fecharLoginObrigatorio()
 }
+// fica no App (vale para qualquer tela): trocou de página, o pedido de login era da anterior
+const route = useRoute()
+watch(() => route.path, () => { if (ui.loginObrigatorio) fechar() })
 </script>
 
 <template>

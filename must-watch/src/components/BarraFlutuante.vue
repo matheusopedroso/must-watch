@@ -21,10 +21,13 @@ const emit = defineEmits(['voltar', 'compartilhar'])
  * ela entra depois de rolar um pouco (CSS em max-width 560px).
  */
 const noTopo = ref(true)
+// o nome na barra só depois de rolar além do título grande da página (antes ele aparecia duas vezes)
+const comNome = ref(false)
 let agendado = false
 function medir() {
   agendado = false
   noTopo.value = window.scrollY < 140
+  comNome.value = window.scrollY > 320
 }
 const aoRolar = () => {
   if (!agendado) { agendado = true; requestAnimationFrame(medir) }
@@ -61,7 +64,9 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
 
     <div
       class="barra-titulo overflow-hidden txt-weight-bold"
+      :class="{ 'sem-nome': !comNome }"
       :title="props.titulo || props.tituloFallback"
+      :aria-hidden="!comNome"
     >
       {{ props.titulo || props.tituloFallback }}
     </div>
@@ -136,7 +141,9 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
   stroke-linejoin: round;
 }
 
+.barra-titulo.sem-nome { opacity: 0; }
 .barra-titulo {
+  transition: opacity 0.2s ease;
   min-width: 0;
   text-align: left;
   font-size: var(--barra-tamanho-titulo);

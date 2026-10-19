@@ -152,7 +152,7 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
 .faixa-selo {
   position: absolute; left: 8px; bottom: 8px; z-index: 1; padding: 4px 8px; border-radius: 999px;
   background: rgba(10, 8, 5, 0.82); color: var(--cream); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  font-family: var(--ui); font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.2;
+  font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.2;
   text-transform: uppercase; white-space: nowrap;
 }
 /* no pôster, o selo fica em cima: embaixo ele tapava o nome que vem na arte (ex.: "SILO") */

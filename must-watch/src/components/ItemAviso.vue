@@ -86,7 +86,7 @@ defineProps({
   border-radius: 999px;
   background: rgba(111, 168, 160, 0.12);
   color: var(--teal);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;

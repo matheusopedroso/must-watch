@@ -9,6 +9,7 @@ import { useAvisosStore } from '@/stores/avisos'
 import { useConfigStore } from '@/stores/config'
 import { abasEscolhidas } from '@/utils/aparencia'
 import { usePlano } from '@/composables/usePlano'
+import { voltarAoTopo } from '@/router/rolagem'
 
 const props = defineProps({
   navegacaoOculta: { type: Boolean, default: false },
@@ -43,6 +44,9 @@ const abasPc = computed(() => (conta.usuario?.admin
   : abas.value))
 
 const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWith(para))
+// tocar na aba da tela que já está aberta: volta ao topo (como nos apps) — o link segue normal
+// (tira a ?aba/filtro), e sem isso a página ficava parada onde estava
+const tocarAba = (para) => { if (route.path === para) voltarAoTopo() }
 </script>
 
 <template>
@@ -60,6 +64,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
         :key="aba.id"
         :to="aba.para"
         :class="['p-t-sx', 'p-r-default', 'p-b-sx', 'p-l-default', 'radius-default', { active: ativa(aba.para) }]"
+        @click="tocarAba(aba.para)"
       >
         <svg class="icon icon-default" viewBox="0 0 24 24" aria-hidden="true">
           <template v-if="aba.icone === 'inicio'">
@@ -98,6 +103,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
       :key="aba.id"
       :to="aba.para"
       :class="['p-t-sx', 'p-r-sx', 'p-b-sx', 'p-l-sx', 'radius-md', { active: ativa(aba.para) }]"
+      @click="tocarAba(aba.para)"
     >
       <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
         <template v-if="aba.icone === 'inicio'">
@@ -168,7 +174,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   gap: 8px;
   color: var(--muted);
   text-decoration: none;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -253,7 +259,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   gap: 0;
   color: var(--muted);
   text-decoration: none;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -338,7 +344,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 
   .mobile-tabbar a {
     padding: 8px;
-    font-size: 9px;
+    font-size: 10.5px;
   }
 
   .mobile-tabbar svg {

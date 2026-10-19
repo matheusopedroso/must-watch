@@ -4,6 +4,10 @@
  * Só em telas de toque (pointer: coarse); no mouse fica como está.
  * O ::after precisa ficar preso ao botão: todos ganham position: relative aqui, com
  * especificidade baixa — quem já é absolute no próprio componente (scoped) continua absolute.
+ *
+ * Para um botão ou link pequeno novo, em vez de acrescentar a classe dele aqui, use:
+ *   .alvo-toque        botão/ícone pequeno (estende 7px em volta)
+ *   .alvo-toque-texto  link de texto numa linha baixa (estende mais na vertical)
  */
 @media (pointer: coarse) {
   .pilula,
@@ -13,7 +17,9 @@
   .pedir-remocao,
   .botao-redondo,
   .temporada-marcar,
-  .fechar {
+  .fechar,
+  .alvo-toque,
+  .alvo-toque-texto {
     position: relative;
   }
 
@@ -24,7 +30,9 @@
   .pedir-remocao::after,
   .botao-redondo::after,
   .temporada-marcar::after,
-  .fechar::after {
+  .fechar::after,
+  .alvo-toque::after,
+  .alvo-toque-texto::after {
     content: '';
     position: absolute;
     inset: -7px;
@@ -34,6 +42,9 @@
   .pilula::after,
   .pedir-remocao::after {
     inset: -10px -4px;
+  }
+  .alvo-toque-texto::after {
+    inset: -14px -4px;
   }
 
   /* bolinhas do carrossel: 7px de altura */

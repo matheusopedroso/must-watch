@@ -41,7 +41,7 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
       <button
         v-for="tipo in FILTROS_CONTEUDO"
         :key="tipo.id"
-        class="tipo"
+        class="tipo alvo-toque"
         :class="{ ativo: sessao.tipoConteudo === tipo.id }"
         :aria-pressed="sessao.tipoConteudo === tipo.id"
         @click="sessao.tipoConteudo = tipo.id"
@@ -69,7 +69,7 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
     <button
       v-for="m in MOMENTOS"
       :key="m.id"
-      class="subtipo"
+      class="subtipo alvo-toque"
       :class="{ ativo: sessao.momento === m.id }"
       :aria-pressed="sessao.momento === m.id"
       :title="m.dica"
@@ -83,7 +83,7 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
     <button
       v-for="subtipo in TV_SUBTIPOS_BR"
       :key="subtipo.id"
-      class="subtipo"
+      class="subtipo alvo-toque"
       :class="{ ativo: sessao.tvSubtipo === subtipo.id }"
       :aria-pressed="sessao.tvSubtipo === subtipo.id"
       @click="sessao.tvSubtipo = subtipo.id"
@@ -96,14 +96,14 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
     <button
       v-for="genero in [{ id: null, nome: 'Todos' }, ...generos]"
       :key="genero.id ?? 'todos'"
-      class="subtipo"
+      class="subtipo alvo-toque"
       :class="{ ativo: generoAtivo(escolhidos, genero.id) }"
       :aria-pressed="generoAtivo(escolhidos, genero.id)"
       @click="escolherGenero(genero.id)"
     >
       {{ genero.nome }}
     </button>
-    <button class="subtipo subtipo-mais" type="button" @click="abrirFiltros">
+    <button class="subtipo subtipo-mais alvo-toque" type="button" @click="abrirFiltros">
       Mais gêneros
     </button>
   </nav>
@@ -152,13 +152,15 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
   display: flex;
   gap: 8px;
   width: 100%;
-  margin: 8px 0 32px;
-  padding: 0;
+  /* 8px por dentro, em cima e embaixo: a faixa rola de lado e corta o que passa da borda —
+     sem essa folga, a área de toque maior dos chips (alvo-toque) era cortada */
+  margin: 0 0 24px;
+  padding: 8px 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
 /* momento logo acima dos gêneros/formatos: as duas linhas ficam juntas */
-.momentos:has(+ .subtipos-tv, + .subtipos-filmes) { margin-bottom: 8px; }
+.momentos:has(+ .subtipos-tv, + .subtipos-filmes) { margin-bottom: 0; }
 .subtipos-tv::-webkit-scrollbar,
 .subtipos-filmes::-webkit-scrollbar { display: none; }
 .subtipo {

@@ -98,7 +98,7 @@ const dataCurta = (valor) => {
 .cartao-avaliacao:hover { border-color: rgba(var(--gold-rgb), 0.4); }
 .autor { display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--ui); }
 .autor img, .autor-vazio { width: 24px; height: 24px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; }
-.autor-vazio { display: grid; place-items: center; background: var(--ink-2); color: var(--muted); font-size: 10px; }
+.autor-vazio { display: grid; place-items: center; background: var(--ink-2); color: var(--muted); font-size: 11px; }
 .autor strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .autor small { margin-left: auto; color: var(--muted); font-size: 11px; }
 .nota { color: var(--gold); font-family: var(--ui); font-size: 13px; font-weight: 800; }

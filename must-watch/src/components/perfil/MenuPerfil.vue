@@ -228,7 +228,7 @@ async function sairDaqui() {
   border-radius: 999px;
   background: var(--gold);
   color: var(--sobre-destaque);
-  font-size: 10px;
+  font-size: 11px;
   font-style: normal;
   font-weight: 800;
   line-height: 1;

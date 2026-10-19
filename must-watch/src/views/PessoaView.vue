@@ -239,7 +239,7 @@ async function abrirEpisodios(obra) {
                  alinham com o pé da FOTO, não com o pé desta legenda -->
             <div class="rodape-foto">
               <p v-if="creditoFoto" class="credito-foto">
-                Foto: <a :href="creditoFoto.url" target="_blank" rel="noopener">{{ creditoFoto.nome }}</a><template v-if="pessoa.creditoFoto"> · {{ pessoa.creditoFoto }}</template>
+                Foto: <a class="alvo-toque-texto" :href="creditoFoto.url" target="_blank" rel="noopener">{{ creditoFoto.nome }}</a><template v-if="pessoa.creditoFoto"> · {{ pessoa.creditoFoto }}</template>
               </p>
             </div>
           </div>
@@ -255,7 +255,7 @@ async function abrirEpisodios(obra) {
                 {{ semTmdb ? 'sem TMDB' : `#${pessoa.id}` }}
               </small>
             </div>
-            <h1>{{ pessoa.nome }}</h1>
+            <h1 class="titulo-pagina" :class="{ 'titulo-longo': (pessoa.nome || '').length > 40 }">{{ pessoa.nome }}</h1>
 
             <!-- nascimento (com a idade) e local numa linha discreta, logo abaixo do nome -->
             <p v-if="linhaPessoa.length" class="linha-pessoa">
@@ -489,7 +489,7 @@ async function abrirEpisodios(obra) {
   .rodape-foto { position: absolute; top: 100%; left: 0; right: 0; }
 }
 .credito-foto {
-  margin: 8px 0 0; color: var(--muted); font-family: var(--ui); font-size: 10.5px; text-align: center;
+  margin: 8px 0 0; color: var(--muted); font-family: var(--ui); font-size: 11px; text-align: center;
 }
 .credito-foto a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .credito-foto a:hover { color: var(--gold); }

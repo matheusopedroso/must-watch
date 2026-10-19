@@ -71,7 +71,7 @@ const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !
         <p class="biografia" :class="{ recolhida: biografiaLonga && !biografiaAberta }">{{ pessoa.biografia }}</p>
         <button
           v-if="biografiaLonga"
-          class="biografia-ler-mais m-t-sx"
+          class="biografia-ler-mais alvo-toque-texto m-t-sx"
           type="button"
           :aria-expanded="biografiaAberta"
           @click="biografiaAberta = !biografiaAberta"
@@ -80,7 +80,7 @@ const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !
         </button>
         <!-- texto de fonte aberta (CC BY-SA): o crédito vai junto -->
         <p v-if="creditoBiografia" class="credito-biografia txt-color-muted m-t-sx">
-          Biografia: <a :href="creditoBiografia.url" target="_blank" rel="noopener">{{ creditoBiografia.nome }}</a> (CC BY-SA)
+          Biografia: <a class="alvo-toque-texto" :href="creditoBiografia.url" target="_blank" rel="noopener">{{ creditoBiografia.nome }}</a> (CC BY-SA)
         </p>
       </template>
 

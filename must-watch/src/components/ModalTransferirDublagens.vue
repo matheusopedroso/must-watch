@@ -242,7 +242,7 @@ function confirmar() {
 </template>
 
 <style scoped>
-small { color: var(--muted); font-weight: 400; font-size: 10.5px; }
+small { color: var(--muted); font-weight: 400; font-size: 11px; }
 .rotulo { display: block; margin: 0 4px 8px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .aviso { font-size: 12px; color: var(--muted); margin: 8px 4px 0; }
 .lista-pessoas { display: grid; gap: 8px; margin-top: 8px; }

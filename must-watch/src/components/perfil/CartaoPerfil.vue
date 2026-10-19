@@ -163,7 +163,7 @@ a.numero:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .numeros b { font-family: var(--display); font-size: 22px; font-weight: 800; line-height: 1; }
 .numeros span {
   color: rgba(42, 31, 8, 0.7);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;

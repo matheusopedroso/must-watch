@@ -71,7 +71,7 @@ const dica = computed(() => {
 .selo-pluto {
   padding: 4px 8px; border-radius: 999px; color: #ff8a8d; text-decoration: none;
   border: 1px solid rgba(229, 72, 77, 0.5); background: rgba(20, 16, 10, 0.34);
-  font-size: 10px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
 }
 .selo-pluto:hover, .selo-pluto:focus-visible { border-color: #e5484d; color: #fff; }
 .ponto { width: 8px; height: 8px; flex: 0 0 auto; background: #e5484d; animation: piscar 1.4s ease-in-out infinite; }
@@ -79,6 +79,6 @@ const dica = computed(() => {
 /* ainda não está no ar: sem piscar, ponto vazado */
 .em-breve { color: var(--cream); border-color: rgba(244, 237, 224, 0.28); }
 .em-breve .ponto { background: transparent; box-shadow: inset 0 0 0 1.5px #e5484d; animation: none; }
-@media (max-width: 560px) { .selo-pluto { font-size: 9px; } }
+@media (max-width: 560px) { .selo-pluto { font-size: 10.5px; } }
 @media (prefers-reduced-motion: reduce) { .ponto { animation: none; } }
 </style>

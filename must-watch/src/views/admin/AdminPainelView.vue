@@ -54,13 +54,13 @@ const GRUPOS = [
     itens: [
       {
         rota: 'auditoria', titulo: 'Auditoria das dublagens',
-        descricao: 'Títulos em que a automação deu erro ou não encontrou dublagem, para revisar.',
+        descricao: 'Erros da automação, dublagens para conferir, vínculos e páginas da wiki que mudaram, e os índices de leitura.',
         status: null,
         icone: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9',
       },
       {
         rota: 'fila-dublagem', titulo: 'Fila de dublagem',
-        descricao: 'Títulos populares que ainda não têm dublagem no app, para importar primeiro.',
+        descricao: 'O que importar primeiro: os populares sem dublagem e o que os testadores mais querem.',
         status: null,
         icone: 'M4 6h16M4 12h16M4 18h10',
       },

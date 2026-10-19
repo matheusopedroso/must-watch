@@ -123,7 +123,7 @@ async function alternarTemporada(t) {
 .temporada-cartao:focus-visible { outline: none; }
 .temporada-progresso {
   position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 999px;
-  background: rgba(10, 8, 5, 0.82); color: var(--cream); font-family: var(--ui); font-size: 10px; font-weight: 800;
+  background: rgba(10, 8, 5, 0.82); color: var(--cream); font-family: var(--ui); font-size: 11px; font-weight: 800;
 }
 .temporada-progresso.completa { background: var(--teal); color: #08201d; }
 .temporada-nome { margin-top: 8px; font-family: var(--ui); font-size: 14px; font-weight: 600; }

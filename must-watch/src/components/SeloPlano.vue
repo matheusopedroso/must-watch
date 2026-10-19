@@ -53,7 +53,7 @@ const explicacao = computed(() => {
   background: rgba(var(--gold-rgb), 0.12);
   color: var(--gold);
   font-family: var(--ui);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;

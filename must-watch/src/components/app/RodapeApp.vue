@@ -16,16 +16,16 @@ const ui = useUiStore()
   <footer class="rodape-app d-grid gap-sx">
     <p>
       Dados de filmes e séries: TMDB · Dublagem:
-      <a href="https://dublagem.fandom.com/" target="_blank" rel="noopener">Dublagem Wiki</a>
+      <a class="alvo-toque-texto" href="https://dublagem.fandom.com/" target="_blank" rel="noopener">Dublagem Wiki</a>
       (CC BY-SA, pode conter erros) · Histórico: Trakt
     </p>
     <p class="d-flex justify-center flex-wrap gap-sx">
-      <RouterLink :to="{ name: 'sobre' }">Sobre o Must Watch e créditos</RouterLink>
+      <RouterLink class="alvo-toque-texto" :to="{ name: 'sobre' }">Sobre o Must Watch e créditos</RouterLink>
       <span aria-hidden="true">·</span>
-      <button type="button" @click="ui.abrirRelato()">Reportar um problema</button>
+      <button class="alvo-toque-texto" type="button" @click="ui.abrirRelato()">Reportar um problema</button>
       <template v-if="instalacao.modo">
         <span aria-hidden="true">·</span>
-        <button type="button" @click="instalacao.pedirBanner()">Instalar o app</button>
+        <button class="alvo-toque-texto" type="button" @click="instalacao.pedirBanner()">Instalar o app</button>
       </template>
     </p>
   </footer>

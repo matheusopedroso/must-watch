@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { rolagemEntreTelas } from './rolagem'
 /*
  * A Início vem junto com o app (não sob demanda): é a tela de quase toda abertura, e assim o
  * código dela baixa em paralelo com o resto, em vez de só depois que o app sobe — no celular
@@ -105,10 +106,8 @@ const router = createRouter({
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
   // ao trocar de tela, sobe para o topo; ao usar o "voltar", mantém a posição.
-  scrollBehavior(to, from, posicaoSalva) {
-    if (to.path === from.path) return false
-    return posicaoSalva || { top: 0 }
-  },
+  // voltar devolve a posição quando a tela já tem altura para ela (router/rolagem.js)
+  scrollBehavior: rolagemEntreTelas,
 })
 
 /*

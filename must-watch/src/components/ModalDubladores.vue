@@ -154,7 +154,7 @@ async function puxarDaWiki(d) {
 .star {
   display: inline-block; margin-left: 8px; padding: 4px 8px; border-radius: 999px; vertical-align: 1px;
   border: 1px solid rgba(var(--gold-rgb), 0.5); color: var(--gold);
-  font-family: var(--ui); font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
 }
 .observacao { display: block; margin-top: 4px; color: var(--gold); font-family: var(--ui); font-size: 11px; font-style: italic; }
 svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

@@ -336,7 +336,7 @@ function abrir(d) {
 .nome, .estudio { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nome { font-size: 13px; line-height: 1.3; }
 .papel { max-width: 100%; color: var(--muted); font-size: 11.5px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.estudio { color: var(--gold); font-size: 10.5px; font-weight: 700; line-height: 1.5; }
+.estudio { color: var(--gold); font-size: 11px; font-weight: 700; line-height: 1.5; }
 @media (max-width: 560px) {
   .voz { grid-template-rows: 84px auto auto auto; }
   .rostos { height: 84px; }
@@ -348,7 +348,7 @@ function abrir(d) {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 24px; margin: 0;
   padding: 16px 16px; border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
 }
-.ficha-dublagem dt { color: var(--muted); font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.ficha-dublagem dt { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .ficha-dublagem dd { margin: 4px 0 0; color: var(--cream); font-size: 13px; line-height: 1.4; }
 .acoes-cabecalho { display: flex; gap: 8px; }
 .modal-titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 22px; text-align: center; }
@@ -388,7 +388,7 @@ function abrir(d) {
 }
 .ficha-linha { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 4px 16px; padding: 16px 16px; }
 .ficha-linha + .ficha-linha { border-top: 1px solid rgba(244, 237, 224, 0.06); }
-.ficha-linha dt { color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 4px; }
+.ficha-linha dt { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 4px; }
 .ficha-linha dd { margin: 0; display: grid; gap: 4px; color: var(--cream); font-size: 13.5px; line-height: 1.45; }
 @media (max-width: 560px) { .ficha-linha { grid-template-columns: minmax(0, 1fr); } }
 .ficha-linha dd.pilulas { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -407,10 +407,10 @@ function abrir(d) {
   .foto { width: 64px; height: 64px; }
   .rostos.varios .foto { width: 50px; height: 50px; }
   .rostos.varios .foto + .foto { margin-left: -16px; }
-  .mais { width: 24px; height: 24px; font-size: 10px; }
+  .mais { width: 24px; height: 24px; font-size: 11px; }
   .nome { font-size: 12px; }
-  .papel { font-size: 10.5px; }
-  .estudio { font-size: 9.5px; }
+  .papel { font-size: 11px; }
+  .estudio { font-size: 10.5px; }
 }
 /* elenco da versão: lista simples, no tamanho dos campos da ficha */
 .elenco-versao ul { margin: 0; padding: 0 16px; list-style: none; font-size: 13.5px; line-height: 1.45; }

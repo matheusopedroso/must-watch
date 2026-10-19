@@ -147,7 +147,7 @@ const rotuloAtual = (d) => (!d.biografia ? 'sem biografia' : d.origemBiografia =
 .item.marcado { border-color: rgba(var(--gold-rgb), 0.4); }
 .linha { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .linha strong { font-size: 13px; }
-.selo-atual { margin-left: auto; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; }
+.selo-atual { margin-left: auto; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
 .previa { margin: 8px 0 0 24px; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .mais { margin-top: 8px; }
 </style>

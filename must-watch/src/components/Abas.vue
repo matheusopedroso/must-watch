@@ -213,7 +213,7 @@ onMounted(() => trazerAtivaParaAVista(false))
 @media (max-width: 500px) {
   .v-capsula .aba-item {
     padding-inline: 16px;
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.04em;
   }
 }

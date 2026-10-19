@@ -19,6 +19,8 @@ import { voltarPara } from '@/utils/navegacao'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { codigoEpisodio, dataCurta as formatarData, plural, rotuloEstreia } from '@/utils/midia'
 import { dadosDaTemporada, nomeDeArquivo, notasDosEpisodios } from '@/utils/cartaoCompartilhar'
+import { proximoNaoVisto } from '@/utils/temporadas'
+import { dataLocal } from '@/utils/descobrir'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import Abas from '@/components/Abas.vue'
@@ -63,8 +65,10 @@ const { elenco, carregandoElenco, listaElenco, comFotoLocal, dubladoresNaTempora
 })
 
 // ?episodio=N (vindo do "Continuar assistindo" ou das novidades): rola até ele e destaca
-async function focarEpisodio() {
-  const alvo = Number(route.query.episodio)
+const focarEpisodio = () => irParaEpisodio(Number(route.query.episodio))
+// "Ir para o próximo": o primeiro já exibido que a pessoa não marcou (utils/temporadas.js)
+const proximo = computed(() => proximoNaoVisto(episodios.value || [], vistoEp, dataLocal(new Date())))
+async function irParaEpisodio(alvo) {
   if (!alvo) return
   await nextTick()
   requestAnimationFrame(() => {
@@ -164,8 +168,8 @@ function compartilhar() {
           </div>
           <div class="hero-info">
             <span class="tipo-label">Temporada</span>
-            <h1>{{ tituloTemporada }}</h1>
-            <button class="original serie-link" type="button" @click="router.push({ name: 'detalhes', params: { tipo: 'serie', id: serieId } })">
+            <h1 class="titulo-pagina" :class="{ 'titulo-longo': (tituloTemporada || '').length > 40 }">{{ tituloTemporada }}</h1>
+            <button class="original serie-link alvo-toque-texto" type="button" @click="router.push({ name: 'detalhes', params: { tipo: 'serie', id: serieId } })">
               {{ serie.titulo }}
             </button>
 
@@ -224,6 +228,10 @@ function compartilhar() {
         <Abas v-model="aba" :abas="ABAS" variante="capsula" rotulo="Seções da temporada" />
 
         <section v-if="aba === 'episodios'" class="painel">
+          <!-- já começou a temporada: um toque leva ao próximo que não viu (a lista no celular é longa) -->
+          <button v-if="!carregando && proximo" class="pilula destaque ir-proximo m-b-default" type="button" @click="irParaEpisodio(proximo)">
+            Ir para o E{{ proximo }}, o próximo que você não viu
+          </button>
           <div v-if="carregando" class="episodios-lista">
             <div v-for="n in 3" :key="n" class="episodio-item esqueleto episodio-esqueleto" aria-hidden="true"></div>
           </div>
@@ -233,7 +241,6 @@ function compartilhar() {
               :id="`episodio-${serieId}-${numero}-${episodio.numero}`"
               :key="episodio.id || episodio.numero"
               class="episodio-item lista-longa-item"
-              style="--altura-estimada: 180px"
               role="button"
               tabindex="0"
               @click="abrirEpisodio(episodio)"
@@ -247,7 +254,7 @@ function compartilhar() {
                   v-if="episodio.imagem"
                   :src="imagem(episodio.imagem, 'm')"
                   :srcset="srcsetCena(episodio.imagem)"
-                  sizes="(max-width: 560px) 100vw, 320px"
+                  sizes="(max-width: 560px) 120px, (max-width: 760px) 100vw, 320px"
                   :alt="`${episodio.numero}. ${episodio.nome}`"
                   loading="lazy"
                   decoding="async"
@@ -388,7 +395,7 @@ function compartilhar() {
 }
 .progresso-episodios {
   color: var(--teal);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -408,7 +415,7 @@ function compartilhar() {
   color: var(--teal);
   padding: 8px 16px;
   font-family: var(--ui);
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -427,6 +434,7 @@ function compartilhar() {
   gap: 16px;
 }
 .episodio-item {
+  --altura-estimada: 180px; /* lista longa: altura reservada antes de desenhar (no celular compacto, menos) */
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr);
   gap: 16px;
@@ -490,7 +498,7 @@ function compartilhar() {
   flex-wrap: wrap;
   gap: 8px 16px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -541,7 +549,7 @@ function compartilhar() {
 }
 .episodio-nota {
   color: var(--gold);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
 }
 .episodio-esqueleto {
@@ -594,7 +602,7 @@ function compartilhar() {
 .modal-episodio-numero { color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
 .modal-episodio-info { min-width: 0; }
 .modal-episodio-info strong { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.modal-episodio-info span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+.modal-episodio-info span { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
 .modal-episodio-personagem { max-width: 220px; color: var(--muted); font-size: 11px; text-align: right; }
 .modal-episodios-carregando, .modal-episodios-vazio { color: var(--muted); font-size: 13px; padding: 16px 4px; }
 @media (max-width: 760px) {
@@ -612,6 +620,26 @@ function compartilhar() {
   .modal-episodio-item { grid-template-columns: 62px minmax(0, 1fr); }
   .modal-episodio-personagem { grid-column: 2; max-width: none; text-align: left; }
 }
-@media (max-width: 500px) {
+/*
+ * celular: lista compacta — miniatura 16:9 à esquerda, texto à direita, sinopse em 2 linhas.
+ * Antes cada episódio era a cena na largura toda + o texto (16 episódios ≈ 5.500px de página).
+ */
+@media (max-width: 560px) {
+  .episodios-lista { gap: 8px; }
+  .episodio-item { --altura-estimada: 104px; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; align-items: start; border-radius: 12px; }
+  .episodio-capa, .episodio-capa img, .episodio-capa-vazia { min-height: 0; }
+  .episodio-capa { aspect-ratio: 16 / 9; margin: 8px 0 8px 8px; overflow: hidden; border-radius: 8px; }
+  .episodio-capa-vazia { font-size: 1rem; }
+  .episodio-selo { left: 4px; bottom: 4px; padding: 2px 4px; }
+  .episodio-corpo { padding: 8px 8px 8px 0; }
+  .episodio-meta { gap: 4px 8px; }
+  .episodio-titulo { gap: 8px; margin: 4px 0; }
+  .episodio-corpo h3 {
+    font-size: 0.95rem; line-height: 1.25;
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .episodio-corpo p { font-size: 12px; line-height: 1.5; -webkit-line-clamp: 2; }
+  .episodio-acoes { margin-top: 4px; }
+  .ir-proximo { width: 100%; }
 }
 </style>

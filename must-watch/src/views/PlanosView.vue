@@ -132,7 +132,7 @@ const liberaODestacado = (p) => destacado.value && p.recursos.find((r) => r.id =
   padding: 4px 8px;
   border: 1px solid rgba(244, 237, 224, 0.18);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
