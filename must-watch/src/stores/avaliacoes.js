@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { carregarAvaliacoesPublicas, removerAvaliacaoPublicaFirebase, ocultarAvaliacaoPublicaFirebase, salvarAvaliacaoPublicaFirebase } from '@/services/firebase/avaliacoes'
 import { obterUsuarioFirebase, garantirUsuarioFirebase, obterEstadoContaFirebase } from '@/services/firebase/base'
+import { notaDublagemValida } from '@/utils/notaDublagem'
 
 export const useAvaliacoesStore = defineStore('avaliacoes', () => {
   const dados = useLocalStorage('mustwatch:avaliacoes', {})
@@ -22,13 +23,14 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
     const spoiler = Boolean(valor.spoiler)
     const oculto = Boolean(valor.oculto)
     const atualizadoEm = Number(valor.atualizadoEm) || Date.now()
-    return { nota, tags, descricao, spoiler, oculto, atualizadoEm }
+    return { nota, notaDublagem: notaDublagemValida(valor.notaDublagem), tags, descricao, spoiler, oculto, atualizadoEm }
   }
 
   const normalizarPublica = (valor) => ({
     id: String(valor?.id || valor?.userId || ''),
     userId: String(valor?.userId || ''),
     nota: Number.isInteger(Number(valor?.nota)) ? Number(valor.nota) : null,
+    notaDublagem: notaDublagemValida(valor?.notaDublagem),
     tags: Array.isArray(valor?.tags) ? valor.tags.map((tag) => String(tag)).filter(Boolean).slice(0, 20) : [],
     descricao: typeof valor?.descricao === 'string' ? valor.descricao : '',
     spoiler: Boolean(valor?.spoiler),
@@ -134,6 +136,7 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
         if (minhaAvaliacao && (!minhaAvaliacao.nome || minhaAvaliacao.nome === 'Visitante' || minhaAvaliacao.foto !== fotoPerfil)) {
           await salvarAvaliacaoPublicaFirebase(uid, chave, {
             nota: minhaAvaliacao.nota,
+            notaDublagem: minhaAvaliacao.notaDublagem, // regravar o nome não pode apagar a nota da dublagem
             tags: minhaAvaliacao.tags,
             descricao: minhaAvaliacao.descricao,
             spoiler: minhaAvaliacao.spoiler,

@@ -1,5 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue'
+import IconeApp from '@/components/IconeApp.vue'
+import { NOTAS_DUBLAGEM } from '@/utils/notaDublagem'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -10,6 +12,7 @@ const props = defineProps({
 const emit = defineEmits(['salvar', 'fechar', 'remover'])
 
 const nota = ref(null)
+const notaDublagem = ref(null) // 1 a 5, ou null: "não vi dublado" (utils/notaDublagem.js)
 const tags = ref([])
 const tagTexto = ref('')
 const descricao = ref('')
@@ -18,6 +21,7 @@ let bodyOverflowAnterior = ''
 
 function carregarAvaliacao() {
   nota.value = props.avaliacao?.nota ?? null
+  notaDublagem.value = props.avaliacao?.notaDublagem ?? null
   tags.value = Array.isArray(props.avaliacao?.tags) ? [...props.avaliacao.tags] : []
   tagTexto.value = ''
   descricao.value = props.avaliacao?.descricao ?? ''
@@ -40,6 +44,7 @@ function removerTag(index) {
 function salvar() {
   emit('salvar', {
     nota: nota.value,
+    notaDublagem: notaDublagem.value,
     tags: [...tags.value],
     descricao: descricao.value,
     spoiler: spoiler.value,
@@ -112,6 +117,32 @@ watch(
                   {{ n - 1 }}
                 </button>
               </div>
+            </section>
+
+            <!-- a dublagem tem nota própria (opcional): o diferencial do app -->
+            <section class="avaliacao-secao">
+              <div class="avaliacao-secao-topo">
+                <label><IconeApp nome="microfone" class="icone-dublagem" />E a dublagem?</label>
+                <strong>{{ notaDublagem ? `${notaDublagem}/5` : '—' }}</strong>
+              </div>
+              <div class="notas-dublagem d-grid gap-sx" role="radiogroup" aria-label="Nota da dublagem">
+                <button
+                  v-for="n in NOTAS_DUBLAGEM"
+                  :key="n.valor"
+                  class="nota-btn nota-dublagem d-grid"
+                  :class="{ ativa: notaDublagem === n.valor }"
+                  type="button"
+                  role="radio"
+                  :aria-checked="notaDublagem === n.valor"
+                  @click="notaDublagem = n.valor"
+                >
+                  <span>{{ n.valor }}</span>
+                  <small>{{ n.rotulo }}</small>
+                </button>
+              </div>
+              <button class="sem-dublagem" :class="{ ativa: notaDublagem === null }" type="button" :aria-pressed="notaDublagem === null" @click="notaDublagem = null">
+                Não vi dublado
+              </button>
             </section>
 
             <section class="avaliacao-secao">
@@ -261,6 +292,16 @@ border-radius: 8px;
   background: rgba(var(--gold-rgb), 0.14);
   color: var(--gold);
 }
+.notas-dublagem { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.nota-dublagem { height: auto; padding: 8px 4px; place-items: center; gap: 4px; }
+.nota-dublagem small { font-size: 11px; font-weight: 700; }
+.icone-dublagem { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sem-dublagem {
+  display: block; margin-top: 8px; padding: 4px 0; border: 0; background: none; color: var(--muted);
+  font: inherit; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.sem-dublagem.ativa { color: var(--cream); text-decoration: none; }
+.sem-dublagem.ativa::before { content: '✓ '; color: var(--teal); }
 .tags-editor {
   display: flex;
   align-items: center;

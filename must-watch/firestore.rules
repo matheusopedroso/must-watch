@@ -96,6 +96,8 @@ service cloud.firestore {
         && request.resource.data.nota is int
         && request.resource.data.nota >= 0
         && request.resource.data.nota <= 10
+        && (!('notaDublagem' in request.resource.data) || request.resource.data.notaDublagem == null
+          || (request.resource.data.notaDublagem is int && request.resource.data.notaDublagem >= 1 && request.resource.data.notaDublagem <= 5))
         && request.resource.data.tags is list
         && request.resource.data.tags.size() <= 20
         && request.resource.data.descricao is string
@@ -114,6 +116,8 @@ service cloud.firestore {
         && request.resource.data.nota is int
         && request.resource.data.nota >= 0
         && request.resource.data.nota <= 10
+        && (!('notaDublagem' in request.resource.data) || request.resource.data.notaDublagem == null
+          || (request.resource.data.notaDublagem is int && request.resource.data.notaDublagem >= 1 && request.resource.data.notaDublagem <= 5))
         && request.resource.data.tags is list
         && request.resource.data.tags.size() <= 20
         && request.resource.data.descricao is string

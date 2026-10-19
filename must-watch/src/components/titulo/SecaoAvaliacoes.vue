@@ -3,6 +3,8 @@
  * Avaliações como seção (no fim da aba Detalhes do título e do episódio), em vez de aba:
  * média e total no cabeçalho, as últimas avaliações num trilho e "Ver todas" abrindo a
  * lista completa (PainelAvaliacoes) num modal. Sem nenhuma, um convite para avaliar.
+ * A nota da dublagem (de quem deu, 1 a 5) aparece junto da média: "Dublagem 4,6 · 7".
+ * O resumo das notas: utils/notaDublagem.js.
  * Só busca quando a seção chega perto da tela.
  */
 import { computed, ref, watch } from 'vue'
@@ -11,6 +13,8 @@ import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
+import IconeApp from '@/components/IconeApp.vue'
+import { mediaComVirgula, mediaDaDublagem, rotuloNotaDublagem } from '@/utils/notaDublagem'
 
 const props = defineProps({
   chave: { type: String, required: true },
@@ -29,6 +33,7 @@ const media = computed(() => {
   const notas = visiveis.value.map((a) => Number(a.nota)).filter(Number.isFinite)
   return notas.length ? notas.reduce((s, n) => s + n, 0) / notas.length : null
 })
+const dublagem = computed(() => mediaDaDublagem(visiveis.value))
 const recentes = computed(() => [...visiveis.value]
   .sort((a, b) => Number(b.atualizadoEm || 0) - Number(a.atualizadoEm || 0))
   .slice(0, 8))
@@ -56,6 +61,10 @@ const dataCurta = (valor) => {
           <span class="media">★ {{ media.toFixed(1).replace('.', ',') }}</span>
           · {{ visiveis.length }} {{ visiveis.length === 1 ? 'avaliação' : 'avaliações' }}
         </p>
+        <p v-if="dublagem.media !== null" class="resumo resumo-dublagem d-flex align-center gap-sx" :title="`Nota da dublagem, de 1 a 5, de quem viu dublado`">
+          <IconeApp nome="microfone" class="icone-dublagem" />
+          <span><span class="media">Dublagem {{ mediaComVirgula(dublagem.media) }}</span>/5 · {{ dublagem.total }} {{ dublagem.total === 1 ? 'nota' : 'notas' }}</span>
+        </p>
       </div>
       <button v-if="visiveis.length" class="pilula" type="button" @click="vendoTodas = true">Ver todas</button>
     </div>
@@ -68,7 +77,7 @@ const dataCurta = (valor) => {
           <strong>{{ a.nome }}</strong>
           <small>{{ dataCurta(a.atualizadoEm) }}</small>
         </span>
-        <span class="nota">★ {{ a.nota }}/10</span>
+        <span class="nota">★ {{ a.nota }}/10<small v-if="a.notaDublagem" class="nota-dub"> · dublagem {{ a.notaDublagem }}/5 ({{ rotuloNotaDublagem(a.notaDublagem).toLowerCase() }})</small></span>
         <span v-if="a.spoiler" class="texto spoiler">⚠ Contém spoilers — toque para ver</span>
         <span v-else-if="a.descricao" class="texto">{{ a.descricao }}</span>
         <span v-else-if="a.tags?.length" class="texto">{{ a.tags.join(' · ') }}</span>
@@ -91,6 +100,9 @@ const dataCurta = (valor) => {
 .cabecalho { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .resumo { margin: 4px 0 0; color: var(--muted); font-family: var(--ui); font-size: 12px; }
 .media { color: var(--gold); font-weight: 800; }
+.resumo-dublagem { margin-top: 4px; }
+.icone-dublagem { width: 14px; height: 14px; flex: 0 0 auto; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nota-dub { color: var(--muted); font-size: 12px; font-weight: 700; }
 .cartao-avaliacao {
   display: grid; gap: 8px; align-content: start; height: 100%; padding: 16px; border-radius: 16px; cursor: pointer;
   border: 1px solid rgba(244, 237, 224, 0.08); background: rgba(244, 237, 224, 0.03); color: inherit; font: inherit; text-align: left;

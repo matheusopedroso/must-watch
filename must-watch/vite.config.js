@@ -95,6 +95,13 @@ export default defineConfig(async ({ command }) => {
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // "Compartilhar → Must Watch": o app instalado entra na lista de compartilhar do celular
+        // (Android/Chrome). GET: não precisa de service worker para receber (views/CompartilhadoView.vue)
+        share_target: {
+          action: '/compartilhado',
+          method: 'GET',
+          params: { title: 'titulo', text: 'texto', url: 'link' },
+        },
         /*
          * Atalhos do ícone (segurar o ícone do app no Android; menu do ícone no PC). Os endereços
          * são os mesmos do app: "/?abrir=hoje" abre o "O que eu quero ver hoje?" na Início

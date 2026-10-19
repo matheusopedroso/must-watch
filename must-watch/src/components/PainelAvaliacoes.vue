@@ -9,6 +9,7 @@ import AvaliarMidiaModal from "./AvaliarMidiaModal.vue";
 import { useAvaliacoesStore } from "@/stores/avaliacoes";
 import { useContaStore } from "@/stores/conta";
 import { useUiStore } from "@/stores/ui";
+import { mediaComVirgula, mediaDaDublagem } from "@/utils/notaDublagem";
 
 const props = defineProps({
   chave: { type: String, required: true },
@@ -47,6 +48,8 @@ const mediaAvaliacoes = computed(() => {
   if (!notas.length) return null;
   return notas.reduce((a, b) => a + b, 0) / notas.length;
 });
+// a nota da dublagem (1 a 5), de quem deu (utils/notaDublagem.js)
+const dublagem = computed(() => mediaDaDublagem(avaliacoesVisiveis.value));
 const textoVazio = computed(
   () =>
     `Ainda não há outras avaliações para este ${props.rotulo}. Seja o primeiro a avaliar.`,
@@ -156,9 +159,15 @@ defineExpose({
             publicadas
           </p>
         </div>
-        <div v-if="mediaAvaliacoes !== null" class="avaliacoes-media">
-          <strong>{{ mediaAvaliacoes.toFixed(1) }}</strong>
-          <span>média / 10</span>
+        <div class="d-flex flex-wrap gap-sx">
+          <div v-if="mediaAvaliacoes !== null" class="avaliacoes-media">
+            <strong>{{ mediaAvaliacoes.toFixed(1) }}</strong>
+            <span>média / 10</span>
+          </div>
+          <div v-if="dublagem.media !== null" class="avaliacoes-media" :title="`${dublagem.total} ${dublagem.total === 1 ? 'nota' : 'notas'} da dublagem`">
+            <strong>{{ mediaComVirgula(dublagem.media) }}</strong>
+            <span>dublagem / 5</span>
+          </div>
         </div>
       </div>
 
@@ -200,7 +209,7 @@ defineExpose({
                 <span>{{ formatarDataAvaliacao(item.atualizadoEm) }}</span>
               </div>
             </div>
-            <span class="avaliacao-nota">★ {{ item.nota }}/10</span>
+            <span class="avaliacao-nota">★ {{ item.nota }}/10<template v-if="item.notaDublagem"> · dublagem {{ item.notaDublagem }}/5</template></span>
           </div>
           <span v-if="item.spoiler" class="avaliacao-spoiler-badge"
             >⚠ Spoiler</span
@@ -260,7 +269,7 @@ defineExpose({
                   <span>{{ formatarDataAvaliacao(item.atualizadoEm) }}</span>
                 </div>
               </div>
-              <span class="avaliacao-nota">★ {{ item.nota }}/10</span>
+              <span class="avaliacao-nota">★ {{ item.nota }}/10<template v-if="item.notaDublagem"> · dublagem {{ item.notaDublagem }}/5</template></span>
             </div>
             <div v-if="ehAdmin" class="avaliacao-moderacao">
               <span v-if="item.oculto" class="avaliacao-oculto-badge"

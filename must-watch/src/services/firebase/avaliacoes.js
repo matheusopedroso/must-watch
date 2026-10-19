@@ -1,4 +1,5 @@
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
+import { notaDublagemValida } from '@/utils/notaDublagem'
 
 /*
  * Firebase — avaliações públicas (avaliacoesPublicas/{obra}/itens/{uid}).
@@ -56,6 +57,8 @@ export async function salvarAvaliacaoPublicaFirebase(uid, chave, avaliacao, perf
       userId: uid,
       chave: String(chave),
       nota,
+      // a nota da dublagem (1 a 5) ou null: "não vi dublado" (utils/notaDublagem.js)
+      notaDublagem: notaDublagemValida(avaliacao.notaDublagem),
       tags,
       descricao,
       spoiler,

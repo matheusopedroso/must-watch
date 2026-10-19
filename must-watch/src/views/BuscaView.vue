@@ -4,8 +4,8 @@
  * (atraso ao digitar, cancelar a anterior, carregar mais) é useBusca; as regras, utils/busca.js;
  * os recentes e as listas de pessoas, components/busca/.
  */
-import { computed, onActivated, onMounted, reactive, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, onActivated, onMounted, reactive, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { emAlta } from '@/services/tmdb/descoberta'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useRecentesStore } from '@/stores/recentes'
@@ -33,6 +33,19 @@ const {
   termoSelecionado, obrasTermo, carregandoTermo,
   aoDigitar, buscarAgora, refazerBusca, limpar, carregarMais, selecionarTermo,
 } = useBusca()
+
+/*
+ * ?q=texto (o "Compartilhar → Must Watch" ou um link direto): busca na hora e tira o q da URL —
+ * a busca segue a partir dali pelo campo, como qualquer outra.
+ */
+const route = useRoute()
+const router = useRouter()
+watch(() => route.query.q, (q) => {
+  if (typeof q !== 'string' || !q.trim()) return
+  refazerBusca(q.trim().slice(0, 100))
+  const { q: _, ...resto } = route.query
+  router.replace({ query: resto })
+}, { immediate: true })
 
 /* ── recentes: abrem com o campo em foco e vazio ────────────────────────────── */
 

@@ -38,6 +38,9 @@ import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
 import { useApagarDublagem } from '@/composables/useApagarDublagem'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import { useLogoTitulo } from '@/composables/useLogoTitulo'
+import { useHistoricoStore } from '@/stores/historico'
+import { episodiosDaSerieEm } from '@/utils/historico'
+import { quantoFalta, textoQuantoFalta } from '@/utils/quantoFalta'
 import { usaLogoNoTitulo } from '@/utils/aparencia'
 
 /* modais que a maioria nunca abre: baixam no primeiro uso (useJaAbriu), não com a página */
@@ -55,6 +58,15 @@ const dublagens = useDublagensStore()
 const { chave, midia, erro, carregando, carregandoNotas } = useTitulo()
 const { temporadas, progressoPorTemporada, progressoSerie, vistosAnimado, pctAnimado } = useProgressoDaSerie(midia, chave)
 const meta = computed(() => metaDoTitulo(midia.value))
+/* série começada: "Faltam 14 episódios · ~10h" e, com ritmo, quando termina (utils/quantoFalta.js) */
+const historico = useHistoricoStore()
+const falta = computed(() => {
+  const p = progressoSerie.value
+  if (midia.value?.tipo !== 'serie' || !p?.vistos) return null
+  const mapa = historico.episodiosVistos || {}
+  const vistosEm = episodiosDaSerieEm(mapa, chave.value).map((k) => Number(typeof mapa[k] === 'number' ? mapa[k] : mapa[k]?.quando || 0))
+  return textoQuantoFalta(quantoFalta({ lancados: p.lancados, vistos: p.vistos, duracao: midia.value.duracao, vistosEm }))
+})
 // a logo oficial no lugar do nome, quando há uma com o nome do Brasil que aparece no fundo escuro
 // (quem escolheu "Texto" em Perfil → Aparência fica sempre com o nome escrito)
 const config = useConfigStore() // foco (aba inicial) e aparência (nome do título)
@@ -303,6 +315,7 @@ const montarPluto = useJaAbriu(editandoPluto)
               >
                 <span :style="{ width: `${progressoSerie.pct}%` }" />
               </div>
+              <p v-if="falta" class="serie-falta">{{ falta.linha }}<template v-if="falta.ritmo"><br />{{ falta.ritmo }}</template></p>
               <p class="serie-agenda">
                 <template v-if="midia.proximoEpisodio?.data">
                   Próximo episódio: <b>{{ codigoEpisodio(midia.proximoEpisodio) }}</b> ·
@@ -727,6 +740,7 @@ body.modal-aberto { overflow: hidden; }
   background: linear-gradient(90deg, var(--teal), #8cc7be);
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); /* mesmo ritmo do número animado */
 }
+.serie-falta { margin: 8px 0 0; color: var(--cream); font-size: 12.5px; line-height: 1.5; }
 .serie-agenda {
   margin: 8px 0 0;
   font-size: 12.5px;
