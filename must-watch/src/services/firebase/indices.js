@@ -146,6 +146,17 @@ export async function buscarPersonagensFirebase(texto) {
   return personagensDaBusca(await partesPersonagens.get(chave), texto)
 }
 
+/* Página Redublagens: indices/redublagens (rotina de domingo, functions/redublagens.js), 1 leitura por aparelho por dia */
+const cacheRedublagens = cacheDiario('mustwatch:redublagens')
+export async function carregarRedublagensFirebase() {
+  let doc = cacheRedublagens.ler()
+  if (!doc) {
+    doc = await lerIndice('redublagens')
+    if (doc) cacheRedublagens.guardar(doc)
+  }
+  return doc
+}
+
 // tamanho dos documentos que crescem com o cadastro (reconstrução semanal)
 export const carregarSaudeFirebase = () => lerIndice('saude')
 

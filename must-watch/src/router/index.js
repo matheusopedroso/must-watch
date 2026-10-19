@@ -31,6 +31,7 @@ const router = createRouter({
     { path: '/diretor/:id', name: 'diretor', meta: { title: 'Direção — Must Watch' }, props: { papel: 'diretor' }, component: () => import('@/views/PessoaView.vue') },
     { path: '/dubladores', name: 'dubladores', meta: { title: 'Dubladores — Must Watch', description: 'Dubladores brasileiros e os títulos que dublaram.' }, component: () => import('@/views/DubladoresView.vue') },
     { path: '/estudios', name: 'estudios', meta: { title: 'Estúdios de dublagem — Must Watch', description: 'Estúdios de dublagem brasileiros e os títulos que dublaram.' }, component: () => import('@/views/EstudiosView.vue') },
+    { path: '/redublagens', name: 'redublagens', meta: { title: 'Redublagens — Must Watch', description: 'Filmes e séries com mais de uma dublagem brasileira: compare as vozes de cada versão.' }, component: () => import('@/views/RedublagensView.vue') },
     { path: '/estudio/:id', name: 'estudio', meta: { title: 'Estúdio — Must Watch' }, component: () => import('@/views/EstudioView.vue') },
     {
       path: '/serie/:serieId/temporada/:temporada',

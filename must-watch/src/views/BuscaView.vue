@@ -179,6 +179,16 @@ onActivated(focarSeVazio)
       </span>
       <IconeApp nome="seta-direita" class="atalho-seta" />
     </RouterLink>
+    <RouterLink class="atalho" :to="{ name: 'redublagens' }">
+      <span class="atalho-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 8h12l-3-3" /><path d="M20 16H8l3 3" /></svg>
+      </span>
+      <span class="atalho-texto">
+        <strong>Redublagens</strong>
+        <small>Títulos com mais de uma dublagem: compare as vozes</small>
+      </span>
+      <IconeApp nome="seta-direita" class="atalho-seta" />
+    </RouterLink>
     <RouterLink class="atalho" :to="{ name: 'jogo-voz' }">
       <span class="atalho-icone" aria-hidden="true">
         <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="4" /><path d="M8 11v3M6.5 12.5h3" /><path d="M15 12h.01M17.5 13.5h.01" /></svg>

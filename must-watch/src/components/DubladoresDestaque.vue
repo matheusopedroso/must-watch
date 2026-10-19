@@ -5,11 +5,11 @@
  * e "Ver todos" leva à aba Elenco. Sem leitura extra: usa a dublagem já carregada.
  */
 import IconeApp from '@/components/IconeApp.vue'
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { imagem } from '@/services/tmdb/imagens'
@@ -18,6 +18,10 @@ import { nomesDosEstudios } from '@/utils/estudiosDublagem'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import { MAX_VERSOES, estudiosFormatados, nomeDoEstudio, pessoasFormatadas, rotuloVersao, versaoParaEdicao, versoesParaExibir } from '@/utils/fichaDublagem'
 import { elencoDaVersao } from '@/utils/versoesDublagem'
+import { useJaAbriu } from '@/composables/useJaAbriu'
+
+// "Comparar dublagens": só baixa ao abrir (utils/compararDublagens.js)
+const ModalComparacaoDublagens = defineAsyncComponent(() => import('@/components/titulo/ModalComparacaoDublagens.vue'))
 
 const props = defineProps({
   chave: { type: String, default: '' },
@@ -28,6 +32,7 @@ const props = defineProps({
 const emit = defineEmits(['ver-todos'])
 
 const router = useRouter()
+const route = useRoute()
 const dublagens = useDublagensStore()
 const pessoas = usePessoasStore()
 const MAX = 12
@@ -74,6 +79,16 @@ const elencoDaAba = computed(() => (versoes.value.length > 1 && versoes.value[ab
   : []))
 const vendoFicha = ref(false)
 const abaFicha = ref(0)
+/* 2+ dublagens: a voz de cada personagem em cada uma, lado a lado */
+const comparando = ref(false)
+const montarComparacao = useJaAbriu(comparando)
+// vindo da página Redublagens (?comparar=1): abre a comparação assim que a ficha chega, e tira o pedido da URL
+watch(() => [route.query.comparar, versoes.value.length], ([pedido, total]) => {
+  if (!pedido || total < 2) return
+  comparando.value = true
+  const { comparar, ...query } = route.query
+  router.replace({ query })
+}, { immediate: true })
 const CAMPOS_FICHA = [
   ['estudio', 'Estúdio'], ['ano', 'Ano'], ['direcao', 'Direção de dublagem'], ['traducao', 'Tradução'], ['midia', 'Mídia'],
 ]
@@ -182,6 +197,9 @@ function abrir(d) {
         <button v-else-if="ehAdmin" class="pilula" type="button" title="Adicionar direção de dublagem, tradução e mídia" @click="abrirFicha">
           + Ficha
         </button>
+        <button v-if="versoes.length > 1" class="pilula" type="button" title="A voz de cada personagem em cada dublagem" @click="comparando = true">
+          Comparar dublagens
+        </button>
         <button class="pilula destaque-todos" type="button" @click="emit('ver-todos')">Ver todos</button>
       </span>
     </div>
@@ -218,6 +236,15 @@ function abrir(d) {
   </section>
 
   <!-- ficha da dublagem (leitura): uma aba por estúdio/dublagem -->
+  <ModalComparacaoDublagens
+    v-if="montarComparacao"
+    :aberto="comparando"
+    :titulo="midia?.titulo || ''"
+    :grupos="grupos"
+    :versoes="versoes"
+    @fechar="comparando = false"
+  />
+
   <ModalBase :aberto="vendoFicha" :camada="280" largura="680px" rotulo="Ficha da dublagem" @fechar="vendoFicha = false">
     <h2 class="modal-titulo">Ficha da dublagem</h2>
     <p class="modal-desc">{{ versoes.length > 1 ? `${versoes.length} dublagens` : resumo }}</p>
@@ -350,7 +377,7 @@ function abrir(d) {
 }
 .ficha-dublagem dt { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .ficha-dublagem dd { margin: 4px 0 0; color: var(--cream); font-size: 13px; line-height: 1.4; }
-.acoes-cabecalho { display: flex; gap: 8px; }
+.acoes-cabecalho { display: flex; flex-wrap: wrap; gap: 8px; }
 .modal-titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 22px; text-align: center; }
 .modal-desc { margin: 0 0 16px; color: var(--muted); font-size: 12px; text-align: center; }
 .rotulo-campo { display: block; margin: 16px 0 8px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
