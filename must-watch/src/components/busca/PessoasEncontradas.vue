@@ -1,94 +1,68 @@
 <script setup>
 /*
- * Uma lista de pessoas na Busca (dubladores, atores ou diretores): foto (ou emoji), nome e
- * uma linha de detalhe; tocar abre a página. Os cartões vêm prontos de utils/busca.js:
- *   { chave, foto, emoji, nome, detalhe, destino }   (destino: rota do vue-router ou null)
+ * Pessoas na Busca (dubladores, atores ou diretores): uma faixa de cartões no formato dos
+ * pôsteres — foto em retrato, nome e uma linha de detalhe —, com o mesmo "acender" dos cartões
+ * de título (assets/components/_cartao-vivo.scss). Tocar abre a página da pessoa.
+ * Os cartões vêm prontos de utils/busca.js:
+ *   { chave, foto, icone, nome, detalhe, destino }   (destino: rota do vue-router ou null)
  */
-import { useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
+import IconeApp from '@/components/IconeApp.vue'
+import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import { imagem } from '@/services/tmdb/imagens'
 
 defineProps({
   itens: { type: Array, required: true },
+  rotulo: { type: String, default: 'Pessoas' },
 })
-
-const router = useRouter()
-const abrir = (item) => { if (item.destino) router.push(item.destino) }
 </script>
 
 <template>
-  <div class="entidades-lista">
-    <button v-for="item in itens" :key="item.chave" class="entidade" type="button" @click="abrir(item)">
-      <span class="entidade-foto">
-        <img v-if="item.foto" loading="lazy" :src="imagem(item.foto, 'p')" alt="" />
-        <span v-else>{{ item.emoji }}</span>
-      </span>
-      <span class="entidade-texto">
-        <strong>{{ item.nome }}</strong>
-        <small>{{ item.detalhe }}</small>
-      </span>
-    </button>
+  <div class="pessoas">
+    <TrilhoComSetas largura="148px" largura-movel="120px" espaco="16px" espaco-movel="8px" :rotulo="rotulo">
+      <component
+        :is="item.destino ? RouterLink : 'div'"
+        v-for="item in itens"
+        :key="item.chave"
+        :to="item.destino || undefined"
+        class="pessoa cartao-vivo d-grid gap-sx"
+      >
+        <span class="retrato capa-viva radius-default">
+          <img v-if="item.foto" v-surgir :src="imagem(item.foto, 'm')" :alt="`Foto de ${item.nome}`" loading="lazy" />
+          <span v-else class="sem-foto flex-center" aria-hidden="true"><IconeApp :nome="item.icone || 'pessoa'" /></span>
+        </span>
+        <span class="d-grid">
+          <strong class="nome nome-vivo">{{ item.nome }}</strong>
+          <small v-if="item.detalhe" class="detalhe txt-color-muted">{{ item.detalhe }}</small>
+        </span>
+      </component>
+    </TrilhoComSetas>
   </div>
 </template>
 
 <style scoped>
-.entidades-lista {
-  max-width: 820px;
-  margin: 0 auto;
-  padding: 0 16px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 8px;
+/* a mesma largura da grade de títulos logo acima (GradeMidias) */
+.pessoas { max-width: 1072px; margin: 0 auto; padding: 0 16px; }
+.pessoa { min-width: 0; align-self: start; align-content: start; color: var(--cream); text-decoration: none; }
+.retrato {
+  position: relative; display: block; overflow: hidden; aspect-ratio: 2 / 3;
+  background: var(--ink-2); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(244, 237, 224, 0.07);
 }
-.entidade {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px;
-  border: 1px solid rgba(244, 237, 224, 0.1);
-  border-radius: 14px;
-  background: rgba(244, 237, 224, 0.035);
-  color: var(--cream);
-  text-align: left;
-  cursor: pointer;
+.retrato img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sem-foto { width: 100%; height: 100%; }
+.sem-foto :deep(svg) {
+  width: 36%; height: 36%; fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
 }
-.entidade:hover {
-  border-color: rgba(var(--gold-rgb), 0.55);
-  background: rgba(var(--gold-rgb), 0.08);
+.nome {
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  font-family: var(--ui); font-size: 13px; font-weight: 700; line-height: 1.3;
 }
-.entidade-foto {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  overflow: hidden;
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  background: var(--ink-2);
-  font-size: 18px;
-}
-.entidade-foto img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.entidade-texto {
-  min-width: 0;
-  display: grid;
-  gap: 4px;
-}
-.entidade-texto strong {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.entidade-texto small {
-  font-size: 9px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
+.detalhe {
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  margin-top: 4px; font-size: 11px; line-height: 1.35;
 }
 @media (max-width: 560px) {
-  .entidades-lista { grid-template-columns: 1fr; }
+  .pessoas { padding: 0 8px; }
+  .nome { font-size: 12.5px; }
 }
 </style>

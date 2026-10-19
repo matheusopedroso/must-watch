@@ -88,7 +88,7 @@ export const mesmoTermo = (a, b) => Boolean(a && b) && a.tipo === b.tipo && a.id
 export const cartaoDublador = (d, foto = d.foto) => ({
   chave: `dub-${d.id}`,
   foto: foto || null,
-  emoji: '🎙️',
+  icone: 'microfone',
   nome: d.nome,
   detalhe: [plural(d.obras || 0, 'título dublado', 'títulos dublados'), d.estudio].filter(Boolean).join(' · '),
   destino: { name: 'ator', params: { id: d.id }, query: { aba: 'dublados' } },
@@ -100,9 +100,9 @@ export function cartaoAtor(a) {
   return {
     chave: a.local || `tmdb-${a.id}`,
     foto: a.foto || null,
-    emoji: '🎭',
+    icone: 'pessoa',
     nome: a.nome,
-    detalhe: a.local ? 'Pessoa do app · sem TMDB' : 'Ver perfil e trabalhos',
+    detalhe: a.local ? 'Pessoa do app' : (a.conhecidaPor || []).join(' · '),
     destino: pessoaId ? { name: 'ator', params: { id: String(pessoaId) } } : null,
   }
 }
@@ -111,8 +111,8 @@ export function cartaoAtor(a) {
 export const cartaoDiretor = (d) => ({
   chave: d.id,
   foto: d.foto || null,
-  emoji: '🎬',
+  icone: 'tela',
   nome: d.nome,
-  detalhe: 'Ver página',
+  detalhe: (d.conhecidaPor || []).join(' · '),
   destino: d.id ? `/diretor/${d.id}` : null,
 })

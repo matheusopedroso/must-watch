@@ -50,6 +50,9 @@ export async function buscar(texto, pagina = 1) {
   }
 }
 
+/* os títulos pelos quais a pessoa é conhecida (vêm na própria busca): "Matrix · John Wick" */
+const conhecidaPor = (p) => (p.known_for || []).map((t) => t.title || t.name).filter(Boolean).slice(0, 2)
+
 /* Pessoas conhecidas por dirigir que batem com o texto */
 export async function buscarDiretores(texto) {
   if (texto.trim().length < 3) return []
@@ -58,7 +61,7 @@ export async function buscarDiretores(texto) {
     return (d.results || [])
       .filter((p) => p.known_for_department === 'Directing')
       .slice(0, 4)
-      .map((p) => ({ id: p.id, nome: p.name, foto: p.profile_path ?? null }))
+      .map((p) => ({ id: p.id, nome: p.name, foto: p.profile_path ?? null, conhecidaPor: conhecidaPor(p) }))
   } catch {
     return []
   }
@@ -72,7 +75,7 @@ export async function buscarAtores(texto) {
     return (d.results || [])
       .filter((p) => p.known_for_department === 'Acting')
       .slice(0, 6)
-      .map((p) => ({ id: p.id, nome: p.name, foto: p.profile_path ?? null }))
+      .map((p) => ({ id: p.id, nome: p.name, foto: p.profile_path ?? null, conhecidaPor: conhecidaPor(p) }))
   } catch {
     return []
   }

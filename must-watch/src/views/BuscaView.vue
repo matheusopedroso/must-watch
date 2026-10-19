@@ -202,17 +202,17 @@ onActivated(focarSeVazio)
     <!-- dubladores brasileiros: abre a página com todos os trabalhos de dublagem -->
     <section v-if="mostrar('dublador') && dubladores.length" class="entidades">
       <p class="secao">Dubladores</p>
-      <PessoasEncontradas :itens="cartoesDubladores" />
+      <PessoasEncontradas :itens="cartoesDubladores" rotulo="Dubladores" />
     </section>
 
     <section v-if="mostrar('ator') && atores.length" class="entidades">
       <p class="secao">Atores</p>
-      <PessoasEncontradas :itens="cartoesAtores" />
+      <PessoasEncontradas :itens="cartoesAtores" rotulo="Atores" />
     </section>
 
     <section v-if="mostrar('diretor') && diretores.length" class="entidades">
       <p class="secao">Diretores</p>
-      <PessoasEncontradas :itens="cartoesDiretores" />
+      <PessoasEncontradas :itens="cartoesDiretores" rotulo="Diretores" />
     </section>
 
     <section v-if="mostrar('termo') && termos.length" class="entidades">

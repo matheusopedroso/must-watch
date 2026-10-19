@@ -62,14 +62,17 @@ test('termos: gêneros primeiro, palavras-chave marcadas; mesmoTermo', () => {
 test('cartões de pessoa: destino e detalhe', () => {
   const dub = cartaoDublador({ id: 7, nome: 'Zeca', obras: 1, estudio: 'Vozes' }, '/f.jpg')
   assert.deepEqual(dub, {
-    chave: 'dub-7', foto: '/f.jpg', emoji: '🎙️', nome: 'Zeca', detalhe: '1 título dublado · Vozes',
+    chave: 'dub-7', foto: '/f.jpg', icone: 'microfone', nome: 'Zeca', detalhe: '1 título dublado · Vozes',
     destino: { name: 'ator', params: { id: 7 }, query: { aba: 'dublados' } },
   })
   assert.equal(cartaoDublador({ id: 8, nome: 'X' }).detalhe, '0 títulos dublados')
   assert.deepEqual(cartaoAtor({ id: 31, nome: 'Tom' }).destino, { name: 'ator', params: { id: '31' } })
   const local = cartaoAtor({ local: 'mw-fulano', nome: 'Fulano' })
   assert.equal(local.chave, 'mw-fulano')
-  assert.equal(local.detalhe, 'Pessoa do app · sem TMDB')
+  assert.equal(local.detalhe, 'Pessoa do app')
+  // ator e diretor do TMDB: os títulos pelos quais são conhecidos (vêm na busca)
+  assert.equal(cartaoAtor({ id: 31, nome: 'Tom', conhecidaPor: ['Matrix', 'John Wick'] }).detalhe, 'Matrix · John Wick')
+  assert.equal(cartaoDiretor({ id: 9, nome: 'Ana' }).detalhe, '')
   assert.deepEqual(local.destino.params, { id: 'mw-fulano' })
   assert.equal(cartaoAtor({ nome: 'Sem id' }).destino, null)
   assert.equal(cartaoDiretor({ id: 9, nome: 'Ana' }).destino, '/diretor/9')
