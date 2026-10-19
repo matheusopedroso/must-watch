@@ -40,7 +40,7 @@ export async function salvarFichaDublagemFirebase(chave, ficha = {}) {
 }
 
 export async function carregarDublagensFirebase(chave) {
-  const vazio = { atores: {}, fonte: null, autoImport: null, ficha: null }
+  const vazio = { atores: {}, fonte: null, autoImport: null, ficha: null, revisao: null }
   if (!firebaseConfigurado || !chave) return vazio
 
   const contexto = await obterContextoFirestore()
@@ -60,6 +60,8 @@ export async function carregarDublagensFirebase(chave) {
       ? { status: String(dados.autoImport.status), em: Number(dados.autoImport.em) || 0 }
       : null,
     ficha: dados.ficha && typeof dados.ficha === 'object' ? normalizarFicha(dados.ficha) : null,
+    // conferida por você ou importada sozinha (lista "Para conferir" da Auditoria)
+    revisao: REVISOES.includes(dados.revisao?.status) ? { status: dados.revisao.status, em: Number(dados.revisao.em) || 0 } : null,
   }
 }
 
@@ -255,6 +257,8 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
   // ficha da dublagem (uma versão por estúdio); importação só grava se trouxe algo
   const fichaNova = normalizarFicha(extras.ficha)
   if (fichaNova.versoes.length) docObra.ficha = fichaNova
+  // 'automatica' (importação sozinha) ou 'conferida' (com a prévia, ou marcada na aba Elenco)
+  if (REVISOES.includes(extras.revisao)) docObra.revisao = { status: extras.revisao, em: agora }
   if (extras.autoImport?.status) {
     docObra.autoImport = {
       status: String(extras.autoImport.status),
@@ -293,6 +297,43 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
 /* Um ator só (modal de cadastro manual) */
 export async function salvarDublagemFirebase(chave, ator, lista = [], anteriores = [], obra = {}) {
   return salvarDublagensEmLoteFirebase(chave, [{ ator, lista, anteriores }], obra)
+}
+
+/*
+ * Conferência (dublagens/{obra}.revisao): 'automatica' = importada sozinha, ainda não conferida;
+ * 'conferida' = você viu a prévia ou marcou na aba Elenco. Sem o campo: cadastrada à mão.
+ */
+export const REVISOES = ['automatica', 'conferida']
+export async function marcarRevisaoFirebase(chave, status = 'conferida') {
+  if (!firebaseConfigurado || !chave || !REVISOES.includes(status)) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, setDoc } = contexto.firestore
+  await setDoc(doc(contexto.db, 'dublagens', String(chave)), { chave: String(chave), revisao: { status, em: Date.now() } }, { merge: true })
+  return true
+}
+
+/* Auditoria → "Para conferir": as importadas sozinhas (50 por vez) e quantas são */
+export async function listarParaConferirFirebase(limite = 50) {
+  if (!firebaseConfigurado) return { itens: [], total: 0 }
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return { itens: [], total: 0 }
+  const { collection, getCount, getDocs, limit, query, where } = contexto.firestore
+  const consulta = query(collection(contexto.db, 'dublagens'), where('revisao.status', '==', 'automatica'))
+  const [snap, contagem] = await Promise.all([getDocs(query(consulta, limit(limite))), getCount(consulta)])
+  return {
+    total: contagem.data().count,
+    itens: snap.docs.map((d) => {
+      const dados = d.data() || {}
+      const [tipo, id] = String(dados.chave || d.id).split(':')
+      return {
+        chave: String(dados.chave || d.id), tipo, id: Number(id) || id,
+        pagina: dados.fonte?.titulo || null,
+        vozes: Object.values(dados.atores || {}).filter((a) => a?.lista?.length).length,
+        em: Number(dados.revisao?.em) || 0,
+      }
+    }),
+  }
 }
 
 /* Marca a tentativa de importação automática sem mexer nos dubladores */

@@ -136,7 +136,8 @@ async function importar() {
     props.midia?.chave,
     entradas,
     props.midia,
-    { ...(fonte.value ? { fonte: fonte.value } : {}), ...(fichaDublagem.value ? { ficha: fichaDublagem.value } : {}) },
+    // com a prévia na tela, quem importa confere: a dublagem já entra como conferida
+    { ...(fonte.value ? { fonte: fonte.value } : {}), ...(fichaDublagem.value ? { ficha: fichaDublagem.value } : {}), revisao: 'conferida' },
   )
 
   salvando.value = false

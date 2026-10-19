@@ -48,6 +48,9 @@ async function gravarVozesDasObras(contexto, docsDubladores) {
   return { obras: r.obras, dubladores: r.dubladores, bytes: r.bytes, partes: r.principal.partes }
 }
 
+/* Admin → Fila de dublagem → "Pelos testadores": a última contagem (função demandaDeDublagem; utils/demandaDublagem.js) */
+export const carregarDemandaDublagemFirebase = () => lerIndice('demandaDublagem')
+
 /* Admin → Auditoria → "Conferir vínculos com a wiki" (rotina de domingo, functions/vinculosWiki.js; utils/vinculosWiki.js) */
 export const carregarVinculosWikiFirebase = () => lerIndice('vinculosWiki')
 

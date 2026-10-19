@@ -53,3 +53,14 @@ test('app: lê o índice, pede só as páginas sem ano e acusa o ano errado', ()
   assert.deepEqual(lerVinculos(null), [])
   assert.deepEqual(lerVinculos({ versao: 1, itens: 'quebrado' }), [])
 })
+
+test('rotina: as importadas sozinhas antes do campo entram como "automatica" (uma vez só)', () => {
+  const { semRevisao } = require('../functions/revisaoDublagem.js')
+  const docs = [
+    { id: 'a', dados: { autoImport: { status: 'importado' } } },
+    { id: 'b', dados: { autoImport: { status: 'importado' }, revisao: { status: 'conferida' } } },
+    { id: 'c', dados: { autoImport: { status: 'sem-pagina' } } },
+    { id: 'd', dados: {} },
+  ]
+  assert.deepEqual(semRevisao(docs).map((d) => d.id), ['a'])
+})

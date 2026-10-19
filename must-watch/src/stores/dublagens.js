@@ -6,7 +6,7 @@ import { normalizarFicha } from '@/utils/fichaDublagem'
 import { limparVersoesDoDublador } from '@/utils/versoesDublagem'
 import { origemValida } from '@/utils/origemDublagem'
 import { idDaPessoa, idLocalDe } from '@/utils/pessoaLocal'
-import { carregarDublagensFirebase, marcarAutoImportFirebase, salvarDublagensEmLoteFirebase, salvarFichaDublagemFirebase } from '@/services/firebase/dublagens/obra'
+import { carregarDublagensFirebase, marcarAutoImportFirebase, marcarRevisaoFirebase, salvarDublagensEmLoteFirebase, salvarFichaDublagemFirebase } from '@/services/firebase/dublagens/obra'
 import { carregarPerfilEDublagensDoDubladorFirebase, salvarPerfilDubladorFirebase, carregarDubladoresDoAtorFirebase, sincronizarPessoaFirebase, transferirDublagensFirebase } from '@/services/firebase/dublagens/dubladores'
 import { apagarDublagemObraFirebase, excluirDubladorFirebase, desligarDubladorDoTmdbFirebase } from '@/services/firebase/dublagens/exclusoes'
 import { limparNomeEstudio } from '@/services/firebase/estudios'
@@ -44,6 +44,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   const fontes = useLocalStorage('mustwatch:dublagens-fontes', {}, opcoes)
   const fichas = useLocalStorage('mustwatch:dublagens-fichas', {}, opcoes) // chave -> { versoes }
   const tentativas = useLocalStorage('mustwatch:dublagens-auto', {}, opcoes) // chave -> { status, em }
+  const revisoes = useLocalStorage('mustwatch:dublagens-revisao', {}, opcoes) // chave -> { status, em } (conferida ou automática)
 
   // mantém só as obras mais recentes (por data de atualização) em todos os caches
   function podar(maximo = MAX_OBRAS) {
@@ -54,6 +55,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (ordenadas.length > manter.size) atualizados.value = filtrar(atualizados.value)
     if (Object.keys(fontes.value || {}).length > manter.size) fontes.value = filtrar(fontes.value)
     if (Object.keys(fichas.value || {}).length > manter.size) fichas.value = filtrar(fichas.value)
+    if (Object.keys(revisoes.value || {}).length > manter.size) revisoes.value = filtrar(revisoes.value)
     const tents = Object.entries(tentativas.value || {})
     if (tents.length > MAX_TENTATIVAS) {
       tentativas.value = Object.fromEntries(tents.sort((a, b) => Number(b[1]?.em || 0) - Number(a[1]?.em || 0)).slice(0, MAX_TENTATIVAS))
@@ -70,7 +72,8 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (valido && !forcar) return dados.value[chave]
 
     try {
-      const { atores, fonte, autoImport, ficha } = await carregarDublagensFirebase(chave)
+      const { atores, fonte, autoImport, ficha, revisao } = await carregarDublagensFirebase(chave)
+      revisoes.value = { ...revisoes.value, [chave]: revisao }
       dados.value = { ...dados.value, [chave]: atores }
       fontes.value = { ...fontes.value, [chave]: fonte }
       fichas.value = { ...fichas.value, [chave]: ficha }
@@ -90,6 +93,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     dados.value = { ...dados.value, [chave]: {} }
     fontes.value = { ...fontes.value, [chave]: null }
     fichas.value = { ...fichas.value, [chave]: null }
+    revisoes.value = { ...revisoes.value, [chave]: null }
     tentativas.value = { ...tentativas.value, [chave]: { status: 'apagado', em: Date.now() } }
     atualizados.value = { ...atualizados.value, [chave]: Date.now() }
     return resultado
@@ -111,6 +115,13 @@ export const useDublagensStore = defineStore('dublagens', () => {
   }
 
   const fonteDe = (chave) => (chave ? fontes.value?.[chave] || null : null)
+  /* a conferência da dublagem da obra: { status: 'automatica' | 'conferida', em } ou null (cadastrada à mão) */
+  const revisaoDe = (chave) => (chave ? revisoes.value?.[chave] || null : null)
+  async function marcarConferida(chave) {
+    const ok = await marcarRevisaoFirebase(chave, 'conferida')
+    if (ok) revisoes.value = { ...revisoes.value, [chave]: { status: 'conferida', em: Date.now() } }
+    return ok
+  }
   // sempre no formato { versoes: [...] } (caches antigos tinham campos soltos)
   const fichaDe = (chave) => {
     const f = chave ? fichas.value?.[chave] : null
@@ -206,6 +217,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
       if (extras.fonte?.url) fontes.value = { ...fontes.value, [chave]: { nome: extras.fonte.nome, url: extras.fonte.url } }
       if (extras.ficha?.versoes?.length) fichas.value = { ...fichas.value, [chave]: extras.ficha }
       if (extras.autoImport?.status) tentativas.value = { ...tentativas.value, [chave]: { status: extras.autoImport.status, em: Date.now() } }
+      if (extras.revisao) revisoes.value = { ...revisoes.value, [chave]: { status: extras.revisao, em: Date.now() } }
       return true
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível salvar os dubladores:', erro)
@@ -349,7 +361,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     transferirDublagens,
     desligarDoTmdb,
     sincronizarPessoa,
-    dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, fichaDe, salvarFicha, dubladoresDe, temDublagem,
+    dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, revisaoDe, marcarConferida, fichaDe, salvarFicha, dubladoresDe, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
     definir, definirLote, obrasDublada, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, dubladoresDoAtor,
   }

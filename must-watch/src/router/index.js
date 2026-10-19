@@ -70,7 +70,7 @@ const router = createRouter({
         { path: 'dublagens', name: 'importacao-lote', meta: { title: 'Importar dublagens — Must Watch', subtitulo: 'importar dublagens em lote' }, component: () => import('@/views/admin/ImportacaoLoteView.vue') },
         { path: 'dubladores', name: 'completar-dubladores', meta: { title: 'Completar dubladores — Must Watch', subtitulo: 'completar dados pela wiki' }, component: () => import('@/views/admin/CompletarDubladoresView.vue') },
         { path: 'auditoria', name: 'auditoria', meta: { title: 'Auditoria — Must Watch', subtitulo: 'o que a automação não importou' }, component: () => import('@/views/admin/AuditoriaView.vue') },
-        { path: 'fila-dublagem', name: 'fila-dublagem', meta: { title: 'Fila de dublagem — Must Watch', subtitulo: 'títulos populares sem dublagem' }, component: () => import('@/views/admin/FilaDublagemView.vue') },
+        { path: 'fila-dublagem', name: 'fila-dublagem', meta: { title: 'Fila de dublagem — Must Watch', subtitulo: 'o que importar primeiro' }, component: () => import('@/views/admin/FilaDublagemView.vue') },
         { path: 'divulgacao', name: 'divulgacao', meta: { title: 'Divulgação — Must Watch', subtitulo: 'cartões, convites e lista de espera' }, component: () => import('@/views/admin/DivulgacaoView.vue') },
         { path: 'desempenho', name: 'desempenho', meta: { title: 'Desempenho — Must Watch', subtitulo: 'o que os testadores sentem no aparelho' }, component: () => import('@/views/admin/DesempenhoView.vue') },
         // os endereços antigos de Convites e Lista de espera abrem as abas da Divulgação

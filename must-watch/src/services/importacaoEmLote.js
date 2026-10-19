@@ -91,6 +91,7 @@ export async function importarPaginaDaWiki(tituloPagina, tipo, { dublagens, estu
     {
       fonte: fonteDaPagina(pagina),
       autoImport: { status: 'importado', pagina: pagina.url },
+      revisao: 'automatica', // entra na lista "Para conferir" da Auditoria
       ficha: melhor.resultado.ficha || null,
     },
   )

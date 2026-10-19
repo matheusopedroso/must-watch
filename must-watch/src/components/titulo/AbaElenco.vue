@@ -10,6 +10,7 @@ import { computed, ref } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
+import { useUiStore } from '@/stores/ui'
 import { normalizarBusca } from '@/composables/useListaPesquisavel'
 import Abas from '@/components/Abas.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
@@ -32,7 +33,21 @@ const pessoasStore = usePessoasStore()
 
 const rotuloDirecao = computed(() => (props.midia.tipo === 'serie' ? 'Criação' : 'Direção'))
 const dubladoresDe = (p) => dublagens.dubladoresDe(props.midia.chave, p?.id)
+const ui = useUiStore()
 const fonteDublagem = computed(() => dublagens.fonteDe(props.midia.chave))
+// conferida por você (selo para todos) ou importada sozinha (o admin confere e marca)
+const revisao = computed(() => dublagens.revisaoDe(props.midia.chave)?.status || null)
+const marcando = ref(false)
+async function marcarConferida() {
+  if (marcando.value) return
+  marcando.value = true
+  try {
+    if (await dublagens.marcarConferida(props.midia.chave)) ui.avisar('Dublagem marcada como conferida ✓')
+    else ui.avisar('Não deu para marcar agora.', { icone: 'aviso' })
+  } finally {
+    marcando.value = false
+  }
+}
 // quem vem sem foto do TMDB usa a do complemento local
 const comFotoLocal = (p) => {
   const foto = pessoasStore.fotoFinal(p.id, p.foto)
@@ -161,11 +176,20 @@ watchDebounced(elencoAtual, (lista) => {
         </CartaoPessoa>
       </div>
 
-      <p v-if="fonteDublagem" class="fonte-dublagem">
-        Dados de dublagem:
-        <a :href="fonteDublagem.url" target="_blank" rel="noopener">{{ fonteDublagem.nome }}</a>
-        (CC BY-SA)
-      </p>
+      <div v-if="fonteDublagem || revisao" class="fonte-dublagem d-flex flex-wrap align-center gap-sx">
+        <span v-if="revisao === 'conferida'" class="selo-conferida d-flex align-center radius-pilula" title="Conferida pela equipe do Must Watch">
+          <IconeApp nome="visto" /> Conferida
+        </span>
+        <span v-if="fonteDublagem">
+          Dados de dublagem:
+          <a :href="fonteDublagem.url" target="_blank" rel="noopener">{{ fonteDublagem.nome }}</a>
+          (CC BY-SA)
+        </span>
+        <!-- admin: a importação foi sozinha; depois de olhar as vozes, marca como conferida -->
+        <button v-if="ehAdmin && revisao === 'automatica'" class="marcar-conferida" type="button" :disabled="marcando" @click="marcarConferida">
+          {{ marcando ? 'Marcando…' : 'Importada sozinha · marcar como conferida' }}
+        </button>
+      </div>
 
       <p v-if="buscandoElenco && !resultadosElenco.length" class="vazio">
         Ninguém no elenco com “{{ buscaElenco.trim() }}”.
@@ -226,6 +250,12 @@ watchDebounced(elencoAtual, (lista) => {
 .auto-giro { --giro-tamanho: 12px; }
 .fonte-dublagem { margin: 16px 4px 0; color: var(--muted); font-size: 11px; }
 .fonte-dublagem a { color: var(--gold); }
+.selo-conferida { gap: 4px; padding: 4px 8px; border: 1px solid rgba(111, 168, 160, 0.45); color: var(--teal); font-weight: 700; }
+.selo-conferida svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.marcar-conferida {
+  padding: 4px 8px; border: 1px dashed rgba(var(--gold-rgb), 0.5); border-radius: 999px; background: none;
+  color: var(--gold); font: inherit; font-weight: 700; cursor: pointer;
+}
 .elenco-cabecalho h2 { margin: 4px 0 0; font-family: var(--display); font-size: 1.55rem; line-height: 1.05; }
 .elenco { display: grid; gap: 8px; }
 .elenco-mais-wrap { display: flex; justify-content: center; margin-top: 16px; }

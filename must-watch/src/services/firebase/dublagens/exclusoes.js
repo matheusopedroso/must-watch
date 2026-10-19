@@ -88,6 +88,7 @@ export async function apagarDublagemObraFirebase(chave) {
     atores: Object.fromEntries(Object.keys(atores).map((id) => [id, deleteField()])),
     fonte: deleteField(),
     ficha: deleteField(),
+    revisao: deleteField(), // sem dublagem, nada a conferir
     autoImport: { status: 'apagado', pagina: null, em: agora },
   }
   const gravacoes = [[doc(contexto.db, 'dublagens', String(chave)), docObra]]

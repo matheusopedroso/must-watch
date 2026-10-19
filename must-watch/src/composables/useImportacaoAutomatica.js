@@ -93,7 +93,7 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
         c,
         seguras.map((l) => ({ ator: l.ator, lista: listaFinal(l, padrao) })),
         obra,
-        { fonte: achado.pagina, autoImport: { status: 'importado', pagina: achado.pagina.url }, ficha: achado.resultado.ficha || null },
+        { fonte: achado.pagina, autoImport: { status: 'importado', pagina: achado.pagina.url }, ficha: achado.resultado.ficha || null, revisao: 'automatica' },
       )
       if (!ok) throw new Error('gravação recusada')
       resolverProblemaDublagem({ chave: c, pagina: achado.pagina.titulo })
