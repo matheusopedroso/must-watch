@@ -83,3 +83,16 @@ test('remake de mesmo nome: a página da outra versão não serve, mesmo com os 
   assert.deepEqual(comoCasou({ original: 'Linda Larkin', personagem: 'Jasmine' }, elenco), { ator: elenco[1], como: 'personagem' })
   assert.deepEqual(comoCasou({ original: 'Ninguém', personagem: 'Iago' }, elenco), { ator: null, como: null })
 })
+
+test('nomes prováveis da página e a ordem: "Título (ano)" vem antes da outra versão', async () => {
+  const { titulosProvaveis } = await import('@/utils/correspondenciaWiki')
+  assert.deepEqual(titulosProvaveis(['Aladdin', 'Aladdin'], 2019, 'filme'), ['Aladdin (2019)', 'Aladdin (filme de 2019)', 'Aladdin (filme)'])
+  assert.deepEqual(titulosProvaveis(['Duna', 'Dune'], '2021'), ['Duna (2021)', 'Duna (filme de 2021)', 'Duna (filme)', 'Dune (2021)', 'Dune (filme de 2021)', 'Dune (filme)'])
+  assert.deepEqual(titulosProvaveis(['The Office'], null, 'serie'), ['The Office (série)'])
+  assert.deepEqual(titulosProvaveis([]), [])
+  // a busca trouxe a animação primeiro; a de 2019 passa para a frente
+  const ordem = ordenarCandidatas([{ titulo: 'Aladdin' }, { titulo: 'Aladdin e os 40 Ladrões' }, { titulo: 'Aladdin (filme de 2019)' }], ['Aladdin'], 2019)
+  assert.deepEqual(ordem.map((c) => c.titulo), ['Aladdin (filme de 2019)', 'Aladdin', 'Aladdin e os 40 Ladrões'])
+  // sem o ano da obra, a ordem é a de antes
+  assert.deepEqual(ordenarCandidatas([{ titulo: 'Aladdin (filme de 2019)' }, { titulo: 'Aladdin' }], ['Aladdin']).map((c) => c.titulo), ['Aladdin (filme de 2019)', 'Aladdin'])
+})

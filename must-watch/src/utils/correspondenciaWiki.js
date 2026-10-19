@@ -108,11 +108,30 @@ export function avaliarPagina({ titulo, tituloOriginal, ano, casados = 0, porNom
   return { confiavel, certeza, pontos, tituloBate, anoBate, contradiz, porNome }
 }
 
-/* Candidatas na ordem de quem tem mais cara de ser a página: título igual primeiro, depois a da busca */
-export function ordenarCandidatas(candidatas = [], titulos = []) {
+/*
+ * Os nomes que a wiki costuma dar à página quando há obras com o mesmo nome — "Aladdin (2019)",
+ * "Aladdin (filme de 2019)", "Aladdin (filme)" —, para conferir de uma vez se existem
+ * (services/dublagemWiki/api.js → paginasQueExistem) antes da busca, que pode pôr a outra versão na frente.
+ */
+export function titulosProvaveis(titulos = [], ano = null, tipo = 'filme') {
+  const genero = tipo === 'serie' ? 'série' : 'filme'
+  const lista = []
+  for (const t of [...new Set(titulos.map((x) => String(x || '').trim()).filter(Boolean))].slice(0, 2)) {
+    if (ano) lista.push(`${t} (${ano})`, `${t} (${genero} de ${ano})`)
+    lista.push(`${t} (${genero})`)
+  }
+  return [...new Set(lista)]
+}
+
+/*
+ * Candidatas na ordem de quem tem mais cara de ser a página: título igual E o ano da obra no nome
+ * da página primeiro ("Aladdin (2019)"), depois título igual, depois a ordem da busca.
+ */
+export function ordenarCandidatas(candidatas = [], titulos = [], ano = null) {
   const alvos = titulos.map(normal).filter(Boolean)
   const nota = (c) => {
-    const { base } = tituloDaPagina(c.titulo)
+    const { base, ano: anoDaPagina } = tituloDaPagina(c.titulo)
+    if (alvos.includes(base) && ano && anoDaPagina === String(ano)) return -1
     if (alvos.includes(base)) return 0
     if (alvos.some((a) => base.startsWith(a) || a.startsWith(base))) return 1
     return 2

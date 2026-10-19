@@ -64,6 +64,28 @@ async function comReserva(direto, reserva) {
   }
 }
 
+/*
+ * Quais destes títulos existem na wiki (uma consulta só, até 50), já com o redirecionamento
+ * resolvido, na ordem pedida. Para conferir de uma vez "Aladdin (2019)", "Aladdin (filme)"…
+ * Sem a reserva no servidor: se a wiki não responder, devolve [] e a busca normal segue.
+ */
+export async function paginasQueExistem(titulos = []) {
+  const lista = [...new Set(titulos.filter(Boolean))].slice(0, 50)
+  if (!lista.length) return []
+  try {
+    const dados = await chamarApiJsonp({ action: 'query', titles: lista.join('|'), redirects: '1' })
+    const q = dados?.query || {}
+    const destino = new Map()
+    for (const n of q.normalized || []) destino.set(n.from, n.to)
+    for (const r of q.redirects || []) destino.set(r.from, r.to)
+    const final = (t) => { let x = t; for (let i = 0; i < 3 && destino.has(x); i++) x = destino.get(x); return x }
+    const existem = new Set(Object.values(q.pages || {}).filter((p) => p && !('missing' in p) && !('invalid' in p)).map((p) => p.title))
+    return [...new Set(lista.map(final).filter((t) => existem.has(t)))]
+  } catch {
+    return []
+  }
+}
+
 /* Páginas da wiki que batem com o texto (título da obra, em geral) */
 export async function buscarPaginasWiki(texto) {
   const termo = String(texto || '').trim()

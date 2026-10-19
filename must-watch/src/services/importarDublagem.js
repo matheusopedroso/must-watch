@@ -7,12 +7,12 @@ import { origemDaPessoa } from '@/services/tmdb/pessoas'
 import { carregarApelidosDublagemFirebase, carregarPessoasDesativadasFirebase } from '@/services/firebase/pessoas'
 import { normalizarFicha } from '@/utils/fichaDublagem'
 import { corrigirNome } from '@/utils/corrigirNome'
-import { buscarPaginasWiki, fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki/api'
+import { buscarPaginasWiki, fonteDaPagina, obterWikitexto, paginasQueExistem, urlDaPagina } from '@/services/dublagemWiki/api'
 import { interpretarTextoSimples, pareceWikitexto } from '@/services/dublagemWiki/textoSimples'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
 import { normalizarNome } from '@/services/dublagemWiki/marcacao'
-import { avaliarPagina, comoCasou, ordenarCandidatas } from '@/utils/correspondenciaWiki'
+import { avaliarPagina, comoCasou, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
 
 export const mesmoDublador = (a, b) =>
   (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
@@ -195,20 +195,32 @@ export async function buscarFichaNaWiki(midia, fonte, existentesDe) {
  */
 export async function encontrarPaginaAutomatica(midia, existentesDe) {
   const titulos = [...new Set([midia?.titulo, midia?.tituloOriginal, ...(midia?.titulosAlternativos || [])].filter(Boolean))]
-  // a busca do 1º título traz até 8; os outros só entram se nenhuma tiver o título da obra
-  // (títulos brasileiros antigos por último: a wiki às vezes usa o nome da época, VHS, TV)
+  const ano = midia?.ano ? String(midia.ano).slice(0, 4) : null
   const candidatas = []
-  for (const termo of titulos) {
-    for (const p of await buscarPaginasWiki(termo)) {
-      if (!candidatas.some((c) => c.titulo === p.titulo)) candidatas.push(p)
-    }
-    if (candidatas.some((c) => avaliarPagina({ titulo: c.titulo }, { titulos }).tituloBate)) break
+  const juntar = (lista) => { for (const p of lista) if (!candidatas.some((c) => c.titulo === p.titulo)) candidatas.push(p) }
+
+  // 1. os nomes que a wiki dá quando há obras com o mesmo nome ("Aladdin (2019)"), numa consulta só
+  juntar((await paginasQueExistem(titulosProvaveis(titulos, ano, midia?.tipo))).map((titulo) => ({ titulo, url: urlDaPagina(titulo) })))
+  const comOAno = (c) => {
+    const p = tituloDaPagina(c.titulo)
+    return ano && p.ano === ano && avaliarPagina({ titulo: c.titulo }, { titulos }).tituloBate
   }
 
-  // título igual primeiro (a busca da wiki às vezes põe a continuação na frente); no máximo 4 leituras.
-  // A escolha usa a prova barata (casadosNaPagina); a prévia completa só sai para a escolhida.
+  // 2. a busca: primeiro com o ano (a versão certa sobe), depois só o título; os outros títulos só
+  //    entram se nenhuma tiver o título da obra (os brasileiros antigos por último: a wiki às vezes
+  //    usa o nome da época, VHS, TV). Já achou "Título (ano)"? Não precisa buscar.
+  if (!candidatas.some(comOAno)) {
+    const termos = [...(ano && titulos[0] ? [`${titulos[0]} ${ano}`] : []), ...titulos]
+    for (const termo of termos) {
+      juntar(await buscarPaginasWiki(termo))
+      if (candidatas.some((c) => avaliarPagina({ titulo: c.titulo }, { titulos }).tituloBate)) break
+    }
+  }
+
+  // título e ano no nome primeiro, depois título igual (a busca às vezes põe a continuação na frente);
+  // no máximo 4 leituras. A escolha usa a prova barata (casadosNaPagina); a prévia completa só sai para a escolhida.
   let melhor = null
-  for (const candidata of ordenarCandidatas(candidatas, titulos).slice(0, 4)) {
+  for (const candidata of ordenarCandidatas(candidatas, titulos, ano).slice(0, 4)) {
     const pagina = await obterWikitexto(candidata.titulo)
     if (!pagina.wikitexto) continue
     const avaliacao = avaliarPagina({
