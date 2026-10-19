@@ -9,7 +9,7 @@ const servidor = require('../functions/vinculosWiki.js')
 const doc = (id, dados) => ({ id, dados })
 
 const dublagens = [
-  doc('filme:2019', { chave: 'filme:2019', fonte: { url: 'https://dublagem.fandom.com/wiki/Aladdin', titulo: 'Aladdin', revid: 9 } }),
+  doc('filme:2019', { chave: 'filme:2019', fonte: { url: 'https://dublagem.fandom.com/wiki/Aladdin', titulo: 'Aladdin', revid: 9, importadoEm: 77 } }),
   doc('filme:1992', { chave: 'filme:1992', fonte: { url: 'https://dublagem.fandom.com/wiki/Aladdin_(filme_de_1992)' } }),
   doc('filme:1', { chave: 'filme:1', fonte: { url: 'https://dublagem.fandom.com/wiki/Duna', titulo: 'Duna', anoPagina: '2021', anoObra: '2021' } }),
   doc('filme:2', { chave: 'filme:2', fonte: { url: 'https://outro.site/x', titulo: 'X' } }), // não é da wiki
@@ -24,9 +24,9 @@ test('servidor: índice com a página e os dois anos (ano da obra pelos dublador
   assert.equal(r.versao, 1)
   assert.equal(r.total, 3)
   assert.deepEqual(JSON.parse(r.itens), [
-    ['filme:1', 'Duna', '2021', '2021', null],
-    ['filme:1992', 'Aladdin (filme de 1992)', '1992', '1992', null],
-    ['filme:2019', 'Aladdin', '2019', null, 9],
+    ['filme:1', 'Duna', '2021', '2021', null, null],
+    ['filme:1992', 'Aladdin (filme de 1992)', '1992', '1992', null, null],
+    ['filme:2019', 'Aladdin', '2019', null, 9, 77],
   ])
   assert.equal(servidor.anoNoTitulo('O Rei Leão (2019)'), '2019')
   assert.equal(servidor.anoNoTitulo('Heroes (série)'), null)
@@ -38,7 +38,7 @@ test('servidor: índice com a página e os dois anos (ano da obra pelos dublador
 
 test('app: lê o índice, pede só as páginas sem ano e acusa o ano errado', () => {
   const vinculos = lerVinculos(servidor.montarVinculosWiki(dublagens, dubladores, 5))
-  assert.deepEqual(vinculos[2], { chave: 'filme:2019', tipo: 'filme', id: 2019, pagina: 'Aladdin', anoObra: '2019', anoPagina: null })
+  assert.deepEqual(vinculos[2], { chave: 'filme:2019', tipo: 'filme', id: 2019, pagina: 'Aladdin', anoObra: '2019', anoPagina: null, revid: 9, importadoEm: 77 })
   assert.deepEqual(paginasSemAno(vinculos), ['Aladdin'])
   assert.deepEqual(paginasSemAno(vinculos, { Aladdin: '1992' }), [])
   // o infobox da página "Aladdin" diz 1992: o vínculo do de 2019 está errado

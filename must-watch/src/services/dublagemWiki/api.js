@@ -173,6 +173,30 @@ export async function wikitextosEmLote(titulos = []) {
 }
 
 /*
+ * A última edição de várias páginas numa consulta só (até 50), sem o texto: para a Auditoria ver
+ * quais mudaram desde a importação. → Map(título pedido → { revid, em (ms), usuario, comentario }).
+ * Página que não existe mais fica de fora do Map. Sem reserva no servidor (erro = a wiki não respondeu).
+ */
+export async function ultimasEdicoes(titulos = []) {
+  const lista = [...new Set(titulos.filter(Boolean))].slice(0, 50)
+  const mapa = new Map()
+  if (!lista.length) return mapa
+  const dados = await chamarApiJsonp({ action: 'query', prop: 'revisions', rvprop: 'ids|timestamp|user|comment', titles: lista.join('|'), redirects: '1' }, 20000)
+  const q = dados?.query || {}
+  const origens = new Map() // título final → títulos pedidos (normalizado e redirecionado)
+  for (const r of [...(q.normalized || []), ...(q.redirects || [])]) {
+    origens.set(r.to, [...(origens.get(r.to) || []), ...(origens.get(r.from) || []), r.from])
+  }
+  for (const p of Object.values(q.pages || {})) {
+    const rev = p?.revisions?.[0]
+    if (!rev) continue
+    const info = { revid: numeroWiki(rev.revid), em: Date.parse(rev.timestamp) || null, usuario: rev.user || '', comentario: String(rev.comment || '').slice(0, 200) }
+    for (const t of [p.title, ...(origens.get(p.title) || [])]) mapa.set(t, info)
+  }
+  return mapa
+}
+
+/*
  * Páginas de uma categoria da wiki (ex.: "Filmes", "Séries"), 50 por vez.
  * Devolve { titulos, continuar } — passe "continuar" para pegar o próximo bloco;
  * quando vier null, a categoria acabou.

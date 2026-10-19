@@ -36,6 +36,7 @@ const erro = ref('')
 
 const fotoDe = (p) => pessoas.fotoFinal(idDaPessoa(p), p?.foto)
 
+// immediate: o modal baixa no primeiro uso e já monta aberto (sem isso, a 1ª abertura vinha sem preparar)
 watch(() => props.aberto, (aberto) => {
   if (!aberto) return
   tipo.value = 'dublador'
@@ -49,7 +50,7 @@ watch(() => props.aberto, (aberto) => {
   pessoas.carregarDesativadas()
   const ids = props.atuais.map(idDaPessoa).filter(Boolean)
   if (ids.length) pessoas.carregarVarios(ids)
-})
+}, { immediate: true })
 
 watchDebounced(texto, async (valor) => {
   const busca = valor.trim()

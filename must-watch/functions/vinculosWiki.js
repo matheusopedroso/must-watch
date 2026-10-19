@@ -6,7 +6,10 @@
  * documentos que ela JÁ leu: nenhuma leitura a mais; 1 gravação por semana.
  *
  *   indices/vinculosWiki → { versao: 1, atualizadoEm, total, cortado, itens: JSON }
- *     itens = [[chave, tituloDaPagina, anoObra, anoPagina, revid], …]
+ *     itens = [[chave, tituloDaPagina, anoObra, anoPagina, revid, importadoEm], …]
+ *
+ * O revid (a edição lida) e o importadoEm (ms) servem também para "Páginas que mudaram desde a
+ * importação": o navegador compara com a última edição de cada página (src/utils/paginasAlteradas.js).
  *
  * O servidor não consegue ler a wiki (o Fandom barra os servidores do Google): quem confere o
  * ano das páginas que não o têm no nome é o navegador do admin (src/utils/vinculosWiki.js).
@@ -49,6 +52,7 @@ function montarVinculosWiki(docsDublagens = [], docsDubladores = [], agora = Dat
       anoValido(dados.fonte.anoObra) || anos.get(chave) || null,
       anoValido(dados.fonte.anoPagina) || anoNoTitulo(titulo),
       Number(dados.fonte.revid) || null,
+      Number(dados.fonte.importadoEm) || null,
     ])
   }
   itens.sort((a, b) => a[0].localeCompare(b[0]))

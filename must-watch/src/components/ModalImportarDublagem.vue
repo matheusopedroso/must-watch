@@ -7,6 +7,7 @@ import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { WIKI_NOME } from '@/utils/fontes'
 import { buscarPaginasWiki, fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki/api'
 import { estudiosUsados, listaFinal, montarLinhas } from '@/services/importarDublagem'
+import { registrarEdicaoVista } from '@/utils/paginasAlteradas'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { rotuloTemporadas } from '@/utils/temporadas'
@@ -14,6 +15,7 @@ import { rotuloTemporadas } from '@/utils/temporadas'
 const props = defineProps({
   aberto: { type: Boolean, default: false },
   midia: { type: Object, default: null },
+  pagina: { type: String, default: '' }, // abre direto nesta página (reimportar), sem a busca
 })
 const emit = defineEmits(['fechar', 'concluido'])
 
@@ -37,7 +39,9 @@ const adicionais = ref([])
 const estudiosDaPagina = ref([])
 
 const selecionadas = computed(() => linhas.value.filter((l) => l.marcada))
+const nadaNovo = computed(() => etapa.value === 'previa' && !linhas.value.some((l) => l.situacao === 'novo' || l.situacao === 'soma'))
 
+// immediate: o modal baixa no primeiro uso e já monta aberto (sem isso, a 1ª abertura vinha sem a busca)
 watch(() => props.aberto, (v) => {
   if (!v) return
   etapa.value = 'busca'
@@ -48,8 +52,9 @@ watch(() => props.aberto, (v) => {
   linhas.value = []
   fonte.value = null
   termo.value = props.midia?.titulo || ''
-  buscarPaginas(true)
-})
+  if (props.pagina) escolherPagina({ titulo: props.pagina })
+  else buscarPaginas(true)
+}, { immediate: true })
 
 async function buscarPaginas(inicial = false) {
   erro.value = ''
@@ -77,6 +82,8 @@ async function escolherPagina(pagina) {
   try {
     const lida = await obterWikitexto(pagina.titulo)
     await montarPrevia(lida.wikitexto, fonteDaPagina(lida))
+    // reimportando e a página não trouxe nada novo: a mudança não foi na dublagem, a edição já foi vista
+    if (props.pagina && nadaNovo.value) registrarEdicaoVista(props.midia?.chave, fonte.value?.revid)
   } catch {
     erro.value = 'Não foi possível abrir essa página. Tente de novo ou cole o código dela.'
   } finally {
@@ -141,6 +148,8 @@ async function importar() {
   )
 
   salvando.value = false
+  // reimportou: esta edição da página já foi vista (Auditoria → Páginas que mudaram)
+  if (ok && fonte.value?.revid) registrarEdicaoVista(props.midia?.chave, fonte.value.revid)
   const total = entradas.length
   emit('concluido', { importados: ok ? total : 0, total })
 }
@@ -217,6 +226,8 @@ async function importar() {
         A página cita {{ estudiosDaPagina.join(', ') }}. Quando a tabela separa os dubladores por estúdio,
         cada um já vem com o seu; o estúdio padrão vale para quem ficou sem.
       </p>
+
+      <p v-if="nadaNovo" class="aviso">Nada novo nesta página: tudo o que ela traz já está cadastrado.</p>
 
       <div class="previa-topo">
         <span>{{ selecionadas.length }} de {{ linhas.length }} selecionados</span>

@@ -2,8 +2,8 @@
 import { voltarOu } from '@/utils/navegacao'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
-import { computed, defineAsyncComponent, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
@@ -44,6 +44,7 @@ const ModalEpisodiosPessoa = defineAsyncComponent(() => import('@/components/Mod
 const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
 
 const router = useRouter()
+const route = useRoute()
 const avaliacoes = useAvaliacoesStore()
 const conta = useContaStore()
 const dublagens = useDublagensStore()
@@ -121,6 +122,19 @@ const { importandoAuto, situacaoAuto, importarAutomaticamente } = useImportacaoA
 
 // modais de dublagem (ver, editar, sugerir, importar, estúdios em lote): components/titulo/ModaisDublagem
 const modais = ref(null)
+
+/*
+ * Auditoria → "Páginas que mudaram na wiki" → Reimportar: chega com ?reimportar=<página> e abre o
+ * Importar dublagem já nela, assim que o título e os modais estão prontos (o parâmetro sai da URL:
+ * voltar para a página não reabre o modal).
+ */
+watch(() => [route.query.reimportar, midia.value?.completo, ehAdmin.value, modais.value], ([pagina, pronto, admin, m]) => {
+  if (typeof pagina !== 'string' || !pagina || !pronto || !admin || !m) return
+  const query = { ...route.query }
+  delete query.reimportar
+  router.replace({ query, hash: route.hash })
+  m.abrir('importar', null, { pagina })
+}, { immediate: true })
 
 /* admin: apagar a dublagem do título (importação errada, dubladores inventados) */
 const { apagandoDublagem, apagarDublagem } = useApagarDublagem(midia)

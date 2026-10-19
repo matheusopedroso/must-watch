@@ -5,6 +5,7 @@
  *  - editar dubladores (admin), importar dublagem (admin), estúdios em lote (admin);
  *  - sugerir dublador/estúdio (quem tem convite).
  * A página abre pelo método exposto: modais.value.abrir('vendo' | 'editar' | 'sugerir' | 'importar' | 'estudios', ator?)
+ *   reimportar uma página já conhecida: modais.value.abrir('importar', null, { pagina: 'Título da página' })
  */
 import { computed, defineAsyncComponent, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -33,6 +34,7 @@ const atorVendo = ref(null)     // modal com todos os dubladores
 const atorDublagem = ref(null)  // editando (admin)
 const atorSugerindo = ref(null) // sugestão (usuário)
 const importando = ref(false)
+const paginaImportar = ref('') // Importar dublagem direto nesta página (Auditoria → Páginas que mudaram)
 const estudiosEmLote = ref(false)
 // cada modal entra na página na primeira vez que abre (e o código dele só baixa aí)
 const montarVendo = useJaAbriu(atorVendo)
@@ -46,11 +48,11 @@ const dubladoresDe = (p) => dublagens.dubladoresDe(props.midia?.chave, p?.id)
 const versoesDaFicha = computed(() => versoesParaExibir(dublagens.fichaDe(props.midia?.chave)?.versoes || [])
   .map((v) => ({ id: v.id, rotulo: v.rotulo, estudio: v.estudio, ano: v.ano })))
 
-function abrir(tipo, ator = null) {
+function abrir(tipo, ator = null, { pagina = '' } = {}) {
   if (tipo === 'vendo') atorVendo.value = ator
   else if (tipo === 'editar') atorDublagem.value = ator
   else if (tipo === 'sugerir') atorSugerindo.value = ator
-  else if (tipo === 'importar') importando.value = true
+  else if (tipo === 'importar') { paginaImportar.value = pagina; importando.value = true }
   else if (tipo === 'estudios') estudiosEmLote.value = true
 }
 defineExpose({ abrir })
@@ -119,6 +121,7 @@ function aoAplicarEstudios({ total, estudio }) {
     v-if="montarImportando"
     :aberto="importando"
     :midia="midia"
+    :pagina="paginaImportar"
     @concluido="aoImportar"
     @fechar="importando = false"
   />

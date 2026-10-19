@@ -21,13 +21,14 @@ const nome = ref('')
 const existente = ref(null)
 const salvando = ref(false)
 
+// immediate: o modal baixa no primeiro uso e já monta aberto (sem isso, a 1ª abertura vinha sem preparar)
 watch(() => props.aberto, async (aberto) => {
   if (!aberto || !props.midia) return
   const fixos = await carregarCanaisFixosPlutoFirebase()
   existente.value = fixos[props.midia.chave] || null
   link.value = existente.value ? linkCanalPluto({ slug: existente.value.slug }) : ''
   nome.value = existente.value?.nome || ''
-})
+}, { immediate: true })
 
 const slug = computed(() => slugDoCanalPluto(link.value))
 

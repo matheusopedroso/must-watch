@@ -8,14 +8,17 @@
  */
 export const CHAVE_ANOS_PAGINAS = 'mustwatch:vinculos-wiki-anos'
 
-/* indices/vinculosWiki → [{ chave, tipo, id, pagina, anoObra, anoPagina }] */
+/* indices/vinculosWiki → [{ chave, tipo, id, pagina, anoObra, anoPagina, revid, importadoEm }] */
 export function lerVinculos(doc) {
   if (!doc || doc.versao !== 1 || typeof doc.itens !== 'string') return []
   let itens
   try { itens = JSON.parse(doc.itens) } catch { return [] }
-  return (Array.isArray(itens) ? itens : []).map(([chave, pagina, anoObra, anoPagina]) => {
+  return (Array.isArray(itens) ? itens : []).map(([chave, pagina, anoObra, anoPagina, revid, importadoEm]) => {
     const [tipo, id] = String(chave).split(':')
-    return { chave: String(chave), tipo, id: Number(id) || id, pagina, anoObra: anoObra || null, anoPagina: anoPagina || null }
+    return {
+      chave: String(chave), tipo, id: Number(id) || id, pagina, anoObra: anoObra || null, anoPagina: anoPagina || null,
+      revid: Number(revid) || null, importadoEm: Number(importadoEm) || null,
+    }
   })
 }
 

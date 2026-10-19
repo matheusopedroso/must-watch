@@ -45,6 +45,7 @@ const varios = computed(() => lista.value.length > 1)
 const mostrarTemporadas = computed(() => varios.value && props.temporadas.length > 1)
 const mostrarVersoes = computed(() => props.versoes.length > 1)
 
+// immediate: o modal baixa no primeiro uso e já monta aberto (sem isso, a 1ª abertura vinha sem preparar)
 watch(() => props.aberto, (v) => {
   if (!v) return
   // versões: as marcadas; sem nenhuma, já vem sugerida pelo estúdio (salvar grava a sugestão)
@@ -57,7 +58,7 @@ watch(() => props.aberto, (v) => {
   salvando.value = false
   trocando.value = null
   pessoas.carregarDesativadas() // 1 leitura, com cache: esconde desativados da busca
-})
+}, { immediate: true })
 
 watchDebounced(texto, async (valor) => {
   const busca = valor.trim()

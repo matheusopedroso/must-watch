@@ -49,6 +49,7 @@ const linhas = computed(() => {
 const semEstudio = computed(() => linhas.value.filter((l) => !l.dublador.estudio))
 const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto)
 
+// immediate: o modal baixa no primeiro uso e já monta aberto (sem isso, a 1ª abertura vinha sem preparar)
 watch(() => props.aberto, (aberto) => {
   if (!aberto) return
   erro.value = ''
@@ -58,7 +59,7 @@ watch(() => props.aberto, (aberto) => {
   estudio.value = usados.length === 1 ? usados[0] : ''
   const ids = linhas.value.map((l) => idDaPessoa(l.dublador)).filter(Boolean)
   if (ids.length) pessoas.carregarVarios(ids)
-})
+}, { immediate: true })
 
 function alternar(chave) {
   const novo = new Set(marcados.value)
