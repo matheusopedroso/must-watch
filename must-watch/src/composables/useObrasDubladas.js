@@ -13,7 +13,7 @@ import { computed, shallowRef, toValue, watch } from 'vue'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
 import { focoValido } from '@/utils/foco'
-import { chaveCurta, temDublagem, temDublagemAgora } from '@/utils/vozes'
+import { CHAVE_CACHE_DUBLAGENS, chaveCurta, obrasComVozNoCache, temDublagem, temDublagemAgora } from '@/utils/vozes'
 
 const dubladas = shallowRef(null)
 let pedido = null
@@ -26,6 +26,12 @@ function carregar() {
       .catch(() => { pedido = null }) // sem rede: tenta de novo na próxima vez
   }
   return pedido
+}
+
+/* depois de regravar o índice (Admin → Auditoria → Atualizar índices): relê da cópia do dia, sem consulta */
+export function recarregarObrasDubladas() {
+  pedido = null
+  return carregar()
 }
 
 export function useObrasDubladas() {
@@ -57,10 +63,18 @@ export function anotarDublagens(entradas = []) {
 }
 
 /* admin: (midia) → tem dublagem cadastrada? Para listas (uma chamada por item no template) */
+let semeado = false
+/* as obras com voz que este aparelho já abriu (a cópia local da store), sem esperar abrir um título */
+function semearDoAparelho() {
+  if (semeado) return
+  semeado = true
+  try { anotarDublagens(obrasComVozNoCache(JSON.parse(localStorage.getItem(CHAVE_CACHE_DUBLAGENS) || '{}')).map((c) => [c, true])) } catch { /* sem cópia: só o índice */ }
+}
+
 export function useDublagemParaAdmin() {
   const conta = useContaStore()
   const ativo = computed(() => Boolean(conta.usuario?.admin))
-  watch(ativo, (sim) => { if (sim) carregar() }, { immediate: true })
+  watch(ativo, (sim) => { if (sim) { semearDoAparelho(); carregar() } }, { immediate: true })
   return (midia) => ativo.value && temDublagemAgora(dubladas.value, midia, daSessao.value)
 }
 export function useMarcaDublagemAdmin(midia) {

@@ -7,6 +7,7 @@ import { limparVersoesDoDublador } from '@/utils/versoesDublagem'
 import { origemValida } from '@/utils/origemDublagem'
 import { idDaPessoa, idLocalDe } from '@/utils/pessoaLocal'
 import { anotarDublagens } from '@/composables/useObrasDubladas'
+import { CHAVE_CACHE_DUBLAGENS } from '@/utils/vozes'
 import { carregarDublagensFirebase, marcarAutoImportFirebase, marcarRevisaoFirebase, salvarDublagensEmLoteFirebase, salvarFichaDublagemFirebase } from '@/services/firebase/dublagens/obra'
 import { carregarPerfilEDublagensDoDubladorFirebase, salvarPerfilDubladorFirebase, carregarDubladoresDoAtorFirebase, sincronizarPessoaFirebase, transferirDublagensFirebase } from '@/services/firebase/dublagens/dubladores'
 import { apagarDublagemObraFirebase, excluirDubladorFirebase, desligarDubladorDoTmdbFirebase } from '@/services/firebase/dublagens/exclusoes'
@@ -40,7 +41,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   // estourou mesmo assim: guarda bem menos e segue (try: pode disparar antes de todos os caches existirem)
   const semEspaco = () => () => { try { podar(30) } catch { /* sem espaço: segue só na memória */ } }
   const opcoes = { onError: semEspaco() }
-  const dados = useLocalStorage('mustwatch:dublagens-cache', {}, opcoes)
+  const dados = useLocalStorage(CHAVE_CACHE_DUBLAGENS, {}, opcoes)
   const atualizados = useLocalStorage('mustwatch:dublagens-cache-atualizado', {}, opcoes)
   const fontes = useLocalStorage('mustwatch:dublagens-fontes', {}, opcoes)
   const fichas = useLocalStorage('mustwatch:dublagens-fichas', {}, opcoes) // chave -> { versoes }

@@ -81,6 +81,14 @@ export function lerObrasDubladas(doc) {
 export const chaveDaMidia = (m) => m?.chave || (m?.tipo && m?.id ? `${m.tipo}:${m.id}` : '')
 /* o título tem voz cadastrada no app? */
 export const temDublagem = (dubladas, midia) => Boolean(dubladas?.has(chaveCurta(chaveDaMidia(midia))))
+/* a cópia local da dublagem das obras abertas (stores/dublagens.js): chave -> { atorId: { lista } } */
+export const CHAVE_CACHE_DUBLAGENS = 'mustwatch:dublagens-cache'
+/* as obras dessa cópia com alguma voz (formato novo { lista } e o antigo { id, nome }) */
+export const obrasComVozNoCache = (cache) => Object.entries(cache && typeof cache === 'object' ? cache : {})
+  .filter(([, atores]) => Object.values(atores && typeof atores === 'object' ? atores : {})
+    .some((v) => (Array.isArray(v?.lista) ? v.lista.some((d) => d?.nome) : Boolean(v?.nome))))
+  .map(([chave]) => chave)
+
 /*
  * Para a marca do admin: o índice da rotina (semanal) mais o que este aparelho viu depois dele —
  * comVoz: obras com voz lidas/gravadas na sessão; semVoz: dublagem apagada na sessão (prevalece).

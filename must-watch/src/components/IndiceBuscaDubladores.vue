@@ -7,6 +7,7 @@
  */
 import { ref } from 'vue'
 import { gerarIndicesDeLeituraFirebase } from '@/services/firebase/indices'
+import { recarregarObrasDubladas } from '@/composables/useObrasDubladas'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { useUiStore } from '@/stores/ui'
 
@@ -32,6 +33,8 @@ async function gerar() {
     leituras.value = r.leituras
     vozes.value = r.vozes
     await dubladores.carregar(true)
+    // o "D" do admin, o selo "Dublado" e o filtro "Com dublagem" já usam o índice novo, sem recarregar a página
+    await recarregarObrasDubladas()
     ui.avisar(`Índices atualizados: ${r.dubladores} dubladores e ${r.locais} pessoas locais ✓`)
   } catch (e) {
     ui.avisar(`Não foi possível atualizar (${e?.message || e})`)
@@ -47,7 +50,8 @@ async function gerar() {
     <p class="texto">
       Busca de dubladores e tela de Dubladores leem um índice pronto (1 documento) em vez da
       coleção inteira. Ele é refeito sozinho todo domingo; use o botão para atualizar na hora,
-      depois de importar ou cadastrar muitos dubladores. As páginas de estúdio se atualizam sozinhas.
+      depois de importar ou cadastrar muitos dubladores. Atualiza também a lista de títulos dublados (selo "Dublado",
+      filtro "Com dublagem" e o "D" do admin). As páginas de estúdio se atualizam sozinhas.
     </p>
     <p v-if="total !== null" class="texto">
       {{ total }} dubladores no índice ({{ Math.round(bytes / 1024) }} KB, {{ Math.round((bytes / 1_048_576) * 100) }}% do limite de 1 MB).
