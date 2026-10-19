@@ -12,7 +12,7 @@ import { interpretarTextoSimples, pareceWikitexto } from '@/services/dublagemWik
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
 import { normalizarNome } from '@/services/dublagemWiki/marcacao'
-import { atorDaLinha, avaliarPagina, ordenarCandidatas } from '@/utils/correspondenciaWiki'
+import { avaliarPagina, comoCasou, ordenarCandidatas } from '@/utils/correspondenciaWiki'
 
 export const mesmoDublador = (a, b) =>
   (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
@@ -77,7 +77,8 @@ const elencoDe = (midia) => [...(midia?.elenco || []), ...(midia?.elencoSecundar
 export function casadosNaPagina(wikitexto, midia) {
   const lido = interpretarWikitexto(wikitexto, { totalTemporadas: totalDeTemporadas(midia) })
   const elenco = elencoDe(midia)
-  return { casados: lido.linhas.filter((l) => atorDaLinha(l, elenco)).length, linhas: lido.linhas.length }
+  const casamentos = lido.linhas.map((l) => comoCasou(l, elenco).como).filter(Boolean)
+  return { casados: casamentos.length, porNome: casamentos.filter((c) => c === 'nome').length, linhas: lido.linhas.length }
 }
 
 /*
@@ -97,11 +98,12 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
 
   const linhas = await Promise.all(lido.linhas.map(async (linha, i) => {
     // nome (também escrito diferente: "Richard S. Castellano"), depois personagem (utils/correspondenciaWiki.js)
-    const ator = atorDaLinha(linha, elenco)
-      // fichas costumam trazer só o personagem à esquerda ("Homer: Carlos Alberto")
-      || (!ehWiki && elenco.find((p) => p.personagem
-        && normalizarNome(p.personagem).split(' / ').includes(normalizarNome(linha.original))))
-      || null
+    const casou = comoCasou(linha, elenco)
+    // fichas costumam trazer só o personagem à esquerda ("Homer: Carlos Alberto")
+    const pelaFicha = !casou.ator && !ehWiki ? elenco.find((p) => p.personagem
+      && normalizarNome(p.personagem).split(' / ').includes(normalizarNome(linha.original))) : null
+    const ator = casou.ator || pelaFicha || null
+    const como = casou.ator ? casou.como : pelaFicha ? 'personagem' : null
     // sem ator no elenco não vale a pena buscar os dubladores no TMDB
     const lidos = ator
       ? await Promise.all(linha.dubladores.map((d) => dubladorNoTmdb(d, validas)))
@@ -123,7 +125,7 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
     else if (existentes.length && !novos.length && !completa) situacao = 'igual'
     else if (existentes.length) situacao = 'soma'
 
-    return { id: i, linha, ator, dubladores, existentes, novos, situacao, origem: ehWiki ? 'wiki' : 'ficha', marcada: situacao === 'novo' || situacao === 'soma' }
+    return { id: i, linha, ator, como, dubladores, existentes, novos, situacao, origem: ehWiki ? 'wiki' : 'ficha', marcada: situacao === 'novo' || situacao === 'soma' }
   }))
 
   const infobox = ehWiki ? lerInfoboxObra(wikitexto) : null
@@ -212,14 +214,22 @@ export async function encontrarPaginaAutomatica(midia, existentesDe) {
     const avaliacao = avaliarPagina({
       titulo: pagina.titulo,
       ...lerInfoboxObra(pagina.wikitexto),
-      casados: casadosNaPagina(pagina.wikitexto, midia).casados,
+      ...casadosNaPagina(pagina.wikitexto, midia),
     }, { titulos, ano: midia?.ano })
     // regras em utils/correspondenciaWiki.js: elenco + título/ano, e nunca uma continuação ou remake
     if (!avaliacao.confiavel) continue
-    if (!melhor || avaliacao.pontos > melhor.pontos) melhor = { pontos: avaliacao.pontos, pagina }
+    if (!melhor || avaliacao.pontos > melhor.pontos) melhor = { pontos: avaliacao.pontos, anoBate: avaliacao.anoBate, pagina }
     if (avaliacao.certeza) break // título e ano conferem: as outras não têm como ganhar
   }
   if (!melhor) return null
   const resultado = await montarLinhas(melhor.pagina.wikitexto, midia, existentesDe)
-  return { pontos: melhor.pontos, pagina: fonteDaPagina(melhor.pagina), resultado }
+  return { pontos: melhor.pontos, anoBate: melhor.anoBate, pagina: fonteDaPagina(melhor.pagina), resultado }
 }
+
+/*
+ * O que a importação automática (e em lote) pode gravar sozinha: ator do elenco ainda sem
+ * dublador e, se o ano da página não conferiu, só quem casou pelo NOME do ator (pelo personagem,
+ * sem o ano, pode ser o remake de mesmo nome).
+ */
+export const linhasSeguras = (resultado, anoBate) => (resultado?.linhas || [])
+  .filter((l) => l.situacao === 'novo' && (anoBate || l.como === 'nome'))

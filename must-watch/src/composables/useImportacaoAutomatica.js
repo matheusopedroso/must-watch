@@ -55,7 +55,7 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
     ui.avisar('Procurando a dublagem na Dublagem Wiki…')
     let auditoria = null
     try {
-      const [{ encontrarPaginaAutomatica, estudiosUsados, listaFinal }, modAuditoria] = await Promise.all([
+      const [{ encontrarPaginaAutomatica, estudiosUsados, linhasSeguras, listaFinal }, modAuditoria] = await Promise.all([
         import('@/services/importarDublagem'),
         import('@/services/auditoriaDublagens'),
       ])
@@ -63,8 +63,8 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
       const { idAuditoriaObra, registrarProblemaDublagem, resolverProblemaDublagem } = auditoria
       const existentesDe = (atorId) => dublagens.dubladoresDe(c, atorId)
       const achado = await encontrarPaginaAutomatica(obra, existentesDe)
-      // só grava o que é seguro: ator do elenco do TMDB que ainda não tem dublador
-      const seguras = achado ? achado.resultado.linhas.filter((l) => l.situacao === 'novo') : []
+      // só grava o que é seguro (services/importarDublagem.js → linhasSeguras)
+      const seguras = achado ? linhasSeguras(achado.resultado, achado.anoBate) : []
       if (!seguras.length) {
         await dublagens.marcarTentativa(c, 'sem-pagina', achado?.pagina?.url || null)
         // auditoria: sem página na wiki, ou página achada sem nenhum ator do elenco reconhecido

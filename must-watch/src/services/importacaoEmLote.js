@@ -14,7 +14,7 @@ import { tmdb } from '@/services/tmdb/cliente'
 import { fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki/api'
 import { lerInfoboxObra } from '@/services/dublagemWiki/infobox'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
-import { casadosNaPagina, estudiosUsados, listaFinal, montarLinhas } from '@/services/importarDublagem'
+import { casadosNaPagina, estudiosUsados, linhasSeguras, listaFinal, montarLinhas } from '@/services/importarDublagem'
 import { avaliarPagina } from '@/utils/correspondenciaWiki'
 
 // Candidatos no TMDB: título original e título da página, com e sem ano
@@ -60,12 +60,12 @@ export async function importarPaginaDaWiki(tituloPagina, tipo, { dublagens, estu
   for (const id of ids) {
     const midia = await detalhes(tipo, id, { comNotas: false }) // notas do OMDb não servem aqui
     const avaliacao = avaliarPagina(
-      { titulo: pagina.titulo, tituloOriginal, ano, casados: casadosNaPagina(pagina.wikitexto, midia).casados },
+      { titulo: pagina.titulo, tituloOriginal, ano, ...casadosNaPagina(pagina.wikitexto, midia) },
       // inclui os títulos brasileiros antigos: a página da wiki pode ter o nome da época
       { titulos: [midia.titulo, midia.tituloOriginal, ...(midia.titulosAlternativos || [])].filter(Boolean), ano: midia.ano },
     )
     if (!avaliacao.confiavel) continue
-    if (!melhor || avaliacao.pontos > melhor.pontos) melhor = { pontos: avaliacao.pontos, midia }
+    if (!melhor || avaliacao.pontos > melhor.pontos) melhor = { pontos: avaliacao.pontos, anoBate: avaliacao.anoBate, midia }
     if (avaliacao.certeza) break
   }
 
@@ -77,7 +77,7 @@ export async function importarPaginaDaWiki(tituloPagina, tipo, { dublagens, estu
   if (dublagens.temDublagem(midia.chave)) return { status: 'ja-tem', ...base }
   melhor.resultado = await montarLinhas(pagina.wikitexto, midia, (atorId) => dublagens.dubladoresDe(midia.chave, atorId))
 
-  const seguras = melhor.resultado.linhas.filter((l) => l.situacao === 'novo')
+  const seguras = linhasSeguras(melhor.resultado, melhor.anoBate)
   if (!seguras.length) return { status: 'nada-novo', ...base }
 
   const estudiosPagina = melhor.resultado.estudios

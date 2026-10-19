@@ -44,23 +44,27 @@ export function mesmoPersonagem(a, b) {
 
 /*
  * O ator do elenco de uma linha da tabela: pelo nome (todos os da célula, em ordem), depois pelo
- * nome escrito diferente, por último pelo personagem.
+ * nome escrito diferente, por último pelo personagem. comoCasou diz também COMO casou ('nome' ou
+ * 'personagem'): pelo personagem é prova fraca — o remake tem os mesmos personagens ("Jasmine",
+ * "Gênio") com outros atores. atorDaLinha devolve só o ator.
  *   linha: { original, originais?, personagem }  elenco: [{ id, nome, personagem }]
  */
-export function atorDaLinha(linha, elenco = []) {
+export function comoCasou(linha, elenco = []) {
   const nomes = linha.originais?.length ? linha.originais : [linha.original]
   for (const nome of nomes) {
     const exato = elenco.find((p) => normal(p.nome) === normal(nome))
-    if (exato) return exato
+    if (exato) return { ator: exato, como: 'nome' }
   }
   for (const nome of nomes) {
     const parecido = elenco.find((p) => mesmoNomeDeAtor(p.nome, nome))
-    if (parecido) return parecido
+    if (parecido) return { ator: parecido, como: 'nome' }
   }
-  if (!linha.personagem) return null
+  if (!linha.personagem) return { ator: null, como: null }
   // o personagem do TMDB pode trazer dois ("Vito Corleone / Narrador")
-  return elenco.find((p) => p.personagem && String(p.personagem).split(/\s+\/\s+/).some((c) => mesmoPersonagem(c, linha.personagem))) || null
+  const porPersonagem = elenco.find((p) => p.personagem && String(p.personagem).split(/\s+\/\s+/).some((c) => mesmoPersonagem(c, linha.personagem)))
+  return porPersonagem ? { ator: porPersonagem, como: 'personagem' } : { ator: null, como: null }
 }
+export const atorDaLinha = (linha, elenco = []) => comoCasou(linha, elenco).ator
 
 /* "O Rei Leão (2019)" → { base: 'o rei leao', ano: '2019' }; "Heroes (série)" → { base: 'heroes', ano: null } */
 export function tituloDaPagina(titulo) {
@@ -74,27 +78,34 @@ export function tituloDaPagina(titulo) {
 
 /*
  * Esta página é a da obra? Junta as provas:
- *   casados    atores da tabela achados no elenco do TMDB
+ *   casados    atores da tabela achados no elenco do TMDB (porNome: só os achados pelo NOME do
+ *              ator — os outros vieram pelo personagem, que um remake também tem)
  *   tituloBate o título da página (sem "(filme)", "(2019)"…) ou o original do infobox é um dos da obra
  *   anoBate    o ano do infobox ou do título da página a 1 ano do da obra
- *   contradiz  o ano não bate E o título também não: é outra obra (continuação, remake) mesmo
- *              com elenco em comum — "O Poderoso Chefão" não serve para a Parte II
- * Confiável: sem contradição, e 3+ atores ou 1+ com título ou ano conferindo.
+ *   contradiz  o ano não bate e não há como provar que é a mesma obra: o título também não bate
+ *              (continuação: "O Poderoso Chefão" não serve para a Parte II), ou bate mas menos de
+ *              2 atores casam pelo nome (remake de mesmo nome: "Aladdin" de 1992 ≠ o de 2019)
+ * Confiável, sem contradição:
+ *   com o ano conferindo  1+ ator com o título, ou 3+ atores
+ *   sem o ano conferindo  só vale o casamento pelo nome: 1+ com o título, ou 3+
  *   pagina: { titulo, tituloOriginal, ano }  obra: { titulos: [..], ano }
  */
-export function avaliarPagina({ titulo, tituloOriginal, ano, casados = 0 }, obra = {}) {
+export function avaliarPagina({ titulo, tituloOriginal, ano, casados = 0, porNome = casados }, obra = {}) {
   const alvos = (obra.titulos || []).map(normal).filter(Boolean)
   const daPagina = tituloDaPagina(titulo)
   const tituloBate = [daPagina.base, normal(tituloOriginal)].some((t) => t && alvos.includes(t))
   const anoDaPagina = ano || daPagina.ano
   const temAnos = Boolean(anoDaPagina && obra.ano)
   const anoBate = temAnos && Math.abs(Number(anoDaPagina) - Number(obra.ano)) <= 1
-  const contradiz = temAnos && !anoBate && !tituloBate
-  const confiavel = !contradiz && (casados >= 3 || (casados >= 1 && (tituloBate || anoBate)))
-  const pontos = casados * 2 + (tituloBate ? 3 : 0) + (anoBate ? 2 : 0) - (temAnos && !anoBate ? 3 : 0)
+  const contradiz = temAnos && !anoBate && (!tituloBate || porNome < 2)
+  const confiavel = !contradiz && (anoBate
+    ? casados >= 3 || (casados >= 1 && tituloBate) || porNome >= 1
+    : porNome >= 3 || (porNome >= 1 && tituloBate))
+  // casar pelo nome vale o dobro de casar pelo personagem
+  const pontos = porNome * 2 + (casados - porNome) + (tituloBate ? 3 : 0) + (anoBate ? 2 : 0) - (temAnos && !anoBate ? 3 : 0)
   // título e ano conferindo, com gente do elenco: não precisa olhar outras páginas
   const certeza = confiavel && tituloBate && anoBate
-  return { confiavel, certeza, pontos, tituloBate, anoBate, contradiz }
+  return { confiavel, certeza, pontos, tituloBate, anoBate, contradiz, porNome }
 }
 
 /* Candidatas na ordem de quem tem mais cara de ser a página: título igual primeiro, depois a da busca */

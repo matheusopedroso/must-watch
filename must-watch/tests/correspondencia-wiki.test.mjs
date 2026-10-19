@@ -56,3 +56,30 @@ test('avaliarPagina: a continuação com elenco em comum não serve; título e a
   assert.equal(avaliarPagina({ titulo: 'Outra', casados: 3 }, { titulos: ['Uma'] }).confiavel, true)
   assert.equal(avaliarPagina({ titulo: 'Outra', casados: 2 }, { titulos: ['Uma'] }).confiavel, false)
 })
+
+test('remake de mesmo nome: a página da outra versão não serve, mesmo com os mesmos personagens', async () => {
+  const { comoCasou } = await import('@/utils/correspondenciaWiki')
+  const aladdin2019 = { titulos: ['Aladdin'], ano: '2019' }
+  // a página da animação de 1992: casa "Jasmine", "Jafar", "Gênio"… só pelo personagem
+  const animacao = avaliarPagina({ titulo: 'Aladdin', ano: '1992', casados: 5, porNome: 0 }, aladdin2019)
+  assert.equal(animacao.contradiz, true)
+  assert.equal(animacao.confiavel, false)
+  // a página certa (com ano no título)
+  const certa = avaliarPagina({ titulo: 'Aladdin (2019)', casados: 5, porNome: 4 }, aladdin2019)
+  assert.equal(certa.certeza, true)
+  assert.ok(certa.pontos > animacao.pontos)
+  // página sem ano nenhum, só o título e personagens: não basta
+  assert.equal(avaliarPagina({ titulo: 'Aladdin', casados: 5, porNome: 0 }, aladdin2019).confiavel, false)
+  assert.equal(avaliarPagina({ titulo: 'Aladdin', casados: 5, porNome: 1 }, aladdin2019).confiavel, true)
+  // mesma obra com o ano da wiki diferente (ano da dublagem, relançamento): 2+ atores pelo nome provam
+  const mesmaObra = avaliarPagina({ titulo: 'O Mágico de Oz', ano: '1946', casados: 4, porNome: 3 }, { titulos: ['O Mágico de Oz'], ano: '1939' })
+  assert.equal(mesmaObra.contradiz, false)
+  assert.equal(mesmaObra.confiavel, true)
+  // com o ano conferindo, o personagem continua valendo (séries com nomes escritos diferente)
+  assert.equal(avaliarPagina({ titulo: 'Dragon Ball Z', ano: '1989', casados: 2, porNome: 0 }, { titulos: ['Dragon Ball Z'], ano: '1989' }).confiavel, true)
+
+  const elenco = [{ id: 1, nome: 'Will Smith', personagem: 'Genie' }, { id: 2, nome: 'Naomi Scott', personagem: 'Jasmine' }]
+  assert.deepEqual(comoCasou({ original: 'Naomi Scott', personagem: 'Princesa' }, elenco), { ator: elenco[1], como: 'nome' })
+  assert.deepEqual(comoCasou({ original: 'Linda Larkin', personagem: 'Jasmine' }, elenco), { ator: elenco[1], como: 'personagem' })
+  assert.deepEqual(comoCasou({ original: 'Ninguém', personagem: 'Iago' }, elenco), { ator: null, como: null })
+})
