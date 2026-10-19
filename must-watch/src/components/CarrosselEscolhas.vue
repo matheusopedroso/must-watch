@@ -7,6 +7,7 @@
  * Em cada cartão: onde assistir (logos, os de "Meus streamings" na frente; 1 consulta ao TMDB
  * por título, em cache) e "Já vi" (a Início marca como assistido e troca só aquele cartão).
  */
+import { useRotuloDublagem } from '@/composables/useRedublagens'
 import IconeApp from '@/components/IconeApp.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { imagem, srcsetPoster } from '@/services/tmdb/imagens'
@@ -48,6 +49,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['ja-vi'])
 
+const dublagemDe = useRotuloDublagem()
 const ui = useUiStore()
 const historico = useHistoricoStore()
 
@@ -351,6 +353,7 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
             <span class="info">
               <span v-if="classificacaoDe(midias[j])" class="classif" :class="`c-${classificacaoDe(midias[j])}`">{{ classificacaoDe(midias[j]) }}</span>
               {{ infoDe(midias[j]) }}
+              <span v-if="dublagemDe(midias[j])" class="dublagem d-inline-flex align-center gap-sx"><IconeApp nome="microfone" />{{ dublagemDe(midias[j]) }}</span>
             </span>
           </div>
         </template>
@@ -398,6 +401,8 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
           <span class="info">
             <span v-if="classificacaoDe(m)" class="classif" :class="`c-${classificacaoDe(m)}`">{{ classificacaoDe(m) }}</span>
             {{ infoDe(m) }}
+            <!-- "Dublado" (foco na dublagem) ou "2 dublagens" (para todos): o mesmo selo dos cartões -->
+            <span v-if="dublagemDe(m)" class="dublagem d-inline-flex align-center gap-sx"><IconeApp nome="microfone" />{{ dublagemDe(m) }}</span>
           </span>
           <span v-if="ondePorChave[m.chave]?.lista.length" class="onde d-flex align-center gap-sx">
             <img
@@ -413,8 +418,9 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
           </span>
         </div>
         <!-- pôster normal (já traz o nome): só o selo e os logos, embaixo -->
-        <span v-else-if="novidade(m) || ondePorChave[m.chave]?.lista.length" class="rodape-solto d-grid gap-sx">
+        <span v-else-if="novidade(m) || dublagemDe(m) || ondePorChave[m.chave]?.lista.length" class="rodape-solto d-grid gap-sx">
           <span v-if="novidade(m)" class="selo">Novidade</span>
+          <span v-if="dublagemDe(m)" class="dublagem solta d-inline-flex align-center gap-sx"><IconeApp nome="microfone" />{{ dublagemDe(m) }}</span>
           <span v-if="ondePorChave[m.chave]?.lista.length" class="onde onde-solta d-flex align-center gap-sx p-sx">
             <img v-for="p in ondePorChave[m.chave].lista" :key="p.id" class="onde-logo" :src="imagem(p.logo, 'p')" :alt="nomeProvedor(p)" :title="nomeProvedor(p)" loading="lazy" />
           </span>
@@ -510,6 +516,12 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
 .classif.c-14 { background: #e66c19; }
 .classif.c-16 { background: #d3171d; }
 .classif.c-18 { background: #111; }
+.dublagem {
+  padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(var(--gold-rgb), 0.55); background: rgba(20, 16, 10, 0.55);
+  color: var(--gold); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.dublagem.solta { justify-self: start; background: rgba(20, 16, 10, 0.82); }
+.dublagem svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .selo {
   padding: 4px 8px; border-radius: 8px; background: rgba(244, 237, 224, 0.92); color: #14100b;
   font-family: var(--ui); font-size: 11px; font-weight: 800;

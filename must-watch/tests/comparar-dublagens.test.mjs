@@ -83,3 +83,11 @@ test('selo de redublagem: o número de dublagens pela chave do título (0 quando
   assert.equal(dublagensDaObra(mapa, { tipo: 'filme', id: 12 }), 0)
   assert.equal(dublagensDaObra(null, { tipo: 'filme', id: 11 }), 0)
 })
+
+test('rótulo da dublagem nas sugestões: redublagem para todos, "Dublado" só com o foco', async () => {
+  const { rotuloDaDublagem } = await import('@/composables/useRedublagens')
+  assert.equal(rotuloDaDublagem(3, false), '3 dublagens')
+  assert.equal(rotuloDaDublagem(2, true), '2 dublagens')
+  assert.equal(rotuloDaDublagem(0, true), 'Dublado')
+  assert.equal(rotuloDaDublagem(0, false), '')
+})

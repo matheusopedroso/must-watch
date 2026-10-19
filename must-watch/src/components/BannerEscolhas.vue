@@ -31,6 +31,7 @@ import { usePassarSozinho, useMenosMovimento } from '@/composables/usePassarSozi
 import { useArrastarSlides } from '@/composables/useArrastarSlides'
 import { alvoDoArrasto } from '@/utils/arrasto'
 import { INTERVALO_SUGESTOES } from '@/utils/aparencia'
+import { useRotuloDublagem } from '@/composables/useRedublagens'
 
 const props = defineProps({
   midias: { type: Array, default: () => [] },
@@ -39,6 +40,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['ja-vi'])
 
+const dublagemDe = useRotuloDublagem()
 const ui = useUiStore()
 const historico = useHistoricoStore()
 
@@ -273,6 +275,8 @@ defineExpose({
           <span class="info d-flex align-center gap-sx flex-wrap">
             <span v-if="classificacaoDe(m)" class="classif" :class="`c-${classificacaoDe(m)}`">{{ classificacaoDe(m) }}</span>
             {{ infoDe(m) }}
+            <!-- "Dublado" (foco na dublagem) ou "2 dublagens" (para todos): o mesmo selo dos cartões -->
+            <span v-if="dublagemDe(m)" class="dublagem d-inline-flex align-center gap-sx radius-pilula"><IconeApp nome="microfone" />{{ dublagemDe(m) }}</span>
           </span>
           <p v-if="m.sinopse" class="sinopse">{{ m.sinopse }}</p>
           <span v-if="ondeDe(m)?.lista.length" class="onde d-flex align-center gap-sx">
@@ -416,6 +420,11 @@ defineExpose({
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
 }
 .info { color: var(--cream); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; }
+.dublagem {
+  padding: 4px 8px; border: 1px solid rgba(var(--gold-rgb), 0.55); background: rgba(20, 16, 10, 0.55); color: var(--gold);
+  font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.dublagem svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .classif {
   display: inline-grid;
   place-items: center;

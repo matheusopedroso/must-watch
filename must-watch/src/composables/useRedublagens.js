@@ -3,9 +3,14 @@
  * rotina de domingo: functions/redublagens.js). Baixado uma vez por sessão, no máximo 1 leitura por
  * aparelho por dia (cópia do dia em services/firebase/indices.js), na primeira vez que um cartão pede.
  *   useSeloRedublagem(midia) → computed: 0, ou o número de dublagens (2, 3…) para o selo do pôster
+ *   useRotuloDublagem()      → (midia) => '' | 'Dublado' | '3 dublagens', para listas (banner, carrossel):
+ *                              redublagem para todos; "Dublado" só com o foco na dublagem, como o selo dos cartões
  * Quem vê: todo mundo com acesso ao beta (o índice é do catálogo); sem acesso, o selo só não aparece.
  */
-import { computed, shallowRef, toValue } from 'vue'
+import { computed, shallowRef, toValue, watch } from 'vue'
+import { useConfigStore } from '@/stores/config'
+import { focoValido } from '@/utils/foco'
+import { useObrasDubladas } from '@/composables/useObrasDubladas'
 import { chaveCurta, chaveDaMidia } from '@/utils/vozes'
 import { lerRedublagens } from '@/utils/redublagens'
 
@@ -27,4 +32,15 @@ export const dublagensDaObra = (mapa, midia) => mapa?.get(chaveCurta(chaveDaMidi
 export function useSeloRedublagem(midia) {
   carregar()
   return computed(() => dublagensDaObra(porObra.value, toValue(midia)))
+}
+
+export const rotuloDaDublagem = (n, dublado) => (n > 1 ? `${n} dublagens` : dublado ? 'Dublado' : '')
+
+export function useRotuloDublagem() {
+  carregar()
+  const config = useConfigStore()
+  const obras = useObrasDubladas()
+  const foco = computed(() => focoValido(config.foco) === 'dublagem')
+  watch(foco, (sim) => { if (sim) obras.carregar() }, { immediate: true })
+  return (midia) => rotuloDaDublagem(dublagensDaObra(porObra.value, midia), foco.value && obras.tem(midia))
 }
