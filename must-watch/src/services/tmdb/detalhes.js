@@ -2,6 +2,7 @@
  Detalhes completos de um filme ou série (uma consulta com append_to_response):
  ficha técnica, classificação, provedores, trailers e notas externas (OMDb).
 */
+import { lancamentosNaRegiao, videosComData } from '@/utils/novidadesTitulo'
 import { TIPOS } from '@/utils/midia'
 import { personagemPtBr } from '@/utils/personagem'
 import { premiosPtBr } from '@/utils/premios'
@@ -63,6 +64,8 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
   const d = await tmdb(`${TIPOS[tipo]}/${id}`, { append_to_response: extras, include_video_language: 'pt,en,null', include_image_language: 'null' })
   const m = normalizar(d, tipo)
   m.trailers = trailersDe(d.videos?.results)
+  // aba Novidades (utils/novidadesTitulo.js): os vídeos com data, da mesma resposta
+  m.videos = videosComData(d.videos?.results)
   m.cenas = cenasDe(d.images?.backdrops, m.fundo)
   m.galeria = galeriaDe(d.images?.backdrops) // seção "Imagens" (mesma consulta: nada a mais)
   m.titulosAlternativos = titulosAlternativosBr(d.alternative_titles, [m.titulo, m.tituloOriginal])
@@ -80,6 +83,8 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
   m.duracao = ehSerie ? (d.episode_run_time?.[0] ?? null) : (d.runtime ?? null)
   // estreia (no Brasil, para filmes, quando houver): decide se o botão "Acompanhar" aparece em destaque
   m.dataLancamento = (ehSerie ? d.first_air_date : (estreiaNoBrasil(d.release_dates)?.slice(0, 10) || d.release_date)) || null
+  // aba Novidades: a estreia nos cinemas e a chegada ao digital no Brasil, cada uma com a sua data
+  if (!ehSerie) m.lancamentosBr = lancamentosNaRegiao(d.release_dates, paisAtual())
   if (ehSerie) {
     m.temporadas = d.number_of_seasons ?? null
     m.episodios = d.number_of_episodes ?? null

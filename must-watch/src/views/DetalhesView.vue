@@ -13,6 +13,8 @@ import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import Abas from '@/components/Abas.vue'
 import AbaElenco from '@/components/titulo/AbaElenco.vue'
 import AbaDetalhes from '@/components/titulo/AbaDetalhes.vue'
+import AbaNovidades from '@/components/titulo/AbaNovidades.vue'
+import { novidadesDoTitulo } from '@/utils/novidadesTitulo'
 import ModaisDublagem from '@/components/titulo/ModaisDublagem.vue'
 import AoVivoPluto from '@/components/titulo/AoVivoPluto.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
@@ -55,11 +57,15 @@ const meta = computed(() => metaDoTitulo(midia.value))
 // avaliações viraram seção no fim da aba Detalhes (não são mais aba)
 // quem escolheu o foco na dublagem abre direto no Elenco, com as vozes (utils/foco.js)
 const configFoco = useConfigStore()
-const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco'], padrao: () => abaInicialDoTitulo(configFoco.foco) })
-const ABAS = [
+const aba = useAbaNaUrl({ validas: ['detalhes', 'elenco', 'novidades'], padrao: () => abaInicialDoTitulo(configFoco.foco) })
+// Novidades (trailers, temporadas, estreias, dublagem): só com o que a página já carregou (utils/novidadesTitulo.js)
+const novidades = computed(() => novidadesDoTitulo({ midia: midia.value, atores: dublagens.dados?.[midia.value?.chave] }))
+// a aba só aparece quando há o que contar
+const ABAS = computed(() => [
   { id: 'detalhes', rotulo: 'Detalhes' },
   { id: 'elenco', rotulo: 'Elenco' },
-]
+  ...(novidades.value.length ? [{ id: 'novidades', rotulo: 'Novidades', total: novidades.value.length }] : []),
+])
 const abasTitulo = ref(null)
 
 // Faixa "Conheça os dubladores": vai para a aba Elenco e sobe até as abas
@@ -340,7 +346,7 @@ const montarPluto = useJaAbriu(editandoPluto)
           <Abas v-model="aba" :abas="ABAS" variante="capsula" rotulo="Detalhes do título" />
 
           <AbaDetalhes
-            v-if="aba === 'detalhes'"
+            v-if="aba === 'detalhes' || (aba === 'novidades' && !novidades.length)"
             :midia="midia"
             :eh-admin="ehAdmin"
             :elenco-completo="elencoCompleto"
@@ -353,6 +359,13 @@ const montarPluto = useJaAbriu(editandoPluto)
             @importar="modais?.abrir('importar')"
             @ver-dublados="abrirElencoDublado"
             @avaliar="abrirAvaliacao"
+          />
+
+          <AbaNovidades
+            v-else-if="aba === 'novidades' && novidades.length"
+            :midia="midia"
+            :novidades="novidades"
+            @ver-elenco="abrirElencoDublado"
           />
 
           <AbaElenco
