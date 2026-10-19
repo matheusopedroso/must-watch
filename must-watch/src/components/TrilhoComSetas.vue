@@ -12,7 +12,8 @@
  * '140px', 'calc((100% - 48px) / 4)'); larguraMedia vale até 899px, larguraMovel até 560px.
  */
 import IconeApp from '@/components/IconeApp.vue'
-import { nextTick, onBeforeUnmount, onMounted, onUpdated, ref } from 'vue'
+import { nextTick, onUpdated, ref } from 'vue'
+import { useRolagemLateral } from '@/composables/useRolagemLateral'
 
 defineProps({
   largura: { type: String, default: '160px' },
@@ -24,19 +25,8 @@ defineProps({
 })
 
 const trilho = ref(null)
-const podeEsq = ref(false)
-const podeDir = ref(false)
-
-function atualizar() {
-  const el = trilho.value
-  if (!el) return
-  podeEsq.value = el.scrollLeft > 4
-  podeDir.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 4
-}
-function rolar(direcao) {
-  const el = trilho.value
-  if (el) el.scrollBy({ left: direcao * el.clientWidth * 0.85, behavior: 'smooth' })
-}
+// setas só quando há para onde ir (composables/useRolagemLateral.js, o mesmo das Abas)
+const { podeEsq, podeDir, rolar, atualizar } = useRolagemLateral(trilho)
 
 // rola até o item de índice `i`, centralizado (ex.: o filme atual de uma coleção)
 function rolarAte(i, { suave = false } = {}) {
@@ -49,12 +39,7 @@ function rolarAte(i, { suave = false } = {}) {
 }
 defineExpose({ rolarAte })
 
-onMounted(() => {
-  window.addEventListener('resize', atualizar, { passive: true })
-  nextTick(atualizar)
-})
 onUpdated(() => nextTick(atualizar)) // itens chegaram/mudaram
-onBeforeUnmount(() => window.removeEventListener('resize', atualizar))
 </script>
 
 <template>

@@ -31,6 +31,10 @@
  * `esquerda`: as pílulas começam à esquerda em vez de centralizar (ex.: as categorias da
  * pessoa, logo abaixo da cápsula, que já fica à esquerda).
  *
+ * Não coube: setas nas pontas (só do lado em que há abas escondidas, com um esmaecido) e a roda do
+ * mouse anda de lado — antes a tira rolava escondida e no computador as últimas abas sumiam
+ * (composables/useRolagemLateral.js, o mesmo do TrilhoComSetas).
+ *
  * Teclado: ← → andam entre as abas e já trocam (padrão ARIA de ativação automática),
  * Home/End vão para a primeira/última. Só a aba ativa é alcançável por Tab.
  *
@@ -38,7 +42,9 @@
  */
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
+import IconeApp from '@/components/IconeApp.vue'
 import { proximaAba } from '@/utils/abas'
+import { useRolagemLateral } from '@/composables/useRolagemLateral'
 
 const props = defineProps({
   abas: { type: Array, required: true },
@@ -50,6 +56,8 @@ const props = defineProps({
 const ativa = defineModel({ type: String, default: '' })
 
 const trilho = ref(null)
+const rolagem = ref(null)
+const { podeEsq, podeDir, rolar, atualizar } = useRolagemLateral(rolagem, { comRoda: true })
 const itens = computed(() => props.abas.filter(Boolean))
 const indiceAtivo = computed(() => itens.value.findIndex((a) => a.id === ativa.value))
 const ehLink = (aba) => Boolean(aba.para)
@@ -76,7 +84,8 @@ async function trazerAtivaParaAVista(suave) {
   await nextTick()
   const alvo = trilho.value?.querySelector('.aba-item.ativa')
   if (!alvo) return
-  alvo.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: suave ? 'smooth' : 'auto' })
+  // no meio (não só "à vista"): na ponta, a seta ficaria por cima dela
+  alvo.scrollIntoView({ inline: 'center', block: 'nearest', behavior: suave ? 'smooth' : 'auto' })
 }
 
 watch(ativa, () => trazerAtivaParaAVista(true))
@@ -85,7 +94,11 @@ onMounted(() => trazerAtivaParaAVista(false))
 </script>
 
 <template>
-  <div class="abas-raiz" :class="[`v-${props.variante}`, { 'a-esquerda': props.esquerda }]">
+  <div class="abas-raiz" :class="[`v-${props.variante}`, { 'a-esquerda': props.esquerda, 'sobra-esq': podeEsq, 'sobra-dir': podeDir }]">
+    <button v-show="podeEsq" class="abas-seta esquerda flex-center radius-full" type="button" tabindex="-1" aria-label="Ver as abas anteriores" @click="rolar(-1)">
+      <IconeApp nome="seta-esquerda" />
+    </button>
+    <div ref="rolagem" class="abas-rolagem" @scroll.passive="atualizar">
     <div
       ref="trilho"
       v-indicador="props.variante === 'capsula'"
@@ -112,24 +125,55 @@ onMounted(() => trazerAtivaParaAVista(false))
         <span v-if="aba.total !== null && aba.total !== undefined" class="aba-total">{{ aba.total }}</span>
       </component>
     </div>
+    </div>
+    <button v-show="podeDir" class="abas-seta direita flex-center radius-full" type="button" tabindex="-1" aria-label="Ver as outras abas" @click="rolar(1)">
+      <IconeApp nome="seta-direita-curta" />
+    </button>
   </div>
 </template>
 
 <style scoped>
-/* o pai rola; o trilho tem a largura do conteúdo e se centraliza quando sobra espaço */
+/* a raiz segura as setas; a .abas-rolagem rola; o trilho tem a largura do conteúdo e se centraliza
+   quando sobra espaço */
 .abas-raiz {
   /* min-width/max-width: sem eles, um pai em grid ou flex deixa a tira crescer até o
      conteúdo (min-width: auto) e ela empurra a página em vez de rolar */
+  position: relative;
   min-width: 0;
   max-width: 100%;
+}
+.abas-rolagem {
+  min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
-.abas-raiz::-webkit-scrollbar {
+.abas-rolagem::-webkit-scrollbar {
   display: none;
 }
+/* esmaecido do lado em que há abas escondidas (as setas ficam por cima dele) */
+.sobra-esq .abas-rolagem { mask-image: linear-gradient(90deg, transparent 0, #000 56px); }
+.sobra-dir .abas-rolagem { mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent 100%); }
+.sobra-esq.sobra-dir .abas-rolagem { mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%); }
+.abas-seta {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 1px solid rgba(244, 237, 224, 0.16);
+  background: var(--ink-2);
+  color: var(--cream);
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+.abas-seta:hover { background: var(--gold); border-color: var(--gold); color: var(--sobre-destaque); }
+.abas-seta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.abas-seta.esquerda { left: 4px; }
+.abas-seta.direita { right: 4px; }
 .abas-trilho {
   width: max-content;
   min-width: 100%;
@@ -198,6 +242,7 @@ onMounted(() => trazerAtivaParaAVista(false))
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
+.v-capsula .abas-rolagem { border-radius: inherit; }
 .v-capsula .aba-item {
   padding-inline: 24px;
   font-size: 11px;

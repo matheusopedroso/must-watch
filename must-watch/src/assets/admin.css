@@ -16,7 +16,8 @@
   min-height: 42px; padding: 0 20px; border-radius: 999px; cursor: pointer;
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
 }
-.admin .btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), #d9a63a); color: var(--sobre-destaque); }
+/* o degradê segue a cor de destaque escolhida (antes terminava sempre no dourado) */
+.admin .btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), color-mix(in srgb, var(--gold) 82%, #000)); color: var(--sobre-destaque); }
 .admin .btn-secundario { border: 1px solid rgba(244, 237, 224, 0.2); background: none; color: var(--cream); }
 .admin button:disabled { opacity: 0.5; }
 
