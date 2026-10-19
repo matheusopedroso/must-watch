@@ -94,21 +94,10 @@ export function mudancaDeEtapa(etapa, agora = Date.now()) {
   return ['enviada', 'followup'].includes(etapa) ? { status: etapa, contatoEm: agora } : { status: etapa }
 }
 
-/* ─── a página do dublador no app e a primeira mensagem ─── */
+/* ─── a página do dublador no app (as mensagens: utils/mensagensDivulgacao.js) ─── */
 export const linkDaPagina = (pessoaId, origem = origemPublica()) =>
   (pessoaId ? `${origem}/ator/${encodeURIComponent(pessoaId)}?ref=dublador` : '')
 
-const primeiroNome = (nome) => String(nome || '').trim().split(/\s+/)[0] || ''
-
-/* "corrigir os créditos": dá antes de pedir (a página pronta) e pede o mais fácil (achar um erro) */
-export function mensagemDoContato(c, origem = origemPublica()) {
-  const link = linkDaPagina(c?.pessoaId, origem)
-  return [
-    `Oi, ${primeiroNome(c?.nome)}! Montei uma página com os seus trabalhos de dublagem no Must Watch, um app sobre a dublagem brasileira.`,
-    'Os dados vêm da Dublagem Wiki e de fichas, então pode ter erro: tem algum personagem faltando ou que não é seu? Corrijo na hora.',
-    link ? `A página abre sem cadastro: ${link}` : '',
-  ].filter(Boolean).join('\n\n')
-}
 
 /* ─── gravar: o que o formulário manda vira um documento limpo ─── */
 export const idDoContato = (nome) => normal(nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80)
@@ -152,5 +141,6 @@ export const lerContato = (id, d = {}) => ({
   status: ETAPAS_IDS.includes(d.status) ? d.status : 'abordar',
   contatoEm: Number(d.contatoEm) || null,
   notas: d.notas || '',
+  convite: d.convite || null, // o código gerado pelo "Escrever mensagem" (1 por contato)
   criadoEm: Number(d.criadoEm) || 0,
 })

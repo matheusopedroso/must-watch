@@ -1,0 +1,115 @@
+/*
+ * Divulgação → Contatos → "Escrever mensagem": modelos por situação, preenchidos com o que o app
+ * sabe do contato (nome, personagens dele no app, link da página aberta, convite). Só as regras;
+ * a tela é components/admin/divulgacao/GeradorMensagem.vue. Testes em tests/contatos-divulgacao.test.mjs.
+ *
+ * Cada modelo: { id, rotulo, tipos, etapa?, convite?, texto(v) } — `etapa` é para onde o contato vai
+ * ao "copiar e marcar"; `convite` diz que o texto pede um código de convite.
+ */
+import { origemPublica } from '@/utils/dominio'
+import { linkDoConvite } from '@/utils/listaEspera'
+import { linkDaPagina } from '@/utils/contatosDivulgacao'
+
+export const MAX_DESTAQUES = 3
+
+const primeiroNome = (nome) => String(nome || '').trim().split(/\s+/)[0] || ''
+const juntar = (itens) => (itens.length <= 1 ? itens.join('') : `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`)
+const linhas = (...partes) => partes.filter(Boolean).join('\n\n')
+
+/* ─── a carreira no app (dubladores/{id}.obras) ─── */
+
+/* uma entrada por obra (o 1º personagem dela), as mais novas primeiro */
+export function personagensDaCarreira(obras = []) {
+  const vistas = new Set()
+  return [...obras]
+    .filter((o) => o?.chave && String(o.personagem || '').trim() && o.titulo)
+    .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
+    .filter((o) => (vistas.has(o.chave) ? false : vistas.add(o.chave)))
+    .map((o) => ({ chave: String(o.chave), personagem: String(o.personagem).trim(), titulo: String(o.titulo), ano: String(o.ano || '').slice(0, 4) }))
+}
+
+/* "Penelope em Bridgerton e Young-Hee em Round 6" */
+export const textoDosDestaques = (escolhidos = []) => juntar(escolhidos.map((o) => `${o.personagem} em ${o.titulo}`))
+
+/* ─── as variáveis que os modelos usam ─── */
+export function variaveisDoContato(c = {}, { carreira = [], destaques = [], convite = '', origem = origemPublica() } = {}) {
+  const pagina = linkDaPagina(c.pessoaId, origem)
+  const volta = c.pessoaId ? `/ator/${encodeURIComponent(c.pessoaId)}` : ''
+  return {
+    nome: primeiroNome(c.nome),
+    total: carreira.length,
+    destaques: textoDosDestaques(destaques),
+    papeis: String(c.papeis || '').trim(),
+    pagina,
+    convite: convite ? linkDoConvite(convite, { volta, origem }) : '',
+    codigo: convite || '',
+  }
+}
+
+/* "seus trabalhos de dublagem: 34 títulos, com Penelope em Bridgerton e Young-Hee em Round 6" */
+function trabalhos(v) {
+  const qtd = v.total > 1 ? `${v.total} títulos` : ''
+  if (qtd && v.destaques) return `${qtd}, com ${v.destaques}`
+  return qtd || v.destaques || ''
+}
+
+/* ─── os modelos ─── */
+export const MODELOS = [
+  {
+    id: 'creditos', rotulo: 'Primeiro contato', tipos: ['dublador'], etapa: 'enviada',
+    texto: (v) => linhas(
+      `Oi, ${v.nome}! Montei uma página com os seus trabalhos de dublagem no Must Watch, um app sobre a dublagem brasileira${trabalhos(v) ? `: ${trabalhos(v)}` : ''}.`,
+      'Os dados vêm da Dublagem Wiki e de fichas, então pode ter erro: tem algum personagem faltando ou que não é seu? Corrijo na hora.',
+      v.pagina && `A página abre sem cadastro: ${v.pagina}`,
+    ),
+  },
+  {
+    id: 'pauta', rotulo: 'Primeiro contato', tipos: ['canal', 'podcast', 'outro'], etapa: 'enviada',
+    texto: (v) => linhas(
+      `Oi, ${v.nome}! Acompanho o conteúdo de vocês sobre dublagem${v.papeis ? ` (${v.papeis})` : ''}.`,
+      'Estou fazendo o Must Watch, um app que cruza a dublagem brasileira de milhares de filmes e séries: quem dublou cada personagem, as redublagens, as vozes que mais se repetem. Sai muito dado que pode virar pauta para vocês, como os títulos com mais dublagens diferentes ou o mesmo personagem com vozes diferentes em cada versão.',
+      'Posso mandar uma lista pronta, com as fontes? É de vocês, sem precisar citar o app.',
+    ),
+  },
+  {
+    id: 'followup', rotulo: 'Follow-up', tipos: ['dublador', 'canal', 'podcast', 'outro'], etapa: 'followup',
+    texto: (v) => linhas(
+      `Oi, ${v.nome}! Passando de novo só para saber se você viu a mensagem.`,
+      v.pagina
+        ? `Se tiver qualquer coisa errada na sua página, eu corrijo em minutos: ${v.pagina}`
+        : 'Se fizer sentido para vocês, mando o material ainda esta semana.',
+      'Prometo não insistir mais 🙂',
+    ),
+  },
+  {
+    id: 'convite', rotulo: 'Convite para o beta', tipos: ['dublador', 'canal', 'podcast', 'outro'], etapa: 'respondeu', convite: true,
+    texto: (v) => linhas(
+      `Que bom que você gostou, ${v.nome}!`,
+      'O Must Watch ainda está em beta fechado, só com convite. Separei um para você, vale por 30 dias:',
+      v.convite || '[gere o convite]',
+      'Lá dentro você vê as dublagens de cada título, segue as vozes que gosta e recebe aviso quando elas dublam algo novo.',
+      v.pagina && `E se quiser mostrar a sua página para quem te acompanha, o link abre para qualquer pessoa: ${v.pagina}`,
+    ),
+  },
+  {
+    id: 'corrigido', rotulo: 'Correção feita', tipos: ['dublador'], etapa: 'respondeu',
+    texto: (v) => linhas(
+      `Prontinho, ${v.nome}! Já corrigi a sua página. Muito obrigado por avisar, isso ajuda demais a deixar os créditos certos.`,
+      v.pagina,
+      'Se lembrar de mais algum personagem, é só me mandar.',
+    ),
+  },
+]
+
+export const modelosDoTipo = (tipo = 'dublador') => MODELOS.filter((m) => m.tipos.includes(tipo || 'dublador'))
+export const modeloPorId = (id) => MODELOS.find((m) => m.id === id) || null
+
+/* o modelo sugerido pela etapa: quem ainda não recebeu nada → primeiro contato; quem recebeu → follow-up; quem respondeu → convite */
+export function modeloSugerido(c = {}) {
+  const lista = modelosDoTipo(c.tipo)
+  const porEtapa = { abordar: lista[0]?.id, enviada: 'followup', followup: 'convite', respondeu: 'convite', entrou: 'corrigido' }
+  const id = porEtapa[c.status] || lista[0]?.id
+  return lista.find((m) => m.id === id)?.id || lista[0]?.id
+}
+
+export const escreverMensagem = (modeloId, variaveis) => modeloPorId(modeloId)?.texto(variaveis) || ''

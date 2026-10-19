@@ -1,0 +1,179 @@
+<script setup>
+/*
+ * Divulgação → Contatos → "Escrever mensagem": escolhe o modelo (o da etapa já vem marcado), os
+ * personagens que entram (da carreira no app, quando o contato está ligado a um dublador: 1 leitura
+ * de dubladores/{id}, guardada na sessão) e, se o modelo pede, gera o convite (1 uso, 30 dias, volta
+ * para a página dele). O texto pode ser editado antes de copiar. "Copiar e marcar" também move o
+ * contato de etapa. Modelos e variáveis: utils/mensagensDivulgacao.js.
+ */
+import { computed, onMounted, ref, watch } from 'vue'
+import { useUiStore } from '@/stores/ui'
+import { rotuloDaEtapa } from '@/utils/contatosDivulgacao'
+import {
+  MAX_DESTAQUES, escreverMensagem, modeloPorId, modeloSugerido, modelosDoTipo, personagensDaCarreira, variaveisDoContato,
+} from '@/utils/mensagensDivulgacao'
+
+const props = defineProps({
+  contato: { type: Object, required: true },
+})
+const emit = defineEmits(['fechar', 'marcar', 'convite'])
+const ui = useUiStore()
+
+const modelos = computed(() => modelosDoTipo(props.contato.tipo))
+const modeloId = ref(modeloSugerido(props.contato))
+const modelo = computed(() => modeloPorId(modeloId.value))
+
+/* a carreira no app (quem está ligado a um dublador) */
+const carreira = ref([])
+const carregandoCarreira = ref(false)
+const escolhidos = ref([])
+onMounted(async () => {
+  if (!props.contato.pessoaId) return
+  carregandoCarreira.value = true
+  try {
+    carreira.value = personagensDaCarreira(await obrasDoDublador(props.contato.pessoaId))
+    escolhidos.value = carreira.value.slice(0, 2).map((o) => o.chave)
+  } catch {
+    ui.avisar('Não deu para ler os personagens dele agora; a mensagem sai sem eles.')
+  } finally {
+    carregandoCarreira.value = false
+  }
+})
+const destaques = computed(() => carreira.value.filter((o) => escolhidos.value.includes(o.chave)))
+function alternar(o) {
+  if (escolhidos.value.includes(o.chave)) escolhidos.value = escolhidos.value.filter((x) => x !== o.chave)
+  else if (escolhidos.value.length < MAX_DESTAQUES) escolhidos.value = [...escolhidos.value, o.chave]
+}
+
+/* convite: 1 por contato (guardado nele pela lista) */
+const convite = ref(props.contato.convite || '')
+const gerandoConvite = ref(false)
+async function gerarConvite() {
+  gerandoConvite.value = true
+  try {
+    const { criarConviteFirebase } = await import('@/services/firebase/convites')
+    const novo = await criarConviteFirebase({ limite: 1, validadeDias: 30, nota: `Contato: ${props.contato.nome}`, canal: props.contato.tipo === 'dublador' ? 'dublador' : 'parceiro' })
+    convite.value = novo.codigo
+    emit('convite', novo.codigo)
+    ui.avisar(`Convite ${novo.codigo} criado ✓`)
+  } catch (e) {
+    ui.avisar(`Não deu para gerar o convite (${e?.message || e})`)
+  } finally {
+    gerandoConvite.value = false
+  }
+}
+
+/* o texto: segue o modelo até ser editado à mão; trocar de modelo volta a seguir */
+const gerado = computed(() => escreverMensagem(modeloId.value, variaveisDoContato(props.contato, {
+  carreira: carreira.value, destaques: destaques.value, convite: convite.value,
+})))
+const texto = ref('')
+const editado = ref(false)
+watch(gerado, (t) => { if (!editado.value) texto.value = t }, { immediate: true })
+watch(modeloId, () => { editado.value = false; texto.value = gerado.value })
+const restaurar = () => { editado.value = false; texto.value = gerado.value }
+
+const faltaConvite = computed(() => modelo.value?.convite && !convite.value)
+const semPagina = computed(() => props.contato.tipo === 'dublador' && !props.contato.pessoaId)
+const perfil = computed(() => props.contato.redes?.[0] || null)
+const id = `mensagem-${props.contato.id}`
+
+async function copiar(marcar = false) {
+  try {
+    await navigator.clipboard.writeText(texto.value)
+  } catch {
+    ui.avisar('Não foi possível copiar. Selecione o texto e copie à mão.')
+    return
+  }
+  if (marcar && modelo.value?.etapa) {
+    emit('marcar', modelo.value.etapa)
+    ui.avisar(`Mensagem copiada ✓ ${props.contato.nome} foi para "${rotuloDaEtapa(modelo.value.etapa)}"`)
+  } else {
+    ui.avisar('Mensagem copiada ✓')
+  }
+}
+</script>
+
+<script>
+/* a carreira de cada dublador, lida uma vez por sessão (abrir de novo não lê de novo) */
+const carreiras = new Map()
+async function obrasDoDublador(id) {
+  if (!carreiras.has(id)) {
+    carreiras.set(id, import('@/services/firebase/dublagens/dubladores')
+      .then(({ carregarDublagensDoDubladorFirebase }) => carregarDublagensDoDubladorFirebase(id))
+      .catch((e) => { carreiras.delete(id); throw e }))
+  }
+  return carreiras.get(id)
+}
+</script>
+
+<template>
+  <div class="gerador d-grid gap-default">
+    <div class="d-flex flex-wrap align-center gap-sx">
+      <strong>Mensagem para {{ contato.nome }}</strong>
+      <button class="link m-l-auto" type="button" @click="emit('fechar')">fechar</button>
+    </div>
+
+    <div class="d-grid gap-sx">
+      <span class="rotulo">Modelo</span>
+      <div class="d-flex flex-wrap gap-sx" role="group" aria-label="Modelo da mensagem">
+        <button
+          v-for="m in modelos" :key="m.id" class="chip" :class="{ ativo: modeloId === m.id }" type="button"
+          :aria-pressed="modeloId === m.id" @click="modeloId = m.id"
+        >{{ m.rotulo }}</button>
+      </div>
+    </div>
+
+    <p v-if="semPagina" class="aviso">
+      Sem página ligada: a mensagem sai sem o link e sem os personagens. Use "editar" para ligar o dublador do app.
+    </p>
+    <div v-else-if="carregandoCarreira" class="detalhe">Lendo os personagens no app…</div>
+    <div v-else-if="carreira.length" class="d-grid gap-sx">
+      <span class="rotulo">Personagens na mensagem ({{ escolhidos.length }}/{{ MAX_DESTAQUES }}) · {{ carreira.length }} títulos no app</span>
+      <div class="d-flex flex-wrap gap-sx">
+        <button
+          v-for="o in carreira.slice(0, 12)" :key="o.chave" class="chip" :class="{ ativo: escolhidos.includes(o.chave) }" type="button"
+          :aria-pressed="escolhidos.includes(o.chave)" :title="`${o.titulo}${o.ano ? ` (${o.ano})` : ''}`" @click="alternar(o)"
+        >{{ o.personagem }}</button>
+      </div>
+    </div>
+
+    <div v-if="faltaConvite" class="d-flex flex-wrap align-center gap-sx aviso">
+      <span>Este modelo leva um convite (1 uso, 30 dias, abre na página dele).</span>
+      <button class="btn-secundario m-l-auto" type="button" :disabled="gerandoConvite" @click="gerarConvite">
+        {{ gerandoConvite ? 'Gerando…' : 'Gerar convite' }}
+      </button>
+    </div>
+
+    <label class="d-grid gap-sx" :for="id">
+      <span class="rotulo">Texto (pode editar)</span>
+      <textarea :id="id" v-model="texto" class="texto-mensagem" rows="9" @input="editado = true"></textarea>
+    </label>
+    <div class="d-flex flex-wrap align-center gap-sx detalhe">
+      <span>{{ texto.length }} caracteres</span>
+      <button v-if="editado" class="link" type="button" @click="restaurar">voltar ao texto do modelo</button>
+      <a v-if="perfil" class="m-l-auto" :href="perfil.url" target="_blank" rel="noopener">Abrir {{ perfil.rede || 'perfil' }} {{ perfil.handle }}</a>
+    </div>
+
+    <div class="d-flex flex-wrap gap-sx justify-end">
+      <button class="btn-secundario" type="button" :disabled="!texto.trim()" @click="copiar(false)">Copiar</button>
+      <button v-if="modelo?.etapa" class="btn-principal" type="button" :disabled="!texto.trim() || faltaConvite" @click="copiar(true)">
+        Copiar e marcar "{{ rotuloDaEtapa(modelo.etapa) }}"
+      </button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.gerador { padding-top: 16px; border-top: 1px solid rgba(244, 237, 224, 0.08); }
+.rotulo { color: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.detalhe { color: var(--muted); font-size: 11.5px; }
+.detalhe a { color: var(--gold); }
+.aviso { margin: 0; padding: 8px 16px; border-radius: 12px; border: 1px dashed rgba(var(--gold-rgb), 0.45); color: rgba(246, 239, 221, 0.86); font-size: 12px; }
+.texto-mensagem {
+  width: 100%; min-width: 0; padding: 16px; border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.14);
+  background: rgba(244, 237, 224, 0.04); color: var(--cream); font-family: var(--ui); font-size: 14px; line-height: 1.55; outline: none; resize: vertical;
+}
+.texto-mensagem:focus { border-color: rgba(var(--gold-rgb), 0.5); }
+.link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; }
+</style>

@@ -4,8 +4,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
   contagemPorEtapa, contatosVisiveis, handlesDasRedes, horaDoFollowup, idDoContato, lerContato, limparHandle, linkDaPagina,
-  mensagemDoContato, mudancaDeEtapa, redesDoFormulario, validarContato,
+  mudancaDeEtapa, redesDoFormulario, validarContato,
 } from '@/utils/contatosDivulgacao'
+import {
+  escreverMensagem, modeloSugerido, modelosDoTipo, personagensDaCarreira, textoDosDestaques, variaveisDoContato,
+} from '@/utils/mensagensDivulgacao'
 import { CONTATOS_INICIAIS } from '@/dados/contatosIniciais'
 
 const DIA = 86_400_000
@@ -52,14 +55,48 @@ test('redes: o @, o link ou o nome viram o perfil certo, e voltam para o formul�
   assert.deepEqual(handlesDasRedes(redes), { instagram: 'florapaulita', tiktok: '', youtube: '', x: 'florapaulita' })
 })
 
-test('mensagem: com a página ligada leva o link aberto (?ref=dublador); sem ela, vai sem link', () => {
-  assert.equal(linkDaPagina('9876', 'https://mustwatch.com.br'), 'https://mustwatch.com.br/ator/9876?ref=dublador')
+const ORIGEM = 'https://mustwatch.com.br'
+const OBRAS = [
+  { chave: 'serie:1', titulo: 'Round 6', ano: '2021', personagem: 'Young-Hee' },
+  { chave: 'serie:2', titulo: 'Bridgerton', ano: '2020', personagem: 'Penelope' },
+  { chave: 'serie:2', titulo: 'Bridgerton', ano: '2020', personagem: 'Narradora' }, // mesma obra: 1 entrada
+  { chave: 'filme:3', titulo: 'Wicked', ano: '2024', personagem: 'Glinda' },
+  { chave: 'filme:4', titulo: 'Sem personagem', ano: '2025', personagem: '' },
+]
+
+test('mensagem: carreira no app, personagens escolhidos e o link aberto (?ref=dublador)', () => {
+  assert.equal(linkDaPagina('9876', ORIGEM), 'https://mustwatch.com.br/ator/9876?ref=dublador')
   assert.equal(linkDaPagina(null), '')
-  const comLink = mensagemDoContato({ nome: 'Flora Paulita', pessoaId: '9876' }, 'https://mustwatch.com.br')
-  assert.match(comLink, /^Oi, Flora!/)
-  assert.match(comLink, /Corrijo na hora/)
-  assert.match(comLink, /https:\/\/mustwatch\.com\.br\/ator\/9876\?ref=dublador$/)
-  assert.doesNotMatch(mensagemDoContato({ nome: 'Bia Menezes' }, 'https://mustwatch.com.br'), /https:/)
+  const carreira = personagensDaCarreira(OBRAS)
+  assert.deepEqual(carreira.map((o) => o.personagem), ['Glinda', 'Young-Hee', 'Penelope'])
+  assert.equal(textoDosDestaques(carreira), 'Glinda em Wicked, Young-Hee em Round 6 e Penelope em Bridgerton')
+  const v = variaveisDoContato({ nome: 'Flora Paulita', pessoaId: '9876' }, { carreira, destaques: carreira.slice(0, 2), origem: ORIGEM })
+  const texto = escreverMensagem('creditos', v)
+  assert.match(texto, /^Oi, Flora! Montei uma página .*: 3 títulos, com Glinda em Wicked e Young-Hee em Round 6\./)
+  assert.match(texto, /Corrijo na hora/)
+  assert.match(texto, /A página abre sem cadastro: https:\/\/mustwatch\.com\.br\/ator\/9876\?ref=dublador$/)
+  // sem página ligada: sem link e sem personagens
+  const sem = escreverMensagem('creditos', variaveisDoContato({ nome: 'Bia Menezes' }, { origem: ORIGEM }))
+  assert.match(sem, /^Oi, Bia! Montei uma página com os seus trabalhos de dublagem no Must Watch, um app sobre a dublagem brasileira\./)
+  assert.doesNotMatch(sem, /https:/)
+})
+
+test('mensagem: convite volta para a página do dublador; sem código, avisa no texto', () => {
+  const v = variaveisDoContato({ nome: 'Flora', pessoaId: '9876' }, { convite: 'MW-ABCD-1234', origem: ORIGEM })
+  assert.equal(v.convite, 'https://mustwatch.com.br/entrar?convite=MW-ABCD-1234&volta=%2Fator%2F9876')
+  assert.match(escreverMensagem('convite', v), /entrar\?convite=MW-ABCD-1234/)
+  assert.match(escreverMensagem('convite', variaveisDoContato({ nome: 'Flora' }, { origem: ORIGEM })), /\[gere o convite\]/)
+})
+
+test('modelos: por tipo de contato e sugeridos pela etapa', () => {
+  assert.deepEqual(modelosDoTipo('dublador').map((m) => m.id), ['creditos', 'followup', 'convite', 'corrigido'])
+  assert.deepEqual(modelosDoTipo('podcast').map((m) => m.id), ['pauta', 'followup', 'convite'])
+  assert.equal(modeloSugerido({ tipo: 'dublador', status: 'abordar' }), 'creditos')
+  assert.equal(modeloSugerido({ tipo: 'canal', status: 'abordar' }), 'pauta')
+  assert.equal(modeloSugerido({ tipo: 'dublador', status: 'enviada' }), 'followup')
+  assert.equal(modeloSugerido({ tipo: 'canal', status: 'respondeu' }), 'convite')
+  assert.equal(modeloSugerido({ tipo: 'canal', status: 'entrou' }), 'pauta')
+  assert.match(escreverMensagem('pauta', variaveisDoContato({ nome: 'Desfoque Podcast', papeis: 'entrevistas' }, { origem: ORIGEM })), /^Oi, Desfoque! .*\(entrevistas\)/)
 })
 
 test('validar: nome obrigatório, limites, só links https e padrões', () => {

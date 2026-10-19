@@ -2,8 +2,9 @@
 /*
  * Admin → Divulgação → Contatos: quem abordar (dubladores, canais, podcasts) e em que pé está cada
  * conversa. O funil no topo conta e filtra por etapa; quem recebeu mensagem há 6 dias ou mais sobe
- * com "hora do follow-up". Ligado a um dublador do app, o contato ganha a mensagem pronta com o
- * link da página aberta (/ator/{id}?ref=dublador) e o atalho para o cartão da voz.
+ * com "hora do follow-up". "Escrever mensagem" abre o gerador (GeradorMensagem.vue): modelo por
+ * etapa, já com o nome, os personagens no app, o link da página aberta e o convite. Ligado a um
+ * dublador do app, o contato também ganha o atalho para o cartão da voz.
  * Regras: utils/contatosDivulgacao.js. Gravação: services/firebase/contatosDivulgacao.js
  * (1 consulta ao abrir, 1 gravação por mudança). Lista vazia: "Importar sugestões" (src/dados/contatosIniciais.js).
  */
@@ -11,11 +12,12 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import FormContato from '@/components/admin/divulgacao/FormContato.vue'
+import GeradorMensagem from '@/components/admin/divulgacao/GeradorMensagem.vue'
 import {
   apagarContatoFirebase, atualizarContatoFirebase, importarContatosFirebase, listarContatosFirebase, salvarContatoFirebase,
 } from '@/services/firebase/contatosDivulgacao'
 import {
-  ETAPAS, contagemPorEtapa, contatosVisiveis, diasDesde, horaDoFollowup, linkDaPagina, mensagemDoContato, mudancaDeEtapa,
+  ETAPAS, contagemPorEtapa, contatosVisiveis, diasDesde, horaDoFollowup, linkDaPagina, mudancaDeEtapa,
   rotuloDaPrioridade, rotuloDoTipo,
 } from '@/utils/contatosDivulgacao'
 
@@ -24,6 +26,7 @@ const contatos = ref([])
 const carregando = ref(false)
 const ocupado = ref(null) // id do contato sendo gravado ('novo' no formulário de criação)
 const editando = ref(null) // id do contato aberto no formulário, ou 'novo'
+const escrevendo = ref(null) // id do contato com o gerador de mensagem aberto
 const etapa = ref('')
 const busca = ref('')
 
@@ -117,12 +120,13 @@ async function importarSugestoes() {
   }
 }
 
-async function copiarMensagem(c) {
+/* o convite gerado no "Escrever mensagem" fica no contato (o próximo texto usa o mesmo) */
+async function guardarConvite(c, codigo) {
+  trocar(c.id, { convite: codigo })
   try {
-    await navigator.clipboard.writeText(mensagemDoContato(c))
-    ui.avisar(c.pessoaId ? 'Mensagem com o link copiada ✓' : 'Mensagem copiada ✓ (ligue a página no app para ir com o link)')
-  } catch {
-    ui.avisar('Não foi possível copiar agora.')
+    await atualizarContatoFirebase(c.id, { convite: codigo })
+  } catch (e) {
+    ui.avisar(`O convite foi criado, mas não ficou guardado no contato (${e?.message || e})`)
   }
 }
 
@@ -197,12 +201,12 @@ const ultimoContato = (c) => {
               <a v-if="c.fonte" :href="c.fonte" target="_blank" rel="noopener">Fonte</a>
             </div>
             <div class="d-flex flex-wrap align-center gap-sx m-t-sx">
-              <button class="btn-secundario" type="button" @click="copiarMensagem(c)">Copiar mensagem</button>
+              <button class="btn-principal" type="button" :aria-expanded="escrevendo === c.id" @click="escrevendo = escrevendo === c.id ? null : c.id">Escrever mensagem</button>
               <RouterLink
                 v-if="c.pessoaId" class="btn-secundario"
                 :to="{ name: 'divulgacao', query: { aba: 'cartoes', modelo: 'voz', voz: c.pessoaId } }"
               >Cartão</RouterLink>
-              <button class="link" type="button" @click="editando = c.id">editar</button>
+              <button class="link" type="button" @click="editando = c.id; escrevendo = null">editar</button>
               <button class="link" type="button" :disabled="ocupado === c.id" @click="apagar(c)">tirar</button>
             </div>
           </div>
@@ -225,6 +229,10 @@ const ultimoContato = (c) => {
             </label>
           </div>
         </div>
+        <GeradorMensagem
+          v-if="escrevendo === c.id && editando !== c.id" class="m-t-default" :contato="c"
+          @fechar="escrevendo = null" @marcar="mudarEtapa(c, $event)" @convite="guardarConvite(c, $event)"
+        />
       </li>
     </ul>
   </div>
