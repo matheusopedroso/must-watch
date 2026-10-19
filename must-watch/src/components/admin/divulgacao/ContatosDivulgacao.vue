@@ -19,12 +19,13 @@ import { useDubladoresStore } from '@/stores/dubladores'
 import FormContato from '@/components/admin/divulgacao/FormContato.vue'
 import GeradorMensagem from '@/components/admin/divulgacao/GeradorMensagem.vue'
 import HojeContatos from '@/components/admin/divulgacao/HojeContatos.vue'
+import SugestoesContatos from '@/components/admin/divulgacao/SugestoesContatos.vue'
 import {
   apagarContatoFirebase, atualizarContatoFirebase, importarContatosFirebase, ligarPaginasFirebase, listarContatosFirebase,
   salvarContatoFirebase, usosDosConvitesFirebase,
 } from '@/services/firebase/contatosDivulgacao'
 import {
-  ETAPAS, TIPOS, comEvento, contagemPorEtapa, contatosVisiveis, diasDesde, entraramPeloConvite, horaDoFollowup, linkDaPagina,
+  ETAPAS, TIPOS, comEvento, contatoDaSugestao, contagemPorEtapa, contatosVisiveis, diasDesde, entraramPeloConvite, horaDoFollowup, linkDaPagina,
   mudancaDeEtapa, paginasParaLigar, porcentagem, respostasPorModelo, rotuloDaPrioridade, rotuloDoTipo, textoDoEvento,
 } from '@/utils/contatosDivulgacao'
 import { modeloPorId } from '@/utils/mensagensDivulgacao'
@@ -81,6 +82,21 @@ const respostas = computed(() => respostasPorModelo(contatos.value))
 const rotuloDoModelo = (id) => (id === 'outra' ? 'Outra / sem o gerador' : modeloPorId(id)?.rotulo || id)
 const historicoDe = (c) => [...c.historico].reverse().map((e) => ({ ...e, texto: textoDoEvento(e, rotuloDoModelo) })).filter((e) => e.texto)
 const dataCurta = (ms) => new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
+
+/* sugestão do app → contato novo, já com a página ligada */
+async function adicionarSugestao(d) {
+  if (ocupado.value) return
+  ocupado.value = `sugestao-${d.id}`
+  try {
+    const salvo = await salvarContatoFirebase(contatoDaSugestao(d))
+    if (!contatos.value.some((c) => c.id === salvo.id)) contatos.value = [...contatos.value, salvo]
+    ui.avisar(`${salvo.nome} entrou na lista ✓`)
+  } catch (e) {
+    ui.avisar(e?.message || 'Não deu para adicionar agora.')
+  } finally {
+    ocupado.value = null
+  }
+}
 
 /* "Hoje": tocar num nome limpa os filtros, abre o gerador dele e rola até o cartão */
 async function escreverPara(c) {
@@ -248,6 +264,8 @@ const ultimoContato = (c) => {
     </section>
 
     <HojeContatos v-if="contatos.length" :contatos="contatos" @escrever="escreverPara" />
+
+    <SugestoesContatos v-if="contatos.length" :contatos="contatos" :ocupado="ocupado" @adicionar="adicionarSugestao" />
 
     <section v-if="respostas.enviados" class="cartao">
       <h2>Respostas</h2>

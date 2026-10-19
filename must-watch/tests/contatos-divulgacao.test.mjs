@@ -202,3 +202,22 @@ test('hoje: follow-up (o mais antigo primeiro), convite para quem respondeu, e a
   assert.equal(hoje.total, 5)
   assert.equal(agendaDoDia([]).total, 0)
 })
+
+test('sugestões do app: mais títulos primeiro, sem quem já está na lista (página ou nome) nem os dispensados', async () => {
+  const { vozesSugeridas, contatoDaSugestao } = await import('@/utils/contatosDivulgacao')
+  const contatos = [{ nome: 'Flora Paulita', pessoaId: '1' }, { nome: 'Ítalo Luiz' }]
+  const dubladores = [
+    { id: '1', nome: 'Flora Paulita', obras: 90 },
+    { id: '2', nome: 'Italo Luiz', obras: 80 },
+    { id: '3', nome: 'Ana', obras: 10 },
+    { id: '4', nome: 'Bruno', obras: 50, titulos: ['A', 'B', 'C', 'D'], estudio: 'Delart' },
+    { id: '5', nome: 'Caio', obras: 70 },
+  ]
+  assert.deepEqual(vozesSugeridas(contatos, dubladores, { dispensados: ['5'] }).map((d) => d.id), ['4', '3'])
+  assert.deepEqual(vozesSugeridas(contatos, dubladores, { max: 1 }).map((d) => d.id), ['5'])
+  const novo = contatoDaSugestao(dubladores[3])
+  assert.equal(novo.pessoaId, '4')
+  assert.equal(novo.papeis, 'A, B, C')
+  assert.match(novo.motivo, /^50 títulos no app · Delart\./)
+  assert.equal(validarContato(novo).ok, true)
+})

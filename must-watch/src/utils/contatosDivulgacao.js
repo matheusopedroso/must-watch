@@ -165,6 +165,31 @@ export function paginasParaLigar(contatos = [], dubladores = []) {
     .filter((p) => p.dublador)
 }
 
+/*
+ * Sugestões do app: dubladores com mais títulos no Must Watch (indices/dubladoresBusca, que o app
+ * já guarda) que ainda não estão na lista — nem pela página ligada, nem pelo nome — e que você não
+ * dispensou. Já vêm com a página ligada.
+ */
+export function vozesSugeridas(contatos = [], dubladores = [], { dispensados = [], max = 8 } = {}) {
+  const ligados = new Set(contatos.map((c) => c.pessoaId).filter(Boolean).map(String))
+  const nomes = new Set(contatos.map((c) => normal(c.nome).trim()))
+  const fora = new Set(dispensados.map(String))
+  return dubladores
+    .filter((d) => d?.id && d.nome && !ligados.has(String(d.id)) && !fora.has(String(d.id)) && !nomes.has(normal(d.nome).trim()))
+    .sort((a, b) => (Number(b.obras) || 0) - (Number(a.obras) || 0) || String(a.nome).localeCompare(String(b.nome), 'pt-BR'))
+    .slice(0, max)
+}
+
+/* o contato novo a partir de uma sugestão (o formulário valida como qualquer outro) */
+export const contatoDaSugestao = (d) => ({
+  nome: d.nome,
+  tipo: 'dublador',
+  prioridade: 2,
+  papeis: (d.titulos || []).slice(0, 3).join(', '),
+  motivo: `${Number(d.obras) || 0} títulos no app${d.estudio ? ` · ${d.estudio}` : ''}. Confira se está ativo nas redes antes de abordar.`,
+  pessoaId: String(d.id),
+})
+
 /* quem tem convite já usado e ainda não está em "Entrou no app" (usos: { codigo: n }) */
 export const entraramPeloConvite = (contatos = [], usos = {}) =>
   contatos.filter((c) => c.convite && c.status !== 'entrou' && Number(usos[c.convite]) > 0)
