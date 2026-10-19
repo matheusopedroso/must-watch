@@ -14,6 +14,7 @@ import { useUiStore } from '@/stores/ui'
 import { imagem } from '@/services/tmdb/imagens'
 import { resumoSerie } from '@/services/tmdb/series'
 import { usePessoa } from '@/composables/usePessoa'
+import { useContaStore } from '@/stores/conta'
 import { lembrarNomeLatino } from '@/services/nomesLatinos'
 import { nomeForaDoLatim } from '@/utils/nomeLatino'
 import { useAdminPessoa } from '@/composables/useAdminPessoa'
@@ -65,6 +66,8 @@ function fecharModais() {
   tituloAberto.value = null
 }
 
+// página aberta a quem chega pelo link: seguir pede conta no beta, então só aparece para quem tem
+const conta = useContaStore()
 const dados = usePessoa(props.papel, { aoTrocar: fecharModais })
 const { id, semTmdb, pessoa, pessoaBase, complemento, erro, dublagens, perfilDublador, dubladoresDoAtor } = dados
 
@@ -280,7 +283,7 @@ async function abrirEpisodios(obra) {
             <!-- ações como na página do título: ícone redondo + rótulo, e o resto no "Mais" -->
             <div class="hero-actions linha-acoes">
               <!-- seguir: título novo com essa voz vira aviso (o id é o do índice de dubladores) -->
-              <BotaoSeguirDublador v-if="ehDublador" :pessoa="{ id: String(id), nome: pessoa.nome, foto: pessoa.foto || null }" />
+              <BotaoSeguirDublador v-if="ehDublador && conta.acesso" :pessoa="{ id: String(id), nome: pessoa.nome, foto: pessoa.foto || null }" />
               <AcaoIcone v-if="podeApoiarDublador" rotulo="Apoiar" :href="perfilDublador.urlApoio" titulo="Apoiar o trabalho do dublador">
                 <IconeApp nome="apoiar" />
               </AcaoIcone>

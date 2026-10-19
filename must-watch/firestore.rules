@@ -147,8 +147,11 @@ service cloud.firestore {
     // Índice reverso: obras dubladas por cada dublador (página da pessoa).
     // get(...) aceita o documento sem o campo `obras`, que é o caso de
     // remover um dublador cujo índice ainda não existia.
+    // A página da pessoa é aberta a quem chega pelo link: ler UM documento pelo id
+    // é livre; listar a coleção continua só para quem tem acesso ao beta.
     match /dubladores/{dubladorId} {
-      allow read: if temAcesso();
+      allow get: if true;
+      allow list: if temAcesso();
       allow delete: if isAdmin(); // dublador sem nenhuma obra / excluído
       allow write: if isAdmin()
         && request.resource.data.get('obras', {}) is map
@@ -157,7 +160,8 @@ service cloud.firestore {
 
     // Índice por ator: dubladores que já deram voz a cada ator (página do ator).
     match /atoresDublados/{atorId} {
-      allow read: if temAcesso();
+      allow get: if true; // página aberta da pessoa (veja dubladores)
+      allow list: if temAcesso();
       allow write: if isAdmin()
         && request.resource.data.get('obras', {}) is map
         && request.resource.data.get('obras', {}).size() <= 1000;
@@ -165,7 +169,9 @@ service cloud.firestore {
 
     // Complemento local de pessoas (dados que faltam no TMDB, ou pessoas sem TMDB).
     match /pessoas/{pessoaId} {
-      allow read: if temAcesso();
+      allow get: if true; // página aberta da pessoa (veja dubladores)
+      // os cartões pedem até 30 de uma vez (where id in [...] + limit): o visitante também
+      allow list: if temAcesso() || (request.query.limit != null && request.query.limit <= 30);
       allow write: if isAdmin()
         && request.resource.data.keys().hasOnly(['nome', 'foto', 'biografia', 'origemBiografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao', 'sobrepor', 'starTalent', 'creditoFoto', 'atualizadoEm'])
         && request.resource.data.get('origemBiografia', 'manual') in ['manual', 'gerada', 'wiki', 'wikipedia']
@@ -209,7 +215,9 @@ service cloud.firestore {
     }
 
     match /indices/{indiceId} {
-      allow read: if temAcesso();
+      // a página aberta da pessoa lê a direção/tradução das fichas (creditosFicha e partes) e os planos
+      allow get: if temAcesso() || indiceId == 'planos' || indiceId.matches('creditosFicha(-[0-9]+)?');
+      allow list: if temAcesso();
       allow write: if isAdmin() && request.resource.data.get('pessoas', {}) is map;
     }
 

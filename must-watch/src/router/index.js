@@ -27,7 +27,9 @@ const router = createRouter({
     // "Compartilhar → Must Watch" de outros apps (share_target do manifesto): abre o título ou busca
     { path: '/compartilhado', name: 'compartilhado', meta: { title: 'Abrindo — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/CompartilhadoView.vue') },
     { path: '/busca', name: 'busca', meta: { title: 'Busca — Must Watch', robots: 'noindex,follow' }, component: () => import('@/views/BuscaView.vue') },
-    { path: '/ator/:id', name: 'ator', meta: { title: 'Filmografia — Must Watch' }, component: () => import('@/views/PessoaView.vue') },
+    // página da pessoa (ator ou dublador): aberta a quem chega pelo link, sem convite (publica);
+    // quem tem acesso ao beta vê o menu normal (menuComConta)
+    { path: '/ator/:id', name: 'ator', meta: { publica: true, menuComConta: true, title: 'Filmografia — Must Watch' }, component: () => import('@/views/PessoaView.vue') },
     { path: '/diretor/:id', name: 'diretor', meta: { title: 'Direção — Must Watch' }, props: { papel: 'diretor' }, component: () => import('@/views/PessoaView.vue') },
     { path: '/dubladores', name: 'dubladores', meta: { title: 'Dubladores — Must Watch', description: 'Dubladores brasileiros e os títulos que dublaram.' }, component: () => import('@/views/DubladoresView.vue') },
     { path: '/estudios', name: 'estudios', meta: { title: 'Estúdios de dublagem — Must Watch', description: 'Estúdios de dublagem brasileiros e os títulos que dublaram.' }, component: () => import('@/views/EstudiosView.vue') },

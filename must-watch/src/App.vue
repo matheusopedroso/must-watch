@@ -158,6 +158,9 @@ const PerguntaSatisfacao = defineAsyncComponent(() => import('@/components/app/P
 const noEnderecoAntigo = ehDominioAntigo(window.location.hostname)
 // "Reportar um problema": baixa no primeiro uso (ui.abrirRelato, no menu do perfil e no rodapé)
 const ModalRelato = defineAsyncComponent(() => import('@/components/app/ModalRelato.vue'))
+// página aberta pelo link (dublador, lista pública) para quem não tem acesso ao beta: o convite no lugar do menu
+const ConviteVisitante = defineAsyncComponent(() => import('@/components/app/ConviteVisitante.vue'))
+const mostrarConvite = computed(() => Boolean(route.meta.publica && route.meta.menuComConta) && !conta.acesso && !noEnderecoAntigo)
 const montarRelato = useJaAbriu(() => ui.relatoAberto)
 const instalacao = useInstalacaoStore()
 </script>
@@ -188,6 +191,7 @@ const instalacao = useInstalacaoStore()
     <PerguntaSatisfacao v-if="conta.acesso && conta.verificada && !conta.usuario?.admin && !noEnderecoAntigo" />
   </template>
   <ModalLoginObrigatorio v-if="comConta" />
+  <ConviteVisitante v-if="mostrarConvite" />
   <!-- em qualquer tela do endereço antigo, inclusive no /entrar -->
   <AvisoNovoEndereco v-if="noEnderecoAntigo" />
 

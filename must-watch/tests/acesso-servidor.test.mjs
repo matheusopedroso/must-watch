@@ -33,13 +33,28 @@ test('regras: temAcesso() usa as mesmas claims do servidor', () => {
 })
 
 test('regras: o catálogo e as listas/avaliações públicas exigem acesso', () => {
-  const colecoes = ['listasPublicas', 'avaliacoesPublicas', 'dublagens', 'dubladores', 'atoresDublados', 'pessoas',
-    'pluto', 'vinculos', 'estudiosObras', 'indices', 'estudios']
+  const colecoes = ['listasPublicas', 'avaliacoesPublicas', 'dublagens', 'pluto', 'vinculos', 'estudiosObras', 'estudios']
   for (const nome of colecoes) {
     const bloco = regras.slice(regras.indexOf(`match /${nome}/`))
     const leitura = bloco.match(/allow read[^;]*;/)?.[0] || ''
     assert.match(leitura, /temAcesso\(\)/, `${nome}: ${leitura}`)
   }
+})
+
+test('regras: a página aberta da pessoa lê um documento pelo id; listar a coleção continua fechado', () => {
+  const bloco = (nome) => regras.slice(regras.indexOf(`match /${nome}/`))
+  for (const nome of ['dubladores', 'atoresDublados', 'pessoas', 'indices']) {
+    assert.doesNotMatch(bloco(nome).match(/allow (read|get|list)[^;]*;/)[0], /allow read/, `${nome} não pode ter read aberto`)
+    assert.match(bloco(nome).match(/allow list[^;]*;/)?.[0] || '', /temAcesso\(\)/, nome)
+  }
+  for (const nome of ['dubladores', 'atoresDublados', 'pessoas']) assert.match(bloco(nome), /allow get: if true;/)
+  // pessoas: o visitante lista no máximo 30 (os cartões, com limit)
+  assert.match(bloco('pessoas').match(/allow list[^;]*;/)[0], /request\.query\.limit <= 30/)
+  // índices: só os que a página da pessoa usa
+  const get = bloco('indices').match(/allow get[^;]*;/)[0]
+  assert.match(get, /temAcesso\(\)/)
+  assert.match(get, /'planos'/)
+  assert.match(get, /creditosFicha/)
 })
 
 test('regras: pedido de remoção continua aberto (é o canal de quem aparece no app)', () => {

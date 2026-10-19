@@ -257,11 +257,12 @@ export async function carregarPessoasFirebase(ids = []) {
   if (!firebaseConfigurado || !unicos.length) return {}
   const contexto = await obterContextoFirestore()
   if (!contexto) return {}
-  const { collection, documentId, getDocs, query, where } = contexto.firestore
+  const { collection, documentId, getDocs, limit, query, where } = contexto.firestore
   const resultado = {}
   for (let i = 0; i < unicos.length; i += 30) {
     const bloco = unicos.slice(i, i + 30)
-    const snap = await getDocs(query(collection(contexto.db, 'pessoas'), where(documentId(), 'in', bloco)))
+    // o limit deixa a página aberta da pessoa (visitante sem acesso) fazer esta consulta: firestore.rules
+    const snap = await getDocs(query(collection(contexto.db, 'pessoas'), where(documentId(), 'in', bloco), limit(bloco.length)))
     snap.forEach((d) => { resultado[d.id] = lerComplementoPessoa(d.data()) })
   }
   return resultado
