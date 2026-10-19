@@ -14,6 +14,7 @@ export const FILTROS_BUSCA = [
   { id: 'serie', rotulo: 'Séries' },
   { id: 'diretor', rotulo: 'Diretores' },
   { id: 'ator', rotulo: 'Atores' },
+  { id: 'personagem', rotulo: 'Personagens' },
   { id: 'dublador', rotulo: 'Dubladores' },
   { id: 'termo', rotulo: 'Termos' },
 ]
@@ -38,6 +39,7 @@ export function filtrarMidias(lista, filtro) {
 const ROTULOS = [
   ['filme', 'filme', 'filmes'],
   ['serie', 'série', 'séries'],
+  ['personagem', 'personagem', 'personagens'],
   ['dublador', 'dublador', 'dubladores'],
   ['ator', 'ator', 'atores'],
   ['diretor', 'diretor', 'diretores'],
@@ -47,7 +49,7 @@ const ROTULOS = [
 /* "3 filmes · 1 série · 2 atores" — ou o que a tela está fazendo */
 export function subtituloDaBusca(estado, contagens = {}) {
   if (estado === 'buscando') return 'buscando…'
-  if (estado !== 'pronto') return 'filmes, séries, dubladores, atores, diretores ou termos'
+  if (estado !== 'pronto') return 'filmes, séries, personagens, dubladores, atores, diretores ou termos'
   return ROTULOS
     .filter(([id]) => contagens[id])
     .map(([id, um, varios]) => plural(contagens[id], um, varios))

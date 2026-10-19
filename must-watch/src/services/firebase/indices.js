@@ -121,6 +121,31 @@ export async function carregarCreditosFichaFirebase(nome) {
   return creditosDoNome(parte ? await docCreditos(parte) : principal, nome)
 }
 
+/*
+ * Busca por personagem (indices/personagens + partes; rotina de domingo, functions/personagens.js):
+ * o principal (só diz quantas partes) 1 vez por dia; a parte da busca (~200 KB), na memória da
+ * sessão — buscar de novo pelas mesmas letras não lê nada. Sem índice ainda: nenhum resultado.
+ * As regras (código só baixa quando alguém busca): utils/personagens.js.
+ */
+const cachePersonagens = cacheDiario('mustwatch:personagens')
+const partesPersonagens = new Map() // "atualizadoEm:parte" → promessa do documento
+export async function buscarPersonagensFirebase(texto) {
+  if (!firebaseConfigurado) return []
+  const { parteDaBusca, personagensDaBusca } = await import('@/utils/personagens')
+  let principal = cachePersonagens.ler()
+  if (!principal) {
+    principal = await lerIndice('personagens')
+    if (principal) cachePersonagens.guardar(principal)
+  }
+  const alvo = parteDaBusca(texto, Number(principal?.partes) || 0)
+  if (!alvo) return []
+  const chave = `${principal.atualizadoEm}:${alvo.parte}`
+  if (!partesPersonagens.has(chave)) {
+    partesPersonagens.set(chave, lerIndice(`personagens-${alvo.parte}`).catch((erro) => { partesPersonagens.delete(chave); throw erro }))
+  }
+  return personagensDaBusca(await partesPersonagens.get(chave), texto)
+}
+
 // tamanho dos documentos que crescem com o cadastro (reconstrução semanal)
 export const carregarSaudeFirebase = () => lerIndice('saude')
 

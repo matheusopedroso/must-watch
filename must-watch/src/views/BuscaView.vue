@@ -22,6 +22,7 @@ import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
 import RecentesBusca from '@/components/busca/RecentesBusca.vue'
 import PessoasEncontradas from '@/components/busca/PessoasEncontradas.vue'
+import PersonagensEncontrados from '@/components/busca/PersonagensEncontrados.vue'
 
 const pessoasStore = usePessoasStore()
 const recentes = useRecentesStore()
@@ -29,7 +30,7 @@ const recentes = useRecentesStore()
 const {
   campo, texto, filtro, estado,
   filmes, series, pagina, totalPaginas, carregandoMais,
-  diretores, atores, dubladores, termos,
+  diretores, atores, dubladores, termos, personagens,
   termoSelecionado, obrasTermo, carregandoTermo,
   aoDigitar, buscarAgora, refazerBusca, limpar, carregarMais, selecionarTermo,
 } = useBusca()
@@ -71,6 +72,7 @@ const contagens = computed(() => ({
   filme: filmesVisiveis.value.length,
   serie: seriesVisiveis.value.length,
   dublador: dubladores.value.length,
+  personagem: personagens.value.length,
   ator: atores.value.length,
   diretor: diretores.value.length,
   termo: termos.value.length,
@@ -123,12 +125,12 @@ onActivated(focarSeVazio)
         v-model="texto"
         class="campo"
         type="search"
-        placeholder="Filme, série, ator, diretor ou palavra-chave…"
+        placeholder="Filme, série, personagem, dublador, ator…"
         autocomplete="off"
         autocorrect="off"
         spellcheck="false"
         enterkeyhint="search"
-        aria-label="Buscar filme, série, ator, diretor ou palavra-chave"
+        aria-label="Buscar filme, série, personagem, dublador, ator, diretor ou palavra-chave"
         @input="aoDigitar"
         @focus="campoComFoco = true"
         @blur="campoComFoco = false"
@@ -204,6 +206,12 @@ onActivated(focarSeVazio)
   <template v-else>
     <!-- pessoas primeiro: são faixas baixas (uma linha de cartões) e, buscando um nome, é o que se quer;
          buscando um título, quase sempre vêm vazias e nem aparecem -->
+    <!-- "quem dubla o Goku?": o personagem, a obra e as vozes (abre o título no Elenco) -->
+    <section v-if="mostrar('personagem') && personagens.length" class="entidades">
+      <p class="secao">Personagens</p>
+      <PersonagensEncontrados :itens="personagens" />
+    </section>
+
     <!-- dubladores brasileiros: abre a página com todos os trabalhos de dublagem -->
     <section v-if="mostrar('dublador') && dubladores.length" class="entidades">
       <p class="secao">Dubladores</p>

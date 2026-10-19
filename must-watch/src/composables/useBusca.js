@@ -2,7 +2,7 @@
  * O motor da Busca (BuscaView): digitar busca depois de uma pausa, Enter busca na hora, e
  * uma busca nova vence a anterior (token: a resposta que chegar de uma busca velha é descartada).
  * Uma busca consulta tudo junto: títulos, diretores, atores (TMDB e pessoas do app),
- * dubladores (índice do app) e palavras-chave. As regras ficam em utils/busca.js.
+ * dubladores (índice do app), personagens (índice do app) e palavras-chave. As regras ficam em utils/busca.js.
  * Código ou link do IMDb/TMDB ("tt0133093", "imdb.com/title/…"): vai direto no título (utils/codigoExterno.js).
  *
  *   const busca = useBusca()   // campo: ref do <input> (o template liga com ref="campo")
@@ -12,6 +12,7 @@ import { useDebounceFn } from '@vueuse/core'
 import { acharPorCodigo, buscar, buscarDiretores, buscarAtores, buscarPalavrasChave, buscarGeneros } from '@/services/tmdb/busca'
 import { obrasDaPalavraChave, obrasDoGenero } from '@/services/tmdb/listas'
 import { buscarPessoasLocaisFirebase } from '@/services/firebase/pessoas'
+import { buscarPersonagensFirebase } from '@/services/firebase/indices'
 import { useBuscaDubladoresStore } from '@/stores/buscaDubladores'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useRecentesStore } from '@/stores/recentes'
@@ -41,6 +42,7 @@ export function useBusca() {
   const atores = ref([])
   const dubladores = ref([]) // dubladores brasileiros (índice do app, sem consulta extra por busca)
   const termos = ref([])
+  const personagens = ref([]) // "quem dubla o Goku?" (utils/personagens.js)
 
   const termoSelecionado = ref(null)
   const obrasTermo = ref([])
@@ -60,13 +62,14 @@ export function useBusca() {
     const codigo = codigoExterno(q)
     if (codigo) return executarCodigo(q, codigo, meu)
     try {
-      const [res, dirs, atoresTmdb, atoresLocais, palavras, dubs] = await Promise.all([
+      const [res, dirs, atoresTmdb, atoresLocais, palavras, dubs, papeis] = await Promise.all([
         buscar(q, 1),
         buscarDiretores(q),
         buscarAtores(q),
         buscarPessoasLocaisFirebase(q, 8),
         buscarPalavrasChave(q),
         buscaDubladores.buscar(q).catch(() => []),
+        buscarPersonagensFirebase(q).catch(() => []),
       ])
       if (meu !== token) return
 
@@ -77,9 +80,10 @@ export function useBusca() {
       diretores.value = dirs
       atores.value = [...atoresTmdb, ...atoresLocais]
       dubladores.value = dubs
+      personagens.value = papeis
       if (dubs.length) pessoasStore.carregarVarios(dubs.map((d) => d.id)) // fotos do complemento local
       // guarda a busca nos recentes só se trouxe algo
-      if (res.midias.length || atores.value.length || dubs.length || dirs.length) recentes.lembrarBusca(q)
+      if (res.midias.length || atores.value.length || dubs.length || dirs.length || papeis.length) recentes.lembrarBusca(q)
       termos.value = termosDaBusca(buscarGeneros(q), palavras)
       termoSelecionado.value = null
       obrasTermo.value = []
@@ -101,6 +105,7 @@ export function useBusca() {
       diretores.value = []
       atores.value = []
       dubladores.value = []
+      personagens.value = []
       termos.value = []
       termoSelecionado.value = null
       obrasTermo.value = []
@@ -152,6 +157,7 @@ export function useBusca() {
     diretores.value = []
     atores.value = []
     dubladores.value = []
+    personagens.value = []
     termos.value = []
     termoSelecionado.value = null
     campo.value?.focus()
@@ -190,7 +196,7 @@ export function useBusca() {
   return {
     campo, texto, filtro, estado,
     filmes, series, pagina, totalPaginas, carregandoMais,
-    diretores, atores, dubladores, termos,
+    diretores, atores, dubladores, termos, personagens,
     termoSelecionado, obrasTermo, carregandoTermo,
     aoDigitar, buscarAgora, refazerBusca, limpar, carregarMais, selecionarTermo,
   }
