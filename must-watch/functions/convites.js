@@ -12,7 +12,7 @@ const DIA = 24 * 60 * 60 * 1000
 const slugCanal = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40)
 
-/* quem resgatou o quê: [{ uid, canal, em }] (a mesma conta conta uma vez, pelo primeiro convite) */
+/* quem resgatou o quê: [{ uid, canal, codigo, em }] (a mesma conta conta uma vez, pelo primeiro convite) */
 function resgatesDosConvites(docs = []) {
   const porUid = new Map()
   for (const d of docs) {
@@ -20,7 +20,7 @@ function resgatesDosConvites(docs = []) {
     const canal = slugCanal(dados.canal) || 'sem-canal'
     for (const [uid, em] of Object.entries(dados.usadoPor || {})) {
       const atual = porUid.get(uid)
-      if (!atual || Number(em) < atual.em) porUid.set(uid, { uid, canal, em: Number(em) || 0 })
+      if (!atual || Number(em) < atual.em) porUid.set(uid, { uid, canal, codigo: d.id || null, em: Number(em) || 0 })
     }
   }
   return [...porUid.values()]

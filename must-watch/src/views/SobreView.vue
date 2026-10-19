@@ -82,6 +82,14 @@ const build = __APP_BUILD__
       </p>
     </section>
 
+    <section class="bloco">
+      <h2>Uso do beta</h2>
+      <p>
+        Para melhorar o app durante o beta, registramos em quais dias você abriu o Must Watch e quantos títulos e
+        listas você tem. Nada disso é público nem compartilhado: serve só para entender o que funciona.
+      </p>
+    </section>
+
     <!-- os dois na mesma altura (medium): o contorno é pílula por definição, então
          radius-md nele não faz nada — o que destoava era o tamanho -->
     <div class="acoes d-flex flex-wrap justify-center gap-sx">

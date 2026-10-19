@@ -1,0 +1,90 @@
+/*
+ * Admin → Testadores: quem entrou no beta e quem usa de fato, pessoa por pessoa (função testadores).
+ *
+ *   quem      os resgates dos convites (convites/{codigo}.usadoPor), como em functions/convites.js
+ *   nome      o Auth (nome, e-mail, foto, quando entrou e a última vez com o app aberto: lastRefreshTime,
+ *             que muda a cada hora em que o app fica aberto)
+ *   frequência usuarios/{uid}/configuracoes/uso → { dias: ['2026-10-19', …] }: o app anota o dia, 1 gravação
+ *             por pessoa por dia (src/services/firebase/uso.js)
+ *   o que fez quantos títulos marcou como vistos e quantas listas tem (contagens: 1 leitura a cada 1000)
+ * Custo por abertura: os convites + 1 leitura por pessoa (o uso) + 2 contagens por pessoa. Só o admin chama.
+ */
+const { resgatesDosConvites } = require('./convites')
+
+const DIA = 24 * 60 * 60 * 1000
+const JANELA = 30
+
+/* 'AAAA-MM-DD' no fuso de São Paulo (o mesmo que o app grava) */
+const diaLocal = (ms) => new Date(ms).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })
+
+/* os últimos 30 dias, do mais antigo ao de hoje: [true, false, …] (usou o app naquele dia?) */
+function diasDaJanela(dias = [], agora = Date.now(), janela = JANELA) {
+  const usados = new Set(Array.isArray(dias) ? dias : [])
+  return Array.from({ length: janela }, (_, i) => usados.has(diaLocal(agora - (janela - 1 - i) * DIA)))
+}
+
+/* uma pessoa para a tela (sem nada que não precise) */
+function montarPessoa({ resgate, usuario = null, uso = null, vistos = 0, listas = 0, agora = Date.now() }) {
+  const meta = usuario?.metadata || {}
+  const ultimo = Date.parse(meta.lastRefreshTime || meta.lastSignInTime || '') || null
+  const janela = diasDaJanela(uso?.dias, agora)
+  return {
+    uid: resgate.uid,
+    nome: usuario?.displayName || '',
+    email: usuario?.email || '',
+    foto: usuario?.photoURL || null,
+    google: Boolean(usuario?.providerData?.length),
+    canal: resgate.canal,
+    convite: resgate.codigo,
+    entrouEm: resgate.em || Date.parse(meta.creationTime || '') || null,
+    ultimoUso: ultimo,
+    dias30: janela,
+    diasUso30: janela.filter(Boolean).length,
+    diasUsoTotal: Array.isArray(uso?.dias) ? uso.dias.length : 0,
+    vistos,
+    listas,
+  }
+}
+
+async function contar(db, caminho) {
+  try {
+    return (await db.collection(caminho).count().get()).data().count
+  } catch {
+    return 0
+  }
+}
+
+function registrar(exports, { db, REGION_OPTIONS }) {
+  const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { getAuth } = require('firebase-admin/auth')
+
+  exports.testadores = onCall({ ...REGION_OPTIONS, timeoutSeconds: 60 }, async (request) => {
+    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin vê os testadores.')
+    const agora = Date.now()
+    const resgates = resgatesDosConvites((await db.collection('convites').get()).docs)
+    const uids = resgates.map((r) => r.uid)
+
+    // o Auth, de 100 em 100
+    const usuarios = new Map()
+    for (let i = 0; i < uids.length; i += 100) {
+      const { users } = await getAuth().getUsers(uids.slice(i, i + 100).map((uid) => ({ uid })))
+      for (const u of users) usuarios.set(u.uid, u)
+    }
+    // o uso de cada um, numa leitura em lote
+    const usos = new Map()
+    if (uids.length) {
+      const docs = await db.getAll(...uids.map((uid) => db.doc(`usuarios/${uid}/configuracoes/uso`)))
+      docs.forEach((d, i) => { if (d.exists) usos.set(uids[i], d.data()) })
+    }
+    const pessoas = await Promise.all(resgates.map(async (resgate) => {
+      const [vistos, listas] = await Promise.all([
+        contar(db, `usuarios/${resgate.uid}/historico`),
+        contar(db, `usuarios/${resgate.uid}/listas`),
+      ])
+      return montarPessoa({ resgate, usuario: usuarios.get(resgate.uid), uso: usos.get(resgate.uid), vistos, listas, agora })
+    }))
+    return { pessoas, atualizadoEm: agora }
+  })
+}
+
+module.exports = { registrar, diasDaJanela, montarPessoa, diaLocal }

@@ -46,6 +46,8 @@ const ROTAS = [
   { nome: 'desempenho', rotulo: 'Desempenho' },
   // cartões, convites, lista de espera e canais (abas internas); o número é o da lista de espera
   { nome: 'divulgacao', rotulo: 'Divulgação', fixa: true, pendente: 'lista-espera' },
+  // quem entrou no beta e quem usa de fato, pessoa por pessoa
+  { nome: 'testadores', rotulo: 'Testadores', fixa: true },
   { nome: 'relatos', rotulo: 'Relatos', fixa: true },
   { nome: 'sugestoes', rotulo: 'Sugestões', fixa: true },
   { nome: 'remocoes', rotulo: 'Remoções', fixa: true },

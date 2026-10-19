@@ -115,6 +115,15 @@ onMounted(() => {
   depoisDaAbertura(router, iniciar)
 })
 
+/* "usou o app hoje" (Admin → Testadores): 1 gravação por pessoa com acesso por dia (services/firebase/uso.js) */
+function registrarUso() {
+  const uid = conta.usuario?.uid
+  if (!uid || !conta.acesso || noEnderecoAntigo) return
+  import('@/services/firebase/uso').then(({ registrarUsoDoDia }) => registrarUsoDoDia(uid)).catch(() => {})
+}
+watch(() => [conta.verificada, conta.acesso, conta.usuario?.uid], ([verificada]) => { if (verificada) registrarUso() })
+useEventListener(document, 'visibilitychange', () => { if (document.visibilityState === 'visible') registrarUso() })
+
 // No celular o app fica aberto em segundo plano por dias, e o onMounted acima só
 // roda uma vez. Ao voltar para o app, busca o que foi assistido em outros lugares
 // (Stremio etc.). O intervalo mínimo entre sincronizações fica na store do Trakt.
