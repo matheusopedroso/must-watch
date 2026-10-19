@@ -17,14 +17,16 @@
  * está em dois serviços aparece nas duas linhas. Sem streaming, mas para alugar
  * ou comprar, vai para a linha "Alugar ou comprar".
  * "Só um streaming" (?servico=Netflix) filtra na tela as linhas já carregadas: nenhuma consulta a mais.
+ * Cinema (?aba=cinema) é outra tela: estreias por semana (components/descobrir/CinemaDescobrir.vue);
+ * nela a linha do tempo dos streamings nem carrega. Cada dia: components/descobrir/DiaDescobrir.vue.
  * Só usa o TMDB; a exceção é o "Com dublagem" (?dublagem=1), que filtra na tela pelo índice das
  * obras com voz cadastrada (1 leitura por aparelho por dia, composables/useObrasDubladas.js).
  * As regras ficam em utils/descobrir.js.
  */
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
-import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
-import CartaoNovidade from '@/components/CartaoNovidade.vue'
+import DiaDescobrir from '@/components/descobrir/DiaDescobrir.vue'
+import CinemaDescobrir from '@/components/descobrir/CinemaDescobrir.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useFiltroDublagem } from '@/composables/useFiltroDublagem'
@@ -42,10 +44,12 @@ const FILTROS = [
   { id: 'filme', rotulo: 'Filmes' },
   { id: 'serie', rotulo: 'Séries' },
   { id: 'vod', rotulo: 'VOD' }, // filmes para alugar ou comprar
+  { id: 'cinema', rotulo: 'Cinema' }, // estreias nos cinemas, por semana
 ]
 // filtro na URL (?aba=serie): voltar de um título reabre com o mesmo filtro
 const filtro = useAbaNaUrl({ validas: FILTROS.map((f) => f.id), padrao: 'todos' })
 const ehVod = computed(() => filtro.value === 'vod')
+const ehCinema = computed(() => filtro.value === 'cinema')
 
 // "Meus streamings": a mesma escolha da página inicial (preferência da conta)
 const config = useConfigStore()
@@ -123,18 +127,18 @@ onMounted(() => {
       carregarDia(dias.value.find((d) => d.chave === chave))
     }
   }, { rootMargin: '600px 0px' })
-  if (!dias.value.length) carregarMais()
+  if (!dias.value.length && !ehCinema.value) carregarMais()
 })
 onBeforeUnmount(() => observador?.disconnect())
 
 // mudou "Meus streamings" (aqui ou na inicial) ou entrou/saiu do VOD: recomeça a timeline com o filtro novo
-// (Tudo/Filmes/Séries só filtram na tela; VOD faz outra consulta)
-watch(() => `${ehVod.value}|${provedores.value.join()}`, () => {
+// (Tudo/Filmes/Séries só filtram na tela; VOD faz outra consulta; no Cinema a timeline fica parada)
+watch(() => `${ehVod.value}|${ehCinema.value}|${provedores.value.join()}`, () => {
   geracao++
   observador?.disconnect()
   elementos.clear()
   dias.value = []
-  carregarMais()
+  if (!ehCinema.value) carregarMais()
 })
 
 // "Com dublagem" (?dublagem=1): só os títulos com voz cadastrada no app; filtra na tela, sem consultar de novo
@@ -167,18 +171,19 @@ function tentarDeNovo(chave) {
 </script>
 
 <template>
-  <CabecalhoTela titulo="Descobrir" subtitulo="novidades nos streamings" />
+  <CabecalhoTela titulo="Descobrir" :subtitulo="ehCinema ? 'estreias nos cinemas' : 'novidades nos streamings'" />
 
   <div class="descobrir">
     <div class="topo">
       <p class="explica">
-        <template v-if="ehVod">Filmes que chegaram ao digital e já podem ser alugados ou comprados (VOD), em qualquer país, dia a dia, por loja.</template>
+        <template v-if="ehCinema">Estreias nos cinemas do Brasil: as da semana, o que ainda está em cartaz e o que vem por aí.</template>
+        <template v-else-if="ehVod">Filmes que chegaram ao digital e já podem ser alugados ou comprados (VOD), em qualquer país, dia a dia, por loja.</template>
         <template v-else>
           Filmes que chegaram ao digital no Brasil e séries com episódio novo, dia a dia{{ provedores.length ? ', nos seus streamings' : '' }}.
         </template>
       </p>
       <div class="filtros" role="tablist" aria-label="Tipo de título">
-        <BotaoStreamings v-if="!ehVod" />
+        <BotaoStreamings v-if="!ehVod && !ehCinema" />
         <button
           v-for="f in FILTROS"
           :key="f.id"
@@ -193,7 +198,7 @@ function tentarDeNovo(chave) {
       </div>
 
       <!-- só um streaming: filtra na tela o que já carregou (sem consultar de novo) -->
-      <div v-if="servicos.length > 1 || servico" class="servicos d-flex gap-sx" role="group" :aria-label="ehVod ? 'Ver só uma loja' : 'Ver só um streaming'">
+      <div v-if="!ehCinema && (servicos.length > 1 || servico)" class="servicos d-flex gap-sx" role="group" :aria-label="ehVod ? 'Ver só uma loja' : 'Ver só um streaming'">
         <button class="chip" :class="{ ativo: !servico }" type="button" :aria-pressed="!servico" @click="servico = ''">{{ ehVod ? 'Todas as lojas' : provedores.length ? 'Todos os meus' : 'Todos os streamings' }}</button>
         <button
           v-for="s in servicos"
@@ -211,55 +216,18 @@ function tentarDeNovo(chave) {
       </div>
     </div>
 
-    <template v-for="dia in timeline" :key="dia.chave">
-      <section v-if="dia.estado === 'pronto'" class="dia">
-        <h2 class="dia-titulo"><span class="ponto" aria-hidden="true"></span>{{ dia.rotulo }}</h2>
+    <CinemaDescobrir v-if="ehCinema" :filtrar="dublagem.filtrar" :com-dublagem="dublagem.ativo" :esperando="dublagem.esperando" />
 
-        <div v-for="linha in dia.linhas" :key="linha.chave" class="linha">
-          <h3 class="servico">
-            <img loading="lazy" v-if="linha.logo" :src="imagem(linha.logo, 'p')" alt="" class="servico-logo" />
-            <span v-else class="servico-logo servico-loja" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7Z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
-            </span>
-            {{ linha.nome }}
-            <small>{{ linha.itens.length }}</small>
-          </h3>
-          <TrilhoComSetas largura="140px" largura-movel="112px" espaco-movel="10px" :rotulo="linha.nome">
-            <CartaoNovidade v-for="m in linha.itens" :key="`${linha.chave}-${m.chave}`" :midia="m" :mostrar-onde="false" />
-          </TrilhoComSetas>
-        </div>
-      </section>
+    <!-- dia ainda não carregado: o esqueleto avisa quando chega perto da tela (aí busca os dados) -->
+    <DiaDescobrir
+      v-for="dia in ehCinema ? [] : timeline"
+      :key="dia.chave"
+      :ref="(c) => dia.estado === 'pendente' && c && vigiar(c.$el, dia.chave)"
+      :dia="dia"
+      @tentar="tentarDeNovo(dia.chave)"
+    />
 
-      <!-- dia ainda não carregado: esqueleto com a altura de um dia típico (a página não pula);
-           ao chegar perto da tela, busca os dados -->
-      <section
-        v-else
-        :ref="(el) => dia.estado === 'pendente' && vigiar(el, dia.chave)"
-        class="dia dia-esqueleto"
-        :aria-busy="dia.estado !== 'erro'"
-        :aria-label="`Carregando ${dia.rotulo}`"
-      >
-        <h2 class="dia-titulo"><span class="ponto ponto-esqueleto" aria-hidden="true"></span>{{ dia.rotulo }}</h2>
-        <p v-if="dia.estado === 'erro'" class="vazio">
-          Não foi possível carregar este dia.
-          <button class="pilula destaque" type="button" @click="tentarDeNovo(dia.chave)">Tentar de novo</button>
-        </p>
-        <div v-for="l in 2" v-else :key="`esq-linha-${l}`" class="linha">
-          <h3 class="servico">
-            <span class="esqueleto servico-logo"></span>
-            <span class="esqueleto esq-texto esq-servico"></span>
-          </h3>
-          <div class="trilho-esqueleto">
-            <div v-for="c in 8" :key="c" class="esq-cartao">
-              <div class="esqueleto esq-poster"></div>
-              <div class="esqueleto esq-texto esq-titulo"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </template>
-
-    <p v-if="!carregando && !dublagem.esperando && dias.length && !temConteudo" class="vazio">
+    <p v-if="!ehCinema && !carregando && !dublagem.esperando && dias.length && !temConteudo" class="vazio">
       <template v-if="ehVod">Nenhum filme{{ dublagem.ativo ? ' com dublagem no app' : '' }} chegou para alugar ou comprar nestes dias.</template>
       <template v-else>
         Nenhuma novidade {{ filtro === 'filme' ? 'de filme' : filtro === 'serie' ? 'de série' : '' }}{{ dublagem.ativo ? ' com dublagem no app' : '' }}
@@ -269,7 +237,7 @@ function tentarDeNovo(chave) {
 
 
     <div class="mais">
-      <button v-if="!carregando" class="btn contorno radius-md smaller" type="button" @click="carregarMais">
+      <button v-if="!carregando && !ehCinema" class="btn contorno radius-md smaller" type="button" @click="carregarMais">
         {{ dias.length ? 'Carregar semana anterior' : 'Tentar de novo' }}
       </button>
     </div>
@@ -289,40 +257,6 @@ function tentarDeNovo(chave) {
 .chip-servico small { color: var(--muted); font-size: 10px; font-weight: 700; }
 .chip-servico.ativo small { color: inherit; opacity: 0.75; }
 
-/* linha do tempo: um traço vertical liga os dias e os streamings de cada dia */
-.dia { position: relative; margin-left: 8px; padding: 24px 0 8px 24px; border-left: 1px solid rgba(var(--gold-rgb), 0.22); }
-.dia-titulo {
-  position: relative; margin: 0 0 8px; color: var(--gold);
-  font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
-}
-.ponto {
-  position: absolute; left: -31px; top: 50%; width: 13px; height: 13px; transform: translateY(-50%);
-  border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(var(--gold-rgb), 0.15);
-}
-.linha { position: relative; padding-top: 16px; }
-/* ramo saindo da linha do tempo até o streaming */
-.linha::before {
-  content: ''; position: absolute; left: -24px; top: 30px; width: 14px; border-top: 1px solid rgba(var(--gold-rgb), 0.22);
-}
-.servico {
-  display: flex; align-items: center; gap: 8px; margin: 0 0 16px;
-  font-family: var(--display); font-size: 1.15rem;
-}
-.servico small { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; }
-.servico-logo { width: 28px; height: 28px; flex: 0 0 auto; border-radius: 8px; object-fit: cover; }
-.servico-loja { display: grid; place-items: center; background: rgba(244, 237, 224, 0.06); }
-.servico-loja svg { width: 15px; height: 15px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-
-/* esqueleto: mesmas medidas dos cartões reais, para a tela não pular ao carregar */
-.trilho-esqueleto { display: grid; grid-auto-flow: column; grid-auto-columns: 140px; gap: 16px; overflow: hidden; padding-bottom: 8px; }
-.esq-cartao { display: grid; gap: 8px; }
-.esq-poster { aspect-ratio: 2 / 3; border-radius: 12px; }
-.esq-texto { display: block; height: 12px; border-radius: 6px; }
-.esq-titulo { width: 80%; }
-.esq-dia { width: 110px; }
-.esq-servico { width: 120px; height: 16px; }
-.ponto-esqueleto { animation: pulsar 1.3s ease-in-out infinite; }
-@keyframes pulsar { 50% { opacity: 0.4; } }
 .vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 13px; }
 .mais { display: flex; justify-content: center; margin-top: 32px; }
 
@@ -335,11 +269,5 @@ function tentarDeNovo(chave) {
     mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
   }
   .servicos::-webkit-scrollbar { display: none; }
-  .dia { padding-left: 16px; }
-  .ponto { left: -23px; width: 11px; height: 11px; }
-  .linha::before { left: -16px; width: 9px; top: 28px; }
-  .servico { font-size: 1rem; }
-  .servico-logo { width: 24px; height: 24px; }
-  .trilho-esqueleto { grid-auto-columns: 112px; gap: 8px; }
 }
 </style>

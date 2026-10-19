@@ -77,6 +77,23 @@ export async function novidadesDoDia(data, provedores = [], onde = 'tudo') {
 }
 
 /*
+ * Descobrir → Cinema: filmes com estreia nos cinemas do Brasil (tipos 2 e 3 do TMDB: limitada e
+ * ampla) entre duas datas (AAAA-MM-DD), os mais populares primeiro. O filtro de data vale para a
+ * data de estreia NA REGIÃO. Uma consulta, em cache; só com pôster. As datas: utils/cinema.js.
+ */
+export async function estreiasNosCinemas(inicio, fim, { selo = '', max = 20 } = {}) {
+  const d = await tmdb('discover/movie', {
+    include_adult: false,
+    region: paisAtual(),
+    with_release_type: '2|3',
+    'release_date.gte': inicio,
+    'release_date.lte': fim,
+    sort_by: 'popularity.desc',
+  })
+  return (d.results || []).filter((x) => x.poster_path).slice(0, max).map((x) => ({ ...normalizar(x, 'filme'), novidade: selo }))
+}
+
+/*
  * Lojas (aluguel/compra) de um filme em qualquer país: Brasil primeiro, depois EUA,
  * depois o país com mais lojas. Uma consulta, em cache.
  *   { regiao: 'BR', aluguel: [...], compra: [...] } ou null (não está em loja)
