@@ -48,6 +48,9 @@ async function gravarVozesDasObras(contexto, docsDubladores) {
   return { obras: r.obras, dubladores: r.dubladores, bytes: r.bytes, partes: r.principal.partes }
 }
 
+/* Admin → Auditoria → "Conferir vínculos com a wiki" (rotina de domingo, functions/vinculosWiki.js; utils/vinculosWiki.js) */
+export const carregarVinculosWikiFirebase = () => lerIndice('vinculosWiki')
+
 /* Admin → Dublagens: a fila do "Completar versões pela wiki" (rotina de domingo; functions/estudiosVersoes.js) */
 export const carregarVersoesPendentesFirebase = () => lerIndice('versoesPendentes')
 

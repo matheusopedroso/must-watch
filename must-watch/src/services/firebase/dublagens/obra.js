@@ -100,9 +100,13 @@ function limparFonte(fonte, agora) {
     titulo: fonte.titulo ? String(fonte.titulo).slice(0, 300) : null,
     pageid: numeroPositivo(fonte.pageid),
     revid: numeroPositivo(fonte.revid),
+    // os anos da página e da obra: a Auditoria confere se a página é mesmo a desta obra (remake de mesmo nome)
+    anoPagina: anoValido(fonte.anoPagina),
+    anoObra: anoValido(fonte.anoObra),
     importadoEm: agora,
   }
 }
+const anoValido = (v) => (String(v || '').match(/\b(18|19|20)\d{2}\b/) || [])[0] || null
 
 /*
  * Formato por ator: atores[atorId] = { lista: [{ id, nome, foto, estudio, temporadas, versoes }], atualizadoEm }
@@ -245,7 +249,7 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
   const gravacoes = []
   const docObra = { chave: String(chave), atores }
   if (extras.fonte?.url) {
-    docObra.fonte = limparFonte(extras.fonte, agora)
+    docObra.fonte = limparFonte({ ...extras.fonte, anoObra: extras.fonte.anoObra || obra?.ano }, agora)
   }
   // ficha da dublagem da obra: só os campos preenchidos; os que já existem e não vieram ficam
   // ficha da dublagem (uma versão por estúdio); importação só grava se trouxe algo

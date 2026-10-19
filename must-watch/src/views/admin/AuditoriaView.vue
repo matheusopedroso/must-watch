@@ -13,6 +13,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useUiStore } from '@/stores/ui'
 import CoberturaDublagem from '@/components/CoberturaDublagem.vue'
+import ConferirVinculosWiki from '@/components/admin/ConferirVinculosWiki.vue'
 import IndiceBuscaDubladores from '@/components/IndiceBuscaDubladores.vue'
 import SaudeDocumentos from '@/components/SaudeDocumentos.vue'
 import { contarProblemasDublagemFirebase, listarProblemasDublagemFirebase, resolverProblemasDublagemFirebase } from '@/services/firebase/auditoria'
@@ -150,6 +151,9 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
         </select>
       </div>
     </section>
+
+    <!-- dublagem que veio da página de outra versão (remake de mesmo nome): ano da página ≠ ano da obra -->
+    <ConferirVinculosWiki />
 
     <CoberturaDublagem />
 

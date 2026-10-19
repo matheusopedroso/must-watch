@@ -18,6 +18,8 @@
 */
 import { chamarFuncaoFirebase } from '@/services/firebase/base'
 import { WIKI_BASE, WIKI_NOME } from '@/utils/fontes'
+import { tituloDaPagina } from '@/utils/correspondenciaWiki'
+import { lerInfoboxObra } from './infobox.js'
 
 export const urlDaPagina = (titulo) =>
   `${WIKI_BASE}/wiki/${encodeURIComponent(String(titulo).replace(/ /g, '_'))}`
@@ -131,14 +133,44 @@ export async function obterWikitexto(titulo) {
 
 const numeroWiki = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null)
 
-/* Fonte gravada junto da dublagem (crédito + identidade da página) */
+/* Fonte gravada junto da dublagem (crédito + identidade da página + o ano dela, para a Auditoria) */
 export const fonteDaPagina = (pagina) => ({
   nome: WIKI_NOME,
   url: pagina.url,
   titulo: pagina.titulo,
   pageid: pagina.pageid ?? null,
   revid: pagina.revid ?? null,
+  anoPagina: anoDaPaginaWiki(pagina),
 })
+
+/* o ano da página: o do infobox ou o do nome ("Aladdin (2019)") */
+export function anoDaPaginaWiki({ titulo, wikitexto } = {}) {
+  const doInfobox = wikitexto ? lerInfoboxObra(wikitexto).ano : null
+  return doInfobox || tituloDaPagina(titulo).ano || null
+}
+
+/*
+ * O wikitexto de várias páginas numa consulta só (até 50): para a Auditoria conferir o ano das
+ * páginas ligadas às obras. → Map(título → { wikitexto, revid }). Sem reserva no servidor.
+ */
+export async function wikitextosEmLote(titulos = []) {
+  const lista = [...new Set(titulos.filter(Boolean))].slice(0, 50)
+  const mapa = new Map()
+  if (!lista.length) return mapa
+  const dados = await chamarApiJsonp({ action: 'query', prop: 'revisions', rvprop: 'content|ids', rvslots: 'main', titles: lista.join('|'), redirects: '1' }, 20000)
+  const q = dados?.query || {}
+  const origem = new Map()
+  for (const r of [...(q.normalized || []), ...(q.redirects || [])]) origem.set(r.to, origem.get(r.from) || r.from)
+  for (const p of Object.values(q.pages || {})) {
+    const rev = p?.revisions?.[0]
+    if (!rev) continue
+    const wikitexto = rev.slots?.main?.['*'] ?? rev.slots?.main?.content ?? rev['*'] ?? ''
+    const info = { wikitexto: String(wikitexto), revid: numeroWiki(rev.revid) }
+    mapa.set(p.title, info)
+    if (origem.has(p.title)) mapa.set(origem.get(p.title), info)
+  }
+  return mapa
+}
 
 /*
  * Páginas de uma categoria da wiki (ex.: "Filmes", "Séries"), 50 por vez.

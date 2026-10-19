@@ -10,6 +10,7 @@
  *   5. faixa "Com a voz de…" da Início (indices/dublagemDestaques, destaques.js)
  *   6. quem dublou cada obra, para a Retrospectiva (indices/vozesDasObras, vozes.js)
  *   7. quem dirigiu e traduziu cada dublagem, para a página da pessoa (indices/creditosFicha, creditosFicha.js)
+ *   8. os vínculos com a wiki e os anos da obra e da página, para a Auditoria (indices/vinculosWiki, vinculosWiki.js)
  * Sem `gravar`, só calcula e devolve o relatório.
  */
 const { reconstruirEstudios, registrarSaude } = require('./vinculos')
@@ -17,6 +18,7 @@ const { gravarIndiceBusca, calcularCobertura, encontrarOrfaos, semOrfaos, limpar
 const { montarDestaquesDublagem, gravarDestaquesDublagem } = require('./destaques')
 const { montarVozesDasObras, gravarVozesDasObras, resumoDasVozes } = require('./vozes')
 const { montarCreditosFicha, gravarCreditosFicha, resumoDosCreditos } = require('./creditosFicha')
+const { montarVinculosWiki, gravarVinculosWiki } = require('./vinculosWiki')
 const { prepararReparo, gravarReparo, comReparo } = require('./repararIndice')
 const { correcoesDeEstudios, resumoDasVersoes, listaDePendentes, gravarPendentes, comCorrecoes, gravarCorrecoes } = require('./estudiosVersoes')
 
@@ -100,7 +102,11 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const creditosFicha = gravar
     ? await gravarCreditosFicha(db, dublagens.docs, docsDubladores, agora)
     : resumoDosCreditos(montarCreditosFicha(dublagens.docs, docsDubladores, agora))
-  return { estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, orfaos, revisar, leituras: dubladores.size + dublagens.size + reparo.leituras }
+  // 8. vínculos com a wiki (Auditoria → "Conferir vínculos"), com as mesmas leituras
+  const vinculosWiki = gravar
+    ? await gravarVinculosWiki(db, dublagens.docs, docsDubladores, agora)
+    : (({ total, cortado }) => ({ total, cortado }))(montarVinculosWiki(dublagens.docs, docsDubladores, agora))
+  return { estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, orfaos, revisar, leituras: dubladores.size + dublagens.size + reparo.leituras }
 }
 
 module.exports = { executarRotina, limiteDeLimpeza }
