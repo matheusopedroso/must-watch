@@ -96,6 +96,22 @@ export function mudancaDeEtapa(etapa, agora = Date.now()) {
   return ['enviada', 'followup'].includes(etapa) ? { status: etapa, contatoEm: agora } : { status: etapa }
 }
 
+/*
+ * "Hoje": o que fazer agora, em ordem —
+ *   followup    mensagem enviada há 6+ dias sem resposta (os mais antigos primeiro)
+ *   convite     respondeu e ainda não recebeu convite
+ *   comecar     os próximos da fila "Começar por aqui" que ainda não foram abordados (até `max`)
+ */
+export function agendaDoDia(lista = [], { agora = Date.now(), max = 5 } = {}) {
+  const followup = lista.filter((c) => horaDoFollowup(c, agora)).sort((a, b) => Number(a.contatoEm) - Number(b.contatoEm))
+  const convite = lista.filter((c) => c.status === 'respondeu' && !c.convite)
+  const comecar = lista
+    .filter((c) => (c.status || 'abordar') === 'abordar' && Number(c.prioridade) === 1)
+    .sort((a, b) => Number(Boolean(b.pessoaId)) - Number(Boolean(a.pessoaId)) || String(a.nome).localeCompare(String(b.nome), 'pt-BR'))
+    .slice(0, max)
+  return { followup, convite, comecar, total: followup.length + convite.length + comecar.length }
+}
+
 /* ─── histórico: o que aconteceu com o contato (e com qual mensagem) ─── */
 export const MAX_HISTORICO = 40
 export const comEvento = (historico = [], evento = {}, agora = Date.now()) =>

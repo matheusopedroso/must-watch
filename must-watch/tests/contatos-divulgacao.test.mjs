@@ -182,3 +182,23 @@ test('convite usado: vai para "Entrou no app" (só quem ainda não está lá)', 
   const contatos = [{ id: 'a', convite: 'MW-1', status: 'respondeu' }, { id: 'b', convite: 'MW-2', status: 'respondeu' }, { id: 'c', convite: 'MW-3', status: 'entrou' }, { id: 'd', status: 'respondeu' }]
   assert.deepEqual(entraramPeloConvite(contatos, { 'MW-1': 1, 'MW-2': 0, 'MW-3': 1 }).map((c) => c.id), ['a'])
 })
+
+test('hoje: follow-up (o mais antigo primeiro), convite para quem respondeu, e a fila "Começar por aqui"', async () => {
+  const { agendaDoDia } = await import('@/utils/contatosDivulgacao')
+  const lista = [
+    { id: 'a', nome: 'Ana', status: 'enviada', contatoEm: AGORA - 7 * DIA, prioridade: 1 },
+    { id: 'b', nome: 'Bia', status: 'enviada', contatoEm: AGORA - 9 * DIA, prioridade: 2 },
+    { id: 'c', nome: 'Caio', status: 'enviada', contatoEm: AGORA - 2 * DIA, prioridade: 1 },
+    { id: 'd', nome: 'Duda', status: 'respondeu', prioridade: 2 },
+    { id: 'e', nome: 'Eva', status: 'respondeu', convite: 'MW-1', prioridade: 2 },
+    { id: 'f', nome: 'Fabi', status: 'abordar', prioridade: 1 },
+    { id: 'g', nome: 'Gabi', status: 'abordar', prioridade: 1, pessoaId: '7' },
+    { id: 'h', nome: 'Hugo', status: 'abordar', prioridade: 2 },
+  ]
+  const hoje = agendaDoDia(lista, { agora: AGORA })
+  assert.deepEqual(hoje.followup.map((c) => c.id), ['b', 'a'])
+  assert.deepEqual(hoje.convite.map((c) => c.id), ['d'])
+  assert.deepEqual(hoje.comecar.map((c) => c.id), ['g', 'f']) // com página ligada primeiro
+  assert.equal(hoje.total, 5)
+  assert.equal(agendaDoDia([]).total, 0)
+})

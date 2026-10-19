@@ -12,12 +12,13 @@
  * Regras: utils/contatosDivulgacao.js. Gravação: services/firebase/contatosDivulgacao.js
  * (1 consulta ao abrir, 1 gravação por mudança). Lista vazia: "Importar sugestões" (src/dados/contatosIniciais.js).
  */
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { useDubladoresStore } from '@/stores/dubladores'
 import FormContato from '@/components/admin/divulgacao/FormContato.vue'
 import GeradorMensagem from '@/components/admin/divulgacao/GeradorMensagem.vue'
+import HojeContatos from '@/components/admin/divulgacao/HojeContatos.vue'
 import {
   apagarContatoFirebase, atualizarContatoFirebase, importarContatosFirebase, ligarPaginasFirebase, listarContatosFirebase,
   salvarContatoFirebase, usosDosConvitesFirebase,
@@ -80,6 +81,17 @@ const respostas = computed(() => respostasPorModelo(contatos.value))
 const rotuloDoModelo = (id) => (id === 'outra' ? 'Outra / sem o gerador' : modeloPorId(id)?.rotulo || id)
 const historicoDe = (c) => [...c.historico].reverse().map((e) => ({ ...e, texto: textoDoEvento(e, rotuloDoModelo) })).filter((e) => e.texto)
 const dataCurta = (ms) => new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
+
+/* "Hoje": tocar num nome limpa os filtros, abre o gerador dele e rola até o cartão */
+async function escreverPara(c) {
+  etapa.value = ''
+  tipo.value = ''
+  busca.value = ''
+  editando.value = null
+  escrevendo.value = c.id
+  await nextTick()
+  document.getElementById(`contato-${c.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 
 /* ligar as páginas de uma vez: mesmo nome de UM dublador do app (homônimo fica de fora) */
 const paraLigar = computed(() => paginasParaLigar(contatos.value, dubladores.itens))
@@ -235,6 +247,8 @@ const ultimoContato = (c) => {
       </div>
     </section>
 
+    <HojeContatos v-if="contatos.length" :contatos="contatos" @escrever="escreverPara" />
+
     <section v-if="respostas.enviados" class="cartao">
       <h2>Respostas</h2>
       <p class="texto">
@@ -265,7 +279,7 @@ const ultimoContato = (c) => {
     <section v-else-if="!lista.length" class="cartao"><p class="texto">Ninguém nesta etapa ou com essa busca.</p></section>
 
     <ul v-else class="itens d-grid gap-sx">
-      <li v-for="c in lista" :key="c.id" class="item p-default" :class="{ atrasado: horaDoFollowup(c), descartado: c.status === 'descartado' }">
+      <li v-for="c in lista" :id="`contato-${c.id}`" :key="c.id" class="item p-default" :class="{ atrasado: horaDoFollowup(c), descartado: c.status === 'descartado' }">
         <FormContato v-if="editando === c.id" :contato="c" :salvando="ocupado === c.id" @salvar="salvarFormulario($event, c)" @cancelar="editando = null" />
         <div v-else class="ficha">
           <div class="info d-grid gap-sx">
