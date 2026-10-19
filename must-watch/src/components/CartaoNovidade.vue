@@ -16,6 +16,7 @@ import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
 import { useMarcaDublagemAdmin, useSeloDublado } from '@/composables/useObrasDubladas'
 import MarcaDublagem from '@/components/MarcaDublagem.vue'
+import { useSeloRedublagem } from '@/composables/useRedublagens'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -40,7 +41,8 @@ function abrir() {
 // foco na dublagem: "Dublado" nos títulos com voz cadastrada no app; o admin vê o "D" no lugar
 const marcaAdmin = useMarcaDublagemAdmin(() => props.midia)
 const seloDublado = useSeloDublado(() => props.midia)
-const dublado = computed(() => seloDublado.value && !marcaAdmin.value)
+const redublagem = useSeloRedublagem(() => props.midia) // mais de uma dublagem: para todos
+const dublado = computed(() => (seloDublado.value || redublagem.value) && !marcaAdmin.value)
 const meus = computed(() => new Set(config.filtros.streamingAtivo ? config.filtros.streamingSelecionados || [] : []))
 
 const cartao = ref(null)
@@ -73,7 +75,7 @@ const selo = computed(() => {
   <button ref="cartao" v-pre-carregar="midia" class="cartao pressionavel" type="button" @click="abrir">
     <span class="poster">
       <img loading="lazy" v-surgir v-if="visivel && midia.poster" :src="imagem(midia.poster, 'c')" :alt="`Pôster de ${midia.titulo}`" />
-      <span v-if="dublado" class="selo selo-dublado">Dublado</span>
+      <span v-if="dublado" class="selo selo-dublado">{{ redublagem ? `${redublagem} dublagens` : 'Dublado' }}</span>
       <MarcaDublagem v-if="marcaAdmin" class="marca" />
       <span class="selo" :class="{ estreia: midia.novidade === 'Estreia', vod: midia.novidade === 'VOD' }">{{ selo }}</span>
     </span>

@@ -74,3 +74,12 @@ test('redublagens: documento inválido não quebra a página', () => {
   assert.equal(nomeDoEstudio('MGE Studios (1ª-5ª Temporada)'), 'MGE Studios')
   assert.equal(resumoDasVersoes([{ estudio: '', ano: '' }]), 'Estúdio não informado')
 })
+
+test('selo de redublagem: o número de dublagens pela chave do título (0 quando tem uma só)', async () => {
+  const { dublagensDaObra } = await import('@/composables/useRedublagens')
+  const mapa = new Map([['f11', 3], ['s5', 2]])
+  assert.equal(dublagensDaObra(mapa, { tipo: 'filme', id: 11 }), 3)
+  assert.equal(dublagensDaObra(mapa, { chave: 'serie:5' }), 2)
+  assert.equal(dublagensDaObra(mapa, { tipo: 'filme', id: 12 }), 0)
+  assert.equal(dublagensDaObra(null, { tipo: 'filme', id: 11 }), 0)
+})

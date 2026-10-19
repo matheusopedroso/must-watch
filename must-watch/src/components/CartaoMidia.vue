@@ -11,6 +11,7 @@ import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
 import { mostraNoCartao } from '@/utils/aparencia'
 import { useMarcaDublagemAdmin, useSeloDublado } from '@/composables/useObrasDubladas'
+import { useSeloRedublagem } from '@/composables/useRedublagens'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -73,8 +74,10 @@ const nota = computed(() => (mostra('nota') && props.midia.nota && props.midia.v
 // admin: o "D" ao lado do Visto em todo título com dublagem cadastrada (no lugar do selo, se houver)
 const marcaAdmin = useMarcaDublagemAdmin(() => props.midia)
 const selo = useSeloDublado(() => props.midia)
-const dublado = computed(() => selo.value && !marcaAdmin.value)
-const temSelo = computed(() => Boolean(nota.value) || dublado.value || (mostra('tipo') && props.midia.tipo === 'serie'))
+// mais de uma dublagem (para todos): o microfone com o número, no lugar do "Dublado"
+const redublagem = useSeloRedublagem(() => props.midia)
+const dublado = computed(() => selo.value && !marcaAdmin.value && !redublagem.value)
+const temSelo = computed(() => Boolean(nota.value) || dublado.value || Boolean(redublagem.value) || (mostra('tipo') && props.midia.tipo === 'serie'))
 
 /* o nome embaixo: sempre, menos quando o pôster já o mostra (ver `soPoster`) */
 const mostraNome = computed(() => !props.soPoster || emCena.value)
@@ -108,6 +111,10 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
         <span v-if="nota" class="selo nota">★ {{ nota }}</span>
         <!-- ícone (cabe ao lado da nota e de "Série" no cartão do celular); o nome vai na dica e no leitor -->
         <span v-if="dublado" class="selo dublado d-flex align-center" title="Dublado no app" role="img" aria-label="Dublado"><IconeApp nome="microfone" /></span>
+        <span
+          v-else-if="redublagem" class="selo dublado d-flex align-center gap-sx" :title="`${redublagem} dublagens brasileiras`"
+          role="img" :aria-label="`${redublagem} dublagens`"
+        ><IconeApp nome="microfone" />{{ redublagem }}</span>
       </div>
     </div>
     <template v-if="mostraNome">
