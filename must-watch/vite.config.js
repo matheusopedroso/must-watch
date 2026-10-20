@@ -200,6 +200,17 @@ export default defineConfig(async ({ command }) => {
                 minSize: 10_000,
                 priority: 25,
               },
+              /*
+               * Bibliotecas só da Divulgação, cada uma no seu pedaço: o codificador dos vídeos
+               * (mediabunny) e o gerador de QR dos convites (uqr). Soltas no 'vendor', iam parar no
+               * pedaço que a abertura do app baixa.
+               */
+              ...['mediabunny', 'uqr'].map((pacote) => ({
+                name: pacote,
+                test: new RegExp(`node_modules[\\\\/]${pacote}[\\\\/]`),
+                minSize: 0,
+                priority: 25,
+              })),
               {
                 name: 'vueuse',
                 test: /node_modules[\\/]@vueuse[\\/]/,
