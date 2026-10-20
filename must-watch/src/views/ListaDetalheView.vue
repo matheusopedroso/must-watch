@@ -6,6 +6,8 @@ import { ref, computed, defineAsyncComponent, nextTick, reactive } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
+import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
+import ModalAcoes from '@/components/ModalAcoes.vue'
 import ModalCapaLista from '@/components/ModalCapaLista.vue'
 import ChipDublagem from '@/components/ChipDublagem.vue'
 import { useFiltroDublagem } from '@/composables/useFiltroDublagem'
@@ -130,6 +132,28 @@ async function alternarPublica() {
 const capaAberta = ref(false)
 const temPoster = computed(() => !ehQueroVer.value && itens.value.some((i) => i.poster))
 
+/* ── a folha de ações (botão ⋮ ao lado da Roleta) ── */
+const acoesAbertas = ref(false)
+const opcoesDaLista = computed(() => [
+  publica.value && { id: 'compartilhar', rotulo: 'Compartilhar', descricao: 'O link da lista pública', icone: 'compartilhar' },
+  {
+    id: 'publica', icone: 'globo', ativa: publica.value,
+    rotulo: publica.value ? 'Pública' : 'Tornar pública',
+    descricao: publica.value ? 'Toque para deixar privada' : 'Ganha link e pode aparecer em Populares',
+  },
+  { id: 'renomear', rotulo: 'Renomear', icone: 'editar' },
+  temPoster.value && { id: 'capa', rotulo: 'Capa', descricao: 'Um pôster ou o mosaico', icone: 'imagem' },
+  { id: 'excluir', rotulo: 'Excluir lista', descricao: 'Os títulos continuam no app', icone: 'excluir', perigo: true },
+].filter(Boolean))
+const ACOES = {
+  compartilhar: () => compartilharLink(),
+  publica: () => alternarPublica(),
+  renomear: () => comecarRenomear(),
+  capa: () => { capaAberta.value = true },
+  excluir: () => excluir(),
+}
+const escolherAcao = (id) => ACOES[id]?.()
+
 async function excluir() {
   if (!(await ui.confirmar({
     grupo: 'Lista',
@@ -150,15 +174,6 @@ async function excluir() {
       <IconeApp nome="seta-esquerda" />
       Listas
     </RouterLink>
-    <div v-if="lista && !editando" class="acoes">
-      <button v-if="publica" class="btn contorno smaller" @click="compartilharLink">Compartilhar</button>
-      <button class="btn contorno smaller" :class="{ ativo: publica }" :aria-pressed="publica" @click="alternarPublica">
-        {{ publica ? 'Pública ✓' : 'Tornar pública' }}
-      </button>
-      <button class="btn contorno smaller" @click="comecarRenomear">Renomear</button>
-      <button v-if="temPoster" class="btn contorno smaller" @click="capaAberta = true">Capa</button>
-      <button class="btn contorno smaller perigo" @click="excluir">Excluir</button>
-    </div>
   </div>
 
   <EstadoVazio v-if="!existe" titulo="Lista não encontrada" texto="Ela pode ter sido excluída." />
@@ -180,12 +195,16 @@ async function excluir() {
     </form>
     <CabecalhoTela v-else :titulo="nome" :subtitulo="subtitulo" />
 
-    <div v-if="itens.length" class="filtro-lista d-flex flex-wrap align-center gap-sx">
-      <ChipDublagem v-model="dublagem.ativo" />
-      <!-- sorteia entre os visíveis (com o filtro de dublagem ligado, só entre os dublados) -->
-      <button v-if="visiveis.length > 1" class="chip roleta d-flex align-center gap-sx m-l-auto" type="button" @click="abrirRoleta">
-        <IconeApp nome="roleta" /> Roleta
-      </button>
+    <div v-if="itens.length || (lista && !editando)" class="filtro-lista d-flex flex-wrap align-center gap-sx">
+      <ChipDublagem v-if="itens.length" v-model="dublagem.ativo" />
+      <div class="d-flex align-center gap-sx m-l-auto">
+        <!-- sorteia entre os visíveis (com o filtro de dublagem ligado, só entre os dublados) -->
+        <button v-if="visiveis.length > 1" class="chip roleta d-flex align-center gap-sx" type="button" @click="abrirRoleta">
+          <IconeApp nome="roleta" /> Roleta
+        </button>
+        <!-- as ações da lista (compartilhar, pública, renomear, capa, excluir) na folha de ações -->
+        <BotaoMaisAcoes v-if="lista && !editando" rotulo="Ações da lista" @click="acoesAbertas = true" />
+      </div>
     </div>
     <p v-if="itens.length && dublagem.ativo && !dublagem.esperando && !visiveis.length" class="sem-dublagem txt-color-muted txt-align-center">
       Nenhum título desta lista tem dublagem cadastrada no app ainda.
@@ -204,6 +223,7 @@ async function excluir() {
   </template>
 
   <ModalCapaLista v-if="lista" :aberto="capaAberta" :lista-id="id" @fechar="capaAberta = false" />
+  <ModalAcoes v-if="lista" :aberto="acoesAbertas" :titulo="nome" :subtitulo="subtitulo" :opcoes="opcoesDaLista" @escolher="escolherAcao" @fechar="acoesAbertas = false" />
   <ModalRoleta v-if="roletaMontada" :aberto="roletaAberta" :itens="visiveis" :nome="nome" @fechar="roletaAberta = false" />
 </template>
 
@@ -245,12 +265,6 @@ padding: 8px 4px;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.acoes {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
 }
 .renomear {
   max-width: 620px;

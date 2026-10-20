@@ -40,6 +40,8 @@ export const ICONES = {
   sincronizar: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15 6.7L3 16" /><path d="M3 21v-5h5" />',
   editar: '<path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" />',
   importar: '<path d="M12 4v11" /><path d="M7 10l5 5 5-5" /><path d="M5 20h14" />',
+  // globo: lista pública (tem link, aparece em Populares)
+  globo: '<circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />',
   // roleta: o círculo com os raios e o centro
   roleta: '<circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2" /><path d="M12 3v7M12 14v7M3 12h7M14 12h7" />',
   estudio: '<path d="M4 20h16" /><path d="M6 20V10l6-5 6 5v10" /><path d="M10 20v-5h4v5" />',
