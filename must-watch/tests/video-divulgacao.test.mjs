@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  DURACAO, TRANSICAO, cenasNoInstante, fotosDoVideo, faixa, formatoDeGravacao, hashtag, legendaDoVideo, letrasVisiveis, marcarVozesNovas, montarVideo,
+  DURACAO, ENTRADA_AUDIO, MAX_TRECHO, TRANSICAO, audiosDoVideo, cenasComTrecho, cenasNoInstante, fotosDoVideo, faixa, formatoDeGravacao, hashtag, legendaDoVideo, letrasVisiveis, marcarVozesNovas, montarVideo,
   SEGURAR_NO_FIM, nomeDoVideo, personagensDoVideo, presenca, suave, tempoDoVideo, totalDeQuadros,
 } from '@/utils/videoDivulgacao'
 
@@ -50,7 +50,7 @@ test('voz: personagens com pôster, sem repetir, e as cenas em sequência cruzad
   const esperado = DURACAO.gancho + 3 * DURACAO.personagem + DURACAO.revelacao + DURACAO.final - 5 * TRANSICAO
   assert.ok(Math.abs(v.duracao - esperado) < 0.05)
   assert.deepEqual(v.posteres, ['/a.jpg', '/b.jpg', '/c.jpg', '/x.jpg'])
-  assert.equal(v.textos.gancho, 'Esses personagens têm a mesma voz no Brasil')
+  assert.equal(v.textos.gancho, 'Quantos personagens de Glauco Marques você reconhece?')
   assert.deepEqual(cenasNoInstante(v, v.cenas[1].inicio + 0.1).map((c) => c.tipo), ['gancho', 'personagem'])
   // textos editados, com {nome}
   assert.equal(montarVideo({ roteiro: 'voz', voz: VOZ, textos: { gancho: 'Quem é {nome}?' } }).textos.gancho, 'Quem é Glauco Marques?')
@@ -65,10 +65,10 @@ test('versões: só as dublagens com vozes, pergunta e final; menos de 2 não mo
   assert.equal(v.obra.versoes.length, 2)
   assert.equal(montarVideo({ roteiro: 'versoes', obra: { ...OBRA, versoes: OBRA.versoes.slice(0, 1) } }), null)
   // fotos: dublador e, em cima, o personagem (sem repetir); em animação, o personagem vira o pôster
-  assert.deepEqual(fotosDoVideo(v), ['/garcia.jpg', '/ator.jpg', '/icaro.jpg'])
+  assert.deepEqual(fotosDoVideo(v), { dubladores: ['/garcia.jpg', '/icaro.jpg'], personagens: ['/ator.jpg'] })
   const animada = montarVideo({ roteiro: 'versoes', obra: { ...OBRA, animacao: true } })
   assert.deepEqual(animada.obra.versoes.map((x) => x.linhas[0].fotoPersonagem), [null, null])
-  assert.deepEqual(fotosDoVideo(animada), ['/garcia.jpg', '/icaro.jpg'])
+  assert.deepEqual(fotosDoVideo(animada), { dubladores: ['/garcia.jpg', '/icaro.jpg'], personagens: [] })
   // Simba mudou de voz na 2ª: é o que o vídeo pinta na cor
   assert.deepEqual(v.obra.versoes.map((x) => x.linhas[0].mudou), [false, true])
   const mesma = marcarVozesNovas([
@@ -107,4 +107,31 @@ test('arquivo: MP4 quando o navegador grava, senão WebM; nome e tempo', () => {
   assert.equal(nomeDoVideo(montarVideo({ roteiro: 'versoes', obra: OBRA })), 'must-watch-video-versoes-o-rei-leao')
   assert.equal(tempoDoVideo(23.4), '0:23')
   assert.equal(tempoDoVideo(65), '1:05')
+})
+
+test('trechos de áudio: a cena cresce para caber o trecho e o áudio entra logo depois dela', () => {
+  const sem = montarVideo({ roteiro: 'voz', voz: VOZ })
+  const [lula, murray] = cenasComTrecho(sem)
+  assert.deepEqual(cenasComTrecho(sem).map((c) => c.rotulo), ['Lula Molusco · Bob Esponja', 'Murray · Stranger Things', 'Burro · Shrek'])
+  assert.equal(murray.chave, 'personagem:murray|stranger things')
+  const trechos = { [murray.chave]: 4, 'personagem:outro|x': 3 }
+  const com = montarVideo({ roteiro: 'voz', voz: VOZ, trechos })
+  const cena = com.cenas.find((c) => c.chave === murray.chave)
+  assert.ok(Math.abs(cena.fim - cena.inicio - (ENTRADA_AUDIO + 4 + 0.5)) < 0.02)
+  assert.equal(cena.audio, 4)
+  assert.equal(com.comAudio, true)
+  assert.equal(sem.comAudio, false)
+  assert.ok(com.duracao > sem.duracao)
+  assert.deepEqual(audiosDoVideo(com, trechos), [{ chave: murray.chave, inicio: Math.round((cena.inicio + ENTRADA_AUDIO) * 100) / 100, duracao: 4 }])
+  // a chave segue o personagem: tirar o Lula da lista não muda o áudio do Murray
+  const semLula = montarVideo({ roteiro: 'voz', voz: { ...VOZ, obras: VOZ.obras.slice(1) }, trechos })
+  assert.equal(semLula.cenas.find((c) => c.personagem === 'Murray').audio, 4)
+  // trecho curto não encurta a cena; comprido é cortado em MAX_TRECHO
+  assert.equal(montarVideo({ roteiro: 'voz', voz: VOZ, trechos: { [lula.chave]: 0.5 } }).duracao, sem.duracao)
+  const longo = montarVideo({ roteiro: 'voz', voz: VOZ, trechos: { [lula.chave]: 30 } }).cenas.find((c) => c.chave === lula.chave)
+  assert.ok(longo.fim - longo.inicio <= ENTRADA_AUDIO + MAX_TRECHO + 0.51)
+  assert.deepEqual(cenasComTrecho(montarVideo({ roteiro: 'versoes', obra: OBRA })).map((c) => c.rotulo), ['1ª dublagem · Delart (1994)', '2ª dublagem · Delart (2019)'])
+  // a legenda credita o áudio
+  assert.match(legendaDoVideo(com, { comAudio: true }), /🎧 Áudio: trechos da dublagem brasileira, com a voz de Glauco Marques\./)
+  assert.doesNotMatch(legendaDoVideo(com), /🎧/)
 })

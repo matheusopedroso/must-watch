@@ -16,6 +16,7 @@
     "deploy:functions": "firebase deploy --only functions"
   },
   "dependencies": {
+    "@mediabunny/aac-encoder": "1.61.3",
     "@sentry/vue": "^11.6.0",
     "@vueuse/core": "^15.0.0",
     "firebase": "^12.19.0",

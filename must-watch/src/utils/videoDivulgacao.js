@@ -23,7 +23,7 @@ export const ROTEIROS = [
   {
     id: 'voz',
     rotulo: 'Uma voz, vários personagens',
-    gancho: 'Esses personagens têm a mesma voz no Brasil',
+    gancho: 'Quantos personagens de {nome} você reconhece?',
     revelacao: 'Todos com a voz de',
     pergunta: '',
     chamada: 'Descubra quem dubla o que você assiste',
@@ -64,6 +64,23 @@ export const DURACAO = {
 }
 export const TRANSICAO = 0.4
 
+/*
+ * Trechos de áudio da dublagem (opcionais, um por cena de personagem ou de dublagem): o arquivo é do
+ * aparelho de quem monta o vídeo e não sai do navegador. O trecho começa ENTRADA_AUDIO depois de a
+ * cena entrar e a cena cresce para caber o trecho inteiro (até MAX_TRECHO).
+ */
+export const MAX_TRECHO = 8
+export const ENTRADA_AUDIO = 0.35
+export const FOLGA_DEPOIS_DO_AUDIO = 0.5
+/* a chave do trecho segue o conteúdo, não a posição: trocar os personagens marcados não troca os áudios */
+export const chaveDaCena = (tipo, id) => `${tipo}:${String(id).toLocaleLowerCase('pt-BR')}`
+// quanto do trecho toca (0 = cena sem áudio)
+export const duracaoDoTrecho = (trecho) => Math.min(MAX_TRECHO, Math.max(0, Number(trecho) || 0))
+const duracaoComTrecho = (base, trecho) => {
+  const d = duracaoDoTrecho(trecho)
+  return d ? Math.max(base, Math.round((ENTRADA_AUDIO + d + FOLGA_DEPOIS_DO_AUDIO) * 100) / 100) : base
+}
+
 /* ─── a animação (funções puras: o mesmo t dá sempre o mesmo quadro) ─── */
 export const limitar = (x) => Math.max(0, Math.min(1, x))
 // sai rápido e chega devagar (ease-out cúbico)
@@ -90,6 +107,23 @@ function emSequencia(partes) {
     t = fim
   }
   return cenas
+}
+
+/* onde cada trecho toca no vídeo: [{ chave, inicio, duracao }] (o que a prévia e a mixagem usam) */
+export function audiosDoVideo(video, trechos = {}) {
+  return (video?.cenas || [])
+    .filter((c) => c.chave && duracaoDoTrecho(trechos[c.chave]) > 0)
+    .map((c) => ({ chave: c.chave, inicio: Math.round((c.inicio + ENTRADA_AUDIO) * 100) / 100, duracao: duracaoDoTrecho(trechos[c.chave]) }))
+}
+
+/* as cenas que podem ganhar um trecho, com o nome que a tela mostra */
+export function cenasComTrecho(video) {
+  return (video?.cenas || []).filter((c) => c.chave).map((c) => ({
+    chave: c.chave,
+    rotulo: c.tipo === 'personagem'
+      ? `${c.personagem}${c.titulo ? ` · ${c.titulo}` : ''}`
+      : `${c.indice + 1}ª dublagem · ${c.estudio}${c.ano ? ` (${c.ano})` : ''}`,
+  }))
 }
 
 /* os personagens da voz que entram no vídeo (com pôster), sem repetir o mesmo papel */
@@ -130,10 +164,11 @@ export function marcarVozesNovas(versoes = []) {
 /*
  * Tudo o que o desenho precisa, ou null se faltar com o que montar:
  *   { roteiro, cor, duracao, cenas, textos, voz?, obra?, posteres, dominio }
+ * trechos: { [chave da cena]: segundos } — as cenas com áudio crescem para caber o trecho.
  * voz:  { nome, foto, obras: [{ personagem, titulo, poster }] }  (o que Escolher voz emite)
  * obra: { titulo, ano, poster, versoes: [{ estudio, ano, linhas: [{ personagem, dublador }] }] }
  */
-export function montarVideo({ roteiro = 'voz', cor = CORES[0].cor, textos = {}, voz = null, obra = null, posteres = [] } = {}) {
+export function montarVideo({ roteiro = 'voz', cor = CORES[0].cor, textos = {}, voz = null, obra = null, posteres = [], trechos = {} } = {}) {
   const base = roteiroPorId(roteiro)
   const t = (campo) => preencher(textos[campo] ?? base[campo], voz, null, obra)
   const comum = { roteiro: base.id, cor, dominio: DOMINIO, tamanho: TAMANHO_VIDEO }
@@ -144,7 +179,11 @@ export function montarVideo({ roteiro = 'voz', cor = CORES[0].cor, textos = {}, 
     const textosVoz = { gancho: t('gancho'), revelacao: t('revelacao'), chamada: t('chamada') }
     const cenas = emSequencia([
       { tipo: 'gancho', duracao: DURACAO.gancho },
-      ...personagens.map((p, i) => ({ tipo: 'personagem', indice: i, total: personagens.length, ...p, duracao: DURACAO.personagem })),
+      ...personagens.map((p, i) => ({
+        tipo: 'personagem', indice: i, total: personagens.length, chave: chaveDaCena('personagem', `${p.personagem}|${p.titulo}`), ...p,
+        audio: duracaoDoTrecho(trechos[chaveDaCena('personagem', `${p.personagem}|${p.titulo}`)]),
+        duracao: duracaoComTrecho(DURACAO.personagem, trechos[chaveDaCena('personagem', `${p.personagem}|${p.titulo}`)]),
+      })),
       { tipo: 'revelacao', duracao: DURACAO.revelacao },
       { tipo: 'final', duracao: DURACAO.final },
     ])
@@ -157,6 +196,7 @@ export function montarVideo({ roteiro = 'voz', cor = CORES[0].cor, textos = {}, 
       posteres: [...new Set([...personagens.map((p) => p.poster), ...posteres])].filter(Boolean).slice(0, 18),
       cenas,
       duracao: cenas.at(-1).fim,
+      comAudio: cenas.some((c) => c.audio > 0),
     }
   }
 
@@ -173,7 +213,11 @@ export function montarVideo({ roteiro = 'voz', cor = CORES[0].cor, textos = {}, 
   const textosVersoes = { gancho: t('gancho'), pergunta: t('pergunta'), chamada: t('chamada') }
   const cenas = emSequencia([
     { tipo: 'gancho', duracao: DURACAO.gancho },
-    ...versoes.map((v, i) => ({ tipo: 'versao', indice: i, total: versoes.length, ...v, duracao: DURACAO.versao })),
+    ...versoes.map((v, i) => ({
+      tipo: 'versao', indice: i, total: versoes.length, chave: chaveDaCena('versao', `${i}|${v.estudio}|${v.ano}`), ...v,
+      audio: duracaoDoTrecho(trechos[chaveDaCena('versao', `${i}|${v.estudio}|${v.ano}`)]),
+      duracao: duracaoComTrecho(DURACAO.versao, trechos[chaveDaCena('versao', `${i}|${v.estudio}|${v.ano}`)]),
+    })),
     { tipo: 'pergunta', duracao: DURACAO.pergunta },
     { tipo: 'final', duracao: DURACAO.final },
   ])
@@ -185,14 +229,20 @@ export function montarVideo({ roteiro = 'voz', cor = CORES[0].cor, textos = {}, 
     posteres: [...new Set([obra.poster, ...posteres])].filter(Boolean).slice(0, 18),
     cenas,
     duracao: cenas.at(-1).fim,
+    comAudio: cenas.some((c) => c.audio > 0),
   }
 }
 
-/* as fotos de dubladores e personagens que o vídeo usa, sem repetir (cada uma é baixada uma vez) */
+/*
+ * As fotos das dublagens, sem repetir (cada uma é baixada uma vez): as dos dubladores (grandes, no
+ * card) e as dos personagens (pequenas, em cima). → { dubladores: [], personagens: [] }
+ */
 export function fotosDoVideo(video) {
-  const linhas = (video?.obra?.versoes || []).flatMap((v) => v.linhas.slice(0, 4))
-  return [...new Set(linhas.flatMap((l) => [l.foto, l.fotoPersonagem]).filter(Boolean))]
+  const linhas = (video?.obra?.versoes || []).flatMap((v) => v.linhas.slice(0, MAX_VOZES_POR_DUBLAGEM))
+  const unicas = (lista) => [...new Set(lista.filter(Boolean))]
+  return { dubladores: unicas(linhas.map((l) => l.foto)), personagens: unicas(linhas.map((l) => l.fotoPersonagem)) }
 }
+export const MAX_VOZES_POR_DUBLAGEM = 4
 
 /* as cenas que aparecem no instante t (na troca, duas) */
 export const cenasNoInstante = (video, t) => (video?.cenas || []).filter((c) => t >= c.inicio && t <= c.fim)
@@ -208,7 +258,8 @@ export function hashtag(texto) {
 const juntar = (itens) => (itens.length <= 1 ? itens.join('') : `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`)
 
 /* legenda + até 6 hashtags (mais que isso parece spam e não ajuda o alcance) */
-export function legendaDoVideo(video) {
+/* comAudio: o vídeo leva trechos da dublagem, e a legenda dá o crédito */
+export function legendaDoVideo(video, { comAudio = false } = {}) {
   if (!video) return ''
   const fixas = ['#dublagem', '#dublagembrasileira']
   let texto = ''
@@ -220,7 +271,8 @@ export function legendaDoVideo(video) {
       `${juntar(exemplos)}${v.personagens.length > 3 ? ' e outros' : ''}: todos com a voz de ${v.nome} na dublagem brasileira 🎙️`,
       'Qual desses você reconhece? Conta aqui 👇',
       'Veja todos os personagens no Must Watch (link na bio).',
-    ].join('\n\n')
+      comAudio && `🎧 Áudio: trechos da dublagem brasileira, com a voz de ${v.nome}.`,
+    ].filter(Boolean).join('\n\n')
     proprias = ['#dubladores', hashtag(v.nome), hashtag(v.personagens[0]?.titulo)]
   } else {
     const o = video.obra
@@ -230,7 +282,8 @@ export function legendaDoVideo(video) {
       lista.join('\n'),
       `${video.textos.pergunta || 'Com qual você cresceu?'} Conta aqui 👇`,
       'Compare as vozes de cada versão no Must Watch (link na bio).',
-    ].join('\n\n')
+      comAudio && `🎧 Áudio: trechos das dublagens brasileiras (${o.versoes.map((v) => v.estudio).join(' e ')}).`,
+    ].filter(Boolean).join('\n\n')
     proprias = ['#redublagem', hashtag(o.titulo), '#nostalgia']
   }
   const tags = [...new Set([...fixas, ...proprias.filter(Boolean), '#mustwatch'])].slice(0, 6)

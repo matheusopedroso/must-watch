@@ -16,7 +16,7 @@ import {
 } from '@/services/cartaoImagem'
 import { quebrarEmLinhas } from '@/utils/cartaoCompartilhar'
 import {
-  CODECS_QUADRO_A_QUADRO, QUADROS_POR_SEGUNDO, fotosDoVideo, SEGURAR_NO_FIM, TRANSICAO, cenasNoInstante, duracaoGravada, faixa, formatoDeGravacao,
+  CODECS_QUADRO_A_QUADRO, ENTRADA_AUDIO, audiosDoVideo, MAX_VOZES_POR_DUBLAGEM, QUADROS_POR_SEGUNDO, fotosDoVideo, SEGURAR_NO_FIM, TRANSICAO, cenasNoInstante, duracaoGravada, faixa, formatoDeGravacao,
   letrasVisiveis, presenca, suave, totalDeQuadros,
 } from '@/utils/videoDivulgacao'
 
@@ -137,14 +137,93 @@ function fotoRedonda(ctx, img, cx, cy, r, { aro, largura = 6, inicial = '', cor 
 }
 
 /*
- * A voz e quem ela dubla: a foto do dublador grande e, em cima (canto de cima, à esquerda), a do
- * personagem pequena, com aro escuro para descolar uma da outra.
+ * O card do dublador (o destaque): a foto dele grande, o nome embaixo sobre um degradê e, se for o
+ * caso, uma linha menor em cima do nome (o personagem, "voz brasileira"). Sem foto, a inicial na cor.
  */
-function vozComPersonagem(ctx, imgVoz, imgPersonagem, cx, cy, r, { cor, nome }) {
-  fotoRedonda(ctx, imgVoz, cx, cy, r, { aro: cor, largura: Math.max(4, Math.round(r / 14)), inicial: nome.charAt(0).toLocaleUpperCase('pt-BR'), cor })
-  const rp = Math.round(r * 0.5)
-  const d = r * 0.74
-  fotoRedonda(ctx, imgPersonagem, cx - d, cy - d, rp, { aro: TINTA, largura: Math.max(4, Math.round(rp / 6)), cor })
+function cardDublador(ctx, img, x, y, l, a, { nome, sobreNome = '', cor, aro = null, zoom = 1, tamanhoNome = 56 }) {
+  ctx.save()
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'
+  ctx.shadowBlur = 48
+  ctx.shadowOffsetY = 18
+  retanguloArredondado(ctx, x, y, l, a, 32)
+  ctx.fillStyle = TINTA
+  ctx.fill()
+  ctx.restore()
+  ctx.save()
+  retanguloArredondado(ctx, x, y, l, a, 32)
+  ctx.clip()
+  if (img) {
+    const zl = l * zoom
+    const za = a * zoom
+    desenharCobrindo(ctx, img, x - (zl - l) / 2, y - (za - a) / 2, zl, za)
+  } else {
+    ctx.fillStyle = misturar(cor, TINTA, 0.72)
+    ctx.fillRect(x, y, l, a)
+    ctx.fillStyle = cor
+    ctx.font = `800 ${Math.round(l * 0.42)}px ${FONTE_TITULO}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(nome.charAt(0).toLocaleUpperCase('pt-BR'), x + l / 2, y + a * 0.42)
+    ctx.textBaseline = 'alphabetic'
+  }
+  // o degradê do pé, para o nome ler bem sobre qualquer foto
+  const g = ctx.createLinearGradient(0, y + a * 0.5, 0, y + a)
+  g.addColorStop(0, 'rgba(20, 16, 11, 0)')
+  g.addColorStop(1, 'rgba(20, 16, 11, 0.94)')
+  ctx.fillStyle = g
+  ctx.fillRect(x, y + a * 0.5, l, a * 0.5)
+  ctx.restore()
+  // o nome (até 2 linhas, diminui antes de cortar) e, em cima dele, a linha menor
+  const respiro = Math.round(l * 0.07)
+  const n = ajustar(ctx, nome, l - respiro * 2, tamanhoNome, 2)
+  const lh = Math.round(n.tamanho * 1.05)
+  ctx.textAlign = 'left'
+  ctx.font = n.fonte
+  ctx.fillStyle = CREME
+  const base = y + a - respiro - (n.linhas.length - 1) * lh
+  n.linhas.forEach((linha, i) => ctx.fillText(linha, x + respiro, base + i * lh))
+  if (sobreNome) {
+    const tamanho = Math.round(tamanhoNome * 0.5)
+    ctx.font = `700 ${tamanho}px ${FONTE_UI}`
+    ctx.fillStyle = 'rgba(244, 237, 224, 0.78)'
+    ctx.fillText(linhasDe(ctx, sobreNome, ctx.font, l - respiro * 2, 1)[0] || '', x + respiro, base - n.tamanho - 8)
+  }
+  if (aro) {
+    ctx.strokeStyle = aro
+    ctx.lineWidth = 6
+    retanguloArredondado(ctx, x + 3, y + 3, l - 6, a - 6, 30)
+    ctx.stroke()
+  }
+}
+
+/* o personagem pequeno, em cima do card: pôster (retângulo inclinado) ou foto do ator (redonda) */
+function personagemEmCima(ctx, img, cx, cy, tamanho, { forma = 'poster', p = 1, cor }) {
+  if (p <= 0) return
+  ctx.save()
+  ctx.translate(cx, cy)
+  ctx.scale(0.7 + 0.3 * p, 0.7 + 0.3 * p)
+  if (forma === 'redondo') {
+    fotoRedonda(ctx, img, 0, 0, tamanho / 2, { aro: TINTA, largura: Math.max(6, Math.round(tamanho / 18)), cor })
+  } else {
+    ctx.rotate((-7 * Math.PI) / 180)
+    const l = tamanho
+    const a = Math.round(tamanho * 1.5)
+    ctx.fillStyle = TINTA
+    retanguloArredondado(ctx, -l / 2 - 8, -a / 2 - 8, l + 16, a + 16, 22)
+    ctx.fill()
+    capa(ctx, img, -l / 2, -a / 2, l, a, { raio: 16 })
+  }
+  ctx.restore()
+}
+
+/* "ouça": barrinhas que dançam enquanto o trecho de áudio da cena toca */
+function ondas(ctx, x, y, cor, lt, tocando) {
+  ctx.fillStyle = cor
+  for (let i = 0; i < 5; i++) {
+    const h = tocando ? 14 + 26 * Math.abs(Math.sin(lt * 9 + i * 1.3)) : 12
+    retanguloArredondado(ctx, x + i * 14, y - h / 2, 8, h, 4)
+    ctx.fill()
+  }
 }
 
 /* ─── o fundo: mosaico (uma vez) + véu (uma vez) ─── */
@@ -234,27 +313,49 @@ function cenaGancho(ctx, cena, lt, alfa, v, im) {
   })
 }
 
+/*
+ * Um personagem da voz: o card grande do dublador (o destaque) e, em cima, o pôster pequeno do
+ * personagem; embaixo, o nome do personagem e a obra. Com trecho de áudio, o "ouça" dança.
+ */
 function cenaPersonagem(ctx, cena, lt, alfa, v, im) {
   const dur = cena.fim - cena.inicio
   // entra da direita, sai pela esquerda
   const dx = (1 - suave(faixa(lt, 0, 0.45))) * 260 - suave(faixa(lt, dur - 0.4, dur)) * 260
   ctx.save()
   ctx.translate(dx, 0)
-  kicker(ctx, `${cena.indice + 1} de ${cena.total}`, CX, 330, v.cor, 'center')
-  const l = 560
-  const a = 840
-  capa(ctx, im.personagens[cena.indice], CX - l / 2, 380, l, a, { zoom: 1 + 0.05 * (lt / dur) })
-  const nome = ajustar(ctx, cena.personagem, UTIL, 80, 2)
+  kicker(ctx, `${cena.indice + 1} de ${cena.total}`, CX, 300, v.cor, 'center')
+  const l = 600
+  const a = 800
+  const x = CX - l / 2 + 40
+  const y = 360
+  cardDublador(ctx, im.foto, x, y, l, a, { nome: v.voz.nome, sobreNome: 'Voz brasileira', cor: v.cor, aro: v.cor, zoom: 1 + 0.04 * (lt / dur), tamanhoNome: 68 })
+  // o personagem pequeno, por cima do canto do card
+  personagemEmCima(ctx, im.personagens[cena.indice], x - 6, y + 96, 190, { p: suave(faixa(lt, 0.25, 0.7)), cor: v.cor })
+  if (cena.audio) {
+    const tocando = lt >= ENTRADA_AUDIO && lt <= ENTRADA_AUDIO + cena.audio
+    ctx.save()
+    ctx.fillStyle = 'rgba(20, 16, 11, 0.78)'
+    retanguloArredondado(ctx, x + l - 196, y + 28, 168, 64, 32)
+    ctx.fill()
+    ondas(ctx, x + l - 172, y + 60, v.cor, lt, tocando)
+    ctx.font = `800 26px ${FONTE_UI}`
+    ctx.fillStyle = CREME
+    ctx.textAlign = 'left'
+    ctx.fillText('ouça', x + l - 92, y + 69)
+    ctx.restore()
+  }
+  const nome = ajustar(ctx, cena.personagem, UTIL, 76, 2)
   const lh = Math.round(nome.tamanho * 1.08)
   ctx.font = nome.fonte
   ctx.fillStyle = CREME
   ctx.textAlign = 'center'
-  nome.linhas.forEach((linha, i) => ctx.fillText(linha, CX, 380 + a + 96 + i * lh))
+  const yNome = y + a + 92
+  nome.linhas.forEach((linha, i) => ctx.fillText(linha, CX, yNome + i * lh))
   if (cena.titulo) {
     // título comprido ("Harry Potter e as Relíquias da Morte - Parte 2") vai em até 2 linhas antes de cortar
-    const obra = linhasDe(ctx, `em ${cena.titulo}`, `600 40px ${FONTE_UI}`, UTIL, 2)
+    const obra = linhasDe(ctx, `em ${cena.titulo}`, `600 38px ${FONTE_UI}`, UTIL, 2)
     ctx.fillStyle = APAGADO
-    obra.forEach((linha, i) => ctx.fillText(linha, CX, 380 + a + 96 + (nome.linhas.length - 1) * lh + 64 + i * 52))
+    obra.forEach((linha, i) => ctx.fillText(linha, CX, yNome + (nome.linhas.length - 1) * lh + 60 + i * 50))
   }
   ctx.restore()
 }
@@ -313,71 +414,71 @@ function cenaRevelacao(ctx, cena, lt, alfa, v, im) {
   linhaQueEntra(ctx, quantos, CX, yNome + (nome.linhas.length - 1) * lh + 76, suave(faixa(lt, 1.6, 2)), alfa)
 }
 
-// a linha de cada voz: maior com até 3 (a foto do dublador é o destaque), um pouco menor com 4
-const alturaDaLinhaVoz = (n) => (n >= 4 ? 196 : 228)
+/* a grade de cards de cada dublagem: 1 grande; 2 lado a lado; 3 ou 4 em duas linhas */
+function gradeDeVozes(n) {
+  if (n <= 1) return { colunas: 1, l: 520, a: 700 }
+  const l = Math.floor((UTIL - 32) / 2)
+  return n === 2 ? { colunas: 2, l, a: 580 } : { colunas: 2, l, a: 440 }
+}
+
+/*
+ * Uma dublagem: o estúdio e o ano em cima e um card por dublador (a foto dele é o destaque), com o
+ * personagem pequeno em cima (foto do ator ou, em animação, o pôster). Quem trocou de voz em relação
+ * à dublagem anterior ganha o aro e a etiqueta "nova voz" na cor.
+ */
 function cenaVersao(ctx, cena, lt, alfa, v, im) {
   const dur = cena.fim - cena.inicio
   const dx = (1 - suave(faixa(lt, 0, 0.45))) * 260 - suave(faixa(lt, dur - 0.4, dur)) * 260
-  // o bloco todo fica centrado na área segura (alturas medidas antes de desenhar)
-  const estudioMedido = ajustar(ctx, cena.estudio, UTIL, 96, 2)
-  const fundo = 470 + 24 + estudioMedido.linhas.length * Math.round(estudioMedido.tamanho * 1.05) + 64 + Math.min(cena.linhas.length, 4) * alturaDaLinhaVoz(cena.linhas.length) + 48
+  const linhas = cena.linhas.slice(0, MAX_VOZES_POR_DUBLAGEM)
+  const grade = gradeDeVozes(linhas.length)
+  const fileiras = Math.ceil(linhas.length / grade.colunas)
+  const estudio = ajustar(ctx, cena.estudio, UTIL, 88, 1)
+  const topoGrade = 470 + 24 + estudio.tamanho + 56
+  const fundo = topoGrade + fileiras * grade.a + (fileiras - 1) * 32
   ctx.save()
   ctx.translate(dx, centrar(360, fundo))
   ctx.textAlign = 'left'
   ctx.font = `600 38px ${FONTE_UI}`
   ctx.fillStyle = APAGADO
-  ctx.fillText(linhasDe(ctx, v.obra.titulo, `600 38px ${FONTE_UI}`, UTIL, 1)[0] || '', ESQ, 400)
+  ctx.fillText(linhasDe(ctx, v.obra.titulo, `600 38px ${FONTE_UI}`, UTIL - 200, 1)[0] || '', ESQ, 400)
   kicker(ctx, `${cena.indice + 1}ª dublagem${cena.ano ? ` · ${cena.ano}` : ''}`, ESQ, 470, v.cor)
-  const estudio = estudioMedido
-  const lhE = Math.round(estudio.tamanho * 1.05)
   ctx.font = estudio.fonte
   ctx.fillStyle = CREME
   ctx.textAlign = 'left'
-  estudio.linhas.forEach((linha, i) => ctx.fillText(linha, ESQ, 470 + 24 + estudio.tamanho + i * lhE))
-  // o cartão com personagem → voz
-  const linhas = cena.linhas.slice(0, 4)
-  const topo = 470 + 24 + estudio.linhas.length * lhE + 64
-  const alturaLinha = alturaDaLinhaVoz(linhas.length)
-  const alturaCartao = linhas.length * alturaLinha + 48
-  ctx.fillStyle = 'rgba(31, 24, 16, 0.92)'
-  retanguloArredondado(ctx, ESQ, topo, UTIL, alturaCartao, 40)
-  ctx.fill()
-  ctx.strokeStyle = 'rgba(244, 237, 224, 0.1)'
-  ctx.lineWidth = 2
-  ctx.stroke()
-  const raio = linhas.length >= 4 ? 72 : 86
-  const xTexto = ESQ + 48 + raio * 2 + 40
-  const larguraTexto = ESQ + UTIL - 40 - xTexto
+  ctx.fillText(estudio.linhas[0] || '', ESQ, 470 + 24 + estudio.tamanho)
+  if (cena.audio) {
+    const tocando = lt >= ENTRADA_AUDIO && lt <= ENTRADA_AUDIO + cena.audio
+    ondas(ctx, ESQ + UTIL - 150, 380, v.cor, lt, tocando)
+    ctx.font = `800 28px ${FONTE_UI}`
+    ctx.fillStyle = CREME
+    ctx.fillText('ouça', ESQ + UTIL - 72, 390)
+  }
+  const forma = v.obra.animacao ? 'poster' : 'redondo'
   linhas.forEach((li, i) => {
-    const q = suave(faixa(lt, 0.45 + i * 0.3, 0.9 + i * 0.3))
+    const q = suave(faixa(lt, 0.35 + i * 0.22, 0.8 + i * 0.22))
     if (q <= 0) return
+    const fileira = Math.floor(i / grade.colunas)
+    const naFileira = Math.min(grade.colunas, linhas.length - fileira * grade.colunas)
+    const larguraFileira = naFileira * grade.l + (naFileira - 1) * 32
+    const x = ESQ + (UTIL - larguraFileira) / 2 + (i % grade.colunas) * (grade.l + 32)
+    const y = topoGrade + fileira * (grade.a + 32) + (1 - q) * 40
     ctx.globalAlpha = alfa * q
-    const y = topo + 24 + i * alturaLinha
-    const cy = y + alturaLinha / 2
-    // a foto do dublador e, em cima, a do personagem (em animação, o pôster do título)
-    vozComPersonagem(ctx, im.fotos.get(li.foto), im.fotos.get(li.fotoPersonagem) || im.capa, ESQ + 48 + raio + 8, cy + 6, raio, { cor: li.mudou ? v.cor : 'rgba(244, 237, 224, 0.5)', nome: li.dublador })
-    ctx.textAlign = 'left'
-    ctx.font = `600 34px ${FONTE_UI}`
-    ctx.fillStyle = APAGADO
-    // o "nova voz" fica à direita, na altura do personagem: o nome dele encurta para caber
-    ctx.fillText(linhasDe(ctx, li.personagem, `600 34px ${FONTE_UI}`, larguraTexto - (li.mudou ? 190 : 0), 1)[0] || '', xTexto, cy - 16)
-    const voz = ajustar(ctx, li.dublador, larguraTexto, 60, 1, 800, FONTE_TITULO)
-    ctx.font = voz.fonte
-    ctx.fillStyle = li.mudou ? v.cor : CREME
-    ctx.fillText(voz.linhas[0] || '', xTexto, cy + 54)
+    cardDublador(ctx, im.fotos.get(li.foto), x, y, grade.l, grade.a, {
+      nome: li.dublador, sobreNome: li.personagem, cor: v.cor, aro: li.mudou ? v.cor : null, tamanhoNome: linhas.length > 2 ? 44 : 52,
+    })
+    // o personagem pequeno, por cima do canto de cima
+    const tamanho = linhas.length > 2 ? 112 : 136
+    const img = (forma === 'redondo' && im.fotos.get(li.fotoPersonagem)) || im.capa
+    personagemEmCima(ctx, img, x + tamanho / 2 + 20, y + (forma === 'poster' ? tamanho * 0.75 + 20 : tamanho / 2 + 20), forma === 'poster' ? tamanho * 0.7 : tamanho, {
+      forma: forma === 'redondo' && !im.fotos.get(li.fotoPersonagem) ? 'poster' : forma, p: suave(faixa(lt, 0.6 + i * 0.22, 1 + i * 0.22)), cor: v.cor,
+    })
     if (li.mudou) {
-      // "nova voz" em cima do nome do personagem, à direita, pulsando de leve
       const pulso = 1 + 0.06 * Math.sin(lt * 8) * Number(lt > 1 && lt < dur - 0.6)
       ctx.save()
-      ctx.translate(ESQ + UTIL - 40 - 84, cy - 26)
+      ctx.translate(x + grade.l - 100, y + 52)
       ctx.scale(pulso, pulso)
       pilula(ctx, 'nova voz', 0, -24, { fundo: v.cor, cor: TINTA, fonte: `800 26px ${FONTE_UI}`, altura: 48, respiro: 20 })
       ctx.restore()
-      ctx.textAlign = 'left'
-    }
-    if (i < linhas.length - 1) {
-      ctx.fillStyle = 'rgba(244, 237, 224, 0.07)'
-      ctx.fillRect(xTexto, y + alturaLinha, ESQ + UTIL - 40 - xTexto, 2)
     }
   })
   ctx.globalAlpha = alfa
@@ -445,7 +546,8 @@ function cenaFinal(ctx, cena, lt, alfa, v, im) {
   linhaQueEntra(ctx, 'Beta fechado · peça seu convite no link da bio', CX, yPilula + 112 + 80, p(4), alfa)
   ctx.font = `500 24px ${FONTE_UI}`
   ctx.fillStyle = 'rgba(244, 237, 224, 0.4)'
-  linhaQueEntra(ctx, 'Imagens: TMDB · dublagem: créditos públicos', CX, 1560, p(5), alfa)
+  const credito = v.comAudio ? 'Imagens: TMDB · áudio: trechos da dublagem brasileira' : 'Imagens: TMDB · dublagem: créditos públicos'
+  linhaQueEntra(ctx, credito, CX, 1560, p(5), alfa)
 }
 
 const CENAS = {
@@ -471,9 +573,13 @@ export async function prepararVideo(video) {
     ...(video.voz?.personagens || []).map((p) => imagem(p.poster, 'c')),
     ...video.posteres.map((p) => imagem(p, 'c')),
   ]
-  // dubladores e personagens das dublagens (cada foto uma vez): caminho → imagem
-  const caminhos = fotosDoVideo(video)
-  const [logo, foto, capaImg, ...resto] = await Promise.all([...[...urls, ...caminhos.map((c) => imagem(c, 'm'))].map(carregarImagem), esperarFontes()])
+  // as fotos das dublagens, cada uma uma vez: dubladores no card (maiores), personagens pequenos
+  const { dubladores, personagens } = fotosDoVideo(video)
+  const caminhos = [...dubladores, ...personagens]
+  const tamanhos = [...dubladores.map(() => 'c'), ...personagens.map(() => 'm')]
+  const [logo, foto, capaImg, ...resto] = await Promise.all([
+    ...[...urls, ...caminhos.map((c, i) => imagem(c, tamanhos[i]))].map(carregarImagem), esperarFontes(),
+  ])
   const n = video.voz?.personagens.length || 0
   const im = {
     logo, foto, capa: capaImg,
@@ -525,22 +631,84 @@ export async function comoGravar() {
   try {
     const { canEncodeVideo } = await import('mediabunny')
     for (const c of CODECS_QUADRO_A_QUADRO) {
-      if (await canEncodeVideo(c.codec, { width: L, height: A })) return { via: 'quadros', ...c }
+      if (await canEncodeVideo(c.codec, { width: L, height: A })) return { via: 'quadros', comAudio: true, ...c }
     }
   } catch { /* sem WebCodecs: tenta o MediaRecorder */ }
   const f = typeof MediaRecorder !== 'undefined' ? formatoDeGravacao((m) => MediaRecorder.isTypeSupported(m)) : null
-  return f ? { via: 'tempo-real', ...f } : null
+  return f ? { via: 'tempo-real', comAudio: false, ...f } : null
+}
+
+/* ─── o áudio da dublagem ─── */
+
+const TAXA_AUDIO = 48_000
+export const MAX_ARQUIVO_AUDIO = 80 * 1024 * 1024
+
+/*
+ * Lê o áudio de um arquivo do aparelho (mp3, m4a, wav, ou o som de um vídeo mp4/webm/mov) → AudioBuffer
+ * em 48 kHz. Tudo no navegador: o arquivo não vai para lugar nenhum.
+ */
+export async function lerTrecho(arquivo) {
+  if (!arquivo) throw new Error('nenhum arquivo')
+  if (arquivo.size > MAX_ARQUIVO_AUDIO) throw new Error('arquivo grande demais (até 80 MB): corte antes o trecho')
+  const Contexto = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext
+  if (!Contexto) throw new Error('este navegador não lê áudio')
+  const ctx = new Contexto(2, 1, TAXA_AUDIO)
+  try {
+    return await ctx.decodeAudioData(await arquivo.arrayBuffer())
+  } catch {
+    throw new Error('não deu para ler o som desse arquivo (tente mp3, m4a ou mp4)')
+  }
+}
+
+/*
+ * A trilha do vídeo inteiro: cada trecho no instante da cena dele (utils → audiosDoVideo), com uma
+ * entrada e uma saída suaves (sem estalo). trechos: { [chave]: { buffer, inicio, duracao } }
+ * → AudioBuffer ou null (sem trecho).
+ */
+export async function mixarAudio(video, trechos = {}) {
+  const duracoes = Object.fromEntries(Object.entries(trechos).map(([k, t]) => [k, t?.buffer ? t.duracao : 0]))
+  const audios = audiosDoVideo(video, duracoes)
+  if (!audios.length) return null
+  const ctx = new OfflineAudioContext(2, Math.ceil(duracaoGravada(video.duracao) * TAXA_AUDIO), TAXA_AUDIO)
+  const rampa = 0.06 // s de entrada e de saída do volume
+  for (const a of audios) {
+    const t = trechos[a.chave]
+    const fonte = ctx.createBufferSource()
+    fonte.buffer = t.buffer
+    const volume = ctx.createGain()
+    volume.gain.setValueAtTime(0, a.inicio)
+    volume.gain.linearRampToValueAtTime(1, a.inicio + rampa)
+    volume.gain.setValueAtTime(1, a.inicio + a.duracao - rampa)
+    volume.gain.linearRampToValueAtTime(0, a.inicio + a.duracao)
+    fonte.connect(volume).connect(ctx.destination)
+    fonte.start(a.inicio, Math.max(0, t.inicio || 0), a.duracao)
+  }
+  return ctx.startRendering()
 }
 
 /*
  * Grava o vídeo inteiro → Blob (ou null se cancelado pelo `sinal`).
- *   forma: o que comoGravar() devolveu; aoAndar(p): de 0 a 1
+ *   forma: o que comoGravar() devolveu; aoAndar(p): de 0 a 1; audio: a trilha (mixarAudio) ou null.
+ * O áudio só entra quadro a quadro (o MediaRecorder grava só a imagem do canvas).
  */
-export function gravarVideo(canvas, desenhar, duracao, { forma, aoAndar = null, sinal = null } = {}) {
+export function gravarVideo(canvas, desenhar, duracao, { forma, aoAndar = null, sinal = null, audio = null } = {}) {
   if (!forma) throw new Error('este navegador não grava vídeo')
   return forma.via === 'quadros'
-    ? gravarQuadroAQuadro(canvas, desenhar, duracao, { forma, aoAndar, sinal })
+    ? gravarQuadroAQuadro(canvas, desenhar, duracao, { forma, aoAndar, sinal, audio })
     : gravarEmTempoReal(canvas, desenhar, duracao, { forma, aoAndar, sinal })
+}
+
+/*
+ * O codec do áudio: AAC no MP4 (o que o TikTok espera; sem AAC nativo no navegador, entra o
+ * codificador em WebAssembly @mediabunny/aac-encoder, baixado só nessa hora) e Opus no WebM.
+ */
+async function codecDeAudio(extensao, canEncodeAudio) {
+  if (extensao !== 'mp4') return 'opus'
+  if (!(await canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: TAXA_AUDIO }))) {
+    const { registerAacEncoder } = await import('@mediabunny/aac-encoder')
+    registerAacEncoder()
+  }
+  return 'aac'
 }
 
 /*
@@ -548,15 +716,22 @@ export function gravarVideo(canvas, desenhar, duracao, { forma, aoAndar = null, 
  * e entrega ao codificador. 30 quadros por segundo sempre, mesmo em computador lento (só demora
  * mais) e com a aba em segundo plano. MP4 com o índice no começo (o TikTok processa mais rápido).
  */
-async function gravarQuadroAQuadro(canvas, desenhar, duracao, { forma, aoAndar, sinal }) {
-  const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH, WebMOutputFormat } = await import('mediabunny')
+async function gravarQuadroAQuadro(canvas, desenhar, duracao, { forma, aoAndar, sinal, audio }) {
+  // só as peças usadas (o resto da biblioteca fica fora do pedaço baixado)
+  const {
+    AudioBufferSource, BufferTarget, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH, WebMOutputFormat, canEncodeAudio,
+  } = await import('mediabunny')
   const saida = new Output({
     format: forma.extensao === 'mp4' ? new Mp4OutputFormat({ fastStart: 'in-memory' }) : new WebMOutputFormat(),
     target: new BufferTarget(),
   })
   const fonte = new CanvasSource(canvas, { codec: forma.codec, bitrate: QUALITY_HIGH, keyFrameInterval: 2 })
   saida.addVideoTrack(fonte, { frameRate: QUADROS_POR_SEGUNDO })
+  const fonteAudio = audio ? new AudioBufferSource({ codec: await codecDeAudio(forma.extensao, canEncodeAudio), bitrate: QUALITY_HIGH }) : null
+  if (fonteAudio) saida.addAudioTrack(fonteAudio)
   await saida.start()
+  // a trilha inteira de uma vez (já vem mixada e do tamanho do vídeo)
+  if (fonteAudio) await fonteAudio.add(audio)
   const ctx = canvas.getContext('2d')
   const total = totalDeQuadros(duracao)
   const passo = 1 / QUADROS_POR_SEGUNDO

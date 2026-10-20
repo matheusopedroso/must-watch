@@ -202,11 +202,20 @@ export default defineConfig(async ({ command }) => {
               },
               /*
                * Bibliotecas só da Divulgação, cada uma no seu pedaço: o codificador dos vídeos
-               * (mediabunny) e o gerador de QR dos convites (uqr). Soltas no 'vendor', iam parar no
-               * pedaço que a abertura do app baixa.
+               * (mediabunny), o de áudio AAC em WebAssembly (só baixado onde o navegador não tem AAC)
+               * e o gerador de QR dos convites (uqr). Soltas no 'vendor', iam parar no pedaço que a
+               * abertura do app baixa.
                */
-              ...['mediabunny', 'uqr'].map((pacote) => ({
-                name: pacote,
+              {
+                // o ajudante de import() do Vite num pedaço próprio: sem isto ele caía dentro do pedaço de
+                // uma biblioteca carregada sob demanda (o aac-encoder) e a abertura baixava o pedaço inteiro
+                name: 'preload-helper',
+                test: /preload-helper/,
+                minSize: 0,
+                priority: 40,
+              },
+              ...[['mediabunny', 'mediabunny'], ['aac-encoder', '@mediabunny[\\\\/]aac-encoder'], ['uqr', 'uqr']].map(([nome, pacote]) => ({
+                name: nome,
                 test: new RegExp(`node_modules[\\\\/]${pacote}[\\\\/]`),
                 minSize: 0,
                 priority: 25,

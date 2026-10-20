@@ -6,18 +6,23 @@
  * onde dá, senão WebM), sem servidor e sem custo. Sai para baixar ou compartilhar (no celular, direto
  * para o TikTok), com a legenda e as hashtags prontas para copiar.
  * Regras: utils/videoDivulgacao.js; desenho e gravação: services/videoDivulgacao.js (baixado só aqui).
+ * Áudio da dublagem (opcional): um trecho por cena, do aparelho de quem monta (TrechosAudio.vue); toca
+ * na prévia (composables/useAudioDaPrevia.js) e entra mixado no arquivo gravado. Não sai do navegador.
  * Leituras: as mesmas dos Cartões (a voz ou o título escolhido; os pôsteres em alta, em cache).
  * ?roteiro=versoes abre no roteiro do título; ?voz={id} já abre com essa voz (Divulgação → Contatos).
  */
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useArquivoImagem } from '@/composables/useArquivoImagem'
+import { useAudioDaPrevia } from '@/composables/useAudioDaPrevia'
+import TrechosAudio from '@/components/admin/divulgacao/TrechosAudio.vue'
 import { useMaterialDivulgacao } from '@/composables/useMaterialDivulgacao'
 import EscolhaTitulo from '@/components/admin/divulgacao/EscolhaTitulo.vue'
 import EscolhaVoz from '@/components/admin/divulgacao/EscolhaVoz.vue'
 import { CORES } from '@/utils/cartaoDivulgacao'
 import {
-  CAMPOS_DO_ROTEIRO, ROTEIROS, TAMANHO_VIDEO, duracaoGravada, legendaDoVideo, montarVideo, nomeDoVideo, roteiroPorId, tempoDoVideo,
+  CAMPOS_DO_ROTEIRO, ROTEIROS, TAMANHO_VIDEO, audiosDoVideo, cenasComTrecho, duracaoGravada, legendaDoVideo, montarVideo, nomeDoVideo,
+  roteiroPorId, tempoDoVideo,
 } from '@/utils/videoDivulgacao'
 import { useUiStore } from '@/stores/ui'
 
@@ -36,11 +41,23 @@ const valorDe = (campo) => editados[roteiro.value][campo] ?? roteiroPorId(roteir
 const editar = (campo, valor) => { editados[roteiro.value][campo] = valor }
 const mexido = computed(() => Object.keys(editados[roteiro.value]).length > 0)
 
+/* os trechos de áudio, por roteiro (cada um tem as suas cenas); a chave segue o conteúdo da cena */
+const trechosPorRoteiro = reactive(Object.fromEntries(ROTEIROS.map((r) => [r.id, {}])))
+const trechos = computed({
+  get: () => trechosPorRoteiro[roteiro.value],
+  set: (v) => { trechosPorRoteiro[roteiro.value] = v },
+})
+const duracoesDosTrechos = computed(() => Object.fromEntries(Object.entries(trechos.value).map(([k, t]) => [k, t.duracao])))
+
 /* pôsteres em alta: completam o fundo quando a voz tem poucos títulos */
 const { posteres } = useMaterialDivulgacao()
 const video = computed(() => montarVideo({
   roteiro: roteiro.value, cor: cor.value, textos: editados[roteiro.value], voz: voz.value, obra: obra.value, posteres: posteres.value,
+  trechos: duracoesDosTrechos.value,
 }))
+const cenasDeAudio = computed(() => cenasComTrecho(video.value))
+const audios = computed(() => audiosDoVideo(video.value, duracoesDosTrechos.value))
+const som = useAudioDaPrevia()
 const faltando = computed(() => (video.value ? '' : seletor.value?.faltando || 'Escolha o conteúdo do vídeo.'))
 
 /* o vídeo gravado ({ blob, url }); some quando o conteúdo muda (ficaria desatualizado) */
@@ -95,7 +112,10 @@ function desenharAgora() {
 }
 function laco(agora) {
   quadro = requestAnimationFrame(laco)
-  if (!tocando.value || gravando.value || !desenhista.value) return
+  const ativo = tocando.value && !gravando.value && Boolean(desenhista.value)
+  // o som acompanha a prévia (e para quando ela para)
+  som.sincronizar(tempo.value, audios.value, trechos.value, ativo)
+  if (!ativo) return
   // 1 s de pausa na tela final antes de recomeçar
   const volta = desenhista.value.duracao + 1
   tempo.value = ((agora - marco) / 1000) % volta
@@ -103,6 +123,7 @@ function laco(agora) {
 }
 onMounted(() => { quadro = requestAnimationFrame(laco) })
 function alternar() {
+  som.liberar() // o clique em "Tocar" libera o som da prévia
   tocando.value = !tocando.value
   if (tocando.value) marco = performance.now() - tempo.value * 1000
 }
@@ -132,9 +153,11 @@ async function gravar() {
   progresso.value = 0
   cancelar = new AbortController()
   try {
-    const { gravarVideo } = await import('@/services/videoDivulgacao')
+    const { gravarVideo, mixarAudio } = await import('@/services/videoDivulgacao')
+    // os trechos de áudio viram uma trilha só, do tamanho do vídeo
+    const audio = forma.value.comAudio && video.value.comAudio ? await mixarAudio(video.value, trechos.value) : null
     const blob = await gravarVideo(canvas.value, desenhista.value.desenhar, desenhista.value.duracao, {
-      forma: forma.value, sinal: cancelar.signal, aoAndar: (p) => { progresso.value = p },
+      forma: forma.value, sinal: cancelar.signal, audio, aoAndar: (p) => { progresso.value = p },
     })
     if (!blob) {
       ui.avisar('A gravação parou porque a aba saiu da tela. Grave de novo com ela aberta.')
@@ -160,7 +183,7 @@ const tamanhoDoArquivo = computed(() => {
 const extensao = computed(() => (forma.value?.extensao || '').toUpperCase())
 
 /* ─── a legenda: segue o vídeo até ser editada ─── */
-const gerada = computed(() => legendaDoVideo(video.value))
+const gerada = computed(() => legendaDoVideo(video.value, { comAudio: Boolean(video.value?.comAudio && forma.value?.comAudio) }))
 const legenda = ref('')
 const legendaEditada = ref(false)
 watch(gerada, (t) => { if (!legendaEditada.value) legenda.value = t }, { immediate: true })
@@ -189,7 +212,8 @@ onBeforeUnmount(() => {
       <h2>Vídeos</h2>
       <p class="texto">
         Vídeos verticais para TikTok, Reels e Shorts com o conteúdo do app. Escolha o roteiro e o conteúdo, veja a prévia e
-        grave: o vídeo é feito aqui no navegador, sem custo. Sai sem som de propósito: escolha uma música em alta no próprio TikTok.
+        grave: o vídeo é feito aqui no navegador, sem custo. Dá para pôr trechos do áudio da dublagem em cada cena; sem eles,
+        escolha uma música em alta no próprio TikTok.
       </p>
 
       <div class="d-grid gap-default">
@@ -224,8 +248,12 @@ onBeforeUnmount(() => {
         </label>
         <p class="dica">
           {{ roteiro === 'voz' ? '{nome} vira o nome da voz.' : '{titulo} vira o nome do título e {n}, quantas dublagens ele tem.' }}
-          Até 6 personagens: cada um fica 2 s na tela.
+          Até 6 personagens: cada um fica 2 s na tela (mais, se tiver áudio).
         </p>
+        <TrechosAudio
+          v-if="cenasDeAudio.length" v-model="trechos" :cenas="cenasDeAudio" :desativado="gravando"
+          :sem-audio-na-gravacao="formaVerificada && forma?.via === 'tempo-real'" @ouvir="som.ouvir($event)" @liberar="som.liberar()"
+        />
         <div class="d-flex flex-wrap align-center gap-sx">
           <button v-if="mexido" class="btn-secundario" type="button" :disabled="gravando" @click="editados[roteiro] = {}">Restaurar textos</button>
           <button class="btn-principal" type="button" :disabled="!desenhista || gravando || preparando || !forma" @click="gravar">
