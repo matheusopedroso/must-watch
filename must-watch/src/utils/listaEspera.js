@@ -102,6 +102,18 @@ export function marcarRepetidos(pedidos = []) {
   return pedidos.map((p) => ({ ...p, repetido: primeiro.get(normalizarEmail(p.email)) !== p.id }))
 }
 
+/*
+ * O endereço curto da bio e dos posts: /convite/tiktok → lista de espera, com o canal guardado
+ * como origem (o mesmo que ?ref=tiktok); /convite/MW-ABCD-EFGH → o código já preenchido.
+ * /convite sozinho (ou ?ref=) também vale. Usado pela rota /convite do router.
+ */
+export function destinoDoConvite(trecho = '') {
+  const texto = String(trecho || '').trim()
+  const letras = texto.toUpperCase().replace(/[^A-Z0-9]/g, '')
+  if (/^MW[A-Z0-9]{8}$/.test(letras)) return { convite: `MW-${letras.slice(2, 6)}-${letras.slice(6)}`, ref: null }
+  return { convite: null, ref: slugCanal(texto) || null }
+}
+
 /* o link do convite (no endereço oficial), com a página para onde ir depois de entrar */
 export const linkDoConvite = (codigo, { volta = '', origem = origemPublica() } = {}) =>
   `${origem}/entrar?convite=${encodeURIComponent(codigo)}${volta && volta !== '/' ? `&volta=${encodeURIComponent(volta)}` : ''}`

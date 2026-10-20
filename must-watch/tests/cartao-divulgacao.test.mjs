@@ -115,13 +115,13 @@ test('dublagens de um título: estúdio, ano e as primeiras vozes de cada versã
   assert.equal(dadosDaDivulgacao({ modelo: 'versoes', obra: null }), null)
 })
 
-test('lista de espera: QR com o canal (?ref=) e sem código', async () => {
+test('lista de espera: QR curto com o canal (/convite/tiktok) e sem código', async () => {
   const { linkDaLista } = await import('@/utils/cartaoDivulgacao')
-  assert.equal(linkDaLista('Instagram'), 'https://mustwatch.com.br/entrar?lista=1&ref=instagram')
-  assert.equal(linkDaLista('Grupo de Dublagem!'), 'https://mustwatch.com.br/entrar?lista=1&ref=grupo-de-dublagem')
-  assert.equal(linkDaLista(''), 'https://mustwatch.com.br/entrar?lista=1')
+  assert.equal(linkDaLista('Instagram'), 'https://mustwatch.com.br/convite/instagram')
+  assert.equal(linkDaLista('Grupo de Dublagem!'), 'https://mustwatch.com.br/convite/grupo-de-dublagem')
+  assert.equal(linkDaLista(''), 'https://mustwatch.com.br/convite')
   const l = dadosDaDivulgacao({ modelo: 'lista', canal: 'tiktok' })
-  assert.deepEqual(l.lista, { link: 'https://mustwatch.com.br/entrar?lista=1&ref=tiktok', endereco: 'mustwatch.com.br' })
+  assert.deepEqual(l.lista, { link: 'https://mustwatch.com.br/convite/tiktok', endereco: 'mustwatch.com.br' })
   assert.equal(l.convite, null)
   assert.equal(dadosDaDivulgacao({ modelo: 'app' }).lista, null)
 })

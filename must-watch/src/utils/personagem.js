@@ -68,3 +68,68 @@ export function personagemPtBr(texto) {
     .map((parte) => parte.split(/\s+[-–—]\s+/).map(traduzirTrecho).join(' - '))
     .join(' / ')
 }
+
+/*
+ * O personagem para DESTACAR (cartões, mensagens, prévia do link): o TMDB e a Wiki trazem o papel
+ * como veio do crédito ("Mario Hugo / Old Icey / Additional Voices (voice)", "Self", "Chorus").
+ * Aqui sai só o que identifica alguém: sem anotações entre parênteses, sem "vozes adicionais",
+ * "si mesmo", "coro"…, com no máximo 2 nomes ("Mario Hugo / Old Icey") e o genérico traduzido.
+ * Papel só de figuração → '' (fica de fora). O servidor tem a mesma regra em
+ * functions/personagemDestaque.js (a prévia do link); os testes cobrem os dois.
+ */
+const semAcento = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+// figuração / crédito técnico: não identifica personagem
+const FIGURACAO = [
+  /^(self|himself|herself|themselves|si mesmo|ele mesmo|ela mesma|eles mesmos|elas mesmas)$/,
+  /\b(voices?|vozes|voz)\b/, // "Additional Voices", "Rejected Rocky Voice", "Vozes adicionais"
+  /^(additional|adicionais?|outras?|outros?|others?|misc\.?|miscellaneous|various|varios|varias)\b/,
+  /^(chorus|choir|coro|ensemble|crowd|multidao|extras?|figurantes?|background|uncredited|nao creditado)$/,
+  /^(various|varios) (characters|personagens)$/,
+]
+// papel de verdade, mas genérico (vai para o fim da fila)
+const GENERICO = /^(narrator|narrador|narradora|host|co-host|apresentador|apresentadora|coapresentador|presenter|guest|convidad[oa]|judge|jurad[oa]|announcer|locutor|locutora|interviewer|entrevistador|entrevistadora)$/
+export const MAX_NOMES_DO_PERSONAGEM = 2
+
+export function analisarPersonagem(texto) {
+  const partes = String(texto || '')
+    .replace(/\([^)]*(\)|$)/g, ' ').replace(/\[[^\]]*(\]|$)/g, ' ')
+    .split(/\s*\/\s*/)
+    .map((p) => p.replace(/^(self|himself|herself|themselves)\s+[-–—]\s+/i, '').replace(/\s+/g, ' ').trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').trim())
+    .filter(Boolean)
+  const uteis = partes.filter((p) => !FIGURACAO.some((r) => r.test(semAcento(p))))
+  return {
+    nome: uteis.slice(0, MAX_NOMES_DO_PERSONAGEM).join(' / '),
+    nomes: uteis.length,
+    cortados: partes.length - uteis.length,
+    generico: uteis.length > 0 && uteis.every((p) => GENERICO.test(semAcento(p))),
+  }
+}
+
+export function personagemDeDestaque(texto) {
+  const { nome } = analisarPersonagem(texto)
+  return nome ? personagemPtBr(nome) : ''
+}
+
+/*
+ * Peso para ordenar (sem leitura a mais): o personagem que volta em várias obras da voz (Lula
+ * Molusco na série e nos filmes) é quem o público reconhece; um nome só vale mais que "A / B / C";
+ * crédito que vinha com "vozes adicionais" junto e papel genérico (Narrador) ficam por último.
+ */
+export function pesoDoPersonagem(texto, vezes = 1) {
+  const a = analisarPersonagem(texto)
+  if (!a.nome) return -1
+  return (a.generico ? 0 : 10) + Math.min(Math.max(vezes, 1), 5) * 2 - (a.nomes > 1 ? 2 : 0) - (a.cortados ? 3 : 0)
+}
+
+/* a lista na ordem de destaque (estável: no empate fica a ordem que veio, ex.: os mais novos primeiro) */
+export function ordenarPorDestaque(lista = [], { personagem = (o) => o.personagem, obra = (o) => o.chave } = {}) {
+  const obrasDoNome = new Map()
+  for (const o of lista) {
+    const nome = semAcento(analisarPersonagem(personagem(o)).nome)
+    if (!nome) continue
+    if (!obrasDoNome.has(nome)) obrasDoNome.set(nome, new Set())
+    obrasDoNome.get(nome).add(String(obra(o) ?? ''))
+  }
+  const peso = (o) => pesoDoPersonagem(personagem(o), obrasDoNome.get(semAcento(analisarPersonagem(personagem(o)).nome))?.size || 1)
+  return lista.map((o, i) => ({ o, i, p: peso(o) })).sort((a, b) => b.p - a.p || a.i - b.i).map((x) => x.o)
+}

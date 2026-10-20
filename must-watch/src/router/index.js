@@ -12,6 +12,7 @@ import { TIPOS } from '@/utils/midia'
 import { preCarregar } from '@/diretivas/preCarregar'
 import { useContaStore } from '@/stores/conta'
 import { boasVindasPendentes, retornoDoTrakt } from '@/utils/boasVindas'
+import { destinoDoConvite, guardarOrigem } from '@/utils/listaEspera'
 
 /*
   Cada tela tem sua própria URL. As telas são carregadas sob demanda
@@ -22,6 +23,15 @@ const router = createRouter({
   routes: [
     // Beta fechado: a única tela aberta a quem ainda não tem acesso
     { path: '/entrar', name: 'entrar', meta: { publica: true, title: 'Entrar — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/EntrarView.vue') },
+    // endereço curto da bio/posts: /convite/tiktok → lista de espera com a origem; /convite/MW-… → o código
+    {
+      path: '/convite/:trecho?', name: 'convite', meta: { publica: true },
+      redirect: (to) => {
+        const { convite, ref } = destinoDoConvite(to.params.trecho || to.query.ref)
+        if (ref) guardarOrigem(`?ref=${encodeURIComponent(ref)}`)
+        return { name: 'entrar', query: convite ? { convite } : { lista: '1' } }
+      },
+    },
     { path: '/', name: 'home', meta: { title: 'Must Watch — Filmes e Séries', description: 'Descubra filmes e séries e escolha o que assistir no Must Watch.' }, component: HomeView },
     { path: '/sessao', name: 'sessao', meta: { title: 'Sessão do dia — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/SessaoView.vue') },
     // "Compartilhar → Must Watch" de outros apps (share_target do manifesto): abre o título ou busca

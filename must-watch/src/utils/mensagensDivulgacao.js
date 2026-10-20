@@ -9,6 +9,7 @@
 import { origemPublica } from '@/utils/dominio'
 import { linkDoConvite } from '@/utils/listaEspera'
 import { linkDaPagina } from '@/utils/contatosDivulgacao'
+import { ordenarPorDestaque, personagemDeDestaque } from '@/utils/personagem'
 
 export const MAX_DESTAQUES = 3
 
@@ -18,14 +19,33 @@ const linhas = (...partes) => partes.filter(Boolean).join('\n\n')
 
 /* ─── a carreira no app (dubladores/{id}.obras) ─── */
 
-/* uma entrada por obra (o 1º personagem dela), as mais novas primeiro */
+/*
+ * Uma entrada por obra (o 1º personagem de verdade dela), com o personagem limpo ("(voice)",
+ * "Additional Voices", "Self" saem: utils/personagem.js) e os mais reconhecidos primeiro; no
+ * empate, os mais novos.
+ */
 export function personagensDaCarreira(obras = []) {
   const vistas = new Set()
-  return [...obras]
-    .filter((o) => o?.chave && String(o.personagem || '').trim() && o.titulo)
+  return ordenarPorDestaque([...obras]
+    .map((o) => ({ ...o, personagem: personagemDeDestaque(o?.personagem) }))
+    .filter((o) => o?.chave && o.personagem && o.titulo)
     .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
     .filter((o) => (vistas.has(o.chave) ? false : vistas.add(o.chave)))
-    .map((o) => ({ chave: String(o.chave), personagem: String(o.personagem).trim(), titulo: String(o.titulo), ano: String(o.ano || '').slice(0, 4) }))
+    .map((o) => ({ chave: String(o.chave), personagem: o.personagem, titulo: String(o.titulo), ano: String(o.ano || '').slice(0, 4) })))
+}
+
+/* os que já vêm marcados: personagens diferentes (Lula Molusco na série e no filme conta 1 vez) */
+export function destaquesIniciais(carreira = [], max = 2) {
+  const nomes = new Set()
+  const chaves = []
+  for (const o of carreira) {
+    const nome = o.personagem.toLocaleLowerCase('pt-BR')
+    if (nomes.has(nome)) continue
+    nomes.add(nome)
+    chaves.push(o.chave)
+    if (chaves.length === max) break
+  }
+  return chaves
 }
 
 /* "Penelope em Bridgerton e Young-Hee em Round 6" */

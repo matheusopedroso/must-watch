@@ -10,7 +10,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useUiStore } from '@/stores/ui'
 import { rotuloDaEtapa } from '@/utils/contatosDivulgacao'
 import {
-  MAX_DESTAQUES, escreverMensagem, modeloPorId, modeloSugerido, modelosDoTipo, personagensDaCarreira, variaveisDoContato,
+  MAX_DESTAQUES, destaquesIniciais, escreverMensagem, modeloPorId, modeloSugerido, modelosDoTipo, personagensDaCarreira, variaveisDoContato,
 } from '@/utils/mensagensDivulgacao'
 import { personagensVisiveis, totalDaBusca } from '@/utils/escolhaPersonagens'
 
@@ -33,7 +33,7 @@ onMounted(async () => {
   carregandoCarreira.value = true
   try {
     carreira.value = personagensDaCarreira(await obrasDoDublador(props.contato.pessoaId))
-    escolhidos.value = carreira.value.slice(0, 2).map((o) => o.chave)
+    escolhidos.value = destaquesIniciais(carreira.value)
   } catch {
     ui.avisar('Não deu para ler os personagens dele agora; a mensagem sai sem eles.')
   } finally {

@@ -21,6 +21,7 @@ import { DOMINIO, SITE } from '@/utils/dominio'
 import { limparNomeEstudio } from '@/utils/nomeEstudio'
 import { estudioUnicoDaVersao } from '@/utils/estudiosDublagem'
 import { elencoDaVersao } from '@/utils/versoesDublagem'
+import { ordenarPorDestaque, personagemDeDestaque } from '@/utils/personagem'
 
 export const FORMATOS = {
   feed: { rotulo: 'Feed (4:5)', largura: 1080, altura: 1350 },
@@ -97,10 +98,11 @@ export const MODELOS = [
 ]
 export const modeloPorId = (id) => MODELOS.find((m) => m.id === id) || MODELOS[0]
 
-/* o link da lista de espera, com o canal para Admin → Canais (utils/listaEspera.js → origemDaVisita) */
+/* o link da lista de espera, curto (/convite/instagram: router → utils/listaEspera.js destinoDoConvite),
+   com o canal para Admin → Canais */
 export const linkDaLista = (canal = 'instagram') => {
   const ref = String(canal || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40)
-  return `${SITE}/entrar?lista=1${ref ? `&ref=${ref}` : ''}`
+  return `${SITE}/convite${ref ? `/${ref}` : ''}`
 }
 
 export const MAX_POSTERES_MOSAICO = 20
@@ -224,14 +226,16 @@ export function obrasParaEscolher(entradas = []) {
   const vistos = new Set()
   const lista = []
   for (const e of entradas) {
-    const personagem = String(e?.personagem || '').trim()
+    // "Mario Hugo / Additional Voices (voice)" → "Mario Hugo"; "Self", "Chorus" ficam de fora (utils/personagem.js)
+    const personagem = personagemDeDestaque(e?.personagem)
     if (!e?.poster || !personagem || !e.chave) continue
     const chave = `${e.chave}|${personagem.toLocaleLowerCase('pt-BR')}`
     if (vistos.has(chave)) continue
     vistos.add(chave)
     lista.push({ chave: String(e.chave), titulo: String(e.titulo || ''), poster: e.poster, personagem, atorId: e.atorId ?? null })
   }
-  return lista
+  // os que o público reconhece primeiro (o que volta em várias obras, nome único); no empate, a ordem que veio
+  return ordenarPorDestaque(lista)
 }
 
 /* a escolha inicial: atores diferentes primeiro (mostra o alcance da voz), na ordem que veio */

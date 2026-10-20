@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import {
-  canalDaOrigem, canalDoPedido, guardarOrigem, lerOrigem, linkDoConvite, mailtoDoConvite, marcarRepetidos, mensagemDoConvite,
+  canalDaOrigem, canalDoPedido, destinoDoConvite, guardarOrigem, lerOrigem, linkDoConvite, mailtoDoConvite, marcarRepetidos, mensagemDoConvite,
   origemDaVisita, resumoPorCanal, rotuloDoCanal, slugCanal, validarPedido,
 } from '@/utils/listaEspera'
 
@@ -25,6 +25,18 @@ test('origem da visita: ?ref= ou utm_source, limpa; a primeira fica por 30 dias'
   assert.equal(lerOrigem(1000 + 31 * 24 * 3600 * 1000, a), null)
   assert.equal(canalDaOrigem('instagram'), 'instagram')
   assert.equal(canalDaOrigem('grupo-dublagem-brasil'), '')
+})
+
+test('/convite curto: canal vira a origem, código vai preenchido, e a rota é aberta', () => {
+  assert.deepEqual(destinoDoConvite('tiktok'), { convite: null, ref: 'tiktok' })
+  assert.deepEqual(destinoDoConvite('Instagram Stories'), { convite: null, ref: 'instagram-stories' })
+  assert.deepEqual(destinoDoConvite(''), { convite: null, ref: null })
+  assert.deepEqual(destinoDoConvite(undefined), { convite: null, ref: null })
+  assert.deepEqual(destinoDoConvite('mw-abcd-efgh'), { convite: 'MW-ABCD-EFGH', ref: null })
+  assert.deepEqual(destinoDoConvite('MWABCDEFGH'), { convite: 'MW-ABCD-EFGH', ref: null })
+  const router = readFileSync(new URL('../src/router/index.js', import.meta.url), 'utf8')
+  assert.match(router, /path: '\/convite\/:trecho\?', name: 'convite', meta: \{ publica: true \}/)
+  assert.match(router, /query: convite \? \{ convite \} : \{ lista: '1' \}/)
 })
 
 test('validarPedido: nome e e-mail; canal desconhecido vira "outro"', () => {

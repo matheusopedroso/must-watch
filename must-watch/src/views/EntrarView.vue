@@ -5,8 +5,9 @@
  * - Código de convite: para os testadores. O código é validado pela Cloud Function
  *   resgatarConvite, que libera a conta atual (anônima ou Google).
  * Link de convite: /entrar?convite=MW-XXXX-XXXX já preenche o código.
- * Sem código: "Entre na lista de espera" (components/app/FormListaEspera.vue); /entrar?lista=1
- * já abre nela (o "Pedir convite" do /sobre e os links dos posts).
+ * Sem código (quem chega pela bio ou por um link): a lista de espera é o botão principal
+ * (components/app/FormListaEspera.vue); "Tenho um código" e o Google ficam embaixo.
+ * /entrar?lista=1 e /convite/<canal> já abrem no formulário (o "Pedir convite" do /sobre, os posts).
  */
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { emAlta } from '@/services/tmdb/descoberta'
@@ -95,7 +96,9 @@ async function entrarComGoogle() {
       <p class="texto">
         {{ mostrarLista
           ? 'O app está em testes com um grupo pequeno. Deixe seu e-mail: os convites saem por ordem de chegada.'
-          : 'O app está em testes com um grupo pequeno. Se você recebeu um código de convite, use-o abaixo.' }}
+          : mostrarCodigo
+            ? 'O app está em testes com um grupo pequeno. Digite o código que você recebeu.'
+            : 'O app está em testes com um grupo pequeno. Entre na lista de espera: os convites saem por ordem de chegada.' }}
       </p>
 
       <div v-if="!conta.verificada" class="verificando">
@@ -124,11 +127,15 @@ async function entrarComGoogle() {
             {{ conta.carregando ? 'Validando…' : 'Entrar com o código' }}
           </button>
         </form>
-        <button v-else class="btn-principal" type="button" @click="mostrarCodigo = true">Tenho um código de convite</button>
+        <template v-else>
+          <button class="btn-principal" type="button" @click="mostrarLista = true">Entrar na lista de espera</button>
+          <div class="ou"><span>já tem convite?</span></div>
+          <button class="btn-google" type="button" @click="mostrarCodigo = true">Tenho um código de convite</button>
+        </template>
 
-        <div class="ou"><span>ou</span></div>
+        <div v-if="mostrarCodigo" class="ou"><span>ou</span></div>
 
-        <button class="btn-google" type="button" :disabled="conta.carregando" @click="entrarComGoogle">
+        <button class="btn-google" :class="{ 'm-t-sx': !mostrarCodigo }" type="button" :disabled="conta.carregando" @click="entrarComGoogle">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.3 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z" />
           </svg>
@@ -140,7 +147,7 @@ async function entrarComGoogle() {
           o acesso fica ligado a esta conta.
         </p>
         <p v-if="conta.erro" class="msg-erro" role="alert">{{ conta.erro }}</p>
-        <button class="link-lista" type="button" @click="mostrarLista = true">Não tem convite? Entre na lista de espera</button>
+        <button v-if="mostrarCodigo" class="link-lista" type="button" @click="mostrarLista = true">Não tem convite? Entre na lista de espera</button>
       </template>
       <RouterLink class="link-sobre" :to="{ name: 'sobre' }">Conheça o projeto e como ajudar com a dublagem</RouterLink>
     </section>

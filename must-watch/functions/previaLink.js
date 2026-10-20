@@ -25,6 +25,8 @@
  * Este arquivo tem a parte pura (ler a rota, montar e injetar as tags) separada da busca,
  * que é o que os testes cobrem.
  */
+const { ordenarPorDestaque, personagemDeDestaque } = require('./personagemDestaque')
+
 const TMDB_API = 'https://api.themoviedb.org/3'
 const IMAGEM = 'https://image.tmdb.org/t/p'
 const SITE = 'https://mustwatch.com.br' // o mesmo de src/utils/dominio.js
@@ -120,23 +122,33 @@ function injetarTags(html, tags) {
 }
 
 /*
- * O texto da prévia de uma voz, com os personagens dela no app (dubladores/{id}.obras, os mais
- * novos primeiro): "Voz brasileira de Lula Molusco (Bob Esponja), Zoro (One Piece) e Ash
+ * O texto da prévia de uma voz, com os personagens dela no app (dubladores/{id}.obras), limpos e
+ * os mais reconhecidos primeiro (functions/personagemDestaque.js): "Voz brasileira de Lula Molusco (Bob Esponja), Zoro (One Piece) e Ash
  * (Pokémon), e de mais 37 personagens. Veja todos no Must Watch." null sem personagem.
  */
 function descricaoDaVoz(obras = {}) {
   const vistos = new Set()
-  const lista = Object.values(obras && typeof obras === 'object' ? obras : {})
-    .filter((o) => String(o?.personagem || '').trim() && o.titulo)
+  // personagem limpo (sem "(voice)", "Additional Voices", "Self"…: functions/personagemDestaque.js)
+  const lista = ordenarPorDestaque(Object.values(obras && typeof obras === 'object' ? obras : {})
+    .map((o) => ({ ...o, personagem: personagemDeDestaque(o?.personagem) }))
+    .filter((o) => o.personagem && o.titulo)
     .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
     .filter((o) => {
-      const chave = `${String(o.personagem).trim().toLowerCase()}|${o.chave || o.titulo}`
+      const chave = `${o.personagem.toLowerCase()}|${o.chave || o.titulo}`
       return vistos.has(chave) ? false : vistos.add(chave)
-    })
+    }), { obra: (o) => o.chave || o.titulo })
   if (!lista.length) return null
-  const nomes = lista.slice(0, 3).map((o) => `${String(o.personagem).trim()} (${o.titulo})`)
+  // o mesmo personagem em várias obras (série e filmes) entra 1 vez só, com o título mais curto
+  // ("Bob Esponja", não "Bob Esponja: O Filme")
+  const porNome = new Map()
+  for (const o of lista) {
+    const chave = o.personagem.toLowerCase()
+    const atual = porNome.get(chave)
+    if (!atual || String(o.titulo).length < String(atual.titulo).length) porNome.set(chave, o)
+  }
+  const nomes = [...porNome.values()].slice(0, 3).map((o) => `${o.personagem} (${o.titulo})`)
   const juntos = nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : nomes[0]
-  const resto = lista.length - nomes.length
+  const resto = porNome.size - nomes.length
   return `Voz brasileira de ${juntos}${resto > 0 ? `, e de mais ${resto} ${resto === 1 ? 'personagem' : 'personagens'}` : ''}. Veja todos no Must Watch.`
 }
 
