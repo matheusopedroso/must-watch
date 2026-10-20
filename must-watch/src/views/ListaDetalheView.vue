@@ -5,13 +5,13 @@ import EstadoVazio from '@/components/EstadoVazio.vue'
 import { ref, computed, defineAsyncComponent, nextTick, reactive } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
-import ItemMidia from '@/components/ItemMidia.vue'
+import GradeMidias from '@/components/GradeMidias.vue'
 import ModalCapaLista from '@/components/ModalCapaLista.vue'
 import ChipDublagem from '@/components/ChipDublagem.vue'
 import { useFiltroDublagem } from '@/composables/useFiltroDublagem'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
-import { plural, tempoRelativo, resumoTipos } from '@/utils/midia'
+import { plural, resumoTipos } from '@/utils/midia'
 import { idPublico, linkListaPublica } from '@/utils/listasPublicas'
 
 // a roleta (sortear um título para ver hoje): o código só baixa quando alguém gira
@@ -190,11 +190,9 @@ async function excluir() {
     <p v-if="itens.length && dublagem.ativo && !dublagem.esperando && !visiveis.length" class="sem-dublagem txt-color-muted txt-align-center">
       Nenhum título desta lista tem dublagem cadastrada no app ainda.
     </p>
-    <TransitionGroup v-if="itens.length" name="lista-item" tag="div" class="lista-itens">
-      <ItemMidia v-for="item in visiveis" :key="item.chave" :item="item" @remover="remover(item)">
-        adicionado {{ tempoRelativo(item.adicionado) }}
-      </ItemMidia>
-    </TransitionGroup>
+    <!-- os mesmos cartões da Início (formato e tamanho de Perfil → Aparência). No Quero ver, o
+         coração já tira da lista; nas suas listas, o × no canto (com "Desfazer") -->
+    <GradeMidias v-if="itens.length" :midias="visiveis" :removivel="!ehQueroVer" com-ocultos :min-colunas="4" @remover="remover" />
 
     <EstadoVazio
       v-else
@@ -211,7 +209,7 @@ async function excluir() {
 
 <style scoped>
 /* o chip na mesma largura da lista */
-.filtro-lista { max-width: 620px; margin: 0 auto; padding: 0 16px 16px; }
+.filtro-lista { max-width: 1072px; margin: 0 auto; padding: 0 16px 16px; }
 .roleta { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
 .roleta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sem-dublagem { margin: 0 auto; padding: 16px; max-width: 620px; font-size: 13px; }
@@ -220,7 +218,7 @@ async function excluir() {
   align-items: center;
   justify-content: space-between;
 gap: 8px;
-  max-width: 620px;
+  max-width: 1072px;
 margin: 0 auto;
 padding: 16px 16px 0;
 }

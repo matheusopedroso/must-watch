@@ -33,7 +33,13 @@ const props = defineProps({
    * para a linha ficar com a altura de um pôster e os deitados sobrarem com um buraco embaixo.
    */
   formato: { type: String, default: null },
+  /*
+   * Numa lista sua (views/ListaDetalheView.vue): no canto de baixo, no lugar do botão de listas,
+   * um × que tira o título desta lista (emite `remover`; quem chama oferece o "Desfazer").
+   */
+  removivel: { type: Boolean, default: false },
 })
+const emit = defineEmits(['remover'])
 const ui = useUiStore()
 const config = useConfigStore()
 
@@ -100,8 +106,14 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
 
       <template v-if="mostra('acoes')">
         <BotaoQueroVer :midia="midia" class="canto-sup" />
-        <BotaoLista :midia="midia" class="canto-inf" />
+        <BotaoLista v-if="!removivel" :midia="midia" class="canto-inf" />
       </template>
+      <button
+        v-if="removivel" class="botao-redondo remover canto-inf" type="button"
+        :aria-label="`Tirar ${midia.titulo} desta lista`" title="Tirar desta lista" @click.stop="emit('remover', midia)"
+      >
+        <IconeApp nome="fechar" />
+      </button>
       <div v-if="mostra('acoes') || marcaAdmin" class="canto-inf-esq d-flex gap-sx">
         <BotaoVisto v-if="mostra('acoes')" :midia="midia" />
         <MarcaDublagem v-if="marcaAdmin" />
@@ -181,6 +193,7 @@ left: 8px;
 bottom: 8px;
 right: 8px;
 }
+.remover svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .selos {
   position: absolute;
 top: 8px;

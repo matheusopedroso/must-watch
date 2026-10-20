@@ -20,10 +20,21 @@ const props = defineProps({
    * Aparência. A Busca usa 'padrao': 4 no computador, 3 no tablet, 2 no celular.
    */
   densidadeFixa: { type: String, default: null },
+  // lista sua: cada cartão ganha o × para tirar dela (CartaoMidia.vue → `remover`)
+  removivel: { type: Boolean, default: false },
+  // lista sua: o que você guardou aparece mesmo se estiver em "Não me mostre"
+  comOcultos: { type: Boolean, default: false },
+  /*
+   * O mínimo por linha no computador: com o Grande de Aparência (3), a lista e o Quero ver ficavam
+   * com pôster do tamanho da tela. Abaixo do mínimo, vale o Padrão (4 · 3 no tablet · 2 no celular).
+   */
+  minColunas: { type: Number, default: 0 },
 })
+const emit = defineEmits(['remover'])
 
-// o que está em "Não me mostre" nem chega a virar cartão
-const visiveis = useSemOcultos(() => props.midias)
+// o que está em "Não me mostre" nem chega a virar cartão (menos nas suas listas)
+const semOcultos = useSemOcultos(() => props.midias)
+const visiveis = computed(() => (props.comOcultos ? props.midias : semOcultos.value))
 
 /* quantos por linha: Perfil → Aparência (utils/aparencia.js) */
 const config = useConfigStore()
@@ -33,7 +44,10 @@ const config = useConfigStore()
  * embaixo dos deitados (utils/faixa.js).
  */
 const formato = computed(() => props.formatoFixo || formatoDosCartoes(visiveis.value, config.aparencia))
-const densidade = computed(() => densidadeAplicada(props.densidadeFixa ? { densidade: props.densidadeFixa } : config.aparencia))
+const densidade = computed(() => {
+  const d = densidadeAplicada(props.densidadeFixa ? { densidade: props.densidadeFixa } : config.aparencia)
+  return props.minColunas && d.colunas < props.minColunas ? densidadeAplicada({ densidade: 'padrao' }) : d
+})
 const colunas = computed(() => ({
   '--colunas': densidade.value.colunas,
   '--colunas-tablet': densidade.value.colunasTablet,
@@ -58,7 +72,9 @@ const sizes = computed(() => sizesDaGrade(densidade.value))
       :midia="m"
       :sizes="sizes"
       :formato="formato"
+      :removivel="removivel"
       :class="{ destaque: m.chave === destaque }"
+      @remover="emit('remover', $event)"
     />
   </div>
 </template>
