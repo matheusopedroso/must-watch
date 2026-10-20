@@ -16,6 +16,7 @@ export const SECOES_INICIO = [
   { id: 'dublagem', rotulo: 'Com a voz de…', descricao: 'Títulos de um dublador em destaque na semana.' },
   { id: 'pluto', rotulo: 'Agora na Pluto TV', descricao: 'Filmes passando agora, de graça.' },
   { id: 'gratis', rotulo: 'Filmes grátis nos streamings', descricao: 'Filmes de graça (com anúncios).' },
+  { id: 'classicos', rotulo: 'Clássicos grátis', descricao: 'Filmes em domínio público para ver aqui mesmo.' },
 ]
 export const HOME_PADRAO = { ordem: [], ocultas: [], listas: [] }
 const PADRAO = SECOES_INICIO.map((s) => s.id)

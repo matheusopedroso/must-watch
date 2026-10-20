@@ -17,6 +17,7 @@ import AbaNovidades from '@/components/titulo/AbaNovidades.vue'
 import { novidadesDoTitulo } from '@/utils/novidadesTitulo'
 import ModaisDublagem from '@/components/titulo/ModaisDublagem.vue'
 import AoVivoPluto from '@/components/titulo/AoVivoPluto.vue'
+import AssistirDominioPublico from '@/components/titulo/AssistirDominioPublico.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
 import { imagem, imagemFundo } from '@/services/tmdb/imagens'
@@ -243,6 +244,8 @@ const montarPluto = useJaAbriu(editandoPluto)
               <span class="tipo-label">{{ midia.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
               <!-- passando agora num canal da Pluto TV -->
               <AoVivoPluto v-if="midia.titulo" :midia="midia" :versao="versaoPluto" />
+              <!-- clássico em domínio público: toca aqui, pelo Internet Archive -->
+              <AssistirDominioPublico v-if="midia.titulo" :midia="midia" />
             </span>
             <h1 class="titulo-pagina" :class="{ 'com-logo': logo, 'titulo-longo': !logo && (midia.titulo || '').length > 40 }">
               <img v-if="logo" class="logo-titulo" :src="imagem(logo, 'g')" :alt="midia.titulo" @error="logoFalhou" />

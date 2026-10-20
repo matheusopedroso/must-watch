@@ -125,9 +125,11 @@ export const useUiStore = defineStore('ui', () => {
   /* ── confirmação (substitui o confirm() do navegador) ──
    * const ok = await ui.confirmar({ grupo, titulo, mensagem, confirmar, perigo })
    * Resolve true/false. Um de cada vez: um novo pedido cancela o anterior. */
-  /* ── trailer tocando: { chave, nome, rotulo, titulo } (o player fica no App, sobrevive à troca de tela) ── */
+  /* ── vídeo tocando: { chave, nome, rotulo, titulo, embed? } (o player fica no App, sobrevive à troca de tela).
+   *    Sem `embed` é trailer do YouTube; com `embed`, outro player (ex.: o filme do Internet Archive,
+   *    utils/dominioPublico.js) ── */
   const trailer = ref(null)
-  const abrirTrailer = (t, titulo = '') => { trailer.value = { chave: t.chave, nome: t.nome, rotulo: t.rotulo, titulo } }
+  const abrirTrailer = (t, titulo = '') => { trailer.value = { chave: t.chave, nome: t.nome, rotulo: t.rotulo, titulo, embed: t.embed || '' } }
   const fecharTrailer = () => { trailer.value = null }
 
   const confirmacao = ref(null) // { grupo, titulo, mensagem, confirmar, cancelar, perigo, resolver }

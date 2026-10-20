@@ -72,6 +72,11 @@ const build = __APP_BUILD__
         </li>
         <li><b>Notas do IMDb, Rotten Tomatoes e Metacritic:</b> via OMDb.</li>
         <li><b>Histórico de quem conecta:</b> <a href="https://trakt.tv" target="_blank" rel="noopener">Trakt</a>.</li>
+        <li>
+          <b>Clássicos grátis:</b> filmes em domínio público (no Brasil, lançados há mais de 70 anos), tocados pelo player do
+          <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>, que hospeda os vídeos. No áudio original:
+          a dublagem é uma obra à parte e não está em domínio público.
+        </li>
       </ul>
     </section>
 

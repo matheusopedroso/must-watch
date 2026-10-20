@@ -136,7 +136,7 @@ const idDiretor = (nome) =>
       </dl>
     </div>
 
-    <OndeAssistir :provedores="midia.provedores" :titulo="midia.titulo" />
+    <OndeAssistir :provedores="midia.provedores" :titulo="midia.titulo" :chave="midia.chave" />
   </div>
 
   <GaleriaImagens :imagens="midia.galeria || []" :titulo="midia.titulo" />

@@ -15,6 +15,7 @@ import SuasEstreias from '@/components/SuasEstreias.vue'
 import PorqueVoceViu from '@/components/PorqueVoceViu.vue'
 import FaixaDublagem from '@/components/FaixaDublagem.vue'
 import GratisNosStreamings from '@/components/GratisNosStreamings.vue'
+import ClassicosDominioPublico from '@/components/ClassicosDominioPublico.vue'
 import FaixaDeLista from '@/components/FaixaDeLista.vue'
 import SecaoPreguicosa from '@/components/SecaoPreguicosa.vue'
 import { ehSecaoDeLista, idDaLista, secoesVisiveis } from '@/utils/secoesInicio'
@@ -66,6 +67,8 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
       <!-- filmes passando agora nos canais grátis da Pluto TV -->
       <SecaoPreguicosa v-else-if="secao === 'pluto'"><AgoraNaPluto /></SecaoPreguicosa>
       <SecaoPreguicosa v-else-if="secao === 'gratis'"><GratisNosStreamings /></SecaoPreguicosa>
+      <!-- filmes em domínio público, tocados aqui pelo player do Internet Archive -->
+      <SecaoPreguicosa v-else-if="secao === 'classicos'"><ClassicosDominioPublico /></SecaoPreguicosa>
       <SecaoPreguicosa v-else-if="ehSecaoDeLista(secao)" :key="secao">
         <FaixaDeLista :lista-id="idDaLista(secao)" />
       </SecaoPreguicosa>
