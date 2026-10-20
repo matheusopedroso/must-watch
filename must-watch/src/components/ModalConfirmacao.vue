@@ -3,19 +3,21 @@
  * Modal de confirmação do app (no lugar do confirm() do navegador).
  * Montado uma vez no App.vue; qualquer tela chama:
  *   if (!(await ui.confirmar({ grupo: 'Dublador', titulo: 'Desativar?', mensagem: '…', confirmar: 'Desativar', perigo: true }))) return
- * Esc ou clique fora = cancelar. O foco começa no Cancelar (mais seguro).
+ * Esc ou clique fora = cancelar. O foco começa no cartão (Enter não confirma sem querer).
  */
 import { nextTick, ref, watch } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { useUiStore } from '@/stores/ui'
 
 const ui = useUiStore()
-const botaoCancelar = ref(null)
+const cartao = ref(null)
 
 watch(() => ui.confirmacao, async (c) => {
   if (!c) return
   await nextTick()
-  botaoCancelar.value?.focus()
+  // o foco entra no cartão (não num botão): Enter não confirma sem querer e nenhum botão abre
+  // com o anel do teclado; o Tab segue para Cancelar e Confirmar
+  cartao.value?.focus()
 })
 
 useEventListener('keydown', (e) => {
@@ -34,13 +36,13 @@ useEventListener('keydown', (e) => {
       aria-describedby="confirmacao-mensagem"
       @click.self="ui.responderConfirmacao(false)"
     >
-      <section class="cartao">
+      <section ref="cartao" class="cartao" tabindex="-1">
         <div class="icone" :class="{ perigo: ui.confirmacao.perigo }" aria-hidden="true">!</div>
         <span v-if="ui.confirmacao.grupo" class="grupo">{{ ui.confirmacao.grupo }}</span>
         <h2 id="confirmacao-titulo">{{ ui.confirmacao.titulo }}</h2>
         <p v-if="ui.confirmacao.mensagem" id="confirmacao-mensagem">{{ ui.confirmacao.mensagem }}</p>
         <div class="acoes">
-          <button ref="botaoCancelar" class="btn muted radius-md medium" type="button" @click="ui.responderConfirmacao(false)">
+          <button class="btn muted radius-md medium" type="button" @click="ui.responderConfirmacao(false)">
             {{ ui.confirmacao.cancelar }}
           </button>
           <button class="btn radius-md medium" :class="ui.confirmacao.perigo ? 'danger' : 'primary'" type="button" @click="ui.responderConfirmacao(true)">
@@ -58,6 +60,7 @@ useEventListener('keydown', (e) => {
   background: rgba(10, 8, 5, 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 .cartao {
+  outline: none; /* recebe o foco ao abrir (tabindex -1), sem anel */
   width: min(480px, 100%); padding: 32px; border: 1px solid rgba(244, 237, 224, 0.12); border-radius: 16px;
   background: linear-gradient(180deg, rgba(33, 27, 19, 0.98), rgba(20, 16, 10, 0.98));
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.58);

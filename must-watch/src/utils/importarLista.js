@@ -12,6 +12,7 @@
  * e, se tiver, de ano.
  */
 import { lerCsv } from '@/utils/csv'
+import { MAX_NOME_LISTA } from '@/utils/listas'
 
 export const MAX_ITENS_IMPORTAR = 500
 
@@ -136,5 +137,5 @@ export function nomeSugerido(arquivo = '') {
   const base = String(arquivo || '').replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ')
   // o IMDb e outros exportam com um código no nome (uuid): não serve de nome
   if (!base.trim() || /^[0-9a-f]{8}(\s?[0-9a-f]{4}){3}\s?[0-9a-f]{12}/i.test(base.trim()) || /^\W*$/.test(base)) return 'Lista importada'
-  return limpar(base).slice(0, 40)
+  return limpar(base).slice(0, MAX_NOME_LISTA)
 }

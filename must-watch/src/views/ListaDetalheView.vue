@@ -14,7 +14,7 @@ import { useFiltroDublagem } from '@/composables/useFiltroDublagem'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
 import { plural, resumoTipos } from '@/utils/midia'
-import { naOrdemDaLista, temPosicoes } from '@/utils/listas'
+import { MAX_NOME_LISTA, naOrdemDaLista, temPosicoes } from '@/utils/listas'
 import { idPublico, linkListaPublica } from '@/utils/listasPublicas'
 
 // a roleta (sortear um título para ver hoje): o código só baixa quando alguém gira
@@ -186,7 +186,7 @@ async function excluir() {
       <input
         ref="campoNome"
         v-model="novoNome"
-        maxlength="40"
+        :maxlength="MAX_NOME_LISTA"
         aria-label="Nome da lista"
         @input="erroNome = ''"
       />

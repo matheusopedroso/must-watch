@@ -31,7 +31,7 @@ test('validarNomeDeLista: vazio, repetido, teto do plano e o corte em 40 letras'
   assert.deepEqual(validarNomeDeLista('a', listas, { ignorarId: 'a' }), { nome: 'a' })
   assert.match(validarNomeDeLista('D', listas, { plano: 'gratis' }).erro, /^O plano Grátis vai até 3 listas\./)
   assert.deepEqual(validarNomeDeLista('D', listas, { plano: 'pro' }), { nome: 'D' })
-  assert.equal(validarNomeDeLista('x'.repeat(60), []).nome.length, MAX_NOME_LISTA)
+  assert.equal(validarNomeDeLista('x'.repeat(120), []).nome.length, MAX_NOME_LISTA)
 })
 
 test('alternarItem põe no começo ou tira; acrescentarSemRepetir põe no fim, na ordem, sem repetir', () => {

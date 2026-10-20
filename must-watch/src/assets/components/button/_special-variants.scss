@@ -260,11 +260,15 @@
 
             svg { stroke: light-dark(colors.color(coal), colors.color(ice)); }
 
-            &:hover {
+            // hover e foco mantêm o fundo do botão: o padrão da linha (fundo quase transparente)
+            // deixava o texto escuro sobre o fundo escuro do modal no Cancelar, que já abre focado.
+            // Sem o halo de 4px: o anel do teclado é o dourado do _foco.scss.
+            &:is(:hover, :focus-visible, :focus) {
                 background-color: light-dark(
-                    colors.color(ice),
-                    transparent
+                    color-mix(in srgb, colors.color(ice) 90%, colors.color(coal)),
+                    hsl(217.5deg 20% 11%)
                 );
+                box-shadow: none;
                 svg{
                     stroke: light-dark(colors.color(coal), colors.color(ice)) !important;
                 }

@@ -8,7 +8,8 @@
 import { entradaDe } from '@/utils/midia'
 import { atingiuLimite, limiteDe, nomeDoPlano } from '@/utils/planos'
 
-export const MAX_NOME_LISTA = 40
+// cabe um nome de ranking inteiro ("Os 100 melhores filmes de todos os tempos")
+export const MAX_NOME_LISTA = 80
 
 export const novoIdDeLista = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 

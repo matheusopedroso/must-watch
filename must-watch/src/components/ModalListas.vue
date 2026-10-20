@@ -11,6 +11,7 @@ import { imagem } from '@/services/tmdb/imagens'
 import { plural } from '@/utils/midia'
 import { useUiStore } from '@/stores/ui'
 import { useListasStore } from '@/stores/listas'
+import { MAX_NOME_LISTA } from '@/utils/listas'
 
 const route = useRoute()
 const ui = useUiStore()
@@ -136,7 +137,7 @@ function criar() {
           v-model="nomeNova"
           class="campo"
           type="text"
-          maxlength="40"
+          :maxlength="MAX_NOME_LISTA"
           placeholder="Ex: Maratona de terror"
           autocomplete="off"
           enterkeyhint="done"

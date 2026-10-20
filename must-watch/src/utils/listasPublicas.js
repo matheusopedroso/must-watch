@@ -9,6 +9,7 @@
  */
 import { capasPublicas, posterDaCapa } from './capaLista.js'
 import { origemPublica } from './dominio.js'
+import { MAX_NOME_LISTA } from './listas.js'
 
 export const MAX_ITENS_PUBLICOS = 300
 
@@ -36,7 +37,7 @@ export function copiaPublica(lista, uid, dono = {}, agora = Date.now()) {
   return {
     uid,
     listaId: String(lista.id),
-    nome: String(lista.nome || '').slice(0, 40),
+    nome: String(lista.nome || '').slice(0, MAX_NOME_LISTA),
     dono: {
       nome: String(dono.nome || 'Alguém').trim().slice(0, 120) || 'Alguém',
       foto: String(dono.foto || '').trim().slice(0, 500) || null,
