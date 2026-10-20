@@ -1,7 +1,7 @@
 <script setup>
 /*
  * Admin → Divulgação → Vídeos: vídeo vertical (1080×1920) para TikTok, Reels e Shorts, com o que o
- * app já tem. Escolhe o roteiro (uma voz e os personagens dela, ou as dublagens de um título), a cor
+ * app já tem. Escolhe o roteiro (uma voz e os personagens dela, as vozes de um título ou as dublagens dele), a cor
  * e os textos; a prévia toca aqui mesmo e "Gravar vídeo" grava o canvas no próprio navegador (MP4
  * onde dá, senão WebM), sem servidor e sem custo. Sai para baixar ou compartilhar (no celular, direto
  * para o TikTok), com a legenda e as hashtags prontas para copiar.
@@ -27,6 +27,11 @@ import {
 import { useUiStore } from '@/stores/ui'
 
 const ui = useUiStore()
+const DICAS = {
+  voz: '{nome} vira o nome da voz. Até 6 personagens: cada um fica 2 s na tela (mais, se tiver áudio).',
+  elenco: '{titulo} vira o nome do título. Até 6 vozes, na ordem do elenco: cada uma fica 2 s na tela (mais, se tiver áudio).',
+  versoes: '{titulo} vira o nome do título e {n}, quantas dublagens ele tem.',
+}
 const route = useRoute()
 const roteiro = ref(ROTEIROS.some((r) => r.id === route.query.roteiro) ? route.query.roteiro : 'voz')
 const cor = ref(CORES[0].cor)
@@ -236,7 +241,8 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <EscolhaVoz v-if="roteiro === 'voz'" ref="seletor" @update:voz="voz = $event" />
-        <EscolhaTitulo v-else ref="seletor" @update:obra="obra = $event" />
+        <!-- o mesmo seletor nos dois roteiros de título: trocar de um para o outro não busca de novo -->
+        <EscolhaTitulo v-else ref="seletor" :modo="roteiro === 'elenco' ? 'elenco' : 'versoes'" @update:obra="obra = $event" />
       </div>
     </section>
 
@@ -247,8 +253,7 @@ onBeforeUnmount(() => {
           <input class="campo w-full" type="text" :maxlength="c.max" :value="valorDe(c.id)" :disabled="gravando" @input="editar(c.id, $event.target.value)" />
         </label>
         <p class="dica">
-          {{ roteiro === 'voz' ? '{nome} vira o nome da voz.' : '{titulo} vira o nome do título e {n}, quantas dublagens ele tem.' }}
-          Até 6 personagens: cada um fica 2 s na tela (mais, se tiver áudio).
+          {{ DICAS[roteiro] }}
         </p>
         <TrechosAudio
           v-if="cenasDeAudio.length" v-model="trechos" :cenas="cenasDeAudio" :desativado="gravando"

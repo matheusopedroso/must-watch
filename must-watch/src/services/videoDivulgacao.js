@@ -318,6 +318,26 @@ function cenaGancho(ctx, cena, lt, alfa, v, im) {
  * personagem; embaixo, o nome do personagem e a obra. Com trecho de áudio, o "ouça" dança.
  */
 function cenaPersonagem(ctx, cena, lt, alfa, v, im) {
+  cenaCardDaVoz(ctx, cena, lt, v, {
+    imgDublador: im.foto, nomeDublador: v.voz.nome, sobreNome: 'Voz brasileira',
+    imgPersonagem: im.personagens[cena.indice], forma: 'poster', titulo: cena.personagem, subtitulo: cena.titulo ? `em ${cena.titulo}` : '',
+  })
+}
+
+/* "As vozes de um título": a mesma cena, com o dublador de cada personagem */
+function cenaVozDoElenco(ctx, cena, lt, alfa, v, im) {
+  const fotoAtor = !v.obra.animacao && im.fotos.get(cena.fotoPersonagem)
+  cenaCardDaVoz(ctx, cena, lt, v, {
+    imgDublador: im.fotos.get(cena.foto), nomeDublador: cena.dublador, sobreNome: `Voz de ${cena.personagem}`,
+    imgPersonagem: fotoAtor || im.capa, forma: fotoAtor ? 'redondo' : 'poster', titulo: cena.personagem, subtitulo: `em ${v.obra.titulo}`,
+  })
+}
+
+/*
+ * O card grande do dublador (o destaque) com o personagem pequeno por cima do canto; embaixo, o
+ * nome do personagem e a obra. Com trecho de áudio, o "ouça" dança no canto do card.
+ */
+function cenaCardDaVoz(ctx, cena, lt, v, { imgDublador, nomeDublador, sobreNome, imgPersonagem, forma, titulo, subtitulo }) {
   const dur = cena.fim - cena.inicio
   // entra da direita, sai pela esquerda
   const dx = (1 - suave(faixa(lt, 0, 0.45))) * 260 - suave(faixa(lt, dur - 0.4, dur)) * 260
@@ -328,9 +348,11 @@ function cenaPersonagem(ctx, cena, lt, alfa, v, im) {
   const a = 800
   const x = CX - l / 2 + 40
   const y = 360
-  cardDublador(ctx, im.foto, x, y, l, a, { nome: v.voz.nome, sobreNome: 'Voz brasileira', cor: v.cor, aro: v.cor, zoom: 1 + 0.04 * (lt / dur), tamanhoNome: 68 })
+  cardDublador(ctx, imgDublador, x, y, l, a, { nome: nomeDublador, sobreNome, cor: v.cor, aro: v.cor, zoom: 1 + 0.04 * (lt / dur), tamanhoNome: 68 })
   // o personagem pequeno, por cima do canto do card
-  personagemEmCima(ctx, im.personagens[cena.indice], x - 6, y + 96, 190, { p: suave(faixa(lt, 0.25, 0.7)), cor: v.cor })
+  const pPersonagem = suave(faixa(lt, 0.25, 0.7))
+  if (forma === 'redondo') personagemEmCima(ctx, imgPersonagem, x + 40, y + 40, 190, { forma, p: pPersonagem, cor: v.cor })
+  else personagemEmCima(ctx, imgPersonagem, x - 6, y + 96, 190, { p: pPersonagem, cor: v.cor })
   if (cena.audio) {
     const tocando = lt >= ENTRADA_AUDIO && lt <= ENTRADA_AUDIO + cena.audio
     ctx.save()
@@ -344,19 +366,79 @@ function cenaPersonagem(ctx, cena, lt, alfa, v, im) {
     ctx.fillText('ouça', x + l - 92, y + 69)
     ctx.restore()
   }
-  const nome = ajustar(ctx, cena.personagem, UTIL, 76, 2)
+  const nome = ajustar(ctx, titulo, UTIL, 76, 2)
   const lh = Math.round(nome.tamanho * 1.08)
   ctx.font = nome.fonte
   ctx.fillStyle = CREME
   ctx.textAlign = 'center'
   const yNome = y + a + 92
   nome.linhas.forEach((linha, i) => ctx.fillText(linha, CX, yNome + i * lh))
-  if (cena.titulo) {
+  if (subtitulo) {
     // título comprido ("Harry Potter e as Relíquias da Morte - Parte 2") vai em até 2 linhas antes de cortar
-    const obra = linhasDe(ctx, `em ${cena.titulo}`, `600 38px ${FONTE_UI}`, UTIL, 2)
+    const obra = linhasDe(ctx, subtitulo, `600 38px ${FONTE_UI}`, UTIL, 2)
     ctx.fillStyle = APAGADO
     obra.forEach((linha, i) => ctx.fillText(linha, CX, yNome + (nome.linhas.length - 1) * lh + 60 + i * 50))
   }
+  ctx.restore()
+}
+
+/*
+ * O elenco todo numa tela (antes da chamada): as fotos dos dubladores em grade (3 por fileira), cada
+ * uma com o personagem pequeno em cima e o nome embaixo; no topo, o título e a dublagem.
+ */
+function cenaElencoTodo(ctx, cena, lt, alfa, v, im) {
+  const e = v.obra.elenco
+  const linhas = e.linhas
+  const colunas = linhas.length === 4 ? 2 : Math.min(3, linhas.length)
+  const fileiras = Math.ceil(linhas.length / colunas)
+  const raio = colunas === 2 ? 130 : 112
+  const passoX = UTIL / colunas
+  const alturaFileira = raio * 2 + 180
+  const topo = 640
+  ctx.save()
+  ctx.translate(0, centrar(380, topo + fileiras * alturaFileira))
+  ctx.textAlign = 'center'
+  ctx.font = `700 42px ${FONTE_UI}`
+  ctx.fillStyle = APAGADO
+  linhaQueEntra(ctx, v.textos.revelacao, CX, 400, suave(faixa(lt, 0, 0.4)), alfa)
+  const titulo = ajustar(ctx, v.obra.titulo, UTIL, 80, 1)
+  ctx.font = titulo.fonte
+  ctx.fillStyle = CREME
+  linhaQueEntra(ctx, titulo.linhas[0] || '', CX, 400 + 24 + titulo.tamanho, suave(faixa(lt, 0.1, 0.5)), alfa)
+  if (e.estudio) {
+    ctx.font = `800 30px ${FONTE_UI}`
+    ctx.fillStyle = v.cor
+    linhaQueEntra(ctx, `${e.estudio}${e.ano ? ` · ${e.ano}` : ''}`.toLocaleUpperCase('pt-BR'), CX, 400 + 24 + titulo.tamanho + 52, suave(faixa(lt, 0.2, 0.6)), alfa)
+  }
+  const fotoAtor = (li) => !v.obra.animacao && im.fotos.get(li.fotoPersonagem)
+  linhas.forEach((li, i) => {
+    const q = suave(faixa(lt, 0.4 + i * 0.15, 0.8 + i * 0.15))
+    if (q <= 0) return
+    const fileira = Math.floor(i / colunas)
+    const naFileira = Math.min(colunas, linhas.length - fileira * colunas)
+    const cx = CX + (i % colunas - (naFileira - 1) / 2) * passoX
+    const cy = topo + fileira * alturaFileira + raio + 20
+    ctx.globalAlpha = alfa * q
+    ctx.save()
+    ctx.translate(cx, cy + (1 - q) * 30)
+    fotoRedonda(ctx, im.fotos.get(li.foto), 0, 0, raio, { aro: v.cor, largura: 6, inicial: li.dublador.charAt(0).toLocaleUpperCase('pt-BR'), cor: v.cor })
+    const pequeno = fotoAtor(li)
+    if (pequeno) personagemEmCima(ctx, pequeno, -raio * 0.72, -raio * 0.72, raio * 0.8, { forma: 'redondo', cor: v.cor })
+    else personagemEmCima(ctx, im.capa, -raio * 0.78, -raio * 0.62, raio * 0.48, { cor: v.cor })
+    ctx.textAlign = 'center'
+    // o nome em até 2 linhas ("Fernanda / Baronne") antes de diminuir demais
+    const umaLinha = ajustar(ctx, li.dublador, passoX - 24, 40, 1, 800, FONTE_TITULO)
+    const nome = umaLinha.cabe && umaLinha.tamanho >= 32 ? umaLinha : ajustar(ctx, li.dublador, passoX - 24, 40, 2, 800, FONTE_TITULO)
+    const lh = Math.round(nome.tamanho * 1.1)
+    ctx.font = nome.fonte
+    ctx.fillStyle = CREME
+    nome.linhas.forEach((linha, j) => ctx.fillText(linha, 0, raio + 60 + j * lh))
+    ctx.font = `600 28px ${FONTE_UI}`
+    ctx.fillStyle = APAGADO
+    ctx.fillText(linhasDe(ctx, li.personagem, ctx.font, passoX - 24, 1)[0] || '', 0, raio + 60 + (nome.linhas.length - 1) * lh + 42)
+    ctx.restore()
+  })
+  ctx.globalAlpha = alfa
   ctx.restore()
 }
 
@@ -553,6 +635,8 @@ function cenaFinal(ctx, cena, lt, alfa, v, im) {
 const CENAS = {
   gancho: cenaGancho,
   personagem: cenaPersonagem,
+  vozDoElenco: cenaVozDoElenco,
+  elencoTodo: cenaElencoTodo,
   revelacao: cenaRevelacao,
   versao: cenaVersao,
   pergunta: cenaPergunta,

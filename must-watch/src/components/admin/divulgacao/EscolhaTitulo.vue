@@ -1,23 +1,31 @@
 <script setup>
 /*
- * Divulgação → Dublagens de um título: busca o título no TMDB e monta as versões da dublagem
- * (dublagens/{obra}: a ficha e quem dubla quem) com o elenco do TMDB, na ordem dos créditos
- * (utils/cartaoDivulgacao.js → versoesDoCartao). Custa 1 leitura do banco + a ficha do TMDB
- * (em cache). Emite { titulo, ano, poster, animacao, versoes } ou null.
+ * Divulgação → um título: busca no TMDB e monta, com o elenco do TMDB na ordem dos créditos e a
+ * dublagem do app (dublagens/{obra}: a ficha e quem dubla quem), o que o modelo pede:
+ *   modo 'versoes' (padrão)  as dublagens lado a lado (utils/cartaoDivulgacao.js → versoesDoCartao);
+ *                            precisa de 2 ou mais. Emite { titulo, ano, poster, animacao, versoes }
+ *   modo 'elenco'            quem dubla cada personagem numa dublagem (→ elencosDoTitulo); com mais
+ *                            de uma, escolhe qual. Emite { titulo, ano, poster, animacao, elenco }
+ * Custa 1 leitura do banco + a ficha do TMDB (em cache). Emite null enquanto não há o que mostrar.
  */
-import { computed, ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { buscar } from '@/services/tmdb/busca'
 import { detalhes } from '@/services/tmdb/detalhes'
-import { versoesDoCartao } from '@/utils/cartaoDivulgacao'
+import { elencosDoTitulo, versoesDoCartao } from '@/utils/cartaoDivulgacao'
 
+const props = defineProps({
+  modo: { type: String, default: 'versoes' },
+})
 const emit = defineEmits(['update:obra'])
 
 const busca = ref('')
 const resultados = ref([])
 const escolhido = ref(null)
-const obra = ref(null)
 const carregando = ref(false)
 const aviso = ref('')
+// o que veio do título escolhido (as duas formas: trocar de modo não lê de novo)
+const base = shallowRef(null) // { titulo, ano, poster, animacao, versoes, elencos }
+const elencoId = ref('')
 
 let relogio = null
 let pedido = 0
@@ -37,35 +45,52 @@ async function escolher(m) {
   escolhido.value = m
   busca.value = ''
   resultados.value = []
-  obra.value = null
+  base.value = null
   aviso.value = ''
   carregando.value = true
   try {
     const { carregarDublagensFirebase } = await import('@/services/firebase/dublagens/obra')
     const [ficha, dublagem] = await Promise.all([detalhes(m.tipo, m.id, { comNotas: false }), carregarDublagensFirebase(m.chave)])
-    const versoes = versoesDoCartao({
+    const dados = {
       atores: dublagem.atores,
       elenco: [...(ficha.elenco || []), ...(ficha.elencoSecundario || [])],
       versoes: dublagem.ficha?.versoes || [],
-    })
-    if (!versoes.length) {
-      aviso.value = (dublagem.ficha?.versoes?.length || 0) < 2
-        ? 'Esse título tem só uma dublagem no app (ou a ficha ainda não separa as versões).'
-        : 'As versões ainda não têm as vozes marcadas (use "Completar versões pela wiki").'
-      return
     }
     // animação: a foto do ator no TMDB é a de quem fez a voz original, não do personagem (o vídeo usa o pôster)
     const animacao = (ficha.generoIds || m.generoIds || []).map(Number).includes(16)
-    obra.value = { titulo: m.titulo, ano: m.ano || '', poster: m.poster || null, animacao, versoes }
+    const elencos = elencosDoTitulo(dados)
+    base.value = { titulo: m.titulo, ano: m.ano || '', poster: m.poster || null, animacao, versoes: versoesDoCartao(dados), elencos, totalVersoes: dados.versoes.length }
+    // a dublagem mais recente vem marcada (é a que está nos streamings, na maioria das vezes)
+    elencoId.value = elencos.at(-1)?.id || ''
   } catch (e) {
     aviso.value = `Não foi possível carregar (${e?.message || e}).`
   } finally {
     carregando.value = false
   }
 }
+
+const elenco = computed(() => base.value?.elencos.find((e) => e.id === elencoId.value) || base.value?.elencos[0] || null)
+const semConteudo = computed(() => {
+  if (!base.value) return ''
+  if (props.modo === 'elenco') return elenco.value ? '' : 'Esse título ainda não tem vozes ligadas ao elenco no app.'
+  if (base.value.versoes.length) return ''
+  return base.value.totalVersoes < 2
+    ? 'Esse título tem só uma dublagem no app (ou a ficha ainda não separa as versões).'
+    : 'As versões ainda não têm as vozes marcadas (use "Completar versões pela wiki").'
+})
+const obra = computed(() => {
+  if (!base.value || semConteudo.value) return null
+  const { titulo, ano, poster, animacao, versoes } = base.value
+  return props.modo === 'elenco' ? { titulo, ano, poster, animacao, elenco: elenco.value } : { titulo, ano, poster, animacao, versoes }
+})
 watch(obra, (o) => emit('update:obra', o), { immediate: true })
 
-const faltando = computed(() => (carregando.value ? 'Carregando as dublagens…' : obra.value ? '' : aviso.value || 'Busque um título com mais de uma dublagem.'))
+const rotuloDoElenco = (e, i) => (e.id === 'unica' ? 'Dublagem' : `${i + 1}ª · ${e.estudio}${e.ano ? ` (${e.ano})` : ''}`)
+const faltando = computed(() => {
+  if (carregando.value) return 'Carregando as dublagens…'
+  if (obra.value) return ''
+  return aviso.value || semConteudo.value || (props.modo === 'elenco' ? 'Busque um título.' : 'Busque um título com mais de uma dublagem.')
+})
 defineExpose({ faltando })
 </script>
 
@@ -78,8 +103,17 @@ defineExpose({ faltando })
     <div v-if="resultados.length" class="d-flex flex-wrap gap-sx">
       <button v-for="m in resultados" :key="m.chave" class="chip" type="button" @click="escolher(m)">{{ m.titulo }}<template v-if="m.ano"> ({{ m.ano }})</template></button>
     </div>
-    <small v-if="aviso" class="aviso" role="status">{{ aviso }}</small>
-    <small v-else-if="obra" class="dica">{{ obra.versoes.length }} dublagens: {{ obra.versoes.map((v) => v.estudio).join(' · ') }}</small>
+    <small v-if="aviso || semConteudo" class="aviso" role="status">{{ aviso || semConteudo }}</small>
+    <template v-else-if="modo === 'elenco' && base?.elencos.length">
+      <div v-if="base.elencos.length > 1" class="d-flex flex-wrap gap-sx" role="group" aria-label="Qual dublagem">
+        <button
+          v-for="(e, i) in base.elencos" :key="e.id" class="chip" :class="{ ativo: elenco?.id === e.id }" type="button"
+          :aria-pressed="elenco?.id === e.id" @click="elencoId = e.id"
+        >{{ rotuloDoElenco(e, i) }}</button>
+      </div>
+      <small class="dica">{{ elenco.linhas.length }} vozes: {{ elenco.linhas.map((l) => l.dublador).join(' · ') }}</small>
+    </template>
+    <small v-else-if="obra?.versoes" class="dica">{{ obra.versoes.length }} dublagens: {{ obra.versoes.map((v) => v.estudio).join(' · ') }}</small>
   </div>
 </template>
 

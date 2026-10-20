@@ -9,6 +9,8 @@
  *            obra) → "Todos com a voz de" + foto e nome da voz → chamada final
  *   versoes  "{titulo} tem {n} dublagens brasileiras" → uma dublagem por vez (estúdio, ano,
  *            personagem → voz) → "Com qual você cresceu?" → chamada final
+ *   elenco   "Quem dubla {titulo} no Brasil?" → uma voz por vez (card do dublador, o personagem em
+ *            cima) → o elenco todo numa tela → chamada final
  * Sem áudio de propósito: a música entra no próprio TikTok (os sons em alta ajudam o alcance).
  * Testes em tests/video-divulgacao.test.mjs.
  */
@@ -29,6 +31,14 @@ export const ROTEIROS = [
     chamada: 'Descubra quem dubla o que você assiste',
   },
   {
+    id: 'elenco',
+    rotulo: 'As vozes de um título',
+    gancho: 'Quem dubla {titulo} no Brasil?',
+    revelacao: 'O elenco de dublagem',
+    pergunta: '',
+    chamada: 'Veja a ficha completa no Must Watch',
+  },
+  {
     id: 'versoes',
     rotulo: 'As dublagens de um título',
     gancho: '{titulo} tem {n} dublagens brasileiras',
@@ -46,6 +56,11 @@ export const CAMPOS_DO_ROTEIRO = {
     { id: 'revelacao', rotulo: 'Antes do nome da voz', max: 40 },
     { id: 'chamada', rotulo: 'Chamada final', max: 60 },
   ],
+  elenco: [
+    { id: 'gancho', rotulo: 'Gancho (a primeira tela)', max: 70 },
+    { id: 'revelacao', rotulo: 'Em cima do elenco todo', max: 40 },
+    { id: 'chamada', rotulo: 'Chamada final', max: 60 },
+  ],
   versoes: [
     { id: 'gancho', rotulo: 'Gancho (a primeira tela)', max: 70 },
     { id: 'pergunta', rotulo: 'Pergunta (puxa comentário)', max: 50 },
@@ -58,6 +73,8 @@ export const DURACAO = {
   gancho: 3.2,
   personagem: 2.2,
   revelacao: 3.6,
+  vozDoElenco: 2.4,
+  elencoTodo: 3.8,
   versao: 3.4,
   pergunta: 2.8,
   final: 4,
@@ -122,7 +139,9 @@ export function cenasComTrecho(video) {
     chave: c.chave,
     rotulo: c.tipo === 'personagem'
       ? `${c.personagem}${c.titulo ? ` · ${c.titulo}` : ''}`
-      : `${c.indice + 1}ª dublagem · ${c.estudio}${c.ano ? ` (${c.ano})` : ''}`,
+      : c.tipo === 'vozDoElenco'
+        ? `${c.personagem} · ${c.dublador}`
+        : `${c.indice + 1}ª dublagem · ${c.estudio}${c.ano ? ` (${c.ano})` : ''}`,
   }))
 }
 
@@ -200,6 +219,38 @@ export function montarVideo({ roteiro = 'voz', cor = CORES[0].cor, textos = {}, 
     }
   }
 
+  if (base.id === 'elenco') {
+    // em animação, o "personagem" é o pôster (a foto do ator seria de quem fez a voz original)
+    const linhas = (obra?.elenco?.linhas || []).slice(0, MAX_VOZES_DO_ELENCO_VIDEO)
+      .map((l) => ({ ...l, foto: l.foto || null, fotoPersonagem: obra?.animacao ? null : l.fotoPersonagem || null }))
+    if (!obra?.titulo || !linhas.length) return null
+    const chave = (l) => chaveDaCena('voz', `${l.personagem}|${l.dublador}`)
+    const cenas = emSequencia([
+      { tipo: 'gancho', duracao: DURACAO.gancho },
+      ...linhas.map((l, i) => ({
+        tipo: 'vozDoElenco', indice: i, total: linhas.length, chave: chave(l), ...l,
+        audio: duracaoDoTrecho(trechos[chave(l)]),
+        duracao: duracaoComTrecho(DURACAO.vozDoElenco, trechos[chave(l)]),
+      })),
+      ...(linhas.length > 1 ? [{ tipo: 'elencoTodo', duracao: DURACAO.elencoTodo }] : []),
+      { tipo: 'final', duracao: DURACAO.final },
+    ])
+    const e = obra.elenco
+    return {
+      ...comum,
+      textos: { gancho: t('gancho'), revelacao: t('revelacao'), chamada: t('chamada') },
+      voz: null,
+      obra: {
+        titulo: String(obra.titulo).trim(), ano: String(obra.ano || '').slice(0, 4), poster: obra.poster || null, animacao: Boolean(obra.animacao),
+        versoes: [], elenco: { estudio: e.estudio || '', ano: String(e.ano || ''), linhas },
+      },
+      posteres: [...new Set([obra.poster, ...posteres])].filter(Boolean).slice(0, 18),
+      cenas,
+      duracao: cenas.at(-1).fim,
+      comAudio: cenas.some((c) => c.audio > 0),
+    }
+  }
+
   /*
    * Cada voz aparece com a foto do dublador e, em cima, a do personagem: a do ator no TMDB (filme e
    * série com gente) ou, em animação (a foto seria de quem fez a voz original), o pôster do título.
@@ -238,11 +289,15 @@ export function montarVideo({ roteiro = 'voz', cor = CORES[0].cor, textos = {}, 
  * card) e as dos personagens (pequenas, em cima). → { dubladores: [], personagens: [] }
  */
 export function fotosDoVideo(video) {
-  const linhas = (video?.obra?.versoes || []).flatMap((v) => v.linhas.slice(0, MAX_VOZES_POR_DUBLAGEM))
+  const linhas = [
+    ...(video?.obra?.versoes || []).flatMap((v) => v.linhas.slice(0, MAX_VOZES_POR_DUBLAGEM)),
+    ...(video?.obra?.elenco?.linhas || []),
+  ]
   const unicas = (lista) => [...new Set(lista.filter(Boolean))]
   return { dubladores: unicas(linhas.map((l) => l.foto)), personagens: unicas(linhas.map((l) => l.fotoPersonagem)) }
 }
 export const MAX_VOZES_POR_DUBLAGEM = 4
+export const MAX_VOZES_DO_ELENCO_VIDEO = 6
 
 /* as cenas que aparecem no instante t (na troca, duas) */
 export const cenasNoInstante = (video, t) => (video?.cenas || []).filter((c) => t >= c.inicio && t <= c.fim)
@@ -274,6 +329,18 @@ export function legendaDoVideo(video, { comAudio = false } = {}) {
       comAudio && `🎧 Áudio: trechos da dublagem brasileira, com a voz de ${v.nome}.`,
     ].filter(Boolean).join('\n\n')
     proprias = ['#dubladores', hashtag(v.nome), hashtag(v.personagens[0]?.titulo)]
+  } else if (video.roteiro === 'elenco') {
+    const o = video.obra
+    const linhas = o.elenco.linhas
+    const estudio = o.elenco.estudio ? ` (${o.elenco.estudio}${o.elenco.ano ? `, ${o.elenco.ano}` : ''})` : ''
+    texto = [
+      `Quem dubla ${o.titulo} no Brasil${estudio} 🎙️`,
+      linhas.map((l) => `${l.personagem}: ${l.dublador}`).join('\n'),
+      'Qual voz você mais gosta? Conta aqui 👇',
+      'A ficha completa da dublagem no Must Watch (link na bio).',
+      comAudio && `🎧 Áudio: trechos da dublagem brasileira de ${o.titulo}.`,
+    ].filter(Boolean).join('\n\n')
+    proprias = ['#dubladores', hashtag(o.titulo), hashtag(linhas[0]?.dublador)]
   } else {
     const o = video.obra
     const lista = o.versoes.map((v, i) => `${i + 1}ª: ${v.estudio}${v.ano ? ` (${v.ano})` : ''}`)

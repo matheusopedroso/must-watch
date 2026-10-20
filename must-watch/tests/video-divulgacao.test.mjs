@@ -135,3 +135,38 @@ test('trechos de áudio: a cena cresce para caber o trecho e o áudio entra logo
   assert.match(legendaDoVideo(com, { comAudio: true }), /🎧 Áudio: trechos da dublagem brasileira, com a voz de Glauco Marques\./)
   assert.doesNotMatch(legendaDoVideo(com), /🎧/)
 })
+
+test('elenco de um título: uma voz por cena, o elenco todo e a legenda com "personagem: voz"', () => {
+  const obra = {
+    titulo: 'Wandinha', ano: '2022', poster: '/w.jpg', animacao: false,
+    elenco: { estudio: 'Doublesound', ano: '2022', linhas: [
+      { personagem: 'Wandinha Addams', dublador: 'Laura Castro', foto: '/laura.jpg', fotoPersonagem: '/jenna.jpg' },
+      { personagem: 'Enid', dublador: 'Bruna Laynes', foto: null, fotoPersonagem: '/emma.jpg' },
+    ] },
+  }
+  const v = montarVideo({ roteiro: 'elenco', obra })
+  assert.deepEqual(v.cenas.map((c) => c.tipo), ['gancho', 'vozDoElenco', 'vozDoElenco', 'elencoTodo', 'final'])
+  assert.equal(v.textos.gancho, 'Quem dubla Wandinha no Brasil?')
+  assert.deepEqual(fotosDoVideo(v), { dubladores: ['/laura.jpg'], personagens: ['/jenna.jpg', '/emma.jpg'] })
+  assert.deepEqual(cenasComTrecho(v).map((c) => c.rotulo), ['Wandinha Addams · Laura Castro', 'Enid · Bruna Laynes'])
+  const legenda = legendaDoVideo(v)
+  assert.match(legenda, /^Quem dubla Wandinha no Brasil \(Doublesound, 2022\) 🎙️/)
+  assert.match(legenda, /Wandinha Addams: Laura Castro\nEnid: Bruna Laynes/)
+  assert.match(legenda, /#wandinha #lauracastro/)
+  // uma voz só: sem a tela do elenco todo; animação: o personagem vira o pôster
+  const uma = montarVideo({ roteiro: 'elenco', obra: { ...obra, animacao: true, elenco: { ...obra.elenco, linhas: obra.elenco.linhas.slice(0, 1) } } })
+  assert.deepEqual(uma.cenas.map((c) => c.tipo), ['gancho', 'vozDoElenco', 'final'])
+  assert.equal(uma.obra.elenco.linhas[0].fotoPersonagem, null)
+  assert.equal(montarVideo({ roteiro: 'elenco', obra: { ...obra, elenco: { linhas: [] } } }), null)
+})
+
+test('elencos do título: um por dublagem da ficha; sem versões, um só com a 1ª voz de cada ator', async () => {
+  const { elencosDoTitulo } = await import('@/utils/cartaoDivulgacao')
+  const elenco = [{ id: 1, nome: 'Jenna Ortega', personagem: 'Wednesday Addams (voice)', foto: '/j.jpg' }, { id: 2, nome: 'Emma Myers', personagem: 'Enid', foto: '/e.jpg' }, { id: 3, nome: 'Sem voz', personagem: 'X' }]
+  const atores = { 1: { lista: [{ nome: 'Laura Castro', foto: '/l.jpg' }] }, 2: { lista: [{ nome: 'Bruna Laynes' }] } }
+  const unico = elencosDoTitulo({ atores, elenco })
+  assert.equal(unico.length, 1)
+  assert.equal(unico[0].id, 'unica')
+  assert.deepEqual(unico[0].linhas.map((l) => [l.personagem, l.dublador, l.foto, l.fotoPersonagem]), [['Wednesday Addams', 'Laura Castro', '/l.jpg', '/j.jpg'], ['Enid', 'Bruna Laynes', null, '/e.jpg']])
+  assert.deepEqual(elencosDoTitulo({ atores: {}, elenco }), [])
+})

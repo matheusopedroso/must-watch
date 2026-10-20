@@ -275,24 +275,53 @@ export function buscarVozes(lista = [], texto = '', max = 6) {
  */
 export function versoesDoCartao({ atores = {}, elenco = [], versoes = [], max = MAX_VERSOES_CARTAO, porVersao = VOZES_POR_VERSAO } = {}) {
   if (!Array.isArray(versoes) || versoes.length < 2) return []
-  const grupos = elenco
-    .filter((a) => atores[a.id]?.lista?.length)
-    .map((a) => ({ ator: a, dubladores: atores[a.id].lista }))
+  const grupos = gruposDoElenco(atores, elenco)
   const lista = versoes.map((v) => ({
     id: v.id,
-    // "MGE Studios / (1ª-5ª Temporada)" → "MGE Studios"; dividida entre estúdios, os dois primeiros
-    estudio: estudioUnicoDaVersao(v.estudio)
-      || String(v.estudio || '').split(/\s+\/\s+/).map(limparNomeEstudio).filter(Boolean).slice(0, 2).join(' / ')
-      || 'Estúdio não informado',
+    estudio: estudioDaVersao(v),
     ano: String(v.ano || '').trim(),
-    linhas: elencoDaVersao(grupos, versoes, v.id).slice(0, porVersao).map((g) => ({
-      personagem: String(g.ator.personagem || g.ator.nome || '').trim(),
-      dublador: String(g.dubladores[0]?.nome || '').trim(),
-      foto: g.dubladores[0]?.foto || null,
-      fotoPersonagem: g.ator.foto || null,
-    })).filter((l) => l.personagem && l.dublador),
+    linhas: elencoDaVersao(grupos, versoes, v.id).slice(0, porVersao).map((g) => linhaDoGrupo(g)).filter((l) => l.personagem && l.dublador),
   })).filter((v) => v.linhas.length)
   return lista.length >= 2 ? lista.slice(0, max) : []
+}
+
+/* o elenco do TMDB (na ordem dos créditos) só com quem tem voz brasileira: [{ ator, dubladores }] */
+const gruposDoElenco = (atores = {}, elenco = []) => elenco
+  .filter((a) => atores[a.id]?.lista?.length)
+  .map((a) => ({ ator: a, dubladores: atores[a.id].lista }))
+
+// "MGE Studios / (1ª-5ª Temporada)" → "MGE Studios"; dividida entre estúdios, os dois primeiros
+const estudioDaVersao = (v) => estudioUnicoDaVersao(v.estudio)
+  || String(v.estudio || '').split(/\s+\/\s+/).map(limparNomeEstudio).filter(Boolean).slice(0, 2).join(' / ')
+  || 'Estúdio não informado'
+
+/* uma linha "personagem → voz", com a foto do dublador e a do ator (o vídeo usa as duas) */
+const linhaDoGrupo = (g, { limpar = false } = {}) => ({
+  personagem: (limpar ? personagemDeDestaque(g.ator.personagem) : String(g.ator.personagem || '').trim()) || String(g.ator.nome || '').trim(),
+  dublador: String(g.dubladores[0]?.nome || '').trim(),
+  foto: g.dubladores[0]?.foto || null,
+  fotoPersonagem: g.ator.foto || null,
+})
+
+export const MAX_VOZES_DO_ELENCO = 6
+
+/*
+ * O elenco de dublagem de um título (o vídeo "As vozes de um título"): um por dublagem da ficha
+ * (cada um com quem dubla nela) ou, sem versões separadas, um só com a primeira voz de cada ator.
+ * Personagem limpo ("Simba (voice)" → "Simba"). → [{ id, estudio, ano, linhas }] (só com alguém)
+ */
+export function elencosDoTitulo({ atores = {}, elenco = [], versoes = [], max = MAX_VOZES_DO_ELENCO } = {}) {
+  const grupos = gruposDoElenco(atores, elenco)
+  const linhas = (lista) => lista.map((g) => linhaDoGrupo(g, { limpar: true })).filter((l) => l.personagem && l.dublador).slice(0, max)
+  const porVersao = (Array.isArray(versoes) ? versoes : []).map((v) => ({
+    id: String(v.id),
+    estudio: estudioDaVersao(v),
+    ano: String(v.ano || '').trim(),
+    linhas: linhas(elencoDaVersao(grupos, versoes, v.id)),
+  })).filter((v) => v.linhas.length)
+  if (porVersao.length) return porVersao
+  const unica = linhas(grupos)
+  return unica.length ? [{ id: 'unica', estudio: '', ano: '', linhas: unica }] : []
 }
 
 
