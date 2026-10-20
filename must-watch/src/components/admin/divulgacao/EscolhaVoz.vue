@@ -12,6 +12,7 @@ import { carregarDestaquesDublagemFirebase } from '@/services/firebase/indices'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { destaqueDoDia } from '@/utils/inicio'
 import { MAX_OBRAS_DA_VOZ, buscarVozes, escolhaInicialDeObras, idDaObra, obrasParaEscolher } from '@/utils/cartaoDivulgacao'
+import { personagensVisiveis, totalDaBusca } from '@/utils/escolhaPersonagens'
 
 const emit = defineEmits(['update:voz'])
 const dubladores = useDubladoresStore()
@@ -70,6 +71,12 @@ async function abrirPedida() {
   }
 }
 
+// os mais conhecidos nem sempre estão entre os primeiros: busca pela obra ou pelo personagem
+const buscaPersonagem = ref('')
+const visiveis = computed(() => personagensVisiveis(candidatas.value, { busca: buscaPersonagem.value, escolhidos: escolhidas.value, idDe: idDaObra, max: 30 }))
+const achados = computed(() => totalDaBusca(candidatas.value, buscaPersonagem.value))
+watch(pessoa, () => { buscaPersonagem.value = '' })
+
 function alternar(o) {
   const id = idDaObra(o)
   if (escolhidas.value.includes(id)) escolhidas.value = escolhidas.value.filter((x) => x !== id)
@@ -110,9 +117,14 @@ defineExpose({ faltando })
 
     <div v-if="candidatas.length" class="d-grid gap-sx">
       <span class="legenda txt-color-muted">Personagens de {{ pessoa.nome }} ({{ escolhidas.length }}/{{ MAX_OBRAS_DA_VOZ }})</span>
+      <input
+        v-model="buscaPersonagem" class="campo w-full busca" type="search" placeholder="Buscar pela obra ou pelo personagem (ex.: One Piece)"
+        aria-label="Buscar personagem pela obra"
+      />
+      <span v-if="buscaPersonagem.trim()" class="legenda txt-color-muted">{{ achados }} {{ achados === 1 ? 'achado' : 'achados' }}</span>
       <div class="d-flex flex-wrap gap-sx personagens">
         <button
-          v-for="o in candidatas.slice(0, 30)"
+          v-for="o in visiveis"
           :key="idDaObra(o)"
           class="chip"
           :class="{ ativo: escolhidas.includes(idDaObra(o)) }"
@@ -120,7 +132,7 @@ defineExpose({ faltando })
           :aria-pressed="escolhidas.includes(idDaObra(o))"
           :title="o.titulo"
           @click="alternar(o)"
-        >{{ o.personagem }}</button>
+        >{{ o.personagem }} <small class="obra">· {{ o.titulo }}</small></button>
       </div>
     </div>
   </div>
@@ -130,4 +142,5 @@ defineExpose({ faltando })
 .legenda { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .busca { max-width: 360px; }
 .personagens { max-height: 200px; overflow-y: auto; }
+.chip .obra { opacity: 0.7; font-weight: 600; }
 </style>

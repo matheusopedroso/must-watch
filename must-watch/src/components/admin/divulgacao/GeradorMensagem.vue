@@ -12,6 +12,7 @@ import { rotuloDaEtapa } from '@/utils/contatosDivulgacao'
 import {
   MAX_DESTAQUES, escreverMensagem, modeloPorId, modeloSugerido, modelosDoTipo, personagensDaCarreira, variaveisDoContato,
 } from '@/utils/mensagensDivulgacao'
+import { personagensVisiveis, totalDaBusca } from '@/utils/escolhaPersonagens'
 
 const props = defineProps({
   contato: { type: Object, required: true },
@@ -40,6 +41,10 @@ onMounted(async () => {
   }
 })
 const destaques = computed(() => carreira.value.filter((o) => escolhidos.value.includes(o.chave)))
+// os mais conhecidos nem sempre são os mais novos: busca pela obra ou pelo personagem (utils/escolhaPersonagens.js)
+const buscaPersonagem = ref('')
+const visiveis = computed(() => personagensVisiveis(carreira.value, { busca: buscaPersonagem.value, escolhidos: escolhidos.value }))
+const achados = computed(() => totalDaBusca(carreira.value, buscaPersonagem.value))
 function alternar(o) {
   if (escolhidos.value.includes(o.chave)) escolhidos.value = escolhidos.value.filter((x) => x !== o.chave)
   else if (escolhidos.value.length < MAX_DESTAQUES) escolhidos.value = [...escolhidos.value, o.chave]
@@ -130,11 +135,16 @@ async function obrasDoDublador(id) {
     <div v-else-if="carregandoCarreira" class="detalhe">Lendo os personagens no app…</div>
     <div v-else-if="carreira.length" class="d-grid gap-sx">
       <span class="rotulo">Personagens na mensagem ({{ escolhidos.length }}/{{ MAX_DESTAQUES }}) · {{ carreira.length }} títulos no app</span>
+      <input
+        :id="`${id}-obra`" v-model="buscaPersonagem" class="busca-obra" type="search" placeholder="Buscar pela obra ou pelo personagem (ex.: One Piece)"
+        aria-label="Buscar personagem pela obra"
+      />
+      <span v-if="buscaPersonagem.trim()" class="detalhe">{{ achados }} {{ achados === 1 ? 'achado' : 'achados' }}</span>
       <div class="d-flex flex-wrap gap-sx">
         <button
-          v-for="o in carreira.slice(0, 12)" :key="o.chave" class="chip" :class="{ ativo: escolhidos.includes(o.chave) }" type="button"
+          v-for="o in visiveis" :key="o.chave" class="chip" :class="{ ativo: escolhidos.includes(o.chave) }" type="button"
           :aria-pressed="escolhidos.includes(o.chave)" :title="`${o.titulo}${o.ano ? ` (${o.ano})` : ''}`" @click="alternar(o)"
-        >{{ o.personagem }}</button>
+        >{{ o.personagem }} <small class="obra">· {{ o.titulo }}</small></button>
       </div>
     </div>
 
@@ -166,6 +176,12 @@ async function obrasDoDublador(id) {
 
 <style scoped>
 .gerador { padding-top: 16px; border-top: 1px solid rgba(244, 237, 224, 0.08); }
+.busca-obra {
+  width: 100%; min-width: 0; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
+  background: rgba(244, 237, 224, 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
+}
+.busca-obra:focus { border-color: rgba(var(--gold-rgb), 0.5); }
+.chip .obra { opacity: 0.7; font-weight: 600; }
 .rotulo { color: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .detalhe { color: var(--muted); font-size: 11.5px; }
 .detalhe a { color: var(--gold); }
