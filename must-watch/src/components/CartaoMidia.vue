@@ -193,7 +193,6 @@ left: 8px;
 bottom: 8px;
 right: 8px;
 }
-.remover svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .selos {
   position: absolute;
 top: 8px;
