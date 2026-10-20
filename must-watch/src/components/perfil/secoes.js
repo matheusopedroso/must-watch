@@ -53,6 +53,7 @@ const ATALHOS = {
   plano: {
     id: 'plano', titulo: 'Seu plano', descricao: 'O que está liberado para você e o que vem nos outros planos',
     icone: 'plano', para: { name: 'planos' },
+    soAdmin: true, // a tela de planos está fechada para o público por enquanto
   },
   vozes: {
     id: 'vozes', titulo: 'Vozes que você segue', descricao: 'Os dubladores que você segue: título novo com a voz deles vira aviso',

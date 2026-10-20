@@ -3,11 +3,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { itensDoPerfil, secaoPorId } from '@/components/perfil/secoes'
 
-test('itensDoPerfil: a ordem combinada, com Administração só para admin', () => {
+test('itensDoPerfil: a ordem combinada, com Administração e Planos só para admin', () => {
   assert.deepEqual(itensDoPerfil(true).map((i) => i.id),
     ['conta', 'plano', 'admin', 'vozes', 'conteudo', 'retrospectiva', 'avisos', 'sobre'])
   assert.deepEqual(itensDoPerfil(false).map((i) => i.id),
-    ['conta', 'plano', 'vozes', 'conteudo', 'retrospectiva', 'avisos', 'sobre'])
+    ['conta', 'vozes', 'conteudo', 'retrospectiva', 'avisos', 'sobre'])
 })
 
 test('itensDoPerfil: seção abre /ajustes?aba=…; atalho abre a própria tela', () => {

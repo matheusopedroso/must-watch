@@ -9,11 +9,14 @@
  * assinando?"). `link=false` o deixa como <span>: é obrigatório quando o selo está DENTRO de
  * um botão (link dentro de botão é HTML inválido e o clique fica ambíguo) — hoje, o formato
  * "Banner" em Aparência.
+ * A tela /planos está fechada para o público por enquanto: para quem não é admin, o selo não leva
+ * a lugar nenhum (fica como <span>).
  */
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { RECURSOS, nomeDoPlano } from '@/utils/planos'
 import { usePlano } from '@/composables/usePlano'
+import { useContaStore } from '@/stores/conta'
 
 const props = defineProps({
   recurso: { type: String, required: true },
@@ -22,6 +25,8 @@ const props = defineProps({
 })
 
 const { exige } = usePlano()
+const conta = useContaStore()
+const comLink = computed(() => props.link && Boolean(conta.usuario?.admin))
 /* `null` = desligado em todos os planos: ninguém tem, então o selo diz isso */
 const liberadoPor = computed(() => exige(props.recurso))
 const plano = computed(() => (liberadoPor.value ? nomeDoPlano(liberadoPor.value) : 'Indisponível'))
@@ -36,10 +41,10 @@ const explicacao = computed(() => {
 
 <template>
   <component
-    :is="link ? RouterLink : 'span'"
+    :is="comLink ? RouterLink : 'span'"
     class="selo-plano radius-pilula"
-    :class="{ clicavel: link }"
-    :to="link ? { name: 'planos', query: { recurso } } : undefined"
+    :class="{ clicavel: comLink }"
+    :to="comLink ? { name: 'planos', query: { recurso } } : undefined"
     :title="explicacao"
   >{{ plano }}</component>
 </template>

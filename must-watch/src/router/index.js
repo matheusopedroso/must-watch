@@ -105,7 +105,8 @@ const router = createRouter({
     { path: '/vozes', name: 'vozes', meta: { title: 'Vozes que você segue — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/VozesSeguidasView.vue') },
     { path: '/jogo-da-voz', name: 'jogo-voz', meta: { title: 'Jogo da voz — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/JogoVozView.vue') },
     { path: '/retrospectiva', name: 'retrospectiva', meta: { title: 'Retrospectiva — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/RetrospectivaView.vue') },
-    { path: '/planos', name: 'planos', meta: { title: 'Planos — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/PlanosView.vue') },
+    // por enquanto só o admin (os planos ainda não estão à venda); quem não é volta para os Ajustes
+    { path: '/planos', name: 'planos', meta: { admin: true, title: 'Planos — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/PlanosView.vue') },
     { path: '/ajustes', name: 'ajustes', meta: { title: 'Ajustes — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/AjustesView.vue') },
     {
       path: '/titulo/:tipo/:id',
