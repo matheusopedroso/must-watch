@@ -3,6 +3,7 @@
  * IMDb e a cor da nota do Metacritic. Testes em tests/titulo.test.mjs.
  */
 import { formatarDuracao, plural } from '@/utils/midia'
+import { filmeDoAcervo } from './dominioPublico.js'
 
 /* "2021 · 3 temporadas · 30 episódios · 45 min por ep." — ou "2019 · 2h 10min" no filme */
 export function metaDoTitulo(m) {
@@ -63,6 +64,7 @@ export function opcoesMaisAcoes({ midia: m, podeGerarImagem = false, pausada = f
       ? { id: 'mostrar', icone: 'visto', ativa: true, rotulo: 'Escondido das sugestões', descricao: 'Tocar desfaz: volta a aparecer nas grades, faixas e no sorteio' }
       : { id: 'esconder', icone: 'ocultar', rotulo: 'Não me mostre este', descricao: 'Some das sugestões. Continua abrindo por link e pela busca' },
     ehAdmin && { id: 'pluto', icone: 'assistir', rotulo: 'Canal fixo na Pluto TV', descricao: 'Admin: título com canal próprio, sempre no ar' },
+    ehAdmin && filmeDoAcervo(m?.chave)?.video && { id: 'legenda', icone: 'texto', rotulo: 'Legenda em português', descricao: 'Admin: enviar ou acertar a legenda deste clássico' },
   ].filter(Boolean)
 }
 

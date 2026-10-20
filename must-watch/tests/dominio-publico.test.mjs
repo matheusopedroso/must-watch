@@ -38,18 +38,24 @@ test('videoDoAcervo: o player do Archive, com o rótulo', () => {
   assert.match(v.rotulo, /^Domínio público · 1922/)
 })
 
-test('com .mp4 e legenda: toca no <video> do app, com a legenda do site', () => {
-  const f = { tmdb: 3085, archive: 'HisGirlFriday', ano: 1940, video: 'Filme [HD].mp4', legenda: true, atraso: 1.5 }
-  const v = videoDoAcervo(f, 'Jejum de Amor')
-  assert.equal(v.embed, undefined)
+test('com .mp4: toca no <video> do app; legendado só com a entrada do índice', () => {
+  const f = { tmdb: 3085, archive: 'HisGirlFriday', ano: 1940, video: 'Filme [HD].mp4' }
+  const v = videoDoAcervo(f, 'Jejum de Amor', { atraso: 1.5, versao: 1 })
+  assert.equal(v.embed, 'https://archive.org/embed/HisGirlFriday') // reserva, se o .mp4 não tocar
   assert.equal(v.video, 'https://archive.org/download/HisGirlFriday/Filme%20%5BHD%5D.mp4')
-  assert.equal(v.legenda, '/legendas/3085.pt.vtt')
+  assert.equal(v.legenda, '') // o .vtt chega depois (useClassicos)
   assert.equal(v.atraso, 1.5)
   assert.match(v.rotulo, /legendado/)
-  // sem a legenda pronta, fica no player do Archive
-  assert.ok(videoDoAcervo({ ...f, legenda: false }).embed)
+  const semLegenda = videoDoAcervo(f, 'Jejum de Amor')
+  assert.ok(semLegenda.video)
+  assert.equal(semLegenda.atraso, 0)
+  assert.doesNotMatch(semLegenda.rotulo, /legendado/)
+  // sem o .mp4: player do Archive, e legenda não vale (o iframe não aceita)
+  const semVideo = videoDoAcervo({ tmdb: 1, archive: 'x', ano: 1920 }, 'X', { atraso: 2 })
+  assert.equal(semVideo.video, undefined)
+  assert.ok(semVideo.embed)
+  assert.doesNotMatch(semVideo.rotulo, /legendado/)
   assert.equal(entradaValida({ ...f, video: 'x.avi' }, 2026), false)
-  assert.equal(entradaValida({ tmdb: 1, archive: 'a', ano: 1940, legenda: true }, 2026), false)
 })
 
 test('ordemDoDia: gira por dia, mesma ordem no mesmo dia, vistos no fim', () => {

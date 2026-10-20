@@ -2,7 +2,8 @@
  * Legendas dos clássicos em domínio público (utils/dominioPublico.js): o arquivo .srt (o formato
  * em que as legendas circulam) vira o .vtt que o <video> do app entende, com um ajuste de tempo
  * opcional para encaixar na cópia do Internet Archive. Sem rede; testes em tests/legendas.test.mjs.
- * Uso pelo terminal: scripts/legenda.mjs (grava em public/legendas/<id do TMDB>.pt.vtt).
+ * Usado pelo admin na página do filme (titulo/ModalLegendaClassico.vue): a legenda vai para o
+ * Firestore (services/firebase/legendas.js).
  */
 
 /* "00:01:02,345" ou "01:02.345" → segundos */

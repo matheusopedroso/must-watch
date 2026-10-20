@@ -101,6 +101,8 @@ export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false),
   const vendoMaisAcoes = ref(false)
   // admin: canal fixo da Pluto TV (o selo relê do cache quando a versão muda)
   const editandoPluto = ref(false)
+  // admin: legenda em português de um clássico em domínio público
+  const editandoLegenda = ref(false)
   const versaoPluto = ref(0)
 
   const maisAcoes = computed(() => opcoesMaisAcoes({
@@ -116,6 +118,7 @@ export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false),
   const ACOES = {
     imagem: abrirImagem,
     pluto: () => { editandoPluto.value = true },
+    legenda: () => { editandoLegenda.value = true },
     pausar: alternarPausa,
     retomar: alternarPausa,
     esconder: alternarEscondido,
@@ -141,7 +144,7 @@ export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false),
     visto, notaPessoal, avaliacaoAtual, marcandoComo, clicarAssistido, confirmarNota,
     painelAvaliacoes, abrirAvaliacao,
     pausada,
-    vendoMaisAcoes, maisAcoes, maisAtivo, escolherMaisAcao, editandoPluto, versaoPluto,
+    vendoMaisAcoes, maisAcoes, maisAtivo, escolherMaisAcao, editandoPluto, versaoPluto, editandoLegenda,
     compartilhar,
   }
 }

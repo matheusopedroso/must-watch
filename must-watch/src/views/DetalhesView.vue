@@ -46,6 +46,7 @@ import { usaLogoNoTitulo } from '@/utils/aparencia'
 
 /* modais que a maioria nunca abre: baixam no primeiro uso (useJaAbriu), não com a página */
 const ModalCanalPluto = defineAsyncComponent(() => import('@/components/titulo/ModalCanalPluto.vue'))
+const ModalLegendaClassico = defineAsyncComponent(() => import('@/components/titulo/ModalLegendaClassico.vue'))
 const ModalEpisodiosPessoa = defineAsyncComponent(() => import('@/components/ModalEpisodiosPessoa.vue'))
 const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
 
@@ -182,13 +183,14 @@ const {
   visto, notaPessoal, avaliacaoAtual, marcandoComo, clicarAssistido, confirmarNota,
   painelAvaliacoes, abrirAvaliacao,
   pausada,
-  vendoMaisAcoes, maisAcoes, maisAtivo, escolherMaisAcao, editandoPluto, versaoPluto,
+  vendoMaisAcoes, maisAcoes, maisAtivo, escolherMaisAcao, editandoPluto, versaoPluto, editandoLegenda,
   compartilhar,
 } = useAcoesTitulo(midia, { podeGerarImagem: podeCompartilharCartao, abrirImagem: () => { cartaoAberto.value = true } })
 // os modais preguiçosos (lá em cima) entram na página na primeira vez que abrem
 const montarEpisodios = useJaAbriu(pessoaEpisodios)
 const montarCartao = useJaAbriu(cartaoAberto)
 const montarPluto = useJaAbriu(editandoPluto)
+const montarLegenda = useJaAbriu(editandoLegenda)
 
 // outro título: as listas de Direção/Roteiro voltam a mostrar só 5 nomes
 </script>
@@ -474,6 +476,7 @@ const montarPluto = useJaAbriu(editandoPluto)
     @fechar="cartaoAberto = false"
   />
   <ModalCanalPluto v-if="ehAdmin && montarPluto" :aberto="editandoPluto" :midia="midia" @salvo="versaoPluto++" @fechar="editandoPluto = false" />
+  <ModalLegendaClassico v-if="ehAdmin && montarLegenda" :aberto="editandoLegenda" :midia="midia" @fechar="editandoLegenda = false" />
 </template>
 
 <style scoped>

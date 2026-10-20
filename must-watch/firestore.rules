@@ -214,6 +214,20 @@ service cloud.firestore {
       }
     }
 
+    // Legendas em português dos clássicos em domínio público (services/firebase/legendas.js):
+    //   id = id do filme no TMDB. Quem tem acesso lê ao dar o play; só o admin grava.
+    match /legendas/{filmeId} {
+      allow get: if temAcesso();
+      allow create, update: if isAdmin()
+        && filmeId.matches('[0-9]{1,10}')
+        && request.resource.data.keys().hasOnly(['vtt', 'atraso', 'falas', 'versao'])
+        && request.resource.data.get('vtt', '') is string
+        && request.resource.data.get('vtt', '').size() <= 800000
+        && request.resource.data.atraso is number
+        && request.resource.data.versao is number;
+      allow delete: if isAdmin();
+    }
+
     match /indices/{indiceId} {
       // a página aberta da pessoa lê a direção/tradução das fichas (creditosFicha e partes) e os planos
       allow get: if temAcesso() || indiceId == 'planos' || indiceId.matches('creditosFicha(-[0-9]+)?');

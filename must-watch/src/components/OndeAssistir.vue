@@ -7,17 +7,18 @@
  */
 import { computed } from 'vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
-import { useUiStore } from '@/stores/ui'
-import { filmeDoAcervo, temLegenda, videoDoAcervo } from '@/utils/dominioPublico'
+import { useClassicos } from '@/composables/useClassicos'
+import { filmeDoAcervo } from '@/utils/dominioPublico'
 
 const props = defineProps({
   provedores: { type: Object, default: null },
   titulo: { type: String, default: '' }, // nome do filme/série, para a busca do "Ver opções"
   chave: { type: String, default: '' }, // "filme:653": mostra o "Assistir grátis aqui" se for do acervo
 })
-const ui = useUiStore()
+const { legendaDe, assistir: assistirClassico } = useClassicos()
 const classico = computed(() => filmeDoAcervo(props.chave))
-const assistir = () => ui.abrirTrailer(videoDoAcervo(classico.value, props.titulo))
+const legendado = computed(() => Boolean(classico.value?.video && legendaDe(classico.value)))
+const assistir = () => assistirClassico({ chave: props.chave, titulo: props.titulo })
 
 const linkJustWatch = computed(() => `https://www.justwatch.com/br/busca?q=${encodeURIComponent(props.titulo)}`)
 </script>
@@ -27,7 +28,7 @@ const linkJustWatch = computed(() => `https://www.justwatch.com/br/busca?q=${enc
     <div class="kicker">Onde assistir</div>
     <template v-if="classico">
       <button class="btn primary radius-md full-width" type="button" @click="assistir">Assistir grátis aqui</button>
-      <p class="nota-classico m-t-sx m-b-default">Domínio público, sem anúncios, pelo Internet Archive · {{ temLegenda(classico) ? 'legendado em português' : 'áudio original' }}</p>
+      <p class="nota-classico m-t-sx m-b-default">Domínio público, sem anúncios, pelo Internet Archive · {{ legendado ? 'legendado em português' : 'áudio original' }}</p>
     </template>
     <ProvedoresLista v-else :provedores="provedores" />
     <a class="btn primary-line full-width" :href="linkJustWatch" target="_blank" rel="noopener">

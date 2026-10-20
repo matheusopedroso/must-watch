@@ -2,18 +2,19 @@
 /*
  * Selo "▶ Assistir grátis" ao lado do tipo (Filme/Série) quando o filme está no acervo em
  * domínio público (utils/dominioPublico.js). Toca aqui mesmo, no player do App (PlayerTrailer.vue,
- * que segue tocando no canto ao trocar de tela), com o vídeo do Internet Archive.
- * Nada é consultado: o acervo está no código.
+ * que segue tocando no canto ao trocar de tela), com o vídeo do Internet Archive e, se o admin
+ * enviou, a legenda em português (composables/useClassicos.js).
  */
 import { computed } from 'vue'
-import { useUiStore } from '@/stores/ui'
-import { filmeDoAcervo, temLegenda, videoDoAcervo } from '@/utils/dominioPublico'
+import { useClassicos } from '@/composables/useClassicos'
+import { filmeDoAcervo } from '@/utils/dominioPublico'
 
 const props = defineProps({ midia: { type: Object, required: true } })
-const ui = useUiStore()
+const { legendaDe, assistir: assistirClassico } = useClassicos()
 
 const filme = computed(() => filmeDoAcervo(props.midia?.chave))
-const assistir = () => ui.abrirTrailer(videoDoAcervo(filme.value, props.midia.titulo))
+const legendado = computed(() => Boolean(filme.value?.video && legendaDe(filme.value)))
+const assistir = () => assistirClassico(props.midia)
 </script>
 
 <template>
@@ -21,7 +22,7 @@ const assistir = () => ui.abrirTrailer(videoDoAcervo(filme.value, props.midia.ti
     v-if="filme"
     class="selo-classico d-inline-flex align-center gap-sx"
     type="button"
-    :title="`Domínio público: assista ${midia.titulo} aqui, de graça, sem anúncios${temLegenda(filme) ? ', com legenda em português' : ''} (Internet Archive)`"
+    :title="`Domínio público: assista ${midia.titulo} aqui, de graça, sem anúncios${legendado ? ', com legenda em português' : ''} (Internet Archive)`"
     @click="assistir"
   >
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg>

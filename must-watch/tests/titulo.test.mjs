@@ -85,3 +85,11 @@ test('situação da série em português; desconhecida, nada', () => {
   assert.equal(statusDaSerie('Pilot'), null)
   assert.equal(statusDaSerie(undefined), null)
 })
+
+test('opcoesMaisAcoes: "Legenda em português" só para o admin e só em clássico do acervo', () => {
+  const nosferatu = { chave: 'filme:653', tipo: 'filme', id: 653, titulo: 'Nosferatu' }
+  const outro = { chave: 'filme:550', tipo: 'filme', id: 550, titulo: 'Clube da Luta' }
+  assert.ok(ids({ midia: nosferatu, ehAdmin: true }).includes('legenda'))
+  assert.equal(ids({ midia: nosferatu, ehAdmin: false }).includes('legenda'), false)
+  assert.equal(ids({ midia: outro, ehAdmin: true }).includes('legenda'), false)
+})
