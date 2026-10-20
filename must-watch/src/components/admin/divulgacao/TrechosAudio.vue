@@ -73,9 +73,9 @@ function mudarDuracao(chave, valor) {
     </p>
     <ul class="lista d-grid gap-sx">
       <li v-for="c in cenas" :key="c.chave" class="trecho d-grid gap-sx p-default radius-default">
-        <div class="d-flex flex-wrap align-center gap-sx">
-          <strong class="rotulo">{{ c.rotulo }}</strong>
-          <label class="btn-secundario escolher flex-center m-l-auto" :class="{ desativado: desativado || lendo === c.chave }">
+        <div class="d-flex align-center gap-sx">
+          <strong class="rotulo" :title="c.rotulo">{{ c.rotulo }}</strong>
+          <label class="btn-secundario escolher flex-center" :class="{ desativado: desativado || lendo === c.chave }">
             {{ lendo === c.chave ? 'Lendo…' : modelValue[c.chave] ? 'Trocar' : 'Escolher áudio' }}
             <input class="arquivo" type="file" accept="audio/*,video/*" :disabled="desativado || lendo === c.chave" @change="escolher(c.chave, $event)" />
           </label>
@@ -110,9 +110,13 @@ function mudarDuracao(chave, valor) {
 
 <style scoped>
 .legenda { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+/* colunas que encolhem: sem isto, um nome comprido esticava a grade para fora do cartão */
+.trechos, .lista, .trecho { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .lista { list-style: none; margin: 0; padding: 0; }
 .trecho { background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08); }
-.rotulo { min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* o nome ocupa o que sobrar (cortado com reticências) e o botão fica sempre na mesma linha */
+.rotulo { flex: 1 1 auto; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.escolher { flex: 0 0 auto; }
 .nome { color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .escolher { position: relative; cursor: pointer; }
 .escolher.desativado { opacity: 0.5; pointer-events: none; }
