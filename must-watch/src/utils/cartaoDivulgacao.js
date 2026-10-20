@@ -22,6 +22,7 @@ import { limparNomeEstudio } from '@/utils/nomeEstudio'
 import { estudioUnicoDaVersao } from '@/utils/estudiosDublagem'
 import { elencoDaVersao } from '@/utils/versoesDublagem'
 import { ordenarPorDestaque, personagemDeDestaque } from '@/utils/personagem'
+import { idDaPessoa } from '@/utils/pessoaLocal'
 
 export const FORMATOS = {
   feed: { rotulo: 'Feed (4:5)', largura: 1080, altura: 1350 },
@@ -301,6 +302,8 @@ const linhaDoGrupo = (g, { limpar = false } = {}) => ({
   dublador: String(g.dubladores[0]?.nome || '').trim(),
   foto: g.dubladores[0]?.foto || null,
   fotoPersonagem: g.ator.foto || null,
+  // para achar a foto final do dublador (a enviada ou a da wiki: services/fotosDasVozes.js)
+  pessoaId: idDaPessoa(g.dubladores[0]),
 })
 
 export const MAX_VOZES_DO_ELENCO = 6

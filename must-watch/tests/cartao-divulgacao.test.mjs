@@ -102,8 +102,8 @@ test('dublagens de um título: estúdio, ano e as primeiras vozes de cada versã
   const elenco = [{ id: 10, nome: 'Chris Sarandon', personagem: 'Jack Skellington', foto: '/chris.jpg' }, { id: 11, nome: 'Catherine O\'Hara', personagem: 'Sally' }, { id: 12, nome: 'Sem voz', personagem: 'X' }]
   const r = versoesDoCartao({ atores, elenco, versoes })
   assert.deepEqual(r, [
-    { id: 'v1', estudio: 'Megassom', ano: '1995', linhas: [{ personagem: 'Jack Skellington', dublador: 'Nelson Machado', foto: '/nelson.jpg', fotoPersonagem: '/chris.jpg' }, { personagem: 'Sally', dublador: 'Fulana', foto: null, fotoPersonagem: null }] },
-    { id: 'v2', estudio: 'Double Sound', ano: '1998', linhas: [{ personagem: 'Jack Skellington', dublador: 'Marcelo Coutinho', foto: null, fotoPersonagem: '/chris.jpg' }, { personagem: 'Sally', dublador: 'Fulana', foto: null, fotoPersonagem: null }] },
+    { id: 'v1', estudio: 'Megassom', ano: '1995', linhas: [{ personagem: 'Jack Skellington', dublador: 'Nelson Machado', foto: '/nelson.jpg', fotoPersonagem: '/chris.jpg', pessoaId: 'mw-nelson-machado' }, { personagem: 'Sally', dublador: 'Fulana', foto: null, fotoPersonagem: null, pessoaId: 'mw-fulana' }] },
+    { id: 'v2', estudio: 'Double Sound', ano: '1998', linhas: [{ personagem: 'Jack Skellington', dublador: 'Marcelo Coutinho', foto: null, fotoPersonagem: '/chris.jpg', pessoaId: 'mw-marcelo-coutinho' }, { personagem: 'Sally', dublador: 'Fulana', foto: null, fotoPersonagem: null, pessoaId: 'mw-fulana' }] },
   ])
   assert.deepEqual(versoesDoCartao({ atores, elenco, versoes: [versoes[0]] }), []) // uma dublagem só
   const d = dadosDaDivulgacao({ modelo: 'versoes', obra: { titulo: 'O Estranho Mundo de Jack', ano: '1993', poster: '/j', versoes: r } })

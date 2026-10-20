@@ -31,6 +31,12 @@ async function usar(p, obras) {
   pessoa.value = { id: String(p.id), nome: p.nome, foto: p.foto || null }
   candidatas.value = obrasParaEscolher(obras)
   escolhidas.value = escolhaInicialDeObras(candidatas.value)
+  // a foto das telas (a enviada ou a da wiki ganham quando estão marcadas; sem a do TMDB, valem)
+  try {
+    const { fotoFinalDaVoz } = await import('@/services/fotosDasVozes')
+    const foto = await fotoFinalDaVoz(String(p.id), p.foto || null)
+    if (pessoa.value?.id === String(p.id)) pessoa.value = { ...pessoa.value, foto }
+  } catch { /* segue com a que veio */ }
 }
 
 onMounted(async () => {

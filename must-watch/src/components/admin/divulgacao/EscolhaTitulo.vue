@@ -58,8 +58,15 @@ async function escolher(m) {
     }
     // animação: a foto do ator no TMDB é a de quem fez a voz original, não do personagem (o vídeo usa o pôster)
     const animacao = (ficha.generoIds || m.generoIds || []).map(Number).includes(16)
-    const elencos = elencosDoTitulo(dados)
-    base.value = { titulo: m.titulo, ano: m.ano || '', poster: m.poster || null, animacao, versoes: versoesDoCartao(dados), elencos, totalVersoes: dados.versoes.length }
+    // a foto de cada dublador é a mesma das telas: a enviada ou a da wiki contam (services/fotosDasVozes.js)
+    const { comFotosFinais } = await import('@/services/fotosDasVozes')
+    const comFotos = async (grupos) => {
+      const linhas = await comFotosFinais(grupos.flatMap((g) => g.linhas))
+      let i = 0
+      return grupos.map((g) => ({ ...g, linhas: g.linhas.map(() => linhas[i++]) }))
+    }
+    const [versoes, elencos] = await Promise.all([comFotos(versoesDoCartao(dados)), comFotos(elencosDoTitulo(dados))])
+    base.value = { titulo: m.titulo, ano: m.ano || '', poster: m.poster || null, animacao, versoes, elencos, totalVersoes: dados.versoes.length }
     // a dublagem mais recente vem marcada (é a que está nos streamings, na maioria das vezes)
     elencoId.value = elencos.at(-1)?.id || ''
   } catch (e) {
