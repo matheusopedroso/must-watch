@@ -264,7 +264,7 @@ onBeforeUnmount(() => {
 
       <section class="cartao palco d-grid gap-default">
         <div class="quadro position-relative">
-          <canvas ref="canvas" class="previa radius-default" :width="TAMANHO_VIDEO.largura" :height="TAMANHO_VIDEO.altura" aria-label="Prévia do vídeo"></canvas>
+          <canvas ref="canvas" class="tela-video radius-default" :width="TAMANHO_VIDEO.largura" :height="TAMANHO_VIDEO.altura" aria-label="Prévia do vídeo"></canvas>
           <p v-if="faltando || erro || (preparando && !desenhista)" class="aviso-previa p-default txt-align-center radius-default">
             {{ erro || faltando || 'Preparando o vídeo…' }}
           </p>
@@ -297,8 +297,9 @@ onBeforeUnmount(() => {
 @media (max-width: 899px) { .palco { order: -1; } }
 textarea.campo { resize: vertical; min-height: 160px; border-radius: 16px; line-height: 1.5; }
 .quadro { width: min(320px, 100%); margin-inline: auto; }
-/* o canvas tem 1080×1920: com altura automática ele mantém o 9:16 */
-.previa { display: block; width: 100%; height: auto; background: #14100b; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
+/* o canvas tem 1080×1920: com altura automática ele mantém o 9:16 (o nome não é .previa: essa classe
+   global, do modal, limita a altura e achatava a prévia) */
+.tela-video { display: block; width: 100%; height: auto; background: #14100b; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
 .aviso-previa {
   position: absolute; inset: auto 16px 16px; margin: 0;
   background: rgba(7, 5, 3, 0.8); color: var(--cream); font-size: 12px; line-height: 1.5;

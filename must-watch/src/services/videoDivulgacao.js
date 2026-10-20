@@ -213,9 +213,10 @@ function cenaPersonagem(ctx, cena, lt, alfa, v, im) {
   ctx.textAlign = 'center'
   nome.linhas.forEach((linha, i) => ctx.fillText(linha, CX, 380 + a + 96 + i * lh))
   if (cena.titulo) {
-    const obra = linhasDe(ctx, `em ${cena.titulo}`, `600 40px ${FONTE_UI}`, UTIL, 1)[0] || ''
+    // título comprido ("Harry Potter e as Relíquias da Morte - Parte 2") vai em até 2 linhas antes de cortar
+    const obra = linhasDe(ctx, `em ${cena.titulo}`, `600 40px ${FONTE_UI}`, UTIL, 2)
     ctx.fillStyle = APAGADO
-    ctx.fillText(obra, CX, 380 + a + 96 + (nome.linhas.length - 1) * lh + 64)
+    obra.forEach((linha, i) => ctx.fillText(linha, CX, 380 + a + 96 + (nome.linhas.length - 1) * lh + 64 + i * 52))
   }
   ctx.restore()
 }
