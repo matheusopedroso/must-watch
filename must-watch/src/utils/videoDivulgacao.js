@@ -134,6 +134,28 @@ export function audiosDoVideo(video, trechos = {}) {
 }
 
 /* as cenas que podem ganhar um trecho, com o nome que a tela mostra */
+export const MAX_TEMPO_POR_VOZ = 8
+
+/*
+ * Os marcadores para editar o áudio fora (CapCut): onde cada cena de voz entra no vídeo gravado e
+ * quanto tempo fica na tela. → [{ rotulo, inicio, duracao, texto }] e textoDosMarcadores() para copiar.
+ */
+export function marcadoresDoVideo(video) {
+  const rotulos = new Map(cenasComTrecho(video).map((c) => [c.chave, c.rotulo]))
+  return (video?.cenas || []).filter((c) => c.chave).map((c) => {
+    const inicio = Math.round((c.inicio + ENTRADA_AUDIO) * 10) / 10
+    const duracao = Math.round((c.fim - c.inicio - ENTRADA_AUDIO - TRANSICAO) * 10) / 10
+    return { rotulo: rotulos.get(c.chave), inicio, duracao, texto: `${tempoComDecimo(inicio)} · ${rotulos.get(c.chave)} (até ${String(duracao).replace('.', ',')} s)` }
+  })
+}
+export const textoDosMarcadores = (video) => marcadoresDoVideo(video).map((m) => m.texto).join('\n')
+
+/* "0:03,2" (o CapCut mostra os décimos) */
+export const tempoComDecimo = (s) => {
+  const t = Math.max(0, Math.round(s * 10) / 10)
+  return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0').replace('.', ',')}`
+}
+
 export function cenasComTrecho(video) {
   return (video?.cenas || []).filter((c) => c.chave).map((c) => ({
     chave: c.chave,
@@ -187,7 +209,11 @@ export function marcarVozesNovas(versoes = []) {
  * voz:  { nome, foto, obras: [{ personagem, titulo, poster }] }  (o que Escolher voz emite)
  * obra: { titulo, ano, poster, versoes: [{ estudio, ano, linhas: [{ personagem, dublador }] }] }
  */
-export function montarVideo({ roteiro = 'voz', cor = CORES[0].cor, textos = {}, voz = null, obra = null, posteres = [], trechos = {} } = {}) {
+export function montarVideo({
+  roteiro = 'voz', cor = CORES[0].cor, textos = {}, voz = null, obra = null, posteres = [], trechos = {}, tempoPorVoz = null,
+} = {}) {
+  // quanto cada voz fica na tela (para encaixar a fala depois, no CapCut): nunca menos que o padrão
+  const porVoz = (padrao) => Math.max(padrao, Math.min(MAX_TEMPO_POR_VOZ, Number(tempoPorVoz) || 0))
   const base = roteiroPorId(roteiro)
   const t = (campo) => preencher(textos[campo] ?? base[campo], voz, null, obra)
   const comum = { roteiro: base.id, cor, dominio: DOMINIO, tamanho: TAMANHO_VIDEO }
@@ -201,7 +227,7 @@ export function montarVideo({ roteiro = 'voz', cor = CORES[0].cor, textos = {}, 
       ...personagens.map((p, i) => ({
         tipo: 'personagem', indice: i, total: personagens.length, chave: chaveDaCena('personagem', `${p.personagem}|${p.titulo}`), ...p,
         audio: duracaoDoTrecho(trechos[chaveDaCena('personagem', `${p.personagem}|${p.titulo}`)]),
-        duracao: duracaoComTrecho(DURACAO.personagem, trechos[chaveDaCena('personagem', `${p.personagem}|${p.titulo}`)]),
+        duracao: duracaoComTrecho(porVoz(DURACAO.personagem), trechos[chaveDaCena('personagem', `${p.personagem}|${p.titulo}`)]),
       })),
       { tipo: 'revelacao', duracao: DURACAO.revelacao },
       { tipo: 'final', duracao: DURACAO.final },
@@ -230,7 +256,7 @@ export function montarVideo({ roteiro = 'voz', cor = CORES[0].cor, textos = {}, 
       ...linhas.map((l, i) => ({
         tipo: 'vozDoElenco', indice: i, total: linhas.length, chave: chave(l), ...l,
         audio: duracaoDoTrecho(trechos[chave(l)]),
-        duracao: duracaoComTrecho(DURACAO.vozDoElenco, trechos[chave(l)]),
+        duracao: duracaoComTrecho(porVoz(DURACAO.vozDoElenco), trechos[chave(l)]),
       })),
       ...(linhas.length > 1 ? [{ tipo: 'elencoTodo', duracao: DURACAO.elencoTodo }] : []),
       { tipo: 'final', duracao: DURACAO.final },
@@ -267,7 +293,7 @@ export function montarVideo({ roteiro = 'voz', cor = CORES[0].cor, textos = {}, 
     ...versoes.map((v, i) => ({
       tipo: 'versao', indice: i, total: versoes.length, chave: chaveDaCena('versao', `${i}|${v.estudio}|${v.ano}`), ...v,
       audio: duracaoDoTrecho(trechos[chaveDaCena('versao', `${i}|${v.estudio}|${v.ano}`)]),
-      duracao: duracaoComTrecho(DURACAO.versao, trechos[chaveDaCena('versao', `${i}|${v.estudio}|${v.ano}`)]),
+      duracao: duracaoComTrecho(porVoz(DURACAO.versao), trechos[chaveDaCena('versao', `${i}|${v.estudio}|${v.ano}`)]),
     })),
     { tipo: 'pergunta', duracao: DURACAO.pergunta },
     { tipo: 'final', duracao: DURACAO.final },

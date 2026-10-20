@@ -21,8 +21,8 @@ import EscolhaTitulo from '@/components/admin/divulgacao/EscolhaTitulo.vue'
 import EscolhaVoz from '@/components/admin/divulgacao/EscolhaVoz.vue'
 import { CORES } from '@/utils/cartaoDivulgacao'
 import {
-  CAMPOS_DO_ROTEIRO, ROTEIROS, TAMANHO_VIDEO, audiosDoVideo, cenasComTrecho, duracaoGravada, legendaDoVideo, montarVideo, nomeDoVideo,
-  roteiroPorId, tempoDoVideo,
+  CAMPOS_DO_ROTEIRO, MAX_TEMPO_POR_VOZ, ROTEIROS, TAMANHO_VIDEO, audiosDoVideo, cenasComTrecho, duracaoGravada, legendaDoVideo,
+  marcadoresDoVideo, montarVideo, nomeDoVideo, roteiroPorId, tempoDoVideo, textoDosMarcadores,
 } from '@/utils/videoDivulgacao'
 import { useUiStore } from '@/stores/ui'
 
@@ -54,12 +54,25 @@ const trechos = computed({
 })
 const duracoesDosTrechos = computed(() => Object.fromEntries(Object.entries(trechos.value).map(([k, t]) => [k, t.duracao])))
 
+/* quanto cada voz fica na tela: mais tempo deixa espaço para encaixar a fala no CapCut */
+const tempoPorVoz = ref(0) // 0 = o padrão do roteiro
+
 /* pôsteres em alta: completam o fundo quando a voz tem poucos títulos */
 const { posteres } = useMaterialDivulgacao()
 const video = computed(() => montarVideo({
   roteiro: roteiro.value, cor: cor.value, textos: editados[roteiro.value], voz: voz.value, obra: obra.value, posteres: posteres.value,
-  trechos: duracoesDosTrechos.value,
+  trechos: duracoesDosTrechos.value, tempoPorVoz: tempoPorVoz.value,
 }))
+// onde cada fala entra no vídeo gravado (para posicionar o áudio no CapCut)
+const marcadores = computed(() => marcadoresDoVideo(video.value))
+async function copiarMarcadores() {
+  try {
+    await navigator.clipboard.writeText(textoDosMarcadores(video.value))
+    ui.avisar('Marcadores copiados ✓')
+  } catch {
+    ui.avisar('Não foi possível copiar. Selecione o texto e copie à mão.')
+  }
+}
 const cenasDeAudio = computed(() => cenasComTrecho(video.value))
 const audios = computed(() => audiosDoVideo(video.value, duracoesDosTrechos.value))
 const som = useAudioDaPrevia()
@@ -255,6 +268,13 @@ onBeforeUnmount(() => {
         <p class="dica">
           {{ DICAS[roteiro] }}
         </p>
+        <label class="d-grid gap-sx">
+          <span class="legenda txt-color-muted">
+            Tempo de cada voz na tela: {{ tempoPorVoz ? `${String(tempoPorVoz).replace('.', ',')} s` : 'padrão' }}
+          </span>
+          <input v-model.number="tempoPorVoz" class="linha-tempo" type="range" min="0" :max="MAX_TEMPO_POR_VOZ" step="0.5" :disabled="gravando" aria-label="Tempo de cada voz na tela" />
+          <span class="dica">Vai pôr o áudio no CapCut? Dê tempo para a fala caber (3 a 5 s costuma bastar).</span>
+        </label>
         <TrechosAudio
           v-if="cenasDeAudio.length" v-model="trechos" :cenas="cenasDeAudio" :desativado="gravando"
           :sem-audio-na-gravacao="formaVerificada && forma?.via === 'tempo-real'" @ouvir="som.ouvir($event)" @liberar="som.liberar()"
@@ -284,6 +304,15 @@ onBeforeUnmount(() => {
           </div>
           <p v-if="extensao === 'WEBM'" class="dica">WebM: envie pelo TikTok no computador (tiktok.com/upload). Pelo celular, prefira gravar no Chrome atualizado, que sai em MP4.</p>
         </div>
+
+        <details v-if="marcadores.length" class="marcadores p-default radius-default">
+          <summary class="legenda txt-color-muted">Marcadores para o CapCut ({{ marcadores.length }})</summary>
+          <p class="dica m-t-sx">Onde cada fala entra no vídeo gravado e quanto tempo ela tem até a cena sair.</p>
+          <ol class="lista-marcadores d-grid gap-sx m-t-sx">
+            <li v-for="m in marcadores" :key="m.texto">{{ m.texto }}</li>
+          </ol>
+          <button class="btn-secundario m-t-default" type="button" @click="copiarMarcadores">Copiar marcadores</button>
+        </details>
 
         <label class="d-grid gap-sx">
           <span class="legenda txt-color-muted">Legenda do post (pode editar)</span>
@@ -343,5 +372,8 @@ textarea.campo { resize: vertical; min-height: 160px; border-radius: 16px; line-
 .barra span { display: block; height: 100%; background: var(--gold); transition: width 0.2s linear; }
 .pronto { border: 1px solid rgba(111, 168, 160, 0.5); background: rgba(111, 168, 160, 0.08); }
 .aviso-formato { margin: 0; border: 1px dashed rgba(217, 138, 120, 0.6); color: #d98a78; font-size: 12px; }
+.marcadores { border: 1px solid rgba(244, 237, 224, 0.08); background: rgba(244, 237, 224, 0.03); }
+.marcadores summary { cursor: pointer; }
+.lista-marcadores { margin: 0; padding-left: 24px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .btn-link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 </style>

@@ -170,3 +170,22 @@ test('elencos do título: um por dublagem da ficha; sem versões, um só com a 1
   assert.deepEqual(unico[0].linhas.map((l) => [l.personagem, l.dublador, l.foto, l.fotoPersonagem]), [['Wednesday Addams', 'Laura Castro', '/l.jpg', '/j.jpg'], ['Enid', 'Bruna Laynes', null, '/e.jpg']])
   assert.deepEqual(elencosDoTitulo({ atores: {}, elenco }), [])
 })
+
+test('CapCut: tempo por voz e os marcadores de onde cada fala entra', async () => {
+  const { marcadoresDoVideo, textoDosMarcadores, tempoComDecimo, MAX_TEMPO_POR_VOZ } = await import('@/utils/videoDivulgacao')
+  const padrao = montarVideo({ roteiro: 'voz', voz: VOZ })
+  const longo = montarVideo({ roteiro: 'voz', voz: VOZ, tempoPorVoz: 5 })
+  const cena = longo.cenas.find((c) => c.tipo === 'personagem')
+  assert.equal(Math.round((cena.fim - cena.inicio) * 10) / 10, 5)
+  assert.ok(Math.abs(longo.duracao - padrao.duracao - 3 * (5 - DURACAO.personagem)) < 0.05)
+  // menos que o padrão não encurta; mais que o máximo é cortado
+  assert.equal(montarVideo({ roteiro: 'voz', voz: VOZ, tempoPorVoz: 1 }).duracao, padrao.duracao)
+  const max = montarVideo({ roteiro: 'voz', voz: VOZ, tempoPorVoz: 30 }).cenas.find((c) => c.tipo === 'personagem')
+  assert.equal(Math.round((max.fim - max.inicio) * 10) / 10, MAX_TEMPO_POR_VOZ)
+  const m = marcadoresDoVideo(longo)
+  assert.equal(m.length, 3)
+  assert.equal(m[0].inicio, Math.round((cena.inicio + ENTRADA_AUDIO) * 10) / 10)
+  assert.match(textoDosMarcadores(longo), /^0:03,2 · Lula Molusco · Bob Esponja \(até 4,3 s\)\n/)
+  assert.equal(tempoComDecimo(3.15), '0:03,2')
+  assert.equal(tempoComDecimo(65.04), '1:05,0')
+})
