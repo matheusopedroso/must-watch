@@ -24,6 +24,17 @@ import RecentesBusca from '@/components/busca/RecentesBusca.vue'
 import PessoasEncontradas from '@/components/busca/PessoasEncontradas.vue'
 import PersonagensEncontrados from '@/components/busca/PersonagensEncontrados.vue'
 
+/*
+ * Atalhos da dublagem (no início da busca). Ícones como caminhos SVG (traço, 24×24);
+ * `curto` é o nome que aparece embaixo do ícone no celular.
+ */
+const ATALHOS = [
+  { rota: 'estudios', titulo: 'Estúdios de dublagem', curto: 'Estúdios', descricao: 'Os estúdios, seus títulos e dubladores', icone: ['M4 20h16', 'M6 20V10l6-5 6 5v10', 'M10 20v-5h4v5'] },
+  { rota: 'dubladores', titulo: 'Dubladores', curto: 'Dubladores', descricao: 'As vozes e os títulos que dublaram', icone: ['M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z', 'M5 11a7 7 0 0 0 14 0', 'M12 18v3'] },
+  { rota: 'redublagens', titulo: 'Redublagens', curto: 'Redublagens', descricao: 'Títulos com mais de uma dublagem: compare as vozes', icone: ['M4 8h12l-3-3', 'M20 16H8l3 3'] },
+  { rota: 'jogo-voz', titulo: 'Jogo da voz', curto: 'Jogo da voz', descricao: 'O desafio do dia e o jogo livre: quem dubla quem?', icone: ['M7 7h10a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-3a4 4 0 0 1 4-4z', 'M8 11v3M6.5 12.5h3', 'M15 12h.01M17.5 13.5h.01'] },
+]
+
 const pessoasStore = usePessoasStore()
 const recentes = useRecentesStore()
 
@@ -158,47 +169,18 @@ onActivated(focarSeVazio)
   </div>
 
   <template v-if="estado === 'inicio'">
+    <!-- no celular viram 4 ícones com o nome curto embaixo; do tablet para cima, cartões com a descrição -->
     <nav class="atalhos" aria-label="Atalhos da dublagem">
-    <RouterLink class="atalho" :to="{ name: 'estudios' }">
-      <span class="atalho-icone" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M4 20h16" /><path d="M6 20V10l6-5 6 5v10" /><path d="M10 20v-5h4v5" /></svg>
-      </span>
-      <span class="atalho-texto">
-        <strong>Estúdios de dublagem</strong>
-        <small>Os estúdios, seus títulos e dubladores</small>
-      </span>
-      <IconeApp nome="seta-direita" class="atalho-seta" />
-    </RouterLink>
-    <RouterLink class="atalho" :to="{ name: 'dubladores' }">
-      <span class="atalho-icone" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" /></svg>
-      </span>
-      <span class="atalho-texto">
-        <strong>Dubladores</strong>
-        <small>As vozes e os títulos que dublaram</small>
-      </span>
-      <IconeApp nome="seta-direita" class="atalho-seta" />
-    </RouterLink>
-    <RouterLink class="atalho" :to="{ name: 'redublagens' }">
-      <span class="atalho-icone" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M4 8h12l-3-3" /><path d="M20 16H8l3 3" /></svg>
-      </span>
-      <span class="atalho-texto">
-        <strong>Redublagens</strong>
-        <small>Títulos com mais de uma dublagem: compare as vozes</small>
-      </span>
-      <IconeApp nome="seta-direita" class="atalho-seta" />
-    </RouterLink>
-    <RouterLink class="atalho" :to="{ name: 'jogo-voz' }">
-      <span class="atalho-icone" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="4" /><path d="M8 11v3M6.5 12.5h3" /><path d="M15 12h.01M17.5 13.5h.01" /></svg>
-      </span>
-      <span class="atalho-texto">
-        <strong>Jogo da voz</strong>
-        <small>O desafio do dia e o jogo livre: quem dubla quem?</small>
-      </span>
-      <IconeApp nome="seta-direita" class="atalho-seta" />
-    </RouterLink>
+      <RouterLink v-for="a in ATALHOS" :key="a.rota" class="atalho" :to="{ name: a.rota }" :aria-label="a.titulo">
+        <span class="atalho-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path v-for="(d, i) in a.icone" :key="i" :d="d" /></svg>
+        </span>
+        <span class="atalho-texto">
+          <strong><span class="nome-longo">{{ a.titulo }}</span><span class="nome-curto">{{ a.curto }}</span></strong>
+          <small>{{ a.descricao }}</small>
+        </span>
+        <IconeApp nome="seta-direita" class="atalho-seta" />
+      </RouterLink>
     </nav>
     <p class="secao">Em alta esta semana</p>
     <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="emAltaVisiveis" :esqueletos="carregandoEmAlta ? 4 : 0" />
@@ -355,7 +337,8 @@ onActivated(focarSeVazio)
   flex-wrap: wrap;
 }
 .atalhos {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 8px;
+  /* 2 × 2 (com 4 atalhos, o auto-fit deixava 3 + 1 sobrando) */
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
   width: min(1040px, calc(100% - 32px)); margin: 8px auto 24px;
 }
 .atalho {
@@ -370,6 +353,19 @@ onActivated(focarSeVazio)
 .atalho-texto { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .atalho-texto strong { font-family: var(--ui); font-size: 14px; }
 .atalho-texto small { color: var(--muted); font-size: 12px; }
+.nome-curto { display: none; }
+/* celular: 4 ícones lado a lado, com o nome curto embaixo (os cartões ocupavam a tela inteira) */
+@media (max-width: 599px) {
+  .atalhos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .atalho { flex-direction: column; justify-content: flex-start; gap: 8px; padding: 8px 4px; text-align: center; background: none; border: 0; }
+  .atalho-icone { width: 56px; height: 56px; border-radius: 16px; border: 1px solid rgba(var(--gold-rgb), 0.24); background: rgba(var(--gold-rgb), 0.12); }
+  .atalho:hover .atalho-icone, .atalho:focus-visible .atalho-icone { border-color: rgba(var(--gold-rgb), 0.6); }
+  .atalho-icone svg { width: 24px; height: 24px; }
+  .atalho-texto { flex: 0 0 auto; width: 100%; }
+  .atalho-texto strong { font-size: 11px; font-weight: 600; line-height: 1.2; color: rgba(246, 239, 221, 0.86); }
+  .atalho-texto small, .atalho-seta, .nome-longo { display: none; }
+  .nome-curto { display: inline; }
+}
 .secao {
   font-size: 11px;
   letter-spacing: 0.2em;
