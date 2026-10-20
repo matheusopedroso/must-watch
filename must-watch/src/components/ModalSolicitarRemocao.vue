@@ -4,6 +4,7 @@
  * Aberto a qualquer visitante; vai para Painel → Remoções.
  */
 import { ref, watch } from 'vue'
+import { EMAIL_CONTATO, mailtoContato } from '@/utils/dominio'
 import ModalBase from '@/components/ModalBase.vue'
 import { criarPedidoRemocaoFirebase } from '@/services/firebase/remocoes'
 
@@ -58,7 +59,8 @@ async function enviar() {
     <h2 class="titulo">Solicitar remoção ou correção</h2>
     <p class="descricao">
       Sobre <b>{{ pessoa?.nome }}</b>. Se você é a pessoa, o autor da foto ou o responsável pelo conteúdo,
-      descreva o pedido. Ele é analisado e atendido o quanto antes.
+      descreva o pedido. Ele é analisado e atendido o quanto antes. Prefere e-mail?
+      <a :href="mailtoContato(`Correção: ${pessoa?.nome || ''}`)">{{ EMAIL_CONTATO }}</a>
     </p>
 
     <div class="tipos" role="radiogroup" aria-label="O que precisa mudar">

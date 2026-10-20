@@ -6,7 +6,7 @@
  * Cada modelo: { id, rotulo, tipos, etapa?, convite?, texto(v) } — `etapa` é para onde o contato vai
  * ao "copiar e marcar"; `convite` diz que o texto pede um código de convite.
  */
-import { origemPublica } from '@/utils/dominio'
+import { EMAIL_CONTATO, origemPublica } from '@/utils/dominio'
 import { linkDoConvite } from '@/utils/listaEspera'
 import { linkDaPagina } from '@/utils/contatosDivulgacao'
 import { ordenarPorDestaque, personagemDeDestaque } from '@/utils/personagem'
@@ -81,6 +81,7 @@ export const MODELOS = [
       `Oi, ${v.nome}! Montei uma página com os seus trabalhos de dublagem no Must Watch, um app sobre a dublagem brasileira${trabalhos(v) ? `: ${trabalhos(v)}` : ''}.`,
       'Os dados vêm da Dublagem Wiki e de fichas, então pode ter erro: tem algum personagem faltando ou que não é seu? Corrijo na hora.',
       v.pagina && `A página abre sem cadastro: ${v.pagina}`,
+      `Se preferir, é só escrever para ${EMAIL_CONTATO}.`,
     ),
   },
   {
@@ -89,6 +90,7 @@ export const MODELOS = [
       `Oi, ${v.nome}! Acompanho o conteúdo de vocês sobre dublagem${v.papeis ? ` (${v.papeis})` : ''}.`,
       'Estou fazendo o Must Watch, um app que cruza a dublagem brasileira de milhares de filmes e séries: quem dublou cada personagem, as redublagens, as vozes que mais se repetem. Sai muito dado que pode virar pauta para vocês, como os títulos com mais dublagens diferentes ou o mesmo personagem com vozes diferentes em cada versão.',
       'Posso mandar uma lista pronta, com as fontes? É de vocês, sem precisar citar o app.',
+      `Se for melhor por e-mail: ${EMAIL_CONTATO}`,
     ),
   },
   {

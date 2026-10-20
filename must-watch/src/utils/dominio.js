@@ -9,6 +9,10 @@ export const DOMINIO = 'mustwatch.com.br'
 export const SITE = `https://${DOMINIO}`
 export const DOMINIOS_ANTIGOS = ['mustwatch-app.web.app', 'mustwatch-app.firebaseapp.com']
 
+/* o e-mail de contato (dubladores, parcerias, imprensa): rodapé, Sobre, pedido de correção e mensagens */
+export const EMAIL_CONTATO = `contato@${DOMINIO}`
+export const mailtoContato = (assunto = '') => `mailto:${EMAIL_CONTATO}${assunto ? `?subject=${encodeURIComponent(assunto)}` : ''}`
+
 const PRODUCAO = new Set([DOMINIO, `www.${DOMINIO}`, ...DOMINIOS_ANTIGOS])
 
 /* o app no ar (qualquer endereço dele); fora disso: localhost e canais de teste do Hosting */

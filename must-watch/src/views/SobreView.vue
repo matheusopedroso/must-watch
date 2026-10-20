@@ -4,6 +4,7 @@
  * dados (créditos exigidos pelas fontes). Página pública, boa para divulgação.
  */
 import { RouterLink } from 'vue-router'
+import { EMAIL_CONTATO, mailtoContato } from '@/utils/dominio'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import BotaoVoltar from '@/components/BotaoVoltar.vue'
 import { useContaStore } from '@/stores/conta'
@@ -78,7 +79,15 @@ const build = __APP_BUILD__
       <h2>Remoção ou correção</h2>
       <p>
         Se você é dublador, autor de uma foto ou responsável por algum conteúdo, use o link
-        <b>“Solicitar remoção ou correção”</b> na página da pessoa. Os pedidos são atendidos o quanto antes.
+        <b>“Solicitar remoção ou correção”</b> na página da pessoa, ou escreva para
+        <a :href="mailtoContato('Correção no Must Watch')">{{ EMAIL_CONTATO }}</a>. Os pedidos são atendidos o quanto antes.
+      </p>
+    </section>
+
+    <section class="bloco">
+      <h2>Contato</h2>
+      <p>
+        Dubladores, estúdios, canais e imprensa: <a :href="mailtoContato('Contato pelo Must Watch')">{{ EMAIL_CONTATO }}</a>.
       </p>
     </section>
 

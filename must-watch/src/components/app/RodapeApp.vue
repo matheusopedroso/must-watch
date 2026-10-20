@@ -5,6 +5,7 @@
  * do "Agora não". Antes os créditos ficavam escondidos em Perfil → App.
  */
 import { RouterLink } from 'vue-router'
+import { EMAIL_CONTATO, mailtoContato } from '@/utils/dominio'
 import { useInstalacaoStore } from '@/stores/instalacao'
 import { useUiStore } from '@/stores/ui'
 
@@ -23,6 +24,8 @@ const ui = useUiStore()
       <RouterLink class="alvo-toque-texto" :to="{ name: 'sobre' }">Sobre o Must Watch e créditos</RouterLink>
       <span aria-hidden="true">·</span>
       <button class="alvo-toque-texto" type="button" @click="ui.abrirRelato()">Reportar um problema</button>
+      <span aria-hidden="true">·</span>
+      <a class="alvo-toque-texto" :href="mailtoContato('Contato pelo Must Watch')" :title="EMAIL_CONTATO">Contato</a>
       <template v-if="instalacao.modo">
         <span aria-hidden="true">·</span>
         <button class="alvo-toque-texto" type="button" @click="instalacao.pedirBanner()">Instalar o app</button>
