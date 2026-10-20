@@ -23,6 +23,7 @@
  */
 import { DOMINIO } from '@/utils/dominio'
 import { TAMANHOS, quebrarEmLinhas, textoDaMedia } from '@/utils/cartaoCompartilhar'
+import { caminhoPelaPonte } from '@/utils/imagemPonte'
 
 export const FONTE_TITULO = '"Archivo Black", "Archivo", system-ui, sans-serif'
 export const FONTE_UI = '"Archivo", system-ui, sans-serif'
@@ -49,16 +50,12 @@ async function porFetch(url, cache = 'default') {
 }
 
 /*
- * A mesma imagem, pela nossa origem (ver firebase.json e functions/imagemProxy.js).
- * Só vale para o TMDB: qualquer outro endereço devolve null e não chega a chamar a ponte.
+ * A mesma imagem, pela nossa origem (ver firebase.json e functions/imagemProxy.js). Vale para as
+ * três origens de foto do app, que não mandam CORS para o canvas: o TMDB, a Dublagem Wiki e o
+ * Storage do projeto (as fotos enviadas pelo admin). Qualquer outro endereço devolve null e vai direto.
+ * A regra fica em utils/imagemPonte.js (com teste).
  */
-export function urlPelaPonte(url) {
-  try {
-    const u = new URL(url, window.location.origin)
-    if (u.hostname !== 'image.tmdb.org') return null
-    return `${window.location.origin}/img${u.pathname}`
-  } catch { return null }
-}
+export const urlPelaPonte = (url) => (typeof window === 'undefined' ? null : caminhoPelaPonte(url, window.location.origin))
 
 /* null quando não dá — quem desenha trata a ausência, não quebra */
 export async function carregarImagem(url) {

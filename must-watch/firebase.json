@@ -47,8 +47,8 @@
     ],
     "rewrites": [
       {
-        "comment": "ponte para as imagens do TMDB (que não mandam CORS), para a imagem de compartilhar poder desenhá-las no canvas. Ver functions/imagemProxy.js",
-        "source": "/img/t/p/**",
+        "comment": "ponte para as imagens sem CORS (TMDB, Dublagem Wiki e as fotos do Storage), para o canvas dos cartões, vídeos e imagem de compartilhar poder desenhá-las. Ver functions/imagemProxy.js",
+        "source": "/img/**",
         "function": { "functionId": "imagemProxy", "region": "southamerica-east1" }
       },
       {
