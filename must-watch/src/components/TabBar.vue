@@ -10,6 +10,7 @@ import { useConfigStore } from '@/stores/config'
 import { abasEscolhidas } from '@/utils/aparencia'
 import { usePlano } from '@/composables/usePlano'
 import { voltarAoTopo } from '@/router/rolagem'
+import { focarCampoBusca } from '@/utils/focarBusca'
 
 const props = defineProps({
   navegacaoOculta: { type: Boolean, default: false },
@@ -46,7 +47,15 @@ const abasPc = computed(() => (conta.usuario?.admin
 const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWith(para))
 // tocar na aba da tela que já está aberta: volta ao topo (como nos apps) — o link segue normal
 // (tira a ?aba/filtro), e sem isso a página ficava parada onde estava
-const tocarAba = (para) => { if (route.path === para) voltarAoTopo() }
+/*
+ * Tocar na aba em que já se está: volta ao topo; na Busca, sobe e foca o campo (o 1º toque só abre
+ * a tela, sem teclado; o 2º é o "quero digitar").
+ */
+function tocarAba(para) {
+  if (route.path !== para) return
+  voltarAoTopo()
+  if (route.name === 'busca') focarCampoBusca()
+}
 </script>
 
 <template>

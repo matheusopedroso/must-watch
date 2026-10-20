@@ -4,7 +4,7 @@
  * (atraso ao digitar, cancelar a anterior, carregar mais) é useBusca; as regras, utils/busca.js;
  * os recentes e as listas de pessoas, components/busca/.
  */
-import { computed, onActivated, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { emAlta } from '@/services/tmdb/descoberta'
 import { usePessoasStore } from '@/stores/pessoas'
@@ -113,15 +113,9 @@ async function carregarEmAlta() {
   }
 }
 
-function focarSeVazio() {
-  if (!texto.value) setTimeout(() => campo.value?.focus(), 150)
-}
-
-onMounted(() => {
-  carregarEmAlta()
-  focarSeVazio()
-})
-onActivated(focarSeVazio)
+// o campo não ganha foco ao abrir (no celular o teclado cobria a tela): só no 2º toque na aba
+// Buscar (TabBar.vue) ou no atalho "/" (App.vue) — utils/focarBusca.js
+onMounted(carregarEmAlta)
 </script>
 
 <template>

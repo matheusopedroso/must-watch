@@ -17,6 +17,7 @@ import { useUiStore } from '@/stores/ui'
 import { useTraktStore } from '@/stores/trakt'
 import { useContaStore } from '@/stores/conta'
 import { useInstalacaoStore } from '@/stores/instalacao'
+import { focarCampoBusca } from '@/utils/focarBusca'
 
 const route = useRoute()
 const router = useRouter()
@@ -75,12 +76,7 @@ useEventListener(window, 'keydown', async (e) => {
   if (alvo?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(alvo?.tagName)) return
   e.preventDefault()
   if (route.name !== 'busca') await router.push({ name: 'busca' })
-  // a tela pode estar montando: tenta focar por alguns quadros
-  for (let i = 0; i < 10; i++) {
-    const campo = document.getElementById('campo-busca')
-    if (campo) { campo.focus(); campo.select?.(); return }
-    await new Promise((ok) => requestAnimationFrame(ok))
-  }
+  await focarCampoBusca({ selecionar: true })
 })
 
 onMounted(() => {
