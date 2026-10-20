@@ -1,7 +1,10 @@
 <script setup>
-/* Aba "Listas" da tela de Listas: "Quero ver" e as listas criadas. */
+/*
+ * Aba "Listas" da tela de Listas: "Quero ver" e as listas criadas, com "Nova lista" e
+ * "Importar lista" (ModalImportarLista.vue, baixado só quando é aberto).
+ */
 import IconeApp from '@/components/IconeApp.vue'
-import { computed } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import CapaLista from '@/components/CapaLista.vue'
 import { useListasStore } from '@/stores/listas'
@@ -11,6 +14,16 @@ import { posterDaCapa } from '@/utils/capaLista'
 
 const listas = useListasStore()
 const ui = useUiStore()
+
+const ModalImportarLista = defineAsyncComponent(() => import('@/components/ModalImportarLista.vue'))
+const importando = ref(false)
+const importarMontado = ref(false)
+async function abrirImportar() {
+  // a lista vai para a conta: precisa estar logado, como para criar uma
+  if (!(await ui.exigirLogin('lista', abrirImportar))) return
+  importarMontado.value = true
+  importando.value = true
+}
 
 /* "Quero ver" sempre primeiro, depois as listas criadas (mais novas antes) */
 const cartoes = computed(() => [
@@ -31,7 +44,12 @@ const cartoes = computed(() => [
       <IconeApp nome="mais" />
       Nova lista
     </button>
+    <button class="nova importar" @click="abrirImportar">
+      <IconeApp nome="importar" />
+      Importar lista
+    </button>
   </div>
+  <ModalImportarLista v-if="importarMontado" :aberto="importando" @fechar="importando = false" />
 
   <div class="grade">
     <RouterLink v-for="c in cartoes" :key="c.id" :to="`/listas/${c.id}`" class="cartao">
@@ -55,6 +73,8 @@ const cartoes = computed(() => [
 <style scoped>
 .acoes {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: center;
 margin: -4px 0 24px;
 }
@@ -73,6 +93,7 @@ padding: 8px 16px;
   cursor: pointer;
   transition: transform 0.15s;
 }
+.nova.importar { background: none; color: var(--gold); border: 1px solid rgba(var(--gold-rgb), 0.5); }
 .nova:hover {
   transform: translateY(-2px);
 }

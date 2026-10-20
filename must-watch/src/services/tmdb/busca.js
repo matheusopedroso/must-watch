@@ -20,6 +20,29 @@ export async function procurarFilme(nome, ano) {
   return escolherFilme([], await consulta({}), nome, ano)
 }
 
+/* Uma série pelo nome e ano (importar lista): o mesmo critério do filme */
+export async function procurarSerie(nome, ano) {
+  const consulta = (extra) => tmdb('search/tv', { query: nome, include_adult: false, ...extra })
+    .then((d) => (d.results || []).map((x) => normalizar(x, 'serie')))
+  const comAno = ano ? await consulta({ first_air_date_year: ano }) : []
+  if (comAno.length) return escolherFilme(comAno, [], nome, ano)
+  return escolherFilme([], await consulta({}), nome, ano)
+}
+
+/*
+ * Um pedido da importação de lista (utils/importarLista.js): pelo código do IMDb quando vier (o
+ * /find do TMDB, exato); senão pelo nome e ano — filme primeiro (série, se o CSV disse que é).
+ */
+export async function procurarTitulo({ nome, ano, imdb, tipo } = {}) {
+  if (imdb) {
+    const [m] = await acharPorCodigo({ fonte: 'imdb', codigo: imdb }).catch(() => [])
+    if (m) return m
+  }
+  if (!nome) return null
+  if (tipo === 'serie') return (await procurarSerie(nome, ano)) || procurarFilme(nome, ano)
+  return (await procurarFilme(nome, ano)) || procurarSerie(nome, ano)
+}
+
 /*
  * Um título pelo código/link de outro site (utils/codigoExterno.js): IMDb pelo /find do TMDB,
  * link do TMDB direto. Código de episódio do IMDb traz a série. → [mídia] (vazio se não achou)

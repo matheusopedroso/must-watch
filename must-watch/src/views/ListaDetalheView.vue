@@ -2,7 +2,7 @@
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
-import { ref, computed, nextTick, reactive } from 'vue'
+import { ref, computed, defineAsyncComponent, nextTick, reactive } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import ItemMidia from '@/components/ItemMidia.vue'
@@ -13,6 +13,15 @@ import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
 import { plural, tempoRelativo, resumoTipos } from '@/utils/midia'
 import { idPublico, linkListaPublica } from '@/utils/listasPublicas'
+
+// a roleta (sortear um título para ver hoje): o código só baixa quando alguém gira
+const ModalRoleta = defineAsyncComponent(() => import('@/components/ModalRoleta.vue'))
+const roletaAberta = ref(false)
+const roletaMontada = ref(false)
+function abrirRoleta() {
+  roletaMontada.value = true
+  roletaAberta.value = true
+}
 
 /* o id vem da URL (/listas/:id); "quero-ver" é a lista fixa */
 const props = defineProps({ id: { type: String, required: true } })
@@ -171,8 +180,12 @@ async function excluir() {
     </form>
     <CabecalhoTela v-else :titulo="nome" :subtitulo="subtitulo" />
 
-    <div v-if="itens.length" class="filtro-lista d-flex gap-sx">
+    <div v-if="itens.length" class="filtro-lista d-flex flex-wrap align-center gap-sx">
       <ChipDublagem v-model="dublagem.ativo" />
+      <!-- sorteia entre os visíveis (com o filtro de dublagem ligado, só entre os dublados) -->
+      <button v-if="visiveis.length > 1" class="chip roleta d-flex align-center gap-sx m-l-auto" type="button" @click="abrirRoleta">
+        <IconeApp nome="roleta" /> Roleta
+      </button>
     </div>
     <p v-if="itens.length && dublagem.ativo && !dublagem.esperando && !visiveis.length" class="sem-dublagem txt-color-muted txt-align-center">
       Nenhum título desta lista tem dublagem cadastrada no app ainda.
@@ -193,11 +206,14 @@ async function excluir() {
   </template>
 
   <ModalCapaLista v-if="lista" :aberto="capaAberta" :lista-id="id" @fechar="capaAberta = false" />
+  <ModalRoleta v-if="roletaMontada" :aberto="roletaAberta" :itens="visiveis" :nome="nome" @fechar="roletaAberta = false" />
 </template>
 
 <style scoped>
 /* o chip na mesma largura da lista */
 .filtro-lista { max-width: 620px; margin: 0 auto; padding: 0 16px 16px; }
+.roleta { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
+.roleta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sem-dublagem { margin: 0 auto; padding: 16px; max-width: 620px; font-size: 13px; }
 .topo {
   display: flex;

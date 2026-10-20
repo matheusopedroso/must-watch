@@ -120,6 +120,17 @@ export const useListasStore = defineStore('listas', () => {
     gravar()
   }
 
+  /* vários de uma vez numa lista criada (importação): como no Quero ver, uma gravação só */
+  function adicionarVariosALista(id, entradas) {
+    let novas = 0
+    mudarLista(id, (l) => {
+      const r = acrescentarSemRepetir(l.itens, entradas)
+      novas = r.novas
+      return r.novas ? { ...l, itens: r.itens } : l
+    })
+    return novas
+  }
+
   const estaNaLista = (id, chave) => Boolean(listaPorId(id)?.itens.some((i) => i.chave === chave))
 
   /* adiciona ou tira — devolve true se ficou na lista */
@@ -176,6 +187,7 @@ export const useListasStore = defineStore('listas', () => {
     excluirLista,
     estaNaLista,
     alternarNaLista,
+    adicionarVariosALista,
     removerDaLista,
     estaEmAlgumaLista,
     atualizarComDetalhes,
