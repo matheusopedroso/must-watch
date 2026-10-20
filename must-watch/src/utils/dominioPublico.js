@@ -11,7 +11,12 @@
  * O acervo é fixo, aqui no código: nenhuma leitura no Firestore. Título e pôster vêm do TMDB
  * (services/tmdb/acervo.js), em cache no aparelho. Testes em tests/dominio-publico.test.mjs.
  *
- *   { tmdb: id do filme no TMDB, archive: identificador do item no Internet Archive, ano }
+ *   { tmdb: id do filme no TMDB, archive: identificador do item no Internet Archive, ano,
+ *     video?: o .mp4 do item (com ele e `legenda`, toca no <video> do app com a legenda),
+ *     duracao?: em segundos, a da cópia (para achar uma legenda do mesmo corte),
+ *     legenda?: true quando existe public/legendas/<tmdb>.pt.vtt (scripts/legenda.mjs),
+ *     atraso?: segundos para empurrar/adiantar a legenda na hora de tocar }
+ * Sem legenda, toca no player do próprio Archive (iframe: não aceita legenda de fora).
  * Cópias conferidas no Archive (vídeo completo, h.264). Fica de fora cópia de restauração que se
  * declara protegida (ex.: o Caligari restaurado de 1994) e relançamento com trilha nova do autor
  * (O Garoto de 1971, Em Busca do Ouro de 1942). Trilha musical acrescentada depois tem direito
@@ -37,11 +42,11 @@ export const ACERVO = Object.freeze([
   { tmdb: 3016, archive: 'DrJekyllandMrHyde', ano: 1920 }, // O Médico e o Monstro
   { tmdb: 57283, archive: 'Hxan1922720p', ano: 1922 }, // Häxan
   // falados (EUA: registro não renovado), no áudio original
-  { tmdb: 3085, archive: 'HisGirlFriday', ano: 1940 }, // Jejum de Amor
-  { tmdb: 20367, archive: 'detour1945HD', ano: 1945 }, // Curva do Destino
+  { tmdb: 3085, archive: 'HisGirlFriday', ano: 1940, video: 'MoviePowderPresentsHisGirlFriday.mp4', duracao: 5292 }, // Jejum de Amor
+  { tmdb: 20367, archive: 'detour1945HD', ano: 1945, video: 'Detour.1945.1080p.BluRay.x264-[YTS.AM].mp4', duracao: 4145 }, // Curva do Destino
   { tmdb: 18995, archive: 'D.o.a.VideoQualityUpgrade', ano: 1950 }, // D.O.A.
   { tmdb: 17058, archive: 'scarletstreet1946', ano: 1945 }, // Almas Perversas
-  { tmdb: 20246, archive: 'Stranger1946HD', ano: 1946 }, // O Estranho
+  { tmdb: 20246, archive: 'Stranger1946HD', ano: 1946, video: 'The.Stranger.1946.REMASTERED.1080p.BluRay.H264.AAC-RARBG.mp4', duracao: 5643 }, // O Estranho
   { tmdb: 41462, archive: 'Hitch_Hiker', ano: 1953 }, // O Mundo Odeia-me
   { tmdb: 37650, archive: 'NothingSacredVideoQualityUpgrade', ano: 1937 }, // Nada é Sagrado
   { tmdb: 13562, archive: 'my-man-godfrey-1936', ano: 1936 }, // Irene, a Teimosa
@@ -54,15 +59,20 @@ export const filmeDoAcervo = (chave, acervo = POR_CHAVE) => acervo.get(String(ch
 
 export const embedDoArchive = (id) => `https://archive.org/embed/${encodeURIComponent(id)}`
 export const paginaDoArchive = (id) => `https://archive.org/details/${encodeURIComponent(id)}`
+export const arquivoDoArchive = (id, arquivo) => `https://archive.org/download/${encodeURIComponent(id)}/${encodeURIComponent(arquivo)}`
+export const legendaDoFilme = (f) => `/legendas/${f.tmdb}.pt.vtt`
+/* toca com legenda em português no player do app? (precisa do .mp4 e do .vtt) */
+export const temLegenda = (f) => Boolean(f?.legenda && f?.video)
 
 /* o que o player (PlayerTrailer.vue, via ui.abrirTrailer) precisa para tocar o filme */
 export function videoDoAcervo(filme, titulo = '') {
-  return {
+  const base = {
     chave: `archive:${filme.archive}`,
     nome: titulo || 'Filme',
-    rotulo: `Domínio público${filme.ano ? ` · ${filme.ano}` : ''} · Internet Archive`,
-    embed: embedDoArchive(filme.archive),
+    rotulo: `Domínio público${filme.ano ? ` · ${filme.ano}` : ''}${temLegenda(filme) ? ' · legendado' : ''} · Internet Archive`,
   }
+  if (!temLegenda(filme)) return { ...base, embed: embedDoArchive(filme.archive) }
+  return { ...base, video: arquivoDoArchive(filme.archive, filme.video), legenda: legendaDoFilme(filme), atraso: Number(filme.atraso) || 0 }
 }
 
 /*
@@ -82,5 +92,7 @@ export function entradaValida(f, anoAtual = new Date().getFullYear()) {
   return Boolean(f
     && Number.isInteger(f.tmdb) && f.tmdb > 0
     && /^[A-Za-z0-9._-]+$/.test(String(f.archive || ''))
-    && Number.isInteger(f.ano) && f.ano >= 1880 && f.ano <= ANO_LIMITE_BR(anoAtual))
+    && Number.isInteger(f.ano) && f.ano >= 1880 && f.ano <= ANO_LIMITE_BR(anoAtual)
+    && (!f.video || /\.mp4$/i.test(f.video))
+    && (!f.legenda || Boolean(f.video)))
 }

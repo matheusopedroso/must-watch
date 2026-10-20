@@ -14,7 +14,7 @@ import { temChave } from '@/services/tmdb/cliente'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
 import { useFaixaMidias } from '@/composables/useFaixaMidias'
-import { ACERVO, ordemDoDia } from '@/utils/dominioPublico'
+import { ACERVO, ordemDoDia, temLegenda } from '@/utils/dominioPublico'
 
 const historico = useHistoricoStore()
 const ui = useUiStore()
@@ -30,7 +30,7 @@ onMounted(async () => {
 
 const { formato, itens } = useFaixaMidias(
   () => filmes.value,
-  (m) => ({ selo: 'Grátis', seloClasse: 'gratis', info: `${m.ano || ''} · domínio público` }),
+  (m) => ({ selo: 'Grátis', seloClasse: 'gratis', info: `${m.ano || ''} · ${temLegenda(m.acervo) ? 'legendado' : 'domínio público'}` }),
 )
 </script>
 

@@ -7,7 +7,7 @@
  */
 import { computed } from 'vue'
 import { useUiStore } from '@/stores/ui'
-import { filmeDoAcervo, videoDoAcervo } from '@/utils/dominioPublico'
+import { filmeDoAcervo, temLegenda, videoDoAcervo } from '@/utils/dominioPublico'
 
 const props = defineProps({ midia: { type: Object, required: true } })
 const ui = useUiStore()
@@ -21,7 +21,7 @@ const assistir = () => ui.abrirTrailer(videoDoAcervo(filme.value, props.midia.ti
     v-if="filme"
     class="selo-classico d-inline-flex align-center gap-sx"
     type="button"
-    :title="`Domínio público: assista ${midia.titulo} aqui, de graça, sem anúncios (Internet Archive)`"
+    :title="`Domínio público: assista ${midia.titulo} aqui, de graça, sem anúncios${temLegenda(filme) ? ', com legenda em português' : ''} (Internet Archive)`"
     @click="assistir"
   >
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg>

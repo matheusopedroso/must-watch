@@ -8,7 +8,7 @@
 import { computed } from 'vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import { useUiStore } from '@/stores/ui'
-import { filmeDoAcervo, videoDoAcervo } from '@/utils/dominioPublico'
+import { filmeDoAcervo, temLegenda, videoDoAcervo } from '@/utils/dominioPublico'
 
 const props = defineProps({
   provedores: { type: Object, default: null },
@@ -27,7 +27,7 @@ const linkJustWatch = computed(() => `https://www.justwatch.com/br/busca?q=${enc
     <div class="kicker">Onde assistir</div>
     <template v-if="classico">
       <button class="btn primary radius-md full-width" type="button" @click="assistir">Assistir grátis aqui</button>
-      <p class="nota-classico m-t-sx m-b-default">Domínio público, sem anúncios, pelo Internet Archive · áudio original</p>
+      <p class="nota-classico m-t-sx m-b-default">Domínio público, sem anúncios, pelo Internet Archive · {{ temLegenda(classico) ? 'legendado em português' : 'áudio original' }}</p>
     </template>
     <ProvedoresLista v-else :provedores="provedores" />
     <a class="btn primary-line full-width" :href="linkJustWatch" target="_blank" rel="noopener">

@@ -38,6 +38,20 @@ test('videoDoAcervo: o player do Archive, com o rótulo', () => {
   assert.match(v.rotulo, /^Domínio público · 1922/)
 })
 
+test('com .mp4 e legenda: toca no <video> do app, com a legenda do site', () => {
+  const f = { tmdb: 3085, archive: 'HisGirlFriday', ano: 1940, video: 'Filme [HD].mp4', legenda: true, atraso: 1.5 }
+  const v = videoDoAcervo(f, 'Jejum de Amor')
+  assert.equal(v.embed, undefined)
+  assert.equal(v.video, 'https://archive.org/download/HisGirlFriday/Filme%20%5BHD%5D.mp4')
+  assert.equal(v.legenda, '/legendas/3085.pt.vtt')
+  assert.equal(v.atraso, 1.5)
+  assert.match(v.rotulo, /legendado/)
+  // sem a legenda pronta, fica no player do Archive
+  assert.ok(videoDoAcervo({ ...f, legenda: false }).embed)
+  assert.equal(entradaValida({ ...f, video: 'x.avi' }, 2026), false)
+  assert.equal(entradaValida({ tmdb: 1, archive: 'a', ano: 1940, legenda: true }, 2026), false)
+})
+
 test('ordemDoDia: gira por dia, mesma ordem no mesmo dia, vistos no fim', () => {
   const acervo = [1, 2, 3, 4].map((tmdb) => ({ tmdb, archive: `a${tmdb}`, ano: 1920 }))
   const dia = new Date(2026, 9, 20)

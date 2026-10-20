@@ -82,7 +82,7 @@ export default [
 
   // Testes e scripts (Node, ESM)
   {
-    files: ['tests/**/*.mjs', '*.config.js'],
+    files: ['tests/**/*.mjs', 'scripts/**/*.mjs', '*.config.js'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',

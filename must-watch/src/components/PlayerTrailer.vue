@@ -2,6 +2,9 @@
 /*
  * Player do trailer (YouTube, domínio sem cookies), aberto pelo TrailerTitulo — e dos filmes em
  * domínio público (o player do Internet Archive, `embed` em ui.trailer; AssistirDominioPublico.vue).
+ * Com `video`, toca no <video> do app, com a legenda em português (.vtt do próprio site; o
+ * `atraso` empurra as falas na hora, para encaixar na cópia) — o iframe do Archive não aceita
+ * legenda de fora.
  *   grande: janela por cima da página (rolagem travada)
  *   mini:   fixo no canto inferior direito, a página rola e dá para trocar de tela sem parar o vídeo
  * Vira mini ao tocar em "Minimizar", ao rolar a página com o trailer aberto e ao sair da tela.
@@ -20,6 +23,16 @@ const route = useRoute()
 const mini = ref(false)
 
 const player = (t) => t.embed || `https://www.youtube-nocookie.com/embed/${t.chave}?autoplay=1&rel=0&modestbranding=1&playsinline=1`
+
+/* a legenda do clássico: ligada de cara e, se o filme pede, com as falas deslocadas */
+function prepararLegenda(evento) {
+  const faixa = evento.target.track
+  faixa.mode = 'showing'
+  const atraso = Number(ui.trailer?.atraso) || 0
+  if (!atraso || faixa.deslocada) return
+  for (const fala of Array.from(faixa.cues || [])) { fala.startTime += atraso; fala.endTime += atraso }
+  faixa.deslocada = true
+}
 
 const minimizar = () => { mini.value = true }
 const expandir = () => { mini.value = false }
@@ -71,7 +84,20 @@ onBeforeUnmount(() => { document.body.style.overflow = '' })
           </span>
         </div>
         <div class="tela">
+          <video
+            v-if="ui.trailer.video"
+            :key="ui.trailer.chave"
+            :src="ui.trailer.video"
+            controls
+            autoplay
+            playsinline
+            preload="metadata"
+            :aria-label="ui.trailer.nome"
+          >
+            <track v-if="ui.trailer.legenda" kind="subtitles" srclang="pt-BR" label="Português" :src="ui.trailer.legenda" default @load="prepararLegenda" />
+          </video>
           <iframe
+            v-else
             :key="ui.trailer.chave"
             :src="player(ui.trailer)"
             :title="`${ui.trailer.nome} — ${ui.trailer.titulo}`"
@@ -133,7 +159,9 @@ onBeforeUnmount(() => { document.body.style.overflow = '' })
 .botao-barra:hover { border-color: rgba(var(--gold-rgb), 0.6); color: var(--gold); }
 .botao-barra svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .tela { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px; background: #000; }
-iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+iframe, video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+/* legenda: a fonte do app, fundo escuro discreto */
+video::cue { background: rgba(10, 8, 5, 0.72); color: #f4ede0; font-family: var(--ui), system-ui, sans-serif; line-height: 1.35; }
 
 /* mini: no canto inferior direito, a página continua rolando */
 .player-trailer.mini {
