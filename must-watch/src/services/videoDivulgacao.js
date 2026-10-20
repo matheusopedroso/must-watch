@@ -16,7 +16,7 @@ import {
 } from '@/services/cartaoImagem'
 import { quebrarEmLinhas } from '@/utils/cartaoCompartilhar'
 import {
-  CODECS_QUADRO_A_QUADRO, QUADROS_POR_SEGUNDO, SEGURAR_NO_FIM, TRANSICAO, cenasNoInstante, duracaoGravada, faixa, formatoDeGravacao,
+  CODECS_QUADRO_A_QUADRO, QUADROS_POR_SEGUNDO, fotosDoVideo, SEGURAR_NO_FIM, TRANSICAO, cenasNoInstante, duracaoGravada, faixa, formatoDeGravacao,
   letrasVisiveis, presenca, suave, totalDeQuadros,
 } from '@/utils/videoDivulgacao'
 
@@ -107,6 +107,44 @@ function kicker(ctx, texto, x, y, cor, alinhar = 'left') {
   espacado(ctx, 6)
   ctx.fillText(texto.toLocaleUpperCase('pt-BR'), x, y)
   espacado(ctx, 0)
+}
+
+/* uma foto redonda com aro; sem imagem, a inicial na cor */
+function fotoRedonda(ctx, img, cx, cy, r, { aro, largura = 6, inicial = '', cor }) {
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(cx, cy, r, 0, Math.PI * 2)
+  ctx.clip()
+  if (img) desenharCobrindo(ctx, img, cx - r, cy - r, r * 2, r * 2)
+  else {
+    ctx.fillStyle = misturar(cor, TINTA, 0.7)
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2)
+    if (inicial) {
+      ctx.fillStyle = cor
+      ctx.font = `800 ${Math.round(r)}px ${FONTE_TITULO}`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText(inicial, cx, cy + r * 0.06)
+      ctx.textBaseline = 'alphabetic'
+    }
+  }
+  ctx.restore()
+  ctx.strokeStyle = aro
+  ctx.lineWidth = largura
+  ctx.beginPath()
+  ctx.arc(cx, cy, r + largura / 2 - 1, 0, Math.PI * 2)
+  ctx.stroke()
+}
+
+/*
+ * A voz e quem ela dubla: a foto do dublador grande e, em cima (canto de cima, à esquerda), a do
+ * personagem pequena, com aro escuro para descolar uma da outra.
+ */
+function vozComPersonagem(ctx, imgVoz, imgPersonagem, cx, cy, r, { cor, nome }) {
+  fotoRedonda(ctx, imgVoz, cx, cy, r, { aro: cor, largura: Math.max(4, Math.round(r / 14)), inicial: nome.charAt(0).toLocaleUpperCase('pt-BR'), cor })
+  const rp = Math.round(r * 0.5)
+  const d = r * 0.74
+  fotoRedonda(ctx, imgPersonagem, cx - d, cy - d, rp, { aro: TINTA, largura: Math.max(4, Math.round(rp / 6)), cor })
 }
 
 /* ─── o fundo: mosaico (uma vez) + véu (uma vez) ─── */
@@ -225,70 +263,64 @@ function cenaRevelacao(ctx, cena, lt, alfa, v, im) {
   ctx.textAlign = 'center'
   ctx.font = `700 46px ${FONTE_UI}`
   ctx.fillStyle = APAGADO
-  linhaQueEntra(ctx, v.textos.revelacao, CX, 520, suave(faixa(lt, 0, 0.45)), alfa)
-  // a foto cresce
+  linhaQueEntra(ctx, v.textos.revelacao, CX, 440, suave(faixa(lt, 0, 0.45)), alfa)
+  // a foto do dublador cresce…
   const p = suave(faixa(lt, 0.2, 0.8))
-  const raio = 190 * (0.6 + 0.4 * p)
-  const cy = 800
+  const raio = 200 * (0.6 + 0.4 * p)
+  const cy = 860
   ctx.globalAlpha = alfa * p
-  ctx.save()
-  ctx.beginPath()
-  ctx.arc(CX, cy, raio, 0, Math.PI * 2)
-  ctx.clip()
-  if (im.foto) desenharCobrindo(ctx, im.foto, CX - raio, cy - raio, raio * 2, raio * 2)
-  else {
-    ctx.fillStyle = misturar(v.cor, TINTA, 0.7)
-    ctx.fillRect(CX - raio, cy - raio, raio * 2, raio * 2)
-    ctx.fillStyle = v.cor
-    ctx.font = `800 ${Math.round(raio)}px ${FONTE_TITULO}`
-    ctx.textBaseline = 'middle'
-    ctx.fillText(v.voz.nome.charAt(0).toLocaleUpperCase('pt-BR'), CX, cy + 8)
-    ctx.textBaseline = 'alphabetic'
-  }
-  ctx.restore()
-  ctx.strokeStyle = v.cor
-  ctx.lineWidth = 10
-  ctx.beginPath()
-  ctx.arc(CX, cy, raio + 4, 0, Math.PI * 2)
-  ctx.stroke()
+  fotoRedonda(ctx, im.foto, CX, cy, raio, { aro: v.cor, largura: 10, inicial: v.voz.nome.charAt(0).toLocaleUpperCase('pt-BR'), cor: v.cor })
   ctx.globalAlpha = alfa
-  // o nome, "digitado"
-  // numa linha só quando cabe (até 65% do tamanho); senão, duas
+  // …e os personagens dele aparecem por cima, num arco, um depois do outro
+  const ps = v.voz.personagens.slice(0, 6)
+  const passo = ps.length > 1 ? Math.min(32, 150 / (ps.length - 1)) : 0
+  const r = 70
+  const distancia = 200 + 22
+  ps.forEach((_, i) => {
+    const q = suave(faixa(lt, 0.9 + i * 0.14, 1.25 + i * 0.14))
+    if (q <= 0) return
+    const angulo = ((-90 + (i - (ps.length - 1) / 2) * passo) * Math.PI) / 180
+    const x = CX + Math.cos(angulo) * distancia
+    const y = cy + Math.sin(angulo) * distancia
+    ctx.globalAlpha = alfa * q
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(0.6 + 0.4 * q, 0.6 + 0.4 * q)
+    fotoRedonda(ctx, im.personagens[i], 0, 0, r, { aro: TINTA, largura: 8, cor: v.cor })
+    ctx.restore()
+  })
+  ctx.globalAlpha = alfa
+  // o nome, "digitado" (numa linha só quando cabe, até 65% do tamanho; senão, duas)
   const umaLinha = ajustar(ctx, v.voz.nome, UTIL, 104, 1)
   const nome = umaLinha.cabe ? umaLinha : ajustar(ctx, v.voz.nome, UTIL, 104, 2)
   const lh = Math.round(nome.tamanho * 1.05)
   const visivel = letrasVisiveis(v.voz.nome, faixa(lt, 0.6, 1.5))
   ctx.font = nome.fonte
   ctx.fillStyle = CREME
+  ctx.textAlign = 'center'
   // quebra igual ao nome inteiro (as linhas não pulam enquanto as letras aparecem)
   let resto = visivel
+  const yNome = cy + 200 + 150
   nome.linhas.forEach((linha, i) => {
     const parte = resto.slice(0, linha.length)
     resto = resto.slice(linha.length).trimStart()
-    if (parte) ctx.fillText(parte, CX, cy + 190 + 140 + i * lh)
+    if (parte) ctx.fillText(parte, CX, yNome + i * lh)
   })
-  // os pôsteres de todos, em fila, um depois do outro
-  const ps = v.voz.personagens.slice(0, 6)
-  const l = 116
-  const a = 174
-  const espaco = 16
-  const total = ps.length * l + (ps.length - 1) * espaco
-  const yFila = cy + 190 + 140 + (nome.linhas.length - 1) * lh + 72
-  ps.forEach((_, i) => {
-    const q = suave(faixa(lt, 1.4 + i * 0.12, 1.8 + i * 0.12))
-    if (q <= 0) return
-    ctx.globalAlpha = alfa * q
-    capa(ctx, im.personagens[i], CX - total / 2 + i * (l + espaco), yFila + (1 - q) * 30, l, a, { raio: 14, sombra: false })
-  })
-  ctx.globalAlpha = alfa
+  // embaixo, quantos personagens no vídeo
+  ctx.font = `600 38px ${FONTE_UI}`
+  ctx.fillStyle = APAGADO
+  const quantos = ps.length > 1 ? `${ps.length} personagens, uma voz` : 'a voz brasileira'
+  linhaQueEntra(ctx, quantos, CX, yNome + (nome.linhas.length - 1) * lh + 76, suave(faixa(lt, 1.6, 2)), alfa)
 }
 
-function cenaVersao(ctx, cena, lt, alfa, v) {
+// a linha de cada voz: maior com até 3 (a foto do dublador é o destaque), um pouco menor com 4
+const alturaDaLinhaVoz = (n) => (n >= 4 ? 196 : 228)
+function cenaVersao(ctx, cena, lt, alfa, v, im) {
   const dur = cena.fim - cena.inicio
   const dx = (1 - suave(faixa(lt, 0, 0.45))) * 260 - suave(faixa(lt, dur - 0.4, dur)) * 260
   // o bloco todo fica centrado na área segura (alturas medidas antes de desenhar)
   const estudioMedido = ajustar(ctx, cena.estudio, UTIL, 96, 2)
-  const fundo = 470 + 24 + estudioMedido.linhas.length * Math.round(estudioMedido.tamanho * 1.05) + 64 + Math.min(cena.linhas.length, 4) * 150 + 48
+  const fundo = 470 + 24 + estudioMedido.linhas.length * Math.round(estudioMedido.tamanho * 1.05) + 64 + Math.min(cena.linhas.length, 4) * alturaDaLinhaVoz(cena.linhas.length) + 48
   ctx.save()
   ctx.translate(dx, centrar(360, fundo))
   ctx.textAlign = 'left'
@@ -305,7 +337,7 @@ function cenaVersao(ctx, cena, lt, alfa, v) {
   // o cartão com personagem → voz
   const linhas = cena.linhas.slice(0, 4)
   const topo = 470 + 24 + estudio.linhas.length * lhE + 64
-  const alturaLinha = 150
+  const alturaLinha = alturaDaLinhaVoz(linhas.length)
   const alturaCartao = linhas.length * alturaLinha + 48
   ctx.fillStyle = 'rgba(31, 24, 16, 0.92)'
   retanguloArredondado(ctx, ESQ, topo, UTIL, alturaCartao, 40)
@@ -313,32 +345,39 @@ function cenaVersao(ctx, cena, lt, alfa, v) {
   ctx.strokeStyle = 'rgba(244, 237, 224, 0.1)'
   ctx.lineWidth = 2
   ctx.stroke()
+  const raio = linhas.length >= 4 ? 72 : 86
+  const xTexto = ESQ + 48 + raio * 2 + 40
+  const larguraTexto = ESQ + UTIL - 40 - xTexto
   linhas.forEach((li, i) => {
     const q = suave(faixa(lt, 0.45 + i * 0.3, 0.9 + i * 0.3))
     if (q <= 0) return
     ctx.globalAlpha = alfa * q
     const y = topo + 24 + i * alturaLinha
-    ctx.font = `600 32px ${FONTE_UI}`
+    const cy = y + alturaLinha / 2
+    // a foto do dublador e, em cima, a do personagem (em animação, o pôster do título)
+    vozComPersonagem(ctx, im.fotos.get(li.foto), im.fotos.get(li.fotoPersonagem) || im.capa, ESQ + 48 + raio + 8, cy + 6, raio, { cor: li.mudou ? v.cor : 'rgba(244, 237, 224, 0.5)', nome: li.dublador })
+    ctx.textAlign = 'left'
+    ctx.font = `600 34px ${FONTE_UI}`
     ctx.fillStyle = APAGADO
-    ctx.fillText(linhasDe(ctx, li.personagem, `600 32px ${FONTE_UI}`, UTIL - 96, 1)[0] || '', ESQ + 48, y + 52)
-    const voz = ajustar(ctx, li.dublador, UTIL - 96 - (li.mudou ? 200 : 0), 56, 1, 800, FONTE_TITULO)
+    // o "nova voz" fica à direita, na altura do personagem: o nome dele encurta para caber
+    ctx.fillText(linhasDe(ctx, li.personagem, `600 34px ${FONTE_UI}`, larguraTexto - (li.mudou ? 190 : 0), 1)[0] || '', xTexto, cy - 16)
+    const voz = ajustar(ctx, li.dublador, larguraTexto, 60, 1, 800, FONTE_TITULO)
     ctx.font = voz.fonte
     ctx.fillStyle = li.mudou ? v.cor : CREME
-    ctx.fillText(voz.linhas[0] || '', ESQ + 48, y + 52 + 70)
+    ctx.fillText(voz.linhas[0] || '', xTexto, cy + 54)
     if (li.mudou) {
-      // "nova voz" ao lado, pulsando de leve
-      const largura = ctx.measureText(voz.linhas[0] || '').width
+      // "nova voz" em cima do nome do personagem, à direita, pulsando de leve
       const pulso = 1 + 0.06 * Math.sin(lt * 8) * Number(lt > 1 && lt < dur - 0.6)
       ctx.save()
-      ctx.translate(ESQ + 48 + largura + 24 + 80, y + 52 + 52)
+      ctx.translate(ESQ + UTIL - 40 - 84, cy - 26)
       ctx.scale(pulso, pulso)
-      pilula(ctx, 'nova voz', 0, -26, { fundo: v.cor, cor: TINTA, fonte: `800 26px ${FONTE_UI}`, altura: 52, respiro: 20 })
+      pilula(ctx, 'nova voz', 0, -24, { fundo: v.cor, cor: TINTA, fonte: `800 26px ${FONTE_UI}`, altura: 48, respiro: 20 })
       ctx.restore()
       ctx.textAlign = 'left'
     }
     if (i < linhas.length - 1) {
       ctx.fillStyle = 'rgba(244, 237, 224, 0.07)'
-      ctx.fillRect(ESQ + 48, y + alturaLinha + 10, UTIL - 96, 2)
+      ctx.fillRect(xTexto, y + alturaLinha, ESQ + UTIL - 40 - xTexto, 2)
     }
   })
   ctx.globalAlpha = alfa
@@ -426,14 +465,22 @@ const CENAS = {
 export async function prepararVideo(video) {
   const urls = [
     LOGO,
-    video.voz?.foto ? imagem(video.voz.foto, 'm') : null,
+    // a foto da voz aparece grande na revelação: tamanho maior
+    video.voz?.foto ? imagem(video.voz.foto, 'g') : null,
     video.obra?.poster ? imagem(video.obra.poster, 'c') : null,
     ...(video.voz?.personagens || []).map((p) => imagem(p.poster, 'c')),
     ...video.posteres.map((p) => imagem(p, 'c')),
   ]
-  const [logo, foto, capaImg, ...resto] = await Promise.all([...urls.map(carregarImagem), esperarFontes()])
+  // dubladores e personagens das dublagens (cada foto uma vez): caminho → imagem
+  const caminhos = fotosDoVideo(video)
+  const [logo, foto, capaImg, ...resto] = await Promise.all([...[...urls, ...caminhos.map((c) => imagem(c, 'm'))].map(carregarImagem), esperarFontes()])
   const n = video.voz?.personagens.length || 0
-  const im = { logo, foto, capa: capaImg, personagens: resto.slice(0, n), posteres: resto.slice(n, n + video.posteres.length) }
+  const im = {
+    logo, foto, capa: capaImg,
+    personagens: resto.slice(0, n),
+    posteres: resto.slice(n, n + video.posteres.length),
+    fotos: new Map(caminhos.map((c, i) => [c, resto[n + video.posteres.length + i]])),
+  }
 
   const alturaMosaico = A + Math.ceil(video.duracao * SUBIDA) + 400
   const mosaico = montarMosaico(im.posteres.length ? im.posteres : im.personagens, video.cor, alturaMosaico)

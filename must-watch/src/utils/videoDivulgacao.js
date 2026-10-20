@@ -160,7 +160,15 @@ export function montarVideo({ roteiro = 'voz', cor = CORES[0].cor, textos = {}, 
     }
   }
 
+  /*
+   * Cada voz aparece com a foto do dublador e, em cima, a do personagem: a do ator no TMDB (filme e
+   * série com gente) ou, em animação (a foto seria de quem fez a voz original), o pôster do título.
+   */
   const versoes = marcarVozesNovas((obra?.versoes || []).filter((v) => v?.linhas?.length))
+    .map((v) => ({
+      ...v,
+      linhas: v.linhas.map((l) => ({ ...l, foto: l.foto || null, fotoPersonagem: obra?.animacao ? null : l.fotoPersonagem || null })),
+    }))
   if (!obra?.titulo || versoes.length < 2) return null
   const textosVersoes = { gancho: t('gancho'), pergunta: t('pergunta'), chamada: t('chamada') }
   const cenas = emSequencia([
@@ -173,11 +181,17 @@ export function montarVideo({ roteiro = 'voz', cor = CORES[0].cor, textos = {}, 
     ...comum,
     textos: textosVersoes,
     voz: null,
-    obra: { titulo: String(obra.titulo).trim(), ano: String(obra.ano || '').slice(0, 4), poster: obra.poster || null, versoes },
+    obra: { titulo: String(obra.titulo).trim(), ano: String(obra.ano || '').slice(0, 4), poster: obra.poster || null, animacao: Boolean(obra.animacao), versoes },
     posteres: [...new Set([obra.poster, ...posteres])].filter(Boolean).slice(0, 18),
     cenas,
     duracao: cenas.at(-1).fim,
   }
+}
+
+/* as fotos de dubladores e personagens que o vídeo usa, sem repetir (cada uma é baixada uma vez) */
+export function fotosDoVideo(video) {
+  const linhas = (video?.obra?.versoes || []).flatMap((v) => v.linhas.slice(0, 4))
+  return [...new Set(linhas.flatMap((l) => [l.foto, l.fotoPersonagem]).filter(Boolean))]
 }
 
 /* as cenas que aparecem no instante t (na troca, duas) */

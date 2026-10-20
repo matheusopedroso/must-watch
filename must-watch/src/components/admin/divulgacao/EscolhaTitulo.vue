@@ -3,7 +3,7 @@
  * Divulgação → Dublagens de um título: busca o título no TMDB e monta as versões da dublagem
  * (dublagens/{obra}: a ficha e quem dubla quem) com o elenco do TMDB, na ordem dos créditos
  * (utils/cartaoDivulgacao.js → versoesDoCartao). Custa 1 leitura do banco + a ficha do TMDB
- * (em cache). Emite { titulo, ano, poster, versoes } ou null.
+ * (em cache). Emite { titulo, ano, poster, animacao, versoes } ou null.
  */
 import { computed, ref, watch } from 'vue'
 import { buscar } from '@/services/tmdb/busca'
@@ -54,7 +54,9 @@ async function escolher(m) {
         : 'As versões ainda não têm as vozes marcadas (use "Completar versões pela wiki").'
       return
     }
-    obra.value = { titulo: m.titulo, ano: m.ano || '', poster: m.poster || null, versoes }
+    // animação: a foto do ator no TMDB é a de quem fez a voz original, não do personagem (o vídeo usa o pôster)
+    const animacao = (ficha.generoIds || m.generoIds || []).map(Number).includes(16)
+    obra.value = { titulo: m.titulo, ano: m.ano || '', poster: m.poster || null, animacao, versoes }
   } catch (e) {
     aviso.value = `Não foi possível carregar (${e?.message || e}).`
   } finally {

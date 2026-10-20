@@ -95,15 +95,15 @@ test('dublagens de um título: estúdio, ano e as primeiras vozes de cada versã
   const { versoesDoCartao, dadosDaDivulgacao } = await import('@/utils/cartaoDivulgacao')
   const versoes = [{ id: 'v1', estudio: 'Megassom', ano: '1995' }, { id: 'v2', estudio: 'Double Sound / (1ª-2ª Temporada)', ano: '1998' }]
   const atores = {
-    10: { lista: [{ nome: 'Nelson Machado', versoes: ['v1'] }, { nome: 'Marcelo Coutinho', versoes: ['v2'] }] },
+    10: { lista: [{ nome: 'Nelson Machado', foto: '/nelson.jpg', versoes: ['v1'] }, { nome: 'Marcelo Coutinho', versoes: ['v2'] }] },
     11: { lista: [{ nome: 'Fulana', versoes: ['v1', 'v2'] }] },
     99: { lista: [{ nome: 'Fora do elenco', versoes: ['v1'] }] },
   }
-  const elenco = [{ id: 10, nome: 'Chris Sarandon', personagem: 'Jack Skellington' }, { id: 11, nome: 'Catherine O\'Hara', personagem: 'Sally' }, { id: 12, nome: 'Sem voz', personagem: 'X' }]
+  const elenco = [{ id: 10, nome: 'Chris Sarandon', personagem: 'Jack Skellington', foto: '/chris.jpg' }, { id: 11, nome: 'Catherine O\'Hara', personagem: 'Sally' }, { id: 12, nome: 'Sem voz', personagem: 'X' }]
   const r = versoesDoCartao({ atores, elenco, versoes })
   assert.deepEqual(r, [
-    { id: 'v1', estudio: 'Megassom', ano: '1995', linhas: [{ personagem: 'Jack Skellington', dublador: 'Nelson Machado' }, { personagem: 'Sally', dublador: 'Fulana' }] },
-    { id: 'v2', estudio: 'Double Sound', ano: '1998', linhas: [{ personagem: 'Jack Skellington', dublador: 'Marcelo Coutinho' }, { personagem: 'Sally', dublador: 'Fulana' }] },
+    { id: 'v1', estudio: 'Megassom', ano: '1995', linhas: [{ personagem: 'Jack Skellington', dublador: 'Nelson Machado', foto: '/nelson.jpg', fotoPersonagem: '/chris.jpg' }, { personagem: 'Sally', dublador: 'Fulana', foto: null, fotoPersonagem: null }] },
+    { id: 'v2', estudio: 'Double Sound', ano: '1998', linhas: [{ personagem: 'Jack Skellington', dublador: 'Marcelo Coutinho', foto: null, fotoPersonagem: '/chris.jpg' }, { personagem: 'Sally', dublador: 'Fulana', foto: null, fotoPersonagem: null }] },
   ])
   assert.deepEqual(versoesDoCartao({ atores, elenco, versoes: [versoes[0]] }), []) // uma dublagem só
   const d = dadosDaDivulgacao({ modelo: 'versoes', obra: { titulo: 'O Estranho Mundo de Jack', ano: '1993', poster: '/j', versoes: r } })

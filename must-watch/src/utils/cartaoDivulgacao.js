@@ -270,7 +270,8 @@ export function buscarVozes(lista = [], texto = '', max = 6) {
  *   atores:  dublagens/{obra}.atores  ({ [atorId]: { lista: [dubladores] } })
  *   elenco:  o elenco do TMDB, na ordem dos créditos ([{ id, nome, personagem }])
  *   versoes: a ficha (dublagens/{obra}.ficha.versoes)
- * → [{ id, estudio, ano, linhas: [{ personagem, dublador }] }] (só versões com alguém; [] com menos de 2)
+ * → [{ id, estudio, ano, linhas: [{ personagem, dublador, foto, fotoPersonagem }] }] (só versões com alguém;
+ *   [] com menos de 2). foto: a do dublador; fotoPersonagem: a do ator no TMDB (o vídeo usa as duas)
  */
 export function versoesDoCartao({ atores = {}, elenco = [], versoes = [], max = MAX_VERSOES_CARTAO, porVersao = VOZES_POR_VERSAO } = {}) {
   if (!Array.isArray(versoes) || versoes.length < 2) return []
@@ -287,6 +288,8 @@ export function versoesDoCartao({ atores = {}, elenco = [], versoes = [], max = 
     linhas: elencoDaVersao(grupos, versoes, v.id).slice(0, porVersao).map((g) => ({
       personagem: String(g.ator.personagem || g.ator.nome || '').trim(),
       dublador: String(g.dubladores[0]?.nome || '').trim(),
+      foto: g.dubladores[0]?.foto || null,
+      fotoPersonagem: g.ator.foto || null,
     })).filter((l) => l.personagem && l.dublador),
   })).filter((v) => v.linhas.length)
   return lista.length >= 2 ? lista.slice(0, max) : []

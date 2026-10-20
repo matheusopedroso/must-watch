@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  DURACAO, TRANSICAO, cenasNoInstante, faixa, formatoDeGravacao, hashtag, legendaDoVideo, letrasVisiveis, marcarVozesNovas, montarVideo,
+  DURACAO, TRANSICAO, cenasNoInstante, fotosDoVideo, faixa, formatoDeGravacao, hashtag, legendaDoVideo, letrasVisiveis, marcarVozesNovas, montarVideo,
   SEGURAR_NO_FIM, nomeDoVideo, personagensDoVideo, presenca, suave, tempoDoVideo, totalDeQuadros,
 } from '@/utils/videoDivulgacao'
 
@@ -19,8 +19,8 @@ const VOZ = {
 const OBRA = {
   titulo: 'O Rei Leão', ano: '1994', poster: '/rei.jpg',
   versoes: [
-    { estudio: 'Delart', ano: '1994', linhas: [{ personagem: 'Simba', dublador: 'Garcia Júnior' }] },
-    { estudio: 'Delart', ano: '2019', linhas: [{ personagem: 'Simba', dublador: 'Ícaro Silva' }] },
+    { estudio: 'Delart', ano: '1994', linhas: [{ personagem: 'Simba', dublador: 'Garcia Júnior', foto: '/garcia.jpg', fotoPersonagem: '/ator.jpg' }] },
+    { estudio: 'Delart', ano: '2019', linhas: [{ personagem: 'Simba', dublador: 'Ícaro Silva', foto: '/icaro.jpg', fotoPersonagem: '/ator.jpg' }] },
     { estudio: 'Vazia', ano: '2020', linhas: [] },
   ],
 }
@@ -64,6 +64,11 @@ test('versões: só as dublagens com vozes, pergunta e final; menos de 2 não mo
   assert.equal(v.textos.gancho, 'O Rei Leão tem 3 dublagens brasileiras'.replace('3', String(OBRA.versoes.length)))
   assert.equal(v.obra.versoes.length, 2)
   assert.equal(montarVideo({ roteiro: 'versoes', obra: { ...OBRA, versoes: OBRA.versoes.slice(0, 1) } }), null)
+  // fotos: dublador e, em cima, o personagem (sem repetir); em animação, o personagem vira o pôster
+  assert.deepEqual(fotosDoVideo(v), ['/garcia.jpg', '/ator.jpg', '/icaro.jpg'])
+  const animada = montarVideo({ roteiro: 'versoes', obra: { ...OBRA, animacao: true } })
+  assert.deepEqual(animada.obra.versoes.map((x) => x.linhas[0].fotoPersonagem), [null, null])
+  assert.deepEqual(fotosDoVideo(animada), ['/garcia.jpg', '/icaro.jpg'])
   // Simba mudou de voz na 2ª: é o que o vídeo pinta na cor
   assert.deepEqual(v.obra.versoes.map((x) => x.linhas[0].mudou), [false, true])
   const mesma = marcarVozesNovas([
