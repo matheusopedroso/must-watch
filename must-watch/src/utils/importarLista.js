@@ -63,6 +63,7 @@ const COLUNAS_TITULO = ['title', 'name', 'título', 'titulo', 'nome', 'filme', '
 const COLUNAS_ANO = ['year', 'ano', 'release year']
 const COLUNAS_IMDB = ['const', 'imdb', 'imdb id', 'imdbid', 'imdb_id', 'tconst']
 const COLUNAS_TIPO = ['title type', 'type', 'tipo']
+const COLUNAS_POSICAO = ['position', 'posição', 'posicao', 'rank', 'ranking', '#']
 
 const acharColuna = (cabecalho, nomes) => cabecalho.find((c) => nomes.includes(c.trim().toLowerCase()))
 
@@ -87,6 +88,7 @@ export function lerListaDeCsv(texto) {
   const cAno = acharColuna(cabecalho, COLUNAS_ANO)
   const cImdb = acharColuna(cabecalho, COLUNAS_IMDB)
   const cTipo = acharColuna(cabecalho, COLUNAS_TIPO)
+  const cPosicao = acharColuna(cabecalho, COLUNAS_POSICAO)
   const cUrl = acharColuna(cabecalho, ['url', 'letterboxd uri', 'link'])
   if (!cTitulo && !cImdb) return []
   return linhas.map((l) => {
@@ -96,6 +98,7 @@ export function lerListaDeCsv(texto) {
       ano: anoValido(String(l[cAno] || '').slice(0, 4)),
       imdb,
       tipo: tipoDoCsv(l[cTipo]),
+      posicao: Number.parseInt(l[cPosicao], 10) > 0 ? Number.parseInt(l[cPosicao], 10) : null,
     }
   }).filter((p) => (p.nome || p.imdb) && p.tipo !== 'episodio')
 }
@@ -104,7 +107,8 @@ export function lerListaDeCsv(texto) {
 
 /*
  * O que veio (texto colado ou o conteúdo de um .csv) → os pedidos, sem repetir e até o teto.
- * → { pedidos, repetidos, cortados }
+ * Com numeração (o "100." da lista, a coluna Position do IMDb), vão na ordem dela: 1, 2, 3… (os sem
+ * número, no fim); `numerada` diz se a lista tinha ordem. → { pedidos, repetidos, cortados, numerada }
  */
 export function pedidosDaImportacao({ texto = '', csv = '' } = {}) {
   const brutos = csv ? lerListaDeCsv(csv) : lerListaDeTexto(texto)
@@ -117,7 +121,14 @@ export function pedidosDaImportacao({ texto = '', csv = '' } = {}) {
     vistos.add(chave)
     pedidos.push(p)
   }
-  return { pedidos: pedidos.slice(0, MAX_ITENS_IMPORTAR), repetidos, cortados: Math.max(0, pedidos.length - MAX_ITENS_IMPORTAR) }
+  const numerada = pedidos.some((p) => p.posicao)
+  const ordenados = numerada ? ordenarPorPosicao(pedidos) : pedidos
+  return { pedidos: ordenados.slice(0, MAX_ITENS_IMPORTAR), repetidos, cortados: Math.max(0, pedidos.length - MAX_ITENS_IMPORTAR), numerada }
+}
+
+/* pela posição (1, 2, 3…); quem não tem fica no fim, na ordem em que estava (sort estável) */
+export function ordenarPorPosicao(itens = []) {
+  return [...itens].sort((a, b) => (Number(a.posicao) || Infinity) - (Number(b.posicao) || Infinity))
 }
 
 /* o nome sugerido para a lista nova: o do arquivo, sem extensão nem código ("Top 100 do Pedro") */

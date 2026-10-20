@@ -126,6 +126,7 @@ watch(() => props.aberto, (a) => { if (a && etapa.value !== 'parado' && !ocupado
           <b>{{ plural(pedidos.length, 'título reconhecido', 'títulos reconhecidos') }}</b>
           <template v-if="comCodigo"> · {{ comCodigo === pedidos.length ? 'todos' : comCodigo }} com código do IMDb</template>
           <template v-if="leitura.repetidos"> · {{ plural(leitura.repetidos, 'repetido', 'repetidos') }} fora</template>
+          <template v-if="leitura.numerada"> · numerada: entra na ordem dela, do #1 em diante</template>
         </template>
         <template v-else-if="fonte === 'arquivo' && arquivo">Não achei títulos nesse arquivo.</template>
       </p>
@@ -137,6 +138,7 @@ watch(() => props.aberto, (a) => { if (a && etapa.value !== 'parado' && !ocupado
         <option value="quero-ver">Quero ver</option>
         <option v-for="l in listas.listas" :key="l.id" :value="l.id">{{ l.nome }}</option>
       </select>
+      <p v-if="leitura.numerada && destino !== 'nova'" class="dica">Os números (#1, #2…) só ficam numa lista nova; aqui os títulos entram no fim, na ordem da lista.</p>
       <template v-if="destino === 'nova'">
         <label class="rotulo" for="importar-nome">Nome da lista nova</label>
         <input id="importar-nome" v-model="nomeNova" class="campo" type="text" :maxlength="MAX_NOME_LISTA" :disabled="ocupado" @input="nomeEditado = true" />

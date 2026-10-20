@@ -38,6 +38,10 @@ export function useImportarLista() {
     return ''
   }
 
+  /*
+   * A posição ("#1", "#2"…) só vai para uma lista nova: numa lista sua ou no Quero ver, os números
+   * de fora se misturariam aos títulos que já estavam lá.
+   */
   async function importar(pedidos = [], destino = { tipo: 'nova', nome: '' }) {
     if (ocupado.value || !pedidos.length) return
     const problema = conferirDestino(destino)
@@ -62,7 +66,8 @@ export function useImportarLista() {
         const m = achados[i]
         if (!m) { naoAchados.push({ nome: p.nome || p.imdb, ano: p.ano }); return }
         // a ordem da lista: cada um 1 ms depois do anterior (a lista mostra na ordem em que entrou)
-        entradas.push({ ...entradaDe(m), adicionado: agora + i })
+        const posicao = destino.tipo === 'nova' && p.posicao ? { posicao: p.posicao } : {}
+        entradas.push({ ...entradaDe(m), adicionado: agora + i, ...posicao })
       })
       const unicas = [...new Map(entradas.map((e) => [e.chave, e])).values()]
 

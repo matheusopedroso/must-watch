@@ -98,3 +98,13 @@ export const copiaDasListas = (queroVer, listas) => ({
     itens: Array.isArray(lista.itens) ? lista.itens.map((item) => ({ ...item })) : [],
   })),
 })
+
+/*
+ * A lista na tela: a importada com numeração ("100 melhores…") fica na ordem dela, #1 primeiro; o
+ * que entrou depois à mão (sem número) vai para o fim. Lista sem número: como está.
+ */
+export const temPosicoes = (itens = []) => (itens || []).some((i) => Number(i?.posicao) > 0)
+export function naOrdemDaLista(itens = []) {
+  if (!temPosicoes(itens)) return itens || []
+  return [...itens].sort((a, b) => (Number(a.posicao) || Infinity) - (Number(b.posicao) || Infinity))
+}

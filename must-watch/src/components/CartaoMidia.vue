@@ -38,6 +38,8 @@ const props = defineProps({
    * um × que tira o título desta lista (emite `remover`; quem chama oferece o "Desfazer").
    */
   removivel: { type: Boolean, default: false },
+  // a posição na lista numerada (importada com "1.", "2."… ou a coluna Position do IMDb): "#1" antes do nome
+  posicao: { type: Number, default: null },
 })
 const emit = defineEmits(['remover'])
 const ui = useUiStore()
@@ -130,7 +132,7 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
       </div>
     </div>
     <template v-if="mostraNome">
-      <h3 class="titulo nome-vivo" :class="{ 'titulo-faixa': soPoster }">{{ midia.titulo }}</h3>
+      <h3 class="titulo nome-vivo" :class="{ 'titulo-faixa': soPoster }"><span v-if="posicao" class="posicao">#{{ posicao }}</span>{{ midia.titulo }}</h3>
       <p v-if="midia.ano && mostra('ano') && !soPoster" class="ano">{{ midia.ano }}</p>
     </template>
   </article>
@@ -178,6 +180,7 @@ font-size: 12px;
       0 18px 40px rgba(var(--gold-rgb), 0.35);
   }
 }
+.posicao { margin-right: 8px; color: var(--gold); font-variant-numeric: tabular-nums; }
 .canto-sup {
   position: absolute;
 top: 8px;

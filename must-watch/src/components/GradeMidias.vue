@@ -29,6 +29,8 @@ const props = defineProps({
    * com pôster do tamanho da tela. Abaixo do mínimo, vale o Padrão (4 · 3 no tablet · 2 no celular).
    */
   minColunas: { type: Number, default: 0 },
+  // lista numerada: o "#1" antes do nome de cada cartão (a posição vem em cada item)
+  mostrarPosicao: { type: Boolean, default: false },
 })
 const emit = defineEmits(['remover'])
 
@@ -73,6 +75,7 @@ const sizes = computed(() => sizesDaGrade(densidade.value))
       :sizes="sizes"
       :formato="formato"
       :removivel="removivel"
+      :posicao="mostrarPosicao ? (m.posicao ?? null) : null"
       :class="{ destaque: m.chave === destaque }"
       @remover="emit('remover', $event)"
     />

@@ -25,6 +25,8 @@ export function itemCompacto(e) {
     titulo: String(e.titulo || '').slice(0, 200),
     poster: e.poster || null,
     ano: e.ano ? String(e.ano).slice(0, 4) : null,
+    // a posição da lista importada com numeração (só quando tem)
+    ...(Number.isInteger(e.posicao) && e.posicao > 0 ? { posicao: e.posicao } : {}),
   }
 }
 

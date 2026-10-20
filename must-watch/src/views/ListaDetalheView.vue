@@ -14,6 +14,7 @@ import { useFiltroDublagem } from '@/composables/useFiltroDublagem'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
 import { plural, resumoTipos } from '@/utils/midia'
+import { naOrdemDaLista, temPosicoes } from '@/utils/listas'
 import { idPublico, linkListaPublica } from '@/utils/listasPublicas'
 
 // a roleta (sortear um título para ver hoje): o código só baixa quando alguém gira
@@ -35,7 +36,9 @@ const ehQueroVer = computed(() => props.id === 'quero-ver')
 const lista = computed(() => (ehQueroVer.value ? null : listas.listaPorId(props.id)))
 const existe = computed(() => ehQueroVer.value || Boolean(lista.value))
 const nome = computed(() => (ehQueroVer.value ? 'Quero ver' : (lista.value?.nome ?? '')))
-const itens = computed(() => (ehQueroVer.value ? listas.queroVer : (lista.value?.itens ?? [])))
+// lista numerada (importada com ordem): na ordem dela, #1 primeiro (utils/listas.js)
+const itens = computed(() => (ehQueroVer.value ? listas.queroVer : naOrdemDaLista(lista.value?.itens ?? [])))
+const numerada = computed(() => !ehQueroVer.value && temPosicoes(itens.value))
 // "Com dublagem" (?dublagem=1): só os títulos da lista com voz cadastrada no app
 const dublagem = reactive(useFiltroDublagem())
 const visiveis = computed(() => dublagem.filtrar(itens.value))
@@ -211,7 +214,7 @@ async function excluir() {
     </p>
     <!-- os mesmos cartões da Início (formato e tamanho de Perfil → Aparência). No Quero ver, o
          coração já tira da lista; nas suas listas, o × no canto (com "Desfazer") -->
-    <GradeMidias v-if="itens.length" :midias="visiveis" :removivel="!ehQueroVer" com-ocultos :min-colunas="4" @remover="remover" />
+    <GradeMidias v-if="itens.length" :midias="visiveis" :removivel="!ehQueroVer" com-ocultos :min-colunas="4" :mostrar-posicao="numerada" @remover="remover" />
 
     <EstadoVazio
       v-else
