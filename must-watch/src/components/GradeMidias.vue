@@ -46,9 +46,14 @@ const config = useConfigStore()
  * embaixo dos deitados (utils/faixa.js).
  */
 const formato = computed(() => props.formatoFixo || formatoDosCartoes(visiveis.value, config.aparencia))
+/*
+ * No formato cena (16:9), o celular em pé mostra 1 por linha: dois cartões deitados lado a lado
+ * ficavam espremidos (imagem baixa e o nome cortado). O pôster (2:3) segue com 2.
+ */
 const densidade = computed(() => {
-  const d = densidadeAplicada(props.densidadeFixa ? { densidade: props.densidadeFixa } : config.aparencia)
-  return props.minColunas && d.colunas < props.minColunas ? densidadeAplicada({ densidade: 'padrao' }) : d
+  const escolhida = densidadeAplicada(props.densidadeFixa ? { densidade: props.densidadeFixa } : config.aparencia)
+  const d = props.minColunas && escolhida.colunas < props.minColunas ? densidadeAplicada({ densidade: 'padrao' }) : escolhida
+  return formato.value === 'cena' ? { ...d, colunasMovel: 1 } : d
 })
 const colunas = computed(() => ({
   '--colunas': densidade.value.colunas,
