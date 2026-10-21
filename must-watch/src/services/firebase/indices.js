@@ -198,6 +198,33 @@ export async function carregarDestaquesDublagemFirebase() {
   return lerDestaquesDublagem(doc)
 }
 
+/*
+ * Faixa "Em alta, com a voz de…" da Início: indices/atoresEmAlta (functions/atoresEmAlta.js, todo dia).
+ * 1 leitura por aparelho por dia, como os destaques; null/vazio se ainda não existe.
+ * → [{ id, nome, foto, vozes: [{ id, nome, foto, obras, titulo, chave }] }]
+ */
+const CHAVE_EM_ALTA = 'mustwatch:atores-em-alta'
+export function lerAtoresEmAlta(doc) {
+  if (!doc || typeof doc.dados !== 'string') return []
+  let bruto
+  try { bruto = JSON.parse(doc.dados) } catch { return [] }
+  return (Array.isArray(bruto) ? bruto : []).map(([id, nome, foto, vozes]) => ({
+    id, nome, foto,
+    vozes: (vozes || []).map(([vozId, vozNome, vozFoto, obras, titulo, chave]) => ({ id: vozId, nome: vozNome, foto: vozFoto, obras, titulo, chave })),
+  }))
+}
+export async function carregarAtoresEmAltaFirebase() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_EM_ALTA) || 'null')
+    if (salvo?.dia === diaDeHoje() && salvo.doc) return lerAtoresEmAlta(salvo.doc)
+  } catch { /* sem cópia */ }
+  const doc = await lerIndice('atoresEmAlta')
+  if (doc) {
+    try { localStorage.setItem(CHAVE_EM_ALTA, JSON.stringify({ dia: diaDeHoje(), doc })) } catch { /* sem espaço */ }
+  }
+  return lerAtoresEmAlta(doc)
+}
+
 /* ──────────────────────────────────────────────────────────────────────────
  * Matriz de planos (indices/planos): o que cada plano libera, montado pelo admin.
  *

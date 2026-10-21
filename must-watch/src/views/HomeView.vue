@@ -14,6 +14,7 @@ import AgoraNaPluto from '@/components/AgoraNaPluto.vue'
 import SuasEstreias from '@/components/SuasEstreias.vue'
 import PorqueVoceViu from '@/components/PorqueVoceViu.vue'
 import FaixaDublagem from '@/components/FaixaDublagem.vue'
+import FaixaEmAlta from '@/components/FaixaEmAlta.vue'
 import GratisNosStreamings from '@/components/GratisNosStreamings.vue'
 import ClassicosDominioPublico from '@/components/ClassicosDominioPublico.vue'
 import FaixaDeLista from '@/components/FaixaDeLista.vue'
@@ -64,6 +65,7 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
            (SecaoPreguicosa.vue). O que já estiver visível monta na hora. -->
       <SecaoPreguicosa v-else-if="secao === 'porque'"><PorqueVoceViu /></SecaoPreguicosa>
       <SecaoPreguicosa v-else-if="secao === 'dublagem'"><FaixaDublagem /></SecaoPreguicosa>
+      <SecaoPreguicosa v-else-if="secao === 'emAlta'"><FaixaEmAlta /></SecaoPreguicosa>
       <!-- filmes passando agora nos canais grátis da Pluto TV -->
       <SecaoPreguicosa v-else-if="secao === 'pluto'"><AgoraNaPluto /></SecaoPreguicosa>
       <SecaoPreguicosa v-else-if="secao === 'gratis'"><GratisNosStreamings /></SecaoPreguicosa>

@@ -3,6 +3,7 @@
  ficha técnica, classificação, provedores, trailers e notas externas (OMDb).
 */
 import { lancamentosNaRegiao, videosComData } from '@/utils/novidadesTitulo'
+import { sinopseDasTraducoes } from '@/utils/sinopseTraduzida'
 import { TIPOS } from '@/utils/midia'
 import { personagemPtBr } from '@/utils/personagem'
 import { premiosPtBr } from '@/utils/premios'
@@ -77,11 +78,17 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
   m.logos = escolherLogos(d.images?.logos, { titulo: m.titulo, tituloOriginal: m.tituloOriginal, idiomaOriginal: d.original_language })
   m.temas = temasDoTitulo(d.keywords, { generos: m.generos })
 
-  // sem sinopse em português: tenta em inglês
+  // sem sinopse em português do Brasil: a melhor das traduções (Portugal, inglês, original), avisando
+  // a tela de onde veio (m.sinopseIdioma). 1 consulta, só nesse caso (utils/sinopseTraduzida.js)
+  m.sinopseIdioma = null
   if (!m.sinopse) {
     try {
-      const en = await tmdb(`${TIPOS[tipo]}/${id}`, {}, 'en-US')
-      m.sinopse = en.overview || ''
+      const outra = sinopseDasTraducoes(await tmdb(`${TIPOS[tipo]}/${id}/translations`), { idiomaOriginal: d.original_language })
+      if (outra) {
+        m.sinopse = outra.texto
+        m.sinopseIdioma = outra.rotulo
+        m.sinopseLingua = outra.idioma.split('-')[0]
+      }
     } catch {
       /* segue sem sinopse */
     }

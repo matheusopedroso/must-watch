@@ -1,0 +1,95 @@
+/*
+ * Trailer dublado pelo YouTube, para o título que não tem trailer dublado no TMDB (a maioria).
+ * O app só pede quando a seção de trailers aparece na tela (components/TrailerTitulo.vue).
+ *
+ * Custo: a busca do YouTube gasta 100 da cota grátis de 10.000 por dia (~100 títulos novos/dia).
+ * Por isso cada resposta fica guardada em trailersDublados/{chave}: achou → 90 dias; não achou →
+ * 21 dias. Cota estourada não é guardada (tenta de novo amanhã). Sem regra no Firestore: só o
+ * servidor lê e grava; o app guarda a resposta no aparelho (30 dias).
+ *
+ * Para não mostrar trailer errado, o vídeo precisa: dizer "dublado/dublagem" no título, ter o
+ * nome do filme (o brasileiro ou o original) e não ser paródia, fandub, reação, análise etc.
+ * Canal oficial (distribuidora/streaming no Brasil) e "oficial" no nome pesam a favor.
+ * Segredo: YOUTUBE_KEY (Google Cloud → APIs → YouTube Data API v3 → credencial de chave).
+ */
+const YOUTUBE_API = 'https://www.googleapis.com/youtube/v3/search'
+const DIA = 24 * 60 * 60 * 1000
+const VALIDADE_ACHOU = 90 * DIA
+const VALIDADE_NAO_ACHOU = 21 * DIA
+
+const normalizar = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  .replace(/&amp;/g, '&').replace(/&#39;|&quot;/g, ' ').replace(/[^a-z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim()
+
+const PROIBIDAS = /\b(fan ?dub|fandub|redublagem|parodia|react|reacao|reagindo|review|analise|critica|resumo|explicad|easter|teoria|gameplay|amv|edit|legendado)\b/
+const CANAIS_OFICIAIS = /(warner|sony pictures|universal|paramount|disney|pixar|marvel|netflix|prime video|amazon|hbo|max brasil|star\+|apple tv|crunchyroll|diamond films|paris filmes|imagem filmes|california filmes|playarte|synapse|elo company|o2 play|telecine|globoplay|lionsgate|20th century|dreamworks|illumination)/
+
+/* o nome do filme está no título do vídeo? (todas as palavras com 3+ letras, ou o nome inteiro) */
+function temONome(videoNorm, nome) {
+  const n = normalizar(nome)
+  if (!n) return false
+  if (videoNorm.includes(n)) return true
+  const palavras = n.split(' ').filter((p) => p.length >= 3)
+  return palavras.length > 0 && palavras.every((p) => videoNorm.includes(p))
+}
+
+/* resultados do search.list do YouTube → o melhor { videoId, titulo, canal } ou null */
+function escolherTrailerDublado(itens = [], { titulo = '', tituloOriginal = '', ano = '' } = {}) {
+  let melhor = null
+  for (const item of itens) {
+    const videoId = item?.id?.videoId
+    const nomeVideo = item?.snippet?.title || ''
+    const canal = item?.snippet?.channelTitle || ''
+    const v = normalizar(nomeVideo)
+    if (!videoId || !/\bdublad|\bdublagem/.test(v) || !/trailer|teaser/.test(v) || PROIBIDAS.test(v)) continue
+    if (!temONome(v, titulo) && !temONome(v, tituloOriginal)) continue
+    const pontos = (CANAIS_OFICIAIS.test(normalizar(canal)) ? 3 : 0) + (/oficial/.test(v) ? 2 : 0)
+      + (ano && v.includes(String(ano)) ? 1 : 0) + (/\bteaser\b/.test(v) ? -1 : 0)
+    if (!melhor || pontos > melhor.pontos) melhor = { videoId, titulo: nomeVideo.slice(0, 200), canal: canal.slice(0, 120), pontos }
+  }
+  if (!melhor) return null
+  const { pontos: _pontos, ...resto } = melhor
+  return resto
+}
+
+const chaveValida = (chave) => /^(filme|serie):\d{1,10}$/.test(String(chave || ''))
+const valido = (salvo, agora) => salvo && agora - Number(salvo.em || 0) < (salvo.videoId ? VALIDADE_ACHOU : VALIDADE_NAO_ACHOU)
+
+function registrar(exports, { db, REGION_OPTIONS }) {
+  const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { defineSecret } = require('firebase-functions/params')
+  const { logger } = require('firebase-functions')
+  const { temAcesso } = require('./acesso')
+  const YOUTUBE_KEY = defineSecret('YOUTUBE_KEY')
+
+  exports.trailerDublado = onCall({ ...REGION_OPTIONS, secrets: [YOUTUBE_KEY] }, async (request) => {
+    if (!request.auth?.uid || !temAcesso(request.auth.token)) throw new HttpsError('permission-denied', 'Sem acesso ao Must Watch.')
+    const d = request.data || {}
+    if (!chaveValida(d.chave)) throw new HttpsError('invalid-argument', 'Título inválido.')
+    const titulo = String(d.titulo || '').slice(0, 200)
+    const tituloOriginal = String(d.tituloOriginal || '').slice(0, 200)
+    const ano = /^\d{4}$/.test(String(d.ano || '')) ? String(d.ano) : ''
+    if (!titulo) throw new HttpsError('invalid-argument', 'Falta o nome do título.')
+
+    const agora = Date.now()
+    const ref = db.collection('trailersDublados').doc(d.chave)
+    const salvo = (await ref.get()).data()
+    if (valido(salvo, agora)) return { videoId: salvo.videoId || null, titulo: salvo.titulo || '', canal: salvo.canal || '' }
+
+    const url = new URL(YOUTUBE_API)
+    Object.entries({
+      part: 'snippet', type: 'video', maxResults: '10', regionCode: 'BR', relevanceLanguage: 'pt',
+      videoEmbeddable: 'true', q: `${titulo}${ano ? ` ${ano}` : ''} trailer dublado`, key: YOUTUBE_KEY.value(),
+    }).forEach(([k, v]) => url.searchParams.set(k, v))
+    const r = await fetch(url)
+    if (!r.ok) {
+      // cota do dia acabou (403) ou YouTube fora: não guarda nada, tenta de novo outro dia
+      logger.warn(`Trailer dublado: YouTube ${r.status} para ${d.chave}`)
+      return { videoId: null, titulo: '', canal: '' }
+    }
+    const escolhido = escolherTrailerDublado((await r.json()).items, { titulo, tituloOriginal, ano })
+    await ref.set({ videoId: escolhido?.videoId || null, titulo: escolhido?.titulo || '', canal: escolhido?.canal || '', em: agora })
+    return { videoId: escolhido?.videoId || null, titulo: escolhido?.titulo || '', canal: escolhido?.canal || '' }
+  })
+}
+
+module.exports = { registrar, escolherTrailerDublado, normalizar, chaveValida }

@@ -4,14 +4,19 @@
  * Dublado · Legendado · Original). O player do YouTube só carrega ao tocar — quem não vai
  * assistir não baixa o YouTube. O player fica no App (PlayerTrailer.vue): abre grande e vira
  * mini no canto ao minimizar, rolar a página ou trocar de tela.
+ * Sem trailer dublado no TMDB: quando a seção aparece na tela, procura um no YouTube
+ * (services/firebase/trailerDublado.js, com cache no servidor e no aparelho) e põe na frente.
  */
 import { computed, ref, watch } from 'vue'
+import { useIntersectionObserver } from '@vueuse/core'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
+import { buscarTrailerDubladoFirebase } from '@/services/firebase/trailerDublado'
 import { useUiStore } from '@/stores/ui'
 
 const props = defineProps({
   trailers: { type: Array, default: () => [] }, // [{ versao, rotulo, chave, nome }]
   titulo: { type: String, default: '' },
+  obra: { type: Object, default: null }, // { chave, titulo, tituloOriginal, ano }: para buscar o dublado no YouTube
 })
 
 const ui = useUiStore()
@@ -21,7 +26,24 @@ const ui = useUiStore()
  * de 120×90 (a real tem 320×180). Ao carregar, essas saem da lista.
  */
 const indisponiveis = ref(new Set())
-const visiveis = computed(() => props.trailers.filter((t) => !indisponiveis.value.has(t.chave)))
+
+/* o dublado do YouTube: só se o TMDB não tem, e só quando a seção chega na tela */
+const raiz = ref(null)
+const doYoutube = ref(null)
+let procurado = ''
+useIntersectionObserver(raiz, ([entrada]) => {
+  const obra = props.obra
+  if (!entrada?.isIntersecting || !obra?.chave || procurado === obra.chave) return
+  if (props.trailers.some((t) => t.versao === 'dublado')) return
+  procurado = obra.chave
+  buscarTrailerDubladoFirebase(obra).then((r) => {
+    if (r && procurado === obra.chave) doYoutube.value = { versao: 'dublado', rotulo: 'Dublado', chave: r.videoId, nome: r.titulo || 'Trailer dublado', youtube: true }
+  })
+}, { rootMargin: '200px' })
+watch(() => props.obra?.chave, () => { doYoutube.value = null; procurado = '' })
+
+const todos = computed(() => (doYoutube.value ? [doYoutube.value, ...props.trailers] : props.trailers))
+const visiveis = computed(() => todos.value.filter((t) => !indisponiveis.value.has(t.chave)))
 function conferirMiniatura(evento, t) {
   const img = evento.target
   if (img.naturalWidth && img.naturalWidth <= 120) indisponiveis.value = new Set([...indisponiveis.value, t.chave])
@@ -35,6 +57,8 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
 </script>
 
 <template>
+  <!-- a raiz existe mesmo sem trailer: é ela que avisa quando a seção chegou na tela -->
+  <div ref="raiz">
   <section v-if="visiveis.length" class="trailers">
     <h2 class="titulo-secao">Trailers e extras</h2>
     <TrilhoComSetas largura="240px" largura-movel="200px" espaco="16px" rotulo="Trailers">
@@ -51,11 +75,12 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
           <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg></span>
         </span>
         <span class="nome">{{ t.nome }}</span>
-        <span class="rotulo">Trailer · {{ t.rotulo }}</span>
+        <span class="rotulo">Trailer · {{ t.rotulo }}<template v-if="t.youtube"> · achado no YouTube</template></span>
       </button>
     </TrilhoComSetas>
 
   </section>
+  </div>
 </template>
 
 <style scoped>

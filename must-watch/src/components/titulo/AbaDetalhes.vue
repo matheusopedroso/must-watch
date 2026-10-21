@@ -83,7 +83,8 @@ const idDiretor = (nome) =>
       </div>
       <p v-if="!midia.sinopse" class="sinopse">Sinopse ainda não disponível.</p>
       <template v-else>
-        <p id="sinopse-titulo" class="sinopse">{{ sinopseAberta || !sinopse.cortado ? midia.sinopse : sinopse.curto }}</p>
+        <p v-if="midia.sinopseIdioma" class="sinopse-idioma m-b-sx">Sem tradução para o Brasil: sinopse em {{ midia.sinopseIdioma }}.</p>
+        <p id="sinopse-titulo" class="sinopse" :lang="midia.sinopseLingua || null">{{ sinopseAberta || !sinopse.cortado ? midia.sinopse : sinopse.curto }}</p>
         <button
           v-if="sinopse.cortado"
           class="ler-mais m-t-sx"
@@ -157,7 +158,11 @@ const idDiretor = (nome) =>
   </div>
 
   <GaleriaImagens :imagens="midia.galeria || []" :titulo="midia.titulo" />
-  <TrailerTitulo :trailers="midia.trailers || []" :titulo="midia.titulo" />
+  <TrailerTitulo
+    :trailers="midia.trailers || []"
+    :titulo="midia.titulo"
+    :obra="{ chave: midia.chave, titulo: midia.titulo, tituloOriginal: midia.tituloOriginal, ano: midia.ano }"
+  />
 
   <SecaoTemporadas
     v-if="midia.tipo === 'serie'"
@@ -215,6 +220,7 @@ const idDiretor = (nome) =>
   font-size: 15px;
   line-height: 1.78;
 }
+.sinopse-idioma { margin-top: 0; color: var(--muted); font-size: 12px; font-style: italic; }
 .ler-mais {
   display: block;
   padding: 0;
