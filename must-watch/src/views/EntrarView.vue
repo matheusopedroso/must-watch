@@ -11,7 +11,7 @@
  */
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { emAlta } from '@/services/tmdb/descoberta'
-import { imagem } from '@/services/tmdb/imagens'
+import MosaicoPosteres from '@/components/app/MosaicoPosteres.vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
@@ -20,15 +20,14 @@ import { boasVindasPendentes, cancelarBoasVindas, iniciarBoasVindas } from '@/ut
 const conta = useContaStore()
 
 /*
- * Fundo: mosaico de pôsteres em alta (1 consulta ao TMDB, em cache), levemente
- * inclinado e escurecido para não competir com o cartão. Sem pôsteres, fica o fundo liso.
+ * Fundo: pôsteres em alta (1 consulta ao TMDB, em cache) rolando em colunas
+ * (components/app/MosaicoPosteres.vue), com luzes coloridas por cima e um véu mais escuro
+ * só no centro, atrás do cartão. Sem pôsteres, ficam as luzes no fundo liso.
  */
 const posteres = ref([])
 onMounted(async () => {
   try {
-    const lista = (await emAlta('todos')).filter((m) => m.poster).map((m) => m.poster)
-    // repete até encher o mosaico (8 colunas × 5 linhas no desktop)
-    posteres.value = Array.from({ length: 40 }, (_, i) => lista[i % lista.length]).filter(Boolean)
+    posteres.value = (await emAlta('todos')).map((m) => m.poster).filter(Boolean)
   } catch {
     /* sem fundo: segue com o liso */
   }
@@ -85,11 +84,10 @@ async function entrarComGoogle() {
 
 <template>
   <div class="entrar">
-    <div v-if="posteres.length" class="mosaico" aria-hidden="true">
-      <img v-for="(p, i) in posteres" :key="i" :src="imagem(p, 's')" alt="" loading="lazy" decoding="async" />
-    </div>
+    <MosaicoPosteres :posteres="posteres" />
     <div class="mosaico-veu" aria-hidden="true"></div>
-    <section class="cartao">
+    <div class="aurora" aria-hidden="true"></div>
+    <section class="cartao radius-md p-bl-md p-i-sm txt-align-center">
       <img class="logo" src="/icon-192.png" alt="" width="72" height="72" />
       <h1>Must Watch</h1>
       <p class="selo">Beta fechado</p>
@@ -162,30 +160,39 @@ async function entrarComGoogle() {
   padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
 }
 .cartao {
-  position: relative; z-index: 2;
-  width: min(400px, 100%); padding: 32px 24px; border-radius: 24px; text-align: center;
-  background: rgba(20, 16, 11, 0.78); border: 1px solid rgba(244, 237, 224, 0.1);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  position: relative; z-index: 2; width: min(400px, 100%);
+  background: rgba(20, 16, 11, 0.72); border: 1px solid rgba(var(--gold-rgb), 0.22);
+  backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5), 0 0 120px rgba(var(--gold-rgb), 0.14);
 }
-/* mosaico de pôsteres ao fundo, inclinado e maior que a tela (as bordas ficam de fora) */
-.mosaico {
-  position: fixed; inset: -12% -18%; z-index: 0; display: grid;
-  grid-template-columns: repeat(8, 1fr); gap: 16px; transform: rotate(-8deg);
-  opacity: 0; animation: mosaico-entra 1.2s ease-out 0.1s forwards; pointer-events: none;
-}
-.mosaico img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; filter: saturate(0.85); }
+/* véu: escuro só no centro (leitura do cartão); nas bordas os pôsteres aparecem com cor */
 .mosaico-veu {
   position: fixed; inset: 0; z-index: 1; pointer-events: none;
   background:
-    radial-gradient(ellipse at center, rgba(14, 11, 8, 0.55) 0%, rgba(14, 11, 8, 0.92) 70%),
-    linear-gradient(180deg, rgba(14, 11, 8, 0.7), rgba(14, 11, 8, 0.85));
+    radial-gradient(ellipse 50% 60% at center, rgba(20, 16, 10, 0.7) 0%, rgba(20, 16, 10, 0.4) 70%, rgba(20, 16, 10, 0.5) 100%),
+    linear-gradient(180deg, rgba(20, 16, 10, 0.2), rgba(20, 16, 10, 0.45));
 }
-@keyframes mosaico-entra { to { opacity: 1; } }
-@media (max-width: 760px) { .mosaico { grid-template-columns: repeat(5, 1fr); inset: -10% -30%; } }
-@media (prefers-reduced-motion: reduce) { .mosaico { animation: none; opacity: 1; } }
-.logo { display: block; margin: 0 auto 16px; border-radius: 18px; }
-h1 { margin: 0; font-family: var(--display); font-size: 2rem; }
+/* luzes coloridas (destaque, coral e verde-água) que derivam devagar por cima dos pôsteres */
+.aurora {
+  position: fixed; inset: -20%; z-index: 1; pointer-events: none; mix-blend-mode: screen;
+  background:
+    radial-gradient(circle at 22% 28%, rgba(var(--gold-rgb), 0.3), transparent 32%),
+    radial-gradient(circle at 78% 74%, rgba(226, 104, 82, 0.26), transparent 34%),
+    radial-gradient(circle at 82% 18%, rgba(111, 168, 160, 0.2), transparent 30%),
+    radial-gradient(circle at 16% 86%, rgba(150, 96, 196, 0.16), transparent 30%);
+  animation: aurora-deriva 24s ease-in-out infinite alternate;
+}
+@keyframes aurora-deriva {
+  from { transform: translate3d(-3%, -2%, 0) rotate(0deg); }
+  to { transform: translate3d(3%, 2%, 0) rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) { .aurora { animation: none; } }
+.logo { display: block; margin: 0 auto 16px; border-radius: 18px; filter: drop-shadow(0 8px 24px rgba(var(--gold-rgb), 0.4)); }
+h1 {
+  margin: 0; font-family: var(--display); font-size: 2rem;
+  background: linear-gradient(100deg, var(--cream) 30%, var(--gold) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 .selo {
   display: inline-block; margin: 8px 0 0; padding: 4px 8px; border-radius: 999px;
   border: 1px solid rgba(var(--gold-rgb), 0.5); color: var(--gold);
