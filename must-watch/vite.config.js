@@ -84,7 +84,8 @@ export default defineConfig(async ({ command }) => {
         scope: '/',
         name: 'Must Watch',
         short_name: 'Must Watch',
-        description: 'Filmes e séries para você não deixar de ver.',
+        // aparece na janela de instalar do Android (junto com as capturas abaixo)
+        description: 'Filmes e séries com a dublagem brasileira no centro: onde assistir, quem dubla quem e as suas listas.',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#14100A',
@@ -95,6 +96,18 @@ export default defineConfig(async ({ command }) => {
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        /*
+         * Capturas da janela de instalar do Android ("instalação completa", com imagens, no lugar da
+         * caixinha simples). Todas do mesmo tamanho, em pé (narrow). Ficam em public/screenshots e
+         * não entram no cache do service worker (o globPatterns padrão só leva js, css e html).
+         */
+        screenshots: [
+          ['inicio', 'Sugestões do dia e títulos com a voz dos dubladores que você gosta'],
+          ['titulo', 'Quem dubla quem em cada filme e série, e onde assistir'],
+          ['dublador', 'A carreira de cada dublador, com todos os trabalhos'],
+          ['quero-ver', 'Suas listas, com filtro só do que tem dublagem'],
+          ['jogo-da-voz', 'Jogo da voz: adivinhe quem dubla quem'],
+        ].map(([nome, label]) => ({ src: `screenshots/${nome}.webp`, sizes: '738x1446', type: 'image/webp', form_factor: 'narrow', label })),
         // "Compartilhar → Must Watch": o app instalado entra na lista de compartilhar do celular
         // (Android/Chrome). GET: não precisa de service worker para receber (views/CompartilhadoView.vue)
         share_target: {
