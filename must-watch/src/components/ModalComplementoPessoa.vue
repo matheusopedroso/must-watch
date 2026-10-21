@@ -38,6 +38,8 @@ const salvando = ref(false)
 const fotoOk = ref(null) // null = sem foto / carregando, true = carregou, false = falhou
 const bioOriginal = ref({ texto: '', origem: null }) // para saber se a biografia foi editada
 const bioDaWiki = ref('')
+// os valores que o "Preencher pela wiki" pôs: salvos sem mexer, ficam com a origem "wiki"
+const valoresDaWiki = ref({})
 
 /* ao abrir: o que já foi salvo */
 watch(() => props.aberto, (v) => {
@@ -47,6 +49,7 @@ watch(() => props.aberto, (v) => {
   sobrepor.value = new Set(c.sobrepor || [])
   bioOriginal.value = { texto: (c.biografia || '').trim(), origem: c.origemBiografia || null }
   bioDaWiki.value = ''
+  valoresDaWiki.value = {}
   urlApoio.value = String(props.perfil?.urlApoio || '')
   salvando.value = false
   fotoOk.value = null
@@ -116,6 +119,7 @@ async function preencherPelaWiki() {
     }
     const { valores, preenchidos, situacao } = camposDaWiki(perfil, { semTmdb: props.semTmdb })
     Object.assign(form.value, valores)
+    valoresDaWiki.value = { ...valoresDaWiki.value, ...valores, ...(situacao ? { situacao } : {}) }
     if (valores.biografia) bioDaWiki.value = valores.biografia.trim()
     if (situacao) escolherSituacao(situacao)
     avisoWiki.value = {
@@ -171,6 +175,7 @@ function salvar() {
     semTmdb: props.semTmdb,
     ehDublador: props.ehDublador,
     urlApoio: urlApoio.value,
+    daWiki: valoresDaWiki.value,
     origemBiografia: origemDaBiografia({
       bio: form.value.biografia, daWiki: bioDaWiki.value, gerado: props.textoGerado, original: bioOriginal.value,
     }),

@@ -2,7 +2,8 @@
 /*
  * Aba Detalhes da página de pessoa (a outra é Trabalhos): a biografia inteira, a ficha (área,
  * carreira, números da dublagem), os estúdios onde mais dublou, "Conhecido por", os lançamentos
- * mais novos com a voz dela, quem ela mais dublou e quem a dubla no Brasil.
+ * mais novos com a voz dela, quem ela mais dublou e quem a dubla no Brasil. "Na internet": os
+ * links que vieram do Wikidata (Instagram, X, IMDb, Wikipédia; utils/origemPessoa.js).
  * Tudo sai do que a página já carregou — nenhuma consulta a mais. As regras ficam em
  * utils/detalhesPessoa.js; os modais são da página, aqui só se avisa o que abrir.
  */
@@ -26,7 +27,17 @@ const props = defineProps({
   vozes: { type: Array, default: () => [] },          // quem já dublou esta pessoa
   direcaoDublagem: { type: Array, default: () => [] }, // obras em que dirigiu a dublagem (indices/creditosFicha)
   traducao: { type: Array, default: () => [] },        // obras em que traduziu
+  links: { type: Object, default: () => ({}) },        // { instagram, x, imdb, wikipedia } do Wikidata
 })
+
+/* "Na internet": só os sites conhecidos, na ordem abaixo (o endereço já foi conferido ao salvar) */
+const SITES = [
+  { id: 'instagram', rotulo: 'Instagram' },
+  { id: 'x', rotulo: 'X (Twitter)' },
+  { id: 'imdb', rotulo: 'IMDb' },
+  { id: 'wikipedia', rotulo: 'Wikipédia' },
+]
+const linksDaPessoa = computed(() => SITES.filter((s) => typeof props.links?.[s.id] === 'string').map((s) => ({ ...s, url: props.links[s.id] })))
 const emit = defineEmits(['abrir-voz', 'ver-trabalhos'])
 
 const LIMITE_VOZES = 4
@@ -65,7 +76,7 @@ const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !
 
 <template>
   <section class="painel detalhes-pessoa">
-    <div v-if="pessoa.biografia || ficha.length" class="sobre-pessoa">
+    <div v-if="pessoa.biografia || ficha.length || linksDaPessoa.length" class="sobre-pessoa">
       <template v-if="pessoa.biografia">
         <div class="section-kicker">Biografia</div>
         <p class="biografia" :class="{ recolhida: biografiaLonga && !biografiaAberta }">{{ pessoa.biografia }}</p>
@@ -90,6 +101,23 @@ const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !
           <dd>{{ item.valor }}</dd>
         </div>
       </dl>
+
+      <div v-if="linksDaPessoa.length" class="d-grid gap-sx m-t-default">
+        <div class="section-kicker">Na internet</div>
+        <div class="d-flex flex-wrap gap-sx">
+          <a
+            v-for="l in linksDaPessoa"
+            :key="l.id"
+            class="chip d-flex align-center gap-sx"
+            :href="l.url"
+            target="_blank"
+            rel="noopener nofollow"
+          >
+            {{ l.rotulo }}
+            <IconeApp nome="externo" class="icone-link" />
+          </a>
+        </div>
+      </div>
     </div>
 
     <!-- os blocos usam o cabeçalho das seções da Início (ícone redondo + título), como as faixas -->
@@ -140,6 +168,7 @@ const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !
 </template>
 
 <style scoped>
+.icone-link { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .detalhes-pessoa { animation: subir 0.25s ease both; }
 .biografia {
   margin: 0; max-width: 72ch; color: rgba(246, 239, 221, 0.82); font-size: 15px; line-height: 1.75; white-space: pre-line;

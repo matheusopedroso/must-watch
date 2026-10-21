@@ -2,9 +2,10 @@
  * Perfil de dublador pela Wikipédia/Wikidata/Commons (regras em utils/wikidata.js). As três APIs
  * aceitam chamada direta do navegador (origin=*). Usado em "Completar dubladores" depois da
  * Dublagem Wiki, só para os campos que continuaram vazios.
- *   → { foto, creditoFoto, biografia, nascimento, falecimento, localNascimento, situacao, pagina } ou null
+ * Quem tem TMDB é procurado primeiro pelo código do TMDB no Wikidata (exato); senão, pelo nome.
+ *   → { wikidata, links, foto, creditoFoto, biografia, nascimento, falecimento, localNascimento, situacao, pagina } ou null
  */
-import { biografiaDoResumo, creditoDoCommons, escolherEntidade, lerEntidade, licencaLivre } from '@/utils/wikidata'
+import { PROP_TMDB_PESSOA, biografiaDoResumo, creditoDoCommons, escolherEntidade, lerEntidade, licencaLivre } from '@/utils/wikidata'
 
 const WIKIDATA = 'https://www.wikidata.org/w/api.php'
 const COMMONS = 'https://commons.wikimedia.org/w/api.php'
@@ -31,14 +32,24 @@ async function fotoDoCommons(arquivo) {
   return { foto: info.thumburl || info.url, creditoFoto: creditoDoCommons(info.extmetadata) }
 }
 
-export async function buscarPerfilNaWikipedia(nome) {
-  const busca = await json(WIKIDATA, { action: 'wbsearchentities', search: nome, language: 'pt', uselang: 'pt', type: 'item', limit: '7' })
-  const idsAchados = (busca?.search || []).map((r) => r.id).filter(Boolean)
+/* os itens do Wikidata com este código do TMDB (normalmente um só) */
+async function idsPeloTmdb(tmdbId) {
+  if (!/^\d+$/.test(String(tmdbId || ''))) return []
+  const r = await json(WIKIDATA, { action: 'query', list: 'search', srsearch: `haswbstatement:${PROP_TMDB_PESSOA}=${tmdbId}`, srnamespace: '0', srlimit: '3' })
+  return (r?.query?.search || []).map((x) => x.title).filter((t) => /^Q\d+$/.test(t))
+}
+
+export async function buscarPerfilNaWikipedia(nome, { tmdbId = null } = {}) {
+  const [pelaTmdb, busca] = await Promise.all([
+    idsPeloTmdb(tmdbId).catch(() => []),
+    json(WIKIDATA, { action: 'wbsearchentities', search: nome, language: 'pt', uselang: 'pt', type: 'item', limit: '7' }),
+  ])
+  const idsAchados = [...new Set([...pelaTmdb, ...(busca?.search || []).map((r) => r.id).filter(Boolean)])].slice(0, 10)
   if (!idsAchados.length) return null
   const dados = await json(WIKIDATA, {
     action: 'wbgetentities', ids: idsAchados.join('|'), props: 'claims|sitelinks|labels|aliases|descriptions', languages: 'pt|pt-br|en', sitefilter: 'ptwiki',
   })
-  const ent = escolherEntidade(Object.values(dados?.entities || {}), nome)
+  const ent = escolherEntidade(Object.values(dados?.entities || {}), nome, { tmdbId })
   if (!ent) return null
   const lido = lerEntidade(ent)
 
@@ -50,6 +61,8 @@ export async function buscarPerfilNaWikipedia(nome) {
   ])
   const rotulos = local?.entities?.[lido.localId]?.labels || {}
   return {
+    wikidata: lido.wikidata,
+    links: lido.links,
     foto: foto?.foto || null,
     creditoFoto: foto?.creditoFoto || null,
     biografia: biografiaDoResumo(resumo),

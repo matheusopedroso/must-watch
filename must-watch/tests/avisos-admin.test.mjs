@@ -30,8 +30,8 @@ test('quemRecebe: só quem ligou, com o tipo ligado, e nunca quem criou', () => 
 })
 
 test('limparPreferencias: só os três tipos e o ligado, em booleano', () => {
-  assert.deepEqual(limparPreferencias({ ativo: true, relatos: false, lixo: 'x' }), { ativo: true, relatos: false, editores: true, lista: true })
-  assert.deepEqual(limparPreferencias(), { ativo: true, relatos: true, editores: true, lista: true })
+  assert.deepEqual(limparPreferencias({ ativo: true, relatos: false, lixo: 'x' }), { ativo: true, relatos: false, editores: true, lista: true, falecimentos: true })
+  assert.deepEqual(limparPreferencias(), { ativo: true, relatos: true, editores: true, lista: true, falecimentos: true })
 })
 
 test('regras: de admin/ o app só lê o resumo; avisos e gravações ficam com o servidor', () => {

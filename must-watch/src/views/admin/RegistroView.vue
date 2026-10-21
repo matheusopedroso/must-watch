@@ -22,8 +22,9 @@ const FILTROS = [
   { id: 'sugestoes', rotulo: 'Sugestões' },
   { id: 'remocoes', rotulo: 'Remoções' },
   { id: 'editores', rotulo: 'Editores' },
+  { id: 'pessoas', rotulo: 'Falecimentos' },
 ]
-const daColecao = { relatos: 'relatos', sugestoes: 'sugestoes', remocoes: 'remocoes', pedidosExclusao: 'editores', edicoes: 'editores' }
+const daColecao = { relatos: 'relatos', sugestoes: 'sugestoes', remocoes: 'remocoes', pedidosExclusao: 'editores', edicoes: 'editores', pessoas: 'pessoas' }
 const visiveis = computed(() => registros.value.filter((r) => !filtro.value || daColecao[r.colecao] === filtro.value))
 const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')
 

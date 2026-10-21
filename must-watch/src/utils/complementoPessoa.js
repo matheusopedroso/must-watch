@@ -112,10 +112,15 @@ export function camposDaWiki(perfil, { semTmdb = false } = {}) {
  * nome de quem tem TMDB) e, para dublador, o perfil (com os campos antigos por compatibilidade).
  *   situacao: a que aparece na tela (com a trava de "Falecido" pela data já aplicada)
  */
-export function dadosParaSalvar({ form, sobrepor, situacao, semTmdb = false, ehDublador = false, urlApoio = '', origemBiografia = null }) {
+export function dadosParaSalvar({ form, sobrepor, situacao, semTmdb = false, ehDublador = false, urlApoio = '', origemBiografia = null, daWiki = {} }) {
+  // o que veio do "Preencher pela wiki" e não foi mexido continua com a origem "wiki" (utils/origemPessoa.js)
+  const origensSugeridas = Object.fromEntries(Object.entries(daWiki || {})
+    .filter(([campo, valor]) => valor && String(form[campo] || '').trim() === String(valor).trim())
+    .map(([campo]) => [campo, 'wiki']))
   const complemento = {
     ...form,
     origemBiografia,
+    origensSugeridas,
     situacao: form.situacao || (situacao !== 'ativo' ? situacao : ''),
     sobrepor: [...sobrepor].filter((c) => (c === 'situacao' ? form.situacao : form[c])),
   }

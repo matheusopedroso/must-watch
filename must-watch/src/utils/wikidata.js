@@ -4,13 +4,18 @@
  * nascimento, falecimento e local. Aqui só a REGRA — escolher a pessoa certa e ler as respostas;
  * as consultas ficam em services/wikipedia.js. Testes em tests/wikidata.test.mjs.
  *
- * A pessoa certa: humana (P31 = Q5), com o nome igual ao rótulo ou a um apelido, e dubladora —
- * ocupação "dublador" (P106 = Q2405480) ou a descrição em português dizendo isso. Homônimo
- * sem esses sinais não entra: melhor não completar do que pôr a foto de outra pessoa.
+ * A pessoa certa: com o código do TMDB igual (P4985), quando a pessoa tem TMDB — é exato, e acha
+ * também quem o Wikidata marca só como ator ou cantor. Sem TMDB (ou sem o código lá): humana
+ * (P31 = Q5), com o nome igual ao rótulo ou a um apelido, e dubladora — ocupação "dublador"
+ * (P106 = Q2405480) ou a descrição em português dizendo isso. Homônimo sem esses sinais não entra:
+ * melhor não completar do que pôr a foto de outra pessoa.
+ *
+ * Também lê os links (Instagram, X, IMDb, Wikipédia), que a página do dublador mostra.
  */
 const HUMANO = 'Q5'
 const DUBLADOR = 'Q2405480'
 const BRASIL = 'Q155'
+export const PROP_TMDB_PESSOA = 'P4985'
 
 const normal = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 const valores = (ent, prop) => (ent?.claims?.[prop] || []).map((c) => c?.mainsnak?.datavalue?.value).filter((v) => v != null)
@@ -24,8 +29,15 @@ const nomesDa = (ent) => [
 const descricaoPt = (ent) => String(ent?.descriptions?.pt?.value || ent?.descriptions?.['pt-br']?.value || '')
 export const ehDublador = (ent) => ids(ent, 'P106').includes(DUBLADOR) || /dublador|dubladora|ator de voz|atriz de voz/i.test(descricaoPt(ent))
 
-/* entre as entidades achadas pelo nome, a pessoa (ou null): nome igual, humana, dubladora; brasileira na frente */
-export function escolherEntidade(entidades = [], nome = '') {
+/*
+ * entre as entidades achadas, a pessoa (ou null): o mesmo código do TMDB, se houver; senão nome
+ * igual, humana, dubladora; brasileira na frente
+ */
+export function escolherEntidade(entidades = [], nome = '', { tmdbId = null } = {}) {
+  if (tmdbId) {
+    const pelaTmdb = entidades.find((e) => valores(e, PROP_TMDB_PESSOA).map(String).includes(String(tmdbId)))
+    if (pelaTmdb) return pelaTmdb
+  }
   const alvo = normal(nome)
   if (!alvo) return null
   const candidatas = entidades.filter((e) => ids(e, 'P31').includes(HUMANO) && nomesDa(e).includes(alvo) && ehDublador(e))
@@ -40,14 +52,35 @@ export function dataDoWikidata(valor) {
   return m && m[2] !== '00' && m[3] !== '00' ? `${m[1]}-${m[2]}-${m[3]}` : null
 }
 
-/* o que a entidade traz: { arquivoFoto, nascimento, falecimento, localId, paginaPt } */
+/* nomes de usuário e códigos: só o que tem cara de válido (vira link na página do dublador) */
+const USUARIO = /^[A-Za-z0-9._]{1,40}$/
+const CODIGO_IMDB = /^nm\d{5,10}$/
+
+/* os links da pessoa: { instagram, x, imdb, wikipedia } (só os que existem) */
+export function linksDaEntidade(ent) {
+  const links = {}
+  const insta = valores(ent, 'P2003').find((v) => USUARIO.test(v))
+  const x = valores(ent, 'P2002').find((v) => USUARIO.test(v))
+  const imdb = valores(ent, 'P345').find((v) => CODIGO_IMDB.test(v))
+  const pt = ent?.sitelinks?.ptwiki?.title
+  if (insta) links.instagram = `https://www.instagram.com/${insta}/`
+  if (x) links.x = `https://x.com/${x}`
+  if (imdb) links.imdb = `https://www.imdb.com/name/${imdb}/`
+  if (pt) links.wikipedia = `https://pt.wikipedia.org/wiki/${encodeURIComponent(pt.replace(/ /g, '_'))}`
+  return links
+}
+
+/* o que a entidade traz: { wikidata, tmdbId, arquivoFoto, nascimento, falecimento, localId, paginaPt, links } */
 export function lerEntidade(ent) {
   return {
+    wikidata: /^Q\d+$/.test(String(ent?.id || '')) ? ent.id : null,
+    tmdbId: valores(ent, PROP_TMDB_PESSOA)[0] || null,
     arquivoFoto: valores(ent, 'P18')[0] || null,
     nascimento: dataDoWikidata(valores(ent, 'P569')[0]),
     falecimento: dataDoWikidata(valores(ent, 'P570')[0]),
     localId: ids(ent, 'P19')[0] || null,
     paginaPt: ent?.sitelinks?.ptwiki?.title || null,
+    links: linksDaEntidade(ent),
   }
 }
 

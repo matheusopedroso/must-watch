@@ -327,6 +327,7 @@ async function abrirEpisodios(obra) {
           :vozes="vozesDoAtor"
           :direcao-dublagem="creditosFicha.direcao.value"
           :traducao="creditosFicha.traducao.value"
+          :links="complemento?.links || {}"
           @abrir-voz="vozAberta = $event"
           @ver-trabalhos="verTrabalhos"
         />

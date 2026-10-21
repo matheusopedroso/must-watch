@@ -173,7 +173,13 @@ service cloud.firestore {
       // os cartões pedem até 30 de uma vez (where id in [...] + limit): o visitante também
       allow list: if temAcesso() || (request.query.limit != null && request.query.limit <= 30);
       allow write: if isAdmin()
-        && request.resource.data.keys().hasOnly(['nome', 'foto', 'biografia', 'origemBiografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao', 'sobrepor', 'starTalent', 'creditoFoto', 'atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['nome', 'foto', 'biografia', 'origemBiografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao', 'sobrepor', 'starTalent', 'creditoFoto', 'wikidata', 'links', 'origens', 'atualizadoEm'])
+        // Wikidata (utils/origemPessoa.js): o código, os links da página e de onde veio cada dado
+        && (!('wikidata' in request.resource.data) || request.resource.data.wikidata.matches('^Q[0-9]{1,12}$'))
+        && (!('links' in request.resource.data) || (request.resource.data.links is map
+          && request.resource.data.links.keys().hasOnly(['instagram', 'x', 'imdb', 'wikipedia'])))
+        && (!('origens' in request.resource.data) || (request.resource.data.origens is map
+          && request.resource.data.origens.keys().hasOnly(['foto', 'biografia', 'nascimento', 'falecimento', 'localNascimento', 'situacao'])))
         && request.resource.data.get('origemBiografia', 'manual') in ['manual', 'gerada', 'wiki', 'wikipedia']
         && request.resource.data.get('creditoFoto', '') is string && request.resource.data.get('creditoFoto', '').size() <= 200
         && request.resource.data.get('starTalent', true) == true
@@ -250,7 +256,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['acao', 'colecao', 'alvoId', 'rotulo', 'detalhe', 'uid', 'em'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.acao in ['relato-resolvido', 'relato-arquivado', 'remocao-resolvido', 'remocao-arquivado',
-          'sugestao-aceita', 'sugestao-recusada', 'pedido-aprovado', 'pedido-recusado', 'edicao-desfeita']
+          'sugestao-aceita', 'sugestao-recusada', 'pedido-aprovado', 'pedido-recusado', 'edicao-desfeita', 'falecimento-wikidata']
         && request.resource.data.alvoId is string && request.resource.data.alvoId.size() <= 200
         && request.resource.data.rotulo is string && request.resource.data.rotulo.size() <= 120
         && request.resource.data.detalhe is string && request.resource.data.detalhe.size() <= 200;

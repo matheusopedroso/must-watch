@@ -40,7 +40,9 @@ test('escolherEntidade: o nome igual, humano e dublador; o brasileiro na frente;
 
 test('lerEntidade e datas: só data com o dia; o resto como veio', () => {
   assert.deepEqual(lerEntidade(pessoa('Q1', 'Guilherme Briggs')), {
+    wikidata: 'Q1', tmdbId: null,
     arquivoFoto: 'Guilherme Briggs 2019.jpg', nascimento: '1970-08-25', falecimento: null, localId: 'Q8678', paginaPt: 'Guilherme Briggs',
+    links: { wikipedia: 'https://pt.wikipedia.org/wiki/Guilherme_Briggs' },
   })
   assert.equal(dataDoWikidata({ time: '+1950-00-00T00:00:00Z', precision: 9 }), null)
   assert.equal(dataDoWikidata({ time: '+1950-03-00T00:00:00Z', precision: 11 }), null)
@@ -77,4 +79,31 @@ test('cartão do dublador: a foto do Commons leva o crédito junto', async () =>
   const base = { pessoa: { nome: 'G', foto: 'https://upload.wikimedia.org/x.jpg', creditoFoto: 'Fulano · CC BY-SA 4.0' }, dublagens: [{ chave: 'filme:1', atorId: 1 }] }
   assert.equal(dadosDoDublador(base).creditoFoto, 'Foto: Fulano · CC BY-SA 4.0 (Wikimedia Commons)')
   assert.equal(dadosDoDublador({ ...base, pessoa: { nome: 'G', foto: '/tmdb.jpg' } }).creditoFoto, null)
+})
+
+test('escolherEntidade pelo código do TMDB: exato, mesmo sem a ocupação de dublador', () => {
+  const ator = pessoa('Q9', 'Alexandre Moreno', { dublador: false })
+  ator.claims.P4985 = [texto('1553867')]
+  assert.equal(escolherEntidade([pessoa('Q1', 'Outro Nome'), ator], 'Alexandre Moreno', { tmdbId: 1553867 }).id, 'Q9')
+  // código diferente: volta para o nome (e aí exige ser dublador)
+  assert.equal(escolherEntidade([ator], 'Alexandre Moreno', { tmdbId: 1 }), null)
+  assert.equal(lerEntidade(ator).tmdbId, '1553867')
+})
+
+test('linksDaEntidade: Instagram, X, IMDb e Wikipédia; o que não tem cara de válido fica de fora', async () => {
+  const { linksDaEntidade } = await import('@/utils/wikidata')
+  const ent = pessoa('Q1', 'G')
+  ent.claims.P2003 = [texto('guilhermebriggs')]
+  ent.claims.P2002 = [texto('gbriggs')]
+  ent.claims.P345 = [texto('nm0109283')]
+  assert.deepEqual(linksDaEntidade(ent), {
+    instagram: 'https://www.instagram.com/guilhermebriggs/',
+    x: 'https://x.com/gbriggs',
+    imdb: 'https://www.imdb.com/name/nm0109283/',
+    wikipedia: 'https://pt.wikipedia.org/wiki/Guilherme_Briggs',
+  })
+  ent.claims.P2003 = [texto('javascript:alert(1)')]
+  ent.claims.P345 = [texto('tt0133093')]
+  assert.equal(linksDaEntidade(ent).instagram, undefined)
+  assert.equal(linksDaEntidade(ent).imdb, undefined)
 })

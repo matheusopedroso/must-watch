@@ -1,6 +1,7 @@
 import { cacheDiario } from '@/utils/cacheDiario'
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { origemBiografiaValida } from '@/utils/origemDublagem'
+import { CAMPOS_ORIGEM, codigoWikidata, limparLinks, limparOrigens } from '@/utils/origemPessoa'
 import { montarIndiceBusca, lerIndiceBusca } from '@/utils/indiceBusca'
 
 /*
@@ -31,6 +32,14 @@ function lerComplementoPessoa(dados) {
   // de onde veio a biografia (o crédito na página da pessoa depende disso)
   const origem = origemBiografiaValida(dados?.origemBiografia)
   if (origem && saida.biografia) saida.origemBiografia = origem
+  // Wikidata: o código (para a rotina de falecimentos) e os links da página; de onde veio cada dado
+  const wikidata = codigoWikidata(dados?.wikidata)
+  if (wikidata) saida.wikidata = wikidata
+  const links = limparLinks(dados?.links)
+  if (Object.keys(links).length) saida.links = links
+  const origens = limparOrigens(dados?.origens)
+  for (const c of Object.keys(origens)) if (!saida[c]) delete origens[c]
+  if (Object.keys(origens).length) saida.origens = origens
   return saida
 }
 
@@ -196,6 +205,8 @@ export async function listarDubladoresIncompletosFirebase() {
     const nome = String(complemento.nome || dados.nome || '').trim()
     if (!nome) return
     const faltando = CAMPOS_PERFIL_WIKI.filter((c) => !complemento[c])
+    // sem o código do Wikidata: também entra (é ele que traz os links e avisa de falecimento)
+    if (!complemento.wikidata) faltando.push('wikidata')
     if (!faltando.length) return
     const obras = dados.obras && typeof dados.obras === 'object' ? Object.keys(dados.obras).length : 0
     lista.push({ id: d.id, nome: nome.slice(0, 120), faltando, obras })
@@ -289,6 +300,18 @@ export async function salvarPessoaFirebase(pessoaId, dados = {}) {
   // origem da biografia (só faz sentido se há biografia)
   const origemBio = typeof valor.biografia === 'string' ? origemBiografiaValida(dados.origemBiografia) : null
   valor.origemBiografia = origemBio || deleteField()
+  // Wikidata, links e origens: só mexe quando vieram (quem salva sem eles não apaga o que existe)
+  const tem = (campo) => Object.prototype.hasOwnProperty.call(dados, campo)
+  if (tem('wikidata')) valor.wikidata = codigoWikidata(dados.wikidata) || deleteField()
+  if (tem('links')) {
+    const links = limparLinks(dados.links)
+    valor.links = Object.keys(links).length ? links : deleteField()
+  }
+  if (tem('origens')) {
+    const origens = limparOrigens(dados.origens)
+    // campo a campo: o que ficou vazio (ou sem origem conhecida) perde a origem
+    valor.origens = Object.fromEntries(CAMPOS_ORIGEM.map((c) => [c, typeof valor[c] === 'string' && origens[c] ? origens[c] : deleteField()]))
+  }
   await setDoc(doc(contexto.db, 'pessoas', String(pessoaId)), valor, { merge: true })
   // pessoa sem TMDB: nome/foto também no índice leve da busca
   if (String(pessoaId).startsWith('mw-')) {

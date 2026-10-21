@@ -4,8 +4,9 @@
  * Lista os dubladores com dados faltando (foto, biografia, nascimento, local, situação)
  * e preenche pela Dublagem Wiki e, no que continuar vazio, pela Wikipédia/Wikidata (foto livre do
  * Commons com o crédito, biografia, datas, local). Só preenche campos VAZIOS: nada salvo é trocado.
- * Só aceita a página da wiki cujo título bate com o nome, e no Wikidata só a pessoa com o mesmo
- * nome marcada como dubladora — para não misturar pessoas.
+ * Só aceita a página da wiki cujo título bate com o nome, e no Wikidata a pessoa com o mesmo código
+ * do TMDB ou, sem ele, com o mesmo nome marcada como dubladora — para não misturar pessoas.
+ * Guarda também o código do Wikidata (links da página, aviso de falecimento) e de onde veio cada dado.
  * A fila e o progresso ficam salvos neste navegador: dá para pausar e continuar depois.
  */
 import { computed, onBeforeUnmount, ref } from 'vue'
@@ -23,7 +24,7 @@ const PAUSA = 1200 // ms entre dubladores — não sobrecarrega a wiki
 const DIA = 24 * 60 * 60 * 1000
 const ROTULOS_CAMPOS = {
   foto: 'foto', biografia: 'biografia', nascimento: 'nascimento',
-  localNascimento: 'local', situacao: 'situação', falecimento: 'falecimento',
+  localNascimento: 'local', situacao: 'situação', falecimento: 'falecimento', wikidata: 'Wikidata',
 }
 const ROTULOS = { completado: 'completado', 'nada-novo': 'nada novo', 'sem-pagina': 'sem página (wiki nem Wikipédia)', erro: 'erro' }
 
@@ -34,7 +35,8 @@ const estadoInicial = () => ({
 })
 const estado = useLocalStorage('mustwatch:completar-dubladores', estadoInicial(), { mergeDefaults: true })
 // id -> { status, em }: não é zerado ao recarregar a lista
-const vistos = useLocalStorage('mustwatch:completar-dubladores-vistos', {})
+// v2: com o Wikidata, quem já tinha sido visto passa de novo uma vez (para guardar o código e os links)
+const vistos = useLocalStorage('mustwatch:completar-dubladores-vistos-v2', {})
 
 function podePular(id) {
   const v = vistos.value[id]

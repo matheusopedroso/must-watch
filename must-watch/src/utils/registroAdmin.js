@@ -15,6 +15,8 @@ export const ACOES_ADMIN = {
   'pedido-aprovado': { texto: 'Aprovou o pedido do editor', colecao: 'pedidosExclusao', volta: null },
   'pedido-recusado': { texto: 'Recusou o pedido do editor', colecao: 'pedidosExclusao', volta: 'pendente' },
   'edicao-desfeita': { texto: 'Desfez a edição do editor', colecao: 'edicoes', volta: null },
+  // gravado pelo servidor (functions/falecimentos.js), não pelo app
+  'falecimento-wikidata': { texto: 'Marcou como falecido (Wikidata)', colecao: 'pessoas', volta: null },
 }
 
 const limpar = (texto, max) => String(texto || '').replace(/\s+/g, ' ').trim().slice(0, max)

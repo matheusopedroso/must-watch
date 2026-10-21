@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { carregarPessoaFirebase, carregarPessoasDesativadasFirebase, carregarPessoasFirebase, definirPessoaDesativadaFirebase, salvarPessoaFirebase } from '@/services/firebase/pessoas'
 import { cacheDiario } from '@/utils/cacheDiario'
 import { MAX_GUARDADOS, ordemDaLista, paraLista, paraMapa, usar } from '@/utils/complementosPessoas'
+import { ORIGEM_DA_WIKIPEDIA, origensDepoisDaEdicao } from '@/utils/origemPessoa'
 
 const CAMPOS_WIKI = ['foto', 'biografia', 'nascimento', 'localNascimento', 'falecimento', 'situacao']
 
@@ -90,6 +91,11 @@ export const usePessoasStore = defineStore('pessoas', () => {
     if (dados && dados.creditoFoto === undefined && anterior?.creditoFoto && dados.foto === anterior.foto) {
       dados = { ...dados, creditoFoto: anterior.creditoFoto }
     }
+    // edição no modal (sem origens): o que mudou vira "manual"; o resto mantém (utils/origemPessoa.js)
+    if (dados && dados.origens === undefined) {
+      const { origensSugeridas, ...resto } = dados
+      dados = { ...resto, origens: origensDepoisDaEdicao({ antes: anterior || {}, depois: resto, sugeridas: origensSugeridas || {} }) }
+    }
     try {
       const ok = await salvarPessoaFirebase(k, dados)
       if (ok) {
@@ -98,7 +104,10 @@ export const usePessoasStore = defineStore('pessoas', () => {
           if (typeof valor === 'string' && valor.trim()) limpo[campo] = valor.trim()
           else if (Array.isArray(valor) && valor.length) limpo[campo] = [...valor]
           else if (valor === true) limpo[campo] = true // ex.: starTalent
+          else if (valor && typeof valor === 'object' && Object.keys(valor).length) limpo[campo] = { ...valor } // links, origens
         }
+        // quem salvou sem o código do Wikidata e os links (o modal) não os apaga: continuam na cópia
+        for (const campo of ['wikidata', 'links']) if (!(campo in dados) && anterior?.[campo]) limpo[campo] = anterior[campo]
         complementos.value = { ...complementos.value, [k]: Object.keys(limpo).length ? limpo : null }
         usar(ordem, k)
         guardarNoAparelho() // quem editou vê na hora, sem esperar o dia virar
@@ -125,30 +134,44 @@ export const usePessoasStore = defineStore('pessoas', () => {
 
     const atual = (await carregarPessoaFirebase(k)) || {} // lê do banco: o cache pode estar velho
     const novo = { ...atual }
+    // de onde veio cada campo (utils/origemPessoa.js): o que já estava mantém a origem
+    const origens = { ...(atual.origens || {}) }
     const campos = perfil ? CAMPOS_WIKI.filter((c) => !novo[c] && perfil[c]) : []
-    for (const c of campos) novo[c] = perfil[c]
+    for (const c of campos) { novo[c] = perfil[c]; origens[c] = 'wiki' }
     if (campos.includes('biografia')) novo.origemBiografia = 'wiki'
     const fontes = campos.length ? ['Dublagem Wiki'] : []
 
-    // o que continuou vazio: Wikipédia e Wikidata (foto livre do Commons, biografia, datas e local)
+    // o que continuou vazio: Wikipédia e Wikidata (foto livre do Commons, biografia, datas e local).
+    // Sem o código do Wikidata guardado, consulta mesmo com tudo preenchido: é ele que traz os
+    // links da página e avisa de falecimento (functions/falecimentos.js). Quem tem TMDB é achado
+    // pelo código do TMDB, sem confundir homônimos.
     let daWikipedia = []
-    if (CAMPOS_WIKI.some((c) => !novo[c])) {
+    let wikidataNovo = false
+    if (CAMPOS_WIKI.some((c) => !novo[c]) || !atual.wikidata) {
       try {
         const { buscarPerfilNaWikipedia } = await import('@/services/wikipedia')
-        const w = await buscarPerfilNaWikipedia(nome)
+        const w = await buscarPerfilNaWikipedia(nome, { tmdbId: /^\d+$/.test(k) ? k : null })
         if (w) {
           daWikipedia = CAMPOS_WIKI.filter((c) => !novo[c] && w[c])
-          for (const c of daWikipedia) novo[c] = w[c]
+          for (const c of daWikipedia) { novo[c] = w[c]; origens[c] = ORIGEM_DA_WIKIPEDIA[c] }
           if (daWikipedia.includes('biografia')) novo.origemBiografia = 'wikipedia'
           if (daWikipedia.includes('foto')) novo.creditoFoto = w.creditoFoto || ''
           if (daWikipedia.length) fontes.push('Wikipédia')
+          if (w.wikidata && w.wikidata !== atual.wikidata) {
+            novo.wikidata = w.wikidata
+            novo.links = w.links || {}
+            wikidataNovo = true
+            if (!fontes.includes('Wikipédia')) fontes.push('Wikidata')
+          }
         }
       } catch (erro) {
         console.warn('[Must Watch] Wikipédia indisponível agora:', erro?.message || erro)
       }
     }
-    if (!perfil && !daWikipedia.length) return { status: 'sem-pagina' }
+    if (!perfil && !daWikipedia.length && !wikidataNovo) return { status: 'sem-pagina' }
     campos.push(...daWikipedia)
+    if (wikidataNovo) campos.push('wikidata')
+    novo.origens = origens
     const url = perfil?.pagina?.url
     if (!campos.length) {
       complementos.value = { ...complementos.value, [k]: Object.keys(atual).length ? atual : null }
@@ -169,7 +192,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
     if (!k || !texto) return false
     const atual = (await carregarPessoaFirebase(k)) || {}
     const sobrepor = [...new Set([...(atual.sobrepor || []), 'biografia'])]
-    return salvar(k, { ...atual, biografia: texto, origemBiografia: 'gerada', sobrepor })
+    return salvar(k, { ...atual, biografia: texto, origemBiografia: 'gerada', sobrepor, origens: { ...(atual.origens || {}), biografia: 'gerada' } })
   }
 
   /* Desativadas: somem das buscas de dublador (homônimos, duplicados) */

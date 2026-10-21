@@ -2,7 +2,8 @@
 /*
  * Admin → Sistema → Integrações e testes: o que antes ocupava metade do Painel.
  *   Avisos          o que chega no SEU celular (relatos, pedidos de editores, lista de espera)
- *   Integrações     a grade do Pluto TV, a faixa "Em alta, com a voz de…", os avisos de episódio
+ *   Integrações     a grade do Pluto TV, a faixa "Em alta, com a voz de…", os falecimentos pelo
+ *                   Wikidata, os avisos de episódio
  *                   novo e o diagnóstico do Trakt
  *   Desenvolvimento o modo de teste (cópia local das leituras, por aparelho)
  * Cada cartão só lê o banco quando a pessoa toca no botão dele.
@@ -10,6 +11,7 @@
 import AvisosAdmin from '@/components/AvisosAdmin.vue'
 import AvisosParaAdmin from '@/components/admin/AvisosParaAdmin.vue'
 import AtoresEmAltaAdmin from '@/components/admin/AtoresEmAltaAdmin.vue'
+import FalecimentosAdmin from '@/components/admin/FalecimentosAdmin.vue'
 import ModoTesteAdmin from '@/components/ModoTesteAdmin.vue'
 import PlutoAdmin from '@/components/PlutoAdmin.vue'
 import TraktAdmin from '@/components/TraktAdmin.vue'
@@ -22,6 +24,7 @@ import TraktAdmin from '@/components/TraktAdmin.vue'
       <h2 id="sistema-integracoes" class="grupo-titulo">Integrações</h2>
       <PlutoAdmin />
       <AtoresEmAltaAdmin />
+      <FalecimentosAdmin />
       <AvisosAdmin />
       <TraktAdmin />
     </section>

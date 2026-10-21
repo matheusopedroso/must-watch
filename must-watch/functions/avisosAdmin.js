@@ -2,7 +2,7 @@
  * Avisos para o admin no celular: chegou um relato, um pedido de editor ou alguém entrou na lista
  * de espera → notificação na hora, sem precisar abrir o painel.
  *
- * Quem recebe e o quê: `admin/avisos` ({ uids: { [uid]: { relatos, editores, lista } } }), que só o
+ * Quem recebe e o quê: `admin/avisos` ({ uids: { [uid]: { relatos, editores, lista, falecimentos } } }), que só o
  * servidor lê (sem regra no Firestore = ninguém do app lê nem grava). O admin liga e desliga em
  * Admin → Integrações e testes (função avisosAdminPreferencias). Os aparelhos são os mesmos dos
  * avisos de episódio (usuarios/{uid}/aparelhos): é preciso ter ligado "Avisos no celular" ali.
@@ -17,8 +17,9 @@ const { aparelhosDoUsuario, enviar, soOsTokens } = require('./notificacoes')
 
 const REGIAO_BANCO = 'southamerica-east1'
 const DOC_PREFERENCIAS = ['admin', 'avisos']
-const TIPOS = ['relatos', 'editores', 'lista']
-const PADRAO = { relatos: true, editores: true, lista: true }
+// falecimentos: a rotina semanal do Wikidata (falecimentos.js) marcou ou pede conferência
+const TIPOS = ['relatos', 'editores', 'lista', 'falecimentos']
+const PADRAO = { relatos: true, editores: true, lista: true, falecimentos: true }
 
 const ROTULO_RELATO = { problema: 'Algo não funciona', dublagem: 'Dublagem errada', ideia: 'Sugestão' }
 const ROTULO_PEDIDO = { atores: 'tirar dubladores', ficha: 'mudar a ficha', obra: 'apagar a dublagem inteira' }
