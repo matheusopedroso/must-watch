@@ -19,6 +19,8 @@ import { imagem } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
 import { MAX_ESCOLHAS, useEscolhasDeHoje } from '@/composables/useEscolhasDeHoje'
 import { PERGUNTAS, legendaDaEscolha as legenda } from '@/utils/queroVerHoje'
+import MarcaDublagem from '@/components/MarcaDublagem.vue'
+import { useDublagemParaAdmin } from '@/composables/useObrasDubladas'
 
 const props = defineProps({ aberto: { type: Boolean, default: false } })
 const emit = defineEmits(['fechar'])
@@ -51,6 +53,8 @@ function abrir(midia) {
   }
   ui.abrirDetalhes(midia)
 }
+
+const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com dublagem cadastrada
 </script>
 
 <template>
@@ -157,6 +161,7 @@ function abrir(midia) {
         </button>
         <!-- trocar só esta vaga: "Já vi" (vai para Assistidos / marca o episódio) e "Não hoje" -->
         <span class="escolha-acoes d-flex align-center gap-sx">
+          <MarcaDublagem v-if="temDublagemAdmin(item.midia)" />
           <button
             type="button"
             class="botao-redondo"

@@ -21,6 +21,8 @@ import { ESPERA_MAX, criarTextos, umaTroca } from '@/utils/escolhas'
 import { baixarImagem } from '@/utils/baixarImagem'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
+import MarcaDublagem from '@/components/MarcaDublagem.vue'
+import { useDublagemParaAdmin } from '@/composables/useObrasDubladas'
 import { usePassarSozinho } from '@/composables/usePassarSozinho'
 import { useArrastarSlides } from '@/composables/useArrastarSlides'
 import { alvoDoArrasto } from '@/utils/arrasto'
@@ -307,6 +309,8 @@ defineExpose({
   podeAvancar: computed(() => n.value > 1),
 })
 const total = computed(() => (props.carregando ? 3 : props.midias.length))
+
+const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com dublagem cadastrada
 </script>
 
 <template>
@@ -389,6 +393,7 @@ const total = computed(() => (props.carregando ? 3 : props.midias.length))
           >
             <IconeApp nome="ja-vi" />
           </button>
+          <MarcaDublagem v-if="temDublagemAdmin(m)" />
         </span>
         <BotaoLista :midia="m" class="canto-sup-dir" />
 

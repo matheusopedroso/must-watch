@@ -17,8 +17,11 @@ import { useHistoricoStore } from '@/stores/historico'
 import { useConfigStore } from '@/stores/config'
 import { useTrilho } from '@/composables/useTrilho'
 import CabecalhoSecao from './CabecalhoSecao.vue'
+import MarcaDublagem from '@/components/MarcaDublagem.vue'
+import { useDublagemParaAdmin } from '@/composables/useObrasDubladas'
 
 const MINIMO = 3
+const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com dublagem cadastrada
 const ui = useUiStore()
 const historico = useHistoricoStore()
 const config = useConfigStore()
@@ -109,6 +112,8 @@ async function abrir(p) {
         <button class="agora-capa capa-viva radius-default overflow-hidden" type="button" :aria-label="`Abrir ${p.titulo}`" :aria-busy="abrindo === p.titulo" @click="abrir(p)">
           <img v-if="p.poster" :src="posterPluto(p.poster, imagem)" :alt="`Pôster de ${p.titulo}`" loading="lazy" />
           <span v-else class="agora-sem-capa p-sx">{{ p.titulo }}</span>
+          <!-- só dá para saber com o título ligado ao TMDB pelo servidor (p.chave) -->
+          <MarcaDublagem v-if="p.chave && temDublagemAdmin({ chave: p.chave })" class="agora-marca" />
         </button>
         <strong class="agora-titulo nome-vivo" :title="p.titulo">{{ p.titulo }}</strong>
         <small class="agora-info">{{ p.canal.nome }} · até {{ hora(p.fim) }}</small>
@@ -146,6 +151,7 @@ async function abrir(p) {
   position: absolute; top: 50%; left: 50%; z-index: 2; width: 32px; height: 32px; margin: -16px 0 0 -16px;
   border-width: 3px; border-color: var(--gold); border-top-color: transparent; color: var(--gold);
 }
+.agora-marca { position: absolute; right: 8px; bottom: 8px; z-index: 1; }
 .agora-capa img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .agora-sem-capa { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 12px; text-align: center; }
 .agora-titulo { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }

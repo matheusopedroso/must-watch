@@ -9,6 +9,8 @@ import { imagem } from '@/services/tmdb/imagens'
 import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
+import MarcaDublagem from '@/components/MarcaDublagem.vue'
+import { useDublagemParaAdmin } from '@/composables/useObrasDubladas'
 import BuscaLista from '@/components/BuscaLista.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import CabecalhoPainel from '@/components/CabecalhoPainel.vue'
@@ -52,6 +54,8 @@ function ocultar(chave) {
   novos.delete(String(chave))
   revelados.value = novos
 }
+
+const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com dublagem cadastrada
 </script>
 
 <template>
@@ -119,6 +123,7 @@ function ocultar(chave) {
             >
               {{ obra.episodios }} {{ obra.episodios === 1 ? 'episódio' : 'episódios' }}
             </button>
+            <MarcaDublagem v-if="temDublagemAdmin(obra)" />
           </div>
           <div class="item-sub">
             <span v-if="obra.ano">{{ obra.ano }}</span>
