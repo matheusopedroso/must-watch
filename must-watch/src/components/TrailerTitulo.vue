@@ -6,12 +6,17 @@
  * mini no canto ao minimizar, rolar a página ou trocar de tela.
  * Sem trailer dublado no TMDB: quando a seção aparece na tela, procura um no YouTube
  * (services/firebase/trailerDublado.js, com cache no servidor e no aparelho) e põe na frente.
+ * Admin: um cartão tracejado no fim ("Adicionar trailer dublado") quando falta o dublado, e
+ * "Trocar" no dublado que veio do YouTube (titulo/ModalTrailerDublado.vue). Só ele vê os dois.
  */
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import { buscarTrailerDubladoFirebase } from '@/services/firebase/trailerDublado'
+import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
+
+const ModalTrailerDublado = defineAsyncComponent(() => import('@/components/titulo/ModalTrailerDublado.vue'))
 
 const props = defineProps({
   trailers: { type: Array, default: () => [] }, // [{ versao, rotulo, chave, nome }]
@@ -20,6 +25,8 @@ const props = defineProps({
 })
 
 const ui = useUiStore()
+const conta = useContaStore()
+const ehAdmin = computed(() => Boolean(conta.usuario?.admin) && Boolean(props.obra?.chave))
 
 /*
  * Vídeo removido/privado no YouTube: a miniatura vem como a imagem cinza padrão
@@ -36,11 +43,17 @@ useIntersectionObserver(raiz, ([entrada]) => {
   if (!entrada?.isIntersecting || !obra?.chave || procurado === obra.chave) return
   if (props.trailers.some((t) => t.versao === 'dublado')) return
   procurado = obra.chave
-  buscarTrailerDubladoFirebase(obra).then((r) => {
-    if (r && procurado === obra.chave) doYoutube.value = { versao: 'dublado', rotulo: 'Dublado', chave: r.videoId, nome: r.titulo || 'Trailer dublado', youtube: true }
-  })
+  buscarTrailerDubladoFirebase(obra).then((r) => { if (procurado === obra.chave) usarDoYoutube(r) })
 }, { rootMargin: '200px' })
 watch(() => props.obra?.chave, () => { doYoutube.value = null; procurado = '' })
+const usarDoYoutube = (r) => {
+  doYoutube.value = r?.videoId ? { versao: 'dublado', rotulo: 'Dublado', chave: r.videoId, nome: r.titulo || 'Trailer dublado', youtube: true, manual: r.manual } : null
+}
+
+/* admin: colar, trocar ou tirar o trailer dublado */
+const editando = ref(false)
+const temDublado = computed(() => Boolean(doYoutube.value) || props.trailers.some((t) => t.versao === 'dublado'))
+const podeAdicionar = computed(() => ehAdmin.value && !temDublado.value)
 
 const todos = computed(() => (doYoutube.value ? [doYoutube.value, ...props.trailers] : props.trailers))
 const visiveis = computed(() => todos.value.filter((t) => !indisponiveis.value.has(t.chave)))
@@ -59,12 +72,11 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
 <template>
   <!-- a raiz existe mesmo sem trailer: é ela que avisa quando a seção chegou na tela -->
   <div ref="raiz">
-  <section v-if="visiveis.length" class="trailers">
+  <section v-if="visiveis.length || podeAdicionar" class="trailers">
     <h2 class="titulo-secao">Trailers e extras</h2>
     <TrilhoComSetas largura="240px" largura-movel="200px" espaco="16px" rotulo="Trailers">
+      <div v-for="t in visiveis" :key="t.versao + t.chave" class="d-grid gap-sx">
       <button
-        v-for="t in visiveis"
-        :key="t.versao + t.chave"
         class="video"
         type="button"
         :aria-label="`Assistir: ${t.nome} (${t.rotulo})`"
@@ -75,9 +87,24 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
           <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg></span>
         </span>
         <span class="nome">{{ t.nome }}</span>
-        <span class="rotulo">Trailer · {{ t.rotulo }}<template v-if="t.youtube"> · achado no YouTube</template></span>
+        <span class="rotulo">Trailer · {{ t.rotulo }}<template v-if="t.youtube && !t.manual"> · achado no YouTube</template></span>
+      </button>
+      <button v-if="ehAdmin && t.youtube" class="trocar" type="button" @click="editando = true">Trocar ou remover</button>
+      </div>
+      <!-- admin: o lugar do trailer dublado que falta -->
+      <button v-if="podeAdicionar" class="adicionar d-grid radius-sx" type="button" @click="editando = true">
+        <span class="mais" aria-hidden="true">+</span>
+        <span>Adicionar trailer dublado</span>
       </button>
     </TrilhoComSetas>
+    <ModalTrailerDublado
+      v-if="ehAdmin"
+      :aberto="editando"
+      :obra="obra"
+      :atual="doYoutube"
+      @fechar="editando = false"
+      @salvo="usarDoYoutube"
+    />
 
   </section>
   </div>
@@ -85,6 +112,18 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
 
 <style scoped>
 .trailers { margin-top: 32px; }
+/* admin: o cartão tracejado do trailer dublado que falta (o mesmo tamanho da miniatura) */
+.adicionar {
+  align-self: start; aspect-ratio: 16 / 9; place-content: center; justify-items: center; gap: 8px; padding: 0; cursor: pointer;
+  border: 1px dashed rgba(244, 237, 224, 0.28); background: rgba(244, 237, 224, 0.02);
+  color: var(--cream); font-family: var(--ui); font-size: 13px; font-weight: 700;
+}
+.adicionar:hover, .adicionar:focus-visible { border-color: rgba(var(--gold-rgb), 0.7); color: var(--gold); outline: none; }
+.mais { font-size: 24px; line-height: 1; color: var(--gold); }
+.trocar {
+  justify-self: start; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--gold); font-family: var(--ui); font-size: 12px; text-decoration: underline; text-underline-offset: 3px;
+}
 .titulo-secao { margin-bottom: 16px; }
 .video {
   padding: 0; border: 0; background: none; cursor: pointer;

@@ -11,6 +11,11 @@
  * nome do filme (o brasileiro ou o original) e não ser paródia, fandub, reação, análise etc.
  * Canal oficial (distribuidora/streaming no Brasil) e "oficial" no nome pesam a favor.
  * Segredo: YOUTUBE_KEY (Google Cloud → APIs → YouTube Data API v3 → credencial de chave).
+ *
+ * Trailer colado pelo admin (definirTrailerDublado, o cartão "Adicionar trailer dublado" da página
+ * do título): fica no mesmo documento com `manual: true`, não vence e a busca automática não troca.
+ * Remover grava "sem trailer" também como manual: serve para tirar um automático errado sem que a
+ * busca o ponha de volta. O nome e o canal do vídeo vêm do oEmbed do YouTube (grátis, sem chave).
  */
 const YOUTUBE_API = 'https://www.googleapis.com/youtube/v3/search'
 const DIA = 24 * 60 * 60 * 1000
@@ -53,13 +58,28 @@ function escolherTrailerDublado(itens = [], { titulo = '', tituloOriginal = '', 
 }
 
 const chaveValida = (chave) => /^(filme|serie):\d{1,10}$/.test(String(chave || ''))
-const valido = (salvo, agora) => salvo && agora - Number(salvo.em || 0) < (salvo.videoId ? VALIDADE_ACHOU : VALIDADE_NAO_ACHOU)
+const valido = (salvo, agora) => Boolean(salvo) && (salvo.manual === true
+  || agora - Number(salvo.em || 0) < (salvo.videoId ? VALIDADE_ACHOU : VALIDADE_NAO_ACHOU))
+const resposta = (d = {}) => ({ videoId: d.videoId || null, titulo: d.titulo || '', canal: d.canal || '', manual: d.manual === true })
+
+/* nome e canal de um vídeo pelo oEmbed (sem chave); falhou, volta vazio */
+async function dadosDoVideo(videoId) {
+  try {
+    const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}`)
+    if (!r.ok) return { existe: r.status !== 404 && r.status !== 400, titulo: '', canal: '' }
+    const j = await r.json()
+    return { existe: true, titulo: String(j.title || '').slice(0, 200), canal: String(j.author_name || '').slice(0, 120) }
+  } catch {
+    return { existe: true, titulo: '', canal: '' }
+  }
+}
 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
   const { defineSecret } = require('firebase-functions/params')
   const { logger } = require('firebase-functions')
   const { temAcesso } = require('./acesso')
+  const { idDoVideoYoutube } = require('./gerado/dublagem.cjs')
   const YOUTUBE_KEY = defineSecret('YOUTUBE_KEY')
 
   exports.trailerDublado = onCall({ ...REGION_OPTIONS, secrets: [YOUTUBE_KEY] }, async (request) => {
@@ -74,7 +94,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     const agora = Date.now()
     const ref = db.collection('trailersDublados').doc(d.chave)
     const salvo = (await ref.get()).data()
-    if (valido(salvo, agora)) return { videoId: salvo.videoId || null, titulo: salvo.titulo || '', canal: salvo.canal || '' }
+    if (valido(salvo, agora)) return resposta(salvo)
 
     const url = new URL(YOUTUBE_API)
     Object.entries({
@@ -88,9 +108,30 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       return { videoId: null, titulo: '', canal: '' }
     }
     const escolhido = escolherTrailerDublado((await r.json()).items, { titulo, tituloOriginal, ano })
-    await ref.set({ videoId: escolhido?.videoId || null, titulo: escolhido?.titulo || '', canal: escolhido?.canal || '', em: agora })
-    return { videoId: escolhido?.videoId || null, titulo: escolhido?.titulo || '', canal: escolhido?.canal || '' }
+    const novo = { videoId: escolhido?.videoId || null, titulo: escolhido?.titulo || '', canal: escolhido?.canal || '', em: agora }
+    await ref.set(novo)
+    return resposta(novo)
+  })
+
+  /* admin: { chave, url } cola o trailer dublado; { chave, url: null } tira (e a busca automática não volta) */
+  exports.definirTrailerDublado = onCall(REGION_OPTIONS, async (request) => {
+    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin.')
+    const d = request.data || {}
+    if (!chaveValida(d.chave)) throw new HttpsError('invalid-argument', 'Título inválido.')
+    const ref = db.collection('trailersDublados').doc(d.chave)
+    if (d.url == null || d.url === '') {
+      const nenhum = { videoId: null, titulo: '', canal: '', em: Date.now(), manual: true }
+      await ref.set(nenhum)
+      return resposta(nenhum)
+    }
+    const videoId = idDoVideoYoutube(d.url)
+    if (!videoId) throw new HttpsError('invalid-argument', 'Esse link não é de um vídeo do YouTube.')
+    const video = await dadosDoVideo(videoId)
+    if (!video.existe) throw new HttpsError('not-found', 'Esse vídeo não existe ou é privado.')
+    const novo = { videoId, titulo: video.titulo || 'Trailer dublado', canal: video.canal, em: Date.now(), manual: true }
+    await ref.set(novo)
+    return resposta(novo)
   })
 }
 
-module.exports = { registrar, escolherTrailerDublado, normalizar, chaveValida }
+module.exports = { registrar, escolherTrailerDublado, normalizar, chaveValida, valido }

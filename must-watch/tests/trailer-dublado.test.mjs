@@ -37,3 +37,14 @@ test('chaveValida e regras: trailersDublados/ só no servidor', () => {
   const regras = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8')
   assert.doesNotMatch(regras, /match \/trailersDublados/)
 })
+
+test('valido: o colado pelo admin nunca vence; o automático vence (90 dias achou, 21 não achou)', async () => {
+  const { valido } = require('../functions/trailerDublado.js')
+  const DIA = 864e5
+  const agora = 1000 * DIA
+  assert.equal(valido({ videoId: 'x', manual: true, em: 0 }, agora), true)
+  assert.equal(valido({ videoId: 'x', em: agora - 89 * DIA }, agora), true)
+  assert.equal(valido({ videoId: 'x', em: agora - 91 * DIA }, agora), false)
+  assert.equal(valido({ videoId: null, em: agora - 22 * DIA }, agora), false)
+  assert.equal(valido(undefined, agora), false)
+})
