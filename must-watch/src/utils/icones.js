@@ -58,6 +58,11 @@ export const ICONES = {
   reportar: '<path d="M5 21V4" /><path d="M5 4h11l-2 4 2 4H5" />',
   apoiar: '<path d="M12 20s-7-4.5-9.3-8.7C1.3 8.4 2.7 5 5.8 5c1.9 0 3.2 1.1 4 2.4h4.4C15 6.1 16.3 5 18.2 5c3.1 0 4.5 3.4 3.1 6.3C19 15.5 12 20 12 20Z" />',
   compartilhar: '<path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />',
+  /* o passo a passo de instalar (PassosInstalar.vue): os botões dos navegadores */
+  'mais-horizontal': '<circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" />',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16" />',
+  'adicionar-tela': '<rect x="4" y="4" width="16" height="16" rx="4" /><path d="M12 8.5v7M8.5 12h7" />',
+  copiar: '<rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />',
   'nao-dublador': '<path d="M10 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" /><path d="M3 21a7 7 0 0 1 11-5.7" /><path d="m16 16 5 5" /><path d="m21 16-5 5" />',
 }
 /* o mesmo desenho com outro nome: a folha de ações chama o "fechar" de "remover" */

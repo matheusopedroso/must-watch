@@ -1,8 +1,8 @@
 <script setup>
 /*
  * O rodapé de todas as telas (App.vue): de onde vêm os dados, o link para o Sobre e, para quem
- * ainda não instalou, "Instalar o app" — que reabre o banner (BannerInstalar.vue) mesmo depois
- * do "Agora não". Antes os créditos ficavam escondidos em Perfil → App.
+ * ainda não instalou, "Instalar o app" — que leva ao guia de instalar (/instalar), com o passo a
+ * passo do navegador de quem abriu. Antes os créditos ficavam escondidos em Perfil → App.
  */
 import { RouterLink } from 'vue-router'
 import { EMAIL_CONTATO, mailtoContato } from '@/utils/dominio'
@@ -28,7 +28,7 @@ const ui = useUiStore()
       <a class="alvo-toque-texto" :href="mailtoContato('Contato pelo Must Watch')" :title="EMAIL_CONTATO">Contato</a>
       <template v-if="instalacao.modo">
         <span aria-hidden="true">·</span>
-        <button class="alvo-toque-texto" type="button" @click="instalacao.pedirBanner()">Instalar o app</button>
+        <RouterLink class="alvo-toque-texto" :to="{ name: 'instalar' }">Instalar o app</RouterLink>
       </template>
     </p>
   </footer>

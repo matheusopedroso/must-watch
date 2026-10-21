@@ -5,9 +5,12 @@
     janela de instalação quando a pessoa tocar no botão.
   - Safari (iPhone/iPad) não tem esse evento: lá a instalação é manual,
     pelo botão Compartilhar → "Adicionar à Tela de Início".
+  - Dentro do Instagram, WhatsApp etc. não dá para instalar: o passo é abrir no navegador.
+  Qual navegador é (e o passo a passo de cada um): utils/navegador.js e utils/instalacao.js.
 */
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { lerNavegador } from '@/utils/navegador'
 
 // O evento pode chegar antes do Vue montar a tela, então é capturado aqui,
 // assim que este arquivo é importado (pelo main.js).
@@ -26,10 +29,10 @@ if (typeof window !== 'undefined') {
   })
 }
 
-const ehIOS = () =>
-  typeof navigator !== 'undefined' &&
-  (/iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) // iPad "desktop"
+// lido uma vez: o navegador não muda com a página aberta
+const navegadorAtual = typeof navigator === 'undefined'
+  ? lerNavegador('')
+  : lerNavegador(navigator.userAgent, { plataforma: navigator.platform, toques: navigator.maxTouchPoints })
 
 const jaInstalado = () =>
   typeof window !== 'undefined' &&
@@ -44,12 +47,14 @@ export const useInstalacaoStore = defineStore('instalacao', () => {
     if (acabouDeInstalar) instalado.value = true
   })
 
-  // 'prompt' = botão que abre a instalação | 'ios' = instruções do Safari
-  // 'menu' = navegador sem o evento (instruções pelo menu) | null = não mostrar
+  // 'prompt' = botão que abre a instalação | 'app' = dentro de outro app (abrir no navegador)
+  // 'ios' = instruções do iPhone | 'menu' = navegador sem o evento (instruções pelo menu)
+  // null = já instalado
   const modo = computed(() => {
     if (instalado.value) return null
     if (evento.value) return 'prompt'
-    if (ehIOS()) return 'ios'
+    if (navegadorAtual.app) return 'app'
+    if (navegadorAtual.sistema === 'ios') return 'ios'
     return 'menu'
   })
 
@@ -63,11 +68,8 @@ export const useInstalacaoStore = defineStore('instalacao', () => {
     return outcome === 'accepted'
   }
 
-  /* "Instalar o app" do rodapé: reabre o banner mesmo depois do "Agora não" */
-  const bannerPedido = ref(false)
   // o banner está na tela agora (outros cartões flutuantes esperam a vez: PerguntaSatisfacao)
   const bannerVisivel = ref(false)
-  const pedirBanner = () => { bannerPedido.value = true }
 
-  return { modo, instalado, instalar, bannerPedido, pedirBanner, bannerVisivel }
+  return { modo, navegador: navegadorAtual, instalado, instalar, bannerVisivel }
 })

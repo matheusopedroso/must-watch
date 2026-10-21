@@ -192,7 +192,7 @@ const instalacao = useInstalacaoStore()
 
   <template v-if="mostrarNavegacao">
     <TabBar :navegacao-oculta="navegacaoOculta" :barra-baixo-oculta="barraBaixoOculta" />
-    <BannerInstalar v-if="instalacao.modo && !noEnderecoAntigo" />
+    <BannerInstalar v-if="instalacao.modo && !noEnderecoAntigo && route.name !== 'instalar'" />
     <PerguntaSatisfacao v-if="conta.acesso && conta.verificada && !conta.usuario?.admin && !noEnderecoAntigo" />
   </template>
   <ModalLoginObrigatorio v-if="comConta" />
