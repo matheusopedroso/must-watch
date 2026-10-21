@@ -4,7 +4,7 @@
  * e roteiro, ficha técnica, onde assistir, trailers, temporadas, coleção, mais deste
  * elenco e recomendações. Os modais ficam na página; aqui só se avisa o que abrir.
  */
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useDublagensStore } from '@/stores/dublagens'
 import DubladoresDestaque from '@/components/DubladoresDestaque.vue'
@@ -17,6 +17,7 @@ import MaisDoElenco from '@/components/MaisDoElenco.vue'
 import TitulosRelacionados from '@/components/TitulosRelacionados.vue'
 import TemasTitulo from '@/components/titulo/TemasTitulo.vue'
 import SecaoAvaliacoes from '@/components/titulo/SecaoAvaliacoes.vue'
+import { encurtarTexto } from '@/utils/textoLongo'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -45,7 +46,11 @@ function alternarCreditos(grupo) {
   creditosAbertos.value = novos
 }
 const nomesVisiveis = (grupo, nomes = []) => (creditoAberto(grupo) ? nomes : nomes.slice(0, LIMITE_CREDITOS))
-watch(() => props.midia.chave, () => { creditosAbertos.value = new Set() })
+watch(() => props.midia.chave, () => { creditosAbertos.value = new Set(); sinopseAberta.value = false })
+
+/* sinopse longa (algumas do TMDB têm parágrafos inteiros): ~420 caracteres e "Ler mais" no lugar */
+const sinopseAberta = ref(false)
+const sinopse = computed(() => encurtarTexto(props.midia.sinopse))
 // id de quem dirigiu (o nome vira link); títulos antigos em cache sem os ids: só texto
 const idDiretor = (nome) =>
   props.midia.idsDirecao?.[nome] || (props.midia.direcaoPessoas || []).find((p) => p.nome === nome)?.id || null
@@ -76,7 +81,18 @@ const idDiretor = (nome) =>
       <div class="tags">
         <span v-for="g in midia.generos.slice(0, 4)" :key="g" class="tag">{{ g }}</span>
       </div>
-      <p class="sinopse">{{ midia.sinopse || 'Sinopse ainda não disponível.' }}</p>
+      <p v-if="!midia.sinopse" class="sinopse">Sinopse ainda não disponível.</p>
+      <template v-else>
+        <p id="sinopse-titulo" class="sinopse">{{ sinopseAberta || !sinopse.cortado ? midia.sinopse : sinopse.curto }}</p>
+        <button
+          v-if="sinopse.cortado"
+          class="ler-mais m-t-sx"
+          type="button"
+          aria-controls="sinopse-titulo"
+          :aria-expanded="sinopseAberta"
+          @click="sinopseAberta = !sinopseAberta"
+        >{{ sinopseAberta ? 'Mostrar menos' : 'Ler mais' }}</button>
+      </template>
 
       <div v-if="midia.direcaoSerie?.length || midia.roteiro?.length || midia.titulosAlternativos?.length || midia.premios" class="creditos-titulo m-bl-md">
         <div v-if="midia.premios" class="credito-linha">
@@ -199,6 +215,18 @@ const idDiretor = (nome) =>
   font-size: 15px;
   line-height: 1.78;
 }
+.ler-mais {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ler-mais:hover { text-decoration: underline; text-underline-offset: 3px; }
 .situacao {
   margin: 16px 0 0;
   min-height: 14px;
