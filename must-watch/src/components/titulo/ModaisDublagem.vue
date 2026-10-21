@@ -67,8 +67,10 @@ function abrirDublador(d) {
 async function salvarDublador(lista) {
   const ator = atorDublagem.value
   if (!ator || !props.midia?.chave) return
-  const ok = await dublagens.definir(props.midia.chave, ator, lista, props.midia)
-  ui.avisar(ok ? (lista.length ? 'Dubladores salvos ✓' : 'Dubladores removidos') : 'Não foi possível salvar')
+  const r = await dublagens.definir(props.midia.chave, ator, lista, props.midia)
+  const ok = r === true || Boolean(r?.ok)
+  // r.aviso: o editor (pedido ao admin, obras que faltam hoje, limite do dia)
+  ui.avisar(r?.aviso || (ok ? (lista.length ? 'Dubladores salvos ✓' : 'Dubladores removidos') : 'Não foi possível salvar'))
   atorDublagem.value = null
 }
 
@@ -79,15 +81,17 @@ function aoEnviarSugestao() {
   ui.avisar('Sugestão enviada ✓ Obrigado!')
 }
 
-function aoImportar({ importados, total }) {
+function aoImportar({ importados, total, aviso }) {
   importando.value = false
+  if (aviso) { ui.avisar(aviso); return }
   ui.avisar(importados === total
     ? `${importados} ${importados === 1 ? 'dublagem importada' : 'dublagens importadas'} ✓`
     : `${importados} de ${total} importadas — algumas falharam`)
 }
 
-function aoAplicarEstudios({ total, estudio }) {
+function aoAplicarEstudios({ total, estudio, aviso }) {
   estudiosEmLote.value = false
+  if (aviso) { ui.avisar(aviso); return }
   ui.avisar(`${estudio} definido em ${total} ${total === 1 ? 'dublador' : 'dubladores'} ✓`)
 }
 </script>

@@ -1,0 +1,242 @@
+<script setup>
+/*
+ * Admin → Editores: o que os editores fizeram e o que pediram para tirar.
+ *   Pedidos  o editor não apaga (functions/editores.js): tirar dublador, versão da ficha, a
+ *            dublagem inteira, ou mexer numa obra conferida vira pedido. Aprovar grava com o
+ *            admin (stores/dublagens.js); recusar só fecha.
+ *   Histórico as últimas edições, com antes → depois e o Desfazer (volta os atores tocados e a ficha).
+ * Quem é editor e o limite por dia: Admin → Testadores. Regras de texto: utils/editores.js.
+ * Custo: 1 consulta dos pedidos + 1 das últimas 60 edições ao abrir.
+ */
+import { computed, inject, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { useUiStore } from '@/stores/ui'
+import { useDublagensStore } from '@/stores/dublagens'
+import { descricaoDoPedido, entradasDoPedido, entradasParaDesfazer, mudancasDaEdicao, pedidoDesatualizado, resumoDaEdicao } from '@/utils/editores'
+
+const router = useRouter()
+const ui = useUiStore()
+const dublagens = useDublagensStore()
+const pedidos = ref([])
+const edicoes = ref([])
+const carregando = ref(false)
+const ocupado = ref(null)
+const aberta = ref(null) // id da edição com o antes → depois aberto
+const filtro = ref('') // uid do editor
+
+const definirPendentes = inject('definirEditoresPendentes', () => {})
+watch(() => pedidos.value.length, (n) => { if (!carregando.value) definirPendentes(n) })
+
+const servico = () => import('@/services/firebase/editores')
+async function carregar() {
+  carregando.value = true
+  try {
+    const { carregarPedidosExclusaoFirebase, carregarEdicoesFirebase } = await servico()
+    const [p, e] = await Promise.all([carregarPedidosExclusaoFirebase(), carregarEdicoesFirebase(60)])
+    pedidos.value = p
+    edicoes.value = e
+    definirPendentes(p.length)
+  } catch (e) {
+    ui.avisar(`Não foi possível carregar (${e?.message || e})`)
+  } finally {
+    carregando.value = false
+  }
+}
+onMounted(carregar)
+
+const editores = computed(() => {
+  const mapa = new Map()
+  for (const e of edicoes.value) if (!mapa.has(e.uid)) mapa.set(e.uid, e.nome || e.email || 'Editor')
+  return [...mapa.entries()].map(([uid, nome]) => ({ uid, nome }))
+})
+const edicoesVisiveis = computed(() => edicoes.value.filter((e) => !filtro.value || e.uid === filtro.value))
+
+const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')
+const ROTULO = { atores: 'Dubladores', ficha: 'Ficha', obra: 'Obra inteira' }
+const abrirObra = (chave) => {
+  const [tipo, id] = String(chave).split(':')
+  router.push({ name: 'detalhes', params: { tipo, id } })
+}
+
+/* aprovar: grava como admin (lê a obra de novo antes, para comparar com o que está no ar) */
+async function aprovar(p) {
+  if (ocupado.value) return
+  ocupado.value = p.id
+  try {
+    const atores = await dublagens.carregar(p.chave, true)
+    const agora = Object.fromEntries(Object.keys(atores || {}).map((id) => [id, dublagens.dubladoresDe(p.chave, id)]))
+    if (pedidoDesatualizado(p, { atores: agora, ficha: dublagens.fichaDe(p.chave)?.versoes || [] }) && !(await ui.confirmar({
+      grupo: 'Editores',
+      titulo: 'A obra mudou depois deste pedido',
+      mensagem: 'Alguém editou estes atores (ou a ficha) depois que o pedido foi feito. Aprovar grava o que o editor pediu por cima do que está no ar agora.',
+      confirmar: 'Aprovar mesmo assim',
+      perigo: true,
+    }))) return
+    let ok
+    if (p.tipo === 'obra') ok = Boolean(await dublagens.apagarObra(p.chave))
+    else if (p.tipo === 'ficha') ok = Boolean(await dublagens.salvarFicha(p.chave, p.depois || { versoes: [] }))
+    else ok = Boolean(await dublagens.definirLote(p.chave, entradasDoPedido(p), p.obra || {}))
+    if (!ok) { ui.avisar('Não foi possível aplicar agora'); return }
+    await (await servico()).responderPedidoFirebase(p.id, 'aprovado')
+    pedidos.value = pedidos.value.filter((x) => x.id !== p.id)
+    ui.avisar('Pedido aprovado ✓')
+  } catch (e) {
+    ui.avisar(`Não foi possível aprovar (${e?.message || e})`)
+  } finally {
+    ocupado.value = null
+  }
+}
+
+async function recusar(p) {
+  if (ocupado.value) return
+  ocupado.value = p.id
+  try {
+    await (await servico()).responderPedidoFirebase(p.id, 'recusado')
+    pedidos.value = pedidos.value.filter((x) => x.id !== p.id)
+    ui.avisar('Pedido recusado')
+  } catch (e) {
+    ui.avisar(`Não foi possível recusar (${e?.message || e})`)
+  } finally {
+    ocupado.value = null
+  }
+}
+
+/* desfazer: volta os atores tocados (e a ficha) ao que eram antes desta edição */
+async function desfazer(e) {
+  if (ocupado.value || e.desfeita) return
+  if (!(await ui.confirmar({
+    grupo: 'Editores',
+    titulo: `Desfazer a edição em ${e.titulo || e.chave}?`,
+    mensagem: 'Os dubladores que esta edição mexeu voltam ao que eram antes dela. Se alguém editou a mesma obra depois, essa mudança também é sobrescrita nesses atores.',
+    confirmar: 'Desfazer',
+    perigo: true,
+  }))) return
+  ocupado.value = e.id
+  try {
+    await dublagens.carregar(e.chave, true)
+    const entradas = entradasParaDesfazer(e)
+    if (entradas.length && !(await dublagens.definirLote(e.chave, entradas, { ...(e.obra || {}), titulo: e.obra?.titulo || e.titulo }))) {
+      ui.avisar('Não foi possível desfazer agora')
+      return
+    }
+    if (Object.prototype.hasOwnProperty.call(e.antes || {}, 'ficha') && !(await dublagens.salvarFicha(e.chave, e.antes.ficha || { versoes: [] }))) {
+      ui.avisar('Os dubladores voltaram, mas a ficha não: tente de novo')
+      return
+    }
+    // fonte que o editor pôs numa obra sem fonte: sai junto
+    if (e.antes && Object.prototype.hasOwnProperty.call(e.antes, 'fonte') && !e.antes.fonte) {
+      const { removerFonteDublagemFirebase } = await import('@/services/firebase/dublagens/obra')
+      await removerFonteDublagemFirebase(e.chave)
+    }
+    await (await servico()).marcarEdicaoDesfeitaFirebase(e.id)
+    edicoes.value = edicoes.value.map((x) => (x.id === e.id ? { ...x, desfeita: true } : x))
+    ui.avisar('Edição desfeita ✓')
+  } catch (err) {
+    ui.avisar(`Não foi possível desfazer (${err?.message || err})`)
+  } finally {
+    ocupado.value = null
+  }
+}
+</script>
+
+<template>
+  <div class="lote">
+    <section class="cartao">
+      <h2>Editores</h2>
+      <p class="texto">
+        O que os editores subiram e o que pediram para tirar. Eles gravam só pela página da obra, com limite por dia, e
+        não apagam nada: tirar algo (ou mexer numa obra conferida) chega aqui como pedido. Quem é editor e o limite:
+        Admin → Testadores.
+      </p>
+      <button class="btn-secundario" type="button" :disabled="carregando" @click="carregar">{{ carregando ? 'Carregando…' : 'Atualizar' }}</button>
+    </section>
+
+    <section class="cartao">
+      <h2>Pedidos <small v-if="pedidos.length" class="contagem">{{ pedidos.length }}</small></h2>
+      <p v-if="carregando && !pedidos.length" class="texto">Carregando…</p>
+      <p v-else-if="!pedidos.length" class="texto m-0">Nenhum pedido esperando.</p>
+      <ul v-else class="itens d-grid gap-sx">
+        <li v-for="p in pedidos" :key="p.id" class="item p-default">
+          <div class="info d-grid gap-sx">
+            <div class="d-flex align-center flex-wrap gap-sx">
+              <span class="selo">{{ ROTULO[p.tipo] || p.tipo }}</span>
+              <button class="obra" type="button" @click="abrirObra(p.chave)">{{ p.titulo || p.chave }}</button>
+              <span class="data">{{ quando(p.criadoEm) }}</span>
+            </div>
+            <ul class="linhas">
+              <li v-for="(l, i) in descricaoDoPedido(p)" :key="i">{{ l }}</li>
+            </ul>
+            <small class="quem">{{ p.nome || p.email || 'Editor' }}<template v-if="p.motivo"> · {{ p.motivo }}</template></small>
+          </div>
+          <div class="acoes-item d-flex gap-sx">
+            <button class="btn-secundario" type="button" :disabled="ocupado === p.id" @click="recusar(p)">Recusar</button>
+            <button class="btn-principal" type="button" :disabled="ocupado === p.id" @click="aprovar(p)">Aprovar</button>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="cartao">
+      <div class="d-flex flex-wrap align-center gap-sx m-b-default">
+        <h2 class="m-0">Histórico</h2>
+        <select v-if="editores.length > 1" v-model="filtro" class="filtro m-l-auto" aria-label="Filtrar por editor">
+          <option value="">Todos os editores</option>
+          <option v-for="ed in editores" :key="ed.uid" :value="ed.uid">{{ ed.nome }}</option>
+        </select>
+      </div>
+      <p v-if="!edicoesVisiveis.length" class="texto m-0">{{ carregando ? 'Carregando…' : 'Nenhuma edição ainda.' }}</p>
+      <ul v-else class="itens d-grid gap-sx">
+        <li v-for="e in edicoesVisiveis" :key="e.id" class="item p-default" :class="{ desfeita: e.desfeita }">
+          <div class="info d-grid gap-sx">
+            <div class="d-flex align-center flex-wrap gap-sx">
+              <button class="obra" type="button" @click="abrirObra(e.chave)">{{ e.titulo || e.chave }}</button>
+              <span class="data">{{ quando(e.em) }} · {{ e.nome || e.email || 'Editor' }}</span>
+              <span v-if="e.desfeita" class="selo">Desfeita</span>
+            </div>
+            <small v-if="e.criados?.dubladores?.length || e.criados?.estudios?.length" class="quem">
+              Criou {{ e.criados.dubladores?.length || 0 }} {{ e.criados.dubladores?.length === 1 ? 'dublador novo' : 'dubladores novos' }}<template v-if="e.criados.estudios?.length"> e {{ e.criados.estudios.join(', ') }}</template>
+            </small>
+            <button class="resumo" type="button" :aria-expanded="aberta === e.id" @click="aberta = aberta === e.id ? null : e.id">
+              {{ resumoDaEdicao(e) }} · {{ aberta === e.id ? 'esconder' : 'ver antes → depois' }}
+            </button>
+            <ul v-if="aberta === e.id" class="linhas">
+              <li v-for="a in mudancasDaEdicao(e).atores.filter((x) => x.mudou)" :key="a.id">
+                <b>{{ a.ator }}</b><template v-if="a.personagem"> ({{ a.personagem }})</template>: {{ a.novo ? 'novo →' : `${a.antes} →` }} {{ a.depois }}
+              </li>
+              <li v-if="mudancasDaEdicao(e).ficha">
+                <b>Ficha</b>: {{ mudancasDaEdicao(e).ficha.antes }} → {{ mudancasDaEdicao(e).ficha.depois }} versões
+              </li>
+            </ul>
+          </div>
+          <div class="acoes-item d-flex gap-sx">
+            <button class="btn-secundario" type="button" :disabled="e.desfeita || ocupado === e.id" @click="desfazer(e)">{{ e.desfeita ? 'Desfeita' : 'Desfazer' }}</button>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.contagem { color: var(--gold); font-family: var(--ui); font-size: 0.8rem; }
+.itens { list-style: none; margin: 0; padding: 0; }
+.item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px;
+  border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.07);
+}
+.item.desfeita { opacity: 0.6; }
+.info { min-width: 0; }
+.obra { padding: 0; border: 0; background: none; color: var(--cream); font: inherit; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer; }
+.obra:hover { color: var(--gold); }
+.data, .quem { color: var(--muted); font-size: 11.5px; }
+.linhas { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; color: rgba(246, 239, 221, 0.86); }
+.resumo { justify-self: start; padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; cursor: pointer; }
+.filtro {
+  min-height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(244, 237, 224, 0.15);
+  background: rgba(244, 237, 224, 0.04); color: var(--cream); font: inherit; font-size: 12px;
+}
+@media (max-width: 560px) {
+  .item { grid-template-columns: minmax(0, 1fr); }
+  .acoes-item { justify-content: flex-end; }
+}
+</style>

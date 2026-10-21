@@ -12,22 +12,25 @@ import { contarPedidosRemocaoFirebase } from '@/services/firebase/remocoes'
 import { contarSugestoesPendentesFirebase } from '@/services/firebase/sugestoes'
 import { contarRelatosFirebase } from '@/services/firebase/relatos'
 import { contarPedidosConviteFirebase } from '@/services/firebase/listaEspera'
+import { contarPedidosExclusaoFirebase } from '@/services/firebase/editores'
 
 const route = useRoute()
 
 // pendentes nas abas de fila (1 contagem de cada ao abrir o painel;
 // as próprias telas atualizam o número conforme resolvem os itens)
-const pendentes = ref({ sugestoes: null, remocoes: null, relatos: null, 'lista-espera': null })
+const pendentes = ref({ sugestoes: null, remocoes: null, relatos: null, 'lista-espera': null, editores: null })
 onMounted(async () => {
-  const [sugestoes, remocoes, relatos, lista] = await Promise.all([
+  const [sugestoes, remocoes, relatos, lista, editores] = await Promise.all([
     contarSugestoesPendentesFirebase(), contarPedidosRemocaoFirebase(), contarRelatosFirebase(), contarPedidosConviteFirebase(),
+    contarPedidosExclusaoFirebase(),
   ])
-  pendentes.value = { sugestoes, remocoes, relatos, 'lista-espera': lista }
+  pendentes.value = { sugestoes, remocoes, relatos, 'lista-espera': lista, editores }
 })
 provide('definirSugestoesPendentes', (n) => { pendentes.value = { ...pendentes.value, sugestoes: n } })
 provide('definirRemocoesPendentes', (n) => { pendentes.value = { ...pendentes.value, remocoes: n } })
 provide('definirRelatosPendentes', (n) => { pendentes.value = { ...pendentes.value, relatos: n } })
 provide('definirListaPendentes', (n) => { pendentes.value = { ...pendentes.value, 'lista-espera': n } })
+provide('definirEditoresPendentes', (n) => { pendentes.value = { ...pendentes.value, editores: n } })
 // a Divulgação mostra o número da lista de espera na aba interna dela
 provide('pendentesAdmin', pendentes)
 
@@ -48,6 +51,8 @@ const ROTAS = [
   { nome: 'divulgacao', rotulo: 'Divulgação', fixa: true, pendente: 'lista-espera' },
   // quem entrou no beta e quem usa de fato, pessoa por pessoa
   { nome: 'testadores', rotulo: 'Testadores', fixa: true },
+  // o que os editores fizeram (com Desfazer) e os pedidos de exclusão deles
+  { nome: 'editores', rotulo: 'Editores', fixa: true },
   { nome: 'relatos', rotulo: 'Relatos', fixa: true },
   { nome: 'sugestoes', rotulo: 'Sugestões', fixa: true },
   { nome: 'remocoes', rotulo: 'Remoções', fixa: true },

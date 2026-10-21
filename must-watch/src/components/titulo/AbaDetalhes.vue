@@ -21,6 +21,7 @@ import SecaoAvaliacoes from '@/components/titulo/SecaoAvaliacoes.vue'
 const props = defineProps({
   midia: { type: Object, required: true },
   ehAdmin: { type: Boolean, default: false },
+  podeEditar: { type: Boolean, default: false }, // admin ou editor: oferece importar a dublagem
   elencoCompleto: { type: Array, default: () => [] },
   temporadas: { type: Array, default: () => [] },
   progressoPorTemporada: { type: Map, default: () => new Map() },
@@ -59,7 +60,7 @@ const idDiretor = (nome) =>
     Buscando a dublagem na Dublagem Wiki…
   </p>
   <button
-    v-else-if="ehAdmin && midia.completo && !dublagens.temDublagem(midia.chave)"
+    v-else-if="podeEditar && midia.completo && !dublagens.temDublagem(midia.chave)"
     class="sem-dublagem"
     type="button"
     :title="situacaoAuto?.texto || ''"

@@ -907,8 +907,11 @@ async function consultarDublagemWiki(params) {
 
 exports.dublagemWiki = onCall({ ...REGION_OPTIONS, timeoutSeconds: 30 }, async (request) => {
   authRequired(request)
+  // o editor também lê a wiki (só leitura: gravar passa por salvarDublagemEditor, em editores.js)
   if (request.auth?.token?.admin !== true) {
-    throw new HttpsError('permission-denied', 'Só administradores podem importar dublagens.')
+    // editor desligado perde na hora (a claim só sai do token na próxima renovação)
+    const ativo = request.auth?.token?.editor === true && (await db.doc(`editores/${request.auth.uid}`).get()).data()?.ativo === true
+    if (!ativo) throw new HttpsError('permission-denied', 'Só administradores e editores podem importar dublagens.')
   }
 
   const acao = String(request.data?.acao || '')
@@ -1138,5 +1141,6 @@ require('./previaLink').registrar(exports, { db, REGION_OPTIONS })
 require('./imagemProxy').registrar(exports, { REGION_OPTIONS })
 require('./convites').registrar(exports, { db, REGION_OPTIONS })
 require('./testadores').registrar(exports, { db, REGION_OPTIONS })
+require('./editores').registrar(exports, { db, REGION_OPTIONS })
 require('./foco').registrar(exports, { db, REGION_OPTIONS })
 require('./demandaDublagem').registrar(exports, { db, REGION_OPTIONS })

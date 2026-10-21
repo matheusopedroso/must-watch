@@ -13,7 +13,8 @@
     "deploy:teste": "npm run lint && npm test && npm run build && firebase hosting:channel:deploy teste --only mustwatch",
     "deploy": "npm run lint && npm test && npm run build && firebase deploy --only hosting:mustwatch,firestore:rules,firestore:indexes",
     "deploy:regras": "firebase deploy --only firestore:rules,firestore:indexes",
-    "deploy:functions": "firebase deploy --only functions"
+    "build:funcoes": "vite build -c vite.funcoes.config.js",
+    "deploy:functions": "npm run build:funcoes && firebase deploy --only functions"
   },
   "dependencies": {
     "@mediabunny/aac-encoder": "1.61.3",

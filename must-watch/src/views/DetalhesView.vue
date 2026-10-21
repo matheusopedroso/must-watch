@@ -98,8 +98,10 @@ const pessoaEpisodios = ref(null)
 
 
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
-// quem tem acesso (convite) e não é admin sugere dublador/estúdio em vez de editar
-const podeSugerir = computed(() => Boolean(conta.usuario?.acesso) && !ehAdmin.value && conta.usuario?.anonimo === false)
+// admin ou editor (functions/editores.js): editam a dublagem desta página
+const podeEditarDublagem = computed(() => ehAdmin.value || Boolean(conta.usuario?.editor))
+// quem tem acesso (convite) e não edita sugere dublador/estúdio
+const podeSugerir = computed(() => Boolean(conta.usuario?.acesso) && !podeEditarDublagem.value && conta.usuario?.anonimo === false)
 
 /*
  * A imagem de compartilhar (components/ModalCartaoCompartilhar.vue). É o mesmo cartão do
@@ -389,6 +391,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             v-if="aba === 'detalhes' || (aba === 'novidades' && !novidades.length)"
             :midia="midia"
             :eh-admin="ehAdmin"
+            :pode-editar="podeEditarDublagem"
             :elenco-completo="elencoCompleto"
             :temporadas="temporadas"
             :progresso-por-temporada="progressoPorTemporada"
@@ -413,6 +416,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             :key="midia.chave"
             :midia="midia"
             :eh-admin="ehAdmin"
+            :pode-editar="podeEditarDublagem"
             :pode-sugerir="podeSugerir"
             :situacao-auto="situacaoAuto"
             :apagando-dublagem="apagandoDublagem"

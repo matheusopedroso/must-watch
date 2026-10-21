@@ -90,12 +90,12 @@ async function aplicar() {
       lista: dublagens.dubladoresDe(props.midia.chave, atorId)
         .map((d, i) => (indices.has(i) ? { ...d, estudio: nomeEstudio.value, estudios: null } : d)),
     }))
-    const ok = await dublagens.definirLote(props.midia.chave, entradas, props.midia)
-    if (!ok) {
-      erro.value = 'Não foi possível salvar agora. Tente de novo.'
+    const r = await dublagens.definirLote(props.midia.chave, entradas, props.midia)
+    if (!(r === true || r?.ok)) {
+      erro.value = r?.aviso || 'Não foi possível salvar agora. Tente de novo.'
       return
     }
-    emit('concluido', { total: mudancas.value.length, estudio: nomeEstudio.value })
+    emit('concluido', { total: mudancas.value.length, estudio: nomeEstudio.value, aviso: r?.aviso || null })
   } finally {
     salvando.value = false
   }

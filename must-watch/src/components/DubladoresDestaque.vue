@@ -38,7 +38,8 @@ const pessoas = usePessoasStore()
 const MAX = 12
 const conta = useContaStore()
 const ui = useUiStore()
-const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
+// admin ou editor editam a ficha (o editor pela função do servidor: stores/dublagens.js)
+const podeEditar = computed(() => Boolean(conta.usuario?.admin || conta.usuario?.editor))
 
 // um cartão por ator/personagem (ordem do elenco); quem teve mais de uma voz
 // mostra os rostos encavalados
@@ -159,8 +160,9 @@ async function salvarFicha() {
   if (salvandoFicha.value) return
   salvandoFicha.value = true
   try {
-    const ok = await dublagens.salvarFicha(props.chave, { versoes: formVersoes.value })
-    ui.avisar(ok ? 'Ficha da dublagem salva ✓' : 'Não foi possível salvar agora')
+    const r = await dublagens.salvarFicha(props.chave, { versoes: formVersoes.value })
+    const ok = r === true || Boolean(r?.ok)
+    ui.avisar(r?.aviso || (ok ? 'Ficha da dublagem salva ✓' : 'Não foi possível salvar agora'))
     if (ok) editandoFicha.value = false
   } finally {
     salvandoFicha.value = false
@@ -194,7 +196,7 @@ function abrir(d) {
         <button v-if="temFicha" class="pilula" type="button" title="Estúdio, direção de dublagem, tradução e mídia" @click="verFicha">
           Ficha da dublagem
         </button>
-        <button v-else-if="ehAdmin" class="pilula" type="button" title="Adicionar direção de dublagem, tradução e mídia" @click="abrirFicha">
+        <button v-else-if="podeEditar" class="pilula" type="button" title="Adicionar direção de dublagem, tradução e mídia" @click="abrirFicha">
           + Ficha
         </button>
         <button v-if="versoes.length > 1" class="pilula" type="button" title="A voz de cada personagem em cada dublagem" @click="comparando = true">
@@ -278,7 +280,7 @@ function abrir(d) {
       </ul>
     </section>
     <div class="modal-acoes">
-      <button v-if="ehAdmin" class="btn muted radius-md medium" type="button" @click="abrirFicha">Editar</button>
+      <button v-if="podeEditar" class="btn muted radius-md medium" type="button" @click="abrirFicha">Editar</button>
       <button class="btn primary radius-md medium" type="button" @click="vendoFicha = false">Fechar</button>
     </div>
   </ModalBase>

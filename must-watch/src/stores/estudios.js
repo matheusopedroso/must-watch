@@ -2,7 +2,8 @@ import { defineStore } from 'pinia'
 import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
-import { carregarEstudiosFirebase, carregarObrasDoEstudioFirebase, salvarEstudioFirebase, salvarDadosEstudioFirebase, definirEstudioDesativadoFirebase, renomearEstudioFirebase, transferirDublagensEstudioFirebase, slugEstudio } from '@/services/firebase/estudios'
+import { useContaStore } from '@/stores/conta'
+import { carregarEstudiosFirebase, carregarObrasDoEstudioFirebase, salvarEstudioFirebase, salvarDadosEstudioFirebase, definirEstudioDesativadoFirebase, renomearEstudioFirebase, transferirDublagensEstudioFirebase, slugEstudio, limparNomeEstudio } from '@/services/firebase/estudios'
 
 export const useEstudiosStore = defineStore('estudios', () => {
   const itens = useLocalStorage('mustwatch:estudios-cache', [])
@@ -40,6 +41,11 @@ export const useEstudiosStore = defineStore('estudios', () => {
   async function adicionar(nome) {
     const ja = existente(nome)
     if (ja) return ja
+    // editor: o estúdio novo é criado pelo servidor junto com a dublagem (functions/editores.js)
+    if (!useContaStore().usuario?.admin) {
+      const id = slugEstudio(nome)
+      return id ? { id, nome: limparNomeEstudio(nome) || nome } : null
+    }
     try {
       const novo = await salvarEstudioFirebase(nome)
       if (novo) itens.value = [...itens.value, novo]

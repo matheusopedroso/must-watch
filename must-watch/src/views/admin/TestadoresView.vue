@@ -7,6 +7,7 @@
  * Lido ao abrir e no "Atualizar" (não fica guardado: são dados de pessoas).
  */
 import { computed, onMounted, ref } from 'vue'
+import Interruptor from '@/components/Interruptor.vue'
 import { useUiStore } from '@/stores/ui'
 import { rotuloDoCanal } from '@/utils/listaEspera'
 import { SITUACOES, haQuanto, ordenarTestadores, resumoDosTestadores, rotuloDaSituacao } from '@/utils/testadores'
@@ -39,6 +40,30 @@ const lista = computed(() => ordenarTestadores(pessoas.value, { situacao: situac
 const ativos = computed(() => (contagem.value.fiel || 0) + (contagem.value.ativo || 0))
 const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: '2-digit' }) : '—')
 const inicial = (p) => String(p.nome || p.email || '?').trim().charAt(0).toUpperCase()
+
+/*
+ * Editor (functions/editores.js): sobe dublagens pela página da obra, com limite por dia e sem
+ * apagar nada (o que ele tira vira pedido em Admin → Editores). Ligar e desligar valem na hora
+ * para o servidor; as ferramentas aparecem para a pessoa na próxima vez que o app renovar a sessão.
+ */
+const LIMITES = [10, 20, 30, 50, 100]
+const salvandoEditor = ref(null)
+async function definirEditor(p, mudanca) {
+  if (salvandoEditor.value) return
+  const atual = p.editor || { ativo: false, limiteDia: 30, hoje: 0 }
+  const novo = { ...atual, ...mudanca }
+  salvandoEditor.value = p.uid
+  try {
+    const { definirEditorFirebase } = await import('@/services/firebase/editores')
+    await definirEditorFirebase(p.uid, { ativo: novo.ativo, limiteDia: novo.limiteDia })
+    pessoas.value = pessoas.value.map((x) => (x.uid === p.uid ? { ...x, editor: novo } : x))
+    if ('ativo' in mudanca) ui.avisar(novo.ativo ? `${p.nome || p.email} agora é editor ✓` : `${p.nome || p.email} não é mais editor`)
+  } catch (e) {
+    ui.avisar(`Não foi possível salvar (${e?.message || e})`)
+  } finally {
+    salvandoEditor.value = null
+  }
+}
 </script>
 
 <template>
@@ -96,6 +121,30 @@ const inicial = (p) => String(p.nome || p.email || '?').trim().charAt(0).toUpper
         <div class="faixa" role="img" :aria-label="`Usou o app em ${p.diasUso30} dos últimos 30 dias`">
           <span v-for="(usou, i) in p.dias30" :key="i" :class="{ usou }" :title="usou ? 'usou' : ''"></span>
         </div>
+
+        <!-- editor: sobe dublagens pela página da obra (sem apagar; com limite por dia) -->
+        <div class="editor d-flex flex-wrap align-center gap-sx">
+          <Interruptor
+            :model-value="Boolean(p.editor?.ativo)"
+            :rotulo="`Editor: ${p.nome || p.email}`"
+            :disabled="salvandoEditor === p.uid || !p.google"
+            @update:model-value="definirEditor(p, { ativo: $event })"
+          />
+          <span class="editor-rotulo">Editor</span>
+          <template v-if="p.editor?.ativo">
+            <select
+              class="editor-limite m-l-auto"
+              :value="p.editor.limiteDia"
+              :disabled="salvandoEditor === p.uid"
+              aria-label="Limite de obras por dia"
+              @change="definirEditor(p, { limiteDia: Number($event.target.value) })"
+            >
+              <option v-for="n in LIMITES" :key="n" :value="n">{{ n }} obras/dia</option>
+            </select>
+            <small class="editor-hoje">hoje: {{ p.editor.hoje || 0 }} de {{ p.editor.limiteDia }}</small>
+          </template>
+          <small v-else-if="!p.google" class="editor-hoje">precisa entrar com o Google</small>
+        </div>
       </li>
     </ul>
   </div>
@@ -129,4 +178,11 @@ const inicial = (p) => String(p.nome || p.email || '?').trim().charAt(0).toUpper
 .faixa { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 4px; }
 .faixa span { height: 16px; border-radius: 4px; background: rgba(244, 237, 224, 0.06); }
 .faixa span.usou { background: var(--teal); }
+.editor { padding-top: 8px; border-top: 1px solid rgba(244, 237, 224, 0.07); }
+.editor-rotulo { font-size: 12.5px; font-weight: 700; }
+.editor-limite {
+  min-height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(244, 237, 224, 0.15);
+  background: rgba(244, 237, 224, 0.04); color: var(--cream); font: inherit; font-size: 12px;
+}
+.editor-hoje { color: var(--muted); font-size: 11.5px; }
 </style>

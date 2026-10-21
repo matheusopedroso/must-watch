@@ -12,6 +12,7 @@ import { carregarDublagensFirebase, marcarAutoImportFirebase, marcarRevisaoFireb
 import { carregarPerfilEDublagensDoDubladorFirebase, salvarPerfilDubladorFirebase, carregarDubladoresDoAtorFirebase, sincronizarPessoaFirebase, transferirDublagensFirebase } from '@/services/firebase/dublagens/dubladores'
 import { apagarDublagemObraFirebase, excluirDubladorFirebase, desligarDubladorDoTmdbFirebase } from '@/services/firebase/dublagens/exclusoes'
 import { limparNomeEstudio } from '@/services/firebase/estudios'
+import { useContaStore } from '@/stores/conta'
 
 /*
  * Dubladores por obra: dados.value[chaveDaObra][atorId] = { lista: [{ id, nome, foto, estudio, temporadas, observacao, origem }] }
@@ -90,6 +91,8 @@ export const useDublagensStore = defineStore('dublagens', () => {
 
   // Apaga toda a dublagem da obra (listas, fonte e índices) e atualiza o cache local
   async function apagarObra(chave) {
+    // editor: apagar a obra inteira vira pedido para o admin
+    if (viaEditor()) return pedir({ tipo: 'obra', chave })
     const resultado = await apagarDublagemObraFirebase(chave)
     if (!resultado) return null
     anotarDublagens([[chave, false, true]])
@@ -132,6 +135,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   }
   // admin: edita direção, tradução e mídia da dublagem da obra
   async function salvarFicha(chave, ficha) {
+    if (viaEditor()) return salvarFichaDoEditor(chave, ficha)
     const limpa = await salvarFichaDublagemFirebase(chave, ficha)
     if (limpa) fichas.value = { ...fichas.value, [chave]: limpa.versoes.length ? limpa : null }
     return Boolean(limpa)
@@ -173,6 +177,58 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
+  /*
+   * ─── Editor (functions/editores.js) ─────────────────────────────────────────
+   * Quem é editor e não é admin grava pela função do servidor, que confere tudo. Tirar
+   * dublador, versão da ficha ou a dublagem inteira (e qualquer mudança numa obra conferida)
+   * vira pedido para o admin aprovar. As funções devolvem { ok, aviso } para a tela avisar.
+   */
+  const conta = useContaStore()
+  const viaEditor = () => Boolean(conta.usuario?.editor && !conta.usuario?.admin)
+  const AVISO_PEDIDO = 'Pedido enviado: tirar dublagem precisa da aprovação do admin'
+  const AVISO_CONFERIDA = 'Esta obra já foi conferida: a mudança foi como pedido ao admin'
+  const restantesTexto = (n) => (Number.isInteger(n) ? `${n === 1 ? 'falta 1 obra' : `faltam ${n} obras`} hoje` : '')
+  /* a pessoa do dublador: id do TMDB ou id local (a mesma conta do servidor, functions/editores.js) */
+  const pessoaDoDublador = (d) => (Number(d?.id) > 0 ? `t${Number(d.id)}` : `l${d?.local || idLocalDe(d?.nome) || ''}`)
+  const editores = () => import('@/services/firebase/editores')
+  async function salvarComoEditorFirebase(...args) {
+    return (await editores()).salvarComoEditorFirebase(...args)
+  }
+  async function pedir(pedido) {
+    try {
+      await (await editores()).pedirExclusaoFirebase(pedido)
+      return { ok: true, aviso: pedido.tipo === 'obra' ? 'Pedido enviado: o admin decide se apaga' : AVISO_PEDIDO }
+    } catch (erro) {
+      return { ok: false, aviso: erro?.message || 'Não foi possível enviar o pedido' }
+    }
+  }
+  // o servidor completa: o "antes" vem do banco e o ator, do TMDB
+  const pedirAtores = (chave, entradas) => pedir({
+    tipo: 'atores', chave,
+    itens: entradas.map((e) => ({
+      ator: { id: e.ator.id, personagem: e.ator.personagem || null },
+      depois: (e.lista || []).filter((d) => d?.nome),
+    })),
+  })
+  async function salvarFichaDoEditor(chave, ficha) {
+    const antes = fichaDe(chave)?.versoes || []
+    const nova = normalizarFicha(ficha)
+    const pedido = { tipo: 'ficha', chave, depois: nova }
+    if (nova.versoes.length < antes.length) return pedir(pedido)
+    try {
+      const { salvarFichaComoEditorFirebase } = await editores()
+      const limpa = await salvarFichaComoEditorFirebase(chave, ficha)
+      fichas.value = { ...fichas.value, [chave]: limpa.versoes.length ? limpa : null }
+      return { ok: true, aviso: 'Ficha da dublagem salva ✓' }
+    } catch (erro) {
+      if (['conferida', 'exclusao'].includes(erro.motivo)) {
+        const r = await pedir(pedido)
+        return r.ok ? { ok: true, aviso: AVISO_CONFERIDA } : r
+      }
+      return { ok: false, aviso: erro.message }
+    }
+  }
+
   const porDublador = {}
   const perfilPorDublador = {}
   const porAtor = {}
@@ -185,13 +241,46 @@ export const useDublagensStore = defineStore('dublagens', () => {
   async function definirLote(chave, entradas, obra = {}, extras = {}) {
     if (!chave || !entradas?.length) return false
     const serie = obra.tipo === 'serie'
-    const completas = entradas
+    let completas = entradas
       .filter((e) => e.ator?.id)
       .map((e) => ({ ...e, anteriores: dubladoresDe(chave, e.ator.id) }))
+    let aviso = null
     try {
-      // a ficha já gravada dá o estúdio de cada versão ao índice do dublador (página do estúdio)
-      const ok = await salvarDublagensEmLoteFirebase(chave, completas, obra, { versoesDaObra: fichaDe(chave)?.versoes || [], ...extras })
-      if (!ok) return false
+      if (viaEditor()) {
+        // editor: o que tira dublador vira pedido; o resto vai pela função do servidor
+        // tira alguém que estava (pela pessoa, como o servidor confere)
+        const tira = (e) => {
+          const agora = new Set((e.lista || []).filter((d) => d?.nome).map(pessoaDoDublador))
+          return e.anteriores.some((d) => !agora.has(pessoaDoDublador(d)))
+        }
+        const pedidos = completas.filter(tira)
+        if (pedidos.length) {
+          const r = await pedirAtores(chave, pedidos)
+          if (!r.ok) return r
+        }
+        completas = completas.filter((e) => !tira(e))
+        if (!completas.length && !extras.ficha && !extras.fonte?.url) return { ok: true, aviso: AVISO_PEDIDO }
+        try {
+          const r = await salvarComoEditorFirebase(chave, completas, extras)
+          aviso = [pedidos.length ? 'Salvo ✓ · o que saiu foi como pedido ao admin' : 'Salvo ✓', restantesTexto(r?.restantes)].filter(Boolean).join(' · ')
+        } catch (erro) {
+          // obra conferida (ou algo que o servidor entende como exclusão): tudo vira pedido
+          if (['conferida', 'exclusao'].includes(erro.motivo)) {
+            const envios = []
+            if (completas.length) envios.push(pedirAtores(chave, completas))
+            if (extras.ficha) envios.push(pedir({ tipo: 'ficha', chave, depois: normalizarFicha(extras.ficha) }))
+            const respostas = await Promise.all(envios)
+            const falhou = respostas.find((r) => !r.ok)
+            if (falhou) return falhou
+            return { ok: true, aviso: erro.motivo === 'conferida' ? AVISO_CONFERIDA : AVISO_PEDIDO }
+          }
+          return { ok: false, aviso: erro.message }
+        }
+      } else {
+        // a ficha já gravada dá o estúdio de cada versão ao índice do dublador (página do estúdio)
+        const ok = await salvarDublagensEmLoteFirebase(chave, completas, obra, { versoesDaObra: fichaDe(chave)?.versoes || [], ...extras })
+        if (!ok) return false
+      }
 
       const atores = { ...(dados.value?.[chave] || {}) }
       for (const { ator, lista, anteriores } of completas) {
@@ -222,8 +311,8 @@ export const useDublagensStore = defineStore('dublagens', () => {
       if (extras.fonte?.url) fontes.value = { ...fontes.value, [chave]: { nome: extras.fonte.nome, url: extras.fonte.url } }
       if (extras.ficha?.versoes?.length) fichas.value = { ...fichas.value, [chave]: extras.ficha }
       if (extras.autoImport?.status) tentativas.value = { ...tentativas.value, [chave]: { status: extras.autoImport.status, em: Date.now() } }
-      if (extras.revisao) revisoes.value = { ...revisoes.value, [chave]: { status: extras.revisao, em: Date.now() } }
-      return true
+      if (extras.revisao && !viaEditor()) revisoes.value = { ...revisoes.value, [chave]: { status: extras.revisao, em: Date.now() } }
+      return aviso ? { ok: true, aviso } : true
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível salvar os dubladores:', erro)
       return false

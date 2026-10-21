@@ -54,6 +54,13 @@ async function contar(db, caminho) {
   }
 }
 
+/* o editor na tela de Testadores: ligado, o limite e quantas obras editou hoje */
+function resumoDoEditor(dados, agora = Date.now()) {
+  if (!dados) return { ativo: false, limiteDia: 30, hoje: 0 }
+  const hoje = dados.uso?.dia === diaLocal(agora) && Array.isArray(dados.uso.obras) ? dados.uso.obras.length : 0
+  return { ativo: dados.ativo === true, limiteDia: Number(dados.limiteDia) || 30, hoje }
+}
+
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
   const { getAuth } = require('firebase-admin/auth')
@@ -76,15 +83,18 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       const docs = await db.getAll(...uids.map((uid) => db.doc(`usuarios/${uid}/configuracoes/uso`)))
       docs.forEach((d, i) => { if (d.exists) usos.set(uids[i], d.data()) })
     }
+    // editores (perfil que sobe dublagens): uma consulta só, a coleção é pequena
+    const editores = new Map((await db.collection('editores').get()).docs.map((d) => [d.id, d.data()]))
     const pessoas = await Promise.all(resgates.map(async (resgate) => {
       const [vistos, listas] = await Promise.all([
         contar(db, `usuarios/${resgate.uid}/historico`),
         contar(db, `usuarios/${resgate.uid}/listas`),
       ])
-      return montarPessoa({ resgate, usuario: usuarios.get(resgate.uid), uso: usos.get(resgate.uid), vistos, listas, agora })
+      const pessoa = montarPessoa({ resgate, usuario: usuarios.get(resgate.uid), uso: usos.get(resgate.uid), vistos, listas, agora })
+      return { ...pessoa, editor: resumoDoEditor(editores.get(resgate.uid), agora) }
     }))
     return { pessoas, atualizadoEm: agora }
   })
 }
 
-module.exports = { registrar, diasDaJanela, montarPessoa, diaLocal }
+module.exports = { registrar, diasDaJanela, montarPessoa, diaLocal, resumoDoEditor }

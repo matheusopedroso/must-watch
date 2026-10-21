@@ -20,6 +20,7 @@ import ModalAcoes from '@/components/ModalAcoes.vue'
 const props = defineProps({
   midia: { type: Object, required: true },
   ehAdmin: { type: Boolean, default: false },
+  podeEditar: { type: Boolean, default: false }, // admin ou editor (o editor não apaga: pede ao admin)
   podeSugerir: { type: Boolean, default: false },
   situacaoAuto: { type: Object, default: null },     // importação automática da wiki (admin)
   apagandoDublagem: { type: Boolean, default: false },
@@ -94,8 +95,10 @@ const temDublagem = computed(() => dublagens.temDublagem(props.midia.chave))
 const acoesDublagem = computed(() => [
   { id: 'importar', icone: 'importar', rotulo: 'Importar dublagem', descricao: 'Da Dublagem Wiki ou de uma ficha colada' },
   temDublagem.value && { id: 'estudios-lote', icone: 'estudio', rotulo: 'Estúdios em lote', descricao: 'Definir o estúdio de vários dubladores' },
-  ['erro', 'aviso', 'pendente'].includes(props.situacaoAuto?.tipo) && { id: 'auto-importar', icone: 'sincronizar', rotulo: 'Tentar importação automática', descricao: 'Buscar de novo na Dublagem Wiki' },
-  temDublagem.value && { id: 'apagar', icone: 'excluir', rotulo: 'Apagar dublagem', descricao: 'Remove todos os dubladores deste título' },
+  props.ehAdmin && ['erro', 'aviso', 'pendente'].includes(props.situacaoAuto?.tipo) && { id: 'auto-importar', icone: 'sincronizar', rotulo: 'Tentar importação automática', descricao: 'Buscar de novo na Dublagem Wiki' },
+  temDublagem.value && (props.ehAdmin
+    ? { id: 'apagar', icone: 'excluir', rotulo: 'Apagar dublagem', descricao: 'Remove todos os dubladores deste título' }
+    : { id: 'apagar', icone: 'excluir', rotulo: 'Pedir para apagar a dublagem', descricao: 'O admin decide se remove os dubladores deste título' }),
 ].filter(Boolean))
 function escolherAcao(id) {
   vendoAcoes.value = false
@@ -159,7 +162,7 @@ watchDebounced(elencoAtual, (lista) => {
           :key="`${abaElenco}-${p.id || p.nome + p.personagem}`"
           :pessoa="comFotoLocal(p)"
           :dubladores="dubladoresDe(p)"
-          :pode-editar="ehAdmin"
+          :pode-editar="podeEditar"
           :pode-sugerir="podeSugerir"
           @abrir="emit('abrir-ator', $event)"
           @ver-dubladores="emit('ver-dubladores', $event)"
@@ -210,7 +213,7 @@ watchDebounced(elencoAtual, (lista) => {
   <!-- admin: ações de dublagem num botão flutuante (em vez de botões no cabeçalho) -->
   <Teleport to="body">
     <button
-      v-if="ehAdmin"
+      v-if="podeEditar"
       class="fab-dublagem"
       type="button"
       :disabled="apagandoDublagem"

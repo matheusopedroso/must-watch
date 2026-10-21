@@ -6,15 +6,34 @@
 import { ref } from 'vue'
 import { useUiStore } from '@/stores/ui'
 import { useDublagensStore } from '@/stores/dublagens'
+import { useContaStore } from '@/stores/conta'
 
 export function useApagarDublagem(midia) {
   const ui = useUiStore()
   const dublagens = useDublagensStore()
+  const conta = useContaStore()
   const apagandoDublagem = ref(false)
 
   async function apagarDublagem() {
     const c = midia.value?.chave
     if (!c || apagandoDublagem.value) return
+    // editor: não apaga, pede ao admin (stores/dublagens.js → pedido 'obra')
+    if (!conta.usuario?.admin) {
+      if (!(await ui.confirmar({
+        grupo: 'Dublagem',
+        titulo: `Pedir para apagar a dublagem de ${midia.value.titulo}?`,
+        mensagem: 'O admin recebe o pedido e decide se remove os dubladores deste título.',
+        confirmar: 'Enviar pedido',
+      }))) return
+      apagandoDublagem.value = true
+      try {
+        const r = await dublagens.apagarObra(c)
+        ui.avisar(r?.aviso || 'Não foi possível enviar o pedido')
+      } finally {
+        apagandoDublagem.value = false
+      }
+      return
+    }
     if (!(await ui.confirmar({
       grupo: 'Dublagem',
       titulo: `Apagar a dublagem de ${midia.value.titulo}?`,

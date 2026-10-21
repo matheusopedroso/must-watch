@@ -228,6 +228,29 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Perfil de editor (functions/editores.js): o editor NUNCA grava direto — tudo passa pela
+    // função salvarDublagemEditor, que confere e grava com o Admin SDK.
+    //   editores/{uid}        ligado, limite por dia e o uso do dia (só o servidor grava)
+    //   edicoes/{id}          histórico do que cada editor fez (o admin marca como desfeita)
+    //   pedidosExclusao/{id}  o que o editor quer tirar: o admin aprova ou recusa
+    match /editores/{uid} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /edicoes/{id} {
+      allow read: if isAdmin();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['desfeita', 'desfeitaEm']);
+      allow create, delete: if false;
+    }
+    match /pedidosExclusao/{id} {
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondidoEm'])
+        && request.resource.data.status in ['aprovado', 'recusado'];
+      allow delete: if isAdmin();
+      allow create: if false;
+    }
+
     match /indices/{indiceId} {
       // a página aberta da pessoa lê a direção/tradução das fichas (creditosFicha e partes) e os planos
       allow get: if temAcesso() || indiceId == 'planos' || indiceId.matches('creditosFicha(-[0-9]+)?');

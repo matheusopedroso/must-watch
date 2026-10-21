@@ -94,6 +94,7 @@ const router = createRouter({
         { path: 'lista-espera', name: 'lista-espera', redirect: { name: 'divulgacao', query: { aba: 'lista' } } },
         { path: 'testadores', name: 'testadores', meta: { title: 'Testadores — Must Watch', subtitulo: 'quem está usando o beta' }, component: () => import('@/views/admin/TestadoresView.vue') },
         { path: 'relatos', name: 'relatos', meta: { title: 'Relatos — Must Watch', subtitulo: 'o que os testadores mandaram' }, component: () => import('@/views/admin/RelatosView.vue') },
+        { path: 'editores', name: 'editores', meta: { title: 'Editores — Must Watch', subtitulo: 'o que os editores fizeram e pediram' }, component: () => import('@/views/admin/EditoresView.vue') },
         { path: 'remocoes', name: 'remocoes', meta: { title: 'Remoções — Must Watch', subtitulo: 'pedidos de remoção' }, component: () => import('@/views/admin/RemocoesView.vue') },
         { path: 'sugestoes', name: 'sugestoes', meta: { title: 'Sugestões — Must Watch', subtitulo: 'sugestões dos usuários' }, component: () => import('@/views/admin/SugestoesView.vue') },
         { path: 'convites', name: 'convites', redirect: { name: 'divulgacao', query: { aba: 'convites' } } },

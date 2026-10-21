@@ -10,7 +10,7 @@ import vue from 'eslint-plugin-vue'
 import globals from 'globals'
 
 export default [
-  { ignores: ['dist/**', 'dev-dist/**', 'functions/node_modules/**', 'coverage/**'] },
+  { ignores: ['dist/**', 'dev-dist/**', 'functions/node_modules/**', 'functions/gerado/**', 'coverage/**'] },
 
   js.configs.recommended,
   ...vue.configs['flat/recommended'],

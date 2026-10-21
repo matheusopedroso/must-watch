@@ -389,11 +389,13 @@ export async function obterEstadoContaFirebase(forcarToken = false) {
   // `testador` vem do resgate de um código de convite (Cloud Function resgatarConvite).
   // `plano` segue o mesmo caminho: claim escrita só pelo Admin SDK (ver utils/planos.js).
   let admin = false
+  let editor = false
   let testador = false
   let plano = ''
   try {
     const token = await usuario.getIdTokenResult(Boolean(forcarToken))
     admin = token?.claims?.admin === true
+    editor = token?.claims?.editor === true // sobe dublagens pela página da obra (functions/editores.js)
     testador = token?.claims?.testador === true
     plano = typeof token?.claims?.plano === 'string' ? token.claims.plano : ''
   } catch {
@@ -409,6 +411,7 @@ export async function obterEstadoContaFirebase(forcarToken = false) {
     foto,
     provedor: google?.providerId || usuario.providerData?.[0]?.providerId || '',
     admin,
+    editor,
     testador,
     plano,
     // beta fechado: só entra quem é admin ou resgatou um convite
@@ -531,6 +534,7 @@ export async function chamarFuncaoFirebase(nome, dados = {}) {
   if (!resposta.ok || corpo?.error) {
     const erro = new Error(corpo?.error?.message || `Falha ao chamar ${nome} (${resposta.status})`)
     erro.code = corpo?.error?.status || null
+    erro.details = corpo?.error?.details ?? null // HttpsError(código, mensagem, details) do servidor
     throw erro
   }
   return corpo?.result ?? {}

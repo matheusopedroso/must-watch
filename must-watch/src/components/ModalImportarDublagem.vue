@@ -139,7 +139,7 @@ async function importar() {
 
   // tudo num lote só: cada documento é gravado uma única vez
   const entradas = selecionadas.value.map((l) => ({ ator: l.ator, lista: listaFinal(l, padrao) }))
-  const ok = await dublagens.definirLote(
+  const r = await dublagens.definirLote(
     props.midia?.chave,
     entradas,
     props.midia,
@@ -148,10 +148,12 @@ async function importar() {
   )
 
   salvando.value = false
+  const ok = r === true || Boolean(r?.ok)
   // reimportou: esta edição da página já foi vista (Auditoria → Páginas que mudaram)
   if (ok && fonte.value?.revid) registrarEdicaoVista(props.midia?.chave, fonte.value.revid)
   const total = entradas.length
-  emit('concluido', { importados: ok ? total : 0, total })
+  // aviso: o editor (pedido ao admin, obras que faltam hoje ou o limite do dia)
+  emit('concluido', { importados: ok ? total : 0, total, aviso: r?.aviso || null })
 }
 </script>
 
