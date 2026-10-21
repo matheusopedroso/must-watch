@@ -6,7 +6,8 @@
  * de quadradinhos; o app anota 1 dia por pessoa: services/firebase/uso.js), vistos e listas.
  * Lido ao abrir e no "Atualizar" (não fica guardado: são dados de pessoas).
  */
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import Interruptor from '@/components/Interruptor.vue'
 import { useUiStore } from '@/stores/ui'
 import { rotuloDoCanal } from '@/utils/listaEspera'
@@ -17,7 +18,10 @@ const pessoas = ref([])
 const atualizadoEm = ref(null)
 const carregando = ref(false)
 const situacao = ref('')
+// a busca rápida do admin (Ctrl+K) chega aqui com ?busca= (também com a tela já aberta)
+const route = useRoute()
 const busca = ref('')
+watch(() => route.query.busca, (valor) => { if (typeof valor === 'string') busca.value = valor }, { immediate: true })
 
 async function carregar() {
   carregando.value = true

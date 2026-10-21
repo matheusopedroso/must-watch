@@ -5,6 +5,7 @@
  *   celular     barra no topo com o nome da tela; o mesmo menu abre por cima (gaveta)
  * Sem o menu, o rodapé e os avisos do app (meta.semNavegacao + meta.molduraAdmin no router);
  * "Voltar ao app" leva para a Início. O menu, o título e as filas: utils/adminMenu.js.
+ * Busca rápida (Ctrl+K / ⌘K, ou a lupa): components/admin/BuscaAdmin.vue.
  * Estilos compartilhados das telas: assets/admin.css. Quem não é admin nem chega aqui: a guarda
  * do router (meta.admin) manda de volta.
  */
@@ -12,6 +13,7 @@ import { computed, onMounted, provide, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useEventListener } from '@vueuse/core'
 import IconeApp from '@/components/IconeApp.vue'
+import BuscaAdmin from '@/components/admin/BuscaAdmin.vue'
 import { contarPedidosRemocaoFirebase } from '@/services/firebase/remocoes'
 import { contarSugestoesPendentesFirebase } from '@/services/firebase/sugestoes'
 import { contarRelatosFirebase } from '@/services/firebase/relatos'
@@ -48,7 +50,22 @@ const total = (item) => (item.pendente ? pendentes.value[item.pendente] || 0 : 0
 /* gaveta do celular: fecha ao trocar de tela e com Esc */
 const menuAberto = ref(false)
 watch(() => route.fullPath, () => { menuAberto.value = false })
-useEventListener(document, 'keydown', (e) => { if (e.key === 'Escape') menuAberto.value = false })
+
+/* busca rápida: Ctrl+K (⌘K no Mac) de qualquer tela do admin */
+const buscaAberta = ref(false)
+const ehMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '')
+function abrirBusca() {
+  menuAberto.value = false
+  buscaAberta.value = true
+}
+useEventListener(document, 'keydown', (e) => {
+  if (e.key === 'Escape') menuAberto.value = false
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    if (buscaAberta.value) buscaAberta.value = false
+    else abrirBusca()
+  }
+})
 </script>
 
 <template>
@@ -62,6 +79,12 @@ useEventListener(document, 'keydown', (e) => { if (e.key === 'Escape') menuAbert
           <IconeApp nome="fechar" />
         </button>
       </div>
+
+      <button class="item buscar d-flex align-center gap-sx radius-sx" type="button" @click="abrirBusca">
+        <IconeApp nome="lupa" class="icone" />
+        <span class="rotulo">Buscar</span>
+        <kbd class="tecla m-l-auto">{{ ehMac ? '⌘K' : 'Ctrl K' }}</kbd>
+      </button>
 
       <nav class="d-grid gap-default">
         <div v-for="g in MENU_ADMIN" :key="g.titulo || 'inicio'" class="d-grid">
@@ -104,8 +127,12 @@ useEventListener(document, 'keydown', (e) => { if (e.key === 'Escape') menuAbert
           <h1>{{ titulo }}</h1>
           <p v-if="route.meta.subtitulo" class="subtitulo">{{ route.meta.subtitulo }}</p>
         </div>
+        <button class="botao-icone lupa m-l-auto radius-pilula" type="button" aria-label="Buscar no admin" @click="abrirBusca">
+          <IconeApp nome="lupa" />
+        </button>
       </header>
       <RouterView />
+      <BuscaAdmin v-model:aberto="buscaAberta" />
     </div>
   </div>
 </template>
@@ -141,6 +168,8 @@ useEventListener(document, 'keydown', (e) => { if (e.key === 'Escape') menuAbert
   font-size: 11px; font-weight: 700; text-align: center;
 }
 .voltar { margin-top: auto; color: var(--muted); }
+.buscar { width: 100%; border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.03); cursor: pointer; }
+.tecla { padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(244, 237, 224, 0.16); color: var(--muted); font-family: var(--ui); font-size: 10.5px; }
 .botao-icone {
   display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 auto; padding: 0; cursor: pointer;
   border: 1px solid rgba(244, 237, 224, 0.12); background: none; color: var(--cream);
@@ -152,13 +181,13 @@ useEventListener(document, 'keydown', (e) => { if (e.key === 'Escape') menuAbert
 .topo { padding: 32px 0 24px; }
 h1 { margin: 0; font-family: var(--display); font-size: 1.6rem; line-height: 1.2; }
 .subtitulo { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-.abrir, .fechar, .veu { display: none; }
+.abrir, .fechar, .veu, .lupa { display: none; }
 
 /* celular e tablet: o menu vira gaveta e o topo gruda em cima */
 @media (max-width: 1023px) {
   .lateral { width: min(288px, 88vw); transform: translateX(-100%); transition: transform 0.22s ease; box-shadow: 0 0 48px rgba(0, 0, 0, 0.5); }
   .menu-aberto .lateral { transform: none; }
-  .abrir, .fechar { display: grid; }
+  .abrir, .fechar, .lupa { display: grid; }
   .veu { display: block; position: fixed; inset: 0; z-index: 69; background: rgba(0, 0, 0, 0.55); }
   .corpo { margin-left: 0; padding: 0 16px 40px; }
   .topo {

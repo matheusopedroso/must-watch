@@ -10,6 +10,9 @@
  */
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import CabecalhoTriagem from '@/components/admin/CabecalhoTriagem.vue'
+import { useTriagem } from '@/composables/useTriagem'
+import { registrarAcaoAdminFirebase } from '@/services/firebase/registroAdmin'
 import { useUiStore } from '@/stores/ui'
 import { useDublagensStore } from '@/stores/dublagens'
 import { descricaoDoPedido, entradasDoPedido, entradasParaDesfazer, mudancasDaEdicao, pedidoDesatualizado, resumoDaEdicao } from '@/utils/editores'
@@ -60,7 +63,7 @@ const abrirObra = (chave) => {
 
 /* aprovar: grava como admin (lê a obra de novo antes, para comparar com o que está no ar) */
 async function aprovar(p) {
-  if (ocupado.value) return
+  if (ocupado.value) return false
   ocupado.value = p.id
   try {
     const atores = await dublagens.carregar(p.chave, true)
@@ -76,29 +79,43 @@ async function aprovar(p) {
     if (p.tipo === 'obra') ok = Boolean(await dublagens.apagarObra(p.chave))
     else if (p.tipo === 'ficha') ok = Boolean(await dublagens.salvarFicha(p.chave, p.depois || { versoes: [] }))
     else ok = Boolean(await dublagens.definirLote(p.chave, entradasDoPedido(p), p.obra || {}))
-    if (!ok) { ui.avisar('Não foi possível aplicar agora'); return }
+    if (!ok) { ui.avisar('Não foi possível aplicar agora'); return false }
     await (await servico()).responderPedidoFirebase(p.id, 'aprovado')
     pedidos.value = pedidos.value.filter((x) => x.id !== p.id)
+    void registrarAcaoAdminFirebase({ acao: 'pedido-aprovado', alvoId: p.id, rotulo: p.titulo || p.chave, detalhe: descricaoDoPedido(p).join(' · ') })
     ui.avisar('Pedido aprovado ✓')
+    return true
   } catch (e) {
     ui.avisar(`Não foi possível aprovar (${e?.message || e})`)
+    return false
   } finally {
     ocupado.value = null
   }
 }
 
-async function recusar(p) {
-  if (ocupado.value) return
+async function recusar(p, { emLote = false } = {}) {
+  if (ocupado.value) return false
   ocupado.value = p.id
   try {
     await (await servico()).responderPedidoFirebase(p.id, 'recusado')
     pedidos.value = pedidos.value.filter((x) => x.id !== p.id)
-    ui.avisar('Pedido recusado')
+    void registrarAcaoAdminFirebase({ acao: 'pedido-recusado', alvoId: p.id, rotulo: p.titulo || p.chave, detalhe: descricaoDoPedido(p).join(' · ') })
+    if (!emLote) ui.avisar('Pedido recusado')
+    return true
   } catch (e) {
     ui.avisar(`Não foi possível recusar (${e?.message || e})`)
+    return false
   } finally {
     ocupado.value = null
   }
+}
+
+/* triagem dos pedidos: recusar vale para vários; aprovar (que apaga coisas) é um por vez */
+const triagem = useTriagem(pedidos, { a: (p) => aprovar(p), r: (p, opcoes) => recusar(p, opcoes) }, { loteSoPara: ['r'] })
+const ACOES_LOTE = [{ id: 'r', rotulo: 'Recusar' }]
+async function lote(qual) {
+  const n = await triagem.emLote(qual)
+  if (n > 1) ui.avisar(`${n} pedidos recusados`)
 }
 
 /* desfazer: volta os atores tocados (e a ficha) ao que eram antes desta edição */
@@ -130,6 +147,7 @@ async function desfazer(e) {
     }
     await (await servico()).marcarEdicaoDesfeitaFirebase(e.id)
     edicoes.value = edicoes.value.map((x) => (x.id === e.id ? { ...x, desfeita: true } : x))
+    void registrarAcaoAdminFirebase({ acao: 'edicao-desfeita', alvoId: e.id, rotulo: e.titulo || e.chave, detalhe: `${e.nome || e.email || 'Editor'} · ${resumoDaEdicao(e)}` })
     ui.avisar('Edição desfeita ✓')
   } catch (err) {
     ui.avisar(`Não foi possível desfazer (${err?.message || err})`)
@@ -157,8 +175,18 @@ async function desfazer(e) {
       </div>
       <p v-if="carregando && !pedidos.length" class="vazio-lista">Carregando…</p>
       <p v-else-if="!pedidos.length" class="vazio-lista">Nenhum pedido esperando ✓</p>
-      <ul v-else class="lista-densa">
-        <li v-for="p in pedidos" :key="p.id" class="item">
+      <template v-else>
+      <CabecalhoTriagem :triagem="triagem" :total="pedidos.length" :acoes="ACOES_LOTE" @acao="lote" />
+      <ul class="lista-densa">
+        <li
+          v-for="(p, i) in pedidos"
+          :key="p.id"
+          class="item-fila"
+          :class="{ marcado: triagem.marcados.value.has(p.id) }"
+          :data-triagem-foco="triagem.foco.value === i"
+          @click="triagem.foco.value = i"
+        >
+          <input class="marcar" type="checkbox" :checked="triagem.marcados.value.has(p.id)" aria-label="Marcar este pedido" @change="triagem.marcar(p.id)" />
           <div class="info d-grid gap-sx">
             <div class="d-flex align-center flex-wrap gap-sx">
               <span class="selo">{{ ROTULO[p.tipo] || p.tipo }}</span>
@@ -166,7 +194,7 @@ async function desfazer(e) {
               <span class="data">{{ quando(p.criadoEm) }}</span>
             </div>
             <ul class="linhas">
-              <li v-for="(l, i) in descricaoDoPedido(p)" :key="i">{{ l }}</li>
+              <li v-for="(l, j) in descricaoDoPedido(p)" :key="j">{{ l }}</li>
             </ul>
             <small class="quem">{{ p.nome || p.email || 'Editor' }}<template v-if="p.motivo"> · {{ p.motivo }}</template></small>
           </div>
@@ -176,6 +204,7 @@ async function desfazer(e) {
           </div>
         </li>
       </ul>
+      </template>
     </section>
 
     <section class="d-grid gap-sx" aria-labelledby="editores-historico">

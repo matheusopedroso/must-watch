@@ -3,8 +3,12 @@
  * Fila de sugestões dos usuários (dublador de um ator numa obra, ou estúdio de um
  * dublador já cadastrado). Aceitar aplica na dublagem da obra; recusar só arquiva.
  * Leituras: 1 consulta da fila + 1 da dublagem da obra ao aceitar (com cache).
+ * Triagem: J/K anda, X marca, A aceita, R recusa; marcadas vão de uma vez (useTriagem).
  */
 import { computed, inject, onMounted, ref, watch } from 'vue'
+import CabecalhoTriagem from '@/components/admin/CabecalhoTriagem.vue'
+import { useTriagem } from '@/composables/useTriagem'
+import { registrarAcaoAdminFirebase } from '@/services/firebase/registroAdmin'
 import { imagem } from '@/services/tmdb/imagens'
 import { limparNomeEstudio } from '@/services/firebase/estudios'
 import { listarSugestoesPendentesFirebase, resolverSugestaoFirebase } from '@/services/firebase/sugestoes'
@@ -91,109 +95,120 @@ async function aplicar(s) {
   if (!ok) throw new Error('falha ao salvar a dublagem')
 }
 
-async function resolver(s, aceitar) {
-  if (ocupado.value.has(s.id)) return
+async function resolver(s, aceitar, { emLote = false } = {}) {
+  if (ocupado.value.has(s.id)) return false
   marcarOcupado(s.id, true)
   try {
     if (aceitar) await aplicar(s)
     await resolverSugestaoFirebase(s.id, aceitar ? 'aceita' : 'recusada')
     itens.value = itens.value.filter((i) => i.id !== s.id)
-    ui.avisar(aceitar ? 'Sugestão aplicada ✓' : 'Sugestão recusada')
+    void registrarAcaoAdminFirebase({
+      acao: aceitar ? 'sugestao-aceita' : 'sugestao-recusada', alvoId: s.id,
+      rotulo: `${s.midia?.titulo || ''} · ${s.ator?.nome || ''}`, detalhe: s.tipo === 'estudio' ? `${s.dublador?.nome} → ${s.estudio}` : s.dublador?.nome,
+    })
+    if (!emLote) ui.avisar(aceitar ? 'Sugestão aplicada ✓' : 'Sugestão recusada')
+    return true
   } catch (e) {
     ui.avisar(`Não foi possível ${aceitar ? 'aplicar' : 'recusar'}: ${e?.message || e}`)
+    return false
   } finally {
     marcarOcupado(s.id, false)
   }
+}
+
+const triagem = useTriagem(visiveis, {
+  a: (s, opcoes) => resolver(s, true, opcoes),
+  r: (s, opcoes) => resolver(s, false, opcoes),
+})
+const ACOES_LOTE = [{ id: 'r', rotulo: 'Recusar' }, { id: 'a', rotulo: 'Aceitar', principal: true }]
+async function lote(qual) {
+  const n = await triagem.emLote(qual)
+  if (n > 1) ui.avisar(`${n} sugestões ${qual === 'a' ? 'aplicadas' : 'recusadas'} ✓`)
 }
 </script>
 
 <template>
   <div class="lote">
-    <section class="cartao">
-      <h2>Sugestões dos usuários</h2>
-      <p class="texto">
+    <details class="ajuda-tela">
+      <summary>Como funciona</summary>
+      <p>
         Dubladores e estúdios sugeridos na página dos títulos. Aceitar aplica na dublagem da obra
         (sem mexer nos outros dubladores); recusar só tira da fila.
       </p>
-      <div class="grupos" role="tablist" aria-label="Tipo de sugestão">
-        <button
-          v-for="t in TIPOS"
-          :key="t.id"
-          class="grupo"
-          :class="{ ativo: tipo === t.id }"
-          type="button"
-          role="tab"
-          :aria-selected="tipo === t.id"
-          @click="tipo = t.id"
-        >{{ t.rotulo }} <span>{{ totais[t.id] }}</span></button>
-        <button class="btn-secundario atualizar" type="button" :disabled="carregando" @click="carregar">Atualizar</button>
-      </div>
-    </section>
+    </details>
 
-    <section class="cartao">
-      <p v-if="carregando && !itens.length" class="texto">Carregando…</p>
-      <p v-else-if="!visiveis.length" class="texto">Nenhuma sugestão pendente.</p>
-      <ul v-else class="itens">
-        <li v-for="s in visiveis" :key="s.id" class="item">
-          <img v-if="s.midia.poster" class="poster" :src="imagem(s.midia.poster, 'p')" alt="" loading="lazy" />
-          <div v-else class="poster" aria-hidden="true"></div>
+    <div class="barra-filtros" role="group" aria-label="Tipo de sugestão">
+      <button
+        v-for="t in TIPOS"
+        :key="t.id"
+        class="chip"
+        :class="{ ativo: tipo === t.id }"
+        :aria-pressed="tipo === t.id"
+        type="button"
+        @click="tipo = t.id"
+      >{{ t.rotulo }} · {{ totais[t.id] }}</button>
+      <button class="btn-secundario pequeno m-l-auto" type="button" :disabled="carregando" @click="carregar">{{ carregando ? 'Carregando…' : 'Atualizar' }}</button>
+    </div>
 
-          <div class="info">
-            <div class="item-topo">
-              <span class="selo">{{ s.tipo === 'estudio' ? 'Estúdio' : 'Dublador' }}</span>
-              <span class="data">{{ quando(s.criadoEm) }}<template v-if="s.autor?.nome"> · {{ s.autor.nome }}</template></span>
+    <p v-if="carregando && !itens.length" class="vazio-lista">Carregando…</p>
+    <p v-else-if="!visiveis.length" class="vazio-lista">Nenhuma sugestão pendente ✓</p>
+    <template v-else>
+      <CabecalhoTriagem :triagem="triagem" :total="visiveis.length" :acoes="ACOES_LOTE" @acao="lote" />
+      <ul class="lista-densa">
+        <li
+          v-for="(s, i) in visiveis"
+          :key="s.id"
+          class="item-fila sugestao"
+          :class="{ marcado: triagem.marcados.value.has(s.id) }"
+          :data-triagem-foco="triagem.foco.value === i"
+          @click="triagem.foco.value = i"
+        >
+          <input class="marcar" type="checkbox" :checked="triagem.marcados.value.has(s.id)" aria-label="Marcar esta sugestão" @change="triagem.marcar(s.id)" />
+          <div class="d-flex gap-default info">
+            <img v-if="s.midia.poster" class="poster radius-sx" :src="imagem(s.midia.poster, 'p')" alt="" loading="lazy" />
+            <div v-else class="poster radius-sx" aria-hidden="true"></div>
+            <div class="d-grid gap-sx textos">
+              <div class="d-flex flex-wrap align-center gap-sx">
+                <span class="selo">{{ s.tipo === 'estudio' ? 'Estúdio' : 'Dublador' }}</span>
+                <button class="obra" type="button" :disabled="!s.midia.id" @click.stop="ui.abrirDetalhes(s.midia)">
+                  {{ s.midia.titulo }}<small v-if="s.midia.ano"> ({{ s.midia.ano }})</small>
+                </button>
+                <span class="data">{{ quando(s.criadoEm) }}<template v-if="s.autor?.nome"> · {{ s.autor.nome }}</template></span>
+              </div>
+              <p class="linha">
+                {{ s.ator.nome }}<template v-if="s.ator.personagem"> · {{ s.ator.personagem }}</template>
+              </p>
+              <p class="proposta">
+                <template v-if="s.tipo === 'estudio'">
+                  <b>{{ s.dublador.nome }}</b> → estúdio <b>{{ s.estudio }}</b>
+                </template>
+                <template v-else>
+                  Dublador: <b>{{ s.dublador.nome }}</b>
+                  <small>{{ s.dublador.id ? `TMDB #${s.dublador.id}` : s.dublador.local ? 'cadastro local' : 'só o nome' }}</small>
+                  <template v-if="s.estudio"> · estúdio <b>{{ s.estudio }}</b></template>
+                </template>
+              </p>
+              <p v-if="s.observacao" class="obs">“{{ s.observacao }}”</p>
             </div>
-            <button class="obra" type="button" :disabled="!s.midia.id" @click="ui.abrirDetalhes(s.midia)">
-              {{ s.midia.titulo }}<small v-if="s.midia.ano"> ({{ s.midia.ano }})</small>
-            </button>
-            <p class="linha">
-              {{ s.ator.nome }}<template v-if="s.ator.personagem"> · {{ s.ator.personagem }}</template>
-            </p>
-            <p class="proposta">
-              <template v-if="s.tipo === 'estudio'">
-                <b>{{ s.dublador.nome }}</b> → estúdio <b>{{ s.estudio }}</b>
-              </template>
-              <template v-else>
-                Dublador: <b>{{ s.dublador.nome }}</b>
-                <small>{{ s.dublador.id ? `TMDB #${s.dublador.id}` : s.dublador.local ? 'cadastro local' : 'só o nome' }}</small>
-                <template v-if="s.estudio"> · estúdio <b>{{ s.estudio }}</b></template>
-              </template>
-            </p>
-            <p v-if="s.observacao" class="obs">“{{ s.observacao }}”</p>
           </div>
-
-          <div class="acoes">
-            <button class="btn-secundario" type="button" :disabled="ocupado.has(s.id)" @click="resolver(s, false)">Recusar</button>
-            <button class="btn-principal" type="button" :disabled="ocupado.has(s.id)" @click="resolver(s, true)">
+          <div class="acoes-item d-flex gap-sx">
+            <button class="btn-secundario pequeno" type="button" :disabled="ocupado.has(s.id)" @click="resolver(s, false)">Recusar</button>
+            <button class="btn-principal pequeno" type="button" :disabled="ocupado.has(s.id)" @click="resolver(s, true)">
               {{ ocupado.has(s.id) ? '…' : 'Aceitar' }}
             </button>
           </div>
         </li>
       </ul>
-    </section>
+    </template>
   </div>
 </template>
 
 <style scoped>
-.grupos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.grupo {
-  display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
-  border: 1px solid rgba(244, 237, 224, 0.14); background: none; color: var(--muted);
-  font-family: var(--ui); font-size: 12px; font-weight: 700;
-}
-.grupo span { color: var(--gold); }
-.grupo.ativo { border-color: var(--gold); color: var(--cream); background: rgba(var(--gold-rgb), 0.08); }
-.atualizar { margin-left: auto; }
-.itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.item {
-  display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: start; gap: 16px;
-  padding: 16px; border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.07);
-}
-.poster { width: 46px; aspect-ratio: 2 / 3; border-radius: 8px; object-fit: cover; background: var(--ink-2); }
-.info { min-width: 0; display: grid; gap: 4px; }
-.item-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.data { color: var(--muted); font-size: 11px; }
-.obra { justify-self: start; padding: 0; border: none; background: none; color: var(--cream); font: inherit; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer; }
+.info { min-width: 0; }
+.textos { min-width: 0; }
+.poster { width: 40px; flex: 0 0 40px; aspect-ratio: 2 / 3; object-fit: cover; background: var(--ink-2); }
+.data { color: var(--muted); font-size: 11.5px; }
+.obra { padding: 0; border: none; background: none; color: var(--cream); font: inherit; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer; }
 .obra:hover { color: var(--gold); }
 .obra small { color: var(--muted); font-weight: 400; }
 .linha, .proposta, .obs { margin: 0; font-size: 12.5px; line-height: 1.5; }
@@ -201,9 +216,4 @@ async function resolver(s, aceitar) {
 .proposta b { color: var(--gold); }
 .proposta small { margin-left: 8px; color: var(--muted); font-size: 11px; }
 .obs { color: var(--muted); font-style: italic; }
-.acoes { display: flex; flex-direction: column; gap: 8px; }
-@media (max-width: 560px) {
-  .item { grid-template-columns: 40px minmax(0, 1fr); }
-  .acoes { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; }
-}
 </style>

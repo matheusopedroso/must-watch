@@ -3,9 +3,13 @@
  * Admin → Relatos: o que os testadores mandaram em "Reportar um problema" (ModalRelato.vue),
  * com a tela, a versão e o aparelho de cada um. Filtro por tipo; "Abrir a tela" leva à rota em
  * que a pessoa estava. Marcar como resolvido ou arquivar tira da fila. 1 consulta.
+ * Triagem: J/K anda, X marca, A resolve, R arquiva; marcados vão de uma vez (useTriagem).
  */
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import CabecalhoTriagem from '@/components/admin/CabecalhoTriagem.vue'
+import { useTriagem } from '@/composables/useTriagem'
+import { registrarAcaoAdminFirebase } from '@/services/firebase/registroAdmin'
 import { listarRelatosFirebase, resolverRelatoFirebase } from '@/services/firebase/relatos'
 import { TIPOS_RELATO } from '@/utils/relatos'
 import { useUiStore } from '@/stores/ui'
@@ -39,17 +43,31 @@ async function carregar() {
 }
 onMounted(carregar)
 
-async function resolver(r, status) {
-  if (ocupado.value) return
+async function resolver(r, status, { emLote = false } = {}) {
+  if (ocupado.value) return false
   ocupado.value = r.id
   try {
     if (await resolverRelatoFirebase(r.id, status)) {
       itens.value = itens.value.filter((i) => i.id !== r.id)
-      ui.avisar(status === 'resolvido' ? 'Relato marcado como resolvido' : 'Relato arquivado')
-    } else ui.avisar('Não foi possível atualizar agora')
+      void registrarAcaoAdminFirebase({ acao: `relato-${status}`, alvoId: r.id, rotulo: r.autor?.nome || r.autor?.email || 'Relato', detalhe: r.texto })
+      if (!emLote) ui.avisar(status === 'resolvido' ? 'Relato marcado como resolvido' : 'Relato arquivado')
+      return true
+    }
+    ui.avisar('Não foi possível atualizar agora')
+    return false
   } finally {
     ocupado.value = null
   }
+}
+
+const triagem = useTriagem(visiveis, {
+  a: (r, opcoes) => resolver(r, 'resolvido', opcoes),
+  r: (r, opcoes) => resolver(r, 'arquivado', opcoes),
+})
+const ACOES_LOTE = [{ id: 'r', rotulo: 'Arquivar' }, { id: 'a', rotulo: 'Resolvido', principal: true }]
+async function lote(qual) {
+  const n = await triagem.emLote(qual)
+  if (n > 1) ui.avisar(`${n} relatos ${qual === 'a' ? 'resolvidos' : 'arquivados'} ✓`)
 }
 
 const abrirTela = (r) => { if (r.contexto?.rota) router.push(r.contexto.rota) }
@@ -81,8 +99,18 @@ const abrirTela = (r) => { if (r.contexto?.rota) router.push(r.contexto.rota) }
 
     <p v-if="carregando && !itens.length" class="vazio-lista">Carregando…</p>
     <p v-else-if="!visiveis.length" class="vazio-lista">Nenhum relato aberto{{ filtro ? ' deste tipo' : '' }} ✓</p>
-    <ul v-else class="lista-densa">
-      <li v-for="r in visiveis" :key="r.id" class="item">
+    <template v-else>
+    <CabecalhoTriagem :triagem="triagem" :total="visiveis.length" :acoes="ACOES_LOTE" @acao="lote" />
+    <ul class="lista-densa">
+      <li
+        v-for="(r, i) in visiveis"
+        :key="r.id"
+        class="item-fila"
+        :class="{ marcado: triagem.marcados.value.has(r.id) }"
+        :data-triagem-foco="triagem.foco.value === i"
+        @click="triagem.foco.value = i"
+      >
+        <input class="marcar" type="checkbox" :checked="triagem.marcados.value.has(r.id)" aria-label="Marcar este relato" @change="triagem.marcar(r.id)" />
         <div class="info d-grid gap-sx">
           <div class="d-flex flex-wrap align-center gap-sx">
             <span class="selo">{{ ROTULO_TIPO[r.tipo] || r.tipo }}</span>
@@ -105,11 +133,11 @@ const abrirTela = (r) => { if (r.contexto?.rota) router.push(r.contexto.rota) }
         </div>
       </li>
     </ul>
+    </template>
   </div>
 </template>
 
 <style scoped>
-.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px; }
 .info { min-width: 0; }
 .autor { font-size: 13px; }
 .detalhe { margin: 0; color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
@@ -120,8 +148,4 @@ const abrirTela = (r) => { if (r.contexto?.rota) router.push(r.contexto.rota) }
   color: var(--cream); font: inherit; font-weight: 700; text-align: left; text-decoration: underline;
 }
 .tela:hover { color: var(--gold); }
-@media (max-width: 560px) {
-  .item { grid-template-columns: minmax(0, 1fr); }
-  .acoes-item { justify-content: flex-end; }
-}
 </style>

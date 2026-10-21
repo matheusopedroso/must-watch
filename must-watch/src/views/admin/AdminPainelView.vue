@@ -2,7 +2,8 @@
 /*
  * Admin → Visão geral. Primeiro o que precisa de você (as filas com o número de pendentes, que o
  * AdminLayout já contou ao abrir: nenhuma leitura a mais), depois o andamento das tarefas em lote
- * (guardado neste navegador pelas próprias telas), os atalhos das ferramentas e o termômetro de
+ * (guardado neste navegador pelas próprias telas), a saúde do beta (resumo diário do servidor,
+ * 1 leitura: components/admin/SaudeBeta.vue), os atalhos das ferramentas e o termômetro de
  * quem usa (satisfação e foco, que só leem o banco ao tocar no botão).
  * Integrações e modo de teste ficam em Sistema (views/admin/SistemaView.vue).
  */
@@ -11,6 +12,7 @@ import { RouterLink } from 'vue-router'
 import IconeApp from '@/components/IconeApp.vue'
 import FocoAdmin from '@/components/admin/FocoAdmin.vue'
 import SatisfacaoAdmin from '@/components/admin/SatisfacaoAdmin.vue'
+import SaudeBeta from '@/components/admin/SaudeBeta.vue'
 import { FILAS_ADMIN, totalPendente } from '@/utils/adminMenu'
 import { plural } from '@/utils/midia'
 
@@ -73,6 +75,8 @@ const ATALHOS = [
         </RouterLink>
       </div>
     </section>
+
+    <SaudeBeta />
 
     <section class="d-grid gap-sx" aria-labelledby="painel-lotes">
       <h2 id="painel-lotes" class="grupo-titulo">Tarefas em lote</h2>

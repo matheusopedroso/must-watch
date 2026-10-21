@@ -122,100 +122,79 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
 
 <template>
   <div class="lote">
-    <section class="cartao">
-      <h2>Auditoria das dublagens</h2>
-      <p class="texto">
+    <details class="ajuda-tela">
+      <summary>Como funciona</summary>
+      <p>
         O que a automação não conseguiu importar, da importação automática (ao abrir um título) e da em lote.
-        Quando um título é importado com sucesso depois, ele sai daqui sozinho.
+        Quando um título é importado com sucesso depois, ele sai daqui sozinho. Embaixo, as outras conferências
+        (importadas para conferir, vínculos, páginas da wiki que mudaram, cobertura e índices).
       </p>
+    </details>
 
-      <div class="grupos" role="tablist" aria-label="Tipo de problema">
+    <section class="d-grid gap-sx" aria-label="O que a automação não importou">
+      <div class="barra-filtros" role="group" aria-label="Tipo de problema">
         <button
           v-for="g in GRUPOS"
           :key="g.id"
-          class="grupo"
+          class="chip"
           :class="{ ativo: grupo === g.id }"
+          :aria-pressed="grupo === g.id"
           type="button"
-          role="tab"
-          :aria-selected="grupo === g.id"
           @click="trocarGrupo(g.id)"
-        >
-          {{ g.rotulo }} <span>{{ totais[g.id] ?? '…' }}</span>
-        </button>
-        <button class="btn-secundario atualizar" type="button" :disabled="carregando" @click="atualizar">Atualizar</button>
+        >{{ g.rotulo }} · {{ totais[g.id] ?? '…' }}</button>
+        <button class="btn-secundario pequeno m-l-auto" type="button" :disabled="carregando" @click="atualizar">{{ carregando ? 'Carregando…' : 'Atualizar' }}</button>
       </div>
-
-      <div class="filtros-linha">
+      <div class="barra-filtros">
         <input v-model="busca" class="busca" type="search" placeholder="Buscar por título, página ou mensagem" aria-label="Buscar na auditoria" />
         <select v-if="motivosDoGrupo.length > 1" v-model="motivo" class="motivo" aria-label="Motivo">
           <option value="todos">Todos os motivos</option>
           <option v-for="m in motivosDoGrupo" :key="m" :value="m">{{ MOTIVOS[m] || m }}</option>
         </select>
       </div>
-    </section>
 
-    <!-- importadas sozinhas, ainda não conferidas (o selo "Conferida" depende disso) -->
-    <ParaConferir />
-
-    <!-- dublagem que veio da página de outra versão (remake de mesmo nome): ano da página ≠ ano da obra -->
-    <ConferirVinculosWiki />
-
-    <PaginasAlteradasWiki />
-
-    <CoberturaDublagem />
-
-    <IndiceBuscaDubladores />
-
-    <SaudeDocumentos />
-
-
-    <section class="cartao">
-      <p v-if="carregando && !itens.length" class="texto">Carregando…</p>
-      <p v-else-if="!itens.length" class="texto">Nada por aqui. 🎉</p>
+      <p v-if="carregando && !itens.length" class="vazio-lista">Carregando…</p>
+      <p v-else-if="!itens.length" class="vazio-lista">Nada por aqui ✓</p>
       <template v-else>
-        <div class="lista-topo">
-          <span class="memoria">{{ visiveis.length }} de {{ itens.length }} carregados</span>
-          <button v-if="visiveis.length" class="link" type="button" @click="resolverVisiveis">Marcar estes como resolvidos</button>
+        <div class="d-flex flex-wrap align-center gap-sx p-i-default">
+          <span class="carregados">{{ visiveis.length }} de {{ itens.length }} carregados</span>
+          <button v-if="visiveis.length" class="link m-l-auto" type="button" @click="resolverVisiveis">Marcar estes como resolvidos</button>
         </div>
-        <ul class="itens">
-          <li v-for="item in visiveis" :key="item.id" class="item">
-            <div class="item-topo">
+        <ul class="lista-densa">
+          <li v-for="item in visiveis" :key="item.id" class="item d-grid gap-sx">
+            <div class="d-flex flex-wrap align-center gap-sx">
               <span class="selo" :class="item.grupo">{{ MOTIVOS[item.motivo] || item.motivo }}</span>
-              <span class="origem">{{ item.origem === 'lote' ? 'Em lote' : 'Automática' }}</span>
-              <span class="data">{{ quando(item.ultimaEm) }}<template v-if="item.tentativas > 1"> · {{ item.tentativas }} tentativas</template></span>
+              <strong class="item-titulo">{{ item.titulo || item.pagina || item.chave }}</strong>
+              <span class="data">{{ item.origem === 'lote' ? 'Em lote' : 'Automática' }} · {{ quando(item.ultimaEm) }}<template v-if="item.tentativas > 1"> · {{ item.tentativas }} tentativas</template></span>
             </div>
-            <strong class="item-titulo">{{ item.titulo || item.pagina || item.chave }}</strong>
             <small v-if="item.titulo && item.pagina" class="item-pagina">Página da wiki: {{ item.pagina }}</small>
             <p v-if="item.mensagem" class="item-mensagem">{{ item.mensagem }}</p>
             <p v-else-if="DICAS[item.motivo]" class="item-dica">{{ DICAS[item.motivo] }}</p>
-            <div class="item-acoes">
+            <div class="d-flex flex-wrap gap-default">
               <RouterLink v-if="rotaDoTitulo(item.chave)" class="link" :to="rotaDoTitulo(item.chave)">Abrir título</RouterLink>
               <a v-if="item.url" class="link" :href="item.url" target="_blank" rel="noopener">Ver na wiki</a>
               <button class="link" type="button" @click="resolver(item)">Resolvido</button>
             </div>
           </li>
         </ul>
-        <div v-if="!fim" class="acoes">
-          <button class="btn-secundario" type="button" :disabled="carregando" @click="carregar({ maisUm: true })">
-            {{ carregando ? 'Carregando…' : 'Carregar mais' }}
-          </button>
-        </div>
+        <button v-if="!fim" class="btn-secundario pequeno justify-self-start" type="button" :disabled="carregando" @click="carregar({ maisUm: true })">
+          {{ carregando ? 'Carregando…' : 'Carregar mais' }}
+        </button>
       </template>
     </section>
+
+    <h2 class="grupo-titulo m-t-default">Outras conferências</h2>
+    <!-- importadas sozinhas, ainda não conferidas (o selo "Conferida" depende disso) -->
+    <ParaConferir />
+    <!-- dublagem que veio da página de outra versão (remake de mesmo nome): ano da página ≠ ano da obra -->
+    <ConferirVinculosWiki />
+    <PaginasAlteradasWiki />
+    <CoberturaDublagem />
+    <IndiceBuscaDubladores />
+    <SaudeDocumentos />
   </div>
 </template>
 
 <style scoped>
-.grupos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.grupo {
-  display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
-  border: 1px solid rgba(244, 237, 224, 0.14); background: none; color: var(--muted);
-  font-family: var(--ui); font-size: 12px; font-weight: 800;
-}
-.grupo span { opacity: 0.75; }
-.grupo.ativo { border-color: var(--gold); background: var(--gold); color: var(--sobre-destaque); }
-.atualizar { margin-left: auto; min-height: 36px; padding: 0 16px; font-size: 11px; }
-.filtros-linha { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .busca, .motivo {
   min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
   background: rgba(244, 237, 224, 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
@@ -223,18 +202,14 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
 .busca { flex: 1 1 240px; min-width: 0; }
 .motivo option { background: var(--ink-2); }
 .busca:focus, .motivo:focus { border-color: rgba(var(--gold-rgb), 0.5); }
-.lista-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.lista-topo .memoria { margin: 0; }
-.itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.item { display: grid; gap: 4px; padding: 16px 16px; border-radius: 12px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06); }
-.item-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 8px; }
+.justify-self-start { justify-self: start; }
+.carregados { color: var(--muted); font-size: 11.5px; }
 .selo.erro { border-color: rgba(217, 138, 120, 0.5); color: #d98a78; }
 .selo.sem-dublagem { border-color: rgba(var(--gold-rgb), 0.45); color: var(--gold); }
-.origem, .data { color: var(--muted); font-size: 11px; }
+.data { color: var(--muted); font-size: 11.5px; }
 .item-titulo { font-family: var(--ui); font-size: 14px; overflow-wrap: anywhere; }
 .item-pagina { color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
 .item-mensagem { margin: 0; color: #d98a78; font-size: 12px; overflow-wrap: anywhere; }
 .item-dica { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.item-acoes { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 4px; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 </style>

@@ -1,11 +1,13 @@
 <script setup>
 /*
  * Admin → Sistema → Integrações e testes: o que antes ocupava metade do Painel.
+ *   Avisos          o que chega no SEU celular (relatos, pedidos de editores, lista de espera)
  *   Integrações     a grade do Pluto TV, os avisos de episódio novo e o diagnóstico do Trakt
  *   Desenvolvimento o modo de teste (cópia local das leituras, por aparelho)
  * Cada cartão só lê o banco quando a pessoa toca no botão dele.
  */
 import AvisosAdmin from '@/components/AvisosAdmin.vue'
+import AvisosParaAdmin from '@/components/admin/AvisosParaAdmin.vue'
 import ModoTesteAdmin from '@/components/ModoTesteAdmin.vue'
 import PlutoAdmin from '@/components/PlutoAdmin.vue'
 import TraktAdmin from '@/components/TraktAdmin.vue'
@@ -13,6 +15,7 @@ import TraktAdmin from '@/components/TraktAdmin.vue'
 
 <template>
   <div class="lote">
+    <AvisosParaAdmin />
     <section class="d-grid gap-sx" aria-labelledby="sistema-integracoes">
       <h2 id="sistema-integracoes" class="grupo-titulo">Integrações</h2>
       <PlutoAdmin />

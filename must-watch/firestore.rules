@@ -242,11 +242,26 @@ service cloud.firestore {
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['desfeita', 'desfeitaEm']);
       allow create, delete: if false;
     }
+    // Registro das ações do admin (Admin → Registro de ações, utils/registroAdmin.js): 1 por ação,
+    // só o admin grava (o próprio uid) e lê; depois de gravado, só ganha a marca de desfeito.
+    match /registroAdmin/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['acao', 'colecao', 'alvoId', 'rotulo', 'detalhe', 'uid', 'em'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.acao in ['relato-resolvido', 'relato-arquivado', 'remocao-resolvido', 'remocao-arquivado',
+          'sugestao-aceita', 'sugestao-recusada', 'pedido-aprovado', 'pedido-recusado', 'edicao-desfeita']
+        && request.resource.data.alvoId is string && request.resource.data.alvoId.size() <= 200
+        && request.resource.data.rotulo is string && request.resource.data.rotulo.size() <= 120
+        && request.resource.data.detalhe is string && request.resource.data.detalhe.size() <= 200;
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['desfeitoEm']);
+      allow delete: if false;
+    }
     match /pedidosExclusao/{id} {
       allow read: if isAdmin();
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondidoEm'])
-        && request.resource.data.status in ['aprovado', 'recusado'];
+        && request.resource.data.status in ['aprovado', 'recusado', 'pendente'];
       allow delete: if isAdmin();
       allow create: if false;
     }
@@ -278,6 +293,12 @@ service cloud.firestore {
     // convida e arquiva.
     // Pergunta de satisfação (utils/satisfacao.js): uma resposta por conta, que a própria pessoa
     // cria ou substitui; só o admin lê.
+    // admin/: só o servidor grava. O admin lê o resumo do beta (functions/resumoAdmin.js);
+    // admin/avisos (quem recebe os avisos do admin) fica só com o servidor.
+    match /admin/{docId} {
+      allow get: if isAdmin() && docId == 'resumo';
+    }
+
     match /satisfacao/{uid} {
       allow read: if isAdmin();
       allow create, update: if temAcesso() && request.auth.uid == uid

@@ -99,6 +99,7 @@ const router = createRouter({
         { path: 'remocoes', name: 'remocoes', meta: { title: 'Remoções — Must Watch', subtitulo: 'pedidos de remoção' }, component: () => import('@/views/admin/RemocoesView.vue') },
         { path: 'sugestoes', name: 'sugestoes', meta: { title: 'Sugestões — Must Watch', subtitulo: 'sugestões dos usuários' }, component: () => import('@/views/admin/SugestoesView.vue') },
         { path: 'convites', name: 'convites', redirect: { name: 'divulgacao', query: { aba: 'convites' } } },
+        { path: 'registro', name: 'registro', meta: { title: 'Registro de ações — Must Watch', subtitulo: 'o que foi resolvido nas filas, e o desfazer' }, component: () => import('@/views/admin/RegistroView.vue') },
         { path: 'sistema', name: 'sistema', meta: { title: 'Sistema — Must Watch', subtitulo: 'integrações (Pluto, avisos, Trakt) e o modo de teste' }, component: () => import('@/views/admin/SistemaView.vue') },
       ],
     },
