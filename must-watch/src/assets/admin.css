@@ -50,7 +50,7 @@
 }
 
 /* Totais */
-.admin .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.admin .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
 .admin .numeros div { padding: 14px; border-radius: 14px; background: rgba(244, 237, 224, 0.035); border: 1px solid rgba(244, 237, 224, 0.08); }
 .admin .numeros strong { display: block; font-family: var(--display); font-size: 1.6rem; }
 .admin .numeros span { color: var(--muted); font-size: 11px; }
@@ -73,3 +73,28 @@
 .admin .pagina small { color: var(--muted); }
 .admin .wiki { color: var(--muted); font-size: 11px; }
 .admin .wiki:hover { color: var(--gold); }
+
+/*
+ * Telas de lista (Testadores, Relatos, Editores): explicação recolhida, barra de filtros e
+ * a lista densa — linhas separadas por um fio num bloco só, em vez de um cartão por item.
+ */
+.admin .ajuda-tela { color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+.admin .ajuda-tela summary { width: fit-content; cursor: pointer; font-family: var(--ui); font-size: 12px; font-weight: 700; }
+.admin .ajuda-tela summary:hover { color: var(--gold); }
+.admin .ajuda-tela p { max-width: 72ch; margin: 8px 0 0; }
+.admin .barra-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.admin .lista-densa {
+  list-style: none; margin: 0; padding: 0; overflow: hidden;
+  border: 1px solid rgba(244, 237, 224, 0.08); border-radius: 16px; background: rgba(244, 237, 224, 0.025);
+}
+.admin .lista-densa > li { padding: 16px; transition: background 0.15s; }
+.admin .lista-densa > li + li { border-top: 1px solid rgba(244, 237, 224, 0.07); }
+.admin .lista-densa > li:hover { background: rgba(244, 237, 224, 0.03); }
+.admin .vazio-lista {
+  margin: 0; padding: 24px 16px; border: 1px dashed rgba(244, 237, 224, 0.12); border-radius: 16px;
+  color: var(--muted); font-size: 13px; text-align: center;
+}
+/* botões menores, dentro das linhas */
+.admin .btn-principal.pequeno, .admin .btn-secundario.pequeno { min-height: 32px; padding: 0 16px; font-size: 11px; }
+/* título de seção com a contagem ao lado ("Pedidos 3") */
+.admin .grupo-titulo .contagem { margin-left: 8px; color: var(--gold); letter-spacing: 0; }

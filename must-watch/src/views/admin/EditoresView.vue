@@ -141,22 +141,24 @@ async function desfazer(e) {
 
 <template>
   <div class="lote">
-    <section class="cartao">
-      <h2>Editores</h2>
-      <p class="texto">
+    <details class="ajuda-tela">
+      <summary>Como funciona</summary>
+      <p>
         O que os editores subiram e o que pediram para tirar. Eles gravam só pela página da obra, com limite por dia, e
         não apagam nada: tirar algo (ou mexer numa obra conferida) chega aqui como pedido. Quem é editor e o limite:
-        Admin → Testadores.
+        Testadores.
       </p>
-      <button class="btn-secundario" type="button" :disabled="carregando" @click="carregar">{{ carregando ? 'Carregando…' : 'Atualizar' }}</button>
-    </section>
+    </details>
 
-    <section class="cartao">
-      <h2>Pedidos <small v-if="pedidos.length" class="contagem">{{ pedidos.length }}</small></h2>
-      <p v-if="carregando && !pedidos.length" class="texto">Carregando…</p>
-      <p v-else-if="!pedidos.length" class="texto m-0">Nenhum pedido esperando.</p>
-      <ul v-else class="itens d-grid gap-sx">
-        <li v-for="p in pedidos" :key="p.id" class="item p-default">
+    <section class="d-grid gap-sx" aria-labelledby="editores-pedidos">
+      <div class="barra-filtros">
+        <h2 id="editores-pedidos" class="grupo-titulo">Pedidos<span v-if="pedidos.length" class="contagem">{{ pedidos.length }}</span></h2>
+        <button class="btn-secundario pequeno m-l-auto" type="button" :disabled="carregando" @click="carregar">{{ carregando ? 'Carregando…' : 'Atualizar' }}</button>
+      </div>
+      <p v-if="carregando && !pedidos.length" class="vazio-lista">Carregando…</p>
+      <p v-else-if="!pedidos.length" class="vazio-lista">Nenhum pedido esperando ✓</p>
+      <ul v-else class="lista-densa">
+        <li v-for="p in pedidos" :key="p.id" class="item">
           <div class="info d-grid gap-sx">
             <div class="d-flex align-center flex-wrap gap-sx">
               <span class="selo">{{ ROTULO[p.tipo] || p.tipo }}</span>
@@ -169,24 +171,24 @@ async function desfazer(e) {
             <small class="quem">{{ p.nome || p.email || 'Editor' }}<template v-if="p.motivo"> · {{ p.motivo }}</template></small>
           </div>
           <div class="acoes-item d-flex gap-sx">
-            <button class="btn-secundario" type="button" :disabled="ocupado === p.id" @click="recusar(p)">Recusar</button>
-            <button class="btn-principal" type="button" :disabled="ocupado === p.id" @click="aprovar(p)">Aprovar</button>
+            <button class="btn-secundario pequeno" type="button" :disabled="ocupado === p.id" @click="recusar(p)">Recusar</button>
+            <button class="btn-principal pequeno" type="button" :disabled="ocupado === p.id" @click="aprovar(p)">Aprovar</button>
           </div>
         </li>
       </ul>
     </section>
 
-    <section class="cartao">
-      <div class="d-flex flex-wrap align-center gap-sx m-b-default">
-        <h2 class="m-0">Histórico</h2>
+    <section class="d-grid gap-sx" aria-labelledby="editores-historico">
+      <div class="barra-filtros">
+        <h2 id="editores-historico" class="grupo-titulo">Histórico<span v-if="edicoes.length" class="contagem">{{ edicoesVisiveis.length }}</span></h2>
         <select v-if="editores.length > 1" v-model="filtro" class="filtro m-l-auto" aria-label="Filtrar por editor">
           <option value="">Todos os editores</option>
           <option v-for="ed in editores" :key="ed.uid" :value="ed.uid">{{ ed.nome }}</option>
         </select>
       </div>
-      <p v-if="!edicoesVisiveis.length" class="texto m-0">{{ carregando ? 'Carregando…' : 'Nenhuma edição ainda.' }}</p>
-      <ul v-else class="itens d-grid gap-sx">
-        <li v-for="e in edicoesVisiveis" :key="e.id" class="item p-default" :class="{ desfeita: e.desfeita }">
+      <p v-if="!edicoesVisiveis.length" class="vazio-lista">{{ carregando ? 'Carregando…' : 'Nenhuma edição ainda.' }}</p>
+      <ul v-else class="lista-densa">
+        <li v-for="e in edicoesVisiveis" :key="e.id" class="item" :class="{ desfeita: e.desfeita }">
           <div class="info d-grid gap-sx">
             <div class="d-flex align-center flex-wrap gap-sx">
               <button class="obra" type="button" @click="abrirObra(e.chave)">{{ e.titulo || e.chave }}</button>
@@ -209,7 +211,7 @@ async function desfazer(e) {
             </ul>
           </div>
           <div class="acoes-item d-flex gap-sx">
-            <button class="btn-secundario" type="button" :disabled="e.desfeita || ocupado === e.id" @click="desfazer(e)">{{ e.desfeita ? 'Desfeita' : 'Desfazer' }}</button>
+            <button class="btn-secundario pequeno" type="button" :disabled="e.desfeita || ocupado === e.id" @click="desfazer(e)">{{ e.desfeita ? 'Desfeita' : 'Desfazer' }}</button>
           </div>
         </li>
       </ul>
@@ -218,12 +220,7 @@ async function desfazer(e) {
 </template>
 
 <style scoped>
-.contagem { color: var(--gold); font-family: var(--ui); font-size: 0.8rem; }
-.itens { list-style: none; margin: 0; padding: 0; }
-.item {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px;
-  border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.07);
-}
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px; }
 .item.desfeita { opacity: 0.6; }
 .info { min-width: 0; }
 .obra { padding: 0; border: 0; background: none; color: var(--cream); font: inherit; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer; }
