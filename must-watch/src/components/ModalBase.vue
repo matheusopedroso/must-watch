@@ -1,5 +1,6 @@
 <script>
 import { veioDoVoltar } from '@/utils/voltarDoNavegador'
+import { vigiarSemAutofill } from '@/utils/semAutofill'
 /*
  * Pilha compartilhada por todos os modais: o Esc e o "voltar" fecham só o de cima.
  * Cada item: { id, fechar }.
@@ -49,6 +50,7 @@ instalarVoltar(useRouter())
  * Tab não fica na página por trás); ao fechar, volta para o botão que abriu.
  */
 let focoAnterior = null
+let pararAutofill = () => {}
 function aoAbrir() {
   if (pilha.some((m) => m.id === id)) return
   pilha.push({ id, fechar: () => emit('fechar') })
@@ -57,6 +59,9 @@ function aoAbrir() {
   focoAnterior = document.activeElement
   nextTick(() => {
     const el = folha.value
+    // sem a janelinha dos gerenciadores de senha (NordPass etc.) nos campos: utils/semAutofill.js
+    pararAutofill()
+    pararAutofill = vigiarSemAutofill(el)
     if (!el || el.contains(document.activeElement)) return
     // no celular, focar um campo abriria o teclado sozinho: lá o foco vai para o próprio modal
     const comMouse = window.matchMedia?.('(hover: hover)').matches
@@ -77,6 +82,8 @@ function prenderTab(e) {
   else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus() }
 }
 function aoFechar() {
+  pararAutofill()
+  pararAutofill = () => {}
   const i = pilha.findIndex((m) => m.id === id)
   if (i < 0) return
   pilha.splice(i, 1)
@@ -159,6 +166,7 @@ useEventListener(document, 'keydown', (e) => {
   width: 100%;
   max-width: 480px;
   overflow-y: auto;
+  overflow-x: hidden; /* nada injetado num campo (ícone de extensão) empurra a folha para o lado */
   max-height: 88vh;
   max-height: 88dvh;
   background: linear-gradient(180deg, var(--ink-2), var(--ink));
