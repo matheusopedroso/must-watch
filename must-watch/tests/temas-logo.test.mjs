@@ -32,7 +32,8 @@ test('logo: português do Brasil primeiro; a original só quando o nome é o mes
     { file_path: '/simbolo.png', iso_639_1: null, vote_average: 7, aspect_ratio: 1.5 },
   ]
   // "Divertida Mente" ≠ "Inside Out": a logo em inglês diria outro nome
-  assert.deepEqual(escolherLogos(logos, { titulo: 'Divertida Mente', tituloOriginal: 'Inside Out', idiomaOriginal: 'en' }), ['/ptbr.png', '/pt.svg', '/ptpt.png'])
+  // a de Portugal nunca entra (o nome lá costuma ser outro)
+  assert.deepEqual(escolherLogos(logos, { titulo: 'Divertida Mente', tituloOriginal: 'Inside Out', idiomaOriginal: 'en' }), ['/ptbr.png', '/pt.svg'])
   // mesmo nome: a original entra depois das em português
   assert.deepEqual(escolherLogos(logos.filter((l) => l.iso_639_1 !== 'pt'), { titulo: 'The Boys', tituloOriginal: 'The Boys', idiomaOriginal: 'en' }), ['/en.png', '/simbolo.png'])
   // logo em pé (símbolo) fica de fora

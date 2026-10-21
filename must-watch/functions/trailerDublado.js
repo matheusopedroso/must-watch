@@ -20,7 +20,8 @@ const VALIDADE_NAO_ACHOU = 21 * DIA
 const normalizar = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/&amp;/g, '&').replace(/&#39;|&quot;/g, ' ').replace(/[^a-z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim()
 
-const PROIBIDAS = /\b(fan ?dub|fandub|redublagem|parodia|react|reacao|reagindo|review|analise|critica|resumo|explicad|easter|teoria|gameplay|amv|edit|legendado)\b/
+// Portugal ("dobrado", "pt-pt") também fica de fora: para o público brasileiro soa como erro
+const PROIBIDAS = /\b(fan ?dub|fandub|redublagem|parodia|react|reacao|reagindo|review|analise|critica|resumo|explicad|easter|teoria|gameplay|amv|edit|legendado|dobrado|dobragem|portugal|pt pt|ptpt)\b/
 const CANAIS_OFICIAIS = /(warner|sony pictures|universal|paramount|disney|pixar|marvel|netflix|prime video|amazon|hbo|max brasil|star\+|apple tv|crunchyroll|diamond films|paris filmes|imagem filmes|california filmes|playarte|synapse|elo company|o2 play|telecine|globoplay|lionsgate|20th century|dreamworks|illumination)/
 
 /* o nome do filme está no título do vídeo? (todas as palavras com 3+ letras, ou o nome inteiro) */

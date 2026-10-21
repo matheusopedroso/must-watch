@@ -15,6 +15,8 @@ test('escolherTrailerDublado: precisa ser dublado, ter o nome e não ser paródi
   assert.equal(escolherTrailerDublado([video('b', 'Trailer dublado oficial | Outro Filme')], OBRA), null)
   assert.equal(escolherTrailerDublado([video('c', 'A Hora do Rush trailer dublado FANDUB')], OBRA), null)
   assert.equal(escolherTrailerDublado([video('d', 'A Hora do Rush (1998) - Dublagem clássica react')], OBRA), null)
+  // Portugal nunca
+  assert.equal(escolherTrailerDublado([video('pt', 'A Hora do Rush | Trailer Dublado PT-PT (Portugal)')], OBRA), null)
   assert.deepEqual(escolherTrailerDublado([video('e', 'Rush Hour - Trailer Dublado')], OBRA), { videoId: 'e', titulo: 'Rush Hour - Trailer Dublado', canal: 'Canal Qualquer' })
 })
 

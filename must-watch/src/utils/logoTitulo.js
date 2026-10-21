@@ -9,7 +9,8 @@
 const comparavel = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
 
 /*
- * logos: images.logos do TMDB. Em português primeiro (do Brasil antes); a do idioma original só
+ * logos: images.logos do TMDB. Em português primeiro (do Brasil antes; de Portugal nunca, porque o
+ * nome lá costuma ser outro e soa como erro); a do idioma original só
  * quando o título no Brasil é o mesmo do original (senão a logo diria outro nome). Sem idioma
  * (símbolo, sem texto) por último. PNG antes de SVG (o SVG nem sempre tem tamanho para medir).
  * → até `max` caminhos, os mais votados primeiro dentro de cada grupo.
@@ -17,7 +18,7 @@ const comparavel = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '
 export function escolherLogos(logos = [], { titulo = '', tituloOriginal = '', idiomaOriginal = '', max = 3 } = {}) {
   const mesmoNome = Boolean(titulo) && comparavel(titulo) === comparavel(tituloOriginal || titulo)
   const grupo = (l) => {
-    if (l.iso_639_1 === 'pt') return l.iso_3166_1 === 'BR' ? 0 : 1
+    if (l.iso_639_1 === 'pt') return l.iso_3166_1 === 'BR' ? 0 : l.iso_3166_1 === 'PT' ? null : 1
     if (mesmoNome && l.iso_639_1 && l.iso_639_1 === idiomaOriginal) return 2
     if (mesmoNome && !l.iso_639_1) return 3
     return null
