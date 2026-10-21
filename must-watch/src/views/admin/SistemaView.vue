@@ -1,0 +1,27 @@
+<script setup>
+/*
+ * Admin → Sistema → Integrações e testes: o que antes ocupava metade do Painel.
+ *   Integrações     a grade do Pluto TV, os avisos de episódio novo e o diagnóstico do Trakt
+ *   Desenvolvimento o modo de teste (cópia local das leituras, por aparelho)
+ * Cada cartão só lê o banco quando a pessoa toca no botão dele.
+ */
+import AvisosAdmin from '@/components/AvisosAdmin.vue'
+import ModoTesteAdmin from '@/components/ModoTesteAdmin.vue'
+import PlutoAdmin from '@/components/PlutoAdmin.vue'
+import TraktAdmin from '@/components/TraktAdmin.vue'
+</script>
+
+<template>
+  <div class="lote">
+    <section class="d-grid gap-sx" aria-labelledby="sistema-integracoes">
+      <h2 id="sistema-integracoes" class="grupo-titulo">Integrações</h2>
+      <PlutoAdmin />
+      <AvisosAdmin />
+      <TraktAdmin />
+    </section>
+    <section class="d-grid gap-sx" aria-labelledby="sistema-dev">
+      <h2 id="sistema-dev" class="grupo-titulo">Desenvolvimento</h2>
+      <ModoTesteAdmin />
+    </section>
+  </div>
+</template>

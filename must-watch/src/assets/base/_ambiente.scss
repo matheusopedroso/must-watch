@@ -38,6 +38,8 @@
   padding-top: var(--topo-pagina);
   padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
 }
+/* administração (meta.molduraAdmin): sem o menu do app, a moldura dela cuida dos espaços */
+.wrap.wrap-admin { padding: 0; }
 
 /* Banner das páginas (título, episódio, pessoa, estúdio): o fundo sobe até o topo
    da tela, atrás do menu flutuante, em vez de começar abaixo dele.

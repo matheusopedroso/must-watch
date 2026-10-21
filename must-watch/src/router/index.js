@@ -76,13 +76,14 @@ const router = createRouter({
       component: () => import('@/views/ListaPublicaView.vue'),
       props: true,
     },
-    // Administração: moldura com abas (AdminLayout) + uma tela por ferramenta. Só admin (meta.admin).
+    // Administração: moldura própria (AdminLayout: menu lateral, sem o menu e o rodapé do app —
+    // meta.semNavegacao + meta.molduraAdmin) + uma tela por ferramenta. Só admin (meta.admin).
     {
       path: '/admin',
       component: () => import('@/views/admin/AdminLayout.vue'),
-      meta: { admin: true, robots: 'noindex,nofollow' },
+      meta: { admin: true, semNavegacao: true, molduraAdmin: true, robots: 'noindex,nofollow' },
       children: [
-        { path: '', name: 'admin', meta: { title: 'Administração — Must Watch', subtitulo: 'ferramentas do app' }, component: () => import('@/views/admin/AdminPainelView.vue') },
+        { path: '', name: 'admin', meta: { title: 'Administração — Must Watch', subtitulo: 'o que precisa de você e os atalhos' }, component: () => import('@/views/admin/AdminPainelView.vue') },
         { path: 'dublagens', name: 'importacao-lote', meta: { title: 'Importar dublagens — Must Watch', subtitulo: 'importar dublagens em lote' }, component: () => import('@/views/admin/ImportacaoLoteView.vue') },
         { path: 'dubladores', name: 'completar-dubladores', meta: { title: 'Completar dubladores — Must Watch', subtitulo: 'completar dados pela wiki' }, component: () => import('@/views/admin/CompletarDubladoresView.vue') },
         { path: 'auditoria', name: 'auditoria', meta: { title: 'Auditoria — Must Watch', subtitulo: 'o que a automação não importou' }, component: () => import('@/views/admin/AuditoriaView.vue') },
@@ -98,6 +99,7 @@ const router = createRouter({
         { path: 'remocoes', name: 'remocoes', meta: { title: 'Remoções — Must Watch', subtitulo: 'pedidos de remoção' }, component: () => import('@/views/admin/RemocoesView.vue') },
         { path: 'sugestoes', name: 'sugestoes', meta: { title: 'Sugestões — Must Watch', subtitulo: 'sugestões dos usuários' }, component: () => import('@/views/admin/SugestoesView.vue') },
         { path: 'convites', name: 'convites', redirect: { name: 'divulgacao', query: { aba: 'convites' } } },
+        { path: 'sistema', name: 'sistema', meta: { title: 'Sistema — Must Watch', subtitulo: 'integrações (Pluto, avisos, Trakt) e o modo de teste' }, component: () => import('@/views/admin/SistemaView.vue') },
       ],
     },
     // primeiro acesso, depois do código de convite (EntrarView); sem o menu do app

@@ -59,5 +59,5 @@ const ABAS = computed(() => [
 </template>
 
 <style scoped>
-.sub-abas { width: min(900px, calc(100% - 32px)); margin-inline: auto; }
+.sub-abas { max-width: 1100px; }
 </style>

@@ -1,22 +1,27 @@
 <script setup>
 /*
- * Moldura das telas de administração (/admin/*): título, abas e os estilos
- * compartilhados (assets/admin.css). Quem não é admin nem chega aqui: a guarda
+ * Moldura das telas de administração (/admin/*). Tem cara de ferramenta, não de página do app:
+ *   computador  menu lateral fixo, com as seções agrupadas e o número de pendentes de cada fila
+ *   celular     barra no topo com o nome da tela; o mesmo menu abre por cima (gaveta)
+ * Sem o menu, o rodapé e os avisos do app (meta.semNavegacao + meta.molduraAdmin no router);
+ * "Voltar ao app" leva para a Início. O menu, o título e as filas: utils/adminMenu.js.
+ * Estilos compartilhados das telas: assets/admin.css. Quem não é admin nem chega aqui: a guarda
  * do router (meta.admin) manda de volta.
  */
-import { computed, onMounted, provide, ref } from 'vue'
-import { RouterView, useRoute } from 'vue-router'
-import Abas from '@/components/Abas.vue'
-import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import { computed, onMounted, provide, ref, watch } from 'vue'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { useEventListener } from '@vueuse/core'
+import IconeApp from '@/components/IconeApp.vue'
 import { contarPedidosRemocaoFirebase } from '@/services/firebase/remocoes'
 import { contarSugestoesPendentesFirebase } from '@/services/firebase/sugestoes'
 import { contarRelatosFirebase } from '@/services/firebase/relatos'
 import { contarPedidosConviteFirebase } from '@/services/firebase/listaEspera'
 import { contarPedidosExclusaoFirebase } from '@/services/firebase/editores'
+import { MENU_ADMIN, itemAtivo, tituloDaTela } from '@/utils/adminMenu'
 
 const route = useRoute()
 
-// pendentes nas abas de fila (1 contagem de cada ao abrir o painel;
+// pendentes das filas (1 contagem de cada ao abrir a administração;
 // as próprias telas atualizam o número conforme resolvem os itens)
 const pendentes = ref({ sugestoes: null, remocoes: null, relatos: null, 'lista-espera': null, editores: null })
 onMounted(async () => {
@@ -26,66 +31,143 @@ onMounted(async () => {
   ])
   pendentes.value = { sugestoes, remocoes, relatos, 'lista-espera': lista, editores }
 })
-provide('definirSugestoesPendentes', (n) => { pendentes.value = { ...pendentes.value, sugestoes: n } })
-provide('definirRemocoesPendentes', (n) => { pendentes.value = { ...pendentes.value, remocoes: n } })
-provide('definirRelatosPendentes', (n) => { pendentes.value = { ...pendentes.value, relatos: n } })
-provide('definirListaPendentes', (n) => { pendentes.value = { ...pendentes.value, 'lista-espera': n } })
-provide('definirEditoresPendentes', (n) => { pendentes.value = { ...pendentes.value, editores: n } })
-// a Divulgação mostra o número da lista de espera na aba interna dela
+const definir = (chave) => (n) => { pendentes.value = { ...pendentes.value, [chave]: n } }
+provide('definirSugestoesPendentes', definir('sugestoes'))
+provide('definirRemocoesPendentes', definir('remocoes'))
+provide('definirRelatosPendentes', definir('relatos'))
+provide('definirListaPendentes', definir('lista-espera'))
+provide('definirEditoresPendentes', definir('editores'))
+// a Divulgação e a Visão geral leem os números
 provide('pendentesAdmin', pendentes)
 
-/*
- * As abas: o Painel, a Divulgação e as filas de pedidos (com o número de pendentes) ficam sempre; as
- * ferramentas (importar, completar, auditoria, desempenho…) são abertas
- * pelos cartões do Painel e só ganham aba enquanto estão abertas. Assim a fileira não cresce a
- * cada ferramenta nova e cabe na tela.
- */
-const ROTAS = [
-  { nome: 'admin', rotulo: 'Painel', fixa: true },
-  { nome: 'importacao-lote', rotulo: 'Dublagens' },
-  { nome: 'completar-dubladores', rotulo: 'Dubladores' },
-  { nome: 'auditoria', rotulo: 'Auditoria' },
-  { nome: 'fila-dublagem', rotulo: 'Fila' },
-  { nome: 'desempenho', rotulo: 'Desempenho' },
-  // cartões, convites, lista de espera e canais (abas internas); o número é o da lista de espera
-  { nome: 'divulgacao', rotulo: 'Divulgação', fixa: true, pendente: 'lista-espera' },
-  // quem entrou no beta e quem usa de fato, pessoa por pessoa
-  { nome: 'testadores', rotulo: 'Testadores', fixa: true },
-  // o que os editores fizeram (com Desfazer) e os pedidos de exclusão deles
-  { nome: 'editores', rotulo: 'Editores', fixa: true },
-  { nome: 'relatos', rotulo: 'Relatos', fixa: true },
-  { nome: 'sugestoes', rotulo: 'Sugestões', fixa: true },
-  { nome: 'remocoes', rotulo: 'Remoções', fixa: true },
-]
+const aba = computed(() => (typeof route.query.aba === 'string' ? route.query.aba : ''))
+const ativo = computed(() => itemAtivo(route.name, aba.value))
+const titulo = computed(() => tituloDaTela(route.name, aba.value))
+const total = (item) => (item.pendente ? pendentes.value[item.pendente] || 0 : 0)
 
-/* abas que navegam de verdade (RouterLink): o id é o nome da rota, e quem manda na aba ativa
-   é a rota atual. `total` só aparece onde há pendência. */
-const ABAS = computed(() => ROTAS
-  .filter((r) => r.fixa || r.nome === route.name)
-  .map((r) => ({
-    id: r.nome,
-    rotulo: r.rotulo,
-    para: { name: r.nome },
-    total: pendentes.value[r.pendente || r.nome] || null,
-  })))
-const abaAtual = computed(() => String(route.name || ''))
+/* gaveta do celular: fecha ao trocar de tela e com Esc */
+const menuAberto = ref(false)
+watch(() => route.fullPath, () => { menuAberto.value = false })
+useEventListener(document, 'keydown', (e) => { if (e.key === 'Escape') menuAberto.value = false })
 </script>
 
 <template>
-  <div class="admin">
-    <CabecalhoTela titulo="Administração" :subtitulo="route.meta.subtitulo || ''" />
+  <div class="admin" :class="{ 'menu-aberto': menuAberto }">
+    <aside id="admin-menu" class="lateral d-flex d-flex-col gap-default p-default" aria-label="Menu da administração">
+      <div class="d-flex align-center gap-sx">
+        <img class="radius-sx" src="/icon-192.png" alt="" width="32" height="32" />
+        <strong class="marca">Must Watch</strong>
+        <span class="selo-admin radius-pilula">Admin</span>
+        <button class="botao-icone fechar m-l-auto radius-pilula" type="button" aria-label="Fechar o menu" @click="menuAberto = false">
+          <IconeApp nome="fechar" />
+        </button>
+      </div>
 
-    <Abas :model-value="abaAtual" :abas="ABAS" rotulo="Seções da administração" class="abas-admin" />
+      <nav class="d-grid gap-default">
+        <div v-for="g in MENU_ADMIN" :key="g.titulo || 'inicio'" class="d-grid">
+          <p v-if="g.titulo" class="grupo m-b-sx">{{ g.titulo }}</p>
+          <RouterLink
+            v-for="item in g.itens"
+            :key="item.id"
+            :to="item.para"
+            class="item d-flex align-center gap-sx radius-sx"
+            :class="{ ativo: ativo === item.id }"
+            :aria-current="ativo === item.id ? 'page' : undefined"
+          >
+            <IconeApp :nome="item.icone" class="icone" />
+            <span class="rotulo">{{ item.rotulo }}</span>
+            <span v-if="total(item)" class="contador m-l-auto radius-pilula" :aria-label="`${total(item)} pendentes`">{{ total(item) }}</span>
+          </RouterLink>
+        </div>
+      </nav>
 
-    <RouterView />
+      <RouterLink class="item voltar d-flex align-center gap-sx radius-sx" :to="{ name: 'home' }">
+        <IconeApp nome="seta-esquerda" class="icone" />
+        Voltar ao app
+      </RouterLink>
+    </aside>
+    <div v-if="menuAberto" class="veu" aria-hidden="true" @click="menuAberto = false"></div>
+
+    <div class="corpo">
+      <header class="topo d-flex align-center gap-default">
+        <button
+          class="botao-icone abrir radius-pilula"
+          type="button"
+          aria-controls="admin-menu"
+          :aria-expanded="menuAberto"
+          aria-label="Abrir o menu da administração"
+          @click="menuAberto = true"
+        >
+          <IconeApp nome="menu" />
+        </button>
+        <div class="d-grid">
+          <h1>{{ titulo }}</h1>
+          <p v-if="route.meta.subtitulo" class="subtitulo">{{ route.meta.subtitulo }}</p>
+        </div>
+      </header>
+      <RouterView />
+    </div>
   </div>
 </template>
 
 <style src="@/assets/admin.css"></style>
 <style scoped>
-/* o visual é do components/Abas.vue; aqui só a largura da tira na página */
-.abas-admin {
-  width: min(900px, calc(100% - 32px));
-  margin-inline: auto;
+/* menu lateral: fixo no computador, gaveta no celular */
+.lateral {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 70; width: 256px; overflow-y: auto;
+  padding-top: max(16px, env(safe-area-inset-top));
+  background: var(--ink-2); border-right: 1px solid rgba(244, 237, 224, 0.08);
 }
+.marca { font-family: var(--display); font-size: 15px; white-space: nowrap; }
+.selo-admin {
+  padding: 2px 8px; background: rgba(var(--gold-rgb), 0.16); color: var(--gold);
+  font-family: var(--ui); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.grupo {
+  margin-top: 0; color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; padding-inline: 8px;
+}
+.item {
+  min-height: 40px; padding: 0 8px; color: rgba(246, 239, 221, 0.78); font-family: var(--ui); font-size: 13.5px;
+  text-decoration: none; transition: background 0.15s, color 0.15s;
+}
+.item:hover { background: rgba(244, 237, 224, 0.05); color: var(--cream); }
+.item.ativo { background: rgba(var(--gold-rgb), 0.14); color: var(--cream); font-weight: 700; }
+.item.ativo .icone { stroke: var(--gold); }
+.rotulo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icone { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.contador {
+  min-width: 24px; padding: 2px 8px; background: var(--gold); color: var(--sobre-destaque);
+  font-size: 11px; font-weight: 700; text-align: center;
+}
+.voltar { margin-top: auto; color: var(--muted); }
+.botao-icone {
+  display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 auto; padding: 0; cursor: pointer;
+  border: 1px solid rgba(244, 237, 224, 0.12); background: none; color: var(--cream);
+}
+.botao-icone svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* conteúdo: ao lado do menu no computador */
+.corpo { margin-left: 256px; min-height: 100vh; padding: 0 32px 40px; }
+.topo { padding: 32px 0 24px; }
+h1 { margin: 0; font-family: var(--display); font-size: 1.6rem; line-height: 1.2; }
+.subtitulo { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.abrir, .fechar, .veu { display: none; }
+
+/* celular e tablet: o menu vira gaveta e o topo gruda em cima */
+@media (max-width: 1023px) {
+  .lateral { width: min(288px, 88vw); transform: translateX(-100%); transition: transform 0.22s ease; box-shadow: 0 0 48px rgba(0, 0, 0, 0.5); }
+  .menu-aberto .lateral { transform: none; }
+  .abrir, .fechar { display: grid; }
+  .veu { display: block; position: fixed; inset: 0; z-index: 69; background: rgba(0, 0, 0, 0.55); }
+  .corpo { margin-left: 0; padding: 0 16px 40px; }
+  .topo {
+    position: sticky; top: 0; z-index: 10; margin: 0 -16px 16px; padding: max(8px, env(safe-area-inset-top)) 16px 8px;
+    background: rgba(20, 16, 10, 0.88); border-bottom: 1px solid rgba(244, 237, 224, 0.08);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  h1 { font-size: 1.15rem; }
+  .subtitulo { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .lateral { transition: none; } }
 </style>

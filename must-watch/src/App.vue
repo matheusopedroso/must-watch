@@ -172,7 +172,8 @@ const instalacao = useInstalacaoStore()
 
 <template>
   <div class="app-shell" :class="{ 'nav-escondida': navegacaoOculta }">
-  <div class="beam" aria-hidden="true"></div>
+  <!-- a administração tem moldura própria (AdminLayout): sem o feixe de luz das telas do app -->
+  <div v-if="!route.meta.molduraAdmin" class="beam" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
   <AberturaApp />
@@ -180,7 +181,7 @@ const instalacao = useInstalacaoStore()
   <AvisoAppCheck />
 
   <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
-  <main id="conteudo" class="wrap" tabindex="-1">
+  <main id="conteudo" class="wrap" :class="{ 'wrap-admin': route.meta.molduraAdmin }" tabindex="-1">
     <RouterView v-slot="{ Component }">
       <KeepAlive :include="['BuscaView', 'DescobrirView', 'DubladoresView', 'EstudiosView']">
         <component :is="Component" />
