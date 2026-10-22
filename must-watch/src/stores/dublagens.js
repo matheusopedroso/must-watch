@@ -315,7 +315,8 @@ export const useDublagensStore = defineStore('dublagens', () => {
       return aviso ? { ok: true, aviso } : true
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível salvar os dubladores:', erro)
-      return false
+      // recusado pelas regras e o motivo foi achado (limite de obras, sessão sem admin): vai para o aviso
+      return erro?.mensagem ? { ok: false, aviso: erro.mensagem } : false
     }
   }
 

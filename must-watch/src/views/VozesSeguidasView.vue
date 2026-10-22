@@ -8,6 +8,7 @@
  */
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { rotaPessoa } from '@/utils/rotasPessoa'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import BotaoVoltar from '@/components/BotaoVoltar.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
@@ -66,13 +67,13 @@ function deixar(d) {
 
         <ul v-if="lista.visiveis.value.length" class="lista d-grid gap-sx">
           <li v-for="d in lista.visiveis.value" :key="d.id" class="item radius-default d-flex align-center gap-default">
-            <RouterLink class="quem d-flex align-center gap-default" :to="{ name: 'ator', params: { id: d.id } }">
+            <component :is="rotaPessoa(d.id) ? RouterLink : 'span'" class="quem d-flex align-center gap-default" :to="rotaPessoa(d.id)">
               <FotoPessoa :foto="d.foto" :alt="d.nome" :tamanho="48" />
               <span class="d-grid">
                 <span class="nome">{{ d.nome }}</span>
                 <small v-if="d.em" class="desde">{{ desdeQuando(d.em) }}</small>
               </span>
-            </RouterLink>
+            </component>
             <!-- no celular vira só o "×" redondo: o texto inteiro espremia o nome -->
             <button class="btn contorno smaller deixar" type="button" :aria-label="`Deixar de seguir ${d.nome}`" :title="`Deixar de seguir ${d.nome}`" @click="deixar(d)">
               <IconeApp nome="fechar" class="deixar-icone" />

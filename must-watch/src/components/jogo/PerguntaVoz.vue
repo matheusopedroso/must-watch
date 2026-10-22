@@ -5,6 +5,7 @@
  * para seguir. Quem usa guarda as respostas; aqui é só a tela.
  */
 import { RouterLink } from 'vue-router'
+import { rotaPessoa } from '@/utils/rotasPessoa'
 import { imagem } from '@/services/tmdb/imagens'
 
 const props = defineProps({
@@ -59,9 +60,9 @@ const estadoDaOpcao = (o) => {
     </div>
 
     <div v-if="respondida()" class="d-flex flex-wrap align-center justify-between gap-sx">
-      <RouterLink class="link-voz" :to="{ name: 'ator', params: { id: pergunta.certa.id }, query: { aba: 'dublados' } }">
+      <component :is="rotaPessoa(pergunta.certa.id) ? RouterLink : 'span'" class="link-voz" :to="rotaPessoa(pergunta.certa.id, { aba: 'dublados' })">
         {{ escolhida === pergunta.certa.id ? 'Isso!' : 'Era' }} {{ pergunta.certa.nome }} →
-      </RouterLink>
+      </component>
       <button class="btn primary radius-md small" type="button" @click="emit('seguir')">{{ ultima ? rotuloFim : 'Próxima' }}</button>
     </div>
   </section>

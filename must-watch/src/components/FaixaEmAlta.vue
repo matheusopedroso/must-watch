@@ -6,6 +6,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { irPara, rotaPessoa } from '@/utils/rotasPessoa'
 import FaixaTitulos from './FaixaTitulos.vue'
 import { carregarAtoresEmAltaFirebase } from '@/services/firebase/indices'
 
@@ -25,7 +26,7 @@ const itens = computed(() => atores.value.map((a) => ({
   imagem: a.foto ? `https://image.tmdb.org/t/p/h632${a.foto}` : null,
   info: vozesEmTexto(a.vozes),
 })))
-const abrir = (item) => router.push({ name: 'ator', params: { id: String(item.id) } })
+const abrir = (item) => irPara(router, rotaPessoa(item?.id))
 </script>
 
 <template>

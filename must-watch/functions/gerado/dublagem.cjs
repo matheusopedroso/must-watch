@@ -1,8 +1,18 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 var slugPessoa = (nome) => String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+function resumoDoNome(texto) {
+	let h = 2166136261;
+	for (const c of texto) {
+		h ^= c.codePointAt(0);
+		h = Math.imul(h, 16777619) >>> 0;
+	}
+	return h.toString(36);
+}
 var idLocalDe = (nome) => {
 	const slug = slugPessoa(nome);
-	return slug ? `mw-${slug}` : null;
+	if (slug) return `mw-${slug}`;
+	const limpo = String(nome || "").normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+	return /[\p{L}\p{N}]/u.test(limpo) ? `mw-u-${resumoDoNome(limpo)}` : null;
 };
 //#endregion
 //#region src/utils/origemDublagem.js

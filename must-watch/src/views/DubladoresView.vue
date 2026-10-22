@@ -8,6 +8,7 @@
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { irPara, rotaPessoa } from '@/utils/rotasPessoa'
 import { useContaStore } from '@/stores/conta'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { usePessoasStore } from '@/stores/pessoas'
@@ -65,7 +66,7 @@ async function carregar(forcar = false) {
 }
 onMounted(() => carregar())
 
-const abrir = (d) => router.push({ name: 'ator', params: { id: d.id } })
+const abrir = (d) => irPara(router, rotaPessoa(d?.id))
 
 /* Admin: "⋮" de cada cartão abre a folha de ações */
 const dubladorMenu = ref(null)

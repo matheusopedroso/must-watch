@@ -10,6 +10,7 @@
 import { WIKI_BASE, WIKI_NOME } from '@/utils/fontes'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { rotaEstudio } from '@/utils/rotasPessoa'
 import { slugEstudio } from '@/services/firebase/estudios'
 import { conhecidoPor, dublagensRecentes, estudiosFrequentes, fichaDaPessoa, resumoDasObras } from '@/utils/detalhesPessoa'
 import { plural } from '@/utils/midia'
@@ -127,15 +128,16 @@ const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !
         <template #icone><span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp nome="estudio" /></span></template>
       </CabecalhoSecao>
       <div class="d-flex flex-wrap gap-sx">
-        <RouterLink
+        <component
+          :is="rotaEstudio(e.id) ? RouterLink : 'span'"
           v-for="e in estudios"
           :key="e.nome"
           class="chip estudio-chip d-flex align-center gap-sx"
-          :to="{ name: 'estudio', params: { id: e.id } }"
+          :to="rotaEstudio(e.id)"
           :title="`${plural(e.total, 'título', 'títulos')} em ${e.nome}`"
         >
           {{ e.nome }}<span class="estudio-total">{{ e.total }}</span>
-        </RouterLink>
+        </component>
       </div>
     </section>
 

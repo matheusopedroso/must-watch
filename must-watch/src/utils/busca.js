@@ -7,6 +7,7 @@
  *   { filme, serie, dublador, ator, diretor, termo }   (filme e serie: já filtrados)
  */
 import { plural } from '@/utils/midia'
+import { rotaPessoa } from '@/utils/rotasPessoa'
 
 export const FILTROS_BUSCA = [
   { id: 'todos', rotulo: 'Tudo' },
@@ -93,7 +94,7 @@ export const cartaoDublador = (d, foto = d.foto) => ({
   icone: 'microfone',
   nome: d.nome,
   detalhe: [plural(d.obras || 0, 'título dublado', 'títulos dublados'), d.estudio].filter(Boolean).join(' · '),
-  destino: { name: 'ator', params: { id: d.id }, query: { aba: 'dublados' } },
+  destino: rotaPessoa(d.id, { aba: 'dublados' }), // sem id: o cartão não abre (em vez de quebrar)
 })
 
 /* ator do TMDB ou pessoa só do app (id local) */

@@ -66,16 +66,13 @@ function montarIndiceBusca(lista = []) {
 
 /* ---------- cobertura da base (igual à antiga coberturaDublagemFirebase do app) ---------- */
 // id de quem dubla numa lista: TMDB, id local ("mw-nome") ou derivado do nome
-const slugPessoa = (nome) => String(nome || '')
-  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
-  .slice(0, 80)
+// o mesmo id local do app (utils/pessoaLocal.js), inclusive o de nome sem letra latina ("mw-u-…")
+const { idLocalDe } = require('./gerado/dublagem.cjs')
 const idValido = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null)
 function chaveDoDublador(d) {
   if (idValido(d?.id)) return String(idValido(d.id))
   if (d?.local) return d.local
-  const slug = slugPessoa(d?.nome)
-  return slug ? `mw-${slug}` : null
+  return idLocalDe(d?.nome)
 }
 
 /*

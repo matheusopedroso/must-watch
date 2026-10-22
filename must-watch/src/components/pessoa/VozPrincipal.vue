@@ -8,6 +8,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import IconeApp from '@/components/IconeApp.vue'
 import { vozPrincipal } from '@/utils/detalhesPessoa'
+import { rotaPessoa } from '@/utils/rotasPessoa'
 
 const props = defineProps({
   vozes: { type: Array, default: () => [] },
@@ -20,10 +21,11 @@ const principal = computed(() => vozPrincipal(props.vozes, props.totalObras))
   <p v-if="principal" class="voz-principal d-flex flex-wrap align-center gap-sx">
     <IconeApp nome="microfone" class="icone" />
     <span class="rotulo">{{ principal.rotulo }}:</span>
-    <template v-for="(v, i) in principal.vozes" :key="v.id">
+    <template v-for="(v, i) in principal.vozes" :key="v.id || v.nome">
       <span v-if="i" class="rotulo">e</span>
       <!-- a vírgula fica colada no nome: se a linha quebrar, o resto começa limpo -->
-      <span><RouterLink class="nome" :to="{ name: 'ator', params: { id: v.id }, query: { aba: 'dublados' } }">{{ v.nome }}</RouterLink><span v-if="principal.texto && i === principal.vozes.length - 1" class="rotulo">,</span></span>
+      <!-- sem id (pessoa sem TMDB e sem id local) o nome fica como texto: o link sem id derruba a tela -->
+      <span><component :is="rotaPessoa(v.id) ? RouterLink : 'span'" class="nome" :to="rotaPessoa(v.id, { aba: 'dublados' })">{{ v.nome }}</component><span v-if="principal.texto && i === principal.vozes.length - 1" class="rotulo">,</span></span>
     </template>
     <span v-if="principal.texto" class="rotulo">{{ principal.texto }}</span>
   </p>

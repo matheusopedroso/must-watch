@@ -6,6 +6,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { irPara, rotaPessoa } from '@/utils/rotasPessoa'
 import FaixaTitulos from './FaixaTitulos.vue'
 import { carregarDestaquesDublagemFirebase } from '@/services/firebase/indices'
 import { imagem } from '@/services/tmdb/imagens'
@@ -29,7 +30,7 @@ const { formato, itens } = useFaixaMidias(
   () => comCena.value,
   (o) => ({ info: o.personagem ? `Voz de ${o.personagem}` : o.ano || '' }),
 )
-const verTodos = () => router.push({ name: 'ator', params: { id: dublador.value.id } })
+const verTodos = () => irPara(router, rotaPessoa(dublador.value?.id))
 </script>
 
 <template>

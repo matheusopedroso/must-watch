@@ -6,6 +6,7 @@
 import IconeApp from '@/components/IconeApp.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { irPara, rotaEstudio } from '@/utils/rotasPessoa'
 import { useEstudiosStore } from '@/stores/estudios'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
@@ -38,7 +39,7 @@ onMounted(() => carregar())
 
 const inicial = (nome) => String(nome || '?').trim().charAt(0).toUpperCase()
 const detalhe = (e) => [e.localizacao, e.fundacao && `desde ${e.fundacao}`].filter(Boolean).join(' · ')
-const abrir = (e) => router.push({ name: 'estudio', params: { id: e.id } })
+const abrir = (e) => irPara(router, rotaEstudio(e?.id))
 </script>
 
 <template>

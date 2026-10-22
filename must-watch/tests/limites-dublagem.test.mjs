@@ -1,0 +1,32 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { avisoDosLimites, conferirLimites, gravacoesComLimite } from '../src/utils/limitesDublagem.js'
+
+const APAGAR = { apagar: true }
+const ehApagar = (v) => v === APAGAR
+const obras = (n, prefixo = 'o') => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${prefixo}${i}`, {}]))
+
+test('gravacoesComLimite: só dublagens, dubladores e atoresDublados', () => {
+  const g = [['dublagens/serie:1', {}], ['indices/pessoasLocais', {}], ['dubladores/7', {}], ['atoresDublados/9', {}]]
+  assert.deepEqual(gravacoesComLimite(g).map(([c]) => c), ['dublagens/serie:1', 'dubladores/7', 'atoresDublados/9'])
+})
+
+test('conferirLimites: soma o que já existe com o que entra (merge) e tira o que é apagado', () => {
+  const atuais = { 'dubladores/7': { nome: 'Mauro Ramos', obras: obras(1000) } }
+  // entra uma obra nova: 1001 > 1000
+  const excedeu = conferirLimites([['dubladores/7', { nome: 'Mauro Ramos', obras: { nova: {} } }]], atuais, ehApagar)
+  assert.deepEqual(excedeu, [{ caminho: 'dubladores/7', nome: 'Mauro Ramos', total: 1001, max: 1000, rotulo: 'obras no índice do dublador' }])
+  // atualiza uma que já existia: continua 1000
+  assert.deepEqual(conferirLimites([['dubladores/7', { obras: { o5: {} } }]], atuais, ehApagar), [])
+  // entra uma e sai outra: continua 1000
+  assert.deepEqual(conferirLimites([['dubladores/7', { obras: { nova: {}, o1: APAGAR } }]], atuais, ehApagar), [])
+})
+
+test('conferirLimites: título com mais de 200 atores; documento novo; aviso', () => {
+  const atores = obras(201, 'a')
+  const r = conferirLimites([['dublagens/serie:1', { chave: 'serie:1', atores }], ['atoresDublados/9', { nome: 'X', obras: { a: {} } }]], {}, ehApagar)
+  assert.equal(r.length, 1)
+  assert.equal(r[0].nome, 'serie:1')
+  assert.equal(avisoDosLimites(r), 'Não salvou: serie:1 passaria de 200 atores no título (201).')
+  assert.equal(avisoDosLimites([]), null)
+})

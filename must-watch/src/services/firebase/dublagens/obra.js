@@ -5,6 +5,7 @@
 import { nomeParaExibir } from '@/services/nomesLatinos'
 import { normalizarFicha } from '@/utils/fichaDublagem'
 import { REVISOES, limparFonte, montarGravacoesDublagem as montarGravacoes } from '@/utils/gravacoesDublagem'
+import { avisoDosLimites, conferirLimites, gravacoesComLimite } from '@/utils/limitesDublagem'
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
 import { juntarNoIndiceLocais } from '../pessoas.js'
 
@@ -115,14 +116,47 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
 
   // lotes de até 450 gravações (limite do Firestore é 500)
   for (let i = 0; i < gravacoes.length; i += 450) {
+    const lote = gravacoes.slice(i, i + 450)
     const batch = writeBatch(contexto.db)
-    for (const [caminho, valor] of gravacoes.slice(i, i + 450)) batch.set(doc(contexto.db, ...caminho.split('/')), valor, { merge: true })
-    await batch.commit()
+    for (const [caminho, valor] of lote) batch.set(doc(contexto.db, ...caminho.split('/')), valor, { merge: true })
+    try {
+      await batch.commit()
+    } catch (erro) {
+      if (erro?.code !== 'permission-denied') throw erro
+      const motivo = await motivoDaRecusa(contexto, lote, obra)
+      if (!motivo) throw erro
+      throw Object.assign(new Error(motivo), { mensagem: motivo, causa: erro })
+    }
   }
   if (Object.keys(locais).length) juntarNoIndiceLocais(locais)
   return true
 }
 
+
+/*
+ * O lote foi recusado (403) e o Firestore não diz por quê. Só nesta hora (custa leituras):
+ *   1. a sessão ainda é de admin? (token renovado; sem isso, sair e entrar de novo resolve)
+ *   2. algum documento passaria do limite das regras? (utils/limitesDublagem.js)
+ * → a frase para o aviso, ou null se nenhum dos dois explica
+ */
+async function motivoDaRecusa(contexto, lote, obra = {}) {
+  try {
+    const token = await contexto.auth?.currentUser?.getIdTokenResult(true)
+    if (token && token.claims?.admin !== true) return 'Não salvou: sua sessão está sem a permissão de admin. Saia e entre de novo.'
+    const { doc, getDoc, deleteField } = contexto.firestore
+    const comLimite = gravacoesComLimite(lote)
+    const lidos = await Promise.all(comLimite.map(([caminho]) => getDoc(doc(contexto.db, ...caminho.split('/')))))
+    const atuais = Object.fromEntries(comLimite.map(([caminho], i) => [caminho, lidos[i].exists() ? lidos[i].data() : null]))
+    const apagar = deleteField()
+    const excedidos = conferirLimites(lote, atuais, (v) => typeof v?.isEqual === 'function' && v.isEqual(apagar))
+      .map((e) => (e.caminho.startsWith('dublagens/') ? { ...e, nome: obra.titulo || e.nome } : e))
+    console.warn('[Must Watch] Lote de dublagem recusado; acima do limite:', excedidos)
+    return avisoDosLimites(excedidos)
+  } catch (erro) {
+    console.warn('[Must Watch] Não deu para descobrir por que o lote foi recusado:', erro)
+    return null
+  }
+}
 
 /* Um ator só (modal de cadastro manual) */
 export async function salvarDublagemFirebase(chave, ator, lista = [], anteriores = [], obra = {}) {

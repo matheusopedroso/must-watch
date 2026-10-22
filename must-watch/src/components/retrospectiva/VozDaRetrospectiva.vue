@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { irPara, rotaPessoa } from '@/utils/rotasPessoa'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
@@ -20,7 +21,7 @@ const ui = useUiStore()
 
 const primeira = computed(() => props.topo[0] || null)
 const outras = computed(() => props.topo.slice(1))
-const abrirDublador = (v) => router.push({ name: 'ator', params: { id: v.id } })
+const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
 </script>
 
 <template>
