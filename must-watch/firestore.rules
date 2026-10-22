@@ -153,18 +153,22 @@ service cloud.firestore {
       allow get: if true;
       allow list: if temAcesso();
       allow delete: if isAdmin(); // dublador sem nenhuma obra / excluído
+      // 2000: cada obra ocupa ~400 bytes, então 2000 ≈ 800 KB, abaixo do 1 MB do Firestore
+      // (Mauro Ramos chegou às 1000). O mesmo número em utils/limitesDublagem.js.
       allow write: if isAdmin()
         && request.resource.data.get('obras', {}) is map
-        && request.resource.data.get('obras', {}).size() <= 1000;
+        && request.resource.data.get('obras', {}).size() <= 2000;
     }
 
     // Índice por ator: dubladores que já deram voz a cada ator (página do ator).
     match /atoresDublados/{atorId} {
       allow get: if true; // página aberta da pessoa (veja dubladores)
       allow list: if temAcesso();
+      // 2000: cada obra ocupa ~400 bytes, então 2000 ≈ 800 KB, abaixo do 1 MB do Firestore
+      // (Mauro Ramos chegou às 1000). O mesmo número em utils/limitesDublagem.js.
       allow write: if isAdmin()
         && request.resource.data.get('obras', {}) is map
-        && request.resource.data.get('obras', {}).size() <= 1000;
+        && request.resource.data.get('obras', {}).size() <= 2000;
     }
 
     // Complemento local de pessoas (dados que faltam no TMDB, ou pessoas sem TMDB).

@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { avisoDosLimites, conferirLimites, gravacoesComLimite } from '../src/utils/limitesDublagem.js'
+import { LIMITES_DUBLAGEM, avisoDosLimites, conferirLimites, gravacoesComLimite } from '../src/utils/limitesDublagem.js'
+
+const MAX = LIMITES_DUBLAGEM.dubladores.max
 
 const APAGAR = { apagar: true }
 const ehApagar = (v) => v === APAGAR
@@ -11,14 +13,19 @@ test('gravacoesComLimite: só dublagens, dubladores e atoresDublados', () => {
   assert.deepEqual(gravacoesComLimite(g).map(([c]) => c), ['dublagens/serie:1', 'dubladores/7', 'atoresDublados/9'])
 })
 
+test('limites: índices de pessoa cabem no 1 MB do Firestore (~400 bytes por obra)', () => {
+  assert.ok(LIMITES_DUBLAGEM.dubladores.max * 400 < 1024 * 1024 * 0.85)
+  assert.equal(LIMITES_DUBLAGEM.atoresDublados.max, LIMITES_DUBLAGEM.dubladores.max)
+})
+
 test('conferirLimites: soma o que já existe com o que entra (merge) e tira o que é apagado', () => {
-  const atuais = { 'dubladores/7': { nome: 'Mauro Ramos', obras: obras(1000) } }
-  // entra uma obra nova: 1001 > 1000
+  const atuais = { 'dubladores/7': { nome: 'Mauro Ramos', obras: obras(MAX) } }
+  // entra uma obra nova: passa do limite por 1
   const excedeu = conferirLimites([['dubladores/7', { nome: 'Mauro Ramos', obras: { nova: {} } }]], atuais, ehApagar)
-  assert.deepEqual(excedeu, [{ caminho: 'dubladores/7', nome: 'Mauro Ramos', total: 1001, max: 1000, rotulo: 'obras no índice do dublador' }])
-  // atualiza uma que já existia: continua 1000
+  assert.deepEqual(excedeu, [{ caminho: 'dubladores/7', nome: 'Mauro Ramos', total: MAX + 1, max: MAX, rotulo: 'obras no índice do dublador' }])
+  // atualiza uma que já existia: continua no limite
   assert.deepEqual(conferirLimites([['dubladores/7', { obras: { o5: {} } }]], atuais, ehApagar), [])
-  // entra uma e sai outra: continua 1000
+  // entra uma e sai outra: continua no limite
   assert.deepEqual(conferirLimites([['dubladores/7', { obras: { nova: {}, o1: APAGAR } }]], atuais, ehApagar), [])
 })
 
