@@ -37,6 +37,34 @@ export async function criarRelatoFirebase({ tipo, texto: conteudo, contexto = {}
   return { id: ref.id, ...registro }
 }
 
+/*
+ * "Mandar este caso" (prévia da importação): um relato do tipo "importacao" com o texto da página
+ * e as linhas sem ator (utils/casoImportacao.js). Vai para os Relatos do admin.
+ */
+export async function enviarCasoImportacaoFirebase({ texto: resumo, caso, contexto = {} }) {
+  if (!firebaseConfigurado || !caso) return null
+  await garantirUsuarioFirebase()
+  const ctx = await obterContextoFirestore()
+  const usuario = ctx?.auth?.currentUser
+  if (!ctx || !usuario) return null
+  const { collection, addDoc } = ctx.firestore
+  const registro = {
+    tipo: 'importacao',
+    status: 'aberto',
+    texto: texto(resumo, MAX_TEXTO_RELATO) || 'Caso de importação',
+    contexto: { rota: texto(contexto.rota, 300), tela: texto(contexto.tela, 150), versao: texto(contexto.versao, 60), aparelho: texto(contexto.aparelho, 200) },
+    autor: {
+      uid: usuario.uid,
+      nome: texto(usuario.displayName || usuario.providerData?.[0]?.displayName, 120),
+      email: texto(usuario.email || usuario.providerData?.[0]?.email, 200),
+    },
+    caso,
+    criadoEm: Date.now(),
+  }
+  const ref = await addDoc(collection(ctx.db, 'relatos'), registro)
+  return { id: ref.id, ...registro }
+}
+
 // Admin: os abertos (até 300), mais novos primeiro. Ordena no cliente (sem índice composto).
 export async function listarRelatosFirebase() {
   if (!firebaseConfigurado) return []

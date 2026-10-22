@@ -21,7 +21,7 @@ const DOC_PREFERENCIAS = ['admin', 'avisos']
 const TIPOS = ['relatos', 'editores', 'lista', 'falecimentos']
 const PADRAO = { relatos: true, editores: true, lista: true, falecimentos: true }
 
-const ROTULO_RELATO = { problema: 'Algo não funciona', dublagem: 'Dublagem errada', ideia: 'Sugestão' }
+const ROTULO_RELATO = { problema: 'Algo não funciona', dublagem: 'Dublagem errada', ideia: 'Sugestão', importacao: 'Caso de importação' }
 const ROTULO_PEDIDO = { atores: 'tirar dubladores', ficha: 'mudar a ficha', obra: 'apagar a dublagem inteira' }
 
 const cortar = (texto, max) => {

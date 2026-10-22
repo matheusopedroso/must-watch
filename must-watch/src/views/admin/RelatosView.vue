@@ -24,7 +24,18 @@ const filtro = ref('')
 const definirPendentes = inject('definirRelatosPendentes', () => {})
 watch(() => itens.value.length, (n) => { if (!carregando.value) definirPendentes(n) })
 
-const ROTULO_TIPO = Object.fromEntries(TIPOS_RELATO.map((t) => [t.id, t.rotulo]))
+// "Caso de importação" vem da prévia da importação (utils/casoImportacao.js), não do menu de relatos
+const TIPOS = [...TIPOS_RELATO, { id: 'importacao', rotulo: 'Caso de importação' }]
+const ROTULO_TIPO = Object.fromEntries(TIPOS.map((t) => [t.id, t.rotulo]))
+async function copiarCaso(r) {
+  try {
+    const { copiarTexto } = await import('@/utils/compartilharLink')
+    await copiarTexto(r.caso?.wikitexto || '')
+    ui.avisar('Texto da página copiado ✓')
+  } catch {
+    ui.avisar('Não deu para copiar')
+  }
+}
 const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')
 const visiveis = computed(() => (filtro.value ? itens.value.filter((r) => r.tipo === filtro.value) : itens.value))
 const totalDe = (tipo) => itens.value.filter((r) => r.tipo === tipo).length
@@ -86,7 +97,7 @@ const abrirTela = (r) => { if (r.contexto?.rota) router.push(r.contexto.rota) }
     <div class="barra-filtros" role="group" aria-label="Filtrar por tipo">
       <button class="chip" :class="{ ativo: !filtro }" :aria-pressed="!filtro" type="button" @click="filtro = ''">Todos · {{ itens.length }}</button>
       <button
-        v-for="t in TIPOS_RELATO"
+        v-for="t in TIPOS.filter((x) => x.id !== 'importacao' || totalDe('importacao'))"
         :key="t.id"
         class="chip"
         :class="{ ativo: filtro === t.id }"
@@ -118,6 +129,15 @@ const abrirTela = (r) => { if (r.contexto?.rota) router.push(r.contexto.rota) }
             <span class="detalhe">{{ quando(r.criadoEm) }}</span>
           </div>
           <p class="relato">{{ r.texto }}</p>
+          <template v-if="r.caso">
+            <ul v-if="r.caso.semAtor?.length" class="linhas-caso">
+              <li v-for="(l, j) in r.caso.semAtor" :key="j">{{ l }}</li>
+            </ul>
+            <div class="d-flex flex-wrap gap-default">
+              <button v-if="r.caso.wikitexto" class="tela" type="button" @click.stop="copiarCaso(r)">Copiar o texto da página</button>
+              <a v-if="r.caso.url" class="tela" :href="r.caso.url" target="_blank" rel="noopener" @click.stop>Abrir na wiki</a>
+            </div>
+          </template>
           <p class="detalhe">
             <button v-if="r.contexto?.rota" class="tela" type="button" :title="r.contexto.rota" @click="abrirTela(r)">
               {{ r.contexto.tela || r.contexto.rota }}
@@ -148,4 +168,5 @@ const abrirTela = (r) => { if (r.contexto?.rota) router.push(r.contexto.rota) }
   color: var(--cream); font: inherit; font-weight: 700; text-align: left; text-decoration: underline;
 }
 .tela:hover { color: var(--gold); }
+.linhas-caso { margin: 0; padding-left: 16px; color: rgba(246, 239, 221, 0.86); font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
 </style>

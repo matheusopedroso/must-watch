@@ -380,9 +380,15 @@ service cloud.firestore {
     // Relatos do beta ("Reportar um problema" no menu do perfil): quem tem acesso cria os
     // próprios (sempre abertos, com limites); só o admin lê e resolve (Admin → Relatos).
     match /relatos/{relatoId} {
+      // tipo "importacao": "Mandar este caso" na prévia da importação, com o texto da página (utils/casoImportacao.js)
       allow create: if temAcesso()
-        && request.resource.data.keys().hasOnly(['tipo', 'status', 'texto', 'contexto', 'autor', 'criadoEm'])
-        && request.resource.data.tipo in ['problema', 'dublagem', 'ideia']
+        && request.resource.data.keys().hasOnly(['tipo', 'status', 'texto', 'contexto', 'autor', 'criadoEm', 'caso'])
+        && request.resource.data.tipo in ['problema', 'dublagem', 'ideia', 'importacao']
+        && (request.resource.data.tipo == 'importacao'
+          ? (request.resource.data.caso is map
+            && request.resource.data.caso.wikitexto is string && request.resource.data.caso.wikitexto.size() <= 300000
+            && request.resource.data.caso.semAtor is list && request.resource.data.caso.semAtor.size() <= 60)
+          : !('caso' in request.resource.data))
         && request.resource.data.status == 'aberto'
         && request.resource.data.autor is map && request.resource.data.autor.uid == request.auth.uid
         && request.resource.data.texto is string

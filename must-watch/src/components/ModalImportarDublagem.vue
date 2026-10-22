@@ -11,6 +11,8 @@ import { registrarEdicaoVista } from '@/utils/paginasAlteradas'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { rotuloTemporadas } from '@/utils/temporadas'
+import { montarCasoImportacao } from '@/utils/casoImportacao'
+import { useUiStore } from '@/stores/ui'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -21,6 +23,7 @@ const emit = defineEmits(['fechar', 'concluido'])
 
 const dublagens = useDublagensStore()
 const estudios = useEstudiosStore()
+const ui = useUiStore()
 
 const etapa = ref('busca')        // busca | previa
 const termo = ref('')
@@ -103,9 +106,38 @@ async function usarTextoColado() {
 }
 
 const ehSerie = computed(() => props.midia?.tipo === 'serie')
+
+/*
+ * "Algo errado nesta página? Mandar o caso": o texto da página (ou da ficha colada), as linhas
+ * sem ator e uma nota vão para os Relatos do admin (utils/casoImportacao.js). Nada é importado.
+ */
+const textoDaPrevia = ref('')
+const casoAberto = ref(false)
+const notaCaso = ref('')
+const enviandoCaso = ref(false)
+async function mandarCaso() {
+  if (enviandoCaso.value) return
+  enviandoCaso.value = true
+  try {
+    const { enviarCasoImportacaoFirebase } = await import('@/services/firebase/relatos')
+    const { texto, caso } = montarCasoImportacao({ midia: props.midia, fonte: fonte.value, wikitexto: textoDaPrevia.value, linhas: linhas.value, nota: notaCaso.value })
+    const rota = props.midia?.tipo && props.midia?.id ? `/titulo/${props.midia.tipo}/${props.midia.id}` : ''
+    const ok = await enviarCasoImportacaoFirebase({ texto, caso, contexto: { rota, tela: `Importar: ${props.midia?.titulo || ''}`, versao: __APP_VERSAO__ } })
+    if (!ok) throw new Error('sem conexão')
+    casoAberto.value = false
+    ui.avisar('Caso enviado ✓ Obrigado!')
+  } catch (erro) {
+    ui.avisar(`Não deu para enviar o caso (${erro?.message || erro})`)
+  } finally {
+    enviandoCaso.value = false
+  }
+}
 const fichaDublagem = ref(null) // direção, tradução e mídia lidas da página/ficha
 
 async function montarPrevia(wikitexto, fonteEscolhida) {
+  textoDaPrevia.value = wikitexto
+  casoAberto.value = false
+  notaCaso.value = ''
   const chave = props.midia?.chave
   const resultado = await montarLinhas(wikitexto, props.midia, (atorId) => dublagens.dubladoresDe(chave, atorId))
   if (!resultado.linhas.length) {
@@ -273,6 +305,18 @@ async function importar() {
         não {{ adicionais.length === 1 ? 'é importada' : 'são importadas' }} (não têm ator ligado).
       </p>
 
+      <!-- o que não veio certo: o caso vai para o admin, com o texto da página -->
+      <div class="caso m-t-default">
+        <button v-if="!casoAberto" class="link-caso" type="button" @click="casoAberto = true">Algo errado nesta página? Mandar o caso</button>
+        <div v-else class="d-grid gap-sx">
+          <textarea v-model="notaCaso" class="campo nota-caso" rows="2" maxlength="500" placeholder="O que está errado? (opcional)"></textarea>
+          <div class="d-flex gap-sx">
+            <button class="btn-secundario" type="button" :disabled="enviandoCaso" @click="casoAberto = false">Cancelar</button>
+            <button class="btn-secundario" type="button" :disabled="enviandoCaso" @click="mandarCaso">{{ enviandoCaso ? 'Enviando…' : 'Enviar caso' }}</button>
+          </div>
+        </div>
+      </div>
+
       <div class="acoes">
         <button class="btn-secundario" type="button" :disabled="salvando" @click="etapa = 'busca'">Voltar</button>
         <button class="btn-principal" type="button" :aria-busy="salvando" :disabled="salvando || !selecionadas.length" @click="importar">
@@ -294,6 +338,8 @@ async function importar() {
 .btn-secundario { border: 1px solid rgba(244, 237, 224, 0.2); background: none; color: var(--cream); }
 .btn-principal { display: block; width: 100%; margin-top: 8px; }
 button:disabled { opacity: 0.55; cursor: default; }
+.link-caso { padding: 0; border: 0; background: none; color: var(--gold); font-family: var(--ui); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.nota-caso { border-radius: 14px; resize: vertical; font-family: var(--ui); font-size: 13px; padding: 8px 16px; }
 .paginas { display: grid; gap: 8px; margin-top: 16px; max-height: 280px; overflow-y: auto; }
 .pagina {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
