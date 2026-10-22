@@ -226,3 +226,35 @@ test('coluna única com as duas dublagens na anotação: versão, estúdio e a a
   // todos os nomes da célula do ator ficam guardados (o 2º ajuda a achar no elenco)
   assert.deepEqual(r.linhas.find((l) => l.personagem === 'Clemenza').originais, ['Richard S. Castellano', 'Ator Substituto'])
 })
+
+test('separarNomes: a barra separa os atores com ou sem espaço (Star Wars: Ewoks)', async () => {
+  const { separarNomes } = await import('@/services/dublagemWiki/marcacao')
+  assert.deepEqual(separarNomes('Jim Henshaw/ Denny Delk'), ['Jim Henshaw', 'Denny Delk'])
+  assert.deepEqual(separarNomes('Cree Summer /Jeanne Reynolds'), ['Cree Summer', 'Jeanne Reynolds'])
+  assert.deepEqual(separarNomes('George Buza/Richard Donat'), ['George Buza', 'Richard Donat'])
+  assert.deepEqual(separarNomes('Eric Peterson'), ['Eric Peterson'])
+  assert.deepEqual(separarNomes('Fulano (1ª/2ª temporada) / Beltrano'), ['Fulano', 'Beltrano'])
+})
+
+test('comoCasou: a célula com dois atores casa com o do elenco', async () => {
+  const { comoCasou } = await import('@/utils/correspondenciaWiki')
+  const { separarNomes } = await import('@/services/dublagemWiki/marcacao')
+  const originais = separarNomes('Jim Henshaw/ Denny Delk')
+  const r = comoCasou({ original: originais[0], originais, personagem: 'Wicket W. Warrick' }, [{ id: 1, nome: 'Denny Delk', personagem: 'Wicket' }])
+  assert.equal(r.ator?.id, 1)
+  assert.equal(r.como, 'nome')
+})
+
+test('ficha em texto: "Ator1/ Ator2 (Personagem): Dublador" vira os dois atores do mesmo personagem', async () => {
+  const { interpretarTextoSimples } = await import('@/services/dublagemWiki/textoSimples')
+  const { linhas } = interpretarTextoSimples([
+    'Jim Henshaw/ Denny Delk (Wicket W. Warwick): Oberdan Júnior',
+    'Cree Summer/ Jeanne Reynolds (Princesa Kneesa): Marisa Leal',
+    'Eric Peterson (Teebo): Edna Mayo',
+  ].join('\n'))
+  assert.deepEqual(linhas.map((l) => [l.original, l.originais, l.personagem, l.dubladores[0].nome]), [
+    ['Jim Henshaw', ['Jim Henshaw', 'Denny Delk'], 'Wicket W. Warwick', 'Oberdan Júnior'],
+    ['Cree Summer', ['Cree Summer', 'Jeanne Reynolds'], 'Princesa Kneesa', 'Marisa Leal'],
+    ['Eric Peterson', ['Eric Peterson'], 'Teebo', 'Edna Mayo'],
+  ])
+})

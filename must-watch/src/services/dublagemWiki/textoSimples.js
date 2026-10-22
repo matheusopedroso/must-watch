@@ -134,8 +134,11 @@ export function interpretarTextoSimples(texto) {
     const personagem = ap ? ap[2].trim() : null
     if (semNome(original)) continue
 
+    // "Jim Henshaw/ Denny Delk (Wicket)": dois atores para o mesmo personagem (um por temporada);
+    // a importação procura cada um no elenco do TMDB (utils/correspondenciaWiki.js → comoCasou)
+    const originais = separarForaDeParenteses(original)
     const chave = normalizarNome(original)
-    const atual = porAtor.get(chave) || { personagem, original, dubladores: [] }
+    const atual = porAtor.get(chave) || { personagem, original: originais[0] || original, originais, dubladores: [] }
     for (const parte of separarForaDeParenteses(direita)) {
       const obs = (parte.match(/\((.*)\)/) || [])[1]?.trim() || null
       const nome = parte.replace(/\s*\(.*$/, '').replace(/\?+$/, '').trim()

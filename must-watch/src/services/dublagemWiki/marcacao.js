@@ -214,8 +214,10 @@ export function separarNomesComNota(valor) {
     String(valor || '').replace(/(?:<br\s*\/?>\s*)?<small>([\s\S]*?)<\/small>/gi, (_, nota) => guardar(nota)),
   ).replace(/\(([^)]*)\)/g, (_, nota) => guardar(nota))
 
+  // "Fulano / Beltrano", "Fulano/ Beltrano" e "Fulano/Beltrano": a barra separa com ou sem espaço
+  // (antes só " / " separava, e "Jim Henshaw/ Denny Delk" virava um nome só, sem ator no elenco)
   return texto
-    .split(/\n| \/ |;|,/)
+    .split(/\n|\s*\/\s*|;|,/)
     .map((trecho) => {
       const observacao = [...trecho.matchAll(/⟦(\d+)⟧/g)]
         .map((m) => notas[Number(m[1])])
