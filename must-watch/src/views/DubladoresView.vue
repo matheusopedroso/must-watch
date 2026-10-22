@@ -16,8 +16,9 @@ import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useAcoesDublador } from '@/composables/useAcoesDublador'
 import { ehIdLocal } from '@/utils/pessoaLocal'
 import { naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
+import { duplicadosParecidos } from '@/utils/dubladorParecido'
 import {
-  FILTROS_ADMIN, apareceNaLista, detalheDoDublador as detalhe, opcoesDoDublador, resumoDoDublador as resumo,
+  FILTROS_ADMIN, apareceNaLista, detalheDoDublador as detalhe, opcoesDoDublador, resumoDoDublador as resumo, resumoDoParecido,
 } from '@/utils/dubladores'
 import BotaoAtualizar from '@/components/BotaoAtualizar.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
@@ -34,7 +35,11 @@ const pessoas = usePessoasStore()
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 
 const carregando = ref(false)
-const filtro = ref('todos') // admin: todos | semTmdb | desativados | suspeitos
+const filtro = ref('todos') // admin: todos | semTmdb | desativados | suspeitos | parecidos
+// "Parecidos": cada um → o parecido com mais títulos; só calcula com o filtro aberto
+const parecidos = computed(() => (ehAdmin.value && filtro.value === 'parecidos'
+  ? duplicadosParecidos(dubladores.itens, (id) => pessoas.estaDesativada(id))
+  : new Map()))
 
 // nome e foto corrigidos à mão (pessoas/) ganham do índice
 const nomeDe = (d) => pessoas.complementoDe(d.id)?.nome || d.nome
@@ -46,6 +51,7 @@ const listaDubladores = useListaPesquisavel(lista, {
   filtro: (d) => apareceNaLista({
     ehAdmin: ehAdmin.value, filtro: filtro.value, desativado: pessoas.estaDesativada(d.id), semTmdb: ehIdLocal(d.id),
     suspeito: filtro.value === 'suspeitos' && naoEhNomeDePessoa(d.nome),
+    parecido: parecidos.value.has(d.id),
   }),
   porPagina: 24,
 })
@@ -74,9 +80,13 @@ const abrir = (d) => irPara(router, rotaPessoa(d?.id))
 const dubladorMenu = ref(null)
 const opcoesMenu = computed(() => {
   const d = dubladorMenu.value
-  return opcoesDoDublador(d, { semTmdb: Boolean(d) && ehIdLocal(d.id), temBiografia: Boolean(d && pessoas.complementoDe(d.id)?.biografia) })
+  return opcoesDoDublador(d, {
+    semTmdb: Boolean(d) && ehIdLocal(d.id),
+    temBiografia: Boolean(d && pessoas.complementoDe(d.id)?.biografia),
+    juntarCom: d ? parecidos.value.get(d.id) || null : null,
+  })
 })
-const { escolher: agir, completando, sincronizando, marcando, excluindo } = useAcoesDublador({ nomeDe })
+const { escolher: agir, completando, sincronizando, marcando, excluindo, juntando } = useAcoesDublador({ nomeDe, alvoDe: (d) => parecidos.value.get(d.id) })
 const escolher = (acao) => agir(acao, dubladorMenu.value)
 </script>
 
@@ -118,14 +128,14 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
           :nome="nomeDe(d)"
           :foto="fotoDe(d)"
           :detalhe="detalhe(d)"
-          :resumo="resumo(d)"
+          :resumo="filtro === 'parecidos' ? resumoDoParecido(parecidos.get(d.id)) : resumo(d)"
           :selo="ehAdmin && pessoas.estaDesativada(d.id) ? 'Desativado' : ''"
           :title="`Ver a página de ${nomeDe(d)}`"
           @click="abrir(d)"
         />
         <BotaoMaisAcoes
           v-if="ehAdmin"
-          :ocupado="excluindo === d.id || sincronizando === d.id || marcando === d.id || completando === d.id"
+          :ocupado="excluindo === d.id || sincronizando === d.id || marcando === d.id || completando === d.id || juntando === d.id"
           :rotulo="`Opções de ${nomeDe(d)}`"
           @click="dubladorMenu = d"
         />

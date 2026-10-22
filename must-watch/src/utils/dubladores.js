@@ -12,14 +12,17 @@ export const FILTROS_ADMIN = [
   { id: 'desativados', rotulo: 'Desativados' },
   // nome que não é de gente ("05", "1.01", "A identificar"; utils/nomeDePessoa.js): para excluir pelo "⋮"
   { id: 'suspeitos', rotulo: 'Suspeitos' },
+  // nome igual ou com 1 letra de diferença de quem tem mais títulos (utils/dubladorParecido.js): "Juntar"
+  { id: 'parecidos', rotulo: 'Parecidos' },
 ]
 
 /* quem aparece: desativado nunca para o público; o admin filtra por sem TMDB, desativados ou suspeitos */
-export function apareceNaLista({ ehAdmin, filtro, desativado, semTmdb, suspeito = false }) {
+export function apareceNaLista({ ehAdmin, filtro, desativado, semTmdb, suspeito = false, parecido = false }) {
   if (!ehAdmin) return !desativado
   if (filtro === 'semTmdb') return semTmdb
   if (filtro === 'desativados') return desativado
   if (filtro === 'suspeitos') return suspeito
+  if (filtro === 'parecidos') return parecido
   return true
 }
 
@@ -28,9 +31,16 @@ export const detalheDoDublador = (d) => plural(d.obras, 'título', 'títulos')
 export const resumoDoDublador = (d) => [d.estudios.join(', '), d.titulos.join(' · ')].filter(Boolean).join(' — ')
 
 /* o "⋮" de admin de um cartão da lista (ModalAcoes) */
-export function opcoesDoDublador(d, { semTmdb = false, temBiografia = false } = {}) {
+export function opcoesDoDublador(d, { semTmdb = false, temBiografia = false, juntarCom = null } = {}) {
   if (!d) return []
   return [
+    // duplicado com o nome escrito errado: as dublagens vão para quem tem mais títulos
+    juntarCom && {
+      id: 'juntar',
+      icone: 'trocar',
+      rotulo: `Juntar com ${juntarCom.nome}`,
+      descricao: `${detalheDoDublador(d)} passa para ${juntarCom.nome} (${detalheDoDublador(juntarCom)}) e este cadastro sai da lista`,
+    },
     { id: 'wiki', icone: 'wiki', rotulo: 'Completar pela wiki', descricao: 'Preenche só o que falta (foto, biografia, datas) pela página com o mesmo nome' },
     {
       id: 'descricao',
@@ -78,3 +88,6 @@ export const confirmarExclusao = ({ nome, total, semTmdb }) => ({
 })
 
 export const avisoExcluido = (nome, total) => `${nome} excluído de ${plural(total, 'dublagem', 'dublagens')}`
+
+/* o resumo do cartão no filtro "Parecidos": com quem ele parece */
+export const resumoDoParecido = (alvo) => (alvo ? `Parecido com ${alvo.nome} (${detalheDoDublador(alvo)})` : '')

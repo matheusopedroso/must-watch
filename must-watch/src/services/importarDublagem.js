@@ -14,6 +14,8 @@ import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobo
 import { normalizarNome } from '@/services/dublagemWiki/marcacao'
 import { lembrarNomeLatino } from '@/services/nomesLatinos'
 import { nomeLatino } from '@/utils/nomeLatino'
+import { dubladorDoApp } from '@/utils/dubladorParecido'
+import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
 import { avaliarPagina, comoCasou, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
 
 export const mesmoDublador = (a, b) =>
@@ -45,27 +47,53 @@ async function confirmarDublador(pessoaId) {
   return BRASIL.test(origem.localNascimento)
 }
 
+/*
+ * Os dubladores que o app já tem (a mesma lista da tela de Dubladores, guardada no aparelho por
+ * 1 dia: sem leitura a mais). Fora do app (testes, script) volta vazia.
+ */
+async function dubladoresDoApp() {
+  try {
+    const { useDubladoresStore } = await import('@/stores/dubladores')
+    return await useDubladoresStore().carregar()
+  } catch {
+    return []
+  }
+}
+
 async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, observacao, versoes }, validas) {
   const nome = corrigirNome(nomeLido) // grafias erradas/apelidos → nome certo (src/dados/correcoesDeNomes.js)
   const alvo = normalizarNome(nome)
-  const [achados, desativadas, aprendidos] = await Promise.all([
-    buscarAtores(nome),
+  const [desativadas, aprendidos, doApp] = await Promise.all([
     carregarPessoasDesativadasFirebase().catch(() => ({})),
     apelidos(),
+    dubladoresDoApp(),
   ])
   let base = null
   // 1) você já corrigiu este nome antes: vai direto para a pessoa certa
   const apelido = aprendidos[alvo]
   if (apelido?.nome) base = { id: apelido.id || null, local: apelido.local || null, nome: apelido.nome, foto: null }
-  // 2) mesmo nome no TMDB, que não seja homônimo desativado nem nascido fora do Brasil
+  // 2) já é dublador no app, com o nome igual ou com uma letra de diferença ("Mauro Rams"):
+  //    vai para o que tem mais títulos, em vez de criar uma pessoa nova com o nome errado
+  //    (utils/dubladorParecido.js; o TMDB nem é consultado)
+  if (!base) {
+    const doAppAchado = dubladorDoApp(nome, doApp, (id) => Boolean(desativadas[String(id)]))
+    if (doAppAchado) {
+      const p = pessoaDaBusca(doAppAchado)
+      base = { id: p.id, local: p.local, nome: p.nome, foto: p.foto }
+    }
+  }
+  // 3) mesmo nome no TMDB, que não seja homônimo desativado nem nascido fora do Brasil
+  const achados = base ? [] : await buscarAtores(nome)
   if (!base) {
     for (const p of achados.filter((x) => normalizarNome(x.nome) === alvo && !desativadas[String(x.id)])) {
       if (await confirmarDublador(p.id)) { base = { id: p.id, nome: p.nome, foto: p.foto }; break }
     }
   }
-  // 3) sem confirmação: pessoa do app (sem TMDB)
+  // 4) sem confirmação: pessoa do app (sem TMDB)
   base ||= { id: null, nome, foto: null }
-  return { ...base, estudio: estudio || null, estudios: estudios || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null, versoes: versoes || [] }
+  // a prévia mostra quando o nome da wiki era outro ("escrito Mauro Rams na wiki")
+  const corrigidoDe = normalizarNome(base.nome) !== normalizarNome(nomeLido) ? nomeLido : null
+  return { ...base, corrigidoDe, estudio: estudio || null, estudios: estudios || null, temporadas: (temporadas || []).filter((t) => validas.includes(t)), observacao: observacao || null, versoes: versoes || [] }
 }
 
 const totalDeTemporadas = (midia) => Math.max(0, ...(midia?.tipo === 'serie' ? numerosTemporadas(midia) : []))

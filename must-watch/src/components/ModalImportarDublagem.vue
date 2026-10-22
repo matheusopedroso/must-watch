@@ -286,7 +286,7 @@ async function importar() {
             <span class="previa-voz">
               Voz:
               <template v-for="(d, i) in l.dubladores" :key="d.nome">
-                <b>{{ d.nome }}</b><small v-if="!d.id"> (manual)</small>
+                <b>{{ d.nome }}</b><small v-if="!d.id"> (sem TMDB)</small><small v-if="d.corrigidoDe" class="corrigido"> · na wiki: “{{ d.corrigidoDe }}”</small>
                 <small v-if="d.estudio || estudio || d.temporadas?.length || d.observacao">
                   · {{ [ehSerie ? rotuloTemporadas(d.temporadas) : '', d.estudio || estudio, d.observacao].filter(Boolean).join(' · ') }}
                 </small><template v-if="i < l.dubladores.length - 1">; </template>
@@ -328,6 +328,7 @@ async function importar() {
 </template>
 
 <style scoped>
+.previa-voz .corrigido { color: var(--gold); } /* o nome da wiki era outro (dublador parecido do app) */
 .linha-busca { display: flex; gap: 8px; }
 .area { border-radius: 14px; resize: vertical; font-family: ui-monospace, monospace; font-size: 11.5px; }
 .btn-busca, .btn-principal, .btn-secundario {

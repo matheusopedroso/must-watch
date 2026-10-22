@@ -15,9 +15,11 @@ import { useSincronizarPessoa } from '@/composables/useSincronizarPessoa'
 import { useNaoDublador } from '@/composables/useNaoDublador'
 import { descricaoDublador } from '@/utils/gerarDescricao'
 import { ehIdLocal } from '@/utils/pessoaLocal'
+import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
 import { avisoDaWiki, avisoExcluido, confirmarExclusao } from '@/utils/dubladores'
 
-export function useAcoesDublador({ nomeDe = (d) => d.nome } = {}) {
+// alvoDe(d): o parecido com mais títulos (filtro "Parecidos"), para o "Juntar"
+export function useAcoesDublador({ nomeDe = (d) => d.nome, alvoDe = () => null } = {}) {
   const dubladores = useDubladoresStore()
   const dublagens = useDublagensStore()
   const pessoas = usePessoasStore()
@@ -90,7 +92,40 @@ export function useAcoesDublador({ nomeDe = (d) => d.nome } = {}) {
     }
   }
 
+  /*
+   * "Juntar com …": o duplicado com o nome escrito errado passa todas as dublagens para quem tem
+   * mais títulos (a mesma transferência da página da pessoa) e depois sai, já vazio.
+   * Custo: 1 leitura do índice dele + as gravações da transferência.
+   */
+  const juntando = ref(null)
+  async function juntar(d) {
+    const alvo = alvoDe(d)
+    if (!alvo || juntando.value) return
+    const nome = nomeDe(d)
+    if (!(await ui.confirmar({
+      grupo: 'Dublador duplicado',
+      titulo: `Juntar ${nome} com ${alvo.nome}?`,
+      mensagem: `As dublagens de ${nome} passam para ${alvo.nome}, com estúdio e temporadas. Depois ${nome} sai da lista. Não dá para desfazer.`,
+      confirmar: 'Juntar',
+    }))) return
+    juntando.value = d.id
+    try {
+      const { obras } = await dublagens.carregarDadosDublador(d.id)
+      const chaves = obras.filter((o) => o.atorId).map((o) => `${o.chave}|${o.atorId}`)
+      const r = chaves.length ? await dublagens.transferirDublagens(d.id, pessoaDaBusca(alvo), chaves) : { ok: true, transferidas: 0 }
+      if (!r.ok) { ui.avisar('Não foi possível juntar agora'); return }
+      await dubladores.excluir(d.id) // já sem dublagens: só o cadastro sai
+      dubladores.atualizar(String(alvo.id), { obras: (Number(alvo.obras) || 0) + (r.transferidas || 0) })
+      ui.avisar(`${nome} juntado com ${alvo.nome} ✓ (${r.transferidas || 0} dublagens)`)
+    } catch {
+      ui.avisar('Não foi possível juntar agora')
+    } finally {
+      juntando.value = null
+    }
+  }
+
   const ACOES = {
+    juntar,
     wiki: completarPelaWiki,
     descricao: gerarDescricao,
     sincronizar: sincronizarDublador,
@@ -99,5 +134,5 @@ export function useAcoesDublador({ nomeDe = (d) => d.nome } = {}) {
   }
   const escolher = (acao, d) => (d ? ACOES[acao]?.(d) : undefined)
 
-  return { escolher, completando, gerandoDescricao, sincronizando, marcando, excluindo }
+  return { escolher, completando, gerandoDescricao, sincronizando, marcando, excluindo, juntando }
 }
