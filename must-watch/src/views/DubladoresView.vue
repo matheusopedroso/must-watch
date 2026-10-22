@@ -15,6 +15,7 @@ import { usePessoasStore } from '@/stores/pessoas'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useAcoesDublador } from '@/composables/useAcoesDublador'
 import { ehIdLocal } from '@/utils/pessoaLocal'
+import { naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
 import {
   FILTROS_ADMIN, apareceNaLista, detalheDoDublador as detalhe, opcoesDoDublador, resumoDoDublador as resumo,
 } from '@/utils/dubladores'
@@ -33,7 +34,7 @@ const pessoas = usePessoasStore()
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 
 const carregando = ref(false)
-const filtro = ref('todos') // admin: todos | semTmdb | desativados
+const filtro = ref('todos') // admin: todos | semTmdb | desativados | suspeitos
 
 // nome e foto corrigidos à mão (pessoas/) ganham do índice
 const nomeDe = (d) => pessoas.complementoDe(d.id)?.nome || d.nome
@@ -44,6 +45,7 @@ const listaDubladores = useListaPesquisavel(lista, {
   textoDe: (d) => [nomeDe(d), ...d.titulos, ...d.estudios],
   filtro: (d) => apareceNaLista({
     ehAdmin: ehAdmin.value, filtro: filtro.value, desativado: pessoas.estaDesativada(d.id), semTmdb: ehIdLocal(d.id),
+    suspeito: filtro.value === 'suspeitos' && naoEhNomeDePessoa(d.nome),
   }),
   porPagina: 24,
 })

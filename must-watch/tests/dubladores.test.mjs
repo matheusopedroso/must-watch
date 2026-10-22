@@ -13,7 +13,7 @@ test('apareceNaLista: público nunca vê desativado; admin filtra', () => {
   assert.equal(apareceNaLista({ ehAdmin: true, filtro: 'semTmdb', semTmdb: false }), false)
   assert.equal(apareceNaLista({ ehAdmin: true, filtro: 'semTmdb', semTmdb: true }), true)
   assert.equal(apareceNaLista({ ehAdmin: true, filtro: 'desativados', desativado: false }), false)
-  assert.deepEqual(FILTROS_ADMIN.map((f) => f.id), ['todos', 'semTmdb', 'desativados'])
+  assert.deepEqual(FILTROS_ADMIN.map((f) => f.id), ['todos', 'semTmdb', 'desativados', 'suspeitos'])
 })
 
 test('textos do cartão', () => {

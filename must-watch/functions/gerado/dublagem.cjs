@@ -221,6 +221,53 @@ function compactarIndiceDublador(dados = {}) {
 	};
 }
 //#endregion
+//#region src/utils/nomeDePessoa.js
+var semAcento = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+var MARCADORES = /* @__PURE__ */ new Set([
+	"a identificar",
+	"nao identificado",
+	"nao identificada",
+	"nao identificados",
+	"sem identificacao",
+	"desconhecido",
+	"desconhecida",
+	"desconhecidos",
+	"a definir",
+	"indefinido",
+	"nao informado",
+	"nao creditado",
+	"nao creditada",
+	"sem credito",
+	"nenhum",
+	"ninguem",
+	"n a",
+	"na",
+	"nd",
+	"tba",
+	"tbd",
+	"unknown",
+	"varios",
+	"diversos",
+	"elenco",
+	"elenco adicional",
+	"vozes adicionais",
+	"outros",
+	"sem dublagem",
+	"nao dublado",
+	"nao dublada",
+	"mesmo ator",
+	"o proprio",
+	"a propria",
+	"original"
+]);
+function naoEhNomeDePessoa(nome) {
+	const texto = semAcento(nome).replace(/[\s.,;:!?'"()[\]{}*/\\–—-]+/g, " ").trim();
+	if (!texto) return true;
+	if ((texto.match(/\p{L}/gu) || []).length < 2) return true;
+	if (/^(s\d+\s*e\d+|ep\s*\d+|epis[oó]dio\s*\d+|\d+\s*x\s*\d+|temporada\s*\d+|\d+\s*temporada|parte\s*\d+)$/.test(texto)) return true;
+	return MARCADORES.has(texto);
+}
+//#endregion
 //#region src/utils/gravacoesDublagem.js
 var REVISOES = ["automatica", "conferida"];
 var chaveIndiceDublagem = (chave, atorId) => `${chave}|${atorId}`;
@@ -260,7 +307,7 @@ function limparListaDublagem(lista, tipo) {
 			versoes: limparVersoesDoDublador(d?.versoes),
 			origem: origemValida(d?.origem)
 		};
-	}).filter((d) => d.nome).slice(0, 10);
+	}).filter((d) => d.nome && !naoEhNomeDePessoa(d.nome)).slice(0, 10);
 	if (limpa.length === 1) limpa[0].temporadas = [];
 	return limpa;
 }

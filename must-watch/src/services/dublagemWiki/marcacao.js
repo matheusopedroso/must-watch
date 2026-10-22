@@ -2,6 +2,7 @@
  Leitura básica do wikitexto: limpar marcação, campos de infobox, seções,
  células e tabelas, nomes e estúdios.
 */
+import { naoEhNomeDePessoa } from '../../utils/nomeDePessoa.js'
 
 /* ------------------------------------------------------------------
  * Leitura do wikitexto
@@ -225,7 +226,7 @@ export function separarNomesComNota(valor) {
         .join('; ')
       return { nome: trecho.replace(/⟦\d+⟧/g, '').replace(/\s+/g, ' ').trim(), observacao: observacao || null }
     })
-    .filter((d) => !semValor(d.nome))
+    .filter((d) => !semValor(d.nome) && !naoEhNomeDePessoa(d.nome)) // "05", "1.01", "A identificar"
 }
 
 export const separarNomes = (valor) => separarNomesComNota(valor).map((d) => d.nome)

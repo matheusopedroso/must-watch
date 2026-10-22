@@ -13,6 +13,7 @@ import { normalizarFicha } from '@/utils/fichaDublagem'
 import { limparVersoesDoDublador } from '@/utils/versoesDublagem'
 import { limparNomeEstudio } from '@/utils/nomeEstudio'
 import { entradaParaGravar } from '@/utils/indiceCompacto'
+import { naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
 
 export const REVISOES = ['automatica', 'conferida']
 
@@ -80,7 +81,7 @@ function limparListaDublagem(lista, tipo) {
         origem: origemValida(d?.origem),
       }
     })
-    .filter((d) => d.nome)
+    .filter((d) => d.nome && !naoEhNomeDePessoa(d.nome)) // última trava: "05", "A identificar" não viram pessoa
     .slice(0, 10)
   // temporadas só fazem sentido quando há mais de um dublador
   if (limpa.length === 1) limpa[0].temporadas = []

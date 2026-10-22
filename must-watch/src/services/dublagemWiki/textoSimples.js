@@ -2,6 +2,7 @@
  Ficha de dublagem colada como texto simples (fora da wiki).
 */
 import { normalizarNome } from './marcacao.js'
+import { naoEhNomeDePessoa } from '../../utils/nomeDePessoa.js'
 
 /* ------------------------------------------------------------------
  * Texto simples colado (fichas de dublagem fora da wiki), ex.:
@@ -79,7 +80,8 @@ function dividirLinha(linha) {
   return [linha.slice(inicio, ultimo).trim(), linha.slice(ultimo + 1).trim(), pontos.length > 1 ? linha.slice(0, pontos[0]).trim() : null]
 }
 
-const semNome = (nome) => !nome || /^\?+$/.test(nome) || /^n[aã]o credit/i.test(nome)
+// sem nome de gente: "?", "não creditado", "05", "1.01", "A identificar" (utils/nomeDePessoa.js)
+const semNome = (nome) => !nome || /^\?+$/.test(nome) || /^n[aã]o credit/i.test(nome) || naoEhNomeDePessoa(nome)
 
 export function interpretarTextoSimples(texto) {
   const estudios = [] // { nome, temporadas }

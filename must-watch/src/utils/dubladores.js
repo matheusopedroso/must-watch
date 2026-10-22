@@ -10,13 +10,16 @@ export const FILTROS_ADMIN = [
   { id: 'todos', rotulo: 'Todos' },
   { id: 'semTmdb', rotulo: 'Sem TMDB' },
   { id: 'desativados', rotulo: 'Desativados' },
+  // nome que não é de gente ("05", "1.01", "A identificar"; utils/nomeDePessoa.js): para excluir pelo "⋮"
+  { id: 'suspeitos', rotulo: 'Suspeitos' },
 ]
 
-/* quem aparece: desativado nunca para o público; o admin filtra por sem TMDB ou desativados */
-export function apareceNaLista({ ehAdmin, filtro, desativado, semTmdb }) {
+/* quem aparece: desativado nunca para o público; o admin filtra por sem TMDB, desativados ou suspeitos */
+export function apareceNaLista({ ehAdmin, filtro, desativado, semTmdb, suspeito = false }) {
   if (!ehAdmin) return !desativado
   if (filtro === 'semTmdb') return semTmdb
   if (filtro === 'desativados') return desativado
+  if (filtro === 'suspeitos') return suspeito
   return true
 }
 
