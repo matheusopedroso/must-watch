@@ -167,6 +167,60 @@ function normalizarFicha(ficha) {
 	return { versoes: comIds(versoesLimpas).map(semNumero) };
 }
 //#endregion
+//#region src/utils/indiceCompacto.js
+var CAMPOS_OPCIONAIS = [
+	"personagem",
+	"atorFoto",
+	"poster",
+	"ano",
+	"estudio",
+	"estudios",
+	"temporadas",
+	"observacao",
+	"origem"
+];
+var vazio = (v) => v === null || v === void 0 || v === "" || Array.isArray(v) && !v.length;
+function entradaParaGravar(entrada = {}, apagar = () => null) {
+	const saida = {};
+	for (const [campo, valor] of Object.entries(entrada)) {
+		if (campo === "dubladorFoto") continue;
+		saida[campo] = CAMPOS_OPCIONAIS.includes(campo) && vazio(valor) ? apagar() : valor;
+	}
+	saida.dubladorFoto = apagar();
+	return saida;
+}
+function fotoDoDublador(dados = {}) {
+	if (dados.foto) return String(dados.foto);
+	const contagem = /* @__PURE__ */ new Map();
+	for (const e of Object.values(dados.obras || {})) if (e?.dubladorFoto) contagem.set(e.dubladorFoto, (contagem.get(e.dubladorFoto) || 0) + 1);
+	return [...contagem].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+}
+function compactarIndiceDublador(dados = {}) {
+	const foto = fotoDoDublador(dados);
+	let mudou = Boolean(foto && !dados.foto);
+	const obras = {};
+	for (const [chave, entrada] of Object.entries(dados.obras && typeof dados.obras === "object" ? dados.obras : {})) {
+		if (!entrada || typeof entrada !== "object") {
+			obras[chave] = entrada;
+			continue;
+		}
+		const limpa = {};
+		for (const [campo, valor] of Object.entries(entrada)) {
+			if (campo === "dubladorFoto" || CAMPOS_OPCIONAIS.includes(campo) && vazio(valor)) {
+				mudou = true;
+				continue;
+			}
+			limpa[campo] = valor;
+		}
+		obras[chave] = limpa;
+	}
+	return {
+		obras,
+		foto,
+		mudou
+	};
+}
+//#endregion
 //#region src/utils/gravacoesDublagem.js
 var REVISOES = ["automatica", "conferida"];
 var chaveIndiceDublagem = (chave, atorId) => `${chave}|${atorId}`;
@@ -259,20 +313,20 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 			if (!idIndice) continue;
 			const alvo = noDublador(idIndice);
 			alvo.nome = d.nome;
-			alvo.obras[chaveIndice] = {
+			if (d.foto) alvo.foto = d.foto;
+			alvo.obras[chaveIndice] = entradaParaGravar({
 				...dadosObra,
 				atorId,
 				atorNome: String(nomeDoAtor(ator)).slice(0, 120),
 				atorFoto: textoDublagem(ator.foto, 300),
 				personagem: textoDublagem(ator.personagem, 200),
-				dubladorFoto: d.foto || null,
 				...estudiosNoIndice(d),
 				temporadas: d.temporadas,
 				observacao: d.observacao,
 				origem: d.origem,
 				atualizadoEm: agora,
 				...idsAnteriores.has(idIndice) ? {} : { adicionadoEm: agora }
-			};
+			}, deleteField);
 		}
 		porAtor.set(atorId, {
 			nome: String(ator.nome || "").slice(0, 120),
@@ -311,6 +365,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 			id: /^\d+$/.test(String(id)) ? Number(id) : id,
 			nome: dados.nome
 		});
+		if (dados.foto) valor.foto = dados.foto;
 		gravacoes.push([`dubladores/${id}`, valor]);
 	}
 	for (const [id, dados] of porAtor) gravacoes.push([`atoresDublados/${id}`, {
@@ -348,6 +403,8 @@ function idDoVideoYoutube(texto) {
 	return id && CODIGO.test(id) ? id : null;
 }
 //#endregion
+exports.compactarIndiceDublador = compactarIndiceDublador;
+exports.entradaParaGravar = entradaParaGravar;
 exports.idDoVideoYoutube = idDoVideoYoutube;
 exports.idLocalDe = idLocalDe;
 exports.idValidoDublagem = idValidoDublagem;

@@ -171,7 +171,8 @@ function comCorrecoes(docsDubladores, correcoes) {
 
 // grava só os dois campos de cada entrada (a função espelharVinculos leva para vinculos/ e estúdios)
 async function gravarCorrecoes(db, correcoes) {
-  const { FieldPath } = require('firebase-admin/firestore')
+  const { FieldPath, FieldValue } = require('firebase-admin/firestore')
+  const ouApaga = (v) => (v === null || v === undefined || (Array.isArray(v) && !v.length) ? FieldValue.delete() : v) // vazio não fica no índice
   const porDublador = new Map()
   for (const c of correcoes) {
     if (!porDublador.has(c.dubladorId)) porDublador.set(c.dubladorId, [])
@@ -181,8 +182,8 @@ async function gravarCorrecoes(db, correcoes) {
   let falhas = 0
   for (const [id, lista] of porDublador) {
     const pares = lista.flatMap((c) => [
-      new FieldPath('obras', c.chaveIndice, 'estudio'), c.estudio,
-      new FieldPath('obras', c.chaveIndice, 'estudios'), c.estudios,
+      new FieldPath('obras', c.chaveIndice, 'estudio'), ouApaga(c.estudio),
+      new FieldPath('obras', c.chaveIndice, 'estudios'), ouApaga(c.estudios),
     ])
     escritor.update(db.collection('dubladores').doc(id), ...pares).catch(() => { falhas++ })
   }

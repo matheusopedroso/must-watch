@@ -112,23 +112,10 @@ async function conferirFalecimentos(db, { gravar = true, agora = Date.now() } = 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onSchedule } = require('firebase-functions/v2/scheduler')
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
-  const { getMessaging } = require('firebase-admin/messaging')
   const { logger } = require('firebase-functions')
-  const { aparelhosDoUsuario, enviar, soOsTokens } = require('./notificacoes')
-  const { quemRecebe } = require('./avisosAdmin')
+  const { avisarAdmins } = require('./avisosAdmin')
 
-  async function avisarAdmin(resultado) {
-    const mensagem = mensagemDosFalecimentos(resultado.marcados, resultado.conferir)
-    if (!mensagem) return
-    const prefs = await db.collection('admin').doc('avisos').get()
-    for (const uid of quemRecebe(prefs.exists ? prefs.data() : {}, 'falecimentos')) {
-      try {
-        await enviar(db, getMessaging(), soOsTokens(await aparelhosDoUsuario(db, uid)), { ...mensagem, imagem: null }, logger)
-      } catch (erro) {
-        logger.warn(`Aviso de falecimentos falhou: ${erro.message}`)
-      }
-    }
-  }
+  const avisarAdmin = (resultado) => avisarAdmins(db, 'falecimentos', mensagemDosFalecimentos(resultado.marcados, resultado.conferir))
 
   // segunda, 8h (horário de São Paulo)
   exports.falecimentosSemanal = onSchedule({ ...REGION_OPTIONS, schedule: '0 8 * * 1', timeZone: 'America/Sao_Paulo', timeoutSeconds: 300 }, async () => {

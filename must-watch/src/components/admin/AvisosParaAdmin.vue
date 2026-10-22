@@ -16,6 +16,7 @@ const TIPOS = [
   { id: 'editores', rotulo: 'Pedidos de editores' },
   { id: 'lista', rotulo: 'Lista de espera' },
   { id: 'falecimentos', rotulo: 'Falecimentos (Wikidata)' },
+  { id: 'documentos', rotulo: 'Documentos acima de 50% (domingo)' },
 ]
 
 const ui = useUiStore()
@@ -28,7 +29,7 @@ async function chamar(dados = {}) {
   preferencias.value = r.preferencias
   aparelhos.value = r.aparelhos || 0
 }
-onMounted(() => chamar().catch(() => { preferencias.value = { ativo: false, relatos: true, editores: true, lista: true, falecimentos: true } }))
+onMounted(() => chamar().catch(() => { preferencias.value = { ativo: false, relatos: true, editores: true, lista: true, falecimentos: true, documentos: true } }))
 
 async function mudar(mudanca) {
   if (salvando.value || !preferencias.value) return

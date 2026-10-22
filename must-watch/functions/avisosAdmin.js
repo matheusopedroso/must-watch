@@ -2,7 +2,7 @@
  * Avisos para o admin no celular: chegou um relato, um pedido de editor ou alguém entrou na lista
  * de espera → notificação na hora, sem precisar abrir o painel.
  *
- * Quem recebe e o quê: `admin/avisos` ({ uids: { [uid]: { relatos, editores, lista, falecimentos } } }), que só o
+ * Quem recebe e o quê: `admin/avisos` ({ uids: { [uid]: { relatos, editores, lista, falecimentos, documentos } } }), que só o
  * servidor lê (sem regra no Firestore = ninguém do app lê nem grava). O admin liga e desliga em
  * Admin → Integrações e testes (função avisosAdminPreferencias). Os aparelhos são os mesmos dos
  * avisos de episódio (usuarios/{uid}/aparelhos): é preciso ter ligado "Avisos no celular" ali.
@@ -18,8 +18,11 @@ const { aparelhosDoUsuario, enviar, soOsTokens } = require('./notificacoes')
 const REGIAO_BANCO = 'southamerica-east1'
 const DOC_PREFERENCIAS = ['admin', 'avisos']
 // falecimentos: a rotina semanal do Wikidata (falecimentos.js) marcou ou pede conferência
-const TIPOS = ['relatos', 'editores', 'lista', 'falecimentos']
-const PADRAO = { relatos: true, editores: true, lista: true, falecimentos: true }
+// documentos: a rotina de domingo (vinculos.js) achou um documento acima de 50% de 1 MB
+const TIPOS = ['relatos', 'editores', 'lista', 'falecimentos', 'documentos']
+const PADRAO = { relatos: true, editores: true, lista: true, falecimentos: true, documentos: true }
+const LIMITE_DOC = 1_048_576
+const ALERTA_DOC = 0.5
 
 const ROTULO_RELATO = { problema: 'Algo não funciona', dublagem: 'Dublagem errada', ideia: 'Sugestão', importacao: 'Caso de importação' }
 const ROTULO_PEDIDO = { atores: 'tirar dubladores', ficha: 'mudar a ficha', obra: 'apagar a dublagem inteira' }
@@ -63,6 +66,26 @@ function mensagemAdmin(tipo, d = {}) {
   return null
 }
 
+/*
+ * indices/saude (vinculos.js → registrarSaude) → o aviso de documentos grandes, ou null.
+ * Dublador e índice da Busca não se dividem sozinhos: acima de 50% é hora de planejar (o índice
+ * do dublador trava em 2000 obras, ~55%). Os estúdios se dividem sozinhos: ficam de fora.
+ */
+function mensagemDocumentos(saude = {}, limite = Number(saude?.limite) || LIMITE_DOC) {
+  const pct = (bytes) => Math.round((Number(bytes) / limite) * 100)
+  const grandes = [
+    ...(saude?.dubladores || []).filter((d) => d.bytes > ALERTA_DOC * limite).map((d) => `${d.nome || d.id} (${pct(d.bytes)}%)`),
+    ...(saude?.busca?.bytes > ALERTA_DOC * limite ? [`índice da Busca (${pct(saude.busca.bytes)}%)`] : []),
+  ]
+  if (!grandes.length) return null
+  return {
+    titulo: 'Documento perto do limite',
+    corpo: `Acima de 50% de 1 MB: ${grandes.slice(0, 3).join(', ')}${grandes.length > 3 ? ` e mais ${grandes.length - 3}` : ''}.`,
+    link: '/admin/auditoria',
+    tag: 'admin-documentos',
+  }
+}
+
 /* preferências gravadas → os uids que querem esse tipo (sem quem criou o documento) */
 function quemRecebe(preferencias = {}, tipo, autorUid = '') {
   return Object.entries(preferencias.uids || {})
@@ -77,27 +100,33 @@ function limparPreferencias(dados = {}) {
   return limpo
 }
 
+/*
+ * Manda { titulo, corpo, link, tag } a cada admin que quer esse tipo (também para as rotinas:
+ * falecimentos.js, vinculos.js). 1 leitura das preferências + 1 dos aparelhos de cada admin.
+ */
+async function avisarAdmins(db, tipo, mensagem, autorUid = '') {
+  if (!mensagem) return 0
+  const { getMessaging } = require('firebase-admin/messaging')
+  const { logger } = require('firebase-functions')
+  const snap = await db.collection(DOC_PREFERENCIAS[0]).doc(DOC_PREFERENCIAS[1]).get()
+  const uids = quemRecebe(snap.exists ? snap.data() : {}, tipo, autorUid)
+  for (const uid of uids) {
+    try {
+      const tokens = soOsTokens(await aparelhosDoUsuario(db, uid))
+      await enviar(db, getMessaging(), tokens, { ...mensagem, imagem: null }, logger)
+    } catch (erro) {
+      logger.warn(`Aviso ao admin (${tipo}) falhou: ${erro.message}`)
+    }
+  }
+  return uids.length
+}
+
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onDocumentCreated } = require('firebase-functions/v2/firestore')
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
-  const { getMessaging } = require('firebase-admin/messaging')
-  const { logger } = require('firebase-functions')
   const refPreferencias = () => db.collection(DOC_PREFERENCIAS[0]).doc(DOC_PREFERENCIAS[1])
 
-  async function avisar(tipo, dados, autorUid) {
-    const mensagem = mensagemAdmin(tipo, dados)
-    if (!mensagem) return
-    const snap = await refPreferencias().get()
-    const uids = quemRecebe(snap.exists ? snap.data() : {}, tipo, autorUid)
-    for (const uid of uids) {
-      try {
-        const tokens = soOsTokens(await aparelhosDoUsuario(db, uid))
-        await enviar(db, getMessaging(), tokens, { ...mensagem, imagem: null }, logger)
-      } catch (erro) {
-        logger.warn(`Aviso ao admin (${tipo}) falhou: ${erro.message}`)
-      }
-    }
-  }
+  const avisar = (tipo, dados, autorUid) => avisarAdmins(db, tipo, mensagemAdmin(tipo, dados), autorUid)
 
   const gatilho = (caminho, tipo, autor) => onDocumentCreated({ document: caminho, region: REGIAO_BANCO }, async (evento) => {
     const dados = evento.data?.data() || {}
@@ -121,4 +150,4 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   })
 }
 
-module.exports = { registrar, mensagemAdmin, quemRecebe, limparPreferencias, TIPOS }
+module.exports = { registrar, mensagemAdmin, mensagemDocumentos, avisarAdmins, quemRecebe, limparPreferencias, TIPOS }

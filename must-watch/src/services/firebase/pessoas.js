@@ -240,7 +240,7 @@ export function listaDeDubladores(docs = []) {
     const chaves = new Set()
     const titulos = []
     const estudios = new Set()
-    let foto = null
+    let foto = dados.foto || null // a foto fica no documento; as obras antigas ainda a trazem
     for (const e of entradas) {
       if (!e?.chave || chaves.has(e.chave)) continue
       chaves.add(e.chave)

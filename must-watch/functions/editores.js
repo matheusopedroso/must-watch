@@ -211,7 +211,8 @@ function gravacoesDoEditor(chave, conferido, obra, atual, existentes, apagar, ag
   return gravacoes.map(([caminho, valor]) => {
     if (caminho.startsWith('dubladores/') || caminho.startsWith('atoresDublados/')) {
       if (!existentes.has(caminho)) return [caminho, valor]
-      return [caminho, { obras: valor.obras }]
+      // quem já existe: só as obras desta obra (e a foto do dublador, que agora fica no documento)
+      return [caminho, { obras: valor.obras, ...(valor.foto && caminho.startsWith('dubladores/') ? { foto: valor.foto } : {}) }]
     }
     if (caminho === 'indices/pessoasLocais') {
       const pessoas = Object.fromEntries(Object.entries(valor.pessoas || {}).filter(([id]) => !existentes.has(`dubladores/${id}`)))

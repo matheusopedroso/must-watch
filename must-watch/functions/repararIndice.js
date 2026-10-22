@@ -133,10 +133,18 @@ async function gravarReparo(db, { prontas = [], apagaveis = [] }) {
   let falhas = 0
   const vigiar = (p) => p.catch(() => { falhas++ })
   const escritor = db.bulkWriter()
-  // set com merge: cria o documento de quem ainda não tinha
+  const { entradaParaGravar } = require('./gerado/dublagem.cjs')
+  const apagar = () => FieldValue.delete()
+  // set com merge: cria o documento de quem ainda não tinha; a obra vai enxuta e a foto do
+  // dublador fica no documento (src/utils/indiceCompacto.js)
   for (const p of prontas) {
     const ref = db.collection('dubladores').doc(String(p.dubladorId))
-    vigiar(escritor.set(ref, { ...(p.nome ? { nome: p.nome } : {}), obras: { [p.chaveIndice]: p.entrada } }, { merge: true }))
+    const foto = p.entrada?.dubladorFoto
+    vigiar(escritor.set(ref, {
+      ...(p.nome ? { nome: p.nome } : {}),
+      ...(foto ? { foto } : {}),
+      obras: { [p.chaveIndice]: entradaParaGravar(p.entrada, apagar) },
+    }, { merge: true }))
   }
   await escritor.flush()
   for (const a of apagaveis) {

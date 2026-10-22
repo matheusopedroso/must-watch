@@ -12,6 +12,7 @@ import { limparTemporadas } from '@/utils/temporadas'
 import { normalizarFicha } from '@/utils/fichaDublagem'
 import { limparVersoesDoDublador } from '@/utils/versoesDublagem'
 import { limparNomeEstudio } from '@/utils/nomeEstudio'
+import { entradaParaGravar } from '@/utils/indiceCompacto'
 
 export const REVISOES = ['automatica', 'conferida']
 
@@ -146,13 +147,14 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
       if (!idIndice) continue
       const alvo = noDublador(idIndice)
       alvo.nome = d.nome
-      alvo.obras[chaveIndice] = {
+      // a foto do dublador vai UMA vez no documento (não em cada obra: utils/indiceCompacto.js)
+      if (d.foto) alvo.foto = d.foto
+      alvo.obras[chaveIndice] = entradaParaGravar({
         ...dadosObra,
         atorId,
         atorNome: String(nomeDoAtor(ator)).slice(0, 120), // 朝倉あき → "Aki Asakura" quando o TMDB tem
         atorFoto: textoDublagem(ator.foto, 300),
         personagem: textoDublagem(ator.personagem, 200),
-        dubladorFoto: d.foto || null, // foto do dublador (TMDB) para telas que só leem o índice
         // nomes, para a página de cada estúdio: os por temporada e os das versões em que ele
         // está (Double Sound E Delart, para quem dubla na 2ª e na 3ª dublagem)
         ...estudiosNoIndice(d),
@@ -163,7 +165,7 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
         // só quando o par é novo: a gravação é com merge, então editar depois mantém a data
         // original — é ela que diz "título novo com a voz de…" para quem segue o dublador
         ...(idsAnteriores.has(idIndice) ? {} : { adicionadoEm: agora }),
-      }
+      }, deleteField) // vazio não é gravado (e apaga o valor antigo)
     }
     // índice do ator
     porAtor.set(atorId, {
@@ -199,6 +201,7 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
   for (const [id, dados] of porDublador) {
     const valor = { obras: dados.obras }
     if (dados.nome) Object.assign(valor, { id: /^\d+$/.test(String(id)) ? Number(id) : id, nome: dados.nome })
+    if (dados.foto) valor.foto = dados.foto
     gravacoes.push([`dubladores/${id}`, valor])
   }
   for (const [id, dados] of porAtor) {

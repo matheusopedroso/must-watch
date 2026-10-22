@@ -29,9 +29,9 @@ test('quemRecebe: só quem ligou, com o tipo ligado, e nunca quem criou', () => 
   assert.deepEqual(quemRecebe({}, 'lista'), [])
 })
 
-test('limparPreferencias: só os três tipos e o ligado, em booleano', () => {
-  assert.deepEqual(limparPreferencias({ ativo: true, relatos: false, lixo: 'x' }), { ativo: true, relatos: false, editores: true, lista: true, falecimentos: true })
-  assert.deepEqual(limparPreferencias(), { ativo: true, relatos: true, editores: true, lista: true, falecimentos: true })
+test('limparPreferencias: só os tipos conhecidos e o ligado, em booleano', () => {
+  assert.deepEqual(limparPreferencias({ ativo: true, relatos: false, lixo: 'x' }), { ativo: true, relatos: false, editores: true, lista: true, falecimentos: true, documentos: true })
+  assert.deepEqual(limparPreferencias(), { ativo: true, relatos: true, editores: true, lista: true, falecimentos: true, documentos: true })
 })
 
 test('regras: de admin/ o app só lê o resumo; avisos e gravações ficam com o servidor', () => {
@@ -40,4 +40,13 @@ test('regras: de admin/ o app só lê o resumo; avisos e gravações ficam com o
   assert.match(bloco, /allow get: if isAdmin\(\) && docId == 'resumo';/)
   assert.doesNotMatch(bloco, /allow (write|create|update|delete|list|read)/)
   assert.doesNotMatch(regras, /match \/\{document=\*\*\}/)
+})
+
+test('mensagemDocumentos: dublador ou índice da Busca acima de 50%; estúdio fica de fora', () => {
+  const { mensagemDocumentos } = require('../functions/avisosAdmin.js')
+  const MB = 1_048_576
+  assert.equal(mensagemDocumentos({ limite: MB, dubladores: [{ nome: 'Mauro Ramos', bytes: 0.3 * MB }], busca: { bytes: 0.4 * MB } }), null)
+  const m = mensagemDocumentos({ limite: MB, dubladores: [{ nome: 'Mauro Ramos', bytes: 0.55 * MB }], busca: { bytes: 0.6 * MB }, estudios: [{ slug: 'delart', maiorParte: 0.9 * MB }] })
+  assert.equal(m.corpo, 'Acima de 50% de 1 MB: Mauro Ramos (55%), índice da Busca (60%).')
+  assert.equal(m.link, '/admin/auditoria')
 })

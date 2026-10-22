@@ -6,6 +6,7 @@ import { idLocalDe } from '@/utils/pessoaLocal'
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
 import { juntarNoIndiceLocais } from '../pessoas.js'
 import { idValidoDublagem } from './obra.js'
+import { entradaDoIndice, entradaParaGravar } from '@/utils/indiceCompacto'
 
 export async function carregarDubladoresDoAtorFirebase(atorId) {
   if (!firebaseConfigurado || !atorId) return []
@@ -65,7 +66,7 @@ export async function sincronizarPessoaFirebase(pessoaId, { nome, foto }) {
   // 1) como dublador
   const comoDublador = await lerDoc('dubladores', id)
   if (comoDublador) {
-    juntar('dubladores', id, { id, nome: nomeLimpo })
+    juntar('dubladores', id, { id, nome: nomeLimpo, ...(fotoLimpa ? { foto: fotoLimpa } : {}) }) // a foto fica no documento
     for (const entrada of Object.values(comoDublador.obras || {})) {
       if (!entrada?.chave || !entrada?.atorId) continue
       const obra = await lerDoc('dublagens', entrada.chave)
@@ -201,13 +202,15 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
       id: idValidoDublagem(destino?.id),
       local: destinoLocal,
       nome: nomeDestino,
+      ...(fotoDestino ? { foto: fotoDestino } : {}),
       obras: {
-        [chaveIndice]: {
+        // enxuta (utils/indiceCompacto.js): sem a foto de quem era antes, sem campo vazio
+        [chaveIndice]: entradaParaGravar({
           ...entrada,
           estudio: entradaDestino?.estudio ?? entrada.estudio ?? null,
           temporadas: entradaDestino?.temporadas ?? [],
           atualizadoEm: Date.now(),
-        },
+        }, deleteField),
       },
     })
     atores.add(Number(atorId))
@@ -244,6 +247,7 @@ export async function carregarPerfilEDublagensDoDubladorFirebase(dubladorId) {
   const obras = dados.obras && typeof dados.obras === 'object'
     ? Object.values(dados.obras)
       .filter((o) => o?.chave && o?.id)
+      .map((o) => entradaDoIndice(o, dados)) // os campos vazios não são gravados: voltam com o padrão
       .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
     : []
 

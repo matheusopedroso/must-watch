@@ -1,6 +1,7 @@
 /*
  * Rotina semanal (domingo 4h, função reconstruirEstudiosSemanal) e script
  * reconstruir-estudios.js: UMA leitura de dubladores/ e uma de dublagens/ para tudo:
+ *   0. índice dos dubladores enxuto (obras sem campo vazio, foto no documento; compactarIndices.js)
  *   1. limpeza dos vínculos soltos no índice reverso (dubladores/{id}.obras sem par em dublagens/)
  *  1b. estúdio de cada versão no índice (quem dubla na 2ª e na 3ª dublagem é dos dois estúdios;
  *      estudiosVersoes.js): acerta as dublagens antigas e as fichas editadas depois
@@ -26,6 +27,7 @@ const { semRevisao, marcarAntigasComoAutomaticas } = require('./revisaoDublagem'
 const { montarPersonagens, gravarPersonagens, resumoDosPersonagens } = require('./personagens')
 const { montarRedublagens, gravarRedublagens } = require('./redublagens')
 const { prepararReparo, gravarReparo, comReparo } = require('./repararIndice')
+const { planoDeCompactacao, comCompactacao, gravarCompactacao } = require('./compactarIndices')
 const { correcoesDeEstudios, resumoDasVersoes, listaDePendentes, gravarPendentes, comCorrecoes, gravarCorrecoes } = require('./estudiosVersoes')
 
 // trava de segurança: muitas sobras de uma vez indica erro de comparação, não sujeira de verdade
@@ -37,8 +39,14 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
     db.collection('dublagens').get(),
   ])
 
+  // 0. índice enxuto: regrava uma vez só quem ainda tem obra "gorda" (o resto da rotina já usa a versão enxuta)
+  const planoCompacto = planoDeCompactacao(dubladores.docs)
+  const compactacao = { pendentes: planoCompacto.length, compactados: 0, falhas: 0 }
+  if (gravar && planoCompacto.length) Object.assign(compactacao, await gravarCompactacao(db, planoCompacto))
+  const docsLidos = comCompactacao(dubladores.docs, planoCompacto)
+
   // 1. vínculos soltos
-  const { orfaos, revisar, faltando, exemplosFaltando, ausentes, totalIndice } = encontrarOrfaos(dubladores.docs, dublagens.docs)
+  const { orfaos, revisar, faltando, exemplosFaltando, ausentes, totalIndice } = encontrarOrfaos(docsLidos, dublagens.docs)
   const limite = limiteDeLimpeza(totalIndice)
   const podeLimpar = orfaos.length > 0 && orfaos.length <= limite
   const limpeza = {
@@ -47,12 +55,12 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
     exemplosRevisar: revisar.slice(0, 5).map((o) => `${o.dublador || o.dubladorId} → ${o.titulo || o.chave}`),
     exemplosFaltando,
   }
-  let docsDubladores = dubladores.docs
+  let docsDubladores = docsLidos
   if (gravar && podeLimpar) {
     const r = await limparOrfaos(db, orfaos)
     limpeza.removidos = orfaos.length
     limpeza.falhas = r.falhas
-    docsDubladores = semOrfaos(dubladores.docs, orfaos) // a reconstrução já usa os dados limpos
+    docsDubladores = semOrfaos(docsLidos, orfaos) // a reconstrução já usa os dados limpos
   }
 
   /*
@@ -122,7 +130,7 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const redublagens = gravar
     ? await gravarRedublagens(db, dublagens.docs, docsDubladores, agora)
     : { total: montarRedublagens(dublagens.docs, docsDubladores, agora).total }
-  return { estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, redublagens, orfaos, revisar, leituras: dubladores.size + dublagens.size + reparo.leituras }
+  return { compactacao, estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, redublagens, orfaos, revisar, leituras: dubladores.size + dublagens.size + reparo.leituras }
 }
 
 module.exports = { executarRotina, limiteDeLimpeza }

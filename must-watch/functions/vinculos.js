@@ -74,7 +74,7 @@ function vinculoDe(dubladorId, dublador, chaveIndice, entrada) {
     observacao: entrada.observacao || null,
     dubladorId: String(dubladorId),
     dubladorNome: String(dublador?.nome || '').slice(0, 120) || null,
-    dubladorFoto: entrada.dubladorFoto || dublador?.foto || null,
+    dubladorFoto: dublador?.foto || entrada.dubladorFoto || null, // a do documento é a atual (src/utils/indiceCompacto.js)
     estudio: nomes[0] || null,
     estudios: [...new Set(nomes.map(slugEstudio).filter(Boolean))],
     estudiosNomes: nomes,
@@ -100,6 +100,10 @@ function vinculosDoDublador(dubladorId, dublador) {
  *   [{ id, velho, novo, existia }]  (velho/novo = documento do vínculo ou null)
  * Se o nome/foto do dublador mudou, todas contam como alteradas (vão em cada vínculo).
  */
+// dois vínculos iguais, sem contar a hora da gravação
+const semHora = ({ atualizadoEm: _hora, ...resto }) => resto
+const mesmoVinculo = (a, b) => JSON.stringify(semHora(a)) === JSON.stringify(semHora(b))
+
 function alteracoes(dubladorId, antes, depois) {
   const obrasAntes = antes?.obras && typeof antes.obras === 'object' ? antes.obras : {}
   const obrasDepois = depois?.obras && typeof depois.obras === 'object' ? depois.obras : {}
@@ -110,12 +114,12 @@ function alteracoes(dubladorId, antes, depois) {
     const a = obrasAntes[chaveIndice]
     const d = obrasDepois[chaveIndice]
     if (!perfilMudou && JSON.stringify(a ?? null) === JSON.stringify(d ?? null)) continue
-    lista.push({
-      id: idVinculo(chaveIndice, dubladorId),
-      velho: a === undefined ? null : vinculoDe(dubladorId, antes, chaveIndice, a),
-      novo: d === undefined ? null : vinculoDe(dubladorId, depois, chaveIndice, d),
-      existia: a !== undefined,
-    })
+    const velho = a === undefined ? null : vinculoDe(dubladorId, antes, chaveIndice, a)
+    const novo = d === undefined ? null : vinculoDe(dubladorId, depois, chaveIndice, d)
+    // o vínculo sai igual (índice enxugado: campo vazio que sumiu, a foto que foi para o
+    // documento): não regrava — a compactação de domingo não vira milhares de gravações
+    if (velho && novo && mesmoVinculo(velho, novo)) continue
+    lista.push({ id: idVinculo(chaveIndice, dubladorId), velho, novo, existia: a !== undefined })
   }
   return lista
 }
@@ -385,7 +389,8 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     ...REGION_OPTIONS, schedule: 'every sunday 04:00', timeZone: 'America/Sao_Paulo', timeoutSeconds: 540, memory: '1GiB',
   }, async () => {
     const { executarRotina } = require('./rotina') // aqui dentro: rotina.js também usa este arquivo
-    const { estudios: r, limpeza, versoes, cobertura, busca, saude, vozes, creditosFicha, vinculosWiki, leituras } = await executarRotina(db, { gravar: true })
+    const { compactacao, estudios: r, limpeza, versoes, cobertura, busca, saude, vozes, creditosFicha, vinculosWiki, leituras } = await executarRotina(db, { gravar: true })
+    if (compactacao.pendentes) logger.info(`índice enxuto: ${compactacao.compactados} de ${compactacao.pendentes} dubladores compactados${compactacao.falhas ? ` (${compactacao.falhas} ficam para o próximo domingo)` : ''}`)
     logger.info(`rotina semanal (${leituras} leituras): ${r.estudios.length} estúdios, ${r.apagados} sobras de resumo apagadas, ${r.falhas} falhas; índice da Busca com ${busca.busca} dubladores; cobertura: ${cobertura.obras} obras; vínculos soltos removidos: ${limpeza.removidos}; reparo: ${limpeza.reparo.criadas} criadas, ${limpeza.reparo.apagadas} com ator trocado acertadas; estúdio por versão: ${versoes.corrigidas} entradas acertadas; vozes das obras: ${vozes.obras} obras em ${vozes.partes} parte(s); direção e tradução: ${creditosFicha.pessoas} pessoas; vínculos com a wiki: ${vinculosWiki.total}${vinculosWiki.cortado ? ` (${vinculosWiki.cortado} cortados)` : ''}`)
     if (limpeza.pulada) logger.warn(`limpeza pulada: ${limpeza.orfaos} vínculos soltos passam do limite de ${limpeza.limite} (conferir antes de apagar)`)
     const perto = [
@@ -394,6 +399,11 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       ...(saude.busca.bytes > 0.7 * LIMITE_DOC ? ['índice da Busca'] : []),
     ]
     if (perto.length) logger.warn(`documentos acima de 70% de 1 MB: ${perto.join(', ')}`)
+    // aviso no celular do admin: dublador ou índice da Busca acima de 50% (avisosAdmin.js, tipo "documentos")
+    if (saude) {
+      const { avisarAdmins, mensagemDocumentos } = require('./avisosAdmin')
+      await avisarAdmins(db, 'documentos', mensagemDocumentos(saude)).catch((erro) => logger.warn(`aviso de documentos falhou: ${erro.message}`))
+    }
   })
 }
 
