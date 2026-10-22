@@ -52,7 +52,9 @@ function registrar(exports, { REGION_OPTIONS }) {
   exports.tunelErros = onRequest({
     ...REGION_OPTIONS,
     maxInstances: 2, // teto de custo: evento de erro nunca é urgente a ponto de escalar
-    memory: '128MiB',
+    // 256MiB: só carregar o código das funções já passa de 95 MB; com 128MiB a instância caía
+    // ("Memory limit of 128 MiB exceeded") e o evento do Sentry se perdia (500/503 no /erros)
+    memory: '256MiB',
     timeoutSeconds: 10,
     cors: false, // só chega por rewrite do Hosting, mesma origem
   }, async (req, res) => {
