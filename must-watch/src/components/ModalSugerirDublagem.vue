@@ -5,11 +5,9 @@
  */
 import { computed, ref, watch } from 'vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
-import { watchDebounced } from '@vueuse/core'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
-import { buscarAtores } from '@/services/tmdb/busca'
-import { buscarPessoasLocaisFirebase } from '@/services/firebase/pessoas'
+import { useBuscaDePessoa } from '@/composables/useBuscaDePessoa'
 import { criarSugestaoFirebase } from '@/services/firebase/sugestoes'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { usePessoasStore } from '@/stores/pessoas'
@@ -29,8 +27,8 @@ const atualEscolhido = ref(null)  // índice em `atuais` (tipo estúdio)
 const estudio = ref('')
 const observacao = ref('')
 const texto = ref('')
-const resultados = ref([])
-const buscando = ref(false)
+// dubladores do app (com tolerância a erro), pessoas sem TMDB e TMDB: composables/useBuscaDePessoa.js
+const { resultados, buscando, limpar: limparBusca } = useBuscaDePessoa(texto)
 const enviando = ref(false)
 const erro = ref('')
 
@@ -45,31 +43,19 @@ watch(() => props.aberto, (aberto) => {
   estudio.value = ''
   observacao.value = ''
   texto.value = ''
-  resultados.value = []
+  limparBusca()
   erro.value = ''
   pessoas.carregarDesativadas()
   const ids = props.atuais.map(idDaPessoa).filter(Boolean)
   if (ids.length) pessoas.carregarVarios(ids)
 }, { immediate: true })
 
-watchDebounced(texto, async (valor) => {
-  const busca = valor.trim()
-  if (busca.length < 3) { resultados.value = []; return }
-  buscando.value = true
-  try {
-    const [tmdb, locais] = await Promise.all([buscarAtores(busca), buscarPessoasLocaisFirebase(busca, 8)])
-    if (texto.value.trim() !== busca) return
-    resultados.value = [...tmdb, ...locais].filter((p) => !pessoas.estaDesativada(idDaPessoa(p))).slice(0, 12)
-  } finally {
-    buscando.value = false
-  }
-}, { debounce: 350 })
 
 const jaCadastrado = (p) => props.atuais.some((d) => idDaPessoa(d) && idDaPessoa(d) === idDaPessoa(p))
 function escolher(p) {
   escolhido.value = { id: p.id || null, local: p.local || null, nome: p.nome, foto: p.foto || null }
   texto.value = ''
-  resultados.value = []
+  limparBusca()
 }
 function usarNomeDigitado() {
   const nome = texto.value.trim()

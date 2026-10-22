@@ -3,11 +3,9 @@ import IconeApp from '@/components/IconeApp.vue'
 import { ROTULO_ORIGEM } from '@/utils/origemDublagem'
 import { computed, nextTick, ref, watch } from 'vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
-import { watchDebounced } from '@vueuse/core'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
-import { buscarAtores } from '@/services/tmdb/busca'
-import { buscarPessoasLocaisFirebase } from '@/services/firebase/pessoas'
+import { useBuscaDePessoa } from '@/composables/useBuscaDePessoa'
 import { limparTemporadas } from '@/utils/temporadas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { limparVersoesDoDublador, versoesDoDublador } from '@/utils/versoesDublagem'
@@ -27,8 +25,6 @@ const emit = defineEmits(['salvar', 'fechar'])
 
 const lista = ref([])
 const texto = ref('')
-const resultados = ref([])
-const buscando = ref(false)
 const salvando = ref(false)
 const trocando = ref(null)   // índice do dublador que está sendo substituído
 const campoBusca = ref(null)
@@ -37,6 +33,8 @@ const campoBusca = ref(null)
 const pessoas = usePessoasStore()
 const ui = useUiStore()
 const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto)
+// dubladores do app (com tolerância a erro), pessoas sem TMDB e TMDB: composables/useBuscaDePessoa.js
+const { resultados, buscando, limpar: limparBusca, tirar: tirarDaBusca } = useBuscaDePessoa(texto)
 watch(() => lista.value.map(idDaPessoa).filter(Boolean).join(','), (ids) => {
   if (ids) pessoas.carregarVarios(ids.split(','))
 })
@@ -54,30 +52,12 @@ watch(() => props.aberto, (v) => {
     versoes: versoesDoDublador(d, props.versoes),
   }))
   texto.value = ''
-  resultados.value = []
+  limparBusca()
   salvando.value = false
   trocando.value = null
   pessoas.carregarDesativadas() // 1 leitura, com cache: esconde desativados da busca
 }, { immediate: true })
 
-watchDebounced(texto, async (valor) => {
-  const busca = valor.trim()
-  if (busca.length < 3) { resultados.value = []; return }
-  buscando.value = true
-  const [achadosTmdb, achadosLocais] = await Promise.all([
-    buscarAtores(busca),
-    buscarPessoasLocaisFirebase(busca, 8),
-  ])
-  if (texto.value.trim() === busca) {
-    // desativados (homônimos, duplicados) não aparecem; os locais já vêm filtrados
-    resultados.value = [...achadosTmdb, ...achadosLocais].filter((p) => !pessoas.estaDesativada(idDaPessoa(p)))
-    // sem foto no TMDB/índice: procura no complemento local (ex.: foto puxada da wiki).
-    // Só dos que vieram sem foto — o cache da store evita consultar de novo.
-    const semFoto = resultados.value.filter((p) => !p.foto).map(idDaPessoa).filter(Boolean)
-    if (semFoto.length) pessoas.carregarVarios(semFoto)
-  }
-  buscando.value = false
-}, { debounce: 350 })
 
 // Desativar direto da busca: some desta e das próximas buscas (reativa na página da pessoa)
 async function desativar(p) {
@@ -89,7 +69,7 @@ async function desativar(p) {
     perigo: true,
   }))) return
   if (await pessoas.definirDesativada(idDaPessoa(p), p.nome, true)) {
-    resultados.value = resultados.value.filter((r) => idDaPessoa(r) !== idDaPessoa(p))
+    tirarDaBusca(p)
   }
 }
 
@@ -117,7 +97,7 @@ function adicionar(pessoa) {
     lista.value.push({ id: pessoa.id || null, local: pessoa.local || null, nome: pessoa.nome, foto: pessoa.foto || null, estudio: '', observacao: '', temporadas: [], versoes: [], origem: 'manual' })
   }
   texto.value = ''
-  resultados.value = []
+  limparBusca()
 }
 
 // Troca a pessoa de um dublador já cadastrado (ex.: a importação pegou o homônimo errado)
@@ -132,7 +112,7 @@ async function iniciarTroca(i) {
 function cancelarTroca() {
   trocando.value = null
   texto.value = ''
-  resultados.value = []
+  limparBusca()
 }
 
 function adicionarManual() {
@@ -279,7 +259,7 @@ function salvar() {
         <FotoPessoa :foto="fotoDe(p)" :tamanho="40" />
         <span class="nome">
           {{ p.nome }}
-          <small class="origem">{{ p.local ? 'pessoa do app · sem TMDB' : `TMDB #${p.id}` }}</small>
+          <small class="origem">{{ p.local ? 'pessoa do app · sem TMDB' : `TMDB #${p.id}` }}{{ p.obras ? ` · ${p.obras} ${p.obras === 1 ? 'título' : 'títulos'}` : '' }}</small>
         </span>
         <small v-if="jaNaLista(p)">na lista</small>
         <span

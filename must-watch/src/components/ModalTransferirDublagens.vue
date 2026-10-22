@@ -5,12 +5,9 @@
  */
 import { computed, ref, watch } from 'vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
-import { watchDebounced } from '@vueuse/core'
 import ModalBase from '@/components/ModalBase.vue'
-import { buscarAtores } from '@/services/tmdb/busca'
-import { detalhesAtor } from '@/services/tmdb/pessoas'
+import { useBuscaDePessoa } from '@/composables/useBuscaDePessoa'
 import { imagem } from '@/services/tmdb/imagens'
-import { buscarPessoasLocaisFirebase, carregarPessoasDesativadasFirebase } from '@/services/firebase/pessoas'
 import { idLocalDe } from '@/utils/pessoaLocal'
 
 const props = defineProps({
@@ -21,13 +18,14 @@ const props = defineProps({
 const emit = defineEmits(['confirmar', 'fechar'])
 
 const texto = ref('')
-const resultados = ref([])
-const buscaToken = ref(0)
-const buscando = ref(false)
 const destino = ref(null)
 const erro = ref('')
 const salvando = ref(false)
 const modoLocal = ref(false)
+// a mesma busca de "trocar dublador": dubladores do app (inclusive sem TMDB), pessoas sem TMDB
+// e TMDB, com a foto do cadastro; "#123" busca o id do TMDB (composables/useBuscaDePessoa.js).
+// No modo "cadastrar sem TMDB" o campo é só o nome: não busca.
+const { resultados, buscando, erro: erroBusca, limpar: limparBusca } = useBuscaDePessoa(computed(() => (modoLocal.value ? '' : texto.value)))
 const marcadas = ref(new Set())
 
 const chaveDe = (o) => `${o.chave}|${o.atorId}`
@@ -36,7 +34,7 @@ const selecionadas = computed(() => props.obras.filter((o) => marcadas.value.has
 watch(() => props.aberto, (v) => {
   if (!v) return
   texto.value = ''
-  resultados.value = []
+  limparBusca()
   destino.value = null
   erro.value = ''
   salvando.value = false
@@ -44,48 +42,6 @@ watch(() => props.aberto, (v) => {
   marcadas.value = new Set(props.obras.map(chaveDe))
 })
 
-// Aceita nome (busca no TMDB) ou o id numérico da pessoa certa
-watchDebounced(texto, async (valor) => {
-  if (modoLocal.value) return
-  const busca = valor.trim().replace(/^#/, '')
-  erro.value = ''
-  const meuToken = ++buscaToken.value
-  if (/^\d+$/.test(busca)) {
-    buscando.value = true
-    try {
-      const p = await detalhesAtor(Number(busca))
-      if (meuToken !== buscaToken.value) return
-      if (texto.value.trim().replace(/^#/, '') === busca) resultados.value = [{ id: p.id, nome: p.nome, foto: p.foto }]
-    } catch {
-      if (meuToken === buscaToken.value) {
-        resultados.value = []
-        erro.value = 'Nenhuma pessoa com esse id no TMDB.'
-      }
-    } finally {
-      if (meuToken === buscaToken.value) buscando.value = false
-    }
-    return
-  }
-  if (busca.length < 2) { resultados.value = []; return }
-
-  buscando.value = true
-  try {
-    const [tmdb, locais, desativadas] = await Promise.all([
-      busca.length >= 3 ? buscarAtores(busca) : Promise.resolve([]),
-      buscarPessoasLocaisFirebase(busca, 8),
-      carregarPessoasDesativadasFirebase().catch(() => ({})), // com cache: homônimos desativados não aparecem
-    ])
-    if (meuToken !== buscaToken.value || texto.value.trim() !== valor.trim()) return
-
-    const idsTmdb = new Set(tmdb.map((p) => String(p.id)))
-    const locaisSemDuplicata = locais.filter((p) => !idsTmdb.has(String(p.local)))
-    resultados.value = [...tmdb.filter((p) => !desativadas[String(p.id)]), ...locaisSemDuplicata]
-  } catch {
-    if (meuToken === buscaToken.value) resultados.value = []
-  } finally {
-    if (meuToken === buscaToken.value) buscando.value = false
-  }
-}, { debounce: 400 })
 
 
 function identidadePessoa(p) {
@@ -109,7 +65,7 @@ function escolher(p) {
     return
   }
   destino.value = p
-  resultados.value = []
+  limparBusca()
   texto.value = ''
   erro.value = ''
 }
@@ -129,14 +85,14 @@ function escolherLocal() {
   }
 
   destino.value = { id: null, local, nome, foto: null }
-  resultados.value = []
+  limparBusca()
   texto.value = ''
   modoLocal.value = false
   erro.value = ''
 }
 
 function trocarModoLocal() {
-  resultados.value = []
+  limparBusca()
   erro.value = ''
   texto.value = ''
   modoLocal.value = true
@@ -175,7 +131,7 @@ function confirmar() {
     <!-- 1. Pessoa certa -->
     <label class="rotulo">Transferir para</label>
     <div v-if="destino" class="pessoa escolhida">
-      <FotoPessoa :foto="destino.foto" :tamanho="40" />
+      <FotoPessoa :foto="destino.fotoExibir || destino.foto" :tamanho="40" />
       <span class="nome">
         {{ destino.nome }}
         <small>{{ destino.id ? `TMDB #${destino.id}` : 'sem TMDB · pessoa do app' }}</small>
@@ -191,11 +147,11 @@ function confirmar() {
         autocomplete="off"
       />
       <p v-if="buscando" class="aviso">Buscando…</p>
-      <p v-if="erro" class="msg-erro">{{ erro }}</p>
-      <div v-if="resultados.length" class="lista-pessoas">
+      <p v-if="erro || erroBusca" class="msg-erro">{{ erro || erroBusca }}</p>
+      <div v-if="!modoLocal && resultados.length" class="lista-pessoas">
         <button v-for="p in resultados" :key="p.local || `tmdb-${p.id}`" class="pessoa" type="button" @click="escolher(p)">
-          <FotoPessoa :foto="p.foto" :tamanho="40" />
-          <span class="nome">{{ p.nome }} <small>{{ p.local ? 'pessoa do app · sem TMDB' : `TMDB #${p.id}` }}</small></span>
+          <FotoPessoa :foto="p.fotoExibir" :tamanho="40" />
+          <span class="nome">{{ p.nome }} <small>{{ p.local ? 'pessoa do app · sem TMDB' : `TMDB #${p.id}` }}{{ p.obras ? ` · ${p.obras} ${p.obras === 1 ? 'título' : 'títulos'}` : '' }}</small></span>
         </button>
       </div>
       <button v-if="!modoLocal" class="usar-local" type="button" @click="trocarModoLocal">
