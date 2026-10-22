@@ -10,11 +10,17 @@ import { naoEhNomeDePessoa } from '../../utils/nomeDePessoa.js'
  *   DIREÇÃO: Fernanda Baronne
  *   4ª Temporada                      ← cabeçalho: vale para as linhas abaixo
  *   Ator (Personagem): Dublador (1ª voz; 1ª-5ª temporada) / Outro (2ª voz; 6.01 a 6.29)
+ * O rótulo também vem sozinho na linha, sem ":", com o valor na linha de baixo:
+ *   ESTÚDIO
+ *   Centauro?                         ← "?" (estúdio incerto na fonte) sai do nome
+ *   MÍDIA
+ *   VHS / DVD / Televisão (SBT)
  * Separadores (/ ; ,) só contam fora dos parênteses. O que está entre parênteses vira
  * observação, e dele saem as temporadas ("1ª-5ª temporada", "6.01 a 6.29" → 6, "9ª e 10ª").
  * Mesmo formato de saída de interpretarWikitexto.
  * ------------------------------------------------------------------ */
-const CAMPOS_FICHA = /^(est[uú]dios?|m[ií]dia|dire[cç][aã]o|tradu[cç][aã]o|adapta[cç][aã]o|produ[cç][aã]o|t[eé]cnico|mixagem|cliente|distribui[cç][aã]o|ano|vers[aã]o|loca?u[cç][aã]o|locutor|letreiros.*|t[ií]tulos? dados?.*|outras vozes|vozes adicionais)$/i
+// "Direção", "Direção de dublagem", "Diretora da dublagem", "Estúdio de dublagem", "Tradutor"...
+const CAMPOS_FICHA = /^(est[uú]dios?|m[ií]dias?|dire[cç][aã]o|diretora?|tradu[cç][aã]o|tradutora?|adapta[cç][aã]o|produ[cç][aã]o|t[eé]cnico|mixagem|cliente|distribui[cç][aã]o|ano|vers[aã]o|loca?u[cç][aã]o|locutor|letreiros.*|t[ií]tulos? dados?.*|outras vozes|vozes adicionais)(\s+(de|da|do)\s+dublagem)?$/i
 
 export const pareceWikitexto = (texto) => /\{\{|\{\||^\s*\|-|\[\[/m.test(String(texto || ''))
 
@@ -93,14 +99,15 @@ export function interpretarTextoSimples(texto) {
   const guardarFicha = (campo, valor) => {
     const v = String(valor || '').replace(/\*+/g, '').trim().slice(0, 300)
     if (!v) return
-    if (/^dire[cç][aã]o/i.test(campo)) ficha.direcao = ficha.direcao || v
-    else if (/^(tradu[cç][aã]o|adapta[cç][aã]o)/i.test(campo)) ficha.traducao = ficha.traducao || v
+    if (/^(dire[cç][aã]o|diretora?)\b/i.test(campo)) ficha.direcao = ficha.direcao || v
+    else if (/^(tradu[cç][aã]o|tradutora?|adapta[cç][aã]o)\b/i.test(campo)) ficha.traducao = ficha.traducao || v
     else if (/^m[ií]dia/i.test(campo)) ficha.midia = ficha.midia || v
   }
   const lerEstudios = (valor) => {
     for (const parte of separarForaDeParenteses(valor)) {
       const nome = parte.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\*+/g, '').trim()
-      if (nome) estudios.push({ nome, temporadas: temporadasDoTexto(parte) })
+      const limpo = nome.replace(/\s*\?+$/, '').trim() // "Centauro?": a fonte não tem certeza, o nome é o mesmo
+      if (limpo) estudios.push({ nome: limpo, temporadas: temporadasDoTexto(parte) })
     }
   }
 
@@ -110,6 +117,9 @@ export function interpretarTextoSimples(texto) {
 
     const secao = linha.match(/^(\d{1,2})\s*ª\s*temporada$/i)
     if (secao) { temporadaSecao = Number(secao[1]); campoAberto = null; continue }
+
+    // rótulo sozinho na linha ("ESTÚDIO", "MÍDIA"): o valor vem na linha de baixo
+    if (!linha.includes(':') && CAMPOS_FICHA.test(linha)) { campoAberto = linha; continue }
 
     const m = dividirLinha(linha)
     if (!m) {
