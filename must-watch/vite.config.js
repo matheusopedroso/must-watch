@@ -227,7 +227,8 @@ export default defineConfig(async ({ command }) => {
                 minSize: 0,
                 priority: 40,
               },
-              ...[['mediabunny', 'mediabunny'], ['aac-encoder', '@mediabunny[\\\\/]aac-encoder'], ['uqr', 'uqr']].map(([nome, pacote]) => ({
+              // e a busca tolerante a erro (minisearch): só baixa na primeira busca (utils/buscaNomes.js)
+              ...[['mediabunny', 'mediabunny'], ['aac-encoder', '@mediabunny[\\\\/]aac-encoder'], ['uqr', 'uqr'], ['minisearch', 'minisearch']].map(([nome, pacote]) => ({
                 name: nome,
                 test: new RegExp(`node_modules[\\\\/]${pacote}[\\\\/]`),
                 minSize: 0,

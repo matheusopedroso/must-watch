@@ -36,33 +36,8 @@ function listaDeDubladores(docs = []) {
   return lista
 }
 
-/* ---------- índice compacto da Busca (igual a src/utils/indiceBusca.js) ---------- */
-const MAX_ESTUDIOS = 2
-const MAX_TITULOS = 2
-const MAX_TITULO = 40
-
-function compactarFoto(foto) {
-  const m = /^\/([A-Za-z0-9_-]+)\.jpg$/.exec(String(foto || ''))
-  return m ? m[1] : foto || null
-}
-function cortar(texto, max) {
-  const t = String(texto || '').trim()
-  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t
-}
-function montarIndiceBusca(lista = []) {
-  const pessoas = {}
-  for (const d of lista) {
-    if (!d?.id || !d?.nome) continue
-    pessoas[d.id] = [
-      String(d.nome).slice(0, 120),
-      compactarFoto(d.foto),
-      Number(d.obras) || 0,
-      (d.estudios || []).filter(Boolean).slice(0, MAX_ESTUDIOS).map((e) => cortar(e, 60)),
-      (d.titulos || []).filter(Boolean).slice(0, MAX_TITULOS).map((t) => cortar(t, MAX_TITULO)),
-    ]
-  }
-  return pessoas
-}
+/* ---------- índice compacto da Busca: o mesmo código do app (src/utils/indiceBusca.js) ---------- */
+const { montarIndiceBusca, dividirIndiceBusca, idParteBusca } = require('./gerado/dublagem.cjs')
 
 /* ---------- cobertura da base (igual à antiga coberturaDublagemFirebase do app) ---------- */
 // id de quem dubla numa lista: TMDB, id local ("mw-nome") ou derivado do nome
@@ -109,9 +84,14 @@ function calcularCobertura(docsDublagens = []) {
 // índice da Busca a partir dos dubladores já lidos (sem leitura extra)
 async function gravarIndiceBusca(db, docsDubladores, agora = Date.now()) {
   const lista = listaDeDubladores(docsDubladores)
-  const dados = JSON.stringify(montarIndiceBusca(lista))
-  await db.collection('indices').doc('dubladoresBusca').set({ versao: 2, dados, atualizadoEm: agora })
-  return { busca: lista.length, buscaBytes: Buffer.byteLength(dados) }
+  // divide sozinho ao passar de ~450 KB por parte (o app junta as partes)
+  const { principal, extras, bytes, maiorParte } = dividirIndiceBusca(montarIndiceBusca(lista), agora)
+  await Promise.all([
+    db.collection('indices').doc(idParteBusca(0)).set(principal),
+    ...extras.map((dados, i) => db.collection('indices').doc(idParteBusca(i + 1)).set(dados)),
+  ])
+  // buscaBytes: a maior parte (é ela que conta para o limite de 1 MB)
+  return { busca: lista.length, buscaBytes: maiorParte, buscaTotal: bytes, buscaPartes: principal.partes }
 }
 
 /* ---------- vínculos soltos no índice reverso ---------- */
@@ -211,6 +191,6 @@ async function limparOrfaos(db, orfaos) {
 }
 
 module.exports = {
-  listaDeDubladores, compactarFoto, montarIndiceBusca, chaveDoDublador, calcularCobertura,
+  listaDeDubladores, montarIndiceBusca, chaveDoDublador, calcularCobertura,
   gravarIndiceBusca, encontrarOrfaos, semOrfaos, limparOrfaos,
 }

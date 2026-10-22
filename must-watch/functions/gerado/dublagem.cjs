@@ -403,12 +403,75 @@ function idDoVideoYoutube(texto) {
 	return id && CODIGO.test(id) ? id : null;
 }
 //#endregion
+//#region src/utils/indiceBusca.js
+var MAX_ESTUDIOS = 2;
+var MAX_TITULOS = 2;
+var MAX_TITULO = 40;
+var compactarFoto = (foto) => {
+	const m = /^\/([A-Za-z0-9_-]+)\.jpg$/.exec(String(foto || ""));
+	return m ? m[1] : foto || null;
+};
+var cortar = (texto, max) => {
+	const t = String(texto || "").trim();
+	return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
+};
+function montarIndiceBusca(lista = []) {
+	const pessoas = {};
+	for (const d of lista) {
+		if (!d?.id || !d?.nome) continue;
+		pessoas[d.id] = [
+			String(d.nome).slice(0, 120),
+			compactarFoto(d.foto),
+			Number(d.obras) || 0,
+			(d.estudios || []).filter(Boolean).slice(0, MAX_ESTUDIOS).map((e) => cortar(e, 60)),
+			(d.titulos || []).filter(Boolean).slice(0, MAX_TITULOS).map((t) => cortar(t, MAX_TITULO))
+		];
+	}
+	return pessoas;
+}
+var ALVO_PARTE_BUSCA = 45e4;
+var idParteBusca = (n) => n ? `dubladoresBusca-${n}` : "dubladoresBusca";
+var bytesDe = (texto) => new TextEncoder().encode(texto).length;
+function dividirIndiceBusca(pessoas = {}, agora = Date.now(), alvo = ALVO_PARTE_BUSCA) {
+	const partes = [[]];
+	let tamanho = 2;
+	for (const par of Object.entries(pessoas)) {
+		const t = bytesDe(JSON.stringify(par)) + 1;
+		if (tamanho + t > alvo && partes.at(-1).length) {
+			partes.push([]);
+			tamanho = 2;
+		}
+		partes.at(-1).push(par);
+		tamanho += t;
+	}
+	const dados = partes.map((p) => JSON.stringify(Object.fromEntries(p)));
+	const tamanhos = dados.map(bytesDe);
+	return {
+		principal: {
+			versao: 2,
+			partes: dados.length,
+			dados: dados[0],
+			atualizadoEm: agora
+		},
+		extras: dados.slice(1).map((d) => ({
+			versao: 2,
+			dados: d,
+			atualizadoEm: agora
+		})),
+		bytes: tamanhos.reduce((a, b) => a + b, 0),
+		maiorParte: Math.max(...tamanhos)
+	};
+}
+//#endregion
 exports.compactarIndiceDublador = compactarIndiceDublador;
+exports.dividirIndiceBusca = dividirIndiceBusca;
 exports.entradaParaGravar = entradaParaGravar;
 exports.idDoVideoYoutube = idDoVideoYoutube;
 exports.idLocalDe = idLocalDe;
+exports.idParteBusca = idParteBusca;
 exports.idValidoDublagem = idValidoDublagem;
 exports.limparNomeEstudio = limparNomeEstudio;
 exports.montarGravacoesDublagem = montarGravacoesDublagem;
+exports.montarIndiceBusca = montarIndiceBusca;
 exports.normalizarFicha = normalizarFicha;
 exports.slugEstudio = slugEstudio;

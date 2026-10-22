@@ -1,43 +1,37 @@
 import { defineStore } from 'pinia'
-import { useLocalStorage } from '@vueuse/core'
-import { carregarIndiceBuscaDubladoresFirebase } from '@/services/firebase/pessoas'
-import { normalizarBusca } from '@/composables/useListaPesquisavel'
+import { useDubladoresStore } from '@/stores/dubladores'
 
 /*
- * Busca de dubladores por nome (tela de Busca). Lê o índice indices/dubladoresBusca
- * (1 documento) e guarda no aparelho por 1 dia; a busca roda aqui, sem consulta.
+ * Busca de dubladores por nome (tela de Busca e Ctrl+K do admin). Usa a MESMA lista da tela de
+ * Dubladores (stores/dubladores.js, índice indices/dubladoresBusca guardado por 1 dia): antes cada
+ * uma baixava e guardava a sua cópia (~420 KB cada, 2 leituras por dia). A busca roda no aparelho,
+ * com tolerância a erro de digitação (utils/buscaNomes.js, carregado só na primeira busca).
  */
+const CHAVES_ANTIGAS = ['mustwatch:busca-dubladores', 'mustwatch:busca-dubladores-atualizado']
+
 export const useBuscaDubladoresStore = defineStore('buscaDubladores', () => {
-  const itens = useLocalStorage('mustwatch:busca-dubladores', [])
-  const atualizado = useLocalStorage('mustwatch:busca-dubladores-atualizado', 0)
-  const TTL = 24 * 60 * 60 * 1000
-  let carregando = null
+  const dubladores = useDubladoresStore()
+  let indice = null
+  let daLista = null // a lista de onde o índice saiu (refaz quando ela muda)
+
+  // a cópia antiga desta store sai do aparelho (libera ~420 KB do armazenamento)
+  try { CHAVES_ANTIGAS.forEach((c) => localStorage.removeItem(c)) } catch { /* sem armazenamento */ }
 
   async function carregar() {
-    if (itens.value.length && Date.now() - Number(atualizado.value) < TTL) return itens.value
-    if (carregando) return carregando
-    carregando = carregarIndiceBuscaDubladoresFirebase()
-      .then((lista) => {
-        if (lista.length) {
-          itens.value = lista.map((d) => ({ ...d, chave: normalizarBusca(d.nome) }))
-          atualizado.value = Date.now()
-        }
-        return itens.value
-      })
-      .catch(() => itens.value)
-      .finally(() => { carregando = null })
-    return carregando
+    const lista = await dubladores.carregar()
+    if (lista !== daLista || !indice) {
+      const { criarBuscaDeNomes } = await import('@/utils/buscaNomes')
+      indice = criarBuscaDeNomes(lista)
+      daLista = lista
+    }
+    return indice
   }
 
-  // todas as palavras digitadas precisam aparecer no nome; quem tem mais títulos primeiro
+  // erro de digitação, começo do nome e sem acento; quem tem mais títulos sobe no empate
   async function buscar(texto, max = 12) {
-    const palavras = normalizarBusca(texto).split(/\s+/).filter(Boolean)
-    if (!palavras.length) return []
-    const lista = await carregar()
-    return lista
-      .filter((d) => palavras.every((p) => d.chave.includes(p)))
-      .sort((a, b) => (b.obras || 0) - (a.obras || 0))
-      .slice(0, max)
+    if (String(texto || '').trim().length < 2) return []
+    const [{ buscarNomes }, atual] = await Promise.all([import('@/utils/buscaNomes'), carregar()])
+    return buscarNomes(atual, texto, max)
   }
 
   return { carregar, buscar }

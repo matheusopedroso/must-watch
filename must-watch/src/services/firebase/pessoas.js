@@ -2,7 +2,7 @@ import { cacheDiario } from '@/utils/cacheDiario'
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { origemBiografiaValida } from '@/utils/origemDublagem'
 import { CAMPOS_ORIGEM, codigoWikidata, limparLinks, limparOrigens } from '@/utils/origemPessoa'
-import { montarIndiceBusca, lerIndiceBusca } from '@/utils/indiceBusca'
+import { dividirIndiceBusca, idParteBusca, montarIndiceBusca, lerIndiceBusca } from '@/utils/indiceBusca'
 
 /*
  * Firebase — pessoas: complemento local (pessoas/{id}) e índice leve de pessoas sem TMDB.
@@ -146,33 +146,34 @@ async function carregarIndiceLocais() {
   return indiceLocaisEmVoo
 }
 
+// o índice de busca das pessoas locais, refeito só quando a lista muda (memória da sessão)
+let buscaLocais = null
+async function indiceDeBuscaLocais(pessoas) {
+  if (buscaLocais?.de === pessoas) return buscaLocais.indice
+  const { criarBuscaDeNomes } = await import('@/utils/buscaNomes')
+  const lista = Object.entries(pessoas || {})
+    .map(([id, p]) => ({ id, local: id, nome: String(p?.n || '').trim(), foto: p?.f || null }))
+    .filter((p) => p.nome)
+  buscaLocais = { de: pessoas, indice: criarBuscaDeNomes(lista) }
+  return buscaLocais.indice
+}
+
 export async function buscarPessoasLocaisFirebase(texto, limite = 8) {
   const busca = String(texto || '').trim()
   if (!firebaseConfigurado || busca.length < 2) return []
 
-  const normalizar = (valor) => String(valor || '')
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLocaleLowerCase('pt-BR').trim()
-  const termo = normalizar(busca)
-
   try {
     // se a lista de desativadas falhar, a busca segue sem o filtro (não volta vazia)
-    const [pessoas, desativadasAgora] = await Promise.all([
+    const [pessoas, desativadasAgora, { buscarNomes }] = await Promise.all([
       carregarIndiceLocais(),
       carregarPessoasDesativadasFirebase().catch(() => ({})),
+      import('@/utils/buscaNomes'),
     ])
-    const encontrados = []
-    for (const [id, p] of Object.entries(pessoas)) {
-      if (desativadasAgora[id]) continue
-      const nome = String(p?.n || '').trim()
-      const nomeNormalizado = normalizar(nome)
-      if (!nome || !nomeNormalizado.includes(termo)) continue
-      encontrados.push({ id: null, local: id, nome, foto: p.f || null, ordem: nomeNormalizado.startsWith(termo) ? 0 : 1, chaveOrdem: nomeNormalizado })
-    }
-    return encontrados
-      .sort((a, b) => a.ordem - b.ordem || a.chaveOrdem.localeCompare(b.chaveOrdem, 'pt-BR'))
+    // tolera erro de digitação e acha pelo começo do nome (utils/buscaNomes.js)
+    return buscarNomes(await indiceDeBuscaLocais(pessoas), busca, limite + Object.keys(desativadasAgora).length)
+      .filter((p) => !desativadasAgora[p.local])
       .slice(0, limite)
-      .map(({ ordem, chaveOrdem, ...pessoa }) => pessoa)
+      .map(({ local, nome, foto }) => ({ id: null, local, nome, foto }))
   } catch (erro) {
     console.warn('[Must Watch] Não foi possível buscar pessoas locais:', erro)
     return []
@@ -469,10 +470,13 @@ export async function gerarIndiceBuscaDubladoresFirebase(lista) {
   const contexto = await obterContextoFirestore()
   if (!contexto) return { total: 0, bytes: 0 }
   const { doc, setDoc } = contexto.firestore
-  const dados = JSON.stringify(montarIndiceBusca(lista))
-  // setDoc sem merge: substitui o formato antigo
-  await setDoc(doc(contexto.db, 'indices', 'dubladoresBusca'), { versao: 2, dados, atualizadoEm: Date.now() })
-  return { total: lista.length, bytes: new TextEncoder().encode(dados).length }
+  // divide sozinho ao passar de ~450 KB por parte (utils/indiceBusca.js); setDoc sem merge
+  const { principal, extras, maiorParte } = dividirIndiceBusca(montarIndiceBusca(lista))
+  await Promise.all([
+    setDoc(doc(contexto.db, 'indices', idParteBusca(0)), principal),
+    ...extras.map((dados, i) => setDoc(doc(contexto.db, 'indices', idParteBusca(i + 1)), dados)),
+  ])
+  return { total: lista.length, bytes: maiorParte, partes: principal.partes }
 }
 
 export async function carregarIndiceBuscaDubladoresFirebase() {
@@ -480,8 +484,14 @@ export async function carregarIndiceBuscaDubladoresFirebase() {
   const contexto = await obterContextoFirestore()
   if (!contexto) return []
   const { doc, getDoc } = contexto.firestore
-  const snap = await getDoc(doc(contexto.db, 'indices', 'dubladoresBusca'))
-  return lerIndiceBusca(snap.exists() ? snap.data() : null)
+  const snap = await getDoc(doc(contexto.db, 'indices', idParteBusca(0)))
+  const principal = snap.exists() ? snap.data() : null
+  // dividido: as outras partes (1 leitura cada; hoje é uma parte só)
+  const total = Math.max(1, Number(principal?.partes) || 1)
+  const extras = total > 1
+    ? await Promise.all(Array.from({ length: total - 1 }, (_, i) => getDoc(doc(contexto.db, 'indices', idParteBusca(i + 1)))))
+    : []
+  return [principal, ...extras.map((s) => (s.exists() ? s.data() : null))].flatMap(lerIndiceBusca)
 }
 
 /*

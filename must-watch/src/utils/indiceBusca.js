@@ -6,6 +6,12 @@
  *   - foto do TMDB sem "/" e ".jpg" ("/abc.jpg" → "abc"); link de outro site fica inteiro
  *   - até 2 estúdios (o 1º é o principal, que a Busca mostra) e 2 títulos de até 40 letras
  * O formato antigo ([nome, foto, obras, estúdio, [títulos], [estúdios]]) continua sendo lido.
+ *
+ * Partes: passando de ALVO_PARTE_BUSCA, o índice se divide sozinho (dividirIndiceBusca):
+ *   indices/dubladoresBusca     → { versao: 2, partes: N, dados, atualizadoEm }  (a 1ª parte)
+ *   indices/dubladoresBusca-1…  → { versao: 2, dados, atualizadoEm }             (só se N > 1)
+ * Quem lê junta as partes (services/firebase/pessoas.js). O mesmo código monta no servidor
+ * (functions/indices.js, pelo utils/paraServidor.js) e no botão do admin.
  */
 const MAX_ESTUDIOS = 2
 const MAX_TITULOS = 2
@@ -52,4 +58,32 @@ export function lerIndiceBusca(doc) {
     const titulos = lista(item[4])
     return { id, nome, foto: expandirFoto(foto), obras: Number(obras) || 0, estudio: estudios[0] || null, titulos, estudios }
   })
+}
+
+// cada parte fica abaixo disto (o limite do Firestore é 1 MB; o aviso de 50% fica de fora)
+export const ALVO_PARTE_BUSCA = 450_000
+export const idParteBusca = (n) => (n ? `dubladoresBusca-${n}` : 'dubladoresBusca')
+const bytesDe = (texto) => new TextEncoder().encode(texto).length
+
+/* objeto do montarIndiceBusca → { principal, extras: [doc], bytes, maiorParte } */
+export function dividirIndiceBusca(pessoas = {}, agora = Date.now(), alvo = ALVO_PARTE_BUSCA) {
+  const partes = [[]]
+  let tamanho = 2
+  for (const par of Object.entries(pessoas)) {
+    const t = bytesDe(JSON.stringify(par)) + 1
+    if (tamanho + t > alvo && partes.at(-1).length) {
+      partes.push([])
+      tamanho = 2
+    }
+    partes.at(-1).push(par)
+    tamanho += t
+  }
+  const dados = partes.map((p) => JSON.stringify(Object.fromEntries(p)))
+  const tamanhos = dados.map(bytesDe)
+  return {
+    principal: { versao: 2, partes: dados.length, dados: dados[0], atualizadoEm: agora },
+    extras: dados.slice(1).map((d) => ({ versao: 2, dados: d, atualizadoEm: agora })),
+    bytes: tamanhos.reduce((a, b) => a + b, 0),
+    maiorParte: Math.max(...tamanhos),
+  }
 }
