@@ -105,6 +105,13 @@ try {
   aplicarRegiao(JSON.parse(localStorage.getItem('mustwatch:regiao') || 'null'))
 } catch { /* sem cópia: vale o padrão */ }
 
+// a recarga depois de um deploy (o script no fim do <head> do index.html) volta com ?v=: tira da barra
+if (new URLSearchParams(window.location.search).has('v')) {
+  const url = new URL(window.location.href)
+  url.searchParams.delete('v')
+  history.replaceState(history.state, '', url.pathname + url.search + url.hash)
+}
+
 const app = createApp(App)
 const pinia = createPinia()
 

@@ -361,23 +361,30 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   }
 
   /*
-   * O index.html publicado. Buscado do próprio site (e não embutido aqui) para nunca ficar
-   * velho: um template copiado para dentro das functions envelhece no primeiro deploy do
-   * front e ninguém percebe, porque a página continua abrindo.
+   * O app.html publicado (o index.html sem a vitrine da "/", vite.config.js → vitrineNoHtml).
+   * Buscado do próprio site, e não embutido aqui, para nunca ficar velho. E conferido a cada
+   * execução (If-None-Match → 304, sem baixar de novo): antes ele ficava 10 minutos na memória
+   * e, num deploy do front, a página saía com o HTML anterior — os scripts com o hash antigo,
+   * que já não existem (o app não abria) — e o CDN guardava isso por um dia.
+   * A função só roda quando o CDN não tem a página, então a conferência quase não custa.
    */
-  let htmlCache = { texto: '', em: 0 }
-  const VALIDADE_HTML_MS = 10 * 60 * 1000
+  let htmlCache = { texto: '', etag: '' }
 
   async function htmlBase() {
-    if (htmlCache.texto && Date.now() - htmlCache.em < VALIDADE_HTML_MS) return htmlCache.texto
-    // app.html: o index.html sem a vitrine da "/" (vite.config.js → vitrineNoHtml); antes do
-    // primeiro deploy com ele, o index.html de sempre
-    let r = await fetch(`${SITE}/app.html`)
-    if (!r.ok) r = await fetch(`${SITE}/index.html`)
-    if (!r.ok) throw new Error(`index.html ${r.status}`)
-    const texto = await r.text()
-    htmlCache = { texto, em: Date.now() }
-    return texto
+    try {
+      const r = await fetch(`${SITE}/app.html`, htmlCache.etag ? { headers: { 'If-None-Match': htmlCache.etag } } : undefined)
+      if (r.status === 304 && htmlCache.texto) return htmlCache.texto
+      if (r.ok) {
+        htmlCache = { texto: await r.text(), etag: r.headers?.get?.('etag') || '' }
+        return htmlCache.texto
+      }
+      if (htmlCache.texto) return htmlCache.texto
+      throw new Error(`app.html ${r.status}`)
+    } catch (erro) {
+      // o site fora do ar por um instante: o último HTML conhecido é melhor que um 500
+      if (htmlCache.texto) return htmlCache.texto
+      throw erro
+    }
   }
 
   exports.previaLink = onRequest({

@@ -89,6 +89,13 @@
       .ssr-recursos h3 { margin: 0 0 8px; font-size: 17px; }
       .ssr-recursos p { margin: 0; color: #a79a83; font-size: 14px; line-height: 1.55; }
     </style>
+    <!--
+      HTML guardado de antes de um deploy (no navegador ou no CDN) aponta para os scripts com o
+      hash antigo, que já não existem: o app nem começa. Recarrega uma vez com ?v= (outro
+      endereço, então nem o navegador nem o CDN devolvem o HTML velho); main.js tira o ?v= da
+      barra. Mesma chave e janela de 1 minuto de utils/recarregarAposDeploy.js.
+    -->
+    <script>addEventListener('error',function(e){var s=e.target;if(!s||s.tagName!=='SCRIPT'||s.src.indexOf('/assets/')<0)return;try{var k='mustwatch:recarregou-deploy',u=+sessionStorage.getItem(k)||0;if(Date.now()-u<6e4)return;sessionStorage.setItem(k,Date.now())}catch(x){return}var l=new URL(location.href);l.searchParams.set('v',Date.now());location.replace(l.href)},true)</script>
   </head>
   <body>
     <div id="app"><div class="abertura-html" aria-hidden="true"><img src="/must-watch-logo.svg" alt=""></div></div>
