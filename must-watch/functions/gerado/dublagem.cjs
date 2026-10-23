@@ -1028,6 +1028,7 @@ function esquemaEstudio({ id, nome }) {
 //#region src/utils/mapaDoSite.js
 var MAXIMO_POR_ARQUIVO = 4e4;
 var PAGINAS_FIXAS = [
+	"/",
 	"/dubladores",
 	"/estudios",
 	"/redublagens",

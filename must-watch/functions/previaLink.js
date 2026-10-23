@@ -366,7 +366,10 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
   async function htmlBase() {
     if (htmlCache.texto && Date.now() - htmlCache.em < VALIDADE_HTML_MS) return htmlCache.texto
-    const r = await fetch(`${SITE}/index.html`)
+    // app.html: o index.html sem a vitrine da "/" (vite.config.js → vitrineNoHtml); antes do
+    // primeiro deploy com ele, o index.html de sempre
+    let r = await fetch(`${SITE}/app.html`)
+    if (!r.ok) r = await fetch(`${SITE}/index.html`)
     if (!r.ok) throw new Error(`index.html ${r.status}`)
     const texto = await r.text()
     htmlCache = { texto, em: Date.now() }

@@ -166,7 +166,8 @@ const noEnderecoAntigo = ehDominioAntigo(window.location.hostname)
 const ModalRelato = defineAsyncComponent(() => import('@/components/app/ModalRelato.vue'))
 // página aberta pelo link (dublador, lista pública) para quem não tem acesso ao beta: o convite no lugar do menu
 const ConviteVisitante = defineAsyncComponent(() => import('@/components/app/ConviteVisitante.vue'))
-const mostrarConvite = computed(() => Boolean(route.meta.publica && route.meta.menuComConta) && !conta.acesso && !noEnderecoAntigo)
+// a vitrine (a "/" sem acesso) já tem os convites dela: sem o rodapé fixo por cima
+const mostrarConvite = computed(() => Boolean(route.meta.publica && route.meta.menuComConta) && !conta.acesso && !noEnderecoAntigo && route.name !== 'home')
 const montarRelato = useJaAbriu(() => ui.relatoAberto)
 const instalacao = useInstalacaoStore()
 </script>

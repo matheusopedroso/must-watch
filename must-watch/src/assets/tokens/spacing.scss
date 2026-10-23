@@ -57,6 +57,10 @@ $base-steps: 8;
 @include spacing(p-bl, 1, list.length($Msizes), padding, block);
 @include spacing(p, 1, list.length($Msizes), padding);
 
+// zerar (as escalas acima começam em 8px): títulos e listas sem a margem/recuo do navegador
+.m-0 { margin: 0; }
+.p-0 { padding: 0; }
+
 
 // Generate Gap
 @mixin gap-spacing($classNamespace, $fromValue, $toValue) {

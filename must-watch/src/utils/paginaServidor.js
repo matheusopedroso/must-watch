@@ -14,6 +14,7 @@
 import { idLocalDe } from './pessoaLocal'
 import { slugEstudio } from './nomeEstudio'
 import { personagemDeDestaque } from './personagem'
+import { PAGINAS_ABERTAS, RECURSOS, SUBTITULO_VITRINE, TITULO_VITRINE } from './vitrine'
 
 const MAX_ELENCO = 20
 const MAX_LISTA = 120
@@ -170,3 +171,21 @@ export const vozesDaDublagem = (elenco = [], atores = {}) => elenco
   .map((a) => ({ dublador: dubladoresDe(atores?.[String(a.id)])[0]?.nome, personagem: a.personagem }))
   .filter((v) => v.dublador)
   .slice(0, 8)
+
+/*
+ * A vitrine (a "/"): vai no index.html na hora do build (vite.config.js → vitrineNoHtml), não
+ * pela função — a "/" é um arquivo estático no Hosting. Sem leitura nenhuma: só a apresentação
+ * e os links para as páginas abertas.
+ */
+export function htmlDaVitrine() {
+  const recursos = RECURSOS.map((r) => `<h3>${escaparHtml(r.titulo)}</h3><p>${escaparHtml(r.texto)}</p>`).join('')
+  const corpo = [
+    '<p class="ssr-meta">Beta fechado</p>',
+    `<h1>${escaparHtml(TITULO_VITRINE)}</h1>`,
+    paragrafo(SUBTITULO_VITRINE),
+    `<p>${link('/entrar?lista=1', 'Pedir convite')} · ${link('/entrar', 'Já tenho convite')}</p>`,
+    secao('Filmes e séries com a dublagem brasileira no centro', recursos),
+    secao('Explore', lista(PAGINAS_ABERTAS.map((p) => link(p.para, p.rotulo)))),
+  ].join('')
+  return moldura(corpo)
+}

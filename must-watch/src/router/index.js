@@ -6,7 +6,7 @@ import { rolagemEntreTelas } from './rolagem'
  * código dela baixa em paralelo com o resto, em vez de só depois que o app sobe — no celular
  * fraco, os primeiros cartões saíam ~1 s depois por isso. As outras telas seguem sob demanda.
  */
-import HomeView from '@/views/HomeView.vue'
+import InicioView from '@/views/InicioView.vue'
 import { useConfigStore } from '@/stores/config'
 import { rotaDeAbertura } from '@/utils/aparencia'
 import { TIPOS } from '@/utils/midia'
@@ -33,7 +33,8 @@ const router = createRouter({
         return { name: 'entrar', query: convite ? { convite } : { lista: '1' } }
       },
     },
-    { path: '/', name: 'home', meta: { title: 'Must Watch — Filmes e Séries', description: 'Descubra filmes e séries e escolha o que assistir no Must Watch.' }, component: HomeView },
+    // a "/": a Início para quem está no beta, a vitrine do app para quem não está (views/InicioView.vue)
+    { path: '/', name: 'home', meta: { publica: true, menuComConta: true, title: 'Must Watch — filmes e séries com a dublagem brasileira', description: 'Descubra o que assistir, onde assistir e quem dubla cada personagem. Elenco de dublagem, estúdios, redublagens e suas séries num lugar só.' }, component: InicioView },
     { path: '/sessao', name: 'sessao', meta: { title: 'Sessão do dia — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/SessaoView.vue') },
     // "Compartilhar → Must Watch" de outros apps (share_target do manifesto): abre o título ou busca
     { path: '/compartilhado', name: 'compartilhado', meta: { title: 'Abrindo — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/CompartilhadoView.vue') },
@@ -146,6 +147,8 @@ router.beforeEach((to) => {
   abriu = true
   // ?abrir= (atalho do ícone, ex.: "/?abrir=hoje") quer a Início, não a tela de abertura
   if (to.path !== '/' || to.query.volta || to.query.abrir) return true
+  // a tela de abertura escolhida é de quem está no beta; o visitante fica na vitrine
+  if (!useContaStore().acesso) return true
   const destino = rotaDeAbertura(useConfigStore().aparencia, useContaStore().plano)
   return destino === '/' ? true : { path: destino, replace: true }
 })

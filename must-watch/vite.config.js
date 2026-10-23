@@ -5,6 +5,7 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import { VitePWA } from 'vite-plugin-pwa'
+import { htmlDaVitrine } from './src/utils/paginaServidor.js'
 
 // versão e data do build aparecem na tela Sobre: ao receber um relato de problema,
 // dá para saber exatamente qual build a pessoa está rodando
@@ -17,6 +18,28 @@ const build = new Date().toISOString().slice(0, 10)
  */
 const release = `must-watch@${version}+${build}`
 
+/*
+ * A vitrine no HTML da "/" (SEO). No Hosting a "/" é o arquivo index.html — estático, sem passar
+ * pela função —, então o conteúdo da apresentação (utils/paginaServidor.js → htmlDaVitrine) entra
+ * nele aqui, no build. As outras rotas usam uma cópia sem a vitrine, app.html (firebase.json →
+ * "**", functions/previaLink.js e o navigateFallback do service worker), para nenhuma página
+ * levar o texto da apresentação no HTML dela. O app, ao montar, troca tudo pela tela de verdade.
+ */
+function vitrineNoHtml() {
+  return {
+    name: 'mw-vitrine-no-html',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_, bundle) {
+      const pagina = bundle['index.html']
+      if (!pagina || pagina.type !== 'asset') return
+      const html = String(pagina.source)
+      this.emitFile({ type: 'asset', fileName: 'app.html', source: html })
+      pagina.source = html.replace('<div id="app">', `<div id="app">${htmlDaVitrine()}`)
+    },
+  }
+}
+
 export default defineConfig(async ({ command }) => {
   /*
    * Source maps só quando há credencial (SENTRY_AUTH_TOKEN no ambiente do deploy). Sem ela o
@@ -26,6 +49,7 @@ export default defineConfig(async ({ command }) => {
   const enviarMapas = Boolean(process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT)
   const plugins = [
     vue(),
+    vitrineNoHtml(),
     VitePWA({
       // 'prompt': a versão nova espera e o app avisa (src/composables/useVersaoNova.js), em vez de
       // entrar no meio do uso e misturar arquivos da versão velha com os da nova
@@ -39,7 +63,11 @@ export default defineConfig(async ({ command }) => {
         clientsClaim: true,
         // Nunca deixe o Service Worker tratar URLs reservadas do Firebase,
         // especialmente /__/auth/handler usado pelo login Google por redirect.
-        navigateFallbackDenylist: [/^\/__\//],
+        // Nem os arquivos que o servidor responde (abertos direto na barra de endereço, são uma
+        // "navegação" e o SW devolvia a Início no lugar): sitemap, robots, imagens e erros
+        // as rotas do app abrem pela cópia sem a vitrine (ver vitrineNoHtml)
+        navigateFallback: 'app.html',
+        navigateFallbackDenylist: [/^\/__\//, /^\/sitemap[^/]*\.xml$/, /^\/robots\.txt$/, /^\/(img|erros)(\/|$)/],
         /*
          * Cache no aparelho: o que já foi visto abre sem baixar de novo e funciona offline.
          *  - imagens do TMDB: CacheFirst, só respostas 200. As "opacas" (status 0, de <img>
