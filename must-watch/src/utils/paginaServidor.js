@@ -1,0 +1,172 @@
+/*
+ * O conteúdo de cada página aberta já escrito no HTML do servidor (functions/previaLink.js):
+ * nome, sinopse, elenco, a dublagem brasileira, os personagens de uma voz, os títulos de um
+ * estúdio — com links entre as páginas. O Google (e quem não roda JavaScript: Bing, prévias,
+ * leitores) lê tudo sem depender dos ~dezenas de arquivos do app nem da API do TMDB responder
+ * para o robô.
+ *
+ * Fica dentro do <div id="app">: quando o app sobe, o Vue troca tudo pela página normal — quem
+ * é gente vê a abertura (o logo) e depois a mesma página de sempre. Se o app demorar (rede
+ * lenta, robô que corta arquivos), a abertura some sozinha em alguns segundos (index.html) e
+ * este conteúdo fica legível. O visual mínimo (.ssr) está no <style> do index.html.
+ * Só regra; testes em tests/pagina-servidor.test.mjs.
+ */
+import { idLocalDe } from './pessoaLocal'
+import { slugEstudio } from './nomeEstudio'
+import { personagemDeDestaque } from './personagem'
+
+const MAX_ELENCO = 20
+const MAX_LISTA = 120
+
+export const escaparHtml = (t) => String(t ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+const limpo = (t) => String(t || '').replace(/\s+/g, ' ').trim()
+const link = (href, texto) => (href ? `<a href="${escaparHtml(href)}">${escaparHtml(texto)}</a>` : escaparHtml(texto))
+const lista = (itens) => (itens.length ? `<ul>${itens.map((i) => `<li>${i}</li>`).join('')}</ul>` : '')
+const secao = (titulo, corpo) => (corpo ? `<h2>${escaparHtml(titulo)}</h2>${corpo}` : '')
+const paragrafo = (t) => (limpo(t) ? `<p>${escaparHtml(limpo(t))}</p>` : '')
+
+/* o caminho da página de uma pessoa: id do TMDB, id local (mw-…) ou o id local pelo nome */
+export function caminhoDaPessoa(p) {
+  const id = p?.id && /^\d+$/.test(String(p.id)) ? String(p.id) : (typeof p?.local === 'string' && p.local.startsWith('mw-') ? p.local : idLocalDe(p?.nome))
+  return id ? `/ator/${encodeURIComponent(id)}` : null
+}
+
+/* "filme:603" → "/titulo/filme/603" */
+export const caminhoDaObra = (chave) => {
+  const [tipo, id] = String(chave || '').split(':')
+  return (tipo === 'filme' || tipo === 'serie') && /^\d+$/.test(id || '') ? `/titulo/${tipo}/${id}` : null
+}
+
+/* a moldura: a trilha no topo e os atalhos do fim (os links que espalham a indexação) */
+function moldura(corpo, trilha = []) {
+  const topo = [link('/', 'Must Watch'), ...trilha.map(([href, texto]) => link(href, texto))].join(' › ')
+  const rodape = [
+    link('/dubladores', 'Dubladores'), link('/estudios', 'Estúdios de dublagem'), link('/redublagens', 'Redublagens'), link('/sobre', 'Sobre o Must Watch'),
+  ].join(' · ')
+  return `<div class="ssr"><nav class="ssr-trilha">${topo}</nav>${corpo}<footer class="ssr-rodape">${rodape}</footer></div>`
+}
+
+/* atores[atorId] da dublagem (formato novo { lista } e o antigo { id, nome }) → [dublador] */
+const dubladoresDe = (valor) => (Array.isArray(valor?.lista) ? valor.lista : valor?.nome ? [valor] : []).filter((d) => d?.nome)
+
+/*
+ * Filme ou série. elenco: [{ id, nome, personagem }] na ordem do TMDB; atores: o mapa da dublagem
+ * (dublagens/{chave}.atores); ficha: { versoes: [{ estudio, direcao, traducao, ano }] }.
+ */
+export function htmlDaObra({ tipo, nome, ano, sinopse = '', generos = [], elenco = [], direcao = [], atores = {}, ficha = null }) {
+  const serie = tipo === 'serie'
+  const meta = [serie ? 'Série' : 'Filme', ano, generos.filter(Boolean).join(', ')].filter(Boolean).join(' · ')
+
+  // a dublagem na ordem do elenco: "Ator (Personagem) — voz de Dublador"
+  const vozes = elenco.filter((a) => dubladoresDe(atores?.[String(a.id)]).length).slice(0, MAX_LISTA).map((a) => {
+    const personagem = personagemDeDestaque(a.personagem) || limpo(a.personagem)
+    const quem = dubladoresDe(atores[String(a.id)]).map((d) => link(caminhoDaPessoa(d), limpo(d.nome))).join(', ')
+    return `${link(`/ator/${a.id}`, limpo(a.nome))}${personagem ? ` (${escaparHtml(personagem)})` : ''} — voz de ${quem}`
+  })
+
+  // a ficha: estúdio (link para a página dele), direção de dublagem e tradução
+  const fichas = (Array.isArray(ficha?.versoes) ? ficha.versoes : []).map((v) => {
+    const partes = []
+    const estudio = limpo(String(v?.estudio || '').split(/\s+-\s+|\s*\(|\s*\//)[0])
+    if (estudio) partes.push(`Estúdio: ${link(slugEstudio(estudio) ? `/estudio/${slugEstudio(estudio)}` : null, estudio)}`)
+    if (v?.ano) partes.push(`Ano: ${escaparHtml(String(v.ano))}`)
+    if (limpo(v?.direcao)) partes.push(`Direção de dublagem: ${escaparHtml(limpo(v.direcao))}`)
+    if (limpo(v?.traducao)) partes.push(`Tradução: ${escaparHtml(limpo(v.traducao))}`)
+    return partes.join(' · ')
+  }).filter(Boolean)
+
+  const corpo = [
+    `<h1>${escaparHtml(limpo(nome))}${ano ? ` (${escaparHtml(String(ano))})` : ''}</h1>`,
+    `<p class="ssr-meta">${escaparHtml(meta)}</p>`,
+    paragrafo(sinopse),
+    secao('Dublagem brasileira', lista(vozes) + lista(fichas)),
+    secao('Elenco', lista(elenco.slice(0, MAX_ELENCO).map((a) => {
+      const personagem = personagemDeDestaque(a.personagem) || limpo(a.personagem)
+      return `${link(`/ator/${a.id}`, limpo(a.nome))}${personagem ? ` como ${escaparHtml(personagem)}` : ''}`
+    }))),
+    secao(serie ? 'Criação' : 'Direção', lista(direcao.slice(0, 8).map((p) => link(`/diretor/${p.id}`, limpo(p.nome))))),
+  ].join('')
+  return moldura(corpo)
+}
+
+/*
+ * Pessoa. obras: dubladores/{id}.obras (o que ela dublou: { chave, titulo, ano, personagem, atorNome });
+ * descricao: o texto da página (utils/textosSeo.js).
+ */
+export function htmlDaPessoa({ nome, descricao = '', biografia = '', obras = {} }) {
+  const vistos = new Set()
+  const itens = Object.values(obras && typeof obras === 'object' ? obras : {})
+    .filter((o) => o?.titulo && caminhoDaObra(o.chave))
+    .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
+    .filter((o) => {
+      const chave = `${o.chave}|${o.personagem || ''}`
+      return vistos.has(chave) ? false : vistos.add(chave)
+    })
+    .slice(0, MAX_LISTA)
+    .map((o) => {
+      const personagem = personagemDeDestaque(o.personagem)
+      const ator = limpo(o.atorNome)
+      const papel = personagem ? ` — ${escaparHtml(personagem)}${ator ? ` (${escaparHtml(ator)})` : ''}` : ator ? ` — dublando ${escaparHtml(ator)}` : ''
+      return `${link(caminhoDaObra(o.chave), limpo(o.titulo))}${o.ano ? ` (${escaparHtml(String(o.ano).slice(0, 4))})` : ''}${papel}`
+    })
+  const corpo = [
+    `<h1>${escaparHtml(limpo(nome))}</h1>`,
+    paragrafo(descricao),
+    limpo(biografia) && limpo(biografia) !== limpo(descricao) ? paragrafo(biografia) : '',
+    secao('Personagens dublados', lista(itens)),
+  ].join('')
+  return moldura(corpo, itens.length ? [['/dubladores', 'Dubladores']] : [])
+}
+
+/* estúdio: as partes de estudiosObras/{slug} (obras e dubladores) */
+export function htmlDoEstudio({ nome, descricao = '', partes = [] }) {
+  const obras = new Map()
+  const dubladores = new Map()
+  for (const p of partes) {
+    for (const [chave, o] of Object.entries(p?.obras || {})) if (o?.titulo && caminhoDaObra(chave)) obras.set(chave, o)
+    for (const [id, d] of Object.entries(p?.dubladores || {})) if (d?.nome) dubladores.set(id, d)
+  }
+  const titulos = [...obras.entries()]
+    .sort(([, a], [, b]) => String(b.ano || '').localeCompare(String(a.ano || '')))
+    .slice(0, MAX_LISTA)
+    .map(([chave, o]) => `${link(caminhoDaObra(chave), limpo(o.titulo))}${o.ano ? ` (${escaparHtml(String(o.ano).slice(0, 4))})` : ''}`)
+  const vozes = [...dubladores.entries()]
+    .sort(([, a], [, b]) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'))
+    .slice(0, MAX_LISTA)
+    .map(([id, d]) => link(caminhoDaPessoa({ id: /^\d+$/.test(id) ? id : null, local: id, nome: d.nome }), limpo(d.nome)))
+  const corpo = [
+    `<h1>${escaparHtml(limpo(nome))}</h1>`,
+    '<p class="ssr-meta">Estúdio de dublagem</p>',
+    paragrafo(descricao),
+    secao('Títulos dublados', lista(titulos)),
+    secao('Dubladores', lista(vozes)),
+  ].join('')
+  return moldura(corpo, [['/estudios', 'Estúdios de dublagem']])
+}
+
+export function htmlDaTemporada({ serieId, serie, temporada, sinopse = '', episodios = [] }) {
+  const itens = episodios.slice(0, MAX_LISTA).map((e) =>
+    link(`/episodio/${serieId}/${temporada}/${e.numero}`, `${e.numero}. ${limpo(e.nome) || `Episódio ${e.numero}`}`))
+  const corpo = [
+    `<h1>${escaparHtml(limpo(serie))}: ${escaparHtml(String(temporada))}ª temporada</h1>`,
+    paragrafo(sinopse),
+    secao('Episódios', lista(itens)),
+  ].join('')
+  return moldura(corpo, [[`/titulo/serie/${serieId}`, limpo(serie)]])
+}
+
+export function htmlDoEpisodio({ serieId, serie, temporada, episodio, nome = '', sinopse = '' }) {
+  const corpo = [
+    `<h1>${escaparHtml(limpo(serie))} T${escaparHtml(String(temporada))}E${escaparHtml(String(episodio))}${limpo(nome) ? `: ${escaparHtml(limpo(nome))}` : ''}</h1>`,
+    paragrafo(sinopse),
+  ].join('')
+  return moldura(corpo, [[`/titulo/serie/${serieId}`, limpo(serie)], [`/serie/${serieId}/temporada/${temporada}`, `${temporada}ª temporada`]])
+}
+
+/* as primeiras vozes do elenco ([{ dublador, personagem }]) para a description (utils/textosSeo.js) */
+export const vozesDaDublagem = (elenco = [], atores = {}) => elenco
+  .map((a) => ({ dublador: dubladoresDe(atores?.[String(a.id)])[0]?.nome, personagem: a.personagem }))
+  .filter((v) => v.dublador)
+  .slice(0, 8)

@@ -43,10 +43,22 @@
     <!-- a abertura já no HTML: o logo aparece enquanto o app baixa (antes, tela vazia até o
          JavaScript subir). É o mesmo visual do splash do components/AberturaApp.vue, que
          assume no lugar quando o app monta — a troca não aparece. -->
+    <!-- a abertura cobre o conteúdo que o servidor escreve no #app (functions/previaLink.js) até
+         o app subir; se ele demorar (rede lenta, robô que corta arquivos), ela some sozinha e
+         o conteúdo fica legível (.ssr). O app, ao montar, troca tudo pela página normal. -->
     <style>
       html, body { margin: 0; background: #14100a; }
-      .abertura-html { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #2a2014 0%, #14100a 65%); }
+      .abertura-html { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #2a2014 0%, #14100a 65%); animation: abertura-sai 0.3s ease 4s forwards; }
       .abertura-html img { width: min(48vw, 220px); opacity: 0.85; }
+      @keyframes abertura-sai { to { opacity: 0; visibility: hidden; } }
+      .ssr { box-sizing: border-box; max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; color: #f6efdd; font: 15px/1.6 system-ui, -apple-system, sans-serif; }
+      .ssr a { color: rgb(233, 182, 73); }
+      .ssr h1 { margin: 16px 0 8px; font-size: 28px; line-height: 1.2; }
+      .ssr h2 { margin: 24px 0 8px; font-size: 18px; }
+      .ssr ul { margin: 0; padding-left: 24px; }
+      .ssr p { margin: 0 0 16px; }
+      .ssr-meta, .ssr-trilha, .ssr-rodape { color: #a79a83; font-size: 13px; }
+      .ssr-rodape { margin-top: 32px; }
     </style>
   </head>
   <body>

@@ -28,6 +28,12 @@
  * noindex — antes todo endereço respondia 200 e o Google via "soft 404". Os textos são os
  * mesmos do app (src/utils/textosSeo.js).
  *
+ * CONTEÚDO NO HTML (Fase 3): além das tags, o servidor escreve o conteúdo da página dentro do
+ * <div id="app"> (src/utils/paginaServidor.js): nome, sinopse, elenco, a dublagem com links, os
+ * personagens de uma voz, os títulos de um estúdio. O Google lê sem depender do JavaScript do app
+ * (o teste ao vivo do Search Console cortava parte dos arquivos e a página saía vazia). O app,
+ * ao subir, troca tudo pela página normal. Custo: 1 leitura da dublagem por título por dia.
+ *
  * Este arquivo tem a parte pura (ler a rota, montar e injetar as tags) separada da busca,
  * que é o que os testes cobrem.
  */
@@ -76,7 +82,7 @@ function rotaDoCaminho(caminho) {
  * As tags, já com o texto pronto. Fica separado da busca porque é o que mais muda de ideia
  * (texto, emoji, formato) e é o que os testes olham.
  */
-function montarTags({ titulo, descricao, imagem, url, tipo = 'website', largura = null, altura = null, tituloPagina = '', descricaoPagina = '', esquema = null, robots = '' }) {
+function montarTags({ titulo, descricao, imagem, url, tipo = 'website', largura = null, altura = null, tituloPagina = '', descricaoPagina = '', esquema = null, robots = '', conteudo = '' }) {
   const t = titulo ? `${titulo} — Must Watch` : 'Must Watch — filmes e séries com a dublagem brasileira'
   const d = resumir(descricao) || 'Descubra o que assistir e quem dá voz aos personagens: dubladores, estúdios e a ficha da dublagem de cada título.'
   const img = imagem || `${SITE}/og-image.png`
@@ -98,6 +104,7 @@ function montarTags({ titulo, descricao, imagem, url, tipo = 'website', largura 
     canonical: url ? seo.canonicalDe(new URL(url, SITE).pathname) : '',
     esquema,
     robots,
+    conteudo,
   }
 }
 
@@ -141,6 +148,8 @@ function injetarTags(html, tags) {
     tags.esquema ? `<script type="application/ld+json" data-must-watch-schema>${jsonSeguro(tags.esquema)}</script>` : '',
   ].filter(Boolean).join('\n')
   if (extras) saida = saida.replace(/<\/head>/i, `${extras}\n</head>`)
+  // o conteúdo da página dentro do #app (o Vue troca ao montar); a abertura continua por cima
+  if (tags.conteudo) saida = saida.replace(/<div id="app">/i, `<div id="app">${tags.conteudo}`)
   return saida
 }
 
@@ -160,14 +169,27 @@ async function doTmdb(caminho, chave, params = '') {
   return r.json()
 }
 
+/* um documento do Firestore (null se não existe, sem banco ou se a leitura falhar: a página sai sem essa parte) */
+const lerDoc = (db, colecao, id) => (db
+  ? db.collection(colecao).doc(String(id)).get().then((s) => (s.exists ? s.data() : null)).catch(() => null)
+  : Promise.resolve(null))
+
 /* [{ id, name }] do TMDB → [{ id, nome }] */
 const pessoasDe = (lista = []) => lista.filter((p) => p?.id && p?.name).map((p) => ({ id: p.id, nome: p.name }))
 
 async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => null }) {
   if (rota.tipo === 'titulo') {
     const serie = rota.midia === 'serie'
-    // os créditos vêm na mesma consulta (elenco e direção para os dados estruturados)
-    const d = await doTmdb(`/${serie ? 'tv' : 'movie'}/${rota.id}`, chaveTmdb, '&append_to_response=credits')
+    // os créditos vêm na mesma consulta (série: os de todas as temporadas); a dublagem, do Firestore
+    const [d, dublagem] = await Promise.all([
+      doTmdb(`/${serie ? 'tv' : 'movie'}/${rota.id}`, chaveTmdb, `&append_to_response=${serie ? 'aggregate_credits' : 'credits'}`),
+      lerDoc(db, 'dublagens', `${rota.midia}:${rota.id}`),
+    ])
+    const elenco = (serie ? d.aggregate_credits?.cast : d.credits?.cast || [])
+      ?.filter((p) => p?.id && p?.name)
+      .map((p) => ({ id: p.id, nome: p.name, personagem: p.character || p.roles?.[0]?.character || '' })) || []
+    const direcao = pessoasDe(serie ? d.created_by : (d.credits?.crew || []).filter((p) => p.job === 'Director'))
+    const generos = (d.genres || []).map((g) => g.name)
     const nome = d.title || d.name || ''
     const data = d.release_date || d.first_air_date || ''
     const ano = String(data).slice(0, 4)
@@ -177,18 +199,14 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       imagem: bannerDe(d.backdrop_path) || posterDe(d.poster_path),
       tipo: serie ? 'video.tv_show' : 'video.movie',
       tituloPagina: seo.tituloDaObra({ nome, ano }),
-      descricaoPagina: seo.descricaoDaObra({ nome, sinopse: d.overview }),
+      descricaoPagina: seo.descricaoDaObra({ nome, sinopse: d.overview, vozes: seo.vozesDaDublagem(elenco, dublagem?.atores) }),
       esquema: seo.esquemaObra({
-        tipo: rota.midia,
-        id: rota.id,
-        nome,
-        data,
-        sinopse: d.overview,
-        imagem: d.poster_path,
-        generos: (d.genres || []).map((g) => g.name),
-        elenco: pessoasDe(d.credits?.cast),
-        direcao: pessoasDe(serie ? d.created_by : (d.credits?.crew || []).filter((p) => p.job === 'Director')),
-        temporadas: d.number_of_seasons,
+        tipo: rota.midia, id: rota.id, nome, data, sinopse: d.overview, imagem: d.poster_path,
+        generos, elenco, direcao, temporadas: d.number_of_seasons,
+      }),
+      conteudo: seo.htmlDaObra({
+        tipo: rota.midia, nome, ano, sinopse: d.overview, generos, elenco, direcao,
+        atores: dublagem?.atores || {}, ficha: dublagem?.ficha || null,
       }),
     }
   }
@@ -209,6 +227,7 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       tituloPagina: seo.tituloDoEpisodio({ ...base, nome: ep.name || `Episódio ${rota.episodio}` }),
       descricaoPagina: seo.descricaoDoEpisodio({ ...base, sinopse: ep.overview }),
       esquema: seo.esquemaEpisodio({ ...base, nome: ep.name, sinopse: ep.overview, imagem: ep.still_path, data: ep.air_date }),
+      conteudo: seo.htmlDoEpisodio({ ...base, nome: ep.name, sinopse: ep.overview || serie.overview }),
     }
   }
 
@@ -226,6 +245,10 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       tituloPagina: seo.tituloDaTemporada(base),
       descricaoPagina: seo.descricaoDaTemporada({ ...base, sinopse: temp.overview || serie.overview }),
       esquema: seo.esquemaTemporada({ ...base, sinopse: temp.overview, imagem: temp.poster_path || serie.poster_path }),
+      conteudo: seo.htmlDaTemporada({
+        ...base, sinopse: temp.overview || serie.overview,
+        episodios: (temp.episodes || []).map((e) => ({ numero: e.episode_number, nome: e.name })),
+      }),
     }
   }
 
@@ -251,6 +274,7 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       tituloPagina: seo.tituloDaPessoa({ nome, dublador }),
       descricaoPagina: descricao,
       esquema: seo.esquemaPessoa({ id: rota.id, nome, dublador, imagem: d?.profile_path, descricao, nascimento: d?.birthday }),
+      conteudo: seo.htmlDaPessoa({ nome, descricao, biografia: d?.biography, obras: voz?.obras }),
     }
   }
 
@@ -266,18 +290,26 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       tituloPagina: seo.tituloDaPessoa({ nome: d.name, papel: rota.papel }),
       descricaoPagina: descricao,
       esquema: seo.esquemaPessoa({ id: rota.id, nome: d.name, papel: rota.papel, imagem: d.profile_path, descricao, nascimento: d.birthday }),
+      conteudo: seo.htmlDaPessoa({ nome: d.name, descricao }),
     }
   }
 
   if (rota.tipo === 'estudio') {
     // o cadastro (nome escrito pelo admin) ou o resumo da rotina: 2 leituras por estúdio por dia
-    const [cadastro, resumo] = await Promise.all(['estudios', 'estudiosObras']
-      .map((c) => db.collection(c).doc(rota.id).get().then((s) => (s.exists ? s.data() : null)).catch(() => null)))
+    // + as partes do resumo (títulos e dubladores; 1 a 3 documentos), para a lista no HTML
+    const [cadastro, resumo, partes] = await Promise.all([
+      lerDoc(db, 'estudios', rota.id),
+      lerDoc(db, 'estudiosObras', rota.id),
+      Promise.resolve().then(() => db.collection('estudiosObras').doc(rota.id).collection('partes').get())
+        .then((q) => q.docs.map((x) => x.data())).catch(() => []),
+    ])
     const nome = cadastro?.nome || resumo?.nome
     if (!nome) return null
+    const descricao = seo.descricaoDoEstudio({ nome })
     return {
       titulo: `${nome} · estúdio de dublagem`,
-      descricao: seo.descricaoDoEstudio({ nome }),
+      descricao,
+      conteudo: seo.htmlDoEstudio({ nome, descricao, partes }),
       imagem: '',
       tipo: 'website',
       tituloPagina: seo.tituloDoEstudio({ nome }),

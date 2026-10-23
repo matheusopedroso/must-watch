@@ -176,6 +176,10 @@ test('SEO: o HTML do título sai com o <title> de busca, o canônico e os dados 
     assert.equal(obra.director.length, 1)
     assert.equal(obra.actor[0].name, 'Timothée Chalamet')
     assert.ok(html.indexOf('data-must-watch-schema') < html.indexOf('</head>'))
+    // o conteúdo da página dentro do #app, com o elenco e a direção como links
+    assert.match(html, /<div id="app"><div class="ssr">/)
+    assert.match(html, /<h1>Duna \(2021\)<\/h1>/)
+    assert.match(html, /<a href="\/diretor\/2">Denis Villeneuve<\/a>/)
   } finally {
     globalThis.fetch = fetchOriginal
   }
@@ -205,8 +209,13 @@ test('SEO: TMDB diz que não existe → { status 404 } no erro (a função respo
 test('SEO: página do estúdio', async () => {
   assert.deepEqual(rotaDoCaminho('/estudio/delart'), { tipo: 'estudio', id: 'delart' })
   assert.equal(rotaDoCaminho('/estudio/../x'), null)
-  const banco = { collection: (c) => ({ doc: () => ({ get: async () => (c === 'estudiosObras' ? { exists: true, data: () => ({ nome: 'Delart' }) } : { exists: false }) }) }) }
+  const partes = { get: async () => ({ docs: [{ data: () => ({ obras: { 'filme:1': { titulo: 'Shrek', ano: '2001' } }, dubladores: {} }) }] }) }
+  const banco = { collection: (c) => ({ doc: () => ({
+    get: async () => (c === 'estudiosObras' ? { exists: true, data: () => ({ nome: 'Delart' }) } : { exists: false }),
+    collection: () => partes,
+  }) }) }
   const dados = await dadosDaRota({ tipo: 'estudio', id: 'delart' }, { chaveTmdb: 'x', db: banco })
+  assert.match(dados.conteudo, /<a href="\/titulo\/filme\/1">Shrek<\/a>/)
   assert.equal(dados.tituloPagina, 'Delart: estúdio de dublagem, títulos e dubladores | Must Watch')
   assert.equal(dados.esquema['@graph'][0]['@type'], 'Organization')
 })

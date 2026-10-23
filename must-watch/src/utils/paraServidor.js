@@ -20,3 +20,7 @@ export {
   urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, arquivosDoMapa, arquivoDoCaminho,
   parteDaLista, partesDe, PAGINAS_FIXAS, MAXIMO_POR_ARQUIVO,
 } from './mapaDoSite'
+// o conteúdo de cada página aberta já no HTML do servidor (previaLink)
+export {
+  htmlDaObra, htmlDaPessoa, htmlDoEstudio, htmlDaTemporada, htmlDoEpisodio, vozesDaDublagem, caminhoDaPessoa, caminhoDaObra, escaparHtml,
+} from './paginaServidor'

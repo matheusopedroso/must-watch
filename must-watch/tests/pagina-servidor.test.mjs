@@ -1,0 +1,93 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  htmlDaObra, htmlDaPessoa, htmlDoEstudio, htmlDaTemporada, htmlDoEpisodio, vozesDaDublagem, caminhoDaPessoa, caminhoDaObra, escaparHtml,
+} from '@/utils/paginaServidor'
+
+const elenco = [
+  { id: 1, nome: 'Omar Sy', personagem: 'Assane Diop (voice)' },
+  { id: 2, nome: 'Ludivine Sagnier', personagem: 'Claire' },
+  { id: 3, nome: 'Sem Dublagem', personagem: '' },
+]
+const atores = {
+  1: { lista: [{ id: 7339, nome: 'Wendel Bezerra' }] },
+  2: { id: null, nome: 'Fulana de Tal' }, // formato antigo, sem id: página local pelo nome
+}
+
+test('obra: nome, sinopse, dublagem com links, ficha com estúdio, elenco e direção', () => {
+  const html = htmlDaObra({
+    tipo: 'serie', nome: 'Lupin', ano: '2021', sinopse: 'Assane quer vingança.', generos: ['Drama', 'Crime'],
+    elenco, direcao: [{ id: 9, nome: 'George Kay' }], atores,
+    ficha: { versoes: [{ estudio: 'Delart - 1ª Temporada', direcao: 'Marisa Leal', traducao: 'Paloma Nascimento', ano: '2021' }] },
+  })
+  assert.match(html, /^<div class="ssr">/)
+  assert.match(html, /<h1>Lupin \(2021\)<\/h1>/)
+  assert.match(html, /Série · 2021 · Drama, Crime/)
+  assert.match(html, /<a href="\/ator\/1">Omar Sy<\/a> \(Assane Diop\) — voz de <a href="\/ator\/7339">Wendel Bezerra<\/a>/)
+  assert.match(html, /voz de <a href="\/ator\/mw-fulana-de-tal">Fulana de Tal<\/a>/)
+  assert.match(html, /Estúdio: <a href="\/estudio\/delart">Delart<\/a>/)
+  assert.match(html, /Direção de dublagem: Marisa Leal/)
+  assert.match(html, /<h2>Criação<\/h2><ul><li><a href="\/diretor\/9">George Kay<\/a>/)
+  // quem não tem dublagem fica só no elenco
+  assert.equal(html.match(/Sem Dublagem/g).length, 1)
+  assert.match(html, /<a href="\/dubladores">Dubladores<\/a>/)
+})
+
+test('obra sem dublagem: sem a seção, o resto continua', () => {
+  const html = htmlDaObra({ tipo: 'filme', nome: 'X', elenco: [{ id: 5, nome: 'A', personagem: 'B' }] })
+  assert.doesNotMatch(html, /Dublagem brasileira/)
+  assert.match(html, /<a href="\/ator\/5">A<\/a> como B/)
+  assert.doesNotMatch(html, /<h2>Direção<\/h2>/, 'sem direção, sem a seção')
+})
+
+test('texto do TMDB não vira HTML', () => {
+  const html = htmlDaObra({ tipo: 'filme', nome: '<script>alert(1)</script>', sinopse: 'a & "b"' })
+  assert.ok(!html.includes('<script>'))
+  assert.ok(html.includes('&lt;script&gt;'))
+  assert.ok(html.includes('a &amp; &quot;b&quot;'))
+  assert.equal(escaparHtml(null), '')
+})
+
+test('pessoa: personagens dublados com link para a obra, sem repetir', () => {
+  const obras = {
+    a: { chave: 'serie:1', titulo: 'One Piece', ano: '2023', personagem: 'Zoro', atorNome: 'Kazuya Nakai' },
+    b: { chave: 'serie:1', titulo: 'One Piece', ano: '2023', personagem: 'Zoro' },
+    c: { chave: 'filme:2', titulo: 'Filme', ano: '2010', personagem: '', atorNome: 'Fulano' },
+    d: { chave: 'jogo:3', titulo: 'Inválido' },
+  }
+  const html = htmlDaPessoa({ nome: 'Glauco', descricao: 'Voz brasileira de Zoro.', obras })
+  assert.match(html, /<a href="\/titulo\/serie\/1">One Piece<\/a> \(2023\) — Zoro \(Kazuya Nakai\)/)
+  assert.match(html, /<a href="\/titulo\/filme\/2">Filme<\/a> \(2010\) — dublando Fulano/)
+  assert.equal(html.match(/One Piece/g).length, 1)
+  assert.doesNotMatch(html, /Inválido/)
+  assert.match(html, /<nav class="ssr-trilha"><a href="\/">Must Watch<\/a> › <a href="\/dubladores">Dubladores<\/a><\/nav>/)
+})
+
+test('estúdio: títulos e dubladores das partes', () => {
+  const html = htmlDoEstudio({ nome: 'Delart', partes: [
+    { obras: { 'filme:1': { titulo: 'A', ano: '2020' } }, dubladores: { 7339: { nome: 'Wendel' } } },
+    { obras: { 'serie:2': { titulo: 'B', ano: '2021' } }, dubladores: { 'mw-fulano': { nome: 'Fulano' } } },
+  ] })
+  assert.match(html, /<a href="\/titulo\/serie\/2">B<\/a> \(2021\)<\/li><li><a href="\/titulo\/filme\/1">A<\/a>/)
+  assert.match(html, /<a href="\/ator\/mw-fulano">Fulano<\/a>/)
+  assert.match(html, /<a href="\/ator\/7339">Wendel<\/a>/)
+})
+
+test('temporada e episódio apontam para a série', () => {
+  assert.match(htmlDaTemporada({ serieId: 1, serie: 'Dark', temporada: 2, episodios: [{ numero: 1, nome: 'Início' }] }),
+    /<a href="\/episodio\/1\/2\/1">1\. Início<\/a>/)
+  assert.match(htmlDoEpisodio({ serieId: 1, serie: 'Dark', temporada: 2, episodio: 3, nome: 'X' }),
+    /<a href="\/serie\/1\/temporada\/2">2ª temporada<\/a>/)
+})
+
+test('caminhos e vozes para a description', () => {
+  assert.equal(caminhoDaPessoa({ id: 5 }), '/ator/5')
+  assert.equal(caminhoDaPessoa({ local: 'mw-x' }), '/ator/mw-x')
+  assert.equal(caminhoDaPessoa({ nome: 'Ana Lúcia' }), '/ator/mw-ana-lucia')
+  assert.equal(caminhoDaObra('serie:9'), '/titulo/serie/9')
+  assert.equal(caminhoDaObra('x:9'), null)
+  assert.deepEqual(vozesDaDublagem(elenco, atores), [
+    { dublador: 'Wendel Bezerra', personagem: 'Assane Diop (voice)' },
+    { dublador: 'Fulana de Tal', personagem: 'Claire' },
+  ])
+})
