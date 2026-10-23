@@ -198,13 +198,14 @@ const instalacao = useInstalacaoStore()
     <BannerInstalar v-if="instalacao.modo && !noEnderecoAntigo && route.name !== 'instalar'" />
     <PerguntaSatisfacao v-if="conta.acesso && conta.verificada && !conta.usuario?.admin && !noEnderecoAntigo" />
   </template>
-  <ModalLoginObrigatorio v-if="comConta" />
+  <!-- em toda tela: nas abertas, o visitante vê o convite no lugar do login (ui.exigirLogin) -->
+  <ModalLoginObrigatorio />
   <ConviteVisitante v-if="mostrarConvite" />
   <!-- em qualquer tela do endereço antigo, inclusive no /entrar -->
   <AvisoNovoEndereco v-if="noEnderecoAntigo" />
 
   <!-- Carregados somente quando o estado correspondente existe. -->
-  <ModalListas v-if="typeof route.query.salvar === 'string'" />
+  <ModalListas v-if="comConta && typeof route.query.salvar === 'string'" />
   <MarcarVisto v-if="ui.midiaParaMarcar" />
   <AvisoToast />
   <ModalConfirmacao />

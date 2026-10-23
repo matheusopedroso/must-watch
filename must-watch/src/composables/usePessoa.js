@@ -15,7 +15,6 @@ import { usePessoasStore } from '@/stores/pessoas'
 import { ehIdLocal } from '@/utils/pessoaLocal'
 import { nomeDaUrl } from '@/utils/destinoPessoa'
 import { mesclarPessoa } from '@/utils/pessoa'
-import { seoPessoa } from '@/utils/seo'
 
 export function usePessoa(papel, { aoTrocar = () => {} } = {}) {
   const route = useRoute()
@@ -93,7 +92,6 @@ export function usePessoa(papel, { aoTrocar = () => {} } = {}) {
         if (!aindaE(valor)) return // trocou de pessoa no meio: a resposta é da anterior
         pessoaBase.value = base
       }
-      seoPessoa(pessoa.value, papel)
     } catch {
       erro.value = true
     }

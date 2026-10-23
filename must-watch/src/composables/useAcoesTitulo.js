@@ -73,15 +73,16 @@ export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false),
 
   /* pausar série: some do Continuar Assistindo e de "Suas estreias" até retomar */
   const pausada = computed(() => Boolean(midia.value?.tipo === 'serie' && acompanhamento.estaPausada(chave())))
-  function alternarPausa() {
+  async function alternarPausa() {
+    if (!(await ui.exigirLogin('acompanhar', alternarPausa))) return
     const pausou = acompanhamento.alternarPausa(midia.value)
     ui.avisar(pausou ? 'Série pausada — sai do Continuar Assistindo até você retomar' : 'Série retomada ✓')
   }
 
   /* "Não me mostre este" (Perfil → Conteúdo lista e desfaz); o teto vem do plano */
   const escondido = computed(() => (config.naoMostrar?.titulos || []).some((t) => t.chave === chave()))
-  function alternarEscondido() {
-    if (!midia.value) return
+  async function alternarEscondido() {
+    if (!midia.value || !(await ui.exigirLogin('outro', alternarEscondido))) return
     if (escondido.value) {
       config.naoMostrar = mostrarTitulo(config.naoMostrar, chave())
       ui.avisar('Volta a aparecer nas sugestões')

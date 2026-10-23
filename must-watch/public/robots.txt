@@ -1,0 +1,22 @@
+# Must Watch — robots.txt
+# As páginas abertas (títulos, dubladores, estúdios, temporadas, episódios) ficam liberadas;
+# o que é da conta de cada um e a administração ficam de fora.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /ajustes
+Disallow: /entrar
+Disallow: /convite
+Disallow: /sessao
+Disallow: /compartilhado
+Disallow: /listas
+Disallow: /vozes
+Disallow: /jogo-da-voz
+Disallow: /retrospectiva
+Disallow: /planos
+Disallow: /boas-vindas
+Disallow: /busca
+Disallow: /erros
+Disallow: /img/
+
+Sitemap: https://mustwatch.com.br/sitemap.xml

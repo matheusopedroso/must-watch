@@ -135,9 +135,11 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Dublador de cada ator, por obra. Leitura de quem tem acesso; só administradores editam.
+    // Dublador de cada ator, por obra. A página do título é aberta a quem chega pelo link (e ao
+    // Google): ler UM documento pelo id é livre; listar a coleção, só quem tem acesso. Só o admin edita.
     match /dublagens/{midiaId} {
-      allow read: if temAcesso();
+      allow get: if true;
+      allow list: if temAcesso();
       allow write: if isAdmin()
         && request.resource.data.chave == midiaId
         && request.resource.data.get('atores', {}) is map
@@ -217,9 +219,10 @@ service cloud.firestore {
       allow read: if temAcesso();
       allow write: if false;
 
-      // estúdio grande fica dividido em partes (limite de 1 MB por documento)
+      // estúdio grande fica dividido em partes (limite de 1 MB por documento). A página do estúdio
+      // é aberta (lê as partes de UM estúdio: 1 a 3 documentos)
       match /partes/{parteId} {
-        allow read: if temAcesso();
+        allow read: if true;
         allow write: if false;
       }
     }
@@ -227,7 +230,7 @@ service cloud.firestore {
     // Legendas em português dos clássicos em domínio público (services/firebase/legendas.js):
     //   id = id do filme no TMDB. Quem tem acesso lê ao dar o play; só o admin grava.
     match /legendas/{filmeId} {
-      allow get: if temAcesso();
+      allow get: if true; // o "Assistir grátis" também funciona na página aberta do título
       allow create, update: if isAdmin()
         && filmeId.matches('[0-9]{1,10}')
         && request.resource.data.keys().hasOnly(['vtt', 'atraso', 'falas', 'versao'])
@@ -277,8 +280,12 @@ service cloud.firestore {
     }
 
     match /indices/{indiceId} {
-      // a página aberta da pessoa lê a direção/tradução das fichas (creditosFicha e partes) e os planos
-      allow get: if temAcesso() || indiceId == 'planos' || indiceId.matches('creditosFicha(-[0-9]+)?');
+      // as páginas abertas (pessoa, título, estúdio, Dubladores, Redublagens) leem só estes índices:
+      // planos, obras com dublagem, redublagens, homônimos desativados, legendas, a lista de
+      // dubladores (e partes) e a direção/tradução das fichas (e partes)
+      allow get: if temAcesso()
+        || indiceId in ['planos', 'obrasDubladas', 'redublagens', 'pessoasDesativadas', 'legendas']
+        || indiceId.matches('(creditosFicha|dubladoresBusca)(-[0-9]+)?');
       allow list: if temAcesso();
       allow write: if isAdmin() && request.resource.data.get('pessoas', {}) is map;
     }
@@ -416,8 +423,9 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
     }
 
+    // a lista /estudios e a página do estúdio são abertas (só o nome e os dados do cadastro)
     match /estudios/{estudioId} {
-      allow read: if temAcesso();
+      allow read: if true;
       allow write: if isAdmin()
         && request.resource.data.nome is string
         && request.resource.data.nome.size() > 0

@@ -67,7 +67,8 @@ watch(
 async function carregar(forcar = false) {
   carregando.value = true
   try {
-    await Promise.all([dubladores.carregar(forcar), pessoas.carregarDesativadas()])
+    // os homônimos desativados: sem eles a lista mostra só um pouco a mais — não derruba a tela
+    await Promise.all([dubladores.carregar(forcar), pessoas.carregarDesativadas().catch(() => null)])
   } finally {
     carregando.value = false
   }
@@ -111,7 +112,7 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
             {{ f.rotulo }}
           </button>
         </template>
-        <BotaoAtualizar :carregando="carregando" @atualizar="carregar(true)" />
+        <BotaoAtualizar v-if="conta.acesso" :carregando="carregando" @atualizar="carregar(true)" />
       </div>
     </div>
 

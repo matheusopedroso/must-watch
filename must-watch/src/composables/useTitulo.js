@@ -14,6 +14,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { detalhes as buscarDetalhes, notasDoTitulo } from '@/services/tmdb/detalhes'
 import { useUiStore } from '@/stores/ui'
 import { useListasStore } from '@/stores/listas'
+import { useContaStore } from '@/stores/conta'
 import { TIPOS } from '@/utils/midia'
 import { NOTAS_VAZIAS } from '@/utils/titulo'
 
@@ -22,6 +23,7 @@ export function useTitulo() {
   const router = useRouter()
   const ui = useUiStore()
   const listas = useListasStore()
+  const conta = useContaStore()
 
   const midia = ref(null)
   const erro = ref(false)
@@ -39,6 +41,9 @@ export function useTitulo() {
   async function buscarNotas(m, c) {
     if (!m || m.notaImdb !== undefined) return // já tem (veio do cache da sessão)
     if (!m.imdb) { m.premios = null; return }
+    // visitante (página aberta): a função das notas pede acesso ao beta — nem chama (criaria uma
+    // conta anônima à toa); com acesso depois, a próxima abertura busca
+    if (!conta.acesso) return
     notasPendentes.value = true
     try {
       const notas = await notasDoTitulo(m.imdb)

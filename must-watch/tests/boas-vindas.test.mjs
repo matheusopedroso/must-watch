@@ -113,7 +113,8 @@ test('rotas e App: /boas-vindas sem menu, com o "Entre para continuar"; convite 
   assert.match(rotas, /retornoDoTrakt\(to\.query, boasVindasPendentes\(\)\)/)
   const app = readFileSync(new URL('../src/App.vue', import.meta.url), 'utf8')
   assert.match(app, /comConta\.value && !route\.meta\.semNavegacao/)
-  assert.match(app, /<ModalLoginObrigatorio v-if="comConta" \/>/)
+  // em toda tela: nas abertas, o visitante vê o convite do beta no lugar do login
+  assert.match(app, /<ModalLoginObrigatorio \/>/)
   const entrar = readFileSync(new URL('../src/views/EntrarView.vue', import.meta.url), 'utf8')
   assert.match(entrar, /iniciarBoasVindas\(destino\.value\)[\s\S]*resgatarConvite/)
 })

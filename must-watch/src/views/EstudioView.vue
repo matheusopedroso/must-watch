@@ -4,10 +4,12 @@
  * carrega é useEstudio; admin, useAdminEstudio; o modal de dubladores de um título,
  * useDubladoresDaObra; as fotos, useFotosDubladores; as regras, utils/estudio.js.
  */
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, watchEffect } from 'vue'
+import { seoEstudio, seoNaoEncontrado } from '@/utils/seo'
 import { RouterLink, useRouter } from 'vue-router'
 import { imagem } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
+import { useContaStore } from '@/stores/conta'
 import { useEstudio } from '@/composables/useEstudio'
 import { useAdminEstudio } from '@/composables/useAdminEstudio'
 import { useDubladoresDaObra } from '@/composables/useDubladoresDaObra'
@@ -43,6 +45,7 @@ import ModalDubladoresEstudio from '@/components/ModalDubladoresEstudio.vue'
 
 const router = useRouter()
 const ui = useUiStore()
+const conta = useContaStore()
 
 const dados = useEstudio()
 const { id, estudo, obras, dubladores, erro, carregando, tituloPorChave } = dados
@@ -50,6 +53,13 @@ const {
   ehAdmin, desativado, alternandoDesativado, menuAdmin, opcoesAdmin, escolherAdmin,
   editando, salvandoEdicao, salvarEdicao, transferindo, salvandoTransferencia, transferirDublagens,
 } = useAdminEstudio(dados)
+
+// SEO (utils/seo.js): "Delart: estúdio de dublagem, títulos e dubladores" e os dados estruturados
+// (estúdio sem nenhum título — slug que não existe — fica fora da busca: página vazia)
+watchEffect(() => {
+  if (estudo.value?.nome && obras.value.length) seoEstudio({ id: id.value, nome: estudo.value.nome, titulos: obras.value.length, dubladores: dubladores.value.length })
+  else if (erro.value || (!carregando.value && estudo.value)) seoNaoEncontrado('Estúdio não encontrado')
+})
 
 const situacao = computed(() => situacaoDoEstudio(estudo.value))
 const linkSite = computed(() => linkDoSite(estudo.value?.site))
@@ -124,7 +134,7 @@ function abrirDescricao() {
 }
 
 // volta se veio de outra tela do app; chegou por link de fora, vai para '/busca' (utils/navegacao.js)
-const voltar = () => voltarOu(router, '/busca')
+const voltar = () => voltarOu(router, conta.acesso ? '/busca' : '/estudios') // visitante: a Busca é do beta
 
 // a folha nativa do celular ou, sem ela, copiar o link (utils/compartilharLink.js)
 const compartilharNativo = useCompartilhar()

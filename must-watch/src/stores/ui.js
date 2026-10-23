@@ -82,9 +82,11 @@ export const useUiStore = defineStore('ui', () => {
     // está restaurando a sessão persistida. Isso evita o falso modal de login
     // para quem já entrou com Google.
     const usuario = conta.usuario || await conta.atualizar(false)
-    if (usuario && conta.conectadoGoogle) return true
+    if (usuario && conta.conectadoGoogle && conta.acesso) return true
 
-    loginAcao.value = { tipo }
+    // sem acesso ao beta (visitante numa página aberta, ou Google sem convite): o modal vira o
+    // convite (ModalLoginObrigatorio) — antes o botão não fazia nada e o pedido ficava pendurado
+    loginAcao.value = { tipo, visitante: !conta.acesso }
     acaoAposLogin = continuar
     loginObrigatorio.value = true
     return false

@@ -1,0 +1,86 @@
+/*
+ * O mapa do site para o Google (sitemap.xml), montado pela função `mapaDoSite`
+ * (functions/mapaDoSite.js) a partir dos índices que a rotina já mantém — nenhuma coleção inteira:
+ *   títulos dublados  ← indices/obrasDubladas            (1 leitura)
+ *   dubladores        ← indices/dubladoresBusca + partes  (1 ou 2 leituras)
+ *   estúdios          ← os estúdios citados nesse mesmo índice (0 leitura a mais)
+ * O CDN guarda cada arquivo por um dia: são ~6 leituras por dia, não por visita do robô.
+ *
+ *   /sitemap.xml                → o índice dos mapas (sitemapindex)
+ *   /sitemap-paginas.xml        → as páginas fixas abertas
+ *   /sitemap-titulos-1.xml …    → até MAXIMO_POR_ARQUIVO endereços cada (o limite do Google é 50 mil)
+ *   /sitemap-vozes-1.xml …
+ *   /sitemap-estudios.xml
+ * Só regra; testes em tests/mapa-do-site.test.mjs.
+ */
+import { lerIndiceBusca } from './indiceBusca'
+import { chaveLonga, lerObrasDubladas } from './vozes'
+import { slugEstudio } from './nomeEstudio'
+import { SITE } from './textosSeo'
+
+export const MAXIMO_POR_ARQUIVO = 40_000
+// só as abertas a quem chega sem conta (o resto vai para /entrar, que não é indexado)
+export const PAGINAS_FIXAS = ['/dubladores', '/estudios', '/redublagens', '/sobre', '/instalar']
+
+const escapar = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const CABECALHO = '<?xml version="1.0" encoding="UTF-8"?>\n'
+
+/* [caminho] → <urlset> */
+export function urlset(caminhos = []) {
+  const urls = caminhos.map((c) => `<url><loc>${escapar(`${SITE}${c}`)}</loc></url>`).join('\n')
+  return `${CABECALHO}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+}
+
+/* ["sitemap-paginas.xml", …] → <sitemapindex> */
+export function indiceDeMapas(arquivos = []) {
+  const itens = arquivos.map((a) => `<sitemap><loc>${escapar(`${SITE}/${a}`)}</loc></sitemap>`).join('\n')
+  return `${CABECALHO}<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${itens}\n</sitemapindex>\n`
+}
+
+/* indices/obrasDubladas → ["/titulo/filme/603", …] (na ordem do índice) */
+export function caminhosDosTitulos(doc) {
+  return [...lerObrasDubladas(doc)]
+    .map(chaveLonga)
+    .filter(Boolean)
+    .map((chave) => `/titulo/${chave.replace(':', '/')}`)
+}
+
+/* documentos do índice da busca → { vozes: ["/ator/7339", …], estudios: ["/estudio/delart", …] } */
+export function caminhosDasPessoas(docs = []) {
+  const pessoas = docs.filter(Boolean).flatMap(lerIndiceBusca).filter((p) => p.id && p.obras > 0)
+  const estudios = new Set()
+  for (const p of pessoas) for (const nome of p.estudios || []) {
+    const slug = slugEstudio(nome)
+    if (slug) estudios.add(slug)
+  }
+  return {
+    // quem tem mais títulos primeiro: se o Google parar no meio, viu os mais procurados
+    vozes: pessoas.sort((a, b) => b.obras - a.obras).map((p) => `/ator/${encodeURIComponent(p.id)}`),
+    estudios: [...estudios].sort().map((s) => `/estudio/${s}`),
+  }
+}
+
+/* quantos arquivos uma lista ocupa */
+export const partesDe = (total, maximo = MAXIMO_POR_ARQUIVO) => Math.max(1, Math.ceil(total / maximo))
+/* a parte n (1, 2, …) de uma lista */
+export const parteDaLista = (lista, n, maximo = MAXIMO_POR_ARQUIVO) => lista.slice((n - 1) * maximo, n * maximo)
+
+/* os arquivos do índice, sabendo quantos endereços tem cada tipo */
+export function arquivosDoMapa({ titulos = 0, vozes = 0 } = {}, maximo = MAXIMO_POR_ARQUIVO) {
+  return [
+    'sitemap-paginas.xml',
+    ...Array.from({ length: partesDe(titulos, maximo) }, (_, i) => `sitemap-titulos-${i + 1}.xml`),
+    ...Array.from({ length: partesDe(vozes, maximo) }, (_, i) => `sitemap-vozes-${i + 1}.xml`),
+    'sitemap-estudios.xml',
+  ]
+}
+
+/* "/sitemap-titulos-2.xml" → { tipo: 'titulos', parte: 2 }; "/sitemap.xml" → { tipo: 'indice' }; outro → null */
+export function arquivoDoCaminho(caminho) {
+  const nome = String(caminho || '').split('?')[0].replace(/^\/+/, '')
+  if (nome === 'sitemap.xml') return { tipo: 'indice' }
+  if (nome === 'sitemap-paginas.xml') return { tipo: 'paginas' }
+  if (nome === 'sitemap-estudios.xml') return { tipo: 'estudios' }
+  const m = /^sitemap-(titulos|vozes)-([1-9]\d{0,2})\.xml$/.exec(nome)
+  return m ? { tipo: m[1], parte: Number(m[2]) } : null
+}

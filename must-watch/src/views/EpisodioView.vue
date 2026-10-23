@@ -4,7 +4,8 @@
  * useElencoDoEpisodio; a dublagem (da série, filtrada pela temporada), useDublagemDoEpisodio;
  * as regras, utils/episodio.js. Aqui ficam as ações da tela: visto, avaliar, compartilhar.
  */
-import { computed, defineAsyncComponent, nextTick, ref } from 'vue'
+import { computed, defineAsyncComponent, nextTick, ref, watchEffect } from 'vue'
+import { seoEpisodio, seoNaoEncontrado } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
 import { imagem, imagemFundo, srcsetCena } from '@/services/tmdb/imagens'
 import { useHistoricoStore } from '@/stores/historico'
@@ -70,6 +71,12 @@ const {
   abaElenco, gruposElenco, ABAS_ELENCO, elencoAtual, elencoVisivel, podeCarregarMais, quantidadeRestante,
   carregarMais, recomecar, comFotoLocal,
 } = useElencoDoEpisodio(episodio)
+
+// SEO (utils/seo.js): "Série T1E2: Nome do episódio" e os dados estruturados
+watchEffect(() => {
+  if (episodio.value && serie.value) seoEpisodio(episodio.value, serie.value, temporada.value, numero.value)
+  else if (erro.value) seoNaoEncontrado('Episódio não encontrado')
+})
 
 const serieParaDublagem = computed(() => paraDublagem(midiaSerie.value, serie.value))
 const { ehAdmin, atorVendo, atorDublagem, dubladoresNoEpisodio, salvarDubladores, dublagens } = useDublagemDoEpisodio({

@@ -51,7 +51,6 @@ export function useEstudio() {
       estudo.value = { ...(resultado?.estudo || { id: valor }), nome, desativado: resultado?.desativado === true }
       obras.value = resultado?.obras || []
       dubladores.value = resultado?.dubladores || []
-      document.title = `${nome} — Must Watch`
     } catch (e) {
       console.warn('[Must Watch] Não foi possível carregar o estúdio:', e)
       erro.value = true

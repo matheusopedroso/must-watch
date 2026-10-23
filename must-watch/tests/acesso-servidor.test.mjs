@@ -21,8 +21,12 @@ test('temAcesso (servidor): admin ou testador; o resto não', () => {
   assert.equal(temAcesso(undefined), false)
 })
 
-test('regras: nenhuma leitura aberta a todos', () => {
-  assert.doesNotMatch(regras, /allow\s+[^;]*read[^;]*:\s*if\s+true\s*;/)
+// páginas abertas (SEO, out/2026): título, estúdio, Dubladores, Estúdios e Redublagens leem sem conta.
+// Leitura aberta a todos ("read: if true") só nestes blocos — qualquer outro é engano.
+const LEITURA_ABERTA = ['estudios', 'partes']
+test('regras: leitura aberta a todos só no catálogo de estúdios', () => {
+  const abertas = [...regras.matchAll(/match \/(\w+)\/\{[^}]+\}\s*\{[^{}]*?allow\s+[^;]*read[^;]*:\s*if\s+true\s*;/g)].map((m) => m[1])
+  assert.deepEqual([...new Set(abertas)].sort(), [...LEITURA_ABERTA].sort())
 })
 
 test('regras: temAcesso() usa as mesmas claims do servidor', () => {
@@ -32,13 +36,19 @@ test('regras: temAcesso() usa as mesmas claims do servidor', () => {
   assert.match(corpo, /get\('admin', false\) == true/)
 })
 
-test('regras: o catálogo e as listas/avaliações públicas exigem acesso', () => {
-  const colecoes = ['listasPublicas', 'avaliacoesPublicas', 'dublagens', 'pluto', 'vinculos', 'estudiosObras', 'estudios']
+test('regras: listas/avaliações públicas, Pluto e vínculos exigem acesso', () => {
+  const colecoes = ['listasPublicas', 'avaliacoesPublicas', 'pluto', 'vinculos', 'estudiosObras']
   for (const nome of colecoes) {
     const bloco = regras.slice(regras.indexOf(`match /${nome}/`))
     const leitura = bloco.match(/allow read[^;]*;/)?.[0] || ''
     assert.match(leitura, /temAcesso\(\)/, `${nome}: ${leitura}`)
   }
+})
+
+test('regras: a página aberta do título lê UMA dublagem pelo id; listar continua fechado', () => {
+  const bloco = regras.slice(regras.indexOf('match /dublagens/'))
+  assert.match(bloco.match(/allow (read|get)[^;]*;/)[0], /allow get: if true;/)
+  assert.match(bloco.match(/allow list[^;]*;/)[0], /temAcesso\(\)/)
 })
 
 test('regras: a página aberta da pessoa lê um documento pelo id; listar a coleção continua fechado', () => {
@@ -55,6 +65,9 @@ test('regras: a página aberta da pessoa lê um documento pelo id; listar a cole
   assert.match(get, /temAcesso\(\)/)
   assert.match(get, /'planos'/)
   assert.match(get, /creditosFicha/)
+  // os das páginas abertas, e só eles (nada de apelidos, importação, legendas internas…)
+  for (const id of ['obrasDubladas', 'redublagens', 'pessoasDesativadas', 'legendas', 'dubladoresBusca']) assert.match(get, new RegExp(id))
+  assert.doesNotMatch(get, /apelidosDublagem|importacaoLote|vozesDasObras/)
 })
 
 test('regras: pedido de remoção continua aberto (é o canal de quem aparece no app)', () => {

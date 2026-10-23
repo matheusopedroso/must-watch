@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { seoPadrao } from '@/utils/seo'
 import { rolagemEntreTelas } from './rolagem'
 /*
  * A Início vem junto com o app (não sob demanda): é a tela de quase toda abertura, e assim o
@@ -40,21 +41,21 @@ const router = createRouter({
     // página da pessoa (ator ou dublador): aberta a quem chega pelo link, sem convite (publica);
     // quem tem acesso ao beta vê o menu normal (menuComConta)
     { path: '/ator/:id', name: 'ator', meta: { publica: true, menuComConta: true, title: 'Filmografia — Must Watch' }, component: () => import('@/views/PessoaView.vue') },
-    { path: '/diretor/:id', name: 'diretor', meta: { title: 'Direção — Must Watch' }, props: { papel: 'diretor' }, component: () => import('@/views/PessoaView.vue') },
-    { path: '/dubladores', name: 'dubladores', meta: { title: 'Dubladores — Must Watch', description: 'Dubladores brasileiros e os títulos que dublaram.' }, component: () => import('@/views/DubladoresView.vue') },
-    { path: '/estudios', name: 'estudios', meta: { title: 'Estúdios de dublagem — Must Watch', description: 'Estúdios de dublagem brasileiros e os títulos que dublaram.' }, component: () => import('@/views/EstudiosView.vue') },
-    { path: '/redublagens', name: 'redublagens', meta: { title: 'Redublagens — Must Watch', description: 'Filmes e séries com mais de uma dublagem brasileira: compare as vozes de cada versão.' }, component: () => import('@/views/RedublagensView.vue') },
-    { path: '/estudio/:id', name: 'estudio', meta: { title: 'Estúdio — Must Watch' }, component: () => import('@/views/EstudioView.vue') },
+    { path: '/diretor/:id', name: 'diretor', meta: { publica: true, menuComConta: true, title: 'Direção — Must Watch' }, props: { papel: 'diretor' }, component: () => import('@/views/PessoaView.vue') },
+    { path: '/dubladores', name: 'dubladores', meta: { publica: true, menuComConta: true, title: 'Dubladores brasileiros: vozes e personagens | Must Watch', description: 'Os dubladores brasileiros, os personagens que dublaram e os filmes e séries de cada um.' }, component: () => import('@/views/DubladoresView.vue') },
+    { path: '/estudios', name: 'estudios', meta: { publica: true, menuComConta: true, title: 'Estúdios de dublagem brasileiros | Must Watch', description: 'Os estúdios de dublagem do Brasil, os filmes e séries que dublaram e as vozes de cada um.' }, component: () => import('@/views/EstudiosView.vue') },
+    { path: '/redublagens', name: 'redublagens', meta: { publica: true, menuComConta: true, title: 'Redublagens: filmes e séries com mais de uma dublagem | Must Watch', description: 'Filmes e séries com mais de uma dublagem brasileira: compare as vozes de cada versão, lado a lado.' }, component: () => import('@/views/RedublagensView.vue') },
+    { path: '/estudio/:id', name: 'estudio', meta: { publica: true, menuComConta: true, title: 'Estúdio de dublagem | Must Watch' }, component: () => import('@/views/EstudioView.vue') },
     {
       path: '/serie/:serieId/temporada/:temporada',
       name: 'temporada',
-      meta: { title: 'Temporada — Must Watch' },
+      meta: { publica: true, menuComConta: true, title: 'Temporada | Must Watch' },
       component: () => import('@/views/TemporadaView.vue'),
     },
     {
       path: '/episodio/:serieId/:temporada/:episodio',
       name: 'episodio',
-      meta: { title: 'Episódio — Must Watch' },
+      meta: { publica: true, menuComConta: true, title: 'Episódio | Must Watch' },
       component: () => import('@/views/EpisodioView.vue'),
     },
     { path: '/descobrir', name: 'descobrir', meta: { title: 'Descobrir — Must Watch', description: 'Novidades nos streamings, dia a dia: filmes que chegaram ao digital e séries com episódio novo.' }, component: () => import('@/views/DescobrirView.vue') },
@@ -117,7 +118,7 @@ const router = createRouter({
     {
       path: '/titulo/:tipo/:id',
       name: 'detalhes',
-      meta: { title: 'Filme ou série — Must Watch' },
+      meta: { publica: true, menuComConta: true, title: 'Filme ou série | Must Watch' },
       // os dados do título já saem enquanto o código da página baixa (link direto, recarga):
       // antes, a consulta ao TMDB só começava depois. Com o cache, a página pega a mesma resposta.
       beforeEnter: (to) => {
@@ -125,8 +126,8 @@ const router = createRouter({
       },
       component: () => import('@/views/DetalhesView.vue'),
     },
-    // endereço desconhecido: volta para o início
-    { path: '/:pathMatch(.*)*', redirect: '/' },
+    // endereço desconhecido: avisa (antes voltava para a Início, e o Google via um "soft 404")
+    { path: '/:pathMatch(.*)*', name: 'nao-encontrada', meta: { publica: true, menuComConta: true, title: 'Página não encontrada | Must Watch', robots: 'noindex,follow' }, component: () => import('@/views/NaoEncontradaView.vue') },
   ],
   // ao trocar de tela, sobe para o topo; ao usar o "voltar", mantém a posição.
   // voltar devolve a posição quando a tela já tem altura para ela (router/rolagem.js)
@@ -190,22 +191,14 @@ router.beforeEach(async (to) => {
   return conta.usuario?.admin ? true : { name: 'ajustes' }
 })
 
-router.afterEach((to) => {
-  const meta = to.meta || {}
-  if (typeof document === 'undefined') return
-  document.title = meta.title || 'Must Watch — Filmes e Séries'
-  document.documentElement.lang = 'pt-BR'
-  const setMeta = (name, content) => {
-    let el = document.head.querySelector(`meta[name="${name}"]`)
-    if (!el) {
-      el = document.createElement('meta')
-      el.name = name
-      document.head.appendChild(el)
-    }
-    el.content = content || ''
-  }
-  setMeta('description', meta.description || 'Descubra filmes e séries, acompanhe o que você já assistiu, avalie títulos e encontre onde assistir no Brasil.')
-  setMeta('robots', meta.robots || 'index,follow')
+/*
+ * SEO da rota (utils/seo.js): título, description, robots e canônico do route.meta. As páginas com
+ * dados (título, pessoa, estúdio…) trocam pelos delas quando carregam. Só a ?query ou o #hash mudou
+ * (aba, seção): é a mesma página, e o que ela já pôs fica.
+ */
+router.afterEach((to, from) => {
+  if (from.matched.length && to.path === from.path) return
+  seoPadrao(to.meta || {})
 })
 
 export default router

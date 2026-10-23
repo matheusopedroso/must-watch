@@ -5,7 +5,8 @@
  * dubladores filtrados por ela). Quem carrega é useTemporada; os vistos e o progresso,
  * useVistosDaTemporada; o elenco (só ao abrir a aba), useElencoDaTemporada.
  */
-import { computed, defineAsyncComponent, nextTick, ref } from 'vue'
+import { computed, defineAsyncComponent, nextTick, ref, watchEffect } from 'vue'
+import { seoNaoEncontrado, seoTemporada } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
 import { imagem, imagemFundo, srcsetCena } from '@/services/tmdb/imagens'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
@@ -59,6 +60,12 @@ const {
   vistoEp, todosVistos, proximoAqui, progresso, vistosAnimado, pctAnimado,
   alternarEpisodio, alternarTodos, processando,
 } = useVistosDaTemporada({ serieId, numero, chave, serie, episodios, temporada })
+
+// SEO (utils/seo.js): "Série: 2ª temporada, episódios e dublagem" e os dados estruturados
+watchEffect(() => {
+  if (serie.value) seoTemporada({ serieId: serieId.value, serie: serie.value.titulo, temporada: numero.value, imagem: temporada.value?.poster || serie.value.poster })
+  else if (erro.value) seoNaoEncontrado('Temporada não encontrada')
+})
 
 const { elenco, carregandoElenco, listaElenco, comFotoLocal, dubladoresNaTemporada, dublagens } = useElencoDaTemporada({
   serieId, numero, chave, ativa: computed(() => aba.value === 'elenco'),

@@ -22,10 +22,18 @@
  * "Voz brasileira de Lula Molusco (Bob Esponja), Zoro (One Piece)…". Dublador sem TMDB (mw-…) também.
  * Custo a mais: 1 leitura no Firestore e 1 consulta ao Storage por pessoa por dia (o cache do CDN).
  *
+ * GOOGLE (SEO): o robô do Google roda JavaScript, mas indexa primeiro o HTML cru. Por isso
+ * a página também sai daqui com o <title> de busca, o canônico (sem ?parâmetros), os dados
+ * estruturados (schema.org) e, para título/pessoa que não existe no TMDB, o status 404 com
+ * noindex — antes todo endereço respondia 200 e o Google via "soft 404". Os textos são os
+ * mesmos do app (src/utils/textosSeo.js).
+ *
  * Este arquivo tem a parte pura (ler a rota, montar e injetar as tags) separada da busca,
  * que é o que os testes cobrem.
  */
-const { ordenarPorDestaque, personagemDeDestaque } = require('./personagemDestaque')
+// textos e dados estruturados do SEO: os mesmos do app (src/utils/textosSeo.js, empacotado)
+const seo = require('./gerado/dublagem.cjs')
+const { descricaoDaVoz } = seo
 
 const TMDB_API = 'https://api.themoviedb.org/3'
 const IMAGEM = 'https://image.tmdb.org/t/p'
@@ -60,6 +68,7 @@ function rotaDoCaminho(caminho) {
   // dublador cadastrado só no app (sem TMDB): o id é "mw-nome"
   if ((m = /^\/ator\/(mw-[a-z0-9-]{1,80})$/.exec(limpo))) return { tipo: 'pessoa', papel: 'ator', id: m[1] }
   if ((m = /^\/lista\/([A-Za-z0-9_-]{1,120})$/.exec(limpo))) return { tipo: 'lista', id: m[1] }
+  if ((m = /^\/estudio\/([a-z0-9-]{1,80})$/.exec(limpo))) return { tipo: 'estudio', id: m[1] }
   return null
 }
 
@@ -67,7 +76,7 @@ function rotaDoCaminho(caminho) {
  * As tags, já com o texto pronto. Fica separado da busca porque é o que mais muda de ideia
  * (texto, emoji, formato) e é o que os testes olham.
  */
-function montarTags({ titulo, descricao, imagem, url, tipo = 'website', largura = null, altura = null }) {
+function montarTags({ titulo, descricao, imagem, url, tipo = 'website', largura = null, altura = null, tituloPagina = '', descricaoPagina = '', esquema = null, robots = '' }) {
   const t = titulo ? `${titulo} — Must Watch` : 'Must Watch — filmes e séries com a dublagem brasileira'
   const d = resumir(descricao) || 'Descubra o que assistir e quem dá voz aos personagens: dubladores, estúdios e a ficha da dublagem de cada título.'
   const img = imagem || `${SITE}/og-image.png`
@@ -82,6 +91,13 @@ function montarTags({ titulo, descricao, imagem, url, tipo = 'website', largura 
     tipo,
     largura: largura || (banner ? 1280 : poster ? 780 : null),
     altura: altura || (banner ? 720 : poster ? 1170 : null),
+    // Google: o <title> e a description de busca (a prévia das redes fica com o título curto),
+    // o canônico sem ?parâmetros e os dados estruturados
+    tituloPagina: tituloPagina || t,
+    descricaoPagina: descricaoPagina || d,
+    canonical: url ? seo.canonicalDe(new URL(url, SITE).pathname) : '',
+    esquema,
+    robots,
   }
 }
 
@@ -108,7 +124,8 @@ function injetarTags(html, tags) {
   saida = trocar(saida, 'name', 'twitter:title', tags.titulo)
   saida = trocar(saida, 'name', 'twitter:description', tags.descricao)
   saida = trocar(saida, 'name', 'twitter:image', tags.imagem)
-  saida = trocar(saida, 'name', 'description', tags.descricao)
+  saida = trocar(saida, 'name', 'description', tags.descricaoPagina || tags.descricao)
+  if (tags.robots) saida = trocar(saida, 'name', 'robots', tags.robots)
   // o alt das tags fixas fala do logo; com o banner da obra ele passa a mentir
   saida = trocar(saida, 'property', 'og:image:alt', tags.titulo)
   /* as medidas declaradas são as do og-image.png (1200x630). Trocando a imagem sem trocar
@@ -117,40 +134,18 @@ function injetarTags(html, tags) {
   if (tags.largura) saida = trocar(saida, 'property', 'og:image:width', String(tags.largura))
   if (tags.altura) saida = trocar(saida, 'property', 'og:image:height', String(tags.altura))
   // o <title> também, para a aba e para quem copia o link em ferramentas que leem só ele
-  saida = saida.replace(/<title>[^<]*<\/title>/i, `<title>${escapar(tags.titulo)}</title>`)
+  saida = saida.replace(/<title>[^<]*<\/title>/i, `<title>${escapar(tags.tituloPagina || tags.titulo)}</title>`)
+  // canônico e dados estruturados: o app usa os mesmos (data-must-watch-*), então troca em vez de duplicar
+  const extras = [
+    tags.canonical ? `<link rel="canonical" href="${escapar(tags.canonical)}" data-must-watch-canonical>` : '',
+    tags.esquema ? `<script type="application/ld+json" data-must-watch-schema>${jsonSeguro(tags.esquema)}</script>` : '',
+  ].filter(Boolean).join('\n')
+  if (extras) saida = saida.replace(/<\/head>/i, `${extras}\n</head>`)
   return saida
 }
 
-/*
- * O texto da prévia de uma voz, com os personagens dela no app (dubladores/{id}.obras), limpos e
- * os mais reconhecidos primeiro (functions/personagemDestaque.js): "Voz brasileira de Lula Molusco (Bob Esponja), Zoro (One Piece) e Ash
- * (Pokémon), e de mais 37 personagens. Veja todos no Must Watch." null sem personagem.
- */
-function descricaoDaVoz(obras = {}) {
-  const vistos = new Set()
-  // personagem limpo (sem "(voice)", "Additional Voices", "Self"…: functions/personagemDestaque.js)
-  const lista = ordenarPorDestaque(Object.values(obras && typeof obras === 'object' ? obras : {})
-    .map((o) => ({ ...o, personagem: personagemDeDestaque(o?.personagem) }))
-    .filter((o) => o.personagem && o.titulo)
-    .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
-    .filter((o) => {
-      const chave = `${o.personagem.toLowerCase()}|${o.chave || o.titulo}`
-      return vistos.has(chave) ? false : vistos.add(chave)
-    }), { obra: (o) => o.chave || o.titulo })
-  if (!lista.length) return null
-  // o mesmo personagem em várias obras (série e filmes) entra 1 vez só, com o título mais curto
-  // ("Bob Esponja", não "Bob Esponja: O Filme")
-  const porNome = new Map()
-  for (const o of lista) {
-    const chave = o.personagem.toLowerCase()
-    const atual = porNome.get(chave)
-    if (!atual || String(o.titulo).length < String(atual.titulo).length) porNome.set(chave, o)
-  }
-  const nomes = [...porNome.values()].slice(0, 3).map((o) => `${o.personagem} (${o.titulo})`)
-  const juntos = nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : nomes[0]
-  const resto = porNome.size - nomes.length
-  return `Voz brasileira de ${juntos}${resto > 0 ? `, e de mais ${resto} ${resto === 1 ? 'personagem' : 'personagens'}` : ''}. Veja todos no Must Watch.`
-}
+/* JSON dentro de <script>: "</script>" num texto do TMDB fecharia a tag antes da hora */
+const jsonSeguro = (dados) => JSON.stringify(dados).replace(/</g, '\\u003c')
 
 /* a imagem da prévia publicada pelo admin (Storage): o ?v= muda a cada nova publicação */
 const CAMINHO_PREVIA = (id) => `previas/ator/${encodeURIComponent(String(id))}.jpg`
@@ -161,20 +156,40 @@ const urlDaPrevia = (bucket, caminho, versao) =>
 
 async function doTmdb(caminho, chave, params = '') {
   const r = await fetch(`${TMDB_API}${caminho}?api_key=${chave}&language=pt-BR${params}`)
-  if (!r.ok) throw new Error(`TMDB ${r.status} em ${caminho}`)
+  if (!r.ok) throw Object.assign(new Error(`TMDB ${r.status} em ${caminho}`), { status: r.status })
   return r.json()
 }
 
+/* [{ id, name }] do TMDB → [{ id, nome }] */
+const pessoasDe = (lista = []) => lista.filter((p) => p?.id && p?.name).map((p) => ({ id: p.id, nome: p.name }))
+
 async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => null }) {
   if (rota.tipo === 'titulo') {
-    const d = await doTmdb(`/${rota.midia === 'serie' ? 'tv' : 'movie'}/${rota.id}`, chaveTmdb)
+    const serie = rota.midia === 'serie'
+    // os créditos vêm na mesma consulta (elenco e direção para os dados estruturados)
+    const d = await doTmdb(`/${serie ? 'tv' : 'movie'}/${rota.id}`, chaveTmdb, '&append_to_response=credits')
     const nome = d.title || d.name || ''
-    const ano = String(d.release_date || d.first_air_date || '').slice(0, 4)
+    const data = d.release_date || d.first_air_date || ''
+    const ano = String(data).slice(0, 4)
     return {
       titulo: ano ? `${nome} (${ano})` : nome,
       descricao: d.overview,
       imagem: bannerDe(d.backdrop_path) || posterDe(d.poster_path),
-      tipo: rota.midia === 'serie' ? 'video.tv_show' : 'video.movie',
+      tipo: serie ? 'video.tv_show' : 'video.movie',
+      tituloPagina: seo.tituloDaObra({ nome, ano }),
+      descricaoPagina: seo.descricaoDaObra({ nome, sinopse: d.overview }),
+      esquema: seo.esquemaObra({
+        tipo: rota.midia,
+        id: rota.id,
+        nome,
+        data,
+        sinopse: d.overview,
+        imagem: d.poster_path,
+        generos: (d.genres || []).map((g) => g.name),
+        elenco: pessoasDe(d.credits?.cast),
+        direcao: pessoasDe(serie ? d.created_by : (d.credits?.crew || []).filter((p) => p.job === 'Director')),
+        temporadas: d.number_of_seasons,
+      }),
     }
   }
 
@@ -184,11 +199,16 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       doTmdb(`/tv/${rota.id}/season/${rota.temporada}/episode/${rota.episodio}`, chaveTmdb),
     ])
     const nome = ep.name ? ` · ${ep.name}` : ''
+    const base = { serieId: rota.id, serie: serie.name, temporada: rota.temporada, episodio: rota.episodio }
     return {
       titulo: `${serie.name} · T${rota.temporada} E${rota.episodio}${nome}`,
       descricao: ep.overview || serie.overview,
       imagem: bannerDe(ep.still_path) || bannerDe(serie.backdrop_path),
       tipo: 'video.episode',
+      // sem nome no TMDB, o app mostra "Episódio N": o mesmo aqui
+      tituloPagina: seo.tituloDoEpisodio({ ...base, nome: ep.name || `Episódio ${rota.episodio}` }),
+      descricaoPagina: seo.descricaoDoEpisodio({ ...base, sinopse: ep.overview }),
+      esquema: seo.esquemaEpisodio({ ...base, nome: ep.name, sinopse: ep.overview, imagem: ep.still_path, data: ep.air_date }),
     }
   }
 
@@ -197,23 +217,30 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       doTmdb(`/tv/${rota.id}`, chaveTmdb),
       doTmdb(`/tv/${rota.id}/season/${rota.temporada}`, chaveTmdb),
     ])
+    const base = { serieId: rota.id, serie: serie.name, temporada: rota.temporada }
     return {
       titulo: `${serie.name} · Temporada ${rota.temporada}`,
       descricao: temp.overview || serie.overview,
       imagem: bannerDe(serie.backdrop_path) || posterDe(temp.poster_path),
       tipo: 'video.tv_show',
+      tituloPagina: seo.tituloDaTemporada(base),
+      descricaoPagina: seo.descricaoDaTemporada({ ...base, sinopse: temp.overview || serie.overview }),
+      esquema: seo.esquemaTemporada({ ...base, sinopse: temp.overview, imagem: temp.poster_path || serie.poster_path }),
     }
   }
 
   if (rota.tipo === 'pessoa' && rota.papel === 'ator') {
     // TMDB (quem tem), o índice da voz no app e a imagem própria, ao mesmo tempo; o que falhar fica de fora
     const [d, voz, previa] = await Promise.all([
-      typeof rota.id === 'number' ? doTmdb(`/person/${rota.id}`, chaveTmdb).catch(() => null) : null,
+      typeof rota.id === 'number' ? doTmdb(`/person/${rota.id}`, chaveTmdb).catch((erro) => (erro.status === 404 ? { naoExiste: true } : null)) : null,
       db.collection('dubladores').doc(String(rota.id)).get().then((s) => (s.exists ? s.data() : null)).catch(() => null),
       previaPropria(rota.id).catch(() => null),
     ])
-    const nome = d?.name || voz?.nome || ''
-    if (!nome) return null
+    const nome = (!d?.naoExiste && d?.name) || voz?.nome || ''
+    // não existe no TMDB e não é voz do app: 404 de verdade
+    if (!nome) return d?.naoExiste ? { naoExiste: true } : null
+    const dublador = Boolean(voz?.obras && Object.keys(voz.obras).length)
+    const descricao = seo.descricaoDaPessoa({ nome, obras: voz?.obras, biografia: d?.biography })
     return {
       titulo: nome,
       descricao: descricaoDaVoz(voz?.obras) || d?.biography || `Filmografia de ${nome} no Must Watch: filmes, séries e a ficha da dublagem brasileira.`,
@@ -221,17 +248,40 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       largura: previa ? 1200 : null,
       altura: previa ? 630 : null,
       tipo: 'profile',
+      tituloPagina: seo.tituloDaPessoa({ nome, dublador }),
+      descricaoPagina: descricao,
+      esquema: seo.esquemaPessoa({ id: rota.id, nome, dublador, imagem: d?.profile_path, descricao, nascimento: d?.birthday }),
     }
   }
 
   if (rota.tipo === 'pessoa') {
     const d = await doTmdb(`/person/${rota.id}`, chaveTmdb)
     const papel = rota.papel === 'diretor' ? 'Direção' : 'Filmografia'
+    const descricao = seo.descricaoDaPessoa({ nome: d.name, papel: rota.papel, biografia: d.biography })
     return {
       titulo: d.name,
       descricao: d.biography || `${papel} de ${d.name} no Must Watch: filmes, séries e a ficha da dublagem brasileira.`,
       imagem: posterDe(d.profile_path),
       tipo: 'profile',
+      tituloPagina: seo.tituloDaPessoa({ nome: d.name, papel: rota.papel }),
+      descricaoPagina: descricao,
+      esquema: seo.esquemaPessoa({ id: rota.id, nome: d.name, papel: rota.papel, imagem: d.profile_path, descricao, nascimento: d.birthday }),
+    }
+  }
+
+  if (rota.tipo === 'estudio') {
+    // o cadastro (nome escrito pelo admin) ou o resumo da rotina: 2 leituras por estúdio por dia
+    const [cadastro, resumo] = await Promise.all(['estudios', 'estudiosObras']
+      .map((c) => db.collection(c).doc(rota.id).get().then((s) => (s.exists ? s.data() : null)).catch(() => null)))
+    const nome = cadastro?.nome || resumo?.nome
+    if (!nome) return null
+    return {
+      titulo: `${nome} · estúdio de dublagem`,
+      descricao: seo.descricaoDoEstudio({ nome }),
+      imagem: '',
+      tipo: 'website',
+      tituloPagina: seo.tituloDoEstudio({ nome }),
+      esquema: seo.esquemaEstudio({ id: rota.id, nome }),
     }
   }
 
@@ -314,15 +364,24 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     res.set('Cache-Control', 'public, max-age=300, s-maxage=86400')
     res.set('Content-Type', 'text/html; charset=utf-8')
 
+    // página que não existe: a mesma página do app (ela mostra o aviso), com 404 e noindex
+    const naoExiste = () => {
+      res.set('Cache-Control', 'public, max-age=300, s-maxage=3600')
+      return res.status(404).send(injetarTags(html, { ...montarTags({}), robots: 'noindex,follow', canonical: '' }))
+    }
+
     const rota = rotaDoCaminho(req.path)
     if (!rota) return res.status(200).send(html)
 
     try {
       const dados = await dadosDaRota(rota, { chaveTmdb: TMDB_KEY.value(), db, previaPropria })
+      if (dados?.naoExiste) return naoExiste()
       if (!dados) return res.status(200).send(html)
       const tags = montarTags({ ...dados, url: `${SITE}${req.path}` })
       return res.status(200).send(injetarTags(html, tags))
     } catch (erro) {
+      // o TMDB disse que o título/episódio/pessoa não existe: 404 (o app mostra o aviso dele)
+      if (erro?.status === 404) return naoExiste()
       /* título que não existe, TMDB fora do ar: devolve a página como ela é. Uma prévia feia
          é muito melhor que um link quebrado. */
       logger.warn(`Prévia: ${req.path} seguiu sem tags (${erro.message})`)

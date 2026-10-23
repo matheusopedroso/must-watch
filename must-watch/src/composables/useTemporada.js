@@ -39,7 +39,6 @@ export function useTemporada({ aoCarregar = () => {} } = {}) {
       if (id !== serieId.value || n !== numero.value) return
       serie.value = dados
       episodios.value = eps
-      document.title = `${dados.titulo} · ${tituloTemporada.value} — Must Watch`
       aoCarregar(dados)
     } catch {
       erro.value = true

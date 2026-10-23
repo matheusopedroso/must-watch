@@ -8,6 +8,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { irPara, rotaEstudio } from '@/utils/rotasPessoa'
 import { useEstudiosStore } from '@/stores/estudios'
+import { useContaStore } from '@/stores/conta'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
@@ -15,6 +16,7 @@ import BotaoAtualizar from '@/components/BotaoAtualizar.vue'
 
 const router = useRouter()
 const estudios = useEstudiosStore()
+const conta = useContaStore()
 const carregando = ref(false)
 const situacao = ref('todos')
 
@@ -54,7 +56,8 @@ const abrir = (e) => irPara(router, rotaEstudio(e?.id))
           <button class="chip" :class="{ ativo: situacao === 'ativo' }" type="button" @click="situacao = 'ativo'">Em atividade</button>
           <button class="chip" :class="{ ativo: situacao === 'encerrado' }" type="button" @click="situacao = 'encerrado'">Encerrados</button>
         </template>
-        <BotaoAtualizar :carregando="carregando" @atualizar="carregar(true)" />
+        <!-- reler a lista inteira: só quem está no beta (no visitante, cada toque custaria a coleção toda) -->
+        <BotaoAtualizar v-if="conta.acesso" :carregando="carregando" @atualizar="carregar(true)" />
       </div>
     </div>
 

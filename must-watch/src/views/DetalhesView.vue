@@ -1,8 +1,9 @@
 <script setup>
 import { voltarOu } from '@/utils/navegacao'
+import { seoMidia, seoNaoEncontrado } from '@/utils/seo'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
@@ -60,6 +61,18 @@ const dublagens = useDublagensStore()
 const { chave, midia, erro, carregando, carregandoNotas } = useTitulo()
 const { temporadas, progressoPorTemporada, progressoSerie, vistosAnimado, pctAnimado } = useProgressoDaSerie(midia, chave)
 const meta = computed(() => metaDoTitulo(midia.value))
+/*
+ * SEO (utils/seo.js): título de busca ("Duna (2021): dubladores, elenco e onde assistir"), a
+ * description com as primeiras vozes do elenco quando a dublagem chega e os dados estruturados.
+ * Título que não carregou: noindex.
+ */
+const vozesSeo = computed(() => (midia.value?.elenco || []).slice(0, 8)
+  .map((a) => ({ dublador: dublagens.dubladoresDe(chave.value, a.id)[0]?.nome, personagem: a.personagem }))
+  .filter((v) => v.dublador))
+watchEffect(() => {
+  if (midia.value) seoMidia(midia.value, vozesSeo.value)
+  else if (erro.value) seoNaoEncontrado('Título não encontrado')
+})
 /* série começada: "Faltam 14 episódios · ~10h" e, com ritmo, quando termina (utils/quantoFalta.js) */
 const historico = useHistoricoStore()
 const falta = computed(() => {
@@ -168,7 +181,8 @@ function abrirEpisodiosPessoa(pessoa) {
 }
 
 // volta se veio de outra tela do app; chegou por link de fora, vai para '/' (utils/navegacao.js)
-const voltar = () => voltarOu(router, '/')
+// chegou por link de fora: a Início (visitante, que não tem a Início, vai para os Dubladores)
+const voltar = () => voltarOu(router, conta.acesso ? '/' : '/dubladores')
 
 /*
  * Acompanhar (sininho, BotaoAcompanhar): sempre à vista — no canto do pôster (computador) e na linha

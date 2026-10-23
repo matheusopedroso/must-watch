@@ -40,7 +40,8 @@ const doYoutube = ref(null)
 let procurado = ''
 useIntersectionObserver(raiz, ([entrada]) => {
   const obra = props.obra
-  if (!entrada?.isIntersecting || !obra?.chave || procurado === obra.chave) return
+  // visitante (página aberta): a função pede acesso ao beta — nem chama (criaria uma conta anônima à toa)
+  if (!entrada?.isIntersecting || !obra?.chave || procurado === obra.chave || !conta.acesso) return
   if (props.trailers.some((t) => t.versao === 'dublado')) return
   procurado = obra.chave
   buscarTrailerDubladoFirebase(obra).then((r) => { if (procurado === obra.chave) usarDoYoutube(r) })

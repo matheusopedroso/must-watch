@@ -69,6 +69,7 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
   // keywords: os temas (utils/temasTitulo.js) — tudo na mesma requisição
   const d = await tmdb(`${TIPOS[tipo]}/${id}`, { append_to_response: extras, include_video_language: 'pt,en,null', include_image_language: 'null,pt,en' })
   const m = normalizar(d, tipo)
+  m.data = (ehSerie ? d.first_air_date : d.release_date) || '' // data completa (dados estruturados do Google)
   m.trailers = trailersDe(d.videos?.results)
   // aba Novidades (utils/novidadesTitulo.js): os vídeos com data, da mesma resposta
   m.videos = videosComData(d.videos?.results)

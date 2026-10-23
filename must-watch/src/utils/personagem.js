@@ -74,8 +74,8 @@ export function personagemPtBr(texto) {
  * como veio do crédito ("Mario Hugo / Old Icey / Additional Voices (voice)", "Self", "Chorus").
  * Aqui sai só o que identifica alguém: sem anotações entre parênteses, sem "vozes adicionais",
  * "si mesmo", "coro"…, com no máximo 2 nomes ("Mario Hugo / Old Icey") e o genérico traduzido.
- * Papel só de figuração → '' (fica de fora). O servidor tem a mesma regra em
- * functions/personagemDestaque.js (a prévia do link); os testes cobrem os dois.
+ * Papel só de figuração → '' (fica de fora). O servidor (prévia do link) usa esta mesma regra,
+ * empacotada por utils/paraServidor.js.
  */
 const semAcento = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 // figuração / crédito técnico: não identifica personagem

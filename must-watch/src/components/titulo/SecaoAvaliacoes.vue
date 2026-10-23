@@ -5,11 +5,13 @@
  * lista completa (PainelAvaliacoes) num modal. Sem nenhuma, um convite para avaliar.
  * A nota da dublagem (de quem deu, 1 a 5) aparece junto da média: "Dublagem 4,6 · 7".
  * O resumo das notas: utils/notaDublagem.js.
- * Só busca quando a seção chega perto da tela.
+ * Só busca quando a seção chega perto da tela. Visitante (página aberta) não vê a seção: as
+ * avaliações têm nome e foto de quem avaliou e ficam só para quem está no beta.
  */
 import { computed, ref, watch } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
+import { useContaStore } from '@/stores/conta'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
@@ -24,6 +26,7 @@ const props = defineProps({
 const emit = defineEmits(['avaliar'])
 
 const avaliacoes = useAvaliacoesStore()
+const conta = useContaStore()
 const secao = ref(null)
 const carregada = ref(false)
 const vendoTodas = ref(false)
@@ -53,7 +56,7 @@ const dataCurta = (valor) => {
 </script>
 
 <template>
-  <section ref="secao" class="secao-avaliacoes">
+  <section v-if="conta.acesso" ref="secao" class="secao-avaliacoes">
     <div class="cabecalho">
       <div>
         <h2 class="titulo-secao">Avaliações</h2>

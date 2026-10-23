@@ -2,6 +2,7 @@
 import { usePulo, vibrar } from '@/composables/useFeedback'
 import { computed } from 'vue'
 import { useListasStore } from '@/stores/listas'
+import { useUiStore } from '@/stores/ui'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -10,7 +11,10 @@ const props = defineProps({
 const listas = useListasStore()
 const ligado = computed(() => listas.estaEmQueroVer(props.midia.chave))
 const pulou = usePulo(ligado, 500) // 500ms: tempo do estouro terminar
-function clicar() {
+const ui = useUiStore()
+// visitante (página aberta): o convite do beta, em vez de guardar num lugar que ele não vê depois
+async function clicar() {
+  if (!(await ui.exigirLogin('queroVer', clicar))) return
   vibrar()
   listas.alternarQueroVer(props.midia)
 }

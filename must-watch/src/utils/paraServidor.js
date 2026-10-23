@@ -13,3 +13,10 @@ export { compactarIndiceDublador, entradaParaGravar } from './indiceCompacto'
 export { montarIndiceBusca, dividirIndiceBusca, idParteBusca } from './indiceBusca'
 export { pessoasDaFicha } from './pessoasDaFicha'
 export { creditosDaObra, aplicarFichaNoIndice, idParteCreditos, MAXIMO_PARTE_CREDITOS } from './creditosFichaIndice'
+export { analisarPersonagem, personagemDeDestaque, pesoDoPersonagem, ordenarPorDestaque } from './personagem'
+// SEO: os mesmos textos e dados estruturados no HTML do servidor (previaLink) e no app (utils/seo.js)
+export * from './textosSeo'
+export {
+  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, arquivosDoMapa, arquivoDoCaminho,
+  parteDaLista, partesDe, PAGINAS_FIXAS, MAXIMO_POR_ARQUIVO,
+} from './mapaDoSite'

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import ModalBase from './ModalBase.vue'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
@@ -15,6 +15,8 @@ const tituloAcao = computed(() => {
     case 'avaliar': return 'avaliar títulos'
     case 'visto': return 'marcar títulos como vistos'
     case 'seguir': return 'seguir vozes'
+    case 'acompanhar': return 'acompanhar séries'
+    case 'queroVer': return 'guardar o que quer ver'
     default: return 'usar esta funcionalidade'
   }
 })
@@ -30,6 +32,9 @@ function fechar() {
 }
 // fica no App (vale para qualquer tela): trocou de página, o pedido de login era da anterior
 const route = useRoute()
+// sem acesso ao beta (página aberta): em vez do Google, o convite — e volta para esta página
+const visitante = computed(() => Boolean(ui.loginAcao?.visitante))
+const volta = computed(() => route.fullPath)
 watch(() => route.path, () => { if (ui.loginObrigatorio) fechar() })
 </script>
 
@@ -40,7 +45,18 @@ watch(() => route.path, () => { if (ui.loginObrigatorio) fechar() })
     rotulo="Login necessário"
     @fechar="fechar"
   >
-    <div class="login-conteudo">
+    <div v-if="visitante" class="login-conteudo">
+      <span class="section-kicker">Beta fechado</span>
+      <h2>Entre no beta para {{ tituloAcao }}</h2>
+      <p>
+        O Must Watch está em beta fechado. Peça um convite ou use o seu código para guardar listas,
+        avaliações e tudo o que você já viu.
+      </p>
+      <RouterLink class="entrar d-flex align-center justify-center" :to="{ name: 'entrar', query: { lista: '1', volta } }">Pedir convite</RouterLink>
+      <RouterLink class="cancelar" :to="{ name: 'entrar', query: { volta } }">Já tenho convite</RouterLink>
+      <button class="cancelar" type="button" @click="fechar">Agora não</button>
+    </div>
+    <div v-else class="login-conteudo">
       <span class="section-kicker">Conta necessária</span>
       <h2>Entre para {{ tituloAcao }}</h2>
       <p>
@@ -108,7 +124,9 @@ watch(() => route.path, () => { if (ui.loginObrigatorio) fechar() })
   opacity: 0.65;
   cursor: wait;
 }
+.entrar { text-decoration: none; }
 .cancelar {
+  text-decoration: none;
   border: 0;
   background: transparent;
   color: var(--muted);

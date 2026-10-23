@@ -4,7 +4,8 @@ import { createRequire } from 'node:module'
 import * as app from '@/utils/personagem'
 
 const require = createRequire(import.meta.url)
-const servidor = require('../functions/personagemDestaque.js')
+// o servidor usa a mesma regra, empacotada (src/utils/paraServidor.js → functions/gerado/dublagem.cjs)
+const servidor = require('../functions/gerado/dublagem.cjs')
 const { descricaoDaVoz } = require('../functions/previaLink.js')
 
 /* os créditos como chegam do TMDB/Wiki → o que aparece no cartão, na mensagem e na prévia */

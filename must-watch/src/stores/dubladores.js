@@ -13,11 +13,13 @@ export const useDubladoresStore = defineStore('dubladores', () => {
   const atualizado = useLocalStorage('mustwatch:dubladores-cache-atualizado', 0)
   const TTL = 24 * 60 * 60 * 1000
   let carregando = null
+  let falhou = false // nesta sessão: não tenta de novo a cada componente que pede (só com forcar)
 
   const ordenados = computed(() => [...itens.value].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')))
 
   async function carregar(forcar = false) {
     if (!forcar && itens.value.length && Date.now() - Number(atualizado.value) < TTL) return itens.value
+    if (!forcar && falhou) return itens.value
     if (carregando) return carregando
     carregando = (async () => {
       try {
@@ -25,7 +27,9 @@ export const useDubladoresStore = defineStore('dubladores', () => {
         const doIndice = await carregarIndiceBuscaDubladoresFirebase().catch(() => [])
         itens.value = doIndice.length ? doIndice : await listarDubladoresFirebase()
         atualizado.value = Date.now()
+        falhou = false
       } catch (erro) {
+        falhou = true
         console.warn('[Must Watch] Não foi possível carregar os dubladores:', erro)
       } finally {
         carregando = null

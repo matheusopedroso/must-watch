@@ -8,7 +8,8 @@
  * e destaques — components/pessoa/AbaDetalhesPessoa.vue) e Trabalhos (as categorias em pílulas:
  * Atuação, Atores dublados…).
  */
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch, watchEffect } from 'vue'
+import { seoNaoEncontrado, seoPessoa } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { imagem } from '@/services/tmdb/imagens'
@@ -70,6 +71,16 @@ function fecharModais() {
 const conta = useContaStore()
 const dados = usePessoa(props.papel, { aoTrocar: fecharModais })
 const { id, semTmdb, pessoa, pessoaBase, complemento, erro, dublagens, perfilDublador, dubladoresDoAtor } = dados
+
+/*
+ * SEO (utils/seo.js): "Fulano: personagens dublados e trabalhos" e "Voz brasileira de Zoro (One
+ * Piece)…" quando a pessoa dubla; ator só do TMDB: "filmes, séries e dubladores no Brasil".
+ * Pessoa que não existe: noindex.
+ */
+watchEffect(() => {
+  if (pessoa.value?.nome) seoPessoa(pessoa.value, props.papel, dublagens.value)
+  else if (erro.value) seoNaoEncontrado('Pessoa não encontrada')
+})
 
 // aba na URL (?aba=dublados): voltar para a página reabre a mesma aba.
 // Padrão: atuação (direção, para diretor); para pessoa só do app (sem TMDB), atores dublados.
@@ -182,7 +193,7 @@ function abrirPessoa(pessoaId) {
   router.push({ name: 'ator', params: { id: pessoaId } })
 }
 // volta se veio de outra tela do app; chegou por link de fora, vai para '/busca' (utils/navegacao.js)
-const voltar = () => voltarOu(router, '/busca')
+const voltar = () => voltarOu(router, conta.acesso ? '/busca' : '/dubladores') // visitante: a Busca é do beta
 
 // a folha nativa do celular ou, sem ela, copiar o link (utils/compartilharLink.js)
 const compartilharNativo = useCompartilhar()

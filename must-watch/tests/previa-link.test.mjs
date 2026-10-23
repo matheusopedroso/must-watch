@@ -153,3 +153,60 @@ test('voz: a imagem própria (1200x630) entra no lugar da foto; sem ela, segue a
     globalThis.fetch = fetchOriginal
   }
 })
+
+/* ─────────────── Google (SEO) ─────────────── */
+
+test('SEO: o HTML do título sai com o <title> de busca, o canônico e os dados estruturados', async () => {
+  const fetchOriginal = globalThis.fetch
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({
+    title: 'Duna', release_date: '2021-09-15', overview: 'Paul Atreides.', backdrop_path: '/b.jpg', poster_path: '/p.jpg',
+    genres: [{ name: 'Ficção científica' }],
+    credits: { cast: [{ id: 1, name: 'Timothée Chalamet' }], crew: [{ id: 2, name: 'Denis Villeneuve', job: 'Director' }, { id: 3, name: 'Outro', job: 'Writer' }] },
+  }) })
+  try {
+    const dados = await dadosDaRota({ tipo: 'titulo', midia: 'filme', id: 438631 }, { chaveTmdb: 'x', db: null })
+    const html = injetarTags(HTML, montarTags({ ...dados, url: 'https://mustwatch.com.br/titulo/filme/438631?aba=elenco' }))
+    assert.match(html, /<title>Duna \(2021\): dubladores, elenco e onde assistir \| Must Watch<\/title>/)
+    // a prévia das redes continua com o título curto
+    assert.match(html, /og:title" content="Duna \(2021\) — Must Watch"/)
+    assert.match(html, /<link rel="canonical" href="https:\/\/mustwatch\.com\.br\/titulo\/filme\/438631" data-must-watch-canonical>/)
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json" data-must-watch-schema>(.*?)<\/script>/)[1])
+    const obra = ld['@graph'][0]
+    assert.equal(obra['@type'], 'Movie')
+    assert.equal(obra.director.length, 1)
+    assert.equal(obra.actor[0].name, 'Timothée Chalamet')
+    assert.ok(html.indexOf('data-must-watch-schema') < html.indexOf('</head>'))
+  } finally {
+    globalThis.fetch = fetchOriginal
+  }
+})
+
+test('SEO: "</script>" num texto do TMDB não fecha o script dos dados estruturados', () => {
+  const html = injetarTags(HTML, montarTags({ titulo: 'X', esquema: { description: 'a </script><b>' } }))
+  assert.equal(html.match(/<\/script>/g).length, 1)
+  assert.ok(html.includes('\\u003c/script>'))
+})
+
+test('SEO: TMDB diz que não existe → { status 404 } no erro (a função responde 404 com noindex)', async () => {
+  const fetchOriginal = globalThis.fetch
+  globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) })
+  try {
+    await assert.rejects(dadosDaRota({ tipo: 'titulo', midia: 'filme', id: 1 }, { chaveTmdb: 'x', db: null }), (erro) => erro.status === 404)
+    // ator que não existe no TMDB e não é voz do app
+    const banco = { collection: () => ({ doc: () => ({ get: async () => ({ exists: false }) }) }) }
+    assert.deepEqual(await dadosDaRota({ tipo: 'pessoa', papel: 'ator', id: 99 }, { chaveTmdb: 'x', db: banco }), { naoExiste: true })
+    const html = injetarTags(HTML, { ...montarTags({}), robots: 'noindex,follow' })
+    assert.ok(!html.includes('rel="canonical"'), 'página que não existe não tem canônico')
+  } finally {
+    globalThis.fetch = fetchOriginal
+  }
+})
+
+test('SEO: página do estúdio', async () => {
+  assert.deepEqual(rotaDoCaminho('/estudio/delart'), { tipo: 'estudio', id: 'delart' })
+  assert.equal(rotaDoCaminho('/estudio/../x'), null)
+  const banco = { collection: (c) => ({ doc: () => ({ get: async () => (c === 'estudiosObras' ? { exists: true, data: () => ({ nome: 'Delart' }) } : { exists: false }) }) }) }
+  const dados = await dadosDaRota({ tipo: 'estudio', id: 'delart' }, { chaveTmdb: 'x', db: banco })
+  assert.equal(dados.tituloPagina, 'Delart: estúdio de dublagem, títulos e dubladores | Must Watch')
+  assert.equal(dados.esquema['@graph'][0]['@type'], 'Organization')
+})

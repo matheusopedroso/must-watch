@@ -1,0 +1,238 @@
+/*
+ * SEO num lugar só: o título da aba, a descrição, o endereço canônico e os dados estruturados
+ * (schema.org) de cada página. Quem usa:
+ *   - o app, quando a página carrega (utils/seo.js)
+ *   - o servidor, no HTML que o Google baixa (functions/previaLink.js, pelo utils/paraServidor.js)
+ * Os dois montam o MESMO texto: o robô vê no HTML cru o que ele vai ver depois de rodar o app.
+ *
+ * Por que "dubladores" no título: nas buscas genéricas ("Duna", "Duna onde assistir") o IMDb, o
+ * JustWatch e os streamings ganham. O que só o Must Watch responde é a dublagem: "dubladores de
+ * Duna", "quem dubla o Zoro", "voz brasileira do Bob Esponja". O título fala essa língua.
+ * Só regra; testes em tests/textos-seo.test.mjs.
+ */
+import { ordenarPorDestaque, personagemDeDestaque } from './personagem'
+
+export const SITE = 'https://mustwatch.com.br' // o mesmo de utils/dominio.js
+export const NOME_SITE = 'Must Watch'
+const TMDB_IMAGEM = 'https://image.tmdb.org/t/p'
+
+const comMarca = (texto) => `${texto} | ${NOME_SITE}`
+const limpo = (texto) => String(texto || '').replace(/\s+/g, ' ').trim()
+const juntar = (nomes) => (nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : nomes[0] || '')
+const sem = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length)))
+
+/* corta no espaço, antes do limite (o Google mostra ~155 caracteres da descrição) */
+export function resumir(texto, limite = 160) {
+  const t = limpo(texto)
+  if (t.length <= limite) return t
+  const corte = t.slice(0, limite - 1)
+  return `${corte.slice(0, corte.lastIndexOf(' ')) || corte}…`
+}
+
+/* caminho do TMDB ("/abc.jpg") ou link completo → link completo */
+export function imagemCompleta(caminho, tamanho = 'w780') {
+  if (!caminho) return ''
+  return /^https?:\/\//i.test(caminho) ? caminho : `${TMDB_IMAGEM}/${tamanho}${caminho}`
+}
+
+/*
+ * O endereço canônico: o oficial, sem ?parâmetros e sem a barra do fim. "?secao=trabalhos",
+ * "?aba=elenco", "?nome=…" são a mesma página; com eles no canônico o Google via várias cópias.
+ */
+export function canonicalDe(caminho = '/') {
+  const so = String(caminho || '/').split(/[?#]/)[0].replace(/\/+$/, '')
+  return `${SITE}${so || '/'}`
+}
+
+/* ─────────────── títulos e descrições ─────────────── */
+
+export const nomeComAno = (nome, ano) => (ano ? `${limpo(nome)} (${String(ano).slice(0, 4)})` : limpo(nome))
+
+/* filme ou série */
+export const tituloDaObra = ({ nome, ano }) => comMarca(`${nomeComAno(nome, ano)}: dubladores, elenco e onde assistir`)
+
+/* vozes: [{ dublador, personagem }] as primeiras do elenco (o app tem; o servidor ainda não) */
+export function descricaoDaObra({ nome, sinopse = '', vozes = [] }) {
+  const destaque = vozes.filter((v) => v?.dublador).slice(0, 3)
+    .map((v) => (v.personagem ? `${limpo(v.dublador)} (${personagemDeDestaque(v.personagem) || limpo(v.personagem)})` : limpo(v.dublador)))
+  const inicio = destaque.length
+    ? `Dublagem de ${limpo(nome)}: ${juntar(destaque)}.`
+    : `${limpo(nome)}: onde assistir, elenco e dublagem brasileira.`
+  return resumir(`${inicio} ${limpo(sinopse)}`)
+}
+
+export const tituloDaTemporada = ({ serie, temporada }) => comMarca(`${limpo(serie)}: ${temporada}ª temporada, episódios e dublagem`)
+export const descricaoDaTemporada = ({ serie, temporada, sinopse = '' }) =>
+  resumir(limpo(sinopse) || `Todos os episódios da ${temporada}ª temporada de ${limpo(serie)}, com elenco, dublagem brasileira e onde assistir.`)
+
+export function tituloDoEpisodio({ serie, temporada, episodio, nome }) {
+  const ep = `T${temporada}E${episodio}`
+  return comMarca(nome ? `${limpo(serie)} ${ep}: ${limpo(nome)}` : `${limpo(serie)} ${ep}`)
+}
+export const descricaoDoEpisodio = ({ serie, temporada, episodio, sinopse = '' }) =>
+  resumir(limpo(sinopse) || `Episódio ${episodio} da ${temporada}ª temporada de ${limpo(serie)}: elenco, dublagem e onde assistir.`)
+
+/*
+ * Pessoa. dublador: tem voz cadastrada no app (a busca é "Fulano personagens", "voz do Zoro").
+ * Ator só do TMDB: a página mostra quem o dubla no Brasil ("dublador do Tom Hanks").
+ */
+export function tituloDaPessoa({ nome, papel = 'ator', dublador = false }) {
+  if (papel === 'diretor') return comMarca(`${limpo(nome)}: filmes e séries que dirigiu`)
+  return comMarca(dublador ? `${limpo(nome)}: personagens dublados e trabalhos` : `${limpo(nome)}: filmes, séries e dubladores no Brasil`)
+}
+
+/*
+ * O texto de uma voz com os personagens dela (dubladores/{id}.obras), os mais reconhecidos primeiro
+ * (utils/personagem.js): "Voz brasileira de Lula Molusco (Bob Esponja), Zoro (One Piece) e Ash
+ * (Pokémon), e de mais 37 personagens. Veja todos no Must Watch." null sem personagem.
+ */
+export function descricaoDaVoz(obras = {}) {
+  const vistos = new Set()
+  const lista = ordenarPorDestaque((Array.isArray(obras) ? obras : Object.values(obras && typeof obras === 'object' ? obras : {}))
+    .map((o) => ({ ...o, personagem: personagemDeDestaque(o?.personagem) }))
+    .filter((o) => o.personagem && o.titulo)
+    .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
+    .filter((o) => {
+      const chave = `${o.personagem.toLowerCase()}|${o.chave || o.titulo}`
+      return vistos.has(chave) ? false : vistos.add(chave)
+    }), { obra: (o) => o.chave || o.titulo })
+  if (!lista.length) return null
+  // o mesmo personagem em várias obras entra 1 vez, com o título mais curto ("Bob Esponja", não "Bob Esponja: O Filme")
+  const porNome = new Map()
+  for (const o of lista) {
+    const chave = o.personagem.toLowerCase()
+    const atual = porNome.get(chave)
+    if (!atual || String(o.titulo).length < String(atual.titulo).length) porNome.set(chave, o)
+  }
+  const nomes = [...porNome.values()].slice(0, 3).map((o) => `${o.personagem} (${o.titulo})`)
+  const resto = porNome.size - nomes.length
+  return `Voz brasileira de ${juntar(nomes)}${resto > 0 ? `, e de mais ${resto} ${resto === 1 ? 'personagem' : 'personagens'}` : ''}. Veja todos no Must Watch.`
+}
+
+export function descricaoDaPessoa({ nome, papel = 'ator', obras = null, biografia = '' }) {
+  const voz = obras ? descricaoDaVoz(obras) : null
+  if (voz) return voz
+  if (limpo(biografia)) return resumir(biografia)
+  return papel === 'diretor'
+    ? `Filmes e séries dirigidos por ${limpo(nome)}, com a dublagem brasileira de cada um, no Must Watch.`
+    : `Filmes e séries de ${limpo(nome)} e quem dá voz a ${limpo(nome)} no Brasil, no Must Watch.`
+}
+
+export const tituloDoEstudio = ({ nome }) => comMarca(`${limpo(nome)}: estúdio de dublagem, títulos e dubladores`)
+export const descricaoDoEstudio = ({ nome, titulos = 0, dubladores = 0 }) => {
+  const numeros = [titulos ? `${titulos} ${titulos === 1 ? 'título' : 'títulos'}` : '', dubladores ? `${dubladores} ${dubladores === 1 ? 'dublador' : 'dubladores'}` : ''].filter(Boolean)
+  return resumir(`Os filmes e séries dublados pelo estúdio ${limpo(nome)}${numeros.length ? ` (${juntar(numeros)})` : ''} e as vozes de cada um, no Must Watch.`)
+}
+
+/* ─────────────── dados estruturados (schema.org, JSON-LD) ─────────────── */
+
+const pessoaLd = (p, papel = 'ator') => sem({
+  '@type': 'Person',
+  name: limpo(p?.nome),
+  url: p?.id ? `${SITE}/${papel === 'diretor' ? 'diretor' : 'ator'}/${p.id}` : undefined,
+})
+
+/* trilha "Início › Filmes › Duna" (o Google mostra no lugar do endereço) */
+export function migalhas(itens = []) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: itens.filter((i) => i?.nome).map((i, n) => sem({ '@type': 'ListItem', position: n + 1, name: limpo(i.nome), item: i.caminho ? canonicalDe(i.caminho) : undefined })),
+  }
+}
+
+/* vários blocos num script só */
+export const grafo = (...blocos) => ({ '@context': 'https://schema.org', '@graph': blocos.filter(Boolean) })
+
+/*
+ * Filme ou série. data: "AAAA-MM-DD" (lançamento ou estreia); elenco/direcao: [{ id, nome }]
+ * (só os primeiros: o Google não precisa da lista inteira).
+ */
+export function esquemaObra({ tipo, id, nome, data = '', sinopse = '', imagem = '', generos = [], elenco = [], direcao = [], temporadas = null }) {
+  const caminho = `/titulo/${tipo}/${id}`
+  const serie = tipo === 'serie'
+  return grafo(
+    sem({
+      '@type': serie ? 'TVSeries' : 'Movie',
+      '@id': `${canonicalDe(caminho)}#obra`,
+      name: limpo(nome),
+      url: canonicalDe(caminho),
+      description: resumir(sinopse, 300) || undefined,
+      image: imagemCompleta(imagem) || undefined,
+      [serie ? 'startDate' : 'datePublished']: /^\d{4}-\d{2}-\d{2}$/.test(data) ? data : undefined,
+      genre: generos.map(limpo).filter(Boolean),
+      actor: elenco.slice(0, 10).map((p) => pessoaLd(p)),
+      [serie ? 'creator' : 'director']: direcao.slice(0, 5).map((p) => pessoaLd(p, 'diretor')),
+      numberOfSeasons: serie && temporadas ? Number(temporadas) : undefined,
+    }),
+    migalhas([{ nome: 'Início', caminho: '/' }, { nome: limpo(nome), caminho }]),
+  )
+}
+
+export function esquemaEpisodio({ serieId, serie, temporada, episodio, nome = '', sinopse = '', imagem = '', data = '' }) {
+  const caminho = `/episodio/${serieId}/${temporada}/${episodio}`
+  return grafo(
+    sem({
+      '@type': 'TVEpisode',
+      name: limpo(nome) || `Episódio ${episodio}`,
+      url: canonicalDe(caminho),
+      description: resumir(sinopse, 300) || undefined,
+      image: imagemCompleta(imagem) || undefined,
+      episodeNumber: Number(episodio),
+      datePublished: /^\d{4}-\d{2}-\d{2}$/.test(data) ? data : undefined,
+      partOfSeason: { '@type': 'TVSeason', seasonNumber: Number(temporada), url: canonicalDe(`/serie/${serieId}/temporada/${temporada}`) },
+      partOfSeries: { '@type': 'TVSeries', name: limpo(serie), url: canonicalDe(`/titulo/serie/${serieId}`) },
+    }),
+    migalhas([
+      { nome: 'Início', caminho: '/' },
+      { nome: limpo(serie), caminho: `/titulo/serie/${serieId}` },
+      { nome: `${temporada}ª temporada`, caminho: `/serie/${serieId}/temporada/${temporada}` },
+      { nome: limpo(nome) || `Episódio ${episodio}`, caminho },
+    ]),
+  )
+}
+
+export function esquemaTemporada({ serieId, serie, temporada, sinopse = '', imagem = '' }) {
+  const caminho = `/serie/${serieId}/temporada/${temporada}`
+  return grafo(
+    sem({
+      '@type': 'TVSeason',
+      name: `${temporada}ª temporada`,
+      seasonNumber: Number(temporada),
+      url: canonicalDe(caminho),
+      description: resumir(sinopse, 300) || undefined,
+      image: imagemCompleta(imagem) || undefined,
+      partOfSeries: { '@type': 'TVSeries', name: limpo(serie), url: canonicalDe(`/titulo/serie/${serieId}`) },
+    }),
+    migalhas([{ nome: 'Início', caminho: '/' }, { nome: limpo(serie), caminho: `/titulo/serie/${serieId}` }, { nome: `${temporada}ª temporada`, caminho }]),
+  )
+}
+
+/* pessoa: sameAs no TMDB ajuda o Google a ligar a página à pessoa certa (homônimos) */
+export function esquemaPessoa({ id, nome, papel = 'ator', dublador = false, imagem = '', descricao = '', nascimento = '' }) {
+  const caminho = `/${papel === 'diretor' ? 'diretor' : 'ator'}/${id}`
+  const doTmdb = /^\d+$/.test(String(id))
+  return grafo(
+    sem({
+      '@type': 'Person',
+      '@id': `${canonicalDe(caminho)}#pessoa`,
+      name: limpo(nome),
+      url: canonicalDe(caminho),
+      image: imagemCompleta(imagem, 'w500') || undefined,
+      description: resumir(descricao, 300) || undefined,
+      birthDate: /^\d{4}-\d{2}-\d{2}$/.test(nascimento) ? nascimento : undefined,
+      sameAs: doTmdb ? [`https://www.themoviedb.org/person/${id}`] : undefined,
+    }),
+    // o Google pede o link em todo degrau menos o último: só quem dubla tem a lista de cima
+    migalhas(dublador && papel !== 'diretor'
+      ? [{ nome: 'Início', caminho: '/' }, { nome: 'Dubladores', caminho: '/dubladores' }, { nome: limpo(nome), caminho }]
+      : [{ nome: 'Início', caminho: '/' }, { nome: limpo(nome), caminho }]),
+  )
+}
+
+export function esquemaEstudio({ id, nome }) {
+  const caminho = `/estudio/${id}`
+  return grafo(
+    sem({ '@type': 'Organization', '@id': `${canonicalDe(caminho)}#estudio`, name: limpo(nome), url: canonicalDe(caminho), description: `Estúdio de dublagem ${limpo(nome)}` }),
+    migalhas([{ nome: 'Início', caminho: '/' }, { nome: 'Estúdios', caminho: '/estudios' }, { nome: limpo(nome), caminho }]),
+  )
+}
