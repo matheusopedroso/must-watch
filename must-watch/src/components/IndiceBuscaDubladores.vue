@@ -35,7 +35,7 @@ async function gerar() {
     await dubladores.carregar(true)
     // o "D" do admin, o selo "Dublado" e o filtro "Com dublagem" já usam o índice novo, sem recarregar a página
     await recarregarObrasDubladas()
-    ui.avisar(`Índices atualizados: ${r.dubladores} dubladores e ${r.locais} pessoas locais ✓`)
+    ui.avisar(`Índices atualizados: ${r.dubladores} dubladores, ${r.locais} pessoas locais e ${r.estudios} estúdios ✓`)
   } catch (e) {
     ui.avisar(`Não foi possível atualizar (${e?.message || e})`)
   } finally {

@@ -1,6 +1,7 @@
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { lerResumoEstudio } from '@/utils/resumoEstudio'
 import { limparNomeEstudio, slugEstudio } from '@/utils/nomeEstudio'
+import { aplicarNoIndiceEstudios, entradaDoEstudio, lerIndiceEstudios } from '@/utils/indiceEstudios'
 
 /*
  * Firebase — estúdios de dublagem (estudios/{slug}).
@@ -41,13 +42,21 @@ function limparDadosEstudio(dados) {
   return saida
 }
 
+/*
+ * A lista de estúdios: indices/estudios (1 leitura; utils/indiceEstudios.js). Sem o índice
+ * (antes do 1º domingo com ele), a coleção inteira como antes.
+ */
 export async function carregarEstudiosFirebase() {
   if (!firebaseConfigurado) return []
 
   const contexto = await obterContextoFirestore()
   if (!contexto) return []
 
-  const { collection, getDocs } = contexto.firestore
+  const { collection, doc, getDoc, getDocs } = contexto.firestore
+  const indice = await getDoc(doc(contexto.db, 'indices', 'estudios')).catch(() => null)
+  const doIndice = indice?.exists() ? lerIndiceEstudios(indice.data()) : []
+  if (doIndice.length) return doIndice
+
   const snapshot = await getDocs(collection(contexto.db, 'estudios'))
   // nomes com lixo de importação viram o nome certo; duplicados pelo slug somem
   const porId = new Map()
@@ -114,6 +123,24 @@ export async function carregarObrasDoEstudioFirebase(estudio) {
   }
 }
 
+/*
+ * O admin mudou estúdios: o índice da lista acompanha na hora (1 leitura + 1 gravação, numa
+ * transação). Sem índice ainda, nada — a rotina de domingo cria. Falhar não desfaz a mudança:
+ * o domingo acerta.
+ */
+async function sincronizarIndiceEstudios(contexto, mudancas) {
+  try {
+    const { doc, runTransaction } = contexto.firestore
+    const ref = doc(contexto.db, 'indices', 'estudios')
+    await runTransaction(contexto.db, async (t) => {
+      const snap = await t.get(ref)
+      if (snap.exists()) t.set(ref, aplicarNoIndiceEstudios(snap.data(), mudancas, Date.now()))
+    })
+  } catch (erro) {
+    console.warn('[Must Watch] Índice de estúdios fica para o domingo:', erro?.message || erro)
+  }
+}
+
 export async function definirEstudioDesativadoFirebase(id, nome, desativado) {
   if (!firebaseConfigurado || !id) return false
   const contexto = await obterContextoFirestore()
@@ -124,6 +151,9 @@ export async function definirEstudioDesativadoFirebase(id, nome, desativado) {
     desativado: Boolean(desativado),
     atualizadoEm: Date.now(),
   }, { merge: true })
+  await sincronizarIndiceEstudios(contexto, [desativado
+    ? { id: String(id), remover: true }
+    : { id: String(id), nome: limparNomeEstudio(nome) || String(id) }])
   return true
 }
 
@@ -139,6 +169,7 @@ export async function renomearEstudioFirebase(idAtual, nomeAtual, novoNome) {
   if (!nomeAnterior || !nomeNovo || !novoId) return null
   if (novoId === String(idAtual)) {
     await setDoc(doc(contexto.db, 'estudios', novoId), { nome: nomeNovo, atualizadoEm: Date.now() }, { merge: true })
+    await sincronizarIndiceEstudios(contexto, [{ id: novoId, nome: nomeNovo }])
     return { id: novoId, nome: nomeNovo }
   }
 
@@ -148,6 +179,7 @@ export async function renomearEstudioFirebase(idAtual, nomeAtual, novoNome) {
   // O documento antigo permanece como alias desativado, pois as regras do app
   // não permitem exclusão de estúdios.
   await setDoc(doc(contexto.db, 'estudios', String(idAtual)), { nome: nomeAnterior, desativado: true, atualizadoEm: Date.now() }, { merge: true })
+  await sincronizarIndiceEstudios(contexto, [{ id: String(idAtual), remover: true }, { id: novoId, nome: nomeNovo }])
 
   return { id: novoId, nome: nomeNovo }
 }
@@ -163,6 +195,7 @@ export async function salvarEstudioFirebase(nome) {
 
   const { doc, setDoc } = contexto.firestore
   await setDoc(doc(contexto.db, 'estudios', id), { nome: limpo, criadoEm: Date.now() }, { merge: true })
+  await sincronizarIndiceEstudios(contexto, [{ id, nome: limpo }])
   return { id, nome: limpo }
 }
 
@@ -192,6 +225,10 @@ export async function salvarDadosEstudioFirebase(idAtual, dados) {
   const registro = { ...limpos, nome: nomeNovo, desativado: anterior.desativado === true, atualizadoEm: Date.now() }
   if (!snap.exists() || id !== String(idAtual)) registro.criadoEm = anterior.criadoEm || Date.now()
   await setDoc(doc(contexto.db, 'estudios', id), registro, { merge: true })
+  if (!registro.desativado) {
+    const e = entradaDoEstudio(registro)
+    if (e) await sincronizarIndiceEstudios(contexto, [{ ...e, id }])
+  }
   return lerCadastroEstudio(id, registro)
 }
 
@@ -315,5 +352,9 @@ export async function transferirDublagensEstudioFirebase(origemId, origemNome, d
       nome: limparNomeEstudio(origemNome) || String(origemId), desativado: true, atualizadoEm: Date.now(),
     }, { merge: true })
   }
+  await sincronizarIndiceEstudios(contexto, [
+    { id: destinoId, nome: destino },
+    ...(desativarOrigem ? [{ id: String(origemId), remover: true }] : []),
+  ])
   return { obras, destino: { id: destinoId, nome: destino } }
 }

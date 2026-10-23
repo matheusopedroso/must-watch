@@ -171,11 +171,11 @@ var LIMITES = {
 	traducao: 300,
 	midia: 300
 };
-var texto = (v, max) => String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
+var texto$1 = (v, max) => String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
 function limparVersao(v) {
 	const saida = {};
 	for (const c of CAMPOS) {
-		const valor = texto(v?.[c], LIMITES[c]);
+		const valor = texto$1(v?.[c], LIMITES[c]);
 		if (valor) saida[c] = valor;
 	}
 	return saida;
@@ -1199,13 +1199,112 @@ function preloadDoTopo(fundo) {
 	return [`<link rel="preload" as="image" fetchpriority="high" media="(max-width: 760px)" imagesrcset="${base}w780${fundo} 780w, ${base}w1280${fundo} 1280w" imagesizes="100vw">`, `<link rel="preload" as="image" fetchpriority="high" media="(min-width: 761px)" href="${base}w1280${fundo}">`].join("\n");
 }
 //#endregion
+//#region src/utils/indiceEstudios.js
+var VERSAO_INDICE_ESTUDIOS = 1;
+var texto = (v, max) => String(v || "").trim().slice(0, max);
+function entradaDoEstudio(dados = {}) {
+	const nome = limparNomeEstudio(dados?.nome);
+	const id = slugEstudio(nome);
+	if (!id) return null;
+	return {
+		id,
+		nome,
+		desativado: dados?.desativado === true,
+		logo: texto(dados?.logo, 500),
+		localizacao: texto(dados?.localizacao, 160),
+		fundacao: texto(dados?.fundacao, 80),
+		situacao: dados?.situacao === "encerrado" ? "encerrado" : "ativo"
+	};
+}
+var linha = (e) => [
+	e.id,
+	e.nome,
+	e.logo || "",
+	e.localizacao || "",
+	e.fundacao || "",
+	e.situacao === "encerrado" ? 1 : 0
+];
+var daLinha = ([id, nome, logo, localizacao, fundacao, encerrado]) => ({
+	id,
+	nome,
+	desativado: false,
+	logo: logo || "",
+	localizacao: localizacao || "",
+	fundacao: fundacao || "",
+	situacao: encerrado ? "encerrado" : "ativo"
+});
+var documento = (entradas, agora) => {
+	const ordenadas = [...entradas].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+	return {
+		versao: 1,
+		atualizadoEm: agora,
+		total: ordenadas.length,
+		dados: JSON.stringify(ordenadas.map(linha))
+	};
+};
+function montarIndiceEstudios(docs = [], agora = Date.now()) {
+	const porId = /* @__PURE__ */ new Map();
+	for (const d of docs) {
+		const e = entradaDoEstudio(d?.dados);
+		if (!e) continue;
+		const anterior = porId.get(e.id);
+		if (!anterior || anterior.desativado && !e.desativado) porId.set(e.id, e);
+	}
+	return documento([...porId.values()].filter((e) => !e.desativado), agora);
+}
+function lerIndiceEstudios(doc) {
+	if (!doc || Number(doc.versao) !== 1 || typeof doc.dados !== "string") return [];
+	try {
+		const linhas = JSON.parse(doc.dados);
+		return Array.isArray(linhas) ? linhas.filter((l) => Array.isArray(l) && l[0] && l[1]).map(daLinha) : [];
+	} catch {
+		return [];
+	}
+}
+function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) {
+	const porId = new Map(lerIndiceEstudios(doc).map((e) => [e.id, e]));
+	for (const m of mudancas) {
+		if (!m?.id) continue;
+		if (m.remover) {
+			porId.delete(m.id);
+			continue;
+		}
+		const junto = { ...porId.get(m.id) || {
+			id: m.id,
+			nome: "",
+			logo: "",
+			localizacao: "",
+			fundacao: "",
+			situacao: "ativo"
+		} };
+		for (const campo of [
+			"nome",
+			"logo",
+			"localizacao",
+			"fundacao",
+			"situacao"
+		]) if (m[campo] !== void 0) junto[campo] = m[campo];
+		const e = entradaDoEstudio({
+			...junto,
+			nome: junto.nome || m.id
+		});
+		if (e) porId.set(m.id, {
+			...e,
+			id: m.id
+		});
+	}
+	return documento([...porId.values()], agora);
+}
+//#endregion
 exports.MAXIMO_PARTE_CREDITOS = MAXIMO_PARTE_CREDITOS;
 exports.MAXIMO_POR_ARQUIVO = MAXIMO_POR_ARQUIVO;
 exports.NOME_SITE = NOME_SITE;
 exports.PAGINAS_FIXAS = PAGINAS_FIXAS;
 exports.SITE = SITE;
+exports.VERSAO_INDICE_ESTUDIOS = VERSAO_INDICE_ESTUDIOS;
 exports.analisarPersonagem = analisarPersonagem;
 exports.aplicarFichaNoIndice = aplicarFichaNoIndice;
+exports.aplicarNoIndiceEstudios = aplicarNoIndiceEstudios;
 exports.arquivoDoCaminho = arquivoDoCaminho;
 exports.arquivosDoMapa = arquivosDoMapa;
 exports.caminhoDaObra = caminhoDaObra;
@@ -1246,6 +1345,7 @@ exports.limparNomeEstudio = limparNomeEstudio;
 exports.migalhas = migalhas;
 exports.montarGravacoesDublagem = montarGravacoesDublagem;
 exports.montarIndiceBusca = montarIndiceBusca;
+exports.montarIndiceEstudios = montarIndiceEstudios;
 exports.nomeComAno = nomeComAno;
 exports.normalizarFicha = normalizarFicha;
 exports.ordenarPorDestaque = ordenarPorDestaque;

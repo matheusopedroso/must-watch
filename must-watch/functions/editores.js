@@ -261,6 +261,16 @@ async function buscarObraNoTmdb(chave, chaveTmdb) {
   }
 }
 
+/* os estúdios criados por um editor entram na lista (indices/estudios), numa transação; sem índice, o domingo cria */
+async function atualizarIndiceEstudios(db, estudios) {
+  const { aplicarNoIndiceEstudios } = require('./gerado/dublagem.cjs')
+  const ref = db.collection('indices').doc('estudios')
+  await db.runTransaction(async (t) => {
+    const snap = await t.get(ref)
+    if (snap.exists) t.set(ref, aplicarNoIndiceEstudios(snap.data(), estudios, Date.now()))
+  })
+}
+
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
   const { defineSecret } = require('firebase-functions/params')
@@ -372,13 +382,18 @@ function registrar(exports, { db, REGION_OPTIONS }) {
         depois: fotoDaEdicao(depois, conferido.tocados, partes),
         desfeita: false,
       })
-      return { ok: true, restantes: conta.restantes, ficha: conferido.ficha || null }
+      return { ok: true, restantes: conta.restantes, ficha: conferido.ficha || null, estudiosCriados: estudiosCriados.map(([nome, ref]) => ({ id: ref.id, nome })) }
     })
     if (!resultado.ok) {
       const codigo = resultado.motivo === 'invalido' ? 'invalid-argument' : 'failed-precondition'
       throw new HttpsError(codigo, resultado.erro, { motivo: resultado.motivo })
     }
-    const { ficha, ...resposta } = resultado
+    const { ficha, estudiosCriados, ...resposta } = resultado
+    // estúdio novo: já entra na lista de estúdios (indices/estudios), sem esperar o domingo
+    if (estudiosCriados?.length) {
+      await atualizarIndiceEstudios(db, estudiosCriados)
+        .catch((erro) => logger.warn(`Índice de estúdios fica para o domingo: ${erro.message}`))
+    }
     // ficha nova: direção e tradução na página da pessoa já, sem esperar o domingo (falhar não desfaz nada)
     if (ficha) {
       await require('./creditosFicha').atualizarCreditosDaFicha(db, chave, ficha, obra)

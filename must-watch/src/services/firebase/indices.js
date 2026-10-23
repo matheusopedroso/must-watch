@@ -3,6 +3,7 @@ import { apagarCopia, modoTesteAtivo } from '@/services/modoTeste'
 import { chaveCurta, lerObrasDubladas, lerVozes, montarVozesDasObras, partesNecessarias } from '@/utils/vozes'
 import { cacheDiario } from '@/utils/cacheDiario'
 import { chaveDeNome, creditosDoNome, parteDoNome } from '@/utils/creditosFicha'
+import { montarIndiceEstudios } from '@/utils/indiceEstudios'
 
 /*
  * Admin → "Atualizar índices": lê dubladores/ e pessoas/ UMA vez cada e monta os
@@ -10,6 +11,7 @@ import { chaveDeNome, creditosDoNome, parteDoNome } from '@/utils/creditosFicha'
  *   - indices/dubladoresBusca  (Busca e tela de Dubladores)
  *   - indices/pessoasLocais     (pessoas sem TMDB na Busca)
  *   - indices/vozesDasObras     (Retrospectiva: quem dublou cada obra, utils/vozes.js)
+ *   - indices/estudios          (a lista de estúdios num documento, utils/indiceEstudios.js)
  * O servidor também gera o índice da Busca todo domingo (functions/indices.js); este botão
  * serve para atualizar na hora, depois de uma importação grande.
  * As páginas de estúdio (estudiosObras/{slug}) são mantidas pelo servidor a cada gravação.
@@ -20,9 +22,10 @@ export async function gerarIndicesDeLeituraFirebase() {
   const contexto = await obterContextoFirestore()
   if (!contexto) return null
   const { collection, getDocs } = contexto.firestore
-  const [dubladoresSnap, pessoasSnap] = await Promise.all([
+  const [dubladoresSnap, pessoasSnap, estudiosSnap] = await Promise.all([
     getDocs(collection(contexto.db, 'dubladores')),
     getDocs(collection(contexto.db, 'pessoas')),
+    getDocs(collection(contexto.db, 'estudios')),
   ])
   // só o admin gera: o módulo de pessoas fica fora da abertura (main.js lê os planos daqui)
   const { gerarIndiceBuscaDubladoresFirebase, gerarIndicePessoasLocaisFirebase, listaDeDubladores } = await import('./pessoas.js')
@@ -31,7 +34,12 @@ export async function gerarIndicesDeLeituraFirebase() {
   const busca = await gerarIndiceBuscaDubladoresFirebase(lista)
   const locais = await gerarIndicePessoasLocaisFirebase({ pessoas: pessoasSnap.docs, dubladores: docsDubladores })
   const vozes = await gravarVozesDasObras(contexto, docsDubladores)
-  return { dubladores: busca.total, buscaBytes: busca.bytes, locais, vozes, leituras: docsDubladores.length + pessoasSnap.docs.length }
+  const indiceEstudios = montarIndiceEstudios(estudiosSnap.docs.map((d) => ({ id: d.id, dados: d.data() })))
+  await contexto.firestore.setDoc(contexto.firestore.doc(contexto.db, 'indices', 'estudios'), indiceEstudios)
+  return {
+    dubladores: busca.total, buscaBytes: busca.bytes, locais, vozes, estudios: indiceEstudios.total,
+    leituras: docsDubladores.length + pessoasSnap.docs.length + estudiosSnap.docs.length,
+  }
 }
 
 // o mesmo índice que a rotina de domingo grava (functions/vozes.js), na hora

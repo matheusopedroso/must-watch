@@ -24,3 +24,5 @@ export {
 export {
   htmlDaObra, preloadDoTopo, htmlDaPessoa, htmlDoEstudio, htmlDaTemporada, htmlDoEpisodio, vozesDaDublagem, caminhoDaPessoa, caminhoDaObra, escaparHtml,
 } from './paginaServidor'
+// a lista de estúdios num documento (indices/estudios): a rotina de domingo e o editor
+export { montarIndiceEstudios, aplicarNoIndiceEstudios, VERSAO_INDICE_ESTUDIOS } from './indiceEstudios'

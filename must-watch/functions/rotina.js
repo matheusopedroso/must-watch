@@ -15,7 +15,9 @@
  *   9. as importadas sozinhas antes do campo `revisao` passam a "automatica" (lista "Para conferir"; revisaoDublagem.js)
  *  10. os personagens e quem os dubla, para a busca por personagem (indices/personagens + partes, personagens.js)
  *  11. as obras com mais de uma dublagem, para a página Redublagens (indices/redublagens, redublagens.js)
- *  12. a cópia de segurança do cadastro, só para o admin (Storage backups/dublagem/, copiaSeguranca.js)
+ *  12. a lista de estúdios num documento (indices/estudios, utils/indiceEstudios.js): a tela /estudios
+ *      lê 1 documento em vez da coleção inteira
+ *  13. a cópia de segurança do cadastro, só para o admin (Storage backups/dublagem/, copiaSeguranca.js)
  * Sem `gravar`, só calcula e devolve o relatório.
  */
 const { reconstruirEstudios, registrarSaude } = require('./vinculos')
@@ -30,6 +32,7 @@ const { montarRedublagens, gravarRedublagens } = require('./redublagens')
 const { prepararReparo, gravarReparo, comReparo } = require('./repararIndice')
 const { gravarCopiaSeguranca } = require('./copiaSeguranca')
 const { planoDeCompactacao, comCompactacao, gravarCompactacao } = require('./compactarIndices')
+const { montarIndiceEstudios } = require('./gerado/dublagem.cjs')
 const { correcoesDeEstudios, resumoDasVersoes, listaDePendentes, gravarPendentes, comCorrecoes, gravarCorrecoes } = require('./estudiosVersoes')
 
 // trava de segurança: muitas sobras de uma vez indica erro de comparação, não sujeira de verdade
@@ -132,16 +135,21 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const redublagens = gravar
     ? await gravarRedublagens(db, dublagens.docs, docsDubladores, agora)
     : { total: montarRedublagens(dublagens.docs, docsDubladores, agora).total }
-  // 12. cópia de segurança com o que foi lido no começo (o banco como estava); lê a mais só pessoas/ e estudios/
+  // 12. a lista de estúdios (indices/estudios): lê estudios/ uma vez, e a cópia aproveita a leitura
+  const docsEstudios = (await db.collection('estudios').get()).docs
+  const indiceEstudios = montarIndiceEstudios(docsEstudios.map((d) => ({ id: d.id, dados: d.data() })), agora)
+  if (gravar) await db.collection('indices').doc('estudios').set(indiceEstudios)
+  const listaEstudios = { total: indiceEstudios.total }
+  // 13. cópia de segurança com o que foi lido no começo (o banco como estava); lê a mais só pessoas/
   let copia = null
   if (gravar) {
     try {
-      copia = await gravarCopiaSeguranca(db, { dublagens: dublagens.docs, dubladores: dubladores.docs }, agora)
+      copia = await gravarCopiaSeguranca(db, { dublagens: dublagens.docs, dubladores: dubladores.docs, estudios: docsEstudios }, agora)
     } catch (erro) {
       copia = { erro: erro.message } // a cópia falhar não derruba a rotina
     }
   }
-  return { copia, compactacao, estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, redublagens, orfaos, revisar, leituras: dubladores.size + dublagens.size + reparo.leituras + (copia?.leituras || 0) }
+  return { copia, listaEstudios, compactacao, estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, redublagens, orfaos, revisar, leituras: dubladores.size + dublagens.size + docsEstudios.length + reparo.leituras + (copia?.leituras || 0) }
 }
 
 module.exports = { executarRotina, limiteDeLimpeza }
