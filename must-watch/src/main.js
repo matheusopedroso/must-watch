@@ -1,3 +1,6 @@
+// a fonte do app servida daqui mesmo (antes: Google Fonts, uma conexão a mais e um CSS que
+// travava a primeira pintura). Variável: um arquivo só (~35 KB) com todos os pesos, 100 a 900
+import '@fontsource-variable/archivo/wght.css'
 import './assets/main.scss'
 // antes de tudo (e do roteador): o voltar do celular fecha o modal aberto (utils/voltarDoNavegador.js)
 import './utils/voltarDoNavegador'

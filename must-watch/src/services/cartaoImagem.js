@@ -25,8 +25,9 @@ import { DOMINIO } from '@/utils/dominio'
 import { TAMANHOS, quebrarEmLinhas, textoDaMedia } from '@/utils/cartaoCompartilhar'
 import { caminhoPelaPonte } from '@/utils/imagemPonte'
 
-export const FONTE_TITULO = '"Archivo Black", "Archivo", system-ui, sans-serif'
-export const FONTE_UI = '"Archivo", system-ui, sans-serif'
+// "Archivo Variable": a fonte do app (main.js, @fontsource-variable/archivo), com o 800 de verdade
+export const FONTE_TITULO = '"Archivo Black", "Archivo Variable", "Archivo", system-ui, sans-serif'
+export const FONTE_UI = '"Archivo Variable", "Archivo", system-ui, sans-serif'
 
 /* ─── carregar imagem sem sujar o canvas ──────────────────────────────────── */
 

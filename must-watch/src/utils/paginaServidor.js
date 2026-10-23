@@ -189,3 +189,19 @@ export function htmlDaVitrine() {
   ].join('')
   return moldura(corpo)
 }
+
+/*
+ * O preload da imagem grande do topo do título (a que costuma ser o LCP do Core Web Vitals): ela
+ * vem de um CSS/JS que só roda depois do app subir, então o navegador a descobre tarde. Com o
+ * preload no HTML ela começa a baixar junto com o resto. Os mesmos tamanhos que a página pede:
+ *   celular  → a 1ª cena da galeria (components/titulo/HeroGaleria.vue: srcset 780/1280, sizes 100vw)
+ *   computador → o fundo do topo (DetalhesView: --backdrop em w1280)
+ */
+export function preloadDoTopo(fundo) {
+  if (!fundo || !/^\/[\w.-]+$/.test(fundo)) return ''
+  const base = 'https://image.tmdb.org/t/p/'
+  return [
+    `<link rel="preload" as="image" fetchpriority="high" media="(max-width: 760px)" imagesrcset="${base}w780${fundo} 780w, ${base}w1280${fundo} 1280w" imagesizes="100vw">`,
+    `<link rel="preload" as="image" fetchpriority="high" media="(min-width: 761px)" href="${base}w1280${fundo}">`,
+  ].join('\n')
+}

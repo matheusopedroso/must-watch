@@ -82,7 +82,7 @@ function rotaDoCaminho(caminho) {
  * As tags, já com o texto pronto. Fica separado da busca porque é o que mais muda de ideia
  * (texto, emoji, formato) e é o que os testes olham.
  */
-function montarTags({ titulo, descricao, imagem, url, tipo = 'website', largura = null, altura = null, tituloPagina = '', descricaoPagina = '', esquema = null, robots = '', conteudo = '' }) {
+function montarTags({ titulo, descricao, imagem, url, tipo = 'website', largura = null, altura = null, tituloPagina = '', descricaoPagina = '', esquema = null, robots = '', conteudo = '', preload = '' }) {
   const t = titulo ? `${titulo} — Must Watch` : 'Must Watch — filmes e séries com a dublagem brasileira'
   const d = resumir(descricao) || 'Descubra o que assistir e quem dá voz aos personagens: dubladores, estúdios e a ficha da dublagem de cada título.'
   const img = imagem || `${SITE}/og-image.png`
@@ -105,6 +105,7 @@ function montarTags({ titulo, descricao, imagem, url, tipo = 'website', largura 
     esquema,
     robots,
     conteudo,
+    preload,
   }
 }
 
@@ -145,6 +146,7 @@ function injetarTags(html, tags) {
   // canônico e dados estruturados: o app usa os mesmos (data-must-watch-*), então troca em vez de duplicar
   const extras = [
     tags.canonical ? `<link rel="canonical" href="${escapar(tags.canonical)}" data-must-watch-canonical>` : '',
+    tags.preload || '', // a imagem grande do topo, para o LCP (utils/paginaServidor.js → preloadDoTopo)
     tags.esquema ? `<script type="application/ld+json" data-must-watch-schema>${jsonSeguro(tags.esquema)}</script>` : '',
   ].filter(Boolean).join('\n')
   if (extras) saida = saida.replace(/<\/head>/i, `${extras}\n</head>`)
@@ -204,6 +206,7 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
         tipo: rota.midia, id: rota.id, nome, data, sinopse: d.overview, imagem: d.poster_path,
         generos, elenco, direcao, temporadas: d.number_of_seasons,
       }),
+      preload: seo.preloadDoTopo(d.backdrop_path),
       conteudo: seo.htmlDaObra({
         tipo: rota.midia, nome, ano, sinopse: d.overview, generos, elenco, direcao,
         atores: dublagem?.atores || {}, ficha: dublagem?.ficha || null,

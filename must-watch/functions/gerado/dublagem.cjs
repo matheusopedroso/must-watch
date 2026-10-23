@@ -1193,6 +1193,11 @@ var vozesDaDublagem = (elenco = [], atores = {}) => elenco.map((a) => ({
 	dublador: dubladoresDe(atores?.[String(a.id)])[0]?.nome,
 	personagem: a.personagem
 })).filter((v) => v.dublador).slice(0, 8);
+function preloadDoTopo(fundo) {
+	if (!fundo || !/^\/[\w.-]+$/.test(fundo)) return "";
+	const base = "https://image.tmdb.org/t/p/";
+	return [`<link rel="preload" as="image" fetchpriority="high" media="(max-width: 760px)" imagesrcset="${base}w780${fundo} 780w, ${base}w1280${fundo} 1280w" imagesizes="100vw">`, `<link rel="preload" as="image" fetchpriority="high" media="(min-width: 761px)" href="${base}w1280${fundo}">`].join("\n");
+}
 //#endregion
 exports.MAXIMO_PARTE_CREDITOS = MAXIMO_PARTE_CREDITOS;
 exports.MAXIMO_POR_ARQUIVO = MAXIMO_POR_ARQUIVO;
@@ -1249,6 +1254,7 @@ exports.partesDe = partesDe;
 exports.personagemDeDestaque = personagemDeDestaque;
 exports.pesoDoPersonagem = pesoDoPersonagem;
 exports.pessoasDaFicha = pessoasDaFicha;
+exports.preloadDoTopo = preloadDoTopo;
 exports.resumir = resumir;
 exports.slugEstudio = slugEstudio;
 exports.tituloDaObra = tituloDaObra;

@@ -36,9 +36,10 @@
     <!-- imagens do TMDB: conexão aberta cedo (primeiro pôster/banner chega mais rápido) -->
     <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
     <link rel="dns-prefetch" href="https://image.tmdb.org">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- a API do TMDB é a primeira coisa que toda página pede: a conexão já sai aberta -->
+    <link rel="preconnect" href="https://api.themoviedb.org" crossorigin>
+    <link rel="dns-prefetch" href="https://firestore.googleapis.com">
+    <!-- a fonte (Archivo) vem do próprio app; o preload do arquivo entra no build (vite.config.js → precarregarFonte) -->
     <link rel="preload" as="image" href="/must-watch-logo.svg">
     <!-- a abertura já no HTML: o logo aparece enquanto o app baixa (antes, tela vazia até o
          JavaScript subir). É o mesmo visual do splash do components/AberturaApp.vue, que

@@ -25,6 +25,25 @@ const release = `must-watch@${version}+${build}`
  * "**", functions/previaLink.js e o navigateFallback do service worker), para nenhuma página
  * levar o texto da apresentação no HTML dela. O app, ao montar, troca tudo pela tela de verdade.
  */
+/*
+ * Preload da fonte: o arquivo latino da Archivo (com hash no nome) começa a baixar junto com o
+ * HTML, em vez de esperar o CSS chegar e ser lido. Sem isto o texto pisca na fonte do sistema.
+ */
+function precarregarFonte() {
+  return {
+    name: 'mw-precarregar-fonte',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        const fonte = Object.keys(bundle || {}).find((nome) => /archivo-latin-wght-normal.*\.woff2$/.test(nome))
+        if (!fonte) return html
+        return html.replace('</head>', `    <link rel="preload" href="/${fonte}" as="font" type="font/woff2" crossorigin>\n  </head>`)
+      },
+    },
+  }
+}
+
 function vitrineNoHtml() {
   return {
     name: 'mw-vitrine-no-html',
@@ -49,6 +68,7 @@ export default defineConfig(async ({ command }) => {
   const enviarMapas = Boolean(process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT)
   const plugins = [
     vue(),
+    precarregarFonte(),
     vitrineNoHtml(),
     VitePWA({
       // 'prompt': a versão nova espera e o app avisa (src/composables/useVersaoNova.js), em vez de
@@ -67,6 +87,7 @@ export default defineConfig(async ({ command }) => {
         // "navegação" e o SW devolvia a Início no lugar): sitemap, robots, imagens e erros
         // as rotas do app abrem pela cópia sem a vitrine (ver vitrineNoHtml)
         navigateFallback: 'app.html',
+        globPatterns: ['**/*.{js,css,html}', 'assets/archivo-latin*.woff2'],
         navigateFallbackDenylist: [/^\/__\//, /^\/sitemap[^/]*\.xml$/, /^\/robots\.txt$/, /^\/(img|erros)(\/|$)/],
         /*
          * Cache no aparelho: o que já foi visto abre sem baixar de novo e funciona offline.
@@ -74,7 +95,8 @@ export default defineConfig(async ({ command }) => {
          *    comuns) o Chrome conta como ~7 MB cada na cota: centenas delas estouravam a cota
          *    e o Cache.put falhava ("network error"). Essas seguem no cache HTTP do navegador.
          *  - consultas ao TMDB: NetworkFirst (dado novo online; sem rede em 4 s, usa o guardado);
-         *  - fontes do Google: CacheFirst.
+         * A fonte (Archivo, latino e latino estendido) vai no pré-cache junto com o app: abre
+         * offline já com a letra certa. A vietnamita fica de fora (o unicode-range nunca a pede).
          */
         runtimeCaching: [
           {
@@ -94,15 +116,6 @@ export default defineConfig(async ({ command }) => {
               networkTimeoutSeconds: 4,
               expiration: { maxEntries: 400, maxAgeSeconds: 3 * 24 * 60 * 60, purgeOnQuotaError: true },
               cacheableResponse: { statuses: [200] },
-            },
-          },
-          {
-            urlPattern: ({ url }) => url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com',
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'fontes',
-              expiration: { maxEntries: 30, maxAgeSeconds: 365 * 24 * 60 * 60, purgeOnQuotaError: true },
-              cacheableResponse: { statuses: [0, 200] },
             },
           },
         ],

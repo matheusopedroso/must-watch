@@ -22,5 +22,5 @@ export {
 } from './mapaDoSite'
 // o conteúdo de cada página aberta já no HTML do servidor (previaLink)
 export {
-  htmlDaObra, htmlDaPessoa, htmlDoEstudio, htmlDaTemporada, htmlDoEpisodio, vozesDaDublagem, caminhoDaPessoa, caminhoDaObra, escaparHtml,
+  htmlDaObra, preloadDoTopo, htmlDaPessoa, htmlDoEstudio, htmlDaTemporada, htmlDoEpisodio, vozesDaDublagem, caminhoDaPessoa, caminhoDaObra, escaparHtml,
 } from './paginaServidor'

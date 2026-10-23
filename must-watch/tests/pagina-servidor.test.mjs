@@ -91,3 +91,12 @@ test('caminhos e vozes para a description', () => {
     { dublador: 'Fulana de Tal', personagem: 'Claire' },
   ])
 })
+
+test('preload do topo: celular com srcset da galeria, computador com o fundo w1280; caminho estranho não entra', async () => {
+  const { preloadDoTopo } = await import('@/utils/paginaServidor')
+  const html = preloadDoTopo('/abc.jpg')
+  assert.match(html, /media="\(max-width: 760px\)" imagesrcset="https:\/\/image\.tmdb\.org\/t\/p\/w780\/abc\.jpg 780w, https:\/\/image\.tmdb\.org\/t\/p\/w1280\/abc\.jpg 1280w" imagesizes="100vw"/)
+  assert.match(html, /media="\(min-width: 761px\)" href="https:\/\/image\.tmdb\.org\/t\/p\/w1280\/abc\.jpg"/)
+  assert.equal(preloadDoTopo(null), '')
+  assert.equal(preloadDoTopo('/a"><script>.jpg'), '')
+})
