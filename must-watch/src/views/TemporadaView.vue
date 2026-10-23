@@ -296,7 +296,7 @@ function compartilhar() {
             <div v-for="n in 8" :key="n" class="esqueleto elenco-esqueleto" aria-hidden="true"></div>
           </div>
           <template v-else-if="elenco.length">
-            <BuscaLista v-model="listaElenco.busca.value" placeholder="Buscar ator ou personagem" rotulo="Buscar no elenco" />
+            <BuscaLista v-model="listaElenco.busca.value" :aproximado="listaElenco.aproximado.value" placeholder="Buscar ator ou personagem" rotulo="Buscar no elenco" />
             <div v-if="listaElenco.visiveis.value.length" class="grade-elenco">
               <CartaoPessoa
                 v-for="pessoa in listaElenco.visiveis.value"

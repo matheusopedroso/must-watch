@@ -25,17 +25,10 @@ const chaveDeNome = (nome) => String(nome || '')
   .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 
 /*
- * Os nomes de um campo da ficha, como a wiki escreve: "Hermes Baroli / Nestor Chiesse /
- * (6ª Temporada) / Guilherme Marques", "Sérgio Cantú, Luiz Tavares" (o mesmo de src/utils/creditosFicha.js)
+ * Os nomes de um campo da ficha: a MESMA regra da tela (src/utils/pessoasDaFicha.js, pelo bundle):
+ * "Hermes Baroli / (6ª Temporada) / Guilherme Marques", "Fulano e Ciclano", "Fulano & Ciclano"
  */
-function nomesDaFicha(valor) {
-  const vistos = new Set()
-  return String(valor || '')
-    .split(/\s+\/\s+|\s*\/\s*(?=\()/)
-    .flatMap((p) => (/^\s*\(.*\)\s*$/.test(p) ? [] : p.split(/,(?![^(]*\))/)))
-    .map((p) => p.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim())
-    .filter((n) => n.length > 1 && !vistos.has(chaveDeNome(n)) && vistos.add(chaveDeNome(n)))
-}
+const { pessoasDaFicha: nomesDaFicha } = require('./gerado/dublagem.cjs')
 
 const parteDoNome = (chave, partes) => (partes > 1 ? hashTexto(chave) % partes : 0)
 const estudioCurto = (estudio) => String(estudio || '').split(/\s+-\s+|\s*\(|\s*\//)[0].trim().slice(0, 60)

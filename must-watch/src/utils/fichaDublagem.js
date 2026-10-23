@@ -5,7 +5,7 @@
  * `id` ('v1', 'v2'…) é estável: é para ele que cada dublador aponta (utils/versoesDublagem.js).
  * Formato antigo ({ direcao, traducao, midia } soltos) vira uma versão só.
  */
-import { corrigirNome } from '@/utils/corrigirNome'
+import { pessoasDaFicha } from '@/utils/pessoasDaFicha'
 import { comIds } from '@/utils/versoesDublagem'
 
 const CAMPOS = ['estudio', 'ano', 'direcao', 'traducao', 'midia']
@@ -112,16 +112,8 @@ export function estudiosFormatados(valor) {
  *   "Hermes Baroli / Nestor Chiesse / (6ª Temporada) / Guilherme Marques / (7ª-8ª Temporada)"
  *   → ["Hermes Baroli", "Nestor Chiesse", "Guilherme Marques"]
  */
-export function pessoasFormatadas(valor) {
-  const vistos = new Set()
-  // separa por "/" e também por vírgula fora de parênteses ("Sérgio Cantú, Luiz Tavares")
-  const porVirgula = (p) => p.split(/,(?![^(]*\))/).map((x) => x.trim()).filter(Boolean)
-  return partes(valor)
-    .flatMap((p) => (ehDetalhe(p) ? [p] : porVirgula(p)))
-    .filter((p) => !ehDetalhe(p))
-    .map((p) => corrigirNome(semParenteses(p)))
-    .filter((n) => n && !vistos.has(n.toLowerCase()) && vistos.add(n.toLowerCase()))
-}
+// a regra mora em utils/pessoasDaFicha.js (a mesma do servidor: "e", "&" e "/" sem espaço também separam)
+export const pessoasFormatadas = (valor) => pessoasDaFicha(valor)
 
 /*
  * Versão no formato do editor: estúdio "Gigavoxx - 1ª" e pessoas separadas por vírgula,

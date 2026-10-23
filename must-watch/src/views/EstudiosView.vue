@@ -47,7 +47,7 @@ const abrir = (e) => irPara(router, rotaEstudio(e?.id))
 
   <div class="estudios">
     <div class="topo">
-      <BuscaLista v-model="listaEstudios.busca.value" placeholder="Buscar estúdio, cidade ou ano" rotulo="Buscar estúdios" />
+      <BuscaLista v-model="listaEstudios.busca.value" :aproximado="listaEstudios.aproximado.value" placeholder="Buscar estúdio, cidade ou ano" rotulo="Buscar estúdios" />
       <div class="filtros">
         <template v-if="temEncerrados">
           <button class="chip" :class="{ ativo: situacao === 'todos' }" type="button" @click="situacao = 'todos'">Todos</button>

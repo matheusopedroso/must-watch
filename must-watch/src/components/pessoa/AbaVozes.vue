@@ -33,7 +33,7 @@ const lista = useListaPesquisavel(computed(() => props.grupos), {
       <slot name="acoes" />
     </CabecalhoPainel>
 
-    <BuscaLista v-model="lista.busca.value" :placeholder="placeholder" :rotulo="`Buscar em ${rotulo.toLowerCase()}`" />
+    <BuscaLista v-model="lista.busca.value" :aproximado="lista.aproximado.value" :placeholder="placeholder" :rotulo="`Buscar em ${rotulo.toLowerCase()}`" />
 
     <div v-if="lista.visiveis.value.length" class="lista-vozes">
       <CartaoVoz

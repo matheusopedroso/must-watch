@@ -37,7 +37,7 @@ const resumoAtores = (t) => {
       <FiltroTipo v-if="filtroUtil" v-model="tipo" />
     </CabecalhoPainel>
 
-    <BuscaLista v-model="lista.busca.value" placeholder="Buscar por título, ator ou personagem" rotulo="Buscar nos títulos dublados" />
+    <BuscaLista v-model="lista.busca.value" :aproximado="lista.aproximado.value" placeholder="Buscar por título, ator ou personagem" rotulo="Buscar nos títulos dublados" />
 
     <div v-if="lista.visiveis.value.length" class="lista-vozes">
       <CartaoVoz

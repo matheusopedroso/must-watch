@@ -246,7 +246,7 @@ function compartilhar() {
             <FiltroTipo v-if="filtroTitulosUtil" v-model="tipoTitulos" />
           </CabecalhoPainel>
 
-          <BuscaLista v-model="listaTitulos.busca.value" placeholder="Buscar por título ou ano" rotulo="Buscar nos títulos" />
+          <BuscaLista v-model="listaTitulos.busca.value" :aproximado="listaTitulos.aproximado.value" placeholder="Buscar por título ou ano" rotulo="Buscar nos títulos" />
 
           <!-- trajetória do estúdio: títulos por década -->
           <div v-if="resumoDecadas.length > 1 && !listaTitulos.busca.value" class="decadas d-flex align-end gap-sx p-bl-sx p-i-default m-b-default radius-default overflow-x-auto" aria-label="Títulos por década">
@@ -283,7 +283,7 @@ function compartilhar() {
         <section v-if="abaEstudio === 'dubladores'" class="painel filmografia-painel">
           <CabecalhoPainel rotulo="Dubladores" :total="listaDubladores.filtrados.value.length" singular="dublador" plural="dubladores" />
 
-          <BuscaLista v-model="listaDubladores.busca.value" placeholder="Buscar por dublador ou título" rotulo="Buscar nos dubladores" />
+          <BuscaLista v-model="listaDubladores.busca.value" :aproximado="listaDubladores.aproximado.value" placeholder="Buscar por dublador ou título" rotulo="Buscar nos dubladores" />
 
           <div v-if="listaDubladores.visiveis.value.length" class="lista-vozes">
             <CartaoVoz

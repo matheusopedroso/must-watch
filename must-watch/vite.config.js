@@ -27,13 +27,15 @@ export default defineConfig(async ({ command }) => {
   const plugins = [
     vue(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // 'prompt': a versão nova espera e o app avisa (src/composables/useVersaoNova.js), em vez de
+      // entrar no meio do uso e misturar arquivos da versão velha com os da nova
+      registerType: 'prompt',
       // A inscrição é controlada pelo src/main.js para podermos
       // checar atualizações também quando o PWA volta ao primeiro plano.
       injectRegister: false,
       workbox: {
         cleanupOutdatedCaches: true,
-        skipWaiting: true,
+        // sem skipWaiting: quem decide a hora de trocar é o app (updateSW(true) no "Atualizar")
         clientsClaim: true,
         // Nunca deixe o Service Worker tratar URLs reservadas do Firebase,
         // especialmente /__/auth/handler usado pelo login Google por redirect.

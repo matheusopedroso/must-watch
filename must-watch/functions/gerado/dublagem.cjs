@@ -96,7 +96,45 @@ var CORRECOES_DE_NOMES = {
 //#endregion
 //#region src/utils/corrigirNome.js
 var chaveDoNome = (nome) => String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-new Map(Object.entries(CORRECOES_DE_NOMES).map(([errado, certo]) => [chaveDoNome(errado), certo]));
+var MAPA = new Map(Object.entries(CORRECOES_DE_NOMES).map(([errado, certo]) => [chaveDoNome(errado), certo]));
+function corrigirNome(nome) {
+	const limpo = String(nome || "").trim();
+	return MAPA.get(chaveDoNome(limpo)) || limpo;
+}
+//#endregion
+//#region src/utils/pessoasDaFicha.js
+var chave = (nome) => String(nome || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+function pedacos(valor) {
+	const texto = String(valor || "");
+	const saida = [];
+	let atual = "";
+	let nivel = 0;
+	for (let i = 0; i < texto.length; i++) {
+		const c = texto[i];
+		if (c === "(") nivel++;
+		if (c === ")") nivel = Math.max(0, nivel - 1);
+		if (nivel === 0) {
+			if ("/,;&".includes(c)) {
+				saida.push(atual);
+				atual = "";
+				continue;
+			}
+			if (/\s/.test(c) && /^\s+e\s+/i.test(texto.slice(i)) && atual.trim()) {
+				saida.push(atual);
+				atual = "";
+				i += texto.slice(i).match(/^\s+e\s+/i)[0].length - 1;
+				continue;
+			}
+		}
+		atual += c;
+	}
+	saida.push(atual);
+	return saida;
+}
+function pessoasDaFicha(valor) {
+	const vistos = /* @__PURE__ */ new Set();
+	return pedacos(valor).map((p) => p.trim()).filter((p) => p && !/^\(.*\)$/.test(p)).map((p) => corrigirNome(p.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim())).filter((n) => n.length > 1 && !vistos.has(chave(n)) && vistos.add(chave(n)));
+}
 var ID_VALIDO = /^v\d{1,2}$/;
 function comIds(versoes = []) {
 	const usados = /* @__PURE__ */ new Set();
@@ -521,4 +559,5 @@ exports.limparNomeEstudio = limparNomeEstudio;
 exports.montarGravacoesDublagem = montarGravacoesDublagem;
 exports.montarIndiceBusca = montarIndiceBusca;
 exports.normalizarFicha = normalizarFicha;
+exports.pessoasDaFicha = pessoasDaFicha;
 exports.slugEstudio = slugEstudio;

@@ -45,7 +45,7 @@ const abrir = (i) => router.push({ name: 'detalhes', params: { tipo: i.tipo, id:
   <CabecalhoTela titulo="Redublagens" subtitulo="títulos com mais de uma dublagem" />
 
   <div class="redublagens m-b-default">
-    <BuscaLista v-model="lista.busca.value" placeholder="Buscar título ou estúdio" rotulo="Buscar redublagens" />
+    <BuscaLista v-model="lista.busca.value" :aproximado="lista.aproximado.value" placeholder="Buscar título ou estúdio" rotulo="Buscar redublagens" />
     <div v-if="temOsDois" class="d-flex flex-wrap flex-center gap-sx m-t-default">
       <button class="chip" :class="{ ativo: tipo === 'todos' }" type="button" :aria-pressed="tipo === 'todos'" @click="tipo = 'todos'">Todos</button>
       <button class="chip" :class="{ ativo: tipo === 'filme' }" type="button" :aria-pressed="tipo === 'filme'" @click="tipo = 'filme'">Filmes</button>

@@ -65,7 +65,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
     </CabecalhoPainel>
 
     <BuscaLista
-      v-model="lista.busca.value"
+      v-model="lista.busca.value" :aproximado="lista.aproximado.value"
       :placeholder="aba === 'eleMesmo' ? 'Buscar por título ou ano' : 'Buscar por título, função, personagem ou ano'"
       :rotulo="`Buscar em ${rotulo.toLowerCase()}`"
     />

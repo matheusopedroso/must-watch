@@ -63,7 +63,7 @@ function deixar(d) {
           </div>
         </div>
 
-        <BuscaLista v-if="comBusca" v-model="lista.busca.value" placeholder="Buscar dublador" rotulo="Buscar nas vozes que você segue" />
+        <BuscaLista v-if="comBusca" v-model="lista.busca.value" :aproximado="lista.aproximado.value" placeholder="Buscar dublador" rotulo="Buscar nas vozes que você segue" />
 
         <ul v-if="lista.visiveis.value.length" class="lista d-grid gap-sx">
           <li v-for="d in lista.visiveis.value" :key="d.id" class="item radius-default d-flex align-center gap-default">

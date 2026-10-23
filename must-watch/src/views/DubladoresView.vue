@@ -95,7 +95,7 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
 
   <div class="dubladores">
     <div class="topo">
-      <BuscaLista v-model="listaDubladores.busca.value" placeholder="Buscar dublador, título ou estúdio" rotulo="Buscar dubladores" />
+      <BuscaLista v-model="listaDubladores.busca.value" :aproximado="listaDubladores.aproximado.value" placeholder="Buscar dublador, título ou estúdio" rotulo="Buscar dubladores" />
       <div class="filtros">
         <template v-if="ehAdmin">
           <button

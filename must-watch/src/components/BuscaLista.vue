@@ -1,19 +1,27 @@
 <script setup>
-/* Campo de busca das listas (lupa + limpar). Uso: <BuscaLista v-model="busca" placeholder="..." /> */
+/*
+ * Campo de busca das listas (lupa + limpar). Uso: <BuscaLista v-model="busca" placeholder="..." />
+ * :aproximado (useListaPesquisavel → aproximado): nada exato, a lista mostra nomes parecidos — avisa.
+ */
 import IconeApp from '@/components/IconeApp.vue'
 const busca = defineModel({ type: String, default: '' })
 defineProps({
   placeholder: { type: String, default: 'Buscar' },
   rotulo: { type: String, default: '' },
+  aproximado: { type: Boolean, default: false },
 })
 </script>
 
 <template>
+  <!-- um elemento só por fora: a classe que a tela passar continua caindo no componente -->
+  <div class="busca-lista-bloco">
   <label class="busca-lista">
     <IconeApp nome="lupa" />
     <input v-model="busca" type="search" :placeholder="placeholder" :aria-label="rotulo || placeholder" autocomplete="off" />
     <button v-if="busca" class="limpar" type="button" aria-label="Limpar busca" @click="busca = ''">×</button>
   </label>
+  <p v-if="aproximado && busca" class="parecidos m-0 m-b-default p-i-default txt-color-muted" role="status">Nada exato para “{{ busca.trim() }}”: mostrando os parecidos.</p>
+  </div>
 </template>
 
 <style scoped>
@@ -28,5 +36,6 @@ input {
   font-family: var(--ui); font-size: 13px;
 }
 input::-webkit-search-cancel-button { display: none; }
+.parecidos { font-size: 12px; } /* não há classe utilitária de tamanho de texto */
 .limpar { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
 </style>

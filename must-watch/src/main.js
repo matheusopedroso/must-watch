@@ -8,6 +8,7 @@ import surgir from './diretivas/surgir'
 import preCarregar from './diretivas/preCarregar'
 import { createPinia } from 'pinia'
 import { registerSW } from 'virtual:pwa-register'
+import { atualizarSeEscondido, prepararVersaoNova } from '@/composables/useVersaoNova'
 
 import App from './App.vue'
 import router from './router'
@@ -41,8 +42,15 @@ document.addEventListener('touchstart', () => {}, { passive: true })
 // O PWA precisa verificar explicitamente por novas versões.
 // Sem isso, um Service Worker antigo pode continuar entregando o build
 // anterior no celular mesmo depois de um novo deploy.
-registerSW({
+// Versão nova não entra mais sozinha no meio do uso (misturava arquivos e quebrava telas):
+// avisa ("Tem versão nova", components/app/AvisoVersaoNova.vue) e entra quando a pessoa toca
+// ou quando o app vai para segundo plano (composables/useVersaoNova.js).
+const atualizarSW = registerSW({
   immediate: true,
+  onNeedRefresh() {
+    prepararVersaoNova(() => atualizarSW(true))
+    atualizarSeEscondido()
+  },
   onRegisteredSW(swUrl, registration) {
     if (!registration) return
 
@@ -71,6 +79,7 @@ registerSW({
     // Ao voltar para o app no celular, verifica imediatamente se existe um deploy novo.
     const aoVoltar = () => {
       if (document.visibilityState === 'visible') verificarAtualizacao()
+      else atualizarSeEscondido() // foi para segundo plano com versão esperando: entra agora
     }
 
     window.addEventListener('focus', verificarAtualizacao)
