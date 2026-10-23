@@ -9,6 +9,8 @@
 import { temDublagem } from './vozes'
 
 export const TITULO_VITRINE = 'Quem dá voz aos seus filmes e séries'
+// o fim do título que troca no topo da vitrine (o <h1> e o HTML do servidor ficam com o TITULO_VITRINE)
+export const PALAVRAS_VITRINE = ['filmes e séries', 'animes', 'desenhos', 'personagens favoritos']
 export const SUBTITULO_VITRINE = 'Descubra o que assistir, onde assistir e quem dubla cada personagem. Acompanhe suas séries, monte listas e conheça as vozes brasileiras por trás de quem você vê na tela.'
 
 /* os recursos, cada um com o ícone do app (utils/icones.js) */
