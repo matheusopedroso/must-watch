@@ -98,6 +98,17 @@ export function useAcoesDublador({ nomeDe = (d) => d.nome, alvoDe = () => null }
    * Custo: 1 leitura do índice dele + as gravações da transferência.
    */
   const juntando = ref(null)
+  // passa as dublagens e tira o duplicado → quantas dublagens foram (null se falhou)
+  async function juntarSemPerguntar(d, alvo) {
+    const { obras } = await dublagens.carregarDadosDublador(d.id)
+    const chaves = obras.filter((o) => o.atorId).map((o) => `${o.chave}|${o.atorId}`)
+    const r = chaves.length ? await dublagens.transferirDublagens(d.id, pessoaDaBusca(alvo), chaves) : { ok: true, transferidas: 0 }
+    if (!r.ok) return null
+    await dubladores.excluir(d.id) // já sem dublagens: só o cadastro sai
+    dubladores.atualizar(String(alvo.id), { obras: (Number(alvo.obras) || 0) + (r.transferidas || 0) })
+    return r.transferidas || 0
+  }
+
   async function juntar(d) {
     const alvo = alvoDe(d)
     if (!alvo || juntando.value) return
@@ -110,18 +121,46 @@ export function useAcoesDublador({ nomeDe = (d) => d.nome, alvoDe = () => null }
     }))) return
     juntando.value = d.id
     try {
-      const { obras } = await dublagens.carregarDadosDublador(d.id)
-      const chaves = obras.filter((o) => o.atorId).map((o) => `${o.chave}|${o.atorId}`)
-      const r = chaves.length ? await dublagens.transferirDublagens(d.id, pessoaDaBusca(alvo), chaves) : { ok: true, transferidas: 0 }
-      if (!r.ok) { ui.avisar('Não foi possível juntar agora'); return }
-      await dubladores.excluir(d.id) // já sem dublagens: só o cadastro sai
-      dubladores.atualizar(String(alvo.id), { obras: (Number(alvo.obras) || 0) + (r.transferidas || 0) })
-      ui.avisar(`${nome} juntado com ${alvo.nome} ✓ (${r.transferidas || 0} dublagens)`)
+      const n = await juntarSemPerguntar(d, alvo)
+      ui.avisar(n === null ? 'Não foi possível juntar agora' : `${nome} juntado com ${alvo.nome} ✓ (${n} dublagens)`)
     } catch {
       ui.avisar('Não foi possível juntar agora')
     } finally {
       juntando.value = null
     }
+  }
+
+  /*
+   * "Juntar os de nome igual" (filtro Parecidos): todos os pares seguros de uma vez, um depois do
+   * outro, com UMA confirmação. pares: [{ dublador, alvo }] (utils/dubladorParecido.js).
+   * Custo: o mesmo de juntar cada um (1 leitura + as gravações da transferência por par).
+   */
+  const juntandoVarios = ref(0) // quantos faltam (0 = parado)
+  async function juntarVarios(pares = []) {
+    if (!pares.length || juntando.value || juntandoVarios.value) return
+    if (!(await ui.confirmar({
+      grupo: 'Dubladores duplicados',
+      titulo: `Juntar ${pares.length} ${pares.length === 1 ? 'duplicado' : 'duplicados'} de nome igual?`,
+      mensagem: 'Cada um passa as dublagens para quem tem o mesmo nome e mais títulos (por exemplo, o "Mauro Ramos" sem TMDB vai para o do TMDB) e sai da lista. Os de uma letra de diferença ficam para você conferir. Não dá para desfazer.',
+      confirmar: 'Juntar todos',
+    }))) return
+    let feitos = 0
+    let dublagensMovidas = 0
+    juntandoVarios.value = pares.length
+    try {
+      for (const { dublador, alvo } of pares) {
+        juntando.value = dublador.id
+        const n = await juntarSemPerguntar(dublador, alvo).catch(() => null)
+        if (n !== null) { feitos++; dublagensMovidas += n }
+        juntandoVarios.value--
+      }
+    } finally {
+      juntando.value = null
+      juntandoVarios.value = 0
+    }
+    ui.avisar(feitos === pares.length
+      ? `${feitos} ${feitos === 1 ? 'duplicado juntado' : 'duplicados juntados'} ✓ (${dublagensMovidas} dublagens)`
+      : `${feitos} de ${pares.length} juntados; tente de novo os que ficaram`)
   }
 
   const ACOES = {
@@ -134,5 +173,5 @@ export function useAcoesDublador({ nomeDe = (d) => d.nome, alvoDe = () => null }
   }
   const escolher = (acao, d) => (d ? ACOES[acao]?.(d) : undefined)
 
-  return { escolher, completando, gerandoDescricao, sincronizando, marcando, excluindo, juntando }
+  return { escolher, juntarVarios, completando, gerandoDescricao, sincronizando, marcando, excluindo, juntando, juntandoVarios }
 }

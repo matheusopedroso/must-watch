@@ -548,12 +548,123 @@ function dividirIndiceBusca(pessoas = {}, agora = Date.now(), alvo = ALVO_PARTE_
 	};
 }
 //#endregion
+//#region src/utils/vozes.js
+var PREFIXO = {
+	filme: "f",
+	serie: "s"
+};
+function chaveCurta(chave) {
+	const [tipo, id] = String(chave || "").split(":");
+	return PREFIXO[tipo] && /^\d+$/.test(id || "") ? `${PREFIXO[tipo]}${id}` : null;
+}
+function hashTexto(texto) {
+	let h = 2166136261;
+	for (let i = 0; i < texto.length; i++) h = Math.imul(h ^ texto.charCodeAt(i), 16777619) >>> 0;
+	return h;
+}
+//#endregion
+//#region src/utils/creditosFicha.js
+var chaveDeNome = (nome) => String(nome || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+var parteDoNome = (chave, partes) => partes > 1 ? hashTexto(chave) % partes : 0;
+//#endregion
+//#region src/utils/creditosFichaIndice.js
+var FUNCOES_FICHA = {
+	direcao: "d",
+	traducao: "t"
+};
+var estudioCurto = (estudio) => String(estudio || "").split(/\s+-\s+|\s*\(|\s*\//)[0].trim().slice(0, 60);
+function creditosDaObra(curta, ficha) {
+	const pessoas = {};
+	const versoes = Array.isArray(ficha?.versoes) ? ficha.versoes : [];
+	if (!curta) return pessoas;
+	for (const v of versoes) for (const [campo, funcao] of Object.entries(FUNCOES_FICHA)) for (const nome of pessoasDaFicha(v?.[campo])) {
+		const lista = pessoas[chaveDeNome(nome)] ||= [];
+		if (!lista.some(([c, f]) => c === curta && f === funcao)) lista.push([
+			curta,
+			funcao,
+			estudioCurto(v.estudio) || null,
+			v.ano ? String(v.ano).slice(0, 20) : null
+		]);
+	}
+	return pessoas;
+}
+var infoDaObra = (obra = {}) => obra?.titulo ? [
+	String(obra.titulo).slice(0, 200),
+	obra.poster || null,
+	obra.ano ? String(obra.ano).slice(0, 4) : null
+] : null;
+var json = (texto, padrao) => {
+	try {
+		return JSON.parse(texto || "") ?? padrao;
+	} catch {
+		return padrao;
+	}
+};
+function aplicarFichaNoIndice(docs = [], chave, ficha, obra = {}, agora = Date.now()) {
+	const curta = chaveCurta(chave);
+	if (!curta || !docs.length) return [];
+	const total = Math.max(1, Number(docs[0]?.partes) || 1);
+	const partes = docs.map((d) => ({
+		nomes: json(d?.nomes, {}),
+		obras: json(d?.obras, {}),
+		mudou: false
+	}));
+	while (partes.length < total) partes.push({
+		nomes: {},
+		obras: {},
+		mudou: true
+	});
+	const info = infoDaObra(obra) || partes.map((p) => p.obras[curta]).find(Boolean) || null;
+	for (const p of partes) for (const [nome, lista] of Object.entries(p.nomes)) {
+		const fica = lista.filter(([c]) => c !== curta);
+		if (fica.length === lista.length) continue;
+		p.mudou = true;
+		if (fica.length) p.nomes[nome] = fica;
+		else delete p.nomes[nome];
+	}
+	for (const [nome, entradas] of Object.entries(creditosDaObra(curta, ficha))) {
+		const p = partes[parteDoNome(nome, total)];
+		p.nomes[nome] = [...p.nomes[nome] || [], ...entradas];
+		p.mudou = true;
+	}
+	for (const p of partes) {
+		const citada = Object.values(p.nomes).some((lista) => lista.some(([c]) => c === curta));
+		if (citada && info && JSON.stringify(p.obras[curta]) !== JSON.stringify(info)) {
+			p.obras[curta] = info;
+			p.mudou = true;
+		}
+		if (!citada && p.obras[curta]) {
+			delete p.obras[curta];
+			p.mudou = true;
+		}
+	}
+	return partes.map((p, n) => ({
+		n,
+		mudou: p.mudou,
+		dados: {
+			versao: 1,
+			nomes: JSON.stringify(p.nomes),
+			obras: JSON.stringify(p.obras),
+			atualizadoEm: agora
+		}
+	})).filter((p) => p.mudou).map(({ n, dados }) => ({
+		n,
+		dados
+	}));
+}
+var idParteCreditos = (n) => n ? `creditosFicha-${n}` : "creditosFicha";
+var MAXIMO_PARTE_CREDITOS = 95e4;
+//#endregion
+exports.MAXIMO_PARTE_CREDITOS = MAXIMO_PARTE_CREDITOS;
+exports.aplicarFichaNoIndice = aplicarFichaNoIndice;
 exports.compactarIndiceDublador = compactarIndiceDublador;
+exports.creditosDaObra = creditosDaObra;
 exports.dividirIndiceBusca = dividirIndiceBusca;
 exports.entradaParaGravar = entradaParaGravar;
 exports.idDoVideoYoutube = idDoVideoYoutube;
 exports.idLocalDe = idLocalDe;
 exports.idParteBusca = idParteBusca;
+exports.idParteCreditos = idParteCreditos;
 exports.idValidoDublagem = idValidoDublagem;
 exports.limparNomeEstudio = limparNomeEstudio;
 exports.montarGravacoesDublagem = montarGravacoesDublagem;

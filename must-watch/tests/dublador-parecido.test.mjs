@@ -57,3 +57,10 @@ test('tela de Dubladores: filtro "Parecidos", opção "Juntar com…" no ⋮ e o
   assert.equal(opcoesDoDublador({ id: '1', nome: 'X', obras: 1 }).some((o) => o.id === 'juntar'), false)
   assert.equal(resumoDoParecido(alvo), 'Parecido com Mauro Ramos (1000 títulos)')
 })
+
+test('duplicadosDeNomeIgual: só os pares de nome igual são seguros para juntar de uma vez', async () => {
+  const { duplicadosDeNomeIgual } = await import('@/utils/dubladorParecido')
+  const alvos = duplicadosParecidos(LISTA)
+  const seguros = duplicadosDeNomeIgual(LISTA, alvos)
+  assert.deepEqual(seguros.map((p) => [p.dublador.id, p.alvo.id]), [['mw-mauro-ramos', '123']]) // "Mauro Rams" fica de fora
+})

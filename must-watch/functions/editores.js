@@ -310,6 +310,8 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   })
 
   /* editor: grava a dublagem da obra (o servidor monta tudo a partir do banco) */
+  const { logger } = require('firebase-functions')
+
   exports.salvarDublagemEditor = onCall({ ...REGION_OPTIONS, timeoutSeconds: 60, secrets: [TMDB_KEY] }, async (request) => {
     const uid = request.auth?.uid
     const d = request.data || {}
@@ -370,13 +372,19 @@ function registrar(exports, { db, REGION_OPTIONS }) {
         depois: fotoDaEdicao(depois, conferido.tocados, partes),
         desfeita: false,
       })
-      return { ok: true, restantes: conta.restantes }
+      return { ok: true, restantes: conta.restantes, ficha: conferido.ficha || null }
     })
     if (!resultado.ok) {
       const codigo = resultado.motivo === 'invalido' ? 'invalid-argument' : 'failed-precondition'
       throw new HttpsError(codigo, resultado.erro, { motivo: resultado.motivo })
     }
-    return resultado
+    const { ficha, ...resposta } = resultado
+    // ficha nova: direção e tradução na página da pessoa já, sem esperar o domingo (falhar não desfaz nada)
+    if (ficha) {
+      await require('./creditosFicha').atualizarCreditosDaFicha(db, chave, ficha, obra)
+        .catch((erro) => logger.warn(`Créditos da ficha de ${chave} ficam para o domingo: ${erro.message}`))
+    }
+    return resposta
   })
 
   /*

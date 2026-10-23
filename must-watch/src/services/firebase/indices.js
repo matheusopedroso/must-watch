@@ -114,6 +114,39 @@ async function docCreditos(parte) {
   docsCreditos.set(parte, doc)
   return doc
 }
+/*
+ * A ficha de uma obra foi salva (edição, importação): acerta direção e tradução no índice NA HORA,
+ * em vez de esperar o domingo (regras em utils/creditosFichaIndice.js). Numa transação: 1 leitura
+ * por parte (hoje 1) e 1 gravação por parte que mudou. Parte que passaria do limite fica para o
+ * domingo redividir. Este aparelho esquece o que guardou, para a aba já aparecer certa.
+ * → true se gravou
+ */
+const bytesDe = (texto) => new TextEncoder().encode(String(texto || '')).length
+export async function atualizarCreditosFichaFirebase(chave, ficha, obra = {}) {
+  if (!firebaseConfigurado || !chave) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, runTransaction } = contexto.firestore
+  const { aplicarFichaNoIndice, idParteCreditos, MAXIMO_PARTE_CREDITOS } = await import('@/utils/creditosFichaIndice')
+  const ref = (n) => doc(contexto.db, 'indices', idParteCreditos(n))
+  const partes = await runTransaction(contexto.db, async (t) => {
+    const principal = await t.get(ref(0))
+    if (!principal.exists()) return null // índice ainda não montado: o domingo monta
+    const total = Math.max(1, Number(principal.data().partes) || 1)
+    const extras = []
+    for (let n = 1; n < total; n++) extras.push(await t.get(ref(n)))
+    const mudancas = aplicarFichaNoIndice([principal.data(), ...extras.map((e) => (e.exists() ? e.data() : {}))], chave, ficha, obra)
+    if (mudancas.some((m) => bytesDe(m.dados.nomes) + bytesDe(m.dados.obras) > MAXIMO_PARTE_CREDITOS)) return null
+    for (const m of mudancas) t.set(ref(m.n), m.dados, { merge: true })
+    return mudancas.map((m) => m.n)
+  })
+  for (const n of partes || []) {
+    docsCreditos.delete(n)
+    cacheDiario(`mustwatch:creditos-ficha-${n}`).esquecer()
+  }
+  return Boolean(partes)
+}
+
 export async function carregarCreditosFichaFirebase(nome) {
   const principal = await docCreditos(0)
   if (!principal) return creditosDoNome(null, nome)

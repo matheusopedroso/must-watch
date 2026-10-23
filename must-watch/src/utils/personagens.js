@@ -1,8 +1,10 @@
 /*
  * Busca por personagem: lê UMA parte do índice indices/personagens (montado pela rotina semanal em
  * functions/personagens.js) e acha os papéis cujo nome tem todas as palavras buscadas (como
- * começo de palavra: "hom sim" acha "Homer Simpson"). A normalização e a escolha da parte são as
- * mesmas dos dois lados (tests/personagens.test.mjs confere).
+ * começo de palavra: "hom sim" acha "Homer Simpson"). Sem nenhum resultado, tenta com UMA letra
+ * de diferença nas palavras de 4+ letras ("Lula Molusko" acha Lula Molusco): a parte é escolhida
+ * pelas 2 primeiras letras, então o erro depois delas cai na mesma parte (sem leitura a mais).
+ * A normalização e a escolha da parte são as mesmas dos dois lados (tests/personagens.test.mjs confere).
  */
 import { chaveLonga, hashTexto } from '@/utils/vozes'
 
@@ -26,6 +28,23 @@ export function parteDaBusca(texto, partes) {
 
 const json = (texto, padrao) => { try { return JSON.parse(texto || '') ?? padrao } catch { return padrao } }
 
+/* a e b com no máximo uma letra de diferença (troca, sobra ou falta) */
+function umaLetra(a, b) {
+  if (a === b) return true
+  if (Math.abs(a.length - b.length) > 1) return false
+  let i = 0
+  while (i < a.length && i < b.length && a[i] === b[i]) i++
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1)
+  const [maior, menor] = a.length > b.length ? [a, b] : [b, a]
+  return maior.slice(i + 1) === menor.slice(i)
+}
+
+// a palavra buscada bate com a do personagem: começo exato; no modo tolerante, também o começo
+// com uma letra de diferença ("molusko" × "molusco"), só para palavras de 4+ letras
+const comecaCom = (p, b) => p.startsWith(b)
+const comecaParecido = (p, b) => p.startsWith(b) || (b.length >= 4
+  && [b.length - 1, b.length, b.length + 1].some((n) => n >= 3 && umaLetra(p.slice(0, n), b)))
+
 /*
  * Os personagens da busca, numa parte do índice. Um por personagem × obra, com as vozes juntas:
  *   [{ chave: 'serie:456#homer simpson', personagem, obra: { chave, tipo, id, titulo, poster, ano },
@@ -33,6 +52,11 @@ const json = (texto, padrao) => { try { return JSON.parse(texto || '') ?? padrao
  * Ordem: nome igual ao buscado, depois começando por ele, depois o resto; empate: mais vozes, obra mais nova.
  */
 export function personagensDaBusca(docParte, texto, max = MAX_PERSONAGENS) {
+  const exatos = personagensQueBatem(docParte, texto, max, comecaCom)
+  return exatos.length ? exatos : personagensQueBatem(docParte, texto, max, comecaParecido)
+}
+
+function personagensQueBatem(docParte, texto, max, bate) {
   const busca = palavrasDoNome(texto)
   if (!docParte || !busca.length) return []
   const itens = json(docParte.itens, [])
@@ -41,7 +65,7 @@ export function personagensDaBusca(docParte, texto, max = MAX_PERSONAGENS) {
   const grupos = new Map()
   for (const [personagem, curta, posVoz, ator] of itens) {
     const palavras = palavrasDoNome(personagem)
-    if (!busca.every((b) => palavras.some((p) => p.startsWith(b)))) continue
+    if (!busca.every((b) => palavras.some((p) => bate(p, b)))) continue
     const chaveObra = chaveLonga(curta)
     const info = obras[curta]
     if (!chaveObra || !info) continue

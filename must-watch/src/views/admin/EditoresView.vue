@@ -77,7 +77,7 @@ async function aprovar(p) {
     }))) return
     let ok
     if (p.tipo === 'obra') ok = Boolean(await dublagens.apagarObra(p.chave))
-    else if (p.tipo === 'ficha') ok = Boolean(await dublagens.salvarFicha(p.chave, p.depois || { versoes: [] }))
+    else if (p.tipo === 'ficha') ok = Boolean(await dublagens.salvarFicha(p.chave, p.depois || { versoes: [] }, p.obra || { titulo: p.titulo }))
     else ok = Boolean(await dublagens.definirLote(p.chave, entradasDoPedido(p), p.obra || {}))
     if (!ok) { ui.avisar('Não foi possível aplicar agora'); return false }
     await (await servico()).responderPedidoFirebase(p.id, 'aprovado')
@@ -136,7 +136,7 @@ async function desfazer(e) {
       ui.avisar('Não foi possível desfazer agora')
       return
     }
-    if (Object.prototype.hasOwnProperty.call(e.antes || {}, 'ficha') && !(await dublagens.salvarFicha(e.chave, e.antes.ficha || { versoes: [] }))) {
+    if (Object.prototype.hasOwnProperty.call(e.antes || {}, 'ficha') && !(await dublagens.salvarFicha(e.chave, e.antes.ficha || { versoes: [] }, e.obra || { titulo: e.titulo }))) {
       ui.avisar('Os dubladores voltaram, mas a ficha não: tente de novo')
       return
     }

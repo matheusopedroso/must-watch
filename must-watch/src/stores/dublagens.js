@@ -134,11 +134,25 @@ export const useDublagensStore = defineStore('dublagens', () => {
     return f ? normalizarFicha(f) : null
   }
   // admin: edita direção, tradução e mídia da dublagem da obra
-  async function salvarFicha(chave, ficha) {
+  // obra: { titulo, poster, ano } para a aba "Direção de dublagem" já mostrar a obra
+  async function salvarFicha(chave, ficha, obra = {}) {
     if (viaEditor()) return salvarFichaDoEditor(chave, ficha)
     const limpa = await salvarFichaDublagemFirebase(chave, ficha)
-    if (limpa) fichas.value = { ...fichas.value, [chave]: limpa.versoes.length ? limpa : null }
+    if (limpa) {
+      fichas.value = { ...fichas.value, [chave]: limpa.versoes.length ? limpa : null }
+      atualizarCreditos(chave, limpa, obra)
+    }
     return Boolean(limpa)
+  }
+
+  /*
+   * Direção e tradução na página da pessoa, na hora (sem esperar o domingo). Não segura quem
+   * salvou: roda depois e, se falhar, a rotina de domingo acerta.
+   */
+  function atualizarCreditos(chave, ficha, obra = {}) {
+    import('@/services/firebase/indices')
+      .then(({ atualizarCreditosFichaFirebase }) => atualizarCreditosFichaFirebase(chave, ficha, obra))
+      .catch((erro) => console.warn('[Must Watch] Direção/tradução ficam para o domingo:', erro))
   }
 
   function dubladoresDe(chave, atorId) {
@@ -280,6 +294,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
         // a ficha já gravada dá o estúdio de cada versão ao índice do dublador (página do estúdio)
         const ok = await salvarDublagensEmLoteFirebase(chave, completas, obra, { versoesDaObra: fichaDe(chave)?.versoes || [], ...extras })
         if (!ok) return false
+        if (extras.ficha) atualizarCreditos(chave, normalizarFicha(extras.ficha), obra) // importação com ficha
       }
 
       const atores = { ...(dados.value?.[chave] || {}) }

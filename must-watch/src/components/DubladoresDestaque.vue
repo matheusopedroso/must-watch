@@ -160,7 +160,7 @@ async function salvarFicha() {
   if (salvandoFicha.value) return
   salvandoFicha.value = true
   try {
-    const r = await dublagens.salvarFicha(props.chave, { versoes: formVersoes.value })
+    const r = await dublagens.salvarFicha(props.chave, { versoes: formVersoes.value }, props.midia || {})
     const ok = r === true || Boolean(r?.ok)
     ui.avisar(r?.aviso || (ok ? 'Ficha da dublagem salva ✓' : 'Não foi possível salvar agora'))
     if (ok) editandoFicha.value = false

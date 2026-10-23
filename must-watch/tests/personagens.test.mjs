@@ -61,3 +61,16 @@ test('no app: a parte certa acha por qualquer palavra, junta as vozes e ordena',
   assert.equal(parteDaBusca('de a', 3), null)             // só palavras vazias
   assert.deepEqual(personagensDaBusca(null, 'homer'), [])
 })
+
+test('no app: sem nada exato, acha com uma letra de diferença (palavras de 4+ letras)', () => {
+  const r = servidor.montarPersonagens(dubladores, 5, 400)
+  const buscar = (texto) => {
+    const alvo = parteDaBusca(texto, r.principal.partes)
+    return personagensDaBusca(r.partes[alvo.parte], texto)
+  }
+  assert.deepEqual(buscar('Homr Simpsom').map((p) => p.obra.titulo), ['Os Simpsons', 'Os Simpsons: O Filme'])
+  assert.deepEqual(buscar('simpsom').length, 2)
+  assert.deepEqual(buscar('gokuu').map((p) => p.vozes[0].nome), ['Wendel Bezerra'])
+  assert.deepEqual(buscar('hom'), buscar('homer')) // o exato continua igual
+  assert.deepEqual(buscar('xyzw'), [])
+})

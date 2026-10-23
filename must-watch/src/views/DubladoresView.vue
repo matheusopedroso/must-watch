@@ -16,7 +16,7 @@ import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { useAcoesDublador } from '@/composables/useAcoesDublador'
 import { ehIdLocal } from '@/utils/pessoaLocal'
 import { naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
-import { duplicadosParecidos } from '@/utils/dubladorParecido'
+import { duplicadosDeNomeIgual, duplicadosParecidos } from '@/utils/dubladorParecido'
 import {
   FILTROS_ADMIN, apareceNaLista, detalheDoDublador as detalhe, opcoesDoDublador, resumoDoDublador as resumo, resumoDoParecido,
 } from '@/utils/dubladores'
@@ -86,7 +86,9 @@ const opcoesMenu = computed(() => {
     juntarCom: d ? parecidos.value.get(d.id) || null : null,
   })
 })
-const { escolher: agir, completando, sincronizando, marcando, excluindo, juntando } = useAcoesDublador({ nomeDe, alvoDe: (d) => parecidos.value.get(d.id) })
+const { escolher: agir, juntarVarios, completando, sincronizando, marcando, excluindo, juntando, juntandoVarios } = useAcoesDublador({ nomeDe, alvoDe: (d) => parecidos.value.get(d.id) })
+// "Juntar os de nome igual": só os pares seguros (mesmo nome); os de 1 letra seguem um a um
+const seguros = computed(() => (filtro.value === 'parecidos' ? duplicadosDeNomeIgual(dubladores.itens, parecidos.value) : []))
 const escolher = (acao) => agir(acao, dubladorMenu.value)
 </script>
 
@@ -111,6 +113,13 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
         </template>
         <BotaoAtualizar :carregando="carregando" @atualizar="carregar(true)" />
       </div>
+    </div>
+
+    <div v-if="ehAdmin && filtro === 'parecidos' && (seguros.length || juntandoVarios)" class="d-flex flex-wrap align-center gap-sx m-b-default">
+      <button class="btn primary radius-md smaller" type="button" :disabled="Boolean(juntandoVarios)" @click="juntarVarios(seguros)">
+        {{ juntandoVarios ? `Juntando… faltam ${juntandoVarios}` : `Juntar os de nome igual (${seguros.length})` }}
+      </button>
+      <small class="txt-color-muted">Os de uma letra de diferença ficam para conferir um a um, pelo "⋮".</small>
     </div>
 
     <p class="contagem">

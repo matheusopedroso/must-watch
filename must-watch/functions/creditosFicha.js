@@ -17,7 +17,6 @@
 const { chaveCurta, hashTexto } = require('./vozes')
 
 const ALVO_BYTES = 800_000
-const FUNCOES = { direcao: 'd', traducao: 't' }
 
 /* "Orlando Viggiani" / "ORLANDO  VIGGIÁNI" → "orlando viggiani" (o mesmo de src/utils/creditosFicha.js) */
 const chaveDeNome = (nome) => String(nome || '')
@@ -28,10 +27,9 @@ const chaveDeNome = (nome) => String(nome || '')
  * Os nomes de um campo da ficha: a MESMA regra da tela (src/utils/pessoasDaFicha.js, pelo bundle):
  * "Hermes Baroli / (6ª Temporada) / Guilherme Marques", "Fulano e Ciclano", "Fulano & Ciclano"
  */
-const { pessoasDaFicha: nomesDaFicha } = require('./gerado/dublagem.cjs')
+const { pessoasDaFicha: nomesDaFicha, creditosDaObra, aplicarFichaNoIndice, idParteCreditos, MAXIMO_PARTE_CREDITOS } = require('./gerado/dublagem.cjs')
 
 const parteDoNome = (chave, partes) => (partes > 1 ? hashTexto(chave) % partes : 0)
-const estudioCurto = (estudio) => String(estudio || '').split(/\s+-\s+|\s*\(|\s*\//)[0].trim().slice(0, 60)
 const dadosDe = (d) => (typeof d.data === 'function' ? d.data() : d.dados) || {}
 
 function montarCreditosFicha(docsDublagens = [], docsDubladores = [], agora = Date.now(), alvo = ALVO_BYTES) {
@@ -44,21 +42,14 @@ function montarCreditosFicha(docsDublagens = [], docsDubladores = [], agora = Da
     }
   }
 
+  // a mesma regra por obra da atualização na hora (src/utils/creditosFichaIndice.js)
   const pessoas = {}
   for (const d of docsDublagens) {
     const dados = dadosDe(d)
     const curta = chaveCurta(dados.chave || d.id)
-    const versoes = Array.isArray(dados.ficha?.versoes) ? dados.ficha.versoes : []
-    if (!curta || !versoes.length) continue
-    for (const v of versoes) {
-      for (const [campo, funcao] of Object.entries(FUNCOES)) {
-        for (const nome of nomesDaFicha(v?.[campo])) {
-          const lista = (pessoas[chaveDeNome(nome)] ||= [])
-          if (!lista.some(([c, f]) => c === curta && f === funcao)) {
-            lista.push([curta, funcao, estudioCurto(v.estudio) || null, v.ano ? String(v.ano).slice(0, 20) : null])
-          }
-        }
-      }
+    if (!curta || !Array.isArray(dados.ficha?.versoes) || !dados.ficha.versoes.length) continue
+    for (const [nome, entradas] of Object.entries(creditosDaObra(curta, dados.ficha))) {
+      pessoas[nome] = [...(pessoas[nome] || []), ...entradas]
     }
   }
 
@@ -92,4 +83,23 @@ async function gravarCreditosFicha(db, docsDublagens, docsDubladores, agora = Da
   return resumoDosCreditos(r)
 }
 
-module.exports = { montarCreditosFicha, gravarCreditosFicha, resumoDosCreditos, chaveDeNome, nomesDaFicha, parteDoNome }
+/*
+ * Editor salvou uma ficha (functions/editores.js): acerta direção e tradução na hora, a mesma
+ * atualização que o admin faz pelo app (services/firebase/indices.js). Numa transação.
+ */
+async function atualizarCreditosDaFicha(db, chave, ficha, obra = {}) {
+  const ref = (n) => db.collection('indices').doc(idParteCreditos(n))
+  return db.runTransaction(async (t) => {
+    const principal = await t.get(ref(0))
+    if (!principal.exists) return false
+    const total = Math.max(1, Number(principal.data().partes) || 1)
+    const extras = []
+    for (let n = 1; n < total; n++) extras.push(await t.get(ref(n)))
+    const mudancas = aplicarFichaNoIndice([principal.data(), ...extras.map((e) => (e.exists ? e.data() : {}))], chave, ficha, obra)
+    if (mudancas.some((m) => Buffer.byteLength(m.dados.nomes) + Buffer.byteLength(m.dados.obras) > MAXIMO_PARTE_CREDITOS)) return false
+    for (const m of mudancas) t.set(ref(m.n), m.dados, { merge: true })
+    return true
+  })
+}
+
+module.exports = { atualizarCreditosDaFicha, montarCreditosFicha, gravarCreditosFicha, resumoDosCreditos, chaveDeNome, nomesDaFicha, parteDoNome }

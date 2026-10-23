@@ -106,3 +106,14 @@ export function duplicadosParecidos(lista = [], desativado = () => false) {
   }
   return alvos
 }
+
+/*
+ * Dos duplicados, os de nome IGUAL ao do alvo (sem acento e maiúscula): seguros para juntar de uma
+ * vez ("Juntar os de nome igual"). Os de uma letra de diferença ficam para conferir um a um.
+ * → [{ dublador, alvo }]
+ */
+export function duplicadosDeNomeIgual(lista = [], alvos = new Map()) {
+  return lista
+    .filter((d) => alvos.has(d.id) && normalizarParaComparar(d.nome) === normalizarParaComparar(alvos.get(d.id).nome))
+    .map((d) => ({ dublador: d, alvo: alvos.get(d.id) }))
+}
