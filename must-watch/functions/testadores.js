@@ -8,11 +8,29 @@
  *             por pessoa por dia (src/services/firebase/uso.js)
  *   o que fez quantos títulos marcou como vistos e quantas listas tem (contagens: 1 leitura a cada 1000)
  * Custo por abertura: os convites + 1 leitura por pessoa (o uso) + 2 contagens por pessoa. Só o admin chama.
+ *
+ * As contagens vão de POR_VEZ em POR_VEZ: disparar as de todo mundo de uma vez (2 por pessoa) fazia
+ * a função estourar a memória/o tempo quando o beta cresceu, e a tela mostrava só "erro de CORS".
  */
 const { resgatesDosConvites } = require('./convites')
 
 const DIA = 24 * 60 * 60 * 1000
 const JANELA = 30
+const POR_VEZ = 15 // pessoas contadas ao mesmo tempo
+
+/* aplica fn a cada item, com no máximo `limite` ao mesmo tempo; a ordem do resultado é a da lista */
+async function emLotes(lista, limite, fn) {
+  const saida = new Array(lista.length)
+  let proximo = 0
+  const trabalhar = async () => {
+    while (proximo < lista.length) {
+      const i = proximo++
+      saida[i] = await fn(lista[i], i)
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limite, lista.length) }, trabalhar))
+  return saida
+}
 
 /* 'AAAA-MM-DD' no fuso de São Paulo (o mesmo que o app grava) */
 const diaLocal = (ms) => new Date(ms).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })
@@ -65,7 +83,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
   const { getAuth } = require('firebase-admin/auth')
 
-  exports.testadores = onCall({ ...REGION_OPTIONS, timeoutSeconds: 60 }, async (request) => {
+  exports.testadores = onCall({ ...REGION_OPTIONS, timeoutSeconds: 120, memory: '512MiB' }, async (request) => {
     if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin vê os testadores.')
     const agora = Date.now()
     const resgates = resgatesDosConvites((await db.collection('convites').get()).docs)
@@ -85,16 +103,16 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     }
     // editores (perfil que sobe dublagens): uma consulta só, a coleção é pequena
     const editores = new Map((await db.collection('editores').get()).docs.map((d) => [d.id, d.data()]))
-    const pessoas = await Promise.all(resgates.map(async (resgate) => {
+    const pessoas = await emLotes(resgates, POR_VEZ, async (resgate) => {
       const [vistos, listas] = await Promise.all([
         contar(db, `usuarios/${resgate.uid}/historico`),
         contar(db, `usuarios/${resgate.uid}/listas`),
       ])
       const pessoa = montarPessoa({ resgate, usuario: usuarios.get(resgate.uid), uso: usos.get(resgate.uid), vistos, listas, agora })
       return { ...pessoa, editor: resumoDoEditor(editores.get(resgate.uid), agora) }
-    }))
+    })
     return { pessoas, atualizadoEm: agora }
   })
 }
 
-module.exports = { registrar, diasDaJanela, montarPessoa, diaLocal, resumoDoEditor }
+module.exports = { registrar, diasDaJanela, montarPessoa, diaLocal, resumoDoEditor, emLotes }

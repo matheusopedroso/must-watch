@@ -70,3 +70,18 @@ test('resgates: guardam o código do convite', () => {
   const r = resgatesDosConvites([{ id: 'MW-1', dados: { canal: 'Instagram', usadoPor: { u1: 10 } } }])
   assert.deepEqual(r, [{ uid: 'u1', canal: 'instagram', codigo: 'MW-1', em: 10 }])
 })
+
+test('emLotes: no máximo N ao mesmo tempo, resultado na ordem da lista', async () => {
+  const { emLotes } = require('../functions/testadores.js')
+  let ativos = 0
+  let pico = 0
+  const r = await emLotes([5, 1, 4, 2, 3, 6, 7], 3, async (n) => {
+    ativos++; pico = Math.max(pico, ativos)
+    await new Promise((ok) => setTimeout(ok, n))
+    ativos--
+    return n * 10
+  })
+  assert.deepEqual(r, [50, 10, 40, 20, 30, 60, 70])
+  assert.ok(pico <= 3)
+  assert.deepEqual(await emLotes([], 3, async () => 1), [])
+})
