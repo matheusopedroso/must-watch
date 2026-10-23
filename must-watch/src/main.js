@@ -127,7 +127,16 @@ const config = useConfigStore(pinia)
 const conta = useContaStore(pinia)
 // desempenho real (Admin → Desempenho): os observadores sobem antes da tela, para pegar a abertura
 iniciarDesempenho(router)
-app.mount('#app')
+/*
+ * Na "/" do visitante a vitrine já vem desenhada no HTML (vite.config.js → vitrineNoHtml): o app
+ * monta só depois que ela foi pintada (dois quadros). Assim o título do HTML é a primeira coisa
+ * na tela — e o "maior conteúdo" (LCP) — mesmo num aparelho rápido, em que o app montaria antes
+ * da primeira pintura; a troca pela vitrine do app é imperceptível (mesmo desenho). Fora dali, na hora.
+ */
+const vitrineNoHtml = document.getElementById('app')?.classList.contains('na-vitrine')
+  && !document.documentElement.classList.contains('com-acesso')
+if (vitrineNoHtml) requestAnimationFrame(() => requestAnimationFrame(() => app.mount('#app')))
+else app.mount('#app')
 
 // quem está no beta e abriu na "/": o código da Início sai já, junto com a montagem (ele não vem
 // mais no arquivo de entrada — o visitante, que vê a vitrine, não precisa dele)

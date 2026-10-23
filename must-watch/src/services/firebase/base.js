@@ -84,29 +84,37 @@ async function conferirTokenAppCheck(instancia) {
 /*
  * Quando iniciar o App Check. Ele carrega o reCAPTCHA (~700 KB de JavaScript, ~1 s de
  * processamento num celular comum) — era o maior peso da vitrine no PageSpeed.
- *   quem está no beta (o "tem acesso" salvo, stores/conta.js) → na hora, como sempre
- *   visitante → na primeira interação (toque, tecla, rolagem) ou depois de 8 s, o que vier antes;
- *                e na hora se ele for entrar (entrarComGoogle) ou fizer algo que cria a conta
+ *   quem está no beta (o "tem acesso" salvo, stores/conta.js) → junto com a conta, como sempre
+ *   visitante → só quando ele AGE: entrar com o Google (entrarComGoogle) ou algo que cria a
+ *                conta de visitante (garantirUsuarioFirebase). Quem só olha não baixa o reCAPTCHA.
  * Hoje o App Check está em "Monitorando" (Firestore, Storage, Auth): leitura sem token não é
- * recusada. ANTES de passar qualquer API para "Aplicado", tire o atraso do visitante.
+ * recusada. ANTES de passar qualquer API para "Aplicado", mude isto (o visitante lê sem token).
  */
-const ESPERA_APP_CHECK_MS = 8000
 const temAcessoSalvo = () => {
   try { return localStorage.getItem('mustwatch:acesso') === '1' } catch { return false }
 }
-function agendarAppCheck(appFirebase) {
-  if (temAcessoSalvo() || typeof window === 'undefined') return iniciarAppCheck(appFirebase)
-  const EVENTOS = ['pointerdown', 'keydown', 'scroll', 'touchstart']
-  let relogio = 0
-  const iniciar = () => {
-    clearTimeout(relogio)
-    EVENTOS.forEach((e) => window.removeEventListener(e, iniciar))
-    iniciarAppCheck(appFirebase)
+const agendarAppCheck = (appFirebase) => (temAcessoSalvo() ? iniciarAppCheck(appFirebase) : Promise.resolve())
+
+/*
+ * Há uma sessão do Firebase guardada neste aparelho? (a conta do login, Google ou visitante,
+ * fica no localStorage em "firebase:authUser:…"; as marcas do app cobrem o resto). Sem nenhuma,
+ * a abertura nem carrega o Firebase Auth: quem só olha a vitrine ou uma página aberta lê o
+ * Firestore sem conta, e o Auth (~50 KB) sobe na primeira ação que precisa de conta.
+ */
+function temSessaoSalva() {
+  try {
+    if (localStorage.getItem('mustwatch:acesso') === '1' || haviaSessaoGoogle()) return true
+    if (sessionStorage.getItem(MARCA_REDIRECT) === '1') return true
+    for (let i = 0; i < localStorage.length; i++) {
+      if (String(localStorage.key(i)).startsWith('firebase:authUser:')) return true
+    }
+    return false
+  } catch {
+    return true // sem acesso ao armazenamento: não dá para saber, então restaura como antes
   }
-  EVENTOS.forEach((e) => window.addEventListener(e, iniciar, { once: true, passive: true }))
-  relogio = setTimeout(iniciar, ESPERA_APP_CHECK_MS)
-  return Promise.resolve()
 }
+// o "auth" de quem não tem sessão: os serviços só olham auth.currentUser
+const SEM_SESSAO = Object.freeze({ currentUser: null })
 
 let app = null
 let auth = null
@@ -133,18 +141,24 @@ async function carregarAuthApi() {
   return authApi
 }
 
+/* o app do Firebase (sem Auth nem App Check): o que o Firestore precisa para ler */
+let appInicializando = null
+function prepararApp() {
+  if (app) return Promise.resolve(app)
+  appInicializando ||= import('firebase/app').then(({ initializeApp, getApps }) => {
+    app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig)
+    return app
+  })
+  return appInicializando
+}
+
 async function prepararAuth() {
   if (!firebaseConfigurado) return null
   if (auth) return { auth, signInAnonymously: signInAnonymouslyFn }
   if (authInicializando) return authInicializando
 
   authInicializando = (async () => {
-    const [{ initializeApp, getApps }, firebaseAuth] = await Promise.all([
-      import('firebase/app'),
-      carregarAuthApi(),
-    ])
-
-    app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig)
+    const [, firebaseAuth] = await Promise.all([prepararApp(), carregarAuthApi()])
     await agendarAppCheck(app)
 
     // A persistência é definida na criação do Auth, e não depois com
@@ -290,8 +304,10 @@ async function processarResultadoGoogleRedirect() {
  * anônima + 4 leituras vazias no Firestore.
  */
 let restauracaoAuth = null
-export function restaurarSessaoFirebase() {
+/* completo: restaura mesmo sem sessão salva (quem vai agir: a sessão pode estar só no IndexedDB) */
+export function restaurarSessaoFirebase({ completo = false } = {}) {
   if (!firebaseConfigurado) return Promise.resolve(null)
+  if (!auth && !completo && !temSessaoSalva()) return Promise.resolve(null)
   if (!restauracaoAuth) {
     restauracaoAuth = (async () => {
       await prepararAuth()
@@ -318,7 +334,7 @@ export function garantirUsuarioFirebase() {
   if (!firebaseConfigurado) return Promise.resolve(null)
   if (!criacaoVisitante) {
     criacaoVisitante = (async () => {
-      const atual = await restaurarSessaoFirebase()
+      const atual = await restaurarSessaoFirebase({ completo: true })
       if (atual) return atual
       await iniciarAppCheck(app) // a 1ª ação do visitante: o App Check já entra
       await signInAnonymouslyFn(auth)
@@ -342,6 +358,7 @@ async function prepararFirestore() {
     // precisa de login. Gravação em usuarios/{uid} chama garantirUsuarioFirebase() antes.
     const [{ getFirestore }] = await Promise.all([
       import('firebase/firestore/lite'),
+      prepararApp(),
       restaurarSessaoFirebase(),
     ])
     if (!app) return null
@@ -366,15 +383,17 @@ export async function obterContextoFirestore() {
     import('firebase/firestore/lite'),
   ])
 
-  if (!banco || !auth) return null
+  if (!banco) return null
+  // sem sessão (visitante que só olha): leitura pública, sem Auth carregado
+  const contaAtual = auth || SEM_SESSAO
   if (modoTesteAtivo()) {
     if (!firestoreDeTeste) {
       const { envolverFirestore } = await import('./firestoreTeste.js')
       firestoreDeTeste = envolverFirestore(firestore, banco)
     }
-    return { db: banco, auth, firestore: firestoreDeTeste }
+    return { db: banco, auth: contaAtual, firestore: firestoreDeTeste }
   }
-  return { db: banco, auth, firestore }
+  return { db: banco, auth: contaAtual, firestore }
 }
 
 /* o app do Firebase já criado (para quem precisa de outro SDK, como o FCM) */

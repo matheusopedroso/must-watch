@@ -245,9 +245,12 @@ export default defineConfig(async ({ command }) => {
                 // o núcleo (app, util, component, logger e o idb do Auth): sem mínimo de tamanho,
                 // senão ele se espalha pelos outros pedaços e um 'vendor' da abertura passa a puxar o Auth
                 name: 'firebase',
-                test: /node_modules[\\/](@firebase|firebase|idb)[\\/]/,
+                // prioridade ACIMA dos produtos: o Rolldown leva para o grupo de maior prioridade as
+                // dependências dos módulos dele; com o núcleo abaixo, ele ia parar no pedaço do Auth,
+                // e só ler o Firestore (visitante) baixava o Auth inteiro junto
+                test: /node_modules[\\/](@firebase[\\/](app|util|component|logger)|firebase[\\/]app|idb)[\\/]/,
                 minSize: 0,
-                priority: 30,
+                priority: 35,
               },
               {
                 name: 'vue-core',

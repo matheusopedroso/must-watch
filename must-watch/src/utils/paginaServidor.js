@@ -189,7 +189,9 @@ export function htmlDaVitrine() {
     '<a class="btn contorno radius-md small" href="/entrar">Entrar</a></header>',
     '<section class="ssr-hero"><div class="ssr-conteudo">',
     '<span class="ssr-selo">Beta fechado</span>',
-    `<h1>${escaparHtml(TITULO_VITRINE).replace('seus ', 'seus<br>')}</h1>`,
+    // o fim do título com o mesmo desenho do app (dourado, PALAVRAS_VITRINE[0]): a mesma caixa
+    // de quando o app monta — o título do HTML continua sendo o "maior conteúdo" (LCP), sem esperar o JS
+    `<h1>${escaparHtml(TITULO_VITRINE).replace(/seus (.+)$/, 'seus<br><span class="ssr-palavra">$1</span>')}</h1>`,
     `<p class="ssr-texto">${escaparHtml(SUBTITULO_VITRINE)}</p>`,
     '<div class="ssr-acoes"><a class="btn primary radius-md medium" href="/entrar?lista=1">Pedir convite</a>',
     '<a class="btn contorno radius-md medium" href="/entrar">Já tenho convite</a></div>',
