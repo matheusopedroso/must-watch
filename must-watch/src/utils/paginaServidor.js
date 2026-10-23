@@ -185,7 +185,7 @@ export function htmlDaVitrine() {
   const atalhos = PAGINAS_ABERTAS.map((p) => `<a class="tag-credito link" href="${escaparHtml(p.para)}">${escaparHtml(p.rotulo)}</a>`).join('')
   return [
     '<div class="ssr-vitrine">',
-    '<header class="ssr-topo"><a href="/" aria-label="Must Watch, início"><img src="/must-watch-logo.svg" alt="Must Watch" height="32"></a>',
+    '<header class="ssr-topo"><a href="/" aria-label="Must Watch, início"><img src="/must-watch-logo.svg" alt="Must Watch" width="74" height="32"></a>',
     '<a class="btn contorno radius-md small" href="/entrar">Entrar</a></header>',
     '<section class="ssr-hero"><div class="ssr-conteudo">',
     '<span class="ssr-selo">Beta fechado</span>',

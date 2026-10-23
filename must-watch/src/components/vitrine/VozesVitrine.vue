@@ -8,7 +8,7 @@
 import { RouterLink } from 'vue-router'
 import IconeApp from '@/components/IconeApp.vue'
 import vRevelar from '@/diretivas/revelar'
-import { imagem } from '@/services/tmdb/imagens'
+import { imagem, srcsetPoster } from '@/services/tmdb/imagens'
 import { rotaPessoa } from '@/utils/rotasPessoa'
 
 defineProps({ vozes: { type: Array, default: () => [] } })
@@ -26,7 +26,7 @@ defineProps({ vozes: { type: Array, default: () => [] } })
     <ul class="grade-vitrine m-0 p-0">
       <li v-for="(v, i) in vozes" :key="v.id" v-revelar="i * 60">
         <RouterLink :to="rotaPessoa(v.id)" class="voz d-grid radius-default">
-          <img v-if="v.foto" v-surgir :src="imagem(v.foto, 'c')" :alt="v.nome" loading="lazy" />
+          <img v-if="v.foto" v-surgir :src="imagem(v.foto, 'c')" :srcset="srcsetPoster(v.foto)" sizes="(max-width: 640px) 45vw, 264px" :alt="v.nome" loading="lazy" />
           <span v-else class="sem-foto d-grid" aria-hidden="true"><IconeApp nome="pessoa" /></span>
           <span class="legenda d-grid p-default">
             <strong class="d-flex align-center gap-sx">
@@ -60,15 +60,16 @@ small { color: rgba(246, 239, 221, 0.72); font-size: 12px; }
 
 /* a onda de voz: aparece e "toca" no hover */
 .onda { gap: 2px; height: 14px; opacity: 0; transition: opacity 0.2s; }
-.onda i { width: 3px; height: 30%; border-radius: 2px; background: var(--gold); }
+.onda i { width: 3px; height: 100%; border-radius: 2px; background: var(--gold); transform: scaleY(0.3); transform-origin: bottom; }
 .voz:hover .onda, .voz:focus-visible .onda { opacity: 1; }
 .voz:hover .onda i, .voz:focus-visible .onda i { animation: onda 0.9s ease-in-out infinite; }
 .onda i:nth-child(2) { animation-delay: -0.3s !important; }
 .onda i:nth-child(3) { animation-delay: -0.6s !important; }
 .onda i:nth-child(4) { animation-delay: -0.15s !important; }
-@keyframes onda { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+/* scaleY e não height: a animação roda na GPU, sem recalcular o layout a cada quadro */
+@keyframes onda { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) {
   .voz:hover, .voz:hover img { transform: none; }
-  .voz:hover .onda i { animation: none; height: 60%; }
+  .voz:hover .onda i { animation: none; transform: scaleY(0.6); }
 }
 </style>

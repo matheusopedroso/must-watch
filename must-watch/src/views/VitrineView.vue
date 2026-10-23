@@ -35,7 +35,7 @@ onMounted(() => { ui.inicioPronto = true })
     <!-- fixo por cima do topo (o fundo de pôsteres vai até a borda de cima); ganha fundo ao rolar -->
     <header class="topo-vitrine p-i-default" :class="{ rolou }">
       <div class="d-flex align-center justify-between gap-default">
-        <RouterLink to="/" aria-label="Must Watch, início"><img src="/must-watch-logo.svg" alt="Must Watch" class="logo" /></RouterLink>
+        <RouterLink to="/" aria-label="Must Watch, início"><img src="/must-watch-logo.svg" alt="Must Watch" class="logo" width="74" height="32" /></RouterLink>
         <div class="d-flex align-center gap-sx">
           <Transition name="aparece">
             <RouterLink v-if="passouTopo" class="btn primary radius-md small" :to="{ name: 'entrar', query: { lista: '1' } }">Pedir convite</RouterLink>

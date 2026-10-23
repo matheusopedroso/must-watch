@@ -124,10 +124,12 @@ async function prepararAuth() {
     // setPersistence(). Trocar a persistência depois de iniciado (a cada
     // abertura do app) interfere no retorno do login por redirect no celular.
     // O localStorage vem primeiro para aproveitar a sessão que já existe.
+    // Sem o popupRedirectResolver aqui: com ele, TODA abertura baixava o iframe do login
+    // (/__/auth/iframe.js, ~93 KB, o maior atraso da página no PageSpeed), até para quem só olha.
+    // Ele vai só nas chamadas de popup/redirect (entrarComGoogle) e na volta de um redirect.
     try {
       auth = firebaseAuth.initializeAuth(app, {
         persistence: [firebaseAuth.browserLocalPersistence, firebaseAuth.indexedDBLocalPersistence],
-        popupRedirectResolver: firebaseAuth.browserPopupRedirectResolver,
       })
     } catch {
       // Já inicializado (ex.: recarga do Vite em desenvolvimento)
@@ -184,15 +186,33 @@ function esquecerSessaoGoogle() {
 }
 const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms))
 
+/*
+ * Login por redirect em andamento (app instalado, ou popup bloqueado): marcado nesta aba antes de
+ * ir para o Google. Só com a marca a abertura processa a volta — e só então carrega o iframe
+ * do login. Sem ela (o normal), nada de getRedirectResult.
+ */
+const MARCA_REDIRECT = 'mustwatch:google-redirect'
+function marcarRedirect() {
+  try { sessionStorage.setItem(MARCA_REDIRECT, '1') } catch { /* sem sessionStorage */ }
+}
+function redirectPendente() {
+  try {
+    const havia = sessionStorage.getItem(MARCA_REDIRECT) === '1'
+    sessionStorage.removeItem(MARCA_REDIRECT)
+    return havia
+  } catch { return false }
+}
+
 async function processarResultadoGoogleRedirect() {
   if (!auth) return null
   if (redirectGooglePromise) return redirectGooglePromise
+  if (!redirectPendente()) return auth.currentUser || null
 
   redirectGooglePromise = (async () => {
-    const { getRedirectResult, GoogleAuthProvider, signInWithCredential } = await carregarAuthApi()
+    const { getRedirectResult, GoogleAuthProvider, signInWithCredential, browserPopupRedirectResolver } = await carregarAuthApi()
 
     try {
-      const resultado = await getRedirectResult(auth)
+      const resultado = await getRedirectResult(auth, browserPopupRedirectResolver)
       return resultado?.user || auth.currentUser || null
     } catch (erro) {
       // Quando o usuário tentou vincular uma conta anônima a uma conta Google
@@ -442,6 +462,7 @@ export async function entrarComGoogle() {
     signInWithPopup,
     signInWithRedirect,
     signInWithCredential,
+    browserPopupRedirectResolver: resolver,
   } = await carregarAuthApi()
 
   const provider = new GoogleAuthProvider()
@@ -457,18 +478,19 @@ export async function entrarComGoogle() {
     // Google quando a sessão atual é anônima. Não devemos chamar
     // signInWithRedirect logo depois, pois isso iniciaria um segundo redirect
     // e pode fazer o retorno ao app perder o resultado do primeiro fluxo.
+    marcarRedirect()
     if (eAnonimo) {
-      await linkWithRedirect(usuarioAtual, provider)
+      await linkWithRedirect(usuarioAtual, provider, resolver)
     } else {
-      await signInWithRedirect(auth, provider)
+      await signInWithRedirect(auth, provider, resolver)
     }
     return { redirecionando: true, usuario: null }
   }
 
   try {
     const resultado = eAnonimo
-      ? await linkWithPopup(usuarioAtual, provider)
-      : await signInWithPopup(auth, provider)
+      ? await linkWithPopup(usuarioAtual, provider, resolver)
+      : await signInWithPopup(auth, provider, resolver)
     lembrarSessaoGoogle(resultado.user)
     return { redirecionando: false, usuario: resultado.user }
   } catch (erro) {
@@ -482,8 +504,9 @@ export async function entrarComGoogle() {
     }
 
     if (erro?.code === 'auth/popup-blocked' || erro?.code === 'auth/cancelled-popup-request') {
-      if (eAnonimo) await linkWithRedirect(usuarioAtual, provider)
-      else await signInWithRedirect(auth, provider)
+      marcarRedirect()
+      if (eAnonimo) await linkWithRedirect(usuarioAtual, provider, resolver)
+      else await signInWithRedirect(auth, provider, resolver)
       return { redirecionando: true, usuario: null }
     }
 

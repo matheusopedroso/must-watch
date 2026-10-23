@@ -71,9 +71,10 @@ onBeforeUnmount(() => clearInterval(relogio))
   padding: 4px 16px; border: 1px solid rgba(var(--gold-rgb), 0.45); color: var(--gold); background: rgba(20, 16, 10, 0.4);
   font-family: var(--ui); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
 }
-/* o pontinho "ao vivo" do selo */
-.ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); animation: pulsa 2s ease-in-out infinite; }
-@keyframes pulsa { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--gold-rgb), 0.6); } 50% { box-shadow: 0 0 0 6px rgba(var(--gold-rgb), 0); } }
+/* o pontinho "ao vivo" do selo: um anel que cresce e some (transform e opacity: roda na GPU) */
+.ponto { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+.ponto::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--gold); animation: pulsa 2s ease-out infinite; }
+@keyframes pulsa { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.6); opacity: 0; } }
 
 h1 { font-family: var(--display); font-size: clamp(32px, 6vw, 56px); line-height: 1.08; letter-spacing: -0.02em; }
 /* o fim do título que troca: em dourado, entrando de baixo e saindo por cima */
@@ -100,6 +101,6 @@ h1, .texto { text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6); }
 @keyframes quica { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .conteudo > *, .ponto, .rolar { animation: none; }
+  .conteudo > *, .ponto::after, .rolar { animation: none; }
 }
 </style>

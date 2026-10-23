@@ -45,6 +45,16 @@
         ]
       },
       {
+        "comment": "logo, ícones e capturas da pasta public (sem hash no nome): 7 dias de cache",
+        "source": "/*.@(svg|png|ico|webp)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
+        ]
+      },
+      {
         "source": "/assets/**",
         "headers": [
           {

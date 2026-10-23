@@ -7,7 +7,7 @@
 import { RouterLink } from 'vue-router'
 import IconeApp from '@/components/IconeApp.vue'
 import vRevelar from '@/diretivas/revelar'
-import { imagem } from '@/services/tmdb/imagens'
+import { imagem, srcsetPoster } from '@/services/tmdb/imagens'
 
 defineProps({ titulos: { type: Array, default: () => [] } })
 </script>
@@ -22,7 +22,8 @@ defineProps({ titulos: { type: Array, default: () => [] } })
       <li v-for="(t, i) in titulos" :key="t.chave" v-revelar="i * 60">
         <RouterLink :to="`/titulo/${t.tipo}/${t.id}`" class="titulo d-grid gap-sx">
           <span class="capa radius-default">
-            <img v-surgir :src="imagem(t.poster, 'c')" :alt="`Pôster de ${t.titulo}`" loading="lazy" />
+            <!-- o tamanho certo para a coluna (4 por linha; 2 no celular), não sempre o de 342 px -->
+            <img v-surgir :src="imagem(t.poster, 'c')" :srcset="srcsetPoster(t.poster)" sizes="(max-width: 640px) 45vw, 264px" :alt="`Pôster de ${t.titulo}`" loading="lazy" />
             <span class="ver d-flex align-center gap-sx radius-pilula"><IconeApp nome="microfone" />Ver quem dubla</span>
           </span>
           <span class="nome">{{ t.titulo }}</span>
