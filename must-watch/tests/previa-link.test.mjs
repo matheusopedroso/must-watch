@@ -177,8 +177,10 @@ test('SEO: o HTML do título sai com o <title> de busca, o canônico e os dados 
     assert.equal(obra.actor[0].name, 'Timothée Chalamet')
     assert.ok(html.indexOf('data-must-watch-schema') < html.indexOf('</head>'))
     // o conteúdo da página dentro do #app, com o elenco e a direção como links
-    assert.match(html, /<div id="app"><div class="ssr">/)
-    assert.match(html, /<h1>Duna \(2021\)<\/h1>/)
+    // o topo (a mesma cena do app) é a primeira pintura; a abertura do logo não cobre (com-ssr)
+    assert.match(html, /<div id="app" class="com-ssr"><header class="ssr-topo-titulo"><img class="ssr-cena" src="https:\/\/image\.tmdb\.org\/t\/p\/w780\/b\.jpg"[^>]*fetchpriority="high"/)
+    assert.match(html, /<\/header><div class="ssr">/)
+    assert.match(html, /<h1>Duna<\/h1><p class="ssr-meta">2021 · Ficção científica<\/p>/)
     assert.match(html, /<a href="\/diretor\/2">Denis Villeneuve<\/a>/)
   } finally {
     globalThis.fetch = fetchOriginal

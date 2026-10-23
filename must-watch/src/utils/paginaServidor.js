@@ -56,9 +56,10 @@ const dubladoresDe = (valor) => (Array.isArray(valor?.lista) ? valor.lista : val
  * Filme ou série. elenco: [{ id, nome, personagem }] na ordem do TMDB; atores: o mapa da dublagem
  * (dublagens/{chave}.atores); ficha: { versoes: [{ estudio, direcao, traducao, ano }] }.
  */
-export function htmlDaObra({ tipo, nome, ano, sinopse = '', generos = [], elenco = [], direcao = [], atores = {}, ficha = null }) {
+export function htmlDaObra({ tipo, nome, ano, sinopse = '', generos = [], elenco = [], direcao = [], atores = {}, ficha = null, fundo = null }) {
   const serie = tipo === 'serie'
   const meta = [serie ? 'Série' : 'Filme', ano, generos.filter(Boolean).join(', ')].filter(Boolean).join(' · ')
+  const topo = topoDaObra({ serie, nome, ano, generos, fundo })
 
   // a dublagem na ordem do elenco: "Ator (Personagem) — voz de Dublador"
   const vozes = elenco.filter((a) => dubladoresDe(atores?.[String(a.id)]).length).slice(0, MAX_LISTA).map((a) => {
@@ -79,8 +80,9 @@ export function htmlDaObra({ tipo, nome, ano, sinopse = '', generos = [], elenco
   }).filter(Boolean)
 
   const corpo = [
-    `<h1>${escaparHtml(limpo(nome))}${ano ? ` (${escaparHtml(String(ano))})` : ''}</h1>`,
-    `<p class="ssr-meta">${escaparHtml(meta)}</p>`,
+    // com o topo (imagem), o título e o resumo ficam nele
+    topo ? '' : `<h1>${escaparHtml(limpo(nome))}${ano ? ` (${escaparHtml(String(ano))})` : ''}</h1>`,
+    topo ? '' : `<p class="ssr-meta">${escaparHtml(meta)}</p>`,
     paragrafo(sinopse),
     secao('Dublagem brasileira', lista(vozes) + lista(fichas)),
     secao('Elenco', lista(elenco.slice(0, MAX_ELENCO).map((a) => {
@@ -89,7 +91,28 @@ export function htmlDaObra({ tipo, nome, ano, sinopse = '', generos = [], elenco
     }))),
     secao(serie ? 'Criação' : 'Direção', lista(direcao.slice(0, 8).map((p) => link(`/diretor/${p.id}`, limpo(p.nome))))),
   ].join('')
-  return moldura(corpo)
+  return topo + moldura(corpo)
+}
+
+const BASE_IMAGEM = 'https://image.tmdb.org/t/p/'
+/*
+ * O topo do título no HTML, com o MESMO desenho e a MESMA imagem do topo da página no celular
+ * (components/titulo/HeroGaleria.vue: a 1ª cena, 16:9 na largura toda, srcset 780/1280): é a
+ * primeira pintura de quem visita, e a imagem já é o "maior conteúdo" (LCP) — quando o app monta,
+ * a dele vem do cache e tem o mesmo tamanho. Antes a tela ficava vazia até o app buscar o TMDB.
+ */
+function topoDaObra({ serie, nome, ano, generos = [], fundo }) {
+  if (!fundo || !/^\/[\w.-]+$/.test(fundo)) return ''
+  const resumo = [ano, generos.filter(Boolean).slice(0, 3).join(', ')].filter(Boolean).join(' · ')
+  return [
+    '<header class="ssr-topo-titulo">',
+    `<img class="ssr-cena" src="${BASE_IMAGEM}w780${fundo}" srcset="${BASE_IMAGEM}w780${fundo} 780w, ${BASE_IMAGEM}w1280${fundo} 1280w" sizes="100vw" width="1280" height="720" fetchpriority="high" alt="">`,
+    '<div class="ssr-topo-info">',
+    `<span class="ssr-chip">${serie ? 'Série' : 'Filme'}</span>`,
+    `<h1>${escaparHtml(limpo(nome))}</h1>`,
+    resumo ? `<p class="ssr-meta">${escaparHtml(resumo)}</p>` : '',
+    '</div></header>',
+  ].join('')
 }
 
 /*

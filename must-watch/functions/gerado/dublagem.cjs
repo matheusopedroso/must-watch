@@ -1106,13 +1106,20 @@ function moldura(corpo, trilha = []) {
 	].join(" · ")}</footer></div>`;
 }
 var dubladoresDe = (valor) => (Array.isArray(valor?.lista) ? valor.lista : valor?.nome ? [valor] : []).filter((d) => d?.nome);
-function htmlDaObra({ tipo, nome, ano, sinopse = "", generos = [], elenco = [], direcao = [], atores = {}, ficha = null }) {
+function htmlDaObra({ tipo, nome, ano, sinopse = "", generos = [], elenco = [], direcao = [], atores = {}, ficha = null, fundo = null }) {
 	const serie = tipo === "serie";
 	const meta = [
 		serie ? "Série" : "Filme",
 		ano,
 		generos.filter(Boolean).join(", ")
 	].filter(Boolean).join(" · ");
+	const topo = topoDaObra({
+		serie,
+		nome,
+		ano,
+		generos,
+		fundo
+	});
 	const vozes = elenco.filter((a) => dubladoresDe(atores?.[String(a.id)]).length).slice(0, MAX_LISTA).map((a) => {
 		const personagem = personagemDeDestaque(a.personagem) || limpo(a.personagem);
 		const quem = dubladoresDe(atores[String(a.id)]).map((d) => link(caminhoDaPessoa(d), limpo(d.nome))).join(", ");
@@ -1127,9 +1134,9 @@ function htmlDaObra({ tipo, nome, ano, sinopse = "", generos = [], elenco = [], 
 		if (limpo(v?.traducao)) partes.push(`Tradução: ${escaparHtml(limpo(v.traducao))}`);
 		return partes.join(" · ");
 	}).filter(Boolean);
-	return moldura([
-		`<h1>${escaparHtml(limpo(nome))}${ano ? ` (${escaparHtml(String(ano))})` : ""}</h1>`,
-		`<p class="ssr-meta">${escaparHtml(meta)}</p>`,
+	return topo + moldura([
+		topo ? "" : `<h1>${escaparHtml(limpo(nome))}${ano ? ` (${escaparHtml(String(ano))})` : ""}</h1>`,
+		topo ? "" : `<p class="ssr-meta">${escaparHtml(meta)}</p>`,
 		paragrafo(sinopse),
 		secao("Dublagem brasileira", lista(vozes) + lista(fichas)),
 		secao("Elenco", lista(elenco.slice(0, MAX_ELENCO).map((a) => {
@@ -1138,6 +1145,20 @@ function htmlDaObra({ tipo, nome, ano, sinopse = "", generos = [], elenco = [], 
 		}))),
 		secao(serie ? "Criação" : "Direção", lista(direcao.slice(0, 8).map((p) => link(`/diretor/${p.id}`, limpo(p.nome)))))
 	].join(""));
+}
+var BASE_IMAGEM = "https://image.tmdb.org/t/p/";
+function topoDaObra({ serie, nome, ano, generos = [], fundo }) {
+	if (!fundo || !/^\/[\w.-]+$/.test(fundo)) return "";
+	const resumo = [ano, generos.filter(Boolean).slice(0, 3).join(", ")].filter(Boolean).join(" · ");
+	return [
+		"<header class=\"ssr-topo-titulo\">",
+		`<img class="ssr-cena" src="${BASE_IMAGEM}w780${fundo}" srcset="${BASE_IMAGEM}w780${fundo} 780w, ${BASE_IMAGEM}w1280${fundo} 1280w" sizes="100vw" width="1280" height="720" fetchpriority="high" alt="">`,
+		"<div class=\"ssr-topo-info\">",
+		`<span class="ssr-chip">${serie ? "Série" : "Filme"}</span>`,
+		`<h1>${escaparHtml(limpo(nome))}</h1>`,
+		resumo ? `<p class="ssr-meta">${escaparHtml(resumo)}</p>` : "",
+		"</div></header>"
+	].join("");
 }
 function htmlDaPessoa({ nome, descricao = "", biografia = "", obras = {} }) {
 	const vistos = /* @__PURE__ */ new Set();

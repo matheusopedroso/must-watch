@@ -128,12 +128,14 @@ const conta = useContaStore(pinia)
 // desempenho real (Admin → Desempenho): os observadores sobem antes da tela, para pegar a abertura
 iniciarDesempenho(router)
 /*
- * Na "/" do visitante a vitrine já vem desenhada no HTML (vite.config.js → vitrineNoHtml): o app
+ * Na "/" do visitante a vitrine já vem desenhada no HTML (vite.config.js → vitrineNoHtml), e nas
+ * páginas abertas o conteúdo do servidor (functions/previaLink.js, classe com-ssr): o app
  * monta só depois que ela foi pintada (dois quadros). Assim o título do HTML é a primeira coisa
  * na tela — e o "maior conteúdo" (LCP) — mesmo num aparelho rápido, em que o app montaria antes
  * da primeira pintura; a troca pela vitrine do app é imperceptível (mesmo desenho). Fora dali, na hora.
  */
-const vitrineNoHtml = document.getElementById('app')?.classList.contains('na-vitrine')
+const raiz = document.getElementById('app')?.classList
+const vitrineNoHtml = (raiz?.contains('na-vitrine') || raiz?.contains('com-ssr'))
   && !document.documentElement.classList.contains('com-acesso')
 if (vitrineNoHtml) requestAnimationFrame(() => requestAnimationFrame(() => app.mount('#app')))
 else app.mount('#app')

@@ -100,3 +100,12 @@ test('preload do topo: celular com srcset da galeria, computador com o fundo w12
   assert.equal(preloadDoTopo(null), '')
   assert.equal(preloadDoTopo('/a"><script>.jpg'), '')
 })
+
+test('obra com imagem: o topo igual ao do app (cena 16:9, srcset 780/1280) com o título; sem h1 repetido', () => {
+  const html = htmlDaObra({ tipo: 'serie', nome: 'Lupin', ano: '2021', generos: ['Crime'], fundo: '/cena.jpg' })
+  assert.match(html, /^<header class="ssr-topo-titulo"><img class="ssr-cena" src="https:\/\/image\.tmdb\.org\/t\/p\/w780\/cena\.jpg" srcset="[^"]+w780\/cena\.jpg 780w, [^"]+w1280\/cena\.jpg 1280w" sizes="100vw"/)
+  assert.match(html, /<span class="ssr-chip">Série<\/span><h1>Lupin<\/h1><p class="ssr-meta">2021 · Crime<\/p>/)
+  assert.equal(html.match(/<h1>/g).length, 1)
+  // caminho estranho: sem topo, com o h1 de sempre
+  assert.match(htmlDaObra({ tipo: 'filme', nome: 'X', fundo: '/a"b.jpg' }), /^<div class="ssr"><nav/)
+})

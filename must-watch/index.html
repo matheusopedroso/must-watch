@@ -62,9 +62,16 @@
       .ssr-rodape { margin-top: 32px; }
       /* a "/" do visitante (vite.config.js → vitrineNoHtml): a vitrine no lugar da cortina, com o
          desenho do topo da VitrineView; quem está no beta (html.com-acesso) vê a cortina */
-      .na-vitrine .abertura-html { display: none; }
-      .com-acesso .na-vitrine .abertura-html { display: grid; }
-      .com-acesso .ssr-vitrine { display: none; }
+      .na-vitrine .abertura-html, .com-ssr .abertura-html { display: none; }
+      .com-acesso .na-vitrine .abertura-html, .com-acesso .com-ssr .abertura-html { display: grid; }
+      .com-acesso .ssr-vitrine, .com-acesso .com-ssr > * { display: none; }
+      /* o topo do título no HTML (utils/paginaServidor.js → topoDaObra): o mesmo do app no celular */
+      .ssr-topo-titulo { display: grid; justify-items: center; color: #f6efdd; text-align: center; }
+      .ssr-cena { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #1d1810; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+      .ssr-topo-info { display: grid; justify-items: center; gap: 8px; padding: 16px 16px 0; margin-top: -24px; position: relative; }
+      .ssr-chip { padding: 4px 16px; border: 1px solid rgba(111, 168, 160, 0.5); border-radius: 999px; color: rgb(111, 168, 160); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+      .ssr-topo-titulo h1 { margin: 0; font-family: var(--display, system-ui, sans-serif); font-size: clamp(26px, 5vw, 44px); line-height: 1.1; }
+      @media (min-width: 761px) { .ssr-cena { max-height: 472px; } }
       .ssr-vitrine { color: #f6efdd; font-family: var(--ui, system-ui, sans-serif); }
       .ssr-topo { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(1120px, 100%); margin: 0 auto; padding: 16px; box-sizing: border-box; }
       .ssr-topo img { display: block; height: 32px; width: auto; }

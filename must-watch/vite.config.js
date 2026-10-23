@@ -52,17 +52,16 @@ function vitrineNoHtml() {
     generateBundle(_, bundle) {
       const pagina = bundle['index.html']
       if (!pagina || pagina.type !== 'asset') return
-      const html = String(pagina.source)
-      this.emitFile({ type: 'asset', fileName: 'app.html', source: html })
       /*
-       * Na "/", a vitrine é a primeira pintura (sem a cortina do logo por cima). Quem está no beta
-       * (o "tem acesso" salvo no navegador, stores/conta.js) não deve ver a vitrine piscar antes
-       * da Início: um script mínimo marca o <html> e o CSS do index.html troca pela cortina.
+       * O conteúdo do HTML (a vitrine na "/"; o do servidor nas páginas abertas, previaLink) é a
+       * primeira pintura do visitante, sem a cortina do logo por cima. Quem está no beta (o "tem
+       * acesso" salvo no navegador, stores/conta.js) não deve ver isso piscar antes do app: um
+       * script mínimo marca o <html> e o CSS do index.html devolve a cortina. Vai nos dois arquivos.
        */
       const marcarBeta = '<script>try{if(localStorage.getItem("mustwatch:acesso")==="1")document.documentElement.classList.add("com-acesso")}catch(e){}</script>'
-      pagina.source = html
-        .replace('</head>', `    ${marcarBeta}\n  </head>`)
-        .replace('<div id="app">', `<div id="app" class="na-vitrine">${htmlDaVitrine()}`)
+      const html = String(pagina.source).replace('</head>', `    ${marcarBeta}\n  </head>`)
+      this.emitFile({ type: 'asset', fileName: 'app.html', source: html })
+      pagina.source = html.replace('<div id="app">', `<div id="app" class="na-vitrine">${htmlDaVitrine()}`)
     },
   }
 }

@@ -151,7 +151,8 @@ function injetarTags(html, tags) {
   ].filter(Boolean).join('\n')
   if (extras) saida = saida.replace(/<\/head>/i, `${extras}\n</head>`)
   // o conteúdo da página dentro do #app (o Vue troca ao montar); a abertura continua por cima
-  if (tags.conteudo) saida = saida.replace(/<div id="app">/i, `<div id="app">${tags.conteudo}`)
+  // (com-ssr: a abertura do logo não cobre este conteúdo para o visitante — ver o index.html)
+  if (tags.conteudo) saida = saida.replace(/<div id="app">/i, `<div id="app" class="com-ssr">${tags.conteudo}`)
   return saida
 }
 
@@ -208,7 +209,7 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       }),
       preload: seo.preloadDoTopo(d.backdrop_path),
       conteudo: seo.htmlDaObra({
-        tipo: rota.midia, nome, ano, sinopse: d.overview, generos, elenco, direcao,
+        tipo: rota.midia, nome, ano, sinopse: d.overview, generos, elenco, direcao, fundo: d.backdrop_path,
         atores: dublagem?.atores || {}, ficha: dublagem?.ficha || null,
       }),
     }
