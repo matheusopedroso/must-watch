@@ -5,9 +5,9 @@
  * elenco e recomendações. Os modais ficam na página; aqui só se avisa o que abrir.
  */
 import { computed, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
 import { useDublagensStore } from '@/stores/dublagens'
 import DubladoresDestaque from '@/components/DubladoresDestaque.vue'
+import TagPessoa from '@/components/TagPessoa.vue'
 import OndeAssistir from '@/components/OndeAssistir.vue'
 import TrailerTitulo from '@/components/TrailerTitulo.vue'
 import GaleriaImagens from '@/components/GaleriaImagens.vue'
@@ -51,9 +51,10 @@ watch(() => props.midia.chave, () => { creditosAbertos.value = new Set(); sinops
 /* sinopse longa (algumas do TMDB têm parágrafos inteiros): ~420 caracteres e "Ler mais" no lugar */
 const sinopseAberta = ref(false)
 const sinopse = computed(() => encurtarTexto(props.midia.sinopse))
-// id de quem dirigiu (o nome vira link); títulos antigos em cache sem os ids: só texto
+// id de quem dirigiu ou escreveu (o nome vira link); títulos antigos em cache sem os ids: só texto
 const idDiretor = (nome) =>
   props.midia.idsDirecao?.[nome] || (props.midia.direcaoPessoas || []).find((p) => p.nome === nome)?.id || null
+const idRoteiro = (nome) => props.midia.idsRoteiro?.[nome] || null
 </script>
 
 <template>
@@ -102,25 +103,18 @@ const idDiretor = (nome) =>
         </div>
         <div v-if="midia.titulosAlternativos?.length" class="credito-linha">
           <span class="credito-rotulo" title="Também conhecido no Brasil como">No Brasil</span>
-          <div class="credito-pessoas">
-            <span v-for="t in midia.titulosAlternativos" :key="`alt-${t}`" class="credito-tag">{{ t }}</span>
+          <div class="d-flex flex-wrap gap-sx">
+            <span v-for="t in midia.titulosAlternativos" :key="`alt-${t}`" class="tag-credito">{{ t }}</span>
           </div>
         </div>
         <div v-if="midia.direcaoSerie?.length" class="credito-linha">
           <span class="credito-rotulo">Direção</span>
-          <div class="credito-pessoas">
-            <template v-for="nome in nomesVisiveis('direcao', midia.direcaoSerie)" :key="`direcao-${nome}`">
-              <RouterLink
-                v-if="idDiretor(nome)"
-                :to="`/diretor/${idDiretor(nome)}`"
-                class="credito-tag credito-link alvo-toque"
-              >{{ nome }}</RouterLink>
-              <span v-else class="credito-tag">{{ nome }}</span>
-            </template>
+          <div class="d-flex flex-wrap gap-sx">
+            <TagPessoa v-for="nome in nomesVisiveis('direcao', midia.direcaoSerie)" :key="`direcao-${nome}`" :id="idDiretor(nome)" :nome="nome" papel="diretor" />
             <button
               v-if="midia.direcaoSerie.length > LIMITE_CREDITOS"
               type="button"
-              class="credito-tag credito-mais alvo-toque"
+              class="tag-credito mais alvo-toque"
               :aria-expanded="creditoAberto('direcao')"
               @click="alternarCreditos('direcao')"
             >
@@ -130,12 +124,12 @@ const idDiretor = (nome) =>
         </div>
         <div v-if="midia.roteiro?.length" class="credito-linha">
           <span class="credito-rotulo">Roteiro</span>
-          <div class="credito-pessoas">
-            <span v-for="nome in nomesVisiveis('roteiro', midia.roteiro)" :key="`roteiro-${nome}`" class="credito-tag">{{ nome }}</span>
+          <div class="d-flex flex-wrap gap-sx">
+            <TagPessoa v-for="nome in nomesVisiveis('roteiro', midia.roteiro)" :key="`roteiro-${nome}`" :id="idRoteiro(nome)" :nome="nome" />
             <button
               v-if="midia.roteiro.length > LIMITE_CREDITOS"
               type="button"
-              class="credito-tag credito-mais alvo-toque"
+              class="tag-credito mais alvo-toque"
               :aria-expanded="creditoAberto('roteiro')"
               @click="alternarCreditos('roteiro')"
             >
@@ -261,34 +255,6 @@ const idDiretor = (nome) =>
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-.credito-pessoas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.credito-tag {
-  display: inline-flex;
-  align-items: center;
-  /* nome comprido (produtora, criador) quebra dentro do próprio chip */
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  min-height: 30px;
-  padding: 4px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(244, 237, 224, 0.1);
-  background: rgba(244, 237, 224, 0.035);
-  color: var(--cream);
-  font-size: 12px;
-}
-.credito-link {
-  text-decoration: none;
-  cursor: pointer;
-}
-.credito-link:hover {
-  color: var(--gold);
-  border-color: rgba(var(--gold-rgb), 0.42);
-  background: rgba(var(--gold-rgb), 0.08);
-}
 .sem-dublagem {
   display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
   border: 1px dashed rgba(var(--gold-rgb), 0.45); background: none; color: var(--muted); font-family: var(--ui); font-size: 12px;
@@ -303,17 +269,5 @@ const idDiretor = (nome) =>
   .tags { justify-content: flex-start; }
   .credito-linha { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .credito-rotulo { padding-top: 0; }
-}
-.credito-mais {
-  border-style: dashed;
-  border-color: rgba(var(--gold-rgb), 0.45);
-  background: transparent;
-  color: var(--gold);
-  font-family: var(--ui);
-  font-weight: 700;
-  cursor: pointer;
-}
-.credito-mais:hover {
-  background: rgba(var(--gold-rgb), 0.1);
 }
 </style>

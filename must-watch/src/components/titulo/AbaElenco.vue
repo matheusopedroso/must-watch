@@ -14,6 +14,7 @@ import { useUiStore } from '@/stores/ui'
 import { normalizarBusca } from '@/composables/useListaPesquisavel'
 import Abas from '@/components/Abas.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
+import TagPessoa from '@/components/TagPessoa.vue'
 import { buscarNomesLatinos, nomeLatinoDe } from '@/services/nomesLatinos'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 
@@ -34,6 +35,10 @@ const dublagens = useDublagensStore()
 const pessoasStore = usePessoasStore()
 
 const rotuloDirecao = computed(() => (props.midia.tipo === 'serie' ? 'Criação' : 'Direção'))
+// quem criou a série, com o id do TMDB (o nome vira link); cache antigo sem os ids: só os nomes
+const criadores = computed(() => props.midia.direcaoPessoas?.length
+  ? props.midia.direcaoPessoas
+  : (props.midia.direcao || []).map((nome) => ({ id: null, nome })))
 const dubladoresDe = (p) => dublagens.dubladoresDe(props.midia.chave, p?.id)
 const ui = useUiStore()
 const fonteDublagem = computed(() => dublagens.fonteDe(props.midia.chave))
@@ -125,9 +130,10 @@ watchDebounced(elencoAtual, (lista) => {
 <template>
   <section class="painel">
     <!-- filmes: a direção já aparece em "Sobre o título"; séries mostram a criação aqui -->
-    <p v-if="midia.tipo === 'serie' && midia.direcao.length" class="direcao">
-      {{ rotuloDirecao }}: <b>{{ midia.direcao.join(', ') }}</b>
-    </p>
+    <div v-if="midia.tipo === 'serie' && criadores.length" class="d-flex flex-wrap align-center gap-sx m-b-default">
+      <span class="direcao">{{ rotuloDirecao }}</span>
+      <TagPessoa v-for="p in criadores" :key="p.id || p.nome" :id="p.id" :nome="p.nome" />
+    </div>
 
     <div v-if="midia.elenco.length" class="elenco-secao">
       <div class="elenco-cabecalho">
@@ -237,8 +243,7 @@ watchDebounced(elencoAtual, (lista) => {
 
 <style scoped>
 .vazio { margin: 16px 0 0; }
-.direcao { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
-.direcao b { color: var(--cream); }
+.direcao { color: var(--muted); font-size: 13px; }
 .elenco-secao { margin-top: 8px; }
 .elenco-cabecalho { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; margin-bottom: 16px; }
 .elenco-cabecalho > div:first-child { margin-right: auto; }

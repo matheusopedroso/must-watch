@@ -13,6 +13,7 @@ import { detalhesAtor } from '@/services/tmdb/pessoas'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { ehIdLocal } from '@/utils/pessoaLocal'
+import { nomeDaUrl } from '@/utils/destinoPessoa'
 import { mesclarPessoa } from '@/utils/pessoa'
 import { seoPessoa } from '@/utils/seo'
 
@@ -80,10 +81,11 @@ export function usePessoa(papel, { aoTrocar = () => {} } = {}) {
     })
     try {
       if (ehIdLocal(valor)) {
-        // pessoa sem TMDB: o nome vem do complemento ou do índice de dublagens
+        // pessoa sem TMDB: o nome vem do complemento ou do índice de dublagens; quem só aparece
+        // na ficha (direção, tradução) chega com ?nome= (TagPessoa) e a página mostra essas abas
         const [resultado, extra] = await Promise.all([dadosDublador, pessoasStore.carregar(valor)])
         if (!aindaE(valor)) return
-        const nome = extra?.nome || resultado?.perfil?.nome
+        const nome = extra?.nome || resultado?.perfil?.nome || nomeDaUrl(valor, route.query.nome)
         if (!nome && !resultado?.obras?.length) throw new Error('Pessoa não encontrada')
         pessoaBase.value = { id: valor, local: true, nome: nome || 'Dublador', foto: null, biografia: '', obras: [] }
       } else {

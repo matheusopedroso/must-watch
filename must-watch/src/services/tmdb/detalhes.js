@@ -189,28 +189,18 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
         .some((job) => ['Director', 'Series Director', 'Additional Director'].includes(job)))
       .map((p) => [p.name, p.id]),
   )
+  const JOBS_ROTEIRO = ehSerie
+    ? ['Writer', 'Screenplay', 'Teleplay', 'Story', 'Story by', 'Original Story', 'Adaptation', 'Creator']
+    : ['Writer', 'Screenplay', 'Story', 'Original Story', 'Adaptation', 'Novel', 'Author']
   m.roteiro = ehSerie
-    ? trabalhosPorPessoa(crewSerie, [
-        'Writer',
-        'Screenplay',
-        'Teleplay',
-        'Story',
-        'Story by',
-        'Original Story',
-        'Adaptation',
-        'Creator',
-      ])
-    : nomesUnicos(
-        crew.filter((p) => [
-          'Writer',
-          'Screenplay',
-          'Story',
-          'Original Story',
-          'Adaptation',
-          'Novel',
-          'Author',
-        ].includes(p.job)),
-      )
+    ? trabalhosPorPessoa(crewSerie, JOBS_ROTEIRO)
+    : nomesUnicos(crew.filter((p) => JOBS_ROTEIRO.includes(p.job)))
+  // nome -> id de quem escreveu (o nome vira link, como na direção)
+  m.idsRoteiro = Object.fromEntries(
+    (ehSerie ? crewSerie : crew)
+      .filter((p) => p?.id && p?.name && [p.job, ...(p.jobs || []).map((j) => j.job)].some((job) => JOBS_ROTEIRO.includes(job)))
+      .map((p) => [p.name, p.id]),
+  )
   /*
    * As notas do OMDb NÃO são esperadas aqui.
    *

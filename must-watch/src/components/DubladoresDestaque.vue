@@ -16,6 +16,9 @@ import { imagem } from '@/services/tmdb/imagens'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { nomesDosEstudios } from '@/utils/estudiosDublagem'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
+import TagPessoa from '@/components/TagPessoa.vue'
+import { rotaEstudio } from '@/utils/rotasPessoa'
+import { slugEstudio } from '@/utils/nomeEstudio'
 import { MAX_VERSOES, estudiosFormatados, nomeDoEstudio, pessoasFormatadas, rotuloVersao, versaoParaEdicao, versoesParaExibir } from '@/utils/fichaDublagem'
 import { elencoDaVersao } from '@/utils/versoesDublagem'
 import { useJaAbriu } from '@/composables/useJaAbriu'
@@ -93,13 +96,18 @@ watch(() => [route.query.comparar, versoes.value.length], ([pedido, total]) => {
 const CAMPOS_FICHA = [
   ['estudio', 'Estúdio'], ['ano', 'Ano'], ['direcao', 'Direção de dublagem'], ['traducao', 'Tradução'], ['midia', 'Mídia'],
 ]
-// estúdio: "MGE Studios - 1ª-5ª" (uma linha por estúdio); direção e tradução: só os nomes, em pílulas;
+// estúdio, direção e tradução: pílulas que levam à página (TagPessoa) — o estúdio pelo slug, a
+// pessoa pelo nome ("MGE Studios - 1ª-5ª": o trecho depois do " - " vai apagado na pílula);
 // ano e mídia: como vieram, um item por linha
+const pilulaEstudio = (texto) => {
+  const [nome, ...resto] = texto.split(' - ')
+  return { nome, extra: resto.join(' - '), to: rotaEstudio(slugEstudio(nome)) }
+}
 const camposDaVersao = (v) => CAMPOS_FICHA
   .filter(([c]) => v[c])
   .map(([c, rotulo]) => {
-    if (c === 'estudio') return { rotulo, partes: estudiosFormatados(v[c]) }
-    if (c === 'direcao' || c === 'traducao') return { rotulo, partes: pessoasFormatadas(v[c]), pilulas: true }
+    if (c === 'estudio') return { rotulo, partes: estudiosFormatados(v[c]).map(pilulaEstudio), pilulas: true }
+    if (c === 'direcao' || c === 'traducao') return { rotulo, partes: pessoasFormatadas(v[c]).map((nome) => ({ nome })), pilulas: true }
     return { rotulo, partes: String(v[c]).split(/\s+\/\s+/).filter(Boolean) }
   })
   .filter((campo) => campo.partes.length)
@@ -266,7 +274,12 @@ function abrir(d) {
     <dl v-if="versoes[abaFicha]" class="ficha-lista">
       <div v-for="campo in camposDaVersao(versoes[abaFicha])" :key="campo.rotulo" class="ficha-linha">
         <dt>{{ campo.rotulo }}</dt>
-        <dd :class="{ pilulas: campo.pilulas }"><span v-for="(parte, i) in campo.partes" :key="i">{{ parte }}</span></dd>
+        <dd v-if="campo.pilulas" class="pilulas">
+          <TagPessoa v-for="(parte, i) in campo.partes" :key="i" :nome="parte.nome" :to="parte.to" :procurar="!parte.to">
+            <small v-if="parte.extra">{{ parte.extra }}</small>
+          </TagPessoa>
+        </dd>
+        <dd v-else><span v-for="(parte, i) in campo.partes" :key="i">{{ parte }}</span></dd>
       </div>
     </dl>
     <!-- quem dubla nesta versão (só quando a obra tem mais de uma dublagem) -->
@@ -275,7 +288,9 @@ function abrir(d) {
       <ul class="d-grid gap-sx">
         <li v-for="g in elencoDaAba" :key="g.ator.id" class="d-flex justify-between gap-default">
           <span class="txt-color-muted">{{ g.ator.personagem || g.ator.nome }}</span>
-          <span class="txt-weight-bold txt-align-right">{{ g.dubladores.map((d) => d.nome).join(', ') }}</span>
+          <span class="d-flex flex-wrap justify-end gap-sx">
+            <TagPessoa v-for="d in g.dubladores" :key="idDaPessoa(d) || d.nome" :id="idDaPessoa(d)" :nome="d.nome" />
+          </span>
         </li>
       </ul>
     </section>
@@ -420,11 +435,8 @@ function abrir(d) {
 .ficha-linha dt { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 4px; }
 .ficha-linha dd { margin: 0; display: grid; gap: 4px; color: var(--cream); font-size: 13.5px; line-height: 1.45; }
 @media (max-width: 560px) { .ficha-linha { grid-template-columns: minmax(0, 1fr); } }
-.ficha-linha dd.pilulas { display: flex; flex-wrap: wrap; gap: 8px; }
-.ficha-linha dd.pilulas span {
-  padding: 4px 8px; border-radius: 999px; font-size: 12.5px; line-height: 1.5;
-  background: rgba(244, 237, 224, 0.06); border: 1px solid rgba(244, 237, 224, 0.1);
-}
+/* pílulas (TagPessoa, estilo global .tag-credito): quebram linha quando não cabem */
+.ficha-linha dd.pilulas { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
 /* celular: cabeçalho em duas linhas (título · ações) e rostos menores, para caber mais por tela */
 @media (max-width: 560px) {
   .cabecalho { flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }

@@ -36,6 +36,7 @@ import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
+import TagPessoa from '@/components/TagPessoa.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import SecaoAvaliacoes from '@/components/titulo/SecaoAvaliacoes.vue'
@@ -284,32 +285,17 @@ const montarCartao = useJaAbriu(cartaoAberto)
           <section class="painel creditos-painel">
             <div v-if="episodio.direcao.length" class="credito-linha">
               <span class="credito-label">Direção</span>
-              <div class="credito-pessoas">
-                <button
-                  v-for="pessoa in episodio.direcao"
-                  :key="pessoa.id"
-                  class="credito-pessoa"
-                  type="button"
-                  @click="abrirPessoa(pessoa)"
-                >
-                  {{ pessoa.nome }}
-                </button>
+              <div class="credito-pessoas d-flex flex-wrap gap-sx">
+                <TagPessoa v-for="pessoa in episodio.direcao" :key="pessoa.id" :id="pessoa.id" :nome="pessoa.nome" papel="diretor" />
               </div>
             </div>
 
             <div v-if="episodio.roteiristas.length" class="credito-linha">
               <span class="credito-label">Roteiro</span>
-              <div class="credito-pessoas">
-                <button
-                  v-for="pessoa in episodio.roteiristas"
-                  :key="`${pessoa.id}-${pessoa.trabalho}`"
-                  class="credito-pessoa"
-                  type="button"
-                  @click="abrirPessoa(pessoa)"
-                >
-                  {{ pessoa.nome }}
+              <div class="credito-pessoas d-flex flex-wrap gap-sx">
+                <TagPessoa v-for="pessoa in episodio.roteiristas" :key="`${pessoa.id}-${pessoa.trabalho}`" :id="pessoa.id" :nome="pessoa.nome">
                   <small v-if="pessoa.trabalho">{{ pessoa.trabalho }}</small>
-                </button>
+                </TagPessoa>
               </div>
             </div>
           </section>
@@ -447,10 +433,7 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 }
 .credito-linha { display: grid; grid-template-columns: 94px minmax(0,1fr); gap: 16px; align-items: start; }
 .credito-label { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; padding-top: 8px; }
-.credito-pessoas { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 4px; }
-.credito-pessoa { border: 1px solid rgba(244,237,224,0.11); background: rgba(244,237,224,0.035); color: var(--cream); padding: 8px 8px; border-radius: 999px; cursor: pointer; font-size: 12px; }
-.credito-pessoa:hover { border-color: rgba(244,237,224,0.24); background: rgba(244,237,224,0.07); }
-.credito-pessoa small { color: var(--muted); margin-left: 8px; }
+.credito-pessoas { padding: 4px 4px; }
 .elenco-cabecalho { margin-bottom: 16px; }
 .elenco-cabecalho h2 { margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.05; }
 .section-kicker { margin-bottom: 16px; font-size: 12px; } /* base global em _secao-titulo.scss */
