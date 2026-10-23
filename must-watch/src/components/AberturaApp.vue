@@ -4,13 +4,15 @@
  *  1. Splash com o logo cobrindo a tela até a Início ficar pronta (carrossel com as
  *     artes baixadas) — no máximo MAX_SPLASH, para nunca travar. Em outra rota, sai logo.
  *  2. Ao sair, o chip "Olá, Fulano" com a foto da conta, embaixo, por alguns segundos.
- * Navegar dentro do app não mostra nada disso de novo.
+ * Navegar dentro do app não mostra nada disso de novo. Robô de busca (utils/robo.js) não vê a
+ * cortina: a captura do Google mostrava só o logo cobrindo a página.
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
 import AvatarConta from '@/components/AvatarConta.vue'
+import { ehRobo } from '@/utils/robo'
 
 const MAX_SPLASH = 1500
 const TEMPO_SAUDACAO = 3200
@@ -24,6 +26,7 @@ const route = useRoute()
 const router = useRouter()
 
 const primeiraAbertura = (() => {
+  if (ehRobo()) return false
   try { return !sessionStorage.getItem(CHAVE) } catch { return true }
 })()
 const splash = ref(primeiraAbertura)
