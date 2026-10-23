@@ -81,6 +81,33 @@ async function conferirTokenAppCheck(instancia) {
   }
 }
 
+/*
+ * Quando iniciar o App Check. Ele carrega o reCAPTCHA (~700 KB de JavaScript, ~1 s de
+ * processamento num celular comum) — era o maior peso da vitrine no PageSpeed.
+ *   quem está no beta (o "tem acesso" salvo, stores/conta.js) → na hora, como sempre
+ *   visitante → na primeira interação (toque, tecla, rolagem) ou depois de 8 s, o que vier antes;
+ *                e na hora se ele for entrar (entrarComGoogle) ou fizer algo que cria a conta
+ * Hoje o App Check está em "Monitorando" (Firestore, Storage, Auth): leitura sem token não é
+ * recusada. ANTES de passar qualquer API para "Aplicado", tire o atraso do visitante.
+ */
+const ESPERA_APP_CHECK_MS = 8000
+const temAcessoSalvo = () => {
+  try { return localStorage.getItem('mustwatch:acesso') === '1' } catch { return false }
+}
+function agendarAppCheck(appFirebase) {
+  if (temAcessoSalvo() || typeof window === 'undefined') return iniciarAppCheck(appFirebase)
+  const EVENTOS = ['pointerdown', 'keydown', 'scroll', 'touchstart']
+  let relogio = 0
+  const iniciar = () => {
+    clearTimeout(relogio)
+    EVENTOS.forEach((e) => window.removeEventListener(e, iniciar))
+    iniciarAppCheck(appFirebase)
+  }
+  EVENTOS.forEach((e) => window.addEventListener(e, iniciar, { once: true, passive: true }))
+  relogio = setTimeout(iniciar, ESPERA_APP_CHECK_MS)
+  return Promise.resolve()
+}
+
 let app = null
 let auth = null
 let db = null
@@ -118,7 +145,7 @@ async function prepararAuth() {
     ])
 
     app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig)
-    await iniciarAppCheck(app)
+    await agendarAppCheck(app)
 
     // A persistência é definida na criação do Auth, e não depois com
     // setPersistence(). Trocar a persistência depois de iniciado (a cada
@@ -293,6 +320,7 @@ export function garantirUsuarioFirebase() {
     criacaoVisitante = (async () => {
       const atual = await restaurarSessaoFirebase()
       if (atual) return atual
+      await iniciarAppCheck(app) // a 1ª ação do visitante: o App Check já entra
       await signInAnonymouslyFn(auth)
       lembrarSessaoGoogle(auth.currentUser)
       return auth.currentUser
@@ -454,6 +482,7 @@ export async function entrarComGoogle() {
   if (!firebaseConfigurado) throw new Error('Firebase não está configurado.')
 
   await prepararAuth()
+  await iniciarAppCheck(app) // vai entrar: o App Check já entra (o visitante o tinha adiado)
   await aguardarEstadoInicialAuth()
   const {
     GoogleAuthProvider,
