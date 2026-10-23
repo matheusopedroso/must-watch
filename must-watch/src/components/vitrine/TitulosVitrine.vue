@@ -12,10 +12,10 @@ defineProps({ titulos: { type: Array, default: () => [] } })
       <span class="section-kicker m-0">Em alta, com dublagem</span>
       <h2 id="titulos-titulo" class="m-0 titulo-vitrine">Veja quem dubla o que todo mundo está assistindo</h2>
     </header>
-    <ul class="grade-titulos m-0 p-0">
+    <ul class="grade-vitrine m-0 p-0">
       <li v-for="t in titulos" :key="t.chave">
         <RouterLink :to="`/titulo/${t.tipo}/${t.id}`" class="titulo d-grid gap-sx">
-          <img v-surgir class="radius-md" :src="imagem(t.poster, 'c')" :alt="`Pôster de ${t.titulo}`" loading="lazy" />
+          <img v-surgir class="radius-default" :src="imagem(t.poster, 'c')" :alt="`Pôster de ${t.titulo}`" loading="lazy" />
           <span>{{ t.titulo }}</span>
         </RouterLink>
       </li>
@@ -24,7 +24,6 @@ defineProps({ titulos: { type: Array, default: () => [] } })
 </template>
 
 <style scoped>
-.grade-titulos { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 16px; }
 .titulo { color: var(--cream); text-decoration: none; }
 .titulo img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; background: rgba(244, 237, 224, 0.05); transition: transform 0.2s; }
 .titulo:hover img, .titulo:focus-visible img { transform: translateY(-4px); }

@@ -37,8 +37,8 @@ export function useVitrine() {
 
   return {
     carregando,
-    vozes: computed(() => vozesEmDestaque(dubladores.itens, 12)),
-    titulos: computed(() => titulosDublados(alta.value, dubladas.value, 12)),
+    vozes: computed(() => vozesEmDestaque(dubladores.itens, 8)),
+    titulos: computed(() => titulosDublados(alta.value, dubladas.value, 8)),
     fundo: computed(() => posteresDoFundo(alta.value, dubladas.value, 24)),
     numeros: computed(() => numerosDaVitrine({ dubladas: dubladas.value, dubladores: dubladores.itens })),
   }
