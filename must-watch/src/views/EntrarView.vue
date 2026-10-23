@@ -11,7 +11,7 @@
  */
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { emAlta } from '@/services/tmdb/descoberta'
-import MosaicoPosteres from '@/components/app/MosaicoPosteres.vue'
+import FundoPosteres from '@/components/app/FundoPosteres.vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
@@ -21,7 +21,7 @@ const conta = useContaStore()
 
 /*
  * Fundo: pôsteres em alta (1 consulta ao TMDB, em cache) rolando em colunas
- * (components/app/MosaicoPosteres.vue), com luzes coloridas por cima e um véu mais escuro
+ * (components/app/FundoPosteres.vue), com luzes coloridas por cima e um véu mais escuro
  * só no centro, atrás do cartão. Sem pôsteres, ficam as luzes no fundo liso.
  */
 const posteres = ref([])
@@ -84,9 +84,7 @@ async function entrarComGoogle() {
 
 <template>
   <div class="entrar">
-    <MosaicoPosteres :posteres="posteres" />
-    <div class="mosaico-veu" aria-hidden="true"></div>
-    <div class="aurora" aria-hidden="true"></div>
+    <FundoPosteres :posteres="posteres" />
     <section class="cartao radius-md p-bl-md p-i-sm txt-align-center">
       <img class="logo" src="/icon-192.png" alt="" width="72" height="72" />
       <h1>Must Watch</h1>
@@ -165,28 +163,6 @@ async function entrarComGoogle() {
   backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5), 0 0 120px rgba(var(--gold-rgb), 0.14);
 }
-/* véu: escuro só no centro (leitura do cartão); nas bordas os pôsteres aparecem com cor */
-.mosaico-veu {
-  position: fixed; inset: 0; z-index: 1; pointer-events: none;
-  background:
-    radial-gradient(ellipse 50% 60% at center, rgba(20, 16, 10, 0.7) 0%, rgba(20, 16, 10, 0.4) 70%, rgba(20, 16, 10, 0.5) 100%),
-    linear-gradient(180deg, rgba(20, 16, 10, 0.2), rgba(20, 16, 10, 0.45));
-}
-/* luzes coloridas (destaque, coral e verde-água) que derivam devagar por cima dos pôsteres */
-.aurora {
-  position: fixed; inset: -20%; z-index: 1; pointer-events: none; mix-blend-mode: screen;
-  background:
-    radial-gradient(circle at 22% 28%, rgba(var(--gold-rgb), 0.3), transparent 32%),
-    radial-gradient(circle at 78% 74%, rgba(226, 104, 82, 0.26), transparent 34%),
-    radial-gradient(circle at 82% 18%, rgba(111, 168, 160, 0.2), transparent 30%),
-    radial-gradient(circle at 16% 86%, rgba(150, 96, 196, 0.16), transparent 30%);
-  animation: aurora-deriva 24s ease-in-out infinite alternate;
-}
-@keyframes aurora-deriva {
-  from { transform: translate3d(-3%, -2%, 0) rotate(0deg); }
-  to { transform: translate3d(3%, 2%, 0) rotate(6deg); }
-}
-@media (prefers-reduced-motion: reduce) { .aurora { animation: none; } }
 .logo { display: block; margin: 0 auto 16px; border-radius: 18px; filter: drop-shadow(0 8px 24px rgba(var(--gold-rgb), 0.4)); }
 h1 {
   margin: 0; font-family: var(--display); font-size: 2rem;

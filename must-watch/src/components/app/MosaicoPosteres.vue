@@ -1,7 +1,7 @@
 <script setup>
 /*
- * Fundo da tela de entrar (views/EntrarView.vue): colunas de pôsteres rolando sem fim, uma
- * subindo e a vizinha descendo, levemente inclinadas. Cada coluna tem a lista duas vezes e anda
+ * Fundo de pôsteres (components/app/FundoPosteres.vue: tela de entrar e topo da vitrine): colunas
+ * de pôsteres rolando sem fim, uma subindo e a vizinha descendo, levemente inclinadas. Cada coluna tem a lista duas vezes e anda
  * metade da própria altura: quando a 2ª cópia chega onde a 1ª estava, a volta é invisível.
  * Só transform (GPU); quem pede menos movimento vê o mosaico parado. Regra: utils/mosaico.js.
  */
@@ -9,12 +9,15 @@ import { computed } from 'vue'
 import { imagem, srcsetPoster } from '@/services/tmdb/imagens'
 import { colunasDoMosaico } from '@/utils/mosaico'
 
-const props = defineProps({ posteres: { type: Array, default: () => [] } })
+const props = defineProps({
+  posteres: { type: Array, default: () => [] },
+  fixo: { type: Boolean, default: true }, // false: dentro de um bloco (position absolute), não a tela toda
+})
 const colunas = computed(() => colunasDoMosaico(props.posteres))
 </script>
 
 <template>
-  <div v-if="colunas.length" class="mosaico" aria-hidden="true">
+  <div v-if="colunas.length" class="mosaico" :class="{ contido: !fixo }" aria-hidden="true">
     <div v-for="col in colunas" :key="col.id" class="coluna">
       <div class="trilha d-flex d-flex-col" :class="{ desce: !col.sobe }" :style="{ animationDuration: `${col.duracao}s` }">
         <img
@@ -42,6 +45,7 @@ const colunas = computed(() => colunasDoMosaico(props.posteres))
 .trilha { animation: mosaico-rola linear infinite; will-change: transform; }
 .trilha.desce { animation-direction: reverse; }
 .trilha img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; filter: saturate(1.15); }
+.mosaico.contido { position: absolute; }
 @keyframes mosaico-entra { to { opacity: 1; } }
 @keyframes mosaico-rola { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @media (max-width: 760px) {
