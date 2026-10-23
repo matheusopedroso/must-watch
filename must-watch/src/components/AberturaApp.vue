@@ -26,7 +26,8 @@ const route = useRoute()
 const router = useRouter()
 
 const primeiraAbertura = (() => {
-  if (ehRobo()) return false
+  // robô e visitante (a vitrine, que já vem pronta no HTML) não veem a cortina
+  if (ehRobo() || !conta.acesso) return false
   try { return !sessionStorage.getItem(CHAVE) } catch { return true }
 })()
 const splash = ref(primeiraAbertura)

@@ -174,20 +174,31 @@ export const vozesDaDublagem = (elenco = [], atores = {}) => elenco
 
 /*
  * A vitrine (a "/"): vai no index.html na hora do build (vite.config.js → vitrineNoHtml), não
- * pela função — a "/" é um arquivo estático no Hosting. Sem leitura nenhuma: só a apresentação
- * e os links para as páginas abertas.
+ * pela função — a "/" é um arquivo estático no Hosting. Sem leitura nenhuma.
+ * É a PRIMEIRA PINTURA de quem visita: o topo sai com o mesmo desenho do topo da VitrineView
+ * (estilo .ssr-vitrine no index.html + as classes globais do app, como .btn e .tag-credito), então
+ * o título aparece na hora — antes, a tela ficava no logo até o app inteiro subir (o "LCP" do
+ * Google passava de 13 s no celular). Quando o app monta, troca pela mesma tela, agora viva.
  */
 export function htmlDaVitrine() {
-  const recursos = RECURSOS.map((r) => `<h3>${escaparHtml(r.titulo)}</h3><p>${escaparHtml(r.texto)}</p>`).join('')
-  const corpo = [
-    '<p class="ssr-meta">Beta fechado</p>',
-    `<h1>${escaparHtml(TITULO_VITRINE)}</h1>`,
-    paragrafo(SUBTITULO_VITRINE),
-    `<p>${link('/entrar?lista=1', 'Pedir convite')} · ${link('/entrar', 'Já tenho convite')}</p>`,
-    secao('Filmes e séries com a dublagem brasileira no centro', recursos),
-    secao('Explore', lista(PAGINAS_ABERTAS.map((p) => link(p.para, p.rotulo)))),
+  const recursos = RECURSOS.map((r) => `<li><h3>${escaparHtml(r.titulo)}</h3><p>${escaparHtml(r.texto)}</p></li>`).join('')
+  const atalhos = PAGINAS_ABERTAS.map((p) => `<a class="tag-credito link" href="${escaparHtml(p.para)}">${escaparHtml(p.rotulo)}</a>`).join('')
+  return [
+    '<div class="ssr-vitrine">',
+    '<header class="ssr-topo"><a href="/" aria-label="Must Watch, início"><img src="/must-watch-logo.svg" alt="Must Watch" height="32"></a>',
+    '<a class="btn contorno radius-md small" href="/entrar">Entrar</a></header>',
+    '<section class="ssr-hero"><div class="ssr-conteudo">',
+    '<span class="ssr-selo">Beta fechado</span>',
+    `<h1>${escaparHtml(TITULO_VITRINE).replace('seus ', 'seus<br>')}</h1>`,
+    `<p class="ssr-texto">${escaparHtml(SUBTITULO_VITRINE)}</p>`,
+    '<div class="ssr-acoes"><a class="btn primary radius-md medium" href="/entrar?lista=1">Pedir convite</a>',
+    '<a class="btn contorno radius-md medium" href="/entrar">Já tenho convite</a></div>',
+    `<nav class="ssr-acoes" aria-label="Explore sem conta">${atalhos}</nav>`,
+    '</div></section>',
+    '<section class="ssr-recursos"><h2>Filmes e séries com a dublagem brasileira no centro</h2>',
+    `<ul>${recursos}</ul></section>`,
+    '</div>',
   ].join('')
-  return moldura(corpo)
 }
 
 /*

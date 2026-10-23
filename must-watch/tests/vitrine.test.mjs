@@ -44,8 +44,8 @@ test('número redondo ("mais de")', () => {
 test('recursos usam ícones que existem; o HTML do servidor tem a apresentação e os links', () => {
   for (const r of RECURSOS) assert.ok(ICONES[r.icone], r.icone)
   const html = htmlDaVitrine()
-  assert.match(html, /<h1>Quem dá voz aos seus filmes e séries<\/h1>/)
-  assert.match(html, /<a href="\/entrar\?lista=1">Pedir convite<\/a>/)
-  assert.match(html, /<a href="\/dubladores">Dubladores<\/a>/)
+  assert.match(html, /<h1>Quem dá voz aos seus<br>filmes e séries<\/h1>/)
+  assert.match(html, /<a class="btn primary radius-md medium" href="\/entrar\?lista=1">Pedir convite<\/a>/)
+  assert.match(html, /<a class="tag-credito link" href="\/dubladores">Dubladores<\/a>/)
   assert.equal(html.match(/<h3>/g).length, RECURSOS.length)
 })

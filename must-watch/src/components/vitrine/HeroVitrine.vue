@@ -58,8 +58,9 @@ onBeforeUnmount(() => clearInterval(relogio))
   position: relative; overflow: hidden; min-height: min(680px, 92vh); padding: 120px 0 64px;
 }
 .conteudo { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; align-content: center; }
-/* entrada em cascata: cada linha sobe um pouco depois da anterior */
-.conteudo > * { animation: entra 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* entrada em cascata: cada linha sobe um pouco depois da anterior. O título não: ele é o maior
+   texto da tela (o LCP do Google) e já vem pintado no HTML; animar a opacidade dele atrasava a nota */
+.conteudo > :not(h1) { animation: entra 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .conteudo > :nth-child(2) { animation-delay: 0.08s; }
 .conteudo > :nth-child(3) { animation-delay: 0.16s; }
 .conteudo > :nth-child(4) { animation-delay: 0.24s; }

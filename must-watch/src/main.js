@@ -2,6 +2,7 @@
 // travava a primeira pintura). Variável: um arquivo só (~35 KB) com todos os pesos, 100 a 900
 import '@fontsource-variable/archivo/wght.css'
 import './assets/main.scss'
+import { CARREGAR_INICIO } from '@/views/carregarInicio'
 // antes de tudo (e do roteador): o voltar do celular fecha o modal aberto (utils/voltarDoNavegador.js)
 import './utils/voltarDoNavegador'
 
@@ -127,6 +128,10 @@ const conta = useContaStore(pinia)
 // desempenho real (Admin → Desempenho): os observadores sobem antes da tela, para pegar a abertura
 iniciarDesempenho(router)
 app.mount('#app')
+
+// quem está no beta e abriu na "/": o código da Início sai já, junto com a montagem (ele não vem
+// mais no arquivo de entrada — o visitante, que vê a vitrine, não precisa dele)
+if (conta.acesso && location.pathname === '/') CARREGAR_INICIO()
 
 // depois da primeira tela, com o navegador parado: o código da página do título e do episódio
 router.isReady().then(() => preCarregarTelas(router))
