@@ -143,3 +143,44 @@ test('nomeLatino: só para nome em outro alfabeto, o primeiro latino do TMDB', (
   assert.equal(nomeLatino('Takaya Kamikawa', ['上川隆也']), null)
   assert.equal(nomeLatino('김태리', null), null)
 })
+
+/* ficha colada com o personagem à esquerda, elenco do TMDB com tratamento em inglês (O Caso Chompoo) */
+test('personagem: sem o tratamento do TMDB e com uma letra de diferença, só quando é um só', async () => {
+  const { atorPeloPersonagem, semTratamento } = await import('@/utils/correspondenciaWiki')
+  const elenco = [
+    { id: 1, nome: 'Tanawat Tantiwaleeawat', personagem: 'Uncle Phol' },
+    { id: 2, nome: 'Karin Sirirungnapat', personagem: 'Nong Chompoo' },
+    { id: 3, nome: 'Sirisawat Kaewdam', personagem: 'Aunt Taen' },
+    { id: 4, nome: 'Laksanayaporn Sriutta', personagem: 'Aunt Thon' },
+    { id: 5, nome: 'Phetkasem Suriyawongwongsa', personagem: 'Anamai' },
+    { id: 8, nome: 'Sutree Chanachai', personagem: 'Uncle Mok' },
+    { id: 10, nome: 'Werawat Jumroensarn', personagem: 'Monk Boonma' },
+    { id: 11, nome: 'Panya Khamchanwong', personagem: 'Forest Officer 1' },
+    { id: 14, nome: 'Boonsong Koetdat', personagem: 'Police 1' },
+  ]
+  const id = (nome) => atorPeloPersonagem(nome, elenco)?.id ?? null
+  assert.equal(id('Phol'), 1)
+  assert.equal(id('Anamai'), 5)
+  assert.equal(id('Taen'), 3)
+  assert.equal(id('Mok'), 8)
+  assert.equal(id('Thorn'), 4) // "Aunt Thon": uma letra
+  assert.equal(id('Chompoo'), 2)
+  assert.equal(id('Kittisak'), null) // não está no elenco do TMDB
+  assert.equal(id('Mak'), null) // nome curto: uma letra não basta
+  assert.equal(id('Policial 1'), null) // só o número não casa
+
+  assert.equal(semTratamento('Uncle Phol'), 'phol')
+  assert.equal(semTratamento('Officer'), 'officer')
+  assert.equal(semTratamento('Policial 2'), 'policial 2')
+  assert.equal(semTratamento('Tia Zélia (voz)'), 'zelia')
+})
+
+test('personagem: dois candidatos parecidos não casam (sem chute)', async () => {
+  const { atorPeloPersonagem } = await import('@/utils/correspondenciaWiki')
+  const elenco = [{ id: 1, personagem: 'Uncle Phol' }, { id: 2, personagem: 'Father Phol' }]
+  assert.equal(atorPeloPersonagem('Phol', elenco), null)
+  // o igual ganha do parecido
+  assert.equal(atorPeloPersonagem('Phol', [...elenco, { id: 3, personagem: 'Phol' }])?.id, 3)
+  // "Simba" e "Young Simba": o igual ganha
+  assert.equal(atorPeloPersonagem('Simba', [{ id: 4, personagem: 'Young Simba' }, { id: 5, personagem: 'Simba' }])?.id, 5)
+})

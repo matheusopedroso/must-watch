@@ -57,6 +57,68 @@ export function mesmoPersonagem(a, b) {
 }
 
 /*
+ * Tratamento na frente do nome do personagem, que o TMDB põe e a ficha não ("Uncle Phol" na
+ * ficha é "Phol"; "Aunt Taen", "Monk Boonma", "Nong Chompoo", "Tia Zélia"). Só sai do começo, e
+ * nunca deixa o nome vazio nem só com número ("Officer" e "Policial 2" ficam como estão).
+ */
+const TRATAMENTOS = new Set([
+  'uncle', 'aunt', 'auntie', 'father', 'mother', 'brother', 'sister', 'grandma', 'grandpa', 'grandmother', 'grandfather',
+  'granny', 'old', 'young', 'little', 'big', 'mr', 'mrs', 'ms', 'miss', 'sir', 'lady', 'lord', 'master', 'madam', 'dr',
+  'doctor', 'prof', 'professor', 'detective', 'det', 'officer', 'sergeant', 'sgt', 'captain', 'capt', 'lieutenant', 'lt',
+  'inspector', 'agent', 'judge', 'king', 'queen', 'prince', 'princess', 'monk', 'abbot', 'pastor', 'reverend', 'rev',
+  'nong', 'phi', 'p', 'khun', 'pa', 'ta', 'yai', 'luang', 'por', 'mae', 'san', 'kun', 'chan', 'sama', 'oppa', 'unnie',
+  'tio', 'tia', 'padre', 'madre', 'dona', 'seu', 'sr', 'sra', 'srta', 'doutor', 'doutora', 'vovo', 'vo', 'frei', 'irma',
+  'irmao', 'mestre', 'delegado', 'delegada', 'detetive', 'policial', 'agente', 'capitao', 'sargento', 'rei', 'rainha',
+  'principe', 'princesa', 'don', 'dom',
+])
+export function semTratamento(texto) {
+  const lista = palavras(semAnotacao(texto))
+  let i = 0
+  while (i < lista.length - 1 && TRATAMENTOS.has(lista[i])) i += 1
+  const resto = lista.slice(i).join(' ')
+  // sobrou só número ("Policial 2" → "2"): não é nome, fica o todo (senão "Agente 2" = "Policial 2")
+  return /[a-z]{2}/.test(resto) ? resto : lista.join(' ')
+}
+
+/* quantas letras mudam de um para o outro, até `limite` (acima disso, limite + 1) */
+function distancia(a, b, limite = 1) {
+  if (Math.abs(a.length - b.length) > limite) return limite + 1
+  let anterior = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i += 1) {
+    const atual = [i]
+    for (let j = 1; j <= b.length; j += 1) {
+      atual[j] = Math.min(anterior[j] + 1, atual[j - 1] + 1, anterior[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    }
+    if (Math.min(...atual) > limite) return limite + 1
+    anterior = atual
+  }
+  return anterior[b.length]
+}
+
+/*
+ * O ator do elenco pelo personagem, do mais seguro ao menos:
+ *   1. o mesmo personagem (mesmoPersonagem: igual ou "Vito Corleone" ⊂ "Don Vito Corleone");
+ *   2. igual sem o tratamento ("Phol" = "Uncle Phol") — só se for um único no elenco;
+ *   3. uma letra de diferença, sem o tratamento, com 4+ letras ("Thorn" = "Aunt Thon") — idem.
+ * O personagem do TMDB pode trazer dois ("Vito Corleone / Narrador"): vale qualquer um.
+ */
+const personagensDe = (p) => (p?.personagem ? String(p.personagem).split(/\s+\/\s+/) : [])
+const unico = (lista) => (lista.length === 1 ? lista[0] : null)
+export function atorPeloPersonagem(personagem, elenco = []) {
+  const alvo = semTratamento(personagem)
+  if (!alvo) return null
+  const exato = elenco.find((p) => personagensDe(p).some((c) => mesmoPersonagem(c, personagem)))
+  if (exato) return exato
+  const semTitulo = unico(elenco.filter((p) => personagensDe(p).some((c) => semTratamento(c) === alvo)))
+  if (semTitulo) return semTitulo
+  if (alvo.replace(/ /g, '').length < 4) return null
+  return unico(elenco.filter((p) => personagensDe(p).some((c) => {
+    const nome = semTratamento(c)
+    return nome.replace(/ /g, '').length >= 4 && distancia(nome, alvo) <= 1
+  })))
+}
+
+/*
  * O ator do elenco de uma linha da tabela: pelo nome (todos os da célula, em ordem), depois pelo
  * nome escrito diferente (inclusive os outros nomes do TMDB, p.outrosNomes), por último pelo personagem. comoCasou diz também COMO casou ('nome' ou
  * 'personagem'): pelo personagem é prova fraca — o remake tem os mesmos personagens ("Jasmine",
@@ -75,8 +137,7 @@ export function comoCasou(linha, elenco = []) {
     if (parecido) return { ator: parecido, como: 'nome' }
   }
   if (!linha.personagem) return { ator: null, como: null }
-  // o personagem do TMDB pode trazer dois ("Vito Corleone / Narrador")
-  const porPersonagem = elenco.find((p) => p.personagem && String(p.personagem).split(/\s+\/\s+/).some((c) => mesmoPersonagem(c, linha.personagem)))
+  const porPersonagem = atorPeloPersonagem(linha.personagem, elenco)
   return porPersonagem ? { ator: porPersonagem, como: 'personagem' } : { ator: null, como: null }
 }
 export const atorDaLinha = (linha, elenco = []) => comoCasou(linha, elenco).ator

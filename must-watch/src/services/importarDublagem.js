@@ -16,7 +16,7 @@ import { lembrarNomeLatino } from '@/services/nomesLatinos'
 import { nomeLatino } from '@/utils/nomeLatino'
 import { dubladorDoApp } from '@/utils/dubladorParecido'
 import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
-import { avaliarPagina, comoCasou, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
+import { atorPeloPersonagem, avaliarPagina, comoCasou, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
 
 export const mesmoDublador = (a, b) =>
   (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
@@ -142,9 +142,9 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
   const linhas = await Promise.all(lido.linhas.map(async (linha, i) => {
     // nome (também escrito diferente: "Richard S. Castellano"), depois personagem (utils/correspondenciaWiki.js)
     const casou = comoCasou(linha, elenco)
-    // fichas costumam trazer só o personagem à esquerda ("Homer: Carlos Alberto")
-    const pelaFicha = !casou.ator && !ehWiki ? elenco.find((p) => p.personagem
-      && normalizarNome(p.personagem).split(' / ').includes(normalizarNome(linha.original))) : null
+    // fichas costumam trazer só o personagem à esquerda ("Homer: Carlos Alberto"; "Phol" para o
+    // "Uncle Phol" do TMDB): as mesmas regras do personagem da wiki (utils/correspondenciaWiki.js)
+    const pelaFicha = !casou.ator && !ehWiki ? atorPeloPersonagem(linha.original, elenco) : null
     const ator = casou.ator || pelaFicha || null
     const como = casou.ator ? casou.como : pelaFicha ? 'personagem' : null
     // sem ator no elenco não vale a pena buscar os dubladores no TMDB
