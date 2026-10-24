@@ -63,6 +63,8 @@ const escolhendo = ref(null)      // id da linha buscando os dubladores
 const existentesDe = (atorId) => dublagens.dubladoresDe(props.midia?.chave, atorId)
 const rotuloDoAtor = (p) => [p.nome, p.personagem].filter(Boolean).join(' — ')
 const podeEscolher = (l) => l.situacao === 'sem-ator' || l.como === 'escolha'
+// o bloco de escolha fica dentro do <label> da linha: tocar no texto não marca a caixa
+const naoMarcar = (e) => { if (!e.target.closest('a, select')) e.preventDefault() }
 
 async function escolher(l, valor) {
   const ator = elencoEscolhivel.value.find((p) => String(p.id) === String(valor)) || null
@@ -218,7 +220,7 @@ const ROTULO_SITUACAO = {
   novo: 'Novo',
   igual: 'Já cadastrado',
   soma: 'Completa o atual',
-  'sem-ator': 'Ator não está no elenco do TMDB',
+  'sem-ator': 'Sem ator',
 }
 
 /*
@@ -383,7 +385,7 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
             <span class="previa-voz">
               Voz:
               <template v-for="(d, i) in l.dubladores" :key="d.nome">
-                <b>{{ d.nome }}</b><small v-if="!d.id"> (sem TMDB)</small><small v-if="d.corrigidoDe" class="corrigido"> · na wiki: “{{ d.corrigidoDe }}”</small>
+                <b>{{ d.nome }}</b><small v-if="!d.id && l.ator"> (sem TMDB)</small><small v-if="d.corrigidoDe" class="corrigido"> · na wiki: “{{ d.corrigidoDe }}”</small>
                 <small v-if="d.estudio || estudio || d.temporadas?.length || d.observacao">
                   · {{ [ehSerie ? rotuloTemporadas(d.temporadas) : '', d.estudio || estudio, d.observacao].filter(Boolean).join(' · ') }}
                 </small><template v-if="i < l.dubladores.length - 1">; </template>
@@ -392,24 +394,26 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
             <span v-if="l.situacao === 'soma'" class="previa-atual">
               Já cadastrado: {{ l.existentes.map((d) => d.nome).join(', ') }}
             </span>
+          </div>
+          <span class="selo">{{ ROTULO_SITUACAO[l.situacao] }}</span>
+          <!-- sem ator no elenco do TMDB: escolher à mão, ou deixar pendente (a rotina grava quando aparecer) -->
+          <div v-if="podeEscolher(l) && elencoEscolhivel.length" class="previa-escolha d-grid gap-sx" @click="naoMarcar">
             <select
-              v-if="podeEscolher(l) && elencoEscolhivel.length"
               class="escolher-ator radius-default"
               :value="l.como === 'escolha' ? String(l.ator?.id) : ''"
               :disabled="escolhendo === l.id"
               :aria-label="`Quem é ${l.linha.original} no elenco?`"
-              @click.stop
               @change="escolher(l, $event.target.value)"
             >
-              <option value="">{{ l.como === 'escolha' ? 'Nenhum (deixar sem ator)' : 'Quem é? Escolher no elenco…' }}</option>
+              <option value="">{{ l.como === 'escolha' ? 'Nenhum (deixar sem ator)' : 'Quem é no elenco? Escolher…' }}</option>
               <option v-for="p in elencoEscolhivel" :key="p.id" :value="String(p.id)">{{ rotuloDoAtor(p) }}</option>
             </select>
-            <span v-if="l.situacao === 'sem-ator' && guardaPendencias" class="previa-pendente">
-              Fica pendente: entra sozinho quando o ator aparecer no TMDB.
-              <a v-if="elencoNoTmdb" :href="elencoNoTmdb" target="_blank" rel="noopener" @click.stop>Completar elenco no TMDB</a>
-            </span>
+            <small v-if="escolhendo === l.id" class="txt-color-muted">Procurando as vozes no TMDB…</small>
+            <small v-else-if="l.situacao === 'sem-ator'" class="previa-pendente txt-color-muted">
+              {{ guardaPendencias ? 'Não está no elenco do TMDB: fica pendente e entra sozinho quando aparecer.' : 'Não está no elenco do TMDB: escolha o ator para importar.' }}
+              <a v-if="elencoNoTmdb" :href="elencoNoTmdb" target="_blank" rel="noopener">Completar no TMDB ↗</a>
+            </small>
           </div>
-          <span class="selo">{{ ROTULO_SITUACAO[l.situacao] }}</span>
         </label>
       </div>
 
@@ -473,12 +477,17 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted
 .aviso-estudio { margin: 8px 4px 0; line-height: 1.5; }
 .rotulo { display: block; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .previa-item.sem-ator, .previa-item.igual { opacity: 0.55; cursor: default; }
-.previa-item.sem-ator:has(.previa-pendente) { opacity: 0.8; }
-.previa-pendente a { color: var(--gold); text-underline-offset: 3px; }
+/* com o bloco de escolha: legível (não apagada) e tracejada, porque ainda falta decidir */
+.previa-item.sem-ator:has(.previa-escolha) { opacity: 1; border-style: dashed; cursor: default; }
+/* embaixo da linha, da foto até o fim (no celular, a linha toda) */
+.previa-escolha { grid-column: 2 / -1; min-width: 0; }
+.previa-pendente { font-size: 11.5px; line-height: 1.5; }
+.previa-pendente a { color: var(--gold); white-space: nowrap; text-underline-offset: 3px; }
 .escolher-ator {
-  max-width: 100%; min-height: 32px; padding: 0 8px; border: 1px solid rgba(var(--gold-rgb), 0.4);
-  background: rgba(20, 16, 10, 0.9); color: var(--cream); font: inherit; font-size: 12px; cursor: pointer;
+  width: 100%; min-width: 0; min-height: 40px; padding: 0 8px; border: 1px solid rgba(var(--gold-rgb), 0.4);
+  background: rgba(20, 16, 10, 0.9); color: var(--cream); font: inherit; font-size: 13px; text-overflow: ellipsis; cursor: pointer;
 }
+.escolher-ator:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 /* casou por um personagem parecido: a borda chama a atenção mesmo desmarcada */
 .previa-item.conferir { border-style: dashed; border-color: rgba(var(--gold-rgb), 0.7); }
 .previa-info .previa-voz { white-space: normal; line-height: 1.45; }
@@ -499,6 +508,7 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted
 @media (max-width: 520px) {
   .previa-item { grid-template-columns: auto 36px minmax(0, 1fr); }
   .selo { grid-column: 3; justify-self: start; }
+  .previa-escolha { grid-column: 1 / -1; }
 }
 
 /* o campo divide a linha com o botão */
