@@ -117,7 +117,9 @@ async function salvarAvaliacao(avaliacao) {
   ui.avisar(
     resultado?.publicada
       ? "Avaliação salva e publicada ✓"
-      : "Avaliação salva neste dispositivo ✓",
+      : resultado?.pendente
+        ? "Salva no aparelho: publica quando a internet voltar ✓"
+        : "Avaliação salva neste dispositivo ✓",
   );
 }
 

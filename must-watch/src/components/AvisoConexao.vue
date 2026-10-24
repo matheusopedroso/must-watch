@@ -1,20 +1,23 @@
 <script setup>
 /*
- * Aviso de conexão: sem internet, uma faixa discreta no topo avisa que o app está
- * mostrando o que já foi visto (cache de imagens/consultas e dados da conta).
- * Quando a conexão volta, a faixa some e um aviso curto confirma.
+ * Aviso de conexão: sem internet, uma faixa discreta no topo avisa que o app está mostrando o
+ * que já foi visto (cache de imagens/consultas e dados da conta) e que o que for marcado fica no
+ * aparelho. Quando a conexão volta, sobe na hora o que ficou pendente (services/pendentesSincronia.js:
+ * histórico, episódios, listas, séries acompanhadas, avaliações), a faixa some e o aviso conta.
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useUiStore } from '@/stores/ui'
+import { sincronizarPendentes } from '@/services/pendentesSincronia'
 
 const ui = useUiStore()
 const offline = ref(typeof navigator !== 'undefined' && navigator.onLine === false)
 
 const aoCair = () => { offline.value = true }
-const aoVoltar = () => {
+const aoVoltar = async () => {
   if (!offline.value) return
   offline.value = false
-  ui.avisar('Conexão de volta ✓')
+  const subiram = await sincronizarPendentes()
+  ui.avisar(subiram ? `Conexão de volta · ${subiram === 1 ? '1 alteração sincronizada' : `${subiram} alterações sincronizadas`} ✓` : 'Conexão de volta ✓')
 }
 
 onMounted(() => {
@@ -34,7 +37,7 @@ onBeforeUnmount(() => {
         <path d="M2 8.5a15 15 0 0 1 20 0" /><path d="M5.5 12a10 10 0 0 1 13 0" /><path d="M9 15.5a5 5 0 0 1 6 0" />
         <path d="M12 19h.01" /><path d="m3 3 18 18" />
       </svg>
-      Sem conexão · mostrando o que já foi visto
+      Sem conexão · o que você marcar sobe quando voltar
     </div>
   </Transition>
 </template>

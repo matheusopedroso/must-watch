@@ -4,12 +4,63 @@ import { useLocalStorage } from '@vueuse/core'
 import { carregarAvaliacoesPublicas, removerAvaliacaoPublicaFirebase, ocultarAvaliacaoPublicaFirebase, salvarAvaliacaoPublicaFirebase } from '@/services/firebase/avaliacoes'
 import { obterUsuarioFirebase, garantirUsuarioFirebase, obterEstadoContaFirebase } from '@/services/firebase/base'
 import { notaDublagemValida } from '@/utils/notaDublagem'
+import { registrarPendentes } from '@/services/pendentesSincronia'
 
 export const useAvaliacoesStore = defineStore('avaliacoes', () => {
   const dados = useLocalStorage('mustwatch:avaliacoes', {})
   const publicas = useLocalStorage('mustwatch:avaliacoes-publicas-cache', {})
   const publicasAtualizadas = useLocalStorage('mustwatch:avaliacoes-publicas-cache-atualizado', {})
   const TTL_CACHE_PUBLICAS = 10 * 60 * 1000
+  /*
+   * Avaliação feita (ou apagada) sem internet: fica aqui até subir — quando a conexão volta
+   * (services/pendentesSincronia.js) ou ao abrir o app. chave → 'salvar' | 'remover'
+   */
+  const pendentes = useLocalStorage('mustwatch:avaliacoes-pendentes', {})
+  const marcar = (chave, acao) => { pendentes.value = { ...pendentes.value, [chave]: acao } }
+  const desmarcar = (chave) => {
+    if (!(chave in (pendentes.value || {}))) return
+    const copia = { ...pendentes.value }
+    delete copia[chave]
+    pendentes.value = copia
+  }
+
+  /* publica (ou apaga) no banco; erro sobe para quem chamou */
+  async function publicar(chave, normalizada) {
+    const usuario = await garantirUsuarioFirebase()
+    const perfil = await obterEstadoContaFirebase()
+    if (!usuario?.uid) return false
+    await salvarAvaliacaoPublicaFirebase(usuario.uid, chave, normalizada, {
+      nome: perfil?.nome || usuario.displayName || 'Visitante',
+      foto: perfil?.foto || usuario.photoURL || '',
+    })
+    publicasAtualizadas.value = { ...publicasAtualizadas.value, [chave]: 0 }
+    return true
+  }
+  async function despublicar(chave) {
+    const usuario = await garantirUsuarioFirebase()
+    if (!usuario?.uid) return false
+    await removerAvaliacaoPublicaFirebase(usuario.uid, chave)
+    publicasAtualizadas.value = { ...publicasAtualizadas.value, [chave]: 0 }
+    return true
+  }
+
+  /* o que ficou pendente → quantas subiram (só chama o Firebase se houver alguma) */
+  async function subirPendentes() {
+    let subiram = 0
+    for (const [chave, acao] of Object.entries(pendentes.value || {})) {
+      try {
+        const local = normalizar(dados.value?.[chave])
+        const ok = acao === 'remover' ? await despublicar(chave) : local ? await publicar(chave, local) : true
+        if (ok) { desmarcar(chave); subiram += 1 }
+      } catch { /* continua pendente */ }
+    }
+    return subiram
+  }
+  registrarPendentes('avaliacoes', subirPendentes)
+  // ao abrir o app (com internet): o que ficou de antes
+  if (typeof navigator !== 'undefined' && navigator.onLine !== false && Object.keys(pendentes.value || {}).length) {
+    setTimeout(() => subirPendentes(), 4000)
+  }
 
   const normalizar = (valor) => {
     if (!valor || typeof valor !== 'object') return null
@@ -54,24 +105,14 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
       [chave]: normalizada,
     }
 
+    marcar(chave, 'salvar')
     try {
-      const usuario = await garantirUsuarioFirebase()
-      const perfil = await obterEstadoContaFirebase()
-      if (!usuario?.uid) return { publicada: false }
-      await salvarAvaliacaoPublicaFirebase(
-        usuario.uid,
-        chave,
-        normalizada,
-        {
-          nome: perfil?.nome || usuario.displayName || 'Visitante',
-          foto: perfil?.foto || usuario.photoURL || '',
-        },
-      )
-      publicasAtualizadas.value = { ...publicasAtualizadas.value, [chave]: 0 }
+      if (!(await publicar(chave, normalizada))) return { publicada: false }
+      desmarcar(chave)
       return { publicada: true }
     } catch (erro) {
-      console.warn('[Must Watch] Não foi possível publicar a avaliação no Firebase:', erro)
-      return { publicada: false }
+      console.warn('[Must Watch] Não foi possível publicar a avaliação no Firebase (fica pendente):', erro)
+      return { publicada: false, pendente: true }
     }
   }
 
@@ -81,15 +122,14 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
     delete copia[chave]
     dados.value = copia
 
+    marcar(chave, 'remover')
     try {
-      const usuario = await garantirUsuarioFirebase()
-      if (usuario?.uid) {
-        await removerAvaliacaoPublicaFirebase(usuario.uid, chave)
-        publicasAtualizadas.value = { ...publicasAtualizadas.value, [chave]: 0 }
+      if (await despublicar(chave)) {
+        desmarcar(chave)
         return { publicada: true }
       }
     } catch (erro) {
-      console.warn('[Must Watch] Não foi possível remover a avaliação pública:', erro)
+      console.warn('[Must Watch] Não foi possível remover a avaliação pública (fica pendente):', erro)
     }
     return { publicada: false }
   }

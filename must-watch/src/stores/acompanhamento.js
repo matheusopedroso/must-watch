@@ -20,12 +20,17 @@ import { useLocalStorage } from '@vueuse/core'
 import { firebaseConfigurado, obterUsuarioFirebase, garantirUsuarioFirebase } from '@/services/firebase/base'
 import { tokenDesteAparelho } from '@/utils/tokenPush'
 import { carregarAcompanhamentoFirebase, salvarAcompanhamentoFirebase } from '@/services/firebase/usuario'
+import { registrarPendentes } from '@/services/pendentesSincronia'
 
 const vazio = () => ({ pausadas: {}, acompanhando: {} })
 
 export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
   const estado = useLocalStorage('mustwatch:acompanhamento', vazio(), { mergeDefaults: true })
   const uidAssociado = useLocalStorage('mustwatch:acompanhamento-uid', '')
+  // houve mudança aqui que ainda não chegou ao banco (sem internet): ao abrir, o aparelho vale,
+  // e sobe quando a conexão volta (services/pendentesSincronia.js)
+  const pendente = useLocalStorage('mustwatch:acompanhamento-pendente', false)
+  let versao = 0
   let uid = null
   let pronto = false
   let inicializando = null
@@ -34,6 +39,8 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
   function persistir() {
     if (!firebaseConfigurado || !pronto) return
     clearTimeout(timer)
+    const minha = ++versao
+    pendente.value = true
     timer = setTimeout(async () => {
       try {
         // acompanhar/pausar é a ação que faz nascer a conta de visitante
@@ -41,6 +48,7 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
         if (!uid) return
         uidAssociado.value = uid
         await salvarAcompanhamentoFirebase(uid, estado.value)
+        if (minha === versao) pendente.value = false
         // com os avisos do celular ligados, o servidor precisa da lista nova
         if (tokenDesteAparelho()) await avisarServidorDoPush(uid)
       } catch (erro) {
@@ -48,6 +56,17 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
       }
     }, 600)
   }
+
+  // a conexão voltou: sobe o estado de agora (o que mudou offline vai junto)
+  registrarPendentes('acompanhamento', async () => {
+    if (!firebaseConfigurado || !pronto || !pendente.value) return 0
+    uid = uid || (await garantirUsuarioFirebase())?.uid || null
+    if (!uid) return 0
+    await salvarAcompanhamentoFirebase(uid, estado.value)
+    pendente.value = false
+    if (tokenDesteAparelho()) await avisarServidorDoPush(uid)
+    return 1
+  })
 
   async function inicializarFirebase(forcar = false) {
     if (forcar) { uid = null; pronto = false; inicializando = null }
@@ -64,13 +83,19 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
           if (uidAssociado.value) {
             estado.value = vazio()
             uidAssociado.value = ''
+            pendente.value = false
           }
           return
         }
         uid = usuario.uid
         const remoto = await carregarAcompanhamentoFirebase(uid)
         const mudouDeConta = Boolean(uidAssociado.value && uidAssociado.value !== uid)
-        if (remoto) {
+        if (pendente.value && !mudouDeConta && uidAssociado.value === uid) {
+          // mudou aqui sem internet: o aparelho vale (o banco ficou com a versão de antes)
+          await salvarAcompanhamentoFirebase(uid, estado.value)
+          pendente.value = false
+          if (tokenDesteAparelho()) await avisarServidorDoPush(uid)
+        } else if (remoto) {
           estado.value = { pausadas: remoto.pausadas || {}, acompanhando: remoto.acompanhando || {} }
         } else if (mudouDeConta) {
           estado.value = vazio()

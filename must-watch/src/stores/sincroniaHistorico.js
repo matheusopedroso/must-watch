@@ -11,6 +11,7 @@ import { useLocalStorage } from '@vueuse/core'
 import { precisaCargaCompleta, semRemovidosLista, semRemovidosMapa, proximaMarca, comPendente, semPendente } from '@/utils/sincronia'
 import { mesclarEpisodios, mesclarHistorico, oQueSubir } from '@/utils/historico'
 import { firebaseConfigurado, obterUsuarioFirebase, garantirUsuarioFirebase } from '@/services/firebase/base'
+import { registrarPendentes } from '@/services/pendentesSincronia'
 import { carregarDadosFirebase, carregarResetSincFirebase, salvarHistoricoFirebase, salvarHistoricoEmLoteFirebase, removerHistoricoFirebase, salvarEpisodioFirebase, removerEpisodioFirebase, limparColecaoFirebase } from '@/services/firebase/usuario'
 
 const pendentesVazios = () => ({ historico: [], episodios: [] })
@@ -168,6 +169,18 @@ export function criarSincroniaHistorico({ itens, episodiosVistos }) {
       } catch { /* tenta de novo na próxima abertura */ }
     }
   }
+
+  /* a conexão voltou (services/pendentesSincronia.js): sobe agora o que ficou pendente → quantos subiram */
+  async function subirAgora() {
+    const contar = () => (pendentes.value?.historico?.length || 0) + (pendentes.value?.episodios?.length || 0)
+    const antes = contar()
+    if (!antes || !firebaseInicializado) return 0
+    const uid = await uidParaGravar()
+    if (!uid) return 0
+    await subirPendentes(uid)
+    return antes - contar()
+  }
+  registrarPendentes('historico', subirAgora)
 
   /* depois da sincronização do Trakt: só o que mudou (o Trakt grava com `sinc`) */
   async function recarregar() {

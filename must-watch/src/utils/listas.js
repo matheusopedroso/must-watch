@@ -85,7 +85,12 @@ export function completarEntradas(itens, midia) {
  *   'limpar'  entrou em OUTRA conta que ainda não tem nada → começa vazio (não leva as da anterior)
  *   'subir'   primeira vez desta conta → o que está no aparelho vira dela
  */
-export function decisaoAoAbrir({ remotoExiste, uidAssociado, uid }) {
+/*
+ * pendente: houve mudança aqui que não chegou ao banco (sem internet). Na mesma conta, o aparelho
+ * vale e sobe — antes o banco valia e a mudança feita offline se perdia ao abrir de novo.
+ */
+export function decisaoAoAbrir({ remotoExiste, uidAssociado, uid, pendente = false }) {
+  if (pendente && uidAssociado && uidAssociado === uid) return 'subir'
   if (remotoExiste) return 'banco'
   if (uidAssociado && uidAssociado !== uid) return 'limpar'
   return 'subir'

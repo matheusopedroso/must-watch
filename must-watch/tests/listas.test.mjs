@@ -155,3 +155,11 @@ test('atualizarComDetalhes completa o Quero ver e as listas que têm o título',
   assert.equal(l.listaPorId(lista.id).itens[1].genero, 'Ação')
   assert.equal(l.listaPorId(lista.id).itens[0], outra) // o outro título fica como estava
 })
+
+test('decisaoAoAbrir: mudança feita sem internet na mesma conta sobe (não é trocada pelo banco)', () => {
+  assert.equal(decisaoAoAbrir({ remotoExiste: true, uidAssociado: 'u', uid: 'u', pendente: true }), 'subir')
+  // outra conta: a pendência não vale (não leva as listas de uma conta para outra)
+  assert.equal(decisaoAoAbrir({ remotoExiste: true, uidAssociado: 'x', uid: 'u', pendente: true }), 'banco')
+  assert.equal(decisaoAoAbrir({ remotoExiste: false, uidAssociado: 'x', uid: 'u', pendente: true }), 'limpar')
+  assert.equal(decisaoAoAbrir({ remotoExiste: true, uidAssociado: 'u', uid: 'u', pendente: false }), 'banco')
+})
