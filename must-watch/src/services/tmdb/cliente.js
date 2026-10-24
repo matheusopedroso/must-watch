@@ -19,6 +19,8 @@
 import { TIPOS } from '@/utils/midia'
 import { modoTesteAtivo, economia, lerCopia, guardarCopia } from '@/services/modoTeste'
 import { idiomaAtual } from '@/utils/regiao'
+import { chaveTmdb } from '@/utils/dadosIniciais'
+import { respostaInicialTmdb } from '@/services/dadosIniciais'
 
 const TMDB_KEY = import.meta.env.VITE_TMDB_KEY
 const BASE = 'https://api.themoviedb.org/3'
@@ -325,9 +327,8 @@ export async function tmdb(caminho, params = {}, idioma) {
   }
 
   const chave = url.toString()
-  const chaveCacheUrl = new URL(chave)
-  chaveCacheUrl.searchParams.delete('api_key')
-  const chaveCache = chaveCacheUrl.toString()
+  // o endereço sem a chave (montado como o servidor monta: utils/dadosIniciais.js)
+  const chaveCache = chaveTmdb(caminho, params, lingua)
   const ttl = ttlDoCache(caminho)
 
   const cacheMemoria = cacheMemoriaLer(chaveCache)
@@ -335,6 +336,13 @@ export async function tmdb(caminho, params = {}, idioma) {
 
   const cacheLocal = cacheLocalLer(chaveCache)
   if (cacheLocal !== null) return cacheLocal
+
+  // a página do título já veio com a resposta no HTML (functions/previaLink.js): sem ir ao TMDB
+  const inicial = respostaInicialTmdb(chaveCache)
+  if (inicial) {
+    cacheMemoriaDefinir(chaveCache, inicial, Date.now() + ttl)
+    return inicial
+  }
 
   // modo de teste: respostas congeladas no aparelho (as listas e os títulos não mudam)
   if (modoTesteAtivo()) {

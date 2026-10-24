@@ -1317,6 +1317,115 @@ function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) {
 	return documento([...porId.values()], agora);
 }
 //#endregion
+//#region src/utils/dadosIniciais.js
+var ID_DADOS_INICIAIS = "dados-iniciais";
+var BASE_TMDB = "https://api.themoviedb.org/3";
+function pedidoDetalhesTmdb(tipo, id) {
+	const serie = tipo === "serie";
+	return {
+		caminho: `${serie ? "tv" : "movie"}/${id}`,
+		params: {
+			append_to_response: serie ? "credits,aggregate_credits,content_ratings,watch/providers,external_ids,videos,alternative_titles,images,keywords" : "credits,release_dates,watch/providers,videos,alternative_titles,images,keywords",
+			include_video_language: "pt,en,null",
+			include_image_language: "null,pt,en"
+		}
+	};
+}
+function chaveTmdb(caminho, params = {}, lingua = "pt-BR") {
+	const url = new URL(`${BASE_TMDB}/${caminho}`);
+	if (lingua) url.searchParams.set("language", lingua);
+	for (const [k, v] of Object.entries(params)) if (v !== void 0 && v !== null && v !== "") url.searchParams.set(k, v);
+	return url.toString();
+}
+var DIRECAO = [
+	"Director",
+	"Series Director",
+	"Additional Director"
+];
+var ROTEIRO = [
+	"Writer",
+	"Screenplay",
+	"Teleplay",
+	"Story",
+	"Story by",
+	"Original Story",
+	"Adaptation",
+	"Creator",
+	"Novel",
+	"Author"
+];
+var DA_EQUIPE = /* @__PURE__ */ new Set([...DIRECAO, ...ROTEIRO]);
+var so = (obj, campos) => Object.fromEntries(campos.filter((c) => obj?.[c] !== void 0).map((c) => [c, obj[c]]));
+var cenaBoa = (b) => b?.file_path && !b.iso_639_1 && b.width >= 1280 && Math.abs(Number(b.aspect_ratio) - 1.778) < .05;
+var porVotos = (a, b) => (b.vote_average || 0) - (a.vote_average || 0) || (b.vote_count || 0) - (a.vote_count || 0);
+var PAISES = ["BR", "US"];
+function enxugarCreditos(c) {
+	if (!c) return c;
+	return {
+		cast: (c.cast || []).slice(0, 200).map((p) => ({
+			...so(p, [
+				"id",
+				"name",
+				"original_name",
+				"character",
+				"profile_path",
+				"order",
+				"gender",
+				"known_for_department",
+				"popularity",
+				"total_episode_count",
+				"episode_count"
+			]),
+			...Array.isArray(p.roles) ? { roles: p.roles.map((r) => so(r, ["character", "episode_count"])) } : {}
+		})),
+		crew: (c.crew || []).filter((p) => DA_EQUIPE.has(p.job) || (p.jobs || []).some((j) => DA_EQUIPE.has(j.job))).map((p) => ({
+			...so(p, [
+				"id",
+				"name",
+				"job",
+				"department",
+				"profile_path",
+				"total_episode_count"
+			]),
+			...Array.isArray(p.jobs) ? { jobs: p.jobs.map((j) => so(j, ["job", "episode_count"])) } : {}
+		}))
+	};
+}
+function enxugarDetalhes(d) {
+	if (!d || typeof d !== "object") return d;
+	const saida = { ...d };
+	if (d.credits) saida.credits = enxugarCreditos(d.credits);
+	if (d.aggregate_credits) saida.aggregate_credits = enxugarCreditos(d.aggregate_credits);
+	if (d.images) saida.images = {
+		backdrops: (d.images.backdrops || []).filter(cenaBoa).sort(porVotos).slice(0, 12),
+		logos: (d.images.logos || []).filter((l) => l?.file_path).sort((a, b) => Number(b.iso_639_1 === "pt") - Number(a.iso_639_1 === "pt") || porVotos(a, b)).slice(0, 12),
+		posters: []
+	};
+	const dosPaises = (bloco) => bloco?.results ? {
+		...bloco,
+		results: bloco.results.filter((r) => PAISES.includes(r.iso_3166_1))
+	} : bloco;
+	if (d.release_dates) saida.release_dates = dosPaises(d.release_dates);
+	if (d.content_ratings) saida.content_ratings = dosPaises(d.content_ratings);
+	if (d["watch/providers"]?.results) saida["watch/providers"] = { results: Object.fromEntries(Object.entries(d["watch/providers"].results).filter(([pais]) => PAISES.includes(pais))) };
+	return saida;
+}
+function scriptDadosIniciais({ tmdb = {}, dublagens = {}, em = Date.now() } = {}) {
+	return `<script type="application/json" id="${ID_DADOS_INICIAIS}">${JSON.stringify({
+		em,
+		tmdb,
+		dublagens
+	}).replace(/</g, "\\u003c")}<\/script>`;
+}
+var dublagemParaHtml = (doc) => doc ? so(doc, [
+	"chave",
+	"atores",
+	"fonte",
+	"autoImport",
+	"ficha",
+	"revisao"
+]) : null;
+//#endregion
 //#region src/utils/correspondenciaWiki.js
 var palavras = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
 var normal = (t) => palavras(t).join(" ");
@@ -1677,6 +1786,7 @@ exports.caminhoDaPessoa = caminhoDaPessoa;
 exports.caminhosDasPessoas = caminhosDasPessoas;
 exports.caminhosDosTitulos = caminhosDosTitulos;
 exports.canonicalDe = canonicalDe;
+exports.chaveTmdb = chaveTmdb;
 exports.compactarIndiceDublador = compactarIndiceDublador;
 exports.creditosDaObra = creditosDaObra;
 exports.descricaoDaObra = descricaoDaObra;
@@ -1686,7 +1796,9 @@ exports.descricaoDaVoz = descricaoDaVoz;
 exports.descricaoDoEpisodio = descricaoDoEpisodio;
 exports.descricaoDoEstudio = descricaoDoEstudio;
 exports.dividirIndiceBusca = dividirIndiceBusca;
+exports.dublagemParaHtml = dublagemParaHtml;
 exports.entradaParaGravar = entradaParaGravar;
+exports.enxugarDetalhes = enxugarDetalhes;
 exports.escaparHtml = escaparHtml;
 exports.esquemaEpisodio = esquemaEpisodio;
 exports.esquemaEstudio = esquemaEstudio;
@@ -1717,12 +1829,14 @@ exports.obrasParaConferir = obrasParaConferir;
 exports.ordenarPorDestaque = ordenarPorDestaque;
 exports.parteDaLista = parteDaLista;
 exports.partesDe = partesDe;
+exports.pedidoDetalhesTmdb = pedidoDetalhesTmdb;
 exports.personagemDeDestaque = personagemDeDestaque;
 exports.pesoDoPersonagem = pesoDoPersonagem;
 exports.pessoasDaFicha = pessoasDaFicha;
 exports.planejarPendencias = planejarPendencias;
 exports.preloadDoTopo = preloadDoTopo;
 exports.resumir = resumir;
+exports.scriptDadosIniciais = scriptDadosIniciais;
 exports.slugEstudio = slugEstudio;
 exports.tituloDaObra = tituloDaObra;
 exports.tituloDaPessoa = tituloDaPessoa;

@@ -8,6 +8,7 @@ import { REVISOES, limparFonte, montarGravacoesDublagem as montarGravacoes } fro
 import { avisoDosLimites, conferirLimites, gravacoesComLimite } from '@/utils/limitesDublagem'
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
 import { juntarNoIndiceLocais } from '../pessoas.js'
+import { dublagemInicial } from '@/services/dadosIniciais'
 
 // as regras das gravações moraram aqui; os outros serviços continuam importando daqui
 export { REVISOES, chaveIndiceDublagem, idValidoDublagem, numeroPositivo } from '@/utils/gravacoesDublagem'
@@ -47,13 +48,22 @@ export async function carregarDublagensFirebase(chave) {
   const vazio = { atores: {}, fonte: null, autoImport: null, ficha: null, revisao: null }
   if (!firebaseConfigurado || !chave) return vazio
 
+  // a página do título já trouxe a dublagem no HTML (functions/previaLink.js): sem leitura
+  const inicial = dublagemInicial(String(chave))
+  if (inicial === null) return vazio
+  if (inicial) return lerDocumentoDublagem(inicial)
+
   const contexto = await obterContextoFirestore()
   if (!contexto) return vazio
 
   const { doc, getDoc } = contexto.firestore
   const snapshot = await getDoc(doc(contexto.db, 'dublagens', String(chave)))
   if (!snapshot.exists()) return vazio
-  const dados = snapshot.data() || {}
+  return lerDocumentoDublagem(snapshot.data() || {})
+}
+
+/* o documento de dublagens/{obra} → o formato do app */
+function lerDocumentoDublagem(dados) {
   return {
     atores: dados.atores && typeof dados.atores === 'object' ? dados.atores : {},
     // links salvos antes da correção do endereço da wiki tinham um "/pt-br" que não existe

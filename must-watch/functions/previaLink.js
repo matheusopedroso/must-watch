@@ -83,7 +83,7 @@ function rotaDoCaminho(caminho) {
  * As tags, já com o texto pronto. Fica separado da busca porque é o que mais muda de ideia
  * (texto, emoji, formato) e é o que os testes olham.
  */
-function montarTags({ titulo, descricao, imagem, url, tipo = 'website', largura = null, altura = null, tituloPagina = '', descricaoPagina = '', esquema = null, robots = '', conteudo = '', preload = '' }) {
+function montarTags({ titulo, descricao, imagem, url, tipo = 'website', largura = null, altura = null, tituloPagina = '', descricaoPagina = '', esquema = null, robots = '', conteudo = '', preload = '', dadosIniciais = '' }) {
   const t = titulo ? `${titulo} — Must Watch` : 'Must Watch — filmes e séries com a dublagem brasileira'
   const d = resumir(descricao) || 'Descubra o que assistir e quem dá voz aos personagens: dubladores, estúdios e a ficha da dublagem de cada título.'
   const img = imagem || `${SITE}/og-image.png`
@@ -107,6 +107,7 @@ function montarTags({ titulo, descricao, imagem, url, tipo = 'website', largura 
     robots,
     conteudo,
     preload,
+    dadosIniciais,
   }
 }
 
@@ -154,6 +155,9 @@ function injetarTags(html, tags) {
   // o conteúdo da página dentro do #app (o Vue troca ao montar); a abertura continua por cima
   // (com-ssr: a abertura do logo não cobre este conteúdo para o visitante — ver o index.html)
   if (tags.conteudo) saida = saida.replace(/<div id="app">/i, `<div id="app" class="com-ssr">${tags.conteudo}`)
+  // os dados da página para o app não pedir de novo (utils/dadosIniciais.js): no fim do <body>,
+  // para não atrasar a primeira pintura; o script do app (module) só roda depois de ler tudo
+  if (tags.dadosIniciais) saida = saida.replace(/<\/body>/i, `${tags.dadosIniciais}\n</body>`)
   return saida
 }
 
@@ -173,6 +177,11 @@ async function doTmdb(caminho, chave, params = '') {
   return r.json()
 }
 
+/* o mesmo, dizendo se a leitura deu certo (para mandar ao app "não tem dublagem" só quando é verdade) */
+const lerDocComCerteza = (db, colecao, id) => (db
+  ? db.collection(colecao).doc(String(id)).get().then((s) => ({ ok: true, dados: s.exists ? s.data() : null })).catch(() => ({ ok: false, dados: null }))
+  : Promise.resolve({ ok: false, dados: null }))
+
 /* um documento do Firestore (null se não existe, sem banco ou se a leitura falhar: a página sai sem essa parte) */
 const lerDoc = (db, colecao, id) => (db
   ? db.collection(colecao).doc(String(id)).get().then((s) => (s.exists ? s.data() : null)).catch(() => null)
@@ -184,11 +193,17 @@ const pessoasDe = (lista = []) => lista.filter((p) => p?.id && p?.name).map((p) 
 async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => null }) {
   if (rota.tipo === 'titulo') {
     const serie = rota.midia === 'serie'
-    // os créditos vêm na mesma consulta (série: os de todas as temporadas); a dublagem, do Firestore
-    const [d, dublagem] = await Promise.all([
-      doTmdb(`/${serie ? 'tv' : 'movie'}/${rota.id}`, chaveTmdb, `&append_to_response=${serie ? 'aggregate_credits' : 'credits'}`),
-      lerDoc(db, 'dublagens', `${rota.midia}:${rota.id}`),
+    const chaveObra = `${rota.midia}:${rota.id}`
+    /*
+     * O MESMO pedido que o app faz (utils/dadosIniciais.js): a resposta vai no HTML e a 1ª
+     * abertura do app não vai ao TMDB. Os créditos vêm nela (série: os de todas as temporadas).
+     */
+    const pedido = seo.pedidoDetalhesTmdb(rota.midia, rota.id)
+    const [d, lida] = await Promise.all([
+      doTmdb(`/${pedido.caminho}`, chaveTmdb, `&${new URLSearchParams(pedido.params)}`),
+      lerDocComCerteza(db, 'dublagens', chaveObra),
     ])
+    const dublagem = lida.dados
     const elenco = (serie ? d.aggregate_credits?.cast : d.credits?.cast || [])
       ?.filter((p) => p?.id && p?.name)
       .map((p) => ({ id: p.id, nome: p.name, personagem: p.character || p.roles?.[0]?.character || '' })) || []
@@ -212,6 +227,11 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       conteudo: seo.htmlDaObra({
         tipo: rota.midia, nome, ano, sinopse: d.overview, generos, elenco, direcao, fundo: d.backdrop_path,
         atores: dublagem?.atores || {}, ficha: dublagem?.ficha || null,
+      }),
+      dadosIniciais: seo.scriptDadosIniciais({
+        tmdb: { [seo.chaveTmdb(pedido.caminho, pedido.params)]: seo.enxugarDetalhes(d) },
+        // leitura que falhou não vira "sem dublagem": o app lê de novo
+        dublagens: lida.ok ? { [chaveObra]: seo.dublagemParaHtml(dublagem) } : {},
       }),
     }
   }

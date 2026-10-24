@@ -7,6 +7,7 @@ import { sinopseDasTraducoes } from '@/utils/sinopseTraduzida'
 import { trailersDe } from '@/utils/trailers'
 import { TIPOS } from '@/utils/midia'
 import { personagemPtBr } from '@/utils/personagem'
+import { pedidoDetalhesTmdb } from '@/utils/dadosIniciais'
 import { premiosPtBr } from '@/utils/premios'
 import { chamarFuncaoFirebase } from '@/services/firebase/base'
 import { tmdb } from './cliente.js'
@@ -59,15 +60,11 @@ export function galeriaDe(backdrops = [], max = 10) {
 
 export async function detalhes(tipo, id, { comNotas = true } = {}) {
   const ehSerie = tipo === 'serie'
-  const extras = ehSerie
-    ? 'credits,aggregate_credits,content_ratings,watch/providers,external_ids,videos,alternative_titles,images,keywords'
-    : 'credits,release_dates,watch/providers,videos,alternative_titles,images,keywords'
-  // videos: sem include_video_language viriam só os de pt-BR; pedimos também os
-  // do idioma original (en) e os sem idioma, na mesma requisição.
-  // images: as sem idioma (cenas sem texto: galerias, filtradas em cenasDe/galeriaDe) e as em
-  // português e inglês, por causa das logos (utils/logoTitulo.js)
-  // keywords: os temas (utils/temasTitulo.js) — tudo na mesma requisição
-  const d = await tmdb(`${TIPOS[tipo]}/${id}`, { append_to_response: extras, include_video_language: 'pt,en,null', include_image_language: 'null,pt,en' })
+  // tudo numa requisição (elenco, classificação, onde assistir, vídeos pt/en, cenas e logos,
+  // temas). O pedido mora em utils/dadosIniciais.js porque o servidor faz o MESMO para mandar a
+  // resposta no HTML da página (a 1ª abertura não vai ao TMDB)
+  const pedido = pedidoDetalhesTmdb(tipo, id)
+  const d = await tmdb(pedido.caminho, pedido.params)
   const m = normalizar(d, tipo)
   m.data = (ehSerie ? d.first_air_date : d.release_date) || '' // data completa (dados estruturados do Google)
   m.trailers = trailersDe(d.videos?.results)
