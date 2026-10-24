@@ -218,3 +218,17 @@ test('importação automática: o personagem "parecido" fica de fora; o resto se
   assert.deepEqual(linhasSeguras({ linhas }, true).map((l) => l.id), [1, 2])
   assert.deepEqual(linhasSeguras({ linhas }, false).map((l) => l.id), [1])
 })
+
+test('casarLinha: na ficha a ordem ator/personagem pode vir trocada; na wiki não troca', async () => {
+  const { casarLinha, rotuloDoCasamento } = await import('@/utils/correspondenciaWiki')
+  const elenco = [{ id: 20, nome: 'Novo Ator', personagem: 'Kittisak' }, { id: 1, nome: 'Tanawat Tantiwaleeawat', personagem: 'Uncle Phol' }]
+  // "Kittisak (Novo Ator)": o parêntese é o ator
+  const trocada = casarLinha({ original: 'Kittisak', personagem: 'Novo Ator' }, elenco, { ficha: true })
+  assert.deepEqual([trocada.ator?.id, trocada.como], [20, 'nome'])
+  // "Uncle Phol – Tanawat…": idem com o traço
+  assert.equal(casarLinha({ original: 'Uncle Phol', personagem: 'Tanawat Tantiwaleeawat' }, elenco, { ficha: true }).ator?.id, 1)
+  // a tabela da wiki tem colunas certas: não troca
+  assert.equal(casarLinha({ original: 'Kittisak', personagem: 'Novo Ator' }, [{ id: 20, nome: 'Novo Ator', personagem: 'Outro' }], { ficha: false }).ator, null)
+  assert.equal(rotuloDoCasamento({ como: 'escolha', jeito: 'manual' }).texto, 'Escolhido por você')
+  assert.equal(rotuloDoCasamento({ como: 'escolha', jeito: 'lembrada' }).texto, 'Escolhido por você numa importação anterior')
+})

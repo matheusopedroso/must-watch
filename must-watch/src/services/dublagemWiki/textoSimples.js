@@ -10,6 +10,9 @@ import { naoEhNomeDePessoa } from '../../utils/nomeDePessoa.js'
  *   DIREÇÃO: Fernanda Baronne
  *   4ª Temporada                      ← cabeçalho: vale para as linhas abaixo
  *   Ator (Personagem): Dublador (1ª voz; 1ª-5ª temporada) / Outro (2ª voz; 6.01 a 6.29)
+ *   Personagem (Ator): Dublador      ← a ordem não importa: a importação tenta as duas
+ *   Ator – Personagem: Dublador      ← traço com espaço dos dois lados separa os dois (idem)
+ *   • Phol: Marcelo Campos           ← marcador de lista no começo sai
  * O rótulo também vem sozinho na linha, sem ":", com o valor na linha de baixo:
  *   ESTÚDIO
  *   Centauro?                         ← "?" (estúdio incerto na fonte) sai do nome
@@ -112,7 +115,8 @@ export function interpretarTextoSimples(texto) {
   }
 
   for (const bruta of String(texto || '').split(/\r?\n/)) {
-    const linha = bruta.replace(/\s+/g, ' ').trim()
+    // "• Phol: …", "- Phol: …", "* Phol: …": o marcador de lista não é nome
+    const linha = bruta.replace(/\s+/g, ' ').trim().replace(/^[•·▪◦*\-–—]\s+/, '')
     if (!linha || /^[.\-–—*]+$/.test(linha)) continue
 
     const secao = linha.match(/^(\d{1,2})\s*ª\s*temporada$/i)
@@ -140,8 +144,8 @@ export function interpretarTextoSimples(texto) {
     campoAberto = null
     if (!direita) continue // subtítulo de grupo ("Participações:", "Elenco Principal:")
 
-    // "Ator (Personagem)" ou só "Ator"
-    const ap = esquerda.match(/^(.+?)\s*\((.+)\)\s*$/)
+    // "Ator (Personagem)", "Ator – Personagem" (ou na ordem contrária) ou só um nome
+    const ap = esquerda.match(/^(.+?)\s*\((.+)\)\s*$/) || esquerda.match(/^([^()]+?)\s+[-–—]\s+([^()]+)$/)
     const original = (ap ? ap[1] : esquerda).trim()
     const personagem = ap ? ap[2].trim() : null
     if (semNome(original)) continue

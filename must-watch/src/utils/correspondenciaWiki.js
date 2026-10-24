@@ -143,6 +143,7 @@ const nomesDoAtor = (p) => [p.nome, ...(p.outrosNomes || [])]
  * automática decidir (services/importarDublagem.js → linhasSeguras):
  *   nome:       igual | outro-nome (um dos outros nomes do TMDB) | grafia (mesmoNomeDeAtor)
  *   personagem: igual | sem-tratamento | parecido (casarPersonagem)
+ *   escolha:    manual (o admin escolheu agora) | lembrada (numa importação anterior)
  * noTmdb: o nome ou personagem como está no TMDB, quando é diferente do da tabela.
  */
 const NADA = { ator: null, como: null, jeito: null, noTmdb: null }
@@ -183,6 +184,9 @@ export function rotuloDoCasamento({ como, jeito, noTmdb } = {}) {
     if (jeito === 'grafia') return { texto: `Nome escrito diferente:${tmdb}`, conferir: false }
     return { texto: 'Pelo nome do ator', conferir: false }
   }
+  if (como === 'escolha') {
+    return { texto: jeito === 'lembrada' ? 'Escolhido por você numa importação anterior' : 'Escolhido por você', conferir: false }
+  }
   if (como === 'personagem') {
     if (jeito === 'sem-tratamento') return { texto: `Pelo personagem:${tmdb}`, conferir: false }
     if (jeito === 'parecido') return { texto: `Personagem parecido, confira:${tmdb}`, conferir: true }
@@ -193,13 +197,21 @@ export function rotuloDoCasamento({ como, jeito, noTmdb } = {}) {
 export const atorDaLinha = (linha, elenco = []) => comoCasou(linha, elenco).ator
 
 /*
- * A linha da importação inteira: comoCasou e, na ficha colada (que traz o personagem à esquerda:
- * "Phol: Marcelo Campos"), o texto da esquerda como personagem. A mesma regra na prévia
- * (services/importarDublagem.js) e nas pendências que a rotina confere (utils/pendenciasDublagem.js).
+ * A linha da importação inteira: comoCasou e, na ficha colada, o que a ficha deixa em dúvida:
+ *   - a ordem: "Ator (Personagem)" ou "Personagem (Ator)", "Ator - Personagem" ou o contrário
+ *     (a ficha não diz): tenta também com os dois trocados;
+ *   - só o personagem à esquerda ("Phol: Marcelo Campos"): o texto da esquerda como personagem.
+ * A mesma regra na prévia (services/importarDublagem.js) e nas pendências que a rotina confere
+ * (utils/pendenciasDublagem.js).
  */
 export function casarLinha(linha, elenco = [], { ficha = false } = {}) {
   const pelaTabela = comoCasou(linha, elenco)
-  return pelaTabela.ator || !ficha ? pelaTabela : peloPersonagem(linha.original, elenco)
+  if (pelaTabela.ator || !ficha) return pelaTabela
+  if (linha.personagem) {
+    const trocada = comoCasou({ original: linha.personagem, personagem: linha.original }, elenco)
+    if (trocada.ator) return trocada
+  }
+  return peloPersonagem(linha.original, elenco)
 }
 
 /*

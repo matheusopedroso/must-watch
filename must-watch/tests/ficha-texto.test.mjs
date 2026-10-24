@@ -19,3 +19,19 @@ test('ficha colada: "Direção de dublagem", "Estúdio de dublagem", "Tradutora"
   assert.equal(r.ficha.traducao, 'Paloma Nascimento')
   assert.deepEqual(r.linhas.map((l) => l.original), ['Eric Thal'])
 })
+
+test('ficha: "Personagem (Ator)", "Ator – Personagem" e marcador de lista', () => {
+  const r = interpretarTextoSimples([
+    'ELENCO DE DUBLAGEM',
+    '• Kittisak (Novo Ator): Rogério César',
+    '- Tanawat Tantiwaleeawat – Uncle Phol: Marcelo Campos',
+    '* Anamai: César Emílio',
+    'Spider-Man: Fulano de Tal',
+  ].join('\n'))
+  assert.deepEqual(r.linhas.map((l) => [l.original, l.personagem, l.dubladores[0].nome]), [
+    ['Kittisak', 'Novo Ator', 'Rogério César'],
+    ['Tanawat Tantiwaleeawat', 'Uncle Phol', 'Marcelo Campos'],
+    ['Anamai', null, 'César Emílio'],
+    ['Spider-Man', null, 'Fulano de Tal'], // traço sem espaço é parte do nome
+  ])
+})

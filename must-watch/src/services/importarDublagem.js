@@ -16,6 +16,7 @@ import { lembrarNomeLatino } from '@/services/nomesLatinos'
 import { nomeLatino } from '@/utils/nomeLatino'
 import { dubladorDoApp } from '@/utils/dubladorParecido'
 import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
+import { idDaPendencia } from '@/utils/pendenciasDublagem'
 import { avaliarPagina, casarLinha, comoCasou, linhasSeguras, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
 
 export const mesmoDublador = (a, b) =>
@@ -126,10 +127,12 @@ export async function casadosNaPagina(wikitexto, midia) {
 /*
  * Lê o wikitexto (ou uma ficha em texto simples, "Ator: Dublador") e monta as linhas da prévia.
  * existentesDe(atorId) devolve os dubladores já cadastrados para o ator.
+ * escolhas: { [idDaPendencia]: atorId } — o ator que o admin escolheu à mão numa importação
+ * anterior para a linha que não casou (dublagens/{obra}.escolhas; escolherAtor, abaixo).
  * Cada linha: { id, linha, ator, dubladores, existentes, novos, situacao, marcada }
  *   situacao: novo | soma (completa o atual) | igual | sem-ator
  */
-export async function montarLinhas(wikitexto, midia, existentesDe) {
+export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {} } = {}) {
   const validas = midia?.tipo === 'serie' ? numerosTemporadas(midia) : []
   const ehWiki = pareceWikitexto(wikitexto)
   const lido = ehWiki
@@ -139,32 +142,18 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
   const elenco = elencoDe(midia)
   if (ehWiki) await completarNomesDoElenco(lido.linhas, elenco)
 
+  const origem = ehWiki ? 'wiki' : 'ficha'
   const linhas = await Promise.all(lido.linhas.map(async (linha, i) => {
     // nome (também escrito diferente: "Richard S. Castellano"), depois personagem (utils/correspondenciaWiki.js)
     // fichas costumam trazer só o personagem à esquerda ("Homer: Carlos Alberto"; "Phol" para o
     // "Uncle Phol" do TMDB): as mesmas regras do personagem da wiki (utils/correspondenciaWiki.js)
-    const casou = casarLinha(linha, elenco, { ficha: !ehWiki })
-    const { ator, como, jeito, noTmdb } = casou
-    // sem ator no elenco a prévia não busca os dubladores no TMDB (só ao guardar a pendência)
-    const dubladores = ator
-      ? await dubladoresNoTmdb(linha, validas)
-      : unicos(linha.dubladores.map((d) => ({ id: null, nome: corrigirNome(d.nome), foto: null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: [], observacao: d.observacao || null, versoes: d.versoes || [] })))
-    const existentes = ator ? existentesDe(ator.id) : []
-
-    const novos = dubladores.filter((d) => !existentes.some((e) => mesmoDublador(e, d)))
-    // quem já está cadastrado mas ganharia estúdio ou temporadas vindos da wiki
-    const completa = existentes.some((e) => {
-      const d = dubladores.find((x) => mesmoDublador(e, x))
-      if (!d) return false
-      return (!e.estudio && d.estudio) || (!e.observacao && d.observacao) || (!e.versoes?.length && d.versoes?.length)
-        || unir(e.temporadas, d.temporadas).length > (e.temporadas || []).length
-    })
-    let situacao = 'novo'
-    if (!ator) situacao = 'sem-ator'
-    else if (existentes.length && !novos.length && !completa) situacao = 'igual'
-    else if (existentes.length) situacao = 'soma'
-
-    return { id: i, linha, ator, como, jeito, noTmdb, dubladores, existentes, novos, situacao, origem: ehWiki ? 'wiki' : 'ficha', marcada: situacao === 'novo' || situacao === 'soma' }
+    let casou = casarLinha(linha, elenco, { ficha: !ehWiki })
+    // não casou, mas o admin já escolheu o ator desta linha antes: vale a escolha
+    if (!casou.ator) {
+      const escolhido = elenco.find((p) => String(p.id) === String(escolhas[idDaPendencia(linha)] ?? ''))
+      if (escolhido) casou = { ator: escolhido, como: 'escolha', jeito: 'lembrada', noTmdb: null }
+    }
+    return linhaDaPrevia({ id: i, linha, origem, ...casou }, { validas, existentesDe })
   }))
 
   const infobox = ehWiki ? lerInfoboxObra(wikitexto) : null
@@ -175,6 +164,47 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
     : normalizarFicha({ versoes: [{ ...lido.ficha, estudio: lido.estudios.length === 1 ? lido.estudios[0] : '' }] })
   return { linhas, estudios: lido.estudios, adicionais: lido.adicionais, infobox, ficha: ficha.versoes.length ? ficha : null }
 }
+
+/*
+ * Uma linha da prévia com o ator já decidido (ou sem ator): os dubladores no TMDB, o que já está
+ * cadastrado e a situação. Usada pela montagem acima e pela escolha à mão (escolherAtor).
+ */
+async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeito = null, noTmdb = null }, { validas, existentesDe }) {
+  // sem ator no elenco a prévia não busca os dubladores no TMDB (só ao guardar a pendência)
+  const dubladores = ator
+    ? await dubladoresNoTmdb(linha, validas)
+    : unicos(linha.dubladores.map((d) => ({ id: null, nome: corrigirNome(d.nome), foto: null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: [], observacao: d.observacao || null, versoes: d.versoes || [] })))
+  const existentes = ator ? existentesDe(ator.id) : []
+
+  const novos = dubladores.filter((d) => !existentes.some((e) => mesmoDublador(e, d)))
+  // quem já está cadastrado mas ganharia estúdio ou temporadas vindos da wiki
+  const completa = existentes.some((e) => {
+    const d = dubladores.find((x) => mesmoDublador(e, x))
+    if (!d) return false
+    return (!e.estudio && d.estudio) || (!e.observacao && d.observacao) || (!e.versoes?.length && d.versoes?.length)
+      || unir(e.temporadas, d.temporadas).length > (e.temporadas || []).length
+  })
+  let situacao = 'novo'
+  if (!ator) situacao = 'sem-ator'
+  else if (existentes.length && !novos.length && !completa) situacao = 'igual'
+  else if (existentes.length) situacao = 'soma'
+
+  return { id, linha, ator, como, jeito, noTmdb, dubladores, existentes, novos, situacao, origem, marcada: situacao === 'novo' || situacao === 'soma' }
+}
+
+/*
+ * O admin escolhe à mão o ator de uma linha que não casou (prévia da importação). ator: do
+ * elenco da obra, ou null para desfazer. → a linha nova (a gravação da escolha, para a próxima
+ * importação lembrar, é do modal: dublagens/{obra}.escolhas).
+ */
+export function escolherAtor(linhaPrevia, ator, midia, existentesDe) {
+  const validas = midia?.tipo === 'serie' ? numerosTemporadas(midia) : []
+  const casou = ator ? { ator, como: 'escolha', jeito: 'manual', noTmdb: null } : {}
+  return linhaDaPrevia({ id: linhaPrevia.id, linha: linhaPrevia.linha, origem: linhaPrevia.origem, ...casou }, { validas, existentesDe })
+}
+
+/* o elenco da obra para escolher à mão (o principal e o resto, uma vez cada) */
+export const elencoParaEscolher = (midia) => elencoDe(midia).filter((p, i, todos) => p?.id && todos.findIndex((x) => x.id === p.id) === i)
 
 // duas grafias da mesma pessoa ("Tai Keplmair" e "Tatiane Kelpmair") viram uma só
 const unicos = (lidos) => lidos.filter((d, i) => lidos.findIndex((x) => mesmoDublador(x, d)) === i)

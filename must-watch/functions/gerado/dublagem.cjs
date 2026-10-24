@@ -1542,7 +1542,15 @@ function peloPersonagem(personagem, elenco = []) {
 }
 function casarLinha(linha, elenco = [], { ficha = false } = {}) {
 	const pelaTabela = comoCasou(linha, elenco);
-	return pelaTabela.ator || !ficha ? pelaTabela : peloPersonagem(linha.original, elenco);
+	if (pelaTabela.ator || !ficha) return pelaTabela;
+	if (linha.personagem) {
+		const trocada = comoCasou({
+			original: linha.personagem,
+			personagem: linha.original
+		}, elenco);
+		if (trocada.ator) return trocada;
+	}
+	return peloPersonagem(linha.original, elenco);
 }
 var texto = (v, max) => typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
 var itemDoIndice = ({ lista: _lista, ...resto }) => resto;

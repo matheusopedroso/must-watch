@@ -42,6 +42,30 @@ export async function guardarPendenciasFirebase(midia, novos = [], resolvidos = 
   })
 }
 
+/*
+ * O ator que o admin escolheu à mão para uma linha que não casou (prévia da importação), para a
+ * próxima importação da mesma obra lembrar: dublagens/{obra}.escolhas { [idDaPendencia]: atorId }.
+ */
+export async function lerEscolhasFirebase(chave) {
+  if (!firebaseConfigurado || !chave) return {}
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return {}
+  const { doc, getDoc } = contexto.firestore
+  const snap = await getDoc(doc(contexto.db, 'dublagens', String(chave)))
+  const escolhas = snap.exists() ? snap.data()?.escolhas : null
+  return escolhas && typeof escolhas === 'object' ? escolhas : {}
+}
+
+/* grava depois da importação (a obra já existe: o merge mantém a chave e os atores) */
+export async function lembrarEscolhasFirebase(chave, mapa = {}) {
+  if (!firebaseConfigurado || !chave || !Object.keys(mapa).length) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, setDoc } = contexto.firestore
+  await setDoc(doc(contexto.db, 'dublagens', String(chave)), { escolhas: mapa }, { merge: true })
+  return true
+}
+
 /* a lista do Admin: { [chave]: { titulo, tipo, id, ano, desde, conferidoEm, itens } } (1 leitura) */
 export async function lerIndicePendenciasFirebase() {
   if (!firebaseConfigurado) return {}

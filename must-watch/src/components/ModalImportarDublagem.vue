@@ -6,7 +6,7 @@ import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { WIKI_NOME } from '@/utils/fontes'
 import { buscarPaginasWiki, fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki/api'
-import { estudiosUsados, listaDaPendencia, listaFinal, montarLinhas } from '@/services/importarDublagem'
+import { elencoParaEscolher, escolherAtor, estudiosUsados, listaDaPendencia, listaFinal, montarLinhas } from '@/services/importarDublagem'
 import { idDaPendencia, linkElencoNoTmdb, pendenciaDaLinha } from '@/utils/pendenciasDublagem'
 import { useContaStore } from '@/stores/conta'
 import { registrarEdicaoVista } from '@/utils/paginasAlteradas'
@@ -53,6 +53,47 @@ const selecionadas = computed(() => linhas.value.filter((l) => l.marcada))
 const guardaPendencias = computed(() => Boolean(conta.usuario?.admin))
 const pendentes = computed(() => (guardaPendencias.value ? linhas.value.filter((l) => l.situacao === 'sem-ator') : []))
 const elencoNoTmdb = computed(() => linkElencoNoTmdb(props.midia?.chave))
+/*
+ * Escolher à mão o ator de uma linha que não casou ("quem é Kittisak?"): a linha passa a gravar
+ * nele e, para o admin, a escolha fica guardada na obra (dublagens/{obra}.escolhas) — a próxima
+ * importação da mesma ficha já vem com ela.
+ */
+const elencoEscolhivel = computed(() => elencoParaEscolher(props.midia))
+const escolhendo = ref(null)      // id da linha buscando os dubladores
+const existentesDe = (atorId) => dublagens.dubladoresDe(props.midia?.chave, atorId)
+const rotuloDoAtor = (p) => [p.nome, p.personagem].filter(Boolean).join(' — ')
+const podeEscolher = (l) => l.situacao === 'sem-ator' || l.como === 'escolha'
+
+async function escolher(l, valor) {
+  const ator = elencoEscolhivel.value.find((p) => String(p.id) === String(valor)) || null
+  escolhendo.value = l.id
+  try {
+    const nova = await escolherAtor(l, ator, props.midia, existentesDe)
+    const i = linhas.value.findIndex((x) => x.id === l.id)
+    if (i >= 0) linhas.value.splice(i, 1, nova)
+  } catch (e) {
+    ui.avisar(`Não deu para usar esse ator (${e?.message || e}).`, { icone: 'aviso' })
+  } finally {
+    escolhendo.value = null
+  }
+}
+
+/* as escolhas à mão desta importação, para a próxima lembrar (só o admin grava na obra) */
+async function lembrarEscolhas() {
+  if (!guardaPendencias.value) return
+  const mapa = Object.fromEntries(selecionadas.value
+    .filter((l) => l.como === 'escolha' && l.jeito === 'manual' && l.ator?.id)
+    .map((l) => [idDaPendencia(l.linha), Number(l.ator.id)])
+    .filter(([id]) => id))
+  if (!Object.keys(mapa).length) return
+  try {
+    const { lembrarEscolhasFirebase } = await import('@/services/firebase/dublagens/pendencias')
+    await lembrarEscolhasFirebase(props.midia?.chave, mapa)
+  } catch (erro) {
+    console.warn('[Must Watch] A escolha do ator não ficou guardada para a próxima importação:', erro?.message || erro)
+  }
+}
+
 const textoImportar = computed(() => {
   if (salvando.value) return 'Importando…'
   if (!selecionadas.value.length && pendentes.value.length) return `Guardar ${pendentes.value.length} pendente${pendentes.value.length === 1 ? '' : 's'}`
@@ -154,8 +195,11 @@ async function montarPrevia(wikitexto, fonteEscolhida) {
   textoDaPrevia.value = wikitexto
   casoAberto.value = false
   notaCaso.value = ''
-  const chave = props.midia?.chave
-  const resultado = await montarLinhas(wikitexto, props.midia, (atorId) => dublagens.dubladoresDe(chave, atorId))
+  // o admin: as escolhas à mão de importações anteriores desta obra (1 leitura)
+  const escolhas = guardaPendencias.value
+    ? await import('@/services/firebase/dublagens/pendencias').then((m) => m.lerEscolhasFirebase(props.midia?.chave)).catch(() => ({}))
+    : {}
+  const resultado = await montarLinhas(wikitexto, props.midia, existentesDe, { escolhas })
   if (!resultado.linhas.length) {
     erro.value = 'Não encontrei dubladores no texto. Na ficha, use uma linha por ator: "Ator: Dublador".'
     return
@@ -223,6 +267,7 @@ async function importar() {
   )
 
   const ok = r === true || Boolean(r?.ok)
+  if (ok) await lembrarEscolhas()
   const guardadas = ok ? await guardarPendencias(padrao) : 0
   salvando.value = false
   // reimportou: esta edição da página já foi vista (Auditoria → Páginas que mudaram)
@@ -347,6 +392,18 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
             <span v-if="l.situacao === 'soma'" class="previa-atual">
               Já cadastrado: {{ l.existentes.map((d) => d.nome).join(', ') }}
             </span>
+            <select
+              v-if="podeEscolher(l) && elencoEscolhivel.length"
+              class="escolher-ator radius-default"
+              :value="l.como === 'escolha' ? String(l.ator?.id) : ''"
+              :disabled="escolhendo === l.id"
+              :aria-label="`Quem é ${l.linha.original} no elenco?`"
+              @click.stop
+              @change="escolher(l, $event.target.value)"
+            >
+              <option value="">{{ l.como === 'escolha' ? 'Nenhum (deixar sem ator)' : 'Quem é? Escolher no elenco…' }}</option>
+              <option v-for="p in elencoEscolhivel" :key="p.id" :value="String(p.id)">{{ rotuloDoAtor(p) }}</option>
+            </select>
             <span v-if="l.situacao === 'sem-ator' && guardaPendencias" class="previa-pendente">
               Fica pendente: entra sozinho quando o ator aparecer no TMDB.
               <a v-if="elencoNoTmdb" :href="elencoNoTmdb" target="_blank" rel="noopener" @click.stop>Completar elenco no TMDB</a>
@@ -418,6 +475,10 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted
 .previa-item.sem-ator, .previa-item.igual { opacity: 0.55; cursor: default; }
 .previa-item.sem-ator:has(.previa-pendente) { opacity: 0.8; }
 .previa-pendente a { color: var(--gold); text-underline-offset: 3px; }
+.escolher-ator {
+  max-width: 100%; min-height: 32px; padding: 0 8px; border: 1px solid rgba(var(--gold-rgb), 0.4);
+  background: rgba(20, 16, 10, 0.9); color: var(--cream); font: inherit; font-size: 12px; cursor: pointer;
+}
 /* casou por um personagem parecido: a borda chama a atenção mesmo desmarcada */
 .previa-item.conferir { border-style: dashed; border-color: rgba(var(--gold-rgb), 0.7); }
 .previa-info .previa-voz { white-space: normal; line-height: 1.45; }
