@@ -18,6 +18,7 @@ import App from './App.vue'
 import router from './router'
 import { ehArquivoDeDeployAntigo, recarregarUmaVez } from './utils/recarregarAposDeploy'
 import { estilosDoApp } from './utils/estilosDoApp'
+import { ligarTransicaoDeCapa } from './utils/transicaoCapa'
 import { preCarregarTelas } from './router/preCarregarTelas'
 import { useHistoricoStore } from './stores/historico'
 import { useListasStore } from './stores/listas'
@@ -118,6 +119,8 @@ const pinia = createPinia()
 
 app.use(pinia)
 app.use(router)
+// a capa do cartão voa até a página do título (View Transitions; sem suporte, nada muda)
+ligarTransicaoDeCapa(router)
 
 // deploy novo com a aba antiga aberta: o arquivo pedido já não existe → recarrega uma vez (utils/recarregarAposDeploy.js)
 window.addEventListener('vite:preloadError', (evento) => { if (recarregarUmaVez()) evento.preventDefault() })
