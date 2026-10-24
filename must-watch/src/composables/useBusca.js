@@ -4,6 +4,8 @@
  * Uma busca consulta tudo junto: títulos, diretores, atores (TMDB e pessoas do app),
  * dubladores (índice do app), personagens (índice do app) e palavras-chave. As regras ficam em utils/busca.js.
  * Código ou link do IMDb/TMDB ("tt0133093", "imdb.com/title/…"): vai direto no título (utils/codigoExterno.js).
+ * Pergunta sobre a dublagem ("filmes com a voz do Briggs", "quem dubla o Goku", "dublado pela
+ * Delart", "Briggs e Wendel juntos"): a resposta vem no topo (utils/intencaoBusca.js → `resposta`).
  *
  *   const busca = useBusca()   // campo: ref do <input> (o template liga com ref="campo")
  */
@@ -18,6 +20,23 @@ import { usePessoasStore } from '@/stores/pessoas'
 import { useRecentesStore } from '@/stores/recentes'
 import { juntarPagina, separarMidias, termosDaBusca } from '@/utils/busca'
 import { codigoExterno } from '@/utils/codigoExterno'
+import { estudioDaLista, interpretarBusca, responderBusca } from '@/utils/intencaoBusca'
+
+/*
+ * A resposta da pergunta: os nomes do índice de dubladores e da lista de estúdios (já no aparelho);
+ * os títulos de um dublador, 1 leitura com cache (a mesma da página dele). Erro: sem resposta.
+ */
+async function responder(intencao, buscaDubladores) {
+  if (!intencao) return null
+  const [{ useDublagensStore }, { useEstudiosStore }] = await Promise.all([import('@/stores/dublagens'), import('@/stores/estudios')])
+  const dublagens = useDublagensStore()
+  const estudios = useEstudiosStore()
+  return responderBusca(intencao, {
+    buscarDublador: (t) => buscaDubladores.buscar(t, 5),
+    obrasDoDublador: (id) => dublagens.obrasDublada(id),
+    buscarEstudio: async (t) => estudioDaLista(await estudios.carregar(), t),
+  }).catch(() => null)
+}
 
 const ATRASO_DIGITANDO = 380 // ms sem digitar até buscar
 const MINIMO = 2             // letras para buscar enquanto digita
@@ -43,6 +62,7 @@ export function useBusca() {
   const dubladores = ref([]) // dubladores brasileiros (índice do app, sem consulta extra por busca)
   const termos = ref([])
   const personagens = ref([]) // "quem dubla o Goku?" (utils/personagens.js)
+  const resposta = ref(null)  // a pergunta entendida (utils/intencaoBusca.js): { tipo, pessoa(s), midias, estudio }
 
   const termoSelecionado = ref(null)
   const obrasTermo = ref([])
@@ -61,17 +81,23 @@ export function useBusca() {
     estado.value = 'buscando'
     const codigo = codigoExterno(q)
     if (codigo) return executarCodigo(q, codigo, meu)
+    // a pergunta sobre personagem procura só o nome dele ("quem dubla o Goku" → "goku")
+    const intencao = interpretarBusca(q)
+    const qPersonagem = intencao && (intencao.tipo === 'personagem' || intencao.ouPersonagem) ? intencao.alvo : q
     try {
-      const [res, dirs, atoresTmdb, atoresLocais, palavras, dubs, papeis] = await Promise.all([
+      const [res, dirs, atoresTmdb, atoresLocais, palavras, dubs, papeis, entendida] = await Promise.all([
         buscar(q, 1),
         buscarDiretores(q),
         buscarAtores(q),
         buscarPessoasLocaisFirebase(q, 8),
         buscarPalavrasChave(q),
         buscaDubladores.buscar(q).catch(() => []),
-        buscarPersonagensFirebase(q).catch(() => []),
+        buscarPersonagensFirebase(qPersonagem).catch(() => []),
+        responder(intencao, buscaDubladores),
       ])
       if (meu !== token) return
+      // personagem fica na faixa de personagens; o resto ganha a resposta no topo
+      resposta.value = entendida && entendida.tipo !== 'personagem' ? entendida : null
 
       mostrarMidias(separarMidias(res.midias))
       pagina.value = 1
@@ -83,7 +109,7 @@ export function useBusca() {
       personagens.value = papeis
       if (dubs.length) pessoasStore.carregarVarios(dubs.map((d) => d.id)) // fotos do complemento local
       // guarda a busca nos recentes só se trouxe algo
-      if (res.midias.length || atores.value.length || dubs.length || dirs.length || papeis.length) recentes.lembrarBusca(q)
+      if (resposta.value || res.midias.length || atores.value.length || dubs.length || dirs.length || papeis.length) recentes.lembrarBusca(q)
       termos.value = termosDaBusca(buscarGeneros(q), palavras)
       termoSelecionado.value = null
       obrasTermo.value = []
@@ -106,6 +132,7 @@ export function useBusca() {
       atores.value = []
       dubladores.value = []
       personagens.value = []
+      resposta.value = null
       termos.value = []
       termoSelecionado.value = null
       obrasTermo.value = []
@@ -158,6 +185,7 @@ export function useBusca() {
     atores.value = []
     dubladores.value = []
     personagens.value = []
+    resposta.value = null
     termos.value = []
     termoSelecionado.value = null
     campo.value?.focus()
@@ -196,7 +224,7 @@ export function useBusca() {
   return {
     campo, texto, filtro, estado,
     filmes, series, pagina, totalPaginas, carregandoMais,
-    diretores, atores, dubladores, termos, personagens,
+    diretores, atores, dubladores, termos, personagens, resposta,
     termoSelecionado, obrasTermo, carregandoTermo,
     aoDigitar, buscarAgora, refazerBusca, limpar, carregarMais, selecionarTermo,
   }

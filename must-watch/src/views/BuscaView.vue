@@ -23,6 +23,7 @@ import GradeMidias from '@/components/GradeMidias.vue'
 import RecentesBusca from '@/components/busca/RecentesBusca.vue'
 import PessoasEncontradas from '@/components/busca/PessoasEncontradas.vue'
 import PersonagensEncontrados from '@/components/busca/PersonagensEncontrados.vue'
+import RespostaBusca from '@/components/busca/RespostaBusca.vue'
 
 /*
  * Atalhos da dublagem (no início da busca). Ícones como caminhos SVG (traço, 24×24);
@@ -41,7 +42,7 @@ const recentes = useRecentesStore()
 const {
   campo, texto, filtro, estado,
   filmes, series, pagina, totalPaginas, carregandoMais,
-  diretores, atores, dubladores, termos, personagens,
+  diretores, atores, dubladores, termos, personagens, resposta,
   termoSelecionado, obrasTermo, carregandoTermo,
   aoDigitar, buscarAgora, refazerBusca, limpar, carregarMais, selecionarTermo,
 } = useBusca()
@@ -89,7 +90,10 @@ const contagens = computed(() => ({
   termo: termos.value.length,
 }))
 const subtitulo = computed(() => subtituloDaBusca(estado.value, contagens.value))
-const nadaEncontrado = computed(() => nadaNaBusca(estado.value, filtro.value, contagens.value))
+// a pergunta entendida ("filmes com a voz do Briggs"): aparece em Tudo, Filmes, Séries e Dubladores
+const mostrarResposta = computed(() => Boolean(resposta.value) && ['todos', 'filme', 'serie', 'dublador'].includes(filtro.value))
+const midiasDaResposta = computed(() => filtrarMidias(resposta.value?.midias || [], filtro.value))
+const nadaEncontrado = computed(() => !mostrarResposta.value && nadaNaBusca(estado.value, filtro.value, contagens.value))
 
 // a foto do dublador: o complemento local prevalece (useBusca já pediu o lote)
 const cartoesDubladores = computed(() => dubladores.value.map((d) => cartaoDublador(d, pessoasStore.fotoFinal(d.id, d.foto))))
@@ -130,7 +134,7 @@ onMounted(carregarEmAlta)
         v-model="texto"
         class="campo"
         type="search"
-        placeholder="Filme, série, personagem, dublador, ator…"
+        placeholder="Filme, dublador ou “quem dubla o Goku?”"
         autocomplete="off"
         autocorrect="off"
         spellcheck="false"
@@ -190,6 +194,9 @@ onMounted(carregarEmAlta)
     texto="Confira a grafia ou tente pelo título original, nome de ator/diretor ou um termo." />
 
   <template v-else>
+    <!-- a pergunta entendida ("filmes com a voz do Briggs", "dublado pela Delart"): a resposta no topo -->
+    <RespostaBusca v-if="mostrarResposta" :resposta="resposta" :midias="midiasDaResposta" />
+
     <!-- pessoas primeiro: são faixas baixas (uma linha de cartões) e, buscando um nome, é o que se quer;
          buscando um título, quase sempre vêm vazias e nem aparecem -->
     <!-- "quem dubla o Goku?": o personagem, a obra e as vozes (abre o título no Elenco) -->
@@ -249,7 +256,7 @@ onMounted(carregarEmAlta)
     </section>
 
     <section
-      v-if="mostraMidias(filtro) && !dublagem.esperando && !filmesVisiveis.length && !seriesVisiveis.length"
+      v-if="mostraMidias(filtro) && !mostrarResposta && !dublagem.esperando && !filmesVisiveis.length && !seriesVisiveis.length"
       class="aviso-filtro"
     >
       <p>{{ dublagem.ativo ? 'Nenhum título desta busca tem dublagem cadastrada no app.' : 'Não há filmes ou séries para o filtro selecionado.' }}</p>
