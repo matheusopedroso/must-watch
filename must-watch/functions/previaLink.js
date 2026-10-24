@@ -39,6 +39,7 @@
  */
 // textos e dados estruturados do SEO: os mesmos do app (src/utils/textosSeo.js, empacotado)
 const seo = require('./gerado/dublagem.cjs')
+const { comCompactacao } = require('./compactar')
 const { descricaoDaVoz } = seo
 
 const TMDB_API = 'https://api.themoviedb.org/3'
@@ -394,6 +395,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     timeoutSeconds: 20,
     maxInstances: 10,
   }, async (req, res) => {
+    comCompactacao(req, res)
     let html = ''
     try {
       html = await htmlBase()

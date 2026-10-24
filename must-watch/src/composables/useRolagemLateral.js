@@ -48,18 +48,25 @@ export function useRolagemLateral(elemento, { comRoda = false } = {}) {
     if (el.firstElementChild) observador.observe(el.firstElementChild)
   }
 
+  /*
+   * A 1ª medida vem do próprio ResizeObserver, que avisa logo depois do layout: ler as medidas
+   * ali não força o navegador a recalcular a página (antes, um nextTick por trilho na montagem
+   * — "reflow forçado" no Lighthouse). Sem ResizeObserver, o nextTick de antes.
+   */
+  const medirDepois = () => { if (typeof ResizeObserver === 'undefined') nextTick(atualizar) }
+
   watch(elemento, (el, antigo) => {
     antigo?.removeEventListener('wheel', pelaRoda)
     if (comRoda) el?.addEventListener('wheel', pelaRoda, { passive: false })
     observar(el)
-    nextTick(atualizar)
+    medirDepois()
   })
   onMounted(() => {
     const el = elemento.value
     if (comRoda) el?.addEventListener('wheel', pelaRoda, { passive: false })
     observar(el)
     window.addEventListener('resize', atualizar, { passive: true })
-    nextTick(atualizar)
+    medirDepois()
   })
   onBeforeUnmount(() => {
     observador?.disconnect()

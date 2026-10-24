@@ -8,6 +8,7 @@ const {
   urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, arquivosDoMapa, arquivoDoCaminho,
   parteDaLista, PAGINAS_FIXAS, idParteBusca,
 } = require('./gerado/dublagem.cjs')
+const { comCompactacao } = require('./compactar')
 
 async function lerIndice(db, id) {
   const s = await db.collection('indices').doc(id).get()
@@ -46,6 +47,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const { logger } = require('firebase-functions')
 
   exports.mapaDoSite = onRequest({ ...REGION_OPTIONS, memory: '256MiB', timeoutSeconds: 30, maxInstances: 2 }, async (req, res) => {
+    comCompactacao(req, res)
     const arquivo = arquivoDoCaminho(req.path)
     if (!arquivo) return res.status(404).send('')
     try {

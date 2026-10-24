@@ -28,7 +28,13 @@ const release = `must-watch@${version}+${build}`
 /*
  * Preload da fonte: o arquivo latino da Archivo (com hash no nome) começa a baixar junto com o
  * HTML, em vez de esperar o CSS chegar e ser lido. Sem isto o texto pisca na fonte do sistema.
+ * O @font-face dele e as variáveis --ui/--display vão junto, no HTML: o CSS do app não trava mais
+ * a primeira pintura (estiloSemBloquear) e o conteúdo do HTML já sai na fonte certa — sem trocar
+ * de fonte quando o CSS chega (o que mexia no layout e contava de novo como "maior conteúdo").
+ * O mesmo bloco do @fontsource-variable/archivo/wght.css e de assets/base/_variaveis.scss.
  */
+const FAIXA_LATINA = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'
+const FONTES = "'Archivo Variable', 'Archivo', system-ui, -apple-system, sans-serif"
 function precarregarFonte() {
   return {
     name: 'mw-precarregar-fonte',
@@ -38,10 +44,24 @@ function precarregarFonte() {
       handler(html, { bundle }) {
         const fonte = Object.keys(bundle || {}).find((nome) => /archivo-latin-wght-normal.*\.woff2$/.test(nome))
         if (!fonte) return html
-        return html.replace('</head>', `    <link rel="preload" href="/${fonte}" as="font" type="font/woff2" crossorigin>\n  </head>`)
+        const faces = `@font-face{font-family:'Archivo Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(/${fonte}) format('woff2-variations');unicode-range:${FAIXA_LATINA}}`
+        const variaveis = `:root{--ui:${FONTES};--display:${FONTES}}`
+        return html.replace('</head>', `    <link rel="preload" href="/${fonte}" as="font" type="font/woff2" crossorigin>\n    <style>${faces}${variaveis}</style>\n  </head>`)
       },
     },
   }
+}
+
+/*
+ * O CSS do app sem travar a primeira pintura: a vitrine, o conteúdo do servidor e a abertura têm
+ * o CSS deles no próprio HTML (index.html), então o arquivo do app baixa com prioridade alta
+ * (preload) e entra quando chega. O main.js só monta o app depois dele (estilosDoApp), para a
+ * tela do app nunca aparecer sem estilo. Antes: ~160 ms de tela parada esperando ~18 KB de CSS.
+ */
+export function estiloSemBloquear(html) {
+  return html.replace(/<link rel="stylesheet" crossorigin href="(\/assets\/[^"]+\.css)">/g, (_, href) =>
+    `<link rel="preload" as="style" crossorigin href="${href}" onload="this.onload=null;this.rel='stylesheet'" data-estilo-app>`
+    + `<noscript><link rel="stylesheet" crossorigin href="${href}"></noscript>`)
 }
 
 function vitrineNoHtml() {
@@ -59,7 +79,7 @@ function vitrineNoHtml() {
        * script mínimo marca o <html> e o CSS do index.html devolve a cortina. Vai nos dois arquivos.
        */
       const marcarBeta = '<script>try{if(localStorage.getItem("mustwatch:acesso")==="1")document.documentElement.classList.add("com-acesso")}catch(e){}</script>'
-      const html = String(pagina.source).replace('</head>', `    ${marcarBeta}\n  </head>`)
+      const html = estiloSemBloquear(String(pagina.source)).replace('</head>', `    ${marcarBeta}\n  </head>`)
       this.emitFile({ type: 'asset', fileName: 'app.html', source: html })
       pagina.source = html.replace('<div id="app">', `<div id="app" class="na-vitrine">${htmlDaVitrine()}`)
     },

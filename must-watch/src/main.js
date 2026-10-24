@@ -17,6 +17,7 @@ import { atualizarSeEscondido, prepararVersaoNova } from '@/composables/useVersa
 import App from './App.vue'
 import router from './router'
 import { ehArquivoDeDeployAntigo, recarregarUmaVez } from './utils/recarregarAposDeploy'
+import { estilosDoApp } from './utils/estilosDoApp'
 import { preCarregarTelas } from './router/preCarregarTelas'
 import { useHistoricoStore } from './stores/historico'
 import { useListasStore } from './stores/listas'
@@ -144,8 +145,11 @@ iniciarDesempenho(router)
 const raiz = document.getElementById('app')?.classList
 const vitrineNoHtml = (raiz?.contains('na-vitrine') || raiz?.contains('com-ssr'))
   && !document.documentElement.classList.contains('com-acesso')
-if (vitrineNoHtml) requestAnimationFrame(() => requestAnimationFrame(() => app.mount('#app')))
-else app.mount('#app')
+// o CSS do app não trava mais a pintura (vite.config.js → estiloSemBloquear): monta depois dele
+estilosDoApp().then(() => {
+  if (vitrineNoHtml) requestAnimationFrame(() => requestAnimationFrame(() => app.mount('#app')))
+  else app.mount('#app')
+})
 
 // quem está no beta e abriu na "/": o código da Início sai já, junto com a montagem (ele não vem
 // mais no arquivo de entrada — o visitante, que vê a vitrine, não precisa dele)

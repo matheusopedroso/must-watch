@@ -2,9 +2,12 @@
 /*
  * Galeria do topo do título no celular: as cenas deslizam para o lado (sem bolinhas),
  * a primeira é sempre o banner. Fica atrás do degradê e do conteúdo do topo.
- * Só a primeira carrega na hora; as outras quando a pessoa desliza.
+ * Só a primeira carrega na hora; as outras quando a pessoa toca ou desliza a galeria. O
+ * loading="lazy" não bastava: numa faixa que rola de lado o navegador baixava as vizinhas junto
+ * (~70 KB cada), disputando a rede com a primeira tela.
  * No desktop não aparece (o topo usa o fundo desfocado de sempre).
  */
+import { ref } from 'vue'
 import { imagem, imagemFundo, srcsetCena, srcsetFundo } from '@/services/tmdb/imagens'
 
 defineProps({
@@ -13,16 +16,27 @@ defineProps({
   // imagens de episódio (stills): o TMDB só tem 300 px e a original (não tem 780/1280)
   episodio: { type: Boolean, default: false },
 })
+
+const liberadas = ref(false)
+const liberar = () => { liberadas.value = true }
 </script>
 
 <template>
-  <div v-if="cenas.length > 1" class="galeria" :aria-label="`Cenas de ${titulo}`">
+  <div
+    v-if="cenas.length > 1"
+    class="galeria"
+    :aria-label="`Cenas de ${titulo}`"
+    @touchstart.passive.once="liberar"
+    @pointerdown.once="liberar"
+    @scroll.passive.once="liberar"
+    @focusin.once="liberar"
+  >
     <img
       v-for="(c, i) in cenas"
       :key="c"
       class="cena"
-      :src="episodio ? imagem(c, 'g') : imagemFundo(c)"
-      :srcset="episodio ? srcsetCena(c) : srcsetFundo(c)"
+      :src="i === 0 || liberadas ? (episodio ? imagem(c, 'g') : imagemFundo(c)) : undefined"
+      :srcset="i === 0 || liberadas ? (episodio ? srcsetCena(c) : srcsetFundo(c)) : undefined"
       sizes="100vw"
       :fetchpriority="i === 0 ? 'high' : 'auto'"
       :alt="i === 0 ? '' : `Cena ${i + 1} de ${titulo}`"
