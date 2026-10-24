@@ -16,7 +16,7 @@ import { lembrarNomeLatino } from '@/services/nomesLatinos'
 import { nomeLatino } from '@/utils/nomeLatino'
 import { dubladorDoApp } from '@/utils/dubladorParecido'
 import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
-import { atorPeloPersonagem, avaliarPagina, comoCasou, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
+import { avaliarPagina, comoCasou, linhasSeguras, peloPersonagem, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
 
 export const mesmoDublador = (a, b) =>
   (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
@@ -141,12 +141,11 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
 
   const linhas = await Promise.all(lido.linhas.map(async (linha, i) => {
     // nome (também escrito diferente: "Richard S. Castellano"), depois personagem (utils/correspondenciaWiki.js)
-    const casou = comoCasou(linha, elenco)
     // fichas costumam trazer só o personagem à esquerda ("Homer: Carlos Alberto"; "Phol" para o
     // "Uncle Phol" do TMDB): as mesmas regras do personagem da wiki (utils/correspondenciaWiki.js)
-    const pelaFicha = !casou.ator && !ehWiki ? atorPeloPersonagem(linha.original, elenco) : null
-    const ator = casou.ator || pelaFicha || null
-    const como = casou.ator ? casou.como : pelaFicha ? 'personagem' : null
+    const pelaTabela = comoCasou(linha, elenco)
+    const casou = pelaTabela.ator || ehWiki ? pelaTabela : peloPersonagem(linha.original, elenco)
+    const { ator, como, jeito, noTmdb } = casou
     // sem ator no elenco não vale a pena buscar os dubladores no TMDB
     const lidos = ator
       ? await Promise.all(linha.dubladores.map((d) => dubladorNoTmdb(d, validas)))
@@ -168,7 +167,7 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
     else if (existentes.length && !novos.length && !completa) situacao = 'igual'
     else if (existentes.length) situacao = 'soma'
 
-    return { id: i, linha, ator, como, dubladores, existentes, novos, situacao, origem: ehWiki ? 'wiki' : 'ficha', marcada: situacao === 'novo' || situacao === 'soma' }
+    return { id: i, linha, ator, como, jeito, noTmdb, dubladores, existentes, novos, situacao, origem: ehWiki ? 'wiki' : 'ficha', marcada: situacao === 'novo' || situacao === 'soma' }
   }))
 
   const infobox = ehWiki ? lerInfoboxObra(wikitexto) : null
@@ -281,10 +280,5 @@ export async function encontrarPaginaAutomatica(midia, existentesDe) {
   return { pontos: melhor.pontos, anoBate: melhor.anoBate, pagina: fonteDaPagina(melhor.pagina), resultado }
 }
 
-/*
- * O que a importação automática (e em lote) pode gravar sozinha: ator do elenco ainda sem
- * dublador e, se o ano da página não conferiu, só quem casou pelo NOME do ator (pelo personagem,
- * sem o ano, pode ser o remake de mesmo nome).
- */
-export const linhasSeguras = (resultado, anoBate) => (resultado?.linhas || [])
-  .filter((l) => l.situacao === 'novo' && (anoBate || l.como === 'nome'))
+// o que a importação automática (e em lote) pode gravar sozinha: regra em utils/correspondenciaWiki.js
+export { linhasSeguras }

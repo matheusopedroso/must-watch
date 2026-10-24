@@ -12,6 +12,7 @@ import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { rotuloTemporadas } from '@/utils/temporadas'
 import { montarCasoImportacao } from '@/utils/casoImportacao'
+import { rotuloDoCasamento } from '@/utils/correspondenciaWiki'
 import { useUiStore } from '@/stores/ui'
 
 const props = defineProps({
@@ -272,7 +273,7 @@ async function importar() {
           v-for="l in linhas"
           :key="l.id"
           class="previa-item"
-          :class="[l.situacao, { marcada: l.marcada }]"
+          :class="[l.situacao, { marcada: l.marcada, conferir: rotuloDoCasamento(l)?.conferir }]"
         >
           <input
             v-model="l.marcada"
@@ -283,6 +284,11 @@ async function importar() {
           <div class="previa-info">
             <strong>{{ l.ator?.nome || l.linha.original }}</strong>
             <span>{{ l.linha.personagem }}</span>
+            <!-- como achou o ator: o "parecido" (uma letra de diferença) pede uma olhada antes de gravar -->
+            <span
+              v-if="l.ator && rotuloDoCasamento(l)"
+              :class="rotuloDoCasamento(l).conferir ? 'txt-color-primary txt-weight-bold' : 'txt-color-muted'"
+            >{{ rotuloDoCasamento(l).texto }}</span>
             <span class="previa-voz">
               Voz:
               <template v-for="(d, i) in l.dubladores" :key="d.nome">
@@ -360,6 +366,8 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted
 .aviso-estudio { margin: 8px 4px 0; line-height: 1.5; }
 .rotulo { display: block; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .previa-item.sem-ator, .previa-item.igual { opacity: 0.55; cursor: default; }
+/* casou por um personagem parecido: a borda chama a atenção mesmo desmarcada */
+.previa-item.conferir { border-style: dashed; border-color: rgba(var(--gold-rgb), 0.7); }
 .previa-info .previa-voz { white-space: normal; line-height: 1.45; }
 .previa-voz b { color: var(--cream); }
 .previa-voz small { color: var(--muted); }

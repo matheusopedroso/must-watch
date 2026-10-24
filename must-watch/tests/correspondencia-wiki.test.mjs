@@ -80,9 +80,9 @@ test('remake de mesmo nome: a página da outra versão não serve, mesmo com os 
   assert.equal(avaliarPagina({ titulo: 'Dragon Ball Z', ano: '1989', casados: 2, porNome: 0 }, { titulos: ['Dragon Ball Z'], ano: '1989' }).confiavel, true)
 
   const elenco = [{ id: 1, nome: 'Will Smith', personagem: 'Genie' }, { id: 2, nome: 'Naomi Scott', personagem: 'Jasmine' }]
-  assert.deepEqual(comoCasou({ original: 'Naomi Scott', personagem: 'Princesa' }, elenco), { ator: elenco[1], como: 'nome' })
-  assert.deepEqual(comoCasou({ original: 'Linda Larkin', personagem: 'Jasmine' }, elenco), { ator: elenco[1], como: 'personagem' })
-  assert.deepEqual(comoCasou({ original: 'Ninguém', personagem: 'Iago' }, elenco), { ator: null, como: null })
+  assert.deepEqual((({ ator, como }) => ({ ator, como }))(comoCasou({ original: 'Naomi Scott', personagem: 'Princesa' }, elenco)), { ator: elenco[1], como: 'nome' })
+  assert.deepEqual((({ ator, como }) => ({ ator, como }))(comoCasou({ original: 'Linda Larkin', personagem: 'Jasmine' }, elenco)), { ator: elenco[1], como: 'personagem' })
+  assert.deepEqual((({ ator, como }) => ({ ator, como }))(comoCasou({ original: 'Ninguém', personagem: 'Iago' }, elenco)), { ator: null, como: null })
 })
 
 test('nomes prováveis da página e a ordem: "Título (ano)" vem antes da outra versão', async () => {
@@ -115,7 +115,7 @@ test('nome em outro alfabeto: ordem japonesa, vogal longa e os outros nomes do T
     { id: 1, nome: '朝倉あき', personagem: 'The Princess Kaguya (voz)', outrosNomes: ['Aki Asakura'] },
     { id: 2, nome: '地井武男', personagem: 'Sanuki no Miyatsuko (voz)', outrosNomes: ['Chii Takeo'] },
   ]
-  assert.deepEqual(comoCasou({ original: 'Aki Asakura', personagem: 'Princesa Kaguya' }, elenco), { ator: elenco[0], como: 'nome' })
+  assert.deepEqual((({ ator, como }) => ({ ator, como }))(comoCasou({ original: 'Aki Asakura', personagem: 'Princesa Kaguya' }, elenco)), { ator: elenco[0], como: 'nome' })
   assert.equal(comoCasou({ original: 'Takeo Chii', personagem: 'Okina, o Cortador de Bambu' }, elenco).ator?.id, 2)
 })
 
@@ -183,4 +183,38 @@ test('personagem: dois candidatos parecidos não casam (sem chute)', async () =>
   assert.equal(atorPeloPersonagem('Phol', [...elenco, { id: 3, personagem: 'Phol' }])?.id, 3)
   // "Simba" e "Young Simba": o igual ganha
   assert.equal(atorPeloPersonagem('Simba', [{ id: 4, personagem: 'Young Simba' }, { id: 5, personagem: 'Simba' }])?.id, 5)
+})
+
+test('comoCasou: diz o jeito e como está no TMDB; o rótulo da prévia pede conferência no parecido', async () => {
+  const { comoCasou, peloPersonagem, rotuloDoCasamento } = await import('@/utils/correspondenciaWiki')
+  const elenco = [
+    { id: 1, nome: 'Richard S. Castellano', personagem: 'Clemenza' },
+    { id: 2, nome: '朝倉あき', outrosNomes: ['Aki Asakura'], personagem: 'Kaguya' },
+    { id: 3, nome: 'Tanawat Tantiwaleeawat', personagem: 'Uncle Phol' },
+    { id: 4, nome: 'Laksanayaporn Sriutta', personagem: 'Aunt Thon' },
+  ]
+  const so = ({ como, jeito, noTmdb }) => ({ como, jeito, noTmdb })
+  assert.deepEqual(so(comoCasou({ original: 'Richard S. Castellano' }, elenco)), { como: 'nome', jeito: 'igual', noTmdb: null })
+  assert.deepEqual(so(comoCasou({ original: 'Richard Castellano' }, elenco)), { como: 'nome', jeito: 'grafia', noTmdb: 'Richard S. Castellano' })
+  assert.deepEqual(so(comoCasou({ original: 'Aki Asakura' }, elenco)), { como: 'nome', jeito: 'outro-nome', noTmdb: 'Aki Asakura' })
+  assert.deepEqual(so(peloPersonagem('Phol', elenco)), { como: 'personagem', jeito: 'sem-tratamento', noTmdb: 'Uncle Phol' })
+  assert.deepEqual(so(peloPersonagem('Thorn', elenco)), { como: 'personagem', jeito: 'parecido', noTmdb: 'Aunt Thon' })
+  assert.deepEqual(so(comoCasou({ original: 'Ninguém', personagem: 'Iago' }, elenco)), { como: null, jeito: null, noTmdb: null })
+
+  assert.deepEqual(rotuloDoCasamento({ como: 'personagem', jeito: 'parecido', noTmdb: 'Aunt Thon' }), { texto: 'Personagem parecido, confira: “Aunt Thon” no TMDB', conferir: true })
+  assert.deepEqual(rotuloDoCasamento({ como: 'personagem', jeito: 'sem-tratamento', noTmdb: 'Uncle Phol' }), { texto: 'Pelo personagem: “Uncle Phol” no TMDB', conferir: false })
+  assert.equal(rotuloDoCasamento({ como: 'nome', jeito: 'igual' }).texto, 'Pelo nome do ator')
+  assert.equal(rotuloDoCasamento({}), null)
+})
+
+test('importação automática: o personagem "parecido" fica de fora; o resto segue as regras de antes', async () => {
+  const { linhasSeguras } = await import('@/utils/correspondenciaWiki')
+  const linhas = [
+    { id: 1, situacao: 'novo', como: 'nome', jeito: 'igual' },
+    { id: 2, situacao: 'novo', como: 'personagem', jeito: 'sem-tratamento' },
+    { id: 3, situacao: 'novo', como: 'personagem', jeito: 'parecido' },
+    { id: 4, situacao: 'igual', como: 'nome', jeito: 'igual' },
+  ]
+  assert.deepEqual(linhasSeguras({ linhas }, true).map((l) => l.id), [1, 2])
+  assert.deepEqual(linhasSeguras({ linhas }, false).map((l) => l.id), [1])
 })

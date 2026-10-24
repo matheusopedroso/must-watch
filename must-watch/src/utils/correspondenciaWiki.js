@@ -103,20 +103,32 @@ function distancia(a, b, limite = 1) {
  * O personagem do TMDB pode trazer dois ("Vito Corleone / Narrador"): vale qualquer um.
  */
 const personagensDe = (p) => (p?.personagem ? String(p.personagem).split(/\s+\/\s+/) : [])
-const unico = (lista) => (lista.length === 1 ? lista[0] : null)
-export function atorPeloPersonagem(personagem, elenco = []) {
+/* o único do elenco com um personagem que passa no teste → { ator, noTmdb } (o personagem de lá) */
+function unicoCom(elenco, teste) {
+  const achados = elenco.flatMap((p) => {
+    const c = personagensDe(p).find(teste)
+    return c ? [{ ator: p, noTmdb: c }] : []
+  })
+  return achados.length === 1 ? achados[0] : null
+}
+/* → { ator, jeito: 'igual' | 'sem-tratamento' | 'parecido', noTmdb } ou null */
+export function casarPersonagem(personagem, elenco = []) {
   const alvo = semTratamento(personagem)
   if (!alvo) return null
-  const exato = elenco.find((p) => personagensDe(p).some((c) => mesmoPersonagem(c, personagem)))
-  if (exato) return exato
-  const semTitulo = unico(elenco.filter((p) => personagensDe(p).some((c) => semTratamento(c) === alvo)))
-  if (semTitulo) return semTitulo
+  for (const p of elenco) {
+    const c = personagensDe(p).find((x) => mesmoPersonagem(x, personagem))
+    if (c) return { ator: p, jeito: 'igual', noTmdb: c }
+  }
+  const semTitulo = unicoCom(elenco, (c) => semTratamento(c) === alvo)
+  if (semTitulo) return { ...semTitulo, jeito: 'sem-tratamento' }
   if (alvo.replace(/ /g, '').length < 4) return null
-  return unico(elenco.filter((p) => personagensDe(p).some((c) => {
+  const parecido = unicoCom(elenco, (c) => {
     const nome = semTratamento(c)
     return nome.replace(/ /g, '').length >= 4 && distancia(nome, alvo) <= 1
-  })))
+  })
+  return parecido ? { ...parecido, jeito: 'parecido' } : null
 }
+export const atorPeloPersonagem = (personagem, elenco = []) => casarPersonagem(personagem, elenco)?.ator ?? null
 
 /*
  * O ator do elenco de uma linha da tabela: pelo nome (todos os da célula, em ordem), depois pelo
@@ -126,21 +138,68 @@ export function atorPeloPersonagem(personagem, elenco = []) {
  *   linha: { original, originais?, personagem }  elenco: [{ id, nome, personagem, outrosNomes? }]
  */
 const nomesDoAtor = (p) => [p.nome, ...(p.outrosNomes || [])]
+/*
+ * jeito: o detalhe de como casou, para a prévia mostrar (rotuloDoCasamento) e a importação
+ * automática decidir (services/importarDublagem.js → linhasSeguras):
+ *   nome:       igual | outro-nome (um dos outros nomes do TMDB) | grafia (mesmoNomeDeAtor)
+ *   personagem: igual | sem-tratamento | parecido (casarPersonagem)
+ * noTmdb: o nome ou personagem como está no TMDB, quando é diferente do da tabela.
+ */
+const NADA = { ator: null, como: null, jeito: null, noTmdb: null }
 export function comoCasou(linha, elenco = []) {
   const nomes = linha.originais?.length ? linha.originais : [linha.original]
   for (const nome of nomes) {
-    const exato = elenco.find((p) => nomesDoAtor(p).some((n) => normal(n) && normal(n) === normal(nome)))
-    if (exato) return { ator: exato, como: 'nome' }
+    for (const p of elenco) {
+      const n = nomesDoAtor(p).find((x) => normal(x) && normal(x) === normal(nome))
+      if (n) return { ator: p, como: 'nome', jeito: n === p.nome ? 'igual' : 'outro-nome', noTmdb: n === p.nome ? null : n }
+    }
   }
   for (const nome of nomes) {
-    const parecido = elenco.find((p) => nomesDoAtor(p).some((n) => mesmoNomeDeAtor(n, nome)))
-    if (parecido) return { ator: parecido, como: 'nome' }
+    for (const p of elenco) {
+      const n = nomesDoAtor(p).find((x) => mesmoNomeDeAtor(x, nome))
+      if (n) return { ator: p, como: 'nome', jeito: 'grafia', noTmdb: n }
+    }
   }
-  if (!linha.personagem) return { ator: null, como: null }
-  const porPersonagem = atorPeloPersonagem(linha.personagem, elenco)
-  return porPersonagem ? { ator: porPersonagem, como: 'personagem' } : { ator: null, como: null }
+  if (!linha.personagem) return NADA
+  return peloPersonagem(linha.personagem, elenco)
+}
+
+/* a linha casada só pelo personagem (comoCasou e a ficha colada, que traz o personagem à esquerda) */
+export function peloPersonagem(personagem, elenco = []) {
+  const r = casarPersonagem(personagem, elenco)
+  if (!r) return NADA
+  return { ator: r.ator, como: 'personagem', jeito: r.jeito, noTmdb: r.jeito === 'igual' ? null : r.noTmdb }
+}
+
+/*
+ * O texto da prévia de importação: como a linha achou o ator. "parecido" pede conferência
+ * (uma letra de diferença) e não entra na importação automática.
+ *   { texto, conferir }
+ */
+export function rotuloDoCasamento({ como, jeito, noTmdb } = {}) {
+  const tmdb = noTmdb ? ` “${noTmdb}” no TMDB` : ''
+  if (como === 'nome') {
+    if (jeito === 'outro-nome') return { texto: `Pelo outro nome:${tmdb}`, conferir: false }
+    if (jeito === 'grafia') return { texto: `Nome escrito diferente:${tmdb}`, conferir: false }
+    return { texto: 'Pelo nome do ator', conferir: false }
+  }
+  if (como === 'personagem') {
+    if (jeito === 'sem-tratamento') return { texto: `Pelo personagem:${tmdb}`, conferir: false }
+    if (jeito === 'parecido') return { texto: `Personagem parecido, confira:${tmdb}`, conferir: true }
+    return { texto: 'Pelo personagem', conferir: false }
+  }
+  return null
 }
 export const atorDaLinha = (linha, elenco = []) => comoCasou(linha, elenco).ator
+
+/*
+ * O que a importação automática (e em lote) pode gravar sozinha (services/importarDublagem.js):
+ * ator do elenco ainda sem dublador e, se o ano da página não conferiu, só quem casou pelo NOME
+ * do ator (pelo personagem, sem o ano, pode ser o remake de mesmo nome). O personagem "parecido"
+ * (uma letra de diferença: "Thorn" ≈ "Aunt Thon") só com alguém conferindo na prévia.
+ */
+export const linhasSeguras = (resultado, anoBate) => (resultado?.linhas || [])
+  .filter((l) => l.situacao === 'novo' && l.jeito !== 'parecido' && (anoBate || l.como === 'nome'))
 
 /*
  * Antes de casar: elenco com nome fora do alfabeto latino ganha os outros nomes da pessoa
