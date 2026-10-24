@@ -26,3 +26,5 @@ export {
 } from './paginaServidor'
 // a lista de estúdios num documento (indices/estudios): a rotina de domingo e o editor
 export { montarIndiceEstudios, aplicarNoIndiceEstudios, VERSAO_INDICE_ESTUDIOS } from './indiceEstudios'
+// as pendências da importação (linhas sem ator no elenco do TMDB): a rotina diária (functions/pendencias.js)
+export { planejarPendencias, aplicarPlano, aplicarNoIndicePendencias, obrasParaConferir } from './pendenciasDublagem'

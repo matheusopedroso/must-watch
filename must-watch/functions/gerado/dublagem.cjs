@@ -171,11 +171,11 @@ var LIMITES = {
 	traducao: 300,
 	midia: 300
 };
-var texto$1 = (v, max) => String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
+var texto$2 = (v, max) => String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
 function limparVersao(v) {
 	const saida = {};
 	for (const c of CAMPOS) {
-		const valor = texto$1(v?.[c], LIMITES[c]);
+		const valor = texto$2(v?.[c], LIMITES[c]);
 		if (valor) saida[c] = valor;
 	}
 	return saida;
@@ -1222,7 +1222,7 @@ function preloadDoTopo(fundo) {
 //#endregion
 //#region src/utils/indiceEstudios.js
 var VERSAO_INDICE_ESTUDIOS = 1;
-var texto = (v, max) => String(v || "").trim().slice(0, max);
+var texto$1 = (v, max) => String(v || "").trim().slice(0, max);
 function entradaDoEstudio(dados = {}) {
 	const nome = limparNomeEstudio(dados?.nome);
 	const id = slugEstudio(nome);
@@ -1231,9 +1231,9 @@ function entradaDoEstudio(dados = {}) {
 		id,
 		nome,
 		desativado: dados?.desativado === true,
-		logo: texto(dados?.logo, 500),
-		localizacao: texto(dados?.localizacao, 160),
-		fundacao: texto(dados?.fundacao, 80),
+		logo: texto$1(dados?.logo, 500),
+		localizacao: texto$1(dados?.localizacao, 160),
+		fundacao: texto$1(dados?.fundacao, 80),
 		situacao: dados?.situacao === "encerrado" ? "encerrado" : "ativo"
 	};
 }
@@ -1317,6 +1317,340 @@ function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) {
 	return documento([...porId.values()], agora);
 }
 //#endregion
+//#region src/utils/correspondenciaWiki.js
+var palavras = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+var normal = (t) => palavras(t).join(" ");
+var semVogalLonga = (p) => p.replace(/ou|oo|oh(?![aeiou])/g, "o").replace(/uu/g, "u").replace(/ii/g, "i").replace(/aa/g, "a").replace(/ee/g, "e");
+function mesmoNomeDeAtor(a, b) {
+	const x = palavras(a);
+	const y = palavras(b);
+	if (!x.length || !y.length) return false;
+	if (x.join(" ") === y.join(" ") || x.join("") === y.join("")) return true;
+	const semIniciais = (l) => l.filter((p) => p.length > 1);
+	const xs = semIniciais(x);
+	const ys = semIniciais(y);
+	if (xs.length < 2 || ys.length < 2) return false;
+	const [x1, xn, y1, yn] = [
+		xs[0],
+		xs[xs.length - 1],
+		ys[0],
+		ys[ys.length - 1]
+	].map(semVogalLonga);
+	return x1 === y1 && xn === yn || x1 === yn && xn === y1;
+}
+var semAnotacao = (t) => String(t || "").replace(/\s*\([^)]*\)\s*$/, "");
+function mesmoPersonagem(a, b) {
+	const x = normal(semAnotacao(a));
+	const y = normal(semAnotacao(b));
+	if (!x || !y) return false;
+	if (x === y) return true;
+	const [menor, maior] = x.length < y.length ? [x, y] : [y, x];
+	return menor.split(" ").length >= 2 && ` ${maior} `.includes(` ${menor} `);
+}
+var TRATAMENTOS = /* @__PURE__ */ new Set([
+	"uncle",
+	"aunt",
+	"auntie",
+	"father",
+	"mother",
+	"brother",
+	"sister",
+	"grandma",
+	"grandpa",
+	"grandmother",
+	"grandfather",
+	"granny",
+	"old",
+	"young",
+	"little",
+	"big",
+	"mr",
+	"mrs",
+	"ms",
+	"miss",
+	"sir",
+	"lady",
+	"lord",
+	"master",
+	"madam",
+	"dr",
+	"doctor",
+	"prof",
+	"professor",
+	"detective",
+	"det",
+	"officer",
+	"sergeant",
+	"sgt",
+	"captain",
+	"capt",
+	"lieutenant",
+	"lt",
+	"inspector",
+	"agent",
+	"judge",
+	"king",
+	"queen",
+	"prince",
+	"princess",
+	"monk",
+	"abbot",
+	"pastor",
+	"reverend",
+	"rev",
+	"nong",
+	"phi",
+	"p",
+	"khun",
+	"pa",
+	"ta",
+	"yai",
+	"luang",
+	"por",
+	"mae",
+	"san",
+	"kun",
+	"chan",
+	"sama",
+	"oppa",
+	"unnie",
+	"tio",
+	"tia",
+	"padre",
+	"madre",
+	"dona",
+	"seu",
+	"sr",
+	"sra",
+	"srta",
+	"doutor",
+	"doutora",
+	"vovo",
+	"vo",
+	"frei",
+	"irma",
+	"irmao",
+	"mestre",
+	"delegado",
+	"delegada",
+	"detetive",
+	"policial",
+	"agente",
+	"capitao",
+	"sargento",
+	"rei",
+	"rainha",
+	"principe",
+	"princesa",
+	"don",
+	"dom"
+]);
+function semTratamento(texto) {
+	const lista = palavras(semAnotacao(texto));
+	let i = 0;
+	while (i < lista.length - 1 && TRATAMENTOS.has(lista[i])) i += 1;
+	const resto = lista.slice(i).join(" ");
+	return /[a-z]{2}/.test(resto) ? resto : lista.join(" ");
+}
+function distancia(a, b, limite = 1) {
+	if (Math.abs(a.length - b.length) > limite) return limite + 1;
+	let anterior = Array.from({ length: b.length + 1 }, (_, j) => j);
+	for (let i = 1; i <= a.length; i += 1) {
+		const atual = [i];
+		for (let j = 1; j <= b.length; j += 1) atual[j] = Math.min(anterior[j] + 1, atual[j - 1] + 1, anterior[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+		if (Math.min(...atual) > limite) return limite + 1;
+		anterior = atual;
+	}
+	return anterior[b.length];
+}
+var personagensDe = (p) => p?.personagem ? String(p.personagem).split(/\s+\/\s+/) : [];
+function unicoCom(elenco, teste) {
+	const achados = elenco.flatMap((p) => {
+		const c = personagensDe(p).find(teste);
+		return c ? [{
+			ator: p,
+			noTmdb: c
+		}] : [];
+	});
+	return achados.length === 1 ? achados[0] : null;
+}
+function casarPersonagem(personagem, elenco = []) {
+	const alvo = semTratamento(personagem);
+	if (!alvo) return null;
+	for (const p of elenco) {
+		const c = personagensDe(p).find((x) => mesmoPersonagem(x, personagem));
+		if (c) return {
+			ator: p,
+			jeito: "igual",
+			noTmdb: c
+		};
+	}
+	const semTitulo = unicoCom(elenco, (c) => semTratamento(c) === alvo);
+	if (semTitulo) return {
+		...semTitulo,
+		jeito: "sem-tratamento"
+	};
+	if (alvo.replace(/ /g, "").length < 4) return null;
+	const parecido = unicoCom(elenco, (c) => {
+		const nome = semTratamento(c);
+		return nome.replace(/ /g, "").length >= 4 && distancia(nome, alvo) <= 1;
+	});
+	return parecido ? {
+		...parecido,
+		jeito: "parecido"
+	} : null;
+}
+var nomesDoAtor = (p) => [p.nome, ...p.outrosNomes || []];
+var NADA = {
+	ator: null,
+	como: null,
+	jeito: null,
+	noTmdb: null
+};
+function comoCasou(linha, elenco = []) {
+	const nomes = linha.originais?.length ? linha.originais : [linha.original];
+	for (const nome of nomes) for (const p of elenco) {
+		const n = nomesDoAtor(p).find((x) => normal(x) && normal(x) === normal(nome));
+		if (n) return {
+			ator: p,
+			como: "nome",
+			jeito: n === p.nome ? "igual" : "outro-nome",
+			noTmdb: n === p.nome ? null : n
+		};
+	}
+	for (const nome of nomes) for (const p of elenco) {
+		const n = nomesDoAtor(p).find((x) => mesmoNomeDeAtor(x, nome));
+		if (n) return {
+			ator: p,
+			como: "nome",
+			jeito: "grafia",
+			noTmdb: n
+		};
+	}
+	if (!linha.personagem) return NADA;
+	return peloPersonagem(linha.personagem, elenco);
+}
+function peloPersonagem(personagem, elenco = []) {
+	const r = casarPersonagem(personagem, elenco);
+	if (!r) return NADA;
+	return {
+		ator: r.ator,
+		como: "personagem",
+		jeito: r.jeito,
+		noTmdb: r.jeito === "igual" ? null : r.noTmdb
+	};
+}
+function casarLinha(linha, elenco = [], { ficha = false } = {}) {
+	const pelaTabela = comoCasou(linha, elenco);
+	return pelaTabela.ator || !ficha ? pelaTabela : peloPersonagem(linha.original, elenco);
+}
+var texto = (v, max) => typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
+var itemDoIndice = ({ lista: _lista, ...resto }) => resto;
+function planejarPendencias(itens = [], elenco = [], atoresComVoz = /* @__PURE__ */ new Set()) {
+	const plano = {
+		gravar: [],
+		sugerir: [],
+		restam: []
+	};
+	const usados = /* @__PURE__ */ new Set();
+	for (const item of itens) {
+		const casou = casarLinha({
+			original: item.original,
+			originais: item.originais,
+			personagem: item.personagem
+		}, elenco, { ficha: item.origem === "ficha" });
+		const ator = casou.ator;
+		if (!ator?.id) {
+			plano.restam.push(item);
+			continue;
+		}
+		const atorId = String(ator.id);
+		const sugestao = {
+			atorId: Number(ator.id),
+			nome: texto(ator.nome, 120),
+			foto: ator.foto || null,
+			personagem: texto(ator.personagem, 160),
+			jeito: casou.jeito,
+			noTmdb: casou.noTmdb || null,
+			motivo: atoresComVoz.has(atorId) ? "ja-tem-voz" : casou.jeito === "parecido" ? "parecido" : null
+		};
+		if (usados.has(atorId) && !sugestao.motivo) sugestao.motivo = "repetido";
+		usados.add(atorId);
+		if (sugestao.motivo) plano.sugerir.push({
+			item,
+			sugestao
+		});
+		else plano.gravar.push({
+			item,
+			ator: {
+				id: Number(ator.id),
+				nome: sugestao.nome,
+				foto: sugestao.foto,
+				personagem: sugestao.personagem
+			}
+		});
+	}
+	return plano;
+}
+function aplicarPlano(itens = [], plano = {
+	gravar: [],
+	sugerir: []
+}) {
+	const gravados = new Set(plano.gravar.map(({ item }) => item.id));
+	const sugestoes = new Map(plano.sugerir.map(({ item, sugestao }) => [item.id, sugestao]));
+	return itens.filter((i) => !gravados.has(i.id)).map((i) => ({
+		...i,
+		sugestao: sugestoes.get(i.id) || null
+	}));
+}
+function lerIndicePendencias(doc) {
+	if (!doc?.dados) return {};
+	try {
+		const dados = typeof doc.dados === "string" ? JSON.parse(doc.dados) : doc.dados;
+		return dados && typeof dados === "object" && !Array.isArray(dados) ? dados : {};
+	} catch {
+		return {};
+	}
+}
+function montarIndicePendencias(mapa = {}, agora = Date.now()) {
+	const limpo = Object.fromEntries(Object.entries(mapa).filter(([, e]) => e?.itens?.length));
+	return {
+		versao: 1,
+		atualizadoEm: agora,
+		total: Object.values(limpo).reduce((t, e) => t + e.itens.length, 0),
+		dados: JSON.stringify(limpo)
+	};
+}
+function aplicarNoIndicePendencias(doc, mudancas = [], agora = Date.now()) {
+	const mapa = lerIndicePendencias(doc);
+	for (const m of mudancas) {
+		if (!m?.chave) continue;
+		const antes = mapa[m.chave];
+		if (m.itens && !m.itens.length) {
+			delete mapa[m.chave];
+			continue;
+		}
+		if (!m.itens && !antes) continue;
+		const obra = m.obra || antes || {};
+		mapa[m.chave] = {
+			titulo: texto(obra.titulo, 200) || m.chave,
+			tipo: obra.tipo === "serie" ? "serie" : "filme",
+			id: Number(obra.id) || Number(String(m.chave).split(":")[1]) || null,
+			ano: obra.ano ? String(obra.ano).slice(0, 4) : null,
+			desde: antes?.desde || agora,
+			conferidoEm: m.conferidoEm || antes?.conferidoEm || null,
+			itens: m.itens ? m.itens.map(itemDoIndice) : antes.itens
+		};
+	}
+	return montarIndicePendencias(mapa, agora);
+}
+function obrasParaConferir(doc, maximo = 150) {
+	return Object.entries(lerIndicePendencias(doc)).sort(([, a], [, b]) => (a.conferidoEm || 0) - (b.conferidoEm || 0)).slice(0, maximo).map(([chave, e]) => ({
+		chave,
+		...e
+	}));
+}
+//#endregion
 exports.MAXIMO_PARTE_CREDITOS = MAXIMO_PARTE_CREDITOS;
 exports.MAXIMO_POR_ARQUIVO = MAXIMO_POR_ARQUIVO;
 exports.NOME_SITE = NOME_SITE;
@@ -1326,6 +1660,8 @@ exports.VERSAO_INDICE_ESTUDIOS = VERSAO_INDICE_ESTUDIOS;
 exports.analisarPersonagem = analisarPersonagem;
 exports.aplicarFichaNoIndice = aplicarFichaNoIndice;
 exports.aplicarNoIndiceEstudios = aplicarNoIndiceEstudios;
+exports.aplicarNoIndicePendencias = aplicarNoIndicePendencias;
+exports.aplicarPlano = aplicarPlano;
 exports.arquivoDoCaminho = arquivoDoCaminho;
 exports.arquivosDoMapa = arquivosDoMapa;
 exports.caminhoDaObra = caminhoDaObra;
@@ -1369,12 +1705,14 @@ exports.montarIndiceBusca = montarIndiceBusca;
 exports.montarIndiceEstudios = montarIndiceEstudios;
 exports.nomeComAno = nomeComAno;
 exports.normalizarFicha = normalizarFicha;
+exports.obrasParaConferir = obrasParaConferir;
 exports.ordenarPorDestaque = ordenarPorDestaque;
 exports.parteDaLista = parteDaLista;
 exports.partesDe = partesDe;
 exports.personagemDeDestaque = personagemDeDestaque;
 exports.pesoDoPersonagem = pesoDoPersonagem;
 exports.pessoasDaFicha = pessoasDaFicha;
+exports.planejarPendencias = planejarPendencias;
 exports.preloadDoTopo = preloadDoTopo;
 exports.resumir = resumir;
 exports.slugEstudio = slugEstudio;

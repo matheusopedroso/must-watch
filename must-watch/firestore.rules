@@ -250,6 +250,15 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow write: if false;
     }
+    // pendências da importação (linhas sem ator no elenco do TMDB): só o admin; a rotina diária
+    // (functions/pendencias.js) grava pelo servidor. utils/pendenciasDublagem.js
+    match /pendencias/{chave} {
+      allow read, delete: if isAdmin();
+      allow write: if isAdmin()
+        && request.resource.data.chave == chave
+        && request.resource.data.itens is list
+        && request.resource.data.itens.size() <= 60;
+    }
     match /edicoes/{id} {
       allow read: if isAdmin();
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['desfeita', 'desfeitaEm']);

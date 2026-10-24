@@ -16,6 +16,7 @@ import CoberturaDublagem from '@/components/CoberturaDublagem.vue'
 import ConferirVinculosWiki from '@/components/admin/ConferirVinculosWiki.vue'
 import PaginasAlteradasWiki from '@/components/admin/PaginasAlteradasWiki.vue'
 import ParaConferir from '@/components/admin/ParaConferir.vue'
+import PendenciasImportacao from '@/components/admin/PendenciasImportacao.vue'
 import IndiceBuscaDubladores from '@/components/IndiceBuscaDubladores.vue'
 import SaudeDocumentos from '@/components/SaudeDocumentos.vue'
 import { contarProblemasDublagemFirebase, listarProblemasDublagemFirebase, resolverProblemasDublagemFirebase } from '@/services/firebase/auditoria'
@@ -185,6 +186,8 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
     <h2 class="grupo-titulo m-t-default">Outras conferências</h2>
     <!-- importadas sozinhas, ainda não conferidas (o selo "Conferida" depende disso) -->
     <ParaConferir />
+    <!-- linhas da ficha sem ator no elenco do TMDB: a rotina grava quando o ator aparecer -->
+    <PendenciasImportacao />
     <!-- dublagem que veio da página de outra versão (remake de mesmo nome): ano da página ≠ ano da obra -->
     <ConferirVinculosWiki />
     <PaginasAlteradasWiki />

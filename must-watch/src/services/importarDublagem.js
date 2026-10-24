@@ -16,7 +16,7 @@ import { lembrarNomeLatino } from '@/services/nomesLatinos'
 import { nomeLatino } from '@/utils/nomeLatino'
 import { dubladorDoApp } from '@/utils/dubladorParecido'
 import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
-import { avaliarPagina, comoCasou, linhasSeguras, peloPersonagem, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
+import { avaliarPagina, casarLinha, comoCasou, linhasSeguras, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
 
 export const mesmoDublador = (a, b) =>
   (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
@@ -143,15 +143,12 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
     // nome (também escrito diferente: "Richard S. Castellano"), depois personagem (utils/correspondenciaWiki.js)
     // fichas costumam trazer só o personagem à esquerda ("Homer: Carlos Alberto"; "Phol" para o
     // "Uncle Phol" do TMDB): as mesmas regras do personagem da wiki (utils/correspondenciaWiki.js)
-    const pelaTabela = comoCasou(linha, elenco)
-    const casou = pelaTabela.ator || ehWiki ? pelaTabela : peloPersonagem(linha.original, elenco)
+    const casou = casarLinha(linha, elenco, { ficha: !ehWiki })
     const { ator, como, jeito, noTmdb } = casou
-    // sem ator no elenco não vale a pena buscar os dubladores no TMDB
-    const lidos = ator
-      ? await Promise.all(linha.dubladores.map((d) => dubladorNoTmdb(d, validas)))
-      : linha.dubladores.map((d) => ({ id: null, nome: corrigirNome(d.nome), foto: null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: [], observacao: d.observacao || null, versoes: d.versoes || [] }))
-    // duas grafias da mesma pessoa ("Tai Keplmair" e "Tatiane Kelpmair") viram uma só
-    const dubladores = lidos.filter((d, i) => lidos.findIndex((x) => mesmoDublador(x, d)) === i)
+    // sem ator no elenco a prévia não busca os dubladores no TMDB (só ao guardar a pendência)
+    const dubladores = ator
+      ? await dubladoresNoTmdb(linha, validas)
+      : unicos(linha.dubladores.map((d) => ({ id: null, nome: corrigirNome(d.nome), foto: null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: [], observacao: d.observacao || null, versoes: d.versoes || [] })))
     const existentes = ator ? existentesDe(ator.id) : []
 
     const novos = dubladores.filter((d) => !existentes.some((e) => mesmoDublador(e, d)))
@@ -177,6 +174,21 @@ export async function montarLinhas(wikitexto, midia, existentesDe) {
     ? normalizarFicha(lerFichaDublagem(wikitexto))
     : normalizarFicha({ versoes: [{ ...lido.ficha, estudio: lido.estudios.length === 1 ? lido.estudios[0] : '' }] })
   return { linhas, estudios: lido.estudios, adicionais: lido.adicionais, infobox, ficha: ficha.versoes.length ? ficha : null }
+}
+
+// duas grafias da mesma pessoa ("Tai Keplmair" e "Tatiane Kelpmair") viram uma só
+const unicos = (lidos) => lidos.filter((d, i) => lidos.findIndex((x) => mesmoDublador(x, d)) === i)
+const dubladoresNoTmdb = async (linha, validas) => unicos(await Promise.all(linha.dubladores.map((d) => dubladorNoTmdb(d, validas))))
+
+/*
+ * A linha sem ator vira pendência (utils/pendenciasDublagem.js): os dubladores dela procurados
+ * no TMDB como os das outras, para a rotina gravar a pessoa certa quando o ator aparecer.
+ * → a lista pronta para gravar (listaFinal)
+ */
+export async function listaDaPendencia(linhaPrevia, midia, estudioPadrao = null) {
+  const validas = midia?.tipo === 'serie' ? numerosTemporadas(midia) : []
+  const dubladores = await dubladoresNoTmdb(linhaPrevia.linha, validas)
+  return listaFinal({ existentes: [], dubladores, novos: dubladores, origem: linhaPrevia.origem }, estudioPadrao)
 }
 
 /* Lista final de um ator: mantém os existentes (completando o que falta) e soma os novos */

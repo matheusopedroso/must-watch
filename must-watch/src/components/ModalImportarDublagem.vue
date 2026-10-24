@@ -6,7 +6,9 @@ import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { WIKI_NOME } from '@/utils/fontes'
 import { buscarPaginasWiki, fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki/api'
-import { estudiosUsados, listaFinal, montarLinhas } from '@/services/importarDublagem'
+import { estudiosUsados, listaDaPendencia, listaFinal, montarLinhas } from '@/services/importarDublagem'
+import { idDaPendencia, linkElencoNoTmdb, pendenciaDaLinha } from '@/utils/pendenciasDublagem'
+import { useContaStore } from '@/stores/conta'
 import { registrarEdicaoVista } from '@/utils/paginasAlteradas'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
@@ -25,6 +27,7 @@ const emit = defineEmits(['fechar', 'concluido'])
 const dublagens = useDublagensStore()
 const estudios = useEstudiosStore()
 const ui = useUiStore()
+const conta = useContaStore()
 
 const etapa = ref('busca')        // busca | previa
 const termo = ref('')
@@ -43,6 +46,18 @@ const adicionais = ref([])
 const estudiosDaPagina = ref([])
 
 const selecionadas = computed(() => linhas.value.filter((l) => l.marcada))
+/*
+ * Linhas sem ator no elenco do TMDB (o elenco de lançamento costuma vir incompleto): o admin
+ * guarda como pendência, e a rotina diária grava quando o ator aparecer (utils/pendenciasDublagem.js).
+ */
+const guardaPendencias = computed(() => Boolean(conta.usuario?.admin))
+const pendentes = computed(() => (guardaPendencias.value ? linhas.value.filter((l) => l.situacao === 'sem-ator') : []))
+const elencoNoTmdb = computed(() => linkElencoNoTmdb(props.midia?.chave))
+const textoImportar = computed(() => {
+  if (salvando.value) return 'Importando…'
+  if (!selecionadas.value.length && pendentes.value.length) return `Guardar ${pendentes.value.length} pendente${pendentes.value.length === 1 ? '' : 's'}`
+  return `Importar ${selecionadas.value.length}`
+})
 const nadaNovo = computed(() => etapa.value === 'previa' && !linhas.value.some((l) => l.situacao === 'novo' || l.situacao === 'soma'))
 
 // immediate: o modal baixa no primeiro uso e já monta aberto (sem isso, a 1ª abertura vinha sem a busca)
@@ -162,10 +177,37 @@ const ROTULO_SITUACAO = {
   'sem-ator': 'Ator não está no elenco do TMDB',
 }
 
+/*
+ * As linhas sem ator viram pendência; as que agora casaram saem dela (a pendência de uma
+ * importação anterior resolvida por esta). Falhar aqui não desfaz a importação. → quantas ficaram
+ */
+async function guardarPendencias(padrao) {
+  if (!guardaPendencias.value || !props.midia?.chave) return 0
+  try {
+    const novos = (await Promise.all(pendentes.value.map(async (l) => pendenciaDaLinha(l, await listaDaPendencia(l, props.midia, padrao))))).filter(Boolean)
+    for (const nome of estudiosUsados(novos.map((n) => ({ novos: n.lista })), padrao)) await estudios.adicionar(nome)
+    const resolvidos = linhas.value.filter((l) => l.ator).map((l) => idDaPendencia(l.linha)).filter(Boolean)
+    const { guardarPendenciasFirebase } = await import('@/services/firebase/dublagens/pendencias')
+    await guardarPendenciasFirebase(props.midia, novos, resolvidos)
+    return novos.length
+  } catch (erro) {
+    console.warn('[Must Watch] Pendências da importação não foram guardadas:', erro?.message || erro)
+    return 0
+  }
+}
+
 async function importar() {
-  if (!selecionadas.value.length || salvando.value) return
+  if ((!selecionadas.value.length && !pendentes.value.length) || salvando.value) return
   salvando.value = true
   const padrao = estudio.value.trim() || null
+
+  // só pendências (nenhuma linha nova para gravar agora)
+  if (!selecionadas.value.length) {
+    const guardadas = await guardarPendencias(padrao)
+    salvando.value = false
+    emit('concluido', { importados: 0, total: 0, aviso: guardadas ? avisoPendentes(guardadas) : 'Não deu para guardar as pendências agora.' })
+    return
+  }
 
   // cadastra na lista do seletor todos os estúdios que serão usados
   for (const nome of estudiosUsados(selecionadas.value, padrao)) await estudios.adicionar(nome)
@@ -180,14 +222,18 @@ async function importar() {
     { ...(fonte.value ? { fonte: fonte.value } : {}), ...(fichaDublagem.value ? { ficha: fichaDublagem.value } : {}), revisao: 'conferida' },
   )
 
-  salvando.value = false
   const ok = r === true || Boolean(r?.ok)
+  const guardadas = ok ? await guardarPendencias(padrao) : 0
+  salvando.value = false
   // reimportou: esta edição da página já foi vista (Auditoria → Páginas que mudaram)
   if (ok && fonte.value?.revid) registrarEdicaoVista(props.midia?.chave, fonte.value.revid)
   const total = entradas.length
-  // aviso: o editor (pedido ao admin, obras que faltam hoje ou o limite do dia)
-  emit('concluido', { importados: ok ? total : 0, total, aviso: r?.aviso || null })
+  // aviso: o editor (pedido ao admin, obras que faltam hoje ou o limite do dia); ou as pendências
+  const aviso = r?.aviso || (guardadas ? `${total} ${total === 1 ? 'importada' : 'importadas'} ✓ · ${avisoPendentes(guardadas)}` : null)
+  emit('concluido', { importados: ok ? total : 0, total, aviso })
 }
+
+const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendentes'} até o ator aparecer no TMDB`
 </script>
 
 <template>
@@ -301,6 +347,10 @@ async function importar() {
             <span v-if="l.situacao === 'soma'" class="previa-atual">
               Já cadastrado: {{ l.existentes.map((d) => d.nome).join(', ') }}
             </span>
+            <span v-if="l.situacao === 'sem-ator' && guardaPendencias" class="previa-pendente">
+              Fica pendente: entra sozinho quando o ator aparecer no TMDB.
+              <a v-if="elencoNoTmdb" :href="elencoNoTmdb" target="_blank" rel="noopener" @click.stop>Completar elenco no TMDB</a>
+            </span>
           </div>
           <span class="selo">{{ ROTULO_SITUACAO[l.situacao] }}</span>
         </label>
@@ -325,8 +375,8 @@ async function importar() {
 
       <div class="acoes">
         <button class="btn-secundario" type="button" :disabled="salvando" @click="etapa = 'busca'">Voltar</button>
-        <button class="btn-principal" type="button" :aria-busy="salvando" :disabled="salvando || !selecionadas.length" @click="importar">
-          {{ salvando ? 'Importando…' : `Importar ${selecionadas.length}` }}
+        <button class="btn-principal" type="button" :aria-busy="salvando" :disabled="salvando || (!selecionadas.length && !pendentes.length)" @click="importar">
+          {{ textoImportar }}
         </button>
       </div>
     </template>
@@ -366,6 +416,8 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted
 .aviso-estudio { margin: 8px 4px 0; line-height: 1.5; }
 .rotulo { display: block; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .previa-item.sem-ator, .previa-item.igual { opacity: 0.55; cursor: default; }
+.previa-item.sem-ator:has(.previa-pendente) { opacity: 0.8; }
+.previa-pendente a { color: var(--gold); text-underline-offset: 3px; }
 /* casou por um personagem parecido: a borda chama a atenção mesmo desmarcada */
 .previa-item.conferir { border-style: dashed; border-color: rgba(var(--gold-rgb), 0.7); }
 .previa-info .previa-voz { white-space: normal; line-height: 1.45; }

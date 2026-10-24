@@ -193,6 +193,16 @@ export function rotuloDoCasamento({ como, jeito, noTmdb } = {}) {
 export const atorDaLinha = (linha, elenco = []) => comoCasou(linha, elenco).ator
 
 /*
+ * A linha da importação inteira: comoCasou e, na ficha colada (que traz o personagem à esquerda:
+ * "Phol: Marcelo Campos"), o texto da esquerda como personagem. A mesma regra na prévia
+ * (services/importarDublagem.js) e nas pendências que a rotina confere (utils/pendenciasDublagem.js).
+ */
+export function casarLinha(linha, elenco = [], { ficha = false } = {}) {
+  const pelaTabela = comoCasou(linha, elenco)
+  return pelaTabela.ator || !ficha ? pelaTabela : peloPersonagem(linha.original, elenco)
+}
+
+/*
  * O que a importação automática (e em lote) pode gravar sozinha (services/importarDublagem.js):
  * ator do elenco ainda sem dublador e, se o ano da página não conferiu, só quem casou pelo NOME
  * do ator (pelo personagem, sem o ano, pode ser o remake de mesmo nome). O personagem "parecido"

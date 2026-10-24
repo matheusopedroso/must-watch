@@ -202,8 +202,10 @@ function podeTentar(dadosEditor, campo = 'ultimaTentativa', agora = Date.now()) 
  *   existentes: Set com os caminhos ("dubladores/123", "atoresDublados/6384") que já existem
  * → [[caminho, valor, opcoes?]]; opcoes.substituirFicha: a ficha nova troca a anterior inteira
  */
-function gravacoesDoEditor(chave, conferido, obra, atual, existentes, apagar, agora = Date.now()) {
+// mais: outros extras da gravação (as pendências mandam revisao: 'automatica', functions/pendencias.js)
+function gravacoesDoEditor(chave, conferido, obra, atual, existentes, apagar, agora = Date.now(), mais = {}) {
   const { gravacoes } = montarGravacoesDublagem(chave, conferido.entradas, obra, {
+    ...mais,
     ...(conferido.ficha ? { ficha: conferido.ficha } : {}),
     ...(conferido.fonte ? { fonte: conferido.fonte } : {}),
     versoesDaObra: versoesDe(atual?.ficha),
@@ -250,9 +252,11 @@ async function buscarObraNoTmdb(chave, chaveTmdb) {
   const r = await fetch(url, { signal: AbortSignal.timeout(8000) })
   if (!r.ok) throw new Error(`TMDB ${r.status}`)
   const d = await r.json()
+  // o personagem também: as pendências da importação casam por ele (functions/pendencias.js)
   const elenco = new Map()
   for (const p of [...(d.aggregate_credits?.cast || []), ...(d.credits?.cast || [])]) {
-    if (p?.id && !elenco.has(p.id)) elenco.set(p.id, { nome: String(p.name || '').slice(0, 120), foto: p.profile_path || null })
+    const personagem = String(p?.character || p?.roles?.[0]?.character || '').slice(0, 200) || null
+    if (p?.id && !elenco.has(p.id)) elenco.set(p.id, { nome: String(p.name || '').slice(0, 120), foto: p.profile_path || null, personagem })
   }
   const data = serie ? d.first_air_date : d.release_date
   return {
@@ -445,6 +449,6 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 }
 
 module.exports = {
-  registrar, conferirPedido, conferirValor, contarUso, podeTentar, gravacoesDoEditor, fotoDaEdicao, obraNoTmdb, diaLocal, pessoaDe, limparDublador,
+  registrar, conferirPedido, conferirValor, contarUso, podeTentar, gravacoesDoEditor, fotoDaEdicao, obraNoTmdb, buscarObraNoTmdb, diaLocal, pessoaDe, limparDublador,
   LIMITE_PADRAO,
 }
