@@ -16,10 +16,8 @@ import { RouterLink, useRoute } from 'vue-router'
 import { onKeyStroke } from '@vueuse/core'
 import AvatarConta from '@/components/AvatarConta.vue'
 import IconeSecao from '@/components/perfil/IconeSecao.vue'
-import { itensDoPerfil } from '@/components/perfil/secoes'
+import { itensDoMenu } from '@/components/perfil/secoes'
 import { useContaStore } from '@/stores/conta'
-import { useAvisosStore } from '@/stores/avisos'
-import { useUiStore } from '@/stores/ui'
 import { useSairDaConta } from '@/composables/useSairDaConta'
 
 const props = defineProps({
@@ -29,7 +27,6 @@ const props = defineProps({
 const CARENCIA_MS = 180
 
 const conta = useContaStore()
-const avisos = useAvisosStore()
 const sair = useSairDaConta()
 const route = useRoute()
 
@@ -49,18 +46,12 @@ watch(() => props.oculto, (sumiu) => { if (sumiu) fechar() })
 onBeforeUnmount(cancelar)
 
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
-// as mesmas linhas da tela do Perfil, na mesma ordem (components/perfil/secoes.js)
-const meusItens = computed(() => itensDoPerfil(ehAdmin.value))
-const naoVistos = computed(() => avisos.naoVistos.length)
+// curto: Perfil, Editar perfil, Importar, Configurações (e plano/admin para o admin) —
+// components/perfil/secoes.js → ORDEM_MENU. Vozes, retrospectiva e "Reportar" ficam no Perfil e em Ajuda.
+const meusItens = computed(() => itensDoMenu(ehAdmin.value, conta.conectadoGoogle))
 
 const nome = computed(() => conta.usuario?.nome || (conta.conectadoGoogle ? 'Conta Google' : 'Visitante'))
 const recado = computed(() => (conta.conectadoGoogle ? conta.usuario?.email : 'Dados só neste aparelho'))
-
-const ui = useUiStore()
-function relatar() {
-  fechar()
-  ui.abrirRelato()
-}
 
 async function sairDaqui() {
   fechar()
@@ -101,6 +92,10 @@ async function sairDaqui() {
         </RouterLink>
 
         <div class="itens p-sx">
+          <RouterLink to="/ajustes" class="item d-flex align-center gap-sx p-sx radius-md" role="menuitem" @click="fechar">
+            <IconeSecao nome="conta" />
+            <span>Perfil</span>
+          </RouterLink>
           <RouterLink
             v-for="item in meusItens"
             :key="item.id"
@@ -111,15 +106,9 @@ async function sairDaqui() {
           >
             <IconeSecao :nome="item.icone" />
             <span>{{ item.titulo }}</span>
-            <i v-if="item.id === 'avisos' && naoVistos" class="contador">{{ naoVistos > 9 ? '9+' : naoVistos }}</i>
           </RouterLink>
 
-          <!-- "Reportar um problema": modal global (components/app/ModalRelato.vue) -->
-          <button type="button" class="item d-flex align-center gap-sx p-sx radius-md" role="menuitem" @click="relatar">
-            <IconeSecao nome="relatar" />
-            <span>Reportar um problema</span>
-          </button>
-
+          <span v-if="conta.conectadoGoogle" class="separador" aria-hidden="true"></span>
           <button v-if="conta.conectadoGoogle" type="button" class="item perigo d-flex align-center gap-sx p-sx radius-md" role="menuitem" @click="sairDaqui">
             <IconeSecao nome="sair" />
             <span>Sair da conta</span>
@@ -132,6 +121,7 @@ async function sairDaqui() {
 
 <style scoped>
 .menu-perfil { position: relative; }
+.separador { display: block; height: 1px; margin: 8px; background: rgba(244, 237, 224, 0.08); }
 /* o mesmo botão redondo de antes (e do sininho ao lado) */
 .foto {
   width: 40px;
@@ -218,21 +208,6 @@ async function sairDaqui() {
 }
 .item:hover svg { color: var(--gold); }
 .item > span { flex: 1; min-width: 0; }
-.contador {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: var(--gold);
-  color: var(--sobre-destaque);
-  font-size: 11px;
-  font-style: normal;
-  font-weight: 800;
-  line-height: 1;
-}
 .item.perigo { color: var(--erro); }
 .item.perigo:hover { background: rgba(217, 138, 120, 0.1); color: var(--erro); }
 .item.perigo:hover svg { color: var(--erro); }

@@ -6,8 +6,8 @@
  *   à esquerda: os números (NumerosPerfil.vue) e as faixas — Séries e Filmes (com a faixa colorida
  *               do status e a sua nota; "Ver tudo" abre Perfil → Séries / Filmes), Quero ver,
  *               suas listas e as vozes que você segue;
- *   à direita:  os Ajustes, as mesmas linhas de antes (components/perfil/secoes.js), mais
- *               "Reportar um problema" e "Sair da conta". No celular, vão para o fim.
+ *   à direita:  os atalhos (components/perfil/secoes.js → itensDoPerfil: vozes, retrospectiva,
+ *               Configurações…) e "Sair da conta". No celular, vão para o fim.
  *
  * Tudo sai do que já está carregado em memória (histórico, listas e acompanhamento vêm do
  * localStorage na abertura): nenhuma leitura a mais no Firestore. Faixa vazia não aparece.
@@ -28,7 +28,6 @@ import { useHistoricoStore } from '@/stores/historico'
 import { useListasStore } from '@/stores/listas'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useAvisosStore } from '@/stores/avisos'
-import { useUiStore } from '@/stores/ui'
 import { useSairDaConta } from '@/composables/useSairDaConta'
 import { usePlano } from '@/composables/usePlano'
 import { nomeDoPlano } from '@/utils/planos'
@@ -47,7 +46,6 @@ const historico = useHistoricoStore()
 const listas = useListasStore()
 const acompanhamento = useAcompanhamentoStore()
 const avisos = useAvisosStore()
-const ui = useUiStore()
 const sair = useSairDaConta()
 
 const LIMITE = 20 // itens por faixa: o resto fica no "Ver tudo"
@@ -88,7 +86,7 @@ const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 const linhas = computed(() => itensDoPerfil(ehAdmin.value))
 function seloDe(id) {
   const novos = avisos.naoVistos.length
-  if (id === 'avisos' && novos) return `${novos} ${novos === 1 ? 'novo' : 'novos'}`
+  if (id === 'configuracoes' && novos) return `${novos} ${novos === 1 ? 'aviso' : 'avisos'}`
   if (id === 'vozes' && vozes.value.length) return String(vozes.value.length)
   if (id === 'plano') return (versaoDaMatriz.value, nomeDoPlano(meuPlano.value))
   return ''
@@ -169,8 +167,8 @@ function seloDe(id) {
     </div>
 
     <aside class="lateral d-grid gap-sx" aria-labelledby="pf-ajustes-titulo">
-      <h2 id="pf-ajustes-titulo" class="section-kicker m-0">Ajustes</h2>
-      <!-- a ordem é a de ORDEM_PERFIL (components/perfil/secoes.js), a mesma do menu do topo no PC -->
+      <h2 id="pf-ajustes-titulo" class="section-kicker m-0">Atalhos</h2>
+      <!-- a ordem é a de ORDEM_PERFIL (components/perfil/secoes.js); "Reportar um problema" mora em Configurações → Ajuda -->
       <LinhaPerfil
         v-for="item in linhas"
         :key="item.id"
@@ -180,10 +178,6 @@ function seloDe(id) {
         :selo="seloDe(item.id)"
       >
         <template #icone><IconeSecao :nome="item.icone" /></template>
-      </LinhaPerfil>
-
-      <LinhaPerfil titulo="Reportar um problema" descricao="Algo estranho, dublagem errada ou uma ideia" @acionar="ui.abrirRelato()">
-        <template #icone><IconeSecao nome="relatar" /></template>
       </LinhaPerfil>
 
       <LinhaPerfil v-if="conta.conectadoGoogle" titulo="Sair da conta" descricao="Seus dados continuam salvos na conta" perigo @acionar="sair">

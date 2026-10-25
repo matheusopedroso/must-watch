@@ -2,18 +2,21 @@
 /*
  * Perfil (/ajustes). Duas telas no mesmo endereço:
  *
- *   sem ?aba   → o perfil (components/perfil/PainelPerfil.vue): banner, números, faixas e ajustes
- *   com ?aba=x → a seção x, com voltar
+ *   sem ?aba   → o perfil (components/perfil/PainelPerfil.vue): banner, números, faixas e atalhos
+ *   com ?aba=x → Configurações, aberta na aba x
  *
- * Cada linha é um link de verdade (push no histórico), então o voltar do navegador e o gesto
- * do celular devolvem para a lista — que é o que a pessoa espera de uma tela que entra em
- * seções. Os endereços antigos continuam valendo: ?aba=avisos é o que as notificações já
- * enviadas abrem, e ?aba=conteudo&abrir=streamings é o atalho do chip de streamings.
+ * Configurações é UMA tela no padrão das outras (TopoPagina: "‹ Perfil", o título e as abas à
+ * direita), na largura da Início: Conta · Importar · Conteúdo · Aparência · Notificações · Ajuda
+ * (· Admin). As abas e a ordem vêm de components/perfil/secoes.js. Trocar de aba troca o ?aba
+ * (replace: o voltar sai de Configurações, não passa por cada aba).
+ * Os endereços antigos continuam valendo: ?aba=avisos é o que as notificações já enviadas abrem,
+ * ?aba=conteudo&abrir=streamings é o atalho do chip de streamings, ?aba=conteudo&parte=aparencia
+ * abre a Aparência e ?aba=conta&editar=1 (menu da foto) abre "Editar perfil".
  */
-import { computed, ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
-import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import TopoPagina from '@/components/TopoPagina.vue'
 import BotaoVoltar from '@/components/BotaoVoltar.vue'
 import TraktIntegracao from '@/components/TraktIntegracao.vue'
 import LetterboxdImportar from '@/components/ajustes/LetterboxdImportar.vue'
@@ -36,43 +39,54 @@ import ModalEditarPerfil from '@/components/ajustes/ModalEditarPerfil.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import IconeSecao from '@/components/perfil/IconeSecao.vue'
 import PainelPerfil from '@/components/perfil/PainelPerfil.vue'
-import { secaoPorId } from '@/components/perfil/secoes'
+import { abasDeConfiguracao, secaoDaUrl } from '@/components/perfil/secoes'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
 import { useAvisosStore } from '@/stores/avisos'
+import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useUiStore } from '@/stores/ui'
-import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
+import { usePlano } from '@/composables/usePlano'
+import { nomeDoPlano } from '@/utils/planos'
+import { EMAIL_CONTATO, mailtoContato } from '@/utils/dominio'
 
 const route = useRoute()
+const router = useRouter()
 const config = useConfigStore()
 const conta = useContaStore()
 const ui = useUiStore()
 const avisos = useAvisosStore()
+const acompanhamento = useAcompanhamentoStore()
+const plano = usePlano()
 avisos.iniciar()
 
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 // quem tem acesso ao beta e não é admin acompanha as próprias sugestões
 const podeSugerir = computed(() => Boolean(conta.usuario?.acesso) && !ehAdmin.value && conta.usuario?.anonimo === false)
 
-/* a seção aberta, ou null (= o perfil). ?aba desconhecida, ou de admin sem ser admin, cai no perfil */
-const secao = computed(() => {
-  const id = typeof route.query.aba === 'string' ? route.query.aba : ''
-  const achada = secaoPorId(id)
-  return achada && (!achada.soAdmin || ehAdmin.value) ? achada : null
+/* a aba aberta, ou null (= o perfil). ?aba desconhecida, ou de admin sem ser admin, cai no perfil */
+const secao = computed(() => secaoDaUrl(route.query, ehAdmin.value))
+const abas = computed(() => abasDeConfiguracao(ehAdmin.value).map((s) => ({
+  id: s.id,
+  rotulo: s.titulo,
+  total: s.id === 'avisos' && avisos.naoVistos.length ? avisos.naoVistos.length : undefined,
+})))
+const aba = computed({
+  get: () => secao.value?.id || '',
+  // só o ?aba: o resto (?abrir, ?trakt, ?parte…) é de quem chegou, não da aba nova
+  set: (id) => router.replace({ name: 'ajustes', query: { aba: id } }),
 })
 
-/*
- * Conteúdo e Aparência: duas abas na mesma seção (?parte=aparencia). Quem chega pelo endereço
- * antigo ?aba=aparencia já cai na segunda.
- */
-const PARTES = secaoPorId('conteudo').partes
-const parte = useAbaNaUrl({
-  validas: PARTES.map((p) => p.id),
-  padrao: () => (route.query.aba === 'aparencia' ? 'aparencia' : 'conteudo'),
-  parametro: 'parte',
-})
+const nomeDoMeuPlano = computed(() => (plano.versao.value, nomeDoPlano(plano.plano.value)))
+const totalVozes = computed(() => acompanhamento.listaDubladoresSeguidos().length)
 
+/* "Editar perfil" do menu da foto: ?aba=conta&editar=1 abre o modal (e o ?editar sai do endereço) */
 const editandoPerfil = ref(false)
+watch(() => route.query.editar, (editar) => {
+  if (!editar) return
+  if (conta.conectadoGoogle) editandoPerfil.value = true
+  const { editar: _fora, ...resto } = route.query
+  router.replace({ query: resto })
+}, { immediate: true })
 
 async function entrar() {
   const ok = await conta.entrarGoogle()
@@ -99,30 +113,32 @@ async function solicitarConteudoAdulto() {
   <!-- ───────────────────────── o perfil ───────────────────────── -->
   <PainelPerfil v-if="!secao" @entrar="entrar" @editar="editandoPerfil = true" />
 
-  <!-- ──────────────────────── uma seção ───────────────────────── -->
+  <!-- ─────────────────────── Configurações ────────────────────── -->
   <template v-else>
-    <div class="pf pf-voltar-linha">
-      <!-- quem chegou pelo link de uma notificação não tem o Perfil no histórico: o chip
-           abre o Perfil mesmo assim (ver BotaoVoltar) -->
-      <BotaoVoltar :para="{ name: 'ajustes' }" rotulo="Perfil" />
-    </div>
+    <TopoPagina titulo="Configurações" :descricao="secao.descricao">
+      <template #voltar><BotaoVoltar :para="{ name: 'ajustes' }" rotulo="Perfil" /></template>
+      <template #direita><Abas v-model="aba" :abas="abas" rotulo="Configurações" direita /></template>
+    </TopoPagina>
 
-    <CabecalhoTela :titulo="secao.titulo" :subtitulo="secao.subtitulo" />
-
-    <div class="pf d-flex gap-sx">
+    <div class="config" :class="`config-${secao.layout}`">
       <template v-if="secao.id === 'conta'">
         <PerfilAjuste v-if="conta.conectadoGoogle" @editar="editandoPerfil = true" />
         <ContaGoogle />
+        <CartaoAjuste titulo="Seu plano" :selo="nomeDoMeuPlano" ligado descricao="O que está liberado para você. Os planos pagos chegam em breve.">
+          <template #icone><IconeSecao nome="plano" /></template>
+          <template v-if="ehAdmin" #acao>
+            <RouterLink class="btn contorno smaller" :to="{ name: 'planos' }">Ver planos</RouterLink>
+          </template>
+        </CartaoAjuste>
+      </template>
+
+      <template v-else-if="secao.id === 'importar'">
         <TraktIntegracao />
         <LetterboxdImportar />
         <NetflixImportar />
       </template>
 
       <template v-else-if="secao.id === 'conteudo'">
-        <Abas v-model="parte" :abas="PARTES" variante="capsula" rotulo="Conteúdo e Aparência" class="pf-partes" />
-      </template>
-
-      <template v-if="secao.id === 'conteudo' && parte === 'conteudo'">
         <FocoAjuste />
         <MeusStreamingsAjuste />
         <SecoesInicioAjuste />
@@ -142,18 +158,44 @@ async function solicitarConteudoAdulto() {
             <Interruptor :model-value="config.mostrarConteudoAdulto" rotulo="Mostrar conteúdo adulto" @update:model-value="solicitarConteudoAdulto" />
           </template>
         </CartaoAjuste>
-        <MinhasSugestoes v-if="podeSugerir" />
       </template>
 
-      <AparenciaAjuste v-else-if="secao.id === 'conteudo' && parte === 'aparencia'" />
+      <AparenciaAjuste v-else-if="secao.id === 'aparencia'" />
 
-      <AvisosAjuste v-else-if="secao.id === 'avisos'" />
+      <template v-else-if="secao.id === 'avisos'">
+        <CartaoAjuste titulo="Vozes que você segue" :selo="totalVozes ? String(totalVozes) : ''" descricao="Título novo com a voz de quem você segue vira aviso aqui.">
+          <template #icone><IconeSecao nome="vozes" /></template>
+          <template #acao>
+            <RouterLink class="btn contorno smaller" :to="{ name: 'vozes' }">Ver vozes</RouterLink>
+          </template>
+        </CartaoAjuste>
+        <AvisosAjuste />
+      </template>
+
+      <template v-else-if="secao.id === 'ajuda'">
+        <CartaoAjuste titulo="Reportar um problema" descricao="Algo estranho, uma dublagem errada ou uma ideia: tudo ajuda nesta fase de testes.">
+          <template #icone><IconeSecao nome="relatar" /></template>
+          <template #acao>
+            <button class="btn contorno smaller" type="button" @click="ui.abrirRelato()">Reportar</button>
+          </template>
+        </CartaoAjuste>
+        <MinhasSugestoes v-if="podeSugerir" />
+        <CartaoAjuste titulo="Sobre o Must Watch" descricao="Versão, créditos e de onde vêm os dados.">
+          <template #icone><IconeSecao nome="sobre" /></template>
+          <template #acao>
+            <RouterLink class="btn contorno smaller" :to="{ name: 'sobre' }">Abrir</RouterLink>
+          </template>
+        </CartaoAjuste>
+        <CartaoAjuste titulo="Contato" :descricao="EMAIL_CONTATO">
+          <template #icone><IconeSecao nome="ajuda" /></template>
+          <template #acao>
+            <a class="btn contorno smaller" :href="mailtoContato('Contato pelo app')">Escrever</a>
+          </template>
+        </CartaoAjuste>
+      </template>
 
       <template v-else-if="secao.id === 'admin'">
-        <CartaoAjuste
-          titulo="Painel de administração"
-          descricao="Importar dublagens, completar dubladores e convites do beta."
-        >
+        <CartaoAjuste titulo="Painel de administração" descricao="Importar dublagens, completar dubladores e convites do beta.">
           <template #icone><IconeSecao nome="admin" /></template>
           <template #acao>
             <RouterLink class="btn contorno smaller" :to="{ name: 'admin' }">Abrir</RouterLink>
@@ -169,18 +211,19 @@ async function solicitarConteudoAdulto() {
 </template>
 
 <style scoped>
-/* as seções numa coluna só */
-.pf {
-  width: min(700px, calc(100% - 32px));
-  margin: 0 auto;
+/* Configurações na largura do conteúdo (como a Início) */
+.config {
+  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
+  margin: 0 auto 48px;
+  display: flex;
   flex-direction: column;
+  gap: 16px;
 }
-
-/* voltar: fica acima do título da seção, alinhado com a coluna (BotaoVoltar.vue) */
-.pf-voltar-linha { margin-top: 24px; }
-/* o cabeçalho da seção não precisa do respiro de topo: o voltar já está acima */
-.pf-voltar-linha + :deep(.cabecalho) { padding-top: 8px; }
-
-/* Conteúdo e Aparência: a cápsula das duas abas, sem o respiro de cima (o título já está logo acima) */
-.pf .pf-partes { margin-block: 0 8px; }
+/* colunas: os cartões fluem em 2 colunas no computador, sem buraco entre alturas diferentes */
+@media (min-width: 1100px) {
+  .config-colunas { display: block; columns: 2; column-gap: 16px; }
+  .config-colunas > * { break-inside: avoid; margin-bottom: 16px; }
+}
+/* lista: o feed de avisos numa coluna de leitura */
+.config-lista > * { width: 100%; max-width: 880px; }
 </style>

@@ -1,89 +1,64 @@
 /*
- * As seções do Perfil e a ORDEM das linhas, num lugar só: a tela (/ajustes) e o menu do topo
- * no PC leem daqui (itensDoPerfil). Testes em tests/perfil-secoes.test.mjs.
- * Sem isto, dois lugares listariam as mesmas coisas e sairiam do ar um do outro no primeiro
- * item novo.
+ * Perfil e Configurações, num lugar só. Testes em tests/perfil-secoes.test.mjs.
  *
- * O `id` é o que vai para a URL (?aba=conta). Os endereços antigos continuam valendo —
- * /ajustes?aba=avisos é o link que as notificações já enviadas abrem, e ?abrir=streamings é
- * o atalho do chip de streamings.
+ *   SECOES          as abas de Configurações (/ajustes?aba=conta…), na ordem da tela
+ *   itensDoPerfil   as linhas da lateral do Perfil (/ajustes sem ?aba): atalhos para as outras telas
+ *   itensDoMenu     o menu da foto no topo do PC: curto (Perfil, Editar, Importar, Configurações…)
+ *
+ * O `id` da seção é o que vai para a URL (?aba=conta). Os endereços antigos continuam valendo:
+ * /ajustes?aba=avisos é o link que as notificações já enviadas abrem (a aba hoje se chama
+ * Notificações, o id ficou), ?aba=conteudo&abrir=streamings é o atalho do chip de streamings e
+ * ?aba=conteudo&parte=aparencia (de quando eram uma seção só) abre a Aparência.
+ *
+ * `layout`: colunas (cartões em 2 colunas no computador) · lista (uma coluna, o feed de avisos) ·
+ * largo (a largura toda: a matriz de planos).
  */
 export const SECOES = [
-  {
-    id: 'conta',
-    titulo: 'Conta',
-    descricao: 'Entrar, sair e sincronizar entre aparelhos',
-    subtitulo: 'login e sincronização',
-    icone: 'conta',
-  },
-  {
-    id: 'conteudo',
-    titulo: 'Conteúdo e Aparência',
-    descricao: 'Streamings, seções da Início, cor, cartões e abas',
-    subtitulo: 'o que aparece e o jeito do app',
-    icone: 'conteudo',
-    // duas abas dentro (?parte=aparencia); o endereço antigo ?aba=aparencia abre a segunda
-    partes: [{ id: 'conteudo', rotulo: 'Conteúdo' }, { id: 'aparencia', rotulo: 'Aparência' }],
-  },
-  {
-    id: 'avisos',
-    titulo: 'Avisos',
-    descricao: 'Episódio novo, estreias e avisos no celular',
-    subtitulo: 'episódios novos, estreias e vozes',
-    icone: 'avisos',
-  },
-  {
-    id: 'admin',
-    titulo: 'Administração',
-    descricao: 'Dublagens, convites e ferramentas internas',
-    subtitulo: 'ferramentas de administração',
-    icone: 'admin',
-    soAdmin: true,
-  },
+  { id: 'conta', titulo: 'Conta', descricao: 'Seu perfil, a conta Google e o seu plano', icone: 'conta', layout: 'colunas' },
+  { id: 'importar', titulo: 'Importar', descricao: 'Trakt, Letterboxd e Netflix: traga o que você já viu', icone: 'importar', layout: 'colunas' },
+  { id: 'conteudo', titulo: 'Conteúdo', descricao: 'Streamings, seções da Início, região e o que não mostrar', icone: 'conteudo', layout: 'colunas' },
+  { id: 'aparencia', titulo: 'Aparência', descricao: 'Cor, cartões, abas da barra e a tela de abertura', icone: 'aparencia', layout: 'colunas' },
+  { id: 'avisos', titulo: 'Notificações', descricao: 'Episódio novo, estreias, vozes e avisos no celular', icone: 'avisos', layout: 'lista' },
+  { id: 'ajuda', titulo: 'Ajuda', descricao: 'Reportar um problema, suas sugestões, sobre e contato', icone: 'ajuda', layout: 'colunas' },
+  { id: 'admin', titulo: 'Admin', descricao: 'Painel, planos e a matriz de recursos', icone: 'admin', layout: 'largo', soAdmin: true },
 ]
 
-/*
- * Endereços de seções que viraram parte de outra: continuam abrindo no lugar certo.
- * (A seção App saiu: instalar virou o banner do app e os créditos, o rodapé.)
- */
-const APELIDOS = { aparencia: 'conteudo' }
+/* as abas que esta pessoa vê */
+export const abasDeConfiguracao = (ehAdmin) => SECOES.filter((s) => !s.soAdmin || ehAdmin)
 
-/* as linhas do Perfil que levam a OUTRA tela (não a uma seção de /ajustes) */
-const ATALHOS = {
+/* ?aba=x (e o ?parte antigo) → a seção; desconhecida ou de admin sem ser admin = null */
+export function secaoDaUrl(query = {}, ehAdmin = false) {
+  const aba = typeof query.aba === 'string' ? query.aba : ''
+  const id = aba === 'conteudo' && query.parte === 'aparencia' ? 'aparencia' : aba
+  const secao = SECOES.find((s) => s.id === id) || null
+  return secao && (!secao.soAdmin || ehAdmin) ? secao : null
+}
+
+export const secaoPorId = (id) => SECOES.find((s) => s.id === id) || null
+const aba = (id, extra = {}) => ({ name: 'ajustes', query: { aba: id, ...extra } })
+
+/* as linhas que levam a algum lugar (Perfil e menu escolhem quais mostrar) */
+const ITENS = {
+  configuracoes: { id: 'configuracoes', titulo: 'Configurações', descricao: 'Conta, importar, conteúdo, aparência, notificações e ajuda', icone: 'ajustes', para: aba('conta') },
+  editar: { id: 'editar', titulo: 'Editar perfil', descricao: 'Nome, foto e banner', icone: 'editar', para: aba('conta', { editar: '1' }), soGoogle: true },
+  importar: { id: 'importar', titulo: 'Importar', descricao: 'Trakt, Letterboxd e Netflix', icone: 'importar', para: aba('importar') },
   plano: {
     id: 'plano', titulo: 'Seu plano', descricao: 'O que está liberado para você e o que vem nos outros planos',
     icone: 'plano', para: { name: 'planos' },
     soAdmin: true, // a tela de planos está fechada para o público por enquanto
   },
-  vozes: {
-    id: 'vozes', titulo: 'Vozes que você segue', descricao: 'Os dubladores que você segue: título novo com a voz deles vira aviso',
-    icone: 'vozes', para: { name: 'vozes' },
-  },
-  retrospectiva: {
-    id: 'retrospectiva', titulo: 'Sua retrospectiva', descricao: 'O que você assistiu no mês e no ano, e a voz que mais te acompanhou',
-    icone: 'retrospectiva', para: { name: 'retrospectiva' },
-  },
-  sobre: {
-    id: 'sobre', titulo: 'Sobre o Must Watch', descricao: 'Versão, créditos e de onde vêm os dados',
-    icone: 'sobre', para: { name: 'sobre' },
-  },
+  vozes: { id: 'vozes', titulo: 'Vozes que você segue', descricao: 'Título novo com a voz delas vira aviso', icone: 'vozes', para: { name: 'vozes' } },
+  retrospectiva: { id: 'retrospectiva', titulo: 'Sua retrospectiva', descricao: 'O que você assistiu no mês e no ano, e a voz que mais te acompanhou', icone: 'retrospectiva', para: { name: 'retrospectiva' } },
+  admin: { id: 'admin', titulo: 'Administração', descricao: 'Dublagens, convites e ferramentas internas', icone: 'admin', para: { name: 'admin' }, soAdmin: true },
 }
 
-/*
- * A ORDEM das linhas do Perfil (e do menu do topo no PC): seções e atalhos misturados.
- * "Sair da conta" fica sempre por último, fora daqui (é uma ação, não um lugar).
- */
-export const ORDEM_PERFIL = ['conta', 'plano', 'admin', 'vozes', 'conteudo', 'retrospectiva', 'avisos', 'sobre']
+/* a ordem da lateral do Perfil e a do menu da foto ("Sair" fica fora: é ação, não lugar) */
+export const ORDEM_PERFIL = ['vozes', 'retrospectiva', 'configuracoes', 'plano', 'admin']
+export const ORDEM_MENU = ['editar', 'importar', 'configuracoes', 'plano', 'admin']
 
-/* as linhas que esta pessoa vê, na ordem: { id, titulo, descricao, icone, para } */
-export function itensDoPerfil(ehAdmin) {
-  return ORDEM_PERFIL
-    .map((id) => {
-      if (ATALHOS[id]) return ATALHOS[id]
-      const secao = secaoPorId(id)
-      return secao && { ...secao, para: { name: 'ajustes', query: { aba: id } } }
-    })
-    .filter((item) => item && (!item.soAdmin || ehAdmin))
-}
+const montar = (ordem, { ehAdmin = false, comGoogle = true } = {}) => ordem
+  .map((id) => ITENS[id])
+  .filter((item) => item && (!item.soAdmin || ehAdmin) && (!item.soGoogle || comGoogle))
 
-export const secaoPorId = (id) => SECOES.find((s) => s.id === (APELIDOS[id] || id)) || null
+export const itensDoPerfil = (ehAdmin) => montar(ORDEM_PERFIL, { ehAdmin })
+export const itensDoMenu = (ehAdmin, comGoogle = true) => montar(ORDEM_MENU, { ehAdmin, comGoogle })

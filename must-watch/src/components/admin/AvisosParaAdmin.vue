@@ -75,7 +75,7 @@ async function mudar(mudanca) {
       <template v-if="aparelhos">{{ aparelhos }} {{ aparelhos === 1 ? 'aparelho recebe' : 'aparelhos recebem' }} os avisos.</template>
       <template v-else>
         Nenhum aparelho seu está com os avisos ligados: ligue em
-        <RouterLink :to="{ name: 'ajustes', query: { aba: 'avisos' } }">Ajustes → Avisos</RouterLink> no celular.
+        <RouterLink :to="{ name: 'ajustes', query: { aba: 'avisos' } }">Configurações → Notificações</RouterLink> no celular.
       </template>
     </p>
   </section>
