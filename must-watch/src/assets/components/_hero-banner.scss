@@ -56,13 +56,20 @@ $fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55
   }
   section.hero.hero-banner .hero-info { max-width: 720px; align-self: end; }
 
-  /* as ações: só os ícones (o nome fica na dica e no leitor de tela), maiores e mais juntos */
-  section.hero.hero-banner .linha-acoes { gap: 8px; }
-  section.hero.hero-banner .linha-acoes .acao { width: auto; }
-  section.hero.hero-banner .linha-acoes .acao-rotulo {
+  /*
+   * as ações: só os ícones (o nome fica na dica e no leitor de tela), maiores e mais juntos.
+   * Vale nos banners e em qualquer linha de ações com `.so-icones` (ex.: o topo da pessoa).
+   */
+  section.hero.hero-banner .linha-acoes,
+  .linha-acoes.so-icones { gap: 8px; }
+  section.hero.hero-banner .linha-acoes .acao,
+  .linha-acoes.so-icones .acao { width: auto; }
+  section.hero.hero-banner .linha-acoes .acao-rotulo,
+  .linha-acoes.so-icones .acao-rotulo {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
-  section.hero.hero-banner .linha-acoes .acao-icone { width: 44px; height: 44px; }
+  section.hero.hero-banner .linha-acoes .acao-icone,
+  .linha-acoes.so-icones .acao-icone { width: 44px; height: 44px; }
 }
 @keyframes surgir-cena { from { opacity: 0; } }
 /* tablet: menos alto */

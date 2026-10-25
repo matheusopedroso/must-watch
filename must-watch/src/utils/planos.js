@@ -56,6 +56,7 @@ export const RECURSOS = {
   bannerLista: { nome: 'Banner da lista', minimo: 'pro' },
   bannerPerfil: { nome: 'Banner do perfil', minimo: 'pro' },
   notasImdbEpisodios: { nome: 'Notas do IMDb por episódio', minimo: 'pro' },
+  palavrasChave: { nome: 'Descobrir por palavra-chave', minimo: 'pro' },
   ia: { nome: 'Indicação por IA', minimo: 'cinefilo' },
 }
 

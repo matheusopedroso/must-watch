@@ -253,7 +253,8 @@ function aoEnviarRemocao() {
             <VozPrincipal :vozes="vozesDoAtor" :total-obras="dubladoresDoAtor.length" />
 
             <!-- ações como na página do título: ícone redondo + rótulo, e o resto no "Mais" -->
-            <div class="hero-actions linha-acoes">
+            <!-- no computador, só os ícones (o nome vai na dica), como no banner do título -->
+            <div class="hero-actions linha-acoes so-icones">
               <!-- seguir: título novo com essa voz vira aviso (o id é o do índice de dubladores) -->
               <BotaoSeguirDublador v-if="ehDublador && conta.acesso" :pessoa="{ id: String(id), nome: pessoa.nome, foto: pessoa.foto || null }" />
               <AcaoIcone v-if="podeApoiarDublador" rotulo="Apoiar" :href="perfilDublador.urlApoio" titulo="Apoiar o trabalho do dublador">

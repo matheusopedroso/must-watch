@@ -1,7 +1,7 @@
 /* Temas (palavras-chave traduzidas) e a logo do título no topo */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { MAX_TEMAS, temasDoTitulo } from '@/utils/temasTitulo'
+import { MAX_TEMAS, palavrasChave, temasDoTitulo } from '@/utils/temasTitulo'
 import { escolherLogos, logoClaro, luminanciaDosPixels } from '@/utils/logoTitulo'
 
 test('temas: só os traduzidos, na ordem do TMDB, sem repetir rótulo nem gênero', () => {
@@ -50,4 +50,13 @@ test('logo clara o bastante para o fundo escuro (pixels transparentes não conta
   // branca com contorno preto fino: a média ainda é clara
   const mista = Uint8ClampedArray.from([...pixels([255, 255, 255], 8), ...pixels([0, 0, 0], 2)])
   assert.ok(luminanciaDosPixels(mista) > 0.7)
+})
+
+test('palavras-chave: todas, traduzidas quando dá, sem repetir nem gênero', () => {
+  const filme = { keywords: [{ id: 1, name: 'time travel' }, { id: 2, name: 'dc universe (dcu)' }, { id: 3, name: 'musical' }, { id: 4, name: 'DC Universe (DCU)' }, { id: 5 }] }
+  assert.deepEqual(palavrasChave(filme, { generos: ['Musical'] }), [
+    { id: 1, nome: 'Viagem no tempo', traduzida: true },
+    { id: 2, nome: 'dc universe (dcu)', traduzida: false },
+  ])
+  assert.deepEqual(palavrasChave(null), [])
 })

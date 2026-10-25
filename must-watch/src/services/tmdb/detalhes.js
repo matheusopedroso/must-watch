@@ -16,7 +16,7 @@ import { normalizar } from './formato.js'
 import { idiomaAtual, paisAtual } from '@/utils/regiao'
 import { guardarNota, lerNota } from '@/utils/cacheNotas'
 import { escolherLogos } from '@/utils/logoTitulo'
-import { temasDoTitulo } from '@/utils/temasTitulo'
+import { palavrasChave, temasDoTitulo } from '@/utils/temasTitulo'
 
 /* ═══ DETALHES COMPLETOS ═══ */
 /*
@@ -77,6 +77,7 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
   // a logo no topo (só a que diz o nome do Brasil) e os temas: da mesma resposta
   m.logos = escolherLogos(d.images?.logos, { titulo: m.titulo, tituloOriginal: m.tituloOriginal, idiomaOriginal: d.original_language })
   m.temas = temasDoTitulo(d.keywords, { generos: m.generos })
+  m.palavrasChave = palavrasChave(d.keywords, { generos: m.generos }) // todas ("Descobrir por palavra-chave")
   // "tem cena pós-créditos?": também das palavras-chave (utils/cenasCreditos.js)
   m.cenasCreditos = cenasDosCreditos(d.keywords)
 

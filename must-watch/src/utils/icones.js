@@ -26,6 +26,7 @@ export const ICONES = {
   'mais-vertical': '<circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" />',
   'mais-vertical-fino': '<circle cx="12" cy="5.5" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="12" cy="18.5" r="1.4" />',
   trocar: '<path d="M7 7h11l-3-3M17 17H6l3 3" />',
+  cadeado: '<rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />',
   olho: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />',
   'ja-vi': '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><path d="m9 12 2 2 4-4" />',
   'visto-circulo': '<circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.7 2.7L16.5 9.5" />',
