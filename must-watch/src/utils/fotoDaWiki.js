@@ -7,6 +7,8 @@
  * Só regra. Testes em tests/foto-da-wiki.test.mjs.
  */
 const HOST_WIKI = 'static.wikia.nocookie.net'
+// começo do link das fotos da wiki: a migração (Admin → Sistema → Fotos da wiki) consulta por ele
+export const PREFIXO_FOTO_WIKI = `https://${HOST_WIKI}/`
 export const LARGURA_COPIA = 512 // um pouco acima dos 440px da foto guardada (utils/reduzirImagem.js)
 
 export function ehFotoDaWiki(url) {

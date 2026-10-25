@@ -3,6 +3,7 @@ import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { origemBiografiaValida } from '@/utils/origemDublagem'
 import { CAMPOS_ORIGEM, codigoWikidata, limparLinks, limparOrigens } from '@/utils/origemPessoa'
 import { dividirIndiceBusca, idParteBusca, montarIndiceBusca, lerIndiceBusca } from '@/utils/indiceBusca'
+import { PREFIXO_FOTO_WIKI } from '@/utils/fotoDaWiki'
 
 /*
  * Firebase — pessoas: complemento local (pessoas/{id}) e índice leve de pessoas sem TMDB.
@@ -278,6 +279,23 @@ export async function carregarPessoasFirebase(ids = []) {
     snap.forEach((d) => { resultado[d.id] = lerComplementoPessoa(d.data()) })
   }
   return resultado
+}
+
+/*
+ * Complementos com a foto ainda na Dublagem Wiki (Admin → Sistema → Fotos da wiki): consulta pelo
+ * começo do link (índice automático do campo), então só os que faltam copiar contam leitura.
+ */
+export async function carregarPessoasComFotoDaWikiFirebase() {
+  if (!firebaseConfigurado) return []
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return []
+  const { collection, getDocs, query, where } = contexto.firestore
+  const snap = await getDocs(query(
+    collection(contexto.db, 'pessoas'),
+    where('foto', '>=', PREFIXO_FOTO_WIKI),
+    where('foto', '<', `${PREFIXO_FOTO_WIKI}\uf8ff`),
+  ))
+  return snap.docs.map((d) => ({ id: d.id, ...lerComplementoPessoa(d.data()) }))
 }
 
 export async function salvarPessoaFirebase(pessoaId, dados = {}) {
