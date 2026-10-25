@@ -230,7 +230,7 @@ setTimeout(() => { if (props.midias.length && !artesProntas.value) { travarExibi
 
 /*
  * Arrastar com o mouse (no celular o dedo já rola o trilho nativamente): composables/
- * useArrastarSlides.js, o mesmo do banner. Antes de dar a volta, o mouse não leva o trilho
+ * useArrastarSlides.js. Antes de dar a volta, o mouse não leva o trilho
  * para antes do 1º título; ao soltar, vai para o vizinho (utils/arrasto.js).
  */
 const minimoDoArrasto = () => {

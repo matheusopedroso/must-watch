@@ -1,7 +1,7 @@
 /*
  * Arrastar um trilho de slides com o MOUSE — no celular o dedo já rola o trilho nativamente
- * (scroll-snap), e o touchpad rola para o lado sozinho. Usado pelo carrossel e pelo banner das
- * Sugestões (CarrosselEscolhas.vue, BannerEscolhas.vue).
+ * (scroll-snap), e o touchpad rola para o lado sozinho. Usado pelo carrossel das Sugestões
+ * (CarrosselEscolhas.vue). O banner troca por fade, sem trilho: composables/useGestoSlides.js.
  *
  *   const arrasto = useArrastarSlides(trilhoRef, { posicao, aoComecar, aoSoltar, limitar })
  *   <div ref="trilhoRef" v-on="arrasto.eventos" :class="{ arrastando: arrasto.arrastando.value }">

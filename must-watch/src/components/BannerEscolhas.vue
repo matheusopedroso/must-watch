@@ -4,9 +4,9 @@
  * Com `tela-cheia` (o padrão da Início: as Sugestões fixas no topo), a cena vai de ponta a ponta
  * da tela e sobe por baixo do menu; o texto alinha com o container do conteúdo (--largura-conteudo). Os controles
  * são as bolinhas, sempre à vista embaixo à direita (na altura do fim do texto), e as setas nas
- * laterais, que só aparecem com o mouse em cima ou o foco do teclado (no toque, não existem). Os títulos ficam lado a lado num trilho com scroll-snap:
- * o dedo arrasta nativamente, o touchpad rola para o lado e o mouse arrasta
- * (composables/useArrastarSlides.js, o mesmo do carrossel). A outra forma é o CarrosselEscolhas (cartões de pôster);
+ * laterais, que só aparecem com o mouse em cima ou o foco do teclado (no toque, não existem).
+ * Os títulos ficam empilhados e trocam por fade; o dedo, o mouse e o touchpad passam um por gesto
+ * (composables/useGestoSlides.js). A outra forma é o CarrosselEscolhas (cartões de pôster);
  * quem escolhe é a pessoa, em Perfil → Aparência → "Sugestões para você".
  *
  * Os dois componentes têm o MESMO contrato com a Início (props, @ja-vi e o que é exposto),
@@ -19,7 +19,7 @@
  * lados — o banner nunca fica com buraco preto.
  */
 import IconeApp from '@/components/IconeApp.vue'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { imagem, imagemFundo, srcsetBanner, srcsetFundo } from '@/services/tmdb/imagens'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useHistoricoStore } from '@/stores/historico'
@@ -34,9 +34,8 @@ import BotaoLista from '@/components/BotaoLista.vue'
 import BotaoQueroVer from '@/components/BotaoQueroVer.vue'
 import MarcaDublagem from '@/components/MarcaDublagem.vue'
 import { useDublagemParaAdmin } from '@/composables/useObrasDubladas'
-import { usePassarSozinho, useMenosMovimento } from '@/composables/usePassarSozinho'
-import { useArrastarSlides } from '@/composables/useArrastarSlides'
-import { alvoDoArrasto } from '@/utils/arrasto'
+import { usePassarSozinho } from '@/composables/usePassarSozinho'
+import { useGestoSlides } from '@/composables/useGestoSlides'
 import { INTERVALO_SUGESTOES } from '@/utils/aparencia'
 import { useRotuloDublagem } from '@/composables/useRedublagens'
 
@@ -105,61 +104,23 @@ watch([posicao, chavesDe, extras], () => {
 
 /* ─── navegação ─────────────────────────────────────────── */
 /*
- * A posição sai do trilho (quem está mais perto da borda esquerda), não o contrário: assim o
- * dedo, o touchpad, o mouse, as setas e as bolinhas usam a mesma régua.
+ * Troca por fade: os títulos ficam empilhados e só o da `posicao` aparece. As setas, as bolinhas,
+ * o teclado, o "passar sozinho" e o gesto (dedo, mouse e touchpad: composables/useGestoSlides.js)
+ * mudam a posição; do último volta ao primeiro (e vice-versa) sem nada atravessar a tela.
  */
-const trilho = ref(null)
-const slides = () => [...(trilho.value?.children || [])]
-let medindo = false
-function medir() {
-  medindo = false
-  const el = trilho.value
-  if (!el) return
-  let melhor = 0
-  let menor = Infinity
-  slides().forEach((item, i) => {
-    const d = Math.abs(item.offsetLeft - el.scrollLeft)
-    if (d < menor) { menor = d; melhor = i }
-  })
-  posicao.value = melhor
-}
-const aoRolar = () => { if (!medindo) { medindo = true; requestAnimationFrame(medir) } }
-
-/*
- * Dar a volta (do último para o 1º e vice-versa) não atravessa a fila toda rolando: o trilho
- * some rápido, salta sem animação e volta. Com "reduzir movimento", só salta.
- */
-const menosMovimento = useMenosMovimento()
-const virando = ref(false)
-const ROLAGEM = { suave: 'smooth', salto: 'auto' }
-let viradaTimer = null
-function rolarAte(i, jeito = ROLAGEM.suave) {
-  const el = trilho.value
-  const item = slides()[i]
-  if (el && item) el.scrollTo({ left: item.offsetLeft, behavior: jeito })
-}
 function irPara(i) {
   if (!n.value) return
-  const alvo = ((i % n.value) + n.value) % n.value
-  const deuVolta = Math.abs(alvo - posicao.value) > 1 && (i < 0 || i >= n.value)
-  if (!deuVolta) { rolarAte(alvo); return }
-  if (menosMovimento.value) { rolarAte(alvo, ROLAGEM.salto); return }
-  virando.value = true
-  clearTimeout(viradaTimer)
-  viradaTimer = setTimeout(() => {
-    rolarAte(alvo, ROLAGEM.salto)
-    virando.value = false
-  }, 200)
+  posicao.value = ((i % n.value) + n.value) % n.value
 }
 const anterior = () => irPara(posicao.value - 1)
 const proximo = () => irPara(posicao.value + 1)
 
 /* sorteio novo volta para o primeiro; trocar um cartão ("Já vi") deixa onde está */
-watch(chavesDe, async (agora, antes) => {
+watch(chavesDe, (agora, antes) => {
   if (umaTroca(agora, antes)) return
   posicao.value = 0
-  await nextTick()
-  if (trilho.value) trilho.value.scrollLeft = 0
+  carregadas.value = new Set()
+  marcarCarregadas()
 })
 
 function aoTeclar(e) {
@@ -167,22 +128,28 @@ function aoTeclar(e) {
   else if (e.key === 'ArrowLeft') { e.preventDefault(); anterior() }
 }
 
-/* mouse: arrastar o trilho, como no carrossel (o dedo já rola sozinho) */
-const arrasto = useArrastarSlides(trilho, {
-  posicao: () => posicao.value,
+const gesto = useGestoSlides({
+  aoPassar: (direcao) => irPara(posicao.value + direcao),
   aoComecar: () => pausar('arrasto'),
-  aoSoltar({ dx, inicio }) {
-    medir()
-    rolarAte(Math.min(Math.max(alvoDoArrasto({ dx, inicio, perto: posicao.value }), 0), n.value - 1))
-    retomar('arrasto')
-  },
-  /* touchpad: um título por gesto, parando nas pontas como o dedo e o mouse */
-  aoRodar: (direcao) => rolarAte(Math.min(Math.max(posicao.value + direcao, 0), n.value - 1)),
+  aoTerminar: () => retomar('arrasto'),
 })
 function abrir(m) {
-  if (arrasto.cliqueLiberado()) ui.abrirDetalhes(m)
+  if (gesto.cliqueLiberado()) ui.abrirDetalhes(m)
 }
-onBeforeUnmount(() => clearTimeout(viradaTimer))
+
+/*
+ * Empilhadas, todas as cenas estão "na tela": sem isto o navegador baixaria as 8 de uma vez.
+ * Só a atual e as vizinhas ganham a imagem; as outras entram conforme a pessoa passa (e ficam).
+ */
+const carregadas = ref(new Set())
+function marcarCarregadas() {
+  if (!n.value) return
+  const novas = new Set(carregadas.value)
+  for (const i of [posicao.value - 1, posicao.value, posicao.value + 1]) novas.add(((i % n.value) + n.value) % n.value)
+  if (novas.size !== carregadas.value.size) carregadas.value = novas
+}
+watch([posicao, n], marcarCarregadas, { immediate: true })
+const carregada = (i) => carregadas.value.has(i)
 
 /*
  * Passa sozinho, com o interruptor e as pausas do carrossel — a regra inteira está em
@@ -256,25 +223,23 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   >
     <div v-if="carregando || !atual" class="banner esqueleto" aria-hidden="true" />
 
-    <!-- um slide por título, lado a lado: o trilho rola (dedo, touchpad, mouse, setas) -->
+    <!-- um slide por título, empilhados: só o atual aparece (fade); gesto, setas e bolinhas trocam -->
     <div
       v-else
-      ref="trilho"
-      class="trilho d-flex gap-default"
-      :class="{ arrastando: arrasto.arrastando.value, virando }"
+      class="slides"
+      :class="{ arrastando: gesto.arrastando.value }"
       role="region"
       aria-roledescription="carrossel"
       aria-label="Sugestões para você"
       tabindex="0"
-      v-on="arrasto.eventos"
-      @scroll.passive="aoRolar"
+      v-on="gesto.eventos"
       @keydown="aoTeclar"
     >
       <div
         v-for="(m, i) in midias"
         :key="m.chave"
         class="banner overflow-hidden"
-        :class="{ trocando: m.chave === trocando, 'radius-default': !telaCheia }"
+        :class="{ ativo: i === posicao, trocando: m.chave === trocando, 'radius-default': !telaCheia }"
         role="group"
         aria-roledescription="slide"
         :aria-label="`Sugestão ${i + 1} de ${n}: ${m.titulo}`"
@@ -282,9 +247,9 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         :inert="i !== posicao"
       >
         <div class="arte" :class="{ 'sem-cena': semCena(m) }" aria-hidden="true">
-          <img v-if="semCena(m)" class="arte-desfoque" :src="imagem(m.poster, 'c')" alt="" :loading="i === 0 ? 'eager' : 'lazy'" />
+          <img v-if="semCena(m) && carregada(i)" class="arte-desfoque" :src="imagem(m.poster, 'c')" alt="" :loading="i === 0 ? 'eager' : 'lazy'" />
           <img
-            v-if="arteDe(m)"
+            v-if="arteDe(m) && carregada(i)"
             class="arte-img"
             :src="semCena(m) ? imagem(m.poster, 'g') : imagemFundo(arteDe(m))"
             :srcset="semCena(m) ? undefined : telaCheia ? srcsetBanner(arteDe(m)) : srcsetFundo(arteDe(m))"
@@ -373,28 +338,22 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 
 <style scoped>
 .banner-palco { position: relative; }
-/* trilho: um slide por vez, preso pelo snap; a barra de rolagem fica escondida */
-.trilho {
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain; /* puxar além do último não vira "voltar página" */
-  scrollbar-width: none;
+/* slides empilhados na mesma célula da grade: só o .ativo aparece, os outros somem (fade) */
+.slides {
+  display: grid;
   border-radius: 16px;
-  transition: opacity 0.2s ease;
+  touch-action: pan-y; /* dedo na vertical rola a página; na horizontal, passa o título */
 }
-.trilho::-webkit-scrollbar { display: none; }
-.trilho:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
-@media (hover: hover) and (pointer: fine) { .trilho { cursor: grab; } }
-/* arrastando com o mouse: segue o ponteiro (sem snap) e nada é selecionado */
-.trilho.arrastando { scroll-snap-type: none; cursor: grabbing; user-select: none; }
-.trilho.arrastando .abrir { cursor: grabbing; }
-/* dando a volta (último → 1º): some rápido, salta e volta */
-.trilho.virando { opacity: 0; }
+.slides > .banner { grid-area: 1 / 1; transition: opacity 0.7s ease; }
+.slides > .banner:not(.ativo) { opacity: 0; }
+.slides > .banner.ativo { z-index: 1; }
+.slides:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .slides { cursor: grab; } }
+/* puxando com o mouse: nada é selecionado */
+.slides.arrastando { cursor: grabbing; user-select: none; }
+.slides.arrastando .abrir { cursor: grabbing; }
 .banner {
   position: relative;
-  flex: 0 0 100%;
-  scroll-snap-align: start;
-  scroll-snap-stop: always; /* um puxão rápido passa um título, não vários */
   width: 100%;
   /* desktop: panorâmico; o texto cabe ao lado da imagem. Telas menores vão ficando mais
      altas, senão sobra faixa de imagem e falta espaço para o título e a sinopse. */
@@ -413,7 +372,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .arte-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.8s ease; }
 /* passar o mouse: a cena clareia e ganha um pouco de cor, devagar (sem zoom) */
 @media (hover: hover) and (pointer: fine) {
-  .trilho:not(.arrastando) .banner:hover .arte-img { filter: brightness(1.08) saturate(1.08); }
+  .slides:not(.arrastando) .banner:hover .arte-img { filter: brightness(1.08) saturate(1.08); }
 }
 @media (prefers-reduced-motion: reduce) { .arte-img { transition: none; } }
 /* sem cena: o pôster aparece inteiro no meio e uma cópia borrada preenche os lados */
@@ -429,7 +388,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   opacity: 0.6;
 }
 @media (prefers-reduced-motion: reduce) {
-  .trilho { transition: none; }
+  .slides > .banner { transition: none; }
 }
 
 /* escuro embaixo e à esquerda, para o texto ler sobre qualquer cena */
@@ -532,7 +491,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   width: 100vw;
   margin-left: calc(50% - 50vw);
 }
-.tela-cheia .trilho,
+.tela-cheia .slides,
 .tela-cheia .banner.esqueleto { border-radius: 0; }
 .tela-cheia .banner {
   aspect-ratio: auto;
