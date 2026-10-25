@@ -53,12 +53,14 @@ export const useUiStore = defineStore('ui', () => {
     for (const p of abertosPeloApp) if (!(p in para.query)) abertosPeloApp.delete(p)
   })
 
+  // midia.abrirCom: a página já abre num ponto (ex.: { comparar: '1' } nas Redublagens)
   function abrirDetalhes(midia) {
     lembrar(midia)
     useRecentesStore().lembrarTitulo(midia) // "Abertos recentemente" na Busca
     router.push({
       name: 'detalhes',
       params: { tipo: midia.tipo, id: String(midia.id) },
+      ...(midia.abrirCom ? { query: midia.abrirCom } : {}),
     })
   }
   /* troca o título mostrado na página de detalhes sem criar uma entrada nova no "voltar" */
