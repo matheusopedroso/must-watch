@@ -6,10 +6,15 @@
  *   - "você viu X de Y": do histórico que já está no aparelho (nenhuma leitura a mais)
  *   - o selo de dublado: indices/obrasDubladas (1 leitura por dia no aparelho, a mesma do Descobrir)
  *   - onde assistir: já vem no JSON da edição (streamings do Brasil)
+ * No padrão das telas de conteúdo: TopoPagina (as premiações em abas à direita), BarraFiltros
+ * (categorias à esquerda, o ano à direita) e os indicados em grade de 6 por linha.
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import TopoPagina from '@/components/TopoPagina.vue'
+import BarraFiltros from '@/components/BarraFiltros.vue'
+import Abas from '@/components/Abas.vue'
+import { useColunasGrade } from '@/composables/useColunasGrade'
 import ItemIndicado from '@/components/premios/ItemIndicado.vue'
 import { carregarEdicao } from '@/services/premios'
 import { useHistoricoStore } from '@/stores/historico'
@@ -84,58 +89,62 @@ const porcento = computed(() => (progresso.value.total ? Math.round((progresso.v
 const vistosNa = (c) => c.indicados.filter((i) => visto(i.obra)).length
 const soVencedores = (c) => c.indicados.every((i) => i.venceu)
 
-const subtitulo = computed(() => (premio.value.festival ? `festival de ${premio.value.nome.toLowerCase()}` : 'indicados e vencedores'))
+/* o topo: as premiações em abas (trocar de aba troca o endereço) e a edição no resumo */
+const abasPremios = PREMIOS.map((p) => ({ id: p.id, rotulo: p.nome }))
+const premioAba = computed({ get: () => premio.value.id, set: (id) => ir({ premio: id }) })
+const resumo = computed(() => `${premio.value.nome} ${ano.value}${edicao.value?.numero && !premio.value.festival ? ` · ${edicao.value.numero}ª edição` : ''}`)
+const descricao = computed(() => (premio.value.festival
+  ? `Os premiados do Festival de ${premio.value.nome}, com onde assistir no Brasil e quais têm dublagem no app.`
+  : 'Os indicados e os vencedores de cada categoria, com onde assistir no Brasil e quais têm dublagem no app.'))
+// 6 por linha no computador, como as outras grades (sempre no Padrão)
+const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
 </script>
 
 <template>
-  <CabecalhoTela titulo="Premiações" :subtitulo="subtitulo" />
+  <TopoPagina titulo="Premiações" :resumo="resumo" :descricao="descricao">
+    <template #direita><Abas v-model="premioAba" :abas="abasPremios" rotulo="Premiação" direita /></template>
+  </TopoPagina>
 
-  <div class="premios m-b-default">
-    <nav class="linha-chips d-flex gap-sx" aria-label="Premiação">
+  <!-- as categorias à esquerda (rolam de lado se não couberem); o ano à direita -->
+  <BarraFiltros>
+    <template v-if="edicao && categoriasDaEdicao.length > 1">
+      <button class="chip claro" :class="{ ativo: filtro === 'principais' }" type="button" :aria-pressed="filtro === 'principais'" @click="ir({ categoria: 'principais' })">Principais</button>
+      <button v-if="temOutras" class="chip claro" :class="{ ativo: filtro === 'todas' }" type="button" :aria-pressed="filtro === 'todas'" @click="ir({ categoria: 'todas' })">Todas</button>
       <button
-        v-for="p in PREMIOS" :key="p.id" class="chip" :class="{ ativo: p.id === premio.id }" type="button"
-        :aria-pressed="p.id === premio.id" @click="ir({ premio: p.id })"
-      >{{ p.nome }}</button>
-    </nav>
-
-    <div class="d-flex align-center justify-between gap-default flex-wrap m-t-default">
-      <h2 class="titulo-edicao m-0">{{ premio.nome }} {{ ano }}<span v-if="edicao?.numero && !premio.festival" class="txt-color-muted"> · {{ edicao.numero }}ª edição</span></h2>
-      <label class="escolha-ano d-flex align-center gap-sx">
+        v-for="c in categoriasDaEdicao" :key="c.chave" class="chip claro" :class="{ ativo: filtro === c.chave }" type="button"
+        :aria-pressed="filtro === c.chave" @click="ir({ categoria: c.chave })"
+      >{{ c.nome }}</button>
+    </template>
+    <template #direita>
+      <label class="escolha-ano d-flex align-center gap-sx radius-pilula">
         <span class="txt-color-muted">Ano</span>
-        <select class="campo" :value="ano" aria-label="Ano da premiação" @change="ir({ ano: Number($event.target.value) })">
+        <select :value="ano" aria-label="Ano da premiação" @change="ir({ ano: Number($event.target.value) })">
           <option v-for="a in anos" :key="a" :value="a">{{ a }}</option>
         </select>
       </label>
-    </div>
+    </template>
+  </BarraFiltros>
 
-    <div v-if="edicao && categoriasDaEdicao.length > 1" class="linha-chips d-flex gap-sx m-t-default" role="group" aria-label="Categorias">
-      <button class="chip" :class="{ ativo: filtro === 'principais' }" type="button" :aria-pressed="filtro === 'principais'" @click="ir({ categoria: 'principais' })">Principais</button>
-      <button v-if="temOutras" class="chip" :class="{ ativo: filtro === 'todas' }" type="button" :aria-pressed="filtro === 'todas'" @click="ir({ categoria: 'todas' })">Todas</button>
-      <button
-        v-for="c in categoriasDaEdicao" :key="c.chave" class="chip" :class="{ ativo: filtro === c.chave }" type="button"
-        :aria-pressed="filtro === c.chave" @click="ir({ categoria: c.chave })"
-      >{{ c.nome }}</button>
-    </div>
-
-    <section v-if="edicao && comConta && progresso.total" class="progresso radius-default p-default m-t-default" aria-label="Seu progresso">
+  <div class="premios m-b-default">
+    <section v-if="edicao && comConta && progresso.total" class="progresso radius-default p-default" aria-label="Seu progresso">
       <p class="m-0"><strong class="txt-color-primary">{{ progresso.vistos }}</strong> de {{ progresso.total }} indicados vistos</p>
       <div class="barra radius-pilula m-t-sx" role="progressbar" :aria-valuenow="porcento" aria-valuemin="0" aria-valuemax="100">
         <span class="radius-pilula" :style="{ width: `${porcento}%` }"></span>
       </div>
     </section>
 
-    <div v-if="carregando" class="grade d-grid gap-default m-t-md" aria-busy="true">
-      <div v-for="n in 10" :key="n" class="esqueleto radius-default esq-capa"></div>
+    <div v-if="carregando" class="grade-colunas" :style="colunas" aria-busy="true">
+      <div v-for="n in 12" :key="n" class="esqueleto radius-default esq-capa"></div>
     </div>
 
     <template v-else-if="naTela.length">
-      <section v-for="c in naTela" :key="c.chave" class="categoria m-t-md" :aria-labelledby="`cat-${c.chave}`">
-        <header class="d-flex align-center justify-between gap-sx m-b-default">
+      <section v-for="c in naTela" :key="c.chave" class="categoria" :aria-labelledby="`cat-${c.chave}`">
+        <header class="d-flex align-center gap-sx m-b-default">
           <h3 :id="`cat-${c.chave}`" class="m-0">{{ c.nome }}</h3>
           <span v-if="comConta" class="contagem txt-color-muted">{{ vistosNa(c) }}/{{ c.indicados.length }}</span>
           <span v-else-if="soVencedores(c)" class="contagem txt-color-muted">{{ c.indicados.length > 1 ? 'vencedores' : 'vencedor' }}</span>
         </header>
-        <div class="grade d-grid gap-default">
+        <div class="grade-colunas" :style="colunas">
           <ItemIndicado
             v-for="(i, n) in c.indicados" :key="`${c.chave}-${n}`"
             :obra="i.obra" :pessoa="i.pessoa || ''" :foto="i.foto || ''" :venceu="i.venceu && !soVencedores(c)" :visto="visto(i.obra)" :dublado="dublado(i.obra)"
@@ -155,29 +164,21 @@ const subtitulo = computed(() => (premio.value.festival ? `festival de ${premio.
 
 <style scoped>
 .premios { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin-inline: auto; }
-/* no computador os chips quebram em linhas (sem barra de rolagem, os que passavam da borda
-   ficavam fora de alcance); no celular rolam de lado, com a borda sumindo para avisar que tem mais */
-.linha-chips { flex-wrap: wrap; }
-.titulo-edicao { font-family: var(--display); font-size: 24px; font-weight: 600; }
-.escolha-ano { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-.escolha-ano .campo { width: auto; padding: 8px 16px; font-size: 16px; }
-.progresso { background: rgba(244, 237, 224, 0.04); border: 1px solid rgba(244, 237, 224, 0.1); font-size: 14px; }
+/* o ano, no mesmo formato do "Ordenar" das outras barras */
+.escolha-ano {
+  min-height: 40px; padding: 0 8px 0 16px; border: 1px solid rgba(244, 237, 224, 0.14); background: rgba(244, 237, 224, 0.04);
+  font-family: var(--ui); font-size: 12px;
+}
+.escolha-ano select { border: 0; background: transparent; color: var(--cream); font: inherit; font-weight: 700; padding: 8px; cursor: pointer; }
+.escolha-ano select option { background: var(--ink-2); }
+.progresso { margin-bottom: 24px; background: rgba(244, 237, 224, 0.04); border: 1px solid rgba(244, 237, 224, 0.1); font-size: 14px; }
 .barra { height: 8px; background: rgba(244, 237, 224, 0.08); overflow: hidden; }
 .barra span { display: block; height: 100%; background: var(--gold); transition: width 0.4s; }
-.categoria h3 { font-family: var(--display); font-size: 18px; font-weight: 600; }
+.categoria + .categoria { margin-top: 40px; }
+.categoria h3 { font-family: var(--display); font-size: 20px; font-weight: 600; }
 .contagem { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
-.grade { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
 .esq-capa { aspect-ratio: 2 / 3; }
 .fonte { font-size: 12px; }
 .fonte a { color: inherit; }
 .vazio { font-size: 14px; }
-@media (max-width: 560px) {
-  .linha-chips {
-    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
-    width: calc(100% + 16px); padding: 0 32px 4px 0;
-    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
-  }
-  .linha-chips::-webkit-scrollbar { display: none; }
-  .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-}
 </style>
