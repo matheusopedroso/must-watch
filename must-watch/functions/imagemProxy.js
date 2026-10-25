@@ -28,6 +28,9 @@
  * encaminhador de graça para o resto da internet. No Storage, só as duas pastas de imagem pública.
  */
 const TMDB_IMAGENS = 'https://image.tmdb.org'
+// a wiki (Fandom) recusa o pedido com o User-Agent padrão do Node ("node"), como o Trakt:
+// sem ele, toda foto da wiki voltava 502 (e a cópia para o Storage, utils/fotoDaWiki.js, falhava)
+const USER_AGENT = 'MustWatch/1.0 (+https://mustwatch.com.br; contato@mustwatch.com.br)'
 
 /* /t/p/w1280/abc123.jpg — tamanho conhecido, nome sem barra, extensão de imagem */
 const CAMINHO_VALIDO = /^\/t\/p\/(original|[wh]\d{2,4})\/[A-Za-z0-9._-]{8,64}\.(jpg|jpeg|png|webp|svg)$/i
@@ -111,10 +114,19 @@ function registrar(exports, { REGION_OPTIONS }) {
         ;[bytes] = await arquivo.download()
         tipo = TIPOS_DE_IMAGEM[origem.objeto.split('.').pop().toLowerCase()] || 'image/jpeg'
       } else {
-        const r = await fetch(origem.tipo === 'tmdb' ? `${TMDB_IMAGENS}${origem.caminho}` : origem.url)
-        if (!r.ok) return res.status(r.status === 404 ? 404 : 502).send('')
+        const r = await fetch(origem.tipo === 'tmdb' ? `${TMDB_IMAGENS}${origem.caminho}` : origem.url, {
+          headers: { 'user-agent': USER_AGENT, accept: 'image/avif,image/webp,image/*;q=0.8' },
+        })
+        if (!r.ok) {
+          // o motivo vai para o log da função (ex.: 403 do CDN da wiki); 404 é só a imagem que não existe
+          if (r.status !== 404) logger.warn(`Imagem: ${origem.tipo} respondeu ${r.status} para ${req.path}`, { servidor: r.headers.get('server') })
+          return res.status(r.status === 404 ? 404 : 502).send('')
+        }
         tipo = r.headers.get('content-type') || 'image/jpeg'
-        if (!tipo.startsWith('image/')) return res.status(502).send('')
+        if (!tipo.startsWith('image/')) {
+          logger.warn(`Imagem: ${origem.tipo} devolveu ${tipo} (não é imagem) para ${req.path}`)
+          return res.status(502).send('')
+        }
         bytes = Buffer.from(await r.arrayBuffer())
       }
       /*
