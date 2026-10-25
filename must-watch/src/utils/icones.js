@@ -73,6 +73,8 @@ export const ICONES = {
   relogio: '<circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />',
   carrossel: '<rect x="3" y="6" width="12" height="12" rx="2" /><path d="M18 8v8M21 10v4" />',
   'nao-dublador': '<path d="M10 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" /><path d="M3 21a7 7 0 0 1 11-5.7" /><path d="m16 16 5 5" /><path d="m21 16-5 5" />',
+  // redes (rodapé): a nota do TikTok, em traço como os outros
+  tiktok: '<path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5" /><path d="M14 4c.4 2.6 2.2 4.3 5 4.5" />',
 }
 /* o mesmo desenho com outro nome: a folha de ações chama o "fechar" de "remover" */
 ICONES.remover = ICONES.fechar

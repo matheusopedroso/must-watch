@@ -81,10 +81,6 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
         <FaixaDeLista :lista-id="idDaLista(secao)" />
       </SecaoPreguicosa>
     </template>
-
-    <p class="credito">
-      Dados de <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>
-    </p>
   </div>
 
   <ModalStreamings v-if="jaAbriuStreamings" :aberto="streamingsAberto" boas-vindas @fechar="streamingsAberto = false" />
@@ -106,12 +102,4 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
 .home.com-banner { margin-top: calc(-1 * var(--topo-pagina)); padding-top: 0; }
 /* Continuar assistindo: espaço em cima, não embaixo */
 .continuar { margin: 40px auto 0; }
-.credito {
-  margin: 32px 0 0;
-  text-align: center;
-  color: rgba(167, 154, 131, 0.55);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-}
-.credito a { color: inherit; }
 </style>

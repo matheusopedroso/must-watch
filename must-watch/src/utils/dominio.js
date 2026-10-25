@@ -13,6 +13,14 @@ export const DOMINIOS_ANTIGOS = ['mustwatch-app.web.app', 'mustwatch-app.firebas
 export const EMAIL_CONTATO = `contato@${DOMINIO}`
 export const mailtoContato = (assunto = '') => `mailto:${EMAIL_CONTATO}${assunto ? `?subject=${encodeURIComponent(assunto)}` : ''}`
 
+/*
+ * As redes do Must Watch (o rodapé mostra um botão para cada uma que tiver link). Vazio = não
+ * aparece. `icone`: nome em IconeApp.vue (sem ele, aparece a inicial da rede).
+ */
+export const REDES = [
+  { id: 'tiktok', nome: 'TikTok', url: 'https://www.tiktok.com/@mustwatch.br', icone: 'tiktok' },
+]
+
 const PRODUCAO = new Set([DOMINIO, `www.${DOMINIO}`, ...DOMINIOS_ANTIGOS])
 
 /* o app no ar (qualquer endereço dele); fora disso: localhost e canais de teste do Hosting */
