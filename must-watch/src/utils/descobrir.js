@@ -114,3 +114,22 @@ export function soDoServico(dias, nome) {
   if (!nome) return dias
   return dias.map((dia) => (dia.linhas ? { ...dia, linhas: dia.linhas.filter((l) => l.nome === nome) } : dia))
 }
+
+/*
+ * Os títulos de um dia numa grade só (a tela mostra o dia, não a linha de cada streaming): junta
+ * as linhas sem repetir quem está em dois serviços e põe os mais populares na frente. Com o filtro
+ * de um streaming (soDoServico), as linhas já chegam só com ele.
+ */
+export function itensDasLinhas(linhas) {
+  const vistos = new Set()
+  const itens = []
+  for (const linha of linhas || []) {
+    for (const m of linha.itens || []) {
+      const chave = m.chave ?? `${m.tipo}-${m.id}`
+      if (vistos.has(chave)) continue
+      vistos.add(chave)
+      itens.push(m)
+    }
+  }
+  return itens.sort((a, b) => (b.popularidade || 0) - (a.popularidade || 0))
+}

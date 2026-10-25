@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { useSemOcultos } from '@/composables/useSemOcultos'
 import { useConfigStore } from '@/stores/config'
 import { formatoDosCartoes } from '@/utils/faixa'
-import { densidadeAplicada, sizesDaGrade } from '@/utils/aparencia'
+import { useColunasGrade } from '@/composables/useColunasGrade'
 
 const props = defineProps({
   midias: { type: Array, default: () => [] },
@@ -51,27 +51,18 @@ const config = useConfigStore()
  */
 const formato = computed(() => props.formatoFixo || formatoDosCartoes(visiveis.value, config.aparencia))
 /*
- * No formato cena (16:9), o celular em pé mostra 1 por linha: dois cartões deitados lado a lado
- * ficavam espremidos (imagem baixa e o nome cortado). O pôster (2:3) segue com 2.
+ * Quantos por linha (Aparência; no formato cena, o celular em pé mostra 1 por linha: dois cartões
+ * deitados lado a lado ficavam espremidos) e o `sizes` das imagens: composables/useColunasGrade.js
  */
-const densidade = computed(() => {
-  const escolhida = densidadeAplicada(props.densidadeFixa ? { densidade: props.densidadeFixa } : config.aparencia)
-  const d = props.minColunas && escolhida.colunas < props.minColunas ? densidadeAplicada({ densidade: 'padrao' }) : escolhida
-  return formato.value === 'cena' ? { ...d, colunasMovel: 1 } : d
+const { estilo: colunas, sizes } = useColunasGrade({
+  formato: () => formato.value,
+  densidadeFixa: () => props.densidadeFixa,
+  minColunas: () => props.minColunas,
 })
-const colunas = computed(() => ({
-  '--colunas-xl': densidade.value.colunasXl,
-  '--colunas-largo': densidade.value.colunasLargo,
-  '--colunas': densidade.value.colunas,
-  '--colunas-tablet': densidade.value.colunasTablet,
-  '--colunas-movel': densidade.value.colunasMovel,
-}))
-/* o cartão precisa saber quanto da tela ele ocupa para baixar a imagem do tamanho certo */
-const sizes = computed(() => sizesDaGrade(densidade.value))
 </script>
 
 <template>
-  <div class="grade" :style="colunas">
+  <div class="grade grade-colunas" :style="colunas">
     <template v-if="esqueletos">
       <div v-for="n in esqueletos" :key="n">
         <div class="esqueleto poster-esq"></div>
@@ -99,35 +90,11 @@ const sizes = computed(() => sizesDaGrade(densidade.value))
 </template>
 
 <style scoped>
-/* colunas por largura de tela (utils/aparencia.js → DENSIDADES): ≥1600 · 1200–1599 · 900–1199 · tablet · celular */
+/* as colunas vêm da .grade-colunas (assets/components/_grade-colunas.scss); aqui, a largura da página */
 .grade {
-  display: grid;
-  grid-template-columns: repeat(var(--colunas-xl, 6), minmax(0, 1fr));
-  gap: 16px;
   padding: 0 var(--margem-lateral);
   max-width: calc(var(--largura-conteudo) + 2 * var(--margem-lateral));
   margin: 0 auto;
-}
-@media (max-width: 1599px) {
-  .grade {
-    grid-template-columns: repeat(var(--colunas-largo, 5), minmax(0, 1fr));
-  }
-}
-@media (max-width: 1199px) {
-  .grade {
-    grid-template-columns: repeat(var(--colunas, 4), minmax(0, 1fr));
-  }
-}
-/* tablet e celular deitado: nem a contagem do computador nem a do celular em pé serve */
-@media (max-width: 899px) {
-  .grade {
-    grid-template-columns: repeat(var(--colunas-tablet, 3), minmax(0, 1fr));
-  }
-}
-@media (max-width: 560px) {
-  .grade {
-    grid-template-columns: repeat(var(--colunas-movel, 2), minmax(0, 1fr));
-  }
 }
 .poster-esq {
   aspect-ratio: 2 / 3;

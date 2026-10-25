@@ -27,3 +27,12 @@
   color: var(--sobre-destaque);
   font-weight: 700;
 }
+/*
+ * Filtro da grade (status do Perfil → Filmes/Séries, streamings do Descobrir): o ativo é claro,
+ * para não brigar com a aba dourada logo acima. <button class="chip claro" :class="{ ativo }">
+ */
+.chip.claro.ativo {
+  background: var(--cream);
+  border-color: var(--cream);
+  color: var(--ink);
+}

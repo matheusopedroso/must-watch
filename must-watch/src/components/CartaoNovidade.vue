@@ -5,10 +5,12 @@
  * O pôster só carrega quando o cartão aparece na tela. "Onde assistir" usa
  * midia.provedores se já vier pronto; senão busca ao aparecer (fica no cache).
  * Dentro de uma linha de streaming, use :mostrar-onde="false" (a linha já diz onde).
+ * Na grade (DiaDescobrir), `sizes` diz quanto da tela o cartão ocupa: a imagem vem por srcset.
+ * Filme do VOD traz `lojas` no lugar de `provedores`: vale o mesmo, sem consultar de novo.
  */
 import { computed, ref } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
-import { imagem } from '@/services/tmdb/imagens'
+import { imagem, srcsetPoster } from '@/services/tmdb/imagens'
 import { ondeAssistir } from '@/services/tmdb/descoberta'
 import { analisarProvedor, resumoOndeAssistir } from '@/utils/provedores'
 import { useRouter } from 'vue-router'
@@ -21,6 +23,7 @@ import { useSeloRedublagem } from '@/composables/useRedublagens'
 const props = defineProps({
   midia: { type: Object, required: true },
   mostrarOnde: { type: Boolean, default: true },
+  sizes: { type: String, default: '' },
 })
 const ui = useUiStore()
 const config = useConfigStore()
@@ -47,8 +50,8 @@ const meus = computed(() => new Set(config.filtros.streamingAtivo ? config.filtr
 
 const cartao = ref(null)
 const visivel = ref(false)
-const provedores = ref(props.midia.provedores ?? null)
-const carregouProvedores = ref(props.midia.provedores !== undefined)
+const provedores = ref(props.midia.provedores ?? props.midia.lojas ?? null)
+const carregouProvedores = ref(props.midia.provedores !== undefined || props.midia.lojas !== undefined)
 
 const { stop } = useIntersectionObserver(cartao, async ([entrada]) => {
   if (!entrada?.isIntersecting) return
@@ -74,7 +77,14 @@ const selo = computed(() => {
 <template>
   <button ref="cartao" v-pre-carregar="midia" class="cartao pressionavel" type="button" @click="abrir">
     <span class="poster">
-      <img loading="lazy" v-surgir v-if="visivel && midia.poster" :src="imagem(midia.poster, 'c')" :alt="`Pôster de ${midia.titulo}`" />
+      <img
+        v-if="visivel && midia.poster"
+        v-surgir
+        loading="lazy"
+        :src="imagem(midia.poster, 'c')"
+        :srcset="sizes ? srcsetPoster(midia.poster) : undefined"
+        :sizes="sizes || undefined"
+        :alt="`Pôster de ${midia.titulo}`" />
       <span v-if="dublado" class="selo selo-dublado">{{ redublagem ? `${redublagem} dublagens` : 'Dublado' }}</span>
       <MarcaDublagem v-if="marcaAdmin" class="marca" />
       <span class="selo" :class="{ estreia: midia.novidade === 'Estreia', vod: midia.novidade === 'VOD' }">{{ selo }}</span>
@@ -122,7 +132,7 @@ const selo = computed(() => {
 .selo.vod { background: var(--teal); color: #08201d; letter-spacing: 0.12em; }
 /* uma linha só: o pôster é o destaque, o título confirma (pôster costuma vir em inglês) */
 .titulo {
-  color: rgba(246, 239, 221, 0.86); font-family: var(--ui); font-size: 12px; font-weight: 700; line-height: 1.3;
+  color: rgba(246, 239, 221, 0.9); font-family: var(--ui); font-size: 14px; font-weight: 700; line-height: 1.3;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .onde { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 22px; margin-top: 4px; }

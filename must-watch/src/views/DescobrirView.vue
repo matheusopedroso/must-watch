@@ -1,12 +1,11 @@
 <script setup>
 /*
- * Descobrir: timeline das novidades, dia a dia, e dentro de cada dia uma linha
- * por streaming (como o JustWatch):
+ * Descobrir: as novidades dia a dia, cada dia com a grade de cartões no tamanho das outras
+ * grades do app (o cartão diz onde assistir):
  *
- *   HOJE
- *    ├ Netflix   [][][][]
- *    └ Max       [][]
- *   ONTEM …
+ *   HOJE 12
+ *   [][][][][][]
+ *   ONTEM 9 …
  *
  *   filmes: chegaram ao digital no Brasil naquele dia
  *   séries: tiveram episódio naquele dia e estão em streaming no Brasil
@@ -14,7 +13,8 @@
  *
  * Para montar as linhas, os streamings de cada título são buscados ao carregar a
  * semana (no máximo 6 consultas por vez; ficam no cache do TMDB). Um título que
- * está em dois serviços aparece nas duas linhas. Sem streaming, mas para alugar
+ * está em dois serviços aparece uma vez só na grade do dia (as linhas seguem servindo ao
+ * filtro). Sem streaming, mas para alugar
  * ou comprar, vai para a linha "Alugar ou comprar".
  * "Só um streaming" (?servico=Netflix) filtra na tela as linhas já carregadas: nenhuma consulta a mais.
  * Cinema (?aba=cinema) é outra tela: estreias por semana (components/descobrir/CinemaDescobrir.vue);
@@ -22,9 +22,13 @@
  * Só usa o TMDB; a exceção é o "Com dublagem" (?dublagem=1), que filtra na tela pelo índice das
  * obras com voz cadastrada (1 leitura por aparelho por dia, composables/useObrasDubladas.js).
  * As regras ficam em utils/descobrir.js.
+ * O topo segue o padrão das telas de conteúdo: TopoPagina (título, frase e os tipos em abas) e
+ * BarraFiltros (streamings à esquerda; Meus streamings, Com dublagem e Premiações à direita).
  */
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import TopoPagina from '@/components/TopoPagina.vue'
+import Abas from '@/components/Abas.vue'
+import BarraFiltros from '@/components/BarraFiltros.vue'
 import DiaDescobrir from '@/components/descobrir/DiaDescobrir.vue'
 import CinemaDescobrir from '@/components/descobrir/CinemaDescobrir.vue'
 import BotaoStreamings from '@/components/BotaoStreamings.vue'
@@ -154,6 +158,13 @@ const diasComLinhas = computed(() => dias.value.map((dia) => {
   return { chave: dia.chave, rotulo: rotuloDia(dia.data), estado: 'pronto', linhas: linhasDoDia(itens, { vod: ehVod.value, meus: provedores.value }) }
 }))
 
+/* a frase do topo: o que cada tipo mostra */
+const explicacao = computed(() => {
+  if (ehCinema.value) return 'Estreias nos cinemas do Brasil: as da semana, o que ainda está em cartaz e o que vem por aí.'
+  if (ehVod.value) return 'Filmes que chegaram ao digital e já podem ser alugados ou comprados (VOD), em qualquer país, dia a dia, por loja.'
+  return `Filmes que chegaram ao digital no Brasil e séries com episódio novo, dia a dia${provedores.value.length ? ', nos seus streamings' : ''}.`
+})
+
 /* só um streaming (?servico=Netflix): os botões saem dos dias já carregados */
 const servico = useAbaNaUrl({ validas: null, padrao: '', parametro: 'servico' })
 const servicos = computed(() => {
@@ -172,54 +183,40 @@ function tentarDeNovo(chave) {
 </script>
 
 <template>
-  <CabecalhoTela titulo="Descobrir" :subtitulo="ehCinema ? 'estreias nos cinemas' : 'novidades nos streamings'" />
+  <!-- o padrão das telas de conteúdo: título à esquerda, os tipos (abas) à direita -->
+  <TopoPagina titulo="Descobrir" :resumo="ehCinema ? 'Estreias nos cinemas' : 'Novidades nos streamings'" :descricao="explicacao">
+    <template #direita><Abas v-model="filtro" :abas="FILTROS" rotulo="Tipo de título" direita /></template>
+  </TopoPagina>
+
+  <!-- streamings à esquerda (só um: filtra na tela o que já carregou, sem consultar de novo);
+       à direita, "Meus streamings", "Com dublagem" e o atalho das premiações -->
+  <BarraFiltros>
+    <template v-if="!ehCinema && (servicos.length > 1 || servico)">
+      <button class="chip claro" :class="{ ativo: !servico }" type="button" :aria-pressed="!servico" @click="servico = ''">{{ ehVod ? 'Todas as lojas' : provedores.length ? 'Todos os meus' : 'Todos os streamings' }}</button>
+      <button
+        v-for="s in servicos"
+        :key="s.nome"
+        class="chip claro chip-servico d-flex align-center gap-sx"
+        :class="{ ativo: servico === s.nome }"
+        type="button"
+        :aria-pressed="servico === s.nome"
+        @click="servico = servico === s.nome ? '' : s.nome"
+      >
+        <img v-if="s.logo" :src="imagem(s.logo, 'p')" alt="" class="chip-logo radius-full" loading="lazy" />
+        {{ s.nome }}
+        <small v-if="s.total">{{ s.total }}</small>
+      </button>
+    </template>
+    <template #direita>
+      <BotaoStreamings v-if="!ehVod && !ehCinema" />
+      <ChipDublagem v-model="dublagem.ativo" />
+      <RouterLink :to="{ name: 'premios' }" class="chip link-premios d-inline-flex align-center gap-sx" title="Indicados e vencedores das premiações">
+        <IconeApp nome="trofeu" />Premiações
+      </RouterLink>
+    </template>
+  </BarraFiltros>
 
   <div class="descobrir">
-    <div class="topo">
-      <p class="explica">
-        <template v-if="ehCinema">Estreias nos cinemas do Brasil: as da semana, o que ainda está em cartaz e o que vem por aí.</template>
-        <template v-else-if="ehVod">Filmes que chegaram ao digital e já podem ser alugados ou comprados (VOD), em qualquer país, dia a dia, por loja.</template>
-        <template v-else>
-          Filmes que chegaram ao digital no Brasil e séries com episódio novo, dia a dia{{ provedores.length ? ', nos seus streamings' : '' }}.
-        </template>
-      </p>
-      <RouterLink :to="{ name: 'premios' }" class="chip link-premios d-inline-flex align-center gap-sx">
-        <IconeApp nome="trofeu" />Indicados e vencedores das premiações
-      </RouterLink>
-      <div class="filtros" role="tablist" aria-label="Tipo de título">
-        <BotaoStreamings v-if="!ehVod && !ehCinema" />
-        <button
-          v-for="f in FILTROS"
-          :key="f.id"
-          class="chip"
-          :class="{ ativo: filtro === f.id }"
-          type="button"
-          role="tab"
-          :aria-selected="filtro === f.id"
-          @click="filtro = f.id"
-        >{{ f.rotulo }}</button>
-        <ChipDublagem v-model="dublagem.ativo" />
-      </div>
-
-      <!-- só um streaming: filtra na tela o que já carregou (sem consultar de novo) -->
-      <div v-if="!ehCinema && (servicos.length > 1 || servico)" class="servicos d-flex gap-sx" role="group" :aria-label="ehVod ? 'Ver só uma loja' : 'Ver só um streaming'">
-        <button class="chip" :class="{ ativo: !servico }" type="button" :aria-pressed="!servico" @click="servico = ''">{{ ehVod ? 'Todas as lojas' : provedores.length ? 'Todos os meus' : 'Todos os streamings' }}</button>
-        <button
-          v-for="s in servicos"
-          :key="s.nome"
-          class="chip chip-servico d-flex align-center gap-sx"
-          :class="{ ativo: servico === s.nome }"
-          type="button"
-          :aria-pressed="servico === s.nome"
-          @click="servico = servico === s.nome ? '' : s.nome"
-        >
-          <img v-if="s.logo" :src="imagem(s.logo, 'p')" alt="" class="chip-logo radius-full" loading="lazy" />
-          {{ s.nome }}
-          <small v-if="s.total">{{ s.total }}</small>
-        </button>
-      </div>
-    </div>
-
     <CinemaDescobrir v-if="ehCinema" :filtrar="dublagem.filtrar" :com-dublagem="dublagem.ativo" :esperando="dublagem.esperando" />
 
     <!-- dia ainda não carregado: o esqueleto avisa quando chega perto da tela (aí busca os dados) -->
@@ -228,6 +225,7 @@ function tentarDeNovo(chave) {
       :key="dia.chave"
       :ref="(c) => dia.estado === 'pendente' && c && vigiar(c.$el, dia.chave)"
       :dia="dia"
+      juntar
       @tentar="tentarDeNovo(dia.chave)"
     />
 
@@ -250,39 +248,14 @@ function tentarDeNovo(chave) {
 
 <style scoped>
 .descobrir { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto 48px; }
-.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; margin-bottom: 8px; }
-.explica { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
-.filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top:24px; }
-.topo .explica { flex-basis: 100%; text-align: center; }
 /* o atalho para a tela Premiações (Oscar, Globo, festivais) */
-.link-premios { text-decoration: none; }
+.link-premios { text-decoration: none; white-space: nowrap; }
 .link-premios svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-/* streamings: no computador quebram em linhas (todos à vista, mesmo com muitos escolhidos) */
-.servicos { flex-basis: 100%; flex-wrap: wrap; justify-content: center; }
-.servicos .chip { flex: 0 0 auto; }
-.chip-logo { width: 18px; height: 18px; object-fit: cover; }
+.chip-servico { flex: 0 0 auto; white-space: nowrap; }
+.chip-logo { width: 16px; height: 16px; object-fit: cover; }
 .chip-servico small { color: var(--muted); font-size: 11px; font-weight: 700; }
 .chip-servico.ativo small { color: inherit; opacity: 0.75; }
 
 .vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 13px; }
 .mais { display: flex; justify-content: center; margin-top: 32px; }
-
-@media (max-width: 560px) {
-  .descobrir { width: calc(100% - 24px); }
-  /* celular: uma linha que rola, de borda a borda; o fim esmaece para mostrar que há mais */
-  .servicos {
-    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none;
-    flex-basis: calc(100% + 24px); margin-inline: -12px; padding: 0 32px 4px 12px; /* flex: a margem negativa sozinha não alarga */
-    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
-  }
-  .servicos::-webkit-scrollbar { display: none; }
-  /* os tipos (Tudo… Cinema, Com dublagem) também numa linha só que rola, em vez de quebrar em duas */
-  .filtros {
-    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none;
-    width: calc(100% + 24px); margin-inline: -12px; padding: 0 32px 4px 12px;
-    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
-  }
-  .filtros::-webkit-scrollbar { display: none; }
-  .filtros > * { flex: 0 0 auto; }
-}
 </style>

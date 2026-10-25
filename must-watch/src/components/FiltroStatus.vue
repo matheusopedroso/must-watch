@@ -20,7 +20,7 @@ const status = defineModel({ type: String, default: 'todos' })
       v-for="o in opcoes"
       :key="o.id"
       type="button"
-      class="chip d-inline-flex align-center gap-sx"
+      class="chip claro d-inline-flex align-center gap-sx"
       :class="{ ativo: status === o.id }"
       :aria-pressed="status === o.id"
       @click="status = o.id"
@@ -35,6 +35,4 @@ const status = defineModel({ type: String, default: 'todos' })
 <style scoped>
 .bolinha { display: block; width: 8px; height: 8px; flex: 0 0 auto; }
 .total { opacity: 0.6; font-weight: 600; }
-/* o ativo é claro (como no "Todos" da referência): a bolinha continua aparecendo */
-.chip.ativo { background: var(--cream); border-color: var(--cream); color: var(--ink); }
 </style>

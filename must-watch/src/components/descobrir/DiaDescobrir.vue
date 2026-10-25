@@ -1,23 +1,38 @@
 <script setup>
 /*
- * Um ponto da linha do tempo do Descobrir: o rótulo (dia, ou bloco do Cinema) e, dentro, uma
- * faixa por linha (streaming, loja, semana de estreia…). Sem estar pronto, o esqueleto com a
- * altura de um dia típico (a página não pula) ou o "Tentar de novo".
+ * Um dia do Descobrir (ou um bloco do Cinema): o rótulo com o total e, embaixo, a grade de
+ * cartões no tamanho das outras grades do app (composables/useColunasGrade.js, como em
+ * Perfil → Filmes / Séries). Sem estar pronto, o esqueleto da grade (a página não pula) ou o
+ * "Tentar de novo".
  *
  *   dia:   { rotulo, estado: 'pronto' | 'pendente' | 'carregando' | 'erro', linhas }
  *   linha: { chave, nome, logo?, icone?: 'loja' | 'cinema' | 'calendario', itens }
  *
+ * `juntar` (streamings): uma grade só para o dia, sem repetir quem está em dois serviços; o
+ * cartão mostra onde assistir (utils/descobrir.js → itensDasLinhas). Sem ele (Cinema), cada linha
+ * (semana de estreia…) tem o próprio título e a própria grade.
+ *
  * Quem carrega é a tela (DescobrirView, CinemaDescobrir): para observar o esqueleto, ela usa o
  * elemento do componente ($el).
  */
-import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
+import { computed } from 'vue'
 import CartaoNovidade from '@/components/CartaoNovidade.vue'
 import { imagem } from '@/services/tmdb/imagens'
+import { itensDasLinhas } from '@/utils/descobrir'
+import { useColunasGrade } from '@/composables/useColunasGrade'
 
-defineProps({
+const props = defineProps({
   dia: { type: Object, required: true },
+  juntar: { type: Boolean, default: false },
 })
 const emit = defineEmits(['tentar'])
+
+// sempre no Padrão (6 por linha no computador), seja qual for a escolha de Aparência
+const { estilo, sizes } = useColunasGrade({ densidadeFixa: () => 'padrao' })
+const itens = computed(() => (props.juntar ? itensDasLinhas(props.dia.linhas) : []))
+const total = computed(() => (props.juntar
+  ? itens.value.length
+  : (props.dia.linhas || []).reduce((soma, l) => soma + l.itens.length, 0)))
 
 /* linha sem logo: um ícone do que ela é */
 const ICONES = {
@@ -28,11 +43,15 @@ const ICONES = {
 </script>
 
 <template>
-  <section v-if="dia.estado === 'pronto'" class="dia">
-    <h2 class="dia-titulo"><span class="ponto" aria-hidden="true"></span>{{ dia.rotulo }}</h2>
+  <section v-if="dia.estado === 'pronto'" class="dia d-grid gap-default">
+    <h2 class="dia-titulo d-flex align-center gap-sx m-0">{{ dia.rotulo }}<small>{{ total }}</small></h2>
 
-    <div v-for="linha in dia.linhas" :key="linha.chave" class="linha">
-      <h3 class="servico">
+    <div v-if="juntar" class="grade-colunas" :style="estilo">
+      <CartaoNovidade v-for="m in itens" :key="m.chave" :midia="m" :sizes="sizes" />
+    </div>
+
+    <div v-for="linha in juntar ? [] : dia.linhas" v-else :key="linha.chave" class="linha d-grid gap-default">
+      <h3 class="servico d-flex align-center gap-sx m-0">
         <img v-if="linha.logo" loading="lazy" :src="imagem(linha.logo, 'p')" alt="" class="servico-logo" />
         <span v-else class="servico-logo servico-icone" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path v-for="d in ICONES[linha.icone || 'loja']" :key="d" :d="d" /></svg>
@@ -40,75 +59,50 @@ const ICONES = {
         {{ linha.nome }}
         <small>{{ linha.itens.length }}</small>
       </h3>
-      <TrilhoComSetas largura="140px" largura-movel="112px" espaco-movel="10px" :rotulo="linha.nome">
-        <CartaoNovidade v-for="m in linha.itens" :key="`${linha.chave}-${m.chave}`" :midia="m" :mostrar-onde="false" />
-      </TrilhoComSetas>
+      <div class="grade-colunas" :style="estilo">
+        <CartaoNovidade v-for="m in linha.itens" :key="`${linha.chave}-${m.chave}`" :midia="m" :sizes="sizes" :mostrar-onde="false" />
+      </div>
     </div>
   </section>
 
-  <section v-else class="dia dia-esqueleto" :aria-busy="dia.estado !== 'erro'" :aria-label="`Carregando ${dia.rotulo}`">
-    <h2 class="dia-titulo"><span class="ponto ponto-esqueleto" aria-hidden="true"></span>{{ dia.rotulo }}</h2>
+  <section v-else class="dia d-grid gap-default" :aria-busy="dia.estado !== 'erro'" :aria-label="`Carregando ${dia.rotulo}`">
+    <h2 class="dia-titulo d-flex align-center gap-sx m-0">{{ dia.rotulo }}</h2>
     <p v-if="dia.estado === 'erro'" class="vazio">
       Não foi possível carregar.
       <button class="pilula destaque" type="button" @click="emit('tentar')">Tentar de novo</button>
     </p>
-    <div v-for="l in 2" v-else :key="`esq-linha-${l}`" class="linha">
-      <h3 class="servico">
-        <span class="esqueleto servico-logo"></span>
-        <span class="esqueleto esq-texto esq-servico"></span>
-      </h3>
-      <div class="trilho-esqueleto">
-        <div v-for="c in 8" :key="c" class="esq-cartao">
-          <div class="esqueleto esq-poster"></div>
-          <div class="esqueleto esq-texto esq-titulo"></div>
-        </div>
+    <!-- esqueleto: mesmas medidas dos cartões reais, para a tela não pular ao carregar -->
+    <div v-else class="grade-colunas" :style="estilo">
+      <div v-for="c in 6" :key="c" class="d-grid gap-sx">
+        <div class="esqueleto esq-poster"></div>
+        <div class="esqueleto esq-texto"></div>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-/* linha do tempo: um traço vertical liga os dias e as linhas de cada dia */
-.dia { position: relative; margin-left: 8px; padding: 24px 0 8px 24px; border-left: 1px solid rgba(var(--gold-rgb), 0.22); }
+.dia + .dia { margin-top: 40px; }
+/* o dia: "HOJE 12", no mesmo tom do resumo das telas (TopoPagina) */
 .dia-titulo {
-  position: relative; margin: 0 0 8px; color: var(--gold);
-  font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--gold);
+  font-family: var(--ui); font-size: 13px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
 }
-.ponto {
-  position: absolute; left: -31px; top: 50%; width: 13px; height: 13px; transform: translateY(-50%);
-  border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(var(--gold-rgb), 0.15);
-}
-.linha { position: relative; padding-top: 16px; }
-/* ramo saindo da linha do tempo até a linha */
-.linha::before {
-  content: ''; position: absolute; left: -24px; top: 30px; width: 14px; border-top: 1px solid rgba(var(--gold-rgb), 0.22);
-}
-.servico {
-  display: flex; align-items: center; gap: 8px; margin: 0 0 16px;
-  font-family: var(--display); font-size: 1.15rem;
-}
-.servico small { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; }
+.dia-titulo small,
+.servico small { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.linha + .linha { margin-top: 16px; }
+.servico { font-family: var(--display); font-size: 1.15rem; }
 .servico-logo { width: 28px; height: 28px; flex: 0 0 auto; border-radius: 8px; object-fit: cover; }
 .servico-icone { display: grid; place-items: center; background: rgba(244, 237, 224, 0.06); }
-.servico-icone svg { width: 15px; height: 15px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.servico-icone svg { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-/* esqueleto: mesmas medidas dos cartões reais, para a tela não pular ao carregar */
-.trilho-esqueleto { display: grid; grid-auto-flow: column; grid-auto-columns: 140px; gap: 16px; overflow: hidden; padding-bottom: 8px; }
-.esq-cartao { display: grid; gap: 8px; }
 .esq-poster { aspect-ratio: 2 / 3; border-radius: 12px; }
-.esq-texto { display: block; height: 12px; border-radius: 6px; }
-.esq-titulo { width: 80%; }
-.esq-servico { width: 120px; height: 16px; }
-.ponto-esqueleto { animation: pulsar 1.3s ease-in-out infinite; }
-@keyframes pulsar { 50% { opacity: 0.4; } }
-.vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 13px; }
+.esq-texto { height: 14px; width: 80%; border-radius: 8px; }
+.vazio { margin: 16px 0; color: var(--muted); font-size: 13px; }
 
 @media (max-width: 560px) {
-  .dia { padding-left: 16px; }
-  .ponto { left: -23px; width: 11px; height: 11px; }
-  .linha::before { left: -16px; width: 9px; top: 28px; }
+  .dia + .dia { margin-top: 32px; }
   .servico { font-size: 1rem; }
   .servico-logo { width: 24px; height: 24px; }
-  .trilho-esqueleto { grid-auto-columns: 112px; gap: 8px; }
 }
 </style>

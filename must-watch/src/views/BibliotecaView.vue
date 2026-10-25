@@ -16,6 +16,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import BotaoVoltar from '@/components/BotaoVoltar.vue'
 import Abas from '@/components/Abas.vue'
+import TopoPagina from '@/components/TopoPagina.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
@@ -93,14 +94,10 @@ const resumo = computed(() => {
 </script>
 
 <template>
-  <header class="topo-biblioteca d-grid align-end gap-default">
-    <div class="d-grid gap-sx">
-      <BotaoVoltar :para="{ name: 'ajustes' }" rotulo="Perfil" />
-      <h1 class="titulo m-0">{{ biblioteca.titulo }}</h1>
-      <p class="resumo m-0">{{ resumo }}</p>
-    </div>
-    <Abas v-model="aba" :abas="ABAS" rotulo="Filmes e séries" direita />
-  </header>
+  <TopoPagina :titulo="biblioteca.titulo" :resumo="resumo">
+    <template #voltar><BotaoVoltar :para="{ name: 'ajustes' }" rotulo="Perfil" /></template>
+    <template #direita><Abas v-model="aba" :abas="ABAS" rotulo="Filmes e séries" direita /></template>
+  </TopoPagina>
 
   <template v-if="itens.length">
     <BarraFiltros>
@@ -129,21 +126,8 @@ const resumo = computed(() => {
 </template>
 
 <style scoped>
-/* "‹ Perfil", título e resumo à esquerda, as abas à direita, na largura do conteúdo (como Listas) */
-.topo-biblioteca {
-  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
-  margin: 0 auto 24px;
-  padding-top: 24px;
-  grid-template-columns: auto minmax(0, 1fr);
-}
-.titulo { font-family: var(--display); font-size: clamp(32px, 5vw, 56px); font-weight: 600; line-height: 1.05; }
-.resumo { color: var(--muted); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
 .mais { margin-top: 24px; }
 .vazio-filtro { padding-top: 32px; }
 /* ação principal do estado vazio: dourada, centralizada (o .btn é bloco) */
 .ir-busca { margin: 16px auto 0; }
-@media (max-width: 760px) {
-  .topo-biblioteca { grid-template-columns: minmax(0, 1fr); padding-top: 16px; }
-  .topo-biblioteca :deep(.a-direita .abas-trilho) { justify-content: flex-start; }
-}
 </style>

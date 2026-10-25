@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  NOME_LOJA, dataLocal, diaAnterior, linhasDeLojas, linhasDoDia, nomeBase, rotuloDia, servicosDosDias, soDoServico, soEmLoja,
+  NOME_LOJA, dataLocal, diaAnterior, itensDasLinhas, linhasDeLojas, linhasDoDia, nomeBase, rotuloDia, servicosDosDias, soDoServico, soEmLoja,
 } from '@/utils/descobrir'
 
 const prov = ({ assinatura = [], gratis = [], anuncios = [], aluguel = [], compra = [] } = {}) => ({ assinatura, gratis, anuncios, aluguel, compra })
@@ -93,4 +93,17 @@ test('soDoServico: só a linha escolhida; sem escolha, tudo igual', () => {
   assert.deepEqual(so.map((d) => d.linhas.map((l) => l.nome)), [[], ['Globoplay'], []])
   assert.equal(so[2].estado, 'pendente')
   assert.equal(dias[0].linhas.length, 2) // não mexe no original
+})
+
+test('itensDasLinhas: junta as linhas sem repetir e põe os mais populares na frente', () => {
+  const a = { chave: 'filme-1', popularidade: 10 }
+  const b = { chave: 'serie-2', popularidade: 50 }
+  const c = { chave: 'filme-3', popularidade: 30 }
+  const linhas = [
+    { nome: 'Netflix', itens: [a, b] },
+    { nome: 'Max', itens: [b, c] },
+  ]
+  assert.deepEqual(itensDasLinhas(linhas).map((m) => m.chave), ['serie-2', 'filme-3', 'filme-1'])
+  assert.deepEqual(itensDasLinhas([]), [])
+  assert.deepEqual(itensDasLinhas(undefined), [])
 })
