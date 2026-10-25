@@ -1,18 +1,29 @@
 <script setup>
 /*
- * Central dos estúdios: todos os estúdios cadastrados, com busca e "carregar mais".
+ * Central dos estúdios: todos os estúdios cadastrados, no padrão das telas de conteúdo
+ * (TopoPagina com a situação em abas, BarraFiltros com a busca) e em cartões de cena (16:9) com o
+ * logo — estúdio não tem rosto nem pôster. Carrega de 48 em 48, sozinho ao chegar perto do fim.
  * A lista vem do cache da store (1 dia); "atualizar" força a leitura do Firestore.
  */
-import IconeApp from '@/components/IconeApp.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { irPara, rotaEstudio } from '@/utils/rotasPessoa'
 import { useEstudiosStore } from '@/stores/estudios'
 import { useContaStore } from '@/stores/conta'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
-import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import TopoPagina from '@/components/TopoPagina.vue'
+import BarraFiltros from '@/components/BarraFiltros.vue'
+import Abas from '@/components/Abas.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
 import BotaoAtualizar from '@/components/BotaoAtualizar.vue'
+import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
+import BotaoOrdenar from '@/components/BotaoOrdenar.vue'
+import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
+import ModalAcoes from '@/components/ModalAcoes.vue'
+import { useAdminEstudio } from '@/composables/useAdminEstudio'
+import { opcoesAdminEstudio } from '@/utils/estudio'
+import { ORDENS_POR_TITULOS, opcoesDeOrdemPorTitulos, ordenarPorTitulos } from '@/utils/ordemPorTitulos'
+import { plural } from '@/utils/midia'
 
 const router = useRouter()
 const estudios = useEstudiosStore()
@@ -20,14 +31,19 @@ const conta = useContaStore()
 const carregando = ref(false)
 const situacao = ref('todos')
 
-const lista = computed(() => estudios.ordenados)
+/* a ordem: mais títulos (padrão; os números vêm do índice, utils/indiceEstudios.js) ou A → Z */
+const ordem = ref('titulos')
+const ordensAbertas = ref(false)
+const infoOrdem = computed(() => ORDENS_POR_TITULOS.find((o) => o.id === ordem.value) || ORDENS_POR_TITULOS[0])
+const opcoesDeOrdem = computed(() => opcoesDeOrdemPorTitulos(ordem.value))
+const lista = computed(() => ordenarPorTitulos(estudios.ordenados, ordem.value))
 const temEncerrados = computed(() => lista.value.some((e) => e.situacao === 'encerrado'))
 const listaEstudios = useListaPesquisavel(lista, {
   textoDe: (e) => [e.nome, e.localizacao, e.fundacao],
   filtro: (e) => situacao.value === 'todos' || e.situacao === situacao.value,
-  porPagina: 24,
+  porPagina: 48,
 })
-watch(situacao, () => listaEstudios.voltarAoInicio())
+watch([situacao, ordem], () => listaEstudios.voltarAoInicio())
 
 async function carregar(forcar = false) {
   carregando.value = true
@@ -42,111 +58,158 @@ onMounted(() => carregar())
 const inicial = (nome) => String(nome || '?').trim().charAt(0).toUpperCase()
 const detalhe = (e) => [e.localizacao, e.fundacao && `desde ${e.fundacao}`].filter(Boolean).join(' · ')
 const abrir = (e) => irPara(router, rotaEstudio(e?.id))
+const seloDe = (e) => (e.obras ? plural(e.obras, 'título', 'títulos') : '')
+
+/*
+ * Admin: o "⋮" de cada cartão. "Desativar" age aqui mesmo (useAdminEstudio, o mesmo da página);
+ * "Editar" abre a página do estúdio já na edição (?editar=1) — a lista só tem os dados leves, e
+ * editar daqui apagaria a descrição e o resto que ela não carrega.
+ */
+const estudoMenu = ref(null) // o cartão com o menu aberto
+const estudoAcao = ref(null) // em quem a ação age (o menu fecha antes da confirmação terminar)
+const { ehAdmin, escolherAdmin } = useAdminEstudio({ estudo: estudoAcao })
+const opcoesMenu = computed(() => opcoesAdminEstudio(false))
+function escolherAcao(acao) {
+  const e = estudoMenu.value
+  if (!e) return
+  if (acao === 'editar') {
+    router.push({ name: 'estudio', params: { id: e.id }, query: { editar: '1' } })
+    return
+  }
+  estudoAcao.value = e
+  escolherAdmin(acao) // desativar: pede confirmação e tira da lista (stores/estudios.js)
+}
+
+/* a situação vira abas no topo, com quantos em cada (só quando há encerrados) */
+const abasSituacao = computed(() => [
+  { id: 'todos', rotulo: 'Todos', total: lista.value.length },
+  { id: 'ativo', rotulo: 'Em atividade', total: lista.value.filter((e) => e.situacao !== 'encerrado').length },
+  { id: 'encerrado', rotulo: 'Encerrados', total: lista.value.filter((e) => e.situacao === 'encerrado').length },
+])
+const resumo = computed(() => {
+  const n = listaEstudios.filtrados.value.length
+  return `${n.toLocaleString('pt-BR')} ${n === 1 ? 'estúdio' : 'estúdios'}`
+})
+/*
+ * Cartão em cena (16:9): o logo no meio, sobre ele mesmo desfocado (o mesmo fundo da página do
+ * estúdio). Cena pede menos por linha que pôster: 4 no computador, 3 · 2 no tablet e 2 no celular
+ * (a lista é longa: 1 por linha fazia rolar demais) — as variáveis da .grade-colunas
+ * (assets/components/_grade-colunas.scss).
+ */
+const COLUNAS_CENA = { '--colunas-xl': 4, '--colunas-largo': 4, '--colunas': 3, '--colunas-tablet': 2, '--colunas-movel': 2 }
 </script>
 
 <template>
-  <CabecalhoTela titulo="Estúdios" subtitulo="estúdios de dublagem" />
+  <TopoPagina titulo="Estúdios" :resumo="resumo" descricao="Os estúdios de dublagem do Brasil, os filmes e séries que dublaram e as vozes de cada um.">
+    <template v-if="temEncerrados" #direita><Abas v-model="situacao" :abas="abasSituacao" rotulo="Situação" direita /></template>
+  </TopoPagina>
+
+  <BarraFiltros>
+    <BuscaLista v-model="listaEstudios.busca.value" class="busca" :aproximado="listaEstudios.aproximado.value" placeholder="Buscar estúdio, cidade ou ano" rotulo="Buscar estúdios" />
+    <template #direita>
+      <!-- reler a lista inteira: só quem está no beta (no visitante, cada toque custaria a coleção toda) -->
+      <BotaoAtualizar v-if="conta.acesso" :carregando="carregando" @atualizar="carregar(true)" />
+      <BotaoOrdenar :atual="infoOrdem.rotulo" :ativo="ordem !== ORDENS_POR_TITULOS[0].id" @click="ordensAbertas = true" />
+    </template>
+  </BarraFiltros>
 
   <div class="estudios">
-    <div class="topo">
-      <BuscaLista v-model="listaEstudios.busca.value" :aproximado="listaEstudios.aproximado.value" placeholder="Buscar estúdio, cidade ou ano" rotulo="Buscar estúdios" />
-      <div class="filtros">
-        <template v-if="temEncerrados">
-          <button class="chip" :class="{ ativo: situacao === 'todos' }" type="button" @click="situacao = 'todos'">Todos</button>
-          <button class="chip" :class="{ ativo: situacao === 'ativo' }" type="button" @click="situacao = 'ativo'">Em atividade</button>
-          <button class="chip" :class="{ ativo: situacao === 'encerrado' }" type="button" @click="situacao = 'encerrado'">Encerrados</button>
-        </template>
-        <!-- reler a lista inteira: só quem está no beta (no visitante, cada toque custaria a coleção toda) -->
-        <BotaoAtualizar v-if="conta.acesso" :carregando="carregando" @atualizar="carregar(true)" />
-      </div>
-    </div>
-
-    <p class="contagem">
-      {{ listaEstudios.filtrados.value.length }} {{ listaEstudios.filtrados.value.length === 1 ? 'estúdio' : 'estúdios' }}
-    </p>
-
     <!-- primeira carga: esqueleto no formato dos cartões -->
-    <div v-if="carregando && !lista.length" class="grade" aria-busy="true">
-      <div v-for="n in 12" :key="n" class="cartao cartao-esqueleto">
-        <div class="esqueleto logo"></div>
-        <div class="info">
-          <div class="esqueleto esq-linha"></div>
-          <div class="esqueleto esq-linha curta"></div>
-        </div>
+    <div v-if="carregando && !lista.length" class="grade-colunas" :style="COLUNAS_CENA" aria-busy="true">
+      <div v-for="n in 8" :key="n" class="d-grid gap-sx">
+        <div class="esqueleto cena radius-default"></div>
+        <div class="esqueleto esq-linha"></div>
       </div>
     </div>
 
-    <div v-else-if="listaEstudios.visiveis.value.length" class="grade">
-      <button
-        v-for="e in listaEstudios.visiveis.value"
-        :key="e.id"
-        class="cartao"
-        type="button"
-        :title="`Ver ${e.nome}`"
-        @click="abrir(e)"
-      >
-        <div class="logo" :class="{ encerrado: e.situacao === 'encerrado' }">
-          <img v-if="e.logo" :src="e.logo" :alt="`Logo de ${e.nome}`" loading="lazy" />
-          <span v-else aria-hidden="true">{{ inicial(e.nome) }}</span>
-        </div>
-        <div class="info">
-          <strong>{{ e.nome }}</strong>
-          <span v-if="detalhe(e)">{{ detalhe(e) }}</span>
-          <span v-if="e.situacao === 'encerrado'" class="selo">Encerrado</span>
-        </div>
-        <IconeApp nome="seta-direita" class="seta" />
-      </button>
-    </div>
+    <ul v-else-if="listaEstudios.visiveis.value.length" class="grade-colunas m-0 p-0" :style="COLUNAS_CENA">
+      <li v-for="e in listaEstudios.visiveis.value" :key="e.id" class="item">
+        <button class="cartao d-grid gap-sx p-0" type="button" :title="`Ver ${e.nome}`" @click="abrir(e)">
+          <span class="cena radius-default flex-center" :class="{ encerrado: e.situacao === 'encerrado' }" :style="e.logo ? { '--logo': `url(${e.logo})` } : undefined">
+            <img v-if="e.logo" :src="e.logo" alt="" class="logo" loading="lazy" />
+            <span v-else class="inicial" aria-hidden="true">{{ inicial(e.nome) }}</span>
+            <!-- "N títulos" no canto, como nos retratos dos dubladores -->
+            <span v-if="seloDe(e)" class="selo selo-total radius-pilula">{{ seloDe(e) }}</span>
+            <span v-if="e.situacao === 'encerrado'" class="selo selo-encerrado radius-pilula">Encerrado</span>
+          </span>
+          <strong class="nome">{{ e.nome }}</strong>
+          <small v-if="detalhe(e)" class="detalhe">{{ detalhe(e) }}</small>
+        </button>
+        <!-- fora do cartão (que é um botão): botão dentro de botão não vale -->
+        <BotaoMaisAcoes v-if="ehAdmin" class="acoes" compacto :rotulo="`Ações de admin para ${e.nome}`" @click="estudoMenu = e" />
+      </li>
+    </ul>
 
     <p v-else class="vazio">
       {{ lista.length ? 'Nenhum estúdio encontrado para essa busca.' : 'Nenhum estúdio cadastrado ainda.' }}
     </p>
 
-    <div v-if="listaEstudios.restantes.value > 0" class="mais">
-      <button class="btn carregar-mais primary-line" type="button" @click="listaEstudios.carregarMais()">
-        Carregar mais ({{ listaEstudios.restantes.value }})
-      </button>
+    <div v-if="listaEstudios.restantes.value > 0" class="mais d-flex justify-center">
+      <BotaoCarregarMais automatico :restantes="listaEstudios.restantes.value" @carregar="listaEstudios.carregarMais()" />
     </div>
+
+    <ModalAcoes :aberto="ordensAbertas" titulo="Ordenar" subtitulo="Estúdios" :opcoes="opcoesDeOrdem" @escolher="ordem = $event" @fechar="ordensAbertas = false" />
+    <ModalAcoes
+      :aberto="Boolean(estudoMenu)"
+      :titulo="estudoMenu?.nome || ''"
+      subtitulo="Ações de admin"
+      :opcoes="opcoesMenu"
+      @escolher="escolherAcao"
+      @fechar="estudoMenu = null"
+    />
   </div>
 </template>
 
 <style scoped>
-.estudios { width: min(1040px, calc(100% - 32px)); margin: 0 auto 48px; }
-.topo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } /* não cresce até a largura da busca */
-.topo :deep(.busca-lista) { margin: 0; }
-.filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
-.contagem { margin: 16px 4px 8px; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.estudios { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto 48px; }
+.busca { width: min(400px, 100%); }
+.busca :deep(.busca-lista) { margin: 0; }
+.item { position: relative; min-width: 0; list-style: none; animation: subir 0.25s ease both; }
+/* o "⋮" do admin no canto, no vidro escuro (aparece sobre qualquer logo) */
+.acoes {
+  position: absolute; top: 8px; right: 8px;
+  border: 1px solid rgba(244, 237, 224, 0.16); background: rgba(20, 16, 10, 0.72); color: var(--cream);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.acoes:hover { background: rgba(20, 16, 10, 0.9); border-color: rgba(var(--gold-rgb), 0.5); }
 
-.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
-.cartao {
-  display: flex; align-items: center; gap: 16px; width: 100%; min-width: 0; padding: 8px;
-  border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
-  font: inherit; color: inherit; text-align: left; cursor: pointer; animation: subir 0.25s ease both;
+.cartao { width: 100%; min-width: 0; align-content: start; border: 0; background: none; color: var(--cream); font: inherit; text-align: left; cursor: pointer; }
+/* a cena: o logo desfocado no fundo (cor do próprio estúdio), um véu e o logo inteiro no meio */
+.cena {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate;
+  border: 1px solid rgba(244, 237, 224, 0.08);
+  background: radial-gradient(circle at 50% 40%, rgba(var(--gold-rgb), 0.14), transparent 65%), var(--ink-2);
+  transition: border-color 0.2s, transform 0.2s;
 }
-.cartao:hover, .cartao:focus-visible { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); outline: none; }
-.logo {
-  width: 52px; height: 52px; flex: 0 0 auto; display: grid; place-items: center; overflow: hidden; border-radius: 12px;
-  background: radial-gradient(circle at 50% 30%, rgba(var(--gold-rgb), 0.16), transparent 60%), var(--ink-2);
-  color: var(--gold); font-family: var(--display); font-size: 22px; font-weight: 700;
+.cena::before {
+  content: ''; position: absolute; inset: -20%; z-index: -2;
+  background: var(--logo, none) center / cover no-repeat; filter: blur(28px) saturate(1.3); opacity: 0.45;
 }
-.logo img { width: 86%; height: 86%; object-fit: contain; }
-.logo.encerrado img { filter: grayscale(100%); }
-.info { flex: 1; min-width: 0; display: grid; gap: 4px; }
-.info strong { font-family: var(--ui); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.info span { color: var(--muted); font-family: var(--ui); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.info .selo {
-  justify-self: start; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(217, 138, 120, 0.5);
-  color: #d98a78; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+.cena::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(20, 16, 10, 0.1), rgba(20, 16, 10, 0.55)); }
+.cartao:hover .cena, .cartao:focus-visible .cena { border-color: rgba(var(--gold-rgb), 0.5); transform: translateY(-2px); }
+.cartao:focus-visible { outline: none; }
+.logo { max-width: 56%; max-height: 52%; object-fit: contain; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45)); }
+.encerrado .logo { filter: grayscale(100%) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45)); }
+.inicial { color: var(--gold); font-family: var(--display); font-size: 48px; font-weight: 700; }
+.selo {
+  position: absolute; left: 8px; padding: 4px 8px;
+  background: rgba(10, 8, 5, 0.82); backdrop-filter: blur(6px);
+  font-family: var(--ui); font-size: 11px; font-weight: 800;
 }
-.seta { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.cartao-esqueleto { cursor: default; animation: none; }
-.esq-linha { height: 12px; border-radius: 6px; width: 70%; }
-.esq-linha.curta { width: 40%; }
-.vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 13px; }
-.mais { display: flex; justify-content: center; margin-top: 24px; }
+/* o mesmo selo do canto dos retratos (pessoa/RetratoVoz.vue) */
+.selo-total { top: 8px; color: var(--gold); }
+.selo-encerrado {
+  bottom: 8px; border: 1px solid rgba(217, 138, 120, 0.5); color: #d98a78;
+  font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.nome { font-family: var(--ui); font-size: 15px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cartao:hover .nome { color: var(--gold); }
+.detalhe { color: var(--muted); font-family: var(--ui); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.esq-linha { height: 14px; width: 60%; border-radius: 8px; }
 @media (max-width: 560px) {
-  .estudios { width: calc(100% - 24px); }
-  .logo { width: 44px; height: 44px; font-size: 18px; }
-  .info strong { font-size: 13.5px; }
+  .inicial { font-size: 32px; }
+  .nome { font-size: 13px; }
 }
+.vazio { margin: 32px 0; color: var(--muted); text-align: center; font-size: 13px; }
+.mais { margin-top: 24px; }
 </style>

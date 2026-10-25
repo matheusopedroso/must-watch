@@ -1239,22 +1239,27 @@ function entradaDoEstudio(dados = {}) {
 		situacao: dados?.situacao === "encerrado" ? "encerrado" : "ativo"
 	};
 }
+var numero = (v) => Math.max(0, Math.floor(Number(v) || 0));
 var linha = (e) => [
 	e.id,
 	e.nome,
 	e.logo || "",
 	e.localizacao || "",
 	e.fundacao || "",
-	e.situacao === "encerrado" ? 1 : 0
+	e.situacao === "encerrado" ? 1 : 0,
+	numero(e.obras),
+	numero(e.vozes)
 ];
-var daLinha = ([id, nome, logo, localizacao, fundacao, encerrado]) => ({
+var daLinha = ([id, nome, logo, localizacao, fundacao, encerrado, obras, vozes]) => ({
 	id,
 	nome,
 	desativado: false,
 	logo: logo || "",
 	localizacao: localizacao || "",
 	fundacao: fundacao || "",
-	situacao: encerrado ? "encerrado" : "ativo"
+	situacao: encerrado ? "encerrado" : "ativo",
+	obras: numero(obras),
+	vozes: numero(vozes)
 });
 var documento = (entradas, agora) => {
 	const ordenadas = [...entradas].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
@@ -1265,7 +1270,7 @@ var documento = (entradas, agora) => {
 		dados: JSON.stringify(ordenadas.map(linha))
 	};
 };
-function montarIndiceEstudios(docs = [], agora = Date.now()) {
+function montarIndiceEstudios(docs = [], agora = Date.now(), contagens = {}) {
 	const porId = /* @__PURE__ */ new Map();
 	for (const d of docs) {
 		const e = entradaDoEstudio(d?.dados);
@@ -1273,7 +1278,11 @@ function montarIndiceEstudios(docs = [], agora = Date.now()) {
 		const anterior = porId.get(e.id);
 		if (!anterior || anterior.desativado && !e.desativado) porId.set(e.id, e);
 	}
-	return documento([...porId.values()].filter((e) => !e.desativado), agora);
+	return documento([...porId.values()].filter((e) => !e.desativado).map((e) => ({
+		...e,
+		obras: numero(contagens?.[e.id]?.obras),
+		vozes: numero(contagens?.[e.id]?.vozes)
+	})), agora);
 }
 function lerIndiceEstudios(doc) {
 	if (!doc || Number(doc.versao) !== 1 || typeof doc.dados !== "string") return [];
@@ -1292,14 +1301,15 @@ function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) {
 			porId.delete(m.id);
 			continue;
 		}
-		const junto = { ...porId.get(m.id) || {
+		const atual = porId.get(m.id) || {
 			id: m.id,
 			nome: "",
 			logo: "",
 			localizacao: "",
 			fundacao: "",
 			situacao: "ativo"
-		} };
+		};
+		const junto = { ...atual };
 		for (const campo of [
 			"nome",
 			"logo",
@@ -1313,7 +1323,9 @@ function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) {
 		});
 		if (e) porId.set(m.id, {
 			...e,
-			id: m.id
+			id: m.id,
+			obras: numero(atual.obras),
+			vozes: numero(atual.vozes)
 		});
 	}
 	return documento([...porId.values()], agora);

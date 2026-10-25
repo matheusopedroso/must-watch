@@ -256,7 +256,7 @@ function dividirResumo(resumo, agora = Date.now(), alvo = ALVO_BYTES) {
 /*
  * Reconstrói todos os resumos: lê dubladores/ (1 leitura por dublador) e os ids dos resumos
  * atuais (para apagar sobras). Sem `gravar`, só devolve o relatório.
- * Devolve { dubladores, estudios: [{ slug, bytes, partes, vinculos, maiorParte }],
+ * Devolve { dubladores, estudios: [{ slug, obras, vozes, bytes, partes, vinculos, maiorParte }],
  *          dubladoresMaiores: [{ id, nome, bytes, obras }], apagados, falhas }
  */
 // dubladores: QuerySnapshot de dubladores/ já lido por quem chama (a função semanal reaproveita)
@@ -267,11 +267,14 @@ async function reconstruirEstudios(db, { gravar = false, agora = Date.now(), dub
     db.collectionGroup('partes').select().get(),
   ])
   const planos = new Map()
+  const contagens = new Map() // quantos títulos e vozes cada estúdio tem (vai para indices/estudios)
   for (const [slug, resumo] of resumosCompletos(dubladores.docs.map((d) => ({ id: d.id, dados: d.data() })))) {
     planos.set(slug, dividirResumo(resumo, agora))
+    contagens.set(slug, { obras: Object.keys(resumo.obras).length, vozes: Object.keys(resumo.dubladores).length })
   }
   const estudios = [...planos].map(([slug, p]) => ({
     slug,
+    ...contagens.get(slug),
     nome: p.principal.nome || slug,
     bytes: p.bytes,
     partes: p.principal.partes,

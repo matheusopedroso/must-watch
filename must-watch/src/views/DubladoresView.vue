@@ -2,7 +2,7 @@
 /*
  * Todos os dubladores cadastrados, no padrão das telas de conteúdo: TopoPagina + BarraFiltros (busca,
  * Ordenar) + grade de retratos em pé (pessoa/RetratoVoz.vue, 6 por linha), "N títulos" no canto e o
- * principal título embaixo. Ordem padrão: mais títulos (utils/dubladores.js → ordenarDubladores);
+ * principal título embaixo. Ordem padrão: mais títulos (utils/ordemPorTitulos.js);
  * A → Z no "Ordenar". Carrega de 48 em 48, sozinho ao chegar perto do fim.
  * Desativados (homônimos, duplicados) não aparecem para o público.
  * Admin: vê os desativados com selo, filtra os sem TMDB (criados pela importação)
@@ -23,6 +23,7 @@ import { duplicadosDeNomeIgual, duplicadosParecidos } from '@/utils/dubladorPare
 import {
   FILTROS_ADMIN, ORDENS_DUBLADORES, apareceNaLista, opcoesDoDublador, ordenarDubladores, resumoDoDublador as resumo, resumoDoParecido,
 } from '@/utils/dubladores'
+import { opcoesDeOrdemPorTitulos } from '@/utils/ordemPorTitulos'
 import { useColunasGrade } from '@/composables/useColunasGrade'
 import BotaoAtualizar from '@/components/BotaoAtualizar.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
@@ -55,7 +56,7 @@ const fotoDe = (d) => pessoas.fotoFinal(d.id, d.foto)
 const ordem = ref('titulos')
 const ordensAbertas = ref(false)
 const infoOrdem = computed(() => ORDENS_DUBLADORES.find((o) => o.id === ordem.value) || ORDENS_DUBLADORES[0])
-const opcoesDeOrdem = computed(() => ORDENS_DUBLADORES.map((o) => ({ id: o.id, rotulo: o.rotulo, icone: o.icone, ativa: o.id === ordem.value })))
+const opcoesDeOrdem = computed(() => opcoesDeOrdemPorTitulos(ordem.value))
 const lista = computed(() => ordenarDubladores(dubladores.itens, ordem.value))
 // 6 por linha no computador, como as outras grades (sempre no Padrão)
 const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })

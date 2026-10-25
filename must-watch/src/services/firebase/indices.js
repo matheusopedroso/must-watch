@@ -3,7 +3,7 @@ import { apagarCopia, modoTesteAtivo } from '@/services/modoTeste'
 import { chaveCurta, lerObrasDubladas, lerVozes, montarVozesDasObras, partesNecessarias } from '@/utils/vozes'
 import { cacheDiario } from '@/utils/cacheDiario'
 import { chaveDeNome, creditosDoNome, parteDoNome } from '@/utils/creditosFicha'
-import { montarIndiceEstudios } from '@/utils/indiceEstudios'
+import { contagensDoIndice, montarIndiceEstudios } from '@/utils/indiceEstudios'
 
 /*
  * Admin → "Atualizar índices": lê dubladores/ e pessoas/ UMA vez cada e monta os
@@ -22,10 +22,12 @@ export async function gerarIndicesDeLeituraFirebase() {
   const contexto = await obterContextoFirestore()
   if (!contexto) return null
   const { collection, getDocs } = contexto.firestore
-  const [dubladoresSnap, pessoasSnap, estudiosSnap] = await Promise.all([
+  const [dubladoresSnap, pessoasSnap, estudiosSnap, indiceAtual] = await Promise.all([
     getDocs(collection(contexto.db, 'dubladores')),
     getDocs(collection(contexto.db, 'pessoas')),
     getDocs(collection(contexto.db, 'estudios')),
+    // os títulos e vozes de cada estúdio são da rotina de domingo: o índice novo guarda os de agora
+    contexto.firestore.getDoc(contexto.firestore.doc(contexto.db, 'indices', 'estudios')).catch(() => null),
   ])
   // só o admin gera: o módulo de pessoas fica fora da abertura (main.js lê os planos daqui)
   const { gerarIndiceBuscaDubladoresFirebase, gerarIndicePessoasLocaisFirebase, listaDeDubladores } = await import('./pessoas.js')
@@ -34,11 +36,12 @@ export async function gerarIndicesDeLeituraFirebase() {
   const busca = await gerarIndiceBuscaDubladoresFirebase(lista)
   const locais = await gerarIndicePessoasLocaisFirebase({ pessoas: pessoasSnap.docs, dubladores: docsDubladores })
   const vozes = await gravarVozesDasObras(contexto, docsDubladores)
-  const indiceEstudios = montarIndiceEstudios(estudiosSnap.docs.map((d) => ({ id: d.id, dados: d.data() })))
+  const contagens = indiceAtual?.exists() ? contagensDoIndice(indiceAtual.data()) : {}
+  const indiceEstudios = montarIndiceEstudios(estudiosSnap.docs.map((d) => ({ id: d.id, dados: d.data() })), Date.now(), contagens)
   await contexto.firestore.setDoc(contexto.firestore.doc(contexto.db, 'indices', 'estudios'), indiceEstudios)
   return {
     dubladores: busca.total, buscaBytes: busca.bytes, locais, vozes, estudios: indiceEstudios.total,
-    leituras: docsDubladores.length + pessoasSnap.docs.length + estudiosSnap.docs.length,
+    leituras: docsDubladores.length + pessoasSnap.docs.length + estudiosSnap.docs.length + 1,
   }
 }
 

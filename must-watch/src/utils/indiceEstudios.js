@@ -3,8 +3,12 @@
  * indices/estudios. Antes a tela lia a coleção estudios/ inteira — 1 leitura por estúdio (~250)
  * a cada aparelho por dia e a cada visita do Google (a página é aberta). Agora é 1 leitura.
  *
- *   { versao: 1, atualizadoEm, total, dados: '[["delart","Delart","https://…logo","Rio de Janeiro","1974",0], …]' }
- *   linha: [id (slug), nome, logo, localização, fundação, encerrado (1/0)] — desativados ficam de fora
+ *   { versao: 1, atualizadoEm, total, dados: '[["delart","Delart","https://…logo","Rio de Janeiro","1974",0,812,140], …]' }
+ *   linha: [id (slug), nome, logo, localização, fundação, encerrado (1/0), títulos, vozes] — desativados ficam de fora
+ *   títulos e vozes (o "N títulos" do cartão em /estudios e a ordem por mais títulos) vêm da rotina
+ *   de domingo, que já monta o resumo de cada estúdio (functions/vinculos.js); as mudanças do
+ *   admin e do editor no meio da semana guardam os números que já estavam. Índice antigo, sem as
+ *   duas colunas, lê como 0 (a versão não muda: cliente velho ignora o que sobra).
  *
  * Quem grava: a rotina de domingo (functions/rotina.js, com a coleção que ela já lê para a cópia
  * de segurança), o admin a cada mudança de estúdio (services/firebase/estudios.js, numa
@@ -33,10 +37,11 @@ export function entradaDoEstudio(dados = {}) {
   }
 }
 
-const linha = (e) => [e.id, e.nome, e.logo || '', e.localizacao || '', e.fundacao || '', e.situacao === 'encerrado' ? 1 : 0]
-const daLinha = ([id, nome, logo, localizacao, fundacao, encerrado]) => ({
+const numero = (v) => Math.max(0, Math.floor(Number(v) || 0))
+const linha = (e) => [e.id, e.nome, e.logo || '', e.localizacao || '', e.fundacao || '', e.situacao === 'encerrado' ? 1 : 0, numero(e.obras), numero(e.vozes)]
+const daLinha = ([id, nome, logo, localizacao, fundacao, encerrado, obras, vozes]) => ({
   id, nome, desativado: false, logo: logo || '', localizacao: localizacao || '', fundacao: fundacao || '',
-  situacao: encerrado ? 'encerrado' : 'ativo',
+  situacao: encerrado ? 'encerrado' : 'ativo', obras: numero(obras), vozes: numero(vozes),
 })
 const documento = (entradas, agora) => {
   const ordenadas = [...entradas].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
@@ -46,8 +51,9 @@ const documento = (entradas, agora) => {
 /*
  * Todos os documentos de estudios/ ([{ id, dados }]) → o índice. Nomes com lixo de importação
  * viram o nome certo e duplicados pelo slug somem (o ativo ganha do desativado); desativados saem.
+ * `contagens`: { [slug]: { obras, vozes } } — quantos títulos e vozes cada estúdio tem.
  */
-export function montarIndiceEstudios(docs = [], agora = Date.now()) {
+export function montarIndiceEstudios(docs = [], agora = Date.now(), contagens = {}) {
   const porId = new Map()
   for (const d of docs) {
     const e = entradaDoEstudio(d?.dados)
@@ -55,7 +61,9 @@ export function montarIndiceEstudios(docs = [], agora = Date.now()) {
     const anterior = porId.get(e.id)
     if (!anterior || (anterior.desativado && !e.desativado)) porId.set(e.id, e)
   }
-  return documento([...porId.values()].filter((e) => !e.desativado), agora)
+  const comNumeros = [...porId.values()].filter((e) => !e.desativado)
+    .map((e) => ({ ...e, obras: numero(contagens?.[e.id]?.obras), vozes: numero(contagens?.[e.id]?.vozes) }))
+  return documento(comNumeros, agora)
 }
 
 /* o documento → [entrada] (vazio se não existe ou é de outra versão) */
@@ -84,7 +92,11 @@ export function aplicarNoIndiceEstudios(doc, mudancas = [], agora = Date.now()) 
     const junto = { ...atual }
     for (const campo of ['nome', 'logo', 'localizacao', 'fundacao', 'situacao']) if (m[campo] !== undefined) junto[campo] = m[campo]
     const e = entradaDoEstudio({ ...junto, nome: junto.nome || m.id })
-    if (e) porId.set(m.id, { ...e, id: m.id })
+    // os números são da rotina de domingo: uma edição no meio da semana não os zera
+    if (e) porId.set(m.id, { ...e, id: m.id, obras: numero(atual.obras), vozes: numero(atual.vozes) })
   }
   return documento([...porId.values()], agora)
 }
+
+/* os números de um índice que já existe, para montar o novo sem perdê-los: { [slug]: { obras, vozes } } */
+export const contagensDoIndice = (doc) => Object.fromEntries(lerIndiceEstudios(doc).map((e) => [e.id, { obras: e.obras, vozes: e.vozes }]))

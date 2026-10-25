@@ -137,7 +137,9 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
     : { total: montarRedublagens(dublagens.docs, docsDubladores, agora).total }
   // 12. a lista de estúdios (indices/estudios): lê estudios/ uma vez, e a cópia aproveita a leitura
   const docsEstudios = (await db.collection('estudios').get()).docs
-  const indiceEstudios = montarIndiceEstudios(docsEstudios.map((d) => ({ id: d.id, dados: d.data() })), agora)
+  // com quantos títulos e vozes cada um tem (o resumo do passo 2 já contou): o "N títulos" de /estudios
+  const contagens = Object.fromEntries((estudios.estudios || []).map((e) => [e.slug, { obras: e.obras, vozes: e.vozes }]))
+  const indiceEstudios = montarIndiceEstudios(docsEstudios.map((d) => ({ id: d.id, dados: d.data() })), agora, contagens)
   if (gravar) await db.collection('indices').doc('estudios').set(indiceEstudios)
   const listaEstudios = { total: indiceEstudios.total }
   // 13. cópia de segurança com o que foi lido no começo (o banco como estava); lê a mais só pessoas/

@@ -6,7 +6,7 @@
  */
 import { computed, ref, watch, watchEffect } from 'vue'
 import { seoEstudio, seoNaoEncontrado } from '@/utils/seo'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { imagem } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
@@ -53,6 +53,16 @@ const {
   ehAdmin, desativado, alternandoDesativado, menuAdmin, opcoesAdmin, escolherAdmin,
   editando, salvandoEdicao, salvarEdicao, transferindo, salvandoTransferencia, transferirDublagens,
 } = useAdminEstudio(dados)
+
+/* "Editar estúdio" pelo "⋮" da lista (/estudios): chega com ?editar=1 e abre a edição assim que o
+   estúdio carregar (o ?editar sai do endereço) */
+const route = useRoute()
+watch([() => route.query.editar, estudo, ehAdmin], ([editar, atual, admin]) => {
+  if (!editar || !atual || !admin) return
+  editando.value = true
+  const { editar: _fora, ...resto } = route.query
+  router.replace({ query: resto })
+}, { immediate: true })
 
 // SEO (utils/seo.js): "Delart: estúdio de dublagem, títulos e dubladores" e os dados estruturados
 // (estúdio sem nenhum título — slug que não existe — fica fora da busca: página vazia)

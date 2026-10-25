@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   FILTROS_ADMIN, apareceNaLista, avisoDaWiki, avisoExcluido, confirmarExclusao, detalheDoDublador, opcoesDoDublador,
-  ordenarDubladores, resumoDoDublador,
+  resumoDoDublador,
 } from '@/utils/dubladores'
 
 test('apareceNaLista: público nunca vê desativado; admin filtra', () => {
@@ -46,10 +46,3 @@ test('mensagens: wiki, confirmação e aviso de exclusão', () => {
   assert.equal(avisoExcluido('Ana', 3), 'Ana excluído de 3 dublagens')
 })
 
-test('ordenarDubladores: mais títulos primeiro (empate pelo nome); A → Z; sem mexer na lista', () => {
-  const lista = [{ nome: 'Bruno', obras: 3 }, { nome: 'Ana', obras: 10 }, { nome: 'Álvaro', obras: 3 }]
-  assert.deepEqual(ordenarDubladores(lista).map((d) => d.nome), ['Ana', 'Álvaro', 'Bruno'])
-  assert.deepEqual(ordenarDubladores(lista, 'nome').map((d) => d.nome), ['Álvaro', 'Ana', 'Bruno'])
-  assert.equal(lista[0].nome, 'Bruno')
-  assert.deepEqual(ordenarDubladores(undefined), [])
-})
