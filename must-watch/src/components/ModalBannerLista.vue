@@ -1,0 +1,131 @@
+<script setup>
+/*
+ * Escolher o banner de uma lista (Listas → abrir a lista → "⋮ → Banner") — do plano pago
+ * (recurso 'bannerLista', utils/planos.js; quem abre isto já passou pela trava).
+ *
+ * As opções são as cenas dos títulos QUE JÁ ESTÃO na lista: a maioria já veio guardada com o
+ * título (entrada.fundo); só as entradas antigas, sem ela, custam uma consulta leve e em cache
+ * ao TMDB (cenaDoTitulo), 4 por vez, e só quando o modal abre. "Automático" volta à cena da capa
+ * (ou do 1º título). O banner escolhido é o CAMINHO da cena.
+ * Quem chama grava (`@escolher`, com o caminho ou null): nas listas, vai na própria lista (e na
+ * página pública); no Quero ver, que nunca é público, nas preferências da conta.
+ */
+import { computed, ref, watch } from 'vue'
+import ModalBase from './ModalBase.vue'
+import { imagem } from '@/services/tmdb/imagens'
+import { cenaDoTitulo } from '@/services/tmdb/relacionados'
+import { emParalelo } from '@/utils/paralelo'
+
+const props = defineProps({
+  aberto: { type: Boolean, default: false },
+  itens: { type: Array, default: () => [] }, // os títulos da lista
+  escolhido: { type: String, default: null }, // o banner atual (caminho) ou null = automático
+})
+const emit = defineEmits(['escolher', 'fechar'])
+
+const MAX_OPCOES = 30
+const candidatos = computed(() => props.itens.filter((i) => i.tipo && i.id).slice(0, MAX_OPCOES))
+
+/* as cenas que não vieram guardadas: buscadas ao abrir (cache do TMDB), 4 por vez */
+const buscadas = ref({}) // chave -> caminho | null
+const buscando = ref(false)
+watch(() => props.aberto, async (aberto) => {
+  if (!aberto) return
+  const faltam = candidatos.value.filter((i) => !i.fundo && !(i.chave in buscadas.value))
+  if (!faltam.length) return
+  buscando.value = true
+  const achadas = await emParalelo(faltam, 4, (i) => cenaDoTitulo(i.tipo, i.id))
+  buscadas.value = { ...buscadas.value, ...Object.fromEntries(faltam.map((i, k) => [i.chave, achadas[k] || null])) }
+  buscando.value = false
+})
+const cenaDe = (i) => i.fundo || buscadas.value[i.chave] || null
+/* uma opção por cena (dois títulos com a mesma cena não aparecem duas vezes) */
+const opcoes = computed(() => {
+  const vistas = new Set()
+  return candidatos.value
+    .map((i) => ({ chave: i.chave, titulo: i.titulo, cena: cenaDe(i) }))
+    .filter((o) => o.cena && !vistas.has(o.cena) && vistas.add(o.cena))
+})
+
+function escolher(cena = null) {
+  emit('escolher', cena)
+  emit('fechar')
+}
+</script>
+
+<template>
+  <ModalBase :aberto="aberto" rotulo="Banner da lista" @fechar="emit('fechar')">
+    <h2 class="titulo">Banner da lista</h2>
+    <p class="desc">
+      A cena que fica no topo da lista, também na página pública. No automático, vale a cena da
+      capa da lista (ou do primeiro título).
+    </p>
+
+    <div class="opcoes d-grid gap-sx" role="radiogroup" aria-label="Banner da lista">
+      <button
+        type="button"
+        class="opcao auto flex-center p-default radius-default"
+        :class="{ ativa: !escolhido }"
+        role="radio"
+        :aria-checked="!escolhido"
+        @click="escolher()"
+      >
+        <span class="d-grid">
+          <strong>Automático</strong>
+          <small>A cena da capa</small>
+        </span>
+      </button>
+      <button
+        v-for="o in opcoes"
+        :key="o.cena"
+        type="button"
+        class="opcao cena-opcao radius-default"
+        :class="{ ativa: escolhido === o.cena }"
+        role="radio"
+        :aria-checked="escolhido === o.cena"
+        :aria-label="`Usar a cena de ${o.titulo}`"
+        :title="o.titulo"
+        @click="escolher(o.cena)"
+      >
+        <img :src="imagem(o.cena, 'c')" alt="" loading="lazy" />
+        <span class="nome">{{ o.titulo }}</span>
+      </button>
+      <span v-for="n in (buscando ? 3 : 0)" :key="`e${n}`" class="esqueleto-cena radius-default" aria-hidden="true" />
+    </div>
+    <p v-if="!buscando && !opcoes.length" class="vazio">Nenhum título da lista tem cena ainda.</p>
+
+    <div class="rodape d-flex justify-end">
+      <button type="button" class="btn contorno smaller" @click="emit('fechar')">Fechar</button>
+    </div>
+  </ModalBase>
+</template>
+
+<style scoped>
+.titulo { margin: 8px 0; font-family: var(--display); font-size: 24px; text-align: center; }
+.desc { margin: 0 auto 16px; max-width: 44ch; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: center; }
+.vazio { margin: 16px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
+
+.opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 560px) { .opcoes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.opcao {
+  border: 1px solid rgba(244, 237, 224, 0.1);
+  background: rgba(244, 237, 224, 0.035);
+  color: var(--cream);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+.opcao:hover { border-color: rgba(244, 237, 224, 0.26); }
+.opcao.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.1); }
+.opcao:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.auto { aspect-ratio: 16 / 9; text-align: center; }
+.auto strong { font-size: 14px; }
+.auto small { color: var(--muted); font-size: 12px; }
+.cena-opcao { display: grid; gap: 8px; padding: 8px; min-width: 0; }
+.cena-opcao img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--ink-2); }
+.nome { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.esqueleto-cena { aspect-ratio: 16 / 9; background: rgba(244, 237, 224, 0.05); animation: piscar 1.2s ease-in-out infinite alternate; }
+@keyframes piscar { to { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .esqueleto-cena { animation: none; } }
+.rodape { margin-top: 16px; }
+</style>

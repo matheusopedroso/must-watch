@@ -107,7 +107,7 @@ const voltar = () => voltarPara(router, { name: 'listas', query: { aba: salva.va
     </EstadoVazio>
   </template>
   <template v-else>
-    <HeroLista :nome="lista.nome" :rotulo="rotulo" :itens="itens" :capa-chave="capaChave" :dono="lista.dono" @voltar="voltar">
+    <HeroLista :nome="lista.nome" :rotulo="rotulo" :itens="itens" :capa-chave="capaChave" :banner="lista.banner || null" :dono="lista.dono" @voltar="voltar">
       <template #acoes>
         <button class="btn contorno radius-md smaller" type="button" @click="compartilhar">Compartilhar</button>
         <RouterLink v-if="ehDono" class="btn contorno radius-md smaller" :to="{ name: 'lista', params: { id: lista.listaId } }">Editar</RouterLink>

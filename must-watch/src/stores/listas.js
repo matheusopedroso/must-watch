@@ -108,6 +108,14 @@ export const useListasStore = defineStore('listas', () => {
     mudarLista(id, (l) => completarArteDaCapa(l, chave, arte))
   }
 
+  /* o banner do topo da lista (ModalBannerLista.vue): o caminho de uma cena, ou null = automático */
+  function definirBannerLista(id, cena = null) {
+    mudarLista(id, (l) => {
+      const { banner: _antigo, ...resto } = l
+      return cena ? { ...resto, banner: String(cena) } : resto
+    })
+  }
+
   /* torna pública (link + Populares) ou volta a privada — devolve o novo estado */
   function alternarPublica(id) {
     const lista = listaPorId(id)
@@ -182,6 +190,7 @@ export const useListasStore = defineStore('listas', () => {
     renomearLista,
     definirCapaLista,
     completarArteDaCapaLista,
+    definirBannerLista,
     alternarPublica,
     uidDono: sinc.uidDono,
     excluirLista,

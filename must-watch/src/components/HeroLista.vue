@@ -8,6 +8,7 @@
  * A cena: do título escolhido como capa (`capaChave`) ou do 1º com código do TMDB. A entrada da
  * lista já guarda a cena (`fundo`, utils/midia.js → entradaDe); só as antigas, sem ela, custam uma
  * consulta leve e em cache (cenaDoTitulo). Sem cena, o pôster dele desfocado; sem nenhum, nada.
+ * `banner` (o escolhido pelo dono, ModalBannerLista.vue) vence tudo isso.
  */
 import { computed, ref, watch } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
@@ -20,6 +21,7 @@ const props = defineProps({
   rotulo: { type: String, default: '' }, // a linha de cima: "Lista numerada · 20 títulos"
   itens: { type: Array, default: () => [] },
   capaChave: { type: String, default: null },
+  banner: { type: String, default: null }, // caminho da cena escolhida (plano pago); null = automático
   dono: { type: Object, default: null }, // { nome, foto } na lista pública
   rotuloVoltar: { type: String, default: 'Listas' },
 })
@@ -35,7 +37,8 @@ const destaque = computed(() => {
     || null
 })
 const cena = ref(null)
-watch(() => destaque.value?.chave, async (chave) => {
+watch(() => [props.banner, destaque.value?.chave], async ([banner, chave]) => {
+  if (banner) { cena.value = banner; return }
   cena.value = null
   const m = destaque.value
   if (!m) return

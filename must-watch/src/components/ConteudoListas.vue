@@ -71,12 +71,13 @@ const cartoes = computed(() => [
 </template>
 
 <style scoped>
+/* na largura do conteúdo, alinhados à esquerda com o título da tela (ListasView) */
 .acoes {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  justify-content: center;
-margin: -4px 0 24px;
+  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
+  margin: 0 auto 24px;
 }
 .nova {
   display: inline-flex;
@@ -105,19 +106,17 @@ padding: 8px 16px;
   stroke-width: 2.2;
   stroke-linecap: round;
 }
+/* 2 colunas no celular, mais conforme a tela (6 nas largas, com o conteúdo em 1552px) */
 .grade {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-gap: 16px 16px;
-padding: 0 16px;
-  max-width: 720px;
-margin: 0 auto;
+  gap: 24px 16px;
+  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
+  margin: 0 auto;
 }
-@media (min-width: 720px) {
-  .grade {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
+@media (min-width: 720px) { .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .grade { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1400px) { .grade { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .cartao {
   color: var(--cream);
   text-decoration: none;

@@ -48,6 +48,8 @@ export function copiaPublica(lista, uid, dono = {}, agora = Date.now()) {
     // e também entra na frente das `capas`, para as telas que só desenham o mosaico
     capa: posterDaCapa(lista),
     capas: capasPublicas(lista, itens),
+    // o banner escolhido pelo dono (caminho de uma cena): a página pública mostra o mesmo
+    ...(lista.banner ? { banner: String(lista.banner).slice(0, 200) } : {}),
     atualizadoEm: agora,
   }
 }

@@ -56,3 +56,9 @@ test('salvas e populares', () => {
   ])
   assert.deepEqual(pop.map((l) => l.id), ['d', 'c', 'a'])
 })
+
+test('copiaPublica: o banner escolhido vai junto; sem ele, o campo nem existe', () => {
+  const sem = copiaPublica({ id: 'x', itens: [] }, 'u')
+  assert.equal('banner' in sem, false)
+  assert.equal(copiaPublica({ id: 'x', itens: [], banner: '/cena.jpg' }, 'u').banner, '/cena.jpg')
+})

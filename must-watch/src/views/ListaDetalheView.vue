@@ -9,6 +9,7 @@ import GradeMidias from '@/components/GradeMidias.vue'
 import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import ModalCapaLista from '@/components/ModalCapaLista.vue'
+import ModalBannerLista from '@/components/ModalBannerLista.vue'
 import ChipDublagem from '@/components/ChipDublagem.vue'
 import { useFiltroDublagem } from '@/composables/useFiltroDublagem'
 import { useListasStore } from '@/stores/listas'
@@ -170,12 +171,33 @@ async function alternarPublica() {
  * é pior que não ter o botão. "Quero ver" fica de fora: ela não é uma lista editável.
  */
 const capaAberta = ref(false)
+
+/*
+ * Banner (plano pago, ModalBannerLista.vue): nas listas, vai na própria lista (e na página
+ * pública); no Quero ver, que nunca é público, nas preferências da conta (aparencia.bannerQueroVer).
+ */
+const bannerAberto = ref(false)
+const banner = computed(() => (ehQueroVer.value ? config.aparencia?.bannerQueroVer : lista.value?.banner) || null)
+function escolherBanner(cena) {
+  if (ehQueroVer.value) {
+    const { bannerQueroVer: _antigo, ...resto } = config.aparencia || {}
+    config.aparencia = cena ? { ...resto, bannerQueroVer: String(cena) } : resto
+  } else {
+    listas.definirBannerLista(props.id, cena)
+  }
+  ui.avisar(cena ? 'Banner trocado ✓' : 'Banner automático ✓')
+}
 const temPoster = computed(() => !ehQueroVer.value && itens.value.some((i) => i.poster))
 
 /* ── a folha de ações (botão ⋮ ao lado da Roleta) ── */
 const acoesAbertas = ref(false)
 const opcoesDaLista = computed(() => [
   { id: 'ordenar', rotulo: 'Ordenar', descricao: infoDaOrdem(ordem.value).rotulo, icone: 'filtro' },
+  itens.value.length && {
+    id: 'banner', rotulo: 'Banner', icone: 'imagem',
+    descricao: banner.value ? 'Uma cena escolhida por você' : 'A cena do topo da lista',
+    selo: plano.pode('bannerLista') ? null : 'bannerLista',
+  },
   // o Quero ver não é uma lista editável: só ordenar
   ...(ehQueroVer.value ? [] : [
   publica.value && { id: 'compartilhar', rotulo: 'Compartilhar', descricao: 'O link da lista pública', icone: 'compartilhar' },
@@ -186,6 +208,7 @@ const opcoesDaLista = computed(() => [
   },
   { id: 'renomear', rotulo: 'Renomear', icone: 'editar' },
   temPoster.value && { id: 'capa', rotulo: 'Capa', descricao: 'Um pôster ou o mosaico', icone: 'imagem' },
+
   { id: 'excluir', rotulo: 'Excluir lista', descricao: 'Os títulos continuam no app', icone: 'excluir', perigo: true },
   ]),
 ].filter(Boolean))
@@ -195,6 +218,11 @@ const ACOES = {
   publica: () => alternarPublica(),
   renomear: () => comecarRenomear(),
   capa: () => { capaAberta.value = true },
+  banner: () => {
+    if (plano.pode('bannerLista')) { bannerAberto.value = true; return }
+    const libera = plano.exige('bannerLista')
+    ui.avisar(libera ? `Trocar o banner faz parte do plano ${nomeDoPlano(libera)}` : 'Trocar o banner ainda não está disponível', { icone: 'aviso' })
+  },
   excluir: () => excluir(),
 }
 const escolherAcao = (id) => ACOES[id]?.()
@@ -222,7 +250,7 @@ async function excluir() {
 
   <template v-else>
     <!-- o banner: cena da capa (ou do 1º título), nome, quanto você já viu e as ações -->
-    <HeroLista :nome="nome" :rotulo="rotulo" :itens="itens" :capa-chave="lista?.capa || null" @voltar="router.push('/listas')">
+    <HeroLista :nome="nome" :rotulo="rotulo" :itens="itens" :capa-chave="lista?.capa || null" :banner="banner" @voltar="router.push('/listas')">
       <template v-if="editando" #titulo>
         <form class="renomear d-grid gap-sx" @submit.prevent="salvarNome">
           <input
@@ -274,6 +302,7 @@ async function excluir() {
   </template>
 
   <ModalCapaLista v-if="lista" :aberto="capaAberta" :lista-id="id" @fechar="capaAberta = false" />
+  <ModalBannerLista v-if="existe" :aberto="bannerAberto" :itens="itens" :escolhido="banner" @escolher="escolherBanner" @fechar="bannerAberto = false" />
   <ModalAcoes v-if="existe" :aberto="acoesAbertas" :titulo="nome" :subtitulo="subtitulo" :opcoes="opcoesDaLista" @escolher="escolherAcao" @fechar="acoesAbertas = false" />
   <ModalAcoes v-if="existe" :aberto="ordensAbertas" titulo="Ordenar" :subtitulo="nome" :opcoes="opcoesDeOrdem" @escolher="escolherOrdem" @fechar="ordensAbertas = false" />
   <ModalRoleta v-if="roletaMontada" :aberto="roletaAberta" :itens="visiveis" :nome="nome" @fechar="roletaAberta = false" />

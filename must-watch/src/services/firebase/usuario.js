@@ -110,6 +110,7 @@ export async function carregarListasFirebase(uid) {
         // o outro lado do filtro de salvarListasFirebase: o que não for lido aqui também se perde
         ...(dados.capa ? { capa: String(dados.capa) } : {}),
         ...(dados.capaArte ? { capaArte: String(dados.capaArte) } : {}),
+        ...(dados.banner ? { banner: String(dados.banner) } : {}),
         itens: Array.isArray(dados.itens) ? dados.itens : [],
       })
     }
@@ -169,6 +170,8 @@ export async function salvarListasFirebase(uid, queroVer, listas, identidade = n
       publica: Boolean(lista.publica),
       ...(lista.capa ? { capa: String(lista.capa) } : {}),
       ...(lista.capa && lista.capaArte ? { capaArte: String(lista.capaArte) } : {}),
+      // o banner escolhido (ModalBannerLista.vue): o caminho de uma cena; sem ele, o automático
+      ...(lista.banner ? { banner: String(lista.banner) } : {}),
       itens: Array.isArray(lista.itens) ? lista.itens : [],
     })
   }

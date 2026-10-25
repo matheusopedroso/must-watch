@@ -30,6 +30,7 @@
  *
  * `esquerda`: as pílulas começam à esquerda em vez de centralizar (ex.: as categorias da
  * pessoa, logo abaixo da cápsula, que já fica à esquerda).
+ * `direita`: terminam à direita (ex.: Listas, com o título à esquerda na mesma linha).
  *
  * Não coube: setas nas pontas (só do lado em que há abas escondidas, com um esmaecido) e a roda do
  * mouse anda de lado — antes a tira rolava escondida e no computador as últimas abas sumiam
@@ -51,6 +52,7 @@ const props = defineProps({
   variante: { type: String, default: 'pilula' },
   rotulo: { type: String, default: 'Abas' },
   esquerda: { type: Boolean, default: false },
+  direita: { type: Boolean, default: false },
 })
 
 const ativa = defineModel({ type: String, default: '' })
@@ -94,7 +96,7 @@ onMounted(() => trazerAtivaParaAVista(false))
 </script>
 
 <template>
-  <div class="abas-raiz" :class="[`v-${props.variante}`, { 'a-esquerda': props.esquerda, 'sobra-esq': podeEsq, 'sobra-dir': podeDir }]">
+  <div class="abas-raiz" :class="[`v-${props.variante}`, { 'a-esquerda': props.esquerda, 'a-direita': props.direita, 'sobra-esq': podeEsq, 'sobra-dir': podeDir }]">
     <button v-show="podeEsq" class="abas-seta esquerda flex-center radius-full" type="button" tabindex="-1" aria-label="Ver as abas anteriores" @click="rolar(-1)">
       <IconeApp nome="seta-esquerda" />
     </button>
@@ -180,6 +182,7 @@ onMounted(() => trazerAtivaParaAVista(false))
   justify-content: center;
 }
 .a-esquerda .abas-trilho { justify-content: flex-start; }
+.a-direita .abas-trilho { justify-content: flex-end; }
 .aba-item {
   flex: 0 0 auto;
   min-height: 40px;
