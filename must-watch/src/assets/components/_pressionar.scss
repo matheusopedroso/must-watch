@@ -5,7 +5,6 @@
  * (No iPhone, o :active só funciona com um ouvinte de toque no documento — main.js.)
  */
 .pressionavel,
-.card-voz,
 .item-filmografia,
 .voz-modal-item,
 .episodio-item,
@@ -17,7 +16,6 @@
 }
 
 .pressionavel:active,
-.card-voz:active,
 .item-filmografia:active,
 .voz-modal-item:active:not(:disabled),
 .episodio-item:active,
@@ -30,8 +28,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pressionavel:active,
-  .card-voz:active,
-  .item-filmografia:active,
+    .item-filmografia:active,
   .voz-modal-item:active,
   .episodio-item:active,
   .temporada-cartao:active,

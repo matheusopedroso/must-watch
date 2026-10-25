@@ -165,7 +165,7 @@ border-radius: 8px;
 
 @media (max-width: 560px) {
 
-  /* celular: mesmo padrão compacto dos cartões das abas de dublagem (card-voz) —
+  /* celular: padrão compacto dos itens de lista —
      título numa linha só com "…", textos menores e pôster menor */
   .item-filmografia { grid-template-columns: 44px minmax(0,1fr) auto; gap: 8px; padding: 8px 8px 8px 8px; }
   .item-poster-wrap { width: 44px; height: 66px; }
