@@ -112,6 +112,22 @@ export async function notasDosEpisodios(id, numeros = []) {
   return busca
 }
 
+/*
+ * As mesmas notas, do IMDb (plano pago): pela Cloud Function notasImdbEpisodios, que consulta o
+ * OMDb e guarda por uma semana no servidor (functions/notasEpisodios.js). Mesmo formato da de
+ * cima, sem a contagem de votos. Aqui, cache só da sessão.
+ */
+const notasImdbCache = new Map()
+export async function notasImdbDosEpisodios(imdbId, numeros = []) {
+  if (!imdbId) return []
+  if (!notasImdbCache.has(imdbId)) {
+    const { chamarFuncaoFirebase } = await import('@/services/firebase/base')
+    notasImdbCache.set(imdbId, chamarFuncaoFirebase('notasImdbEpisodios', { imdbId, temporadas: numeros })
+      .catch((erro) => { notasImdbCache.delete(imdbId); throw erro }))
+  }
+  return notasImdbCache.get(imdbId)
+}
+
 /* Detalhes completos de um episódio — carregados somente quando o usuário abre o episódio. */
 
 /*

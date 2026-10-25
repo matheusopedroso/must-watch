@@ -3,8 +3,8 @@
  * temporada, uma linha por episódio, cada nota pintada pela faixa dela, e a média de cada
  * temporada embaixo. Só regra; testes em tests/notas-episodios.test.mjs.
  *
- * Episódio que ainda não foi ao ar, ou com poucos votos (a nota de 2 pessoas engana), fica
- * sem nota ("—") e não entra na média. Especiais (temporada 0) ficam de fora.
+ * Episódio que ainda não foi ao ar, ou com poucos votos (a nota de 2 pessoas engana; só o TMDB
+ * manda a contagem), fica sem nota ("—") e não entra na média. Especiais (temporada 0) ficam de fora.
  */
 export const MIN_VOTOS = 5
 
@@ -37,7 +37,9 @@ export function gradeDeNotas(temporadas, hoje = new Date().toISOString().slice(0
       const episodios = [...t.episodios]
         .sort((a, b) => a.numero - b.numero)
         .map((e) => {
-          const valeu = (!e.data || e.data <= hoje) && Number(e.votos) >= MIN_VOTOS && Number(e.nota) > 0
+          // `votos` null = a fonte não manda a contagem (o IMDb, pelo OMDb): vale a nota
+          const votosOk = e.votos === null || e.votos === undefined || Number(e.votos) >= MIN_VOTOS
+          const valeu = (!e.data || e.data <= hoje) && votosOk && Number(e.nota) > 0
           const nota = valeu ? umaCasa(Number(e.nota)) : null
           return { numero: e.numero, nome: e.nome || '', nota, faixa: faixaDaNota(nota) }
         })

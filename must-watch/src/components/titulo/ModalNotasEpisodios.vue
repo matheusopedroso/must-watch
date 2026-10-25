@@ -5,15 +5,16 @@
  * (utils/notasEpisodios.js). Tocar numa nota abre o episódio.
  *
  * Fonte TMDB: UMA consulta para até 20 temporadas, em cache (services/tmdb/series.js →
- * notasDosEpisodios), feita só quando o modal abre. A aba IMDb é do plano pago (recurso
- * 'notasImdbEpisodios', utils/planos.js) e está preparada para ser ligada depois.
+ * notasDosEpisodios), feita só quando o modal abre. Fonte IMDb, do plano pago (recurso
+ * 'notasImdbEpisodios', utils/planos.js): a Cloud Function notasImdbEpisodios (OMDb, uma semana de
+ * cache no servidor), só quando a aba é escolhida. O servidor confere o plano de novo.
  */
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import ModalBase from '@/components/ModalBase.vue'
 import SeloPlano from '@/components/SeloPlano.vue'
 import { imagem } from '@/services/tmdb/imagens'
-import { notasDosEpisodios } from '@/services/tmdb/series'
+import { notasDosEpisodios, notasImdbDosEpisodios } from '@/services/tmdb/series'
 import { useUiStore } from '@/stores/ui'
 import { usePlano } from '@/composables/usePlano'
 import { nomeDoPlano } from '@/utils/planos'
@@ -21,7 +22,7 @@ import { FAIXAS_NOTA, gradeDeNotas } from '@/utils/notasEpisodios'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
-  serie: { type: Object, required: true }, // { id, titulo, ano, poster }
+  serie: { type: Object, required: true }, // { id, imdb, titulo, ano, poster }
   temporadas: { type: Array, default: () => [] }, // números das temporadas
 })
 const emit = defineEmits(['fechar'])
@@ -30,30 +31,41 @@ const router = useRouter()
 const ui = useUiStore()
 const plano = usePlano()
 
-const dados = ref(null) // null = carregando
-const erro = ref(false)
-watch(() => [props.aberto, props.serie.id], async ([aberto, id]) => {
-  if (!aberto || !id || (dados.value && dados.value.id === id)) return
-  dados.value = null
-  erro.value = false
+/* a fonte: TMDB (livre) ou IMDb (plano pago); cada uma busca só quando é escolhida */
+const fonte = ref('tmdb')
+const BUSCAR = {
+  tmdb: () => notasDosEpisodios(props.serie.id, props.temporadas),
+  imdb: () => notasImdbDosEpisodios(props.serie.imdb, props.temporadas),
+}
+const dados = ref({}) // fonte → { id, temporadas, linhas } | 'erro'; ausente = carregando
+watch(() => [props.aberto, props.serie.id, fonte.value], async ([aberto, id, qual]) => {
+  if (!aberto || !id) return
+  const atual = dados.value[qual]
+  if (atual && atual !== 'erro' && atual.id === id) return
+  dados.value = { ...dados.value, [qual]: undefined }
   try {
-    const temporadas = await notasDosEpisodios(id, props.temporadas)
-    if (props.serie.id === id) dados.value = { id, ...gradeDeNotas(temporadas) }
+    const temporadas = await BUSCAR[qual]()
+    if (props.serie.id === id) dados.value = { ...dados.value, [qual]: { id, ...gradeDeNotas(temporadas) } }
   } catch {
-    erro.value = true
+    dados.value = { ...dados.value, [qual]: 'erro' }
   }
 }, { immediate: true })
 
-const grade = computed(() => dados.value || { temporadas: [], linhas: 0 })
+const daFonte = computed(() => dados.value[fonte.value])
+const erro = computed(() => daFonte.value === 'erro')
+const carregando = computed(() => !daFonte.value)
+const grade = computed(() => (daFonte.value && daFonte.value !== 'erro' ? daFonte.value : { temporadas: [], linhas: 0 }))
 const linhas = computed(() => Array.from({ length: grade.value.linhas }, (_, i) => i + 1))
-const vazio = computed(() => dados.value && !grade.value.temporadas.some((t) => t.media !== null))
+const vazio = computed(() => !carregando.value && !erro.value && !grade.value.temporadas.some((t) => t.media !== null))
 
-/* fonte: TMDB (livre) ou IMDb (plano pago, preparado) */
-const fonte = ref('tmdb')
 function escolherImdb() {
   if (!plano.pode('notasImdbEpisodios')) {
     const libera = plano.exige('notasImdbEpisodios')
     ui.avisar(libera ? `As notas do IMDb fazem parte do plano ${nomeDoPlano(libera)}` : 'As notas do IMDb ainda não estão disponíveis', { icone: 'aviso' })
+    return
+  }
+  if (!props.serie.imdb) {
+    ui.avisar('Esta série não tem o código do IMDb no TMDB', { icone: 'aviso' })
     return
   }
   fonte.value = 'imdb'
@@ -89,12 +101,11 @@ function abrirEpisodio(temporada, episodio) {
       </ul>
     </div>
 
-    <p v-if="fonte === 'imdb'" class="aviso">As notas do IMDb por episódio chegam em breve.</p>
-    <p v-else-if="erro" class="aviso">Não deu para carregar as notas agora. Tente de novo daqui a pouco.</p>
-    <div v-else-if="!dados" class="esqueletos d-flex gap-sx" aria-busy="true" aria-label="Carregando as notas">
+    <p v-if="erro" class="aviso">Não deu para carregar as notas agora. Tente de novo daqui a pouco.</p>
+    <div v-else-if="carregando" class="esqueletos d-flex gap-sx" aria-busy="true" aria-label="Carregando as notas">
       <span v-for="n in 6" :key="n" class="esqueleto celula-esq" />
     </div>
-    <p v-else-if="vazio" class="aviso">Os episódios ainda não têm votos suficientes para uma nota.</p>
+    <p v-else-if="vazio" class="aviso">{{ fonte === 'imdb' ? 'O IMDb ainda não tem nota para os episódios desta série.' : 'Os episódios ainda não têm votos suficientes para uma nota.' }}</p>
 
     <!-- a grade: rola de lado quando há muitas temporadas -->
     <div v-else class="grade-rolagem">

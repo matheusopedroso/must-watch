@@ -132,7 +132,7 @@ async function alternarTemporada(t) {
   <ModalNotasEpisodios
     v-if="notasMontadas"
     :aberto="notasAbertas"
-    :serie="{ id: Number(serieId), titulo: serie.titulo, ano: serie.ano, poster: posterSerie || serie.poster }"
+    :serie="{ id: Number(serieId), imdb: serie.imdb || null, titulo: serie.titulo, ano: serie.ano, poster: posterSerie || serie.poster }"
     :temporadas="numerosDasTemporadas"
     @fechar="notasAbertas = false"
   />

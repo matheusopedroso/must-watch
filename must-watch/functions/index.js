@@ -1153,3 +1153,5 @@ require('./foco').registrar(exports, { db, REGION_OPTIONS })
 require('./demandaDublagem').registrar(exports, { db, REGION_OPTIONS })
 require('./copiaSeguranca').registrar(exports, { db, REGION_OPTIONS })
 require('./pendencias').registrar(exports, { db, REGION_OPTIONS })
+// as notas do IMDb de cada episódio (plano pago), com a mesma chave do OMDb das notas acima
+require('./notasEpisodios').registrar(exports, { db, REGION_OPTIONS, OMDB_KEY })
