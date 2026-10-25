@@ -40,6 +40,12 @@
      tablet/celular dela. Pôster ~155–235px e cena ~260–360px em qualquer computador. */
   --faixa-posteres: 5;
   --faixa-cenas: 3;
+  /* o status de cada título (utils/statusTitulo.js): a bolinha do chip e a faixa embaixo do pôster */
+  --status-para-assistir: #4f8ff7;
+  --status-assistindo: #f2c84b;
+  --status-em-dia: #3fbf7f;
+  --status-assistidos: #a970ff;
+  --status-pausadas: #f08a3c;
 }
 @media (min-width: 1200px) {
   :root { --faixa-posteres: 6; --faixa-cenas: 4; }

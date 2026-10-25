@@ -40,6 +40,13 @@ const props = defineProps({
   removivel: { type: Boolean, default: false },
   // a posição na lista numerada (importada com "1.", "2."… ou a coluna Position do IMDb): "#1" antes do nome
   posicao: { type: Number, default: null },
+  /*
+   * O status para quem olha (utils/statusTitulo.js → { id, fracao }): a faixa colorida embaixo do
+   * pôster — inteira, ou até onde a série foi (fracao). Só nas telas que mandam (GradeMidias statusDe).
+   */
+  status: { type: Object, default: null },
+  // a sua nota (1–5): no Perfil → Filmes / Séries, vai no selo no lugar da do IMDb
+  minhaNota: { type: Number, default: null },
 })
 const emit = defineEmits(['remover'])
 const ui = useUiStore()
@@ -85,7 +92,7 @@ const selo = useSeloDublado(() => props.midia)
 // mais de uma dublagem (para todos): o microfone com o número, no lugar do "Dublado"
 const redublagem = useSeloRedublagem(() => props.midia)
 const dublado = computed(() => selo.value && !marcaAdmin.value && !redublagem.value)
-const temSelo = computed(() => Boolean(nota.value) || dublado.value || Boolean(redublagem.value) || (mostra('tipo') && props.midia.tipo === 'serie'))
+const temSelo = computed(() => Boolean(props.minhaNota) || Boolean(nota.value) || dublado.value || Boolean(redublagem.value) || (mostra('tipo') && props.midia.tipo === 'serie'))
 
 /* o nome embaixo: sempre, menos quando o pôster já o mostra (ver `soPoster`) */
 const mostraNome = computed(() => !props.soPoster || emCena.value)
@@ -121,9 +128,16 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
         <BotaoVisto v-if="mostra('acoes')" :midia="midia" />
         <MarcaDublagem v-if="marcaAdmin" />
       </div>
+      <span
+        v-if="status"
+        class="faixa-status"
+        :style="{ '--cor-status': `var(--status-${status.id})`, '--fracao': status.fracao ?? 1 }"
+        aria-hidden="true"
+      ><i /></span>
       <div v-if="temSelo" class="selos">
         <span v-if="mostra('tipo') && midia.tipo === 'serie'" class="selo serie">Série</span>
-        <span v-if="nota" class="selo nota">★ {{ nota }}</span>
+        <span v-if="minhaNota" class="selo nota sua" :title="`Sua nota: ${minhaNota}`">★ {{ minhaNota }}</span>
+        <span v-else-if="nota" class="selo nota">★ {{ nota }}</span>
         <!-- ícone (cabe ao lado da nota e de "Série" no cartão do celular); o nome vai na dica e no leitor -->
         <span v-if="dublado" class="selo dublado d-flex align-center" title="Dublado no app" role="img" aria-label="Dublado"><IconeApp nome="microfone" /></span>
         <span
@@ -136,6 +150,7 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
       <h3 class="titulo nome-vivo" :class="{ 'titulo-faixa': soPoster }"><span v-if="posicao" class="posicao">#{{ posicao }}</span>{{ midia.titulo }}</h3>
       <p v-if="midia.ano && mostra('ano') && !soPoster" class="ano">{{ midia.ano }}</p>
     </template>
+    <slot name="extra" />
   </article>
 </template>
 
@@ -144,6 +159,22 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
   cursor: pointer;
   min-width: 0;
   animation: subir 0.35s ease both;
+}
+/* a faixa do status, colada embaixo do pôster: o trilho apagado e a cor até onde chegou */
+.faixa-status {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: 4px;
+  background: rgba(20, 16, 10, 0.6);
+  pointer-events: none;
+}
+.faixa-status i {
+  display: block;
+  width: calc(var(--fracao) * 100%);
+  height: 100%;
+  background: var(--cor-status);
+  transition: width 0.4s ease;
 }
 .poster-wrap {
   position: relative;

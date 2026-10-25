@@ -61,8 +61,10 @@ const router = createRouter({
       component: () => import('@/views/EpisodioView.vue'),
     },
     { path: '/descobrir', name: 'descobrir', meta: { title: 'Descobrir — Must Watch', description: 'Novidades nos streamings, dia a dia: filmes que chegaram ao digital e séries com episódio novo.' }, component: () => import('@/views/DescobrirView.vue') },
-    // Assistidos virou uma aba de Listas; o endereço antigo continua funcionando
-    { path: '/assistidos', name: 'assistidos', redirect: { path: '/listas', query: { aba: 'assistidos' } } },
+    // Assistidos virou Perfil → Filmes / Séries; o endereço antigo continua funcionando
+    { path: '/assistidos', name: 'assistidos', redirect: { name: 'biblioteca', params: { tipo: 'filmes' } } },
+    // Perfil → Filmes / Séries: o que viu, está vendo, pausou ou quer ver, com o status de cada um
+    { path: '/perfil/:tipo(filmes|series)', name: 'biblioteca', meta: { title: 'Filmes e séries — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/BibliotecaView.vue'), props: true },
     { path: '/listas', name: 'listas', meta: { title: 'Minhas listas — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/ListasView.vue') },
     {
       path: '/listas/:id',

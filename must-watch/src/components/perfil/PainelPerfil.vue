@@ -3,8 +3,9 @@
  * O Perfil (/ajustes sem ?aba), no padrão das telas: banner em cima (HeroPerfil.vue) e o conteúdo
  * organizado embaixo —
  *
- *   à esquerda: os números (NumerosPerfil.vue) e as faixas — assistidos recentemente, Quero ver,
- *               suas listas e as vozes que você segue —, cada uma com "Ver tudo";
+ *   à esquerda: os números (NumerosPerfil.vue) e as faixas — Séries e Filmes (com a faixa colorida
+ *               do status e a sua nota; "Ver tudo" abre Perfil → Séries / Filmes), Quero ver,
+ *               suas listas e as vozes que você segue;
  *   à direita:  os Ajustes, as mesmas linhas de antes (components/perfil/secoes.js), mais
  *               "Reportar um problema" e "Sair da conta". No celular, vão para o fim.
  *
@@ -35,6 +36,9 @@ import { midiaDeEntrada, plural } from '@/utils/midia'
 import { posterDaCapa } from '@/utils/capaLista'
 import { rotaPessoa } from '@/utils/rotasPessoa'
 import { assistidosRecentes, numerosDoPerfil } from '@/utils/numerosPerfil'
+import { itensDaBiblioteca } from '@/utils/biblioteca'
+import { ORDENS_BIBLIOTECA, ordenarItens } from '@/utils/ordenarLista'
+import { useStatusDosTitulos } from '@/composables/useStatusDosTitulos'
 
 const emit = defineEmits(['entrar', 'editar'])
 
@@ -53,11 +57,24 @@ const comCena = (e) => ({ ...midiaDeEntrada(e), fundo: e.fundo ?? null })
 /* números e faixas */
 const numeros = computed(() => numerosDoPerfil({ itens: historico.itens, episodios: historico.episodiosVistos }))
 const recentes = computed(() => assistidosRecentes(historico.itens, LIMITE))
-const recentesMidia = computed(() => recentes.value.map(comCena))
+/* Séries e Filmes: o que você viu, está vendo, pausou ou quer ver, pela última atividade */
+const fontes = computed(() => ({ historico: historico.itens, pausadas: acompanhamento.listaPausadas(), queroVer: listas.queroVer }))
+const daBiblioteca = (tipo) => {
+  const todos = itensDaBiblioteca(fontes.value, tipo)
+  return { total: todos.length, itens: ordenarItens(todos, 'recentes', ORDENS_BIBLIOTECA).slice(0, LIMITE) }
+}
+const series = computed(() => daBiblioteca('serie'))
+const filmes = computed(() => daBiblioteca('filme'))
+const { statusDe } = useStatusDosTitulos(() => [...series.value.itens, ...filmes.value.itens])
+const cartaoDe = (e) => ({ ...comCena(e), notaUsuario: e.notaUsuario ?? null })
+const bibliotecas = computed(() => [
+  { id: 'series', titulo: 'Séries', ...series.value },
+  { id: 'filmes', titulo: 'Filmes', ...filmes.value },
+].filter((b) => b.total))
 const queroVer = computed(() => listas.queroVer.slice(0, LIMITE).map(comCena))
 const minhasListas = computed(() => listas.listas.map((l) => ({ id: l.id, nome: l.nome, itens: l.itens, capa: posterDaCapa(l) })))
 const vozes = computed(() => [...acompanhamento.listaDubladoresSeguidos()].sort((a, b) => (b.em || 0) - (a.em || 0)))
-const vazio = computed(() => !historico.total && !listas.queroVer.length && !listas.listas.length && !vozes.value.length)
+const vazio = computed(() => !series.value.total && !filmes.value.total && !listas.listas.length && !vozes.value.length)
 
 /* os ajustes: as linhas de antes, com o selo à direita (avisos novos, quantas vozes, o plano) */
 const { plano: meuPlano, versao: versaoDaMatriz } = usePlano()
@@ -80,13 +97,23 @@ function seloDe(id) {
       <NumerosPerfil :numeros="numeros" />
 
       <FaixaPerfil
-        v-if="recentesMidia.length"
-        id="pf-recentes"
-        titulo="Assistidos recentemente"
-        :total="historico.total"
-        :para="{ name: 'listas', query: { aba: 'assistidos' } }"
+        v-for="b in bibliotecas"
+        :id="`pf-${b.id}`"
+        :key="b.id"
+        :titulo="b.titulo"
+        :total="b.total"
+        :para="{ name: 'biblioteca', params: { tipo: b.id } }"
       >
-        <CartaoMidia v-for="m in recentesMidia" :key="m.chave" :midia="m" formato="poster" :sizes="TAMANHO_CARTAO" so-poster />
+        <CartaoMidia
+          v-for="e in b.itens"
+          :key="e.chave"
+          :midia="cartaoDe(e)"
+          :status="statusDe(e)"
+          :minha-nota="Number(e.notaUsuario) || null"
+          formato="poster"
+          :sizes="TAMANHO_CARTAO"
+          so-poster
+        />
       </FaixaPerfil>
 
       <FaixaPerfil v-if="queroVer.length" id="pf-quero-ver" titulo="Quero ver" :total="listas.queroVer.length" para="/listas/quero-ver">

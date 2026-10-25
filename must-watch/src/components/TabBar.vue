@@ -145,7 +145,7 @@ function tocarAba(para) {
     <!-- celular: o perfil fica aqui (o menu do topo sai das telas com banner) -->
     <RouterLink
       :to="destinoPerfil"
-      :class="['perfil-movel', 'p-t-sx', 'p-r-sx', 'p-b-sx', 'p-l-sx', 'radius-md', { active: ativa('/ajustes') }]"
+      :class="['perfil-movel', 'p-t-sx', 'p-r-sx', 'p-b-sx', 'p-l-sx', 'radius-md', { active: ativa('/ajustes') || ativa('/perfil') }]"
       :aria-label="naoVistos ? `Abrir perfil — ${rotuloAvisos}` : 'Abrir ajustes e perfil'"
     >
       <span class="perfil-movel-foto"><AvatarConta /></span>

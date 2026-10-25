@@ -11,6 +11,12 @@ import ModalAcoes from '@/components/ModalAcoes.vue'
 import ModalCapaLista from '@/components/ModalCapaLista.vue'
 import ModalBannerLista from '@/components/ModalBannerLista.vue'
 import ChipDublagem from '@/components/ChipDublagem.vue'
+import BarraFiltros from '@/components/BarraFiltros.vue'
+import FiltroStatus from '@/components/FiltroStatus.vue'
+import BotaoOrdenar from '@/components/BotaoOrdenar.vue'
+import { useStatusDosTitulos } from '@/composables/useStatusDosTitulos'
+import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
+import { IDS_STATUS, filtrarPorStatus, opcoesDeStatus } from '@/utils/statusTitulo'
 import { useFiltroDublagem } from '@/composables/useFiltroDublagem'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
@@ -55,7 +61,14 @@ const config = useConfigStore()
 const plano = usePlano()
 const ordem = computed(() => ordemAplicada(config.aparencia?.ordemListas?.[props.id], plano.pode))
 const ordenados = computed(() => ordenarItens(itens.value, ordem.value))
-const visiveis = computed(() => dublagem.filtrar(ordenados.value))
+/*
+ * Status (utils/statusTitulo.js): os chips com bolinha (?status=assistindo) e a faixa colorida
+ * embaixo de cada pôster.
+ */
+const { statusDe, contagem } = useStatusDosTitulos(() => itens.value)
+const status = useAbaNaUrl({ validas: ['todos', ...IDS_STATUS], padrao: 'todos', parametro: 'status' })
+const opcoesStatus = computed(() => opcoesDeStatus(contagem.value, itens.value.length, status.value))
+const visiveis = computed(() => dublagem.filtrar(filtrarPorStatus(ordenados.value, status.value, statusDe)))
 const ordensAbertas = ref(false)
 const opcoesDeOrdem = computed(() => ORDENS_LISTA.map((o, i) => ({
   id: o.id,
@@ -278,19 +291,22 @@ async function excluir() {
       </template>
     </HeroLista>
 
-    <div v-if="itens.length" class="filtro-lista d-flex flex-wrap align-center gap-sx">
+    <!-- status com bolinha e "Com dublagem" à esquerda, Ordenar à direita -->
+    <BarraFiltros v-if="itens.length">
+      <FiltroStatus v-model="status" :opcoes="opcoesStatus" />
+      <span class="divisor" aria-hidden="true" />
       <ChipDublagem v-model="dublagem.ativo" />
-      <button v-if="itens.length > 1" class="chip ordenar d-flex align-center gap-sx" :class="{ ativo: ordem !== 'manual' }" type="button" @click="ordensAbertas = true">
-        <IconeApp nome="filtro" /> {{ ordem === 'manual' ? 'Ordenar' : infoDaOrdem(ordem).curto }}
-      </button>
-    </div>
-    <p v-if="itens.length && dublagem.ativo && !dublagem.esperando && !visiveis.length" class="sem-dublagem txt-color-muted txt-align-center">
-      Nenhum título desta lista tem dublagem cadastrada no app ainda.
+      <template v-if="itens.length > 1" #direita>
+        <BotaoOrdenar :atual="infoDaOrdem(ordem).rotulo" :ativo="ordem !== 'manual'" @click="ordensAbertas = true" />
+      </template>
+    </BarraFiltros>
+    <p v-if="itens.length && !visiveis.length && (status !== 'todos' || (dublagem.ativo && !dublagem.esperando))" class="sem-dublagem txt-color-muted txt-align-center">
+      {{ dublagem.ativo ? 'Nenhum título desta lista tem dublagem cadastrada no app ainda.' : 'Nenhum título da lista neste status.' }}
     </p>
     <!-- os mesmos cartões da Início (formato e tamanho de Perfil → Aparência). No Quero ver, o
          coração já tira da lista; nas suas listas, o × no canto (com "Desfazer") -->
     <!-- a posição (#1, #2…) só faz sentido na ordem da própria lista -->
-    <GradeMidias v-if="itens.length" :midias="visiveis" :removivel="!ehQueroVer" com-ocultos :min-colunas="4" :mostrar-posicao="numerada && ordem === 'manual'" @remover="remover" />
+    <GradeMidias v-if="itens.length" :midias="visiveis" :removivel="!ehQueroVer" com-ocultos :min-colunas="4" :mostrar-posicao="numerada && ordem === 'manual'" :status-de="statusDe" @remover="remover" />
 
     <EstadoVazio
       v-else
@@ -309,14 +325,12 @@ async function excluir() {
 </template>
 
 <style scoped>
-/* o chip na mesma largura da lista */
-.filtro-lista { max-width: calc(var(--largura-conteudo) + 2 * var(--margem-lateral)); margin: 0 auto; padding: 0 var(--margem-lateral) 16px; }
+/* separa os chips de status do "Com dublagem" */
+.divisor { flex: 0 0 auto; width: 1px; height: 24px; background: rgba(244, 237, 224, 0.14); }
 /* lista que não existe: o "‹ Listas" e o aviso, sem banner */
 .sem-lista { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto; padding-top: 16px; }
 .roleta { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
-.ordenar.ativo { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
-.roleta svg,
-.ordenar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.roleta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sem-dublagem { margin: 0 auto; padding: 16px; max-width: 620px; font-size: 13px; }
 .voltar {
   justify-self: start;

@@ -58,3 +58,20 @@ test('completarEntrada guarda as notas do Rotten e do Metacritic quando a págin
   assert.equal(novo.metacritic, 77)
   assert.equal(completarEntrada(novo, { chave: 'filme:1', rottenTomatoes: 91, metacritic: 77 }), novo, 'sem mudança, a mesma referência')
 })
+
+test('biblioteca: catálogo próprio, padrão "mais recentes" pela última atividade e guardado à parte', async () => {
+  const { ORDENS_BIBLIOTECA } = await import('../src/utils/ordenarLista.js')
+  const itens = [
+    { chave: 'a', quando: null, atualizadoEm: 50 },
+    { chave: 'b', quando: 200 },
+    { chave: 'c', ultimaAssistidaEm: 300, quando: 100 },
+    { chave: 'd', adicionado: 250 }, // no Quero ver
+    { chave: 'e' },
+  ]
+  assert.equal(ordemValida('manual', ORDENS_BIBLIOTECA), 'recentes')
+  assert.deepEqual(ordenarItens(itens, 'recentes', ORDENS_BIBLIOTECA).map((i) => i.chave), ['c', 'd', 'b', 'a', 'e'])
+  assert.deepEqual(ordenarItens(itens, 'antigos', ORDENS_BIBLIOTECA).map((i) => i.chave), ['a', 'b', 'd', 'c', 'e'])
+  assert.deepEqual(comOrdemDaLista({}, 'perfil-series', 'recentes', ORDENS_BIBLIOTECA), { ordemListas: {} })
+  assert.deepEqual(comOrdemDaLista({}, 'perfil-series', 'sua-nota', ORDENS_BIBLIOTECA), { ordemListas: { 'perfil-series': 'sua-nota' } })
+  assert.equal(ordemAplicada('nota-imdb', () => true, ORDENS_BIBLIOTECA), 'recentes', 'ordem de outro catálogo cai na padrão')
+})

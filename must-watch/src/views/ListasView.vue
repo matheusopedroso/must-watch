@@ -1,50 +1,48 @@
 <script setup>
 /*
- * Listas: cinco abas — "Suas" (Quero ver + listas criadas), "Salvas" (listas de outras pessoas
- * que você salvou), "Populares" (as listas públicas mais salvas), "Pausadas" (séries pausadas,
- * fora do Continuar Assistindo) e "Assistidos" (histórico).
- * A aba fica na URL (?aba=salvas), então voltar para a tela reabre a mesma aba, e o endereço
- * antigo /assistidos cai direto nela. "listas" continua sendo o id da aba "Suas" (links antigos).
+ * Listas: três abas — "Suas" (Quero ver + listas criadas), "Salvas" (listas de outras pessoas
+ * que você salvou) e "Populares" (as listas públicas mais salvas).
+ * A aba fica na URL (?aba=salvas), então voltar para a tela reabre a mesma aba. "listas" continua
+ * sendo o id da aba "Suas" (links antigos). Assistidos e Pausadas viraram Perfil → Filmes / Séries
+ * (views/BibliotecaView.vue): os endereços antigos (?aba=assistidos, ?aba=pausadas) levam para lá.
  * O topo: o título e o resumo à esquerda, as abas à direita (no celular, as abas embaixo).
  */
 import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import Abas from '@/components/Abas.vue'
 import ConteudoListas from '@/components/ConteudoListas.vue'
-import ConteudoAssistidos from '@/components/ConteudoAssistidos.vue'
 import ConteudoListasSalvas from '@/components/ConteudoListasSalvas.vue'
 import ConteudoListasPopulares from '@/components/ConteudoListasPopulares.vue'
-import ConteudoPausadas from '@/components/ConteudoPausadas.vue'
-import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useListasPublicasStore } from '@/stores/listasPublicas'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
-import { useHistoricoStore } from '@/stores/historico'
 import { useListasStore } from '@/stores/listas'
 import { plural } from '@/utils/midia'
 
 const listas = useListasStore()
-const historico = useHistoricoStore()
 const publicas = useListasPublicasStore()
-const acompanhamento = useAcompanhamentoStore()
-const aba = useAbaNaUrl({ validas: ['listas', 'salvas', 'populares', 'pausadas', 'assistidos'], padrao: 'listas' })
+
+// as abas que saíram daqui: o link antigo abre a tela nova (as pausadas, já filtradas)
+const route = useRoute()
+const router = useRouter()
+const MUDARAM = {
+  assistidos: { name: 'biblioteca', params: { tipo: 'filmes' } },
+  pausadas: { name: 'biblioteca', params: { tipo: 'series' }, query: { status: 'pausadas' } },
+}
+if (MUDARAM[route.query.aba]) router.replace(MUDARAM[route.query.aba])
+
+const aba = useAbaNaUrl({ validas: ['listas', 'salvas', 'populares'], padrao: 'listas' })
 
 const totalListas = computed(() => listas.listas.length + 1) // + "Quero ver"
-const totalPausadas = computed(() => Object.keys(acompanhamento.estado.pausadas).length)
 const ABAS = computed(() => [
   { id: 'listas', rotulo: 'Suas', total: totalListas.value },
   { id: 'salvas', rotulo: 'Salvas', total: publicas.salvasCarregadas ? publicas.listaSalvas.length : null },
   { id: 'populares', rotulo: 'Populares', total: null },
-  { id: 'pausadas', rotulo: 'Pausadas', total: totalPausadas.value || null },
-  { id: 'assistidos', rotulo: 'Assistidos', total: historico.total },
 ])
 
 const subtitulo = computed(() => {
-  if (aba.value === 'listas') return plural(totalListas.value, 'lista', 'listas')
   if (aba.value === 'salvas') return 'listas de outras pessoas'
   if (aba.value === 'populares') return 'as mais salvas'
-  if (aba.value === 'pausadas') return totalPausadas.value ? plural(totalPausadas.value, 'série pausada', 'séries pausadas') : 'nenhuma série pausada'
-  if (!historico.total) return 'nada ainda'
-  const pelaApp = historico.itens.filter((i) => i.visto === 'hoje').length
-  return plural(historico.total, 'título', 'títulos') + (pelaApp ? ` · ${pelaApp} pelo app` : '')
+  return plural(totalListas.value, 'lista', 'listas')
 })
 </script>
 
@@ -54,14 +52,12 @@ const subtitulo = computed(() => {
       <h1 class="titulo m-0">Listas</h1>
       <p class="resumo m-0">{{ subtitulo }}</p>
     </div>
-    <Abas v-model="aba" :abas="ABAS" rotulo="Listas e assistidos" direita />
+    <Abas v-model="aba" :abas="ABAS" rotulo="Listas" direita />
   </header>
 
   <ConteudoListas v-if="aba === 'listas'" />
   <ConteudoListasSalvas v-else-if="aba === 'salvas'" />
-  <ConteudoListasPopulares v-else-if="aba === 'populares'" />
-  <ConteudoPausadas v-else-if="aba === 'pausadas'" />
-  <ConteudoAssistidos v-else />
+  <ConteudoListasPopulares v-else />
 </template>
 
 <style scoped>

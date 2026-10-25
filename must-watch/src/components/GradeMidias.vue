@@ -31,6 +31,10 @@ const props = defineProps({
   minColunas: { type: Number, default: 0 },
   // lista numerada: o "#1" antes do nome de cada cartão (a posição vem em cada item)
   mostrarPosicao: { type: Boolean, default: false },
+  // o status de cada título (composables/useStatusDosTitulos.js): a faixa colorida embaixo do pôster
+  statusDe: { type: Function, default: null },
+  // a sua nota no selo, no lugar da do IMDb (Perfil → Filmes / Séries)
+  minhaNota: { type: Boolean, default: false },
 })
 const emit = defineEmits(['remover'])
 
@@ -84,8 +88,13 @@ const sizes = computed(() => sizesDaGrade(densidade.value))
       :removivel="removivel"
       :posicao="mostrarPosicao ? (m.posicao ?? null) : null"
       :class="{ destaque: m.chave === destaque }"
+      :status="statusDe ? statusDe(m) : null"
+      :minha-nota="minhaNota ? (Number(m.notaUsuario) || null) : null"
       @remover="emit('remover', $event)"
-    />
+    >
+      <!-- algo a mais embaixo do cartão (ex.: o "Retomar" das Pausadas) -->
+      <template v-if="$slots.extra" #extra><slot name="extra" :midia="m" /></template>
+    </CartaoMidia>
   </div>
 </template>
 

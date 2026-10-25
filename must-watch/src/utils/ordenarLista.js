@@ -9,7 +9,10 @@
  *               dele é aberta (completarEntrada, utils/listas.js); quem não tem a nota vai pro fim.
  *
  * A escolha é de quem olha, por lista, e vai com a conta: config.aparencia.ordemListas[listaId]
- * (o objeto `aparencia` já sincroniza inteiro). "manual" não é guardado.
+ * (o objeto `aparencia` já sincroniza inteiro). A ordem padrão (a 1ª do catálogo) não é guardada.
+ *
+ * Dois catálogos: ORDENS_LISTA (as listas e o Quero ver) e ORDENS_BIBLIOTECA (Perfil → Filmes /
+ * Séries, guardada como ordemListas['perfil-filmes'] / ['perfil-series']). As funções recebem o catálogo no fim; sem ele, o das listas.
  */
 export const ORDEM_PADRAO = 'manual'
 export const RECURSO_NOTAS = 'ordenarPorNota'
@@ -29,22 +32,39 @@ export const ORDENS_LISTA = [
   { id: 'nota-rt', rotulo: 'Rotten Tomatoes', curto: 'Rotten Tomatoes', valor: (i) => numero(i.rt), desc: true, recurso: RECURSO_NOTAS },
   { id: 'nota-metacritic', rotulo: 'Metacritic', curto: 'Metacritic', valor: (i) => numero(i.metacritic), desc: true, recurso: RECURSO_NOTAS },
 ]
-const porId = new Map(ORDENS_LISTA.map((o) => [o.id, o]))
+/* a última atividade com o título (ms): assistiu, marcou ou guardou no Quero ver */
+const atividade = (i) => Math.max(numero(i.ultimaAssistidaEm) || 0, numero(i.quando) || 0, numero(i.atualizadoEm) || 0, numero(i.adicionado) || 0) || null
 
-export const ordemValida = (id) => (porId.has(id) ? id : ORDEM_PADRAO)
-export const infoDaOrdem = (id) => porId.get(ordemValida(id))
+export const ORDENS_BIBLIOTECA = [
+  { id: 'recentes', rotulo: 'Atividade: mais recentes', curto: 'Mais recentes', valor: atividade, desc: true },
+  { id: 'antigos', rotulo: 'Atividade: mais antigas', curto: 'Mais antigas', valor: atividade },
+  { id: 'sua-nota', rotulo: 'Sua nota', curto: 'Sua nota', valor: (i) => numero(i.notaUsuario) || null, desc: true },
+  { id: 'ano-desc', rotulo: 'Ano: mais recentes primeiro', curto: 'Ano ↓', valor: (i) => numero(i.ano), desc: true },
+  { id: 'ano-asc', rotulo: 'Ano: mais antigos primeiro', curto: 'Ano ↑', valor: (i) => numero(i.ano) },
+  { id: 'titulo-asc', rotulo: 'Título A → Z', curto: 'A → Z', valor: (i) => texto(i.titulo) || null },
+  { id: 'titulo-desc', rotulo: 'Título Z → A', curto: 'Z → A', valor: (i) => texto(i.titulo) || null, desc: true },
+]
 
-/* a ordem que vale: a escolhida, se o plano deixa (`pode(recurso)`); senão a manual */
-export function ordemAplicada(escolhida, pode = () => true) {
-  const o = infoDaOrdem(escolhida)
-  return !o.recurso || pode(o.recurso) ? o.id : ORDEM_PADRAO
+const indices = new Map()
+const indiceDe = (ordens) => {
+  if (!indices.has(ordens)) indices.set(ordens, new Map(ordens.map((o) => [o.id, o])))
+  return indices.get(ordens)
+}
+
+export const ordemValida = (id, ordens = ORDENS_LISTA) => (indiceDe(ordens).has(id) ? id : ordens[0].id)
+export const infoDaOrdem = (id, ordens = ORDENS_LISTA) => indiceDe(ordens).get(ordemValida(id, ordens))
+
+/* a ordem que vale: a escolhida, se o plano deixa (`pode(recurso)`); senão a padrão do catálogo */
+export function ordemAplicada(escolhida, pode = () => true, ordens = ORDENS_LISTA) {
+  const o = infoDaOrdem(escolhida, ordens)
+  return !o.recurso || pode(o.recurso) ? o.id : ordens[0].id
 }
 
 const comparaTexto = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true })
 
 /* → nova lista ordenada (a original não muda). Sem o valor = no fim; empate = a ordem manual. */
-export function ordenarItens(itens = [], ordem = ORDEM_PADRAO) {
-  const o = infoDaOrdem(ordem)
+export function ordenarItens(itens = [], ordem = ORDEM_PADRAO, ordens = ORDENS_LISTA) {
+  const o = infoDaOrdem(ordem, ordens)
   const lista = Array.isArray(itens) ? itens : []
   if (!o.valor) return lista
   return lista
@@ -57,9 +77,9 @@ export function ordenarItens(itens = [], ordem = ORDEM_PADRAO) {
     .map((x) => x.item)
 }
 
-/* config.aparencia com a ordem desta lista trocada ("manual" sai do mapa) */
-export function comOrdemDaLista(aparencia = {}, listaId, ordem) {
+/* config.aparencia com a ordem desta lista trocada (a padrão do catálogo sai do mapa) */
+export function comOrdemDaLista(aparencia = {}, listaId, ordem, ordens = ORDENS_LISTA) {
   const { [listaId]: _antiga, ...outras } = aparencia?.ordemListas || {}
-  const id = ordemValida(ordem)
-  return { ...aparencia, ordemListas: id === ORDEM_PADRAO ? outras : { ...outras, [listaId]: id } }
+  const id = ordemValida(ordem, ordens)
+  return { ...aparencia, ordemListas: id === ordens[0].id ? outras : { ...outras, [listaId]: id } }
 }

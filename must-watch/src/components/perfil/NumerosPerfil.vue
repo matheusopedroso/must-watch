@@ -12,13 +12,15 @@ const props = defineProps({
   numeros: { type: Object, required: true }, // numerosDoPerfil()
 })
 
-const assistidos = { name: 'listas', query: { aba: 'assistidos' } }
+// filmes e séries abrem as telas deles (views/BibliotecaView.vue), já no "Assistidos"/"Concluídas"
+const filmes = { name: 'biblioteca', params: { tipo: 'filmes' }, query: { status: 'assistidos' } }
+const series = { name: 'biblioteca', params: { tipo: 'series' } }
 const cartoes = computed(() => {
   const n = props.numeros
   return [
-    { id: 'filmes', rotulo: 'Filmes', valor: n.filmes.toLocaleString('pt-BR'), para: assistidos },
-    { id: 'series', rotulo: 'Séries', valor: n.series.toLocaleString('pt-BR'), para: assistidos },
-    { id: 'episodios', rotulo: 'Episódios', valor: n.episodios.toLocaleString('pt-BR'), para: assistidos },
+    { id: 'filmes', rotulo: 'Filmes', valor: n.filmes.toLocaleString('pt-BR'), para: filmes },
+    { id: 'series', rotulo: 'Séries', valor: n.series.toLocaleString('pt-BR'), para: series },
+    { id: 'episodios', rotulo: 'Episódios', valor: n.episodios.toLocaleString('pt-BR'), para: series },
     { id: 'tempo', rotulo: 'Tempo assistido', valor: formatarHoras(n.minutos), nota: 'estimado', para: { name: 'retrospectiva' } },
     { id: 'sequencia', rotulo: 'Sequência', valor: `${n.sequencia} ${n.sequencia === 1 ? 'dia' : 'dias'}`, nota: 'seguidos', para: null },
   ]
