@@ -5,9 +5,9 @@
  * e leva ao convite. O Google lê a mesma apresentação no HTML do build (vite.config.js →
  * vitrineNoHtml, utils/paginaServidor.js). Dados: composables/useVitrine.js.
  */
-import { computed, onMounted } from 'vue'
-import { useWindowScroll } from '@vueuse/core'
+import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
+import TopoVisitante from '@/components/app/TopoVisitante.vue'
 import HeroVitrine from '@/components/vitrine/HeroVitrine.vue'
 import RecursosVitrine from '@/components/vitrine/RecursosVitrine.vue'
 import VozesVitrine from '@/components/vitrine/VozesVitrine.vue'
@@ -20,11 +20,6 @@ import { EMAIL_CONTATO, mailtoContato } from '@/utils/dominio'
 
 const { vozes, titulos, fundo, numeros } = useVitrine()
 
-// o topo fica fixo e ganha fundo ao rolar; passado o primeiro bloco, aparece o "Pedir convite" nele
-const { y } = useWindowScroll()
-const rolou = computed(() => y.value > 24)
-const passouTopo = computed(() => y.value > 520)
-
 // a abertura (AberturaApp) espera a Início ficar pronta; aqui não há o que esperar
 const ui = useUiStore()
 onMounted(() => { ui.inicioPronto = true })
@@ -33,17 +28,7 @@ onMounted(() => { ui.inicioPronto = true })
 <template>
   <div class="vitrine">
     <!-- fixo por cima do topo (o fundo de pôsteres vai até a borda de cima); ganha fundo ao rolar -->
-    <header class="topo-vitrine p-i-default" :class="{ rolou }">
-      <div class="d-flex align-center justify-between gap-default">
-        <RouterLink to="/" aria-label="Must Watch, início"><img src="/must-watch-logo.svg" alt="Must Watch" class="logo" width="74" height="32" /></RouterLink>
-        <div class="d-flex align-center gap-sx">
-          <Transition name="aparece">
-            <RouterLink v-if="passouTopo" class="btn primary radius-md small" :to="{ name: 'entrar', query: { lista: '1' } }">Pedir convite</RouterLink>
-          </Transition>
-          <RouterLink class="btn contorno radius-md small" :to="{ name: 'entrar' }">Entrar</RouterLink>
-        </div>
-      </div>
-    </header>
+    <TopoVisitante convite-ao-rolar />
 
     <HeroVitrine :fundo="fundo" />
 
@@ -67,19 +52,7 @@ onMounted(() => { ui.inicioPronto = true })
 
 <style scoped>
 /* a página começa na borda de cima (o .wrap reserva o espaço do menu, que o visitante não tem) */
-.vitrine { position: relative; margin-top: calc(-1 * var(--topo-pagina)); }
-.topo-vitrine {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 40; padding-block: 16px;
-  transition: background 0.3s ease, padding 0.3s ease, box-shadow 0.3s ease, backdrop-filter 0.3s;
-}
-.topo-vitrine.rolou {
-  padding-block: 8px; background: rgba(20, 16, 10, 0.78); box-shadow: 0 1px 0 rgba(244, 237, 224, 0.08);
-  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
-}
-.topo-vitrine > div { width: min(1120px, 100%); margin: 0 auto; }
-.aparece-enter-active, .aparece-leave-active { transition: opacity 0.25s ease, transform 0.25s ease; }
-.aparece-enter-from, .aparece-leave-to { opacity: 0; transform: translateY(-6px); }
-.logo { display: block; height: 32px; width: auto; }
+.vitrine { position: relative; margin-top: calc(-1 * var(--topo-pagina)); --largura-topo: 1120px; }
 .miolo { width: min(1120px, 100%); margin: 0 auto; }
 .rodape-vitrine { width: min(1120px, 100%); margin-inline: auto; }
 .rodape-vitrine a { color: var(--muted); font-family: var(--ui); font-size: 13px; text-decoration: none; }

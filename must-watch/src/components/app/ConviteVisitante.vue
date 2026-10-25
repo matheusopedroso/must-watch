@@ -3,7 +3,8 @@
  * Quem chega pelo link a uma página aberta (a página de um dublador ou ator, uma lista pública)
  * sem acesso ao beta: no lugar do menu, um convite fixo no pé da tela — pedir convite (lista de
  * espera, com o ?ref= do link guardado como origem) ou entrar com o código, voltando para esta página.
- * Quem mostra: App.vue (rotas com meta.publica + meta.menuComConta, sem acesso).
+ * Quem mostra: App.vue (rotas com meta.publica + meta.menuComConta, sem acesso), só no celular:
+ * no computador, o lugar é do topo de visitante (TopoVisitante.vue).
  */
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useEventListener } from '@vueuse/core'
+import { useEventListener, useMediaQuery } from '@vueuse/core'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import TabBar from '@/components/TabBar.vue'
 import AberturaApp from '@/components/AberturaApp.vue'
@@ -168,6 +168,9 @@ const ModalRelato = defineAsyncComponent(() => import('@/components/app/ModalRel
 const ModalPlanoPago = defineAsyncComponent(() => import('@/components/app/ModalPlanoPago.vue'))
 // página aberta pelo link (dublador, lista pública) para quem não tem acesso ao beta: o convite no lugar do menu
 const ConviteVisitante = defineAsyncComponent(() => import('@/components/app/ConviteVisitante.vue'))
+// …no computador, o topo da vitrine (logo, páginas abertas, convite) no lugar do convite no pé
+const TopoVisitante = defineAsyncComponent(() => import('@/components/app/TopoVisitante.vue'))
+const telaLarga = useMediaQuery('(min-width: 561px)')
 // a vitrine (a "/" sem acesso) já tem os convites dela: sem o rodapé fixo por cima
 const mostrarConvite = computed(() => Boolean(route.meta.publica && route.meta.menuComConta) && !conta.acesso && !noEnderecoAntigo && route.name !== 'home')
 const montarRelato = useJaAbriu(() => ui.relatoAberto)
@@ -204,7 +207,10 @@ const instalacao = useInstalacaoStore()
   </template>
   <!-- em toda tela: nas abertas, o visitante vê o convite no lugar do login (ui.exigirLogin) -->
   <ModalLoginObrigatorio />
-  <ConviteVisitante v-if="mostrarConvite" />
+  <template v-if="mostrarConvite">
+    <TopoVisitante v-if="telaLarga" />
+    <ConviteVisitante v-else />
+  </template>
   <!-- em qualquer tela do endereço antigo, inclusive no /entrar -->
   <AvisoNovoEndereco v-if="noEnderecoAntigo" />
 
