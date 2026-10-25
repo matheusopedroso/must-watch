@@ -264,4 +264,4 @@ export function incoerencias(m = matriz) {
 
 /* o aviso de quem tentou seguir mais dubladores do que o plano deixa */
 export const avisoLimiteDubladores = (plano) =>
-  `O plano ${nomeDoPlano(plano)} segue até ${textoDoLimite('dubladores', limiteDe(plano, 'dubladores'))}. Deixe de seguir alguém (Perfil → Avisos) ou mude de plano.`
+  `O plano ${nomeDoPlano(plano)} segue até ${textoDoLimite('dubladores', limiteDe(plano, 'dubladores'))}. Deixe de seguir alguém (Perfil → Vozes que você segue) ou mude de plano.`

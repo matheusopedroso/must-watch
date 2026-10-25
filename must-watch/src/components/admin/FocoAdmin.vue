@@ -31,7 +31,7 @@ async function contar() {
 <template>
   <section class="cartao">
     <h2>Foco de quem usa</h2>
-    <p class="texto">O que cada pessoa escolheu nas boas-vindas ou em Perfil → Conteúdo: organizar, dublagem ou os dois.</p>
+    <p class="texto">O que cada pessoa escolheu nas boas-vindas ou em Configurações → Conteúdo: organizar, dublagem ou os dois.</p>
 
     <div v-if="resumo" class="d-grid gap-sx">
       <div v-for="l in resumo.linhas" :key="l.id" class="linha d-grid align-center gap-default">

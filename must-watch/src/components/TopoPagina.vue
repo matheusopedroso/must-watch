@@ -67,7 +67,8 @@ defineProps({
 }
 @media (max-width: 760px) {
   .topo-pagina { grid-template-columns: minmax(0, 1fr); padding-top: 16px; }
-  .topo-pagina.com-arte { padding: 40px 0 32px; }
+  /* celular: o banner encosta no conteúdo (com 32 + 32 embaixo sobrava um vão antes da busca/cartões) */
+  .topo-pagina.com-arte { padding: 40px 0 16px; margin-bottom: 16px; }
   .direita :deep(.a-direita .abas-trilho) { justify-content: flex-start; }
 }
 </style>

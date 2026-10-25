@@ -36,7 +36,7 @@ const opcoes = computed(() => [
     // a lista continua existindo em Listas: o que sai é a faixa
     descricao: info.value?.daLista
       ? 'A lista continua em Listas; o que sai é a faixa da tela inicial.'
-      : 'Dá para mostrar de novo em Ajustes → Seções da Início.',
+      : 'Dá para mostrar de novo em Configurações → Conteúdo → Seções da Início.',
     icone: 'desativar',
   }]),
   { id: 'organizar', rotulo: 'Organizar a Início', descricao: 'Mudar a ordem e escolher as seções.', icone: 'editar' },

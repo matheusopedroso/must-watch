@@ -72,7 +72,7 @@ async function aplicar() {
         </button>
       </div>
       <p v-if="erro" class="aj-erro">{{ erro }}</p>
-      <p v-else-if="feito" class="aj-nota">{{ feito }} A mudança entra no aparelho dela na próxima renovação do token (até uma hora) ou quando ela abrir Perfil → Conta e atualizar.</p>
+      <p v-else-if="feito" class="aj-nota">{{ feito }} A mudança entra no aparelho dela na próxima renovação do token (até uma hora) ou quando ela abrir Configurações → Conta e atualizar.</p>
       <p v-else class="aj-nota">Grátis tira a claim, em vez de gravar "gratis" — quem cancela não fica com lixo no token.</p>
     </form>
   </CartaoAjuste>

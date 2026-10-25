@@ -91,7 +91,7 @@ function deixar(d) {
   <EstadoVazio
     v-else
     titulo="Você ainda não segue nenhuma voz"
-    texto="Na página de um dublador, toque em &quot;Seguir&quot;: quando entrar título novo com a voz dele, aparece em Perfil → Avisos."
+    texto="Na página de um dublador, toque em &quot;Seguir&quot;: quando entrar título novo com a voz dele, aparece em Configurações → Notificações."
   >
     <RouterLink class="btn primary radius-md smaller" :to="{ name: 'dubladores' }">Encontrar dubladores</RouterLink>
   </EstadoVazio>

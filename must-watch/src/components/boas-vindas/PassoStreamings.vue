@@ -26,7 +26,7 @@ defineExpose({ concluir })
 <template>
   <div>
     <p class="contagem txt-color-muted" aria-live="polite">
-      {{ selecionados.size ? `${plural(selecionados.size, 'marcado', 'marcados')}` : 'Toque para marcar; dá para mudar depois em Perfil → Conteúdo.' }}
+      {{ selecionados.size ? `${plural(selecionados.size, 'marcado', 'marcados')}` : 'Toque para marcar; dá para mudar depois em Configurações → Conteúdo.' }}
     </p>
     <GradeStreamings
       v-model:busca="busca"

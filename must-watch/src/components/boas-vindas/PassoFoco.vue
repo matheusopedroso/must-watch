@@ -13,7 +13,7 @@ const { foco } = useFoco()
 <template>
   <div class="d-grid gap-default">
     <EscolhaFoco v-model="foco" />
-    <p class="nota txt-color-muted">Nada some do app: só muda o que vem primeiro. Dá para trocar em Perfil → Conteúdo.</p>
+    <p class="nota txt-color-muted">Nada some do app: só muda o que vem primeiro. Dá para trocar em Configurações → Conteúdo.</p>
   </div>
 </template>
 
