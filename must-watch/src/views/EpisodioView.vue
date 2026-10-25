@@ -7,7 +7,8 @@
 import { computed, defineAsyncComponent, nextTick, ref, watchEffect } from 'vue'
 import { seoEpisodio, seoNaoEncontrado } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
-import { imagem, imagemFundo, srcsetCena } from '@/services/tmdb/imagens'
+import { imagem, imagemFundo, srcsetBanner, srcsetCena } from '@/services/tmdb/imagens'
+import { useMediaQuery } from '@vueuse/core'
 import { useHistoricoStore } from '@/stores/historico'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useUiStore } from '@/stores/ui'
@@ -42,6 +43,7 @@ import AcaoIcone from '@/components/AcaoIcone.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import SecaoAvaliacoes from '@/components/titulo/SecaoAvaliacoes.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
+import SinopseBanner from '@/components/banner/SinopseBanner.vue'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import ReacoesEpisodio from '@/components/ReacoesEpisodio.vue'
 
@@ -66,6 +68,18 @@ const {
     recomecar(dados)
     await marcarPelaNotificacao()
   },
+})
+
+/*
+ * o banner (computador e tablet): a imagem do episódio na maior versão que o TMDB tem (a de
+ * episódio só existe em 300 px e na original); sem ela, a cena da série
+ */
+const telaLarga = useMediaQuery('(min-width: 561px)')
+const cenaDoBanner = computed(() => {
+  const still = episodio.value?.imagem
+  if (still) return { src: imagem(still, 'g'), srcset: srcsetCena(still) }
+  const fundo = serie.value?.backdrop_path
+  return fundo ? { src: imagemFundo(fundo), srcset: srcsetBanner(fundo) } : null
 })
 
 const {
@@ -204,6 +218,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
     <BarraFlutuante
       :titulo="episodio?.nome"
       titulo-fallback="Episódio"
+      so-celular
       :compartilhar-desabilitado="!episodio"
       @voltar="voltar"
       @compartilhar="compartilhar"
@@ -218,17 +233,31 @@ const montarCartao = useJaAbriu(cartaoAberto)
     </EstadoVazio>
 
     <template v-else-if="episodio">
+      <!-- o banner, igual ao do título e da temporada (assets/components/_hero-banner.scss): a imagem
+           do episódio de ponta a ponta no computador (sem ela, a cena da série); no celular, a galeria -->
       <section
-        class="hero hero-topo hero-pagina hero-celular"
-        :style="episodio.imagem ? { '--backdrop': `url(${imagemFundo(episodio.imagem)})` } : undefined"
+        class="hero hero-topo hero-pagina hero-celular hero-banner"
+        :style="episodio.imagem && !telaLarga ? { '--backdrop': `url(${imagemFundo(episodio.imagem)})` } : undefined"
       >
         <div class="hero-backdrop" :class="{ 'com-galeria': episodio.cenas?.length > 1 }" aria-hidden="true"></div>
+        <img
+          v-if="telaLarga && cenaDoBanner"
+          class="hero-cena"
+          :src="cenaDoBanner.src"
+          :srcset="cenaDoBanner.srcset"
+          sizes="max(100vw, 107vh)"
+          alt=""
+          fetchpriority="high"
+          aria-hidden="true"
+        />
         <!-- celular: imagens do episódio deslizando (a primeira é a principal) -->
         <HeroGaleria :cenas="episodio.cenas || []" :titulo="episodio.nome" episodio />
         <div class="hero-overlay" aria-hidden="true"></div>
 
         <div class="hero-inner">
-          <div class="foto-wrap">
+          <!-- a imagem do episódio em quadro só no tablet em pé (o celular a esconde, _hero-celular.scss);
+               no computador ela já é o banner -->
+          <div v-if="!telaLarga" class="foto-wrap">
             <img
               v-if="episodio.imagem"
               class="foto-episodio"
@@ -242,7 +271,10 @@ const montarCartao = useJaAbriu(cartaoAberto)
           </div>
 
           <div class="hero-info">
-            <span class="tipo-label">Episódio</span>
+            <button v-if="telaLarga" class="banner-voltar" type="button" @click="voltar">
+              <IconeApp nome="seta-esquerda" />Voltar
+            </button>
+            <span v-if="!telaLarga" class="tipo-label">Episódio</span>
             <h1 class="titulo-pagina" :class="{ 'titulo-longo': (episodio.nome || '').length > 40 }">{{ episodio.nome }}</h1>
             <button class="serie-link" type="button" @click="router.push({ name: 'detalhes', params: { tipo: 'serie', id: serieId } })">
               {{ serie?.name || 'Série' }}
@@ -255,9 +287,6 @@ const montarCartao = useJaAbriu(cartaoAberto)
               <span v-if="episodio.nota">★ {{ episodio.nota }}</span>
             </div>
 
-            <p class="descricao-curta">
-              {{ episodio.sinopse || 'Descrição do episódio ainda não disponível.' }}
-            </p>
 
             <!-- ações discretas: ícone redondo + rótulo (mesmo padrão do título e da temporada) -->
             <div class="hero-actions linha-acoes">
@@ -289,6 +318,9 @@ const montarCartao = useJaAbriu(cartaoAberto)
               </AcaoIcone>
             </div>
             <ReacoesEpisodio v-if="visto" class="m-t-default" :valor="reacao" @escolher="reagir" />
+            <!-- a sinopse: três linhas e "Mostrar mais" (a mesma do título e da temporada) -->
+            <SinopseBanner :texto="episodio.sinopse || ''" />
+            <p v-if="!episodio.sinopse" class="banner-sinopse m-0">Descrição do episódio ainda não disponível.</p>
           </div>
         </div>
       </section>
@@ -433,8 +465,8 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 .serie-link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .serie-link:hover { text-decoration: underline; }
 .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; color: rgba(246,239,221,0.78); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-.descricao-curta { max-width: 68ch; margin: 16px 0 0; color: rgba(246,239,221,0.82); font-size: 12px; line-height: 1.72; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.conteudo { width: min(1040px, calc(100% - 32px)); margin: -4px auto 0; }
+/* o banner é o do título (_hero-banner.scss); o conteúdo embaixo, na mesma largura dele (a da Início) */
+.conteudo { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: -4px auto 0; }
 .painel + .painel, .topo-episodio + .painel { margin-top: 16px; }
 .creditos-painel { display: grid; gap: 16px; padding-block: 0 24px; }
 /* créditos à esquerda, "Onde assistir" à direita (no celular, um embaixo do outro) */
@@ -471,6 +503,5 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 }
 @media (max-width: 500px) {
   .hero { padding-top: 88px; }
-  .conteudo { width: min(100% - 24px, 1040px); }
 }
 </style>

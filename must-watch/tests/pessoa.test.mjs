@@ -85,7 +85,7 @@ test('formatarData: data completa por extenso, incompleta como veio', () => {
   assert.match(formatarData('1965-03-12'), /12.*mar.*1965/)
 })
 
-import { idadeDe, limparBiografia, linhaDaPessoa } from '@/utils/pessoa'
+import { dadosDaPessoa, idadeDe, limparBiografia, linhaDaPessoa } from '@/utils/pessoa'
 
 test('biografia sem as sobras da wiki (tabela, abas)', () => {
   assert.equal(limparBiografia('Ele é irmão de Alexandre e Eduardo Drummond. |- |Dublagem='), 'Ele é irmão de Alexandre e Eduardo Drummond.')
@@ -118,4 +118,15 @@ test('o "Mais" da pessoa: a imagem (dublador) e o IMDb, quando tem (sem nada, o 
   assert.deepEqual(opcoesMaisDaPessoa(null), [])
   assert.equal(linkImdbDaPessoa({ imdb: 'nm1' }), 'https://www.imdb.com/name/nm1/')
   assert.equal(linkImdbDaPessoa({}), null)
+})
+
+test('dados do topo: colunas com rótulo e a idade entre parênteses', () => {
+  const hoje = new Date(2026, 9, 12)
+  const d = dadosDaPessoa({ nascimento: '1943-06-11', localNascimento: 'Rio de Janeiro' }, hoje)
+  assert.deepEqual(d.map((x) => x.rotulo), ['Nascimento', 'Local de nascimento'])
+  assert.match(d[0].valor, /\(83 anos\)$/)
+  const morta = dadosDaPessoa({ nascimento: '1940-01-10', falecimento: '2015-03-02' }, hoje)
+  assert.deepEqual(morta.map((x) => x.rotulo), ['Nascimento', 'Falecimento'])
+  assert.match(morta[1].valor, /\(75 anos\)$/, 'a idade vai na data da morte')
+  assert.deepEqual(dadosDaPessoa(null), [])
 })

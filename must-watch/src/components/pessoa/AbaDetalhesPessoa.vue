@@ -1,14 +1,14 @@
 <script setup>
 /*
- * Aba Detalhes da página de pessoa (a outra é Trabalhos): a biografia inteira, a ficha (área,
+ * Aba Detalhes da página de pessoa (a outra é Trabalhos): a ficha (área,
  * carreira, números da dublagem), os estúdios onde mais dublou, "Conhecido por", os lançamentos
  * mais novos com a voz dela, quem ela mais dublou e quem a dubla no Brasil. "Na internet": os
  * links que vieram do Wikidata (Instagram, X, IMDb, Wikipédia; utils/origemPessoa.js).
  * Tudo sai do que a página já carregou — nenhuma consulta a mais. As regras ficam em
  * utils/detalhesPessoa.js; os modais são da página, aqui só se avisa o que abrir.
+ * A biografia foi para o topo da página (components/pessoa/BiografiaPessoa.vue).
  */
-import { WIKI_BASE, WIKI_NOME } from '@/utils/fontes'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { rotaEstudio } from '@/utils/rotasPessoa'
 import { slugEstudio } from '@/services/firebase/estudios'
@@ -29,6 +29,8 @@ const props = defineProps({
   direcaoDublagem: { type: Array, default: () => [] }, // obras em que dirigiu a dublagem (indices/creditosFicha)
   traducao: { type: Array, default: () => [] },        // obras em que traduziu
   links: { type: Object, default: () => ({}) },        // { instagram, x, imdb, wikipedia } do Wikidata
+  // no computador a ficha vai no cartão ao lado do topo (PessoaView): aqui ela some, para não repetir
+  semFicha: { type: Boolean, default: false },
 })
 
 /* "Na internet": só os sites conhecidos, na ordem abaixo (o endereço já foi conferido ao salvar) */
@@ -43,23 +45,12 @@ const emit = defineEmits(['abrir-voz', 'ver-trabalhos'])
 
 const LIMITE_VOZES = 4
 
-/* biografia longa: recolhida em algumas linhas, abre ali mesmo */
-const biografiaAberta = ref(false)
-const biografiaLonga = computed(() => (props.pessoa.biografia?.length || 0) > 600)
-
-const ficha = computed(() => fichaDaPessoa({
+const ficha = computed(() => (props.semFicha ? [] : fichaDaPessoa({
   pessoa: props.pessoa, creditos: props.pessoa.creditos, dublagens: props.dublagens,
   direcaoDublagem: props.direcaoDublagem, traducao: props.traducao,
-}))
+})))
 const estudios = computed(() => estudiosFrequentes(props.dublagens).map((e) => ({ ...e, id: slugEstudio(e.nome) })))
 const conhecidas = computed(() => conhecidoPor(props.pessoa.creditos, { ehDiretor: props.ehDiretor }))
-// a biografia veio da Wikipédia ou da Dublagem Wiki: o crédito, com a busca pelo nome na fonte
-const creditoBiografia = computed(() => {
-  const nome = encodeURIComponent(props.pessoa.nome || '')
-  if (props.pessoa.origemBiografia === 'wikipedia') return { nome: 'Wikipédia', url: `https://pt.wikipedia.org/w/index.php?search=${nome}` }
-  if (props.pessoa.origemBiografia === 'wiki') return { nome: WIKI_NOME, url: `${WIKI_BASE}/wiki/Special:Search?query=${nome}` }
-  return null
-})
 const recentes = computed(() => dublagensRecentes(props.titulos))
 // linha de baixo do cartão: o personagem, como na faixa "Com a voz de…" da Início
 const infoConhecida = (o) => o.personagem || o.ano || ''
@@ -71,30 +62,13 @@ const blocosVozes = computed(() => [
   { id: 'dubladores', titulo: 'Vozes no Brasil', icone: 'microfone', grupos: props.vozes, todos: plural(props.vozes.length, 'dublador', 'dubladores') },
 ].filter((b) => b.grupos.length))
 
-const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !conhecidas.value.length
+const vazia = computed(() => !ficha.value.length && !conhecidas.value.length
   && !props.dublagens.length && !props.vozes.length)
 </script>
 
 <template>
   <section class="painel detalhes-pessoa">
-    <div v-if="pessoa.biografia || ficha.length || linksDaPessoa.length" class="sobre-pessoa">
-      <template v-if="pessoa.biografia">
-        <div class="section-kicker">Biografia</div>
-        <p class="biografia" :class="{ recolhida: biografiaLonga && !biografiaAberta }">{{ pessoa.biografia }}</p>
-        <button
-          v-if="biografiaLonga"
-          class="biografia-ler-mais alvo-toque-texto m-t-sx"
-          type="button"
-          :aria-expanded="biografiaAberta"
-          @click="biografiaAberta = !biografiaAberta"
-        >
-          {{ biografiaAberta ? 'Mostrar menos' : 'Ler mais' }}
-        </button>
-        <!-- texto de fonte aberta (CC BY-SA): o crédito vai junto -->
-        <p v-if="creditoBiografia" class="credito-biografia txt-color-muted m-t-sx">
-          Biografia: <a class="alvo-toque-texto" :href="creditoBiografia.url" target="_blank" rel="noopener">{{ creditoBiografia.nome }}</a> (CC BY-SA)
-        </p>
-      </template>
+    <div v-if="ficha.length || linksDaPessoa.length" class="sobre-pessoa">
 
       <dl v-if="ficha.length" class="ficha-tecnica">
         <div v-for="item in ficha" :key="item.rotulo">
@@ -172,11 +146,7 @@ const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !
 <style scoped>
 .icone-link { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .detalhes-pessoa { animation: subir 0.25s ease both; }
-.biografia {
-  margin: 0; max-width: 72ch; color: rgba(246, 239, 221, 0.82); font-size: 15px; line-height: 1.75; white-space: pre-line;
-}
-.biografia.recolhida { display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
-/* sem biografia, a ficha abre a aba: sem a linha e o respiro de cima */
+/* a ficha abre a aba (a biografia foi para o topo): sem a linha e o respiro de cima */
 .ficha-tecnica:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .sobre-pessoa .ficha-tecnica { max-width: 720px; }
 
@@ -195,6 +165,4 @@ const vazia = computed(() => !props.pessoa.biografia && !ficha.value.length && !
 @media (max-width: 760px) {
   .grade-vozes { grid-template-columns: minmax(0, 1fr); }
 }
-.credito-biografia { font-size: 11px; }
-.credito-biografia a { color: var(--gold); }
 </style>

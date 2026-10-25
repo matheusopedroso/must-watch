@@ -25,12 +25,16 @@ import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { useCartaoDublador } from '@/composables/useCartaoDublador'
 import { useCreditosFicha } from '@/composables/useCreditosFicha'
-import { ABAS_PESSOA, ROTULO_SITUACAO, SECOES_PESSOA, abasDaPessoa, linhaDaPessoa, linkImdbDaPessoa, opcoesMaisDaPessoa, rotulosDeCreditos, situacaoDaPessoa } from '@/utils/pessoa'
+import { ABAS_PESSOA, ROTULO_SITUACAO, SECOES_PESSOA, abasDaPessoa, dadosDaPessoa, linkImdbDaPessoa, opcoesMaisDaPessoa, rotulosDeCreditos, situacaoDaPessoa } from '@/utils/pessoa'
 import { voltarOu } from '@/utils/navegacao'
 import { origemFoto } from '@/utils/origemFoto'
 import { descricaoDublador } from '@/utils/gerarDescricao'
 import { nomeDeArquivo } from '@/utils/cartaoCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
+import BiografiaPessoa from '@/components/pessoa/BiografiaPessoa.vue'
+import CartaoFicha from '@/components/banner/CartaoFicha.vue'
+import { fichaDaPessoa } from '@/utils/detalhesPessoa'
+import { useMediaQuery } from '@vueuse/core'
 import VozPrincipal from '@/components/pessoa/VozPrincipal.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import ModalSolicitarRemocao from '@/components/ModalSolicitarRemocao.vue'
@@ -110,8 +114,17 @@ const podeApoiarDublador = computed(() => Boolean(perfilDublador.value?.urlApoio
 const creditoFoto = computed(() => origemFoto(pessoa.value?.foto, pessoa.value?.origemFoto))
 // biografia montada com os trabalhos cadastrados (botão "Gerar" no modal; só admin abre)
 const biografiaGerada = computed(() => descricaoDublador(pessoa.value?.nome, dublagens.value))
-// "Nasceu em 10 de dez. de 1986 · 39 anos", "Rio de Janeiro, RJ"
-const linhaPessoa = computed(() => linhaDaPessoa(pessoa.value))
+// as colunas do topo: Nascimento (com a idade), Local de nascimento e em quantas obras dublou
+const dadosPessoa = computed(() => dadosDaPessoa(pessoa.value))
+/*
+ * A ficha (área, carreira, cinema e TV, na dublagem): no computador, no cartão à direita do topo
+ * (o mesmo da página do título, banner/CartaoFicha.vue); no celular e no tablet, na aba Detalhes.
+ */
+const fichaAoLado = useMediaQuery('(min-width: 761px)')
+const fichaPessoa = computed(() => (pessoa.value ? fichaDaPessoa({
+  pessoa: pessoa.value, creditos: pessoa.value.creditos, dublagens: dublagens.value,
+  direcaoDublagem: creditosFicha.direcao.value, traducao: creditosFicha.traducao.value,
+}) : []))
 /*
  * Nome em outro alfabeto (朝倉あき): o título mostra o latino do TMDB ("Aki Asakura") e o original
  * logo abaixo; o elenco dos títulos passa a usar o mesmo nome sem consultar de novo.
@@ -171,6 +184,11 @@ const secao = useAbaNaUrl({
 })
 const secoes = [{ id: 'detalhes', rotulo: 'Detalhes' }, { id: 'trabalhos', rotulo: 'Trabalhos' }]
 const ancoraSecoes = ref(null)
+// "Mais detalhes" do cartão da ficha: a aba Detalhes, rolando até ela
+function abrirDetalhes() {
+  secao.value = 'detalhes'
+  ancoraSecoes.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 
 /* "Ver todos" da aba Detalhes: Trabalhos já na categoria, numa troca de URL só (duas trocas
    seguidas leriam a URL antiga e uma desfaria a outra) */
@@ -237,6 +255,7 @@ async function abrirEpisodios(obra) {
     <BarraFlutuante
       :titulo="nomeExibido"
       :titulo-fallback="ROTULO_PAPEL"
+      so-celular
       :compartilhar-desabilitado="!pessoa"
       @voltar="voltar"
       @compartilhar="compartilhar"
@@ -251,11 +270,11 @@ async function abrirEpisodios(obra) {
     </EstadoVazio>
 
     <template v-else-if="pessoa">
-      <section
-        class="hero hero-topo"
-        :style="fotoOk(pessoa.foto) ? { '--backdrop': `url(${imagem(pessoa.foto, 'g')})` } : undefined"
-      >
-        <div class="hero-backdrop" aria-hidden="true"></div>
+      <!-- o fundo: a arte do app (manchas de luz nas cores dele, public/banners/pessoa.webp, ~10 KB),
+           a mesma para todas as pessoas, de ponta a ponta e sumindo no fundo da página como os outros
+           banners. A foto desfocada de antes deixava o topo de cada pessoa cinza e borrado. -->
+      <section class="hero hero-topo hero-pessoa">
+        <img class="hero-arte" src="/banners/pessoa.webp" alt="" aria-hidden="true" fetchpriority="high" />
         <div class="hero-overlay" aria-hidden="true"></div>
 
         <div class="hero-inner">
@@ -272,6 +291,10 @@ async function abrirEpisodios(obra) {
           </div>
 
           <div class="hero-info">
+            <!-- computador: o voltar fica aqui (a barra flutuante é só do celular) -->
+            <button class="banner-voltar so-computador-largo" type="button" @click="voltar">
+              <IconeApp nome="seta-esquerda" />Voltar
+            </button>
             <div class="etiquetas">
               <span class="tipo-label">{{ semTmdb ? 'Dublador' : ehDublador ? `${ROTULO_PAPEL} · Dublador` : ROTULO_PAPEL }}</span>
               <span class="situacao-label" :class="situacao">{{ ROTULO_SITUACAO[situacao] }}</span>
@@ -286,9 +309,15 @@ async function abrirEpisodios(obra) {
             <p v-if="nomeOriginal" class="nome-original txt-color-muted">{{ nomeOriginal }}</p>
 
             <!-- nascimento (com a idade) e local numa linha discreta, logo abaixo do nome -->
-            <p v-if="linhaPessoa.length" class="linha-pessoa">
-              <span v-for="parte in linhaPessoa" :key="parte">{{ parte }}</span>
-            </p>
+            <!-- os dados em colunas com rótulo, como no Muvy -->
+            <dl v-if="dadosPessoa.length" class="dados-pessoa d-flex flex-wrap m-0">
+              <div v-for="d in dadosPessoa" :key="d.rotulo" class="d-grid gap-sx">
+                <dt>{{ d.rotulo }}</dt>
+                <dd class="m-0">{{ d.valor }}</dd>
+              </div>
+            </dl>
+            <!-- a biografia: quatro linhas e "Mostrar mais" (antes ficava na aba Detalhes) -->
+            <BiografiaPessoa :pessoa="pessoa" />
             <!-- ator dublado no app: a voz que mais o dublou (com link para o dublador) -->
             <VozPrincipal :vozes="vozesDoAtor" :total-obras="dubladoresDoAtor.length" />
 
@@ -313,11 +342,13 @@ async function abrirEpisodios(obra) {
               </AcaoIcone>
             </div>
           </div>
+
+          <!-- computador: a ficha no cartão à direita (no celular e no tablet, na aba Detalhes) -->
+          <CartaoFicha v-if="fichaAoLado" class="ficha-pessoa" :linhas="fichaPessoa" rotulo="Ficha" @mais="abrirDetalhes" />
         </div>
       </section>
 
       <main class="conteudo">
-        <!-- a biografia mora na aba Detalhes: o topo fica só com nome, nascimento e ações -->
         <div ref="ancoraSecoes" class="ancora-abas" aria-hidden="true"></div>
         <Abas
           v-if="temTrabalhos"
@@ -340,6 +371,7 @@ async function abrirEpisodios(obra) {
           :direcao-dublagem="creditosFicha.direcao.value"
           :traducao="creditosFicha.traducao.value"
           :links="complemento?.links || {}"
+          :sem-ficha="fichaAoLado"
           @abrir-voz="vozAberta = $event"
           @ver-trabalhos="verTrabalhos"
         />
@@ -525,5 +557,55 @@ async function abrirEpisodios(obra) {
 /* "Compartilhar" na linha só no computador: no celular ele está na barra do topo */
 @media (max-width: 560px) {
   .hero-actions .so-computador { display: none; }
+}
+
+/* ── os dados em colunas com rótulo ── */
+.dados-pessoa { gap: 16px 40px; margin-bottom: 16px; }
+.dados-pessoa dt { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.dados-pessoa dd { color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 700; }
+@media (max-width: 560px) { .dados-pessoa { gap: 16px 24px; } }
+
+/* o voltar do topo a partir do tablet (no celular, a barra flutuante) */
+.so-computador-largo { display: none; }
+
+/*
+ * O topo no computador: na largura da Início (como as telas de título), a foto e as informações
+ * alinhadas em cima, logo abaixo do menu (sem a barra flutuante, que agora é só do celular).
+ * Os seletores dobrados vencem o paginas/_pessoa.scss (.ator-page .hero…).
+ */
+@media (min-width: 561px) {
+  .so-computador-largo { display: flex; }
+}
+@media (min-width: 761px) {
+  .hero.hero-pessoa { min-height: 0; padding: 24px 0 56px; }
+  .hero.hero-pessoa .hero-inner {
+    width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
+    grid-template-columns: 260px minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: 48px;
+  }
+  .hero.hero-pessoa .poster { width: 260px; }
+  .hero.hero-pessoa .hero-info { max-width: 880px; padding-top: 8px; }
+  .ficha-pessoa { align-self: start; margin-top: 8px; }
+}
+/* o conteúdo embaixo, na mesma largura do topo */
+.ator-page .conteudo { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); }
+
+/* ── o banner: a arte do app no fundo (o resto do topo segue o paginas/_pessoa.scss) ── */
+.hero-pessoa .hero-arte {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+}
+/* o véu: só escurece o topo (o menu) e some embaixo junto com a arte, sem a faixa chapada */
+.hero-pessoa .hero-overlay {
+  background: linear-gradient(to bottom, rgba(20, 16, 10, 0.45) 0%, rgba(20, 16, 10, 0) 30%, rgba(20, 16, 10, 0.25) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
 }
 </style>

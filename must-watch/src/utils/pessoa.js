@@ -80,6 +80,21 @@ export function linhaDaPessoa(pessoa, hoje = new Date()) {
   return partes
 }
 
+/*
+ * Os dados do topo da página da pessoa em colunas com rótulo (como "NASCIMENTO / 11 de jun. de
+ * 1943 (83 anos)") → [{ rotulo, valor }]. Os números da carreira ficam na ficha (utils/detalhesPessoa.js).
+ */
+export function dadosDaPessoa(pessoa, hoje = new Date()) {
+  const p = pessoa || {}
+  const dados = []
+  const idade = idadeDe(p.nascimento, p.falecimento, hoje)
+  const comIdade = (texto) => (idade !== null ? `${texto} (${idade} anos)` : texto)
+  if (p.nascimento) dados.push({ rotulo: 'Nascimento', valor: p.falecimento ? dataCurta(p.nascimento) : comIdade(dataCurta(p.nascimento)) })
+  if (p.falecimento) dados.push({ rotulo: 'Falecimento', valor: p.nascimento ? comIdade(dataCurta(p.falecimento)) : dataCurta(p.falecimento) })
+  if (p.localNascimento) dados.push({ rotulo: 'Local de nascimento', valor: p.localNascimento })
+  return dados
+}
+
 /* ─── situação ─────────────────────────────────────────────────────────────── */
 
 export const ROTULO_SITUACAO = { ativo: 'Em atividade', aposentado: 'Aposentado', falecido: 'Falecido' }
