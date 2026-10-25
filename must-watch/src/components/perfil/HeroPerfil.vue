@@ -1,17 +1,24 @@
 <script setup>
 /*
  * O topo do Perfil (PainelPerfil.vue), no banner padrão das telas (HeroPagina.vue): a foto, o
- * nome, o e-mail e a idade; à direita, "Editar perfil" (com conta) ou "Entrar" (sem conta).
+ * nome, o e-mail e a idade; à direita, "Banner", "Editar perfil" (com conta) ou "Entrar" (sem conta).
  *
- * A cena do fundo: do filme da vida, da série da vida (Editar perfil) ou do último assistido
- * (utils/numerosPerfil.js → tituloDoBanner). O último assistido já guarda a cena na entrada; só
+ * A cena do fundo: a escolhida pela pessoa (plano pago, recurso 'bannerPerfil'; fica nas
+ * preferências da conta, aparencia.bannerPerfil — o mesmo documento que já é gravado, nenhuma
+ * gravação a mais) ou, no automático, a do filme da vida, da série da vida (Editar perfil) ou do
+ * último assistido (utils/numerosPerfil.js → tituloDoBanner). O último assistido já guarda a cena na entrada; só
  * o filme/série da vida custam uma consulta leve e em cache (cenaDoTitulo).
  */
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import HeroPagina from '@/components/HeroPagina.vue'
+import IconeApp from '@/components/IconeApp.vue'
+import SeloPlano from '@/components/SeloPlano.vue'
 import { cenaDoTitulo } from '@/services/tmdb/relacionados'
 import { useContaStore } from '@/stores/conta'
 import { useConfigStore } from '@/stores/config'
+import { useUiStore } from '@/stores/ui'
+import { usePlano } from '@/composables/usePlano'
+import { nomeDoPlano } from '@/utils/planos'
 import { fotoDeExibicao, idadeEm, nomeDeExibicao } from '@/utils/perfil'
 import { tituloDoBanner } from '@/utils/numerosPerfil'
 
@@ -22,6 +29,8 @@ const emit = defineEmits(['entrar', 'editar'])
 
 const conta = useContaStore()
 const config = useConfigStore()
+const ui = useUiStore()
+const plano = usePlano()
 
 /* quem é */
 const nome = computed(() => nomeDeExibicao(config.perfil, conta.usuario, conta.conectadoGoogle))
@@ -35,8 +44,9 @@ const recado = computed(() => {
   return [conta.usuario?.email, idade.value !== null ? `${idade.value} anos` : ''].filter(Boolean).join(' · ')
 })
 
-/* a cena do fundo */
-const titulo = computed(() => tituloDoBanner(config.perfil, props.recentes))
+/* a cena do fundo: a escolhida vence o automático */
+const escolhido = computed(() => config.aparencia?.bannerPerfil || null)
+const titulo = computed(() => (escolhido.value ? null : tituloDoBanner(config.perfil, props.recentes)))
 const chave = computed(() => (titulo.value ? `${titulo.value.tipo}:${titulo.value.id}` : ''))
 const cena = ref(null)
 watch(chave, async (atual) => {
@@ -46,10 +56,39 @@ watch(chave, async (atual) => {
   const caminho = await cenaDoTitulo(t.tipo, t.id).catch(() => null)
   if (chave.value === atual) cena.value = caminho
 }, { immediate: true })
+const cenaDoFundo = computed(() => escolhido.value || cena.value)
+
+/*
+ * Trocar o banner. As opções: o filme e a série da vida e os últimos assistidos. O modal só é
+ * baixado quando abre pela primeira vez.
+ */
+const ModalBannerLista = defineAsyncComponent(() => import('@/components/ModalBannerLista.vue'))
+const bannerMontado = ref(false)
+const bannerAberto = ref(false)
+const opcoesDoBanner = computed(() => {
+  const vistas = new Set()
+  return [config.perfil?.filmeDaVida, config.perfil?.serieDaVida, ...props.recentes]
+    .filter((t) => t?.chave && t.tipo && t.id && !vistas.has(t.chave) && vistas.add(t.chave))
+})
+const podeTrocar = computed(() => plano.pode('bannerPerfil'))
+function abrirBanner() {
+  if (!podeTrocar.value) {
+    const libera = plano.exige('bannerPerfil')
+    ui.avisar(libera ? `Trocar o banner faz parte do plano ${nomeDoPlano(libera)}` : 'Trocar o banner ainda não está disponível', { icone: 'aviso' })
+    return
+  }
+  bannerMontado.value = true
+  bannerAberto.value = true
+}
+function escolherBanner(nova) {
+  const { bannerPerfil: _antigo, ...resto } = config.aparencia || {}
+  config.aparencia = nova ? { ...resto, bannerPerfil: String(nova) } : resto
+  ui.avisar(nova ? 'Banner trocado ✓' : 'Banner automático ✓')
+}
 </script>
 
 <template>
-  <HeroPagina :cena="cena">
+  <HeroPagina :cena="cenaDoFundo">
     <div class="quem d-flex align-center gap-default">
       <span class="foto d-grid grid-center radius-full">
         <img v-if="foto && !fotoFalhou" :src="foto" alt="" referrerpolicy="no-referrer" @error="fotoFalhou = true" />
@@ -63,12 +102,29 @@ watch(chave, async (atual) => {
     </div>
 
     <template #acoes>
+      <button v-if="opcoesDoBanner.length" type="button" class="btn contorno smaller banner" @click="abrirBanner">
+        <IconeApp nome="imagem" />Banner
+        <SeloPlano v-if="!podeTrocar" recurso="bannerPerfil" :link="false" />
+      </button>
       <button v-if="conta.conectadoGoogle" type="button" class="btn contorno smaller" @click="emit('editar')">Editar perfil</button>
       <button v-else type="button" class="btn primary radius-md smaller" :disabled="conta.carregando" @click="emit('entrar')">
         {{ conta.carregando ? 'Abrindo…' : 'Entrar com Google' }}
       </button>
     </template>
   </HeroPagina>
+
+  <ModalBannerLista
+    v-if="bannerMontado"
+    :aberto="bannerAberto"
+    :itens="opcoesDoBanner"
+    :escolhido="escolhido"
+    titulo="Banner do perfil"
+    descricao="A cena que fica no topo do seu perfil. No automático, vale a do seu filme ou série da vida (Editar perfil) ou a do último título que você assistiu."
+    rotulo-auto="Filme da vida ou último visto"
+    vazio="Assista ou escolha seu filme da vida para ter cenas aqui."
+    @escolher="escolherBanner"
+    @fechar="bannerAberto = false"
+  />
 </template>
 
 <style scoped>
@@ -94,5 +150,7 @@ watch(chave, async (atual) => {
   overflow-wrap: anywhere;
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
 }
+.banner { display: inline-flex; align-items: center; gap: 8px; }
+.banner svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .recado { color: var(--cream); font-size: 14px; opacity: 0.8; overflow-wrap: anywhere; }
 </style>

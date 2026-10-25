@@ -1,9 +1,11 @@
 <script setup>
 /*
- * Escolher o banner de uma lista (Listas → abrir a lista → "⋮ → Banner") — do plano pago
- * (recurso 'bannerLista', utils/planos.js; quem abre isto já passou pela trava).
+ * Escolher o banner de uma tela — do plano pago (utils/planos.js; quem abre isto já passou pela
+ * trava). Usado na lista (Listas → abrir a lista → "⋮ → Banner", recurso 'bannerLista') e no
+ * Perfil (HeroPerfil.vue, recurso 'bannerPerfil'); os textos vêm por props.
  *
- * As opções são as cenas dos títulos QUE JÁ ESTÃO na lista: a maioria já veio guardada com o
+ * As opções são as cenas dos títulos recebidos (`itens`: os da lista; no Perfil, os da vida e os
+ * últimos assistidos): a maioria já veio guardada com o
  * título (entrada.fundo); só as entradas antigas, sem ela, custam uma consulta leve e em cache
  * ao TMDB (cenaDoTitulo), 4 por vez, e só quando o modal abre. "Automático" volta à cena da capa
  * (ou do 1º título). O banner escolhido é o CAMINHO da cena.
@@ -20,6 +22,10 @@ const props = defineProps({
   aberto: { type: Boolean, default: false },
   itens: { type: Array, default: () => [] }, // os títulos da lista
   escolhido: { type: String, default: null }, // o banner atual (caminho) ou null = automático
+  titulo: { type: String, default: 'Banner da lista' },
+  descricao: { type: String, default: 'A cena que fica no topo da lista, também na página pública. No automático, vale a cena da capa da lista (ou do primeiro título).' },
+  rotuloAuto: { type: String, default: 'A cena da capa' }, // o que o "Automático" usa
+  vazio: { type: String, default: 'Nenhum título da lista tem cena ainda.' },
 })
 const emit = defineEmits(['escolher', 'fechar'])
 
@@ -37,7 +43,7 @@ watch(() => props.aberto, async (aberto) => {
   const achadas = await emParalelo(faltam, 4, (i) => cenaDoTitulo(i.tipo, i.id))
   buscadas.value = { ...buscadas.value, ...Object.fromEntries(faltam.map((i, k) => [i.chave, achadas[k] || null])) }
   buscando.value = false
-})
+}, { immediate: true }) // immediate: quem monta o modal só ao abrir (HeroPerfil) já chega aberto
 const cenaDe = (i) => i.fundo || buscadas.value[i.chave] || null
 /* uma opção por cena (dois títulos com a mesma cena não aparecem duas vezes) */
 const opcoes = computed(() => {
@@ -54,14 +60,11 @@ function escolher(cena = null) {
 </script>
 
 <template>
-  <ModalBase :aberto="aberto" rotulo="Banner da lista" @fechar="emit('fechar')">
-    <h2 class="titulo">Banner da lista</h2>
-    <p class="desc">
-      A cena que fica no topo da lista, também na página pública. No automático, vale a cena da
-      capa da lista (ou do primeiro título).
-    </p>
+  <ModalBase :aberto="aberto" :rotulo="titulo" @fechar="emit('fechar')">
+    <h2 class="titulo">{{ titulo }}</h2>
+    <p class="desc">{{ descricao }}</p>
 
-    <div class="opcoes d-grid gap-sx" role="radiogroup" aria-label="Banner da lista">
+    <div class="opcoes d-grid gap-sx" role="radiogroup" :aria-label="titulo">
       <button
         type="button"
         class="opcao auto flex-center p-default radius-default"
@@ -72,7 +75,7 @@ function escolher(cena = null) {
       >
         <span class="d-grid">
           <strong>Automático</strong>
-          <small>A cena da capa</small>
+          <small>{{ rotuloAuto }}</small>
         </span>
       </button>
       <button
@@ -92,7 +95,7 @@ function escolher(cena = null) {
       </button>
       <span v-for="n in (buscando ? 3 : 0)" :key="`e${n}`" class="esqueleto-cena radius-default" aria-hidden="true" />
     </div>
-    <p v-if="!buscando && !opcoes.length" class="vazio">Nenhum título da lista tem cena ainda.</p>
+    <p v-if="!buscando && !opcoes.length" class="vazio">{{ vazio }}</p>
 
     <div class="rodape d-flex justify-end">
       <button type="button" class="btn contorno smaller" @click="emit('fechar')">Fechar</button>

@@ -54,6 +54,7 @@ export const RECURSOS = {
   agenda: { nome: 'Agenda da semana', minimo: 'pro' },
   ordenarPorNota: { nome: 'Ordenar listas por nota', minimo: 'pro' },
   bannerLista: { nome: 'Banner da lista', minimo: 'pro' },
+  bannerPerfil: { nome: 'Banner do perfil', minimo: 'pro' },
   ia: { nome: 'Indicação por IA', minimo: 'cinefilo' },
 }
 
