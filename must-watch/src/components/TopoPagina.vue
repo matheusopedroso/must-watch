@@ -12,15 +12,16 @@
  * `resumo`: a linha curta em maiúsculas ("26 séries · 20 concluídas").
  * `descricao`: uma frase normal, opcional, para explicar o que a tela mostra.
  * No celular as abas descem para baixo do título, começando à esquerda.
- * `arte`: o banner das telas "de experiência" (Retrospectiva, Jogo da voz) — a arte do app
- * (public/banners/pessoa.webp, a mesma da pessoa e do estúdio) de ponta a ponta atrás do topo,
- * começando por baixo do menu e sumindo no fundo da página como os outros banners.
+ * `arte` (ligada por padrão): o banner das telas que não têm imagem própria no topo — a arte do
+ * app (public/banners/pessoa.webp, a mesma da pessoa e do estúdio) num tom frio, azul-petróleo
+ * (um filtro na mesma imagem: nenhum arquivo a mais), de ponta a ponta atrás do topo, começando
+ * por baixo do menu e sumindo no fundo da página como os outros banners. `:arte="false"` desliga.
  */
 defineProps({
   titulo: { type: String, required: true },
   resumo: { type: String, default: '' },
   descricao: { type: String, default: '' },
-  arte: { type: Boolean, default: false },
+  arte: { type: Boolean, default: true },
 })
 </script>
 
@@ -59,6 +60,8 @@ defineProps({
   position: absolute; z-index: -1; pointer-events: none;
   top: calc(-1 * var(--topo-pagina)); bottom: 0; left: 50%; width: 100vw; height: calc(100% + var(--topo-pagina));
   transform: translateX(-50%); object-fit: cover;
+  /* o tom frio: a arte quente da pessoa puxada para o azul-petróleo, mais escura e menos saturada */
+  filter: hue-rotate(150deg) saturate(0.55) brightness(0.7);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
 }

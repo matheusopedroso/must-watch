@@ -59,8 +59,8 @@ const frase = computed(() => {
 </script>
 
 <template>
-  <!-- o banner com a arte do app (TopoPagina com `arte`) e os períodos em abas à direita -->
-  <TopoPagina titulo="Retrospectiva" :resumo="periodo.titulo" descricao="O que você assistiu e as vozes que estavam junto." arte>
+  <!-- o banner com a arte do app (TopoPagina) e os períodos em abas à direita -->
+  <TopoPagina titulo="Retrospectiva" :resumo="periodo.titulo" descricao="O que você assistiu e as vozes que estavam junto.">
     <template #direita><Abas v-model="id" :abas="abasPeriodo" rotulo="Período" direita /></template>
   </TopoPagina>
 

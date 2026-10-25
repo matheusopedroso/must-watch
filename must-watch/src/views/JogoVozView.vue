@@ -4,7 +4,7 @@
  *   Desafio do dia  5 perguntas iguais para todo mundo hoje (components/jogo/DesafioDoDia.vue)
  *   Jogo livre      10 perguntas com as suas vozes, quantas vezes quiser (components/jogo/JogoLivre.vue)
  * A pergunta é a mesma peça nos dois (components/jogo/PerguntaVoz.vue). Cada aba só carrega o que é dela.
- * Topo: o banner com a arte do app (TopoPagina com `arte`) e os modos em abas à direita; o jogo,
+ * Topo: o banner com a arte do app (TopoPagina) e os modos em abas à direita; o jogo,
  * centralizado embaixo.
  */
 import { defineAsyncComponent } from 'vue'
@@ -23,7 +23,7 @@ const aba = useAbaNaUrl({ validas: ABAS.map((a) => a.id), padrao: 'desafio' })
 </script>
 
 <template>
-  <TopoPagina titulo="Jogo da voz" resumo="Quem dubla quem?" descricao="Adivinhe quem dubla cada personagem: o desafio do dia é igual para todo mundo; o jogo livre usa as vozes que você conhece." arte>
+  <TopoPagina titulo="Jogo da voz" resumo="Quem dubla quem?" descricao="Adivinhe quem dubla cada personagem: o desafio do dia é igual para todo mundo; o jogo livre usa as vozes que você conhece.">
     <template #direita><Abas v-model="aba" :abas="ABAS" rotulo="Modos do jogo" direita /></template>
   </TopoPagina>
 
