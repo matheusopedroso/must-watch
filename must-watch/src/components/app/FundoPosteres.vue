@@ -24,7 +24,15 @@ defineProps({
 
 <style scoped>
 .fundo-posteres { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-.fundo-posteres.contido { position: absolute; overflow: hidden; }
+/* dentro de um bloco (topo da vitrine): pôsteres, véu e luzes se dissolvem juntos no fundo da
+   página — a mesma transição dos banners (assets/components/_hero-banner.scss). A máscara vai até
+   o transparente, então não sobra degrau entre o bloco e o que vem embaixo, seja qual for a cor */
+.fundo-posteres.contido {
+  position: absolute;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+}
 /* véu: escuro só no centro (leitura); nas bordas os pôsteres aparecem com cor */
 .veu {
   position: absolute; inset: 0; z-index: 1;
@@ -32,11 +40,11 @@ defineProps({
     radial-gradient(ellipse 50% 60% at center, rgba(20, 16, 10, 0.7) 0%, rgba(20, 16, 10, 0.4) 70%, rgba(20, 16, 10, 0.5) 100%),
     linear-gradient(180deg, rgba(20, 16, 10, 0.2), rgba(20, 16, 10, 0.45));
 }
-/* dentro de um bloco: some aos poucos no fundo da página (o fade do banner para o conteúdo) */
+/* dentro de um bloco: escurece o centro (leitura) e vai pesando embaixo; quem some é a máscara */
 .contido .veu {
   background:
     radial-gradient(ellipse 46% 52% at 50% 46%, rgba(20, 16, 10, 0.72) 0%, rgba(20, 16, 10, 0.3) 72%, rgba(20, 16, 10, 0.2) 100%),
-    linear-gradient(180deg, rgba(20, 16, 10, 0.35) 0%, rgba(20, 16, 10, 0) 16%, rgba(20, 16, 10, 0) 45%, rgba(20, 16, 10, 0.75) 78%, var(--ink) 96%);
+    linear-gradient(180deg, rgba(20, 16, 10, 0.35) 0%, rgba(20, 16, 10, 0) 16%, rgba(20, 16, 10, 0) 45%, rgba(20, 16, 10, 0.6) 100%);
 }
 /* luzes coloridas (destaque, coral e verde-água) que derivam devagar por cima dos pôsteres */
 .aurora {
@@ -48,8 +56,6 @@ defineProps({
     radial-gradient(circle at 16% 86%, rgba(150, 96, 196, 0.16), transparent 30%);
   animation: aurora-deriva 24s ease-in-out infinite alternate;
 }
-/* no bloco, as luzes também somem embaixo, junto com os pôsteres */
-.contido .aurora { -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 85%); mask-image: linear-gradient(180deg, #000 45%, transparent 85%); }
 @keyframes aurora-deriva {
   from { transform: translate3d(-3%, -2%, 0) rotate(0deg); }
   to { transform: translate3d(3%, 2%, 0) rotate(6deg); }
