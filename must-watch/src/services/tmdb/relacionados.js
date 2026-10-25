@@ -76,9 +76,11 @@ function imagensDoTitulo(tipo, id) {
           .slice(0, 5)
           .map((p) => p.file_path),
         // a mesma consulta já traz as cenas: o banner não custa request nenhum a mais
+        // as de 1920 px ou mais primeiro: o banner do topo da Início ocupa a tela inteira
         fundos: (d?.images?.backdrops || [])
           .filter((b) => b.file_path && !b.iso_639_1 && b.width >= 1280)
-          .sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0) || (b.vote_count || 0) - (a.vote_count || 0))
+          .sort((a, b) => Number(b.width >= 1920) - Number(a.width >= 1920)
+            || (b.vote_average || 0) - (a.vote_average || 0) || (b.vote_count || 0) - (a.vote_count || 0))
           .slice(0, 5)
           .map((b) => b.file_path),
         padrao: d?.backdrop_path || null,

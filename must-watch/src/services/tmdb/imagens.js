@@ -34,6 +34,14 @@ const montarSrcset = (caminho, larguras) => (!caminho || /^https?:\/\//i.test(ca
   : larguras.map((w) => `${BASE_IMAGEM}w${w}${caminho} ${w}w`).join(', '))
 export const srcsetPoster = (caminho) => montarSrcset(caminho, [185, 342, 500, 780])
 export const srcsetFundo = (caminho) => montarSrcset(caminho, [780, 1280])
+/*
+ * O banner do topo da Início, na largura da tela: vai até o original (as cenas do TMDB têm de
+ * 1280 a 3840 px; 1920 é o mais comum). Só o navegador que precisa (tela larga, retina, celular
+ * com a cena ampliada para cobrir a altura) baixa o original; os outros ficam no 780/1280.
+ */
+export const srcsetBanner = (caminho) => (!caminho || /^https?:\/\//i.test(caminho)
+  ? null
+  : `${BASE_IMAGEM}w780${caminho} 780w, ${BASE_IMAGEM}w1280${caminho} 1280w, ${BASE_IMAGEM}original${caminho} 1920w`)
 // imagens de episódio (stills): o TMDB só tem 185, 300 e o original (~1280–1920 px)
 export const srcsetCena = (caminho) => (!caminho || /^https?:\/\//i.test(caminho)
   ? null

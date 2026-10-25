@@ -1,5 +1,5 @@
 /*
-  Sessão do dia: sorteia 4 títulos do gênero do dia, respeitando os filtros.
+  Sessão do dia: sorteia 4 títulos do gênero do dia, respeitando os filtros (a Início em banner, 8).
   Agora a sessão pode trabalhar com filmes, séries ou os dois juntos.
 */
 import { defineStore } from 'pinia'
@@ -129,8 +129,12 @@ export const useSessaoStore = defineStore('sessao', () => {
   const momento = ref(null)
   /* Início em banner (o padrão): não há filtros na tela, então o sorteio de lá ignora os filtros
      extras salvos (gêneros, anos, notas…) — eles continuam valendo na Sessão do dia. O "Só nos
-     meus streamings" vale sempre: é preferência do perfil (Ajustes), não filtro da Início. */
-  const inicioSemFiltros = ref(false)
+     meus streamings" vale sempre: é preferência do perfil (Ajustes), não filtro da Início.
+     Sem o "Sortear novamente" à vista, o banner roda 8 títulos em vez de 4: a busca é a mesma; só
+     a arte de cada título (extrasDoCarrossel) custa uma consulta a mais, em cache. */
+  const inicioEmBanner = ref(false)
+  const QUANTIDADE = { padrao: 4, banner: 8 }
+  const quantidade = () => (modo.value === 'home' && inicioEmBanner.value ? QUANTIDADE.banner : QUANTIDADE.padrao)
   const midias = ref([])
   const estado = ref('carregando') // 'carregando' | 'pronto' | 'erro'
   let chaveAtual = '' // identifica o sorteio atual (tipo + dia + gênero + filtros)
@@ -180,7 +184,7 @@ export const useSessaoStore = defineStore('sessao', () => {
   /* parâmetros do TMDB a partir do gênero, dos Ajustes e do chip escolhido */
   function parametros(generoId, tipo) {
     const f = config.filtros
-    const e = modo.value === 'home' && inicioSemFiltros.value ? extrasPadrao() : filtrosExtras.value
+    const e = modo.value === 'home' && inicioEmBanner.value ? extrasPadrao() : filtrosExtras.value
 
     // Gêneros marcados no filtro substituem o gênero do dia (qualquer um deles serve)
     const generosBase = e.generos.length
@@ -342,7 +346,7 @@ const generoDoDia = () => (modo.value === 'sessao'
     }
 
     // "Não me mostre" (gêneros e títulos escondidos) sai do sorteio inteiro, inclusive do
-    // fallback lá embaixo — tirar só no fim deixaria o sorteio voltar com menos de 4
+    // fallback lá embaixo — tirar só no fim deixaria o sorteio voltar com menos títulos
     return semOcultos(pool.itens, config.naoMostrar)
   }
 
@@ -363,8 +367,10 @@ const generoDoDia = () => (modo.value === 'sessao'
     estado.value = 'carregando'
     const generoId = generoDoDia()
     const tipos = tiposAtivos()
+    const qtd = quantidade()
     chaveAtual = JSON.stringify({
       modo: modo.value,
+      qtd,
       tipoConteudo: tipoConteudo.value,
       tvSubtipo: tipoConteudo.value === 'serie' ? tvSubtipo.value : 'todos',
       params: tipos.map((tipo) => parametros(generoId, tipo)),
@@ -374,7 +380,7 @@ const generoDoDia = () => (modo.value === 'sessao'
       const grupos = await Promise.all(
         tipos.map(async (tipo) => ({
           tipo,
-          itens: misturar(await obterPool(tipo, parametros(generoId, tipo), 12)),
+          itens: misturar(await obterPool(tipo, parametros(generoId, tipo), Math.max(12, qtd * 2))),
         })),
       )
 
@@ -385,28 +391,28 @@ const generoDoDia = () => (modo.value === 'sessao'
       // No modo TODOS, alterna filmes/séries quando os dois grupos têm opções.
       const filas = porTipo.map((lista) => [...lista])
       const resultado = []
-      while (resultado.length < 4 && filas.some((fila) => fila.length)) {
+      while (resultado.length < qtd && filas.some((fila) => fila.length)) {
         for (const fila of filas) {
-          if (fila.length && resultado.length < 4) resultado.push(fila.shift())
+          if (fila.length && resultado.length < qtd) resultado.push(fila.shift())
         }
       }
 
       // Se o histórico recente esgotou o pool, libera títulos antigos aos poucos
       // em vez de travar o sorteio. A janela continua limitada a 40 IDs.
-      if (resultado.length < 4) {
+      if (resultado.length < qtd) {
         const fallback = grupos
           .flatMap((grupo) => grupo.itens)
           .filter((m) => !resultado.some((x) => x.chave === m.chave))
         // primeiro os não assistidos; só se faltar, entram os já vistos (melhor que dar erro)
         const naoVistos = fallback.filter((m) => !evitar.has(m.chave))
         const vistos = fallback.filter((m) => evitar.has(m.chave))
-        resultado.push(...[...misturar(naoVistos), ...misturar(vistos)].slice(0, 4 - resultado.length))
+        resultado.push(...[...misturar(naoVistos), ...misturar(vistos)].slice(0, qtd - resultado.length))
       }
 
       if (resultado.length < 2) throw new Error('poucos resultados')
       if (meu !== token) return
 
-      midias.value = resultado.slice(0, 4)
+      midias.value = resultado.slice(0, qtd)
       registrarSorteados(midias.value)
       if (modo.value === 'home') guardarSorteioDoDia(chaveAtual, midias.value)
       estado.value = 'pronto'
@@ -419,6 +425,7 @@ const generoDoDia = () => (modo.value === 'sessao'
   function garantirSorteio() {
     const esperado = JSON.stringify({
       modo: modo.value,
+      qtd: quantidade(),
       tipoConteudo: tipoConteudo.value,
       tvSubtipo: tipoConteudo.value === 'serie' ? tvSubtipo.value : 'todos',
       params: tiposAtivos().map((tipo) => parametros(generoDoDia(), tipo)),
@@ -487,7 +494,7 @@ const generoDoDia = () => (modo.value === 'sessao'
     limparExtras,
     filtroRapido,
     momento,
-    inicioSemFiltros,
+    inicioEmBanner,
     midias,
     TV_SUBTIPOS_BR,
     estado,

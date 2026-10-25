@@ -13,8 +13,8 @@ import { temChave } from '@/services/tmdb/cliente'
 import { LIMITE_SORTEIOS, registrarSorteio, restantesHoje } from '@/utils/limiteSorteio'
 import { avisoSemSorteios } from '@/utils/sugestoes'
 
-/* comFiltros = false: a Início em banner, sem filtros na tela (ver inicioSemFiltros em stores/sessao.js) */
-export function useSorteioDaInicio({ comFiltros = true } = {}) {
+/* emBanner: a Início em banner — sem filtros na tela e com 8 títulos (ver inicioEmBanner em stores/sessao.js) */
+export function useSorteioDaInicio({ emBanner = false } = {}) {
   const sessao = useSessaoStore()
   const config = useConfigStore()
   const conta = useContaStore()
@@ -53,9 +53,9 @@ export function useSorteioDaInicio({ comFiltros = true } = {}) {
 
   onMounted(() => {
     sessao.definirModo('home')
-    sessao.inicioSemFiltros = !comFiltros
+    sessao.inicioEmBanner = emBanner
     // sem a barra de filtros, os de cada visita (tipo, chip, momento) voltam ao padrão
-    if (!comFiltros) {
+    if (emBanner) {
       sessao.tipoConteudo = 'todos'
       sessao.filtroRapido = 'sugestao'
       sessao.momento = null

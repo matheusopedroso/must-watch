@@ -19,7 +19,7 @@
  */
 import IconeApp from '@/components/IconeApp.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { imagem, imagemFundo, srcsetFundo } from '@/services/tmdb/imagens'
+import { imagem, imagemFundo, srcsetBanner, srcsetFundo } from '@/services/tmdb/imagens'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
@@ -178,7 +178,9 @@ let avisou = false
 const avisarPronto = () => { if (!avisou) { avisou = true; ui.inicioPronto = true } }
 watch([atual, extras], async () => {
   const m = atual.value
-  if (avisou || !m) return
+  // tela cheia: o navegador escolhe o tamanho pelo srcset; quem avisa é o load da 1ª cena (@load),
+  // senão a mesma cena seria baixada duas vezes (a de 1280 aqui e a do srcset lá)
+  if (avisou || !m || (props.telaCheia && cenaDe(m))) return
   const arte = arteDe(m)
   if (!arte) { avisarPronto(); return }
   await baixarImagem(semCena(m) ? imagem(m.poster, 'g') : imagemFundo(arte), ESPERA_MAX)
@@ -202,6 +204,13 @@ defineExpose({
   podeVoltar: computed(() => n.value > 1),
   podeAvancar: computed(() => n.value > 1),
 })
+
+/*
+ * Largura que a cena OCUPA na tela cheia (object-fit: cover numa área mais alta que 16:9): no
+ * celular a cena cobre 76% da altura, ~135vh de largura — bem mais que a tela. Sem isto o
+ * navegador pegaria a de 1280 e ampliaria (a imagem ficava borrada).
+ */
+const SIZES_TELA_CHEIA = '(max-width: 900px) 135vh, max(100vw, 146vh)'
 
 const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com dublagem cadastrada
 </script>
@@ -250,10 +259,12 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
             v-if="arteDe(m)"
             class="arte-img"
             :src="semCena(m) ? imagem(m.poster, 'g') : imagemFundo(arteDe(m))"
-            :srcset="semCena(m) ? undefined : srcsetFundo(arteDe(m))"
-            :sizes="telaCheia ? '100vw' : '(max-width: 1100px) 100vw, 1072px'"
+            :srcset="semCena(m) ? undefined : telaCheia ? srcsetBanner(arteDe(m)) : srcsetFundo(arteDe(m))"
+            :sizes="telaCheia ? SIZES_TELA_CHEIA : '(max-width: 1100px) 100vw, 1072px'"
             alt=""
             :loading="i === 0 ? 'eager' : 'lazy'"
+            :fetchpriority="telaCheia && i === 0 ? 'high' : undefined"
+            @load="i === 0 && avisarPronto()"
           />
         </div>
         <div class="veu" aria-hidden="true" />

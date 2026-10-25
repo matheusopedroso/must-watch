@@ -3,7 +3,7 @@
  * "Sugestões para Você", a seção fixa da Início (não desliga). Dois formatos (Perfil → Aparência):
  *   banner (padrão)  fixo no topo da Início, na largura da tela, por baixo do menu (`tela-cheia`):
  *                    só a vitrine — sem "Sortear novamente" nem filtros (o sorteio ignora os filtros
- *                    salvos; stores/sessao.js → inicioSemFiltros). O "⋮" fica dentro do banner.
+ *                    salvos e mostra 8 títulos; stores/sessao.js → inicioEmBanner). O "⋮" fica dentro do banner.
  *   cartões          o carrossel de pôsteres, no lugar que a pessoa escolher, com título, setas,
  *                    filtros e o "Sortear novamente"
  * Puxar a página no celular sorteia de novo nos dois formatos.
@@ -35,7 +35,7 @@ const carrossel = ref(null) // as setas controlam o carrossel/banner
 // os dois têm o mesmo contrato (ver BannerEscolhas.vue): só o componente muda
 const forma = computed(() => (props.telaCheia ? BannerEscolhas : CarrosselEscolhas))
 
-const { restantes, sortearNovamente } = useSorteioDaInicio({ comFiltros: !props.telaCheia })
+const { restantes, sortearNovamente } = useSorteioDaInicio({ emBanner: props.telaCheia })
 const { trocando, jaVi } = useJaViNaSugestao(carrossel)
 // celular: puxar a página para baixo no topo sorteia novas sugestões (o indicador é fixo no topo)
 const { puxada, atualizando, LIMITE } = usePuxarAtualizar(() => sortearNovamente())
