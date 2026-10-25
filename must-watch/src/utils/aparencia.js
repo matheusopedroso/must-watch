@@ -86,9 +86,12 @@ export function mostraNoCartao(aparencia, campo) {
  * 110 px no Compacto) e ainda baixava a imagem do tamanho errado.
  */
 export const DENSIDADES = [
-  { id: 'grande', nome: 'Grande', descricao: 'Menos títulos por linha, pôster maior.', colunas: 3, colunasTablet: 2, colunasMovel: 2 },
-  { id: 'padrao', nome: 'Padrão', descricao: 'O equilíbrio de sempre.', colunas: 4, colunasTablet: 3, colunasMovel: 2 },
-  { id: 'compacto', nome: 'Compacto', descricao: 'Mais títulos de uma vez, pôster menor.', colunas: 6, colunasTablet: 4, colunasMovel: 3 },
+// o conteúdo cresce com a tela (até --largura-conteudo, 1552px): a cada faixa de computador
+// entra uma coluna, para o pôster ficar do mesmo tamanho em vez de inflar
+//   colunasXl ≥1600px · colunasLargo 1200–1599px · colunas 900–1199px
+  { id: 'grande', nome: 'Grande', descricao: 'Menos títulos por linha, pôster maior.', colunasXl: 5, colunasLargo: 4, colunas: 3, colunasTablet: 2, colunasMovel: 2 },
+  { id: 'padrao', nome: 'Padrão', descricao: 'O equilíbrio de sempre.', colunasXl: 6, colunasLargo: 5, colunas: 4, colunasTablet: 3, colunasMovel: 2 },
+  { id: 'compacto', nome: 'Compacto', descricao: 'Mais títulos de uma vez, pôster menor.', colunasXl: 8, colunasLargo: 7, colunas: 6, colunasTablet: 4, colunasMovel: 3 },
 ]
 
 /*
@@ -96,11 +99,12 @@ export const DENSIDADES = [
  * Sem isto o navegador acredita no valor fixo que estava escrito no cartão (230 px) e baixa
  * um w500 para um cartão de 160 px no Compacto, ou um w500 borrado para os 336 px do Grande.
  *
- * As contas usam a grade de verdade: 1072 px de largura máxima, 16 px de espaço nas beiradas
- * e 16 px entre cartões. Nas faixas estreitas sai em vw, arredondado para cima — declarar um
- * pouco mais é seguro (imagem um degrau maior), declarar menos deixa borrado.
+ * As contas usam a grade de verdade: o miolo para em 1552 px (--largura-conteudo, em
+ * assets/base/_variaveis.scss) e há 16 px entre cartões. Nas faixas que acompanham a tela sai em
+ * vw, contando só 16 px de beirada (a de verdade, --margem-lateral, é maior ou igual): declarar
+ * um pouco mais é seguro (imagem um degrau maior), declarar menos deixa borrado.
  */
-const LARGURA_MAXIMA_GRADE = 1072
+const LARGURA_MAXIMA_GRADE = 1552
 const ESPACO_GRADE = 16
 
 const vwPorColuna = (n, larguraDeReferencia) =>
@@ -108,11 +112,14 @@ const vwPorColuna = (n, larguraDeReferencia) =>
 
 export function sizesDaGrade(densidade) {
   const d = densidade || DENSIDADES.find((x) => x.id === 'padrao')
-  const pc = Math.round((LARGURA_MAXIMA_GRADE - ESPACO_GRADE * (d.colunas + 1)) / d.colunas)
+  // ≥1600: o miolo vai até 1552 px (a beirada fica fora dele)
+  const xl = Math.ceil((LARGURA_MAXIMA_GRADE - ESPACO_GRADE * (d.colunasXl - 1)) / d.colunasXl)
   return [
     `(max-width: 560px) ${vwPorColuna(d.colunasMovel, 560)}vw`,
     `(max-width: 899px) ${vwPorColuna(d.colunasTablet, 899)}vw`,
-    `${pc}px`,
+    `(max-width: 1199px) ${vwPorColuna(d.colunas, 1199)}vw`,
+    `(max-width: 1599px) ${vwPorColuna(d.colunasLargo, 1599)}vw`,
+    `${xl}px`,
   ].join(', ')
 }
 

@@ -92,9 +92,9 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
 
 <style scoped>
 .home {
-  /* container do conteúdo (o menu do topo fica num maior, de 1180px): tudo da Início
+  /* container do conteúdo (--largura-conteudo; o menu do topo fica num maior, --largura-topo): tudo da Início
      começa e termina nesta linha — as seções não têm largura nem margem lateral próprias */
-  width: min(1072px, calc(100% - 32px));
+  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
   margin: 0 auto;
   padding-block: 24px;
 }

@@ -2,7 +2,7 @@
 /*
  * Sugestões da Início no formato BANNER: um título por vez, numa cena larga com o texto por cima.
  * Com `tela-cheia` (o padrão da Início: as Sugestões fixas no topo), a cena vai de ponta a ponta
- * da tela e sobe por baixo do menu; o texto alinha com o container de 1072px. Os controles
+ * da tela e sobe por baixo do menu; o texto alinha com o container do conteúdo (--largura-conteudo). Os controles
  * são as bolinhas, sempre à vista embaixo à direita (na altura do fim do texto), e as setas nas
  * laterais, que só aparecem com o mouse em cima ou o foco do teclado (no toque, não existem). Os títulos ficam lado a lado num trilho com scroll-snap:
  * o dedo arrasta nativamente, o touchpad rola para o lado e o mouse arrasta
@@ -288,7 +288,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
             class="arte-img"
             :src="semCena(m) ? imagem(m.poster, 'g') : imagemFundo(arteDe(m))"
             :srcset="semCena(m) ? undefined : telaCheia ? srcsetBanner(arteDe(m)) : srcsetFundo(arteDe(m))"
-            :sizes="telaCheia ? SIZES_TELA_CHEIA : '(max-width: 1100px) 100vw, 1072px'"
+            :sizes="telaCheia ? SIZES_TELA_CHEIA : '(max-width: 1680px) 100vw, 1552px'"
             alt=""
             :loading="i === 0 ? 'eager' : 'lazy'"
             :fetchpriority="telaCheia && i === 0 ? 'high' : undefined"
@@ -526,9 +526,9 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 
 /* ─── tela cheia: o banner do topo da Início ─────────────────────────────── */
 /* de ponta a ponta da tela (o body corta o que passa: overflow-x: clip); texto e controles
-   alinham com o container de 1072px da Início */
+   alinham com o container do conteúdo da Início (--largura-conteudo) */
 .tela-cheia {
-  --banner-margem: max(16px, calc((100vw - 1072px) / 2));
+  --banner-margem: max(var(--margem-lateral), calc((100vw - var(--largura-conteudo)) / 2));
   width: 100vw;
   margin-left: calc(50% - 50vw);
 }

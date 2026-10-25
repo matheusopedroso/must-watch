@@ -27,6 +27,14 @@
   --nav-h: 76px;
   --nav-stack-offset: 92px;
   --topo-pagina: 92px; /* espaço reservado no topo para o menu flutuante */
+  /* larguras do site, conforme a tela: a folga das laterais cresce com ela (16px no celular,
+     64px a partir de ~1880px) e o conteúdo (Início, grades, listas, busca) para em 1552px; o menu
+     do topo, um pouco maior. Uso: width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))).
+     Mexeu aqui? utils/aparencia.js (LARGURA_MAXIMA_GRADE) faz as contas com o mesmo valor.
+     As telas de leitura (título, pessoa, episódio) ficam em 1040px, de propósito. */
+  --margem-lateral: clamp(16px, 3.4vw, 64px);
+  --largura-conteudo: 1552px;
+  --largura-topo: 1664px;
 }
 
 /* O .btn.primary do design system nasce com a cor fixa nas suas próprias --button-h/s/l.

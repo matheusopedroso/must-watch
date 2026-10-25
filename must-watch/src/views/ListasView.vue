@@ -63,7 +63,7 @@ const subtitulo = computed(() => {
 <style scoped>
 /* o visual das abas vem de components/Abas.vue; aqui só a largura da tira na página */
 .abas-listas {
-  width: min(1180px, calc(100% - 32px));
+  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
   margin-inline: auto;
 }
 </style>

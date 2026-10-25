@@ -34,7 +34,7 @@ const capaDe = (l) => (l.capas || []).map((poster) => ({ poster }))
 <style scoped>
 .grade-publicas {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(1072px, calc(100% - 32px));
+  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
   margin: 0 auto;
 }
 @media (min-width: 720px) { .grade-publicas { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }

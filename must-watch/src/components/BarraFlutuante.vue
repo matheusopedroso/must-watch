@@ -98,7 +98,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
 <style scoped>
 .barra-flutuante {
   top: var(--barra-top);
-  width: min(1180px, calc(100% - 24px));
+  width: min(var(--largura-topo), calc(100% - 24px));
   height: 58px;
   margin: var(--barra-margem-top) auto -72px;
   grid-template-columns: 42px minmax(0, 1fr) auto;

@@ -43,7 +43,7 @@ defineProps({
 
 <style scoped>
 /* a mesma largura da grade de títulos logo acima (GradeMidias) */
-.pessoas { max-width: 1072px; margin: 0 auto; padding: 0 16px; }
+.pessoas { max-width: calc(var(--largura-conteudo) + 2 * var(--margem-lateral)); margin: 0 auto; padding: 0 var(--margem-lateral); }
 .pessoa { min-width: 0; align-self: start; align-content: start; color: var(--cream); text-decoration: none; }
 .retrato {
   position: relative; display: block; overflow: hidden; aspect-ratio: 2 / 3;

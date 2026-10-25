@@ -82,7 +82,7 @@ const abrir = (i) => router.push({ name: 'detalhes', params: { tipo: i.tipo, id:
 </template>
 
 <style scoped>
-.redublagens { width: min(1072px, calc(100% - 32px)); margin-inline: auto; }
+.redublagens { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin-inline: auto; }
 .redublagens :deep(.busca-lista) { margin: 0; }
 .contagem { margin: 16px 4px 8px; font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 /* a mesma grade dos personagens na Busca: dois por linha no computador, um no celular */

@@ -154,16 +154,22 @@ test('densidade: a contagem só cresce com a tela (celular ≤ tablet ≤ comput
   for (const d of DENSIDADES) {
     assert.ok(d.colunasMovel <= d.colunasTablet, `${d.id}: ${d.colunasMovel} no celular × ${d.colunasTablet} no tablet`)
     assert.ok(d.colunasTablet <= d.colunas, `${d.id}: ${d.colunasTablet} no tablet × ${d.colunas} no PC`)
+    assert.ok(d.colunas < d.colunasLargo, `${d.id}: a tela larga tem uma coluna a mais (${d.colunas} × ${d.colunasLargo})`)
+    assert.ok(d.colunasLargo < d.colunasXl, `${d.id}: a tela bem larga tem mais uma (${d.colunasLargo} × ${d.colunasXl})`)
     assert.ok(d.colunasMovel < d.colunas, `${d.id}: o celular tem de ser mais folgado que o PC`)
     assert.ok(d.colunasMovel >= 2, `${d.id}: menos de 2 no celular deixaria o cartão gigante`)
   }
 })
 
 test('densidade: nenhum cartão fica pequeno demais para ler o pôster', () => {
-  // (1072 − 16 de beirada × 2 − 16 entre cartões) ÷ colunas, no computador
+  // (largura − beiradas − 16 entre cartões) ÷ colunas; no computador, o pior caso de cada faixa
+  // (o começo dela), com a beirada de verdade: 3,4% da tela de cada lado (--margem-lateral)
+  const miolo = (tela) => tela - 2 * Math.min(64, Math.max(16, tela * 0.034))
+  const porCartao = (tela, n) => (miolo(tela) - 16 * (n - 1)) / n
   for (const d of DENSIDADES) {
-    const largura = (1072 - 16 * (d.colunas + 1)) / d.colunas
-    assert.ok(largura >= 150, `${d.id}: ${Math.round(largura)} px por cartão no computador`)
+    assert.ok(porCartao(900, d.colunas) >= 120, `${d.id}: ${Math.round(porCartao(900, d.colunas))} px num computador de 900`)
+    assert.ok(porCartao(1200, d.colunasLargo) >= 140, `${d.id}: ${Math.round(porCartao(1200, d.colunasLargo))} px numa tela de 1200`)
+    assert.ok(porCartao(1600, d.colunasXl) >= 150, `${d.id}: ${Math.round(porCartao(1600, d.colunasXl))} px numa tela de 1600`)
     const tablet = (899 - 16 * (d.colunasTablet + 1)) / d.colunasTablet
     assert.ok(tablet >= 150, `${d.id}: ${Math.round(tablet)} px por cartão no tablet`)
     const movel = (360 - 16 * (d.colunasMovel + 1)) / d.colunasMovel
@@ -172,20 +178,23 @@ test('densidade: nenhum cartão fica pequeno demais para ler o pôster', () => {
 })
 
 test('sizes: as três faixas batem com os cortes do CSS e com a largura real do cartão', () => {
-  assert.equal(sizesDaGrade(densidadeAplicada({})), '(max-width: 560px) 46vw, (max-width: 899px) 31vw, 248px')
-  assert.equal(sizesDaGrade(densidadeAplicada({ densidade: 'grande' })), '(max-width: 560px) 46vw, (max-width: 899px) 48vw, 336px')
-  assert.equal(sizesDaGrade(densidadeAplicada({ densidade: 'compacto' })), '(max-width: 560px) 30vw, (max-width: 899px) 23vw, 160px')
+  assert.equal(sizesDaGrade(densidadeAplicada({})), '(max-width: 560px) 46vw, (max-width: 899px) 31vw, (max-width: 1199px) 24vw, (max-width: 1599px) 19vw, 246px')
+  assert.equal(sizesDaGrade(densidadeAplicada({ densidade: 'grande' })), '(max-width: 560px) 46vw, (max-width: 899px) 48vw, (max-width: 1199px) 32vw, (max-width: 1599px) 24vw, 298px')
+  assert.equal(sizesDaGrade(densidadeAplicada({ densidade: 'compacto' })), '(max-width: 560px) 30vw, (max-width: 899px) 23vw, (max-width: 1199px) 16vw, (max-width: 1599px) 14vw, 180px')
   assert.equal(sizesDaGrade(undefined), sizesDaGrade(densidadeAplicada({})), 'sem densidade, o padrão')
 })
 
 test('sizes: nunca declara MENOS do que o cartão mede (imagem borrada)', () => {
   const trechos = (s) => s.split(', ')
   for (const d of DENSIDADES) {
-    const [movel, tablet, pc] = trechos(sizesDaGrade(d))
+    const [movel, tablet, pc, largo, xl] = trechos(sizesDaGrade(d))
     const vw = (t) => Number(t.match(/([\d.]+)vw/)[1])
     assert.ok((vw(movel) / 100) * 560 >= (560 - 16 * (d.colunasMovel + 1)) / d.colunasMovel, `${d.id} celular`)
     assert.ok((vw(tablet) / 100) * 899 >= (899 - 16 * (d.colunasTablet + 1)) / d.colunasTablet, `${d.id} tablet`)
-    assert.equal(Number(pc.replace('px', '')), Math.round((1072 - 16 * (d.colunas + 1)) / d.colunas), `${d.id} PC`)
+    assert.ok((vw(pc) / 100) * 1199 >= (1199 - 16 * (d.colunas + 1)) / d.colunas, `${d.id} computador até 1199`)
+    assert.ok((vw(largo) / 100) * 1599 >= (1599 - 16 * (d.colunasLargo + 1)) / d.colunasLargo, `${d.id} tela até 1599`)
+    // tela bem larga: o miolo da grade para em 1552 px (--largura-conteudo)
+    assert.ok(Number(xl.replace('px', '')) >= (1552 - 16 * (d.colunasXl - 1)) / d.colunasXl, `${d.id} tela bem larga`)
   }
 })
 

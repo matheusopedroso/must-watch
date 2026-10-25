@@ -151,7 +151,7 @@ function tocarAba(para) {
   top: 16px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(1180px, calc(100% - 32px));
+  width: min(var(--largura-topo), calc(100% - 32px));
   min-height: 60px;
   border: 1px solid rgba(244, 237, 224, 0.12);
   background: rgba(25, 19, 12, 0.72);

@@ -232,7 +232,7 @@ async function excluir() {
 
 <style scoped>
 /* o chip na mesma largura da lista */
-.filtro-lista { max-width: 1072px; margin: 0 auto; padding: 0 16px 16px; }
+.filtro-lista { max-width: calc(var(--largura-conteudo) + 2 * var(--margem-lateral)); margin: 0 auto; padding: 0 var(--margem-lateral) 16px; }
 .roleta { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
 .roleta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sem-dublagem { margin: 0 auto; padding: 16px; max-width: 620px; font-size: 13px; }
@@ -241,9 +241,9 @@ async function excluir() {
   align-items: center;
   justify-content: space-between;
 gap: 8px;
-  max-width: 1072px;
-margin: 0 auto;
-padding: 16px 16px 0;
+  max-width: calc(var(--largura-conteudo) + 2 * var(--margem-lateral));
+  margin: 0 auto;
+  padding: 16px var(--margem-lateral) 0;
 }
 .voltar {
   display: inline-flex;

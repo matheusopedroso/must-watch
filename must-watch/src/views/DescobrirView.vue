@@ -249,7 +249,7 @@ function tentarDeNovo(chave) {
 </template>
 
 <style scoped>
-.descobrir { width: min(1180px, calc(100% - 32px)); margin: 0 auto 48px; }
+.descobrir { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto 48px; }
 .topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; margin-bottom: 8px; }
 .explica { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
 .filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top:24px; }

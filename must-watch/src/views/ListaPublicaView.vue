@@ -124,7 +124,7 @@ const voltar = () => voltarPara(router, { name: 'listas', query: { aba: salva.va
 </template>
 
 <style scoped>
-.topo-publica { width: min(1072px, calc(100% - 32px)); margin: 0 auto; padding-top: 16px; }
+.topo-publica { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto; padding-top: 16px; }
 .voltar-publica {
   padding: 8px 4px; border: 0; background: none; color: var(--muted); cursor: pointer;
   font-family: var(--ui); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;

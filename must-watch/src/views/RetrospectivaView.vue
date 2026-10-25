@@ -123,7 +123,7 @@ const frase = computed(() => {
    pôsteres da voz, as faixas) e a tela inteira ganha rolagem de lado no celular */
 .retro {
   grid-template-columns: minmax(0, 1fr);
-  width: min(1072px, calc(100% - 32px));
+  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
   margin: 0 auto;
   padding-bottom: 32px;
 }

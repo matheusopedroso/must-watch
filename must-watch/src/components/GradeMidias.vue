@@ -56,6 +56,8 @@ const densidade = computed(() => {
   return formato.value === 'cena' ? { ...d, colunasMovel: 1 } : d
 })
 const colunas = computed(() => ({
+  '--colunas-xl': densidade.value.colunasXl,
+  '--colunas-largo': densidade.value.colunasLargo,
   '--colunas': densidade.value.colunas,
   '--colunas-tablet': densidade.value.colunasTablet,
   '--colunas-movel': densidade.value.colunasMovel,
@@ -88,13 +90,24 @@ const sizes = computed(() => sizesDaGrade(densidade.value))
 </template>
 
 <style scoped>
+/* colunas por largura de tela (utils/aparencia.js → DENSIDADES): ≥1600 · 1200–1599 · 900–1199 · tablet · celular */
 .grade {
   display: grid;
-  grid-template-columns: repeat(var(--colunas, 4), minmax(0, 1fr));
-  gap: 16px 16px;
-padding: 0 16px;
-  max-width: 1072px;
-margin: 0 auto;
+  grid-template-columns: repeat(var(--colunas-xl, 6), minmax(0, 1fr));
+  gap: 16px;
+  padding: 0 var(--margem-lateral);
+  max-width: calc(var(--largura-conteudo) + 2 * var(--margem-lateral));
+  margin: 0 auto;
+}
+@media (max-width: 1599px) {
+  .grade {
+    grid-template-columns: repeat(var(--colunas-largo, 5), minmax(0, 1fr));
+  }
+}
+@media (max-width: 1199px) {
+  .grade {
+    grid-template-columns: repeat(var(--colunas, 4), minmax(0, 1fr));
+  }
 }
 /* tablet e celular deitado: nem a contagem do computador nem a do celular em pé serve */
 @media (max-width: 899px) {

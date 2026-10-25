@@ -38,7 +38,7 @@ const abrir = (p) => router.push({ name: 'detalhes', params: { tipo: p.obra.tipo
 
 <style scoped>
 /* a mesma largura da grade de títulos; dois por linha no computador, um no celular */
-.personagens { max-width: 1072px; margin: 0 auto; padding: 0 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.personagens { max-width: calc(var(--largura-conteudo) + 2 * var(--margem-lateral)); margin: 0 auto; padding: 0 var(--margem-lateral); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 760px) {
   .personagens { grid-template-columns: minmax(0, 1fr); }
 }

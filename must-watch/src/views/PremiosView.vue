@@ -154,7 +154,7 @@ const subtitulo = computed(() => (premio.value.festival ? `festival de ${premio.
 </template>
 
 <style scoped>
-.premios { width: min(1072px, calc(100% - 32px)); margin-inline: auto; }
+.premios { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin-inline: auto; }
 /* no computador os chips quebram em linhas (sem barra de rolagem, os que passavam da borda
    ficavam fora de alcance); no celular rolam de lado, com a borda sumindo para avisar que tem mais */
 .linha-chips { flex-wrap: wrap; }
