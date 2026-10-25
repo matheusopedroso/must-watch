@@ -32,6 +32,7 @@ import AcaoIcone from '@/components/AcaoIcone.vue'
 import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import { useJaAbriu } from '@/composables/useJaAbriu'
+import ReacoesEpisodio from '@/components/ReacoesEpisodio.vue'
 
 /* modais que baixam no primeiro uso (useJaAbriu), não com a página */
 const ModalDubladores = defineAsyncComponent(() => import('@/components/ModalDubladores.vue'))
@@ -59,6 +60,7 @@ const {
 const {
   vistoEp, todosVistos, proximoAqui, progresso, vistosAnimado, pctAnimado,
   alternarEpisodio, alternarTodos, processando,
+  reagindo, reacaoEp, reagir, reacoesDaTemporada,
 } = useVistosDaTemporada({ serieId, numero, chave, serie, episodios, temporada })
 
 // SEO (utils/seo.js): "Série: 2ª temporada, episódios e dublagem" e os dados estruturados
@@ -195,6 +197,9 @@ function compartilhar() {
               <div class="serie-barra" role="progressbar" :aria-valuenow="progresso.pct" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso na temporada">
                 <span :style="{ width: `${progresso.pct}%` }" />
               </div>
+              <p v-if="reacoesDaTemporada.length" class="serie-agenda" aria-label="Suas reações nesta temporada">
+                <span v-for="r in reacoesDaTemporada" :key="r.id" class="m-r-default" :title="r.rotulo">{{ r.emoji }} {{ r.total }}</span>
+              </p>
               <p v-if="proximoAqui?.data" class="serie-agenda">
                 Próximo episódio: <b>{{ codigoEpisodio(proximoAqui) }}</b> · <b class="serie-data">{{ rotuloEstreia(proximoAqui.data) }}</b>
               </p>
@@ -267,7 +272,7 @@ function compartilhar() {
                   decoding="async"
                 />
                 <div v-else class="episodio-capa-vazia">E{{ episodio.numero }}</div>
-                <span v-if="vistoEp(episodio.numero)" class="episodio-selo">✓ VISTO</span>
+                <span v-if="vistoEp(episodio.numero)" class="episodio-selo" :title="reacaoEp(episodio.numero)?.rotulo">{{ reacaoEp(episodio.numero)?.emoji || '✓' }} VISTO</span>
               </div>
               <div class="episodio-corpo">
                 <div class="episodio-meta">
@@ -288,6 +293,13 @@ function compartilhar() {
                     <IconeApp nome="olho" v-else />
                   </button>
                 </div>
+                <!-- acabou de marcar: "Como foi?" por alguns segundos (utils/reacoes.js) -->
+                <ReacoesEpisodio
+                  v-if="reagindo === episodio.numero"
+                  compacta
+                  :valor="reacaoEp(episodio.numero)?.id || null"
+                  @escolher="reagir(episodio, $event)"
+                />
                 <p>{{ episodio.sinopse || 'Sinopse ainda não disponível.' }}</p>
                 <div v-if="episodio.nota" class="episodio-acoes">
                   <span class="episodio-nota">★ {{ episodio.nota }}</span>

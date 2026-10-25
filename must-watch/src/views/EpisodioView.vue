@@ -43,6 +43,7 @@ import ModalAcoes from '@/components/ModalAcoes.vue'
 import SecaoAvaliacoes from '@/components/titulo/SecaoAvaliacoes.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import { useJaAbriu } from '@/composables/useJaAbriu'
+import ReacoesEpisodio from '@/components/ReacoesEpisodio.vue'
 
 /* modais que baixam no primeiro uso (useJaAbriu), não com a página */
 const ModalDubladores = defineAsyncComponent(() => import('@/components/ModalDubladores.vue'))
@@ -125,6 +126,12 @@ const tituloAvaliacao = computed(() => tituloDaAvaliacao({
 /* ── visto ──────────────────────────────────────────────────────────────────── */
 
 const visto = computed(() => Boolean(chaveEpisodio.value) && historico.episodioVisto(serieChave.value, temporada.value, numero.value))
+// a reação ao episódio ("Como foi?", utils/reacoes.js): aparece depois de marcar como visto
+const reacao = computed(() => (chaveEpisodio.value ? historico.reacaoDoEpisodio(serieChave.value, temporada.value, numero.value) : null))
+async function reagir(id) {
+  if (!(await ui.exigirLogin('visto', () => reagir(id)))) return
+  historico.reagirEpisodio(serieChave.value, temporada.value, numero.value, id, midiaSerie.value)
+}
 
 async function alternarVisto() {
   if (!(await ui.exigirLogin('visto', () => alternarVisto()))) return
@@ -281,6 +288,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
                 <IconeApp nome="mais-vertical-fino" />
               </AcaoIcone>
             </div>
+            <ReacoesEpisodio v-if="visto" class="m-t-default" :valor="reacao" @escolher="reagir" />
           </div>
         </div>
       </section>

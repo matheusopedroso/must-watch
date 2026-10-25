@@ -10,13 +10,15 @@
 import { useLocalStorage } from '@vueuse/core'
 import { precisaCargaCompleta, semRemovidosLista, semRemovidosMapa, proximaMarca, comPendente, semPendente } from '@/utils/sincronia'
 import { mesclarEpisodios, mesclarHistorico, oQueSubir } from '@/utils/historico'
+import { aplicarReacoes } from '@/utils/reacoes'
 import { firebaseConfigurado, obterUsuarioFirebase, garantirUsuarioFirebase } from '@/services/firebase/base'
 import { registrarPendentes } from '@/services/pendentesSincronia'
 import { carregarDadosFirebase, carregarResetSincFirebase, salvarHistoricoFirebase, salvarHistoricoEmLoteFirebase, removerHistoricoFirebase, salvarEpisodioFirebase, removerEpisodioFirebase, limparColecaoFirebase } from '@/services/firebase/usuario'
 
 const pendentesVazios = () => ({ historico: [], episodios: [] })
 
-export function criarSincroniaHistorico({ itens, episodiosVistos }) {
+// reacoes: { [chaveEpisodio]: 'amei' | … | null } — a reação vai no documento do episódio (utils/reacoes.js)
+export function criarSincroniaHistorico({ itens, episodiosVistos, reacoes = { value: {} } }) {
   let firebaseUid = null
   let firebaseInicializado = false
   let inicializando = null
@@ -90,7 +92,8 @@ export function criarSincroniaHistorico({ itens, episodiosVistos }) {
   }
   const salvarItem = (item) => gravar('historico', item.chave, (uid) => salvarHistoricoFirebase(uid, item), 'salvar histórico')
   const removerItem = (chave) => gravar('historico', chave, (uid) => removerHistoricoFirebase(uid, chave), 'remover histórico')
-  const salvarEpisodio = (chave, quando) => gravar('episodios', chave, (uid) => salvarEpisodioFirebase(uid, chave, quando), 'salvar episódio')
+  const reacaoDe = (chave) => (chave in (reacoes.value || {}) ? reacoes.value[chave] : undefined)
+  const salvarEpisodio = (chave, quando) => gravar('episodios', chave, (uid) => salvarEpisodioFirebase(uid, chave, quando, { reacao: reacaoDe(chave) }), 'salvar episódio')
   const removerEpisodio = (chave) => gravar('episodios', chave, (uid) => removerEpisodioFirebase(uid, chave), 'remover episódio')
 
   /* importação: tudo em lotes; sem conta ou com erro, tudo fica pendente */
@@ -145,6 +148,7 @@ export function criarSincroniaHistorico({ itens, episodiosVistos }) {
     const episodiosBase = semRemovidosMapa(localEpisodios, remoto.removidos?.episodios, pend.episodios)
     itens.value = mesclarHistorico(historicoBase, remoto.historico)
     episodiosVistos.value = mesclarEpisodios(episodiosBase, remoto.episodiosVistos)
+    reacoes.value = aplicarReacoes(reacoes.value, remoto, pend.episodios)
     return { historicoBase, episodiosBase }
   }
 
@@ -163,7 +167,7 @@ export function criarSincroniaHistorico({ itens, episodiosVistos }) {
     for (const chave of [...(pend.episodios || [])]) {
       try {
         const quando = episodiosVistos.value[chave]
-        if (quando) await salvarEpisodioFirebase(uid, chave, quando)
+        if (quando) await salvarEpisodioFirebase(uid, chave, quando, { reacao: reacaoDe(chave) })
         else await removerEpisodioFirebase(uid, chave)
         limparPendente('episodios', chave)
       } catch { /* tenta de novo na próxima abertura */ }
@@ -203,6 +207,7 @@ export function criarSincroniaHistorico({ itens, episodiosVistos }) {
   function esquecerConta() {
     itens.value = []
     episodiosVistos.value = {}
+    reacoes.value = {}
     estadoSinc.value = null
     pendentes.value = pendentesVazios()
     uidAssociado.value = ''

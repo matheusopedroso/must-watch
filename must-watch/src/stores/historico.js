@@ -12,6 +12,7 @@ import {
   carimboHistorico, chaveEpisodio, episodiosDaSerieEm, generoFavoritoDe, idDaSerie, itemMarcado, notaMediaDe,
   numerosDosEpisodios, sequenciaDeDias,
 } from '@/utils/historico'
+import { reacaoValida } from '@/utils/reacoes'
 import { definirFilmeTrakt, definirEpisodioTrakt, definirEpisodiosTrakt } from '@/services/trakt'
 import { criarSincroniaHistorico } from '@/stores/sincroniaHistorico'
 
@@ -23,7 +24,10 @@ export const useHistoricoStore = defineStore('historico', () => {
     onError: aoFaltarEspaco('mustwatch:episodios-vistos', () => episodiosVistos.value),
   })
 
-  const sinc = criarSincroniaHistorico({ itens, episodiosVistos })
+  // a reação a cada episódio visto ('serie:1399:s1e3' → 'amei' | … | null enquanto a tirada não sobe)
+  const reacoes = useLocalStorage('mustwatch:reacoes-episodios', {})
+
+  const sinc = criarSincroniaHistorico({ itens, episodiosVistos, reacoes })
 
   /* ── consultar ──────────────────────────────────────────────────────────────── */
 
@@ -36,6 +40,22 @@ export const useHistoricoStore = defineStore('historico', () => {
     Boolean(episodiosVistos.value[chaveEpisodio(serieChave, temporada, episodio)])
   const episodiosDaSerie = (serieChave) => episodiosDaSerieEm(episodiosVistos.value, serieChave).length
   const temEpisodiosDaSerie = (serieChave) => episodiosDaSerie(serieChave) > 0
+  const reacaoDoEpisodio = (serieChave, temporada, episodio) =>
+    reacaoValida(reacoes.value[chaveEpisodio(serieChave, temporada, episodio)])
+
+  /*
+   * Reagir ao episódio (utils/reacoes.js): marca como visto se ainda não estava; a mesma reação
+   * de novo tira. Vai no documento do episódio (a mesma gravação de marcar como visto).
+   */
+  function reagirEpisodio(serieChave, temporada, episodio, id, midia = null) {
+    const chave = chaveEpisodio(serieChave, temporada, episodio)
+    const atual = reacaoValida(reacoes.value[chave])
+    const nova = id && id !== atual ? reacaoValida(id) : null
+    reacoes.value = { ...reacoes.value, [chave]: nova }
+    if (!episodiosVistos.value[chave]) marcarEpisodio(serieChave, temporada, episodio, midia)
+    else void sinc.salvarEpisodio(chave, episodiosVistos.value[chave])
+    return nova
+  }
 
   /* ── títulos ────────────────────────────────────────────────────────────────── */
 
@@ -117,6 +137,11 @@ export const useHistoricoStore = defineStore('historico', () => {
     const copia = { ...episodiosVistos.value }
     delete copia[chave]
     episodiosVistos.value = copia
+    if (chave in reacoes.value) {
+      const semReacao = { ...reacoes.value }
+      delete semReacao[chave]
+      reacoes.value = semReacao
+    }
     void sinc.removerEpisodio(chave)
     void definirEpisodioTrakt(idDaSerie(serieChave), temporada, episodio, false).catch(() => {})
     tirarSerieSemEpisodios(serieChave)
@@ -179,6 +204,9 @@ export const useHistoricoStore = defineStore('historico', () => {
     episodiosVistos,
     episodioVisto,
     episodiosDaSerie,
+    reacoes,
+    reacaoDoEpisodio,
+    reagirEpisodio,
     marcarEpisodio,
     desmarcarEpisodio,
     alternarEpisodio,
