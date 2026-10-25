@@ -7,6 +7,7 @@ import { escolherDaSemana, semanaAtual } from '@/utils/semana'
 import { tmdb } from './cliente.js'
 import { classificacaoFilme, classificacaoSerie } from './detalhes.js'
 import { normalizar } from './formato.js'
+import { escolherLogos } from '@/utils/logoTitulo'
 
 /*
  * Coleção (franquia) de um filme: todos os filmes dela em ordem de lançamento.
@@ -56,7 +57,10 @@ export async function obrasDoElenco(atores = [], chaveAtual = '') {
  *           a cada 7 dias entre as 5 mais votadas — null se o título não tiver;
  *   fundo:  cena larga sem texto, pela mesma regra e da MESMA consulta (o append já traz
  *           images.backdrops) — é o que o banner das Sugestões usa;
- *   classificacao: { codigo, pais } (Brasil; senão EUA) — null se não houver.
+ *   classificacao: { codigo, pais } (Brasil; senão EUA) — null se não houver;
+ *   logos:  as logos que dizem o nome do Brasil (utils/logoTitulo.js), para o banner da Início
+ *           mostrar a logo no lugar do nome — por isso pede também as imagens em pt e en (os
+ *           pôsteres e as cenas continuam só os sem idioma).
  */
 const extrasCarrosselCache = new Map()
 
@@ -67,7 +71,7 @@ function imagensDoTitulo(tipo, id) {
     const ehSerie = tipo === 'serie'
     extrasCarrosselCache.set(chave, tmdb(`${TIPOS[tipo]}/${id}`, {
       append_to_response: ehSerie ? 'images,content_ratings' : 'images,release_dates',
-      include_image_language: 'null',
+      include_image_language: 'null,pt,en',
     })
       .then((d) => ({
         posters: (d?.images?.posters || [])
@@ -85,18 +89,24 @@ function imagensDoTitulo(tipo, id) {
           .map((b) => b.file_path),
         padrao: d?.backdrop_path || null,
         classificacao: ehSerie ? classificacaoSerie(d?.content_ratings) : classificacaoFilme(d?.release_dates),
+        logos: escolherLogos(d?.images?.logos, {
+          titulo: ehSerie ? d?.name : d?.title,
+          tituloOriginal: ehSerie ? d?.original_name : d?.original_title,
+          idiomaOriginal: d?.original_language,
+        }),
       }))
-      .catch(() => ({ posters: [], fundos: [], padrao: null, classificacao: null })))
+      .catch(() => ({ posters: [], fundos: [], padrao: null, classificacao: null, logos: [] })))
   }
   return extrasCarrosselCache.get(chave)
 }
 
 export function extrasDoCarrossel(tipo, id) {
   const chave = `${tipo}:${id}`
-  return imagensDoTitulo(tipo, id).then(({ posters, fundos, padrao, classificacao }) => ({
+  return imagensDoTitulo(tipo, id).then(({ posters, fundos, padrao, classificacao, logos }) => ({
     poster: posterDaSemana(posters, chave),
     fundo: escolherDaSemana(fundos, `f:${chave}`) || padrao,
     classificacao,
+    logos,
   }))
 }
 

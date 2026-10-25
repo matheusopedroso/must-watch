@@ -22,6 +22,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { imagem, imagemFundo, srcsetBanner, srcsetFundo } from '@/services/tmdb/imagens'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useHistoricoStore } from '@/stores/historico'
+import { useConfigStore } from '@/stores/config'
+import { usaLogoNoTitulo } from '@/utils/aparencia'
 import { useUiStore } from '@/stores/ui'
 import { useOndeDasEscolhas } from '@/composables/useOndeDasEscolhas'
 import { useArtesDasEscolhas } from '@/composables/useArtesDasEscolhas'
@@ -62,6 +64,28 @@ const { extras, carregarExtras, garantirExtra, definirExtra } = useArtesDasEscol
 watch(chavesDe, () => carregarExtras(props.midias), { immediate: true })
 
 const cenaDe = (m) => extras.value[m?.chave]?.fundo || m?.fundo || null
+
+/*
+ * Logo no lugar do nome (só na tela cheia; Perfil → Aparência → "Nome do título"): a primeira das
+ * logos do título que aparece no fundo escuro, medida como na página do título
+ * (services/logoTitulo.js, veredito guardado no aparelho). Mede o título à vista e os vizinhos;
+ * sem logo legível, ou se a imagem falhar, fica o nome em texto.
+ */
+const config = useConfigStore()
+const logos = ref({}) // chave -> caminho | null (já medido)
+const logoDe = (m) => (props.telaCheia && usaLogoNoTitulo(config.aparencia) ? logos.value[m?.chave] || null : null)
+async function medirLogos(lista) {
+  const faltam = lista.filter((m) => m && !(m.chave in logos.value) && extras.value[m.chave])
+  if (!faltam.length) return
+  for (const m of faltam) logos.value = { ...logos.value, [m.chave]: null } // não mede duas vezes
+  const { primeiraLogoLegivel } = await import('@/services/logoTitulo')
+  for (const m of faltam) {
+    const candidatas = extras.value[m.chave]?.logos || []
+    const caminho = candidatas.length ? await primeiraLogoLegivel(candidatas).catch(() => null) : null
+    if (caminho) logos.value = { ...logos.value, [m.chave]: caminho }
+  }
+}
+const logoFalhou = (m) => { logos.value = { ...logos.value, [m.chave]: null } }
 const semCena = (m) => !cenaDe(m) && Boolean(m?.poster)
 const arteDe = (m) => cenaDe(m) || m?.poster || null
 const classificacaoDe = (m) => extras.value[m?.chave]?.classificacao?.codigo || null
@@ -74,6 +98,9 @@ const { carregarOnde, garantirOnde, ondeDe, nomeProvedor } = useOndeDasEscolhas(
 const vizinhos = () => (n.value ? [...new Set([posicao.value - 1, posicao.value, posicao.value + 1])]
   .map((i) => props.midias[((i % n.value) + n.value) % n.value]) : [])
 watch([posicao, chavesDe], () => carregarOnde(vizinhos()), { immediate: true })
+watch([posicao, chavesDe, extras], () => {
+  if (props.telaCheia && usaLogoNoTitulo(config.aparencia)) medirLogos(vizinhos())
+}, { immediate: true })
 
 /* ─── navegação ─────────────────────────────────────────── */
 /*
@@ -293,7 +320,10 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
           <!-- o h1 da Início fica na SugestoesDaInicio (só para leitor de tela); aqui é o rótulo à vista -->
           <span v-if="telaCheia" class="rotulo-banner" aria-hidden="true">Sugestões para você</span>
           <span v-if="novidade(m)" class="selo radius-pilula">Novidade</span>
-          <strong class="titulo">{{ m.titulo }}</strong>
+          <strong class="titulo" :class="{ 'com-logo': logoDe(m) }">
+            <img v-if="logoDe(m)" class="logo-banner" :src="imagem(logoDe(m), 'g')" :alt="m.titulo" @error="logoFalhou(m)" />
+            <template v-else>{{ m.titulo }}</template>
+          </strong>
           <span class="info d-flex align-center gap-sx flex-wrap">
             <span v-if="classificacaoDe(m)" class="classif" :class="`c-${classificacaoDe(m)}`">{{ classificacaoDe(m) }}</span>
             {{ infoDe(m) }}
@@ -508,11 +538,23 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .tela-cheia .banner {
   aspect-ratio: auto;
   height: clamp(480px, 82vh, 760px);
+  background: transparent;
 }
-/* a cena se funde com o fundo da página embaixo; em cima, escurece para o menu ler */
+.tela-cheia .banner.esqueleto { background: linear-gradient(to bottom, var(--ink-2) 40%, transparent); }
+/*
+ * Passagem para o resto da Início: a cena (e o véu) somem aos poucos na parte de baixo, mostrando
+ * o fundo de verdade da página (feixe de luz e grão do App.vue) — pintar até a cor --ink deixava
+ * uma linha, porque o fundo da página não é uma cor lisa. O texto e os botões não entram na máscara.
+ */
+.tela-cheia .arte,
+.tela-cheia .veu {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+}
+/* em cima, escurece para o menu ler; à esquerda e embaixo, para o texto */
 .tela-cheia .veu {
   background:
-    linear-gradient(to top, var(--ink) 0%, rgba(20, 16, 10, 0.72) 24%, rgba(20, 16, 10, 0) 58%),
+    linear-gradient(to top, rgba(20, 16, 10, 0.7) 0%, rgba(20, 16, 10, 0.4) 30%, rgba(20, 16, 10, 0) 60%),
     linear-gradient(to bottom, rgba(20, 16, 10, 0.6) 0%, rgba(20, 16, 10, 0) 24%),
     linear-gradient(to right, rgba(20, 16, 10, 0.8) 0%, rgba(20, 16, 10, 0) 60%);
 }
@@ -520,6 +562,19 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .tela-cheia .texto > * { max-width: 640px; }
 .rotulo-banner { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 .tela-cheia .titulo { font-size: clamp(32px, 5.2vw, 64px); }
+/* logo no lugar do nome: alinhada à esquerda e embaixo, do tamanho de um título de duas linhas */
+.titulo.com-logo { line-height: 0; }
+.logo-banner {
+  display: block;
+  max-width: min(100%, 440px);
+  max-height: 128px;
+  object-fit: contain;
+  object-position: left bottom;
+  filter: drop-shadow(0 2px 16px rgba(0, 0, 0, 0.5));
+  animation: surgir-logo 0.35s ease both;
+}
+@keyframes surgir-logo { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .logo-banner { animation: none; } }
 .tela-cheia .sinopse { -webkit-line-clamp: 3; font-size: 16px; color: rgba(244, 237, 224, 0.82); }
 .tela-cheia .controles {
   position: absolute;
@@ -543,6 +598,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   /* celular: o dedo passa os títulos (sem setas) */
   .tela-cheia .banner { height: 76vh; height: 76svh; min-height: 440px; max-height: 680px; }
   .tela-cheia .texto { padding-bottom: 80px; }
+  .logo-banner { max-width: min(100%, 280px); max-height: 80px; }
   .tela-cheia .controles { bottom: 16px; }
   .seta-banner { display: none; }
   .acoes .botao-redondo { width: 36px; height: 36px; }
