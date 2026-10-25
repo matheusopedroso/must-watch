@@ -13,7 +13,10 @@ import { mesclarEpisodios, mesclarHistorico, oQueSubir } from '@/utils/historico
 import { aplicarReacoes } from '@/utils/reacoes'
 import { firebaseConfigurado, obterUsuarioFirebase, garantirUsuarioFirebase } from '@/services/firebase/base'
 import { registrarPendentes } from '@/services/pendentesSincronia'
-import { carregarDadosFirebase, carregarResetSincFirebase, salvarHistoricoFirebase, salvarHistoricoEmLoteFirebase, removerHistoricoFirebase, salvarEpisodioFirebase, removerEpisodioFirebase, limparColecaoFirebase } from '@/services/firebase/usuario'
+import {
+  carregarDadosFirebase, carregarResetSincFirebase, salvarHistoricoFirebase, salvarHistoricoEmLoteFirebase, removerHistoricoFirebase,
+  salvarEpisodioFirebase, salvarEpisodiosEmLoteFirebase, removerEpisodioFirebase, limparColecaoFirebase,
+} from '@/services/firebase/usuario'
 
 const pendentesVazios = () => ({ historico: [], episodios: [] })
 
@@ -106,6 +109,19 @@ export function criarSincroniaHistorico({ itens, episodiosVistos, reacoes = { va
     } catch (erro) {
       marcarPendentes('historico', chaves)
       console.error('[Must Watch] Falha ao salvar a importação no Firestore:', erro)
+    }
+  }
+
+  /* importação de episódios (Netflix): pares [chave, quando] em lotes; sem conta ou com erro, ficam pendentes */
+  async function salvarEpisodiosEmLote(pares) {
+    const chaves = pares.map(([chave]) => chave)
+    const uid = await uidParaGravar()
+    if (!uid) { marcarPendentes('episodios', chaves); return }
+    try {
+      await salvarEpisodiosEmLoteFirebase(uid, pares)
+    } catch (erro) {
+      marcarPendentes('episodios', chaves)
+      console.error('[Must Watch] Falha ao salvar os episódios importados no Firestore:', erro)
     }
   }
 
@@ -264,5 +280,5 @@ export function criarSincroniaHistorico({ itens, episodiosVistos, reacoes = { va
     inicializando = null
   }
 
-  return { salvarItem, removerItem, salvarEpisodio, removerEpisodio, salvarEmLote, limparRemoto, inicializar, recarregar, resetarSessao }
+  return { salvarItem, removerItem, salvarEpisodio, removerEpisodio, salvarEmLote, salvarEpisodiosEmLote, limparRemoto, inicializar, recarregar, resetarSessao }
 }

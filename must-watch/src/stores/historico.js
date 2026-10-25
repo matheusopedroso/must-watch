@@ -91,6 +91,18 @@ export const useHistoricoStore = defineStore('historico', () => {
     await sinc.salvarEmLote([...novos.values()])
   }
 
+  /*
+   * Episódios de uma importação (Netflix): { chave: quando }. O que já estava visto fica como está
+   * (com a data de antes); o resto entra de uma vez e sobe em lotes. → quantos entraram
+   */
+  async function importarEpisodios(mapa = {}) {
+    const novos = Object.entries(mapa).filter(([chave, quando]) => quando && !episodiosVistos.value[chave])
+    if (!novos.length) return 0
+    episodiosVistos.value = { ...episodiosVistos.value, ...Object.fromEntries(novos) }
+    await sinc.salvarEpisodiosEmLote(novos)
+    return novos.length
+  }
+
   /* imagens buscadas no TMDB (itens do Trakt chegam sem): pôster das grades e fundo das faixas */
   function completarImagens(chave, { poster = null, fundo = null } = {}) {
     if (!chave || (!poster && !fundo)) return
@@ -196,6 +208,7 @@ export const useHistoricoStore = defineStore('historico', () => {
     jaAssistiu,
     marcar,
     importarItens,
+    importarEpisodios,
     desmarcar,
     limpar,
     generoFavorito,

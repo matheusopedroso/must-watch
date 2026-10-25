@@ -17,6 +17,7 @@ import CabecalhoTela from '@/components/CabecalhoTela.vue'
 import BotaoVoltar from '@/components/BotaoVoltar.vue'
 import TraktIntegracao from '@/components/TraktIntegracao.vue'
 import LetterboxdImportar from '@/components/ajustes/LetterboxdImportar.vue'
+import NetflixImportar from '@/components/ajustes/NetflixImportar.vue'
 import ContaGoogle from '@/components/ContaGoogle.vue'
 import Abas from '@/components/Abas.vue'
 import MinhasSugestoes from '@/components/MinhasSugestoes.vue'
@@ -165,6 +166,7 @@ async function solicitarConteudoAdulto() {
         <ContaGoogle />
         <TraktIntegracao />
         <LetterboxdImportar />
+        <NetflixImportar />
       </template>
 
       <template v-else-if="secao.id === 'conteudo'">

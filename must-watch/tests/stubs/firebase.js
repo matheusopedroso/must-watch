@@ -39,6 +39,7 @@ export async function salvarHistoricoFirebase(uid, item) { gravar('salvar', item
 export async function salvarHistoricoEmLoteFirebase(uid, itens) { for (const i of itens) await salvarHistoricoFirebase(uid, i) }
 export async function removerHistoricoFirebase(uid, chave) { gravar('remover', chave, () => banco.historico.delete(chave)) }
 export async function salvarEpisodioFirebase(uid, chave, quando) { gravar('salvar', chave, () => { banco.episodios[chave] = quando }) }
+export async function salvarEpisodiosEmLoteFirebase(uid, pares) { for (const [chave, quando] of pares) await salvarEpisodioFirebase(uid, chave, quando) }
 export async function removerEpisodioFirebase(uid, chave) { gravar('remover', chave, () => { delete banco.episodios[chave] }) }
 export async function limparColecaoFirebase(uid, colecao) { gravar('limpar', colecao, () => banco.historico.clear()) }
 

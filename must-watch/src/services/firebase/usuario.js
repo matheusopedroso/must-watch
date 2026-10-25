@@ -320,6 +320,28 @@ export async function salvarHistoricoEmLoteFirebase(uid, itens) {
   }
 }
 
+/* muitos episódios de uma vez (importação da Netflix): pares [chave, quando], em lotes como o histórico */
+export async function salvarEpisodiosEmLoteFirebase(uid, pares) {
+  const validos = (pares || []).filter(([chave, quando]) => chave && quando)
+  if (!firebaseConfigurado || !uid || !validos.length) return
+
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return
+
+  const { doc, writeBatch, serverTimestamp } = contexto.firestore
+  for (let i = 0; i < validos.length; i += POR_LOTE) {
+    const lote = writeBatch(contexto.db)
+    for (const [chave, quando] of validos.slice(i, i + POR_LOTE)) {
+      lote.set(
+        doc(contexto.db, 'usuarios', uid, 'episodiosVistos', idDocumento(chave)),
+        { chave, quando: Number(quando), atualizadoEm: Date.now(), removido: false, sinc: serverTimestamp() },
+        { merge: true },
+      )
+    }
+    await lote.commit()
+  }
+}
+
 export async function removerHistoricoFirebase(uid, chave) {
   if (!firebaseConfigurado || !uid || !chave) return
 

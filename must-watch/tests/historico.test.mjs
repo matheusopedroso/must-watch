@@ -148,3 +148,26 @@ test('store: sem Firebase, abrir o app não quebra nem apaga nada', async () => 
   assert.equal(await h.recarregarFirebase(), false)
   assert.equal(h.total, 1)
 })
+
+test('store: importar episódios (Netflix) não troca a data de quem já estava visto', async () => {
+  const h = nova()
+  h.marcarEpisodio('serie:1399', 1, 1, serie)
+  const antes = h.episodiosVistos['serie:1399:s1e1']
+  const entraram = await h.importarEpisodios({ 'serie:1399:s1e1': 5, 'serie:1399:s1e2': 7, 'serie:1399:s1e3': 0 })
+  assert.equal(entraram, 1)
+  assert.equal(h.episodiosVistos['serie:1399:s1e1'], antes)
+  assert.equal(h.episodiosVistos['serie:1399:s1e2'], 7)
+  assert.equal(h.episodioVisto('serie:1399', 1, 3), false)
+})
+
+test('store: reação ao episódio marca como visto, tocar de novo tira, desmarcar apaga', () => {
+  const h = nova()
+  assert.equal(h.reagirEpisodio('serie:1399', 1, 4, 'amei', serie), 'amei')
+  assert.equal(h.episodioVisto('serie:1399', 1, 4), true)
+  assert.equal(h.reacaoDoEpisodio('serie:1399', 1, 4), 'amei')
+  assert.equal(h.reagirEpisodio('serie:1399', 1, 4, 'amei'), null)
+  assert.equal(h.reacaoDoEpisodio('serie:1399', 1, 4), null)
+  h.reagirEpisodio('serie:1399', 1, 4, 'chocado')
+  h.desmarcarEpisodio('serie:1399', 1, 4)
+  assert.equal(h.reacaoDoEpisodio('serie:1399', 1, 4), null)
+})

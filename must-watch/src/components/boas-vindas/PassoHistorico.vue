@@ -5,13 +5,15 @@
  */
 import TraktIntegracao from '@/components/TraktIntegracao.vue'
 import LetterboxdImportar from '@/components/ajustes/LetterboxdImportar.vue'
+import NetflixImportar from '@/components/ajustes/NetflixImportar.vue'
 </script>
 
 <template>
   <div class="d-grid gap-sx">
     <TraktIntegracao />
     <LetterboxdImportar />
-    <p class="nota txt-color-muted">Não usa nenhum dos dois? Sem problema: é só marcar como visto pelo app.</p>
+    <NetflixImportar />
+    <p class="nota txt-color-muted">Não usa nenhum deles? Sem problema: é só marcar como visto pelo app.</p>
   </div>
 </template>
 
