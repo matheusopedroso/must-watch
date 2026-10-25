@@ -8,7 +8,8 @@
 import { computed, defineAsyncComponent, nextTick, ref, watchEffect } from 'vue'
 import { seoNaoEncontrado, seoTemporada } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
-import { imagem, imagemFundo, srcsetCena } from '@/services/tmdb/imagens'
+import { imagem, imagemFundo, srcsetBanner, srcsetCena } from '@/services/tmdb/imagens'
+import { useMediaQuery } from '@vueuse/core'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useTemporada } from '@/composables/useTemporada'
 import { useVistosDaTemporada } from '@/composables/useVistosDaTemporada'
@@ -18,7 +19,7 @@ import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { voltarPara } from '@/utils/navegacao'
 import { idDaPessoa } from '@/utils/pessoaLocal'
-import { codigoEpisodio, dataCurta as formatarData, plural, rotuloEstreia } from '@/utils/midia'
+import { dataCurta as formatarData, plural, rotuloEstreia } from '@/utils/midia'
 import { dadosDaTemporada, nomeDeArquivo, notasDosEpisodios } from '@/utils/cartaoCompartilhar'
 import { proximoNaoVisto } from '@/utils/temporadas'
 import { dataLocal } from '@/utils/descobrir'
@@ -31,6 +32,8 @@ import BuscaLista from '@/components/BuscaLista.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
+import SinopseBanner from '@/components/banner/SinopseBanner.vue'
+import ProgressoBanner from '@/components/banner/ProgressoBanner.vue'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import ReacoesEpisodio from '@/components/ReacoesEpisodio.vue'
 
@@ -40,6 +43,8 @@ const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/
 
 const route = useRoute()
 const router = useRouter()
+// o banner (computador e tablet): a cena nítida e o voltar em cima do título; no celular, a galeria
+const telaLarga = useMediaQuery('(min-width: 561px)')
 const avaliacoes = useAvaliacoesStore()
 
 const aba = useAbaNaUrl({ validas: ['episodios', 'elenco'], padrao: 'episodios' })
@@ -151,6 +156,7 @@ function compartilhar() {
     <BarraFlutuante
       :titulo="serie ? `${serie.titulo} · ${tituloTemporada}` : ''"
       titulo-fallback="Temporada"
+      so-celular
       :compartilhar-desabilitado="!serie"
       @voltar="voltar"
       @compartilhar="compartilhar"
@@ -165,18 +171,37 @@ function compartilhar() {
     </EstadoVazio>
 
     <template v-else-if="serie">
-      <section class="hero hero-topo hero-pagina hero-celular" :style="serie.fundo ? { '--backdrop': `url(${imagemFundo(serie.fundo)})` } : undefined">
+      <!-- o banner, igual ao da página do título (assets/components/_hero-banner.scss): a cena da
+           série de ponta a ponta no computador; no celular, a galeria -->
+      <section
+        class="hero hero-topo hero-pagina hero-celular hero-banner"
+        :style="serie.fundo && !telaLarga ? { '--backdrop': `url(${imagemFundo(serie.fundo)})` } : undefined"
+      >
         <div class="hero-backdrop" :class="{ 'com-galeria': serie.cenas?.length > 1 }" aria-hidden="true"></div>
+        <img
+          v-if="telaLarga && serie.fundo"
+          class="hero-cena"
+          :src="imagemFundo(serie.fundo)"
+          :srcset="srcsetBanner(serie.fundo)"
+          sizes="max(100vw, 107vh)"
+          alt=""
+          fetchpriority="high"
+          aria-hidden="true"
+        />
         <!-- celular: cenas da série deslizando (a primeira é o fundo) -->
         <HeroGaleria :cenas="serie.cenas || []" :titulo="serie.titulo" />
         <div class="hero-overlay" aria-hidden="true"></div>
         <div class="hero-inner">
-          <div class="poster-wrap">
+          <!-- o pôster só no tablet em pé e no celular sai pelo _hero-celular.scss; no computador, a cena basta -->
+          <div v-if="!telaLarga" class="poster-wrap">
             <img v-if="temporada?.poster || serie.poster" class="poster" :src="imagem(temporada?.poster || serie.poster)" :alt="`Pôster de ${tituloTemporada}`" />
             <div v-else class="poster vazio">sem pôster</div>
           </div>
           <div class="hero-info">
-            <span class="tipo-label">Temporada</span>
+            <button v-if="telaLarga" class="banner-voltar" type="button" @click="voltar">
+              <IconeApp nome="seta-esquerda" />Voltar
+            </button>
+            <span v-if="!telaLarga" class="tipo-label">Temporada</span>
             <h1 class="titulo-pagina" :class="{ 'titulo-longo': (tituloTemporada || '').length > 40 }">{{ tituloTemporada }}</h1>
             <button class="original serie-link alvo-toque-texto" type="button" @click="router.push({ name: 'detalhes', params: { tipo: 'serie', id: serieId } })">
               {{ serie.titulo }}
@@ -188,22 +213,20 @@ function compartilhar() {
               <span>{{ plural(episodios.length || temporada?.episodios || 0, 'episódio', 'episódios') }}</span>
             </div>
 
-            <!-- progresso na temporada + próximo episódio (mesmo padrão da página da série) -->
-            <div v-if="episodios.length" class="serie-progresso">
-              <div class="serie-progresso-topo">
-                <span>{{ progresso.vistos ? `${vistosAnimado} de ${plural(progresso.lancados, 'episódio', 'episódios')}` : 'Nenhum episódio marcado ainda' }}</span>
-                <strong v-if="progresso.vistos">{{ progresso.pct === 100 ? 'Em dia ✓' : `${pctAnimado}%` }}</strong>
-              </div>
-              <div class="serie-barra" role="progressbar" :aria-valuenow="progresso.pct" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso na temporada">
-                <span :style="{ width: `${progresso.pct}%` }" />
-              </div>
-              <p v-if="reacoesDaTemporada.length" class="serie-agenda" aria-label="Suas reações nesta temporada">
+            <!-- progresso na temporada, as suas reações e o próximo episódio (o mesmo da página da série) -->
+            <ProgressoBanner
+              v-if="episodios.length"
+              :vistos="progresso.vistos ? vistosAnimado : 0"
+              :total="progresso.lancados"
+              :pct="progresso.pct"
+              :pct-animado="pctAnimado"
+              :proximo="proximoAqui"
+              rotulo="Progresso na temporada"
+            >
+              <p v-if="reacoesDaTemporada.length" class="banner-agenda" aria-label="Suas reações nesta temporada">
                 <span v-for="r in reacoesDaTemporada" :key="r.id" class="m-r-default" :title="r.rotulo">{{ r.emoji }} {{ r.total }}</span>
               </p>
-              <p v-if="proximoAqui?.data" class="serie-agenda">
-                Próximo episódio: <b>{{ codigoEpisodio(proximoAqui) }}</b> · <b class="serie-data">{{ rotuloEstreia(proximoAqui.data) }}</b>
-              </p>
-            </div>
+            </ProgressoBanner>
 
             <!-- ações discretas: ícone redondo + rótulo -->
             <div class="linha-acoes">
@@ -229,9 +252,10 @@ function compartilhar() {
                 <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
               </AcaoIcone>
             </div>
-            <p v-if="podeAcompanhar && !episodios.length" class="serie-agenda">
+            <p v-if="podeAcompanhar && !episodios.length" class="banner-agenda">
               {{ temporada?.estreia ? `Estreia ${rotuloEstreia(temporada.estreia)}` : 'Data de estreia ainda não confirmada' }}
             </p>
+            <SinopseBanner :texto="temporada?.sinopse || ''" />
           </div>
         </div>
       </section>
@@ -374,14 +398,8 @@ function compartilhar() {
 .serie-link { display: block; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--ui); text-align: left; }
 .serie-link:hover { color: var(--gold); text-decoration: underline; }
 .classif { color: var(--cream); font-weight: 800; border: 1px solid rgba(244, 237, 224, 0.3); border-radius: 5px; padding: 4px 8px; }
-.serie-progresso { max-width: 420px; margin: 16px 0 4px; }
-.serie-progresso-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 8px; font-size: 12.5px; color: var(--muted); }
-.serie-progresso-topo strong { color: var(--teal); font-size: 12px; font-weight: 800; }
-.serie-barra { height: 6px; border-radius: 999px; background: rgba(244, 237, 224, 0.12); overflow: hidden; }
-.serie-barra span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--teal), #8cc7be); transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); /* mesmo ritmo do número animado */ }
-.serie-agenda { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
-.serie-agenda b { color: var(--cream); font-weight: 700; }
-.serie-agenda .serie-data { color: var(--gold); }
+/* o banner é o da página do título (_hero-banner.scss); o conteúdo embaixo, na mesma largura dele */
+.temporada-page .conteudo { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); }
 /* elenco: 2 por linha, como na página do título (1 no celular) */
 .grade-elenco { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .elenco-esqueleto { height: 70px; border-radius: 14px; }
@@ -451,6 +469,10 @@ function compartilhar() {
 .episodios-lista {
   display: grid;
   gap: 16px;
+}
+/* telas largas: os episódios em duas colunas (na largura da Início, uma só ficava esticada) */
+@media (min-width: 1100px) {
+  .episodios-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .episodio-item {
   --altura-estimada: 180px; /* lista longa: altura reservada antes de desenhar (no celular compacto, menos) */

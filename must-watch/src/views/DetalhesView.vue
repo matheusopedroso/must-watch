@@ -12,6 +12,8 @@ import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import FichaHero from '@/components/titulo/FichaHero.vue'
+import SinopseBanner from '@/components/banner/SinopseBanner.vue'
+import ProgressoBanner from '@/components/banner/ProgressoBanner.vue'
 import { useMediaQuery } from '@vueuse/core'
 import Abas from '@/components/Abas.vue'
 import AbaElenco from '@/components/titulo/AbaElenco.vue'
@@ -24,7 +26,6 @@ import AssistirDominioPublico from '@/components/titulo/AssistirDominioPublico.v
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
 import { imagem, imagemFundo, srcsetBanner } from '@/services/tmdb/imagens'
-import { rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
@@ -110,8 +111,6 @@ const abasTitulo = ref(null)
 
 /* o banner (computador e tablet): a cena nítida e a ficha à direita; no celular, a galeria */
 const telaLarga = useMediaQuery('(min-width: 561px)')
-const sinopseAberta = ref(false)
-watch(() => midia.value?.chave, () => { sinopseAberta.value = false })
 // "Mais detalhes" (ficha do banner): a aba Detalhes, rolando até ela
 function abrirDetalhes() {
   aba.value = 'detalhes'
@@ -255,7 +254,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
       <!-- o banner: a cena de ponta a ponta (computador) ou a galeria (celular), com o título,
            as notas, as ações e a sinopse por cima; a ficha no canto direito (computador) -->
       <section
-        class="hero hero-topo hero-pagina hero-celular hero-titulo"
+        class="hero hero-topo hero-pagina hero-celular hero-banner hero-titulo"
         :style="midia.fundo && !telaLarga ? { '--backdrop': `url(${imagemFundo(midia.fundo)})` } : undefined"
       >
         <div class="hero-backdrop" :class="{ 'com-galeria': midia.cenas?.length > 1 }" aria-hidden="true"></div>
@@ -277,7 +276,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
         <div class="hero-inner">
           <div class="hero-info">
             <!-- computador: o voltar fica aqui, em cima do título (a barra flutuante é só do celular) -->
-            <button v-if="telaLarga" class="voltar d-flex align-center gap-sx p-0" type="button" @click="voltar">
+            <button v-if="telaLarga" class="banner-voltar" type="button" @click="voltar">
               <IconeApp nome="seta-esquerda" />Voltar
             </button>
             <span class="d-inline-flex flex-wrap align-center gap-sx">
@@ -346,32 +345,15 @@ const montarLegenda = useJaAbriu(editandoLegenda)
           <!-- progresso e ações: fora do bloco do título para ocupar a largura toda no celular -->
           <div class="hero-extra">
             <!-- progresso na série, numa linha (quanto falta e o ritmo ficam na dica), e o próximo episódio -->
-            <div
-              v-if="midia.tipo === 'serie' && midia.completo && (progressoSerie.vistos || midia.proximoEpisodio?.data)"
-              class="serie-progresso"
-              :title="dicaProgresso || undefined"
-            >
-              <div v-if="progressoSerie.vistos" class="progresso-linha d-flex align-center gap-default">
-                <div
-                  class="serie-barra"
-                  role="progressbar"
-                  :aria-valuenow="progressoSerie.pct"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                  aria-label="Progresso na série"
-                >
-                  <span :style="{ width: `${progressoSerie.pct}%` }" />
-                </div>
-                <span class="progresso-texto">
-                  {{ vistosAnimado }}/{{ progressoSerie.lancados }} episódios ·
-                  <strong>{{ progressoSerie.pct === 100 ? 'Em dia ✓' : `${pctAnimado}%` }}</strong>
-                </span>
-              </div>
-              <p v-if="midia.proximoEpisodio?.data" class="serie-agenda">
-                Próximo: <b>{{ codigoEpisodio(midia.proximoEpisodio) }}</b> ·
-                <b class="serie-data">{{ rotuloEstreia(midia.proximoEpisodio.data) }}</b>
-              </p>
-            </div>
+            <ProgressoBanner
+              v-if="midia.tipo === 'serie' && midia.completo"
+              :vistos="progressoSerie.vistos ? vistosAnimado : 0"
+              :total="progressoSerie.lancados"
+              :pct="progressoSerie.pct"
+              :pct-animado="pctAnimado"
+              :dica="dicaProgresso"
+              :proximo="midia.proximoEpisodio"
+            />
 
             <!-- ações discretas: ícone redondo + rótulo -->
             <!-- ações: Lista · Assistido · Avaliar · Acompanhar/Compartilhar · ⋮ (Imagem, IMDb, Letterboxd… no modal) -->
@@ -414,18 +396,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             </div>
 
             <!-- a sinopse: três linhas e "Mostrar mais" -->
-            <template v-if="midia.sinopse">
-              <p v-if="midia.sinopseIdioma" class="sinopse-idioma m-0">Sem tradução para o Brasil: sinopse em {{ midia.sinopseIdioma }}.</p>
-              <p id="sinopse-titulo" class="sinopse m-0" :class="{ aberta: sinopseAberta }" :lang="midia.sinopseLingua || null">{{ midia.sinopse }}</p>
-              <button
-                v-if="midia.sinopse.length > 220"
-                class="ler-mais"
-                type="button"
-                aria-controls="sinopse-titulo"
-                :aria-expanded="sinopseAberta"
-                @click="sinopseAberta = !sinopseAberta"
-              >{{ sinopseAberta ? 'Mostrar menos' : 'Mostrar mais' }}</button>
-            </template>
+            <SinopseBanner :texto="midia.sinopse || ''" :idioma="midia.sinopseIdioma || ''" :lingua="midia.sinopseLingua || null" />
           </div>
 
           <FichaHero v-if="telaLarga && midia.completo" class="hero-ficha" :midia="midia" @mais="abrirDetalhes" />
@@ -545,21 +516,10 @@ const montarLegenda = useJaAbriu(editandoLegenda)
   padding-bottom: 32px;
 }
 /*
- * O banner (computador e tablet): a cena nítida de ponta a ponta, subindo por baixo do menu
- * (.hero-topo) e sumindo embaixo no fundo da página; véu escuro à esquerda e embaixo para o texto.
- * O conteúdo encosta embaixo, na largura do conteúdo do site (a mesma da Início, --largura-conteudo):
- * título e ações à esquerda, a ficha à direita. No celular (≤560px) vale o topo compartilhado (_hero-celular.scss), com a galeria.
- * Os seletores dobrados (.hero.hero-titulo) vencem o section.hero-pagina global (_hero-pagina.scss).
+ * O banner: o visual comum (cena de ponta a ponta, véu, largura, ações só com ícone, sinopse e
+ * progresso) é global, igual ao da temporada (assets/components/_hero-banner.scss). Aqui, só o
+ * que é desta página: a ficha à direita, os gêneros, os dados com as notas e o celular.
  */
-.hero.hero-titulo {
-  position: relative;
-  display: grid;
-  align-content: end;
-  min-height: clamp(560px, 82vh, 860px);
-  padding: 48px 0 40px;
-  overflow: hidden;
-  isolation: isolate;
-}
 .hero-backdrop,
 .hero-overlay {
   position: absolute;
@@ -574,89 +534,12 @@ const montarLegenda = useJaAbriu(editandoLegenda)
   transform: scale(1.035);
   opacity: 0.48;
 }
-.hero-cena {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 25%;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
-  animation: surgir-cena 0.5s ease both;
-}
-@keyframes surgir-cena { from { opacity: 0; } }
-.hero-overlay {
-  z-index: -1;
-  background:
-    linear-gradient(to bottom, rgba(20, 16, 10, 0.55) 0%, rgba(20, 16, 10, 0) 22%),
-    linear-gradient(to right, rgba(20, 16, 10, 0.92) 0%, rgba(20, 16, 10, 0.55) 42%, rgba(20, 16, 10, 0.1) 75%),
-    linear-gradient(to top, rgba(20, 16, 10, 0.6) 0%, rgba(20, 16, 10, 0) 60%);
-}
-/*
- * a transição para o conteúdo (como o banner da Início): o véu também some embaixo, junto com a
- * cena, e aparece o fundo de verdade da página — sem a faixa de cor chapada que marcava o fim do
- * banner. No celular, o véu é o do _hero-celular.scss.
- */
 @media (min-width: 561px) {
-  .hero-overlay {
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
-  }
-}
-.hero-titulo .hero-inner {
-  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  align-items: end;
-  column-gap: 48px;
-  row-gap: 0;
+  section.hero.hero-banner.hero-titulo .hero-inner { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 48px; }
 }
 .hero-titulo .hero-info,
 .hero-titulo .hero-extra { grid-column: 1; }
 .hero-ficha { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
-/* a sinopse do banner: três linhas, "Mostrar mais" abre o resto */
-.sinopse {
-  max-width: 600px;
-  margin-top: 16px;
-  color: rgba(246, 239, 221, 0.86);
-  font-size: 14px;
-  line-height: 1.6;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.sinopse.aberta { display: block; }
-.sinopse-idioma { margin-top: 16px; color: var(--muted); font-size: 12px; font-style: italic; }
-.ler-mais {
-  margin-top: 8px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--cream);
-  font-family: var(--ui);
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.ler-mais:hover { color: var(--gold); }
-.voltar {
-  margin-bottom: 16px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-family: var(--ui);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.voltar:hover { color: var(--cream); }
-.voltar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .generos { margin: 0 0 8px; color: var(--cream); font-size: 13px; font-weight: 600; }
 /* "Lista" no mesmo formato das AcaoIcone: círculo de 40px claro translúcido; ligado = verde-água */
 .acao-lista {
@@ -821,16 +704,13 @@ h1.com-logo { line-height: 0; }
 body.modal-aberto { overflow: hidden; }
 /* tablet: uma coluna, a ficha some (ela está na aba Detalhes) */
 @media (max-width: 760px) {
-  .hero.hero-titulo { min-height: clamp(480px, 70vh, 640px); padding-bottom: 32px; }
-  .hero-titulo .hero-inner { grid-template-columns: minmax(0, 1fr); }
+  section.hero.hero-banner.hero-titulo .hero-inner { grid-template-columns: minmax(0, 1fr); }
   .hero-ficha { display: none; }
   .hero-meta, .hero-actions { justify-content: flex-start; }
 }
 /* celular: o topo compartilhado (_hero-celular.scss) cuida do resto; aqui só a sinopse e o espaço */
 @media (max-width: 560px) {
   .hero.hero-titulo { min-height: 0; display: block; padding: max(96px, 34vw) 16px 24px; }
-  .sinopse, .sinopse-idioma { margin-inline: auto; text-align: center; font-size: 13px; }
-  .ler-mais { display: block; margin-inline: auto; }
   .generos { font-size: 12px; }
 }
 
@@ -841,42 +721,10 @@ body.modal-aberto { overflow: hidden; }
   .logo-nota { width: 26px; height: 13px; }
 }
 
-/* ── progresso na série: barra fina e o número ao lado, numa linha ── */
-.serie-progresso { margin: 16px 0 0; }
-.serie-barra {
-  flex: 0 0 200px;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(244, 237, 224, 0.16);
-  overflow: hidden;
-}
-.serie-barra span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--teal);
-  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); /* mesmo ritmo do número animado */
-}
-.progresso-texto { color: var(--muted); font-size: 12px; white-space: nowrap; }
-.progresso-texto strong { color: var(--teal); font-weight: 800; }
-.serie-agenda { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
-.serie-agenda b { color: var(--cream); font-weight: 700; }
-.serie-agenda .serie-data { color: var(--gold); }
-/* celular: a barra ocupa o que sobra e o conjunto fica centralizado, como o resto do topo */
-@media (max-width: 560px) {
-  .progresso-linha { justify-content: center; }
-  .serie-barra { flex: 1 1 auto; max-width: 200px; }
-  .serie-agenda { text-align: center; }
-}
-
-/* ── ações no computador: só os ícones (o nome fica na dica e no leitor de tela), mais juntos ── */
+/* "Lista" no computador: só o ícone, como as outras ações (o resto vem do _hero-banner.scss) */
 @media (min-width: 561px) {
-  .hero-actions { gap: 8px; }
-  .hero-actions :deep(.acao),
   .acao-lista { width: auto; }
-  .hero-actions :deep(.acao-rotulo),
   .acao-lista > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .hero-actions :deep(.acao-icone),
   .acao-lista :deep(.botao-redondo) { width: 44px; height: 44px; }
 }
 </style>

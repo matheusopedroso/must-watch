@@ -1,0 +1,149 @@
+/*
+ * O banner das páginas de título e temporada (DetalhesView, TemporadaView) — o padrão das telas:
+ * no computador e no tablet, a cena nítida de ponta a ponta (<img class="hero-cena">), subindo por
+ * baixo do menu (.hero-topo) e sumindo embaixo no fundo da página, como o banner da Início; véu
+ * escuro à esquerda para o texto; o conteúdo encostado embaixo, na largura da Início.
+ * No celular (≤560px) vale o topo compartilhado (_hero-celular.scss), com a galeria de cenas.
+ *
+ * Uso: <section class="hero hero-topo hero-pagina hero-celular hero-banner">.
+ * Os seletores começam em `section.hero.hero-banner` para vencer o _hero-pagina.scss e o CSS das
+ * páginas de pessoa/temporada (.ator-page, paginas/_pessoa.scss).
+ * Peças: SinopseBanner.vue e ProgressoBanner.vue (components/banner).
+ */
+$fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+
+@media (min-width: 561px) {
+  section.hero.hero-banner {
+    position: relative;
+    display: grid;
+    align-content: end;
+    min-height: clamp(560px, 82vh, 860px);
+    padding: 48px 0 40px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  section.hero.hero-banner .hero-cena {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+    -webkit-mask-image: $fim-do-banner;
+    mask-image: $fim-do-banner;
+    animation: surgir-cena 0.5s ease both;
+  }
+  /* o véu: escuro em cima (o menu) e à esquerda (o texto); também some embaixo, junto com a cena */
+  section.hero.hero-banner .hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to bottom, rgba(20, 16, 10, 0.55) 0%, rgba(20, 16, 10, 0) 22%),
+      linear-gradient(to right, rgba(20, 16, 10, 0.92) 0%, rgba(20, 16, 10, 0.55) 42%, rgba(20, 16, 10, 0.1) 75%),
+      linear-gradient(to top, rgba(20, 16, 10, 0.6) 0%, rgba(20, 16, 10, 0) 60%);
+    -webkit-mask-image: $fim-do-banner;
+    mask-image: $fim-do-banner;
+  }
+  section.hero.hero-banner .hero-inner {
+    width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: end;
+    gap: 0;
+  }
+  section.hero.hero-banner .hero-info { max-width: 720px; align-self: end; }
+
+  /* as ações: só os ícones (o nome fica na dica e no leitor de tela), maiores e mais juntos */
+  section.hero.hero-banner .linha-acoes { gap: 8px; }
+  section.hero.hero-banner .linha-acoes .acao { width: auto; }
+  section.hero.hero-banner .linha-acoes .acao-rotulo {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  section.hero.hero-banner .linha-acoes .acao-icone { width: 44px; height: 44px; }
+}
+@keyframes surgir-cena { from { opacity: 0; } }
+/* tablet: menos alto */
+@media (min-width: 561px) and (max-width: 760px) {
+  section.hero.hero-banner { min-height: clamp(480px, 70vh, 640px); padding-bottom: 32px; }
+}
+
+/* "‹ Voltar" em cima do título (computador; no celular a barra flutuante cuida disso) */
+.banner-voltar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.banner-voltar:hover { color: var(--cream); }
+.banner-voltar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* a sinopse (SinopseBanner.vue): três linhas */
+.banner-sinopse {
+  max-width: 600px;
+  margin-top: 16px;
+  color: rgba(246, 239, 221, 0.86);
+  font-size: 14px;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.banner-sinopse.aberta { display: block; }
+.banner-sinopse-idioma { margin-top: 16px; color: var(--muted); font-size: 12px; font-style: italic; }
+.banner-ler-mais {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.banner-ler-mais:hover { color: var(--gold); }
+
+/* o progresso (ProgressoBanner.vue): barra fina e o número ao lado */
+.banner-progresso { margin: 16px 0 0; }
+.banner-barra {
+  flex: 0 0 200px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(244, 237, 224, 0.16);
+  overflow: hidden;
+}
+.banner-barra span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--teal);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); /* mesmo ritmo do número animado */
+}
+.banner-progresso-texto { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.banner-progresso-texto strong { color: var(--teal); font-weight: 800; }
+.banner-agenda { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.banner-agenda b { color: var(--cream); font-weight: 700; }
+.banner-agenda .banner-data { color: var(--gold); }
+
+/* celular: tudo centralizado, como o resto do topo */
+@media (max-width: 560px) {
+  .banner-sinopse, .banner-sinopse-idioma { margin-inline: auto; text-align: center; font-size: 13px; }
+  .banner-ler-mais { display: block; margin-inline: auto; }
+  .banner-progresso-linha { justify-content: center; }
+  .banner-barra { flex: 1 1 auto; max-width: 200px; }
+  .banner-agenda { text-align: center; }
+}

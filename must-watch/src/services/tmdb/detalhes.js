@@ -116,6 +116,7 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
         episodios: s.episode_count ?? 0,
         estreia: s.air_date || null,
         poster: s.poster_path || null,
+        sinopse: s.overview || '', // o banner da página da temporada (já vem nesta resposta)
       }))
   }
   m.imdb = ehSerie ? (d.external_ids?.imdb_id ?? null) : (d.imdb_id ?? null)
