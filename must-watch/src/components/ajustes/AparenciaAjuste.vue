@@ -11,6 +11,7 @@ import { computed } from 'vue'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import { useConfigStore } from '@/stores/config'
+import { useUiStore } from '@/stores/ui'
 import { usePlano } from '@/composables/usePlano'
 import SeloPlano from '@/components/SeloPlano.vue'
 import {
@@ -38,6 +39,7 @@ import {
 import { useMenosMovimento } from '@/composables/usePassarSozinho'
 
 const config = useConfigStore()
+const ui = useUiStore()
 const plano = usePlano()
 
 /* o que a pessoa escolheu continua guardado; aqui mostramos o que VALE no plano dela */
@@ -51,6 +53,16 @@ const abertura = computed(() => aberturaAplicada(config.aparencia, plano.plano.v
 const definir = (campo, valor) => { config.aparencia = { ...config.aparencia, [campo]: valor } }
 const alternarAba = (id, ligada) => { config.aparencia = alternarAbaBarra(config.aparencia, id, ligada) }
 const moverAba = (id, passo) => { config.aparencia = moverAbaBarra(config.aparencia, id, passo) }
+/* opção paga sem o plano: não fica desativada (botão morto), o toque abre o modal do plano */
+const corBloqueada = (id) => !podeCores.value && id !== 'dourado'
+function escolherCor(id) {
+  if (corBloqueada(id)) { ui.pedirPlano('cores'); return }
+  definir('destaque', id)
+}
+function escolherAbertura(id) {
+  if (!plano.pode('abertura')) { ui.pedirPlano('abertura'); return }
+  definir('abertura', id)
+}
 const nomeDoDestaque = computed(() => DESTAQUES.find((d) => d.id === destaque.value)?.nome || '')
 const nomeDoCartao = computed(() => FORMATOS_CARTAO.find((f) => f.id === cartao.value)?.nome || '')
 const sugestoes = computed(() => sugestoesAplicadas(config.aparencia))
@@ -98,14 +110,14 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
         :key="cor.id"
         type="button"
         class="cor radius-full"
-        :class="{ ativa: destaque === cor.id }"
+        :class="{ ativa: destaque === cor.id, bloqueada: corBloqueada(cor.id) }"
         :style="{ '--amostra': corDoDestaque(cor.id) }"
         role="radio"
         :aria-checked="destaque === cor.id"
         :aria-label="cor.nome"
-        :title="podeCores || cor.id === 'dourado' ? cor.nome : `${cor.nome} faz parte do plano Pro`"
-        :disabled="!podeCores && cor.id !== 'dourado'"
-        @click="definir('destaque', cor.id)"
+        :title="corBloqueada(cor.id) ? `${cor.nome} · plano pago` : cor.nome"
+        :aria-disabled="corBloqueada(cor.id) || undefined"
+        @click="escolherCor(cor.id)"
       />
     </div>
   </CartaoAjuste>
@@ -306,11 +318,11 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
         :key="a.id"
         type="button"
         class="escolha radius-pilula p-bl-sx p-i-default"
-        :class="{ ativa: abertura?.id === a.id }"
+        :class="{ ativa: abertura?.id === a.id, bloqueada: !plano.pode('abertura') }"
         role="radio"
         :aria-checked="abertura?.id === a.id"
-        :disabled="!plano.pode('abertura')"
-        @click="definir('abertura', a.id)"
+        :aria-disabled="!plano.pode('abertura') || undefined"
+        @click="escolherAbertura(a.id)"
       >{{ a.rotulo }}</button>
     </div>
   </CartaoAjuste>
@@ -370,8 +382,9 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
   cursor: pointer;
   transition: transform 0.18s, box-shadow 0.18s;
 }
-.cor:hover:not(:disabled) { transform: scale(1.08); }
-.cor:disabled { cursor: default; opacity: 0.35; }
+.cor:hover:not(.bloqueada) { transform: scale(1.08); }
+.cor.bloqueada { opacity: 0.35; }
+.escolha.bloqueada { opacity: 0.45; }
 .formato:disabled,
 .escolha:disabled { cursor: default; opacity: 0.45; }
 .formato-textos strong { display: flex; align-items: center; gap: 8px; }
