@@ -4,7 +4,7 @@ import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { ref, computed, defineAsyncComponent, nextTick, reactive } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import HeroLista from '@/components/HeroLista.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
 import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
@@ -42,6 +42,13 @@ const numerada = computed(() => !ehQueroVer.value && temPosicoes(itens.value))
 // "Com dublagem" (?dublagem=1): só os títulos da lista com voz cadastrada no app
 const dublagem = reactive(useFiltroDublagem())
 const visiveis = computed(() => dublagem.filtrar(itens.value))
+
+/* a linha de cima do banner: "Lista numerada · Pública · 20 títulos" */
+const rotulo = computed(() => [
+  ehQueroVer.value ? 'Quero ver' : numerada.value ? 'Lista numerada' : 'Lista',
+  publica.value && 'Pública',
+  itens.value.length ? subtitulo.value : 'vazia',
+].filter(Boolean).join(' · '))
 
 const subtitulo = computed(() => {
   if (!itens.value.length) return 'lista vazia'
@@ -172,42 +179,43 @@ async function excluir() {
 </script>
 
 <template>
-  <div class="topo">
-    <RouterLink to="/listas" class="voltar">
-      <IconeApp nome="seta-esquerda" />
-      Listas
-    </RouterLink>
+  <div v-if="!existe" class="sem-lista d-grid gap-default">
+    <RouterLink to="/listas" class="voltar d-inline-flex align-center gap-sx"><IconeApp nome="seta-esquerda" />Listas</RouterLink>
+    <EstadoVazio titulo="Lista não encontrada" texto="Ela pode ter sido excluída." />
   </div>
 
-  <EstadoVazio v-if="!existe" titulo="Lista não encontrada" texto="Ela pode ter sido excluída." />
-
   <template v-else>
-    <form v-if="editando" class="renomear" @submit.prevent="salvarNome">
-      <input
-        ref="campoNome"
-        v-model="novoNome"
-        :maxlength="MAX_NOME_LISTA"
-        aria-label="Nome da lista"
-        @input="erroNome = ''"
-      />
-      <div class="renomear-botoes">
-        <button type="button" class="btn contorno smaller" @click="editando = false">Cancelar</button>
-        <button type="submit" class="btn primary radius-md smaller">Salvar</button>
-      </div>
-      <p v-if="erroNome" class="msg-erro">{{ erroNome }}</p>
-    </form>
-    <CabecalhoTela v-else :titulo="nome" :subtitulo="subtitulo" />
-
-    <div v-if="itens.length || (lista && !editando)" class="filtro-lista d-flex flex-wrap align-center gap-sx">
-      <ChipDublagem v-if="itens.length" v-model="dublagem.ativo" />
-      <div class="d-flex align-center gap-sx m-l-auto">
+    <!-- o banner: cena da capa (ou do 1º título), nome, quanto você já viu e as ações -->
+    <HeroLista :nome="nome" :rotulo="rotulo" :itens="itens" :capa-chave="lista?.capa || null" @voltar="router.push('/listas')">
+      <template v-if="editando" #titulo>
+        <form class="renomear d-grid gap-sx" @submit.prevent="salvarNome">
+          <input
+            ref="campoNome"
+            v-model="novoNome"
+            class="radius-default"
+            :maxlength="MAX_NOME_LISTA"
+            aria-label="Nome da lista"
+            @input="erroNome = ''"
+          />
+          <div class="d-flex gap-sx">
+            <button type="button" class="btn contorno smaller" @click="editando = false">Cancelar</button>
+            <button type="submit" class="btn primary radius-md smaller">Salvar</button>
+          </div>
+          <p v-if="erroNome" class="msg-erro m-0">{{ erroNome }}</p>
+        </form>
+      </template>
+      <template #acoes>
         <!-- sorteia entre os visíveis (com o filtro de dublagem ligado, só entre os dublados) -->
         <button v-if="visiveis.length > 1" class="chip roleta d-flex align-center gap-sx" type="button" @click="abrirRoleta">
           <IconeApp nome="roleta" /> Roleta
         </button>
         <!-- as ações da lista (compartilhar, pública, renomear, capa, excluir) na folha de ações -->
         <BotaoMaisAcoes v-if="lista && !editando" rotulo="Ações da lista" @click="acoesAbertas = true" />
-      </div>
+      </template>
+    </HeroLista>
+
+    <div v-if="itens.length" class="filtro-lista d-flex flex-wrap align-center gap-sx">
+      <ChipDublagem v-model="dublagem.ativo" />
     </div>
     <p v-if="itens.length && dublagem.ativo && !dublagem.esperando && !visiveis.length" class="sem-dublagem txt-color-muted txt-align-center">
       Nenhum título desta lista tem dublagem cadastrada no app ainda.
@@ -233,29 +241,20 @@ async function excluir() {
 <style scoped>
 /* o chip na mesma largura da lista */
 .filtro-lista { max-width: calc(var(--largura-conteudo) + 2 * var(--margem-lateral)); margin: 0 auto; padding: 0 var(--margem-lateral) 16px; }
+/* lista que não existe: o "‹ Listas" e o aviso, sem banner */
+.sem-lista { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto; padding-top: 16px; }
 .roleta { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
 .roleta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sem-dublagem { margin: 0 auto; padding: 16px; max-width: 620px; font-size: 13px; }
-.topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-gap: 8px;
-  max-width: calc(var(--largura-conteudo) + 2 * var(--margem-lateral));
-  margin: 0 auto;
-  padding: 16px var(--margem-lateral) 0;
-}
 .voltar {
-  display: inline-flex;
-  align-items: center;
-gap: 4px;
+  justify-self: start;
   color: var(--muted);
-font-size: 12px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
-padding: 8px 4px;
+  padding: 8px 0;
 }
 .voltar:hover {
   color: var(--cream);
@@ -269,30 +268,17 @@ padding: 8px 4px;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.renomear {
-  max-width: 620px;
-margin: 0 auto;
-padding: 24px 16px 16px;
-  text-align: center;
-}
+/* renomear: o campo no lugar do nome, no banner */
 .renomear input {
   width: 100%;
-  background: rgba(244, 237, 224, 0.05);
+  padding: 8px 16px;
   border: 1px solid var(--gold);
-border-radius: 16px;
-padding: 8px 16px;
+  background: rgba(20, 16, 10, 0.6);
   color: var(--cream);
   font-family: var(--display);
-font-size: 24px;
+  font-size: clamp(24px, 4vw, 40px);
   font-weight: 600;
-  text-align: center;
   outline: none;
-}
-.renomear-botoes {
-  display: flex;
-  justify-content: center;
-gap: 8px;
-margin-top: 16px;
 }
 /* ação principal do estado vazio: dourada, centralizada (o .btn é bloco) */
 .ir-busca {

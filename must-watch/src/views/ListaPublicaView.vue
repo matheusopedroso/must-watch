@@ -2,14 +2,15 @@
 /*
  * Lista pública (/lista/:id): o que o dono tornou público — abre pelo link mesmo sem conta.
  * 1 leitura (listasPublicas/{id}). Quem não é o dono pode salvar (vai para a aba Salvas e conta
- * para as Populares); o dono vê "Editar", que leva à lista dele.
+ * para as Populares); o dono vê "Editar", que leva à lista dele. O topo é o banner das listas
+ * (HeroLista.vue): a cena da capa, quem fez e quanto você já viu.
  */
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import HeroLista from '@/components/HeroLista.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
 import { carregarListaPublicaFirebase } from '@/services/firebase/listasPublicas'
 import { useContaStore } from '@/stores/conta'
@@ -17,6 +18,7 @@ import { useListasPublicasStore } from '@/stores/listasPublicas'
 import { useUiStore } from '@/stores/ui'
 import { linkListaPublica } from '@/utils/listasPublicas'
 import { plural } from '@/utils/midia'
+import { naOrdemDaLista, temPosicoes } from '@/utils/listas'
 import { voltarPara } from '@/utils/navegacao'
 
 const props = defineProps({ id: { type: String, required: true } })
@@ -44,12 +46,17 @@ watch(() => props.id, async (id) => {
 
 const ehDono = computed(() => Boolean(lista.value && conta.usuario?.uid === lista.value.uid))
 const salva = computed(() => publicas.estaSalva(props.id))
-const subtitulo = computed(() => {
+const itens = computed(() => naOrdemDaLista(lista.value?.itens || []))
+const numerada = computed(() => temPosicoes(itens.value))
+/* a linha de cima do banner: "Lista numerada · 20 títulos · 3 pessoas salvaram" */
+const rotulo = computed(() => {
   if (!lista.value) return ''
-  const partes = [`por ${lista.value.dono?.nome || 'alguém'}`, plural(lista.value.total || 0, 'título', 'títulos')]
+  const partes = [numerada.value ? 'Lista numerada' : 'Lista pública', plural(lista.value.total || 0, 'título', 'títulos')]
   if (lista.value.salvos) partes.push(plural(lista.value.salvos, 'pessoa salvou', 'pessoas salvaram'))
   return partes.join(' · ')
 })
+// a capa da cópia pública é o CAMINHO do pôster: o título dela é o que tem esse pôster
+const capaChave = computed(() => itens.value.find((i) => i.poster && i.poster === lista.value?.capa)?.chave || null)
 
 async function alternarSalva() {
   if (salvando.value || !lista.value) return
@@ -84,38 +91,40 @@ const voltar = () => voltarPara(router, { name: 'listas', query: { aba: salva.va
 </script>
 
 <template>
-  <div class="topo-publica d-flex align-center justify-between gap-sx">
-    <button class="voltar-publica d-inline-flex align-center gap-sx" type="button" @click="voltar">
-      <IconeApp nome="seta-esquerda" />
-      Listas
-    </button>
-    <div v-if="lista" class="d-flex flex-wrap gap-sx">
-      <button class="btn contorno radius-md smaller" type="button" @click="compartilhar">Compartilhar</button>
-      <RouterLink v-if="ehDono" class="btn contorno radius-md smaller" :to="{ name: 'lista', params: { id: lista.listaId } }">Editar</RouterLink>
-      <button
-        v-else
-        class="btn radius-md small"
-        :class="salva ? 'secondary' : 'primary'"
-        type="button"
-        :disabled="salvando"
-        :aria-pressed="salva"
-        @click="alternarSalva"
-      >
-        {{ salva ? 'Salva ✓' : 'Salvar lista' }}
+  <template v-if="carregando || !lista">
+    <div class="topo-publica d-flex align-center">
+      <button class="voltar-publica d-inline-flex align-center gap-sx" type="button" @click="voltar">
+        <IconeApp nome="seta-esquerda" />
+        Listas
       </button>
     </div>
-  </div>
-
-  <EstadoVazio v-if="carregando" texto="Carregando a lista…" />
-  <EstadoVazio
-    v-else-if="!lista"
-    titulo="Esta lista não está mais pública"
-    texto="Quem fez pode ter tornado a lista privada ou excluído.">
-    <button v-if="salva" class="btn contorno radius-md smaller m-t-default" type="button" @click="tirarDasSalvas">Tirar das Salvas</button>
-  </EstadoVazio>
+    <EstadoVazio v-if="carregando" texto="Carregando a lista…" />
+    <EstadoVazio
+      v-else
+      titulo="Esta lista não está mais pública"
+      texto="Quem fez pode ter tornado a lista privada ou excluído.">
+      <button v-if="salva" class="btn contorno radius-md smaller m-t-default" type="button" @click="tirarDasSalvas">Tirar das Salvas</button>
+    </EstadoVazio>
+  </template>
   <template v-else>
-    <CabecalhoTela :titulo="lista.nome" :subtitulo="subtitulo" />
-    <GradeMidias v-if="lista.itens?.length" :midias="lista.itens" />
+    <HeroLista :nome="lista.nome" :rotulo="rotulo" :itens="itens" :capa-chave="capaChave" :dono="lista.dono" @voltar="voltar">
+      <template #acoes>
+        <button class="btn contorno radius-md smaller" type="button" @click="compartilhar">Compartilhar</button>
+        <RouterLink v-if="ehDono" class="btn contorno radius-md smaller" :to="{ name: 'lista', params: { id: lista.listaId } }">Editar</RouterLink>
+        <button
+          v-else
+          class="btn radius-md small"
+          :class="salva ? 'secondary' : 'primary'"
+          type="button"
+          :disabled="salvando"
+          :aria-pressed="salva"
+          @click="alternarSalva"
+        >
+          {{ salva ? 'Salva ✓' : 'Salvar lista' }}
+        </button>
+      </template>
+    </HeroLista>
+    <GradeMidias v-if="itens.length" :midias="itens" :mostrar-posicao="numerada" />
     <EstadoVazio v-else texto="Esta lista ainda não tem títulos." />
     <p v-if="(lista.total || 0) > (lista.itens?.length || 0)" class="estado">
       Mostrando os primeiros {{ lista.itens.length }} de {{ lista.total }} títulos.
