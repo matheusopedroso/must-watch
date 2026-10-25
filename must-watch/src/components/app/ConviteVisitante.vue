@@ -8,6 +8,7 @@
  */
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import IconeApp from '@/components/IconeApp.vue'
 
 const route = useRoute()
 const volta = computed(() => route.fullPath)
@@ -17,9 +18,14 @@ const volta = computed(() => route.fullPath)
   <!-- reserva a altura do convite: o fim da página não fica escondido atrás dele -->
   <div class="reserva" aria-hidden="true"></div>
   <aside class="convite-visitante d-flex flex-wrap flex-center gap-default p-default radius-md" aria-label="Must Watch em beta fechado">
-    <p class="texto">
-      <strong>Must Watch</strong> · filmes e séries com a dublagem brasileira no centro. Estamos em beta fechado.
-    </p>
+    <div class="texto d-grid gap-sx">
+      <!-- a saída para o resto do app: no celular, a página aberta não tem outro menu -->
+      <RouterLink to="/" class="inicio d-flex align-center gap-sx" aria-label="Must Watch: conhecer o app">
+        <img src="/must-watch-logo.svg" alt="" class="logo" width="56" height="24" />
+        <span class="conhecer d-flex align-center">Conhecer o app <IconeApp nome="seta-direita" /></span>
+      </RouterLink>
+      <p class="m-0">Filmes e séries com a dublagem brasileira no centro. Estamos em beta fechado.</p>
+    </div>
     <div class="d-flex flex-wrap flex-center gap-sx">
       <RouterLink class="btn primary radius-md medium" :to="{ name: 'entrar', query: { lista: '1', volta } }">Pedir convite</RouterLink>
       <RouterLink class="btn contorno medium" :to="{ name: 'entrar', query: { volta } }">Já tenho convite</RouterLink>
@@ -35,9 +41,13 @@ const volta = computed(() => route.fullPath)
   background: rgba(20, 16, 10, 0.92); border: 1px solid rgba(var(--gold-rgb), 0.32); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(12px);
 }
-.texto { flex: 1 1 280px; margin: 0; font-family: var(--ui); font-size: 13px; line-height: 1.4; color: rgba(246, 239, 221, 0.86); }
+.texto { flex: 1 1 280px; font-family: var(--ui); font-size: 13px; line-height: 1.4; color: rgba(246, 239, 221, 0.86); }
+.inicio { color: var(--gold); font-size: 12px; font-weight: 700; text-decoration: none; }
+.logo { display: block; height: 24px; width: auto; }
+.conhecer :deep(svg) { width: 16px; height: 16px; }
 @media (max-width: 560px) {
-  .reserva { height: 200px; }
+  .reserva { height: 232px; }
   .texto { text-align: center; }
+  .inicio { justify-content: center; }
 }
 </style>
