@@ -4,29 +4,45 @@
  * Brasil"): a foto 3:4, com o número de vezes no canto de cima ("3 títulos") e, embaixo, o nome e
  * o primeiro título. O mesmo formato dos dubladores na página do título (DubladoresDestaque.vue).
  * É um botão: quem usa abre o modal com as obras (ModalVozObras).
+ * Também serve para um TÍTULO dublado (formato "poster", 2:3): o pôster, o nome do título e "Voz de
+ * <personagem>" embaixo, e no canto o que vier em `selo` (ex.: "2 personagens").
  */
+import { computed } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
 import { plural } from '@/utils/midia'
 
-defineProps({
+const props = defineProps({
   nome: { type: String, required: true },
   foto: { type: String, default: '' },
   total: { type: Number, default: 0 }, // em quantos títulos
   resumo: { type: String, default: '' }, // o primeiro título, na linha de baixo
+  formato: { type: String, default: 'retrato' }, // retrato (3:4, foto de pessoa) | poster (2:3, título)
+  selo: { type: String, default: null }, // o texto do canto; sem ele, "N títulos" (de `total`)
+  soImagem: { type: Boolean, default: false }, // só a imagem (o pôster já diz o nome; vai na dica)
+  borrado: { type: Boolean, default: false }, // conteúdo adulto: a imagem borrada (quem usa decide revelar)
 })
+const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total, 'título', 'títulos') : ''))
 </script>
 
 <template>
-  <button class="retrato-voz d-grid gap-sx p-0" type="button" :aria-label="`${nome}: ${plural(total, 'título', 'títulos')}`">
-    <span class="foto radius-default">
-      <img v-if="fotoOk(foto)" :src="imagem(foto, 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(foto)" />
-      <IconeApp v-else nome="pessoa" />
-      <span v-if="total" class="vezes radius-pilula">{{ plural(total, 'título', 'títulos') }}</span>
+  <button
+    class="retrato-voz d-grid gap-sx p-0"
+    type="button"
+    :aria-label="[nome, resumo, textoSelo].filter(Boolean).join(': ')"
+  >
+    <span class="foto radius-default" :class="formato">
+      <img v-if="fotoOk(foto)" :class="{ borrado }" :src="imagem(foto, 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(foto)" />
+      <IconeApp v-else :nome="formato === 'poster' ? 'tela' : 'pessoa'" />
+      <span v-if="textoSelo" class="vezes radius-pilula">{{ textoSelo }}</span>
+      <!-- algo a mais por cima da imagem (ex.: o "D" do admin, o olho do conteúdo adulto) -->
+      <slot name="sobre" />
     </span>
-    <strong class="nome">{{ nome }}</strong>
-    <small v-if="resumo" class="resumo">{{ resumo }}</small>
+    <template v-if="!soImagem">
+      <strong class="nome">{{ nome }}</strong>
+      <small v-if="resumo" class="resumo">{{ resumo }}</small>
+    </template>
   </button>
 </template>
 
@@ -34,6 +50,10 @@ defineProps({
 .retrato-voz {
   align-content: start;
   width: 100%;
+  /* numa grade, o cartão fica do tamanho da coluna: sem isto a trilha interna crescia até a
+     largura natural da imagem (342 px) e os cartões se encavalavam */
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   border: 0;
   background: none;
   color: var(--cream);
@@ -43,7 +63,9 @@ defineProps({
 }
 .foto {
   position: relative;
+  min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   aspect-ratio: 3 / 4;
   overflow: hidden;
@@ -52,7 +74,11 @@ defineProps({
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
   transition: border-color 0.2s, transform 0.2s;
 }
-.foto img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.foto.poster { aspect-ratio: 2 / 3; }
+/* a imagem cobre o quadro sem dar tamanho a ele: quem manda é a coluna e o aspect-ratio */
+.foto img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.foto.poster img { object-position: center; }
+.foto img.borrado { filter: blur(16px); transform: scale(1.1); }
 .foto svg { width: 40%; height: 40%; fill: none; stroke: var(--muted); stroke-width: 1.4; }
 .retrato-voz:hover .foto,
 .retrato-voz:focus-visible .foto { border-color: var(--gold); transform: translateY(-2px); }

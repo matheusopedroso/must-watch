@@ -1,11 +1,13 @@
 <script setup>
 /*
- * Abas de créditos do TMDB (Atuação, Direção, Produção, Roteiro, Ele mesmo, Outros):
- * todas têm o mesmo formato. Busca, filtro Filmes/Séries, "Carregar mais" e o
- * conteúdo adulto borrado (só em Atuação, quando não liberado nos Ajustes).
+ * Os créditos do TMDB (Atuação, Direção, Produção, Roteiro, Ele mesmo, Outros) e a direção e a
+ * tradução das dublagens, na tela "Ver tudo" da pessoa (TrabalhosPessoaView): a mesma grade de
+ * pôsteres dos Títulos dublados (RetratoVoz.vue; o personagem ou a função vão na dica), com busca,
+ * Filmes/Séries e "Carregar mais" (de 48 em 48; com `infinita`, sozinho). Série com episódios ganha
+ * "N episódios" embaixo, que abre quais foram. Conteúdo adulto (só em Atuação, quando não liberado
+ * nos Ajustes): borrado — o primeiro toque revela, o segundo abre.
  */
 import { computed, ref, watch } from 'vue'
-import { imagem } from '@/services/tmdb/imagens'
 import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
@@ -15,6 +17,7 @@ import BuscaLista from '@/components/BuscaLista.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import CabecalhoPainel from '@/components/CabecalhoPainel.vue'
 import FiltroTipo from '@/components/FiltroTipo.vue'
+import RetratoVoz from './RetratoVoz.vue'
 
 const props = defineProps({
   aba: { type: String, required: true },       // atuacao | direcao | producao | roteiro | eleMesmo | outros
@@ -37,7 +40,7 @@ const filtro = ref('todos')
 const lista = useListaPesquisavel(visiveisNaAba, {
   textoDe: (o) => [o.titulo, o.tituloOriginal, o.personagem, o.ano, o.genero, ...(o.funcoes || [])],
   filtro: (o) => filtro.value === 'todos' || o.tipo === filtro.value,
-  porPagina: 12,
+  porPagina: 48,
 })
 watch(filtro, () => lista.voltarAoInicio())
 watch(() => props.aba, () => {
@@ -50,11 +53,14 @@ const filtroUtil = computed(() => visiveisNaAba.value.some((o) => o.tipo === 'fi
 const revelados = ref(new Set())
 const revelado = (chave) => revelados.value.has(String(chave))
 function revelar(chave) { revelados.value = new Set([...revelados.value, String(chave)]) }
-function ocultar(chave) {
-  const novos = new Set(revelados.value)
-  novos.delete(String(chave))
-  revelados.value = novos
+// adulto ainda borrado: o toque revela; depois, abre como os outros
+function abrir(obra) {
+  if (obra.adulto && !revelado(obra.chave)) revelar(obra.chave)
+  else ui.abrirDetalhes(obra)
 }
+// a dica do pôster: o nome, o ano e o personagem (ou a função, ou "Delart · 2011" na ficha)
+const dica = (obra) => [obra.titulo, obra.ano, props.aba === 'atuacao' ? obra.personagem : (obra.funcoes?.join(', ') || obra.estudio)]
+  .filter(Boolean).join(' · ')
 
 const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com dublagem cadastrada
 </script>
@@ -76,71 +82,58 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
       <button type="button" class="link-conteudo-adulto" @click="config.mostrarConteudoAdulto = true">Permitir em Ajustes</button>
     </div>
 
-    <div v-if="lista.visiveis.value.length" class="lista-filmografia">
-      <article
-        v-for="obra in lista.visiveis.value"
-        :key="obra.chave"
-        class="item-filmografia lista-longa-item"
-        style="--altura-estimada: 150px"
-        role="button"
-        tabindex="0"
-        @click="ui.abrirDetalhes(obra)"
-        @keydown.enter.prevent="ui.abrirDetalhes(obra)"
-        @keydown.space.prevent="ui.abrirDetalhes(obra)"
-      >
-        <div class="item-poster-wrap" :class="{ 'item-poster-adulto-wrap': obra.adulto }" @mouseleave="obra.adulto && ocultar(obra.chave)">
-          <img v-surgir
-            v-if="obra.poster"
-            class="item-poster"
-            :class="{ 'poster-adulto': obra.adulto && !revelado(obra.chave) }"
-            :src="imagem(obra.poster, 'm')"
-            :alt="`Pôster de ${obra.titulo}`"
-            loading="lazy"
-          />
-          <div v-else class="item-poster vazio">sem pôster</div>
-          <button
-            v-if="obra.adulto && !revelado(obra.chave)"
-            class="adulto-revelar"
-            type="button"
-            aria-label="Mostrar conteúdo explícito"
-            title="Mostrar conteúdo explícito"
-            @click.stop="revelar(obra.chave)"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>
-          </button>
-        </div>
-
-        <div class="item-info">
-          <div class="item-titulo-linha">
-            <h3>{{ obra.titulo }}</h3>
-            <button
-              v-if="obra.tipo === 'serie' && obra.episodios > 0"
-              class="item-episodios item-episodios-botao"
-              type="button"
-              :title="`Ver os episódios de ${obra.titulo}`"
-              @click.stop="emit('episodios', obra)"
-              @keydown.enter.stop
-              @keydown.space.stop
-            >
-              {{ obra.episodios }} {{ obra.episodios === 1 ? 'episódio' : 'episódios' }}
-            </button>
-            <MarcaDublagem v-if="temDublagemAdmin(obra)" />
-          </div>
-          <div class="item-sub">
-            <span v-if="obra.ano">{{ obra.ano }}</span>
-            <span>{{ obra.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
-            <span v-if="obra.nota && obra.votos >= 20" class="item-nota">★ {{ obra.nota.toFixed(1) }}</span>
-          </div>
-          <p v-if="aba === 'atuacao' && obra.personagem" class="item-genero">{{ obra.personagem }}</p>
-          <p v-else-if="obra.funcoes?.length" class="item-genero">{{ obra.funcoes.join(' · ') }}</p>
-          <p v-if="obra.sinopse" class="item-sinopse">{{ obra.sinopse }}</p>
-        </div>
-
-        <div class="item-seta" aria-hidden="true">›</div>
-      </article>
+    <div v-if="lista.visiveis.value.length" class="grade-creditos d-grid">
+      <div v-for="obra in lista.visiveis.value" :key="obra.chave" class="credito d-grid gap-sx">
+        <RetratoVoz
+          formato="poster"
+          so-imagem
+          :title="obra.adulto && !revelado(obra.chave) ? 'Conteúdo explícito: toque para mostrar' : dica(obra)"
+          :nome="obra.titulo"
+          :resumo="dica(obra)"
+          :foto="obra.poster || ''"
+          :selo="obra.nota && obra.votos >= 20 ? `★ ${obra.nota.toFixed(1)}` : ''"
+          :borrado="Boolean(obra.adulto) && !revelado(obra.chave)"
+          @click="abrir(obra)"
+        >
+          <template #sobre>
+            <MarcaDublagem v-if="temDublagemAdmin(obra)" class="marca" />
+          </template>
+        </RetratoVoz>
+        <!-- série: em quais episódios a pessoa aparece -->
+        <button
+          v-if="obra.tipo === 'serie' && obra.episodios > 0"
+          class="episodios radius-pilula"
+          type="button"
+          :title="`Ver os episódios de ${obra.titulo}`"
+          @click="emit('episodios', obra)"
+        >{{ obra.episodios }} {{ obra.episodios === 1 ? 'episódio' : 'episódios' }}</button>
+      </div>
     </div>
     <p v-else class="vazio">Nenhum título encontrado{{ lista.busca.value ? ' para essa busca' : ' para este filtro' }}.</p>
 
     <BotaoCarregarMais v-if="lista.restantes.value > 0" :restantes="lista.restantes.value" :automatico="infinita" @carregar="lista.carregarMais()" />
   </section>
 </template>
+
+<style scoped>
+/* a mesma grade dos Títulos dublados: 6, 5, 4 ou 3 por linha */
+.grade-creditos { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 16px; }
+@media (max-width: 1599px) { .grade-creditos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 1199px) { .grade-creditos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 899px) { .grade-creditos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .grade-creditos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; } }
+.credito { min-width: 0; align-content: start; }
+.marca { position: absolute; left: 8px; bottom: 8px; }
+.episodios {
+  justify-self: start;
+  padding: 4px 8px;
+  border: 1px solid rgba(244, 237, 224, 0.14);
+  background: none;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.episodios:hover { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
+</style>
