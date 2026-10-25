@@ -1,7 +1,7 @@
 <script setup>
 /*
- * O banner do topo de uma lista (ListaDetalheView, ListaPublicaView): a cena de um título da
- * lista na largura toda, por baixo do menu, e por cima o "‹ Listas", a linha de cima (tipo e
+ * O banner do topo de uma lista (ListaDetalheView, ListaPublicaView), sobre o banner genérico
+ * das telas (HeroPagina.vue): a cena de um título da lista e, por cima, o "‹ Listas", a linha de cima (tipo e
  * quantos títulos), o nome, quem fez (lista pública) e quanto você já viu. As ações de cada tela
  * entram no slot "acoes" (à direita); o slot "titulo" troca o nome (ex.: o campo de renomear).
  *
@@ -13,7 +13,7 @@
 import { computed, ref, watch } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
 import { cenaDoTitulo } from '@/services/tmdb/relacionados'
-import { imagem, imagemFundo, srcsetBanner } from '@/services/tmdb/imagens'
+import HeroPagina from '@/components/HeroPagina.vue'
 import { useHistoricoStore } from '@/stores/historico'
 
 const props = defineProps({
@@ -55,83 +55,31 @@ const porcento = computed(() => (total.value ? Math.round((vistos.value / total.
 </script>
 
 <template>
-  <section class="hero-lista">
-    <div class="fundo" aria-hidden="true">
-      <img
-        v-if="cena"
-        class="fundo-img"
-        :src="imagemFundo(cena)"
-        :srcset="srcsetBanner(cena)"
-        sizes="max(100vw, 107vh)"
-        alt=""
-        fetchpriority="high"
-      />
-      <img v-else-if="posterDoFundo" class="fundo-img desfocado" :src="imagem(posterDoFundo, 'c')" alt="" />
-      <div class="veu" />
+  <HeroPagina :cena="cena" :poster="posterDoFundo">
+    <button class="voltar d-inline-flex align-center gap-sx p-0" type="button" @click="emit('voltar')">
+      <IconeApp nome="seta-esquerda" />{{ rotuloVoltar }}
+    </button>
+    <span v-if="rotulo" class="rotulo">{{ rotulo }}</span>
+    <slot name="titulo">
+      <h1 class="nome m-0">{{ nome }}</h1>
+    </slot>
+    <span v-if="dono" class="dono d-flex align-center gap-sx">
+      <img v-if="dono.foto" class="dono-foto radius-full" :src="dono.foto" alt="" referrerpolicy="no-referrer" />
+      <span class="dono-foto radius-full flex-center" v-else aria-hidden="true">{{ (dono.nome || '?').slice(0, 1) }}</span>
+      <span>por <strong>{{ dono.nome || 'alguém' }}</strong></span>
+    </span>
+    <div v-if="total" class="progresso d-grid gap-sx" :aria-label="`${vistos} de ${total} assistidos`">
+      <span class="progresso-texto d-flex justify-between"><span>{{ vistos }} / {{ total }} assistidos</span><span>{{ porcento }}%</span></span>
+      <span class="barra radius-pilula" aria-hidden="true"><i class="radius-pilula" :style="{ width: `${porcento}%` }" /></span>
     </div>
-
-    <div class="miolo d-grid gap-md">
-      <div class="texto d-grid gap-default">
-        <button class="voltar d-inline-flex align-center gap-sx p-0" type="button" @click="emit('voltar')">
-          <IconeApp nome="seta-esquerda" />{{ rotuloVoltar }}
-        </button>
-        <span v-if="rotulo" class="rotulo">{{ rotulo }}</span>
-        <slot name="titulo">
-          <h1 class="nome m-0">{{ nome }}</h1>
-        </slot>
-        <span v-if="dono" class="dono d-flex align-center gap-sx">
-          <img v-if="dono.foto" class="dono-foto radius-full" :src="dono.foto" alt="" referrerpolicy="no-referrer" />
-          <span class="dono-foto radius-full flex-center" v-else aria-hidden="true">{{ (dono.nome || '?').slice(0, 1) }}</span>
-          <span>por <strong>{{ dono.nome || 'alguém' }}</strong></span>
-        </span>
-        <div v-if="total" class="progresso d-grid gap-sx" :aria-label="`${vistos} de ${total} assistidos`">
-          <span class="progresso-texto d-flex justify-between"><span>{{ vistos }} / {{ total }} assistidos</span><span>{{ porcento }}%</span></span>
-          <span class="barra radius-pilula" aria-hidden="true"><i class="radius-pilula" :style="{ width: `${porcento}%` }" /></span>
-        </div>
-      </div>
-      <div v-if="$slots.acoes" class="acoes d-flex flex-wrap align-center gap-sx">
-        <slot name="acoes" />
-      </div>
-    </div>
-  </section>
+    <template v-if="$slots.acoes" #acoes>
+      <slot name="acoes" />
+    </template>
+  </HeroPagina>
 </template>
 
 <style scoped>
-/* sobe por baixo do menu (o .wrap reserva --topo-pagina) e vai de ponta a ponta */
-.hero-lista {
-  position: relative;
-  isolation: isolate;
-  margin-top: calc(-1 * var(--topo-pagina));
-  margin-bottom: 24px;
-}
-.fundo { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
-.fundo-img,
-.veu {
-  position: absolute;
-  inset: 0;
-  /* some aos poucos embaixo, mostrando o fundo de verdade da página (como o banner da Início) */
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
-}
-.fundo-img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
-.fundo-img.desfocado { filter: blur(32px) saturate(1.2); transform: scale(1.2); opacity: 0.6; }
-.veu {
-  background:
-    linear-gradient(to bottom, rgba(20, 16, 10, 0.6) 0%, rgba(20, 16, 10, 0) 28%),
-    linear-gradient(to right, rgba(20, 16, 10, 0.85) 0%, rgba(20, 16, 10, 0.35) 55%, rgba(20, 16, 10, 0.2) 100%),
-    linear-gradient(to top, rgba(20, 16, 10, 0.7) 0%, rgba(20, 16, 10, 0) 50%);
-}
-
-/* texto à esquerda, ações à direita, na largura do conteúdo, encostados embaixo */
-.miolo {
-  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
-  min-height: clamp(400px, 60vh, 600px);
-  margin: 0 auto;
-  padding: calc(var(--topo-pagina) + 48px) 0 32px;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-}
-.texto { max-width: 640px; }
+/* o banner em si (cena, véu, largura, colunas) é do HeroPagina.vue; aqui só o texto da lista */
 .voltar {
   justify-self: start;
   border: 0;
@@ -161,11 +109,4 @@ const porcento = computed(() => (total.value ? Math.round((vistos.value / total.
 .progresso-texto { color: var(--cream); font-size: 12px; font-weight: 700; }
 .barra { display: block; height: 4px; overflow: hidden; background: rgba(244, 237, 224, 0.16); }
 .barra i { display: block; height: 100%; background: var(--gold); transition: width 0.4s ease; }
-.acoes { justify-content: flex-end; }
-
-/* celular e tablet: tudo numa coluna, as ações embaixo do texto */
-@media (max-width: 760px) {
-  .miolo { grid-template-columns: 1fr; min-height: clamp(360px, 56vh, 520px); padding-bottom: 24px; }
-  .acoes { justify-content: flex-start; }
-}
 </style>

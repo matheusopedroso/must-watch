@@ -2,7 +2,7 @@
 /*
  * Perfil (/ajustes). Duas telas no mesmo endereço:
  *
- *   sem ?aba   → o perfil: cartão de identidade + a lista de seções
+ *   sem ?aba   → o perfil (components/perfil/PainelPerfil.vue): banner, números, faixas e ajustes
  *   com ?aba=x → a seção x, com voltar
  *
  * Cada linha é um link de verdade (push no histórico), então o voltar do navegador e o gesto
@@ -34,19 +34,14 @@ import PlanosAdmin from '@/components/ajustes/PlanosAdmin.vue'
 import MatrizPlanos from '@/components/ajustes/MatrizPlanos.vue'
 import ModalEditarPerfil from '@/components/ajustes/ModalEditarPerfil.vue'
 import Interruptor from '@/components/Interruptor.vue'
-import CartaoPerfil from '@/components/perfil/CartaoPerfil.vue'
-import LinhaPerfil from '@/components/perfil/LinhaPerfil.vue'
 import IconeSecao from '@/components/perfil/IconeSecao.vue'
-import { itensDoPerfil, secaoPorId } from '@/components/perfil/secoes'
+import PainelPerfil from '@/components/perfil/PainelPerfil.vue'
+import { secaoPorId } from '@/components/perfil/secoes'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
 import { useAvisosStore } from '@/stores/avisos'
-import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useUiStore } from '@/stores/ui'
-import { useSairDaConta } from '@/composables/useSairDaConta'
-import { usePlano } from '@/composables/usePlano'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
-import { nomeDoPlano } from '@/utils/planos'
 
 const route = useRoute()
 const config = useConfigStore()
@@ -55,18 +50,10 @@ const ui = useUiStore()
 const avisos = useAvisosStore()
 avisos.iniciar()
 
-/* o selo da linha "Seu plano" no Perfil (utils/planos.js decide o que cada plano libera) */
-const { plano: meuPlano, versao: versaoDaMatriz } = usePlano()
-const nomeDoMeuPlano = computed(() => (versaoDaMatriz.value, nomeDoPlano(meuPlano.value)))
-// quantas vozes a pessoa segue: o selo da linha "Vozes que você segue"
-const acompanhamento = useAcompanhamentoStore()
-const totalVozes = computed(() => acompanhamento.listaDubladoresSeguidos().length)
-
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 // quem tem acesso ao beta e não é admin acompanha as próprias sugestões
 const podeSugerir = computed(() => Boolean(conta.usuario?.acesso) && !ehAdmin.value && conta.usuario?.anonimo === false)
 
-const meusItens = computed(() => itensDoPerfil(ehAdmin.value))
 /* a seção aberta, ou null (= o perfil). ?aba desconhecida, ou de admin sem ser admin, cai no perfil */
 const secao = computed(() => {
   const id = typeof route.query.aba === 'string' ? route.query.aba : ''
@@ -85,16 +72,6 @@ const parte = useAbaNaUrl({
   parametro: 'parte',
 })
 
-const naoVistos = computed(() => avisos.naoVistos.length)
-/* o selo à direita de cada linha: avisos novos, quantas vozes, o nome do plano */
-function seloDe(id) {
-  if (id === 'avisos' && naoVistos.value) return `${naoVistos.value} ${naoVistos.value === 1 ? 'novo' : 'novos'}`
-  if (id === 'vozes' && totalVozes.value) return String(totalVozes.value)
-  if (id === 'plano') return nomeDoMeuPlano.value
-  return ''
-}
-
-const sair = useSairDaConta()
 const editandoPerfil = ref(false)
 
 async function entrar() {
@@ -120,35 +97,7 @@ async function solicitarConteudoAdulto() {
 
 <template>
   <!-- ───────────────────────── o perfil ───────────────────────── -->
-  <template v-if="!secao">
-    <CabecalhoTela titulo="Perfil" :subtitulo="conta.conectadoGoogle ? 'sua conta e seus ajustes' : 'seus ajustes'" />
-
-    <div class="pf">
-      <CartaoPerfil @entrar="entrar" @editar="editandoPerfil = true" />
-
-      <nav class="pf-lista d-grid gap-sx m-t-default" aria-label="Seções do perfil">
-        <!-- a ordem é a de ORDEM_PERFIL (components/perfil/secoes.js), a mesma do menu do topo no PC -->
-        <LinhaPerfil
-          v-for="item in meusItens"
-          :key="item.id"
-          :titulo="item.titulo"
-          :descricao="item.descricao"
-          :para="item.para"
-          :selo="seloDe(item.id)"
-        >
-          <template #icone><IconeSecao :nome="item.icone" /></template>
-        </LinhaPerfil>
-
-        <LinhaPerfil titulo="Reportar um problema" descricao="Algo estranho, dublagem errada ou uma ideia" @acionar="ui.abrirRelato()">
-          <template #icone><IconeSecao nome="relatar" /></template>
-        </LinhaPerfil>
-
-        <LinhaPerfil v-if="conta.conectadoGoogle" titulo="Sair da conta" descricao="Seus dados continuam salvos na conta" perigo @acionar="sair">
-          <template #icone><IconeSecao nome="sair" /></template>
-        </LinhaPerfil>
-      </nav>
-    </div>
-  </template>
+  <PainelPerfil v-if="!secao" @entrar="entrar" @editar="editandoPerfil = true" />
 
   <!-- ──────────────────────── uma seção ───────────────────────── -->
   <template v-else>
@@ -220,13 +169,12 @@ async function solicitarConteudoAdulto() {
 </template>
 
 <style scoped>
-/* tudo do Perfil na mesma coluna */
+/* as seções numa coluna só */
 .pf {
   width: min(700px, calc(100% - 32px));
   margin: 0 auto;
   flex-direction: column;
 }
-.pf-lista { margin-bottom: 24px; }
 
 /* voltar: fica acima do título da seção, alinhado com a coluna (BotaoVoltar.vue) */
 .pf-voltar-linha { margin-top: 24px; }
