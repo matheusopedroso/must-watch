@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { useWindowScroll } from '@vueuse/core'
 import { RouterLink, useRoute } from 'vue-router'
 import { useContaStore } from '@/stores/conta'
 import AvatarConta from '@/components/AvatarConta.vue'
@@ -19,6 +20,11 @@ const props = defineProps({
 
 const route = useRoute()
 const conta = useContaStore()
+
+/* computador: com a página rolada, um fundo desfocado entra atrás do topo (o logo branco e o
+   menu não se misturam com o conteúdo). A rolagem é lida no máximo a cada 100 ms. */
+const { y: rolagem } = useWindowScroll({ throttle: 100 })
+const rolado = computed(() => rolagem.value > 24)
 
 // Avisos (episódio novo, estreia): no PC, o sininho com menu (MenuAvisos); no celular, bolinha no
 // Perfil, que abre direto a aba Avisos dos Ajustes quando há aviso não visto.
@@ -59,20 +65,23 @@ function tocarAba(para) {
 </script>
 
 <template>
+  <!-- computador: sem barra atrás — o logo branco solto, e o vidro só no menu do meio e nos botões
+       redondos da direita (avisos e perfil). Celular (≤760px): a barra de vidro com o logo continua. -->
+  <div class="fundo-topo" :class="{ visivel: rolado && !props.navegacaoOculta }" aria-hidden="true" />
   <header
-    class="nav-flutuante position-fixed z-index-50 d-grid d-grid-3 align-center gap-default p-t-sx p-r-sx p-b-sx p-l-default radius-default"
+    class="nav-flutuante position-fixed z-index-50 d-grid d-grid-3 align-center gap-default radius-default"
     :class="{ oculto: props.navegacaoOculta }"
   >
     <RouterLink to="/" class="marca d-flex align-center" aria-label="Must Watch — início">
-      <img src="/must-watch-logo.svg" alt="Must Watch" />
+      <img src="/must-watch-logo-branca.svg" alt="Must Watch" />
     </RouterLink>
 
-    <nav class="links d-flex align-center gap-sx" aria-label="Navegação principal">
+    <nav class="links vidro d-flex align-center gap-sx p-sx radius-pilula" aria-label="Navegação principal">
       <RouterLink
         v-for="aba in abasPc"
         :key="aba.id"
         :to="aba.para"
-        :class="['p-t-sx', 'p-r-default', 'p-b-sx', 'p-l-default', 'radius-default', { active: ativa(aba.para) }]"
+        :class="['p-t-sx', 'p-r-default', 'p-b-sx', 'p-l-default', 'radius-pilula', { active: ativa(aba.para) }]"
         @click="tocarAba(aba.para)"
       >
         <svg class="icon icon-default" viewBox="0 0 24 24" aria-hidden="true">
@@ -147,20 +156,45 @@ function tocarAba(para) {
 </template>
 
 <style scoped>
+/* sem barra: o topo tem a largura do conteúdo (o logo alinha com o texto do banner e as seções) */
 .nav-flutuante {
   top: 16px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(var(--largura-topo), calc(100% - 32px));
-  min-height: 60px;
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
+  min-height: 48px;
+  transition: transform 220ms ease, opacity 180ms ease;
+  will-change: transform;
+}
+/* fundo do topo com a página rolada: faixa escura desfocada de ponta a ponta, que some embaixo */
+.fundo-topo {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 49; /* logo abaixo do topo (50) */
+  height: calc(var(--topo-pagina) + 16px);
+  background: linear-gradient(to bottom, rgba(20, 16, 10, 0.82), rgba(20, 16, 10, 0.5));
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 64%, transparent);
+  mask-image: linear-gradient(to bottom, #000 64%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+.fundo-topo.visivel { opacity: 1; }
+/* o vidro (o fundo da antiga barra): no menu do meio e nos botões redondos de avisos e perfil */
+.vidro,
+.lado :deep(.sino),
+.lado :deep(.foto) {
   background: rgba(25, 19, 12, 0.72);
   backdrop-filter: blur(22px) saturate(150%);
   -webkit-backdrop-filter: blur(22px) saturate(150%);
   box-shadow: 0 14px 42px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(244, 237, 224, 0.07);
-  transition: transform 220ms ease, opacity 180ms ease;
-  will-change: transform;
 }
+.vidro { border: 1px solid rgba(244, 237, 224, 0.12); }
+/* do tamanho do menu do meio (8 + 32 + 8) */
+.lado :deep(.sino),
+.lado :deep(.foto) { width: 48px; height: 48px; }
 .nav-flutuante.oculto {
   transform: translate(-50%, calc(-100% - 24px));
   opacity: 0;
@@ -176,6 +210,7 @@ function tocarAba(para) {
   display: block;
   width: 100%;
   height: auto;
+  filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.45)); /* lê sobre cena clara */
 }
 .links a {
   display: flex;
@@ -321,15 +356,22 @@ function tocarAba(para) {
 }
 
 @media (max-width: 760px) {
+  /* celular: só o logo no topo, então a barra de vidro continua atrás dele */
   .nav-flutuante {
     grid-template-columns: 1fr 40px;
     width: calc(100% - 20px);
     min-height: 56px;
     padding: 8px 8px 8px 16px;
     gap: 8px;
+    border: 1px solid rgba(244, 237, 224, 0.12);
+    background: rgba(25, 19, 12, 0.72);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    box-shadow: 0 14px 42px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(244, 237, 224, 0.07);
   }
 
   .links { display: none; }
+  .fundo-topo { display: none; } /* no celular o topo já tem a barra de vidro */
 
   .marca { width: 96px; }
 
