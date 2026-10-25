@@ -1,0 +1,38 @@
+/* A dica (tooltip) do app, no lugar do title do navegador: diretivas/dicas.js. Uma só, no body. */
+.dica-app {
+  position: fixed;
+  z-index: 1000;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 8px 12px;
+  border: 1px solid rgba(244, 237, 224, 0.12);
+  border-radius: 8px;
+  background: rgba(16, 13, 8, 0.96);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  color: var(--cream);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.dica-app[data-lado='baixo'] { transform: translateY(-4px); }
+.dica-app.visivel { opacity: 1; transform: none; }
+/* a setinha, apontando para o elemento (a posição vem em --seta) */
+.dica-app::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--seta, 50%) - 5px);
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border: inherit;
+  transform: rotate(45deg);
+}
+.dica-app[data-lado='cima']::after { bottom: -6px; border-top: 0; border-left: 0; }
+.dica-app[data-lado='baixo']::after { top: -6px; border-bottom: 0; border-right: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .dica-app { transition: none; transform: none; }
+}

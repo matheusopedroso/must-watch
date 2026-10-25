@@ -10,6 +10,7 @@ import { createApp } from 'vue'
 import indicador from './diretivas/indicador'
 import surgir from './diretivas/surgir'
 import preCarregar from './diretivas/preCarregar'
+import { instalarDicas } from './diretivas/dicas'
 import { createPinia } from 'pinia'
 import { registerSW } from 'virtual:pwa-register'
 import { atualizarSeEscondido, prepararVersaoNova } from '@/composables/useVersaoNova'
@@ -128,6 +129,8 @@ router.onError((erro, para) => { if (ehArquivoDeDeployAntigo(erro)) recarregarUm
 app.directive('indicador', indicador) // fundo deslizante da aba ativa (v-indicador)
 app.directive('surgir', surgir) // imagem aparece com fade ao carregar (v-surgir)
 app.directive('pre-carregar', preCarregar) // detalhes do título buscados no toque/hover (v-pre-carregar)
+// as dicas do app no lugar do title nativo do navegador (todo elemento com title, sem mexer em nada)
+instalarDicas()
 
 // O localStorage já está disponível de imediato. A sincronização remota fica
 // para depois da primeira tela (iniciarFirebase, no fim), evitando que Auth/Firestore
