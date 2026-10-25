@@ -165,6 +165,10 @@ export function opcoesAdminPessoa({ desativada = false, semTmdb = false, dublage
       descricao: 'Ator ligado por engano: as dublagens vão para uma pessoa do app com o mesmo nome',
     },
     dublagens && {
+      id: 'transferir', icone: 'trocar', rotulo: 'Transferir dublagens',
+      descricao: 'Passar dublagens para outra pessoa (ex.: homônimo errado na importação)',
+    },
+    dublagens && {
       id: 'excluir', icone: 'excluir', rotulo: 'Excluir dublador',
       descricao: 'Dublador que não existe, criado por engano; não dá para desfazer', perigo: true,
     },

@@ -4,9 +4,10 @@
  * que abre primeiro e a ordem das abas). Quem carrega é usePessoa; as ações de admin,
  * useAdminPessoa; as regras (mesclar TMDB + complemento, situação, abas), utils/pessoa.js.
  *
- * Duas seções, na mesma ordem da página do título (Detalhes | Elenco): Detalhes (biografia, ficha
- * e destaques — components/pessoa/AbaDetalhesPessoa.vue) e Trabalhos (as categorias em pílulas:
- * Atuação, Atores dublados…).
+ * Sem abas, numa rolagem só (como o Perfil): o topo (foto, dados, biografia, ações e a ficha ao lado)
+ * e o conteúdo (components/pessoa/ConteudoPessoa.vue): faixas com limite e "Ver tudo (N)", que leva
+ * à lista completa de cada categoria, com rolagem infinita (views/TrabalhosPessoaView.vue). Os
+ * endereços antigos das abas (?secao=trabalhos&aba=…) abrem essa lista.
  */
 import { computed, defineAsyncComponent, ref, watch, watchEffect } from 'vue'
 import { seoNaoEncontrado, seoPessoa } from '@/utils/seo'
@@ -14,18 +15,16 @@ import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { imagem } from '@/services/tmdb/imagens'
 import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
-import { resumoSerie } from '@/services/tmdb/series'
 import { usePessoa } from '@/composables/usePessoa'
 import { useContaStore } from '@/stores/conta'
 import { lembrarNomeLatino } from '@/services/nomesLatinos'
 import { nomeForaDoLatim } from '@/utils/nomeLatino'
 import { useAdminPessoa } from '@/composables/useAdminPessoa'
 import { useDublagemDaPessoa } from '@/composables/useDublagemDaPessoa'
-import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { useCartaoDublador } from '@/composables/useCartaoDublador'
 import { useCreditosFicha } from '@/composables/useCreditosFicha'
-import { ABAS_PESSOA, ROTULO_SITUACAO, SECOES_PESSOA, abasDaPessoa, dadosDaPessoa, linkImdbDaPessoa, opcoesMaisDaPessoa, rotulosDeCreditos, situacaoDaPessoa } from '@/utils/pessoa'
+import { ROTULO_SITUACAO, abasDaPessoa, dadosDaPessoa, linkImdbDaPessoa, opcoesMaisDaPessoa, rotulosDeCreditos, situacaoDaPessoa } from '@/utils/pessoa'
 import { voltarOu } from '@/utils/navegacao'
 import { origemFoto } from '@/utils/origemFoto'
 import { descricaoDublador } from '@/utils/gerarDescricao'
@@ -38,19 +37,13 @@ import { useMediaQuery } from '@vueuse/core'
 import VozPrincipal from '@/components/pessoa/VozPrincipal.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import ModalSolicitarRemocao from '@/components/ModalSolicitarRemocao.vue'
-import ModalEpisodiosPessoa from '@/components/ModalEpisodiosPessoa.vue'
 import ModalTransferirDublagens from '@/components/ModalTransferirDublagens.vue'
 import ModalComplementoPessoa from '@/components/ModalComplementoPessoa.vue'
-import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
-import Abas from '@/components/Abas.vue'
-import AbaVozes from '@/components/pessoa/AbaVozes.vue'
-import AbaTitulosDublados from '@/components/pessoa/AbaTitulosDublados.vue'
-import AbaCreditos from '@/components/pessoa/AbaCreditos.vue'
-import AbaDetalhesPessoa from '@/components/pessoa/AbaDetalhesPessoa.vue'
-import ModalVozObras from '@/components/pessoa/ModalVozObras.vue'
-import ModalTituloDublado from '@/components/pessoa/ModalTituloDublado.vue'
+import ConteudoPessoa from '@/components/pessoa/ConteudoPessoa.vue'
+import ModaisTrabalhos from '@/components/pessoa/ModaisTrabalhos.vue'
+import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import BotaoSeguirDublador from '@/components/pessoa/BotaoSeguirDublador.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 
@@ -64,13 +57,9 @@ const route = useRoute()
 const router = useRouter()
 const ui = useUiStore()
 
-/* modais da pessoa: fecham ao trocar de pessoa */
-const vozAberta = ref(null)        // obras de um dublador/ator
-const tituloAberto = ref(null)     // atores dublados numa obra
-function fecharModais() {
-  vozAberta.value = null
-  tituloAberto.value = null
-}
+/* os modais dos trabalhos (obras de uma voz, atores num título, episódios): fecham ao trocar de pessoa */
+const modais = ref(null)
+const fecharModais = () => modais.value?.fechar()
 
 // página aberta a quem chega pelo link: seguir pede conta no beta, então só aparece para quem tem
 const conta = useContaStore()
@@ -87,22 +76,19 @@ watchEffect(() => {
   else if (erro.value) seoNaoEncontrado('Pessoa não encontrada')
 })
 
-// aba na URL (?aba=dublados): voltar para a página reabre a mesma aba.
-// Padrão: atuação (direção, para diretor); para pessoa só do app (sem TMDB), atores dublados.
-// Se a pessoa não tem essa categoria (ex.: só dirige dublagens), abre a primeira que ela tem.
-const abaPreferida = () => (semTmdb.value ? 'dublados' : ehDiretor ? 'direcao' : 'atuacao')
-const abaPessoa = useAbaNaUrl({
-  validas: ABAS_PESSOA,
-  padrao: () => {
-    const existentes = abasPessoa.value.map((a) => a.id)
-    return !existentes.length || existentes.includes(abaPreferida()) ? abaPreferida() : existentes[0]
-  },
-})
+/*
+ * Os endereços das abas antigas (?secao=trabalhos, ?aba=dublados — links compartilhados, avisos)
+ * abrem a lista completa daquela categoria na tela "Ver tudo".
+ */
+const rotaTrabalhos = (categoria = '') => ({ name: ehDiretor ? 'trabalhos-diretor' : 'trabalhos-ator', params: { id: id.value, categoria } })
+if (typeof route.query.aba === 'string' || route.query.secao === 'trabalhos') {
+  router.replace(rotaTrabalhos(typeof route.query.aba === 'string' ? route.query.aba : ''))
+}
 
 const {
   ehAdmin, desativada, menuAdmin, ocupadoAdmin, opcoesAdmin, escolherAdmin,
   completando, salvarComplemento, transferindo, transferirDublagens,
-} = useAdminPessoa(dados, { abaPessoa })
+} = useAdminPessoa(dados)
 
 /* ── situação, dublador ─────────────────────────────────────────────────────── */
 
@@ -156,8 +142,6 @@ const cartao = useCartaoDublador({ pessoa, dublagens, titulos: titulosDublados, 
 const rotulosCreditos = rotulosDeCreditos(ehDiretor)
 // direção e tradução das dublagens (fichas das obras), pelo nome: indices/creditosFicha
 const creditosFicha = useCreditosFicha(() => pessoa.value?.nome)
-const ROTULO_FICHA = { dirDublagem: 'Direção de dublagem', traducao: 'Tradução' }
-const obrasDaFicha = computed(() => (abaPessoa.value === 'dirDublagem' ? creditosFicha.direcao.value : creditosFicha.traducao.value))
 const creditosPessoa = computed(() => pessoa.value?.creditos || {})
 const abasPessoa = computed(() => abasDaPessoa({
   rotulos: rotulosCreditos,
@@ -168,46 +152,17 @@ const abasPessoa = computed(() => abasDaPessoa({
   dirDublagem: creditosFicha.direcao.value.length,
   traducao: creditosFicha.traducao.value.length,
 }))
-const rotuloCreditoAtual = computed(() => rotulosCreditos[abaPessoa.value] || 'Filmografia')
-const ehAbaCredito = computed(() => Object.hasOwn(rotulosCreditos, abaPessoa.value))
 
-/*
- * Detalhes | Trabalhos na URL (?secao=trabalhos; Detalhes é o padrão e não aparece). As
- * categorias seguem em ?aba= — e um link antigo só com ela (?aba=dublados) abre em Trabalhos.
- * Sem nenhum trabalho, só Detalhes — e sem a cápsula.
- */
-const temTrabalhos = computed(() => abasPessoa.value.length > 0)
-const secao = useAbaNaUrl({
-  validas: SECOES_PESSOA,
-  padrao: () => (temTrabalhos.value && route.query.aba ? 'trabalhos' : 'detalhes'),
-  parametro: 'secao',
-})
-const secoes = [{ id: 'detalhes', rotulo: 'Detalhes' }, { id: 'trabalhos', rotulo: 'Trabalhos' }]
 const ancoraSecoes = ref(null)
-// "Mais detalhes" do cartão da ficha: a aba Detalhes, rolando até ela
+// "Mais detalhes" do cartão da ficha: desce até o conteúdo
 function abrirDetalhes() {
-  secao.value = 'detalhes'
   ancoraSecoes.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
-
-/* "Ver todos" da aba Detalhes: a tela "Ver tudo" da categoria (TrabalhosPessoaView, rolagem infinita) */
-function verTrabalhos(aba) {
-  router.push({ name: ehDiretor ? 'trabalhos-diretor' : 'trabalhos-ator', params: { id: id.value, categoria: aba } })
-}
+// "Ver tudo (N)" de uma faixa: a lista completa da categoria (TrabalhosPessoaView, rolagem infinita)
+const verTudo = (categoria) => router.push(rotaTrabalhos(categoria))
 
 /* ── navegação e ações de visitante ─────────────────────────────────────────── */
 
-function abrirObra(obra) {
-  vozAberta.value = null
-  tituloAberto.value = null
-  ui.abrirDetalhes(obra)
-}
-function abrirPessoa(pessoaId) {
-  if (!pessoaId) return
-  vozAberta.value = null
-  tituloAberto.value = null
-  router.push({ name: 'ator', params: { id: pessoaId } })
-}
 // volta se veio de outra tela do app; chegou por link de fora, vai para '/busca' (utils/navegacao.js)
 const voltar = () => voltarOu(router, conta.acesso ? '/busca' : '/dubladores') // visitante: a Busca é do beta
 
@@ -224,27 +179,6 @@ function aoEnviarRemocao() {
   ui.avisar('Pedido enviado ✓ Será analisado em breve.')
 }
 
-/* ── episódios da pessoa numa série (modal separado por temporada) ──────────── */
-
-const modalEpisodios = ref(null)   // { serieId, titulo, temporadas, personagem }
-const abrindoEpisodios = ref(null) // chave da série enquanto busca as temporadas
-async function abrirEpisodios(obra) {
-  if (!obra?.id || abrindoEpisodios.value) return
-  abrindoEpisodios.value = obra.chave
-  try {
-    const serie = await resumoSerie(obra.id)
-    modalEpisodios.value = {
-      serieId: Number(obra.id),
-      titulo: obra.titulo,
-      temporadas: serie?.seasons || [],
-      personagem: obra.personagem || null,
-    }
-  } catch {
-    ui.avisar('Não deu para carregar as temporadas desta série')
-  } finally {
-    abrindoEpisodios.value = null
-  }
-}
 </script>
 
 <template>
@@ -347,18 +281,9 @@ async function abrirEpisodios(obra) {
 
       <main class="conteudo">
         <div ref="ancoraSecoes" class="ancora-abas" aria-hidden="true"></div>
-        <Abas
-          v-if="temTrabalhos"
-          v-model="secao"
-          :abas="secoes"
-          variante="capsula"
-          rotulo="Seções da pessoa"
-          class="abas-secao-pessoa"
-        />
-
-        <AbaDetalhesPessoa
-          v-if="secao === 'detalhes'"
-          :key="`detalhes-${id}`"
+        <!-- tudo numa rolagem só: faixas com limite e "Ver tudo (N)" para a lista completa -->
+        <ConteudoPessoa
+          :key="`conteudo-${id}`"
           :pessoa="pessoa"
           :eh-diretor="ehDiretor"
           :dublagens="dublagens"
@@ -369,87 +294,11 @@ async function abrirEpisodios(obra) {
           :traducao="creditosFicha.traducao.value"
           :links="complemento?.links || {}"
           :sem-ficha="fichaAoLado"
-          @abrir-voz="vozAberta = $event"
-          @ver-trabalhos="verTrabalhos"
+          :categorias="abasPessoa"
+          @abrir-voz="modais?.abrirVoz($event)"
+          @ver-tudo="verTudo"
         />
-
-        <template v-else>
-          <Abas
-            v-if="abasPessoa.length > 1"
-            v-model="abaPessoa"
-            :abas="abasPessoa"
-            rotulo="Categorias de trabalho"
-            esquerda
-            class="abas-pessoa"
-          />
-
-          <!-- cada tipo de aba é um componente (components/pessoa); :key="id" recomeça a busca ao trocar de pessoa -->
-          <AbaVozes
-            v-if="abaPessoa === 'dubladores'"
-            :key="`vozes-${id}`"
-            :grupos="vozesDoAtor"
-            rotulo="Dubladores"
-            singular="dublador"
-            plural="dubladores"
-            placeholder="Buscar por dublador, título ou personagem"
-            vazio="Nenhum dublador encontrado para essa busca."
-            @abrir="vozAberta = $event"
-          />
-
-          <AbaVozes
-            v-if="abaPessoa === 'dublados'"
-            :key="`dublados-${id}`"
-            :grupos="atoresDublados"
-            rotulo="Atores dublados"
-            singular="ator"
-            plural="atores"
-            placeholder="Buscar por ator, título ou personagem"
-            vazio="Nenhum ator encontrado para essa busca."
-            @abrir="vozAberta = $event"
-          >
-            <template #acoes>
-              <button
-                v-if="ehAdmin"
-                class="transferir-dublagens"
-                type="button"
-                title="Passar estas dublagens para outra pessoa (ex.: homônimo errado)"
-                @click="transferindo = true"
-              >
-                <IconeApp nome="trocar" />
-                Transferir
-              </button>
-            </template>
-          </AbaVozes>
-
-          <AbaTitulosDublados
-            v-if="abaPessoa === 'titulos'"
-            :key="`titulos-${id}`"
-            :titulos="titulosDublados"
-            :nome-pessoa="pessoa?.nome || ''"
-            @abrir="tituloAberto = $event"
-          />
-
-          <CreditoDublagem v-if="['dubladores', 'dublados', 'titulos'].includes(abaPessoa)" />
-
-          <AbaCreditos
-            v-if="ehAbaCredito"
-            :key="`creditos-${id}`"
-            :aba="abaPessoa"
-            :rotulo="rotuloCreditoAtual"
-            :obras="creditosPessoa[abaPessoa] || []"
-            :tem-adulto-oculto="Boolean(pessoa.obras?.some((obra) => obra.adulto))"
-            @episodios="abrirEpisodios"
-          />
-
-          <!-- direção e tradução das dublagens: o mesmo cartão de crédito, com "Delart · 2011" -->
-          <AbaCreditos
-            v-if="ROTULO_FICHA[abaPessoa]"
-            :key="`ficha-${id}-${abaPessoa}`"
-            :aba="abaPessoa"
-            :rotulo="ROTULO_FICHA[abaPessoa]"
-            :obras="obrasDaFicha"
-          />
-        </template>
+        <CreditoDublagem v-if="ehDublador" />
       </main>
       <ModalAcoes
         :aberto="menuAdmin"
@@ -513,30 +362,8 @@ async function abrirEpisodios(obra) {
       @fechar="transferindo = false"
     />
 
-    <ModalVozObras
-      :voz="vozAberta"
-      :nome-pessoa="pessoa?.nome || ''"
-      @abrir-obra="abrirObra"
-      @abrir-pessoa="abrirPessoa"
-      @fechar="vozAberta = null"
-    />
-
-    <ModalTituloDublado
-      :titulo="tituloAberto"
-      :nome-pessoa="pessoa?.nome || ''"
-      @abrir-obra="abrirObra"
-      @abrir-pessoa="abrirPessoa"
-      @fechar="tituloAberto = null"
-    />
-
-    <ModalEpisodiosPessoa
-      :aberto="Boolean(modalEpisodios)"
-      :serie-id="modalEpisodios?.serieId ?? null"
-      :temporadas="modalEpisodios?.temporadas ?? []"
-      :titulo-serie="modalEpisodios?.titulo ?? ''"
-      :pessoa="modalEpisodios && pessoa ? { id: pessoa.id, nome: pessoa.nome, personagem: modalEpisodios.personagem } : null"
-      @fechar="modalEpisodios = null"
-    />
+    <!-- obras de uma voz, atores num título, episódios numa série (components/pessoa/ModaisTrabalhos.vue) -->
+    <ModaisTrabalhos ref="modais" :pessoa="pessoa" />
   </div>
 
 </template>

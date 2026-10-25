@@ -3,7 +3,7 @@
  * dublador), desativar nas buscas, sincronizar com o TMDB, "não é dublador", excluir dublador
  * e transferir dublagens. As opções do menu são regra pura: utils/pessoa.js.
  *
- *   const admin = useAdminPessoa(usePessoa(...), { abaPessoa })
+ *   const admin = useAdminPessoa(usePessoa(...))
  *
  * Quem grava são as stores (pessoas, dublagens); aqui só confirma, avisa e atualiza a tela.
  */
@@ -22,7 +22,6 @@ import { plural } from '@/utils/midia'
 
 export function useAdminPessoa(
   { id, semTmdb, pessoa, pessoaBase, dublagens, perfilDublador, dubladoresDoAtor, recarregarDublagem },
-  { abaPessoa },
 ) {
   const route = useRoute()
   const router = useRouter()
@@ -142,7 +141,7 @@ export function useAdminPessoa(
       ui.avisar('Não foi possível transferir as dublagens')
       return
     }
-    if (await recarregarDublagem(origemId) && !dublagens.value.length) abaPessoa.value = 'atuacao'
+    await recarregarDublagem(origemId)
     ui.avisar(`${plural(r.transferidas, 'dublagem transferida', 'dublagens transferidas')} para ${destino.nome} ✓`)
   }
 
@@ -162,6 +161,8 @@ export function useAdminPessoa(
     desativar: alternarDesativada,
     sincronizar: sincronizarComTmdb,
     'nao-dublador': naoEDublador,
+    // a página não tem mais a aba "Atores dublados", onde ficava o botão: agora vem do menu
+    transferir: () => { transferindo.value = true },
     excluir: excluirDublador,
   }
   const escolherAdmin = (acao) => ACOES[acao]?.()

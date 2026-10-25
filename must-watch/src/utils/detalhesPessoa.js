@@ -1,5 +1,5 @@
 /*
- * A aba Detalhes da página de pessoa (components/pessoa/AbaDetalhesPessoa.vue), na parte que
+ * A aba Detalhes da página de pessoa (components/pessoa/ConteudoPessoa.vue), na parte que
  * é só REGRA. Tudo sai do que a página já carregou — créditos do TMDB e dublagens do app —,
  * então a aba não faz nenhuma consulta a mais. Testes em tests/detalhes-pessoa.test.mjs.
  */

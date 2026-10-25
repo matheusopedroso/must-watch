@@ -1,12 +1,14 @@
 <script setup>
 /*
- * Aba Detalhes da página de pessoa (a outra é Trabalhos): a ficha (área,
- * carreira, números da dublagem), os estúdios onde mais dublou, "Conhecido por", os lançamentos
- * mais novos com a voz dela, quem ela mais dublou e quem a dubla no Brasil. "Na internet": os
- * links que vieram do Wikidata (Instagram, X, IMDb, Wikipédia; utils/origemPessoa.js).
+ * O conteúdo da página da pessoa, numa rolagem só (sem abas, como o Perfil): a ficha e os links
+ * (no celular e no tablet; no computador a ficha vai no cartão do topo), e as faixas — Títulos
+ * dublados (os mais recentes primeiro), Quem mais dublou, Conhecido por, os estúdios, Vozes no
+ * Brasil, Direção de dublagem e Tradução —, cada uma com um limite e "Ver tudo (N)", que leva à lista
+ * completa com rolagem infinita (TrabalhosPessoaView). No fim, "Outros trabalhos": as categorias do
+ * TMDB que não têm faixa (Produção, Roteiro…), também para a lista completa.
  * Tudo sai do que a página já carregou — nenhuma consulta a mais. As regras ficam em
  * utils/detalhesPessoa.js; os modais são da página, aqui só se avisa o que abrir.
- * A biografia foi para o topo da página (components/pessoa/BiografiaPessoa.vue).
+ * A biografia fica no topo (components/pessoa/BiografiaPessoa.vue).
  */
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -31,6 +33,7 @@ const props = defineProps({
   links: { type: Object, default: () => ({}) },        // { instagram, x, imdb, wikipedia } do Wikidata
   // no computador a ficha vai no cartão ao lado do topo (PessoaView): aqui ela some, para não repetir
   semFicha: { type: Boolean, default: false },
+  categorias: { type: Array, default: () => [] }, // as de utils/pessoa.js → abasDaPessoa, com o total
 })
 
 /* "Na internet": só os sites conhecidos, na ordem abaixo (o endereço já foi conferido ao salvar) */
@@ -41,17 +44,28 @@ const SITES = [
   { id: 'wikipedia', rotulo: 'Wikipédia' },
 ]
 const linksDaPessoa = computed(() => SITES.filter((s) => typeof props.links?.[s.id] === 'string').map((s) => ({ ...s, url: props.links[s.id] })))
-const emit = defineEmits(['abrir-voz', 'ver-trabalhos'])
+const emit = defineEmits(['abrir-voz', 'ver-tudo'])
 
-const LIMITE_VOZES = 4
+const LIMITE_VOZES = 8
+const LIMITE_FAIXA = 20
+// o total de uma categoria (0 = a pessoa não tem): é o que o "Ver tudo (N)" mostra
+const totalDe = (id) => props.categorias.find((c) => c.id === id)?.total || 0
 
 const ficha = computed(() => (props.semFicha ? [] : fichaDaPessoa({
   pessoa: props.pessoa, creditos: props.pessoa.creditos, dublagens: props.dublagens,
   direcaoDublagem: props.direcaoDublagem, traducao: props.traducao,
 })))
 const estudios = computed(() => estudiosFrequentes(props.dublagens).map((e) => ({ ...e, id: slugEstudio(e.nome) })))
-const conhecidas = computed(() => conhecidoPor(props.pessoa.creditos, { ehDiretor: props.ehDiretor }))
-const recentes = computed(() => dublagensRecentes(props.titulos))
+// Títulos dublados: os mais recentes primeiro (era a faixa "Lançamentos mais recentes")
+const recentes = computed(() => dublagensRecentes(props.titulos, LIMITE_FAIXA))
+// "Conhecido por" leva à categoria principal: Atuação (Direção, para diretor)
+const principal = computed(() => (props.ehDiretor ? 'direcao' : 'atuacao'))
+const conhecidasCompleto = computed(() => conhecidoPor(props.pessoa.creditos, { ehDiretor: props.ehDiretor, limite: LIMITE_FAIXA }))
+// direção e tradução das dublagens: "Delart · 2011" embaixo do cartão
+const infoFicha = (o) => [o.estudio, o.ano].filter(Boolean).join(' · ')
+/* as categorias que não têm faixa própria (Produção, Roteiro, Direção para ator…) */
+const COM_FAIXA = new Set(['titulos', 'dublados', 'dubladores', 'dirDublagem', 'traducao'])
+const outrasCategorias = computed(() => props.categorias.filter((c) => !COM_FAIXA.has(c.id) && c.id !== principal.value))
 // linha de baixo do cartão: o personagem, como na faixa "Com a voz de…" da Início
 const infoConhecida = (o) => o.personagem || o.ano || ''
 const infoRecente = (t) => (t.atores?.[0]?.personagem ? `Voz de ${t.atores[0].personagem}` : t.ano || '')
@@ -62,12 +76,12 @@ const blocosVozes = computed(() => [
   { id: 'dubladores', titulo: 'Vozes no Brasil', icone: 'microfone', grupos: props.vozes, todos: plural(props.vozes.length, 'dublador', 'dubladores') },
 ].filter((b) => b.grupos.length))
 
-const vazia = computed(() => !ficha.value.length && !conhecidas.value.length
+const vazia = computed(() => !ficha.value.length && !conhecidasCompleto.value.length
   && !props.dublagens.length && !props.vozes.length)
 </script>
 
 <template>
-  <section class="painel detalhes-pessoa">
+  <section class="painel conteudo-pessoa">
     <div v-if="ficha.length || linksDaPessoa.length" class="sobre-pessoa">
 
       <dl v-if="ficha.length" class="ficha-tecnica">
@@ -95,7 +109,48 @@ const vazia = computed(() => !ficha.value.length && !conhecidas.value.length
       </div>
     </div>
 
-    <!-- os blocos usam o cabeçalho das seções da Início (ícone redondo + título), como as faixas -->
+    <!-- as faixas usam o cabeçalho das seções da Início (ícone redondo + título) -->
+    <FaixaObrasPessoa
+      id="pessoa-titulos"
+      titulo="Títulos dublados"
+      icone="microfone"
+      :obras="recentes"
+      :info="infoRecente"
+      :total="totalDe('titulos')"
+      @ver-tudo="emit('ver-tudo', 'titulos')"
+    />
+
+    <section v-for="bloco in blocosVozes.filter((b) => b.id === 'dublados')" :key="bloco.id" class="bloco-pessoa" :aria-labelledby="`pessoa-${bloco.id}-titulo`">
+      <CabecalhoSecao :id="`pessoa-${bloco.id}`" :titulo="bloco.titulo" :setas="false">
+        <template #icone><span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp :nome="bloco.icone" /></span></template>
+        <template #acao>
+          <button class="ver-todos" type="button" @click="emit('ver-tudo', bloco.id)">Ver tudo ({{ bloco.grupos.length }})</button>
+        </template>
+      </CabecalhoSecao>
+      <div class="grade-vozes d-grid gap-sx">
+        <CartaoVoz
+          v-for="v in bloco.grupos.slice(0, LIMITE_VOZES)"
+          :key="v.chave"
+          :title="`Ver as dublagens de ${v.nome}`"
+          :nome="v.nome"
+          :detalhe="plural(v.obras.length, 'título', 'títulos')"
+          :resumo="resumoDasObras(v)"
+          :foto="v.foto"
+          @click="emit('abrir-voz', v)"
+        />
+      </div>
+    </section>
+
+    <FaixaObrasPessoa
+      id="pessoa-conhecido"
+      titulo="Conhecido por"
+      icone="estrela"
+      :obras="conhecidasCompleto"
+      :info="infoConhecida"
+      :total="totalDe(principal)"
+      @ver-tudo="emit('ver-tudo', principal)"
+    />
+
     <!-- estúdios: cada um leva à página do estúdio -->
     <section v-if="estudios.length" class="bloco-pessoa" aria-labelledby="pessoa-estudios-titulo">
       <CabecalhoSecao id="pessoa-estudios" titulo="Estúdios onde mais dublou" :setas="false">
@@ -115,14 +170,11 @@ const vazia = computed(() => !ficha.value.length && !conhecidas.value.length
       </div>
     </section>
 
-    <FaixaObrasPessoa id="pessoa-conhecido" titulo="Conhecido por" icone="estrela" :obras="conhecidas" :info="infoConhecida" />
-    <FaixaObrasPessoa id="pessoa-recentes" titulo="Lançamentos mais recentes" icone="tela" :obras="recentes" :info="infoRecente" />
-
-    <section v-for="bloco in blocosVozes" :key="bloco.id" class="bloco-pessoa" :aria-labelledby="`pessoa-${bloco.id}-titulo`">
+    <section v-for="bloco in blocosVozes.filter((b) => b.id === 'dubladores')" :key="bloco.id" class="bloco-pessoa" :aria-labelledby="`pessoa-${bloco.id}-titulo`">
       <CabecalhoSecao :id="`pessoa-${bloco.id}`" :titulo="bloco.titulo" :setas="false">
         <template #icone><span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp :nome="bloco.icone" /></span></template>
-        <template v-if="bloco.grupos.length > LIMITE_VOZES" #acao>
-          <button class="ver-todos" type="button" @click="emit('ver-trabalhos', bloco.id)">Ver {{ bloco.todos }}</button>
+        <template #acao>
+          <button class="ver-todos" type="button" @click="emit('ver-tudo', bloco.id)">Ver tudo ({{ bloco.grupos.length }})</button>
         </template>
       </CabecalhoSecao>
       <div class="grade-vozes d-grid gap-sx">
@@ -139,13 +191,44 @@ const vazia = computed(() => !ficha.value.length && !conhecidas.value.length
       </div>
     </section>
 
+    <FaixaObrasPessoa
+      id="pessoa-dir-dublagem"
+      titulo="Direção de dublagem"
+      icone="microfone"
+      :obras="direcaoDublagem"
+      :info="infoFicha"
+      :total="direcaoDublagem.length"
+      @ver-tudo="emit('ver-tudo', 'dirDublagem')"
+    />
+    <FaixaObrasPessoa
+      id="pessoa-traducao"
+      titulo="Tradução"
+      icone="editar"
+      :obras="traducao"
+      :info="infoFicha"
+      :total="traducao.length"
+      @ver-tudo="emit('ver-tudo', 'traducao')"
+    />
+
+    <!-- as categorias do TMDB sem faixa própria: direto para a lista completa -->
+    <section v-if="outrasCategorias.length" class="bloco-pessoa" aria-labelledby="pessoa-outros-titulo">
+      <CabecalhoSecao id="pessoa-outros" titulo="Outros trabalhos" :setas="false">
+        <template #icone><span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp nome="tela" /></span></template>
+      </CabecalhoSecao>
+      <div class="d-flex flex-wrap gap-sx">
+        <button v-for="c in outrasCategorias" :key="c.id" class="chip d-flex align-center gap-sx" type="button" @click="emit('ver-tudo', c.id)">
+          {{ c.rotulo }}<span class="estudio-total">{{ c.total }}</span>
+        </button>
+      </div>
+    </section>
+
     <p v-if="vazia" class="vazio">Ainda não há detalhes sobre {{ pessoa.nome }}.</p>
   </section>
 </template>
 
 <style scoped>
 .icone-link { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.detalhes-pessoa { animation: subir 0.25s ease both; }
+.conteudo-pessoa { animation: subir 0.25s ease both; }
 /* a ficha abre a aba (a biografia foi para o topo): sem a linha e o respiro de cima */
 .ficha-tecnica:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .sobre-pessoa .ficha-tecnica { max-width: 720px; }
