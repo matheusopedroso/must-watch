@@ -91,3 +91,17 @@ export const avisoExcluido = (nome, total) => `${nome} excluído de ${plural(tot
 
 /* o resumo do cartão no filtro "Parecidos": com quem ele parece */
 export const resumoDoParecido = (alvo) => (alvo ? `Parecido com ${alvo.nome} (${detalheDoDublador(alvo)})` : '')
+
+/*
+ * A ordem da tela de Dubladores. Padrão: quem tem mais títulos (as vozes conhecidas, quase
+ * sempre com foto, abrem a grade); A → Z fica no "Ordenar". Empate = pelo nome.
+ */
+export const ORDENS_DUBLADORES = [
+  { id: 'titulos', rotulo: 'Mais títulos', icone: 'trofeu' },
+  { id: 'nome', rotulo: 'Nome A → Z', icone: 'az' },
+]
+const porNome = (a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR')
+export function ordenarDubladores(lista = [], ordem = 'titulos') {
+  const copia = [...(lista || [])]
+  return ordem === 'nome' ? copia.sort(porNome) : copia.sort((a, b) => (b.obras || 0) - (a.obras || 0) || porNome(a, b))
+}

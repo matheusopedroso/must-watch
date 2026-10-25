@@ -1,6 +1,9 @@
 <script setup>
 /*
- * Todos os dubladores cadastrados, com busca e "carregar mais" (mesmo molde de /estudios).
+ * Todos os dubladores cadastrados, no padrão das telas de conteúdo: TopoPagina + BarraFiltros (busca,
+ * Ordenar) + grade de retratos em pé (pessoa/RetratoVoz.vue, 6 por linha), "N títulos" no canto e o
+ * principal título embaixo. Ordem padrão: mais títulos (utils/dubladores.js → ordenarDubladores);
+ * A → Z no "Ordenar". Carrega de 48 em 48, sozinho ao chegar perto do fim.
  * Desativados (homônimos, duplicados) não aparecem para o público.
  * Admin: vê os desativados com selo, filtra os sem TMDB (criados pela importação)
  * e, pelo menu de cada cartão, age sobre o dublador (composables/useAcoesDublador.js).
@@ -18,14 +21,17 @@ import { ehIdLocal } from '@/utils/pessoaLocal'
 import { naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
 import { duplicadosDeNomeIgual, duplicadosParecidos } from '@/utils/dubladorParecido'
 import {
-  FILTROS_ADMIN, apareceNaLista, detalheDoDublador as detalhe, opcoesDoDublador, resumoDoDublador as resumo, resumoDoParecido,
+  FILTROS_ADMIN, ORDENS_DUBLADORES, apareceNaLista, opcoesDoDublador, ordenarDubladores, resumoDoDublador as resumo, resumoDoParecido,
 } from '@/utils/dubladores'
+import { useColunasGrade } from '@/composables/useColunasGrade'
 import BotaoAtualizar from '@/components/BotaoAtualizar.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
-import CabecalhoTela from '@/components/CabecalhoTela.vue'
-import CartaoVoz from '@/components/CartaoVoz.vue'
+import TopoPagina from '@/components/TopoPagina.vue'
+import BarraFiltros from '@/components/BarraFiltros.vue'
+import BotaoOrdenar from '@/components/BotaoOrdenar.vue'
+import RetratoVoz from '@/components/pessoa/RetratoVoz.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 
 const router = useRouter()
@@ -45,7 +51,16 @@ const parecidos = computed(() => (ehAdmin.value && filtro.value === 'parecidos'
 const nomeDe = (d) => pessoas.complementoDe(d.id)?.nome || d.nome
 const fotoDe = (d) => pessoas.fotoFinal(d.id, d.foto)
 
-const lista = computed(() => dubladores.ordenados)
+/* a ordem: mais títulos (padrão) ou A → Z */
+const ordem = ref('titulos')
+const ordensAbertas = ref(false)
+const infoOrdem = computed(() => ORDENS_DUBLADORES.find((o) => o.id === ordem.value) || ORDENS_DUBLADORES[0])
+const opcoesDeOrdem = computed(() => ORDENS_DUBLADORES.map((o) => ({ id: o.id, rotulo: o.rotulo, icone: o.icone, ativa: o.id === ordem.value })))
+const lista = computed(() => ordenarDubladores(dubladores.itens, ordem.value))
+// 6 por linha no computador, como as outras grades (sempre no Padrão)
+const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
+/* a linha embaixo do nome: o principal título (no filtro Parecidos, com quem parece) */
+const linhaDe = (d) => (filtro.value === 'parecidos' ? resumoDoParecido(parecidos.value.get(d.id)) : d.titulos[0] || '')
 const listaDubladores = useListaPesquisavel(lista, {
   textoDe: (d) => [nomeDe(d), ...d.titulos, ...d.estudios],
   filtro: (d) => apareceNaLista({
@@ -53,9 +68,9 @@ const listaDubladores = useListaPesquisavel(lista, {
     suspeito: filtro.value === 'suspeitos' && naoEhNomeDePessoa(d.nome),
     parecido: parecidos.value.has(d.id),
   }),
-  porPagina: 24,
+  porPagina: 48,
 })
-watch(filtro, () => listaDubladores.voltarAoInicio())
+watch([filtro, ordem], () => listaDubladores.voltarAoInicio())
 
 // complemento (nome/foto) só de quem está na tela
 watch(
@@ -94,28 +109,31 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
 </script>
 
 <template>
-  <CabecalhoTela titulo="Dubladores" subtitulo="vozes da dublagem brasileira" />
+  <TopoPagina titulo="Dubladores" :resumo="`${listaDubladores.filtrados.value.length.toLocaleString('pt-BR')} ${listaDubladores.filtrados.value.length === 1 ? 'voz' : 'vozes'}`" descricao="As vozes da dublagem brasileira: os personagens que fizeram e os filmes e séries de cada uma.">
+    <template v-if="ehAdmin" #direita>
+      <div class="filtros-admin d-flex flex-wrap align-center justify-end gap-sx">
+        <button
+          v-for="f in FILTROS_ADMIN"
+          :key="f.id"
+          class="chip claro"
+          :class="{ ativo: filtro === f.id }"
+          type="button"
+          :aria-pressed="filtro === f.id"
+          @click="filtro = f.id"
+        >{{ f.rotulo }}</button>
+      </div>
+    </template>
+  </TopoPagina>
+
+  <BarraFiltros>
+    <BuscaLista v-model="listaDubladores.busca.value" class="busca" :aproximado="listaDubladores.aproximado.value" placeholder="Buscar dublador, título ou estúdio" rotulo="Buscar dubladores" />
+    <template #direita>
+      <BotaoAtualizar v-if="conta.acesso" :carregando="carregando" @atualizar="carregar(true)" />
+      <BotaoOrdenar :atual="infoOrdem.rotulo" :ativo="ordem !== ORDENS_DUBLADORES[0].id" @click="ordensAbertas = true" />
+    </template>
+  </BarraFiltros>
 
   <div class="dubladores">
-    <div class="topo">
-      <BuscaLista v-model="listaDubladores.busca.value" :aproximado="listaDubladores.aproximado.value" placeholder="Buscar dublador, título ou estúdio" rotulo="Buscar dubladores" />
-      <div class="filtros">
-        <template v-if="ehAdmin">
-          <button
-            v-for="f in FILTROS_ADMIN"
-            :key="f.id"
-            class="chip"
-            :class="{ ativo: filtro === f.id }"
-            type="button"
-            @click="filtro = f.id"
-          >
-            {{ f.rotulo }}
-          </button>
-        </template>
-        <BotaoAtualizar v-if="conta.acesso" :carregando="carregando" @atualizar="carregar(true)" />
-      </div>
-    </div>
-
     <div v-if="ehAdmin && filtro === 'parecidos' && (seguros.length || juntandoVarios)" class="d-flex flex-wrap align-center gap-sx m-b-default">
       <button class="btn primary radius-md smaller" type="button" :disabled="Boolean(juntandoVarios)" @click="juntarVarios(seguros)">
         {{ juntandoVarios ? `Juntando… faltam ${juntandoVarios}` : `Juntar os de nome igual (${seguros.length})` }}
@@ -123,34 +141,36 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
       <small class="txt-color-muted">Os de uma letra de diferença ficam para conferir um a um, pelo "⋮".</small>
     </div>
 
-    <p class="contagem">
-      {{ listaDubladores.filtrados.value.length }} {{ listaDubladores.filtrados.value.length === 1 ? 'dublador' : 'dubladores' }}
-    </p>
-
-    <!-- primeira carga: esqueleto no formato dos cartões -->
-    <div v-if="carregando && !lista.length" class="grade" aria-busy="true">
-      <div v-for="n in 12" :key="n" class="esqueleto cartao-esqueleto"></div>
+    <!-- primeira carga: esqueleto no formato dos retratos -->
+    <div v-if="carregando && !lista.length" class="grade-colunas" :style="colunas" aria-busy="true">
+      <div v-for="n in 12" :key="n" class="d-grid gap-sx">
+        <div class="esqueleto esq-foto radius-default"></div>
+        <div class="esqueleto esq-texto"></div>
+      </div>
     </div>
 
-    <div v-else-if="listaDubladores.visiveis.value.length" class="grade">
-      <div v-for="d in listaDubladores.visiveis.value" :key="d.id" class="item">
-        <CartaoVoz
+    <ul v-else-if="listaDubladores.visiveis.value.length" class="grade-colunas m-0 p-0" :style="colunas">
+      <li v-for="d in listaDubladores.visiveis.value" :key="d.id" class="voz">
+        <RetratoVoz
           :nome="nomeDe(d)"
-          :foto="fotoDe(d)"
-          :detalhe="detalhe(d)"
-          :resumo="filtro === 'parecidos' ? resumoDoParecido(parecidos.get(d.id)) : resumo(d)"
-          :selo="ehAdmin && pessoas.estaDesativada(d.id) ? 'Desativado' : ''"
+          :foto="fotoDe(d) || ''"
+          :total="d.obras"
+          :selo="ehAdmin && pessoas.estaDesativada(d.id) ? 'Desativado' : null"
+          :resumo="linhaDe(d)"
           :title="`Ver a página de ${nomeDe(d)}`"
           @click="abrir(d)"
         />
+        <!-- fora do retrato (que é um botão): botão dentro de botão não vale -->
         <BotaoMaisAcoes
           v-if="ehAdmin"
+          class="acoes"
+          compacto
           :ocupado="excluindo === d.id || sincronizando === d.id || marcando === d.id || completando === d.id || juntando === d.id"
           :rotulo="`Opções de ${nomeDe(d)}`"
           @click="dubladorMenu = d"
         />
-      </div>
-    </div>
+      </li>
+    </ul>
 
     <p v-else class="vazio">
       {{ lista.length ? 'Nenhum dublador encontrado para essa busca.' : 'Nenhum dublador cadastrado ainda.' }}
@@ -164,73 +184,29 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
       @escolher="escolher"
       @fechar="dubladorMenu = null"
     />
+    <ModalAcoes :aberto="ordensAbertas" titulo="Ordenar" subtitulo="Dubladores" :opcoes="opcoesDeOrdem" @escolher="ordem = $event" @fechar="ordensAbertas = false" />
 
-    <BotaoCarregarMais
-      v-if="listaDubladores.restantes.value > 0"
-      :restantes="listaDubladores.restantes.value"
-      @carregar="listaDubladores.carregarMais()"
-    />
+    <div v-if="listaDubladores.restantes.value > 0" class="mais d-flex justify-center">
+      <BotaoCarregarMais automatico :restantes="listaDubladores.restantes.value" @carregar="listaDubladores.carregarMais()" />
+    </div>
   </div>
 </template>
 
 <style scoped>
-.dubladores {
-  width: min(1040px, calc(100% - 32px));
-  margin: 0 auto 48px;
+.dubladores { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto 48px; }
+.voz { position: relative; min-width: 0; list-style: none; animation: subir 0.25s ease both; }
+/* o "⋮" do admin no canto da foto (o "N títulos" fica no outro canto) */
+.acoes {
+  position: absolute; top: 8px; right: 8px;
+  /* o vidro escuro do "×" das Vozes que você segue: aparece sobre foto clara ou escura */
+  border: 1px solid rgba(244, 237, 224, 0.16); background: rgba(20, 16, 10, 0.72); color: var(--cream);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
-/* minmax(0, 1fr): a coluna não cresce até a largura natural da busca (estourava em 320 px) */
-.topo {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-}
-.topo :deep(.busca-lista) {
-  margin: 0;
-}
-.filtros {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-.contagem {
-  margin: 16px 4px 8px;
-  color: var(--muted);
-  font-family: var(--ui);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-/* 2 por linha; 1 no celular */
-.grade {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-@media (max-width: 640px) {
-  .grade {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-/* cartão + menu de ações (admin) lado a lado */
-.item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  animation: subir 0.25s ease both;
-}
-.item > :first-child {
-  flex: 1;
-}
-.cartao-esqueleto {
-  height: 70px;
-  border-radius: 14px;
-}
-.vazio {
-  color: var(--muted);
-  text-align: center;
-}
+.acoes:hover { background: rgba(20, 16, 10, 0.9); border-color: rgba(var(--gold-rgb), 0.5); }
+.busca { width: min(400px, 100%); }
+.busca :deep(.busca-lista) { margin: 0; }
+.esq-foto { aspect-ratio: 3 / 4; }
+.esq-texto { height: 14px; width: 70%; border-radius: 8px; }
+.mais { margin-top: 24px; }
+.vazio { padding-top: 32px; color: var(--muted); text-align: center; }
 </style>

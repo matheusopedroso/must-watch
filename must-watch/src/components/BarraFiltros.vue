@@ -27,6 +27,8 @@
   margin: 0 auto 24px;
 }
 .filtros {
+  /* ocupa o que sobra: assim uma busca dentro dela pode ter largura própria (min(400px, 100%)) */
+  flex: 1 1 auto;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
