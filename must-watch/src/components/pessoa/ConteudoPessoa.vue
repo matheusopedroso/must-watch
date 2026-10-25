@@ -14,10 +14,11 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { rotaEstudio } from '@/utils/rotasPessoa'
 import { slugEstudio } from '@/services/firebase/estudios'
-import { conhecidoPor, dublagensRecentes, estudiosFrequentes, fichaDaPessoa, resumoDasObras } from '@/utils/detalhesPessoa'
+import { conhecidoPor, dublagensRecentes, estudiosFrequentes, fichaDaPessoa } from '@/utils/detalhesPessoa'
 import { plural } from '@/utils/midia'
 import CabecalhoSecao from '@/components/CabecalhoSecao.vue'
-import CartaoVoz from '@/components/CartaoVoz.vue'
+import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
+import RetratoVoz from './RetratoVoz.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import FaixaObrasPessoa from './FaixaObrasPessoa.vue'
 
@@ -46,7 +47,7 @@ const SITES = [
 const linksDaPessoa = computed(() => SITES.filter((s) => typeof props.links?.[s.id] === 'string').map((s) => ({ ...s, url: props.links[s.id] })))
 const emit = defineEmits(['abrir-voz', 'ver-tudo'])
 
-const LIMITE_VOZES = 8
+const LIMITE_VOZES = 20 // num trilho, como as faixas de títulos
 const LIMITE_FAIXA = 20
 // o total de uma categoria (0 = a pessoa não tem): é o que o "Ver tudo (N)" mostra
 const totalDe = (id) => props.categorias.find((c) => c.id === id)?.total || 0
@@ -127,18 +128,19 @@ const vazia = computed(() => !ficha.value.length && !conhecidasCompleto.value.le
           <button class="ver-todos" type="button" @click="emit('ver-tudo', bloco.id)">Ver tudo ({{ bloco.grupos.length }})</button>
         </template>
       </CabecalhoSecao>
-      <div class="grade-vozes d-grid gap-sx">
-        <CartaoVoz
+      <!-- retratos em pé, com quantas vezes no canto; tocar abre as obras (o modal da página) -->
+      <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" :rotulo="bloco.titulo">
+        <RetratoVoz
           v-for="v in bloco.grupos.slice(0, LIMITE_VOZES)"
           :key="v.chave"
           :title="`Ver as dublagens de ${v.nome}`"
           :nome="v.nome"
-          :detalhe="plural(v.obras.length, 'título', 'títulos')"
-          :resumo="resumoDasObras(v)"
-          :foto="v.foto"
+          :foto="v.foto || ''"
+          :total="v.obras.length"
+          :resumo="v.obras[0]?.titulo || ''"
           @click="emit('abrir-voz', v)"
         />
-      </div>
+      </TrilhoComSetas>
     </section>
 
     <FaixaObrasPessoa
@@ -177,18 +179,19 @@ const vazia = computed(() => !ficha.value.length && !conhecidasCompleto.value.le
           <button class="ver-todos" type="button" @click="emit('ver-tudo', bloco.id)">Ver tudo ({{ bloco.grupos.length }})</button>
         </template>
       </CabecalhoSecao>
-      <div class="grade-vozes d-grid gap-sx">
-        <CartaoVoz
+      <!-- retratos em pé, com quantas vezes no canto; tocar abre as obras (o modal da página) -->
+      <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" :rotulo="bloco.titulo">
+        <RetratoVoz
           v-for="v in bloco.grupos.slice(0, LIMITE_VOZES)"
           :key="v.chave"
           :title="`Ver as dublagens de ${v.nome}`"
           :nome="v.nome"
-          :detalhe="plural(v.obras.length, 'título', 'títulos')"
-          :resumo="resumoDasObras(v)"
-          :foto="v.foto"
+          :foto="v.foto || ''"
+          :total="v.obras.length"
+          :resumo="v.obras[0]?.titulo || ''"
           @click="emit('abrir-voz', v)"
         />
-      </div>
+      </TrilhoComSetas>
     </section>
 
     <FaixaObrasPessoa
@@ -243,9 +246,4 @@ const vazia = computed(() => !ficha.value.length && !conhecidasCompleto.value.le
   font-family: var(--ui); font-size: 12px; font-weight: 700; white-space: nowrap;
 }
 .ver-todos:hover { text-decoration: underline; text-underline-offset: 3px; }
-/* 4 cartões: dois por linha no computador, um embaixo do outro no celular */
-.grade-vozes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 760px) {
-  .grade-vozes { grid-template-columns: minmax(0, 1fr); }
-}
 </style>
