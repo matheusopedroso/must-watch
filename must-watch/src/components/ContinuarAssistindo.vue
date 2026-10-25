@@ -55,7 +55,7 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
       v-on="trilho.eventos"
     >
       <template v-if="carregando && !itens.length">
-        <div v-for="n in 3" :key="n" class="continuar-item esqueleto-item" aria-hidden="true">
+        <div v-for="n in 5" :key="n" class="continuar-item esqueleto-item" aria-hidden="true">
           <div class="esqueleto imagem-esqueleto"></div>
           <div class="esqueleto linha-titulo"></div>
           <div class="esqueleto linha-meta"></div>
@@ -156,7 +156,7 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
 
 .continuar-trilho {
   grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 32px) / 3);
+  grid-auto-columns: calc((100% - (var(--faixa-cenas) - 1) * 16px) / var(--faixa-cenas)); /* 3, 4 ou 5 por vez (--faixa-cenas) */
   overflow-x: auto;
   scrollbar-width: none;
   scroll-snap-type: x proximity;

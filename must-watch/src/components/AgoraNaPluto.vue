@@ -128,8 +128,8 @@ async function abrir(p) {
 <style scoped>
 .agora-pluto { margin-bottom: 32px; } /* largura do container da página (HomeView) */
 .agora-trilho {
-  /* 5 por vez (4 no tablet; no celular 2 e a ponta do 3º, para mostrar que rola) */
-  grid-auto-flow: column; grid-auto-columns: calc((100% - 4 * 16px) / 5);
+  /* 5, 6 ou 8 por vez (--faixa-posteres); 4 no tablet; no celular 2 e a ponta do 3º */
+  grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--faixa-posteres) - 1) * 16px) / var(--faixa-posteres));
   overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; padding-bottom: 8px;
 }
 .agora-trilho::-webkit-scrollbar { display: none; }

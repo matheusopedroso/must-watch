@@ -35,6 +35,17 @@
   --margem-lateral: clamp(16px, 3.4vw, 64px);
   --largura-conteudo: 1552px;
   --largura-topo: 1664px;
+  /* quantos cartões aparecem por vez nas faixas da Início (FaixaTitulos, Continuar assistindo,
+     Agora na Pluto), pela largura da tela; abaixo de ~860px cada faixa usa as contas de
+     tablet/celular dela. Pôster ~155–235px e cena ~260–360px em qualquer computador. */
+  --faixa-posteres: 5;
+  --faixa-cenas: 3;
+}
+@media (min-width: 1200px) {
+  :root { --faixa-posteres: 6; --faixa-cenas: 4; }
+}
+@media (min-width: 1600px) {
+  :root { --faixa-posteres: 8; --faixa-cenas: 5; }
 }
 
 /* O .btn.primary do design system nasce com a cor fixa nas suas próprias --button-h/s/l.

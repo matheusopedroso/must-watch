@@ -69,7 +69,7 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
       v-on="trilho.eventos"
     >
       <template v-if="carregando && !itens.length">
-        <div v-for="n in 5" :key="n" class="faixa-item d-grid gap-sx" aria-hidden="true">
+        <div v-for="n in 8" :key="n" class="faixa-item d-grid gap-sx" aria-hidden="true">
           <div class="faixa-capa esqueleto radius-default" />
           <div class="esqueleto faixa-linha" />
         </div>
@@ -103,10 +103,11 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
   overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; padding-bottom: 8px;
 }
 .faixa-trilho::-webkit-scrollbar { display: none; }
-/* pôster: 5 por vez (4 no tablet; no celular 2 e a ponta do 3º, para mostrar que rola) */
-.faixa-poster .faixa-trilho { grid-auto-columns: calc((100% - 4 * 16px) / 5); }
-/* cena 16:9: 3 por vez (2 no tablet; 1 e meio no celular), como o Continuar Assistindo */
-.faixa-cena .faixa-trilho { grid-auto-columns: calc((100% - 2 * 16px) / 3); }
+/* pôster: 5, 6 ou 8 por vez conforme a tela (--faixa-posteres); 4 no tablet; no celular 2 e a
+   ponta do 3º, para mostrar que rola */
+.faixa-poster .faixa-trilho { grid-auto-columns: calc((100% - (var(--faixa-posteres) - 1) * 16px) / var(--faixa-posteres)); }
+/* cena 16:9: 3, 4 ou 5 por vez (--faixa-cenas); 2 no tablet; 1 e meio no celular */
+.faixa-cena .faixa-trilho { grid-auto-columns: calc((100% - (var(--faixa-cenas) - 1) * 16px) / var(--faixa-cenas)); }
 @media (max-width: 860px) {
   .faixa-poster .faixa-trilho { grid-auto-columns: calc((100% - 3 * 16px) / 4); }
   .faixa-cena .faixa-trilho { grid-auto-columns: calc((100% - 16px) / 2); }
