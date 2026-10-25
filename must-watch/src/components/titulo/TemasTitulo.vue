@@ -5,7 +5,7 @@
  * utils/temasTitulo.js) e, embaixo, os títulos da palavra escolhida.
  *
  * Ver as palavras é livre; abrir os títulos de uma é do plano pago (recurso 'palavrasChave',
- * utils/planos.js): sem o plano, cada chip leva o cadeado e o toque explica qual plano libera.
+ * utils/planos.js): sem o plano, cada chip leva o cadeado e o toque abre o modal do plano (ui.pedirPlano).
  * Com o plano, a primeira já vem aberta quando a seção chega perto da tela (2 consultas ao TMDB,
  * com cache: services/tmdb/listas.js); quem não rola até aqui, ou não tem o plano, não gasta nada.
  * Títulos abertos antes desta versão (sem palavrasChave no cache) mostram os temas de antes.
@@ -16,7 +16,6 @@ import { obrasDaPalavraChave } from '@/services/tmdb/listas'
 import { useFaixaCartoes } from '@/composables/useFaixaCartoes'
 import { usePlano } from '@/composables/usePlano'
 import { useUiStore } from '@/stores/ui'
-import { nomeDoPlano } from '@/utils/planos'
 import IconeApp from '@/components/IconeApp.vue'
 import CartaoMidia from '@/components/CartaoMidia.vue'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
@@ -39,8 +38,7 @@ const { visiveis, formato, medidas } = useFaixaCartoes(() => (obras.value || [])
 
 async function escolher(tema) {
   if (!liberado.value) {
-    const libera = plano.exige('palavrasChave')
-    ui.avisar(libera ? `Descobrir por palavra-chave faz parte do plano ${nomeDoPlano(libera)}` : 'Descobrir por palavra-chave ainda não está disponível', { icone: 'aviso' })
+    ui.pedirPlano('palavrasChave')
     return
   }
   if (escolhido.value?.id === tema.id && obras.value) return

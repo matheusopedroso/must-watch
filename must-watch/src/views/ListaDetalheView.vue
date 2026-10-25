@@ -22,7 +22,6 @@ import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
 import { usePlano } from '@/composables/usePlano'
-import { nomeDoPlano } from '@/utils/planos'
 import { ORDENS_LISTA, comOrdemDaLista, infoDaOrdem, ordemAplicada, ordenarItens } from '@/utils/ordenarLista'
 import { plural, resumoTipos } from '@/utils/midia'
 import { MAX_NOME_LISTA, naOrdemDaLista, temPosicoes } from '@/utils/listas'
@@ -80,8 +79,7 @@ const opcoesDeOrdem = computed(() => ORDENS_LISTA.map((o, i) => ({
 function escolherOrdem(id) {
   const o = infoDaOrdem(id)
   if (o.recurso && !plano.pode(o.recurso)) {
-    const libera = plano.exige(o.recurso)
-    ui.avisar(libera ? `Ordenar por nota faz parte do plano ${nomeDoPlano(libera)}` : 'Ordenar por nota ainda não está disponível', { icone: 'aviso' })
+    ui.pedirPlano(o.recurso)
     return
   }
   config.aparencia = comOrdemDaLista(config.aparencia, props.id, id)
@@ -233,8 +231,7 @@ const ACOES = {
   capa: () => { capaAberta.value = true },
   banner: () => {
     if (plano.pode('bannerLista')) { bannerAberto.value = true; return }
-    const libera = plano.exige('bannerLista')
-    ui.avisar(libera ? `Trocar o banner faz parte do plano ${nomeDoPlano(libera)}` : 'Trocar o banner ainda não está disponível', { icone: 'aviso' })
+    ui.pedirPlano('bannerLista')
   },
   excluir: () => excluir(),
 }

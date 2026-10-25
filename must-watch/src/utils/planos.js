@@ -45,19 +45,21 @@ export const IDS_DOS_PLANOS = PLANOS.map((p) => p.id)
 
 /*
  * Os recursos que existem. `nome` é o que a interface mostra no selo e na tela de admin,
- * então escreva pensando em quem vai ler. `minimo` é só o PADRÃO — a matriz pode mudar.
+ * então escreva pensando em quem vai ler. `chamada` é a frase do modal que aparece quando
+ * alguém toca no recurso sem ter o plano (components/app/ModalPlanoPago.vue).
+ * `minimo` é só o PADRÃO — a matriz pode mudar.
  */
 export const RECURSOS = {
-  cores: { nome: 'Cores de destaque', minimo: 'pro' },
-  abas: { nome: 'Abas da barra', minimo: 'pro' },
-  abertura: { nome: 'Tela de abertura', minimo: 'pro' },
-  agenda: { nome: 'Agenda da semana', minimo: 'pro' },
-  ordenarPorNota: { nome: 'Ordenar listas por nota', minimo: 'pro' },
-  bannerLista: { nome: 'Banner da lista', minimo: 'pro' },
-  bannerPerfil: { nome: 'Banner do perfil', minimo: 'pro' },
-  notasImdbEpisodios: { nome: 'Notas do IMDb por episódio', minimo: 'pro' },
-  palavrasChave: { nome: 'Descobrir por palavra-chave', minimo: 'pro' },
-  ia: { nome: 'Indicação por IA', minimo: 'cinefilo' },
+  cores: { nome: 'Cores de destaque', minimo: 'pro', chamada: 'Escolha a cor de destaque do app.' },
+  abas: { nome: 'Abas da barra', minimo: 'pro', chamada: 'Escolha as abas da barra de navegação.' },
+  abertura: { nome: 'Tela de abertura', minimo: 'pro', chamada: 'Escolha a tela que abre primeiro.' },
+  agenda: { nome: 'Agenda da semana', minimo: 'pro', chamada: 'Veja os episódios da semana num calendário.' },
+  ordenarPorNota: { nome: 'Ordenar listas por nota', minimo: 'pro', chamada: 'Ordene suas listas pela nota de cada título.' },
+  bannerLista: { nome: 'Banner da lista', minimo: 'pro', chamada: 'Escolha a arte que aparece no topo da lista.' },
+  bannerPerfil: { nome: 'Banner do perfil', minimo: 'pro', chamada: 'Escolha a arte que aparece no topo do seu perfil.' },
+  notasImdbEpisodios: { nome: 'Notas do IMDb por episódio', minimo: 'pro', chamada: 'Veja a nota do IMDb de cada episódio da série.' },
+  palavrasChave: { nome: 'Descobrir por palavra-chave', minimo: 'pro', chamada: 'Descubra títulos parecidos por palavra-chave.' },
+  ia: { nome: 'Indicação por IA', minimo: 'cinefilo', chamada: 'Receba indicações feitas sob medida para você.' },
 }
 
 /* os limites numéricos. `null` = sem limite. */

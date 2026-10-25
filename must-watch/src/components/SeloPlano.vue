@@ -9,14 +9,15 @@
  * assinando?"). `link=false` o deixa como <span>: é obrigatório quando o selo está DENTRO de
  * um botão (link dentro de botão é HTML inválido e o clique fica ambíguo) — hoje, o formato
  * "Banner" em Aparência.
- * A tela /planos está fechada para o público por enquanto: para quem não é admin, o selo não leva
- * a lugar nenhum (fica como <span>).
+ * A tela /planos está fechada para o público por enquanto: para quem não é admin, o selo vira
+ * um botão que abre o modal "Plano pago — em breve" (ui.pedirPlano).
  */
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { RECURSOS, nomeDoPlano } from '@/utils/planos'
 import { usePlano } from '@/composables/usePlano'
 import { useContaStore } from '@/stores/conta'
+import { useUiStore } from '@/stores/ui'
 
 const props = defineProps({
   recurso: { type: String, required: true },
@@ -26,7 +27,11 @@ const props = defineProps({
 
 const { exige } = usePlano()
 const conta = useContaStore()
+const ui = useUiStore()
 const comLink = computed(() => props.link && Boolean(conta.usuario?.admin))
+/* sem a tela de planos: o selo abre o modal (dentro de outro botão, link=false, segue <span>) */
+const comModal = computed(() => props.link && !comLink.value)
+const tag = computed(() => (comLink.value ? RouterLink : comModal.value ? 'button' : 'span'))
 /* `null` = desligado em todos os planos: ninguém tem, então o selo diz isso */
 const liberadoPor = computed(() => exige(props.recurso))
 const plano = computed(() => (liberadoPor.value ? nomeDoPlano(liberadoPor.value) : 'Indisponível'))
@@ -41,10 +46,12 @@ const explicacao = computed(() => {
 
 <template>
   <component
-    :is="comLink ? RouterLink : 'span'"
+    :is="tag"
     class="selo-plano radius-pilula"
-    :class="{ clicavel: comLink }"
+    :class="{ clicavel: comLink || comModal }"
     :to="comLink ? { name: 'planos', query: { recurso } } : undefined"
+    :type="comModal ? 'button' : undefined"
+    @click="comModal && ui.pedirPlano(recurso)"
     :title="explicacao"
   >{{ plano }}</component>
 </template>

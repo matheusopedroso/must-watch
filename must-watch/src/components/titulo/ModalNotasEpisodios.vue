@@ -17,7 +17,6 @@ import { imagem } from '@/services/tmdb/imagens'
 import { notasDosEpisodios, notasImdbDosEpisodios } from '@/services/tmdb/series'
 import { useUiStore } from '@/stores/ui'
 import { usePlano } from '@/composables/usePlano'
-import { nomeDoPlano } from '@/utils/planos'
 import { FAIXAS_NOTA, gradeDeNotas } from '@/utils/notasEpisodios'
 
 const props = defineProps({
@@ -60,8 +59,7 @@ const vazio = computed(() => !carregando.value && !erro.value && !grade.value.te
 
 function escolherImdb() {
   if (!plano.pode('notasImdbEpisodios')) {
-    const libera = plano.exige('notasImdbEpisodios')
-    ui.avisar(libera ? `As notas do IMDb fazem parte do plano ${nomeDoPlano(libera)}` : 'As notas do IMDb ainda não estão disponíveis', { icone: 'aviso' })
+    ui.pedirPlano('notasImdbEpisodios')
     return
   }
   if (!props.serie.imdb) {

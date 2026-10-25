@@ -18,7 +18,6 @@ import { useContaStore } from '@/stores/conta'
 import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import { usePlano } from '@/composables/usePlano'
-import { nomeDoPlano } from '@/utils/planos'
 import { fotoDeExibicao, idadeEm, nomeDeExibicao } from '@/utils/perfil'
 import { tituloDoBanner } from '@/utils/numerosPerfil'
 
@@ -73,8 +72,7 @@ const opcoesDoBanner = computed(() => {
 const podeTrocar = computed(() => plano.pode('bannerPerfil'))
 function abrirBanner() {
   if (!podeTrocar.value) {
-    const libera = plano.exige('bannerPerfil')
-    ui.avisar(libera ? `Trocar o banner faz parte do plano ${nomeDoPlano(libera)}` : 'Trocar o banner ainda não está disponível', { icone: 'aviso' })
+    ui.pedirPlano('bannerPerfil')
     return
   }
   bannerMontado.value = true

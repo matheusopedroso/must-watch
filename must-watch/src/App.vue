@@ -164,11 +164,14 @@ const PerguntaSatisfacao = defineAsyncComponent(() => import('@/components/app/P
 const noEnderecoAntigo = ehDominioAntigo(window.location.hostname)
 // "Reportar um problema": baixa no primeiro uso (ui.abrirRelato, no menu do perfil e no rodapé)
 const ModalRelato = defineAsyncComponent(() => import('@/components/app/ModalRelato.vue'))
+// "Plano pago — em breve": baixa na 1ª vez que alguém toca num recurso pago (ui.pedirPlano)
+const ModalPlanoPago = defineAsyncComponent(() => import('@/components/app/ModalPlanoPago.vue'))
 // página aberta pelo link (dublador, lista pública) para quem não tem acesso ao beta: o convite no lugar do menu
 const ConviteVisitante = defineAsyncComponent(() => import('@/components/app/ConviteVisitante.vue'))
 // a vitrine (a "/" sem acesso) já tem os convites dela: sem o rodapé fixo por cima
 const mostrarConvite = computed(() => Boolean(route.meta.publica && route.meta.menuComConta) && !conta.acesso && !noEnderecoAntigo && route.name !== 'home')
 const montarRelato = useJaAbriu(() => ui.relatoAberto)
+const montarPlano = useJaAbriu(() => ui.planoPedido)
 const instalacao = useInstalacaoStore()
 </script>
 
@@ -212,6 +215,7 @@ const instalacao = useInstalacaoStore()
   <ModalConfirmacao />
   <PlayerTrailer v-if="ui.trailer" />
   <ModalRelato v-if="montarRelato" />
+  <ModalPlanoPago v-if="montarPlano" />
   <IndicadorModoTeste />
   </div>
 </template>

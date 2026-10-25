@@ -196,11 +196,20 @@ export const useUiStore = defineStore('ui', () => {
   const abrirRelato = () => { relatoAberto.value = true }
   const fecharRelato = () => { relatoAberto.value = false }
 
+  /* "Plano pago — em breve" (components/app/ModalPlanoPago.vue, montado no App.vue no 1º uso):
+     guarda o id do recurso (utils/planos.js) que a pessoa tentou usar; null = fechado */
+  const planoPedido = ref(null)
+  const pedirPlano = (recurso) => { planoPedido.value = recurso }
+  const fecharPlano = () => { planoPedido.value = null }
+
   return {
     inicioPronto,
     relatoAberto,
     abrirRelato,
     fecharRelato,
+    planoPedido,
+    pedirPlano,
+    fecharPlano,
     lembrar,
     obter,
     esquecer,
