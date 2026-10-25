@@ -2,9 +2,11 @@
 /*
  * "Sugestões para Você", a seção fixa da Início (não desliga). Dois formatos (Perfil → Aparência):
  *   banner (padrão)  fixo no topo da Início, na largura da tela, por baixo do menu (`tela-cheia`):
- *                    o sorteio e o "⋮" ficam dentro do banner, os filtros logo abaixo
- *   cartões          o carrossel de pôsteres, no lugar que a pessoa escolher, com título e setas
- * O "Sortear novamente" também roda ao puxar a página no celular.
+ *                    só a vitrine — sem "Sortear novamente" nem filtros (o sorteio ignora os filtros
+ *                    salvos; stores/sessao.js → inicioSemFiltros). O "⋮" fica dentro do banner.
+ *   cartões          o carrossel de pôsteres, no lugar que a pessoa escolher, com título, setas,
+ *                    filtros e o "Sortear novamente"
+ * Puxar a página no celular sorteia de novo nos dois formatos.
  *   sorteio:  composables/useSorteioDaInicio.js
  *   "Já vi":  composables/useJaViNaSugestao.js
  */
@@ -33,7 +35,7 @@ const carrossel = ref(null) // as setas controlam o carrossel/banner
 // os dois têm o mesmo contrato (ver BannerEscolhas.vue): só o componente muda
 const forma = computed(() => (props.telaCheia ? BannerEscolhas : CarrosselEscolhas))
 
-const { restantes, sortearNovamente } = useSorteioDaInicio()
+const { restantes, sortearNovamente } = useSorteioDaInicio({ comFiltros: !props.telaCheia })
 const { trocando, jaVi } = useJaViNaSugestao(carrossel)
 // celular: puxar a página para baixo no topo sorteia novas sugestões (o indicador é fixo no topo)
 const { puxada, atualizando, LIMITE } = usePuxarAtualizar(() => sortearNovamente())
@@ -71,7 +73,9 @@ const carregando = computed(() => sessao.estado === 'carregando')
       <EstadoVazio
         v-else
         titulo="Não deu para carregar"
-        texto="Não encontramos títulos suficientes com os filtros atuais. Tente remover algum filtro e sortear novamente." />
+        :texto="telaCheia
+          ? 'As sugestões não vieram agora. Confira a conexão e tente de novo.'
+          : 'Não encontramos títulos suficientes com os filtros atuais. Tente remover algum filtro e sortear novamente.'" />
     </div>
     <component
       :is="forma"
@@ -84,12 +88,9 @@ const carregando = computed(() => sessao.estado === 'carregando')
       @ja-vi="jaVi"
     >
       <template v-if="telaCheia" #controles>
-        <BotaoSortear :carregando="carregando" :restantes="restantes" @sortear="sortearNovamente" />
         <MenuSecaoInicio secao="sugestoes" />
       </template>
     </component>
-
-    <FiltrosSugestoes v-if="telaCheia" class="m-t-default" />
 
     <div v-if="!telaCheia || sessao.estado === 'erro'" class="flex-center flex-wrap gap-sx m-t-sm">
       <BotaoSortear :carregando="carregando" :restantes="restantes" @sortear="sortearNovamente" />

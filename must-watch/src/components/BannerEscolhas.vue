@@ -261,24 +261,24 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         <!-- a área clicável é só a arte: os botões em cima continuam clicáveis -->
         <button class="abrir" type="button" :aria-label="`Abrir ${m.titulo}`" @click="abrir(m)" />
 
-        <div class="acoes-topo d-flex gap-sx">
-          <BotaoQueroVer :midia="m" />
-          <button
-            class="botao-redondo ja-vi"
-            :class="{ on: historico.jaAssistiu(m.chave) }"
-            type="button"
-            :disabled="Boolean(trocando)"
-            :aria-label="`Já vi ${m.titulo}: tirar das sugestões`"
-            title="Já vi"
-            @click.stop="emit('ja-vi', m)"
-          >
-            <IconeApp nome="ja-vi" />
-          </button>
-          <BotaoLista :midia="m" />
-          <MarcaDublagem v-if="temDublagemAdmin(m)" />
-        </div>
-
         <div class="texto d-grid gap-sx p-md">
+          <!-- as ações ficam junto do texto, acima do rótulo (o texto não recebe clique; elas sim) -->
+          <div class="acoes d-flex align-center gap-sx m-b-sx">
+            <BotaoQueroVer :midia="m" />
+            <button
+              class="botao-redondo ja-vi"
+              :class="{ on: historico.jaAssistiu(m.chave) }"
+              type="button"
+              :disabled="Boolean(trocando)"
+              :aria-label="`Já vi ${m.titulo}: tirar das sugestões`"
+              title="Já vi"
+              @click.stop="emit('ja-vi', m)"
+            >
+              <IconeApp nome="ja-vi" />
+            </button>
+            <BotaoLista :midia="m" />
+            <MarcaDublagem v-if="temDublagemAdmin(m)" />
+          </div>
           <!-- o h1 da Início fica na SugestoesDaInicio (só para leitor de tela); aqui é o rótulo à vista -->
           <span v-if="telaCheia" class="rotulo-banner" aria-hidden="true">Sugestões para você</span>
           <span v-if="novidade(m)" class="selo radius-pilula">Novidade</span>
@@ -409,12 +409,11 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 }
 .abrir:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
 
-.acoes-topo {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 2;
-}
+.acoes { justify-self: start; pointer-events: auto; }
+/* no banner, os botões redondos crescem: 44px no computador, 36px no celular */
+.acoes .botao-redondo { width: 44px; height: 44px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+.acoes .botao-redondo :deep(svg),
+.acoes .botao-redondo > svg { width: 20px; height: 20px; }
 .ja-vi.on svg { stroke: var(--gold); }
 
 .texto {
@@ -506,7 +505,6 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
     linear-gradient(to bottom, rgba(20, 16, 10, 0.6) 0%, rgba(20, 16, 10, 0) 24%),
     linear-gradient(to right, rgba(20, 16, 10, 0.8) 0%, rgba(20, 16, 10, 0) 60%);
 }
-.tela-cheia .acoes-topo { top: calc(var(--topo-pagina) + 8px); right: var(--banner-margem); }
 .tela-cheia .texto { max-width: none; padding: 0 var(--banner-margem) 88px; }
 .tela-cheia .texto > * { max-width: 640px; }
 .rotulo-banner { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
@@ -531,13 +529,14 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 }
 @media (max-width: 560px) {
   .banner { aspect-ratio: 4 / 3; }
-  /* celular: sem o menu do topo, as ações descem só o recuo do relógio/entalhe; o dedo passa os títulos */
+  /* celular: o dedo passa os títulos (sem setas) */
   .tela-cheia .banner { height: 76vh; height: 76svh; min-height: 440px; max-height: 680px; }
-  .tela-cheia .acoes-topo { top: calc(env(safe-area-inset-top, 0px) + 16px); right: var(--banner-margem); }
   .tela-cheia .texto { padding-bottom: 80px; }
   .tela-cheia .controles { bottom: 16px; }
   .seta-banner { display: none; }
-  .acoes-topo { top: 8px; right: 8px; }
+  .acoes .botao-redondo { width: 36px; height: 36px; }
+  .acoes .botao-redondo :deep(svg),
+  .acoes .botao-redondo > svg { width: 17px; height: 17px; }
   .onde-logo { width: 24px; height: 24px; }
 }
 </style>

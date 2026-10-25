@@ -127,6 +127,10 @@ export const useSessaoStore = defineStore('sessao', () => {
   const filtroRapido = ref('sugestao')
   // Início: filtro de momento ("Até 1h30", "Leve"…; utils/inicio.js). Só nesta visita do app.
   const momento = ref(null)
+  /* Início em banner (o padrão): não há filtros na tela, então o sorteio de lá ignora os filtros
+     extras salvos (gêneros, anos, notas…) — eles continuam valendo na Sessão do dia. O "Só nos
+     meus streamings" vale sempre: é preferência do perfil (Ajustes), não filtro da Início. */
+  const inicioSemFiltros = ref(false)
   const midias = ref([])
   const estado = ref('carregando') // 'carregando' | 'pronto' | 'erro'
   let chaveAtual = '' // identifica o sorteio atual (tipo + dia + gênero + filtros)
@@ -176,7 +180,7 @@ export const useSessaoStore = defineStore('sessao', () => {
   /* parâmetros do TMDB a partir do gênero, dos Ajustes e do chip escolhido */
   function parametros(generoId, tipo) {
     const f = config.filtros
-    const e = filtrosExtras.value
+    const e = modo.value === 'home' && inicioSemFiltros.value ? extrasPadrao() : filtrosExtras.value
 
     // Gêneros marcados no filtro substituem o gênero do dia (qualquer um deles serve)
     const generosBase = e.generos.length
@@ -483,6 +487,7 @@ const generoDoDia = () => (modo.value === 'sessao'
     limparExtras,
     filtroRapido,
     momento,
+    inicioSemFiltros,
     midias,
     TV_SUBTIPOS_BR,
     estado,
