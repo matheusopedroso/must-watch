@@ -14,6 +14,11 @@
  * Testes em tests/icones.test.mjs.
  */
 export const ICONES = {
+  /* as abas do topo e da barra de baixo (TopoApp, TabBar) */
+  inicio: '<path d="m4 10 8-6 8 6v9H4z" /><path d="M9 19v-6h6v6" />',
+  descobrir: '<circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />',
+  listas: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />',
+  admin: '<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z" />',
   'seta-direita': '<path d="m9 5 7 7-7 7" />',
   'seta-direita-curta': '<path d="m9 18 6-6-6-6" />',
   'seta-esquerda': '<path d="m15 18-6-6 6-6" />',
@@ -79,6 +84,8 @@ export const ICONES = {
 }
 /* o mesmo desenho com outro nome: a folha de ações chama o "fechar" de "remover" */
 ICONES.remover = ICONES.fechar
+/* a aba "Buscar" (utils/aparencia.js) usa o id do recurso */
+ICONES.busca = ICONES.lupa
 
 /*
  * O desenho em elementos ({ tag, attrs }), para o IconeApp montar sem v-html. Lido uma vez

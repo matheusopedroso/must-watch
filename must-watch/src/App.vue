@@ -208,7 +208,7 @@ const instalacao = useInstalacaoStore()
   <!-- em toda tela: nas abertas, o visitante vê o convite no lugar do login (ui.exigirLogin) -->
   <ModalLoginObrigatorio />
   <template v-if="mostrarConvite">
-    <TopoVisitante v-if="telaLarga" />
+    <TopoVisitante v-if="telaLarga" :oculto="navegacaoOculta" />
     <ConviteVisitante v-else />
   </template>
   <!-- em qualquer tela do endereço antigo, inclusive no /entrar -->

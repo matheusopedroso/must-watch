@@ -32,6 +32,16 @@ export const PAGINAS_ABERTAS = [
   { para: '/sobre', rotulo: 'Sobre o Must Watch' },
 ]
 
+/* as abas do topo do visitante (components/app/TopoVisitante.vue): o mesmo desenho das abas de
+   quem tem conta, com as páginas abertas no lugar — nomes curtos, que cabem no vidro do topo */
+export const ABAS_VISITANTE = [
+  { id: 'inicio', para: '/', rotulo: 'Início', icone: 'inicio' },
+  { id: 'dubladores', para: '/dubladores', rotulo: 'Dubladores', icone: 'microfone' },
+  { id: 'estudios', para: '/estudios', rotulo: 'Estúdios', icone: 'estudio' },
+  { id: 'redublagens', para: '/redublagens', rotulo: 'Redublagens', icone: 'trocar' },
+  { id: 'premios', para: '/premios', rotulo: 'Premiações', icone: 'trofeu' },
+]
+
 /* as vozes da vitrine: as com mais títulos, com foto primeiro (o cartão sem rosto chama menos) */
 export function vozesEmDestaque(lista = [], maximo = 12) {
   return [...lista]
