@@ -2,8 +2,9 @@
 /*
  * Sugestões da Início no formato BANNER: um título por vez, numa cena larga com o texto por cima.
  * Com `tela-cheia` (o padrão da Início: as Sugestões fixas no topo), a cena vai de ponta a ponta
- * da tela e sobe por baixo do menu; o texto e os controles (bolinhas, setas e o slot
- * "controles", com o sorteio) alinham com o container de 1072px. Os títulos ficam lado a lado num trilho com scroll-snap:
+ * da tela e sobe por baixo do menu; o texto alinha com o container de 1072px. Os controles
+ * são as bolinhas, sempre à vista embaixo à direita (na altura do fim do texto), e as setas nas
+ * laterais, que só aparecem com o mouse em cima ou o foco do teclado (no toque, não existem). Os títulos ficam lado a lado num trilho com scroll-snap:
  * o dedo arrasta nativamente, o touchpad rola para o lado e o mouse arrasta
  * (composables/useArrastarSlides.js, o mesmo do carrossel). A outra forma é o CarrosselEscolhas (cartões de pôster);
  * quem escolhe é a pessoa, em Perfil → Aparência → "Sugestões para você".
@@ -346,7 +347,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
       </div>
     </div>
 
-    <!-- embaixo do banner; na tela cheia, dentro da cena, com as setas e o slot "controles" -->
+    <!-- embaixo do banner; na tela cheia, dentro da cena, embaixo à direita -->
     <div v-if="n > 1 || telaCheia" class="controles d-flex align-center gap-default" :class="{ 'justify-center m-t-sx': !telaCheia }">
     <div v-if="n > 1" class="bolinhas d-flex align-center gap-sx" role="tablist" aria-label="Sugestões">
       <button
@@ -361,14 +362,12 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         @click="irPara(i)"
       />
     </div>
-    <div v-if="telaCheia" class="controles-acoes d-flex align-center gap-sx">
-      <slot name="controles" />
-      <template v-if="n > 1">
-        <button class="botao-redondo seta-banner" type="button" aria-label="Sugestão anterior" @click="anterior"><IconeApp nome="seta-esquerda" /></button>
-        <button class="botao-redondo seta-banner" type="button" aria-label="Próxima sugestão" @click="proximo"><IconeApp nome="seta-direita" /></button>
-      </template>
     </div>
-    </div>
+    <!-- tela cheia: setas nas laterais, no meio da altura -->
+    <template v-if="telaCheia && n > 1">
+      <button class="botao-redondo seta-lado esquerda" type="button" aria-label="Sugestão anterior" @click="anterior"><IconeApp nome="seta-esquerda" /></button>
+      <button class="botao-redondo seta-lado direita" type="button" aria-label="Próxima sugestão" @click="proximo"><IconeApp nome="seta-direita" /></button>
+    </template>
   </div>
 </template>
 
@@ -411,12 +410,12 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   position: absolute;
   inset: 0;
 }
-.arte-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
-/* passar o mouse: a cena aproxima devagar (mesma linguagem do _cartao-vivo.scss) */
+.arte-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.8s ease; }
+/* passar o mouse: a cena clareia e ganha um pouco de cor, devagar (sem zoom) */
 @media (hover: hover) and (pointer: fine) {
-  .trilho:not(.arrastando) .banner:hover .arte-img { scale: 1.03; }
+  .trilho:not(.arrastando) .banner:hover .arte-img { filter: brightness(1.08) saturate(1.08); }
 }
-@media (prefers-reduced-motion: reduce) { .arte-img { transition: none; scale: none !important; } }
+@media (prefers-reduced-motion: reduce) { .arte-img { transition: none; } }
 /* sem cena: o pôster aparece inteiro no meio e uma cópia borrada preenche os lados */
 .arte.sem-cena .arte-img { object-fit: contain; }
 .arte-desfoque {
@@ -558,7 +557,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
     linear-gradient(to bottom, rgba(20, 16, 10, 0.6) 0%, rgba(20, 16, 10, 0) 24%),
     linear-gradient(to right, rgba(20, 16, 10, 0.8) 0%, rgba(20, 16, 10, 0) 60%);
 }
-.tela-cheia .texto { max-width: none; padding: 0 var(--banner-margem) 88px; }
+.tela-cheia .texto { max-width: none; padding: 0 var(--banner-margem) 64px; }
 .tela-cheia .texto > * { max-width: 640px; }
 .rotulo-banner { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 .tela-cheia .titulo { font-size: clamp(32px, 5.2vw, 64px); }
@@ -576,13 +575,42 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 @keyframes surgir-logo { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .logo-banner { animation: none; } }
 .tela-cheia .sinopse { -webkit-line-clamp: 3; font-size: 16px; color: rgba(244, 237, 224, 0.82); }
+/* bolinhas: embaixo à direita, na altura do fim do texto (o padding de baixo do .texto) */
 .tela-cheia .controles {
   position: absolute;
-  inset: auto var(--banner-margem) 24px;
+  inset: auto var(--banner-margem) 64px auto;
   z-index: 2;
 }
-.controles-acoes { margin-left: auto; }
-.seta-banner svg { width: 18px; height: 18px; }
+/* setas: nas laterais da tela, no meio da altura */
+.seta-lado {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  translate: 0 -50%;
+  border: 1px solid rgba(244, 237, 224, 0.14);
+}
+.seta-lado.esquerda { left: 16px; }
+.seta-lado.direita { right: 16px; }
+.seta-lado :deep(svg), .seta-lado > svg { width: 20px; height: 20px; }
+/* com mouse: as setas só aparecem com ele em cima (ou com o foco do teclado nelas) */
+@media (hover: hover) and (pointer: fine) {
+  .tela-cheia .seta-lado {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .tela-cheia:hover .seta-lado,
+  .tela-cheia .seta-lado:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+/* no toque não há "em cima": as setas somem (o dedo passa os títulos) */
+@media (hover: none), (pointer: coarse) {
+  .seta-lado { display: none; }
+}
 
 @media (max-width: 900px) {
   .banner { aspect-ratio: 16 / 9; }
@@ -591,16 +619,16 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 }
 @media (max-width: 900px) {
   .tela-cheia .banner { height: 72vh; min-height: 440px; }
+  /* tela estreita: o texto vai quase até a borda — as bolinhas ficam abaixo dele, não ao lado */
+  .tela-cheia .texto { padding-bottom: 80px; }
+  .tela-cheia .controles { bottom: 40px; }
   .tela-cheia .sinopse { display: -webkit-box; -webkit-line-clamp: 2; font-size: 14px; }
 }
 @media (max-width: 560px) {
   .banner { aspect-ratio: 4 / 3; }
   /* celular: o dedo passa os títulos (sem setas) */
   .tela-cheia .banner { height: 76vh; height: 76svh; min-height: 440px; max-height: 680px; }
-  .tela-cheia .texto { padding-bottom: 80px; }
   .logo-banner { max-width: min(100%, 280px); max-height: 80px; }
-  .tela-cheia .controles { bottom: 16px; }
-  .seta-banner { display: none; }
   .acoes .botao-redondo { width: 36px; height: 36px; }
   .acoes .botao-redondo :deep(svg),
   .acoes .botao-redondo > svg { width: 17px; height: 17px; }

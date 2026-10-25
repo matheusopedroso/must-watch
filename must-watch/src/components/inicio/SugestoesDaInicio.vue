@@ -3,7 +3,8 @@
  * "Sugestões para Você", a seção fixa da Início (não desliga). Dois formatos (Perfil → Aparência):
  *   banner (padrão)  fixo no topo da Início, na largura da tela, por baixo do menu (`tela-cheia`):
  *                    só a vitrine — sem "Sortear novamente" nem filtros (o sorteio ignora os filtros
- *                    salvos e mostra 8 títulos; stores/sessao.js → inicioEmBanner). O "⋮" fica dentro do banner.
+ *                    salvos e mostra 8 títulos; stores/sessao.js → inicioEmBanner). Sem "⋮": a ordem das
+ *                    seções fica em Ajustes → Seções da Início.
  *   cartões          o carrossel de pôsteres, no lugar que a pessoa escolher, com título, setas,
  *                    filtros e o "Sortear novamente"
  * Puxar a página no celular sorteia de novo nos dois formatos.
@@ -16,7 +17,6 @@ import EstadoVazio from '@/components/EstadoVazio.vue'
 import CarrosselEscolhas from '@/components/CarrosselEscolhas.vue'
 import BannerEscolhas from '@/components/BannerEscolhas.vue'
 import IndicadorPuxar from '@/components/IndicadorPuxar.vue'
-import MenuSecaoInicio from '@/components/MenuSecaoInicio.vue'
 import FiltrosSugestoes from '@/components/inicio/FiltrosSugestoes.vue'
 import BotaoSortear from '@/components/inicio/BotaoSortear.vue'
 import { useSessaoStore } from '@/stores/sessao'
@@ -87,9 +87,6 @@ const carregando = computed(() => sessao.estado === 'carregando')
       :tela-cheia="telaCheia || undefined"
       @ja-vi="jaVi"
     >
-      <template v-if="telaCheia" #controles>
-        <MenuSecaoInicio secao="sugestoes" />
-      </template>
     </component>
 
     <div v-if="!telaCheia || sessao.estado === 'erro'" class="flex-center flex-wrap gap-sx m-t-sm">
