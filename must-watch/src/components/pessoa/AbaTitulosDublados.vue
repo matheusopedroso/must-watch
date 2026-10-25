@@ -11,6 +11,7 @@ import FiltroTipo from '@/components/FiltroTipo.vue'
 const props = defineProps({
   titulos: { type: Array, required: true },
   nomePessoa: { type: String, default: '' },
+  infinita: { type: Boolean, default: false }, // rolagem infinita (a tela "Ver tudo" da pessoa)
 })
 const emit = defineEmits(['abrir'])
 
@@ -54,6 +55,6 @@ const resumoAtores = (t) => {
     </div>
     <p v-else class="vazio">Nenhum título encontrado{{ lista.busca.value ? ' para essa busca' : '' }}.</p>
 
-    <BotaoCarregarMais v-if="lista.restantes.value > 0" :restantes="lista.restantes.value" @carregar="lista.carregarMais()" />
+    <BotaoCarregarMais v-if="lista.restantes.value > 0" :restantes="lista.restantes.value" :automatico="infinita" @carregar="lista.carregarMais()" />
   </section>
 </template>

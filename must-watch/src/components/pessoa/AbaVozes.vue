@@ -19,6 +19,7 @@ const props = defineProps({
   plural: { type: String, required: true },
   placeholder: { type: String, default: 'Buscar' },
   vazio: { type: String, default: 'Nada encontrado para essa busca.' },
+  infinita: { type: Boolean, default: false }, // rolagem infinita (a tela "Ver tudo" da pessoa)
 })
 const emit = defineEmits(['abrir'])
 
@@ -49,6 +50,6 @@ const lista = useListaPesquisavel(computed(() => props.grupos), {
     </div>
     <p v-else class="vazio">{{ vazio }}</p>
 
-    <BotaoCarregarMais v-if="lista.restantes.value > 0" :restantes="lista.restantes.value" @carregar="lista.carregarMais()" />
+    <BotaoCarregarMais v-if="lista.restantes.value > 0" :restantes="lista.restantes.value" :automatico="infinita" @carregar="lista.carregarMais()" />
   </section>
 </template>

@@ -21,6 +21,7 @@ const props = defineProps({
   rotulo: { type: String, required: true },
   obras: { type: Array, default: () => [] },   // créditos da aba
   temAdultoOculto: { type: Boolean, default: false },
+  infinita: { type: Boolean, default: false }, // rolagem infinita (a tela "Ver tudo" da pessoa)
 })
 const emit = defineEmits(['episodios'])
 
@@ -140,6 +141,6 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
     </div>
     <p v-else class="vazio">Nenhum título encontrado{{ lista.busca.value ? ' para essa busca' : ' para este filtro' }}.</p>
 
-    <BotaoCarregarMais v-if="lista.restantes.value > 0" :restantes="lista.restantes.value" @carregar="lista.carregarMais()" />
+    <BotaoCarregarMais v-if="lista.restantes.value > 0" :restantes="lista.restantes.value" :automatico="infinita" @carregar="lista.carregarMais()" />
   </section>
 </template>

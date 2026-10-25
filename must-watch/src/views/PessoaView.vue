@@ -190,12 +190,9 @@ function abrirDetalhes() {
   ancoraSecoes.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-/* "Ver todos" da aba Detalhes: Trabalhos já na categoria, numa troca de URL só (duas trocas
-   seguidas leriam a URL antiga e uma desfaria a outra) */
+/* "Ver todos" da aba Detalhes: a tela "Ver tudo" da categoria (TrabalhosPessoaView, rolagem infinita) */
 function verTrabalhos(aba) {
-  const query = { ...route.query, aba, secao: 'trabalhos' }
-  router.replace({ query, hash: route.hash })
-  ancoraSecoes.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  router.push({ name: ehDiretor ? 'trabalhos-diretor' : 'trabalhos-ator', params: { id: id.value, categoria: aba } })
 }
 
 /* ── navegação e ações de visitante ─────────────────────────────────────────── */
