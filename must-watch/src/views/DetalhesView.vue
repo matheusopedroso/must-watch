@@ -44,6 +44,7 @@ import { useHistoricoStore } from '@/stores/historico'
 import { episodiosDaSerieEm } from '@/utils/historico'
 import { quantoFalta, textoQuantoFalta } from '@/utils/quantoFalta'
 import { usaLogoNoTitulo } from '@/utils/aparencia'
+import { rotuloCreditos } from '@/utils/cenasCreditos'
 
 /* modais que a maioria nunca abre: baixam no primeiro uso (useJaAbriu), não com a página */
 const ModalCanalPluto = defineAsyncComponent(() => import('@/components/titulo/ModalCanalPluto.vue'))
@@ -61,6 +62,8 @@ const dublagens = useDublagensStore()
 const { chave, midia, erro, carregando, carregandoNotas } = useTitulo()
 const { temporadas, progressoPorTemporada, progressoSerie, vistosAnimado, pctAnimado } = useProgressoDaSerie(midia, chave)
 const meta = computed(() => metaDoTitulo(midia.value))
+// "tem cena pós-créditos?" (palavras-chave do TMDB, utils/cenasCreditos.js)
+const creditos = computed(() => rotuloCreditos(midia.value?.cenasCreditos))
 /*
  * SEO (utils/seo.js): título de busca ("Duna (2021): dubladores, elenco e onde assistir"), a
  * description com as primeiras vozes do elenco quando a dublagem chega e os dados estruturados.
@@ -279,6 +282,10 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             <div class="hero-meta">
               <span v-if="midia.classificacao" class="classif">{{ midia.classificacao.codigo }}</span>
               <span v-for="item in meta" :key="item">{{ item }}</span>
+              <span v-if="creditos" class="pos-creditos d-inline-flex align-center gap-sx" :title="creditos.longo" :aria-label="creditos.longo">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4z" /><path d="M8 7l2-3M14 7l2-3" /><path d="M10 10.5v3l2.6-1.5z" /></svg>
+                {{ creditos.curto }}
+              </span>
             </div>
 
             <!-- notas numa linha discreta abaixo do título: ícone da fonte + número.
@@ -630,6 +637,12 @@ h1.com-logo { line-height: 0; }
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+/* "Pós-créditos": o mesmo formato da classificação, em dourado (é um aviso para esperar) */
+.pos-creditos {
+  color: var(--gold); font-weight: 800;
+  border: 1px solid rgba(var(--gold-rgb), 0.45); border-radius: 5px; padding: 4px 8px;
+}
+.pos-creditos svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .classif {
   color: var(--cream);
   font-weight: 800;

@@ -8,6 +8,7 @@ import { trailersDe } from '@/utils/trailers'
 import { TIPOS } from '@/utils/midia'
 import { personagemPtBr } from '@/utils/personagem'
 import { pedidoDetalhesTmdb } from '@/utils/dadosIniciais'
+import { cenasDosCreditos } from '@/utils/cenasCreditos'
 import { premiosPtBr } from '@/utils/premios'
 import { chamarFuncaoFirebase } from '@/services/firebase/base'
 import { tmdb } from './cliente.js'
@@ -76,6 +77,8 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
   // a logo no topo (só a que diz o nome do Brasil) e os temas: da mesma resposta
   m.logos = escolherLogos(d.images?.logos, { titulo: m.titulo, tituloOriginal: m.tituloOriginal, idiomaOriginal: d.original_language })
   m.temas = temasDoTitulo(d.keywords, { generos: m.generos })
+  // "tem cena pós-créditos?": também das palavras-chave (utils/cenasCreditos.js)
+  m.cenasCreditos = cenasDosCreditos(d.keywords)
 
   // sem sinopse em português do Brasil: a melhor das traduções (inglês, original; Portugal nunca), avisando
   // a tela de onde veio (m.sinopseIdioma). 1 consulta, só nesse caso (utils/sinopseTraduzida.js)
