@@ -29,22 +29,25 @@ const estadoDaOpcao = (o) => {
 </script>
 
 <template>
-  <section class="cartao-jogo d-grid gap-default p-default radius-default" aria-live="polite">
-    <div class="d-flex align-center justify-between gap-sx">
-      <span class="contador txt-color-golden txt-weight-bold">Pergunta {{ indice + 1 }} de {{ total }}</span>
-      <span class="placar txt-color-muted">{{ acertos() }} {{ acertos() === 1 ? 'acerto' : 'acertos' }}</span>
-    </div>
-    <div class="progresso d-flex gap-sx" aria-hidden="true">
-      <span v-for="i in total" :key="i" class="parte radius-full" :class="{ certa: respostas[i - 1] === true, errada: respostas[i - 1] === false }" />
+  <!-- computador: o pôster grande à esquerda e a pergunta à direita; celular: pôster pequeno ao lado
+       do personagem e as opções embaixo (as áreas da grade mudam, a marcação é a mesma) -->
+  <section class="cartao-jogo pergunta d-grid p-default radius-default" aria-live="polite">
+    <div class="topo d-grid gap-sx">
+      <div class="d-flex align-center justify-between gap-sx">
+        <span class="contador txt-color-golden txt-weight-bold">Pergunta {{ indice + 1 }} de {{ total }}</span>
+        <span class="placar txt-color-muted">{{ acertos() }} {{ acertos() === 1 ? 'acerto' : 'acertos' }}</span>
+      </div>
+      <div class="progresso d-flex gap-sx" aria-hidden="true">
+        <span v-for="i in total" :key="i" class="parte radius-pilula" :class="{ certa: respostas[i - 1] === true, errada: respostas[i - 1] === false }" />
+      </div>
     </div>
 
-    <div class="d-flex align-center gap-default">
-      <img class="poster radius-sx" :src="imagem(pergunta.obra.poster, 'c')" :alt="`Pôster de ${pergunta.obra.titulo}`" width="96" height="144" />
-      <div class="d-grid gap-sx">
-        <span class="txt-color-muted legenda">Quem dubla</span>
-        <strong class="personagem">{{ pergunta.obra.personagem }}</strong>
-        <span class="txt-color-muted">em {{ pergunta.obra.titulo }}</span>
-      </div>
+    <img class="poster radius-default" :src="imagem(pergunta.obra.poster, 'c')" :alt="`Pôster de ${pergunta.obra.titulo}`" width="240" height="360" />
+
+    <div class="texto d-grid gap-sx">
+      <span class="txt-color-muted legenda">Quem dubla</span>
+      <strong class="personagem">{{ pergunta.obra.personagem }}</strong>
+      <span class="txt-color-muted">em {{ pergunta.obra.titulo }}</span>
     </div>
 
     <div class="opcoes d-grid gap-sx">
@@ -59,7 +62,7 @@ const estadoDaOpcao = (o) => {
       >{{ o.nome }}</button>
     </div>
 
-    <div v-if="respondida()" class="d-flex flex-wrap align-center justify-between gap-sx">
+    <div v-if="respondida()" class="resultado d-flex flex-wrap align-center justify-between gap-sx">
       <component :is="rotaPessoa(pergunta.certa.id) ? RouterLink : 'span'" class="link-voz" :to="rotaPessoa(pergunta.certa.id, { aba: 'dublados' })">
         {{ escolhida === pergunta.certa.id ? 'Isso!' : 'Era' }} {{ pergunta.certa.nome }} →
       </component>
@@ -69,15 +72,27 @@ const estadoDaOpcao = (o) => {
 </template>
 
 <style scoped>
+/* computador: o pôster ocupa a coluna da esquerda de cima a baixo */
+.pergunta {
+  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-areas: "poster topo" "poster texto" "poster opcoes" "poster resultado";
+  grid-template-rows: auto auto auto 1fr;
+  gap: 16px 24px;
+  align-content: start;
+}
+.topo { grid-area: topo; }
+.poster { grid-area: poster; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; background: var(--ink-3); }
+.texto { grid-area: texto; }
+.opcoes { grid-area: opcoes; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.resultado { grid-area: resultado; align-self: start; }
+
 .contador { font-family: var(--ui); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .placar { font-size: 12px; }
 .parte { flex: 1; height: 4px; background: rgba(244, 237, 224, 0.12); }
 .parte.certa { background: var(--teal); }
 .parte.errada { background: #d98a78; }
-.poster { flex: 0 0 96px; width: 96px; height: 144px; object-fit: cover; background: var(--ink-3); }
 .legenda { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-.personagem { font-family: var(--display); font-size: 24px; line-height: 1.15; }
-.opcoes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.personagem { font-family: var(--display); font-size: 32px; line-height: 1.1; }
 .opcao {
   min-height: 56px; border: 1px solid rgba(244, 237, 224, 0.14); background: rgba(244, 237, 224, 0.04);
   color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 700; line-height: 1.3; cursor: pointer;
@@ -89,6 +104,18 @@ const estadoDaOpcao = (o) => {
 .opcao.errada { border-color: #d98a78; background: rgba(217, 138, 120, 0.16); }
 .opcao.apagada { opacity: 0.45; }
 .link-voz { color: var(--gold); font-size: 13px; font-weight: 700; }
+
+/* tablet e celular: o contador em cima, o pôster pequeno ao lado do personagem, as opções embaixo */
+@media (max-width: 760px) {
+  .pergunta {
+    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-areas: "topo topo" "poster texto" "opcoes opcoes" "resultado resultado";
+    grid-template-rows: none;
+    gap: 16px;
+  }
+  .poster { align-self: center; }
+  .personagem { font-size: 24px; }
+}
 @media (max-width: 560px) {
   .opcoes { grid-template-columns: minmax(0, 1fr); }
 }

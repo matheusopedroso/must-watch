@@ -6,7 +6,8 @@
  * Lógica em composables/useRetrospectiva.js; regras em utils/retrospectiva.js e utils/vozes.js.
  */
 import { computed, defineAsyncComponent, ref } from 'vue'
-import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import TopoPagina from '@/components/TopoPagina.vue'
+import Abas from '@/components/Abas.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import FaixaTitulos from '@/components/FaixaTitulos.vue'
 import NumerosDaRetrospectiva from '@/components/retrospectiva/NumerosDaRetrospectiva.vue'
@@ -21,6 +22,7 @@ import { temCartaoRetrospectiva } from '@/utils/cartaoRetrospectiva'
 
 const ui = useUiStore()
 const { id, periodos, periodo, resumo, topo, estadoVozes, dadosDoCartao } = useRetrospectiva()
+const abasPeriodo = computed(() => periodos.value.map((p) => ({ id: p.id, rotulo: p.rotulo })))
 
 /*
  * A imagem para postar: o modal e o desenho só são baixados no primeiro clique (o `v-if` pelo
@@ -57,26 +59,18 @@ const frase = computed(() => {
 </script>
 
 <template>
-  <CabecalhoTela titulo="Retrospectiva" subtitulo="o que você assistiu e as vozes que estavam junto" />
+  <!-- o banner com a arte do app (TopoPagina com `arte`) e os períodos em abas à direita -->
+  <TopoPagina titulo="Retrospectiva" :resumo="periodo.titulo" descricao="O que você assistiu e as vozes que estavam junto." arte>
+    <template #direita><Abas v-model="id" :abas="abasPeriodo" rotulo="Período" direita /></template>
+  </TopoPagina>
 
   <div class="retro d-grid gap-md">
-    <nav class="periodos d-flex gap-sx" aria-label="Período">
-      <button
-        v-for="p in periodos"
-        :key="p.id"
-        class="chip"
-        :class="{ ativo: p.id === periodo.id }"
-        :aria-pressed="p.id === periodo.id"
-        type="button"
-        @click="id = p.id"
-      >{{ p.rotulo }}</button>
-    </nav>
 
     <EstadoVazio
       v-if="vazio(resumo)"
       titulo="Nada assistido neste período"
       :texto="ehAno
-        ? 'Marque o que você vê como assistido (ou ligue o Trakt em Perfil → Conta) e a sua retrospectiva se monta sozinha.'
+        ? 'Marque o que você vê como assistido (ou ligue o Trakt em Configurações → Importar) e a sua retrospectiva se monta sozinha.'
         : 'Ainda não há nada marcado como assistido neste mês. Que tal ver o ano inteiro?'"
     />
 
@@ -127,8 +121,6 @@ const frase = computed(() => {
   margin: 0 auto;
   padding-bottom: 32px;
 }
-.periodos { overflow-x: auto; scrollbar-width: none; }
-.periodos::-webkit-scrollbar { display: none; }
 .abertura { text-align: center; }
 .sobre { margin: 0; color: var(--gold); font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .abertura h2 { margin: 0; font-family: var(--display); font-size: clamp(32px, 6vw, 48px); line-height: 1.05; }

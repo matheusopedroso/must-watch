@@ -23,5 +23,9 @@
   margin: 0 auto;
 }
 
+/* a ação do estado (botão ou link no slot do EstadoVazio.vue): centralizada embaixo do texto
+   (o .btn é bloco: sem isto ficava encostado à esquerda) */
+.estado > .btn { display: flex; width: fit-content; margin: 16px auto 0; }
+
 /* mensagem de lista vazia ("Nenhum título encontrado…"); margens ficam com cada tela */
 .vazio { color: var(--muted); font-size: 12px; }

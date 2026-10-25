@@ -12,16 +12,21 @@
  * `resumo`: a linha curta em maiúsculas ("26 séries · 20 concluídas").
  * `descricao`: uma frase normal, opcional, para explicar o que a tela mostra.
  * No celular as abas descem para baixo do título, começando à esquerda.
+ * `arte`: o banner das telas "de experiência" (Retrospectiva, Jogo da voz) — a arte do app
+ * (public/banners/pessoa.webp, a mesma da pessoa e do estúdio) de ponta a ponta atrás do topo,
+ * começando por baixo do menu e sumindo no fundo da página como os outros banners.
  */
 defineProps({
   titulo: { type: String, required: true },
   resumo: { type: String, default: '' },
   descricao: { type: String, default: '' },
+  arte: { type: Boolean, default: false },
 })
 </script>
 
 <template>
-  <header class="topo-pagina d-grid align-end gap-default">
+  <header class="topo-pagina d-grid align-end gap-default" :class="{ 'com-arte': arte }">
+    <img v-if="arte" class="arte" src="/banners/pessoa.webp" alt="" aria-hidden="true" fetchpriority="high" />
     <div class="textos d-grid gap-sx">
       <slot name="voltar" />
       <h1 class="titulo titulo-pagina m-0">{{ titulo }}</h1>
@@ -47,8 +52,19 @@ defineProps({
 .resumo { color: var(--muted); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
 .descricao { max-width: 640px; font-size: 13px; line-height: 1.5; }
 .direita { min-width: 0; }
+/* com arte: o topo vira banner (mais alto, com respiro embaixo) e a arte vai de ponta a ponta,
+   por baixo do menu (o .wrap reserva --topo-pagina em cima) */
+.topo-pagina.com-arte { position: relative; isolation: isolate; padding: 56px 0 40px; margin-bottom: 32px; }
+.arte {
+  position: absolute; z-index: -1; pointer-events: none;
+  top: calc(-1 * var(--topo-pagina)); bottom: 0; left: 50%; width: 100vw; height: calc(100% + var(--topo-pagina));
+  transform: translateX(-50%); object-fit: cover;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+}
 @media (max-width: 760px) {
   .topo-pagina { grid-template-columns: minmax(0, 1fr); padding-top: 16px; }
+  .topo-pagina.com-arte { padding: 40px 0 32px; }
   .direita :deep(.a-direita .abas-trilho) { justify-content: flex-start; }
 }
 </style>
