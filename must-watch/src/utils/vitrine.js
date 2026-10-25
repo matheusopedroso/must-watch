@@ -28,6 +28,7 @@ export const PAGINAS_ABERTAS = [
   { para: '/dubladores', rotulo: 'Dubladores' },
   { para: '/estudios', rotulo: 'Estúdios de dublagem' },
   { para: '/redublagens', rotulo: 'Redublagens' },
+  { para: '/premios', rotulo: 'Premiações' },
   { para: '/sobre', rotulo: 'Sobre o Must Watch' },
 ]
 

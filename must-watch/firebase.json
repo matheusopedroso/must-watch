@@ -107,6 +107,11 @@
         "function": { "functionId": "previaLink", "region": "southamerica-east1" }
       },
       {
+        "comment": "indicados e vencedores das premiações (tela /premios), da Wikipédia + TMDB, com cache no CDN. Ver functions/premios.js",
+        "source": "/api/premios/**",
+        "function": { "functionId": "premios", "region": "southamerica-east1" }
+      },
+      {
         "comment": "mapa do site para o Google (sitemap.xml e as partes), montado dos índices. Ver functions/mapaDoSite.js",
         "source": "/sitemap*.xml",
         "function": { "functionId": "mapaDoSite", "region": "southamerica-east1" }

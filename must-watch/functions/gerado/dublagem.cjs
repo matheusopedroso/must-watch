@@ -1032,6 +1032,7 @@ var PAGINAS_FIXAS = [
 	"/dubladores",
 	"/estudios",
 	"/redublagens",
+	"/premios",
 	"/sobre",
 	"/instalar"
 ];
@@ -1102,6 +1103,7 @@ function moldura(corpo, trilha = []) {
 		link("/dubladores", "Dubladores"),
 		link("/estudios", "Estúdios de dublagem"),
 		link("/redublagens", "Redublagens"),
+		link("/premios", "Premiações"),
 		link("/sobre", "Sobre o Must Watch")
 	].join(" · ")}</footer></div>`;
 }
@@ -1768,13 +1770,592 @@ function obrasParaConferir(doc, maximo = 150) {
 	}));
 }
 //#endregion
+//#region src/utils/premiacoes.js
+var T = (chave, nome, regra, extra = {}) => ({
+	chave,
+	nome,
+	regra,
+	tipo: "obra",
+	midia: "filme",
+	...extra
+});
+var P = (chave, nome, regra, extra = {}) => T(chave, nome, regra, {
+	tipo: "pessoa",
+	...extra
+});
+var SERIE = { midia: "serie" };
+var PRINCIPAL = { principal: true };
+var PREMIOS = [
+	{
+		id: "oscar",
+		nome: "Oscar",
+		mes: 3,
+		numero: (ano) => ano - 1928,
+		pagina: (ano) => `${ordinal(ano - 1928)} Academy Awards`,
+		prefixo: "academy award for ",
+		categorias: [
+			T("filme", "Melhor Filme", /^best (motion )?picture$/, PRINCIPAL),
+			P("direcao", "Melhor Direção", /^best direct(or|ing)$/, PRINCIPAL),
+			P("ator", "Melhor Ator", /^best actor( in a leading role)?$/, PRINCIPAL),
+			P("atriz", "Melhor Atriz", /^best actress( in a leading role)?$/, PRINCIPAL),
+			P("ator-coadjuvante", "Melhor Ator Coadjuvante", /^best supporting actor$|^best actor in a supporting role$/, PRINCIPAL),
+			P("atriz-coadjuvante", "Melhor Atriz Coadjuvante", /^best supporting actress$|^best actress in a supporting role$/, PRINCIPAL),
+			T("roteiro-original", "Melhor Roteiro Original", /original screenplay\)?$/, PRINCIPAL),
+			T("roteiro-adaptado", "Melhor Roteiro Adaptado", /adapted screenplay\)?$|screenplay based on/, PRINCIPAL),
+			T("animacao", "Melhor Animação", /^best animated feature/, PRINCIPAL),
+			T("internacional", "Melhor Filme Internacional", /^best (international feature|foreign language) film$/, PRINCIPAL),
+			T("documentario", "Melhor Documentário", /^best documentary feature/),
+			T("fotografia", "Melhor Fotografia", /^best cinematography$/),
+			T("montagem", "Melhor Montagem", /^best film editing$/),
+			T("trilha", "Melhor Trilha Sonora", /^best original score$/),
+			T("cancao", "Melhor Canção Original", /^best original song$/),
+			T("efeitos", "Melhores Efeitos Visuais", /^best visual effects$/),
+			T("figurino", "Melhor Figurino", /^best costume design/),
+			T("design", "Melhor Design de Produção", /^best (production design|art direction)/),
+			T("maquiagem", "Melhor Maquiagem e Penteado", /^best makeup/),
+			T("som", "Melhor Som", /^best (sound( mixing)?|achievement in sound)$/),
+			T("edicao-som", "Melhor Edição de Som", /^best sound editing$/),
+			T("escalacao", "Melhor Escalação de Elenco", /casting$/)
+		]
+	},
+	{
+		id: "globo",
+		nome: "Globo de Ouro",
+		mes: 1,
+		numero: (ano) => ano - 1943,
+		pagina: (ano) => `${ordinal(ano - 1943)} Golden Globe Awards`,
+		prefixo: "golden globe award for ",
+		categorias: [
+			T("filme-drama", "Melhor Filme – Drama", /^best motion picture - drama$/, PRINCIPAL),
+			T("filme-comedia", "Melhor Filme – Comédia ou Musical", /^best motion picture - (musical or comedy|comedy or musical)$/, PRINCIPAL),
+			T("animacao", "Melhor Animação", /^best animated feature/, PRINCIPAL),
+			T("lingua-estrangeira", "Melhor Filme em Língua Não Inglesa", /^best (foreign language film|non-english language film|motion picture - non-english language)$/, PRINCIPAL),
+			P("direcao", "Melhor Direção", /^best director( - motion picture)?$/, PRINCIPAL),
+			P("ator-drama", "Melhor Ator em Filme – Drama", /^best actor (- |in a )motion picture (- )?drama$/, PRINCIPAL),
+			P("atriz-drama", "Melhor Atriz em Filme – Drama", /^best actress (- |in a )motion picture (- )?drama$/, PRINCIPAL),
+			P("ator-comedia", "Melhor Ator em Filme – Comédia ou Musical", /^best actor (- |in a )motion picture (- )?(musical or comedy|comedy or musical)$/, PRINCIPAL),
+			P("atriz-comedia", "Melhor Atriz em Filme – Comédia ou Musical", /^best actress (- |in a )motion picture (- )?(musical or comedy|comedy or musical)$/, PRINCIPAL),
+			P("ator-coadjuvante", "Melhor Ator Coadjuvante em Filme", /^best (supporting actor|actor in a supporting role)( -| in a| in any)? motion picture$/),
+			P("atriz-coadjuvante", "Melhor Atriz Coadjuvante em Filme", /^best (supporting actress|actress in a supporting role)( -| in a| in any)? motion picture$/),
+			T("roteiro", "Melhor Roteiro", /^best screenplay( - motion picture)?$/),
+			T("trilha", "Melhor Trilha Sonora", /^best original score( - motion picture)?$/),
+			T("cancao", "Melhor Canção Original", /^best original song( - motion picture)?$/),
+			T("bilheteria", "Conquista em Cinema e Bilheteria", /box office/),
+			T("serie-drama", "Melhor Série – Drama", /^best television series - drama$/, {
+				...SERIE,
+				...PRINCIPAL
+			}),
+			T("serie-comedia", "Melhor Série – Comédia ou Musical", /^best television series - (musical or comedy|comedy or musical)$/, {
+				...SERIE,
+				...PRINCIPAL
+			}),
+			T("minisserie", "Melhor Minissérie ou Telefilme", /^best (mini-?series|limited)/, {
+				...SERIE,
+				...PRINCIPAL
+			}),
+			P("ator-serie-drama", "Melhor Ator em Série – Drama", /^best actor (- |in a )television series (- )?drama$/, SERIE),
+			P("atriz-serie-drama", "Melhor Atriz em Série – Drama", /^best actress (- |in a )television series (- )?drama$/, SERIE),
+			P("ator-serie-comedia", "Melhor Ator em Série – Comédia ou Musical", /^best actor (- |in a )television series (- )?(musical or comedy|comedy or musical)$/, SERIE),
+			P("atriz-serie-comedia", "Melhor Atriz em Série – Comédia ou Musical", /^best actress (- |in a )television series (- )?(musical or comedy|comedy or musical)$/, SERIE),
+			P("ator-minisserie", "Melhor Ator em Minissérie ou Telefilme", /^best actor (- |in a )(mini-?series|limited)/, SERIE),
+			P("atriz-minisserie", "Melhor Atriz em Minissérie ou Telefilme", /^best actress (- |in a )(mini-?series|limited)/, SERIE)
+		]
+	},
+	{
+		id: "bafta",
+		nome: "BAFTA",
+		mes: 2,
+		numero: (ano) => ano - 1947,
+		pagina: (ano) => `${ordinal(ano - 1947)} British Academy Film Awards`,
+		prefixo: "bafta award for ",
+		categorias: [
+			T("filme", "Melhor Filme", /^best film$/, PRINCIPAL),
+			T("britanico", "Melhor Filme Britânico", /british film$/, PRINCIPAL),
+			P("direcao", "Melhor Direção", /^best direction$/, PRINCIPAL),
+			P("ator", "Melhor Ator", /^best actor in a leading role$/, PRINCIPAL),
+			P("atriz", "Melhor Atriz", /^best actress in a leading role$/, PRINCIPAL),
+			P("ator-coadjuvante", "Melhor Ator Coadjuvante", /^best actor in a supporting role$/, PRINCIPAL),
+			P("atriz-coadjuvante", "Melhor Atriz Coadjuvante", /^best actress in a supporting role$/, PRINCIPAL),
+			T("roteiro-original", "Melhor Roteiro Original", /^best original screenplay$/),
+			T("roteiro-adaptado", "Melhor Roteiro Adaptado", /^best adapted screenplay$/),
+			T("animacao", "Melhor Animação", /^best animated film$/, PRINCIPAL),
+			T("lingua-estrangeira", "Melhor Filme em Língua Não Inglesa", /not in the english language$/, PRINCIPAL),
+			T("documentario", "Melhor Documentário", /^best documentary$/),
+			T("fotografia", "Melhor Fotografia", /^best cinematography$/),
+			T("montagem", "Melhor Montagem", /^best editing$/),
+			T("trilha", "Melhor Trilha Sonora", /^best (original )?(film )?music$/),
+			T("figurino", "Melhor Figurino", /^best costume design$/),
+			T("design", "Melhor Design de Produção", /^best production design$/),
+			T("maquiagem", "Melhor Maquiagem e Penteado", /^best makeup/),
+			T("efeitos", "Melhores Efeitos Visuais", /^best special visual effects$|^best visual effects$/),
+			T("som", "Melhor Som", /^best sound$/),
+			T("escalacao", "Melhor Escalação de Elenco", /^best casting$/)
+		]
+	},
+	{
+		id: "emmy",
+		nome: "Emmy",
+		mes: 9,
+		numero: (ano) => ano - 1948,
+		pagina: (ano) => `${ordinal(ano - 1948)} Primetime Emmy Awards`,
+		prefixo: "primetime emmy award for ",
+		categorias: [
+			T("serie-drama", "Melhor Série Dramática", /^outstanding drama series$/, {
+				...SERIE,
+				...PRINCIPAL
+			}),
+			T("serie-comedia", "Melhor Série de Comédia", /^outstanding comedy series$/, {
+				...SERIE,
+				...PRINCIPAL
+			}),
+			T("serie-limitada", "Melhor Série Limitada ou Antologia", /^outstanding (limited|miniseries)/, {
+				...SERIE,
+				...PRINCIPAL
+			}),
+			T("telefilme", "Melhor Telefilme", /^outstanding television movie$|^outstanding made for television movie$/),
+			P("ator-drama", "Melhor Ator em Série Dramática", /^outstanding lead actor in a drama series$/, {
+				...SERIE,
+				...PRINCIPAL
+			}),
+			P("atriz-drama", "Melhor Atriz em Série Dramática", /^outstanding lead actress in a drama series$/, {
+				...SERIE,
+				...PRINCIPAL
+			}),
+			P("ator-comedia", "Melhor Ator em Série de Comédia", /^outstanding lead actor in a comedy series$/, {
+				...SERIE,
+				...PRINCIPAL
+			}),
+			P("atriz-comedia", "Melhor Atriz em Série de Comédia", /^outstanding lead actress in a comedy series$/, {
+				...SERIE,
+				...PRINCIPAL
+			}),
+			P("ator-limitada", "Melhor Ator em Série Limitada ou Telefilme", /^outstanding lead actor in a (limited|miniseries)/, SERIE),
+			P("atriz-limitada", "Melhor Atriz em Série Limitada ou Telefilme", /^outstanding lead actress in a (limited|miniseries)/, SERIE),
+			P("ator-coadjuvante-drama", "Melhor Ator Coadjuvante em Série Dramática", /^outstanding supporting actor in a drama series$/, SERIE),
+			P("atriz-coadjuvante-drama", "Melhor Atriz Coadjuvante em Série Dramática", /^outstanding supporting actress in a drama series$/, SERIE),
+			P("ator-coadjuvante-comedia", "Melhor Ator Coadjuvante em Série de Comédia", /^outstanding supporting actor in a comedy series$/, SERIE),
+			P("atriz-coadjuvante-comedia", "Melhor Atriz Coadjuvante em Série de Comédia", /^outstanding supporting actress in a comedy series$/, SERIE)
+		]
+	},
+	{
+		id: "cannes",
+		nome: "Cannes",
+		festival: true,
+		maior: "palma",
+		mes: 5,
+		numero: (ano) => ano - 1946,
+		pagina: (ano) => `${ano} Cannes Film Festival`,
+		prefixo: "",
+		categorias: [
+			T("palma", "Palma de Ouro", /^palme d'or$/, PRINCIPAL),
+			T("grande-premio", "Grande Prêmio", /^grand prix \(cannes film festival\)$/, PRINCIPAL),
+			P("direcao", "Melhor Direção", /^best director award \(cannes film festival\)$|^cannes film festival award for best director$/, PRINCIPAL),
+			P("atriz", "Melhor Atriz", /^best actress award \(cannes film festival\)$|^cannes film festival award for best actress$/, PRINCIPAL),
+			P("ator", "Melhor Ator", /^best actor award \(cannes film festival\)$|^cannes film festival award for best actor$/, PRINCIPAL),
+			T("roteiro", "Melhor Roteiro", /^best screenplay award \(cannes film festival\)$|^cannes film festival award for best screenplay$/),
+			T("juri", "Prêmio do Júri", /^jury prize \(cannes film festival\)$/)
+		]
+	},
+	{
+		id: "veneza",
+		nome: "Veneza",
+		festival: true,
+		maior: "leao",
+		mes: 9,
+		numero: (ano) => ano - 1943,
+		pagina: (ano) => `${ordinal(ano - 1943)} Venice International Film Festival`,
+		prefixo: "",
+		categorias: [
+			T("leao", "Leão de Ouro", /^golden lion$/, PRINCIPAL),
+			T("grande-juri", "Grande Prêmio do Júri", /^grand (special )?jury prize \(venice film festival\)$/, PRINCIPAL),
+			P("direcao", "Leão de Prata de Melhor Direção", /^silver lion( for best direction)?$/, PRINCIPAL),
+			P("atriz", "Copa Volpi de Melhor Atriz", /^volpi cup for best actress$/, PRINCIPAL),
+			P("ator", "Copa Volpi de Melhor Ator", /^volpi cup for best actor$/, PRINCIPAL),
+			T("roteiro", "Melhor Roteiro", /^venice film festival award for best screenplay$|^golden osella for best screenplay$/),
+			T("especial", "Prêmio Especial do Júri", /^special jury prize \(venice film festival\)$/)
+		]
+	},
+	{
+		id: "berlim",
+		nome: "Berlim",
+		festival: true,
+		maior: "urso",
+		mes: 2,
+		numero: (ano) => ano - 1950,
+		pagina: (ano) => `${ordinal(ano - 1950)} Berlin International Film Festival`,
+		prefixo: "",
+		categorias: [
+			T("urso", "Urso de Ouro", /^golden bear$/, PRINCIPAL),
+			T("grande-juri", "Urso de Prata – Grande Prêmio do Júri", /^silver bear grand jury prize$/, PRINCIPAL),
+			T("juri", "Urso de Prata – Prêmio do Júri", /^silver bear jury prize$|^alfred bauer prize$/),
+			P("direcao", "Urso de Prata de Melhor Direção", /^silver bear for best director$/, PRINCIPAL),
+			P("atuacao", "Urso de Prata de Melhor Atuação", /^silver bear for best leading performance$/, PRINCIPAL),
+			P("coadjuvante", "Urso de Prata de Atuação Coadjuvante", /^silver bear for best supporting performance$/),
+			P("ator", "Urso de Prata de Melhor Ator", /^silver bear for best actor$/, PRINCIPAL),
+			P("atriz", "Urso de Prata de Melhor Atriz", /^silver bear for best actress$/, PRINCIPAL),
+			T("roteiro", "Urso de Prata de Melhor Roteiro", /^silver bear for best screenplay$/)
+		]
+	}
+];
+var PRIMEIRO_ANO = 2e3;
+var premioDe = (id) => PREMIOS.find((p) => p.id === id) || null;
+var categoriaDe = (premio, chave) => premio?.categorias.find((c) => c.chave === chave) || null;
+function ordinal(n) {
+	const resto100 = n % 100;
+	if (resto100 >= 11 && resto100 <= 13) return `${n}th`;
+	return `${n}${{
+		1: "st",
+		2: "nd",
+		3: "rd"
+	}[n % 10] || "th"}`;
+}
+function anosDoPremio(premio, agora = /* @__PURE__ */ new Date()) {
+	const atual = agora.getFullYear();
+	const ultimo = agora.getMonth() + 1 >= (premio?.mes || 12) ? atual : atual - 1;
+	const anos = [];
+	for (let a = ultimo; a >= PRIMEIRO_ANO; a--) anos.push(a);
+	return anos;
+}
+var minusculo = (t) => String(t || "").toLowerCase().replace(/[–—−]/g, "-").replace(/_/g, " ").replace(/\s+/g, " ").trim();
+function categoriaDoLink(premio, alvo, rotulo = "") {
+	for (const bruto of [
+		alvo,
+		rotulo && premio.prefixo + rotulo,
+		premio.prefixo + alvo
+	]) {
+		let t = minusculo(bruto);
+		if (!t) continue;
+		if (premio.prefixo) {
+			if (!t.startsWith(premio.prefixo)) continue;
+			t = t.slice(premio.prefixo.length);
+		}
+		t = t.replace(/performance by an? /, "").replace(/\bmale actor\b/, "actor").replace(/\bfemale actor\b/, "actress");
+		const cat = premio.categorias.find((c) => c.regra.test(t));
+		if (cat) return cat;
+	}
+	return null;
+}
+var RE_LINK = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g;
+function limparLinha(linha) {
+	let t = String(linha || "").replace(/<ref[^>]*\/>/g, "").replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, "").replace(/<!--[\s\S]*?-->/g, "").replace(/<\/?(small|span|sup|br)[^>]*>/g, " ").replace(/&nbsp;|&ndash;/g, (m) => m === "&ndash;" ? "–" : " ").replace(/\{\{\s*(?:nbsp|spaces|snd|ndash)\s*\}\}/gi, (m) => /snd|ndash/i.test(m) ? " – " : " ");
+	for (let i = 0; i < 4; i++) t = t.replace(/\{\{\s*(?:efn|refn|sfn|r|ref|cite[^|}]*|double[ -]?dagger|dagger|abbr|tooltip|hs|sup)\b[^{}]*\}\}/gi, "").replace(/\{\{\s*(?:small|nowrap|nobr|lang\|[a-z-]+|sort\|[^|{}]*)\|([^{}]*)\}\}/gi, "$1");
+	return t.replace(/\s+/g, " ").trim();
+}
+var textoDoLink = (alvo, rotulo) => (rotulo || alvo).replace(/\s*\((?:[^()]*\b(?:film|series|miniseries|TV|actor|actress|director|filmmaker|producer)\b[^()]*)\)\s*$/i, "").trim();
+function lerIndicado(linha, { pessoa = false } = {}) {
+	const t = limparLinha(linha).replace(/'''/g, "");
+	let obra = null;
+	let nome = null;
+	let posObra = -1;
+	for (const m of t.matchAll(/''(.+?)''/g)) {
+		const dentro = m[1];
+		const link = [...dentro.matchAll(RE_LINK)][0];
+		if (link) {
+			obra = link[1].trim();
+			nome = textoDoLink(link[1], link[2]);
+			posObra = m.index;
+			break;
+		}
+		const solto = dentro.replace(/\[\[|\]\]/g, "").trim();
+		if (solto && !nome) {
+			nome = solto;
+			posObra = m.index;
+			break;
+		}
+	}
+	if (!nome) {
+		const link = [...t.matchAll(RE_LINK)][pessoa ? 1 : 0];
+		if (link) {
+			obra = link[1].trim();
+			nome = textoDoLink(link[1], link[2]);
+			posObra = link.index;
+		}
+	}
+	let quem = null;
+	if (pessoa) {
+		const antes = posObra >= 0 ? t.slice(0, posObra) : t;
+		const link = [...antes.matchAll(RE_LINK)][0];
+		quem = link ? textoDoLink(link[1], link[2]) : antes.replace(/[–\-:,]\s*$|\bfor\s*$/g, "").replace(/^\W+/, "").trim() || null;
+	}
+	return nome ? {
+		obra,
+		nome,
+		pessoa: quem
+	} : null;
+}
+var ehVencedor = (bruta) => /^\**\s*'''/.test(bruta) || /‡|double[ -]?dagger/i.test(bruta);
+var textoDoCabecalho = (parte) => {
+	const t = String(parte || "").replace(RE_LINK, (m, alvo, rotulo) => rotulo || alvo).replace(/'{2,}/g, "");
+	return (t.includes("|") ? t.slice(t.lastIndexOf("|") + 1) : t).trim();
+};
+var linkDePremio = (linha) => [...linha.matchAll(RE_LINK)].some((m) => /award|prize|globe|emmy|bafta|oscar|academy/i.test(m[1]));
+function lerCerimonia(texto, premio) {
+	const porChave = /* @__PURE__ */ new Map();
+	let atual = null;
+	let fila = [];
+	let grupo = "";
+	let naCabeca = false;
+	const abrir = (cat) => {
+		atual = cat || null;
+		if (atual && !porChave.has(atual.chave)) porChave.set(atual.chave, []);
+	};
+	const categoriasDaLinha = (linha) => [...linha.matchAll(RE_LINK)].map((m) => categoriaDoLink(premio, m[1], m[2])).filter(Boolean);
+	const juntar = (linha, nivel) => {
+		const ind = lerIndicado(linha.replace(/^\*+/, ""), { pessoa: atual.tipo === "pessoa" });
+		if (ind) porChave.get(atual.chave).push({
+			...ind,
+			nivel,
+			negrito: ehVencedor(linha)
+		});
+	};
+	for (const bruta of String(texto || "").replace(/<!--[\s\S]*?-->/g, "").split("\n")) {
+		const linha = bruta.trim();
+		if (!linha) continue;
+		if (linha.startsWith("*")) {
+			if (atual) juntar(linha, /^\*+/.exec(linha)[0].length);
+			continue;
+		}
+		if (/^==/.test(linha) || /^\{\||^\|\}/.test(linha)) {
+			atual = null;
+			fila = [];
+			grupo = "";
+			naCabeca = false;
+			continue;
+		}
+		if (/^\|-/.test(linha)) continue;
+		if (linha.startsWith("!")) {
+			if (!naCabeca) fila = [];
+			naCabeca = true;
+			atual = null;
+			for (const parte of linha.slice(1).split("!!")) {
+				const nome = textoDoCabecalho(parte);
+				const propria = categoriasDaLinha(parte)[0] || categoriaDoLink(premio, nome, nome);
+				if (/colspan/i.test(parte) && !propria) {
+					grupo = nome;
+					continue;
+				}
+				fila.push(propria || (grupo ? categoriaDoLink(premio, `${grupo} - ${nome}`, `${grupo} - ${nome}`) : null));
+			}
+			continue;
+		}
+		if (linha.startsWith("|")) naCabeca = false;
+		const cabecalho = /Award category|^\||^<div|^\{\{/.test(linha) || /^'''/.test(linha) && linkDePremio(linha);
+		const cats = cabecalho ? categoriasDaLinha(linha) : [];
+		if (cats.length) {
+			abrir(cats[0]);
+			continue;
+		}
+		if (linha.startsWith("|")) {
+			abrir(fila.length ? fila.shift() : null);
+			continue;
+		}
+		if (cabecalho && /\[\[/.test(linha) && /Award category|^'''|^<div/.test(linha)) {
+			atual = null;
+			continue;
+		}
+		if (/^'''/.test(linha) && atual) {
+			juntar(linha, 0);
+			continue;
+		}
+		if (cabecalho || /^(<|\[\[(File|Image):)/.test(linha)) continue;
+		atual = null;
+	}
+	return [...porChave.entries()].map(([chave, linhas]) => {
+		const minimo = Math.min(...linhas.map((l) => l.nivel));
+		const temSub = linhas.some((l) => l.nivel > minimo);
+		return {
+			chave,
+			indicados: semRepetidos(linhas.map(({ obra, nome, pessoa, nivel, negrito }) => ({
+				obra,
+				nome,
+				pessoa,
+				venceu: negrito || temSub && nivel === minimo && minimo > 0
+			})))
+		};
+	}).filter((c) => c.indicados.length);
+}
+var semRepetidos = (lista) => {
+	const vistos = /* @__PURE__ */ new Set();
+	return lista.filter((i) => {
+		const k = `${i.obra || i.nome}|${i.pessoa || ""}`;
+		if (vistos.has(k)) return false;
+		vistos.add(k);
+		return true;
+	});
+};
+function secoes(texto) {
+	const lista = [];
+	let atual = {
+		titulo: "",
+		nivel: 1,
+		texto: ""
+	};
+	for (const linha of String(texto || "").split("\n")) {
+		const m = /^(={2,4})\s*(.*?)\s*\1\s*$/.exec(linha.trim());
+		if (m) {
+			lista.push(atual);
+			atual = {
+				titulo: m[2].replace(/'{2,}/g, ""),
+				nivel: m[1].length,
+				texto: ""
+			};
+			continue;
+		}
+		atual.texto += `${linha}\n`;
+	}
+	lista.push(atual);
+	return lista;
+}
+function blocoDe(lista, re) {
+	const i = lista.findIndex((s) => s.nivel === 2 && re.test(s.titulo));
+	if (i < 0) return [];
+	const fim = lista.findIndex((s, j) => j > i && s.nivel <= 2);
+	return lista.slice(i, fim < 0 ? lista.length : fim);
+}
+var FORA_DA_COMPETICAO = /short|out of|orizzonti|horizons|un certain|perspectiv|encounters|special|cin[eé]fondation|premiere|classics|panorama|forum|generation|midnight|gala|screening|jury|series|immersive|spotlight|week|fortnight/i;
+function lerFestival(texto, premio) {
+	const lista = secoes(String(texto || "").replace(/<!--[\s\S]*?-->/g, ""));
+	const porChave = /* @__PURE__ */ new Map();
+	const juntar = (cat, ind) => {
+		if (!porChave.has(cat.chave)) porChave.set(cat.chave, []);
+		porChave.get(cat.chave).push(ind);
+	};
+	const daCompeticao = blocoDe(lista, /award|prize|winner/i);
+	let premioAtual = null;
+	for (const s of daCompeticao) for (const bruta of s.texto.split("\n")) {
+		const linha = bruta.trim();
+		if (!linha.startsWith("*")) continue;
+		const nivel = /^\*+/.exec(linha)[0].length;
+		const corpo = limparLinha(linha.replace(/^\*+/, "")).replace(/'''/g, "").replace(/^''(\[\[[^\]]+\]\])''/, "$1");
+		const m = /^\[\[([^\]|]+)(?:\|[^\]]*)?\]\]\s*(?:\([^)]*\))?\s*[:–-]?\s*(.*)$/.exec(corpo);
+		const cat = m ? categoriaDoLink(premio, m[1]) : null;
+		if (cat) {
+			premioAtual = cat;
+			const ind = m[2] ? lerIndicado(m[2], { pessoa: cat.tipo === "pessoa" }) : null;
+			if (ind) juntar(cat, {
+				...ind,
+				venceu: true
+			});
+			continue;
+		}
+		if (nivel > 1 && premioAtual) {
+			const ind = lerIndicado(corpo, { pessoa: premioAtual.tipo === "pessoa" });
+			if (ind) juntar(premioAtual, {
+				...ind,
+				venceu: true
+			});
+			continue;
+		}
+		premioAtual = null;
+	}
+	const selecao = blocoDe(lista, /selection|sections?$|line-?up|films|programme|program/i);
+	const competicao = selecao.find((s) => s.nivel >= 3 && /competition|venezia \d+|concorso/i.test(s.titulo) && !FORA_DA_COMPETICAO.test(s.titulo.replace(/(main|in|official) competition/i, ""))) || (selecao.length === 1 ? selecao[0] : null);
+	const maior = categoriaDe(premio, premio.maior);
+	if (competicao && maior) {
+		const vencedores = new Set((porChave.get(maior.chave) || []).map((i) => i.obra || i.nome));
+		const blocos = competicao.texto.split(/\n\|-|\n(?=\*)/);
+		const concorrentes = [];
+		for (const b of blocos) {
+			if (!/''/.test(b)) continue;
+			const ind = lerIndicado(b.split("\n").filter((l) => !/^\s*!/.test(l)).join(" "));
+			if (ind && ind.obra && categoriaDoLink(premio, ind.obra)) continue;
+			if (ind) concorrentes.push({
+				...ind,
+				pessoa: null,
+				venceu: vencedores.has(ind.obra || ind.nome)
+			});
+		}
+		if (concorrentes.length >= 3) {
+			const juntos = [...concorrentes.filter((c) => c.venceu), ...concorrentes.filter((c) => !c.venceu)];
+			for (const v of porChave.get(maior.chave) || []) if (!juntos.some((c) => (c.obra || c.nome) === (v.obra || v.nome))) juntos.unshift(v);
+			porChave.set(maior.chave, juntos);
+		}
+	}
+	return premio.categorias.filter((c) => porChave.has(c.chave)).map((c) => ({
+		chave: c.chave,
+		indicados: semRepetidos(porChave.get(c.chave))
+	}));
+}
+function lerEdicao(texto, premio) {
+	const lidas = premio.festival ? lerFestival(texto, premio) : lerCerimonia(texto, premio);
+	const ordem = new Map(premio.categorias.map((c, i) => [c.chave, i]));
+	const porNome = /* @__PURE__ */ new Map();
+	for (const c of lidas) for (const i of c.indicados) if (i.obra && !porNome.has(i.nome)) porNome.set(i.nome, i.obra);
+	for (const c of lidas) for (const i of c.indicados) if (!i.obra && porNome.has(i.nome)) i.obra = porNome.get(i.nome);
+	return lidas.sort((a, b) => ordem.get(a.chave) - ordem.get(b.chave));
+}
+var obrasDaEdicao = (categorias = []) => [...new Set(categorias.flatMap((c) => c.indicados.map((i) => i.obra).filter(Boolean)))];
+function montarEdicao({ premio, ano, categorias, pagina = "" }, tmdbDe, em = Date.now()) {
+	const obras = [];
+	const posicao = /* @__PURE__ */ new Map();
+	const lugar = (ind, midia) => {
+		const achada = ind.obra ? tmdbDe(ind.obra, midia) : null;
+		const chave = achada?.chave || `nome:${ind.nome}`;
+		if (!posicao.has(chave)) {
+			posicao.set(chave, obras.length);
+			obras.push(achada || { titulo: ind.nome });
+		}
+		return posicao.get(chave);
+	};
+	return {
+		premio: premio.id,
+		ano,
+		numero: premio.numero(ano),
+		fonte: pagina ? `https://en.wikipedia.org/wiki/${encodeURIComponent(pagina.replace(/ /g, "_"))}` : null,
+		em,
+		categorias: categorias.map((c) => {
+			const cat = categoriaDe(premio, c.chave);
+			return {
+				chave: c.chave,
+				indicados: c.indicados.map((i) => ({
+					o: lugar(i, cat?.midia || "filme"),
+					...i.pessoa ? { p: i.pessoa } : {},
+					...i.venceu ? { v: 1 } : {}
+				}))
+			};
+		}),
+		obras
+	};
+}
+function obraDoTmdb(d, tipo) {
+	if (!d?.id) return null;
+	const serie = tipo === "serie";
+	const titulo = (serie ? d.name : d.title) || (serie ? d.original_name : d.original_title) || "";
+	const original = serie ? d.original_name : d.original_title;
+	const data = serie ? d.first_air_date : d.release_date;
+	const br = d["watch/providers"]?.results?.BR || {};
+	const vistos = /* @__PURE__ */ new Set();
+	const onde = [
+		...br.flatrate || [],
+		...br.free || [],
+		...br.ads || []
+	].filter((p) => p?.provider_id && p.logo_path && !vistos.has(p.provider_id) && vistos.add(p.provider_id)).slice(0, 4).map((p) => ({
+		id: p.provider_id,
+		nome: p.provider_name,
+		logo: p.logo_path
+	}));
+	return {
+		chave: `${tipo}:${d.id}`,
+		tipo,
+		id: d.id,
+		titulo,
+		...original && original !== titulo ? { original } : {},
+		ano: data ? data.slice(0, 4) : null,
+		poster: d.poster_path || null,
+		onde
+	};
+}
+//#endregion
 exports.MAXIMO_PARTE_CREDITOS = MAXIMO_PARTE_CREDITOS;
 exports.MAXIMO_POR_ARQUIVO = MAXIMO_POR_ARQUIVO;
 exports.NOME_SITE = NOME_SITE;
 exports.PAGINAS_FIXAS = PAGINAS_FIXAS;
+exports.PREMIOS = PREMIOS;
+exports.PRIMEIRO_ANO = PRIMEIRO_ANO;
 exports.SITE = SITE;
 exports.VERSAO_INDICE_ESTUDIOS = VERSAO_INDICE_ESTUDIOS;
 exports.analisarPersonagem = analisarPersonagem;
+exports.anosDoPremio = anosDoPremio;
 exports.aplicarFichaNoIndice = aplicarFichaNoIndice;
 exports.aplicarNoIndiceEstudios = aplicarNoIndiceEstudios;
 exports.aplicarNoIndicePendencias = aplicarNoIndicePendencias;
@@ -1786,6 +2367,7 @@ exports.caminhoDaPessoa = caminhoDaPessoa;
 exports.caminhosDasPessoas = caminhosDasPessoas;
 exports.caminhosDosTitulos = caminhosDosTitulos;
 exports.canonicalDe = canonicalDe;
+exports.categoriaDe = categoriaDe;
 exports.chaveTmdb = chaveTmdb;
 exports.compactarIndiceDublador = compactarIndiceDublador;
 exports.creditosDaObra = creditosDaObra;
@@ -1818,13 +2400,17 @@ exports.idParteCreditos = idParteCreditos;
 exports.idValidoDublagem = idValidoDublagem;
 exports.imagemCompleta = imagemCompleta;
 exports.indiceDeMapas = indiceDeMapas;
+exports.lerEdicao = lerEdicao;
 exports.limparNomeEstudio = limparNomeEstudio;
 exports.migalhas = migalhas;
+exports.montarEdicao = montarEdicao;
 exports.montarGravacoesDublagem = montarGravacoesDublagem;
 exports.montarIndiceBusca = montarIndiceBusca;
 exports.montarIndiceEstudios = montarIndiceEstudios;
 exports.nomeComAno = nomeComAno;
 exports.normalizarFicha = normalizarFicha;
+exports.obraDoTmdb = obraDoTmdb;
+exports.obrasDaEdicao = obrasDaEdicao;
 exports.obrasParaConferir = obrasParaConferir;
 exports.ordenarPorDestaque = ordenarPorDestaque;
 exports.parteDaLista = parteDaLista;
@@ -1835,6 +2421,7 @@ exports.pesoDoPersonagem = pesoDoPersonagem;
 exports.pessoasDaFicha = pessoasDaFicha;
 exports.planejarPendencias = planejarPendencias;
 exports.preloadDoTopo = preloadDoTopo;
+exports.premioDe = premioDe;
 exports.resumir = resumir;
 exports.scriptDadosIniciais = scriptDadosIniciais;
 exports.slugEstudio = slugEstudio;

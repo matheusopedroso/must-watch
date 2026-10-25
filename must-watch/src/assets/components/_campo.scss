@@ -15,6 +15,15 @@
 .campo:focus {
   border-color: var(--gold);
 }
+/* select: a lista que abre é do sistema e seguia o color-scheme claro do :root (texto creme
+   em fundo branco, ilegível). Escuro só no campo, com as opções nas cores do app. */
+select.campo {
+  color-scheme: dark;
+}
+select.campo option {
+  background: var(--ink-2);
+  color: var(--cream);
+}
 /* texto longo: cantos menos arredondados e altura ajustável */
 .campo.area {
   min-height: 64px;

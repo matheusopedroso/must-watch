@@ -31,6 +31,7 @@ import BotaoStreamings from '@/components/BotaoStreamings.vue'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useFiltroDublagem } from '@/composables/useFiltroDublagem'
 import ChipDublagem from '@/components/ChipDublagem.vue'
+import IconeApp from '@/components/IconeApp.vue'
 import { useConfigStore } from '@/stores/config'
 import { imagem } from '@/services/tmdb/imagens'
 import { lojasDoFilme, novidadeDaSerie, novidadesDoDia, ondeAssistir } from '@/services/tmdb/descoberta'
@@ -182,6 +183,9 @@ function tentarDeNovo(chave) {
           Filmes que chegaram ao digital no Brasil e séries com episódio novo, dia a dia{{ provedores.length ? ', nos seus streamings' : '' }}.
         </template>
       </p>
+      <RouterLink :to="{ name: 'premios' }" class="chip link-premios d-inline-flex align-center gap-sx">
+        <IconeApp nome="trofeu" />Indicados e vencedores das premiações
+      </RouterLink>
       <div class="filtros" role="tablist" aria-label="Tipo de título">
         <BotaoStreamings v-if="!ehVod && !ehCinema" />
         <button
@@ -250,6 +254,9 @@ function tentarDeNovo(chave) {
 .explica { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
 .filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top:24px; }
 .topo .explica { flex-basis: 100%; text-align: center; }
+/* o atalho para a tela Premiações (Oscar, Globo, festivais) */
+.link-premios { text-decoration: none; }
+.link-premios svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* streamings: no computador quebram em linhas (todos à vista, mesmo com muitos escolhidos) */
 .servicos { flex-basis: 100%; flex-wrap: wrap; justify-content: center; }
 .servicos .chip { flex: 0 0 auto; }

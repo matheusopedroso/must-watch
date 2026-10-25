@@ -30,3 +30,5 @@ export { montarIndiceEstudios, aplicarNoIndiceEstudios, VERSAO_INDICE_ESTUDIOS }
 export { pedidoDetalhesTmdb, chaveTmdb, enxugarDetalhes, scriptDadosIniciais, dublagemParaHtml } from './dadosIniciais'
 // as pendências da importação (linhas sem ator no elenco do TMDB): a rotina diária (functions/pendencias.js)
 export { planejarPendencias, aplicarPlano, aplicarNoIndicePendencias, obrasParaConferir } from './pendenciasDublagem'
+// as premiações (tela Indicados): a leitura das páginas da Wikipédia e o JSON de cada edição (functions/premios.js)
+export { PREMIOS, PRIMEIRO_ANO, premioDe, categoriaDe, anosDoPremio, lerEdicao, obrasDaEdicao, montarEdicao, obraDoTmdb } from './premiacoes'

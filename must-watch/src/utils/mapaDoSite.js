@@ -20,7 +20,7 @@ import { SITE } from './textosSeo'
 
 export const MAXIMO_POR_ARQUIVO = 40_000
 // só as abertas a quem chega sem conta (a "/" é a vitrine; o resto vai para /entrar, que não é indexado)
-export const PAGINAS_FIXAS = ['/', '/dubladores', '/estudios', '/redublagens', '/sobre', '/instalar']
+export const PAGINAS_FIXAS = ['/', '/dubladores', '/estudios', '/redublagens', '/premios', '/sobre', '/instalar']
 
 const escapar = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const CABECALHO = '<?xml version="1.0" encoding="UTF-8"?>\n'

@@ -44,7 +44,7 @@ export const caminhoDaObra = (chave) => {
 function moldura(corpo, trilha = []) {
   const topo = [link('/', 'Must Watch'), ...trilha.map(([href, texto]) => link(href, texto))].join(' › ')
   const rodape = [
-    link('/dubladores', 'Dubladores'), link('/estudios', 'Estúdios de dublagem'), link('/redublagens', 'Redublagens'), link('/sobre', 'Sobre o Must Watch'),
+    link('/dubladores', 'Dubladores'), link('/estudios', 'Estúdios de dublagem'), link('/redublagens', 'Redublagens'), link('/premios', 'Premiações'), link('/sobre', 'Sobre o Must Watch'),
   ].join(' · ')
   return `<div class="ssr"><nav class="ssr-trilha">${topo}</nav>${corpo}<footer class="ssr-rodape">${rodape}</footer></div>`
 }
