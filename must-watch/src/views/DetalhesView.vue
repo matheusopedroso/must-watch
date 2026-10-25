@@ -24,7 +24,7 @@ import AssistirDominioPublico from '@/components/titulo/AssistirDominioPublico.v
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
 import { imagem, imagemFundo, srcsetBanner } from '@/services/tmdb/imagens'
-import { plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
+import { rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
@@ -37,7 +37,7 @@ import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
 import { useTitulo } from '@/composables/useTitulo'
 import { useAcoesTitulo } from '@/composables/useAcoesTitulo'
 import { useProgressoDaSerie } from '@/composables/useProgressoDaSerie'
-import { corMetacritic, metaDoTitulo, statusDaSerie } from '@/utils/titulo'
+import { corMetacritic, metaDoTitulo } from '@/utils/titulo'
 import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
 import { useApagarDublagem } from '@/composables/useApagarDublagem'
 import { useJaAbriu } from '@/composables/useJaAbriu'
@@ -63,7 +63,7 @@ const dublagens = useDublagensStore()
 // o título (rota, TMDB, notas que chegam depois) e o progresso na série: composables próprios
 const { chave, midia, erro, carregando, carregandoNotas } = useTitulo()
 const { temporadas, progressoPorTemporada, progressoSerie, vistosAnimado, pctAnimado } = useProgressoDaSerie(midia, chave)
-const meta = computed(() => metaDoTitulo(midia.value))
+const meta = computed(() => metaDoTitulo(midia.value, { curto: true }))
 // "tem cena pós-créditos?" (palavras-chave do TMDB, utils/cenasCreditos.js)
 const creditos = computed(() => rotuloCreditos(midia.value?.cenasCreditos))
 /*
@@ -87,6 +87,8 @@ const falta = computed(() => {
   const vistosEm = episodiosDaSerieEm(mapa, chave.value).map((k) => Number(typeof mapa[k] === 'number' ? mapa[k] : mapa[k]?.quando || 0))
   return textoQuantoFalta(quantoFalta({ lancados: p.lancados, vistos: p.vistos, duracao: midia.value.duracao, vistosEm }))
 })
+// no banner, quanto falta e o ritmo viram a dica da linha de progresso (eram duas linhas de texto)
+const dicaProgresso = computed(() => [falta.value?.linha, falta.value?.ritmo].filter(Boolean).join(' · '))
 // a logo oficial no lugar do nome, quando há uma com o nome do Brasil que aparece no fundo escuro
 // (quem escolheu "Texto" em Perfil → Aparência fica sempre com o nome escrito)
 const config = useConfigStore() // foco (aba inicial) e aparência (nome do título)
@@ -159,7 +161,6 @@ const descricaoDoCartao = computed(() => (midia.value?.tipo === 'serie'
   : 'A sua nota, o que você achou e quem dublou — numa imagem para postar.'))
 const nomeDoArquivoDoCartao = computed(() => nomeDeArquivo(midia.value?.titulo))
 
-const statusSerie = computed(() => statusDaSerie(midia.value?.status))
 function abrirAtor(pessoa) {
   if (!pessoa?.id) return
   router.push({ name: 'ator', params: { id: pessoa.id } })
@@ -280,7 +281,8 @@ const montarLegenda = useJaAbriu(editandoLegenda)
               <IconeApp nome="seta-esquerda" />Voltar
             </button>
             <span class="d-inline-flex flex-wrap align-center gap-sx">
-              <span class="tipo-label">{{ midia.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
+              <!-- no computador, as temporadas na linha de dados já dizem que é série -->
+              <span v-if="!telaLarga" class="tipo-label">{{ midia.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
               <!-- passando agora num canal da Pluto TV -->
               <AoVivoPluto v-if="midia.titulo" :midia="midia" :versao="versaoPluto" />
               <!-- clássico em domínio público: toca aqui, pelo Internet Archive -->
@@ -291,13 +293,15 @@ const montarLegenda = useJaAbriu(editandoLegenda)
               <template v-else>{{ midia.titulo }}</template>
             </h1>
             <p
-              v-if="midia.tituloOriginal && midia.tituloOriginal !== midia.titulo"
+              v-if="!telaLarga && midia.tituloOriginal && midia.tituloOriginal !== midia.titulo"
               class="original"
             >
               {{ midia.tituloOriginal }}
             </p>
             <p v-if="midia.generos?.length" class="generos">{{ midia.generos.slice(0, 4).join(', ') }}</p>
 
+            <!-- uma linha só: classificação, ano, temporadas (ou duração) e as notas -->
+            <div class="dados d-flex flex-wrap align-center">
             <div class="hero-meta">
               <span v-if="midia.classificacao" class="classif">{{ midia.classificacao.codigo }}</span>
               <span v-for="item in meta" :key="item">{{ item }}</span>
@@ -335,40 +339,37 @@ const montarLegenda = useJaAbriu(editandoLegenda)
                 {{ Number(midia.nota).toFixed(1) }}
               </span>
             </div>
+            </div>
 
           </div>
 
           <!-- progresso e ações: fora do bloco do título para ocupar a largura toda no celular -->
           <div class="hero-extra">
-            <!-- progresso na série + próximo episódio -->
-            <div v-if="midia.tipo === 'serie' && midia.completo" class="serie-progresso">
-              <div class="serie-progresso-topo">
-                <span>
-                  {{
-                    progressoSerie.vistos
-                      ? `${vistosAnimado} de ${plural(progressoSerie.lancados, 'episódio', 'episódios')}`
-                      : 'Nenhum episódio marcado ainda'
-                  }}
+            <!-- progresso na série, numa linha (quanto falta e o ritmo ficam na dica), e o próximo episódio -->
+            <div
+              v-if="midia.tipo === 'serie' && midia.completo && (progressoSerie.vistos || midia.proximoEpisodio?.data)"
+              class="serie-progresso"
+              :title="dicaProgresso || undefined"
+            >
+              <div v-if="progressoSerie.vistos" class="progresso-linha d-flex align-center gap-default">
+                <div
+                  class="serie-barra"
+                  role="progressbar"
+                  :aria-valuenow="progressoSerie.pct"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-label="Progresso na série"
+                >
+                  <span :style="{ width: `${progressoSerie.pct}%` }" />
+                </div>
+                <span class="progresso-texto">
+                  {{ vistosAnimado }}/{{ progressoSerie.lancados }} episódios ·
+                  <strong>{{ progressoSerie.pct === 100 ? 'Em dia ✓' : `${pctAnimado}%` }}</strong>
                 </span>
-                <strong v-if="progressoSerie.vistos">{{ progressoSerie.pct === 100 ? 'Em dia ✓' : `${pctAnimado}%` }}</strong>
               </div>
-              <div
-                class="serie-barra"
-                role="progressbar"
-                :aria-valuenow="progressoSerie.pct"
-                aria-valuemin="0"
-                aria-valuemax="100"
-                aria-label="Progresso na série"
-              >
-                <span :style="{ width: `${progressoSerie.pct}%` }" />
-              </div>
-              <p v-if="falta" class="serie-falta">{{ falta.linha }}<template v-if="falta.ritmo"><br />{{ falta.ritmo }}</template></p>
-              <p class="serie-agenda">
-                <template v-if="midia.proximoEpisodio?.data">
-                  Próximo episódio: <b>{{ codigoEpisodio(midia.proximoEpisodio) }}</b> ·
-                  <b class="serie-data">{{ rotuloEstreia(midia.proximoEpisodio.data) }}</b>
-                </template>
-                <template v-else-if="statusSerie">{{ statusSerie }}</template>
+              <p v-if="midia.proximoEpisodio?.data" class="serie-agenda">
+                Próximo: <b>{{ codigoEpisodio(midia.proximoEpisodio) }}</b> ·
+                <b class="serie-data">{{ rotuloEstreia(midia.proximoEpisodio.data) }}</b>
               </p>
             </div>
 
@@ -730,7 +731,11 @@ h1.com-logo { line-height: 0; }
   padding: 4px 8px;
 }
 /* linha de notas abaixo do título (ícone + número, discreta) */
-.notas-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 22px; margin-top: 16px; }
+.notas-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 22px; }
+/* dados e notas lado a lado, separados por um ponto */
+.dados { gap: 8px 16px; }
+.dados .notas-linha:not(:first-child)::before { content: '·'; color: var(--muted); }
+@media (max-width: 560px) { .dados { justify-content: center; } }
 .nota-item {
   display: inline-flex; align-items: center; gap: 8px;
   color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 800;
@@ -825,49 +830,42 @@ body.modal-aberto { overflow: hidden; }
   .logo-nota { width: 26px; height: 13px; }
 }
 
-/* ── progresso na série ── */
-.serie-progresso {
-  max-width: 420px;
-  margin: 16px 0 4px;
-}
-.serie-progresso-topo {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  margin-bottom: 8px;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.serie-progresso-topo strong {
-  color: var(--teal);
-  font-size: 12px;
-  font-weight: 800;
-}
+/* ── progresso na série: barra fina e o número ao lado, numa linha ── */
+.serie-progresso { margin: 16px 0 0; }
 .serie-barra {
-  height: 6px;
+  flex: 0 0 200px;
+  height: 4px;
   border-radius: 999px;
-  background: rgba(244, 237, 224, 0.12);
+  background: rgba(244, 237, 224, 0.16);
   overflow: hidden;
 }
 .serie-barra span {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--teal), #8cc7be);
+  background: var(--teal);
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); /* mesmo ritmo do número animado */
 }
-.serie-falta { margin: 8px 0 0; color: var(--cream); font-size: 12.5px; line-height: 1.5; }
-.serie-agenda {
-  margin: 8px 0 0;
-  font-size: 12.5px;
-  color: var(--muted);
+.progresso-texto { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.progresso-texto strong { color: var(--teal); font-weight: 800; }
+.serie-agenda { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.serie-agenda b { color: var(--cream); font-weight: 700; }
+.serie-agenda .serie-data { color: var(--gold); }
+/* celular: a barra ocupa o que sobra e o conjunto fica centralizado, como o resto do topo */
+@media (max-width: 560px) {
+  .progresso-linha { justify-content: center; }
+  .serie-barra { flex: 1 1 auto; max-width: 200px; }
+  .serie-agenda { text-align: center; }
 }
-.serie-agenda b {
-  color: var(--cream);
-  font-weight: 700;
-}
-.serie-agenda .serie-data {
-  color: var(--gold);
+
+/* ── ações no computador: só os ícones (o nome fica na dica e no leitor de tela), mais juntos ── */
+@media (min-width: 561px) {
+  .hero-actions { gap: 8px; }
+  .hero-actions :deep(.acao),
+  .acao-lista { width: auto; }
+  .hero-actions :deep(.acao-rotulo),
+  .acao-lista > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hero-actions :deep(.acao-icone),
+  .acao-lista :deep(.botao-redondo) { width: 44px; height: 44px; }
 }
 </style>

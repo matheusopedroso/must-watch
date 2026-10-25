@@ -6,12 +6,14 @@ import { formatarDuracao, plural } from '@/utils/midia'
 import { filmeDoAcervo } from './dominioPublico.js'
 
 /* "2021 · 3 temporadas · 30 episódios · 45 min por ep." — ou "2019 · 2h 10min" no filme */
-export function metaDoTitulo(m) {
+/* `curto` (o banner do título): série só com ano e temporadas, sem episódios e duração por ep. */
+export function metaDoTitulo(m, { curto = false } = {}) {
   if (!m) return []
   const itens = []
   if (m.ano) itens.push(m.ano)
   if (m.tipo === 'serie') {
     itens.push(m.temporadas ? plural(m.temporadas, 'temporada', 'temporadas') : 'Série')
+    if (curto) return itens
     if (m.episodios) itens.push(plural(m.episodios, 'episódio', 'episódios'))
   }
   const dur = formatarDuracao(m.duracao)

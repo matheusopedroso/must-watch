@@ -12,6 +12,9 @@ test('metadados: filme com ano e duração; série com temporadas, episódios e 
   assert.ok(serie[3].endsWith('por ep.'))
   assert.deepEqual(metaDoTitulo({ tipo: 'serie' }), ['Série'])
   assert.deepEqual(metaDoTitulo(null), [])
+  // o banner: série sem episódios nem duração por ep.; filme igual
+  assert.deepEqual(metaDoTitulo({ tipo: 'serie', ano: 2021, temporadas: 3, episodios: 30, duracao: 45 }, { curto: true }), [2021, '3 temporadas'])
+  assert.equal(metaDoTitulo({ tipo: 'filme', ano: 2019, duracao: 130 }, { curto: true }).length, 2)
 })
 
 test('IMDb: pelo id, ou a busca pelo nome', () => {
