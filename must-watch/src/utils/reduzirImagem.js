@@ -5,6 +5,8 @@
  * sozinhos (object-fit: cover). Foto menor que o limite não é ampliada. Fica em ~25–60 KB.
  */
 export const LIMITE_FOTO = { largura: 440, altura: 660 }
+/* logo de estúdio: quadrado de até 480 (a página do estúdio mostra ~220px; o WebP mantém a transparência) */
+export const LIMITE_LOGO = { largura: 480, altura: 480 }
 
 /* o tamanho final: cabe no limite, mantém a proporção e nunca amplia */
 export function tamanhoReduzido(largura, altura, limite = LIMITE_FOTO) {

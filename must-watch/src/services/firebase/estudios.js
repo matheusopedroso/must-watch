@@ -1,4 +1,5 @@
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
+import { PREFIXO_FOTO_WIKI } from '@/utils/fotoDaWiki'
 import { lerResumoEstudio } from '@/utils/resumoEstudio'
 import { limparNomeEstudio, slugEstudio } from '@/utils/nomeEstudio'
 import { aplicarNoIndiceEstudios, entradaDoEstudio, lerIndiceEstudios } from '@/utils/indiceEstudios'
@@ -197,6 +198,40 @@ export async function salvarEstudioFirebase(nome) {
   await setDoc(doc(contexto.db, 'estudios', id), { nome: limpo, criadoEm: Date.now() }, { merge: true })
   await sincronizarIndiceEstudios(contexto, [{ id, nome: limpo }])
   return { id, nome: limpo }
+}
+
+/*
+ * Estúdios com o logo ainda na Dublagem Wiki (Admin → Sistema → Imagens da Dublagem Wiki): consulta
+ * pelo começo do link, então só os que faltam copiar contam leitura. Inclui os desativados.
+ */
+export async function carregarEstudiosComLogoDaWikiFirebase() {
+  if (!firebaseConfigurado) return []
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return []
+  const { collection, getDocs, query, where } = contexto.firestore
+  const snap = await getDocs(query(
+    collection(contexto.db, 'estudios'),
+    where('logo', '>=', PREFIXO_FOTO_WIKI),
+    where('logo', '<', `${PREFIXO_FOTO_WIKI}\uf8ff`),
+  ))
+  return snap.docs.map((d) => {
+    const dados = d.data() || {}
+    return { id: d.id, nome: limparNomeEstudio(dados.nome) || d.id, logo: String(dados.logo || ''), desativado: dados.desativado === true }
+  })
+}
+
+/*
+ * Troca SÓ o logo (a migração das imagens da wiki): sem passar pela edição completa, que
+ * renomearia um estúdio antigo cujo id não bate com o slug do nome. O índice acompanha.
+ */
+export async function definirLogoEstudioFirebase(estudio, logo) {
+  if (!firebaseConfigurado || !estudio?.id) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, setDoc } = contexto.firestore
+  await setDoc(doc(contexto.db, 'estudios', String(estudio.id)), { logo: String(logo || '').slice(0, 500), atualizadoEm: Date.now() }, { merge: true })
+  if (!estudio.desativado) await sincronizarIndiceEstudios(contexto, [{ id: String(estudio.id), nome: estudio.nome, logo }])
+  return true
 }
 
 /*

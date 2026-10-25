@@ -3,7 +3,8 @@ import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useContaStore } from '@/stores/conta'
-import { carregarEstudiosFirebase, carregarObrasDoEstudioFirebase, salvarEstudioFirebase, salvarDadosEstudioFirebase, definirEstudioDesativadoFirebase, renomearEstudioFirebase, transferirDublagensEstudioFirebase, slugEstudio, limparNomeEstudio } from '@/services/firebase/estudios'
+import { carregarEstudiosFirebase, carregarObrasDoEstudioFirebase, salvarEstudioFirebase, salvarDadosEstudioFirebase, definirEstudioDesativadoFirebase, definirLogoEstudioFirebase, renomearEstudioFirebase, transferirDublagensEstudioFirebase, slugEstudio, limparNomeEstudio } from '@/services/firebase/estudios'
+import { ehFotoDaWiki } from '@/utils/fotoDaWiki'
 
 export const useEstudiosStore = defineStore('estudios', () => {
   const itens = useLocalStorage('mustwatch:estudios-cache', [])
@@ -73,7 +74,35 @@ export const useEstudiosStore = defineStore('estudios', () => {
     return resultado
   }
 
+  /*
+   * Logo da Dublagem Wiki vira cópia nossa no Storage (estudios/{slug}.webp) antes de salvar, para
+   * não sumir se a wiki apagar o arquivo. Se a cópia falhar, fica o link da wiki (a migração em
+   * Admin → Sistema pega depois). → o link a usar.
+   */
+  async function logoProprio(id, logo) {
+    if (!ehFotoDaWiki(logo)) return logo
+    try {
+      const { copiarLogoDaWikiFirebase } = await import('@/services/firebase/imagens')
+      return (await copiarLogoDaWikiFirebase(id, logo)) || logo
+    } catch (erro) {
+      console.warn('[Must Watch] Não deu para copiar o logo da wiki; fica o link original:', erro?.message || erro)
+      return logo
+    }
+  }
+
+  /* migração (Admin → Sistema): copia e grava só o logo. true = saiu da wiki */
+  async function copiarLogoDaWiki(estudio) {
+    const logo = await logoProprio(estudio.id, estudio.logo)
+    if (logo === estudio.logo) return false
+    if (!(await definirLogoEstudioFirebase(estudio, logo))) return false
+    itens.value = itens.value.map((e) => (e.id === estudio.id ? { ...e, logo } : e))
+    return true
+  }
+
   async function salvarEdicao(idAtual, dados) {
+    // o arquivo leva o slug do nome salvo (o id muda junto quando o nome muda)
+    const slug = slugEstudio(limparNomeEstudio(dados?.nome)) || idAtual
+    if (ehFotoDaWiki(dados?.logo)) dados = { ...dados, logo: await logoProprio(slug, dados.logo) }
     const resultado = await salvarDadosEstudioFirebase(idAtual, dados)
     if (resultado) atualizarNaLista(resultado, idAtual)
     return resultado
@@ -110,6 +139,7 @@ export const useEstudiosStore = defineStore('estudios', () => {
 
   return {
     itens,
+    copiarLogoDaWiki,
     ordenados,
     carregar,
     existente,

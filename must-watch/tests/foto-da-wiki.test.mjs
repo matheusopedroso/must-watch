@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { ehFotoDaWiki, urlWikiReduzida } from '@/utils/fotoDaWiki'
 import { origemFoto } from '@/utils/origemFoto'
 import { mesclarPessoa } from '@/utils/pessoa'
-import { tamanhoReduzido } from '@/utils/reduzirImagem'
+import { LIMITE_LOGO, tamanhoReduzido } from '@/utils/reduzirImagem'
 
 const WIKI = 'https://static.wikia.nocookie.net/dublagem/images/a/ab/Guilherme_Briggs.jpg/revision/latest?cb=20200101&path-prefix=pt-br'
 const STORAGE = 'https://firebasestorage.googleapis.com/v0/b/x.appspot.com/o/pessoas%2F123.webp?alt=media&token=t&v=1'
@@ -40,4 +40,10 @@ test('tamanhoReduzido: mantém a proporção, cabe em 440×660 e nunca amplia', 
   assert.deepEqual(tamanhoReduzido(1200, 800), { largura: 440, altura: 293 })
   assert.deepEqual(tamanhoReduzido(800, 2000), { largura: 264, altura: 660 })
   assert.deepEqual(tamanhoReduzido(300, 400), { largura: 300, altura: 400 })
+})
+
+test('tamanhoReduzido: logo de estúdio cabe em 480×480, mantém a proporção', () => {
+  assert.deepEqual(tamanhoReduzido(1000, 300, LIMITE_LOGO), { largura: 480, altura: 144 })
+  assert.deepEqual(tamanhoReduzido(600, 600, LIMITE_LOGO), { largura: 480, altura: 480 })
+  assert.deepEqual(tamanhoReduzido(200, 120, LIMITE_LOGO), { largura: 200, altura: 120 })
 })

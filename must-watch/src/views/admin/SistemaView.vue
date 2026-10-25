@@ -6,7 +6,7 @@
  *                   Wikidata, os avisos de episódio
  *                   novo e o diagnóstico do Trakt
  *   Dados           a cópia de segurança do cadastro (rotina de domingo, só o admin baixa) e a
- *                   cópia das fotos da Dublagem Wiki para o Storage
+ *                   cópia das imagens da Dublagem Wiki (fotos e logos) para o Storage
  *   Desenvolvimento o modo de teste (cópia local das leituras, por aparelho)
  * Cada cartão só lê o banco quando a pessoa toca no botão dele.
  */

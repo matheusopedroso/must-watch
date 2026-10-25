@@ -17,6 +17,16 @@ service firebase.storage {
       allow delete: if isAdmin();
     }
 
+    // Logos de estúdio copiados da Dublagem Wiki (stores/estudios.js): mesmas travas das fotos.
+    match /estudios/{arquivo} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && arquivo.matches('.+\\.webp')
+        && request.resource.size < 300 * 1024
+        && request.resource.contentType == 'image/webp';
+      allow delete: if isAdmin();
+    }
+
     // A imagem da prévia do link da página de uma voz (Admin → Divulgação → Cartões → Prévia do
     // link). Leitura aberta: quem baixa é o robô do WhatsApp/Facebook/X. JPEG 1200x630, até 600 KB.
     match /previas/ator/{arquivo} {
