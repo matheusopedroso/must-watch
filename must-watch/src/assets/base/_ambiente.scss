@@ -36,7 +36,11 @@
   position: relative;
   z-index: 2;
   padding-top: var(--topo-pagina);
-  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);
+}
+/* celular/tablet (≤760px, o mesmo corte do TabBar.vue): o espaço da barra de navegação de baixo,
+   para o fim da página (o rodapé) não ficar atrás dela. No computador não há barra embaixo. */
+@media (max-width: 760px) {
+  .wrap { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px); }
 }
 /* administração (meta.molduraAdmin): sem o menu do app, a moldura dela cuida dos espaços */
 .wrap.wrap-admin { padding: 0; }
