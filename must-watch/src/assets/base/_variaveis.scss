@@ -46,6 +46,13 @@
   --status-em-dia: #3fbf7f;
   --status-assistidos: #a970ff;
   --status-pausadas: #f08a3c;
+  /* as faixas da nota de cada episódio (utils/notasEpisodios.js → FAIXAS_NOTA) */
+  --nota-absoluto: #4f8ff7;
+  --nota-incrivel: #237a4f;
+  --nota-otimo: #3fbf7f;
+  --nota-bom: #e8c547;
+  --nota-mediano: #e8893a;
+  --nota-ruim: #d9534f;
 }
 @media (min-width: 1200px) {
   :root { --faixa-posteres: 6; --faixa-cenas: 4; }

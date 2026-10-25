@@ -80,6 +80,38 @@ export async function episodiosDaTemporada(id, numero) {
   return episodios
 }
 
+/*
+ * As notas de todos os episódios de uma série (o "Notas dos episódios" da página do título):
+ * o TMDB devolve várias temporadas inteiras numa consulta só (append_to_response=season/1,…, até
+ * 20 por vez), então uma série de 11 temporadas custa UMA consulta, não 11. Em cache por série.
+ * → [{ numero, episodios: [{ numero, nome, nota, votos, data }] }]
+ */
+const notasCache = new Map()
+const POR_CONSULTA = 20
+export async function notasDosEpisodios(id, numeros = []) {
+  const chave = Number(id)
+  if (notasCache.has(chave)) return notasCache.get(chave)
+  const lista = [...new Set(numeros.map(Number).filter((n) => n > 0))].sort((a, b) => a - b)
+  const grupos = []
+  for (let i = 0; i < lista.length; i += POR_CONSULTA) grupos.push(lista.slice(i, i + POR_CONSULTA))
+  const busca = Promise.all(grupos.map(async (grupo) => {
+    const d = await tmdb(`tv/${chave}`, { append_to_response: grupo.map((n) => `season/${n}`).join(',') })
+    return grupo.map((n) => ({
+      numero: n,
+      episodios: (d[`season/${n}`]?.episodes || []).map((e) => ({
+        numero: e.episode_number,
+        nome: e.name || '',
+        nota: e.vote_average ? Number(e.vote_average) : null,
+        votos: Number(e.vote_count || 0),
+        data: e.air_date || null,
+      })),
+    }))
+  })).then((partes) => partes.flat())
+    .catch((erro) => { notasCache.delete(chave); throw erro }) // falhou: deixa tentar de novo
+  notasCache.set(chave, busca)
+  return busca
+}
+
 /* Detalhes completos de um episódio — carregados somente quando o usuário abre o episódio. */
 
 /*

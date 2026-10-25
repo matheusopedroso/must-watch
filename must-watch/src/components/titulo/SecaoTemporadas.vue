@@ -1,6 +1,10 @@
 <script setup>
-/* Temporadas da série em cartões; cada um abre a página da temporada (episódios e elenco). */
-import { computed, nextTick, ref, watch } from 'vue'
+/*
+ * Temporadas da série em cartões; cada um abre a página da temporada (episódios e elenco).
+ * Ao lado do título, "Notas dos episódios": a grade com a nota de cada episódio
+ * (ModalNotasEpisodios.vue, baixado só quando abre).
+ */
+import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import { episodiosDaTemporada } from '@/services/tmdb/series'
@@ -18,6 +22,17 @@ const props = defineProps({
 
 const historico = useHistoricoStore()
 const ui = useUiStore()
+
+const ModalNotasEpisodios = defineAsyncComponent(() => import('@/components/titulo/ModalNotasEpisodios.vue'))
+const notasAbertas = ref(false)
+const notasMontadas = ref(false)
+function abrirNotas() {
+  notasMontadas.value = true
+  notasAbertas.value = true
+}
+const numerosDasTemporadas = computed(() => props.temporadas.map((t) => t.numero))
+// as cores da legenda, num quadradinho de 3×3 no botão (a ideia da grade antes de abrir)
+const AMOSTRA = ['otimo', 'incrivel', 'bom', 'incrivel', 'absoluto', 'otimo', 'bom', 'otimo', 'mediano']
 
 /*
  * Temporada "atual": a primeira em andamento (com episódios vistos e não completa);
@@ -73,7 +88,13 @@ async function alternarTemporada(t) {
 
 <template>
   <section v-if="temporadas.length" class="temporadas-secao">
-    <h2 class="temporadas-titulo">{{ temporadas.length }} {{ temporadas.length === 1 ? 'Temporada' : 'Temporadas' }}</h2>
+    <div class="temporadas-topo d-flex flex-wrap align-center justify-between gap-default">
+      <h2 class="temporadas-titulo">{{ temporadas.length }} {{ temporadas.length === 1 ? 'Temporada' : 'Temporadas' }}</h2>
+      <button type="button" class="botao-notas d-flex align-center gap-sx radius-pilula" @click="abrirNotas">
+        <span class="amostra" aria-hidden="true"><i v-for="(c, i) in AMOSTRA" :key="i" :style="{ background: `var(--nota-${c})` }" /></span>
+        Notas dos episódios
+      </button>
+    </div>
     <!-- trilho: com muitas temporadas ocupa uma linha só (antes era uma grade) -->
     <TrilhoComSetas ref="trilho" largura="150px" largura-movel="118px" espaco="16px" espaco-movel="12px" rotulo="Temporadas">
       <RouterLink
@@ -107,12 +128,29 @@ async function alternarTemporada(t) {
       </RouterLink>
     </TrilhoComSetas>
   </section>
+
+  <ModalNotasEpisodios
+    v-if="notasMontadas"
+    :aberto="notasAbertas"
+    :serie="{ id: Number(serieId), titulo: serie.titulo, ano: serie.ano, poster: posterSerie || serie.poster }"
+    :temporadas="numerosDasTemporadas"
+    @fechar="notasAbertas = false"
+  />
 </template>
 
 <style scoped>
 /* temporadas: grade de cartões (cada um abre a página da temporada) */
 .temporadas-secao { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
-.temporadas-titulo { margin: 0 0 16px; font-family: var(--display); font-size: 18px; font-weight: 700; }
+.temporadas-topo { margin-bottom: 16px; }
+.temporadas-titulo { margin: 0; font-family: var(--display); font-size: 18px; font-weight: 700; }
+.botao-notas {
+  padding: 8px 16px 8px 8px; border: 1px solid rgba(244, 237, 224, 0.14); background: rgba(244, 237, 224, 0.04);
+  color: var(--cream); font-family: var(--ui); font-size: 12px; font-weight: 700; cursor: pointer; transition: border-color 0.2s;
+}
+.botao-notas:hover { border-color: rgba(var(--gold-rgb), 0.5); }
+/* o quadradinho 3×3 com as cores das notas */
+.amostra { display: grid; grid-template-columns: repeat(3, 6px); gap: 2px; padding: 4px; border-radius: 6px; background: rgba(10, 8, 5, 0.6); }
+.amostra i { display: block; width: 6px; height: 6px; border-radius: 2px; }
 .temporada-cartao { display: grid; gap: 4px; color: inherit; text-decoration: none; }
 .temporada-capa {
   position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 10px;

@@ -56,15 +56,16 @@ test('é UM formato para a lista toda: nenhuma lista devolve dois', () => {
   assert.ok(['poster', 'cena'].includes(formato))
 })
 
-test('medidas: cena mostra menos por linha que pôster, em toda tela', () => {
-  const porLinha = (valor) => Number(String(valor).match(/\/\s*([\d.]+)\)/)?.[1] || 0)
+test('medidas: as mesmas contagens da Início (variáveis da tela), cena com menos por linha', () => {
+  const porLinha = (valor) => String(valor).match(/\/\s*([\w.()-]+)\)$/)?.[1] || ''
   const p = MEDIDAS_DA_FAIXA.poster
   const c = MEDIDAS_DA_FAIXA.cena
-  assert.equal(porLinha(c.largura), 3, 'cena: 3 por vez no computador, igual à faixa da Início')
-  assert.equal(porLinha(c.larguraMedia), 2)
-  assert.equal(porLinha(c.larguraMovel), 1.5)
-  assert.equal(p.largura, '210px', 'pôster segue como era')
-  assert.equal(p.larguraMovel, '150px')
+  assert.equal(porLinha(p.largura), 'var(--faixa-posteres)', 'pôster: 5, 6 ou 8 por vez, como na Início')
+  assert.equal(porLinha(c.largura), 'var(--faixa-cenas)', 'cena: 3, 4 ou 5 por vez, como na Início')
+  assert.equal(porLinha(p.larguraMedia), '4')
+  assert.equal(porLinha(c.larguraMedia), '2')
+  assert.equal(porLinha(p.larguraMovel), '2.4')
+  assert.equal(porLinha(c.larguraMovel), '1.5')
 })
 
 test('medidas: cada formato declara o próprio `sizes` da imagem', () => {

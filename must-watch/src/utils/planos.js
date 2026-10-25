@@ -55,6 +55,7 @@ export const RECURSOS = {
   ordenarPorNota: { nome: 'Ordenar listas por nota', minimo: 'pro' },
   bannerLista: { nome: 'Banner da lista', minimo: 'pro' },
   bannerPerfil: { nome: 'Banner do perfil', minimo: 'pro' },
+  notasImdbEpisodios: { nome: 'Notas do IMDb por episódio', minimo: 'pro' },
   ia: { nome: 'Indicação por IA', minimo: 'cinefilo' },
 }
 

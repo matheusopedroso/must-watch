@@ -20,28 +20,31 @@ export function temCenasSuficientes(lista) {
 
 /*
  * As medidas de uma faixa feita de CARTÕES (TrilhoComSetas + CartaoMidia): "Mais deste
- * elenco", "Títulos relacionados" e a coleção, na página do título.
+ * elenco", "Títulos relacionados", temas e a coleção, na página do título.
  *
- * As contagens são as mesmas de FaixaTitulos.vue — 5 pôsteres por vez, ou 3 cenas — porque as
- * duas faixas aparecem na mesma tela e ficaria estranho uma mostrar 5 e a outra 3 do mesmo
- * jeito. Em cena o cartão é 16:9: cabe menos por linha e cada um fica bem mais largo, e por
- * isso o `sizes` muda junto — senão o navegador baixaria a imagem no tamanho de um pôster.
+ * As contagens são as da Início (FaixaTitulos.vue), que crescem com a tela pelas variáveis
+ * --faixa-posteres (5, 6 ou 8 por vez) e --faixa-cenas (3, 4 ou 5) de assets/base/_variaveis.scss;
+ * no tablet 4 pôsteres ou 2 cenas; no celular 2 pôsteres e a ponta do 3º, ou 1 cena e meia. A
+ * página do título usa a mesma largura da Início, então as duas mostram o mesmo tanto.
+ * Em cena o cartão é 16:9 (cabe menos e cada um é mais largo), e por isso o `sizes` muda junto —
+ * senão o navegador baixaria a imagem no tamanho de um pôster.
  *
- * As larguras saem em porcentagem do trilho (e não em px) para a conta bater com o espaço de
- * 16px entre cartões, como na Home.
+ * As larguras saem em porcentagem do trilho, com o espaço de 16px entre cartões, como na Início.
  */
+const porVez = (n, espaco = 16) => `calc((100% - (${n} - 1) * ${espaco}px) / ${n})`
+
 export const MEDIDAS_DA_FAIXA = {
   poster: {
-    largura: '210px',
-    larguraMedia: '',
-    larguraMovel: '150px',
-    sizes: '(max-width: 560px) 150px, 210px',
+    largura: porVez('var(--faixa-posteres)'),
+    larguraMedia: porVez(4),
+    larguraMovel: 'calc((100% - 2 * 16px) / 2.4)',
+    sizes: '(max-width: 560px) 40vw, (max-width: 899px) 24vw, (max-width: 1199px) 19vw, (max-width: 1599px) 16vw, 190px',
   },
   cena: {
-    largura: 'calc((100% - 2 * 16px) / 3)',
-    larguraMedia: 'calc((100% - 16px) / 2)',
+    largura: porVez('var(--faixa-cenas)'),
+    larguraMedia: porVez(2),
     larguraMovel: 'calc((100% - 16px) / 1.5)',
-    sizes: '(max-width: 560px) 62vw, (max-width: 899px) 48vw, 340px',
+    sizes: '(max-width: 560px) 62vw, (max-width: 899px) 48vw, (max-width: 1199px) 32vw, (max-width: 1599px) 24vw, 300px',
   },
 }
 
