@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // Fotos de pessoas (dubladores) enviadas pelo admin pelo app.
-// O app reduz para WebP 256px antes do envio; o limite aqui é só uma trava.
+// O app reduz para WebP (até 440×660) antes do envio; o limite aqui é só uma trava.
 service firebase.storage {
   match /b/{bucket}/o {
     function isAdmin() {

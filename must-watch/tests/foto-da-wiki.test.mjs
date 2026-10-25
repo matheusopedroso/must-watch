@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { ehFotoDaWiki, urlWikiReduzida } from '@/utils/fotoDaWiki'
 import { origemFoto } from '@/utils/origemFoto'
 import { mesclarPessoa } from '@/utils/pessoa'
+import { tamanhoReduzido } from '@/utils/reduzirImagem'
 
 const WIKI = 'https://static.wikia.nocookie.net/dublagem/images/a/ab/Guilherme_Briggs.jpg/revision/latest?cb=20200101&path-prefix=pt-br'
 const STORAGE = 'https://firebasestorage.googleapis.com/v0/b/x.appspot.com/o/pessoas%2F123.webp?alt=media&token=t&v=1'
@@ -32,4 +33,11 @@ test('crédito: a cópia no Storage de uma foto da wiki continua creditando a wi
   const p = mesclarPessoa({ id: 'mw-x', local: true, nome: 'X', foto: null }, { foto: STORAGE, origens: { foto: 'wiki' } })
   assert.equal(p.origemFoto, 'wiki')
   assert.equal(mesclarPessoa({ id: 1, nome: 'Y', foto: '/tmdb.jpg' }, { foto: STORAGE, origens: { foto: 'wiki' } }).origemFoto, null)
+})
+
+test('tamanhoReduzido: mantém a proporção, cabe em 440×660 e nunca amplia', () => {
+  assert.deepEqual(tamanhoReduzido(1000, 1500), { largura: 440, altura: 660 })
+  assert.deepEqual(tamanhoReduzido(1200, 800), { largura: 440, altura: 293 })
+  assert.deepEqual(tamanhoReduzido(800, 2000), { largura: 264, altura: 660 })
+  assert.deepEqual(tamanhoReduzido(300, 400), { largura: 300, altura: 400 })
 })

@@ -1,13 +1,13 @@
 /*
  * Fotos da Dublagem Wiki que passam a ser nossas: ao salvar o complemento de uma pessoa, a foto da
- * wiki é baixada pelo navegador do admin, reduzida para WebP 256px e guardada no Storage
+ * wiki é baixada pelo navegador do admin, reduzida para WebP (utils/reduzirImagem.js) e guardada no Storage
  * (services/firebase/imagens.js → copiarFotoDaWikiFirebase). Assim ela não some se a wiki apagar o
  * arquivo ou sair do ar. O crédito continua: origens.foto = 'wiki' (utils/origemFoto.js).
  * Não passa pela ponte /img/wiki: o Cloudflare da wiki recusa (403) pedidos vindos do Google Cloud.
  * Só regra. Testes em tests/foto-da-wiki.test.mjs.
  */
 const HOST_WIKI = 'static.wikia.nocookie.net'
-export const LARGURA_COPIA = 512 // folga para o recorte quadrado de 256px (utils/reduzirImagem.js)
+export const LARGURA_COPIA = 512 // um pouco acima dos 440px da foto guardada (utils/reduzirImagem.js)
 
 export function ehFotoDaWiki(url) {
   try {

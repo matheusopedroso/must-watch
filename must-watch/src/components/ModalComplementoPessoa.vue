@@ -135,7 +135,7 @@ async function preencherPelaWiki() {
   }
 }
 
-/* Enviar foto: reduz no navegador (256px WebP) e sobe para o Storage */
+/* Enviar foto: reduz no navegador (WebP até 440×660, sem cortar) e sobe para o Storage */
 const inputFoto = ref(null)
 const enviandoFoto = ref(false)
 const erroFoto = ref('')

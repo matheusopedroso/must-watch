@@ -1,20 +1,27 @@
 /*
- * Prepara a foto de uma pessoa no próprio navegador: corta em quadrado (centro,
- * puxando um pouco para cima, onde costuma estar o rosto), reduz e converte para WebP.
- * 256px em WebP fica em ~10–25 KB.
+ * Prepara a foto de uma pessoa no próprio navegador: reduz SEM cortar (mantém a proporção) e
+ * converte para WebP. O limite cobre o maior uso, a foto em pé da página da pessoa (220×330 na
+ * tela, o dobro em tela retina — assets/paginas/_pessoa.scss); os avatares redondos recortam
+ * sozinhos (object-fit: cover). Foto menor que o limite não é ampliada. Fica em ~25–60 KB.
  */
-export async function reduzirParaRetrato(arquivo, { lado = 256, qualidade = 0.85 } = {}) {
+export const LIMITE_FOTO = { largura: 440, altura: 660 }
+
+/* o tamanho final: cabe no limite, mantém a proporção e nunca amplia */
+export function tamanhoReduzido(largura, altura, limite = LIMITE_FOTO) {
+  const escala = Math.min(1, limite.largura / largura, limite.altura / altura)
+  return { largura: Math.max(1, Math.round(largura * escala)), altura: Math.max(1, Math.round(altura * escala)) }
+}
+
+export async function reduzirParaRetrato(arquivo, { limite = LIMITE_FOTO, qualidade = 0.85 } = {}) {
   if (!arquivo?.type?.startsWith('image/')) throw new Error('O arquivo não é uma imagem')
   const bitmap = await createImageBitmap(arquivo)
-  const menor = Math.min(bitmap.width, bitmap.height)
-  const x = (bitmap.width - menor) / 2
-  const y = Math.max(0, (bitmap.height - menor) * 0.3) // fotos em pé: rosto fica na parte de cima
+  const { largura, altura } = tamanhoReduzido(bitmap.width, bitmap.height, limite)
   const canvas = document.createElement('canvas')
-  canvas.width = lado
-  canvas.height = lado
+  canvas.width = largura
+  canvas.height = altura
   const ctx = canvas.getContext('2d')
   ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(bitmap, x, y, menor, menor, 0, 0, lado, lado)
+  ctx.drawImage(bitmap, 0, 0, largura, altura)
   bitmap.close?.()
   const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/webp', qualidade))
   if (!blob || blob.type !== 'image/webp') throw new Error('Este navegador não gerou WebP')
