@@ -22,7 +22,7 @@ defineProps({
 
 <template>
   <header class="topo-pagina d-grid align-end gap-default">
-    <div class="d-grid gap-sx">
+    <div class="textos d-grid gap-sx">
       <slot name="voltar" />
       <h1 class="titulo titulo-pagina m-0">{{ titulo }}</h1>
       <p v-if="resumo" class="resumo m-0">{{ resumo }}</p>
@@ -41,6 +41,8 @@ defineProps({
   padding-top: 24px;
   grid-template-columns: auto minmax(0, 1fr);
 }
+/* cada linha do tamanho do próprio conteúdo: sem isto o "‹ Perfil" esticava até a largura do título */
+.textos { justify-items: start; }
 .titulo { font-family: var(--display); font-size: clamp(32px, 5vw, 56px); font-weight: 600; line-height: 1.05; }
 .resumo { color: var(--muted); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
 .descricao { max-width: 640px; font-size: 13px; line-height: 1.5; }

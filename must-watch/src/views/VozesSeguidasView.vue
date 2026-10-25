@@ -1,38 +1,56 @@
 <script setup>
 /*
- * Perfil → Vozes que você segue (/vozes): a lista inteira dos dubladores seguidos, com busca,
- * ordem (A–Z ou seguidas por último), "Carregar mais" e "Deixar de seguir" (com desfazer).
- * Antes ficava dentro de Perfil → Avisos, que crescia sem fim com muita gente seguida; lá agora
- * fica só um atalho (components/DubladoresSeguidos.vue). Seguir é na página do dublador.
+ * Perfil → Vozes que você segue (/vozes): os dubladores seguidos, no padrão das telas de conteúdo
+ * (TopoPagina + BarraFiltros + grade de 6 por linha, como Perfil → Filmes / Séries), cada um no
+ * retrato em pé das páginas de pessoa (pessoa/RetratoVoz.vue). Busca (quando a lista já não cabe de
+ * uma olhada), "Ordenar" (A → Z ou seguidas por último), "Carregar mais" e o × de "Deixar de
+ * seguir" no canto da foto (com desfazer). Tocar no retrato abre a página do dublador.
+ * Antes ficava dentro de Perfil → Avisos; lá agora fica só um atalho (components/DubladoresSeguidos.vue).
  * Nada aqui consulta: os seguidos vêm do stores/acompanhamento.js; regras em utils/vozesSeguidas.js.
  */
 import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { rotaPessoa } from '@/utils/rotasPessoa'
-import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import TopoPagina from '@/components/TopoPagina.vue'
+import BarraFiltros from '@/components/BarraFiltros.vue'
+import BotaoOrdenar from '@/components/BotaoOrdenar.vue'
+import ModalAcoes from '@/components/ModalAcoes.vue'
 import BotaoVoltar from '@/components/BotaoVoltar.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
-import FotoPessoa from '@/components/FotoPessoa.vue'
 import IconeApp from '@/components/IconeApp.vue'
+import RetratoVoz from '@/components/pessoa/RetratoVoz.vue'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useUiStore } from '@/stores/ui'
 import { usePlano } from '@/composables/usePlano'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
+import { useColunasGrade } from '@/composables/useColunasGrade'
 import { ORDENS_VOZES, desdeQuando, ordenarSeguidas, resumoDoTeto } from '@/utils/vozesSeguidas'
 
 const acompanhamento = useAcompanhamentoStore()
 const ui = useUiStore()
 const plano = usePlano()
+const router = useRouter()
 
 const ordem = ref('nome')
+const ordensAbertas = ref(false)
+const infoOrdem = computed(() => ORDENS_VOZES.find((o) => o.id === ordem.value) || ORDENS_VOZES[0])
+const opcoesDeOrdem = computed(() => ORDENS_VOZES.map((o) => ({ id: o.id, rotulo: o.rotulo, icone: o.icone, ativa: o.id === ordem.value })))
+
 const todas = computed(() => ordenarSeguidas(acompanhamento.listaDubladoresSeguidos(), ordem.value))
-const lista = useListaPesquisavel(todas, { textoDe: (d) => [d.nome], porPagina: 30 })
+const lista = useListaPesquisavel(todas, { textoDe: (d) => [d.nome], porPagina: 48 })
 const resumo = computed(() => resumoDoTeto(todas.value.length, plano.limite('dubladores'), plano.plano.value))
 // a busca só aparece quando a lista já não cabe de uma olhada
-const comBusca = computed(() => todas.value.length > 8)
+const comBusca = computed(() => todas.value.length > 12)
 
+// 6 por linha no computador, como as outras grades (sempre no Padrão)
+const { estilo } = useColunasGrade({ densidadeFixa: () => 'padrao' })
+
+function abrir(d) {
+  const rota = rotaPessoa(d.id)
+  if (rota) router.push(rota)
+}
 function deixar(d) {
   acompanhamento.alternarSeguirDublador(d)
   ui.avisar(`Deixou de seguir ${d.nome}`, { desfazer: () => acompanhamento.alternarSeguirDublador(d) })
@@ -40,87 +58,62 @@ function deixar(d) {
 </script>
 
 <template>
-  <div class="vozes-pagina">
-    <div class="vozes-voltar">
-      <BotaoVoltar :para="{ name: 'ajustes' }" rotulo="Perfil" />
-    </div>
-    <CabecalhoTela titulo="Vozes que você segue" subtitulo="título novo com a voz delas vira aviso" />
+  <TopoPagina titulo="Vozes que você segue" :resumo="todas.length ? resumo : ''" descricao="Quando entra título novo com a voz de quem você segue, ele aparece nos seus avisos.">
+    <template #voltar><BotaoVoltar :para="{ name: 'ajustes' }" rotulo="Perfil" /></template>
+  </TopoPagina>
 
-    <div class="vozes d-grid gap-default">
-      <template v-if="todas.length">
-        <div class="vozes-topo d-flex align-center justify-between flex-wrap gap-sx">
-          <p class="resumo">{{ resumo }}</p>
-          <div class="d-flex gap-sx" role="group" aria-label="Ordem">
-            <button
-              v-for="o in ORDENS_VOZES"
-              :key="o.id"
-              class="chip"
-              :class="{ ativo: ordem === o.id }"
-              :aria-pressed="ordem === o.id"
-              type="button"
-              @click="ordem = o.id"
-            >{{ o.rotulo }}</button>
-          </div>
-        </div>
-
-        <BuscaLista v-if="comBusca" v-model="lista.busca.value" :aproximado="lista.aproximado.value" placeholder="Buscar dublador" rotulo="Buscar nas vozes que você segue" />
-
-        <ul v-if="lista.visiveis.value.length" class="lista d-grid gap-sx">
-          <li v-for="d in lista.visiveis.value" :key="d.id" class="item radius-default d-flex align-center gap-default">
-            <component :is="rotaPessoa(d.id) ? RouterLink : 'span'" class="quem d-flex align-center gap-default" :to="rotaPessoa(d.id)">
-              <FotoPessoa :foto="d.foto" :alt="d.nome" :tamanho="48" />
-              <span class="d-grid">
-                <span class="nome">{{ d.nome }}</span>
-                <small v-if="d.em" class="desde">{{ desdeQuando(d.em) }}</small>
-              </span>
-            </component>
-            <!-- no celular vira só o "×" redondo: o texto inteiro espremia o nome -->
-            <button class="btn contorno smaller deixar" type="button" :aria-label="`Deixar de seguir ${d.nome}`" :title="`Deixar de seguir ${d.nome}`" @click="deixar(d)">
-              <IconeApp nome="fechar" class="deixar-icone" />
-              <span class="deixar-texto">Deixar de seguir</span>
-            </button>
-          </li>
-        </ul>
-        <p v-else class="vazio-busca">Nenhuma voz encontrada para essa busca.</p>
-
-        <BotaoCarregarMais v-if="lista.restantes.value" :restantes="lista.restantes.value" @carregar="lista.carregarMais()" />
+  <template v-if="todas.length">
+    <BarraFiltros>
+      <BuscaLista v-if="comBusca" v-model="lista.busca.value" class="busca" :aproximado="lista.aproximado.value" placeholder="Buscar dublador" rotulo="Buscar nas vozes que você segue" />
+      <template #direita>
+        <BotaoOrdenar :atual="infoOrdem.rotulo" :ativo="ordem !== ORDENS_VOZES[0].id" @click="ordensAbertas = true" />
       </template>
+    </BarraFiltros>
 
-      <EstadoVazio
-        v-else
-        titulo="Você ainda não segue nenhuma voz"
-        texto="Na página de um dublador, toque em &quot;Seguir&quot;: quando entrar título novo com a voz dele, aparece em Perfil → Avisos."
-      >
-        <RouterLink class="btn primary radius-md smaller" :to="{ name: 'dubladores' }">Encontrar dubladores</RouterLink>
-      </EstadoVazio>
+    <ul v-if="lista.visiveis.value.length" class="vozes grade-colunas m-0 p-0" :style="estilo">
+      <li v-for="d in lista.visiveis.value" :key="d.id" class="voz">
+        <RetratoVoz :nome="d.nome" :foto="d.foto || ''" :resumo="desdeQuando(d.em)" :title="`Ver a página de ${d.nome}`" @click="abrir(d)" />
+        <!-- fora do retrato (que é um botão): botão dentro de botão não vale -->
+        <button class="deixar flex-center radius-full" type="button" :aria-label="`Deixar de seguir ${d.nome}`" :title="`Deixar de seguir ${d.nome}`" @click="deixar(d)">
+          <IconeApp nome="fechar" />
+        </button>
+      </li>
+    </ul>
+    <p v-else class="vazio-busca txt-color-muted">Nenhuma voz encontrada para essa busca.</p>
+
+    <div v-if="lista.restantes.value" class="mais d-flex justify-center">
+      <BotaoCarregarMais :restantes="lista.restantes.value" @carregar="lista.carregarMais()" />
     </div>
-  </div>
+
+    <ModalAcoes :aberto="ordensAbertas" titulo="Ordenar" subtitulo="Vozes que você segue" :opcoes="opcoesDeOrdem" @escolher="ordem = $event" @fechar="ordensAbertas = false" />
+  </template>
+
+  <EstadoVazio
+    v-else
+    titulo="Você ainda não segue nenhuma voz"
+    texto="Na página de um dublador, toque em &quot;Seguir&quot;: quando entrar título novo com a voz dele, aparece em Perfil → Avisos."
+  >
+    <RouterLink class="btn primary radius-md smaller" :to="{ name: 'dubladores' }">Encontrar dubladores</RouterLink>
+  </EstadoVazio>
 </template>
 
 <style scoped>
-.vozes-voltar,
-.vozes { width: min(700px, calc(100% - 32px)); margin: 0 auto; }
-.vozes-voltar { padding-top: 24px; }
-.vozes-voltar + :deep(.cabecalho) { padding-top: 8px; }
-.vozes { padding-bottom: 32px; grid-template-columns: minmax(0, 1fr); }
-.resumo { margin: 0; color: var(--muted); font-family: var(--ui); font-size: 12px; }
-.lista { margin: 0; padding: 0; list-style: none; }
-.item {
-  padding: 8px 8px 8px 16px;
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  background: rgba(244, 237, 224, 0.03);
+/* a grade na largura do conteúdo (as colunas vêm da .grade-colunas) */
+.vozes,
+.vazio-busca,
+.mais { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin-inline: auto; }
+.vozes { list-style: none; }
+.mais { margin-top: 24px; margin-bottom: 48px; }
+.voz { position: relative; min-width: 0; }
+/* o × no canto da foto, no vidro (aparece por cima de qualquer foto) */
+.deixar {
+  position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; padding: 0;
+  border: 1px solid rgba(244, 237, 224, 0.16); background: rgba(20, 16, 10, 0.72); color: var(--cream);
+  backdrop-filter: blur(8px); cursor: pointer; transition: background 0.15s, border-color 0.15s;
 }
-.quem { flex: 1; min-width: 0; color: var(--cream); text-decoration: none; }
-.quem > span { min-width: 0; }
-.quem:hover .nome { color: var(--gold); }
-.nome { overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.desde { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.deixar { flex: 0 0 auto; }
-.deixar-icone { display: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-@media (max-width: 560px) {
-  .deixar { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; }
-  .deixar-icone { display: block; }
-  .deixar-texto { display: none; }
-}
-.vazio-busca { margin: 0; color: var(--muted); font-size: 12px; text-align: center; }
+.deixar:hover { background: rgba(20, 16, 10, 0.9); border-color: rgba(var(--gold-rgb), 0.5); }
+.deixar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.busca { width: min(320px, 100%); }
+.busca :deep(.busca-lista) { margin: 0; }
+.vazio-busca { padding-top: 32px; font-size: 13px; text-align: center; }
 </style>

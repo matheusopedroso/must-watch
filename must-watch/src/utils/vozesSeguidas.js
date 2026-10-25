@@ -6,8 +6,8 @@
 import { nomeDoPlano, textoDoLimite } from '@/utils/planos'
 
 export const ORDENS_VOZES = [
-  { id: 'nome', rotulo: 'A–Z' },
-  { id: 'recentes', rotulo: 'Seguidas por último' },
+  { id: 'nome', rotulo: 'Nome A → Z', icone: 'az' },
+  { id: 'recentes', rotulo: 'Seguidas por último', icone: 'relogio' },
 ]
 
 /* 'nome' (A–Z) ou 'recentes' (seguida por último primeiro; sem data, no fim) — sem mexer na lista */
