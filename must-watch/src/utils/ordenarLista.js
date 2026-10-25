@@ -11,6 +11,8 @@
  * A escolha é de quem olha, por lista, e vai com a conta: config.aparencia.ordemListas[listaId]
  * (o objeto `aparencia` já sincroniza inteiro). A ordem padrão (a 1ª do catálogo) não é guardada.
  *
+ * Cada ordem tem o `icone` (utils/icones.js) que aparece no modal "Ordenar".
+ *
  * Dois catálogos: ORDENS_LISTA (as listas e o Quero ver) e ORDENS_BIBLIOTECA (Perfil → Filmes /
  * Séries, guardada como ordemListas['perfil-filmes'] / ['perfil-series']). As funções recebem o catálogo no fim; sem ele, o das listas.
  */
@@ -21,28 +23,28 @@ const numero = (v) => (v === null || v === undefined || v === '' || Number.isNaN
 const texto = (v) => String(v || '').trim()
 
 export const ORDENS_LISTA = [
-  { id: 'manual', rotulo: 'Ordem manual', curto: 'Manual' },
-  { id: 'adicionado-desc', rotulo: 'Adicionado: mais recentes', curto: 'Adicionados recentes', valor: (i) => numero(i.adicionado), desc: true },
-  { id: 'adicionado-asc', rotulo: 'Adicionado: mais antigos', curto: 'Adicionados antigos', valor: (i) => numero(i.adicionado) },
-  { id: 'ano-desc', rotulo: 'Ano: mais recentes primeiro', curto: 'Ano ↓', valor: (i) => numero(i.ano), desc: true },
-  { id: 'ano-asc', rotulo: 'Ano: mais antigos primeiro', curto: 'Ano ↑', valor: (i) => numero(i.ano) },
-  { id: 'titulo-asc', rotulo: 'Título A → Z', curto: 'A → Z', valor: (i) => texto(i.titulo) || null },
-  { id: 'titulo-desc', rotulo: 'Título Z → A', curto: 'Z → A', valor: (i) => texto(i.titulo) || null, desc: true },
-  { id: 'nota-imdb', rotulo: 'Nota do IMDb', curto: 'IMDb', valor: (i) => numero(i.nota), desc: true, recurso: RECURSO_NOTAS },
-  { id: 'nota-rt', rotulo: 'Rotten Tomatoes', curto: 'Rotten Tomatoes', valor: (i) => numero(i.rt), desc: true, recurso: RECURSO_NOTAS },
-  { id: 'nota-metacritic', rotulo: 'Metacritic', curto: 'Metacritic', valor: (i) => numero(i.metacritic), desc: true, recurso: RECURSO_NOTAS },
+  { id: 'manual', icone: 'lista', rotulo: 'Ordem manual', curto: 'Manual' },
+  { id: 'adicionado-desc', icone: 'relogio', rotulo: 'Adicionado: mais recentes', curto: 'Adicionados recentes', valor: (i) => numero(i.adicionado), desc: true },
+  { id: 'adicionado-asc', icone: 'relogio', rotulo: 'Adicionado: mais antigos', curto: 'Adicionados antigos', valor: (i) => numero(i.adicionado) },
+  { id: 'ano-desc', icone: 'calendario', rotulo: 'Ano: mais recentes primeiro', curto: 'Ano ↓', valor: (i) => numero(i.ano), desc: true },
+  { id: 'ano-asc', icone: 'calendario', rotulo: 'Ano: mais antigos primeiro', curto: 'Ano ↑', valor: (i) => numero(i.ano) },
+  { id: 'titulo-asc', icone: 'az', rotulo: 'Título A → Z', curto: 'A → Z', valor: (i) => texto(i.titulo) || null },
+  { id: 'titulo-desc', icone: 'az', rotulo: 'Título Z → A', curto: 'Z → A', valor: (i) => texto(i.titulo) || null, desc: true },
+  { id: 'nota-imdb', icone: 'estrela', rotulo: 'Nota do IMDb', curto: 'IMDb', valor: (i) => numero(i.nota), desc: true, recurso: RECURSO_NOTAS },
+  { id: 'nota-rt', icone: 'estrela', rotulo: 'Rotten Tomatoes', curto: 'Rotten Tomatoes', valor: (i) => numero(i.rt), desc: true, recurso: RECURSO_NOTAS },
+  { id: 'nota-metacritic', icone: 'estrela', rotulo: 'Metacritic', curto: 'Metacritic', valor: (i) => numero(i.metacritic), desc: true, recurso: RECURSO_NOTAS },
 ]
 /* a última atividade com o título (ms): assistiu, marcou ou guardou no Quero ver */
 const atividade = (i) => Math.max(numero(i.ultimaAssistidaEm) || 0, numero(i.quando) || 0, numero(i.atualizadoEm) || 0, numero(i.adicionado) || 0) || null
 
 export const ORDENS_BIBLIOTECA = [
-  { id: 'recentes', rotulo: 'Atividade: mais recentes', curto: 'Mais recentes', valor: atividade, desc: true },
-  { id: 'antigos', rotulo: 'Atividade: mais antigas', curto: 'Mais antigas', valor: atividade },
-  { id: 'sua-nota', rotulo: 'Sua nota', curto: 'Sua nota', valor: (i) => numero(i.notaUsuario) || null, desc: true },
-  { id: 'ano-desc', rotulo: 'Ano: mais recentes primeiro', curto: 'Ano ↓', valor: (i) => numero(i.ano), desc: true },
-  { id: 'ano-asc', rotulo: 'Ano: mais antigos primeiro', curto: 'Ano ↑', valor: (i) => numero(i.ano) },
-  { id: 'titulo-asc', rotulo: 'Título A → Z', curto: 'A → Z', valor: (i) => texto(i.titulo) || null },
-  { id: 'titulo-desc', rotulo: 'Título Z → A', curto: 'Z → A', valor: (i) => texto(i.titulo) || null, desc: true },
+  { id: 'recentes', icone: 'relogio', rotulo: 'Atividade: mais recentes', curto: 'Mais recentes', valor: atividade, desc: true },
+  { id: 'antigos', icone: 'relogio', rotulo: 'Atividade: mais antigas', curto: 'Mais antigas', valor: atividade },
+  { id: 'sua-nota', icone: 'estrela', rotulo: 'Sua nota', curto: 'Sua nota', valor: (i) => numero(i.notaUsuario) || null, desc: true },
+  { id: 'ano-desc', icone: 'calendario', rotulo: 'Ano: mais recentes primeiro', curto: 'Ano ↓', valor: (i) => numero(i.ano), desc: true },
+  { id: 'ano-asc', icone: 'calendario', rotulo: 'Ano: mais antigos primeiro', curto: 'Ano ↑', valor: (i) => numero(i.ano) },
+  { id: 'titulo-asc', icone: 'az', rotulo: 'Título A → Z', curto: 'A → Z', valor: (i) => texto(i.titulo) || null },
+  { id: 'titulo-desc', icone: 'az', rotulo: 'Título Z → A', curto: 'Z → A', valor: (i) => texto(i.titulo) || null, desc: true },
 ]
 
 const indices = new Map()

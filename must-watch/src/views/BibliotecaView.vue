@@ -64,7 +64,7 @@ const opcoesStatus = computed(() => opcoesDeStatus(contagem.value, itens.value.l
 const idOrdem = computed(() => `perfil-${props.tipo}`)
 const ordem = computed(() => ordemAplicada(config.aparencia?.ordemListas?.[idOrdem.value], undefined, ORDENS_BIBLIOTECA))
 const ordensAbertas = ref(false)
-const opcoesDeOrdem = computed(() => ORDENS_BIBLIOTECA.map((o) => ({ id: o.id, rotulo: o.rotulo, ativa: o.id === ordem.value })))
+const opcoesDeOrdem = computed(() => ORDENS_BIBLIOTECA.map((o) => ({ id: o.id, rotulo: o.rotulo, icone: o.icone, ativa: o.id === ordem.value })))
 const escolherOrdem = (id) => { config.aparencia = comOrdemDaLista(config.aparencia, idOrdem.value, id, ORDENS_BIBLIOTECA) }
 
 const filtrados = computed(() => filtrarPorStatus(ordenarItens(itens.value, ordem.value, ORDENS_BIBLIOTECA), status.value, statusDe))

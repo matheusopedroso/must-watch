@@ -19,6 +19,9 @@ export const ICONES = {
   descobrir: '<circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />',
   listas: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />',
   admin: '<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z" />',
+  /* as ordens (utils/ordenarLista.js) */
+  calendario: '<rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4" />',
+  az: '<path d="M3 18 6.5 6 10 18M4.2 14h4.6" /><path d="M14 6h6l-6 12h6" />',
   'seta-direita': '<path d="m9 5 7 7-7 7" />',
   'seta-direita-curta': '<path d="m9 18 6-6-6-6" />',
   'seta-esquerda': '<path d="m15 18-6-6 6-6" />',

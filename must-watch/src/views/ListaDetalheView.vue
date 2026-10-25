@@ -72,6 +72,7 @@ const ordensAbertas = ref(false)
 const opcoesDeOrdem = computed(() => ORDENS_LISTA.map((o, i) => ({
   id: o.id,
   rotulo: o.rotulo,
+  icone: o.icone,
   ativa: o.id === ordem.value,
   selo: o.recurso && !plano.pode(o.recurso) ? o.recurso : null,
   separar: Boolean(o.recurso) && !ORDENS_LISTA[i - 1]?.recurso, // as do plano pago num grupo
