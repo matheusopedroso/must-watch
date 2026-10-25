@@ -138,7 +138,7 @@ const subtitulo = computed(() => (premio.value.festival ? `festival de ${premio.
         <div class="grade d-grid gap-default">
           <ItemIndicado
             v-for="(i, n) in c.indicados" :key="`${c.chave}-${n}`"
-            :obra="i.obra" :pessoa="i.pessoa || ''" :venceu="i.venceu && !soVencedores(c)" :visto="visto(i.obra)" :dublado="dublado(i.obra)"
+            :obra="i.obra" :pessoa="i.pessoa || ''" :foto="i.foto || ''" :venceu="i.venceu && !soVencedores(c)" :visto="visto(i.obra)" :dublado="dublado(i.obra)"
           />
         </div>
       </section>

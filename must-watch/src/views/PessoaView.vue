@@ -13,6 +13,7 @@ import { seoNaoEncontrado, seoPessoa } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { imagem } from '@/services/tmdb/imagens'
+import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
 import { resumoSerie } from '@/services/tmdb/series'
 import { usePessoa } from '@/composables/usePessoa'
 import { useContaStore } from '@/stores/conta'
@@ -252,14 +253,14 @@ async function abrirEpisodios(obra) {
     <template v-else-if="pessoa">
       <section
         class="hero hero-topo"
-        :style="pessoa.foto ? { '--backdrop': `url(${imagem(pessoa.foto, 'g')})` } : undefined"
+        :style="fotoOk(pessoa.foto) ? { '--backdrop': `url(${imagem(pessoa.foto, 'g')})` } : undefined"
       >
         <div class="hero-backdrop" aria-hidden="true"></div>
         <div class="hero-overlay" aria-hidden="true"></div>
 
         <div class="hero-inner">
           <div class="poster-wrap">
-            <img v-if="pessoa.foto" class="poster" :class="{ 'is-falecido': situacao === 'falecido' }" :src="imagem(pessoa.foto, 'g')" :alt="`Foto de ${pessoa.nome}`" />
+            <img v-if="fotoOk(pessoa.foto)" class="poster" :class="{ 'is-falecido': situacao === 'falecido' }" :src="imagem(pessoa.foto, 'g')" :alt="`Foto de ${pessoa.nome}`" @error="marcarFotoQuebrada(pessoa.foto)" />
             <div v-else class="poster vazio">sem foto</div>
             <!-- no computador fica embaixo da foto sem contar na altura: as informações ao lado
                  alinham com o pé da FOTO, não com o pé desta legenda -->

@@ -260,7 +260,7 @@ function compactarIndiceDublador(dados = {}) {
 }
 //#endregion
 //#region src/utils/nomeDePessoa.js
-var semAcento$1 = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+var semAcento$2 = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 var MARCADORES = /* @__PURE__ */ new Set([
 	"a identificar",
 	"nao identificado",
@@ -299,7 +299,7 @@ var MARCADORES = /* @__PURE__ */ new Set([
 	"original"
 ]);
 function naoEhNomeDePessoa(nome) {
-	const texto = semAcento$1(nome).replace(/[\s.,;:!?'"()[\]{}*/\\–—-]+/g, " ").trim();
+	const texto = semAcento$2(nome).replace(/[\s.,;:!?'"()[\]{}*/\\–—-]+/g, " ").trim();
 	if (!texto) return true;
 	if ((texto.match(/\p{L}/gu) || []).length < 2) return true;
 	if (/^(s\d+\s*e\d+|ep\s*\d+|epis[oó]dio\s*\d+|\d+\s*x\s*\d+|temporada\s*\d+|\d+\s*temporada|parte\s*\d+)$/.test(texto)) return true;
@@ -744,7 +744,7 @@ function personagemPtBr(texto) {
 	for (const [padrao, troca] of ANOTACOES) s = s.replace(padrao, troca);
 	return s.split(" / ").map((parte) => parte.split(/\s+[-–—]\s+/).map(traduzirTrecho).join(" - ")).join(" / ");
 }
-var semAcento = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+var semAcento$1 = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 var FIGURACAO = [
 	/^(self|himself|herself|themselves|si mesmo|ele mesmo|ela mesma|eles mesmos|elas mesmas)$/,
 	/\b(voices?|vozes|voz)\b/,
@@ -755,12 +755,12 @@ var FIGURACAO = [
 var GENERICO = /^(narrator|narrador|narradora|host|co-host|apresentador|apresentadora|coapresentador|presenter|guest|convidad[oa]|judge|jurad[oa]|announcer|locutor|locutora|interviewer|entrevistador|entrevistadora)$/;
 function analisarPersonagem(texto) {
 	const partes = String(texto || "").replace(/\([^)]*(\)|$)/g, " ").replace(/\[[^\]]*(\]|$)/g, " ").split(/\s*\/\s*/).map((p) => p.replace(/^(self|himself|herself|themselves)\s+[-–—]\s+/i, "").replace(/\s+/g, " ").trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim()).filter(Boolean);
-	const uteis = partes.filter((p) => !FIGURACAO.some((r) => r.test(semAcento(p))));
+	const uteis = partes.filter((p) => !FIGURACAO.some((r) => r.test(semAcento$1(p))));
 	return {
 		nome: uteis.slice(0, 2).join(" / "),
 		nomes: uteis.length,
 		cortados: partes.length - uteis.length,
-		generico: uteis.length > 0 && uteis.every((p) => GENERICO.test(semAcento(p)))
+		generico: uteis.length > 0 && uteis.every((p) => GENERICO.test(semAcento$1(p)))
 	};
 }
 function personagemDeDestaque(texto) {
@@ -775,12 +775,12 @@ function pesoDoPersonagem(texto, vezes = 1) {
 function ordenarPorDestaque(lista = [], { personagem = (o) => o.personagem, obra = (o) => o.chave } = {}) {
 	const obrasDoNome = /* @__PURE__ */ new Map();
 	for (const o of lista) {
-		const nome = semAcento(analisarPersonagem(personagem(o)).nome);
+		const nome = semAcento$1(analisarPersonagem(personagem(o)).nome);
 		if (!nome) continue;
 		if (!obrasDoNome.has(nome)) obrasDoNome.set(nome, /* @__PURE__ */ new Set());
 		obrasDoNome.get(nome).add(String(obra(o) ?? ""));
 	}
-	const peso = (o) => pesoDoPersonagem(personagem(o), obrasDoNome.get(semAcento(analisarPersonagem(personagem(o)).nome))?.size || 1);
+	const peso = (o) => pesoDoPersonagem(personagem(o), obrasDoNome.get(semAcento$1(analisarPersonagem(personagem(o)).nome))?.size || 1);
 	return lista.map((o, i) => ({
 		o,
 		i,
@@ -2285,7 +2285,7 @@ function lerEdicao(texto, premio) {
 	return lidas.sort((a, b) => ordem.get(a.chave) - ordem.get(b.chave));
 }
 var obrasDaEdicao = (categorias = []) => [...new Set(categorias.flatMap((c) => c.indicados.map((i) => i.obra).filter(Boolean)))];
-function montarEdicao({ premio, ano, categorias, pagina = "" }, tmdbDe, em = Date.now()) {
+function montarEdicao({ premio, ano, categorias, pagina = "" }, tmdbDe, em = Date.now(), fotoDe = () => null) {
 	const obras = [];
 	const posicao = /* @__PURE__ */ new Map();
 	const lugar = (ind, midia) => {
@@ -2307,11 +2307,15 @@ function montarEdicao({ premio, ano, categorias, pagina = "" }, tmdbDe, em = Dat
 			const cat = categoriaDe(premio, c.chave);
 			return {
 				chave: c.chave,
-				indicados: c.indicados.map((i) => ({
-					o: lugar(i, cat?.midia || "filme"),
-					...i.pessoa ? { p: i.pessoa } : {},
-					...i.venceu ? { v: 1 } : {}
-				}))
+				indicados: c.indicados.map((i) => {
+					const foto = cat?.tipo === "pessoa" && i.pessoa && i.obra ? fotoDe(i.obra, i.pessoa) : null;
+					return {
+						o: lugar(i, cat?.midia || "filme"),
+						...i.pessoa ? { p: i.pessoa } : {},
+						...foto ? { f: foto } : {},
+						...i.venceu ? { v: 1 } : {}
+					};
+				})
 			};
 		}),
 		obras
@@ -2344,6 +2348,17 @@ function obraDoTmdb(d, tipo) {
 		poster: d.poster_path || null,
 		onde
 	};
+}
+var semAcento = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+function fotoDaPessoa(d, pessoa) {
+	if (!d || !pessoa) return null;
+	const nomes = [pessoa, ...String(pessoa).split(/,|\s+and\s+|\s+&\s+/)].map(semAcento).filter(Boolean);
+	const gente = [d.credits, d.aggregate_credits].filter(Boolean).flatMap((c) => [...c.cast || [], ...c.crew || []]);
+	for (const nome of nomes) {
+		const achada = gente.find((g) => g?.profile_path && [g.name, g.original_name].some((n) => semAcento(n) === nome));
+		if (achada) return achada.profile_path;
+	}
+	return null;
 }
 //#endregion
 exports.MAXIMO_PARTE_CREDITOS = MAXIMO_PARTE_CREDITOS;
@@ -2387,6 +2402,7 @@ exports.esquemaEstudio = esquemaEstudio;
 exports.esquemaObra = esquemaObra;
 exports.esquemaPessoa = esquemaPessoa;
 exports.esquemaTemporada = esquemaTemporada;
+exports.fotoDaPessoa = fotoDaPessoa;
 exports.grafo = grafo;
 exports.htmlDaObra = htmlDaObra;
 exports.htmlDaPessoa = htmlDaPessoa;

@@ -1,6 +1,7 @@
 <script setup>
 /*
- * Um indicado na tela Indicados (views/PremiosView.vue): o pôster com os selos (venceu, já vi,
+ * Um indicado na tela Indicados (views/PremiosView.vue): o pôster (ou a foto da pessoa, nas
+ * categorias de atuação e direção) com os selos (venceu, já vi,
  * dublado), a pessoa (atuação, direção) e a obra, e onde assistir no Brasil (até 3 logos).
  * Obra sem TMDB (raro: curta, documentário sem cadastro) aparece só com o nome, sem link.
  */
@@ -12,6 +13,7 @@ import { imagem } from '@/services/tmdb/imagens'
 const props = defineProps({
   obra: { type: Object, required: true },
   pessoa: { type: String, default: '' },
+  foto: { type: String, default: '' }, // profile_path do TMDB: no lugar do pôster
   venceu: { type: Boolean, default: false },
   visto: { type: Boolean, default: false },
   dublado: { type: Boolean, default: false },
@@ -25,7 +27,8 @@ const rotulo = computed(() => [props.venceu ? 'Vencedor' : 'Indicado', props.pes
 <template>
   <component :is="destino ? RouterLink : 'div'" :to="destino || undefined" class="indicado d-flex d-flex-col gap-sx" :class="{ venceu }" :aria-label="rotulo">
     <div class="capa radius-default">
-      <img v-if="obra.poster" :src="imagem(obra.poster, 'c')" :alt="`Pôster de ${obra.titulo}`" loading="lazy" decoding="async" />
+      <img v-if="foto" :src="imagem(foto, 'c')" :alt="`Foto de ${pessoa}`" loading="lazy" decoding="async" />
+      <img v-else-if="obra.poster" :src="imagem(obra.poster, 'c')" :alt="`Pôster de ${obra.titulo}`" loading="lazy" decoding="async" />
       <div v-else class="sem-poster d-flex flex-center p-sx txt-align-center">{{ obra.titulo }}</div>
       <span v-if="venceu" class="selo vencedor d-flex align-center gap-sx"><IconeApp nome="trofeu" />Venceu</span>
       <span v-if="visto" class="selo visto d-flex align-center" title="Você já viu" role="img" aria-label="Você já viu"><IconeApp nome="visto" /></span>

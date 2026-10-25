@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   PREMIOS, anosDoPremio, categoriaDoLink, categoriasParaTela, lerEdicao, lerIndicado, montarEdicao,
-  obraDoTmdb, obrasDaEdicao, ordinal, premioDe, progressoDosIndicados,
+  fotoDaPessoa, obraDoTmdb, obrasDaEdicao, ordinal, premioDe, progressoDosIndicados,
 } from '@/utils/premiacoes'
 
 const oscar = premioDe('oscar')
@@ -190,4 +190,24 @@ test('obra do TMDB: título em português, ano, pôster e até 4 streamings do B
   })
   assert.equal(obraDoTmdb({ id: 1, name: 'Ruptura', original_name: 'Severance', first_air_date: '2022-02-18' }, 'serie').chave, 'serie:1')
   assert.equal(obraDoTmdb(null, 'filme'), null)
+})
+
+test('foto da pessoa: pelo nome no elenco ou na equipe, sem acento; dupla pega a do primeiro; sem achar, null', () => {
+  const d = { credits: {
+    cast: [{ name: 'Wagner Moura', profile_path: '/wagner.jpg' }, { name: 'Sem Foto', profile_path: null }],
+    crew: [{ name: 'Daniel Kwan', job: 'Director', profile_path: '/kwan.jpg' }, { name: 'Chloé Zhao', job: 'Director', profile_path: '/zhao.jpg' }],
+  } }
+  assert.equal(fotoDaPessoa(d, 'Wagner Moura'), '/wagner.jpg')
+  assert.equal(fotoDaPessoa(d, 'Chloe Zhao'), '/zhao.jpg')
+  assert.equal(fotoDaPessoa(d, 'Daniel Kwan, Daniel Scheinert'), '/kwan.jpg')
+  assert.equal(fotoDaPessoa(d, 'Sem Foto'), null)
+  assert.equal(fotoDaPessoa({ aggregate_credits: { cast: [{ name: 'Jean Smart', profile_path: '/jean.jpg' }] } }, 'Jean Smart'), '/jean.jpg')
+  assert.equal(fotoDaPessoa(null, 'X'), null)
+
+  // na edição: só nas categorias de pessoa, e a tela entrega em `foto`
+  const categorias = lerEdicao(OSCAR, oscar)
+  const ed = montarEdicao({ premio: oscar, ano: 2020, categorias }, () => null, 1, (obra, pessoa) => (pessoa === 'Joaquin Phoenix' ? '/joaquin.jpg' : null))
+  assert.equal(ed.categorias.find((c) => c.chave === 'ator').indicados[0].f, '/joaquin.jpg')
+  assert.equal(ed.categorias.find((c) => c.chave === 'filme').indicados.some((i) => i.f), false)
+  assert.equal(categoriasParaTela(ed, oscar, 'ator')[0].indicados[0].foto, '/joaquin.jpg')
 })

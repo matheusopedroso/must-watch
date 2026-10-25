@@ -31,4 +31,4 @@ export { pedidoDetalhesTmdb, chaveTmdb, enxugarDetalhes, scriptDadosIniciais, du
 // as pendências da importação (linhas sem ator no elenco do TMDB): a rotina diária (functions/pendencias.js)
 export { planejarPendencias, aplicarPlano, aplicarNoIndicePendencias, obrasParaConferir } from './pendenciasDublagem'
 // as premiações (tela Indicados): a leitura das páginas da Wikipédia e o JSON de cada edição (functions/premios.js)
-export { PREMIOS, PRIMEIRO_ANO, premioDe, categoriaDe, anosDoPremio, lerEdicao, obrasDaEdicao, montarEdicao, obraDoTmdb } from './premiacoes'
+export { PREMIOS, PRIMEIRO_ANO, premioDe, categoriaDe, anosDoPremio, lerEdicao, obrasDaEdicao, montarEdicao, obraDoTmdb, fotoDaPessoa } from './premiacoes'

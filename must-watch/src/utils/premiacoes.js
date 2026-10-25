@@ -487,7 +487,7 @@ export const obrasDaEdicao = (categorias = []) => [...new Set(categorias.flatMap
  * provedores…); `p` a pessoa; `v` = venceu. Obra sem TMDB fica só com o nome.
  *   tmdbDe(obraWiki, midia) → { chave, tipo, id, titulo, … } | null
  */
-export function montarEdicao({ premio, ano, categorias, pagina = '' }, tmdbDe, em = Date.now()) {
+export function montarEdicao({ premio, ano, categorias, pagina = '' }, tmdbDe, em = Date.now(), fotoDe = () => null) {
   const obras = []
   const posicao = new Map()
   const lugar = (ind, midia) => {
@@ -509,7 +509,10 @@ export function montarEdicao({ premio, ano, categorias, pagina = '' }, tmdbDe, e
       const cat = categoriaDe(premio, c.chave)
       return {
         chave: c.chave,
-        indicados: c.indicados.map((i) => ({ o: lugar(i, cat?.midia || 'filme'), ...(i.pessoa ? { p: i.pessoa } : {}), ...(i.venceu ? { v: 1 } : {}) })),
+        indicados: c.indicados.map((i) => {
+          const foto = cat?.tipo === 'pessoa' && i.pessoa && i.obra ? fotoDe(i.obra, i.pessoa) : null
+          return { o: lugar(i, cat?.midia || 'filme'), ...(i.pessoa ? { p: i.pessoa } : {}), ...(foto ? { f: foto } : {}), ...(i.venceu ? { v: 1 } : {}) }
+        }),
       }
     }),
     obras,
@@ -546,6 +549,25 @@ export function obraDoTmdb(d, tipo) {
 }
 
 /*
+ * A foto (profile_path do TMDB) de quem foi indicado por atuação ou direção, no elenco/equipe
+ * que já vem na resposta da obra (append_to_response=credits; aggregate_credits na série):
+ * nenhuma consulta a mais. Pelo nome, sem acento e pontuação; dupla ("Daniel Kwan, Daniel
+ * Scheinert") vale a foto do primeiro. Sem achar → null (o cartão fica com o pôster).
+ */
+const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+export function fotoDaPessoa(d, pessoa) {
+  if (!d || !pessoa) return null
+  const nomes = [pessoa, ...String(pessoa).split(/,|\s+and\s+|\s+&\s+/)].map(semAcento).filter(Boolean)
+  const creditos = [d.credits, d.aggregate_credits].filter(Boolean)
+  const gente = creditos.flatMap((c) => [...(c.cast || []), ...(c.crew || [])])
+  for (const nome of nomes) {
+    const achada = gente.find((g) => g?.profile_path && [g.name, g.original_name].some((n) => semAcento(n) === nome))
+    if (achada) return achada.profile_path
+  }
+  return null
+}
+
+/*
  * Para a tela: as categorias da edição com as obras no lugar dos números, filtradas
  * ('principais' | 'todas' | a chave de uma categoria). Indicado vencedor primeiro.
  */
@@ -559,7 +581,7 @@ export function categoriasParaTela(edicao, premio, filtro = 'principais') {
       nome: c.info.nome,
       tipo: c.info.tipo,
       indicados: c.indicados
-        .map((i) => ({ obra: edicao.obras[i.o] || null, pessoa: i.p || null, venceu: !!i.v }))
+        .map((i) => ({ obra: edicao.obras[i.o] || null, pessoa: i.p || null, foto: i.f || null, venceu: !!i.v }))
         .filter((i) => i.obra)
         .sort((a, b) => Number(b.venceu) - Number(a.venceu)),
     }))

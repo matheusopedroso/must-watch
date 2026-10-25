@@ -6,7 +6,8 @@
  *   1. a página da cerimônia na Wikipédia em inglês (uma consulta: o texto da página)
  *   2. o item do Wikidata de cada obra (as páginas dos filmes, de 50 em 50) e o código do TMDB
  *      dele (uma consulta SPARQL para a edição inteira)
- *   3. o TMDB de cada obra, em português, com "onde assistir" no Brasil (a mesma chave do app)
+ *   3. o TMDB de cada obra, em português, com "onde assistir" no Brasil e o elenco/equipe (a foto de
+ *      quem foi indicado por atuação ou direção), numa chamada só por obra (a mesma chave do app)
  *
  * ─── Por que não custa ────────────────────────────────────────────────────────
  * Nada no Firestore. A resposta sai com cache para o CDN do Hosting (30 dias para as edições
@@ -97,7 +98,7 @@ async function emLotes(itens, limite, fazer) {
 
 /* a edição pronta, ou null quando ainda não há página/categorias */
 async function montar(premio, ano, chaveTmdb) {
-  const { lerEdicao, obrasDaEdicao, montarEdicao, obraDoTmdb, categoriaDe } = carregarRegras()
+  const { lerEdicao, obrasDaEdicao, montarEdicao, obraDoTmdb, fotoDaPessoa, categoriaDe } = carregarRegras()
   const pagina = premio.pagina(ano)
   const texto = await textoDaPagina(pagina)
   if (!texto) return null
@@ -128,11 +129,19 @@ async function montar(premio, ano, chaveTmdb) {
   }
 
   const lista = [...pedidos.values()]
+  // o elenco/equipe vem na mesma chamada (a foto de quem foi indicado por atuação ou direção);
+  // da resposta fica só nome e foto de cada um, o resto é descartado na hora
+  const so = (lista = []) => lista.filter((g) => g?.profile_path).map(({ name, original_name: original, profile_path: foto }) => ({ name, original_name: original, profile_path: foto }))
   const respostas = await emLotes(lista, AO_MESMO_TEMPO, ({ tipo, id }) =>
-    json(`${TMDB}/${tipo === 'serie' ? 'tv' : 'movie'}/${id}?api_key=${chaveTmdb}&language=pt-BR&append_to_response=watch/providers`)
-      .then((d) => obraDoTmdb(d, tipo)))
-  const obras = new Map(lista.map((p, i) => [`${p.tipo}:${p.id}`, respostas[i]]))
-  return montarEdicao({ premio, ano, categorias, pagina }, (titulo) => obras.get(escolha.get(titulo)) || null)
+    json(`${TMDB}/${tipo === 'serie' ? 'tv' : 'movie'}/${id}?api_key=${chaveTmdb}&language=pt-BR&append_to_response=watch/providers,${tipo === 'serie' ? 'aggregate_credits' : 'credits'}`)
+      .then((d) => ({
+        obra: obraDoTmdb(d, tipo),
+        creditos: { credits: { cast: so(d.credits?.cast || d.aggregate_credits?.cast), crew: so((d.credits || d.aggregate_credits)?.crew) } },
+      })))
+  const porChave = new Map(lista.map((p, i) => [`${p.tipo}:${p.id}`, respostas[i]]))
+  const daObra = (titulo) => porChave.get(escolha.get(titulo)) || null
+  return montarEdicao({ premio, ano, categorias, pagina }, (titulo) => daObra(titulo)?.obra || null, Date.now(),
+    (titulo, pessoa) => fotoDaPessoa(daObra(titulo)?.creditos, pessoa))
 }
 
 function registrar(exports, { REGION_OPTIONS }) {

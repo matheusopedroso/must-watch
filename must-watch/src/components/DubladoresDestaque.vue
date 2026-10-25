@@ -13,6 +13,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { imagem } from '@/services/tmdb/imagens'
+import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { nomesDosEstudios } from '@/utils/estudiosDublagem'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
@@ -230,7 +231,7 @@ function abrir(d) {
             @click="abrir(d)"
           >
             <span class="recorte">
-              <img v-if="fotoDe(d)" :src="imagem(fotoDe(d), 'm')" alt="" loading="lazy" />
+              <img v-if="fotoOk(fotoDe(d))" :src="imagem(fotoDe(d), 'm')" alt="" loading="lazy" @error="marcarFotoQuebrada(fotoDe(d))" />
               <IconeApp nome="pessoa" v-else />
             </span>
           </button>

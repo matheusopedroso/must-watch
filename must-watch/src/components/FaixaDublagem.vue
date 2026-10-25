@@ -10,6 +10,7 @@ import { irPara, rotaPessoa } from '@/utils/rotasPessoa'
 import FaixaTitulos from './FaixaTitulos.vue'
 import { carregarDestaquesDublagemFirebase } from '@/services/firebase/indices'
 import { imagem } from '@/services/tmdb/imagens'
+import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
 import { useUiStore } from '@/stores/ui'
 import { destaqueDoDia } from '@/utils/inicio'
 import { useFaixaMidias } from '@/composables/useFaixaMidias'
@@ -45,7 +46,7 @@ const verTodos = () => irPara(router, rotaPessoa(dublador.value?.id))
     @abrir="ui.abrirDetalhes"
   >
     <template #icone>
-      <img loading="lazy" class="voz-foto radius-full" :src="imagem(dublador.foto, 'p')" alt="" />
+      <img v-if="fotoOk(dublador.foto)" loading="lazy" class="voz-foto radius-full" :src="imagem(dublador.foto, 'p')" alt="" @error="marcarFotoQuebrada(dublador.foto)" />
     </template>
     <template #acao>
       <button class="voz-todos" type="button" @click="verTodos">Ver os {{ dublador.total }}</button>
