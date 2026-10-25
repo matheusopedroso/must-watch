@@ -246,3 +246,58 @@ padding: 4px 0;
 .situacao-label.ativo { color: var(--gold); border-color: rgba(var(--gold-rgb), 0.36); }
 .situacao-label.falecido { color: var(--muted); border-color: rgba(244, 237, 224, 0.2); }
 .situacao-label.aposentado { color: var(--teal); border-color: rgba(111, 168, 160, 0.36); }
+
+/* ───────────────── o banner das páginas de pessoa e de estúdio (.hero-pessoa) ─────────────────
+   A arte do app no fundo (public/banners/pessoa.webp), sumindo no fundo da página como os outros
+   banners; no computador, na largura da Início: a foto (ou o logo), as informações e a ficha à
+   direita (banner/CartaoFicha.vue), alinhadas em cima, logo abaixo do menu. Usado por PessoaView
+   e EstudioView (antes estava só na PessoaView). */
+
+/* os dados em colunas com rótulo (nascimento, local; fundação, cidade…) */
+.dados-pessoa { gap: 16px 40px; margin-bottom: 16px; }
+.dados-pessoa dt { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.dados-pessoa dd { color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 700; }
+@media (max-width: 560px) { .dados-pessoa { gap: 16px 24px; } }
+
+/* o voltar do topo a partir do tablet (no celular, a barra flutuante) */
+.so-computador-largo { display: none; }
+@media (min-width: 561px) {
+  .so-computador-largo { display: flex; }
+}
+@media (min-width: 761px) {
+  .hero.hero-pessoa { min-height: 0; padding: 24px 0 56px; }
+  .hero.hero-pessoa .hero-inner {
+    width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
+    grid-template-columns: 260px minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: 48px;
+  }
+  .hero.hero-pessoa .poster { width: 260px; }
+  .hero.hero-pessoa .hero-info { max-width: 880px; padding-top: 8px; }
+  .ficha-pessoa { align-self: start; margin-top: 8px; }
+}
+/* o conteúdo embaixo, na mesma largura do topo */
+.conteudo { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); }
+
+.hero-pessoa .hero-arte {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+}
+/* o véu: só escurece o topo (o menu) e some embaixo junto com a arte, sem a faixa chapada */
+.hero-pessoa .hero-overlay {
+  background: linear-gradient(to bottom, rgba(20, 16, 10, 0.45) 0%, rgba(20, 16, 10, 0) 30%, rgba(20, 16, 10, 0.25) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+}
+/* a descrição (banner/SinopseBanner.vue) segue o resto das informações: à esquerda também no
+   celular (nos banners de título ela centraliza junto com o título) */
+@media (max-width: 760px) {
+  .hero-pessoa .banner-sinopse, .hero-pessoa .banner-sinopse-idioma { margin-inline: 0; text-align: left; }
+  .hero-pessoa .banner-ler-mais { margin-inline: 0; }
+}

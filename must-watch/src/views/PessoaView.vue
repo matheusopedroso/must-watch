@@ -384,53 +384,5 @@ function aoEnviarRemocao() {
   .hero-actions .so-computador { display: none; }
 }
 
-/* ── os dados em colunas com rótulo ── */
-.dados-pessoa { gap: 16px 40px; margin-bottom: 16px; }
-.dados-pessoa dt { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-.dados-pessoa dd { color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 700; }
-@media (max-width: 560px) { .dados-pessoa { gap: 16px 24px; } }
-
-/* o voltar do topo a partir do tablet (no celular, a barra flutuante) */
-.so-computador-largo { display: none; }
-
-/*
- * O topo no computador: na largura da Início (como as telas de título), a foto e as informações
- * alinhadas em cima, logo abaixo do menu (sem a barra flutuante, que agora é só do celular).
- * Os seletores dobrados vencem o paginas/_pessoa.scss (.ator-page .hero…).
- */
-@media (min-width: 561px) {
-  .so-computador-largo { display: flex; }
-}
-@media (min-width: 761px) {
-  .hero.hero-pessoa { min-height: 0; padding: 24px 0 56px; }
-  .hero.hero-pessoa .hero-inner {
-    width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
-    grid-template-columns: 260px minmax(0, 1fr) 320px;
-    align-items: start;
-    gap: 48px;
-  }
-  .hero.hero-pessoa .poster { width: 260px; }
-  .hero.hero-pessoa .hero-info { max-width: 880px; padding-top: 8px; }
-  .ficha-pessoa { align-self: start; margin-top: 8px; }
-}
-/* o conteúdo embaixo, na mesma largura do topo */
-.ator-page .conteudo { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); }
-
-/* ── o banner: a arte do app no fundo (o resto do topo segue o paginas/_pessoa.scss) ── */
-.hero-pessoa .hero-arte {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
-}
-/* o véu: só escurece o topo (o menu) e some embaixo junto com a arte, sem a faixa chapada */
-.hero-pessoa .hero-overlay {
-  background: linear-gradient(to bottom, rgba(20, 16, 10, 0.45) 0%, rgba(20, 16, 10, 0) 30%, rgba(20, 16, 10, 0.25) 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
-}
+/* o banner (arte, véu, colunas no computador) e os dados em colunas: paginas/_pessoa.scss, junto com o Estúdio */
 </style>

@@ -7,6 +7,7 @@
 import { computed, ref, watch, watchEffect } from 'vue'
 import { seoEstudio, seoNaoEncontrado } from '@/utils/seo'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useMediaQuery } from '@vueuse/core'
 import { imagem } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
 import { useContaStore } from '@/stores/conta'
@@ -19,7 +20,7 @@ import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import {
   ABAS_ESTUDIO, ROTULO_SITUACAO_ESTUDIO as ROTULO_SITUACAO, abasDoEstudio, gruposPorDecada, linkDoSite,
-  obrasDoDublador, porAnoDecrescente, resumoDeNomes, resumoDecadas as decadasDe, situacaoDoEstudio,
+  obrasDoDublador, porAnoDecrescente, resumoDecadas as decadasDe, situacaoDoEstudio,
 } from '@/utils/estudio'
 import { voltarOu } from '@/utils/navegacao'
 import { descricaoEstudio } from '@/utils/gerarDescricao'
@@ -31,11 +32,14 @@ import BuscaLista from '@/components/BuscaLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import CabecalhoPainel from '@/components/CabecalhoPainel.vue'
-import CartaoVoz from '@/components/CartaoVoz.vue'
+import RetratoVoz from '@/components/pessoa/RetratoVoz.vue'
+import { useColunasGrade } from '@/composables/useColunasGrade'
 import FiltroTipo from '@/components/FiltroTipo.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
 import ModalBiografia from '@/components/ModalBiografia.vue'
-import BotaoMaisAcoes from '@/components/BotaoMaisAcoes.vue'
+import AcaoIcone from '@/components/AcaoIcone.vue'
+import CartaoFicha from '@/components/banner/CartaoFicha.vue'
+import SinopseBanner from '@/components/banner/SinopseBanner.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import CreditoDublagem from '@/components/CreditoDublagem.vue'
 import ModalBase from '@/components/ModalBase.vue'
@@ -87,7 +91,7 @@ const filtroTitulosUtil = computed(() => obras.value.some((o) => o.tipo === 'fil
 const listaTitulos = useListaPesquisavel(computed(() => porAnoDecrescente(obras.value)), {
   textoDe: (o) => [o.titulo, o.ano],
   filtro: (o) => tipoTitulos.value === 'todos' || o.tipo === tipoTitulos.value,
-  porPagina: 12,
+  porPagina: 48, // 8 linhas da grade de 6
 })
 watch(tipoTitulos, () => listaTitulos.voltarAoInicio())
 const decadasVisiveis = computed(() => gruposPorDecada(listaTitulos.visiveis.value, listaTitulos.filtrados.value))
@@ -101,9 +105,12 @@ const { obraAberta, dubladoresObra, carregandoDubladores, abrirObra, fonteDaObra
 const titulosDoDublador = (d) => d.obras.map((c) => tituloPorChave.value.get(c)?.titulo).filter(Boolean)
 const listaDubladores = useListaPesquisavel(dubladores, {
   textoDe: (d) => [d.nome, ...titulosDoDublador(d)],
-  porPagina: 20,
+  porPagina: 48,
 })
-const resumoTitulos = (d) => resumoDeNomes(titulosDoDublador(d))
+// o principal título do dublador no estúdio, embaixo do retrato
+const primeiroTitulo = (d) => titulosDoDublador(d)[0] || ''
+/* títulos e dubladores em grade de cartões, 6 por linha no computador (como nas outras telas) */
+const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
 const { fotoDe } = useFotosDubladores(listaDubladores.visiveis)
 
 // trocar de estúdio recomeça buscas e filtro
@@ -138,10 +145,23 @@ function abrirPerfilDoDublador() {
 /* ── descrição ("Ler mais"), voltar, compartilhar ───────────────────────────── */
 
 const descricaoAberta = ref(false)
-const podeExpandirDescricao = computed(() => (estudo.value?.descricao?.length ?? 0) > 320)
 function abrirDescricao() {
   if (estudo.value?.descricao) descricaoAberta.value = true
 }
+
+/* ── o banner no padrão da pessoa: dados em colunas e a ficha à direita (só no computador) ── */
+const fichaAoLado = useMediaQuery('(min-width: 761px)')
+const dadosEstudio = computed(() => [
+  estudo.value?.fundacao && { rotulo: 'Fundação', valor: estudo.value.fundacao },
+  estudo.value?.encerramento && { rotulo: 'Encerramento', valor: estudo.value.encerramento },
+  estudo.value?.localizacao && { rotulo: 'Local', valor: estudo.value.localizacao },
+].filter(Boolean))
+const fichaEstudio = computed(() => [
+  { rotulo: 'Situação', valor: ROTULO_SITUACAO[situacao.value] },
+  obras.value.length && { rotulo: 'Títulos', valor: obras.value.length.toLocaleString('pt-BR') },
+  dubladores.value.length && { rotulo: 'Dubladores', valor: dubladores.value.length.toLocaleString('pt-BR') },
+  estudo.value?.fundadores && { rotulo: 'Fundadores', valor: estudo.value.fundadores, longo: true },
+].filter(Boolean))
 
 // volta se veio de outra tela do app; chegou por link de fora, vai para '/busca' (utils/navegacao.js)
 const voltar = () => voltarOu(router, conta.acesso ? '/busca' : '/estudios') // visitante: a Busca é do beta
@@ -158,6 +178,7 @@ function compartilhar() {
     <BarraFlutuante
       :titulo="estudo?.nome"
       titulo-fallback="Estúdio"
+      so-celular
       :compartilhar-desabilitado="!estudo"
       @voltar="voltar"
       @compartilhar="compartilhar"
@@ -172,8 +193,10 @@ function compartilhar() {
     </EstadoVazio>
 
     <template v-else-if="estudo">
-      <section class="hero hero-topo" :style="estudo.logo ? { '--backdrop': `url(${estudo.logo})` } : undefined">
-        <div class="hero-backdrop" aria-hidden="true"></div>
+      <!-- o banner no padrão da página da pessoa (paginas/_pessoa.scss → .hero-pessoa): a arte do
+           app no fundo, o logo no lugar da foto, as informações e a ficha à direita -->
+      <section class="hero hero-topo hero-pessoa">
+        <img class="hero-arte" src="/banners/pessoa.webp" alt="" aria-hidden="true" fetchpriority="high" />
         <div class="hero-overlay" aria-hidden="true"></div>
 
         <div class="hero-inner">
@@ -192,52 +215,44 @@ function compartilhar() {
           </div>
 
           <div class="hero-info">
+            <!-- computador: o voltar fica aqui (a barra flutuante é só do celular) -->
+            <button class="banner-voltar so-computador-largo" type="button" @click="voltar">
+              <IconeApp nome="seta-esquerda" />Voltar
+            </button>
             <div class="etiquetas">
               <RouterLink class="tipo-label tipo-link" :to="{ name: 'estudios' }" title="Ver todos os estúdios">Estúdio de dublagem</RouterLink>
               <span class="situacao-label" :class="situacao === 'encerrado' ? 'falecido' : 'ativo'">{{ ROTULO_SITUACAO[situacao] }}</span>
               <span v-if="ehAdmin && desativado" class="desativada-label" title="Não aparece no seletor de estúdios">Desativado</span>
-              <!-- admin: o id e o "⋮" ficam aqui, longe do nome -->
-              <span v-if="ehAdmin" class="admin-etiquetas d-inline-flex align-center gap-sx">
-                <small class="id-admin" title="Id do estúdio">{{ estudo.id }}</small>
-                <BotaoMaisAcoes
-                  compacto
-                  :ocupado="alternandoDesativado"
-                  :rotulo="`Ações de admin para ${estudo.nome}`"
-                  @click="menuAdmin = true"
-                />
-              </span>
+              <small v-if="ehAdmin" class="id-admin" title="Id do estúdio">{{ estudo.id }}</small>
             </div>
 
             <h1 class="titulo-pagina" :class="{ 'titulo-longo': (estudo.nome || '').length > 40 }">{{ estudo.nome }}</h1>
 
-            <p v-if="estudo.fundacao || estudo.encerramento || estudo.localizacao || estudo.fundadores" class="linha-pessoa">
-              <span v-if="estudo.fundacao">Fundado em {{ estudo.fundacao }}</span>
-              <span v-if="estudo.encerramento">Encerrado em {{ estudo.encerramento }}</span>
-              <span v-if="estudo.localizacao">{{ estudo.localizacao }}</span>
-              <span v-if="estudo.fundadores">Fundadores: {{ estudo.fundadores }}</span>
-            </p>
+            <!-- os dados em colunas com rótulo, como na pessoa -->
+            <dl v-if="dadosEstudio.length" class="dados-pessoa d-flex flex-wrap m-0">
+              <div v-for="d in dadosEstudio" :key="d.rotulo" class="d-grid gap-sx">
+                <dt>{{ d.rotulo }}</dt>
+                <dd class="m-0">{{ d.valor }}</dd>
+              </div>
+            </dl>
+            <!-- no celular, os fundadores (que no computador vão na ficha) -->
+            <p v-if="estudo.fundadores && !fichaAoLado" class="fundadores txt-color-muted m-0 m-b-default">Fundadores: {{ estudo.fundadores }}</p>
 
-            <p v-if="estudo.descricao" class="biografia-hero">{{ estudo.descricao }}</p>
+            <!-- a descrição: três linhas e "Mostrar mais" (o mesmo dos banners) -->
+            <SinopseBanner v-if="estudo.descricao" :texto="estudo.descricao" />
 
-            <button
-              v-if="estudo.descricao && podeExpandirDescricao"
-              class="biografia-ler-mais"
-              type="button"
-              @click="abrirDescricao"
-            >
-              Ler mais
-            </button>
-
-
-            <div v-if="linkSite || estudo.fonte?.url" class="acoes-pessoa">
-              <a v-if="linkSite" class="btn primary radius-md medium acao-imdb" :href="linkSite" target="_blank" rel="noopener noreferrer">
-                Site oficial
-              </a>
-              <a v-if="estudo.fonte?.url" class="btn contorno radius-md smaller" :href="estudo.fonte.url" target="_blank" rel="noopener">
-                Ver na Dublagem Wiki
-              </a>
+            <!-- ações só com o ícone (o nome vai na dica), como na pessoa e no título -->
+            <div class="hero-actions linha-acoes so-icones">
+              <AcaoIcone v-if="linkSite" rotulo="Site oficial" :href="linkSite" titulo="Site oficial do estúdio"><IconeApp nome="externo" /></AcaoIcone>
+              <AcaoIcone v-if="estudo.fonte?.url" rotulo="Dublagem Wiki" :href="estudo.fonte.url" titulo="Ver na Dublagem Wiki"><IconeApp nome="wiki" /></AcaoIcone>
+              <!-- no celular, compartilhar já está na barra do topo -->
+              <AcaoIcone class="so-computador" rotulo="Compartilhar" @click="compartilhar"><IconeApp nome="compartilhar" /></AcaoIcone>
+              <AcaoIcone v-if="ehAdmin" rotulo="Editar" titulo="Ações de admin" :carregando="alternandoDesativado" @click="menuAdmin = true"><IconeApp nome="editar" /></AcaoIcone>
             </div>
           </div>
+
+          <!-- computador: a ficha no cartão à direita; "Mais detalhes" abre a descrição inteira -->
+          <CartaoFicha v-if="fichaAoLado" class="ficha-pessoa" :linhas="fichaEstudio" rotulo="Ficha do estúdio" @mais="abrirDescricao" />
         </div>
       </section>
 
@@ -247,6 +262,7 @@ function compartilhar() {
           v-model="abaEstudio"
           :abas="abasEstudio"
           rotulo="Seções do estúdio"
+          variante="capsula"
           class="abas-pessoa"
         />
 
@@ -278,18 +294,19 @@ function compartilhar() {
 
           <template v-for="g in decadasVisiveis" :key="g.decada ?? 'sem'">
             <h3 class="decada-titulo m-t-default m-b-sx">{{ g.rotulo }} <span class="m-l-sx">{{ g.total }}</span></h3>
-            <div class="lista-vozes">
-            <CartaoVoz
-              v-for="t in g.itens"
-              :key="t.chave"
-              :title="`Ver os dubladores de ${t.titulo}`"
-              @click="abrirObra(t)"
-              :nome="t.titulo"
-              :detalhe="[t.ano, t.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ')"
-              :resumo="`${t.totalDubladores} ${t.totalDubladores === 1 ? 'dublador cadastrado' : 'dubladores cadastrados'}`"
-              formato="poster"
-              :poster="t.poster"
-            />
+            <!-- o pôster com quantos dubladores no canto; tocar abre os dubladores (modal) -->
+            <div class="grade-colunas" :style="colunas">
+              <RetratoVoz
+                v-for="t in g.itens"
+                :key="t.chave"
+                formato="poster"
+                :nome="t.titulo"
+                :foto="t.poster || ''"
+                :selo="`${t.totalDubladores} ${t.totalDubladores === 1 ? 'dublador' : 'dubladores'}`"
+                :resumo="[t.ano, t.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ')"
+                :title="`Ver os dubladores de ${t.titulo}`"
+                @click="abrirObra(t)"
+              />
             </div>
           </template>
           <p v-if="!listaTitulos.visiveis.value.length" class="vazio">
@@ -305,16 +322,17 @@ function compartilhar() {
 
           <BuscaLista v-model="listaDubladores.busca.value" :aproximado="listaDubladores.aproximado.value" placeholder="Buscar por dublador ou título" rotulo="Buscar nos dubladores" />
 
-          <div v-if="listaDubladores.visiveis.value.length" class="lista-vozes">
-            <CartaoVoz
+          <!-- o retrato em pé com quantos títulos no estúdio; tocar abre os títulos dele aqui (modal) -->
+          <div v-if="listaDubladores.visiveis.value.length" class="grade-colunas" :style="colunas">
+            <RetratoVoz
               v-for="d in listaDubladores.visiveis.value"
               :key="d.id || d.local"
+              :nome="d.nome"
+              :foto="fotoDe(d) || ''"
+              :total="d.obras.length"
+              :resumo="primeiroTitulo(d)"
               :title="`Ver os títulos de ${d.nome} no estúdio`"
               @click="dubladorAberto = d"
-              :nome="d.nome"
-              :detalhe="`${d.obras.length} ${d.obras.length === 1 ? 'título' : 'títulos'}`"
-              :resumo="resumoTitulos(d)"
-              :foto="fotoDe(d)"
             />
           </div>
           <p v-else class="vazio">Nenhum dublador encontrado para essa busca.</p>
@@ -431,7 +449,13 @@ function compartilhar() {
 .estudio-page .tipo-link:hover { color: var(--gold); border-color: var(--gold); }
 .estudio-page .poster-estudio img { width: 82%; height: 82%; object-fit: contain; }
 .estudio-page .poster-estudio.is-encerrado img { filter: grayscale(100%); }
-.estudio-page .hero-backdrop { background-size: contain; background-repeat: no-repeat; opacity: 0.18; filter: blur(18px); }
+/* o logo num quadro quadrado (a foto da pessoa é 2:3; logo em pé sobrava fundo) */
+.estudio-page .hero-pessoa .poster-estudio { aspect-ratio: 1; }
+.fundadores { font-size: 13px; }
+/* "Compartilhar" na linha só no computador: no celular ele está na barra do topo */
+@media (max-width: 560px) {
+  .hero-actions .so-computador { display: none; }
+}
 .estudio-page .poster-estudio svg {
   width: 76px;
   height: 76px;
