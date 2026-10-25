@@ -107,7 +107,7 @@ const situacao = computed(() => situacaoDaPessoa(pessoa.value, complemento.value
 const falecido = computed(() => situacao.value === 'falecido')
 const podeApoiarDublador = computed(() => Boolean(perfilDublador.value?.urlApoio) && !falecido.value)
 // legenda com a origem da foto exibida (TMDB, Dublagem Wiki ou o site do link)
-const creditoFoto = computed(() => origemFoto(pessoa.value?.foto))
+const creditoFoto = computed(() => origemFoto(pessoa.value?.foto, pessoa.value?.origemFoto))
 // biografia montada com os trabalhos cadastrados (botão "Gerar" no modal; só admin abre)
 const biografiaGerada = computed(() => descricaoDublador(pessoa.value?.nome, dublagens.value))
 // "Nasceu em 10 de dez. de 1986 · 39 anos", "Rio de Janeiro, RJ"

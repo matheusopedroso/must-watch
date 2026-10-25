@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { carregarPessoaFirebase, carregarPessoasDesativadasFirebase, carregarPessoasFirebase, definirPessoaDesativadaFirebase, salvarPessoaFirebase } from '@/services/firebase/pessoas'
 import { cacheDiario } from '@/utils/cacheDiario'
+import { ehFotoDaWiki } from '@/utils/fotoDaWiki'
 import { MAX_GUARDADOS, ordemDaLista, paraLista, paraMapa, usar } from '@/utils/complementosPessoas'
 import { ORIGEM_DA_WIKIPEDIA, origensDepoisDaEdicao } from '@/utils/origemPessoa'
 
@@ -96,6 +97,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
       const { origensSugeridas, ...resto } = dados
       dados = { ...resto, origens: origensDepoisDaEdicao({ antes: anterior || {}, depois: resto, sugeridas: origensSugeridas || {} }) }
     }
+    dados = await comFotoPropria(k, dados)
     try {
       const ok = await salvarPessoaFirebase(k, dados)
       if (ok) {
@@ -116,6 +118,23 @@ export const usePessoasStore = defineStore('pessoas', () => {
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível salvar o complemento da pessoa:', erro)
       return false
+    }
+  }
+
+  /*
+   * Foto da Dublagem Wiki vira cópia nossa no Storage antes de salvar (utils/fotoDaWiki.js), com a
+   * origem 'wiki' para o crédito continuar. Se a cópia falhar, salva com o link da wiki mesmo.
+   */
+  async function comFotoPropria(k, dados) {
+    if (!ehFotoDaWiki(dados?.foto)) return dados
+    try {
+      const { copiarFotoDaWikiFirebase } = await import('@/services/firebase/imagens')
+      const foto = await copiarFotoDaWikiFirebase(k, dados.foto)
+      if (!foto) return dados
+      return { ...dados, foto, origens: { ...(dados.origens || {}), foto: 'wiki' } }
+    } catch (erro) {
+      console.warn('[Must Watch] Não deu para copiar a foto da wiki; fica o link original:', erro?.message || erro)
+      return dados
     }
   }
 

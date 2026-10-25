@@ -32,6 +32,7 @@ export function mesclarPessoa(base, complemento) {
   // os créditos (Wikipédia, Dublagem Wiki, autor da foto) só valem quando a página mostra o texto/foto do complemento
   mesclada.origemBiografia = mesclada.biografia && mesclada.biografia === extra.biografia ? extra.origemBiografia || null : null
   mesclada.creditoFoto = mesclada.foto && mesclada.foto === extra.foto ? extra.creditoFoto || null : null
+  mesclada.origemFoto = mesclada.foto && mesclada.foto === extra.foto ? extra.origens?.foto || null : null
   mesclada.biografia = limparBiografia(mesclada.biografia) || null
   return mesclada
 }
