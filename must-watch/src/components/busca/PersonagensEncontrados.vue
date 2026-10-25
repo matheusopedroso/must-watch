@@ -1,11 +1,13 @@
 <script setup>
 /*
- * Personagens na Busca ("quem dubla o Goku?"): o pôster da obra, o personagem e quem dubla.
+ * Personagens na Busca ("quem dubla o Goku?"): uma faixa como a das pessoas logo abaixo — o pôster da
+ * obra (pessoa/RetratoVoz.vue), o personagem e, embaixo, a obra e quem dubla.
  * Tocar abre o título já na aba Elenco, onde estão as vozes. Os itens vêm de
  * utils/personagens.js (personagensDaBusca): { chave, personagem, obra, vozes, atores }.
  */
 import { useRouter } from 'vue-router'
-import CartaoVoz from '@/components/CartaoVoz.vue'
+import RetratoVoz from '@/components/pessoa/RetratoVoz.vue'
+import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 
 defineProps({
   itens: { type: Array, required: true },
@@ -21,25 +23,24 @@ const abrir = (p) => router.push({ name: 'detalhes', params: { tipo: p.obra.tipo
 </script>
 
 <template>
-  <div class="personagens d-grid gap-sx">
-    <CartaoVoz
-      v-for="p in itens"
-      :key="p.chave"
-      formato="poster"
-      :poster="p.obra.poster || ''"
-      :nome="p.personagem"
-      :detalhe="p.obra.ano || ''"
-      :resumo="resumo(p)"
-      :title="p.atores.length ? `${p.personagem} (${p.atores.join(', ')}) em ${p.obra.titulo}` : `${p.personagem} em ${p.obra.titulo}`"
-      @click="abrir(p)"
-    />
+  <div class="personagens">
+    <TrilhoComSetas largura="148px" largura-movel="120px" espaco="16px" espaco-movel="8px" rotulo="Personagens">
+      <RetratoVoz
+        v-for="p in itens"
+        :key="p.chave"
+        formato="poster"
+        :foto="p.obra.poster || ''"
+        :nome="p.personagem"
+        :selo="p.obra.ano ? String(p.obra.ano) : ''"
+        :resumo="resumo(p)"
+        :title="p.atores.length ? `${p.personagem} (${p.atores.join(', ')}) em ${p.obra.titulo}` : `${p.personagem} em ${p.obra.titulo}`"
+        @click="abrir(p)"
+      />
+    </TrilhoComSetas>
   </div>
 </template>
 
 <style scoped>
-/* a mesma largura da grade de títulos; dois por linha no computador, um no celular */
-.personagens { max-width: calc(var(--largura-conteudo) + 2 * var(--margem-lateral)); margin: 0 auto; padding: 0 var(--margem-lateral); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 760px) {
-  .personagens { grid-template-columns: minmax(0, 1fr); }
-}
+/* a mesma largura das outras faixas e grades da Busca */
+.personagens { max-width: calc(var(--largura-conteudo) + 2 * var(--margem-lateral)); margin: 0 auto; padding: 0 var(--margem-lateral); }
 </style>

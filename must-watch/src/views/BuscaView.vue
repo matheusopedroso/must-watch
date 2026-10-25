@@ -6,6 +6,7 @@
  */
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useIntersectionObserver } from '@vueuse/core'
 import { emAlta } from '@/services/tmdb/descoberta'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useRecentesStore } from '@/stores/recentes'
@@ -18,7 +19,7 @@ import {
 } from '@/utils/busca'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
-import CabecalhoTela from '@/components/CabecalhoTela.vue'
+import TopoPagina from '@/components/TopoPagina.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
 import RecentesBusca from '@/components/busca/RecentesBusca.vue'
 import PessoasEncontradas from '@/components/busca/PessoasEncontradas.vue'
@@ -89,6 +90,15 @@ const contagens = computed(() => ({
   diretor: diretores.value.length,
   termo: termos.value.length,
 }))
+/*
+ * A barra da busca só ganha fundo quando fica presa embaixo do menu (rolando): parada no topo,
+ * o fundo escuro cortava a luz do topo da página numa faixa. Quem avisa é um marcador de 1 px
+ * logo antes dela: saiu da tela, a barra está presa.
+ */
+const marcadorBarra = ref(null)
+const barraPresa = ref(false)
+useIntersectionObserver(marcadorBarra, ([e]) => { barraPresa.value = !e?.isIntersecting }, { rootMargin: '-96px 0px 0px 0px' })
+
 const subtitulo = computed(() => subtituloDaBusca(estado.value, contagens.value))
 // a pergunta entendida ("filmes com a voz do Briggs"): aparece em Tudo, Filmes, Séries e Dubladores
 const mostrarResposta = computed(() => Boolean(resposta.value) && ['todos', 'filme', 'serie', 'dublador'].includes(filtro.value))
@@ -123,9 +133,11 @@ onMounted(carregarEmAlta)
 </script>
 
 <template>
-  <CabecalhoTela titulo="Buscar" :subtitulo="subtitulo" />
+  <TopoPagina titulo="Buscar" :resumo="subtitulo" />
 
-  <div class="barra">
+  <!-- a busca grande (fica presa embaixo do menu ao rolar) e os filtros, na largura do conteúdo -->
+  <div ref="marcadorBarra" class="marcador-barra" aria-hidden="true"></div>
+  <div class="barra" :class="{ presa: barraPresa }">
     <form class="campo-wrap" role="search" @submit.prevent="buscarAgora">
       <IconeApp nome="lupa" />
       <input
@@ -151,12 +163,14 @@ onMounted(carregarEmAlta)
       <!-- recentes: lista que abre abaixo do campo (com foco e campo vazio) -->
       <RecentesBusca v-if="mostrarRecentes" @refazer="refazer" />
     </form>
-    <div class="filtros">
+    <div class="filtros" role="group" aria-label="O que buscar">
       <button
         v-for="f in FILTROS"
         :key="f.id"
-        class="chip"
+        class="chip claro"
         :class="{ ativo: filtro === f.id }"
+        type="button"
+        :aria-pressed="filtro === f.id"
         @click="filtro = f.id"
       >
         {{ f.rotulo }}
@@ -181,10 +195,10 @@ onMounted(carregarEmAlta)
       </RouterLink>
     </nav>
     <p class="secao">Em alta esta semana</p>
-    <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="emAltaVisiveis" :esqueletos="carregandoEmAlta ? 4 : 0" />
+    <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="emAltaVisiveis" :esqueletos="carregandoEmAlta ? 6 : 0" />
   </template>
 
-  <GradeMidias v-else-if="estado === 'buscando'" densidade-fixa="padrao" :esqueletos="4" />
+  <GradeMidias v-else-if="estado === 'buscando'" densidade-fixa="padrao" :esqueletos="6" />
 
   <EstadoVazio v-else-if="estado === 'erro'" titulo="Não deu para buscar" texto="Verifique sua conexão e tente de novo." />
 
@@ -251,7 +265,7 @@ onMounted(carregarEmAlta)
     <section v-if="mostrar('termo') && termoSelecionado" class="resultado-especial">
       <p class="secao">Títulos de {{ termoSelecionado.nome }}</p>
       <GradeMidias v-if="!carregandoTermo && obrasTermoVisiveis.length" formato-fixo="poster" densidade-fixa="padrao" :midias="obrasTermoVisiveis" />
-      <GradeMidias v-else-if="carregandoTermo" densidade-fixa="padrao" :esqueletos="4" />
+      <GradeMidias v-else-if="carregandoTermo" densidade-fixa="padrao" :esqueletos="6" />
       <p v-else class="aviso-filtro">Nenhum título desse tipo para este termo.</p>
     </section>
 
@@ -275,14 +289,16 @@ onMounted(carregarEmAlta)
   position: sticky;
   top: var(--nav-stack-offset);
   z-index: 40;
-  padding: 8px 16px 16px;
-  background: linear-gradient(to bottom, var(--ink) 75%, rgba(20, 16, 10, 0));
-  transition: top 220ms ease;
+  /* de ponta a ponta (o fundo cobre o que rola por baixo), com o miolo na largura do conteúdo */
+  margin-bottom: 16px;
+  padding: 8px max(var(--margem-lateral), calc((100% - var(--largura-conteudo)) / 2)) 16px;
+  transition: top 220ms ease, background 220ms ease;
 }
+/* presa ao rolar: o fundo cobre o que passa por baixo (parada no topo, fica transparente) */
+.barra.presa { background: linear-gradient(to bottom, var(--ink) 75%, rgba(20, 16, 10, 0)); }
+.marcador-barra { height: 1px; }
 .campo-wrap {
   position: relative;
-  max-width: 620px;
-  margin: 0 auto;
 }
 .campo-wrap svg {
   position: absolute;
@@ -332,16 +348,16 @@ onMounted(carregarEmAlta)
 }
 .filtros {
   display: flex;
-  justify-content: center;
   gap: 8px;
   margin-top: 16px;
   flex-wrap: wrap;
 }
 .atalhos {
-  /* 2 × 2 (com 4 atalhos, o auto-fit deixava 3 + 1 sobrando) */
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
-  width: min(1040px, calc(100% - 32px)); margin: 8px auto 24px;
+  /* os 4 numa linha no computador (2 × 2 no tablet), na largura do conteúdo */
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 8px auto 40px;
 }
+@media (max-width: 1100px) { .atalhos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .atalho {
   display: flex; align-items: center; gap: 16px; min-width: 0;
   padding: 16px 16px; border-radius: 16px; text-decoration: none; color: var(--cream);
@@ -367,23 +383,23 @@ onMounted(carregarEmAlta)
   .atalho-texto small, .atalho-seta, .nome-longo { display: none; }
   .nome-curto { display: inline; }
 }
+/* o título de cada grupo, à esquerda na largura do conteúdo (como as categorias das Premiações) */
 .secao {
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--muted);
-  text-align: center;
-  margin: 8px 0 16px;
+  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
+  margin: 8px auto 16px;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--cream);
 }
 .resultado-grupo,
 .entidades,
 .resultado-especial {
-  margin-bottom: 32px;
+  margin-bottom: 40px;
 }
 .termos-lista {
-  max-width: 820px;
+  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
   margin: 0 auto;
-  padding: 0 16px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 8px;
