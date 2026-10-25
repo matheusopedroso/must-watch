@@ -13,7 +13,7 @@
  * localStorage na abertura): nenhuma leitura a mais no Firestore. Faixa vazia não aparece.
  */
 import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import HeroPerfil from '@/components/perfil/HeroPerfil.vue'
 import NumerosPerfil from '@/components/perfil/NumerosPerfil.vue'
 import FaixaPerfil from '@/components/perfil/FaixaPerfil.vue'
@@ -21,7 +21,7 @@ import LinhaPerfil from '@/components/perfil/LinhaPerfil.vue'
 import IconeSecao from '@/components/perfil/IconeSecao.vue'
 import CartaoMidia from '@/components/CartaoMidia.vue'
 import CapaLista from '@/components/CapaLista.vue'
-import FotoPessoa from '@/components/FotoPessoa.vue'
+import RetratoVoz from '@/components/pessoa/RetratoVoz.vue'
 import { itensDoPerfil } from '@/components/perfil/secoes'
 import { useContaStore } from '@/stores/conta'
 import { useHistoricoStore } from '@/stores/historico'
@@ -74,6 +74,11 @@ const bibliotecas = computed(() => [
 const queroVer = computed(() => listas.queroVer.slice(0, LIMITE).map(comCena))
 const minhasListas = computed(() => listas.listas.map((l) => ({ id: l.id, nome: l.nome, itens: l.itens, capa: posterDaCapa(l) })))
 const vozes = computed(() => [...acompanhamento.listaDubladoresSeguidos()].sort((a, b) => (b.em || 0) - (a.em || 0)))
+const router = useRouter()
+function abrirVoz(d) {
+  const rota = rotaPessoa(d.id)
+  if (rota) router.push(rota)
+}
 const vazio = computed(() => !series.value.total && !filmes.value.total && !listas.listas.length && !vozes.value.length)
 
 /* os ajustes: as linhas de antes, com o selo à direita (avisos novos, quantas vozes, o plano) */
@@ -136,25 +141,22 @@ function seloDe(id) {
         </RouterLink>
       </FaixaPerfil>
 
+      <!-- o retrato em pé das páginas de pessoa (pessoa/RetratoVoz.vue), do tamanho dos pôsteres -->
       <FaixaPerfil
         v-if="vozes.length"
         id="pf-vozes"
         titulo="Vozes que você segue"
         :total="vozes.length"
         :para="{ name: 'vozes' }"
-        largura="120px"
-        largura-movel="96px"
       >
-        <component
-          :is="rotaPessoa(d.id) ? RouterLink : 'span'"
+        <RetratoVoz
           v-for="d in vozes"
           :key="d.id"
-          :to="rotaPessoa(d.id) || undefined"
-          class="voz d-grid gap-sx"
-        >
-          <FotoPessoa :foto="d.foto || ''" :alt="d.nome" />
-          <span class="voz-nome">{{ d.nome }}</span>
-        </component>
+          :nome="d.nome"
+          :foto="d.foto || ''"
+          :title="`Ver a página de ${d.nome}`"
+          @click="abrirVoz(d)"
+        />
       </FaixaPerfil>
 
       <div v-if="vazio" class="vazio d-grid gap-default p-md radius-default">
@@ -211,9 +213,8 @@ function seloDe(id) {
   .lateral { position: static; }
 }
 
-/* cartões de lista e de voz dentro das faixas */
-.lista,
-.voz { color: var(--cream); text-decoration: none; }
+/* cartões de lista dentro das faixas */
+.lista { color: var(--cream); text-decoration: none; }
 .lista:hover :deep(.capa) { transform: translateY(-3px); }
 .lista-nome {
   font-family: var(--display);
@@ -222,10 +223,6 @@ function seloDe(id) {
   overflow-wrap: anywhere;
 }
 .lista-total { color: var(--muted); font-size: 12px; }
-.voz { justify-items: center; text-align: center; }
-.voz .foto-pessoa { width: 100%; height: auto; aspect-ratio: 1; }
-.voz:hover .voz-nome { color: var(--gold); }
-.voz-nome { font-size: 12px; font-weight: 700; line-height: 1.3; }
 
 .vazio { border: 1px dashed rgba(244, 237, 224, 0.12); color: var(--muted); justify-items: start; }
 .vazio .titulo-secao { color: var(--cream); }
