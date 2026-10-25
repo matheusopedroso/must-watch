@@ -582,8 +582,8 @@ const montarLegenda = useJaAbriu(editandoLegenda)
   height: 100%;
   object-fit: cover;
   object-position: center 25%;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
   animation: surgir-cena 0.5s ease both;
 }
 @keyframes surgir-cena { from { opacity: 0; } }
@@ -592,7 +592,18 @@ const montarLegenda = useJaAbriu(editandoLegenda)
   background:
     linear-gradient(to bottom, rgba(20, 16, 10, 0.55) 0%, rgba(20, 16, 10, 0) 22%),
     linear-gradient(to right, rgba(20, 16, 10, 0.92) 0%, rgba(20, 16, 10, 0.55) 42%, rgba(20, 16, 10, 0.1) 75%),
-    linear-gradient(to top, var(--ink) 0%, rgba(20, 16, 10, 0.6) 30%, rgba(20, 16, 10, 0) 60%);
+    linear-gradient(to top, rgba(20, 16, 10, 0.6) 0%, rgba(20, 16, 10, 0) 60%);
+}
+/*
+ * a transição para o conteúdo (como o banner da Início): o véu também some embaixo, junto com a
+ * cena, e aparece o fundo de verdade da página — sem a faixa de cor chapada que marcava o fim do
+ * banner. No celular, o véu é o do _hero-celular.scss.
+ */
+@media (min-width: 561px) {
+  .hero-overlay {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+  }
 }
 .hero-titulo .hero-inner {
   width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
