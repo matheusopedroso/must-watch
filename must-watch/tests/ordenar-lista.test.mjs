@@ -1,0 +1,60 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { ORDENS_LISTA, comOrdemDaLista, ordemAplicada, ordemValida, ordenarItens } from '@/utils/ordenarLista'
+import { completarEntrada } from '@/utils/listas'
+import { RECURSOS } from '@/utils/planos'
+
+const itens = [
+  { chave: 'a', titulo: 'Ébano', ano: '1999', adicionado: 30, nota: 7.1, rt: 80 },
+  { chave: 'b', titulo: 'alien', ano: '2010', adicionado: 10, nota: 8.4 },
+  { chave: 'c', titulo: 'Zé', ano: null, adicionado: 20, nota: null, rt: 95, metacritic: 70 },
+  { chave: 'd', titulo: '10 coisas', ano: '2010', adicionado: null, nota: 6 },
+]
+const chaves = (lista) => lista.map((i) => i.chave).join('')
+
+test('manual: a ordem da própria lista, sem copiar', () => {
+  assert.equal(ordenarItens(itens, 'manual'), itens)
+  assert.equal(ordenarItens(itens, 'inventada'), itens, 'ordem desconhecida = manual')
+})
+
+test('data, ano e título; quem não tem o valor vai pro fim, empate fica na ordem manual', () => {
+  assert.equal(chaves(ordenarItens(itens, 'adicionado-desc')), 'acbd')
+  assert.equal(chaves(ordenarItens(itens, 'adicionado-asc')), 'bcad')
+  assert.equal(chaves(ordenarItens(itens, 'ano-desc')), 'bdac', '2010 empatado: b antes de d, como na lista')
+  assert.equal(chaves(ordenarItens(itens, 'ano-asc')), 'abdc')
+  assert.equal(chaves(ordenarItens(itens, 'titulo-asc')), 'dbac', 'número antes de letra, sem ligar para acento e caixa')
+  assert.equal(chaves(ordenarItens(itens, 'titulo-desc')), 'cabd')
+})
+
+test('notas: maior primeiro, sem nota no fim', () => {
+  assert.equal(chaves(ordenarItens(itens, 'nota-imdb')), 'badc')
+  assert.equal(chaves(ordenarItens(itens, 'nota-rt')), 'cabd')
+  assert.equal(chaves(ordenarItens(itens, 'nota-metacritic')), 'cabd')
+})
+
+test('as ordens por nota são do plano pago: sem ele, vale a manual', () => {
+  const pagas = ORDENS_LISTA.filter((o) => o.recurso)
+  assert.ok(pagas.length >= 3)
+  for (const o of pagas) assert.ok(RECURSOS[o.recurso], `${o.id}: o recurso ${o.recurso} existe em utils/planos.js`)
+  assert.equal(ordemAplicada('nota-imdb', () => false), 'manual')
+  assert.equal(ordemAplicada('nota-imdb', () => true), 'nota-imdb')
+  assert.equal(ordemAplicada('ano-desc', () => false), 'ano-desc', 'as grátis não dependem do plano')
+  assert.equal(ordemValida(undefined), 'manual')
+})
+
+test('a escolha vai para aparencia.ordemListas; "manual" sai do mapa', () => {
+  let ap = { cartao: 'poster' }
+  ap = comOrdemDaLista(ap, 'l1', 'ano-desc')
+  assert.deepEqual(ap, { cartao: 'poster', ordemListas: { l1: 'ano-desc' } })
+  ap = comOrdemDaLista(ap, 'l2', 'titulo-asc')
+  ap = comOrdemDaLista(ap, 'l1', 'manual')
+  assert.deepEqual(ap.ordemListas, { l2: 'titulo-asc' })
+})
+
+test('completarEntrada guarda as notas do Rotten e do Metacritic quando a página traz', () => {
+  const item = { chave: 'filme:1', poster: '/p.jpg' }
+  const novo = completarEntrada(item, { chave: 'filme:1', rottenTomatoes: 91, metacritic: 77 })
+  assert.equal(novo.rt, 91)
+  assert.equal(novo.metacritic, 77)
+  assert.equal(completarEntrada(novo, { chave: 'filme:1', rottenTomatoes: 91, metacritic: 77 }), novo, 'sem mudança, a mesma referência')
+})

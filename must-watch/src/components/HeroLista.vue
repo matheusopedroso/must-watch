@@ -5,9 +5,9 @@
  * quantos títulos), o nome, quem fez (lista pública) e quanto você já viu. As ações de cada tela
  * entram no slot "acoes" (à direita); o slot "titulo" troca o nome (ex.: o campo de renomear).
  *
- * A cena: do título escolhido como capa (`capaChave`) ou do 1º com código do TMDB — uma consulta
- * leve e em cache (cenaDoTitulo, a mesma da faixa "Com a voz de…"). Sem cena, o pôster dele
- * desfocado; sem nenhum, só o fundo da página.
+ * A cena: do título escolhido como capa (`capaChave`) ou do 1º com código do TMDB. A entrada da
+ * lista já guarda a cena (`fundo`, utils/midia.js → entradaDe); só as antigas, sem ela, custam uma
+ * consulta leve e em cache (cenaDoTitulo). Sem cena, o pôster dele desfocado; sem nenhum, nada.
  */
 import { computed, ref, watch } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
@@ -39,6 +39,7 @@ watch(() => destaque.value?.chave, async (chave) => {
   cena.value = null
   const m = destaque.value
   if (!m) return
+  if (m.fundo) { cena.value = m.fundo; return } // já veio na entrada: nenhuma consulta
   const caminho = await cenaDoTitulo(m.tipo, m.id).catch(() => null)
   if (destaque.value?.chave === chave) cena.value = caminho
 }, { immediate: true })

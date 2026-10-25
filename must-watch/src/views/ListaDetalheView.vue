@@ -13,6 +13,10 @@ import ChipDublagem from '@/components/ChipDublagem.vue'
 import { useFiltroDublagem } from '@/composables/useFiltroDublagem'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
+import { useConfigStore } from '@/stores/config'
+import { usePlano } from '@/composables/usePlano'
+import { nomeDoPlano } from '@/utils/planos'
+import { ORDENS_LISTA, comOrdemDaLista, infoDaOrdem, ordemAplicada, ordenarItens } from '@/utils/ordenarLista'
 import { plural, resumoTipos } from '@/utils/midia'
 import { MAX_NOME_LISTA, naOrdemDaLista, temPosicoes } from '@/utils/listas'
 import { idPublico, linkListaPublica } from '@/utils/listasPublicas'
@@ -41,7 +45,33 @@ const itens = computed(() => (ehQueroVer.value ? listas.queroVer : naOrdemDaList
 const numerada = computed(() => !ehQueroVer.value && temPosicoes(itens.value))
 // "Com dublagem" (?dublagem=1): só os títulos da lista com voz cadastrada no app
 const dublagem = reactive(useFiltroDublagem())
-const visiveis = computed(() => dublagem.filtrar(itens.value))
+
+/*
+ * Ordenar (utils/ordenarLista.js): a escolha é por lista e vai com a conta
+ * (config.aparencia.ordemListas). As ordens por nota são do plano pago: sem ele, vale a manual.
+ */
+const config = useConfigStore()
+const plano = usePlano()
+const ordem = computed(() => ordemAplicada(config.aparencia?.ordemListas?.[props.id], plano.pode))
+const ordenados = computed(() => ordenarItens(itens.value, ordem.value))
+const visiveis = computed(() => dublagem.filtrar(ordenados.value))
+const ordensAbertas = ref(false)
+const opcoesDeOrdem = computed(() => ORDENS_LISTA.map((o, i) => ({
+  id: o.id,
+  rotulo: o.rotulo,
+  ativa: o.id === ordem.value,
+  selo: o.recurso && !plano.pode(o.recurso) ? o.recurso : null,
+  separar: Boolean(o.recurso) && !ORDENS_LISTA[i - 1]?.recurso, // as do plano pago num grupo
+})))
+function escolherOrdem(id) {
+  const o = infoDaOrdem(id)
+  if (o.recurso && !plano.pode(o.recurso)) {
+    const libera = plano.exige(o.recurso)
+    ui.avisar(libera ? `Ordenar por nota faz parte do plano ${nomeDoPlano(libera)}` : 'Ordenar por nota ainda não está disponível', { icone: 'aviso' })
+    return
+  }
+  config.aparencia = comOrdemDaLista(config.aparencia, props.id, id)
+}
 
 /* a linha de cima do banner: "Lista numerada · Pública · 20 títulos" */
 const rotulo = computed(() => [
@@ -145,6 +175,9 @@ const temPoster = computed(() => !ehQueroVer.value && itens.value.some((i) => i.
 /* ── a folha de ações (botão ⋮ ao lado da Roleta) ── */
 const acoesAbertas = ref(false)
 const opcoesDaLista = computed(() => [
+  { id: 'ordenar', rotulo: 'Ordenar', descricao: infoDaOrdem(ordem.value).rotulo, icone: 'filtro' },
+  // o Quero ver não é uma lista editável: só ordenar
+  ...(ehQueroVer.value ? [] : [
   publica.value && { id: 'compartilhar', rotulo: 'Compartilhar', descricao: 'O link da lista pública', icone: 'compartilhar' },
   {
     id: 'publica', icone: 'globo', ativa: publica.value,
@@ -154,8 +187,10 @@ const opcoesDaLista = computed(() => [
   { id: 'renomear', rotulo: 'Renomear', icone: 'editar' },
   temPoster.value && { id: 'capa', rotulo: 'Capa', descricao: 'Um pôster ou o mosaico', icone: 'imagem' },
   { id: 'excluir', rotulo: 'Excluir lista', descricao: 'Os títulos continuam no app', icone: 'excluir', perigo: true },
+  ]),
 ].filter(Boolean))
 const ACOES = {
+  ordenar: () => { ordensAbertas.value = true },
   compartilhar: () => compartilharLink(),
   publica: () => alternarPublica(),
   renomear: () => comecarRenomear(),
@@ -173,6 +208,7 @@ async function excluir() {
     perigo: true,
   }))) return
   listas.excluirLista(props.id)
+  config.aparencia = comOrdemDaLista(config.aparencia, props.id, 'manual') // a ordem dela sai junto
   ui.avisar('Lista excluída')
   router.replace('/listas')
 }
@@ -210,19 +246,23 @@ async function excluir() {
           <IconeApp nome="roleta" /> Roleta
         </button>
         <!-- as ações da lista (compartilhar, pública, renomear, capa, excluir) na folha de ações -->
-        <BotaoMaisAcoes v-if="lista && !editando" rotulo="Ações da lista" @click="acoesAbertas = true" />
+        <BotaoMaisAcoes v-if="(lista || ehQueroVer) && !editando" rotulo="Ações da lista" @click="acoesAbertas = true" />
       </template>
     </HeroLista>
 
     <div v-if="itens.length" class="filtro-lista d-flex flex-wrap align-center gap-sx">
       <ChipDublagem v-model="dublagem.ativo" />
+      <button v-if="itens.length > 1" class="chip ordenar d-flex align-center gap-sx" :class="{ ativo: ordem !== 'manual' }" type="button" @click="ordensAbertas = true">
+        <IconeApp nome="filtro" /> {{ ordem === 'manual' ? 'Ordenar' : infoDaOrdem(ordem).curto }}
+      </button>
     </div>
     <p v-if="itens.length && dublagem.ativo && !dublagem.esperando && !visiveis.length" class="sem-dublagem txt-color-muted txt-align-center">
       Nenhum título desta lista tem dublagem cadastrada no app ainda.
     </p>
     <!-- os mesmos cartões da Início (formato e tamanho de Perfil → Aparência). No Quero ver, o
          coração já tira da lista; nas suas listas, o × no canto (com "Desfazer") -->
-    <GradeMidias v-if="itens.length" :midias="visiveis" :removivel="!ehQueroVer" com-ocultos :min-colunas="4" :mostrar-posicao="numerada" @remover="remover" />
+    <!-- a posição (#1, #2…) só faz sentido na ordem da própria lista -->
+    <GradeMidias v-if="itens.length" :midias="visiveis" :removivel="!ehQueroVer" com-ocultos :min-colunas="4" :mostrar-posicao="numerada && ordem === 'manual'" @remover="remover" />
 
     <EstadoVazio
       v-else
@@ -234,7 +274,8 @@ async function excluir() {
   </template>
 
   <ModalCapaLista v-if="lista" :aberto="capaAberta" :lista-id="id" @fechar="capaAberta = false" />
-  <ModalAcoes v-if="lista" :aberto="acoesAbertas" :titulo="nome" :subtitulo="subtitulo" :opcoes="opcoesDaLista" @escolher="escolherAcao" @fechar="acoesAbertas = false" />
+  <ModalAcoes v-if="existe" :aberto="acoesAbertas" :titulo="nome" :subtitulo="subtitulo" :opcoes="opcoesDaLista" @escolher="escolherAcao" @fechar="acoesAbertas = false" />
+  <ModalAcoes v-if="existe" :aberto="ordensAbertas" titulo="Ordenar" :subtitulo="nome" :opcoes="opcoesDeOrdem" @escolher="escolherOrdem" @fechar="ordensAbertas = false" />
   <ModalRoleta v-if="roletaMontada" :aberto="roletaAberta" :itens="visiveis" :nome="nome" @fechar="roletaAberta = false" />
 </template>
 
@@ -244,7 +285,9 @@ async function excluir() {
 /* lista que não existe: o "‹ Listas" e o aviso, sem banner */
 .sem-lista { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto; padding-top: 16px; }
 .roleta { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
-.roleta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ordenar.ativo { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
+.roleta svg,
+.ordenar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sem-dublagem { margin: 0 auto; padding: 16px; max-width: 620px; font-size: 13px; }
 .voltar {
   justify-self: start;

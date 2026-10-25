@@ -52,6 +52,7 @@ export const RECURSOS = {
   abas: { nome: 'Abas da barra', minimo: 'pro' },
   abertura: { nome: 'Tela de abertura', minimo: 'pro' },
   agenda: { nome: 'Agenda da semana', minimo: 'pro' },
+  ordenarPorNota: { nome: 'Ordenar listas por nota', minimo: 'pro' },
   ia: { nome: 'Indicação por IA', minimo: 'cinefilo' },
 }
 

@@ -2,12 +2,15 @@
 import ModalBase from '@/components/ModalBase.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import { temIcone } from '@/utils/icones'
+import SeloPlano from '@/components/SeloPlano.vue'
 
 /*
  * Folha de ações do botão "⋮" (Continuar assistindo, lista de dubladores...).
  *   <ModalAcoes :aberto="Boolean(item)" :titulo="item?.nome" :opcoes="opcoes" @escolher="..." @fechar="item = null" />
- * Opção: { id, rotulo, descricao?, icone?, perigo?, desativado?, href?, ativa? }
+ * Opção: { id, rotulo, descricao?, icone?, perigo?, desativado?, href?, ativa?, selo?, separar? }
  *   ativa: o que a opção liga está ligado agora (série pausada, acompanhando…) — fica em destaque
+ *   selo: um recurso de utils/planos.js — mostra o selo do plano que libera (a opção continua clicável)
+ *   separar: uma linha antes da opção (começa um grupo, ex.: as ordens do plano pago)
  *   icone: nome de um ícone de utils/icones.js (ou um caractere, ex.: "✓")
  *   href: vira link externo (abre em nova aba)
  * Escolher uma opção emite "escolher" com o id e fecha o modal.
@@ -40,7 +43,7 @@ function escolher(opcao) {
         v-for="o in opcoes"
         :key="o.id"
         class="acao"
-        :class="{ 'acao-perigo': o.perigo, 'acao-ativa': o.ativa }"
+        :class="{ 'acao-perigo': o.perigo, 'acao-ativa': o.ativa, 'acao-separada': o.separar }"
         :aria-pressed="o.href ? undefined : (o.ativa ?? undefined)"
         :type="o.href ? undefined : 'button'"
         :href="o.href || undefined"
@@ -54,6 +57,7 @@ function escolher(opcao) {
           <template v-else>{{ o.icone }}</template>
         </span>
         <span class="acao-textos">{{ o.rotulo }}<small v-if="o.descricao">{{ o.descricao }}</small></span>
+        <SeloPlano v-if="o.selo" :recurso="o.selo" :link="false" />
         <span v-if="o.ativa" class="acao-marca" aria-hidden="true">✓</span>
       </component>
     </div>
@@ -149,4 +153,6 @@ function escolher(opcao) {
 .acao-perigo .acao-icone {
   background: color-mix(in srgb, var(--color-straw) 18%, transparent);
 }
+/* começo de um grupo (ex.: as ordens do plano pago): mais espaço antes, separando do grupo de cima */
+.acao-separada { margin-top: 16px; }
 </style>

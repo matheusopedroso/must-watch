@@ -64,7 +64,12 @@ export function completarEntrada(item, midia) {
     imdb: midia.imdb ?? item.imdb,
     genero: midia.generos?.[0] ?? item.genero,
   }
-  const mudou = ['poster', 'nota', 'imdb', 'genero'].some((c) => novo[c] !== item[c])
+  // as notas que ordenam a lista no plano pago (utils/ordenarLista.js): só entram quando existem
+  const rt = midia.rottenTomatoes ?? item.rt
+  const metacritic = midia.metacritic ?? item.metacritic
+  if (rt !== null && rt !== undefined) novo.rt = rt
+  if (metacritic !== null && metacritic !== undefined) novo.metacritic = metacritic
+  const mudou = ['poster', 'nota', 'imdb', 'genero', 'rt', 'metacritic'].some((c) => novo[c] !== item[c])
   return mudou ? novo : item
 }
 

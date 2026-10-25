@@ -24,6 +24,9 @@ export function entradaDe(midia) {
     nota: midia.notaImdb ?? midia.nota ?? null,
     genero: midia.generos?.[0] ?? null,
     imdb: midia.imdb ?? null,
+    // as notas que ordenam a lista no plano pago (utils/ordenarLista.js), quando já vieram
+    ...(midia.rottenTomatoes !== null && midia.rottenTomatoes !== undefined ? { rt: midia.rottenTomatoes } : {}),
+    ...(midia.metacritic !== null && midia.metacritic !== undefined ? { metacritic: midia.metacritic } : {}),
     adicionado: Date.now(),
   }
 }
