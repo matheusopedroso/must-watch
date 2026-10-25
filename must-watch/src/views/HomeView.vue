@@ -2,7 +2,8 @@
 /*
  * Início: as seções na ordem da pessoa (Ajustes → Conteúdo → Seções da Início; utils/secoesInicio.js).
  * Cada seção é um componente; as Sugestões (o sorteio, a seção fixa) ficam em
- * components/inicio/SugestoesDaInicio.vue. Aqui só a ordem, o atalho "/?abrir=hoje" e a
+ * components/inicio/SugestoesDaInicio.vue. No formato banner (o padrão, utils/aparencia.js) elas
+ * saem da ordem e ficam no topo, na largura da tela e por baixo do menu. Aqui só a ordem, o atalho "/?abrir=hoje" e a
  * pergunta de boas-vindas sobre os streamings.
  */
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
@@ -20,6 +21,7 @@ import ClassicosDominioPublico from '@/components/ClassicosDominioPublico.vue'
 import FaixaDeLista from '@/components/FaixaDeLista.vue'
 import SecaoPreguicosa from '@/components/SecaoPreguicosa.vue'
 import { ehSecaoDeLista, idDaLista, secoesVisiveis } from '@/utils/secoesInicio'
+import { sugestoesAplicadas } from '@/utils/aparencia'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
 import { useListasStore } from '@/stores/listas'
@@ -31,6 +33,9 @@ const listas = useListasStore()
 
 // só as ligadas, na ordem escolhida; uma lista promovida vira a seção `lista:<id>`
 const secoes = computed(() => secoesVisiveis(config.home, listas.listas))
+// banner: as Sugestões ficam no topo, fora da ordem; cartões: no lugar escolhido, como as outras
+const comBanner = computed(() => sugestoesAplicadas(config.aparencia) === 'banner')
+const secoesNaOrdem = computed(() => (comBanner.value ? secoes.value.filter((s) => s !== 'sugestoes') : secoes.value))
 
 /*
  * Atalho "/?abrir=hoje" com a seção escondida: a Início monta só o modal (QueroVerHoje.vue).
@@ -48,12 +53,13 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
 </script>
 
 <template>
-  <div class="home">
+  <div class="home" :class="{ 'com-banner': comBanner }">
     <!-- Seções na ordem da pessoa (padrão em utils/secoesInicio.js: primeiro o que é seu —
          continuar e as suas estreias —, depois as sugestões e o que puxa pelo gosto, a dublagem
          e o grátis). Desligada nem é montada. -->
     <QueroVerHoje v-if="hojeSoModal" so-modal />
-    <template v-for="secao in secoes" :key="secao">
+    <SugestoesDaInicio v-if="comBanner" tela-cheia />
+    <template v-for="secao in secoesNaOrdem" :key="secao">
       <!-- o decide-por-mim: nada é consultado enquanto ninguém abrir, então não vai no preguiçoso -->
       <QueroVerHoje v-if="secao === 'hoje'" />
       <template v-else-if="secao === 'continuar'">
@@ -96,6 +102,8 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
 @media (max-width: 560px) {
   .home { margin-top: calc(-1 * var(--topo-pagina) + env(safe-area-inset-top, 0px) + 16px); padding-top: 0; }
 }
+/* banner no topo: a página começa no alto da tela (o banner passa por baixo do menu e do relógio) */
+.home.com-banner { margin-top: calc(-1 * var(--topo-pagina)); padding-top: 0; }
 /* Continuar assistindo: espaço em cima, não embaixo */
 .continuar { margin: 40px auto 0; }
 .credito {

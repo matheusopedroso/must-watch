@@ -116,3 +116,14 @@ test('com lista promovida, a Início não está mais no padrão', () => {
   assert.equal(ehPadrao(HOME_PADRAO), true)
   assert.equal(ehPadrao(promoverLista(HOME_PADRAO, 'l1', true)), false)
 })
+
+test('moverSecao: com as Sugestões fixas no topo (banner), passa por cima delas', () => {
+  const ordem = secoesOrdenadas({ ordem: [], ocultas: [] }).map((s) => s.id)
+  const antes = ordem[ordem.indexOf('sugestoes') - 1]
+  const depois = ordem[ordem.indexOf('sugestoes') + 1]
+  const nova = secoesOrdenadas(moverSecao({ ordem: [], ocultas: [] }, antes, 1, [], { pular: 'sugestoes' })).map((s) => s.id)
+  // quem estava antes das Sugestões troca com quem estava depois delas; elas ficam no lugar
+  assert.equal(nova.indexOf(antes), ordem.indexOf(depois))
+  assert.equal(nova.indexOf(depois), ordem.indexOf(antes))
+  assert.equal(nova.indexOf('sugestoes'), ordem.indexOf('sugestoes'))
+})

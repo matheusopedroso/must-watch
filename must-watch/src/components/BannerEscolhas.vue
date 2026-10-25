@@ -1,7 +1,9 @@
 <script setup>
 /*
- * Sugestões da Início no formato BANNER: um título por vez, numa cena larga na largura do
- * container, com o texto por cima. Os títulos ficam lado a lado num trilho com scroll-snap:
+ * Sugestões da Início no formato BANNER: um título por vez, numa cena larga com o texto por cima.
+ * Com `tela-cheia` (o padrão da Início: as Sugestões fixas no topo), a cena vai de ponta a ponta
+ * da tela e sobe por baixo do menu; o texto e os controles (bolinhas, setas e o slot
+ * "controles", com o sorteio) alinham com o container de 1072px. Os títulos ficam lado a lado num trilho com scroll-snap:
  * o dedo arrasta nativamente, o touchpad rola para o lado e o mouse arrasta
  * (composables/useArrastarSlides.js, o mesmo do carrossel). A outra forma é o CarrosselEscolhas (cartões de pôster);
  * quem escolhe é a pessoa, em Perfil → Aparência → "Sugestões para você".
@@ -39,6 +41,7 @@ const props = defineProps({
   midias: { type: Array, default: () => [] },
   carregando: { type: Boolean, default: false },
   trocando: { type: String, default: null },
+  telaCheia: { type: Boolean, default: false },
 })
 const emit = defineEmits(['ja-vi'])
 
@@ -207,6 +210,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   <div
     ref="palco"
     class="banner-palco"
+    :class="{ 'tela-cheia': telaCheia }"
     @mouseenter="pausar('mouse')"
     @mouseleave="retomar('mouse')"
     @focusin="pausar('foco')"
@@ -232,8 +236,8 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
       <div
         v-for="(m, i) in midias"
         :key="m.chave"
-        class="banner radius-default overflow-hidden"
-        :class="{ trocando: m.chave === trocando }"
+        class="banner overflow-hidden"
+        :class="{ trocando: m.chave === trocando, 'radius-default': !telaCheia }"
         role="group"
         aria-roledescription="slide"
         :aria-label="`Sugestão ${i + 1} de ${n}: ${m.titulo}`"
@@ -247,7 +251,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
             class="arte-img"
             :src="semCena(m) ? imagem(m.poster, 'g') : imagemFundo(arteDe(m))"
             :srcset="semCena(m) ? undefined : srcsetFundo(arteDe(m))"
-            sizes="(max-width: 1100px) 100vw, 1072px"
+            :sizes="telaCheia ? '100vw' : '(max-width: 1100px) 100vw, 1072px'"
             alt=""
             :loading="i === 0 ? 'eager' : 'lazy'"
           />
@@ -275,6 +279,8 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         </div>
 
         <div class="texto d-grid gap-sx p-md">
+          <!-- o h1 da Início fica na SugestoesDaInicio (só para leitor de tela); aqui é o rótulo à vista -->
+          <span v-if="telaCheia" class="rotulo-banner" aria-hidden="true">Sugestões para você</span>
           <span v-if="novidade(m)" class="selo radius-pilula">Novidade</span>
           <strong class="titulo">{{ m.titulo }}</strong>
           <span class="info d-flex align-center gap-sx flex-wrap">
@@ -299,7 +305,9 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
       </div>
     </div>
 
-    <div v-if="n > 1" class="bolinhas d-flex justify-center align-center gap-sx m-t-sx" role="tablist" aria-label="Sugestões">
+    <!-- embaixo do banner; na tela cheia, dentro da cena, com as setas e o slot "controles" -->
+    <div v-if="n > 1 || telaCheia" class="controles d-flex align-center gap-default" :class="{ 'justify-center m-t-sx': !telaCheia }">
+    <div v-if="n > 1" class="bolinhas d-flex align-center gap-sx" role="tablist" aria-label="Sugestões">
       <button
         v-for="(m, i) in midias"
         :key="m.chave"
@@ -311,6 +319,14 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         :aria-label="m.titulo"
         @click="irPara(i)"
       />
+    </div>
+    <div v-if="telaCheia" class="controles-acoes d-flex align-center gap-sx">
+      <slot name="controles" />
+      <template v-if="n > 1">
+        <button class="botao-redondo seta-banner" type="button" aria-label="Sugestão anterior" @click="anterior"><IconeApp nome="seta-esquerda" /></button>
+        <button class="botao-redondo seta-banner" type="button" aria-label="Próxima sugestão" @click="proximo"><IconeApp nome="seta-direita" /></button>
+      </template>
+    </div>
     </div>
   </div>
 </template>
@@ -469,13 +485,58 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .bolinha:hover { background: rgba(244, 237, 224, 0.4); }
 .bolinha.ativa { width: 40px; background: var(--gold); }
 
+/* ─── tela cheia: o banner do topo da Início ─────────────────────────────── */
+/* de ponta a ponta da tela (o body corta o que passa: overflow-x: clip); texto e controles
+   alinham com o container de 1072px da Início */
+.tela-cheia {
+  --banner-margem: max(16px, calc((100vw - 1072px) / 2));
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+.tela-cheia .trilho,
+.tela-cheia .banner.esqueleto { border-radius: 0; }
+.tela-cheia .banner {
+  aspect-ratio: auto;
+  height: clamp(480px, 82vh, 760px);
+}
+/* a cena se funde com o fundo da página embaixo; em cima, escurece para o menu ler */
+.tela-cheia .veu {
+  background:
+    linear-gradient(to top, var(--ink) 0%, rgba(20, 16, 10, 0.72) 24%, rgba(20, 16, 10, 0) 58%),
+    linear-gradient(to bottom, rgba(20, 16, 10, 0.6) 0%, rgba(20, 16, 10, 0) 24%),
+    linear-gradient(to right, rgba(20, 16, 10, 0.8) 0%, rgba(20, 16, 10, 0) 60%);
+}
+.tela-cheia .acoes-topo { top: calc(var(--topo-pagina) + 8px); right: var(--banner-margem); }
+.tela-cheia .texto { max-width: none; padding: 0 var(--banner-margem) 88px; }
+.tela-cheia .texto > * { max-width: 640px; }
+.rotulo-banner { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.tela-cheia .titulo { font-size: clamp(32px, 5.2vw, 64px); }
+.tela-cheia .sinopse { -webkit-line-clamp: 3; font-size: 16px; color: rgba(244, 237, 224, 0.82); }
+.tela-cheia .controles {
+  position: absolute;
+  inset: auto var(--banner-margem) 24px;
+  z-index: 2;
+}
+.controles-acoes { margin-left: auto; }
+.seta-banner svg { width: 18px; height: 18px; }
+
 @media (max-width: 900px) {
   .banner { aspect-ratio: 16 / 9; }
   .texto { max-width: none; }
   .sinopse { display: none; } /* numa tela estreita o título e o onde assistir dizem mais */
 }
+@media (max-width: 900px) {
+  .tela-cheia .banner { height: 72vh; min-height: 440px; }
+  .tela-cheia .sinopse { display: -webkit-box; -webkit-line-clamp: 2; font-size: 14px; }
+}
 @media (max-width: 560px) {
   .banner { aspect-ratio: 4 / 3; }
+  /* celular: sem o menu do topo, as ações descem só o recuo do relógio/entalhe; o dedo passa os títulos */
+  .tela-cheia .banner { height: 76vh; height: 76svh; min-height: 440px; max-height: 680px; }
+  .tela-cheia .acoes-topo { top: calc(env(safe-area-inset-top, 0px) + 16px); right: var(--banner-margem); }
+  .tela-cheia .texto { padding-bottom: 80px; }
+  .tela-cheia .controles { bottom: 16px; }
+  .seta-banner { display: none; }
   .acoes-topo { top: 8px; right: 8px; }
   .onde-logo { width: 24px; height: 24px; }
 }

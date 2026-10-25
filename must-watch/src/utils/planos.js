@@ -49,7 +49,6 @@ export const IDS_DOS_PLANOS = PLANOS.map((p) => p.id)
  */
 export const RECURSOS = {
   cores: { nome: 'Cores de destaque', minimo: 'pro' },
-  banner: { nome: 'Sugestões em banner', minimo: 'pro' },
   abas: { nome: 'Abas da barra', minimo: 'pro' },
   abertura: { nome: 'Tela de abertura', minimo: 'pro' },
   agenda: { nome: 'Agenda da semana', minimo: 'pro' },

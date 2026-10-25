@@ -49,13 +49,15 @@ test('a chave da pessoa manda mesmo sem pausa nenhuma', () => {
 })
 
 test('o banner é mais lento que os cartões (tem mais texto para ler por troca)', () => {
-  assert.ok(INTERVALO_SUGESTOES.banner > INTERVALO_SUGESTOES.cards)
-  assert.ok(INTERVALO_SUGESTOES.cards >= 5000, 'menos de 5 s não dá tempo de ler o cartão')
+  assert.ok(INTERVALO_SUGESTOES.banner > INTERVALO_SUGESTOES.cartoes)
+  assert.ok(INTERVALO_SUGESTOES.cartoes >= 5000, 'menos de 5 s não dá tempo de ler o cartão')
 })
 
 test('o intervalo sai do formato que a pessoa está vendo de verdade', () => {
-  assert.equal(intervaloDasSugestoes({}), INTERVALO_SUGESTOES.cards)
-  assert.equal(intervaloDasSugestoes({ sugestoes: 'banner' }), INTERVALO_SUGESTOES.banner)
-  // banner é do plano pago: sem plano, o que vale é o carrossel — e o tempo dele
-  assert.equal(intervaloDasSugestoes({ sugestoes: 'banner' }, 'gratis'), INTERVALO_SUGESTOES.cards)
+  assert.equal(intervaloDasSugestoes({}), INTERVALO_SUGESTOES.banner, 'o padrão é o banner')
+  assert.equal(intervaloDasSugestoes({ sugestoes: 'cartoes' }), INTERVALO_SUGESTOES.cartoes)
+  // 'cards' era o padrão antigo, salvo em todo aparelho: não foi escolha, vai para o banner
+  assert.equal(intervaloDasSugestoes({ sugestoes: 'cards' }), INTERVALO_SUGESTOES.banner)
+  // o banner é de todos: nenhum plano volta para os cartões
+  assert.equal(intervaloDasSugestoes({ sugestoes: 'banner' }, 'gratis'), INTERVALO_SUGESTOES.banner)
 })

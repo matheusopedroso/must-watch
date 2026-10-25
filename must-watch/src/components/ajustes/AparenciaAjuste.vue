@@ -53,7 +53,7 @@ const alternarAba = (id, ligada) => { config.aparencia = alternarAbaBarra(config
 const moverAba = (id, passo) => { config.aparencia = moverAbaBarra(config.aparencia, id, passo) }
 const nomeDoDestaque = computed(() => DESTAQUES.find((d) => d.id === destaque.value)?.nome || '')
 const nomeDoCartao = computed(() => FORMATOS_CARTAO.find((f) => f.id === cartao.value)?.nome || '')
-const sugestoes = computed(() => sugestoesAplicadas(config.aparencia, plano.plano.value))
+const sugestoes = computed(() => sugestoesAplicadas(config.aparencia))
 const nomeDasSugestoes = computed(() => FORMATOS_SUGESTOES.find((f) => f.id === sugestoes.value)?.nome || '')
 /* o nome no topo da página do título: logo oficial ou texto */
 const nomeTitulo = computed(() => (usaLogoNoTitulo(config.aparencia) ? 'logo' : 'texto'))
@@ -220,18 +220,13 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
         :class="{ ativa: sugestoes === f.id }"
         role="radio"
         :aria-checked="sugestoes === f.id"
-        :disabled="f.id === 'banner' && !plano.pode('banner')"
         @click="definir('sugestoes', f.id)"
       >
         <span class="amostra-sugestao radius-sx" :class="f.id" aria-hidden="true">
           <i /><i /><i />
         </span>
         <span class="formato-textos">
-          <strong>
-            {{ f.nome }}
-            <!-- dentro de um <button>: aqui o selo não pode virar link (ver SeloPlano.vue) -->
-            <SeloPlano v-if="f.id === 'banner' && !plano.pode('banner')" recurso="banner" :link="false" />
-          </strong>
+          <strong>{{ f.nome }}</strong>
           <small>{{ f.descricao }}</small>
         </span>
       </button>
@@ -433,8 +428,8 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
   background: linear-gradient(135deg, var(--ink-3), var(--ink-2));
   border: 1px solid rgba(244, 237, 224, 0.14);
 }
-.amostra-sugestao.cards i { width: 21px; height: 32px; }
-.amostra-sugestao.cards i:nth-child(2) { height: 40px; }
+.amostra-sugestao.cartoes i { width: 21px; height: 32px; }
+.amostra-sugestao.cartoes i:nth-child(2) { height: 40px; }
 .amostra-sugestao.banner i { width: 100%; height: 34px; }
 .amostra-sugestao.banner i:nth-child(2),
 .amostra-sugestao.banner i:nth-child(3) { display: none; }

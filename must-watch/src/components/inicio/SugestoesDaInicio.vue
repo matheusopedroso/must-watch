@@ -1,8 +1,10 @@
 <script setup>
 /*
- * "Sugestões para Você", a seção fixa da Início (não desliga, só muda de lugar): título com as
- * setas do carrossel, filtros, os títulos sorteados (cartões ou banner, Perfil → Aparência) e o
- * "Sortear novamente" — também ao puxar a página no celular.
+ * "Sugestões para Você", a seção fixa da Início (não desliga). Dois formatos (Perfil → Aparência):
+ *   banner (padrão)  fixo no topo da Início, na largura da tela, por baixo do menu (`tela-cheia`):
+ *                    o sorteio e o "⋮" ficam dentro do banner, os filtros logo abaixo
+ *   cartões          o carrossel de pôsteres, no lugar que a pessoa escolher, com título e setas
+ * O "Sortear novamente" também roda ao puxar a página no celular.
  *   sorteio:  composables/useSorteioDaInicio.js
  *   "Já vi":  composables/useJaViNaSugestao.js
  */
@@ -12,20 +14,24 @@ import EstadoVazio from '@/components/EstadoVazio.vue'
 import CarrosselEscolhas from '@/components/CarrosselEscolhas.vue'
 import BannerEscolhas from '@/components/BannerEscolhas.vue'
 import IndicadorPuxar from '@/components/IndicadorPuxar.vue'
+import MenuSecaoInicio from '@/components/MenuSecaoInicio.vue'
 import FiltrosSugestoes from '@/components/inicio/FiltrosSugestoes.vue'
+import BotaoSortear from '@/components/inicio/BotaoSortear.vue'
 import { useSessaoStore } from '@/stores/sessao'
-import { useConfigStore } from '@/stores/config'
 import { temChave } from '@/services/tmdb/cliente'
 import { usePuxarAtualizar } from '@/composables/usePuxarAtualizar'
 import { useSorteioDaInicio } from '@/composables/useSorteioDaInicio'
 import { useJaViNaSugestao } from '@/composables/useJaViNaSugestao'
 
-const sessao = useSessaoStore()
-const config = useConfigStore()
+const props = defineProps({
+  telaCheia: { type: Boolean, default: false }, // o banner no topo (a HomeView decide pelo formato)
+})
 
-const carrossel = ref(null) // as setas do cabeçalho controlam o carrossel
+const sessao = useSessaoStore()
+
+const carrossel = ref(null) // as setas controlam o carrossel/banner
 // os dois têm o mesmo contrato (ver BannerEscolhas.vue): só o componente muda
-const forma = computed(() => (config.aparencia?.sugestoes === 'banner' ? BannerEscolhas : CarrosselEscolhas))
+const forma = computed(() => (props.telaCheia ? BannerEscolhas : CarrosselEscolhas))
 
 const { restantes, sortearNovamente } = useSorteioDaInicio()
 const { trocando, jaVi } = useJaViNaSugestao(carrossel)
@@ -33,14 +39,15 @@ const { trocando, jaVi } = useJaViNaSugestao(carrossel)
 const { puxada, atualizando, LIMITE } = usePuxarAtualizar(() => sortearNovamente())
 
 const carregando = computed(() => sessao.estado === 'carregando')
-const semSorteios = computed(() => restantes.value <= 0)
 </script>
 
 <template>
   <IndicadorPuxar :puxada="puxada" :limite="LIMITE" :atualizando="atualizando" />
 
-  <!-- título principal da Início (h1) -->
+  <!-- título principal da Início (h1): no banner, só para leitor de tela (o rótulo está na cena) -->
+  <h1 v-if="telaCheia" class="so-leitor">Sugestões para Você</h1>
   <CabecalhoSecao
+    v-else
     id="sugestoes"
     titulo="Sugestões para Você"
     nivel="h1"
@@ -54,16 +61,18 @@ const semSorteios = computed(() => restantes.value <= 0)
     @avancar="carrossel?.proximo()"
   />
 
-  <FiltrosSugestoes />
+  <FiltrosSugestoes v-if="!telaCheia" />
 
   <section class="escolhas m-b-md">
-    <EstadoVazio v-if="!temChave()" titulo="Falta a chave da API">
-      <template #texto>Crie o arquivo <code>.env.local</code> com a sua <code>VITE_TMDB_KEY</code> e reinicie o <code>npm run dev</code>.</template>
-    </EstadoVazio>
-    <EstadoVazio
-      v-else-if="sessao.estado === 'erro'"
-      titulo="Não deu para carregar"
-      texto="Não encontramos títulos suficientes com os filtros atuais. Tente remover algum filtro e sortear novamente." />
+    <div v-if="!temChave() || sessao.estado === 'erro'" :class="{ 'vazio-no-topo': telaCheia }">
+      <EstadoVazio v-if="!temChave()" titulo="Falta a chave da API">
+        <template #texto>Crie o arquivo <code>.env.local</code> com a sua <code>VITE_TMDB_KEY</code> e reinicie o <code>npm run dev</code>.</template>
+      </EstadoVazio>
+      <EstadoVazio
+        v-else
+        titulo="Não deu para carregar"
+        texto="Não encontramos títulos suficientes com os filtros atuais. Tente remover algum filtro e sortear novamente." />
+    </div>
     <component
       :is="forma"
       v-else
@@ -71,58 +80,32 @@ const semSorteios = computed(() => restantes.value <= 0)
       :midias="sessao.midias"
       :carregando="carregando"
       :trocando="trocando"
+      :tela-cheia="telaCheia || undefined"
       @ja-vi="jaVi"
-    />
+    >
+      <template v-if="telaCheia" #controles>
+        <BotaoSortear :carregando="carregando" :restantes="restantes" @sortear="sortearNovamente" />
+        <MenuSecaoInicio secao="sugestoes" />
+      </template>
+    </component>
 
-    <div class="flex-center flex-wrap gap-sx m-t-sm">
-      <button
-        class="sortear"
-        :disabled="carregando || semSorteios"
-        :title="semSorteios ? 'Sem sorteios por hoje: volta amanhã' : ''"
-        @click="sortearNovamente"
-      >
-        <span aria-hidden="true">🎲</span>
-        {{ semSorteios ? 'Volta amanhã' : 'Sortear novamente' }}
-        <!-- quantos ainda restam hoje (admin não tem limite) -->
-        <span v-if="Number.isFinite(restantes) && !semSorteios" class="sortear-restantes" :aria-label="`${restantes} restantes hoje`">{{ restantes }}</span>
-      </button>
+    <FiltrosSugestoes v-if="telaCheia" class="m-t-default" />
+
+    <div v-if="!telaCheia || sessao.estado === 'erro'" class="flex-center flex-wrap gap-sx m-t-sm">
+      <BotaoSortear :carregando="carregando" :restantes="restantes" @sortear="sortearNovamente" />
     </div>
   </section>
 </template>
 
 <style scoped>
-/* a única ação do sorteio: botão principal, dourado */
-.sortear {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--gold);
-  color: var(--sobre-destaque);
-  box-shadow: 0 10px 24px rgba(var(--gold-rgb), 0.2);
-  font-family: var(--ui);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.sortear:hover { filter: brightness(1.06); }
-.sortear:disabled {
-  opacity: 0.5;
-  pointer-events: none;
-}
-.sortear-restantes {
-  display: inline-grid;
-  place-items: center;
-  min-width: 24px;
-  height: 24px;
-  margin-left: 8px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: rgba(35, 24, 3, 0.16);
-  color: var(--sobre-destaque);
-  font-size: 11px;
-  letter-spacing: 0;
-}
+/* banner no topo sem títulos: o aviso não fica atrás do menu */
+.vazio-no-topo { padding-top: var(--topo-pagina); }
 </style>

@@ -286,7 +286,7 @@ const irParaTitulo = (i) => irPara(inicioMeio.value + i) // bolinhas
  */
 const carrosselEl = ref(null)
 const { pausar, retomar, aoTocar } = usePassarSozinho(proximo, {
-  intervalo: INTERVALO_SUGESTOES.cards,
+  intervalo: INTERVALO_SUGESTOES.cartoes,
   total: () => n.value,
   carregando: () => props.carregando,
   alvo: carrosselEl,

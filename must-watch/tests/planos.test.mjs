@@ -22,7 +22,7 @@ test('os planos sobem em nível, do grátis para o topo', () => {
 })
 
 test('grátis não passa no que é do Pro', () => {
-  for (const recurso of ['cores', 'banner', 'abas', 'abertura', 'agenda']) {
+  for (const recurso of ['cores', 'abas', 'abertura', 'agenda']) {
     assert.equal(pode('gratis', recurso), false, recurso)
     assert.equal(planoQueLibera(recurso), 'pro', recurso)
   }
@@ -102,7 +102,7 @@ test('sem matriz, vale o padrão do código', () => {
 test('a matriz move recurso de plano — e a trava acompanha', () => {
   aplicarMatriz({ recursos: { cores: { gratis: true, pro: true, cinefilo: true } } })
   assert.equal(pode('gratis', 'cores'), true, 'cores viraram grátis')
-  assert.equal(pode('gratis', 'banner'), false, 'o resto não mudou')
+  assert.equal(pode('gratis', 'abas'), false, 'o resto não mudou')
   assert.equal(planoQueLibera('cores'), 'gratis')
   reporMatrizPadrao()
 })

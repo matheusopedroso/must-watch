@@ -10,6 +10,7 @@ import ModalBase from './ModalBase.vue'
 import Interruptor from './Interruptor.vue'
 import { useConfigStore } from '@/stores/config'
 import { useListasStore } from '@/stores/listas'
+import { sugestoesAplicadas } from '@/utils/aparencia'
 import {
   HOME_PADRAO,
   MAX_LISTAS_NA_INICIO,
@@ -25,7 +26,9 @@ const emit = defineEmits(['fechar'])
 const config = useConfigStore()
 const listas = useListasStore()
 
-const secoes = computed(() => secoesOrdenadas(config.home, listas.listas))
+// banner (o padrão): as Sugestões ficam no topo, fora da ordem — somem da lista e as setas passam por cima
+const comBanner = computed(() => sugestoesAplicadas(config.aparencia) === 'banner')
+const secoes = computed(() => secoesOrdenadas(config.home, listas.listas).filter((s) => !(comBanner.value && s.id === 'sugestoes')))
 const padrao = computed(() => ehPadrao(config.home))
 
 /* as listas que ainda dá para trazer (as já promovidas aparecem como seção lá em cima) */
@@ -36,7 +39,7 @@ const cheio = computed(() => naInicio.value >= MAX_LISTAS_NA_INICIO)
 
 const trazer = (listaId) => { config.home = promoverLista(config.home, listaId, true) }
 
-const mover = (id, passo) => { config.home = moverSecao(config.home, id, passo, listas.listas) }
+const mover = (id, passo) => { config.home = moverSecao(config.home, id, passo, listas.listas, { pular: comBanner.value ? 'sugestoes' : null }) }
 const alternar = (id, ligada) => { config.home = alternarSecao(config.home, id, ligada) }
 const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) }
 </script>
@@ -44,7 +47,10 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
 <template>
   <ModalBase :aberto="aberto" rotulo="Seções da Início" @fechar="emit('fechar')">
     <h2 class="titulo">Seções da Início</h2>
-    <p class="desc">Escolha a ordem e o que aparece. Seção desligada não carrega nada.</p>
+    <p class="desc">
+      Escolha a ordem e o que aparece. Seção desligada não carrega nada.
+      <template v-if="comBanner"><br />As Sugestões ficam no topo, em banner. Para mudar o lugar delas, escolha "Cartões" em Perfil → Aparência.</template>
+    </p>
 
     <ol class="lista d-grid gap-sx">
       <li

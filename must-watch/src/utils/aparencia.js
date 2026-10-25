@@ -4,7 +4,7 @@
  *   cartao   'poster' (2:3, o padrão) ou 'cena' (16:9, o banner do título)
  *   cartaoMostra  o que aparece no cartão (nota, selo de série, ano, ações)
  *   densidade     quantos cartões por linha nas grades
- *   sugestoes 'cards' (o carrossel de pôsteres) ou 'banner' (uma cena larga por vez)
+ *   sugestoes 'banner' (o padrão: uma cena grande no topo da Início) ou 'cartoes' (o carrossel de pôsteres)
  *   passarSozinho  as Sugestões trocam de título sozinhas (ligado por padrão)
  *   nomeTitulo 'logo' (a logo oficial no topo da página do título, quando há uma legível) ou 'texto'
  *   destaque a cor do app (--gold e tudo que deriva dela)
@@ -35,10 +35,15 @@ export const DESTAQUES = [
   { id: 'rosa', nome: 'Rosa', h: 336, s: 80, l: 72, rgb: '241, 126, 172', sobre: '#280b17' },
 ]
 
-/* como as Sugestões da Início aparecem: cartões de pôster ou um banner largo */
+/*
+ * como as Sugestões da Início aparecem: o banner (padrão, fixo no topo da Início, na largura da
+ * tela) ou os cartões de pôster (no lugar que a pessoa escolher em Seções da Início).
+ * O id dos cartões é 'cartoes' e não o antigo 'cards' de propósito: 'cards' foi o padrão até
+ * out/2026 e ficou salvo em todo aparelho — quem tem 'cards' não escolheu, então vai para o banner.
+ */
 export const FORMATOS_SUGESTOES = [
-  { id: 'cards', nome: 'Cartões', descricao: 'Pôsteres lado a lado, o do meio em destaque.' },
-  { id: 'banner', nome: 'Banner', descricao: 'Um título por vez, numa cena na largura da tela.' },
+  { id: 'banner', nome: 'Banner', descricao: 'Um título por vez, numa cena grande no topo da Início.' },
+  { id: 'cartoes', nome: 'Cartões', descricao: 'Pôsteres lado a lado, no lugar que você escolher.' },
 ]
 
 /* o nome no topo da página do título: a logo oficial (utils/logoTitulo.js) ou sempre em texto */
@@ -135,9 +140,9 @@ export const passaSozinho = (aparencia) =>
 
 /* de quanto em quanto tempo cada formato troca de título (o banner é mais lento: tem mais
    para ler em cada troca). Um só lugar: os dois componentes e a nota do ajuste leem daqui. */
-export const INTERVALO_SUGESTOES = { cards: 6000, banner: 7000 }
-export const intervaloDasSugestoes = (aparencia, plano = null) =>
-  INTERVALO_SUGESTOES[sugestoesAplicadas(aparencia, plano)]
+export const INTERVALO_SUGESTOES = { cartoes: 6000, banner: 7000 }
+export const intervaloDasSugestoes = (aparencia) =>
+  INTERVALO_SUGESTOES[sugestoesAplicadas(aparencia)]
 
 /*
  * A regra do relógio, pura para dar para testar sem navegador. Tudo tem de ser verdade:
@@ -168,7 +173,7 @@ export const APARENCIA_PADRAO = {
   cartao: 'poster',
   cartaoMostra: { ...CARTAO_MOSTRA_PADRAO },
   densidade: 'padrao',
-  sugestoes: 'cards',
+  sugestoes: 'banner',
   passarSozinho: true,
   nomeTitulo: 'logo',
   destaque: 'dourado',
@@ -250,8 +255,7 @@ export function destaqueAplicado(aparencia, plano = null) {
   return !plano || pode(plano, 'cores') ? escolhido : APARENCIA_PADRAO.destaque
 }
 
-export function sugestoesAplicadas(aparencia, plano = null) {
-  const escolhido = aparencia?.sugestoes === 'banner' ? 'banner' : 'cards'
-  if (escolhido === 'cards') return 'cards'
-  return !plano || pode(plano, 'banner') ? 'banner' : 'cards'
+/* os dois formatos são de todos (o banner deixou de ser do Pro quando virou o padrão) */
+export function sugestoesAplicadas(aparencia) {
+  return aparencia?.sugestoes === 'cartoes' ? 'cartoes' : 'banner'
 }

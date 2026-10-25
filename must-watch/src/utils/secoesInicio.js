@@ -90,10 +90,13 @@ export function secoesOrdenadas(home = HOME_PADRAO, listas = []) {
 export const secoesVisiveis = (home, listas = []) => secoesOrdenadas(home, listas).filter((s) => s.ligada).map((s) => s.id)
 
 /* sobe (-1) ou desce (+1) uma seção → novo config.home */
-export function moverSecao(home, id, passo, listas = []) {
+/* `pular`: a seção que não está na lista à vista (as Sugestões em banner, fixas no topo) —
+   passa por cima dela, senão um clique não mudaria nada na tela */
+export function moverSecao(home, id, passo, listas = [], { pular = null } = {}) {
   const ordem = secoesOrdenadas(home, listas).map((s) => s.id)
   const i = ordem.indexOf(id)
-  const j = i + passo
+  let j = i + passo
+  if (pular && ordem[j] === pular) j += passo
   if (i < 0 || j < 0 || j >= ordem.length) return home
   ;[ordem[i], ordem[j]] = [ordem[j], ordem[i]]
   return { ...home, ordem: igualAoPadrao(ordem) && !(home?.listas || []).length ? [] : ordem }
