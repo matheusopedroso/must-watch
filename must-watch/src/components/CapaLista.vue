@@ -1,7 +1,8 @@
 <script setup>
 /*
- * Capa de uma lista: o pôster escolhido ocupando tudo, ou o mosaico com até 4 pôsteres, ou um
- * ícone quando está vazia. Quem escolhe é a pessoa, em Listas → abrir a lista → "Capa"
+ * Capa de uma lista, em pé (2:3, como os pôsteres ao lado dela): o pôster escolhido ocupando
+ * tudo, ou o mosaico de 4 pôsteres (2 × 2: cada um cabe inteiro, sem corte), ou um ícone quando
+ * está vazia. Com 2 ou 3 títulos, o mosaico cortaria os pôsteres em tiras: vai o primeiro inteiro. Quem escolhe é a pessoa, em Listas → abrir a lista → "Capa"
  * (utils/capaLista.js). O `capa` que chega aqui é o CAMINHO do pôster, já resolvido por quem
  * chama — a lista local resolve pela chave, a lista pública recebe pronto do banco.
  */
@@ -16,8 +17,12 @@ const props = defineProps({
   queroVer: { type: Boolean, default: false },
 })
 
-const posters = computed(() => (props.capa ? [props.capa] : postersDoMosaico(props.itens)))
-const unica = computed(() => Boolean(props.capa))
+const posters = computed(() => {
+  if (props.capa) return [props.capa]
+  const mosaico = postersDoMosaico(props.itens)
+  return mosaico.length >= 4 ? mosaico.slice(0, 4) : mosaico.slice(0, 1)
+})
+const unica = computed(() => posters.value.length === 1)
 </script>
 
 <template>
@@ -36,9 +41,9 @@ const unica = computed(() => Boolean(props.capa))
 <style scoped>
 .capa {
   display: grid;
-gap: 4px;
-  aspect-ratio: 1;
-border-radius: 16px;
+  gap: 4px;
+  aspect-ratio: 2 / 3;
+  border-radius: 16px;
   overflow: hidden;
   background: var(--ink-2);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5),
@@ -52,18 +57,10 @@ img {
   display: block;
   min-height: 0;
 }
-/* pôster 2:3 num quadrado: mostra o meio para cima, onde está a arte (o nome fica embaixo) */
-.unica img { object-position: 50% 35%; }
-.n2 {
-  grid-template-columns: 1fr 1fr;
-}
-.n3,
+/* 4 pôsteres 2:3 num quadro 2:3: cada um inteiro */
 .n4 {
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
-}
-.n3 img:first-child {
-  grid-row: span 2;
 }
 .vazia {
   place-items: center;
@@ -82,7 +79,7 @@ img {
   background: linear-gradient(160deg, rgba(var(--gold-rgb), 0.14), var(--ink-2));
 }
 .coracao {
-font-size: 32px;
+  font-size: 32px;
   color: var(--gold);
   opacity: 0.8;
 }

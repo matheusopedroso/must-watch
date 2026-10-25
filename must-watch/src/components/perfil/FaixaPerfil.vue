@@ -12,7 +12,7 @@ defineProps({
   total: { type: Number, default: 0 },
   para: { type: [Object, String], default: null }, // a tela completa
   largura: { type: String, default: '152px' },
-  larguraMovel: { type: String, default: '112px' },
+  larguraMovel: { type: String, default: 'calc((100% - 8px) / 2)' }, // celular: 2 por linha
 })
 </script>
 

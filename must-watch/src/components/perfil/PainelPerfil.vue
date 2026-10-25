@@ -51,7 +51,8 @@ const ui = useUiStore()
 const sair = useSairDaConta()
 
 const LIMITE = 20 // itens por faixa: o resto fica no "Ver tudo"
-const TAMANHO_CARTAO = '(max-width: 560px) 112px, 152px'
+// celular: 2 por linha (FaixaPerfil)
+const TAMANHO_CARTAO = '(max-width: 560px) 50vw, 152px'
 const comCena = (e) => ({ ...midiaDeEntrada(e), fundo: e.fundo ?? null })
 
 /* números e faixas */
@@ -131,8 +132,6 @@ function seloDe(id) {
         titulo="Suas listas"
         :total="minhasListas.length"
         :para="{ name: 'listas' }"
-        largura="200px"
-        largura-movel="152px"
       >
         <RouterLink v-for="l in minhasListas" :key="l.id" :to="`/listas/${l.id}`" class="lista d-grid gap-sx">
           <CapaLista :itens="l.itens" :capa="l.capa" />

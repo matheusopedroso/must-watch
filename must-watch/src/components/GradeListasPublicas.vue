@@ -43,6 +43,6 @@ const capaDe = (l) => (l.capas || []).map((poster) => ({ poster }))
 h3 { margin: 8px 4px 4px; font-family: var(--display); font-size: 16px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 p { margin: 0 4px; color: var(--muted); font-size: 12px; }
 .salvos { margin-top: 4px; color: var(--gold); }
-.capa-esqueleto { aspect-ratio: 1; }
+.capa-esqueleto { aspect-ratio: 2 / 3; }
 .linha { height: 10px; width: 70%; border-radius: 999px; }
 </style>

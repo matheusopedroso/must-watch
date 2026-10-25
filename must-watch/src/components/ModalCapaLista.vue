@@ -84,7 +84,7 @@ async function escolher(item = null) {
         <span class="amostra-auto"><CapaLista :itens="mosaico" /></span>
         <span class="textos d-grid">
           <strong>Automático</strong>
-          <small>O mosaico com até 4 pôsteres, como era antes.</small>
+          <small>O mosaico com 4 pôsteres (com menos títulos, o primeiro).</small>
         </span>
       </button>
 
@@ -139,9 +139,8 @@ async function escolher(item = null) {
 .titulo-opcao { display: grid; gap: 4px; padding: 4px; min-width: 0; }
 .titulo-opcao img {
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 2 / 3; /* o formato da capa de verdade (CapaLista) */
   object-fit: cover;
-  object-position: 50% 35%; /* o mesmo corte da capa de verdade */
   border-radius: 8px;
   display: block;
   background: var(--ink-2);
