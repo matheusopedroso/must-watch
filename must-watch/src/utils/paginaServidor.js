@@ -11,10 +11,10 @@
  * este conteúdo fica legível. O visual mínimo (.ssr) está no <style> do index.html.
  * Só regra; testes em tests/pagina-servidor.test.mjs.
  */
-import { idLocalDe } from './pessoaLocal'
-import { slugEstudio } from './nomeEstudio'
-import { personagemDeDestaque } from './personagem'
-import { PAGINAS_ABERTAS, RECURSOS, SUBTITULO_VITRINE, TITULO_VITRINE } from './vitrine'
+import { idLocalDe } from './pessoaLocal.js'
+import { slugEstudio } from './nomeEstudio.js'
+import { personagemDeDestaque } from './personagem.js'
+import { PAGINAS_ABERTAS, RECURSOS, SUBTITULO_VITRINE, TITULO_VITRINE } from './vitrine.js'
 
 const MAX_ELENCO = 20
 const MAX_LISTA = 120

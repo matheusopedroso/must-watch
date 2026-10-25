@@ -6,7 +6,7 @@
  * Os mesmos RECURSOS vão no HTML do servidor (utils/paginaServidor.js → htmlDaVitrine), para o
  * Google ler a apresentação sem rodar o app. Só regra; testes em tests/vitrine.test.mjs.
  */
-import { temDublagem } from './vozes'
+import { temDublagem } from './vozes.js'
 
 export const TITULO_VITRINE = 'Quem dá voz aos seus filmes e séries'
 // o fim do título que troca no topo da vitrine (o <h1> e o HTML do servidor ficam com o TITULO_VITRINE)

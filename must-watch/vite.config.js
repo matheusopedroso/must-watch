@@ -115,6 +115,21 @@ export default defineConfig(async ({ command }) => {
         // as rotas do app abrem pela cópia sem a vitrine (ver vitrineNoHtml)
         navigateFallback: 'app.html',
         globPatterns: ['**/*.{js,css,html}', 'assets/archivo-latin*.woff2'],
+        /*
+         * Fora do pré-cache: o que só o admin abre. Sem isto, TODO visitante baixava ~1,6 MB a
+         * mais na instalação do service worker — quase tudo o codificador de áudio AAC (~1 MB,
+         * WebAssembly) e o de vídeo (mediabunny) da Divulgação. Continuam funcionando: baixam da
+         * rede quando o admin abre a tela, como qualquer import() sob demanda.
+         * (O cartão de divulgação fica: o Jogo da Voz, público, usa para compartilhar.)
+         */
+        globIgnores: [
+          '**/node_modules/**',
+          ...['aac-encoder', 'mediabunny', 'uqr', 'videoDivulgacao', 'GeradorVideo', 'GeradorCarrossel', 'GeradorCartoes',
+            'ContatosDivulgacao', 'DivulgacaoView', 'contatosIniciais', 'AdminLayout', 'AdminPainelView', 'AuditoriaView',
+            'CompletarDubladoresView', 'ConvitesAdmin', 'DesempenhoView', 'EditoresView', 'FilaDublagemView', 'FilaPopulares',
+            'FilaTestadores', 'ImportacaoLoteView', 'ItemFila', 'RegistroView', 'RelatosView', 'RemocoesView', 'SistemaView',
+            'SugestoesView', 'TestadoresView'].map((nome) => `assets/${nome}-*`),
+        ],
         navigateFallbackDenylist: [/^\/__\//, /^\/sitemap[^/]*\.xml$/, /^\/robots\.txt$/, /^\/(img|erros)(\/|$)/],
         /*
          * Cache no aparelho: o que já foi visto abre sem baixar de novo e funciona offline.
