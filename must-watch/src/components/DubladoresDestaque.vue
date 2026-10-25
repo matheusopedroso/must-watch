@@ -216,26 +216,27 @@ function abrir(d) {
     </div>
 
 
-    <TrilhoComSetas largura="140px" largura-movel="92px" espaco="12px" espaco-movel="8px" rotulo="Dubladores desta obra">
+    <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" rotulo="Dubladores desta obra">
       <div v-for="g in visiveis" :key="g.ator.id" class="voz">
-        <!-- rostos: um por dublador, encavalados quando há mais de um; o nome aparece ao passar o mouse -->
-        <div class="rostos" :class="{ varios: g.dubladores.length > 1 }">
+        <!-- retratos em pé: um dublador ocupa o quadro; com mais de um, viram um leque (o 1º na
+             frente, os outros atrás, inclinados). O que está sob o mouse vem para a frente. -->
+        <div class="rostos" :class="`vozes-${Math.min(g.dubladores.length, 3)}`">
           <button
-            v-for="(d, i) in g.dubladores.slice(0, 2)"
+            v-for="(d, i) in g.dubladores.slice(0, 3)"
             :key="idDaPessoa(d) || d.nome"
             class="foto"
+            :class="`posicao-${i}`"
             type="button"
-            :style="{ zIndex: 3 - i }"
             :data-nome="d.nome"
             :aria-label="`${d.nome}, voz de ${g.ator.nome}`"
             @click="abrir(d)"
           >
             <span class="recorte">
-              <img v-if="fotoOk(fotoDe(d))" :src="imagem(fotoDe(d), 'm')" alt="" loading="lazy" @error="marcarFotoQuebrada(fotoDe(d))" />
+              <img v-if="fotoOk(fotoDe(d))" :src="imagem(fotoDe(d), 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(fotoDe(d))" />
               <IconeApp nome="pessoa" v-else />
             </span>
           </button>
-          <span v-if="g.dubladores.length > 2" class="mais" :title="nomesDoGrupo(g)">+{{ g.dubladores.length - 2 }}</span>
+          <span v-if="g.dubladores.length > 3" class="mais" :title="nomesDoGrupo(g)">+{{ g.dubladores.length - 3 }}</span>
         </div>
         <strong class="nome" :title="nomesDoGrupo(g)">
           {{ g.dubladores.length === 1 ? g.dubladores[0].nome : `${g.dubladores.length} vozes` }}
@@ -348,47 +349,54 @@ function abrir(d) {
 .cabecalho { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .titulo { margin: 0; font-family: var(--display); font-size: 18px; font-weight: 700; }
 .resumo { color: var(--muted); font-family: var(--ui); font-size: 12px; }
-/* cartão de tamanho fixo: rostos com altura fixa e cada texto numa linha só (com …) */
-.voz { display: grid; grid-template-rows: 100px auto auto auto; justify-items: center; align-items: start; gap: 4px; text-align: center; font-family: var(--ui); }
-.rostos { display: flex; align-items: center; justify-content: center; height: 100px; }
+/* cartão: o retrato em pé (3:4) e, embaixo, cada texto numa linha só (com …) */
+.voz { display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; font-family: var(--ui); }
+.rostos { position: relative; width: 100%; aspect-ratio: 3 / 4; margin-bottom: 8px; }
 .foto {
-  position: relative; flex: 0 0 auto; width: 92px; height: 92px; padding: 0; border-radius: 50%;
-  border: 2px solid rgba(244, 237, 224, 0.08); background: var(--ink-2); cursor: pointer;
-  transition: border-color 0.2s, transform 0.2s;
+  position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer;
+  transition: transform 0.25s ease, filter 0.25s ease;
 }
-/* o recorte redondo fica num elemento interno, para a etiqueta do nome não ser cortada */
-.recorte { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; }
-.recorte img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.recorte svg { width: 40px; height: 40px; fill: none; stroke: var(--muted); stroke-width: 1.6; }
-/* vários dubladores: rostos menores e encavalados; o que está sob o mouse sobe */
-.rostos.varios .foto { width: 68px; height: 68px; border-color: var(--ink); }
-.rostos.varios .foto + .foto { margin-left: -24px; }
-.rostos.varios .foto:hover, .rostos.varios .foto:focus-visible { z-index: 5 !important; transform: translateY(-3px); }
-.foto:hover, .foto:focus-visible { border-color: var(--gold) !important; outline: none; }
-/* mais de 2 vozes: os 2 primeiros rostos + um selo "+N" (cabe no cartão) */
+/* o recorte arredondado fica num elemento interno, para a etiqueta do nome não ser cortada */
+.recorte {
+  display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 16px;
+  border: 1px solid rgba(244, 237, 224, 0.12); background: var(--ink-2);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.2s;
+}
+.recorte img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.recorte svg { width: 40%; height: 40%; fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.foto:hover .recorte, .foto:focus-visible .recorte { border-color: var(--gold); }
+.foto:focus-visible { outline: none; }
+
+/* leque: o 1º na frente, um pouco menor que o quadro; os outros atrás, inclinados para os lados */
+.vozes-2 .foto, .vozes-3 .foto { inset: 6% 14%; }
+.vozes-2 .posicao-0, .vozes-3 .posicao-0 { z-index: 3; }
+.vozes-2 .posicao-1 { z-index: 2; transform: translateX(20%) rotate(8deg) scale(0.9); filter: brightness(0.7); }
+.vozes-3 .posicao-1 { z-index: 2; transform: translateX(-20%) rotate(-8deg) scale(0.88); filter: brightness(0.7); }
+.vozes-3 .posicao-2 { z-index: 1; transform: translateX(20%) rotate(8deg) scale(0.88); filter: brightness(0.7); }
+.vozes-2 .posicao-0 { transform: translateX(-6%); }
+/* sob o mouse (ou o foco do teclado), o de trás vem para a frente e acende */
+.rostos .foto:hover, .rostos .foto:focus-visible { z-index: 5; filter: none; }
+/* mais de 3 vozes: um selo "+N" no canto */
 .mais {
-  display: grid; place-items: center; width: 30px; height: 30px; margin-left: -8px; align-self: flex-end;
-  border-radius: 50%; border: 2px solid var(--ink); background: var(--ink-2); color: var(--cream);
-  font-size: 11px; font-weight: 800; position: relative; z-index: 4;
+  position: absolute; right: 4px; bottom: 4px; z-index: 6; display: grid; place-items: center;
+  min-width: 32px; height: 24px; padding: 0 8px; border-radius: 999px; background: rgba(10, 8, 5, 0.85); color: var(--cream);
+  font-size: 11px; font-weight: 800;
 }
-/* nome do dublador ao passar o mouse (ou focar pelo teclado), abaixo do rosto */
+/* o nome do dublador ao passar o mouse (ou focar pelo teclado), dentro do retrato, embaixo */
 .foto::after {
-  content: attr(data-nome); position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); z-index: 6;
-  padding: 4px 8px; border-radius: 6px; background: rgba(10, 8, 5, 0.94); color: var(--cream);
-  font-size: 11px; font-weight: 700; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.15s;
+  content: attr(data-nome); position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 6;
+  max-width: calc(100% - 16px); padding: 4px 8px; border-radius: 6px; background: rgba(10, 8, 5, 0.9); color: var(--cream);
+  font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none; opacity: 0; transition: opacity 0.15s;
 }
 .foto:hover::after, .foto:focus-visible::after { opacity: 1; }
+/* com uma voz só, o nome já está embaixo do cartão */
+.vozes-1 .foto::after { display: none; }
 .nome, .estudio { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nome { font-size: 13px; line-height: 1.3; }
 .papel { max-width: 100%; color: var(--muted); font-size: 11.5px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .estudio { color: var(--gold); font-size: 11px; font-weight: 700; line-height: 1.5; }
-@media (max-width: 560px) {
-  .voz { grid-template-rows: 84px auto auto auto; }
-  .rostos { height: 84px; }
-  .foto { width: 78px; height: 78px; }
-  .rostos.varios .foto { width: 58px; height: 58px; }
-  .rostos.varios .foto + .foto { margin-left: -16px; }
-}
 .ficha-dublagem {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 24px; margin: 0;
   padding: 16px 16px; border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
@@ -444,12 +452,7 @@ function abrir(d) {
   .cabecalho > div { flex: 1 1 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   .titulo { font-size: 16px; }
   .acoes-cabecalho { flex: 1 1 100%; }
-  .voz { grid-template-rows: 70px auto auto auto; }
-  .rostos { height: 70px; }
-  .foto { width: 64px; height: 64px; }
-  .rostos.varios .foto { width: 50px; height: 50px; }
-  .rostos.varios .foto + .foto { margin-left: -16px; }
-  .mais { width: 24px; height: 24px; font-size: 11px; }
+  .recorte { border-radius: 12px; }
   .nome { font-size: 12px; }
   .papel { font-size: 11px; }
   .estudio { font-size: 10.5px; }
