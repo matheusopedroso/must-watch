@@ -12,6 +12,9 @@ const props = defineProps({
   raio: { type: String, default: '16px' },
   tamanhoTitulo: { type: String, default: '12px' },
   transicaoTop: { type: Boolean, default: false },
+  // só no celular (≤560px): no computador a página tem o próprio voltar e o compartilhar nas ações
+  // (o banner do título, DetalhesView) — a barra vazia sobre a cena ficava perdida
+  soCelular: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['voltar', 'compartilhar'])
@@ -44,6 +47,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
     class="barra-flutuante position-sticky z-index-40 d-grid align-center gap-sx"
     :data-transicao-top="props.transicaoTop"
     :data-no-topo="noTopo"
+    :data-so-celular="props.soCelular || undefined"
     :style="{
       '--barra-top': props.top,
       '--barra-margem-top': props.margemTop,
@@ -203,6 +207,9 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
     background: rgba(10, 8, 5, 0.56);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
+}
+@media (min-width: 561px) {
+  .barra-flutuante[data-so-celular] { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .barra-flutuante, .barra-titulo { transition: none; }

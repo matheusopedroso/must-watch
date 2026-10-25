@@ -14,7 +14,8 @@
 export const NOME_CAPA = 'capa'
 const MAX_ESPERA_MS = 300
 // o topo da página do título, do mais parecido com um pôster ao fundo (o 1º visível vale)
-const ALVOS_NO_TITULO = ['.hero-pagina .poster', '.hero-pagina .galeria .cena', '.hero-pagina .hero-backdrop']
+// a cena grande do banner do título (computador) vem antes do fundo desfocado (celular sem galeria)
+const ALVOS_NO_TITULO = ['.hero-pagina .poster', '.hero-pagina .hero-cena', '.hero-pagina .galeria .cena', '.hero-pagina .hero-backdrop']
 
 export const suportaTransicao = () => typeof document !== 'undefined'
   && typeof document.startViewTransition === 'function'

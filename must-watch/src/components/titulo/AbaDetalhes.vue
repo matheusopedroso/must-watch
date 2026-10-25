@@ -1,10 +1,10 @@
 <script setup>
 /*
- * Aba Detalhes do título: dubladores em destaque, sinopse, prêmios, créditos de direção
+ * Aba Detalhes do título: dubladores em destaque, prêmios, créditos de direção
  * e roteiro, ficha técnica, onde assistir, trailers, temporadas, coleção, mais deste
  * elenco e recomendações. Os modais ficam na página; aqui só se avisa o que abrir.
  */
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useDublagensStore } from '@/stores/dublagens'
 import DubladoresDestaque from '@/components/DubladoresDestaque.vue'
 import TagPessoa from '@/components/TagPessoa.vue'
@@ -17,7 +17,6 @@ import MaisDoElenco from '@/components/MaisDoElenco.vue'
 import TitulosRelacionados from '@/components/TitulosRelacionados.vue'
 import TemasTitulo from '@/components/titulo/TemasTitulo.vue'
 import SecaoAvaliacoes from '@/components/titulo/SecaoAvaliacoes.vue'
-import { encurtarTexto } from '@/utils/textoLongo'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -46,11 +45,7 @@ function alternarCreditos(grupo) {
   creditosAbertos.value = novos
 }
 const nomesVisiveis = (grupo, nomes = []) => (creditoAberto(grupo) ? nomes : nomes.slice(0, LIMITE_CREDITOS))
-watch(() => props.midia.chave, () => { creditosAbertos.value = new Set(); sinopseAberta.value = false })
-
-/* sinopse longa (algumas do TMDB têm parágrafos inteiros): ~420 caracteres e "Ler mais" no lugar */
-const sinopseAberta = ref(false)
-const sinopse = computed(() => encurtarTexto(props.midia.sinopse))
+watch(() => props.midia.chave, () => { creditosAbertos.value = new Set() })
 // id de quem dirigiu ou escreveu (o nome vira link); títulos antigos em cache sem os ids: só texto
 const idDiretor = (nome) =>
   props.midia.idsDirecao?.[nome] || (props.midia.direcaoPessoas || []).find((p) => p.nome === nome)?.id || null
@@ -78,23 +73,8 @@ const idRoteiro = (nome) => props.midia.idsRoteiro?.[nome] || null
 
   <div class="top-grid">
     <div>
+      <!-- os gêneros e a sinopse foram para o banner (DetalhesView) -->
       <div class="section-kicker">Sobre o título</div>
-      <div class="tags">
-        <span v-for="g in midia.generos.slice(0, 4)" :key="g" class="tag">{{ g }}</span>
-      </div>
-      <p v-if="!midia.sinopse" class="sinopse">Sinopse ainda não disponível.</p>
-      <template v-else>
-        <p v-if="midia.sinopseIdioma" class="sinopse-idioma m-b-sx">Sem tradução para o Brasil: sinopse em {{ midia.sinopseIdioma }}.</p>
-        <p id="sinopse-titulo" class="sinopse" :lang="midia.sinopseLingua || null">{{ sinopseAberta || !sinopse.cortado ? midia.sinopse : sinopse.curto }}</p>
-        <button
-          v-if="sinopse.cortado"
-          class="ler-mais m-t-sx"
-          type="button"
-          aria-controls="sinopse-titulo"
-          :aria-expanded="sinopseAberta"
-          @click="sinopseAberta = !sinopseAberta"
-        >{{ sinopseAberta ? 'Mostrar menos' : 'Ler mais' }}</button>
-      </template>
 
       <div v-if="midia.direcaoSerie?.length || midia.roteiro?.length || midia.titulosAlternativos?.length || midia.premios" class="creditos-titulo m-bl-md">
         <div v-if="midia.premios" class="credito-linha">
@@ -197,36 +177,6 @@ const idRoteiro = (nome) => props.midia.idsRoteiro?.[nome] || null
   gap: 32px;
   align-items: start;
 }
-.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.tag {
-  padding: 4px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(111, 168, 160, 0.34);
-  color: var(--teal);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.sinopse {
-  margin: 0;
-  max-width: 64ch;
-  color: rgba(246, 239, 221, 0.78);
-  font-size: 15px;
-  line-height: 1.78;
-}
-.sinopse-idioma { margin-top: 0; color: var(--muted); font-size: 12px; font-style: italic; }
-.ler-mais {
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--gold);
-  font-family: var(--ui);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.ler-mais:hover { text-decoration: underline; text-underline-offset: 3px; }
 .situacao {
   margin: 16px 0 0;
   min-height: 14px;
@@ -266,7 +216,6 @@ const idRoteiro = (nome) => props.midia.idsRoteiro?.[nome] || null
 @media (max-width: 760px) {
   /* minmax(0, …): um nome comprido nos créditos não alarga a coluna (antes o texto saía cortado da tela) */
   .top-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .tags { justify-content: flex-start; }
   .credito-linha { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .credito-rotulo { padding-top: 0; }
 }

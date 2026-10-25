@@ -11,6 +11,8 @@ import AcaoIcone from '@/components/AcaoIcone.vue'
 import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
+import FichaHero from '@/components/titulo/FichaHero.vue'
+import { useMediaQuery } from '@vueuse/core'
 import Abas from '@/components/Abas.vue'
 import AbaElenco from '@/components/titulo/AbaElenco.vue'
 import AbaDetalhes from '@/components/titulo/AbaDetalhes.vue'
@@ -21,7 +23,7 @@ import AoVivoPluto from '@/components/titulo/AoVivoPluto.vue'
 import AssistirDominioPublico from '@/components/titulo/AssistirDominioPublico.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
-import { imagem, imagemFundo } from '@/services/tmdb/imagens'
+import { imagem, imagemFundo, srcsetBanner } from '@/services/tmdb/imagens'
 import { plural, rotuloEstreia, codigoEpisodio } from '@/utils/midia'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
@@ -103,6 +105,16 @@ const ABAS = computed(() => [
   ...(novidades.value.length ? [{ id: 'novidades', rotulo: 'Novidades', total: novidades.value.length }] : []),
 ])
 const abasTitulo = ref(null)
+
+/* o banner (computador e tablet): a cena nítida e a ficha à direita; no celular, a galeria */
+const telaLarga = useMediaQuery('(min-width: 561px)')
+const sinopseAberta = ref(false)
+watch(() => midia.value?.chave, () => { sinopseAberta.value = false })
+// "Mais detalhes" (ficha do banner): a aba Detalhes, rolando até ela
+function abrirDetalhes() {
+  aba.value = 'detalhes'
+  abasTitulo.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 
 // Faixa "Conheça os dubladores": vai para a aba Elenco e sobe até as abas
 function abrirElencoDublado() {
@@ -224,6 +236,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
       raio="18px"
       tamanho-titulo="13px"
       transicao-top
+      so-celular
       :compartilhar-desabilitado="!midia"
       @voltar="voltar"
       @compartilhar="compartilhar"
@@ -238,29 +251,34 @@ const montarLegenda = useJaAbriu(editandoLegenda)
     </EstadoVazio>
 
     <template v-else-if="midia">
+      <!-- o banner: a cena de ponta a ponta (computador) ou a galeria (celular), com o título,
+           as notas, as ações e a sinopse por cima; a ficha no canto direito (computador) -->
       <section
-        class="hero hero-topo hero-pagina hero-celular"
-        :style="midia.fundo ? { '--backdrop': `url(${imagemFundo(midia.fundo)})` } : undefined"
+        class="hero hero-topo hero-pagina hero-celular hero-titulo"
+        :style="midia.fundo && !telaLarga ? { '--backdrop': `url(${imagemFundo(midia.fundo)})` } : undefined"
       >
         <div class="hero-backdrop" :class="{ 'com-galeria': midia.cenas?.length > 1 }" aria-hidden="true"></div>
+        <!-- computador e tablet: a cena nítida, na resolução da tela (o fundo desfocado ficou só no celular) -->
+        <img
+          v-if="telaLarga && midia.fundo"
+          class="hero-cena"
+          :src="imagemFundo(midia.fundo)"
+          :srcset="srcsetBanner(midia.fundo)"
+          sizes="max(100vw, 107vh)"
+          alt=""
+          fetchpriority="high"
+          aria-hidden="true"
+        />
         <!-- celular: cenas deslizando para o lado (a primeira é o banner) -->
         <HeroGaleria :cenas="midia.cenas || []" :titulo="midia.titulo" />
         <div class="hero-overlay" aria-hidden="true"></div>
 
         <div class="hero-inner">
-          <div class="poster-wrap">
-            <img
-              v-if="midia.poster"
-              class="poster"
-              :src="imagem(midia.poster)"
-              :alt="`Pôster de ${midia.titulo}`"
-            />
-            <div v-else class="poster vazio">sem pôster</div>
-            <!-- acompanhar: sempre à vista, no canto do pôster -->
-            <BotaoAcompanhar :midia="midia" :temporadas="temporadasAcompanhaveis" grande class="poster-acompanhar" />
-          </div>
-
           <div class="hero-info">
+            <!-- computador: o voltar fica aqui, em cima do título (a barra flutuante é só do celular) -->
+            <button v-if="telaLarga" class="voltar d-flex align-center gap-sx p-0" type="button" @click="voltar">
+              <IconeApp nome="seta-esquerda" />Voltar
+            </button>
             <span class="d-inline-flex flex-wrap align-center gap-sx">
               <span class="tipo-label">{{ midia.tipo === 'serie' ? 'Série' : 'Filme' }}</span>
               <!-- passando agora num canal da Pluto TV -->
@@ -278,6 +296,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             >
               {{ midia.tituloOriginal }}
             </p>
+            <p v-if="midia.generos?.length" class="generos">{{ midia.generos.slice(0, 4).join(', ') }}</p>
 
             <div class="hero-meta">
               <span v-if="midia.classificacao" class="classif">{{ midia.classificacao.codigo }}</span>
@@ -372,10 +391,9 @@ const montarLegenda = useJaAbriu(editandoLegenda)
                 :titulo="avaliacaoAtual ? 'Editar sua avaliação' : 'Avaliar e escrever uma análise'"
                 @click="abrirAvaliacao()"
               ><IconeApp nome="estrela" /></AcaoIcone>
-              <!-- celular: o pôster (com o sininho) não aparece; o "Acompanhar" fica aqui, no lugar do
+              <!-- o sininho (o pôster, onde ele ficava, saiu do banner). No celular, no lugar do
                    "Compartilhar" (que está na barra do topo) — 6 ações não cabem numa linha -->
               <BotaoAcompanhar
-                class="so-celular"
                 estilo="acao"
                 :midia="midia"
                 :temporadas="temporadasAcompanhaveis"
@@ -393,7 +411,23 @@ const montarLegenda = useJaAbriu(editandoLegenda)
                 <IconeApp nome="mais-vertical-fino" />
               </AcaoIcone>
             </div>
+
+            <!-- a sinopse: três linhas e "Mostrar mais" -->
+            <template v-if="midia.sinopse">
+              <p v-if="midia.sinopseIdioma" class="sinopse-idioma m-0">Sem tradução para o Brasil: sinopse em {{ midia.sinopseIdioma }}.</p>
+              <p id="sinopse-titulo" class="sinopse m-0" :class="{ aberta: sinopseAberta }" :lang="midia.sinopseLingua || null">{{ midia.sinopse }}</p>
+              <button
+                v-if="midia.sinopse.length > 220"
+                class="ler-mais"
+                type="button"
+                aria-controls="sinopse-titulo"
+                :aria-expanded="sinopseAberta"
+                @click="sinopseAberta = !sinopseAberta"
+              >{{ sinopseAberta ? 'Mostrar menos' : 'Mostrar mais' }}</button>
+            </template>
           </div>
+
+          <FichaHero v-if="telaLarga && midia.completo" class="hero-ficha" :midia="midia" @mais="abrirDetalhes" />
         </div>
       </section>
 
@@ -509,10 +543,19 @@ const montarLegenda = useJaAbriu(editandoLegenda)
   min-height: 100vh;
   padding-bottom: 32px;
 }
-.hero {
+/*
+ * O banner (computador e tablet): a cena nítida de ponta a ponta, subindo por baixo do menu
+ * (.hero-topo) e sumindo embaixo no fundo da página; véu escuro à esquerda e embaixo para o texto.
+ * O conteúdo encosta embaixo, na largura do conteúdo do site (a mesma da Início, --largura-conteudo):
+ * título e ações à esquerda, a ficha à direita. No celular (≤560px) vale o topo compartilhado (_hero-celular.scss), com a galeria.
+ * Os seletores dobrados (.hero.hero-titulo) vencem o section.hero-pagina global (_hero-pagina.scss).
+ */
+.hero.hero-titulo {
   position: relative;
-  min-height: 470px;
-  padding: 104px 24px 56px;
+  display: grid;
+  align-content: end;
+  min-height: clamp(560px, 82vh, 860px);
+  padding: 48px 0 40px;
   overflow: hidden;
   isolation: isolate;
 }
@@ -530,21 +573,79 @@ const montarLegenda = useJaAbriu(editandoLegenda)
   transform: scale(1.035);
   opacity: 0.48;
 }
+.hero-cena {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  animation: surgir-cena 0.5s ease both;
+}
+@keyframes surgir-cena { from { opacity: 0; } }
 .hero-overlay {
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(20, 16, 10, 0.64) 0%, rgba(20, 16, 10, 0.56) 28%, var(--ink) 100%),
-    radial-gradient(circle at 50% 15%, rgba(var(--gold-rgb), 0.16), transparent 42%);
+    linear-gradient(to bottom, rgba(20, 16, 10, 0.55) 0%, rgba(20, 16, 10, 0) 22%),
+    linear-gradient(to right, rgba(20, 16, 10, 0.92) 0%, rgba(20, 16, 10, 0.55) 42%, rgba(20, 16, 10, 0.1) 75%),
+    linear-gradient(to top, var(--ink) 0%, rgba(20, 16, 10, 0.6) 30%, rgba(20, 16, 10, 0) 60%);
 }
-.hero-inner {
-  width: min(1040px, 100%);
+.hero-titulo .hero-inner {
+  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 320px;
   align-items: end;
-  column-gap: 32px;
+  column-gap: 48px;
   row-gap: 0;
 }
+.hero-titulo .hero-info,
+.hero-titulo .hero-extra { grid-column: 1; }
+.hero-ficha { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+/* a sinopse do banner: três linhas, "Mostrar mais" abre o resto */
+.sinopse {
+  max-width: 600px;
+  margin-top: 16px;
+  color: rgba(246, 239, 221, 0.86);
+  font-size: 14px;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sinopse.aberta { display: block; }
+.sinopse-idioma { margin-top: 16px; color: var(--muted); font-size: 12px; font-style: italic; }
+.ler-mais {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ler-mais:hover { color: var(--gold); }
+.voltar {
+  margin-bottom: 16px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.voltar:hover { color: var(--cream); }
+.voltar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.generos { margin: 0 0 8px; color: var(--cream); font-size: 13px; font-weight: 600; }
 /* "Lista" no mesmo formato das AcaoIcone: círculo de 40px claro translúcido; ligado = verde-água */
 .acao-lista {
   display: grid; justify-items: center; gap: 8px; width: 76px;
@@ -558,34 +659,12 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 .acao-lista :deep(.botao-redondo.on) { background: var(--teal); color: #08201d; }
 .acao-lista.ativa { color: var(--teal); } /* rótulo verde-água, como nas outras ações ligadas */
 .acao-lista :deep(.botao-redondo svg) { width: 20px; height: 20px; }
-/* progresso + ações: no desktop ficam na coluna do título, logo abaixo dele */
-.hero-extra { grid-column: 2; max-width: 720px; align-self: start; }
-/* o pôster ocupa as duas linhas (título + ações) e fica centralizado em relação ao bloco todo */
-.poster-wrap { grid-row: 1 / span 2; align-self: center; }
+/* progresso, ações e sinopse: embaixo do título */
+.hero-extra { max-width: 640px; align-self: start; }
 .hero-info { align-self: end; }
-.poster-wrap {
-  position: relative;
-}
-.poster-acompanhar { position: absolute; top: 8px; right: 8px; }
-/* "Acompanhar" na linha de ações só no celular (no computador está no pôster); "Compartilhar", o contrário */
-.hero-actions .so-celular { display: none; }
+/* "Compartilhar" só no computador (no celular ele está na barra do topo) */
 @media (max-width: 560px) {
-  .hero-actions .so-celular { display: flex; }
   .hero-actions .so-computador { display: none; }
-}
-.poster {
-  display: block;
-  width: 220px;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
-  border-radius: 13px;
-  background: var(--ink-2);
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(244, 237, 224, 0.09);
-}
-.poster.vazio {
-  display: grid;
-  place-items: center;
-  color: var(--muted);
 }
 .hero-info {
   max-width: 720px;
@@ -612,7 +691,7 @@ h1 {
 /* logo: no lugar do nome, do tamanho de um título de duas linhas (no celular: _hero-celular.scss) */
 h1.com-logo { line-height: 0; }
 .logo-titulo {
-  display: block; width: auto; max-width: min(100%, 440px); height: auto; max-height: 128px;
+  display: block; width: auto; max-width: min(100%, 480px); height: auto; max-height: 160px;
   object-fit: contain; object-position: left bottom; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.55));
   animation: surgir-logo 0.35s ease both;
 }
@@ -676,8 +755,9 @@ h1.com-logo { line-height: 0; }
 
 
 
+/* o conteúdo embaixo do banner, na mesma largura dele (a da Início) */
 .conteudo {
-  width: min(1040px, calc(100% - 32px));
+  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
   margin: -4px auto 0;
 }
 .carregando { padding: 32px 8px; }
@@ -723,21 +803,21 @@ h1.com-logo { line-height: 0; }
 
 
 body.modal-aberto { overflow: hidden; }
+/* tablet: uma coluna, a ficha some (ela está na aba Detalhes) */
 @media (max-width: 760px) {
-  .hero { min-height: auto; padding: 96px 16px 32px; }
-  .hero-inner { grid-template-columns: 1fr; gap: 24px; align-items: center; }
-  .hero-extra { grid-column: 1; }
-  .poster-wrap { grid-row: auto; } /* coluna única: pôster volta para cima do título */
-  .poster-wrap { width: min(190px, 54vw); margin: 0 auto; }
-  .poster { width: 100%; }
-  .hero-info { text-align: left; }
+  .hero.hero-titulo { min-height: clamp(480px, 70vh, 640px); padding-bottom: 32px; }
+  .hero-titulo .hero-inner { grid-template-columns: minmax(0, 1fr); }
+  .hero-ficha { display: none; }
   .hero-meta, .hero-actions { justify-content: flex-start; }
-  .onde-assistir { text-align: left; }
 }
-@media (max-width: 500px) {
-    .hero { padding-top: 88px; }
-  .conteudo { width: min(100% - 24px, 1040px); }
+/* celular: o topo compartilhado (_hero-celular.scss) cuida do resto; aqui só a sinopse e o espaço */
+@media (max-width: 560px) {
+  .hero.hero-titulo { min-height: 0; display: block; padding: max(96px, 34vw) 16px 24px; }
+  .sinopse, .sinopse-idioma { margin-inline: auto; text-align: center; font-size: 13px; }
+  .ler-mais { display: block; margin-inline: auto; }
+  .generos { font-size: 12px; }
 }
+
 
 /* celular: topo no estilo compartilhado (assets/components/_hero-celular.scss); aqui só o que é desta página */
 @media (max-width: 560px) {
