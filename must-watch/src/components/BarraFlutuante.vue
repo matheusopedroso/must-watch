@@ -15,6 +15,8 @@ const props = defineProps({
   // só no celular (≤560px): no computador a página tem o próprio voltar e o compartilhar nas ações
   // (o banner do título, DetalhesView) — a barra vazia sobre a cena ficava perdida
   soCelular: { type: Boolean, default: false },
+  // celular, no topo da página: a logo do Must Watch no centro, entre o voltar e o compartilhar
+  logo: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['voltar', 'compartilhar'])
@@ -65,6 +67,16 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
     >
       <IconeApp nome="seta-esquerda" class="icon-sm" />
     </button>
+
+    <RouterLink
+      v-if="props.logo"
+      to="/"
+      class="barra-logo"
+      aria-label="Must Watch, início"
+      :tabindex="noTopo ? undefined : -1"
+    >
+      <img src="/must-watch-logo-branca.svg" alt="Must Watch" width="96" height="41" />
+    </RouterLink>
 
     <div
       class="barra-titulo overflow-hidden txt-weight-bold"
@@ -207,6 +219,23 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
     background: rgba(10, 8, 5, 0.56);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
+}
+/* a logo: centralizada na tela, só no topo (ao rolar, o nome do título entra no lugar) */
+.barra-logo { display: none; }
+@media (max-width: 560px) {
+  .barra-logo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    width: 88px;
+    line-height: 0;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.2s ease;
+  }
+  .barra-logo img { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.55)); }
+  .barra-flutuante[data-no-topo='true'] .barra-logo { pointer-events: auto; }
+  .barra-flutuante:not([data-no-topo='true']) .barra-logo { opacity: 0; pointer-events: none; }
 }
 @media (min-width: 561px) {
   .barra-flutuante[data-so-celular] { display: none; }

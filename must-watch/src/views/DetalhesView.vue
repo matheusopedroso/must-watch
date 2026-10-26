@@ -237,6 +237,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
       tamanho-titulo="13px"
       transicao-top
       so-celular
+      logo
       :compartilhar-desabilitado="!midia"
       @voltar="voltar"
       @compartilhar="compartilhar"
