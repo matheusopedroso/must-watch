@@ -277,7 +277,8 @@ const montarCartao = useJaAbriu(cartaoAberto)
               <span>S{{ String(temporada).padStart(2, '0') }}E{{ String(numero).padStart(2, '0') }}</span>
               <span v-if="episodio.data">{{ dataEnxuta(episodio.data) }}</span>
               <span v-if="episodio.duracao">{{ formatarDuracao(episodio.duracao) }}</span>
-              <span v-if="episodio.nota">★ {{ episodio.nota }}</span>
+              <!-- ícone no lugar do caractere ★ (que descia da linha), dourada como nos cartões de episódio -->
+              <span v-if="episodio.nota" class="nota-episodio d-flex align-center"><IconeApp nome="estrela" />{{ episodio.nota }}</span>
             </div>
 
 
@@ -453,6 +454,8 @@ const montarCartao = useJaAbriu(cartaoAberto)
 h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height: 0.98; margin: 16px 0 8px; }
 .serie-link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .serie-link:hover { text-decoration: underline; }
+.nota-episodio { color: var(--gold); font-weight: 700; }
+.nota-episodio svg { width: 12px; height: 12px; margin-right: 4px; fill: currentColor; stroke: none; }
 .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; color: rgba(246,239,221,0.78); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 /* o banner é o do título (_hero-banner.scss); o conteúdo embaixo, na mesma largura dele (a da Início) */
 .conteudo { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: -4px auto 0; }
