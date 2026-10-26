@@ -1,22 +1,13 @@
-/* A capa que voa entre o cartão e a página do título (utils/transicaoCapa.js, View Transitions).
-   O pôster (2:3) e a cena do topo (16:9) têm formatos diferentes: as duas fotos cobrem o espaço
-   (sem esticar) enquanto o quadro muda de tamanho. O resto da tela só esmaece, rápido. */
-::view-transition-group(capa) {
-  animation-duration: 0.38s;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-  border-radius: 12px;
-  overflow: hidden;
+/* A troca de página nas telas de título (utils/transicaoPagina.js, View Transitions): "fade through"
+   — a tela antiga some rápido e a nova entra esmaecendo, com um zoom bem leve. */
+::view-transition-old(root) {
+  animation: sumir-pagina 0.14s ease-in both;
 }
-::view-transition-old(capa),
-::view-transition-new(capa) {
-  height: 100%;
-  object-fit: cover;
-  animation-duration: 0.38s;
-}
-::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.2s;
+  animation: entrar-pagina 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both;
 }
+@keyframes sumir-pagina { to { opacity: 0; } }
+@keyframes entrar-pagina { from { opacity: 0; transform: scale(0.985); } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

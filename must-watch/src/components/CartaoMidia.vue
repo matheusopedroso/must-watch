@@ -101,8 +101,7 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
 
 <template>
   <article ref="cartao" v-pre-carregar="midia" class="cartao cartao-vivo pressionavel" :aria-label="mostraNome ? undefined : midia.titulo" @click="ui.abrirDetalhes(midia)">
-    <!-- data-capa: a capa voa até a página do título (utils/transicaoCapa.js) -->
-    <div class="poster-wrap capa-viva" :data-capa="`${midia.tipo}:${midia.id}`">
+    <div class="poster-wrap capa-viva">
       <img v-surgir
         v-if="arte"
         class="poster"
