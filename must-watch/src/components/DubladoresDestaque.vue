@@ -23,6 +23,7 @@ import { slugEstudio } from '@/utils/nomeEstudio'
 import { MAX_VERSOES, estudiosFormatados, nomeDoEstudio, pessoasFormatadas, rotuloVersao, versaoParaEdicao, versoesParaExibir } from '@/utils/fichaDublagem'
 import { elencoDaVersao } from '@/utils/versoesDublagem'
 import { useJaAbriu } from '@/composables/useJaAbriu'
+import { cartoesPorDublador, vozDe } from '@/utils/vozesDaObra'
 
 // "Comparar dublagens": só baixa ao abrir (utils/compararDublagens.js)
 const ModalComparacaoDublagens = defineAsyncComponent(() => import('@/components/titulo/ModalComparacaoDublagens.vue'))
@@ -45,20 +46,13 @@ const ui = useUiStore()
 // admin ou editor editam a ficha (o editor pela função do servidor: stores/dublagens.js)
 const podeEditar = computed(() => Boolean(conta.usuario?.admin || conta.usuario?.editor))
 
-// um cartão por ator/personagem (ordem do elenco); quem teve mais de uma voz
-// mostra os rostos encavalados
+// os personagens com quem os dubla (ordem do elenco): a comparação e a ficha usam por personagem
 const grupos = computed(() => props.elenco
   .map((ator) => ({ ator, dubladores: dublagens.dubladoresDe(props.chave, ator?.id) }))
   .filter((g) => g.dubladores.length))
-const vozes = computed(() => {
-  const vistos = new Set()
-  return grupos.value.flatMap((g) => g.dubladores).filter((d) => {
-    const id = idDaPessoa(d) || d.nome
-    if (vistos.has(id)) return false
-    vistos.add(id)
-    return true
-  })
-})
+// o trilho: um cartão por PESSOA, com todos os personagens dela (utils/vozesDaObra.js)
+const cartoes = computed(() => cartoesPorDublador(grupos.value, idDaPessoa))
+const vozes = computed(() => cartoes.value.map((c) => c.dublador))
 const estudios = computed(() => [...new Set(vozes.value.flatMap((d) => nomesDosEstudios(d, props.ficha?.versoes || [])))])
 const resumo = computed(() => {
   const partes = []
@@ -67,7 +61,7 @@ const resumo = computed(() => {
   partes.push(`${vozes.value.length} ${vozes.value.length === 1 ? 'voz' : 'vozes'}`)
   return partes.join(' · ')
 })
-const visiveis = computed(() => grupos.value.slice(0, MAX))
+const visiveis = computed(() => cartoes.value.slice(0, MAX))
 /*
  * Ficha da dublagem: uma versão por estúdio/dublagem, cada uma com ano, direção,
  * tradução e mídia. Leitura num modal com uma aba por versão; o admin edita no mesmo formato.
@@ -180,10 +174,9 @@ async function salvarFicha() {
 
 const fotoDe = (d) => pessoas.fotoFinal(idDaPessoa(d), d.foto)
 // com as versões: quem está na 2ª e na 3ª dublagem conta os dois estúdios
-const estudiosDoGrupo = (g) => [...new Set(g.dubladores.flatMap((d) => nomesDosEstudios(d, props.ficha?.versoes || [])))]
-const nomesDoGrupo = (g) => g.dubladores.map((d) => d.nome).join(' · ')
+const estudiosDe = (d) => nomesDosEstudios(d, props.ficha?.versoes || [])
 watch(visiveis, (lista) => {
-  const ids = lista.flatMap((g) => g.dubladores.map(idDaPessoa)).filter(Boolean)
+  const ids = lista.map((c) => idDaPessoa(c.dublador)).filter(Boolean)
   if (ids.length) pessoas.carregarVarios(ids)
 }, { immediate: true })
 
@@ -217,32 +210,16 @@ function abrir(d) {
 
 
     <TrilhoComSetas largura="168px" largura-movel="124px" espaco="16px" espaco-movel="8px" rotulo="Dubladores desta obra">
-      <div v-for="g in visiveis" :key="g.ator.id" class="voz">
-        <!-- retratos em pé: um dublador ocupa o quadro; com mais de um, viram um leque (o 1º na
-             frente, os outros atrás, inclinados). O que está sob o mouse vem para a frente. -->
-        <div class="rostos" :class="`vozes-${Math.min(g.dubladores.length, 3)}`">
-          <button
-            v-for="(d, i) in g.dubladores.slice(0, 3)"
-            :key="idDaPessoa(d) || d.nome"
-            class="foto"
-            :class="`posicao-${i}`"
-            type="button"
-            :data-nome="d.nome"
-            :aria-label="`${d.nome}, voz de ${g.ator.nome}`"
-            @click="abrir(d)"
-          >
-            <span class="recorte">
-              <img v-if="fotoOk(fotoDe(d))" :src="imagem(fotoDe(d), 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(fotoDe(d))" />
-              <IconeApp nome="pessoa" v-else />
-            </span>
-          </button>
-          <span v-if="g.dubladores.length > 3" class="mais" :title="nomesDoGrupo(g)">+{{ g.dubladores.length - 3 }}</span>
-        </div>
-        <strong class="nome" :title="nomesDoGrupo(g)">
-          {{ g.dubladores.length === 1 ? g.dubladores[0].nome : `${g.dubladores.length} vozes` }}
-        </strong>
-        <span class="papel" :title="`voz de ${g.ator.personagem || g.ator.nome}`">voz de {{ g.ator.personagem || g.ator.nome }}</span>
-        <span v-if="estudiosDoGrupo(g).length" class="estudio">{{ estudiosDoGrupo(g).join(' · ') }}</span>
+      <div v-for="c in visiveis" :key="c.id" class="voz">
+        <button class="foto" type="button" :aria-label="`${c.dublador.nome}, ${vozDe(c.personagens)}`" @click="abrir(c.dublador)">
+          <span class="recorte">
+            <img v-if="fotoOk(fotoDe(c.dublador))" :src="imagem(fotoDe(c.dublador), 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(fotoDe(c.dublador))" />
+            <IconeApp nome="pessoa" v-else />
+          </span>
+        </button>
+        <strong class="nome" :title="c.dublador.nome">{{ c.dublador.nome }}</strong>
+        <span class="papel" :title="c.personagens.join(' · ')">{{ vozDe(c.personagens) }}</span>
+        <span v-if="estudiosDe(c.dublador).length" class="estudio">{{ estudiosDe(c.dublador).join(' · ') }}</span>
       </div>
     </TrilhoComSetas>
   </section>
@@ -351,11 +328,7 @@ function abrir(d) {
 .resumo { color: var(--muted); font-family: var(--ui); font-size: 12px; }
 /* cartão: o retrato em pé (3:4) e, embaixo, cada texto numa linha só (com …) */
 .voz { display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; font-family: var(--ui); }
-.rostos { position: relative; width: 100%; aspect-ratio: 3 / 4; margin-bottom: 8px; }
-.foto {
-  position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer;
-  transition: transform 0.25s ease, filter 0.25s ease;
-}
+.foto { width: 100%; aspect-ratio: 3 / 4; margin-bottom: 8px; padding: 0; border: 0; background: none; cursor: pointer; }
 /* o recorte arredondado fica num elemento interno, para a etiqueta do nome não ser cortada */
 .recorte {
   display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 16px;
@@ -368,31 +341,6 @@ function abrir(d) {
 .foto:hover .recorte, .foto:focus-visible .recorte { border-color: var(--gold); }
 .foto:focus-visible { outline: none; }
 
-/* leque: o 1º na frente, um pouco menor que o quadro; os outros atrás, inclinados para os lados */
-.vozes-2 .foto, .vozes-3 .foto { inset: 6% 14%; }
-.vozes-2 .posicao-0, .vozes-3 .posicao-0 { z-index: 3; }
-.vozes-2 .posicao-1 { z-index: 2; transform: translateX(20%) rotate(8deg) scale(0.9); filter: brightness(0.7); }
-.vozes-3 .posicao-1 { z-index: 2; transform: translateX(-20%) rotate(-8deg) scale(0.88); filter: brightness(0.7); }
-.vozes-3 .posicao-2 { z-index: 1; transform: translateX(20%) rotate(8deg) scale(0.88); filter: brightness(0.7); }
-.vozes-2 .posicao-0 { transform: translateX(-6%); }
-/* sob o mouse (ou o foco do teclado), o de trás vem para a frente e acende */
-.rostos .foto:hover, .rostos .foto:focus-visible { z-index: 5; filter: none; }
-/* mais de 3 vozes: um selo "+N" no canto */
-.mais {
-  position: absolute; right: 4px; bottom: 4px; z-index: 6; display: grid; place-items: center;
-  min-width: 32px; height: 24px; padding: 0 8px; border-radius: 999px; background: rgba(10, 8, 5, 0.85); color: var(--cream);
-  font-size: 11px; font-weight: 800;
-}
-/* o nome do dublador ao passar o mouse (ou focar pelo teclado), dentro do retrato, embaixo */
-.foto::after {
-  content: attr(data-nome); position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 6;
-  max-width: calc(100% - 16px); padding: 4px 8px; border-radius: 6px; background: rgba(10, 8, 5, 0.9); color: var(--cream);
-  font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  pointer-events: none; opacity: 0; transition: opacity 0.15s;
-}
-.foto:hover::after, .foto:focus-visible::after { opacity: 1; }
-/* com uma voz só, o nome já está embaixo do cartão */
-.vozes-1 .foto::after { display: none; }
 .nome, .estudio { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nome { font-size: 13px; line-height: 1.3; }
 .papel { max-width: 100%; color: var(--muted); font-size: 11.5px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

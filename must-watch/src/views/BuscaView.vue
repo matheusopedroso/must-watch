@@ -441,9 +441,11 @@ onMounted(carregarEmAlta)
   color: var(--muted);
   margin: 0 24px;
 }
+/* fora dos containers da página: na mesma largura deles, senão encostava na borda esquerda */
 .mais {
+  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
+  margin: 32px auto 0;
   text-align: center;
-  margin-top: 32px;
 }
 .mais .btn:disabled {
   opacity: 0.55;
