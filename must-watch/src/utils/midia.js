@@ -48,6 +48,9 @@ export function dataCurta(data) {
   return new Date(ano, mes - 1, dia).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
+/* "12 mar. 1965": a curta sem os "de", para linhas apertadas (episódios: topo e cartões) */
+export const dataEnxuta = (data) => dataCurta(data).replaceAll(' de ', ' ')
+
 export function tempoRelativo(ts) {
   if (!ts) return ''
   const dias = Math.floor((Date.now() - ts) / 86400000)

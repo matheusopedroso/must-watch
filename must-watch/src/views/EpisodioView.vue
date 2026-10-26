@@ -25,7 +25,7 @@ import {
   duracaoDoEpisodio as formatarDuracao, linkImdbDoEpisodio, opcoesMaisDoEpisodio, serieParaDublagem as paraDublagem,
   tituloDaAvaliacao,
 } from '@/utils/episodio'
-import { dataCurta as formatarData } from '@/utils/midia'
+import { dataEnxuta } from '@/utils/midia'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { voltarPara } from '@/utils/navegacao'
 import { dadosDoEpisodio, nomeDeArquivo } from '@/utils/cartaoCompartilhar'
@@ -275,7 +275,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
 
             <div class="hero-meta">
               <span>S{{ String(temporada).padStart(2, '0') }}E{{ String(numero).padStart(2, '0') }}</span>
-              <span v-if="episodio.data">{{ formatarData(episodio.data) }}</span>
+              <span v-if="episodio.data">{{ dataEnxuta(episodio.data) }}</span>
               <span v-if="episodio.duracao">{{ formatarDuracao(episodio.duracao) }}</span>
               <span v-if="episodio.nota">★ {{ episodio.nota }}</span>
             </div>

@@ -5,7 +5,7 @@ import {
   abaInicialDoElenco, abasDoElenco, chaveDoEpisodio, duracaoDoEpisodio, gruposDoElenco, linkImdbDoEpisodio,
   opcoesMaisDoEpisodio, serieParaDublagem, tituloDaAvaliacao,
 } from '@/utils/episodio'
-import { dataCurta } from '@/utils/midia'
+import { dataCurta, dataEnxuta } from '@/utils/midia'
 
 test('chave e duração', () => {
   assert.equal(chaveDoEpisodio('serie:1399', 1, 3), 'serie:1399:s1e3')
@@ -49,4 +49,11 @@ test('dataCurta: a mesma em todo o app', () => {
   assert.equal(dataCurta('2024-03'), '2024-03')
   assert.equal(dataCurta(''), '')
   assert.equal(dataCurta(null), '')
+})
+
+test('dataEnxuta: a curta sem os "de"; data incompleta volta como veio', () => {
+  assert.equal(dataEnxuta('2025-11-28'), dataCurta('2025-11-28').replaceAll(' de ', ' '))
+  assert.doesNotMatch(dataEnxuta('2025-11-28'), / de /)
+  assert.equal(dataEnxuta('1965'), '1965')
+  assert.equal(dataEnxuta(null), '')
 })

@@ -19,7 +19,7 @@ import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { voltarPara } from '@/utils/navegacao'
 import { idDaPessoa } from '@/utils/pessoaLocal'
-import { dataCurta as formatarData, plural, rotuloEstreia } from '@/utils/midia'
+import { dataEnxuta, plural, rotuloEstreia } from '@/utils/midia'
 import { dadosDaTemporada, nomeDeArquivo, notasDosEpisodios } from '@/utils/cartaoCompartilhar'
 import { proximoNaoVisto } from '@/utils/temporadas'
 import { dataLocal } from '@/utils/descobrir'
@@ -95,9 +95,6 @@ async function irParaEpisodio(alvo) {
 }
 
 /* ── navegar ─────────────────────────────────────────────────────────────────── */
-
-// "28 nov. 2025": sem os "de", a linha do episódio cabe ao lado da miniatura no celular
-const dataDoEpisodio = (data) => formatarData(data).replaceAll(' de ', ' ')
 
 function abrirEpisodio(episodio) {
   router.push({ name: 'episodio', params: { serieId: serieId.value, temporada: numero.value, episodio: episodio.numero } })
@@ -308,7 +305,7 @@ function compartilhar() {
                 </div>
                 <!-- data, duração e nota numa linha só, alinhadas pelo centro (a ★ de texto descia) -->
                 <div v-if="episodio.data || episodio.duracao || episodio.nota" class="episodio-info d-flex flex-wrap align-center txt-color-muted">
-                  <span v-if="episodio.data">{{ dataDoEpisodio(episodio.data) }}</span>
+                  <span v-if="episodio.data">{{ dataEnxuta(episodio.data) }}</span>
                   <span v-if="episodio.duracao">{{ episodio.duracao }} min</span>
                   <span v-if="episodio.nota" class="episodio-nota d-flex align-center"><IconeApp nome="estrela" />{{ episodio.nota }}</span>
                 </div>
