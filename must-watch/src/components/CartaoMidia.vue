@@ -90,10 +90,10 @@ const nota = computed(() => (mostra('nota') && props.midia.nota && props.midia.v
 // admin: o "D" ao lado do Visto em todo título com dublagem cadastrada (no lugar do selo, se houver)
 const marcaAdmin = useMarcaDublagemAdmin(() => props.midia)
 const selo = useSeloDublado(() => props.midia)
-// mais de uma dublagem (para todos): o microfone com o número, no lugar do "Dublado"
+// mais de uma dublagem (para todos): também ganha o microfone; o número só na dica
 const redublagem = useSeloRedublagem(() => props.midia)
-const dublado = computed(() => selo.value && !marcaAdmin.value && !redublagem.value)
-const temSelo = computed(() => Boolean(props.minhaNota) || Boolean(nota.value) || dublado.value || Boolean(redublagem.value) || (mostra('tipo') && props.midia.tipo === 'serie'))
+const dublado = computed(() => Boolean(selo.value || redublagem.value) && !marcaAdmin.value)
+const temSelo = computed(() => Boolean(props.minhaNota) || Boolean(nota.value) || dublado.value || (mostra('tipo') && props.midia.tipo === 'serie'))
 
 /* o nome embaixo: sempre, menos quando o pôster já o mostra (ver `soPoster`) */
 const mostraNome = computed(() => !props.soPoster || emCena.value)
@@ -139,12 +139,13 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
         <span v-if="mostra('tipo') && midia.tipo === 'serie'" class="selo serie">Série</span>
         <NotaEstrela v-if="minhaNota" class="selo nota sua" :title="`Sua nota: ${minhaNota}`">{{ minhaNota }}</NotaEstrela>
         <NotaEstrela v-else-if="nota" class="selo nota">{{ nota }}</NotaEstrela>
-        <!-- ícone (cabe ao lado da nota e de "Série" no cartão do celular); o nome vai na dica e no leitor -->
-        <span v-if="dublado" class="selo dublado d-flex align-center" title="Dublado no app" role="img" aria-label="Dublado"><IconeApp nome="microfone" /></span>
+        <!-- dublado: só o ícone (com redublagem também — a quantidade fica na dica, não no pôster);
+             o admin já vê o "D" embaixo, então o ícone some para ele -->
         <span
-          v-else-if="redublagem" class="selo dublado d-flex align-center gap-sx" :title="`${redublagem} dublagens brasileiras`"
-          role="img" :aria-label="`${redublagem} dublagens`"
-        ><IconeApp nome="microfone" />{{ redublagem }}</span>
+          v-if="dublado" class="selo dublado d-flex align-center" role="img"
+          :title="redublagem ? `Dublado no app · ${redublagem} dublagens brasileiras` : 'Dublado no app'"
+          :aria-label="redublagem ? `Dublado, ${redublagem} dublagens` : 'Dublado'"
+        ><IconeApp nome="microfone" /></span>
       </div>
     </div>
     <template v-if="mostraNome">
@@ -157,9 +158,20 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
 
 <style scoped>
 .cartao {
+  /* contêiner: o cartão sabe a própria largura (as grades e trilhos dão a largura pela coluna) */
+  container: cartao / inline-size;
   cursor: pointer;
   min-width: 0;
   animation: subir 0.35s ease both;
+}
+/*
+ * cartão estreito (celular: trilhos com 2,4 por linha, grades de 3): no pôster só a nota e a marca
+ * de dublado, uma embaixo da outra — em linha, com o "Série", elas cresciam para a esquerda e
+ * passavam por cima do coração (Quero ver). O "Série" volta nos cartões maiores.
+ */
+@container cartao (max-width: 159px) {
+  .selos { flex-direction: column; align-items: flex-end; }
+  .selo.serie { display: none; }
 }
 /* a faixa do status, colada embaixo do pôster: o trilho apagado e a cor até onde chegou */
 .faixa-status {
