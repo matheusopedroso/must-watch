@@ -7,7 +7,7 @@
  * Hierarquia dos botões na tela: dourado (btn primary small) só para a ação principal da página
  * (entrar com Google); o resto com o botão de contorno do design system (btn contorno smaller);
  * preferências com a chave liga/desliga (Interruptor); sair/desconectar como link (.aj-link).
- * Peças prontas para o corpo: .aj-acoes, .aj-info, .aj-nota, .aj-erro, .aj-link (+ .aj-link-perigo).
+ * Peças prontas para o corpo: .aj-acoes, .aj-info, .aj-nota (com link no texto), .aj-erro, .aj-link (+ .aj-link-perigo).
  */
 import { Comment, Fragment, Text, useSlots } from 'vue'
 
@@ -190,6 +190,16 @@ function temConteudo(nos) {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.55;
+}
+/* link no meio do texto: na cor do app (antes saía o azul/roxo padrão do navegador) */
+:slotted(.aj-nota a) {
+  color: var(--cream);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:slotted(.aj-nota a:hover) {
+  color: var(--gold);
 }
 :slotted(.aj-erro) {
   margin: 0;
