@@ -2,7 +2,8 @@
 /*
  * Cartão "Stremio e Nuvio" em Configurações → Conectar: o link pessoal do addon de catálogos
  * (functions/addon.js). Com ele, o Quero ver, o Continuar assistindo e as listas aparecem dentro
- * desses apps. Só catálogo: o Must Watch não transmite nada.
+ * desses apps. Só catálogo: o Must Watch não transmite nada. O que a pessoa abre lá volta como
+ * "Terminou de ver?" na Início (components/TerminouFora.vue).
  * Recurso pago ('conectarApps'): sem o plano, o botão abre o modal do plano (ui.pedirPlano).
  */
 import { computed, ref, watch } from 'vue'
@@ -98,6 +99,7 @@ async function copiar() {
       <p class="aj-nota">
         No Nuvio: Configurações → Addons → cole o link. Sem o Stremio instalado, use o
         <a :href="linkStremioWeb" target="_blank" rel="noopener">Stremio Web</a>.
+        Quando você abre um filme ou episódio lá, a Início pergunta depois se você terminou.
         O link é só seu: quem tiver ele vê as suas listas.
       </p>
       <div class="aj-info">

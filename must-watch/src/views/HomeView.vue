@@ -10,6 +10,7 @@ import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import SugestoesDaInicio from '@/components/inicio/SugestoesDaInicio.vue'
 import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
+import TerminouFora from '@/components/TerminouFora.vue'
 import QueroVerHoje from '@/components/QueroVerHoje.vue'
 import AgoraNaPluto from '@/components/AgoraNaPluto.vue'
 import SuasEstreias from '@/components/SuasEstreias.vue'
@@ -68,6 +69,8 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
       <!-- o decide-por-mim: nada é consultado enquanto ninguém abrir, então não vai no preguiçoso -->
       <QueroVerHoje v-if="secao === 'hoje'" />
       <template v-else-if="secao === 'continuar'">
+        <!-- o que abriu no Stremio/Nuvio pelo addon: "Terminou de ver?" (só com o recurso pago) -->
+        <TerminouFora v-if="conta.pareceGoogle" />
         <SecaoPreguicosa v-if="conta.pareceGoogle"><ContinuarAssistindo /></SecaoPreguicosa>
       </template>
       <SecaoPreguicosa v-else-if="secao === 'estreias'"><SuasEstreias /></SecaoPreguicosa>

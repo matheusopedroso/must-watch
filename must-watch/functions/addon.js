@@ -3,9 +3,14 @@
  * ('conectarApps', src/utils/planos.js): o "Quero ver", o "Continuar assistindo" e as listas da
  * pessoa aparecem como catálogos dentro desses apps.
  *
- * SÓ CATÁLOGO. O manifesto declara apenas o recurso "catalog": o Must Watch não oferece fontes,
- * vídeos nem legendas. Os títulos vão com o código do IMDb (tt…), que é o que os dois apps usam
- * para abrir a página do título; título sem IMDb fica de fora (lá ele não abriria).
+ * SÓ CATÁLOGO. O Must Watch não oferece fontes, vídeos nem legendas. Os títulos vão com o código
+ * do IMDb (tt…), que é o que os dois apps usam para abrir a página do título; título sem IMDb fica
+ * de fora (lá ele não abriria).
+ *
+ * "TERMINOU?": o manifesto também declara "stream", mas a resposta é SEMPRE vazia ({ streams: [] }).
+ * É só o aviso: quando a pessoa abre um filme ou episódio para assistir, o app pede as fontes a
+ * todos os addons — e aqui isso vira um "começou" em usuarios/{uid}/configuracoes/addon →
+ * comecados.{chave}. A Início pergunta depois se ela terminou (components/TerminouFora.vue).
  *
  * ENDEREÇO PESSOAL: https://mustwatch.com.br/addon/{token}/manifest.json. O token é aleatório
  * (addonTokens/{token} → { uid }); só as funções leem essa coleção. Quem gera e troca é a função
@@ -16,11 +21,14 @@
  *   /addon/{token}/manifest.json
  *   /addon/{token}/catalog/{movie|series}/{catálogo}.json            (mw-quero-ver, mw-continuar, mw-lista-{id})
  *   /addon/{token}/catalog/{movie|series}/{catálogo}/skip=100.json   (as páginas seguintes, de 100)
+ *   /addon/{token}/stream/{movie|series}/{tt…|tt…:temporada:episódio}.json   (o "começou"; nenhuma fonte)
  *
  * CUSTO: as respostas saem com 10 min de cache (CDN do Hosting e os próprios apps). Por resposta:
  * 1 leitura do token + 1 da lista (ou as listas, no manifesto, ou até 150 episódios vistos no
  * Continuar) + 1 consulta ao Auth (o plano, com cache de 10 min na instância). Título sem IMDb
- * guardado pergunta ao TMDB (até 40 por resposta, com cache na instância).
+ * guardado pergunta ao TMDB (até 40 por resposta, com cache na instância). O "começou": 1 leitura do
+ * token + 1 gravação (no máximo 1 a cada 30 min pelo mesmo título, por instância) + 1 consulta ao
+ * TMDB (/find, com cache), sem cache de CDN — senão o pedido não chegaria aqui.
  *
  * Testes em tests/addon.test.mjs (a parte pura: rota, manifesto, metas e a fila do Continuar).
  */
@@ -36,6 +44,7 @@ const MAX_CONSULTAS_TMDB = 40
 const EPISODIOS_LIDOS = 150
 const MAX_CONTINUAR = 40
 const CACHE = 'public, max-age=600, s-maxage=600'
+const INTERVALO_COMECOU = 30 * 60_000
 const TIPO_STREMIO = { filme: 'movie', serie: 'series' }
 
 const tokenValido = (t) => /^[A-Za-z0-9_-]{24,64}$/.test(String(t || ''))
@@ -49,6 +58,12 @@ function lerRota(caminho) {
   const [token, recurso, ...resto] = partes
   if (!tokenValido(token)) return null
   if (recurso === 'manifest.json' && !resto.length) return { token, recurso: 'manifest' }
+  if (recurso === 'stream' && resto.length === 2) {
+    const tipo = resto[0]
+    const m = /^(tt\d{5,10})(?::(\d{1,4}):(\d{1,5}))?\.json$/.exec(decodeURIComponent(resto[1]))
+    if (!m || !Object.values(TIPO_STREMIO).includes(tipo) || (tipo === 'series') !== Boolean(m[2])) return null
+    return { token, recurso: 'stream', tipo, imdb: m[1], ...(m[2] ? { temporada: Number(m[2]), episodio: Number(m[3]) } : {}) }
+  }
   if (recurso !== 'catalog' || resto.length < 2 || resto.length > 3) return null
   const tipo = resto[0]
   if (!Object.values(TIPO_STREMIO).includes(tipo)) return null
@@ -63,7 +78,7 @@ function lerRota(caminho) {
 function versaoDe(catalogos) {
   const texto = catalogos.map((c) => `${c.type}:${c.id}:${c.name}`).join('|')
   const n = Number.parseInt(crypto.createHash('sha1').update(texto).digest('hex').slice(0, 6), 16) % 100000
-  return `1.${n}.0`
+  return `2.${n}.0` // 2: entrou o "stream" (o "começou"); os apps reinstalam o manifesto novo
 }
 
 const temDoTipo = (itens, tipo) => (Array.isArray(itens) ? itens : []).some((i) => i?.tipo === tipo)
@@ -94,10 +109,11 @@ function manifestoDe({ queroVer = [], listas = [], ativo = true } = {}) {
     version: versaoDe(catalogos),
     name: 'Must Watch',
     description: ativo
-      ? 'Seu Quero ver, o Continuar assistindo e as suas listas do Must Watch. Só catálogo: nenhum vídeo.'
+      ? 'Seu Quero ver, o Continuar assistindo e as suas listas do Must Watch. Só catálogo: nenhum vídeo. Quando você abre um título, o Must Watch anota para perguntar depois se você terminou.'
       : 'Os catálogos do Must Watch fazem parte do plano Pro. Veja em mustwatch.com.br → Configurações → Conectar.',
     logo: `${SITE}/icon-512.png`,
-    resources: ['catalog'],
+    // stream: sempre vazio, só o aviso do "começou" (ver o topo do arquivo)
+    resources: ativo ? ['catalog', { name: 'stream', types: ['movie', 'series'], idPrefixes: ['tt'] }] : ['catalog'],
     types: ['movie', 'series'],
     idPrefixes: ['tt'],
     catalogs: catalogos,
@@ -137,6 +153,21 @@ function seriesDoContinuar(episodios = []) {
     if (quando > (vistas.get(m[1]) || 0)) vistas.set(m[1], quando)
   }
   return [...vistas.entries()].sort((a, b) => b[1] - a[1]).slice(0, MAX_CONTINUAR).map(([id]) => Number(id))
+}
+
+/* o "começou" de um filme ou episódio → a chave em comecados (sem ponto: vira caminho no Firestore) */
+const chaveDoComecado = ({ tipo, id, temporada, episodio }) =>
+  (tipo === 'serie' ? `serie:${id}:s${temporada}e${episodio}` : `filme:${id}`)
+
+/* de qual app veio o pedido (o Nuvio se identifica no User-Agent; o resto é o Stremio) */
+const appDoPedido = (userAgent = '') => (/nuvio/i.test(String(userAgent)) ? 'nuvio' : 'stremio')
+
+/* a resposta do /find do TMDB → o título do Must Watch, ou null */
+function tituloDoFind(resposta, tipo) {
+  const r = (tipo === 'serie' ? resposta?.tv_results : resposta?.movie_results)?.[0]
+  if (!r?.id) return null
+  const data = r.first_air_date || r.release_date || ''
+  return { id: Number(r.id), titulo: r.name || r.title || '', poster: r.poster_path || null, ano: data ? Number(data.slice(0, 4)) || null : null }
 }
 
 function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
@@ -223,6 +254,38 @@ function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
   }
 
   const listasDe = (uid) => db.collection('usuarios').doc(uid).collection('listas')
+  const configDe = (uid) => db.collection('usuarios').doc(uid).collection('configuracoes').doc('addon')
+
+  /* ─── o "começou" ─── */
+  const achados = new Map() // "serie:tt…" → título | null
+  async function tituloPeloImdb(tipo, imdb) {
+    const chave = `${tipo}:${imdb}`
+    if (achados.has(chave)) return achados.get(chave)
+    const r = await fetch(`${TMDB_API}/find/${imdb}?external_source=imdb_id&language=pt-BR&api_key=${TMDB_KEY.value()}`)
+    const titulo = r.ok ? tituloDoFind(await r.json(), tipo) : null
+    if (achados.size > 5000) achados.clear()
+    achados.set(chave, titulo)
+    return titulo
+  }
+  const anotados = new Map() // "uid:chave" → quando (não regrava o mesmo título a cada pedido)
+  async function anotarComecou(uid, rota, userAgent) {
+    const tipo = rota.tipo === 'series' ? 'serie' : 'filme'
+    const titulo = await tituloPeloImdb(tipo, rota.imdb)
+    if (!titulo) return
+    const chave = chaveDoComecado({ tipo, id: titulo.id, temporada: rota.temporada, episodio: rota.episodio })
+    const marca = `${uid}:${chave}`
+    if (Date.now() - (anotados.get(marca) || 0) < INTERVALO_COMECOU) return
+    if (anotados.size > 5000) anotados.clear()
+    anotados.set(marca, Date.now())
+    await configDe(uid).set({
+      comecados: {
+        [chave]: {
+          tipo, ...titulo, imdb: rota.imdb, app: appDoPedido(userAgent), quando: Date.now(),
+          ...(tipo === 'serie' ? { temporada: rota.temporada, episodio: rota.episodio } : {}),
+        },
+      },
+    }, { merge: true })
+  }
 
   async function catalogoDaLista(uid, rota, tipo) {
     const idLista = rota.id === 'mw-quero-ver' ? 'quero-ver' : rota.id.replace(/^mw-lista-/, '')
@@ -253,6 +316,14 @@ function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
       const uid = doc.exists ? doc.data()?.uid : null
       if (!uid) return nada(404)
       const ativo = await contaLibera(uid)
+
+      // nenhuma fonte, nunca: só anota o "começou" (sem cache, senão o próximo pedido nem chega)
+      if (rota.recurso === 'stream') {
+        res.set('Cache-Control', 'private, no-store')
+        if (ativo) await anotarComecou(uid, rota, req.get('user-agent')).catch((e) => console.warn('[addon] começou', e?.message || e))
+        res.json({ streams: [], cacheMaxAge: 0 })
+        return
+      }
       res.set('Cache-Control', CACHE)
 
       if (rota.recurso === 'manifest') {
@@ -296,7 +367,7 @@ function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
       throw new HttpsError('permission-denied', 'Conectar ao Stremio e ao Nuvio é do plano pago.')
     }
 
-    const config = db.collection('usuarios').doc(uid).collection('configuracoes').doc('addon')
+    const config = configDe(uid)
     const anterior = (await config.get()).data()?.token
     const lote = db.batch()
     if (tokenValido(anterior)) lote.delete(db.collection('addonTokens').doc(anterior))
@@ -310,10 +381,13 @@ function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
     const token = novoToken()
     const url = `${SITE}/addon/${token}/manifest.json`
     lote.set(db.collection('addonTokens').doc(token), { uid, criadoEm: Date.now() })
-    lote.set(config, { token, url, criadoEm: Date.now() })
+    lote.set(config, { token, url, criadoEm: Date.now() }, { merge: true }) // merge: os "começou" pendentes ficam
     await lote.commit()
     return { url }
   })
 }
 
-module.exports = { registrar, lerRota, manifestoDe, paginaDe, metaDe, seriesDoContinuar, tokenValido, novoToken, versaoDe }
+module.exports = {
+  registrar, lerRota, manifestoDe, paginaDe, metaDe, seriesDoContinuar, tokenValido, novoToken, versaoDe,
+  chaveDoComecado, appDoPedido, tituloDoFind,
+}
