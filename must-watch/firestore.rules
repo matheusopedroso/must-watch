@@ -314,6 +314,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Cache do "Onde assistir" com links (Streaming Availability): só a Cloud Function ondeAssistirLinks.
+    match /streamingLinks/{titulo} {
+      allow read, write: if false;
+    }
+
     // Convites do beta fechado: só o admin lê e grava pelo app.
     // O resgate é feito pela Cloud Function resgatarConvite (Admin SDK).
     match /convites/{codigo} {

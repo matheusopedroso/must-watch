@@ -1,0 +1,131 @@
+{
+ "title": "Oppenheimer",
+ "tmdbId": "movie/872585",
+ "streamingOptions": {
+  "br": [
+   {
+    "service": {
+     "id": "prime",
+     "name": "Prime Video",
+     "homePage": "https://www.primevideo.com/",
+     "themeColorCode": "#00A8E1",
+     "imageSet": {
+      "lightThemeImage": "https://media.movieofthenight.com/services/prime/logo-light-theme.svg",
+      "darkThemeImage": "https://media.movieofthenight.com/services/prime/logo-dark-theme.svg",
+      "whiteImage": "https://media.movieofthenight.com/services/prime/logo-white.svg"
+     }
+    },
+    "type": "rent",
+    "link": "https://www.primevideo.com/detail/0TQ0HYSFFKAO9W3UUIOMSTPUJ7?ref_=atv_dp",
+    "quality": "uhd",
+    "audios": [
+     {
+      "language": "eng"
+     },
+     {
+      "language": "por"
+     }
+    ],
+    "subtitles": [
+     {
+      "closedCaptions": true,
+      "locale": {
+       "language": "por"
+      }
+     }
+    ],
+    "price": {
+     "amount": "9.90",
+     "currency": "BRL",
+     "formatted": "9.90 BRL"
+    },
+    "expiresSoon": false,
+    "availableSince": 1768299091
+   },
+   {
+    "service": {
+     "id": "prime",
+     "name": "Prime Video",
+     "homePage": "https://www.primevideo.com/",
+     "themeColorCode": "#00A8E1",
+     "imageSet": {
+      "lightThemeImage": "https://media.movieofthenight.com/services/prime/logo-light-theme.svg",
+      "darkThemeImage": "https://media.movieofthenight.com/services/prime/logo-dark-theme.svg",
+      "whiteImage": "https://media.movieofthenight.com/services/prime/logo-white.svg"
+     }
+    },
+    "type": "addon",
+    "addon": {
+     "id": "universalplusbr",
+     "name": "Universal+",
+     "homePage": "https://www.primevideo.com/storefront/subscription/universalplusbr",
+     "themeColorCode": "#000000",
+     "imageSet": {
+      "lightThemeImage": "https://media.movieofthenight.com/services/prime/br/addons/universalplusbr/light-theme.png",
+      "darkThemeImage": "https://media.movieofthenight.com/services/prime/br/addons/universalplusbr/dark-theme.png",
+      "whiteImage": "https://media.movieofthenight.com/services/prime/br/addons/universalplusbr/white.svg"
+     }
+    },
+    "link": "https://www.primevideo.com/detail/0TQ0HYSFFKAO9W3UUIOMSTPUJ7?ref_=atv_dp",
+    "quality": "uhd",
+    "audios": [
+     {
+      "language": "eng"
+     },
+     {
+      "language": "por"
+     }
+    ],
+    "subtitles": [
+     {
+      "closedCaptions": true,
+      "locale": {
+       "language": "por"
+      }
+     }
+    ],
+    "expiresSoon": false,
+    "availableSince": 1768299091
+   },
+   {
+    "service": {
+     "id": "prime",
+     "name": "Prime Video",
+     "homePage": "https://www.primevideo.com/",
+     "themeColorCode": "#00A8E1",
+     "imageSet": {
+      "lightThemeImage": "https://media.movieofthenight.com/services/prime/logo-light-theme.svg",
+      "darkThemeImage": "https://media.movieofthenight.com/services/prime/logo-dark-theme.svg",
+      "whiteImage": "https://media.movieofthenight.com/services/prime/logo-white.svg"
+     }
+    },
+    "type": "buy",
+    "link": "https://www.primevideo.com/detail/0TQ0HYSFFKAO9W3UUIOMSTPUJ7?ref_=atv_dp",
+    "quality": "uhd",
+    "audios": [
+     {
+      "language": "eng"
+     },
+     {
+      "language": "por"
+     }
+    ],
+    "subtitles": [
+     {
+      "closedCaptions": true,
+      "locale": {
+       "language": "por"
+      }
+     }
+    ],
+    "price": {
+     "amount": "29.90",
+     "currency": "BRL",
+     "formatted": "29.90 BRL"
+    },
+    "expiresSoon": false,
+    "availableSince": 1768299091
+   }
+  ]
+ }
+}

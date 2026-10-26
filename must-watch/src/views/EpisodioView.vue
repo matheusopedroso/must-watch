@@ -337,7 +337,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
               </div>
             </div>
           </section>
-          <OndeAssistir :provedores="provedoresSerie" :titulo="serie?.name || ''" />
+          <OndeAssistir :provedores="provedoresSerie" :titulo="serie?.name || ''" tipo="serie" :id="serieId" />
           <GaleriaImagens class="galeria-episodio" :imagens="episodio.galeria || []" :titulo="episodio.nome" episodio />
         </div>
         <SecaoAvaliacoes

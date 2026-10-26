@@ -134,7 +134,7 @@ const idRoteiro = (nome) => props.midia.idsRoteiro?.[nome] || null
       </dl>
     </div>
 
-    <OndeAssistir :provedores="midia.provedores" :titulo="midia.titulo" :chave="midia.chave" />
+    <OndeAssistir :provedores="midia.provedores" :titulo="midia.titulo" :chave="midia.chave" :tipo="midia.tipo" :id="midia.id" />
   </div>
 
   <GaleriaImagens :imagens="midia.galeria || []" :titulo="midia.titulo" />
