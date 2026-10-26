@@ -95,13 +95,3 @@ test('o cartão leva ao episódio, ou à página do título', () => {
   assert.equal(destinoDoCartao({ tipo: 'filme', id: 1 }).name, 'detalhes')
 })
 
-test('cartão da série diz quanto falta (sem contar especiais)', () => {
-  const agora = HOJE.getTime()
-  const grupo = { serieChave: 'serie:9', id: 9, episodios: [
-    { temporada: 0, episodio: 1, quando: agora - 1000 }, // especial: não conta
-    ...[1, 2, 3, 4].map((n) => ({ temporada: 1, episodio: n, quando: agora - n * 86_400_000 })),
-  ] }
-  const serie = { name: 'S', duracao: 30, seasons: [{ season_number: 1, episode_count: 10 }], ultimoEpisodio: { temporada: 1, episodio: 10 } }
-  const c = cartaoDaSerie(grupo, { serie, temporada: 1, episodio: { numero: 5, nome: 'E5', duracao: 30 } }, null, HOJE)
-  assert.equal(c.falta, 'Faltam 6 episódios · 3h')
-})

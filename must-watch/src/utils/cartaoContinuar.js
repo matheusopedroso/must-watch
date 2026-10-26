@@ -11,8 +11,6 @@
  * Testes em tests/cartao-continuar.test.mjs.
  */
 import { carimboDeItem } from '@/utils/filaContinuar'
-import { episodiosNoAr } from '@/utils/progressoSerie'
-import { quantoFalta, textoQuantoFalta } from '@/utils/quantoFalta'
 
 export const MAX_ITENS = 30
 
@@ -37,16 +35,6 @@ export function dataFutura(iso, hoje = new Date()) {
   return data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
 }
 
-/* quanto falta para terminar (sem os especiais, como o total no ar) — '' quando em dia */
-function faltaDaSerie(grupo, serie, hoje) {
-  const vistos = grupo.episodios.filter((e) => Number(e.temporada) > 0)
-  const r = quantoFalta({
-    lancados: episodiosNoAr(serie), vistos: vistos.length, duracao: serie.duracao,
-    vistosEm: vistos.map((e) => Number(e.quando || 0)), agora: hoje.getTime(),
-  })
-  return textoQuantoFalta(r)?.linha || ''
-}
-
 /*
  * Série com episódios vistos → cartão do próximo episódio (services/proximoEpisodio.js).
  * A data é a do último episódio ASSISTIDO (não do mais avançado), ou a da série no histórico
@@ -69,8 +57,6 @@ export function cartaoDaSerie(grupo, { serie, temporada, episodio }, registroHis
     poster: serie.poster_path || null,
     // episódio ainda não lançado (você está em dia): o cartão mostra a data de estreia
     estreia: dataFutura(episodio.data, hoje),
-    // "Faltam 14 episódios · ~10h" (utils/quantoFalta.js), com o resumo que já veio para achar o próximo
-    falta: faltaDaSerie(grupo, serie, hoje),
   }
 }
 

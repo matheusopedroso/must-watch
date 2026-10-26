@@ -129,7 +129,6 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
           <span v-if="item.detalhe" class="ponto">·</span>
           {{ item.detalhe }}
         </p>
-        <p v-if="item.falta && !item.estreia" class="continuar-falta">{{ item.falta }}</p>
       </article>
     </div>
   </section>
@@ -301,7 +300,6 @@ font-size: 12px;
   text-overflow: ellipsis;
 }
 
-.continuar-falta { margin: 4px 0 0; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .continuar-meta {
 margin: 4px 0 0;
   color: var(--muted);
