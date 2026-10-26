@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
 import BotaoQueroVer from './BotaoQueroVer.vue'
 import IconeApp from './IconeApp.vue'
+import NotaEstrela from './NotaEstrela.vue'
 import BotaoLista from './BotaoLista.vue'
 import BotaoVisto from './BotaoVisto.vue'
 import MarcaDublagem from './MarcaDublagem.vue'
@@ -136,8 +137,8 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
       ><i /></span>
       <div v-if="temSelo" class="selos">
         <span v-if="mostra('tipo') && midia.tipo === 'serie'" class="selo serie">Série</span>
-        <span v-if="minhaNota" class="selo nota sua" :title="`Sua nota: ${minhaNota}`">★ {{ minhaNota }}</span>
-        <span v-else-if="nota" class="selo nota">★ {{ nota }}</span>
+        <NotaEstrela v-if="minhaNota" class="selo nota sua" :title="`Sua nota: ${minhaNota}`">{{ minhaNota }}</NotaEstrela>
+        <NotaEstrela v-else-if="nota" class="selo nota">{{ nota }}</NotaEstrela>
         <!-- ícone (cabe ao lado da nota e de "Série" no cartão do celular); o nome vai na dica e no leitor -->
         <span v-if="dublado" class="selo dublado d-flex align-center" title="Dublado no app" role="img" aria-label="Dublado"><IconeApp nome="microfone" /></span>
         <span

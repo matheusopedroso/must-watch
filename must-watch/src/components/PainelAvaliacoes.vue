@@ -6,6 +6,7 @@
 */
 import { computed, ref, watch } from "vue";
 import AvaliarMidiaModal from "./AvaliarMidiaModal.vue";
+import NotaEstrela from "./NotaEstrela.vue";
 import { useAvaliacoesStore } from "@/stores/avaliacoes";
 import { useContaStore } from "@/stores/conta";
 import { useUiStore } from "@/stores/ui";
@@ -179,11 +180,8 @@ defineExpose({
         type="button"
         @click="abrirAvaliacao()"
       >
-        {{
-          avaliacaoAtual
-            ? `★ ${avaliacaoAtual.nota}/10 · Editar avaliação`
-            : "★ Avaliar " + rotulo
-        }}
+        <template v-if="avaliacaoAtual"><NotaEstrela>{{ avaliacaoAtual.nota }}/10</NotaEstrela> · Editar avaliação</template>
+        <NotaEstrela v-else>Avaliar {{ rotulo }}</NotaEstrela>
       </button>
 
       <div v-if="minhasAvaliacoesPublicas.length" class="avaliacoes-bloco">
@@ -211,7 +209,7 @@ defineExpose({
                 <span>{{ formatarDataAvaliacao(item.atualizadoEm) }}</span>
               </div>
             </div>
-            <span class="avaliacao-nota">★ {{ item.nota }}/10<template v-if="item.notaDublagem"> · dublagem {{ item.notaDublagem }}/5</template></span>
+            <span class="avaliacao-nota"><NotaEstrela>{{ item.nota }}/10</NotaEstrela><template v-if="item.notaDublagem"> · dublagem {{ item.notaDublagem }}/5</template></span>
           </div>
           <span v-if="item.spoiler" class="avaliacao-spoiler-badge"
             >⚠ Spoiler</span
@@ -271,7 +269,7 @@ defineExpose({
                   <span>{{ formatarDataAvaliacao(item.atualizadoEm) }}</span>
                 </div>
               </div>
-              <span class="avaliacao-nota">★ {{ item.nota }}/10<template v-if="item.notaDublagem"> · dublagem {{ item.notaDublagem }}/5</template></span>
+              <span class="avaliacao-nota"><NotaEstrela>{{ item.nota }}/10</NotaEstrela><template v-if="item.notaDublagem"> · dublagem {{ item.notaDublagem }}/5</template></span>
             </div>
             <div v-if="ehAdmin" class="avaliacao-moderacao">
               <span v-if="item.oculto" class="avaliacao-oculto-badge"

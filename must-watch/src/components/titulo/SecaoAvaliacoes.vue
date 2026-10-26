@@ -16,6 +16,7 @@ import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
 import IconeApp from '@/components/IconeApp.vue'
+import NotaEstrela from '@/components/NotaEstrela.vue'
 import { mediaComVirgula, mediaDaDublagem, rotuloNotaDublagem } from '@/utils/notaDublagem'
 
 const props = defineProps({
@@ -61,7 +62,7 @@ const dataCurta = (valor) => {
       <div>
         <h2 class="titulo-secao">Avaliações</h2>
         <p v-if="media !== null" class="resumo">
-          <span class="media">★ {{ media.toFixed(1).replace('.', ',') }}</span>
+          <NotaEstrela class="media">{{ media.toFixed(1).replace('.', ',') }}</NotaEstrela>
           · {{ visiveis.length }} {{ visiveis.length === 1 ? 'avaliação' : 'avaliações' }}
         </p>
         <p v-if="dublagem.media !== null" class="resumo resumo-dublagem d-flex align-center gap-sx" :title="`Nota da dublagem, de 1 a 5, de quem viu dublado`">
@@ -80,7 +81,7 @@ const dataCurta = (valor) => {
           <strong>{{ a.nome }}</strong>
           <small>{{ dataCurta(a.atualizadoEm) }}</small>
         </span>
-        <span class="nota">★ {{ a.nota }}/10<small v-if="a.notaDublagem" class="nota-dub"> · dublagem {{ a.notaDublagem }}/5 ({{ rotuloNotaDublagem(a.notaDublagem).toLowerCase() }})</small></span>
+        <span class="nota"><NotaEstrela>{{ a.nota }}/10</NotaEstrela><small v-if="a.notaDublagem" class="nota-dub"> · dublagem {{ a.notaDublagem }}/5 ({{ rotuloNotaDublagem(a.notaDublagem).toLowerCase() }})</small></span>
         <span v-if="a.spoiler" class="texto spoiler">⚠ Contém spoilers — toque para ver</span>
         <span v-else-if="a.descricao" class="texto">{{ a.descricao }}</span>
         <span v-else-if="a.tags?.length" class="texto">{{ a.tags.join(' · ') }}</span>
