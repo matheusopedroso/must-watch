@@ -4,8 +4,8 @@ import assert from 'node:assert/strict'
 import { abasDeConfiguracao, itensDoMenu, itensDoPerfil, secaoDaUrl, secaoPorId } from '@/components/perfil/secoes'
 
 test('Configurações: 7 abas na ordem; Admin só para admin', () => {
-  assert.deepEqual(abasDeConfiguracao(true).map((s) => s.id), ['conta', 'importar', 'conteudo', 'aparencia', 'avisos', 'ajuda', 'admin'])
-  assert.deepEqual(abasDeConfiguracao(false).map((s) => s.id), ['conta', 'importar', 'conteudo', 'aparencia', 'avisos', 'ajuda'])
+  assert.deepEqual(abasDeConfiguracao(true).map((s) => s.id), ['conta', 'importar', 'conectar', 'conteudo', 'aparencia', 'avisos', 'ajuda', 'admin'])
+  assert.deepEqual(abasDeConfiguracao(false).map((s) => s.id), ['conta', 'importar', 'conectar', 'conteudo', 'aparencia', 'avisos', 'ajuda'])
   assert.equal(secaoPorId('avisos').titulo, 'Notificações') // o id ficou: é o link das notificações já enviadas
   assert.ok(abasDeConfiguracao(true).every((s) => s.titulo && s.descricao && s.icone && s.layout))
 })

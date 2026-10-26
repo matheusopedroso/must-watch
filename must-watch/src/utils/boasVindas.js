@@ -105,14 +105,14 @@ export function concluirBoasVindas(armazenamento = armazenamentoPadrao()) {
 /*
  * O Trakt devolve a pessoa para /ajustes?trakt=connected (functions/index.js). Sem ?aba, o
  * Perfil abre na lista e o cartão do Trakt (que conclui a conexão) nem aparece: leva para a
- * aba Importar — ou de volta às boas-vindas, se ela conectou de lá. null = segue como está.
+ * aba Conectar — ou de volta às boas-vindas, se ela conectou de lá. null = segue como está.
  */
 export function retornoDoTrakt(query = {}, pendentes = false) {
   if (typeof query.trakt !== 'string' || query.aba) return null
   const extra = { trakt: query.trakt, ...(typeof query.motivo === 'string' ? { motivo: query.motivo } : {}) }
   return pendentes
     ? { name: 'boas-vindas', query: extra, replace: true }
-    : { name: 'ajustes', query: { aba: 'importar', ...extra }, replace: true }
+    : { name: 'ajustes', query: { aba: 'conectar', ...extra }, replace: true }
 }
 
 /*

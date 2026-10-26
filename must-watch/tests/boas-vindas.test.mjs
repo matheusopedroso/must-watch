@@ -79,7 +79,7 @@ test('estado: marca uma vez por aparelho, lembra o passo, desfaz se o código fa
 })
 
 test('retornoDoTrakt: Perfil sem ?aba vai para Importar; nas boas-vindas, volta para elas', () => {
-  assert.deepEqual(retornoDoTrakt({ trakt: 'connected' }, false), { name: 'ajustes', query: { aba: 'importar', trakt: 'connected' }, replace: true })
+  assert.deepEqual(retornoDoTrakt({ trakt: 'connected' }, false), { name: 'ajustes', query: { aba: 'conectar', trakt: 'connected' }, replace: true })
   assert.deepEqual(retornoDoTrakt({ trakt: 'error', motivo: 'Estado expirado' }, true), { name: 'boas-vindas', query: { trakt: 'error', motivo: 'Estado expirado' }, replace: true })
   assert.equal(retornoDoTrakt({ trakt: 'connected', aba: 'importar' }, false), null) // já na seção
   assert.equal(retornoDoTrakt({}, true), null)

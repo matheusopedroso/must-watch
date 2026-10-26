@@ -117,6 +117,14 @@
         "function": { "functionId": "mapaDoSite", "region": "southamerica-east1" }
       },
       {
+        "comment": "o addon de catálogos do Stremio e do Nuvio (Configurações → Conectar): /addon/{token}/manifest.json e /catalog/... Ver functions/addon.js",
+        "source": "/addon/**",
+        "function": {
+          "functionId": "addon",
+          "region": "southamerica-east1"
+        }
+      },
+      {
         "source": "**",
         "destination": "/app.html"
       }

@@ -19,6 +19,7 @@ import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import TopoPagina from '@/components/TopoPagina.vue'
 import BotaoVoltar from '@/components/BotaoVoltar.vue'
 import TraktIntegracao from '@/components/TraktIntegracao.vue'
+import ConectarApps from '@/components/ajustes/ConectarApps.vue'
 import LetterboxdImportar from '@/components/ajustes/LetterboxdImportar.vue'
 import NetflixImportar from '@/components/ajustes/NetflixImportar.vue'
 import ContaGoogle from '@/components/ContaGoogle.vue'
@@ -133,9 +134,13 @@ async function solicitarConteudoAdulto() {
       </template>
 
       <template v-else-if="secao.id === 'importar'">
-        <TraktIntegracao />
         <LetterboxdImportar />
         <NetflixImportar />
+      </template>
+
+      <template v-else-if="secao.id === 'conectar'">
+        <TraktIntegracao />
+        <ConectarApps />
       </template>
 
       <template v-else-if="secao.id === 'conteudo'">

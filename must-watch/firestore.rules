@@ -309,6 +309,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Links do addon do Stremio e do Nuvio (token → uid): só as Cloud Functions addon e addonLink.
+    match /addonTokens/{token} {
+      allow read, write: if false;
+    }
+
     // Convites do beta fechado: só o admin lê e grava pelo app.
     // O resgate é feito pela Cloud Function resgatarConvite (Admin SDK).
     match /convites/{codigo} {

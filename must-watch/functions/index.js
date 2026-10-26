@@ -1155,3 +1155,5 @@ require('./copiaSeguranca').registrar(exports, { db, REGION_OPTIONS })
 require('./pendencias').registrar(exports, { db, REGION_OPTIONS })
 // as notas do IMDb de cada episódio (plano pago), com a mesma chave do OMDb das notas acima
 require('./notasEpisodios').registrar(exports, { db, REGION_OPTIONS, OMDB_KEY })
+// o addon de catálogos para o Stremio e o Nuvio (Configurações → Conectar, plano pago)
+require('./addon').registrar(exports, { db, REGION_OPTIONS, TMDB_KEY })

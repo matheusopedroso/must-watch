@@ -15,7 +15,8 @@
  */
 export const SECOES = [
   { id: 'conta', titulo: 'Conta', descricao: 'Seu perfil, a conta Google e o seu plano', icone: 'conta', layout: 'colunas' },
-  { id: 'importar', titulo: 'Importar', descricao: 'Trakt, Letterboxd e Netflix: traga o que você já viu', icone: 'importar', layout: 'colunas' },
+  { id: 'importar', titulo: 'Importar', descricao: 'Letterboxd e Netflix: traga o que você já viu', icone: 'importar', layout: 'colunas' },
+  { id: 'conectar', titulo: 'Conectar', descricao: 'Trakt, Stremio e Nuvio: o Must Watch junto dos apps que você usa', icone: 'conectar', layout: 'colunas' },
   { id: 'conteudo', titulo: 'Conteúdo', descricao: 'Streamings, seções da Início, região e o que não mostrar', icone: 'conteudo', layout: 'colunas' },
   { id: 'aparencia', titulo: 'Aparência', descricao: 'Cor, cartões, abas da barra e a tela de abertura', icone: 'aparencia', layout: 'colunas' },
   { id: 'avisos', titulo: 'Notificações', descricao: 'Episódio novo, estreias, vozes e avisos no celular', icone: 'avisos', layout: 'lista' },
@@ -39,9 +40,9 @@ const aba = (id, extra = {}) => ({ name: 'ajustes', query: { aba: id, ...extra }
 
 /* as linhas que levam a algum lugar (Perfil e menu escolhem quais mostrar) */
 const ITENS = {
-  configuracoes: { id: 'configuracoes', titulo: 'Configurações', descricao: 'Conta, importar, conteúdo, aparência, notificações e ajuda', icone: 'ajustes', para: aba('conta') },
+  configuracoes: { id: 'configuracoes', titulo: 'Configurações', descricao: 'Conta, importar, conectar, conteúdo, aparência, notificações e ajuda', icone: 'ajustes', para: aba('conta') },
   editar: { id: 'editar', titulo: 'Editar perfil', descricao: 'Nome, foto e banner', icone: 'editar', para: aba('conta', { editar: '1' }), soGoogle: true },
-  importar: { id: 'importar', titulo: 'Importar', descricao: 'Trakt, Letterboxd e Netflix', icone: 'importar', para: aba('importar') },
+  importar: { id: 'importar', titulo: 'Importar', descricao: 'Letterboxd e Netflix', icone: 'importar', para: aba('importar') },
   plano: {
     id: 'plano', titulo: 'Seu plano', descricao: 'O que está liberado para você e o que vem nos outros planos',
     icone: 'plano', para: { name: 'planos' },
