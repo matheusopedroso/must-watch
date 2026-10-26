@@ -13,6 +13,7 @@ import { useInstalacaoStore } from '@/stores/instalacao'
 import { useUiStore } from '@/stores/ui'
 import { GUIAS_APARELHO } from '@/utils/instalacao'
 import { descricaoDoAparelho } from '@/utils/navegador'
+import ArteTopo from '@/components/ArteTopo.vue'
 
 const instalacao = useInstalacaoStore()
 const ui = useUiStore()
@@ -35,8 +36,10 @@ async function instalar() {
 </script>
 
 <template>
-  <div class="instalar d-grid gap-md m-i-auto p-bl-md p-i-default">
-    <header class="d-grid gap-default txt-align-center">
+  <div class="instalar d-grid gap-md m-i-auto p-b-md p-i-default">
+    <!-- a arte das telas de conteúdo atrás do topo (ArteTopo) -->
+    <header class="topo-instalar d-grid gap-default txt-align-center">
+      <ArteTopo />
       <img class="logo m-i-auto radius-default" src="/icon-192.png" alt="" width="72" height="72" />
       <h1 class="titulo-pagina">Instale o Must Watch</h1>
       <p class="sub">Leva menos de um minuto e não ocupa quase nada de espaço.</p>
@@ -84,6 +87,7 @@ async function instalar() {
 </template>
 
 <style scoped>
+.topo-instalar { position: relative; isolation: isolate; padding: 56px 0 16px; } /* o respiro de cima fica aqui: a arte começa no topo dele */
 .instalar { width: min(560px, 100%); }
 .logo { display: block; filter: drop-shadow(0 8px 24px rgba(var(--gold-rgb), 0.35)); }
 h1 { margin: 0; font-family: var(--display); font-size: clamp(1.75rem, 6vw, 2.25rem); }

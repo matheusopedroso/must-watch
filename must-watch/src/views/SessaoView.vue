@@ -15,6 +15,7 @@ import { useSessaoStore, FILTROS_CONTEUDO, FILTROS_RAPIDOS } from '@/stores/sess
 import { useUiStore } from '@/stores/ui'
 import { temChave } from '@/services/tmdb/cliente'
 import { chaveData } from '@/utils/midia'
+import ArteTopo from '@/components/ArteTopo.vue'
 
 const config = useConfigStore()
 const sessao = useSessaoStore()
@@ -101,6 +102,9 @@ const mensagemErro = computed(() => {
 </script>
 
 <template>
+  <!-- o topo (a semana e o "Hoje é dia de…") com a arte das telas de conteúdo atrás (ArteTopo) -->
+  <div class="topo-sessao">
+  <ArteTopo />
   <div ref="trilho" class="semana-trilho">
     <nav class="semana" aria-label="Programação da semana">
       <button
@@ -132,6 +136,7 @@ const mensagemErro = computed(() => {
 
     <ModalAgenda v-if="plano.pode('agenda')" :aberto="editandoAgenda" @fechar="editandoAgenda = false" />
   </header>
+  </div>
 
   <div class="tipo-trilho">
     <nav class="tipos-conteudo" aria-label="Tipo de conteúdo">
@@ -216,6 +221,8 @@ const mensagemErro = computed(() => {
 </template>
 
 <style scoped>
+/* o topo com a arte: ela vai atrás (ArteTopo, z-index -1) */
+.topo-sessao { position: relative; isolation: isolate; padding-bottom: 24px; }
 .semana-trilho {
   overflow-x: auto;
   scrollbar-width: none;
