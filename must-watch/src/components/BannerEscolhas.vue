@@ -592,5 +592,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   .acoes .botao-redondo :deep(svg),
   .acoes .botao-redondo > svg { width: 17px; height: 17px; }
   .onde-logo { width: 24px; height: 24px; }
+  /* as bolinhas no meio, embaixo do texto (no canto direito ficavam soltas na tela estreita) */
+  .tela-cheia .controles { left: 0; right: 0; display: flex; justify-content: center; }
 }
 </style>
