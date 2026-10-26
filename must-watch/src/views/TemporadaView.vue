@@ -96,6 +96,9 @@ async function irParaEpisodio(alvo) {
 
 /* ── navegar ─────────────────────────────────────────────────────────────────── */
 
+// "28 nov. 2025": sem os "de", a linha do episódio cabe ao lado da miniatura no celular
+const dataDoEpisodio = (data) => formatarData(data).replaceAll(' de ', ' ')
+
 function abrirEpisodio(episodio) {
   router.push({ name: 'episodio', params: { serieId: serieId.value, temporada: numero.value, episodio: episodio.numero } })
 }
@@ -290,7 +293,7 @@ function compartilhar() {
                   v-if="episodio.imagem"
                   :src="imagem(episodio.imagem, 'm')"
                   :srcset="srcsetCena(episodio.imagem)"
-                  sizes="(max-width: 560px) 120px, (max-width: 760px) 100vw, 320px"
+                  sizes="(max-width: 560px) 128px, (max-width: 760px) 100vw, 320px"
                   :alt="`${episodio.numero}. ${episodio.nome}`"
                   loading="lazy"
                   decoding="async"
@@ -299,36 +302,38 @@ function compartilhar() {
                 <span v-if="vistoEp(episodio.numero)" class="episodio-selo" :title="reacaoEp(episodio.numero)?.rotulo">{{ reacaoEp(episodio.numero)?.emoji || '✓' }} VISTO</span>
               </div>
               <div class="episodio-corpo">
-                <div class="episodio-meta">
-                  <span>EP. {{ episodio.numero }}</span>
-                  <span v-if="episodio.data">{{ formatarData(episodio.data) }}</span>
-                  <span v-if="episodio.duracao">{{ episodio.duracao }} min</span>
-                </div>
+                <span class="episodio-meta">EP. {{ episodio.numero }}</span>
                 <div class="episodio-titulo">
                   <h3>{{ episodio.nome }}</h3>
-                  <button
-                    class="botao-redondo episodio-olho"
-                    :class="{ on: vistoEp(episodio.numero) }"
-                    :aria-label="vistoEp(episodio.numero) ? 'Desmarcar episódio como visto' : 'Marcar episódio como visto'"
-                    :title="vistoEp(episodio.numero) ? 'Desmarcar episódio como visto' : 'Marcar episódio como visto'"
-                    @click.stop="alternarEpisodio(episodio)"
-                  >
-                    <svg v-if="vistoEp(episodio.numero)" viewBox="0 0 24 24" aria-hidden="true"><path class="check" d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-                    <IconeApp nome="olho" v-else />
-                  </button>
+                </div>
+                <!-- data, duração e nota numa linha só, alinhadas pelo centro (a ★ de texto descia) -->
+                <div v-if="episodio.data || episodio.duracao || episodio.nota" class="episodio-info d-flex flex-wrap align-center txt-color-muted">
+                  <span v-if="episodio.data">{{ dataDoEpisodio(episodio.data) }}</span>
+                  <span v-if="episodio.duracao">{{ episodio.duracao }} min</span>
+                  <span v-if="episodio.nota" class="episodio-nota d-flex align-center"><IconeApp nome="estrela" />{{ episodio.nota }}</span>
                 </div>
                 <!-- acabou de marcar: "Como foi?" por alguns segundos (utils/reacoes.js) -->
                 <ReacoesEpisodio
                   v-if="reagindo === episodio.numero"
+                  class="episodio-reacoes"
                   compacta
                   :valor="reacaoEp(episodio.numero)?.id || null"
                   @escolher="reagir(episodio, $event)"
                 />
-                <p>{{ episodio.sinopse || 'Sinopse ainda não disponível.' }}</p>
-                <div v-if="episodio.nota" class="episodio-acoes">
-                  <span class="episodio-nota">★ {{ episodio.nota }}</span>
-                </div>
               </div>
+              <!-- fora do corpo: no celular ocupa a largura toda do cartão, embaixo da miniatura -->
+              <p class="episodio-sinopse">{{ episodio.sinopse || 'Sinopse ainda não disponível.' }}</p>
+              <!-- visto: no canto de cima à direita do cartão -->
+              <button
+                class="botao-redondo episodio-olho"
+                :class="{ on: vistoEp(episodio.numero) }"
+                :aria-label="vistoEp(episodio.numero) ? 'Desmarcar episódio como visto' : 'Marcar episódio como visto'"
+                :title="vistoEp(episodio.numero) ? 'Desmarcar episódio como visto' : 'Marcar episódio como visto'"
+                @click.stop="alternarEpisodio(episodio)"
+              >
+                <svg v-if="vistoEp(episodio.numero)" viewBox="0 0 24 24" aria-hidden="true"><path class="check" d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                <IconeApp nome="olho" v-else />
+              </button>
             </article>
           </div>
           <p v-else class="episodios-vazio">Nenhum episódio disponível para esta temporada.</p>
@@ -395,7 +400,7 @@ function compartilhar() {
 <style scoped lang="scss">
 
 .original { color: var(--muted); font-size: 12px; font-style: italic; margin: 0 0 16px; }
-.serie-link { display: block; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--ui); text-align: left; }
+.serie-link { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--ui); text-align: inherit; }
 .serie-link:hover { color: var(--gold); text-decoration: underline; }
 .classif { color: var(--cream); font-weight: 800; border: 1px solid rgba(244, 237, 224, 0.3); border-radius: 5px; padding: 4px 8px; }
 /* o banner é o da página do título (_hero-banner.scss); o conteúdo embaixo, na mesma largura dele */
@@ -478,7 +483,9 @@ function compartilhar() {
   --altura-estimada: 180px; /* lista longa: altura reservada antes de desenhar (no celular compacto, menos) */
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-rows: auto 1fr;
+  grid-template-areas: 'capa corpo' 'capa sinopse';
+  gap: 0 16px;
   overflow: hidden;
   border: 1px solid rgba(244, 237, 224, 0.08);
   border-radius: 16px;
@@ -530,14 +537,14 @@ function compartilhar() {
   font-weight: 900;
   letter-spacing: 0.1em;
 }
+.episodio-capa { grid-area: capa; }
 .episodio-corpo {
-  padding: 16px 16px 16px 0;
+  grid-area: corpo;
+  padding: 16px 56px 8px 0; /* à direita, o espaço do visto (o texto não passa por baixo) */
   text-align: left;
 }
 .episodio-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  display: block;
   color: var(--muted);
   font-size: 11px;
   font-weight: 800;
@@ -550,8 +557,10 @@ function compartilhar() {
   font-family: var(--display);
   font-size: 1.15rem;
 }
-.episodio-corpo p {
+.episodio-sinopse {
+  grid-area: sinopse;
   margin: 0;
+  padding: 0 16px 16px 0;
   color: rgba(246, 239, 221, 0.66);
   font-size: 12.5px;
   line-height: 1.62;
@@ -560,19 +569,13 @@ function compartilhar() {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.episodio-titulo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 8px 0 4px;
-}
-.episodio-titulo h3 {
-  margin: 0;
-  min-width: 0;
-}
+.episodio-titulo { margin: 8px 0; }
+.episodio-titulo h3 { margin: 0; min-width: 0; }
+.episodio-item { position: relative; }
 .episodio-olho {
-  flex: 0 0 auto;
+  position: absolute;
+  top: 16px;
+  right: 16px;
   margin: 0;
 }
 .episodio-olho.on {
@@ -582,17 +585,13 @@ function compartilhar() {
   stroke: #0e1a18;
   stroke-width: 2.6;
 }
-.episodio-acoes {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-}
-.episodio-nota {
-  color: var(--gold);
-  font-size: 11px;
-  font-weight: 800;
-}
+.episodio-info { gap: 0 16px; overflow: hidden; font-size: 12px; line-height: 16px; }
+/* separador "·" no meio do espaço antes de cada item; o do primeiro de cada linha fica fora da
+   caixa e é cortado (overflow) — se a linha quebrar, ela não começa com um "·" solto */
+.episodio-info > span { position: relative; }
+.episodio-info > span::before { content: '·'; position: absolute; left: -10px; color: var(--muted); font-weight: 400; }
+.episodio-nota { color: var(--gold); font-weight: 700; }
+.episodio-nota svg { width: 12px; height: 12px; margin-right: 4px; fill: currentColor; stroke: none; }
 .episodio-esqueleto {
   min-height: 132px;
 }
@@ -649,11 +648,11 @@ function compartilhar() {
 @media (max-width: 760px) {
   .acoes-secundarias   .episodios-cabecalho { align-items: flex-start; flex-direction: column; gap: 8px; }
   .episodios-cabecalho-acoes { justify-content: flex-start; width: 100%; }
-  .episodio-item { grid-template-columns: 1fr; gap: 0; }
+  .episodio-item { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: 'capa' 'corpo' 'sinopse'; gap: 0; }
   .episodio-capa { min-height: 170px; }
   .episodio-capa img, .episodio-capa-vazia { min-height: 170px; }
-  .episodio-corpo { padding: 16px 16px 16px; }
-  .episodio-acoes { align-items: flex-start; flex-wrap: wrap; }
+  .episodio-corpo { padding: 16px 16px 8px; }
+  .episodio-sinopse { padding: 0 16px 16px; }
   .modal-episodios-backdrop { padding: 16px; place-items: end center; }
   .modal-episodios { max-height: 88vh; border-radius: 18px 18px 0 0; }
   .modal-episodios-cabecalho { padding: 16px 16px 16px; }
@@ -666,21 +665,38 @@ function compartilhar() {
  * Antes cada episódio era a cena na largura toda + o texto (16 episódios ≈ 5.500px de página).
  */
 @media (max-width: 560px) {
+  /*
+   * cartão compacto: miniatura 16:9 + número, data, duração e nota + o nome (com o olho) na
+   * primeira linha; a sinopse embaixo, na largura toda (antes ficava espremida ao lado da imagem).
+   * O .episodio-corpo vira `display: contents` para os filhos entrarem na grade do cartão.
+   */
+  /* o topo encosta menos nas abas (a cápsula já tem 32px em cima) */
+  section.hero.hero-celular { padding-bottom: 8px; }
   .episodios-lista { gap: 8px; }
-  .episodio-item { --altura-estimada: 104px; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; align-items: start; border-radius: 12px; }
+  .episodio-item {
+    --altura-estimada: 136px;
+    grid-template-columns: 128px minmax(0, 1fr);
+    grid-template-areas: 'capa corpo' 'sinopse sinopse';
+    gap: 8px 16px;
+    padding: 8px 8px 16px;
+    border-radius: 16px;
+  }
+  .episodio-capa { aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; }
   .episodio-capa, .episodio-capa img, .episodio-capa-vazia { min-height: 0; }
-  .episodio-capa { aspect-ratio: 16 / 9; margin: 8px 0 8px 8px; overflow: hidden; border-radius: 8px; }
   .episodio-capa-vazia { font-size: 1rem; }
   .episodio-selo { left: 4px; bottom: 4px; padding: 2px 4px; }
-  .episodio-corpo { padding: 8px 8px 8px 0; }
-  .episodio-meta { gap: 4px 8px; }
-  .episodio-titulo { gap: 8px; margin: 4px 0; }
+  /* número, nome e a linha de data/duração/nota juntos, no meio da altura da miniatura */
+  .episodio-corpo { align-self: center; padding: 0; }
+  /* o visto fica no canto: só o número e o nome (na altura dele) abrem espaço */
+  .episodio-meta, .episodio-titulo { padding-right: 32px; }
+  .episodio-olho { top: 8px; right: 8px; }
+  .episodio-meta { font-size: 10.5px; }
   .episodio-corpo h3 {
     font-size: 0.95rem; line-height: 1.25;
     overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   }
-  .episodio-corpo p { font-size: 12px; line-height: 1.5; -webkit-line-clamp: 2; }
-  .episodio-acoes { margin-top: 4px; }
+  .episodio-sinopse { padding: 0 8px; font-size: 12px; line-height: 1.5; -webkit-line-clamp: 2; }
+  .episodio-esqueleto { min-height: 136px; }
   .ir-proximo { width: 100%; }
 }
 </style>
