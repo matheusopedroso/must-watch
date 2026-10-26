@@ -11,6 +11,9 @@
     min-height: 0;
   }
   /* a cena no tamanho natural: "cover" num topo alto ampliava a imagem 2× e borrava */
+  /* embaixo, pouco: a cápsula das abas logo abaixo já tem 32px em cima. `section.hero.` para vencer
+     o .hero das páginas de pessoa (_pessoa.scss, usado também em temporada e episódio) */
+  section.hero.hero-celular { padding-bottom: 8px; }
   section.hero-celular .hero-backdrop {
     opacity: 1; filter: none; transform: none;
     background-size: 100% auto; background-position: center top; background-repeat: no-repeat;
@@ -35,14 +38,24 @@
   section.hero-celular .hero-meta,
   section.hero-celular .notas-linha { justify-content: center; }
   section.hero-celular .serie-progresso { margin-left: auto; margin-right: auto; }
-  /* as ações: colunas do mesmo tamanho (1/5 da largura), centralizadas quando são menos de 5
-     (antes ficavam presas à esquerda, desalinhadas do resto do topo) */
+  /*
+   * as ações: colunas do mesmo tamanho (1/5 da largura), centralizadas quando são menos de 5
+   * (antes ficavam presas à esquerda). Com mais de 5 (episódio), a linha desliza para o lado e a
+   * sexta aparece pela metade na borda, mostrando que tem mais; `safe` evita cortar a primeira.
+   */
   section.hero-celular .linha-acoes {
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: calc((100% - 16px) / 5);
-    justify-content: center;
+    justify-content: safe center;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
   }
+  section.hero-celular .linha-acoes::-webkit-scrollbar { display: none; }
+  section.hero-celular .linha-acoes:has(> :nth-child(6)) { grid-auto-columns: calc((100% - 16px) / 5.5); }
   section.hero-celular .hero-extra { grid-column: 1 / -1; }
   section.hero-celular .tipo-label { padding: 4px 8px; font-size: 10.5px; }
   section.hero-celular h1 { font-size: clamp(1.45rem, 7vw, 1.9rem); margin: 8px 0 4px; }

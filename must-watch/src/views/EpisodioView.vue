@@ -4,7 +4,7 @@
  * useElencoDoEpisodio; a dublagem (da série, filtrada pela temporada), useDublagemDoEpisodio;
  * as regras, utils/episodio.js. Aqui ficam as ações da tela: visto, avaliar, compartilhar.
  */
-import { computed, defineAsyncComponent, nextTick, ref, watchEffect } from 'vue'
+import { computed, defineAsyncComponent, ref, watchEffect } from 'vue'
 import { seoEpisodio, seoNaoEncontrado } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
 import { imagem, imagemFundo, srcsetBanner, srcsetCena } from '@/services/tmdb/imagens'
@@ -124,13 +124,6 @@ const painelAvaliacoes = ref(null)
 async function abrirAvaliacao() {
   if (!(await ui.exigirLogin('avaliar', () => painelAvaliacoes.value?.abrirAvaliacao()))) return
   painelAvaliacoes.value?.abrirAvaliacao()
-}
-// "Avaliações" do topo: leva até a seção, na aba Detalhes
-const secaoAvaliacoes = ref(null)
-async function irParaAvaliacoes() {
-  aba.value = 'detalhes'
-  await nextTick()
-  secaoAvaliacoes.value?.$el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 const minhaAvaliacao = computed(() => (chaveEpisodio.value ? avaliacoes.obter(chaveEpisodio.value) : null))
 const tituloAvaliacao = computed(() => tituloDaAvaliacao({
@@ -299,9 +292,6 @@ const montarCartao = useJaAbriu(cartaoAberto)
                 :titulo="minhaAvaliacao ? 'Editar sua avaliação' : 'Avaliar o episódio'"
                 @click="abrirAvaliacao()"
               ><IconeApp nome="estrela" /></AcaoIcone>
-              <AcaoIcone rotulo="Avaliações" titulo="Ver as avaliações do episódio" @click="irParaAvaliacoes">
-                <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4Z" /><path d="M8 9h8M8 12h5" /></svg>
-              </AcaoIcone>
               <AcaoIcone
                 v-if="podeCompartilharCartao"
                 rotulo="Imagem"
@@ -351,7 +341,6 @@ const montarCartao = useJaAbriu(cartaoAberto)
         </div>
         <SecaoAvaliacoes
           v-if="aba === 'detalhes' && chaveEpisodio"
-          ref="secaoAvaliacoes"
           :chave="chaveEpisodio"
           :titulo="tituloAvaliacao"
           rotulo="episódio"

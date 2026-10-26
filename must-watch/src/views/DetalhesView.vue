@@ -711,7 +711,7 @@ body.modal-aberto { overflow: hidden; }
 }
 /* celular: o topo compartilhado (_hero-celular.scss) cuida do resto; aqui só a sinopse e o espaço */
 @media (max-width: 560px) {
-  .hero.hero-titulo { min-height: 0; display: block; padding: max(96px, 34vw) 16px 24px; }
+  .hero.hero-titulo { min-height: 0; display: block; padding: max(96px, 34vw) 16px 8px; }
   .generos { font-size: 12px; }
 }
 

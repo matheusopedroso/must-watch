@@ -670,8 +670,6 @@ function compartilhar() {
    * primeira linha; a sinopse embaixo, na largura toda (antes ficava espremida ao lado da imagem).
    * O .episodio-corpo vira `display: contents` para os filhos entrarem na grade do cartão.
    */
-  /* o topo encosta menos nas abas (a cápsula já tem 32px em cima) */
-  section.hero.hero-celular { padding-bottom: 8px; }
   .episodios-lista { gap: 8px; }
   .episodio-item {
     --altura-estimada: 136px;
