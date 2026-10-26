@@ -7,7 +7,7 @@
  * pergunta de boas-vindas sobre os streamings.
  */
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import SugestoesDaInicio from '@/components/inicio/SugestoesDaInicio.vue'
 import ContinuarAssistindo from '@/components/ContinuarAssistindo.vue'
 import QueroVerHoje from '@/components/QueroVerHoje.vue'
@@ -54,6 +54,11 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
 
 <template>
   <div class="home" :class="{ 'com-banner': comBanner }">
+    <!-- celular: a Início não tem o menu do topo, então o logo fica sozinho no canto, por cima do
+         banner (ou do começo da página, sem banner) — rola junto com a página -->
+    <RouterLink to="/" class="logo-celular" aria-label="Must Watch, início">
+      <img src="/must-watch-logo-branca.svg" alt="Must Watch" width="96" height="41" />
+    </RouterLink>
     <!-- Seções na ordem da pessoa (padrão em utils/secoesInicio.js: primeiro o que é seu —
          continuar e as suas estreias —, depois as sugestões e o que puxa pelo gosto, a dublagem
          e o grátis). Desligada nem é montada. -->
@@ -97,6 +102,17 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
 /* celular: sem o menu do topo, a página sobe e o título fica no alto */
 @media (max-width: 560px) {
   .home { margin-top: calc(-1 * var(--topo-pagina) + env(safe-area-inset-top, 0px) + 16px); padding-top: 0; }
+}
+/* o logo do celular: no canto de cima, por cima de tudo (o .wrap é o posicionado: top 0 da página) */
+.logo-celular { display: none; }
+@media (max-width: 560px) {
+  .logo-celular {
+    position: absolute; z-index: 6; display: block; line-height: 0;
+    top: calc(env(safe-area-inset-top, 0px) + 16px); left: var(--margem-lateral); width: 88px;
+  }
+  .logo-celular img { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.55)); }
+  /* sem banner, a primeira seção desce para o logo caber em cima dela */
+  .home:not(.com-banner) { padding-top: 56px; }
 }
 /* banner no topo: a página começa no alto da tela (o banner passa por baixo do menu e do relógio) */
 .home.com-banner { margin-top: calc(-1 * var(--topo-pagina)); padding-top: 0; }

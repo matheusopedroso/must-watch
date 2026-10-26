@@ -6,15 +6,21 @@
  *
  * Quando a assinatura existir, é aqui que entra o botão de assinar: as telas que chamam
  * ui.pedirPlano não precisam mudar.
+ * "Ver os planos" leva a /planos já apontando o recurso (?recurso=, que a página destaca). A página
+ * ainda é só do admin (router: meta.admin): quando abrir ao público, é só tirar o `ehAdmin` daqui.
  */
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import ModalBase from '@/components/ModalBase.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import { useUiStore } from '@/stores/ui'
+import { useContaStore } from '@/stores/conta'
 import { usePlano } from '@/composables/usePlano'
 import { RECURSOS, nomeDoPlano } from '@/utils/planos'
 
 const ui = useUiStore()
+const conta = useContaStore()
+const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 const { exige } = usePlano()
 
 const recurso = computed(() => RECURSOS[ui.planoPedido] || null)
@@ -39,7 +45,15 @@ const plano = computed(() => nomeDoPlano(exige(ui.planoPedido) || 'pro'))
       <span class="em-breve radius-pilula p-bl-sx p-i-default">Em breve</span>
       <p class="m-0 nota txt-color-muted">Os planos ainda estão sendo preparados. Por enquanto, o app segue todo liberado no resto.</p>
 
-      <button class="btn primary radius-md medium w-full m-t-sx" type="button" @click="ui.fecharPlano()">Entendi</button>
+      <div class="acoes d-grid gap-sx w-full m-t-sx">
+        <RouterLink
+          v-if="ehAdmin"
+          class="btn contorno radius-md medium w-full"
+          :to="{ name: 'planos', query: ui.planoPedido ? { recurso: ui.planoPedido } : {} }"
+          @click="ui.fecharPlano()"
+        >Ver os planos</RouterLink>
+        <button class="btn primary radius-md medium w-full" type="button" @click="ui.fecharPlano()">Entendi</button>
+      </div>
     </div>
   </ModalBase>
 </template>
