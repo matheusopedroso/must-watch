@@ -83,7 +83,9 @@ export function useTitulo() {
         midia.value = completo
         ui.lembrar(completo)
         listas.atualizarComDetalhes(completo)
-        buscarNotas(completo, c)
+        // midia.value (o proxy reativo), não `completo`: as notas gravadas no objeto cru não
+        // avisavam a tela, e a linha de notas e prêmios só aparecia quando algo redesenhava
+        buscarNotas(midia.value, c)
       } catch {
         if (chave.value === c) erro.value = true
       }
