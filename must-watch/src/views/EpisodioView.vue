@@ -5,7 +5,7 @@
  * as regras, utils/episodio.js. Aqui ficam as ações da tela: visto, avaliar, compartilhar.
  */
 import { computed, defineAsyncComponent, ref, watchEffect } from 'vue'
-import { seoEpisodio, seoNaoEncontrado } from '@/utils/seo'
+import { seoEpisodio } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
 import { imagem, imagemFundo, srcsetBanner, srcsetCena } from '@/services/tmdb/imagens'
 import { useMediaQuery } from '@vueuse/core'
@@ -90,7 +90,8 @@ const {
 // SEO (utils/seo.js): "Série T1E2: Nome do episódio" e os dados estruturados
 watchEffect(() => {
   if (episodio.value && serie.value) seoEpisodio(episodio.value, serie.value, temporada.value, numero.value)
-  else if (erro.value) seoNaoEncontrado('Episódio não encontrado')
+  // falhou ao carregar: as tags do servidor ficam (functions/previaLink.js). Endereço que não existe
+  // já vem do servidor com 404 e noindex; um erro passageiro aqui (rede, o robô do Google) não tira a página da busca
 })
 
 const serieParaDublagem = computed(() => paraDublagem(midiaSerie.value, serie.value))

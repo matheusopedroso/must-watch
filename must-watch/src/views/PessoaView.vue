@@ -10,7 +10,7 @@
  * endereços antigos das abas (?secao=trabalhos&aba=…) abrem essa lista.
  */
 import { computed, defineAsyncComponent, ref, watch, watchEffect } from 'vue'
-import { seoNaoEncontrado, seoPessoa } from '@/utils/seo'
+import { seoPessoa } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { imagem } from '@/services/tmdb/imagens'
@@ -69,11 +69,12 @@ const { id, semTmdb, pessoa, pessoaBase, complemento, erro, dublagens, perfilDub
 /*
  * SEO (utils/seo.js): "Fulano: personagens dublados e trabalhos" e "Voz brasileira de Zoro (One
  * Piece)…" quando a pessoa dubla; ator só do TMDB: "filmes, séries e dubladores no Brasil".
- * Pessoa que não existe: noindex.
+ * Falha ao carregar: nada muda (as tags do servidor valem).
  */
 watchEffect(() => {
   if (pessoa.value?.nome) seoPessoa(pessoa.value, props.papel, dublagens.value)
-  else if (erro.value) seoNaoEncontrado('Pessoa não encontrada')
+  // falhou ao carregar: as tags do servidor ficam (functions/previaLink.js). Endereço que não existe
+  // já vem do servidor com 404 e noindex; um erro passageiro aqui (rede, o robô do Google) não tira a página da busca
 })
 
 /*

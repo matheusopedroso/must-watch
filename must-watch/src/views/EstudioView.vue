@@ -5,7 +5,7 @@
  * useDubladoresDaObra; as fotos, useFotosDubladores; as regras, utils/estudio.js.
  */
 import { computed, ref, watch, watchEffect } from 'vue'
-import { seoEstudio, seoNaoEncontrado } from '@/utils/seo'
+import { seoEstudio } from '@/utils/seo'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useMediaQuery } from '@vueuse/core'
 import { imagem } from '@/services/tmdb/imagens'
@@ -69,10 +69,11 @@ watch([() => route.query.editar, estudo, ehAdmin], ([editar, atual, admin]) => {
 }, { immediate: true })
 
 // SEO (utils/seo.js): "Delart: estúdio de dublagem, títulos e dubladores" e os dados estruturados
-// (estúdio sem nenhum título — slug que não existe — fica fora da busca: página vazia)
+// (slug que não existe: o servidor já responde 404 com noindex — functions/previaLink.js)
 watchEffect(() => {
   if (estudo.value?.nome && obras.value.length) seoEstudio({ id: id.value, nome: estudo.value.nome, titulos: obras.value.length, dubladores: dubladores.value.length })
-  else if (erro.value || (!carregando.value && estudo.value)) seoNaoEncontrado('Estúdio não encontrado')
+  // falhou ao carregar: as tags do servidor ficam (functions/previaLink.js). Endereço que não existe
+  // já vem do servidor com 404 e noindex; um erro passageiro aqui (rede, o robô do Google) não tira a página da busca
 })
 
 const situacao = computed(() => situacaoDoEstudio(estudo.value))

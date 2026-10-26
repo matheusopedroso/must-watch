@@ -6,7 +6,7 @@
  * useVistosDaTemporada; o elenco (só ao abrir a aba), useElencoDaTemporada.
  */
 import { computed, defineAsyncComponent, nextTick, ref, watchEffect } from 'vue'
-import { seoNaoEncontrado, seoTemporada } from '@/utils/seo'
+import { seoTemporada } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
 import { imagem, imagemFundo, srcsetBanner, srcsetCena } from '@/services/tmdb/imagens'
 import { useMediaQuery } from '@vueuse/core'
@@ -71,7 +71,8 @@ const {
 // SEO (utils/seo.js): "Série: 2ª temporada, episódios e dublagem" e os dados estruturados
 watchEffect(() => {
   if (serie.value) seoTemporada({ serieId: serieId.value, serie: serie.value.titulo, temporada: numero.value, imagem: temporada.value?.poster || serie.value.poster })
-  else if (erro.value) seoNaoEncontrado('Temporada não encontrada')
+  // falhou ao carregar: as tags do servidor ficam (functions/previaLink.js). Endereço que não existe
+  // já vem do servidor com 404 e noindex; um erro passageiro aqui (rede, o robô do Google) não tira a página da busca
 })
 
 const { elenco, carregandoElenco, listaElenco, comFotoLocal, dubladoresNaTemporada, dublagens } = useElencoDaTemporada({
