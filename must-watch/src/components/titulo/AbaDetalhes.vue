@@ -4,7 +4,7 @@
  * e roteiro, ficha técnica, onde assistir, trailers, temporadas, coleção, mais deste
  * elenco e recomendações. Os modais ficam na página; aqui só se avisa o que abrir.
  */
-import { ref, watch } from 'vue'
+import { defineAsyncComponent, ref, watch } from 'vue'
 import { useDublagensStore } from '@/stores/dublagens'
 import DubladoresDestaque from '@/components/DubladoresDestaque.vue'
 import TagPessoa from '@/components/TagPessoa.vue'
@@ -17,6 +17,9 @@ import MaisDoElenco from '@/components/MaisDoElenco.vue'
 import TitulosRelacionados from '@/components/TitulosRelacionados.vue'
 import TemasTitulo from '@/components/titulo/TemasTitulo.vue'
 import SecaoAvaliacoes from '@/components/titulo/SecaoAvaliacoes.vue'
+import { useJaAbriu } from '@/composables/useJaAbriu'
+// a lista dos prêmios: o código e a consulta só quando abre
+const ModalPremios = defineAsyncComponent(() => import('@/components/titulo/ModalPremios.vue'))
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -33,6 +36,8 @@ const props = defineProps({
 const emit = defineEmits(['importar', 'ver-dublados', 'avaliar'])
 
 const dublagens = useDublagensStore()
+const vendoPremios = ref(false)
+const montarPremios = useJaAbriu(vendoPremios)
 
 /* Direção / Roteiro: mostra 5 nomes e deixa expandir ou recolher */
 const LIMITE_CREDITOS = 5
@@ -79,7 +84,8 @@ const idRoteiro = (nome) => props.midia.idsRoteiro?.[nome] || null
       <div v-if="midia.direcaoSerie?.length || midia.roteiro?.length || midia.titulosAlternativos?.length || midia.premios" class="creditos-titulo m-bl-md">
         <div v-if="midia.premios" class="credito-linha">
           <span class="credito-rotulo">Prêmios</span>
-          <p class="premios">🏆 {{ midia.premios }}</p>
+          <!-- toca e abre a lista (a consulta ao Wikidata só sai aí: ModalPremios.vue) -->
+          <button class="premios" type="button" title="Ver a lista dos prêmios" @click="vendoPremios = true">🏆 {{ midia.premios }}</button>
         </div>
         <div v-if="midia.titulosAlternativos?.length" class="credito-linha">
           <span class="credito-rotulo" title="Também conhecido no Brasil como">No Brasil</span>
@@ -167,10 +173,15 @@ const idRoteiro = (nome) => props.midia.idsRoteiro?.[nome] || null
     </template>
   </p>
 </section>
+  <ModalPremios v-if="montarPremios" :aberto="vendoPremios" :midia="midia" @fechar="vendoPremios = false" />
 </template>
 
 <style scoped>
-.premios { margin: 0; padding-top: 8px; color: var(--cream); font-size: 13px; line-height: 1.5; }
+.premios {
+  margin: 0; padding: 8px 0 0; border: 0; background: none; color: var(--cream); font: inherit; font-size: 13px; line-height: 1.5;
+  text-align: left; text-decoration: underline; text-decoration-color: rgba(244, 237, 224, 0.3); text-underline-offset: 4px; cursor: pointer;
+}
+.premios:hover { color: var(--gold); text-decoration-color: currentColor; }
 .top-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.65fr);
