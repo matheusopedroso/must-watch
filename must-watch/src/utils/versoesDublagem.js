@@ -12,7 +12,7 @@ export const MAX_VERSOES_DUBLAGEM = 6
 const ID_VALIDO = /^v\d{1,2}$/
 
 /* "Delart - 1ª" / "[[Delart]]" / "DELART" → "delart" (para comparar estúdios) */
-const chaveEstudio = (nome) => String(nome || '')
+export const chaveEstudio = (nome) => String(nome || '')
   .split(/\s+-\s+|\s*\(|\s*\//)[0]
   .normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
@@ -32,6 +32,9 @@ export function comIds(versoes = []) {
     return { ...v, id }
   })
 }
+
+/* ids da ficha importada → ids na ficha final (utils/fichaDublagem.js → juntarFichas); o que não veio sai */
+export const trocarIdsDasVersoes = (lista, mapa = {}) => limparVersoesDoDublador((Array.isArray(lista) ? lista : []).map((id) => mapa[id]))
 
 /* as versões de um dublador, limpas: só ids válidos, sem repetir, até o máximo */
 export const limparVersoesDoDublador = (lista) => [...new Set((Array.isArray(lista) ? lista : [])

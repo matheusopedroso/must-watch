@@ -55,7 +55,7 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
     ui.avisar('Procurando a dublagem na Dublagem Wiki…')
     let auditoria = null
     try {
-      const [{ encontrarPaginaAutomatica, estudiosUsados, linhasSeguras, listaFinal }, modAuditoria] = await Promise.all([
+      const [{ encontrarPaginaAutomatica, entradasDaImportacao, estudiosUsados, linhasSeguras }, modAuditoria] = await Promise.all([
         import('@/services/importarDublagem'),
         import('@/services/auditoriaDublagens'),
       ])
@@ -89,11 +89,13 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
       const padrao = estudiosPagina.length === 1 ? estudiosPagina[0] : null
       for (const nome of estudiosUsados(seguras, padrao)) await estudiosStore.adicionar(nome)
 
+      // a ficha da página soma à que a obra já tem (outra versão cadastrada à mão não some)
+      const { entradas, ficha } = entradasDaImportacao(seguras, padrao, achado.resultado.ficha, dublagens.fichaDe(c))
       const ok = await dublagens.definirLote(
         c,
-        seguras.map((l) => ({ ator: l.ator, lista: listaFinal(l, padrao) })),
+        entradas,
         obra,
-        { fonte: achado.pagina, autoImport: { status: 'importado', pagina: achado.pagina.url }, ficha: achado.resultado.ficha || null, revisao: 'automatica' },
+        { fonte: achado.pagina, autoImport: { status: 'importado', pagina: achado.pagina.url }, ficha, revisao: 'automatica' },
       )
       if (!ok) throw new Error('gravação recusada')
       resolverProblemaDublagem({ chave: c, pagina: achado.pagina.titulo })

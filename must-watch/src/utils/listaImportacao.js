@@ -1,0 +1,69 @@
+/*
+ * O que uma importação de dublagem grava (modal, automática ao abrir o título e em lote): a lista
+ * final de cada ator (o que já estava + o que veio) e a ficha SOMADA à da obra. Só regra, sem rede:
+ * services/importarDublagem.js lê a página e monta as linhas; testes em tests/importacao-soma-versao.test.mjs.
+ *   linha: { ator, existentes: [...], dubladores: [...lidos], novos: [...lidos que não estavam], origem }
+ */
+import { normalizarNome } from '@/services/dublagemWiki/marcacao'
+import { juntarFichas, normalizarFicha } from '@/utils/fichaDublagem'
+import { trocarIdsDasVersoes, versoesDoDublador } from '@/utils/versoesDublagem'
+
+export const mesmoDublador = (a, b) =>
+  (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
+
+export const unirTemporadas = (a, b) => [...new Set([...(a || []), ...(b || [])])].sort((x, y) => x - y)
+
+/* Lista final de um ator: mantém os existentes (completando o que falta) e soma os novos */
+export function listaFinal(linha, estudioPadrao = null, { mapa = null, unica = null, versoesAtuais = [] } = {}) {
+  const estudioDe = (d) => d.estudio || estudioPadrao || null
+  // quem já estava sem versão marcada fica preso às versões em que aparecia antes da soma
+  // (com uma versão só, ela): a obra passa a ter mais de uma e ele não pode sumir da dele
+  const jaEstava = (e) => (e.versoes?.length ? e.versoes : mapa ? versoesDoDublador(e, versoesAtuais) : [])
+  // com a ficha somada à gravada (entradasDaImportacao): os ids da página viram os da ficha final;
+  // ficha de uma versão só = todo dublador novo está nela
+  const daImportacao = (d) => {
+    if (!mapa) return d.versoes || []
+    const ids = trocarIdsDasVersoes(d.versoes, mapa)
+    return ids.length ? ids : unica ? [unica] : []
+  }
+  return [
+    ...linha.existentes.map((e) => {
+      const d = linha.dubladores.find((x) => mesmoDublador(e, x))
+      if (!d) return mapa && !e.versoes?.length ? { ...e, versoes: jaEstava(e) } : e
+      // o que já foi escrito à mão prevalece; a wiki só completa o que falta
+      return {
+        ...e,
+        estudio: e.estudio || estudioDe(d),
+        estudios: e.estudios || d.estudios || null,
+        temporadas: unirTemporadas(e.temporadas, d.temporadas),
+        observacao: e.observacao || d.observacao || null,
+        // a versão marcada à mão prevalece; com a ficha somada, ganha também a da importação
+        versoes: mapa
+          ? [...new Set([...jaEstava(e), ...daImportacao(d)])].sort()
+          : e.versoes?.length ? e.versoes : d.versoes || [],
+      }
+    }),
+    // novos levam a origem da importação; os existentes mantêm a deles
+    ...linha.novos.map((d) => ({ ...d, estudio: estudioDe(d), temporadas: d.temporadas || [], versoes: daImportacao(d), origem: linha.origem || 'wiki' })),
+  ]
+}
+
+/*
+ * O que a importação grava (modal, automática e em lote): os dubladores de cada linha e a ficha
+ * SOMADA à que a obra já tem (utils/fichaDublagem.js → juntarFichas). Uma ficha de uma versão só
+ * sem estúdio ganha o estúdio escolhido na prévia. → { entradas, ficha }
+ */
+export function entradasDaImportacao(linhas, estudioPadrao = null, fichaImportada = null, fichaAtual = null) {
+  const vinda = normalizarFicha(fichaImportada)
+  if (!vinda.versoes.length) return { entradas: linhas.map((l) => ({ ator: l.ator, lista: listaFinal(l, estudioPadrao) })), ficha: null }
+  if (vinda.versoes.length === 1 && !vinda.versoes[0].estudio && estudioPadrao) vinda.versoes[0].estudio = estudioPadrao
+  const versoesAtuais = normalizarFicha(fichaAtual).versoes
+  const { ficha, mapa } = juntarFichas(versoesAtuais.length ? { versoes: versoesAtuais } : null, vinda)
+  const unica = vinda.versoes.length === 1 ? mapa[vinda.versoes[0].id] || null : null
+  const opcoes = { mapa, unica, versoesAtuais }
+  return { entradas: linhas.map((l) => ({ ator: l.ator, lista: listaFinal(l, estudioPadrao, opcoes) })), ficha }
+}
+
+/* Estúdios que a importação vai usar (para cadastrar no seletor) */
+export const estudiosUsados = (linhas, estudioPadrao = null) =>
+  [...new Set(linhas.flatMap((l) => l.novos.flatMap((d) => (d.estudios?.length ? d.estudios.map((e) => e.nome) : [d.estudio || estudioPadrao]))).filter(Boolean))]

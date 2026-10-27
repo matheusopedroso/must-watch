@@ -6,7 +6,7 @@
  * Formato antigo ({ direcao, traducao, midia } soltos) vira uma versão só.
  */
 import { pessoasDaFicha } from '@/utils/pessoasDaFicha'
-import { comIds } from '@/utils/versoesDublagem'
+import { chaveEstudio, comIds } from '@/utils/versoesDublagem'
 
 const CAMPOS = ['estudio', 'ano', 'direcao', 'traducao', 'midia']
 const LIMITES = { estudio: 120, ano: 20, direcao: 300, traducao: 300, midia: 300 }
@@ -39,6 +39,41 @@ export function normalizarFicha(ficha) {
     .slice(0, MAX_VERSOES)
   const semNumero = (v) => { const c = { ...v }; delete c.numero; return c }
   return { versoes: comIds(versoesLimpas).map(semNumero) }
+}
+
+/*
+ * Importação numa obra que já tem ficha: as versões que vieram SOMAM às gravadas (antes a ficha
+ * importada trocava a anterior inteira, e o estúdio da primeira importação sumia).
+ *   - mesma versão = mesmo estúdio e ano igual (ou um dos dois sem ano): só completa o que está
+ *     vazio; o que já estava gravado prevalece (como nos dubladores: services/importarDublagem.js)
+ *   - versão sem estúdio casa com uma gravada também sem estúdio, ou com a única que existe
+ *   - o resto entra no fim, com id novo (os ids gravados não mudam: os dubladores apontam para eles)
+ * → { ficha, mapa } — mapa: id na ficha importada → id na ficha final (para os dubladores novos)
+ */
+export function juntarFichas(atual, importada) {
+  const versoes = normalizarFicha(atual).versoes.map((v) => ({ ...v }))
+  const vindas = normalizarFicha(importada).versoes
+  const gravadas = versoes.length
+  const usadas = new Set()
+  const anoBate = (a, b) => !a.ano || !b.ano || a.ano === b.ano
+  const destinos = vindas.map((v) => {
+    const chave = chaveEstudio(v.estudio)
+    let i = versoes.findIndex((x, j) => j < gravadas && !usadas.has(j) && anoBate(x, v)
+      && (chave ? chaveEstudio(x.estudio) === chave : !x.estudio))
+    if (i < 0 && !chave && gravadas === 1 && vindas.length === 1) i = 0
+    if (i >= 0) {
+      for (const c of CAMPOS) if (!versoes[i][c] && v[c]) versoes[i][c] = v[c]
+    } else {
+      if (versoes.length >= MAX_VERSOES) return -1
+      i = versoes.push({ ...v, id: null }) - 1
+    }
+    usadas.add(i)
+    return i
+  })
+  const final = comIds(versoes)
+  const mapa = {}
+  vindas.forEach((v, n) => { if (destinos[n] >= 0) mapa[v.id] = final[destinos[n]].id })
+  return { ficha: { versoes: final }, mapa }
 }
 
 /*

@@ -1,8 +1,8 @@
 /* Versões da dublagem e quem dubla em cada uma (utils/versoesDublagem.js, ids na ficha) */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { comIds, elencoDaVersao, limparVersoesDoDublador, versaoDaAnotacao, versaoDaColuna, versoesDoDublador } from '@/utils/versoesDublagem'
-import { normalizarFicha, versaoParaEdicao } from '@/utils/fichaDublagem'
+import { comIds, elencoDaVersao, limparVersoesDoDublador, trocarIdsDasVersoes, versaoDaAnotacao, versaoDaColuna, versoesDoDublador } from '@/utils/versoesDublagem'
+import { juntarFichas, normalizarFicha, versaoParaEdicao } from '@/utils/fichaDublagem'
 
 const JACK = [
   { id: 'v1', estudio: 'Megassom', ano: '1995' },
@@ -79,4 +79,27 @@ test('versaoDaAnotacao: estúdio, ano, ordem e o trecho da versão', () => {
   const delarts = [{ id: 'v1', estudio: 'Delart', ano: '1997' }, { id: 'v2', estudio: 'Delart', ano: '2015' }]
   assert.deepEqual(versaoDaAnotacao('Delart, 2015', delarts), { id: 'v2', so: true })
   assert.equal(versaoDaAnotacao('Delart', delarts), null)
+})
+
+test('juntarFichas: a importação soma versões (não troca a ficha) e diz para onde foi cada id', () => {
+  const wiki = { versoes: [{ id: 'v1', estudio: 'Delart', ano: '2011', direcao: 'Fulano' }] }
+  // ficha colada de outro estúdio: entra como v2; a da wiki fica como estava
+  const outra = juntarFichas(wiki, { versoes: [{ id: 'v1', estudio: 'UniDub', traducao: 'Beltrano' }] })
+  assert.deepEqual(outra.ficha.versoes.map((v) => [v.id, v.estudio]), [['v1', 'Delart'], ['v2', 'UniDub']])
+  assert.deepEqual(outra.mapa, { v1: 'v2' })
+  // a mesma versão (estúdio escrito diferente, sem ano): só completa o vazio
+  const mesma = juntarFichas(wiki, { versoes: [{ id: 'v1', estudio: 'DELART - 1ª', direcao: 'Outro', midia: 'Cinema' }] })
+  assert.deepEqual(mesma.ficha.versoes, [{ id: 'v1', estudio: 'Delart', ano: '2011', direcao: 'Fulano', midia: 'Cinema' }])
+  assert.deepEqual(mesma.mapa, { v1: 'v1' })
+  // mesmo estúdio, outro ano = outra versão
+  assert.equal(juntarFichas(wiki, { versoes: [{ estudio: 'Delart', ano: '2020' }] }).ficha.versoes.length, 2)
+  // reimportar a página inteira da wiki: casa cada versão com a sua, mesmo fora de ordem
+  const duas = juntarFichas({ versoes: JACK }, { versoes: [{ id: 'v1', estudio: 'Delart' }, { id: 'v2', estudio: 'Megassom' }] })
+  assert.deepEqual(duas.mapa, { v1: 'v3', v2: 'v1' })
+  assert.equal(duas.ficha.versoes.length, 3)
+  // sem estúdio e a obra tem uma versão só: completa ela
+  assert.deepEqual(juntarFichas(wiki, { versoes: [{ id: 'v1', traducao: 'X' }] }).ficha.versoes, [{ ...wiki.versoes[0], traducao: 'X' }])
+  // obra sem ficha: a importada como veio
+  assert.deepEqual(juntarFichas(null, wiki), { ficha: normalizarFicha(wiki), mapa: { v1: 'v1' } })
+  assert.deepEqual(trocarIdsDasVersoes(['v1', 'v9'], { v1: 'v2' }), ['v2'])
 })

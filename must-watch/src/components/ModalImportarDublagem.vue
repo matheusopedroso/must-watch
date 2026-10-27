@@ -6,7 +6,7 @@ import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { WIKI_NOME } from '@/utils/fontes'
 import { buscarPaginasWiki, fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki/api'
-import { elencoParaEscolher, escolherAtor, estudiosUsados, listaDaPendencia, listaFinal, montarLinhas } from '@/services/importarDublagem'
+import { elencoParaEscolher, entradasDaImportacao, escolherAtor, estudiosUsados, listaDaPendencia, montarLinhas } from '@/services/importarDublagem'
 import { idDaPendencia, linkElencoNoTmdb, pendenciaDaLinha } from '@/utils/pendenciasDublagem'
 import { useContaStore } from '@/stores/conta'
 import { registrarEdicaoVista } from '@/utils/paginasAlteradas'
@@ -259,14 +259,14 @@ async function importar() {
   // cadastra na lista do seletor todos os estúdios que serão usados
   for (const nome of estudiosUsados(selecionadas.value, padrao)) await estudios.adicionar(nome)
 
-  // tudo num lote só: cada documento é gravado uma única vez
-  const entradas = selecionadas.value.map((l) => ({ ator: l.ator, lista: listaFinal(l, padrao) }))
+  // tudo num lote só: cada documento é gravado uma única vez; a ficha soma à que a obra já tem
+  const { entradas, ficha } = entradasDaImportacao(selecionadas.value, padrao, fichaDublagem.value, dublagens.fichaDe(props.midia?.chave))
   const r = await dublagens.definirLote(
     props.midia?.chave,
     entradas,
     props.midia,
     // com a prévia na tela, quem importa confere: a dublagem já entra como conferida
-    { ...(fonte.value ? { fonte: fonte.value } : {}), ...(fichaDublagem.value ? { ficha: fichaDublagem.value } : {}), revisao: 'conferida' },
+    { ...(fonte.value ? { fonte: fonte.value } : {}), ...(ficha ? { ficha } : {}), revisao: 'conferida' },
   )
 
   const ok = r === true || Boolean(r?.ok)

@@ -14,7 +14,7 @@ import { tmdb } from '@/services/tmdb/cliente'
 import { fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki/api'
 import { lerInfoboxObra } from '@/services/dublagemWiki/infobox'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
-import { casadosNaPagina, estudiosUsados, linhasSeguras, listaFinal, montarLinhas } from '@/services/importarDublagem'
+import { casadosNaPagina, entradasDaImportacao, estudiosUsados, linhasSeguras, montarLinhas } from '@/services/importarDublagem'
 import { avaliarPagina } from '@/utils/correspondenciaWiki'
 
 // Candidatos no TMDB: título original e título da página, com e sem ano
@@ -84,15 +84,16 @@ export async function importarPaginaDaWiki(tituloPagina, tipo, { dublagens, estu
   const padrao = estudiosPagina.length === 1 ? estudiosPagina[0] : null
   for (const nome of estudiosUsados(seguras, padrao)) await estudios.adicionar(nome)
 
+  const { entradas, ficha } = entradasDaImportacao(seguras, padrao, melhor.resultado.ficha, dublagens.fichaDe(midia.chave))
   const ok = await dublagens.definirLote(
     midia.chave,
-    seguras.map((l) => ({ ator: l.ator, lista: listaFinal(l, padrao) })),
+    entradas,
     midia,
     {
       fonte: fonteDaPagina(pagina),
       autoImport: { status: 'importado', pagina: pagina.url },
       revisao: 'automatica', // entra na lista "Para conferir" da Auditoria
-      ficha: melhor.resultado.ficha || null,
+      ficha,
     },
   )
   if (!ok) throw new Error('A gravação foi recusada')

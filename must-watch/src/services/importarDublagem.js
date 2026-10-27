@@ -6,6 +6,7 @@ import { buscarAtores } from '@/services/tmdb/busca'
 import { origemDaPessoa } from '@/services/tmdb/pessoas'
 import { carregarApelidosDublagem, carregarPessoasDesativadas } from '@/repositorios/pessoas'
 import { normalizarFicha } from '@/utils/fichaDublagem'
+import { listaFinal, mesmoDublador, unirTemporadas } from '@/utils/listaImportacao'
 import { corrigirNome } from '@/utils/corrigirNome'
 import { buscarPaginasWiki, fonteDaPagina, obterWikitexto, paginasQueExistem, urlDaPagina } from '@/services/dublagemWiki/api'
 import { interpretarTextoSimples, pareceWikitexto } from '@/services/dublagemWiki/textoSimples'
@@ -19,10 +20,8 @@ import { pessoaDaBusca } from '@/utils/pessoasDaBusca'
 import { idDaPendencia } from '@/utils/pendenciasDublagem'
 import { avaliarPagina, casarLinha, comoCasou, linhasSeguras, completarNomesDoElenco as completarNomes, ordenarCandidatas, tituloDaPagina, titulosProvaveis } from '@/utils/correspondenciaWiki'
 
-export const mesmoDublador = (a, b) =>
-  (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
-
-const unir = (a, b) => [...new Set([...(a || []), ...(b || [])])].sort((x, y) => x - y)
+// a lista final de cada ator e a ficha somada: regra pura (utils/listaImportacao.js); daqui seguem exportadas
+export { entradasDaImportacao, estudiosUsados, listaFinal, mesmoDublador } from '@/utils/listaImportacao'
 
 const numerosTemporadas = (midia) => (midia?.temporadasDetalhes || []).map((t) => t.numero)
 
@@ -182,7 +181,7 @@ async function linhaDaPrevia({ id, linha, origem, ator = null, como = null, jeit
     const d = dubladores.find((x) => mesmoDublador(e, x))
     if (!d) return false
     return (!e.estudio && d.estudio) || (!e.observacao && d.observacao) || (!e.versoes?.length && d.versoes?.length)
-      || unir(e.temporadas, d.temporadas).length > (e.temporadas || []).length
+      || unirTemporadas(e.temporadas, d.temporadas).length > (e.temporadas || []).length
   })
   let situacao = 'novo'
   if (!ator) situacao = 'sem-ator'
@@ -220,32 +219,6 @@ export async function listaDaPendencia(linhaPrevia, midia, estudioPadrao = null)
   const dubladores = await dubladoresNoTmdb(linhaPrevia.linha, validas)
   return listaFinal({ existentes: [], dubladores, novos: dubladores, origem: linhaPrevia.origem }, estudioPadrao)
 }
-
-/* Lista final de um ator: mantém os existentes (completando o que falta) e soma os novos */
-export function listaFinal(linha, estudioPadrao = null) {
-  const estudioDe = (d) => d.estudio || estudioPadrao || null
-  return [
-    ...linha.existentes.map((e) => {
-      const d = linha.dubladores.find((x) => mesmoDublador(e, x))
-      if (!d) return e
-      // o que já foi escrito à mão prevalece; a wiki só completa o que falta
-      return {
-        ...e,
-        estudio: e.estudio || estudioDe(d),
-        estudios: e.estudios || d.estudios || null,
-        temporadas: unir(e.temporadas, d.temporadas),
-        observacao: e.observacao || d.observacao || null,
-        versoes: e.versoes?.length ? e.versoes : d.versoes || [], // a versão marcada à mão prevalece
-      }
-    }),
-    // novos levam a origem da importação; os existentes mantêm a deles
-    ...linha.novos.map((d) => ({ ...d, estudio: estudioDe(d), temporadas: d.temporadas || [], origem: linha.origem || 'wiki' })),
-  ]
-}
-
-/* Estúdios que a importação vai usar (para cadastrar no seletor) */
-export const estudiosUsados = (linhas, estudioPadrao = null) =>
-  [...new Set(linhas.flatMap((l) => l.novos.flatMap((d) => (d.estudios?.length ? d.estudios.map((e) => e.nome) : [d.estudio || estudioPadrao]))).filter(Boolean))]
 
 /* ------------------------------------------------------------------
  * Escolha automática da página

@@ -20,7 +20,7 @@ import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import TagPessoa from '@/components/TagPessoa.vue'
 import { rotaEstudio } from '@/utils/rotasPessoa'
 import { slugEstudio } from '@/utils/nomeEstudio'
-import { MAX_VERSOES, estudiosFormatados, nomeDoEstudio, pessoasFormatadas, rotuloVersao, versaoParaEdicao, versoesParaExibir } from '@/utils/fichaDublagem'
+import { MAX_VERSOES, estudiosFormatados, juntarFichas, nomeDoEstudio, pessoasFormatadas, rotuloVersao, versaoParaEdicao, versoesParaExibir } from '@/utils/fichaDublagem'
 import { elencoDaVersao } from '@/utils/versoesDublagem'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import { cartoesPorDublador, vozDe } from '@/utils/vozesDaObra'
@@ -148,9 +148,13 @@ async function puxarDaWiki() {
     if (!r) avisoWiki.value = 'Não achei a página desta obra na wiki.'
     else if (!r.versoes.length) avisoWiki.value = `A página “${r.pagina?.titulo}” não tem ficha de dublagem no quadro.`
     else {
-      formVersoes.value = r.versoes.map((v) => ({ ...versaoVazia(), ...versaoParaEdicao(v) }))
+      // soma ao que está no formulário: a versão cadastrada à mão (outro estúdio) não some, e o que
+      // já está escrito prevalece; a wiki completa os campos vazios
+      const { ficha, mapa } = juntarFichas({ versoes: formVersoes.value }, { versoes: r.versoes })
+      const novas = Object.values(mapa).filter((id) => !formVersoes.value.some((v) => v.id === id)).length
+      formVersoes.value = ficha.versoes.map((v) => ({ ...versaoVazia(), ...versaoParaEdicao(v) }))
       abaEdicao.value = 0
-      avisoWiki.value = `${r.versoes.length} ${r.versoes.length === 1 ? 'dublagem preenchida' : 'dublagens preenchidas'} de “${r.pagina?.titulo}”. Revise e salve.`
+      avisoWiki.value = `${r.versoes.length} ${r.versoes.length === 1 ? 'dublagem lida' : 'dublagens lidas'} de “${r.pagina?.titulo}”${novas ? ` · ${novas} ${novas === 1 ? 'versão nova' : 'versões novas'}` : ''}. Revise e salve.`
     }
   } catch (e) {
     avisoWiki.value = `Não foi possível consultar a wiki agora (${e?.message || e}).`
