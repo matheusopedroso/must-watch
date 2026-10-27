@@ -1,6 +1,6 @@
 <script setup>
 /*
- * Admin → Auditoria: gera o índice de busca de dubladores (indices/dubladoresBusca) e o
+ * Admin → Base de dados: gera o índice de busca de dubladores (indices/dubladoresBusca) e o
  * de pessoas sem TMDB (indices/pessoasLocais), e quem dublou cada obra para a Retrospectiva
  * (indices/vozesDasObras). Lê as coleções uma vez e grava esses documentos.
  * O servidor refaz o índice da Busca todo domingo; o botão é para atualizar na hora.

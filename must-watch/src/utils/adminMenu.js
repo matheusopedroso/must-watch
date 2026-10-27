@@ -27,6 +27,7 @@ export const MENU_ADMIN = [
       { id: 'completar-dubladores', rotulo: 'Completar dubladores', icone: 'microfone', para: { name: 'completar-dubladores' } },
       { id: 'auditoria', rotulo: 'Auditoria', icone: 'visto-circulo', para: { name: 'auditoria' } },
       { id: 'fila-dublagem', rotulo: 'Fila de dublagem', icone: 'lista', para: { name: 'fila-dublagem' } },
+      { id: 'base-dados', rotulo: 'Base de dados', icone: 'banco', para: { name: 'base-dados' } },
     ],
   },
   {

@@ -44,6 +44,7 @@ const LOTES = [
 const ATALHOS = [
   { para: { name: 'auditoria' }, titulo: 'Auditoria', descricao: 'Erros da automação e dublagens para conferir', icone: 'visto-circulo' },
   { para: { name: 'fila-dublagem' }, titulo: 'Fila de dublagem', descricao: 'O que importar primeiro', icone: 'lista' },
+  { para: { name: 'base-dados' }, titulo: 'Base de dados', descricao: 'Cobertura da dublagem e espaço ocupado', icone: 'banco' },
   { para: { name: 'divulgacao', query: { aba: 'cartoes' } }, titulo: 'Cartões', descricao: 'Imagens para postar, com QR', icone: 'imagem' },
   { para: { name: 'divulgacao', query: { aba: 'carrossel' } }, titulo: 'Carrossel', descricao: 'Post em slides, com a legenda', icone: 'carrossel' },
   { para: { name: 'divulgacao', query: { aba: 'convites' } }, titulo: 'Convites', descricao: 'Gerar códigos com canal', icone: 'envelope' },

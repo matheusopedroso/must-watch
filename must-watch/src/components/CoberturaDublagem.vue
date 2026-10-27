@@ -1,6 +1,6 @@
 <script setup>
 /*
- * Admin → Auditoria: números da base de dublagem (obras, vínculos, estúdio, origem).
+ * Admin → Base de dados: números da base de dublagem (obras, vínculos, estúdio, origem).
  * Lê indices/cobertura (1 leitura), calculado pelo servidor todo domingo a partir de
  * dublagens/ (antes, cada clique lia a coleção inteira). A comparação com a wiki
  * consulta a API da wiki só ao pedir (não usa o Firestore).

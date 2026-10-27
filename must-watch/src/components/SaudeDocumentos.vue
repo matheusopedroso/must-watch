@@ -1,6 +1,6 @@
 <script setup>
 /*
- * Admin → Auditoria: tamanho dos documentos que crescem com o cadastro (limite de 1 MB cada).
+ * Admin → Base de dados: tamanho dos documentos que crescem com o cadastro (limite de 1 MB cada).
  * Lê indices/saude (1 leitura), gravado pelo servidor na rotina semanal (functions/rotina.js),
  * junto com o resultado da limpeza de vínculos soltos.
  *   - dublador: dubladores/{id} guarda todas as obras dele (fonte de tudo)
