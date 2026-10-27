@@ -1,12 +1,13 @@
 <script setup>
 /*
- * Aba Elenco do título: principais × demais × vozes adicionais (titulo/VozesAdicionais.vue), busca (ator, personagem ou dublador),
+ * Aba Elenco do título: principais × demais × por dublador (titulo/ElencoPorDublador.vue) × vozes
+ * adicionais (titulo/VozesAdicionais.vue), busca (ator, personagem ou dublador),
  * cobertura da dublagem e as ações de dublagem do admin. Os modais continuam na página:
  * aqui só se avisa o que abrir (emits).
  */
 import IconeApp from '@/components/IconeApp.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
-import { computed, defineAsyncComponent, ref } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
@@ -18,9 +19,12 @@ import TagPessoa from '@/components/TagPessoa.vue'
 import { buscarNomesLatinos, nomeLatinoDe } from '@/services/nomesLatinos'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import { ehDaWiki } from '@/utils/fontes'
+import { elencoPorDublador } from '@/utils/elencoPorDublador'
 
 // só baixa quando alguém abre a aba "Vozes adicionais"
 const VozesAdicionais = defineAsyncComponent(() => import('@/components/titulo/VozesAdicionais.vue'))
+// idem "Por dublador"
+const ElencoPorDublador = defineAsyncComponent(() => import('@/components/titulo/ElencoPorDublador.vue'))
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -72,11 +76,16 @@ const qtdSecundario = ref(20)
 const elencoSecundario = computed(() => props.midia.elencoSecundario || [])
 // "Outras vozes" da ficha: dubladores sem personagem (vêm no documento da dublagem já lido)
 const totalVozes = computed(() => dublagens.vozesDe(props.midia.chave).length)
+// quem dublou quem: cada dublador uma vez, com os personagens dele (a aba só aparece com 2 ou mais)
+const porDublador = computed(() => elencoPorDublador([...(props.midia.elenco || []), ...elencoSecundario.value], dubladoresDe))
 const ABAS_ELENCO = computed(() => [
   { id: 'principais', rotulo: 'Principais', total: props.midia.elenco?.length || 0 },
   elencoSecundario.value.length && { id: 'demais', rotulo: 'Demais atores', total: elencoSecundario.value.length },
+  porDublador.value.length > 1 && { id: 'dubladores', rotulo: 'Por dublador', total: porDublador.value.length },
   totalVozes.value && { id: 'vozes', rotulo: 'Vozes adicionais', total: totalVozes.value },
 ].filter(Boolean))
+// a aba aberta sumiu (a última voz adicional saiu, ficou um dublador só): volta para os principais
+watch(ABAS_ELENCO, (abas) => { if (!abas.some((a) => a.id === abaElenco.value)) abaElenco.value = 'principais' })
 const restanteSecundario = computed(() => Math.max(0, elencoSecundario.value.length - qtdSecundario.value))
 
 // quantos já têm dublador (sem consulta: usa a dublagem já carregada)
@@ -96,12 +105,13 @@ const vozesEncontradas = computed(() => (!buscandoElenco.value ? 0
 
 const elencoAtual = computed(() => {
   if (buscandoElenco.value) return resultadosElenco.value
-  if (abaElenco.value === 'vozes') return []
+  if (abaElenco.value === 'vozes' || abaElenco.value === 'dubladores') return []
   return abaElenco.value === 'demais' ? elencoSecundario.value.slice(0, qtdSecundario.value) : props.midia.elenco || []
 })
 const totalAbaElenco = computed(() => {
   if (buscandoElenco.value) return resultadosElenco.value.length + vozesEncontradas.value
   if (abaElenco.value === 'vozes') return totalVozes.value
+  if (abaElenco.value === 'dubladores') return porDublador.value.length
   return abaElenco.value === 'demais' ? elencoSecundario.value.length : (props.midia.elenco?.length || 0)
 })
 
@@ -174,6 +184,7 @@ watchDebounced(elencoAtual, (lista) => {
       />
 
       <VozesAdicionais v-if="abaElenco === 'vozes' && !buscandoElenco" :chave="midia.chave" :obra="midia" :eh-admin="ehAdmin" />
+      <ElencoPorDublador v-else-if="abaElenco === 'dubladores' && !buscandoElenco" :grupos="porDublador" />
       <div v-else class="elenco">
         <CartaoPessoa
           v-for="p in elencoAtual"
