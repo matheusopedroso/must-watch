@@ -66,7 +66,15 @@ test('página do dublador: quem entra ganha a obra em vozesAdicionais, quem sai 
   const { gravacoes } = montarGravacoesDublagem('filme:9', [], obra, extras, { apagar: () => APAGAR, agora: 5 })
   const de = (caminho) => gravacoes.find(([c]) => c === caminho)?.[1]
   assert.deepEqual(de('dubladores/7').vozesAdicionais['filme:9'], { chave: 'filme:9', tipo: 'filme', id: 9, titulo: 'Vidas Passadas', poster: '/p.jpg', ano: '2023', estudio: 'Delart', atualizadoEm: 5 })
-  assert.deepEqual(de('dubladores/7').obras, {})
+  // NUNCA `obras: {}`: com merge, o Firestore troca o campo inteiro pelo mapa vazio e o dublador
+  // perde todo o índice (aconteceu com o Mauro Ramos em 27/10)
+  assert.equal('obras' in de('dubladores/7'), false)
+  for (const [caminho, valor] of gravacoes) {
+    for (const [campo, v] of Object.entries(valor)) {
+      const mapaVazio = v && typeof v === 'object' && !Array.isArray(v) && v !== APAGAR && !Object.keys(v).length
+      assert.ok(!mapaVazio, `${caminho}.${campo} vai como mapa vazio`)
+    }
+  }
   assert.equal(de('dubladores/mw-caio').nome, 'Caio')
   assert.equal(de('dubladores/mw-bia-souza').vozesAdicionais['filme:9'], APAGAR)
   // sem os dados da obra (tirar uma voz na aba sem o título): só apaga quem saiu, não regrava quem fica

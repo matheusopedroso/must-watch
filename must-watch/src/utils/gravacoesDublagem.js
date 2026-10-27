@@ -182,7 +182,15 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
 
   // monta as gravações: cada documento aparece uma única vez
   const gravacoes = []
-  const docObra = { chave: String(chave), atores }
+  /*
+   * ATENÇÃO: nunca mandar um mapa VAZIO. No Firestore, set com merge trata `campo: {}` como valor
+   * e TROCA o campo inteiro por um mapa vazio. Foi assim que, em 27/10, quem entrava só como voz
+   * adicional numa importação perdeu o índice inteiro (`obras: {}`), e tirar uma voz adicional na
+   * aba apagaria os atores da obra (`atores: {}`). Só vai o mapa que tem chave.
+   */
+  const comChaves = (mapa) => Boolean(mapa) && typeof mapa === 'object' && Object.keys(mapa).length > 0
+  const docObra = { chave: String(chave) }
+  if (comChaves(atores)) docObra.atores = atores
   if (extras.fonte?.url) {
     docObra.fonte = limparFonte({ ...extras.fonte, anoObra: extras.fonte.anoObra || obra?.ano }, agora)
   }
@@ -226,14 +234,15 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
   }
   gravacoes.push([`dublagens/${chave}`, docObra])
   for (const [id, dados] of porDublador) {
-    const valor = { obras: dados.obras }
-    if (dados.vozes) valor.vozesAdicionais = dados.vozes
+    const valor = {}
+    if (comChaves(dados.obras)) valor.obras = dados.obras
+    if (comChaves(dados.vozes)) valor.vozesAdicionais = dados.vozes
     if (dados.nome) Object.assign(valor, { id: /^\d+$/.test(String(id)) ? Number(id) : id, nome: dados.nome })
     if (dados.foto) valor.foto = dados.foto
-    gravacoes.push([`dubladores/${id}`, valor])
+    if (comChaves(valor)) gravacoes.push([`dubladores/${id}`, valor])
   }
   for (const [id, dados] of porAtor) {
-    gravacoes.push([`atoresDublados/${id}`, { id, nome: dados.nome, obras: dados.obras }])
+    if (comChaves(dados.obras)) gravacoes.push([`atoresDublados/${id}`, { id, nome: dados.nome, obras: dados.obras }])
   }
   // índice leve das pessoas sem TMDB (busca): só o nome; a foto vem do complemento
   const locais = {}
