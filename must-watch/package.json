@@ -14,7 +14,9 @@
     "deploy": "npm run lint && npm test && npm run build && firebase deploy --only hosting:mustwatch,firestore:rules,firestore:indexes",
     "deploy:regras": "firebase deploy --only firestore:rules,firestore:indexes",
     "build:funcoes": "vite build -c vite.funcoes.config.js",
-    "deploy:functions": "npm run build:funcoes && firebase deploy --only functions"
+    "deploy:functions": "npm run build:funcoes && firebase deploy --only functions",
+    "emulador": "npm run build:funcoes && node scripts/emulador.mjs",
+    "dev:emulador": "vite --mode emulador"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",

@@ -43,3 +43,9 @@ ROADMAP.md
 
 # listas geradas pelos scripts de manutenção
 functions/scripts/*.csv
+
+# emulador do Firebase: os dados salvos ao fechar (npm run emulador)
+.emulador/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log

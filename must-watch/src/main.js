@@ -31,7 +31,7 @@ import { definirMatrizDePlanos } from './composables/usePlano'
 import { useContaStore } from './stores/conta'
 // Importado cedo: o aviso de "pode instalar" do navegador pode chegar antes da tela montar
 import './stores/instalacao'
-import { inicializarAutenticacao } from '@/services/firebase/base'
+import { inicializarAutenticacao, noEmulador } from '@/services/firebase/base'
 import { identificarUsuario, iniciarSentry, rastrearErro } from './services/sentry'
 import { limparCachesGrandes } from './utils/armazenamento'
 import { guardarOrigem } from './utils/listaEspera'
@@ -186,6 +186,16 @@ const carregarPlanos = async () => {
     console.error('[Must Watch] Falha ao ler a matriz de planos (vale o padrão):', erro)
   }
 }
+
+/* no emulador (npm run dev:emulador): um selo no canto, para nunca confundir com os dados reais */
+if (noEmulador) {
+  const selo = Object.assign(document.createElement('div'), { textContent: 'EMULADOR' })
+  selo.setAttribute('aria-hidden', 'true')
+  selo.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;padding:4px 8px;border-radius:8px;background:#d43c34;color:#fff;font:800 10px/1 sans-serif;letter-spacing:.1em;pointer-events:none'
+  document.body.appendChild(selo)
+  console.info('[Must Watch] Emulador do Firebase: login, Firestore, Storage e funções na sua máquina (EMULADOR.md)')
+}
+
 
 const iniciarFirebase = async () => {
   try {

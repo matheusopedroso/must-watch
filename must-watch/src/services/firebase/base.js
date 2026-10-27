@@ -45,10 +45,21 @@ export const firebaseConfigurado = camposObrigatorios.every(Boolean)
  * Falha aqui nunca derruba o app.
  */
 const CHAVE_RECAPTCHA = import.meta.env.VITE_RECAPTCHA_SITE_KEY
+
+/*
+ * Emulador do Firebase (`npm run emulador` + `npm run dev:emulador`, ver EMULADOR.md): com
+ * VITE_USAR_EMULADOR=true, e SÓ no desenvolvimento, o login, o Firestore e o Storage apontam para a
+ * sua máquina (portas em firebase.json → emulators). Os dados reais nem são tocados. No build é
+ * sempre falso (import.meta.env.DEV), então um site publicado nunca aponta para o emulador.
+ */
+export const noEmulador = import.meta.env.DEV && import.meta.env.VITE_USAR_EMULADOR === 'true'
+const HOST_EMULADOR = '127.0.0.1'
+
 async function iniciarAppCheck(appFirebase) {
   // a trava vale ANTES de esperar o import: duas chamadas juntas iniciavam duas vezes e o
   // reCAPTCHA reclamava ("has already been rendered in this element", no Sentry)
-  if (!CHAVE_RECAPTCHA || typeof window === 'undefined' || window.__mwAppCheck || window.__mwAppCheckIniciando) return
+  // no emulador o App Check não vale (e o token de depuração iria para o projeto real)
+  if (noEmulador || !CHAVE_RECAPTCHA || typeof window === 'undefined' || window.__mwAppCheck || window.__mwAppCheckIniciando) return
   window.__mwAppCheckIniciando = true
   try {
     if (import.meta.env.DEV) self.FIREBASE_APPCHECK_DEBUG_TOKEN = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN || true
@@ -176,6 +187,8 @@ async function prepararAuth() {
       // Já inicializado (ex.: recarga do Vite em desenvolvimento)
       auth = firebaseAuth.getAuth(app)
     }
+    // emulador: antes de qualquer login (ligar duas vezes, numa recarga do Vite, só é ignorado)
+    if (noEmulador && !auth.emulatorConfig) firebaseAuth.connectAuthEmulator(auth, `http://${HOST_EMULADOR}:9099`, { disableWarnings: true })
     signInAnonymouslyFn = firebaseAuth.signInAnonymously
 
     return { auth, signInAnonymously: signInAnonymouslyFn }
@@ -356,13 +369,16 @@ async function prepararFirestore() {
   firestoreInicializando = (async () => {
     // só restaura a sessão: leitura pública (pessoas, dublagens, índices, Pluto) não
     // precisa de login. Gravação em usuarios/{uid} chama garantirUsuarioFirebase() antes.
-    const [{ getFirestore }] = await Promise.all([
+    const [{ getFirestore, connectFirestoreEmulator }] = await Promise.all([
       import('firebase/firestore/lite'),
       prepararApp(),
       restaurarSessaoFirebase(),
     ])
     if (!app) return null
     db = getFirestore(app)
+    if (noEmulador) {
+      try { connectFirestoreEmulator(db, HOST_EMULADOR, 8080) } catch { /* já ligado (recarga do Vite) */ }
+    }
     return db
   })()
 
@@ -408,7 +424,10 @@ let storage = null
 export async function obterContextoStorage() {
   const [estado, api] = await Promise.all([garantirUsuarioFirebase(), import('firebase/storage')])
   if (!estado || !app || !auth) return null
-  storage = storage || api.getStorage(app)
+  if (!storage) {
+    storage = api.getStorage(app)
+    if (noEmulador) api.connectStorageEmulator(storage, HOST_EMULADOR, 9199)
+  }
   return { storage, auth, api }
 }
 

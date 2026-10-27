@@ -68,7 +68,10 @@
       {
         "comment": "ponte para as imagens sem CORS (TMDB, Dublagem Wiki e as fotos do Storage), para o canvas dos cartões, vídeos e imagem de compartilhar poder desenhá-las. Ver functions/imagemProxy.js",
         "source": "/img/**",
-        "function": { "functionId": "imagemProxy", "region": "southamerica-east1" }
+        "function": {
+          "functionId": "imagemProxy",
+          "region": "southamerica-east1"
+        }
       },
       {
         "source": "/erros",
@@ -80,41 +83,68 @@
       {
         "comment": "prévia do link (WhatsApp, Telegram, X, Discord): a função troca as meta tags pelo banner e pelo nome da obra antes de entregar o HTML. Ver functions/previaLink.js",
         "source": "/titulo/**",
-        "function": { "functionId": "previaLink", "region": "southamerica-east1" }
+        "function": {
+          "functionId": "previaLink",
+          "region": "southamerica-east1"
+        }
       },
       {
         "source": "/episodio/**",
-        "function": { "functionId": "previaLink", "region": "southamerica-east1" }
+        "function": {
+          "functionId": "previaLink",
+          "region": "southamerica-east1"
+        }
       },
       {
         "source": "/serie/**",
-        "function": { "functionId": "previaLink", "region": "southamerica-east1" }
+        "function": {
+          "functionId": "previaLink",
+          "region": "southamerica-east1"
+        }
       },
       {
         "source": "/ator/**",
-        "function": { "functionId": "previaLink", "region": "southamerica-east1" }
+        "function": {
+          "functionId": "previaLink",
+          "region": "southamerica-east1"
+        }
       },
       {
         "source": "/diretor/**",
-        "function": { "functionId": "previaLink", "region": "southamerica-east1" }
+        "function": {
+          "functionId": "previaLink",
+          "region": "southamerica-east1"
+        }
       },
       {
         "source": "/lista/**",
-        "function": { "functionId": "previaLink", "region": "southamerica-east1" }
+        "function": {
+          "functionId": "previaLink",
+          "region": "southamerica-east1"
+        }
       },
       {
         "source": "/estudio/**",
-        "function": { "functionId": "previaLink", "region": "southamerica-east1" }
+        "function": {
+          "functionId": "previaLink",
+          "region": "southamerica-east1"
+        }
       },
       {
         "comment": "indicados e vencedores das premiações (tela /premios), da Wikipédia + TMDB, com cache no CDN. Ver functions/premios.js",
         "source": "/api/premios/**",
-        "function": { "functionId": "premios", "region": "southamerica-east1" }
+        "function": {
+          "functionId": "premios",
+          "region": "southamerica-east1"
+        }
       },
       {
         "comment": "mapa do site para o Google (sitemap.xml e as partes), montado dos índices. Ver functions/mapaDoSite.js",
         "source": "/sitemap*.xml",
-        "function": { "functionId": "mapaDoSite", "region": "southamerica-east1" }
+        "function": {
+          "functionId": "mapaDoSite",
+          "region": "southamerica-east1"
+        }
       },
       {
         "comment": "o addon de catálogos do Stremio e do Nuvio (Configurações → Conectar): /addon/{token}/manifest.json e /catalog/... Ver functions/addon.js",
@@ -140,5 +170,24 @@
   },
   "storage": {
     "rules": "storage.rules"
+  },
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "functions": {
+      "port": 5001
+    },
+    "storage": {
+      "port": 9199
+    },
+    "ui": {
+      "enabled": true,
+      "port": 4000
+    },
+    "singleProjectMode": true
   }
 }
