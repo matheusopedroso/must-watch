@@ -7,6 +7,8 @@
  *   estreia   estreia de série, de temporada (1º episódio ou temporada inteira de uma vez) e de filme
  *   dublagem  título novo no app com a voz de um dublador que você segue
  *   dublada   título das suas listas que ganhou dublagem no app (utils/agoraDubladas.js)
+ *   saindo    título das suas listas perto de sair de um streaming (utils/saindoDoStreaming.js):
+ *             o único que olha para a FRENTE (dias >= 0), e entra na ordem pela urgência
  * Testes em tests/avisos.test.mjs.
  */
 import { diasDesde } from '@/utils/inicio'
@@ -16,8 +18,9 @@ export const TIPOS_AVISO = [
   { id: 'estreia', rotulo: 'Estreias', descricao: 'Série, temporada ou filme que você acompanha.' },
   { id: 'dublagem', rotulo: 'Vozes que você segue', descricao: 'Título novo com a voz de um dublador que você segue.' },
   { id: 'dublada', rotulo: 'Agora com dublagem', descricao: 'Título das suas listas que ganhou dublagem no app.' },
+  { id: 'saindo', rotulo: 'Saindo do streaming', descricao: 'Título das suas listas nos últimos dias de um catálogo.' },
 ]
-export const AVISOS_PADRAO = { episodio: true, estreia: true, dublagem: true, dublada: true }
+export const AVISOS_PADRAO = { episodio: true, estreia: true, dublagem: true, dublada: true, saindo: true }
 
 const DIA_MS = 86_400_000
 
@@ -63,11 +66,12 @@ function avisoDoEpisodio(serie, ep, { vistos, agora, janela, titulo, poster }) {
  *   dados:        chave do acompanhado → resumoSerie (série/temporada) ou estreiaDoFilme (filme)
  *   dublagens:    avisosDeDublagens() dos dubladores que você segue
  *   dubladas:     avisosDeAgoraDubladas() — títulos das suas listas que ganharam dublagem
+ *   saindo:       avisosDeSaida() — títulos das suas listas nos últimos dias de um catálogo
  *   tipos:        { episodio, estreia, dublagem } — false esconde aquele tipo
  */
 export function gerarAvisos({
   resumos = [], vistos = {}, acompanhados = [], dados = {}, jaVisto = () => false,
-  agora = Date.now(), tipos = AVISOS_PADRAO, janela = 7, dublagens = [], dubladas = [],
+  agora = Date.now(), tipos = AVISOS_PADRAO, janela = 7, dublagens = [], dubladas = [], saindo = [],
 } = {}) {
   const porChave = new Map()
   const juntar = (aviso) => {
@@ -100,21 +104,30 @@ export function gerarAvisos({
 
   for (const a of dublagens || []) juntar(a)
   for (const a of dubladas || []) juntar(a)
+  for (const a of saindo || []) juntar(a)
 
   return [...porChave.values()]
     .filter((a) => tipos?.[a.tipo] !== false)
-    .sort((x, y) => y.dias - x.dias || String(x.titulo).localeCompare(String(y.titulo)))
+    .sort((x, y) => urgencia(y) - urgencia(x) || String(x.titulo).localeCompare(String(y.titulo)))
 }
+
+/* a ordem da lista: o que saiu há menos tempo e o que sai antes vêm primeiro (último dia = saiu hoje) */
+const urgencia = (a) => (a.tipo === 'saindo' ? -a.dias : a.dias)
 
 /* para onde o aviso leva: episódio, temporada (estreia) ou null (página do título) */
 export function destinoDoAviso(a) {
-  if (!a || a.filme || a.tipo === 'dublagem' || a.tipo === 'dublada') return null
+  // só episódio e estreia de série têm página própria; o resto abre o título
+  if (!a || a.filme || (a.tipo !== 'estreia' && a.tipo !== 'episodio')) return null
   if (a.tipo === 'estreia') return { name: 'temporada', params: { serieId: a.id, temporada: a.temporada } }
   return { name: 'episodio', params: { serieId: a.id, temporada: a.temporada, episodio: a.episodio } }
 }
 
-/* "Saiu hoje", "Saiu ontem", "Há 3 dias" (título novo com uma voz que você segue: "Entrou hoje") */
+/*
+ * "Saiu hoje", "Saiu ontem", "Há 3 dias" (título novo com uma voz que você segue: "Entrou hoje");
+ * saindo do streaming: "Último dia", "Sai amanhã", "Sai em 3 dias"
+ */
 export function quandoSaiu(dias, tipo = null) {
+  if (tipo === 'saindo') return dias === 0 ? 'Último dia' : dias === 1 ? 'Sai amanhã' : `Sai em ${dias} dias`
   const verbo = tipo === 'dublagem' || tipo === 'dublada' ? 'Entrou' : 'Saiu'
   if (dias === 0) return `${verbo} hoje`
   if (dias === -1) return `${verbo} ontem`

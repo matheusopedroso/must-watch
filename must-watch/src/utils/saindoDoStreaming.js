@@ -1,6 +1,7 @@
 /*
  * "Saindo do streaming" (faixa da Início, components/SaindoDoStreaming.vue): os títulos do Quero
- * ver e das listas que saem de um catálogo de assinatura ou grátis nos próximos 30 dias.
+ * ver e das listas que saem de um catálogo de assinatura ou grátis nos próximos 30 dias. Os dos
+ * últimos 3 dias também viram aviso (sininho e Ajustes → Avisos, stores/avisos.js).
  * O índice vem do servidor (indices/saindoDoStreaming, functions/saindoDoStreaming.js):
  *   itens: { 'filme:123': [{ s: 'Netflix', d: '2026-11-02' }] }   d = o ÚLTIMO dia no catálogo
  * O cruzamento é aqui, no aparelho: nada sobre as listas de ninguém sai dele.
@@ -52,3 +53,27 @@ export function seloDaSaida(dias, ultimoDia) {
 
 /* a linha embaixo do título: de onde sai ("Netflix", "Netflix · Prime Video") — sem artigo: "da" ou "do" depende do serviço */
 export const infoDaSaida = (saidas = []) => [...new Set(saidas.map((x) => x.s))].join(' · ')
+
+/*
+ * Aviso (sininho e Ajustes → Avisos) dos que estão nos ÚLTIMOS dias: do último dia até `janela`
+ * dias antes (a faixa da Início mostra os 30). A chave leva o dia: se a data mudar, é aviso novo.
+ *   saindo: saidasDosGuardados(…) → [{ chave, tipo, id, titulo, poster, fundo, saidas, ultimoDia, dias }]
+ */
+export const JANELA_AVISO_SAINDO = 3
+export const avisosDeSaida = (saindo = [], janela = JANELA_AVISO_SAINDO) => saindo
+  .filter((m) => m.dias >= 0 && m.dias <= janela)
+  .map((m) => {
+    const [tipo, id] = String(m.chave || chaveDaMidia(m)).split(':')
+    return {
+      chave: `saindo:${tipo}:${id}:${m.ultimoDia}`,
+      tipo: 'saindo',
+      chaveTitulo: `${tipo}:${id}`,
+      id: Number(id) || null,
+      midiaTipo: tipo,
+      titulo: m.titulo || '',
+      rotulo: `Sai do catálogo: ${infoDaSaida(m.saidas.filter((x) => x.d === m.ultimoDia))}`,
+      data: m.ultimoDia,
+      dias: m.dias,
+      imagem: m.fundo || m.poster || null,
+    }
+  })

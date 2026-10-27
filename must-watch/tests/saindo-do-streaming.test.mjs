@@ -95,3 +95,28 @@ test('o selo e a linha do cartão', () => {
   assert.equal(seloDaSaida(18, '2026-11-14'), 'Até 14/11')
   assert.equal(infoDaSaida([{ s: 'HBO Max' }, { s: 'Prime Video' }]), 'HBO Max · Prime Video')
 })
+
+/* ── aviso (sininho e Ajustes → Avisos) ─────────────────────────────────── */
+import { AVISOS_PADRAO, TIPOS_AVISO, destinoDoAviso, gerarAvisos, quandoSaiu } from '@/utils/avisos'
+import { JANELA_AVISO_SAINDO, avisosDeSaida } from '@/utils/saindoDoStreaming'
+
+test('vira aviso só nos últimos dias; a chave leva o dia (data nova = aviso novo)', () => {
+  const guardados = [{ chave: 'filme:1', titulo: 'A', poster: '/a.jpg', fundo: '/a-cena.jpg' }, { chave: 'serie:2', titulo: 'B', poster: '/b.jpg' }]
+  const saindo = saidasDosGuardados({ ...INDICE, 'serie:2': [{ s: 'HBO Max', d: '2026-11-14' }] }, guardados, HOJE)
+  const avisos = avisosDeSaida(saindo)
+  assert.equal(JANELA_AVISO_SAINDO, 3)
+  assert.deepEqual(avisos.map((a) => [a.chave, a.dias, a.rotulo, a.imagem]), [['saindo:filme:1:2026-10-27', 0, 'Sai do catálogo: Netflix', '/a-cena.jpg']])
+  assert.equal(destinoDoAviso(avisos[0]), null, 'abre a página do título')
+})
+
+test('na lista de avisos: ligado por padrão, desliga em Ajustes e entra pela urgência', () => {
+  assert.ok(TIPOS_AVISO.some((t) => t.id === 'saindo'))
+  assert.equal(AVISOS_PADRAO.saindo, true)
+  const ultimoDia = { chave: 'saindo:filme:1:2026-10-27', tipo: 'saindo', titulo: 'A', dias: 0 }
+  const emTres = { chave: 'saindo:filme:2:2026-10-30', tipo: 'saindo', titulo: 'B', dias: 3 }
+  const ontem = { chave: 'dublada:filme:3', tipo: 'dublada', titulo: 'C', dias: -1 }
+  const lista = gerarAvisos({ saindo: [emTres, ultimoDia], dubladas: [ontem], agora: HOJE })
+  assert.deepEqual(lista.map((a) => a.titulo), ['A', 'C', 'B'])
+  assert.equal(gerarAvisos({ saindo: [ultimoDia], tipos: { ...AVISOS_PADRAO, saindo: false } }).length, 0)
+  assert.deepEqual([quandoSaiu(0, 'saindo'), quandoSaiu(1, 'saindo'), quandoSaiu(3, 'saindo')], ['Último dia', 'Sai amanhã', 'Sai em 3 dias'])
+})
