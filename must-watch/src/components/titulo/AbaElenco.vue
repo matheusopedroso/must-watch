@@ -85,12 +85,14 @@ const coberturaElenco = computed(() => {
   return { com: lista.filter((p) => dubladoresDe(p).length).length, total: lista.length }
 })
 
-/* busca nas duas listas ao mesmo tempo: ator, personagem ou dublador */
+/* busca nas duas listas ao mesmo tempo (ator, personagem ou dublador) e nas vozes adicionais (pelo nome) */
 const buscaElenco = ref('')
 const termoElenco = computed(() => normalizarBusca(buscaElenco.value))
 const buscandoElenco = computed(() => termoElenco.value.length >= 2)
 const resultadosElenco = computed(() => (!buscandoElenco.value ? [] : [...(props.midia.elenco || []), ...elencoSecundario.value]
   .filter((p) => [p.nome, nomeLatinoDe(p), p.personagem, ...dubladoresDe(p).map((d) => d.nome)].some((t) => normalizarBusca(t).includes(termoElenco.value)))))
+const vozesEncontradas = computed(() => (!buscandoElenco.value ? 0
+  : dublagens.vozesDe(props.midia.chave).filter((v) => normalizarBusca(v.nome).includes(termoElenco.value)).length))
 
 const elencoAtual = computed(() => {
   if (buscandoElenco.value) return resultadosElenco.value
@@ -98,7 +100,7 @@ const elencoAtual = computed(() => {
   return abaElenco.value === 'demais' ? elencoSecundario.value.slice(0, qtdSecundario.value) : props.midia.elenco || []
 })
 const totalAbaElenco = computed(() => {
-  if (buscandoElenco.value) return resultadosElenco.value.length
+  if (buscandoElenco.value) return resultadosElenco.value.length + vozesEncontradas.value
   if (abaElenco.value === 'vozes') return totalVozes.value
   return abaElenco.value === 'demais' ? elencoSecundario.value.length : (props.midia.elenco?.length || 0)
 })
@@ -213,7 +215,13 @@ watchDebounced(elencoAtual, (lista) => {
         </button>
       </div>
 
-      <p v-if="buscandoElenco && !resultadosElenco.length" class="vazio">
+      <!-- na busca, as vozes adicionais com o nome procurado vêm embaixo do elenco -->
+      <template v-if="buscandoElenco && vozesEncontradas">
+        <h3 class="rotulo-caps txt-color-muted m-t-default m-b-sx">Vozes adicionais</h3>
+        <VozesAdicionais :chave="midia.chave" :obra="midia" :eh-admin="ehAdmin" :filtro="termoElenco" />
+      </template>
+
+      <p v-if="buscandoElenco && !resultadosElenco.length && !vozesEncontradas" class="vazio">
         Ninguém no elenco com “{{ buscaElenco.trim() }}”.
       </p>
 

@@ -4,11 +4,13 @@
  * personagem nem ator ("Outras vozes" da ficha). Cada um leva para a página do dublador; embaixo
  * do nome, a versão da dublagem (obras com mais de uma) ou o estúdio. O admin pode tirar uma voz ou,
  * pelo microfone, vincular a um personagem do elenco (titulo/ModalVincularVoz.vue).
+ * Na busca do Elenco, mostra só quem tem o nome procurado (`filtro`, já normalizado).
  * Vem no mesmo documento da dublagem que a página já leu: nenhuma leitura a mais.
  * Regras em utils/vozesAdicionais.js.
  */
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { normalizarBusca } from '@/composables/useListaPesquisavel'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
 // uso raro: o modal só baixa quando o admin toca no microfone
 const ModalVincularVoz = defineAsyncComponent(() => import('@/components/titulo/ModalVincularVoz.vue'))
@@ -24,6 +26,7 @@ const props = defineProps({
   chave: { type: String, required: true },
   obra: { type: Object, default: () => ({}) }, // { tipo, id, titulo, poster, ano }: o resumo na página de quem fica
   ehAdmin: { type: Boolean, default: false },
+  filtro: { type: String, default: '' }, // a busca do Elenco, normalizada: só os nomes que batem
 })
 
 const router = useRouter()
@@ -32,7 +35,9 @@ const pessoasStore = usePessoasStore()
 const ui = useUiStore()
 
 const versoes = computed(() => versoesParaExibir(dublagens.fichaDe(props.chave)?.versoes || []))
-const vozes = computed(() => dublagens.vozesDe(props.chave).map((v) => ({
+const vozes = computed(() => dublagens.vozesDe(props.chave)
+  .filter((v) => !props.filtro || normalizarBusca(v.nome).includes(props.filtro))
+  .map((v) => ({
   ...v,
   pessoa: pessoaDaVoz(v),
   // a foto do complemento vale para quem é do TMDB e para o dublador local (pelo id local, como no resto do app)
