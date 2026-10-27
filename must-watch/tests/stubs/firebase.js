@@ -68,6 +68,7 @@ export async function salvarAcompanhamentoFirebase() {}
 export async function gerarIndicePessoasLocaisFirebase() { return null }
 export async function buscarPessoasLocaisFirebase() { return null }
 export async function listarDubladoresIncompletosFirebase() { return null }
+export async function salvarAmostrasVozFirebase() { return [] }
 export async function listarDubladoresFirebase() { return null }
 export async function carregarPessoaFirebase() { return null }
 export async function carregarPessoasFirebase() { return null }

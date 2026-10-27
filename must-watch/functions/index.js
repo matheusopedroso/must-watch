@@ -1149,6 +1149,8 @@ require('./premios').registrar(exports, { REGION_OPTIONS })
 require('./convites').registrar(exports, { db, REGION_OPTIONS })
 require('./testadores').registrar(exports, { db, REGION_OPTIONS })
 require('./editores').registrar(exports, { db, REGION_OPTIONS })
+// amostras de voz do dublador (YouTube): admin e editores, pelo servidor
+require('./amostrasVoz').registrar(exports, { db, REGION_OPTIONS })
 require('./foco').registrar(exports, { db, REGION_OPTIONS })
 require('./demandaDublagem').registrar(exports, { db, REGION_OPTIONS })
 require('./copiaSeguranca').registrar(exports, { db, REGION_OPTIONS })

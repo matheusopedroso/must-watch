@@ -139,6 +139,15 @@ const { vozes: vozesDoAtor, atoresDublados, titulos: titulosDublados } = useDubl
 
 /* a imagem para postar (só de quem dubla): o modal e o desenho só baixam no primeiro clique */
 const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
+// "Ouvir": as amostras de voz (YouTube) — o modal só baixa ao abrir (components/pessoa/ModalAmostrasVoz.vue)
+const ModalAmostrasVoz = defineAsyncComponent(() => import('@/components/pessoa/ModalAmostrasVoz.vue'))
+const ouvindo = ref(false)
+const jaOuviu = ref(false) // monta o modal no 1º toque e deixa montado (o fechar anima)
+const amostrasVoz = computed(() => complemento.value?.amostras || [])
+const podeAdicionarAmostra = computed(() => Boolean(conta.usuario?.admin || conta.usuario?.editor))
+// o ícone: para todos quando há amostra; para admin e editor, em qualquer dublador (para adicionar)
+const mostraOuvir = computed(() => amostrasVoz.value.length > 0 || (podeAdicionarAmostra.value && ehDublador.value))
+function abrirAmostras() { jaOuviu.value = true; ouvindo.value = true }
 const cartao = useCartaoDublador({ pessoa, dublagens, titulos: titulosDublados, atoresDublados })
 const rotulosCreditos = rotulosDeCreditos(ehDiretor)
 // direção e tradução das dublagens (fichas das obras), pelo nome: indices/creditosFicha
@@ -258,6 +267,9 @@ function aoEnviarRemocao() {
             <div class="hero-actions linha-acoes so-icones">
               <!-- seguir: título novo com essa voz vira aviso (o id é o do índice de dubladores) -->
               <BotaoSeguirDublador v-if="ehDublador && conta.acesso" :pessoa="{ id: String(id), nome: pessoa.nome, foto: pessoa.foto || null }" />
+              <AcaoIcone v-if="mostraOuvir" rotulo="Ouvir" :titulo="amostrasVoz.length ? 'Amostras de voz' : 'Adicionar amostra de voz'" @click="abrirAmostras">
+                <IconeApp nome="ouvir" />
+              </AcaoIcone>
               <AcaoIcone v-if="podeApoiarDublador" rotulo="Apoiar" :href="perfilDublador.urlApoio" titulo="Apoiar o trabalho do dublador">
                 <IconeApp nome="apoiar" />
               </AcaoIcone>
@@ -354,6 +366,17 @@ function aoEnviarRemocao() {
       :pessoa-id="id"
       @salvar="salvarComplemento"
       @fechar="completando = false"
+    />
+
+    <ModalAmostrasVoz
+      v-if="jaOuviu && pessoa"
+      :aberto="ouvindo"
+      :pessoa-id="id"
+      :nome="pessoa.nome"
+      :amostras="amostrasVoz"
+      :pode-adicionar="podeAdicionarAmostra"
+      :pode-tirar="ehAdmin"
+      @fechar="ouvindo = false"
     />
 
     <ModalTransferirDublagens

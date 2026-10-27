@@ -598,6 +598,40 @@ function idDoVideoYoutube(texto) {
 	return id && CODIGO.test(id) ? id : null;
 }
 //#endregion
+//#region src/utils/amostrasVoz.js
+var MAX_AMOSTRAS = 10;
+var MAX_INICIO = 21600;
+var MAX_LEGENDA = 80;
+var inteiro = (n) => Number.isFinite(Number(n)) ? Math.floor(Number(n)) : null;
+function limparAmostra(a = {}) {
+	const v = idDoVideoYoutube(a?.v);
+	if (!v) return null;
+	const i = Math.min(Math.max(inteiro(a.i) ?? 0, 0), MAX_INICIO);
+	const fim = inteiro(a.f);
+	return {
+		v,
+		i,
+		f: fim !== null && fim > i && fim - i <= 300 ? fim : null,
+		t: typeof a.t === "string" ? a.t.trim().replace(/\s+/g, " ").slice(0, MAX_LEGENDA) : ""
+	};
+}
+var chaveDaAmostra = (a) => `${a?.v}|${a?.i}`;
+function limparAmostras(lista) {
+	const vistas = /* @__PURE__ */ new Set();
+	const saida = [];
+	for (const bruta of Array.isArray(lista) ? lista : []) {
+		const a = limparAmostra(bruta);
+		if (!a || vistas.has(chaveDaAmostra(a))) continue;
+		vistas.add(chaveDaAmostra(a));
+		saida.push(a);
+	}
+	return saida.slice(0, 10);
+}
+function soSomou(antes = [], depois = []) {
+	const ficam = new Set(limparAmostras(depois).map(chaveDaAmostra));
+	return limparAmostras(antes).every((a) => ficam.has(chaveDaAmostra(a)));
+}
+//#endregion
 //#region src/utils/indiceBusca.js
 var MAX_ESTUDIOS = 2;
 var MAX_TITULOS = 2;
@@ -2486,6 +2520,7 @@ function fotoDaPessoa(d, pessoa) {
 //#endregion
 exports.MAXIMO_PARTE_CREDITOS = MAXIMO_PARTE_CREDITOS;
 exports.MAXIMO_POR_ARQUIVO = MAXIMO_POR_ARQUIVO;
+exports.MAX_AMOSTRAS = MAX_AMOSTRAS;
 exports.NOME_SITE = NOME_SITE;
 exports.PAGINAS_FIXAS = PAGINAS_FIXAS;
 exports.PREMIOS = PREMIOS;
@@ -2541,6 +2576,7 @@ exports.idValidoDublagem = idValidoDublagem;
 exports.imagemCompleta = imagemCompleta;
 exports.indiceDeMapas = indiceDeMapas;
 exports.lerEdicao = lerEdicao;
+exports.limparAmostras = limparAmostras;
 exports.limparNomeEstudio = limparNomeEstudio;
 exports.migalhas = migalhas;
 exports.montarEdicao = montarEdicao;
@@ -2565,6 +2601,7 @@ exports.premioDe = premioDe;
 exports.resumir = resumir;
 exports.scriptDadosIniciais = scriptDadosIniciais;
 exports.slugEstudio = slugEstudio;
+exports.soSomou = soSomou;
 exports.tituloDaObra = tituloDaObra;
 exports.tituloDaPessoa = tituloDaPessoa;
 exports.tituloDaTemporada = tituloDaTemporada;

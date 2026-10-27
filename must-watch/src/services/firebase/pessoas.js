@@ -1,5 +1,6 @@
 import { cacheDiario } from '@/utils/cacheDiario'
-import { firebaseConfigurado, obterContextoFirestore } from './base.js'
+import { chamarFuncaoFirebase, firebaseConfigurado, obterContextoFirestore } from './base.js'
+import { limparAmostras } from '@/utils/amostrasVoz'
 import { origemBiografiaValida } from '@/utils/origemDublagem'
 import { CAMPOS_ORIGEM, codigoWikidata, limparLinks, limparOrigens } from '@/utils/origemPessoa'
 import { dividirIndiceBusca, idParteBusca, montarIndiceBusca, lerIndiceBusca } from '@/utils/indiceBusca'
@@ -41,7 +42,19 @@ function lerComplementoPessoa(dados) {
   const origens = limparOrigens(dados?.origens)
   for (const c of Object.keys(origens)) if (!saida[c]) delete origens[c]
   if (Object.keys(origens).length) saida.origens = origens
+  // amostras de voz (YouTube, utils/amostrasVoz.js): pequenas, vêm junto
+  const amostras = limparAmostras(dados?.amostras)
+  if (amostras.length) saida.amostras = amostras
   return saida
+}
+
+/*
+ * Amostras de voz do dublador: grava pelo servidor (functions/amostrasVoz.js), para o admin e o
+ * editor (o editor só soma). → a lista gravada
+ */
+export async function salvarAmostrasVozFirebase(pessoaId, amostras = []) {
+  const r = await chamarFuncaoFirebase('salvarAmostrasVoz', { pessoaId: String(pessoaId), amostras })
+  return limparAmostras(r?.amostras)
 }
 
 /*

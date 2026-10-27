@@ -182,7 +182,7 @@ service cloud.firestore {
       // os cartões pedem até 30 de uma vez (where id in [...] + limit): o visitante também
       allow list: if temAcesso() || (request.query.limit != null && request.query.limit <= 30);
       allow write: if isAdmin()
-        && request.resource.data.keys().hasOnly(['nome', 'foto', 'biografia', 'origemBiografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao', 'sobrepor', 'starTalent', 'creditoFoto', 'wikidata', 'links', 'origens', 'atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['nome', 'foto', 'biografia', 'origemBiografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao', 'sobrepor', 'starTalent', 'creditoFoto', 'wikidata', 'links', 'origens', 'amostras', 'atualizadoEm'])
         // Wikidata (utils/origemPessoa.js): o código, os links da página e de onde veio cada dado
         && (!('wikidata' in request.resource.data) || request.resource.data.wikidata.matches('^Q[0-9]{1,12}$'))
         && (!('links' in request.resource.data) || (request.resource.data.links is map
@@ -194,6 +194,8 @@ service cloud.firestore {
         && request.resource.data.get('starTalent', true) == true
         && request.resource.data.get('situacao', 'ativo') in ['ativo', 'aposentado', 'falecido']
         && request.resource.data.get('sobrepor', []) is list && request.resource.data.get('sobrepor', []).size() <= 6
+        // amostras de voz (YouTube): quem grava é o servidor (functions/amostrasVoz.js); aqui só não pode crescer
+        && request.resource.data.get('amostras', []) is list && request.resource.data.get('amostras', []).size() <= 10
         && request.resource.data.get('nome', '') is string && request.resource.data.get('nome', '').size() <= 120
         && request.resource.data.get('foto', '') is string && request.resource.data.get('foto', '').size() <= 500
         && request.resource.data.get('biografia', '') is string && request.resource.data.get('biografia', '').size() <= 5000

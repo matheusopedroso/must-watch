@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { carregarPessoa, carregarPessoasDesativadas, carregarPessoas, definirPessoaDesativada, salvarPessoa } from '@/repositorios/pessoas'
+import { carregarPessoa, carregarPessoasDesativadas, carregarPessoas, definirPessoaDesativada, salvarAmostrasVoz, salvarPessoa } from '@/repositorios/pessoas'
 import { cacheDiario } from '@/utils/cacheDiario'
 import { ehFotoDaWiki } from '@/utils/fotoDaWiki'
 import { MAX_GUARDADOS, ordemDaLista, paraLista, paraMapa, usar } from '@/utils/complementosPessoas'
@@ -109,7 +109,8 @@ export const usePessoasStore = defineStore('pessoas', () => {
           else if (valor && typeof valor === 'object' && Object.keys(valor).length) limpo[campo] = { ...valor } // links, origens
         }
         // quem salvou sem o código do Wikidata e os links (o modal) não os apaga: continuam na cópia
-        for (const campo of ['wikidata', 'links']) if (!(campo in dados) && anterior?.[campo]) limpo[campo] = anterior[campo]
+        // nem as amostras de voz, que são gravadas à parte (salvarAmostras)
+        for (const campo of ['wikidata', 'links', 'amostras']) if (!(campo in dados) && anterior?.[campo]) limpo[campo] = anterior[campo]
         complementos.value = { ...complementos.value, [k]: Object.keys(limpo).length ? limpo : null }
         usar(ordem, k)
         guardarNoAparelho() // quem editou vê na hora, sem esperar o dia virar
@@ -232,8 +233,25 @@ export const usePessoasStore = defineStore('pessoas', () => {
     return ok
   }
 
+  /*
+   * Amostras de voz (página do dublador → Ouvir): grava pelo servidor (admin e editor) e atualiza a
+   * cópia do aparelho na hora. Erro (sem permissão, editor tirando amostra…) vai para quem chamou.
+   */
+  async function salvarAmostras(id, amostras) {
+    const k = chave(id)
+    if (!k) return []
+    const gravadas = await salvarAmostrasVoz(k, amostras)
+    const atual = { ...(complementos.value?.[k] || {}) }
+    if (gravadas.length) atual.amostras = gravadas
+    else delete atual.amostras
+    complementos.value = { ...complementos.value, [k]: Object.keys(atual).length ? atual : null }
+    usar(ordem, k)
+    guardarNoAparelho()
+    return gravadas
+  }
+
   return {
-    complementos, complementoDe, fotoDe, fotoFinal, prevalece, carregar, carregarVarios, salvar, completarPelaWiki, salvarBiografia,
+    complementos, complementoDe, fotoDe, fotoFinal, prevalece, carregar, carregarVarios, salvar, salvarAmostras, completarPelaWiki, salvarBiografia,
     desativadas, estaDesativada, carregarDesativadas, definirDesativada,
   }
 })

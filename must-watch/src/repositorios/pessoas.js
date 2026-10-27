@@ -12,6 +12,7 @@ export {
   carregarPessoasFirebase as carregarPessoas,
   carregarPessoasComFotoDaWikiFirebase as carregarPessoasComFotoDaWiki,
   salvarPessoaFirebase as salvarPessoa,
+  salvarAmostrasVozFirebase as salvarAmostrasVoz,
   carregarPessoasDesativadasFirebase as carregarPessoasDesativadas,
   definirPessoaDesativadaFirebase as definirPessoaDesativada,
   listarDubladoresParaDescricaoFirebase as listarDubladoresParaDescricao,

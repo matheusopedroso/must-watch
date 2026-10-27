@@ -82,6 +82,8 @@ export const ICONES = {
   grafico: '<path d="M3 3v18h18" /><path d="m7 15 4-4 3 3 5-6" />',
   ajustes: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" /><circle cx="15" cy="6" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="17" cy="18" r="2" />',
   relogio: '<circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />',
+  // amostras de voz do dublador (components/pessoa/ModalAmostrasVoz.vue)
+  ouvir: '<path d="M11 5 6 9H2v6h4l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M19 5a10 10 0 0 1 0 14" />',
   carrossel: '<rect x="3" y="6" width="12" height="12" rx="2" /><path d="M18 8v8M21 10v4" />',
   'nao-dublador': '<path d="M10 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" /><path d="M3 21a7 7 0 0 1 11-5.7" /><path d="m16 16 5 5" /><path d="m21 16-5 5" />',
   // redes (rodapé): a nota do TikTok, em traço como os outros

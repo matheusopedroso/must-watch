@@ -13,6 +13,8 @@ export { versoesTrocadas } from './versoesTrocadas'
 export { idLocalDe } from './pessoaLocal'
 export { limparNomeEstudio, slugEstudio } from './nomeEstudio'
 export { idDoVideoYoutube } from './youtube'
+// amostras de voz do dublador (functions/amostrasVoz.js): a lista gravada e o "editor só soma"
+export { limparAmostras, soSomou, MAX_AMOSTRAS } from './amostrasVoz'
 export { compactarIndiceDublador, entradaParaGravar } from './indiceCompacto'
 export { montarIndiceBusca, dividirIndiceBusca, idParteBusca } from './indiceBusca'
 export { pessoasDaFicha } from './pessoasDaFicha'
