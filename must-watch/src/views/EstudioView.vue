@@ -46,6 +46,7 @@ import ModalBase from '@/components/ModalBase.vue'
 import ModalTransferirEstudio from '@/components/ModalTransferirEstudio.vue'
 import ModalEditarEstudio from '@/components/ModalEditarEstudio.vue'
 import ModalDubladoresEstudio from '@/components/ModalDubladoresEstudio.vue'
+import EsqueletoPessoa from '@/components/pessoa/EsqueletoPessoa.vue'
 
 const router = useRouter()
 const ui = useUiStore()
@@ -355,12 +356,7 @@ function compartilhar() {
       <ModalBiografia :aberto="descricaoAberta" rotulo="Sobre o estúdio" :titulo="estudo.nome" :texto="estudo.descricao" @fechar="descricaoAberta = false" />
     </template>
 
-    <div v-else-if="carregando" class="carregando">
-      <div class="esqueleto linha destaque"></div>
-      <div class="esqueleto linha"></div>
-      <div class="esqueleto linha curta"></div>
-      <div class="esqueleto linha"></div>
-    </div>
+    <EsqueletoPessoa v-else-if="carregando" quadrado />
 
     <ModalEditarEstudio
       :aberto="editando"

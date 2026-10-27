@@ -96,7 +96,10 @@ export function usePessoa(papel, { aoTrocar = () => {} } = {}) {
         if (!nome && !resultado?.obras?.length && !resultado?.vozesAdicionais?.length) throw new Error('Pessoa não encontrada')
         pessoaBase.value = { id: valor, local: true, nome: nome || 'Dublador', foto: null, biografia: '', obras: [] }
       } else {
-        const base = await detalhesAtor(valor)
+        // espera também o complemento (pessoas/{id}, em paralelo; do aparelho, na hora): a foto,
+        // a biografia e as datas marcadas como "Meu" trocariam as do TMDB depois de a página
+        // aparecer (a foto do TMDB piscava antes da da Dublagem Wiki). Até lá, o esqueleto.
+        const [base] = await Promise.all([detalhesAtor(valor), doComplemento])
         if (!aindaE(valor)) return // trocou de pessoa no meio: a resposta é da anterior
         pessoaBase.value = base
       }

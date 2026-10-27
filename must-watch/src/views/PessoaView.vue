@@ -36,6 +36,7 @@ import { fichaDaPessoa } from '@/utils/detalhesPessoa'
 import { useMediaQuery } from '@vueuse/core'
 import VozPrincipal from '@/components/pessoa/VozPrincipal.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
+import EsqueletoPessoa from '@/components/pessoa/EsqueletoPessoa.vue'
 import ModalSolicitarRemocao from '@/components/ModalSolicitarRemocao.vue'
 import ModalTransferirDublagens from '@/components/ModalTransferirDublagens.vue'
 import ModalComplementoPessoa from '@/components/ModalComplementoPessoa.vue'
@@ -361,12 +362,8 @@ function aoEnviarRemocao() {
       />
     </template>
 
-    <div v-else class="carregando">
-      <div class="esqueleto linha destaque"></div>
-      <div class="esqueleto linha"></div>
-      <div class="esqueleto linha curta"></div>
-      <div class="esqueleto linha"></div>
-    </div>
+    <!-- o esqueleto no desenho da página (banner, ficha e uma faixa): a troca não pula -->
+    <EsqueletoPessoa v-else />
     <ModalSolicitarRemocao
       :aberto="pedindoRemocao"
       :pessoa="pessoa ? { id, nome: pessoa.nome } : null"

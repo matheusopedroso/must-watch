@@ -11,6 +11,8 @@
  *            de ações com o ModalAcoes, como o Continuar assistindo). É opcional de
  *            propósito: quatro faixas usam este componente, e só uma precisa disso.
  * Some sozinha com menos de `minimo` itens (fora o carregando).
+ * Carregando e sem título: o cabeçalho também vira esqueleto (o esqueleto da página da pessoa,
+ * components/pessoa/EsqueletoPessoa.vue, ainda não sabe qual faixa vem primeiro).
  */
 import { nextTick, ref, watch } from 'vue'
 import { imagem } from '@/services/tmdb/imagens'
@@ -21,7 +23,7 @@ import { useDublagemParaAdmin } from '@/composables/useObrasDubladas'
 
 const props = defineProps({
   id: { type: String, required: true },
-  titulo: { type: String, required: true },
+  titulo: { type: String, default: '' },
   icone: { type: String, default: '✦' },
   itens: { type: Array, default: () => [] },
   formato: { type: String, default: 'poster' },
@@ -44,9 +46,17 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
     v-if="(carregando && !itens.length) || itens.length >= minimo"
     class="faixa"
     :class="`faixa-${formato}`"
-    :aria-labelledby="`${id}-titulo`"
+    :aria-labelledby="titulo ? `${id}-titulo` : undefined"
+    :aria-busy="carregando || undefined"
   >
+    <div v-if="!titulo" class="cabecalho-secao" aria-hidden="true">
+      <span class="cabecalho-secao-titulo">
+        <span class="cabecalho-secao-icone esqueleto"></span>
+        <span class="esqueleto esqueleto-titulo-secao radius-sx"></span>
+      </span>
+    </div>
     <CabecalhoSecao
+      v-else
       :id="id"
       :titulo="titulo"
       :icone="icone"

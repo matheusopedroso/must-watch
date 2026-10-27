@@ -21,6 +21,7 @@ const props = defineProps({
   rotulo: { type: String, default: 'Ficha' }, // para o leitor de tela
   // ainda chegam linhas (a dublagem da pessoa): duas linhas de esqueleto no fim, sem o bloco crescer de repente
   carregando: { type: Boolean, default: false },
+  esqueletos: { type: Number, default: 2 }, // quantas linhas de esqueleto (a página inteira carregando: 5)
 })
 defineEmits(['mais', 'acao'])
 
@@ -78,13 +79,13 @@ if (typeof document !== 'undefined') document.fonts?.ready.then(medir).catch(() 
         </dd>
       </div>
       <template v-if="carregando">
-        <div v-for="n in 2" :key="`esqueleto-${n}`" class="linha d-flex justify-between align-center gap-default" aria-hidden="true">
+        <div v-for="n in esqueletos" :key="`esqueleto-${n}`" class="linha d-flex justify-between align-center gap-default" aria-hidden="true">
           <dt class="esqueleto esqueleto-rotulo radius-sx"></dt>
           <dd class="esqueleto esqueleto-valor radius-sx"></dd>
         </div>
       </template>
     </dl>
-    <button type="button" class="mais d-flex align-center justify-between" @click="$emit('mais')">
+    <button type="button" class="mais d-flex align-center justify-between" :disabled="!linhas.length" @click="$emit('mais')">
       Mais detalhes <IconeApp nome="seta-direita-curta" />
     </button>
   </aside>
@@ -163,6 +164,7 @@ dd.longo {
   font-weight: 700;
   cursor: pointer;
 }
-.mais:hover { color: var(--gold); }
+.mais:hover:not(:disabled) { color: var(--gold); }
+.mais:disabled { opacity: 0.4; cursor: default; } /* ficha ainda carregando */
 .mais svg { width: 16px; height: 16px; }
 </style>
