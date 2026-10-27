@@ -35,8 +35,8 @@ defineProps({ rotulo: { type: String, default: 'O que mais te interessa no app' 
 
 <style scoped>
 .opcao {
-  border: 1px solid rgba(244, 237, 224, 0.1);
-  background: rgba(244, 237, 224, 0.035);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.035);
   color: var(--cream);
   text-align: left;
   cursor: pointer;

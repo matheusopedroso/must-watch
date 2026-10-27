@@ -34,7 +34,7 @@ const principal = computed(() => vozPrincipal(props.vozes, props.totalObras))
 <style scoped>
 .voz-principal { margin: 0 0 16px; font-family: var(--ui); font-size: 14px; }
 .icone { width: 16px; height: 16px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.rotulo { color: rgba(246, 239, 221, 0.72); }
+.rotulo { color: rgba(var(--cream-rgb), 0.72); }
 .nome { color: var(--gold); font-weight: 700; text-decoration: none; }
 .nome:hover { text-decoration: underline; text-underline-offset: 3px; }
 </style>

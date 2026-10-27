@@ -172,24 +172,24 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
 
 <style scoped>
 .pluto-titulo { margin: 0; }
-.pluto-alerta { margin: 0; border: 1px solid rgba(229, 72, 77, 0.5); background: rgba(229, 72, 77, 0.1); color: #ffb3b5; font-size: 12.5px; line-height: 1.5; }
+.pluto-alerta { margin: 0; border: 1px solid rgba(var(--ao-vivo-rgb), 0.5); background: rgba(var(--ao-vivo-rgb), 0.1); color: #ffb3b5; font-size: 12.5px; line-height: 1.5; }
 .pluto-lista summary { cursor: pointer; color: var(--gold); font-size: 13px; }
-.pluto-busca { width: 100%; border: 1px solid rgba(244, 237, 224, 0.15); background: rgba(244, 237, 224, 0.04); color: var(--cream); font: inherit; }
+.pluto-busca { width: 100%; border: 1px solid rgba(var(--cream-rgb), 0.15); background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; }
 .pluto-lista ul { max-height: 400px; overflow-y: auto; padding: 0; list-style: none; }
-.pluto-lista li + li { border-top: 1px solid rgba(244, 237, 224, 0.06); }
+.pluto-lista li + li { border-top: 1px solid rgba(var(--cream-rgb), 0.06); }
 .pluto-lista a { color: var(--cream); text-decoration: none; }
 .pluto-num { width: 48px; flex: 0 0 auto; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .pluto-item { min-width: 0; font-size: 13px; }
 .pluto-item small { color: var(--muted); font-size: 12px; }
 .pluto-item { flex: 1; }
-.pluto-poster { width: 32px; height: 48px; flex: 0 0 auto; object-fit: cover; background: rgba(244, 237, 224, 0.06); }
+.pluto-poster { width: 32px; height: 48px; flex: 0 0 auto; object-fit: cover; background: rgba(var(--cream-rgb), 0.06); }
 .pluto-link {
   overflow: hidden; padding: 0; border: 0; background: none; color: var(--cream); font: inherit; font-weight: 700;
   text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
 }
 .pluto-link:hover, .pluto-link:focus-visible { color: var(--gold); }
 .pluto-remover {
-  flex: 0 0 auto; padding: 8px; border: 0; background: none; color: #ff8a8d; font: inherit; font-size: 12px;
+  flex: 0 0 auto; padding: 8px; border: 0; background: none; color: var(--erro-vivo); font: inherit; font-size: 12px;
   font-weight: 700; cursor: pointer;
 }
 .pluto-remover:disabled { opacity: 0.5; cursor: default; }

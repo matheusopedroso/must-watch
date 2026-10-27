@@ -218,7 +218,7 @@ watch(versao, () => { if (salva.value) rascunho.value = copiar(matrizAtual()) })
 .matriz th,
 .matriz td {
   padding: 8px;
-  border-bottom: 1px solid rgba(244, 237, 224, 0.08);
+  border-bottom: 1px solid rgba(var(--cream-rgb), 0.08);
   text-align: center;
   vertical-align: middle;
 }
@@ -246,8 +246,8 @@ watch(versao, () => { if (salva.value) rascunho.value = copiar(matrizAtual()) })
 .numero {
   width: 88px;
   min-height: 40px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
-  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
+  background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
   font-family: var(--ui);
   font-size: 14px;
@@ -265,9 +265,9 @@ watch(versao, () => { if (salva.value) rascunho.value = copiar(matrizAtual()) })
 .aviso-perda {
   margin: 0;
   padding: 8px;
-  border: 1px solid rgba(217, 138, 120, 0.45);
+  border: 1px solid rgba(var(--erro-rgb), 0.45);
   border-radius: 8px;
-  background: rgba(217, 138, 120, 0.08);
+  background: rgba(var(--erro-rgb), 0.08);
   color: var(--erro);
   font-size: 12px;
   line-height: 1.5;

@@ -55,7 +55,7 @@ summary::-webkit-details-marker { display: none; }
 summary::after { content: '▾'; margin-left: auto; color: var(--muted); }
 details[open] summary::after { content: '▴'; }
 .sugestoes { list-style: none; margin: 0; padding: 0; }
-.sugestao { border-radius: 14px; border: 1px solid rgba(244, 237, 224, 0.07); background: rgba(244, 237, 224, 0.03); }
+.sugestao { border-radius: 14px; border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); }
 .info { min-width: 0; flex: 1 1 240px; gap: 4px; }
 .info strong { font-size: 14px; }
 .info small { color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }

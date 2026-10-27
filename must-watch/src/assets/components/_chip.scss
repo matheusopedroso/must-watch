@@ -1,8 +1,8 @@
 /* chips de filtro (Tudo / Filmes / Séries, diretores...) */
 .chip {
   flex: 0 0 auto;
-  background: rgba(244, 237, 224, 0.04);
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  background: rgba(var(--cream-rgb), 0.04);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
   color: var(--muted);
   font-family: var(--ui);
   font-size: 12px;
@@ -19,7 +19,7 @@
 }
 .chip:hover {
   color: var(--cream);
-  border-color: rgba(244, 237, 224, 0.28);
+  border-color: rgba(var(--cream-rgb), 0.28);
 }
 .chip.ativo {
   background: var(--gold);

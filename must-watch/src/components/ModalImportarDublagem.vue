@@ -453,8 +453,8 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
   flex: 0 0 auto; border-radius: 999px; padding: 0 16px; min-height: 44px; cursor: pointer;
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
 }
-.btn-busca, .btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), #d9a63a); color: var(--sobre-destaque); }
-.btn-secundario { border: 1px solid rgba(244, 237, 224, 0.2); background: none; color: var(--cream); }
+.btn-busca, .btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), var(--gold-escuro)); color: var(--sobre-destaque); }
+.btn-secundario { border: 1px solid rgba(var(--cream-rgb), 0.2); background: none; color: var(--cream); }
 .btn-principal { display: block; width: 100%; margin-top: 8px; }
 button:disabled { opacity: 0.55; cursor: default; }
 .link-caso { padding: 0; border: 0; background: none; color: var(--gold); font-family: var(--ui); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -463,7 +463,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 .pagina {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
   padding: 8px 16px; border-radius: 12px; font: inherit; font-size: 13px; color: var(--cream); text-align: left; cursor: pointer;
-  background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
+  background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .pagina:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
 svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -486,7 +486,7 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted
 .previa-pendente a { color: var(--gold); white-space: nowrap; text-underline-offset: 3px; }
 .escolher-ator {
   width: 100%; min-width: 0; min-height: 40px; padding: 0 8px; border: 1px solid rgba(var(--gold-rgb), 0.4);
-  background: rgba(20, 16, 10, 0.9); color: var(--cream); font: inherit; font-size: 13px; text-overflow: ellipsis; cursor: pointer;
+  background: rgba(var(--ink-rgb), 0.9); color: var(--cream); font: inherit; font-size: 13px; text-overflow: ellipsis; cursor: pointer;
 }
 .escolher-ator:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 /* casou por um personagem parecido: a borda chama a atenção mesmo desmarcada */
@@ -494,12 +494,12 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted
 .previa-info .previa-voz { white-space: normal; line-height: 1.45; }
 .previa-voz b { color: var(--cream); }
 .previa-voz small { color: var(--muted); }
-.previa-atual { color: #d9a63a !important; }
+.previa-atual { color: var(--gold-escuro) !important; }
 .selo {
-  padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
+  padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.14);
   color: var(--muted); font-size: 11px; font-weight: 700; white-space: nowrap;
 }
-.novo .selo { border-color: rgba(111, 168, 160, 0.5); color: var(--teal); }
+.novo .selo { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
 .soma .selo { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
 .acoes { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 16px; }
 .acoes .btn-principal { margin-top: 0; }

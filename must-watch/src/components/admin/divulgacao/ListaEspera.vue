@@ -129,15 +129,15 @@ async function copiarMensagem(p) {
 .itens { list-style: none; margin: 0; padding: 0; }
 .item {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px;
-  padding: 16px; border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.07);
+  padding: 16px; border-radius: 14px; background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.07);
 }
 .item.feito { border-color: rgba(var(--gold-rgb), 0.3); }
 .info { min-width: 0; gap: 8px; }
 .detalhe { color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
 .detalhe a { color: inherit; }
 .codigo { color: var(--gold); letter-spacing: 0.08em; }
-.selo.repetido { border-color: rgba(217, 138, 120, 0.5); color: #d98a78; }
-.selo.ok { border-color: rgba(111, 168, 160, 0.5); color: var(--teal); }
+.selo.repetido { border-color: rgba(var(--erro-rgb), 0.5); color: var(--erro); }
+.selo.ok { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
 .acoes-item a, .acoes-item .btn-secundario { display: inline-flex; align-items: center; text-decoration: none; }
 @media (max-width: 560px) {
   .item { grid-template-columns: minmax(0, 1fr); }

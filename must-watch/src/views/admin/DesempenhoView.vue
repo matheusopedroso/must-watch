@@ -99,13 +99,13 @@ const formatarBuild = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? `Build de ${v.slic
 </template>
 
 <style scoped>
-.separador { width: 1px; height: 24px; background: rgba(244, 237, 224, 0.12); }
+.separador { width: 1px; height: 24px; background: rgba(var(--cream-rgb), 0.12); }
 .metricas { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-.metrica { background: rgba(244, 237, 224, 0.035); border: 1px solid rgba(244, 237, 224, 0.08); }
+.metrica { background: rgba(var(--cream-rgb), 0.035); border: 1px solid rgba(var(--cream-rgb), 0.08); }
 .rotulo { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
 .valor { font-family: var(--display); font-size: 1.6rem; line-height: 1.1; }
 .detalhe { font-size: 11px; line-height: 1.45; }
 .bom .valor { color: var(--teal); }
 .melhorar .valor { color: var(--gold); }
-.ruim .valor { color: #d98a78; }
+.ruim .valor { color: var(--erro); }
 </style>

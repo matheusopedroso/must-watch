@@ -48,7 +48,7 @@ const grupos = computed(() => GRUPOS.map((g) => ({ ...g, itens: agenda.value[g.i
 .grupos { grid-template-columns: minmax(0, 1fr); }
 .rotulo { color: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .pessoa {
-  gap: 4px; padding: 8px 16px; border-radius: 14px; border: 1px solid rgba(244, 237, 224, 0.12); background: rgba(244, 237, 224, 0.03);
+  gap: 4px; padding: 8px 16px; border-radius: 14px; border: 1px solid rgba(var(--cream-rgb), 0.12); background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream); font: inherit; text-align: left; cursor: pointer;
 }
 .pessoa:hover, .pessoa:focus-visible { border-color: var(--gold); outline: none; }

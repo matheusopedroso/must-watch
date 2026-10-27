@@ -154,13 +154,13 @@ async function testarMeusAparelhos() {
 .rotulo-lista { margin: 16px 0 8px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .resumo { margin: 16px 0 8px; color: var(--muted); font-size: 12px; line-height: 1.6; }
 .lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.item { border: 1px solid rgba(244, 237, 224, 0.08); background: rgba(244, 237, 224, 0.03); }
+.item { border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); }
 .item strong { font-family: var(--ui); font-size: 13px; }
 .item small { color: var(--muted); font-size: 11px; }
 .destino { opacity: 0.7; }
 .estado { flex: 0 0 auto; color: var(--muted); font-size: 11px; font-weight: 700; text-align: right; }
 .estado.recebeu { color: var(--teal); }
-.estado.falhou { color: #d98a78; }
+.estado.falhou { color: var(--erro); }
 .pessoas { flex: 0 0 auto; color: var(--gold); font-size: 11px; font-weight: 700; white-space: nowrap; }
 .vazio { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
 </style>

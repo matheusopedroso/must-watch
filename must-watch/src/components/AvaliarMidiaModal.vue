@@ -215,9 +215,9 @@ padding: 16px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
 border-radius: 24px;
-  background: linear-gradient(180deg, #1d1710, #15100b);
+  background: linear-gradient(180deg, var(--ink-2), var(--ink));
   box-shadow: 0 30px 100px rgba(0, 0, 0, 0.56);
 }
 .avaliacao-cabecalho {
@@ -226,7 +226,7 @@ border-radius: 24px;
   justify-content: space-between;
 gap: 16px;
 padding: 24px 24px 16px;
-  border-bottom: 1px solid rgba(244, 237, 224, 0.08);
+  border-bottom: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .avaliacao-cabecalho h2 {
 margin: 8px 0 0;
@@ -237,9 +237,9 @@ font-size: 24px;
 .avaliacao-fechar {
   width: 40px;
   height: 40px;
-  border: 1px solid rgba(244, 237, 224, 0.1);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
   border-radius: 50%;
-  background: rgba(244, 237, 224, 0.05);
+  background: rgba(var(--cream-rgb), 0.05);
   color: var(--cream);
 font-size: 24px;
   line-height: 1;
@@ -279,9 +279,9 @@ gap: 8px;
   min-width: 0;
   height: 38px;
 padding: 0;
-  border: 1px solid rgba(244, 237, 224, 0.1);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
 border-radius: 8px;
-  background: rgba(244, 237, 224, 0.03);
+  background: rgba(var(--cream-rgb), 0.03);
   color: var(--muted);
   font-weight: 800;
   cursor: pointer;
@@ -309,9 +309,9 @@ border-radius: 8px;
 gap: 8px;
   min-height: 48px;
 padding: 8px 8px;
-  border: 1px solid rgba(244, 237, 224, 0.1);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
 border-radius: 16px;
-  background: rgba(244, 237, 224, 0.03);
+  background: rgba(var(--cream-rgb), 0.03);
 }
 .tags-editor input {
   min-width: 140px;
@@ -371,10 +371,10 @@ margin: 0;
   min-height: 150px;
   resize: vertical;
 padding: 16px 16px;
-  border: 1px solid rgba(244, 237, 224, 0.1);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
 border-radius: 16px;
   outline: 0;
-  background: rgba(244, 237, 224, 0.03);
+  background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
   font: inherit;
 font-size: 12px;
@@ -388,7 +388,7 @@ font-size: 12px;
   align-items: center;
 gap: 8px;
 padding: 16px 24px 24px;
-  border-top: 1px solid rgba(244, 237, 224, 0.08);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .rodape-spacer { flex: 1; }
 .btn-secundario,
@@ -403,7 +403,7 @@ font-size: 12px;
   cursor: pointer;
 }
 .btn-secundario {
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: transparent;
   color: var(--muted);
 }

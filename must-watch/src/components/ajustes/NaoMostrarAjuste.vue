@@ -92,8 +92,8 @@ const desfazer = (chave) => { config.naoMostrar = mostrarTitulo(config.naoMostra
   text-transform: uppercase;
 }
 .genero {
-  border: 1px solid rgba(244, 237, 224, 0.12);
-  background: rgba(244, 237, 224, 0.035);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  background: rgba(var(--cream-rgb), 0.035);
   color: var(--muted);
   font-family: var(--ui);
   font-size: 12px;
@@ -101,15 +101,15 @@ const desfazer = (chave) => { config.naoMostrar = mostrarTitulo(config.naoMostra
   cursor: pointer;
   transition: background 0.18s, color 0.18s, border-color 0.18s;
 }
-.genero:hover { color: var(--cream); background: rgba(244, 237, 224, 0.07); }
+.genero:hover { color: var(--cream); background: rgba(var(--cream-rgb), 0.07); }
 /* bloqueado fica riscado: diz "este não aparece" sem precisar de legenda */
 .genero.bloqueado {
-  border-color: rgba(217, 138, 120, 0.5);
-  background: rgba(217, 138, 120, 0.1);
+  border-color: rgba(var(--erro-rgb), 0.5);
+  background: rgba(var(--erro-rgb), 0.1);
   color: var(--erro);
   text-decoration: line-through;
 }
 .titulos { list-style: none; margin: 0; padding: 0; }
-.titulo-linha { border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.025); }
+.titulo-linha { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.025); }
 .nome { min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

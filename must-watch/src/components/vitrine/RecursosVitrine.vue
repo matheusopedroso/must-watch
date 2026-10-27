@@ -37,7 +37,7 @@ function luz(evento) {
 .grade-recursos { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 .recurso {
   position: relative; overflow: hidden; align-content: start;
-  background: rgba(244, 237, 224, 0.035); border: 1px solid rgba(244, 237, 224, 0.08);
+  background: rgba(var(--cream-rgb), 0.035); border: 1px solid rgba(var(--cream-rgb), 0.08);
   /* a entrada (v-revelar: opacity e translate, com o atraso da cascata) e o hover (transform) */
   transition: border-color 0.25s ease, transform 0.25s ease,
     opacity 0.6s ease var(--atraso, 0ms), translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--atraso, 0ms);

@@ -400,7 +400,7 @@ function compartilhar() {
 .original { color: var(--muted); font-size: 12px; font-style: italic; margin: 0 0 16px; }
 .serie-link { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--ui); text-align: inherit; }
 .serie-link:hover { color: var(--gold); text-decoration: underline; }
-.classif { color: var(--cream); font-weight: 800; border: 1px solid rgba(244, 237, 224, 0.3); border-radius: 5px; padding: 4px 8px; }
+.classif { color: var(--cream); font-weight: 800; border: 1px solid rgba(var(--cream-rgb), 0.3); border-radius: 5px; padding: 4px 8px; }
 /* o banner é o da página do título (_hero-banner.scss); o conteúdo embaixo, na mesma largura dele */
 .temporada-page .conteudo { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); }
 /* elenco: 2 por linha, como na página do título (1 no celular) */
@@ -417,7 +417,7 @@ function compartilhar() {
 .episodios {
   margin-top: 32px;
   padding-top: 32px;
-  border-top: 1px solid rgba(244, 237, 224, 0.09);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.09);
 }
 .episodios-cabecalho {
   display: flex;
@@ -449,9 +449,9 @@ function compartilhar() {
   flex-wrap: wrap;
 }
 .temporada-marcar-todos {
-  border: 1px solid rgba(111, 168, 160, 0.38);
+  border: 1px solid rgba(var(--teal-rgb), 0.38);
   border-radius: 999px;
-  background: rgba(111, 168, 160, 0.06);
+  background: rgba(var(--teal-rgb), 0.06);
   color: var(--teal);
   padding: 8px 16px;
   font-family: var(--ui);
@@ -462,7 +462,7 @@ function compartilhar() {
   cursor: pointer;
 }
 .temporada-marcar-todos:hover:not(:disabled) {
-  background: rgba(111, 168, 160, 0.12);
+  background: rgba(var(--teal-rgb), 0.12);
   border-color: var(--teal);
 }
 .temporada-marcar-todos:disabled {
@@ -485,15 +485,15 @@ function compartilhar() {
   grid-template-areas: 'capa corpo' 'capa sinopse';
   gap: 0 16px;
   overflow: hidden;
-  border: 1px solid rgba(244, 237, 224, 0.08);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
   border-radius: 16px;
-  background: rgba(244, 237, 224, 0.025);
+  background: rgba(var(--cream-rgb), 0.025);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 .episodio-item:hover, .episodio-item:focus-visible {
-  background: rgba(244, 237, 224, 0.055);
-  border-color: rgba(244, 237, 224, 0.16);
+  background: rgba(var(--cream-rgb), 0.055);
+  border-color: rgba(var(--cream-rgb), 0.16);
   transform: translateY(-1px);
   outline: none;
 }
@@ -530,7 +530,7 @@ function compartilhar() {
   padding: 4px 8px;
   border-radius: 7px;
   background: var(--teal);
-  color: #0e1a18;
+  color: var(--sobre-teal);
   font-size: 8px;
   font-weight: 900;
   letter-spacing: 0.1em;
@@ -559,7 +559,7 @@ function compartilhar() {
   grid-area: sinopse;
   margin: 0;
   padding: 0 16px 16px 0;
-  color: rgba(246, 239, 221, 0.66);
+  color: rgba(var(--cream-rgb), 0.66);
   font-size: 12.5px;
   line-height: 1.62;
   display: -webkit-box;
@@ -580,7 +580,7 @@ function compartilhar() {
   background: var(--teal);
 }
 .episodio-olho .check {
-  stroke: #0e1a18;
+  stroke: var(--sobre-teal);
   stroke-width: 2.6;
 }
 .episodio-info { gap: 0 16px; overflow: hidden; font-size: 12px; line-height: 16px; }
@@ -596,7 +596,7 @@ function compartilhar() {
 .episodios-vazio {
   margin: 16px 0 0;
   padding: 16px;
-  border: 1px dashed rgba(244, 237, 224, 0.12);
+  border: 1px dashed rgba(var(--cream-rgb), 0.12);
   border-radius: 14px;
   color: var(--muted);
   font-size: 12px;
@@ -609,7 +609,7 @@ function compartilhar() {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(7, 5, 3, 0.78);
+  background: rgba(var(--veu-rgb), 0.78);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -619,9 +619,9 @@ function compartilhar() {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: 20px;
-  background: #17120d;
+  background: var(--ink);
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
 }
 .modal-episodios-cabecalho {
@@ -630,13 +630,13 @@ function compartilhar() {
   justify-content: space-between;
   gap: 16px;
   padding: 24px 24px 16px;
-  border-bottom: 1px solid rgba(244, 237, 224, 0.08);
+  border-bottom: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .modal-episodios-cabecalho h2 { margin: 4px 0 4px; font-family: var(--display); font-size: 1.65rem; line-height: 1; }
 .modal-episodios-cabecalho p { margin: 0; color: var(--muted); font-size: 12px; }
 .modal-episodios-corpo { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 24px 24px; }
 .modal-episodios-lista { display: grid; gap: 8px; }
-.modal-episodio-item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 16px; border: 1px solid rgba(244,237,224,0.07); border-radius: 12px; background: rgba(244,237,224,0.03); }
+.modal-episodio-item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 16px; border: 1px solid rgba(var(--cream-rgb), 0.07); border-radius: 12px; background: rgba(var(--cream-rgb), 0.03); }
 .modal-episodio-numero { color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
 .modal-episodio-info { min-width: 0; }
 .modal-episodio-info strong { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

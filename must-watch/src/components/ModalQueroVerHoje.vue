@@ -215,7 +215,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .desc { margin: 0 auto 24px; max-width: 40ch; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: center; }
 
 /* ── a frase ── */
-.frase-campo { border: 1px solid rgba(244, 237, 224, 0.14); background: rgba(244, 237, 224, 0.04); cursor: text; }
+.frase-campo { border: 1px solid rgba(var(--cream-rgb), 0.14); background: rgba(var(--cream-rgb), 0.04); cursor: text; }
 .frase-campo:focus-within { border-color: rgba(var(--gold-rgb), 0.55); }
 .frase-lupa { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
 .frase-input { flex: 1 1 auto; min-width: 0; border: 0; background: none; color: var(--cream); font: 400 13px/1.4 var(--ui); outline: none; }
@@ -237,8 +237,8 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   align-content: center;
   gap: 4px;
   padding: 8px;
-  border: 1px solid rgba(244, 237, 224, 0.1);
-  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.03);
   color: var(--muted);
   font-family: var(--ui);
   text-align: center;
@@ -247,12 +247,12 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 }
 .opcao b { color: var(--cream); font-size: 12.5px; font-weight: 700; }
 .opcao small { font-size: 11px; line-height: 1.3; }
-.opcao:hover { border-color: rgba(244, 237, 224, 0.24); background: rgba(244, 237, 224, 0.06); }
+.opcao:hover { border-color: rgba(var(--cream-rgb), 0.24); background: rgba(var(--cream-rgb), 0.06); }
 .opcao.ativo { border-color: rgba(var(--gold-rgb), 0.55); background: rgba(var(--gold-rgb), 0.12); }
 .opcao.ativo b { color: var(--gold); }
 
 /* ── a linha-resumo que substitui as perguntas quando há resposta ── */
-.resumo { width: 100%; border: 1px dashed rgba(244, 237, 224, 0.14); background: none; cursor: pointer; font-family: var(--ui); }
+.resumo { width: 100%; border: 1px dashed rgba(var(--cream-rgb), 0.14); background: none; cursor: pointer; font-family: var(--ui); }
 .resumo:hover { border-color: rgba(var(--gold-rgb), 0.5); }
 .resumo-texto { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; color: var(--cream); font-size: 12px; font-weight: 700; text-align: left; }
 .resumo-item + .resumo-item::before { content: '·'; margin-right: 8px; color: var(--muted); }
@@ -269,16 +269,16 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .escolha {
   width: 100%;
   padding-right: 96px; /* espaço das duas ações (2 × 32 + 8 + 16 de margem + 8) */
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
+  background: rgba(var(--cream-rgb), 0.03);
   cursor: pointer;
   font-family: var(--ui);
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
-.escolha:hover, .escolha:focus-visible { background: rgba(244, 237, 224, 0.07); border-color: rgba(var(--gold-rgb), 0.4); transform: translateY(-1px); outline: none; }
+.escolha:hover, .escolha:focus-visible { background: rgba(var(--cream-rgb), 0.07); border-color: rgba(var(--gold-rgb), 0.4); transform: translateY(-1px); outline: none; }
 .escolha-capa { position: relative; flex: 0 0 48px; width: 48px; height: 72px; overflow: hidden; background: var(--ink-2); }
 .escolha-capa img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.escolha-selo { position: absolute; top: 0; left: 0; padding: 4px 8px; border-radius: 0 0 8px 0; background: var(--gold); color: #140f08; font-size: 10.5px; font-weight: 900; }
+.escolha-selo { position: absolute; top: 0; left: 0; padding: 4px 8px; border-radius: 0 0 8px 0; background: var(--gold); color: var(--sobre-destaque); font-size: 10.5px; font-weight: 900; }
 .escolha-corpo { flex: 1 1 auto; display: grid; gap: 4px; min-width: 0; text-align: left; }
 .escolha-titulo { color: var(--cream); font-family: var(--display); font-size: 15px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .escolha-meta { color: var(--muted); font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
@@ -286,7 +286,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .escolha-linha { min-width: 0; }
 .escolha-logo { width: 16px; height: 16px; object-fit: cover; }
 
-.nada { margin: 16px 0 0; border: 1px dashed rgba(244, 237, 224, 0.12); color: var(--muted); font-size: 12.5px; line-height: 1.6; text-align: center; }
+.nada { margin: 16px 0 0; border: 1px dashed rgba(var(--cream-rgb), 0.12); color: var(--muted); font-size: 12.5px; line-height: 1.6; text-align: center; }
 .rodape { margin-top: 24px; }
 
 @media (max-width: 460px) {

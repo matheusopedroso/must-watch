@@ -196,20 +196,20 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
 
 <style scoped>
 .busca, .motivo {
-  min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
-  background: rgba(244, 237, 224, 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
+  min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.14);
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
 }
 .busca { flex: 1 1 240px; min-width: 0; }
 .motivo option { background: var(--ink-2); }
 .busca:focus, .motivo:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 .justify-self-start { justify-self: start; }
 .carregados { color: var(--muted); font-size: 11.5px; }
-.selo.erro { border-color: rgba(217, 138, 120, 0.5); color: #d98a78; }
+.selo.erro { border-color: rgba(var(--erro-rgb), 0.5); color: var(--erro); }
 .selo.sem-dublagem { border-color: rgba(var(--gold-rgb), 0.45); color: var(--gold); }
 .data { color: var(--muted); font-size: 11.5px; }
 .item-titulo { font-family: var(--ui); font-size: 14px; overflow-wrap: anywhere; }
 .item-pagina { color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
-.item-mensagem { margin: 0; color: #d98a78; font-size: 12px; overflow-wrap: anywhere; }
+.item-mensagem { margin: 0; color: var(--erro); font-size: 12px; overflow-wrap: anywhere; }
 .item-dica { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 </style>

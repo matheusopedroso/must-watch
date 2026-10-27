@@ -32,9 +32,9 @@ defineProps({
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: 50%;
-  background: rgba(244, 237, 224, 0.03);
+  background: rgba(var(--cream-rgb), 0.03);
   color: var(--muted);
   vertical-align: middle;
   cursor: pointer;

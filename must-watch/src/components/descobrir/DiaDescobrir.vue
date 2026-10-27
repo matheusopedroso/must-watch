@@ -93,7 +93,7 @@ const ICONES = {
 .linha + .linha { margin-top: 16px; }
 .servico { font-family: var(--display); font-size: 1.15rem; }
 .servico-logo { width: 28px; height: 28px; flex: 0 0 auto; border-radius: 8px; object-fit: cover; }
-.servico-icone { display: grid; place-items: center; background: rgba(244, 237, 224, 0.06); }
+.servico-icone { display: grid; place-items: center; background: rgba(var(--cream-rgb), 0.06); }
 .servico-icone svg { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .esq-poster { aspect-ratio: 2 / 3; border-radius: 12px; }

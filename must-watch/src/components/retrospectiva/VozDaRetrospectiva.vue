@@ -85,7 +85,7 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
 .voz-principal {
   grid-template-columns: minmax(0, 1fr); /* a fileira de pôsteres rola por dentro, não alarga o cartão */
   border: 1px solid rgba(var(--gold-rgb), 0.3);
-  background: radial-gradient(120% 140% at 0% 0%, rgba(var(--gold-rgb), 0.16), rgba(31, 24, 16, 0.6) 60%);
+  background: radial-gradient(120% 140% at 0% 0%, rgba(var(--gold-rgb), 0.16), rgba(var(--ink-2-rgb), 0.6) 60%);
 }
 .quem { padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
 .quem > span { min-width: 0; }
@@ -99,7 +99,7 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
   flex: 0 0 64px;
   aspect-ratio: 2 / 3;
   padding: 0;
-  border: 1px solid rgba(244, 237, 224, 0.1);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
   background: var(--ink-2);
   cursor: pointer;
 }
@@ -113,8 +113,8 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
 .outra {
   width: 100%;
   padding: 8px 16px 8px 8px;
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
+  background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
   text-align: left;
   cursor: pointer;

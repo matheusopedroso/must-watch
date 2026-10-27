@@ -122,8 +122,8 @@ function aoEnter() {
 .seletor { position: relative; margin-top: 8px; }
 .campo-wrap { position: relative; }
 .campo {
-  width: 100%; box-sizing: border-box; background: rgba(244, 237, 224, 0.05);
-  border: 1px solid rgba(244, 237, 224, 0.14); border-radius: 999px;
+  width: 100%; box-sizing: border-box; background: rgba(var(--cream-rgb), 0.05);
+  border: 1px solid rgba(var(--cream-rgb), 0.14); border-radius: 999px;
   padding: 8px 40px 8px 16px; color: var(--cream); font-family: var(--ui); font-size: 12px; outline: none;
 }
 .limpar {
@@ -136,7 +136,7 @@ svg { width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width:
 .menu {
   position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 6px);
   display: grid; gap: 4px; padding: 8px; max-height: 240px; overflow-y: auto;
-  border-radius: 14px; background: var(--ink-2); border: 1px solid rgba(244, 237, 224, 0.12);
+  border-radius: 14px; background: var(--ink-2); border: 1px solid rgba(var(--cream-rgb), 0.12);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
 }
 .opcao {
@@ -145,8 +145,8 @@ svg { width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width:
 }
 .opcao:hover { background: rgba(var(--gold-rgb), 0.1); }
 .opcao.ativa { color: var(--gold); font-weight: 700; }
-.adicionar { color: var(--gold); border-top: 1px solid rgba(244, 237, 224, 0.08); border-radius: 0 0 10px 10px; }
+.adicionar { color: var(--gold); border-top: 1px solid rgba(var(--cream-rgb), 0.08); border-radius: 0 0 10px 10px; }
 .adicionar svg { stroke: var(--gold); }
-.atualizar { color: var(--muted); border-top: 1px solid rgba(244, 237, 224, 0.08); }
+.atualizar { color: var(--muted); border-top: 1px solid rgba(var(--cream-rgb), 0.08); }
 .atualizar:disabled { cursor: default; opacity: 0.7; }
 </style>

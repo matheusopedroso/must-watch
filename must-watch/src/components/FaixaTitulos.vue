@@ -137,9 +137,9 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
   cursor: pointer;
 }
-.faixa-menu:hover { background: rgba(20, 16, 10, 0.45); }
+.faixa-menu:hover { background: rgba(var(--ink-rgb), 0.45); }
 .faixa-capa {
-  position: relative; display: block; width: 100%; padding: 0; border: 1px solid rgba(244, 237, 224, 0.1);
+  position: relative; display: block; width: 100%; padding: 0; border: 1px solid rgba(var(--cream-rgb), 0.1);
   background: var(--ink-2); cursor: pointer;
 }
 .faixa-poster .faixa-capa { aspect-ratio: 2 / 3; }
@@ -152,7 +152,7 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
 /* selo no padrão dos cards do app (CartaoNovidade / Continuar Assistindo) */
 .faixa-selo {
   position: absolute; left: 8px; bottom: 8px; z-index: 1; padding: 4px 8px; border-radius: 999px;
-  background: rgba(10, 8, 5, 0.82); color: var(--cream); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  background: rgba(var(--veu-rgb), 0.82); color: var(--cream); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.2;
   text-transform: uppercase; white-space: nowrap;
 }
@@ -160,7 +160,7 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
 .faixa-poster .faixa-selo { top: 8px; bottom: auto; }
 .faixa-marca { position: absolute; right: 8px; bottom: 8px; z-index: 1; }
 .faixa-selo.novo { background: var(--gold); color: var(--sobre-destaque); }
-.faixa-selo.gratis { background: var(--teal); color: #08201d; }
+.faixa-selo.gratis { background: var(--teal); color: var(--sobre-teal); }
 .faixa-titulo { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .faixa-info { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .faixa-linha { height: 10px; width: 70%; border-radius: 999px; }

@@ -56,7 +56,7 @@ async function contar() {
 <style scoped>
 .linha { grid-template-columns: 88px minmax(0, 1fr) 88px; font-size: 12px; }
 .rotulo { font-weight: 700; }
-.trilho { display: block; height: 8px; overflow: hidden; background: rgba(244, 237, 224, 0.08); }
+.trilho { display: block; height: 8px; overflow: hidden; background: rgba(var(--cream-rgb), 0.08); }
 .barra { display: block; height: 100%; background: var(--gold); transition: width 0.3s; }
 .numero { color: var(--muted); font-variant-numeric: tabular-nums; }
 </style>

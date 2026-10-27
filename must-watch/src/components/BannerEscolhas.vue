@@ -396,8 +396,8 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to top, rgba(10, 8, 5, 0.9) 0%, rgba(10, 8, 5, 0.45) 36%, rgba(10, 8, 5, 0) 64%),
-    linear-gradient(to right, rgba(10, 8, 5, 0.72) 0%, rgba(10, 8, 5, 0) 52%);
+    linear-gradient(to top, rgba(var(--veu-rgb), 0.9) 0%, rgba(var(--veu-rgb), 0.45) 36%, rgba(var(--veu-rgb), 0) 64%),
+    linear-gradient(to right, rgba(var(--veu-rgb), 0.72) 0%, rgba(var(--veu-rgb), 0) 52%);
 }
 .abrir {
   position: absolute;
@@ -440,7 +440,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 }
 .info { color: var(--cream); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; }
 .dublagem {
-  padding: 4px 8px; border: 1px solid rgba(var(--gold-rgb), 0.55); background: rgba(20, 16, 10, 0.55); color: var(--gold);
+  padding: 4px 8px; border: 1px solid rgba(var(--gold-rgb), 0.55); background: rgba(var(--ink-rgb), 0.55); color: var(--gold);
   font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
 }
 .dublagem svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -451,7 +451,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   height: 24px;
   padding: 0 4px;
   border-radius: 4px;
-  background: rgba(244, 237, 224, 0.16);
+  background: rgba(var(--cream-rgb), 0.16);
   font-size: 12px;
   font-weight: 800;
 }
@@ -476,11 +476,11 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   height: 4px;
   border: 0;
   padding: 0;
-  background: rgba(244, 237, 224, 0.22);
+  background: rgba(var(--cream-rgb), 0.22);
   cursor: pointer;
   transition: background 0.18s, width 0.18s;
 }
-.bolinha:hover { background: rgba(244, 237, 224, 0.4); }
+.bolinha:hover { background: rgba(var(--cream-rgb), 0.4); }
 .bolinha.ativa { width: 40px; background: var(--gold); }
 
 /* ─── tela cheia: o banner do topo da Início ─────────────────────────────── */
@@ -512,9 +512,9 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 /* em cima, escurece para o menu ler; à esquerda e embaixo, para o texto */
 .tela-cheia .veu {
   background:
-    linear-gradient(to top, rgba(20, 16, 10, 0.7) 0%, rgba(20, 16, 10, 0.4) 30%, rgba(20, 16, 10, 0) 60%),
-    linear-gradient(to bottom, rgba(20, 16, 10, 0.6) 0%, rgba(20, 16, 10, 0) 24%),
-    linear-gradient(to right, rgba(20, 16, 10, 0.8) 0%, rgba(20, 16, 10, 0) 60%);
+    linear-gradient(to top, rgba(var(--ink-rgb), 0.7) 0%, rgba(var(--ink-rgb), 0.4) 30%, rgba(var(--ink-rgb), 0) 60%),
+    linear-gradient(to bottom, rgba(var(--ink-rgb), 0.6) 0%, rgba(var(--ink-rgb), 0) 24%),
+    linear-gradient(to right, rgba(var(--ink-rgb), 0.8) 0%, rgba(var(--ink-rgb), 0) 60%);
 }
 .tela-cheia .texto { max-width: none; padding: 0 var(--banner-margem) 64px; }
 .tela-cheia .texto > * { max-width: 640px; }
@@ -533,7 +533,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 }
 @keyframes surgir-logo { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .logo-banner { animation: none; } }
-.tela-cheia .sinopse { -webkit-line-clamp: 3; font-size: 16px; color: rgba(244, 237, 224, 0.82); }
+.tela-cheia .sinopse { -webkit-line-clamp: 3; font-size: 16px; color: rgba(var(--cream-rgb), 0.82); }
 /* bolinhas: embaixo à direita, na altura do fim do texto (o padding de baixo do .texto) */
 .tela-cheia .controles {
   position: absolute;
@@ -548,7 +548,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   width: 48px;
   height: 48px;
   translate: 0 -50%;
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
 }
 .seta-lado.esquerda { left: 16px; }
 .seta-lado.direita { right: 16px; }

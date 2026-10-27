@@ -170,7 +170,7 @@ useEventListener(document, 'keydown', (e) => {
   max-height: 88vh;
   max-height: 88dvh;
   background: linear-gradient(180deg, var(--ink-2), var(--ink));
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
 border-radius: 24px 24px 0 0;
 padding: 32px 24px calc(32px + env(safe-area-inset-bottom));
   box-shadow: 0 -20px 70px rgba(0, 0, 0, 0.55);
@@ -183,7 +183,7 @@ right: 16px;
   height: 34px;
   border-radius: 50%;
   border: 0;
-  background: rgba(244, 237, 224, 0.08);
+  background: rgba(var(--cream-rgb), 0.08);
   color: var(--cream);
 font-size: 16px;
   line-height: 1;
@@ -191,13 +191,13 @@ font-size: 16px;
   z-index: 3;
 }
 .fechar:hover {
-  background: rgba(244, 237, 224, 0.18);
+  background: rgba(var(--cream-rgb), 0.18);
 }
 
 /* alça de arrastar (só no celular, onde a folha vem de baixo) */
 .alca {
   position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; transform: translateX(-50%);
-  border-radius: 999px; background: rgba(244, 237, 224, 0.25);
+  border-radius: 999px; background: rgba(var(--cream-rgb), 0.25);
 }
 .folha.arrastando { transition: none !important; }
 

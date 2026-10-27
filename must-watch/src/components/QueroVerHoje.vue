@@ -66,7 +66,7 @@ watch(() => route.query.abrir, (pedido) => {
 .convite {
   width: 100%;
   border: 1px solid rgba(var(--gold-rgb), 0.22);
-  background: linear-gradient(100deg, rgba(var(--gold-rgb), 0.08), rgba(244, 237, 224, 0.03) 60%);
+  background: linear-gradient(100deg, rgba(var(--gold-rgb), 0.08), rgba(var(--cream-rgb), 0.03) 60%);
   cursor: pointer;
   text-align: left;
   transition: border-color 0.15s ease, background 0.15s ease;

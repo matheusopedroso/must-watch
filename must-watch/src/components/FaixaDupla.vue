@@ -61,7 +61,7 @@ top: 50%;
   height: 4px;
   transform: translateY(-50%);
 border-radius: 4px;
-  background: rgba(244, 237, 224, 0.14);
+  background: rgba(var(--cream-rgb), 0.14);
 }
 .preenchido {
   position: absolute;

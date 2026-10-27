@@ -94,7 +94,7 @@ const quando = computed(() => (atualizadoEm ? new Date(atualizadoEm).toLocaleDat
 
 <style scoped>
 .suspeitos { margin: 0; padding: 0; list-style: none; }
-.suspeito { background: rgba(217, 138, 120, 0.08); border: 1px solid rgba(217, 138, 120, 0.3); }
+.suspeito { background: rgba(var(--erro-rgb), 0.08); border: 1px solid rgba(var(--erro-rgb), 0.3); }
 .pagina { color: var(--cream); font-weight: 700; font-size: 13px; }
 .abrir { display: inline-flex; align-items: center; text-decoration: none; }
 .tudo-certo { margin: 0; color: var(--teal); font-size: 13px; }

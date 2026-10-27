@@ -183,8 +183,8 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
 .campos .pagina { grid-column: 1 / -1; }
 .campos span { color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .campos input, .campos select {
-  width: 100%; min-width: 0; min-height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.14);
-  background: rgba(244, 237, 224, 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
+  width: 100%; min-width: 0; min-height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(var(--cream-rgb), 0.14);
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
 }
 .campos select option { background: var(--ink-2); }
 .campos input:focus, .campos select:focus { border-color: rgba(var(--gold-rgb), 0.5); }
@@ -194,11 +194,11 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
 }
 .recem strong { font-family: var(--ui); font-size: 20px; letter-spacing: 0.12em; color: var(--gold); }
 .recem-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
-.ativo .selo { border-color: rgba(111, 168, 160, 0.5); color: var(--teal); }
+.ativo .selo { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
 .desativado, .expirado, .esgotado { opacity: 0.7; }
 .pagina strong { font-family: var(--ui); letter-spacing: 0.08em; }
 .linha-acoes { display: flex; gap: 8px; }
 .btn-secundario { display: inline-flex; align-items: center; text-decoration: none; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; }
-.aviso-link { color: #d98a78; font-size: 11px; }
+.aviso-link { color: var(--erro); font-size: 11px; }
 </style>

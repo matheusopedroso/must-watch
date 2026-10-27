@@ -132,13 +132,13 @@ const novoGrupo = (i) => i === 0 || resultados.value[i - 1].grupo !== resultados
   width: min(600px, 100%); max-height: min(560px, 80vh); grid-template-rows: auto minmax(0, 1fr); overflow: hidden;
   background: var(--ink-2); border: 1px solid rgba(var(--gold-rgb), 0.3); box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
 }
-.campo-linha { border-bottom: 1px solid rgba(244, 237, 224, 0.08); }
+.campo-linha { border-bottom: 1px solid rgba(var(--cream-rgb), 0.08); }
 .campo {
   flex: 1; min-width: 0; min-height: 56px; border: 0; outline: none; background: none;
   color: var(--cream); font-family: var(--ui); font-size: 16px;
 }
 .campo::-webkit-search-cancel-button { display: none; }
-.tecla { padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(244, 237, 224, 0.16); color: var(--muted); font-family: var(--ui); font-size: 11px; }
+.tecla { padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(var(--cream-rgb), 0.16); color: var(--muted); font-family: var(--ui); font-size: 11px; }
 .icone { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .resultados { list-style: none; margin: 0; padding: 8px; overflow-y: auto; }
 .grupo { padding: 8px 8px 4px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
@@ -146,7 +146,7 @@ const novoGrupo = (i) => i === 0 || resultados.value[i - 1].grupo !== resultados
 .resultado[aria-selected="true"] { background: rgba(var(--gold-rgb), 0.14); }
 .resultado[aria-selected="true"] .icone { stroke: var(--gold); }
 .poster { width: 32px; height: 48px; flex: 0 0 32px; object-fit: cover; background: var(--ink); }
-.caixa { width: 32px; height: 32px; flex: 0 0 32px; background: rgba(244, 237, 224, 0.05); }
+.caixa { width: 32px; height: 32px; flex: 0 0 32px; background: rgba(var(--cream-rgb), 0.05); }
 .textos { min-width: 0; gap: 2px; }
 .textos strong { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .textos small { color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

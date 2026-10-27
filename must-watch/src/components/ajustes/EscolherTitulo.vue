@@ -155,15 +155,15 @@ const tirar = () => emit('update:modelValue', null)
 .campo,
 .resultado {
   width: 100%;
-  border: 1px solid rgba(244, 237, 224, 0.12);
-  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
   font-family: var(--ui);
 }
 .vazio,
 .resultado { cursor: pointer; text-align: left; font-size: 14px; }
 .vazio { color: var(--muted); min-height: 48px; }
-.vazio:hover:not(:disabled) { color: var(--cream); border-color: rgba(244, 237, 224, 0.28); }
+.vazio:hover:not(:disabled) { color: var(--cream); border-color: rgba(var(--cream-rgb), 0.28); }
 .vazio:disabled { cursor: default; opacity: 0.6; }
 .resultado:hover { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.08); }
 .campo { font-size: 14px; min-height: 48px; }

@@ -128,7 +128,7 @@ const resumo = computed(() => {
 
 <style scoped>
 .lista { margin: 0; padding: 0; list-style: none; }
-.item { border: 1px solid rgba(244, 237, 224, 0.07); background: rgba(244, 237, 224, 0.03); font-size: 13px; }
+.item { border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); font-size: 13px; }
 .comentario { font-style: italic; overflow-wrap: anywhere; }
 .acao { display: inline-flex; align-items: center; text-decoration: none; }
 .mais { justify-self: start; }

@@ -12,9 +12,9 @@
   width: min(700px, 100%);
   margin: 0 auto 32px;
   padding: 4px;
-  border: 1px solid rgba(244, 237, 224, 0.09);
+  border: 1px solid rgba(var(--cream-rgb), 0.09);
   border-radius: 999px;
-  background: rgba(20, 16, 10, 0.66);
+  background: rgba(var(--ink-rgb), 0.66);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   overflow-x: auto;
@@ -40,7 +40,7 @@
   text-transform: uppercase;
   cursor: pointer;
 }
-.abas-pagina > button.ativa { background: var(--gold); color: #231803; }
+.abas-pagina > button.ativa { background: var(--gold); color: var(--sobre-destaque); }
 @media (max-width: 500px) {
   .abas-pagina { top: calc(var(--nav-stack-offset) + 64px); } /* barra do título mais baixa no celular */
   .abas-pagina > button { padding: 8px 4px; font-size: 10px; letter-spacing: 0.04em; }

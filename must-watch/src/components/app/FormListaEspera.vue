@@ -85,14 +85,14 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
 .lista-espera { text-align: left; }
 .rotulo { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 input, select {
-  min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1px solid rgba(244, 237, 224, 0.16);
-  background: rgba(244, 237, 224, 0.04); color: var(--cream); outline: none; font-family: var(--ui); font-size: 15px;
+  min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1px solid rgba(var(--cream-rgb), 0.16);
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); outline: none; font-family: var(--ui); font-size: 15px;
 }
 select option { background: var(--ink-2); }
 input:focus, select:focus { border-color: rgba(var(--gold-rgb), 0.6); }
 .btn-principal {
   width: 100%; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; cursor: pointer;
-  background: linear-gradient(180deg, var(--gold), #d9a63a); color: var(--sobre-destaque);
+  background: linear-gradient(180deg, var(--gold), var(--gold-escuro)); color: var(--sobre-destaque);
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
 }
 .btn-principal:disabled { opacity: 0.5; cursor: default; }

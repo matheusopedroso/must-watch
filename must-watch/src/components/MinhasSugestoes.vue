@@ -70,15 +70,15 @@ const proposta = (s) => (s.tipo === 'estudio'
 .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 320px; overflow-y: auto; }
 .item {
   display: flex; align-items: center; gap: 8px; padding: 8px 8px; border-radius: 12px;
-  background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
+  background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.06);
 }
 .info { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .info strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .info span { color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status {
   flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
-  letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid rgba(244, 237, 224, 0.2); color: var(--muted);
+  letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid rgba(var(--cream-rgb), 0.2); color: var(--muted);
 }
 .status.aceita { border-color: rgba(127, 199, 184, 0.5); color: var(--teal); }
-.status.recusada { border-color: rgba(217, 138, 120, 0.5); color: #d98a78; }
+.status.recusada { border-color: rgba(var(--erro-rgb), 0.5); color: var(--erro); }
 </style>

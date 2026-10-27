@@ -31,15 +31,15 @@ defineEmits(['mais'])
 <style scoped>
 .ficha-hero {
   overflow: hidden;
-  border: 1px solid rgba(244, 237, 224, 0.1);
-  background: rgba(20, 16, 10, 0.55);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  background: rgba(var(--ink-rgb), 0.55);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
 .linha {
   align-items: baseline;
   padding: 16px;
-  border-bottom: 1px solid rgba(244, 237, 224, 0.07);
+  border-bottom: 1px solid rgba(var(--cream-rgb), 0.07);
 }
 dt {
   flex: 0 0 auto;

@@ -82,8 +82,8 @@ async function aplicar() {
 .campo {
   width: 100%;
   min-height: 40px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
-  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
+  background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
   font-family: var(--ui);
   font-size: 14px;

@@ -179,7 +179,7 @@ async function enviar() {
 .resultados { display: grid; gap: 4px; margin-top: 8px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; }
 .resultado, .escolhido {
   display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 8px; border-radius: 12px;
-  border: 1px solid transparent; background: rgba(244, 237, 224, 0.03); color: var(--cream);
+  border: 1px solid transparent; background: rgba(var(--cream-rgb), 0.03); color: var(--cream);
   font: inherit; font-size: 13px; text-align: left; cursor: pointer;
 }
 .resultado:hover:not(:disabled), .resultado.marcado { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.06); }

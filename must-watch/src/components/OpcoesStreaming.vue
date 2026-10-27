@@ -40,20 +40,20 @@ const linhas = computed(() => linhasDeStreaming(props.opcoes))
 <style scoped>
 .opcoes { margin: 0 0 16px; padding: 0; list-style: none; }
 .opcao {
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
+  background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
   text-decoration: none;
   transition: border-color 0.15s, background 0.15s;
 }
-.opcao:hover, .opcao:focus-visible { border-color: rgba(var(--gold-rgb), 0.5); background: rgba(244, 237, 224, 0.06); outline: none; }
+.opcao:hover, .opcao:focus-visible { border-color: rgba(var(--gold-rgb), 0.5); background: rgba(var(--cream-rgb), 0.06); outline: none; }
 .marca { flex: 0 0 88px; height: 24px; }
 .marca img { max-width: 88px; max-height: 24px; object-fit: contain; }
 .marca strong { font-size: 12px; }
 .info { flex: 1 1 auto; min-width: 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
 .sai { color: var(--gold); font-weight: 700; }
 .dublado {
-  flex: 0 0 auto; padding: 2px 8px; border: 1px solid rgba(111, 168, 160, 0.5);
+  flex: 0 0 auto; padding: 2px 8px; border: 1px solid rgba(var(--teal-rgb), 0.5);
   color: var(--teal); font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em;
 }
 .seta { flex: 0 0 16px; width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

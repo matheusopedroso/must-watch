@@ -161,7 +161,7 @@ async function aplicar() {
 .rotulo { display: block; margin-bottom: 8px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .atalhos { display: flex; flex-wrap: wrap; gap: 8px; }
 .previa-estudio { color: var(--teal) !important; }
-.previa-estudio.vazio { color: #d98a78 !important; }
+.previa-estudio.vazio { color: var(--erro) !important; }
 .previa-estudio b { color: var(--gold); }
 .aviso { font-size: 12px; color: var(--muted); margin: 16px 4px 0; text-align: center; }
 .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }

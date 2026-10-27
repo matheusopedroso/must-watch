@@ -116,7 +116,7 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
 /* admin: o cartão tracejado do trailer dublado que falta (o mesmo tamanho da miniatura) */
 .adicionar {
   align-self: start; aspect-ratio: 16 / 9; place-content: center; justify-items: center; gap: 8px; padding: 0; cursor: pointer;
-  border: 1px dashed rgba(244, 237, 224, 0.28); background: rgba(244, 237, 224, 0.02);
+  border: 1px dashed rgba(var(--cream-rgb), 0.28); background: rgba(var(--cream-rgb), 0.02);
   color: var(--cream); font-family: var(--ui); font-size: 13px; font-weight: 700;
 }
 .adicionar:hover, .adicionar:focus-visible { border-color: rgba(var(--gold-rgb), 0.7); color: var(--gold); outline: none; }
@@ -132,7 +132,7 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
 }
 .capa {
   position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px;
-  border: 1px solid rgba(244, 237, 224, 0.12); background: #000;
+  border: 1px solid rgba(var(--cream-rgb), 0.12); background: #000;
 }
 .capa img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.9; transition: opacity 0.2s, transform 0.3s; }
 .video:hover .capa, .video:focus-visible .capa { border-color: rgba(var(--gold-rgb), 0.6); }

@@ -166,13 +166,13 @@ const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
 .premios { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin-inline: auto; }
 /* o ano, no mesmo formato do "Ordenar" das outras barras */
 .escolha-ano {
-  min-height: 40px; padding: 0 8px 0 16px; border: 1px solid rgba(244, 237, 224, 0.14); background: rgba(244, 237, 224, 0.04);
+  min-height: 40px; padding: 0 8px 0 16px; border: 1px solid rgba(var(--cream-rgb), 0.14); background: rgba(var(--cream-rgb), 0.04);
   font-family: var(--ui); font-size: 12px;
 }
 .escolha-ano select { border: 0; background: transparent; color: var(--cream); font: inherit; font-weight: 700; padding: 8px; cursor: pointer; }
 .escolha-ano select option { background: var(--ink-2); }
-.progresso { margin-bottom: 24px; background: rgba(244, 237, 224, 0.04); border: 1px solid rgba(244, 237, 224, 0.1); font-size: 14px; }
-.barra { height: 8px; background: rgba(244, 237, 224, 0.08); overflow: hidden; }
+.progresso { margin-bottom: 24px; background: rgba(var(--cream-rgb), 0.04); border: 1px solid rgba(var(--cream-rgb), 0.1); font-size: 14px; }
+.barra { height: 8px; background: rgba(var(--cream-rgb), 0.08); overflow: hidden; }
 .barra span { display: block; height: 100%; background: var(--gold); transition: width 0.4s; }
 .categoria + .categoria { margin-top: 40px; }
 .categoria h3 { font-family: var(--display); font-size: 20px; font-weight: 600; }

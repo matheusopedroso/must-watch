@@ -117,17 +117,17 @@ async function escolher(item = null) {
 <style scoped>
 .titulo { margin: 8px 0; font-family: var(--display); font-size: 24px; text-align: center; }
 .desc { margin: 0 auto 16px; max-width: 40ch; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: center; }
-.vazio p { margin: 0; padding: 16px; border: 1px dashed rgba(244, 237, 224, 0.14); border-radius: 16px; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; }
+.vazio p { margin: 0; padding: 16px; border: 1px dashed rgba(var(--cream-rgb), 0.14); border-radius: 16px; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; }
 
 .opcao {
-  border: 1px solid rgba(244, 237, 224, 0.1);
-  background: rgba(244, 237, 224, 0.035);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.035);
   color: var(--cream);
   cursor: pointer;
   text-align: left;
   transition: border-color 0.15s, background 0.15s;
 }
-.opcao:hover { border-color: rgba(244, 237, 224, 0.26); }
+.opcao:hover { border-color: rgba(var(--cream-rgb), 0.26); }
 .opcao.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.1); }
 .opcao:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .amostra-auto { flex: 0 0 auto; width: 64px; }

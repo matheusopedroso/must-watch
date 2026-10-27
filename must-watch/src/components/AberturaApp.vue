@@ -83,7 +83,7 @@ watch(() => ui.inicioPronto, (pronto) => { if (pronto) encerrar() })
 <style scoped>
 .splash {
   position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
-  background: radial-gradient(circle at 50% 40%, #2a2014 0%, var(--ink) 65%);
+  background: radial-gradient(circle at 50% 40%, var(--ink-3) 0%, var(--ink) 65%);
 }
 .splash-logo { width: min(48vw, 220px); animation: pulsar 1.6s ease-in-out infinite; }
 @keyframes pulsar { 0%, 100% { opacity: 0.85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.03); } }
@@ -93,12 +93,12 @@ watch(() => ui.inicioPronto, (pronto) => { if (pronto) encerrar() })
 .saudacao {
   position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 96px); z-index: 900; transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 8px; border-radius: 999px;
-  background: rgba(30, 24, 16, 0.92); border: 1px solid rgba(244, 237, 224, 0.14); color: var(--cream);
+  background: rgba(var(--ink-2-rgb), 0.92); border: 1px solid rgba(var(--cream-rgb), 0.14); color: var(--cream);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px);
   font-family: var(--ui); font-size: 14px; white-space: nowrap;
 }
 .saudacao b { font-weight: 800; }
-.saudacao-foto { display: grid; place-items: center; width: 32px; height: 32px; overflow: hidden; border-radius: 50%; background: rgba(244, 237, 224, 0.08); }
+.saudacao-foto { display: grid; place-items: center; width: 32px; height: 32px; overflow: hidden; border-radius: 50%; background: rgba(var(--cream-rgb), 0.08); }
 @media (min-width: 761px) { .saudacao { bottom: 28px; } }
 .chip-enter-active, .chip-leave-active { transition: opacity 0.3s ease, transform 0.3s ease; }
 .chip-enter-from, .chip-leave-to { opacity: 0; transform: translate(-50%, 12px); }

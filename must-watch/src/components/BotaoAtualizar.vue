@@ -22,7 +22,7 @@ const emit = defineEmits(['atualizar'])
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
   border-radius: 50%;
   background: none;
   color: var(--muted);

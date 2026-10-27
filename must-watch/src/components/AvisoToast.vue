@@ -38,7 +38,7 @@ const ICONES = {
   align-items: center;
   gap: 8px;
   text-align: center;
-  background: linear-gradient(180deg, var(--gold), #d9a63a);
+  background: linear-gradient(180deg, var(--gold), var(--gold-escuro));
   color: var(--sobre-destaque);
   font-size: 12px;
   font-weight: 700;
@@ -54,7 +54,7 @@ const ICONES = {
 }
 .aviso-desfazer {
   margin-left: 4px; padding: 8px 16px; border: 0; border-radius: 999px; cursor: pointer;
-  background: rgba(35, 24, 3, 0.85); color: var(--gold);
+  background: color-mix(in srgb, var(--sobre-destaque) 85%, transparent); color: var(--gold);
   font-family: var(--ui); font-size: 12px; font-weight: 800;
 }
 .aviso-enter-active,

@@ -368,7 +368,7 @@ const ultimoContato = (c) => {
 /* funil: 6 etapas numa linha (3 no celular), tocar filtra */
 .funil { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .etapa {
-  border-radius: 14px; border: 1px solid rgba(244, 237, 224, 0.08); background: rgba(244, 237, 224, 0.03);
+  border-radius: 14px; border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03);
   color: inherit; font: inherit; text-align: center; cursor: pointer;
 }
 .etapa:hover, .etapa:focus-visible { border-color: rgba(var(--gold-rgb), 0.5); outline: none; }
@@ -376,14 +376,14 @@ const ultimoContato = (c) => {
 .etapa strong { font-family: var(--display); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .etapa span { color: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .busca {
-  flex: 1 1 240px; min-width: 0; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
-  background: rgba(244, 237, 224, 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
+  flex: 1 1 240px; min-width: 0; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.14);
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
 }
 .busca:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 .selo.hora { border-color: var(--gold); color: var(--gold); }
 
 .itens { list-style: none; margin: 0; padding: 0; }
-.item { border-radius: 16px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.07); }
+.item { border-radius: 16px; background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.07); }
 .item.atrasado { border-color: rgba(var(--gold-rgb), 0.55); }
 .item.descartado { opacity: 0.55; }
 .ficha { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; }
@@ -392,11 +392,11 @@ const ultimoContato = (c) => {
 .prioridade { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .prioridade.p1 { color: var(--gold); }
 .seguidores { color: var(--teal); font-size: 12px; font-weight: 700; }
-.papeis { color: rgba(246, 239, 221, 0.82); font-size: 13px; }
+.papeis { color: rgba(var(--cream-rgb), 0.82); font-size: 13px; }
 .detalhe { color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
 .detalhe a { color: var(--gold); }
 .rede {
-  display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.12);
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.12);
   color: var(--cream); font-size: 12px; font-weight: 600; text-decoration: none;
 }
 .rede small { color: var(--muted); font-weight: 500; }
@@ -404,21 +404,21 @@ const ultimoContato = (c) => {
 .lado { align-content: start; min-width: 0; }
 .rotulo { color: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .campo-lista {
-  width: 100%; min-width: 0; min-height: 40px; padding: 8px 16px; border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.14);
-  background: rgba(244, 237, 224, 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
+  width: 100%; min-width: 0; min-height: 40px; padding: 8px 16px; border-radius: 12px; border: 1px solid rgba(var(--cream-rgb), 0.14);
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
 }
 .campo-lista:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 .campo-lista option { background: var(--ink-2); }
 textarea.campo-lista { resize: vertical; line-height: 1.5; }
 .btn-secundario { display: inline-flex; align-items: center; text-decoration: none; }
-.ligar { border-radius: 14px; border: 1px dashed rgba(var(--gold-rgb), 0.45); font-size: 12.5px; color: rgba(246, 239, 221, 0.86); }
+.ligar { border-radius: 14px; border: 1px dashed rgba(var(--gold-rgb), 0.45); font-size: 12.5px; color: rgba(var(--cream-rgb), 0.86); }
 .respostas { list-style: none; margin: 0; padding: 0; }
 .resposta-nome { flex: 0 0 180px; font-size: 13px; font-weight: 700; }
-.barra { flex: 1 1 120px; height: 8px; border-radius: 999px; background: rgba(244, 237, 224, 0.08); overflow: hidden; }
+.barra { flex: 1 1 120px; height: 8px; border-radius: 999px; background: rgba(var(--cream-rgb), 0.08); overflow: hidden; }
 .barra span { display: block; height: 100%; border-radius: inherit; background: var(--gold); }
 .historico summary { cursor: pointer; color: var(--gold); width: fit-content; }
 .historico ol { margin: 0; padding-left: 16px; }
-.historico time { color: rgba(246, 239, 221, 0.86); font-variant-numeric: tabular-nums; }
+.historico time { color: rgba(var(--cream-rgb), 0.86); font-variant-numeric: tabular-nums; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; }
 @media (max-width: 760px) {
   .funil { grid-template-columns: repeat(3, minmax(0, 1fr)); }

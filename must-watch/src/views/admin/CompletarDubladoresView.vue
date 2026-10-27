@@ -212,6 +212,6 @@ onBeforeUnmount(() => { parar = true })
 </template>
 
 <style scoped>
-.completado .selo { border-color: rgba(111, 168, 160, 0.5); color: var(--teal); }
+.completado .selo { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
 .memoria.centro { margin: -8px 0 0; text-align: center; }
 </style>

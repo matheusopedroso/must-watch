@@ -26,7 +26,7 @@ const ui = useUiStore()
 <style scoped>
 .item {
   display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px 16px; border-radius: 12px; cursor: pointer;
-  border: 1px solid rgba(244, 237, 224, 0.07); background: rgba(244, 237, 224, 0.03); color: inherit; font: inherit; text-align: left;
+  border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); color: inherit; font: inherit; text-align: left;
 }
 .item:hover { border-color: rgba(var(--gold-rgb), 0.45); }
 .posicao { width: 26px; flex: 0 0 auto; color: var(--muted); font-size: 12px; font-weight: 800; text-align: right; }

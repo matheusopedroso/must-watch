@@ -110,7 +110,7 @@ const redes = REDES.filter((r) => r.url)
   width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
   margin: 64px auto 0;
   padding-top: 48px;
-  border-top: 1px solid rgba(244, 237, 224, 0.1);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.1);
   color: var(--muted);
   font-family: var(--ui);
 }
@@ -126,8 +126,8 @@ const redes = REDES.filter((r) => r.url)
 .instalar {
   min-height: 40px;
   padding: 0 16px;
-  border: 1px solid rgba(244, 237, 224, 0.18);
-  background: rgba(244, 237, 224, 0.04);
+  border: 1px solid rgba(var(--cream-rgb), 0.18);
+  background: rgba(var(--cream-rgb), 0.04);
   color: var(--cream);
   font-size: 13px;
   font-weight: 700;
@@ -140,8 +140,8 @@ const redes = REDES.filter((r) => r.url)
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
-  background: rgba(244, 237, 224, 0.04);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
+  background: rgba(var(--cream-rgb), 0.04);
   color: var(--cream);
   font-size: 13px;
   font-weight: 800;
@@ -171,7 +171,7 @@ const redes = REDES.filter((r) => r.url)
 .rodape-base {
   margin-top: 48px;
   padding: 24px 0;
-  border-top: 1px solid rgba(244, 237, 224, 0.1);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.1);
   font-size: 13px;
 }
 .creditos { text-align: right; line-height: 1.6; }

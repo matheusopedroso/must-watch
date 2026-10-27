@@ -25,5 +25,5 @@ defineProps({ registro: { type: Array, required: true } })
 </template>
 
 <style scoped>
-.importado .selo { border-color: rgba(111, 168, 160, 0.5); color: var(--teal); }
+.importado .selo { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
 </style>

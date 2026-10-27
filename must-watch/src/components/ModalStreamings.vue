@@ -104,7 +104,7 @@ font-size: 12px;
 }
 .filtro {
   margin-bottom: 16px;
-  background: rgba(244, 237, 224, 0.05);
+  background: rgba(var(--cream-rgb), 0.05);
   color: var(--cream);
   font-family: var(--ui);
   font-size: 12px;
@@ -119,7 +119,7 @@ bottom: calc(-32px - env(safe-area-inset-bottom));
 gap: 16px;
 margin: 16px -24px calc(-32px - env(safe-area-inset-bottom));
 padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgba(20, 16, 10, 0), var(--ink) 30%);
+  background: linear-gradient(180deg, rgba(var(--ink-rgb), 0), var(--ink) 30%);
 }
 .aplicar {
   flex: 1;

@@ -180,8 +180,8 @@ h1 {
 .codigo { display: grid; gap: 8px; text-align: left; }
 .codigo label { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .codigo input {
-  min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1px solid rgba(244, 237, 224, 0.16);
-  background: rgba(244, 237, 224, 0.04); color: var(--cream); outline: none;
+  min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1px solid rgba(var(--cream-rgb), 0.16);
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); outline: none;
   font-family: var(--ui); font-size: 18px; font-weight: 700; letter-spacing: 0.12em; text-align: center;
 }
 .codigo input:focus { border-color: rgba(var(--gold-rgb), 0.6); }
@@ -189,16 +189,16 @@ h1 {
   width: 100%; min-height: 48px; padding: 0 24px; border-radius: 999px; cursor: pointer;
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
 }
-.btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), #d9a63a); color: var(--sobre-destaque); }
+.btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), var(--gold-escuro)); color: var(--sobre-destaque); }
 .btn-google {
   display: flex; align-items: center; justify-content: center; gap: 8px;
-  border: 1px solid rgba(244, 237, 224, 0.2); background: none; color: var(--cream);
+  border: 1px solid rgba(var(--cream-rgb), 0.2); background: none; color: var(--cream);
   letter-spacing: 0.04em; text-transform: none; font-size: 13px;
 }
 .btn-google svg { width: 18px; height: 18px; flex: 0 0 auto; }
 button:disabled { opacity: 0.5; cursor: default; }
 .ou { display: flex; align-items: center; gap: 8px; margin: 16px 0; color: var(--muted); font-size: 11px; }
-.ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: rgba(244, 237, 224, 0.1); }
+.ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: rgba(var(--cream-rgb), 0.1); }
 .aviso { margin: 16px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .link-lista {
   display: block; width: 100%; margin-top: 16px; padding: 8px; border: 0; background: none; cursor: pointer;

@@ -3,9 +3,9 @@
 .campo {
   width: 100%;
   padding: 16px 16px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
   border-radius: 999px;
-  background: rgba(244, 237, 224, 0.05);
+  background: rgba(var(--cream-rgb), 0.05);
   color: var(--cream);
   font-family: var(--ui);
   font-size: 16px; /* abaixo de 16px o iPhone dá zoom ao focar */

@@ -69,14 +69,14 @@ onMounted(() => {
   gap: 4px;
   padding: 4px;
   min-width: 0;
-  border: 1px solid rgba(244, 237, 224, 0.1);
-  background: rgba(244, 237, 224, 0.035);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.035);
   color: var(--cream);
   cursor: pointer;
   text-align: left;
   transition: border-color 0.15s, background 0.15s;
 }
-.titulo-opcao:hover { border-color: rgba(244, 237, 224, 0.26); }
+.titulo-opcao:hover { border-color: rgba(var(--cream-rgb), 0.26); }
 .titulo-opcao.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.1); }
 .titulo-opcao:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 img {

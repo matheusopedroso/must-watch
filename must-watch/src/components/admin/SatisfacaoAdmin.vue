@@ -71,9 +71,9 @@ async function ver() {
 .coluna { gap: 4px; align-items: end; }
 .barra { display: block; min-height: 2px; }
 .barra.promotor, strong.promotor { background: var(--teal); color: var(--teal); }
-.barra.neutro, strong.neutro { background: rgba(244, 237, 224, 0.35); color: var(--cream); }
-.barra.detrator, strong.detrator { background: #d98a78; color: #d98a78; }
+.barra.neutro, strong.neutro { background: rgba(var(--cream-rgb), 0.35); color: var(--cream); }
+.barra.detrator, strong.detrator { background: var(--erro); color: var(--erro); }
 strong.promotor, strong.neutro, strong.detrator { background: none; }
 .comentarios { margin: 0; padding: 0; list-style: none; }
-.comentario { background: rgba(244, 237, 224, 0.04); font-size: 13px; line-height: 1.5; }
+.comentario { background: rgba(var(--cream-rgb), 0.04); font-size: 13px; line-height: 1.5; }
 </style>

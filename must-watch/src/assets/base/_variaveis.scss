@@ -4,10 +4,18 @@
      troca light-dark() por variáveis que só existem quando há um color-scheme declarado;
      sem esta linha, em produção as cores dos botões (danger, muted...) somem. */
   color-scheme: light;
-  --ink: #14100a;
-  --ink-2: #1f1810;
+  /* TODA cor do app sai daqui. Transparência de uma cor: rgba(var(--cream-rgb), 0.08) — nunca o
+     rgba(246, 239, 221, …) escrito à mão (tests/cores.test.mjs barra). Cor nova? Crie a variável. */
+  --ink-rgb: 20, 16, 10;
+  --ink: rgb(var(--ink-rgb));
+  --ink-2-rgb: 31, 24, 16;
+  --ink-2: rgb(var(--ink-2-rgb));
   --ink-3: #2a2013;
-  --cream: #f6efdd;
+  --cream-rgb: 246, 239, 221;
+  --cream: rgb(var(--cream-rgb));
+  /* superfícies escuras por cima do conteúdo */
+  --vidro-rgb: 25, 19, 12; /* menu do topo, barra de abas, menus que abrem: rgba(var(--vidro-rgb), 0.72…0.96) */
+  --veu-rgb: 10, 8, 5;     /* escurecer foto e vídeo (legenda, botões sobre a imagem) */
   /* A cor de destaque é escolhida em Perfil → Aparência: utils/aparencia.js reescreve
      --gold-h/s/l, --gold-rgb e --sobre-destaque no <html>, e tudo abaixo acompanha.
      Os valores aqui são o dourado padrão (vale para quem nunca mexeu e para o 1º quadro,
@@ -18,9 +26,18 @@
   --gold-rgb: 233, 182, 73;
   --gold: rgb(var(--gold-rgb));
   --sobre-destaque: #231803; /* texto/ícone em cima da cor de destaque */
-  --teal: #6fa8a0;
+  /* o fim do degradê dos botões de destaque: um tom abaixo da cor escolhida (acompanha a Aparência) */
+  --gold-escuro: hsl(var(--gold-h) calc(var(--gold-s) - 10%) calc(var(--gold-l) - 6%));
+  --teal-rgb: 111, 168, 160;
+  --teal: rgb(var(--teal-rgb));
+  --sobre-teal: #0e1a18; /* texto/ícone em cima do verde (marcado, completo) */
   --muted: #a79a83;
-  --erro: #d98a78;
+  --erro-rgb: 217, 138, 120;
+  --erro: rgb(var(--erro-rgb));
+  --erro-vivo: #ff8a8d; /* erro em texto pequeno dentro de modal (mais aceso que o --erro) */
+  --ao-vivo-rgb: 229, 72, 77;
+  --ao-vivo: rgb(var(--ao-vivo-rgb)); /* o ponto "ao vivo" da Pluto */
+  --perigo-rgb: 200, 90, 70; /* ação que apaga (botão de perigo, aviso de erro em cartão) */
   /* títulos: mesma família da interface (antes Bodoni Moda, contraste exagerado) */
   --display: 'Archivo Variable', 'Archivo', system-ui, -apple-system, sans-serif;
   --ui: 'Archivo Variable', 'Archivo', system-ui, -apple-system, sans-serif;

@@ -46,7 +46,7 @@ defineProps({ vozes: { type: Array, default: () => [] } })
 /* a foto ocupa o cartão inteiro (por trás); o nome fica no pé, por cima */
 .voz {
   position: relative; overflow: hidden; aspect-ratio: 3 / 4; align-content: end; color: var(--cream); text-decoration: none;
-  background: rgba(244, 237, 224, 0.05); border: 1px solid rgba(244, 237, 224, 0.08);
+  background: rgba(var(--cream-rgb), 0.05); border: 1px solid rgba(var(--cream-rgb), 0.08);
   transition: border-color 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
 }
 .voz img, .sem-foto { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -55,9 +55,9 @@ defineProps({ vozes: { type: Array, default: () => [] } })
 .voz:hover img, .voz:focus-visible img { transform: scale(1.06); filter: saturate(1.1); }
 .sem-foto { place-items: center; }
 .sem-foto svg { width: 48px; height: 48px; fill: none; stroke: var(--muted); stroke-width: 1.4; }
-.legenda { position: relative; gap: 4px; background: linear-gradient(180deg, transparent, rgba(20, 16, 10, 0.92) 55%); padding-top: 48px; }
+.legenda { position: relative; gap: 4px; background: linear-gradient(180deg, transparent, rgba(var(--ink-rgb), 0.92) 55%); padding-top: 48px; }
 strong { font-family: var(--ui); font-size: 15px; line-height: 1.25; }
-small { color: rgba(246, 239, 221, 0.72); font-size: 12px; }
+small { color: rgba(var(--cream-rgb), 0.72); font-size: 12px; }
 
 /* a onda de voz: aparece e "toca" no hover */
 .onda { gap: 2px; height: 14px; opacity: 0; transition: opacity 0.2s; }

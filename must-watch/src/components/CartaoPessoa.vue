@@ -80,7 +80,7 @@ const tituloVer = () => (props.dubladores.length === 1
 .pessoa {
   --foto-tamanho: 48px;
   display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px;
-  border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
+  border-radius: 14px; background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.06);
   font: inherit; color: inherit; text-align: left; cursor: pointer;
 }
 .pessoa:hover, .pessoa:focus-visible { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); outline: none; }
@@ -92,7 +92,7 @@ svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round
 .personagem { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: 11px; line-height: 1.3; }
 .acao-dublagem {
   position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px;
-  border-radius: 50%; border: 1px solid rgba(244, 237, 224, 0.12); cursor: pointer;
+  border-radius: 50%; border: 1px solid rgba(var(--cream-rgb), 0.12); cursor: pointer;
 }
 .acao-dublagem svg { width: 15px; height: 15px; }
 .acao-dublagem:hover { border-color: var(--gold); }

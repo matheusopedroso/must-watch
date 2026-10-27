@@ -324,7 +324,7 @@ async function excluir() {
 
 <style scoped>
 /* separa os chips de status do "Com dublagem" */
-.divisor { flex: 0 0 auto; width: 1px; height: 24px; background: rgba(244, 237, 224, 0.14); }
+.divisor { flex: 0 0 auto; width: 1px; height: 24px; background: rgba(var(--cream-rgb), 0.14); }
 /* lista que não existe: o "‹ Listas" e o aviso, sem banner */
 .sem-lista { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto; padding-top: 16px; }
 .roleta { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
@@ -357,7 +357,7 @@ async function excluir() {
   width: 100%;
   padding: 8px 16px;
   border: 1px solid var(--gold);
-  background: rgba(20, 16, 10, 0.6);
+  background: rgba(var(--ink-rgb), 0.6);
   color: var(--cream);
   font-family: var(--display);
   font-size: clamp(24px, 4vw, 40px);

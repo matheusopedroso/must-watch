@@ -4,7 +4,7 @@
   z-index: 1000;
   max-width: min(320px, calc(100vw - 16px));
   padding: 8px 12px;
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: 8px;
   background: rgba(16, 13, 8, 0.96);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);

@@ -107,6 +107,6 @@ const porcento = computed(() => (total.value ? Math.round((vistos.value / total.
 .dono-foto { width: 32px; height: 32px; object-fit: cover; background: var(--ink-2); font-size: 14px; font-weight: 800; }
 .progresso { max-width: 480px; margin-top: 8px; }
 .progresso-texto { color: var(--cream); font-size: 12px; font-weight: 700; }
-.barra { display: block; height: 4px; overflow: hidden; background: rgba(244, 237, 224, 0.16); }
+.barra { display: block; height: 4px; overflow: hidden; background: rgba(var(--cream-rgb), 0.16); }
 .barra i { display: block; height: 100%; background: var(--gold); transition: width 0.4s ease; }
 </style>

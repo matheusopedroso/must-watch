@@ -120,7 +120,7 @@ function tocarAba(para) {
 /* a foto do PC mora no MenuPerfil; aqui fica só a do celular */
 .perfil-movel-foto {
   display: grid; place-items: center; width: 22px; height: 22px; overflow: hidden; border-radius: 50%;
-  background: rgba(244, 237, 224, 0.08);
+  background: rgba(var(--cream-rgb), 0.08);
 }
 .perfil-movel.active .perfil-movel-foto { box-shadow: 0 0 0 2px var(--gold); }
 /* a foto é um <span> filho do link, como o rótulo: sem isto, a regra que esconde o
@@ -131,13 +131,13 @@ function tocarAba(para) {
   bottom: calc(env(safe-area-inset-bottom) + 10px);
   transform: translateX(-50%);
   width: min(390px, calc(100% - 20px));
-  border: 1px solid rgba(244, 237, 224, 0.12);
-  background: rgba(25, 19, 12, 0.82);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  background: rgba(var(--vidro-rgb), 0.82);
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   box-shadow:
     0 14px 42px rgba(0, 0, 0, 0.48),
-    inset 0 1px 0 rgba(244, 237, 224, 0.07);
+    inset 0 1px 0 rgba(var(--cream-rgb), 0.07);
 }
 .mobile-tabbar { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease; }
 .mobile-tabbar.oculta { transform: translate(-50%, calc(100% + 24px)); opacity: 0; pointer-events: none; }
@@ -194,7 +194,7 @@ function tocarAba(para) {
   place-items: center;
   padding: 0 4px;
   border-radius: 999px;
-  background: rgba(244, 237, 224, 0.14);
+  background: rgba(var(--cream-rgb), 0.14);
   color: var(--cream);
   font-size: 8px;
 }

@@ -7,7 +7,7 @@
 .voz-modal-item {
   display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 16px;
   width: 100%; padding: 8px; border-radius: 12px; font: inherit; color: inherit; text-align: left; cursor: pointer;
-  background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
+  background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .voz-modal-item:hover { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
 .voz-modal-item img, .voz-modal-sem-poster { width: 46px; aspect-ratio: 2 / 3; border-radius: 6px; object-fit: cover; background: var(--ink-2); }
@@ -23,4 +23,4 @@
 }
 .titulo-modal-poster { width: 56px; }
 .voz-modal-item:disabled { cursor: default; }
-.voz-modal-item:disabled:hover { border-color: rgba(244, 237, 224, 0.08); background: rgba(244, 237, 224, 0.03); }
+.voz-modal-item:disabled:hover { border-color: rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); }

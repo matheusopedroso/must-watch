@@ -229,7 +229,7 @@ font-size: 12px;
   z-index: 2;
   padding: 4px 8px;
   border-radius: 999px;
-  background: rgba(10, 8, 5, 0.82);
+  background: rgba(var(--veu-rgb), 0.82);
   color: var(--cream);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -255,7 +255,7 @@ font-size: 12px;
   left: 0;
   z-index: 2;
   height: 4px;
-  background: rgba(10, 8, 5, 0.62);
+  background: rgba(var(--veu-rgb), 0.62);
 }
 .barra-progresso i {
   display: block;
@@ -285,7 +285,7 @@ font-size: 24px;
   cursor: pointer;
 }
 .menu-pontos:hover {
-  background: rgba(20, 16, 10, 0.45);
+  background: rgba(var(--ink-rgb), 0.45);
 }
 
 .continuar-item h3 {

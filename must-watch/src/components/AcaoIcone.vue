@@ -60,13 +60,13 @@ function clicar(evento) {
 }
 .acao-icone {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
-  background: rgba(244, 237, 224, 0.1); color: var(--cream); transition: background 0.2s, color 0.2s;
+  background: rgba(var(--cream-rgb), 0.1); color: var(--cream); transition: background 0.2s, color 0.2s;
 }
 .acao-icone :deep(svg) { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .acao-rotulo { font-size: 11px; font-weight: 600; line-height: 1.25; text-align: center; }
-.acao:hover .acao-icone, .acao:focus-visible .acao-icone { background: rgba(244, 237, 224, 0.18); }
+.acao:hover .acao-icone, .acao:focus-visible .acao-icone { background: rgba(var(--cream-rgb), 0.18); }
 .acao:focus-visible { outline: none; }
-.acao.ativa .acao-icone { background: var(--teal); color: #08201d; }
+.acao.ativa .acao-icone { background: var(--teal); color: var(--sobre-teal); }
 .acao.ativa .acao-rotulo { color: var(--teal); }
 .acao:disabled { opacity: 0.6; cursor: default; }
 .acao.pulou .acao-icone { animation: pulo-acao 0.32s ease-out; }

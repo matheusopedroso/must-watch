@@ -87,8 +87,8 @@ const sugestoes = computed(() => vozesParaSeguir({ doHistorico: doHistorico.valu
 .item {
   min-height: 66px;
   padding: 8px 8px 8px 16px;
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
+  background: rgba(var(--cream-rgb), 0.03);
 }
 .item.esqueleto { border: 0; }
 .quem { flex: 1; min-width: 0; }

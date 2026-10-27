@@ -85,7 +85,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   inset: 0 0 auto;
   z-index: 49; /* logo abaixo do topo (50) */
   height: calc(var(--topo-pagina) + 16px);
-  background: linear-gradient(to bottom, rgba(20, 16, 10, 0.82), rgba(20, 16, 10, 0.5));
+  background: linear-gradient(to bottom, rgba(var(--ink-rgb), 0.82), rgba(var(--ink-rgb), 0.5));
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   -webkit-mask-image: linear-gradient(to bottom, #000 64%, transparent);
@@ -100,13 +100,13 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 .lado :deep(.vidro),
 .lado :deep(.sino),
 .lado :deep(.foto) {
-  background: rgba(25, 19, 12, 0.72);
+  background: rgba(var(--vidro-rgb), 0.72);
   backdrop-filter: blur(22px) saturate(150%);
   -webkit-backdrop-filter: blur(22px) saturate(150%);
-  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(244, 237, 224, 0.07);
+  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(var(--cream-rgb), 0.07);
 }
 .vidro,
-.lado :deep(.vidro) { border: 1px solid rgba(244, 237, 224, 0.12); }
+.lado :deep(.vidro) { border: 1px solid rgba(var(--cream-rgb), 0.12); }
 /* do tamanho do menu do meio (8 + 32 + 8) */
 .lado :deep(.sino),
 .lado :deep(.foto) { width: 48px; height: 48px; }
@@ -174,11 +174,11 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
     min-height: 56px;
     padding: 8px 8px 8px 16px;
     gap: 8px;
-    border: 1px solid rgba(244, 237, 224, 0.12);
-    background: rgba(25, 19, 12, 0.72);
+    border: 1px solid rgba(var(--cream-rgb), 0.12);
+    background: rgba(var(--vidro-rgb), 0.72);
     backdrop-filter: blur(22px) saturate(150%);
     -webkit-backdrop-filter: blur(22px) saturate(150%);
-    box-shadow: 0 14px 42px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(244, 237, 224, 0.07);
+    box-shadow: 0 14px 42px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(var(--cream-rgb), 0.07);
   }
   .topo-app.lado-no-celular { grid-template-columns: 1fr auto; }
   .links,

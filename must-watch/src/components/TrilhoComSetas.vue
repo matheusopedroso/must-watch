@@ -79,7 +79,7 @@ onUpdated(() => nextTick(atualizar)) // itens chegaram/mudaram
 .seta {
   position: absolute; top: calc(50% - 4px); z-index: 10; width: 38px; height: 38px; transform: translateY(-50%);
   display: grid; place-items: center; border-radius: 50%; cursor: pointer;
-  border: 1px solid rgba(244, 237, 224, 0.2); background: rgba(20, 16, 10, 0.82); color: var(--cream);
+  border: 1px solid rgba(var(--cream-rgb), 0.2); background: rgba(var(--ink-rgb), 0.82); color: var(--cream);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); backdrop-filter: blur(6px); transition: background 0.2s;
 }
 .seta:hover { background: var(--gold); color: var(--sobre-destaque); }

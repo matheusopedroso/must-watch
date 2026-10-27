@@ -443,21 +443,21 @@ const montarCartao = useJaAbriu(cartaoAberto)
 .hero { position: relative; min-height: 430px; padding: 104px 16px 48px; overflow: hidden; isolation: isolate; }
 .hero-backdrop, .hero-overlay { position: absolute; inset: 0; z-index: -2; }
 .hero-backdrop { background-image: var(--backdrop); background-size: cover; background-position: center; filter: blur(2px) saturate(0.86); transform: scale(1.035); opacity: 0.42; }
-.hero-overlay { z-index: -1; background: linear-gradient(180deg, rgba(20,16,10,0.64) 0%, rgba(20,16,10,0.57) 34%, var(--ink) 100%), radial-gradient(circle at 50% 15%, rgba(var(--gold-rgb),0.14), transparent 42%); }
+.hero-overlay { z-index: -1; background: linear-gradient(180deg, rgba(var(--ink-rgb), 0.64) 0%, rgba(var(--ink-rgb), 0.57) 34%, var(--ink) 100%), radial-gradient(circle at 50% 15%, rgba(var(--gold-rgb),0.14), transparent 42%); }
 .hero-inner { width: min(1040px, 100%); margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: center; gap: 32px; }
 .foto-wrap { position: relative; }
 /* topo no padrão das 3 telas (_hero-pagina): aqui a imagem é a cena 16:9, mais larga */
 .hero-pagina { --midia-largura: 320px; }
-.foto-episodio { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; background: var(--ink-2); box-shadow: 0 28px 70px rgba(0,0,0,0.58), 0 0 0 1px rgba(244,237,224,0.09); }
+.foto-episodio { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; background: var(--ink-2); box-shadow: 0 28px 70px rgba(0,0,0,0.58), 0 0 0 1px rgba(var(--cream-rgb), 0.09); }
 .foto-episodio.vazio { display: grid; place-items: center; color: var(--muted); }
 .hero-info { max-width: 720px; padding-bottom: 4px; }
-.tipo-label { display: inline-flex; padding: 8px 8px; border-radius: 999px; color: var(--teal); border: 1px solid rgba(111,168,160,0.36); background: rgba(20,16,10,0.34); font-size: 12px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
+.tipo-label { display: inline-flex; padding: 8px 8px; border-radius: 999px; color: var(--teal); border: 1px solid rgba(var(--teal-rgb), 0.36); background: rgba(var(--ink-rgb), 0.34); font-size: 12px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
 h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height: 0.98; margin: 16px 0 8px; }
 .serie-link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .serie-link:hover { text-decoration: underline; }
 .nota-episodio { color: var(--gold); font-weight: 700; }
 .nota-episodio svg { width: 12px; height: 12px; margin-right: 4px; fill: currentColor; stroke: none; }
-.hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; color: rgba(246,239,221,0.78); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; color: rgba(var(--cream-rgb), 0.78); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 /* o banner é o do título (_hero-banner.scss); o conteúdo embaixo, na mesma largura dele (a da Início) */
 .conteudo { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: -4px auto 0; }
 .painel + .painel, .topo-episodio + .painel { margin-top: 16px; }
@@ -481,7 +481,7 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 .vazio { color: var(--muted); font-size: 12px; margin: 16px 0 0; }
 .estado { width: min(600px, calc(100% - 32px)); margin: 144px auto 0; text-align: center; }
 .carregando { width: min(1040px, calc(100% - 32px)); margin: 120px auto 0; }
-.esqueleto { background: rgba(244,237,224,0.06); border-radius: 16px; }
+.esqueleto { background: rgba(var(--cream-rgb), 0.06); border-radius: 16px; }
 .esqueleto.destaque { width: min(300px, 78vw); aspect-ratio: 16/9; margin: 0 auto 32px; }
 .esqueleto.linha { width: min(700px, 78vw); height: 15px; margin: 0 auto 8px; border-radius: 8px; }
 .esqueleto.curta { width: min(420px, 55vw); }

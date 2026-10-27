@@ -466,7 +466,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .trilho.arrastando .cartao { cursor: grabbing; transition: opacity 0.3s ease, box-shadow 0.3s ease; }
 .cartao {
   position: relative; flex: 0 0 var(--largura); aspect-ratio: 2 / 3; /* proporção do pôster: nada é cortado */ overflow: hidden; scroll-snap-align: center;
-  border-radius: 22px; border: 1px solid rgba(244, 237, 224, 0.12); background: var(--ink-2); cursor: pointer;
+  border-radius: 22px; border: 1px solid rgba(var(--cream-rgb), 0.12); background: var(--ink-2); cursor: pointer;
   transform: scale(0.94); opacity: 0.75; transition: transform 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 .cartao:not(.esqueleto) { animation: surgir 0.35s ease-out both; }
@@ -488,9 +488,9 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 /* onde assistir: logos pequenos embaixo das informações (os da pessoa primeiro) */
 .onde { justify-content: center; }
 .onde-logo { width: 24px; height: 24px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
-.onde small { color: rgba(246, 239, 221, 0.8); font-family: var(--ui); font-size: 11px; font-weight: 700; }
+.onde small { color: rgba(var(--cream-rgb), 0.8); font-family: var(--ui); font-size: 11px; font-weight: 700; }
 .rodape-solto { position: absolute; left: 50%; bottom: 16px; z-index: 2; justify-items: center; transform: translateX(-50%); pointer-events: none; }
-.onde-solta { border-radius: 999px; background: rgba(10, 8, 5, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.onde-solta { border-radius: 999px; background: rgba(var(--veu-rgb), 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .cartao:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .poster { width: 100%; height: 100%; object-fit: cover; display: block; }
 .poster.vazio { display: grid; place-items: center; padding: 24px; color: var(--muted); text-align: center; }
@@ -502,14 +502,14 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 }
 .veu {
   position: absolute; left: 0; right: 0; bottom: 0; height: 60%; z-index: 1; pointer-events: none;
-  background: linear-gradient(0deg, rgba(10, 8, 5, 0.95) 0%, rgba(10, 8, 5, 0.7) 30%, rgba(10, 8, 5, 0.25) 65%, transparent 100%);
+  background: linear-gradient(0deg, rgba(var(--veu-rgb), 0.95) 0%, rgba(var(--veu-rgb), 0.7) 30%, rgba(var(--veu-rgb), 0.25) 65%, transparent 100%);
 }
 .titulo {
   font-family: var(--display); font-size: clamp(1.3rem, 5.6vw, 1.75rem); line-height: 1.08; color: var(--cream);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
 }
-.info { display: inline-flex; align-items: center; gap: 8px; color: rgba(246, 239, 221, 0.9); font-family: var(--ui); font-size: 13px; font-weight: 600; }
+.info { display: inline-flex; align-items: center; gap: 8px; color: rgba(var(--cream-rgb), 0.9); font-family: var(--ui); font-size: 13px; font-weight: 600; }
 /* selo da classificação indicativa nas cores oficiais (L verde … 18 preto) */
 .classif {
   min-width: 22px; padding: 4px 4px; border-radius: 4px; color: #fff; font-size: 11px; font-weight: 800; text-align: center;
@@ -522,13 +522,13 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .classif.c-16 { background: #d3171d; }
 .classif.c-18 { background: #111; }
 .dublagem {
-  padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(var(--gold-rgb), 0.55); background: rgba(20, 16, 10, 0.55);
+  padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(var(--gold-rgb), 0.55); background: rgba(var(--ink-rgb), 0.55);
   color: var(--gold); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
 }
-.dublagem.solta { justify-self: start; background: rgba(20, 16, 10, 0.82); }
+.dublagem.solta { justify-self: start; background: rgba(var(--ink-rgb), 0.82); }
 .dublagem svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .selo {
-  padding: 4px 8px; border-radius: 8px; background: rgba(244, 237, 224, 0.92); color: #14100b;
+  padding: 4px 8px; border-radius: 8px; background: rgba(var(--cream-rgb), 0.92); color: var(--ink);
   font-family: var(--ui); font-size: 11px; font-weight: 800;
 }
 .cartao.espiao:first-child {
@@ -537,7 +537,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   margin-left: calc(-1 * var(--espioes, 1) * (var(--largura) + 16px));
 }
 .bolinhas { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
-.bolinha { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgba(244, 237, 224, 0.25); cursor: pointer; transition: width 0.25s, background 0.25s; }
+.bolinha { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgba(var(--cream-rgb), 0.25); cursor: pointer; transition: width 0.25s, background 0.25s; }
 .bolinha.ativa { width: 20px; background: var(--gold); }
 .esqueleto.cartao { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .cartao, .poster { transition: none; } .cartao .poster { scale: none !important; } }

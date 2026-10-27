@@ -24,7 +24,7 @@ const ativo = modoTesteAtivo()
 <style scoped>
 .selo-teste {
   position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: 50%; z-index: 950; transform: translateX(-50%);
-  height: 24px; border: 1px solid rgba(var(--gold-rgb), 0.5); background: rgba(20, 16, 10, 0.88);
+  height: 24px; border: 1px solid rgba(var(--gold-rgb), 0.5); background: rgba(var(--ink-rgb), 0.88);
   color: var(--gold); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em;
   text-decoration: none; text-transform: uppercase; backdrop-filter: blur(8px);
 }

@@ -183,8 +183,8 @@ margin-bottom: 24px;
 gap: 16px;
   width: 100%;
 padding: 8px 16px 8px 8px;
-  background: rgba(244, 237, 224, 0.03);
-  border: 1px solid rgba(244, 237, 224, 0.08);
+  background: rgba(var(--cream-rgb), 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
 border-radius: 8px;
   color: var(--cream);
   font-family: var(--ui);
@@ -243,7 +243,7 @@ font-size: 12px;
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 1.5px solid rgba(244, 237, 224, 0.25);
+  border: 1.5px solid rgba(var(--cream-rgb), 0.25);
   flex: 0 0 auto;
   display: grid;
   place-items: center;
@@ -259,7 +259,7 @@ font-size: 12px;
   content: '✓';
 }
 .criar {
-  border-top: 1px solid rgba(244, 237, 224, 0.08);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.08);
 padding-top: 16px;
 }
 .criar.solo {
@@ -279,7 +279,7 @@ gap: 8px;
 }
 .criar-btn {
   flex: 0 0 auto;
-  background: linear-gradient(180deg, var(--gold), #d9a63a);
+  background: linear-gradient(180deg, var(--gold), var(--gold-escuro));
   border: 0;
   color: var(--sobre-destaque);
   font-family: var(--ui);

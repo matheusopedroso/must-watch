@@ -76,8 +76,8 @@ const trocar = (indice, valor) => config.definirGeneroDoDia(indice, Number(valor
 .desc { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
 .dias { list-style: none; margin: 0; padding: 0; }
 .dia {
-  border: 1px solid rgba(244, 237, 224, 0.1);
-  background: rgba(244, 237, 224, 0.025);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.025);
 }
 .dia.hoje { border-color: rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.07); }
 .nome {
@@ -99,7 +99,7 @@ const trocar = (indice, valor) => config.definirGeneroDoDia(indice, Number(valor
   flex: 0 0 auto;
   max-width: 60%;
   min-height: 40px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: var(--ink-2);
   color: var(--cream);
   font-family: var(--ui);

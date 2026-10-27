@@ -121,13 +121,13 @@ async function sairDaqui() {
 
 <style scoped>
 .menu-perfil { position: relative; }
-.separador { display: block; height: 1px; margin: 8px; background: rgba(244, 237, 224, 0.08); }
+.separador { display: block; height: 1px; margin: 8px; background: rgba(var(--cream-rgb), 0.08); }
 /* o mesmo botão redondo de antes (e do sininho ao lado) */
 .foto {
   width: 40px;
   height: 40px;
-  border: 1px solid rgba(244, 237, 224, 0.12);
-  background: rgba(244, 237, 224, 0.05);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  background: rgba(var(--cream-rgb), 0.05);
   color: var(--muted);
   text-decoration: none;
 }
@@ -141,8 +141,8 @@ async function sairDaqui() {
   z-index: 60;
   width: 260px;
   overflow: hidden;
-  border: 1px solid rgba(244, 237, 224, 0.12);
-  background: rgba(25, 19, 12, 0.96);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  background: rgba(var(--vidro-rgb), 0.96);
   backdrop-filter: blur(22px) saturate(150%);
   -webkit-backdrop-filter: blur(22px) saturate(150%);
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
@@ -157,17 +157,17 @@ async function sairDaqui() {
 }
 
 .cabeca {
-  border-bottom: 1px solid rgba(244, 237, 224, 0.08);
+  border-bottom: 1px solid rgba(var(--cream-rgb), 0.08);
   color: var(--cream);
   text-decoration: none;
 }
-.cabeca:hover { background: rgba(244, 237, 224, 0.05); }
+.cabeca:hover { background: rgba(var(--cream-rgb), 0.05); }
 .cabeca-foto {
   flex: 0 0 auto;
   width: 36px;
   height: 36px;
   overflow: hidden;
-  background: rgba(244, 237, 224, 0.08);
+  background: rgba(var(--cream-rgb), 0.08);
   color: var(--gold);
 }
 .cabeca-textos { min-width: 0; }
@@ -194,7 +194,7 @@ async function sairDaqui() {
   text-decoration: none;
   cursor: pointer;
 }
-.item:hover { background: rgba(244, 237, 224, 0.06); color: var(--gold); }
+.item:hover { background: rgba(var(--cream-rgb), 0.06); color: var(--gold); }
 .item svg {
   flex: 0 0 auto;
   width: 18px;
@@ -209,7 +209,7 @@ async function sairDaqui() {
 .item:hover svg { color: var(--gold); }
 .item > span { flex: 1; min-width: 0; }
 .item.perigo { color: var(--erro); }
-.item.perigo:hover { background: rgba(217, 138, 120, 0.1); color: var(--erro); }
+.item.perigo:hover { background: rgba(var(--erro-rgb), 0.1); color: var(--erro); }
 .item.perigo:hover svg { color: var(--erro); }
 
 .menu-enter-active, .menu-leave-active { transition: opacity 0.15s ease, transform 0.15s ease; }

@@ -74,7 +74,7 @@ watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
 .titulo { margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.1; }
 .descricao { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .lista { display: grid; gap: 8px; max-height: min(55vh, 520px); overflow-y: auto; overscroll-behavior: contain; }
-.item { display: grid; grid-template-columns: 46px minmax(0,1fr) auto; align-items: center; gap: 16px; width: 100%; padding: 8px; border: 1px solid rgba(244,237,224,0.08); border-radius: 12px; background: rgba(244,237,224,0.03); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.item { display: grid; grid-template-columns: 46px minmax(0,1fr) auto; align-items: center; gap: 16px; width: 100%; padding: 8px; border: 1px solid rgba(var(--cream-rgb), 0.08); border-radius: 12px; background: rgba(var(--cream-rgb), 0.03); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .item:hover:not(:disabled) { border-color: rgba(var(--gold-rgb),0.46); background: rgba(var(--gold-rgb),0.07); }
 .item:disabled { cursor: default; }
 .info { min-width: 0; display: grid; gap: 4px; }

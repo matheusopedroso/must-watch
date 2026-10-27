@@ -92,7 +92,7 @@ const resumo = computed(() => {
 </template>
 
 <style scoped>
-.barra-importacao { height: 8px; overflow: hidden; background: rgba(244, 237, 224, 0.08); }
+.barra-importacao { height: 8px; overflow: hidden; background: rgba(var(--cream-rgb), 0.08); }
 .barra-importacao span { display: block; height: 100%; background: var(--gold); transition: width 0.3s ease; }
 .nao-achados { margin: 0; max-height: 200px; overflow-y: auto; }
 </style>

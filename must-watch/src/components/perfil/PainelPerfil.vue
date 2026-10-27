@@ -217,6 +217,6 @@ function seloDe(id) {
 }
 .lista-total { color: var(--muted); font-size: 12px; }
 
-.vazio { border: 1px dashed rgba(244, 237, 224, 0.12); color: var(--muted); justify-items: start; }
+.vazio { border: 1px dashed rgba(var(--cream-rgb), 0.12); color: var(--muted); justify-items: start; }
 .vazio .titulo-secao { color: var(--cream); }
 </style>

@@ -100,7 +100,7 @@ const dataCurta = (valor) => {
 </template>
 
 <style scoped>
-.secao-avaliacoes { margin-top: 32px; padding-top: 24px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
+.secao-avaliacoes { margin-top: 32px; padding-top: 24px; border-top: 1px solid rgba(var(--cream-rgb), 0.09); }
 .cabecalho { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .resumo { margin: 4px 0 0; color: var(--muted); font-family: var(--ui); font-size: 12px; }
 .media { color: var(--gold); font-weight: 800; }
@@ -109,7 +109,7 @@ const dataCurta = (valor) => {
 .nota-dub { color: var(--muted); font-size: 12px; font-weight: 700; }
 .cartao-avaliacao {
   display: grid; gap: 8px; align-content: start; height: 100%; padding: 16px; border-radius: 16px; cursor: pointer;
-  border: 1px solid rgba(244, 237, 224, 0.08); background: rgba(244, 237, 224, 0.03); color: inherit; font: inherit; text-align: left;
+  border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); color: inherit; font: inherit; text-align: left;
 }
 .cartao-avaliacao:hover { border-color: rgba(var(--gold-rgb), 0.4); }
 .autor { display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--ui); }
@@ -119,13 +119,13 @@ const dataCurta = (valor) => {
 .autor small { margin-left: auto; color: var(--muted); font-size: 11px; }
 .nota { color: var(--gold); font-family: var(--ui); font-size: 13px; font-weight: 800; }
 .texto {
-  color: rgba(246, 239, 221, 0.86); font-size: 13px; line-height: 1.5;
+  color: rgba(var(--cream-rgb), 0.86); font-size: 13px; line-height: 1.5;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .texto.spoiler { color: var(--muted); font-style: italic; }
 .convite {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border-radius: 16px;
-  border: 1px dashed rgba(244, 237, 224, 0.14); color: var(--muted); font-size: 13px;
+  border: 1px dashed rgba(var(--cream-rgb), 0.14); color: var(--muted); font-size: 13px;
 }
 .convite p { margin: 0; }
 @media (max-width: 560px) { .convite { flex-direction: column; align-items: flex-start; } }

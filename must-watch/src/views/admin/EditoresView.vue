@@ -255,11 +255,11 @@ async function desfazer(e) {
 .obra { padding: 0; border: 0; background: none; color: var(--cream); font: inherit; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer; }
 .obra:hover { color: var(--gold); }
 .data, .quem { color: var(--muted); font-size: 11.5px; }
-.linhas { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; color: rgba(246, 239, 221, 0.86); }
+.linhas { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.55; color: rgba(var(--cream-rgb), 0.86); }
 .resumo { justify-self: start; padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; cursor: pointer; }
 .filtro {
-  min-height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(244, 237, 224, 0.15);
-  background: rgba(244, 237, 224, 0.04); color: var(--cream); font: inherit; font-size: 12px;
+  min-height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(var(--cream-rgb), 0.15);
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; font-size: 12px;
 }
 @media (max-width: 560px) {
   .item { grid-template-columns: minmax(0, 1fr); }

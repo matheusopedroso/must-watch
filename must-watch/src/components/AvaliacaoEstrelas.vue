@@ -84,7 +84,7 @@ padding: 16px;
   width: 100%;
   max-width: 340px;
   background: linear-gradient(180deg, var(--ink-2), var(--ink));
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
 border-radius: 16px;
 padding: 32px 24px;
   text-align: center;
@@ -93,7 +93,7 @@ padding: 32px 24px;
 .quando {
   display: flex;
 gap: 4px;
-  background: rgba(244, 237, 224, 0.05);
+  background: rgba(var(--cream-rgb), 0.05);
   border-radius: 999px;
 padding: 4px;
 margin-bottom: 16px;
@@ -136,7 +136,7 @@ margin-bottom: 16px;
 font-size: 32px;
   line-height: 1;
 padding: 4px;
-  color: rgba(244, 237, 224, 0.18);
+  color: rgba(var(--cream-rgb), 0.18);
   transition: color 0.15s,
     transform 0.15s;
 }
@@ -155,7 +155,7 @@ margin: 0 0 16px;
 .confirmar {
   display: block;
   width: 100%;
-  background: linear-gradient(180deg, var(--gold), #d9a63a);
+  background: linear-gradient(180deg, var(--gold), var(--gold-escuro));
   border: 0;
   color: var(--sobre-destaque);
   font-family: var(--ui);

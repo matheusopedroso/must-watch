@@ -166,7 +166,7 @@ onMounted(() => trazerAtivaParaAVista(false))
   height: 32px;
   padding: 0;
   transform: translateY(-50%);
-  border: 1px solid rgba(244, 237, 224, 0.16);
+  border: 1px solid rgba(var(--cream-rgb), 0.16);
   background: var(--ink-2);
   color: var(--cream);
   cursor: pointer;
@@ -215,11 +215,11 @@ onMounted(() => trazerAtivaParaAVista(false))
   margin-bottom: 24px;
 }
 .v-pilula .aba-item {
-  border: 1px solid rgba(244, 237, 224, 0.1);
-  background: rgba(244, 237, 224, 0.035);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.035);
 }
 .v-pilula .aba-item:hover {
-  background: rgba(244, 237, 224, 0.07);
+  background: rgba(var(--cream-rgb), 0.07);
   color: var(--cream);
 }
 .v-pilula .aba-item.ativa {
@@ -239,9 +239,9 @@ onMounted(() => trazerAtivaParaAVista(false))
   width: fit-content;
   max-width: min(700px, 100%);
   margin-block: 32px;
-  border: 1px solid rgba(244, 237, 224, 0.09);
+  border: 1px solid rgba(var(--cream-rgb), 0.09);
   border-radius: 999px;
-  background: rgba(20, 16, 10, 0.66);
+  background: rgba(var(--ink-rgb), 0.66);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }

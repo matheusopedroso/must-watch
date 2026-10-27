@@ -79,8 +79,8 @@ const paraTitulo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id:
   font-weight: 700;
 }
 .favorito {
-  border: 1px solid rgba(244, 237, 224, 0.1);
-  background: rgba(244, 237, 224, 0.025);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.025);
   color: inherit;
   text-decoration: none;
 }

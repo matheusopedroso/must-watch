@@ -37,7 +37,7 @@ const visivel = computed(() => !fechado.value && deveAvisarAppCheck(motivo.value
 .aviso-app-check {
   position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; z-index: 950; transform: translateX(-50%);
   width: min(640px, calc(100vw - 32px));
-  background: rgba(30, 24, 16, 0.96); border: 1px solid rgba(217, 138, 120, 0.45); color: #f0c2b7;
+  background: rgba(var(--ink-2-rgb), 0.96); border: 1px solid rgba(var(--erro-rgb), 0.45); color: #f0c2b7;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
   font-family: var(--ui); font-size: 12px; font-weight: 700; line-height: 1.5;
 }

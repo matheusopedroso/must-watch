@@ -84,5 +84,5 @@ defineExpose({ faltando })
 .escolha { max-width: 520px; }
 .legenda { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .campo.canal { width: 160px; }
-.aviso { color: #d98a78; font-size: 12px; line-height: 1.4; }
+.aviso { color: var(--erro); font-size: 12px; line-height: 1.4; }
 </style>

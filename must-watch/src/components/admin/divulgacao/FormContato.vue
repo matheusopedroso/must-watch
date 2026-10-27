@@ -115,7 +115,7 @@ function enviar() {
 .campos .largo { grid-column: 1 / -1; }
 .campos textarea { min-height: 64px; padding: 8px 16px; resize: vertical; line-height: 1.5; }
 .rotulo-campo { color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-.selo.ok { border-color: rgba(111, 168, 160, 0.5); color: var(--teal); }
+.selo.ok { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; }
 @media (max-width: 560px) {
   .campos { grid-template-columns: minmax(0, 1fr); }

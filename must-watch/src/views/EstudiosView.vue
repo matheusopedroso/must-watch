@@ -168,16 +168,16 @@ const COLUNAS_CENA = { '--colunas-xl': 4, '--colunas-largo': 4, '--colunas': 3, 
 /* o "⋮" do admin no canto, no vidro escuro (aparece sobre qualquer logo) */
 .acoes {
   position: absolute; top: 8px; right: 8px;
-  border: 1px solid rgba(244, 237, 224, 0.16); background: rgba(20, 16, 10, 0.72); color: var(--cream);
+  border: 1px solid rgba(var(--cream-rgb), 0.16); background: rgba(var(--ink-rgb), 0.72); color: var(--cream);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
-.acoes:hover { background: rgba(20, 16, 10, 0.9); border-color: rgba(var(--gold-rgb), 0.5); }
+.acoes:hover { background: rgba(var(--ink-rgb), 0.9); border-color: rgba(var(--gold-rgb), 0.5); }
 
 .cartao { width: 100%; min-width: 0; align-content: start; border: 0; background: none; color: var(--cream); font: inherit; text-align: left; cursor: pointer; }
 /* a cena: o logo desfocado no fundo (cor do próprio estúdio), um véu e o logo inteiro no meio */
 .cena {
   position: relative; aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate;
-  border: 1px solid rgba(244, 237, 224, 0.08);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
   background: radial-gradient(circle at 50% 40%, rgba(var(--gold-rgb), 0.14), transparent 65%), var(--ink-2);
   transition: border-color 0.2s, transform 0.2s;
 }
@@ -185,7 +185,7 @@ const COLUNAS_CENA = { '--colunas-xl': 4, '--colunas-largo': 4, '--colunas': 3, 
   content: ''; position: absolute; inset: -20%; z-index: -2;
   background: var(--logo, none) center / cover no-repeat; filter: blur(28px) saturate(1.3); opacity: 0.45;
 }
-.cena::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(20, 16, 10, 0.1), rgba(20, 16, 10, 0.55)); }
+.cena::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(var(--ink-rgb), 0.1), rgba(var(--ink-rgb), 0.55)); }
 .cartao:hover .cena, .cartao:focus-visible .cena { border-color: rgba(var(--gold-rgb), 0.5); transform: translateY(-2px); }
 .cartao:focus-visible { outline: none; }
 .logo { max-width: 56%; max-height: 52%; object-fit: contain; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45)); }
@@ -193,13 +193,13 @@ const COLUNAS_CENA = { '--colunas-xl': 4, '--colunas-largo': 4, '--colunas': 3, 
 .inicial { color: var(--gold); font-family: var(--display); font-size: 48px; font-weight: 700; }
 .selo {
   position: absolute; left: 8px; padding: 4px 8px;
-  background: rgba(10, 8, 5, 0.82); backdrop-filter: blur(6px);
+  background: rgba(var(--veu-rgb), 0.82); backdrop-filter: blur(6px);
   font-family: var(--ui); font-size: 11px; font-weight: 800;
 }
 /* o mesmo selo do canto dos retratos (pessoa/RetratoVoz.vue) */
 .selo-total { top: 8px; color: var(--gold); }
 .selo-encerrado {
-  bottom: 8px; border: 1px solid rgba(217, 138, 120, 0.5); color: #d98a78;
+  bottom: 8px; border: 1px solid rgba(var(--erro-rgb), 0.5); color: var(--erro);
   font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
 }
 .nome { font-family: var(--ui); font-size: 15px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

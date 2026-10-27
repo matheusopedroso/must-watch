@@ -108,7 +108,7 @@ watch(() => props.midia?.colecao?.id, () => {
 </template>
 
 <style scoped>
-.colecao { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
+.colecao { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(var(--cream-rgb), 0.09); }
 .sub { margin: 4px 0 16px; color: var(--muted); font-size: 12px; }
 .parte { display: grid; gap: 8px; }
 /* os mesmos 4px de recuo do título dentro do cartão: as duas linhas começam juntas */
@@ -128,7 +128,7 @@ watch(() => props.midia?.colecao?.id, () => {
 .cronologia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; }
 .passo {
   display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 16px; border-radius: 14px; cursor: pointer;
-  border: 1px solid rgba(244, 237, 224, 0.08); background: rgba(244, 237, 224, 0.03); color: inherit; font: inherit; text-align: left;
+  border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); color: inherit; font: inherit; text-align: left;
 }
 .passo:hover, .passo:focus-visible { border-color: rgba(var(--gold-rgb), 0.5); outline: none; }
 .passo.proximo { justify-content: flex-end; text-align: right; }

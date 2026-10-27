@@ -46,8 +46,8 @@ const emit = defineEmits(['alternar'])
 .busca {
   padding: 8px 16px;
   border-radius: 8px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
-  background: rgba(244, 237, 224, 0.04);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
+  background: rgba(var(--cream-rgb), 0.04);
   color: var(--cream);
   font-family: var(--ui);
   outline: none;
@@ -70,8 +70,8 @@ const emit = defineEmits(['alternar'])
   min-height: 98px;
   padding: 16px 8px 8px;
   border-radius: 16px;
-  border: 1.5px solid rgba(244, 237, 224, 0.08);
-  background: rgba(244, 237, 224, 0.03);
+  border: 1.5px solid rgba(var(--cream-rgb), 0.08);
+  background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
   font-family: var(--ui);
   cursor: pointer;

@@ -50,7 +50,7 @@ async function instalar() {
 margin: 0;
 padding: 16px 16px 16px 32px;
 border-radius: 8px;
-  background: rgba(244, 237, 224, 0.04);
+  background: rgba(var(--cream-rgb), 0.04);
 font-size: 12px;
   line-height: 1.8;
   color: var(--muted);

@@ -47,7 +47,7 @@ const unica = computed(() => posters.value.length === 1)
   overflow: hidden;
   background: var(--ink-2);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(244, 237, 224, 0.07);
+    0 0 0 1px rgba(var(--cream-rgb), 0.07);
   transition: transform 0.18s ease;
 }
 img {

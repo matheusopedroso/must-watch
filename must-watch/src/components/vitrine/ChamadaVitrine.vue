@@ -52,7 +52,7 @@ const itens = computed(() => [
 </template>
 
 <style scoped>
-.chamada { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, rgba(var(--gold-rgb), 0.14), rgba(244, 237, 224, 0.03) 70%); border: 1px solid rgba(var(--gold-rgb), 0.25); }
+.chamada { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, rgba(var(--gold-rgb), 0.14), rgba(var(--cream-rgb), 0.03) 70%); border: 1px solid rgba(var(--gold-rgb), 0.25); }
 /* um brilho que gira devagar atrás de tudo */
 .chamada::before {
   content: ''; position: absolute; inset: -50%; pointer-events: none; opacity: 0.5;

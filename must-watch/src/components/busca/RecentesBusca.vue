@@ -38,14 +38,14 @@ const ui = useUiStore()
 <style scoped>
 .recentes {
   position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30; padding: 8px;
-  border-radius: 18px; border: 1px solid rgba(244, 237, 224, 0.12);
+  border-radius: 18px; border: 1px solid rgba(var(--cream-rgb), 0.12);
   background: rgba(26, 20, 13, 0.97); backdrop-filter: blur(14px); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
 }
 .recentes-topo { display: flex; justify-content: space-between; align-items: center; padding: 8px 8px 4px; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .recentes-limpar { border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; letter-spacing: 0.06em; }
 .recentes-limpar:hover { color: var(--gold); }
 .recente { display: flex; align-items: center; border-radius: 12px; }
-.recente:hover, .recente:focus-within { background: rgba(244, 237, 224, 0.06); }
+.recente:hover, .recente:focus-within { background: rgba(var(--cream-rgb), 0.06); }
 .recente-acao {
   flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 8px; border: 0; border-radius: 12px;
   background: none; color: var(--cream); cursor: pointer; font-family: var(--ui); font-size: 14px; text-align: left;

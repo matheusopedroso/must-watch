@@ -108,10 +108,10 @@ function deixar(d) {
 /* o × no canto da foto, no vidro (aparece por cima de qualquer foto) */
 .deixar {
   position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; padding: 0;
-  border: 1px solid rgba(244, 237, 224, 0.16); background: rgba(20, 16, 10, 0.72); color: var(--cream);
+  border: 1px solid rgba(var(--cream-rgb), 0.16); background: rgba(var(--ink-rgb), 0.72); color: var(--cream);
   backdrop-filter: blur(8px); cursor: pointer; transition: background 0.15s, border-color 0.15s;
 }
-.deixar:hover { background: rgba(20, 16, 10, 0.9); border-color: rgba(var(--gold-rgb), 0.5); }
+.deixar:hover { background: rgba(var(--ink-rgb), 0.9); border-color: rgba(var(--gold-rgb), 0.5); }
 .deixar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .busca { width: min(320px, 100%); }
 .busca :deep(.busca-lista) { margin: 0; }

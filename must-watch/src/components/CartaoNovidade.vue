@@ -115,7 +115,7 @@ const selo = computed(() => {
 }
 .poster {
   position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; margin-bottom: 4px;
-  border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.08); background: var(--ink-3);
+  border-radius: 12px; border: 1px solid rgba(var(--cream-rgb), 0.08); background: var(--ink-3);
   transition: border-color 0.15s, transform 0.15s;
 }
 .cartao:hover .poster, .cartao:focus-visible .poster { border-color: rgba(var(--gold-rgb), 0.5); transform: translateY(-2px); }
@@ -123,16 +123,16 @@ const selo = computed(() => {
 .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .selo {
   position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 999px;
-  background: rgba(10, 8, 5, 0.82); color: var(--cream); backdrop-filter: blur(6px);
+  background: rgba(var(--veu-rgb), 0.82); color: var(--cream); backdrop-filter: blur(6px);
   font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
 }
 .selo.estreia { background: var(--gold); color: var(--sobre-destaque); }
 .selo.selo-dublado { top: 8px; bottom: auto; border: 1px solid rgba(var(--gold-rgb), 0.45); }
 .marca { position: absolute; top: 8px; right: 8px; }
-.selo.vod { background: var(--teal); color: #08201d; letter-spacing: 0.12em; }
+.selo.vod { background: var(--teal); color: var(--sobre-teal); letter-spacing: 0.12em; }
 /* uma linha só: o pôster é o destaque, o título confirma (pôster costuma vir em inglês) */
 .titulo {
-  color: rgba(246, 239, 221, 0.9); font-family: var(--ui); font-size: 14px; font-weight: 700; line-height: 1.3;
+  color: rgba(var(--cream-rgb), 0.9); font-family: var(--ui); font-size: 14px; font-weight: 700; line-height: 1.3;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .onde { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 22px; margin-top: 4px; }

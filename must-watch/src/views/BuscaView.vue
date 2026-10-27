@@ -295,7 +295,7 @@ onMounted(carregarEmAlta)
   transition: top 220ms ease, background 220ms ease;
 }
 /* presa ao rolar: o fundo cobre o que passa por baixo (parada no topo, fica transparente) */
-.barra.presa { background: linear-gradient(to bottom, var(--ink) 75%, rgba(20, 16, 10, 0)); }
+.barra.presa { background: linear-gradient(to bottom, var(--ink) 75%, rgba(var(--ink-rgb), 0)); }
 .marcador-barra { height: 1px; }
 .campo-wrap {
   position: relative;
@@ -315,8 +315,8 @@ onMounted(carregarEmAlta)
 }
 .campo {
   width: 100%;
-  background: rgba(244, 237, 224, 0.06);
-  border: 1px solid rgba(244, 237, 224, 0.16);
+  background: rgba(var(--cream-rgb), 0.06);
+  border: 1px solid rgba(var(--cream-rgb), 0.16);
   border-radius: 999px;
   padding: 16px 48px;
   color: var(--cream);
@@ -340,7 +340,7 @@ onMounted(carregarEmAlta)
   height: 32px;
   border-radius: 50%;
   border: 0;
-  background: rgba(244, 237, 224, 0.1);
+  background: rgba(var(--cream-rgb), 0.1);
   color: var(--cream);
   font-size: 18px;
   line-height: 1;
@@ -379,7 +379,7 @@ onMounted(carregarEmAlta)
   .atalho:hover .atalho-icone, .atalho:focus-visible .atalho-icone { border-color: rgba(var(--gold-rgb), 0.6); }
   .atalho-icone svg { width: 24px; height: 24px; }
   .atalho-texto { flex: 0 0 auto; width: 100%; }
-  .atalho-texto strong { font-size: 11px; font-weight: 600; line-height: 1.2; color: rgba(246, 239, 221, 0.86); }
+  .atalho-texto strong { font-size: 11px; font-weight: 600; line-height: 1.2; color: rgba(var(--cream-rgb), 0.86); }
   .atalho-texto small, .atalho-seta, .nome-longo { display: none; }
   .nome-curto { display: inline; }
 }
@@ -422,9 +422,9 @@ onMounted(carregarEmAlta)
   gap: 8px;
   width: 100%;
   padding: 8px 16px;
-  border: 1px solid rgba(244, 237, 224, 0.1);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
   border-radius: 12px;
-  background: rgba(244, 237, 224, 0.035);
+  background: rgba(var(--cream-rgb), 0.035);
   color: var(--cream);
   cursor: pointer;
   text-align: left;

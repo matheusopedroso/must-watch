@@ -81,8 +81,8 @@ function responder(item, terminou) {
 <style scoped>
 .terminou-fora { margin-bottom: 32px; }
 .terminou-item {
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
+  background: rgba(var(--cream-rgb), 0.03);
 }
 .terminou-poster { flex: 0 0 40px; width: 40px; height: 60px; object-fit: cover; background: var(--ink-2); }
 .terminou-textos { flex: 1 1 160px; min-width: 0; }

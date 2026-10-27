@@ -58,9 +58,9 @@ function temConteudo(nos) {
   display: flex;
   flex-direction: column;
   padding: 16px;
-  border: 1px solid rgba(244, 237, 224, 0.08);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
   border-radius: 16px;
-  background: rgba(244, 237, 224, 0.035);
+  background: rgba(var(--cream-rgb), 0.035);
 }
 .topo {
   display: flex;
@@ -121,7 +121,7 @@ function temConteudo(nos) {
   gap: 4px;
   padding: 4px 8px;
   border-radius: 999px;
-  background: rgba(244, 237, 224, 0.06);
+  background: rgba(var(--cream-rgb), 0.06);
   color: var(--muted);
   font-size: 11px;
   font-weight: 700;
@@ -130,7 +130,7 @@ function temConteudo(nos) {
   white-space: nowrap;
 }
 .selo.ligado {
-  background: rgba(111, 168, 160, 0.12);
+  background: rgba(var(--teal-rgb), 0.12);
   color: var(--teal);
 }
 .acao {
@@ -179,7 +179,7 @@ function temConteudo(nos) {
   gap: 16px;
   padding: 16px;
   border-radius: 8px;
-  background: rgba(244, 237, 224, 0.04);
+  background: rgba(var(--cream-rgb), 0.04);
   font-size: 12px;
 }
 :slotted(.aj-info span) {
@@ -204,9 +204,9 @@ function temConteudo(nos) {
 :slotted(.aj-erro) {
   margin: 0;
   padding: 8px 16px;
-  border: 1px solid rgba(200, 90, 70, 0.3);
+  border: 1px solid rgba(var(--perigo-rgb), 0.3);
   border-radius: 8px;
-  background: rgba(200, 90, 70, 0.08);
+  background: rgba(var(--perigo-rgb), 0.08);
   color: #eaa594;
   font-size: 12px;
   line-height: 1.5;

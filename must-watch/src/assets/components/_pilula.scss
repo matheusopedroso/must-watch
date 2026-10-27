@@ -6,7 +6,7 @@
   flex: 0 0 auto;
   padding: 4px 8px;
   border-radius: 999px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: none;
   color: var(--muted);
   font-family: var(--ui);

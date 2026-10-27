@@ -99,8 +99,8 @@ async function enviar() {
 /* 11 notas numa linha só, até no celular (o espaço de 4px entre elas é o caso extremo) */
 .notas { grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
 .nota {
-  min-height: 40px; padding: 0; border: 1px solid rgba(244, 237, 224, 0.14);
-  background: rgba(244, 237, 224, 0.04); color: var(--cream);
+  min-height: 40px; padding: 0; border: 1px solid rgba(var(--cream-rgb), 0.14);
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream);
   font-family: var(--ui); font-size: 13px; font-weight: 700; cursor: pointer;
 }
 .nota:hover { border-color: rgba(var(--gold-rgb), 0.5); }

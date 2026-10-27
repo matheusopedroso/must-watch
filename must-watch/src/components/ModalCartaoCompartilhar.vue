@@ -124,7 +124,7 @@ const baixar = arquivo.baixar
 <style scoped>
 .titulo { margin: 8px 0; font-family: var(--display); font-size: 24px; text-align: center; }
 .desc { margin: 0 auto 16px; max-width: 36ch; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: center; }
-.palco { min-height: 320px; background: rgba(244, 237, 224, 0.04); padding: 16px; }
+.palco { min-height: 320px; background: rgba(var(--cream-rgb), 0.04); padding: 16px; }
 .previa, .previa-esq { width: min(300px, 100%); aspect-ratio: 4 / 5; }
 /* o aviso fica POR CIMA do esqueleto: assim o modal não muda de altura ao ficar pronto */
 .gerando { position: relative; width: min(300px, 100%); }
@@ -136,7 +136,7 @@ const baixar = arquivo.baixar
   margin: 0;
   white-space: nowrap;
   padding: 8px 16px;
-  background: rgba(7, 5, 3, 0.72);
+  background: rgba(var(--veu-rgb), 0.72);
   color: var(--cream);
   font-size: 12px;
   --giro-tamanho: 14px;

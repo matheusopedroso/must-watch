@@ -282,7 +282,7 @@
     // (substituiu o .btn-contorno e o .aj-botao dos Ajustes).
     &.contorno {
         background-color: transparent;
-        border: 1px solid rgba(244, 237, 224, 0.2);
+        border: 1px solid rgba(var(--cream-rgb), 0.2);
         box-shadow: none;
         color: var(--cream);
         font-family: var(--ui);
@@ -309,12 +309,12 @@
 
         // destrutivo (ex.: excluir lista): avermelhado
         &.perigo {
-            border-color: rgba(200, 90, 70, 0.45);
-            color: #d98a78;
+            border-color: rgba(var(--perigo-rgb), 0.45);
+            color: var(--erro);
 
             &:is(:hover, :focus-visible) {
-                border-color: #d98a78;
-                background-color: rgba(200, 90, 70, 0.08);
+                border-color: var(--erro);
+                background-color: rgba(var(--perigo-rgb), 0.08);
                 color: #f0a995;
             }
         }

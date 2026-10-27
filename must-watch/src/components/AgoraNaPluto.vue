@@ -139,13 +139,13 @@ async function abrir(p) {
 .agora-trilho.arrastando { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 .agora-item { min-width: 0; scroll-snap-align: start; align-content: start; }
 .agora-capa {
-  position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; padding: 0; border: 1px solid rgba(244, 237, 224, 0.1);
+  position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; padding: 0; border: 1px solid rgba(var(--cream-rgb), 0.1);
   background: var(--ink-2); cursor: pointer;
 }
 /* abrindo (buscando o filme no TMDB): véu escuro e giro no meio do pôster
    (o giro padrão dos botões ocupados ficaria pequeno, no canto, empurrando a imagem) */
 .agora-capa[aria-busy='true']::after {
-  content: ''; position: absolute; inset: 0; z-index: 1; background: rgba(10, 8, 5, 0.6);
+  content: ''; position: absolute; inset: 0; z-index: 1; background: rgba(var(--veu-rgb), 0.6);
 }
 .agora-capa[aria-busy='true']::before {
   position: absolute; top: 50%; left: 50%; z-index: 2; width: 32px; height: 32px; margin: -16px 0 0 -16px;
@@ -159,7 +159,7 @@ async function abrir(p) {
 /* botão "contorno" do design system (button/_special-variants.scss), largura do cartão;
    aqui só o ponto vermelho ao lado do texto (o .btn é grid e empilharia o ponto em cima) */
 .agora-assistir { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
-.ponto { display: inline-block; width: 8px; height: 8px; flex: 0 0 auto; background: #e5484d; animation: piscar 1.4s ease-in-out infinite; }
+.ponto { display: inline-block; width: 8px; height: 8px; flex: 0 0 auto; background: var(--ao-vivo); animation: piscar 1.4s ease-in-out infinite; }
 @keyframes piscar { 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .ponto { animation: none; } }
 </style>

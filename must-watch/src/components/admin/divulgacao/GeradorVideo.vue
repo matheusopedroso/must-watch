@@ -361,18 +361,18 @@ textarea.campo { resize: vertical; min-height: 160px; border-radius: 16px; line-
 .quadro { width: min(320px, 100%); margin-inline: auto; }
 /* o canvas tem 1080×1920: com altura automática ele mantém o 9:16 (o nome não é .previa: essa classe
    global, do modal, limita a altura e achatava a prévia) */
-.tela-video { display: block; width: 100%; height: auto; background: #14100b; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
+.tela-video { display: block; width: 100%; height: auto; background: var(--ink); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
 .aviso-previa {
   position: absolute; inset: auto 16px 16px; margin: 0;
-  background: rgba(7, 5, 3, 0.8); color: var(--cream); font-size: 12px; line-height: 1.5;
+  background: rgba(var(--veu-rgb), 0.8); color: var(--cream); font-size: 12px; line-height: 1.5;
 }
 .controles { width: min(320px, 100%); margin-inline: auto; }
 .linha-tempo { flex: 1; min-width: 0; accent-color: var(--gold); }
-.barra { height: 8px; background: rgba(244, 237, 224, 0.1); overflow: hidden; }
+.barra { height: 8px; background: rgba(var(--cream-rgb), 0.1); overflow: hidden; }
 .barra span { display: block; height: 100%; background: var(--gold); transition: width 0.2s linear; }
-.pronto { border: 1px solid rgba(111, 168, 160, 0.5); background: rgba(111, 168, 160, 0.08); }
-.aviso-formato { margin: 0; border: 1px dashed rgba(217, 138, 120, 0.6); color: #d98a78; font-size: 12px; }
-.marcadores { border: 1px solid rgba(244, 237, 224, 0.08); background: rgba(244, 237, 224, 0.03); }
+.pronto { border: 1px solid rgba(var(--teal-rgb), 0.5); background: rgba(var(--teal-rgb), 0.08); }
+.aviso-formato { margin: 0; border: 1px dashed rgba(var(--erro-rgb), 0.6); color: var(--erro); font-size: 12px; }
+.marcadores { border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); }
 .marcadores summary { cursor: pointer; }
 .lista-marcadores { margin: 0; padding-left: 24px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .btn-link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }

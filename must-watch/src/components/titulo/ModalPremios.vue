@@ -78,7 +78,7 @@ const linkImdb = () => (props.midia?.imdb ? `https://www.imdb.com/title/${props.
 .modal-desc { margin: 0 0 16px; color: var(--muted); font-size: 12px; text-align: center; }
 .grupo + .grupo { margin-top: 24px; }
 .lista { margin: 8px 0 0; padding: 0; list-style: none; }
-.item { padding: 8px 0; border-bottom: 1px solid rgba(244, 237, 224, 0.07); color: var(--cream); font-size: 13px; line-height: 1.4; }
+.item { padding: 8px 0; border-bottom: 1px solid rgba(var(--cream-rgb), 0.07); color: var(--cream); font-size: 13px; line-height: 1.4; }
 .quando { flex: 0 0 auto; font-size: 12px; text-align: right; }
 .linha-esqueleto { height: 32px; }
 .vazio { margin: 16px 0; font-size: 13px; text-align: center; }

@@ -111,14 +111,14 @@ function escolher(cena = null) {
 .opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 560px) { .opcoes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .opcao {
-  border: 1px solid rgba(244, 237, 224, 0.1);
-  background: rgba(244, 237, 224, 0.035);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.035);
   color: var(--cream);
   cursor: pointer;
   text-align: left;
   transition: border-color 0.15s, background 0.15s;
 }
-.opcao:hover { border-color: rgba(244, 237, 224, 0.26); }
+.opcao:hover { border-color: rgba(var(--cream-rgb), 0.26); }
 .opcao.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.1); }
 .opcao:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .auto { aspect-ratio: 16 / 9; text-align: center; }
@@ -127,7 +127,7 @@ function escolher(cena = null) {
 .cena-opcao { display: grid; gap: 8px; padding: 8px; min-width: 0; }
 .cena-opcao img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--ink-2); }
 .nome { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.esqueleto-cena { aspect-ratio: 16 / 9; background: rgba(244, 237, 224, 0.05); animation: piscar 1.2s ease-in-out infinite alternate; }
+.esqueleto-cena { aspect-ratio: 16 / 9; background: rgba(var(--cream-rgb), 0.05); animation: piscar 1.2s ease-in-out infinite alternate; }
 @keyframes piscar { to { opacity: 0.5; } }
 @media (prefers-reduced-motion: reduce) { .esqueleto-cena { animation: none; } }
 .rodape { margin-top: 16px; }

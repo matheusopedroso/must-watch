@@ -8,7 +8,7 @@
   cursor: pointer;
   display: grid;
   place-items: center;
-  background: rgba(20, 16, 10, 0.6);
+  background: rgba(var(--ink-rgb), 0.6);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   transition:

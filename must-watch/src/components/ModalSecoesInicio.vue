@@ -122,8 +122,8 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
 .desc { margin: 0 auto 16px; max-width: 38ch; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: center; }
 .lista { margin: 0; padding: 0; list-style: none; }
 .secao {
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  background: rgba(244, 237, 224, 0.035);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
+  background: rgba(var(--cream-rgb), 0.035);
   transition: opacity 0.15s;
 }
 .secao.desligada .textos { opacity: 0.5; }
@@ -132,7 +132,7 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
   width: 24px;
   height: 24px;
   padding: 0;
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: none;
   color: var(--cream);
   cursor: pointer;
@@ -147,7 +147,7 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
   flex: 0 0 auto;
   padding: 4px 8px;
   border-radius: 999px;
-  background: rgba(244, 237, 224, 0.06);
+  background: rgba(var(--cream-rgb), 0.06);
   color: var(--muted);
   font-size: 11px;
   font-weight: 700;

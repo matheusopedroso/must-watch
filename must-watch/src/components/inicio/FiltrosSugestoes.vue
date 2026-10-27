@@ -117,9 +117,9 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
   gap: 16px;
   margin: 0 0 16px;
   padding: 8px;
-  border: 1px solid rgba(244, 237, 224, 0.1);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
   border-radius: 16px;
-  background: rgba(31, 24, 16, 0.68);
+  background: rgba(var(--ink-2-rgb), 0.68);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -179,7 +179,7 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
   color: var(--gold);
 }
 .subtipo-mais {
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   color: var(--cream);
 }
 .subtipo-mais:hover {
@@ -192,9 +192,9 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
   gap: 8px;
   min-height: 32px;
   padding: 0 16px;
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: 999px;
-  background: rgba(244, 237, 224, 0.025);
+  background: rgba(var(--cream-rgb), 0.025);
   color: var(--muted);
   font-size: 12px;
   font-weight: 700;

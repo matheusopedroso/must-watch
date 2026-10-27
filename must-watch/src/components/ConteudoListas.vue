@@ -147,8 +147,8 @@ margin: 0 4px;
 }
 .dica {
   grid-column: 1 / -1;
-  background: rgba(244, 237, 224, 0.03);
-  border: 1px dashed rgba(244, 237, 224, 0.14);
+  background: rgba(var(--cream-rgb), 0.03);
+  border: 1px dashed rgba(var(--cream-rgb), 0.14);
 border-radius: 16px;
 padding: 16px 16px;
 }

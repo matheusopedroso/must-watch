@@ -103,7 +103,7 @@ async function compartilhar() {
 .legenda { font-family: var(--ui); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .quadrado { width: 40px; height: 40px; }
 .quadrado.certa { background: var(--teal); }
-.quadrado.errada { background: #d98a78; }
+.quadrado.errada { background: var(--erro); }
 .placar-final { font-family: var(--display); font-size: 48px; line-height: 1; color: var(--gold); }
 .detalhe { margin: 0; font-size: 14px; line-height: 1.6; }
 </style>

@@ -24,7 +24,7 @@ defineProps({
 .indicador-puxar {
   position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; z-index: 80;
   width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
-  background: rgba(30, 24, 16, 0.95); border: 1px solid rgba(244, 237, 224, 0.16); color: var(--muted);
+  background: rgba(var(--ink-2-rgb), 0.95); border: 1px solid rgba(var(--cream-rgb), 0.16); color: var(--muted);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45); pointer-events: none;
 }
 .indicador-puxar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }

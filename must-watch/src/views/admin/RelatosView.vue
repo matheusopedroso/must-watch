@@ -168,5 +168,5 @@ const abrirTela = (r) => { if (r.contexto?.rota) router.push(r.contexto.rota) }
   color: var(--cream); font: inherit; font-weight: 700; text-align: left; text-decoration: underline;
 }
 .tela:hover { color: var(--gold); }
-.linhas-caso { margin: 0; padding-left: 16px; color: rgba(246, 239, 221, 0.86); font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.linhas-caso { margin: 0; padding-left: 16px; color: rgba(var(--cream-rgb), 0.86); font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
 </style>

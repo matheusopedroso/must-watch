@@ -91,15 +91,15 @@ const rotulo = computed(() => {
   height: 32px;
 padding: 0 8px;
   border-radius: 999px;
-  border: 1px solid rgba(244, 237, 224, 0.12);
-  background: rgba(244, 237, 224, 0.025);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  background: rgba(var(--cream-rgb), 0.025);
   color: var(--muted);
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 .botao-streamings:hover {
   color: var(--cream);
-  border-color: rgba(244, 237, 224, 0.3);
+  border-color: rgba(var(--cream-rgb), 0.3);
 }
 .botao-streamings.ligado {
   border-color: rgba(var(--gold-rgb), 0.55);

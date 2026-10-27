@@ -69,7 +69,7 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
   place-items: center;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   background: var(--ink-2);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
   transition: border-color 0.2s, transform 0.2s;
@@ -89,7 +89,7 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
   top: 8px;
   left: 8px;
   padding: 4px 8px;
-  background: rgba(10, 8, 5, 0.82);
+  background: rgba(var(--veu-rgb), 0.82);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   color: var(--gold);

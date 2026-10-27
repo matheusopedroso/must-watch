@@ -71,14 +71,14 @@ function clicar() {
   background: var(--teal);
 }
 .check {
-  stroke: #0e1a18;
+  stroke: var(--sobre-teal);
   stroke-width: 2.6;
 }
 /* série pela metade: anel verde até onde viu (fundo escuro no meio), certinho verde */
 .botao-redondo.parcial {
   background:
-    radial-gradient(closest-side, rgba(20, 16, 10, 0.88) 78%, transparent 80% 100%),
-    conic-gradient(var(--teal) var(--progresso), rgba(244, 237, 224, 0.18) 0);
+    radial-gradient(closest-side, rgba(var(--ink-rgb), 0.88) 78%, transparent 80% 100%),
+    conic-gradient(var(--teal) var(--progresso), rgba(var(--cream-rgb), 0.18) 0);
 }
 .parcial .check { stroke: var(--teal); }
 </style>

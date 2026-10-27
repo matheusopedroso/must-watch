@@ -150,8 +150,8 @@ onBeforeUnmount(() => { document.body.style.overflow = '' })
   flex: 0 0 auto;
   width: 32px;
   height: 32px;
-  border: 1px solid rgba(244, 237, 224, 0.2);
-  background: rgba(20, 16, 10, 0.8);
+  border: 1px solid rgba(var(--cream-rgb), 0.2);
+  background: rgba(var(--ink-rgb), 0.8);
   color: var(--cream);
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;
@@ -161,7 +161,7 @@ onBeforeUnmount(() => { document.body.style.overflow = '' })
 .tela { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px; background: #000; }
 iframe, video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
 /* legenda: a fonte do app, fundo escuro discreto */
-video::cue { background: rgba(10, 8, 5, 0.72); color: #f4ede0; font-family: var(--ui), system-ui, sans-serif; line-height: 1.35; }
+video::cue { background: rgba(var(--veu-rgb), 0.72); color: var(--cream); font-family: var(--ui), system-ui, sans-serif; line-height: 1.35; }
 
 /* mini: no canto inferior direito, a página continua rolando */
 .player-trailer.mini {
@@ -173,9 +173,9 @@ video::cue { background: rgba(10, 8, 5, 0.72); color: #f4ede0; font-family: var(
 .mini .caixa {
   width: 360px;
   padding: 8px;
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: 16px;
-  background: rgba(25, 19, 12, 0.96);
+  background: rgba(var(--vidro-rgb), 0.96);
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
   animation: subir-mini 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }

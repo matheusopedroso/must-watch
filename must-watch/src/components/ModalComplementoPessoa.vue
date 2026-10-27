@@ -345,14 +345,14 @@ function salvar() {
 .wiki-botao:disabled { opacity: 0.55; cursor: default; }
 .wiki-aviso { margin: 8px 4px 0; font-size: 11.5px; line-height: 1.5; }
 .wiki-aviso.ok { color: var(--teal); }
-.wiki-aviso.erro { color: #d98a78; }
+.wiki-aviso.erro { color: var(--erro); }
 .wiki-aviso a { display: block; margin-top: 4px; color: var(--gold); }
 .cabecalho-campo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .cabecalho-campo .rotulo { margin-bottom: 0; }
 .rotulo { display: block; margin: 0 4px 8px; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
 .fonte {
   display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px;
-  border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.03);
 }
 .fonte-rotulo { padding: 0 8px 0 8px; color: var(--muted); font-size: 11px; }
 .fonte button {
@@ -373,21 +373,21 @@ input[type="date"] { color-scheme: dark; }
 }
 .foto-previa img { width: 100%; height: 100%; object-fit: cover; }
 .foto-previa svg { width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
-.alerta { margin: 8px 4px 0; color: #d98a78; font-size: 11.5px; line-height: 1.5; }
+.alerta { margin: 8px 4px 0; color: var(--erro); font-size: 11.5px; line-height: 1.5; }
 .dica { margin: 8px 4px 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
 .salvar {
   display: block; width: 100%; margin-top: 8px; padding: 16px; border: 0; border-radius: 999px;
-  background: linear-gradient(180deg, var(--gold), #d9a63a); color: var(--sobre-destaque);
+  background: linear-gradient(180deg, var(--gold), var(--gold-escuro)); color: var(--sobre-destaque);
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
 }
 .salvar:disabled { opacity: 0.55; cursor: default; }
 .star-talent {
   display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px 16px; border-radius: 14px; cursor: pointer;
-  border: 1px solid rgba(244, 237, 224, 0.12); background: rgba(244, 237, 224, 0.03); color: var(--cream); text-align: left; font: inherit;
+  border: 1px solid rgba(var(--cream-rgb), 0.12); background: rgba(var(--cream-rgb), 0.03); color: var(--cream); text-align: left; font: inherit;
 }
 .star-talent.ativa { border-color: rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.08); }
 .star-talent-chave {
-  position: relative; width: 34px; height: 20px; flex: 0 0 auto; border-radius: 999px; background: rgba(244, 237, 224, 0.16); transition: background 0.15s;
+  position: relative; width: 34px; height: 20px; flex: 0 0 auto; border-radius: 999px; background: rgba(var(--cream-rgb), 0.16); transition: background 0.15s;
 }
 .star-talent-chave::after {
   content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--cream); transition: transform 0.15s;

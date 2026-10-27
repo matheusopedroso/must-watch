@@ -72,7 +72,7 @@ function abrir(d) {
 .comparacao { display: grid; gap: 0; font-size: 13px; }
 .linha {
   display: grid; grid-template-columns: minmax(140px, 1.1fr) repeat(var(--colunas), minmax(0, 1fr)); gap: 16px;
-  align-items: start; padding: 8px 0; border-bottom: 1px solid rgba(244, 237, 224, 0.07);
+  align-items: start; padding: 8px 0; border-bottom: 1px solid rgba(var(--cream-rgb), 0.07);
 }
 .cabeca { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .linha.mudou .personagem strong { color: var(--gold); }

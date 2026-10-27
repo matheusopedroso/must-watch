@@ -116,15 +116,15 @@ const documentos = computed(() => (resumo.value?.documentos || []).map((d) => `$
 .numero small { margin-left: 4px; color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 400; }
 .tom { font-size: 11.5px; }
 .tom.sobe { color: var(--teal); }
-.tom.desce { color: #d98a78; }
+.tom.desce { color: var(--erro); }
 .tom.igual { color: var(--muted); }
-.alerta-doc { border-color: rgba(217, 138, 120, 0.5); color: var(--cream); text-decoration: none; }
-.alerta-doc strong { color: #d98a78; font-family: var(--ui); font-size: 14px; }
-.alerta-doc:hover, .alerta-doc:focus-visible { background: rgba(217, 138, 120, 0.08); outline: none; }
+.alerta-doc { border-color: rgba(var(--erro-rgb), 0.5); color: var(--cream); text-decoration: none; }
+.alerta-doc strong { color: var(--erro); font-family: var(--ui); font-size: 14px; }
+.alerta-doc:hover, .alerta-doc:focus-visible { background: rgba(var(--erro-rgb), 0.08); outline: none; }
 .atualizado { color: var(--muted); font-size: 11.5px; }
 .link-atualizar { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 /* 14 dias: a semana passada apagada, esta em destaque. Um gráfico miúdo, daí o vão de 4px */
 .grafico { align-items: flex-end; gap: 4px; height: 48px; }
-.barra-dia { flex: 1; min-height: 2px; border-radius: 2px; background: rgba(244, 237, 224, 0.14); }
+.barra-dia { flex: 1; min-height: 2px; border-radius: 2px; background: rgba(var(--cream-rgb), 0.14); }
 .barra-dia.semana { background: var(--teal); }
 </style>

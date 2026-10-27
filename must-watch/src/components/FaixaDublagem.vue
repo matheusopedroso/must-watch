@@ -55,7 +55,7 @@ const verTodos = () => irPara(router, rotaPessoa(dublador.value?.id))
 </template>
 
 <style scoped>
-.voz-foto { width: 28px; height: 28px; flex: 0 0 28px; object-fit: cover; border: 1px solid rgba(244, 237, 224, 0.26); }
+.voz-foto { width: 28px; height: 28px; flex: 0 0 28px; object-fit: cover; border: 1px solid rgba(var(--cream-rgb), 0.26); }
 .voz-todos {
   margin-right: 8px; padding: 4px 8px; border: 0; border-radius: 999px; background: none; color: var(--gold);
   font-family: var(--ui); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;

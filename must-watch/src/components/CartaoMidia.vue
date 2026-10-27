@@ -178,7 +178,7 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
   inset: auto 0 0;
   z-index: 1;
   height: 4px;
-  background: rgba(20, 16, 10, 0.6);
+  background: rgba(var(--ink-rgb), 0.6);
   pointer-events: none;
 }
 .faixa-status i {
@@ -201,7 +201,7 @@ border-radius: 8px;
   object-fit: cover;
   background: var(--ink-2);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55),
-    0 0 0 1px rgba(244, 237, 224, 0.07);
+    0 0 0 1px rgba(var(--cream-rgb), 0.07);
 }
 .poster.cena { aspect-ratio: 16 / 9; }
 /* faixa de cena, título sem cena: o pôster inteiro dentro do quadro, sem cortar nem esticar */
@@ -248,7 +248,7 @@ right: 8px;
 gap: 8px;
 }
 .selo {
-  background: rgba(20, 16, 10, 0.7);
+  background: rgba(var(--ink-rgb), 0.7);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 font-size: 12px;
@@ -270,7 +270,7 @@ border-radius: 8px;
 }
 .selo.serie {
   color: var(--teal);
-  border: 1px solid rgba(111, 168, 160, 0.45);
+  border: 1px solid rgba(var(--teal-rgb), 0.45);
 }
 .titulo {
   font-family: var(--display);

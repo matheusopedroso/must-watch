@@ -119,12 +119,12 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
   margin: var(--barra-margem-top) auto -72px;
   grid-template-columns: 42px minmax(0, 1fr) auto;
   padding: 8px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
   border-radius: var(--barra-raio);
-  background: rgba(20, 16, 10, 0.62);
+  background: rgba(var(--ink-rgb), 0.62);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(244, 237, 224, 0.06);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(var(--cream-rgb), 0.06);
 }
 
 .barra-flutuante[data-transicao-top='true'] {
@@ -135,13 +135,13 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
   width: 42px;
   height: 42px;
   border: 0;
-  background: rgba(244, 237, 224, 0.05);
+  background: rgba(var(--cream-rgb), 0.05);
   color: var(--cream);
   cursor: pointer;
 }
 
 .barra-btn:hover {
-  background: rgba(244, 237, 224, 0.1);
+  background: rgba(var(--cream-rgb), 0.1);
 }
 
 .barra-btn:disabled {
@@ -216,7 +216,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
   .barra-flutuante[data-no-topo='true'] .barra-voltar,
   .barra-flutuante[data-no-topo='true'] .barra-compartilhar {
     pointer-events: auto;
-    background: rgba(10, 8, 5, 0.56);
+    background: rgba(var(--veu-rgb), 0.56);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
 }

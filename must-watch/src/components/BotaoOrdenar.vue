@@ -24,8 +24,8 @@ defineEmits(['click'])
 .ordenar {
   flex: 0 0 auto;
   padding: 8px 16px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
-  background: rgba(244, 237, 224, 0.04);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
+  background: rgba(var(--cream-rgb), 0.04);
   color: var(--cream);
   font-family: var(--ui);
   font-size: 12px;
@@ -33,7 +33,7 @@ defineEmits(['click'])
   cursor: pointer;
   transition: border-color 0.18s;
 }
-.ordenar:hover { border-color: rgba(244, 237, 224, 0.28); }
+.ordenar:hover { border-color: rgba(var(--cream-rgb), 0.28); }
 .ordenar.ativo { border-color: rgba(var(--gold-rgb), 0.5); }
 .rotulo { color: var(--muted); }
 .atual { font-weight: 700; }

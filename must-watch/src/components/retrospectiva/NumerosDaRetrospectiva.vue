@@ -38,8 +38,8 @@ const legenda = computed(() => contar(props.resumo.titulos, 'título assistido',
   display: grid;
   gap: 4px;
   padding: 16px 8px;
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
+  background: rgba(var(--cream-rgb), 0.03);
   text-align: center;
   animation: subir 0.35s ease both;
 }

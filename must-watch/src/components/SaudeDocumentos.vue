@@ -102,10 +102,10 @@ const alerta = computed(() => linhas.value.some((l) => nivel(l.bytes) !== 'ok'))
 .saude-nome small { margin-right: 8px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .saude-valor { flex: 0 0 auto; font-size: 12px; }
 .saude-extra { color: var(--muted); font-size: 11.5px; }
-.saude-barra { display: block; height: 8px; background: rgba(244, 237, 224, 0.08); }
+.saude-barra { display: block; height: 8px; background: rgba(var(--cream-rgb), 0.08); }
 .saude-barra span { display: block; height: 100%; border-radius: inherit; }
 .saude-barra .ok { background: var(--gold); }
-.saude-barra .atencao, .saude-barra .perigo { background: #d98a78; }
+.saude-barra .atencao, .saude-barra .perigo { background: var(--erro); }
 .saude-valor.ok { color: var(--cream); }
-.atencao, .perigo { color: #d98a78; }
+.atencao, .perigo { color: var(--erro); }
 </style>

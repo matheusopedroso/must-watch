@@ -127,7 +127,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .episodios {
   justify-self: start;
   padding: 4px 8px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: none;
   color: var(--muted);
   font-family: var(--ui);

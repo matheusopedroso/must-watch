@@ -186,7 +186,7 @@ async function remover() {
   border: 1px dashed rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.05);
 }
 .arquivo small { color: var(--muted); font-size: 12px; }
-.aviso { color: #ff8a8d; font-size: 12px; }
+.aviso { color: var(--erro-vivo); font-size: 12px; }
 .tela { aspect-ratio: 16 / 9; background: #000; }
 .tela video { position: absolute; inset: 0; width: 100%; height: 100%; }
 .valor { min-width: 64px; color: var(--cream); font-variant-numeric: tabular-nums; }

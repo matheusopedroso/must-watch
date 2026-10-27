@@ -46,8 +46,8 @@ const estrelas = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.roun
 @media (min-width: 1000px) { .destaques { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); } }
 .favorito,
 .destaque-cartao {
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
+  background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
   text-align: left;
   align-content: start;

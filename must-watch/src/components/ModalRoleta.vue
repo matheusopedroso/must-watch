@@ -123,7 +123,7 @@ const rotaDo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id: ite
 .titulo { margin: 8px 0 4px; font-family: var(--display); font-size: 22px; line-height: 1.15; text-align: center; }
 .descricao { margin: 0 0 16px; color: var(--muted); font-size: 12px; text-align: center; }
 .janela {
-  overflow: hidden; padding: 16px 0; background: rgba(244, 237, 224, 0.03);
+  overflow: hidden; padding: 16px 0; background: rgba(var(--cream-rgb), 0.03);
   /* as pontas somem: o olho fica no meio */
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
@@ -132,7 +132,7 @@ const rotaDo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id: ite
 /* desacelera como roleta de verdade: rápido no começo, devagar no fim */
 .fita.animando { transition-property: transform; transition-timing-function: cubic-bezier(0.12, 0.72, 0.12, 1); }
 .cartaz {
-  width: 120px; height: 180px; flex: 0 0 120px; object-fit: cover; background: rgba(244, 237, 224, 0.06);
+  width: 120px; height: 180px; flex: 0 0 120px; object-fit: cover; background: rgba(var(--cream-rgb), 0.06);
   transition: transform 0.3s, box-shadow 0.3s;
 }
 .cartaz.vencedor { transform: scale(1.06); box-shadow: 0 0 0 3px var(--gold), 0 12px 32px rgba(0, 0, 0, 0.5); }

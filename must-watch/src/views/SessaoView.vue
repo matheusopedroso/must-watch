@@ -226,8 +226,8 @@ const mensagemErro = computed(() => {
 .semana-trilho {
   overflow-x: auto;
   scrollbar-width: none;
-  border-top: 1px solid rgba(244, 237, 224, 0.12);
-  border-bottom: 1px solid rgba(244, 237, 224, 0.12);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.12);
+  border-bottom: 1px solid rgba(var(--cream-rgb), 0.12);
 margin-bottom: 32px;
 }
 .semana-trilho::-webkit-scrollbar {
@@ -313,7 +313,7 @@ h1 em {
 .acoes-dia { margin-top: 16px; }
 .voltar-hoje {
   background: none;
-  border: 1px solid rgba(244, 237, 224, 0.22);
+  border: 1px solid rgba(var(--cream-rgb), 0.22);
   color: var(--cream);
   font-family: var(--ui);
 font-size: 12px;
@@ -339,9 +339,9 @@ margin: 0 16px 16px;
   align-items: center;
 gap: 4px;
 padding: 4px;
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: 999px;
-  background: rgba(244, 237, 224, 0.025);
+  background: rgba(var(--cream-rgb), 0.025);
 }
 .tipo-conteudo {
   min-width: 86px;
@@ -434,7 +434,7 @@ padding: 0 16px;
   display: inline-flex;
   align-items: center;
 gap: 8px;
-  background: linear-gradient(180deg, var(--gold), #d9a63a);
+  background: linear-gradient(180deg, var(--gold), var(--gold-escuro));
   border: 0;
   color: var(--sobre-destaque);
   font-family: var(--ui);
@@ -472,7 +472,7 @@ margin-bottom: 16px;
   display: block;
 margin: 0 auto;
   background: none;
-  border: 1px solid rgba(244, 237, 224, 0.2);
+  border: 1px solid rgba(var(--cream-rgb), 0.2);
   color: var(--muted);
   font-family: var(--ui);
 font-size: 12px;

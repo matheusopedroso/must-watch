@@ -54,7 +54,7 @@ defineEmits(['sortear'])
   height: 24px;
   padding: 0 8px;
   border-radius: 999px;
-  background: rgba(35, 24, 3, 0.16);
+  background: color-mix(in srgb, var(--sobre-destaque) 16%, transparent);
   color: var(--sobre-destaque);
   font-size: 11px;
   letter-spacing: 0;

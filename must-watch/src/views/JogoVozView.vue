@@ -37,5 +37,5 @@ const aba = useAbaNaUrl({ validas: ABAS.map((a) => a.id), padrao: 'desafio' })
 /* mais largo que antes: a pergunta agora tem o pôster grande ao lado */
 .jogo { width: min(880px, calc(100% - 2 * var(--margem-lateral))); margin: 0 auto 40px; }
 /* a moldura da pergunta e dos resultados, nas duas abas */
-.jogo :deep(.cartao-jogo) { border: 1px solid rgba(244, 237, 224, 0.08); background: rgba(244, 237, 224, 0.035); }
+.jogo :deep(.cartao-jogo) { border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.035); }
 </style>

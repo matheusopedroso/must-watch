@@ -250,18 +250,18 @@ watchDebounced(elencoAtual, (lista) => {
 .cobertura-elenco { display: block; margin-top: 4px; color: var(--teal); font-family: var(--ui); font-size: 11.5px; font-weight: 700; }
 .auto-dublagem {
   display: flex; align-items: center; gap: 8px; margin: -4px 0 16px; padding: 8px 16px;
-  border-radius: 12px; border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.03);
+  border-radius: 12px; border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.03);
   color: var(--muted); font-size: 11.5px; line-height: 1.4;
 }
-.auto-dublagem.ok { border-color: rgba(111, 168, 160, 0.4); color: var(--teal); }
+.auto-dublagem.ok { border-color: rgba(var(--teal-rgb), 0.4); color: var(--teal); }
 .auto-dublagem.buscando { border-color: rgba(var(--gold-rgb), 0.4); color: var(--gold); }
 .auto-dublagem.aviso { border-color: rgba(var(--gold-rgb), 0.3); }
-.auto-dublagem.erro { border-color: rgba(217, 138, 120, 0.45); color: #d98a78; }
+.auto-dublagem.erro { border-color: rgba(var(--erro-rgb), 0.45); color: var(--erro); }
 .auto-texto { flex: 1; min-width: 0; }
 .auto-giro { --giro-tamanho: 12px; }
 .fonte-dublagem { margin: 16px 4px 0; color: var(--muted); font-size: 11px; }
 .fonte-dublagem a { color: var(--gold); }
-.selo-conferida { gap: 4px; padding: 4px 8px; border: 1px solid rgba(111, 168, 160, 0.45); color: var(--teal); font-weight: 700; }
+.selo-conferida { gap: 4px; padding: 4px 8px; border: 1px solid rgba(var(--teal-rgb), 0.45); color: var(--teal); font-weight: 700; }
 .selo-conferida svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .marcar-conferida {
   padding: 4px 8px; border: 1px dashed rgba(var(--gold-rgb), 0.5); border-radius: 999px; background: none;

@@ -407,9 +407,9 @@ gap: 8px;
 }
 .avaliacao-comunidade {
 padding: 16px 16px;
-  border: 1px solid rgba(244, 237, 224, 0.08);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
 border-radius: 16px;
-  background: rgba(244, 237, 224, 0.025);
+  background: rgba(var(--cream-rgb), 0.025);
 }
 .avaliacao-comunidade.minha {
   border-color: rgba(var(--gold-rgb), 0.24);
@@ -465,7 +465,7 @@ margin-top: 8px;
 }
 .avaliacao-oculto-badge {
 padding: 8px 8px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
   border-radius: 999px;
   color: var(--muted);
 font-size: 12px;
@@ -553,7 +553,7 @@ font-size: 12px;
 .avaliacoes-estado,
 .avaliacoes-vazio {
 padding: 24px 16px;
-  border: 1px dashed rgba(244, 237, 224, 0.12);
+  border: 1px dashed rgba(var(--cream-rgb), 0.12);
 border-radius: 16px;
   color: var(--muted);
   text-align: center;

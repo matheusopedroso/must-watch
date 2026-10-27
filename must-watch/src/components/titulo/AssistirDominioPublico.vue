@@ -34,7 +34,7 @@ const assistir = () => assistirClassico(props.midia)
 /* mesmo formato do selo do tipo (Filme/Série) e do da Pluto TV */
 .selo-classico {
   padding: 4px 8px; border-radius: 999px; color: var(--teal); cursor: pointer;
-  border: 1px solid rgba(111, 168, 160, 0.55); background: rgba(20, 16, 10, 0.34);
+  border: 1px solid rgba(var(--teal-rgb), 0.55); background: rgba(var(--ink-rgb), 0.34);
   font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
 }
 .selo-classico:hover, .selo-classico:focus-visible { border-color: var(--teal); color: #fff; }

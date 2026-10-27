@@ -46,14 +46,14 @@ const rotulo = computed(() => [props.venceu ? 'Vencedor' : 'Indicado', props.pes
 
 <style scoped>
 .indicado { color: inherit; text-decoration: none; min-width: 0; }
-.capa { position: relative; aspect-ratio: 2 / 3; overflow: hidden; background: rgba(244, 237, 224, 0.05); }
+.capa { position: relative; aspect-ratio: 2 / 3; overflow: hidden; background: rgba(var(--cream-rgb), 0.05); }
 .capa img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s; }
 .indicado:hover .capa img { transform: scale(1.03); }
 .venceu .capa { box-shadow: 0 0 0 2px var(--gold); }
 .sem-poster { height: 100%; font-family: var(--display); font-size: 14px; color: var(--muted); }
 .selo {
   position: absolute;
-  background: rgba(20, 16, 10, 0.72);
+  background: rgba(var(--ink-rgb), 0.72);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   font-size: 11px;

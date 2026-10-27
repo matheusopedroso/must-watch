@@ -193,12 +193,12 @@ function abrirEpisodio(ep) {
   place-items: center;
   border: 0;
 border-radius: 16px;
-  background: rgba(244, 237, 224, 0.05);
+  background: rgba(var(--cream-rgb), 0.05);
   color: var(--cream);
   cursor: pointer;
 }
 .barra-btn:hover {
-  background: rgba(244, 237, 224, 0.1);
+  background: rgba(var(--cream-rgb), 0.1);
 }
 .barra-btn:disabled {
   opacity: 0.4;
@@ -220,7 +220,7 @@ border-radius: 16px;
   display: grid;
   place-items: center;
 padding: 24px;
-  background: rgba(7, 5, 3, 0.78);
+  background: rgba(var(--veu-rgb), 0.78);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -230,9 +230,9 @@ padding: 24px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
 border-radius: 16px;
-  background: #17120d;
+  background: var(--ink);
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
 }
 .modal-episodios-cabecalho {
@@ -241,7 +241,7 @@ border-radius: 16px;
   justify-content: space-between;
 gap: 16px;
 padding: 24px 24px 16px;
-  border-bottom: 1px solid rgba(244, 237, 224, 0.08);
+  border-bottom: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .modal-episodios-cabecalho h2 { margin: 4px 0 4px; font-family: var(--display); font-size: 24px; line-height: 1; }
 .modal-episodios-cabecalho p { margin: 0; color: var(--muted); font-size: 12px; }
@@ -262,10 +262,10 @@ margin-bottom: 8px;
   display: inline-flex;
   align-items: center;
 gap: 8px;
-  border: 1px solid rgba(244,237,224,0.1);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
   border-radius: 999px;
 padding: 8px 16px;
-  background: rgba(244,237,224,0.03);
+  background: rgba(var(--cream-rgb), 0.03);
   color: var(--muted);
   font: inherit;
 font-size: 12px;
@@ -278,7 +278,7 @@ font-size: 12px;
   min-width: 18px;
 padding: 4px 8px;
   border-radius: 999px;
-  background: rgba(244,237,224,0.07);
+  background: rgba(var(--cream-rgb), 0.07);
   color: var(--text);
 font-size: 12px;
   letter-spacing: 0;
@@ -297,7 +297,7 @@ font-size: 12px;
   color: var(--gold);
 }
 .modal-episodios-lista { display: grid; gap: 8px; }
-.modal-episodio-item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 16px; border: 1px solid rgba(244,237,224,0.07); border-radius: 8px; background: rgba(244,237,224,0.03); }
+.modal-episodio-item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 16px; border: 1px solid rgba(var(--cream-rgb), 0.07); border-radius: 8px; background: rgba(var(--cream-rgb), 0.03); }
 .modal-episodio-numero { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
 .modal-episodio-info { min-width: 0; }
 .modal-episodio-info strong { display: block; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -315,7 +315,7 @@ button.modal-episodio-item {
 }
 button.modal-episodio-item:hover {
   border-color: rgba(var(--gold-rgb), 0.35);
-  background: rgba(244, 237, 224, 0.06);
+  background: rgba(var(--cream-rgb), 0.06);
 }
 @media (max-width: 720px) {
   .modal-episodios-backdrop { padding: 16px; place-items: end center; }

@@ -125,7 +125,7 @@ function soltar(e) {
   aspect-ratio: 16 / 9;
   padding: 0;
   overflow: hidden;
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: 8px;
   background: var(--ink-2);
   cursor: pointer;
@@ -168,8 +168,8 @@ function soltar(e) {
   flex: 0 0 auto;
   width: 40px;
   height: 40px;
-  border: 1px solid rgba(244, 237, 224, 0.2);
-  background: rgba(20, 16, 10, 0.8);
+  border: 1px solid rgba(var(--cream-rgb), 0.2);
+  background: rgba(var(--ink-rgb), 0.8);
   color: var(--cream);
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;

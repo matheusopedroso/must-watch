@@ -193,7 +193,7 @@ function salvar() {
 .wiki-botao:disabled { opacity: 0.55; cursor: default; }
 .wiki-aviso { margin: 8px 4px 0; font-size: 11.5px; line-height: 1.5; }
 .wiki-aviso.ok { color: var(--teal); }
-.wiki-aviso.erro { color: #d98a78; }
+.wiki-aviso.erro { color: var(--erro); }
 .wiki-aviso a { display: block; margin-top: 4px; color: var(--gold); }
 @media (max-width: 520px) { .grade { grid-template-columns: minmax(0, 1fr); } }
 

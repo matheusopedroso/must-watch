@@ -99,8 +99,8 @@ watch(() => route.path, () => { if (ui.loginObrigatorio) fechar() })
 }
 .login-conteudo .trakt {
   padding: 16px;
-  background: rgba(244, 237, 224, 0.04);
-  border: 1px solid rgba(244, 237, 224, 0.08);
+  background: rgba(var(--cream-rgb), 0.04);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
   border-radius: 8px;
 }
 .trakt strong,

@@ -57,19 +57,19 @@ useEventListener('keydown', (e) => {
 <style scoped>
 .confirmacao {
   position: fixed; inset: 0; z-index: 1000; /* acima de qualquer modal (o maior usa 500) */ display: grid; place-items: center; padding: 24px;
-  background: rgba(10, 8, 5, 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  background: rgba(var(--veu-rgb), 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 .cartao {
   outline: none; /* recebe o foco ao abrir (tabindex -1), sem anel */
-  width: min(480px, 100%); padding: 32px; border: 1px solid rgba(244, 237, 224, 0.12); border-radius: 16px;
-  background: linear-gradient(180deg, rgba(33, 27, 19, 0.98), rgba(20, 16, 10, 0.98));
+  width: min(480px, 100%); padding: 32px; border: 1px solid rgba(var(--cream-rgb), 0.12); border-radius: 16px;
+  background: linear-gradient(180deg, rgba(var(--ink-2-rgb), 0.98), rgba(var(--ink-rgb), 0.98));
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.58);
 }
 .icone {
   width: 40px; height: 40px; display: grid; place-items: center; margin-bottom: 16px;
-  border: 1px solid rgba(244, 237, 224, 0.16); border-radius: 50%; color: var(--gold); font-weight: 800;
+  border: 1px solid rgba(var(--cream-rgb), 0.16); border-radius: 50%; color: var(--gold); font-weight: 800;
 }
-.icone.perigo { color: #d98a78; border-color: rgba(217, 138, 120, 0.4); }
+.icone.perigo { color: var(--erro); border-color: rgba(var(--erro-rgb), 0.4); }
 .grupo {
   font-family: var(--ui); font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);
 }

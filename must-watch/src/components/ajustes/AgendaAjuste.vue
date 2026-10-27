@@ -65,8 +65,8 @@ const generoDeHoje = computed(() => agenda.value[hoje]?.nome || '')
   display: grid;
   gap: 4px;
   min-width: 0;
-  border: 1px solid rgba(244, 237, 224, 0.1);
-  background: rgba(244, 237, 224, 0.025);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.025);
 }
 .dia.hoje { border-color: rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.07); }
 .dia small {

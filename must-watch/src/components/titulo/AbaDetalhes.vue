@@ -179,7 +179,7 @@ const idRoteiro = (nome) => props.midia.idsRoteiro?.[nome] || null
 <style scoped>
 .premios {
   margin: 0; padding: 8px 0 0; border: 0; background: none; color: var(--cream); font: inherit; font-size: 13px; line-height: 1.5;
-  text-align: left; text-decoration: underline; text-decoration-color: rgba(244, 237, 224, 0.3); text-underline-offset: 4px; cursor: pointer;
+  text-align: left; text-decoration: underline; text-decoration-color: rgba(var(--cream-rgb), 0.3); text-underline-offset: 4px; cursor: pointer;
 }
 .premios:hover { color: var(--gold); text-decoration-color: currentColor; }
 .top-grid {

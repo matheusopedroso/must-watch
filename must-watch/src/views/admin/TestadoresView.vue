@@ -178,8 +178,8 @@ async function definirEditor(p, mudanca) {
 
 <style scoped>
 .busca {
-  flex: 1 1 240px; min-width: 0; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
-  background: rgba(244, 237, 224, 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
+  flex: 1 1 240px; min-width: 0; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.14);
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 13px; outline: none;
 }
 .busca:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 
@@ -204,7 +204,7 @@ async function definirEditor(p, mudanca) {
 .c-vistos { grid-area: vistos; }
 .c-listas { grid-area: listas; }
 .c-editor { grid-area: editor; }
-.celula { display: grid; gap: 2px; min-width: 0; font-size: 12.5px; color: rgba(246, 239, 221, 0.9); }
+.celula { display: grid; gap: 2px; min-width: 0; font-size: 12.5px; color: rgba(var(--cream-rgb), 0.9); }
 .rot { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .sub { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -229,20 +229,20 @@ async function definirEditor(p, mudanca) {
 .nome strong { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nome small { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .situacao {
-  display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.2);
+  display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.2);
   font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap;
 }
-.s-fiel .situacao, .s-ativo .situacao { border-color: rgba(111, 168, 160, 0.6); color: var(--teal); }
-.s-fiel .situacao { background: rgba(111, 168, 160, 0.14); }
+.s-fiel .situacao, .s-ativo .situacao { border-color: rgba(var(--teal-rgb), 0.6); color: var(--teal); }
+.s-fiel .situacao { background: rgba(var(--teal-rgb), 0.14); }
 .s-novo .situacao { border-color: rgba(var(--gold-rgb), 0.6); color: var(--gold); }
-.s-sumiu .situacao, .s-so-entrou .situacao { border-color: rgba(217, 138, 120, 0.5); color: #d98a78; }
+.s-sumiu .situacao, .s-so-entrou .situacao { border-color: rgba(var(--erro-rgb), 0.5); color: var(--erro); }
 /* os últimos 30 dias, do mais antigo (esquerda) a hoje (direita): um gráfico miúdo, daí o vão de 2px */
 .faixa { flex: 1; display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; min-width: 0; }
-.faixa span { height: 12px; border-radius: 2px; background: rgba(244, 237, 224, 0.07); }
+.faixa span { height: 12px; border-radius: 2px; background: rgba(var(--cream-rgb), 0.07); }
 .faixa span.usou { background: var(--teal); }
 .dias { flex: 0 0 auto; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .editor-limite {
-  min-height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(244, 237, 224, 0.15);
-  background: rgba(244, 237, 224, 0.04); color: var(--cream); font: inherit; font-size: 12px;
+  min-height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(var(--cream-rgb), 0.15);
+  background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; font-size: 12px;
 }
 </style>

@@ -38,8 +38,8 @@ function voltar() {
 <style scoped>
 .voltar {
   padding: 8px 16px 8px 8px;
-  border: 1px solid rgba(244, 237, 224, 0.1);
-  background: rgba(244, 237, 224, 0.04);
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  background: rgba(var(--cream-rgb), 0.04);
   color: var(--muted);
   font-family: var(--ui);
   font-size: 12px;

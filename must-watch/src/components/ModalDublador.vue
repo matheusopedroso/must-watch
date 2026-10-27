@@ -292,7 +292,7 @@ function salvar() {
 .resultados { margin-top: 16px; }
 .item, .resultado {
   padding: 8px; border-radius: 14px; font: inherit; color: inherit; text-align: left;
-  background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
+  background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .item { border-color: rgba(var(--gold-rgb), 0.36); }
 .item-linha, .resultado { display: flex; align-items: center; gap: 16px; width: 100%; }
@@ -306,20 +306,20 @@ function salvar() {
 }
 .desativar svg { width: 15px; height: 15px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
 .resultado:hover .desativar { opacity: 1; }
-.desativar:hover svg, .desativar:focus-visible svg { stroke: #d98a78; }
+.desativar:hover svg, .desativar:focus-visible svg { stroke: var(--erro); }
 .nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 13px; font-weight: 700; }
 svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .remover {
   display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 auto;
-  border-radius: 50%; border: 1px solid rgba(244, 237, 224, 0.12); background: none; cursor: pointer;
+  border-radius: 50%; border: 1px solid rgba(var(--cream-rgb), 0.12); background: none; cursor: pointer;
 }
 .remover svg { width: 14px; height: 14px; }
-.remover:hover { border-color: #d98a78; }
-.remover:hover svg { stroke: #d98a78; }
+.remover:hover { border-color: var(--erro); }
+.remover:hover svg { stroke: var(--erro); }
 .temporadas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .temporadas-rotulo { color: var(--muted); font-family: var(--ui); font-size: 11px; margin-right: 4px; }
 .chip-temporada {
-  padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, 0.14);
+  padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: none; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; cursor: pointer;
 }
 .chip-temporada.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.14); color: var(--gold); }
@@ -327,7 +327,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
 .campo-estudio { margin-top: 8px; padding: 8px 16px; font-size: 12px; }
 .campo-observacao {
   width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px 16px; border-radius: 999px;
-  background: rgba(244, 237, 224, 0.05); border: 1px solid rgba(244, 237, 224, 0.14);
+  background: rgba(var(--cream-rgb), 0.05); border: 1px solid rgba(var(--cream-rgb), 0.14);
   color: var(--cream); font-family: var(--ui); font-size: 12px; outline: none;
 }
 .campo-observacao:focus { border-color: var(--gold); }
@@ -340,7 +340,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
 }
 .salvar {
   display: block; width: 100%; margin-top: 16px; padding: 16px; border: 0; border-radius: 999px;
-  background: linear-gradient(180deg, var(--gold), #d9a63a); color: var(--sobre-destaque);
+  background: linear-gradient(180deg, var(--gold), var(--gold-escuro)); color: var(--sobre-destaque);
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
 }
 .salvar:disabled { opacity: 0.6; cursor: default; }

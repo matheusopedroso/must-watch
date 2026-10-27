@@ -36,8 +36,8 @@ defineProps({ titulos: { type: Array, default: () => [] } })
 <style scoped>
 .titulo { color: var(--cream); text-decoration: none; }
 .capa {
-  position: relative; display: block; overflow: hidden; aspect-ratio: 2 / 3; background: rgba(244, 237, 224, 0.05);
-  box-shadow: 0 0 0 1px rgba(244, 237, 224, 0.06); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  position: relative; display: block; overflow: hidden; aspect-ratio: 2 / 3; background: rgba(var(--cream-rgb), 0.05);
+  box-shadow: 0 0 0 1px rgba(var(--cream-rgb), 0.06); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
 }
 .capa img { width: 100%; height: 100%; object-fit: cover; }
 /* o brilho que atravessa o pôster no hover */
@@ -47,7 +47,7 @@ defineProps({ titulos: { type: Array, default: () => [] } })
 }
 .ver {
   position: absolute; left: 50%; bottom: 16px; padding: 8px 16px; white-space: nowrap;
-  background: rgba(20, 16, 10, 0.85); border: 1px solid rgba(var(--gold-rgb), 0.45); color: var(--gold);
+  background: rgba(var(--ink-rgb), 0.85); border: 1px solid rgba(var(--gold-rgb), 0.45); color: var(--gold);
   font-family: var(--ui); font-size: 12px; font-weight: 700; backdrop-filter: blur(8px);
   opacity: 0; transform: translate(-50%, 12px); transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }

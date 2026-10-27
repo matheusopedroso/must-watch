@@ -153,7 +153,7 @@ function abrirEpisodio(temporada, episodio) {
 .ano { color: var(--muted); font-weight: 600; }
 
 .barra { margin-bottom: 24px; }
-.fontes { padding: 4px; border: 1px solid rgba(244, 237, 224, 0.12); }
+.fontes { padding: 4px; border: 1px solid rgba(var(--cream-rgb), 0.12); }
 .fonte {
   padding: 8px 16px; border: 0; background: none; color: var(--muted);
   font-family: var(--ui); font-size: 12px; font-weight: 800; cursor: pointer;
@@ -183,10 +183,10 @@ function abrirEpisodio(temporada, episodio) {
 .faixa-bom { background: var(--nota-bom); color: #2a2005; }
 .faixa-mediano { background: var(--nota-mediano); color: #2a1405; }
 .faixa-ruim { background: var(--nota-ruim); }
-.sem-nota { background: rgba(244, 237, 224, 0.06); color: var(--muted); }
+.sem-nota { background: rgba(var(--cream-rgb), 0.06); color: var(--muted); }
 /* a média: o número com um traço da cor da faixa embaixo */
 .media {
-  display: block; width: 56px; padding-bottom: 8px; border-bottom: 3px solid var(--cor, rgba(244, 237, 224, 0.2));
+  display: block; width: 56px; padding-bottom: 8px; border-bottom: 3px solid var(--cor, rgba(var(--cream-rgb), 0.2));
   color: var(--cream); font-family: var(--display); font-size: 18px; font-weight: 800; text-align: center;
 }
 @media (max-width: 560px) {

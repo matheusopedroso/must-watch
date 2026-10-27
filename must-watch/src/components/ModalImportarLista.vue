@@ -179,7 +179,7 @@ select.campo { appearance: auto; }
 .lidos { min-height: 18px; margin: 8px 4px 0; color: var(--muted); font-size: 12px; }
 .lidos b { color: var(--cream); }
 .dica { margin: 8px 4px 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
-.barra { height: 8px; margin-top: 8px; overflow: hidden; background: rgba(244, 237, 224, 0.08); }
+.barra { height: 8px; margin-top: 8px; overflow: hidden; background: rgba(var(--cream-rgb), 0.08); }
 .barra span { display: block; height: 100%; background: var(--gold); transition: width 0.3s ease; }
 .nao-achados { max-height: 200px; overflow-y: auto; margin: 0; padding-left: 24px; color: var(--muted); font-size: 12px; line-height: 1.6; }
 .btn-link { display: block; margin: 0 auto; padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }

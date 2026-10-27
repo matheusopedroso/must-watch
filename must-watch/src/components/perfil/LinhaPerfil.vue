@@ -44,8 +44,8 @@ defineEmits(['acionar'])
 <style scoped>
 .linha {
   width: 100%;
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  background: rgba(244, 237, 224, 0.035);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
+  background: rgba(var(--cream-rgb), 0.035);
   color: var(--cream);
   font-family: var(--ui);
   text-align: left;
@@ -55,7 +55,7 @@ defineEmits(['acionar'])
 }
 .linha:hover {
   border-color: rgba(var(--gold-rgb), 0.35);
-  background: rgba(244, 237, 224, 0.06);
+  background: rgba(var(--cream-rgb), 0.06);
 }
 .icone {
   flex: 0 0 auto;
@@ -115,8 +115,8 @@ defineEmits(['acionar'])
 .linha:hover .seta { color: var(--gold); }
 
 /* ação destrutiva: o ícone perde o dourado e o texto avisa o que é */
-.perigo .icone { background: rgba(217, 138, 120, 0.12); color: var(--erro); }
+.perigo .icone { background: rgba(var(--erro-rgb), 0.12); color: var(--erro); }
 .perigo .titulo { color: var(--erro); }
-.perigo:hover { border-color: rgba(217, 138, 120, 0.4); }
+.perigo:hover { border-color: rgba(var(--erro-rgb), 0.4); }
 .perigo:hover .seta { color: var(--erro); }
 </style>

@@ -21,7 +21,7 @@
   section.hero-celular .hero-backdrop.com-galeria { display: none; } /* as cenas da galeria substituem */
   section.hero-celular .hero-overlay {
     z-index: 1; pointer-events: none; /* deixa os toques passarem para a galeria */
-    background: linear-gradient(180deg, rgba(20, 16, 10, 0.15) 0%, rgba(20, 16, 10, 0.35) 30vw, var(--ink) 56vw);
+    background: linear-gradient(180deg, rgba(var(--ink-rgb), 0.15) 0%, rgba(var(--ink-rgb), 0.35) 30vw, var(--ink) 56vw);
     /* embaixo o véu some aos poucos no fundo da página (antes terminava numa linha reta sobre o feixe) */
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 120px), transparent 100%);
     mask-image: linear-gradient(to bottom, #000 calc(100% - 120px), transparent 100%);

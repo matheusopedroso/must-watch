@@ -393,19 +393,19 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
   box-shadow: 0 0 0 3px rgba(var(--gold-rgb), 0.35);
 }
 
-.formato { width: 100%; border: 1px solid rgba(244, 237, 224, 0.12); background: none; color: inherit; cursor: pointer; text-align: left; }
-.formato:hover { border-color: rgba(244, 237, 224, 0.28); }
+.formato { width: 100%; border: 1px solid rgba(var(--cream-rgb), 0.12); background: none; color: inherit; cursor: pointer; text-align: left; }
+.formato:hover { border-color: rgba(var(--cream-rgb), 0.28); }
 .formato.ativa { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.08); }
 .formato-textos { display: grid; gap: 4px; min-width: 0; }
 .formato-textos strong { font-size: 14px; }
 .formato-textos small { color: var(--muted); font-size: 12px; }
 /* as duas amostras têm a MESMA altura: é a largura que muda, como nas grades de verdade */
-.amostra { flex: 0 0 auto; height: 40px; background: linear-gradient(135deg, var(--ink-3), var(--ink-2)); border: 1px solid rgba(244, 237, 224, 0.14); }
+.amostra { flex: 0 0 auto; height: 40px; background: linear-gradient(135deg, var(--ink-3), var(--ink-2)); border: 1px solid rgba(var(--cream-rgb), 0.14); }
 .amostra.poster { width: 27px; }
 .amostra.cena { width: 71px; }
 
 .campos-cartao { list-style: none; margin: 0; padding: 0; }
-.campo-cartao { border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.025); }
+.campo-cartao { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.025); }
 .campo-textos { min-width: 0; gap: 4px; }
 .campo-textos strong { font-size: 14px; }
 .campo-textos small { color: var(--muted); font-size: 12px; }
@@ -423,7 +423,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
   display: block;
   border-radius: 2px;
   background: linear-gradient(135deg, var(--ink-3), var(--ink-2));
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
 }
 
 /* miniatura das duas formas: três pôsteres lado a lado × um retângulo largo */
@@ -439,7 +439,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
   display: block;
   border-radius: 2px;
   background: linear-gradient(135deg, var(--ink-3), var(--ink-2));
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
 }
 .amostra-sugestao.cartoes i { width: 21px; height: 32px; }
 .amostra-sugestao.cartoes i:nth-child(2) { height: 40px; }
@@ -450,7 +450,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
 /* miniatura do nome do título: uma "logo" (letras largas, com brilho) × o texto na fonte do app */
 .amostra-nome {
   flex: 0 0 auto; width: 71px; height: 40px;
-  border: 1px solid rgba(244, 237, 224, 0.14); background: linear-gradient(135deg, var(--ink-3), var(--ink-2));
+  border: 1px solid rgba(var(--cream-rgb), 0.14); background: linear-gradient(135deg, var(--ink-3), var(--ink-2));
   color: var(--cream); line-height: 1;
 }
 .amostra-nome.logo {
@@ -460,25 +460,25 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
 .amostra-nome.texto { font-family: var(--display); font-size: 14px; font-weight: 700; }
 
 .escolha {
-  border: 1px solid rgba(244, 237, 224, 0.12);
-  background: rgba(244, 237, 224, 0.035);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  background: rgba(var(--cream-rgb), 0.035);
   color: var(--muted);
   font-family: var(--ui);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
-.escolha:hover { color: var(--cream); background: rgba(244, 237, 224, 0.07); }
+.escolha:hover { color: var(--cream); background: rgba(var(--cream-rgb), 0.07); }
 .escolha.ativa { border-color: var(--gold); background: var(--gold); color: var(--sobre-destaque); }
 
 .lista-abas { list-style: none; margin: 0; padding: 0; }
-.linha-aba { border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.025); }
+.linha-aba { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.025); }
 .nome-aba { font-size: 14px; font-weight: 700; }
 .setas button,
 .tirar {
   min-height: 32px;
   padding: 0 8px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
   border-radius: 8px;
   background: none;
   color: var(--muted);
@@ -487,7 +487,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
   cursor: pointer;
 }
 .setas button:hover:not(:disabled),
-.tirar:hover:not(:disabled) { color: var(--cream); border-color: rgba(244, 237, 224, 0.3); }
+.tirar:hover:not(:disabled) { color: var(--cream); border-color: rgba(var(--cream-rgb), 0.3); }
 .setas button:disabled,
 .tirar:disabled { opacity: 0.35; cursor: default; }
 .fora-rotulo { color: var(--muted); font-size: 12px; }

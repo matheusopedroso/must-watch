@@ -47,7 +47,7 @@ defineProps({
 .pessoa { min-width: 0; align-self: start; align-content: start; color: var(--cream); text-decoration: none; }
 .retrato {
   position: relative; display: block; overflow: hidden; aspect-ratio: 2 / 3;
-  background: var(--ink-2); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(244, 237, 224, 0.07);
+  background: var(--ink-2); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(var(--cream-rgb), 0.07);
 }
 .retrato img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sem-foto { width: 100%; height: 100%; }

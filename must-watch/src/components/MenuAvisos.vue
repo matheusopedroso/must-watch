@@ -111,8 +111,8 @@ function escolher(a) {
   position: relative;
   width: 40px;
   height: 40px;
-  border: 1px solid rgba(244, 237, 224, 0.12);
-  background: rgba(244, 237, 224, 0.05);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  background: rgba(var(--cream-rgb), 0.05);
   color: var(--muted);
   cursor: pointer;
 }
@@ -143,8 +143,8 @@ function escolher(a) {
   right: -56px; /* alinha com a borda direita do topo (sininho + espaço + perfil) */
   z-index: 60;
   width: min(380px, calc(100vw - 32px));
-  border: 1px solid rgba(244, 237, 224, 0.12);
-  background: rgba(25, 19, 12, 0.96);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  background: rgba(var(--vidro-rgb), 0.96);
   backdrop-filter: blur(22px) saturate(150%);
   -webkit-backdrop-filter: blur(22px) saturate(150%);
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
@@ -158,7 +158,7 @@ function escolher(a) {
   text-transform: uppercase;
 }
 .painel-vazio { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
-.painel-esqueleto { height: 56px; background: rgba(244, 237, 224, 0.05); }
+.painel-esqueleto { height: 56px; background: rgba(var(--cream-rgb), 0.05); }
 .menu-enter-active, .menu-leave-active { transition: opacity 0.15s ease, transform 0.15s ease; }
 .menu-enter-from, .menu-leave-to { opacity: 0; transform: translateY(-8px); }
 @media (prefers-reduced-motion: reduce) {

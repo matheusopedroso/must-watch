@@ -129,7 +129,7 @@ const restaurar = () => trocar('pais', REGIAO_PADRAO).then(() => {
 .campo {
   width: 100%;
   min-height: 48px;
-  border: 1px solid rgba(244, 237, 224, 0.14);
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: var(--ink-2);
   color: var(--cream);
   font-family: var(--ui);

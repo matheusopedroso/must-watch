@@ -64,9 +64,9 @@ defineProps({
 .fundo-img.desfocado { filter: blur(32px) saturate(1.2); transform: scale(1.2); opacity: 0.6; }
 .veu {
   background:
-    linear-gradient(to bottom, rgba(20, 16, 10, 0.6) 0%, rgba(20, 16, 10, 0) 28%),
-    linear-gradient(to right, rgba(20, 16, 10, 0.85) 0%, rgba(20, 16, 10, 0.35) 55%, rgba(20, 16, 10, 0.2) 100%),
-    linear-gradient(to top, rgba(20, 16, 10, 0.7) 0%, rgba(20, 16, 10, 0) 50%);
+    linear-gradient(to bottom, rgba(var(--ink-rgb), 0.6) 0%, rgba(var(--ink-rgb), 0) 28%),
+    linear-gradient(to right, rgba(var(--ink-rgb), 0.85) 0%, rgba(var(--ink-rgb), 0.35) 55%, rgba(var(--ink-rgb), 0.2) 100%),
+    linear-gradient(to top, rgba(var(--ink-rgb), 0.7) 0%, rgba(var(--ink-rgb), 0) 50%);
 }
 
 /* texto à esquerda, ações à direita, na largura do conteúdo, encostados embaixo */

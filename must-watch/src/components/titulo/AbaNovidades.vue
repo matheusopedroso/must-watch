@@ -56,8 +56,8 @@ const futura = (n) => n.dias > 0
 <style scoped>
 .novidade {
   width: 100%;
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  background: rgba(244, 237, 224, 0.035);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
+  background: rgba(var(--cream-rgb), 0.035);
   color: var(--cream);
   font: inherit;
   text-align: left;

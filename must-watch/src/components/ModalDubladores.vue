@@ -131,7 +131,7 @@ async function puxarDaWiki(d) {
 .item {
   display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px; border-radius: 14px;
   font: inherit; color: inherit; text-align: left;
-  background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
+  background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .clicavel { cursor: pointer; }
 .clicavel:hover { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
@@ -162,16 +162,16 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
 .clicavel:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .puxar {
   display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 auto; padding: 0;
-  border: 1px solid rgba(244, 237, 224, 0.12); border-radius: 50%; background: none; cursor: pointer;
+  border: 1px solid rgba(var(--cream-rgb), 0.12); border-radius: 50%; background: none; cursor: pointer;
 }
 .puxar svg { width: 15px; height: 15px; }
 .puxar:hover { border-color: var(--gold); }
 .puxar:hover svg { stroke: var(--gold); }
 .puxar.carregando { cursor: default; animation: pulsar 1s ease-in-out infinite; }
-.puxar.completado { border-color: rgba(111, 168, 160, 0.6); }
+.puxar.completado { border-color: rgba(var(--teal-rgb), 0.6); }
 .puxar.completado svg { stroke: var(--teal); }
 .puxar.sem-pagina, .puxar.nada-novo { opacity: 0.45; }
-.puxar.erro { border-color: rgba(217, 138, 120, 0.6); }
-.puxar.erro svg { stroke: #d98a78; }
+.puxar.erro { border-color: rgba(var(--erro-rgb), 0.6); }
+.puxar.erro svg { stroke: var(--erro); }
 @keyframes pulsar { 50% { opacity: 0.4; } }
 </style>

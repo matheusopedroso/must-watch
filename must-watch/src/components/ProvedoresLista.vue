@@ -81,7 +81,7 @@ font-size: 12px;
 border-radius: 8px;
   object-fit: cover;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4),
-    0 0 0 1px rgba(244, 237, 224, 0.08);
+    0 0 0 1px rgba(var(--cream-rgb), 0.08);
 }
 .mais {
   position: absolute;

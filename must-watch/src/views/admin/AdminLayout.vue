@@ -143,7 +143,7 @@ useEventListener(document, 'keydown', (e) => {
 .lateral {
   position: fixed; top: 0; bottom: 0; left: 0; z-index: 70; width: 256px; overflow-y: auto;
   padding-top: max(16px, env(safe-area-inset-top));
-  background: var(--ink-2); border-right: 1px solid rgba(244, 237, 224, 0.08);
+  background: var(--ink-2); border-right: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .marca { font-family: var(--display); font-size: 15px; white-space: nowrap; }
 .selo-admin {
@@ -155,10 +155,10 @@ useEventListener(document, 'keydown', (e) => {
   letter-spacing: 0.12em; text-transform: uppercase; padding-inline: 8px;
 }
 .item {
-  min-height: 40px; padding: 0 8px; color: rgba(246, 239, 221, 0.78); font-family: var(--ui); font-size: 13.5px;
+  min-height: 40px; padding: 0 8px; color: rgba(var(--cream-rgb), 0.78); font-family: var(--ui); font-size: 13.5px;
   text-decoration: none; transition: background 0.15s, color 0.15s;
 }
-.item:hover { background: rgba(244, 237, 224, 0.05); color: var(--cream); }
+.item:hover { background: rgba(var(--cream-rgb), 0.05); color: var(--cream); }
 .item.ativo { background: rgba(var(--gold-rgb), 0.14); color: var(--cream); font-weight: 700; }
 .item.ativo .icone { stroke: var(--gold); }
 .rotulo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -168,11 +168,11 @@ useEventListener(document, 'keydown', (e) => {
   font-size: 11px; font-weight: 700; text-align: center;
 }
 .voltar { margin-top: auto; color: var(--muted); }
-.buscar { width: 100%; border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.03); cursor: pointer; }
-.tecla { padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(244, 237, 224, 0.16); color: var(--muted); font-family: var(--ui); font-size: 10.5px; }
+.buscar { width: 100%; border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.03); cursor: pointer; }
+.tecla { padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(var(--cream-rgb), 0.16); color: var(--muted); font-family: var(--ui); font-size: 10.5px; }
 .botao-icone {
   display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 auto; padding: 0; cursor: pointer;
-  border: 1px solid rgba(244, 237, 224, 0.12); background: none; color: var(--cream);
+  border: 1px solid rgba(var(--cream-rgb), 0.12); background: none; color: var(--cream);
 }
 .botao-icone svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
@@ -192,7 +192,7 @@ h1 { margin: 0; font-family: var(--display); font-size: 1.6rem; line-height: 1.2
   .corpo { margin-left: 0; padding: 0 16px 40px; }
   .topo {
     position: sticky; top: 0; z-index: 10; margin: 0 -16px 16px; padding: max(8px, env(safe-area-inset-top)) 16px 8px;
-    background: rgba(20, 16, 10, 0.88); border-bottom: 1px solid rgba(244, 237, 224, 0.08);
+    background: rgba(var(--ink-rgb), 0.88); border-bottom: 1px solid rgba(var(--cream-rgb), 0.08);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   }
   h1 { font-size: 1.15rem; }

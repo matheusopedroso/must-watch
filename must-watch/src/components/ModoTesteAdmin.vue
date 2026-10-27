@@ -60,6 +60,6 @@ async function limpar() {
 <style scoped>
 .modo-teste h2 { margin: 0; }
 .modo-teste.ligado { border-color: rgba(var(--gold-rgb), 0.5); }
-.selo-estado { color: var(--muted); font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.12em; line-height: 24px; text-transform: uppercase; background: rgba(244, 237, 224, 0.06); }
+.selo-estado { color: var(--muted); font-family: var(--ui); font-size: 10px; font-weight: 800; letter-spacing: 0.12em; line-height: 24px; text-transform: uppercase; background: rgba(var(--cream-rgb), 0.06); }
 .ligado .selo-estado { color: var(--sobre-destaque); background: var(--gold); }
 </style>

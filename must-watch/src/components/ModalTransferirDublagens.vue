@@ -210,7 +210,7 @@ small { color: var(--muted); font-weight: 400; font-size: 11px; }
 .pessoa {
   display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px 8px; border-radius: 12px;
   font: inherit; color: inherit; text-align: left; cursor: pointer;
-  background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
+  background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .pessoa:hover { border-color: rgba(var(--gold-rgb), 0.46); }
 .pessoa.escolhida { cursor: default; border-color: rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.07); }
@@ -224,7 +224,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
 .obra {
   display: grid; grid-template-columns: auto 34px minmax(0, 1fr); align-items: center; gap: 8px;
   padding: 8px 8px; border-radius: 12px; cursor: pointer;
-  background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.08);
+  background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .obra.marcada { border-color: rgba(var(--gold-rgb), 0.4); background: rgba(var(--gold-rgb), 0.05); }
 .obra input { accent-color: var(--gold); width: 16px; height: 16px; }
@@ -234,7 +234,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
 .obra-info span { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .confirmar {
   display: block; width: 100%; margin-top: 16px; padding: 16px; border: 0; border-radius: 999px;
-  background: linear-gradient(180deg, var(--gold), #d9a63a); color: var(--sobre-destaque);
+  background: linear-gradient(180deg, var(--gold), var(--gold-escuro)); color: var(--sobre-destaque);
   font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.06em; cursor: pointer;
 }
 .confirmar:disabled { opacity: 0.5; cursor: default; }

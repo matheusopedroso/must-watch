@@ -40,7 +40,7 @@ const valorExibido = computed(() => props.modelValue || props.opcoes[0]?.valor |
 .rotulo { color: var(--muted); font-size: 11px; font-weight: 700; }
 .situacoes {
   display: flex; gap: 4px; padding: 4px; border-radius: 999px;
-  border: 1px solid rgba(244, 237, 224, 0.1); background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.03);
 }
 .situacao {
   flex: 1; min-height: 36px; padding: 0 8px; border: 0; border-radius: 999px; background: none;

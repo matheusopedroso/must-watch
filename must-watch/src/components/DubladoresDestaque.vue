@@ -336,7 +336,7 @@ function abrir(d) {
 /* o recorte arredondado fica num elemento interno, para a etiqueta do nome não ser cortada */
 .recorte {
   display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 16px;
-  border: 1px solid rgba(244, 237, 224, 0.12); background: var(--ink-2);
+  border: 1px solid rgba(var(--cream-rgb), 0.12); background: var(--ink-2);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
   transition: border-color 0.2s;
 }
@@ -351,7 +351,7 @@ function abrir(d) {
 .estudio { color: var(--gold); font-size: 11px; font-weight: 700; line-height: 1.5; }
 .ficha-dublagem {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 24px; margin: 0;
-  padding: 16px 16px; border-radius: 14px; background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
+  padding: 16px 16px; border-radius: 14px; background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.06);
 }
 .ficha-dublagem dt { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .ficha-dublagem dd { margin: 4px 0 0; color: var(--cream); font-size: 13px; line-height: 1.4; }
@@ -377,22 +377,22 @@ function abrir(d) {
 }
 .aba-ficha {
   flex: 0 0 auto; padding: 8px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap;
-  border: 1px solid rgba(244, 237, 224, 0.14); background: none; color: var(--muted);
+  border: 1px solid rgba(var(--cream-rgb), 0.14); background: none; color: var(--muted);
   font-family: var(--ui); font-size: 12px; font-weight: 700;
 }
 .aba-ficha.ativa { border-color: var(--gold); background: var(--gold); color: var(--sobre-destaque); }
 .aba-ficha.nova { border-style: dashed; color: var(--gold); }
 .grade-campos { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
 .remover-versao { margin-top: 16px; }
-.remover-versao:hover { color: #d98a78 !important; border-color: rgba(217, 138, 120, 0.6) !important; }
+.remover-versao:hover { color: var(--erro) !important; border-color: rgba(var(--erro-rgb), 0.6) !important; }
 .puxar-wiki { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 8px; margin: -4px 0 16px; }
 .puxar-wiki small { color: var(--muted); font-size: 11.5px; text-align: center; }
 .ficha-lista {
   display: grid; gap: 0; margin: 0; border-radius: 14px; overflow: hidden;
-  background: rgba(244, 237, 224, 0.03); border: 1px solid rgba(244, 237, 224, 0.06);
+  background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.06);
 }
 .ficha-linha { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 4px 16px; padding: 16px 16px; }
-.ficha-linha + .ficha-linha { border-top: 1px solid rgba(244, 237, 224, 0.06); }
+.ficha-linha + .ficha-linha { border-top: 1px solid rgba(var(--cream-rgb), 0.06); }
 .ficha-linha dt { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 4px; }
 .ficha-linha dd { margin: 0; display: grid; gap: 4px; color: var(--cream); font-size: 13.5px; line-height: 1.45; }
 @media (max-width: 560px) { .ficha-linha { grid-template-columns: minmax(0, 1fr); } }

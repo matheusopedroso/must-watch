@@ -45,15 +45,15 @@ defineProps({
 <style scoped>
 .av-item {
   width: 100%;
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  background: rgba(244, 237, 224, 0.035);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
+  background: rgba(var(--cream-rgb), 0.035);
   color: var(--cream);
   font-family: var(--ui);
   text-align: left;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 }
-.av-item:hover { border-color: rgba(244, 237, 224, 0.2); }
+.av-item:hover { border-color: rgba(var(--cream-rgb), 0.2); }
 .av-item.novo { border-color: rgba(var(--gold-rgb), 0.35); background: rgba(var(--gold-rgb), 0.06); }
 .av-capa {
   flex: 0 0 auto;
@@ -84,7 +84,7 @@ defineProps({
   flex: 0 0 auto;
   padding: 4px 8px;
   border-radius: 999px;
-  background: rgba(111, 168, 160, 0.12);
+  background: rgba(var(--teal-rgb), 0.12);
   color: var(--teal);
   font-size: 11px;
   font-weight: 700;
@@ -103,7 +103,7 @@ defineProps({
 }
 /* menu do sininho: mais enxuto */
 .av-item.compacto { gap: 16px; padding: 8px; border-color: transparent; background: none; }
-.av-item.compacto:hover { background: rgba(244, 237, 224, 0.05); }
+.av-item.compacto:hover { background: rgba(var(--cream-rgb), 0.05); }
 .av-item.compacto.novo { background: rgba(var(--gold-rgb), 0.06); }
 .compacto .av-capa { width: 72px; }
 .compacto .av-nome { font-size: 13px; }

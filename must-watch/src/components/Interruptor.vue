@@ -27,7 +27,7 @@ const emit = defineEmits(['update:modelValue'])
 <style scoped>
 .interruptor {
   position: relative; flex: 0 0 auto; width: 40px; height: 24px; padding: 0; border: 0; border-radius: 999px;
-  background: rgba(244, 237, 224, 0.18); cursor: pointer; transition: background 0.2s;
+  background: rgba(var(--cream-rgb), 0.18); cursor: pointer; transition: background 0.2s;
 }
 .interruptor.ligado { background: var(--teal); }
 .interruptor:disabled { opacity: 0.5; cursor: default; }

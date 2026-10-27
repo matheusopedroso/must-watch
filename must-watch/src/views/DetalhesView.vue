@@ -550,10 +550,10 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 }
 .acao-lista :deep(.botao-redondo) {
   width: 40px; height: 40px; border: 0; box-shadow: none; backdrop-filter: none;
-  background: rgba(244, 237, 224, 0.1); color: var(--cream);
+  background: rgba(var(--cream-rgb), 0.1); color: var(--cream);
 }
-.acao-lista :deep(.botao-redondo:hover) { background: rgba(244, 237, 224, 0.18); }
-.acao-lista :deep(.botao-redondo.on) { background: var(--teal); color: #08201d; }
+.acao-lista :deep(.botao-redondo:hover) { background: rgba(var(--cream-rgb), 0.18); }
+.acao-lista :deep(.botao-redondo.on) { background: var(--teal); color: var(--sobre-teal); }
 .acao-lista.ativa { color: var(--teal); } /* rótulo verde-água, como nas outras ações ligadas */
 .acao-lista :deep(.botao-redondo svg) { width: 20px; height: 20px; }
 /* progresso, ações e sinopse: embaixo do título */
@@ -572,8 +572,8 @@ const montarLegenda = useJaAbriu(editandoLegenda)
   padding: 4px 8px;
   border-radius: 999px;
   color: var(--teal);
-  border: 1px solid rgba(111, 168, 160, 0.36);
-  background: rgba(20, 16, 10, 0.34);
+  border: 1px solid rgba(var(--teal-rgb), 0.36);
+  background: rgba(var(--ink-rgb), 0.34);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.15em;
@@ -608,7 +608,7 @@ h1.com-logo { line-height: 0; }
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  color: rgba(246, 239, 221, 0.78);
+  color: rgba(var(--cream-rgb), 0.78);
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -622,7 +622,7 @@ h1.com-logo { line-height: 0; }
 .classif {
   color: var(--cream);
   font-weight: 800;
-  border: 1px solid rgba(244, 237, 224, 0.3);
+  border: 1px solid rgba(var(--cream-rgb), 0.3);
   border-radius: 5px;
   padding: 4px 8px;
 }
@@ -668,7 +668,7 @@ h1.com-logo { line-height: 0; }
 .episodios {
   margin-top: 32px;
   padding-top: 32px;
-  border-top: 1px solid rgba(244, 237, 224, 0.09);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.09);
 }
 /* mobile: ações do elenco só com ícone (o nome fica no title/aria-label) */
 @media (max-width: 560px) {

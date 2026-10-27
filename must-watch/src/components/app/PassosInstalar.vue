@@ -63,7 +63,7 @@ async function copiar() {
 .passos {
   margin: 0;
   list-style: none;
-  background: rgba(244, 237, 224, 0.04);
+  background: rgba(var(--cream-rgb), 0.04);
   color: var(--muted);
   font-size: 13px;
   line-height: 1.5;

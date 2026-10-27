@@ -128,10 +128,10 @@ function alternarTipo(id, valor) {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-.av-esqueleto { height: 88px; background: rgba(244, 237, 224, 0.035); }
+.av-esqueleto { height: 88px; background: rgba(var(--cream-rgb), 0.035); }
 .av-vazio {
   margin: 0;
-  border: 1px dashed rgba(244, 237, 224, 0.12);
+  border: 1px dashed rgba(var(--cream-rgb), 0.12);
   color: var(--muted);
   font-size: 12px;
   line-height: 1.55;

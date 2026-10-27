@@ -60,7 +60,7 @@ const idTitulo = useId()
   min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--muted);
   font-family: var(--ui); font-size: 13px; font-weight: 700; cursor: pointer;
 }
-:slotted(.agora-nao:hover) { color: var(--cream); background: rgba(244, 237, 224, 0.06); }
+:slotted(.agora-nao:hover) { color: var(--cream); background: rgba(var(--cream-rgb), 0.06); }
 .aviso-flutuante-enter-active, .aviso-flutuante-leave-active { transition: opacity 0.25s ease, translate 0.25s ease; }
 .aviso-flutuante-enter-from, .aviso-flutuante-leave-to { opacity: 0; translate: 0 16px; }
 @media (prefers-reduced-motion: reduce) {

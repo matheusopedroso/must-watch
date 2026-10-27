@@ -68,7 +68,7 @@ onBeforeUnmount(() => clearInterval(relogio))
 @keyframes entra { from { opacity: 0; transform: translateY(16px); } }
 
 .selo {
-  padding: 4px 16px; border: 1px solid rgba(var(--gold-rgb), 0.45); color: var(--gold); background: rgba(20, 16, 10, 0.4);
+  padding: 4px 16px; border: 1px solid rgba(var(--gold-rgb), 0.45); color: var(--gold); background: rgba(var(--ink-rgb), 0.4);
   font-family: var(--ui); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
 }
 /* o pontinho "ao vivo" do selo: um anel que cresce e some (transform e opacity: roda na GPU) */
@@ -89,12 +89,12 @@ h1 { font-family: var(--display); font-size: clamp(32px, 6vw, 56px); line-height
 
 /* sombra leve: o fundo é claro e colorido */
 h1, .texto { text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6); }
-.texto { color: rgba(246, 239, 221, 0.88); font-size: clamp(15px, 2vw, 18px); line-height: 1.6; }
+.texto { color: rgba(var(--cream-rgb), 0.88); font-size: clamp(15px, 2vw, 18px); line-height: 1.6; }
 
 /* a seta do pé: quica devagar, convidando a rolar */
 .rolar {
   position: absolute; left: 50%; bottom: 24px; z-index: 1; place-items: center; width: 40px; height: 40px; margin-left: -20px;
-  border-radius: 50%; border: 1px solid rgba(244, 237, 224, 0.18); color: var(--cream); animation: quica 2.4s ease-in-out infinite;
+  border-radius: 50%; border: 1px solid rgba(var(--cream-rgb), 0.18); color: var(--cream); animation: quica 2.4s ease-in-out infinite;
 }
 .rolar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .rolar:hover { border-color: rgba(var(--gold-rgb), 0.6); color: var(--gold); }

@@ -75,5 +75,5 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.streamings-logos img { width: 32px; height: 32px; object-fit: cover; box-shadow: 0 0 0 1px rgba(244, 237, 224, 0.1); }
+.streamings-logos img { width: 32px; height: 32px; object-fit: cover; box-shadow: 0 0 0 1px rgba(var(--cream-rgb), 0.1); }
 </style>

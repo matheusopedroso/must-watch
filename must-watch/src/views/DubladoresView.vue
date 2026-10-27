@@ -200,10 +200,10 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
 .acoes {
   position: absolute; top: 8px; right: 8px;
   /* o vidro escuro do "×" das Vozes que você segue: aparece sobre foto clara ou escura */
-  border: 1px solid rgba(244, 237, 224, 0.16); background: rgba(20, 16, 10, 0.72); color: var(--cream);
+  border: 1px solid rgba(var(--cream-rgb), 0.16); background: rgba(var(--ink-rgb), 0.72); color: var(--cream);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
-.acoes:hover { background: rgba(20, 16, 10, 0.9); border-color: rgba(var(--gold-rgb), 0.5); }
+.acoes:hover { background: rgba(var(--ink-rgb), 0.9); border-color: rgba(var(--gold-rgb), 0.5); }
 .busca { width: min(400px, 100%); }
 .busca :deep(.busca-lista) { margin: 0; }
 .esq-foto { aspect-ratio: 3 / 4; }

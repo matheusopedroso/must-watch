@@ -62,7 +62,7 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR', { day: '2-di
 
 <style scoped>
 .lista { margin: 16px 0 0; padding: 0; list-style: none; }
-.item { border: 1px solid rgba(244, 237, 224, 0.07); background: rgba(244, 237, 224, 0.03); color: var(--cream); text-decoration: none; font-size: 13px; }
+.item { border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); color: var(--cream); text-decoration: none; font-size: 13px; }
 .item:hover { border-color: rgba(var(--gold-rgb), 0.45); }
 .abrir { color: var(--gold); font-size: 12px; font-weight: 700; white-space: nowrap; }
 </style>

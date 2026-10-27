@@ -92,7 +92,7 @@ async function instalar() {
 .logo { display: block; filter: drop-shadow(0 8px 24px rgba(var(--gold-rgb), 0.35)); }
 h1 { margin: 0; font-family: var(--display); font-size: clamp(1.75rem, 6vw, 2.25rem); }
 .sub, .nota { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
-.cartao { border: 1px solid rgba(var(--gold-rgb), 0.24); background: rgba(244, 237, 224, 0.03); }
+.cartao { border: 1px solid rgba(var(--gold-rgb), 0.24); background: rgba(var(--cream-rgb), 0.03); }
 .aparelho { margin: 0; color: var(--muted); font-size: 13px; }
 .aparelho b { color: var(--cream); }
 .rotulo { margin: 0; color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }

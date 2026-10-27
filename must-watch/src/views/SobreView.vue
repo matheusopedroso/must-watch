@@ -128,14 +128,14 @@ const build = __APP_BUILD__
 }
 .bloco {
   padding: 24px; border-radius: 16px;
-  background: rgba(244, 237, 224, 0.035); border: 1px solid rgba(244, 237, 224, 0.08);
+  background: rgba(var(--cream-rgb), 0.035); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 h2 { margin: 0 0 8px; font-family: var(--display); font-size: 20px; }
-p { margin: 0 0 8px; color: rgba(246, 239, 221, 0.86); font-size: 14px; line-height: 1.65; }
+p { margin: 0 0 8px; color: rgba(var(--cream-rgb), 0.86); font-size: 14px; line-height: 1.65; }
 p:last-child { margin-bottom: 0; }
 b { color: var(--cream); }
 a { color: var(--gold); }
-.passos, .fontes { margin: 0; padding-left: 24px; display: grid; gap: 8px; color: rgba(246, 239, 221, 0.86); font-size: 14px; line-height: 1.6; }
+.passos, .fontes { margin: 0; padding-left: 24px; display: grid; gap: 8px; color: rgba(var(--cream-rgb), 0.86); font-size: 14px; line-height: 1.6; }
 .fontes small { display: block; color: var(--muted); font-size: 12px; }
 .dica { margin-top: 16px; color: var(--muted); font-size: 12.5px; }
 .acoes { margin-top: 8px; }

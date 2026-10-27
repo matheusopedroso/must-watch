@@ -118,7 +118,7 @@ function terminar(completo) {
   text-decoration: underline; text-underline-offset: 3px;
 }
 .link:hover { color: var(--cream); }
-.parte { flex: 1; height: 4px; background: rgba(244, 237, 224, 0.12); transition: background 0.3s; }
+.parte { flex: 1; height: 4px; background: rgba(var(--cream-rgb), 0.12); transition: background 0.3s; }
 .parte.feita { background: var(--gold); }
 .contador { margin: 0 0 8px; font-family: var(--ui); font-size: 11px; letter-spacing: 0.12em; }
 .titulo { margin: 0; font-family: var(--display); font-size: 32px; line-height: 1.1; outline: none; }

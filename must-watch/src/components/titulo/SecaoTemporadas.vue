@@ -140,40 +140,40 @@ async function alternarTemporada(t) {
 
 <style scoped>
 /* temporadas: grade de cartões (cada um abre a página da temporada) */
-.temporadas-secao { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(244, 237, 224, 0.09); }
+.temporadas-secao { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(var(--cream-rgb), 0.09); }
 .temporadas-topo { margin-bottom: 16px; }
 .temporadas-titulo { margin: 0; font-family: var(--display); font-size: 18px; font-weight: 700; }
 .botao-notas {
-  padding: 8px 16px 8px 8px; border: 1px solid rgba(244, 237, 224, 0.14); background: rgba(244, 237, 224, 0.04);
+  padding: 8px 16px 8px 8px; border: 1px solid rgba(var(--cream-rgb), 0.14); background: rgba(var(--cream-rgb), 0.04);
   color: var(--cream); font-family: var(--ui); font-size: 12px; font-weight: 700; cursor: pointer; transition: border-color 0.2s;
 }
 .botao-notas:hover { border-color: rgba(var(--gold-rgb), 0.5); }
 /* o quadradinho 3×3 com as cores das notas */
-.amostra { display: grid; grid-template-columns: repeat(3, 6px); gap: 2px; padding: 4px; border-radius: 6px; background: rgba(10, 8, 5, 0.6); }
+.amostra { display: grid; grid-template-columns: repeat(3, 6px); gap: 2px; padding: 4px; border-radius: 6px; background: rgba(var(--veu-rgb), 0.6); }
 .amostra i { display: block; width: 6px; height: 6px; border-radius: 2px; }
 .temporada-cartao { display: grid; gap: 4px; color: inherit; text-decoration: none; }
 .temporada-capa {
   position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 10px;
-  background: var(--ink-2); border: 1px solid rgba(244, 237, 224, 0.08); transition: border-color 0.2s, transform 0.2s;
+  background: var(--ink-2); border: 1px solid rgba(var(--cream-rgb), 0.08); transition: border-color 0.2s, transform 0.2s;
 }
 .temporada-capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .temporada-cartao:hover .temporada-capa, .temporada-cartao:focus-visible .temporada-capa { border-color: rgba(var(--gold-rgb), 0.6); transform: translateY(-2px); }
 .temporada-cartao:focus-visible { outline: none; }
 .temporada-progresso {
   position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 999px;
-  background: rgba(10, 8, 5, 0.82); color: var(--cream); font-family: var(--ui); font-size: 11px; font-weight: 800;
+  background: rgba(var(--veu-rgb), 0.82); color: var(--cream); font-family: var(--ui); font-size: 11px; font-weight: 800;
 }
-.temporada-progresso.completa { background: var(--teal); color: #08201d; }
+.temporada-progresso.completa { background: var(--teal); color: var(--sobre-teal); }
 .temporada-nome { margin-top: 8px; font-family: var(--ui); font-size: 14px; font-weight: 600; }
 .temporada-sub { color: var(--muted); font-family: var(--ui); font-size: 11.5px; font-weight: 600; }
 @media (max-width: 560px) { }
 .temporada-marcar {
   position: absolute; top: 8px; right: 8px; z-index: 1; width: 32px; height: 32px; display: grid; place-items: center;
-  border-radius: 50%; border: 1px solid rgba(244, 237, 224, 0.25); background: rgba(10, 8, 5, 0.72); color: var(--cream);
+  border-radius: 50%; border: 1px solid rgba(var(--cream-rgb), 0.25); background: rgba(var(--veu-rgb), 0.72); color: var(--cream);
   cursor: pointer; backdrop-filter: blur(4px); transition: background 0.2s, color 0.2s, transform 0.2s;
 }
 .temporada-marcar:hover:not(:disabled) { transform: scale(1.06); border-color: var(--teal); }
-.temporada-marcar.ativa { background: var(--teal); border-color: var(--teal); color: #08201d; }
+.temporada-marcar.ativa { background: var(--teal); border-color: var(--teal); color: var(--sobre-teal); }
 .temporada-marcar.girando { opacity: 0.6; cursor: default; }
 .temporada-marcar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 </style>

@@ -49,7 +49,7 @@ useEventListener(window, 'keydown', (e) => {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(10, 8, 5, 0.78);
+  background: rgba(var(--veu-rgb), 0.78);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -60,9 +60,9 @@ useEventListener(window, 'keydown', (e) => {
   max-height: min(78vh, 720px);
   min-height: 0;
   overflow: hidden;
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(33, 27, 19, 0.98), rgba(20, 16, 10, 0.98));
+  background: linear-gradient(180deg, rgba(var(--ink-2-rgb), 0.98), rgba(var(--ink-rgb), 0.98));
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.58);
 }
 .cabecalho {
@@ -71,7 +71,7 @@ useEventListener(window, 'keydown', (e) => {
   justify-content: space-between;
   gap: 16px;
   padding: 24px 24px 16px;
-  border-bottom: 1px solid rgba(244, 237, 224, 0.08);
+  border-bottom: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .rotulo {
   display: block;
@@ -90,16 +90,16 @@ h2 {
 .fechar {
   width: 38px;
   height: 38px;
-  border: 1px solid rgba(244, 237, 224, 0.12);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
   border-radius: 50%;
-  background: rgba(244, 237, 224, 0.05);
+  background: rgba(var(--cream-rgb), 0.05);
   color: var(--cream);
   font-size: 24px;
   line-height: 1;
   cursor: pointer;
 }
 .fechar:hover {
-  background: rgba(244, 237, 224, 0.1);
+  background: rgba(var(--cream-rgb), 0.1);
 }
 .conteudo {
   flex: 1 1 auto;
@@ -111,7 +111,7 @@ h2 {
 }
 .conteudo p {
   margin: 0;
-  color: rgba(246, 239, 221, 0.84);
+  color: rgba(var(--cream-rgb), 0.84);
   font-size: 12px;
   line-height: 1.8;
   white-space: pre-line;

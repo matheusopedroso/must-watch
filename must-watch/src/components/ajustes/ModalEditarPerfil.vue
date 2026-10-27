@@ -196,23 +196,23 @@ function salvar() {
 .campo {
   width: 100%;
   min-height: 48px;
-  border: 1px solid rgba(244, 237, 224, 0.12);
-  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
   font-family: var(--ui);
   font-size: 14px;
 }
 .campo:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 .genero {
-  border: 1px solid rgba(244, 237, 224, 0.12);
-  background: rgba(244, 237, 224, 0.035);
+  border: 1px solid rgba(var(--cream-rgb), 0.12);
+  background: rgba(var(--cream-rgb), 0.035);
   color: var(--muted);
   font-family: var(--ui);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
-.genero:hover { color: var(--cream); background: rgba(244, 237, 224, 0.07); }
+.genero:hover { color: var(--cream); background: rgba(var(--cream-rgb), 0.07); }
 .genero.ativo { border-color: var(--gold); background: var(--gold); color: var(--sobre-destaque); font-weight: 700; }
 .dica { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
 /* o .aj-erro do CartaoAjuste é :slotted e não alcança o modal */

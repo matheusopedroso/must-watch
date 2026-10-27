@@ -88,9 +88,9 @@ function escolher(opcao) {
   gap: 16px;
   width: 100%;
   padding: 16px;
-  border: 1px solid rgba(244, 237, 224, 0.08);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
   border-radius: 16px;
-  background: rgba(244, 237, 224, 0.03);
+  background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
   font-family: var(--ui);
   font-size: 12px;
@@ -100,7 +100,7 @@ function escolher(opcao) {
   cursor: pointer;
 }
 .acao:hover:not(:disabled) {
-  border-color: rgba(244, 237, 224, 0.2);
+  border-color: rgba(var(--cream-rgb), 0.2);
 }
 .acao:disabled {
   opacity: 0.45;
@@ -120,7 +120,7 @@ function escolher(opcao) {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(244, 237, 224, 0.07);
+  background: rgba(var(--cream-rgb), 0.07);
   font-size: 12px;
 }
 .acao-icone svg {
@@ -134,10 +134,10 @@ function escolher(opcao) {
 }
 /* ligada agora (série pausada, acompanhando…): verde-água, como os botões ligados do app */
 .acao-ativa {
-  border-color: rgba(111, 168, 160, 0.55);
-  background: rgba(111, 168, 160, 0.1);
+  border-color: rgba(var(--teal-rgb), 0.55);
+  background: rgba(var(--teal-rgb), 0.1);
 }
-.acao-ativa .acao-icone { background: var(--teal); color: #0e1a18; }
+.acao-ativa .acao-icone { background: var(--teal); color: var(--sobre-teal); }
 .acao-textos { flex: 1; min-width: 0; }
 .acao-marca { flex: 0 0 auto; color: var(--teal); font-size: 16px; font-weight: 800; }
 /* ação destrutiva: cor de perigo do design system ($straw, a mesma do .btn.danger) */

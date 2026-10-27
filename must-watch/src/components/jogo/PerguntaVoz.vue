@@ -88,20 +88,20 @@ const estadoDaOpcao = (o) => {
 
 .contador { font-family: var(--ui); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .placar { font-size: 12px; }
-.parte { flex: 1; height: 4px; background: rgba(244, 237, 224, 0.12); }
+.parte { flex: 1; height: 4px; background: rgba(var(--cream-rgb), 0.12); }
 .parte.certa { background: var(--teal); }
-.parte.errada { background: #d98a78; }
+.parte.errada { background: var(--erro); }
 .legenda { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .personagem { font-family: var(--display); font-size: 32px; line-height: 1.1; }
 .opcao {
-  min-height: 56px; border: 1px solid rgba(244, 237, 224, 0.14); background: rgba(244, 237, 224, 0.04);
+  min-height: 56px; border: 1px solid rgba(var(--cream-rgb), 0.14); background: rgba(var(--cream-rgb), 0.04);
   color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 700; line-height: 1.3; cursor: pointer;
   transition: border-color 0.2s, background 0.2s, opacity 0.2s;
 }
 .opcao:not(:disabled):hover { border-color: rgba(var(--gold-rgb), 0.5); }
 .opcao:disabled { cursor: default; }
-.opcao.certa { border-color: var(--teal); background: rgba(111, 168, 160, 0.18); }
-.opcao.errada { border-color: #d98a78; background: rgba(217, 138, 120, 0.16); }
+.opcao.certa { border-color: var(--teal); background: rgba(var(--teal-rgb), 0.18); }
+.opcao.errada { border-color: var(--erro); background: rgba(var(--erro-rgb), 0.16); }
 .opcao.apagada { opacity: 0.45; }
 .link-voz { color: var(--gold); font-size: 13px; font-weight: 700; }
 

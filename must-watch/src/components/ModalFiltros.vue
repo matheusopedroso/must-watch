@@ -242,12 +242,12 @@ gap: 8px;
 }
 .fs-secao {
 border-radius: 16px;
-  border: 1px solid rgba(244, 237, 224, 0.08);
-  background: rgba(244, 237, 224, 0.03);
+  border: 1px solid rgba(var(--cream-rgb), 0.08);
+  background: rgba(var(--cream-rgb), 0.03);
   transition: border-color 0.15s;
 }
 .fs-secao.aberta {
-  border-color: rgba(244, 237, 224, 0.16);
+  border-color: rgba(var(--cream-rgb), 0.16);
 }
 .fs-topo {
   display: flex;
@@ -315,7 +315,7 @@ gap: 8px;
 .opcao {
 padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(244, 237, 224, 0.16);
+  border: 1px solid rgba(var(--cream-rgb), 0.16);
   background: none;
   color: var(--muted);
   font-family: var(--ui);
@@ -358,13 +358,13 @@ gap: 16px;
 margin: 16px -24px calc(-32px - env(safe-area-inset-bottom));
 padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
   background: var(--ink);
-  border-top: 1px solid rgba(244, 237, 224, 0.08);
+  border-top: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .limpar {
   flex: 1;
 padding: 16px 8px;
   border-radius: 999px;
-  border: 1px solid rgba(244, 237, 224, 0.22);
+  border: 1px solid rgba(var(--cream-rgb), 0.22);
   background: none;
   color: var(--cream);
   font-family: var(--ui);
