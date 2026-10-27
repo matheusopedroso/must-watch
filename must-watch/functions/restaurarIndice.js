@@ -22,6 +22,8 @@
  * refeitas voltaram sem ela ("Quem mais dublou" sem rosto). Cada entrada sem foto ganha:
  *   1. a foto que o mesmo ator tem no índice de outro dublador (sem leitura nem consulta);
  *   2. senão, a do TMDB (/person/{id}: profile_path), uma consulta por ator.
+ * Ator que o TMDB não tem foto fica anotado (indices/atoresSemFotoTmdb, 1 leitura + 1 gravação por
+ * rodada): as rodadas seguintes não gastam a vez com ele, senão a fila andaria cada vez menos.
  * A gravação só põe a foto (obras.{entrada}.atorFoto, set com merge): nada mais é tocado.
  */
 const TMDB_API = 'https://api.themoviedb.org/3'
@@ -60,9 +62,10 @@ async function fotoNoTmdb(id, chave) {
   return (await r.json())?.profile_path || null
 }
 
-/* as fotos de vários atores no TMDB, PARALELO_TMDB por vez → { fotos: Map, falhas } */
+/* as fotos de vários atores no TMDB, PARALELO_TMDB por vez → { fotos: Map, falhas, semFoto: [id] } */
 async function fotosNoTmdb(ids, chave) {
   const fotos = new Map()
+  const semFoto = [] // respondeu, mas sem foto (ou o ator não existe mais no TMDB)
   let falhas = 0
   let i = 0
   const trabalhar = async () => {
@@ -71,13 +74,14 @@ async function fotosNoTmdb(ids, chave) {
       try {
         const foto = await fotoNoTmdb(id, chave)
         if (foto) fotos.set(id, foto)
+        else semFoto.push(id)
       } catch {
         falhas++
       }
     }
   }
   await Promise.all(Array.from({ length: PARALELO_TMDB }, trabalhar))
-  return { fotos, falhas }
+  return { fotos, falhas, semFoto }
 }
 
 /* as entradas prontas → { [dubladorId]: { nome?, foto?, obras: { [chaveIndice]: entrada } } } */
@@ -145,15 +149,23 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       const snap = await db.collection('dubladores').get()
       const semFoto = entradasSemFoto(snap.docs)
       const doIndice = fotosDosAtores(snap.docs)
+      const refSemFoto = db.doc('indices/atoresSemFotoTmdb')
+      const jaSemFoto = new Set(((await refSemFoto.get()).data()?.ids || []).map(String))
       const atores = [...new Set(semFoto.map((s) => s.atorId))]
-      const paraTmdb = atores.filter((id) => !doIndice.has(id))
+      const paraTmdb = atores.filter((id) => !doIndice.has(id) && !jaSemFoto.has(id))
       const resumo = {
         gravado: false, entradas: semFoto.length, atores: atores.length,
-        doIndice: atores.length - paraTmdb.length, paraTmdb: paraTmdb.length, leituras: snap.size,
+        doIndice: atores.filter((id) => doIndice.has(id)).length, paraTmdb: paraTmdb.length,
+        semFotoNoTmdbAntes: atores.filter((id) => !doIndice.has(id) && jaSemFoto.has(id)).length, leituras: snap.size + 1,
       }
       if (!gravar) return resumo
       const lote = paraTmdb.slice(0, MAX_TMDB)
-      const { fotos: doTmdb, falhas: falhasTmdb } = await fotosNoTmdb(lote, TMDB_KEY.value())
+      const { fotos: doTmdb, falhas: falhasTmdb, semFoto: semFotoTmdb } = await fotosNoTmdb(lote, TMDB_KEY.value())
+      // os que o TMDB respondeu sem foto: anotados para a próxima rodada pular (só cresce; ids numéricos)
+      if (semFotoTmdb.length) {
+        const ids = [...new Set([...jaSemFoto, ...semFotoTmdb])].map(Number).filter(Number.isFinite).slice(-60000)
+        await refSemFoto.set({ ids, atualizadoEm: Date.now() })
+      }
       const fotos = new Map([...doIndice, ...doTmdb])
       const porDublador = gravacoesDeFotos(semFoto, fotos)
       let falhas = 0
@@ -165,7 +177,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       const comFoto = semFoto.filter((s) => fotos.has(s.atorId)).length
       return {
         ...resumo, gravado: true, dubladores: Object.keys(porDublador).length, comFoto,
-        achadasTmdb: doTmdb.size, semFotoNoTmdb: lote.length - doTmdb.size - falhasTmdb,
+        achadasTmdb: doTmdb.size, semFotoNoTmdb: semFotoTmdb.length,
         falhasTmdb, restamTmdb: Math.max(0, paraTmdb.length - lote.length), falhas,
       }
     } catch (erro) {

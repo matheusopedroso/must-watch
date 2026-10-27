@@ -3,7 +3,8 @@
  * Admin → Base de dados → "Restaurar fotos dos atores": as entradas do índice dos dubladores que
  * estão sem a foto do ator (as refeitas pelo "Restaurar índice" voltaram sem ela) ganham a foto
  * que o mesmo ator tem em outro dublador ou, sem ela, a do TMDB — functions/restaurarIndice.js.
- * "Conferir" só conta (lê dubladores/ uma vez); "Restaurar" consulta o TMDB e grava só a foto.
+ * "Conferir" só conta (lê dubladores/ uma vez); "Restaurar" consulta o TMDB (até 4000 atores por vez)
+ * e grava só a foto. Quem o TMDB não tem foto não volta para a fila nas rodadas seguintes.
  */
 import { ref } from 'vue'
 import { chamarFuncaoFirebase } from '@/services/firebase/base'
@@ -38,7 +39,8 @@ async function rodar(gravar) {
     <div v-if="resultado" class="d-grid gap-sx">
       <p class="dica m-0">
         {{ plural(resultado.entradas, 'obra sem foto', 'obras sem foto') }} · {{ plural(resultado.atores, 'ator', 'atores') }}
-        ({{ resultado.doIndice }} pelo índice, {{ resultado.paraTmdb }} pelo TMDB) · {{ resultado.leituras }} leituras
+        ({{ resultado.doIndice }} pelo índice, {{ resultado.paraTmdb }} pelo TMDB<template v-if="resultado.semFotoNoTmdbAntes">, {{ resultado.semFotoNoTmdbAntes }} já vistos sem foto no TMDB</template>)
+        · {{ resultado.leituras }} leituras
       </p>
       <p v-if="resultado.gravado" class="dica m-0">
         Gravado: {{ plural(resultado.comFoto, 'obra', 'obras') }} em {{ plural(resultado.dubladores, 'dublador', 'dubladores') }}
