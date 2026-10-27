@@ -9,11 +9,12 @@
  *   - só quem tem acesso ao beta chama (visitante fica com os logos do TMDB, como antes);
  *   - a função anota quantas consultas sobram (o cabeçalho da RapidAPI) e, abaixo de RESERVA,
  *     para de consultar e devolve o que tiver guardado, mesmo vencido.
+ * A cota é a mesma da rotina do "Saindo do streaming" (functions/streamingApi.js).
  *
  * Testes em tests/streaming-links.test.mjs (a parte pura: ler a resposta).
  */
-const API = 'https://streaming-availability.p.rapidapi.com'
-const HOST = 'streaming-availability.p.rapidapi.com'
+const { API, cabecalhos, lerCota, anotarCota } = require('./streamingApi')
+
 const VALIDADE_MS = 14 * 24 * 60 * 60 * 1000
 const RESERVA = 50
 const TIPO = { subscription: 'assinatura', free: 'gratis', rent: 'aluguel', buy: 'compra', addon: 'canal' }
@@ -65,13 +66,11 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const { defineSecret } = require('firebase-functions/params')
   const { temAcesso } = require('./acesso')
   const SA_RAPIDAPI_KEY = defineSecret('SA_RAPIDAPI_KEY')
-  const refCota = () => db.collection('indices').doc('streamingCota')
 
-  // quantas consultas sobram no mês (o cabeçalho da última resposta); null = ainda não sabe
+  // quantas consultas sobram no mês (o cabeçalho da última resposta), lido 1 vez por instância
   let restante = null
   async function lerRestante() {
-    if (restante !== null) return restante
-    try { restante = Number((await refCota().get()).data()?.restante ?? Infinity) } catch { restante = Infinity }
+    if (restante === null) restante = await lerCota(db)
     return restante
   }
 
@@ -89,13 +88,10 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
     try {
       const r = await fetch(`${API}/shows/${tipo === 'serie' ? 'tv' : 'movie'}/${id}?country=br&output_language=en&series_granularity=show`, {
-        headers: { 'x-rapidapi-key': SA_RAPIDAPI_KEY.value(), 'x-rapidapi-host': HOST },
+        headers: cabecalhos(SA_RAPIDAPI_KEY.value()),
       })
-      const sobra = Number(r.headers.get('x-ratelimit-api-request-remaining'))
-      if (Number.isFinite(sobra)) {
-        restante = sobra
-        refCota().set({ restante: sobra, em: Date.now() }).catch(() => {})
-      }
+      const sobra = anotarCota(db, r)
+      if (sobra !== null) restante = sobra
       // 404: a API não conhece o título — guarda vazio pelo mesmo prazo, para não perguntar de novo
       if (r.status === 404) {
         await ref.set({ opcoes: [], em: Date.now() })

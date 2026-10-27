@@ -93,6 +93,32 @@ export async function carregarVozesDasObrasFirebase(chaves = []) {
 }
 
 /*
+ * "Saindo do streaming" (Início): indices/saindoDoStreaming (rotina de segunda,
+ * functions/saindoDoStreaming.js). 1 leitura por aparelho por dia; o cruzamento com o Quero ver e
+ * as listas é no aparelho (utils/saindoDoStreaming.js). → { atualizadoEm, itens } ou null.
+ */
+const cacheSaindoDoStreaming = cacheDiario('mustwatch:saindo-do-streaming')
+let pedidoSaindo = null
+/* o admin acabou de gerar de novo: a próxima leitura vem do banco */
+export function esquecerSaindoDoStreaming() {
+  cacheSaindoDoStreaming.esquecer()
+  pedidoSaindo = null
+}
+export function carregarSaindoDoStreamingFirebase() {
+  const guardado = cacheSaindoDoStreaming.ler()
+  if (guardado) return Promise.resolve(guardado)
+  // as faixas da Início montam juntas: um pedido só por sessão (falhou: tenta de novo na próxima)
+  pedidoSaindo ||= lerIndice('saindoDoStreaming')
+    .then((doc) => {
+      const dados = doc ? { atualizadoEm: Number(doc.atualizadoEm) || 0, itens: doc.itens || {} } : null
+      if (dados) cacheSaindoDoStreaming.guardar(dados)
+      return dados
+    })
+    .catch((erro) => { pedidoSaindo = null; throw erro })
+  return pedidoSaindo
+}
+
+/*
  * Selo "Dublado" e filtro "Com dublagem" do Descobrir: indices/obrasDubladas (rotina de domingo e
  * "Atualizar índices", utils/vozes.js). 1 leitura por aparelho por dia (guardado no aparelho até
  * virar o dia). → Set das chaves curtas; vazio se ainda não existe.

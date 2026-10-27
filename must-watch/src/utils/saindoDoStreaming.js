@@ -1,0 +1,54 @@
+/*
+ * "Saindo do streaming" (faixa da Início, components/SaindoDoStreaming.vue): os títulos do Quero
+ * ver e das listas que saem de um catálogo de assinatura ou grátis nos próximos 30 dias.
+ * O índice vem do servidor (indices/saindoDoStreaming, functions/saindoDoStreaming.js):
+ *   itens: { 'filme:123': [{ s: 'Netflix', d: '2026-11-02' }] }   d = o ÚLTIMO dia no catálogo
+ * O cruzamento é aqui, no aparelho: nada sobre as listas de ninguém sai dele.
+ * Só regra; testes em tests/saindo-do-streaming.test.mjs.
+ */
+import { diasDesde } from '@/utils/inicio'
+import { chaveDaMidia } from '@/utils/vozes'
+
+export const MAX_SAINDO = 20
+
+/* os títulos guardados, sem repetir (o primeiro que aparece vale: o Quero ver vem antes das listas) */
+export function guardadosSemRepetir(...grupos) {
+  const porChave = new Map()
+  for (const item of grupos.flat()) {
+    const chave = chaveDaMidia(item)
+    if (chave && !porChave.has(chave)) porChave.set(chave, item)
+  }
+  return [...porChave.values()]
+}
+
+/*
+ * → [{ ...item, saidas: [{ s, d }], ultimoDia, dias }], do que sai primeiro para o que sai depois.
+ * Saída que já passou (o índice é da segunda) não conta; título sem nenhuma saída à frente some.
+ */
+export function saidasDosGuardados(itens, guardados = [], agora = Date.now()) {
+  if (!itens || typeof itens !== 'object') return []
+  const saida = []
+  for (const item of guardados) {
+    const saidas = (itens[chaveDaMidia(item)] || []).filter((x) => x?.s && (diasDesde(x.d, agora) ?? -1) >= 0)
+    if (!saidas.length) continue
+    const ultimoDia = saidas.map((x) => x.d).sort()[0]
+    saida.push({ ...item, saidas, ultimoDia, dias: diasDesde(ultimoDia, agora) })
+  }
+  return saida.sort((a, b) => a.dias - b.dias || String(a.titulo || '').localeCompare(String(b.titulo || ''), 'pt-BR'))
+}
+
+const diaMes = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
+
+/* o selo do cartão: "Último dia", "Até amanhã", "Até sexta"… e, mais longe, "Até 14/11" */
+export function seloDaSaida(dias, ultimoDia) {
+  if (dias === 0) return 'Último dia'
+  if (dias === 1) return 'Até amanhã'
+  if (dias > 1 && dias < 7 && ultimoDia) {
+    const semana = new Date(`${ultimoDia}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'long' }).split('-')[0]
+    return `Até ${semana}`
+  }
+  return ultimoDia ? `Até ${diaMes(ultimoDia)}` : ''
+}
+
+/* a linha embaixo do título: de onde sai ("Netflix", "Netflix · Prime Video") — sem artigo: "da" ou "do" depende do serviço */
+export const infoDaSaida = (saidas = []) => [...new Set(saidas.map((x) => x.s))].join(' · ')

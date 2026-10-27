@@ -202,7 +202,6 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
 .busca { flex: 1 1 240px; min-width: 0; }
 .motivo option { background: var(--ink-2); }
 .busca:focus, .motivo:focus { border-color: rgba(var(--gold-rgb), 0.5); }
-.justify-self-start { justify-self: start; }
 .carregados { color: var(--muted); font-size: 11.5px; }
 .selo.erro { border-color: rgba(var(--erro-rgb), 0.5); color: var(--erro); }
 .selo.sem-dublagem { border-color: rgba(var(--gold-rgb), 0.45); color: var(--gold); }

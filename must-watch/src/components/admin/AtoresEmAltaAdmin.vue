@@ -38,7 +38,3 @@ async function gerar() {
     </button>
   </section>
 </template>
-
-<style scoped>
-.justify-self-start { justify-self: start; }
-</style>

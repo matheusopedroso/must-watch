@@ -2,7 +2,7 @@
 /*
  * Admin → Sistema → Integrações e testes: o que antes ocupava metade do Painel.
  *   Avisos          o que chega no SEU celular (relatos, pedidos de editores, lista de espera)
- *   Integrações     a grade do Pluto TV, a faixa "Em alta, com a voz de…", os falecimentos pelo
+ *   Integrações     a grade do Pluto TV, a faixa "Em alta, com a voz de…", o "Saindo do streaming", os falecimentos pelo
  *                   Wikidata, os avisos de episódio
  *                   novo e o diagnóstico do Trakt
  *   Dados           a cópia de segurança do cadastro (rotina de domingo, só o admin baixa) e a
@@ -18,6 +18,7 @@ import FalecimentosAdmin from '@/components/admin/FalecimentosAdmin.vue'
 import FotosDaWikiAdmin from '@/components/admin/FotosDaWikiAdmin.vue'
 import ModoTesteAdmin from '@/components/ModoTesteAdmin.vue'
 import PlutoAdmin from '@/components/PlutoAdmin.vue'
+import SaindoDoStreamingAdmin from '@/components/admin/SaindoDoStreamingAdmin.vue'
 import TraktAdmin from '@/components/TraktAdmin.vue'
 </script>
 
@@ -28,6 +29,7 @@ import TraktAdmin from '@/components/TraktAdmin.vue'
       <h2 id="sistema-integracoes" class="grupo-titulo">Integrações</h2>
       <PlutoAdmin />
       <AtoresEmAltaAdmin />
+      <SaindoDoStreamingAdmin />
       <FalecimentosAdmin />
       <AvisosAdmin />
       <TraktAdmin />

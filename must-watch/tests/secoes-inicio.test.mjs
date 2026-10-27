@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { secoesOrdenadas, secoesVisiveis, moverSecao, alternarSecao, ehPadrao } from '@/utils/secoesInicio'
 
-const PADRAO = ['hoje', 'continuar', 'estreias', 'sugestoes', 'porque', 'dublagem', 'emAlta', 'pluto', 'gratis', 'classicos']
+const PADRAO = ['hoje', 'continuar', 'estreias', 'saindo', 'sugestoes', 'porque', 'dublagem', 'emAlta', 'pluto', 'gratis', 'classicos']
 
 test('sem nada salvo: a ordem padrão, tudo ligado', () => {
   assert.deepEqual(secoesVisiveis(), PADRAO)
@@ -10,10 +10,10 @@ test('sem nada salvo: a ordem padrão, tudo ligado', () => {
 })
 
 test('ordem salva vale; id desconhecido some; seção nova entra na posição padrão', () => {
-  // salvo antes de existir "hoje", "dublagem" e "gratis", com "pluto" no começo
+  // salvo antes de existir "hoje", "saindo", "dublagem" e "gratis", com "pluto" no começo
   const home = { ordem: ['pluto', 'continuar', 'estreias', 'sugestoes', 'velha', 'porque'], ocultas: [] }
   // "hoje" é a primeira do padrão: não tem ninguém antes dela para se encaixar depois, então abre a lista
-  assert.deepEqual(secoesVisiveis(home), ['hoje', 'pluto', 'continuar', 'estreias', 'sugestoes', 'porque', 'dublagem', 'emAlta', 'gratis', 'classicos'])
+  assert.deepEqual(secoesVisiveis(home), ['hoje', 'pluto', 'continuar', 'estreias', 'saindo', 'sugestoes', 'porque', 'dublagem', 'emAlta', 'gratis', 'classicos'])
 })
 
 test('desligar esconde; a fixa (sugestões) não desliga', () => {

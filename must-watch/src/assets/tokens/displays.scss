@@ -74,9 +74,28 @@
     }
 }
 
+// alinhamento de UM item dentro do grid/flex (ex.: botão que não estica na coluna do cartão)
+@mixin generate-self-alignment-classes{
+    $classes: (
+        start: start,
+        center: center,
+        end: end,
+        stretch: stretch
+    );
+    @each $key, $value in $classes{
+        .justify-self-#{$key}{
+            justify-self: $value;
+        }
+        .align-self-#{$key}{
+            align-self: $value;
+        }
+    }
+}
+
 // Inclua mixins para gerar as classes css
 @include generate-display-classes("d");
 @include generate-alignment-classes("align");
 @include generate-justify-alignment-classes("justify");
 @include generate-flex-direction-classes("d-flex");
 @include generate-flex-wrap-classes("flex");
+@include generate-self-alignment-classes();

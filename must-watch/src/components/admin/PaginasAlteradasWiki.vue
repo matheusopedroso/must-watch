@@ -105,13 +105,13 @@ const resumo = computed(() => {
               <small v-if="v.edicao.comentario" class="comentario txt-color-muted">“{{ v.edicao.comentario }}”</small>
             </span>
             <span class="d-flex flex-wrap gap-sx">
-              <a class="btn-secundario acao" :href="linkDaMudanca(v.pagina, v.revid)" target="_blank" rel="noopener">{{ v.revid ? 'Ver a mudança' : 'Ver o histórico' }}</a>
-              <RouterLink class="btn-secundario acao" :to="{ name: 'detalhes', params: { tipo: v.tipo, id: v.id }, query: { aba: 'elenco', reimportar: v.pagina } }">Reimportar</RouterLink>
-              <button class="btn-secundario acao" type="button" @click="dispensar(v)">Já conferi</button>
+              <a class="btn-secundario" :href="linkDaMudanca(v.pagina, v.revid)" target="_blank" rel="noopener">{{ v.revid ? 'Ver a mudança' : 'Ver o histórico' }}</a>
+              <RouterLink class="btn-secundario" :to="{ name: 'detalhes', params: { tipo: v.tipo, id: v.id }, query: { aba: 'elenco', reimportar: v.pagina } }">Reimportar</RouterLink>
+              <button class="btn-secundario" type="button" @click="dispensar(v)">Já conferi</button>
             </span>
           </li>
         </ul>
-        <button v-if="pendentes.length > mostrando" class="btn-secundario mais" type="button" @click="mostrando += POR_VEZ">
+        <button v-if="pendentes.length > mostrando" class="btn-secundario justify-self-start" type="button" @click="mostrando += POR_VEZ">
           Mostrar mais {{ Math.min(POR_VEZ, pendentes.length - mostrando) }}
         </button>
       </template>
@@ -129,7 +129,4 @@ const resumo = computed(() => {
 <style scoped>
 .item { border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); font-size: 13px; }
 .comentario { font-style: italic; overflow-wrap: anywhere; }
-.acao { display: inline-flex; align-items: center; text-decoration: none; }
-.mais { justify-self: start; }
-.tudo-certo { margin: 0; color: var(--teal); font-size: 13px; }
 </style>

@@ -161,6 +161,8 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
 .faixa-marca { position: absolute; right: 8px; bottom: 8px; z-index: 1; }
 .faixa-selo.novo { background: var(--gold); color: var(--sobre-destaque); }
 .faixa-selo.gratis { background: var(--teal); color: var(--sobre-teal); }
+/* prazo acabando ("Saindo do streaming": último dia, até sexta…) */
+.faixa-selo.alerta { background: rgba(var(--perigo-rgb), 0.92); color: var(--cream); }
 .faixa-titulo { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .faixa-info { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .faixa-linha { height: 10px; width: 70%; border-radius: 999px; }

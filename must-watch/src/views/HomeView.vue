@@ -14,6 +14,7 @@ import TerminouFora from '@/components/TerminouFora.vue'
 import QueroVerHoje from '@/components/QueroVerHoje.vue'
 import AgoraNaPluto from '@/components/AgoraNaPluto.vue'
 import SuasEstreias from '@/components/SuasEstreias.vue'
+import SaindoDoStreaming from '@/components/SaindoDoStreaming.vue'
 import PorqueVoceViu from '@/components/PorqueVoceViu.vue'
 import FaixaDublagem from '@/components/FaixaDublagem.vue'
 import FaixaEmAlta from '@/components/FaixaEmAlta.vue'
@@ -74,6 +75,8 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
         <SecaoPreguicosa v-if="conta.pareceGoogle"><ContinuarAssistindo /></SecaoPreguicosa>
       </template>
       <SecaoPreguicosa v-else-if="secao === 'estreias'"><SuasEstreias /></SecaoPreguicosa>
+      <!-- do Quero ver e das listas, o que sai do catálogo (índice de segunda, 1 leitura por dia) -->
+      <SecaoPreguicosa v-else-if="secao === 'saindo'"><SaindoDoStreaming /></SecaoPreguicosa>
       <SugestoesDaInicio v-else-if="secao === 'sugestoes'" />
       <!-- as faixas só se montam ao chegar perto da tela, porque cada uma consulta ao montar
            (SecaoPreguicosa.vue). O que já estiver visível monta na hora. -->

@@ -73,12 +73,12 @@ const quando = computed(() => (atualizadoEm ? new Date(atualizadoEm).toLocaleDat
       </p>
       <p v-if="!resumo.suspeitos.length" class="tudo-certo">Nenhum vínculo com o ano errado ✓</p>
       <ul v-else class="suspeitos d-grid gap-sx lista-limpa">
-        <li v-for="v in resumo.suspeitos" :key="v.chave" class="suspeito d-flex flex-wrap align-center justify-between gap-sx p-default radius-default">
+        <li v-for="v in resumo.suspeitos" :key="v.chave" class="item-alerta d-flex flex-wrap align-center justify-between gap-sx p-default radius-default">
           <span class="d-grid">
-            <a class="pagina" :href="urlDaPaginaWiki(v.pagina)" target="_blank" rel="noopener">{{ v.pagina }}</a>
+            <a class="item-nome" :href="urlDaPaginaWiki(v.pagina)" target="_blank" rel="noopener">{{ v.pagina }}</a>
             <small class="txt-color-muted">página de {{ v.anoPagina }} · obra de {{ v.anoObra }}</small>
           </span>
-          <RouterLink class="btn-secundario abrir" :to="{ name: 'detalhes', params: { tipo: v.tipo, id: v.id }, query: { aba: 'elenco' } }">Abrir título</RouterLink>
+          <RouterLink class="btn-secundario" :to="{ name: 'detalhes', params: { tipo: v.tipo, id: v.id }, query: { aba: 'elenco' } }">Abrir título</RouterLink>
         </li>
       </ul>
     </div>
@@ -91,10 +91,3 @@ const quando = computed(() => (atualizadoEm ? new Date(atualizadoEm).toLocaleDat
     <p v-if="andamento" class="atual"><span class="giro" aria-hidden="true" />{{ andamento }}</p>
   </section>
 </template>
-
-<style scoped>
-.suspeito { background: rgba(var(--erro-rgb), 0.08); border: 1px solid rgba(var(--erro-rgb), 0.3); }
-.pagina { color: var(--cream); font-weight: 700; font-size: 13px; }
-.abrir { display: inline-flex; align-items: center; text-decoration: none; }
-.tudo-certo { margin: 0; color: var(--teal); font-size: 13px; }
-</style>

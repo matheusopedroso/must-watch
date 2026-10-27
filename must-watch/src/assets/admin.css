@@ -32,6 +32,11 @@
 .admin .campos select option { background: var(--ink-2); }
 .admin .campos input:focus, .admin .campos select:focus, .admin .campos textarea:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 .admin .dica { margin: 8px 0 0; color: var(--muted); font-size: 11.5px; }
+/* "nada para conferir" das listas da Auditoria (vínculos, páginas da wiki, versões trocadas) */
+.admin .tudo-certo { margin: 0; color: var(--teal); font-size: 13px; }
+/* um item a consertar nessas listas (fundo de alerta) e o nome dele (link para a obra ou a página) */
+.admin .item-alerta { background: rgba(var(--erro-rgb), 0.08); border: 1px solid rgba(var(--erro-rgb), 0.3); }
+.admin .item-nome { color: var(--cream); font-weight: 700; font-size: 13px; }
 .admin .giro {
   width: 12px; height: 12px; flex: 0 0 auto; border-radius: 50%;
   border: 2px solid rgba(var(--gold-rgb), 0.3); border-top-color: var(--gold); animation: admin-girar 0.8s linear infinite;

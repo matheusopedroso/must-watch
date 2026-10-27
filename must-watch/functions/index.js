@@ -1159,5 +1159,7 @@ require('./notasEpisodios').registrar(exports, { db, REGION_OPTIONS, OMDB_KEY })
 require('./addon').registrar(exports, { db, REGION_OPTIONS, TMDB_KEY })
 // "Onde assistir" com link direto, preço, dublagem e saída do catálogo (Streaming Availability)
 require('./streamingLinks').registrar(exports, { db, REGION_OPTIONS })
+// "Saindo do streaming" da Início: as saídas dos catálogos do Brasil, toda segunda
+require('./saindoDoStreaming').registrar(exports, { db, REGION_OPTIONS })
 // a ficha do DubLanet pelo link do tópico (importar dublagem → colar o link)
 require('./dublanet').registrar(exports, { REGION_OPTIONS })

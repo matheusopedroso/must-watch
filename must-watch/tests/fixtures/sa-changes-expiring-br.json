@@ -1,0 +1,24 @@
+{
+  "changes": [
+    { "changeType": "expiring", "itemType": "show", "showId": "5460861", "showType": "movie", "service": { "id": "netflix", "name": "Netflix" }, "streamingOptionType": "subscription", "timestamp": 1793156399, "link": "https://www.netflix.com/title/81435727" },
+    { "changeType": "expiring", "itemType": "show", "showId": "2447046", "showType": "series", "service": { "id": "hbo", "name": "HBO Max" }, "streamingOptionType": "subscription", "timestamp": 1793242740, "link": "https://play.hbomax.com/show/7ce0c488-2bad-430a-b83f-a4e26ad35252" },
+    { "changeType": "expiring", "itemType": "show", "showId": "3552", "showType": "series", "service": { "id": "netflix", "name": "Netflix" }, "streamingOptionType": "subscription", "timestamp": 1793242799, "link": "https://www.netflix.com/title/80243728" },
+    { "changeType": "expiring", "itemType": "show", "showId": "39171", "showType": "movie", "service": { "id": "netflix", "name": "Netflix" }, "streamingOptionType": "subscription", "timestamp": 1793242799, "link": "https://www.netflix.com/title/81250177" },
+    { "changeType": "expiring", "itemType": "show", "showId": "19930679", "showType": "series", "service": { "id": "netflix", "name": "Netflix" }, "streamingOptionType": "subscription", "timestamp": 1793242799, "link": "https://www.netflix.com/title/81142594" },
+    { "changeType": "expiring", "itemType": "show", "showId": "576", "showType": "movie", "service": { "id": "prime", "name": "Prime Video" }, "streamingOptionType": "subscription", "timestamp": 1793242800, "link": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.8cb3d0d2-8276-69ba-e66b-f200871aacf7" },
+    { "changeType": "expiring", "itemType": "show", "showId": "411", "showType": "movie", "service": { "id": "prime", "name": "Prime Video" }, "streamingOptionType": "subscription", "timestamp": 1793242800, "link": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.10a9f70b-efa3-460e-445d-287ec4ce2ecd" },
+    { "changeType": "expiring", "itemType": "show", "showId": "8952", "showType": "movie", "service": { "id": "netflix", "name": "Netflix" }, "streamingOptionType": "subscription", "timestamp": 1793329199, "link": "https://www.netflix.com/title/81438065" }
+  ],
+  "shows": {
+    "2447046": { "id": "2447046", "tmdbId": "tv/138562", "title": "Anni: The Honeymoon Murder", "showType": "series" },
+    "5460861": { "id": "5460861", "tmdbId": "movie/947105", "title": "Her Excellency Mum", "showType": "movie" },
+    "3552": { "id": "3552", "tmdbId": "tv/74802", "title": "Deadwind", "showType": "series" },
+    "576": { "id": "576", "tmdbId": "movie/324857", "title": "Spider-Man: Into the Spider-Verse", "showType": "movie" },
+    "39171": { "id": "39171", "tmdbId": "movie/653708", "title": "Herself", "showType": "movie" },
+    "411": { "id": "411", "tmdbId": "movie/558", "title": "Spider-Man 2", "showType": "movie" },
+    "19930679": { "id": "19930679", "tmdbId": "tv/95851", "title": "Tunnel", "showType": "series" },
+    "8952": { "id": "8952", "tmdbId": "movie/646207", "title": "The Ice Road", "showType": "movie" }
+  },
+  "hasMore": true,
+  "nextCursor": "1793501940:2142246343"
+}

@@ -11,6 +11,7 @@ export const SECOES_INICIO = [
   { id: 'hoje', rotulo: 'O que eu quero ver hoje?', descricao: 'Três perguntas e o app escolhe por você.' },
   { id: 'continuar', rotulo: 'Continuar assistindo', descricao: 'O que você começou a ver (com conta).' },
   { id: 'estreias', rotulo: 'Suas estreias', descricao: 'Episódios novos e estreias do que você acompanha.' },
+  { id: 'saindo', rotulo: 'Saindo do streaming', descricao: 'Do seu Quero ver e das suas listas, o que sai do catálogo nos próximos 30 dias.' },
   { id: 'sugestoes', rotulo: 'Sugestões para você', descricao: 'Os títulos sorteados do dia.', fixa: true },
   { id: 'porque', rotulo: 'Porque você viu…', descricao: 'Parecidos com algo que você assistiu.' },
   { id: 'dublagem', rotulo: 'Com a voz de…', descricao: 'Títulos de um dublador em destaque na semana.' },

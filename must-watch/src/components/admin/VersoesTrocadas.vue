@@ -79,10 +79,10 @@ async function consertar(obra) {
         {{ plural(pendentes.length, 'obra para consertar', 'obras para consertar') }}<template v-if="quando"> (lista de {{ quando }})</template>
       </p>
       <p v-if="!pendentes.length" class="tudo-certo">Nenhuma versão trocada ✓</p>
-      <ul v-else class="trocadas d-grid gap-sx lista-limpa">
-        <li v-for="o in pendentes" :key="o.c" class="trocada d-flex flex-wrap align-center justify-between gap-sx p-default radius-default">
+      <ul v-else class="d-grid gap-sx lista-limpa">
+        <li v-for="o in pendentes" :key="o.c" class="item-alerta d-flex flex-wrap align-center justify-between gap-sx p-default radius-default">
           <span class="d-grid">
-            <RouterLink class="obra" :to="rotaDe(o.c)">{{ o.t }}</RouterLink>
+            <RouterLink class="item-nome" :to="rotaDe(o.c)">{{ o.t }}</RouterLink>
             <small class="txt-color-muted">falta na ficha: {{ o.e.join(', ') }} · {{ plural(o.n, 'voz', 'vozes') }}</small>
           </span>
           <button class="btn-secundario" type="button" :disabled="Boolean(consertando)" @click="consertar(o)">
@@ -99,9 +99,3 @@ async function consertar(obra) {
     </div>
   </section>
 </template>
-
-<style scoped>
-.trocada { background: rgba(var(--erro-rgb), 0.08); border: 1px solid rgba(var(--erro-rgb), 0.3); }
-.obra { color: var(--cream); font-weight: 700; font-size: 13px; }
-.tudo-certo { margin: 0; color: var(--teal); font-size: 13px; }
-</style>
