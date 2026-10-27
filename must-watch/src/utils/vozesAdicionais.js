@@ -85,3 +85,15 @@ export function legendaDaVoz(v, versoes = []) {
   }
   return v?.estudio || 'Vozes adicionais'
 }
+
+/*
+ * "Vincular a um personagem" (admin, na aba): a voz adicional vira dubladora de um ator do elenco.
+ * → a lista do ator com a pessoa no fim (já estava: a lista volta igual), com o estúdio e a versão
+ *   que ela tinha nas vozes adicionais.
+ */
+export function listaComAVoz(lista = [], voz = {}) {
+  const v = limparVoz(voz)
+  if (!v) return lista
+  if (lista.some((d) => pessoaDaVoz(d) === pessoaDaVoz(v))) return lista
+  return [...lista, { id: v.id, local: v.local, nome: v.nome, foto: v.foto, estudio: v.estudio, temporadas: [], versoes: v.versoes, origem: v.origem || 'manual' }]
+}

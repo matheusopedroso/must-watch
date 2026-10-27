@@ -2,13 +2,16 @@
 /*
  * Aba "Vozes adicionais" do Elenco (components/titulo/AbaElenco.vue): quem fez vozes na obra sem
  * personagem nem ator ("Outras vozes" da ficha). Cada um leva para a página do dublador; embaixo
- * do nome, a versão da dublagem (obras com mais de uma) ou o estúdio. O admin pode tirar uma voz.
+ * do nome, a versão da dublagem (obras com mais de uma) ou o estúdio. O admin pode tirar uma voz ou,
+ * pelo microfone, vincular a um personagem do elenco (titulo/ModalVincularVoz.vue).
  * Vem no mesmo documento da dublagem que a página já leu: nenhuma leitura a mais.
  * Regras em utils/vozesAdicionais.js.
  */
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
+// uso raro: o modal só baixa quando o admin toca no microfone
+const ModalVincularVoz = defineAsyncComponent(() => import('@/components/titulo/ModalVincularVoz.vue'))
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useUiStore } from '@/stores/ui'
@@ -33,7 +36,8 @@ const vozes = computed(() => dublagens.vozesDe(props.chave).map((v) => ({
   ...v,
   pessoa: pessoaDaVoz(v),
   // a foto do complemento vale para quem é do TMDB e para o dublador local (pelo id local, como no resto do app)
-  cartao: { id: v.id, nome: v.nome, foto: pessoasStore.fotoFinal(idDaPessoa(v), v.foto), personagem: legendaDaVoz(v, versoes.value) },
+  // id: o do TMDB ou o local (o microfone do cartão só aparece com id)
+  cartao: { id: v.id || v.local, nome: v.nome, foto: pessoasStore.fotoFinal(idDaPessoa(v), v.foto), personagem: legendaDaVoz(v, versoes.value) },
 })))
 
 // fotos do complemento (TMDB ou local), lidas uma vez e guardadas no aparelho (stores/pessoas.js)
@@ -44,6 +48,7 @@ const abrir = (v) => {
   if (destino) router.push(destino)
 }
 
+const vinculando = ref(null) // a voz no modal "Vincular a um personagem"
 const tirando = ref('')
 async function tirar(v) {
   if (tirando.value) return
@@ -61,12 +66,21 @@ async function tirar(v) {
 
 <template>
   <div class="d-grid gap-sx">
-    <CartaoPessoa v-for="v in vozes" :key="v.pessoa" :pessoa="v.cartao" @abrir="abrir(v)">
+    <CartaoPessoa
+      v-for="v in vozes"
+      :key="v.pessoa"
+      :pessoa="v.cartao"
+      :pode-editar="ehAdmin"
+      rotulo-editar="Vincular a um personagem"
+      @abrir="abrir(v)"
+      @editar-dubladores="vinculando = v"
+    >
       <template v-if="ehAdmin" #extra>
         <span class="pessoa-extra" role="button" :aria-disabled="Boolean(tirando)" @click.stop="tirar(v)">
           {{ tirando === v.pessoa ? 'Tirando…' : 'Tirar' }}
         </span>
       </template>
     </CartaoPessoa>
+    <ModalVincularVoz v-if="vinculando" :voz="vinculando" :midia="obra" @fechar="vinculando = null" />
   </div>
 </template>

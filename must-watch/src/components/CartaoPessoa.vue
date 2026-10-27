@@ -15,6 +15,7 @@ const props = defineProps({
   dubladores: { type: Array, default: () => [] },
   podeEditar: { type: Boolean, default: false },
   podeSugerir: { type: Boolean, default: false },
+  rotuloEditar: { type: String, default: '' }, // o que o microfone faz, quando não é editar/adicionar dublador
 })
 const emit = defineEmits(['abrir', 'ver-dubladores', 'editar-dubladores', 'sugerir'])
 
@@ -65,8 +66,8 @@ const tituloVer = () => (props.dubladores.length === 1
       v-if="podeEditar && pessoa.id"
       class="acao-dublagem"
       role="button"
-      :title="dubladores.length ? 'Editar dubladores' : 'Adicionar dublador'"
-      :aria-label="dubladores.length ? 'Editar dubladores' : 'Adicionar dublador'"
+      :title="rotuloEditar || (dubladores.length ? 'Editar dubladores' : 'Adicionar dublador')"
+      :aria-label="rotuloEditar || (dubladores.length ? 'Editar dubladores' : 'Adicionar dublador')"
       @click.stop="emit('editar-dubladores', pessoa)"
     >
       <IconeApp nome="microfone" />

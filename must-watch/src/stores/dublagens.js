@@ -144,6 +144,17 @@ export const useDublagensStore = defineStore('dublagens', () => {
     for (const v of [...limpas, ...antes]) esquecerDublador(idDaPessoa(v))
     return true
   }
+  /*
+   * A voz adicional vira dubladora do ator (Elenco → Vozes adicionais → microfone). Uma gravação:
+   * a lista do ator com ela e, sem `manter`, as vozes adicionais sem ela.
+   * ator: { id, nome, foto, personagem } do elenco; obra: o título (para os índices).
+   */
+  async function vincularVozAoAtor(chave, voz, ator, obra = {}, { manter = false } = {}) {
+    const { listaComAVoz, pessoaDaVoz, semAVoz } = await import('@/utils/vozesAdicionais')
+    const lista = listaComAVoz(dubladoresDe(chave, ator.id), voz)
+    const extras = manter ? {} : { vozesAdicionais: semAVoz(vozesDe(chave), pessoaDaVoz(voz)) }
+    return definirLote(chave, [{ ator, lista }], obra, extras)
+  }
   async function tirarVozAdicional(chave, pessoa, obra = {}) {
     const { semAVoz } = await import('@/utils/vozesAdicionais')
     return salvarVozesAdicionais(chave, semAVoz(vozesDe(chave), pessoa), obra)
@@ -529,7 +540,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     desligarDoTmdb,
     sincronizarPessoa,
     dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, revisaoDe, marcarConferida, fichaDe, salvarFicha, consertarVersoes,
-    vozesDe, salvarVozesAdicionais, tirarVozAdicional, dubladoresDe, temDublagem,
+    vozesDe, salvarVozesAdicionais, tirarVozAdicional, vincularVozAoAtor, dubladoresDe, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
     definir, definirLote, obrasDublada, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, dubladoresDoAtor,
   }

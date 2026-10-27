@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { juntarVozes, legendaDaVoz, limparVoz, limparVozes, pessoaDaVoz, semAVoz } from '@/utils/vozesAdicionais'
+import { juntarVozes, legendaDaVoz, limparVoz, limparVozes, listaComAVoz, pessoaDaVoz, semAVoz } from '@/utils/vozesAdicionais'
 import { nomesDasOutrasVozes } from '@/utils/outrasVozes'
 import { entradasDaImportacao } from '@/utils/listaImportacao'
 import { montarGravacoesDublagem } from '@/utils/gravacoesDublagem'
@@ -85,4 +85,13 @@ test('página do dublador: as obras de "outras vozes" entram nos Títulos dublad
   assert.deepEqual(titulos.value.map((t) => [t.chave, t.atores.length, Boolean(t.vozesAdicionais)]), [['filme:1', 1, true], ['filme:2', 0, true]])
   assert.equal(titulos.value[0].estudioVozes, 'Delart')
   assert.equal(atoresDublados.value.length, 1) // "Quem mais dublou" não ganha um ator falso
+})
+
+test('vincular a um personagem: a voz entra no fim da lista do ator (uma vez só), com estúdio e versão', () => {
+  const lista = [{ id: 3, nome: 'Raphael Rossatto' }]
+  const r = listaComAVoz(lista, { nome: 'Bia Sherman', estudio: 'Media Access Company', versoes: ['v2'] })
+  assert.deepEqual(r[1], { id: null, local: 'mw-bia-sherman', nome: 'Bia Sherman', foto: null, estudio: 'Media Access Company', temporadas: [], versoes: ['v2'], origem: 'manual' })
+  assert.equal(listaComAVoz(r, { nome: 'Bia Sherman' }), r) // já estava: igual
+  assert.equal(listaComAVoz(lista, { id: 3, nome: 'Outro nome' }), lista) // a mesma pessoa pelo TMDB
+  assert.equal(listaComAVoz(lista, { nome: ' ' }), lista)
 })
