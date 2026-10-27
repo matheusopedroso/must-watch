@@ -93,6 +93,7 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const pendentes = listaDePendentes(dublagens.docs, docsDubladores)
   versoes.fila = pendentes.obras.length
   versoes.semPagina = pendentes.semPagina
+  versoes.trocadas = pendentes.trocadas.length // Auditoria → "Versões trocadas"
   if (gravar) await gravarPendentes(db, pendentes, agora)
 
   // 2. estúdios

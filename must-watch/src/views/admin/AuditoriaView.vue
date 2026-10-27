@@ -16,6 +16,7 @@ import ConferirVinculosWiki from '@/components/admin/ConferirVinculosWiki.vue'
 import PaginasAlteradasWiki from '@/components/admin/PaginasAlteradasWiki.vue'
 import ParaConferir from '@/components/admin/ParaConferir.vue'
 import PendenciasImportacao from '@/components/admin/PendenciasImportacao.vue'
+import VersoesTrocadas from '@/components/admin/VersoesTrocadas.vue'
 import { contarProblemasDublagem, listarProblemasDublagem, resolverProblemasDublagem } from '@/repositorios/auditoria'
 
 const ui = useUiStore()
@@ -187,6 +188,8 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
     <PendenciasImportacao />
     <!-- dublagem que veio da página de outra versão (remake de mesmo nome): ano da página ≠ ano da obra -->
     <ConferirVinculosWiki />
+    <!-- 2ª dublagem que substituiu a da wiki (importação antiga): o estúdio volta como versão -->
+    <VersoesTrocadas />
     <PaginasAlteradasWiki />
   </div>
 </template>

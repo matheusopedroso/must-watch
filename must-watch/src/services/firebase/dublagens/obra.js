@@ -174,6 +174,22 @@ export async function salvarDublagemFirebase(chave, ator, lista = [], anteriores
 }
 
 /*
+ * Auditoria → "Versões trocadas" (utils/versoesTrocadas.js): a ficha consertada e as listas dos
+ * atores que mudaram, numa gravação só (só esses campos; o resto do documento fica). O índice dos
+ * dubladores e a página dos estúdios se acertam na rotina de domingo (functions/estudiosVersoes.js).
+ */
+export async function gravarVersoesConsertadasFirebase(chave, ficha, listas = {}) {
+  if (!firebaseConfigurado || !chave) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, updateDoc } = contexto.firestore
+  const campos = { ficha: normalizarFicha(ficha) }
+  for (const [atorId, lista] of Object.entries(listas)) campos[`atores.${atorId}.lista`] = lista
+  await updateDoc(doc(contexto.db, 'dublagens', String(chave)), campos)
+  return true
+}
+
+/*
  * Conferência (dublagens/{obra}.revisao): 'automatica' = importada sozinha, ainda não conferida;
  * 'conferida' = você viu a prévia ou marcou na aba Elenco. Sem o campo: cadastrada à mão.
  */

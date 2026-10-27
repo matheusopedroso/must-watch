@@ -133,6 +133,24 @@ export const useDublagensStore = defineStore('dublagens', () => {
     const f = chave ? fichas.value?.[chave] : null
     return f ? normalizarFicha(f) : null
   }
+  /*
+   * Admin → Auditoria → "Versões trocadas": relê a obra, devolve o estúdio que sumiu da ficha como
+   * versão própria e aponta os dubladores dele para ela (utils/versoesTrocadas.js). 1 leitura e
+   * 1 gravação. → { ok, estudios, vozes } ou { ok: true, nada: true } (já estava certa)
+   */
+  async function consertarVersoes(chave) {
+    const atores = await carregar(chave, true)
+    const { consertarVersoes: consertar } = await import('@/utils/versoesTrocadas')
+    const r = consertar(atores, fichaDe(chave))
+    if (!r) return { ok: true, nada: true }
+    await dadosObra.gravarVersoesConsertadas(chave, r.ficha, r.atores)
+    const novos = { ...atores }
+    for (const [atorId, lista] of Object.entries(r.atores)) novos[atorId] = { ...novos[atorId], lista }
+    dados.value = { ...dados.value, [chave]: novos }
+    fichas.value = { ...fichas.value, [chave]: r.ficha }
+    return { ok: true, estudios: r.estudios, vozes: r.vozes }
+  }
+
   // admin: edita direção, tradução e mídia da dublagem da obra
   // obra: { titulo, poster, ano } para a aba "Direção de dublagem" já mostrar a obra
   async function salvarFicha(chave, ficha, obra = {}) {
@@ -471,7 +489,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     transferirDublagens,
     desligarDoTmdb,
     sincronizarPessoa,
-    dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, revisaoDe, marcarConferida, fichaDe, salvarFicha, dubladoresDe, temDublagem,
+    dados, carregar, esquecer, apagarObra, excluirDublador, fonteDe, revisaoDe, marcarConferida, fichaDe, salvarFicha, consertarVersoes, dubladoresDe, temDublagem,
     precisaAutoImportar, marcarTentativa, tentativaDe,
     definir, definirLote, obrasDublada, carregarDadosDublador, carregarPerfilDublador, salvarPerfilDublador, dubladoresDoAtor,
   }

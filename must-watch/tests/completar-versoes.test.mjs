@@ -64,6 +64,8 @@ test('fila do servidor: obras com 2+ dublagens, página ligada e voz sem versão
     doc('filme:3', { chave: 'filme:3', ficha: { versoes: JACK }, atores: { 5: { lista: [{ id: 1, nome: 'A' }] } } }), // sem página
     doc('filme:4', { chave: 'filme:4', fonte: { titulo: 'Uma' }, ficha: { versoes: [JACK[0]] }, atores: { 5: { lista: [{ id: 1, nome: 'A' }] } } }), // uma dublagem
     doc('filme:5', { chave: 'filme:5', fonte: { titulo: 'Feita' }, ficha: { versoes: JACK }, atores: { 5: { lista: [{ id: 1, nome: 'A', versoes: ['v2'] }] } } }), // tudo marcado
+    // a ficha colada trocou a da wiki: os dubladores da Delart apontam para a versão da UniDub
+    doc('filme:6', { chave: 'filme:6', ficha: { versoes: [{ id: 'v1', estudio: 'UniDub' }] }, atores: { 5: { lista: [{ id: 1, nome: 'A', estudio: 'Delart', versoes: ['v1'] }] } } }),
   ]
   const dubladores = [doc('1', { obras: { 'filme:1|5': { chave: 'filme:1', titulo: 'O Estranho Mundo de Jack' } } })]
   assert.deepEqual(servidor.listaDePendentes(dublagens, dubladores), {
@@ -72,5 +74,6 @@ test('fila do servidor: obras com 2+ dublagens, página ligada e voz sem versão
       { c: 'filme:1', t: 'O Estranho Mundo de Jack', p: 'O Estranho Mundo de Jack', s: 1, n: 2 },
     ],
     semPagina: 1,
+    trocadas: [{ c: 'filme:6', t: 'filme:6', e: ['Delart'], n: 1 }],
   })
 })

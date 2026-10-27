@@ -136,6 +136,7 @@ function pessoasDaFicha(valor) {
 	return pedacos(valor).map((p) => p.trim()).filter((p) => p && !/^\(.*\)$/.test(p)).map((p) => corrigirNome(p.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim())).filter((n) => n.length > 1 && !vistos.has(chave(n)) && vistos.add(chave(n)));
 }
 var ID_VALIDO = /^v\d{1,2}$/;
+var chaveEstudio = (nome) => String(nome || "").split(/\s+-\s+|\s*\(|\s*\//)[0].normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 function comIds(versoes = []) {
 	const usados = /* @__PURE__ */ new Set();
 	const livre = () => {
@@ -468,6 +469,36 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 		gravacoes,
 		locais
 	};
+}
+//#endregion
+//#region src/utils/versoesTrocadas.js
+var estudiosDaVersao = (v) => String(v?.estudio || "").split(/\s*\/\s*|\s*,\s*|\s+e\s+/).map(chaveEstudio).filter(Boolean);
+function estudioDe(d) {
+	if (Array.isArray(d?.estudios) && d.estudios.length > 1) return null;
+	const nome = String(d?.estudio || "").split(/\s+-\s+/)[0].trim();
+	return chaveEstudio(nome) ? {
+		chave: chaveEstudio(nome),
+		nome
+	} : null;
+}
+var temNaFicha = (naFicha, chave) => [...naFicha].some((k) => k === chave || k.startsWith(`${chave} `) || chave.startsWith(`${k} `));
+var listas = (atores = {}) => Object.entries(atores || {}).map(([atorId, valor]) => [atorId, Array.isArray(valor?.lista) ? valor.lista : []]);
+function versoesTrocadas(atores = {}, ficha = null) {
+	const versoes = normalizarFicha(ficha).versoes;
+	const naFicha = new Set(versoes.flatMap(estudiosDaVersao));
+	if (!naFicha.size) return [];
+	const faltando = /* @__PURE__ */ new Map();
+	for (const [, lista] of listas(atores)) for (const d of lista) {
+		const e = estudioDe(d);
+		if (!e || temNaFicha(naFicha, e.chave)) continue;
+		const atual = faltando.get(e.chave) || {
+			estudio: e.nome,
+			vozes: 0
+		};
+		atual.vozes++;
+		faltando.set(e.chave, atual);
+	}
+	return [...faltando.values()];
 }
 //#endregion
 //#region src/utils/youtube.js
@@ -2459,4 +2490,5 @@ exports.tituloDaTemporada = tituloDaTemporada;
 exports.tituloDoEpisodio = tituloDoEpisodio;
 exports.tituloDoEstudio = tituloDoEstudio;
 exports.urlset = urlset;
+exports.versoesTrocadas = versoesTrocadas;
 exports.vozesDaDublagem = vozesDaDublagem;

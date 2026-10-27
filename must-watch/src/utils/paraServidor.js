@@ -6,6 +6,8 @@
  */
 export { montarGravacoesDublagem, idValidoDublagem } from './gravacoesDublagem'
 export { normalizarFicha } from './fichaDublagem'
+// obras com a versão trocada pela importação antiga (lista da Auditoria, rotina de domingo)
+export { versoesTrocadas } from './versoesTrocadas'
 export { idLocalDe } from './pessoaLocal'
 export { limparNomeEstudio, slugEstudio } from './nomeEstudio'
 export { idDoVideoYoutube } from './youtube'

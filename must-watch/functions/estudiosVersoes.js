@@ -14,6 +14,7 @@
  */
 const { limparNomeEstudio, slugEstudio } = require('./vinculos')
 const { chaveDoDublador } = require('./indices')
+const { versoesTrocadas } = require('./gerado/dublagem.cjs')
 
 const dadosDe = (d) => (typeof d.data === 'function' ? d.data() : d.dados) || {}
 
@@ -122,8 +123,10 @@ function resumoDasVersoes(docsDublagens = []) {
  * A fila da ferramenta "Completar versões pela wiki" (Admin → Dublagens), gravada em
  * indices/versoesPendentes: as obras com 2+ dublagens na ficha, página da wiki ligada e voz
  * sem versão marcada. O título sai do índice dos dubladores (a obra não guarda o nome).
- *   { obras: [{ c: chave, t: título, p: página da wiki, s: sem versão, n: total }], semPagina, atualizadoEm }
- * Campos curtos: é um documento só, lido uma vez pelo admin.
+ *   { obras: [{ c: chave, t: título, p: página da wiki, s: sem versão, n: total }], semPagina, atualizadoEm,
+ *     trocadas: [{ c, t, e: [estúdios que faltam na ficha], n: vozes }] }
+ * `trocadas`: obras estragadas pela importação que trocava a ficha (src/utils/versoesTrocadas.js),
+ * lista "Versões trocadas" da Auditoria. Campos curtos: é um documento só, lido uma vez pelo admin.
  */
 function listaDePendentes(docsDublagens = [], docsDubladores = []) {
   const titulos = new Map()
@@ -131,9 +134,15 @@ function listaDePendentes(docsDublagens = [], docsDubladores = []) {
     for (const e of Object.values(dadosDe(d).obras || {})) if (e?.chave && e.titulo && !titulos.has(e.chave)) titulos.set(String(e.chave), String(e.titulo).slice(0, 120))
   }
   const obras = []
+  const trocadas = []
   let semPagina = 0
   for (const doc of docsDublagens) {
     const dados = dadosDe(doc)
+    const faltando = versoesTrocadas(dados.atores, dados.ficha)
+    if (faltando.length) {
+      const c = String(dados.chave || doc.id)
+      trocadas.push({ c, t: titulos.get(c) || c, e: faltando.map((f) => f.estudio), n: faltando.reduce((s, f) => s + f.vozes, 0) })
+    }
     if (!Array.isArray(dados.ficha?.versoes) || dados.ficha.versoes.length < 2) continue
     const listas = Object.values(dados.atores || {}).flatMap((v) => (Array.isArray(v?.lista) ? v.lista : []))
     const sem = listas.filter((d) => !Array.isArray(d?.versoes) || !d.versoes.length).length
@@ -145,7 +154,7 @@ function listaDePendentes(docsDublagens = [], docsDubladores = []) {
     if (!pagina) { semPagina++; continue }
     obras.push({ c: chave, t: titulos.get(chave) || chave, p: String(pagina).slice(0, 200), s: sem, n: listas.length })
   }
-  return { obras: obras.sort((a, b) => b.s - a.s), semPagina }
+  return { obras: obras.sort((a, b) => b.s - a.s), semPagina, trocadas: trocadas.sort((a, b) => b.n - a.n).slice(0, 500) }
 }
 
 async function gravarPendentes(db, lista, agora = Date.now()) {
