@@ -1,18 +1,22 @@
 <script setup>
 /*
- * Página do dublador → "Ouvir": as amostras de voz (trechos de vídeos do YouTube). Tocar numa
- * amostra abre o player embutido em cima, já no trecho (domínio sem cookies, como o trailer).
- * Admin e editores adicionam (link, início, fim, legenda); só o admin tira. Grava pelo servidor
- * (stores/pessoas.js → salvarAmostras → functions/amostrasVoz.js). O modal só é baixado ao abrir.
- * Regras em utils/amostrasVoz.js.
+ * Página do dublador → "Ouvir": as amostras de voz.
+ *   ÁUDIO   (o principal) toca aqui mesmo, só o som: play/pausa e o andamento em cada linha.
+ *   YOUTUBE (as antigas, ou quando não há o arquivo) abre o player do YouTube em cima, já no
+ *           trecho — com o vídeo, que o YouTube não deixa esconder.
+ * Admin e editores adicionam: o arquivo (áudio ou vídeo) é cortado no navegador e só o áudio do
+ * trecho vai para o Storage (services/audioAmostra.js); ou um link do YouTube. Só o admin tira.
+ * A lista grava pelo servidor (stores/pessoas.js → salvarAmostras → functions/amostrasVoz.js).
+ * O modal só é baixado ao abrir. Regras em utils/amostrasVoz.js.
  */
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useUiStore } from '@/stores/ui'
 import {
-  MAX_AMOSTRAS, amostraDoFormulario, capaDaAmostra, chaveDaAmostra, trechoDaAmostra, urlDoPlayer,
+  MAX_AMOSTRAS, MAX_DURACAO_AUDIO, amostraDoFormulario, caminhoDeAudioNovo, capaDaAmostra, chaveDaAmostra, ehAudio,
+  formatarTempo, trechoDaAmostra, trechoDoAudio, urlDoPlayer,
 } from '@/utils/amostrasVoz'
 
 const props = defineProps({
@@ -28,25 +32,102 @@ const emit = defineEmits(['fechar'])
 const pessoas = usePessoasStore()
 const ui = useUiStore()
 
-const tocando = ref(null) // a amostra no player
-const salvando = ref(false)
-const erro = ref('')
-const form = reactive({ link: '', inicio: '', fim: '', legenda: '' })
+/* ── tocar ─────────────────────────────────────────────────────────────────── */
 
-// abriu de novo: começa pela primeira, com o formulário limpo
-watch(() => props.aberto, (sim) => {
-  if (!sim) { tocando.value = null; return }
-  tocando.value = props.amostras[0] || null
-  Object.assign(form, { link: '', inicio: '', fim: '', legenda: '' })
-  erro.value = ''
-}, { immediate: true })
+const audio = ref(null)      // o <audio> (um só para a lista)
+const ouvindo = ref('')      // chave do áudio que está tocando
+const andamento = ref(0)     // 0 a 1 do áudio que está tocando
+const video = ref(null)      // a amostra do YouTube aberta no player
+
+function pararAudio() {
+  audio.value?.pause()
+  ouvindo.value = ''
+  andamento.value = 0
+}
+
+function tocar(a) {
+  if (!ehAudio(a)) {
+    pararAudio()
+    video.value = a
+    return
+  }
+  video.value = null
+  const el = audio.value
+  if (!el) return
+  if (ouvindo.value === a.c) {
+    if (el.paused) el.play().catch(() => {})
+    else el.pause()
+    return
+  }
+  ouvindo.value = a.c
+  andamento.value = 0
+  el.src = a.a
+  el.play().catch(() => { ui.avisar('Não deu para tocar este áudio agora.', { icone: 'aviso' }); pararAudio() })
+}
+
+const tocandoAgora = ref(false) // o <audio> está tocando (para o ícone de pausa)
+const aoAndar = () => { const el = audio.value; andamento.value = el?.duration ? el.currentTime / el.duration : 0 }
+
+
+/* ── adicionar ─────────────────────────────────────────────────────────────── */
 
 const cheia = computed(() => props.amostras.length >= MAX_AMOSTRAS)
-const previa = computed(() => (form.link.trim() ? amostraDoFormulario(form) : null))
+const modo = ref('audio') // 'audio' | 'youtube'
+const salvando = ref('') // '' | 'preparando' | 'enviando' | 'salvando'
+const erro = ref('')
+const form = reactive({ link: '', inicio: '', fim: '', legenda: '' })
+const arquivo = shallowRef(null) // { nome, buffer, total }
+const lendo = ref(false)
+
+function limparFormulario() {
+  Object.assign(form, { link: '', inicio: '', fim: '', legenda: '' })
+  arquivo.value = null
+  erro.value = ''
+}
+
+async function escolherArquivo(evento) {
+  const escolhido = evento.target.files?.[0]
+  evento.target.value = ''
+  if (!escolhido) return
+  pararPrevia()
+  lendo.value = true
+  erro.value = ''
+  try {
+    const { lerAudio } = await import('@/services/audioAmostra')
+    const buffer = await lerAudio(escolhido)
+    arquivo.value = { nome: escolhido.name, buffer, total: buffer.duration }
+    form.inicio = '0:00'
+    form.fim = formatarTempo(Math.min(buffer.duration, MAX_DURACAO_AUDIO))
+  } catch (e) {
+    erro.value = e?.message || 'Não deu para ler o arquivo.'
+  } finally {
+    lendo.value = false
+  }
+}
+
+const trecho = computed(() => (arquivo.value ? trechoDoAudio(form.inicio, form.fim, arquivo.value.total) : null))
+const previaYoutube = computed(() => (form.link.trim() ? amostraDoFormulario(form) : null))
+const podeEnviar = computed(() => !salvando.value && (modo.value === 'audio' ? Boolean(trecho.value) : Boolean(previaYoutube.value)))
+
+// ouvir o trecho antes de enviar
+let pararPreviaAtual = null
+const ouvindoPrevia = ref(false)
+function pararPrevia() {
+  pararPreviaAtual?.()
+  pararPreviaAtual = null
+  ouvindoPrevia.value = false
+}
+async function alternarPrevia() {
+  if (ouvindoPrevia.value) { pararPrevia(); return }
+  if (!trecho.value) return
+  pararAudio()
+  const { ouvirTrecho } = await import('@/services/audioAmostra')
+  pararPreviaAtual = ouvirTrecho(arquivo.value.buffer, trecho.value.inicio, trecho.value.fim, () => { ouvindoPrevia.value = false })
+  ouvindoPrevia.value = true
+}
 
 async function gravar(lista, aviso) {
-  salvando.value = true
-  erro.value = ''
+  salvando.value = 'salvando'
   try {
     await pessoas.salvarAmostras(props.pessoaId, lista)
     ui.avisar(aviso)
@@ -55,30 +136,56 @@ async function gravar(lista, aviso) {
     erro.value = e?.message || 'Não deu para salvar agora.'
     return false
   } finally {
-    salvando.value = false
+    salvando.value = ''
+  }
+}
+
+async function adicionarAudio() {
+  const t = trecho.value
+  pararPrevia()
+  salvando.value = 'preparando'
+  erro.value = ''
+  try {
+    const [{ trechoEmMp3 }, { enviarAudioAmostra }] = await Promise.all([import('@/services/audioAmostra'), import('@/repositorios/amostrasVoz')])
+    const mp3 = await trechoEmMp3(arquivo.value.buffer, t.inicio, t.fim)
+    salvando.value = 'enviando'
+    const caminho = caminhoDeAudioNovo(props.pessoaId)
+    const link = await enviarAudioAmostra(caminho, mp3)
+    return { c: caminho, a: link, d: Math.round((t.fim - t.inicio) * 10) / 10, t: form.legenda }
+  } catch (e) {
+    salvando.value = ''
+    erro.value = e?.message || 'Não deu para enviar o áudio.'
+    return null
   }
 }
 
 async function adicionar() {
-  const nova = previa.value
-  if (!nova || salvando.value) return
+  if (!podeEnviar.value) return
+  const nova = modo.value === 'audio' ? await adicionarAudio() : previaYoutube.value
+  if (!nova) return
   if (props.amostras.some((a) => chaveDaAmostra(a) === chaveDaAmostra(nova))) {
     erro.value = 'Essa amostra já está na lista.'
     return
   }
-  if (await gravar([...props.amostras, nova], 'Amostra adicionada ✓')) {
-    tocando.value = nova
-    Object.assign(form, { link: '', inicio: '', fim: '', legenda: '' })
-  }
+  if (await gravar([...props.amostras, nova], 'Amostra adicionada ✓')) limparFormulario()
 }
 
 async function tirar(a) {
   if (salvando.value) return
   if (!(await ui.confirmar({ titulo: 'Tirar esta amostra?', mensagem: a.t || trechoDaAmostra(a), confirmar: 'Tirar', perigo: true }))) return
-  if (await gravar(props.amostras.filter((x) => chaveDaAmostra(x) !== chaveDaAmostra(a)), 'Amostra tirada ✓') && tocando.value && chaveDaAmostra(tocando.value) === chaveDaAmostra(a)) {
-    tocando.value = null
-  }
+  if (ouvindo.value === a.c) pararAudio()
+  if (video.value && chaveDaAmostra(video.value) === chaveDaAmostra(a)) video.value = null
+  await gravar(props.amostras.filter((x) => chaveDaAmostra(x) !== chaveDaAmostra(a)), 'Amostra tirada ✓')
 }
+
+// abriu de novo: formulário limpo; fechou: para o som e o vídeo
+watch(() => props.aberto, (sim) => {
+  if (!sim) { pararAudio(); video.value = null; pararPrevia(); return }
+  limparFormulario()
+}, { immediate: true })
+onBeforeUnmount(() => { pararAudio(); pararPrevia() })
+
+const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando…', salvando: 'Salvando…' }
 </script>
 
 <template>
@@ -86,12 +193,22 @@ async function tirar(a) {
     <h2 class="titulo-modal">Amostras de voz</h2>
     <p class="descricao-modal">Trechos com a voz de <b>{{ nome }}</b>.</p>
 
-    <!-- o player fica em cima; a chave troca o iframe quando muda a amostra -->
-    <div v-if="tocando" class="amostra-player radius-default overflow-hidden m-b-default">
+    <!-- um <audio> só para a lista: tocar outro troca o arquivo -->
+    <audio
+      ref="audio"
+      preload="none"
+      @timeupdate="aoAndar"
+      @play="tocandoAgora = true"
+      @pause="tocandoAgora = false"
+      @ended="pararAudio"
+    />
+
+    <!-- amostra do YouTube: o player em cima, já no trecho -->
+    <div v-if="video" class="amostra-player radius-default overflow-hidden m-b-default">
       <iframe
-        :key="chaveDaAmostra(tocando)"
-        :src="urlDoPlayer(tocando)"
-        :title="tocando.t || `Amostra de voz de ${nome}`"
+        :key="chaveDaAmostra(video)"
+        :src="urlDoPlayer(video)"
+        :title="video.t || `Amostra de voz de ${nome}`"
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowfullscreen
       />
@@ -101,37 +218,73 @@ async function tirar(a) {
       <li v-for="(a, n) in amostras" :key="chaveDaAmostra(a)" class="d-flex align-center gap-sx">
         <button
           class="amostra d-flex align-center gap-default p-sx radius-default w-full"
-          :class="{ ativa: tocando && chaveDaAmostra(tocando) === chaveDaAmostra(a) }"
+          :class="{ ativa: ouvindo === a.c && ehAudio(a) || video && chaveDaAmostra(video) === chaveDaAmostra(a) }"
           type="button"
-          @click="tocando = a"
+          :aria-label="`${ouvindo === a.c && tocandoAgora ? 'Pausar' : 'Ouvir'} ${a.t || `amostra ${n + 1}`}`"
+          @click="tocar(a)"
         >
-          <img class="amostra-capa radius-sx" :src="capaDaAmostra(a)" alt="" loading="lazy" />
-          <span class="d-grid gap-sx">
+          <span v-if="ehAudio(a)" class="amostra-play d-flex flex-center radius-full">
+            <IconeApp :nome="ouvindo === a.c && tocandoAgora ? 'pausar' : 'retomar'" />
+          </span>
+          <img v-else class="amostra-capa radius-sx" :src="capaDaAmostra(a)" alt="" loading="lazy" />
+          <span class="amostra-textos d-grid gap-sx">
             <strong class="amostra-legenda">{{ a.t || `Amostra ${n + 1}` }}</strong>
-            <small class="txt-color-muted">{{ trechoDaAmostra(a) }}</small>
+            <span v-if="ehAudio(a) && ouvindo === a.c" class="amostra-barra radius-full" aria-hidden="true">
+              <i :style="{ width: `${Math.round(andamento * 100)}%` }" />
+            </span>
+            <small class="txt-color-muted">{{ ehAudio(a) ? trechoDaAmostra(a) : `Vídeo no YouTube · ${trechoDaAmostra(a)}` }}</small>
           </span>
         </button>
-        <button v-if="podeTirar" class="botao-redondo" type="button" :disabled="salvando" :aria-label="`Tirar ${a.t || 'amostra'}`" @click="tirar(a)">
+        <button v-if="podeTirar" class="botao-redondo" type="button" :disabled="Boolean(salvando)" :aria-label="`Tirar ${a.t || 'amostra'}`" @click="tirar(a)">
           <IconeApp nome="excluir" />
         </button>
       </li>
     </ul>
     <p v-else class="descricao-modal">Ainda não há amostras de voz.</p>
 
-    <!-- admin e editores: link do YouTube; o início vem do "t=" do link se o campo ficar vazio -->
+    <!-- admin e editores: o arquivo (só o áudio do trecho vai para o app) ou um link do YouTube -->
     <details v-if="podeAdicionar && !cheia" class="secao-separada" :open="!amostras.length">
       <summary class="rotulo-caps txt-color-muted">Adicionar amostra</summary>
-      <div class="d-grid gap-sx m-t-default">
+      <div class="d-flex gap-sx m-t-default" role="tablist">
+        <button class="btn-secundario pequeno" :class="{ marcado: modo === 'audio' }" type="button" role="tab" :aria-selected="modo === 'audio'" @click="modo = 'audio'">Arquivo de áudio</button>
+        <button class="btn-secundario pequeno" :class="{ marcado: modo === 'youtube' }" type="button" role="tab" :aria-selected="modo === 'youtube'" @click="modo = 'youtube'">Link do YouTube</button>
+      </div>
+
+      <div v-if="modo === 'audio'" class="d-grid gap-sx m-t-default">
+        <label class="btn-secundario w-full">
+          <input class="d-none" type="file" accept="audio/*,video/*" :disabled="lendo || Boolean(salvando)" @change="escolherArquivo" />
+          {{ lendo ? 'Lendo o arquivo…' : arquivo ? 'Trocar o arquivo' : 'Escolher o arquivo (áudio ou vídeo)' }}
+        </label>
+        <template v-if="arquivo">
+          <small class="txt-color-muted">{{ arquivo.nome }} · {{ formatarTempo(arquivo.total) }}</small>
+          <div class="d-flex gap-sx">
+            <input v-model="form.inicio" class="campo" type="text" inputmode="numeric" placeholder="Início (0:00)" aria-label="Início do trecho" />
+            <input v-model="form.fim" class="campo" type="text" inputmode="numeric" placeholder="Fim" aria-label="Fim do trecho" />
+          </div>
+          <div class="d-flex align-center justify-between gap-sx">
+            <small v-if="trecho" class="txt-color-muted">Trecho de {{ formatarTempo(trecho.fim - trecho.inicio) }} (até {{ MAX_DURACAO_AUDIO }} s)</small>
+            <small v-else class="msg-erro">Confira o início e o fim.</small>
+            <button class="btn-secundario pequeno" type="button" :disabled="!trecho" @click="alternarPrevia">
+              {{ ouvindoPrevia ? 'Parar' : 'Ouvir o trecho' }}
+            </button>
+          </div>
+        </template>
+      </div>
+
+      <div v-else class="d-grid gap-sx m-t-default">
         <input v-model="form.link" class="campo" type="url" inputmode="url" placeholder="Link do vídeo no YouTube" autocomplete="off" />
         <div class="d-flex gap-sx">
           <input v-model="form.inicio" class="campo" type="text" inputmode="numeric" placeholder="Início (1:30)" aria-label="Início do trecho" />
           <input v-model="form.fim" class="campo" type="text" inputmode="numeric" placeholder="Fim (opcional)" aria-label="Fim do trecho" />
         </div>
+        <small v-if="form.link.trim() && !previaYoutube" class="msg-erro">Não reconheci o link do YouTube.</small>
+        <small v-else class="txt-color-muted">Toca com o vídeo: o YouTube não deixa tocar só o som.</small>
+      </div>
+
+      <div v-if="modo === 'youtube' || arquivo" class="d-grid gap-sx m-t-sx">
         <input v-model="form.legenda" class="campo" type="text" maxlength="80" placeholder="Legenda (personagem, obra, entrevista…)" />
-        <small v-if="form.link.trim() && !previa" class="msg-erro">Não reconheci o link do YouTube.</small>
-        <small v-else-if="previa" class="txt-color-muted">Trecho: {{ trechoDaAmostra(previa) }}</small>
-        <button class="btn-principal w-full" type="button" :disabled="!previa || salvando" @click="adicionar">
-          {{ salvando ? 'Salvando…' : 'Adicionar' }}
+        <button class="btn-principal w-full" type="button" :disabled="!podeEnviar" @click="adicionar">
+          {{ ROTULO_BOTAO[salvando] || 'Adicionar' }}
         </button>
       </div>
     </details>
@@ -151,7 +304,14 @@ async function tirar(a) {
   cursor: pointer;
 }
 .amostra.ativa { border-color: rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.06); }
+.amostra-play { flex: 0 0 auto; width: 40px; height: 40px; background: var(--degrade-destaque); color: var(--sobre-destaque); }
+.amostra-play :deep(svg) { width: 18px; height: 18px; fill: currentColor; }
 .amostra-capa { flex: 0 0 auto; width: 96px; aspect-ratio: 16 / 9; object-fit: cover; background: var(--ink-2); }
+.amostra-textos { flex: 1; min-width: 0; }
 .amostra-legenda { font-size: 13px; }
+.amostra-barra { display: block; height: 4px; background: rgba(var(--cream-rgb), 0.12); overflow: hidden; }
+.amostra-barra i { display: block; height: 100%; background: var(--gold); transition: width 0.25s linear; }
+.btn-secundario.marcado { border-color: var(--gold); color: var(--gold); }
+label.btn-secundario { cursor: pointer; }
 summary { cursor: pointer; }
 </style>

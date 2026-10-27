@@ -48,3 +48,32 @@ test('o editor só soma (até 3 por vez); o admin passa direto pelo servidor', (
   assert.match(conferirEditor(limparAmostras(antes), limparAmostras(quatro)), /No máximo 3/)
   assert.ok(ID_PESSOA.test('7339') && ID_PESSOA.test('mw-wendel-bezerra') && !ID_PESSOA.test('../x'))
 })
+
+/* ── áudio guardado no app ───────────────────────────────────────────────────── */
+import { audiosQueSairam, caminhoDeAudioNovo, ehAudio, pessoaDoCaminho, trechoDoAudio } from '@/utils/amostrasVoz'
+
+const C = 'amostras/7339/abcdefgh12345678.mp3'
+const LINK = `https://firebasestorage.googleapis.com/v0/b/must.appspot.com/o/${encodeURIComponent(C)}?alt=media&token=x`
+
+test('áudio: só caminho e link do Storage do app, da pasta da pessoa', () => {
+  assert.deepEqual(limparAmostras([{ c: C, a: LINK, d: 16.04, t: ' Kristen Stewart ' }]), [{ c: C, a: LINK, d: 16, t: 'Kristen Stewart' }])
+  assert.deepEqual(limparAmostras([{ c: C, a: 'https://evil.com/x.mp3' }]), [], 'link de fora')
+  assert.deepEqual(limparAmostras([{ c: 'amostras/7339/../x.mp3', a: LINK }]), [], 'caminho torto')
+  assert.deepEqual(limparAmostras([{ c: C, a: LINK }], { pessoaId: '999' }), [], 'pasta de outra pessoa')
+  assert.equal(limparAmostras([{ c: C, a: LINK }], { pessoaId: '7339' }).length, 1)
+  assert.equal(pessoaDoCaminho('amostras/mw-flavia-saddy/abcdefgh.mp3'), 'mw-flavia-saddy')
+  assert.ok(ehAudio({ c: C }) && !ehAudio({ v: V }))
+  assert.equal(trechoDaAmostra({ c: C, a: LINK, d: 16 }), '0:16')
+})
+
+test('áudio: caminho novo, o trecho escolhido e o que sai do Storage', () => {
+  assert.match(caminhoDeAudioNovo('7339'), /^amostras\/7339\/[a-z0-9]{16}\.mp3$/)
+  assert.deepEqual(trechoDoAudio('0:10', '0:30', 137), { inicio: 10, fim: 30 })
+  assert.deepEqual(trechoDoAudio('0:10', '', 137), { inicio: 10, fim: 55 }, 'sem fim: até 45 s')
+  assert.deepEqual(trechoDoAudio('2:00', '9:00', 137), { inicio: 120, fim: 137 }, 'até o fim do arquivo')
+  assert.deepEqual(trechoDoAudio('0', '2:00', 137), { inicio: 0, fim: 45 }, 'no máximo 45 s')
+  assert.equal(trechoDoAudio('3:00', '', 137), null, 'começa depois do fim')
+  const antes = [{ c: C, a: LINK }, { v: V, i: 0 }]
+  assert.deepEqual(audiosQueSairam(antes, [{ v: V, i: 0 }]), [C])
+  assert.deepEqual(audiosQueSairam(antes, antes), [])
+})

@@ -600,10 +600,28 @@ function idDoVideoYoutube(texto) {
 //#endregion
 //#region src/utils/amostrasVoz.js
 var MAX_AMOSTRAS = 10;
+var CAMINHO_AUDIO = /^amostras\/(\d{1,10}|mw-[a-z0-9-]{1,140})\/[a-z0-9]{8,40}\.mp3$/;
+var LINK_AUDIO = /^(https:\/\/firebasestorage\.googleapis\.com|http:\/\/(localhost|127\.0\.0\.1):\d+)\/v0\/b\//;
 var MAX_INICIO = 21600;
 var MAX_LEGENDA = 80;
 var inteiro = (n) => Number.isFinite(Number(n)) ? Math.floor(Number(n)) : null;
+var ehAudio = (a) => Boolean(a?.c);
+var pessoaDoCaminho = (c) => String(c || "").match(CAMINHO_AUDIO)?.[1] || null;
+function limparAudio(a) {
+	const c = String(a.c || "");
+	const link = String(a.a || "");
+	if (!CAMINHO_AUDIO.test(c) || !LINK_AUDIO.test(link) || !link.includes(encodeURIComponent(c)) || link.length > 600) return null;
+	const d = Math.round(Number(a.d) * 10) / 10;
+	const t = typeof a.t === "string" ? a.t.trim().replace(/\s+/g, " ").slice(0, MAX_LEGENDA) : "";
+	return {
+		c,
+		a: link,
+		d: Number.isFinite(d) && d > 0 && d <= 46 ? d : null,
+		t
+	};
+}
 function limparAmostra(a = {}) {
+	if (a?.c) return limparAudio(a);
 	const v = idDoVideoYoutube(a?.v);
 	if (!v) return null;
 	const i = Math.min(Math.max(inteiro(a.i) ?? 0, 0), MAX_INICIO);
@@ -615,17 +633,22 @@ function limparAmostra(a = {}) {
 		t: typeof a.t === "string" ? a.t.trim().replace(/\s+/g, " ").slice(0, MAX_LEGENDA) : ""
 	};
 }
-var chaveDaAmostra = (a) => `${a?.v}|${a?.i}`;
-function limparAmostras(lista) {
+var chaveDaAmostra = (a) => a?.c ? a.c : `${a?.v}|${a?.i}`;
+function limparAmostras(lista, { pessoaId = null } = {}) {
 	const vistas = /* @__PURE__ */ new Set();
 	const saida = [];
 	for (const bruta of Array.isArray(lista) ? lista : []) {
 		const a = limparAmostra(bruta);
 		if (!a || vistas.has(chaveDaAmostra(a))) continue;
+		if (pessoaId !== null && ehAudio(a) && pessoaDoCaminho(a.c) !== String(pessoaId)) continue;
 		vistas.add(chaveDaAmostra(a));
 		saida.push(a);
 	}
 	return saida.slice(0, 10);
+}
+function audiosQueSairam(antes = [], depois = []) {
+	const ficam = new Set(limparAmostras(depois).filter(ehAudio).map((a) => a.c));
+	return limparAmostras(antes).filter((a) => ehAudio(a) && !ficam.has(a.c)).map((a) => a.c);
 }
 function soSomou(antes = [], depois = []) {
 	const ficam = new Set(limparAmostras(depois).map(chaveDaAmostra));
@@ -2533,6 +2556,7 @@ exports.aplicarNoIndicePendencias = aplicarNoIndicePendencias;
 exports.aplicarPlano = aplicarPlano;
 exports.arquivoDoCaminho = arquivoDoCaminho;
 exports.arquivosDoMapa = arquivosDoMapa;
+exports.audiosQueSairam = audiosQueSairam;
 exports.caminhoDaObra = caminhoDaObra;
 exports.caminhoDaPessoa = caminhoDaPessoa;
 exports.caminhosDasPessoas = caminhosDasPessoas;

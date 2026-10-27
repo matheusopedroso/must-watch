@@ -1,16 +1,24 @@
 /*
- * Amostras de voz do dublador (página da pessoa → "Ouvir", components/pessoa/ModalAmostrasVoz.vue):
- * trechos de vídeos do YouTube (vídeo de voz, entrevista, cena dublada), tocados no player
- * embutido do YouTube (domínio sem cookies). Nada de áudio guardado no app.
- *   pessoas/{id}.amostras → [{ v: código do vídeo, i: início (s), f: fim (s) | null, t: legenda }]
+ * Amostras de voz do dublador (página da pessoa → "Ouvir", components/pessoa/ModalAmostrasVoz.vue).
+ * Dois tipos na mesma lista (pessoas/{id}.amostras):
+ *   ÁUDIO   { c: caminho no Storage, a: link, d: duração (s), t: legenda } — o principal: só a voz.
+ *           O app corta o trecho no navegador e guarda só o áudio, em mp3 (services/audioAmostra.js):
+ *           amostras/{pessoa}/{código}.mp3, até MAX_DURACAO_AUDIO s (~240 KB a cada 30 s).
+ *   YOUTUBE { v: código do vídeo, i: início (s), f: fim (s) | null, t: legenda } — toca no player do
+ *           YouTube (domínio sem cookies), com o vídeo: o YouTube não deixa esconder a imagem.
  * Quem grava é o servidor (functions/amostrasVoz.js), para o admin e o editor: o editor só soma
- * (soSomou), o admin também tira. A mesma regra no app e no servidor (paraServidor.js).
- * Só regra; testes em tests/amostras-voz.test.mjs.
+ * (soSomou), o admin também tira (e o áudio sai do Storage junto). A mesma regra no app e no
+ * servidor (paraServidor.js). Só regra; testes em tests/amostras-voz.test.mjs.
  */
 import { idDoVideoYoutube, miniaturaYoutube } from './youtube'
 
 export const MAX_AMOSTRAS = 10
 export const MAX_DURACAO = 300 // um trecho, não o vídeo inteiro: até 5 minutos
+export const MAX_DURACAO_AUDIO = 45 // a amostra que fica guardada no app: curta
+// amostras/{id do TMDB ou "mw-nome"}/{código}.mp3
+const CAMINHO_AUDIO = /^amostras\/(\d{1,10}|mw-[a-z0-9-]{1,140})\/[a-z0-9]{8,40}\.mp3$/
+// o link do Storage (ou do emulador, em teste) daquele caminho
+const LINK_AUDIO = /^(https:\/\/firebasestorage\.googleapis\.com|http:\/\/(localhost|127\.0\.0\.1):\d+)\/v0\/b\//
 const MAX_INICIO = 6 * 3600
 const MAX_LEGENDA = 80
 
@@ -38,8 +46,22 @@ export function inicioDoLink(texto) {
 
 const inteiro = (n) => (Number.isFinite(Number(n)) ? Math.floor(Number(n)) : null)
 
+export const ehAudio = (a) => Boolean(a?.c)
+export const pessoaDoCaminho = (c) => String(c || '').match(CAMINHO_AUDIO)?.[1] || null
+
+/* um áudio no formato gravado, ou null (caminho ou link que não são do app) */
+function limparAudio(a) {
+  const c = String(a.c || '')
+  const link = String(a.a || '')
+  if (!CAMINHO_AUDIO.test(c) || !LINK_AUDIO.test(link) || !link.includes(encodeURIComponent(c)) || link.length > 600) return null
+  const d = Math.round(Number(a.d) * 10) / 10
+  const t = typeof a.t === 'string' ? a.t.trim().replace(/\s+/g, ' ').slice(0, MAX_LEGENDA) : ''
+  return { c, a: link, d: Number.isFinite(d) && d > 0 && d <= MAX_DURACAO_AUDIO + 1 ? d : null, t }
+}
+
 /* uma amostra no formato gravado, ou null (vídeo inválido) */
 export function limparAmostra(a = {}) {
+  if (a?.c) return limparAudio(a)
   const v = idDoVideoYoutube(a?.v)
   if (!v) return null
   const i = Math.min(Math.max(inteiro(a.i) ?? 0, 0), MAX_INICIO)
@@ -49,19 +71,43 @@ export function limparAmostra(a = {}) {
   return { v, i, f, t }
 }
 
-export const chaveDaAmostra = (a) => `${a?.v}|${a?.i}`
+export const chaveDaAmostra = (a) => (a?.c ? a.c : `${a?.v}|${a?.i}`)
 
-/* a lista gravada: sem repetir (mesmo vídeo e mesmo início) e no máximo MAX_AMOSTRAS */
-export function limparAmostras(lista) {
+/*
+ * A lista gravada: sem repetir (o mesmo áudio; o mesmo vídeo e o mesmo início) e no máximo
+ * MAX_AMOSTRAS. Com `pessoaId`, áudio guardado na pasta de OUTRA pessoa fica de fora.
+ */
+export function limparAmostras(lista, { pessoaId = null } = {}) {
   const vistas = new Set()
   const saida = []
   for (const bruta of Array.isArray(lista) ? lista : []) {
     const a = limparAmostra(bruta)
     if (!a || vistas.has(chaveDaAmostra(a))) continue
+    if (pessoaId !== null && ehAudio(a) && pessoaDoCaminho(a.c) !== String(pessoaId)) continue
     vistas.add(chaveDaAmostra(a))
     saida.push(a)
   }
   return saida.slice(0, MAX_AMOSTRAS)
+}
+
+/* os áudios que estavam e saíram da lista: o servidor apaga do Storage */
+export function audiosQueSairam(antes = [], depois = []) {
+  const ficam = new Set(limparAmostras(depois).filter(ehAudio).map((a) => a.c))
+  return limparAmostras(antes).filter((a) => ehAudio(a) && !ficam.has(a.c)).map((a) => a.c)
+}
+
+/* o caminho de um áudio novo: amostras/{pessoa}/{código aleatório}.mp3 */
+export function caminhoDeAudioNovo(pessoaId, aleatorio = Math.random) {
+  const codigo = Array.from({ length: 16 }, () => Math.floor(aleatorio() * 36).toString(36)).join('')
+  return `amostras/${pessoaId}/${codigo}.mp3`
+}
+
+/* o trecho escolhido no arquivo: início e fim dentro do áudio e até MAX_DURACAO_AUDIO s → { inicio, fim } | null */
+export function trechoDoAudio(inicio, fim, total) {
+  const i = segundosDe(inicio) ?? 0
+  const f = String(fim ?? '').trim() ? segundosDe(fim) : Math.min(total, i + MAX_DURACAO_AUDIO)
+  if (f === null || !(total > 0) || i < 0 || i >= total || f <= i) return null
+  return { inicio: i, fim: Math.min(f, total, i + MAX_DURACAO_AUDIO) }
 }
 
 /* o editor só soma: toda amostra que já estava continua na lista nova (a legenda pode mudar) */
@@ -89,9 +135,12 @@ export function formatarTempo(segundos) {
   return h ? `${h}:${String(m).padStart(2, '0')}:${resto}` : `${m}:${resto}`
 }
 
-export const trechoDaAmostra = (a) => (a?.f ? `${formatarTempo(a.i)} – ${formatarTempo(a.f)}` : `a partir de ${formatarTempo(a?.i)}`)
+export function trechoDaAmostra(a) {
+  if (ehAudio(a)) return a.d ? formatarTempo(a.d) : 'Áudio'
+  return a?.f ? `${formatarTempo(a.i)} – ${formatarTempo(a.f)}` : `a partir de ${formatarTempo(a?.i)}`
+}
 
-export const capaDaAmostra = (a) => miniaturaYoutube(a?.v)
+export const capaDaAmostra = (a) => (ehAudio(a) ? '' : miniaturaYoutube(a?.v))
 
 /* o player embutido, já no trecho (domínio sem cookies, como o trailer) */
 export const urlDoPlayer = (a) => `https://www.youtube-nocookie.com/embed/${a.v}?start=${a.i}${a.f ? `&end=${a.f}` : ''}&autoplay=1&rel=0&modestbranding=1&playsinline=1`

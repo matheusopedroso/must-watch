@@ -38,6 +38,18 @@ service firebase.storage {
       allow delete: if isAdmin();
     }
 
+    // Amostras de voz do dublador (página da pessoa → Ouvir): o app corta o trecho e envia só o
+    // áudio, em mp3 (services/audioAmostra.js). Admin e editores enviam; quem grava a lista e
+    // apaga o arquivo que sai dela é o servidor (functions/amostrasVoz.js). Até 45 s ≈ 360 KB.
+    match /amostras/{pessoa}/{arquivo} {
+      allow read: if true;
+      allow create: if (isAdmin() || (request.auth != null && request.auth.token.editor == true))
+        && arquivo.matches('[a-z0-9]{8,40}\\.mp3')
+        && request.resource.size < 600 * 1024
+        && request.resource.contentType == 'audio/mpeg';
+      allow delete: if isAdmin();
+    }
+
     // Cópia de segurança do cadastro (functions/copiaSeguranca.js): só o servidor grava,
     // só o admin lista e baixa (Admin → Integrações e testes → Cópia de segurança).
     match /backups/{caminho=**} {
