@@ -173,11 +173,11 @@ var LIMITES = {
 	traducao: 300,
 	midia: 300
 };
-var texto$2 = (v, max) => String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
+var texto$3 = (v, max) => String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
 function limparVersao(v) {
 	const saida = {};
 	for (const c of CAMPOS) {
-		const valor = texto$2(v?.[c], LIMITES[c]);
+		const valor = texto$3(v?.[c], LIMITES[c]);
 		if (valor) saida[c] = valor;
 	}
 	return saida;
@@ -206,6 +206,23 @@ function normalizarFicha(ficha) {
 	};
 	return { versoes: comIds(versoesLimpas).map(semNumero) };
 }
+var texto$2 = (v, max) => typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
+var idTmdb = (v) => Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null;
+function limparVoz(v = {}) {
+	const nome = texto$2(v.nome, 120);
+	if (!nome) return null;
+	const id = idTmdb(v.id);
+	return {
+		id,
+		local: id ? null : texto$2(v.local, 120) || idLocalDe(nome),
+		nome,
+		foto: texto$2(v.foto, 300),
+		estudio: texto$2(v.estudio, 120),
+		versoes: limparVersoesDoDublador(v.versoes),
+		origem: origemValida(v.origem)
+	};
+}
+var limparVozes = (lista) => (Array.isArray(lista) ? lista : []).map(limparVoz).filter(Boolean).slice(0, 80);
 //#endregion
 //#region src/utils/indiceCompacto.js
 var CAMPOS_OPCIONAIS = [
@@ -436,6 +453,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 	}, agora);
 	const fichaNova = normalizarFicha(extras.ficha);
 	if (fichaNova.versoes.length) docObra.ficha = fichaNova;
+	if (Array.isArray(extras.vozesAdicionais)) docObra.vozesAdicionais = limparVozes(extras.vozesAdicionais);
 	if (REVISOES.includes(extras.revisao)) docObra.revisao = {
 		status: extras.revisao,
 		em: agora
@@ -1506,7 +1524,8 @@ var dublagemParaHtml = (doc) => doc ? so(doc, [
 	"fonte",
 	"autoImport",
 	"ficha",
-	"revisao"
+	"revisao",
+	"vozesAdicionais"
 ]) : null;
 //#endregion
 //#region src/utils/correspondenciaWiki.js

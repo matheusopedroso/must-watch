@@ -1,0 +1,69 @@
+<script setup>
+/*
+ * Aba "Vozes adicionais" do Elenco (components/titulo/AbaElenco.vue): quem fez vozes na obra sem
+ * personagem nem ator ("Outras vozes" da ficha). Cada um leva para a página do dublador; embaixo
+ * do nome, a versão da dublagem (obras com mais de uma) ou o estúdio. O admin pode tirar uma voz.
+ * Vem no mesmo documento da dublagem que a página já leu: nenhuma leitura a mais.
+ * Regras em utils/vozesAdicionais.js.
+ */
+import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import CartaoPessoa from '@/components/CartaoPessoa.vue'
+import { useDublagensStore } from '@/stores/dublagens'
+import { usePessoasStore } from '@/stores/pessoas'
+import { useUiStore } from '@/stores/ui'
+import { versoesParaExibir } from '@/utils/fichaDublagem'
+import { rotaPessoa } from '@/utils/rotasPessoa'
+import { legendaDaVoz, pessoaDaVoz } from '@/utils/vozesAdicionais'
+
+const props = defineProps({
+  chave: { type: String, required: true },
+  ehAdmin: { type: Boolean, default: false },
+})
+
+const router = useRouter()
+const dublagens = useDublagensStore()
+const pessoasStore = usePessoasStore()
+const ui = useUiStore()
+
+const versoes = computed(() => versoesParaExibir(dublagens.fichaDe(props.chave)?.versoes || []))
+const vozes = computed(() => dublagens.vozesDe(props.chave).map((v) => ({
+  ...v,
+  pessoa: pessoaDaVoz(v),
+  cartao: { id: v.id, nome: v.nome, foto: v.id ? pessoasStore.fotoFinal(v.id, v.foto) : v.foto, personagem: legendaDaVoz(v, versoes.value) },
+})))
+
+// fotos do complemento local de quem é do TMDB (o mesmo cuidado dos cartões do elenco)
+watch(() => vozes.value.map((v) => v.id).filter(Boolean), (ids) => { if (ids.length) pessoasStore.carregarVarios(ids) }, { immediate: true })
+
+const abrir = (v) => {
+  const destino = v.id ? rotaPessoa(v.id) : rotaPessoa(v.local, { nome: v.nome })
+  if (destino) router.push(destino)
+}
+
+const tirando = ref('')
+async function tirar(v) {
+  if (tirando.value) return
+  if (!(await ui.confirmar({ titulo: `Tirar ${v.nome}?`, mensagem: 'Sai das vozes adicionais desta obra.', confirmar: 'Tirar', perigo: true }))) return
+  tirando.value = v.pessoa
+  try {
+    await dublagens.tirarVozAdicional(props.chave, v.pessoa)
+  } catch (erro) {
+    ui.avisar(`Não deu para tirar agora (${erro?.message || erro})`, { icone: 'aviso' })
+  } finally {
+    tirando.value = ''
+  }
+}
+</script>
+
+<template>
+  <div class="d-grid gap-sx">
+    <CartaoPessoa v-for="v in vozes" :key="v.pessoa" :pessoa="v.cartao" @abrir="abrir(v)">
+      <template v-if="ehAdmin" #extra>
+        <span class="pessoa-extra" role="button" :aria-disabled="Boolean(tirando)" @click.stop="tirar(v)">
+          {{ tirando === v.pessoa ? 'Tirando…' : 'Tirar' }}
+        </span>
+      </template>
+    </CartaoPessoa>
+  </div>
+</template>

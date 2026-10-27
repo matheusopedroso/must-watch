@@ -220,6 +220,19 @@ export async function listaDaPendencia(linhaPrevia, midia, estudioPadrao = null)
   return listaFinal({ existentes: [], dubladores, novos: dubladores, origem: linhaPrevia.origem }, estudioPadrao)
 }
 
+/*
+ * As vozes adicionais da prévia ("Outras vozes"): cada nome vira dublador do mesmo jeito que nas
+ * linhas (o do app, o do TMDB confirmado ou pessoa do app), 6 consultas por vez.
+ */
+export async function vozesDaPrevia(nomes = [], origem = 'ficha') {
+  const saida = []
+  for (let i = 0; i < nomes.length; i += 6) {
+    const lote = await Promise.all(nomes.slice(i, i + 6).map((nome) => dubladorNoTmdb({ nome }, []).catch(() => ({ id: null, nome, foto: null }))))
+    saida.push(...lote.map((d) => ({ id: d.id || null, local: d.local || null, nome: d.nome, foto: d.foto || null, corrigidoDe: d.corrigidoDe || null, origem })))
+  }
+  return saida
+}
+
 /* ------------------------------------------------------------------
  * Escolha automática da página
  * ------------------------------------------------------------------ */

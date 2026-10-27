@@ -10,6 +10,7 @@ import { origemValida } from '@/utils/origemDublagem'
 import { limparEstudiosPorTemporada, nomesDosEstudios } from '@/utils/estudiosDublagem'
 import { limparTemporadas } from '@/utils/temporadas'
 import { normalizarFicha } from '@/utils/fichaDublagem'
+import { limparVozes } from '@/utils/vozesAdicionais'
 import { limparVersoesDoDublador } from '@/utils/versoesDublagem'
 import { limparNomeEstudio } from '@/utils/nomeEstudio'
 import { entradaParaGravar } from '@/utils/indiceCompacto'
@@ -189,6 +190,8 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
   // ficha da dublagem (uma versão por estúdio); importação só grava se trouxe algo
   const fichaNova = normalizarFicha(extras.ficha)
   if (fichaNova.versoes.length) docObra.ficha = fichaNova
+  // vozes adicionais (utils/vozesAdicionais.js): a lista já somada às que estavam; troca a anterior
+  if (Array.isArray(extras.vozesAdicionais)) docObra.vozesAdicionais = limparVozes(extras.vozesAdicionais)
   // 'automatica' (importação sozinha) ou 'conferida' (com a prévia, ou marcada na aba Elenco)
   if (REVISOES.includes(extras.revisao)) docObra.revisao = { status: extras.revisao, em: agora }
   if (extras.autoImport?.status) {

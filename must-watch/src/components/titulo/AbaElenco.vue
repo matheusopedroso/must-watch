@@ -1,12 +1,12 @@
 <script setup>
 /*
- * Aba Elenco do título: principais × demais, busca (ator, personagem ou dublador),
+ * Aba Elenco do título: principais × demais × vozes adicionais (titulo/VozesAdicionais.vue), busca (ator, personagem ou dublador),
  * cobertura da dublagem e as ações de dublagem do admin. Os modais continuam na página:
  * aqui só se avisa o que abrir (emits).
  */
 import IconeApp from '@/components/IconeApp.vue'
 import BuscaLista from '@/components/BuscaLista.vue'
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
@@ -18,6 +18,9 @@ import TagPessoa from '@/components/TagPessoa.vue'
 import { buscarNomesLatinos, nomeLatinoDe } from '@/services/nomesLatinos'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import { ehDaWiki } from '@/utils/fontes'
+
+// só baixa quando alguém abre a aba "Vozes adicionais"
+const VozesAdicionais = defineAsyncComponent(() => import('@/components/titulo/VozesAdicionais.vue'))
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -67,10 +70,13 @@ const comFotoLocal = (p) => {
 const abaElenco = ref('principais')
 const qtdSecundario = ref(20)
 const elencoSecundario = computed(() => props.midia.elencoSecundario || [])
+// "Outras vozes" da ficha: dubladores sem personagem (vêm no documento da dublagem já lido)
+const totalVozes = computed(() => dublagens.vozesDe(props.midia.chave).length)
 const ABAS_ELENCO = computed(() => [
   { id: 'principais', rotulo: 'Principais', total: props.midia.elenco?.length || 0 },
-  { id: 'demais', rotulo: 'Demais atores', total: elencoSecundario.value.length },
-])
+  elencoSecundario.value.length && { id: 'demais', rotulo: 'Demais atores', total: elencoSecundario.value.length },
+  totalVozes.value && { id: 'vozes', rotulo: 'Vozes adicionais', total: totalVozes.value },
+].filter(Boolean))
 const restanteSecundario = computed(() => Math.max(0, elencoSecundario.value.length - qtdSecundario.value))
 
 // quantos já têm dublador (sem consulta: usa a dublagem já carregada)
@@ -88,10 +94,12 @@ const resultadosElenco = computed(() => (!buscandoElenco.value ? [] : [...(props
 
 const elencoAtual = computed(() => {
   if (buscandoElenco.value) return resultadosElenco.value
+  if (abaElenco.value === 'vozes') return []
   return abaElenco.value === 'demais' ? elencoSecundario.value.slice(0, qtdSecundario.value) : props.midia.elenco || []
 })
 const totalAbaElenco = computed(() => {
   if (buscandoElenco.value) return resultadosElenco.value.length
+  if (abaElenco.value === 'vozes') return totalVozes.value
   return abaElenco.value === 'demais' ? elencoSecundario.value.length : (props.midia.elenco?.length || 0)
 })
 
@@ -156,14 +164,15 @@ watchDebounced(elencoAtual, (lista) => {
       <BuscaLista v-model="buscaElenco" placeholder="Buscar ator, personagem ou dublador" rotulo="Buscar no elenco" />
 
       <Abas
-        v-if="elencoSecundario.length && !buscandoElenco"
+        v-if="ABAS_ELENCO.length > 1 && !buscandoElenco"
         v-model="abaElenco"
         :abas="ABAS_ELENCO"
         rotulo="Categorias do elenco"
         esquerda
       />
 
-      <div class="elenco">
+      <VozesAdicionais v-if="abaElenco === 'vozes' && !buscandoElenco" :chave="midia.chave" :eh-admin="ehAdmin" />
+      <div v-else class="elenco">
         <CartaoPessoa
           v-for="p in elencoAtual"
           :key="`${abaElenco}-${p.id || p.nome + p.personagem}`"

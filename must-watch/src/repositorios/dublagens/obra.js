@@ -6,6 +6,7 @@
 export {
   carregarDublagensFirebase as carregarDublagens,
   gravarVersoesConsertadasFirebase as gravarVersoesConsertadas,
+  gravarVozesAdicionaisFirebase as gravarVozesAdicionais,
   marcarAutoImportFirebase as marcarAutoImport,
   marcarRevisaoFirebase as marcarRevisao,
   salvarDublagensEmLoteFirebase as salvarDublagensEmLote,

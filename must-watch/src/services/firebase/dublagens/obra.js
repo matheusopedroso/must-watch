@@ -4,6 +4,7 @@
 */
 import { nomeParaExibir } from '@/services/nomesLatinos'
 import { normalizarFicha } from '@/utils/fichaDublagem'
+import { limparVozes } from '@/utils/vozesAdicionais'
 import { REVISOES, limparFonte, montarGravacoesDublagem as montarGravacoes } from '@/utils/gravacoesDublagem'
 import { avisoDosLimites, conferirLimites, gravacoesComLimite } from '@/utils/limitesDublagem'
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
@@ -47,7 +48,7 @@ export async function salvarFichaDublagemFirebase(chave, ficha = {}) {
 }
 
 export async function carregarDublagensFirebase(chave) {
-  const vazio = { atores: {}, fonte: null, autoImport: null, ficha: null, revisao: null }
+  const vazio = { atores: {}, fonte: null, autoImport: null, ficha: null, revisao: null, vozesAdicionais: [] }
   if (!firebaseConfigurado || !chave) return vazio
 
   // a página do título já trouxe a dublagem no HTML (functions/previaLink.js): sem leitura
@@ -76,6 +77,7 @@ function lerDocumentoDublagem(dados) {
       ? { status: String(dados.autoImport.status), em: Number(dados.autoImport.em) || 0 }
       : null,
     ficha: dados.ficha && typeof dados.ficha === 'object' ? normalizarFicha(dados.ficha) : null,
+    vozesAdicionais: limparVozes(dados.vozesAdicionais),
     // conferida por você ou importada sozinha (lista "Para conferir" da Auditoria)
     revisao: REVISOES.includes(dados.revisao?.status) ? { status: dados.revisao.status, em: Number(dados.revisao.em) || 0 } : null,
   }
@@ -175,6 +177,20 @@ async function motivoDaRecusa(contexto, lote, obra = {}) {
 /* Um ator só (modal de cadastro manual) */
 export async function salvarDublagemFirebase(chave, ator, lista = [], anteriores = [], obra = {}) {
   return salvarDublagensEmLoteFirebase(chave, [{ ator, lista, anteriores }], obra)
+}
+
+/*
+ * Vozes adicionais da obra (utils/vozesAdicionais.js) sem mexer no resto: a importação que só
+ * trouxe vozes e o admin tirando uma na aba Elenco. Lista vazia apaga o campo. 1 gravação.
+ */
+export async function gravarVozesAdicionaisFirebase(chave, vozes = []) {
+  if (!firebaseConfigurado || !chave) return false
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return false
+  const { doc, setDoc, deleteField } = contexto.firestore
+  const lista = limparVozes(vozes)
+  await setDoc(doc(contexto.db, 'dublagens', String(chave)), { chave: String(chave), vozesAdicionais: lista.length ? lista : deleteField() }, { merge: true })
+  return true
 }
 
 /*

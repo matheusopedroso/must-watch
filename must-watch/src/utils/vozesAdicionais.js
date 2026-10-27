@@ -1,0 +1,87 @@
+/*
+ * Vozes adicionais da obra ("Outras vozes" da ficha / DubLanet, "Vozes adicionais" da wiki): os
+ * dubladores que fizeram vozes sem personagem nem ator no elenco. Ficam num campo próprio da obra,
+ * fora dos atores (que são do TMDB):
+ *   dublagens/{obra}.vozesAdicionais → [{ id, local, nome, foto, estudio, versoes, origem }]
+ * Aparecem na aba "Vozes adicionais" do Elenco (components/titulo/AbaElenco.vue). A importação
+ * SOMA às que já estavam (pela pessoa), como a ficha (utils/fichaDublagem.js → juntarFichas).
+ * Só regra; testes em tests/vozes-adicionais.test.mjs.
+ */
+import { idLocalDe } from '@/utils/pessoaLocal'
+import { origemValida } from '@/utils/origemDublagem'
+import { limparVersoesDoDublador, trocarIdsDasVersoes } from '@/utils/versoesDublagem'
+
+export const MAX_VOZES_ADICIONAIS = 80
+const texto = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
+const idTmdb = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null)
+
+/* a mesma pessoa, com ou sem TMDB (a mesma conta do resto da dublagem) */
+export const pessoaDaVoz = (v) => (idTmdb(v?.id) ? `t${idTmdb(v.id)}` : `l${v?.local || idLocalDe(v?.nome) || ''}`)
+
+/* uma voz no formato gravado (sem nome, não entra) */
+export function limparVoz(v = {}) {
+  const nome = texto(v.nome, 120)
+  if (!nome) return null
+  const id = idTmdb(v.id)
+  return {
+    id,
+    local: id ? null : (texto(v.local, 120) || idLocalDe(nome)),
+    nome,
+    foto: texto(v.foto, 300),
+    estudio: texto(v.estudio, 120),
+    versoes: limparVersoesDoDublador(v.versoes),
+    origem: origemValida(v.origem),
+  }
+}
+
+export const limparVozes = (lista) => (Array.isArray(lista) ? lista : []).map(limparVoz).filter(Boolean).slice(0, MAX_VOZES_ADICIONAIS)
+
+/*
+ * As vozes que já estavam + as que vieram na importação (pela pessoa: não repete). Os ids de versão
+ * das que vieram são os da ficha importada → `mapa` leva aos da ficha final; ficha de uma versão só
+ * (`unica`) = todas nela. Quem já estava ganha a versão nova (fez vozes nas duas dublagens).
+ */
+export function juntarVozes(atuais = [], novas = [], { mapa = null, unica = null } = {}) {
+  const versoesDaNova = (v) => {
+    if (!mapa) return limparVersoesDoDublador(v.versoes)
+    const ids = trocarIdsDasVersoes(v.versoes, mapa)
+    return ids.length ? ids : unica ? [unica] : []
+  }
+  const saida = limparVozes(atuais)
+  const indice = new Map(saida.map((v, i) => [pessoaDaVoz(v), i]))
+  for (const bruta of novas || []) {
+    const v = limparVoz(bruta)
+    if (!v) continue
+    const versoes = versoesDaNova({ ...bruta, versoes: v.versoes })
+    const i = indice.get(pessoaDaVoz(v))
+    if (i === undefined) {
+      if (saida.length >= MAX_VOZES_ADICIONAIS) continue
+      indice.set(pessoaDaVoz(v), saida.push({ ...v, versoes }) - 1)
+      continue
+    }
+    const atual = saida[i]
+    saida[i] = {
+      ...atual,
+      foto: atual.foto || v.foto,
+      estudio: atual.estudio || v.estudio,
+      // sem versão marcada valia para todas: continua assim
+      versoes: atual.versoes.length && versoes.length ? [...new Set([...atual.versoes, ...versoes])].sort() : (atual.versoes.length ? atual.versoes : []),
+    }
+  }
+  return saida
+}
+
+/* tirar uma voz (admin, na aba): pela pessoa */
+export const semAVoz = (vozes = [], pessoa) => limparVozes(vozes).filter((v) => pessoaDaVoz(v) !== pessoa)
+
+/*
+ * O que aparece embaixo do nome na aba: com mais de uma dublagem na ficha, a(s) versão(ões) da voz
+ * (versoes = versoesParaExibir da ficha: [{ id, rotulo }]); senão, o estúdio, ou "Vozes adicionais".
+ */
+export function legendaDaVoz(v, versoes = []) {
+  if (versoes.length > 1 && v?.versoes?.length) {
+    const rotulos = versoes.filter((x) => v.versoes.includes(x.id)).map((x) => x.rotulo)
+    if (rotulos.length) return rotulos.join(' · ')
+  }
+  return v?.estudio || 'Vozes adicionais'
+}

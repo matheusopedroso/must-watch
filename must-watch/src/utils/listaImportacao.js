@@ -7,6 +7,7 @@
 import { normalizarNome } from '@/services/dublagemWiki/marcacao'
 import { juntarFichas, normalizarFicha } from '@/utils/fichaDublagem'
 import { trocarIdsDasVersoes, versoesDoDublador } from '@/utils/versoesDublagem'
+import { juntarVozes } from '@/utils/vozesAdicionais'
 
 export const mesmoDublador = (a, b) =>
   (a.id && b.id && Number(a.id) === Number(b.id)) || normalizarNome(a.nome) === normalizarNome(b.nome)
@@ -51,17 +52,23 @@ export function listaFinal(linha, estudioPadrao = null, { mapa = null, unica = n
 /*
  * O que a importação grava (modal, automática e em lote): os dubladores de cada linha e a ficha
  * SOMADA à que a obra já tem (utils/fichaDublagem.js → juntarFichas). Uma ficha de uma versão só
- * sem estúdio ganha o estúdio escolhido na prévia. → { entradas, ficha }
+ * sem estúdio ganha o estúdio escolhido na prévia. As vozes adicionais escolhidas na prévia (`vozes`)
+ * somam às da obra (utils/vozesAdicionais.js), na versão da ficha importada.
+ * → { entradas, ficha, vozesAdicionais (null = não mexe) }
  */
-export function entradasDaImportacao(linhas, estudioPadrao = null, fichaImportada = null, fichaAtual = null) {
+export function entradasDaImportacao(linhas, estudioPadrao = null, fichaImportada = null, fichaAtual = null, { vozes = [], vozesAtuais = [] } = {}) {
   const vinda = normalizarFicha(fichaImportada)
-  if (!vinda.versoes.length) return { entradas: linhas.map((l) => ({ ator: l.ator, lista: listaFinal(l, estudioPadrao) })), ficha: null }
+  const comEstudio = (vozes || []).map((v) => ({ ...v, estudio: v.estudio || estudioPadrao || null }))
+  const somarVozes = (opcoes) => (comEstudio.length ? juntarVozes(vozesAtuais, comEstudio, opcoes) : null)
+  if (!vinda.versoes.length) {
+    return { entradas: linhas.map((l) => ({ ator: l.ator, lista: listaFinal(l, estudioPadrao) })), ficha: null, vozesAdicionais: somarVozes() }
+  }
   if (vinda.versoes.length === 1 && !vinda.versoes[0].estudio && estudioPadrao) vinda.versoes[0].estudio = estudioPadrao
   const versoesAtuais = normalizarFicha(fichaAtual).versoes
   const { ficha, mapa } = juntarFichas(versoesAtuais.length ? { versoes: versoesAtuais } : null, vinda)
   const unica = vinda.versoes.length === 1 ? mapa[vinda.versoes[0].id] || null : null
   const opcoes = { mapa, unica, versoesAtuais }
-  return { entradas: linhas.map((l) => ({ ator: l.ator, lista: listaFinal(l, estudioPadrao, opcoes) })), ficha }
+  return { entradas: linhas.map((l) => ({ ator: l.ator, lista: listaFinal(l, estudioPadrao, opcoes) })), ficha, vozesAdicionais: somarVozes({ mapa, unica }) }
 }
 
 /* Estúdios que a importação vai usar (para cadastrar no seletor) */

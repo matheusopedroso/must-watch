@@ -3,6 +3,7 @@
 */
 import { normalizarNome } from './marcacao.js'
 import { naoEhNomeDePessoa } from '../../utils/nomeDePessoa.js'
+import { nomesDasOutrasVozes } from '../../utils/outrasVozes.js'
 
 /* ------------------------------------------------------------------
  * Texto simples colado (fichas de dublagem fora da wiki), ex.:
@@ -99,7 +100,9 @@ export function interpretarTextoSimples(texto) {
   let campoAberto = null   // cabeçalho "ESTÚDIO:" cujo valor vem na próxima linha
   let temporadaSecao = null // "4ª Temporada"
 
+  const adicionais = [] // "Outras vozes:" — vozes sem personagem (utils/vozesAdicionais.js)
   const guardarFicha = (campo, valor) => {
+    if (/^(outras vozes|vozes adicionais)/i.test(campo)) { adicionais.push(...nomesDasOutrasVozes(valor)); return }
     const v = String(valor || '').replace(/\*+/g, '').trim().slice(0, 300)
     if (!v) return
     if (/^(dire[cç][aã]o|diretora?)\b/i.test(campo)) ficha.direcao = ficha.direcao || v
@@ -193,5 +196,5 @@ export function interpretarTextoSimples(texto) {
       }
     }
   }
-  return { estudios: [...new Set(estudios.map((e) => e.nome))], linhas: [...porAtor.values()], adicionais: [], ficha }
+  return { estudios: [...new Set(estudios.map((e) => e.nome))], linhas: [...porAtor.values()], adicionais: nomesDasOutrasVozes(adicionais.join(', ')), ficha }
 }

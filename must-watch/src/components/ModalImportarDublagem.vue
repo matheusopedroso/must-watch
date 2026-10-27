@@ -7,7 +7,8 @@ import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { WIKI_NOME } from '@/utils/fontes'
 import { fonteDublanet, idDoTopicoDublanet, soLinkDublanet } from '@/utils/fichaDublanet'
 import { buscarPaginasWiki, fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki/api'
-import { elencoParaEscolher, entradasDaImportacao, escolherAtor, estudiosUsados, listaDaPendencia, montarLinhas } from '@/services/importarDublagem'
+import { elencoParaEscolher, entradasDaImportacao, escolherAtor, estudiosUsados, listaDaPendencia, montarLinhas, vozesDaPrevia } from '@/services/importarDublagem'
+import { pessoaDaVoz } from '@/utils/vozesAdicionais'
 import { idDaPendencia, linkElencoNoTmdb, pendenciaDaLinha } from '@/utils/pendenciasDublagem'
 import { useContaStore } from '@/stores/conta'
 import { registrarEdicaoVista } from '@/utils/paginasAlteradas'
@@ -98,9 +99,30 @@ async function lembrarEscolhas() {
   }
 }
 
+/*
+ * Vozes adicionais ("Outras vozes" da ficha, "Vozes adicionais" da wiki): o admin vê os nomes já
+ * ligados a um dublador e escolhe quais entram (utils/vozesAdicionais.js). Quem já está na obra
+ * aparece marcado e não conta de novo.
+ */
+const vozes = ref([]) // [{ id, local, nome, foto, corrigidoDe, origem, marcada, ja }]
+const buscandoVozes = ref(false)
+const vozesEscolhidas = computed(() => vozes.value.filter((v) => v.marcada && !v.ja))
+async function lerVozes(nomes, origem) {
+  vozes.value = []
+  if (!guardaPendencias.value || !nomes?.length) return
+  buscandoVozes.value = true
+  try {
+    const ja = new Set(dublagens.vozesDe(props.midia?.chave).map(pessoaDaVoz))
+    vozes.value = (await vozesDaPrevia(nomes.slice(0, 80), origem)).map((v) => ({ ...v, ja: ja.has(pessoaDaVoz(v)), marcada: true }))
+  } finally {
+    buscandoVozes.value = false
+  }
+}
+
 const textoImportar = computed(() => {
   if (salvando.value) return 'Importando…'
   if (!selecionadas.value.length && pendentes.value.length) return `Guardar ${pendentes.value.length} pendente${pendentes.value.length === 1 ? '' : 's'}`
+  if (!selecionadas.value.length && vozesEscolhidas.value.length) return `Importar ${vozesEscolhidas.value.length} ${vozesEscolhidas.value.length === 1 ? 'voz adicional' : 'vozes adicionais'}`
   return `Importar ${selecionadas.value.length}`
 })
 const nadaNovo = computed(() => etapa.value === 'previa' && !linhas.value.some((l) => l.situacao === 'novo' || l.situacao === 'soma'))
@@ -227,12 +249,13 @@ async function montarPrevia(wikitexto, fonteEscolhida, origem = 'ficha') {
     ? await import('@/repositorios/dublagens/pendencias').then((m) => m.lerEscolhas(props.midia?.chave)).catch(() => ({}))
     : {}
   const resultado = await montarLinhas(wikitexto, props.midia, existentesDe, { escolhas, origem })
-  if (!resultado.linhas.length) {
+  if (!resultado.linhas.length && !resultado.adicionais?.length) {
     erro.value = 'Não encontrei dubladores no texto. Na ficha, use uma linha por ator: "Ator: Dublador".'
     return
   }
   linhas.value = resultado.linhas
-  adicionais.value = resultado.adicionais
+  adicionais.value = resultado.adicionais || []
+  await lerVozes(adicionais.value, origem)
   // estúdio padrão: o do infobox quando é um só (colunas por estúdio já vêm preenchidas)
   estudio.value = resultado.estudios.length === 1 ? resultado.estudios[0] : ''
   estudiosDaPagina.value = resultado.estudios
@@ -268,15 +291,21 @@ async function guardarPendencias(padrao) {
 }
 
 async function importar() {
-  if ((!selecionadas.value.length && !pendentes.value.length) || salvando.value) return
+  if ((!selecionadas.value.length && !pendentes.value.length && !vozesEscolhidas.value.length) || salvando.value) return
   salvando.value = true
   const padrao = estudio.value.trim() || null
+  const chave = props.midia?.chave
+  // as vozes adicionais escolhidas, somadas às da obra (na versão da ficha importada)
+  const opcoesVozes = { vozes: vozesEscolhidas.value, vozesAtuais: dublagens.vozesDe(chave) }
 
-  // só pendências (nenhuma linha nova para gravar agora)
+  // nenhuma linha nova: só pendências e/ou vozes adicionais
   if (!selecionadas.value.length) {
-    const guardadas = await guardarPendencias(padrao)
+    const guardadas = pendentes.value.length ? await guardarPendencias(padrao) : 0
+    const { vozesAdicionais } = entradasDaImportacao([], padrao, fichaDublagem.value, dublagens.fichaDe(chave), opcoesVozes)
+    const vozesOk = vozesAdicionais ? await dublagens.salvarVozesAdicionais(chave, vozesAdicionais).catch(() => false) : false
     salvando.value = false
-    emit('concluido', { importados: 0, total: 0, aviso: guardadas ? avisoPendentes(guardadas) : 'Não deu para guardar as pendências agora.' })
+    const partes = [vozesOk && `${vozesEscolhidas.value.length} ${vozesEscolhidas.value.length === 1 ? 'voz adicional' : 'vozes adicionais'} ✓`, guardadas && avisoPendentes(guardadas)].filter(Boolean)
+    emit('concluido', { importados: 0, total: 0, aviso: partes.join(' · ') || 'Não deu para gravar agora.' })
     return
   }
 
@@ -284,13 +313,13 @@ async function importar() {
   for (const nome of estudiosUsados(selecionadas.value, padrao)) await estudios.adicionar(nome)
 
   // tudo num lote só: cada documento é gravado uma única vez; a ficha soma à que a obra já tem
-  const { entradas, ficha } = entradasDaImportacao(selecionadas.value, padrao, fichaDublagem.value, dublagens.fichaDe(props.midia?.chave))
+  const { entradas, ficha, vozesAdicionais } = entradasDaImportacao(selecionadas.value, padrao, fichaDublagem.value, dublagens.fichaDe(chave), opcoesVozes)
   const r = await dublagens.definirLote(
-    props.midia?.chave,
+    chave,
     entradas,
     props.midia,
     // com a prévia na tela, quem importa confere: a dublagem já entra como conferida
-    { ...(fonte.value ? { fonte: fonte.value } : {}), ...(ficha ? { ficha } : {}), revisao: 'conferida' },
+    { ...(fonte.value ? { fonte: fonte.value } : {}), ...(ficha ? { ficha } : {}), ...(vozesAdicionais ? { vozesAdicionais } : {}), revisao: 'conferida' },
   )
 
   const ok = r === true || Boolean(r?.ok)
@@ -452,9 +481,25 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
         </label>
       </div>
 
-      <p v-if="adicionais.length" class="aviso">
-        {{ adicionais.length }} {{ adicionais.length === 1 ? 'voz adicional' : 'vozes adicionais' }} na página
-        não {{ adicionais.length === 1 ? 'é importada' : 'são importadas' }} (não têm ator ligado).
+      <!-- vozes adicionais ("Outras vozes"): o admin escolhe quais entram (aba "Vozes adicionais" do Elenco) -->
+      <section v-if="guardaPendencias && (vozes.length || buscandoVozes)" class="d-grid gap-sx m-t-default" aria-labelledby="previa-vozes">
+        <h3 id="previa-vozes" class="section-kicker m-0">Vozes adicionais · {{ vozesEscolhidas.length }} de {{ vozes.filter((v) => !v.ja).length }}</h3>
+        <p v-if="buscandoVozes" class="aviso m-0">Procurando os dubladores…</p>
+        <div v-else class="d-flex flex-wrap gap-sx">
+          <button
+            v-for="v in vozes"
+            :key="v.nome"
+            class="chip"
+            :class="{ ativo: v.marcada && !v.ja }"
+            type="button"
+            :disabled="v.ja"
+            :title="v.ja ? 'Já está nas vozes adicionais desta obra' : v.corrigidoDe ? `Escrito “${v.corrigidoDe}” na ficha` : (v.id ? 'Dublador do TMDB' : 'Pessoa do app (sem TMDB)')"
+            @click="v.marcada = !v.marcada"
+          >{{ v.nome }}<template v-if="v.ja"> ✓</template></button>
+        </div>
+      </section>
+      <p v-else-if="adicionais.length" class="aviso">
+        {{ adicionais.length }} {{ adicionais.length === 1 ? 'voz adicional' : 'vozes adicionais' }} na página: só o admin importa.
       </p>
 
       <!-- o que não veio certo: o caso vai para o admin, com o texto da página -->
@@ -471,7 +516,7 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
 
       <div class="acoes">
         <button class="btn-secundario" type="button" :disabled="salvando" @click="etapa = 'busca'">Voltar</button>
-        <button class="btn-principal" type="button" :aria-busy="salvando" :disabled="salvando || (!selecionadas.length && !pendentes.length)" @click="importar">
+        <button class="btn-principal" type="button" :aria-busy="salvando" :disabled="salvando || buscandoVozes || (!selecionadas.length && !pendentes.length && !vozesEscolhidas.length)" @click="importar">
           {{ textoImportar }}
         </button>
       </div>
