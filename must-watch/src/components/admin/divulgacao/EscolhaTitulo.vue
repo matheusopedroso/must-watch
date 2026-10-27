@@ -49,8 +49,8 @@ async function escolher(m) {
   aviso.value = ''
   carregando.value = true
   try {
-    const { carregarDublagensFirebase } = await import('@/services/firebase/dublagens/obra')
-    const [ficha, dublagem] = await Promise.all([detalhes(m.tipo, m.id, { comNotas: false }), carregarDublagensFirebase(m.chave)])
+    const { carregarDublagens } = await import('@/repositorios/dublagens/obra')
+    const [ficha, dublagem] = await Promise.all([detalhes(m.tipo, m.id, { comNotas: false }), carregarDublagens(m.chave)])
     const dados = {
       atores: dublagem.atores,
       elenco: [...(ficha.elenco || []), ...(ficha.elencoSecundario || [])],

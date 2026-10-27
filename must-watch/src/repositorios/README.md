@@ -1,0 +1,29 @@
+# src/repositorios — a camada de dados do app
+
+O app (stores, composables, componentes, telas) lê e grava **por aqui**, com nomes que não falam
+de banco: `carregarDublagens`, `salvarPerfilDublador`… Cada arquivo só **reexporta** a implementação
+de hoje, o Firestore (`src/services/firebase/`).
+
+**Por quê:** para o banco poder mudar um dia (uma API própria com PostgreSQL ou MongoDB num
+container, por exemplo) sem mexer no resto do app. Trocar o banco de uma área = trocar a origem
+do reexporte no arquivo dela. Dá para trocar por área e voltar atrás.
+
+## Como está organizado
+
+Um arquivo por assunto, no mesmo desenho de `services/firebase/` — assim o app continua baixando
+cada parte só quando precisa (os `import()` sob demanda não juntam tudo num arquivo só).
+
+| Área | Arquivos | Situação |
+|---|---|---|
+| Dublagem | `dublagens/obra.js`, `dubladores.js`, `exclusoes.js`, `importacao.js`, `pendencias.js` | migrada |
+
+As outras áreas ainda importam `services/firebase/` direto e vão passando para cá, uma por pacote.
+O teste `tests/repositorios.test.mjs` garante que uma área migrada não volte a falar com o
+Firestore fora daqui.
+
+## Regras
+
+- Nada aqui conhece o Firestore: sem `doc()`, sem `Timestamp`, sem referência. Entra e sai dado puro.
+- O login continua no Firebase Auth (`services/firebase/base.js`): uma API nova confere o mesmo token.
+- Regras de gravação que valem para o app e para o servidor ficam em `src/utils/` (ex.:
+  `gravacoesDublagem.js`), sem saber qual banco grava.

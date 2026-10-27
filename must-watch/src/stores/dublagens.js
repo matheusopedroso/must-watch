@@ -8,9 +8,9 @@ import { origemValida } from '@/utils/origemDublagem'
 import { idDaPessoa, idLocalDe } from '@/utils/pessoaLocal'
 import { anotarDublagens } from '@/composables/useObrasDubladas'
 import { CHAVE_CACHE_DUBLAGENS } from '@/utils/vozes'
-import { carregarDublagensFirebase, marcarAutoImportFirebase, marcarRevisaoFirebase, salvarDublagensEmLoteFirebase, salvarFichaDublagemFirebase } from '@/services/firebase/dublagens/obra'
-import { carregarPerfilEDublagensDoDubladorFirebase, salvarPerfilDubladorFirebase, carregarDubladoresDoAtorFirebase, sincronizarPessoaFirebase, transferirDublagensFirebase } from '@/services/firebase/dublagens/dubladores'
-import { apagarDublagemObraFirebase, excluirDubladorFirebase, desligarDubladorDoTmdbFirebase } from '@/services/firebase/dublagens/exclusoes'
+import * as dadosObra from '@/repositorios/dublagens/obra'
+import * as dadosDubladores from '@/repositorios/dublagens/dubladores'
+import * as dadosExclusoes from '@/repositorios/dublagens/exclusoes'
 import { limparNomeEstudio } from '@/services/firebase/estudios'
 import { useContaStore } from '@/stores/conta'
 
@@ -75,7 +75,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (valido && !forcar) return dados.value[chave]
 
     try {
-      const { atores, fonte, autoImport, ficha, revisao } = await carregarDublagensFirebase(chave)
+      const { atores, fonte, autoImport, ficha, revisao } = await dadosObra.carregarDublagens(chave)
       revisoes.value = { ...revisoes.value, [chave]: revisao }
       dados.value = { ...dados.value, [chave]: atores }
       fontes.value = { ...fontes.value, [chave]: fonte }
@@ -93,7 +93,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   async function apagarObra(chave) {
     // editor: apagar a obra inteira vira pedido para o admin
     if (viaEditor()) return pedir({ tipo: 'obra', chave })
-    const resultado = await apagarDublagemObraFirebase(chave)
+    const resultado = await dadosExclusoes.apagarDublagemObra(chave)
     if (!resultado) return null
     anotarDublagens([[chave, false, true]])
     dados.value = { ...dados.value, [chave]: {} }
@@ -107,7 +107,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
 
   // Exclui um dublador de todas as obras; as obras afetadas são relidas ao abrir
   async function excluirDublador(id) {
-    const resultado = await excluirDubladorFirebase(id)
+    const resultado = await dadosExclusoes.excluirDublador(id)
     if (resultado) esquecer(resultado.obras)
     return resultado
   }
@@ -124,7 +124,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   /* a conferência da dublagem da obra: { status: 'automatica' | 'conferida', em } ou null (cadastrada à mão) */
   const revisaoDe = (chave) => (chave ? revisoes.value?.[chave] || null : null)
   async function marcarConferida(chave) {
-    const ok = await marcarRevisaoFirebase(chave, 'conferida')
+    const ok = await dadosObra.marcarRevisao(chave, 'conferida')
     if (ok) revisoes.value = { ...revisoes.value, [chave]: { status: 'conferida', em: Date.now() } }
     return ok
   }
@@ -137,7 +137,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   // obra: { titulo, poster, ano } para a aba "Direção de dublagem" já mostrar a obra
   async function salvarFicha(chave, ficha, obra = {}) {
     if (viaEditor()) return salvarFichaDoEditor(chave, ficha)
-    const limpa = await salvarFichaDublagemFirebase(chave, ficha)
+    const limpa = await dadosObra.salvarFichaDublagem(chave, ficha)
     if (limpa) {
       fichas.value = { ...fichas.value, [chave]: limpa.versoes.length ? limpa : null }
       atualizarCreditos(chave, limpa, obra)
@@ -185,7 +185,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   async function marcarTentativa(chave, status, pagina = null) {
     tentativas.value = { ...tentativas.value, [chave]: { status, em: Date.now() } }
     try {
-      await marcarAutoImportFirebase(chave, status, pagina)
+      await dadosObra.marcarAutoImport(chave, status, pagina)
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível registrar a tentativa de importação:', erro)
     }
@@ -292,7 +292,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
         }
       } else {
         // a ficha já gravada dá o estúdio de cada versão ao índice do dublador (página do estúdio)
-        const ok = await salvarDublagensEmLoteFirebase(chave, completas, obra, { versoesDaObra: fichaDe(chave)?.versoes || [], ...extras })
+        const ok = await dadosObra.salvarDublagensEmLote(chave, completas, obra, { versoesDaObra: fichaDe(chave)?.versoes || [], ...extras })
         if (!ok) return false
         if (extras.ficha) atualizarCreditos(chave, normalizarFicha(extras.ficha), obra) // importação com ficha
       }
@@ -345,7 +345,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
       return { obras: porDublador[dubladorId], perfil: perfilPorDublador[dubladorId] }
     }
     try {
-      const resultado = await carregarPerfilEDublagensDoDubladorFirebase(dubladorId)
+      const resultado = await dadosDubladores.carregarPerfilEDublagensDoDublador(dubladorId)
       porDublador[dubladorId] = resultado.obras
       perfilPorDublador[dubladorId] = resultado.perfil
       return resultado
@@ -368,7 +368,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   async function salvarPerfilDublador(dubladorId, perfil) {
     if (!dubladorId) return false
     try {
-      const ok = await salvarPerfilDubladorFirebase(dubladorId, perfil)
+      const ok = await dadosDubladores.salvarPerfilDublador(dubladorId, perfil)
       if (!ok) return false
       perfilPorDublador[dubladorId] = {
         falecido: perfil.falecido === true,
@@ -388,7 +388,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
     if (!atorId) return []
     if (porAtor[atorId]) return porAtor[atorId]
     try {
-      porAtor[atorId] = await carregarDubladoresDoAtorFirebase(atorId)
+      porAtor[atorId] = await dadosDubladores.carregarDubladoresDoAtor(atorId)
       return porAtor[atorId]
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível carregar os dubladores do ator:', erro)
@@ -402,7 +402,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
    */
   async function sincronizarPessoa(pessoaId, dadosPessoa) {
     try {
-      const total = await sincronizarPessoaFirebase(pessoaId, dadosPessoa)
+      const total = await dadosDubladores.sincronizarPessoa(pessoaId, dadosPessoa)
       const id = Number(pessoaId)
       delete porDublador[id]
       delete perfilPorDublador[id]
@@ -442,7 +442,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   /* Transfere dublagens de uma pessoa para outra (ex.: homônimo errado da importação) */
   async function transferirDublagens(origemId, destino, chavesIndice) {
     try {
-      const r = await transferirDublagensFirebase(origemId, destino, chavesIndice)
+      const r = await dadosDubladores.transferirDublagens(origemId, destino, chavesIndice)
       esquecerTransferencia(origemId, destino?.id ? Number(destino.id) : (destino?.local || idLocalDe(destino?.nome || '')), r)
       return { ok: true, ...r }
     } catch (erro) {
@@ -457,7 +457,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
    */
   async function desligarDoTmdb(pessoaId, nome) {
     try {
-      const r = await desligarDubladorDoTmdbFirebase(pessoaId, nome)
+      const r = await dadosExclusoes.desligarDubladorDoTmdb(pessoaId, nome)
       if (!r) return null
       esquecerTransferencia(Number(pessoaId), r.destinoId, r)
       return r

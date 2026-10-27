@@ -35,8 +35,8 @@ async function lerNovasDublagens(dubladores) {
   const salvo = novasGuardadas.ler()
   if (salvo?.ids === ids) return salvo.novas
   // sob demanda: o módulo das dublagens não entra na abertura (o menu de avisos é montado nela)
-  const { carregarDublagensDoDubladorFirebase } = await import('@/services/firebase/dublagens/dubladores')
-  const listas = await Promise.all(dubladores.map((d) => carregarDublagensDoDubladorFirebase(d.id)
+  const { carregarDublagensDoDublador } = await import('@/repositorios/dublagens/dubladores')
+  const listas = await Promise.all(dubladores.map((d) => carregarDublagensDoDublador(d.id)
     .then((obras) => novasDublagens(obras, d))
     .catch(() => null)))
   const novas = listas.filter(Boolean).flat()

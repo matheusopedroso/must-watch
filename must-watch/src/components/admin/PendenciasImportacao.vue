@@ -26,13 +26,13 @@ const obras = computed(() => Object.entries(indice.value || {})
   .sort((a, b) => b.sugestoes - a.sugestoes || (a.desde || 0) - (b.desde || 0)))
 const total = computed(() => obras.value.reduce((t, o) => t + o.itens.length, 0))
 
-const servico = () => import('@/services/firebase/dublagens/pendencias')
+const servico = () => import('@/repositorios/dublagens/pendencias')
 
 async function ver() {
   if (carregando.value) return
   carregando.value = true
   try {
-    indice.value = await (await servico()).lerIndicePendenciasFirebase()
+    indice.value = await (await servico()).lerIndicePendencias()
   } catch (e) {
     ui.avisar(`Não deu para listar agora (${e?.message || e}).`, { icone: 'aviso' })
   } finally {
@@ -56,8 +56,8 @@ async function conferirAgora() {
 
 /* tira o item da pendência (descartar, ou depois de gravar a sugestão) */
 async function tirar(obra, item) {
-  const { guardarPendenciasFirebase } = await servico()
-  await guardarPendenciasFirebase({ chave: obra.chave, tipo: obra.tipo, id: obra.id, titulo: obra.titulo, ano: obra.ano }, [], [item.id])
+  const { guardarPendencias } = await servico()
+  await guardarPendencias({ chave: obra.chave, tipo: obra.tipo, id: obra.id, titulo: obra.titulo, ano: obra.ano }, [], [item.id])
   const itens = obra.itens.filter((i) => i.id !== item.id)
   const novo = { ...indice.value }
   if (itens.length) novo[obra.chave] = { ...indice.value[obra.chave], itens }
@@ -82,8 +82,8 @@ async function confirmar(obra, item) {
   if (ocupado.value || !item.sugestao) return
   ocupado.value = `${obra.chave}|${item.id}`
   try {
-    const [{ lerPendenciasDaObraFirebase }, { mesmoDublador }] = await Promise.all([servico(), import('@/services/importarDublagem')])
-    const doc = await lerPendenciasDaObraFirebase(obra.chave)
+    const [{ lerPendenciasDaObra }, { mesmoDublador }] = await Promise.all([servico(), import('@/services/importarDublagem')])
+    const doc = await lerPendenciasDaObra(obra.chave)
     const completo = doc?.itens?.find((i) => i.id === item.id)
     if (!completo?.lista?.length) throw new Error('a pendência mudou; atualize a lista')
     const s = item.sugestao

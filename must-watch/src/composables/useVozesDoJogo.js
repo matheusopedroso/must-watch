@@ -14,8 +14,8 @@ const daSessao = new Map() // id da voz → obras
 
 async function obrasDaVoz(id) {
   if (daSessao.has(id)) return daSessao.get(id)
-  const { carregarDublagensDoDubladorFirebase } = await import('@/services/firebase/dublagens/dubladores')
-  const obras = await carregarDublagensDoDubladorFirebase(id)
+  const { carregarDublagensDoDublador } = await import('@/repositorios/dublagens/dubladores')
+  const obras = await carregarDublagensDoDublador(id)
   daSessao.set(id, obras)
   return obras
 }

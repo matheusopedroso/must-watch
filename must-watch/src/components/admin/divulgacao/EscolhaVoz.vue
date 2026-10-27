@@ -54,8 +54,8 @@ async function escolherOutra(d) {
   busca.value = ''
   carregandoObras.value = true
   try {
-    const { carregarDublagensDoDubladorFirebase } = await import('@/services/firebase/dublagens/dubladores')
-    usar(d, await carregarDublagensDoDubladorFirebase(d.id))
+    const { carregarDublagensDoDublador } = await import('@/repositorios/dublagens/dubladores')
+    usar(d, await carregarDublagensDoDublador(d.id))
   } finally {
     carregandoObras.value = false
   }
@@ -65,11 +65,11 @@ async function escolherOutra(d) {
 async function abrirPedida() {
   carregandoObras.value = true
   try {
-    const [{ carregarPerfilEDublagensDoDubladorFirebase }] = await Promise.all([
-      import('@/services/firebase/dublagens/dubladores'),
+    const [{ carregarPerfilEDublagensDoDublador }] = await Promise.all([
+      import('@/repositorios/dublagens/dubladores'),
       dubladores.carregar(),
     ])
-    const { obras, perfil } = await carregarPerfilEDublagensDoDubladorFirebase(vozPedida)
+    const { obras, perfil } = await carregarPerfilEDublagensDoDublador(vozPedida)
     const daLista = dubladores.itens.find((d) => String(d.id) === vozPedida)
     usar({ id: vozPedida, nome: perfil?.nome || daLista?.nome || '', foto: daLista?.foto || null }, obras)
   } finally {

@@ -6,7 +6,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import ItemFila from './ItemFila.vue'
-import { obrasComDublagemFirebase } from '@/services/firebase/dublagens/importacao'
+import { obrasComDublagem } from '@/repositorios/dublagens/importacao'
 import { popularesNoBrasil } from '@/services/tmdb/descoberta'
 import { useUiStore } from '@/stores/ui'
 
@@ -29,7 +29,7 @@ async function carregarMais(minimo = 12) {
     let novos = 0
     while (novos < minimo && pagina.value < totalPaginas.value && pagina.value < 50) {
       const { itens, totalPaginas: total } = await popularesNoBrasil(props.tipo, pagina.value + 1)
-      const comDublagem = await obrasComDublagemFirebase(itens.map((m) => m.chave))
+      const comDublagem = await obrasComDublagem(itens.map((m) => m.chave))
       if (minha !== geracao) return
       pagina.value++
       totalPaginas.value = total

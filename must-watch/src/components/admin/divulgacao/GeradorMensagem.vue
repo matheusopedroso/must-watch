@@ -104,8 +104,8 @@ async function copiar(marcar = false) {
 const carreiras = new Map()
 async function obrasDoDublador(id) {
   if (!carreiras.has(id)) {
-    carreiras.set(id, import('@/services/firebase/dublagens/dubladores')
-      .then(({ carregarDublagensDoDubladorFirebase }) => carregarDublagensDoDubladorFirebase(id))
+    carreiras.set(id, import('@/repositorios/dublagens/dubladores')
+      .then(({ carregarDublagensDoDublador }) => carregarDublagensDoDublador(id))
       .catch((e) => { carreiras.delete(id); throw e }))
   }
   return carreiras.get(id)

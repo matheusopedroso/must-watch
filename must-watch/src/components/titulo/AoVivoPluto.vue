@@ -5,9 +5,12 @@
  *   - senão, pela grade: "● Ver no Pluto TV" enquanto está passando; antes de começar,
  *     "Hoje às 22h na Pluto TV" (a grade cobre as próximas 12 h; vira "ao vivo" sozinho na hora)
  * pluto/canais e pluto/grade: 1 leitura cada a cada 30 min, guardadas no aparelho.
+ * Só com acesso ao beta (as regras pedem): o visitante nem pergunta — antes cada página de título
+ * aberta por ele (e pelo robô do Google) dava um erro 403 no Firestore.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { carregarCanaisFixosPlutoFirebase, carregarGradePlutoFirebase } from '@/services/firebase/pluto'
+import { useContaStore } from '@/stores/conta'
 import { exibicaoDoTitulo, linkCanalPluto, noAr, quandoPassaPluto } from '@/utils/pluto'
 
 const props = defineProps({
@@ -15,6 +18,7 @@ const props = defineProps({
   versao: { type: Number, default: 0 }, // muda quando o admin edita o canal fixo (relê do cache)
 })
 
+const conta = useContaStore()
 const grade = ref(null)
 const fixos = ref({})
 const agora = ref(Date.now())
@@ -29,7 +33,7 @@ async function carregar() {
     console.warn('[Must Watch] Pluto TV indisponível:', erro)
   }
 }
-watch(() => [props.midia?.chave, props.versao], ([chave]) => { if (chave) carregar() }, { immediate: true })
+watch(() => [props.midia?.chave, props.versao, conta.acesso], ([chave, , acesso]) => { if (chave && acesso) carregar() }, { immediate: true })
 onMounted(() => { relogio = setInterval(() => { agora.value = Date.now() }, 30_000) })
 onBeforeUnmount(() => clearInterval(relogio))
 

@@ -142,8 +142,8 @@ async function desfazer(e) {
     }
     // fonte que o editor pôs numa obra sem fonte: sai junto
     if (e.antes && Object.prototype.hasOwnProperty.call(e.antes, 'fonte') && !e.antes.fonte) {
-      const { removerFonteDublagemFirebase } = await import('@/services/firebase/dublagens/obra')
-      await removerFonteDublagemFirebase(e.chave)
+      const { removerFonteDublagem } = await import('@/repositorios/dublagens/obra')
+      await removerFonteDublagem(e.chave)
     }
     await (await servico()).marcarEdicaoDesfeitaFirebase(e.id)
     edicoes.value = edicoes.value.map((x) => (x.id === e.id ? { ...x, desfeita: true } : x))

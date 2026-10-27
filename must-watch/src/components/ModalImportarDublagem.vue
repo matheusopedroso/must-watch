@@ -89,8 +89,8 @@ async function lembrarEscolhas() {
     .filter(([id]) => id))
   if (!Object.keys(mapa).length) return
   try {
-    const { lembrarEscolhasFirebase } = await import('@/services/firebase/dublagens/pendencias')
-    await lembrarEscolhasFirebase(props.midia?.chave, mapa)
+    const { lembrarEscolhas } = await import('@/repositorios/dublagens/pendencias')
+    await lembrarEscolhas(props.midia?.chave, mapa)
   } catch (erro) {
     console.warn('[Must Watch] A escolha do ator não ficou guardada para a próxima importação:', erro?.message || erro)
   }
@@ -199,7 +199,7 @@ async function montarPrevia(wikitexto, fonteEscolhida) {
   notaCaso.value = ''
   // o admin: as escolhas à mão de importações anteriores desta obra (1 leitura)
   const escolhas = guardaPendencias.value
-    ? await import('@/services/firebase/dublagens/pendencias').then((m) => m.lerEscolhasFirebase(props.midia?.chave)).catch(() => ({}))
+    ? await import('@/repositorios/dublagens/pendencias').then((m) => m.lerEscolhas(props.midia?.chave)).catch(() => ({}))
     : {}
   const resultado = await montarLinhas(wikitexto, props.midia, existentesDe, { escolhas })
   if (!resultado.linhas.length) {
@@ -233,8 +233,8 @@ async function guardarPendencias(padrao) {
     const novos = (await Promise.all(pendentes.value.map(async (l) => pendenciaDaLinha(l, await listaDaPendencia(l, props.midia, padrao))))).filter(Boolean)
     for (const nome of estudiosUsados(novos.map((n) => ({ novos: n.lista })), padrao)) await estudios.adicionar(nome)
     const resolvidos = linhas.value.filter((l) => l.ator).map((l) => idDaPendencia(l.linha)).filter(Boolean)
-    const { guardarPendenciasFirebase } = await import('@/services/firebase/dublagens/pendencias')
-    await guardarPendenciasFirebase(props.midia, novos, resolvidos)
+    const { guardarPendencias } = await import('@/repositorios/dublagens/pendencias')
+    await guardarPendencias(props.midia, novos, resolvidos)
     return novos.length
   } catch (erro) {
     console.warn('[Must Watch] Pendências da importação não foram guardadas:', erro?.message || erro)

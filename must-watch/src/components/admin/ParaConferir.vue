@@ -18,8 +18,8 @@ async function ver() {
   if (carregando.value) return
   carregando.value = true
   try {
-    const { listarParaConferirFirebase } = await import('@/services/firebase/dublagens/obra')
-    resultado.value = await listarParaConferirFirebase(50)
+    const { listarParaConferir } = await import('@/repositorios/dublagens/obra')
+    resultado.value = await listarParaConferir(50)
   } catch (e) {
     ui.avisar(`Não deu para listar agora (${e?.message || e}).`, { icone: 'aviso' })
   } finally {
