@@ -35,8 +35,8 @@ async function conferir() {
   conferindo.value = true
   andamento.value = 'Lendo o índice…'
   try {
-    const { carregarVinculosWikiFirebase } = await import('@/services/firebase/indices')
-    const doc = await carregarVinculosWikiFirebase()
+    const { carregarVinculosWiki } = await import('@/repositorios/indices')
+    const doc = await carregarVinculosWiki()
     if (!doc) { ui.avisar('O índice ainda não existe: ele sai na rotina de domingo (ou forçando o agendamento no Cloud Scheduler).', { icone: 'aviso' }); return }
     const vinculos = lerVinculos(doc)
     const { ultimasEdicoes } = await import('@/services/dublagemWiki/api')

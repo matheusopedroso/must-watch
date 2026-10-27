@@ -18,6 +18,7 @@ cada parte só quando precisa (os `import()` sob demanda não juntam tudo num ar
 | Dublagem | `dublagens/obra.js`, `dubladores.js`, `exclusoes.js`, `importacao.js`, `pendencias.js` | migrada |
 | Pessoas e dubladores | `pessoas.js` | migrada |
 | Estúdios | `estudios.js` | migrada |
+| Índices e resumos | `indices.js` | migrada |
 
 As outras áreas ainda importam `services/firebase/` direto e vão passando para cá, uma por pacote.
 O teste `tests/repositorios.test.mjs` garante que uma área migrada não volte a falar com o

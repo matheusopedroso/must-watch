@@ -12,7 +12,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useUiStore } from '@/stores/ui'
-import { carregarVersoesPendentesFirebase } from '@/services/firebase/indices'
+import { carregarVersoesPendentes } from '@/repositorios/indices'
 import { urlDaPagina } from '@/services/dublagemWiki/api'
 
 const dublagens = useDublagensStore()
@@ -40,7 +40,7 @@ async function listar() {
   if (rodando.value || listando.value) return
   listando.value = true
   try {
-    const doc = await carregarVersoesPendentesFirebase()
+    const doc = await carregarVersoesPendentes()
     if (!doc) {
       atual.value = 'A fila ainda não foi gerada: rode o reconstruir-estudios.js com --gravar (ou espere a rotina de domingo).'
       return

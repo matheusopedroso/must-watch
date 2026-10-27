@@ -19,8 +19,8 @@ let pedido = null
 
 function carregar() {
   if (!pedido) {
-    pedido = import('@/services/firebase/indices')
-      .then(({ carregarRedublagensFirebase }) => carregarRedublagensFirebase())
+    pedido = import('@/repositorios/indices')
+      .then(({ carregarRedublagens }) => carregarRedublagens())
       .then((doc) => { porObra.value = new Map(lerRedublagens(doc).map((i) => [chaveCurta(i.chave), i.versoes.length])) })
       .catch(() => { pedido = null }) // sem rede ou sem acesso: tenta de novo na próxima vez
   }

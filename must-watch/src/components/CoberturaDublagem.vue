@@ -6,7 +6,7 @@
  * consulta a API da wiki só ao pedir (não usa o Firestore).
  */
 import { computed, onMounted, ref } from 'vue'
-import { carregarCoberturaFirebase } from '@/services/firebase/indices'
+import { carregarCobertura } from '@/repositorios/indices'
 import { contarPaginasDasCategorias } from '@/services/dublagemWiki/api'
 import { ROTULO_ORIGEM } from '@/utils/origemDublagem'
 import { useUiStore } from '@/stores/ui'
@@ -22,7 +22,7 @@ const CATEGORIAS_WIKI = ['Filmes', 'Séries', 'Séries de anime', 'Filmes de ani
 
 onMounted(async () => {
   try {
-    dados.value = await carregarCoberturaFirebase()
+    dados.value = await carregarCobertura()
   } catch (e) {
     console.warn('[Must Watch] Não foi possível ler a cobertura:', e)
   } finally {

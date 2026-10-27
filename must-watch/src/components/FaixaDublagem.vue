@@ -8,7 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { irPara, rotaPessoa } from '@/utils/rotasPessoa'
 import FaixaTitulos from './FaixaTitulos.vue'
-import { carregarDestaquesDublagemFirebase } from '@/services/firebase/indices'
+import { carregarDestaquesDublagem } from '@/repositorios/indices'
 import { imagem } from '@/services/tmdb/imagens'
 import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
 import { useUiStore } from '@/stores/ui'
@@ -20,7 +20,7 @@ const router = useRouter()
 const ui = useUiStore()
 const lista = ref([])
 onMounted(async () => {
-  try { lista.value = await carregarDestaquesDublagemFirebase() } catch { lista.value = [] }
+  try { lista.value = await carregarDestaquesDublagem() } catch { lista.value = [] }
 })
 
 const dublador = computed(() => destaqueDoDia(lista.value))

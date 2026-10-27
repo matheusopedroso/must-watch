@@ -150,8 +150,8 @@ export const useDublagensStore = defineStore('dublagens', () => {
    * salvou: roda depois e, se falhar, a rotina de domingo acerta.
    */
   function atualizarCreditos(chave, ficha, obra = {}) {
-    import('@/services/firebase/indices')
-      .then(({ atualizarCreditosFichaFirebase }) => atualizarCreditosFichaFirebase(chave, ficha, obra))
+    import('@/repositorios/indices')
+      .then(({ atualizarCreditosFicha }) => atualizarCreditosFicha(chave, ficha, obra))
       .catch((erro) => console.warn('[Must Watch] Direção/tradução ficam para o domingo:', erro))
   }
 

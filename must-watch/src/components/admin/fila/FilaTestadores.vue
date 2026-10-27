@@ -19,8 +19,8 @@ const contando = ref(false)
 
 onMounted(async () => {
   try {
-    const { carregarDemandaDublagemFirebase } = await import('@/services/firebase/indices')
-    doc.value = await carregarDemandaDublagemFirebase()
+    const { carregarDemandaDublagem } = await import('@/repositorios/indices')
+    doc.value = await carregarDemandaDublagem()
   } catch { doc.value = null }
   carregando.value = false
 })

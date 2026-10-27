@@ -8,7 +8,7 @@
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { carregarDestaquesDublagemFirebase } from '@/services/firebase/indices'
+import { carregarDestaquesDublagem } from '@/repositorios/indices'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { destaqueDoDia } from '@/utils/inicio'
 import { MAX_OBRAS_DA_VOZ, buscarVozes, escolhaInicialDeObras, idDaObra, obrasParaEscolher } from '@/utils/cartaoDivulgacao'
@@ -41,7 +41,7 @@ async function usar(p, obras) {
 
 onMounted(async () => {
   if (vozPedida) abrirPedida()
-  try { destaques.value = await carregarDestaquesDublagemFirebase() } catch { destaques.value = [] }
+  try { destaques.value = await carregarDestaquesDublagem() } catch { destaques.value = [] }
   carregandoDestaques.value = false
   const hoje = destaqueDoDia(destaques.value)
   if (hoje && !pessoa.value && !vozPedida) usar(hoje, hoje.obras)

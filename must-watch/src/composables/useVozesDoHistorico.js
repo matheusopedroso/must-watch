@@ -7,7 +7,7 @@
  *   estado: 'carregando' | 'pronto' | 'indisponivel' (sem Firebase, índice ainda não gerado ou erro)
  */
 import { computed, ref, watch } from 'vue'
-import { carregarVozesDasObrasFirebase } from '@/services/firebase/indices'
+import { carregarVozesDasObras } from '@/repositorios/indices'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { cacheDiario } from '@/utils/cacheDiario'
 import { vozesCobrem, vozesDasChaves } from '@/utils/vozes'
@@ -28,7 +28,7 @@ export function useVozesDoHistorico(chaves) {
       let cruzamento = vozesCobrem(salvo, lista) ? salvo.porDublador : null
       if (!cruzamento) {
         estado.value = 'carregando'
-        const indice = await carregarVozesDasObrasFirebase(lista)
+        const indice = await carregarVozesDasObras(lista)
         if (minha !== versao) return
         if (!indice) { estado.value = 'indisponivel'; return }
         cruzamento = vozesDasChaves(indice, lista)

@@ -5,7 +5,7 @@
  *   const { vozes, carregando, carregar } = useVozesDoJogo()
  */
 import { ref } from 'vue'
-import { carregarDestaquesDublagemFirebase } from '@/services/firebase/indices'
+import { carregarDestaquesDublagem } from '@/repositorios/indices'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { embaralhar, vozesDoJogo } from '@/utils/jogoVoz'
 
@@ -30,7 +30,7 @@ export function useVozesDoJogo() {
     try {
       const seguidas = embaralhar(acompanhamento.listaDubladoresSeguidos()).slice(0, MAX_SEGUIDAS)
       const [destaques, comObras] = await Promise.all([
-        carregarDestaquesDublagemFirebase().catch(() => []),
+        carregarDestaquesDublagem().catch(() => []),
         Promise.all(seguidas.map((d) => obrasDaVoz(String(d.id)).then((obras) => ({ ...d, obras })).catch(() => null))),
       ])
       vozes.value = vozesDoJogo(comObras.filter(Boolean), destaques)

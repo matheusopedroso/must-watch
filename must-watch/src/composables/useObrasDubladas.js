@@ -20,8 +20,8 @@ let pedido = null
 
 function carregar() {
   if (!pedido) {
-    pedido = import('@/services/firebase/indices')
-      .then(({ carregarObrasDubladasFirebase }) => carregarObrasDubladasFirebase())
+    pedido = import('@/repositorios/indices')
+      .then(({ carregarObrasDubladas }) => carregarObrasDubladas())
       .then((conjunto) => { dubladas.value = conjunto })
       .catch(() => { pedido = null }) // sem rede: tenta de novo na próxima vez
   }

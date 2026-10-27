@@ -24,7 +24,7 @@ import { preCarregarTelas } from './router/preCarregarTelas'
 import { useHistoricoStore } from './stores/historico'
 import { useListasStore } from './stores/listas'
 import { useConfigStore } from './stores/config'
-import { carregarPlanosFirebase, lerPlanosDoAparelho } from '@/services/firebase/indices'
+import { carregarPlanos as lerPlanosDoBanco, lerPlanosDoAparelho } from '@/repositorios/indices'
 import { aplicarMatriz } from './utils/planos'
 import { aplicarRegiao } from './utils/regiao'
 import { definirMatrizDePlanos } from './composables/usePlano'
@@ -181,7 +181,7 @@ iniciarSentry(app, router)
  */
 const carregarPlanos = async () => {
   try {
-    definirMatrizDePlanos(await carregarPlanosFirebase())
+    definirMatrizDePlanos(await lerPlanosDoBanco())
   } catch (erro) {
     console.error('[Must Watch] Falha ao ler a matriz de planos (vale o padrão):', erro)
   }

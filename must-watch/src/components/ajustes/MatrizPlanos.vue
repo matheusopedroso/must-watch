@@ -17,7 +17,7 @@
 import { computed, ref, watch } from 'vue'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import Interruptor from '@/components/Interruptor.vue'
-import { salvarPlanosFirebase } from '@/services/firebase/indices'
+import { salvarPlanos } from '@/repositorios/indices'
 import { definirMatrizDePlanos, usePlano } from '@/composables/usePlano'
 import {
   CHAVES_DE_LIMITE,
@@ -94,7 +94,7 @@ async function salvar() {
   salvando.value = true
   try {
     const limpa = normalizarMatriz(rascunho.value)
-    await salvarPlanosFirebase(limpa)
+    await salvarPlanos(limpa)
     definirMatrizDePlanos(limpa) // vale neste aparelho na hora; nos outros, no dia seguinte
     rascunho.value = copiar(limpa)
     ui.avisar('Planos salvos ✓')

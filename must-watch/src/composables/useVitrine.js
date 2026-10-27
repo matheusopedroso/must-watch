@@ -8,7 +8,7 @@
  */
 import { computed, onMounted, ref, shallowRef } from 'vue'
 import { emAlta } from '@/services/tmdb/descoberta'
-import { carregarObrasDubladasFirebase } from '@/services/firebase/indices'
+import { carregarObrasDubladas } from '@/repositorios/indices'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { numerosDaVitrine, posteresDoFundo, titulosDublados, vozesEmDestaque } from '@/utils/vitrine'
 
@@ -23,7 +23,7 @@ export function useVitrine() {
     const [filmes, series, obras] = await Promise.allSettled([
       emAlta('filme'),
       emAlta('serie'),
-      carregarObrasDubladasFirebase(),
+      carregarObrasDubladas(),
       dubladores.carregar(),
     ])
     const valor = (r, padrao) => (r.status === 'fulfilled' ? r.value : padrao)

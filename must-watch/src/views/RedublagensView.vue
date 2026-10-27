@@ -15,7 +15,7 @@ import BuscaLista from '@/components/BuscaLista.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
-import { carregarRedublagensFirebase } from '@/services/firebase/indices'
+import { carregarRedublagens } from '@/repositorios/indices'
 import { lerRedublagens, resumoDasVersoes } from '@/utils/redublagens'
 
 const itens = ref([])
@@ -43,7 +43,7 @@ const resumo = computed(() => {
 onMounted(async () => {
   try {
     // o cartão abre o título já na comparação das vozes (ui.abrirDetalhes → midia.abrirCom)
-    itens.value = lerRedublagens(await carregarRedublagensFirebase()).map((i) => ({ ...i, abrirCom: { comparar: '1' } }))
+    itens.value = lerRedublagens(await carregarRedublagens()).map((i) => ({ ...i, abrirCom: { comparar: '1' } }))
   } catch {
     falhou.value = true
   } finally {

@@ -6,7 +6,7 @@
  * O servidor refaz o índice da Busca todo domingo; o botão é para atualizar na hora.
  */
 import { ref } from 'vue'
-import { gerarIndicesDeLeituraFirebase } from '@/services/firebase/indices'
+import { gerarIndicesDeLeitura } from '@/repositorios/indices'
 import { recarregarObrasDubladas } from '@/composables/useObrasDubladas'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { useUiStore } from '@/stores/ui'
@@ -25,7 +25,7 @@ async function gerar() {
   gerando.value = true
   try {
     // uma leitura de dubladores/ e de pessoas/ gera os dois índices (busca e pessoas locais)
-    const r = await gerarIndicesDeLeituraFirebase()
+    const r = await gerarIndicesDeLeitura()
     if (!r) throw new Error('Firebase indisponível')
     total.value = r.dubladores
     bytes.value = r.buscaBytes || 0

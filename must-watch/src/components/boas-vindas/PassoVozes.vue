@@ -7,7 +7,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'
-import { carregarDestaquesDublagemFirebase } from '@/services/firebase/indices'
+import { carregarDestaquesDublagem } from '@/repositorios/indices'
 import { useHistoricoStore } from '@/stores/historico'
 import { useContaStore } from '@/stores/conta'
 import { useVozesDoHistorico } from '@/composables/useVozesDoHistorico'
@@ -30,7 +30,7 @@ const vozes = chaves.value.length ? useVozesDoHistorico(chaves) : null
 const destaques = ref([])
 const carregandoDestaques = ref(true)
 onMounted(async () => {
-  try { destaques.value = await carregarDestaquesDublagemFirebase() } catch { destaques.value = [] }
+  try { destaques.value = await carregarDestaquesDublagem() } catch { destaques.value = [] }
   carregandoDestaques.value = false
 })
 

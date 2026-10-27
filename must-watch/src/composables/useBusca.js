@@ -14,7 +14,7 @@ import { useDebounceFn } from '@vueuse/core'
 import { acharPorCodigo, buscar, buscarDiretores, buscarAtores, buscarPalavrasChave, buscarGeneros } from '@/services/tmdb/busca'
 import { obrasDaPalavraChave, obrasDoGenero } from '@/services/tmdb/listas'
 import { buscarPessoasLocais } from '@/repositorios/pessoas'
-import { buscarPersonagensFirebase } from '@/services/firebase/indices'
+import { buscarPersonagens } from '@/repositorios/indices'
 import { useBuscaDubladoresStore } from '@/stores/buscaDubladores'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useRecentesStore } from '@/stores/recentes'
@@ -92,7 +92,7 @@ export function useBusca() {
         buscarPessoasLocais(q, 8),
         buscarPalavrasChave(q),
         buscaDubladores.buscar(q).catch(() => []),
-        buscarPersonagensFirebase(qPersonagem).catch(() => []),
+        buscarPersonagens(qPersonagem).catch(() => []),
         responder(intencao, buscaDubladores),
       ])
       if (meu !== token) return

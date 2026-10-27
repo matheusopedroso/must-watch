@@ -9,7 +9,7 @@ import { computed, onMounted, ref, shallowRef } from 'vue'
 import { StorageSerializers, useLocalStorage } from '@vueuse/core'
 import PerguntaVoz from '@/components/jogo/PerguntaVoz.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
-import { carregarDestaquesDublagemFirebase } from '@/services/firebase/indices'
+import { carregarDestaquesDublagem } from '@/repositorios/indices'
 import { useUiStore } from '@/stores/ui'
 import {
   CHAVE_DESAFIO, PERGUNTAS_DO_DESAFIO, diaDoDesafio, estadoDeHoje, perguntasDoDia, responderDesafio, sequenciaAtual, textoDoDesafio,
@@ -24,7 +24,7 @@ const estado = computed(() => estadoDeHoje(salvo.value, dia))
 const perguntas = shallowRef([])
 const carregando = ref(true)
 onMounted(async () => {
-  try { perguntas.value = perguntasDoDia(await carregarDestaquesDublagemFirebase(), dia) } catch { perguntas.value = [] }
+  try { perguntas.value = perguntasDoDia(await carregarDestaquesDublagem(), dia) } catch { perguntas.value = [] }
   carregando.value = false
 })
 

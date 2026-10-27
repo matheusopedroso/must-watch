@@ -5,7 +5,7 @@
  *   const { direcao, traducao } = useCreditosFicha(() => pessoa.value?.nome)
  */
 import { ref, watch } from 'vue'
-import { carregarCreditosFichaFirebase } from '@/services/firebase/indices'
+import { carregarCreditosFicha } from '@/repositorios/indices'
 
 export function useCreditosFicha(obterNome) {
   const direcao = ref([])
@@ -18,7 +18,7 @@ export function useCreditosFicha(obterNome) {
     traducao.value = []
     if (!nome) return
     try {
-      const r = await carregarCreditosFichaFirebase(nome)
+      const r = await carregarCreditosFicha(nome)
       if (minha !== rodada) return
       direcao.value = r.direcao
       traducao.value = r.traducao

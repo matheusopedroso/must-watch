@@ -8,13 +8,13 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { irPara, rotaPessoa } from '@/utils/rotasPessoa'
 import FaixaTitulos from './FaixaTitulos.vue'
-import { carregarAtoresEmAltaFirebase } from '@/services/firebase/indices'
+import { carregarAtoresEmAlta } from '@/repositorios/indices'
 
 const router = useRouter()
 const atores = ref([])
 const carregando = ref(true)
 onMounted(async () => {
-  try { atores.value = await carregarAtoresEmAltaFirebase() } catch { atores.value = [] } finally { carregando.value = false }
+  try { atores.value = await carregarAtoresEmAlta() } catch { atores.value = [] } finally { carregando.value = false }
 })
 
 // "Voz de Fulano" (a que mais dublou) e "+1" quando há outra; a foto em h632 (retrato do TMDB)

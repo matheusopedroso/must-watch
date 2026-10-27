@@ -8,14 +8,14 @@
  *   - índice da Busca: indices/dubladoresBusca (sem fotos se passar de ~900 KB)
  */
 import { computed, onMounted, ref } from 'vue'
-import { carregarSaudeFirebase } from '@/services/firebase/indices'
+import { carregarSaude } from '@/repositorios/indices'
 
 const saude = ref(null)
 const carregando = ref(true)
 
 onMounted(async () => {
   try {
-    saude.value = await carregarSaudeFirebase()
+    saude.value = await carregarSaude()
   } catch (erro) {
     console.warn('[Must Watch] Não foi possível ler o tamanho dos documentos:', erro)
   } finally {

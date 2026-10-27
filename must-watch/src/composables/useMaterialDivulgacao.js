@@ -9,7 +9,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { emAlta } from '@/services/tmdb/descoberta'
 import { imagem } from '@/services/tmdb/imagens'
-import { carregarCoberturaFirebase } from '@/services/firebase/indices'
+import { carregarCobertura } from '@/repositorios/indices'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { useEstudiosStore } from '@/stores/estudios'
 import { numerosDaBase } from '@/utils/cartaoDivulgacao'
@@ -28,7 +28,7 @@ export function useMaterialDivulgacao() {
   // numerosPedidos só fica true quando a resposta chega ("sem números" não aparece antes da hora)
   let pedido = null
   function carregarNumeros() {
-    pedido ||= Promise.all([carregarCoberturaFirebase().catch(() => null), dubladores.carregar(), estudios.carregar()])
+    pedido ||= Promise.all([carregarCobertura().catch(() => null), dubladores.carregar(), estudios.carregar()])
       .then(([c]) => { cobertura.value = c })
       .catch(() => {})
       .finally(() => { numerosPedidos.value = true })
