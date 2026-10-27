@@ -391,28 +391,6 @@ padding: 16px 24px 24px;
   border-top: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .rodape-spacer { flex: 1; }
-.btn-secundario,
-.btn-principal {
-  border-radius: 999px;
-padding: 16px 16px;
-  font-family: var(--ui);
-font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.btn-secundario {
-  border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: transparent;
-  color: var(--muted);
-}
-.btn-principal {
-  border: 0;
-  background: var(--gold);
-  color: #251a05;
-}
-.btn-principal:disabled { opacity: 0.35; cursor: not-allowed; }
 .avaliacao-enter-active,
 .avaliacao-leave-active { transition: opacity .18s ease; }
 .avaliacao-enter-from,

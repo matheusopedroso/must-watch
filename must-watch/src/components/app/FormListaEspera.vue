@@ -74,7 +74,7 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
         </select>
       </label>
       <p v-if="erro" class="msg-erro" role="alert">{{ erro }}</p>
-      <button class="btn-principal m-t-sx" type="submit" :disabled="enviando">{{ enviando ? 'Enviando…' : 'Entrar na lista' }}</button>
+      <button class="btn-principal w-full m-t-sx" type="submit" :disabled="enviando">{{ enviando ? 'Enviando…' : 'Entrar na lista' }}</button>
     </form>
 
     <button class="voltar m-t-default" type="button" @click="emit('fechar')">Voltar</button>
@@ -90,12 +90,6 @@ input, select {
 }
 select option { background: var(--ink-2); }
 input:focus, select:focus { border-color: rgba(var(--gold-rgb), 0.6); }
-.btn-principal {
-  width: 100%; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; cursor: pointer;
-  background: linear-gradient(180deg, var(--gold), var(--gold-escuro)); color: var(--sobre-destaque);
-  font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
-}
-.btn-principal:disabled { opacity: 0.5; cursor: default; }
 .pronto { background: rgba(var(--gold-rgb), 0.08); border: 1px solid rgba(var(--gold-rgb), 0.3); }
 .pronto strong { color: var(--gold); font-family: var(--ui); }
 .texto-menor { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }

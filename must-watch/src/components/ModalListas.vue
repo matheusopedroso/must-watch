@@ -143,7 +143,7 @@ function criar() {
           enterkeyhint="done"
           @input="erro = ''"
         />
-        <button class="criar-btn" type="submit">
+        <button class="btn-principal criar-btn" type="submit">
           {{ midia ? 'Criar e salvar' : 'Criar lista' }}
         </button>
       </form>
@@ -277,21 +277,7 @@ margin: 0 0 8px;
   display: flex;
 gap: 8px;
 }
-.criar-btn {
-  flex: 0 0 auto;
-  background: linear-gradient(180deg, var(--gold), var(--gold-escuro));
-  border: 0;
-  color: var(--sobre-destaque);
-  font-family: var(--ui);
-  font-weight: 700;
-font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-padding: 0 16px;
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-}
+.criar-btn { flex: 0 0 auto; white-space: nowrap; } /* divide a linha com o campo */
 
 .descricao-modal { margin: 0; }
 /* o campo divide a linha com o botão de criar */

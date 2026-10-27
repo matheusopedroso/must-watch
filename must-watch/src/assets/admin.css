@@ -17,13 +17,7 @@
 
 /* Botões */
 .admin .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.admin .btn-principal, .admin .btn-secundario {
-  min-height: 42px; padding: 0 20px; border-radius: 999px; cursor: pointer;
-  font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
-}
-/* o degradê segue a cor de destaque escolhida (antes terminava sempre no dourado) */
-.admin .btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), color-mix(in srgb, var(--gold) 82%, #000)); color: var(--sobre-destaque); }
-.admin .btn-secundario { border: 1px solid rgba(var(--cream-rgb), 0.2); background: none; color: var(--cream); }
+/* .btn-principal / .btn-secundario: assets/components/_botao-pilula.scss (o app inteiro) */
 .admin button:disabled { opacity: 0.5; }
 
 /* Progresso (tarefas em lote) */
@@ -94,8 +88,6 @@
   margin: 0; padding: 24px 16px; border: 1px dashed rgba(var(--cream-rgb), 0.12); border-radius: 16px;
   color: var(--muted); font-size: 13px; text-align: center;
 }
-/* botões menores, dentro das linhas */
-.admin .btn-principal.pequeno, .admin .btn-secundario.pequeno { min-height: 32px; padding: 0 16px; font-size: 11px; }
 /* título de seção com a contagem ao lado ("Pedidos 3") */
 .admin .grupo-titulo .contagem { margin-left: 8px; color: var(--gold); letter-spacing: 0; }
 

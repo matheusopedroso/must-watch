@@ -119,19 +119,19 @@ async function entrarComGoogle() {
             maxlength="12"
             @input="codigo = formatarCodigo($event.target.value)"
           />
-          <button class="btn-principal" type="submit" :disabled="!codigoCompleto || conta.carregando">
+          <button class="btn-principal w-full" type="submit" :disabled="!codigoCompleto || conta.carregando">
             {{ conta.carregando ? 'Validando…' : 'Entrar com o código' }}
           </button>
         </form>
         <template v-else>
-          <button class="btn-principal" type="button" @click="mostrarLista = true">Entrar na lista de espera</button>
+          <button class="btn-principal w-full" type="button" @click="mostrarLista = true">Entrar na lista de espera</button>
           <div class="ou"><span>já tem convite?</span></div>
-          <button class="btn-google" type="button" @click="mostrarCodigo = true">Tenho um código de convite</button>
+          <button class="btn-secundario btn-google w-full" type="button" @click="mostrarCodigo = true">Tenho um código de convite</button>
         </template>
 
         <div v-if="mostrarCodigo" class="ou"><span>ou</span></div>
 
-        <button class="btn-google" :class="{ 'm-t-sx': !mostrarCodigo }" type="button" :disabled="conta.carregando" @click="entrarComGoogle">
+        <button class="btn-secundario btn-google w-full" :class="{ 'm-t-sx': !mostrarCodigo }" type="button" :disabled="conta.carregando" @click="entrarComGoogle">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.3 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z" />
           </svg>
@@ -185,16 +185,8 @@ h1 {
   font-family: var(--ui); font-size: 18px; font-weight: 700; letter-spacing: 0.12em; text-align: center;
 }
 .codigo input:focus { border-color: rgba(var(--gold-rgb), 0.6); }
-.btn-principal, .btn-google {
-  width: 100%; min-height: 48px; padding: 0 24px; border-radius: 999px; cursor: pointer;
-  font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
-}
-.btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), var(--gold-escuro)); color: var(--sobre-destaque); }
-.btn-google {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  border: 1px solid rgba(var(--cream-rgb), 0.2); background: none; color: var(--cream);
-  letter-spacing: 0.04em; text-transform: none; font-size: 13px;
-}
+/* botões em pílula: assets/components/_botao-pilula.scss; os de conta, sem caixa alta */
+.btn-google { letter-spacing: 0.04em; text-transform: none; font-size: 13px; }
 .btn-google svg { width: 18px; height: 18px; flex: 0 0 auto; }
 button:disabled { opacity: 0.5; cursor: default; }
 .ou { display: flex; align-items: center; gap: 8px; margin: 16px 0; color: var(--muted); font-size: 11px; }

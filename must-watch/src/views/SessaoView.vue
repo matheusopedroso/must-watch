@@ -195,7 +195,7 @@ const mensagemErro = computed(() => {
 
   <footer class="rodape">
     <button
-      class="decidir"
+      class="btn-principal decidir m-b-default"
       :disabled="sessao.estado !== 'pronto' || Boolean(destaque)"
       @click="decidir"
     >
@@ -430,32 +430,14 @@ font-size: 12px;
 margin-top: 48px;
 padding: 0 16px;
 }
+/* o botão de destaque (assets/components/_botao-pilula.scss), com brilho e um pulo no hover */
 .decidir {
-  display: inline-flex;
-  align-items: center;
-gap: 8px;
-  background: linear-gradient(180deg, var(--gold), var(--gold-escuro));
-  border: 0;
-  color: var(--sobre-destaque);
-  font-family: var(--ui);
-font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-padding: 16px 24px;
-  border-radius: 999px;
-  cursor: pointer;
+  padding: 0 24px;
   box-shadow: 0 10px 26px rgba(var(--gold-rgb), 0.3);
-margin-bottom: 16px;
-  transition: transform 0.15s,
-    box-shadow 0.15s;
+  transition: transform 0.15s, box-shadow 0.15s;
 }
 .decidir:hover {
   transform: translateY(-2px);
-}
-.decidir:disabled {
-  opacity: 0.6;
-  pointer-events: none;
 }
 .decidir svg {
   width: 17px;

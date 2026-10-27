@@ -188,7 +188,6 @@ const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
 .desativado, .expirado, .esgotado { opacity: 0.7; }
 .pagina strong { font-family: var(--ui); letter-spacing: 0.08em; }
 .linha-acoes { display: flex; gap: 8px; }
-.btn-secundario { display: inline-flex; align-items: center; text-decoration: none; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; }
 .aviso-link { color: var(--erro); font-size: 11px; }
 </style>

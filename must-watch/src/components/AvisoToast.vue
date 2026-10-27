@@ -38,7 +38,7 @@ const ICONES = {
   align-items: center;
   gap: 8px;
   text-align: center;
-  background: linear-gradient(180deg, var(--gold), var(--gold-escuro));
+  background: var(--degrade-destaque);
   color: var(--sobre-destaque);
   font-size: 12px;
   font-weight: 700;

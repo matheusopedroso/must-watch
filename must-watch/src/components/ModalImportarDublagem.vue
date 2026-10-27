@@ -355,7 +355,7 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
             placeholder="Nome da página na wiki"
             @keydown.enter.prevent="buscarPaginas()"
           />
-          <button class="btn-busca" type="button" :disabled="buscando" @click="buscarPaginas()">
+          <button class="btn-principal" type="button" :disabled="buscando" @click="buscarPaginas()">
             {{ buscando ? 'Buscando…' : 'Buscar' }}
           </button>
         </div>
@@ -382,7 +382,7 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
           rows="8"
           placeholder="Cole o link do tópico no DubLanet, a ficha de dublagem ou o código da página da wiki:&#10;&#10;https://www.dublanet.com.br/comunidade/showthread.php?tid=43616&#10;&#10;ESTÚDIO: UniDub&#10;Ator (Personagem): Dublador"
         ></textarea>
-        <button class="btn-principal" type="button" :aria-busy="processando" :disabled="processando || !textoColado.trim()" @click="usarTextoColado">
+        <button class="btn-principal w-full m-t-sx" type="button" :aria-busy="processando" :disabled="processando || !textoColado.trim()" @click="usarTextoColado">
           {{ soLinkDublanet(textoColado.trim()) ? 'Buscar no DubLanet' : 'Ler texto' }}
         </button>
       </div>
@@ -528,13 +528,7 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
 .previa-voz .corrigido { color: var(--gold); } /* o nome da wiki era outro (dublador parecido do app) */
 .linha-busca { display: flex; gap: 8px; }
 .area { border-radius: 14px; resize: vertical; font-family: ui-monospace, monospace; font-size: 11.5px; }
-.btn-busca, .btn-principal, .btn-secundario {
-  flex: 0 0 auto; border-radius: 999px; padding: 0 16px; min-height: 44px; cursor: pointer;
-  font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
-}
-.btn-busca, .btn-principal { border: 0; background: linear-gradient(180deg, var(--gold), var(--gold-escuro)); color: var(--sobre-destaque); }
-.btn-secundario { border: 1px solid rgba(var(--cream-rgb), 0.2); background: none; color: var(--cream); }
-.btn-principal { display: block; width: 100%; margin-top: 8px; }
+.linha-busca .btn-principal { flex: 0 0 auto; }
 button:disabled { opacity: 0.55; cursor: default; }
 .link-caso { padding: 0; border: 0; background: none; color: var(--gold); font-family: var(--ui); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .nota-caso { border-radius: 14px; resize: vertical; font-family: var(--ui); font-size: 13px; padding: 8px 16px; }
@@ -581,7 +575,6 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted
 .novo .selo { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
 .soma .selo { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
 .acoes { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 16px; }
-.acoes .btn-principal { margin-top: 0; }
 /* última coluna: selo de situação */
 .previa-item { grid-template-columns: auto 40px minmax(0, 1fr) auto; }
 

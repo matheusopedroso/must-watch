@@ -1,0 +1,44 @@
+/* ═══ Botões em pílula do app ═══
+   O de destaque (degradê da cor escolhida em Aparência) e o secundário (contorno), com texto
+   em caixa alta. Valem no app inteiro (antes: só no admin, e cada tela tinha a sua cópia).
+     <button class="btn-principal">Salvar</button>
+     <button class="btn-secundario">Cancelar</button>
+     .pequeno       32px de altura (dentro de linhas e cartões)
+     w-full         ocupa a linha (utilitário)
+   Também servem em <a>/<RouterLink>. */
+.btn-principal,
+.btn-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 0.15s, background 0.15s, border-color 0.15s;
+}
+.btn-principal {
+  border: 0;
+  background: var(--degrade-destaque);
+  color: var(--sobre-destaque);
+}
+.btn-principal:hover:not(:disabled) { filter: brightness(1.06); }
+.btn-secundario {
+  border: 1px solid rgba(var(--cream-rgb), 0.2);
+  background: none;
+  color: var(--cream);
+}
+.btn-secundario:hover:not(:disabled) { border-color: rgba(var(--cream-rgb), 0.4); }
+.btn-principal:disabled,
+.btn-secundario:disabled { opacity: 0.55; cursor: default; }
+.btn-principal:focus-visible,
+.btn-secundario:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.btn-principal.pequeno,
+.btn-secundario.pequeno { min-height: 32px; padding: 0 16px; font-size: 11px; }

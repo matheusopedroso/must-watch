@@ -28,6 +28,7 @@
   --sobre-destaque: #231803; /* texto/ícone em cima da cor de destaque */
   /* o fim do degradê dos botões de destaque: um tom abaixo da cor escolhida (acompanha a Aparência) */
   --gold-escuro: hsl(var(--gold-h) calc(var(--gold-s) - 10%) calc(var(--gold-l) - 6%));
+  --degrade-destaque: linear-gradient(180deg, var(--gold), var(--gold-escuro)); /* botão de destaque, aviso */
   --teal-rgb: 111, 168, 160;
   --teal: rgb(var(--teal-rgb));
   --sobre-teal: #0e1a18; /* texto/ícone em cima do verde (marcado, completo) */

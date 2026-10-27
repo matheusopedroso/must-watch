@@ -281,7 +281,7 @@ function salvar() {
       Não está no TMDB? {{ trocando !== null ? 'Usar' : 'Adicionar' }} “{{ texto.trim() }}”
     </button>
 
-    <button class="salvar" type="button" :aria-busy="salvando" :disabled="salvando" @click="salvar">
+    <button class="btn-principal w-full m-t-default" type="button" :aria-busy="salvando" :disabled="salvando" @click="salvar">
       {{ salvando ? 'Salvando…' : 'Salvar' }}
     </button>
   </ModalBase>
@@ -338,12 +338,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
   border: 1px dashed rgba(var(--gold-rgb), 0.5); background: none; color: var(--gold);
   font-family: var(--ui); font-size: 12px; cursor: pointer;
 }
-.salvar {
-  display: block; width: 100%; margin-top: 16px; padding: 16px; border: 0; border-radius: 999px;
-  background: linear-gradient(180deg, var(--gold), var(--gold-escuro)); color: var(--sobre-destaque);
-  font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
-}
-.salvar:disabled { opacity: 0.6; cursor: default; }
 .item.trocando { border-color: var(--gold); background: rgba(var(--gold-rgb), 0.08); }
 .origem { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; font-weight: 400; }
 .trocar { margin-right: 8px; }

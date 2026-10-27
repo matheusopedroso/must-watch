@@ -410,7 +410,6 @@ const ultimoContato = (c) => {
 .campo-lista:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 .campo-lista option { background: var(--ink-2); }
 textarea.campo-lista { resize: vertical; line-height: 1.5; }
-.btn-secundario { display: inline-flex; align-items: center; text-decoration: none; }
 .ligar { border-radius: 14px; border: 1px dashed rgba(var(--gold-rgb), 0.45); font-size: 12.5px; color: rgba(var(--cream-rgb), 0.86); }
 .respostas { list-style: none; margin: 0; padding: 0; }
 .resposta-nome { flex: 0 0 180px; font-size: 13px; font-weight: 700; }

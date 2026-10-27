@@ -187,7 +187,7 @@ function confirmar() {
     </div>
 
     <button
-      class="confirmar"
+      class="btn-principal w-full m-t-default"
       type="button"
       :disabled="!destino || !selecionadas.length || salvando"
       @click="confirmar"
@@ -232,10 +232,4 @@ svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width:
 .obra-info { min-width: 0; display: grid; gap: 4px; }
 .obra-info strong { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .obra-info span { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.confirmar {
-  display: block; width: 100%; margin-top: 16px; padding: 16px; border: 0; border-radius: 999px;
-  background: linear-gradient(180deg, var(--gold), var(--gold-escuro)); color: var(--sobre-destaque);
-  font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.06em; cursor: pointer;
-}
-.confirmar:disabled { opacity: 0.5; cursor: default; }
 </style>

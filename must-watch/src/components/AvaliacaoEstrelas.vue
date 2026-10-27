@@ -52,7 +52,7 @@ watch(
           </div>
           <p class="escolha">{{ escolhida ? `${escolhida} de 5 estrelas` : '\u00A0' }}</p>
           <button
-            class="confirmar"
+            class="btn-principal w-full m-b-default"
             :disabled="!escolhida"
             @click="emit('confirmar', escolhida, quando)"
           >
@@ -151,26 +151,6 @@ font-size: 12px;
   color: var(--gold);
   font-weight: 600;
 margin: 0 0 16px;
-}
-.confirmar {
-  display: block;
-  width: 100%;
-  background: linear-gradient(180deg, var(--gold), var(--gold-escuro));
-  border: 0;
-  color: var(--sobre-destaque);
-  font-family: var(--ui);
-  font-weight: 700;
-font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-padding: 16px;
-  border-radius: 999px;
-  cursor: pointer;
-margin-bottom: 16px;
-}
-.confirmar:disabled {
-  opacity: 0.32;
-  cursor: not-allowed;
 }
 .pular {
   background: none;

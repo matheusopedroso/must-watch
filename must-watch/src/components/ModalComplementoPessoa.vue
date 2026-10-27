@@ -319,7 +319,7 @@ function salvar() {
     <p v-if="ehDublador && !apoioValido" class="alerta">Informe um link válido, começando com https://.</p>
 
     <button
-      class="salvar"
+      class="btn-principal w-full m-t-sx"
       type="button"
       :aria-busy="salvando"
       :disabled="salvando || (form.foto && !linkPareceImagem) || (ehDublador && !apoioValido)"
@@ -375,12 +375,6 @@ input[type="date"] { color-scheme: dark; }
 .foto-previa svg { width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
 .alerta { margin: 8px 4px 0; color: var(--erro); font-size: 11.5px; line-height: 1.5; }
 .dica { margin: 8px 4px 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
-.salvar {
-  display: block; width: 100%; margin-top: 8px; padding: 16px; border: 0; border-radius: 999px;
-  background: linear-gradient(180deg, var(--gold), var(--gold-escuro)); color: var(--sobre-destaque);
-  font-family: var(--ui); font-weight: 700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
-}
-.salvar:disabled { opacity: 0.55; cursor: default; }
 .star-talent {
   display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px 16px; border-radius: 14px; cursor: pointer;
   border: 1px solid rgba(var(--cream-rgb), 0.12); background: rgba(var(--cream-rgb), 0.03); color: var(--cream); text-align: left; font: inherit;
