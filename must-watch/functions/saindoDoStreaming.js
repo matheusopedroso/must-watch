@@ -9,7 +9,8 @@
  *     chegadasEm, chegadas: { 'filme:123': [{ s, d }] },             chegadas: d = dia em que entrou
  *     catalogos: ['netflix.subscription', …]                         (a rotina de chegadas reaproveita)
  *   }
- *   s = o nome do serviço ("Netflix"); dias no horário de Brasília.
+ *   s = o nome do serviço ("Netflix"), i = o id dele na API ("netflix": o app relaciona com os
+ *   "Meus streamings" da pessoa, utils/saindoDoStreaming.js); dias no horário de Brasília.
  *
  * Rotinas (e o "Atualizar agora" do admin, em Sistema → Integrações, que roda as duas):
  *   segunda 6h10  saídas:   1 consulta /countries/br + 1 por página (25 saídas; ~6 a 10 páginas)
@@ -83,10 +84,11 @@ function juntarMudancas(itens, pagina, tipo = 'expiring') {
     const chave = chaveDoShow(shows[c.showId])
     const d = saida ? ultimoDia(c.timestamp) : diaDe(c.timestamp)
     const s = String(c.service?.name || c.service?.id || '').slice(0, 40)
+    const i = String(c.service?.id || '').slice(0, 40)
     if (!chave || !d || !s) continue
     const lista = itens[chave] || (itens[chave] = [])
     const atual = lista.find((x) => x.s === s)
-    if (!atual) lista.push({ s, d })
+    if (!atual) lista.push(i ? { s, i, d } : { s, d })
     else if (saida ? d < atual.d : d > atual.d) atual.d = d
     lista.sort((a, b) => a.d.localeCompare(b.d) || a.s.localeCompare(b.s))
   }

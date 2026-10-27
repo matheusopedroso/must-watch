@@ -15,4 +15,5 @@ export {
   renovarRegistroPush,
   desligarAvisosPush,
   salvarInscricaoPush,
+  salvarSaindoPush,
 } from '@/services/firebase/notificacoes.js'

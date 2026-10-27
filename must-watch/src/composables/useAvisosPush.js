@@ -11,6 +11,7 @@ import { useConfigStore } from '@/stores/config'
 import { inscricaoPush } from '@/utils/avisos'
 import { garantirUsuarioFirebase } from '@/services/firebase/base'
 import { salvarInscricaoPush, tokenDesteAparelho } from '@/repositorios/notificacoes'
+import { esquecerSaindoPush } from '@/services/saindoPush'
 
 let timer = null
 let esperaPendente = null
@@ -43,6 +44,8 @@ export function useAvisosPush() {
       const usuario = await garantirUsuarioFirebase()
       if (!usuario?.uid) return
       await salvarInscricaoPush(usuario.uid, { ...montarLista(), ativo })
+      // ligou agora: os títulos saindo do streaming vão de novo na próxima abertura (stores/avisos.js)
+      if (ativo) esquecerSaindoPush()
     } catch (erro) {
       console.error('[Must Watch] Falha ao atualizar os avisos do celular:', erro)
     }

@@ -35,9 +35,9 @@ test('a chave do app a partir do tmdbId', () => {
 test('a página real (Brasil, 27/10): cada título com o serviço e o último dia', () => {
   const itens = juntarSaidas({}, pagina)
   assert.equal(Object.keys(itens).length, 8)
-  assert.deepEqual(itens['filme:947105'], [{ s: 'Netflix', d: '2026-10-27' }])
-  assert.deepEqual(itens['serie:138562'], [{ s: 'HBO Max', d: '2026-10-28' }])
-  assert.deepEqual(itens['filme:558'], [{ s: 'Prime Video', d: '2026-10-28' }])
+  assert.deepEqual(itens['filme:947105'], [{ s: 'Netflix', i: 'netflix', d: '2026-10-27' }])
+  assert.deepEqual(itens['serie:138562'], [{ s: 'HBO Max', i: 'hbo', d: '2026-10-28' }])
+  assert.deepEqual(itens['filme:558'], [{ s: 'Prime Video', i: 'prime', d: '2026-10-28' }])
 })
 
 test('o mesmo serviço duas vezes fica com o dia mais próximo; outro serviço soma; aluguel e temporada não contam', () => {
@@ -159,4 +159,53 @@ test('aviso de chegada: só os guardados, dos últimos 7 dias, com os serviços 
   assert.equal(AVISOS_PADRAO.chegou, true)
   assert.equal(gerarAvisos({ chegadas: avisos, agora: HOJE, tipos: { ...AVISOS_PADRAO, chegou: false } }).length, 0)
   assert.deepEqual(avisosDeChegada(null, guardados, HOJE), [])
+})
+
+/* ── último dia no celular (push) ──────────────────────────────────────────── */
+import { listaParaPush } from '@/utils/saindoDoStreaming'
+const { saidasDeHoje, mensagemDeSaidas, linkDeSaidas, hojeEmSp } = require('../functions/notificacoes.js')
+
+test('a lista do aparelho para o servidor: enxuta, com o serviço do último dia', () => {
+  const saindo = saidasDosGuardados(INDICE, [{ chave: 'serie:2', titulo: 'B', poster: '/b.jpg' }, { chave: 'filme:1', titulo: 'A' }], HOJE)
+  assert.deepEqual(listaParaPush(saindo), [
+    { c: 'filme:1', t: 'A', d: '2026-10-27', s: 'Netflix', p: null },
+    { c: 'serie:2', t: 'B', d: '2026-10-30', s: 'HBO Max', p: '/b.jpg' },
+  ])
+})
+
+test('a rotina: só o que sai hoje, de quem não desligou; um aviso por pessoa', () => {
+  const doc = (id, dados) => ({ id, data: () => dados })
+  const hoje = '2026-10-27'
+  const docs = [
+    doc('u1', { saindo: [{ c: 'filme:1', t: 'A', d: hoje, s: 'Netflix' }, { c: 'serie:2', t: 'B', d: '2026-10-30', s: 'HBO Max' }] }),
+    doc('u2', { tipos: { saindo: false }, saindo: [{ c: 'filme:1', t: 'A', d: hoje, s: 'Netflix' }] }),
+    doc('u3', { ativo: false, saindo: [{ c: 'filme:1', t: 'A', d: hoje, s: 'Netflix' }] }),
+    doc('u4', { series: [] }),
+  ]
+  const porUid = saidasDeHoje(docs, hoje)
+  assert.deepEqual([...porUid.keys()], ['u1'])
+  const lista = porUid.get('u1')
+  assert.deepEqual(mensagemDeSaidas(lista), { titulo: 'A', corpo: 'Último dia no catálogo: Netflix' })
+  assert.equal(linkDeSaidas(lista), '/titulo/filme/1')
+  const varios = [{ c: 'filme:1', t: 'A' }, { c: 'filme:2', t: 'B' }, { c: 'filme:3', t: 'C' }]
+  assert.deepEqual(mensagemDeSaidas(varios), { titulo: 'Último dia no streaming', corpo: '3 títulos das suas listas saem hoje: A, B e mais 1' })
+  assert.equal(linkDeSaidas(varios), '/')
+  assert.equal(hojeEmSp(new Date('2026-10-28T02:00:00Z').getTime()), '2026-10-27', '23h em Brasília ainda é o mesmo dia')
+})
+
+/* ── só nos "Meus streamings" ───────────────────────────────────────────────── */
+import { PROVEDORES_TMDB, soNosMeusStreamings } from '@/utils/saindoDoStreaming'
+
+test('só os serviços da pessoa; sem nenhum marcado, tudo; serviço desconhecido ou índice antigo fica', () => {
+  const mapa = {
+    'filme:1': [{ s: 'Netflix', i: 'netflix', d: '2026-10-27' }, { s: 'HBO Max', i: 'hbo', d: '2026-10-28' }],
+    'filme:2': [{ s: 'HBO Max', i: 'hbo', d: '2026-10-28' }],
+    'filme:3': [{ s: 'Zee5', i: 'zee5', d: '2026-10-28' }],
+    'filme:4': [{ s: 'Netflix', d: '2026-10-28' }], // sem `i` (gravado antes)
+  }
+  assert.equal(soNosMeusStreamings(mapa, []), mapa)
+  assert.deepEqual(Object.keys(soNosMeusStreamings(mapa, [1796])), ['filme:1', 'filme:3', 'filme:4'], 'Netflix com anúncios também é a Netflix')
+  assert.deepEqual(soNosMeusStreamings(mapa, [8])['filme:1'], [{ s: 'Netflix', i: 'netflix', d: '2026-10-27' }])
+  assert.equal(soNosMeusStreamings(null, [8]), null)
+  assert.ok(PROVEDORES_TMDB.hbo.includes(1899))
 })

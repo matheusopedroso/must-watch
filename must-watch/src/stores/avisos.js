@@ -9,6 +9,7 @@
  *     das obras com voz (1 leitura por dia); só o que mudou fica no aparelho (utils/agoraDubladas.js)
  *   - "Saindo do streaming": o Quero ver e as listas contra indices/saindoDoStreaming (a mesma
  *     leitura do dia da faixa da Início, utils/saindoDoStreaming.js); vira aviso nos últimos 3 dias
+ *     e, com os avisos do celular ligados, vai para o servidor avisar no último dia (services/saindoPush.js)
  *   - "Chegou no streaming": o mesmo documento, com o que entrou nos catálogos nos últimos 7 dias
  * "Já vi este aviso" fica só no aparelho (mustwatch:avisos-vistos): abrir a aba Avisos marca todos.
  * Regras em utils/inicio.js (faixa) e utils/avisos.js (avisos).
@@ -30,7 +31,8 @@ import { useListasStore } from '@/stores/listas'
 import { useObrasDubladas } from '@/composables/useObrasDubladas'
 import { chaveDaMidia } from '@/utils/vozes'
 import { carregarSaindoDoStreaming } from '@/repositorios/indices'
-import { avisosDeChegada, avisosDeSaida, guardadosSemRepetir, saidasDosGuardados } from '@/utils/saindoDoStreaming'
+import { avisosDeChegada, avisosDeSaida, guardadosSemRepetir, listaParaPush, saidasDosGuardados, soNosMeusStreamings } from '@/utils/saindoDoStreaming'
+import { sincronizarSaindoPush } from '@/services/saindoPush'
 
 /* { ids: "7339,mw-ana", novas: [...] } de hoje: seguir ou deixar de seguir alguém relê */
 const novasGuardadas = cacheDiario('mustwatch:novas-dublagens')
@@ -124,10 +126,26 @@ export const useAvisosStore = defineStore('avisos', () => {
   watch(querCatalogo, (sim) => {
     if (sim && iniciado && catalogo.value === null) conferirCatalogo().catch(() => {})
   })
+
+  // só os serviços de "Meus streamings" (nenhum marcado: todos)
+  const meus = () => config.filtros?.streamingSelecionados
+  // os guardados que saem nos próximos 30 dias (aviso dos últimos 3 dias e push do último dia)
+  const saindoDosGuardados = computed(() => saidasDosGuardados(soNosMeusStreamings(catalogo.value?.itens, meus()), guardadosSaindo.value)
+    .filter((m) => !historico.jaAssistiu(m.chave)))
+  // o celular: só depois de ler o índice (ou sem nada guardado), para nunca mandar vazio por engano
+  const paraPush = computed(() => {
+    if (config.avisos?.saindo === false || !guardadosSaindo.value.length) return []
+    return catalogo.value ? listaParaPush(saindoDosGuardados.value) : null
+  })
+  watch(() => (paraPush.value ? JSON.stringify(paraPush.value) : null), (assinatura) => {
+    if (assinatura !== null && iniciado) sincronizarSaindoPush(paraPush.value)
+  })
   function iniciar() {
     if (iniciado) return
     iniciado = true
     carregar()
+    // a lista do celular de quem não tem nada guardado (ou já foi enviada: não grava de novo)
+    if (paraPush.value) sincronizarSaindoPush(paraPush.value)
   }
 
   // faixa "Suas estreias": o que saiu e o que vem
@@ -146,8 +164,8 @@ export const useAvisosStore = defineStore('avisos', () => {
     tipos: config.avisos,
     dublagens: avisosDeDublagens(novas.value),
     dubladas: avisosDeAgoraDubladas(agoraDubladas.value?.novas),
-    saindo: avisosDeSaida(saidasDosGuardados(catalogo.value?.itens, guardadosSaindo.value).filter((m) => !historico.jaAssistiu(m.chave))),
-    chegadas: avisosDeChegada(catalogo.value?.chegadas, guardadosSaindo.value.filter((m) => !historico.jaAssistiu(chaveDaMidia(m)))),
+    saindo: avisosDeSaida(saindoDosGuardados.value),
+    chegadas: avisosDeChegada(soNosMeusStreamings(catalogo.value?.chegadas, meus()), guardadosSaindo.value.filter((m) => !historico.jaAssistiu(chaveDaMidia(m)))),
   }))
   const vistosSet = computed(() => new Set(vistos.value))
   const naoVistos = computed(() => avisos.value.filter((a) => !vistosSet.value.has(a.chave)))

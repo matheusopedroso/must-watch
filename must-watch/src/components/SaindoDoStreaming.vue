@@ -5,18 +5,21 @@
  * Custo: 1 leitura de indices/saindoDoStreaming por aparelho por dia, e só para quem tem algo
  * guardado (a faixa só se monta ao chegar perto da tela, SecaoPreguicosa.vue). O cruzamento com
  * as listas é no aparelho (utils/saindoDoStreaming.js). Sem nada saindo, a faixa nem aparece.
+ * Com "Meus streamings" marcados, só os serviços da pessoa (utils/saindoDoStreaming.js).
  * O índice é montado toda segunda pelo servidor (functions/saindoDoStreaming.js).
  */
 import { computed, onMounted, shallowRef } from 'vue'
 import FaixaTitulos from './FaixaTitulos.vue'
 import { carregarSaindoDoStreaming } from '@/repositorios/indices'
 import { useHistoricoStore } from '@/stores/historico'
+import { useConfigStore } from '@/stores/config'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
 import { useCenasDaLista } from '@/composables/useCenasDaLista'
 import { useFaixaMidias } from '@/composables/useFaixaMidias'
-import { MAX_SAINDO, guardadosSemRepetir, infoDaSaida, saidasDosGuardados, seloDaSaida } from '@/utils/saindoDoStreaming'
+import { MAX_SAINDO, guardadosSemRepetir, infoDaSaida, saidasDosGuardados, seloDaSaida, soNosMeusStreamings } from '@/utils/saindoDoStreaming'
 
+const config = useConfigStore()
 const historico = useHistoricoStore()
 const listas = useListasStore()
 const ui = useUiStore()
@@ -29,7 +32,8 @@ onMounted(async () => {
   try { indice.value = await carregarSaindoDoStreaming() } catch { indice.value = null }
 })
 
-const saindo = computed(() => saidasDosGuardados(indice.value?.itens, guardados.value)
+const saidas = computed(() => soNosMeusStreamings(indice.value?.itens, config.filtros.streamingSelecionados))
+const saindo = computed(() => saidasDosGuardados(saidas.value, guardados.value)
   .filter((m) => !historico.jaAssistiu(m.chave))
   .slice(0, MAX_SAINDO))
 

@@ -7,12 +7,50 @@
  *   itens:    { 'filme:123': [{ s: 'Netflix', d: '2026-11-02' }] }   d = o ÚLTIMO dia no catálogo
  *   chegadas: { 'filme:123': [{ s: 'Netflix', d: '2026-10-25' }] }   d = o dia em que entrou
  * O cruzamento é aqui, no aparelho: nada sobre as listas de ninguém sai dele.
+ * Com "Meus streamings" marcados (Ajustes → Conteúdo), só contam os serviços da pessoa
+ * (soNosMeusStreamings); sem nenhum marcado, todos.
  * Só regra; testes em tests/saindo-do-streaming.test.mjs.
  */
 import { diasDesde } from '@/utils/inicio'
 import { chaveDaMidia } from '@/utils/vozes'
 
 export const MAX_SAINDO = 20
+
+/*
+ * O serviço da Streaming Availability (o `i` do índice) → os provedores do TMDB que são ele no
+ * Brasil (os ids de "Meus streamings"): o app, o plano com anúncios e o canal dentro de outro app.
+ * Conferido em /watch/providers (BR) em 27/10/2026.
+ */
+export const PROVEDORES_TMDB = {
+  netflix: [8, 1796],
+  prime: [119, 2100],
+  disney: [337],
+  hbo: [1899, 1825],
+  apple: [350, 2243],
+  paramount: [531, 582, 1853, 2303],
+  mubi: [11, 201],
+  curiosity: [190],
+  plutotv: [300],
+  crunchyroll: [283, 1968],
+  globoplay: [307],
+}
+
+/*
+ * Só as saídas/chegadas dos streamings da pessoa (`meus`: ids do TMDB). Sem nenhum marcado, tudo.
+ * Serviço que o app não sabe relacionar (ou índice antigo, sem `i`) fica: na dúvida, avisa.
+ */
+export function soNosMeusStreamings(mapa, meus = []) {
+  if (!mapa || typeof mapa !== 'object') return mapa || null
+  const ids = new Set((meus || []).map(Number))
+  if (!ids.size) return mapa
+  const daPessoa = (x) => !x?.i || !PROVEDORES_TMDB[x.i] || PROVEDORES_TMDB[x.i].some((id) => ids.has(id))
+  const saida = {}
+  for (const [chave, lista] of Object.entries(mapa)) {
+    const ficam = (Array.isArray(lista) ? lista : []).filter(daPessoa)
+    if (ficam.length) saida[chave] = ficam
+  }
+  return saida
+}
 
 /* os títulos guardados, sem repetir (o primeiro que aparece vale: o Quero ver vem antes das listas) */
 export function guardadosSemRepetir(...grupos) {
@@ -113,3 +151,18 @@ export function avisosDeChegada(chegadas, guardados = [], agora = Date.now(), ja
   }
   return saida
 }
+
+/*
+ * Para o aviso no celular do último dia (avisosPush/{uid}.saindo, functions/notificacoes.js): os
+ * que saem nos próximos 30 dias, enxutos. Muda pouco (o índice é semanal), então o aparelho só
+ * regrava quando a lista muda (services/saindoPush.js).
+ *   saindo: saidasDosGuardados(…) → [{ c, t, d, s, p }]
+ */
+export const MAX_SAINDO_PUSH = 30
+export const listaParaPush = (saindo = []) => saindo.slice(0, MAX_SAINDO_PUSH).map((m) => ({
+  c: m.chave || chaveDaMidia(m),
+  t: String(m.titulo || '').slice(0, 80),
+  d: m.ultimoDia,
+  s: infoDaSaida(m.saidas.filter((x) => x.d === m.ultimoDia)).slice(0, 80),
+  p: m.poster || null,
+}))

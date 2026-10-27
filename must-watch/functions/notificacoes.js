@@ -16,6 +16,12 @@
  * reverso, gravado só quando o par dublador × título é novo) vira UM aviso por dublador:
  * "Nova dublagem: Duna (Paul)" ou "3 novas dublagens: Duna, Dark e mais 1".
  *
+ * Último dia no streaming (`saindo` em avisosPush/{uid}): o próprio aparelho manda os títulos
+ * das listas da pessoa que saem de um catálogo nos próximos 30 dias (src/services/saindoPush.js,
+ * cruzado no aparelho com indices/saindoDoStreaming). A rotina só olha a data: o que sai HOJE vira
+ * UM aviso por pessoa ("Último dia no catálogo: Netflix" ou "3 títulos das suas listas…").
+ * Nenhuma consulta a mais: vem no mesmo documento que já é lido.
+ *
  * Roda uma vez por dia, de manhã (horário de São Paulo) — nunca de madrugada.
  */
 const TMDB_API = 'https://api.themoviedb.org/3'
@@ -101,6 +107,45 @@ function mensagemDeDublagens(nome, novas) {
   const resto = novas.length - nomes.length
   return { titulo: nome, corpo: `${novas.length} novas dublagens: ${nomes.join(', ')}${resto ? ` e mais ${resto}` : ''}` }
 }
+
+/* ─── último dia no streaming ─────────────────────────────────────────────── */
+
+const formatoDiaSp = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' })
+/* o dia de hoje em São Paulo, "AAAA-MM-DD" (as datas de saída são do horário de Brasília) */
+const hojeEmSp = (agora) => formatoDiaSp.format(new Date(agora))
+
+/*
+ * Quem tem título saindo HOJE → Map<uid, [{ c, t, s, p }]> (sem quem desligou o tipo "saindo")
+ *   saindo em avisosPush/{uid}: [{ c: 'filme:1', t: título, d: último dia, s: 'Netflix', p: pôster }]
+ */
+function saidasDeHoje(docs, hoje) {
+  const porUid = new Map()
+  for (const doc of docs) {
+    const d = doc.data() || {}
+    if (d.ativo === false || d.tipos?.saindo === false || !Array.isArray(d.saindo)) continue
+    const hojeSaem = d.saindo.filter((x) => x?.c && x.d === hoje)
+    if (hojeSaem.length) porUid.set(doc.id, hojeSaem)
+  }
+  return porUid
+}
+
+/* o texto do aviso de uma pessoa (um só, com todos os títulos que saem hoje) */
+function mensagemDeSaidas(lista) {
+  const [primeiro] = lista
+  if (lista.length === 1) return { titulo: primeiro.t || 'Último dia no streaming', corpo: `Último dia no catálogo: ${primeiro.s || 'streaming'}` }
+  const nomes = lista.slice(0, 2).map((x) => x.t)
+  const resto = lista.length - nomes.length
+  return { titulo: 'Último dia no streaming', corpo: `${lista.length} títulos das suas listas saem hoje: ${nomes.join(', ')}${resto ? ` e mais ${resto}` : ''}` }
+}
+
+/* para onde o aviso leva: o título (um só) ou a Início, com a faixa "Saindo do streaming" */
+function linkDeSaidas(lista) {
+  if (lista.length !== 1) return '/'
+  const [tipo, id] = String(lista[0].c).split(':')
+  return tipo && id ? `/titulo/${tipo}/${id}` : '/'
+}
+
+const chaveSaida = (uid, x) => `${uid}|${x.c}|${x.d}`
 
 /* chave de um título novo de um dublador no registro do que já foi avisado */
 const chaveDublagem = (dubladorId, chave) => `${dubladorId}|${chave}`
@@ -247,6 +292,7 @@ async function executarAvisos(db, messaging, logger, {
   const registro = repetir ? {} : ((await refEnviados.get()).data() || {})
   const jaEnviados = registro.episodios || {}
   const dublagensJaAvisadas = registro.dublagens || {}
+  const saidasJaAvisadas = registro.saindo || {}
 
   const relatorio = []
   const dispositivos = [] // aparelhos atingidos (ou não) nesta rodada, para o admin conferir
@@ -275,6 +321,7 @@ async function executarAvisos(db, messaging, logger, {
   let removidos = 0
   const novosEnviados = {}
   const novasDublagensAvisadas = {}
+  const novasSaidasAvisadas = {}
   const enviadosPorUid = new Map()
 
   for (const serieId of ids) {
@@ -368,15 +415,40 @@ async function executarAvisos(db, messaging, logger, {
     for (const n of novas) novasDublagensAvisadas[chaveDublagem(dubladorId, n.chave)] = agora
   }
 
-  if (enviarDeVerdade && (Object.keys(novosEnviados).length || Object.keys(novasDublagensAvisadas).length)) {
+  /* último dia no streaming: a lista já vem pronta do aparelho de cada um */
+  const hoje = hojeEmSp(agora)
+  for (const [uid, todas] of saidasDeHoje(inscritos.docs, hoje)) {
+    const lista = todas.filter((x) => !saidasJaAvisadas[chaveSaida(uid, x)])
+    if (!lista.length) continue
+    const { titulo, corpo } = mensagemDeSaidas(lista)
+    const link = linkDeSaidas(lista)
+    relatorio.push({ serie: titulo, titulo, corpo, pessoas: 1, link })
+    if (!enviarDeVerdade) continue
+    const r = await enviar(db, messaging, soOsTokens(await aparelhosDe(uid)), {
+      titulo,
+      corpo,
+      link,
+      icone: lista[0].p ? `https://image.tmdb.org/t/p/w185${lista[0].p}` : null,
+      tag: `saindo-${hoje}`,
+    }, logger)
+    enviados += r.enviados
+    removidos += r.removidos
+    enviadosPorUid.set(uid, r.porToken || [])
+    for (const x of lista) novasSaidasAvisadas[chaveSaida(uid, x)] = agora
+  }
+
+  if (enviarDeVerdade && (Object.keys(novosEnviados).length || Object.keys(novasDublagensAvisadas).length || Object.keys(novasSaidasAvisadas).length)) {
     // guarda o que acabou de sair e descarta o que é velho demais para repetir
     const limite = agora - VALIDADE_ENVIADOS_MS
     const recentes = (mapa) => Object.fromEntries(Object.entries(mapa).filter(([, quando]) => Number(quando) > limite))
     await refEnviados.set({
       episodios: recentes({ ...jaEnviados, ...novosEnviados }),
       dublagens: recentes({ ...dublagensJaAvisadas, ...novasDublagensAvisadas }),
+      saindo: recentes({ ...saidasJaAvisadas, ...novasSaidasAvisadas }),
       atualizadoEm: agora,
-    }, { merge: true })
+      // mergeFields troca os mapas inteiros: o que venceu sai de verdade (com merge: true os mapas
+      // eram somados e nada saía). No "Reenviar" do admin o registro não foi lido: aí só soma.
+    }, repetir ? { merge: true } : { mergeFields: ['episodios', 'dublagens', 'saindo', 'atualizadoEm'] })
   }
 
   // os aparelhos vão no fim, com o resultado do envio quando houve um (só os já lidos)
@@ -469,6 +541,10 @@ module.exports = {
   juntarSeguidores,
   novasDoDublador,
   mensagemDeDublagens,
+  saidasDeHoje,
+  mensagemDeSaidas,
+  linkDeSaidas,
+  hojeEmSp,
   aparelhosDoUsuario,
   ultimoEpisodio,
   montarMensagem,

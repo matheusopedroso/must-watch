@@ -228,5 +228,17 @@ export async function salvarInscricaoPush(uid, { series = [], pausadas = [], dub
     dubladores: dubladores.slice(0, 100),
     tipos,
     atualizadoEm: Date.now(),
-  })
+  }, { merge: true }) // merge: os títulos saindo do streaming (salvarSaindoPush) ficam
+}
+
+/*
+ * Os títulos das listas que saem do streaming nos próximos 30 dias (src/services/saindoPush.js):
+ * a rotina diária avisa no último dia de cada um. Só o campo `saindo` muda.
+ */
+export async function salvarSaindoPush(uid, saindo = []) {
+  if (!firebaseConfigurado || !uid) return
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return
+  const { doc, setDoc } = contexto.firestore
+  await setDoc(doc(contexto.db, 'avisosPush', uid), { saindo: saindo.slice(0, 30), saindoEm: Date.now() }, { merge: true })
 }
