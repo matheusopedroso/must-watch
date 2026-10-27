@@ -7,13 +7,15 @@
  *   novos       quem resgatou convite nos últimos 7 dias, e nos 7 anteriores
  *   retencao    de quem entrou há 7–30 dias, quantos % usaram na última semana
  *   satisfacao  o NPS e quantas respostas
+ *   documentos  dublador ou índice da Busca acima de 50% de 1 MB (de indices/saude, a rotina de domingo)
  *
  * Fonte: os resgates dos convites (convites/), os dias de uso que o app anota
  * (usuarios/{uid}/configuracoes/uso) e as respostas de satisfação. Custo por rodada: os convites
- * + 1 leitura por testador + as respostas — uma vez por dia, ou quando o admin toca em "Atualizar".
+ * + 1 leitura por testador + as respostas + indices/saude — uma vez por dia, ou quando o admin toca em "Atualizar".
  */
 const { resgatesDosConvites } = require('./convites')
 const { diaLocal } = require('./testadores')
+const { documentosGrandes } = require('./avisosAdmin')
 
 const DIA = 24 * 60 * 60 * 1000
 
@@ -67,7 +69,11 @@ function resumoDoBeta({ resgates = [], usos = new Map(), notas = [], agora = Dat
 }
 
 async function calcularResumo(db, agora = Date.now()) {
-  const [convites, respostas] = await Promise.all([db.collection('convites').get(), db.collection('satisfacao').get()])
+  const [convites, respostas, saude] = await Promise.all([
+    db.collection('convites').get(),
+    db.collection('satisfacao').get(),
+    db.collection('indices').doc('saude').get(), // 1 leitura: o aviso de documento grande vai junto no resumo
+  ])
   const resgates = resgatesDosConvites(convites.docs)
   const usos = new Map()
   for (let i = 0; i < resgates.length; i += 300) {
@@ -77,6 +83,7 @@ async function calcularResumo(db, agora = Date.now()) {
   }
   const notas = respostas.docs.map((d) => Number(d.data()?.nota))
   const resumo = resumoDoBeta({ resgates, usos, notas, agora })
+  resumo.documentos = documentosGrandes(saude.data() || {}).slice(0, 5)
   await db.collection('admin').doc('resumo').set(resumo)
   return resumo
 }

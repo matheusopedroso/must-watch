@@ -2,10 +2,11 @@
 /*
  * Admin → Visão geral → "Saúde do beta": os números que dizem se o app está vivo — ativos na
  * semana, quantas pessoas abrem por dia (gráfico de 14 dias), quem entrou, quem voltou e a
- * satisfação. Vem do resumo que o servidor fecha todo dia às 6h (functions/resumoAdmin.js):
+ * satisfação, e o aviso de documento perto do limite (leva à Base de dados). Vem do resumo que o servidor fecha todo dia às 6h (functions/resumoAdmin.js):
  * 1 leitura ao abrir; "Atualizar" recalcula na hora. Regras de exibição: utils/saudeBeta.js.
  */
 import { computed, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { lerResumoAdmin, recalcularResumoAdmin } from '@/repositorios/resumoAdmin'
 import { useUiStore } from '@/stores/ui'
 import { barrasDoGrafico, diaCurto, textoNps, variacao } from '@/utils/saudeBeta'
@@ -44,6 +45,7 @@ const ativos = computed(() => variacao(resumo.value?.ativos?.semana, resumo.valu
 const novos = computed(() => variacao(resumo.value?.novos?.semana, resumo.value?.novos?.anterior))
 const barras = computed(() => barrasDoGrafico(resumo.value?.porDia || []))
 const media = computed(() => String(resumo.value?.mediaPorDia ?? 0).replace('.', ','))
+const documentos = computed(() => (resumo.value?.documentos || []).map((d) => `${d.nome} (${d.pct}%)`).join(', '))
 </script>
 
 <template>
@@ -58,7 +60,11 @@ const media = computed(() => String(resumo.value?.mediaPorDia ?? 0).replace('.',
 
     <p v-if="carregando" class="vazio-lista">Carregando…</p>
     <p v-else-if="!resumo" class="vazio-lista">O primeiro resumo sai amanhã às 6h. Toque em "Atualizar" para calcular agora.</p>
-    <div v-else class="grade-saude d-grid gap-sx">
+    <RouterLink v-if="documentos" :to="{ name: 'base-dados' }" class="cartao alerta-doc d-grid gap-sx">
+      <strong>Documento perto do limite</strong>
+      <span class="tom">Acima de 50% de 1 MB: {{ documentos }}. Vale planejar a divisão.</span>
+    </RouterLink>
+    <div v-if="resumo" class="grade-saude d-grid gap-sx">
       <div class="cartao d-grid gap-sx">
         <span class="rotulo">Ativos na semana</span>
         <strong class="numero">{{ resumo.ativos.semana }}<small> de {{ resumo.testadores }}</small></strong>
@@ -112,6 +118,9 @@ const media = computed(() => String(resumo.value?.mediaPorDia ?? 0).replace('.',
 .tom.sobe { color: var(--teal); }
 .tom.desce { color: #d98a78; }
 .tom.igual { color: var(--muted); }
+.alerta-doc { border-color: rgba(217, 138, 120, 0.5); color: var(--cream); text-decoration: none; }
+.alerta-doc strong { color: #d98a78; font-family: var(--ui); font-size: 14px; }
+.alerta-doc:hover, .alerta-doc:focus-visible { background: rgba(217, 138, 120, 0.08); outline: none; }
 .atualizado { color: var(--muted); font-size: 11.5px; }
 .link-atualizar { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 /* 14 dias: a semana passada apagada, esta em destaque. Um gráfico miúdo, daí o vão de 4px */

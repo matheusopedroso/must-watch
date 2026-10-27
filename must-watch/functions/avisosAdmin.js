@@ -67,21 +67,26 @@ function mensagemAdmin(tipo, d = {}) {
 }
 
 /*
- * indices/saude (vinculos.js → registrarSaude) → o aviso de documentos grandes, ou null.
+ * indices/saude (vinculos.js → registrarSaude) → os documentos grandes [{ nome, pct }] (também no
+ * resumo diário da Visão geral: resumoAdmin.js) e o aviso no celular, ou null.
  * Dublador e índice da Busca não se dividem sozinhos: acima de 50% é hora de planejar (o índice
  * do dublador trava em 2000 obras, ~55%). Os estúdios se dividem sozinhos: ficam de fora.
  */
-function mensagemDocumentos(saude = {}, limite = Number(saude?.limite) || LIMITE_DOC) {
+function documentosGrandes(saude = {}, limite = Number(saude?.limite) || LIMITE_DOC) {
   const pct = (bytes) => Math.round((Number(bytes) / limite) * 100)
-  const grandes = [
-    ...(saude?.dubladores || []).filter((d) => d.bytes > ALERTA_DOC * limite).map((d) => `${d.nome || d.id} (${pct(d.bytes)}%)`),
-    ...(saude?.busca?.bytes > ALERTA_DOC * limite ? [`índice da Busca (${pct(saude.busca.bytes)}%)`] : []),
+  return [
+    ...(saude?.dubladores || []).filter((d) => d.bytes > ALERTA_DOC * limite).map((d) => ({ nome: d.nome || d.id, pct: pct(d.bytes) })),
+    ...(saude?.busca?.bytes > ALERTA_DOC * limite ? [{ nome: 'índice da Busca', pct: pct(saude.busca.bytes) }] : []),
   ]
+}
+
+function mensagemDocumentos(saude = {}) {
+  const grandes = documentosGrandes(saude).map((d) => `${d.nome} (${d.pct}%)`)
   if (!grandes.length) return null
   return {
     titulo: 'Documento perto do limite',
     corpo: `Acima de 50% de 1 MB: ${grandes.slice(0, 3).join(', ')}${grandes.length > 3 ? ` e mais ${grandes.length - 3}` : ''}.`,
-    link: '/admin/auditoria',
+    link: '/admin/base-de-dados',
     tag: 'admin-documentos',
   }
 }
@@ -150,4 +155,4 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   })
 }
 
-module.exports = { registrar, mensagemAdmin, mensagemDocumentos, avisarAdmins, quemRecebe, limparPreferencias, TIPOS }
+module.exports = { registrar, mensagemAdmin, mensagemDocumentos, documentosGrandes, avisarAdmins, quemRecebe, limparPreferencias, TIPOS }

@@ -48,5 +48,12 @@ test('mensagemDocumentos: dublador ou índice da Busca acima de 50%; estúdio fi
   assert.equal(mensagemDocumentos({ limite: MB, dubladores: [{ nome: 'Mauro Ramos', bytes: 0.3 * MB }], busca: { bytes: 0.4 * MB } }), null)
   const m = mensagemDocumentos({ limite: MB, dubladores: [{ nome: 'Mauro Ramos', bytes: 0.55 * MB }], busca: { bytes: 0.6 * MB }, estudios: [{ slug: 'delart', maiorParte: 0.9 * MB }] })
   assert.equal(m.corpo, 'Acima de 50% de 1 MB: Mauro Ramos (55%), índice da Busca (60%).')
-  assert.equal(m.link, '/admin/auditoria')
+  assert.equal(m.link, '/admin/base-de-dados')
+})
+
+test('documentosGrandes: a lista que o resumo diário leva para a Visão geral', () => {
+  const { documentosGrandes } = require('../functions/avisosAdmin.js')
+  const MB = 1_048_576
+  assert.deepEqual(documentosGrandes({}), [])
+  assert.deepEqual(documentosGrandes({ limite: MB, dubladores: [{ id: 'x', bytes: 0.52 * MB }, { nome: 'Leve', bytes: 0.1 * MB }], busca: { bytes: 0.2 * MB } }), [{ nome: 'x', pct: 52 }])
 })
