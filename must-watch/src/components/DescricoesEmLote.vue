@@ -5,7 +5,7 @@
  * prévia com seleção e gravação em lote. Biografias escritas à mão nunca entram.
  */
 import { computed, ref } from 'vue'
-import { listarDubladoresParaDescricaoFirebase, salvarBiografiasEmLoteFirebase } from '@/services/firebase/pessoas'
+import { listarDubladoresParaDescricao, salvarBiografiasEmLote } from '@/repositorios/pessoas'
 import { descricaoDublador } from '@/utils/gerarDescricao'
 import { useUiStore } from '@/stores/ui'
 
@@ -40,7 +40,7 @@ async function listar() {
   if (listando.value) return
   listando.value = true
   try {
-    todos.value = await listarDubladoresParaDescricaoFirebase()
+    todos.value = await listarDubladoresParaDescricao()
     marcados.value = new Set(candidatos.value.map((d) => d.id))
     mostrar.value = 30
   } catch (e) {
@@ -69,7 +69,7 @@ async function aplicar() {
   }))) return
   gravando.value = true
   try {
-    const total = await salvarBiografiasEmLoteFirebase(itens.map((d) => ({ id: d.id, texto: d.texto })))
+    const total = await salvarBiografiasEmLote(itens.map((d) => ({ id: d.id, texto: d.texto })))
     const feitos = new Set(itens.map((d) => d.id))
     todos.value = todos.value.map((d) => (feitos.has(d.id)
       ? { ...d, biografia: candidatos.value.find((c) => c.id === d.id)?.texto || d.biografia, origemBiografia: 'gerada' }

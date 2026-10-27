@@ -13,7 +13,7 @@ import { computed, ref } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { buscarAtores } from '@/services/tmdb/busca'
 import { detalhesAtor } from '@/services/tmdb/pessoas'
-import { buscarPessoasLocaisFirebase } from '@/services/firebase/pessoas'
+import { buscarPessoasLocais } from '@/repositorios/pessoas'
 import { useBuscaDubladoresStore } from '@/stores/buscaDubladores'
 import { usePessoasStore } from '@/stores/pessoas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
@@ -43,7 +43,7 @@ export function useBuscaDePessoa(texto, { minimo = 2, max = 12, debounce = 350 }
         // cada fonte que falhar vira lista vazia: as outras continuam aparecendo
         const [doApp, locais, tmdb] = await Promise.all([
           buscaDubladores.buscar(busca, max).catch(() => []),
-          buscarPessoasLocaisFirebase(busca, 8).catch(() => []),
+          buscarPessoasLocais(busca, 8).catch(() => []),
           busca.length >= 3 ? buscarAtores(busca).catch(() => []) : [],
         ])
         achados = juntarPessoasDaBusca({ doApp, locais, tmdb }, max)

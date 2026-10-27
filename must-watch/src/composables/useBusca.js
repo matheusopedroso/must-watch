@@ -13,7 +13,7 @@ import { onBeforeUnmount, ref } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
 import { acharPorCodigo, buscar, buscarDiretores, buscarAtores, buscarPalavrasChave, buscarGeneros } from '@/services/tmdb/busca'
 import { obrasDaPalavraChave, obrasDoGenero } from '@/services/tmdb/listas'
-import { buscarPessoasLocaisFirebase } from '@/services/firebase/pessoas'
+import { buscarPessoasLocais } from '@/repositorios/pessoas'
 import { buscarPersonagensFirebase } from '@/services/firebase/indices'
 import { useBuscaDubladoresStore } from '@/stores/buscaDubladores'
 import { usePessoasStore } from '@/stores/pessoas'
@@ -89,7 +89,7 @@ export function useBusca() {
         buscar(q, 1),
         buscarDiretores(q),
         buscarAtores(q),
-        buscarPessoasLocaisFirebase(q, 8),
+        buscarPessoasLocais(q, 8),
         buscarPalavrasChave(q),
         buscaDubladores.buscar(q).catch(() => []),
         buscarPersonagensFirebase(qPersonagem).catch(() => []),

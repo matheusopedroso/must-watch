@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { carregarPessoaFirebase, carregarPessoasDesativadasFirebase, carregarPessoasFirebase, definirPessoaDesativadaFirebase, salvarPessoaFirebase } from '@/services/firebase/pessoas'
+import { carregarPessoa, carregarPessoasDesativadas, carregarPessoas, definirPessoaDesativada, salvarPessoa } from '@/repositorios/pessoas'
 import { cacheDiario } from '@/utils/cacheDiario'
 import { ehFotoDaWiki } from '@/utils/fotoDaWiki'
 import { MAX_GUARDADOS, ordemDaLista, paraLista, paraMapa, usar } from '@/utils/complementosPessoas'
@@ -50,7 +50,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
     if (!k) return null
     if (k in complementos.value) return complementos.value[k]
     if (emVoo.has(k)) return emVoo.get(k)
-    const promessa = carregarPessoaFirebase(k)
+    const promessa = carregarPessoa(k)
       .then((dados) => {
         complementos.value = { ...complementos.value, [k]: dados }
         usar(ordem, k)
@@ -71,7 +71,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
     const faltam = [...new Set(ids.map(chave).filter((k) => k && !(k in complementos.value)))]
     if (!faltam.length) return
     try {
-      const achados = await carregarPessoasFirebase(faltam)
+      const achados = await carregarPessoas(faltam)
       const novos = { ...complementos.value }
       for (const k of faltam) {
         novos[k] = achados[k] || null
@@ -99,7 +99,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
     }
     dados = await comFotoPropria(k, dados)
     try {
-      const ok = await salvarPessoaFirebase(k, dados)
+      const ok = await salvarPessoa(k, dados)
       if (ok) {
         const limpo = {}
         for (const [campo, valor] of Object.entries(dados || {})) {
@@ -151,7 +151,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
     const { buscarPerfilDubladorWiki } = await import('@/services/dublagemWiki/perfis')
     const perfil = await buscarPerfilDubladorWiki(nome, { exato: true })
 
-    const atual = (await carregarPessoaFirebase(k)) || {} // lê do banco: o cache pode estar velho
+    const atual = (await carregarPessoa(k)) || {} // lê do banco: o cache pode estar velho
     const novo = { ...atual }
     // de onde veio cada campo (utils/origemPessoa.js): o que já estava mantém a origem
     const origens = { ...(atual.origens || {}) }
@@ -209,7 +209,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
   async function salvarBiografia(id, texto) {
     const k = chave(id)
     if (!k || !texto) return false
-    const atual = (await carregarPessoaFirebase(k)) || {}
+    const atual = (await carregarPessoa(k)) || {}
     const sobrepor = [...new Set([...(atual.sobrepor || []), 'biografia'])]
     return salvar(k, { ...atual, biografia: texto, origemBiografia: 'gerada', sobrepor, origens: { ...(atual.origens || {}), biografia: 'gerada' } })
   }
@@ -218,13 +218,13 @@ export const usePessoasStore = defineStore('pessoas', () => {
   const desativadas = ref({}) // id -> { n, em }
   const estaDesativada = (id) => Boolean(chave(id) && desativadas.value[chave(id)])
   async function carregarDesativadas() {
-    desativadas.value = { ...(await carregarPessoasDesativadasFirebase()) }
+    desativadas.value = { ...(await carregarPessoasDesativadas()) }
     return desativadas.value
   }
   async function definirDesativada(id, nome, desativada) {
     const k = chave(id)
     if (!k) return false
-    const ok = await definirPessoaDesativadaFirebase(k, nome, desativada)
+    const ok = await definirPessoaDesativada(k, nome, desativada)
     if (ok) {
       const { [k]: _anterior, ...resto } = desativadas.value
       desativadas.value = desativada ? { ...resto, [k]: { n: nome, em: Date.now() } } : resto

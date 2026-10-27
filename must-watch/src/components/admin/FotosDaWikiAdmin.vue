@@ -9,8 +9,8 @@
  */
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { carregarPessoasComFotoDaWikiFirebase } from '@/services/firebase/pessoas'
-import { carregarEstudiosComLogoDaWikiFirebase } from '@/services/firebase/estudios'
+import { carregarPessoasComFotoDaWiki } from '@/repositorios/pessoas'
+import { carregarEstudiosComLogoDaWiki } from '@/repositorios/estudios'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useEstudiosStore } from '@/stores/estudios'
 import { useUiStore } from '@/stores/ui'
@@ -38,7 +38,7 @@ async function procurar() {
   if (ocupado.value) return
   ocupado.value = 'procurar'
   try {
-    const [comFoto, comLogo] = await Promise.all([carregarPessoasComFotoDaWikiFirebase(), carregarEstudiosComLogoDaWikiFirebase()])
+    const [comFoto, comLogo] = await Promise.all([carregarPessoasComFotoDaWiki(), carregarEstudiosComLogoDaWiki()])
     pendentes.value = [
       ...comFoto.map(({ id, ...dados }) => ({ tipo: 'foto', id, nome: dados.nome || id, dados })),
       ...comLogo.map((e) => ({ tipo: 'logo', id: e.id, nome: e.nome, dados: e })),

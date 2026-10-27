@@ -16,6 +16,8 @@ cada parte só quando precisa (os `import()` sob demanda não juntam tudo num ar
 | Área | Arquivos | Situação |
 |---|---|---|
 | Dublagem | `dublagens/obra.js`, `dubladores.js`, `exclusoes.js`, `importacao.js`, `pendencias.js` | migrada |
+| Pessoas e dubladores | `pessoas.js` | migrada |
+| Estúdios | `estudios.js` | migrada |
 
 As outras áreas ainda importam `services/firebase/` direto e vão passando para cá, uma por pacote.
 O teste `tests/repositorios.test.mjs` garante que uma área migrada não volte a falar com o
@@ -27,3 +29,5 @@ Firestore fora daqui.
 - O login continua no Firebase Auth (`services/firebase/base.js`): uma API nova confere o mesmo token.
 - Regras de gravação que valem para o app e para o servidor ficam em `src/utils/` (ex.:
   `gravacoesDublagem.js`), sem saber qual banco grava.
+- Função pura (sem banco) não passa por aqui: o app importa direto de `src/utils/`
+  (ex.: `slugEstudio` e `limparNomeEstudio`, de `utils/nomeEstudio.js`).

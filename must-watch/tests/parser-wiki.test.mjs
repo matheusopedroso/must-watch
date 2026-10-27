@@ -13,7 +13,7 @@ import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
 import { limparMarcacao } from '@/services/dublagemWiki/marcacao'
 import { createRequire } from 'node:module'
-import { limparNomeEstudio, slugEstudio } from '@/services/firebase/estudios'
+import { limparNomeEstudio, slugEstudio } from '@/utils/nomeEstudio'
 
 const require = createRequire(import.meta.url)
 

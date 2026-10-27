@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
-import { listarDubladoresFirebase, carregarIndiceBuscaDubladoresFirebase } from '@/services/firebase/pessoas'
+import { listarDubladores, carregarIndiceBuscaDubladores } from '@/repositorios/pessoas'
 import { useDublagensStore } from '@/stores/dublagens'
 
 /*
@@ -24,8 +24,8 @@ export const useDubladoresStore = defineStore('dubladores', () => {
     carregando = (async () => {
       try {
         // índice pronto (1 leitura); sem ele (ainda não gerado), lê a coleção como antes
-        const doIndice = await carregarIndiceBuscaDubladoresFirebase().catch(() => [])
-        itens.value = doIndice.length ? doIndice : await listarDubladoresFirebase()
+        const doIndice = await carregarIndiceBuscaDubladores().catch(() => [])
+        itens.value = doIndice.length ? doIndice : await listarDubladores()
         atualizado.value = Date.now()
         falhou = false
       } catch (erro) {

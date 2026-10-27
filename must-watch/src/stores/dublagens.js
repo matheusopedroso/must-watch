@@ -11,7 +11,7 @@ import { CHAVE_CACHE_DUBLAGENS } from '@/utils/vozes'
 import * as dadosObra from '@/repositorios/dublagens/obra'
 import * as dadosDubladores from '@/repositorios/dublagens/dubladores'
 import * as dadosExclusoes from '@/repositorios/dublagens/exclusoes'
-import { limparNomeEstudio } from '@/services/firebase/estudios'
+import { limparNomeEstudio } from '@/utils/nomeEstudio'
 import { useContaStore } from '@/stores/conta'
 
 /*

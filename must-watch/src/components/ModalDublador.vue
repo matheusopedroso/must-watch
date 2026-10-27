@@ -87,8 +87,8 @@ function adicionar(pessoa) {
     lista.value[trocando.value] = { ...atual, id: pessoa.id || null, local: pessoa.local || null, nome: pessoa.nome, foto: pessoa.foto || null, origem: 'manual' }
     // aprende: o nome antigo (como veio da wiki) passa a apontar para esta pessoa nas próximas importações
     if (atual?.nome) {
-      Promise.all([import('@/services/firebase/pessoas.js'), import('@/services/dublagemWiki/marcacao')])
-        .then(([{ salvarApelidoDublagemFirebase }, { normalizarNome }]) => salvarApelidoDublagemFirebase(normalizarNome(atual.nome), pessoa))
+      Promise.all([import('@/repositorios/pessoas'), import('@/services/dublagemWiki/marcacao')])
+        .then(([{ salvarApelidoDublagem }, { normalizarNome }]) => salvarApelidoDublagem(normalizarNome(atual.nome), pessoa))
         .catch(() => {})
     }
     trocando.value = null

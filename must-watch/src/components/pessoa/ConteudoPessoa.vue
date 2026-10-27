@@ -13,7 +13,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { rotaEstudio } from '@/utils/rotasPessoa'
-import { slugEstudio } from '@/services/firebase/estudios'
+import { slugEstudio } from '@/utils/nomeEstudio'
 import { conhecidoPor, dublagensRecentes, estudiosFrequentes, fichaDaPessoa } from '@/utils/detalhesPessoa'
 import { plural } from '@/utils/midia'
 import CabecalhoSecao from '@/components/CabecalhoSecao.vue'

@@ -4,7 +4,7 @@
  */
 import { buscarAtores } from '@/services/tmdb/busca'
 import { origemDaPessoa } from '@/services/tmdb/pessoas'
-import { carregarApelidosDublagemFirebase, carregarPessoasDesativadasFirebase } from '@/services/firebase/pessoas'
+import { carregarApelidosDublagem, carregarPessoasDesativadas } from '@/repositorios/pessoas'
 import { normalizarFicha } from '@/utils/fichaDublagem'
 import { corrigirNome } from '@/utils/corrigirNome'
 import { buscarPaginasWiki, fonteDaPagina, obterWikitexto, paginasQueExistem, urlDaPagina } from '@/services/dublagemWiki/api'
@@ -37,7 +37,7 @@ const numerosTemporadas = (midia) => (midia?.temporadasDetalhes || []).map((t) =
  * Apelidos aprendidos (indices/apelidosDublagem): lidos uma vez por sessão.
  */
 let apelidosPromessa = null
-const apelidos = () => (apelidosPromessa ||= carregarApelidosDublagemFirebase().catch(() => ({})))
+const apelidos = () => (apelidosPromessa ||= carregarApelidosDublagem().catch(() => ({})))
 export const esquecerApelidosEmCache = () => { apelidosPromessa = null }
 
 // nascido fora do Brasil (quando o TMDB informa) = provavelmente um homônimo estrangeiro
@@ -65,7 +65,7 @@ async function dubladorNoTmdb({ nome: nomeLido, estudio, estudios, temporadas, o
   const nome = corrigirNome(nomeLido) // grafias erradas/apelidos → nome certo (src/dados/correcoesDeNomes.js)
   const alvo = normalizarNome(nome)
   const [desativadas, aprendidos, doApp] = await Promise.all([
-    carregarPessoasDesativadasFirebase().catch(() => ({})),
+    carregarPessoasDesativadas().catch(() => ({})),
     apelidos(),
     dubladoresDoApp(),
   ])

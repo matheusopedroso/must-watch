@@ -11,8 +11,6 @@ import { aplicarNoIndiceEstudios, entradaDoEstudio, lerIndiceEstudios } from '@/
  * Estúdios de dublagem — lista compartilhada: estudios/{slug} = { nome }
  * O slug como id evita duplicados ("Dublavídeo" e "dublavideo" viram o mesmo).
  * ------------------------------------------------------------------ */
-// nome e slug moram em utils/nomeEstudio.js (regra pura); daqui continuam sendo importados
-export { limparNomeEstudio, slugEstudio }
 
 /*
  * Cadastro do estúdio: estudios/{slug}

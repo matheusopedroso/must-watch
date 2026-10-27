@@ -3,7 +3,7 @@ import IconeApp from '@/components/IconeApp.vue'
 import { computed, onMounted, ref } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import { useEstudiosStore } from '@/stores/estudios'
-import { slugEstudio } from '@/services/firebase/estudios'
+import { slugEstudio } from '@/utils/nomeEstudio'
 
 const modelo = defineModel({ type: String, default: '' })
 // semGravar: "adicionar" só usa o nome digitado, sem criar o estúdio (ex.: sugestão de usuário)

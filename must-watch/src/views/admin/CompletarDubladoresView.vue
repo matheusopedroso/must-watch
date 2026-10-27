@@ -12,7 +12,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { usePessoasStore } from '@/stores/pessoas'
-import { listarDubladoresIncompletosFirebase } from '@/services/firebase/pessoas'
+import { listarDubladoresIncompletos } from '@/repositorios/pessoas'
 import { useUiStore } from '@/stores/ui'
 import DescricoesEmLote from '@/components/DescricoesEmLote.vue'
 
@@ -63,7 +63,7 @@ async function listar() {
   listando.value = true
   atual.value = 'Procurando dubladores com dados faltando…'
   try {
-    const lista = await listarDubladoresIncompletosFirebase()
+    const lista = await listarDubladoresIncompletos()
     const fila = lista.filter((d) => !podePular(d.id)).map(({ id, nome, obras }) => ({ id, nome, obras }))
     estado.value = { ...estado.value, fila, listadoEm: Date.now() }
     atual.value = `${lista.length} com dados faltando · ${fila.length} na fila (${lista.length - fila.length} já vistos)`

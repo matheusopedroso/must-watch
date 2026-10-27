@@ -3,7 +3,8 @@ import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useContaStore } from '@/stores/conta'
-import { carregarEstudiosFirebase, carregarObrasDoEstudioFirebase, salvarEstudioFirebase, salvarDadosEstudioFirebase, definirEstudioDesativadoFirebase, definirLogoEstudioFirebase, renomearEstudioFirebase, transferirDublagensEstudioFirebase, slugEstudio, limparNomeEstudio } from '@/services/firebase/estudios'
+import { carregarEstudios, carregarObrasDoEstudio, salvarEstudio, salvarDadosEstudio, definirEstudioDesativado, definirLogoEstudio, renomearEstudio, transferirDublagensEstudio } from '@/repositorios/estudios'
+import { slugEstudio, limparNomeEstudio } from '@/utils/nomeEstudio'
 import { ehFotoDaWiki } from '@/utils/fotoDaWiki'
 
 export const useEstudiosStore = defineStore('estudios', () => {
@@ -22,7 +23,7 @@ export const useEstudiosStore = defineStore('estudios', () => {
     if (carregando) return carregando
     carregando = (async () => {
       try {
-        itens.value = await carregarEstudiosFirebase()
+        itens.value = await carregarEstudios()
         atualizado.value = Date.now()
       } catch (erro) {
         console.warn('[Must Watch] Não foi possível carregar os estúdios:', erro)
@@ -48,7 +49,7 @@ export const useEstudiosStore = defineStore('estudios', () => {
       return id ? { id, nome: limparNomeEstudio(nome) || nome } : null
     }
     try {
-      const novo = await salvarEstudioFirebase(nome)
+      const novo = await salvarEstudio(nome)
       if (novo) itens.value = [...itens.value, novo]
       return novo
     } catch (erro) {
@@ -68,7 +69,7 @@ export const useEstudiosStore = defineStore('estudios', () => {
   }
 
   async function carregarObras(id) {
-    const resultado = await carregarObrasDoEstudioFirebase(id)
+    const resultado = await carregarObrasDoEstudio(id)
     const atual = itens.value.find((e) => e.id === resultado?.estudo?.id)
     if (resultado?.estudo && atual && ['nome', 'logo', 'localizacao', 'fundacao', 'situacao'].some((c) => (atual[c] || '') !== (resultado.estudo[c] || ''))) atualizarNaLista(resultado.estudo)
     return resultado
@@ -94,7 +95,7 @@ export const useEstudiosStore = defineStore('estudios', () => {
   async function copiarLogoDaWiki(estudio) {
     const logo = await logoProprio(estudio.id, estudio.logo)
     if (logo === estudio.logo) return false
-    if (!(await definirLogoEstudioFirebase(estudio, logo))) return false
+    if (!(await definirLogoEstudio(estudio, logo))) return false
     itens.value = itens.value.map((e) => (e.id === estudio.id ? { ...e, logo } : e))
     return true
   }
@@ -103,19 +104,19 @@ export const useEstudiosStore = defineStore('estudios', () => {
     // o arquivo leva o slug do nome salvo (o id muda junto quando o nome muda)
     const slug = slugEstudio(limparNomeEstudio(dados?.nome)) || idAtual
     if (ehFotoDaWiki(dados?.logo)) dados = { ...dados, logo: await logoProprio(slug, dados.logo) }
-    const resultado = await salvarDadosEstudioFirebase(idAtual, dados)
+    const resultado = await salvarDadosEstudio(idAtual, dados)
     if (resultado) atualizarNaLista(resultado, idAtual)
     return resultado
   }
 
   async function renomear(idAtual, nomeAtual, nomeNovo) {
-    const resultado = await renomearEstudioFirebase(idAtual, nomeAtual, nomeNovo)
+    const resultado = await renomearEstudio(idAtual, nomeAtual, nomeNovo)
     if (resultado) atualizarNaLista(resultado, idAtual)
     return resultado
   }
 
   async function transferir(origem, destinoNome, opcoes = {}) {
-    const resultado = await transferirDublagensEstudioFirebase(origem.id, origem.nome, destinoNome, opcoes)
+    const resultado = await transferirDublagensEstudio(origem.id, origem.nome, destinoNome, opcoes)
     if (!resultado) return null
     useDublagensStore().esquecer(resultado.obras) // cache local das obras alteradas
     if (!itens.value.some((e) => e.id === resultado.destino.id)) itens.value = [...itens.value, resumo(resultado.destino)]
@@ -126,7 +127,7 @@ export const useEstudiosStore = defineStore('estudios', () => {
   }
 
   async function definirDesativado(id, nome, desativado) {
-    const ok = await definirEstudioDesativadoFirebase(id, nome, desativado)
+    const ok = await definirEstudioDesativado(id, nome, desativado)
     if (!ok) return false
     const idx = itens.value.findIndex((e) => e.id === id)
     if (idx >= 0) {
