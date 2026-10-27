@@ -6,6 +6,8 @@
  *           trecho — com o vídeo, que o YouTube não deixa esconder.
  * Admin e editores adicionam: o arquivo (áudio ou vídeo) é cortado no navegador e só o áudio do
  * trecho vai para o Storage (services/audioAmostra.js); ou um link do YouTube. Só o admin tira.
+ * O admin também puxa as amostras da página do dublador na Dublagem Wiki ("Amostras de Voz" do
+ * quadro): baixa pelo navegador, converte para mp3 (até 45 s) e guarda com o crédito da wiki.
  * A lista grava pelo servidor (stores/pessoas.js → salvarAmostras → functions/amostrasVoz.js).
  * O modal só é baixado ao abrir. Regras em utils/amostrasVoz.js.
  */
@@ -13,6 +15,7 @@ import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue
 import IconeApp from '@/components/IconeApp.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { usePessoasStore } from '@/stores/pessoas'
+import { WIKI_BASE } from '@/utils/fontes'
 import { useUiStore } from '@/stores/ui'
 import {
   MAX_AMOSTRAS, MAX_DURACAO_AUDIO, amostraDoFormulario, caminhoDeAudioNovo, capaDaAmostra, chaveDaAmostra, ehAudio,
@@ -185,6 +188,58 @@ watch(() => props.aberto, (sim) => {
 }, { immediate: true })
 onBeforeUnmount(() => { pararAudio(); pararPrevia() })
 
+/* ── puxar da Dublagem Wiki (admin) ────────────────────────────────────────── */
+
+const puxando = ref('') // o andamento ("Puxando 2 de 4…")
+const linkDoArquivoWiki = (w) => `${WIKI_BASE}/wiki/${encodeURIComponent(`Arquivo:${w}`.replace(/ /g, '_'))}`
+
+async function puxarDaWiki() {
+  if (puxando.value || salvando.value) return
+  pararAudio()
+  erro.value = ''
+  puxando.value = 'Procurando a página na wiki…'
+  try {
+    const [{ buscarPerfilDubladorWiki }, { urlDaImagemWiki }, audioAmostra, { enviarAudioAmostra }] = await Promise.all([
+      import('@/services/dublagemWiki/perfis'), import('@/services/dublagemWiki/api'),
+      import('@/services/audioAmostra'), import('@/repositorios/amostrasVoz'),
+    ])
+    const perfil = await buscarPerfilDubladorWiki(props.nome, { exato: true })
+    if (!perfil) { erro.value = `Não achei a página de ${props.nome} na Dublagem Wiki.`; return }
+    const jaTem = new Set(props.amostras.map((a) => a.w).filter(Boolean))
+    const faltam = (perfil.amostras || []).filter((x) => !jaTem.has(x.arquivo)).slice(0, MAX_AMOSTRAS - props.amostras.length)
+    if (!faltam.length) {
+      ui.avisar(perfil.amostras?.length ? 'As amostras da wiki já estão aqui ✓' : 'A página da wiki não tem amostras de voz.')
+      return
+    }
+    const novas = []
+    for (const [n, x] of faltam.entries()) {
+      puxando.value = `Puxando ${n + 1} de ${faltam.length}…`
+      try {
+        const url = await urlDaImagemWiki(x.arquivo)
+        if (!url) throw new Error('arquivo sumiu da wiki')
+        const resposta = await fetch(url, { referrerPolicy: 'no-referrer' })
+        if (!resposta.ok) throw new Error(`a wiki respondeu ${resposta.status}`)
+        const buffer = await audioAmostra.lerAudio(await resposta.blob())
+        const fim = Math.min(buffer.duration, MAX_DURACAO_AUDIO)
+        const mp3 = await audioAmostra.trechoEmMp3(buffer, 0, fim)
+        const caminho = caminhoDeAudioNovo(props.pessoaId)
+        const link = await enviarAudioAmostra(caminho, mp3)
+        novas.push({ c: caminho, a: link, d: Math.round(fim * 10) / 10, t: x.rotulo, w: x.arquivo })
+      } catch (e) {
+        console.warn('[Must Watch] Amostra da wiki não veio:', x.arquivo, e?.message || e)
+      }
+    }
+    if (!novas.length) { erro.value = 'Não deu para trazer as amostras da wiki agora.'; return }
+    const faltou = faltam.length - novas.length
+    puxando.value = 'Salvando…'
+    await gravar([...props.amostras, ...novas], `${novas.length === 1 ? '1 amostra' : `${novas.length} amostras`} da wiki ✓${faltou ? ` (${faltou} não veio)` : ''}`)
+  } catch (e) {
+    erro.value = e?.message || 'Não deu para ler a wiki agora.'
+  } finally {
+    puxando.value = ''
+  }
+}
+
 const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando…', salvando: 'Salvando…' }
 </script>
 
@@ -232,7 +287,7 @@ const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando
             <span v-if="ehAudio(a) && ouvindo === a.c" class="amostra-barra radius-full" aria-hidden="true">
               <i :style="{ width: `${Math.round(andamento * 100)}%` }" />
             </span>
-            <small class="txt-color-muted">{{ ehAudio(a) ? trechoDaAmostra(a) : `Vídeo no YouTube · ${trechoDaAmostra(a)}` }}</small>
+            <small class="txt-color-muted">{{ ehAudio(a) ? trechoDaAmostra(a) : `Vídeo no YouTube · ${trechoDaAmostra(a)}` }}<template v-if="a.w"> · Dublagem Wiki</template></small>
           </span>
         </button>
         <button v-if="podeTirar" class="botao-redondo" type="button" :disabled="Boolean(salvando)" :aria-label="`Tirar ${a.t || 'amostra'}`" @click="tirar(a)">
@@ -241,10 +296,18 @@ const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando
       </li>
     </ul>
     <p v-else class="descricao-modal">Ainda não há amostras de voz.</p>
+    <!-- crédito: o arquivo de cada amostra que veio da wiki -->
+    <p v-if="amostras.some((a) => a.w)" class="credito-wiki txt-color-muted m-t-sx">
+      Amostras marcadas: <template v-for="(a, n) in amostras.filter((x) => x.w)" :key="a.c"><template v-if="n">, </template><a :href="linkDoArquivoWiki(a.w)" target="_blank" rel="noopener">{{ a.t || a.w }}</a></template> — Dublagem Wiki.
+    </p>
 
     <!-- admin e editores: o arquivo (só o áudio do trecho vai para o app) ou um link do YouTube -->
     <details v-if="podeAdicionar && !cheia" class="secao-separada" :open="!amostras.length">
       <summary class="rotulo-caps txt-color-muted">Adicionar amostra</summary>
+      <!-- admin: as amostras da página do dublador na Dublagem Wiki, de uma vez -->
+      <button v-if="podeTirar" class="btn-secundario w-full m-t-default" type="button" :disabled="Boolean(puxando || salvando)" @click="puxarDaWiki">
+        {{ puxando || 'Puxar da Dublagem Wiki' }}
+      </button>
       <div class="d-flex gap-sx m-t-default" role="tablist">
         <button class="btn-secundario pequeno" :class="{ marcado: modo === 'audio' }" type="button" role="tab" :aria-selected="modo === 'audio'" @click="modo = 'audio'">Arquivo de áudio</button>
         <button class="btn-secundario pequeno" :class="{ marcado: modo === 'youtube' }" type="button" role="tab" :aria-selected="modo === 'youtube'" @click="modo = 'youtube'">Link do YouTube</button>
@@ -311,6 +374,8 @@ const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando
 .amostra-legenda { font-size: 13px; }
 .amostra-barra { display: block; height: 4px; background: rgba(var(--cream-rgb), 0.12); overflow: hidden; }
 .amostra-barra i { display: block; height: 100%; background: var(--gold); transition: width 0.25s linear; }
+.credito-wiki { font-size: 11px; line-height: 1.5; }
+.credito-wiki a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .btn-secundario.marcado { border-color: var(--gold); color: var(--gold); }
 label.btn-secundario { cursor: pointer; }
 summary { cursor: pointer; }

@@ -613,12 +613,17 @@ function limparAudio(a) {
 	if (!CAMINHO_AUDIO.test(c) || !LINK_AUDIO.test(link) || !link.includes(encodeURIComponent(c)) || link.length > 600) return null;
 	const d = Math.round(Number(a.d) * 10) / 10;
 	const t = typeof a.t === "string" ? a.t.trim().replace(/\s+/g, " ").slice(0, MAX_LEGENDA) : "";
-	return {
+	const audio = {
 		c,
 		a: link,
 		d: Number.isFinite(d) && d > 0 && d <= 46 ? d : null,
 		t
 	};
+	const w = typeof a.w === "string" ? a.w.trim().slice(0, 200) : "";
+	return w ? {
+		...audio,
+		w
+	} : audio;
 }
 function limparAmostra(a = {}) {
 	if (a?.c) return limparAudio(a);

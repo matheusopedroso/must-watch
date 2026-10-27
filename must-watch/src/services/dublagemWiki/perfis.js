@@ -2,7 +2,7 @@
  Perfis de dublador e de estúdio (páginas de pessoa e de estúdio na wiki).
 */
 import { buscarPaginasWiki, obterWikitexto, urlDaImagemWiki } from './api.js'
-import { campoInfobox, limparMarcacao, normalizarNome, semValor } from './marcacao.js'
+import { campoInfobox, cortarProximoCampo, limparMarcacao, normalizarNome, semValor } from './marcacao.js'
 
 /* ------------------------------------------------------------------
  * Perfil de dublador (página de pessoa na wiki, "Infobox de dublador")
@@ -66,8 +66,28 @@ function lerAbertura(wiki) {
 }
 
 /*
+ * As amostras de voz do quadro da página ("Amostras de Voz": demo_voz_natural, demo_voz_caricata,
+ * demo_voz_caricata_2…) → [{ rotulo: 'Voz caricata 2', arquivo: 'Xuxinha (2ª voz).ogg' }], na ordem
+ * da página. Só arquivos de áudio. Quem traz para o app: ModalAmostrasVoz.vue ("Puxar da wiki").
+ */
+const AUDIO_WIKI = /\.(ogg|oga|mp3|wav|m4a|flac|opus)$/i
+export function amostrasDaPaginaWiki(texto) {
+  const saida = []
+  const vistos = new Set()
+  for (const m of String(texto || '').matchAll(/\|\s*(demo_voz[a-z0-9_]*)\s*=([^\n]*)/gi)) {
+    const arquivo = cortarProximoCampo(m[2]).replace(/^\s*\[\[(?:Arquivo|File|Media|Mídia):/i, '').replace(/[|\]].*$/, '').replace(/\}\}.*$/, '').trim() // o último campo fecha o quadro: "x.mp3}}"
+    if (!AUDIO_WIKI.test(arquivo) || vistos.has(arquivo)) continue
+    vistos.add(arquivo)
+    const partes = m[1].toLowerCase().replace(/^demo_voz_?/, '').split('_').filter(Boolean)
+    const rotulo = partes.length ? `Voz ${partes.join(' ')}` : 'Amostra de voz'
+    saida.push({ rotulo, arquivo })
+  }
+  return saida
+}
+
+/*
  * Lê a página de um dublador. Devolve só o que encontrou:
- *   { nome, arquivoFoto, nascimento, localNascimento, falecimento, situacao, biografia }
+ *   { nome, arquivoFoto, nascimento, localNascimento, falecimento, situacao, biografia, amostras }
  */
 export function lerPerfilDubladorWiki(texto) {
   const wiki = String(texto || '')
@@ -87,6 +107,7 @@ export function lerPerfilDubladorWiki(texto) {
     falecimento: falecimento || null,
     situacao,
     biografia: lerAbertura(wiki).slice(0, 5000) || null,
+    amostras: amostrasDaPaginaWiki(wiki),
   }
 }
 

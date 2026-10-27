@@ -2,7 +2,7 @@
  * O áudio das amostras de voz, todo no navegador de quem envia (admin/editor): lê o arquivo
  * (áudio ou vídeo: mp3, m4a, wav, mp4, mov, webm), corta o trecho escolhido e codifica só o som em
  * mp3 mono (toca em qualquer aparelho). Nada vai para servidor nenhum antes do envio final.
- *   lerAudio(arquivo)                  → AudioBuffer
+ *   lerAudio(arquivo ou Blob)           → AudioBuffer
  *   ouvirTrecho(buffer, inicio, fim)    → parar()   (prévia antes de enviar)
  *   trechoEmMp3(buffer, inicio, fim)    → Blob audio/mpeg (~64 kbps: 30 s ≈ 240 KB)
  * O codificador (lamejs, ~150 KB) só é baixado na hora de enviar.

@@ -1,7 +1,8 @@
 /*
  * Amostras de voz do dublador (página da pessoa → "Ouvir", components/pessoa/ModalAmostrasVoz.vue).
  * Dois tipos na mesma lista (pessoas/{id}.amostras):
- *   ÁUDIO   { c: caminho no Storage, a: link, d: duração (s), t: legenda } — o principal: só a voz.
+ *   ÁUDIO   { c: caminho no Storage, a: link, d: duração (s), t: legenda, w? } — o principal: só a voz.
+ *           w = o arquivo de origem na Dublagem Wiki ("Puxar da wiki"): crédito e não puxar duas vezes.
  *           O app corta o trecho no navegador e guarda só o áudio, em mp3 (services/audioAmostra.js):
  *           amostras/{pessoa}/{código}.mp3, até MAX_DURACAO_AUDIO s (~240 KB a cada 30 s).
  *   YOUTUBE { v: código do vídeo, i: início (s), f: fim (s) | null, t: legenda } — toca no player do
@@ -56,7 +57,9 @@ function limparAudio(a) {
   if (!CAMINHO_AUDIO.test(c) || !LINK_AUDIO.test(link) || !link.includes(encodeURIComponent(c)) || link.length > 600) return null
   const d = Math.round(Number(a.d) * 10) / 10
   const t = typeof a.t === 'string' ? a.t.trim().replace(/\s+/g, ' ').slice(0, MAX_LEGENDA) : ''
-  return { c, a: link, d: Number.isFinite(d) && d > 0 && d <= MAX_DURACAO_AUDIO + 1 ? d : null, t }
+  const audio = { c, a: link, d: Number.isFinite(d) && d > 0 && d <= MAX_DURACAO_AUDIO + 1 ? d : null, t }
+  const w = typeof a.w === 'string' ? a.w.trim().slice(0, 200) : ''
+  return w ? { ...audio, w } : audio
 }
 
 /* uma amostra no formato gravado, ou null (vídeo inválido) */

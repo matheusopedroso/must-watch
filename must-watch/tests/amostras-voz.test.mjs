@@ -77,3 +77,31 @@ test('áudio: caminho novo, o trecho escolhido e o que sai do Storage', () => {
   assert.deepEqual(audiosQueSairam(antes, [{ v: V, i: 0 }]), [C])
   assert.deepEqual(audiosQueSairam(antes, antes), [])
 })
+
+/* ── puxar da Dublagem Wiki ─────────────────────────────────────────────────── */
+import { amostrasDaPaginaWiki } from '@/services/dublagemWiki/perfis'
+
+test('wiki: as amostras do quadro da página (a da Flávia Saddy), na ordem, só áudio', () => {
+  const wiki = `{{Infobox de dublador
+|voz=
+|demo_voz_caricata=Os Amigos do Sunny Patch da Miss Spider - Jóia.ogg
+|demo_voz_natural=Daphne (Flávia) (mp3cut.net).mp3
+|demo_voz_caricata_2=Xuxinha (2ª voz).ogg
+|demo_voz_caricata_3=OWAudio_Widowmaker.mp3
+|demo_voz_caricata_4=Foto.jpg
+|demo_voz_caricata_5=}}`
+  // a página real termina o quadro no último campo: "…Widowmaker.mp3}}"
+  assert.equal(amostrasDaPaginaWiki('|demo_voz_caricata_3=OWAudio_Widowmaker.mp3}}\n\'\'\'Flavia\'\'\'').length, 1)
+  assert.deepEqual(amostrasDaPaginaWiki(wiki), [
+    { rotulo: 'Voz caricata', arquivo: 'Os Amigos do Sunny Patch da Miss Spider - Jóia.ogg' },
+    { rotulo: 'Voz natural', arquivo: 'Daphne (Flávia) (mp3cut.net).mp3' },
+    { rotulo: 'Voz caricata 2', arquivo: 'Xuxinha (2ª voz).ogg' },
+    { rotulo: 'Voz caricata 3', arquivo: 'OWAudio_Widowmaker.mp3' },
+  ])
+  assert.deepEqual(amostrasDaPaginaWiki('|demo_voz=[[Arquivo:Teste.ogg|thumb]]'), [{ rotulo: 'Amostra de voz', arquivo: 'Teste.ogg' }])
+})
+
+test('o áudio da wiki guarda o arquivo de origem (crédito e não puxar duas vezes)', () => {
+  assert.equal(limparAmostras([{ c: C, a: LINK, d: 9, t: 'Voz natural', w: 'Daphne (Flávia).mp3' }])[0].w, 'Daphne (Flávia).mp3')
+  assert.equal('w' in limparAmostras([{ c: C, a: LINK, d: 9 }])[0], false)
+})
