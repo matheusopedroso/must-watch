@@ -37,6 +37,7 @@ const props = defineProps({
   // o perfil profissional da Dublagem Wiki (utils/perfilDublagem.js): uma linha da ficha que abre o modal
   perfilDublagem: { type: Object, default: null },
   buscarPerfil: { type: Boolean, default: false }, // admin, sem perfil: a linha que busca na Dublagem Wiki
+  fichaCarregando: { type: Boolean, default: false }, // ainda chegam linhas (dublagem): esqueleto no fim da ficha
   categorias: { type: Array, default: () => [] }, // as de utils/pessoa.js → abasDaPessoa, com o total
 })
 
@@ -81,15 +82,15 @@ const blocosVozes = computed(() => [
   { id: 'dubladores', titulo: 'Vozes no Brasil', icone: 'microfone', grupos: props.vozes, todos: plural(props.vozes.length, 'dublador', 'dubladores') },
 ].filter((b) => b.grupos.length))
 
-const vazia = computed(() => !ficha.value.length && !conhecidasCompleto.value.length
+const vazia = computed(() => !props.fichaCarregando && !ficha.value.length && !conhecidasCompleto.value.length
   && !props.dublagens.length && !props.vozes.length && !props.titulos.length)
 </script>
 
 <template>
   <section class="painel conteudo-pessoa">
-    <div v-if="ficha.length || linksDaPessoa.length" class="sobre-pessoa">
+    <div v-if="ficha.length || linksDaPessoa.length || (fichaCarregando && !semFicha)" class="sobre-pessoa">
 
-      <dl v-if="ficha.length" class="ficha-tecnica">
+      <dl v-if="ficha.length || (fichaCarregando && !semFicha)" class="ficha-tecnica" :aria-busy="fichaCarregando">
         <div v-for="item in ficha" :key="item.rotulo">
           <dt>{{ item.rotulo }}</dt>
           <dd v-if="item.acao">
@@ -99,6 +100,12 @@ const vazia = computed(() => !ficha.value.length && !conhecidasCompleto.value.le
           </dd>
           <dd v-else>{{ item.valor }}</dd>
         </div>
+        <template v-if="fichaCarregando">
+          <div v-for="n in 2" :key="`esqueleto-${n}`" aria-hidden="true">
+            <dt class="esqueleto esqueleto-rotulo radius-sx"></dt>
+            <dd class="esqueleto esqueleto-valor radius-sx"></dd>
+          </div>
+        </template>
       </dl>
 
       <div v-if="linksDaPessoa.length" class="d-grid gap-sx m-t-default">

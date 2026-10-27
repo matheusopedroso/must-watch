@@ -64,7 +64,7 @@ const fecharModais = () => modais.value?.fechar()
 // página aberta a quem chega pelo link: seguir pede conta no beta, então só aparece para quem tem
 const conta = useContaStore()
 const dados = usePessoa(props.papel, { aoTrocar: fecharModais })
-const { id, semTmdb, pessoa, pessoaBase, complemento, erro, dublagens, perfilDublador, dubladoresDoAtor, vozesAdicionais } = dados
+const { id, semTmdb, pessoa, pessoaBase, complemento, erro, dublagens, perfilDublador, dubladoresDoAtor, vozesAdicionais, carregandoDublagem } = dados
 
 /*
  * SEO (utils/seo.js): "Fulano: personagens dublados e trabalhos" e "Voz brasileira de Zoro (One
@@ -167,6 +167,8 @@ const rotulosCreditos = rotulosDeCreditos(ehDiretor)
 // direção e tradução das dublagens (fichas das obras), pelo nome: indices/creditosFicha
 const creditosFicha = useCreditosFicha(() => pessoa.value?.nome)
 const creditosPessoa = computed(() => pessoa.value?.creditos || {})
+// as linhas da ficha que chegam depois (dublagem, perfil profissional, direção): esqueleto até lá
+const fichaCarregando = computed(() => carregandoDublagem.value || creditosFicha.carregando.value)
 const abasPessoa = computed(() => abasDaPessoa({
   rotulos: rotulosCreditos,
   creditos: creditosPessoa.value,
@@ -303,7 +305,7 @@ function aoEnviarRemocao() {
           </div>
 
           <!-- computador: a ficha no cartão à direita (no celular e no tablet, na aba Detalhes) -->
-          <CartaoFicha v-if="fichaAoLado" class="ficha-pessoa" :linhas="fichaPessoa" rotulo="Ficha" @mais="abrirDetalhes" @acao="acaoDaFicha" />
+          <CartaoFicha v-if="fichaAoLado" class="ficha-pessoa" :linhas="fichaPessoa" rotulo="Ficha" :carregando="fichaCarregando" @mais="abrirDetalhes" @acao="acaoDaFicha" />
         </div>
       </section>
 
@@ -324,6 +326,7 @@ function aoEnviarRemocao() {
           :sem-ficha="fichaAoLado"
           :perfil-dublagem="perfilDublagem"
           :buscar-perfil="buscarPerfil"
+          :ficha-carregando="fichaCarregando"
           :categorias="abasPessoa"
           @abrir-voz="modais?.abrirVoz($event)"
           @ver-tudo="verTudo"

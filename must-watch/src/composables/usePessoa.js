@@ -38,6 +38,8 @@ export function usePessoa(papel, { aoTrocar = () => {} } = {}) {
   const perfilDublador = ref(null)
   const dubladoresDoAtor = ref([])   // obras em que esta pessoa FOI dublada
   const vozesAdicionais = ref([])    // obras em que fez "outras vozes" (sem personagem)
+  // a ficha espera as dublagens e o complemento (perfil profissional): até lá, linhas de esqueleto
+  const carregandoDublagem = ref(true)
 
   const aindaE = (pessoaId) => id.value === pessoaId
 
@@ -72,10 +74,14 @@ export function usePessoa(papel, { aoTrocar = () => {} } = {}) {
     }
     aplicarDadosDublador(null)
     dubladoresDoAtor.value = []
-    pessoasStore.carregar(valor)
+    carregandoDublagem.value = true
+    const doComplemento = pessoasStore.carregar(valor)
     const dadosDublador = dublagensStore.carregarDadosDublador(valor).then((resultado) => {
       if (aindaE(valor)) aplicarDadosDublador(resultado)
       return resultado
+    })
+    Promise.allSettled([dadosDublador, doComplemento]).then(() => {
+      if (aindaE(valor)) carregandoDublagem.value = false
     })
     dublagensStore.dubladoresDoAtor(valor).then((lista) => {
       if (aindaE(valor)) dubladoresDoAtor.value = lista
@@ -103,6 +109,6 @@ export function usePessoa(papel, { aoTrocar = () => {} } = {}) {
 
   return {
     id, semTmdb, pessoaBase, complemento, pessoa, erro,
-    dublagens, perfilDublador, dubladoresDoAtor, vozesAdicionais, recarregarDublagem,
+    dublagens, perfilDublador, dubladoresDoAtor, vozesAdicionais, recarregarDublagem, carregandoDublagem,
   }
 }
