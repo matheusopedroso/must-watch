@@ -192,6 +192,7 @@ export function useBusca() {
   }
 
   async function carregarMais() {
+    if (carregandoMais.value) return // a rolagem infinita pode pedir de novo antes de chegar
     carregandoMais.value = true
     const meu = token
     try {

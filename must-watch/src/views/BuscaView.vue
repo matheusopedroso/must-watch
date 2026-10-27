@@ -21,6 +21,7 @@ import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import TopoPagina from '@/components/TopoPagina.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
+import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import RecentesBusca from '@/components/busca/RecentesBusca.vue'
 import PessoasEncontradas from '@/components/busca/PessoasEncontradas.vue'
 import PersonagensEncontrados from '@/components/busca/PersonagensEncontrados.vue'
@@ -276,10 +277,9 @@ onMounted(carregarEmAlta)
       <p>{{ dublagem.ativo ? 'Nenhum título desta busca tem dublagem cadastrada no app.' : 'Não há filmes ou séries para o filtro selecionado.' }}</p>
     </section>
 
+    <!-- rolagem infinita: a próxima página vem sozinha perto do fim (o botão fica para o teclado) -->
     <div v-if="mostraMidias(filtro) && pagina < totalPaginas" class="mais">
-      <button class="btn contorno radius-md smaller" :disabled="carregandoMais" @click="carregarMais">
-        {{ carregandoMais ? 'Carregando…' : 'Carregar mais' }}
-      </button>
+      <BotaoCarregarMais automatico :carregando="carregandoMais" @carregar="carregarMais" />
     </div>
   </template>
 </template>
@@ -441,12 +441,7 @@ onMounted(carregarEmAlta)
 /* fora dos containers da página: na mesma largura deles, senão encostava na borda esquerda */
 .mais {
   width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
-  margin: 32px auto 0;
-  text-align: center;
-}
-.mais .btn:disabled {
-  opacity: 0.55;
-  pointer-events: none;
+  margin: 8px auto 0;
 }
 @media (max-width: 560px) {
   .filtros {
