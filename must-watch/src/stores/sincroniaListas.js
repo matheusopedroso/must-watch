@@ -11,7 +11,7 @@
 import { useLocalStorage } from '@vueuse/core'
 import { copiaDasListas, decisaoAoAbrir } from '@/utils/listas'
 import { firebaseConfigurado, obterUsuarioFirebase, garantirUsuarioFirebase } from '@/services/firebase/base'
-import { carregarListasFirebase, salvarListasFirebase } from '@/services/firebase/usuario'
+import { carregarListas, salvarListas } from '@/repositorios/usuario'
 import { registrarPendentes } from '@/services/pendentesSincronia'
 
 export function criarSincroniaListas({ queroVer, listas, identidade = () => null }) {
@@ -39,7 +39,7 @@ export function criarSincroniaListas({ queroVer, listas, identidade = () => null
         firebaseUid = firebaseUid || (await garantirUsuarioFirebase())?.uid || null
         if (!firebaseUid) return
         uidAssociado.value = firebaseUid
-        await salvarListasFirebase(firebaseUid, copia.queroVer, copia.listas, identidade())
+        await salvarListas(firebaseUid, copia.queroVer, copia.listas, identidade())
         if (minha === versao) pendente.value = false // a última mudança chegou
       })
       .catch((erro) => {
@@ -68,7 +68,7 @@ export function criarSincroniaListas({ queroVer, listas, identidade = () => null
       return
     }
     firebaseUid = uid
-    const remoto = await carregarListasFirebase(uid)
+    const remoto = await carregarListas(uid)
     const decisao = decisaoAoAbrir({ remotoExiste: remoto.existe, uidAssociado: uidAssociado.value, uid, pendente: pendente.value })
     if (decisao === 'banco') {
       queroVer.value = remoto.queroVer
@@ -78,7 +78,7 @@ export function criarSincroniaListas({ queroVer, listas, identidade = () => null
       listas.value = []
       pendente.value = false
     } else {
-      await salvarListasFirebase(uid, queroVer.value, listas.value, identidade())
+      await salvarListas(uid, queroVer.value, listas.value, identidade())
       pendente.value = false
     }
     uidAssociado.value = uid

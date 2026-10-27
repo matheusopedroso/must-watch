@@ -55,3 +55,11 @@ export async function salvarListasFirebase(uid, queroVer, listas, identidade) {
 
 /* stores/conta.js: marca de sessão Google do aparelho (nos testes, nunca houve) */
 export const haviaSessaoGoogle = () => false
+
+/* o resto da conta (stores/config, progresso, acompanhamento): o repositório reexporta o módulo
+   inteiro (src/repositorios/usuario.js), então os nomes precisam existir aqui — sem banco, nada */
+export async function carregarConfigFirebase() { return null }
+export async function salvarConfigFirebase() {}
+export async function carregarProgressoFirebase() { return null }
+export async function carregarAcompanhamentoFirebase() { return null }
+export async function salvarAcompanhamentoFirebase() {}

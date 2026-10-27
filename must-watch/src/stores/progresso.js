@@ -10,7 +10,7 @@
  */
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
-import { carregarProgressoFirebase } from '@/services/firebase/usuario'
+import { carregarProgresso } from '@/repositorios/usuario'
 import { firebaseConfigurado, obterUsuarioFirebase } from '@/services/firebase/base'
 
 export const useProgressoStore = defineStore('progresso', () => {
@@ -32,7 +32,7 @@ export const useProgressoStore = defineStore('progresso', () => {
       try {
         const usuario = await obterUsuarioFirebase()
         if (!usuario?.uid) return itens.value
-        const novo = await carregarProgressoFirebase(usuario.uid)
+        const novo = await carregarProgresso(usuario.uid)
         // null = não deu para ler agora: fica com o que já estava, em vez de esvaziar a faixa
         if (novo) itens.value = novo
       } catch (erro) {

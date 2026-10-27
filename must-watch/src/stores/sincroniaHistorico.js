@@ -13,10 +13,7 @@ import { mesclarEpisodios, mesclarHistorico, oQueSubir } from '@/utils/historico
 import { aplicarReacoes } from '@/utils/reacoes'
 import { firebaseConfigurado, obterUsuarioFirebase, garantirUsuarioFirebase } from '@/services/firebase/base'
 import { registrarPendentes } from '@/services/pendentesSincronia'
-import {
-  carregarDadosFirebase, carregarResetSincFirebase, salvarHistoricoFirebase, salvarHistoricoEmLoteFirebase, removerHistoricoFirebase,
-  salvarEpisodioFirebase, salvarEpisodiosEmLoteFirebase, removerEpisodioFirebase, limparColecaoFirebase,
-} from '@/services/firebase/usuario'
+import * as repoUsuario from '@/repositorios/usuario'
 
 const pendentesVazios = () => ({ historico: [], episodios: [] })
 
@@ -93,11 +90,11 @@ export function criarSincroniaHistorico({ itens, episodiosVistos, reacoes = { va
       console.error(`[Must Watch] Falha ao ${rotulo} no Firestore:`, erro)
     }
   }
-  const salvarItem = (item) => gravar('historico', item.chave, (uid) => salvarHistoricoFirebase(uid, item), 'salvar histórico')
-  const removerItem = (chave) => gravar('historico', chave, (uid) => removerHistoricoFirebase(uid, chave), 'remover histórico')
+  const salvarItem = (item) => gravar('historico', item.chave, (uid) => repoUsuario.salvarHistorico(uid, item), 'salvar histórico')
+  const removerItem = (chave) => gravar('historico', chave, (uid) => repoUsuario.removerHistorico(uid, chave), 'remover histórico')
   const reacaoDe = (chave) => (chave in (reacoes.value || {}) ? reacoes.value[chave] : undefined)
-  const salvarEpisodio = (chave, quando) => gravar('episodios', chave, (uid) => salvarEpisodioFirebase(uid, chave, quando, { reacao: reacaoDe(chave) }), 'salvar episódio')
-  const removerEpisodio = (chave) => gravar('episodios', chave, (uid) => removerEpisodioFirebase(uid, chave), 'remover episódio')
+  const salvarEpisodio = (chave, quando) => gravar('episodios', chave, (uid) => repoUsuario.salvarEpisodio(uid, chave, quando, { reacao: reacaoDe(chave) }), 'salvar episódio')
+  const removerEpisodio = (chave) => gravar('episodios', chave, (uid) => repoUsuario.removerEpisodio(uid, chave), 'remover episódio')
 
   /* importação: tudo em lotes; sem conta ou com erro, tudo fica pendente */
   async function salvarEmLote(lista) {
@@ -105,7 +102,7 @@ export function criarSincroniaHistorico({ itens, episodiosVistos, reacoes = { va
     const uid = await uidParaGravar()
     if (!uid) { marcarPendentes('historico', chaves); return }
     try {
-      await salvarHistoricoEmLoteFirebase(uid, lista)
+      await repoUsuario.salvarHistoricoEmLote(uid, lista)
     } catch (erro) {
       marcarPendentes('historico', chaves)
       console.error('[Must Watch] Falha ao salvar a importação no Firestore:', erro)
@@ -118,7 +115,7 @@ export function criarSincroniaHistorico({ itens, episodiosVistos, reacoes = { va
     const uid = await uidParaGravar()
     if (!uid) { marcarPendentes('episodios', chaves); return }
     try {
-      await salvarEpisodiosEmLoteFirebase(uid, pares)
+      await repoUsuario.salvarEpisodiosEmLote(uid, pares)
     } catch (erro) {
       marcarPendentes('episodios', chaves)
       console.error('[Must Watch] Falha ao salvar os episódios importados no Firestore:', erro)
@@ -130,7 +127,7 @@ export function criarSincroniaHistorico({ itens, episodiosVistos, reacoes = { va
     const uid = await uidParaGravar()
     if (!uid) return
     try {
-      await limparColecaoFirebase(uid, 'historico')
+      await repoUsuario.limparColecao(uid, 'historico')
     } catch (erro) {
       console.error('[Must Watch] Falha ao limpar histórico no Firestore:', erro)
     }
@@ -140,11 +137,11 @@ export function criarSincroniaHistorico({ itens, episodiosVistos, reacoes = { va
 
   // completa ou só o que mudou desde a última vez
   async function buscarRemoto(uid) {
-    const resetEm = await carregarResetSincFirebase(uid).catch(() => 0)
+    const resetEm = await repoUsuario.carregarResetSinc(uid).catch(() => 0)
     const completa = precisaCargaCompleta(estadoSinc.value, uid, resetEm)
     // o histórico foi apagado inteiro em outro aparelho: a cópia daqui também vai embora
     const apagadoEmOutroLugar = estadoSinc.value?.uid === uid && resetEm > Number(estadoSinc.value?.completoEm || 0)
-    const remoto = await carregarDadosFirebase(uid, completa ? {} : { desde: estadoSinc.value.marca })
+    const remoto = await repoUsuario.carregarDados(uid, completa ? {} : { desde: estadoSinc.value.marca })
     return { remoto, completa, apagadoEmOutroLugar }
   }
 
@@ -175,16 +172,16 @@ export function criarSincroniaHistorico({ itens, episodiosVistos, reacoes = { va
     for (const chave of [...(pend.historico || [])]) {
       try {
         const item = porChave.get(chave)
-        if (item) await salvarHistoricoFirebase(uid, item)
-        else await removerHistoricoFirebase(uid, chave)
+        if (item) await repoUsuario.salvarHistorico(uid, item)
+        else await repoUsuario.removerHistorico(uid, chave)
         limparPendente('historico', chave)
       } catch { /* tenta de novo na próxima abertura */ }
     }
     for (const chave of [...(pend.episodios || [])]) {
       try {
         const quando = episodiosVistos.value[chave]
-        if (quando) await salvarEpisodioFirebase(uid, chave, quando, { reacao: reacaoDe(chave) })
-        else await removerEpisodioFirebase(uid, chave)
+        if (quando) await repoUsuario.salvarEpisodio(uid, chave, quando, { reacao: reacaoDe(chave) })
+        else await repoUsuario.removerEpisodio(uid, chave)
         limparPendente('episodios', chave)
       } catch { /* tenta de novo na próxima abertura */ }
     }
@@ -246,8 +243,8 @@ export function criarSincroniaHistorico({ itens, episodiosVistos, reacoes = { va
     if (completa) {
       const subir = oQueSubir(historicoBase, episodiosBase, remoto)
       await Promise.all([
-        ...subir.historico.map((item) => salvarHistoricoFirebase(uid, item)),
-        ...subir.episodios.map(([chave, quando]) => salvarEpisodioFirebase(uid, chave, quando)),
+        ...subir.historico.map((item) => repoUsuario.salvarHistorico(uid, item)),
+        ...subir.episodios.map(([chave, quando]) => repoUsuario.salvarEpisodio(uid, chave, quando)),
       ])
     }
     await subirPendentes(uid)

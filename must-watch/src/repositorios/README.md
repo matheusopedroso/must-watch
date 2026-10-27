@@ -19,8 +19,12 @@ cada parte só quando precisa (os `import()` sob demanda não juntam tudo num ar
 | Pessoas e dubladores | `pessoas.js` | migrada |
 | Estúdios | `estudios.js` | migrada |
 | Índices e resumos | `indices.js` | migrada |
+| Conta da pessoa | `usuario.js` | migrada |
 
 As outras áreas ainda importam `services/firebase/` direto e vão passando para cá, uma por pacote.
+Nos testes, o Firebase é trocado por `tests/stubs/firebase.js`. Como o repositório reexporta o
+módulo inteiro, todo nome reexportado precisa existir no stub (nem que seja uma função vazia).
+
 O teste `tests/repositorios.test.mjs` garante que uma área migrada não volte a falar com o
 Firestore fora daqui.
 

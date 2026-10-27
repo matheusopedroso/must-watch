@@ -12,7 +12,7 @@ import { REGIAO_LOCAL_PADRAO, aplicarRegiao, normalizarRegiao } from '@/utils/re
 import { focoEscolhido } from '@/utils/foco'
 import { useLocalStorage } from '@vueuse/core'
 import { firebaseConfigurado, obterUsuarioFirebase, garantirUsuarioFirebase } from '@/services/firebase/base'
-import { carregarConfigFirebase, salvarConfigFirebase } from '@/services/firebase/usuario'
+import { carregarConfig, salvarConfig } from '@/repositorios/usuario'
 
 /* Gêneros de FILME do TMDB (séries usam uma lista um pouco diferente — fica para depois) */
 export const CATALOGO_GENEROS = [
@@ -134,7 +134,7 @@ export const useConfigStore = defineStore('config', () => {
           firebaseUid = firebaseUid || (await garantirUsuarioFirebase())?.uid || null
           if (!firebaseUid) return
           uidAssociado.value = firebaseUid
-          await salvarConfigFirebase(firebaseUid, snapshot)
+          await salvarConfig(firebaseUid, snapshot)
         })
         .catch((erro) => {
           // Permite tentar novamente depois de uma falha.
@@ -186,7 +186,7 @@ export const useConfigStore = defineStore('config', () => {
         }
         firebaseUid = uid
 
-        const remoto = await carregarConfigFirebase(uid)
+        const remoto = await carregarConfig(uid)
         const mudouDeConta = Boolean(uidAssociado.value && uidAssociado.value !== uid)
 
         if (remoto) {
@@ -237,7 +237,7 @@ export const useConfigStore = defineStore('config', () => {
         } else {
           // Primeira sincronização: mantém os ajustes que já estavam no
           // localStorage e grava essa configuração na conta atual.
-          await salvarConfigFirebase(uid, snapshotLocal())
+          await salvarConfig(uid, snapshotLocal())
         }
 
         uidAssociado.value = uid

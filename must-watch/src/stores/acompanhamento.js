@@ -19,7 +19,7 @@ import { inscricaoPush } from '@/utils/avisos'
 import { useLocalStorage } from '@vueuse/core'
 import { firebaseConfigurado, obterUsuarioFirebase, garantirUsuarioFirebase } from '@/services/firebase/base'
 import { tokenDesteAparelho } from '@/utils/tokenPush'
-import { carregarAcompanhamentoFirebase, salvarAcompanhamentoFirebase } from '@/services/firebase/usuario'
+import { carregarAcompanhamento, salvarAcompanhamento } from '@/repositorios/usuario'
 import { registrarPendentes } from '@/services/pendentesSincronia'
 
 const vazio = () => ({ pausadas: {}, acompanhando: {} })
@@ -47,7 +47,7 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
         uid = uid || (await garantirUsuarioFirebase())?.uid || null
         if (!uid) return
         uidAssociado.value = uid
-        await salvarAcompanhamentoFirebase(uid, estado.value)
+        await salvarAcompanhamento(uid, estado.value)
         if (minha === versao) pendente.value = false
         // com os avisos do celular ligados, o servidor precisa da lista nova
         if (tokenDesteAparelho()) await avisarServidorDoPush(uid)
@@ -62,7 +62,7 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
     if (!firebaseConfigurado || !pronto || !pendente.value) return 0
     uid = uid || (await garantirUsuarioFirebase())?.uid || null
     if (!uid) return 0
-    await salvarAcompanhamentoFirebase(uid, estado.value)
+    await salvarAcompanhamento(uid, estado.value)
     pendente.value = false
     if (tokenDesteAparelho()) await avisarServidorDoPush(uid)
     return 1
@@ -88,11 +88,11 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
           return
         }
         uid = usuario.uid
-        const remoto = await carregarAcompanhamentoFirebase(uid)
+        const remoto = await carregarAcompanhamento(uid)
         const mudouDeConta = Boolean(uidAssociado.value && uidAssociado.value !== uid)
         if (pendente.value && !mudouDeConta && uidAssociado.value === uid) {
           // mudou aqui sem internet: o aparelho vale (o banco ficou com a versão de antes)
-          await salvarAcompanhamentoFirebase(uid, estado.value)
+          await salvarAcompanhamento(uid, estado.value)
           pendente.value = false
           if (tokenDesteAparelho()) await avisarServidorDoPush(uid)
         } else if (remoto) {
@@ -100,7 +100,7 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
         } else if (mudouDeConta) {
           estado.value = vazio()
         } else if (Object.keys(estado.value.pausadas).length || Object.keys(estado.value.acompanhando).length) {
-          await salvarAcompanhamentoFirebase(uid, estado.value)
+          await salvarAcompanhamento(uid, estado.value)
         // com os avisos do celular ligados, o servidor precisa da lista nova
         if (tokenDesteAparelho()) await avisarServidorDoPush(uid) // primeira vez: leva o que já estava no aparelho
         }

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-const MIGRADAS = ['dublagens', 'pessoas', 'estudios', 'indices'] // services/firebase/<nome>(/…)
+const MIGRADAS = ['dublagens', 'pessoas', 'estudios', 'indices', 'usuario'] // services/firebase/<nome>(/…)
 
 function arquivos(pasta) {
   return readdirSync(pasta).flatMap((nome) => {
