@@ -494,10 +494,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
   // depois de mover dublagens entre pessoas: esquece o que estava em cache das duas e das obras
   function esquecerTransferencia(origemId, destinoCacheId, r) {
     for (const id of [origemId, destinoCacheId]) {
-      if (id !== null && id !== undefined && id !== '') {
-        delete porDublador[id]
-        delete perfilPorDublador[id]
-      }
+      if (id !== null && id !== undefined && id !== '') esquecerDublador(id) // obras, perfil e vozes adicionais
     }
     for (const atorId of r.atores) delete porAtor[atorId]
     if (r.obras.length) {
@@ -507,15 +504,16 @@ export const useDublagensStore = defineStore('dublagens', () => {
     }
   }
 
-  /* Transfere dublagens de uma pessoa para outra (ex.: homônimo errado da importação) */
-  async function transferirDublagens(origemId, destino, chavesIndice) {
+  /* Transfere dublagens de uma pessoa para outra (ex.: homônimo errado da importação);
+     chavesVozes: as obras de vozes adicionais que vão junto (true = todas) */
+  async function transferirDublagens(origemId, destino, chavesIndice, chavesVozes = []) {
     try {
-      const r = await dadosDubladores.transferirDublagens(origemId, destino, chavesIndice)
+      const r = await dadosDubladores.transferirDublagens(origemId, destino, chavesIndice, chavesVozes)
       esquecerTransferencia(origemId, destino?.id ? Number(destino.id) : (destino?.local || idLocalDe(destino?.nome || '')), r)
       return { ok: true, ...r }
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível transferir as dublagens:', erro)
-      return { ok: false, transferidas: 0, atores: [], obras: [] }
+      return { ok: false, transferidas: 0, vozes: 0, atores: [], obras: [] }
     }
   }
 

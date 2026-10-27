@@ -100,9 +100,12 @@ export function useAcoesDublador({ nomeDe = (d) => d.nome, alvoDe = () => null }
   const juntando = ref(null)
   // passa as dublagens e tira o duplicado → quantas dublagens foram (null se falhou)
   async function juntarSemPerguntar(d, alvo) {
-    const { obras } = await dublagens.carregarDadosDublador(d.id)
+    const { obras, vozesAdicionais = [] } = await dublagens.carregarDadosDublador(d.id)
     const chaves = obras.filter((o) => o.atorId).map((o) => `${o.chave}|${o.atorId}`)
-    const r = chaves.length ? await dublagens.transferirDublagens(d.id, pessoaDaBusca(alvo), chaves) : { ok: true, transferidas: 0 }
+    // as vozes adicionais vão junto (todas): o duplicado sai logo depois e elas se perderiam
+    const r = chaves.length || vozesAdicionais.length
+      ? await dublagens.transferirDublagens(d.id, pessoaDaBusca(alvo), chaves, true)
+      : { ok: true, transferidas: 0 }
     if (!r.ok) return null
     await dubladores.excluir(d.id) // já sem dublagens: só o cadastro sai
     dubladores.atualizar(String(alvo.id), { obras: (Number(alvo.obras) || 0) + (r.transferidas || 0) })

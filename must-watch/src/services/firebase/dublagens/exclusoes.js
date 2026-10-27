@@ -133,9 +133,12 @@ export async function desligarDubladorDoTmdbFirebase(pessoaId, nome) {
   if (!contexto) return null
   const { doc, getDoc } = contexto.firestore
   const snap = await getDoc(doc(contexto.db, 'dubladores', origem))
-  const chaves = Object.keys(snap.exists() ? snap.data()?.obras || {} : {})
+  const dados = snap.exists() ? snap.data() || {} : {}
+  const chaves = Object.keys(dados.obras || {})
   const destino = { nome: nomeLimpo, local: idLocalDe(nomeLimpo) }
-  const r = chaves.length ? await transferirDublagensFirebase(origem, destino, chaves) : { transferidas: 0, atores: [], obras: [] }
+  // as vozes adicionais vão junto (todas): senão ficariam no ator do TMDB que não é dublador
+  const temVozes = Object.keys(dados.vozesAdicionais || {}).length > 0
+  const r = chaves.length || temVozes ? await transferirDublagensFirebase(origem, destino, chaves, true) : { transferidas: 0, vozes: 0, atores: [], obras: [] }
   await limparOrfaos(contexto, new Set([origem]))
   return { ...r, destinoId: destino.local }
 }

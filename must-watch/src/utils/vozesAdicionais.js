@@ -97,3 +97,30 @@ export function listaComAVoz(lista = [], voz = {}) {
   if (lista.some((d) => pessoaDaVoz(d) === pessoaDaVoz(v))) return lista
   return [...lista, { id: v.id, local: v.local, nome: v.nome, foto: v.foto, estudio: v.estudio, temporadas: [], versoes: v.versoes, origem: v.origem || 'manual' }]
 }
+
+/*
+ * "Transferir dublagens" / "Juntar com…" / "Não é dublador" (admin): a voz adicional de `origem`
+ * (pessoaDaVoz: 't123' ou 'lmw-nome') passa a ser de `destino` ({ id, local, nome, foto }), com o
+ * estúdio e as versões que tinha. Se o destino já estava na lista, as duas viram uma (versões
+ * somadas; sem versão marcada valia para todas e continua assim).
+ * → { vozes, mudou }
+ */
+export function trocarPessoaNasVozes(vozes = [], origem, destino = {}) {
+  const lista = limparVozes(vozes)
+  const i = lista.findIndex((v) => pessoaDaVoz(v) === origem)
+  const nova = i < 0 ? null : limparVoz({ ...lista[i], id: destino.id, local: destino.id ? null : destino.local, nome: destino.nome, foto: destino.foto || null })
+  if (!nova || pessoaDaVoz(nova) === origem) return { vozes: lista, mudou: false }
+  const j = lista.findIndex((v) => pessoaDaVoz(v) === pessoaDaVoz(nova))
+  if (j < 0) {
+    lista[i] = nova
+    return { vozes: lista, mudou: true }
+  }
+  const jaEstava = lista[j]
+  lista[j] = {
+    ...jaEstava,
+    foto: jaEstava.foto || nova.foto,
+    estudio: jaEstava.estudio || nova.estudio,
+    versoes: jaEstava.versoes.length && nova.versoes.length ? [...new Set([...jaEstava.versoes, ...nova.versoes])].sort() : [],
+  }
+  return { vozes: lista.filter((_, k) => k !== i), mudou: true }
+}

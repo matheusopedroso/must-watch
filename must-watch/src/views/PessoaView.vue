@@ -360,6 +360,7 @@ function aoEnviarRemocao() {
       :aberto="transferindo"
       :origem="pessoa ? { id: semTmdb ? null : pessoa.id, local: semTmdb ? id.value : null, nome: pessoa.nome, foto: pessoa.foto } : null"
       :obras="dublagens"
+      :vozes="vozesAdicionais"
       @confirmar="transferirDublagens"
       @fechar="transferindo = false"
     />

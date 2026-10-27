@@ -21,7 +21,7 @@ import { avisoExcluido, confirmarExclusao } from '@/utils/dubladores'
 import { plural } from '@/utils/midia'
 
 export function useAdminPessoa(
-  { id, semTmdb, pessoa, pessoaBase, dublagens, perfilDublador, dubladoresDoAtor, recarregarDublagem },
+  { id, semTmdb, pessoa, pessoaBase, dublagens, perfilDublador, dubladoresDoAtor, vozesAdicionais, recarregarDublagem },
 ) {
   const route = useRoute()
   const router = useRouter()
@@ -133,16 +133,17 @@ export function useAdminPessoa(
   /* ── transferir dublagens para outra pessoa (corrige homônimo da importação) ── */
 
   const transferindo = ref(false)
-  async function transferirDublagens({ destino, chaves }) {
+  async function transferirDublagens({ destino, chaves, vozes = [] }) {
     const origemId = id.value
-    const r = await dublagensStore.transferirDublagens(origemId, destino, chaves)
+    const r = await dublagensStore.transferirDublagens(origemId, destino, chaves, vozes)
     transferindo.value = false
     if (!r.ok) {
       ui.avisar('Não foi possível transferir as dublagens')
       return
     }
     await recarregarDublagem(origemId)
-    ui.avisar(`${plural(r.transferidas, 'dublagem transferida', 'dublagens transferidas')} para ${destino.nome} ✓`)
+    const partes = [r.transferidas ? plural(r.transferidas, 'dublagem', 'dublagens') : '', r.vozes ? plural(r.vozes, 'voz adicional', 'vozes adicionais') : ''].filter(Boolean)
+    ui.avisar(`${partes.join(' e ') || 'Nada'} para ${destino.nome} ✓`)
   }
 
   /* ── o menu "⋮" ───────────────────────────────────────────────────────────── */
@@ -154,7 +155,8 @@ export function useAdminPessoa(
   const opcoesAdmin = computed(() => opcoesAdminPessoa({
     desativada: desativada.value,
     semTmdb: semTmdb.value,
-    dublagens: dublagens.value.length,
+    // quem só fez vozes adicionais também transfere, junta ou sai
+    dublagens: dublagens.value.length + (vozesAdicionais?.value?.length || 0),
   }))
   const ACOES = {
     editar: () => { completando.value = true },

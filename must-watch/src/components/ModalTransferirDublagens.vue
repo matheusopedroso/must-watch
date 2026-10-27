@@ -1,6 +1,7 @@
 <script setup>
 /*
- * Transfere dublagens de uma pessoa (a da página) para outra, em lote.
+ * Transfere dublagens de uma pessoa (a da página) para outra, em lote — e as obras em que ela fez
+ * vozes adicionais (utils/vozesAdicionais.js), que vão junto na mesma lista.
  * Uso típico: a importação ligou um homônimo errado em várias obras.
  */
 import { computed, ref, watch } from 'vue'
@@ -14,6 +15,7 @@ const props = defineProps({
   aberto: { type: Boolean, default: false },
   origem: { type: Object, default: null },   // { id, nome, foto }
   obras: { type: Array, default: () => [] }, // entradas do índice do dublador
+  vozes: { type: Array, default: () => [] }, // obras de vozes adicionais (dubladores/{id}.vozesAdicionais)
 })
 const emit = defineEmits(['confirmar', 'fechar'])
 
@@ -29,7 +31,13 @@ const { resultados, buscando, erro: erroBusca, limpar: limparBusca } = useBuscaD
 const marcadas = ref(new Set())
 
 const chaveDe = (o) => `${o.chave}|${o.atorId}`
-const selecionadas = computed(() => props.obras.filter((o) => marcadas.value.has(chaveDe(o))))
+const chaveDaVoz = (v) => `voz|${v.chave}`
+// as dublagens (ator × obra) e, no fim, as obras de vozes adicionais: marcadas pela mesma chave
+const itens = computed(() => [
+  ...props.obras.map((o) => ({ k: chaveDe(o), titulo: o.titulo, poster: o.poster, obra: o })),
+  ...props.vozes.map((v) => ({ k: chaveDaVoz(v), titulo: v.titulo, poster: v.poster, voz: v })),
+])
+const selecionadas = computed(() => itens.value.filter((i) => marcadas.value.has(i.k)))
 
 watch(() => props.aberto, (v) => {
   if (!v) return
@@ -39,7 +47,7 @@ watch(() => props.aberto, (v) => {
   erro.value = ''
   salvando.value = false
   modoLocal.value = false
-  marcadas.value = new Set(props.obras.map(chaveDe))
+  marcadas.value = new Set(itens.value.map((i) => i.k))
 })
 
 
@@ -98,22 +106,25 @@ function trocarModoLocal() {
   modoLocal.value = true
 }
 
-function alternar(o) {
+function alternar(k) {
   const novas = new Set(marcadas.value)
-  const k = chaveDe(o)
   if (novas.has(k)) novas.delete(k)
   else novas.add(k)
   marcadas.value = novas
 }
 
 function todas(marcar) {
-  marcadas.value = marcar ? new Set(props.obras.map(chaveDe)) : new Set()
+  marcadas.value = marcar ? new Set(itens.value.map((i) => i.k)) : new Set()
 }
 
 function confirmar() {
   if (!destino.value || !selecionadas.value.length || salvando.value) return
   salvando.value = true
-  emit('confirmar', { destino: destino.value, chaves: selecionadas.value.map(chaveDe) })
+  emit('confirmar', {
+    destino: destino.value,
+    chaves: selecionadas.value.filter((i) => i.obra).map((i) => i.k),
+    vozes: selecionadas.value.filter((i) => i.voz).map((i) => i.voz.chave),
+  })
 }
 </script>
 
@@ -167,21 +178,22 @@ function confirmar() {
     </template>
 
     <!-- 2. O que transferir -->
-    <div class="obras-topo">
-      <span class="rotulo">Dublagens ({{ selecionadas.length }} de {{ obras.length }})</span>
-      <span class="acoes-todas">
+    <div class="obras-topo d-flex align-center justify-between m-t-default">
+      <span class="rotulo">Dublagens ({{ selecionadas.length }} de {{ itens.length }})</span>
+      <span class="d-flex gap-default">
         <button class="link" type="button" @click="todas(true)">Todas</button>
         <button class="link" type="button" @click="todas(false)">Nenhuma</button>
       </span>
     </div>
     <div class="obras">
-      <label v-for="o in obras" :key="chaveDe(o)" class="obra" :class="{ marcada: marcadas.has(chaveDe(o)) }">
-        <input type="checkbox" :checked="marcadas.has(chaveDe(o))" @change="alternar(o)" />
-        <img v-if="o.poster" :src="imagem(o.poster, 'm')" alt="" loading="lazy" />
+      <label v-for="i in itens" :key="i.k" class="obra" :class="{ marcada: marcadas.has(i.k) }">
+        <input type="checkbox" :checked="marcadas.has(i.k)" @change="alternar(i.k)" />
+        <img v-if="i.poster" :src="imagem(i.poster, 'm')" alt="" loading="lazy" />
         <div v-else class="sem-poster" aria-hidden="true"></div>
         <span class="obra-info">
-          <strong>{{ o.titulo }}</strong>
-          <span>Voz de {{ o.atorNome }}<template v-if="o.personagem"> como {{ o.personagem }}</template></span>
+          <strong>{{ i.titulo }}</strong>
+          <span v-if="i.obra">Voz de {{ i.obra.atorNome }}<template v-if="i.obra.personagem"> como {{ i.obra.personagem }}</template></span>
+          <span v-else>Vozes adicionais</span>
         </span>
       </label>
     </div>
@@ -217,9 +229,7 @@ small { color: var(--muted); font-weight: 400; font-size: 11px; }
 svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 .nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 13px; font-weight: 700; }
 .link { border: 0; background: none; padding: 0; color: var(--gold); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; }
-.obras-topo { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
 .obras-topo .rotulo { margin-bottom: 0; }
-.acoes-todas { display: flex; gap: 16px; }
 .obras { display: grid; gap: 8px; margin-top: 8px; max-height: min(38vh, 360px); overflow-y: auto; overscroll-behavior: contain; }
 .obra {
   display: grid; grid-template-columns: auto 34px minmax(0, 1fr); align-items: center; gap: 8px;

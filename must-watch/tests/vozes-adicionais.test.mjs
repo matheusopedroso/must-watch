@@ -95,3 +95,27 @@ test('vincular a um personagem: a voz entra no fim da lista do ator (uma vez só
   assert.equal(listaComAVoz(lista, { id: 3, nome: 'Outro nome' }), lista) // a mesma pessoa pelo TMDB
   assert.equal(listaComAVoz(lista, { nome: ' ' }), lista)
 })
+
+/* ── transferir dublagens leva as vozes adicionais ─────────────────────────── */
+import { trocarPessoaNasVozes } from '@/utils/vozesAdicionais'
+
+test('transferir: a voz da origem passa para o destino, com estúdio e versões', () => {
+  const vozes = [
+    { id: 10, nome: 'Homônimo do TMDB', foto: '/errada.jpg', estudio: 'Delart', versoes: ['v1'] },
+    { local: 'mw-outra', nome: 'Outra' },
+  ]
+  const r = trocarPessoaNasVozes(vozes, 't10', { id: null, local: 'mw-certa', nome: 'Pessoa Certa', foto: null })
+  assert.equal(r.mudou, true)
+  assert.deepEqual(r.vozes.map((v) => [v.id, v.local, v.nome, v.foto, v.estudio, v.versoes]), [
+    [null, 'mw-certa', 'Pessoa Certa', null, 'Delart', ['v1']],
+    [null, 'mw-outra', 'Outra', null, null, []],
+  ])
+})
+
+test('transferir: o destino já estava → uma só, versões somadas; sem a origem, nada muda', () => {
+  const vozes = [{ id: 10, nome: 'A', versoes: ['v1'] }, { id: 20, nome: 'B', versoes: ['v2'], estudio: 'Álamo' }]
+  const r = trocarPessoaNasVozes(vozes, 't10', { id: 20, nome: 'B' })
+  assert.deepEqual(r.vozes.map((v) => [v.id, v.versoes, v.estudio]), [[20, ['v1', 'v2'], 'Álamo']])
+  assert.equal(trocarPessoaNasVozes(vozes, 't99', { id: 20, nome: 'B' }).mudou, false)
+  assert.equal(trocarPessoaNasVozes(vozes, 't10', { id: 10, nome: 'A' }).mudou, false, 'para ela mesma')
+})

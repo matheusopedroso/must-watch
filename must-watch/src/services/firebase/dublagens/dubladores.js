@@ -7,6 +7,7 @@ import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
 import { juntarNoIndiceLocais } from '../pessoas.js'
 import { idValidoDublagem } from './obra.js'
 import { entradaDoIndice, entradaParaGravar } from '@/utils/indiceCompacto'
+import { trocarPessoaNasVozes } from '@/utils/vozesAdicionais'
 
 export async function carregarDubladoresDoAtorFirebase(atorId) {
   if (!firebaseConfigurado || !atorId) return []
@@ -58,9 +59,15 @@ export async function sincronizarPessoaFirebase(pessoaId, { nome, foto }) {
         : v
     }
   }
+  // cada documento uma vez só (a mesma obra pode ter a dublagem de um ator e vozes adicionais)
+  const lidos = new Map()
   const lerDoc = async (colecao, docId) => {
-    const snap = await getDoc(doc(db, colecao, String(docId)))
-    return snap.exists() ? snap.data() || {} : null
+    const caminho = `${colecao}/${docId}`
+    if (!lidos.has(caminho)) {
+      const snap = await getDoc(doc(db, colecao, String(docId)))
+      lidos.set(caminho, snap.exists() ? snap.data() || {} : null)
+    }
+    return lidos.get(caminho)
   }
 
   // 1) como dublador
@@ -117,13 +124,15 @@ export async function sincronizarPessoaFirebase(pessoaId, { nome, foto }) {
  * chavesIndice: ["<obra>|<atorId>", ...] — entradas de dubladores/{origem}.obras a transferir.
  * Em cada obra a pessoa é trocada na lista do ator, mantendo estúdio e temporadas;
  * se o destino já estava na lista, as duas entradas viram uma só.
- * Devolve { transferidas, atores: [atorId], obras: [chave] }.
+ * chavesVozes: as obras em que a origem fez VOZES ADICIONAIS (dubladores/{origem}.vozesAdicionais)
+ * a levar junto — lista de chaves, ou `true` para todas ("Juntar com…", "Não é dublador").
+ * Devolve { transferidas, vozes, atores: [atorId], obras: [chave] }.
  */
-export async function transferirDublagensFirebase(origemId, destino, chavesIndice = []) {
+export async function transferirDublagensFirebase(origemId, destino, chavesIndice = [], chavesVozes = []) {
   // origem pode ser um id do TMDB ou um id local ("mw-nome", pessoa sem TMDB)
   const origem = /^\d+$/.test(String(origemId)) ? String(Number(origemId)) : String(origemId || '')
   const destinoId = idValidoDublagem(destino?.id) ? String(idValidoDublagem(destino.id)) : (destino?.local || idLocalDe(destino?.nome || ''))
-  const vazio = { transferidas: 0, atores: [], obras: [] }
+  const vazio = { transferidas: 0, vozes: 0, atores: [], obras: [] }
   if (!firebaseConfigurado || !origem || !destinoId || origem === String(destinoId) || !destino?.nome) return vazio
   const ehOrigem = (d) => (d?.id ? String(Number(d.id)) === origem : (d?.local || idLocalDe(d?.nome || '')) === origem)
   const ehDestino = (d) => (d?.id ? String(Number(d.id)) === String(destinoId) : (d?.local || idLocalDe(d?.nome || '')) === String(destinoId))
@@ -136,9 +145,15 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
   const nomeDestino = String(destino.nome).slice(0, 120)
   const fotoDestino = destino.foto ? String(destino.foto).slice(0, 300) : null
   const destinoLocal = !idValidoDublagem(destino?.id) ? String(destinoId) : null
+  // cada documento uma vez só (a mesma obra pode ter a dublagem de um ator e vozes adicionais)
+  const lidos = new Map()
   const lerDoc = async (colecao, docId) => {
-    const snap = await getDoc(doc(db, colecao, String(docId)))
-    return snap.exists() ? snap.data() || {} : null
+    const caminho = `${colecao}/${docId}`
+    if (!lidos.has(caminho)) {
+      const snap = await getDoc(doc(db, colecao, String(docId)))
+      lidos.set(caminho, snap.exists() ? snap.data() || {} : null)
+    }
+    return lidos.get(caminho)
   }
 
   // troca a origem pelo destino numa lista de dubladores
@@ -217,9 +232,34 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
     obras.add(String(chave))
   }
 
+  // vozes adicionais: a pessoa troca na lista da obra e o resumo da obra muda de índice
+  const vozesOrigem = indiceOrigem?.vozesAdicionais && typeof indiceOrigem.vozesAdicionais === 'object' ? indiceOrigem.vozesAdicionais : {}
+  const chavesDasVozes = Object.keys(vozesOrigem).filter((c) => chavesVozes === true || (Array.isArray(chavesVozes) && chavesVozes.includes(c)))
+  const pessoaOrigem = /^\d+$/.test(origem) ? `t${origem}` : `l${origem}`
+  const pessoaDestino = { id: idValidoDublagem(destino?.id), local: destinoLocal, nome: nomeDestino, foto: fotoDestino }
+  let vozes = 0
+  for (const chave of chavesDasVozes) {
+    const obra = await lerDoc('dublagens', chave)
+    const r = trocarPessoaNasVozes(obra?.vozesAdicionais, pessoaOrigem, pessoaDestino)
+    // a obra não tem mais a voz (apagada depois): só o índice da origem é limpo
+    if (r.mudou) juntar('dublagens', chave, { chave: String(chave), vozesAdicionais: r.vozes })
+    juntar('dubladores', origem, { vozesAdicionais: { [chave]: deleteField() } })
+    if (r.mudou) {
+      juntar('dubladores', destinoId, {
+        id: idValidoDublagem(destino?.id),
+        local: destinoLocal,
+        nome: nomeDestino,
+        ...(fotoDestino ? { foto: fotoDestino } : {}),
+        vozesAdicionais: { [chave]: { ...vozesOrigem[chave], atualizadoEm: Date.now() } },
+      })
+      vozes++
+      obras.add(String(chave))
+    }
+  }
+
   // destino sem TMDB entra no índice leve da busca
   const destinoLocalId = String(destinoId).startsWith('mw-') && nomeDestino ? String(destinoId) : null
-  if (destinoLocalId && entradas.length) {
+  if (destinoLocalId && (entradas.length || vozes)) {
     juntar('indices', 'pessoasLocais', { pessoas: { [destinoLocalId]: { n: String(nomeDestino).slice(0, 120) } }, atualizadoEm: Date.now() })
   }
 
@@ -229,8 +269,8 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
     for (const [ref, valor] of lista.slice(i, i + 450)) batch.set(ref, valor, { merge: true })
     await batch.commit()
   }
-  if (destinoLocalId && entradas.length) juntarNoIndiceLocais({ [destinoLocalId]: { n: String(nomeDestino).slice(0, 120) } })
-  return { transferidas: entradas.length, atores: [...atores], obras: [...obras] }
+  if (destinoLocalId && (entradas.length || vozes)) juntarNoIndiceLocais({ [destinoLocalId]: { n: String(nomeDestino).slice(0, 120) } })
+  return { transferidas: entradas.length, vozes, atores: [...atores], obras: [...obras] }
 }
 
 export async function carregarPerfilEDublagensDoDubladorFirebase(dubladorId) {
