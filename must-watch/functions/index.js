@@ -944,6 +944,42 @@ exports.dublagemWiki = onCall({ ...REGION_OPTIONS, timeoutSeconds: 30 }, async (
     return { url: pagina?.imageinfo?.[0]?.url || null }
   }
 
+  /*
+   * O áudio de uma amostra de voz (quadro "Amostras de Voz" da página do dublador): o servidor de
+   * arquivos da Fandom não libera o navegador de outro site (CORS) e recusa quem não vem da própria
+   * wiki, então só o admin baixa por aqui, com a wiki como origem. Só arquivos de áudio da Dublagem
+   * Wiki, até 3 MB. → { base64, tipo }; quem converte para mp3 e guarda é o app
+   * (components/pessoa/ModalAmostrasVoz.vue → "Puxar da Dublagem Wiki").
+   */
+  if (acao === 'audio') {
+    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin.')
+    const arquivo = String(request.data?.arquivo || '').trim().replace(/^(Arquivo|File):/i, '').slice(0, 300)
+    if (!/\.(ogg|oga|mp3|wav|m4a|flac|opus)$/i.test(arquivo)) throw new HttpsError('invalid-argument', 'Arquivo de áudio inválido.')
+    const dados = await consultarDublagemWiki({ action: 'query', titles: `File:${arquivo}`, prop: 'imageinfo', iiprop: 'url|size' })
+    const info = Object.values(dados?.query?.pages || {})[0]?.imageinfo?.[0]
+    const url = info?.url ? new URL(info.url) : null
+    if (!url || url.hostname !== 'static.wikia.nocookie.net' || !url.pathname.startsWith('/dublagem/')) throw new HttpsError('not-found', 'O arquivo não está na wiki.')
+    if (Number(info.size) > 3 * 1024 * 1024) throw new HttpsError('invalid-argument', 'Áudio grande demais (até 3 MB).')
+    let resposta
+    try {
+      resposta = await fetch(url, {
+        headers: { 'user-agent': USER_AGENT, referer: 'https://dublagem.fandom.com/', accept: 'audio/*,application/ogg,*/*' },
+        signal: AbortSignal.timeout(20_000),
+      })
+    } catch (erro) {
+      console.error('[dublagemWiki] falha ao baixar o áudio:', erro?.message || erro)
+      throw new HttpsError('unavailable', 'Não foi possível baixar o áudio da wiki.')
+    }
+    const tipo = String(resposta.headers.get('content-type') || '')
+    if (!resposta.ok || !/^(audio\/|application\/ogg)/i.test(tipo)) {
+      console.error('[dublagemWiki] áudio recusado', resposta.status, tipo, resposta.headers.get('cf-ray'))
+      throw new HttpsError('unavailable', `A wiki respondeu ${resposta.status} ao baixar o áudio.`)
+    }
+    const bytes = Buffer.from(await resposta.arrayBuffer())
+    if (bytes.length > 3 * 1024 * 1024) throw new HttpsError('invalid-argument', 'Áudio grande demais (até 3 MB).')
+    return { base64: bytes.toString('base64'), tipo }
+  }
+
   if (acao === 'categoria') {
     const categoria = String(request.data?.categoria || '').trim().replace(/^Categoria:/i, '').slice(0, 200)
     if (!categoria) throw new HttpsError('invalid-argument', 'Informe a categoria.')

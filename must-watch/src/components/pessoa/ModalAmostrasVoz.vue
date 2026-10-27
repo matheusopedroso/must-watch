@@ -7,7 +7,8 @@
  * Admin e editores adicionam: o arquivo (áudio ou vídeo) é cortado no navegador e só o áudio do
  * trecho vai para o Storage (services/audioAmostra.js); ou um link do YouTube. Só o admin tira.
  * O admin também puxa as amostras da página do dublador na Dublagem Wiki ("Amostras de Voz" do
- * quadro): baixa pelo navegador, converte para mp3 (até 45 s) e guarda com o crédito da wiki.
+ * quadro): baixa pelo servidor (a Fandom bloqueia o navegador), converte para mp3 no navegador
+ * (até 45 s) e guarda com o crédito da wiki.
  * A lista grava pelo servidor (stores/pessoas.js → salvarAmostras → functions/amostrasVoz.js).
  * O modal só é baixado ao abrir. Regras em utils/amostrasVoz.js.
  */
@@ -199,7 +200,7 @@ async function puxarDaWiki() {
   erro.value = ''
   puxando.value = 'Procurando a página na wiki…'
   try {
-    const [{ buscarPerfilDubladorWiki }, { urlDaImagemWiki }, audioAmostra, { enviarAudioAmostra }] = await Promise.all([
+    const [{ buscarPerfilDubladorWiki }, { baixarAudioWiki }, audioAmostra, { enviarAudioAmostra }] = await Promise.all([
       import('@/services/dublagemWiki/perfis'), import('@/services/dublagemWiki/api'),
       import('@/services/audioAmostra'), import('@/repositorios/amostrasVoz'),
     ])
@@ -212,24 +213,23 @@ async function puxarDaWiki() {
       return
     }
     const novas = []
+    let ultimoErro = ''
     for (const [n, x] of faltam.entries()) {
       puxando.value = `Puxando ${n + 1} de ${faltam.length}…`
       try {
-        const url = await urlDaImagemWiki(x.arquivo)
-        if (!url) throw new Error('arquivo sumiu da wiki')
-        const resposta = await fetch(url, { referrerPolicy: 'no-referrer' })
-        if (!resposta.ok) throw new Error(`a wiki respondeu ${resposta.status}`)
-        const buffer = await audioAmostra.lerAudio(await resposta.blob())
+        // pelo servidor: a Fandom não deixa o navegador baixar o arquivo de outro site (CORS)
+        const buffer = await audioAmostra.lerAudio(await baixarAudioWiki(x.arquivo))
         const fim = Math.min(buffer.duration, MAX_DURACAO_AUDIO)
         const mp3 = await audioAmostra.trechoEmMp3(buffer, 0, fim)
         const caminho = caminhoDeAudioNovo(props.pessoaId)
         const link = await enviarAudioAmostra(caminho, mp3)
         novas.push({ c: caminho, a: link, d: Math.round(fim * 10) / 10, t: x.rotulo, w: x.arquivo })
       } catch (e) {
-        console.warn('[Must Watch] Amostra da wiki não veio:', x.arquivo, e?.message || e)
+        ultimoErro = e?.message || String(e)
+        console.warn('[Must Watch] Amostra da wiki não veio:', x.arquivo, ultimoErro)
       }
     }
-    if (!novas.length) { erro.value = 'Não deu para trazer as amostras da wiki agora.'; return }
+    if (!novas.length) { erro.value = `Não deu para trazer as amostras da wiki agora (${ultimoErro || 'sem resposta'}).`; return }
     const faltou = faltam.length - novas.length
     puxando.value = 'Salvando…'
     await gravar([...props.amostras, ...novas], `${novas.length === 1 ? '1 amostra' : `${novas.length} amostras`} da wiki ✓${faltou ? ` (${faltou} não veio)` : ''}`)

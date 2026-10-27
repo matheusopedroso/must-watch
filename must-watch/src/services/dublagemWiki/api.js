@@ -259,6 +259,19 @@ export async function contarPaginasDasCategorias(categorias = []) {
 }
 
 /*
+ * O áudio de uma amostra de voz da wiki ("Xuxinha (2ª voz).ogg") → Blob. Vem pelo servidor
+ * (dublagemWiki, ação "audio", só admin): o servidor de arquivos da Fandom não libera o navegador
+ * de outro site (CORS) e recusa quem não vem da própria wiki.
+ */
+export async function baixarAudioWiki(arquivo) {
+  const { base64, tipo } = await chamarFuncao({ acao: 'audio', arquivo: String(arquivo || '') })
+  const binario = atob(String(base64 || ''))
+  const bytes = new Uint8Array(binario.length)
+  for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i)
+  return new Blob([bytes], { type: tipo || 'application/octet-stream' })
+}
+
+/*
  * Endereço direto de um arquivo de imagem da wiki ("Foto.jpg" -> https://static.wikia…).
  */
 export async function urlDaImagemWiki(arquivo) {
