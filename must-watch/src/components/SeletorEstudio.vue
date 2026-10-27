@@ -111,7 +111,7 @@ function aoEnter() {
       </button>
 
       <button class="opcao atualizar" type="button" :disabled="atualizando" @click="atualizarLista">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" /></svg>
+        <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" /></svg>
         {{ atualizando ? 'Atualizando…' : 'Atualizar lista' }}
       </button>
     </div>
@@ -131,7 +131,7 @@ function aoEnter() {
   display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 50%;
   background: none; cursor: pointer;
 }
-svg { width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
+svg { width: 14px; height: 14px; stroke: var(--muted); stroke-width: 1.8; }
 .limpar:hover svg { stroke: var(--cream); }
 .menu {
   position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 6px);

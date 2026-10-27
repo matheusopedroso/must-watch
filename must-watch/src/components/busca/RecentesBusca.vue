@@ -22,7 +22,7 @@ const ui = useUiStore()
     </div>
     <div v-for="b in recentes.buscas" :key="`b-${b}`" class="recente">
       <button type="button" class="recente-acao" @click="$emit('refazer', b)">
-        <svg class="recente-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2" /><circle cx="12" cy="12" r="8" /></svg>
+        <svg class="recente-icone traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2" /><circle cx="12" cy="12" r="8" /></svg>
         <span class="recente-texto">{{ b }}</span>
       </button>
       <button type="button" class="recente-tirar" :aria-label="`Tirar “${b}” dos recentes`" @click="recentes.esquecerBusca(b)">×</button>
@@ -52,7 +52,7 @@ const ui = useUiStore()
 }
 /* títulos recentes são o próprio botão (não ficam dentro de .recente): largura inteira */
 .recentes > .recente-acao { width: 100%; }
-.recente-icone { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.recente-icone { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); }
 .recente-poster { width: 24px; height: 36px; flex: 0 0 auto; border-radius: 4px; object-fit: cover; background: var(--ink-2); }
 .recente-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .recente-texto small { color: var(--muted); }

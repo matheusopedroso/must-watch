@@ -23,7 +23,7 @@ const padrao = computed(() => ehPadrao(config.home))
     descricao="Escolha a ordem e quais faixas aparecem na tela inicial — inclusive trazer suas listas para cá."
   >
     <template #icone>
-      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="5" rx="1.5" /><rect x="4" y="11" width="16" height="4" rx="1.5" /><rect x="4" y="17" width="10" height="3" rx="1.5" /></svg>
+      <svg class="traco" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="5" rx="1.5" /><rect x="4" y="11" width="16" height="4" rx="1.5" /><rect x="4" y="17" width="10" height="3" rx="1.5" /></svg>
     </template>
     <template #acao>
       <button type="button" class="btn contorno smaller" @click="aberto = true">Organizar</button>

@@ -58,7 +58,7 @@ const redes = REDES.filter((r) => r.url)
         </p>
         <div v-if="instalacao.modo || redes.length" class="d-flex flex-wrap align-center gap-sx">
           <RouterLink v-if="instalacao.modo" class="instalar d-inline-flex align-center gap-sx radius-default" :to="{ name: 'instalar' }">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
+            <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
             Instalar o app
           </RouterLink>
           <a
@@ -135,7 +135,7 @@ const redes = REDES.filter((r) => r.url)
   transition: border-color 0.18s, color 0.18s;
 }
 .instalar:hover { border-color: rgba(var(--gold-rgb), 0.6); color: var(--gold); }
-.instalar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.instalar svg { width: 16px; height: 16px; }
 .rede {
   place-items: center;
   width: 40px;
@@ -148,7 +148,7 @@ const redes = REDES.filter((r) => r.url)
   text-decoration: none;
 }
 .rede:hover { border-color: rgba(var(--gold-rgb), 0.6); color: var(--gold); }
-.rede svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rede svg { width: 18px; height: 18px; }
 
 .colunas { grid-template-columns: repeat(3, minmax(144px, auto)); gap: 48px; }
 .coluna-titulo { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }

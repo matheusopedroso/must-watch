@@ -15,7 +15,7 @@ const ICONES = {
   <Teleport to="body">
     <Transition name="aviso">
       <div v-if="ui.avisoVisivel" class="aviso" :class="{ 'com-acao': ui.avisoDesfazer }" role="status">
-        <svg v-if="ICONES[ui.avisoIcone]" class="aviso-icone" viewBox="0 0 24 24" aria-hidden="true">
+        <svg v-if="ICONES[ui.avisoIcone]" class="aviso-icone traco" viewBox="0 0 24 24" aria-hidden="true">
           <path v-for="d in ICONES[ui.avisoIcone]" :key="d" :d="d" />
         </svg>
         <span>{{ ui.aviso }}</span>
@@ -49,8 +49,10 @@ const ICONES = {
 }
 .aviso.com-acao { pointer-events: auto; padding-right: 8px; }
 .aviso-icone {
-  flex: 0 0 auto; width: 16px; height: 16px;
-  fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.4;
 }
 .aviso-desfazer {
   margin-left: 4px; padding: 8px 16px; border: 0; border-radius: 999px; cursor: pointer;

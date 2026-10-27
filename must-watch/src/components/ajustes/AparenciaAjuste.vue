@@ -7,6 +7,7 @@
  * leitura ou gravação a mais no Firestore. A cor é aplicada na hora (o watch do store
  * escreve as variáveis no <html>), então a escolha se vê enquanto se escolhe.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed } from 'vue'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
 import Interruptor from '@/components/Interruptor.vue'
@@ -99,7 +100,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
     descricao="A cor dos botões, dos selos e do que está selecionado, no app inteiro."
   >
     <template #icone>
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 0 0 16" /></svg>
+      <svg class="traco" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 0 0 16" /></svg>
     </template>
     <template v-if="!podeCores" #acao>
       <SeloPlano recurso="cores" />
@@ -129,7 +130,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
     descricao="Como os títulos aparecem nas grades e nas listas."
   >
     <template #icone>
-      <svg viewBox="0 0 24 24"><rect x="4" y="3" width="7" height="18" rx="1.5" /><rect x="13" y="8" width="7" height="8" rx="1.5" /></svg>
+      <svg class="traco" viewBox="0 0 24 24"><rect x="4" y="3" width="7" height="18" rx="1.5" /><rect x="13" y="8" width="7" height="8" rx="1.5" /></svg>
     </template>
     <div class="formatos d-grid gap-sx" role="radiogroup" aria-label="Formato do cartão">
       <button
@@ -158,7 +159,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
     descricao="Some com o que você não usa. O nome do título fica sempre."
   >
     <template #icone>
-      <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 17h8M8 14h5" /></svg>
+      <svg class="traco" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 17h8M8 14h5" /></svg>
     </template>
     <ul class="campos-cartao d-grid gap-sx">
       <li v-for="c in CARTAO_CAMPOS" :key="c.id" class="campo-cartao d-flex align-center gap-default p-sx radius-sx">
@@ -183,7 +184,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
     descricao="Quantos títulos por linha na Busca, na Descobrir e nas filmografias."
   >
     <template #icone>
-      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+      <svg class="traco" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
     </template>
     <div class="formatos d-grid gap-sx" role="radiogroup" aria-label="Tamanho da grade">
       <button
@@ -221,7 +222,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
     descricao="A forma da seção de sugestões na tela inicial."
   >
     <template #icone>
-      <svg viewBox="0 0 24 24"><path d="m12 4 2.2 4.8L19 11l-4.8 2.2L12 18l-2.2-4.8L5 11l4.8-2.2L12 4Z" /></svg>
+      <svg class="traco" viewBox="0 0 24 24"><path d="m12 4 2.2 4.8L19 11l-4.8 2.2L12 18l-2.2-4.8L5 11l4.8-2.2L12 4Z" /></svg>
     </template>
     <div class="formatos d-grid gap-sx" role="radiogroup" aria-label="Sugestões para você">
       <button
@@ -252,7 +253,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
     :descricao="`As sugestões trocam de título a cada ${segundosParaPassar} segundos, sem você tocar.`"
   >
     <template #icone>
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+      <IconeApp nome="relogio" />
     </template>
     <template #acao>
       <Interruptor
@@ -278,7 +279,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
     descricao="Como o nome aparece no topo da página de um filme ou série."
   >
     <template #icone>
-      <svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14" /></svg>
+      <svg class="traco" viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14" /></svg>
     </template>
     <div class="formatos d-grid gap-sx" role="radiogroup" aria-label="Nome do título">
       <button
@@ -307,7 +308,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
     descricao="Por onde o app começa quando você abre."
   >
     <template #icone>
-      <svg viewBox="0 0 24 24"><path d="M4 7h16v13H4z" /><path d="M4 7l8-4 8 4" /></svg>
+      <svg class="traco" viewBox="0 0 24 24"><path d="M4 7h16v13H4z" /><path d="M4 7l8-4 8 4" /></svg>
     </template>
     <template v-if="!plano.pode('abertura')" #acao>
       <SeloPlano recurso="abertura" />
@@ -334,7 +335,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
     descricao="Quais atalhos ficam na barra, e em que ordem. O Perfil fica sempre."
   >
     <template #icone>
-      <svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="3" /><circle cx="8" cy="12.5" r="1.2" /><circle cx="12" cy="12.5" r="1.2" /><circle cx="16" cy="12.5" r="1.2" /></svg>
+      <svg class="traco" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="3" /><circle cx="8" cy="12.5" r="1.2" /><circle cx="12" cy="12.5" r="1.2" /><circle cx="16" cy="12.5" r="1.2" /></svg>
     </template>
     <template v-if="!plano.pode('abas')" #acao>
       <SeloPlano recurso="abas" />

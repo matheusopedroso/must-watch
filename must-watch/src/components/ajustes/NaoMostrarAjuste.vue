@@ -48,7 +48,7 @@ const desfazer = (chave) => { config.naoMostrar = mostrarTitulo(config.naoMostra
     descricao="Gêneros e títulos que você não quer ver nas sugestões. Eles somem das grades, das faixas e do sorteio — mas continuam abrindo por link e pela busca."
   >
     <template #icone>
-      <svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z" /><circle cx="12" cy="12" r="2.5" /><path d="M4 20 20 4" /></svg>
+      <svg class="traco" viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z" /><circle cx="12" cy="12" r="2.5" /><path d="M4 20 20 4" /></svg>
     </template>
 
     <p class="rotulo-bloco">Gêneros</p>

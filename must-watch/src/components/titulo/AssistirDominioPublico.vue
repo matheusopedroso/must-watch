@@ -25,7 +25,7 @@ const assistir = () => assistirClassico(props.midia)
     :title="`Domínio público: assista ${midia.titulo} aqui, de graça, sem anúncios${legendado ? ', com legenda em português' : ''} (Internet Archive)`"
     @click="assistir"
   >
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg>
+    <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg>
     Assistir grátis
   </button>
 </template>

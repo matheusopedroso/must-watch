@@ -7,6 +7,7 @@
  * Dados do stores/avisos.js (TMDB em cache); as escolhas ficam em config.avisos (vão com a conta).
  * O cartão "Avisos no celular" liga a notificação com o app fechado (AvisosNoCelular.vue).
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import CartaoAjuste from '@/components/CartaoAjuste.vue'
@@ -102,7 +103,7 @@ function alternarTipo(id, valor) {
       descricao="Valem para esta lista e para a bolinha no Perfil."
     >
       <template #icone>
-        <svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
+        <IconeApp nome="sino" />
       </template>
       <div v-for="t in TIPOS_AVISO" :key="t.id" class="aj-info">
         <span class="d-grid">

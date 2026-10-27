@@ -307,7 +307,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
               <span v-if="midia.classificacao" class="classif">{{ midia.classificacao.codigo }}</span>
               <span v-for="item in meta" :key="item">{{ item }}</span>
               <span v-if="creditos" class="pos-creditos d-inline-flex align-center gap-sx" :title="creditos.longo" :aria-label="creditos.longo">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4z" /><path d="M8 7l2-3M14 7l2-3" /><path d="M10 10.5v3l2.6-1.5z" /></svg>
+                <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4z" /><path d="M8 7l2-3M14 7l2-3" /><path d="M10 10.5v3l2.6-1.5z" /></svg>
                 {{ creditos.curto }}
               </span>
             </div>
@@ -384,7 +384,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
                 :temporadas="temporadasAcompanhaveis"
               />
               <AcaoIcone class="so-computador" rotulo="Compartilhar" @click="compartilhar">
-                <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
+                <IconeApp nome="compartilhar" />
               </AcaoIcone>
               <AcaoIcone
                 v-if="maisAcoes.length"

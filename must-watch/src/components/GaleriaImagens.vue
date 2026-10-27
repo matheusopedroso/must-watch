@@ -103,11 +103,11 @@ function soltar(e) {
 
         <div class="visor-palco" @click.self="fechar">
           <button type="button" class="visor-botao visor-seta anterior d-grid grid-center radius-full" aria-label="Imagem anterior" @click="ir(-1)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+            <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
           </button>
           <img :key="atual" class="visor-imagem radius-default" :src="grande(atual)" :alt="`Imagem ${aberta + 1} de ${lista.length} — ${titulo}`" />
           <button type="button" class="visor-botao visor-seta proxima d-grid grid-center radius-full" aria-label="Próxima imagem" @click="ir(1)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+            <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
           </button>
         </div>
       </div>
@@ -175,7 +175,7 @@ function soltar(e) {
   transition: border-color 0.15s, color 0.15s;
 }
 .visor-botao:hover { border-color: rgba(var(--gold-rgb), 0.6); color: var(--gold); }
-.visor-botao svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.visor-botao svg { width: 18px; height: 18px; }
 .visor-seta { position: absolute; top: 50%; z-index: 1; transform: translateY(-50%); }
 .visor-seta.anterior { left: 16px; }
 .visor-seta.proxima { right: 16px; }

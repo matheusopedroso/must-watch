@@ -80,7 +80,7 @@ const frase = computed(() => {
         <h2>Você assistiu <span class="dourado">{{ contar(resumo.titulos, 'título', 'títulos') }}</span></h2>
         <p class="frase">{{ frase }}</p>
         <button v-if="temCartaoRetrospectiva(dadosDoCartao)" class="btn primary radius-md smaller compartilhar d-inline-flex align-center gap-sx" type="button" @click="abrirCartao">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
+          <svg class="traco" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="18" cy="5" r="2.5" />
             <circle cx="6" cy="12" r="2.5" />
             <circle cx="18" cy="19" r="2.5" />
@@ -127,5 +127,5 @@ const frase = computed(() => {
 .dourado { color: var(--gold); }
 .frase { margin: 0; color: var(--muted); font-size: 16px; }
 .compartilhar { justify-self: center; margin-top: 8px; }
-.compartilhar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.compartilhar svg { width: 16px; height: 16px; }
 </style>

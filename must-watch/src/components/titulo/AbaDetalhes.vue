@@ -72,7 +72,7 @@ const idRoteiro = (nome) => props.midia.idsRoteiro?.[nome] || null
     :title="situacaoAuto?.texto || ''"
     @click="emit('importar')"
   >
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+    <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
     {{ dublagens.tentativaDe(midia.chave)?.status === 'sem-pagina' ? 'Dublagem não encontrada na wiki' : 'Sem dublagem cadastrada' }} · <b>Importar</b>
   </button>
 
@@ -223,7 +223,7 @@ const idRoteiro = (nome) => props.midia.idsRoteiro?.[nome] || null
 .sem-dublagem b { color: var(--gold); }
 .sem-dublagem.buscando { cursor: default; border-style: solid; border-color: rgba(var(--gold-rgb), 0.4); color: var(--gold); }
 .sem-dublagem:hover { border-style: solid; color: var(--cream); }
-.sem-dublagem svg { width: 15px; height: 15px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sem-dublagem svg { width: 15px; height: 15px; stroke: var(--gold); }
 @media (max-width: 760px) {
   /* minmax(0, …): um nome comprido nos créditos não alarga a coluna (antes o texto saía cortado da tela) */
   .top-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }

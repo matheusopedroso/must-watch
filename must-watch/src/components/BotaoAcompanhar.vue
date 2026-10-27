@@ -1,4 +1,5 @@
 <script setup>
+import IconeApp from '@/components/IconeApp.vue'
 import { usePulo, vibrar } from '@/composables/useFeedback'
 /*
  * "Acompanhar" (sininho): o título entra em "Suas estreias" (Início) com a data de lançamento ou do
@@ -81,7 +82,7 @@ const dica = computed(() => (ligado.value ? 'Acompanhando — tocar para mudar' 
   <!-- uma peça só (o modal vai para o <body>): assim a classe e o estilo de quem usa chegam aqui -->
   <span class="botao-acompanhar" :class="`estilo-${estilo}`">
   <AcaoIcone v-if="estilo === 'acao'" :rotulo="rotulo" :ativa="ligado" :titulo="dica" @click="clicar">
-    <svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
+    <IconeApp nome="sino" />
   </AcaoIcone>
   <button
     v-else
@@ -92,10 +93,7 @@ const dica = computed(() => (ligado.value ? 'Acompanhando — tocar para mudar' 
     :title="dica"
     @click.stop="clicar"
   >
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z" />
-      <path d="M10 20a2 2 0 0 0 4 0" />
-    </svg>
+    <IconeApp nome="sino" />
   </button>
   <ModalAcoes
     :aberto="escolhendo"

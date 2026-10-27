@@ -16,7 +16,7 @@ defineProps({
     role="status"
     :aria-label="atualizando ? 'Atualizando' : 'Solte para atualizar'"
   >
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v5h-5" /></svg>
+    <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v5h-5" /></svg>
   </div>
 </template>
 
@@ -27,7 +27,7 @@ defineProps({
   background: rgba(var(--ink-2-rgb), 0.95); border: 1px solid rgba(var(--cream-rgb), 0.16); color: var(--muted);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45); pointer-events: none;
 }
-.indicador-puxar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.indicador-puxar svg { width: 20px; height: 20px; stroke-width: 2.2; }
 .indicador-puxar.pronto { color: var(--gold); border-color: rgba(var(--gold-rgb), 0.5); }
 .indicador-puxar.atualizando { transition: transform 0.2s ease; color: var(--gold); }
 .indicador-puxar.atualizando svg { animation: girar 0.8s linear infinite; }

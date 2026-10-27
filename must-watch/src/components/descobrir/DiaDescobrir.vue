@@ -54,7 +54,7 @@ const ICONES = {
       <h3 class="servico d-flex align-center gap-sx m-0">
         <img v-if="linha.logo" loading="lazy" :src="imagem(linha.logo, 'p')" alt="" class="servico-logo" />
         <span v-else class="servico-logo servico-icone" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path v-for="d in ICONES[linha.icone || 'loja']" :key="d" :d="d" /></svg>
+          <svg class="traco" viewBox="0 0 24 24"><path v-for="d in ICONES[linha.icone || 'loja']" :key="d" :d="d" /></svg>
         </span>
         {{ linha.nome }}
         <small>{{ linha.itens.length }}</small>
@@ -94,7 +94,7 @@ const ICONES = {
 .servico { font-family: var(--display); font-size: 1.15rem; }
 .servico-logo { width: 28px; height: 28px; flex: 0 0 auto; border-radius: 8px; object-fit: cover; }
 .servico-icone { display: grid; place-items: center; background: rgba(var(--cream-rgb), 0.06); }
-.servico-icone svg { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.servico-icone svg { width: 16px; height: 16px; stroke: var(--muted); stroke-width: 1.8; }
 
 .esq-poster { aspect-ratio: 2 / 3; border-radius: 12px; }
 .esq-texto { height: 14px; width: 80%; border-radius: 8px; }

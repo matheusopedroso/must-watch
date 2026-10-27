@@ -25,7 +25,7 @@ const visivel = computed(() => !fechado.value && deveAvisarAppCheck(motivo.value
 <template>
   <Transition name="faixa">
     <div v-if="visivel" class="aviso-app-check d-flex align-center gap-sx p-sx radius-default" role="alert">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z" /><path d="M12 9v4M12 16h.01" /></svg>
+      <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z" /><path d="M12 9v4M12 16h.01" /></svg>
       <span class="texto">{{ TEXTOS_APP_CHECK[motivo] }}</span>
       <button class="fechar" type="button" aria-label="Fechar aviso" @click="fechado = true">×</button>
     </div>
@@ -41,7 +41,7 @@ const visivel = computed(() => !fechado.value && deveAvisarAppCheck(motivo.value
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
   font-family: var(--ui); font-size: 12px; font-weight: 700; line-height: 1.5;
 }
-.aviso-app-check svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.aviso-app-check svg { width: 16px; height: 16px; flex: 0 0 auto; }
 .texto { flex: 1; min-width: 0; }
 .fechar { flex: 0 0 32px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 20px; cursor: pointer; }
 .faixa-enter-active, .faixa-leave-active { transition: opacity 0.25s ease, transform 0.25s ease; }

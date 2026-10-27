@@ -44,7 +44,7 @@ const tituloVer = () => (props.dubladores.length === 1
       :aria-label="tituloVer()"
       @click.stop="emit('ver-dubladores', pessoa)"
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" /></svg>
+      <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" /></svg>
       <span class="rotulo">{{ dubladores.length === 1 ? 'Dublador' : 'Dubladores' }}</span>
       <span v-if="dubladores.length > 1" class="acao-qtd">{{ dubladores.length }}</span>
     </span>
@@ -56,7 +56,7 @@ const tituloVer = () => (props.dubladores.length === 1
       aria-label="Sugerir dublador ou estúdio"
       @click.stop="emit('sugerir', pessoa)"
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
+      <svg class="traco" viewBox="0 0 24 24" aria-hidden="true">
         <rect x="9" y="3" width="6" height="11" rx="3" />
         <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
         <path d="M18 2v4M16 4h4" />
@@ -85,7 +85,7 @@ const tituloVer = () => (props.dubladores.length === 1
   font: inherit; color: inherit; text-align: left; cursor: pointer;
 }
 .pessoa:hover, .pessoa:focus-visible { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); outline: none; }
-svg { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+svg { stroke: var(--muted); stroke-width: 1.8; }
 .pessoa-info { min-width: 0; flex: 1; }
 .pessoa-titulo { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
 .nome { display: block; min-width: 0; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; }

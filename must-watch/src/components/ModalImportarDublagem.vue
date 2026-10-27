@@ -399,7 +399,7 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
     <template v-else>
       <a v-if="fonte" class="fonte" :href="fonte.url" target="_blank" rel="noopener">
         Página: {{ fonte.titulo }}
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+        <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
       </a>
 
       <label class="rotulo">Estúdio padrão</label>
@@ -539,7 +539,7 @@ button:disabled { opacity: 0.55; cursor: default; }
   background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .pagina:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); }
-svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+svg { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); stroke-width: 1.8; }
 .aviso { font-size: 12px; color: var(--muted); margin: 16px 4px 0; }
 .alternar {
   display: block; width: 100%; margin-top: 16px; padding: 8px; border-radius: 999px;

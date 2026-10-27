@@ -31,7 +31,7 @@ const linhas = computed(() => linhasDeStreaming(props.opcoes))
           <span v-if="l.saiEm" class="sai d-block">Sai em {{ dataCurtaDeSaida(l.saiEm) }}</span>
         </span>
         <span v-if="l.dublado" class="dublado radius-pilula" title="Tem áudio em português do Brasil">Dublado</span>
-        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+        <svg class="seta traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
       </a>
     </li>
   </ul>
@@ -56,5 +56,5 @@ const linhas = computed(() => linhasDeStreaming(props.opcoes))
   flex: 0 0 auto; padding: 2px 8px; border: 1px solid rgba(var(--teal-rgb), 0.5);
   color: var(--teal); font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em;
 }
-.seta { flex: 0 0 16px; width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.seta { flex: 0 0 16px; width: 16px; height: 16px; stroke: var(--muted); }
 </style>

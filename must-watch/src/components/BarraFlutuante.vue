@@ -100,7 +100,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
         :disabled="props.compartilharDesabilitado"
         @click="emit('compartilhar')"
       >
-        <svg class="icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="icon-sm traco" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="18" cy="5" r="2.5" />
           <circle cx="6" cy="12" r="2.5" />
           <circle cx="18" cy="19" r="2.5" />
@@ -150,11 +150,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
 }
 
 .barra-btn svg {
-  fill: none;
-  stroke: currentColor;
   stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .barra-titulo.sem-nome { opacity: 0; }
@@ -167,7 +163,6 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-
 
 @media (max-width: 760px) {
   .barra-flutuante {

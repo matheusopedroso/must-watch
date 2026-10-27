@@ -29,7 +29,7 @@ function clicar() {
     title="Salvar em uma lista"
     @click.stop="clicar"
   >
-    <svg viewBox="0 0 24 24">
+    <svg class="traco" viewBox="0 0 24 24">
       <path class="marcador" d="M6 3.5h12v17l-6-4-6 4z" />
       <path class="sinal" :d="ligado ? 'm9 9.5 2 2 4-4' : 'M12 6.5v6M9 9.5h6'" />
     </svg>

@@ -116,8 +116,8 @@ async function puxarDaWiki(d) {
           @click.stop="puxarDaWiki(d)"
           @keydown.stop
         >
-          <svg v-if="estadoDe(d) === 'completado'" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
-          <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
+          <svg class="traco" v-if="estadoDe(d) === 'completado'" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+          <svg class="traco" v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
         </button>
         <IconeApp nome="seta-direita" class="seta" />
       </div>
@@ -157,7 +157,7 @@ async function puxarDaWiki(d) {
   font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
 }
 .observacao { display: block; margin-top: 4px; color: var(--gold); font-family: var(--ui); font-size: 11px; font-style: italic; }
-svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 .seta { width: 16px; height: 16px; flex: 0 0 auto; }
 .clicavel:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .puxar {

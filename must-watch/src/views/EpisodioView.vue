@@ -303,7 +303,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
                 <IconeApp nome="imagem" />
               </AcaoIcone>
               <AcaoIcone rotulo="Compartilhar" @click="compartilhar">
-                <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
+                <IconeApp nome="compartilhar" />
               </AcaoIcone>
               <AcaoIcone v-if="maisAcoes.length" rotulo="Mais" titulo="Ver no IMDb…" @click="vendoMaisAcoes = true">
                 <IconeApp nome="mais-vertical-fino" />

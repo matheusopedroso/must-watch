@@ -86,7 +86,7 @@ const logoFalhou = ref(false)
   >
     <template #icone>
       <img loading="lazy" v-if="!logoFalhou" class="logo-trakt" :src="LOGO_TRAKT" alt="Trakt" @error="logoFalhou = true" />
-      <span v-else class="logo-trakt sem-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.4 6.4" /><path d="M3 12A9 9 0 0 1 18.4 5.6" /><path d="M18 2v4h-4" /><path d="M6 22v-4h4" /></svg></span>
+      <span v-else class="logo-trakt sem-logo"><svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.4 6.4" /><path d="M3 12A9 9 0 0 1 18.4 5.6" /><path d="M18 2v4h-4" /><path d="M6 22v-4h4" /></svg></span>
     </template>
 
     <template #acao>

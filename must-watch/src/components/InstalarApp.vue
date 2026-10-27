@@ -21,7 +21,7 @@ async function instalar() {
     descricao="Abra o Must Watch direto da tela inicial, em tela cheia."
   >
     <template #icone>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M12 8v6" /><path d="m9.5 11.5 2.5 2.5 2.5-2.5" /></svg>
+      <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M12 8v6" /><path d="m9.5 11.5 2.5 2.5 2.5-2.5" /></svg>
     </template>
 
     <template #acao>

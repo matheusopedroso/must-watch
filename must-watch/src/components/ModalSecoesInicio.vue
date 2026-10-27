@@ -67,7 +67,7 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
             :disabled="i === 0"
             @click="mover(s.id, -1)"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
+            <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
           </button>
           <button
             type="button"
@@ -139,7 +139,7 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
 }
 .seta:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.6); color: var(--gold); }
 .seta:disabled { opacity: 0.25; cursor: default; }
-.seta svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.seta svg { width: 14px; height: 14px; stroke-width: 2.2; }
 .textos { flex: 1; min-width: 0; gap: 4px; }
 .textos strong { color: var(--cream); font-family: var(--ui); font-size: 13px; font-weight: 700; }
 .textos small { color: var(--muted); font-size: 11px; line-height: 1.4; }

@@ -272,7 +272,7 @@ function salvar() {
           @click.stop="desativar(p)"
           @keydown.enter.stop.prevent="desativar(p)"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m5.6 5.6 12.8 12.8" /></svg>
+          <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m5.6 5.6 12.8 12.8" /></svg>
         </span>
       </button>
     </div>
@@ -304,11 +304,11 @@ function salvar() {
   display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 auto; margin-left: auto;
   border-radius: 50%; opacity: 0.45; cursor: pointer;
 }
-.desativar svg { width: 15px; height: 15px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
+.desativar svg { width: 15px; height: 15px; stroke: var(--muted); stroke-width: 1.8; }
 .resultado:hover .desativar { opacity: 1; }
 .desativar:hover svg, .desativar:focus-visible svg { stroke: var(--erro); }
 .nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 13px; font-weight: 700; }
-svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 .remover {
   display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 auto;
   border-radius: 50%; border: 1px solid rgba(var(--cream-rgb), 0.12); background: none; cursor: pointer;

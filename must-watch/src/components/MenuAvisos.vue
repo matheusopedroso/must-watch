@@ -5,6 +5,7 @@
  * Abrir o menu marca os avisos como vistos; os novos ficam destacados enquanto ele está aberto.
  * Fecha ao clicar fora, com Esc, ao escolher um aviso, ao trocar de tela e quando o topo some.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { onClickOutside, onKeyStroke } from '@vueuse/core'
@@ -58,10 +59,7 @@ function escolher(a) {
       :aria-expanded="aberto"
       @click="aberto = !aberto"
     >
-      <svg class="icon icon-default" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z" />
-        <path d="M10 20a2 2 0 0 0 4 0" />
-      </svg>
+      <IconeApp nome="sino" class="icon icon-default" />
       <i v-if="naoVistos" class="contador-avisos" aria-hidden="true">{{ contador }}</i>
     </button>
 
@@ -116,7 +114,7 @@ function escolher(a) {
   color: var(--muted);
   cursor: pointer;
 }
-.sino svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sino svg { stroke-width: 1.8; }
 .sino:hover, .sino.ativo { color: var(--gold); border-color: rgba(var(--gold-rgb), 0.45); }
 .contador-avisos {
   position: absolute;

@@ -75,8 +75,8 @@ onBeforeUnmount(() => { document.body.style.overflow = '' })
               :title="mini ? 'Aumentar' : 'Minimizar'"
               @click="mini ? expandir() : minimizar()"
             >
-              <svg v-if="mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6" /><path d="M10 20H4v-6" /><path d="m20 4-7 7" /><path d="m4 20 7-7" /></svg>
-              <svg v-else viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><rect x="12" y="12" width="7" height="5" rx="1" /></svg>
+              <svg class="traco" v-if="mini" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6" /><path d="M10 20H4v-6" /><path d="m20 4-7 7" /><path d="m4 20 7-7" /></svg>
+              <svg class="traco" v-else viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><rect x="12" y="12" width="7" height="5" rx="1" /></svg>
             </button>
             <button type="button" class="botao-barra d-grid grid-center radius-full" aria-label="Fechar o vídeo" title="Fechar" @click="fechar">
               <IconeApp nome="fechar" />
@@ -157,7 +157,7 @@ onBeforeUnmount(() => { document.body.style.overflow = '' })
   transition: border-color 0.15s, color 0.15s;
 }
 .botao-barra:hover { border-color: rgba(var(--gold-rgb), 0.6); color: var(--gold); }
-.botao-barra svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.botao-barra svg { width: 16px; height: 16px; stroke-width: 1.9; }
 .tela { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px; background: #000; }
 iframe, video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
 /* legenda: a fonte do app, fundo escuro discreto */

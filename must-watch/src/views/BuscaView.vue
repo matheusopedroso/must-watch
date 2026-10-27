@@ -185,7 +185,7 @@ onMounted(carregarEmAlta)
     <nav class="atalhos" aria-label="Atalhos da dublagem">
       <RouterLink v-for="a in ATALHOS" :key="a.rota" class="atalho" :to="{ name: a.rota }" :aria-label="a.titulo">
         <span class="atalho-icone" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path v-for="(d, i) in a.icone" :key="i" :d="d" /></svg>
+          <svg class="traco" viewBox="0 0 24 24"><path v-for="(d, i) in a.icone" :key="i" :d="d" /></svg>
         </span>
         <span class="atalho-texto">
           <strong><span class="nome-longo">{{ a.titulo }}</span><span class="nome-curto">{{ a.curto }}</span></strong>
@@ -308,9 +308,6 @@ onMounted(carregarEmAlta)
   width: 18px;
   height: 18px;
   stroke: var(--muted);
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
   pointer-events: none;
 }
 .campo {
@@ -366,7 +363,7 @@ onMounted(carregarEmAlta)
 }
 .atalho:hover, .atalho:focus-visible { border-color: rgba(var(--gold-rgb), 0.6); outline: none; }
 .atalho-icone { width: 40px; height: 40px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: rgba(var(--gold-rgb), 0.14); }
-.atalho-icone svg, .atalho-seta { width: 18px; height: 18px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.atalho-icone svg, .atalho-seta { width: 18px; height: 18px; stroke: var(--gold); stroke-width: 1.8; }
 .atalho-texto { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .atalho-texto strong { font-family: var(--ui); font-size: 14px; }
 .atalho-texto small { color: var(--muted); font-size: 12px; }

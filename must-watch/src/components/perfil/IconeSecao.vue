@@ -6,7 +6,7 @@ defineProps({
 </script>
 
 <template>
-  <svg viewBox="0 0 24 24" aria-hidden="true">
+  <svg class="traco" viewBox="0 0 24 24" aria-hidden="true">
     <template v-if="nome === 'conta'">
       <circle cx="12" cy="8" r="4" />
       <path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" />

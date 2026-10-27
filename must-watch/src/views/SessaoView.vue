@@ -199,7 +199,7 @@ const mensagemErro = computed(() => {
       :disabled="sessao.estado !== 'pronto' || Boolean(destaque)"
       @click="decidir"
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
+      <svg class="traco" viewBox="0 0 24 24" aria-hidden="true">
         <rect x="4" y="4" width="16" height="16" rx="3" />
         <circle cx="8.5" cy="8.5" r="1" />
         <circle cx="15.5" cy="8.5" r="1" />
@@ -384,10 +384,7 @@ gap: 8px;
 .botao-filtros svg {
   width: 15px;
   height: 15px;
-  fill: none;
-  stroke: currentColor;
   stroke-width: 2.2;
-  stroke-linecap: round;
 }
 /* quantidade de filtros aplicados, dentro do botão */
 .filtros-total {
@@ -442,8 +439,6 @@ padding: 0 16px;
 .decidir svg {
   width: 17px;
   height: 17px;
-  fill: none;
-  stroke: currentColor;
   stroke-width: 1.8;
 }
 .decidir circle {

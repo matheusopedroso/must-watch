@@ -112,7 +112,7 @@ const aparencia = (id) => APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis
             :class="{ fora: !r.incluso, novo: r.novo, focado: r.id === destacado }"
           >
             <span class="marca flex-center radius-full" aria-hidden="true">
-              <svg v-if="r.incluso" viewBox="0 0 24 24"><path d="m5 13 4 4 10-10" /></svg>
+              <svg class="traco" v-if="r.incluso" viewBox="0 0 24 24"><path d="m5 13 4 4 10-10" /></svg>
               <IconeApp v-else nome="fechar" />
             </span>
             <span class="rotulo">{{ r.nome }}</span>
@@ -202,7 +202,7 @@ const aparencia = (id) => APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis
 
 .cabeca { justify-items: start; }
 .icone { width: 48px; height: 48px; background: rgba(var(--cor-plano), 0.16); color: rgb(var(--cor-plano)); }
-.icone svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icone svg { width: 24px; height: 24px; stroke-width: 1.8; }
 .nome { font-family: var(--display); font-size: 28px; color: rgb(var(--cor-plano)); }
 .frase { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .preco { margin-top: 8px; font-family: var(--display); font-size: 32px; line-height: 1.1; }
@@ -222,7 +222,7 @@ const aparencia = (id) => APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis
 .recurso.novo .rotulo { color: rgb(var(--cor-plano)); font-weight: 700; }
 .recurso.focado .rotulo { text-decoration: underline; text-underline-offset: 4px; }
 .marca { flex: 0 0 auto; width: 24px; height: 24px; }
-.marca svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.marca svg { width: 14px; height: 14px; stroke-width: 2.6; }
 .recurso:not(.fora) .marca { background: rgba(var(--cor-plano), 0.16); color: rgb(var(--cor-plano)); }
 .recurso.fora .marca { opacity: 0.5; }
 .sr-so { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

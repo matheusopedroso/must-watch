@@ -115,7 +115,7 @@ async function alternarTemporada(t) {
             :aria-label="progresso.get(t.numero)?.completa ? 'Desmarcar temporada' : 'Marcar temporada como vista'"
             @click.prevent.stop="alternarTemporada(t)"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4L18 8.5" /></svg>
+            <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4L18 8.5" /></svg>
           </button>
           <span v-if="progresso.get(t.numero)?.vistos" class="temporada-progresso" :class="{ completa: progresso.get(t.numero).completa }">
             {{ progresso.get(t.numero).completa ? '✓ Vista' : `${progresso.get(t.numero).vistos}/${progresso.get(t.numero).lancados}` }}
@@ -175,5 +175,5 @@ async function alternarTemporada(t) {
 .temporada-marcar:hover:not(:disabled) { transform: scale(1.06); border-color: var(--teal); }
 .temporada-marcar.ativa { background: var(--teal); border-color: var(--teal); color: var(--sobre-teal); }
 .temporada-marcar.girando { opacity: 0.6; cursor: default; }
-.temporada-marcar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.temporada-marcar svg { width: 16px; height: 16px; stroke-width: 2.4; }
 </style>

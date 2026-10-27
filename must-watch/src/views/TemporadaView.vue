@@ -250,7 +250,7 @@ function compartilhar() {
                 <IconeApp nome="imagem" />
               </AcaoIcone>
               <AcaoIcone rotulo="Compartilhar" @click="compartilhar">
-                <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
+                <IconeApp nome="compartilhar" />
               </AcaoIcone>
             </div>
             <p v-if="podeAcompanhar && !episodios.length" class="banner-agenda">
@@ -329,7 +329,7 @@ function compartilhar() {
                 :title="vistoEp(episodio.numero) ? 'Desmarcar episódio como visto' : 'Marcar episódio como visto'"
                 @click.stop="alternarEpisodio(episodio)"
               >
-                <svg v-if="vistoEp(episodio.numero)" viewBox="0 0 24 24" aria-hidden="true"><path class="check" d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                <svg class="traco" v-if="vistoEp(episodio.numero)" viewBox="0 0 24 24" aria-hidden="true"><path class="check" d="m5 12.5 4.5 4.5L19 7.5" /></svg>
                 <IconeApp nome="olho" v-else />
               </button>
             </article>

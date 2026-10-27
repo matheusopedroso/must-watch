@@ -61,7 +61,7 @@ function clicar() {
     :title="rotulo"
     @click.stop="clicar"
   >
-    <svg v-if="visto || parcial" viewBox="0 0 24 24"><path class="check" d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+    <svg class="traco" v-if="visto || parcial" viewBox="0 0 24 24"><path class="check" d="m5 12.5 4.5 4.5L19 7.5" /></svg>
     <IconeApp nome="olho" v-else />
   </button>
 </template>
