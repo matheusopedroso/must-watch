@@ -166,3 +166,20 @@ export const listaParaPush = (saindo = []) => saindo.slice(0, MAX_SAINDO_PUSH).m
   s: infoDaSaida(m.saidas.filter((x) => x.d === m.ultimoDia)).slice(0, 80),
   p: m.poster || null,
 }))
+
+/*
+ * O selo no cartão de uma lista sua (ListaDetalheView → GradeMidias → CartaoMidia): só quando a
+ * saída está perto (até JANELA_SELO_LISTA dias) — ali é alerta, não agenda.
+ *   saidas: o índice já filtrado (soNosMeusStreamings) → { texto: 'Até sexta', info: 'Netflix' } ou null
+ */
+export const JANELA_SELO_LISTA = 7
+export function seloNaLista(saidas, chave, agora = Date.now()) {
+  const proximas = (saidas?.[chave] || [])
+    .map((x) => ({ ...x, dias: diasDesde(x?.d, agora) }))
+    .filter((x) => x.s && x.dias !== null && x.dias >= 0)
+  if (!proximas.length) return null
+  const dias = Math.min(...proximas.map((x) => x.dias))
+  if (dias > JANELA_SELO_LISTA) return null
+  const doDia = proximas.filter((x) => x.dias === dias)
+  return { texto: seloDaSaida(dias, doDia[0].d), info: infoDaSaida(doDia) }
+}

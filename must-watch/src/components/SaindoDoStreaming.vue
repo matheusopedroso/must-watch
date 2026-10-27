@@ -8,28 +8,27 @@
  * Com "Meus streamings" marcados, só os serviços da pessoa (utils/saindoDoStreaming.js).
  * O índice é montado toda segunda pelo servidor (functions/saindoDoStreaming.js).
  */
-import { computed, onMounted, shallowRef } from 'vue'
+import { computed, onMounted } from 'vue'
 import FaixaTitulos from './FaixaTitulos.vue'
-import { carregarSaindoDoStreaming } from '@/repositorios/indices'
 import { useHistoricoStore } from '@/stores/historico'
 import { useConfigStore } from '@/stores/config'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
 import { useCenasDaLista } from '@/composables/useCenasDaLista'
 import { useFaixaMidias } from '@/composables/useFaixaMidias'
+import { useIndiceStreaming } from '@/composables/useSaidasDoStreaming'
 import { MAX_SAINDO, guardadosSemRepetir, infoDaSaida, saidasDosGuardados, seloDaSaida, soNosMeusStreamings } from '@/utils/saindoDoStreaming'
 
 const config = useConfigStore()
 const historico = useHistoricoStore()
 const listas = useListasStore()
 const ui = useUiStore()
-const indice = shallowRef(null)
+const { indice, carregar } = useIndiceStreaming() // o mesmo do selo nas listas
 
 const guardados = computed(() => guardadosSemRepetir(listas.queroVer, ...listas.listas.map((l) => l.itens || [])))
 
-onMounted(async () => {
-  if (!guardados.value.length) return
-  try { indice.value = await carregarSaindoDoStreaming() } catch { indice.value = null }
+onMounted(() => {
+  if (guardados.value.length) carregar()
 })
 
 const saidas = computed(() => soNosMeusStreamings(indice.value?.itens, config.filtros.streamingSelecionados))

@@ -33,6 +33,8 @@ const props = defineProps({
   mostrarPosicao: { type: Boolean, default: false },
   // o status de cada título (composables/useStatusDosTitulos.js): a faixa colorida embaixo do pôster
   statusDe: { type: Function, default: null },
+  // lista sua: (midia) → { texto, info } do "sai do catálogo" (composables/useSaidasDoStreaming.js)
+  saidaDe: { type: Function, default: null },
   // a sua nota no selo, no lugar da do IMDb (Perfil → Filmes / Séries)
   minhaNota: { type: Boolean, default: false },
 })
@@ -80,6 +82,7 @@ const { estilo: colunas, sizes } = useColunasGrade({
       :posicao="mostrarPosicao ? (m.posicao ?? null) : null"
       :class="{ destaque: m.chave === destaque }"
       :status="statusDe ? statusDe(m) : null"
+      :saida="saidaDe ? saidaDe(m) : null"
       :minha-nota="minhaNota ? (Number(m.notaUsuario) || null) : null"
       @remover="emit('remover', $event)"
     >

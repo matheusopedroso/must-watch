@@ -48,6 +48,8 @@ const props = defineProps({
   status: { type: Object, default: null },
   // a sua nota (1–5): no Perfil → Filmes / Séries, vai no selo no lugar da do IMDb
   minhaNota: { type: Number, default: null },
+  // numa lista sua: o título sai do catálogo em breve → { texto: 'Até sexta', info: 'Netflix' }
+  saida: { type: Object, default: null },
 })
 const emit = defineEmits(['remover'])
 const ui = useUiStore()
@@ -93,7 +95,7 @@ const selo = useSeloDublado(() => props.midia)
 // mais de uma dublagem (para todos): também ganha o microfone; o número só na dica
 const redublagem = useSeloRedublagem(() => props.midia)
 const dublado = computed(() => Boolean(selo.value || redublagem.value) && !marcaAdmin.value)
-const temSelo = computed(() => Boolean(props.minhaNota) || Boolean(nota.value) || dublado.value || (mostra('tipo') && props.midia.tipo === 'serie'))
+const temSelo = computed(() => Boolean(props.saida) || Boolean(props.minhaNota) || Boolean(nota.value) || dublado.value || (mostra('tipo') && props.midia.tipo === 'serie'))
 
 /* o nome embaixo: sempre, menos quando o pôster já o mostra (ver `soPoster`) */
 const mostraNome = computed(() => !props.soPoster || emCena.value)
@@ -135,6 +137,7 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
         aria-hidden="true"
       ><i /></span>
       <div v-if="temSelo" class="selos">
+        <span v-if="saida" class="selo saindo" :title="`Sai do catálogo: ${saida.info}`">{{ saida.texto }}</span>
         <span v-if="mostra('tipo') && midia.tipo === 'serie'" class="selo serie">Série</span>
         <NotaEstrela v-if="minhaNota" class="selo nota sua" :title="`Sua nota: ${minhaNota}`">{{ minhaNota }}</NotaEstrela>
         <NotaEstrela v-else-if="nota" class="selo nota">{{ nota }}</NotaEstrela>
@@ -170,7 +173,8 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
  */
 @container cartao (max-width: 159px) {
   .selos { flex-direction: column; align-items: flex-end; }
-  .selo.serie { display: none; }
+  .selo.saindo { background: rgba(var(--perigo-rgb), 0.92); color: var(--cream); }
+.selo.serie { display: none; }
 }
 /* a faixa do status, colada embaixo do pôster: o trilho apagado e a cor até onde chegou */
 .faixa-status {
@@ -268,6 +272,7 @@ border-radius: 8px;
   width: 16px;
   height: 16px;
 }
+.selo.saindo { background: rgba(var(--perigo-rgb), 0.92); color: var(--cream); }
 .selo.serie {
   color: var(--teal);
   border: 1px solid rgba(var(--teal-rgb), 0.45);

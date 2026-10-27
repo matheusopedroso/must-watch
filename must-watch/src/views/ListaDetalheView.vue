@@ -15,6 +15,7 @@ import BarraFiltros from '@/components/BarraFiltros.vue'
 import FiltroStatus from '@/components/FiltroStatus.vue'
 import BotaoOrdenar from '@/components/BotaoOrdenar.vue'
 import { useStatusDosTitulos } from '@/composables/useStatusDosTitulos'
+import { useSeloDeSaida } from '@/composables/useSaidasDoStreaming'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { IDS_STATUS, filtrarPorStatus, opcoesDeStatus } from '@/utils/statusTitulo'
 import { useFiltroDublagem } from '@/composables/useFiltroDublagem'
@@ -65,6 +66,8 @@ const ordenados = computed(() => ordenarItens(itens.value, ordem.value))
  * embaixo de cada pôster.
  */
 const { statusDe, contagem } = useStatusDosTitulos(() => itens.value)
+// "Último dia", "Até sexta": o que sai do catálogo nos próximos 7 dias (dos seus streamings)
+const saidaDe = useSeloDeSaida()
 const status = useAbaNaUrl({ validas: ['todos', ...IDS_STATUS], padrao: 'todos', parametro: 'status' })
 const opcoesStatus = computed(() => opcoesDeStatus(contagem.value, itens.value.length, status.value))
 const visiveis = computed(() => dublagem.filtrar(filtrarPorStatus(ordenados.value, status.value, statusDe)))
@@ -304,7 +307,7 @@ async function excluir() {
     <!-- os mesmos cartões da Início (formato e tamanho de Perfil → Aparência). No Quero ver, o
          coração já tira da lista; nas suas listas, o × no canto (com "Desfazer") -->
     <!-- a posição (#1, #2…) só faz sentido na ordem da própria lista -->
-    <GradeMidias v-if="itens.length" :midias="visiveis" :removivel="!ehQueroVer" com-ocultos :min-colunas="4" :mostrar-posicao="numerada && ordem === 'manual'" :status-de="statusDe" @remover="remover" />
+    <GradeMidias v-if="itens.length" :midias="visiveis" :removivel="!ehQueroVer" com-ocultos :min-colunas="4" :mostrar-posicao="numerada && ordem === 'manual'" :status-de="statusDe" :saida-de="saidaDe" @remover="remover" />
 
     <EstadoVazio
       v-else

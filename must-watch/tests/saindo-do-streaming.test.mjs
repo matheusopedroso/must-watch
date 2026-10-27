@@ -209,3 +209,15 @@ test('só os serviços da pessoa; sem nenhum marcado, tudo; serviço desconhecid
   assert.equal(soNosMeusStreamings(null, [8]), null)
   assert.ok(PROVEDORES_TMDB.hbo.includes(1899))
 })
+
+/* ── selo nos cartões das suas listas ─────────────────────────────────────── */
+import { JANELA_SELO_LISTA, seloNaLista } from '@/utils/saindoDoStreaming'
+
+test('selo da lista: só nos próximos 7 dias, com o serviço do dia mais próximo', () => {
+  assert.equal(JANELA_SELO_LISTA, 7)
+  assert.deepEqual(seloNaLista(INDICE, 'filme:1', HOJE), { texto: 'Último dia', info: 'Netflix' })
+  assert.deepEqual(seloNaLista(INDICE, 'serie:2', HOJE), { texto: 'Até sexta', info: 'HBO Max' })
+  assert.equal(seloNaLista({ 'filme:5': [{ s: 'Netflix', d: '2026-11-14' }] }, 'filme:5', HOJE), null, 'longe demais')
+  assert.equal(seloNaLista(INDICE, 'filme:3', HOJE), null, 'já saiu')
+  assert.equal(seloNaLista(null, 'filme:1', HOJE), null)
+})
