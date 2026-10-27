@@ -10,7 +10,7 @@ import { origemValida } from '@/utils/origemDublagem'
 import { limparEstudiosPorTemporada, nomesDosEstudios } from '@/utils/estudiosDublagem'
 import { limparTemporadas } from '@/utils/temporadas'
 import { normalizarFicha } from '@/utils/fichaDublagem'
-import { limparVozes } from '@/utils/vozesAdicionais'
+import { limparVozes, pessoaDaVoz } from '@/utils/vozesAdicionais'
 import { limparVersoesDoDublador } from '@/utils/versoesDublagem'
 import { limparNomeEstudio } from '@/utils/nomeEstudio'
 import { entradaParaGravar } from '@/utils/indiceCompacto'
@@ -190,8 +190,31 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
   // ficha da dublagem (uma versão por estúdio); importação só grava se trouxe algo
   const fichaNova = normalizarFicha(extras.ficha)
   if (fichaNova.versoes.length) docObra.ficha = fichaNova
-  // vozes adicionais (utils/vozesAdicionais.js): a lista já somada às que estavam; troca a anterior
-  if (Array.isArray(extras.vozesAdicionais)) docObra.vozesAdicionais = limparVozes(extras.vozesAdicionais)
+  // vozes adicionais (utils/vozesAdicionais.js): a lista já somada às que estavam; troca a anterior.
+  // Na página de cada dublador, a obra entra em dubladores/{id}.vozesAdicionais (fora de `obras`,
+  // que as rotinas do servidor leem como "dublou o ator X"); quem saiu da lista sai de lá também.
+  if (Array.isArray(extras.vozesAdicionais)) {
+    const novas = limparVozes(extras.vozesAdicionais)
+    docObra.vozesAdicionais = novas
+    const idDaVoz = (v) => (v.id ? String(v.id) : v.local)
+    const ficam = new Set(novas.map(pessoaDaVoz))
+    const vozesDe = (id) => {
+      const alvo = noDublador(id)
+      alvo.vozes ||= {}
+      return alvo
+    }
+    for (const v of limparVozes(extras.vozesAntes)) {
+      if (!ficam.has(pessoaDaVoz(v))) vozesDe(idDaVoz(v)).vozes[String(chave)] = deleteField()
+    }
+    // sem os dados da obra (título) não regrava as que ficam: só tira quem saiu
+    for (const v of dadosObra.titulo ? novas : []) {
+      const alvo = vozesDe(idDaVoz(v))
+      alvo.nome ||= v.nome
+      if (v.foto && !alvo.foto) alvo.foto = v.foto
+      alvo.vozes[String(chave)] = Object.fromEntries(Object.entries({ ...dadosObra, estudio: v.estudio, atualizadoEm: agora })
+        .filter(([, valor]) => valor !== null && valor !== undefined && valor !== ''))
+    }
+  }
   // 'automatica' (importação sozinha) ou 'conferida' (com a prévia, ou marcada na aba Elenco)
   if (REVISOES.includes(extras.revisao)) docObra.revisao = { status: extras.revisao, em: agora }
   if (extras.autoImport?.status) {
@@ -204,6 +227,7 @@ export function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras 
   gravacoes.push([`dublagens/${chave}`, docObra])
   for (const [id, dados] of porDublador) {
     const valor = { obras: dados.obras }
+    if (dados.vozes) valor.vozesAdicionais = dados.vozes
     if (dados.nome) Object.assign(valor, { id: /^\d+$/.test(String(id)) ? Number(id) : id, nome: dados.nome })
     if (dados.foto) valor.foto = dados.foto
     gravacoes.push([`dubladores/${id}`, valor])

@@ -1,5 +1,5 @@
 <script setup>
-/* Modal com os atores que esta pessoa dublou numa obra. */
+/* Modal com os atores que esta pessoa dublou numa obra (e se fez "outras vozes" nela: titulo.vozesAdicionais). */
 import IconeApp from '@/components/IconeApp.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { rotuloTemporadas } from '@/utils/temporadas'
@@ -33,12 +33,15 @@ watch(() => props.titulo, (t) => {
           <h2 class="voz-modal-nome">{{ titulo.titulo }}</h2>
           <p class="voz-modal-sub">
             {{ [titulo.ano, titulo.tipo === 'serie' ? 'Série' : 'Filme'].filter(Boolean).join(' · ') }} ·
-            {{ nomePessoa }} dublou {{ titulo.atores.length }} {{ titulo.atores.length === 1 ? 'ator' : 'atores' }}
+            <template v-if="titulo.atores.length">{{ nomePessoa }} dublou {{ titulo.atores.length }} {{ titulo.atores.length === 1 ? 'ator' : 'atores' }}</template>
+            <template v-else>{{ nomePessoa }} fez vozes adicionais</template>
           </p>
+          <p v-if="titulo.vozesAdicionais && titulo.atores.length" class="voz-modal-sub m-0">Também fez vozes adicionais{{ titulo.estudioVozes ? ` (${titulo.estudioVozes})` : '' }}.</p>
+          <p v-else-if="titulo.estudioVozes && !titulo.atores.length" class="voz-modal-sub m-0">{{ titulo.estudioVozes }}</p>
         </div>
       </div>
 
-      <div class="voz-modal-lista">
+      <div v-if="titulo.atores.length" class="voz-modal-lista">
         <button
           v-for="a in titulo.atores"
           :key="`${a.id}-${a.personagem}`"

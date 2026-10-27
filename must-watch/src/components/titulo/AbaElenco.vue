@@ -171,7 +171,7 @@ watchDebounced(elencoAtual, (lista) => {
         esquerda
       />
 
-      <VozesAdicionais v-if="abaElenco === 'vozes' && !buscandoElenco" :chave="midia.chave" :eh-admin="ehAdmin" />
+      <VozesAdicionais v-if="abaElenco === 'vozes' && !buscandoElenco" :chave="midia.chave" :obra="midia" :eh-admin="ehAdmin" />
       <div v-else class="elenco">
         <CartaoPessoa
           v-for="p in elencoAtual"

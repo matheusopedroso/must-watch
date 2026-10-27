@@ -37,12 +37,14 @@ export function usePessoa(papel, { aoTrocar = () => {} } = {}) {
   const dublagens = ref([])          // obras em que esta pessoa DUBLOU alguém
   const perfilDublador = ref(null)
   const dubladoresDoAtor = ref([])   // obras em que esta pessoa FOI dublada
+  const vozesAdicionais = ref([])    // obras em que fez "outras vozes" (sem personagem)
 
   const aindaE = (pessoaId) => id.value === pessoaId
 
   function aplicarDadosDublador(resultado) {
     dublagens.value = resultado?.obras || []
     perfilDublador.value = resultado?.perfil || null
+    vozesAdicionais.value = resultado?.vozesAdicionais || []
   }
 
   /*
@@ -85,7 +87,7 @@ export function usePessoa(papel, { aoTrocar = () => {} } = {}) {
         const [resultado, extra] = await Promise.all([dadosDublador, pessoasStore.carregar(valor)])
         if (!aindaE(valor)) return
         const nome = extra?.nome || resultado?.perfil?.nome || nomeDaUrl(valor, route.query.nome)
-        if (!nome && !resultado?.obras?.length) throw new Error('Pessoa não encontrada')
+        if (!nome && !resultado?.obras?.length && !resultado?.vozesAdicionais?.length) throw new Error('Pessoa não encontrada')
         pessoaBase.value = { id: valor, local: true, nome: nome || 'Dublador', foto: null, biografia: '', obras: [] }
       } else {
         const base = await detalhesAtor(valor)
@@ -101,6 +103,6 @@ export function usePessoa(papel, { aoTrocar = () => {} } = {}) {
 
   return {
     id, semTmdb, pessoaBase, complemento, pessoa, erro,
-    dublagens, perfilDublador, dubladoresDoAtor, recarregarDublagem,
+    dublagens, perfilDublador, dubladoresDoAtor, vozesAdicionais, recarregarDublagem,
   }
 }

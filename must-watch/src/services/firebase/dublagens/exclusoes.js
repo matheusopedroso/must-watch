@@ -53,8 +53,9 @@ async function gravarEmLotes(contexto, gravacoes) {
 async function limparOrfaos(contexto, ids) {
   const { doc, getDoc, deleteField } = contexto.firestore
   const snaps = await Promise.all([...ids].map((id) => getDoc(doc(contexto.db, 'dubladores', id))))
+  // quem ainda tem "outras vozes" em alguma obra (vozesAdicionais) continua com a página
   const orfaos = snaps
-    .filter((snap) => snap.exists() && !Object.keys(snap.data()?.obras || {}).length)
+    .filter((snap) => snap.exists() && !Object.keys(snap.data()?.obras || {}).length && !Object.keys(snap.data()?.vozesAdicionais || {}).length)
     .map((snap) => snap.id)
   if (!orfaos.length) return []
   const gravacoes = orfaos.map((id) => [doc(contexto.db, 'dubladores', id), null, true])
@@ -82,6 +83,7 @@ export async function apagarDublagemObraFirebase(chave) {
 
   const snap = await getDoc(doc(contexto.db, 'dublagens', String(chave)))
   const atores = snap.exists() ? snap.data()?.atores || {} : {}
+  const vozes = snap.exists() && Array.isArray(snap.data()?.vozesAdicionais) ? snap.data().vozesAdicionais : []
   const agora = Date.now()
   const docObra = {
     chave: String(chave),
@@ -103,6 +105,13 @@ export async function apagarDublagemObraFirebase(chave) {
       gravacoes.push([doc(contexto.db, 'dubladores', id), { obras: { [ci]: deleteField() } }])
     }
     gravacoes.push([doc(contexto.db, 'atoresDublados', String(atorId)), { obras: { [String(chave)]: deleteField() } }])
+  }
+  // vozes adicionais: a obra sai da página de cada um (dubladores/{id}.vozesAdicionais)
+  for (const v of vozes) {
+    const id = chaveDoDublador(v)
+    if (!id || tocados.has(`${id}|vozes`)) continue
+    tocados.add(`${id}|vozes`)
+    gravacoes.push([doc(contexto.db, 'dubladores', id), { vozesAdicionais: { [String(chave)]: deleteField() } }])
   }
   await gravarEmLotes(contexto, gravacoes)
   const orfaos = await limparOrfaos(contexto, new Set([...tocados].map((t) => t.split('|')[0])))
@@ -151,6 +160,9 @@ export async function excluirDubladorFirebase(dubladorId) {
     if (!porObra.has(e.chave)) porObra.set(e.chave, new Set())
     porObra.get(e.chave).add(String(e.atorId))
   }
+  // obras em que fez "outras vozes": sai da lista de vozes adicionais de cada uma
+  const comVozes = new Set(Object.keys(snapIndice.exists() ? snapIndice.data()?.vozesAdicionais || {} : {}))
+  for (const c of comVozes) if (!porObra.has(c)) porObra.set(c, new Set())
 
   const snaps = await Promise.all([...porObra.keys()].map((c) => getDoc(doc(contexto.db, 'dublagens', String(c)))))
   const gravacoes = []
@@ -167,7 +179,12 @@ export async function excluirDubladorFirebase(dubladorId) {
         obras: { [String(chave)]: nova.length ? { lista: nova, atualizadoEm: Date.now() } : deleteField() },
       }])
     }
-    if (Object.keys(mudancas).length) gravacoes.push([doc(contexto.db, 'dublagens', String(chave)), { chave: String(chave), atores: mudancas }])
+    const valorObra = Object.keys(mudancas).length ? { chave: String(chave), atores: mudancas } : null
+    const vozesObra = comVozes.has(chave) && Array.isArray(snap.data?.()?.vozesAdicionais) ? snap.data().vozesAdicionais : null
+    const vozesFicam = vozesObra ? vozesObra.filter((v) => chaveDoDublador(v) !== id) : null
+    if (vozesFicam && vozesFicam.length !== vozesObra.length) {
+      gravacoes.push([doc(contexto.db, 'dublagens', String(chave)), { ...(valorObra || { chave: String(chave) }), vozesAdicionais: vozesFicam.length ? vozesFicam : deleteField() }])
+    } else if (valorObra) gravacoes.push([doc(contexto.db, 'dublagens', String(chave)), valorObra])
   })
   gravacoes.push([doc(contexto.db, 'dubladores', id), null, true])
   if (id.startsWith('mw-')) {

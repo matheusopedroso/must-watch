@@ -234,14 +234,15 @@ export async function transferirDublagensFirebase(origemId, destino, chavesIndic
 }
 
 export async function carregarPerfilEDublagensDoDubladorFirebase(dubladorId) {
-  if (!firebaseConfigurado || !dubladorId) return { obras: [], perfil: null }
+  const vazio = { obras: [], perfil: null, vozesAdicionais: [] }
+  if (!firebaseConfigurado || !dubladorId) return vazio
 
   const contexto = await obterContextoFirestore()
-  if (!contexto) return { obras: [], perfil: null }
+  if (!contexto) return vazio
 
   const { doc, getDoc } = contexto.firestore
   const snapshot = await getDoc(doc(contexto.db, 'dubladores', String(dubladorId)))
-  if (!snapshot.exists()) return { obras: [], perfil: null }
+  if (!snapshot.exists()) return vazio
 
   const dados = snapshot.data() || {}
   const obras = dados.obras && typeof dados.obras === 'object'
@@ -260,7 +261,12 @@ export async function carregarPerfilEDublagensDoDubladorFirebase(dubladorId) {
     urlApoio: typeof dados.urlApoio === 'string' ? dados.urlApoio : '',
   }
 
-  return { obras, perfil }
+  // obras em que fez "outras vozes" (sem personagem): utils/vozesAdicionais.js, no mesmo documento
+  const vozesAdicionais = Object.values(dados.vozesAdicionais && typeof dados.vozesAdicionais === 'object' ? dados.vozesAdicionais : {})
+    .filter((o) => o?.chave && o?.id)
+    .sort((a, b) => String(b.ano || '').localeCompare(String(a.ano || '')))
+
+  return { obras, perfil, vozesAdicionais }
 }
 
 export async function carregarDublagensDoDubladorFirebase(dubladorId) {

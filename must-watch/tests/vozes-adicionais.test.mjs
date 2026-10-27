@@ -58,3 +58,31 @@ test('gravação, HTML do servidor e a legenda da aba', () => {
   assert.equal(legendaDaVoz({ versoes: [], estudio: 'Delart' }, versoes), 'Delart')
   assert.equal(legendaDaVoz({ versoes: ['v1'] }, [versoes[0]]), 'Vozes adicionais')
 })
+
+test('página do dublador: quem entra ganha a obra em vozesAdicionais, quem sai perde, sem tocar em `obras`', () => {
+  const APAGAR = { __apagar: true }
+  const obra = { id: 9, tipo: 'filme', titulo: 'Vidas Passadas', poster: '/p.jpg', ano: '2023' }
+  const extras = { vozesAdicionais: [{ id: 7, nome: 'Ana', estudio: 'Delart' }, { nome: 'Caio' }], vozesAntes: [{ id: 7, nome: 'Ana' }, { nome: 'Bia Souza' }] }
+  const { gravacoes } = montarGravacoesDublagem('filme:9', [], obra, extras, { apagar: () => APAGAR, agora: 5 })
+  const de = (caminho) => gravacoes.find(([c]) => c === caminho)?.[1]
+  assert.deepEqual(de('dubladores/7').vozesAdicionais['filme:9'], { chave: 'filme:9', tipo: 'filme', id: 9, titulo: 'Vidas Passadas', poster: '/p.jpg', ano: '2023', estudio: 'Delart', atualizadoEm: 5 })
+  assert.deepEqual(de('dubladores/7').obras, {})
+  assert.equal(de('dubladores/mw-caio').nome, 'Caio')
+  assert.equal(de('dubladores/mw-bia-souza').vozesAdicionais['filme:9'], APAGAR)
+  // sem os dados da obra (tirar uma voz na aba sem o título): só apaga quem saiu, não regrava quem fica
+  const tirar = montarGravacoesDublagem('filme:9', [], {}, { vozesAdicionais: [{ id: 7, nome: 'Ana' }], vozesAntes: [{ id: 7, nome: 'Ana' }, { nome: 'Caio' }] }, { apagar: () => APAGAR })
+  assert.deepEqual(tirar.gravacoes.filter(([c]) => c.startsWith('dubladores/')).map(([c, v]) => [c, v.vozesAdicionais]), [['dubladores/mw-caio', { 'filme:9': APAGAR }]])
+})
+
+test('página do dublador: as obras de "outras vozes" entram nos Títulos dublados', async () => {
+  const { ref } = await import('vue')
+  const { createPinia, setActivePinia } = await import('pinia')
+  setActivePinia(createPinia())
+  const { useDublagemDaPessoa } = await import('@/composables/useDublagemDaPessoa')
+  const dublagens = ref([{ chave: 'filme:1', id: 1, tipo: 'filme', titulo: 'A', poster: '/a.jpg', ano: '2020', atorId: 5, atorNome: 'Ator', personagem: 'Rei' }])
+  const vozes = ref([{ chave: 'filme:1', id: 1, titulo: 'A', estudio: 'Delart' }, { chave: 'filme:2', id: 2, tipo: 'filme', titulo: 'B', poster: '/b.jpg', ano: '2023' }])
+  const { titulos, atoresDublados } = useDublagemDaPessoa(ref([]), dublagens, vozes)
+  assert.deepEqual(titulos.value.map((t) => [t.chave, t.atores.length, Boolean(t.vozesAdicionais)]), [['filme:1', 1, true], ['filme:2', 0, true]])
+  assert.equal(titulos.value[0].estudioVozes, 'Delart')
+  assert.equal(atoresDublados.value.length, 1) // "Quem mais dublou" não ganha um ator falso
+})

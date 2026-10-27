@@ -302,7 +302,7 @@ async function importar() {
   if (!selecionadas.value.length) {
     const guardadas = pendentes.value.length ? await guardarPendencias(padrao) : 0
     const { vozesAdicionais } = entradasDaImportacao([], padrao, fichaDublagem.value, dublagens.fichaDe(chave), opcoesVozes)
-    const vozesOk = vozesAdicionais ? await dublagens.salvarVozesAdicionais(chave, vozesAdicionais).catch(() => false) : false
+    const vozesOk = vozesAdicionais ? await dublagens.salvarVozesAdicionais(chave, vozesAdicionais, props.midia || {}).catch(() => false) : false
     salvando.value = false
     const partes = [vozesOk && `${vozesEscolhidas.value.length} ${vozesEscolhidas.value.length === 1 ? 'voz adicional' : 'vozes adicionais'} ✓`, guardadas && avisoPendentes(guardadas)].filter(Boolean)
     emit('concluido', { importados: 0, total: 0, aviso: partes.join(' · ') || 'Não deu para gravar agora.' })

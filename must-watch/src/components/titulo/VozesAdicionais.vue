@@ -19,6 +19,7 @@ import { legendaDaVoz, pessoaDaVoz } from '@/utils/vozesAdicionais'
 
 const props = defineProps({
   chave: { type: String, required: true },
+  obra: { type: Object, default: () => ({}) }, // { tipo, id, titulo, poster, ano }: o resumo na página de quem fica
   ehAdmin: { type: Boolean, default: false },
 })
 
@@ -49,7 +50,7 @@ async function tirar(v) {
   if (!(await ui.confirmar({ titulo: `Tirar ${v.nome}?`, mensagem: 'Sai das vozes adicionais desta obra.', confirmar: 'Tirar', perigo: true }))) return
   tirando.value = v.pessoa
   try {
-    await dublagens.tirarVozAdicional(props.chave, v.pessoa)
+    await dublagens.tirarVozAdicional(props.chave, v.pessoa, props.obra)
   } catch (erro) {
     ui.avisar(`Não deu para tirar agora (${erro?.message || erro})`, { icone: 'aviso' })
   } finally {

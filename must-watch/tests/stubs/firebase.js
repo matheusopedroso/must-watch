@@ -63,3 +63,20 @@ export async function salvarConfigFirebase() {}
 export async function carregarProgressoFirebase() { return null }
 export async function carregarAcompanhamentoFirebase() { return null }
 export async function salvarAcompanhamentoFirebase() {}
+
+// repositorios/pessoas.js (a página do dublador nos testes: stores/pessoas → repositorio)
+export async function gerarIndicePessoasLocaisFirebase() { return null }
+export async function buscarPessoasLocaisFirebase() { return null }
+export async function listarDubladoresIncompletosFirebase() { return null }
+export async function listarDubladoresFirebase() { return null }
+export async function carregarPessoaFirebase() { return null }
+export async function carregarPessoasFirebase() { return null }
+export async function carregarPessoasComFotoDaWikiFirebase() { return null }
+export async function salvarPessoaFirebase() { return null }
+export async function definirPessoaDesativadaFirebase() { return null }
+export async function listarDubladoresParaDescricaoFirebase() { return null }
+export async function salvarBiografiasEmLoteFirebase() { return null }
+export async function gerarIndiceBuscaDubladoresFirebase() { return null }
+export async function carregarIndiceBuscaDubladoresFirebase() { return null }
+export async function carregarApelidosDublagemFirebase() { return null }
+export async function salvarApelidoDublagemFirebase() { return null }

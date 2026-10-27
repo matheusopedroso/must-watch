@@ -64,7 +64,7 @@ const fecharModais = () => modais.value?.fechar()
 // página aberta a quem chega pelo link: seguir pede conta no beta, então só aparece para quem tem
 const conta = useContaStore()
 const dados = usePessoa(props.papel, { aoTrocar: fecharModais })
-const { id, semTmdb, pessoa, pessoaBase, complemento, erro, dublagens, perfilDublador, dubladoresDoAtor } = dados
+const { id, semTmdb, pessoa, pessoaBase, complemento, erro, dublagens, perfilDublador, dubladoresDoAtor, vozesAdicionais } = dados
 
 /*
  * SEO (utils/seo.js): "Fulano: personagens dublados e trabalhos" e "Voz brasileira de Zoro (One
@@ -135,7 +135,7 @@ function escolherMais(id) {
 /* ── abas ───────────────────────────────────────────────────────────────────── */
 
 // dublagem: grupos por dublador, por ator dublado e por obra (as abas e modais usam)
-const { vozes: vozesDoAtor, atoresDublados, titulos: titulosDublados } = useDublagemDaPessoa(dubladoresDoAtor, dublagens)
+const { vozes: vozesDoAtor, atoresDublados, titulos: titulosDublados } = useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais)
 
 /* a imagem para postar (só de quem dubla): o modal e o desenho só baixam no primeiro clique */
 const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))

@@ -22,7 +22,7 @@ const emit = defineEmits(['abrir'])
 
 const tipo = ref('todos') // todos | filme | serie
 const lista = useListaPesquisavel(computed(() => props.titulos), {
-  textoDe: (t) => [t.titulo, ...t.atores.flatMap((a) => [a.nome, a.personagem])],
+  textoDe: (t) => [t.titulo, ...t.atores.flatMap((a) => [a.nome, a.personagem]), t.vozesAdicionais ? 'vozes adicionais' : ''],
   filtro: (t) => tipo.value === 'todos' || t.tipo === tipo.value,
   porPagina: 48,
 })
@@ -33,7 +33,8 @@ const filtroUtil = computed(() => props.titulos.some((t) => t.tipo === 'filme') 
 // "Voz de Daphne" (o personagem; sem ele, o ator) e, no canto, "2 personagens" quando é mais de um
 const vozDe = (t) => {
   const a = t.atores?.[0]
-  return a ? `Voz de ${a.personagem || a.nome}` : ''
+  if (a) return `Voz de ${a.personagem || a.nome}`
+  return t.vozesAdicionais ? 'Vozes adicionais' : ''
 }
 const seloDe = (t) => (t.atores?.length > 1 ? `${t.atores.length} personagens` : '')
 </script>

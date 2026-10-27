@@ -69,7 +69,7 @@ const COM_FAIXA = new Set(['titulos', 'dublados', 'dubladores', 'dirDublagem', '
 const outrasCategorias = computed(() => props.categorias.filter((c) => !COM_FAIXA.has(c.id) && c.id !== principal.value))
 // linha de baixo do cartão: o personagem, como na faixa "Com a voz de…" da Início
 const infoConhecida = (o) => o.personagem || o.ano || ''
-const infoRecente = (t) => (t.atores?.[0]?.personagem ? `Voz de ${t.atores[0].personagem}` : t.ano || '')
+const infoRecente = (t) => (t.atores?.[0]?.personagem ? `Voz de ${t.atores[0].personagem}` : (t.vozesAdicionais && !t.atores?.length ? 'Vozes adicionais' : t.ano || ''))
 
 /* os dois blocos de pessoas: quem ela mais dublou e quem mais a dublou (os 4 primeiros) */
 const blocosVozes = computed(() => [
@@ -78,7 +78,7 @@ const blocosVozes = computed(() => [
 ].filter((b) => b.grupos.length))
 
 const vazia = computed(() => !ficha.value.length && !conhecidasCompleto.value.length
-  && !props.dublagens.length && !props.vozes.length)
+  && !props.dublagens.length && !props.vozes.length && !props.titulos.length)
 </script>
 
 <template>

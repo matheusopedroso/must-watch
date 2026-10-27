@@ -128,18 +128,25 @@ export const useDublagensStore = defineStore('dublagens', () => {
   /* a conferência da dublagem da obra: { status: 'automatica' | 'conferida', em } ou null (cadastrada à mão) */
   // vozes adicionais da obra ("Outras vozes"): sem personagem nem ator (utils/vozesAdicionais.js)
   const vozesDe = (chave) => (chave ? vozes.value?.[chave] || [] : [])
-  /* grava a lista inteira (já somada ou sem a que saiu): 1 gravação, só esse campo */
-  async function salvarVozesAdicionais(chave, lista = []) {
+  /*
+   * Grava a lista inteira (já somada, ou sem a que saiu) e acerta a página de quem entrou ou saiu
+   * (dubladores/{id}.vozesAdicionais), num lote só (utils/gravacoesDublagem.js).
+   * obra: { tipo, id, titulo, poster, ano } — o resumo que vai para a página do dublador.
+   */
+  async function salvarVozesAdicionais(chave, lista = [], obra = {}) {
     if (!chave || viaEditor()) return false
     const { limparVozes } = await import('@/utils/vozesAdicionais')
     const limpas = limparVozes(lista)
-    await dadosObra.gravarVozesAdicionais(chave, limpas)
+    const antes = vozesDe(chave)
+    const ok = await dadosObra.salvarDublagensEmLote(chave, [], obra, { vozesAdicionais: limpas, vozesAntes: antes })
+    if (!ok) return false
     vozes.value = { ...vozes.value, [chave]: limpas.length ? limpas : null }
+    for (const v of [...limpas, ...antes]) esquecerDublador(idDaPessoa(v))
     return true
   }
-  async function tirarVozAdicional(chave, pessoa) {
+  async function tirarVozAdicional(chave, pessoa, obra = {}) {
     const { semAVoz } = await import('@/utils/vozesAdicionais')
-    return salvarVozesAdicionais(chave, semAVoz(vozesDe(chave), pessoa))
+    return salvarVozesAdicionais(chave, semAVoz(vozesDe(chave), pessoa), obra)
   }
   const revisaoDe = (chave) => (chave ? revisoes.value?.[chave] || null : null)
   async function marcarConferida(chave) {
@@ -329,7 +336,9 @@ export const useDublagensStore = defineStore('dublagens', () => {
         }
       } else {
         // a ficha já gravada dá o estúdio de cada versão ao índice do dublador (página do estúdio)
-        const ok = await dadosObra.salvarDublagensEmLote(chave, completas, obra, { versoesDaObra: fichaDe(chave)?.versoes || [], ...extras })
+        // vozes adicionais: as de antes vão junto, para tirar a obra da página de quem saiu
+        const vozesAntes = Array.isArray(extras.vozesAdicionais) ? vozesDe(chave) : undefined
+        const ok = await dadosObra.salvarDublagensEmLote(chave, completas, obra, { versoesDaObra: fichaDe(chave)?.versoes || [], ...extras, ...(vozesAntes ? { vozesAntes } : {}) })
         if (!ok) return false
         if (extras.ficha) atualizarCreditos(chave, normalizarFicha(extras.ficha), obra) // importação com ficha
       }
@@ -362,7 +371,10 @@ export const useDublagensStore = defineStore('dublagens', () => {
       atualizados.value = { ...atualizados.value, [chave]: Date.now() }
       if (extras.fonte?.url) fontes.value = { ...fontes.value, [chave]: { nome: extras.fonte.nome, url: extras.fonte.url } }
       if (extras.ficha?.versoes?.length) fichas.value = { ...fichas.value, [chave]: extras.ficha }
-      if (Array.isArray(extras.vozesAdicionais) && !viaEditor()) vozes.value = { ...vozes.value, [chave]: extras.vozesAdicionais.length ? extras.vozesAdicionais : null }
+      if (Array.isArray(extras.vozesAdicionais) && !viaEditor()) {
+        for (const v of [...extras.vozesAdicionais, ...vozesDe(chave)]) esquecerDublador(idDaPessoa(v))
+        vozes.value = { ...vozes.value, [chave]: extras.vozesAdicionais.length ? extras.vozesAdicionais : null }
+      }
       if (extras.autoImport?.status) tentativas.value = { ...tentativas.value, [chave]: { status: extras.autoImport.status, em: Date.now() } }
       if (extras.revisao && !viaEditor()) revisoes.value = { ...revisoes.value, [chave]: { status: extras.revisao, em: Date.now() } }
       return aviso ? { ok: true, aviso } : true
@@ -376,20 +388,27 @@ export const useDublagensStore = defineStore('dublagens', () => {
   // Um ator só (modal de cadastro manual)
   const definir = (chave, ator, lista, obra = {}) => definirLote(chave, [{ ator, lista }], obra)
 
-  // Obras que uma pessoa dublou (cache em memória durante a sessão)
+  // Obras que uma pessoa dublou (cache em memória durante a sessão), com as de "outras vozes"
+  const vozesPorDublador = {}
+  // a página da pessoa precisa reler (entrou ou saiu de alguma obra)
+  function esquecerDublador(id) {
+    if (!id) return
+    delete porDublador[id]; delete perfilPorDublador[id]; delete vozesPorDublador[id]
+  }
   async function carregarDadosDublador(dubladorId) {
-    if (!dubladorId) return { obras: [], perfil: null }
+    if (!dubladorId) return { obras: [], perfil: null, vozesAdicionais: [] }
     if (porDublador[dubladorId] && perfilPorDublador[dubladorId]) {
-      return { obras: porDublador[dubladorId], perfil: perfilPorDublador[dubladorId] }
+      return { obras: porDublador[dubladorId], perfil: perfilPorDublador[dubladorId], vozesAdicionais: vozesPorDublador[dubladorId] || [] }
     }
     try {
       const resultado = await dadosDubladores.carregarPerfilEDublagensDoDublador(dubladorId)
       porDublador[dubladorId] = resultado.obras
       perfilPorDublador[dubladorId] = resultado.perfil
+      vozesPorDublador[dubladorId] = resultado.vozesAdicionais || []
       return resultado
     } catch (erro) {
       console.warn('[Must Watch] Não foi possível carregar o perfil do dublador:', erro)
-      return { obras: porDublador[dubladorId] || [], perfil: perfilPorDublador[dubladorId] || null }
+      return { obras: porDublador[dubladorId] || [], perfil: perfilPorDublador[dubladorId] || null, vozesAdicionais: vozesPorDublador[dubladorId] || [] }
     }
   }
 

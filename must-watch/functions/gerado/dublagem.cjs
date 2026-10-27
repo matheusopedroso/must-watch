@@ -208,6 +208,7 @@ function normalizarFicha(ficha) {
 }
 var texto$2 = (v, max) => typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
 var idTmdb = (v) => Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null;
+var pessoaDaVoz = (v) => idTmdb(v?.id) ? `t${idTmdb(v.id)}` : `l${v?.local || idLocalDe(v?.nome) || ""}`;
 function limparVoz(v = {}) {
 	const nome = texto$2(v.nome, 120);
 	if (!nome) return null;
@@ -453,7 +454,28 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 	}, agora);
 	const fichaNova = normalizarFicha(extras.ficha);
 	if (fichaNova.versoes.length) docObra.ficha = fichaNova;
-	if (Array.isArray(extras.vozesAdicionais)) docObra.vozesAdicionais = limparVozes(extras.vozesAdicionais);
+	if (Array.isArray(extras.vozesAdicionais)) {
+		const novas = limparVozes(extras.vozesAdicionais);
+		docObra.vozesAdicionais = novas;
+		const idDaVoz = (v) => v.id ? String(v.id) : v.local;
+		const ficam = new Set(novas.map(pessoaDaVoz));
+		const vozesDe = (id) => {
+			const alvo = noDublador(id);
+			alvo.vozes ||= {};
+			return alvo;
+		};
+		for (const v of limparVozes(extras.vozesAntes)) if (!ficam.has(pessoaDaVoz(v))) vozesDe(idDaVoz(v)).vozes[String(chave)] = deleteField();
+		for (const v of dadosObra.titulo ? novas : []) {
+			const alvo = vozesDe(idDaVoz(v));
+			alvo.nome ||= v.nome;
+			if (v.foto && !alvo.foto) alvo.foto = v.foto;
+			alvo.vozes[String(chave)] = Object.fromEntries(Object.entries({
+				...dadosObra,
+				estudio: v.estudio,
+				atualizadoEm: agora
+			}).filter(([, valor]) => valor !== null && valor !== void 0 && valor !== ""));
+		}
+	}
 	if (REVISOES.includes(extras.revisao)) docObra.revisao = {
 		status: extras.revisao,
 		em: agora
@@ -466,6 +488,7 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 	gravacoes.push([`dublagens/${chave}`, docObra]);
 	for (const [id, dados] of porDublador) {
 		const valor = { obras: dados.obras };
+		if (dados.vozes) valor.vozesAdicionais = dados.vozes;
 		if (dados.nome) Object.assign(valor, {
 			id: /^\d+$/.test(String(id)) ? Number(id) : id,
 			nome: dados.nome

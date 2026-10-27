@@ -34,8 +34,8 @@ const ehDiretor = props.papel === 'diretor'
 const router = useRouter()
 
 const modais = ref(null)
-const { id, pessoa, erro, dublagens, dubladoresDoAtor } = usePessoa(props.papel, { aoTrocar: () => modais.value?.fechar() })
-const { vozes, atoresDublados, titulos } = useDublagemDaPessoa(dubladoresDoAtor, dublagens)
+const { id, pessoa, erro, dublagens, dubladoresDoAtor, vozesAdicionais } = usePessoa(props.papel, { aoTrocar: () => modais.value?.fechar() })
+const { vozes, atoresDublados, titulos } = useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais)
 const creditosFicha = useCreditosFicha(() => pessoa.value?.nome)
 const rotulosCreditos = rotulosDeCreditos(ehDiretor)
 const ROTULO_FICHA = { dirDublagem: 'Direção de dublagem', traducao: 'Tradução' }

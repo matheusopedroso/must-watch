@@ -180,20 +180,6 @@ export async function salvarDublagemFirebase(chave, ator, lista = [], anteriores
 }
 
 /*
- * Vozes adicionais da obra (utils/vozesAdicionais.js) sem mexer no resto: a importação que só
- * trouxe vozes e o admin tirando uma na aba Elenco. Lista vazia apaga o campo. 1 gravação.
- */
-export async function gravarVozesAdicionaisFirebase(chave, vozes = []) {
-  if (!firebaseConfigurado || !chave) return false
-  const contexto = await obterContextoFirestore()
-  if (!contexto) return false
-  const { doc, setDoc, deleteField } = contexto.firestore
-  const lista = limparVozes(vozes)
-  await setDoc(doc(contexto.db, 'dublagens', String(chave)), { chave: String(chave), vozesAdicionais: lista.length ? lista : deleteField() }, { merge: true })
-  return true
-}
-
-/*
  * Auditoria → "Versões trocadas" (utils/versoesTrocadas.js): a ficha consertada e as listas dos
  * atores que mudaram, numa gravação só (só esses campos; o resto do documento fica). O índice dos
  * dubladores e a página dos estúdios se acertam na rotina de domingo (functions/estudiosVersoes.js).

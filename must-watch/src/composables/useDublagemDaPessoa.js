@@ -1,4 +1,4 @@
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { usePessoasStore } from '@/stores/pessoas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 
@@ -7,9 +7,10 @@ import { idDaPessoa } from '@/utils/pessoaLocal'
  *   vozes          quem já deu voz a esta pessoa (por dublador)       ← dubladoresDoAtor
  *   atoresDublados quem esta pessoa já dublou (por ator)              ← dublagens
  *   titulos        obras em que esta pessoa dublou (por obra)         ← dublagens
+ *                  + as em que fez "outras vozes" (vozesAdicionais: true; sem personagem, atores vazio)
  * Carrega as fotos de complemento local de quem aparece sem foto.
  */
-export function useDublagemDaPessoa(dubladoresDoAtor, dublagens) {
+export function useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais = ref([])) {
   const pessoas = usePessoasStore()
   const ordenar = (grupos) => [...grupos.values()]
     .map((g) => ({ ...g, foto: pessoas.fotoFinal(g.id, g.foto) }))
@@ -54,6 +55,14 @@ export function useDublagemDaPessoa(dubladoresDoAtor, dublagens) {
         personagem: d.personagem || null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: d.temporadas || [], observacao: d.observacao || null,
       })
       grupos.set(d.chave, g)
+    }
+    // "outras vozes": a obra entra (ou ganha a marca, se já tinha personagem)
+    for (const v of vozesAdicionais.value || []) {
+      const g = grupos.get(v.chave) || { chave: v.chave, id: v.id, tipo: v.tipo, titulo: v.titulo, poster: v.poster, ano: v.ano, atores: [] }
+      if (!g.poster && v.poster) g.poster = v.poster
+      g.vozesAdicionais = true
+      g.estudioVozes = v.estudio || null
+      grupos.set(v.chave, g)
     }
     return [...grupos.values()]
   })
