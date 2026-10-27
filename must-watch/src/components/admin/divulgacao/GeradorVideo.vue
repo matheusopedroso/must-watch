@@ -236,7 +236,7 @@ onBeforeUnmount(() => {
 
       <div class="d-grid gap-default">
         <div class="d-grid gap-sx">
-          <span class="legenda txt-color-muted">Roteiro</span>
+          <span class="legenda txt-color-muted rotulo-caps">Roteiro</span>
           <div class="d-flex flex-wrap gap-sx">
             <button
               v-for="r in ROTEIROS" :key="r.id" class="chip" :class="{ ativo: roteiro === r.id }" type="button"
@@ -245,7 +245,7 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <div class="d-grid gap-sx">
-          <span class="legenda txt-color-muted">Cor</span>
+          <span class="legenda txt-color-muted rotulo-caps">Cor</span>
           <div class="d-flex flex-wrap gap-sx">
             <button
               v-for="c in CORES" :key="c.id" class="chip d-flex align-center gap-sx" :class="{ ativo: cor === c.cor }" type="button"
@@ -262,14 +262,14 @@ onBeforeUnmount(() => {
     <div class="trabalho d-grid gap-default">
       <section class="cartao d-grid gap-default">
         <label v-for="c in campos" :key="`${roteiro}-${c.id}`" class="d-grid gap-sx">
-          <span class="legenda txt-color-muted">{{ c.rotulo }}</span>
+          <span class="legenda txt-color-muted rotulo-caps">{{ c.rotulo }}</span>
           <input class="campo w-full" type="text" :maxlength="c.max" :value="valorDe(c.id)" :disabled="gravando" @input="editar(c.id, $event.target.value)" />
         </label>
         <p class="dica">
           {{ DICAS[roteiro] }}
         </p>
         <label class="d-grid gap-sx">
-          <span class="legenda txt-color-muted">
+          <span class="legenda txt-color-muted rotulo-caps">
             Tempo de cada voz na tela: {{ tempoPorVoz ? `${String(tempoPorVoz).replace('.', ',')} s` : 'padrão' }}
           </span>
           <input v-model.number="tempoPorVoz" class="linha-tempo" type="range" min="0" :max="MAX_TEMPO_POR_VOZ" step="0.5" :disabled="gravando" aria-label="Tempo de cada voz na tela" />
@@ -306,7 +306,7 @@ onBeforeUnmount(() => {
         </div>
 
         <details v-if="marcadores.length" class="marcadores p-default radius-default">
-          <summary class="legenda txt-color-muted">Marcadores para o CapCut ({{ marcadores.length }})</summary>
+          <summary class="legenda txt-color-muted rotulo-caps">Marcadores para o CapCut ({{ marcadores.length }})</summary>
           <p class="dica m-t-sx">Onde cada fala entra no vídeo gravado e quanto tempo ela tem até a cena sair.</p>
           <ol class="lista-marcadores d-grid gap-sx m-t-sx">
             <li v-for="m in marcadores" :key="m.texto">{{ m.texto }}</li>
@@ -315,7 +315,7 @@ onBeforeUnmount(() => {
         </details>
 
         <label class="d-grid gap-sx">
-          <span class="legenda txt-color-muted">Legenda do post (pode editar)</span>
+          <span class="legenda txt-color-muted rotulo-caps">Legenda do post (pode editar)</span>
           <textarea v-model="legenda" class="campo w-full" rows="7" @input="legendaEditada = true"></textarea>
         </label>
         <div class="d-flex flex-wrap align-center gap-sx">
@@ -348,7 +348,6 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .lote .dica { margin: 0; }
-.legenda { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .amostra { width: 12px; height: 12px; flex: 0 0 12px; }
 .trabalho { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) {

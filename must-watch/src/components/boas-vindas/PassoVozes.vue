@@ -47,11 +47,11 @@ const sugestoes = computed(() => vozesParaSeguir({ doHistorico: doHistorico.valu
       Para seguir vozes é preciso entrar com o Google: ao tocar em "Seguir", o app pede.
     </p>
 
-    <ul v-if="carregando && !sugestoes.length" class="lista d-grid gap-sx" aria-busy="true">
+    <ul v-if="carregando && !sugestoes.length" class="lista d-grid gap-sx lista-limpa" aria-busy="true">
       <li v-for="n in 5" :key="n" class="item esqueleto radius-default" />
     </ul>
 
-    <ul v-else-if="sugestoes.length" class="lista d-grid gap-sx">
+    <ul v-else-if="sugestoes.length" class="lista d-grid gap-sx lista-limpa">
       <li v-for="v in sugestoes" :key="v.id" class="item radius-default d-flex align-center gap-default">
         <FotoPessoa :foto="v.foto" :alt="v.nome" :tamanho="48" />
         <span class="quem d-grid">
@@ -83,7 +83,6 @@ const sugestoes = computed(() => vozesParaSeguir({ doHistorico: doHistorico.valu
   background: rgba(var(--gold-rgb), 0.08);
   border: 1px solid rgba(var(--gold-rgb), 0.24);
 }
-.lista { margin: 0; padding: 0; list-style: none; }
 .item {
   min-height: 66px;
   padding: 8px 8px 8px 16px;

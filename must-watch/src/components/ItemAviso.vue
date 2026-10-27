@@ -27,7 +27,7 @@ defineProps({
     :class="{ novo, compacto }"
   >
     <span class="av-capa radius-sx overflow-hidden">
-      <img v-if="capa" :src="imagem(capa, compacto ? 's' : 'c')" alt="" loading="lazy" />
+      <img class="img-cobrir" v-if="capa" :src="imagem(capa, compacto ? 's' : 'c')" alt="" loading="lazy" />
     </span>
     <span class="av-textos">
       <span class="av-linha d-flex align-center gap-sx">
@@ -61,7 +61,6 @@ defineProps({
   aspect-ratio: 16 / 9;
   background: var(--ink-2);
 }
-.av-capa img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .av-textos { display: grid; gap: 4px; flex: 1; min-width: 0; }
 .av-linha { min-width: 0; }
 .av-nome {

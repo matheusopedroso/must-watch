@@ -152,19 +152,19 @@ const proporcao = computed(() => `${FORMATOS[formato.value].largura} / ${FORMATO
 
       <div class="grupos d-grid gap-default">
         <div class="d-grid gap-sx">
-          <span class="legenda txt-color-muted">Modelo</span>
+          <span class="legenda txt-color-muted rotulo-caps">Modelo</span>
           <div class="d-flex flex-wrap gap-sx">
             <button v-for="m in MODELOS" :key="m.id" class="chip" :class="{ ativo: modelo === m.id }" type="button" :aria-pressed="modelo === m.id" @click="modelo = m.id">{{ m.rotulo }}</button>
           </div>
         </div>
         <div class="d-grid gap-sx">
-          <span class="legenda txt-color-muted">Formato</span>
+          <span class="legenda txt-color-muted rotulo-caps">Formato</span>
           <div class="d-flex flex-wrap gap-sx">
             <button v-for="(f, id) in formatos" :key="id" class="chip" :class="{ ativo: formato === id }" type="button" :aria-pressed="formato === id" @click="formato = id">{{ f.rotulo }}</button>
           </div>
         </div>
         <div class="d-grid gap-sx">
-          <span class="legenda txt-color-muted">Cor</span>
+          <span class="legenda txt-color-muted rotulo-caps">Cor</span>
           <div class="d-flex flex-wrap gap-sx">
             <button
               v-for="c in CORES"
@@ -192,7 +192,7 @@ const proporcao = computed(() => `${FORMATOS[formato.value].largura} / ${FORMATO
     <div class="trabalho d-grid gap-default">
       <section class="cartao d-grid gap-default">
         <label v-for="c in CAMPOS" :key="c.id" class="d-grid gap-sx">
-          <span class="legenda txt-color-muted">{{ c.rotulo }}</span>
+          <span class="legenda txt-color-muted rotulo-caps">{{ c.rotulo }}</span>
           <textarea
             v-if="c.id === 'texto'"
             class="campo w-full"
@@ -234,7 +234,6 @@ const proporcao = computed(() => `${FORMATOS[formato.value].largura} / ${FORMATO
 </template>
 
 <style scoped>
-.legenda { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .amostra { width: 12px; height: 12px; flex: 0 0 12px; }
 .trabalho { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) {

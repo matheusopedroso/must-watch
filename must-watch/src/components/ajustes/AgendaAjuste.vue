@@ -41,7 +41,7 @@ const generoDeHoje = computed(() => agenda.value[hoje]?.nome || '')
       <SeloPlano v-else recurso="agenda" />
     </template>
 
-    <ul class="semana d-flex flex-wrap gap-sx">
+    <ul class="semana d-flex flex-wrap gap-sx lista-limpa">
       <li
         v-for="(d, i) in agenda"
         :key="d.dia"
@@ -59,7 +59,6 @@ const generoDeHoje = computed(() => agenda.value[hoje]?.nome || '')
 </template>
 
 <style scoped>
-.semana { list-style: none; margin: 0; padding: 0; }
 .dia {
   flex: 1 1 110px;
   display: grid;

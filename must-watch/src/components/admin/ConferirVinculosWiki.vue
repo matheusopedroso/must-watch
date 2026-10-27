@@ -72,7 +72,7 @@ const quando = computed(() => (atualizadoEm ? new Date(atualizadoEm).toLocaleDat
         <template v-if="resumo.semAnoPagina"> · {{ resumo.semAnoPagina }} páginas sem ano</template>
       </p>
       <p v-if="!resumo.suspeitos.length" class="tudo-certo">Nenhum vínculo com o ano errado ✓</p>
-      <ul v-else class="suspeitos d-grid gap-sx">
+      <ul v-else class="suspeitos d-grid gap-sx lista-limpa">
         <li v-for="v in resumo.suspeitos" :key="v.chave" class="suspeito d-flex flex-wrap align-center justify-between gap-sx p-default radius-default">
           <span class="d-grid">
             <a class="pagina" :href="urlDaPaginaWiki(v.pagina)" target="_blank" rel="noopener">{{ v.pagina }}</a>
@@ -93,7 +93,6 @@ const quando = computed(() => (atualizadoEm ? new Date(atualizadoEm).toLocaleDat
 </template>
 
 <style scoped>
-.suspeitos { margin: 0; padding: 0; list-style: none; }
 .suspeito { background: rgba(var(--erro-rgb), 0.08); border: 1px solid rgba(var(--erro-rgb), 0.3); }
 .pagina { color: var(--cream); font-weight: 700; font-size: 13px; }
 .abrir { display: inline-flex; align-items: center; text-decoration: none; }

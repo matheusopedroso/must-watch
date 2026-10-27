@@ -63,11 +63,11 @@ defineExpose({ faltando })
 <template>
   <div class="escolha d-grid gap-sx">
     <label class="d-grid gap-sx">
-      <span class="legenda txt-color-muted">Para quem (o primeiro nome entra no título)</span>
+      <span class="legenda txt-color-muted rotulo-caps">Para quem (o primeiro nome entra no título)</span>
       <input v-model="para" class="campo w-full" type="text" maxlength="60" placeholder="Ana" />
     </label>
     <label class="d-grid gap-sx">
-      <span class="legenda txt-color-muted">Código do convite</span>
+      <span class="legenda txt-color-muted rotulo-caps">Código do convite</span>
       <input v-model="codigo" class="campo w-full" type="text" maxlength="12" placeholder="MW-XXXX-XXXX" autocapitalize="characters" spellcheck="false" />
       <small v-if="aviso" class="aviso" role="status">{{ aviso }}</small>
     </label>
@@ -82,7 +82,6 @@ defineExpose({ faltando })
 
 <style scoped>
 .escolha { max-width: 520px; }
-.legenda { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .campo.canal { width: 160px; }
 .aviso { color: var(--erro); font-size: 12px; line-height: 1.4; }
 </style>

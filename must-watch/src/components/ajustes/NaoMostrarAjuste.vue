@@ -66,7 +66,7 @@ const desfazer = (chave) => { config.naoMostrar = mostrarTitulo(config.naoMostra
 
     <template v-if="escondidos.length">
       <p class="rotulo-bloco m-t-default">Títulos escondidos</p>
-      <ul class="titulos d-grid gap-sx">
+      <ul class="titulos d-grid gap-sx lista-limpa">
         <li v-for="t in titulosAMostrar" :key="t.chave" class="titulo-linha d-flex align-center gap-sx p-sx radius-sx">
           <span class="nome">{{ t.titulo }}</span>
           <button type="button" class="aj-link m-l-auto" @click="desfazer(t.chave)">Mostrar de novo</button>
@@ -109,7 +109,6 @@ const desfazer = (chave) => { config.naoMostrar = mostrarTitulo(config.naoMostra
   color: var(--erro);
   text-decoration: line-through;
 }
-.titulos { list-style: none; margin: 0; padding: 0; }
 .titulo-linha { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.025); }
 .nome { min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

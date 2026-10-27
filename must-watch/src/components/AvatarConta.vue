@@ -17,7 +17,7 @@ const inicial = computed(() => (config.perfil?.nome || conta.usuario?.nome || co
 
 <template>
   <span v-if="conta.conectadoGoogle && foto && !fotoFalhou" class="avatar">
-    <img :src="foto" alt="" referrerpolicy="no-referrer" @error="fotoFalhou = true" />
+    <img class="img-cobrir" :src="foto" alt="" referrerpolicy="no-referrer" @error="fotoFalhou = true" />
   </span>
   <span v-else-if="conta.conectadoGoogle" class="avatar">{{ inicial }}</span>
   <svg v-else class="sem-conta traco" viewBox="0 0 24 24" aria-hidden="true">
@@ -31,6 +31,5 @@ const inicial = computed(() => (config.perfil?.nome || conta.usuario?.nome || co
   display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 50%;
   color: var(--gold); font-family: var(--display); font-size: 13px; font-weight: 800;
 }
-.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sem-conta { width: 18px; height: 18px; stroke-width: 1.8; }
 </style>

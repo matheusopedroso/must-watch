@@ -63,7 +63,7 @@ function mudarDuracao(chave, valor) {
 
 <template>
   <div class="trechos d-grid gap-sx">
-    <span class="legenda txt-color-muted">Áudio da dublagem (opcional)</span>
+    <span class="legenda txt-color-muted rotulo-caps">Áudio da dublagem (opcional)</span>
     <p class="dica">
       Um trecho por cena, do seu aparelho (áudio ou vídeo). Fica só no seu navegador. Até {{ MAX_TRECHO }} s por trecho:
       a cena espera o áudio terminar.
@@ -71,7 +71,7 @@ function mudarDuracao(chave, valor) {
     <p v-if="semAudioNaGravacao && Object.keys(modelValue).length" class="aviso-audio p-default radius-default">
       Este navegador grava o vídeo em tempo real e o áudio não entra. Use o Chrome ou o Edge atualizado.
     </p>
-    <ul class="lista d-grid gap-sx">
+    <ul class="lista d-grid gap-sx lista-limpa">
       <li v-for="c in cenas" :key="c.chave" class="trecho d-grid gap-sx p-default radius-default">
         <div class="d-flex align-center gap-sx">
           <strong class="rotulo" :title="c.rotulo">{{ c.rotulo }}</strong>
@@ -109,10 +109,8 @@ function mudarDuracao(chave, valor) {
 </template>
 
 <style scoped>
-.legenda { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 /* colunas que encolhem: sem isto, um nome comprido esticava a grade para fora do cartão */
 .trechos, .lista, .trecho { min-width: 0; grid-template-columns: minmax(0, 1fr); }
-.lista { list-style: none; margin: 0; padding: 0; }
 .trecho { background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08); }
 /* o nome ocupa o que sobrar (cortado com reticências) e o botão fica sempre na mesma linha */
 .rotulo { flex: 1 1 auto; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

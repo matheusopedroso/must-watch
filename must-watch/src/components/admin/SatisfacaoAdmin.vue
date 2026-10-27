@@ -47,7 +47,7 @@ async function ver() {
         </div>
       </div>
       <p class="dica">{{ resumo.promotores }} promotores (9–10) · {{ resumo.neutros }} neutros (7–8) · {{ resumo.detratores }} detratores (0–6)</p>
-      <ul v-if="resumo.comentarios.length" class="comentarios d-grid gap-sx">
+      <ul v-if="resumo.comentarios.length" class="comentarios d-grid gap-sx lista-limpa">
         <li v-for="(c, i) in resumo.comentarios" :key="i" class="comentario d-grid gap-sx p-default radius-default">
           <span class="rotulo"><strong :class="categoria(c.nota)">{{ c.nota }}</strong> · {{ data(c.em) }}<template v-if="c.foco"> · {{ focoPorId(c.foco).curto }}</template></span>
           <span>{{ c.comentario }}</span>
@@ -74,6 +74,5 @@ async function ver() {
 .barra.neutro, strong.neutro { background: rgba(var(--cream-rgb), 0.35); color: var(--cream); }
 .barra.detrator, strong.detrator { background: var(--erro); color: var(--erro); }
 strong.promotor, strong.neutro, strong.detrator { background: none; }
-.comentarios { margin: 0; padding: 0; list-style: none; }
 .comentario { background: rgba(var(--cream-rgb), 0.04); font-size: 13px; line-height: 1.5; }
 </style>

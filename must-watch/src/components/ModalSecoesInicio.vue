@@ -46,13 +46,13 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
 
 <template>
   <ModalBase :aberto="aberto" rotulo="Seções da Início" @fechar="emit('fechar')">
-    <h2 class="titulo">Seções da Início</h2>
+    <h2 class="titulo titulo-modal">Seções da Início</h2>
     <p class="desc">
       Escolha a ordem e o que aparece. Seção desligada não carrega nada.
       <template v-if="comBanner"><br />As Sugestões ficam no topo, em banner. Para mudar o lugar delas, escolha "Cartões" em Configurações → Aparência.</template>
     </p>
 
-    <ol class="lista d-grid gap-sx">
+    <ol class="lista d-grid gap-sx lista-limpa">
       <li
         v-for="(s, i) in secoes"
         :key="s.id"
@@ -118,9 +118,7 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
 </template>
 
 <style scoped>
-.titulo { margin: 8px 0; font-family: var(--display); font-size: 24px; text-align: center; }
 .desc { margin: 0 auto 16px; max-width: 38ch; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: center; }
-.lista { margin: 0; padding: 0; list-style: none; }
 .secao {
   border: 1px solid rgba(var(--cream-rgb), 0.08);
   background: rgba(var(--cream-rgb), 0.035);

@@ -89,7 +89,7 @@ function escolherBanner(nova) {
   <HeroPagina :cena="cenaDoFundo">
     <div class="quem d-flex align-center gap-default">
       <span class="foto d-grid grid-center radius-full">
-        <img v-if="foto && !fotoFalhou" :src="foto" alt="" referrerpolicy="no-referrer" @error="fotoFalhou = true" />
+        <img class="img-cobrir" v-if="foto && !fotoFalhou" :src="foto" alt="" referrerpolicy="no-referrer" @error="fotoFalhou = true" />
         <template v-else>{{ inicial }}</template>
       </span>
       <div class="textos d-grid gap-sx">
@@ -138,7 +138,6 @@ function escolherBanner(nova) {
   font-size: clamp(32px, 4vw, 48px);
   font-weight: 800;
 }
-.foto img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .textos { min-width: 0; }
 .rotulo { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 .nome {

@@ -64,7 +64,7 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
         </div>
       </article>
 
-      <ol v-if="outras.length" class="outras d-grid gap-sx" :start="2">
+      <ol v-if="outras.length" class="outras d-grid gap-sx lista-limpa" :start="2">
         <li v-for="(v, i) in outras" :key="v.id">
           <button class="outra radius-default d-flex align-center gap-default" type="button" @click="abrirDublador(v)">
             <span class="posicao">{{ i + 2 }}</span>
@@ -109,7 +109,6 @@ const abrirDublador = (v) => irPara(router, rotaPessoa(v?.id))
   .poster:hover img { scale: 1.05; }
 }
 .sem-poster { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 11px; text-align: center; }
-.outras { margin: 0; padding: 0; list-style: none; }
 .outra {
   width: 100%;
   padding: 8px 16px 8px 8px;

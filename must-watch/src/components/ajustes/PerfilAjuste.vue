@@ -47,13 +47,13 @@ const paraTitulo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id:
       <button type="button" class="btn contorno smaller" @click="emit('editar')">Editar</button>
     </template>
 
-    <ul class="resumo d-flex flex-wrap gap-sx">
+    <ul class="resumo d-flex flex-wrap gap-sx lista-limpa">
       <li v-if="idade !== null" class="marca radius-pilula p-bl-sx p-i-default">{{ idade }} anos</li>
       <li v-if="genero" class="marca radius-pilula p-bl-sx p-i-default">Curte {{ genero }}</li>
       <li class="marca radius-pilula p-bl-sx p-i-default">Plano {{ nomeDoPlano(plano.plano.value) }}</li>
     </ul>
 
-    <ul v-if="favoritos.length" class="favoritos d-grid gap-sx m-t-sx">
+    <ul v-if="favoritos.length" class="favoritos d-grid gap-sx m-t-sx lista-limpa">
       <li v-for="f in favoritos" :key="f.chave">
         <RouterLink class="favorito d-flex align-center gap-default p-sx radius-sx" :to="paraTitulo(f.item)">
           <img v-if="f.item.poster" class="capa radius-sx" :src="imagem(f.item.poster, 'm')" alt="" loading="lazy" />
@@ -69,8 +69,6 @@ const paraTitulo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id:
 </template>
 
 <style scoped>
-.resumo,
-.favoritos { list-style: none; margin: 0; padding: 0; }
 .marca {
   border: 1px solid rgba(var(--gold-rgb), 0.4);
   background: rgba(var(--gold-rgb), 0.1);

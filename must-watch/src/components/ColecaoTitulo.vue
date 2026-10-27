@@ -68,7 +68,7 @@ watch(() => props.midia?.colecao?.id, () => {
 </script>
 
 <template>
-  <section v-if="midia.colecao && (colecao === null || colecao.itens.length > 1)" ref="secao" class="colecao">
+  <section v-if="midia.colecao && (colecao === null || colecao.itens.length > 1)" ref="secao" class="colecao secao-separada">
     <h2 class="titulo-secao">{{ colecao?.nome || midia.colecao.nome }}</h2>
     <p class="sub">
       {{ colecao ? `${colecao.itens.length} filmes da coleção, em ordem de lançamento` : 'Filmes da mesma coleção' }}
@@ -108,7 +108,6 @@ watch(() => props.midia?.colecao?.id, () => {
 </template>
 
 <style scoped>
-.colecao { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(var(--cream-rgb), 0.09); }
 .sub { margin: 4px 0 16px; color: var(--muted); font-size: 12px; }
 .parte { display: grid; gap: 8px; }
 /* os mesmos 4px de recuo do título dentro do cartão: as duas linhas começam juntas */

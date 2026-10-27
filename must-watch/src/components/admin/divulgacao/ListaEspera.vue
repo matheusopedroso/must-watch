@@ -93,7 +93,7 @@ async function copiarMensagem(p) {
 
     <section class="cartao">
       <p v-if="!carregando && !lista.length" class="texto">Ninguém na lista agora.</p>
-      <ul v-else class="itens d-grid gap-sx">
+      <ul v-else class="itens d-grid gap-sx lista-limpa">
         <li v-for="p in lista" :key="p.id" class="item" :class="{ feito: p.status === 'convidado' }">
           <div class="info d-grid">
             <div class="d-flex flex-wrap align-center gap-sx">
@@ -126,7 +126,6 @@ async function copiarMensagem(p) {
 </template>
 
 <style scoped>
-.itens { list-style: none; margin: 0; padding: 0; }
 .item {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px;
   padding: 16px; border-radius: 14px; background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.07);

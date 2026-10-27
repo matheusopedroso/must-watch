@@ -79,7 +79,7 @@ async function consertar(obra) {
         {{ plural(pendentes.length, 'obra para consertar', 'obras para consertar') }}<template v-if="quando"> (lista de {{ quando }})</template>
       </p>
       <p v-if="!pendentes.length" class="tudo-certo">Nenhuma versão trocada ✓</p>
-      <ul v-else class="trocadas d-grid gap-sx">
+      <ul v-else class="trocadas d-grid gap-sx lista-limpa">
         <li v-for="o in pendentes" :key="o.c" class="trocada d-flex flex-wrap align-center justify-between gap-sx p-default radius-default">
           <span class="d-grid">
             <RouterLink class="obra" :to="rotaDe(o.c)">{{ o.t }}</RouterLink>
@@ -101,7 +101,6 @@ async function consertar(obra) {
 </template>
 
 <style scoped>
-.trocadas { margin: 0; padding: 0; list-style: none; }
 .trocada { background: rgba(var(--erro-rgb), 0.08); border: 1px solid rgba(var(--erro-rgb), 0.3); }
 .obra { color: var(--cream); font-weight: 700; font-size: 13px; }
 .tudo-certo { margin: 0; color: var(--teal); font-size: 13px; }

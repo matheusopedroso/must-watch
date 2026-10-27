@@ -33,7 +33,7 @@ const dispensar = (d) => { dispensados.value = [...dispensados.value, String(d.i
         Os dubladores com mais títulos no Must Watch que ainda não estão na lista. Entram já com a página ligada; confira nas
         redes se a pessoa posta antes de abordar.
       </p>
-      <ul class="sugestoes d-grid gap-sx">
+      <ul class="sugestoes d-grid gap-sx lista-limpa">
         <li v-for="d in sugestoes" :key="d.id" class="sugestao d-flex flex-wrap align-center gap-sx p-default">
           <div class="info d-grid">
             <strong>{{ d.nome }}</strong>
@@ -54,7 +54,6 @@ summary { cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: '▾'; margin-left: auto; color: var(--muted); }
 details[open] summary::after { content: '▴'; }
-.sugestoes { list-style: none; margin: 0; padding: 0; }
 .sugestao { border-radius: 14px; border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); }
 .info { min-width: 0; flex: 1 1 240px; gap: 4px; }
 .info strong { font-size: 14px; }

@@ -104,7 +104,7 @@ defineExpose({ faltando })
 <template>
   <div class="d-grid gap-sx escolha">
     <label class="d-grid gap-sx">
-      <span class="legenda txt-color-muted">Título{{ escolhido ? `: ${escolhido.titulo}${escolhido.ano ? ` (${escolhido.ano})` : ''}` : '' }}</span>
+      <span class="legenda txt-color-muted rotulo-caps">Título{{ escolhido ? `: ${escolhido.titulo}${escolhido.ano ? ` (${escolhido.ano})` : ''}` : '' }}</span>
       <input v-model="busca" class="campo w-full" type="search" placeholder="Ex.: O Estranho Mundo de Jack" />
     </label>
     <div v-if="resultados.length" class="d-flex flex-wrap gap-sx">
@@ -126,6 +126,5 @@ defineExpose({ faltando })
 
 <style scoped>
 .escolha { max-width: 520px; }
-.legenda { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .aviso { color: var(--erro); font-size: 12px; line-height: 1.4; }
 </style>

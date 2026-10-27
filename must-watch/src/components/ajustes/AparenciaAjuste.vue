@@ -161,7 +161,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
     <template #icone>
       <svg class="traco" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 17h8M8 14h5" /></svg>
     </template>
-    <ul class="campos-cartao d-grid gap-sx">
+    <ul class="campos-cartao d-grid gap-sx lista-limpa">
       <li v-for="c in CARTAO_CAMPOS" :key="c.id" class="campo-cartao d-flex align-center gap-default p-sx radius-sx">
         <span class="campo-textos d-grid">
           <strong>{{ c.nome }}</strong>
@@ -340,7 +340,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
     <template v-if="!plano.pode('abas')" #acao>
       <SeloPlano recurso="abas" />
     </template>
-    <ul class="lista-abas d-grid gap-sx">
+    <ul class="lista-abas d-grid gap-sx lista-limpa">
       <li
         v-for="(a, i) in abas"
         :key="a.id"
@@ -405,7 +405,6 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
 .amostra.poster { width: 27px; }
 .amostra.cena { width: 71px; }
 
-.campos-cartao { list-style: none; margin: 0; padding: 0; }
 .campo-cartao { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.025); }
 .campo-textos { min-width: 0; gap: 4px; }
 .campo-textos strong { font-size: 14px; }
@@ -472,7 +471,6 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
 .escolha:hover { color: var(--cream); background: rgba(var(--cream-rgb), 0.07); }
 .escolha.ativa { border-color: var(--gold); background: var(--gold); color: var(--sobre-destaque); }
 
-.lista-abas { list-style: none; margin: 0; padding: 0; }
 .linha-aba { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.025); }
 .nome-aba { font-size: 14px; font-weight: 700; }
 .setas button,

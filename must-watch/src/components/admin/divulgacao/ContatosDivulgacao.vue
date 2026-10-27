@@ -270,7 +270,7 @@ const ultimoContato = (c) => {
         {{ respostas.responderam }} de {{ respostas.enviados }} responderam ({{ porcentagem(respostas.responderam, respostas.enviados) }}).
         Pela primeira mensagem enviada (o modelo fica guardado quando você usa "Copiar e marcar"):
       </p>
-      <ul class="respostas d-grid gap-sx">
+      <ul class="respostas d-grid gap-sx lista-limpa">
         <li v-for="r in respostas.porModelo" :key="r.modelo" class="d-flex flex-wrap align-center gap-sx">
           <span class="resposta-nome">{{ rotuloDoModelo(r.modelo) }}</span>
           <span class="barra" aria-hidden="true"><span :style="{ width: porcentagem(r.responderam, r.enviados) }"></span></span>
@@ -293,7 +293,7 @@ const ultimoContato = (c) => {
     </section>
     <section v-else-if="!lista.length" class="cartao"><p class="texto">Ninguém nesta etapa ou com essa busca.</p></section>
 
-    <ul v-else class="itens d-grid gap-sx">
+    <ul v-else class="itens d-grid gap-sx lista-limpa">
       <li v-for="c in lista" :id="`contato-${c.id}`" :key="c.id" class="item p-default" :class="{ atrasado: horaDoFollowup(c), descartado: c.status === 'descartado' }">
         <FormContato v-if="editando === c.id" :contato="c" :salvando="ocupado === c.id" @salvar="salvarFormulario($event, c)" @cancelar="editando = null" />
         <div v-else class="ficha">
@@ -382,7 +382,6 @@ const ultimoContato = (c) => {
 .busca:focus { border-color: rgba(var(--gold-rgb), 0.5); }
 .selo.hora { border-color: var(--gold); color: var(--gold); }
 
-.itens { list-style: none; margin: 0; padding: 0; }
 .item { border-radius: 16px; background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.07); }
 .item.atrasado { border-color: rgba(var(--gold-rgb), 0.55); }
 .item.descartado { opacity: 0.55; }
@@ -411,7 +410,6 @@ const ultimoContato = (c) => {
 .campo-lista option { background: var(--ink-2); }
 textarea.campo-lista { resize: vertical; line-height: 1.5; }
 .ligar { border-radius: 14px; border: 1px dashed rgba(var(--gold-rgb), 0.45); font-size: 12.5px; color: rgba(var(--cream-rgb), 0.86); }
-.respostas { list-style: none; margin: 0; padding: 0; }
 .resposta-nome { flex: 0 0 180px; font-size: 13px; font-weight: 700; }
 .barra { flex: 1 1 120px; height: 8px; border-radius: 999px; background: rgba(var(--cream-rgb), 0.08); overflow: hidden; }
 .barra span { display: block; height: 100%; border-radius: inherit; background: var(--gold); }

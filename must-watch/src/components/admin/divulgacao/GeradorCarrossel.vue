@@ -123,7 +123,7 @@ async function copiarLegenda() {
 
       <div class="d-grid gap-default">
         <div class="d-grid gap-sx">
-          <span class="legenda txt-color-muted">Slides</span>
+          <span class="legenda txt-color-muted rotulo-caps">Slides</span>
           <div class="d-flex flex-wrap gap-sx">
             <button
               v-for="id in SLIDES_CARROSSEL"
@@ -137,13 +137,13 @@ async function copiarLegenda() {
           </div>
         </div>
         <div class="d-grid gap-sx">
-          <span class="legenda txt-color-muted">Formato</span>
+          <span class="legenda txt-color-muted rotulo-caps">Formato</span>
           <div class="d-flex flex-wrap gap-sx">
             <button v-for="id in FORMATOS_CARROSSEL" :key="id" class="chip" :class="{ ativo: formato === id }" type="button" :aria-pressed="formato === id" @click="formato = id">{{ FORMATOS[id].rotulo }}</button>
           </div>
         </div>
         <div class="d-grid gap-sx">
-          <span class="legenda txt-color-muted">Cor</span>
+          <span class="legenda txt-color-muted rotulo-caps">Cor</span>
           <div class="d-flex flex-wrap gap-sx">
             <button
               v-for="c in CORES"
@@ -159,7 +159,7 @@ async function copiarLegenda() {
         <EscolhaVoz v-if="escolhidos.includes('voz')" @update:voz="voz = $event" />
         <EscolhaTitulo v-if="escolhidos.includes('versoes')" @update:obra="obra = $event" />
         <label v-if="escolhidos.includes('lista')" class="d-grid gap-sx canal">
-          <span class="legenda txt-color-muted">Canal do QR (aparece em Divulgação → Canais)</span>
+          <span class="legenda txt-color-muted rotulo-caps">Canal do QR (aparece em Divulgação → Canais)</span>
           <input v-model="canal" class="campo w-full" type="text" maxlength="40" placeholder="instagram" />
         </label>
         <ul v-if="avisos.length" class="avisos d-grid gap-sx" role="status">
@@ -187,7 +187,7 @@ async function copiarLegenda() {
     </section>
 
     <section class="cartao d-grid gap-sx">
-      <span class="legenda txt-color-muted">Legenda sugerida</span>
+      <span class="legenda txt-color-muted rotulo-caps">Legenda sugerida</span>
       <textarea v-model="legenda" class="campo w-full" rows="8" maxlength="2200"></textarea>
       <div class="d-flex flex-wrap gap-sx">
         <button class="btn-secundario" type="button" @click="copiarLegenda">Copiar legenda</button>
@@ -198,7 +198,6 @@ async function copiarLegenda() {
 </template>
 
 <style scoped>
-.legenda { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .amostra { width: 12px; height: 12px; flex: 0 0 12px; }
 .canal { max-width: 320px; }
 .avisos { margin: 0; padding: 0; list-style: none; color: var(--erro); font-size: 12px; line-height: 1.5; }

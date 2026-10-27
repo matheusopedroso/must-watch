@@ -110,7 +110,7 @@ async function abrir(p) {
     >
       <article v-for="p in filmes" :key="`${p.canal.id}-${p.inicio}`" class="agora-item cartao-vivo d-grid gap-sx" role="listitem">
         <button class="agora-capa capa-viva radius-default overflow-hidden" type="button" :aria-label="`Abrir ${p.titulo}`" :aria-busy="abrindo === p.titulo" @click="abrir(p)">
-          <img v-if="p.poster" :src="posterPluto(p.poster, imagem)" :alt="`Pôster de ${p.titulo}`" loading="lazy" />
+          <img class="img-cobrir" v-if="p.poster" :src="posterPluto(p.poster, imagem)" :alt="`Pôster de ${p.titulo}`" loading="lazy" />
           <span v-else class="agora-sem-capa p-sx">{{ p.titulo }}</span>
           <!-- só dá para saber com o título ligado ao TMDB pelo servidor (p.chave) -->
           <MarcaDublagem v-if="p.chave && temDublagemAdmin({ chave: p.chave })" class="agora-marca" />
@@ -152,7 +152,6 @@ async function abrir(p) {
   border-width: 3px; border-color: var(--gold); border-top-color: transparent; color: var(--gold);
 }
 .agora-marca { position: absolute; right: 8px; bottom: 8px; z-index: 1; }
-.agora-capa img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .agora-sem-capa { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 12px; text-align: center; }
 .agora-titulo { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .agora-info { overflow: hidden; color: var(--muted); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }

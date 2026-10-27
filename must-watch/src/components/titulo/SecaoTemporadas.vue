@@ -87,7 +87,7 @@ async function alternarTemporada(t) {
 </script>
 
 <template>
-  <section v-if="temporadas.length" class="temporadas-secao">
+  <section v-if="temporadas.length" class="temporadas-secao secao-separada">
     <div class="temporadas-topo d-flex flex-wrap align-center justify-between gap-default">
       <h2 class="temporadas-titulo">{{ temporadas.length }} {{ temporadas.length === 1 ? 'Temporada' : 'Temporadas' }}</h2>
       <button type="button" class="botao-notas d-flex align-center gap-sx radius-pilula" @click="abrirNotas">
@@ -104,7 +104,7 @@ async function alternarTemporada(t) {
         :to="{ name: 'temporada', params: { serieId, temporada: t.numero } }"
       >
         <span class="temporada-capa">
-          <img v-surgir v-if="t.poster || posterSerie" :src="imagem(t.poster || posterSerie, 'm')" :alt="t.nome" loading="lazy" />
+          <img class="img-cobrir" v-surgir v-if="t.poster || posterSerie" :src="imagem(t.poster || posterSerie, 'm')" :alt="t.nome" loading="lazy" />
           <button
             v-if="progresso.get(t.numero)?.lancados !== 0"
             class="temporada-marcar"
@@ -140,7 +140,6 @@ async function alternarTemporada(t) {
 
 <style scoped>
 /* temporadas: grade de cartões (cada um abre a página da temporada) */
-.temporadas-secao { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(var(--cream-rgb), 0.09); }
 .temporadas-topo { margin-bottom: 16px; }
 .temporadas-titulo { margin: 0; font-family: var(--display); font-size: 18px; font-weight: 700; }
 .botao-notas {
@@ -156,7 +155,6 @@ async function alternarTemporada(t) {
   position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 10px;
   background: var(--ink-2); border: 1px solid rgba(var(--cream-rgb), 0.08); transition: border-color 0.2s, transform 0.2s;
 }
-.temporada-capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .temporada-cartao:hover .temporada-capa, .temporada-cartao:focus-visible .temporada-capa { border-color: rgba(var(--gold-rgb), 0.6); transform: translateY(-2px); }
 .temporada-cartao:focus-visible { outline: none; }
 .temporada-progresso {

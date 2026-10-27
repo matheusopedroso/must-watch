@@ -69,7 +69,7 @@ watch(() => props.midia.chave, () => {
 </script>
 
 <template>
-  <section v-if="temas.length" ref="secao" class="temas" aria-labelledby="temas-titulo">
+  <section v-if="temas.length" ref="secao" class="temas secao-separada" aria-labelledby="temas-titulo">
     <h2 id="temas-titulo" class="titulo-secao">Descobrir por palavra-chave</h2>
     <div class="d-flex flex-wrap gap-sx m-t-default" role="group" aria-label="Escolha uma palavra-chave">
       <button
@@ -108,7 +108,6 @@ watch(() => props.midia.chave, () => {
 </template>
 
 <style scoped>
-.temas { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(var(--cream-rgb), 0.09); }
 .titulo-secao { margin-bottom: 0; }
 .esq-cartao { aspect-ratio: 2 / 3; border-radius: 12px; }
 .esq-cartao.cena { aspect-ratio: 16 / 9; }

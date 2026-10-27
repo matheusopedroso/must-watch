@@ -47,7 +47,7 @@ watch(() => props.midia?.chave, () => {
 </script>
 
 <template>
-  <section v-if="principais.length && (itens === null || itens.length)" ref="secao" class="mais-elenco">
+  <section v-if="principais.length && (itens === null || itens.length)" ref="secao" class="mais-elenco secao-separada">
     <h2 class="titulo-secao">Mais deste elenco</h2>
     <p class="sub">Com {{ nomes }}</p>
     <TrilhoComSetas
@@ -67,7 +67,6 @@ watch(() => props.midia?.chave, () => {
 </template>
 
 <style scoped>
-.mais-elenco { margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(var(--cream-rgb), 0.09); }
 .sub { margin: 4px 0 16px; color: var(--muted); font-size: 12px; }
 .esq-cartao { aspect-ratio: 2 / 3; border-radius: 12px; }
 .esq-cartao.cena { aspect-ratio: 16 / 9; }

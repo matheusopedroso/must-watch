@@ -107,14 +107,14 @@ defineExpose({ faltando })
 <template>
   <div class="d-grid gap-default">
     <div v-if="destaques.length" class="d-grid gap-sx">
-      <span class="legenda txt-color-muted">Destaques desta semana</span>
+      <span class="legenda txt-color-muted rotulo-caps">Destaques desta semana</span>
       <div class="d-flex flex-wrap gap-sx">
         <button v-for="d in destaques" :key="d.id" class="chip" :class="{ ativo: pessoa?.id === String(d.id) }" type="button" @click="usar(d, d.obras)">{{ d.nome }}</button>
       </div>
     </div>
 
     <label class="d-grid gap-sx busca">
-      <span class="legenda txt-color-muted">Ou outra voz</span>
+      <span class="legenda txt-color-muted rotulo-caps">Ou outra voz</span>
       <input v-model="busca" class="campo w-full" type="search" placeholder="Nome do dublador" />
     </label>
     <div v-if="resultados.length" class="d-flex flex-wrap gap-sx">
@@ -122,12 +122,12 @@ defineExpose({ faltando })
     </div>
 
     <div v-if="candidatas.length" class="d-grid gap-sx">
-      <span class="legenda txt-color-muted">Personagens de {{ pessoa.nome }} ({{ escolhidas.length }}/{{ MAX_OBRAS_DA_VOZ }})</span>
+      <span class="legenda txt-color-muted rotulo-caps">Personagens de {{ pessoa.nome }} ({{ escolhidas.length }}/{{ MAX_OBRAS_DA_VOZ }})</span>
       <input
         v-model="buscaPersonagem" class="campo w-full busca" type="search" placeholder="Buscar pela obra ou pelo personagem (ex.: One Piece)"
         aria-label="Buscar personagem pela obra"
       />
-      <span v-if="buscaPersonagem.trim()" class="legenda txt-color-muted">{{ achados }} {{ achados === 1 ? 'achado' : 'achados' }}</span>
+      <span v-if="buscaPersonagem.trim()" class="legenda txt-color-muted rotulo-caps">{{ achados }} {{ achados === 1 ? 'achado' : 'achados' }}</span>
       <div class="d-flex flex-wrap gap-sx personagens">
         <button
           v-for="o in visiveis"
@@ -145,7 +145,6 @@ defineExpose({ faltando })
 </template>
 
 <style scoped>
-.legenda { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .busca { max-width: 360px; }
 .personagens { max-height: 200px; overflow-y: auto; }
 .chip .obra { opacity: 0.7; font-weight: 600; }

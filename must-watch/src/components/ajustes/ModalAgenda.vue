@@ -35,7 +35,7 @@ const trocar = (indice, valor) => config.definirGeneroDoDia(indice, Number(valor
     <h2 class="titulo">Agenda da semana</h2>
     <p class="desc">Cada dia tem um gênero, e é dele que a Sessão do dia sorteia. Pode repetir gênero em mais de um dia.</p>
 
-    <ul class="dias d-grid gap-sx">
+    <ul class="dias d-grid gap-sx lista-limpa">
       <li
         v-for="(d, i) in config.agenda"
         :key="d.dia"
@@ -74,7 +74,6 @@ const trocar = (indice, valor) => config.definirGeneroDoDia(indice, Number(valor
 <style scoped>
 .titulo { margin: 0 0 8px; font-family: var(--display); font-size: 24px; line-height: 1.1; }
 .desc { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
-.dias { list-style: none; margin: 0; padding: 0; }
 .dia {
   border: 1px solid rgba(var(--cream-rgb), 0.1);
   background: rgba(var(--cream-rgb), 0.025);

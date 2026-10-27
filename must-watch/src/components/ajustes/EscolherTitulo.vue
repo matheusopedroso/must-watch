@@ -123,7 +123,7 @@ const tirar = () => emit('update:modelValue', null)
       <p v-else-if="buscando" class="dica">Procurando…</p>
       <p v-else-if="erro" class="dica">{{ erro }}</p>
 
-      <ul v-if="resultados.length" class="resultados d-grid gap-sx">
+      <ul v-if="resultados.length" class="resultados d-grid gap-sx lista-limpa">
         <li v-for="m in resultados" :key="m.chave">
           <button type="button" class="resultado d-flex align-center gap-sx p-sx radius-sx" @click="escolher(m)">
             <img v-if="m.poster" class="capa-pequena radius-sx" :src="imagem(m.poster, 'm')" alt="" loading="lazy" />
@@ -174,7 +174,6 @@ const tirar = () => emit('update:modelValue', null)
 .dados { display: grid; min-width: 0; }
 .dados strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dados small { color: var(--muted); font-size: 12px; }
-.resultados { list-style: none; margin: 0; padding: 0; }
 .dica { margin: 0; color: var(--muted); font-size: 12px; }
 .botoes { flex: 0 0 auto; }
 </style>

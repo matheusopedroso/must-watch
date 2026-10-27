@@ -59,7 +59,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 
 <template>
   <ModalBase :aberto="aberto" rotulo="O que eu quero ver hoje?" largura="560px" @fechar="emit('fechar')">
-    <h2 class="titulo">O que eu quero ver hoje?</h2>
+    <h2 class="titulo titulo-modal">O que eu quero ver hoje?</h2>
     <!-- com a resposta na tela a explicação vira ruído: o espaço é das escolhas -->
     <p v-if="!mostrandoResultado" class="desc">
       Descreva o que você quer — ou responda três coisas e eu escolho, do seu Quero ver, das
@@ -211,7 +211,6 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 </template>
 
 <style scoped>
-.titulo { margin: 8px 0; font-family: var(--display); font-size: 24px; text-align: center; }
 .desc { margin: 0 auto 24px; max-width: 40ch; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: center; }
 
 /* ── a frase ── */

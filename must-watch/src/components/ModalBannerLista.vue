@@ -61,7 +61,7 @@ function escolher(cena = null) {
 
 <template>
   <ModalBase :aberto="aberto" :rotulo="titulo" @fechar="emit('fechar')">
-    <h2 class="titulo">{{ titulo }}</h2>
+    <h2 class="titulo titulo-modal">{{ titulo }}</h2>
     <p class="desc">{{ descricao }}</p>
 
     <div class="opcoes d-grid gap-sx" role="radiogroup" :aria-label="titulo">
@@ -104,7 +104,6 @@ function escolher(cena = null) {
 </template>
 
 <style scoped>
-.titulo { margin: 8px 0; font-family: var(--display); font-size: 24px; text-align: center; }
 .desc { margin: 0 auto 16px; max-width: 44ch; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: center; }
 .vazio { margin: 16px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
 

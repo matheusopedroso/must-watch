@@ -45,7 +45,7 @@ const estadoDaOpcao = (o) => {
     <img class="poster radius-default" :src="imagem(pergunta.obra.poster, 'c')" :alt="`Pôster de ${pergunta.obra.titulo}`" width="240" height="360" />
 
     <div class="texto d-grid gap-sx">
-      <span class="txt-color-muted legenda">Quem dubla</span>
+      <span class="txt-color-muted legenda rotulo-caps">Quem dubla</span>
       <strong class="personagem">{{ pergunta.obra.personagem }}</strong>
       <span class="txt-color-muted">em {{ pergunta.obra.titulo }}</span>
     </div>
@@ -91,7 +91,6 @@ const estadoDaOpcao = (o) => {
 .parte { flex: 1; height: 4px; background: rgba(var(--cream-rgb), 0.12); }
 .parte.certa { background: var(--teal); }
 .parte.errada { background: var(--erro); }
-.legenda { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .personagem { font-family: var(--display); font-size: 32px; line-height: 1.1; }
 .opcao {
   min-height: 56px; border: 1px solid rgba(var(--cream-rgb), 0.14); background: rgba(var(--cream-rgb), 0.04);

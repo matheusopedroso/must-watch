@@ -86,7 +86,7 @@ function salvar() {
       <!-- foto -->
       <div class="bloco-foto d-flex align-center gap-default">
         <span class="foto d-grid grid-center radius-full">
-          <img v-if="fotoAtual" :src="fotoAtual" alt="" referrerpolicy="no-referrer" />
+          <img class="img-cobrir" v-if="fotoAtual" :src="fotoAtual" alt="" referrerpolicy="no-referrer" />
           <template v-else>{{ inicial }}</template>
         </span>
         <div class="foto-acoes d-grid gap-sx">
@@ -170,7 +170,6 @@ function salvar() {
   font-size: 32px;
   font-weight: 800;
 }
-.foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .foto-acoes { min-width: 0; justify-items: start; }
 /* o <input type=file> some: quem aparece é o <label>, com o botão do design system */
 .rotulo-arquivo { cursor: pointer; }

@@ -61,7 +61,7 @@ async function escolher(item = null) {
 
 <template>
   <ModalBase :aberto="aberto" rotulo="Capa da lista" @fechar="emit('fechar')">
-    <h2 class="titulo">Capa da lista</h2>
+    <h2 class="titulo titulo-modal">Capa da lista</h2>
     <p class="desc">
       Escolha um título para ocupar a capa inteira — quando o TMDB tem a arte sem o nome da
       obra, a capa usa ela. Ou deixe no automático, que monta o mosaico com os primeiros
@@ -115,7 +115,6 @@ async function escolher(item = null) {
 </template>
 
 <style scoped>
-.titulo { margin: 8px 0; font-family: var(--display); font-size: 24px; text-align: center; }
 .desc { margin: 0 auto 16px; max-width: 40ch; color: var(--muted); font-size: 12px; line-height: 1.55; text-align: center; }
 .vazio p { margin: 0; padding: 16px; border: 1px dashed rgba(var(--cream-rgb), 0.14); border-radius: 16px; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; }
 

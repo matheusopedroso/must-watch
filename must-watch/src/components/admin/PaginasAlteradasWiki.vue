@@ -94,7 +94,7 @@ const resumo = computed(() => {
       <p v-if="!pendentes.length" class="tudo-certo">Nenhuma página com mudança para conferir ✓</p>
       <template v-else>
         <p class="dica">{{ plural(pendentes.length, 'página mudou', 'páginas mudaram') }} desde a importação<template v-if="resultado.cortadas"> (e mais {{ resultado.cortadas }} que não couberam: confira de novo depois de tratar estas)</template></p>
-        <ul class="lista d-grid gap-sx">
+        <ul class="lista d-grid gap-sx lista-limpa">
           <li v-for="v in pendentes.slice(0, mostrando)" :key="v.chave" class="item d-grid gap-sx p-default radius-default">
             <span class="d-grid">
               <strong>{{ v.pagina }}</strong>
@@ -127,7 +127,6 @@ const resumo = computed(() => {
 </template>
 
 <style scoped>
-.lista { margin: 0; padding: 0; list-style: none; }
 .item { border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); font-size: 13px; }
 .comentario { font-style: italic; overflow-wrap: anywhere; }
 .acao { display: inline-flex; align-items: center; text-decoration: none; }

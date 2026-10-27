@@ -347,7 +347,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         :aria-label="`Voltar para ${midias[j].titulo}`"
         @click="voltarPara(espioes.length - e)"
       >
-        <img v-if="midias[j].poster" class="poster" :src="imagem(posterDe(midias[j]), 'g')" :srcset="srcsetPoster(posterDe(midias[j]))" sizes="(max-width: 560px) 72vw, 320px" alt="" />
+        <img v-if="midias[j].poster" class="poster img-cobrir" :src="imagem(posterDe(midias[j]), 'g')" :srcset="srcsetPoster(posterDe(midias[j]))" sizes="(max-width: 560px) 72vw, 320px" alt="" />
         <!-- mesmas informações dos outros cartões (só visual) -->
         <template v-if="temArteLimpa(midias[j])">
           <div class="veu"></div>
@@ -376,8 +376,8 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         @click="aoClicarCartao($event, k, m)"
         @keydown.enter.prevent="ui.abrirDetalhes(m)"
       >
-        <img v-if="m.poster" class="poster" :src="imagem(posterDe(m), 'g')" :srcset="srcsetPoster(posterDe(m))" sizes="(max-width: 560px) 72vw, 320px" :alt="`Pôster de ${m.titulo}`" :loading="k < 2 ? 'eager' : 'lazy'" />
-        <div v-else class="poster vazio">{{ m.titulo }}</div>
+        <img v-if="m.poster" class="poster img-cobrir" :src="imagem(posterDe(m), 'g')" :srcset="srcsetPoster(posterDe(m))" sizes="(max-width: 560px) 72vw, 320px" :alt="`Pôster de ${m.titulo}`" :loading="k < 2 ? 'eager' : 'lazy'" />
+        <div v-else class="poster vazio img-cobrir">{{ m.titulo }}</div>
 
         <span class="canto-sup d-flex gap-sx">
           <BotaoQueroVer :midia="m" />
@@ -476,7 +476,6 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .cartao.trocando { opacity: 0.45; pointer-events: none; }
 /* passar o mouse (mesma linguagem do _cartao-vivo.scss): o da vez acende a borda e aproxima a
    arte devagar; os vizinhos clareiam um pouco, para mostrar que dá para tocar neles */
-.poster { transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @media (hover: hover) and (pointer: fine) {
   .trilho:not(.arrastando) .cartao.ativo:hover { border-color: rgba(var(--gold-rgb), 0.6); }
   .trilho:not(.arrastando) .cartao.ativo:hover .poster { scale: 1.03; }

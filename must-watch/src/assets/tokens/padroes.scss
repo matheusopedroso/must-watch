@@ -1,0 +1,29 @@
+/* ═══ Padrões que se repetiam pelos componentes ═══
+   (cada um estava copiado em 7 a 20 arquivos; agora é uma classe só)
+     .lista-limpa      <ul>/<ol> sem marcador, margem nem recuo
+     .img-cobrir       imagem que preenche a caixa toda, cortando o que sobra
+     .rotulo-caps      rótulo pequeno em caixa alta (11px, negrito, espaçado)
+     .secao-separada   seção com a linha fina em cima (32px de cada lado)
+   O título de modal é .titulo-modal (components/_modal.scss). */
+.lista-limpa {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.img-cobrir {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rotulo-caps {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.secao-separada {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid rgba(var(--cream-rgb), 0.09);
+}
