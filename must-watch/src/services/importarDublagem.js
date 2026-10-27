@@ -131,7 +131,7 @@ export async function casadosNaPagina(wikitexto, midia) {
  * Cada linha: { id, linha, ator, dubladores, existentes, novos, situacao, marcada }
  *   situacao: novo | soma (completa o atual) | igual | sem-ator
  */
-export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {} } = {}) {
+export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = {}, origem: origemDaFicha = 'ficha' } = {}) {
   const validas = midia?.tipo === 'serie' ? numerosTemporadas(midia) : []
   const ehWiki = pareceWikitexto(wikitexto)
   const lido = ehWiki
@@ -141,7 +141,7 @@ export async function montarLinhas(wikitexto, midia, existentesDe, { escolhas = 
   const elenco = elencoDe(midia)
   if (ehWiki) await completarNomesDoElenco(lido.linhas, elenco)
 
-  const origem = ehWiki ? 'wiki' : 'ficha'
+  const origem = ehWiki ? 'wiki' : origemDaFicha // a ficha colada ou a do DubLanet (pelo link)
   const linhas = await Promise.all(lido.linhas.map(async (linha, i) => {
     // nome (também escrito diferente: "Richard S. Castellano"), depois personagem (utils/correspondenciaWiki.js)
     // fichas costumam trazer só o personagem à esquerda ("Homer: Carlos Alberto"; "Phol" para o

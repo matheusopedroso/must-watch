@@ -6,6 +6,8 @@
  */
 export { montarGravacoesDublagem, idValidoDublagem } from './gravacoesDublagem'
 export { normalizarFicha } from './fichaDublagem'
+// a ficha do DubLanet pelo link do tópico (functions/dublanet.js)
+export { fichaDoArquivoDublanet, urlArquivoDublanet, urlDoTopicoDublanet } from './fichaDublanet'
 // obras com a versão trocada pela importação antiga (lista da Auditoria, rotina de domingo)
 export { versoesTrocadas } from './versoesTrocadas'
 export { idLocalDe } from './pessoaLocal'

@@ -36,7 +36,7 @@ export function pendenciaDaLinha(linhaPrevia, lista = [], agora = Date.now()) {
     original: texto(l.original, 120),
     originais: Array.isArray(l.originais) ? l.originais.map((n) => texto(n, 120)).filter(Boolean).slice(0, 4) : [],
     personagem: texto(l.personagem, 160),
-    origem: linhaPrevia?.origem === 'wiki' ? 'wiki' : 'ficha',
+    origem: ['wiki', 'dublanet'].includes(linhaPrevia?.origem) ? linhaPrevia.origem : 'ficha',
     lista: (lista || []).filter((d) => d?.nome).slice(0, 10),
     em: agora,
   }
@@ -69,7 +69,7 @@ export function planejarPendencias(itens = [], elenco = [], atoresComVoz = new S
   const plano = { gravar: [], sugerir: [], restam: [] }
   const usados = new Set()
   for (const item of itens) {
-    const casou = casarLinha({ original: item.original, originais: item.originais, personagem: item.personagem }, elenco, { ficha: item.origem === 'ficha' })
+    const casou = casarLinha({ original: item.original, originais: item.originais, personagem: item.personagem }, elenco, { ficha: item.origem !== 'wiki' })
     const ator = casou.ator
     if (!ator?.id) { plano.restam.push(item); continue }
     const atorId = String(ator.id)

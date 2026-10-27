@@ -125,7 +125,9 @@ export function interpretarTextoSimples(texto) {
     // rótulo sozinho na linha ("ESTÚDIO", "MÍDIA"): o valor vem na linha de baixo
     if (!linha.includes(':') && CAMPOS_FICHA.test(linha)) { campoAberto = linha; continue }
 
-    const m = dividirLinha(linha)
+    // "Yun Ji-hye (Mãe da Na Yong) Amazyles de Almeida": faltou o ":" depois do personagem (comum no DubLanet)
+    const semDoisPontos = !linha.includes(':') && !campoAberto && linha.match(/^([^()]+\([^()]+\))\s+(\p{Lu}[^()]{2,})$/u)
+    const m = dividirLinha(semDoisPontos ? `${semDoisPontos[1]}: ${semDoisPontos[2]}` : linha)
     if (!m) {
       if (campoAberto && /^est[uú]dio/i.test(campoAberto)) lerEstudios(linha)
       else if (campoAberto) guardarFicha(campoAberto, linha)

@@ -55,7 +55,7 @@ function chaveDoDublador(d) {
  * da obra): { obras, filmes, series, obrasWiki, vinculos, comEstudio, porOrigem, dubladores }
  */
 function calcularCobertura(docsDublagens = []) {
-  const r = { obras: 0, filmes: 0, series: 0, obrasWiki: 0, vinculos: 0, comEstudio: 0, porOrigem: { manual: 0, ficha: 0, sugestao: 0, wiki: 0, sem: 0 } }
+  const r = { obras: 0, filmes: 0, series: 0, obrasWiki: 0, vinculos: 0, comEstudio: 0, porOrigem: { manual: 0, ficha: 0, sugestao: 0, wiki: 0, dublanet: 0, sem: 0 } }
   const pessoas = new Set()
   for (const d of docsDublagens) {
     const dados = (typeof d.data === 'function' ? d.data() : d.dados) || {}
@@ -73,6 +73,7 @@ function calcularCobertura(docsDublagens = []) {
     if (!temVinculo) continue
     r.obras++
     if (/fandom\.com|wikia/i.test(String(dados.fonte?.url || ''))) r.obrasWiki++
+    if (/dublanet\.com\.br/i.test(String(dados.fonte?.url || ''))) r.obrasDublanet = (r.obrasDublanet || 0) + 1
     if (String(dados.chave || d.id).startsWith('serie')) r.series++
     else r.filmes++
   }

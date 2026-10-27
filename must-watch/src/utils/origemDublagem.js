@@ -4,15 +4,17 @@
  *   ficha    ficha de dublagem colada (texto simples)
  *   sugestao sugestão de usuário aceita no painel
  *   wiki     importado da Dublagem Wiki (CC BY-SA: crédito + mesma licença)
+ *   dublanet ficha do DubLanet lida pelo link do tópico (crédito com o link na obra)
  * Vínculos antigos, de antes deste campo, ficam sem origem (null).
  */
-export const ORIGENS_DUBLAGEM = ['manual', 'ficha', 'sugestao', 'wiki']
+export const ORIGENS_DUBLAGEM = ['manual', 'ficha', 'sugestao', 'wiki', 'dublanet']
 
 export const ROTULO_ORIGEM = {
   manual: 'Manual',
   ficha: 'Ficha',
   sugestao: 'Sugestão',
   wiki: 'Wiki',
+  dublanet: 'DubLanet',
 }
 
 export const origemValida = (origem) => (ORIGENS_DUBLAGEM.includes(origem) ? origem : null)

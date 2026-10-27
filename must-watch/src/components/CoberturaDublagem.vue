@@ -78,6 +78,7 @@ const origens = computed(() => {
         <div><strong>{{ n(dados.vinculos) }}</strong><span>vínculos ator → dublador</span></div>
         <div><strong>{{ n(dados.dubladores) }}</strong><span>dubladores diferentes</span></div>
         <div><strong>{{ pct(dados.comEstudio, dados.vinculos) }}%</strong><span>com estúdio ({{ n(dados.comEstudio) }})</span></div>
+        <div v-if="dados.obrasDublanet"><strong>{{ n(dados.obrasDublanet) }}</strong><span>obras com ficha do DubLanet (crédito com link)</span></div>
       </div>
 
       <template v-if="wiki">
@@ -127,8 +128,9 @@ const origens = computed(() => {
 .legenda { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 16px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
 .legenda i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 3px; vertical-align: -1px; }
 .o-manual { background: var(--gold); }
-.o-ficha { background: #e2a62a; }
+.o-ficha { background: var(--origem-ficha); }
 .o-sugestao { background: var(--teal); }
-.o-wiki { background: #8a7aa8; }
+.o-wiki { background: var(--origem-wiki); }
+.o-dublanet { background: var(--origem-dublanet); }
 .o-sem { background: rgba(var(--cream-rgb), 0.3); }
 </style>

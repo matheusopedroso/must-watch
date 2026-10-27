@@ -5,6 +5,7 @@ import FotoPessoa from '@/components/FotoPessoa.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { WIKI_NOME } from '@/utils/fontes'
+import { fonteDublanet, idDoTopicoDublanet, soLinkDublanet } from '@/utils/fichaDublanet'
 import { buscarPaginasWiki, fonteDaPagina, obterWikitexto } from '@/services/dublagemWiki/api'
 import { elencoParaEscolher, entradasDaImportacao, escolherAtor, estudiosUsados, listaDaPendencia, montarLinhas } from '@/services/importarDublagem'
 import { idDaPendencia, linkElencoNoTmdb, pendenciaDaLinha } from '@/utils/pendenciasDublagem'
@@ -154,12 +155,35 @@ async function escolherPagina(pagina) {
   }
 }
 
+/*
+ * Texto colado: a ficha (ou o código da página da wiki), ou só o link de um tópico do DubLanet —
+ * aí o servidor busca a ficha do tópico (functions/dublanet.js). Ficha colada com o link do
+ * DubLanet junto: o crédito da obra vai para o tópico (utils/fichaDublanet.js).
+ */
+const respostasDublanet = ref([]) // as respostas do tópico depois da ficha (correções), para conferir
 async function usarTextoColado() {
-  if (!textoColado.value.trim()) return
+  const texto = textoColado.value.trim()
+  if (!texto) return
   processando.value = true
   erro.value = ''
+  respostasDublanet.value = []
   try {
-    await montarPrevia(textoColado.value, null)
+    const tid = idDoTopicoDublanet(texto)
+    if (tid && soLinkDublanet(texto)) {
+      let r
+      try {
+        r = await (await import('@/repositorios/dublanet')).buscarFichaDublanet(tid)
+      } catch (e) {
+        erro.value = `Não deu para ler o DubLanet (${e?.message || e}). Copie o texto da ficha no tópico e cole aqui.`
+        return
+      }
+      respostasDublanet.value = r.respostas || []
+      await montarPrevia(r.ficha, fonteDublanet(tid, r.titulo), 'dublanet')
+      return
+    }
+    // o link no meio do texto não é linha de elenco: sai antes de ler
+    const semLink = tid ? texto.split('\n').filter((l) => !/dublanet\.com\.br/i.test(l)).join('\n') : texto
+    await montarPrevia(semLink, tid ? fonteDublanet(tid) : null, tid ? 'dublanet' : 'ficha')
   } finally {
     processando.value = false
   }
@@ -194,7 +218,7 @@ async function mandarCaso() {
 }
 const fichaDublagem = ref(null) // direção, tradução e mídia lidas da página/ficha
 
-async function montarPrevia(wikitexto, fonteEscolhida) {
+async function montarPrevia(wikitexto, fonteEscolhida, origem = 'ficha') {
   textoDaPrevia.value = wikitexto
   casoAberto.value = false
   notaCaso.value = ''
@@ -202,7 +226,7 @@ async function montarPrevia(wikitexto, fonteEscolhida) {
   const escolhas = guardaPendencias.value
     ? await import('@/repositorios/dublagens/pendencias').then((m) => m.lerEscolhas(props.midia?.chave)).catch(() => ({}))
     : {}
-  const resultado = await montarLinhas(wikitexto, props.midia, existentesDe, { escolhas })
+  const resultado = await montarLinhas(wikitexto, props.midia, existentesDe, { escolhas, origem })
   if (!resultado.linhas.length) {
     erro.value = 'Não encontrei dubladores no texto. Na ficha, use uma linha por ator: "Ator: Dublador".'
     return
@@ -327,10 +351,10 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
           v-model="textoColado"
           class="campo area"
           rows="8"
-          placeholder="Cole o código da página da wiki ou a ficha de dublagem:&#10;&#10;ESTÚDIO: UniDub&#10;Bruce Springsteen: Ricardo Fábio&#10;Ator (Personagem): Dublador"
+          placeholder="Cole o link do tópico no DubLanet, a ficha de dublagem ou o código da página da wiki:&#10;&#10;https://www.dublanet.com.br/comunidade/showthread.php?tid=43616&#10;&#10;ESTÚDIO: UniDub&#10;Ator (Personagem): Dublador"
         ></textarea>
         <button class="btn-principal" type="button" :aria-busy="processando" :disabled="processando || !textoColado.trim()" @click="usarTextoColado">
-          Ler texto
+          {{ soLinkDublanet(textoColado.trim()) ? 'Buscar no DubLanet' : 'Ler texto' }}
         </button>
       </div>
 
@@ -338,7 +362,7 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
       <p v-if="erro" class="msg-erro">{{ erro }}</p>
 
       <button class="alternar" type="button" @click="modoColar = !modoColar; erro = ''">
-        {{ modoColar ? 'Buscar a página na wiki' : 'Colar o código da página ou uma ficha de dublagem' }}
+        {{ modoColar ? 'Buscar a página na wiki' : 'Colar uma ficha, o link do DubLanet ou o código da página' }}
       </button>
     </template>
 
@@ -355,6 +379,16 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
         A página cita {{ estudiosDaPagina.join(', ') }}. Quando a tabela separa os dubladores por estúdio,
         cada um já vem com o seu; o estúdio padrão vale para quem ficou sem.
       </p>
+      <!-- DubLanet: as respostas do tópico costumam corrigir ou completar a ficha (não entram sozinhas) -->
+      <details v-if="respostasDublanet.length" class="aviso m-t-sx">
+        <summary class="cursor-pointer">
+          O tópico tem {{ respostasDublanet.length }} {{ respostasDublanet.length === 1 ? 'resposta' : 'respostas' }} depois da ficha (correções?). Confira antes de importar.
+        </summary>
+        <div v-for="(r, i) in respostasDublanet" :key="i" class="m-t-sx">
+          <strong>{{ r.autor || 'Resposta' }}</strong>
+          <p class="resposta-dublanet m-0">{{ r.texto }}</p>
+        </div>
+      </details>
 
       <p v-if="nadaNovo" class="aviso">Nada novo nesta página: tudo o que ela traz já está cadastrado.</p>
 
@@ -514,4 +548,5 @@ svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted
 
 /* o campo divide a linha com o botão */
 .campo:not(.area) { flex: 1; min-width: 0; }
+.resposta-dublanet { white-space: pre-line; }
 </style>

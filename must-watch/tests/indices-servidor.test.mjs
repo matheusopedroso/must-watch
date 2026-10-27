@@ -40,7 +40,7 @@ test('cobertura conta obras, vínculos, origens e dubladores de dublagens/', () 
   ]
   assert.deepEqual(servidor.calcularCobertura(dublagens), {
     obras: 2, filmes: 1, series: 1, obrasWiki: 1, vinculos: 3, comEstudio: 1,
-    porOrigem: { manual: 1, ficha: 0, sugestao: 0, wiki: 1, sem: 1 }, dubladores: 2,
+    porOrigem: { manual: 1, ficha: 0, sugestao: 0, wiki: 1, dublanet: 0, sem: 1 }, dubladores: 2,
   })
 })
 

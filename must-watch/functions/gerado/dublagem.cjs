@@ -20,7 +20,8 @@ var ORIGENS_DUBLAGEM = [
 	"manual",
 	"ficha",
 	"sugestao",
-	"wiki"
+	"wiki",
+	"dublanet"
 ];
 var origemValida = (origem) => ORIGENS_DUBLAGEM.includes(origem) ? origem : null;
 //#endregion
@@ -468,6 +469,43 @@ function montarGravacoesDublagem(chave, entradas = [], obra = {}, extras = {}, {
 	return {
 		gravacoes,
 		locais
+	};
+}
+//#endregion
+//#region src/utils/fichaDublanet.js
+var BASE = "https://www.dublanet.com.br/comunidade";
+var MAX_TEXTO = 2e4;
+var MAX_RESPOSTAS = 10;
+var urlDoTopicoDublanet = (tid) => `${BASE}/showthread.php?tid=${Number(tid)}`;
+var urlArquivoDublanet = (tid) => `${BASE}/archive/index.php?thread-${Number(tid)}.html`;
+var ENTIDADES = {
+	amp: "&",
+	lt: "<",
+	gt: ">",
+	quot: "\"",
+	apos: "'",
+	nbsp: " "
+};
+var desescapar = (t) => t.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-z]+);/gi, (m, n) => ENTIDADES[n.toLowerCase()] ?? m);
+function textoDoPost(html) {
+	return desescapar(String(html).replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li)>/gi, "\n").replace(/<[^>]+>/g, "")).replace(/\[attachment=\d+\]/gi, "").split("\n").map((l) => l.replace(/\s+/g, " ").trim()).join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, MAX_TEXTO);
+}
+function fichaDoArquivoDublanet(html) {
+	const t = String(html || "");
+	const titulo = desescapar((t.match(/<div id="fullversion">[\s\S]*?<a [^>]*>([^<]+)<\/a>/i) || [])[1] || "").trim();
+	const posts = [...t.matchAll(/<div class="post">([\s\S]*?)<div class="message">([\s\S]*?)<\/div>\s*<\/div>/gi)].map((m) => ({
+		autor: desescapar((m[1].match(/<div class="author">[\s\S]*?<a [^>]*>([^<]+)<\/a>/i) || [])[1] || "").trim(),
+		texto: textoDoPost(m[2])
+	})).filter((p) => p.texto);
+	if (!posts.length) return null;
+	const [primeiro, ...resto] = posts;
+	return {
+		titulo: titulo.slice(0, 300),
+		ficha: primeiro.texto,
+		respostas: resto.slice(0, MAX_RESPOSTAS).map((p) => ({
+			autor: p.autor.slice(0, 80),
+			texto: p.texto.slice(0, 2e3)
+		}))
 	};
 }
 //#endregion
@@ -1720,7 +1758,7 @@ function planejarPendencias(itens = [], elenco = [], atoresComVoz = /* @__PURE__
 			original: item.original,
 			originais: item.originais,
 			personagem: item.personagem
-		}, elenco, { ficha: item.origem === "ficha" });
+		}, elenco, { ficha: item.origem !== "wiki" });
 		const ator = casou.ator;
 		if (!ator?.id) {
 			plano.restam.push(item);
@@ -2445,6 +2483,7 @@ exports.esquemaEstudio = esquemaEstudio;
 exports.esquemaObra = esquemaObra;
 exports.esquemaPessoa = esquemaPessoa;
 exports.esquemaTemporada = esquemaTemporada;
+exports.fichaDoArquivoDublanet = fichaDoArquivoDublanet;
 exports.fotoDaPessoa = fotoDaPessoa;
 exports.grafo = grafo;
 exports.htmlDaObra = htmlDaObra;
@@ -2489,6 +2528,8 @@ exports.tituloDaPessoa = tituloDaPessoa;
 exports.tituloDaTemporada = tituloDaTemporada;
 exports.tituloDoEpisodio = tituloDoEpisodio;
 exports.tituloDoEstudio = tituloDoEstudio;
+exports.urlArquivoDublanet = urlArquivoDublanet;
+exports.urlDoTopicoDublanet = urlDoTopicoDublanet;
 exports.urlset = urlset;
 exports.versoesTrocadas = versoesTrocadas;
 exports.vozesDaDublagem = vozesDaDublagem;

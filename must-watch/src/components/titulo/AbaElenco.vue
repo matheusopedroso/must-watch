@@ -17,6 +17,7 @@ import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import TagPessoa from '@/components/TagPessoa.vue'
 import { buscarNomesLatinos, nomeLatinoDe } from '@/services/nomesLatinos'
 import ModalAcoes from '@/components/ModalAcoes.vue'
+import { ehDaWiki } from '@/utils/fontes'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -195,7 +196,7 @@ watchDebounced(elencoAtual, (lista) => {
         <span v-if="fonteDublagem">
           Dados de dublagem:
           <a :href="fonteDublagem.url" target="_blank" rel="noopener">{{ fonteDublagem.nome }}</a>
-          (CC BY-SA)
+          <template v-if="ehDaWiki(fonteDublagem)">(CC BY-SA)</template>
         </span>
         <!-- admin: a importação foi sozinha; depois de olhar as vozes, marca como conferida -->
         <button v-if="ehAdmin && revisao === 'automatica'" class="marcar-conferida" type="button" :disabled="marcando" @click="marcarConferida">
