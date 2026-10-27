@@ -120,3 +120,43 @@ test('na lista de avisos: ligado por padrão, desliga em Ajustes e entra pela ur
   assert.equal(gerarAvisos({ saindo: [ultimoDia], tipos: { ...AVISOS_PADRAO, saindo: false } }).length, 0)
   assert.deepEqual([quandoSaiu(0, 'saindo'), quandoSaiu(1, 'saindo'), quandoSaiu(3, 'saindo')], ['Último dia', 'Sai amanhã', 'Sai em 3 dias'])
 })
+
+/* ── chegadas ("Chegou no streaming") ─────────────────────────────────────── */
+import { avisosDeChegada } from '@/utils/saindoDoStreaming'
+const { diaDe, juntarChegadas, podarChegadas } = require('../functions/saindoDoStreaming.js')
+
+test('chegada: o dia em que entrou (sem o segundo a menos das saídas), o mais recente por serviço', () => {
+  assert.equal(diaDe(1793242800), '2026-10-29')
+  const itens = juntarChegadas({}, {
+    shows: { a: { tmdbId: 'movie/5955' } },
+    changes: [
+      { changeType: 'new', itemType: 'show', showId: 'a', service: { name: 'HBO Max' }, streamingOptionType: 'subscription', timestamp: 1793156399 },
+      { changeType: 'new', itemType: 'show', showId: 'a', service: { name: 'HBO Max' }, streamingOptionType: 'subscription', timestamp: 1793242800 },
+      { changeType: 'expiring', itemType: 'show', showId: 'a', service: { name: 'Netflix' }, streamingOptionType: 'subscription', timestamp: 1793242800 },
+      { changeType: 'new', itemType: 'show', showId: 'a', service: { name: 'Apple TV' }, streamingOptionType: 'buy', timestamp: 1793242800 },
+    ],
+  })
+  assert.deepEqual(itens['filme:5955'], [{ s: 'HBO Max', d: '2026-10-29' }])
+})
+
+test('as chegadas guardadas ficam só 7 dias', () => {
+  const agora = new Date('2026-10-27T12:00:00-03:00').getTime()
+  const podadas = podarChegadas({ 'filme:1': [{ s: 'Netflix', d: '2026-10-19' }, { s: 'Prime Video', d: '2026-10-20' }], 'filme:2': [{ s: 'Netflix', d: '2026-10-10' }] }, agora)
+  assert.deepEqual(podadas, { 'filme:1': [{ s: 'Prime Video', d: '2026-10-20' }] })
+})
+
+test('aviso de chegada: só os guardados, dos últimos 7 dias, com os serviços do dia mais recente', () => {
+  const chegadas = {
+    'filme:1': [{ s: 'Netflix', d: '2026-10-25' }, { s: 'Prime Video', d: '2026-10-27' }],
+    'serie:2': [{ s: 'HBO Max', d: '2026-10-15' }], // faz mais de 7 dias
+    'filme:9': [{ s: 'Netflix', d: '2026-10-27' }], // ninguém guardou
+  }
+  const guardados = [{ chave: 'filme:1', titulo: 'A', poster: '/a.jpg' }, { chave: 'serie:2', titulo: 'B' }]
+  const avisos = avisosDeChegada(chegadas, guardados, HOJE)
+  assert.deepEqual(avisos.map((a) => [a.chave, a.dias, a.rotulo, a.imagem]), [['chegou:filme:1:2026-10-27', 0, 'Chegou ao catálogo: Prime Video', '/a.jpg']])
+  assert.equal(destinoDoAviso(avisos[0]), null)
+  assert.equal(quandoSaiu(0, 'chegou'), 'Entrou hoje')
+  assert.equal(AVISOS_PADRAO.chegou, true)
+  assert.equal(gerarAvisos({ chegadas: avisos, agora: HOJE, tipos: { ...AVISOS_PADRAO, chegou: false } }).length, 0)
+  assert.deepEqual(avisosDeChegada(null, guardados, HOJE), [])
+})

@@ -9,6 +9,7 @@
  *     das obras com voz (1 leitura por dia); só o que mudou fica no aparelho (utils/agoraDubladas.js)
  *   - "Saindo do streaming": o Quero ver e as listas contra indices/saindoDoStreaming (a mesma
  *     leitura do dia da faixa da Início, utils/saindoDoStreaming.js); vira aviso nos últimos 3 dias
+ *   - "Chegou no streaming": o mesmo documento, com o que entrou nos catálogos nos últimos 7 dias
  * "Já vi este aviso" fica só no aparelho (mustwatch:avisos-vistos): abrir a aba Avisos marca todos.
  * Regras em utils/inicio.js (faixa) e utils/avisos.js (avisos).
  */
@@ -27,8 +28,9 @@ import { avisosDeDublagens, gerarAvisos, novasDublagens } from '@/utils/avisos'
 import { atualizarAgoraDubladas, avisosDeAgoraDubladas, titulosGuardados } from '@/utils/agoraDubladas'
 import { useListasStore } from '@/stores/listas'
 import { useObrasDubladas } from '@/composables/useObrasDubladas'
+import { chaveDaMidia } from '@/utils/vozes'
 import { carregarSaindoDoStreaming } from '@/repositorios/indices'
-import { avisosDeSaida, guardadosSemRepetir, saidasDosGuardados } from '@/utils/saindoDoStreaming'
+import { avisosDeChegada, avisosDeSaida, guardadosSemRepetir, saidasDosGuardados } from '@/utils/saindoDoStreaming'
 
 /* { ids: "7339,mw-ana", novas: [...] } de hoje: seguir ou deixar de seguir alguém relê */
 const novasGuardadas = cacheDiario('mustwatch:novas-dublagens')
@@ -59,7 +61,7 @@ export const useAvisosStore = defineStore('avisos', () => {
   const resumos = ref([])       // séries que você vê
   const dadosSeguidos = ref({}) // chave do acompanhado -> resumo da série / estreia do filme
   const novas = ref([])         // títulos novos com a voz de quem você segue
-  const saidas = ref(null)      // indices/saindoDoStreaming.itens (null: não leu)
+  const catalogo = ref(null)    // indices/saindoDoStreaming: { itens (saídas), chegadas } (null: não leu)
   const carregado = ref(false)
   const vistos = useLocalStorage('mustwatch:avisos-vistos', [])
   const agoraDubladas = useLocalStorage('mustwatch:agora-dubladas', null, { serializer: StorageSerializers.object })
@@ -80,11 +82,12 @@ export const useAvisosStore = defineStore('avisos', () => {
     acompanhamento.listaAcompanhando().filter((a) => a.tipo !== 'dublador').map((a) => ({ ...a, chave: a.tipo === 'filme' ? a.chave : `serie:${a.id}` })),
   ))
 
-  // "Saindo do streaming": o Quero ver e as listas (os mesmos da faixa da Início)
+  // "Saindo do streaming" e "Chegou no streaming": o Quero ver e as listas (os mesmos da faixa da Início)
   const guardadosSaindo = computed(() => guardadosSemRepetir(listas.queroVer, ...listas.listas.map((l) => l.itens || [])))
-  async function conferirSaindo() {
-    if (config.avisos?.saindo === false || !guardadosSaindo.value.length) return
-    saidas.value = (await carregarSaindoDoStreaming())?.itens || null
+  const querCatalogo = () => (config.avisos?.saindo !== false || config.avisos?.chegou !== false) && guardadosSaindo.value.length > 0
+  async function conferirCatalogo() {
+    if (!querCatalogo()) return
+    catalogo.value = (await carregarSaindoDoStreaming()) || null
   }
 
   /* "Agora com dublagem": compara com o índice do dia (baixado só para quem tem algo guardado e o aviso ligado) */
@@ -102,7 +105,7 @@ export const useAvisosStore = defineStore('avisos', () => {
       Promise.all(seguidos.value.map((a) => (a.tipo === 'filme' ? estreiaDoFilme(a.id) : resumoSerie(a.id)).catch(() => null))),
       lerNovasDublagens(acompanhamento.listaDubladoresSeguidos()).catch(() => []),
       conferirDubladas().catch(() => {}),
-      conferirSaindo().catch(() => {}),
+      conferirCatalogo().catch(() => {}),
     ])
     if (meu !== token) return
     novas.value = dublagens
@@ -118,8 +121,8 @@ export const useAvisosStore = defineStore('avisos', () => {
     if (iniciado) carregar()
   })
   // ligou o aviso ou guardou o 1º título depois de abrir: lê (da cópia do dia, se já tiver)
-  watch(() => config.avisos?.saindo !== false && guardadosSaindo.value.length > 0, (sim) => {
-    if (sim && iniciado && saidas.value === null) conferirSaindo().catch(() => {})
+  watch(querCatalogo, (sim) => {
+    if (sim && iniciado && catalogo.value === null) conferirCatalogo().catch(() => {})
   })
   function iniciar() {
     if (iniciado) return
@@ -143,7 +146,8 @@ export const useAvisosStore = defineStore('avisos', () => {
     tipos: config.avisos,
     dublagens: avisosDeDublagens(novas.value),
     dubladas: avisosDeAgoraDubladas(agoraDubladas.value?.novas),
-    saindo: avisosDeSaida(saidasDosGuardados(saidas.value, guardadosSaindo.value).filter((m) => !historico.jaAssistiu(m.chave))),
+    saindo: avisosDeSaida(saidasDosGuardados(catalogo.value?.itens, guardadosSaindo.value).filter((m) => !historico.jaAssistiu(m.chave))),
+    chegadas: avisosDeChegada(catalogo.value?.chegadas, guardadosSaindo.value.filter((m) => !historico.jaAssistiu(chaveDaMidia(m)))),
   }))
   const vistosSet = computed(() => new Set(vistos.value))
   const naoVistos = computed(() => avisos.value.filter((a) => !vistosSet.value.has(a.chave)))

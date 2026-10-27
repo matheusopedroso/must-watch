@@ -93,9 +93,10 @@ export async function carregarVozesDasObrasFirebase(chaves = []) {
 }
 
 /*
- * "Saindo do streaming" (Início): indices/saindoDoStreaming (rotina de segunda,
- * functions/saindoDoStreaming.js). 1 leitura por aparelho por dia; o cruzamento com o Quero ver e
- * as listas é no aparelho (utils/saindoDoStreaming.js). → { atualizadoEm, itens } ou null.
+ * Saídas e chegadas dos streamings (faixa "Saindo do streaming" da Início e os avisos):
+ * indices/saindoDoStreaming (rotinas em functions/saindoDoStreaming.js). 1 leitura por aparelho
+ * por dia; o cruzamento com o Quero ver e as listas é no aparelho (utils/saindoDoStreaming.js).
+ * → { atualizadoEm, itens (saídas), chegadas } ou null.
  */
 const cacheSaindoDoStreaming = cacheDiario('mustwatch:saindo-do-streaming')
 let pedidoSaindo = null
@@ -110,7 +111,7 @@ export function carregarSaindoDoStreamingFirebase() {
   // as faixas da Início montam juntas: um pedido só por sessão (falhou: tenta de novo na próxima)
   pedidoSaindo ||= lerIndice('saindoDoStreaming')
     .then((doc) => {
-      const dados = doc ? { atualizadoEm: Number(doc.atualizadoEm) || 0, itens: doc.itens || {} } : null
+      const dados = doc ? { atualizadoEm: Number(doc.atualizadoEm) || 0, itens: doc.itens || {}, chegadas: doc.chegadas || {} } : null
       if (dados) cacheSaindoDoStreaming.guardar(dados)
       return dados
     })

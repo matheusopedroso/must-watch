@@ -1,9 +1,11 @@
 /*
  * "Saindo do streaming" (faixa da Início, components/SaindoDoStreaming.vue): os títulos do Quero
  * ver e das listas que saem de um catálogo de assinatura ou grátis nos próximos 30 dias. Os dos
- * últimos 3 dias também viram aviso (sininho e Ajustes → Avisos, stores/avisos.js).
+ * últimos 3 dias também viram aviso (sininho e Ajustes → Avisos, stores/avisos.js), e o que ENTROU
+ * num catálogo nos últimos 7 dias vira o aviso "Chegou no streaming".
  * O índice vem do servidor (indices/saindoDoStreaming, functions/saindoDoStreaming.js):
- *   itens: { 'filme:123': [{ s: 'Netflix', d: '2026-11-02' }] }   d = o ÚLTIMO dia no catálogo
+ *   itens:    { 'filme:123': [{ s: 'Netflix', d: '2026-11-02' }] }   d = o ÚLTIMO dia no catálogo
+ *   chegadas: { 'filme:123': [{ s: 'Netflix', d: '2026-10-25' }] }   d = o dia em que entrou
  * O cruzamento é aqui, no aparelho: nada sobre as listas de ninguém sai dele.
  * Só regra; testes em tests/saindo-do-streaming.test.mjs.
  */
@@ -77,3 +79,37 @@ export const avisosDeSaida = (saindo = [], janela = JANELA_AVISO_SAINDO) => sain
       imagem: m.fundo || m.poster || null,
     }
   })
+
+/*
+ * "Chegou no streaming": os guardados que entraram num catálogo nos últimos `janela` dias
+ * → avisos, um por título (os serviços do dia mais recente juntos). Chave com o dia: se o título
+ * sair e voltar, é aviso novo.
+ */
+export const JANELA_AVISO_CHEGADA = 7
+export function avisosDeChegada(chegadas, guardados = [], agora = Date.now(), janela = JANELA_AVISO_CHEGADA) {
+  if (!chegadas || typeof chegadas !== 'object') return []
+  const saida = []
+  for (const item of guardados) {
+    const chave = chaveDaMidia(item)
+    const recentes = (chegadas[chave] || []).filter((x) => {
+      const dias = diasDesde(x?.d, agora)
+      return x?.s && dias !== null && dias <= 0 && dias >= -janela
+    })
+    if (!recentes.length) continue
+    const dia = recentes.map((x) => x.d).sort().at(-1)
+    const [tipo, id] = chave.split(':')
+    saida.push({
+      chave: `chegou:${chave}:${dia}`,
+      tipo: 'chegou',
+      chaveTitulo: chave,
+      id: Number(id) || null,
+      midiaTipo: tipo,
+      titulo: item.titulo || '',
+      rotulo: `Chegou ao catálogo: ${infoDaSaida(recentes.filter((x) => x.d === dia))}`,
+      data: dia,
+      dias: diasDesde(dia, agora),
+      imagem: item.fundo || item.poster || null,
+    })
+  }
+  return saida
+}

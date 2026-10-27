@@ -9,6 +9,7 @@
  *   dublada   título das suas listas que ganhou dublagem no app (utils/agoraDubladas.js)
  *   saindo    título das suas listas perto de sair de um streaming (utils/saindoDoStreaming.js):
  *             o único que olha para a FRENTE (dias >= 0), e entra na ordem pela urgência
+ *   chegou    título das suas listas que entrou num streaming (utils/saindoDoStreaming.js)
  * Testes em tests/avisos.test.mjs.
  */
 import { diasDesde } from '@/utils/inicio'
@@ -19,8 +20,9 @@ export const TIPOS_AVISO = [
   { id: 'dublagem', rotulo: 'Vozes que você segue', descricao: 'Título novo com a voz de um dublador que você segue.' },
   { id: 'dublada', rotulo: 'Agora com dublagem', descricao: 'Título das suas listas que ganhou dublagem no app.' },
   { id: 'saindo', rotulo: 'Saindo do streaming', descricao: 'Título das suas listas nos últimos dias de um catálogo.' },
+  { id: 'chegou', rotulo: 'Chegou no streaming', descricao: 'Título das suas listas que entrou num catálogo de assinatura ou grátis.' },
 ]
-export const AVISOS_PADRAO = { episodio: true, estreia: true, dublagem: true, dublada: true, saindo: true }
+export const AVISOS_PADRAO = { episodio: true, estreia: true, dublagem: true, dublada: true, saindo: true, chegou: true }
 
 const DIA_MS = 86_400_000
 
@@ -67,11 +69,12 @@ function avisoDoEpisodio(serie, ep, { vistos, agora, janela, titulo, poster }) {
  *   dublagens:    avisosDeDublagens() dos dubladores que você segue
  *   dubladas:     avisosDeAgoraDubladas() — títulos das suas listas que ganharam dublagem
  *   saindo:       avisosDeSaida() — títulos das suas listas nos últimos dias de um catálogo
+ *   chegadas:     avisosDeChegada() — títulos das suas listas que entraram num catálogo
  *   tipos:        { episodio, estreia, dublagem } — false esconde aquele tipo
  */
 export function gerarAvisos({
   resumos = [], vistos = {}, acompanhados = [], dados = {}, jaVisto = () => false,
-  agora = Date.now(), tipos = AVISOS_PADRAO, janela = 7, dublagens = [], dubladas = [], saindo = [],
+  agora = Date.now(), tipos = AVISOS_PADRAO, janela = 7, dublagens = [], dubladas = [], saindo = [], chegadas = [],
 } = {}) {
   const porChave = new Map()
   const juntar = (aviso) => {
@@ -105,6 +108,7 @@ export function gerarAvisos({
   for (const a of dublagens || []) juntar(a)
   for (const a of dubladas || []) juntar(a)
   for (const a of saindo || []) juntar(a)
+  for (const a of chegadas || []) juntar(a)
 
   return [...porChave.values()]
     .filter((a) => tipos?.[a.tipo] !== false)
@@ -128,7 +132,7 @@ export function destinoDoAviso(a) {
  */
 export function quandoSaiu(dias, tipo = null) {
   if (tipo === 'saindo') return dias === 0 ? 'Último dia' : dias === 1 ? 'Sai amanhã' : `Sai em ${dias} dias`
-  const verbo = tipo === 'dublagem' || tipo === 'dublada' ? 'Entrou' : 'Saiu'
+  const verbo = tipo === 'dublagem' || tipo === 'dublada' || tipo === 'chegou' ? 'Entrou' : 'Saiu'
   if (dias === 0) return `${verbo} hoje`
   if (dias === -1) return `${verbo} ontem`
   return `Há ${Math.abs(dias)} dias`

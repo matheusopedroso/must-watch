@@ -1,8 +1,9 @@
 <script setup>
 /*
- * Admin → Sistema → Integrações → "Saindo do streaming": a faixa da Início é montada toda segunda
- * às 6h10 (functions/saindoDoStreaming.js), com a cota da Streaming Availability (~10 consultas).
- * "Atualizar agora" monta na hora (logo depois do deploy). Só chama o servidor ao tocar.
+ * Admin → Sistema → Integrações → "Saindo e chegando no streaming": as saídas (faixa da Início)
+ * são montadas toda segunda às 6h10 e as chegadas todo dia às 6h20 (functions/saindoDoStreaming.js),
+ * com a cota da Streaming Availability. "Atualizar agora" roda as duas na hora (logo depois do
+ * deploy). Só chama o servidor ao tocar.
  */
 import { ref } from 'vue'
 import { chamarFuncaoFirebase } from '@/services/firebase/base'
@@ -23,7 +24,7 @@ async function atualizar() {
       return
     }
     esquecerSaindoDoStreaming()
-    ui.avisar(`${plural(r?.titulos || 0, 'título sai', 'títulos saem')} nos próximos 30 dias (${plural(r?.consultas || 0, 'consulta', 'consultas')}) ✓`)
+    ui.avisar(`${plural(r?.titulos || 0, 'título sai', 'títulos saem')} nos próximos 30 dias e ${plural(r?.chegadas || 0, 'chegou', 'chegaram')} na última semana (${plural(r?.consultas || 0, 'consulta', 'consultas')}) ✓`)
   } catch (erro) {
     ui.avisar(erro?.message || 'Não deu para atualizar agora.', { icone: 'aviso' })
   } finally {
@@ -34,11 +35,12 @@ async function atualizar() {
 
 <template>
   <section class="cartao d-grid gap-sx">
-    <h2 class="m-0">Saindo do streaming</h2>
+    <h2 class="m-0">Saindo e chegando no streaming</h2>
     <p class="texto m-0">
-      A faixa da Início com o que sai da Netflix, do Prime Video, da HBO Max… nos próximos 30 dias, cruzada no aparelho
-      com o Quero ver e as listas de cada um. Atualiza sozinha toda segunda às 6h10, com a cota da Streaming
-      Availability (cerca de 10 consultas).
+      O que sai da Netflix, do Prime Video, da HBO Max… nos próximos 30 dias (faixa da Início e aviso) e o que entrou
+      nesses catálogos na última semana (aviso), cruzados no aparelho com o Quero ver e as listas de cada um. As saídas
+      atualizam toda segunda às 6h10 e as chegadas todo dia às 6h20, com a cota da Streaming Availability (cerca de
+      90 consultas por mês).
     </p>
     <button class="btn-secundario pequeno justify-self-start" type="button" :disabled="ocupado" @click="atualizar">
       {{ ocupado ? 'Atualizando…' : 'Atualizar agora' }}
