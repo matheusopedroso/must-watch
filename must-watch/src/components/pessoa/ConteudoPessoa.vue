@@ -15,6 +15,7 @@ import { RouterLink } from 'vue-router'
 import { rotaEstudio } from '@/utils/rotasPessoa'
 import { slugEstudio } from '@/utils/nomeEstudio'
 import { conhecidoPor, dublagensRecentes, estudiosFrequentes, fichaDaPessoa } from '@/utils/detalhesPessoa'
+import { redesDoPerfil } from '@/utils/perfilDublagem'
 import { plural } from '@/utils/midia'
 import CabecalhoSecao from '@/components/CabecalhoSecao.vue'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
@@ -31,7 +32,7 @@ const props = defineProps({
   vozes: { type: Array, default: () => [] },          // quem já dublou esta pessoa
   direcaoDublagem: { type: Array, default: () => [] }, // obras em que dirigiu a dublagem (indices/creditosFicha)
   traducao: { type: Array, default: () => [] },        // obras em que traduziu
-  links: { type: Object, default: () => ({}) },        // { instagram, x, imdb, wikipedia } do Wikidata
+  links: { type: Object, default: () => ({}) },        // { instagram, x, imdb, wikipedia } do Wikidata (+ as redes do perfilDublagem)
   // no computador a ficha vai no cartão ao lado do topo (PessoaView): aqui ela some, para não repetir
   semFicha: { type: Boolean, default: false },
   // o perfil profissional da Dublagem Wiki (utils/perfilDublagem.js): uma linha da ficha que abre o modal
@@ -48,7 +49,15 @@ const SITES = [
   { id: 'imdb', rotulo: 'IMDb' },
   { id: 'wikipedia', rotulo: 'Wikipédia' },
 ]
-const linksDaPessoa = computed(() => SITES.filter((s) => typeof props.links?.[s.id] === 'string').map((s) => ({ ...s, url: props.links[s.id] })))
+/*
+ * Depois da Wikipédia, as redes do perfil profissional (Dublagem Wiki: Instagram, YouTube, TikTok…,
+ * utils/perfilDublagem.js) — a que o Wikidata já trouxe (Instagram, X) não se repete.
+ */
+const linksDaPessoa = computed(() => {
+  const doWikidata = SITES.filter((s) => typeof props.links?.[s.id] === 'string').map((s) => ({ ...s, url: props.links[s.id] }))
+  const ja = new Set(doWikidata.map((l) => l.id))
+  return [...doWikidata, ...redesDoPerfil(props.perfilDublagem).filter((r) => !ja.has(r.id))]
+})
 const emit = defineEmits(['abrir-voz', 'ver-tudo', 'acao'])
 
 const LIMITE_VOZES = 20 // num trilho, como as faixas de títulos
