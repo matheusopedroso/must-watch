@@ -6,18 +6,25 @@
  * depois de onde parou. A lógica toda está em composables/useImportacaoLote.js (motor em
  * composables/motorImportacaoLote.js, regras em utils/importacaoLote.js). Embaixo, o "Completar
  * versões pela wiki" das obras já importadas (components/admin/CompletarVersoes.vue).
+ * Gravações do dia: perto do limite grátis do Firestore, pausa e continua quando a franquia renova
+ * (4h em Brasília); "Começar de madrugada" já começa esperando (utils/franquiaDiaria.js).
  */
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import NumerosDoLote from '@/components/admin/NumerosDoLote.vue'
 import RegistroDoLote from '@/components/admin/RegistroDoLote.vue'
 import CompletarVersoes from '@/components/admin/CompletarVersoes.vue'
 import { useImportacaoLote } from '@/composables/useImportacaoLote'
 import { CATEGORIAS, LIMITE_VISTAS } from '@/utils/importacaoLote'
+import { proximaRenovacao } from '@/utils/franquiaDiaria'
 
 const {
-  estado, registro, rodando, atual, retomadoDoBanco, buscandoErros, jaComecou, totalVistas,
+  estado, registro, rodando, esperando, gravacoes, limite, atual, retomadoDoBanco, buscandoErros, jaComecou, totalVistas,
   iniciar, pausar, trocarCategoria, recomecar, esquecerVistas, refazerErros, comecarAPartirDe,
 } = useImportacaoLote()
+
+const mil = (n) => `${(n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`
+// a hora em que a franquia renova, no relógio daqui (4h em Brasília; 5h fora do horário de verão dos EUA)
+const renova = computed(() => new Date(proximaRenovacao()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }))
 
 /* começar a partir de um título (ex.: depois de limpar tudo, retomar de onde parou) */
 const tituloInicio = ref('')
@@ -48,15 +55,21 @@ function usarTitulo() {
       </div>
 
       <div class="acoes">
-        <button v-if="!rodando" class="btn-principal" type="button" @click="iniciar">
+        <button v-if="!rodando" class="btn-principal" type="button" @click="iniciar()">
           {{ jaComecou ? 'Continuar' : 'Iniciar' }}
         </button>
-        <button v-else class="btn-principal" type="button" @click="pausar">Pausar</button>
+        <button v-else class="btn-principal" type="button" @click="pausar">{{ esperando ? 'Cancelar a espera' : 'Pausar' }}</button>
+        <button v-if="!rodando" class="btn-secundario" type="button" :title="`Espera a franquia grátis do dia renovar (${renova}) e começa sozinho`" @click="iniciar({ madrugada: true })">
+          Começar de madrugada
+        </button>
         <button class="btn-secundario" type="button" :disabled="rodando || !jaComecou" @click="recomecar">Recomeçar</button>
         <button class="btn-secundario" type="button" :disabled="rodando || buscandoErros" title="Tenta de novo as páginas que deram erro (lista da Auditoria)" @click="refazerErros">
           {{ buscandoErros ? 'Buscando…' : 'Refazer os erros' }}
         </button>
       </div>
+      <p class="memoria">
+        Gravações hoje: ~{{ mil(gravacoes) }} de {{ mil(limite) }} (a franquia grátis renova às {{ renova }}). Perto do limite, pausa e continua sozinho depois.
+      </p>
       <p class="memoria">
         {{ totalVistas }} páginas recentes lembradas neste navegador (até {{ LIMITE_VISTAS }}); as já importadas são puladas pelo banco.
         <button v-if="totalVistas" class="link" type="button" :disabled="rodando" @click="esquecerVistas">Esquecer</button>
@@ -81,7 +94,7 @@ function usarTitulo() {
         <span v-if="rodando" class="giro" aria-hidden="true"></span>
         {{ rodando ? `Processando: ${atual}` : atual }}
       </p>
-      <p v-if="rodando" class="dica">Deixe esta aba aberta. Dá para usar outras abas enquanto isso.</p>
+      <p v-if="rodando" class="dica">Deixe esta aba aberta{{ esperando ? ' e o computador acordado (sem suspender)' : '' }}. Dá para usar outras abas enquanto isso.</p>
     </section>
 
     <NumerosDoLote :totais="estado.totais" />

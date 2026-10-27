@@ -7,9 +7,14 @@
  * Percorre uma categoria da Dublagem Wiki em blocos de 50, pula o que já foi feito (memória
  * deste navegador + consulta ao banco, sem abrir a página) e importa uma página por vez. O
  * progresso fica no navegador e no Firestore: dá para pausar, fechar a aba e continuar.
+ *
+ * Franquia diária (utils/franquiaDiaria.js): perto do limite de gravações grátis do dia, espera a
+ * franquia renovar (4h em Brasília) e continua sozinho; "Começar de madrugada" já começa esperando.
+ * A espera é em passos de 30 s: pausar funciona na hora. Com a aba aberta e o computador acordado.
  */
 import { computed, ref } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
+import { FOLGA_DEPOIS_DA_RENOVACAO, LIMITE_DA_IMPORTACAO, proximaRenovacao } from '@/utils/franquiaDiaria'
 import {
   LIMITE_VISTAS, MAX_ERROS_SEGUIDOS, MAX_REGISTRO, MOTIVO_AUDITORIA, PAUSA_ENTRE_PAGINAS, SALVAR_A_CADA,
   avisoErrosNaFila, categoriaPorNome, entradaDoRegistro, estadoInicial, estadoRetomado, jaComecou as comecou,
@@ -26,8 +31,12 @@ import {
  *   registrarProblema(problema), resolverProblema({ chave, pagina }), idAuditoria(pagina)
  *   confirmar({ titulo, mensagem, confirmar }) → boolean
  *   dormir(ms)
+ *   gravacoesHoje() → número (opcional; sem ele, não há limite), agora() → ms (opcional)
+ *   limiteGravacoes (opcional, padrão LIMITE_DA_IMPORTACAO)
  * }
  */
+const PASSO_DA_ESPERA = 30_000
+const hora = (ms) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 export function criarImportacaoLote(deps) {
   const estado = useLocalStorage('mustwatch:importacao-lote', estadoInicial(), { mergeDefaults: true })
   // páginas já vistas neste navegador (as mais recentes): título -> { status, em }
@@ -35,7 +44,13 @@ export function criarImportacaoLote(deps) {
   // últimas páginas processadas — guardadas no navegador para aparecerem ao voltar
   const registro = useLocalStorage('mustwatch:importacao-lote-registro', [], { onError: () => { registro.value = registro.value.slice(0, 10) } })
 
+  const agora = deps.agora || Date.now
+  const limite = deps.limiteGravacoes ?? LIMITE_DA_IMPORTACAO
+  const gravacoesHoje = () => (deps.gravacoesHoje ? deps.gravacoesHoje() : 0)
+
   const rodando = ref(false)
+  const esperando = ref(0) // ms em que volta a importar (0 = não está esperando a franquia)
+  const gravacoes = ref(gravacoesHoje()) // da franquia de hoje, para a tela
   const atual = ref('')
   const retomadoDoBanco = ref(false)
   const buscandoErros = ref(false)
@@ -113,13 +128,39 @@ export function criarImportacaoLote(deps) {
     return true
   }
 
-  async function iniciar() {
+  /* espera até `ate` (ms) em passos curtos; → false se pausaram no meio */
+  async function esperarAte(ate, texto) {
+    esperando.value = ate
+    salvarProgresso()
+    while (!parar && agora() < ate) {
+      atual.value = texto
+      await deps.dormir(Math.min(PASSO_DA_ESPERA, ate - agora()))
+    }
+    esperando.value = 0
+    gravacoes.value = gravacoesHoje()
+    return !parar
+  }
+  const quandoRenova = () => proximaRenovacao(agora()) + FOLGA_DEPOIS_DA_RENOVACAO
+
+  /* madrugada: true começa só depois que a franquia do dia renovar */
+  async function iniciar({ madrugada = false } = {}) {
     if (rodando.value) return
     rodando.value = true
     parar = false
     let errosSeguidos = 0
     try {
+      if (madrugada) {
+        const ate = quandoRenova()
+        if (!(await esperarAte(ate, `Agendado: começa às ${hora(ate)}, quando a franquia de gravações renova. Deixe a aba aberta e o computador acordado.`))) return
+      }
       while (!parar) {
+        // perto do limite grátis de hoje: espera renovar e continua sozinho
+        gravacoes.value = gravacoesHoje()
+        if (gravacoes.value >= limite) {
+          const ate = quandoRenova()
+          if (!(await esperarAte(ate, `Pausado até ${hora(ate)}: ${gravacoes.value.toLocaleString('pt-BR')} gravações hoje, perto do limite grátis. Continua sozinho com a aba aberta.`))) break
+          continue
+        }
         if (!estado.value.fila.length) {
           if (!(await proximoBloco())) break
           if (!estado.value.fila.length) continue
@@ -139,6 +180,7 @@ export function criarImportacaoLote(deps) {
           }
         }
         estado.value.fila = estado.value.fila.slice(1)
+        gravacoes.value = gravacoesHoje()
         if (estado.value.totais.processadas % SALVAR_A_CADA === 0) salvarProgresso()
         await deps.dormir(PAUSA_ENTRE_PAGINAS)
       }
@@ -146,6 +188,7 @@ export function criarImportacaoLote(deps) {
       atual.value = `Pausado: não foi possível listar as páginas (${erro?.message || erro}).`
     } finally {
       rodando.value = false
+      esperando.value = 0
       salvarProgresso()
       if (estado.value.terminou && !estado.value.fila.length) atual.value = 'Categoria concluída ✓'
       else if (parar) atual.value = 'Pausado.'
@@ -154,7 +197,7 @@ export function criarImportacaoLote(deps) {
 
   function pausar() {
     parar = true
-    atual.value = 'Pausando depois desta página…'
+    atual.value = esperando.value ? 'Pausado.' : 'Pausando depois desta página…'
   }
   /* saiu da tela: termina a página atual e para (sem mexer no aviso) */
   function interromper() { parar = true }
@@ -236,7 +279,7 @@ export function criarImportacaoLote(deps) {
   }
 
   return {
-    estado, registro, rodando, atual, retomadoDoBanco, buscandoErros, categoriaAtual, jaComecou, totalVistas,
+    estado, registro, rodando, esperando, gravacoes, limite, atual, retomadoDoBanco, buscandoErros, categoriaAtual, jaComecou, totalVistas,
     iniciar, pausar, interromper, retomarDoBanco, trocarCategoria, recomecar, esquecerVistas, refazerErros, comecarAPartirDe,
   }
 }

@@ -14,6 +14,7 @@ import { listarProblemasDublagem } from '@/repositorios/auditoria'
 import { importarPaginaDaWiki } from '@/services/importacaoEmLote'
 import { idAuditoriaPagina, registrarProblemaDublagem, resolverProblemaDublagem } from '@/services/auditoriaDublagens'
 import { criarImportacaoLote } from '@/composables/motorImportacaoLote'
+import { gravacoesDeHoje } from '@/services/contadorGravacoes'
 
 export function useImportacaoLote() {
   const dublagens = useDublagensStore()
@@ -33,6 +34,7 @@ export function useImportacaoLote() {
     idAuditoria: idAuditoriaPagina,
     confirmar: (opcoes) => ui.confirmar({ grupo: 'Importar dublagens', ...opcoes }),
     dormir: (ms) => new Promise((r) => setTimeout(r, ms)),
+    gravacoesHoje: gravacoesDeHoje,
   })
 
   onMounted(lote.retomarDoBanco)

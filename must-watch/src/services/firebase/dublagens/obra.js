@@ -9,6 +9,8 @@ import { avisoDosLimites, conferirLimites, gravacoesComLimite } from '@/utils/li
 import { firebaseConfigurado, obterContextoFirestore } from '../base.js'
 import { juntarNoIndiceLocais } from '../pessoas.js'
 import { dublagemInicial } from '@/services/dadosIniciais'
+import { anotarGravacoes } from '@/services/contadorGravacoes'
+import { custoDasGravacoes } from '@/utils/franquiaDiaria'
 
 // as regras das gravações moraram aqui; os outros serviços continuam importando daqui
 export { REVISOES, chaveIndiceDublagem, idValidoDublagem, numeroPositivo } from '@/utils/gravacoesDublagem'
@@ -131,6 +133,8 @@ export async function salvarDublagensEmLoteFirebase(chave, entradas = [], obra =
     for (const [caminho, valor] of lote) batch.set(doc(contexto.db, ...caminho.split('/')), valor, { merge: true })
     try {
       await batch.commit()
+      // conta na franquia diária (a importação em lote pausa perto do limite: utils/franquiaDiaria.js)
+      anotarGravacoes(custoDasGravacoes(lote.map(([caminho]) => caminho)))
     } catch (erro) {
       if (erro?.code !== 'permission-denied') throw erro
       const motivo = await motivoDaRecusa(contexto, lote, obra)

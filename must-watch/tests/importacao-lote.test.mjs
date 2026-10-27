@@ -196,3 +196,31 @@ test('refazer os erros: voltam para o começo da fila, mesmo se lembrados aqui',
   await lote.refazerErros()
   assert.equal(lote.atual.value, 'Nenhuma página com erro para refazer ✓')
 })
+
+test('franquia: perto do limite de gravações espera renovar e continua; de madrugada já começa esperando', async () => {
+  const { deps, chamadas } = wiki({ blocos: { inicio: { titulos: ['A', 'B', 'C'] } } })
+  let relogio = Date.UTC(2026, 9, 27, 15, 0) // 12h em Brasília
+  let hoje = 14_990
+  deps.agora = () => relogio
+  deps.dormir = async (ms) => { relogio += ms }
+  deps.gravacoesHoje = () => hoje
+  deps.importarPagina = async (pagina) => { chamadas.importar.push(pagina); hoje += 20; return { status: 'importado', atores: 1 } }
+  const renova = Date.UTC(2026, 9, 28, 7, 0)
+  deps.limiteGravacoes = 15_000
+  deps.dormir = async (ms) => { relogio += ms; if (relogio >= renova) hoje = 0 }
+  const lote = criarImportacaoLote(deps)
+  await lote.iniciar()
+  // A gravou e passou do limite: B e C só depois da renovação (+5 min)
+  assert.deepEqual(chamadas.importar, ['A', 'B', 'C'])
+  assert.ok(relogio >= renova + 5 * 60_000)
+  assert.equal(lote.esperando.value, 0)
+
+  // de madrugada: começa depois da próxima renovação; pausar durante a espera não importa nada
+  const outro = wiki({ blocos: { inicio: { titulos: ['X'] } } })
+  let t = Date.UTC(2026, 9, 27, 20, 0)
+  outro.deps.agora = () => t
+  const segundo = criarImportacaoLote({ ...outro.deps, dormir: async (ms) => { t += ms; segundo.pausar() } })
+  await segundo.iniciar({ madrugada: true })
+  assert.deepEqual(outro.chamadas.importar, [])
+  assert.equal(segundo.atual.value, 'Pausado.')
+})
