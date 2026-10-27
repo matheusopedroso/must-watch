@@ -5,11 +5,16 @@
  * Testes em tests/vozes-da-obra.test.mjs.
  */
 
-/* grupos [{ ator, dubladores }] → [{ id, dublador, personagens: [nomes] }] */
+import { personagemPtBr } from './personagem'
+
+/*
+ * grupos [{ ator, dubladores }] → [{ id, dublador, personagens: [nomes] }]
+ * Quem faz a si mesmo (reality, documentário) não tem personagem: vale o nome da pessoa.
+ */
 export function cartoesPorDublador(grupos = [], idDe = () => null) {
   const porId = new Map()
   for (const g of grupos) {
-    const personagem = g?.ator?.personagem || g?.ator?.nome || ''
+    const personagem = personagemPtBr(g?.ator?.personagem) || g?.ator?.nome || ''
     for (const d of g?.dubladores || []) {
       const id = idDe(d) || d?.nome
       if (!id) continue

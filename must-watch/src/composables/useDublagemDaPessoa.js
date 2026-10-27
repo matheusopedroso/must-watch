@@ -1,6 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import { usePessoasStore } from '@/stores/pessoas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
+import { personagemPtBr } from '@/utils/personagem'
 
 /*
  * Agrupamentos de dublagem da página de uma pessoa:
@@ -24,7 +25,7 @@ export function useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais
         const chave = `id:${id}`
         const g = grupos.get(chave) || { chave, id, nome: d.nome, foto: d.foto || null, legenda: 'Voz de', obras: [] }
         if (!g.foto && d.foto) g.foto = d.foto
-        g.obras.push({ ...obra, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: d.temporadas || [], observacao: d.observacao || null })
+        g.obras.push({ ...obra, personagem: personagemPtBr(obra.personagem) || null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: d.temporadas || [], observacao: d.observacao || null })
         grupos.set(chave, g)
       }
     }
@@ -39,7 +40,7 @@ export function useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais
         chave, id: d.atorId || null, nome: d.atorNome || 'Ator', foto: d.atorFoto || null, legenda: 'Dublado por', obras: [],
       }
       if (!g.foto && d.atorFoto) g.foto = d.atorFoto
-      g.obras.push(d)
+      g.obras.push({ ...d, personagem: personagemPtBr(d.personagem) || null })
       grupos.set(chave, g)
     }
     return ordenar(grupos)
@@ -52,7 +53,8 @@ export function useDublagemDaPessoa(dubladoresDoAtor, dublagens, vozesAdicionais
       if (!g.poster && d.poster) g.poster = d.poster
       g.atores.push({
         id: d.atorId || null, nome: d.atorNome || 'Ator', foto: d.atorFoto || null,
-        personagem: d.personagem || null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: d.temporadas || [], observacao: d.observacao || null,
+        // gravado com "Si mesmo" antes (reality, documentário): sai (utils/personagem.js)
+        personagem: personagemPtBr(d.personagem) || null, estudio: d.estudio || null, estudios: d.estudios || null, temporadas: d.temporadas || [], observacao: d.observacao || null,
       })
       grupos.set(d.chave, g)
     }

@@ -28,3 +28,11 @@ test('o texto da voz', () => {
   assert.equal(vozDe(['A', 'B']), 'voz de A e B')
   assert.equal(vozDe(['A', 'B', 'C', 'D']), 'voz de A, B e mais 2')
 })
+
+test('quem faz a si mesmo (reality): "voz de" leva o nome da pessoa, não "Si mesmo"', () => {
+  const grupos = [
+    { ator: { nome: 'Rick Harrison', personagem: 'Si mesmo' }, dubladores: [{ nome: 'Guilherme Lopes' }] },
+    { ator: { nome: 'Corey Harrison', personagem: 'Self' }, dubladores: [{ nome: 'Mauro Castro' }] },
+  ]
+  assert.deepEqual(cartoesPorDublador(grupos).map((c) => c.personagens), [['Rick Harrison'], ['Corey Harrison']])
+})

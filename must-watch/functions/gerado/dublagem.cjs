@@ -850,11 +850,9 @@ var ANOTACOES = [
 	[/\(rumored\)/gi, "(não confirmado)"],
 	[/\(as ([^)]+)\)/gi, "(como $1)"]
 ];
+var SI_MESMO = /^(self|himself|herself|themselves|si mesm[oa]|ele mesmo|ela mesma|eles mesmos|elas mesmas)$/i;
+var ehSiMesmo = (trecho) => SI_MESMO.test(String(trecho).replace(/\s*\(.*\)\s*$/, "").trim());
 var PAPEIS = {
-	self: "Si mesmo",
-	himself: "Ele mesmo",
-	herself: "Ela mesma",
-	themselves: "Eles mesmos",
 	host: "Apresentador",
 	"co-host": "Coapresentador",
 	presenter: "Apresentador",
@@ -886,7 +884,7 @@ function personagemPtBr(texto) {
 	if (!texto) return texto ?? null;
 	let s = String(texto);
 	for (const [padrao, troca] of ANOTACOES) s = s.replace(padrao, troca);
-	return s.split(" / ").map((parte) => parte.split(/\s+[-–—]\s+/).map(traduzirTrecho).join(" - ")).join(" / ");
+	return s.split(" / ").map((parte) => parte.split(/\s+[-–—]\s+/).filter((t) => t.trim() && !ehSiMesmo(t)).map(traduzirTrecho).join(" - ")).filter(Boolean).join(" / ");
 }
 var semAcento$1 = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 var FIGURACAO = [

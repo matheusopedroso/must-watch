@@ -3,8 +3,11 @@
  * não traduz esse campo). Nomes próprios ficam como estão ("White Rabbit");
  * traduzimos só o que é genérico e se repete muito:
  *   anotações  "(voice)" -> "(voz)", "(uncredited)" -> "(não creditado)"
- *   papéis     "Self" -> "Si mesmo", "Host" -> "Apresentador", "Audience Member" -> "Membro da plateia"
+ *   papéis     "Host" -> "Apresentador", "Audience Member" -> "Membro da plateia"
  * Vale para cada parte de "A / B" e "Self - Host".
+ * "Self", "Himself", "Herself" (e "Si mesmo", "Ele mesmo"… já traduzidos e gravados) SAEM: é gente
+ * de verdade (reality, documentário, talk show), não personagem — "Self - Host" vira "Apresentador",
+ * e só "Self" vira '' (quem mostra usa o nome da pessoa: "voz de Rick Harrison").
  */
 
 // entre parênteses (sem diferenciar maiúsculas)
@@ -22,12 +25,12 @@ const ANOTACOES = [
   [/\(as ([^)]+)\)/gi, '(como $1)'],
 ]
 
+// a pessoa como ela mesma (em inglês, como vem do TMDB, ou já traduzido e gravado)
+const SI_MESMO = /^(self|himself|herself|themselves|si mesm[oa]|ele mesmo|ela mesma|eles mesmos|elas mesmas)$/i
+const ehSiMesmo = (trecho) => SI_MESMO.test(String(trecho).replace(/\s*\(.*\)\s*$/, '').trim())
+
 // papéis genéricos: o trecho inteiro precisa ser igual (sem diferenciar maiúsculas)
 const PAPEIS = {
-  self: 'Si mesmo',
-  himself: 'Ele mesmo',
-  herself: 'Ela mesma',
-  themselves: 'Eles mesmos',
   host: 'Apresentador',
   'co-host': 'Coapresentador',
   presenter: 'Apresentador',
@@ -62,10 +65,11 @@ export function personagemPtBr(texto) {
   if (!texto) return texto ?? null
   let s = String(texto)
   for (const [padrao, troca] of ANOTACOES) s = s.replace(padrao, troca)
-  // "A / B" e "Self - Host": traduz cada parte
+  // "A / B" e "Self - Host": traduz cada parte; "Self" sai (sobrando nada, '')
   return s
     .split(' / ')
-    .map((parte) => parte.split(/\s+[-–—]\s+/).map(traduzirTrecho).join(' - '))
+    .map((parte) => parte.split(/\s+[-–—]\s+/).filter((t) => t.trim() && !ehSiMesmo(t)).map(traduzirTrecho).join(' - '))
+    .filter(Boolean)
     .join(' / ')
 }
 
