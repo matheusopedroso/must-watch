@@ -5,7 +5,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
-import { carregarCanaisFixosPlutoFirebase, salvarCanalFixoPlutoFirebase } from '@/services/firebase/pluto'
+import { carregarCanaisFixosPluto, salvarCanalFixoPluto } from '@/repositorios/pluto'
 import { slugDoCanalPluto, linkCanalPluto } from '@/utils/pluto'
 import { useUiStore } from '@/stores/ui'
 
@@ -24,7 +24,7 @@ const salvando = ref(false)
 // immediate: o modal baixa no primeiro uso e já monta aberto (sem isso, a 1ª abertura vinha sem preparar)
 watch(() => props.aberto, async (aberto) => {
   if (!aberto || !props.midia) return
-  const fixos = await carregarCanaisFixosPlutoFirebase()
+  const fixos = await carregarCanaisFixosPluto()
   existente.value = fixos[props.midia.chave] || null
   link.value = existente.value ? linkCanalPluto({ slug: existente.value.slug }) : ''
   nome.value = existente.value?.nome || ''
@@ -36,7 +36,7 @@ async function salvar(canal) {
   if (salvando.value) return
   salvando.value = true
   try {
-    await salvarCanalFixoPlutoFirebase(props.midia.chave, canal)
+    await salvarCanalFixoPluto(props.midia.chave, canal)
     ui.avisar(canal ? 'Canal da Pluto TV salvo ✓' : 'Canal da Pluto TV removido')
     emit('salvo')
     emit('fechar')

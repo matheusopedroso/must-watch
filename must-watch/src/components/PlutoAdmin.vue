@@ -9,7 +9,7 @@
  * (só ao abrir a lista; ao salvar de novo pela página do título, passam a guardar).
  */
 import { computed, onMounted, ref } from 'vue'
-import { atualizarGradePlutoFirebase, carregarCanaisFixosPlutoFirebase, carregarGradePlutoFirebase, salvarCanalFixoPlutoFirebase } from '@/services/firebase/pluto'
+import { atualizarGradePluto, carregarCanaisFixosPluto, carregarGradePluto, salvarCanalFixoPluto } from '@/repositorios/pluto'
 import { imagem } from '@/services/tmdb/imagens'
 import { normalizar } from '@/services/tmdb/formato'
 import { tmdb } from '@/services/tmdb/cliente'
@@ -24,8 +24,8 @@ const ocupado = ref(false)
 onMounted(async () => {
   // no admin, sempre a versão do banco (1 leitura cada): é aqui que se confere
   const [g, f] = await Promise.allSettled([
-    carregarGradePlutoFirebase({ forcar: true }),
-    carregarCanaisFixosPlutoFirebase({ forcar: true }),
+    carregarGradePluto({ forcar: true }),
+    carregarCanaisFixosPluto({ forcar: true }),
   ])
   grade.value = g.status === 'fulfilled' ? g.value : null
   fixos.value = f.status === 'fulfilled' ? listaCanaisFixos(f.value) : []
@@ -61,7 +61,7 @@ async function remover(c) {
   if (!ok) return
   removendo.value = c.chave
   try {
-    await salvarCanalFixoPlutoFirebase(c.chave, null)
+    await salvarCanalFixoPluto(c.chave, null)
     fixos.value = fixos.value.filter((x) => x.chave !== c.chave)
     ui.avisar('Canal fixo removido')
   } catch (erro) {
@@ -75,8 +75,8 @@ async function atualizar() {
   if (ocupado.value) return
   ocupado.value = true
   try {
-    const r = await atualizarGradePlutoFirebase()
-    grade.value = await carregarGradePlutoFirebase({ forcar: true })
+    const r = await atualizarGradePluto()
+    grade.value = await carregarGradePluto({ forcar: true })
     ui.avisar(`Grade da Pluto TV atualizada: ${r.canais} canais, ${r.programas} programas (${r.comPar ?? 0} ligados ao TMDB) ✓`)
   } catch (erro) {
     ui.avisar(`Não foi possível atualizar (${erro?.message || erro})`)

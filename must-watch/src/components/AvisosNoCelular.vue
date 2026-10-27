@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import CartaoAjuste from './CartaoAjuste.vue'
-import { desligarAvisosPush, finalDoToken, ligarAvisosPush, motivoIndisponivel, permissaoAvisos, renovarRegistroPush, testarAvisoLocal, tokenDesteAparelho, ultimoPushRecebido } from '@/services/firebase/notificacoes'
+import { desligarAvisosPush, finalDoToken, ligarAvisosPush, motivoIndisponivel, permissaoAvisos, renovarRegistroPush, testarAvisoLocal, tokenDesteAparelho, ultimoPushRecebido } from '@/repositorios/notificacoes'
 import { useAvisosPush } from '@/composables/useAvisosPush'
 import { useInstalacaoStore } from '@/stores/instalacao'
 import { useUiStore } from '@/stores/ui'

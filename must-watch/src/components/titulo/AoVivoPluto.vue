@@ -9,7 +9,7 @@
  * aberta por ele (e pelo robô do Google) dava um erro 403 no Firestore.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { carregarCanaisFixosPlutoFirebase, carregarGradePlutoFirebase } from '@/services/firebase/pluto'
+import { carregarCanaisFixosPluto, carregarGradePluto } from '@/repositorios/pluto'
 import { useContaStore } from '@/stores/conta'
 import { exibicaoDoTitulo, linkCanalPluto, noAr, quandoPassaPluto } from '@/utils/pluto'
 
@@ -26,9 +26,9 @@ let relogio = null
 
 async function carregar() {
   try {
-    fixos.value = await carregarCanaisFixosPlutoFirebase()
+    fixos.value = await carregarCanaisFixosPluto()
     // com canal fixo, a grade nem é lida
-    grade.value = fixos.value[props.midia.chave] ? null : await carregarGradePlutoFirebase()
+    grade.value = fixos.value[props.midia.chave] ? null : await carregarGradePluto()
   } catch (erro) {
     console.warn('[Must Watch] Pluto TV indisponível:', erro)
   }

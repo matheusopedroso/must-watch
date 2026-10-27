@@ -112,11 +112,11 @@ async function usarNaPreviaDoLink() {
   if (!previa.value || !voz.value?.id || publicando.value) return
   publicando.value = true
   try {
-    const [{ pngParaJpeg }, { publicarPreviaLinkFirebase }] = await Promise.all([
+    const [{ pngParaJpeg }, { publicarPreviaLink }] = await Promise.all([
       import('@/services/cartaoDivulgacao'),
-      import('@/services/firebase/previasLink'),
+      import('@/repositorios/previasLink'),
     ])
-    await publicarPreviaLinkFirebase(voz.value.id, await pngParaJpeg(previa.value.blob))
+    await publicarPreviaLink(voz.value.id, await pngParaJpeg(previa.value.blob))
     ui.avisar(`Prévia do link de ${voz.value.nome} publicada ✓`)
   } catch (e) {
     ui.avisar(`Não deu para publicar a prévia (${e?.message || e})`)
@@ -129,8 +129,8 @@ async function voltarParaFoto() {
   if (!(await ui.confirmar({ grupo: 'Cartões', titulo: 'Voltar a prévia para a foto?', mensagem: `O link de ${voz.value.nome} volta a mostrar a foto do perfil.`, confirmar: 'Voltar para a foto' }))) return
   publicando.value = true
   try {
-    const { removerPreviaLinkFirebase } = await import('@/services/firebase/previasLink')
-    await removerPreviaLinkFirebase(voz.value.id)
+    const { removerPreviaLink } = await import('@/repositorios/previasLink')
+    await removerPreviaLink(voz.value.id)
     ui.avisar('A prévia voltou para a foto ✓')
   } catch (e) {
     ui.avisar(e?.code === 'storage/object-not-found' ? 'Essa voz já estava com a foto.' : `Não deu para voltar (${e?.message || e})`)

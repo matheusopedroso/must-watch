@@ -19,8 +19,8 @@ async function ver() {
   if (carregando.value) return
   carregando.value = true
   try {
-    const { listarSatisfacaoFirebase } = await import('@/services/firebase/satisfacao')
-    respostas.value = await listarSatisfacaoFirebase()
+    const { listarSatisfacao } = await import('@/repositorios/satisfacao')
+    respostas.value = await listarSatisfacao()
   } catch (erro) {
     ui.avisar(erro?.message || 'Não deu para ler as respostas.', { icone: 'aviso' })
   } finally {

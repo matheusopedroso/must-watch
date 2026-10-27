@@ -117,7 +117,7 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
   /* lista enxuta para a rotina diária de avisos (functions/notificacoes.js) */
   async function avisarServidorDoPush(uidAtual) {
     try {
-      const { salvarInscricaoPush } = await import('@/services/firebase/notificacoes.js')
+      const { salvarInscricaoPush } = await import('@/repositorios/notificacoes')
       await salvarInscricaoPush(uidAtual, inscricaoPush(estado.value, tiposDeAviso()))
     } catch (erro) {
       console.error('[Must Watch] Falha ao atualizar os avisos do celular:', erro)

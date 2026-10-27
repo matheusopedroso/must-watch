@@ -116,7 +116,7 @@ onMounted(() => {
 function registrarUso() {
   const uid = conta.usuario?.uid
   if (!uid || !conta.acesso || noEnderecoAntigo) return
-  import('@/services/firebase/uso').then(({ registrarUsoDoDia }) => registrarUsoDoDia(uid)).catch(() => {})
+  import('@/repositorios/uso').then(({ registrarUsoDoDia }) => registrarUsoDoDia(uid)).catch(() => {})
 }
 watch(() => [conta.verificada, conta.acesso, conta.usuario?.uid], ([verificada]) => { if (verificada) registrarUso() })
 useEventListener(document, 'visibilitychange', () => { if (document.visibilityState === 'visible') registrarUso() })

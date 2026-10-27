@@ -7,7 +7,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
-import { definirTrailerDubladoFirebase } from '@/services/firebase/trailerDublado'
+import { definirTrailerDublado } from '@/repositorios/trailerDublado'
 import { useUiStore } from '@/stores/ui'
 import { idDoVideoYoutube, miniaturaYoutube } from '@/utils/youtube'
 
@@ -29,7 +29,7 @@ async function salvar(url) {
   if (salvando.value || !props.obra?.chave) return
   salvando.value = true
   try {
-    const r = await definirTrailerDubladoFirebase(props.obra.chave, url)
+    const r = await definirTrailerDublado(props.obra.chave, url)
     ui.avisar(url ? 'Trailer dublado salvo ✓' : 'Trailer removido deste título')
     emit('salvo', r)
     emit('fechar')

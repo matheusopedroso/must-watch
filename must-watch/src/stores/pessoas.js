@@ -128,8 +128,8 @@ export const usePessoasStore = defineStore('pessoas', () => {
   async function comFotoPropria(k, dados) {
     if (!ehFotoDaWiki(dados?.foto)) return dados
     try {
-      const { copiarFotoDaWikiFirebase } = await import('@/services/firebase/imagens')
-      const foto = await copiarFotoDaWikiFirebase(k, dados.foto)
+      const { copiarFotoDaWiki } = await import('@/repositorios/imagens')
+      const foto = await copiarFotoDaWiki(k, dados.foto)
       if (!foto) return dados
       return { ...dados, foto, origens: { ...(dados.origens || {}), foto: 'wiki' } }
     } catch (erro) {

@@ -12,7 +12,7 @@ import { computed, ref, watch } from 'vue'
 import ProvedoresLista from '@/components/ProvedoresLista.vue'
 import OpcoesStreaming from '@/components/OpcoesStreaming.vue'
 import { useContaStore } from '@/stores/conta'
-import { buscarLinksDeStreaming } from '@/services/firebase/streamingLinks'
+import { buscarLinksDeStreaming } from '@/repositorios/streamingLinks'
 import { useClassicos } from '@/composables/useClassicos'
 import { filmeDoAcervo } from '@/utils/dominioPublico'
 

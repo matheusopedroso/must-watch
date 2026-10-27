@@ -117,9 +117,9 @@ export async function enviarDesempenho() {
     instalado: window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true,
   })
   try {
-    const { enviarAmostrasFirebase } = await import('@/services/firebase/desempenho')
+    const { enviarAmostras } = await import('@/repositorios/desempenho')
     const enviadas = estado.fila
-    if (!(await enviarAmostrasFirebase({ aparelhoId: id, aparelho, amostras: enviadas }))) return false
+    if (!(await enviarAmostras({ aparelhoId: id, aparelho, amostras: enviadas }))) return false
     // o que entrou na fila durante o envio fica para a próxima
     const atual = lerEstado()
     gravarEstado({ ...atual, id, ultimoEnvio: Date.now(), fila: atual.fila.slice(enviadas.length) })

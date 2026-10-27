@@ -12,7 +12,7 @@ import IconeApp from '@/components/IconeApp.vue'
 import SeloPlano from '@/components/SeloPlano.vue'
 import { usePlano } from '@/composables/usePlano'
 import { useUiStore } from '@/stores/ui'
-import { desligarAddon, gerarLinkDoAddon, lerLinkDoAddon } from '@/services/firebase/addon'
+import { desligarAddon, gerarLinkDoAddon, lerLinkDoAddon } from '@/repositorios/addon'
 import { copiarTexto } from '@/utils/compartilharLink'
 
 const ui = useUiStore()

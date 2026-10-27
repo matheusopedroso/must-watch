@@ -1,16 +1,17 @@
 /*
- * A camada de dados (src/repositorios/README.md): as áreas já migradas só falam com o banco por
- * src/repositorios/. Quem importar services/firebase/<área> direto (fora de services/firebase/ e de
- * src/repositorios/) quebra o teste — e a troca de banco daquela área deixaria de ser só um arquivo.
+ * A camada de dados (src/repositorios/README.md): o app só fala com o banco por src/repositorios/.
+ * Quem importar services/firebase/<área> direto (fora de services/firebase/ e de src/repositorios/)
+ * quebra o teste — e a troca de banco daquela área deixaria de ser só um arquivo. Área nova também
+ * entra por aqui: cria o repositório dela.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-const MIGRADAS = ['dublagens', 'pessoas', 'estudios', 'indices', 'usuario', 'avaliacoes', 'listasPublicas',
-  'convites', 'listaEspera', 'sugestoes', 'relatos', 'remocoes', 'registroAdmin', 'auditoria', 'editores',
-  'contatosDivulgacao', 'testadores', 'resumoAdmin', 'copiaSeguranca'] // services/firebase/<nome>(/…)
+// todas as áreas já passam por src/repositorios/. A única exceção é services/firebase/base.js: o
+// login (Firebase Auth, que fica em qualquer cenário) e a chamada das Cloud Functions
+const EXCECOES = ['base']
 
 function arquivos(pasta) {
   return readdirSync(pasta).flatMap((nome) => {
@@ -20,14 +21,14 @@ function arquivos(pasta) {
   })
 }
 
-test('áreas migradas: o app usa src/repositorios/, não o Firestore direto', () => {
+test('o app só fala com o banco por src/repositorios/ (fora o login e as funções, em base.js)', () => {
   const fora = arquivos('src').filter((p) => !/^src[\\/](services[\\/]firebase|repositorios)[\\/]/.test(p))
   const quebras = []
   for (const p of fora) {
     const texto = readFileSync(p, 'utf8')
-    for (const area of MIGRADAS) {
-      const uso = new RegExp(`['"](?:@/|\\.{1,2}/)(?:services/)?firebase/${area}(?:[/.'"])`)
-      if (uso.test(texto)) quebras.push(`${p} → services/firebase/${area}`)
+    for (const m of texto.matchAll(/['"](?:@\/|\.{1,2}\/)(?:services\/)?firebase\/([\w/]+?)(?:\.js)?['"]/g)) {
+      const area = m[1].split('/')[0]
+      if (!EXCECOES.includes(area)) quebras.push(`${p} → services/firebase/${m[1]}`)
     }
   }
   assert.deepEqual(quebras, [])

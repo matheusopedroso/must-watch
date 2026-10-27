@@ -22,8 +22,11 @@ cada parte só quando precisa (os `import()` sob demanda não juntam tudo num ar
 | Conta da pessoa | `usuario.js` | migrada |
 | Social | `avaliacoes.js`, `listasPublicas.js` | migrada |
 | Admin | `convites`, `listaEspera`, `sugestoes`, `relatos`, `remocoes`, `registroAdmin`, `auditoria`, `editores`, `contatosDivulgacao`, `testadores`, `resumoAdmin`, `copiaSeguranca` | migrada |
+| O resto | `notificacoes`, `pluto`, `imagens`, `legendas`, `trailerDublado`, `desempenho`, `satisfacao`, `uso`, `previasLink`, `addon`, `streamingLinks` | migrada |
 
-As outras áreas ainda importam `services/firebase/` direto e vão passando para cá, uma por pacote.
+**Todas as áreas passam por aqui (27/10).** A única exceção é `services/firebase/base.js`: o login
+(Firebase Auth, que fica em qualquer cenário) e a chamada das Cloud Functions (`chamarFuncaoFirebase`).
+Área nova também entra por aqui: crie o repositório dela.
 Nos testes, o Firebase é trocado por `tests/stubs/firebase.js`. Como o repositório reexporta o
 módulo inteiro, todo nome reexportado precisa existir no stub (nem que seja uma função vazia).
 

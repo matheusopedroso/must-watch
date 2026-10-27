@@ -47,8 +47,8 @@ async function enviar() {
   if (!resposta || enviando.value) return
   enviando.value = true
   try {
-    const { enviarSatisfacaoFirebase } = await import('@/services/firebase/satisfacao')
-    await enviarSatisfacaoFirebase(resposta)
+    const { enviarSatisfacao } = await import('@/repositorios/satisfacao')
+    await enviarSatisfacao(resposta)
     pergunta.value = responder(pergunta.value)
     ui.avisar('Obrigado pela resposta! 💛')
   } catch (e) {

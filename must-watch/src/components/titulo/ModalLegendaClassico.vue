@@ -10,7 +10,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { useUiStore } from '@/stores/ui'
 import { useClassicos } from '@/composables/useClassicos'
-import { carregarLegenda, removerLegenda, salvarLegenda } from '@/services/firebase/legendas'
+import { carregarLegenda, removerLegenda, salvarLegenda } from '@/repositorios/legendas'
 import { arquivoDoArchive, filmeDoAcervo } from '@/utils/dominioPublico'
 import { escreverVtt, lerLegenda } from '@/utils/legendas'
 

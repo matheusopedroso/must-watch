@@ -6,7 +6,7 @@
  */
 import { ref } from 'vue'
 import { useUiStore } from '@/stores/ui'
-import { carregarIndiceLegendas, carregarLegenda } from '@/services/firebase/legendas'
+import { carregarIndiceLegendas, carregarLegenda } from '@/repositorios/legendas'
 import { filmeDoAcervo, videoDoAcervo } from '@/utils/dominioPublico'
 
 const indice = ref({}) // { "<id TMDB>": { atraso, falas, versao } }

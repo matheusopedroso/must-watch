@@ -10,7 +10,7 @@ import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useConfigStore } from '@/stores/config'
 import { inscricaoPush } from '@/utils/avisos'
 import { garantirUsuarioFirebase } from '@/services/firebase/base'
-import { salvarInscricaoPush, tokenDesteAparelho } from '@/services/firebase/notificacoes'
+import { salvarInscricaoPush, tokenDesteAparelho } from '@/repositorios/notificacoes'
 
 let timer = null
 let esperaPendente = null

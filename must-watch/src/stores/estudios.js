@@ -83,8 +83,9 @@ export const useEstudiosStore = defineStore('estudios', () => {
   async function logoProprio(id, logo) {
     if (!ehFotoDaWiki(logo)) return logo
     try {
-      const { copiarLogoDaWikiFirebase } = await import('@/services/firebase/imagens')
-      return (await copiarLogoDaWikiFirebase(id, logo)) || logo
+      // a store também tem uma ação copiarLogoDaWiki: a do banco entra como copiarLogoNoBanco
+      const { copiarLogoDaWiki: copiarLogoNoBanco } = await import('@/repositorios/imagens')
+      return (await copiarLogoNoBanco(id, logo)) || logo
     } catch (erro) {
       console.warn('[Must Watch] Não deu para copiar o logo da wiki; fica o link original:', erro?.message || erro)
       return logo

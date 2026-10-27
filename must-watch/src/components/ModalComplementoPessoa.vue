@@ -146,11 +146,11 @@ async function enviarFoto(evento) {
   enviandoFoto.value = true
   erroFoto.value = ''
   try {
-    const [{ reduzirParaRetrato }, { enviarFotoPessoaFirebase }] = await Promise.all([
+    const [{ reduzirParaRetrato }, { enviarFotoPessoa }] = await Promise.all([
       import('@/utils/reduzirImagem'),
-      import('@/services/firebase/imagens.js'),
+      import('@/repositorios/imagens'),
     ])
-    const url = await enviarFotoPessoaFirebase(props.pessoaId, await reduzirParaRetrato(arquivo))
+    const url = await enviarFotoPessoa(props.pessoaId, await reduzirParaRetrato(arquivo))
     if (!url) throw new Error('sem conexão')
     form.value.foto = url
     if (fotoTmdb.value) escolherFonte('foto', true) // a enviada passa a valer

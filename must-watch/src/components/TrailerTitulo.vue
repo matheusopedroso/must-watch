@@ -12,7 +12,7 @@
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
-import { buscarTrailerDubladoFirebase } from '@/services/firebase/trailerDublado'
+import { buscarTrailerDublado } from '@/repositorios/trailerDublado'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
 
@@ -44,7 +44,7 @@ useIntersectionObserver(raiz, ([entrada]) => {
   if (!entrada?.isIntersecting || !obra?.chave || procurado === obra.chave || !conta.acesso) return
   if (props.trailers.some((t) => t.versao === 'dublado')) return
   procurado = obra.chave
-  buscarTrailerDubladoFirebase(obra).then((r) => { if (procurado === obra.chave) usarDoYoutube(r) })
+  buscarTrailerDublado(obra).then((r) => { if (procurado === obra.chave) usarDoYoutube(r) })
 }, { rootMargin: '200px' })
 watch(() => props.obra?.chave, () => { doYoutube.value = null; procurado = '' })
 const usarDoYoutube = (r) => {

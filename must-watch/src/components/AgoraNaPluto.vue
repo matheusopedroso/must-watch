@@ -8,7 +8,7 @@
  * Respeita "Meus streamings": com o filtro ligado e sem a Pluto TV marcada, nem lê a grade.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { carregarGradePlutoFirebase } from '@/services/firebase/pluto'
+import { carregarGradePluto } from '@/repositorios/pluto'
 import { buscar } from '@/services/tmdb/busca'
 import { imagem } from '@/services/tmdb/imagens'
 import { filmesNoAr, posterPluto, linkCanalPluto, normalizarTituloPluto, mostrarFaixaPluto } from '@/utils/pluto'
@@ -35,7 +35,7 @@ let carregada = false
 async function carregar() {
   if (carregada || !visivel.value) return
   carregada = true
-  try { grade.value = await carregarGradePlutoFirebase() } catch { grade.value = null; carregada = false }
+  try { grade.value = await carregarGradePluto() } catch { grade.value = null; carregada = false }
 }
 // marcou a Pluto TV (ou desligou o filtro) com a Início aberta: carrega na hora
 watch(visivel, carregar)

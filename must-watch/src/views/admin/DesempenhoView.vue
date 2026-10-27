@@ -7,7 +7,7 @@
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import TabelaDesempenho from '@/components/admin/TabelaDesempenho.vue'
-import { listarDesempenhoFirebase } from '@/services/firebase/desempenho'
+import { listarDesempenho } from '@/repositorios/desempenho'
 import { useUiStore } from '@/stores/ui'
 import { CHAVES_METRICAS, METRICAS, formatarMetrica, nomeDaTela, painelDeDesempenho } from '@/utils/desempenho'
 
@@ -23,7 +23,7 @@ const carregando = ref(false)
 async function carregar() {
   carregando.value = true
   try {
-    documentos.value = await listarDesempenhoFirebase(dias.value)
+    documentos.value = await listarDesempenho(dias.value)
   } catch (e) {
     console.warn('[Must Watch] Não foi possível carregar o desempenho:', e)
     ui.avisar('Não foi possível carregar o desempenho')
