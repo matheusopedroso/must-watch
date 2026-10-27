@@ -132,12 +132,12 @@ const ATALHOS = [
 .fila.pendente .numero { color: var(--gold); }
 .legenda { color: var(--muted); font-size: 11.5px; }
 
-.icone { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icone { width: 18px; height: 18px; flex: 0 0 auto; stroke: var(--gold); stroke-width: 1.8; }
 .fila .icone { width: 16px; height: 16px; stroke: var(--muted); }
 .caixa-icone { width: 40px; height: 40px; flex: 0 0 auto; background: rgba(var(--gold-rgb), 0.1); }
 .textos { gap: 4px; min-width: 0; flex: 1; }
 .textos strong { font-family: var(--ui); font-size: 14px; }
 .descricao { color: var(--muted); font-size: 12px; line-height: 1.4; }
 .status { color: var(--gold); font-size: 12px; }
-.seta { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 2; }
+.seta { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); }
 </style>

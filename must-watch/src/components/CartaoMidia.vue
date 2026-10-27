@@ -265,8 +265,8 @@ border-radius: 8px;
   border: 1px solid rgba(var(--gold-rgb), 0.45);
 }
 .selo.dublado svg {
-  width: 16px; height: 16px;
-  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  width: 16px;
+  height: 16px;
 }
 .selo.serie {
   color: var(--teal);

@@ -75,8 +75,7 @@ async function copiar() {
   border: 1px solid rgba(var(--gold-rgb), 0.3);
   background: rgba(var(--gold-rgb), 0.08);
 }
-.desenho svg, .icone-copiar { width: 16px; height: 16px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.desenho svg, .icone-copiar { width: 16px; height: 16px; stroke: var(--gold); }
 .desenho :deep(circle) { fill: var(--gold); stroke: none; }
-.icone-copiar { stroke: currentColor; }
 .nota { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 </style>

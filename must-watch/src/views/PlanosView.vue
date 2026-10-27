@@ -236,7 +236,7 @@ const aparencia = (id) => APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis
   margin: 40px 0 0; border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03);
   color: var(--muted); font-size: 12px; line-height: 1.7;
 }
-.rodape-icone { flex: 0 0 auto; width: 24px; height: 24px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
+.rodape-icone { flex: 0 0 auto; width: 24px; height: 24px; stroke: var(--muted); stroke-width: 1.8; }
 
 @media (max-width: 999px) {
   .cartoes { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin: 0 auto; gap: 32px; }

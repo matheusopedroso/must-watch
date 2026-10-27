@@ -341,7 +341,7 @@ function abrir(d) {
   transition: border-color 0.2s;
 }
 .recorte img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
-.recorte svg { width: 40%; height: 40%; fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.recorte svg { width: 40%; height: 40%; stroke: var(--muted); stroke-width: 1.4; }
 .foto:hover .recorte, .foto:focus-visible .recorte { border-color: var(--gold); }
 .foto:focus-visible { outline: none; }
 

@@ -69,10 +69,7 @@ img {
 .vazia svg {
   width: 34px;
   height: 34px;
-  fill: none;
-  stroke: currentColor;
   stroke-width: 1.8;
-  stroke-linecap: round;
   opacity: 0.6;
 }
 .vazia.quero-ver {

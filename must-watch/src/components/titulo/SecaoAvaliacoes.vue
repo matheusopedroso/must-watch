@@ -105,7 +105,7 @@ const dataCurta = (valor) => {
 .resumo { margin: 4px 0 0; color: var(--muted); font-family: var(--ui); font-size: 12px; }
 .media { color: var(--gold); font-weight: 800; }
 .resumo-dublagem { margin-top: 4px; }
-.icone-dublagem { width: 14px; height: 14px; flex: 0 0 auto; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icone-dublagem { width: 14px; height: 14px; flex: 0 0 auto; stroke: var(--gold); stroke-width: 1.8; }
 .nota-dub { color: var(--muted); font-size: 12px; font-weight: 700; }
 .cartao-avaliacao {
   display: grid; gap: 8px; align-content: start; height: 100%; padding: 16px; border-radius: 16px; cursor: pointer;

@@ -250,7 +250,7 @@ function tentarDeNovo(chave) {
 .descobrir { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto 48px; }
 /* o atalho para a tela Premiações (Oscar, Globo, festivais) */
 .link-premios { text-decoration: none; white-space: nowrap; }
-.link-premios svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.link-premios svg { width: 16px; height: 16px; }
 .chip-servico { flex: 0 0 auto; white-space: nowrap; }
 .chip-logo { width: 16px; height: 16px; object-fit: cover; }
 .chip-servico small { color: var(--muted); font-size: 11px; font-weight: 700; }

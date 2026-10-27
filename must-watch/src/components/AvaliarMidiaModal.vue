@@ -295,7 +295,7 @@ border-radius: 8px;
 .notas-dublagem { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .nota-dublagem { height: auto; padding: 8px 4px; place-items: center; gap: 4px; }
 .nota-dublagem small { font-size: 11px; font-weight: 700; }
-.icone-dublagem { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icone-dublagem { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; stroke: var(--gold); stroke-width: 1.8; }
 .sem-dublagem {
   display: block; margin-top: 8px; padding: 4px 0; border: 0; background: none; color: var(--muted);
   font: inherit; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;

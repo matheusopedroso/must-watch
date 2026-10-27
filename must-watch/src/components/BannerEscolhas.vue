@@ -443,7 +443,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   padding: 4px 8px; border: 1px solid rgba(var(--gold-rgb), 0.55); background: rgba(var(--ink-rgb), 0.55); color: var(--gold);
   font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
 }
-.dublagem svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dublagem svg { width: 14px; height: 14px; }
 .classif {
   display: inline-grid;
   place-items: center;

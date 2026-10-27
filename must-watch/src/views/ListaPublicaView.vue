@@ -139,5 +139,5 @@ const voltar = () => voltarPara(router, { name: 'listas', query: { aba: salva.va
   font-family: var(--ui); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
 }
 .voltar-publica:hover { color: var(--cream); }
-.voltar-publica svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.voltar-publica svg { width: 18px; height: 18px; }
 </style>

@@ -126,11 +126,7 @@ function escolher(opcao) {
 .acao-icone svg {
   width: 15px;
   height: 15px;
-  fill: none;
-  stroke: currentColor;
   stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 /* ligada agora (série pausada, acompanhando…): verde-água, como os botões ligados do app */
 .acao-ativa {

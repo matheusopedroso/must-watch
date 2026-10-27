@@ -93,7 +93,7 @@ const porcento = computed(() => (total.value ? Math.round((vistos.value / total.
   cursor: pointer;
 }
 .voltar:hover { color: var(--cream); }
-.voltar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.voltar svg { width: 16px; height: 16px; }
 .rotulo { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 .nome {
   font-family: var(--display);

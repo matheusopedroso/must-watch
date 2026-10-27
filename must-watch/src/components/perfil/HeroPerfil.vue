@@ -149,6 +149,6 @@ function escolherBanner(nova) {
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
 }
 .banner { display: inline-flex; align-items: center; gap: 8px; }
-.banner svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.banner svg { width: 16px; height: 16px; }
 .recado { color: var(--cream); font-size: 14px; opacity: 0.8; overflow-wrap: anywhere; }
 </style>

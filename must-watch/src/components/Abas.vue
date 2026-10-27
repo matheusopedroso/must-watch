@@ -173,7 +173,7 @@ onMounted(() => trazerAtivaParaAVista(false))
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 .abas-seta:hover { background: var(--gold); border-color: var(--gold); color: var(--sobre-destaque); }
-.abas-seta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.abas-seta svg { width: 16px; height: 16px; stroke-width: 2.2; }
 .abas-seta.esquerda { left: 4px; }
 .abas-seta.direita { right: 4px; }
 .abas-trilho {

@@ -79,7 +79,7 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
 .foto img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 .foto.poster img { object-position: center; }
 .foto img.borrado { filter: blur(16px); transform: scale(1.1); }
-.foto svg { width: 40%; height: 40%; fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.foto svg { width: 40%; height: 40%; stroke: var(--muted); stroke-width: 1.4; }
 .retrato-voz:hover .foto,
 .retrato-voz:focus-visible .foto { border-color: var(--gold); transform: translateY(-2px); }
 .retrato-voz:focus-visible { outline: none; }

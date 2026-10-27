@@ -280,11 +280,7 @@ font-size: 12px;
   width: 18px;
   height: 18px;
   flex: 0 0 auto;
-  fill: none;
   stroke: var(--muted);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
   transition: transform 0.2s;
 }
 .fs-secao.aberta .seta {

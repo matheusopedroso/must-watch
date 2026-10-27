@@ -54,7 +54,7 @@ defineProps({ vozes: { type: Array, default: () => [] } })
 .voz:hover, .voz:focus-visible { border-color: rgba(var(--gold-rgb), 0.45); transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
 .voz:hover img, .voz:focus-visible img { transform: scale(1.06); filter: saturate(1.1); }
 .sem-foto { place-items: center; }
-.sem-foto svg { width: 48px; height: 48px; fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.sem-foto svg { width: 48px; height: 48px; stroke: var(--muted); stroke-width: 1.4; }
 .legenda { position: relative; gap: 4px; background: linear-gradient(180deg, transparent, rgba(var(--ink-rgb), 0.92) 55%); padding-top: 48px; }
 strong { font-family: var(--ui); font-size: 15px; line-height: 1.25; }
 small { color: rgba(var(--cream-rgb), 0.72); font-size: 12px; }

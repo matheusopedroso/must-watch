@@ -32,7 +32,7 @@ const depois = ref(false)
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
   font-family: var(--ui); font-size: 13px; font-weight: 700;
 }
-.icone { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icone { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--gold); stroke-width: 1.8; }
 .texto { flex: 1; min-width: 0; }
 .depois { border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; padding: 0 8px; }
 .faixa-enter-active, .faixa-leave-active { transition: opacity 0.25s ease, transform 0.25s ease; }

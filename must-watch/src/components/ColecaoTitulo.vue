@@ -136,5 +136,5 @@ watch(() => props.midia?.colecao?.id, () => {
 .passo span { display: grid; min-width: 0; }
 .passo small { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .passo strong { font-family: var(--ui); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.passo .seta { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.passo .seta { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--gold); }
 </style>

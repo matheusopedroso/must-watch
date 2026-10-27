@@ -104,7 +104,7 @@ const vazia = computed(() => !ficha.value.length && !conhecidasCompleto.value.le
             rel="noopener nofollow"
           >
             {{ l.rotulo }}
-            <IconeApp nome="externo" class="icone-link" />
+            <IconeApp nome="externo" class="icone-link icon-sx" />
           </a>
         </div>
       </div>
@@ -230,7 +230,6 @@ const vazia = computed(() => !ficha.value.length && !conhecidasCompleto.value.le
 </template>
 
 <style scoped>
-.icone-link { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .conteudo-pessoa { animation: subir 0.25s ease both; }
 /* a ficha abre a aba (a biografia foi para o topo): sem a linha e o respiro de cima */
 .ficha-tecnica:first-child { margin-top: 0; padding-top: 0; border-top: 0; }

@@ -372,7 +372,7 @@ input[type="date"] { color-scheme: dark; }
   background: var(--ink-2); display: grid; place-items: center;
 }
 .foto-previa img { width: 100%; height: 100%; object-fit: cover; }
-.foto-previa svg { width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
+.foto-previa svg { width: 22px; height: 22px; stroke: var(--muted); stroke-width: 1.8; }
 .alerta { margin: 8px 4px 0; color: var(--erro); font-size: 11.5px; line-height: 1.5; }
 .dica { margin: 8px 4px 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
 .star-talent {

@@ -207,11 +207,7 @@ border-radius: 16px;
 .barra-btn svg {
   width: 19px;
   height: 19px;
-  fill: none;
-  stroke: currentColor;
   stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .modal-episodios-backdrop {
   position: fixed;

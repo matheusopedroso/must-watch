@@ -33,10 +33,7 @@ const estilo = computed(() => (props.tamanho ? { '--foto-tamanho': `${props.tama
 .vazia svg {
   width: 42%;
   height: 42%;
-  fill: none;
   stroke: var(--muted);
   stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 </style>

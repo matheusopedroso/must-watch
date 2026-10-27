@@ -96,7 +96,7 @@ h1, .texto { text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6); }
   position: absolute; left: 50%; bottom: 24px; z-index: 1; place-items: center; width: 40px; height: 40px; margin-left: -20px;
   border-radius: 50%; border: 1px solid rgba(var(--cream-rgb), 0.18); color: var(--cream); animation: quica 2.4s ease-in-out infinite;
 }
-.rolar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rolar svg { width: 18px; height: 18px; }
 .rolar:hover { border-color: rgba(var(--gold-rgb), 0.6); color: var(--gold); }
 @keyframes quica { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
 

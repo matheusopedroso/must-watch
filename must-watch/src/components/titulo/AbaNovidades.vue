@@ -68,7 +68,7 @@ const futura = (n) => n.dias > 0
 /* o que ainda vai acontecer ganha a borda dourada */
 .novidade.futura { border-color: rgba(var(--gold-rgb), 0.3); }
 .icone { flex: 0 0 40px; place-items: center; width: 40px; height: 40px; background: rgba(var(--gold-rgb), 0.1); color: var(--gold); }
-.icone svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icone svg { width: 20px; height: 20px; stroke-width: 1.8; }
 .textos { flex: 1; min-width: 0; }
 .titulo { font-family: var(--ui); font-size: 14px; line-height: 1.3; }
 .detalhe { font-size: 12px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -49,8 +49,9 @@ defineProps({ rotulo: { type: String, default: 'O que mais te interessa no app' 
   background: rgba(var(--gold-rgb), 0.1); color: var(--gold);
 }
 .icone svg {
-  width: 20px; height: 20px;
-  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
 }
 .nome { font-family: var(--ui); font-size: 14px; line-height: 1.3; }
 .descricao { font-size: 12px; line-height: 1.5; }

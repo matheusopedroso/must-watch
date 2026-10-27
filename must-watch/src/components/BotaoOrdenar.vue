@@ -37,5 +37,5 @@ defineEmits(['click'])
 .ordenar.ativo { border-color: rgba(var(--gold-rgb), 0.5); }
 .rotulo { color: var(--muted); }
 .atual { font-weight: 700; }
-.ordenar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ordenar svg { width: 16px; height: 16px; }
 </style>

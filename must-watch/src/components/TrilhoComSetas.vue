@@ -83,7 +83,7 @@ onUpdated(() => nextTick(atualizar)) // itens chegaram/mudaram
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); backdrop-filter: blur(6px); transition: background 0.2s;
 }
 .seta:hover { background: var(--gold); color: var(--sobre-destaque); }
-.seta svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.seta svg { width: 20px; height: 20px; stroke-width: 2.2; }
 .seta.esquerda { left: -10px; }
 .seta.direita { right: -10px; }
 /* mesma regra do cabeçalho das seções (_cabecalho-secao.scss): sem mouse OU em tela de

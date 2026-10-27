@@ -162,7 +162,7 @@ useEventListener(document, 'keydown', (e) => {
 .item.ativo { background: rgba(var(--gold-rgb), 0.14); color: var(--cream); font-weight: 700; }
 .item.ativo .icone { stroke: var(--gold); }
 .rotulo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.icone { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icone { width: 18px; height: 18px; flex: 0 0 auto; stroke-width: 1.8; }
 .contador {
   min-width: 24px; padding: 2px 8px; background: var(--gold); color: var(--sobre-destaque);
   font-size: 11px; font-weight: 700; text-align: center;
@@ -174,7 +174,7 @@ useEventListener(document, 'keydown', (e) => {
   display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 auto; padding: 0; cursor: pointer;
   border: 1px solid rgba(var(--cream-rgb), 0.12); background: none; color: var(--cream);
 }
-.botao-icone svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.botao-icone svg { width: 18px; height: 18px; }
 
 /* conteúdo: ao lado do menu no computador */
 .corpo { margin-left: 256px; min-height: 100vh; padding: 0 32px 40px; }

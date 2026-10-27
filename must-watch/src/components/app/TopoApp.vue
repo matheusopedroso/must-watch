@@ -150,11 +150,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   background: var(--gold);
 }
 .links svg {
-  fill: none;
-  stroke: currentColor;
   stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .lado { justify-self: end; }
 

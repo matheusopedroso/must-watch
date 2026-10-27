@@ -108,11 +108,7 @@ padding: 0 8px;
 svg {
   width: 16px;
   height: 16px;
-  fill: none;
-  stroke: currentColor;
   stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 /* logos encavalados: cada um avança por cima do anterior */
 .pilha {

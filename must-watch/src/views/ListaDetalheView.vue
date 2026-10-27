@@ -328,7 +328,7 @@ async function excluir() {
 /* lista que não existe: o "‹ Listas" e o aviso, sem banner */
 .sem-lista { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto; padding-top: 16px; }
 .roleta { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
-.roleta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.roleta svg { width: 16px; height: 16px; stroke-width: 1.8; }
 .sem-dublagem { margin: 0 auto; padding: 16px; max-width: 620px; font-size: 13px; }
 .voltar {
   justify-self: start;
@@ -346,11 +346,6 @@ async function excluir() {
 .voltar svg {
   width: 18px;
   height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 /* renomear: o campo no lugar do nome, no banner */
 .renomear input {

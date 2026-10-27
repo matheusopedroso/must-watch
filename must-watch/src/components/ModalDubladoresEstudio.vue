@@ -82,6 +82,6 @@ watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
 .extra, .obs { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .extra.gold { color: var(--gold); }
 .obs { font-style: italic; }
-.seta { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.seta { width: 16px; height: 16px; stroke: var(--muted); stroke-width: 1.8; }
 .carregando, .vazio { color: var(--muted); font-size: 12px; text-align: center; padding: 24px 0; }
 </style>

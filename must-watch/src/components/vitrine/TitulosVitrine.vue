@@ -51,7 +51,7 @@ defineProps({ titulos: { type: Array, default: () => [] } })
   font-family: var(--ui); font-size: 12px; font-weight: 700; backdrop-filter: blur(8px);
   opacity: 0; transform: translate(-50%, 12px); transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.ver svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ver svg { width: 14px; height: 14px; }
 .titulo:hover .capa, .titulo:focus-visible .capa { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(var(--gold-rgb), 0.45); }
 .titulo:hover .capa::after, .titulo:focus-visible .capa::after { transform: translateX(120%); transition: transform 0.8s ease; }
 .titulo:hover .ver, .titulo:focus-visible .ver { opacity: 1; transform: translate(-50%, 0); }

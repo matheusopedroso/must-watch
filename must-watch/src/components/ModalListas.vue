@@ -220,10 +220,6 @@ border-radius: 8px;
 .icone svg {
   width: 18px;
   height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
 }
 .nome {
   flex: 1;

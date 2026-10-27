@@ -526,7 +526,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   color: var(--gold); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
 }
 .dublagem.solta { justify-self: start; background: rgba(var(--ink-rgb), 0.82); }
-.dublagem svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dublagem svg { width: 14px; height: 14px; }
 .selo {
   padding: 4px 8px; border-radius: 8px; background: rgba(var(--cream-rgb), 0.92); color: var(--ink);
   font-family: var(--ui); font-size: 11px; font-weight: 800;

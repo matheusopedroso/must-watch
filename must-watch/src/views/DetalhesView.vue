@@ -654,8 +654,6 @@ h1.com-logo { line-height: 0; }
 
 
 
-
-
 /* o conteúdo embaixo do banner, na mesma largura dele (a da Início) */
 .conteudo {
   width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
@@ -691,18 +689,6 @@ h1.com-logo { line-height: 0; }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 body.modal-aberto { overflow: hidden; }
 /* tablet: uma coluna, a ficha some (ela está na aba Detalhes) */
 @media (max-width: 760px) {
@@ -715,7 +701,6 @@ body.modal-aberto { overflow: hidden; }
   .hero.hero-titulo { min-height: 0; display: block; padding: max(96px, 34vw) 16px 8px; }
   .generos { font-size: 12px; }
 }
-
 
 /* celular: topo no estilo compartilhado (assets/components/_hero-celular.scss); aqui só o que é desta página */
 @media (max-width: 560px) {

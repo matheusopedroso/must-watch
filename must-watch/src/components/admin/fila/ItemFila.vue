@@ -34,5 +34,5 @@ const ui = useUiStore()
 .info { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .info strong { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .info small { color: var(--muted); font-size: 11.5px; }
-.seta { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.seta { width: 16px; height: 16px; stroke: var(--muted); stroke-width: 1.8; }
 </style>

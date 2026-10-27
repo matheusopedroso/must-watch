@@ -77,5 +77,5 @@ dd.longo {
   cursor: pointer;
 }
 .mais:hover { color: var(--gold); }
-.mais svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mais svg { width: 16px; height: 16px; }
 </style>

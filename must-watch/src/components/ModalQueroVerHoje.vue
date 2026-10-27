@@ -217,7 +217,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 /* ── a frase ── */
 .frase-campo { border: 1px solid rgba(var(--cream-rgb), 0.14); background: rgba(var(--cream-rgb), 0.04); cursor: text; }
 .frase-campo:focus-within { border-color: rgba(var(--gold-rgb), 0.55); }
-.frase-lupa { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.frase-lupa { flex: 0 0 auto; width: 18px; height: 18px; stroke: var(--muted); }
 .frase-input { flex: 1 1 auto; min-width: 0; border: 0; background: none; color: var(--cream); font: 400 13px/1.4 var(--ui); outline: none; }
 .frase-input::placeholder { color: var(--muted); }
 .frase-leitura { margin: 8px 0 0; flex-wrap: wrap; min-height: 24px; }

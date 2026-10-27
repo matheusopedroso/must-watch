@@ -101,10 +101,7 @@ padding: 8px 16px;
 .nova svg {
   width: 16px;
   height: 16px;
-  fill: none;
-  stroke: currentColor;
   stroke-width: 2.2;
-  stroke-linecap: round;
 }
 /* 2 colunas no celular, mais conforme a tela (6 nas largas, com o conteúdo em 1552px) */
 .grade {

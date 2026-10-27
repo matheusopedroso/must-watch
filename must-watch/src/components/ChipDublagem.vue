@@ -12,5 +12,5 @@ const ativo = defineModel({ type: Boolean, default: false })
 </template>
 
 <style scoped>
-.icone { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icone { width: 16px; height: 16px; stroke-width: 1.8; }
 </style>

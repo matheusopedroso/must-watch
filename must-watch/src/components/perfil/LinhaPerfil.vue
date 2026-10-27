@@ -106,11 +106,6 @@ defineEmits(['acionar'])
   width: 18px;
   height: 18px;
   color: var(--muted);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .linha:hover .seta { color: var(--gold); }
 

@@ -214,7 +214,7 @@ small { color: var(--muted); font-weight: 400; font-size: 11px; }
 }
 .pessoa:hover { border-color: rgba(var(--gold-rgb), 0.46); }
 .pessoa.escolhida { cursor: default; border-color: rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.07); }
-svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
+svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 .nome { flex: 1; min-width: 0; font-family: var(--ui); font-size: 13px; font-weight: 700; }
 .link { border: 0; background: none; padding: 0; color: var(--gold); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; }
 .obras-topo { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }

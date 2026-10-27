@@ -30,7 +30,7 @@ defineProps({
   border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.12); background: rgba(var(--cream-rgb), 0.03);
 }
 .busca-lista:focus-within { border-color: rgba(var(--gold-rgb), 0.5); }
-svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
+svg { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); stroke-width: 1.8; }
 input {
   flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--cream);
   font-family: var(--ui); font-size: 13px;

@@ -112,7 +112,7 @@ function deixar(d) {
   backdrop-filter: blur(8px); cursor: pointer; transition: background 0.15s, border-color 0.15s;
 }
 .deixar:hover { background: rgba(var(--ink-rgb), 0.9); border-color: rgba(var(--gold-rgb), 0.5); }
-.deixar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.deixar svg { width: 16px; height: 16px; }
 .busca { width: min(320px, 100%); }
 .busca :deep(.busca-lista) { margin: 0; }
 .vazio-busca { padding-top: 32px; font-size: 13px; text-align: center; }

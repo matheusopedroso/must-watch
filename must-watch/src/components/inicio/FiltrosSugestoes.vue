@@ -207,10 +207,7 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
 .filtros svg {
   width: 18px;
   height: 18px;
-  fill: none;
-  stroke: currentColor;
   stroke-width: 1.8;
-  stroke-linecap: round;
 }
 .filtros b {
   display: grid;

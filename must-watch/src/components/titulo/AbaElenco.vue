@@ -272,7 +272,7 @@ watchDebounced(elencoAtual, (lista) => {
 .fonte-dublagem { margin: 16px 4px 0; color: var(--muted); font-size: 11px; }
 .fonte-dublagem a { color: var(--gold); }
 .selo-conferida { gap: 4px; padding: 4px 8px; border: 1px solid rgba(var(--teal-rgb), 0.45); color: var(--teal); font-weight: 700; }
-.selo-conferida svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.selo-conferida svg { width: 12px; height: 12px; stroke-width: 2.4; }
 .marcar-conferida {
   padding: 4px 8px; border: 1px dashed rgba(var(--gold-rgb), 0.5); border-radius: 999px; background: none;
   color: var(--gold); font: inherit; font-weight: 700; cursor: pointer;
@@ -292,7 +292,7 @@ watchDebounced(elencoAtual, (lista) => {
 }
 .fab-dublagem:hover { transform: translateY(-2px); }
 .fab-dublagem:disabled { opacity: 0.7; cursor: default; }
-.fab-dublagem svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fab-dublagem svg { width: 24px; height: 24px; }
 /* celular: acima da barra de navegação de baixo */
 @media (max-width: 760px) { .fab-dublagem { bottom: calc(env(safe-area-inset-bottom) + 88px); } }
 </style>

@@ -169,7 +169,6 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
 }
 
 
-
 @media (max-width: 760px) {
   .barra-flutuante {
     margin-bottom: -72px;

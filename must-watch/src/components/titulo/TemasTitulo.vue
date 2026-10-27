@@ -113,5 +113,5 @@ watch(() => props.midia.chave, () => {
 .esq-cartao { aspect-ratio: 2 / 3; border-radius: 12px; }
 .esq-cartao.cena { aspect-ratio: 16 / 9; }
 .vazio { margin: 0; font-size: 13px; }
-.cadeado { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
+.cadeado { width: 12px; height: 12px; opacity: 0.7; }
 </style>

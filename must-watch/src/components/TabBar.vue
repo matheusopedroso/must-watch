@@ -170,11 +170,7 @@ function tocarAba(para) {
 .mobile-tabbar a:not(.active):hover { color: var(--cream); }
 .mobile-tabbar svg {
   flex: 0 0 auto;
-  fill: none;
-  stroke: currentColor;
   stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .mobile-tabbar a > span {
   max-width: 0;

@@ -200,11 +200,7 @@ async function sairDaqui() {
   width: 18px;
   height: 18px;
   color: var(--muted);
-  fill: none;
-  stroke: currentColor;
   stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .item:hover svg { color: var(--gold); }
 .item > span { flex: 1; min-width: 0; }

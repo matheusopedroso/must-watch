@@ -62,7 +62,7 @@ const rotulo = computed(() => [props.venceu ? 'Vencedor' : 'Indicado', props.pes
   border-radius: 8px;
   line-height: 1.4;
 }
-.selo svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.selo svg { width: 14px; height: 14px; }
 .vencedor { top: 8px; left: 8px; color: var(--sobre-destaque); background: var(--gold); }
 .visto { top: 8px; right: 8px; color: var(--teal); }
 .dublado { bottom: 8px; right: 8px; color: var(--gold); border: 1px solid rgba(var(--gold-rgb), 0.45); }
