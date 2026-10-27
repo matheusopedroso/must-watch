@@ -9,8 +9,8 @@ import { inject, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import CabecalhoTriagem from '@/components/admin/CabecalhoTriagem.vue'
 import { useTriagem } from '@/composables/useTriagem'
-import { registrarAcaoAdminFirebase } from '@/services/firebase/registroAdmin'
-import { listarPedidosRemocaoFirebase, resolverPedidoRemocaoFirebase } from '@/services/firebase/remocoes'
+import { registrarAcaoAdmin } from '@/repositorios/registroAdmin'
+import { listarPedidosRemocao, resolverPedidoRemocao } from '@/repositorios/remocoes'
 import { useUiStore } from '@/stores/ui'
 
 const router = useRouter()
@@ -28,7 +28,7 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
 async function carregar() {
   carregando.value = true
   try {
-    itens.value = await listarPedidosRemocaoFirebase()
+    itens.value = await listarPedidosRemocao()
     definirPendentes(itens.value.length)
   } catch (e) {
     console.warn('[Must Watch] Não foi possível carregar os pedidos:', e)
@@ -43,9 +43,9 @@ async function resolver(p, status, { emLote = false } = {}) {
   if (ocupado.value) return false
   ocupado.value = p.id
   try {
-    if (await resolverPedidoRemocaoFirebase(p.id, status)) {
+    if (await resolverPedidoRemocao(p.id, status)) {
       itens.value = itens.value.filter((i) => i.id !== p.id)
-      void registrarAcaoAdminFirebase({ acao: `remocao-${status}`, alvoId: p.id, rotulo: p.pessoa?.nome || p.pessoa?.id || 'Pedido', detalhe: p.motivo })
+      void registrarAcaoAdmin({ acao: `remocao-${status}`, alvoId: p.id, rotulo: p.pessoa?.nome || p.pessoa?.id || 'Pedido', detalhe: p.motivo })
       if (!emLote) ui.avisar(status === 'resolvido' ? 'Pedido marcado como resolvido' : 'Pedido arquivado')
       return true
     }

@@ -5,7 +5,7 @@
  * (Storage, nenhuma leitura do banco); "Gerar agora" lê as coleções inteiras (~10 mil leituras).
  */
 import { ref } from 'vue'
-import { gerarCopiaAgoraFirebase, linkDaCopiaFirebase, listarCopiasFirebase } from '@/services/firebase/copiaSeguranca'
+import { gerarCopiaAgora, linkDaCopia, listarCopias } from '@/repositorios/copiaSeguranca'
 import { tamanhoDoArquivo, textoDoResumo } from '@/utils/copiaSeguranca'
 import { useUiStore } from '@/stores/ui'
 
@@ -17,7 +17,7 @@ async function listar() {
   if (ocupado.value) return
   ocupado.value = 'listar'
   try {
-    copias.value = await listarCopiasFirebase()
+    copias.value = await listarCopias()
   } catch (erro) {
     ui.avisar(erro?.message || 'Não deu para listar as cópias.', { icone: 'aviso' })
   } finally {
@@ -27,7 +27,7 @@ async function listar() {
 
 async function baixar(arquivo) {
   try {
-    const url = await linkDaCopiaFirebase(arquivo.caminho)
+    const url = await linkDaCopia(arquivo.caminho)
     if (url) window.open(url, '_blank', 'noopener')
   } catch (erro) {
     ui.avisar(erro?.message || 'Não deu para baixar.', { icone: 'aviso' })
@@ -38,7 +38,7 @@ async function gerar() {
   if (ocupado.value) return
   ocupado.value = 'gerar'
   try {
-    const r = await gerarCopiaAgoraFirebase()
+    const r = await gerarCopiaAgora()
     ui.avisar(`Cópia gerada ✓ (${r.leituras.toLocaleString('pt-BR')} leituras)`)
     ocupado.value = ''
     await listar()

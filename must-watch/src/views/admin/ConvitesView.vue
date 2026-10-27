@@ -7,7 +7,7 @@
 import { onMounted, ref, computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
-import { alterarAtivoConviteFirebase, criarConviteFirebase, listarConvitesFirebase } from '@/services/firebase/convites'
+import { alterarAtivoConvite, criarConvite, listarConvites } from '@/repositorios/convites'
 import { ehProducao } from '@/utils/dominio'
 import { CANAIS, linkDoConvite, situacaoDoConvite } from '@/utils/listaEspera'
 import ResumoPorCanal from '@/components/admin/ResumoPorCanal.vue'
@@ -32,7 +32,7 @@ const recemCriado = ref(null)
 async function carregar() {
   carregando.value = true
   try {
-    convites.value = await listarConvitesFirebase()
+    convites.value = await listarConvites()
   } catch (erro) {
     ui.avisar(`Não foi possível carregar os convites (${erro?.message || erro})`)
   } finally {
@@ -45,7 +45,7 @@ async function criar() {
   if (criando.value) return
   criando.value = true
   try {
-    const convite = await criarConviteFirebase(novo.value)
+    const convite = await criarConvite(novo.value)
     convites.value = [convite, ...convites.value]
     recemCriado.value = convite
     novo.value = { ...novo.value, nota: '' }
@@ -59,7 +59,7 @@ async function criar() {
 async function alternarAtivo(convite) {
   const ativo = !convite.ativo
   try {
-    await alterarAtivoConviteFirebase(convite.codigo, ativo)
+    await alterarAtivoConvite(convite.codigo, ativo)
     convites.value = convites.value.map((c) => (c.codigo === convite.codigo ? { ...c, ativo } : c))
   } catch (erro) {
     ui.avisar(`Não foi possível alterar o convite (${erro?.message || erro})`)

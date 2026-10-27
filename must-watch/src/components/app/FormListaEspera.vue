@@ -20,8 +20,8 @@ const verificando = ref(true)
 
 onMounted(async () => {
   try {
-    const { lerMeuPedidoFirebase } = await import('@/services/firebase/listaEspera')
-    pedido.value = await lerMeuPedidoFirebase()
+    const { lerMeuPedido } = await import('@/repositorios/listaEspera')
+    pedido.value = await lerMeuPedido()
   } finally {
     verificando.value = false
   }
@@ -34,8 +34,8 @@ async function enviar() {
   enviando.value = true
   erro.value = ''
   try {
-    const { pedirConviteFirebase } = await import('@/services/firebase/listaEspera')
-    pedido.value = await pedirConviteFirebase({ nome: nome.value, email: email.value, canal: canal.value || 'outro', origem })
+    const { pedirConvite } = await import('@/repositorios/listaEspera')
+    pedido.value = await pedirConvite({ nome: nome.value, email: email.value, canal: canal.value || 'outro', origem })
   } catch (e) {
     erro.value = e?.message || 'Não foi possível enviar agora. Tente de novo em instantes.'
   } finally {

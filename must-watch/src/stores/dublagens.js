@@ -204,13 +204,13 @@ export const useDublagensStore = defineStore('dublagens', () => {
   const restantesTexto = (n) => (Number.isInteger(n) ? `${n === 1 ? 'falta 1 obra' : `faltam ${n} obras`} hoje` : '')
   /* a pessoa do dublador: id do TMDB ou id local (a mesma conta do servidor, functions/editores.js) */
   const pessoaDoDublador = (d) => (Number(d?.id) > 0 ? `t${Number(d.id)}` : `l${d?.local || idLocalDe(d?.nome) || ''}`)
-  const editores = () => import('@/services/firebase/editores')
-  async function salvarComoEditorFirebase(...args) {
-    return (await editores()).salvarComoEditorFirebase(...args)
+  const editores = () => import('@/repositorios/editores')
+  async function salvarComoEditor(...args) {
+    return (await editores()).salvarComoEditor(...args)
   }
   async function pedir(pedido) {
     try {
-      await (await editores()).pedirExclusaoFirebase(pedido)
+      await (await editores()).pedirExclusao(pedido)
       return { ok: true, aviso: pedido.tipo === 'obra' ? 'Pedido enviado: o admin decide se apaga' : AVISO_PEDIDO }
     } catch (erro) {
       return { ok: false, aviso: erro?.message || 'Não foi possível enviar o pedido' }
@@ -230,8 +230,8 @@ export const useDublagensStore = defineStore('dublagens', () => {
     const pedido = { tipo: 'ficha', chave, depois: nova }
     if (nova.versoes.length < antes.length) return pedir(pedido)
     try {
-      const { salvarFichaComoEditorFirebase } = await editores()
-      const limpa = await salvarFichaComoEditorFirebase(chave, ficha)
+      const { salvarFichaComoEditor } = await editores()
+      const limpa = await salvarFichaComoEditor(chave, ficha)
       fichas.value = { ...fichas.value, [chave]: limpa.versoes.length ? limpa : null }
       return { ok: true, aviso: 'Ficha da dublagem salva ✓' }
     } catch (erro) {
@@ -275,7 +275,7 @@ export const useDublagensStore = defineStore('dublagens', () => {
         completas = completas.filter((e) => !tira(e))
         if (!completas.length && !extras.ficha && !extras.fonte?.url) return { ok: true, aviso: AVISO_PEDIDO }
         try {
-          const r = await salvarComoEditorFirebase(chave, completas, extras)
+          const r = await salvarComoEditor(chave, completas, extras)
           aviso = [pedidos.length ? 'Salvo ✓ · o que saiu foi como pedido ao admin' : 'Salvo ✓', restantesTexto(r?.restantes)].filter(Boolean).join(' · ')
         } catch (erro) {
           // obra conferida (ou algo que o servidor entende como exclusão): tudo vira pedido

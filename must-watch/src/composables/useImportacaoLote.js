@@ -10,7 +10,7 @@ import { useEstudiosStore } from '@/stores/estudios'
 import { useUiStore } from '@/stores/ui'
 import { listarPaginasDaCategoria, urlDaPagina } from '@/services/dublagemWiki/api'
 import { carregarProgressoLote, paginasJaImportadas, salvarProgressoLote } from '@/repositorios/dublagens/importacao'
-import { listarProblemasDublagemFirebase } from '@/services/firebase/auditoria'
+import { listarProblemasDublagem } from '@/repositorios/auditoria'
 import { importarPaginaDaWiki } from '@/services/importacaoEmLote'
 import { idAuditoriaPagina, registrarProblemaDublagem, resolverProblemaDublagem } from '@/services/auditoriaDublagens'
 import { criarImportacaoLote } from '@/composables/motorImportacaoLote'
@@ -27,7 +27,7 @@ export function useImportacaoLote() {
     paginasJaImportadas: paginasJaImportadas,
     carregarProgresso: carregarProgressoLote,
     salvarProgresso: salvarProgressoLote,
-    listarErros: (opcoes) => listarProblemasDublagemFirebase('erro', opcoes),
+    listarErros: (opcoes) => listarProblemasDublagem('erro', opcoes),
     registrarProblema: registrarProblemaDublagem,
     resolverProblema: resolverProblemaDublagem,
     idAuditoria: idAuditoriaPagina,

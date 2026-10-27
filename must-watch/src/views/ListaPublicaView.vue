@@ -12,7 +12,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import HeroLista from '@/components/HeroLista.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
-import { carregarListaPublicaFirebase } from '@/services/firebase/listasPublicas'
+import { carregarListaPublica } from '@/repositorios/listasPublicas'
 import { useContaStore } from '@/stores/conta'
 import { useListasPublicasStore } from '@/stores/listasPublicas'
 import { useUiStore } from '@/stores/ui'
@@ -34,7 +34,7 @@ const salvando = ref(false)
 watch(() => props.id, async (id) => {
   carregando.value = true
   try {
-    lista.value = await carregarListaPublicaFirebase(id)
+    lista.value = await carregarListaPublica(id)
     if (lista.value) document.title = `${lista.value.nome} — lista de ${lista.value.dono?.nome || 'alguém'} · Must Watch`
     if (conta.conectadoGoogle) publicas.carregarSalvas()
   } catch {

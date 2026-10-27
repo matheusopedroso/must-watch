@@ -6,8 +6,8 @@
  * Leituras: os pedidos (uma vez ao abrir); os convites já vêm da tela.
  */
 import { computed, onMounted, ref } from 'vue'
-import { listarPedidosConviteFirebase } from '@/services/firebase/listaEspera'
-import { resumoDosConvitesFirebase } from '@/services/firebase/convites'
+import { listarPedidosConvite } from '@/repositorios/listaEspera'
+import { resumoDosConvites } from '@/repositorios/convites'
 import { useUiStore } from '@/stores/ui'
 import { resumoPorCanal } from '@/utils/listaEspera'
 
@@ -20,13 +20,13 @@ const atividade = ref(null)
 const buscando = ref(false)
 
 onMounted(async () => {
-  try { pedidos.value = await listarPedidosConviteFirebase({ todos: true }) } catch { pedidos.value = [] }
+  try { pedidos.value = await listarPedidosConvite({ todos: true }) } catch { pedidos.value = [] }
 })
 
 async function verAtividade() {
   buscando.value = true
   try {
-    atividade.value = (await resumoDosConvitesFirebase())?.porCanal || {}
+    atividade.value = (await resumoDosConvites())?.porCanal || {}
   } catch (e) {
     ui.avisar(`Não foi possível ver a atividade (${e?.message || e})`)
   } finally {

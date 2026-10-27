@@ -56,8 +56,8 @@ const gerandoConvite = ref(false)
 async function gerarConvite() {
   gerandoConvite.value = true
   try {
-    const { criarConviteFirebase } = await import('@/services/firebase/convites')
-    const novo = await criarConviteFirebase({ limite: 1, validadeDias: 30, nota: `Contato: ${props.contato.nome}`, canal: props.contato.tipo === 'dublador' ? 'dublador' : 'parceiro' })
+    const { criarConvite } = await import('@/repositorios/convites')
+    const novo = await criarConvite({ limite: 1, validadeDias: 30, nota: `Contato: ${props.contato.nome}`, canal: props.contato.tipo === 'dublador' ? 'dublador' : 'parceiro' })
     convite.value = novo.codigo
     emit('convite', novo.codigo)
     ui.avisar(`Convite ${novo.codigo} criado ✓`)

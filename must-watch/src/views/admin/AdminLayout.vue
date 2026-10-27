@@ -14,11 +14,11 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useEventListener } from '@vueuse/core'
 import IconeApp from '@/components/IconeApp.vue'
 import BuscaAdmin from '@/components/admin/BuscaAdmin.vue'
-import { contarPedidosRemocaoFirebase } from '@/services/firebase/remocoes'
-import { contarSugestoesPendentesFirebase } from '@/services/firebase/sugestoes'
-import { contarRelatosFirebase } from '@/services/firebase/relatos'
-import { contarPedidosConviteFirebase } from '@/services/firebase/listaEspera'
-import { contarPedidosExclusaoFirebase } from '@/services/firebase/editores'
+import { contarPedidosRemocao } from '@/repositorios/remocoes'
+import { contarSugestoesPendentes } from '@/repositorios/sugestoes'
+import { contarRelatos } from '@/repositorios/relatos'
+import { contarPedidosConvite } from '@/repositorios/listaEspera'
+import { contarPedidosExclusao } from '@/repositorios/editores'
 import { MENU_ADMIN, itemAtivo, tituloDaTela } from '@/utils/adminMenu'
 
 const route = useRoute()
@@ -28,8 +28,8 @@ const route = useRoute()
 const pendentes = ref({ sugestoes: null, remocoes: null, relatos: null, 'lista-espera': null, editores: null })
 onMounted(async () => {
   const [sugestoes, remocoes, relatos, lista, editores] = await Promise.all([
-    contarSugestoesPendentesFirebase(), contarPedidosRemocaoFirebase(), contarRelatosFirebase(), contarPedidosConviteFirebase(),
-    contarPedidosExclusaoFirebase(),
+    contarSugestoesPendentes(), contarPedidosRemocao(), contarRelatos(), contarPedidosConvite(),
+    contarPedidosExclusao(),
   ])
   pendentes.value = { sugestoes, remocoes, relatos, 'lista-espera': lista, editores }
 })

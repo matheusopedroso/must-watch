@@ -166,8 +166,9 @@ export const useContaStore = defineStore('conta', () => {
     carregando.value = true
     try {
       // sob demanda: só quem digita um código precisa do módulo dos convites
-      const { resgatarConviteFirebase } = await import('@/services/firebase/convites')
-      await resgatarConviteFirebase(codigo)
+      // (a ação desta store também se chama resgatarConvite: o do banco entra com outro nome)
+      const { resgatarConvite: resgatarNoBanco } = await import('@/repositorios/convites')
+      await resgatarNoBanco(codigo)
       await atualizar(true)
       if (!usuario.value?.acesso) throw new Error('O código foi aceito, mas o acesso ainda não chegou. Tente entrar de novo.')
       return true

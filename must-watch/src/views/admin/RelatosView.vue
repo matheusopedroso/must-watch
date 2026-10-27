@@ -9,8 +9,8 @@ import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import CabecalhoTriagem from '@/components/admin/CabecalhoTriagem.vue'
 import { useTriagem } from '@/composables/useTriagem'
-import { registrarAcaoAdminFirebase } from '@/services/firebase/registroAdmin'
-import { listarRelatosFirebase, resolverRelatoFirebase } from '@/services/firebase/relatos'
+import { registrarAcaoAdmin } from '@/repositorios/registroAdmin'
+import { listarRelatos, resolverRelato } from '@/repositorios/relatos'
 import { TIPOS_RELATO } from '@/utils/relatos'
 import { useUiStore } from '@/stores/ui'
 
@@ -43,7 +43,7 @@ const totalDe = (tipo) => itens.value.filter((r) => r.tipo === tipo).length
 async function carregar() {
   carregando.value = true
   try {
-    itens.value = await listarRelatosFirebase()
+    itens.value = await listarRelatos()
     definirPendentes(itens.value.length)
   } catch (e) {
     console.warn('[Must Watch] Não foi possível carregar os relatos:', e)
@@ -58,9 +58,9 @@ async function resolver(r, status, { emLote = false } = {}) {
   if (ocupado.value) return false
   ocupado.value = r.id
   try {
-    if (await resolverRelatoFirebase(r.id, status)) {
+    if (await resolverRelato(r.id, status)) {
       itens.value = itens.value.filter((i) => i.id !== r.id)
-      void registrarAcaoAdminFirebase({ acao: `relato-${status}`, alvoId: r.id, rotulo: r.autor?.nome || r.autor?.email || 'Relato', detalhe: r.texto })
+      void registrarAcaoAdmin({ acao: `relato-${status}`, alvoId: r.id, rotulo: r.autor?.nome || r.autor?.email || 'Relato', detalhe: r.texto })
       if (!emLote) ui.avisar(status === 'resolvido' ? 'Relato marcado como resolvido' : 'Relato arquivado')
       return true
     }

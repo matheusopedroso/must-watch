@@ -6,7 +6,7 @@
 import { ref, watch } from 'vue'
 import { EMAIL_CONTATO, mailtoContato } from '@/utils/dominio'
 import ModalBase from '@/components/ModalBase.vue'
-import { criarPedidoRemocaoFirebase } from '@/services/firebase/remocoes'
+import { criarPedidoRemocao } from '@/repositorios/remocoes'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -38,7 +38,7 @@ async function enviar() {
   enviando.value = true
   erro.value = ''
   try {
-    const ok = await criarPedidoRemocaoFirebase({
+    const ok = await criarPedidoRemocao({
       tipo: tipo.value,
       pessoa: { id: String(props.pessoa?.id || ''), nome: props.pessoa?.nome || '' },
       motivo: motivo.value,

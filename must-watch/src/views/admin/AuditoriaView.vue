@@ -19,7 +19,7 @@ import ParaConferir from '@/components/admin/ParaConferir.vue'
 import PendenciasImportacao from '@/components/admin/PendenciasImportacao.vue'
 import IndiceBuscaDubladores from '@/components/IndiceBuscaDubladores.vue'
 import SaudeDocumentos from '@/components/SaudeDocumentos.vue'
-import { contarProblemasDublagemFirebase, listarProblemasDublagemFirebase, resolverProblemasDublagemFirebase } from '@/services/firebase/auditoria'
+import { contarProblemasDublagem, listarProblemasDublagem, resolverProblemasDublagem } from '@/repositorios/auditoria'
 
 const ui = useUiStore()
 
@@ -52,7 +52,7 @@ async function carregar({ maisUm = false } = {}) {
   carregando.value = true
   try {
     const depoisDe = maisUm ? itens.value[itens.value.length - 1]?.ultimaEm : null
-    const pagina = await listarProblemasDublagemFirebase(grupo.value, { depoisDe })
+    const pagina = await listarProblemasDublagem(grupo.value, { depoisDe })
     itens.value = maisUm ? [...itens.value, ...pagina.itens] : pagina.itens
     fim.value = pagina.fim
   } catch (erro) {
@@ -63,7 +63,7 @@ async function carregar({ maisUm = false } = {}) {
 }
 async function atualizar() {
   motivo.value = 'todos'
-  await Promise.all([carregar(), contarProblemasDublagemFirebase().then((t) => { totais.value = t })])
+  await Promise.all([carregar(), contarProblemasDublagem().then((t) => { totais.value = t })])
 }
 onMounted(atualizar)
 
@@ -86,7 +86,7 @@ const visiveis = computed(() => {
 
 async function resolver(item) {
   try {
-    await resolverProblemasDublagemFirebase([item.id])
+    await resolverProblemasDublagem([item.id])
     itens.value = itens.value.filter((i) => i.id !== item.id)
     if (totais.value[grupo.value] != null) totais.value = { ...totais.value, [grupo.value]: Math.max(0, totais.value[grupo.value] - 1) }
   } catch (erro) {
@@ -104,10 +104,10 @@ async function resolverVisiveis() {
     confirmar: 'Marcar resolvidos',
   }))) return
   try {
-    for (let i = 0; i < lista.length; i += 400) await resolverProblemasDublagemFirebase(lista.slice(i, i + 400).map((x) => x.id))
+    for (let i = 0; i < lista.length; i += 400) await resolverProblemasDublagem(lista.slice(i, i + 400).map((x) => x.id))
     const ids = new Set(lista.map((x) => x.id))
     itens.value = itens.value.filter((x) => !ids.has(x.id))
-    contarProblemasDublagemFirebase().then((t) => { totais.value = t })
+    contarProblemasDublagem().then((t) => { totais.value = t })
   } catch (erro) {
     ui.avisar(`Não foi possível marcar como resolvidos (${erro?.message || erro})`)
   }

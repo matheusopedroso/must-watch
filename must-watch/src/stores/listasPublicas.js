@@ -6,7 +6,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { useContaStore } from './conta'
-import { carregarListasSalvasFirebase, carregarListasPopularesFirebase, definirListaSalvaFirebase, esquecerListasSalvas } from '@/services/firebase/listasPublicas'
+import { carregarListasSalvas, carregarListasPopulares, definirListaSalva, esquecerListasSalvas } from '@/repositorios/listasPublicas'
 
 export const useListasPublicasStore = defineStore('listasPublicas', () => {
   const conta = useContaStore()
@@ -25,7 +25,7 @@ export const useListasPublicasStore = defineStore('listasPublicas', () => {
 
   async function carregarSalvas() {
     if (salvasCarregadas.value || !uid.value) return
-    salvas.value = await carregarListasSalvasFirebase(uid.value)
+    salvas.value = await carregarListasSalvas(uid.value)
     salvasCarregadas.value = true
   }
   const listaSalvas = computed(() => Object.entries(salvas.value)
@@ -38,7 +38,7 @@ export const useListasPublicasStore = defineStore('listasPublicas', () => {
     if (!uid.value || !pub?.id) return null
     await carregarSalvas()
     const salvar = !estaSalva(pub.id)
-    const ok = await definirListaSalvaFirebase(uid.value, pub, salvar, { existe })
+    const ok = await definirListaSalva(uid.value, pub, salvar, { existe })
     if (!ok) return null
     const novas = { ...salvas.value }
     if (salvar) novas[pub.id] = { nome: pub.nome, dono: pub.dono, capas: (pub.capas || []).slice(0, 4), total: pub.total, salvoEm: Date.now() }
@@ -52,7 +52,7 @@ export const useListasPublicasStore = defineStore('listasPublicas', () => {
   async function carregarPopulares({ forcar = false } = {}) {
     if (carregandoPopulares.value || (populares.value.length && !forcar)) return
     carregandoPopulares.value = true
-    try { populares.value = await carregarListasPopularesFirebase({ forcar }) } finally { carregandoPopulares.value = false }
+    try { populares.value = await carregarListasPopulares({ forcar }) } finally { carregandoPopulares.value = false }
   }
 
   return { salvas, salvasCarregadas, listaSalvas, estaSalva, carregarSalvas, alternarSalva, populares, carregandoPopulares, carregarPopulares, uid }

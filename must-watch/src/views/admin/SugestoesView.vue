@@ -8,10 +8,10 @@
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import CabecalhoTriagem from '@/components/admin/CabecalhoTriagem.vue'
 import { useTriagem } from '@/composables/useTriagem'
-import { registrarAcaoAdminFirebase } from '@/services/firebase/registroAdmin'
+import { registrarAcaoAdmin } from '@/repositorios/registroAdmin'
 import { imagem } from '@/services/tmdb/imagens'
 import { limparNomeEstudio } from '@/utils/nomeEstudio'
-import { listarSugestoesPendentesFirebase, resolverSugestaoFirebase } from '@/services/firebase/sugestoes'
+import { listarSugestoesPendentes, resolverSugestao } from '@/repositorios/sugestoes'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { useUiStore } from '@/stores/ui'
@@ -43,7 +43,7 @@ const visiveis = computed(() => itens.value.filter((s) => tipo.value === 'todos'
 async function carregar() {
   carregando.value = true
   try {
-    itens.value = await listarSugestoesPendentesFirebase()
+    itens.value = await listarSugestoesPendentes()
     definirPendentes(itens.value.length)
   } catch (e) {
     console.warn('[Must Watch] Não foi possível carregar as sugestões:', e)
@@ -100,9 +100,9 @@ async function resolver(s, aceitar, { emLote = false } = {}) {
   marcarOcupado(s.id, true)
   try {
     if (aceitar) await aplicar(s)
-    await resolverSugestaoFirebase(s.id, aceitar ? 'aceita' : 'recusada')
+    await resolverSugestao(s.id, aceitar ? 'aceita' : 'recusada')
     itens.value = itens.value.filter((i) => i.id !== s.id)
-    void registrarAcaoAdminFirebase({
+    void registrarAcaoAdmin({
       acao: aceitar ? 'sugestao-aceita' : 'sugestao-recusada', alvoId: s.id,
       rotulo: `${s.midia?.titulo || ''} · ${s.ator?.nome || ''}`, detalhe: s.tipo === 'estudio' ? `${s.dublador?.nome} → ${s.estudio}` : s.dublador?.nome,
     })

@@ -6,7 +6,7 @@
  * e não voltam por aqui. Lê os 100 mais recentes ao abrir. Regras: utils/registroAdmin.js.
  */
 import { computed, onMounted, ref } from 'vue'
-import { desfazerAcaoAdminFirebase, listarRegistroAdminFirebase } from '@/services/firebase/registroAdmin'
+import { desfazerAcaoAdmin, listarRegistroAdmin } from '@/repositorios/registroAdmin'
 import { useUiStore } from '@/stores/ui'
 import { podeDesfazer, textoDaAcao } from '@/utils/registroAdmin'
 
@@ -31,7 +31,7 @@ const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: '
 async function carregar() {
   carregando.value = true
   try {
-    registros.value = await listarRegistroAdminFirebase()
+    registros.value = await listarRegistroAdmin()
   } catch (e) {
     ui.avisar(`Não foi possível carregar o registro (${e?.message || e})`)
   } finally {
@@ -44,7 +44,7 @@ async function desfazer(r) {
   if (ocupado.value) return
   ocupado.value = r.id
   try {
-    const desfeitoEm = await desfazerAcaoAdminFirebase(r)
+    const desfeitoEm = await desfazerAcaoAdmin(r)
     if (!desfeitoEm) { ui.avisar('Não foi possível desfazer agora'); return }
     registros.value = registros.value.map((x) => (x.id === r.id ? { ...x, desfeitoEm } : x))
     ui.avisar('Voltou para a fila ✓')

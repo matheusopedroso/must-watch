@@ -26,8 +26,8 @@ watch(() => route.query.busca, (valor) => { if (typeof valor === 'string') busca
 async function carregar() {
   carregando.value = true
   try {
-    const { carregarTestadoresFirebase } = await import('@/services/firebase/testadores')
-    const r = await carregarTestadoresFirebase()
+    const { carregarTestadores } = await import('@/repositorios/testadores')
+    const r = await carregarTestadores()
     pessoas.value = r.pessoas
     atualizadoEm.value = r.atualizadoEm
   } catch (e) {
@@ -58,8 +58,9 @@ async function definirEditor(p, mudanca) {
   const novo = { ...atual, ...mudanca }
   salvandoEditor.value = p.uid
   try {
-    const { definirEditorFirebase } = await import('@/services/firebase/editores')
-    await definirEditorFirebase(p.uid, { ativo: novo.ativo, limiteDia: novo.limiteDia })
+    // (esta tela já tem uma função definirEditor: a do banco entra com outro nome)
+    const { definirEditor: gravarEditor } = await import('@/repositorios/editores')
+    await gravarEditor(p.uid, { ativo: novo.ativo, limiteDia: novo.limiteDia })
     pessoas.value = pessoas.value.map((x) => (x.uid === p.uid ? { ...x, editor: novo } : x))
     if ('ativo' in mudanca) ui.avisar(novo.ativo ? `${p.nome || p.email} agora é editor ✓` : `${p.nome || p.email} não é mais editor`)
   } catch (e) {

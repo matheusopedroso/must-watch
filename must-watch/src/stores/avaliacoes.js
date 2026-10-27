@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
-import { carregarAvaliacoesPublicas, removerAvaliacaoPublicaFirebase, ocultarAvaliacaoPublicaFirebase, salvarAvaliacaoPublicaFirebase } from '@/services/firebase/avaliacoes'
+import { carregarAvaliacoesPublicas, removerAvaliacaoPublica, ocultarAvaliacaoPublica, salvarAvaliacaoPublica } from '@/repositorios/avaliacoes'
 import { obterUsuarioFirebase, garantirUsuarioFirebase, obterEstadoContaFirebase } from '@/services/firebase/base'
 import { notaDublagemValida } from '@/utils/notaDublagem'
 import { registrarPendentes } from '@/services/pendentesSincronia'
@@ -29,7 +29,7 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
     const usuario = await garantirUsuarioFirebase()
     const perfil = await obterEstadoContaFirebase()
     if (!usuario?.uid) return false
-    await salvarAvaliacaoPublicaFirebase(usuario.uid, chave, normalizada, {
+    await salvarAvaliacaoPublica(usuario.uid, chave, normalizada, {
       nome: perfil?.nome || usuario.displayName || 'Visitante',
       foto: perfil?.foto || usuario.photoURL || '',
     })
@@ -39,7 +39,7 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
   async function despublicar(chave) {
     const usuario = await garantirUsuarioFirebase()
     if (!usuario?.uid) return false
-    await removerAvaliacaoPublicaFirebase(usuario.uid, chave)
+    await removerAvaliacaoPublica(usuario.uid, chave)
     publicasAtualizadas.value = { ...publicasAtualizadas.value, [chave]: 0 }
     return true
   }
@@ -153,7 +153,7 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
       // publicadas automaticamente na primeira abertura da aba.
       const local = obter(chave)
       if (uid && local && !resultado.some((item) => item.userId === uid)) {
-        await salvarAvaliacaoPublicaFirebase(uid, chave, local, {
+        await salvarAvaliacaoPublica(uid, chave, local, {
           nome: nomePerfil,
           foto: fotoPerfil,
         })
@@ -174,7 +174,7 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
       if (uid && nomePerfil !== 'Visitante') {
         const minhaAvaliacao = resultado.find((item) => item.userId === uid)
         if (minhaAvaliacao && (!minhaAvaliacao.nome || minhaAvaliacao.nome === 'Visitante' || minhaAvaliacao.foto !== fotoPerfil)) {
-          await salvarAvaliacaoPublicaFirebase(uid, chave, {
+          await salvarAvaliacaoPublica(uid, chave, {
             nota: minhaAvaliacao.nota,
             notaDublagem: minhaAvaliacao.notaDublagem, // regravar o nome não pode apagar a nota da dublagem
             tags: minhaAvaliacao.tags,
@@ -220,7 +220,7 @@ export const useAvaliacoesStore = defineStore('avaliacoes', () => {
       const perfil = await obterEstadoContaFirebase(true)
       if (!perfil?.admin) return false
 
-      const ok = await ocultarAvaliacaoPublicaFirebase(chave, userId, oculto)
+      const ok = await ocultarAvaliacaoPublica(chave, userId, oculto)
       if (!ok) return false
 
       const atuais = Array.isArray(publicas.value?.[chave]) ? publicas.value[chave] : []

@@ -6,8 +6,8 @@
  * Leituras: os pedidos e os convites (as duas coleções são pequenas), uma vez ao abrir.
  */
 import { computed, onMounted, ref } from 'vue'
-import { listarPedidosConviteFirebase } from '@/services/firebase/listaEspera'
-import { listarConvitesFirebase, resumoDosConvitesFirebase } from '@/services/firebase/convites'
+import { listarPedidosConvite } from '@/repositorios/listaEspera'
+import { listarConvites, resumoDosConvites } from '@/repositorios/convites'
 import { useUiStore } from '@/stores/ui'
 import { resumoPorCanal } from '@/utils/listaEspera'
 
@@ -19,8 +19,8 @@ const buscando = ref(false)
 
 onMounted(async () => {
   const [p, c] = await Promise.all([
-    listarPedidosConviteFirebase({ todos: true }).catch(() => []),
-    listarConvitesFirebase().catch(() => []),
+    listarPedidosConvite({ todos: true }).catch(() => []),
+    listarConvites().catch(() => []),
   ])
   pedidos.value = p
   convites.value = c
@@ -29,7 +29,7 @@ onMounted(async () => {
 async function verAtividade() {
   buscando.value = true
   try {
-    atividade.value = (await resumoDosConvitesFirebase())?.porCanal || {}
+    atividade.value = (await resumoDosConvites())?.porCanal || {}
   } catch (e) {
     ui.avisar(`Não foi possível ver a atividade (${e?.message || e})`)
   } finally {

@@ -20,6 +20,8 @@ cada parte só quando precisa (os `import()` sob demanda não juntam tudo num ar
 | Estúdios | `estudios.js` | migrada |
 | Índices e resumos | `indices.js` | migrada |
 | Conta da pessoa | `usuario.js` | migrada |
+| Social | `avaliacoes.js`, `listasPublicas.js` | migrada |
+| Admin | `convites`, `listaEspera`, `sugestoes`, `relatos`, `remocoes`, `registroAdmin`, `auditoria`, `editores`, `contatosDivulgacao`, `testadores`, `resumoAdmin`, `copiaSeguranca` | migrada |
 
 As outras áreas ainda importam `services/firebase/` direto e vão passando para cá, uma por pacote.
 Nos testes, o Firebase é trocado por `tests/stubs/firebase.js`. Como o repositório reexporta o
@@ -34,5 +36,8 @@ Firestore fora daqui.
 - O login continua no Firebase Auth (`services/firebase/base.js`): uma API nova confere o mesmo token.
 - Regras de gravação que valem para o app e para o servidor ficam em `src/utils/` (ex.:
   `gravacoesDublagem.js`), sem saber qual banco grava.
+- Nome repetido: quando o arquivo que importa já tem uma função com o mesmo nome (uma ação de
+  store, por exemplo), a do banco entra renomeada (`resgatarConvite as resgatarNoBanco`) ou por
+  namespace (`import * as repoUsuario`). Assim uma não chama a outra sem querer.
 - Função pura (sem banco) não passa por aqui: o app importa direto de `src/utils/`
   (ex.: `slugEstudio` e `limparNomeEstudio`, de `utils/nomeEstudio.js`).

@@ -20,10 +20,7 @@ import FormContato from '@/components/admin/divulgacao/FormContato.vue'
 import GeradorMensagem from '@/components/admin/divulgacao/GeradorMensagem.vue'
 import HojeContatos from '@/components/admin/divulgacao/HojeContatos.vue'
 import SugestoesContatos from '@/components/admin/divulgacao/SugestoesContatos.vue'
-import {
-  apagarContatoFirebase, atualizarContatoFirebase, importarContatosFirebase, ligarPaginasFirebase, listarContatosFirebase,
-  salvarContatoFirebase, usosDosConvitesFirebase,
-} from '@/services/firebase/contatosDivulgacao'
+import * as repoContatosDivulgacao from '@/repositorios/contatosDivulgacao'
 import {
   ETAPAS, TIPOS, comEvento, contatoDaSugestao, contagemPorEtapa, contatosVisiveis, diasDesde, entraramPeloConvite, horaDoFollowup, linkDaPagina,
   mudancaDeEtapa, paginasParaLigar, porcentagem, respostasPorModelo, rotuloDaPrioridade, rotuloDoTipo, textoDoEvento,
@@ -44,7 +41,7 @@ const busca = ref('')
 async function carregar() {
   carregando.value = true
   try {
-    contatos.value = await listarContatosFirebase()
+    contatos.value = await repoContatosDivulgacao.listarContatos()
   } catch (e) {
     ui.avisar(`Não foi possível carregar os contatos (${e?.message || e})`)
   } finally {
@@ -62,11 +59,11 @@ async function verificarConvites() {
   const comConvite = contatos.value.filter((c) => c.convite && c.status !== 'entrou')
   if (!comConvite.length) return
   try {
-    const usos = await usosDosConvitesFirebase(comConvite.map((c) => c.convite))
+    const usos = await repoContatosDivulgacao.usosDosConvites(comConvite.map((c) => c.convite))
     for (const c of entraramPeloConvite(comConvite, usos)) {
       const campos = { status: 'entrou', historico: comEvento(c.historico, { tipo: 'etapa', etapa: 'entrou', automatico: true }) }
       trocar(c.id, campos)
-      await atualizarContatoFirebase(c.id, campos)
+      await repoContatosDivulgacao.atualizarContato(c.id, campos)
       ui.avisar(`${c.nome} entrou no app com o convite ✓`)
     }
   } catch {
@@ -88,7 +85,7 @@ async function adicionarSugestao(d) {
   if (ocupado.value) return
   ocupado.value = `sugestao-${d.id}`
   try {
-    const salvo = await salvarContatoFirebase(contatoDaSugestao(d))
+    const salvo = await repoContatosDivulgacao.salvarContato(contatoDaSugestao(d))
     if (!contatos.value.some((c) => c.id === salvo.id)) contatos.value = [...contatos.value, salvo]
     ui.avisar(`${salvo.nome} entrou na lista ✓`)
   } catch (e) {
@@ -116,7 +113,7 @@ async function ligarPaginas() {
   if (!pares.length || ocupado.value) return
   ocupado.value = 'ligar'
   try {
-    await ligarPaginasFirebase(pares)
+    await repoContatosDivulgacao.ligarPaginas(pares)
     for (const { id, pessoaId } of pares) trocar(id, { pessoaId })
     ui.avisar(`${pares.length} ${pares.length === 1 ? 'página ligada' : 'páginas ligadas'} ✓`)
   } catch (e) {
@@ -137,7 +134,7 @@ async function mudarEtapa(c, nova, modelo = null) {
   trocar(c.id, mudanca)
   ocupado.value = c.id
   try {
-    await atualizarContatoFirebase(c.id, mudanca)
+    await repoContatosDivulgacao.atualizarContato(c.id, mudanca)
   } catch (e) {
     trocar(c.id, antes)
     ui.avisar(`Não deu para salvar a etapa (${e?.message || e})`)
@@ -152,7 +149,7 @@ async function salvarNotas(c, texto) {
   if (notas === c.notas) return
   trocar(c.id, { notas })
   try {
-    await atualizarContatoFirebase(c.id, { notas })
+    await repoContatosDivulgacao.atualizarContato(c.id, { notas })
   } catch (e) {
     ui.avisar(`Não deu para salvar as anotações (${e?.message || e})`)
   }
@@ -161,7 +158,7 @@ async function salvarNotas(c, texto) {
 async function salvarFormulario(dados, c = null) {
   ocupado.value = c?.id || 'novo'
   try {
-    const salvo = await salvarContatoFirebase(dados, c?.id || null)
+    const salvo = await repoContatosDivulgacao.salvarContato(dados, c?.id || null)
     if (c) trocar(c.id, salvo)
     else if (contatos.value.some((x) => x.id === salvo.id)) throw new Error('Já existe um contato com esse nome.')
     else contatos.value = [...contatos.value, salvo]
@@ -179,7 +176,7 @@ async function apagar(c) {
   if (!(await ui.confirmar({ grupo: 'Contatos', titulo: `Tirar ${c.nome} da lista?`, mensagem: 'As anotações também saem.', confirmar: 'Tirar', perigo: true }))) return
   ocupado.value = c.id
   try {
-    await apagarContatoFirebase(c.id)
+    await repoContatosDivulgacao.apagarContato(c.id)
     contatos.value = contatos.value.filter((x) => x.id !== c.id)
     editando.value = null
   } catch (e) {
@@ -193,7 +190,7 @@ async function importarSugestoes() {
   ocupado.value = 'importar'
   try {
     const { CONTATOS_INICIAIS } = await import('@/dados/contatosIniciais')
-    const novos = await importarContatosFirebase(CONTATOS_INICIAIS, contatos.value.map((c) => c.id))
+    const novos = await repoContatosDivulgacao.importarContatos(CONTATOS_INICIAIS, contatos.value.map((c) => c.id))
     contatos.value = [...contatos.value, ...novos]
     ui.avisar(novos.length ? `${novos.length} contatos importados ✓` : 'Todos já estavam na lista.')
   } catch (e) {
@@ -208,7 +205,7 @@ async function guardarConvite(c, codigo) {
   const campos = { convite: codigo, historico: comEvento(c.historico, { tipo: 'convite', codigo }) }
   trocar(c.id, campos)
   try {
-    await atualizarContatoFirebase(c.id, campos)
+    await repoContatosDivulgacao.atualizarContato(c.id, campos)
   } catch (e) {
     ui.avisar(`O convite foi criado, mas não ficou guardado no contato (${e?.message || e})`)
   }

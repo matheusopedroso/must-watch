@@ -31,8 +31,8 @@ async function gerarCodigo() {
   if (gerando.value) return
   gerando.value = true
   try {
-    const { criarConviteFirebase } = await import('@/services/firebase/convites')
-    const c = await criarConviteFirebase({ limite: 1, validadeDias: 30, nota: para.value ? `Cartão: ${para.value}` : 'Cartão de convite', canal: canalNovo.value })
+    const { criarConvite } = await import('@/repositorios/convites')
+    const c = await criarConvite({ limite: 1, validadeDias: 30, nota: para.value ? `Cartão: ${para.value}` : 'Cartão de convite', canal: canalNovo.value })
     codigo.value = c.codigo
     ui.avisar(`Código ${c.codigo} criado ✓`)
   } catch (e) {
@@ -50,8 +50,8 @@ watch(() => convite.value?.codigo, async (cod) => {
   if (!cod || cod === conferido) return
   conferido = cod
   try {
-    const { lerConviteFirebase } = await import('@/services/firebase/convites')
-    const c = await lerConviteFirebase(cod)
+    const { lerConvite } = await import('@/repositorios/convites')
+    const c = await lerConvite(cod)
     if (c !== undefined && convite.value?.codigo === cod) aviso.value = AVISO_DO_CONVITE[situacaoDoConvite(c)] || ''
   } catch { /* sem conferir: o cartão sai do mesmo jeito */ }
 }, { immediate: true })

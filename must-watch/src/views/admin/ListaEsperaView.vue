@@ -7,8 +7,8 @@
  */
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
-import { listarPedidosConviteFirebase, marcarPedidoConviteFirebase } from '@/services/firebase/listaEspera'
-import { criarConviteFirebase } from '@/services/firebase/convites'
+import { listarPedidosConvite, marcarPedidoConvite } from '@/repositorios/listaEspera'
+import { criarConvite } from '@/repositorios/convites'
 import { useUiStore } from '@/stores/ui'
 import { canalDoPedido, linkDoConvite, mailtoDoConvite, marcarRepetidos, mensagemDoConvite, rotuloDoCanal } from '@/utils/listaEspera'
 
@@ -24,7 +24,7 @@ watch(pendentes, (n) => { if (!carregando.value) definirPendentes(n) })
 async function carregar() {
   carregando.value = true
   try {
-    pedidos.value = await listarPedidosConviteFirebase()
+    pedidos.value = await listarPedidosConvite()
     definirPendentes(pendentes.value)
   } catch (e) {
     ui.avisar(`Não foi possível carregar a lista (${e?.message || e})`)
@@ -42,8 +42,8 @@ async function convidar(p) {
   if (ocupado.value) return
   ocupado.value = p.id
   try {
-    const convite = await criarConviteFirebase({ limite: 1, validadeDias: 30, nota: `Lista: ${p.nome} <${p.email}>`, canal: canalDoPedido(p) })
-    await marcarPedidoConviteFirebase(p.id, { status: 'convidado', codigo: convite.codigo })
+    const convite = await criarConvite({ limite: 1, validadeDias: 30, nota: `Lista: ${p.nome} <${p.email}>`, canal: canalDoPedido(p) })
+    await marcarPedidoConvite(p.id, { status: 'convidado', codigo: convite.codigo })
     trocar(p.id, { status: 'convidado', codigo: convite.codigo })
     ui.avisar(`Convite criado para ${p.nome} ✓ Agora é só mandar`)
   } catch (e) {
@@ -57,7 +57,7 @@ async function arquivar(p) {
   if (ocupado.value) return
   ocupado.value = p.id
   try {
-    if (await marcarPedidoConviteFirebase(p.id, { status: 'arquivado' })) {
+    if (await marcarPedidoConvite(p.id, { status: 'arquivado' })) {
       pedidos.value = pedidos.value.filter((x) => x.id !== p.id)
       ui.avisar('Pedido arquivado')
     }

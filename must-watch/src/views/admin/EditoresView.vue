@@ -12,7 +12,7 @@ import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import CabecalhoTriagem from '@/components/admin/CabecalhoTriagem.vue'
 import { useTriagem } from '@/composables/useTriagem'
-import { registrarAcaoAdminFirebase } from '@/services/firebase/registroAdmin'
+import { registrarAcaoAdmin } from '@/repositorios/registroAdmin'
 import { useUiStore } from '@/stores/ui'
 import { useDublagensStore } from '@/stores/dublagens'
 import { descricaoDoPedido, entradasDoPedido, entradasParaDesfazer, mudancasDaEdicao, pedidoDesatualizado, resumoDaEdicao } from '@/utils/editores'
@@ -30,12 +30,12 @@ const filtro = ref('') // uid do editor
 const definirPendentes = inject('definirEditoresPendentes', () => {})
 watch(() => pedidos.value.length, (n) => { if (!carregando.value) definirPendentes(n) })
 
-const servico = () => import('@/services/firebase/editores')
+const servico = () => import('@/repositorios/editores')
 async function carregar() {
   carregando.value = true
   try {
-    const { carregarPedidosExclusaoFirebase, carregarEdicoesFirebase } = await servico()
-    const [p, e] = await Promise.all([carregarPedidosExclusaoFirebase(), carregarEdicoesFirebase(60)])
+    const { carregarPedidosExclusao, carregarEdicoes } = await servico()
+    const [p, e] = await Promise.all([carregarPedidosExclusao(), carregarEdicoes(60)])
     pedidos.value = p
     edicoes.value = e
     definirPendentes(p.length)
@@ -80,9 +80,9 @@ async function aprovar(p) {
     else if (p.tipo === 'ficha') ok = Boolean(await dublagens.salvarFicha(p.chave, p.depois || { versoes: [] }, p.obra || { titulo: p.titulo }))
     else ok = Boolean(await dublagens.definirLote(p.chave, entradasDoPedido(p), p.obra || {}))
     if (!ok) { ui.avisar('Não foi possível aplicar agora'); return false }
-    await (await servico()).responderPedidoFirebase(p.id, 'aprovado')
+    await (await servico()).responderPedido(p.id, 'aprovado')
     pedidos.value = pedidos.value.filter((x) => x.id !== p.id)
-    void registrarAcaoAdminFirebase({ acao: 'pedido-aprovado', alvoId: p.id, rotulo: p.titulo || p.chave, detalhe: descricaoDoPedido(p).join(' · ') })
+    void registrarAcaoAdmin({ acao: 'pedido-aprovado', alvoId: p.id, rotulo: p.titulo || p.chave, detalhe: descricaoDoPedido(p).join(' · ') })
     ui.avisar('Pedido aprovado ✓')
     return true
   } catch (e) {
@@ -97,9 +97,9 @@ async function recusar(p, { emLote = false } = {}) {
   if (ocupado.value) return false
   ocupado.value = p.id
   try {
-    await (await servico()).responderPedidoFirebase(p.id, 'recusado')
+    await (await servico()).responderPedido(p.id, 'recusado')
     pedidos.value = pedidos.value.filter((x) => x.id !== p.id)
-    void registrarAcaoAdminFirebase({ acao: 'pedido-recusado', alvoId: p.id, rotulo: p.titulo || p.chave, detalhe: descricaoDoPedido(p).join(' · ') })
+    void registrarAcaoAdmin({ acao: 'pedido-recusado', alvoId: p.id, rotulo: p.titulo || p.chave, detalhe: descricaoDoPedido(p).join(' · ') })
     if (!emLote) ui.avisar('Pedido recusado')
     return true
   } catch (e) {
@@ -145,9 +145,9 @@ async function desfazer(e) {
       const { removerFonteDublagem } = await import('@/repositorios/dublagens/obra')
       await removerFonteDublagem(e.chave)
     }
-    await (await servico()).marcarEdicaoDesfeitaFirebase(e.id)
+    await (await servico()).marcarEdicaoDesfeita(e.id)
     edicoes.value = edicoes.value.map((x) => (x.id === e.id ? { ...x, desfeita: true } : x))
-    void registrarAcaoAdminFirebase({ acao: 'edicao-desfeita', alvoId: e.id, rotulo: e.titulo || e.chave, detalhe: `${e.nome || e.email || 'Editor'} · ${resumoDaEdicao(e)}` })
+    void registrarAcaoAdmin({ acao: 'edicao-desfeita', alvoId: e.id, rotulo: e.titulo || e.chave, detalhe: `${e.nome || e.email || 'Editor'} · ${resumoDaEdicao(e)}` })
     ui.avisar('Edição desfeita ✓')
   } catch (err) {
     ui.avisar(`Não foi possível desfazer (${err?.message || err})`)

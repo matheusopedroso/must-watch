@@ -48,8 +48,8 @@ async function enviar() {
   enviando.value = true
   erro.value = ''
   try {
-    const { criarRelatoFirebase } = await import('@/services/firebase/relatos')
-    const ok = await criarRelatoFirebase({ tipo: tipo.value, texto: texto.value, contexto: contexto.value })
+    const { criarRelato } = await import('@/repositorios/relatos')
+    const ok = await criarRelato({ tipo: tipo.value, texto: texto.value, contexto: contexto.value })
     if (!ok) throw new Error('sem conexão')
     ultimoEnvio = Date.now()
     texto.value = ''

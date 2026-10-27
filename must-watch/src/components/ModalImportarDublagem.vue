@@ -89,8 +89,9 @@ async function lembrarEscolhas() {
     .filter(([id]) => id))
   if (!Object.keys(mapa).length) return
   try {
-    const { lembrarEscolhas } = await import('@/repositorios/dublagens/pendencias')
-    await lembrarEscolhas(props.midia?.chave, mapa)
+    // a função daqui também se chama lembrarEscolhas: a do banco entra como gravarEscolhas
+    const { lembrarEscolhas: gravarEscolhas } = await import('@/repositorios/dublagens/pendencias')
+    await gravarEscolhas(props.midia?.chave, mapa)
   } catch (erro) {
     console.warn('[Must Watch] A escolha do ator não ficou guardada para a próxima importação:', erro?.message || erro)
   }
@@ -178,10 +179,10 @@ async function mandarCaso() {
   if (enviandoCaso.value) return
   enviandoCaso.value = true
   try {
-    const { enviarCasoImportacaoFirebase } = await import('@/services/firebase/relatos')
+    const { enviarCasoImportacao } = await import('@/repositorios/relatos')
     const { texto, caso } = montarCasoImportacao({ midia: props.midia, fonte: fonte.value, wikitexto: textoDaPrevia.value, linhas: linhas.value, nota: notaCaso.value })
     const rota = props.midia?.tipo && props.midia?.id ? `/titulo/${props.midia.tipo}/${props.midia.id}` : ''
-    const ok = await enviarCasoImportacaoFirebase({ texto, caso, contexto: { rota, tela: `Importar: ${props.midia?.titulo || ''}`, versao: __APP_VERSAO__ } })
+    const ok = await enviarCasoImportacao({ texto, caso, contexto: { rota, tela: `Importar: ${props.midia?.titulo || ''}`, versao: __APP_VERSAO__ } })
     if (!ok) throw new Error('sem conexão')
     casoAberto.value = false
     ui.avisar('Caso enviado ✓ Obrigado!')
@@ -233,8 +234,8 @@ async function guardarPendencias(padrao) {
     const novos = (await Promise.all(pendentes.value.map(async (l) => pendenciaDaLinha(l, await listaDaPendencia(l, props.midia, padrao))))).filter(Boolean)
     for (const nome of estudiosUsados(novos.map((n) => ({ novos: n.lista })), padrao)) await estudios.adicionar(nome)
     const resolvidos = linhas.value.filter((l) => l.ator).map((l) => idDaPendencia(l.linha)).filter(Boolean)
-    const { guardarPendencias } = await import('@/repositorios/dublagens/pendencias')
-    await guardarPendencias(props.midia, novos, resolvidos)
+    const { guardarPendencias: gravarPendencias } = await import('@/repositorios/dublagens/pendencias')
+    await gravarPendencias(props.midia, novos, resolvidos)
     return novos.length
   } catch (erro) {
     console.warn('[Must Watch] Pendências da importação não foram guardadas:', erro?.message || erro)

@@ -8,7 +8,7 @@ import FotoPessoa from '@/components/FotoPessoa.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import SeletorEstudio from '@/components/SeletorEstudio.vue'
 import { useBuscaDePessoa } from '@/composables/useBuscaDePessoa'
-import { criarSugestaoFirebase } from '@/services/firebase/sugestoes'
+import { criarSugestao } from '@/repositorios/sugestoes'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { usePessoasStore } from '@/stores/pessoas'
 
@@ -73,7 +73,7 @@ async function enviar() {
   erro.value = ''
   try {
     const d = dubladorDaSugestao.value
-    const ok = await criarSugestaoFirebase({
+    const ok = await criarSugestao({
       tipo: tipo.value,
       midia: props.midia,
       ator: props.ator,

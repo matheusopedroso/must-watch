@@ -6,7 +6,7 @@
  * 1 leitura ao abrir; "Atualizar" recalcula na hora. Regras de exibição: utils/saudeBeta.js.
  */
 import { computed, onMounted, ref } from 'vue'
-import { lerResumoAdminFirebase, recalcularResumoAdminFirebase } from '@/services/firebase/resumoAdmin'
+import { lerResumoAdmin, recalcularResumoAdmin } from '@/repositorios/resumoAdmin'
 import { useUiStore } from '@/stores/ui'
 import { barrasDoGrafico, diaCurto, textoNps, variacao } from '@/utils/saudeBeta'
 
@@ -17,7 +17,7 @@ const recalculando = ref(false)
 
 onMounted(async () => {
   try {
-    resumo.value = await lerResumoAdminFirebase()
+    resumo.value = await lerResumoAdmin()
   } catch {
     resumo.value = null
   } finally {
@@ -29,7 +29,7 @@ async function recalcular() {
   if (recalculando.value) return
   recalculando.value = true
   try {
-    resumo.value = await recalcularResumoAdminFirebase()
+    resumo.value = await recalcularResumoAdmin()
   } catch (erro) {
     ui.avisar(erro?.message || 'Não deu para calcular agora.', { icone: 'aviso' })
   } finally {
