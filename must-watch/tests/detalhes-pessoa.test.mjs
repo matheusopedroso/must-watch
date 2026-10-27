@@ -127,5 +127,5 @@ test('ficha: o perfil profissional vira linha que abre o modal; admin sem perfil
   assert.deepEqual(linha(fichaDaPessoa({ ...base, perfilDublagem: { inicio: [{ a: 1989 }], status: 'Ativo' } })),
     { rotulo: 'Perfil profissional', valor: 'Desde 1989 · 37 anos', acao: 'perfil-dublagem' })
   assert.equal(linha(fichaDaPessoa(base)), undefined)
-  assert.equal(linha(fichaDaPessoa({ ...base, buscarPerfil: true })).valor, 'Buscar na Dublagem Wiki')
+  assert.equal(linha(fichaDaPessoa({ ...base, buscarPerfil: true })).valor, 'Buscar na wiki')
 })

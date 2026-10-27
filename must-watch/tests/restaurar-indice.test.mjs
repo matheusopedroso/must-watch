@@ -4,9 +4,9 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const { agruparPorDublador } = require('../functions/restaurarIndice.js')
+const { agruparPorDublador, entradasSemFoto, gravacoesDeFotos } = require('../functions/restaurarIndice.js')
 const { encontrarOrfaos } = require('../functions/indices.js')
-const { prepararReparo } = require('../functions/repararIndice.js')
+const { prepararReparo, fotosDosAtores } = require('../functions/repararIndice.js')
 
 const doc = (id, dados) => ({ id, data: () => dados })
 
@@ -35,4 +35,30 @@ test('o índice zerado volta inteiro a partir das obras, sem mexer no que ele te
   assert.equal(digger.personagem, 'President Compson')
   assert.equal(digger.estudio, 'Delart')
   assert.equal(reparo.apagadas, 0, 'nada é apagado')
+})
+
+test('a entrada refeita leva a foto que o ator já tem no índice de outro dublador', async () => {
+  const dubladores = [
+    doc('1', { nome: 'Mauro Ramos', obras: {} }),
+    doc('2', { nome: 'Outro', obras: { 'filme:5|1230': { chave: 'filme:5', atorId: 1230, atorFoto: '/goodman.jpg' } } }),
+  ]
+  const obras = [doc('filme:920', { chave: 'filme:920', atores: { 1230: { lista: [{ id: 1, nome: 'Mauro Ramos' }] } } })]
+  const atores = { 1230: { nome: 'John Goodman', obras: { 'filme:920': { chave: 'filme:920', tipo: 'filme', id: 920, titulo: 'Carros' } } } }
+  const db = { getAll: async (...refs) => refs.map((r) => ({ id: r.id, exists: Boolean(atores[r.id]), data: () => atores[r.id] })), collection: () => ({ doc: (id) => ({ id }) }) }
+  const { ausentes } = encontrarOrfaos(dubladores, obras)
+  const reparo = await prepararReparo(db, dubladores, { revisar: [], ausentes })
+  assert.equal(reparo.prontas[0].entrada.atorFoto, '/goodman.jpg')
+})
+
+test('fotos dos atores: a mais frequente; só as entradas sem foto e com ator do TMDB; grava só a foto', () => {
+  const dubladores = [
+    doc('1', { obras: { 'a|10': { atorId: 10 }, 'b|11': { atorId: 11 }, 'c|mw-x': { atorId: 'mw-x' }, 'd|12': { atorId: 12, atorFoto: '/f12.jpg' } } }),
+    doc('2', { obras: { 'e|10': { atorId: 10, atorFoto: '/f10.jpg' }, 'f|10': { atorId: 10, atorFoto: '/f10.jpg' }, 'g|10': { atorId: 10, atorFoto: '/velha.jpg' } } }),
+  ]
+  const fotos = fotosDosAtores(dubladores)
+  assert.equal(fotos.get('10'), '/f10.jpg')
+  const sem = entradasSemFoto(dubladores)
+  assert.deepEqual(sem, [{ dubladorId: '1', chaveIndice: 'a|10', atorId: '10' }, { dubladorId: '1', chaveIndice: 'b|11', atorId: '11' }])
+  assert.deepEqual(gravacoesDeFotos(sem, fotos), { 1: { obras: { 'a|10': { atorFoto: '/f10.jpg' } } } }, 'sem foto achada (11): nada vai')
+  assert.deepEqual(gravacoesDeFotos(sem, new Map()), {}, 'nenhum mapa vazio é gravado')
 })

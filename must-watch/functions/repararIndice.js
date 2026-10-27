@@ -9,6 +9,8 @@
  * a obra nunca some da página do dublador. A entrada nova sai dos dados que existem:
  *   - a obra (título, pôster, ano): da entrada errada do mesmo dublador, ou do índice do ator;
  *   - o ator (nome, personagem): de atoresDublados/{ator} — só os poucos que faltam são lidos;
+ *   - a foto do ator: a da entrada errada ou, sem ela, a que o mesmo ator já tem no índice de
+ *     outro dublador (fotosDosAtores, sem leitura a mais) — atoresDublados/ não guarda foto;
  *   - o dublador (foto, estúdio, temporadas…): da lista da obra.
  * Sem `adicionadoEm` novo (a obra não é nova para quem segue o dublador: não vira aviso).
  * A função espelharVinculos leva tudo para vinculos/ e para a página de cada estúdio.
@@ -51,10 +53,28 @@ function planoDeReparo(docsDubladores = [], { revisar = [], ausentes = [] } = {}
 }
 
 /*
+ * atorId → a foto do ator que mais aparece no índice dos dubladores (a foto do TMDB, gravada na
+ * importação). Usa os documentos já lidos: nenhuma leitura a mais.
+ */
+function fotosDosAtores(docsDubladores = []) {
+  const contagem = new Map() // atorId → Map(foto → vezes)
+  for (const d of docsDubladores) {
+    for (const e of Object.values(dadosDe(d).obras || {})) {
+      if (!e?.atorFoto || e.atorId == null) continue
+      const id = String(e.atorId)
+      const fotos = contagem.get(id) || new Map()
+      fotos.set(e.atorFoto, (fotos.get(e.atorFoto) || 0) + 1)
+      contagem.set(id, fotos)
+    }
+  }
+  return new Map([...contagem].map(([id, fotos]) => [id, [...fotos].sort((a, b) => b[1] - a[1])[0][0]]))
+}
+
+/*
  * As entradas novas, prontas para gravar. atoresDublados: Map(atorId → documento) só dos atores
  * de `criar`. A que não tem de onde tirar a obra fica de fora (conta em semDados).
  */
-function montarEntradas(criar, atoresDublados = new Map(), agora = Date.now()) {
+function montarEntradas(criar, atoresDublados = new Map(), agora = Date.now(), fotos = new Map()) {
   const prontas = []
   let semDados = 0
   for (const c of criar) {
@@ -73,7 +93,7 @@ function montarEntradas(criar, atoresDublados = new Map(), agora = Date.now()) {
         ...obra,
         atorId: /^\d+$/.test(String(c.atorId)) ? Number(c.atorId) : String(c.atorId),
         atorNome: texto(ator.nome, 120),
-        atorFoto: texto(c.base && String(c.base.atorId) === String(c.atorId) ? c.base.atorFoto : null, 300),
+        atorFoto: texto((c.base && String(c.base.atorId) === String(c.atorId) ? c.base.atorFoto : null) || fotos.get(String(c.atorId)), 300),
         personagem: texto(daObra?.personagem, 200),
         dubladorFoto: texto(d.foto, 300),
         estudio: texto(d.estudio, 120),
@@ -119,7 +139,7 @@ async function prepararReparo(db, docsDubladores, encontrados, agora = Date.now(
     const docs = await db.getAll(...ids.map((id) => db.collection('atoresDublados').doc(id)))
     for (const d of docs) if (d.exists) atores.set(d.id, d.data())
   }
-  const { prontas, semDados } = montarEntradas(criar, atores, agora)
+  const { prontas, semDados } = montarEntradas(criar, atores, agora, fotosDosAtores(docsDubladores))
   // entrada errada cuja certa não pôde ser criada: fica (a obra não pode sumir da página dele)
   const criadas = new Set(prontas.map((p) => `${p.dubladorId}|${p.entrada.chave}`))
   const semEntradaCerta = new Set(criar.map((c) => `${c.dubladorId}|${c.chave}`).filter((k) => !criadas.has(k)))
@@ -154,4 +174,4 @@ async function gravarReparo(db, { prontas = [], apagaveis = [] }) {
   return { falhas }
 }
 
-module.exports = { planoDeReparo, montarEntradas, comReparo, prepararReparo, gravarReparo }
+module.exports = { planoDeReparo, montarEntradas, comReparo, prepararReparo, gravarReparo, fotosDosAtores }

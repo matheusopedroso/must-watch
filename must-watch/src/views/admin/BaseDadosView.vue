@@ -4,11 +4,12 @@
  *   Cobertura    obras, vínculos, estúdio e origem (indices/cobertura, 1 leitura)
  *   Espaço       tamanho dos documentos que crescem com o cadastro (indices/saude, 1 leitura)
  *   Índices      gera na hora os índices da Busca e da Retrospectiva (só ao tocar no botão)
- *   Restaurar    devolve aos dubladores as obras que sumiram do índice, pela cópia de domingo
+ *   Restaurar    devolve aos dubladores as obras que sumiram do índice (refeitas pelas obras) e as fotos dos atores
  */
 import CoberturaDublagem from '@/components/CoberturaDublagem.vue'
 import IndiceBuscaDubladores from '@/components/IndiceBuscaDubladores.vue'
 import RestaurarIndiceDubladores from '@/components/admin/RestaurarIndiceDubladores.vue'
+import RestaurarFotosAtores from '@/components/admin/RestaurarFotosAtores.vue'
 import SaudeDocumentos from '@/components/SaudeDocumentos.vue'
 </script>
 
@@ -23,6 +24,7 @@ import SaudeDocumentos from '@/components/SaudeDocumentos.vue'
       <SaudeDocumentos />
       <IndiceBuscaDubladores />
       <RestaurarIndiceDubladores />
+      <RestaurarFotosAtores />
     </section>
   </div>
 </template>

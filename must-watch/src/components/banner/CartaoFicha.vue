@@ -4,6 +4,7 @@
  * rótulo à esquerda e o valor à direita, e "Mais detalhes" embaixo, que leva à ficha completa.
  * Usado pelo título (titulo/FichaHero.vue monta as linhas) e pela pessoa (PessoaView, a ficha de
  * utils/detalhesPessoa.js). `longo`: o valor pode ser grande (prêmios) — duas linhas e o resto na dica.
+ * Valor comprido não espreme o rótulo: desce inteiro para a linha de baixo, à direita (flex-wrap).
  * `acao`: a linha inteira vira botão (com a seta) e avisa quem usa por "acao" (o perfil profissional
  * do dublador abre o modal).
  */
@@ -19,15 +20,15 @@ defineEmits(['mais', 'acao'])
 <template>
   <aside v-if="linhas.length" class="ficha-hero radius-default" :aria-label="rotulo">
     <dl class="m-0">
-      <div v-for="l in linhas" :key="l.rotulo" class="linha d-flex justify-between gap-default" :class="{ 'com-acao': l.acao }">
+      <div v-for="l in linhas" :key="l.rotulo" class="linha d-flex flex-wrap justify-between gap-default" :class="{ 'com-acao': l.acao }">
         <dt>{{ l.rotulo }}</dt>
-        <dd v-if="l.acao" class="m-0">
+        <dd v-if="l.acao">
           <!-- o botão cobre a linha toda (::after), mas o leitor de tela lê o rótulo e o valor -->
           <button type="button" class="linha-acao d-inline-flex align-center gap-sx" :aria-label="`${l.rotulo}: ${l.valor}`" @click="$emit('acao', l.acao)">
             {{ l.valor }} <IconeApp nome="seta-direita-curta" />
           </button>
         </dd>
-        <dd v-else class="m-0" :class="{ longo: l.longo }" :title="l.longo ? l.valor : undefined">{{ l.valor }}</dd>
+        <dd v-else :class="{ longo: l.longo }" :title="l.longo ? l.valor : undefined">{{ l.valor }}</dd>
       </div>
     </dl>
     <button type="button" class="mais d-flex align-center justify-between" @click="$emit('mais')">
@@ -46,6 +47,7 @@ defineEmits(['mais', 'acao'])
 }
 .linha {
   align-items: baseline;
+  row-gap: 8px; /* valor que não cabe ao lado do rótulo desce para a linha de baixo (flex-wrap) */
   padding: 16px;
   border-bottom: 1px solid rgba(var(--cream-rgb), 0.07);
 }
@@ -59,6 +61,7 @@ dt {
 }
 dd {
   min-width: 0;
+  margin: 0 0 0 auto; /* sozinho na linha de baixo, continua alinhado à direita */
   color: var(--cream);
   font-size: 13px;
   font-weight: 700;

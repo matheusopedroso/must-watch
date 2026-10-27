@@ -16,7 +16,69 @@
  *
  * Admin → Base de dados → "Restaurar índice dos dubladores": "Conferir" só calcula; "Restaurar"
  * grava. Cada um lê dublagens/ e dubladores/ inteiras, mais os atores das entradas que faltam.
+ *
+ * As FOTOS DOS ATORES (restaurarFotosAtores): a foto do ator só existia na entrada do índice
+ * (vinha do elenco do TMDB na importação; atoresDublados/ não guarda foto), então as entradas
+ * refeitas voltaram sem ela ("Quem mais dublou" sem rosto). Cada entrada sem foto ganha:
+ *   1. a foto que o mesmo ator tem no índice de outro dublador (sem leitura nem consulta);
+ *   2. senão, a do TMDB (/person/{id}: profile_path), uma consulta por ator.
+ * A gravação só põe a foto (obras.{entrada}.atorFoto, set com merge): nada mais é tocado.
  */
+const TMDB_API = 'https://api.themoviedb.org/3'
+const MAX_TMDB = 4000      // atores por vez (o resto fica para rodar de novo)
+const PARALELO_TMDB = 8
+
+/* as entradas com ator do TMDB e sem foto → [{ dubladorId, chaveIndice, atorId }] */
+function entradasSemFoto(docsDubladores = []) {
+  const saida = []
+  for (const d of docsDubladores) {
+    const obras = (typeof d.data === 'function' ? d.data() : d.dados)?.obras || {}
+    for (const [chaveIndice, e] of Object.entries(obras)) {
+      if (e && !e.atorFoto && /^\d+$/.test(String(e.atorId ?? ''))) saida.push({ dubladorId: d.id, chaveIndice, atorId: String(e.atorId) })
+    }
+  }
+  return saida
+}
+
+/* as fotos achadas → { [dubladorId]: { obras: { [chaveIndice]: { atorFoto } } } } (só quem ganhou foto) */
+function gravacoesDeFotos(semFoto = [], fotos = new Map()) {
+  const porDublador = {}
+  for (const s of semFoto) {
+    const foto = fotos.get(s.atorId)
+    if (!foto) continue
+    ;((porDublador[s.dubladorId] ||= { obras: {} }).obras[s.chaveIndice] = { atorFoto: String(foto).slice(0, 300) })
+  }
+  return porDublador
+}
+
+async function fotoNoTmdb(id, chave) {
+  const url = new URL(`${TMDB_API}/person/${id}`)
+  url.searchParams.set('api_key', chave)
+  const r = await fetch(url, { signal: AbortSignal.timeout(8000) })
+  if (r.status === 404) return null
+  if (!r.ok) throw new Error(`TMDB ${r.status}`)
+  return (await r.json())?.profile_path || null
+}
+
+/* as fotos de vários atores no TMDB, PARALELO_TMDB por vez → { fotos: Map, falhas } */
+async function fotosNoTmdb(ids, chave) {
+  const fotos = new Map()
+  let falhas = 0
+  let i = 0
+  const trabalhar = async () => {
+    while (i < ids.length) {
+      const id = ids[i++]
+      try {
+        const foto = await fotoNoTmdb(id, chave)
+        if (foto) fotos.set(id, foto)
+      } catch {
+        falhas++
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: PARALELO_TMDB }, trabalhar))
+  return { fotos, falhas }
+}
 
 /* as entradas prontas → { [dubladorId]: { nome?, foto?, obras: { [chaveIndice]: entrada } } } */
 function agruparPorDublador(prontas = []) {
@@ -32,6 +94,8 @@ function agruparPorDublador(prontas = []) {
 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { defineSecret } = require('firebase-functions/params')
+  const TMDB_KEY = defineSecret('TMDB_KEY')
   const { FieldValue } = require('firebase-admin/firestore')
   const { encontrarOrfaos } = require('./indices')
   const { prepararReparo } = require('./repararIndice')
@@ -72,6 +136,42 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       throw new HttpsError('internal', erro.message)
     }
   })
+
+  exports.restaurarFotosAtores = onCall({ ...REGION_OPTIONS, secrets: [TMDB_KEY], timeoutSeconds: 540, memory: '1GiB' }, async (request) => {
+    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin.')
+    const gravar = request.data?.gravar === true
+    try {
+      const { fotosDosAtores } = require('./repararIndice')
+      const snap = await db.collection('dubladores').get()
+      const semFoto = entradasSemFoto(snap.docs)
+      const doIndice = fotosDosAtores(snap.docs)
+      const atores = [...new Set(semFoto.map((s) => s.atorId))]
+      const paraTmdb = atores.filter((id) => !doIndice.has(id))
+      const resumo = {
+        gravado: false, entradas: semFoto.length, atores: atores.length,
+        doIndice: atores.length - paraTmdb.length, paraTmdb: paraTmdb.length, leituras: snap.size,
+      }
+      if (!gravar) return resumo
+      const lote = paraTmdb.slice(0, MAX_TMDB)
+      const { fotos: doTmdb, falhas: falhasTmdb } = await fotosNoTmdb(lote, TMDB_KEY.value())
+      const fotos = new Map([...doIndice, ...doTmdb])
+      const porDublador = gravacoesDeFotos(semFoto, fotos)
+      let falhas = 0
+      const escritor = db.bulkWriter()
+      for (const [id, valor] of Object.entries(porDublador)) {
+        escritor.set(db.collection('dubladores').doc(id), valor, { merge: true }).catch(() => { falhas++ })
+      }
+      await escritor.close()
+      const comFoto = semFoto.filter((s) => fotos.has(s.atorId)).length
+      return {
+        ...resumo, gravado: true, dubladores: Object.keys(porDublador).length, comFoto,
+        achadasTmdb: doTmdb.size, semFotoNoTmdb: lote.length - doTmdb.size - falhasTmdb,
+        falhasTmdb, restamTmdb: Math.max(0, paraTmdb.length - lote.length), falhas,
+      }
+    } catch (erro) {
+      throw new HttpsError('internal', erro.message)
+    }
+  })
 }
 
-module.exports = { registrar, agruparPorDublador }
+module.exports = { registrar, agruparPorDublador, entradasSemFoto, gravacoesDeFotos }

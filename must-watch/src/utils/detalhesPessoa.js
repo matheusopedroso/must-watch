@@ -171,7 +171,7 @@ export function fichaDaPessoa({ pessoa, creditos, dublagens = [], direcaoDublage
   // o perfil profissional da Dublagem Wiki: "Desde 1989 · 37 anos" → o modal com tudo
   const resumoPerfil = resumoDoPerfil(perfilDublagem, agora)
   if (resumoPerfil || buscarPerfil) {
-    ficha.push({ rotulo: 'Perfil profissional', valor: resumoPerfil || 'Buscar na Dublagem Wiki', acao: 'perfil-dublagem' })
+    ficha.push({ rotulo: 'Perfil profissional', valor: resumoPerfil || 'Buscar na wiki', acao: 'perfil-dublagem' })
   }
   // da ficha das obras (indices/creditosFicha): quem dirigiu ou traduziu a dublagem
   if (direcaoDublagem.length) ficha.push({ rotulo: 'Direção de dublagem', valor: plural(direcaoDublagem.length, 'título', 'títulos') })
