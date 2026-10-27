@@ -1,6 +1,7 @@
 import { cacheDiario } from '@/utils/cacheDiario'
 import { chamarFuncaoFirebase, firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { limparAmostras } from '@/utils/amostrasVoz'
+import { REDES, limparPerfilDublagem } from '@/utils/perfilDublagem'
 import { origemBiografiaValida } from '@/utils/origemDublagem'
 import { CAMPOS_ORIGEM, codigoWikidata, limparLinks, limparOrigens } from '@/utils/origemPessoa'
 import { dividirIndiceBusca, idParteBusca, montarIndiceBusca, lerIndiceBusca } from '@/utils/indiceBusca'
@@ -13,6 +14,7 @@ import { PREFIXO_FOTO_WIKI } from '@/utils/fotoDaWiki'
  * Complemento local de pessoas: pessoas/{id}
  *   id = id do TMDB ("1234") ou id local ("mw-nome") para quem não tem TMDB.
  *   { nome?, foto?, biografia?, origemBiografia? ('manual' | 'gerada' | 'wiki'), localNascimento?, nascimento?, falecimento?, atualizadoEm }
+ *   perfilDublagem?: o perfil profissional da Dublagem Wiki (utils/perfilDublagem.js)
  * Para quem tem TMDB, cada campo só aparece quando o TMDB não tem aquele dado.
  * ------------------------------------------------------------------ */
 // creditoFoto: autor e licença da foto do Wikimedia Commons ("Fulano · CC BY-SA 4.0"), que a licença exige mostrar
@@ -45,7 +47,24 @@ function lerComplementoPessoa(dados) {
   // amostras de voz (YouTube, utils/amostrasVoz.js): pequenas, vêm junto
   const amostras = limparAmostras(dados?.amostras)
   if (amostras.length) saida.amostras = amostras
+  // perfil profissional (Dublagem Wiki): pequeno, vem junto — mostrar não custa leitura
+  const perfilDublagem = limparPerfilDublagem(dados?.perfilDublagem)
+  if (perfilDublagem) saida.perfilDublagem = perfilDublagem
   return saida
+}
+
+/*
+ * O perfil profissional para gravar com merge: o mapa INTEIRO, com deleteField() em cada campo que
+ * não veio — com merge, campo de mapa que fica de fora continua o antigo, e um mapa vazio apagaria
+ * tudo (o problema de 27/10 no índice dos dubladores). Sem nada → apaga o campo todo.
+ */
+const CAMPOS_PERFIL_DUBLAGEM = ['nomeCompleto', 'ocupacoes', 'inicio', 'saida', 'primeiro', 'ultimo', 'locais', 'status', 'empresas', 'familia', 'redes', 'fonte']
+export function perfilDublagemParaGravar(perfil, apagar) {
+  const limpo = limparPerfilDublagem(perfil)
+  if (!limpo) return apagar()
+  const valor = Object.fromEntries(CAMPOS_PERFIL_DUBLAGEM.map((c) => [c, limpo[c] ?? apagar()]))
+  if (limpo.redes) valor.redes = Object.fromEntries(REDES.map((r) => [r.id, limpo.redes[r.id] ?? apagar()]))
+  return valor
 }
 
 /*
@@ -199,7 +218,7 @@ export async function buscarPessoasLocaisFirebase(texto, limite = 8) {
  * "Faltando" = campos que a wiki pode preencher e que o complemento local não tem.
  * Ordena por número de obras: quem aparece mais vem primeiro.
  */
-export const CAMPOS_PERFIL_WIKI = ['foto', 'biografia', 'nascimento', 'localNascimento', 'situacao']
+export const CAMPOS_PERFIL_WIKI = ['foto', 'biografia', 'nascimento', 'localNascimento', 'situacao', 'perfilDublagem']
 
 export async function listarDubladoresIncompletosFirebase() {
   if (!firebaseConfigurado) return []
@@ -219,7 +238,7 @@ export async function listarDubladoresIncompletosFirebase() {
     const complemento = complementos.get(d.id) || {}
     const nome = String(complemento.nome || dados.nome || '').trim()
     if (!nome) return
-    const faltando = CAMPOS_PERFIL_WIKI.filter((c) => !complemento[c])
+    const faltando = CAMPOS_PERFIL_WIKI.filter((c) => !complemento[c]) // perfilDublagem: o perfil profissional
     // sem o código do Wikidata: também entra (é ele que traz os links e avisa de falecimento)
     if (!complemento.wikidata) faltando.push('wikidata')
     if (!faltando.length) return
@@ -344,6 +363,8 @@ export async function salvarPessoaFirebase(pessoaId, dados = {}) {
     // campo a campo: o que ficou vazio (ou sem origem conhecida) perde a origem
     valor.origens = Object.fromEntries(CAMPOS_ORIGEM.map((c) => [c, typeof valor[c] === 'string' && origens[c] ? origens[c] : deleteField()]))
   }
+  // o perfil profissional também só quando veio (quem completa pela wiki manda; o modal de edição não)
+  if (tem('perfilDublagem')) valor.perfilDublagem = perfilDublagemParaGravar(dados.perfilDublagem, deleteField)
   await setDoc(doc(contexto.db, 'pessoas', String(pessoaId)), valor, { merge: true })
   // pessoa sem TMDB: nome/foto também no índice leve da busca
   if (String(pessoaId).startsWith('mw-')) {

@@ -111,6 +111,7 @@ const fichaAoLado = useMediaQuery('(min-width: 761px)')
 const fichaPessoa = computed(() => (pessoa.value ? fichaDaPessoa({
   pessoa: pessoa.value, creditos: pessoa.value.creditos, dublagens: dublagens.value,
   direcaoDublagem: creditosFicha.direcao.value, traducao: creditosFicha.traducao.value,
+  perfilDublagem: perfilDublagem.value, buscarPerfil: buscarPerfil.value,
 }) : []))
 /*
  * Nome em outro alfabeto (朝倉あき): o título mostra o latino do TMDB ("Aki Asakura") e o original
@@ -148,6 +149,19 @@ const podeAdicionarAmostra = computed(() => Boolean(conta.usuario?.admin || cont
 // o ícone: para todos quando há amostra; para admin e editor, em qualquer dublador (para adicionar)
 const mostraOuvir = computed(() => amostrasVoz.value.length > 0 || (podeAdicionarAmostra.value && ehDublador.value))
 function abrirAmostras() { jaOuviu.value = true; ouvindo.value = true }
+/*
+ * "Perfil profissional" (linha da ficha): o quadro da Dublagem Wiki, já no documento da pessoa —
+ * abrir não lê nada (components/pessoa/ModalPerfilDublagem.vue, baixado no 1º toque). O admin vê a
+ * linha mesmo sem perfil, para buscar na wiki.
+ */
+const ModalPerfilDublagem = defineAsyncComponent(() => import('@/components/pessoa/ModalPerfilDublagem.vue'))
+const perfilDublagem = computed(() => complemento.value?.perfilDublagem || null)
+const buscarPerfil = computed(() => Boolean(ehAdmin.value && ehDublador.value && !perfilDublagem.value))
+const vendoPerfil = ref(false)
+const jaViuPerfil = ref(false)
+function acaoDaFicha(acao) {
+  if (acao === 'perfil-dublagem') { jaViuPerfil.value = true; vendoPerfil.value = true }
+}
 const cartao = useCartaoDublador({ pessoa, dublagens, titulos: titulosDublados, atoresDublados })
 const rotulosCreditos = rotulosDeCreditos(ehDiretor)
 // direção e tradução das dublagens (fichas das obras), pelo nome: indices/creditosFicha
@@ -289,7 +303,7 @@ function aoEnviarRemocao() {
           </div>
 
           <!-- computador: a ficha no cartão à direita (no celular e no tablet, na aba Detalhes) -->
-          <CartaoFicha v-if="fichaAoLado" class="ficha-pessoa" :linhas="fichaPessoa" rotulo="Ficha" @mais="abrirDetalhes" />
+          <CartaoFicha v-if="fichaAoLado" class="ficha-pessoa" :linhas="fichaPessoa" rotulo="Ficha" @mais="abrirDetalhes" @acao="acaoDaFicha" />
         </div>
       </section>
 
@@ -308,9 +322,12 @@ function aoEnviarRemocao() {
           :traducao="creditosFicha.traducao.value"
           :links="complemento?.links || {}"
           :sem-ficha="fichaAoLado"
+          :perfil-dublagem="perfilDublagem"
+          :buscar-perfil="buscarPerfil"
           :categorias="abasPessoa"
           @abrir-voz="modais?.abrirVoz($event)"
           @ver-tudo="verTudo"
+          @acao="acaoDaFicha"
         />
         <CreditoDublagem v-if="ehDublador" />
       </main>
@@ -377,6 +394,17 @@ function aoEnviarRemocao() {
       :pode-adicionar="podeAdicionarAmostra"
       :pode-tirar="ehAdmin"
       @fechar="ouvindo = false"
+    />
+
+    <ModalPerfilDublagem
+      v-if="jaViuPerfil && pessoa"
+      :aberto="vendoPerfil"
+      :pessoa-id="id"
+      :nome="pessoa.nome"
+      :perfil="perfilDublagem"
+      :titulos="titulosDublados"
+      :pode-atualizar="ehAdmin"
+      @fechar="vendoPerfil = false"
     />
 
     <ModalTransferirDublagens

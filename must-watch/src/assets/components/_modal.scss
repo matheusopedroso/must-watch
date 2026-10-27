@@ -77,3 +77,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* crédito da fonte no pé do modal (a Dublagem Wiki pede o link: CC BY-SA) */
+.credito-fonte { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.credito-fonte a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.credito-fonte a:hover { color: var(--gold); }

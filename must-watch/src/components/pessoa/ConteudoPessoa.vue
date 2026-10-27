@@ -34,6 +34,9 @@ const props = defineProps({
   links: { type: Object, default: () => ({}) },        // { instagram, x, imdb, wikipedia } do Wikidata
   // no computador a ficha vai no cartão ao lado do topo (PessoaView): aqui ela some, para não repetir
   semFicha: { type: Boolean, default: false },
+  // o perfil profissional da Dublagem Wiki (utils/perfilDublagem.js): uma linha da ficha que abre o modal
+  perfilDublagem: { type: Object, default: null },
+  buscarPerfil: { type: Boolean, default: false }, // admin, sem perfil: a linha que busca na Dublagem Wiki
   categorias: { type: Array, default: () => [] }, // as de utils/pessoa.js → abasDaPessoa, com o total
 })
 
@@ -45,7 +48,7 @@ const SITES = [
   { id: 'wikipedia', rotulo: 'Wikipédia' },
 ]
 const linksDaPessoa = computed(() => SITES.filter((s) => typeof props.links?.[s.id] === 'string').map((s) => ({ ...s, url: props.links[s.id] })))
-const emit = defineEmits(['abrir-voz', 'ver-tudo'])
+const emit = defineEmits(['abrir-voz', 'ver-tudo', 'acao'])
 
 const LIMITE_VOZES = 20 // num trilho, como as faixas de títulos
 const LIMITE_FAIXA = 20
@@ -55,6 +58,7 @@ const totalDe = (id) => props.categorias.find((c) => c.id === id)?.total || 0
 const ficha = computed(() => (props.semFicha ? [] : fichaDaPessoa({
   pessoa: props.pessoa, creditos: props.pessoa.creditos, dublagens: props.dublagens,
   direcaoDublagem: props.direcaoDublagem, traducao: props.traducao,
+  perfilDublagem: props.perfilDublagem, buscarPerfil: props.buscarPerfil,
 })))
 const estudios = computed(() => estudiosFrequentes(props.dublagens).map((e) => ({ ...e, id: slugEstudio(e.nome) })))
 // Títulos dublados: os mais recentes primeiro (era a faixa "Lançamentos mais recentes")
@@ -88,7 +92,12 @@ const vazia = computed(() => !ficha.value.length && !conhecidasCompleto.value.le
       <dl v-if="ficha.length" class="ficha-tecnica">
         <div v-for="item in ficha" :key="item.rotulo">
           <dt>{{ item.rotulo }}</dt>
-          <dd>{{ item.valor }}</dd>
+          <dd v-if="item.acao">
+            <button type="button" class="ficha-acao d-inline-flex align-center gap-sx" @click="emit('acao', item.acao)">
+              {{ item.valor }} <IconeApp nome="seta-direita-curta" class="icon-sx" />
+            </button>
+          </dd>
+          <dd v-else>{{ item.valor }}</dd>
         </div>
       </dl>
 

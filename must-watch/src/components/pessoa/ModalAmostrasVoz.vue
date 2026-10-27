@@ -297,7 +297,7 @@ const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando
     </ul>
     <p v-else class="descricao-modal">Ainda não há amostras de voz.</p>
     <!-- crédito: o arquivo de cada amostra que veio da wiki -->
-    <p v-if="amostras.some((a) => a.w)" class="credito-wiki txt-color-muted m-t-sx">
+    <p v-if="amostras.some((a) => a.w)" class="credito-fonte m-t-sx">
       Amostras marcadas: <template v-for="(a, n) in amostras.filter((x) => x.w)" :key="a.c"><template v-if="n">, </template><a :href="linkDoArquivoWiki(a.w)" target="_blank" rel="noopener">{{ a.t || a.w }}</a></template> — Dublagem Wiki.
     </p>
 
@@ -374,8 +374,6 @@ const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando
 .amostra-legenda { font-size: 13px; }
 .amostra-barra { display: block; height: 4px; background: rgba(var(--cream-rgb), 0.12); overflow: hidden; }
 .amostra-barra i { display: block; height: 100%; background: var(--gold); transition: width 0.25s linear; }
-.credito-wiki { font-size: 11px; line-height: 1.5; }
-.credito-wiki a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .btn-secundario.marcado { border-color: var(--gold); color: var(--gold); }
 label.btn-secundario { cursor: pointer; }
 summary { cursor: pointer; }

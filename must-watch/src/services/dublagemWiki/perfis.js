@@ -3,6 +3,7 @@
 */
 import { buscarPaginasWiki, obterWikitexto, urlDaImagemWiki } from './api.js'
 import { campoInfobox, cortarProximoCampo, limparMarcacao, normalizarNome, semValor } from './marcacao.js'
+import { limparPerfilDublagem } from '../../utils/perfilDublagem.js'
 
 /* ------------------------------------------------------------------
  * Perfil de dublador (página de pessoa na wiki, "Infobox de dublador")
@@ -86,8 +87,88 @@ export function amostrasDaPaginaWiki(texto) {
 }
 
 /*
+ * "Informação profissional" do quadro (e o nome completo, a ocupação, a família e as redes) → o
+ * perfilDublagem de utils/perfilDublagem.js, já limpo; sem nada, null. Os ids da família no app e
+ * a fonte (o endereço da página) entram depois (buscarPerfilDubladorWiki e stores/pessoas.js).
+ * Um campo pode ter vários valores ("RJ<br><small>(1989-2016)</small>{{traço}}SP"): cada um vira
+ * um item, e o parêntese sozinho na linha seguinte é a nota do anterior.
+ */
+const SEPARADOR_WIKI = /<hr\s*\/?>|<br\s*\/?>|\{\{\s*tra[cç]o\s*\}\}|\n/gi
+const PAGINA_LIGADA = /\[\[(?!\s*(?:Arquivo|File|Imagem|Image|Categoria):)\s*([^\]|]+)/i
+
+// o valor cru do campo, sem as referências e sem o "}}" que fecha o quadro (quando é o último)
+function valorDoQuadro(wiki, nome) {
+  let v = String(campoInfobox(wiki, nome) || '')
+    .replace(/<ref[^>]*\/>/gi, '').replace(/<ref[^>]*>[\s\S]*?(<\/ref>|$)/gi, '')
+  const conta = (re) => (v.match(re) || []).length
+  while (/\}\}\s*$/.test(v) && conta(/\}\}/g) > conta(/\{\{/g)) v = v.replace(/\}\}\s*$/, '')
+  return v.trim()
+}
+
+/* os itens de um campo: [{ t, n?, pagina? }]. notaNoTexto: "SP (remoto)" → nota; título "X (2017)" fica inteiro */
+function itensDoQuadro(wiki, nome, { notaNoTexto = true } = {}) {
+  const itens = []
+  for (const parte of valorDoQuadro(wiki, nome).split(SEPARADOR_WIKI)) {
+    let t = limparMarcacao(parte).replace(/\s+/g, ' ').trim()
+    if (!t || semValor(t)) continue
+    const soNota = t.match(/^\((.*)\)$/)
+    if (soNota) {
+      const anterior = itens.at(-1)
+      if (anterior && soNota[1].trim()) anterior.n = [anterior.n, soNota[1].trim()].filter(Boolean).join(' · ')
+      continue
+    }
+    const item = {}
+    const nota = notaNoTexto && t.match(/^(.+?)\s*\(([^()]*)\)$/)
+    if (nota) { t = nota[1].trim(); item.n = nota[2].trim() }
+    item.t = t
+    const ligada = PAGINA_LIGADA.exec(parte)
+    if (ligada) item.pagina = ligada[1].replace(/_/g, ' ').trim()
+    itens.push(item)
+  }
+  return itens
+}
+
+const REDES_DO_QUADRO = { instagram: 'instagram', youtube: 'youtube', tiktok: 'tiktok', twitter: 'x', facebook: 'facebook', twitch: 'twitch', bluesky: 'bluesky', threads: 'threads' }
+const GRUPOS_DO_QUADRO = [['fam[ií]lia', 'familia'], ['c[oô]njuge', 'conjuge'], ['filhos', 'filhos']]
+
+export function lerPerfilDublagemWiki(texto) {
+  const wiki = String(texto || '')
+  const periodos = (nome) => itensDoQuadro(wiki, nome).map((x) => {
+    const a = Number((x.t.match(/\b(19|20)\d{2}\b/) || [])[0])
+    const d = lerDataPorExtenso(x.t)
+    return a ? { a, ...(d.startsWith(String(a)) ? { d } : {}), ...(x.n ? { n: x.n } : {}) } : null
+  }).filter(Boolean)
+  const trabalhos = (nome) => itensDoQuadro(wiki, nome, { notaNoTexto: false }).map(({ t, n }) => ({ t, n }))
+  const familia = []
+  for (const [campo, g] of GRUPOS_DO_QUADRO) {
+    // só quem tem página na wiki (link): é a família que também está na dublagem
+    for (const x of itensDoQuadro(wiki, campo)) {
+      if (x.pagina) familia.push({ nome: x.pagina.replace(/\s*\([^)]*\)\s*$/, ''), g, n: x.n })
+    }
+  }
+  const redes = {}
+  for (const [campo, id] of Object.entries(REDES_DO_QUADRO)) {
+    const v = limparMarcacao(valorDoQuadro(wiki, campo)).split('\n')[0].trim()
+    if (v && !semValor(v)) redes[id] = v
+  }
+  return limparPerfilDublagem({
+    nomeCompleto: limparMarcacao(valorDoQuadro(wiki, 'nome_completo')).split('\n')[0],
+    ocupacoes: itensDoQuadro(wiki, 'ocupa[cç][aã]o').map((x) => x.t),
+    inicio: periodos('entrada_dublagem'),
+    saida: periodos('sa[ií]da_dublagem'),
+    primeiro: trabalhos('primeiro_trabalho'),
+    ultimo: trabalhos('[uú]ltimo_trabalho'),
+    locais: itensDoQuadro(wiki, 'lugar_onde_exerce_dublagem').map(({ t, n }) => ({ t, n })),
+    status: limparMarcacao(valorDoQuadro(wiki, 'status')).split('\n')[0],
+    empresas: itensDoQuadro(wiki, 'empresas[ _]relacionadas').map((x) => x.t),
+    familia,
+    redes,
+  })
+}
+
+/*
  * Lê a página de um dublador. Devolve só o que encontrou:
- *   { nome, arquivoFoto, nascimento, localNascimento, falecimento, situacao, biografia, amostras }
+ *   { nome, arquivoFoto, nascimento, localNascimento, falecimento, situacao, biografia, amostras, perfilDublagem }
  */
 export function lerPerfilDubladorWiki(texto) {
   const wiki = String(texto || '')
@@ -108,6 +189,7 @@ export function lerPerfilDubladorWiki(texto) {
     situacao,
     biografia: lerAbertura(wiki).slice(0, 5000) || null,
     amostras: amostrasDaPaginaWiki(wiki),
+    perfilDublagem: lerPerfilDublagemWiki(wiki),
   }
 }
 
@@ -129,7 +211,9 @@ export async function buscarPerfilDubladorWiki(nome, { exato = false } = {}) {
     const perfil = lerPerfilDubladorWiki(wikitexto)
     if (!perfil) continue
     const foto = perfil.arquivoFoto ? await urlDaImagemWiki(perfil.arquivoFoto).catch(() => null) : null
-    return { ...perfil, foto, pagina: { titulo, url } }
+    // a fonte vai junto com o perfil profissional: a licença da wiki (CC BY-SA) pede o crédito
+    const perfilDublagem = perfil.perfilDublagem ? limparPerfilDublagem({ ...perfil.perfilDublagem, fonte: url }) : null
+    return { ...perfil, perfilDublagem, foto, pagina: { titulo, url } }
   }
   return null
 }

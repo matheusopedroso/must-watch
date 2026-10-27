@@ -119,3 +119,13 @@ test('vozPrincipal: a voz que mais dublou o ator, empate de duas, um título só
   assert.equal(vozPrincipal([voz(1, 'A', 1), voz(2, 'B', 1), voz(3, 'C', 1)], 3), null)
   assert.equal(vozPrincipal([], 0), null)
 })
+
+test('ficha: o perfil profissional vira linha que abre o modal; admin sem perfil vê "Buscar"', () => {
+  const agora = new Date('2026-10-27T12:00:00').getTime()
+  const base = { pessoa: { departamento: 'Acting' }, creditos: {}, agora }
+  const linha = (f) => f.find((l) => l.acao === 'perfil-dublagem')
+  assert.deepEqual(linha(fichaDaPessoa({ ...base, perfilDublagem: { inicio: [{ a: 1989 }], status: 'Ativo' } })),
+    { rotulo: 'Perfil profissional', valor: 'Desde 1989 · 37 anos', acao: 'perfil-dublagem' })
+  assert.equal(linha(fichaDaPessoa(base)), undefined)
+  assert.equal(linha(fichaDaPessoa({ ...base, buscarPerfil: true })).valor, 'Buscar na Dublagem Wiki')
+})

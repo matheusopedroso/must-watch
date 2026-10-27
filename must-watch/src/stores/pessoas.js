@@ -5,6 +5,7 @@ import { cacheDiario } from '@/utils/cacheDiario'
 import { ehFotoDaWiki } from '@/utils/fotoDaWiki'
 import { MAX_GUARDADOS, ordemDaLista, paraLista, paraMapa, usar } from '@/utils/complementosPessoas'
 import { ORIGEM_DA_WIKIPEDIA, origensDepoisDaEdicao } from '@/utils/origemPessoa'
+import { mesmoPerfil, vincularFamilia } from '@/utils/perfilDublagem'
 
 const CAMPOS_WIKI = ['foto', 'biografia', 'nascimento', 'localNascimento', 'falecimento', 'situacao']
 
@@ -110,7 +111,9 @@ export const usePessoasStore = defineStore('pessoas', () => {
         }
         // quem salvou sem o código do Wikidata e os links (o modal) não os apaga: continuam na cópia
         // nem as amostras de voz, que são gravadas à parte (salvarAmostras)
-        for (const campo of ['wikidata', 'links', 'amostras']) if (!(campo in dados) && anterior?.[campo]) limpo[campo] = anterior[campo]
+        // nem o perfil profissional (quem manda é completarPelaWiki)
+        for (const campo of ['wikidata', 'links', 'amostras', 'perfilDublagem']) if (!(campo in dados) && anterior?.[campo]) limpo[campo] = anterior[campo]
+        if ('perfilDublagem' in dados && !limpo.perfilDublagem) delete limpo.perfilDublagem
         complementos.value = { ...complementos.value, [k]: Object.keys(limpo).length ? limpo : null }
         usar(ordem, k)
         guardarNoAparelho() // quem editou vê na hora, sem esperar o dia virar
@@ -139,10 +142,22 @@ export const usePessoasStore = defineStore('pessoas', () => {
     }
   }
 
+  /* a família da wiki com o id de quem já é dublador no app (a lista de dubladores tem cache de 1 dia) */
+  async function perfilComFamilia(perfil) {
+    if (!perfil?.familia?.length) return perfil || null
+    try {
+      const { useDubladoresStore } = await import('@/stores/dubladores')
+      return vincularFamilia(perfil, await useDubladoresStore().carregar())
+    } catch {
+      return perfil
+    }
+  }
+
   /*
    * Completa pela Dublagem Wiki e, no que continuar vazio, pela Wikipédia/Wikidata (services/wikipedia.js),
    * sem revisão: na wiki, só a página cujo título é o nome da pessoa; no Wikidata, só a pessoa com o
-   * mesmo nome e marcada como dubladora. Só preenche campos VAZIOS (nada salvo antes é trocado).
+   * mesmo nome e marcada como dubladora. Só preenche campos VAZIOS (nada salvo antes é trocado) —
+   * menos o perfil profissional (perfilDublagem), que acompanha a página da wiki.
    * Devolve { status: 'completado' | 'nada-novo' | 'sem-pagina', campos?, url? }; lança erro se falhar.
    */
   async function completarPelaWiki(id, nome) {
@@ -191,6 +206,13 @@ export const usePessoasStore = defineStore('pessoas', () => {
     if (!perfil && !daWikipedia.length && !wikidataNovo) return { status: 'sem-pagina' }
     campos.push(...daWikipedia)
     if (wikidataNovo) campos.push('wikidata')
+    // o perfil profissional vem sempre da wiki (ninguém edita à mão): troca quando a página mudou
+    const perfilDublagem = await perfilComFamilia(perfil?.perfilDublagem)
+    if (perfilDublagem && !mesmoPerfil(perfilDublagem, atual.perfilDublagem)) {
+      novo.perfilDublagem = perfilDublagem
+      campos.push('perfilDublagem')
+      if (!fontes.includes('Dublagem Wiki')) fontes.unshift('Dublagem Wiki')
+    }
     novo.origens = origens
     const url = perfil?.pagina?.url
     if (!campos.length) {

@@ -4,6 +4,7 @@
  * então a aba não faz nenhuma consulta a mais. Testes em tests/detalhes-pessoa.test.mjs.
  */
 import { plural } from '@/utils/midia'
+import { resumoDoPerfil } from '@/utils/perfilDublagem'
 
 /* a área do TMDB (known_for_department), em português */
 export const AREAS_TMDB = {
@@ -133,10 +134,13 @@ export function dublagensRecentes(titulos = [], limite = 12) {
 }
 
 /*
- * A ficha da aba Detalhes: [{ rotulo, valor }], só com o que existir.
+ * A ficha da aba Detalhes: [{ rotulo, valor, acao? }], só com o que existir.
  * Nascimento e local já estão no topo da página — não se repetem aqui.
+ * `acao`: a linha abre algo ao tocar (o perfil profissional abre o modal, ModalPerfilDublagem.vue).
+ *   perfilDublagem: pessoas/{id}.perfilDublagem (utils/perfilDublagem.js)
+ *   buscarPerfil: sem perfil, a linha aparece mesmo assim para buscar na wiki (só o admin)
  */
-export function fichaDaPessoa({ pessoa, creditos, dublagens = [], direcaoDublagem = [], traducao = [] }) {
+export function fichaDaPessoa({ pessoa, creditos, dublagens = [], direcaoDublagem = [], traducao = [], perfilDublagem = null, buscarPerfil = false, agora = Date.now() }) {
   const ficha = []
   const area = AREAS_TMDB[pessoa?.departamento]
   if (area && !pessoa?.local) ficha.push({ rotulo: 'Área', valor: area })
@@ -163,6 +167,11 @@ export function fichaDaPessoa({ pessoa, creditos, dublagens = [], direcaoDublage
         dublagem.personagens && plural(dublagem.personagens, 'personagem', 'personagens'),
       ].filter(Boolean).join(' · '),
     })
+  }
+  // o perfil profissional da Dublagem Wiki: "Desde 1989 · 37 anos" → o modal com tudo
+  const resumoPerfil = resumoDoPerfil(perfilDublagem, agora)
+  if (resumoPerfil || buscarPerfil) {
+    ficha.push({ rotulo: 'Perfil profissional', valor: resumoPerfil || 'Buscar na Dublagem Wiki', acao: 'perfil-dublagem' })
   }
   // da ficha das obras (indices/creditosFicha): quem dirigiu ou traduziu a dublagem
   if (direcaoDublagem.length) ficha.push({ rotulo: 'Direção de dublagem', valor: plural(direcaoDublagem.length, 'título', 'títulos') })

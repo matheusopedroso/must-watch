@@ -1,7 +1,7 @@
 <script setup>
 /*
  * Completar dubladores (admin).
- * Lista os dubladores com dados faltando (foto, biografia, nascimento, local, situação)
+ * Lista os dubladores com dados faltando (foto, biografia, nascimento, local, situação, perfil profissional)
  * e preenche pela Dublagem Wiki e, no que continuar vazio, pela Wikipédia/Wikidata (foto livre do
  * Commons com o crédito, biografia, datas, local). Só preenche campos VAZIOS: nada salvo é trocado.
  * Só aceita a página da wiki cujo título bate com o nome, e no Wikidata a pessoa com o mesmo código
@@ -25,6 +25,7 @@ const DIA = 24 * 60 * 60 * 1000
 const ROTULOS_CAMPOS = {
   foto: 'foto', biografia: 'biografia', nascimento: 'nascimento',
   localNascimento: 'local', situacao: 'situação', falecimento: 'falecimento', wikidata: 'Wikidata',
+  perfilDublagem: 'perfil profissional',
 }
 const ROTULOS = { completado: 'completado', 'nada-novo': 'nada novo', 'sem-pagina': 'sem página (wiki nem Wikipédia)', erro: 'erro' }
 
@@ -36,7 +37,8 @@ const estadoInicial = () => ({
 const estado = useLocalStorage('mustwatch:completar-dubladores', estadoInicial(), { mergeDefaults: true })
 // id -> { status, em }: não é zerado ao recarregar a lista
 // v2: com o Wikidata, quem já tinha sido visto passa de novo uma vez (para guardar o código e os links)
-const vistos = useLocalStorage('mustwatch:completar-dubladores-vistos-v2', {})
+// v3: com o perfil profissional (início, primeiro trabalho, onde dubla…), todos passam de novo uma vez
+const vistos = useLocalStorage('mustwatch:completar-dubladores-vistos-v3', {})
 
 function podePular(id) {
   const v = vistos.value[id]
@@ -151,7 +153,7 @@ onBeforeUnmount(() => { parar = true })
     <section class="cartao">
       <h2>Dubladores com dados faltando</h2>
       <p class="texto">
-        Procura quem está sem foto, biografia, nascimento, local ou situação e busca a página da pessoa na Dublagem Wiki;
+        Procura quem está sem foto, biografia, nascimento, local, situação ou perfil profissional e busca a página da pessoa na Dublagem Wiki;
         o que continuar faltando vem da Wikipédia e do Wikidata (a foto, só com licença livre e com o crédito).
         Só aceita a página cujo título é exatamente o nome do dublador, e só preenche campos vazios:
         nada que você já salvou é trocado. O progresso fica salvo: dá para pausar, fechar a aba e continuar depois.

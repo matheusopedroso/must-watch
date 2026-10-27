@@ -10,3 +10,11 @@
 @media (max-width: 560px) {
   .ficha-tecnica { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
+/* valor que abre algo (o perfil profissional do dublador): texto com a seta, sem cara de botão */
+.ficha-acao {
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  text-decoration: underline; text-decoration-color: rgba(var(--cream-rgb), 0.25); text-underline-offset: 3px;
+}
+.ficha-acao:hover { color: var(--gold); text-decoration-color: currentColor; }
+/* complemento apagado ao lado do valor ("1989 · 37 anos", "Rio de Janeiro, RJ · 1989-2016") */
+.nota-ficha { color: var(--muted); font-family: var(--ui); font-size: 12px; }
