@@ -205,7 +205,7 @@ watchDebounced(elencoAtual, (lista) => {
         <span v-if="fonteDublagem">
           Dados de dublagem:
           <a :href="fonteDublagem.url" target="_blank" rel="noopener">{{ fonteDublagem.nome }}</a>
-          <template v-if="ehDaWiki(fonteDublagem)">(CC BY-SA)</template>
+          <template v-if="ehDaWiki(fonteDublagem)">&nbsp;(CC BY-SA)</template>
         </span>
         <!-- admin: a importação foi sozinha; depois de olhar as vozes, marca como conferida -->
         <button v-if="ehAdmin && revisao === 'automatica'" class="marcar-conferida" type="button" :disabled="marcando" @click="marcarConferida">

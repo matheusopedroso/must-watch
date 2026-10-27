@@ -13,6 +13,7 @@ import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useUiStore } from '@/stores/ui'
 import { versoesParaExibir } from '@/utils/fichaDublagem'
+import { idDaPessoa } from '@/utils/pessoaLocal'
 import { rotaPessoa } from '@/utils/rotasPessoa'
 import { legendaDaVoz, pessoaDaVoz } from '@/utils/vozesAdicionais'
 
@@ -30,11 +31,12 @@ const versoes = computed(() => versoesParaExibir(dublagens.fichaDe(props.chave)?
 const vozes = computed(() => dublagens.vozesDe(props.chave).map((v) => ({
   ...v,
   pessoa: pessoaDaVoz(v),
-  cartao: { id: v.id, nome: v.nome, foto: v.id ? pessoasStore.fotoFinal(v.id, v.foto) : v.foto, personagem: legendaDaVoz(v, versoes.value) },
+  // a foto do complemento vale para quem é do TMDB e para o dublador local (pelo id local, como no resto do app)
+  cartao: { id: v.id, nome: v.nome, foto: pessoasStore.fotoFinal(idDaPessoa(v), v.foto), personagem: legendaDaVoz(v, versoes.value) },
 })))
 
-// fotos do complemento local de quem é do TMDB (o mesmo cuidado dos cartões do elenco)
-watch(() => vozes.value.map((v) => v.id).filter(Boolean), (ids) => { if (ids.length) pessoasStore.carregarVarios(ids) }, { immediate: true })
+// fotos do complemento (TMDB ou local), lidas uma vez e guardadas no aparelho (stores/pessoas.js)
+watch(() => dublagens.vozesDe(props.chave).map(idDaPessoa).filter(Boolean), (ids) => { if (ids.length) pessoasStore.carregarVarios(ids) }, { immediate: true })
 
 const abrir = (v) => {
   const destino = v.id ? rotaPessoa(v.id) : rotaPessoa(v.local, { nome: v.nome })
