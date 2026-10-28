@@ -63,7 +63,9 @@ const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
 /* a linha embaixo do nome: o principal título (no filtro Parecidos, com quem parece) */
 const linhaDe = (d) => (filtro.value === 'parecidos' ? resumoDoParecido(parecidos.value.get(d.id)) : d.titulos[0] || '')
 const listaDubladores = useListaPesquisavel(lista, {
-  textoDe: (d) => [nomeDe(d), ...d.titulos, ...d.estudios],
+  // o nome do índice, não o do complemento: o texto de busca dos ~8 mil é montado uma vez só (com o
+  // complemento, cada página de 48 que carregava as fotos refazia o texto de todos)
+  textoDe: (d) => [d.nome, ...d.titulos, ...d.estudios],
   filtro: (d) => apareceNaLista({
     ehAdmin: ehAdmin.value, filtro: filtro.value, desativado: pessoas.estaDesativada(d.id), semTmdb: ehIdLocal(d.id),
     suspeito: filtro.value === 'suspeitos' && naoEhNomeDePessoa(d.nome),
