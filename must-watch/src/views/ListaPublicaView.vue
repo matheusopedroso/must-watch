@@ -8,7 +8,7 @@
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import HeroLista from '@/components/HeroLista.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
@@ -20,6 +20,11 @@ import { linkListaPublica } from '@/utils/listasPublicas'
 import { plural } from '@/utils/midia'
 import { naOrdemDaLista, temPosicoes } from '@/utils/listas'
 import { voltarPara } from '@/utils/navegacao'
+import { nomeDeArquivo } from '@/utils/cartaoCompartilhar'
+import { useCartaoLista } from '@/composables/useCartaoLista'
+
+// a imagem para postar (o mesmo modal dos outros cartões; só baixa ao abrir)
+const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
 
 const props = defineProps({ id: { type: String, required: true } })
 const conta = useContaStore()
@@ -83,6 +88,12 @@ async function tirarDasSalvas() {
 
 // a folha nativa do celular ou, sem ela, copiar o link (utils/compartilharLink.js)
 const compartilharNativo = useCompartilhar()
+/* a imagem para postar (utils/cartaoLista.js): de outra pessoa, "LISTA DE FULANO" */
+const cartao = useCartaoLista(() => ({
+  nome: lista.value?.nome || '', itens: itens.value, capaChave: capaChave.value, banner: lista.value?.banner || null,
+  dono: lista.value?.dono || null, ehDono: ehDono.value,
+}))
+
 function compartilhar() {
   compartilharNativo({ titulo: lista.value?.nome || 'Lista', texto: `Lista “${lista.value?.nome}” no Must Watch`, url: linkListaPublica(props.id) })
 }
@@ -110,6 +121,7 @@ const voltar = () => voltarPara(router, { name: 'listas', query: { aba: salva.va
     <HeroLista :nome="lista.nome" :rotulo="rotulo" :itens="itens" :capa-chave="capaChave" :banner="lista.banner || null" :dono="lista.dono" @voltar="voltar">
       <template #acoes>
         <button class="btn contorno radius-md smaller" type="button" @click="compartilhar">Compartilhar</button>
+        <button v-if="cartao.pode.value" class="btn contorno radius-md smaller" type="button" @click="cartao.abrir()">Imagem</button>
         <RouterLink v-if="ehDono" class="btn contorno radius-md smaller" :to="{ name: 'lista', params: { id: lista.listaId } }">Editar</RouterLink>
         <button
           v-else
@@ -126,6 +138,15 @@ const voltar = () => voltarPara(router, { name: 'listas', query: { aba: salva.va
     </HeroLista>
     <GradeMidias v-if="itens.length" :midias="itens" :mostrar-posicao="numerada" />
     <EstadoVazio v-else texto="Esta lista ainda não tem títulos." />
+    <ModalCartaoCompartilhar
+      v-if="cartao.jaAbriu.value"
+      :aberto="cartao.aberto.value"
+      :dados="cartao.dados.value"
+      :gerador="cartao.gerar"
+      :nome-do-arquivo="nomeDeArquivo('lista', lista.nome)"
+      descricao="A lista, quanto você já viu e os primeiros pôsteres — numa imagem para postar."
+      @fechar="cartao.aberto.value = false"
+    />
     <p v-if="(lista.total || 0) > (lista.itens?.length || 0)" class="estado">
       Mostrando os primeiros {{ lista.itens.length }} de {{ lista.total }} títulos.
     </p>

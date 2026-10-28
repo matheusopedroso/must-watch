@@ -27,6 +27,11 @@ import { ORDENS_LISTA, comOrdemDaLista, infoDaOrdem, ordemAplicada, ordenarItens
 import { plural, resumoTipos } from '@/utils/midia'
 import { MAX_NOME_LISTA, naOrdemDaLista, temPosicoes } from '@/utils/listas'
 import { idPublico, linkListaPublica } from '@/utils/listasPublicas'
+import { nomeDeArquivo } from '@/utils/cartaoCompartilhar'
+import { useCartaoLista } from '@/composables/useCartaoLista'
+
+// a imagem para postar (o mesmo modal dos outros cartões; só baixa ao abrir)
+const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
 
 // a roleta (sortear um título para ver hoje): o código só baixa quando alguém gira
 const ModalRoleta = defineAsyncComponent(() => import('@/components/ModalRoleta.vue'))
@@ -204,10 +209,14 @@ function escolherBanner(cena) {
 }
 const temPoster = computed(() => !ehQueroVer.value && itens.value.some((i) => i.poster))
 
+/* a imagem para postar (utils/cartaoLista.js): a cena do topo, o nome e os primeiros pôsteres */
+const cartao = useCartaoLista(() => ({ nome: nome.value, itens: itens.value, capaChave: lista.value?.capa || null, banner: banner.value }))
+
 /* ── a folha de ações (botão ⋮ ao lado da Roleta) ── */
 const acoesAbertas = ref(false)
 const opcoesDaLista = computed(() => [
   { id: 'ordenar', rotulo: 'Ordenar', descricao: infoDaOrdem(ordem.value).rotulo, icone: 'filtro' },
+  cartao.pode.value && { id: 'imagem', rotulo: 'Imagem para postar', descricao: 'A lista e os pôsteres num cartão', icone: 'compartilhar' },
   itens.value.length && {
     id: 'banner', rotulo: 'Banner', icone: 'imagem',
     descricao: banner.value ? 'Uma cena escolhida por você' : 'A cena do topo da lista',
@@ -229,6 +238,7 @@ const opcoesDaLista = computed(() => [
 ].filter(Boolean))
 const ACOES = {
   ordenar: () => { ordensAbertas.value = true },
+  imagem: () => cartao.abrir(),
   compartilhar: () => compartilharLink(),
   publica: () => alternarPublica(),
   renomear: () => comecarRenomear(),
@@ -323,6 +333,15 @@ async function excluir() {
   <ModalAcoes v-if="existe" :aberto="acoesAbertas" :titulo="nome" :subtitulo="subtitulo" :opcoes="opcoesDaLista" @escolher="escolherAcao" @fechar="acoesAbertas = false" />
   <ModalAcoes v-if="existe" :aberto="ordensAbertas" titulo="Ordenar" :subtitulo="nome" :opcoes="opcoesDeOrdem" @escolher="escolherOrdem" @fechar="ordensAbertas = false" />
   <ModalRoleta v-if="roletaMontada" :aberto="roletaAberta" :itens="visiveis" :nome="nome" @fechar="roletaAberta = false" />
+  <ModalCartaoCompartilhar
+    v-if="cartao.jaAbriu.value"
+    :aberto="cartao.aberto.value"
+    :dados="cartao.dados.value"
+    :gerador="cartao.gerar"
+    :nome-do-arquivo="nomeDeArquivo('lista', nome)"
+    descricao="A sua lista, quanto você já viu e os primeiros pôsteres — numa imagem para postar."
+    @fechar="cartao.aberto.value = false"
+  />
 </template>
 
 <style scoped>
