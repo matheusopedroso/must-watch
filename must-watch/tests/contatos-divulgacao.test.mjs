@@ -73,12 +73,14 @@ test('mensagem: carreira no app, personagens escolhidos e o link aberto (?ref=du
   assert.equal(textoDosDestaques(carreira), 'Glinda em Wicked, Young-Hee em Round 6 e Penelope em Bridgerton')
   const v = variaveisDoContato({ nome: 'Flora Paulita', pessoaId: '9876' }, { carreira, destaques: carreira.slice(0, 2), origem: ORIGEM })
   const texto = escreverMensagem('creditos', v)
-  assert.match(texto, /^Oi, Flora! Montei uma página .*: 3 títulos, com Glinda em Wicked e Young-Hee em Round 6\./)
-  assert.match(texto, /Corrijo na hora/)
-  assert.match(texto, /A página abre sem cadastro: https:\/\/mustwatch\.com\.br\/ator\/9876\?ref=dublador\n\nSe preferir, é só escrever para contato@mustwatch\.com\.br\.$/)
+  assert.match(texto, /^Oi, Flora! Tudo bem\?/)
+  assert.match(texto, /montei uma página .*: 3 títulos, com Glinda em Wicked e Young-Hee em Round 6\./)
+  assert.match(texto, /em desenvolvimento/)
+  assert.match(texto, /corrijo na hora/)
+  assert.match(texto, /A página abre sem cadastro: https:\/\/mustwatch\.com\.br\/ator\/9876\?ref=dublador\n\nSe preferir, é só escrever para contato@mustwatch\.com\.br\.\n\nUm abraço!$/)
   // sem página ligada: sem link e sem personagens
   const sem = escreverMensagem('creditos', variaveisDoContato({ nome: 'Bia Menezes' }, { origem: ORIGEM }))
-  assert.match(sem, /^Oi, Bia! Montei uma página com os seus trabalhos de dublagem no Must Watch, um app sobre a dublagem brasileira\./)
+  assert.match(sem, /montei uma página com os seus trabalhos por lá\./)
   assert.doesNotMatch(sem, /https:/)
 })
 

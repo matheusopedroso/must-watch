@@ -91,21 +91,24 @@ export const MODELOS = [
   {
     id: 'creditos', rotulo: 'Corrigir créditos', tipos: ['dublador'], etapa: 'enviada',
     texto: (v) => linhas(
-      `Oi, ${v.nome}! Montei uma página com os seus trabalhos de dublagem no Must Watch, um app sobre a dublagem brasileira${trabalhos(v) ? `: ${trabalhos(v)}` : ''}.`,
-      'Os dados vêm da Dublagem Wiki e de fichas, então pode ter erro: tem algum personagem faltando ou que não é seu? Corrijo na hora.',
+      `Oi, ${v.nome}! Tudo bem? Sou muito fã do seu trabalho 🙂`,
+      `Estou criando o Must Watch, um app para quem ama a dublagem brasileira, e montei uma página com os seus trabalhos por lá${trabalhos(v) ? `: ${trabalhos(v)}` : ''}.`,
+      'O app ainda está em desenvolvimento e os dados vão entrando aos poucos, a partir da Dublagem Wiki e de fichas de dublagem, então pode ter algo faltando ou errado. Se notar algum personagem que não é seu, ou algum que ficou de fora, me conta que eu corrijo na hora.',
       v.pagina && `A página abre sem cadastro: ${v.pagina}`,
       `Se preferir, é só escrever para ${EMAIL_CONTATO}.`,
+      'Um abraço!',
     ),
   },
   {
     id: 'estudio', rotulo: 'Página do estúdio', tipos: ['estudio'], etapa: 'enviada',
     texto: (v) => linhas(
       `Oi, pessoal da ${v.nome}! Tudo bem?`,
-      `Estou fazendo o Must Watch, um app sobre a dublagem brasileira, e a ${v.nome} tem uma página lá${numerosDoEstudio(v) ? `: ${numerosDoEstudio(v)}` : ''}.`,
-      'Os dados vêm da Dublagem Wiki e de fichas, então pode faltar coisa ou ter erro. Se quiserem, completo com o logo, a descrição e o site de vocês, e corrijo o que estiver errado.',
+      `Estou criando o Must Watch, um app para quem ama a dublagem brasileira, e a ${v.nome} ganhou uma página por lá${numerosDoEstudio(v) ? `: ${numerosDoEstudio(v)}` : ''}.`,
+      'O app ainda está em desenvolvimento e os dados vão entrando aos poucos, a partir da Dublagem Wiki e de fichas de dublagem, então pode ter coisa faltando ou errada. Se quiserem, completo com o logo, a descrição e o site de vocês, e corrijo o que precisar.',
       v.pagina && `A página abre sem cadastro: ${v.pagina}`,
-      'Também posso mandar uma imagem pronta do estúdio para vocês postarem.',
+      'E se gostarem, preparo uma imagem do estúdio para vocês postarem.',
       `Se for melhor por e-mail: ${EMAIL_CONTATO}`,
+      'Um abraço!',
     ),
   },
   {
