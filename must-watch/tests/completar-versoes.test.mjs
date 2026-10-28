@@ -6,7 +6,8 @@ import { createRequire } from 'node:module'
 import { completarVersoes } from '@/utils/completarVersoes'
 import { comIds, mapearVersoes } from '@/utils/versoesDublagem'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
-import { lerFichaDublagem } from '@/services/dublagemWiki/infobox'
+import { estudiosDoInfobox, lerFichaDublagem } from '@/services/dublagemWiki/infobox'
+import { cortarProximoCampo } from '@/services/dublagemWiki/marcacao'
 
 const require = createRequire(import.meta.url)
 const servidor = require('../functions/estudiosVersoes.js')
@@ -76,4 +77,20 @@ test('fila do servidor: obras com 2+ dublagens, página ligada e voz sem versão
     semPagina: 1,
     trocadas: [{ c: 'filme:6', t: 'filme:6', e: ['Delart'], n: 1 }],
   })
+})
+
+test('infobox: link com "]]" errado não engole o campo seguinte', () => {
+  const casos = [
+    '{{Infobox de obra\n|estúdio_de_dublagem=[[Scriptus Comunicações]|direção_de_dublagem=[[Paula Amorim]]\n|mídia=TV\n}}',
+    '{{Infobox de obra\n|estúdio_de_dublagem=[[Scriptus Comunicações|direção_de_dublagem=Paula Amorim\n|mídia=TV\n}}',
+  ]
+  for (const c of casos) {
+    assert.deepEqual(estudiosDoInfobox(c).map((e) => e.nome), ['Scriptus Comunicações'])
+    const [v] = lerFichaDublagem(c).versoes
+    assert.deepEqual([v.estudio, v.direcao, v.midia], ['Scriptus Comunicações', 'Paula Amorim', 'TV'])
+  }
+  // link de arquivo continua inteiro (o "|alt=" é dele) e o apelido do link some
+  const ok = '{{Infobox de obra\n|imagem=[[Arquivo:X.jpg|200px|alt=Cartaz]]|estúdio_de_dublagem=[[Delart|Delart Rio]]\n}}'
+  assert.deepEqual(estudiosDoInfobox(ok).map((e) => e.nome), ['Delart'])
+  assert.equal(cortarProximoCampo('[[Arquivo:X.jpg|200px|alt=Cartaz]]|status=Ativo'), '[[Arquivo:X.jpg|200px|alt=Cartaz]]')
 })

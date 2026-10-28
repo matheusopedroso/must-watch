@@ -4,6 +4,7 @@
  * então a aba não faz nenhuma consulta a mais. Testes em tests/detalhes-pessoa.test.mjs.
  */
 import { plural } from '@/utils/midia'
+import { limparNomeEstudio } from '@/utils/nomeEstudio'
 import { resumoDoPerfil } from '@/utils/perfilDublagem'
 
 /* a área do TMDB (known_for_department), em português */
@@ -100,9 +101,10 @@ export function resumoDaDublagem(dublagens = []) {
 }
 
 /* os nomes de estúdio de uma dublagem (a lista por temporada ou o estúdio único), sem repetir */
+// limpo: importação antiga gravou o resto da linha do infobox no nome ("Scriptus|direção_de_dublagem=…")
 function estudiosDe(d) {
   const nomes = (d.estudios?.length ? d.estudios : [d.estudio])
-    .map((e) => String((typeof e === 'string' ? e : e?.nome) || '').trim())
+    .map((e) => limparNomeEstudio(typeof e === 'string' ? e : e?.nome))
     .filter(Boolean)
   return [...new Set(nomes)]
 }

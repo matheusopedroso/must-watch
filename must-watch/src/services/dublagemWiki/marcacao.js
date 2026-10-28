@@ -38,20 +38,48 @@ export const normalizarNome = (valor) => String(valor || '')
  * de [[...]] e {{...}}, que faz parte do link/predefinição.
  */
 export function cortarProximoCampo(valor) {
-  let colchetes = 0
-  let chaves = 0
+  const leitor = leitorDeCampos()
   for (let i = 0; i < valor.length; i++) {
-    const par = valor[i] + (valor[i + 1] || '')
-    if (par === '[[') { colchetes++; i++; continue }
-    if (par === ']]') { colchetes = Math.max(0, colchetes - 1); i++; continue }
-    if (par === '{{') { chaves++; i++; continue }
-    if (par === '}}') { chaves = Math.max(0, chaves - 1); i++; continue }
-    if (valor[i] === '|' && !colchetes && !chaves &&
-        (valor[i + 1] === '|' || /^\|\s*[^\s|=[\]{}<>]+\s*=/.test(valor.slice(i)))) {
-      return valor.slice(0, i)
-    }
+    const r = leitor(valor, i)
+    if (r === 'campo') return valor.slice(0, i)
+    if (r === 'par') i++
   }
   return valor
+}
+
+/*
+ * Quem lê os campos de um infobox (cortarProximoCampo, infobox.js → camposDoInfobox) anda pelo
+ * texto contando [[ ]] e {{ }}: o "|" dentro deles não separa campos. Mas link com o "]]" errado
+ * ("[[Scriptus Comunicações]|direção_de_dublagem=…") deixava o colchete aberto e engolia os campos
+ * seguintes — o estúdio virava "Scriptus Comunicações|direção_de_dublagem=Paula Amorim". Agora:
+ *   - um "|nome=" dentro de [[ ]] separa campo (link não tem "nome=", só o de arquivo: "|alt=…")
+ *   - a quebra de linha fecha o link aberto (link não passa de uma linha)
+ * leitor(texto, i) → 'par' ([[, ]], {{ ou }}: pule mais 1), 'campo' (o "|" que separa) ou null
+ */
+const INICIO_DE_CAMPO = /^\|\s*[^\s|=[\]{}<>]+\s*=/
+const LINK_DE_ARQUIVO = /^\[\[\s*(?:arquivo|file|imagem|image|media|m[ií]dia)\s*:/i
+export function leitorDeCampos({ qualquerBarra = false } = {}) {
+  let colchetes = 0
+  let chaves = 0
+  let arquivo = false
+  return (texto, i) => {
+    const par = texto[i] + (texto[i + 1] || '')
+    if (par === '[[') {
+      if (!colchetes) arquivo = LINK_DE_ARQUIVO.test(texto.slice(i, i + 20))
+      colchetes++
+      return 'par'
+    }
+    if (par === ']]') { colchetes = Math.max(0, colchetes - 1); return 'par' }
+    if (par === '{{') { chaves++; return 'par' }
+    if (par === '}}') { chaves = Math.max(0, chaves - 1); return 'par' }
+    if (texto[i] === '\n') { colchetes = 0; return null }
+    if (texto[i] !== '|' || chaves) return null
+    // qualquerBarra: dentro do infobox, todo "|" de fora separa (camposDoInfobox); numa linha só,
+    // só o "||" e o "|nome=" (o valor pode ter "|" solto)
+    if (!colchetes) return qualquerBarra || texto[i + 1] === '|' || INICIO_DE_CAMPO.test(texto.slice(i, i + 80)) ? 'campo' : null
+    if (!arquivo && INICIO_DE_CAMPO.test(texto.slice(i, i + 80))) { colchetes = 0; return 'campo' }
+    return null
+  }
 }
 
 // Um campo do infobox: |nome=valor (até a quebra de linha ou o próximo |campo=)

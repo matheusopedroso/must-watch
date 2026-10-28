@@ -129,3 +129,12 @@ test('ficha: o perfil profissional vira linha que abre o modal; admin sem perfil
   assert.equal(linha(fichaDaPessoa(base)), undefined)
   assert.equal(linha(fichaDaPessoa({ ...base, buscarPerfil: true })).valor, 'Buscar na wiki')
 })
+
+test('estudiosFrequentes: nome sujo de importação antiga junta com o limpo', () => {
+  const dublagens = [
+    { chave: 'filme:1', estudio: 'Scriptus Comunicações' },
+    { chave: 'filme:2', estudio: 'Scriptus Comunicações|direção_de_dublagem=Paula Amorim' },
+    { chave: 'filme:3', estudios: ['[[Scriptus Comunicações]', 'Doxa Way'] },
+  ]
+  assert.deepEqual(estudiosFrequentes(dublagens), [{ nome: 'Scriptus Comunicações', total: 3 }, { nome: 'Doxa Way', total: 1 }])
+})

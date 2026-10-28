@@ -2,7 +2,7 @@
  Infobox da obra: título original e ano, ficha da dublagem (versões),
  temporadas e estúdios, contexto de cada tabela pelo título da seção.
 */
-import { campoInfobox, cortarProximoCampo, limparMarcacao, naoEhEstudio, normalizarNome, semValor, separarNomes } from './marcacao.js'
+import { campoInfobox, cortarProximoCampo, leitorDeCampos, limparMarcacao, naoEhEstudio, normalizarNome, semValor, separarNomes } from './marcacao.js'
 
 /* Título original e ano do infobox — usados para conferir se a página é da obra certa */
 export function lerInfoboxObra(texto) {
@@ -34,15 +34,12 @@ function camposDoInfobox(wiki) {
   const corpo = wiki.slice(inicio + 2, fim)
   const partes = []
   let atual = ''
-  let colchetes = 0
-  let chaves = 0
+  // a mesma contagem de [[ ]] e {{ }} do cortarProximoCampo: link com o "]]" errado não engole campos
+  const leitor = leitorDeCampos({ qualquerBarra: true })
   for (let i = 0; i < corpo.length; i++) {
-    const par = corpo.slice(i, i + 2)
-    if (par === '[[') { colchetes++; atual += par; i++; continue }
-    if (par === ']]') { colchetes = Math.max(0, colchetes - 1); atual += par; i++; continue }
-    if (par === '{{') { chaves++; atual += par; i++; continue }
-    if (par === '}}') { chaves = Math.max(0, chaves - 1); atual += par; i++; continue }
-    if (corpo[i] === '|' && !colchetes && !chaves) { partes.push(atual); atual = ''; continue }
+    const r = leitor(corpo, i)
+    if (r === 'par') { atual += corpo.slice(i, i + 2); i++; continue }
+    if (r === 'campo') { partes.push(atual); atual = ''; continue }
     atual += corpo[i]
   }
   partes.push(atual)
@@ -69,7 +66,8 @@ export function lerFichaDublagem(texto) {
   let gravacao = ''
   for (const { chave, valor } of camposDoInfobox(wiki)) {
     const c = sem(chave)
-    const v = limparMarcacao(String(valor).replace(/<(br|hr)\s*\/?>/gi, ' / ')).replace(/\s*\n\s*/g, ' / ').replace(/(\s*\/\s*)+/g, ' / ').replace(/^\s*\/\s*|\s*\/\s*$/g, '').trim()
+    const v = limparMarcacao(String(valor).replace(/<(br|hr)\s*\/?>/gi, ' / ')).replace(/\s*\n\s*/g, ' / ').replace(/(\s*\/\s*)+/g, ' / ').replace(/^\s*\/\s*|\s*\/\s*$/g, '')
+      .replace(/[[\]]/g, '').trim() // colchete solto de link mal fechado ("[[Scriptus Comunicações]")
     if (!v || semValor(v)) continue
     if (/^data de gravacao/.test(c)) { gravacao = valor; continue }
     if (/^(midia|exibicao)/.test(c)) {
@@ -186,7 +184,8 @@ export function estudiosDoInfobox(wiki, totalTemporadas) {
     // [[Delart|Delart Rio]] -> Delart: o nome da página é estável; o texto exibido varia
     const semApelido = bruto.replace(/<small>[\s\S]*?<\/small>/gi, '').replace(/\[\[([^\]|]+)\|[^\]]*\]\]/g, '[[$1]]')
     for (const bruto2 of separarNomes(semApelido)) {
-      const nome = bruto2.replace(/[[\]{}]/g, '')                 // "[Master Sound", "VTI }"
+      const nome = bruto2.replace(/\|.*$/, '')                     // sobra de outro campo: "X|direção_de_dublagem=…"
+        .replace(/[[\]{}]/g, '')                                  // "[Master Sound", "VTI }"
         .replace(/\s*[-–—]\s*(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)$/, '')                      // "Álamo - SP" -> "Álamo"
         .replace(/\s+/g, ' ').trim()
       if (!naoEhEstudio(nome) && !nome.startsWith('?')) lista.push({ nome, temporadas }) // "?-SP" = desconhecido
