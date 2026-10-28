@@ -39,6 +39,23 @@ export const alternarItem = (itens, midia) => ((itens || []).some((i) => i.chave
   ? itens.filter((i) => i.chave !== midia.chave)
   : [entradaDe(midia), ...(itens || [])])
 
+/*
+ * Tirar um título guardando onde ele estava, para o "Desfazer" devolver no mesmo lugar
+ * (o Quero ver ao marcar como visto: stores/historico.js) → { itens, saiu: { entrada, indice } | null }
+ */
+export function tirarComPosicao(itens = [], chave) {
+  const indice = (itens || []).findIndex((i) => i.chave === chave)
+  if (indice < 0) return { itens: itens || [], saiu: null }
+  return { itens: itens.filter((_, i) => i !== indice), saiu: { entrada: itens[indice], indice } }
+}
+/* devolve no lugar de antes (ou no fim, se a lista encolheu); se já voltou, nada muda */
+export function devolverNaPosicao(itens = [], { entrada, indice } = {}) {
+  if (!entrada?.chave || (itens || []).some((i) => i.chave === entrada.chave)) return itens || []
+  const copia = [...(itens || [])]
+  copia.splice(Math.min(Math.max(0, indice || 0), copia.length), 0, entrada)
+  return copia
+}
+
 /* acrescenta no FIM, na ordem recebida, sem repetir: { itens, novas } (importação) */
 export function acrescentarSemRepetir(itens, entradas) {
   const vistas = new Set((itens || []).map((i) => i.chave))

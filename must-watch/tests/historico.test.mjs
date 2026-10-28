@@ -171,3 +171,20 @@ test('store: reação ao episódio marca como visto, tocar de novo tira, desmarc
   h.desmarcarEpisodio('serie:1399', 1, 4)
   assert.equal(h.reacaoDoEpisodio('serie:1399', 1, 4), null)
 })
+
+test('marcar como visto tira do Quero ver (você marcou ou o 1º episódio); importação não', async () => {
+  setActivePinia(createPinia())
+  const { useListasStore } = await import('@/stores/listas')
+  const listas = useListasStore()
+  const historico = useHistoricoStore()
+  const outro = { ...filme, chave: 'filme:6', id: 6 }
+  listas.alternarQueroVer(filme)
+  listas.alternarQueroVer(outro)
+  historico.marcar(filme, 'hoje')
+  assert.equal(listas.estaEmQueroVer('filme:5'), false)
+  historico.marcar(outro, 'antes', null, 'letterboxd')
+  assert.equal(listas.estaEmQueroVer('filme:6'), true)
+  listas.alternarQueroVer(serie)
+  historico.marcarEpisodio(serie.chave, 1, 1, serie)
+  assert.equal(listas.estaEmQueroVer(serie.chave), false)
+})

@@ -15,6 +15,7 @@ import {
 import { reacaoValida } from '@/utils/reacoes'
 import { definirFilmeTrakt, definirEpisodioTrakt, definirEpisodiosTrakt } from '@/services/trakt'
 import { criarSincroniaHistorico } from '@/stores/sincroniaHistorico'
+import { useListasStore } from '@/stores/listas'
 
 export const useHistoricoStore = defineStore('historico', () => {
   // onError: se faltar espaço no navegador, libera o cache do TMDB e grava de novo
@@ -64,6 +65,25 @@ export const useHistoricoStore = defineStore('historico', () => {
     itens.value = [item, ...itens.value.filter((i) => i.chave !== midia.chave)]
     void sinc.salvarItem(item)
     if (midia.tipo === 'filme') void definirFilmeTrakt(Number(midia.id), true).catch(() => {})
+    // viu (você marcou, ou a série entrou pelo 1º episódio): sai do Quero ver; importação não mexe
+    if (origem === 'manual' || origem === 'episodio') sairDoQueroVer(midia)
+  }
+
+  /*
+   * O título visto sai do Quero ver, com "Desfazer" (volta no mesmo lugar). Quem marcou já avisa
+   * ("Salvo em Assistidos ✓") logo depois desta chamada: o aviso daqui espera esse e soma a ele,
+   * em vez de um apagar o outro.
+   */
+  function sairDoQueroVer(midia) {
+    const listas = useListasStore()
+    const saiu = listas.tirarDoQueroVer(midia.chave)
+    if (!saiu) return
+    // a loja do aviso puxa o roteador: só vem quando precisa (e já depois do aviso de quem marcou)
+    import('@/stores/ui').then(({ useUiStore }) => {
+      const ui = useUiStore()
+      const antes = ui.avisoVisivel && ui.aviso ? ui.aviso : 'Salvo em Assistidos'
+      ui.avisar(`${antes} · saiu do Quero ver`, { icone: ui.avisoIcone || 'ok', desfazer: () => listas.devolverAoQueroVer(saiu) })
+    }).catch(() => {})
   }
 
   function desmarcar(chave) {

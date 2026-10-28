@@ -8,7 +8,9 @@ import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { aoFaltarEspaco } from '@/utils/armazenamento'
 import { completarArteDaCapa, definirCapa } from '@/utils/capaLista'
-import { acrescentarSemRepetir, alternarItem, completarEntradas, nomeExisteEm, novoIdDeLista, validarNomeDeLista } from '@/utils/listas'
+import {
+  acrescentarSemRepetir, alternarItem, completarEntradas, devolverNaPosicao, nomeExisteEm, novoIdDeLista, tirarComPosicao, validarNomeDeLista,
+} from '@/utils/listas'
 import { criarSincroniaListas } from '@/stores/sincroniaListas'
 import { useConfigStore } from './config'
 import { useContaStore } from './conta'
@@ -55,6 +57,20 @@ export const useListasStore = defineStore('listas', () => {
   }
   function removerDeQueroVer(chave) {
     queroVer.value = queroVer.value.filter((i) => i.chave !== chave)
+    gravar()
+  }
+  /* tira guardando o lugar (→ { entrada, indice } ou null), para o "Desfazer" devolver nele */
+  function tirarDoQueroVer(chave) {
+    const { itens, saiu } = tirarComPosicao(queroVer.value, chave)
+    if (!saiu) return null
+    queroVer.value = itens
+    gravar()
+    return saiu
+  }
+  function devolverAoQueroVer(saiu) {
+    const itens = devolverNaPosicao(queroVer.value, saiu)
+    if (itens === queroVer.value) return
+    queroVer.value = itens
     gravar()
   }
 
@@ -183,6 +199,8 @@ export const useListasStore = defineStore('listas', () => {
     estaEmQueroVer,
     alternarQueroVer,
     removerDeQueroVer,
+    tirarDoQueroVer,
+    devolverAoQueroVer,
     adicionarVariosAoQueroVer,
     listaPorId,
     nomeExiste,

@@ -163,3 +163,16 @@ test('decisaoAoAbrir: mudança feita sem internet na mesma conta sobe (não é t
   assert.equal(decisaoAoAbrir({ remotoExiste: false, uidAssociado: 'x', uid: 'u', pendente: true }), 'limpar')
   assert.equal(decisaoAoAbrir({ remotoExiste: true, uidAssociado: 'u', uid: 'u', pendente: false }), 'banco')
 })
+
+test('tirar com posição e devolver no mesmo lugar (Quero ver ao marcar como visto)', async () => {
+  const { tirarComPosicao, devolverNaPosicao } = await import('@/utils/listas')
+  const itens = [{ chave: 'a' }, { chave: 'b' }, { chave: 'c' }]
+  const { itens: sem, saiu } = tirarComPosicao(itens, 'b')
+  assert.deepEqual(sem.map((i) => i.chave), ['a', 'c'])
+  assert.deepEqual(saiu, { entrada: { chave: 'b' }, indice: 1 })
+  assert.deepEqual(devolverNaPosicao(sem, saiu).map((i) => i.chave), ['a', 'b', 'c'])
+  // já voltou: nada muda; lista encolheu: vai para o fim
+  assert.equal(devolverNaPosicao(itens, saiu), itens)
+  assert.deepEqual(devolverNaPosicao([], { entrada: { chave: 'x' }, indice: 5 }).map((i) => i.chave), ['x'])
+  assert.deepEqual(tirarComPosicao(itens, 'z'), { itens, saiu: null })
+})
