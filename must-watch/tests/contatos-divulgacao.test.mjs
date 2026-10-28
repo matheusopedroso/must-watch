@@ -223,3 +223,24 @@ test('sugestões do app: mais títulos primeiro, sem quem já está na lista (p�
   assert.match(novo.motivo, /^50 títulos no app · Delart\./)
   assert.equal(validarContato(novo).ok, true)
 })
+
+test('link à parte: o texto avisa que o link vem embaixo, e os links saem sozinhos (convite antes da página)', async () => {
+  const { mensagemEmPartes, separarLinksPorPadrao } = await import('@/utils/mensagensDivulgacao')
+  const v = variaveisDoContato({ nome: 'Flora Paulita', pessoaId: '9876' }, { convite: 'MW-ABCD-1234', origem: ORIGEM })
+  const creditos = mensagemEmPartes('creditos', v, { separarLinks: true })
+  assert.doesNotMatch(creditos.texto, /https:/)
+  assert.match(creditos.texto, /link da página logo abaixo/)
+  assert.deepEqual(creditos.links, [{ id: 'pagina', rotulo: 'Link da página', url: 'https://mustwatch.com.br/ator/9876?ref=dublador' }])
+  const convite = mensagemEmPartes('convite', v, { separarLinks: true })
+  assert.doesNotMatch(convite.texto, /https:|\[gere o convite\]/)
+  assert.deepEqual(convite.links.map((l) => l.id), ['convite', 'pagina'])
+  // sem separar: igual ao de sempre
+  assert.equal(mensagemEmPartes('creditos', v).texto, escreverMensagem('creditos', v))
+  assert.deepEqual(mensagemEmPartes('creditos', v).links, [])
+  // sem página ligada: nada a separar, o follow-up oferece o material
+  const semPagina = mensagemEmPartes('followup', variaveisDoContato({ nome: 'Canal X' }, { origem: ORIGEM }), { separarLinks: true })
+  assert.deepEqual(semPagina.links, [])
+  assert.match(semPagina.texto, /mando o material/)
+  assert.equal(separarLinksPorPadrao({ redes: [{ rede: 'Instagram', url: 'https://instagram.com/x' }] }), true)
+  assert.equal(separarLinksPorPadrao({ redes: [{ rede: 'YouTube' }] }), false)
+})

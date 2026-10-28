@@ -3,8 +3,13 @@
  * sabe do contato (nome, personagens dele no app, link da página aberta, convite). Só as regras;
  * a tela é components/admin/divulgacao/GeradorMensagem.vue. Testes em tests/contatos-divulgacao.test.mjs.
  *
- * Cada modelo: { id, rotulo, tipos, etapa?, convite?, texto(v) } — `etapa` é para onde o contato vai
- * ao "copiar e marcar"; `convite` diz que o texto pede um código de convite.
+ * Cada modelo: { id, rotulo, tipos, etapa?, convite?, links?, texto(v) } — `etapa` é para onde o
+ * contato vai ao "copiar e marcar"; `convite` diz que o texto pede um código de convite; `links`, os
+ * endereços que o texto leva (para mandar numa mensagem à parte).
+ *
+ * Link à parte (mensagemEmPartes): no Instagram, link no meio da mensagem muitas vezes não abre
+ * (pedido de mensagem ainda não aceito). Com `separarLinks`, o texto avisa que o link vem logo
+ * abaixo e os endereços saem sozinhos, para mandar depois.
  */
 import { EMAIL_CONTATO, origemPublica } from '@/utils/dominio'
 import { linkDoConvite } from '@/utils/listaEspera'
@@ -86,26 +91,32 @@ function numerosDoEstudio(v) {
   return juntar(partes)
 }
 
+/*
+ * O link no texto, ou — com o link à parte — a frase que avisa que ele vem logo abaixo.
+ *   comLink(v, 'pagina', (url) => `A página abre sem cadastro: ${url}`, 'Te mando o link logo abaixo 👇')
+ */
+const comLink = (v, campo, frase, aviso = '') => (v[campo] ? frase(v[campo]) : v.separado && v.tinha?.[campo] ? aviso : '')
+
 /* ─── os modelos ─── */
 export const MODELOS = [
   {
-    id: 'creditos', rotulo: 'Corrigir créditos', tipos: ['dublador'], etapa: 'enviada',
+    id: 'creditos', rotulo: 'Corrigir créditos', tipos: ['dublador'], etapa: 'enviada', links: ['pagina'],
     texto: (v) => linhas(
       `Oi, ${v.nome}! Tudo bem? Sou muito fã do seu trabalho 🙂`,
       `Estou criando o Must Watch, um app para quem ama a dublagem brasileira, e montei uma página com os seus trabalhos por lá${trabalhos(v) ? `: ${trabalhos(v)}` : ''}.`,
       'O app ainda está em desenvolvimento e os dados vão entrando aos poucos, a partir da Dublagem Wiki e de fichas de dublagem, então pode ter algo faltando ou errado. Se notar algum personagem que não é seu, ou algum que ficou de fora, me conta que eu corrijo na hora.',
-      v.pagina && `A página abre sem cadastro: ${v.pagina}`,
+      comLink(v, 'pagina', (url) => `A página abre sem cadastro: ${url}`, 'Vou te mandar o link da página logo abaixo, ela abre sem cadastro 👇'),
       `Se preferir, é só escrever para ${EMAIL_CONTATO}.`,
       'Um abraço!',
     ),
   },
   {
-    id: 'estudio', rotulo: 'Página do estúdio', tipos: ['estudio'], etapa: 'enviada',
+    id: 'estudio', rotulo: 'Página do estúdio', tipos: ['estudio'], etapa: 'enviada', links: ['pagina'],
     texto: (v) => linhas(
       `Oi, pessoal da ${v.nome}! Tudo bem?`,
       `Estou criando o Must Watch, um app para quem ama a dublagem brasileira, e a ${v.nome} ganhou uma página por lá${numerosDoEstudio(v) ? `: ${numerosDoEstudio(v)}` : ''}.`,
       'O app ainda está em desenvolvimento e os dados vão entrando aos poucos, a partir da Dublagem Wiki e de fichas de dublagem, então pode ter coisa faltando ou errada. Se quiserem, completo com o logo, a descrição e o site de vocês, e corrijo o que precisar.',
-      v.pagina && `A página abre sem cadastro: ${v.pagina}`,
+      comLink(v, 'pagina', (url) => `A página abre sem cadastro: ${url}`, 'Vou mandar o link da página logo abaixo, ela abre sem cadastro 👇'),
       'E se gostarem, preparo uma imagem do estúdio para vocês postarem.',
       `Se for melhor por e-mail: ${EMAIL_CONTATO}`,
       'Um abraço!',
@@ -124,30 +135,29 @@ export const MODELOS = [
     ),
   },
   {
-    id: 'followup', rotulo: 'Follow-up', tipos: ['dublador', 'estudio', 'canal', 'podcast', 'outro'], etapa: 'followup',
+    id: 'followup', rotulo: 'Follow-up', tipos: ['dublador', 'estudio', 'canal', 'podcast', 'outro'], etapa: 'followup', links: ['pagina'],
     texto: (v) => linhas(
       `Oi, ${v.nome}! Passando de novo só para saber se você viu a mensagem.`,
-      v.pagina
-        ? `Se tiver qualquer coisa errada na sua página, eu corrijo em minutos: ${v.pagina}`
-        : 'Se fizer sentido para vocês, mando o material ainda esta semana.',
+      comLink(v, 'pagina', (url) => `Se tiver qualquer coisa errada na sua página, eu corrijo em minutos: ${url}`, 'Se tiver qualquer coisa errada na sua página, eu corrijo em minutos. Mando o link de novo aqui embaixo 👇')
+        || 'Se fizer sentido para vocês, mando o material ainda esta semana.',
       'Prometo não insistir mais 🙂',
     ),
   },
   {
-    id: 'convite', rotulo: 'Convite para o beta', tipos: ['dublador', 'estudio', 'canal', 'podcast', 'outro'], etapa: 'respondeu', convite: true,
+    id: 'convite', rotulo: 'Convite para o beta', tipos: ['dublador', 'estudio', 'canal', 'podcast', 'outro'], etapa: 'respondeu', convite: true, links: ['convite', 'pagina'],
     texto: (v) => linhas(
       `Que bom que você gostou, ${v.nome}!`,
-      'O Must Watch ainda está em beta fechado, só com convite. Separei um para você, vale por 30 dias:',
-      v.convite || '[gere o convite]',
+      `O Must Watch ainda está em beta fechado, só com convite. Separei um para você, vale por 30 dias${v.separado && v.tinha?.convite ? ': o link vai na próxima mensagem 👇' : ':'}`,
+      v.separado && v.tinha?.convite ? '' : v.convite || '[gere o convite]',
       'Lá dentro você vê as dublagens de cada título, segue as vozes que gosta e recebe aviso quando elas dublam algo novo.',
-      v.pagina && `E se quiser mostrar a sua página para quem te acompanha, o link abre para qualquer pessoa: ${v.pagina}`,
+      comLink(v, 'pagina', (url) => `E se quiser mostrar a sua página para quem te acompanha, o link abre para qualquer pessoa: ${url}`, 'E se quiser mostrar a sua página para quem te acompanha, mando o link dela também, ele abre para qualquer pessoa.'),
     ),
   },
   {
-    id: 'corrigido', rotulo: 'Correção feita', tipos: ['dublador', 'estudio'], etapa: 'respondeu',
+    id: 'corrigido', rotulo: 'Correção feita', tipos: ['dublador', 'estudio'], etapa: 'respondeu', links: ['pagina'],
     texto: (v) => linhas(
       `Prontinho, ${v.nome}! Já corrigi a sua página. Muito obrigado por avisar, isso ajuda demais a deixar os créditos certos.`,
-      v.pagina,
+      comLink(v, 'pagina', (url) => url, 'O link vai logo abaixo 👇'),
       'Se lembrar de mais algum personagem, é só me mandar.',
     ),
   },
@@ -165,3 +175,21 @@ export function modeloSugerido(c = {}) {
 }
 
 export const escreverMensagem = (modeloId, variaveis) => modeloPorId(modeloId)?.texto(variaveis) || ''
+
+/*
+ * A mensagem e, com `separarLinks`, os links para mandar depois (cada um sozinho, que o Instagram
+ * deixa tocar). → { texto, links: [{ id: 'convite' | 'pagina', rotulo, url }] }
+ */
+const ROTULO_LINK = { convite: 'Link do convite', pagina: 'Link da página' }
+export function mensagemEmPartes(modeloId, variaveis, { separarLinks = false } = {}) {
+  const modelo = modeloPorId(modeloId)
+  if (!modelo) return { texto: '', links: [] }
+  const links = separarLinks ? (modelo.links || []).filter((c) => variaveis[c]).map((c) => ({ id: c, rotulo: ROTULO_LINK[c], url: variaveis[c] })) : []
+  if (!links.length) return { texto: modelo.texto(variaveis), links: [] }
+  const sem = { ...variaveis, separado: true, tinha: Object.fromEntries(links.map((l) => [l.id, true])) }
+  for (const l of links) sem[l.id] = ''
+  return { texto: modelo.texto(sem), links }
+}
+
+/* link à parte já ligado: quem se fala pelo Instagram (link no meio da mensagem muitas vezes não abre) */
+export const separarLinksPorPadrao = (c = {}) => /instagram/i.test(String(c.redes?.[0]?.rede || ''))

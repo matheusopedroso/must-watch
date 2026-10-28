@@ -5,6 +5,8 @@
  * de dubladores/{id}, guardada na sessão) e, se o modelo pede, gera o convite (1 uso, 30 dias, volta
  * para a página dele). O texto pode ser editado antes de copiar. "Copiar e marcar" também move o
  * contato de etapa. Modelos e variáveis: utils/mensagensDivulgacao.js.
+ * Link à parte (Instagram já vem marcado: link no meio da mensagem muitas vezes não abre lá): o
+ * texto avisa que o link vem embaixo, e cada link tem o seu "Copiar" para mandar em seguida.
  * Estúdio ligado: quantos títulos e vozes ele tem vêm da lista de estúdios que o app já guarda por
  * 1 dia (stores/estudios.js) — sem leitura a mais no dia.
  */
@@ -13,7 +15,7 @@ import { useUiStore } from '@/stores/ui'
 import { useEstudiosStore } from '@/stores/estudios'
 import { rotuloDaEtapa } from '@/utils/contatosDivulgacao'
 import {
-  MAX_DESTAQUES, destaquesIniciais, escreverMensagem, modeloPorId, modeloSugerido, modelosDoTipo, personagensDaCarreira, variaveisDoContato,
+  MAX_DESTAQUES, destaquesIniciais, mensagemEmPartes, modeloPorId, modeloSugerido, modelosDoTipo, personagensDaCarreira, separarLinksPorPadrao, variaveisDoContato,
 } from '@/utils/mensagensDivulgacao'
 import { personagensVisiveis, totalDaBusca } from '@/utils/escolhaPersonagens'
 
@@ -77,13 +79,25 @@ async function gerarConvite() {
 }
 
 /* o texto: segue o modelo até ser editado à mão; trocar de modelo volta a seguir */
-const gerado = computed(() => escreverMensagem(modeloId.value, variaveisDoContato(props.contato, {
+const separarLinks = ref(separarLinksPorPadrao(props.contato))
+const partes = computed(() => mensagemEmPartes(modeloId.value, variaveisDoContato(props.contato, {
   carreira: carreira.value, destaques: destaques.value, convite: convite.value, estudio: estudio.value,
-})))
+}), { separarLinks: separarLinks.value }))
+const gerado = computed(() => partes.value.texto)
 const texto = ref('')
 const editado = ref(false)
 watch(gerado, (t) => { if (!editado.value) texto.value = t }, { immediate: true })
-watch(modeloId, () => { editado.value = false; texto.value = gerado.value })
+watch([modeloId, separarLinks], () => { editado.value = false; texto.value = gerado.value })
+
+/* os links à parte: cada um com o seu "Copiar" */
+async function copiarLink(l) {
+  try {
+    await navigator.clipboard.writeText(l.url)
+    ui.avisar(`${l.rotulo} copiado ✓`)
+  } catch {
+    ui.avisar('Não foi possível copiar. Selecione o link e copie à mão.')
+  }
+}
 const restaurar = () => { editado.value = false; texto.value = gerado.value }
 
 const faltaConvite = computed(() => modelo.value?.convite && !convite.value)
@@ -100,9 +114,9 @@ async function copiar(marcar = false) {
   }
   if (marcar && modelo.value?.etapa) {
     emit('marcar', { etapa: modelo.value.etapa, modelo: modeloId.value })
-    ui.avisar(`Mensagem copiada ✓ ${props.contato.nome} foi para "${rotuloDaEtapa(modelo.value.etapa)}"`)
+    ui.avisar(`Mensagem copiada ✓ ${props.contato.nome} foi para "${rotuloDaEtapa(modelo.value.etapa)}"${partes.value.links.length ? '. Agora mande o link 👇' : ''}`)
   } else {
-    ui.avisar('Mensagem copiada ✓')
+    ui.avisar(`Mensagem copiada ✓${partes.value.links.length ? ' Agora mande o link 👇' : ''}`)
   }
 }
 </script>
@@ -164,6 +178,11 @@ async function obrasDoDublador(id) {
       </button>
     </div>
 
+    <label class="d-flex align-center gap-sx detalhe">
+      <input v-model="separarLinks" type="checkbox" />
+      <span>Link numa mensagem separada <small>(no Instagram, link no meio do texto muitas vezes não abre)</small></span>
+    </label>
+
     <label class="d-grid gap-sx" :for="id">
       <span class="rotulo">Texto (pode editar)</span>
       <textarea :id="id" v-model="texto" class="texto-mensagem" rows="9" @input="editado = true"></textarea>
@@ -172,6 +191,16 @@ async function obrasDoDublador(id) {
       <span>{{ texto.length }} caracteres</span>
       <button v-if="editado" class="link" type="button" @click="restaurar">voltar ao texto do modelo</button>
       <a v-if="perfil" class="m-l-auto" :href="perfil.url" target="_blank" rel="noopener">Abrir {{ perfil.rede || 'perfil' }} {{ perfil.handle }}</a>
+    </div>
+
+    <!-- os links à parte: mandar logo depois do texto, cada um sozinho -->
+    <div v-if="partes.links.length" class="d-grid gap-sx">
+      <span class="rotulo">Depois, mande {{ partes.links.length === 1 ? 'o link' : 'os links' }}</span>
+      <div v-for="l in partes.links" :key="l.id" class="link-aparte d-flex flex-wrap align-center gap-sx p-sx">
+        <small class="detalhe">{{ l.rotulo }}</small>
+        <code class="url">{{ l.url }}</code>
+        <button class="btn-secundario m-l-auto" type="button" @click="copiarLink(l)">Copiar link</button>
+      </div>
     </div>
 
     <div class="d-flex flex-wrap gap-sx justify-end">
@@ -200,5 +229,7 @@ async function obrasDoDublador(id) {
   background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font-family: var(--ui); font-size: 14px; line-height: 1.55; outline: none; resize: vertical;
 }
 .texto-mensagem:focus { border-color: rgba(var(--gold-rgb), 0.5); }
+.link-aparte { border-radius: 12px; border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.03); }
+.link-aparte .url { min-width: 0; overflow-wrap: anywhere; color: var(--cream); font-size: 12px; }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; }
 </style>
