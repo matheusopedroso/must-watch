@@ -17,6 +17,8 @@
  *  11. as obras com mais de uma dublagem, para a página Redublagens (indices/redublagens, redublagens.js)
  *  12. a lista de estúdios num documento (indices/estudios, utils/indiceEstudios.js): a tela /estudios
  *      lê 1 documento em vez da coleção inteira
+ *  13. "Voz oficial de": os atores que cada dublador fez na maioria dos títulos, no próprio documento
+ *      dele (dubladores/{id}.vozOficial, vozOficial.js) — só onde mudou
  *  (a cópia de segurança saiu daqui: função própria, domingo às 3h30, antes da rotina — copiaSeguranca.js)
  * Sem `gravar`, só calcula e devolve o relatório.
  */
@@ -29,6 +31,7 @@ const { montarVinculosWiki, gravarVinculosWiki } = require('./vinculosWiki')
 const { semRevisao, marcarAntigasComoAutomaticas } = require('./revisaoDublagem')
 const { montarPersonagens, gravarPersonagens, resumoDosPersonagens } = require('./personagens')
 const { montarRedublagens, gravarRedublagens } = require('./redublagens')
+const { mudancasDaVozOficial, gravarVozOficial } = require('./vozOficial')
 const { prepararReparo, gravarReparo, comReparo } = require('./repararIndice')
 const { planoDeCompactacao, comCompactacao, gravarCompactacao } = require('./compactarIndices')
 const { montarIndiceEstudios } = require('./gerado/dublagem.cjs')
@@ -142,7 +145,11 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const indiceEstudios = montarIndiceEstudios(docsEstudios.map((d) => ({ id: d.id, dados: d.data() })), agora, contagens)
   if (gravar) await db.collection('indices').doc('estudios').set(indiceEstudios)
   const listaEstudios = { total: indiceEstudios.total }
-  return { listaEstudios, compactacao, estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, redublagens, orfaos, revisar, leituras: dubladores.size + dublagens.size + docsEstudios.length + reparo.leituras }
+  // 13. "Voz oficial de" nos documentos dos dubladores (só onde mudou), com os mesmos documentos
+  const vozOficial = gravar
+    ? await gravarVozOficial(db, docsDubladores)
+    : (({ mudancas, comVozOficial, atores }) => ({ dubladores: comVozOficial, atores, gravados: mudancas.length }))(mudancasDaVozOficial(docsDubladores))
+  return { listaEstudios, compactacao, estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, redublagens, vozOficial, orfaos, revisar, leituras: dubladores.size + dublagens.size + docsEstudios.length + reparo.leituras }
 }
 
 module.exports = { executarRotina, limiteDeLimpeza }

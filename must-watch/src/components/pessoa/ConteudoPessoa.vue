@@ -38,6 +38,7 @@ const props = defineProps({
   semFicha: { type: Boolean, default: false },
   // o perfil profissional da Dublagem Wiki (utils/perfilDublagem.js): uma linha da ficha que abre o modal
   perfilDublagem: { type: Object, default: null },
+  vozOficial: { type: Array, default: () => [] }, // "Voz oficial de" (utils/vozOficial.js)
   buscarPerfil: { type: Boolean, default: false }, // admin, sem perfil: a linha que busca na Dublagem Wiki
   fichaCarregando: { type: Boolean, default: false }, // ainda chegam linhas (dublagem): esqueleto no fim da ficha
   // as dublagens ainda não chegaram: no lugar das faixas, uma faixa carregando — senão o "Conhecido
@@ -72,7 +73,7 @@ const totalDe = (id) => props.categorias.find((c) => c.id === id)?.total || 0
 const ficha = computed(() => (props.semFicha ? [] : fichaDaPessoa({
   pessoa: props.pessoa, creditos: props.pessoa.creditos, dublagens: props.dublagens,
   direcaoDublagem: props.direcaoDublagem, traducao: props.traducao,
-  perfilDublagem: props.perfilDublagem, buscarPerfil: props.buscarPerfil,
+  perfilDublagem: props.perfilDublagem, buscarPerfil: props.buscarPerfil, vozOficial: props.vozOficial,
 })))
 const estudios = computed(() => estudiosFrequentes(props.dublagens).map((e) => ({ ...e, id: slugEstudio(e.nome) })))
 // Títulos dublados: os mais recentes primeiro (era a faixa "Lançamentos mais recentes")

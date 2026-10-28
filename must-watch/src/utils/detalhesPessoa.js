@@ -5,6 +5,8 @@
  */
 import { plural } from '@/utils/midia'
 import { limparNomeEstudio } from '@/utils/nomeEstudio'
+import { ehVozOficial, textoVozOficial } from '@/utils/vozOficial'
+import { MIN_TITULOS_LINHA } from '@/utils/linhaDoTempo'
 import { resumoDoPerfil } from '@/utils/perfilDublagem'
 
 /* a área do TMDB (known_for_department), em português */
@@ -142,7 +144,7 @@ export function dublagensRecentes(titulos = [], limite = 12) {
  *   perfilDublagem: pessoas/{id}.perfilDublagem (utils/perfilDublagem.js)
  *   buscarPerfil: sem perfil, a linha aparece mesmo assim para buscar na wiki (só o admin)
  */
-export function fichaDaPessoa({ pessoa, creditos, dublagens = [], direcaoDublagem = [], traducao = [], perfilDublagem = null, buscarPerfil = false, agora = Date.now() }) {
+export function fichaDaPessoa({ pessoa, creditos, dublagens = [], direcaoDublagem = [], traducao = [], perfilDublagem = null, buscarPerfil = false, vozOficial = [], agora = Date.now() }) {
   const ficha = []
   const area = AREAS_TMDB[pessoa?.departamento]
   if (area && !pessoa?.local) ficha.push({ rotulo: 'Área', valor: area })
@@ -163,6 +165,8 @@ export function fichaDaPessoa({ pessoa, creditos, dublagens = [], direcaoDublage
   if (dublagem.titulos) {
     ficha.push({
       rotulo: 'Na dublagem',
+      // com títulos suficientes, a linha abre a linha do tempo (components/pessoa/ModalLinhaDoTempo.vue)
+      ...(dublagem.titulos >= MIN_TITULOS_LINHA ? { acao: 'linha-do-tempo' } : {}),
       valor: [
         plural(dublagem.titulos, 'título', 'títulos'),
         dublagem.atores && plural(dublagem.atores, 'ator', 'atores'),
@@ -170,6 +174,8 @@ export function fichaDaPessoa({ pessoa, creditos, dublagens = [], direcaoDublage
       ].filter(Boolean).join(' · '),
     })
   }
+  // os atores que ele fez na maioria dos títulos (utils/vozOficial.js; a rotina grava no documento dele)
+  if (vozOficial?.length) ficha.push({ rotulo: 'Voz oficial de', valor: textoVozOficial(vozOficial) })
   // o perfil profissional da Dublagem Wiki: "Desde 1989 · 37 anos" → o modal com tudo
   const resumoPerfil = resumoDoPerfil(perfilDublagem, agora)
   if (resumoPerfil || buscarPerfil) {
@@ -209,6 +215,9 @@ export function vozPrincipal(vozes = [], totalObras = 0) {
     return { vozes: lista, rotulo: 'Vozes mais frequentes no Brasil', texto: n === 1 ? 'um título cada' : `${n} títulos cada` }
   }
   if (totalObras === 1) return { vozes: lista, rotulo: 'Voz no Brasil', texto: '' }
-  if (n === totalObras) return { vozes: lista, rotulo: 'Voz no Brasil', texto: `em todos os ${totalObras} títulos` }
+  // a maioria dos títulos dele (utils/vozOficial.js): a mesma regra da ficha do dublador
+  const oficial = ehVozOficial(n, totalObras) ? 'Voz oficial no Brasil' : null
+  if (n === totalObras) return { vozes: lista, rotulo: oficial || 'Voz no Brasil', texto: `em todos os ${totalObras} títulos` }
+  if (oficial) return { vozes: lista, rotulo: oficial, texto: `em ${n} de ${plural(totalObras, 'título', 'títulos')}` }
   return { vozes: lista, rotulo: 'Voz mais frequente no Brasil', texto: `em ${n} de ${plural(totalObras, 'título', 'títulos')}` }
 }

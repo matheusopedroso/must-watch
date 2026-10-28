@@ -17,6 +17,8 @@ export { idDoVideoYoutube } from './youtube'
 export { limparAmostras, soSomou, audiosQueSairam, MAX_AMOSTRAS } from './amostrasVoz'
 export { compactarIndiceDublador, entradaParaGravar } from './indiceCompacto'
 export { montarIndiceBusca, dividirIndiceBusca, idParteBusca, marcaDeFalecimento } from './indiceBusca'
+// "Voz oficial de" (dubladores/{id}.vozOficial; rotina de domingo, functions/vozOficial.js)
+export { vozesOficiais } from './vozOficial'
 export { pessoasDaFicha } from './pessoasDaFicha'
 export { creditosDaObra, aplicarFichaNoIndice, idParteCreditos, MAXIMO_PARTE_CREDITOS } from './creditosFichaIndice'
 export { analisarPersonagem, personagemDeDestaque, pesoDoPersonagem, ordenarPorDestaque } from './personagem'

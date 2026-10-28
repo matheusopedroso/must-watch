@@ -761,6 +761,48 @@ function dividirIndiceBusca(pessoas = {}, agora = Date.now(), alvo = ALVO_PARTE_
 		maiorParte: Math.max(...tamanhos)
 	};
 }
+var ehVozOficial = (n, total) => n >= 3 && total > 0 && n / total >= .6;
+var dadosDe = (d) => (typeof d?.data === "function" ? d.data() : d?.dados) || {};
+function vozesOficiais(docs = [], max = 8) {
+	const porAtor = /* @__PURE__ */ new Map();
+	for (const d of docs) {
+		const dados = dadosDe(d);
+		for (const e of Object.values(dados.obras && typeof dados.obras === "object" ? dados.obras : {})) {
+			const atorId = e?.atorId ? String(e.atorId) : "";
+			if (!atorId || !e.chave) continue;
+			let a = porAtor.get(atorId);
+			if (!a) {
+				a = {
+					nome: "",
+					obras: /* @__PURE__ */ new Set(),
+					porDublador: /* @__PURE__ */ new Map()
+				};
+				porAtor.set(atorId, a);
+			}
+			if (!a.nome && e.atorNome) a.nome = String(e.atorNome).slice(0, 120);
+			a.obras.add(e.chave);
+			if (!a.porDublador.has(d.id)) a.porDublador.set(d.id, /* @__PURE__ */ new Set());
+			a.porDublador.get(d.id).add(e.chave);
+		}
+	}
+	const resultado = /* @__PURE__ */ new Map();
+	for (const [atorId, a] of porAtor) {
+		const total = a.obras.size;
+		if (total < 3) continue;
+		const [[dubladorId, n], segundo] = [...a.porDublador].map(([id, obras]) => [id, obras.size]).sort((x, y) => y[1] - x[1]);
+		if (segundo && segundo[1] === n) continue;
+		if (!ehVozOficial(n, total)) continue;
+		if (!resultado.has(dubladorId)) resultado.set(dubladorId, []);
+		resultado.get(dubladorId).push({
+			id: atorId,
+			nome: a.nome || "Ator",
+			n,
+			total
+		});
+	}
+	for (const [id, lista] of resultado) resultado.set(id, lista.sort((x, y) => y.n - x.n || y.n / y.total - x.n / x.total || x.nome.localeCompare(y.nome, "pt-BR")).slice(0, max));
+	return resultado;
+}
 //#endregion
 //#region src/utils/vozes.js
 var PREFIXO = {
@@ -2657,3 +2699,4 @@ exports.urlDoTopicoDublanet = urlDoTopicoDublanet;
 exports.urlset = urlset;
 exports.versoesTrocadas = versoesTrocadas;
 exports.vozesDaDublagem = vozesDaDublagem;
+exports.vozesOficiais = vozesOficiais;

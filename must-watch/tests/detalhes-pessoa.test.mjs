@@ -110,7 +110,11 @@ test('resumoDasObras: três títulos, a observação entre parênteses e o resto
 test('vozPrincipal: a voz que mais dublou o ator, empate de duas, um título só', async () => {
   const { vozPrincipal } = await import('@/utils/detalhesPessoa')
   const voz = (id, nome, n) => ({ id, nome, obras: Array.from({ length: n }, (_, i) => ({ chave: `filme:${i}` })) })
-  assert.deepEqual(vozPrincipal([voz(1, 'Briggs', 12), voz(2, 'Mauro', 3)], 15), { vozes: [{ id: 1, nome: 'Briggs' }], rotulo: 'Voz mais frequente no Brasil', texto: 'em 12 de 15 títulos' })
+  assert.deepEqual(vozPrincipal([voz(1, 'Briggs', 12), voz(2, 'Mauro', 3)], 15), { vozes: [{ id: 1, nome: 'Briggs' }], rotulo: 'Voz oficial no Brasil', texto: 'em 12 de 15 títulos' })
+  // menos da maioria (ou poucos títulos): só a mais frequente
+  assert.equal(vozPrincipal([voz(1, 'Briggs', 5), voz(2, 'Mauro', 4)], 15).rotulo, 'Voz mais frequente no Brasil')
+  assert.equal(vozPrincipal([voz(1, 'Briggs', 2)], 2).rotulo, 'Voz no Brasil')
+  assert.equal(vozPrincipal([voz(1, 'Briggs', 4)], 4).rotulo, 'Voz oficial no Brasil')
   assert.equal(vozPrincipal([voz(1, 'Briggs', 4)], 4).texto, 'em todos os 4 títulos')
   assert.deepEqual(vozPrincipal([voz(1, 'Briggs', 1)], 1), { vozes: [{ id: 1, nome: 'Briggs' }], rotulo: 'Voz no Brasil', texto: '' })
   const empate = vozPrincipal([voz(1, 'A', 3), voz(2, 'B', 3), voz(3, 'C', 1)], 7)

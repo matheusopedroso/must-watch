@@ -112,7 +112,7 @@ const fichaAoLado = useMediaQuery('(min-width: 761px)')
 const fichaPessoa = computed(() => (pessoa.value ? fichaDaPessoa({
   pessoa: pessoa.value, creditos: pessoa.value.creditos, dublagens: dublagens.value,
   direcaoDublagem: creditosFicha.direcao.value, traducao: creditosFicha.traducao.value,
-  perfilDublagem: perfilDublagem.value, buscarPerfil: buscarPerfil.value,
+  perfilDublagem: perfilDublagem.value, buscarPerfil: buscarPerfil.value, vozOficial: perfilDublador.value?.vozOficial || [],
 }) : []))
 /*
  * Nome em outro alfabeto (朝倉あき): o título mostra o latino do TMDB ("Aki Asakura") e o original
@@ -156,12 +156,17 @@ function abrirAmostras() { jaOuviu.value = true; ouvindo.value = true }
  * linha mesmo sem perfil, para buscar na wiki.
  */
 const ModalPerfilDublagem = defineAsyncComponent(() => import('@/components/pessoa/ModalPerfilDublagem.vue'))
+// "Na dublagem" (linha da ficha): a linha do tempo, com as dublagens que a página já tem
+const ModalLinhaDoTempo = defineAsyncComponent(() => import('@/components/pessoa/ModalLinhaDoTempo.vue'))
+const vendoLinha = ref(false)
+const jaViuLinha = ref(false)
 const perfilDublagem = computed(() => complemento.value?.perfilDublagem || null)
 const buscarPerfil = computed(() => Boolean(ehAdmin.value && ehDublador.value && !perfilDublagem.value))
 const vendoPerfil = ref(false)
 const jaViuPerfil = ref(false)
 function acaoDaFicha(acao) {
   if (acao === 'perfil-dublagem') { jaViuPerfil.value = true; vendoPerfil.value = true }
+  if (acao === 'linha-do-tempo') { jaViuLinha.value = true; vendoLinha.value = true }
 }
 const cartao = useCartaoDublador({ pessoa, dublagens, titulos: titulosDublados, atoresDublados })
 const rotulosCreditos = rotulosDeCreditos(ehDiretor)
@@ -327,6 +332,7 @@ function aoEnviarRemocao() {
           :links="complemento?.links || {}"
           :sem-ficha="fichaAoLado"
           :perfil-dublagem="perfilDublagem"
+          :voz-oficial="perfilDublador?.vozOficial || []"
           :buscar-perfil="buscarPerfil"
           :ficha-carregando="fichaCarregando"
           :carregando-dublagem="carregandoDublagem"
@@ -397,6 +403,8 @@ function aoEnviarRemocao() {
       :pode-tirar="ehAdmin"
       @fechar="ouvindo = false"
     />
+
+    <ModalLinhaDoTempo v-if="jaViuLinha && pessoa" :aberto="vendoLinha" :nome="pessoa.nome" :dublagens="dublagens" @fechar="vendoLinha = false" />
 
     <ModalPerfilDublagem
       v-if="jaViuPerfil && pessoa"

@@ -8,6 +8,7 @@ import { juntarNoIndiceLocais } from '../pessoas.js'
 import { idValidoDublagem } from './obra.js'
 import { entradaDoIndice, entradaParaGravar } from '@/utils/indiceCompacto'
 import { trocarPessoaNasVozes } from '@/utils/vozesAdicionais'
+import { lerVozOficial } from '@/utils/vozOficial'
 
 export async function carregarDubladoresDoAtorFirebase(atorId) {
   if (!firebaseConfigurado || !atorId) return []
@@ -299,6 +300,8 @@ export async function carregarPerfilEDublagensDoDubladorFirebase(dubladorId) {
     // situação: ativo | aposentado | falecido (null = nunca definida → em atividade)
     situacao: ['ativo', 'aposentado', 'falecido'].includes(dados.situacao) ? dados.situacao : null,
     urlApoio: typeof dados.urlApoio === 'string' ? dados.urlApoio : '',
+    // "Voz oficial de" (rotina de domingo, functions/vozOficial.js; utils/vozOficial.js)
+    vozOficial: lerVozOficial(dados.vozOficial),
   }
 
   // obras em que fez "outras vozes" (sem personagem): utils/vozesAdicionais.js, no mesmo documento
