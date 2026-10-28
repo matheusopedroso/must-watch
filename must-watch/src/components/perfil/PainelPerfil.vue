@@ -117,6 +117,7 @@ function seloDe(id) {
           formato="poster"
           :sizes="TAMANHO_CARTAO"
           so-poster
+          sem-quero-ver
         />
       </FaixaPerfil>
 

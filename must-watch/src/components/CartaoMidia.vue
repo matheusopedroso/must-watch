@@ -10,6 +10,8 @@ import MarcaDublagem from './MarcaDublagem.vue'
 import { imagem, imagemFundo, srcsetCena, srcsetPoster } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
+import { useHistoricoStore } from '@/stores/historico'
+import { useListasStore } from '@/stores/listas'
 import { mostraNoCartao } from '@/utils/aparencia'
 import { useMarcaDublagemAdmin, useSeloDublado } from '@/composables/useObrasDubladas'
 import { useSeloRedublagem } from '@/composables/useRedublagens'
@@ -50,6 +52,8 @@ const props = defineProps({
   minhaNota: { type: Number, default: null },
   // numa lista sua: o título sai do catálogo em breve → { texto: 'Até sexta', info: 'Netflix' }
   saida: { type: Object, default: null },
+  // sem o coração (Quero ver): as faixas do Perfil, que são do que você já viu ou está vendo
+  semQueroVer: { type: Boolean, default: false },
 })
 const emit = defineEmits(['remover'])
 const ui = useUiStore()
@@ -84,6 +88,15 @@ useIntersectionObserver(
 /* o que aparece no cartão: Perfil → Aparência (utils/aparencia.js) */
 const mostra = (campo) => mostraNoCartao(config.aparencia, campo)
 
+/*
+ * O coração (Quero ver) não faz sentido no que você já viu: some. Se o título ainda está no Quero
+ * ver (marcado antes de ver), o coração fica, para dar para tirar.
+ */
+const historico = useHistoricoStore()
+const listas = useListasStore()
+const mostraQueroVer = computed(() => mostra('acoes') && !props.semQueroVer
+  && (!historico.jaAssistiu(props.midia.chave) || listas.estaEmQueroVer(props.midia.chave)))
+
 // nota só aparece com votos suficientes para significar alguma coisa
 const nota = computed(() => (mostra('nota') && props.midia.nota && props.midia.votos >= 20
   ? props.midia.nota.toFixed(1)
@@ -117,7 +130,7 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
       <div v-else class="poster vazio">sem pôster</div>
 
       <template v-if="mostra('acoes')">
-        <BotaoQueroVer :midia="midia" class="canto-sup" />
+        <BotaoQueroVer v-if="mostraQueroVer" :midia="midia" class="canto-sup" />
         <BotaoLista v-if="!removivel" :midia="midia" class="canto-inf" />
       </template>
       <button
