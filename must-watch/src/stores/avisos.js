@@ -25,7 +25,7 @@ import { useHistoricoStore } from '@/stores/historico'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useConfigStore } from '@/stores/config'
 import { episodiosDaSemana, estreiasAcompanhadas, juntarEstreias, seriesAcompanhadas } from '@/utils/inicio'
-import { avisosDeDublagens, gerarAvisos, novasDublagens } from '@/utils/avisos'
+import { avisosDeDublagens, gerarAvisos, inscricaoPush, novasDublagens } from '@/utils/avisos'
 import { atualizarAgoraDubladas, avisosDeAgoraDubladas, titulosGuardados } from '@/utils/agoraDubladas'
 import { useListasStore } from '@/stores/listas'
 import { useObrasDubladas } from '@/composables/useObrasDubladas'
@@ -33,6 +33,7 @@ import { chaveDaMidia } from '@/utils/vozes'
 import { carregarSaindoDoStreaming } from '@/repositorios/indices'
 import { avisosDeChegada, avisosDeSaida, guardadosSemRepetir, listaParaPush, saidasDosGuardados, soNosMeusStreamings } from '@/utils/saindoDoStreaming'
 import { sincronizarSaindoPush } from '@/services/saindoPush'
+import { sincronizarInscricaoPush } from '@/services/inscricaoPush'
 
 /* { ids: "7339,mw-ana", novas: [...] } de hoje: seguir ou deixar de seguir alguém relê */
 const novasGuardadas = cacheDiario('mustwatch:novas-dublagens')
@@ -140,12 +141,25 @@ export const useAvisosStore = defineStore('avisos', () => {
   watch(() => (paraPush.value ? JSON.stringify(paraPush.value) : null), (assinatura) => {
     if (assinatura !== null && iniciado) sincronizarSaindoPush(paraPush.value)
   })
+
+  /*
+   * A lista do celular (avisosPush/{uid}; services/inscricaoPush.js): o que acompanha, o que está
+   * vendo (as mesmas séries do sininho), pausadas, dubladores e os tipos. Vai sempre que mudar —
+   * de onde vier a mudança —, só neste aparelho com os avisos ligados e só se for diferente.
+   */
+  const inscricao = computed(() => inscricaoPush(acompanhamento.estado, config.avisos || {}, series.value))
+  watch(() => JSON.stringify(inscricao.value), () => {
+    if (iniciado) sincronizarInscricaoPush(inscricao.value)
+  })
+
   function iniciar() {
     if (iniciado) return
     iniciado = true
     carregar()
     // a lista do celular de quem não tem nada guardado (ou já foi enviada: não grava de novo)
     if (paraPush.value) sincronizarSaindoPush(paraPush.value)
+    // e o que acompanha: confere ao abrir (o servidor podia ter ficado com uma lista velha)
+    sincronizarInscricaoPush(inscricao.value)
   }
 
   // faixa "Suas estreias": o que saiu e o que vem
@@ -177,5 +191,5 @@ export const useAvisosStore = defineStore('avisos', () => {
     vistos.value = avisos.value.map((a) => a.chave)
   }
 
-  return { iniciar, carregado, estreias, avisos, naoVistos, marcarVistos }
+  return { iniciar, carregado, estreias, avisos, naoVistos, marcarVistos, inscricao }
 })

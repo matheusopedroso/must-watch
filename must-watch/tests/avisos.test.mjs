@@ -112,4 +112,8 @@ test('inscrição do push: séries (inteiras e temporadas), pausadas e dubladore
     tipos: { episodio: false },
   })
   assert.deepEqual(inscricaoPush(null), { series: [], pausadas: [], dubladores: [], tipos: {} })
+  // as séries que está vendo entram (as mesmas do sininho), sem repetir a acompanhada nem a pausada
+  assert.deepEqual(inscricaoPush(estado, {}, [1, 2, 8, 30, 30, 0]).series, [{ id: 1 }, { id: 2, temporada: 3 }, { id: 30 }])
+  // filme pausado com o mesmo número de uma série não barra a série
+  assert.deepEqual(inscricaoPush({ pausadas: { 'filme:40': {} } }, {}, [40]).series, [{ id: 40 }])
 })

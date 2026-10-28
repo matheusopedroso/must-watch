@@ -1,15 +1,16 @@
 /*
- * Mantém no servidor a lista enxuta do que a pessoa acompanha — `avisosPush/{uid}`, o único
- * documento que a rotina diária lê (functions/notificacoes.js).
+ * O cartão "Avisos no celular" (AvisosNoCelular.vue): ao LIGAR, desligar ou renovar o registro,
+ * manda na hora a lista enxuta do que a pessoa acompanha — `avisosPush/{uid}`, o único documento
+ * que a rotina diária lê (functions/notificacoes.js). As mudanças depois disso (acompanhar, pausar,
+ * séries que começou a ver, outro aparelho) quem manda é a loja dos avisos (stores/avisos.js →
+ * services/inscricaoPush.js); a lista é a mesma (stores/avisos.js → inscricao).
  *
  * Só sincroniza quando ESTE aparelho tem os avisos ligados: quem nunca ligou não cria
- * documento nenhum e não custa leitura no servidor. Uma gravação por mudança, agrupada
- * em 1,5 s para acompanhar/pausar várias coisas seguidas não virar várias gravações.
+ * documento nenhum e não custa leitura no servidor.
  */
-import { useAcompanhamentoStore } from '@/stores/acompanhamento'
-import { useConfigStore } from '@/stores/config'
-import { inscricaoPush } from '@/utils/avisos'
+import { useAvisosStore } from '@/stores/avisos'
 import { garantirUsuarioFirebase } from '@/services/firebase/base'
+import { esquecerInscricaoPush } from '@/services/inscricaoPush'
 import { salvarInscricaoPush, tokenDesteAparelho } from '@/repositorios/notificacoes'
 import { esquecerSaindoPush } from '@/services/saindoPush'
 
@@ -30,11 +31,10 @@ function aguardarVez(ms) {
 }
 
 export function useAvisosPush() {
-  const acompanhamento = useAcompanhamentoStore()
-  const config = useConfigStore()
+  const avisos = useAvisosStore()
 
-  /* o que a rotina precisa saber: séries acompanhadas, pausadas e dubladores seguidos (utils/avisos.js) */
-  const montarLista = () => inscricaoPush(acompanhamento.estado, config.avisos)
+  /* o que a rotina precisa saber: séries acompanhadas e vistas, pausadas e dubladores (utils/avisos.js) */
+  const montarLista = () => avisos.inscricao
 
   /* `ativo: false` desliga sem apagar: a rotina pula a conta e a lista fica guardada */
   async function sincronizar({ ativo = true } = {}) {
@@ -44,8 +44,8 @@ export function useAvisosPush() {
       const usuario = await garantirUsuarioFirebase()
       if (!usuario?.uid) return
       await salvarInscricaoPush(usuario.uid, { ...montarLista(), ativo })
-      // ligou agora: os títulos saindo do streaming vão de novo na próxima abertura (stores/avisos.js)
-      if (ativo) esquecerSaindoPush()
+      // ligou agora: os títulos saindo do streaming e a lista vão de novo na próxima mudança
+      if (ativo) { esquecerSaindoPush(); esquecerInscricaoPush() }
     } catch (erro) {
       console.error('[Must Watch] Falha ao atualizar os avisos do celular:', erro)
     }

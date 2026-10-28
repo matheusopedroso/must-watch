@@ -199,16 +199,29 @@ export const avisosDeDublagens = (novas, agora = Date.now()) => (novas || []).ma
  * functions/notificacoes.js): séries acompanhadas (inteiras ou por temporada), as pausadas e os
  * dubladores seguidos. Montado aqui para o store e o cartão "Avisos no celular" mandarem igual.
  *   estado: { acompanhando, pausadas } (stores/acompanhamento.js)
+ *   vendo:  ids das séries que a pessoa está vendo (os episódios vistos; stores/avisos.js → series),
+ *           as mesmas que acendem o sininho — sem elas o app avisava e o celular não. A que já é
+ *           acompanhada (inteira ou uma temporada) ou está pausada não entra de novo.
  */
-export function inscricaoPush(estado, tipos = {}) {
+export function inscricaoPush(estado, tipos = {}, vendo = []) {
   const acompanhando = Object.values(estado?.acompanhando || {})
+  const pausadas = Object.keys(estado?.pausadas || {})
+    .map((chave) => Number(String(chave).split(':')[1]))
+    .filter(Boolean)
+  const series = acompanhando
+    .filter((a) => (a.tipo === 'serie' || a.tipo === 'temporada') && a.id)
+    .map((a) => (a.tipo === 'temporada' ? { id: Number(a.id), temporada: Number(a.temporada) } : { id: Number(a.id) }))
+  // só as SÉRIES pausadas barram (o número de um filme pausado pode coincidir com o de uma série)
+  const seriesPausadas = Object.keys(estado?.pausadas || {}).filter((c) => String(c).startsWith('serie:')).map((c) => Number(String(c).split(':')[1]))
+  const ja = new Set([...series.map((s) => s.id), ...seriesPausadas])
+  for (const id of (vendo || []).map(Number)) {
+    if (!id || ja.has(id)) continue
+    ja.add(id)
+    series.push({ id })
+  }
   return {
-    series: acompanhando
-      .filter((a) => (a.tipo === 'serie' || a.tipo === 'temporada') && a.id)
-      .map((a) => (a.tipo === 'temporada' ? { id: Number(a.id), temporada: Number(a.temporada) } : { id: Number(a.id) })),
-    pausadas: Object.keys(estado?.pausadas || {})
-      .map((chave) => Number(String(chave).split(':')[1]))
-      .filter(Boolean),
+    series,
+    pausadas,
     dubladores: acompanhando.filter((a) => a.tipo === 'dublador' && a.id).map((a) => String(a.id)),
     tipos: { ...tipos },
   }

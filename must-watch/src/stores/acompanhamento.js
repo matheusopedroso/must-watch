@@ -15,10 +15,8 @@
  */
 import { defineStore } from 'pinia'
 import { chaveTemporada } from '@/utils/inicio'
-import { inscricaoPush } from '@/utils/avisos'
 import { useLocalStorage } from '@vueuse/core'
 import { firebaseConfigurado, obterUsuarioFirebase, garantirUsuarioFirebase } from '@/services/firebase/base'
-import { tokenDesteAparelho } from '@/utils/tokenPush'
 import { carregarAcompanhamento, salvarAcompanhamento } from '@/repositorios/usuario'
 import { registrarPendentes } from '@/services/pendentesSincronia'
 
@@ -49,8 +47,7 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
         uidAssociado.value = uid
         await salvarAcompanhamento(uid, estado.value)
         if (minha === versao) pendente.value = false
-        // com os avisos do celular ligados, o servidor precisa da lista nova
-        if (tokenDesteAparelho()) await avisarServidorDoPush(uid)
+        // a lista do celular (avisosPush) vai pela loja dos avisos, que vê esta mudança (stores/avisos.js)
       } catch (erro) {
         console.error('[Must Watch] Falha ao salvar pausas/acompanhados:', erro)
       }
@@ -64,7 +61,6 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
     if (!uid) return 0
     await salvarAcompanhamento(uid, estado.value)
     pendente.value = false
-    if (tokenDesteAparelho()) await avisarServidorDoPush(uid)
     return 1
   })
 
@@ -94,15 +90,12 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
           // mudou aqui sem internet: o aparelho vale (o banco ficou com a versão de antes)
           await salvarAcompanhamento(uid, estado.value)
           pendente.value = false
-          if (tokenDesteAparelho()) await avisarServidorDoPush(uid)
         } else if (remoto) {
           estado.value = { pausadas: remoto.pausadas || {}, acompanhando: remoto.acompanhando || {} }
         } else if (mudouDeConta) {
           estado.value = vazio()
         } else if (Object.keys(estado.value.pausadas).length || Object.keys(estado.value.acompanhando).length) {
           await salvarAcompanhamento(uid, estado.value)
-        // com os avisos do celular ligados, o servidor precisa da lista nova
-        if (tokenDesteAparelho()) await avisarServidorDoPush(uid) // primeira vez: leva o que já estava no aparelho
         }
         uidAssociado.value = uid
       } catch (erro) {
@@ -114,19 +107,11 @@ export const useAcompanhamentoStore = defineStore('acompanhamento', () => {
     return inicializando
   }
 
-  /* lista enxuta para a rotina diária de avisos (functions/notificacoes.js) */
-  async function avisarServidorDoPush(uidAtual) {
-    try {
-      const { salvarInscricaoPush } = await import('@/repositorios/notificacoes')
-      await salvarInscricaoPush(uidAtual, inscricaoPush(estado.value, tiposDeAviso()))
-    } catch (erro) {
-      console.error('[Must Watch] Falha ao atualizar os avisos do celular:', erro)
-    }
-  }
-  // lido do localStorage para o store não depender do store de configurações
-  function tiposDeAviso() {
-    try { return JSON.parse(localStorage.getItem('mustwatch:avisos-tipos') || '{}') } catch { return {} }
-  }
+  /*
+   * A lista do celular (avisosPush/{uid}) não sai mais daqui: a loja dos avisos (stores/avisos.js →
+   * services/inscricaoPush.js) monta com as séries que a pessoa vê e manda em qualquer mudança
+   * deste estado — inclusive a que chega do banco, feita em outro aparelho.
+   */
 
   /* ── pausar série ── */
   const estaPausada = (chave) => Boolean(estado.value.pausadas[chave])
