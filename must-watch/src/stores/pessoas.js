@@ -5,7 +5,7 @@ import { cacheDiario } from '@/utils/cacheDiario'
 import { ehFotoDaWiki } from '@/utils/fotoDaWiki'
 import { MAX_GUARDADOS, ordemDaLista, paraLista, paraMapa, usar } from '@/utils/complementosPessoas'
 import { ORIGEM_DA_WIKIPEDIA, origensDepoisDaEdicao } from '@/utils/origemPessoa'
-import { mesmoPerfil, vincularFamilia } from '@/utils/perfilDublagem'
+import { juntarPerfilComWiki, mesmoPerfil, vincularFamilia } from '@/utils/perfilDublagem'
 
 const CAMPOS_WIKI = ['foto', 'biografia', 'nascimento', 'localNascimento', 'falecimento', 'situacao']
 
@@ -157,7 +157,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
    * Completa pela Dublagem Wiki e, no que continuar vazio, pela Wikipédia/Wikidata (services/wikipedia.js),
    * sem revisão: na wiki, só a página cujo título é o nome da pessoa; no Wikidata, só a pessoa com o
    * mesmo nome e marcada como dubladora. Só preenche campos VAZIOS (nada salvo antes é trocado) —
-   * menos o perfil profissional (perfilDublagem), que acompanha a página da wiki.
+   * menos o perfil profissional (perfilDublagem), que acompanha a página da wiki (fora os campos editados).
    * Devolve { status: 'completado' | 'nada-novo' | 'sem-pagina', campos?, url? }; lança erro se falhar.
    */
   async function completarPelaWiki(id, nome) {
@@ -206,8 +206,9 @@ export const usePessoasStore = defineStore('pessoas', () => {
     if (!perfil && !daWikipedia.length && !wikidataNovo) return { status: 'sem-pagina' }
     campos.push(...daWikipedia)
     if (wikidataNovo) campos.push('wikidata')
-    // o perfil profissional vem sempre da wiki (ninguém edita à mão): troca quando a página mudou
-    const perfilDublagem = await perfilComFamilia(perfil?.perfilDublagem)
+    // o perfil profissional acompanha a wiki, menos os campos que o admin editou (trava por campo)
+    const daWiki = await perfilComFamilia(perfil?.perfilDublagem)
+    const perfilDublagem = daWiki ? juntarPerfilComWiki(atual.perfilDublagem, daWiki) : null
     if (perfilDublagem && !mesmoPerfil(perfilDublagem, atual.perfilDublagem)) {
       novo.perfilDublagem = perfilDublagem
       campos.push('perfilDublagem')
@@ -223,6 +224,18 @@ export const usePessoasStore = defineStore('pessoas', () => {
     }
     if (!(await salvar(k, novo))) throw new Error('não foi possível salvar')
     return { status: 'completado', campos, url, fontes }
+  }
+
+  /*
+   * O perfil profissional editado pelo admin (components/pessoa/FormPerfilDublagem.vue): os campos
+   * mudados já vêm travados (utils/perfilDublagem.js → perfilDoFormulario). Lê do banco antes, como
+   * em completarPelaWiki, para não sobrescrever outros campos; a família ganha o id de quem é do app.
+   */
+  async function salvarPerfilDublagem(id, perfil) {
+    const k = chave(id)
+    if (!k) return false
+    const atual = (await carregarPessoa(k)) || {}
+    return salvar(k, { ...atual, origens: atual.origens || {}, perfilDublagem: (await perfilComFamilia(perfil)) || null })
   }
 
   /*
@@ -273,7 +286,7 @@ export const usePessoasStore = defineStore('pessoas', () => {
   }
 
   return {
-    complementos, complementoDe, fotoDe, fotoFinal, prevalece, carregar, carregarVarios, salvar, salvarAmostras, completarPelaWiki, salvarBiografia,
+    complementos, complementoDe, fotoDe, fotoFinal, prevalece, carregar, carregarVarios, salvar, salvarAmostras, completarPelaWiki, salvarPerfilDublagem, salvarBiografia,
     desativadas, estaDesativada, carregarDesativadas, definirDesativada,
   }
 })

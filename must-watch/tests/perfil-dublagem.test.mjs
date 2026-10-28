@@ -171,3 +171,33 @@ test('família ligada ao app pelo nome (homônimo não liga), agrupada; redes co
     { id: 'tiktok', rotulo: 'TikTok', url: 'https://www.tiktok.com/@tio' },
   ])
 })
+
+test('wiki por cima do salvo: campo editado fica (até vazio), o resto vem da wiki', async () => {
+  const { juntarPerfilComWiki } = await import('@/utils/perfilDublagem')
+  const atual = { status: 'Aposentado', locais: [{ t: 'Niterói' }], editados: ['status', 'empresas'], fonte: 'https://dublagem.fandom.com/wiki/A' }
+  const wiki = { status: 'Ativo', locais: [{ t: 'Rio' }], empresas: ['UniDub'], fonte: 'https://dublagem.fandom.com/wiki/B' }
+  assert.deepEqual(juntarPerfilComWiki(atual, wiki), {
+    locais: [{ t: 'Rio' }], status: 'Aposentado', editados: ['status', 'empresas'], fonte: 'https://dublagem.fandom.com/wiki/B',
+  })
+  assert.deepEqual(juntarPerfilComWiki(null, wiki), wiki)
+})
+
+test('formulário: ida e volta sem mudar nada não trava; o que mudou trava; "usar a Wiki" destrava', async () => {
+  const { perfilParaFormulario, perfilDoFormulario } = await import('@/utils/perfilDublagem')
+  const perfil = lerPerfilDublagemWiki(WENDEL)
+  const comId = { ...perfil, familia: perfil.familia.map((f) => (f.nome === 'Ulisses Bezerra' ? { ...f, id: '10' } : f)), inicio: [{ a: 1979, d: '1979-03-01' }] }
+  const form = perfilParaFormulario(comId)
+  assert.deepEqual(perfilDoFormulario(form, comId), comId, 'nada mudou: nada travado, id e data mantidos')
+  form.status = 'Ativo em dublagem e direção'
+  form.locais.push({ t: 'Lisboa', n: 'remoto' })
+  form.familia[0].t = 'Ulisses B.' // nome trocado: o id sai
+  const salvo = perfilDoFormulario(form, comId)
+  assert.deepEqual(salvo.editados, ['locais', 'status', 'familia'])
+  assert.equal(salvo.familia[0].id, undefined)
+  assert.deepEqual(salvo.locais.at(-1), { t: 'Lisboa', n: 'remoto' })
+  assert.deepEqual(perfilDoFormulario(perfilParaFormulario(salvo), salvo, ['status']).editados, ['locais', 'familia'])
+  // apagou tudo de um campo: continua travado (vazio de propósito)
+  const vazio = perfilParaFormulario(salvo)
+  vazio.empresas = []
+  assert.ok(perfilDoFormulario(vazio, salvo).editados.includes('empresas'))
+})

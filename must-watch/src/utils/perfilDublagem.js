@@ -16,7 +16,10 @@
  *     familia: [{ nome: 'Ulisses Bezerra', g: 'familia', n: 'Irmão', id: '123' }],   g: familia | conjuge | filhos
  *     redes: { instagram: 'wendel_bezerra', youtube: '@x', tiktok: '@y' },
  *     fonte: 'https://dublagem.fandom.com/wiki/…',
+ *     editados: ['status', 'locais'],   os campos que o admin editou: a wiki não troca mais
  *   }
+ * Edição (admin, components/pessoa/FormPerfilDublagem.vue): trava por campo — o que foi editado
+ * fica como está nas próximas leituras da wiki (juntarPerfilComWiki); "usar a Wiki" destrava.
  *
  * Quem lê a página da wiki: services/dublagemWiki/perfis.js (lerPerfilDublagemWiki). Quem grava:
  * stores/pessoas.js → completarPelaWiki (botão no modal e Admin → Completar dubladores).
@@ -25,6 +28,9 @@
  */
 
 export const GRUPOS_FAMILIA = { familia: 'Família', conjuge: 'Cônjuge', filhos: 'Filhos' }
+
+/* os campos que o admin pode editar (cada um trava sozinho) */
+export const CAMPOS_EDITAVEIS = ['nomeCompleto', 'ocupacoes', 'inicio', 'saida', 'primeiro', 'ultimo', 'locais', 'status', 'empresas', 'familia', 'redes']
 
 /* as redes que a wiki traz, na ordem em que aparecem, e o endereço de cada uma */
 export const REDES = [
@@ -107,6 +113,9 @@ export function limparPerfilDublagem(dados) {
     if (v && ehPerfilDeRede(v)) redes[id] = v
   }
   if (Object.keys(redes).length) p.redes = redes
+  // editado e vazio também vale (o admin apagou de propósito: a wiki não preenche de novo)
+  const editados = [...new Set(Array.isArray(dados.editados) ? dados.editados : [])].filter((c) => CAMPOS_EDITAVEIS.includes(c))
+  if (editados.length) p.editados = editados
   // a fonte só conta junto com algum dado (sozinha, não há perfil)
   if (!Object.keys(p).length) return null
   const fonte = texto(dados.fonte, 300)
@@ -151,7 +160,7 @@ const anosTexto = (n) => (n === 1 ? '1 ano' : `${n} anos`)
 /* a linha da ficha: "Desde 1989 · 37 anos" (sem o início: o status, ou "Ver") */
 export function resumoDoPerfil(perfil, agora = Date.now()) {
   const p = limparPerfilDublagem(perfil)
-  if (!p) return ''
+  if (!p || !CAMPOS_EDITAVEIS.some((c) => p[c])) return ''
   const comeco = comecoNaDublagem(p)
   if (comeco) {
     const anos = anosNaDublagem(p, agora)
@@ -247,3 +256,80 @@ export function vincularFamilia(perfil, dubladores = []) {
     }),
   }
 }
+
+/*
+ * O perfil da wiki por cima do que já está salvo: campo editado pelo admin fica o salvo (até
+ * vazio); o resto vem da wiki. A fonte é a da wiki.
+ */
+export function juntarPerfilComWiki(atual, wiki) {
+  const a = limparPerfilDublagem(atual) || {}
+  const w = limparPerfilDublagem(wiki) || {}
+  const editados = a.editados || []
+  const junto = {}
+  for (const c of CAMPOS_EDITAVEIS) {
+    const valor = editados.includes(c) ? a[c] : w[c]
+    if (valor !== undefined) junto[c] = valor
+  }
+  if (editados.length) junto.editados = editados
+  junto.fonte = w.fonte || a.fonte
+  return limparPerfilDublagem(junto)
+}
+
+/* ── formulário de edição (components/pessoa/FormPerfilDublagem.vue) ─────────────────────────── */
+
+/* uma linha nova nas listas do formulário */
+export const linhaVazia = () => ({ t: '', n: '' })
+
+/* o perfil → o formulário: listas de linhas { t, n } (início/saída: t = ano; família: t = nome, g, id) */
+export function perfilParaFormulario(perfil) {
+  const p = limparPerfilDublagem(perfil) || {}
+  const comNotaForm = (l) => (l || []).map((x) => ({ t: x.t, n: x.n || '' }))
+  const periodoForm = (l) => (l || []).map((x) => ({ t: String(x.a), n: x.n || '', d: x.d || '' }))
+  return {
+    nomeCompleto: p.nomeCompleto || '',
+    status: p.status || '',
+    ocupacoes: (p.ocupacoes || []).map((t) => ({ t })),
+    empresas: (p.empresas || []).map((t) => ({ t })),
+    inicio: periodoForm(p.inicio),
+    saida: periodoForm(p.saida),
+    primeiro: comNotaForm(p.primeiro),
+    ultimo: comNotaForm(p.ultimo),
+    locais: comNotaForm(p.locais),
+    familia: (p.familia || []).map((f) => ({ t: f.nome, n: f.n || '', g: f.g, id: f.id || '' })),
+    redes: Object.fromEntries(REDES.map((r) => [r.id, p.redes?.[r.id] || ''])),
+    editados: [...(p.editados || [])],
+  }
+}
+
+/*
+ * O formulário → o perfil para salvar. Campo que mudou em relação ao `anterior` vira editado (trava);
+ * os de `liberar` ("usar a Wiki") saem da trava. A família só guarda o id de quem continua com o
+ * mesmo nome (nome trocado: o app procura de novo ao salvar).
+ */
+export function perfilDoFormulario(form, anterior, liberar = []) {
+  const antes = limparPerfilDublagem(anterior) || {}
+  const ano = (t) => Number((String(t || '').match(/\b(19|20)\d{2}\b/) || [])[0]) || null
+  const periodos = (l) => (l || []).map((x) => {
+    const a = ano(x.t)
+    return a ? { a, d: x.d && x.d.startsWith(String(a)) ? x.d : undefined, n: x.n } : null
+  }).filter(Boolean)
+  const idsAntes = new Map((antes.familia || []).filter((f) => f.id).map((f) => [`${normalizar(f.nome)}|${f.g}`, f.id]))
+  const novo = limparPerfilDublagem({
+    nomeCompleto: form.nomeCompleto,
+    status: form.status,
+    ocupacoes: (form.ocupacoes || []).map((x) => x.t),
+    empresas: (form.empresas || []).map((x) => x.t),
+    inicio: periodos(form.inicio),
+    saida: periodos(form.saida),
+    primeiro: form.primeiro,
+    ultimo: form.ultimo,
+    locais: form.locais,
+    familia: (form.familia || []).map((x) => ({ nome: x.t, n: x.n, g: x.g, id: idsAntes.get(`${normalizar(x.t)}|${x.g}`) })),
+    redes: Object.fromEntries(Object.entries(form.redes || {}).map(([k, v]) => [k, String(v || '').trim()])),
+  }) || {}
+  const igual = (c) => JSON.stringify(novo[c] ?? null) === JSON.stringify(antes[c] ?? null)
+  const editados = new Set([...(antes.editados || []), ...CAMPOS_EDITAVEIS.filter((c) => !igual(c))])
+  for (const c of liberar) editados.delete(c)
+  return limparPerfilDublagem({ ...novo, editados: [...editados], fonte: antes.fonte })
+}
+

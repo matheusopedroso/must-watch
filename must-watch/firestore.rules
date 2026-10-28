@@ -198,7 +198,7 @@ service cloud.firestore {
         && request.resource.data.get('amostras', []) is list && request.resource.data.get('amostras', []).size() <= 10
         // perfil profissional da Dublagem Wiki (utils/perfilDublagem.js): só os campos conhecidos
         && (!('perfilDublagem' in request.resource.data) || (request.resource.data.perfilDublagem is map
-          && request.resource.data.perfilDublagem.keys().hasOnly(['nomeCompleto', 'ocupacoes', 'inicio', 'saida', 'primeiro', 'ultimo', 'locais', 'status', 'empresas', 'familia', 'redes', 'fonte'])))
+          && request.resource.data.perfilDublagem.keys().hasOnly(['nomeCompleto', 'ocupacoes', 'inicio', 'saida', 'primeiro', 'ultimo', 'locais', 'status', 'empresas', 'familia', 'redes', 'fonte', 'editados'])))
         && request.resource.data.get('nome', '') is string && request.resource.data.get('nome', '').size() <= 120
         && request.resource.data.get('foto', '') is string && request.resource.data.get('foto', '').size() <= 500
         && request.resource.data.get('biografia', '') is string && request.resource.data.get('biografia', '').size() <= 5000

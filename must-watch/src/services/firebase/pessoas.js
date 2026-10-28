@@ -58,7 +58,7 @@ function lerComplementoPessoa(dados) {
  * não veio — com merge, campo de mapa que fica de fora continua o antigo, e um mapa vazio apagaria
  * tudo (o problema de 27/10 no índice dos dubladores). Sem nada → apaga o campo todo.
  */
-const CAMPOS_PERFIL_DUBLAGEM = ['nomeCompleto', 'ocupacoes', 'inicio', 'saida', 'primeiro', 'ultimo', 'locais', 'status', 'empresas', 'familia', 'redes', 'fonte']
+const CAMPOS_PERFIL_DUBLAGEM = ['nomeCompleto', 'ocupacoes', 'inicio', 'saida', 'primeiro', 'ultimo', 'locais', 'status', 'empresas', 'familia', 'redes', 'fonte', 'editados']
 export function perfilDublagemParaGravar(perfil, apagar) {
   const limpo = limparPerfilDublagem(perfil)
   if (!limpo) return apagar()

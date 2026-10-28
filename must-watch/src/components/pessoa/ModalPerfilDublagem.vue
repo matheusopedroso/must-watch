@@ -6,15 +6,19 @@
  * (com link para a página dela) e as redes.
  * O perfil já vem no documento da pessoa (pessoas/{id}.perfilDublagem): abrir não lê nada.
  * O admin atualiza pela wiki aqui mesmo (stores/pessoas.js → completarPelaWiki); em lote, Admin →
- * Completar dubladores. Regras em utils/perfilDublagem.js. O modal só é baixado ao abrir.
+ * Completar dubladores. E edita à mão (FormPerfilDublagem.vue): o campo editado trava — a wiki
+ * não troca mais. Regras em utils/perfilDublagem.js. O modal só é baixado ao abrir.
  */
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import TagPessoa from '@/components/TagPessoa.vue'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useUiStore } from '@/stores/ui'
 import { familiaPorGrupo, linhasDoPerfil, redesDoPerfil } from '@/utils/perfilDublagem'
+
+// o formulário só é baixado quando o admin toca em "Editar"
+const FormPerfilDublagem = defineAsyncComponent(() => import('@/components/pessoa/FormPerfilDublagem.vue'))
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -37,6 +41,24 @@ const vazio = computed(() => !linhas.value.length && !familia.value.length && !r
 function abrirTitulo(midia) {
   emit('fechar')
   ui.abrirDetalhes(midia)
+}
+
+/* admin: editar à mão (trava por campo) */
+const editando = ref(false)
+const salvando = ref(false)
+watch(() => props.aberto, (aberto) => { if (!aberto) editando.value = false })
+async function salvarEdicao(perfil) {
+  if (salvando.value) return
+  salvando.value = true
+  try {
+    if (!(await pessoas.salvarPerfilDublagem(props.pessoaId, perfil))) throw new Error('não foi possível salvar')
+    editando.value = false
+    ui.avisar('Perfil profissional salvo ✓')
+  } catch (erro) {
+    ui.avisar(`Não deu para salvar agora (${erro?.message || erro}).`, { icone: 'aviso' })
+  } finally {
+    salvando.value = false
+  }
 }
 
 /* admin: lê a página da wiki de novo (e completa o que faltar na pessoa) */
@@ -63,6 +85,9 @@ async function atualizar() {
     <h2 class="titulo-modal">Perfil profissional</h2>
     <p class="descricao-modal"><b>{{ nome }}</b> na dublagem.</p>
 
+    <FormPerfilDublagem v-if="editando" :perfil="perfil" :salvando="salvando" @salvar="salvarEdicao" @cancelar="editando = false" />
+
+    <template v-else>
     <p v-if="vazio" class="descricao-modal">Ainda sem as informações da Dublagem Wiki.</p>
 
     <dl v-if="linhas.length" class="ficha-tecnica">
@@ -108,8 +133,13 @@ async function atualizar() {
       Fonte: <a :href="perfil.fonte" target="_blank" rel="noopener">Dublagem Wiki</a> (CC BY-SA).
     </p>
 
-    <button v-if="podeAtualizar" class="btn-secundario pequeno w-full m-t-default" type="button" :disabled="atualizando" @click="atualizar">
-      {{ atualizando ? 'Lendo a Dublagem Wiki…' : vazio ? 'Buscar na Dublagem Wiki' : 'Atualizar pela Dublagem Wiki' }}
-    </button>
+    <div v-if="podeAtualizar" class="d-flex gap-sx m-t-default">
+      <button class="btn-secundario pequeno w-full" type="button" :disabled="atualizando" @click="editando = true">Editar</button>
+      <button class="btn-secundario pequeno w-full" type="button" :disabled="atualizando" @click="atualizar">
+        {{ atualizando ? 'Lendo a Dublagem Wiki…' : vazio ? 'Buscar na Dublagem Wiki' : 'Atualizar pela Dublagem Wiki' }}
+      </button>
+    </div>
+    <p v-if="podeAtualizar && perfil?.editados?.length" class="credito-fonte m-t-sx">Campos editados à mão (a Wiki não troca): {{ perfil.editados.length }}.</p>
+    </template>
   </ModalBase>
 </template>
