@@ -24,7 +24,10 @@ import { nomesDasOutrasVozes } from '../../utils/outrasVozes.js'
  * Mesmo formato de saída de interpretarWikitexto.
  * ------------------------------------------------------------------ */
 // "Direção", "Direção de dublagem", "Diretora da dublagem", "Estúdio de dublagem", "Tradutor"...
-const CAMPOS_FICHA = /^(est[uú]dios?|m[ií]dias?|dire[cç][aã]o|diretora?|tradu[cç][aã]o|tradutora?|adapta[cç][aã]o|produ[cç][aã]o|t[eé]cnico|mixagem|cliente|distribui[cç][aã]o|ano|vers[aã]o|loca?u[cç][aã]o|locutor|letreiros.*|t[ií]tulos? dados?.*|outras vozes|vozes adicionais)(\s+(de|da|do)\s+dublagem)?$/i
+// Também as linhas de crédito da própria ficha ("Fonte: Créditos Amazon, Henrique Carlassara.",
+// "Agradecimentos: …", "Pesquisa: …"): não são ator nem dublador — antes "Fonte" virava um ator
+// e casava, parecido, com o personagem "Conte".
+const CAMPOS_FICHA = /^(est[uú]dios?|m[ií]dias?|dire[cç][aã]o|diretora?|tradu[cç][aã]o|tradutora?|adapta[cç][aã]o|produ[cç][aã]o|t[eé]cnico|mixagem|cliente|distribui[cç][aã]o|ano|vers[aã]o|loca?u[cç][aã]o|locutor|letreiros.*|t[ií]tulos? dados?.*|outras vozes|vozes adicionais|fontes?|cr[eé]ditos?|refer[eê]ncias?|agradecimentos?|colabora[cç][aã]o|colaboradores|pesquisa|revis[aã]o|informa[cç][oõ]es|obs(erva[cç][aã]o|erva[cç][oõ]es|\.)?|notas?)(\s+(de|da|do)\s+dublagem)?$/i
 
 export const pareceWikitexto = (texto) => /\{\{|\{\||^\s*\|-|\[\[/m.test(String(texto || ''))
 
@@ -162,7 +165,8 @@ export function interpretarTextoSimples(texto) {
     const atual = porAtor.get(chave) || { personagem, original: originais[0] || original, originais, dubladores: [] }
     for (const parte of separarForaDeParenteses(direita)) {
       const obs = (parte.match(/\((.*)\)/) || [])[1]?.trim() || null
-      const nome = parte.replace(/\s*\(.*$/, '').replace(/\?+$/, '').trim()
+      // o ponto final da frase não é do nome ("Robson Kumode."); abreviação fica ("Jr.", "Ph.D.")
+      const nome = parte.replace(/\s*\(.*$/, '').replace(/\?+$/, '').trim().replace(/(\p{Ll}{3,})\.$/u, '$1')
       if (semNome(nome) || nome.length < 2) continue
       let temporadas = temporadasDoTexto(obs)
       if (!temporadas.length && temporadaSecao) temporadas = [temporadaSecao]

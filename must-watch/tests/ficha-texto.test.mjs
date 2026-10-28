@@ -35,3 +35,15 @@ test('ficha: "Personagem (Ator)", "Ator – Personagem" e marcador de lista', ()
     ['Spider-Man', null, 'Fulano de Tal'], // traço sem espaço é parte do nome
   ])
 })
+
+test('ficha colada: "Fonte: …" e outros créditos da ficha não viram ator; o ponto final sai do nome', () => {
+  const r = interpretarTextoSimples([
+    'Ettore: Pierre Bittencourt', 'Roberto: Yuri Chesman.',
+    'Outras vozes:', 'Ângela Couto, Carol Valença, Yuri Chesman.', '',
+    'Fonte: Créditos Amazon, Henrique Carlassara.', 'Agradecimentos: Fulano', 'Pesquisa: Beltrano', 'Obs.: revisado em 2025',
+    'Kevin Owen Jr.: Mauro Ramos Jr.',
+  ].join('\n'))
+  assert.deepEqual(r.linhas.map((l) => l.original), ['Ettore', 'Roberto', 'Kevin Owen Jr.'])
+  assert.equal(r.linhas[1].dubladores[0].nome, 'Yuri Chesman')
+  assert.equal(r.linhas[2].dubladores[0].nome, 'Mauro Ramos Jr.')
+})
