@@ -52,15 +52,31 @@ export function limparBiografia(texto) {
     .trim()
 }
 
-/* idade completa entre duas datas "AAAA-MM-DD" (até hoje, sem a segunda); null se não der */
+/* idade completa entre duas datas "AAAA-MM-DD" (até hoje, sem a segunda); null se não der (ou se uma for só o ano) */
 export function idadeDe(nascimento, ate = null, hoje = new Date()) {
   const [a, m, d] = String(nascimento || '').split('-').map(Number)
   if (!a || !m || !d) return null
+  if (ate && !/^\d{4}-\d{2}-\d{2}/.test(String(ate))) return null // só o ano: textoIdade
   const fim = ate ? new Date(...String(ate).split('-').map((n, i) => (i === 1 ? Number(n) - 1 : Number(n)))) : hoje
   if (Number.isNaN(fim.getTime())) return null
   let idade = fim.getFullYear() - a
   if (fim.getMonth() + 1 < m || (fim.getMonth() + 1 === m && fim.getDate() < d)) idade--
   return idade >= 0 && idade < 130 ? idade : null
+}
+
+/*
+ * A idade em texto, também quando uma das datas é só o ano ("1995", comum no falecimento):
+ *   datas completas → "75 anos"; só o ano em alguma → "74 ou 75 anos" (depende do dia); null se não der
+ */
+export function textoIdade(nascimento, ate = null, hoje = new Date()) {
+  const exata = idadeDe(nascimento, ate, hoje)
+  if (exata !== null) return `${exata} anos`
+  const anoNasc = Number(/^(\d{4})/.exec(String(nascimento || ''))?.[1])
+  const anoFim = ate ? Number(/^(\d{4})/.exec(String(ate))?.[1]) : hoje.getFullYear()
+  if (!anoNasc || !anoFim) return null
+  const maior = anoFim - anoNasc
+  if (maior <= 0 || maior >= 130) return null
+  return `${maior - 1} ou ${maior} anos`
 }
 
 /*
@@ -71,8 +87,8 @@ export function idadeDe(nascimento, ate = null, hoje = new Date()) {
 export function linhaDaPessoa(pessoa, hoje = new Date()) {
   const p = pessoa || {}
   const partes = []
-  const idade = idadeDe(p.nascimento, p.falecimento, hoje)
-  const comIdade = (texto) => (idade !== null ? `${texto} · ${idade} anos` : texto)
+  const idade = textoIdade(p.nascimento, p.falecimento, hoje)
+  const comIdade = (texto) => (idade ? `${texto} · ${idade}` : texto)
   if (p.nascimento && p.falecimento) partes.push(comIdade(`${dataCurta(p.nascimento)} – ${dataCurta(p.falecimento)}`))
   else if (p.nascimento) partes.push(comIdade(`Nasceu em ${dataCurta(p.nascimento)}`))
   else if (p.falecimento) partes.push(`Faleceu em ${dataCurta(p.falecimento)}`)
@@ -87,8 +103,8 @@ export function linhaDaPessoa(pessoa, hoje = new Date()) {
 export function dadosDaPessoa(pessoa, hoje = new Date()) {
   const p = pessoa || {}
   const dados = []
-  const idade = idadeDe(p.nascimento, p.falecimento, hoje)
-  const comIdade = (texto) => (idade !== null ? `${texto} (${idade} anos)` : texto)
+  const idade = textoIdade(p.nascimento, p.falecimento, hoje)
+  const comIdade = (texto) => (idade ? `${texto} (${idade})` : texto)
   if (p.nascimento) dados.push({ rotulo: 'Nascimento', valor: p.falecimento ? dataCurta(p.nascimento) : comIdade(dataCurta(p.nascimento)) })
   if (p.falecimento) dados.push({ rotulo: 'Falecimento', valor: p.nascimento ? comIdade(dataCurta(p.falecimento)) : dataCurta(p.falecimento) })
   if (p.localNascimento) dados.push({ rotulo: 'Local de nascimento', valor: p.localNascimento })

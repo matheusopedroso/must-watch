@@ -1,10 +1,12 @@
 /*
  * Índice de busca de dubladores (indices/dubladoresBusca), formato compacto (versão 2):
- *   { versao: 2, dados: texto JSON de { id: [nome, foto, nº de títulos, [estúdios], [títulos]] } }
+ *   { versao: 2, dados: texto JSON de { id: [nome, foto, nº de títulos, [estúdios], [títulos], falecimento?] } }
  * É o documento que mais cresce (um item por dublador, limite de 1 MB), então cada item
  * leva só o que a Busca e a tela /dubladores mostram:
  *   - foto do TMDB sem "/" e ".jpg" ("/abc.jpg" → "abc"); link de outro site fica inteiro
  *   - até 2 estúdios (o 1º é o principal, que a Busca mostra) e 2 títulos de até 40 letras
+ *   - "Em memória" (tela /dubladores): o ano do falecimento, ou 1 quando só se sabe que faleceu;
+ *     quem está vivo não leva o 6º item (marcaDeFalecimento)
  * O formato antigo ([nome, foto, obras, estúdio, [títulos], [estúdios]]) continua sendo lido.
  *
  * Partes: passando de ALVO_PARTE_BUSCA, o índice se divide sozinho (dividirIndiceBusca):
@@ -28,7 +30,24 @@ const cortar = (texto, max) => {
   return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t
 }
 
-// lista: [{ id, nome, foto, obras, titulos: [], estudios: [] }] → objeto para JSON
+/*
+ * Faleceu? → o ano (1995), 1 (faleceu, sem data) ou 0. A mesma regra da página da pessoa
+ * (utils/pessoa.js → situacaoDaPessoa): a situação marcada como "Meu" prevalece; senão a data de
+ * falecimento ("AAAA-MM-DD" ou só "AAAA"); senão a situação do complemento (pessoas/{id}) ou,
+ * sem ela, a do perfil antigo no documento do dublador (dubladores/{id}).
+ */
+export function marcaDeFalecimento(complemento, dublador) {
+  const c = complemento || {}
+  const d = dublador || {}
+  if (Array.isArray(c.sobrepor) && c.sobrepor.includes('situacao') && c.situacao && c.situacao !== 'falecido') return 0
+  const ano = Number(/^(\d{4})/.exec(String(c.falecimento || ''))?.[1])
+  if (ano >= 1800 && ano <= 2999) return ano
+  if (c.falecimento || c.situacao === 'falecido') return 1
+  if (!c.situacao && (d.situacao === 'falecido' || d.falecido === true)) return 1
+  return 0
+}
+
+// lista: [{ id, nome, foto, obras, titulos: [], estudios: [], falecido? }] → objeto para JSON
 export function montarIndiceBusca(lista = []) {
   const pessoas = {}
   for (const d of lista) {
@@ -40,11 +59,12 @@ export function montarIndiceBusca(lista = []) {
       (d.estudios || []).filter(Boolean).slice(0, MAX_ESTUDIOS).map((e) => cortar(e, 60)),
       (d.titulos || []).filter(Boolean).slice(0, MAX_TITULOS).map((t) => cortar(t, MAX_TITULO)),
     ]
+    if (Number(d.falecido) > 0) pessoas[d.id].push(Number(d.falecido))
   }
   return pessoas
 }
 
-// documento lido → [{ id, nome, foto, obras, estudio, titulos, estudios }]
+// documento lido → [{ id, nome, foto, obras, estudio, titulos, estudios, falecido?, anoFalecimento? }]
 export function lerIndiceBusca(doc) {
   let pessoas = {}
   try {
@@ -56,7 +76,11 @@ export function lerIndiceBusca(doc) {
     const [nome, foto, obras] = item
     const estudios = v2 ? lista(item[3]) : (lista(item[5]).length ? lista(item[5]) : (item[3] ? [item[3]] : []))
     const titulos = lista(item[4])
-    return { id, nome, foto: expandirFoto(foto), obras: Number(obras) || 0, estudio: estudios[0] || null, titulos, estudios }
+    const lido = { id, nome, foto: expandirFoto(foto), obras: Number(obras) || 0, estudio: estudios[0] || null, titulos, estudios }
+    // só no formato 2 (no antigo, o 6º item eram os estúdios)
+    const falecimento = v2 ? Number(item[5]) || 0 : 0
+    if (falecimento) Object.assign(lido, { falecido: true, anoFalecimento: falecimento > 1 ? falecimento : null })
+    return lido
   })
 }
 

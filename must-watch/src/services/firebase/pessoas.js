@@ -4,7 +4,7 @@ import { limparAmostras } from '@/utils/amostrasVoz'
 import { REDES, limparPerfilDublagem } from '@/utils/perfilDublagem'
 import { origemBiografiaValida } from '@/utils/origemDublagem'
 import { CAMPOS_ORIGEM, codigoWikidata, limparLinks, limparOrigens } from '@/utils/origemPessoa'
-import { dividirIndiceBusca, idParteBusca, montarIndiceBusca, lerIndiceBusca } from '@/utils/indiceBusca'
+import { dividirIndiceBusca, idParteBusca, marcaDeFalecimento, montarIndiceBusca, lerIndiceBusca } from '@/utils/indiceBusca'
 import { PREFIXO_FOTO_WIKI } from '@/utils/fotoDaWiki'
 
 /*
@@ -239,6 +239,8 @@ export async function listarDubladoresIncompletosFirebase() {
     const nome = String(complemento.nome || dados.nome || '').trim()
     if (!nome) return
     const faltando = CAMPOS_PERFIL_WIKI.filter((c) => !complemento[c]) // perfilDublagem: o perfil profissional
+    // falecido sem a data: a wiki pode ter ao menos o ano (o "Em memória" mostra)
+    if (complemento.situacao === 'falecido' && !complemento.falecimento) faltando.push('falecimento')
     // sem o código do Wikidata: também entra (é ele que traz os links e avisa de falecimento)
     if (!complemento.wikidata) faltando.push('wikidata')
     if (!faltando.length) return
@@ -263,8 +265,11 @@ export async function listarDubladoresFirebase() {
   return listaDeDubladores(snap.docs)
 }
 
-/* lista resumida dos dubladores a partir dos documentos já lidos de dubladores/ */
-export function listaDeDubladores(docs = []) {
+/*
+ * Lista resumida dos dubladores a partir dos documentos já lidos de dubladores/.
+ * complementos (opcional): Map id → dados de pessoas/{id}, para marcar quem faleceu ("Em memória")
+ */
+export function listaDeDubladores(docs = [], complementos = null) {
   const lista = []
   docs.forEach((d) => {
     const dados = d.data() || {}
@@ -282,7 +287,10 @@ export function listaDeDubladores(docs = []) {
       if (e.estudio && estudios.size < 3) estudios.add(String(e.estudio).slice(0, 60))
       if (!foto && e.dubladorFoto) foto = String(e.dubladorFoto)
     }
-    lista.push({ id: d.id, nome: nome.slice(0, 120), foto, obras: chaves.size, titulos, estudios: [...estudios] })
+    const item = { id: d.id, nome: nome.slice(0, 120), foto, obras: chaves.size, titulos, estudios: [...estudios] }
+    const falecido = marcaDeFalecimento(complementos?.get(d.id), dados)
+    if (falecido) item.falecido = falecido
+    lista.push(item)
   })
   return lista
 }

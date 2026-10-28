@@ -8,6 +8,7 @@
  * utils/complementoPessoa.js; aqui, o formulário e as duas ajudas: a Dublagem Wiki e enviar foto.
  */
 import IconeApp from '@/components/IconeApp.vue'
+import CampoDataOuAno from '@/components/CampoDataOuAno.vue'
 import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { imagem } from '@/services/tmdb/imagens'
@@ -308,7 +309,7 @@ function salvar() {
       </div>
       <p v-if="doTmdb(c.campo)" class="valor-tmdb" :title="doTmdb(c.campo)">TMDB: {{ resumoTmdb(c.campo) }}</p>
       <textarea v-if="c.tipo === 'area'" v-model="form[c.campo]" class="campo area" rows="5" maxlength="5000"></textarea>
-      <input v-else-if="c.tipo === 'data'" v-model="form[c.campo]" class="campo" type="date" />
+      <CampoDataOuAno v-else-if="c.tipo === 'data'" v-model="form[c.campo]" :rotulo="c.rotulo" />
       <input v-else v-model="form[c.campo]" class="campo" type="text" maxlength="160" :placeholder="c.dica" />
     </div>
 

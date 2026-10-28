@@ -673,6 +673,16 @@ var cortar = (texto, max) => {
 	const t = String(texto || "").trim();
 	return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
 };
+function marcaDeFalecimento(complemento, dublador) {
+	const c = complemento || {};
+	const d = dublador || {};
+	if (Array.isArray(c.sobrepor) && c.sobrepor.includes("situacao") && c.situacao && c.situacao !== "falecido") return 0;
+	const ano = Number(/^(\d{4})/.exec(String(c.falecimento || ""))?.[1]);
+	if (ano >= 1800 && ano <= 2999) return ano;
+	if (c.falecimento || c.situacao === "falecido") return 1;
+	if (!c.situacao && (d.situacao === "falecido" || d.falecido === true)) return 1;
+	return 0;
+}
 function montarIndiceBusca(lista = []) {
 	const pessoas = {};
 	for (const d of lista) {
@@ -684,6 +694,7 @@ function montarIndiceBusca(lista = []) {
 			(d.estudios || []).filter(Boolean).slice(0, MAX_ESTUDIOS).map((e) => cortar(e, 60)),
 			(d.titulos || []).filter(Boolean).slice(0, MAX_TITULOS).map((t) => cortar(t, MAX_TITULO))
 		];
+		if (Number(d.falecido) > 0) pessoas[d.id].push(Number(d.falecido));
 	}
 	return pessoas;
 }
@@ -700,7 +711,7 @@ function lerIndiceBusca(doc) {
 		const [nome, foto, obras] = item;
 		const estudios = v2 ? lista(item[3]) : lista(item[5]).length ? lista(item[5]) : item[3] ? [item[3]] : [];
 		const titulos = lista(item[4]);
-		return {
+		const lido = {
 			id,
 			nome,
 			foto: expandirFoto(foto),
@@ -709,6 +720,12 @@ function lerIndiceBusca(doc) {
 			titulos,
 			estudios
 		};
+		const falecimento = v2 ? Number(item[5]) || 0 : 0;
+		if (falecimento) Object.assign(lido, {
+			falecido: true,
+			anoFalecimento: falecimento > 1 ? falecimento : null
+		});
+		return lido;
 	});
 }
 var ALVO_PARTE_BUSCA = 45e4;
@@ -2605,6 +2622,7 @@ exports.indiceDeMapas = indiceDeMapas;
 exports.lerEdicao = lerEdicao;
 exports.limparAmostras = limparAmostras;
 exports.limparNomeEstudio = limparNomeEstudio;
+exports.marcaDeFalecimento = marcaDeFalecimento;
 exports.migalhas = migalhas;
 exports.montarEdicao = montarEdicao;
 exports.montarGravacoesDublagem = montarGravacoesDublagem;

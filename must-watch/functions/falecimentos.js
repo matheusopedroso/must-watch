@@ -19,12 +19,18 @@ const LOTE = 50
 const normal = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 const valores = (ent, prop) => (ent?.claims?.[prop] || []).map((c) => c?.mainsnak?.datavalue?.value).filter((v) => v != null)
 
-/* "+1966-04-05T00:00:00Z" com precisão de dia → "1966-04-05"; só o ano ou o mês: o primeiro dia não serve (null) */
+/*
+ * "+1966-04-05T00:00:00Z" com precisão de dia → "1966-04-05"; precisão de mês ou ano → só o ano
+ * ("1966": o app mostra o ano e a idade aproximada); década ou menos → null
+ */
 function dataDeMorte(ent) {
   const v = valores(ent, 'P570')[0]
   if (!v?.time) return { morreu: false, data: null }
   const m = String(v.time).match(/^\+?(\d{4})-(\d{2})-(\d{2})/)
-  const data = m && Number(v.precision) >= 11 && m[2] !== '00' && m[3] !== '00' ? `${m[1]}-${m[2]}-${m[3]}` : null
+  const precisao = Number(v.precision)
+  let data = null
+  if (m && precisao >= 11 && m[2] !== '00' && m[3] !== '00') data = `${m[1]}-${m[2]}-${m[3]}`
+  else if (m && precisao >= 9) data = m[1]
   return { morreu: true, data }
 }
 

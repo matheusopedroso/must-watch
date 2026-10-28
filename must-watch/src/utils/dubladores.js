@@ -6,8 +6,15 @@
  */
 import { plural } from '@/utils/midia'
 
-export const FILTROS_ADMIN = [
+/* para todos: "Em memória" são os que faleceram (o índice marca: utils/indiceBusca.js → marcaDeFalecimento) */
+export const FILTROS_DUBLADORES = [
   { id: 'todos', rotulo: 'Todos' },
+  { id: 'memoria', rotulo: 'Em memória' },
+]
+
+/* o admin vê também os de manutenção */
+export const FILTROS_ADMIN = [
+  ...FILTROS_DUBLADORES,
   { id: 'semTmdb', rotulo: 'Sem TMDB' },
   { id: 'desativados', rotulo: 'Desativados' },
   // nome que não é de gente ("05", "1.01", "A identificar"; utils/nomeDePessoa.js): para excluir pelo "⋮"
@@ -17,7 +24,8 @@ export const FILTROS_ADMIN = [
 ]
 
 /* quem aparece: desativado nunca para o público; o admin filtra por sem TMDB, desativados ou suspeitos */
-export function apareceNaLista({ ehAdmin, filtro, desativado, semTmdb, suspeito = false, parecido = false }) {
+export function apareceNaLista({ ehAdmin, filtro, desativado, semTmdb, suspeito = false, parecido = false, falecido = false }) {
+  if (filtro === 'memoria' && !falecido) return false
   if (!ehAdmin) return !desativado
   if (filtro === 'semTmdb') return semTmdb
   if (filtro === 'desativados') return desativado

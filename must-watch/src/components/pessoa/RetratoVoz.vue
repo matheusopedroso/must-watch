@@ -6,6 +6,7 @@
  * É um botão: quem usa abre o modal com as obras (ModalVozObras).
  * Também serve para um TÍTULO dublado (formato "poster", 2:3): o pôster, o nome do título e "Voz de
  * <personagem>" embaixo, e no canto o que vier em `selo` (ex.: "2 personagens").
+ * `emMemoria`: quem faleceu — a foto em preto e branco (a cor volta de leve ao passar o mouse).
  */
 import { computed } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
@@ -22,6 +23,7 @@ const props = defineProps({
   selo: { type: String, default: null }, // o texto do canto; sem ele, "N títulos" (de `total`)
   soImagem: { type: Boolean, default: false }, // só a imagem (o pôster já diz o nome; vai na dica)
   borrado: { type: Boolean, default: false }, // conteúdo adulto: a imagem borrada (quem usa decide revelar)
+  emMemoria: { type: Boolean, default: false }, // faleceu: a foto em preto e branco
 })
 const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total, 'título', 'títulos') : ''))
 </script>
@@ -30,9 +32,9 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
   <button
     class="retrato-voz d-grid gap-sx p-0"
     type="button"
-    :aria-label="[nome, resumo, textoSelo].filter(Boolean).join(': ')"
+    :aria-label="[emMemoria ? `${nome} (em memória)` : nome, resumo, textoSelo].filter(Boolean).join(': ')"
   >
-    <span class="foto radius-default" :class="formato">
+    <span class="foto radius-default" :class="[formato, { 'em-memoria': emMemoria }]">
       <img v-if="fotoOk(foto)" :class="{ borrado }" :src="imagem(foto, 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(foto)" />
       <IconeApp v-else :nome="formato === 'poster' ? 'tela' : 'pessoa'" />
       <span v-if="textoSelo" class="vezes radius-pilula">{{ textoSelo }}</span>
@@ -79,6 +81,10 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
 .foto img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 .foto.poster img { object-position: center; }
 .foto img.borrado { filter: blur(16px); transform: scale(1.1); }
+/* em memória: preto e branco; ao passar o mouse, um pouco da cor volta */
+.foto.em-memoria img { filter: grayscale(1); transition: filter 0.3s; }
+.retrato-voz:hover .foto.em-memoria img,
+.retrato-voz:focus-visible .foto.em-memoria img { filter: grayscale(0.6); }
 .foto svg { width: 40%; height: 40%; stroke: var(--muted); stroke-width: 1.4; }
 .retrato-voz:hover .foto,
 .retrato-voz:focus-visible .foto { border-color: var(--gold); transform: translateY(-2px); }

@@ -16,7 +16,7 @@ export { idDoVideoYoutube } from './youtube'
 // amostras de voz do dublador (functions/amostrasVoz.js): a lista gravada e o "editor só soma"
 export { limparAmostras, soSomou, audiosQueSairam, MAX_AMOSTRAS } from './amostrasVoz'
 export { compactarIndiceDublador, entradaParaGravar } from './indiceCompacto'
-export { montarIndiceBusca, dividirIndiceBusca, idParteBusca } from './indiceBusca'
+export { montarIndiceBusca, dividirIndiceBusca, idParteBusca, marcaDeFalecimento } from './indiceBusca'
 export { pessoasDaFicha } from './pessoasDaFicha'
 export { creditosDaObra, aplicarFichaNoIndice, idParteCreditos, MAXIMO_PARTE_CREDITOS } from './creditosFichaIndice'
 export { analisarPersonagem, personagemDeDestaque, pesoDoPersonagem, ordenarPorDestaque } from './personagem'

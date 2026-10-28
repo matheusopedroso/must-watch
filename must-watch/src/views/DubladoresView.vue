@@ -5,6 +5,8 @@
  * principal título embaixo. Ordem padrão: mais títulos (utils/ordemPorTitulos.js);
  * A → Z no "Ordenar". Carrega de 48 em 48, sozinho ao chegar perto do fim.
  * Desativados (homônimos, duplicados) não aparecem para o público.
+ * "Em memória" (para todos): os que faleceram, com a foto em preto e branco — a marca vem do
+ * índice (utils/indiceBusca.js → marcaDeFalecimento), sem leitura a mais.
  * Admin: vê os desativados com selo, filtra os sem TMDB (criados pela importação)
  * e, pelo menu de cada cartão, age sobre o dublador (composables/useAcoesDublador.js).
  * Regras e textos: utils/dubladores.js.
@@ -21,8 +23,9 @@ import { ehIdLocal } from '@/utils/pessoaLocal'
 import { naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
 import { duplicadosDeNomeIgual, duplicadosParecidos } from '@/utils/dubladorParecido'
 import {
-  FILTROS_ADMIN, ORDENS_DUBLADORES, apareceNaLista, opcoesDoDublador, ordenarDubladores, resumoDoDublador as resumo, resumoDoParecido,
+  FILTROS_ADMIN, FILTROS_DUBLADORES, ORDENS_DUBLADORES, apareceNaLista, opcoesDoDublador, ordenarDubladores, resumoDoDublador as resumo, resumoDoParecido,
 } from '@/utils/dubladores'
+import { marcaDeFalecimento } from '@/utils/indiceBusca'
 import { opcoesDeOrdemPorTitulos } from '@/utils/ordemPorTitulos'
 import { useColunasGrade } from '@/composables/useColunasGrade'
 import BotaoAtualizar from '@/components/BotaoAtualizar.vue'
@@ -42,7 +45,8 @@ const pessoas = usePessoasStore()
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 
 const carregando = ref(false)
-const filtro = ref('todos') // admin: todos | semTmdb | desativados | suspeitos | parecidos
+const filtro = ref('todos') // todos | memoria; admin: + semTmdb | desativados | suspeitos | parecidos
+const filtros = computed(() => (ehAdmin.value ? FILTROS_ADMIN : FILTROS_DUBLADORES))
 // "Parecidos": cada um → o parecido com mais títulos; só calcula com o filtro aberto
 const parecidos = computed(() => (ehAdmin.value && filtro.value === 'parecidos'
   ? duplicadosParecidos(dubladores.itens, (id) => pessoas.estaDesativada(id))
@@ -51,6 +55,8 @@ const parecidos = computed(() => (ehAdmin.value && filtro.value === 'parecidos'
 // nome e foto corrigidos à mão (pessoas/) ganham do índice
 const nomeDe = (d) => pessoas.complementoDe(d.id)?.nome || d.nome
 const fotoDe = (d) => pessoas.fotoFinal(d.id, d.foto)
+// a foto em preto e branco: pelo índice ou, de quem está na tela, pelo complemento já lido (marcado há pouco)
+const emMemoria = (d) => Boolean(d.falecido) || marcaDeFalecimento(pessoas.complementoDe(d.id)) > 0
 
 /* a ordem: mais títulos (padrão) ou A → Z */
 const ordem = ref('titulos')
@@ -70,6 +76,7 @@ const listaDubladores = useListaPesquisavel(lista, {
     ehAdmin: ehAdmin.value, filtro: filtro.value, desativado: pessoas.estaDesativada(d.id), semTmdb: ehIdLocal(d.id),
     suspeito: filtro.value === 'suspeitos' && naoEhNomeDePessoa(d.nome),
     parecido: parecidos.value.has(d.id),
+    falecido: Boolean(d.falecido),
   }),
   porPagina: 48,
 })
@@ -113,11 +120,11 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
 
 <template>
   <TopoPagina titulo="Dubladores" :resumo="`${listaDubladores.filtrados.value.length.toLocaleString('pt-BR')} ${listaDubladores.filtrados.value.length === 1 ? 'voz' : 'vozes'}`" descricao="As vozes da dublagem brasileira: os personagens que fizeram e os filmes e séries de cada uma.">
-    <template v-if="ehAdmin" #direita>
+    <template #direita>
       <!-- no celular, os filtros rolam de lado (assets/components/_chip.scss → .chips-rolagem) -->
-      <div class="filtros-admin chips-rolagem">
+      <div class="filtros-dubladores chips-rolagem">
         <button
-          v-for="f in FILTROS_ADMIN"
+          v-for="f in filtros"
           :key="f.id"
           class="chip claro"
           :class="{ ativo: filtro === f.id }"
@@ -160,6 +167,7 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
           :foto="fotoDe(d) || ''"
           :total="d.obras"
           :selo="ehAdmin && pessoas.estaDesativada(d.id) ? 'Desativado' : null"
+          :em-memoria="emMemoria(d)"
           :resumo="linhaDe(d)"
           :title="`Ver a página de ${nomeDe(d)}`"
           @click="abrir(d)"
@@ -177,7 +185,9 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
     </ul>
 
     <p v-else class="vazio">
-      {{ lista.length ? 'Nenhum dublador encontrado para essa busca.' : 'Nenhum dublador cadastrado ainda.' }}
+      {{ !lista.length ? 'Nenhum dublador cadastrado ainda.'
+        : filtro === 'memoria' && !listaDubladores.busca.value.trim() ? 'Ninguém em memória por aqui ainda.'
+        : 'Nenhum dublador encontrado para essa busca.' }}
     </p>
 
     <ModalAcoes

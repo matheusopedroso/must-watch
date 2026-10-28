@@ -1,7 +1,8 @@
 /*
  * Índices gerados no servidor pela reconstrução semanal (domingo) e pelo script:
  *   indices/dubladoresBusca  Busca e tela /dubladores, a partir de dubladores/ — a mesma leitura
- *                            da reconstrução dos estúdios, sem custo extra (antes: botão no admin)
+ *                            da reconstrução dos estúdios, sem custo extra (antes: botão no admin);
+ *                            o "Em memória" lê só os complementos de quem faleceu (pessoas/)
  *   indices/cobertura        números da base de dublagem, a partir de dublagens/ (1 leitura por
  *                            obra, uma vez por semana — antes, a cada clique no admin)
  * e a limpeza de vínculos soltos no índice reverso (encontrarOrfaos), com a mesma leitura.
@@ -13,7 +14,8 @@
  */
 
 /* ---------- lista resumida (igual a listaDeDubladores do app) ---------- */
-function listaDeDubladores(docs = []) {
+// complementos (opcional): Map id → dados de pessoas/{id}, para marcar quem faleceu ("Em memória")
+function listaDeDubladores(docs = [], complementos = null) {
   const lista = []
   for (const d of docs) {
     const dados = (typeof d.data === 'function' ? d.data() : d.dados) || {}
@@ -31,13 +33,16 @@ function listaDeDubladores(docs = []) {
       if (e.estudio && estudios.size < 3) estudios.add(String(e.estudio).slice(0, 60))
       if (!foto && e.dubladorFoto) foto = String(e.dubladorFoto)
     }
-    lista.push({ id: d.id, nome: nome.slice(0, 120), foto, obras: chaves.size, titulos, estudios: [...estudios] })
+    const item = { id: d.id, nome: nome.slice(0, 120), foto, obras: chaves.size, titulos, estudios: [...estudios] }
+    const falecido = marcaDeFalecimento(complementos?.get(d.id), dados)
+    if (falecido) item.falecido = falecido
+    lista.push(item)
   }
   return lista
 }
 
 /* ---------- índice compacto da Busca: o mesmo código do app (src/utils/indiceBusca.js) ---------- */
-const { montarIndiceBusca, dividirIndiceBusca, idParteBusca } = require('./gerado/dublagem.cjs')
+const { montarIndiceBusca, dividirIndiceBusca, idParteBusca, marcaDeFalecimento } = require('./gerado/dublagem.cjs')
 
 /* ---------- cobertura da base (igual à antiga coberturaDublagemFirebase do app) ---------- */
 // id de quem dubla numa lista: TMDB, id local ("mw-nome") ou derivado do nome
@@ -82,9 +87,26 @@ function calcularCobertura(docsDublagens = []) {
 }
 
 /* ---------- gravação (servidor) ---------- */
-// índice da Busca a partir dos dubladores já lidos (sem leitura extra)
+/*
+ * Quem faleceu, pelo complemento (pessoas/): só os que têm a situação "falecido" ou uma data de
+ * falecimento — algumas centenas de leituras por semana, não a coleção inteira.
+ * → Map id → dados (marcaDeFalecimento decide, com a situação "Meu" e o perfil antigo)
+ */
+async function complementosDeFalecidos(db) {
+  const [porSituacao, porData] = await Promise.all([
+    db.collection('pessoas').where('situacao', '==', 'falecido').get(),
+    db.collection('pessoas').where('falecimento', '>=', '').get(),
+  ])
+  const mapa = new Map()
+  for (const d of [...porSituacao.docs, ...porData.docs]) mapa.set(d.id, d.data())
+  return mapa
+}
+
+// índice da Busca a partir dos dubladores já lidos (+ os complementos de quem faleceu)
 async function gravarIndiceBusca(db, docsDubladores, agora = Date.now()) {
-  const lista = listaDeDubladores(docsDubladores)
+  // sem os falecidos (falha na consulta), o índice sai como antes: só sem o "Em memória" do complemento
+  const complementos = await complementosDeFalecidos(db).catch(() => null)
+  const lista = listaDeDubladores(docsDubladores, complementos)
   // divide sozinho ao passar de ~450 KB por parte (o app junta as partes)
   const { principal, extras, bytes, maiorParte } = dividirIndiceBusca(montarIndiceBusca(lista), agora)
   await Promise.all([
@@ -92,7 +114,10 @@ async function gravarIndiceBusca(db, docsDubladores, agora = Date.now()) {
     ...extras.map((dados, i) => db.collection('indices').doc(idParteBusca(i + 1)).set(dados)),
   ])
   // buscaBytes: a maior parte (é ela que conta para o limite de 1 MB)
-  return { busca: lista.length, buscaBytes: maiorParte, buscaTotal: bytes, buscaPartes: principal.partes }
+  return {
+    busca: lista.length, buscaBytes: maiorParte, buscaTotal: bytes, buscaPartes: principal.partes,
+    falecidos: lista.filter((d) => d.falecido).length,
+  }
 }
 
 /* ---------- vínculos soltos no índice reverso ---------- */

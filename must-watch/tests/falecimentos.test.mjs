@@ -27,8 +27,10 @@ test('decidirFalecimento: marca com o TMDB igual; sem TMDB, com o nome e dublado
   assert.equal(decidirFalecimento('1', { situacao: 'falecido' }, ent({ tmdb: 1 })).acao, 'nada')
 })
 
-test('dataDeMorte e gravação: só a data com dia; a de antes não é trocada', () => {
-  assert.deepEqual(dataDeMorte(ent({ morte: '+2020-00-00T00:00:00Z', precisao: 9 })), { morreu: true, data: null })
+test('dataDeMorte e gravação: a data com dia ou só o ano; a de antes não é trocada', () => {
+  assert.deepEqual(dataDeMorte(ent({ morte: '+2020-00-00T00:00:00Z', precisao: 9 })), { morreu: true, data: '2020' })
+  assert.deepEqual(dataDeMorte(ent({ morte: '+2020-05-00T00:00:00Z', precisao: 10 })), { morreu: true, data: '2020' })
+  assert.deepEqual(dataDeMorte(ent({ morte: '+2020-00-00T00:00:00Z', precisao: 8 })), { morreu: true, data: null })
   assert.deepEqual(gravacaoDoFalecimento({}, '2026-10-12', 5), { situacao: 'falecido', origens: { situacao: 'wikidata', falecimento: 'wikidata' }, atualizadoEm: 5, falecimento: '2026-10-12' })
   assert.deepEqual(gravacaoDoFalecimento({ falecimento: '2026-10-11' }, '2026-10-12', 5), { situacao: 'falecido', origens: { situacao: 'wikidata' }, atualizadoEm: 5 })
 })

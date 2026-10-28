@@ -27,6 +27,20 @@ export function lerDataPorExtenso(texto) {
   return ''
 }
 
+/*
+ * Data completa ou, sem dia e mês, só o ano ("1995", "março de 1995" → "1995") — muitas páginas
+ * só têm o ano do falecimento. "Década de 1940" / "anos 1940" não viram ano. '' se não achar.
+ */
+export function lerDataOuAno(texto, hoje = new Date()) {
+  const completa = lerDataPorExtenso(texto)
+  if (completa) return completa
+  const limpo = normalizarNome(limparMarcacao(texto || ''))
+  // "década de 1940", "nos anos 1940" (mas "75 anos 2015", a idade antes do ano, vale)
+  if (/decada\s+(?:de\s+)?\d{4}/.test(limpo) || /(?:^|[a-z]\s)anos\s+(?:de\s+)?\d{4}/.test(limpo)) return ''
+  const ano = Number(limpo.match(/\b(1[89]\d{2}|2\d{3})\b/)?.[1])
+  return ano && ano <= hoje.getFullYear() ? String(ano) : ''
+}
+
 // Parágrafo de abertura (depois do infobox e antes da primeira seção/predefinição de bloco)
 function lerAbertura(wiki) {
   let texto = wiki
@@ -175,7 +189,7 @@ export function lerPerfilDubladorWiki(texto) {
   if (!/\{\{\s*Infobox de dublador/i.test(wiki)) return null
   const campo = (nome) => limparMarcacao(campoInfobox(wiki, nome)).split('\n')[0].trim()
   const status = normalizarNome(campo('status'))
-  const falecimento = lerDataPorExtenso(campoInfobox(wiki, 'morte'))
+  const falecimento = lerDataOuAno(campoInfobox(wiki, 'morte')) // muitas vezes só o ano
   let situacao = null
   if (falecimento || status.includes('falecid')) situacao = 'falecido'
   else if (status.includes('aposentad') || status.includes('inativ')) situacao = 'aposentado'
@@ -183,7 +197,7 @@ export function lerPerfilDubladorWiki(texto) {
   return {
     nome: campo('nome') || null,
     arquivoFoto: String(campoInfobox(wiki, 'imagem') || '').replace(/\|.*$/, '').trim() || null,
-    nascimento: lerDataPorExtenso(campoInfobox(wiki, 'nascimento')) || null,
+    nascimento: lerDataOuAno(campoInfobox(wiki, 'nascimento')) || null,
     localNascimento: campo('lugar_nascimento') || null,
     falecimento: falecimento || null,
     situacao,
