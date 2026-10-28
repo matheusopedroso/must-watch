@@ -7,4 +7,5 @@ export {
   listarCopiasFirebase as listarCopias,
   linkDaCopiaFirebase as linkDaCopia,
   gerarCopiaAgoraFirebase as gerarCopiaAgora,
+  ultimaTentativaCopiaFirebase as ultimaTentativaCopia,
 } from '@/services/firebase/copiaSeguranca.js'

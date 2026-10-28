@@ -328,6 +328,7 @@ function aoEnviarRemocao() {
           :perfil-dublagem="perfilDublagem"
           :buscar-perfil="buscarPerfil"
           :ficha-carregando="fichaCarregando"
+          :carregando-dublagem="carregandoDublagem"
           :categorias="abasPessoa"
           @abrir-voz="modais?.abrirVoz($event)"
           @ver-tudo="verTudo"

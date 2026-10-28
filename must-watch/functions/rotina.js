@@ -17,7 +17,7 @@
  *  11. as obras com mais de uma dublagem, para a página Redublagens (indices/redublagens, redublagens.js)
  *  12. a lista de estúdios num documento (indices/estudios, utils/indiceEstudios.js): a tela /estudios
  *      lê 1 documento em vez da coleção inteira
- *  13. a cópia de segurança do cadastro, só para o admin (Storage backups/dublagem/, copiaSeguranca.js)
+ *  (a cópia de segurança saiu daqui: função própria, domingo às 3h30, antes da rotina — copiaSeguranca.js)
  * Sem `gravar`, só calcula e devolve o relatório.
  */
 const { reconstruirEstudios, registrarSaude } = require('./vinculos')
@@ -30,7 +30,6 @@ const { semRevisao, marcarAntigasComoAutomaticas } = require('./revisaoDublagem'
 const { montarPersonagens, gravarPersonagens, resumoDosPersonagens } = require('./personagens')
 const { montarRedublagens, gravarRedublagens } = require('./redublagens')
 const { prepararReparo, gravarReparo, comReparo } = require('./repararIndice')
-const { gravarCopiaSeguranca } = require('./copiaSeguranca')
 const { planoDeCompactacao, comCompactacao, gravarCompactacao } = require('./compactarIndices')
 const { montarIndiceEstudios } = require('./gerado/dublagem.cjs')
 const { correcoesDeEstudios, resumoDasVersoes, listaDePendentes, gravarPendentes, comCorrecoes, gravarCorrecoes } = require('./estudiosVersoes')
@@ -143,16 +142,7 @@ async function executarRotina(db, { gravar = false, agora = Date.now() } = {}) {
   const indiceEstudios = montarIndiceEstudios(docsEstudios.map((d) => ({ id: d.id, dados: d.data() })), agora, contagens)
   if (gravar) await db.collection('indices').doc('estudios').set(indiceEstudios)
   const listaEstudios = { total: indiceEstudios.total }
-  // 13. cópia de segurança com o que foi lido no começo (o banco como estava); lê a mais só pessoas/
-  let copia = null
-  if (gravar) {
-    try {
-      copia = await gravarCopiaSeguranca(db, { dublagens: dublagens.docs, dubladores: dubladores.docs, estudios: docsEstudios }, agora)
-    } catch (erro) {
-      copia = { erro: erro.message } // a cópia falhar não derruba a rotina
-    }
-  }
-  return { copia, listaEstudios, compactacao, estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, redublagens, orfaos, revisar, leituras: dubladores.size + dublagens.size + docsEstudios.length + reparo.leituras + (copia?.leituras || 0) }
+  return { listaEstudios, compactacao, estudios, limpeza, versoes, cobertura, busca, saude, destaques, vozes, creditosFicha, vinculosWiki, revisao, personagens, redublagens, orfaos, revisar, leituras: dubladores.size + dublagens.size + docsEstudios.length + reparo.leituras }
 }
 
 module.exports = { executarRotina, limiteDeLimpeza }

@@ -44,3 +44,20 @@ test('tela: agrupa por data, a mais nova primeiro; resumo e tamanho', () => {
   assert.equal(tamanhoDoArquivo(300_000), '293 KB')
   assert.match(textoDoResumo({ dublagens: '6012', dubladores: '3491', vinculos: '90952', pessoas: '10', estudios: '231' }), /^6\.012 dublagens · 3\.491 dubladores · 90\.952 vínculos/)
 })
+
+test('cópia em pedaços: o arquivo escrito é o mesmo JSON do montarCopia, e o resultado fica anotado', async () => {
+  const { pedacosDoJson, registroDaTentativa } = require('../functions/copiaSeguranca.js')
+  const docs = {
+    dublagens: [doc('filme:1', { chave: 'filme:1', atores: { 5: { lista: [{ id: 9, nome: 'X "aspas"' }] } } }), doc('filme:2', {})],
+    dubladores: [doc('9', { nome: 'Mauro', obras: {} })],
+    pessoas: [],
+    estudios: [doc('delart', { nome: 'Delart' })],
+  }
+  const inteiro = JSON.parse(montarCopia(docs, 7).json)
+  assert.deepEqual(Object.keys(inteiro.colecoes.dublagens), ['filme:1', 'filme:2'])
+  assert.deepEqual(inteiro.colecoes.pessoas, {})
+  assert.equal(inteiro.geradoEm, 7)
+  assert.deepEqual(JSON.parse([...pedacosDoJson(docs, inteiro.resumo, 7)].join('')), inteiro)
+  assert.deepEqual(registroDaTentativa(null, new Error('memória'), 1), { em: 1, ok: false, origem: 'domingo', erro: 'memória' })
+  assert.equal(registroDaTentativa({ arquivo: 'a', resumo: {}, bytes: 2, leituras: 3 }, null, 1, 'manual').ok, true)
+})

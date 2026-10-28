@@ -22,6 +22,7 @@ import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import RetratoVoz from './RetratoVoz.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import FaixaObrasPessoa from './FaixaObrasPessoa.vue'
+import FaixaTitulos from '@/components/FaixaTitulos.vue'
 
 const props = defineProps({
   pessoa: { type: Object, required: true },
@@ -39,6 +40,9 @@ const props = defineProps({
   perfilDublagem: { type: Object, default: null },
   buscarPerfil: { type: Boolean, default: false }, // admin, sem perfil: a linha que busca na Dublagem Wiki
   fichaCarregando: { type: Boolean, default: false }, // ainda chegam linhas (dublagem): esqueleto no fim da ficha
+  // as dublagens ainda não chegaram: no lugar das faixas, uma faixa carregando — senão o "Conhecido
+  // por" aparecia primeiro e era empurrado para baixo quando "Títulos dublados" chegava
+  carregandoDublagem: { type: Boolean, default: false },
   categorias: { type: Array, default: () => [] }, // as de utils/pessoa.js → abasDaPessoa, com o total
 })
 
@@ -91,7 +95,7 @@ const blocosVozes = computed(() => [
   { id: 'dubladores', titulo: 'Vozes no Brasil', icone: 'microfone', grupos: props.vozes, todos: plural(props.vozes.length, 'dublador', 'dubladores') },
 ].filter((b) => b.grupos.length))
 
-const vazia = computed(() => !props.fichaCarregando && !ficha.value.length && !conhecidasCompleto.value.length
+const vazia = computed(() => !props.fichaCarregando && !props.carregandoDublagem && !ficha.value.length && !conhecidasCompleto.value.length
   && !props.dublagens.length && !props.vozes.length && !props.titulos.length)
 </script>
 
@@ -135,7 +139,11 @@ const vazia = computed(() => !props.fichaCarregando && !ficha.value.length && !c
       </div>
     </div>
 
+    <!-- as dublagens ainda não chegaram: a faixa carregando no lugar (a ordem só é conhecida depois) -->
+    <FaixaTitulos v-if="carregandoDublagem" id="pessoa-carregando" class="bloco-pessoa" carregando />
+
     <!-- as faixas usam o cabeçalho das seções da Início (ícone redondo + título) -->
+    <template v-else>
     <FaixaObrasPessoa
       id="pessoa-titulos"
       titulo="Títulos dublados"
@@ -249,6 +257,7 @@ const vazia = computed(() => !props.fichaCarregando && !ficha.value.length && !c
         </button>
       </div>
     </section>
+    </template>
 
     <p v-if="vazia" class="vazio">Ainda não há detalhes sobre {{ pessoa.nome }}.</p>
   </section>
