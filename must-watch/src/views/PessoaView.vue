@@ -231,7 +231,8 @@ function aoEnviarRemocao() {
       <!-- o fundo: a arte do app (manchas de luz nas cores dele, public/banners/pessoa.webp, ~10 KB),
            a mesma para todas as pessoas, de ponta a ponta e sumindo no fundo da página como os outros
            banners. A foto desfocada de antes deixava o topo de cada pessoa cinza e borrado. -->
-      <section class="hero hero-topo hero-pessoa">
+      <!-- foto-cheia: no celular, a foto na largura inteira (paginas/_pessoa.scss) -->
+      <section class="hero hero-topo hero-pessoa foto-cheia">
         <img class="hero-arte" src="/banners/pessoa.webp" alt="" aria-hidden="true" fetchpriority="high" />
         <div class="hero-overlay" aria-hidden="true"></div>
 

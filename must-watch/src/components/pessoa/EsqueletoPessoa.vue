@@ -17,7 +17,7 @@ defineProps({
 
 <template>
   <div class="esqueleto-pessoa" aria-busy="true" aria-label="Carregando">
-    <section class="hero hero-topo hero-pessoa">
+    <section class="hero hero-topo hero-pessoa" :class="{ 'foto-cheia': !quadrado }">
       <img class="hero-arte" src="/banners/pessoa.webp" alt="" aria-hidden="true" fetchpriority="high" />
       <div class="hero-overlay" aria-hidden="true"></div>
 

@@ -301,3 +301,22 @@ padding: 4px 0;
   .hero-pessoa .banner-sinopse, .hero-pessoa .banner-sinopse-idioma { margin-inline: 0; text-align: left; }
   .hero-pessoa .banner-ler-mais { margin-inline: 0; }
 }
+
+/* ───────────────── celular: a foto na largura inteira (.foto-cheia, PessoaView) ─────────────────
+   Como a cena no topo da página do título: a foto de ponta a ponta, desde o alto (os botões de
+   voltar e compartilhar ficam por cima), sumindo embaixo no fundo; o nome e os dados sobem por
+   cima do fim dela. O crédito da foto fica no canto, embaixo do botão de compartilhar. */
+@media (max-width: 560px) {
+  .hero.hero-pessoa.foto-cheia { padding-top: 0; }
+  .hero.hero-pessoa.foto-cheia::before { height: 0; }
+  .foto-cheia .poster-wrap { width: auto; margin: 0 -16px; }
+  .foto-cheia .poster {
+    width: 100%; aspect-ratio: 4 / 5; border-radius: 0; box-shadow: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+  }
+  .foto-cheia .poster.vazio { aspect-ratio: 16 / 9; }
+  .foto-cheia .hero-info { position: relative; z-index: 1; margin-top: -96px; }
+  .foto-cheia .rodape-foto { position: absolute; top: calc(env(safe-area-inset-top) + 72px); right: 16px; }
+  .foto-cheia .credito-foto { margin: 0; color: rgba(var(--cream-rgb), 0.85); text-align: right; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
+}
