@@ -253,8 +253,14 @@ padding: 4px 0;
    direita (banner/CartaoFicha.vue), alinhadas em cima, logo abaixo do menu. Usado por PessoaView
    e EstudioView (antes estava só na PessoaView). */
 
-/* os dados em colunas com rótulo (nascimento, local; fundação, cidade…) */
-.dados-pessoa { gap: 16px 40px; margin-bottom: 16px; }
+/* os dados em colunas com rótulo (nascimento, local; fundação, cidade…), num quadro de vidro
+   escuro do tamanho do conteúdo (o padding, o raio e a largura vêm das classes no HTML) */
+.dados-pessoa {
+  gap: 16px 40px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(var(--cream-rgb), 0.1);
+  background: rgba(var(--ink-rgb), 0.55);
+}
 .dados-pessoa dt { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .dados-pessoa dd { color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 700; }
 @media (max-width: 560px) { .dados-pessoa { gap: 16px 24px; } }

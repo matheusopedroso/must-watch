@@ -269,7 +269,7 @@ function aoEnviarRemocao() {
 
             <!-- nascimento (com a idade) e local numa linha discreta, logo abaixo do nome -->
             <!-- os dados em colunas com rótulo, como no Muvy -->
-            <dl v-if="dadosPessoa.length" class="dados-pessoa d-flex flex-wrap m-0">
+            <dl v-if="dadosPessoa.length" class="dados-pessoa d-flex flex-wrap m-0 p-default radius-sx w-fit-content overflow-hidden">
               <div v-for="d in dadosPessoa" :key="d.rotulo" class="d-grid gap-sx">
                 <dt>{{ d.rotulo }}</dt>
                 <dd class="m-0">{{ d.valor }}</dd>

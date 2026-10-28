@@ -231,7 +231,7 @@ function compartilhar() {
             <h1 class="titulo-pagina" :class="{ 'titulo-longo': (estudo.nome || '').length > 40 }">{{ estudo.nome }}</h1>
 
             <!-- os dados em colunas com rótulo, como na pessoa -->
-            <dl v-if="dadosEstudio.length" class="dados-pessoa d-flex flex-wrap m-0">
+            <dl v-if="dadosEstudio.length" class="dados-pessoa d-flex flex-wrap m-0 p-default radius-sx w-fit-content overflow-hidden">
               <div v-for="d in dadosEstudio" :key="d.rotulo" class="d-grid gap-sx">
                 <dt>{{ d.rotulo }}</dt>
                 <dd class="m-0">{{ d.valor }}</dd>
