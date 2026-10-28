@@ -36,3 +36,18 @@
   border-color: var(--cream);
   color: var(--ink);
 }
+
+/*
+ * Uma fileira de chips que, no celular, rola de lado em vez de quebrar em várias linhas (os
+ * filtros do topo). Encosta nas bordas da tela para mostrar que tem mais; no computador quebra
+ * normal, alinhada à direita.
+ */
+.chips-rolagem { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+@media (max-width: 760px) {
+  .chips-rolagem {
+    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    margin-inline: calc(-1 * var(--margem-lateral)); padding-inline: var(--margem-lateral);
+  }
+  .chips-rolagem::-webkit-scrollbar { display: none; }
+  .chips-rolagem > * { flex: 0 0 auto; }
+}

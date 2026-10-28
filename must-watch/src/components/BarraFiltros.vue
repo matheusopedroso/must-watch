@@ -1,7 +1,8 @@
 <script setup>
 /*
  * A barra acima das grades (a lista aberta, Perfil → Filmes / Séries): os filtros à esquerda (rolam de
- * lado se não couberem) e o "Ordenar" à direita, na largura do conteúdo.
+ * lado se não couberem) e o "Ordenar" à direita, na largura do conteúdo. No celular, a linha da
+ * direita ocupa a largura toda: os botões redondos no tamanho deles e o Ordenar esticado.
  *
  *   <BarraFiltros>
  *     <FiltroStatus … />          ← esquerda
@@ -35,9 +36,9 @@
 }
 .filtros::-webkit-scrollbar { display: none; }
 .direita { flex: 0 0 auto; }
-/* celular: os filtros numa linha que rola, o Ordenar embaixo, à direita */
+/* celular: os filtros numa linha que rola e, embaixo, o resto na largura toda ( )(          ) */
 @media (max-width: 760px) {
   .barra-filtros { flex-direction: column; align-items: stretch; gap: 8px; }
-  .direita { justify-content: flex-end; }
+  .direita > :deep(.ordenar) { flex: 1 1 auto; min-width: 0; } /* só o Ordenar estica (a Descobrir tem chips aqui) */
 }
 </style>

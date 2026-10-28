@@ -114,7 +114,8 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
 <template>
   <TopoPagina titulo="Dubladores" :resumo="`${listaDubladores.filtrados.value.length.toLocaleString('pt-BR')} ${listaDubladores.filtrados.value.length === 1 ? 'voz' : 'vozes'}`" descricao="As vozes da dublagem brasileira: os personagens que fizeram e os filmes e séries de cada uma.">
     <template v-if="ehAdmin" #direita>
-      <div class="filtros-admin d-flex flex-wrap align-center justify-end gap-sx">
+      <!-- no celular, os filtros rolam de lado (assets/components/_chip.scss → .chips-rolagem) -->
+      <div class="filtros-admin chips-rolagem">
         <button
           v-for="f in FILTROS_ADMIN"
           :key="f.id"
