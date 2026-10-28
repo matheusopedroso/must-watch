@@ -25,7 +25,7 @@ import { useHistoricoStore } from '@/stores/historico'
 import { useAcompanhamentoStore } from '@/stores/acompanhamento'
 import { useConfigStore } from '@/stores/config'
 import { episodiosDaSemana, estreiasAcompanhadas, juntarEstreias, seriesAcompanhadas } from '@/utils/inicio'
-import { avisosDeDublagens, gerarAvisos, inscricaoPush, novasDublagens } from '@/utils/avisos'
+import { avisosDeDublagens, dispensarAvisos, gerarAvisos, inscricaoPush, novasDublagens, semDispensados } from '@/utils/avisos'
 import { atualizarAgoraDubladas, avisosDeAgoraDubladas, titulosGuardados } from '@/utils/agoraDubladas'
 import { useListasStore } from '@/stores/listas'
 import { useObrasDubladas } from '@/composables/useObrasDubladas'
@@ -67,6 +67,8 @@ export const useAvisosStore = defineStore('avisos', () => {
   const catalogo = ref(null)    // indices/saindoDoStreaming: { itens (saídas), chegadas } (null: não leu)
   const carregado = ref(false)
   const vistos = useLocalStorage('mustwatch:avisos-vistos', [])
+  // tirados da lista (marcar como lido no item, ou "Limpar"): { chave: quando } (utils/avisos.js)
+  const dispensados = useLocalStorage('mustwatch:avisos-dispensados', {})
   const agoraDubladas = useLocalStorage('mustwatch:agora-dubladas', null, { serializer: StorageSerializers.object })
   let token = 0
   let iniciado = false
@@ -169,7 +171,7 @@ export const useAvisosStore = defineStore('avisos', () => {
   ))
 
   // avisos: só o que já saiu (últimos 7 dias), nos tipos escolhidos em Ajustes
-  const avisos = computed(() => gerarAvisos({
+  const todos = computed(() => gerarAvisos({
     resumos: resumos.value,
     vistos: historico.episodiosVistos,
     acompanhados: seguidos.value,
@@ -181,6 +183,8 @@ export const useAvisosStore = defineStore('avisos', () => {
     saindo: avisosDeSaida(saindoDosGuardados.value),
     chegadas: avisosDeChegada(soNosMeusStreamings(catalogo.value?.chegadas, meus()), guardadosSaindo.value.filter((m) => !historico.jaAssistiu(chaveDaMidia(m)))),
   }))
+  // os que a pessoa tirou não voltam (nem acendem a bolinha)
+  const avisos = computed(() => semDispensados(todos.value, dispensados.value))
   const vistosSet = computed(() => new Set(vistos.value))
   const naoVistos = computed(() => avisos.value.filter((a) => !vistosSet.value.has(a.chave)))
 
@@ -191,5 +195,21 @@ export const useAvisosStore = defineStore('avisos', () => {
     vistos.value = avisos.value.map((a) => a.chave)
   }
 
-  return { iniciar, carregado, estreias, avisos, naoVistos, marcarVistos, inscricao }
+  /*
+   * Marcar como lido e tirar da lista: um aviso (chave) ou todos os da lista (sem chave).
+   * Devolve as chaves tiradas, para o "Desfazer" (devolver).
+   */
+  function dispensar(chave = null) {
+    const chaves = chave ? [chave] : avisos.value.map((a) => a.chave)
+    if (!chaves.length) return []
+    dispensados.value = dispensarAvisos(dispensados.value, chaves)
+    vistos.value = [...new Set([...vistos.value, ...chaves])]
+    return chaves
+  }
+  function devolver(chaves = []) {
+    const tirar = new Set(chaves)
+    dispensados.value = Object.fromEntries(Object.entries(dispensados.value).filter(([c]) => !tirar.has(c)))
+  }
+
+  return { iniciar, carregado, estreias, avisos, naoVistos, marcarVistos, dispensar, devolver, inscricao }
 })

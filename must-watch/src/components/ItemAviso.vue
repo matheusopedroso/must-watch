@@ -4,8 +4,11 @@
  *   novo:     ainda não tinha sido visto (borda dourada e ponto)
  *   lado:     texto à direita no lugar do ponto (ex.: data em "Nos próximos dias")
  *   compacto: menu do sininho (imagem e textos menores)
- * Quem usa decide o que o clique faz (@click).
+ *   dispensavel: o ✓ "Marcar como lido" no canto, que tira o aviso da lista (emite `dispensar`)
+ * Quem usa decide o que o clique faz (@click). O ✓ é um botão à parte (botão dentro de botão não
+ * vale): o cartão é a <div>, o clique no resto dele abre o aviso.
  */
+import IconeApp from '@/components/IconeApp.vue'
 import { imagem } from '@/services/tmdb/imagens'
 
 defineProps({
@@ -17,15 +20,14 @@ defineProps({
   novo: { type: Boolean, default: false },
   lado: { type: String, default: '' },
   compacto: { type: Boolean, default: false },
+  dispensavel: { type: Boolean, default: false },
 })
+defineEmits(['dispensar'])
 </script>
 
 <template>
-  <button
-    type="button"
-    class="av-item d-flex align-center gap-default p-sx radius-default"
-    :class="{ novo, compacto }"
-  >
+  <div class="av-item d-flex align-center gap-sx p-sx radius-default" :class="{ novo, compacto }">
+  <button type="button" class="av-principal d-flex align-center gap-default p-0">
     <span class="av-capa radius-sx overflow-hidden">
       <img class="img-cobrir" v-if="capa" :src="imagem(capa, compacto ? 's' : 'c')" alt="" loading="lazy" />
     </span>
@@ -40,6 +42,17 @@ defineProps({
     <span v-if="lado" class="av-data">{{ lado }}</span>
     <span v-else-if="novo" class="av-ponto radius-full" aria-label="Novo" />
   </button>
+  <button
+    v-if="dispensavel"
+    type="button"
+    class="botao-redondo av-dispensar"
+    :aria-label="`Marcar como lido: ${titulo}`"
+    title="Marcar como lido"
+    @click.stop="$emit('dispensar')"
+  >
+    <IconeApp nome="visto" />
+  </button>
+  </div>
 </template>
 
 <style scoped>
@@ -53,6 +66,21 @@ defineProps({
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 }
+/* o cartão é a <div>; o botão principal ocupa tudo menos o ✓ */
+.av-principal {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.av-principal:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 8px; }
+.av-dispensar { flex: 0 0 auto; width: 32px; height: 32px; background: rgba(var(--cream-rgb), 0.06); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.av-dispensar:hover { background: rgba(var(--gold-rgb), 0.18); }
+.av-dispensar:hover :deep(svg) { stroke: var(--gold); }
 .av-item:hover { border-color: rgba(var(--cream-rgb), 0.2); }
 .av-item.novo { border-color: rgba(var(--gold-rgb), 0.35); background: rgba(var(--gold-rgb), 0.06); }
 .av-capa {
@@ -101,7 +129,7 @@ defineProps({
   text-transform: uppercase;
 }
 /* menu do sininho: mais enxuto */
-.av-item.compacto { gap: 16px; padding: 8px; border-color: transparent; background: none; }
+.av-item.compacto { gap: 8px; padding: 8px; border-color: transparent; background: rgba(var(--cream-rgb), 0.03); }
 .av-item.compacto:hover { background: rgba(var(--cream-rgb), 0.05); }
 .av-item.compacto.novo { background: rgba(var(--gold-rgb), 0.06); }
 .compacto .av-capa { width: 72px; }

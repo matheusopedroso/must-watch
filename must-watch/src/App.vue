@@ -14,6 +14,7 @@ import RodapeApp from '@/components/app/RodapeApp.vue'
 import { depoisDaAbertura } from '@/utils/quandoParado'
 import { ehDominioAntigo } from '@/utils/dominio'
 import { useJaAbriu } from '@/composables/useJaAbriu'
+import { useAtualizarAoVoltar } from '@/composables/useAtualizarAoVoltar'
 import { useUiStore } from '@/stores/ui'
 import { useTraktStore } from '@/stores/trakt'
 import { useContaStore } from '@/stores/conta'
@@ -129,6 +130,9 @@ useEventListener(document, 'visibilitychange', () => {
     void trakt.sincronizar({ silencioso: true })
   }
 })
+// ...e o que OUTRO aparelho da conta gravou (histórico, acompanhamento, "parei no meio"), depois de
+// 15 min parado: o computador e o celular mostram a mesma coisa (composables/useAtualizarAoVoltar.js)
+useAtualizarAoVoltar()
 
 // Barra e modal de login só depois que a rota inicial foi resolvida: antes disso
 // a rota ainda está vazia (a guarda do beta pode estar esperando o Firebase) e a

@@ -46,3 +46,24 @@ test('lê com segurança um valor vazio ou estragado', () => {
   assert.equal(lerSorteio({ dia }, 'todos', dia), null)
   assert.equal(lerSorteio('lixo', 'todos', dia), null)
 })
+
+test('acaso com semente: a mesma conta, o mesmo dia e os mesmos filtros tiram a mesma sequência', async () => {
+  const { acasoComSemente, sementeDoSorteio } = await import('@/utils/sorteioDoDia')
+  const semente = sementeDoSorteio('uid-1', '{"modo":"home"}', '2026-10-28')
+  assert.equal(semente, 'uid-1|2026-10-28|{"modo":"home"}')
+  const a = acasoComSemente(semente)
+  const b = acasoComSemente(semente)
+  const seqA = Array.from({ length: 5 }, a)
+  assert.deepEqual(Array.from({ length: 5 }, b), seqA) // "outro aparelho" = mesma sequência
+  assert.ok(seqA.every((x) => x >= 0 && x < 1))
+  // outro dia (ou outra conta): outra sequência
+  const c = acasoComSemente(sementeDoSorteio('uid-1', '{"modo":"home"}', '2026-10-29'))
+  assert.notDeepEqual(Array.from({ length: 5 }, c), seqA)
+  assert.equal(sementeDoSorteio('', 'x', 'd'), 'visitante|d|x')
+})
+
+test('reler ao voltar: só depois de 15 min parado', async () => {
+  const { deveReler, PAUSA_MS } = await import('@/composables/useAtualizarAoVoltar')
+  assert.equal(deveReler(1000, 1000 + PAUSA_MS - 1), false)
+  assert.equal(deveReler(1000, 1000 + PAUSA_MS), true)
+})

@@ -226,3 +226,16 @@ export function inscricaoPush(estado, tipos = {}, vendo = []) {
     tipos: { ...tipos },
   }
 }
+
+/*
+ * Avisos tirados da lista ("marcar como lido" no item, ou "Limpar"): { chave: quando }, guardado no
+ * aparelho. Um aviso dura 7 dias, então a marca vence em VALIDADE_DISPENSA_DIAS e o mapa não cresce.
+ */
+export const VALIDADE_DISPENSA_DIAS = 14
+export function dispensarAvisos(mapa = {}, chaves = [], agora = Date.now(), validadeDias = VALIDADE_DISPENSA_DIAS) {
+  const limite = agora - validadeDias * DIA_MS
+  const vivos = Object.fromEntries(Object.entries(mapa || {}).filter(([, quando]) => Number(quando) > limite))
+  for (const chave of chaves) if (chave) vivos[chave] = agora
+  return vivos
+}
+export const semDispensados = (lista = [], mapa = {}) => lista.filter((a) => !(mapa || {})[a.chave])

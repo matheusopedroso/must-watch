@@ -10,7 +10,7 @@ import { useConfigStore } from './config'
 import { useHistoricoStore } from './historico'
 import { useContaStore } from './conta'
 import { agendaAplicada } from '@/utils/agenda'
-import { guardarSorteio, lerSorteio } from '@/utils/sorteioDoDia'
+import { acasoComSemente, guardarSorteio, lerSorteio, sementeDoSorteio } from '@/utils/sorteioDoDia'
 import { parametrosDoMomento } from '@/utils/inicio'
 import { semOcultos } from '@/utils/naoMostrar'
 import { MONETIZACAO_STREAMING } from '@/utils/provedores'
@@ -98,10 +98,20 @@ export const EXTRAS_PADRAO = {
 }
 export const extrasPadrao = () => ({ ...EXTRAS_PADRAO, generos: [], classificacoes: [] })
 
-function embaralhar(lista) {
+/*
+ * A conta para a semente do sorteio do dia. A Início sorteia antes de a conta terminar de carregar
+ * (depois da primeira tela): vale a guardada pela sincronia do histórico (stores/sincroniaHistorico.js).
+ */
+function uidDaSemente() {
+  const uid = useContaStore().usuario?.uid
+  if (uid) return uid
+  try { return localStorage.getItem('mustwatch:historico-uid') || '' } catch { return '' }
+}
+
+function embaralhar(lista, acaso = Math.random) {
   const l = [...lista]
   for (let i = l.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
+    const j = Math.floor(acaso() * (i + 1))
     ;[l[i], l[j]] = [l[j], l[i]]
   }
   return l
@@ -150,7 +160,8 @@ export const useSessaoStore = defineStore('sessao', () => {
    * (Todos/Filmes/TV + filtros). Abrir o app de novo no mesmo dia mostra as mesmas
    * sugestões; só "Sortear novamente" ou puxar para atualizar trocam. Vira à meia-noite.
    */
-  const sorteiosDoDia = useLocalStorage('mustwatch:sorteio-dia', { dia: '', sorteios: {} }, {
+  // v2: o sorteio do dia passou a ter semente (o mesmo em todo aparelho): o de hoje é refeito uma vez
+  const sorteiosDoDia = useLocalStorage('mustwatch:sorteio-dia-v2', { dia: '', sorteios: {} }, {
     onError: () => {}, // sem espaço: segue sem guardar
   })
   // regras em utils/sorteioDoDia.js (testadas)
@@ -295,11 +306,18 @@ const generoDoDia = () => (modo.value === 'sessao'
     return `${tipo}:${JSON.stringify(params)}`
   }
 
-  function misturar(lista) {
-    return embaralhar([...lista])
+  /*
+   * O acaso da rodada: no 1º sorteio do dia da Início, com semente (a conta + o dia + os filtros:
+   * celular e computador tiram os mesmos títulos); nos outros, o de verdade. Ver utils/sorteioDoDia.js.
+   */
+  let acaso = Math.random
+  let semRecentes = false // sorteio do dia: os "sorteados há pouco" são deste aparelho, não entram
+
+  function misturar(lista, comAcaso = acaso) {
+    return embaralhar([...lista], comAcaso)
   }
 
-  async function obterPool(tipo, params, minimo = 12) {
+  async function obterPool(tipo, params, minimo = 12, acaso = Math.random) {
     const chave = chavePool(tipo, params)
     let pool = pools.get(chave)
 
@@ -326,13 +344,13 @@ const generoDoDia = () => (modo.value === 'sessao'
       await adicionarPagina(1)
       const maxPag = Math.min(config.filtros.paginasMax || 20, pool.totalPaginas)
       if (maxPag > 1) {
-        let pagina = 2 + Math.floor(Math.random() * (maxPag - 1))
+        let pagina = 2 + Math.floor(acaso() * (maxPag - 1))
         if (pool.paginas.has(pagina)) pagina = 2
         await adicionarPagina(pagina)
       }
     }
 
-    const recentes = new Set(sorteadosRecentes.value)
+    const recentes = new Set(semRecentes ? [] : sorteadosRecentes.value)
     const disponiveis = pool.itens.filter((m) => !recentes.has(m.chave))
 
     if (disponiveis.length < minimo) {
@@ -340,7 +358,7 @@ const generoDoDia = () => (modo.value === 'sessao'
       const candidatas = []
       for (let p = 1; p <= maxPag; p++) if (!pool.paginas.has(p)) candidatas.push(p)
       if (candidatas.length) {
-        const pagina = candidatas[Math.floor(Math.random() * candidatas.length)]
+        const pagina = candidatas[Math.floor(acaso() * candidatas.length)]
         await adicionarPagina(pagina)
       }
     }
@@ -358,11 +376,15 @@ const generoDoDia = () => (modo.value === 'sessao'
   }
 
   function candidatosDisponiveis(itens, evitar = new Set()) {
-    const recentes = new Set(sorteadosRecentes.value)
+    const recentes = new Set(semRecentes ? [] : sorteadosRecentes.value)
     return itens.filter((m) => !recentes.has(m.chave) && !evitar.has(m.chave))
   }
 
-  async function sortear() {
+  /*
+   * `doDia`: o 1º sorteio do dia na Início (garantirSorteio) — com semente, igual em todo aparelho
+   * da conta. Sem ele ("Sortear novamente", puxar a tela), o acaso de verdade.
+   */
+  async function sortear({ doDia = false } = {}) {
     const meu = ++token
     estado.value = 'carregando'
     const generoId = generoDoDia()
@@ -375,13 +397,22 @@ const generoDoDia = () => (modo.value === 'sessao'
       tvSubtipo: tipoConteudo.value === 'serie' ? tvSubtipo.value : 'todos',
       params: tipos.map((tipo) => parametros(generoId, tipo)),
     })
+    const comSemente = doDia && modo.value === 'home'
+    const semente = sementeDoSorteio(uidDaSemente(), chaveAtual)
+    // um acaso por tipo: as consultas correm em paralelo e a ordem em que voltam não muda nada
+    const acasoDe = (parte) => (comSemente ? acasoComSemente(`${semente}|${parte}`) : Math.random)
+    acaso = acasoDe('fim')
+    semRecentes = comSemente
+    // o pool em memória pode ter vindo de outro sorteio (com outra página): o do dia busca do zero
+    if (comSemente) pools.clear()
 
     try {
       const grupos = await Promise.all(
-        tipos.map(async (tipo) => ({
-          tipo,
-          itens: misturar(await obterPool(tipo, parametros(generoId, tipo), Math.max(12, qtd * 2))),
-        })),
+        tipos.map(async (tipo) => {
+          const acasoDoTipo = acasoDe(tipo)
+          const pool = await obterPool(tipo, parametros(generoId, tipo), Math.max(12, qtd * 2), acasoDoTipo)
+          return { tipo, itens: misturar(pool, acasoDoTipo) }
+        }),
       )
 
       // já assistidos ficam de fora (a pessoa marca "Já vi" e não quer ver de novo no sorteio)
@@ -440,7 +471,8 @@ const generoDoDia = () => (modo.value === 'sessao'
       estado.value = 'pronto'
       return
     }
-    sortear()
+    // o primeiro do dia: com semente (o mesmo em todo aparelho da conta)
+    sortear({ doDia: true })
   }
 
   const contem = (chave) => midias.value.some((m) => m.chave === chave)

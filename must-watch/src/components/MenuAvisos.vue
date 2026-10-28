@@ -4,6 +4,7 @@
  * com os mais recentes (até 5) e "Ver todos os avisos" (Ajustes → Avisos).
  * Abrir o menu marca os avisos como vistos; os novos ficam destacados enquanto ele está aberto.
  * Fecha ao clicar fora, com Esc, ao escolher um aviso, ao trocar de tela e quando o topo some.
+ * O ✓ de cada aviso marca como lido e tira da lista; "Limpar" tira todos (com "Desfazer").
  */
 import IconeApp from '@/components/IconeApp.vue'
 import { computed, ref, watch } from 'vue'
@@ -11,6 +12,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { onClickOutside, onKeyStroke } from '@vueuse/core'
 import ItemAviso from '@/components/ItemAviso.vue'
 import { useAvisosStore } from '@/stores/avisos'
+import { useUiStore } from '@/stores/ui'
 import { useAbrirAviso, useDestaqueAvisos } from '@/composables/useDestaqueAvisos'
 import { quandoSaiu } from '@/utils/avisos'
 
@@ -45,6 +47,14 @@ function escolher(a) {
   fechar()
   abrirAviso(a)
 }
+
+/* marcar como lido e tirar da lista: um, ou todos ("Limpar") — com "Desfazer" */
+const ui = useUiStore()
+function dispensar(chave = null) {
+  const chaves = avisos.dispensar(chave)
+  if (!chaves.length) return
+  ui.avisar(chaves.length === 1 ? 'Aviso marcado como lido' : 'Avisos limpos', { icone: 'ok', desfazer: () => avisos.devolver(chaves) })
+}
 </script>
 
 <template>
@@ -65,12 +75,15 @@ function escolher(a) {
 
     <Transition name="menu">
       <div v-if="aberto" class="painel d-grid gap-sx p-sx radius-default" role="dialog" aria-label="Avisos">
-        <div class="painel-topo d-flex align-center justify-between p-t-sx p-r-sx p-l-sx">
+        <div class="painel-topo d-flex align-center justify-between gap-sx p-t-sx p-r-sx p-l-sx">
           <strong class="painel-titulo">Avisos</strong>
-          <span class="painel-sub">últimos 7 dias</span>
+          <span class="d-flex align-center gap-default">
+            <span class="painel-sub">últimos 7 dias</span>
+            <button v-if="lista.length" type="button" class="limpar p-0" @click="dispensar()">Limpar</button>
+          </span>
         </div>
 
-        <div v-if="lista.length" class="d-grid">
+        <div v-if="lista.length" class="d-grid gap-sx">
           <ItemAviso
             v-for="a in lista"
             :key="a.chave"
@@ -81,7 +94,9 @@ function escolher(a) {
             :capa="a.imagem"
             :estreia="a.tipo === 'estreia'"
             :novo="destacados.has(a.chave)"
+            dispensavel
             @click="escolher(a)"
+            @dispensar="dispensar(a.chave)"
           />
         </div>
         <p v-else-if="avisos.carregado" class="painel-vazio p-sx">
@@ -155,6 +170,18 @@ function escolher(a) {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+.limpar {
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.limpar:hover { text-decoration: underline; text-underline-offset: 3px; }
 .painel-vazio { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .painel-esqueleto { height: 56px; background: rgba(var(--cream-rgb), 0.05); }
 .menu-enter-active, .menu-leave-active { transition: opacity 0.15s ease, transform 0.15s ease; }

@@ -43,6 +43,11 @@ const proximos = computed(() => avisos.estreias
   })))
 
 const abrirAviso = useAbrirAviso()
+/* ✓ do aviso: marca como lido e tira da lista (com "Desfazer") */
+function dispensar(chave) {
+  const chaves = avisos.dispensar(chave)
+  if (chaves.length) ui.avisar('Aviso marcado como lido', { icone: 'ok', desfazer: () => avisos.devolver(chaves) })
+}
 function abrirProximo(e) {
   const destino = destinoDaEstreia(e)
   if (destino) router.push(destino)
@@ -68,7 +73,9 @@ function alternarTipo(id, valor) {
         :capa="a.imagem"
         :estreia="a.tipo === 'estreia'"
         :novo="destacados.has(a.chave)"
+        dispensavel
         @click="abrirAviso(a)"
+        @dispensar="dispensar(a.chave)"
       />
     </template>
     <p v-else-if="avisos.carregado" class="av-vazio p-default radius-default">

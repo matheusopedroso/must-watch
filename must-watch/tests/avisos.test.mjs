@@ -117,3 +117,12 @@ test('inscrição do push: séries (inteiras e temporadas), pausadas e dubladore
   // filme pausado com o mesmo número de uma série não barra a série
   assert.deepEqual(inscricaoPush({ pausadas: { 'filme:40': {} } }, {}, [40]).series, [{ id: 40 }])
 })
+
+test('avisos tirados da lista: marca com a data, vence em 14 dias e some da lista', async () => {
+  const { dispensarAvisos, semDispensados } = await import('@/utils/avisos')
+  const DIA = 86_400_000
+  const agora = 100 * DIA
+  const mapa = dispensarAvisos({ velho: agora - 15 * DIA, recente: agora - DIA }, ['a', 'b', ''], agora)
+  assert.deepEqual(mapa, { recente: agora - DIA, a: agora, b: agora })
+  assert.deepEqual(semDispensados([{ chave: 'a' }, { chave: 'c' }], mapa).map((x) => x.chave), ['c'])
+})
