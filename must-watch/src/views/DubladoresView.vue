@@ -10,9 +10,16 @@
  * Admin: vê os desativados com selo, filtra os sem TMDB (criados pela importação)
  * e, pelo menu de cada cartão, age sobre o dublador (composables/useAcoesDublador.js).
  * Regras e textos: utils/dubladores.js.
+ * Filtro, ordem e busca ficam na URL (?filtro=memoria&ordem=az&q=goku; composables/useEstadoNaUrl.js).
+ * Busca por personagem: "Goku" traz quem dubla o Goku, com "Voz de Goku · Dragon Ball Z" embaixo
+ * (o índice de personagens da Busca: a parte das 2 primeiras letras, guardada na sessão).
+ * Ordem com busca: o nome bate → dubla o personagem → título ou estúdio.
  */
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { watchDebounced } from '@vueuse/core'
+import { buscarPersonagens } from '@/repositorios/indices'
+import { useEstadoNaUrl } from '@/composables/useEstadoNaUrl'
 import { irPara, rotaPessoa } from '@/utils/rotasPessoa'
 import { useContaStore } from '@/stores/conta'
 import { useDubladoresStore } from '@/stores/dubladores'
@@ -23,7 +30,8 @@ import { ehIdLocal } from '@/utils/pessoaLocal'
 import { naoEhNomeDePessoa } from '@/utils/nomeDePessoa'
 import { duplicadosDeNomeIgual, duplicadosParecidos } from '@/utils/dubladorParecido'
 import {
-  FILTROS_ADMIN, FILTROS_DUBLADORES, ORDENS_DUBLADORES, apareceNaLista, opcoesDoDublador, ordenarDubladores, resumoDoDublador as resumo, resumoDoParecido,
+  FILTROS_ADMIN, FILTROS_DUBLADORES, ORDENS_DUBLADORES, apareceNaLista, linhaDoPersonagem, opcoesDoDublador, ordenarDubladores,
+  prioridadeNaBusca, resumoDoDublador as resumo, resumoDoParecido, vozesDosPersonagens,
 } from '@/utils/dubladores'
 import { marcaDeFalecimento } from '@/utils/indiceBusca'
 import { opcoesDeOrdemPorTitulos } from '@/utils/ordemPorTitulos'
@@ -66,8 +74,13 @@ const opcoesDeOrdem = computed(() => opcoesDeOrdemPorTitulos(ordem.value))
 const lista = computed(() => ordenarDubladores(dubladores.itens, ordem.value))
 // 6 por linha no computador, como as outras grades (sempre no Padrão)
 const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
-/* a linha embaixo do nome: o principal título (no filtro Parecidos, com quem parece) */
-const linhaDe = (d) => (filtro.value === 'parecidos' ? resumoDoParecido(parecidos.value.get(d.id)) : d.titulos[0] || '')
+/* busca por personagem: id do dublador → { personagem, titulo } (vazio sem busca) */
+const vozesDaBusca = shallowRef(new Map())
+/* a linha embaixo do nome: o principal título (no filtro Parecidos, com quem parece; na busca por personagem, o papel) */
+const linhaDe = (d) => {
+  if (filtro.value === 'parecidos') return resumoDoParecido(parecidos.value.get(d.id))
+  return linhaDoPersonagem(vozesDaBusca.value.get(String(d.id))) || d.titulos[0] || ''
+}
 const listaDubladores = useListaPesquisavel(lista, {
   // o nome do índice, não o do complemento: o texto de busca dos ~8 mil é montado uma vez só (com o
   // complemento, cada página de 48 que carregava as fotos refazia o texto de todos)
@@ -78,9 +91,33 @@ const listaDubladores = useListaPesquisavel(lista, {
     parecido: parecidos.value.has(d.id),
     falecido: Boolean(d.falecido),
   }),
+  incluir: (d) => vozesDaBusca.value.has(String(d.id)),
+  prioridade: (d, palavras) => prioridadeNaBusca(d, palavras, vozesDaBusca.value),
   porPagina: 48,
 })
 watch([filtro, ordem], () => listaDubladores.voltarAoInicio())
+
+// a busca por personagem: espera parar de digitar; uma resposta atrasada não troca a mais nova
+let rodada = 0
+watch(listaDubladores.busca, (texto) => {
+  rodada++
+  if (String(texto || '').trim().length < 3 && vozesDaBusca.value.size) vozesDaBusca.value = new Map()
+})
+watchDebounced(listaDubladores.busca, async (texto) => {
+  const minha = rodada
+  const termo = String(texto || '').trim()
+  const papeis = termo.length >= 3 ? await buscarPersonagens(termo).catch(() => []) : []
+  if (minha === rodada) vozesDaBusca.value = vozesDosPersonagens(papeis)
+}, { debounce: 300, immediate: true })
+
+// filtro, ordem e busca na URL (o link abre igual; o padrão não aparece)
+const { lerDaUrl } = useEstadoNaUrl({
+  filtro: { valor: filtro, padrao: 'todos', validos: () => filtros.value.map((f) => f.id) },
+  ordem: { valor: ordem, padrao: ORDENS_DUBLADORES[0].id, validos: ORDENS_DUBLADORES.map((o) => o.id) },
+  q: { valor: listaDubladores.busca, padrao: '', validos: null, espera: 500 },
+})
+// o filtro de admin na URL só vale depois que a conta carrega
+watch(ehAdmin, (admin) => { if (admin) lerDaUrl() })
 
 // complemento (nome/foto) só de quem está na tela
 watch(

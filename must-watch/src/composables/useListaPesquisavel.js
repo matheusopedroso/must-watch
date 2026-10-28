@@ -9,6 +9,10 @@
  *
  *   const { busca, filtrados, visiveis, restantes, aproximado, carregarMais, voltarAoInicio, limpar } =
  *     useListaPesquisavel(itens, { textoDe: (item) => [item.nome, ...], filtro: (item) => bool })
+ *
+ * Com busca, dá para ainda (Dubladores, busca por personagem):
+ *   incluir(item) → bool                  entra mesmo sem o texto bater (ex.: dubla o personagem buscado)
+ *   prioridade(item, palavras) → número    menor vem antes; empate mantém a ordem da lista
  */
 import { computed, ref, shallowRef, watch } from 'vue'
 
@@ -19,7 +23,7 @@ export const normalizarBusca = (valor) => String(valor || '')
 // palavras curtas demais não entram nos parecidos (uma letra errada em "ana" vira qualquer coisa)
 const MINIMO_PARECIDOS = 4
 
-export function useListaPesquisavel(itens, { textoDe, filtro = null, porPagina = 20 } = {}) {
+export function useListaPesquisavel(itens, { textoDe, filtro = null, porPagina = 20, incluir = null, prioridade = null } = {}) {
   const busca = ref('')
   const quantidade = ref(porPagina)
 
@@ -32,9 +36,16 @@ export function useListaPesquisavel(itens, { textoDe, filtro = null, porPagina =
   // todas as palavras, em qualquer ordem
   const exatos = computed(() => {
     const palavras = normalizarBusca(busca.value).split(/\s+/).filter(Boolean)
-    return indexados.value
-      .filter(({ item, texto }) => (!filtro || filtro(item)) && palavras.every((p) => texto.includes(p)))
+    const comBusca = palavras.length > 0
+    const lista = indexados.value
+      .filter(({ item, texto }) => (!filtro || filtro(item))
+        && (palavras.every((p) => texto.includes(p)) || (comBusca && incluir && incluir(item))))
       .map(({ item }) => item)
+    if (!comBusca || !prioridade) return lista
+    return lista
+      .map((item, i) => [prioridade(item, palavras), i, item])
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+      .map((x) => x[2])
   })
 
   // parecidos: só quando a busca exata não acha nada (o índice é montado na primeira vez e

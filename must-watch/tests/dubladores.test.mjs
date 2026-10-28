@@ -46,3 +46,18 @@ test('mensagens: wiki, confirmação e aviso de exclusão', () => {
   assert.equal(avisoExcluido('Ana', 3), 'Ana excluído de 3 dublagens')
 })
 
+
+test('busca por personagem: a primeira voz de cada um e a linha do cartão', async () => {
+  const { vozesDosPersonagens, linhaDoPersonagem, prioridadeNaBusca } = await import('@/utils/dubladores')
+  const vozes = vozesDosPersonagens([
+    { personagem: 'Goku', obra: { titulo: 'Dragon Ball Z' }, vozes: [{ id: 10, nome: 'A' }, { id: '11', nome: 'B' }] },
+    { personagem: 'Goku (criança)', obra: { titulo: 'Dragon Ball' }, vozes: [{ id: '10', nome: 'A' }] },
+    null,
+  ])
+  assert.deepEqual([...vozes.keys()], ['10', '11'])
+  assert.equal(linhaDoPersonagem(vozes.get('10')), 'Voz de Goku · Dragon Ball Z')
+  assert.equal(linhaDoPersonagem(null), '')
+  assert.equal(prioridadeNaBusca({ id: '99', nome: 'Gokú Lima' }, ['goku'], vozes), 0)
+  assert.equal(prioridadeNaBusca({ id: '10', nome: 'A' }, ['goku'], vozes), 1)
+  assert.equal(prioridadeNaBusca({ id: '12', nome: 'C' }, ['goku'], vozes), 2)
+})

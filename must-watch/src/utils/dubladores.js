@@ -102,3 +102,32 @@ export const resumoDoParecido = (alvo) => (alvo ? `Parecido com ${alvo.nome} (${
 
 /* a ordem da tela de Dubladores: a mesma dos Estúdios (utils/ordemPorTitulos.js) */
 export { ORDENS_POR_TITULOS as ORDENS_DUBLADORES, ordenarPorTitulos as ordenarDubladores } from './ordemPorTitulos'
+
+/* ─── busca por personagem na tela de Dubladores ("Goku" acha quem dubla o Goku) ─── */
+
+const semAcento = (v) => String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+
+/*
+ * Os personagens achados (utils/personagens.js → personagensDaBusca: já vêm na ordem certa) →
+ * Map id do dublador → { personagem, titulo }: o primeiro papel de cada voz.
+ */
+export function vozesDosPersonagens(papeis = []) {
+  const vozes = new Map()
+  for (const p of papeis) {
+    for (const v of p?.vozes || []) {
+      const id = String(v?.id ?? '')
+      if (id && !vozes.has(id)) vozes.set(id, { personagem: p.personagem, titulo: p.obra?.titulo || '' })
+    }
+  }
+  return vozes
+}
+
+/* a ordem com busca: o nome bate → quem dubla o personagem → o resto (título ou estúdio) */
+export function prioridadeNaBusca(d, palavras, vozes) {
+  const nome = semAcento(d?.nome)
+  if (palavras.every((p) => nome.includes(p))) return 0
+  return vozes?.has(String(d?.id)) ? 1 : 2
+}
+
+/* a linha embaixo do nome: "Voz de Goku · Dragon Ball Z" */
+export const linhaDoPersonagem = (papel) => (papel ? [`Voz de ${papel.personagem}`, papel.titulo].filter(Boolean).join(' · ') : '')
