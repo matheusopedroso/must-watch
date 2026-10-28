@@ -132,6 +132,28 @@ function fotoRedonda(ctx, img, cx, cy, raio, cor) {
   ctx.stroke()
 }
 
+/* o logo do estúdio inteiro (sem cortar), centrado num quadro claro com a borda na cor; sem logo, o quadro vazio */
+function logoNoQuadro(ctx, img, x, y, lado, cor) {
+  ctx.save()
+  retanguloArredondado(ctx, x, y, lado, lado, 24)
+  ctx.fillStyle = CREME
+  ctx.fill()
+  ctx.clip()
+  if (img) {
+    const respiro = lado * 0.12
+    const caixa = lado - respiro * 2
+    const escala = Math.min(caixa / img.width, caixa / img.height)
+    const l = img.width * escala
+    const a = img.height * escala
+    ctx.drawImage(img, x + (lado - l) / 2, y + (lado - a) / 2, l, a)
+  }
+  ctx.restore()
+  ctx.strokeStyle = cor
+  ctx.lineWidth = 5
+  retanguloArredondado(ctx, x, y, lado, lado, 24)
+  ctx.stroke()
+}
+
 /* o "✓" redondo dos recursos */
 function marca(ctx, cx, cy, r, cor) {
   ctx.fillStyle = cor
@@ -165,6 +187,8 @@ function planejar(ctx, d, im, L) {
     if (im.logo) ctx.drawImage(im.logo, MARGEM, y, Math.round((logoA * 600) / 261), logoA)
     else { ctx.font = `800 56px ${FONTE_TITULO}`; ctx.fillStyle = d.cor; ctx.fillText('Must Watch', MARGEM, y + 72) }
     if (d.voz) fotoRedonda(ctx, im.foto, L - MARGEM - 60, y + logoA / 2, 60, d.cor)
+    // um estúdio: o logo num quadro claro (logo costuma ser escuro ou transparente) do outro lado
+    if (d.estudio) logoNoQuadro(ctx, im.foto, L - MARGEM - 132, y + logoA / 2 - 66, 132, d.cor)
     // as dublagens de um título: o pôster dele do outro lado da marca
     if (d.obra) {
       const l = 84
@@ -262,9 +286,11 @@ function planejar(ctx, d, im, L) {
     })
   }
 
-  if (d.voz) {
+  // a grade de pôsteres: os personagens da voz ou os títulos do estúdio (legenda embaixo de cada um)
+  const grade = d.voz || d.estudio
+  if (grade) {
     const colunas = d.formato === 'story' ? 3 : d.formato === 'quadrado' ? 5 : 4
-    const obras = d.voz.obras.slice(0, d.formato === 'story' ? 6 : colunas)
+    const obras = grade.obras.slice(0, d.formato === 'story' ? 6 : colunas)
     const linhas = Math.ceil(obras.length / colunas)
     const espaco = 16
     const l = (interno - espaco * (colunas - 1)) / colunas

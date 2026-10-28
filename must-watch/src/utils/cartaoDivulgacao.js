@@ -7,6 +7,8 @@
  *   app      o que é o Must Watch, com pôsteres em alta e três recursos
  *   numeros  o tamanho da base (títulos com dublagem, dubladores, estúdios)
  *   voz      uma voz (da semana ou qualquer outra) com os personagens que ela dublou
+ *   estudio  um estúdio com o logo, quantos títulos e vozes e alguns títulos dublados lá (o cartão
+ *            para o contato com o estúdio: Divulgação → Contatos → "Cartão")
  *   versoes  as dublagens brasileiras de um mesmo título, lado a lado (estúdio, ano e vozes)
  *   convite  um convite para alguém: o código e o QR que abre o link de entrada (Admin → Convites
  *            e Lista de espera levam para cá com o código já preenchido)
@@ -89,6 +91,14 @@ export const MODELOS = [
     chamada: 'Veja todos no Must Watch',
   },
   {
+    id: 'estudio',
+    rotulo: 'Um estúdio',
+    titulo: '{nome}',
+    subtitulo: '{titulos} títulos · {vozes} vozes',
+    texto: 'Alguns dos títulos dublados no estúdio.',
+    chamada: 'Veja todos no Must Watch',
+  },
+  {
     id: 'lista',
     rotulo: 'Peça seu convite',
     titulo: 'Quer entrar no beta?',
@@ -142,21 +152,31 @@ export const posteresDoMosaico = (itens = [], max = MAX_POSTERES_MOSAICO) =>
 export const obrasDaVoz = (voz, max = MAX_OBRAS_DA_VOZ) =>
   (voz?.obras || []).filter((o) => o?.poster).slice(0, max).map((o) => ({ poster: o.poster, personagem: String(o.personagem || o.titulo || '').trim() }))
 
-/* {nome} no texto vira o nome da voz */
+/* as obras do estúdio, com o título no lugar do personagem: [{ poster, personagem }] */
+export const obrasDoEstudio = (estudio, max = MAX_OBRAS_DA_VOZ) =>
+  (estudio?.obras || []).filter((o) => o?.poster).slice(0, max).map((o) => ({ poster: o.poster, personagem: String(o.titulo || '').trim() }))
+
 /*
- * {nome} vira o nome da voz; {titulo} e {n}, o título e quantas dublagens ele tem; {para}, o
- * primeiro nome de quem recebe o convite. Sem ele, o que
- * sobra na frente (", seu convite chegou") sai, e a frase começa com maiúscula.
+ * {nome} vira o nome da voz (ou do estúdio); {titulo} e {n}, o título e quantas dublagens ele
+ * tem; {titulos} e {vozes}, os números do estúdio ("1.200+"); {para}, o primeiro nome de quem
+ * recebe o convite. Sem ele, o que sobra na frente (", seu convite chegou") sai, e a frase começa
+ * com maiúscula. Número que falta leva junto o pedaço dele ("{titulos} títulos · {vozes} vozes"
+ * sem vozes vira "1.200+ títulos").
  */
-export function preencher(texto, voz, convite = null, obra = null) {
+export function preencher(texto, voz, convite = null, obra = null, estudio = null) {
   const para = (String(convite?.para || '').trim().split(/\s+/)[0] || '').replace(/[^\p{L}'-]/gu, '')
-  const limpo = String(texto || '')
-    .replaceAll('{nome}', voz?.nome || '')
+  let base = String(texto || '')
+  for (const campo of ['titulos', 'vozes']) {
+    const valor = numeroDeDivulgacao(estudio?.[campo])
+    base = valor ? base.replaceAll(`{${campo}}`, valor) : base.replace(new RegExp(`\\s*·?\\s*\\{${campo}\\}[^·]*`, 'g'), '')
+  }
+  const limpo = base
+    .replaceAll('{nome}', voz?.nome || estudio?.nome || '')
     .replaceAll('{para}', para)
     .replaceAll('{titulo}', obra?.titulo || '')
     .replaceAll('{n}', obra?.versoes?.length ? String(obra.versoes.length) : '')
     .replace(/\s+/g, ' ').trim()
-    .replace(/^[,·\s]+/, '')
+    .replace(/^[,·\s]+/, '').replace(/[·\s]+$/, '')
   return limpo.charAt(0).toLocaleUpperCase('pt-BR') + limpo.slice(1)
 }
 
@@ -170,11 +190,12 @@ export const codigoValido = (codigo) => CODIGO_CONVITE.test(String(codigo || '')
  */
 export function dadosDaDivulgacao({
   modelo = 'app', formato = 'feed', cor = CORES[0].cor, textos = {}, posteres = [], numeros = [], voz = null, convite = null, obra = null,
-  canal = 'instagram', pagina = null,
+  canal = 'instagram', pagina = null, estudio = null,
 } = {}) {
   const base = modeloPorId(modelo)
   const fmt = formatosDoModelo(modelo)[formato] ? formato : 'feed'
-  const t = (campo) => preencher(textos[campo] ?? base[campo], voz, convite, obra)
+  const doEstudio = base.id === 'estudio' ? estudio : null
+  const t = (campo) => preencher(textos[campo] ?? base[campo], base.id === 'voz' ? voz : null, convite, obra, doEstudio)
   const dados = {
     modelo: base.id,
     formato: fmt,
@@ -190,6 +211,8 @@ export function dadosDaDivulgacao({
     recursos: base.id === 'app' ? RECURSOS_DO_APP : [],
     numeros: base.id === 'numeros' ? numeros.slice(0, 3) : [],
     voz: base.id === 'voz' && voz?.nome ? { nome: voz.nome, foto: voz.foto || null, obras: obrasDaVoz(voz) } : null,
+    // o estúdio: o logo no canto (no lugar da foto da voz) e os títulos na mesma grade dos personagens
+    estudio: doEstudio?.nome ? { id: doEstudio.id || '', nome: doEstudio.nome, logo: doEstudio.logo || null, obras: obrasDoEstudio(doEstudio) } : null,
     obra: base.id === 'versoes' && obra?.versoes?.length >= 2
       ? { titulo: obra.titulo, ano: obra.ano || '', poster: obra.poster || null, versoes: obra.versoes.slice(0, MAX_VERSOES_CARTAO) }
       : null,
@@ -205,6 +228,7 @@ export function dadosDaDivulgacao({
   if (!dados.titulo) return null
   if (base.id === 'numeros' && !dados.numeros.length) return null
   if (base.id === 'voz' && !dados.voz?.obras.length) return null
+  if (base.id === 'estudio' && !dados.estudio?.obras.length) return null
   if (base.id === 'convite' && !dados.convite) return null
   if (base.id === 'versoes' && !dados.obra) return null
   return dados
@@ -214,7 +238,7 @@ export function dadosDaDivulgacao({
 export function nomeDoArquivo(dados) {
   const slug = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
   const pagina = dados?.pagina ? ['carrossel', `${dados.pagina.atual}-de-${dados.pagina.total}`] : []
-  return ['must-watch', ...pagina, dados?.modelo, dados?.voz ? slug(dados.voz.nome) : '', dados?.obra ? slug(dados.obra.titulo) : '', dados?.convite ? slug(dados.convite.codigo) : '', dados?.formato].filter(Boolean).join('-')
+  return ['must-watch', ...pagina, dados?.modelo, dados?.voz ? slug(dados.voz.nome) : '', dados?.estudio ? slug(dados.estudio.nome) : '', dados?.obra ? slug(dados.obra.titulo) : '', dados?.convite ? slug(dados.convite.codigo) : '', dados?.formato].filter(Boolean).join('-')
 }
 
 /* ─── uma voz qualquer: os personagens para escolher ─── */
@@ -252,6 +276,22 @@ export function escolhaInicialDeObras(lista = [], max = MAX_OBRAS_DA_VOZ) {
   return [...primeiro, ...depois].slice(0, max).map((o) => `${o.chave}|${o.personagem}`)
 }
 export const idDaObra = (o) => `${o.chave}|${o.personagem}`
+
+/* ─── um estúdio: os títulos para escolher ─── */
+
+/*
+ * Os títulos do estúdio (o resumo da página dele: obras e dubladores com as chaves) prontos para o
+ * cartão: só com pôster, os com mais vozes do estúdio primeiro (os grandes elencos, que o público
+ * reconhece) e, no empate, os mais novos. → [{ chave, titulo, poster, ano, vozes }]
+ */
+export function titulosDoEstudio(obras = [], dubladores = []) {
+  const vozes = new Map()
+  for (const d of dubladores || []) for (const c of d?.obras || []) vozes.set(c, (vozes.get(c) || 0) + 1)
+  return (obras || [])
+    .filter((o) => o?.chave && o.poster && o.titulo)
+    .map((o) => ({ chave: String(o.chave), titulo: String(o.titulo), poster: o.poster, ano: String(o.ano || '').slice(0, 4), vozes: vozes.get(o.chave) || 0 }))
+    .sort((a, b) => b.vozes - a.vozes || b.ano.localeCompare(a.ano))
+}
 
 /* busca na lista de dubladores (nome sem acento, os que mais dublaram primeiro) */
 export function buscarVozes(lista = [], texto = '', max = 6) {

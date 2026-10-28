@@ -43,8 +43,9 @@ export async function gerarImagemDivulgacao(d) {
   const { gerarCartaoDivulgacao } = await import('@/services/cartaoDivulgacao')
   return gerarCartaoDivulgacao(d, {
     posteres: d.posteres.map((p) => imagem(p, 'c')),
-    foto: d.voz ? imagem(d.voz.foto, 'm') : null,
-    obras: d.voz ? d.voz.obras.map((o) => imagem(o.poster, 'c')) : [],
+    // o estúdio: o logo como está (é um endereço inteiro, não um caminho do TMDB)
+    foto: d.voz ? imagem(d.voz.foto, 'm') : d.estudio?.logo || null,
+    obras: (d.voz || d.estudio)?.obras.map((o) => imagem(o.poster, 'c')) || [],
     capa: d.obra ? imagem(d.obra.poster, 'c') : null,
   })
 }

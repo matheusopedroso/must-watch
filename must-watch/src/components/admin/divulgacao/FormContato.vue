@@ -3,12 +3,14 @@
  * Divulgação → Contatos: o formulário de um contato (novo ou edição), aberto no próprio cartão.
  * As redes pedem só o @; "Página no app" liga o contato a um dublador do Must Watch (busca na
  * lista de dubladores que o app já guarda, 1 dia de cache): com ela, a mensagem pronta leva o link.
+ * No tipo Estúdio, a página é a do estúdio (busca na lista de estúdios, também com 1 dia de cache).
  * Emite salvar(dados) com o que utils/contatosDivulgacao.js valida, ou cancelar.
  */
 import { computed, reactive, ref, watch } from 'vue'
 import { useDubladoresStore } from '@/stores/dubladores'
+import { useEstudiosStore } from '@/stores/estudios'
 import { buscarVozes } from '@/utils/cartaoDivulgacao'
-import { PRIORIDADES, REDES, TIPOS, handlesDasRedes, redesDoFormulario } from '@/utils/contatosDivulgacao'
+import { PRIORIDADES, REDES, TIPOS, buscarEstudios, handlesDasRedes, redesDoFormulario } from '@/utils/contatosDivulgacao'
 
 const props = defineProps({
   contato: { type: Object, default: null }, // null = novo
@@ -27,6 +29,7 @@ const campos = reactive({
   motivo: c.motivo || '',
   fonte: c.fonte || '',
   pessoaId: c.pessoaId || null,
+  estudioId: c.estudioId || null,
   ...handlesDasRedes(c.redes),
 })
 const prefixo = `contato-${c.id || 'novo'}`
@@ -42,6 +45,21 @@ if (campos.pessoaId) dubladores.carregar()
 function ligar(d) {
   campos.pessoaId = String(d.id)
   busca.value = ''
+}
+
+/* estúdio do app: o nome do ligado e a busca para ligar outro */
+const estudios = useEstudiosStore()
+const buscaEstudio = ref('')
+watch(buscaEstudio, (t) => { if (t.trim().length >= 2) estudios.carregar() })
+const estudiosAchados = computed(() => buscarEstudios(estudios.itens, buscaEstudio.value))
+const estudioLigado = computed(() => (campos.estudioId
+  ? estudios.itens.find((e) => e.id === campos.estudioId)?.nome || campos.estudioId
+  : ''))
+if (campos.estudioId) estudios.carregar()
+function ligarEstudio(e) {
+  campos.estudioId = e.id
+  if (!campos.nome.trim()) campos.nome = e.nome
+  buscaEstudio.value = ''
 }
 
 function enviar() {
@@ -101,6 +119,18 @@ function enviar() {
           <button v-for="d in resultados" :key="d.id" class="chip" type="button" @click="ligar(d)">{{ d.nome }}</button>
         </div>
       </div>
+
+      <div v-else-if="campos.tipo === 'estudio'" class="largo d-grid gap-sx">
+        <span class="rotulo-campo">Página no app</span>
+        <div v-if="campos.estudioId" class="d-flex flex-wrap align-center gap-sx">
+          <span class="selo ok">{{ estudioLigado }}</span>
+          <button class="link" type="button" @click="campos.estudioId = null">desligar</button>
+        </div>
+        <input :id="`${prefixo}-estudio`" v-model="buscaEstudio" type="search" placeholder="Buscar o estúdio no app para ligar a página" aria-label="Buscar estúdio no app" />
+        <div v-if="estudiosAchados.length" class="d-flex flex-wrap gap-sx">
+          <button v-for="e in estudiosAchados" :key="e.id" class="chip" type="button" @click="ligarEstudio(e)">{{ e.nome }}<template v-if="e.obras"> · {{ e.obras }}</template></button>
+        </div>
+      </div>
     </div>
 
     <div class="d-flex flex-wrap gap-sx justify-end">
@@ -114,7 +144,6 @@ function enviar() {
 .campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .campos .largo { grid-column: 1 / -1; }
 .campos textarea { min-height: 64px; padding: 8px 16px; resize: vertical; line-height: 1.5; }
-.rotulo-campo { color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .selo.ok { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
 .link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; }
 @media (max-width: 560px) {

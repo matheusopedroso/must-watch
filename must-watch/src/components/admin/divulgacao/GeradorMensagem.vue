@@ -5,9 +5,12 @@
  * de dubladores/{id}, guardada na sessão) e, se o modelo pede, gera o convite (1 uso, 30 dias, volta
  * para a página dele). O texto pode ser editado antes de copiar. "Copiar e marcar" também move o
  * contato de etapa. Modelos e variáveis: utils/mensagensDivulgacao.js.
+ * Estúdio ligado: quantos títulos e vozes ele tem vêm da lista de estúdios que o app já guarda por
+ * 1 dia (stores/estudios.js) — sem leitura a mais no dia.
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useUiStore } from '@/stores/ui'
+import { useEstudiosStore } from '@/stores/estudios'
 import { rotuloDaEtapa } from '@/utils/contatosDivulgacao'
 import {
   MAX_DESTAQUES, destaquesIniciais, escreverMensagem, modeloPorId, modeloSugerido, modelosDoTipo, personagensDaCarreira, variaveisDoContato,
@@ -41,6 +44,11 @@ onMounted(async () => {
   }
 })
 const destaques = computed(() => carreira.value.filter((o) => escolhidos.value.includes(o.chave)))
+
+/* o estúdio ligado: os números dele, da lista de estúdios (cache de 1 dia) */
+const estudios = useEstudiosStore()
+const estudio = computed(() => (props.contato.estudioId ? estudios.itens.find((e) => e.id === props.contato.estudioId) || null : null))
+onMounted(() => { if (props.contato.estudioId) estudios.carregar() })
 // os mais conhecidos nem sempre são os mais novos: busca pela obra ou pelo personagem (utils/escolhaPersonagens.js)
 const buscaPersonagem = ref('')
 const visiveis = computed(() => personagensVisiveis(carreira.value, { busca: buscaPersonagem.value, escolhidos: escolhidos.value }))
@@ -70,7 +78,7 @@ async function gerarConvite() {
 
 /* o texto: segue o modelo até ser editado à mão; trocar de modelo volta a seguir */
 const gerado = computed(() => escreverMensagem(modeloId.value, variaveisDoContato(props.contato, {
-  carreira: carreira.value, destaques: destaques.value, convite: convite.value,
+  carreira: carreira.value, destaques: destaques.value, convite: convite.value, estudio: estudio.value,
 })))
 const texto = ref('')
 const editado = ref(false)
@@ -79,7 +87,7 @@ watch(modeloId, () => { editado.value = false; texto.value = gerado.value })
 const restaurar = () => { editado.value = false; texto.value = gerado.value }
 
 const faltaConvite = computed(() => modelo.value?.convite && !convite.value)
-const semPagina = computed(() => props.contato.tipo === 'dublador' && !props.contato.pessoaId)
+const semPagina = computed(() => (props.contato.tipo === 'dublador' && !props.contato.pessoaId) || (props.contato.tipo === 'estudio' && !props.contato.estudioId))
 const perfil = computed(() => props.contato.redes?.[0] || null)
 const id = `mensagem-${props.contato.id}`
 
@@ -130,7 +138,8 @@ async function obrasDoDublador(id) {
     </div>
 
     <p v-if="semPagina" class="aviso">
-      Sem página ligada: a mensagem sai sem o link e sem os personagens. Use "editar" para ligar o dublador do app.
+      <template v-if="contato.tipo === 'estudio'">Sem página ligada: a mensagem sai sem o link e sem os números. Use "editar" para ligar o estúdio do app.</template>
+      <template v-else>Sem página ligada: a mensagem sai sem o link e sem os personagens. Use "editar" para ligar o dublador do app.</template>
     </p>
     <div v-else-if="carregandoCarreira" class="detalhe">Lendo os personagens no app…</div>
     <div v-else-if="carreira.length" class="d-grid gap-sx">

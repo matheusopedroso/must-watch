@@ -165,3 +165,36 @@ test('prévia do link: formato só da voz (1200x630); em outro modelo volta para
   assert.equal(d.formato, 'link')
   assert.deepEqual(d.tamanho, FORMATOS.link)
 })
+
+test('um estúdio: nome e números no subtítulo, títulos na grade, logo no canto; sem título com pôster não monta', async () => {
+  const { dadosDaDivulgacao, preencher, nomeDoArquivo } = await import('@/utils/cartaoDivulgacao')
+  const estudio = {
+    id: 'delart', nome: 'Delart', logo: 'https://x/logo.webp', titulos: 1234, vozes: 456,
+    obras: [{ titulo: 'Shrek', poster: '/s.jpg' }, { titulo: 'Sem pôster', poster: null }, { titulo: 'Toy Story', poster: '/t.jpg' }],
+  }
+  const d = dadosDaDivulgacao({ modelo: 'estudio', estudio })
+  assert.equal(d.titulo, 'Delart')
+  assert.equal(d.subtitulo, '1.200+ títulos · 450+ vozes')
+  assert.deepEqual(d.estudio.obras, [{ poster: '/s.jpg', personagem: 'Shrek' }, { poster: '/t.jpg', personagem: 'Toy Story' }])
+  assert.equal(d.estudio.logo, 'https://x/logo.webp')
+  assert.equal(d.voz, null)
+  assert.equal(nomeDoArquivo(d), 'must-watch-estudio-delart-feed')
+  // número que falta sai com o pedaço dele
+  assert.equal(preencher('{titulos} títulos · {vozes} vozes', null, null, null, { titulos: 80 }), '80 títulos')
+  assert.equal(preencher('{titulos} títulos · {vozes} vozes', null, null, null, { vozes: 12 }), '12 vozes')
+  assert.equal(dadosDaDivulgacao({ modelo: 'estudio', estudio: { nome: 'X', obras: [] } }), null)
+  // os outros modelos não mudam com um estúdio por perto
+  assert.equal(dadosDaDivulgacao({ modelo: 'app', estudio }).estudio, null)
+})
+
+test('títulos do estúdio: só com pôster, os de mais vozes primeiro, no empate os mais novos', async () => {
+  const { titulosDoEstudio } = await import('@/utils/cartaoDivulgacao')
+  const obras = [
+    { chave: 'filme:1', titulo: 'Antigo', poster: '/a.jpg', ano: '1990' },
+    { chave: 'filme:2', titulo: 'Novo', poster: '/n.jpg', ano: '2024' },
+    { chave: 'filme:3', titulo: 'Elenco grande', poster: '/e.jpg', ano: '2001' },
+    { chave: 'filme:4', titulo: 'Sem pôster', poster: null, ano: '2025' },
+  ]
+  const dubladores = [{ obras: ['filme:3', 'filme:1'] }, { obras: ['filme:3'] }, { obras: ['filme:2'] }]
+  assert.deepEqual(titulosDoEstudio(obras, dubladores).map((o) => [o.titulo, o.vozes]), [['Elenco grande', 2], ['Novo', 1], ['Antigo', 1]])
+})

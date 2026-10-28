@@ -9,6 +9,8 @@
  * que o app já guarda por um dia (cobertura, dubladores, estúdios, destaques da semana).
  * Convite: /admin/divulgacao?modelo=convite&convite=MW-…&para=Ana já abre preenchido (é o
  * "Cartão" de Admin → Convites e da Lista de espera); dá também para gerar um código aqui.
+ * Um estúdio: ?modelo=estudio&estudio={slug} abre com ele escolhido (o "Cartão" de um contato do
+ * tipo Estúdio em Divulgação → Contatos): o logo, os números e alguns títulos dublados lá.
  * Prévia do link (formato só da voz, 1200×630): "Usar na prévia do link" publica a imagem no Storage
  * (previas/ator/{id}.jpg), e o link /ator/{id} passa a mostrá-la no WhatsApp/Facebook/X
  * (functions/previaLink.js). ?modelo=voz&voz={id}&formato=link abre pronto (Divulgação → Contatos).
@@ -18,6 +20,7 @@ import { useRoute } from 'vue-router'
 import { useArquivoImagem } from '@/composables/useArquivoImagem'
 import { gerarImagemDivulgacao, useMaterialDivulgacao } from '@/composables/useMaterialDivulgacao'
 import EscolhaConvite from '@/components/admin/divulgacao/EscolhaConvite.vue'
+import EscolhaEstudio from '@/components/admin/divulgacao/EscolhaEstudio.vue'
 import EscolhaTitulo from '@/components/admin/divulgacao/EscolhaTitulo.vue'
 import EscolhaVoz from '@/components/admin/divulgacao/EscolhaVoz.vue'
 import { CORES, FORMATOS, MODELOS, dadosDaDivulgacao, formatosDoModelo, modeloPorId, nomeDoArquivo } from '@/utils/cartaoDivulgacao'
@@ -31,6 +34,7 @@ const modelo = ref(MODELOS.some((m) => m.id === deQuery('modelo')) ? deQuery('mo
 const convite = ref(null)
 const voz = ref(null)
 const obra = ref(null)
+const estudio = ref(null)
 const seletor = ref(null) // o seletor aberto: diz o que falta
 const formato = ref(FORMATOS[deQuery('formato')] ? deQuery('formato') : 'feed')
 // a prévia do link é só da voz: trocando de modelo, volta para o feed
@@ -58,12 +62,14 @@ const dados = computed(() => dadosDaDivulgacao({
   formato: formato.value,
   cor: cor.value,
   textos: editados[modelo.value],
-  // na voz, o mosaico é feito dos títulos dela
-  posteres: modelo.value === 'voz' ? (voz.value?.obras || []).map((o) => o.poster) : posteres.value,
+  // na voz, o mosaico é feito dos títulos dela; no estúdio, dos títulos dele
+  posteres: modelo.value === 'voz' ? (voz.value?.obras || []).map((o) => o.poster)
+    : modelo.value === 'estudio' ? estudio.value?.posteres || [] : posteres.value,
   numeros: numeros.value,
   voz: voz.value,
   convite: convite.value,
   obra: obra.value,
+  estudio: estudio.value,
 }))
 const faltando = computed(() => {
   if (dados.value) return ''
@@ -186,6 +192,7 @@ const proporcao = computed(() => `${FORMATOS[formato.value].largura} / ${FORMATO
         />
         <EscolhaVoz v-else-if="modelo === 'voz'" ref="seletor" @update:voz="voz = $event" />
         <EscolhaTitulo v-else-if="modelo === 'versoes'" ref="seletor" @update:obra="obra = $event" />
+        <EscolhaEstudio v-else-if="modelo === 'estudio'" ref="seletor" @update:estudio="estudio = $event" />
       </div>
     </section>
 
@@ -204,6 +211,7 @@ const proporcao = computed(() => `${FORMATOS[formato.value].largura} / ${FORMATO
           <input v-else class="campo w-full" type="text" :maxlength="c.max" :value="valorDe(c.id)" @input="editar(c.id, $event.target.value)" />
         </label>
         <p v-if="modelo === 'voz'" class="dica">{nome} vira o nome da voz. Título longo diminui sozinho antes de cortar.</p>
+        <p v-else-if="modelo === 'estudio'" class="dica">{nome} vira o nome do estúdio; {titulos} e {vozes}, quantos títulos e vozes ele tem (arredondados, com "+").</p>
         <p v-else-if="modelo === 'versoes'" class="dica">{titulo} vira o nome do título e {n}, quantas dublagens ele tem. Título longo diminui sozinho antes de cortar.</p>
         <div class="d-flex flex-wrap align-center gap-sx">
           <button v-if="mexido" class="btn-secundario" type="button" @click="restaurar">Restaurar textos</button>

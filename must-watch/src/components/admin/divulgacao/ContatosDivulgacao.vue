@@ -4,7 +4,8 @@
  * conversa. O funil no topo conta e filtra por etapa; quem recebeu mensagem há 6 dias ou mais sobe
  * com "hora do follow-up". "Escrever mensagem" abre o gerador (GeradorMensagem.vue): modelo por
  * etapa, já com o nome, os personagens no app, o link da página aberta e o convite. Ligado a um
- * dublador do app, o contato também ganha o atalho para o cartão da voz.
+ * dublador do app, o contato também ganha o atalho para o cartão da voz; ligado a um estúdio do app
+ * (tipo Estúdio), o atalho para o cartão do estúdio.
  * Cada mudança de etapa entra no histórico do contato, com a mensagem usada: o painel "Respostas"
  * mostra qual primeira mensagem responde mais. Ao abrir: quem usou o convite que recebeu vai sozinho
  * para "Entrou no app" (1 consulta aos convites), e dubladores com o mesmo nome de um do app podem
@@ -22,7 +23,7 @@ import HojeContatos from '@/components/admin/divulgacao/HojeContatos.vue'
 import SugestoesContatos from '@/components/admin/divulgacao/SugestoesContatos.vue'
 import * as repoContatosDivulgacao from '@/repositorios/contatosDivulgacao'
 import {
-  ETAPAS, TIPOS, comEvento, contatoDaSugestao, contagemPorEtapa, contatosVisiveis, diasDesde, entraramPeloConvite, horaDoFollowup, linkDaPagina,
+  ETAPAS, TIPOS, comEvento, contatoDaSugestao, contagemPorEtapa, contatosVisiveis, diasDesde, entraramPeloConvite, horaDoFollowup, linkDaPagina, linkDoEstudio,
   mudancaDeEtapa, paginasParaLigar, porcentagem, respostasPorModelo, rotuloDaPrioridade, rotuloDoTipo, textoDoEvento,
 } from '@/utils/contatosDivulgacao'
 import { modeloPorId } from '@/utils/mensagensDivulgacao'
@@ -313,7 +314,8 @@ const ultimoContato = (c) => {
             </div>
             <div class="d-flex flex-wrap gap-default detalhe">
               <a v-if="c.pessoaId" :href="linkDaPagina(c.pessoaId)" target="_blank" rel="noopener">Página no app</a>
-              <span v-else-if="c.tipo === 'dublador'">Sem página ligada</span>
+              <a v-else-if="c.estudioId" :href="linkDoEstudio(c.estudioId)" target="_blank" rel="noopener">Página no app</a>
+              <span v-else-if="c.tipo === 'dublador' || c.tipo === 'estudio'">Sem página ligada</span>
               <a v-if="c.fonte" :href="c.fonte" target="_blank" rel="noopener">Fonte</a>
             </div>
             <details v-if="historicoDe(c).length" class="historico detalhe">
@@ -332,6 +334,11 @@ const ultimoContato = (c) => {
                 v-if="c.pessoaId" class="link"
                 :to="{ name: 'divulgacao', query: { aba: 'cartoes', modelo: 'voz', voz: c.pessoaId, formato: 'link' } }"
               >prévia do link</RouterLink>
+              <!-- estúdio: o cartão dele (Divulgação → Cartões → Um estúdio, já escolhido) -->
+              <RouterLink
+                v-if="c.estudioId" class="btn-secundario"
+                :to="{ name: 'divulgacao', query: { aba: 'cartoes', modelo: 'estudio', estudio: c.estudioId } }"
+              >Cartão</RouterLink>
               <button class="link" type="button" @click="editando = c.id; escrevendo = null">editar</button>
               <button class="link" type="button" :disabled="ocupado === c.id" @click="apagar(c)">tirar</button>
             </div>

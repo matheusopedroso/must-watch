@@ -8,7 +8,7 @@
  */
 import { EMAIL_CONTATO, origemPublica } from '@/utils/dominio'
 import { linkDoConvite } from '@/utils/listaEspera'
-import { linkDaPagina } from '@/utils/contatosDivulgacao'
+import { linkDoContato } from '@/utils/contatosDivulgacao'
 import { ordenarPorDestaque, personagemDeDestaque } from '@/utils/personagem'
 
 export const MAX_DESTAQUES = 3
@@ -51,12 +51,19 @@ export function destaquesIniciais(carreira = [], max = 2) {
 /* "Penelope em Bridgerton e Young-Hee em Round 6" */
 export const textoDosDestaques = (escolhidos = []) => juntar(escolhidos.map((o) => `${o.personagem} em ${o.titulo}`))
 
-/* ─── as variáveis que os modelos usam ─── */
-export function variaveisDoContato(c = {}, { carreira = [], destaques = [], convite = '', origem = origemPublica() } = {}) {
-  const pagina = linkDaPagina(c.pessoaId, origem)
-  const volta = c.pessoaId ? `/ator/${encodeURIComponent(c.pessoaId)}` : ''
+/*
+ * ─── as variáveis que os modelos usam ───
+ * estudio: { obras, vozes } do estúdio ligado (a lista de estúdios que o app guarda por 1 dia)
+ */
+export function variaveisDoContato(c = {}, { carreira = [], destaques = [], convite = '', origem = origemPublica(), estudio = null } = {}) {
+  const pagina = linkDoContato(c, origem)
+  const volta = c.pessoaId ? `/ator/${encodeURIComponent(c.pessoaId)}` : c.estudioId ? `/estudio/${encodeURIComponent(c.estudioId)}` : ''
+  const numero = (n) => (Number(n) > 0 ? Number(n).toLocaleString('pt-BR') : '')
   return {
-    nome: primeiroNome(c.nome),
+    // estúdio: o nome inteiro ("Delart"); gente: o primeiro nome
+    nome: c.tipo === 'estudio' ? String(c.nome || '').trim() : primeiroNome(c.nome),
+    titulos: numero(estudio?.obras),
+    vozes: numero(estudio?.vozes),
     total: carreira.length,
     destaques: textoDosDestaques(destaques),
     papeis: String(c.papeis || '').trim(),
@@ -73,6 +80,12 @@ function trabalhos(v) {
   return qtd || v.destaques || ''
 }
 
+/* "523 títulos dublados e 310 vozes que passaram pelo estúdio" */
+function numerosDoEstudio(v) {
+  const partes = [v.titulos && `${v.titulos} títulos dublados`, v.vozes && `${v.vozes} vozes que passaram pelo estúdio`].filter(Boolean)
+  return juntar(partes)
+}
+
 /* ─── os modelos ─── */
 export const MODELOS = [
   {
@@ -85,6 +98,17 @@ export const MODELOS = [
     ),
   },
   {
+    id: 'estudio', rotulo: 'Página do estúdio', tipos: ['estudio'], etapa: 'enviada',
+    texto: (v) => linhas(
+      `Oi, pessoal da ${v.nome}! Tudo bem?`,
+      `Estou fazendo o Must Watch, um app sobre a dublagem brasileira, e a ${v.nome} tem uma página lá${numerosDoEstudio(v) ? `: ${numerosDoEstudio(v)}` : ''}.`,
+      'Os dados vêm da Dublagem Wiki e de fichas, então pode faltar coisa ou ter erro. Se quiserem, completo com o logo, a descrição e o site de vocês, e corrijo o que estiver errado.',
+      v.pagina && `A página abre sem cadastro: ${v.pagina}`,
+      'Também posso mandar uma imagem pronta do estúdio para vocês postarem.',
+      `Se for melhor por e-mail: ${EMAIL_CONTATO}`,
+    ),
+  },
+  {
     id: 'pauta', rotulo: 'Pauta com dados', tipos: ['canal', 'podcast', 'outro'], etapa: 'enviada',
     texto: (v) => linhas(
       `Oi, ${v.nome}! Acompanho o conteúdo de vocês sobre dublagem${v.papeis ? ` (${v.papeis})` : ''}.`,
@@ -94,7 +118,7 @@ export const MODELOS = [
     ),
   },
   {
-    id: 'followup', rotulo: 'Follow-up', tipos: ['dublador', 'canal', 'podcast', 'outro'], etapa: 'followup',
+    id: 'followup', rotulo: 'Follow-up', tipos: ['dublador', 'estudio', 'canal', 'podcast', 'outro'], etapa: 'followup',
     texto: (v) => linhas(
       `Oi, ${v.nome}! Passando de novo só para saber se você viu a mensagem.`,
       v.pagina
@@ -104,7 +128,7 @@ export const MODELOS = [
     ),
   },
   {
-    id: 'convite', rotulo: 'Convite para o beta', tipos: ['dublador', 'canal', 'podcast', 'outro'], etapa: 'respondeu', convite: true,
+    id: 'convite', rotulo: 'Convite para o beta', tipos: ['dublador', 'estudio', 'canal', 'podcast', 'outro'], etapa: 'respondeu', convite: true,
     texto: (v) => linhas(
       `Que bom que você gostou, ${v.nome}!`,
       'O Must Watch ainda está em beta fechado, só com convite. Separei um para você, vale por 30 dias:',
@@ -114,7 +138,7 @@ export const MODELOS = [
     ),
   },
   {
-    id: 'corrigido', rotulo: 'Correção feita', tipos: ['dublador'], etapa: 'respondeu',
+    id: 'corrigido', rotulo: 'Correção feita', tipos: ['dublador', 'estudio'], etapa: 'respondeu',
     texto: (v) => linhas(
       `Prontinho, ${v.nome}! Já corrigi a sua página. Muito obrigado por avisar, isso ajuda demais a deixar os créditos certos.`,
       v.pagina,

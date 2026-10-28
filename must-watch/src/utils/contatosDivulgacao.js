@@ -4,7 +4,8 @@
  * gravação services/firebase/contatosDivulgacao.js. Testes em tests/contatos-divulgacao.test.mjs.
  *
  *   contatosDivulgacao/{id} → { nome, tipo, prioridade, papeis, seguidores, redes: [{ rede, handle, url }],
- *     motivo, fonte, pessoaId, status, contatoEm, notas, convite, historico, criadoEm, atualizadoEm }
+ *     motivo, fonte, pessoaId, estudioId, status, contatoEm, notas, convite, historico, criadoEm, atualizadoEm }
+ *   pessoaId: o dublador do app (tipo dublador); estudioId: o estúdio do app (tipo estúdio, o slug)
  *   historico: [{ em, tipo: 'etapa' | 'convite', etapa?, modelo?, codigo?, automatico? }] (os 40 mais novos)
  */
 import { origemPublica } from '@/utils/dominio'
@@ -24,6 +25,7 @@ export const TIPOS = [
   { id: 'dublador', rotulo: 'Dublador' },
   { id: 'canal', rotulo: 'Canal ou página' },
   { id: 'podcast', rotulo: 'Podcast' },
+  { id: 'estudio', rotulo: 'Estúdio' },
   { id: 'outro', rotulo: 'Outro' },
 ]
 export const rotuloDoTipo = (id) => TIPOS.find((t) => t.id === id)?.rotulo || 'Outro'
@@ -197,6 +199,21 @@ export const entraramPeloConvite = (contatos = [], usos = {}) =>
 /* ─── a página do dublador no app (as mensagens: utils/mensagensDivulgacao.js) ─── */
 export const linkDaPagina = (pessoaId, origem = origemPublica()) =>
   (pessoaId ? `${origem}/ator/${encodeURIComponent(pessoaId)}?ref=dublador` : '')
+/* a página do estúdio no app (contato do tipo estúdio, ligado pelo slug) */
+export const linkDoEstudio = (estudioId, origem = origemPublica()) =>
+  (estudioId ? `${origem}/estudio/${encodeURIComponent(estudioId)}?ref=estudio` : '')
+/* a página do contato, seja ele dublador ou estúdio */
+export const linkDoContato = (c = {}, origem = origemPublica()) => linkDaPagina(c.pessoaId, origem) || linkDoEstudio(c.estudioId, origem)
+
+/* busca na lista de estúdios (nome sem acento; os com mais títulos primeiro) */
+export function buscarEstudios(lista = [], texto = '', max = 6) {
+  const termo = normal(texto).trim()
+  if (termo.length < 2) return []
+  return lista
+    .filter((e) => e?.id && normal(e.nome).includes(termo))
+    .sort((a, b) => Number(normal(b.nome).startsWith(termo)) - Number(normal(a.nome).startsWith(termo)) || (Number(b.obras) || 0) - (Number(a.obras) || 0))
+    .slice(0, max)
+}
 
 
 /* ─── gravar: o que o formulário manda vira um documento limpo ─── */
@@ -221,7 +238,9 @@ export function validarContato(entrada = {}) {
       seguidores: texto(entrada.seguidores, 60),
       motivo: texto(entrada.motivo, 400),
       fonte: urlValida(entrada.fonte),
-      pessoaId: texto(entrada.pessoaId, 40) || null,
+      // o estúdio guarda a página dele; os outros, a do dublador (como antes)
+      pessoaId: tipo !== 'estudio' ? texto(entrada.pessoaId, 40) || null : null,
+      estudioId: tipo === 'estudio' ? texto(entrada.estudioId, 80) || null : null,
     },
   }
 }
@@ -238,6 +257,7 @@ export const lerContato = (id, d = {}) => ({
   motivo: d.motivo || '',
   fonte: d.fonte || '',
   pessoaId: d.pessoaId || null,
+  estudioId: d.estudioId || null,
   status: ETAPAS_IDS.includes(d.status) ? d.status : 'abordar',
   contatoEm: Number(d.contatoEm) || null,
   notas: d.notas || '',
