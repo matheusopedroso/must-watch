@@ -8,7 +8,7 @@ import { rotuloTemporadas } from '@/utils/temporadas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useContaStore } from '@/stores/conta'
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { slugEstudio } from '@/utils/nomeEstudio'
 
@@ -39,6 +39,21 @@ watch(() => [props.aberto, props.lista], ([aberto, lista]) => {
   const ids = (lista || []).map(idDaPessoa).filter(Boolean)
   if (ids.length) pessoas.carregarVarios(ids)
 }, { immediate: true })
+
+/*
+ * "Ouvir": quem tem amostra de voz ganha o botão; abre o mesmo modal da página do dublador
+ * (components/pessoa/ModalAmostrasVoz.vue, só para ouvir — adicionar e tirar ficam na página dele).
+ * As amostras vêm no complemento que a lista já carrega: nenhuma leitura a mais. O modal só é
+ * baixado no primeiro toque.
+ */
+const ModalAmostrasVoz = defineAsyncComponent(() => import('@/components/pessoa/ModalAmostrasVoz.vue'))
+const amostrasDe = (d) => pessoas.complementoDe(idDaPessoa(d))?.amostras || []
+const ouvindo = ref(null) // { id, nome, amostras } — fica depois de fechar, para o modal sair animado
+const vendoAmostras = ref(false)
+function ouvir(d) {
+  ouvindo.value = { id: idDaPessoa(d), nome: d.nome, amostras: amostrasDe(d) }
+  vendoAmostras.value = true
+}
 
 /* Admin: puxar os dados do dublador pela Dublagem Wiki (mesma função da tela "Completar dubladores") */
 const conta = useContaStore()
@@ -106,8 +121,19 @@ async function puxarDaWiki(d) {
           <span v-if="d.observacao" class="observacao">{{ d.observacao }}</span>
         </div>
         <button
+          v-if="amostrasDe(d).length"
+          class="acao-redonda ouvir"
+          type="button"
+          :title="`Ouvir a voz de ${d.nome}`"
+          :aria-label="`Ouvir as amostras de voz de ${d.nome}`"
+          @click.stop="ouvir(d)"
+          @keydown.stop
+        >
+          <IconeApp nome="ouvir" />
+        </button>
+        <button
           v-if="ehAdmin"
-          class="puxar"
+          class="acao-redonda puxar"
           :class="estadoDe(d)"
           type="button"
           :disabled="estadoDe(d) === 'carregando'"
@@ -124,6 +150,15 @@ async function puxarDaWiki(d) {
     </div>
     <CreditoDublagem :url="fonte?.url || ''" />
   </ModalBase>
+
+  <ModalAmostrasVoz
+    v-if="ouvindo"
+    :aberto="vendoAmostras && aberto"
+    :pessoa-id="ouvindo.id"
+    :nome="ouvindo.nome"
+    :amostras="ouvindo.amostras"
+    @fechar="vendoAmostras = false"
+  />
 </template>
 
 <style scoped>
@@ -160,13 +195,16 @@ async function puxarDaWiki(d) {
 svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 .seta { width: 16px; height: 16px; flex: 0 0 auto; }
 .clicavel:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.puxar {
+/* os botões redondos no fim da linha: ouvir (todos) e puxar da wiki (admin) */
+.acao-redonda {
   display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 auto; padding: 0;
   border: 1px solid rgba(var(--cream-rgb), 0.12); border-radius: 50%; background: none; cursor: pointer;
 }
-.puxar svg { width: 15px; height: 15px; }
-.puxar:hover { border-color: var(--gold); }
-.puxar:hover svg { stroke: var(--gold); }
+.acao-redonda svg { width: 15px; height: 15px; }
+.acao-redonda:hover { border-color: var(--gold); }
+.acao-redonda:hover svg { stroke: var(--gold); }
+.ouvir { border-color: rgba(var(--gold-rgb), 0.45); }
+.ouvir :deep(svg) { stroke: var(--gold); fill: none; }
 .puxar.carregando { cursor: default; animation: pulsar 1s ease-in-out infinite; }
 .puxar.completado { border-color: rgba(var(--teal-rgb), 0.6); }
 .puxar.completado svg { stroke: var(--teal); }
