@@ -375,6 +375,7 @@ function compartilhar() {
       :aberto="cartaoAberto"
       :dados="dadosDoCartao"
       :cena-url="serie?.fundo ? imagemFundo(serie.fundo) : null"
+      :poster-url="temporada?.poster || serie?.poster ? imagem(temporada?.poster || serie.poster, 'g') : null"
       :dublador-url="dublagemDoCartao?.foto ? imagem(dublagemDoCartao.foto, 'm') : null"
       :nome-do-arquivo="nomeDoArquivoDoCartao"
       descricao="Seu progresso na temporada, a sua média nos episódios e quem dubla — numa imagem para postar."

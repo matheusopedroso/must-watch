@@ -503,6 +503,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
     :aberto="cartaoAberto"
     :dados="dadosDoCartao"
     :cena-url="midia?.fundo ? imagemFundo(midia.fundo) : null"
+    :poster-url="midia?.poster ? imagem(midia.poster, 'g') : null"
     :dublador-url="dublagemDoCartao?.foto ? imagem(dublagemDoCartao.foto, 'm') : null"
     :nome-do-arquivo="nomeDoArquivoDoCartao"
     :descricao="descricaoDoCartao"

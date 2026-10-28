@@ -401,6 +401,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
     :aberto="cartaoAberto"
     :dados="dadosDoCartao"
     :cena-url="episodio?.imagem ? imagemFundo(episodio.imagem) : (serie?.backdrop_path ? imagemFundo(serie.backdrop_path) : null)"
+    :poster-url="serie?.poster_path ? imagem(serie.poster_path, 'g') : null"
     :dublador-url="dublagemDoCartao?.foto ? imagem(dublagemDoCartao.foto, 'm') : null"
     :nome-do-arquivo="nomeDoArquivoDoCartao"
     @fechar="cartaoAberto = false"

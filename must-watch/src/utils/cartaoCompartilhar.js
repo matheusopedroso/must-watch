@@ -3,7 +3,7 @@
  * uma temporada ou de fechar uma série.
  *
  * Aqui mora só o que NÃO depende de navegador — o que entra no cartão e como o texto cabe —,
- * para dar para testar sem canvas. O desenho em si fica em services/cartaoImagem.js.
+ * para dar para testar sem canvas. O desenho em si fica em services/cartaoTitulo.js.
  *
  * O cartão é feito do que a PESSOA fez: a nota que ela deu, as palavras que ela escreveu, a
  * cor que ela escolheu no app. Pôster sozinho ninguém posta. E ele carrega a carta que só o

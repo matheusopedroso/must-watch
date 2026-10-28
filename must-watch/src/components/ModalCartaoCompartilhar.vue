@@ -2,7 +2,7 @@
 /*
  * A imagem de compartilhar: o cartão do episódio pronto para postar.
  *
- * Tudo acontece no navegador (services/cartaoImagem.js): nenhuma função, nenhuma leitura,
+ * Tudo acontece no navegador (services/cartaoTitulo.js): nenhuma função, nenhuma leitura,
  * nenhuma gravação. As imagens já estão no cache do app e a composição é local.
  *
  * O botão "Compartilhar" só aparece onde o aparelho sabe compartilhar ARQUIVO — no celular,
@@ -10,7 +10,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import ModalBase from './ModalBase.vue'
-import { gerarCartao } from '@/services/cartaoImagem'
+import { gerarCartao } from '@/services/cartaoTitulo'
 import { temCartao } from '@/utils/cartaoCompartilhar'
 import { useArquivoImagem } from '@/composables/useArquivoImagem'
 
@@ -18,6 +18,7 @@ const props = defineProps({
   aberto: { type: Boolean, default: false },
   dados: { type: Object, default: null },     // de dadosDoEpisodio/Filme/Temporada/Serie()
   cenaUrl: { type: String, default: null },   // já no tamanho grande, como a tela mostra
+  posterUrl: { type: String, default: null }, // o pôster ao lado do título (episódio: o da série)
   dubladorUrl: { type: String, default: null },
   nomeDoArquivo: { type: String, default: 'must-watch' },
   // o que a imagem mostra muda conforme a página (nota e tags; ou média e progresso)
@@ -63,7 +64,7 @@ async function gerar() {
     const aoAndar = (passo) => { etapa.value = passo }
     imagem.value = props.gerador
       ? await props.gerador({ aoAndar })
-      : await gerarCartao(props.dados, { cenaUrl: props.cenaUrl, dubladorUrl: props.dubladorUrl, aoAndar })
+      : await gerarCartao(props.dados, { cenaUrl: props.cenaUrl, posterUrl: props.posterUrl, dubladorUrl: props.dubladorUrl, aoAndar })
   } catch (e) {
     erro.value = e?.message || 'Não foi possível montar a imagem.'
   } finally {
@@ -102,8 +103,8 @@ const baixar = arquivo.baixar
     </div>
 
     <p v-if="imagem?.semCena" class="aj-nota">
-      A cena não pôde entrar na imagem (o site das imagens não liberou), então o cartão saiu só
-      com a cor e o texto.
+      A cena não pôde entrar na imagem (o site das imagens não liberou), então o cartão saiu sem
+      ela no fundo.
     </p>
 
     <div class="rodape d-flex justify-between align-center gap-default">

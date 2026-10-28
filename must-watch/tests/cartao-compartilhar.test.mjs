@@ -376,3 +376,14 @@ test('dublador do cartão: o primeiro conhecido entre os 3 primeiros do elenco',
   assert.equal(dublagemDoCartao(elenco.slice(2, 3), de), null) // o 4º não conta
   assert.equal(dublagemDoCartao(null, de), null)
 })
+
+test('ancorarEmbaixo: sobrando altura, desenha de novo com a folga e devolve a do conteúdo', async () => {
+  const { ancorarEmbaixo } = await import('@/services/cartaoImagem')
+  const folgas = []
+  const desenhar = (folga) => { folgas.push(folga); return 900 + folga }
+  assert.equal(ancorarEmbaixo(1080, desenhar), 900)
+  assert.deepEqual(folgas, [0, 180])
+  folgas.length = 0
+  assert.equal(ancorarEmbaixo(1080, (f) => { folgas.push(f); return 1300 }), 1300)
+  assert.deepEqual(folgas, [0]) // o conteúdo já passa da altura: uma passada só
+})

@@ -1,9 +1,9 @@
 /*
- * Desenha o cartão de compartilhar num canvas e devolve o PNG. Tudo no navegador: nenhuma
- * função, nenhuma leitura, nenhuma gravação — as imagens já estão no cache do app e a
- * composição é local. Gerar no servidor seria o caminho caro para o mesmo resultado.
- *
- * O que entra no cartão está em utils/cartaoCompartilhar.js, que é a parte testável.
+ * As peças dos cartões de imagem (compartilhar um título: services/cartaoTitulo.js; o dublador:
+ * services/cartaoDublador.js; Retrospectiva e Divulgação): carregar imagem sem sujar o canvas,
+ * texto que cabe, etiquetas, o fundo com a cena inteira, o pôster, a marca no rodapé e o PNG.
+ * Tudo no navegador: nenhuma função, nenhuma leitura, nenhuma gravação — as imagens já estão no
+ * cache do app e a composição é local. Gerar no servidor seria o caminho caro para o mesmo resultado.
  *
  * ─── Imagem de outro domínio no canvas ───────────────────────────────────────
  * Desenhar uma imagem de outra origem "suja" o canvas, e aí o navegador recusa exportar o
@@ -22,7 +22,7 @@
  * Em último caso, desiste daquela imagem: o cartão sai sem a cena, com a cor e o texto.
  */
 import { DOMINIO } from '@/utils/dominio'
-import { TAMANHOS, quebrarEmLinhas, textoDaMedia } from '@/utils/cartaoCompartilhar'
+import { TAMANHOS, quebrarEmLinhas } from '@/utils/cartaoCompartilhar'
 import { caminhoPelaPonte } from '@/utils/imagemPonte'
 
 // "Archivo Variable": a fonte do app (main.js, @fontsource-variable/archivo), com o 800 de verdade
@@ -116,194 +116,297 @@ export function etiqueta(ctx, texto, x, y, { fundo, cor, fonte, altura = 56, rai
   return largura
 }
 
-/* ─── o cartão ────────────────────────────────────────────────────────────── */
+/* ─── o fundo com a cena inteira (como o topo da página do título) ────────── */
+
+export const CREME = '#f4ede0'
+const ESCURO = '#0d0a07'
 
 /*
- * `dados` vem de dadosDoEpisodio(), dadosDoFilme(), dadosDaTemporada() ou dadosDaSerie() — o
- * desenho não sabe de qual deles, só recebe selo/linha/título e os blocos. `imagens` traz o
- * que já foi carregado:
- * { cena, dublador } — qualquer um pode ser null, e o cartão se ajusta.
+ * A cor do fundo sai da própria cena: a média dela, escurecida — o cartão fica "da cor do
+ * filme", como no topo da página. A imagem vem pela ponte (CORS liberado), então dá para ler
+ * os pixels; se o navegador recusar, fica a cor de destaque da pessoa, escurecida.
  */
-export function desenharCartao(ctx, dados, imagens = {}, tamanho = TAMANHOS.cartao) {
-  const { largura: L, altura: A } = tamanho
-  const cor = dados.cor || '#e9b649'
-  const margem = 72
-  const interno = L - margem * 2
-
-  // fundo: do escuro do app para a cor escolhida, como o degradê das telas
-  const fundo = ctx.createLinearGradient(0, 0, L * 0.4, A)
-  fundo.addColorStop(0, '#14100b')
-  fundo.addColorStop(1, misturar(cor, '#14100b', 0.78))
-  ctx.fillStyle = fundo
-  ctx.fillRect(0, 0, L, A)
-
-  let y = margem + 40
-
-  // topo: a marca do app e, do outro lado, de quem é o cartão
-  ctx.textBaseline = 'alphabetic'
-  const larguraSelo = etiqueta(ctx, 'MUST WATCH', margem, y, {
-    fundo: 'rgba(244, 237, 224, 0.1)', cor, fonte: `700 28px ${FONTE_UI}`, altura: 64, raio: 32,
-  })
-  if (dados.pessoa) {
-    ctx.font = `600 30px ${FONTE_UI}`
-    ctx.fillStyle = 'rgba(244, 237, 224, 0.75)'
-    ctx.textAlign = 'right'
-    ctx.fillText(dados.pessoa, L - margem, y + 42)
-    ctx.textAlign = 'left'
-  }
-  y += 64 + 56
-  void larguraSelo
-
-  // a cena: 16:9, cantos arredondados, com véu embaixo para o texto respirar
-  const alturaCena = Math.round(interno * 9 / 16)
-  ctx.save()
-  retanguloArredondado(ctx, margem, y, interno, alturaCena, 40)
-  ctx.clip()
-  if (imagens.cena) {
-    desenharCobrindo(ctx, imagens.cena, margem, y, interno, alturaCena)
-  } else {
-    ctx.fillStyle = 'rgba(244, 237, 224, 0.08)'
-    ctx.fillRect(margem, y, interno, alturaCena)
-  }
-  const veu = ctx.createLinearGradient(0, y + alturaCena * 0.35, 0, y + alturaCena)
-  veu.addColorStop(0, 'rgba(10, 8, 5, 0)')
-  veu.addColorStop(1, 'rgba(10, 8, 5, 0.92)')
-  ctx.fillStyle = veu
-  ctx.fillRect(margem, y, interno, alturaCena)
-  ctx.restore()
-
-  /*
-   * O selo (nome da série, ou gênero do filme) fica no alto, à esquerda da cena: é o que
-   * identifica, e no pé ele disputava espaço com o título — que é o que tem de puxar o olho.
-   */
-  ctx.textAlign = 'left'
-  const xTexto = margem + 48
-  const larguraTexto = interno - 96
-  if (dados.selo) {
-    etiqueta(ctx, dados.selo.toLocaleUpperCase('pt-BR'), xTexto, y + 40, {
-      fundo: 'rgba(10, 8, 5, 0.78)', cor: '#f4ede0', fonte: `700 28px ${FONTE_UI}`, altura: 62, raio: 31, respiro: 28,
-    })
-  }
-
-  /*
-   * No pé da cena, de BAIXO para cima: título e, acima dele, o código do episódio. A ordem
-   * importa porque o título pode ter duas linhas, e só depois de medi-lo dá para saber onde
-   * começa a linha de cima — era aqui que o título de duas linhas escapava do quadro.
-   */
-  const alturaLinhaTitulo = 82
-  ctx.font = `800 72px ${FONTE_TITULO}`
-  const linhasTitulo = dados.titulo
-    ? quebrarEmLinhas(dados.titulo, larguraTexto, (t) => ctx.measureText(t).width, 2)
-    : []
-
-  let base = y + alturaCena - 56 // linha de base da ÚLTIMA linha do título
-  ctx.fillStyle = '#f4ede0'
-  linhasTitulo.forEach((linha, i) => {
-    ctx.fillText(linha, xTexto, base - (linhasTitulo.length - 1 - i) * alturaLinhaTitulo)
-  })
-  // 66: o título tem 72px, então menos que isso faz o código encostar na letra de cima
-  base -= (linhasTitulo.length ? (linhasTitulo.length - 1) * alturaLinhaTitulo + 66 : 0)
-
-  if (dados.linha) {
-    ctx.font = `800 34px ${FONTE_UI}`
-    ctx.fillStyle = cor
-    ctx.fillText(dados.linha, xTexto, base)
-  }
-  y += alturaCena + 32
-
-  /*
-   * Dois blocos lado a lado, e cada um aceita uma de duas coisas:
-   *   esquerda   a nota do episódio/filme, OU a média das notas dos episódios (temporada, série)
-   *   direita    as tags que a pessoa escreveu, OU o progresso (temporada, série)
-   * Faltando um dos dois, o outro ocupa a linha inteira; faltando os dois, não há linha.
-   */
-  const alturaBloco = 208
-  const temEsquerda = dados.nota !== null || Boolean(dados.media)
-  const temDireita = dados.tags.length > 0 || Boolean(dados.progresso)
-  const larguraEsquerda = 324
-
-  if (temEsquerda) {
-    const largura = temDireita ? larguraEsquerda : interno
-    cartaoInterno(ctx, margem, y, largura, alturaBloco)
-    const x = margem + 44
-    if (dados.nota !== null) {
-      rotulo(ctx, 'MINHA NOTA', x, y + 60)
-      notaGrande(ctx, String(dados.nota), x, y + 164, 96, 34)
-    } else {
-      // "DE 12 EPISÓDIOS" e não "12 EPISÓDIOS AVALIADOS": a frase longa estourava o bloco
-      rotulo(ctx, 'MINHA MÉDIA', x, y + 56)
-      // o número sobe 6px: a vírgula de "8,2" desce abaixo da linha e encostava no rótulo
-      notaGrande(ctx, textoDaMedia(dados.media.media), x, y + 144, 82, 30)
-      rotulo(ctx, `DE ${dados.media.quantos} ${dados.media.quantos === 1 ? 'EPISÓDIO' : 'EPISÓDIOS'}`, x, y + 190, 22)
-    }
-  }
-
-  if (temDireita) {
-    const x = temEsquerda ? margem + larguraEsquerda + 24 : margem
-    const largura = temEsquerda ? interno - larguraEsquerda - 24 : interno
-    cartaoInterno(ctx, x, y, largura, alturaBloco)
-    if (dados.tags.length) {
-      rotulo(ctx, 'O QUE EU ACHEI', x + 44, y + 60)
-      let tx = x + 44
-      for (const tag of dados.tags) {
-        const l = etiqueta(ctx, tag, tx, y + 102, {
-          fundo: `${corComAlfa(cor, 0.16)}`, cor, fonte: `700 30px ${FONTE_UI}`, altura: 66, raio: 33, respiro: 28,
-        })
-        tx += l + 16
-        if (tx > x + largura - 60) break
+export function corDoFundo(img, reserva = '#e9b649') {
+  if (img) {
+    try {
+      const c = document.createElement('canvas')
+      c.width = 16
+      c.height = 16
+      const cx = c.getContext('2d', { willReadFrequently: true })
+      // só a metade de baixo: é ela que encosta no fundo
+      cx.drawImage(img, 0, img.height / 2, img.width, img.height / 2, 0, 0, 16, 16)
+      const px = cx.getImageData(0, 0, 16, 16).data
+      let r = 0; let g = 0; let b = 0; let n = 0
+      for (let i = 0; i < px.length; i += 4) {
+        // pixels quase pretos ou quase brancos não dizem a cor da cena
+        const soma = px[i] + px[i + 1] + px[i + 2]
+        if (soma < 40 || soma > 720) continue
+        r += px[i]; g += px[i + 1]; b += px[i + 2]; n++
       }
-    } else {
-      const interior = largura - 88
-      rotulo(ctx, 'MEU PROGRESSO', x + 44, y + 60)
-      // à direita do rótulo, a mesma leitura da barra do app: "Em dia" ou a porcentagem
-      ctx.font = `800 26px ${FONTE_UI}`
-      ctx.fillStyle = cor
-      ctx.textAlign = 'right'
-      ctx.fillText(dados.progresso.completo ? 'EM DIA' : `${dados.progresso.pct}%`, x + 44 + interior, y + 60)
-      ctx.textAlign = 'left'
-      textoComLimite(ctx, dados.progresso.texto, x + 44, y + 126, interior, {
-        fonte: `800 46px ${FONTE_TITULO}`, cor: '#f4ede0', maxLinhas: 1, alturaLinha: 50,
-      })
-      barra(ctx, x + 44, y + 154, interior, dados.progresso.pct, cor)
+      if (n) return tomEscuro(r / n, g / n, b / n)
+    } catch { /* canvas sujo: fica a reserva */ }
+  }
+  return misturar(reserva, ESCURO, 0.82)
+}
+
+/*
+ * A média da cena vira um tom escuro e com cor (o "vinho" do muvy): o mesmo matiz, saturação
+ * um pouco mais forte e luz baixa fixa — cena acinzentada não vira fundo cinza, e cena clara
+ * não deixa o texto creme sem contraste.
+ */
+function tomEscuro(r, g, b) {
+  const [h, sat] = paraHsl(r, g, b)
+  const s2 = Math.min(0.6, sat * 1.5 + 0.08)
+  // em rgb(): corComAlfa (o véu) só entende rgb e hex
+  const l = 0.13
+  const q = l < 0.5 ? l * (1 + s2) : l + s2 - l * s2
+  const p = 2 * l - q
+  const canal = (t) => {
+    const x = t < 0 ? t + 1 : t > 1 ? t - 1 : t
+    const v = x < 1 / 6 ? p + (q - p) * 6 * x : x < 1 / 2 ? q : x < 2 / 3 ? p + (q - p) * (2 / 3 - x) * 6 : p
+    return Math.round(v * 255)
+  }
+  return `rgb(${canal(h + 1 / 3)}, ${canal(h)}, ${canal(h - 1 / 3)})`
+}
+function paraHsl(r, g, b) {
+  const [R, G, B] = [r / 255, g / 255, b / 255]
+  const max = Math.max(R, G, B)
+  const min = Math.min(R, G, B)
+  const l = (max + min) / 2
+  if (max === min) return [0, 0, l]
+  const d = max - min
+  const sat = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+  const h = max === R ? (G - B) / d + (G < B ? 6 : 0) : max === G ? (B - R) / d + 2 : (R - G) / d + 4
+  return [h / 6, sat, l]
+}
+
+/*
+ * O cartão todo na cor do fundo e a cena ocupando a largura inteira em cima, sumindo no fundo
+ * (o mesmo véu do topo da página do título). `altura`: até onde a cena vai.
+ */
+export function fundoComCena(ctx, img, L, A, altura, base) {
+  ctx.fillStyle = base
+  ctx.fillRect(0, 0, L, A)
+  if (!img) return
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(0, 0, L, altura)
+  ctx.clip() // a imagem mais alta que a área (o mosaico) não vaza para baixo do véu
+  desenharCobrindo(ctx, img, 0, 0, L, altura)
+  ctx.restore()
+  const veu = ctx.createLinearGradient(0, altura * 0.3, 0, altura)
+  veu.addColorStop(0, corComAlfa(base, 0))
+  veu.addColorStop(0.65, corComAlfa(base, 0.78))
+  veu.addColorStop(1, corComAlfa(base, 1))
+  ctx.fillStyle = veu
+  ctx.fillRect(0, 0, L, altura + 2)
+  // um véu leve no alto, para a cena clara não brigar com nada
+  const topo = ctx.createLinearGradient(0, 0, 0, 220)
+  topo.addColorStop(0, 'rgba(0, 0, 0, 0.35)')
+  topo.addColorStop(1, 'rgba(0, 0, 0, 0)')
+  ctx.fillStyle = topo
+  ctx.fillRect(0, 0, L, 220)
+}
+
+/* o pôster (ou a foto) com cantos arredondados, sombra e um fio claro na borda */
+export function imagemComMoldura(ctx, img, x, y, l, a, raio = 28) {
+  ctx.save()
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'
+  ctx.shadowBlur = 56
+  ctx.shadowOffsetY = 20
+  ctx.fillStyle = 'rgba(244, 237, 224, 0.08)'
+  retanguloArredondado(ctx, x, y, l, a, raio)
+  ctx.fill()
+  ctx.restore()
+  if (img) {
+    ctx.save()
+    retanguloArredondado(ctx, x, y, l, a, raio)
+    ctx.clip()
+    desenharCobrindo(ctx, img, x, y, l, a)
+    ctx.restore()
+  }
+  ctx.strokeStyle = 'rgba(244, 237, 224, 0.16)'
+  ctx.lineWidth = 2
+  retanguloArredondado(ctx, x, y, l, a, raio)
+  ctx.stroke()
+}
+
+/* a estrela da nota (desenhada: a fonte do app não tem o ★) */
+export function estrela(ctx, cx, cy, raio, cor) {
+  ctx.beginPath()
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? raio * 0.45 : raio
+    const ang = -Math.PI / 2 + (i * Math.PI) / 5
+    ctx[i ? 'lineTo' : 'moveTo'](cx + r * Math.cos(ang), cy + r * Math.sin(ang))
+  }
+  ctx.closePath()
+  ctx.fillStyle = cor
+  ctx.fill()
+}
+
+/*
+ * Para os cartões sem uma cena (dublador, Retrospectiva): um mosaico inclinado dos pôsteres,
+ * numa tela à parte, que entra no lugar da cena (fundoComCena e corDoFundo aceitam a tela).
+ * null sem pôster nenhum.
+ */
+export function mosaicoDePosteres(imagens = [], largura = 1080, altura = 720) {
+  const posteres = imagens.filter(Boolean)
+  if (!posteres.length || typeof document === 'undefined') return null
+  const tela = document.createElement('canvas')
+  tela.width = largura
+  tela.height = altura
+  const c = tela.getContext('2d')
+  c.fillStyle = '#000'
+  c.fillRect(0, 0, largura, altura)
+  const l = 220
+  const a = 330
+  const espaco = 20
+  c.translate(largura / 2, altura / 2)
+  c.rotate((-8 * Math.PI) / 180)
+  const colunas = Math.ceil((largura * 1.4) / (l + espaco)) + 1
+  const linhas = Math.ceil((altura * 1.4) / (a + espaco)) + 1
+  let i = 0
+  for (let lin = 0; lin < linhas; lin++) {
+    for (let col = 0; col < colunas; col++) {
+      // linhas alternadas deslocadas: parece parede de cartazes, não planilha
+      const x = -((colunas * (l + espaco)) / 2) + col * (l + espaco) + (lin % 2 ? (l + espaco) / 2 : 0)
+      const y = -((linhas * (a + espaco)) / 2) + lin * (a + espaco)
+      c.save()
+      retanguloArredondado(c, x, y, l, a, 18)
+      c.clip()
+      desenharCobrindo(c, posteres[i++ % posteres.length], x, y, l, a)
+      c.restore()
     }
   }
-  if (temEsquerda || temDireita) y += alturaBloco + 32
+  // apagado: é fundo, o texto passa por cima (blur no canvas não existe no Safari)
+  c.setTransform(1, 0, 0, 1, 0, 0)
+  c.fillStyle = 'rgba(0, 0, 0, 0.5)'
+  c.fillRect(0, 0, largura, altura)
+  return tela
+}
 
-  // a carta da casa: o dublador
-  if (dados.dublador) {
-    const alturaDub = 192
-    cartaoInterno(ctx, margem, y, interno, alturaDub)
-    const foto = imagens.dublador
-    const raioFoto = 58
-    const cxFoto = margem + 44 + raioFoto
-    const cyFoto = y + alturaDub / 2
+/*
+ * Conteúdo ancorado embaixo: desenhar(folga) desenha com a cena `folga` px mais alta e devolve a
+ * altura que usou. Sobrando altura no cartão (ele nunca é menor que o quadrado), desenha de novo
+ * com a sobra — a cena cresce e não fica buraco embaixo. Devolve a altura que o CONTEÚDO pede.
+ */
+export function ancorarEmbaixo(alturaDoCartao, desenhar) {
+  const conteudo = desenhar(0)
+  const folga = Math.max(0, alturaDoCartao - conteudo)
+  return folga > 0 ? desenhar(folga) - folga : conteudo
+}
+
+/* foto redonda com o aro na cor; sem foto, um círculo vazio */
+export function fotoRedonda(ctx, img, cx, cy, raio, cor, aro = 4) {
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(cx, cy, raio, 0, Math.PI * 2)
+  ctx.clip()
+  if (img) desenharCobrindo(ctx, img, cx - raio, cy - raio, raio * 2, raio * 2)
+  else { ctx.fillStyle = 'rgba(244, 237, 224, 0.12)'; ctx.fillRect(cx - raio, cy - raio, raio * 2, raio * 2) }
+  ctx.restore()
+  ctx.strokeStyle = cor
+  ctx.lineWidth = aro
+  ctx.beginPath()
+  ctx.arc(cx, cy, raio, 0, Math.PI * 2)
+  ctx.stroke()
+}
+
+/*
+ * O bloco de uma voz: a foto redonda com o aro na cor, o rótulo pequeno, o nome e (opcional) uma
+ * linha embaixo — "COM A VOZ DE · WALTER WHITE / Marco Ribeiro", "A VOZ QUE MAIS ME ACOMPANHOU".
+ * Devolve a altura.
+ */
+export function blocoDaVoz(ctx, { img, rotulo: titulo, nome, texto = '' }, x, y, largura, cor) {
+  const altura = 168
+  cartaoInterno(ctx, x, y, largura, altura)
+  const raio = 52
+  const cx = x + 40 + raio
+  const cy = y + altura / 2
+  fotoRedonda(ctx, img, cx, cy, raio, cor)
+  const tx = cx + raio + 32
+  const livre = largura - (tx - x) - 40
+  const sobe = texto ? 18 : 0
+  textoComLimite(ctx, titulo, tx, cy - 18 - sobe, livre, { fonte: `700 22px ${FONTE_UI}`, cor: 'rgba(244, 237, 224, 0.55)', maxLinhas: 1, alturaLinha: 26 })
+  textoComLimite(ctx, nome, tx, cy + 36 - sobe, livre, { fonte: `800 44px ${FONTE_TITULO}`, cor: CREME, maxLinhas: 1, alturaLinha: 48 })
+  if (texto) textoComLimite(ctx, texto, tx, cy + 76 - sobe, livre, { fonte: `600 26px ${FONTE_UI}`, cor: 'rgba(244, 237, 224, 0.65)', maxLinhas: 1, alturaLinha: 30 })
+  return altura
+}
+
+/* números lado a lado ("812 / TÍTULOS DUBLADOS"), em quadros iguais. Devolve a altura. */
+export function numerosLadoALado(ctx, numeros, x, y, largura) {
+  if (!numeros?.length) return 0
+  const espaco = 24
+  const l = (largura - espaco * (numeros.length - 1)) / numeros.length
+  const altura = 152
+  numeros.forEach((n, i) => {
+    const nx = x + i * (l + espaco)
+    cartaoInterno(ctx, nx, y, l, altura)
+    textoComLimite(ctx, n.valor, nx + 32, y + 80, l - 64, { fonte: `800 56px ${FONTE_TITULO}`, cor: CREME, maxLinhas: 1, alturaLinha: 60 })
+    textoComLimite(ctx, n.rotulo, nx + 32, y + 120, l - 64, { fonte: `700 22px ${FONTE_UI}`, cor: 'rgba(244, 237, 224, 0.55)', maxLinhas: 1, alturaLinha: 26 })
+  })
+  return altura
+}
+
+/* texto em caixa-alta espaçada na cor ("2019 · 2H 12MIN", "VOZ DA DUBLAGEM BRASILEIRA") */
+export function linhaEspacada(ctx, texto, x, y, cor, tamanho = 30) {
+  ctx.font = `800 ${tamanho}px ${FONTE_UI}`
+  ctx.fillStyle = cor
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '2px'
+  ctx.fillText(String(texto).toLocaleUpperCase('pt-BR'), x, y)
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'
+}
+
+/* título grande com sombra leve (passa por cima da cena, que pode ser clara). Devolve as linhas. */
+export function tituloGrande(ctx, texto, x, y, largura, { tamanho = 76, alturaLinha = 82, maxLinhas = 3, desenhar = true } = {}) {
+  ctx.font = `800 ${tamanho}px ${FONTE_TITULO}`
+  const linhas = quebrarEmLinhas(texto, largura, (t) => ctx.measureText(t).width, maxLinhas)
+  if (desenhar) {
     ctx.save()
-    ctx.beginPath()
-    ctx.arc(cxFoto, cyFoto, raioFoto, 0, Math.PI * 2)
-    ctx.clip()
-    if (foto) desenharCobrindo(ctx, foto, cxFoto - raioFoto, cyFoto - raioFoto, raioFoto * 2, raioFoto * 2)
-    else { ctx.fillStyle = 'rgba(244, 237, 224, 0.12)'; ctx.fillRect(cxFoto - raioFoto, cyFoto - raioFoto, raioFoto * 2, raioFoto * 2) }
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'
+    ctx.shadowBlur = 24
+    ctx.fillStyle = CREME
+    linhas.forEach((l, i) => ctx.fillText(l, x, y + i * alturaLinha))
     ctx.restore()
-    ctx.strokeStyle = cor
-    ctx.lineWidth = 4
-    ctx.beginPath()
-    ctx.arc(cxFoto, cyFoto, raioFoto, 0, Math.PI * 2)
-    ctx.stroke()
-
-    const tx = cxFoto + raioFoto + 36
-    rotulo(ctx, dados.dublador.personagem ? `COM A VOZ DE · ${dados.dublador.personagem.toLocaleUpperCase('pt-BR')}` : 'COM A VOZ DE', tx, cyFoto - 22)
-    textoComLimite(ctx, dados.dublador.nome, tx, cyFoto + 34, interno - (tx - margem) - 44, {
-      fonte: `800 44px ${FONTE_TITULO}`, cor: '#f4ede0', maxLinhas: 1, alturaLinha: 48,
-    })
-    y += alturaDub + 32
   }
+  return linhas
+}
 
-  // rodapé, logo abaixo do último bloco (a altura do cartão acompanha o conteúdo)
-  ctx.font = `600 28px ${FONTE_UI}`
-  ctx.fillStyle = 'rgba(244, 237, 224, 0.45)'
-  ctx.fillText(`Dublagem brasileira, episódio a episódio · ${DOMINIO}`, margem, y + 52)
+/* o logo do app (na própria origem: não suja o canvas), 600×261 */
+export const LOGO_APP = { url: '/must-watch-logo-600.png', largura: 600, altura: 261 }
 
-  return y + 52 + margem // a altura que o conteúdo pediu
+/*
+ * O rodapé: de quem é o cartão à esquerda e, à direita, o logo e o endereço (como o "muvy").
+ * `y`: o alto do rodapé. Devolve a altura usada.
+ */
+export function rodapeDaMarca(ctx, { L, margem, y, pessoa = null, logo = null, cor = CREME, credito = null }) {
+  const alturaLogo = 64
+  if (pessoa) {
+    ctx.textAlign = 'left'
+    ctx.font = `600 24px ${FONTE_UI}`
+    ctx.fillStyle = 'rgba(244, 237, 224, 0.55)'
+    ctx.fillText('Compartilhado por', margem, y + 26)
+    textoComLimite(ctx, pessoa, margem, y + 68, L / 2 - margem, { fonte: `800 36px ${FONTE_TITULO}`, cor: CREME, maxLinhas: 1, alturaLinha: 40 })
+  }
+  ctx.textAlign = 'right'
+  if (logo) {
+    const l = Math.round((alturaLogo * LOGO_APP.largura) / LOGO_APP.altura)
+    ctx.drawImage(logo, L - margem - l, y - 8, l, alturaLogo)
+  } else {
+    ctx.font = `800 40px ${FONTE_TITULO}`
+    ctx.fillStyle = cor
+    ctx.fillText('Must Watch', L - margem, y + 40)
+  }
+  ctx.font = `600 24px ${FONTE_UI}`
+  ctx.fillStyle = 'rgba(244, 237, 224, 0.55)'
+  ctx.fillText(DOMINIO, L - margem, y + 84)
+  ctx.textAlign = 'left'
+  // foto do Commons: o autor e a licença (obrigatório), discreto, embaixo de tudo
+  if (credito) {
+    textoComLimite(ctx, credito, margem, y + 132, L - margem * 2, { fonte: `600 20px ${FONTE_UI}`, cor: 'rgba(244, 237, 224, 0.4)', maxLinhas: 1, alturaLinha: 24 })
+    return 132
+  }
+  return 84
 }
 
 /*
@@ -327,30 +430,6 @@ export function cartaoInterno(ctx, x, y, l, a) {
   ctx.strokeStyle = 'rgba(244, 237, 224, 0.1)'
   ctx.lineWidth = 2
   ctx.stroke()
-}
-
-/* o número grande com o "/10" discreto ao lado — serve para a nota e para a média */
-function notaGrande(ctx, texto, x, y, tamanho, tamanhoDe10) {
-  ctx.font = `800 ${tamanho}px ${FONTE_TITULO}`
-  ctx.fillStyle = '#f4ede0'
-  ctx.fillText(texto, x, y)
-  const largura = ctx.measureText(texto).width
-  ctx.font = `700 ${tamanhoDe10}px ${FONTE_UI}`
-  ctx.fillStyle = 'rgba(244, 237, 224, 0.5)'
-  ctx.fillText('/10', x + largura + 10, y)
-}
-
-/* a barra de progresso da tela, do mesmo jeito: trilho fraco e preenchimento na cor da pessoa */
-function barra(ctx, x, y, largura, pct, cor) {
-  const altura = 14
-  ctx.fillStyle = 'rgba(244, 237, 224, 0.14)'
-  retanguloArredondado(ctx, x, y, largura, altura, altura / 2)
-  ctx.fill()
-  const cheio = Math.round((largura * Math.max(0, Math.min(100, pct))) / 100)
-  if (cheio < 2) return
-  ctx.fillStyle = cor
-  retanguloArredondado(ctx, x, y, cheio, altura, altura / 2)
-  ctx.fill()
 }
 
 export function rotulo(ctx, texto, x, y, tamanho = 24) {
@@ -425,36 +504,4 @@ export async function desenharEmPngNoTamanho(desenhar, tamanho) {
   const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/png'))
   if (!blob) throw new Error('não foi possível gerar a imagem')
   return { blob, url: URL.createObjectURL(blob) }
-}
-
-/*
- * Monta o cartão e devolve { blob, url }. As fontes são esperadas antes de desenhar: sem
- * isso o canvas desenha com a fonte do sistema e o cartão sai com outra cara.
- */
-export async function gerarCartao(dados, {
-  cenaUrl = null, dubladorUrl = null, tamanho = TAMANHOS.cartao, aoAndar = null,
-} = {}) {
-  /* a tela acompanha em que passo está; um aviso que falhe não pode derrubar a geração */
-  const andar = (etapa) => { try { aoAndar?.(etapa) } catch { /* só um aviso */ } }
-
-  andar('imagens')
-  const [cena, dublador] = await Promise.all([carregarImagem(cenaUrl), carregarImagem(dubladorUrl)])
-
-  andar('fontes')
-  await esperarFontes()
-
-  /*
-   * Daqui em diante é tudo síncrono e trava a tela: sem esperar um quadro, o aviso de
-   * "montando a imagem" nunca chegaria a ser pintado. Um quadro custa ~16ms.
-   */
-  andar('desenho')
-  await proximoQuadro()
-
-  /*
-   * Duas passadas: a primeira só para saber de quanta altura este cartão precisa (desenhar
-   * é a maneira mais confiável de medir, porque o texto quebra conforme a fonte de verdade),
-   * e a segunda no tamanho certo. Custa alguns milissegundos e evita cartão com buraco.
-   */
-  const png = await desenharEmPng((ctx, t) => desenharCartao(ctx, dados, { cena, dublador }, t), tamanho)
-  return { ...png, semCena: Boolean(cenaUrl) && !cena }
 }
