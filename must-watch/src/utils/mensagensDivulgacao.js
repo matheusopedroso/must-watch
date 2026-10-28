@@ -110,11 +110,14 @@ export const MODELOS = [
   },
   {
     id: 'pauta', rotulo: 'Pauta com dados', tipos: ['canal', 'podcast', 'outro'], etapa: 'enviada',
+    // tom de conversa, não de proposta: quem recebe é uma pessoa que gosta de dublagem
     texto: (v) => linhas(
-      `Oi, ${v.nome}! Acompanho o conteúdo de vocês sobre dublagem${v.papeis ? ` (${v.papeis})` : ''}.`,
-      'Estou fazendo o Must Watch, um app que cruza a dublagem brasileira de milhares de filmes e séries: quem dublou cada personagem, as redublagens, as vozes que mais se repetem. Sai muito dado que pode virar pauta para vocês, como os títulos com mais dublagens diferentes ou o mesmo personagem com vozes diferentes em cada versão.',
-      'Posso mandar uma lista pronta, com as fontes? É de vocês, sem precisar citar o app.',
-      `Se for melhor por e-mail: ${EMAIL_CONTATO}`,
+      `Oi, ${v.nome}! Tudo bem? Sou fã do seu conteúdo sobre dublagem${v.papeis ? ` (${v.papeis})` : ''}, e foi assim que cheguei até aqui 🙂`,
+      'Estou criando o Must Watch, um app para quem ama a dublagem brasileira: dá para ver quem dublou cada personagem, as redublagens e as vozes que mais aparecem nos filmes e séries.',
+      'Ele ainda está em desenvolvimento, e os dados vão entrando aos poucos, título por título. Mesmo assim, já aparecem umas curiosidades bem legais, como os títulos com mais dublagens diferentes ou o mesmo personagem com vozes diferentes em cada versão.',
+      'Pensei que isso poderia render umas pautas bacanas para você. Se tiver interesse, eu adoraria montar uma lista com as fontes, sem compromisso nenhum e sem precisar citar o app.',
+      `Se preferir conversar por e-mail: ${EMAIL_CONTATO}`,
+      'Um abraço!',
     ),
   },
   {
