@@ -129,7 +129,8 @@ export function dadosParaSalvar({ form, sobrepor, situacao, semTmdb = false, ehD
     situacao: form.situacao || (situacao !== 'ativo' ? situacao : ''),
     sobrepor: [...sobrepor].filter((c) => (c === 'situacao' ? form.situacao : form[c])),
   }
-  if (!semTmdb) complemento.nome = ''
+  // com TMDB, o nome só fica quando é "Meu" (corrigido à mão); sem TMDB, é o nome da página
+  if (!semTmdb && !complemento.sobrepor.includes('nome')) complemento.nome = ''
   const perfil = ehDublador
     ? {
         situacao,

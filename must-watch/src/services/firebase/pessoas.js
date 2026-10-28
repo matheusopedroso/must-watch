@@ -21,7 +21,7 @@ import { PREFIXO_FOTO_WIKI } from '@/utils/fotoDaWiki'
 const CAMPOS_PESSOA = ['nome', 'foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao', 'creditoFoto']
 const LIMITES_PESSOA = { nome: 120, foto: 500, biografia: 5000, localNascimento: 160, nascimento: 10, falecimento: 10, situacao: 12, creditoFoto: 200 }
 // campos em que o dado local prevalece sobre o TMDB ("Usar: Meu")
-const CAMPOS_SOBREPOR = ['foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao']
+const CAMPOS_SOBREPOR = ['nome', 'foto', 'biografia', 'localNascimento', 'nascimento', 'falecimento', 'situacao']
 
 function lerComplementoPessoa(dados) {
   const saida = {}

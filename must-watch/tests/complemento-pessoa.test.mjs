@@ -81,3 +81,14 @@ test('dadosParaSalvar: "Meu" só com dado, sem "ativo" à toa, nome só sem TMDB
   assert.deepEqual(r.perfil, { situacao: 'falecido', falecido: true, emAtividade: false, urlApoio: 'https://a.b' })
   assert.equal(dadosParaSalvar({ form, sobrepor: new Set(), situacao: 'ativo', ehDublador: true }).perfil.urlApoio, null)
 })
+
+test('nome com TMDB: só fica quando é "Meu"; a página usa o corrigido', async () => {
+  const { mesclarPessoa } = await import('@/utils/pessoa')
+  const form = { ...formDoComplemento(null, null), nome: 'Paula Amorim' }
+  assert.equal(dadosParaSalvar({ form, sobrepor: new Set(), situacao: 'ativo' }).complemento.nome, '')
+  const { complemento } = dadosParaSalvar({ form, sobrepor: new Set(['nome']), situacao: 'ativo' })
+  assert.equal(complemento.nome, 'Paula Amorim')
+  assert.deepEqual(complemento.sobrepor, ['nome'])
+  assert.equal(mesclarPessoa({ id: 1, nome: 'Paula Amorin' }, { nome: 'Paula Amorim', sobrepor: ['nome'] }).nome, 'Paula Amorim')
+  assert.equal(mesclarPessoa({ id: 1, nome: 'Paula Amorin' }, { nome: 'Outro' }).nome, 'Paula Amorin')
+})

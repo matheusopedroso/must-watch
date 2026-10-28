@@ -29,6 +29,8 @@ export function mesclarPessoa(base, complemento) {
   // situação escolhida por você (e diferente de falecido) esconde a data de falecimento do TMDB
   if (sobrepor.includes('situacao') && extra.situacao && extra.situacao !== 'falecido') mesclada.falecimento = null
   if (base.local) mesclada.nome = extra.nome || base.nome
+  // nome corrigido à mão ("Meu"): ganha do TMDB (grafia brasileira, nome artístico)
+  else if (sobrepor.includes('nome') && extra.nome) mesclada.nome = extra.nome
   // os créditos (Wikipédia, Dublagem Wiki, autor da foto) só valem quando a página mostra o texto/foto do complemento
   mesclada.origemBiografia = mesclada.biografia && mesclada.biografia === extra.biografia ? extra.origemBiografia || null : null
   mesclada.creditoFoto = mesclada.foto && mesclada.foto === extra.foto ? extra.creditoFoto || null : null

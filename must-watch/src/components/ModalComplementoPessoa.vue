@@ -96,6 +96,13 @@ function escolherSituacao(valor) {
 
 const apoioValido = computed(() => urlValida(urlApoio.value))
 
+// com TMDB: escrever um nome diferente do TMDB já passa a usar o seu; apagar volta para o TMDB
+function aoMudarNome() {
+  if (props.semTmdb || !doTmdb('nome')) return
+  const nome = form.value.nome.trim()
+  escolherFonte('nome', Boolean(nome) && nome !== doTmdb('nome'))
+}
+
 /* ── ajudas: biografia gerada, Dublagem Wiki, enviar foto ───────────────────── */
 
 function gerarBiografia() {
@@ -217,10 +224,27 @@ function salvar() {
       </p>
     </div>
 
-    <label v-if="semTmdb" class="campo-bloco">
-      <span class="rotulo">Nome</span>
-      <input v-model="form.nome" class="campo" type="text" maxlength="120" />
-    </label>
+    <!-- Nome: com TMDB, o seu fica de reserva até escolher "Meu" (escrever um nome diferente já escolhe) -->
+    <div class="campo-bloco">
+      <div class="cabecalho-campo">
+        <label class="rotulo" for="complemento-nome">Nome</label>
+        <div v-if="doTmdb('nome')" class="fonte" role="radiogroup" aria-label="Qual nome usar">
+          <span class="fonte-rotulo">Usar:</span>
+          <button type="button" :class="{ ativa: !usaMeu('nome') }" @click="escolherFonte('nome', false)">TMDB</button>
+          <button type="button" :class="{ ativa: usaMeu('nome') }" :disabled="!form.nome" @click="escolherFonte('nome', true)">Meu</button>
+        </div>
+      </div>
+      <p v-if="doTmdb('nome')" class="valor-tmdb">TMDB: {{ doTmdb('nome') }}</p>
+      <input
+        id="complemento-nome"
+        v-model="form.nome"
+        class="campo"
+        type="text"
+        maxlength="120"
+        :placeholder="doTmdb('nome') || 'Nome'"
+        @input="aoMudarNome"
+      />
+    </div>
 
     <!-- Foto -->
     <div class="campo-bloco">
