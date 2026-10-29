@@ -38,7 +38,7 @@ test('montar: valida, tira repetidos e monta a linha do catálogo', () => {
   assert.equal(colecao.fundo, '/a.jpg') // sem banner: a cena do 1º que tem
   assert.deepEqual(colecao.titulos.map((t) => t.chave), ['filme:1', 'serie:2'])
   assert.deepEqual(entrada, {
-    slug: 'universo-x', nome: 'Universo X', tipo: 'franquia', fundo: '/a.jpg', total: 2, chaves: ['filme:1', 'serie:2'],
+    slug: 'universo-x', nome: 'Universo X', tipo: 'franquia', fundo: '/a.jpg', posteres: [], total: 2, chaves: ['filme:1', 'serie:2'],
     listaId: 'l1', inicio: true, ordem: 3, em: 100,
   })
   assert.equal(montarColecao({ nome: 'Y', tipo: 'outro', titulos }).colecao.tipo, 'tema')
@@ -73,8 +73,8 @@ test('info do cartão e unidade', () => {
 })
 
 test('franquia do TMDB vira entrada do catálogo', () => {
-  const e = entradaDaFranquiaTmdb({ id: 1241, nome: 'Harry Potter: Coleção', fundo: null, filmes: [{ chave: 'filme:671', fundo: '/hp.jpg' }] }, { nome: 'Harry Potter', ordem: 4 }, 7)
-  assert.deepEqual(e, { slug: 'tmdb-1241', nome: 'Harry Potter', tipo: 'franquia', fundo: '/hp.jpg', total: 1, chaves: ['filme:671'], tmdb: 1241, inicio: true, ordem: 4, em: 7 })
+  const e = entradaDaFranquiaTmdb({ id: 1241, nome: 'Harry Potter: Coleção', fundo: null, filmes: [{ chave: 'filme:671', fundo: '/hp.jpg', poster: '/p1.jpg' }] }, { nome: 'Harry Potter', ordem: 4 }, 7)
+  assert.deepEqual(e, { slug: 'tmdb-1241', nome: 'Harry Potter', tipo: 'franquia', fundo: '/hp.jpg', posteres: ['/p1.jpg'], total: 1, chaves: ['filme:671'], tmdb: 1241, inicio: true, ordem: 4, em: 7 })
 })
 
 test('resumo de coleção montada: ano no lugar da data, gênero pelo nome, nota sem votos', () => {

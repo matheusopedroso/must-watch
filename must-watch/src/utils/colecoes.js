@@ -8,7 +8,8 @@
  *                       { itens: { [slug]: entrada do catálogo } }
  *   colecoes/{slug}     a coleção inteira, lida só ao abrir a página dela (views/ColecaoView.vue)
  *
- * Entrada do catálogo: { slug, nome, tipo, fundo, total, chaves, inicio, ordem, em, tmdb? }
+ * Entrada do catálogo: { slug, nome, tipo, fundo, posteres, total, chaves, inicio, ordem, em, tmdb? }
+ *   posteres: os 3 primeiros, para a pilha do cartão da faixa (components/colecao/CartaoColecao.vue)
  *   tmdb: id da coleção do TMDB → a entrada só leva à página automática (/franquia/:id); assim o
  *   admin põe Harry Potter na faixa sem montar nada.
  *
@@ -29,6 +30,9 @@ export const tipoDaColecao = (tipo) => (tipo in TIPOS_COLECAO ? tipo : 'tema')
 export const rotuloDoTipo = (tipo) => TIPOS_COLECAO[tipoDaColecao(tipo)].rotulo
 
 export const MAX_TITULOS_COLECAO = 300
+// quantos pôsteres vão no catálogo (a pilha do cartão)
+export const POSTERES_DA_PILHA = 3
+const primeirosPosteres = (titulos = []) => titulos.map((t) => t?.poster).filter(Boolean).slice(0, POSTERES_DA_PILHA)
 export const MAX_NOME_COLECAO = 80
 export const MAX_DESCRICAO_COLECAO = 600
 // o id do índice: nenhuma coleção pode ter esse slug
@@ -104,6 +108,7 @@ export function entradaDoCatalogo(colecao, { inicio = true, ordem = null } = {})
     nome: colecao.nome,
     tipo: tipoDaColecao(colecao.tipo),
     fundo: colecao.fundo || null,
+    posteres: primeirosPosteres(colecao.titulos),
     total: colecao.titulos.length,
     chaves: colecao.titulos.map((t) => t.chave),
     listaId: colecao.listaId || null,
@@ -121,6 +126,7 @@ export function entradaDaFranquiaTmdb(franquia, { nome, inicio = true, ordem = n
     nome: texto(nome || franquia.nome, MAX_NOME_COLECAO),
     tipo: 'franquia',
     fundo: franquia.fundo || filmes.find((f) => f.fundo)?.fundo || null,
+    posteres: primeirosPosteres(filmes),
     total: filmes.length,
     chaves: filmes.map((f) => f.chave),
     tmdb: Number(franquia.id),
