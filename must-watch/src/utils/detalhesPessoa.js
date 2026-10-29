@@ -49,16 +49,27 @@ function obrasDosCreditos(creditos, ordem = ORDEM_ATOR) {
 
 /*
  * "Conhecido por": as obras mais populares da pessoa, com pôster e sem conteúdo adulto.
- * Participação de 1 ou 2 episódios numa série famosa não define ninguém: só completa a lista
- * quando faltam obras de verdade. Cada categoria já vem ordenada por popularidade
- * (services/tmdb/pessoas.js); aqui a mistura é reordenada.
+ * Só completam a lista quando faltam obras de verdade (cada categoria já vem ordenada por
+ * popularidade, services/tmdb/pessoas.js; aqui a mistura é reordenada):
+ *   - participação de 1 ou 2 episódios numa série famosa (não define ninguém);
+ *   - aparição como ela mesma (talk show, premiação, documentário: "Convidado") e programa de
+ *     entrevista, jornalismo ou reality — senão o Tom Hanks era "conhecido" pelo Late Show.
  */
+// gêneros do TMDB de programa, não de obra: jornalismo, reality e talk show
+const GENEROS_DE_PROGRAMA = new Set([10763, 10764, 10767])
+
 export function conhecidoPor(creditos, { ehDiretor = false, limite = 12 } = {}) {
   const obras = obrasDosCreditos(creditos, ehDiretor ? ORDEM_DIRETOR : ORDEM_ATOR)
     .filter((o) => o.poster && !o.adulto)
     .sort((a, b) => (b.popularidade || 0) - (a.popularidade || 0))
+  // o que tem crédito de verdade (atuando, dirigindo…), fora a aparição como ela mesma
+  const comTrabalho = new Set(Object.entries(creditos || {})
+    .filter(([categoria]) => categoria !== 'eleMesmo')
+    .flatMap(([, lista]) => (lista || []).map((o) => o?.chave)))
   const pontual = (o) => o.tipo === 'serie' && o.episodios > 0 && o.episodios < 3
-  return [...obras.filter((o) => !pontual(o)), ...obras.filter(pontual)].slice(0, limite)
+  const soAparece = (o) => !comTrabalho.has(o.chave) || (o.generoIds || []).some((g) => GENEROS_DE_PROGRAMA.has(Number(g)))
+  const completa = (o) => pontual(o) || soAparece(o)
+  return [...obras.filter((o) => !completa(o)), ...obras.filter((o) => pontual(o) && !soAparece(o)), ...obras.filter(soAparece)].slice(0, limite)
 }
 
 /* { de, ate } dos anos que existirem; null sem nenhum */

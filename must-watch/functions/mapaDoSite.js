@@ -2,10 +2,11 @@
  * O sitemap.xml para o Google (Search Console → Sitemaps → "sitemap.xml"). As regras ficam em
  * src/utils/mapaDoSite.js (empacotadas em gerado/dublagem.cjs); aqui só as leituras e o HTTP.
  * O Hosting manda /sitemap*.xml para cá (firebase.json). Cache de CDN de um dia: cada arquivo
- * roda uma vez por dia, com 1 a 3 leituras dos índices — nunca uma coleção inteira.
+ * roda uma vez por dia, com 1 a 3 leituras dos índices (ou do catálogo das coleções) — nunca uma
+ * coleção inteira.
  */
 const {
-  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, arquivosDoMapa, arquivoDoCaminho,
+  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, caminhosDasColecoes, arquivosDoMapa, arquivoDoCaminho,
   parteDaLista, PAGINAS_FIXAS, idParteBusca,
 } = require('./gerado/dublagem.cjs')
 const { comCompactacao } = require('./compactar')
@@ -26,6 +27,11 @@ async function docsDaBusca(db) {
 /* o XML de um arquivo do mapa, ou null (arquivo que não existe) */
 async function xmlDoArquivo(db, arquivo) {
   if (arquivo.tipo === 'paginas') return urlset(PAGINAS_FIXAS)
+  // as coleções do Must Watch e as franquias do catálogo (1 leitura: colecoes/catalogo)
+  if (arquivo.tipo === 'colecoes') {
+    const s = await db.collection('colecoes').doc('catalogo').get()
+    return urlset(caminhosDasColecoes(s.exists ? s.data() : null))
+  }
   if (arquivo.tipo === 'titulos') {
     const lista = caminhosDosTitulos(await lerIndice(db, 'obrasDubladas'))
     const parte = parteDaLista(lista, arquivo.parte)

@@ -29,7 +29,7 @@ defineProps({
         class="pessoa cartao-vivo d-grid gap-sx"
       >
         <span class="retrato capa-viva radius-default">
-          <img v-if="fotoOk(item.foto)" v-surgir :src="imagem(item.foto, 'm')" :alt="`Foto de ${item.nome}`" loading="lazy" @error="marcarFotoQuebrada(item.foto)" />
+          <img referrerpolicy="no-referrer" v-if="fotoOk(item.foto)" v-surgir :src="imagem(item.foto, 'm')" :alt="`Foto de ${item.nome}`" loading="lazy" @error="marcarFotoQuebrada(item.foto)" />
           <span v-else class="sem-foto flex-center" aria-hidden="true"><IconeApp :nome="item.icone || 'pessoa'" /></span>
         </span>
         <span class="d-grid">

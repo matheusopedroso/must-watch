@@ -5,6 +5,8 @@
  * espera, com o ?ref= do link guardado como origem) ou entrar com o código, voltando para esta página.
  * Quem mostra: App.vue (rotas com meta.publica + meta.menuComConta, sem acesso), só no celular:
  * no computador, o lugar é do topo de visitante (TopoVisitante.vue).
+ * No celular é uma barra de uma linha só (o logo e os dois botões): o cartão com o texto cobria
+ * quase um quarto da tela, bem em cima do conteúdo que a pessoa veio ver.
  */
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
@@ -28,7 +30,9 @@ const volta = computed(() => route.fullPath)
     </div>
     <div class="d-flex flex-wrap flex-center gap-sx">
       <RouterLink class="btn primary radius-md medium" :to="{ name: 'entrar', query: { lista: '1', volta } }">Pedir convite</RouterLink>
-      <RouterLink class="btn contorno medium" :to="{ name: 'entrar', query: { volta } }">Já tenho convite</RouterLink>
+      <RouterLink class="btn contorno medium" :to="{ name: 'entrar', query: { volta } }">
+        <span class="rotulo-longo">Já tenho convite</span><span class="rotulo-curto">Entrar</span>
+      </RouterLink>
     </div>
   </aside>
 </template>
@@ -45,9 +49,16 @@ const volta = computed(() => route.fullPath)
 .inicio { color: var(--gold); font-size: 12px; font-weight: 700; text-decoration: none; }
 .logo { display: block; height: 24px; width: auto; }
 .conhecer :deep(svg) { width: 16px; height: 16px; }
+.rotulo-curto { display: none; }
+/* celular: uma linha só — o logo (a saída para o app) à esquerda, os botões à direita */
 @media (max-width: 560px) {
-  .reserva { height: 232px; }
-  .texto { text-align: center; }
-  .inicio { justify-content: center; }
+  .reserva { height: 96px; }
+  .convite-visitante { flex-wrap: nowrap; justify-content: space-between; padding: 8px 8px 8px 16px; }
+  .texto { flex: 0 1 auto; }
+  .texto p, .conhecer { display: none; }
+  .convite-visitante > .d-flex { flex-wrap: nowrap; }
+  .convite-visitante .btn { padding-inline: 16px; }
+  .rotulo-longo { display: none; }
+  .rotulo-curto { display: inline; }
 }
 </style>

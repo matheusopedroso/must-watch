@@ -38,6 +38,18 @@ test('conhecidoPor: mais populares, sem adulto/sem pôster, e participação pon
   assert.deepEqual(conhecidoPor(null), [])
 })
 
+test('conhecidoPor: talk show e aparição como ele mesmo vão para o fim, depois até da participação pontual', () => {
+  const creditos = {
+    atuacao: [
+      obra(1, { popularidade: 10 }),
+      serie(2, { popularidade: 95, episodios: 40, generoIds: [10767] }), // talk show creditado como ator
+      serie(3, { popularidade: 60, episodios: 1 }), // participação pontual
+    ],
+    eleMesmo: [serie(4, { popularidade: 99, episodios: 12 }), obra(1, { popularidade: 10 })], // "Convidado"
+  }
+  assert.deepEqual(conhecidoPor(creditos).map((o) => o.chave), ['filme:1', 'serie:3', 'serie:4', 'serie:2'])
+})
+
 test('contarObras: cada obra conta uma vez, mesmo em duas categorias', () => {
   assert.deepEqual(contarObras({ atuacao: [obra(1), serie(2)], direcao: [obra(1), obra(3)] }), { filmes: 2, series: 1 })
   assert.deepEqual(contarObras(undefined), { filmes: 0, series: 0 })

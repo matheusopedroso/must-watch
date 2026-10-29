@@ -243,7 +243,7 @@ function aoEnviarRemocao() {
 
         <div class="hero-inner">
           <div class="poster-wrap">
-            <img v-if="fotoOk(pessoa.foto)" class="poster" :class="{ 'is-falecido': situacao === 'falecido' }" :src="imagem(pessoa.foto, 'g')" :alt="`Foto de ${pessoa.nome}`" @error="marcarFotoQuebrada(pessoa.foto)" />
+            <img referrerpolicy="no-referrer" v-if="fotoOk(pessoa.foto)" class="poster" :class="{ 'is-falecido': situacao === 'falecido' }" :src="imagem(pessoa.foto, 'g')" :alt="`Foto de ${pessoa.nome}`" @error="marcarFotoQuebrada(pessoa.foto)" />
             <div v-else class="poster vazio">sem foto</div>
             <!-- no computador fica embaixo da foto sem contar na altura: as informações ao lado
                  alinham com o pé da FOTO, não com o pé desta legenda -->

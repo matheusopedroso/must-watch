@@ -76,7 +76,7 @@ const dataCurta = (valor) => {
     <TrilhoComSetas v-if="recentes.length" largura="280px" largura-movel="248px" espaco="16px" espaco-movel="8px" rotulo="Avaliações recentes">
       <button v-for="a in recentes" :key="a.id" class="cartao-avaliacao pressionavel" type="button" @click="vendoTodas = true">
         <span class="autor">
-          <img v-if="a.foto" :src="a.foto" alt="" loading="lazy" />
+          <img referrerpolicy="no-referrer" v-if="a.foto" :src="a.foto" alt="" loading="lazy" />
           <span v-else class="autor-vazio" aria-hidden="true">●</span>
           <strong>{{ a.nome }}</strong>
           <small>{{ dataCurta(a.atualizadoEm) }}</small>

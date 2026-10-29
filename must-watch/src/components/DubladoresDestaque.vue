@@ -218,7 +218,7 @@ function abrir(d) {
       <div v-for="c in visiveis" :key="c.id" class="voz">
         <button class="foto" type="button" :aria-label="`${c.dublador.nome}, ${vozDe(c.personagens)}`" @click="abrir(c.dublador)">
           <span class="recorte">
-            <img v-if="fotoOk(fotoDe(c.dublador))" :src="imagem(fotoDe(c.dublador), 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(fotoDe(c.dublador))" />
+            <img referrerpolicy="no-referrer" v-if="fotoOk(fotoDe(c.dublador))" :src="imagem(fotoDe(c.dublador), 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(fotoDe(c.dublador))" />
             <IconeApp nome="pessoa" v-else />
           </span>
         </button>

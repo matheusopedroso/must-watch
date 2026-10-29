@@ -4,13 +4,15 @@
  *   títulos dublados  ← indices/obrasDubladas            (1 leitura)
  *   dubladores        ← indices/dubladoresBusca + partes  (1 ou 2 leituras)
  *   estúdios          ← os estúdios citados nesse mesmo índice (0 leitura a mais)
- * O CDN guarda cada arquivo por um dia: são ~6 leituras por dia, não por visita do robô.
+ *   coleções          ← colecoes/catalogo (1 leitura): as montadas e as franquias do TMDB
+ * O CDN guarda cada arquivo por um dia: são ~7 leituras por dia, não por visita do robô.
  *
  *   /sitemap.xml                → o índice dos mapas (sitemapindex)
  *   /sitemap-paginas.xml        → as páginas fixas abertas
  *   /sitemap-titulos-1.xml …    → até MAXIMO_POR_ARQUIVO endereços cada (o limite do Google é 50 mil)
  *   /sitemap-vozes-1.xml …
  *   /sitemap-estudios.xml
+ *   /sitemap-colecoes.xml
  * Só regra; testes em tests/mapa-do-site.test.mjs.
  */
 import { lerIndiceBusca } from './indiceBusca'
@@ -60,6 +62,19 @@ export function caminhosDasPessoas(docs = []) {
   }
 }
 
+/*
+ * colecoes/catalogo ({ itens: { slug: entrada } }, src/utils/colecoes.js) → ["/colecao/terror-80",
+ * "/franquia/1241", …] na ordem da faixa da Início. A franquia do TMDB vai pela página automática.
+ */
+export function caminhosDasColecoes(doc) {
+  const entradas = Object.values(doc?.itens || {}).filter((e) => e?.slug)
+  const caminhos = entradas
+    .sort((a, b) => (a.ordem ?? Infinity) - (b.ordem ?? Infinity) || String(a.slug).localeCompare(String(b.slug)))
+    .map((e) => (Number(e.tmdb) > 0 ? `/franquia/${Number(e.tmdb)}` : /^[a-z0-9-]{1,80}$/.test(e.slug) ? `/colecao/${e.slug}` : null))
+    .filter(Boolean)
+  return [...new Set(caminhos)]
+}
+
 /* quantos arquivos uma lista ocupa */
 export const partesDe = (total, maximo = MAXIMO_POR_ARQUIVO) => Math.max(1, Math.ceil(total / maximo))
 /* a parte n (1, 2, …) de uma lista */
@@ -72,6 +87,7 @@ export function arquivosDoMapa({ titulos = 0, vozes = 0 } = {}, maximo = MAXIMO_
     ...Array.from({ length: partesDe(titulos, maximo) }, (_, i) => `sitemap-titulos-${i + 1}.xml`),
     ...Array.from({ length: partesDe(vozes, maximo) }, (_, i) => `sitemap-vozes-${i + 1}.xml`),
     'sitemap-estudios.xml',
+    'sitemap-colecoes.xml',
   ]
 }
 
@@ -81,6 +97,7 @@ export function arquivoDoCaminho(caminho) {
   if (nome === 'sitemap.xml') return { tipo: 'indice' }
   if (nome === 'sitemap-paginas.xml') return { tipo: 'paginas' }
   if (nome === 'sitemap-estudios.xml') return { tipo: 'estudios' }
+  if (nome === 'sitemap-colecoes.xml') return { tipo: 'colecoes' }
   const m = /^sitemap-(titulos|vozes)-([1-9]\d{0,2})\.xml$/.exec(nome)
   return m ? { tipo: m[1], parte: Number(m[2]) } : null
 }

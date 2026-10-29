@@ -35,7 +35,7 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
     :aria-label="[emMemoria ? `${nome} (em memória)` : nome, resumo, textoSelo].filter(Boolean).join(': ')"
   >
     <span class="foto radius-default" :class="[formato, { 'em-memoria': emMemoria }]">
-      <img v-if="fotoOk(foto)" :class="{ borrado }" :src="imagem(foto, 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(foto)" />
+      <img referrerpolicy="no-referrer" v-if="fotoOk(foto)" :class="{ borrado }" :src="imagem(foto, 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(foto)" />
       <IconeApp v-else :nome="formato === 'poster' ? 'tela' : 'pessoa'" />
       <span v-if="textoSelo" class="vezes radius-pilula">{{ textoSelo }}</span>
       <!-- algo a mais por cima da imagem (ex.: o "D" do admin, o olho do conteúdo adulto) -->

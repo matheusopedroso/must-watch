@@ -16,7 +16,7 @@ const estilo = computed(() => (props.tamanho ? { '--foto-tamanho': `${props.tama
 </script>
 
 <template>
-  <img v-surgir v-if="fotoOk(foto)" class="foto-pessoa radius-full" :style="estilo" :src="imagem(foto, 'm')" :alt="alt" loading="lazy" @error="marcarFotoQuebrada(foto)" />
+  <img referrerpolicy="no-referrer" v-surgir v-if="fotoOk(foto)" class="foto-pessoa radius-full" :style="estilo" :src="imagem(foto, 'm')" :alt="alt" loading="lazy" @error="marcarFotoQuebrada(foto)" />
   <div v-else class="foto-pessoa vazia flex-center radius-full" :style="estilo" aria-hidden="true">
     <IconeApp nome="pessoa" />
   </div>

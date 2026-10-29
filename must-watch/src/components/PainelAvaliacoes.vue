@@ -202,7 +202,7 @@ defineExpose({
         >
           <div class="avaliacao-comunidade-cabecalho">
             <div class="avaliacao-usuario">
-              <img v-if="item.foto" :src="item.foto" alt="" loading="lazy" />
+              <img referrerpolicy="no-referrer" v-if="item.foto" :src="item.foto" alt="" loading="lazy" />
               <div v-else class="avaliacao-avatar-vazio">●</div>
               <div>
                 <strong>{{ item.nome }}</strong>
@@ -262,7 +262,7 @@ defineExpose({
           >
             <div class="avaliacao-comunidade-cabecalho">
               <div class="avaliacao-usuario">
-                <img v-if="item.foto" :src="item.foto" alt="" loading="lazy" />
+                <img referrerpolicy="no-referrer" v-if="item.foto" :src="item.foto" alt="" loading="lazy" />
                 <div v-else class="avaliacao-avatar-vazio">●</div>
                 <div>
                   <strong>{{ item.nome }}</strong>

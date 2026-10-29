@@ -14,6 +14,7 @@
 import { idLocalDe } from './pessoaLocal.js'
 import { slugEstudio } from './nomeEstudio.js'
 import { personagemDeDestaque } from './personagem.js'
+import { nomeDaFranquia } from './colecaoBase.js'
 import { PAGINAS_ABERTAS, RECURSOS, SUBTITULO_VITRINE, TITULO_VITRINE } from './vitrine.js'
 
 const MAX_ELENCO = 20
@@ -56,7 +57,9 @@ const dubladoresDe = (valor) => (Array.isArray(valor?.lista) ? valor.lista : val
  * Filme ou série. elenco: [{ id, nome, personagem }] na ordem do TMDB; atores: o mapa da dublagem
  * (dublagens/{chave}.atores); ficha: { versoes: [{ estudio, direcao, traducao, ano }] }.
  */
-export function htmlDaObra({ tipo, nome, ano, sinopse = '', generos = [], elenco = [], direcao = [], atores = {}, ficha = null, fundo = null }) {
+/*   franquia: { id, nome } do TMDB (belongs_to_collection): o link para a página da franquia, que é
+ *   como o Google chega a ela */
+export function htmlDaObra({ tipo, nome, ano, sinopse = '', generos = [], elenco = [], direcao = [], atores = {}, ficha = null, fundo = null, franquia = null }) {
   const serie = tipo === 'serie'
   const meta = [serie ? 'Série' : 'Filme', ano, generos.filter(Boolean).join(', ')].filter(Boolean).join(' · ')
   const topo = topoDaObra({ serie, nome, ano, generos, fundo })
@@ -84,6 +87,8 @@ export function htmlDaObra({ tipo, nome, ano, sinopse = '', generos = [], elenco
     topo ? '' : `<h1>${escaparHtml(limpo(nome))}${ano ? ` (${escaparHtml(String(ano))})` : ''}</h1>`,
     topo ? '' : `<p class="ssr-meta">${escaparHtml(meta)}</p>`,
     paragrafo(sinopse),
+    franquia?.id && nomeDaFranquia(franquia.nome)
+      ? `<p>Faz parte da franquia ${link(`/franquia/${Number(franquia.id)}`, nomeDaFranquia(franquia.nome))}</p>` : '',
     secao('Dublagem brasileira', lista(vozes) + lista(fichas)),
     secao('Elenco', lista(elenco.slice(0, MAX_ELENCO).map((a) => {
       const personagem = personagemDeDestaque(a.personagem) || limpo(a.personagem)

@@ -1322,6 +1322,10 @@ function caminhosDasPessoas(docs = []) {
 		estudios: [...estudios].sort().map((s) => `/estudio/${s}`)
 	};
 }
+function caminhosDasColecoes(doc) {
+	const caminhos = Object.values(doc?.itens || {}).filter((e) => e?.slug).sort((a, b) => (a.ordem ?? Infinity) - (b.ordem ?? Infinity) || String(a.slug).localeCompare(String(b.slug))).map((e) => Number(e.tmdb) > 0 ? `/franquia/${Number(e.tmdb)}` : /^[a-z0-9-]{1,80}$/.test(e.slug) ? `/colecao/${e.slug}` : null).filter(Boolean);
+	return [...new Set(caminhos)];
+}
 var partesDe = (total, maximo = MAXIMO_POR_ARQUIVO) => Math.max(1, Math.ceil(total / maximo));
 var parteDaLista = (lista, n, maximo = MAXIMO_POR_ARQUIVO) => lista.slice((n - 1) * maximo, n * maximo);
 function arquivosDoMapa({ titulos = 0, vozes = 0 } = {}, maximo = MAXIMO_POR_ARQUIVO) {
@@ -1329,7 +1333,8 @@ function arquivosDoMapa({ titulos = 0, vozes = 0 } = {}, maximo = MAXIMO_POR_ARQ
 		"sitemap-paginas.xml",
 		...Array.from({ length: partesDe(titulos, maximo) }, (_, i) => `sitemap-titulos-${i + 1}.xml`),
 		...Array.from({ length: partesDe(vozes, maximo) }, (_, i) => `sitemap-vozes-${i + 1}.xml`),
-		"sitemap-estudios.xml"
+		"sitemap-estudios.xml",
+		"sitemap-colecoes.xml"
 	];
 }
 function arquivoDoCaminho(caminho) {
@@ -1337,11 +1342,67 @@ function arquivoDoCaminho(caminho) {
 	if (nome === "sitemap.xml") return { tipo: "indice" };
 	if (nome === "sitemap-paginas.xml") return { tipo: "paginas" };
 	if (nome === "sitemap-estudios.xml") return { tipo: "estudios" };
+	if (nome === "sitemap-colecoes.xml") return { tipo: "colecoes" };
 	const m = /^sitemap-(titulos|vozes)-([1-9]\d{0,2})\.xml$/.exec(nome);
 	return m ? {
 		tipo: m[1],
 		parte: Number(m[2])
 	} : null;
+}
+function nomeDaFranquia(nome) {
+	return String(nome || "").replace(/\s*[:\-–—]\s*cole[cç][aã]o\s*$/i, "").replace(/^cole[cç][aã]o\s+(?:d[aeo]s?\s+)?/i, "").replace(/\s+collection$/i, "").trim();
+}
+function jaLancou(titulo, hoje = /* @__PURE__ */ new Date()) {
+	if (titulo?.data) return titulo.data <= hoje.toISOString().slice(0, 10);
+	if (titulo?.ano) return Number(titulo.ano) <= hoje.getUTCFullYear();
+	return false;
+}
+var anoDe = (t) => Number(String(t?.data || t?.ano || "").slice(0, 4)) || null;
+var comNotaValida = (titulos = []) => titulos.filter((f) => f?.nota && (f.votos === null || f.votos === void 0 || f.votos >= 20));
+var media = (numeros) => numeros.length ? numeros.reduce((s, n) => s + n, 0) / numeros.length : null;
+var umaCasa = (n) => n === null ? null : Math.round(n * 10) / 10;
+var mediaDasNotas = (titulos = []) => umaCasa(media(comNotaValida(titulos).map((f) => f.nota)));
+function periodoDe(titulos = []) {
+	const anos = titulos.map(anoDe).filter(Boolean);
+	return anos.length ? {
+		inicio: Math.min(...anos),
+		fim: Math.max(...anos)
+	} : null;
+}
+var textoDoPeriodo = (periodo) => !periodo ? "" : periodo.inicio === periodo.fim ? String(periodo.inicio) : `${periodo.inicio} – ${periodo.fim}`;
+function unidadeDosTitulos(chavesOuItens = []) {
+	const tipoDe = (c) => typeof c === "string" ? c.split(":")[0] : c?.tipo || String(c?.chave || "").split(":")[0];
+	const tipos = new Set(chavesOuItens.map(tipoDe).filter(Boolean));
+	if (tipos.size === 1 && tipos.has("filme")) return {
+		um: "filme",
+		varios: "filmes",
+		rotulo: "Filmes",
+		cabecalho: "Os filmes"
+	};
+	if (tipos.size === 1 && tipos.has("serie")) return {
+		um: "série",
+		varios: "séries",
+		rotulo: "Séries",
+		cabecalho: "As séries"
+	};
+	return {
+		um: "título",
+		varios: "títulos",
+		rotulo: "Títulos",
+		cabecalho: "Os títulos"
+	};
+}
+var notaDecimal = (n) => Number(n).toLocaleString("pt-BR", {
+	minimumFractionDigits: 1,
+	maximumFractionDigits: 1
+});
+function linhaDaColecao({ total = 0, unidade = null, periodo = null, media: nota = null } = {}) {
+	const u = unidade || unidadeDosTitulos([]);
+	return [
+		`${total} ${total === 1 ? u.um : u.varios}`,
+		textoDoPeriodo(periodo),
+		nota ? `nota média ${notaDecimal(nota)}` : ""
+	].filter(Boolean).join(" · ");
 }
 //#endregion
 //#region src/utils/paginaServidor.js
@@ -1371,7 +1432,7 @@ function moldura(corpo, trilha = []) {
 	].join(" · ")}</footer></div>`;
 }
 var dubladoresDe = (valor) => (Array.isArray(valor?.lista) ? valor.lista : valor?.nome ? [valor] : []).filter((d) => d?.nome);
-function htmlDaObra({ tipo, nome, ano, sinopse = "", generos = [], elenco = [], direcao = [], atores = {}, ficha = null, fundo = null }) {
+function htmlDaObra({ tipo, nome, ano, sinopse = "", generos = [], elenco = [], direcao = [], atores = {}, ficha = null, fundo = null, franquia = null }) {
 	const serie = tipo === "serie";
 	const meta = [
 		serie ? "Série" : "Filme",
@@ -1403,6 +1464,7 @@ function htmlDaObra({ tipo, nome, ano, sinopse = "", generos = [], elenco = [], 
 		topo ? "" : `<h1>${escaparHtml(limpo(nome))}${ano ? ` (${escaparHtml(String(ano))})` : ""}</h1>`,
 		topo ? "" : `<p class="ssr-meta">${escaparHtml(meta)}</p>`,
 		paragrafo(sinopse),
+		franquia?.id && nomeDaFranquia(franquia.nome) ? `<p>Faz parte da franquia ${link(`/franquia/${Number(franquia.id)}`, nomeDaFranquia(franquia.nome))}</p>` : "",
 		secao("Dublagem brasileira", lista(vozes) + lista(fichas)),
 		secao("Elenco", lista(elenco.slice(0, MAX_ELENCO).map((a) => {
 			const personagem = personagemDeDestaque(a.personagem) || limpo(a.personagem);
@@ -1493,61 +1555,6 @@ function preloadDoTopo(fundo) {
 	if (!fundo || !/^\/[\w.-]+$/.test(fundo)) return "";
 	const base = "https://image.tmdb.org/t/p/";
 	return [`<link rel="preload" as="image" fetchpriority="high" media="(max-width: 760px)" imagesrcset="${base}w780${fundo} 780w, ${base}w1280${fundo} 1280w" imagesizes="100vw">`, `<link rel="preload" as="image" fetchpriority="high" media="(min-width: 761px)" href="${base}w1280${fundo}">`].join("\n");
-}
-function nomeDaFranquia(nome) {
-	return String(nome || "").replace(/\s*[:\-–—]\s*cole[cç][aã]o\s*$/i, "").replace(/^cole[cç][aã]o\s+(?:d[aeo]s?\s+)?/i, "").replace(/\s+collection$/i, "").trim();
-}
-function jaLancou(titulo, hoje = /* @__PURE__ */ new Date()) {
-	if (titulo?.data) return titulo.data <= hoje.toISOString().slice(0, 10);
-	if (titulo?.ano) return Number(titulo.ano) <= hoje.getUTCFullYear();
-	return false;
-}
-var anoDe = (t) => Number(String(t?.data || t?.ano || "").slice(0, 4)) || null;
-var comNotaValida = (titulos = []) => titulos.filter((f) => f?.nota && (f.votos === null || f.votos === void 0 || f.votos >= 20));
-var media = (numeros) => numeros.length ? numeros.reduce((s, n) => s + n, 0) / numeros.length : null;
-var umaCasa = (n) => n === null ? null : Math.round(n * 10) / 10;
-var mediaDasNotas = (titulos = []) => umaCasa(media(comNotaValida(titulos).map((f) => f.nota)));
-function periodoDe(titulos = []) {
-	const anos = titulos.map(anoDe).filter(Boolean);
-	return anos.length ? {
-		inicio: Math.min(...anos),
-		fim: Math.max(...anos)
-	} : null;
-}
-var textoDoPeriodo = (periodo) => !periodo ? "" : periodo.inicio === periodo.fim ? String(periodo.inicio) : `${periodo.inicio} – ${periodo.fim}`;
-function unidadeDosTitulos(chavesOuItens = []) {
-	const tipoDe = (c) => typeof c === "string" ? c.split(":")[0] : c?.tipo || String(c?.chave || "").split(":")[0];
-	const tipos = new Set(chavesOuItens.map(tipoDe).filter(Boolean));
-	if (tipos.size === 1 && tipos.has("filme")) return {
-		um: "filme",
-		varios: "filmes",
-		rotulo: "Filmes",
-		cabecalho: "Os filmes"
-	};
-	if (tipos.size === 1 && tipos.has("serie")) return {
-		um: "série",
-		varios: "séries",
-		rotulo: "Séries",
-		cabecalho: "As séries"
-	};
-	return {
-		um: "título",
-		varios: "títulos",
-		rotulo: "Títulos",
-		cabecalho: "Os títulos"
-	};
-}
-var notaDecimal = (n) => Number(n).toLocaleString("pt-BR", {
-	minimumFractionDigits: 1,
-	maximumFractionDigits: 1
-});
-function linhaDaColecao({ total = 0, unidade = null, periodo = null, media: nota = null } = {}) {
-	const u = unidade || unidadeDosTitulos([]);
-	return [
-		`${total} ${total === 1 ? u.um : u.varios}`,
-		textoDoPeriodo(periodo),
-		nota ? `nota média ${notaDecimal(nota)}` : ""
-	].filter(Boolean).join(" · ");
 }
 //#endregion
 //#region src/utils/indiceEstudios.js
@@ -2722,6 +2729,7 @@ exports.arquivosDoMapa = arquivosDoMapa;
 exports.audiosQueSairam = audiosQueSairam;
 exports.caminhoDaObra = caminhoDaObra;
 exports.caminhoDaPessoa = caminhoDaPessoa;
+exports.caminhosDasColecoes = caminhosDasColecoes;
 exports.caminhosDasPessoas = caminhosDasPessoas;
 exports.caminhosDosTitulos = caminhosDosTitulos;
 exports.canonicalDe = canonicalDe;

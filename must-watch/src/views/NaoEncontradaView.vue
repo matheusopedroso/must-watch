@@ -12,7 +12,7 @@ import EstadoVazio from '@/components/EstadoVazio.vue'
   <main class="d-grid p-i-default">
     <EstadoVazio emoji="🎬" titulo="Página não encontrada" texto="O link pode estar incompleto ou a página saiu do ar.">
       <div class="d-flex flex-wrap justify-center gap-sx">
-        <RouterLink to="/" class="btn radius-md smaller">Ir para a Início</RouterLink>
+        <RouterLink to="/" class="btn primary radius-md smaller">Ir para a Início</RouterLink>
         <RouterLink to="/dubladores" class="btn contorno radius-md smaller">Ver os dubladores</RouterLink>
       </div>
     </EstadoVazio>

@@ -109,3 +109,9 @@ test('obra com imagem: o topo igual ao do app (cena 16:9, srcset 780/1280) com o
   // caminho estranho: sem topo, com o h1 de sempre
   assert.match(htmlDaObra({ tipo: 'filme', nome: 'X', fundo: '/a"b.jpg' }), /^<div class="ssr"><nav/)
 })
+
+test('título de uma franquia: o link para a página dela (o caminho do Google até a franquia)', () => {
+  const html = htmlDaObra({ tipo: 'filme', nome: 'Harry Potter e a Pedra Filosofal', ano: '2001', franquia: { id: 1241, nome: 'Harry Potter: Coleção' } })
+  assert.match(html, /Faz parte da franquia <a href="\/franquia\/1241">Harry Potter<\/a>/)
+  assert.doesNotMatch(htmlDaObra({ tipo: 'filme', nome: 'Matrix' }), /franquia/)
+})

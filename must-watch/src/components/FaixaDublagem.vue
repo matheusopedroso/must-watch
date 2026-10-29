@@ -46,7 +46,7 @@ const verTodos = () => irPara(router, rotaPessoa(dublador.value?.id))
     @abrir="ui.abrirDetalhes"
   >
     <template #icone>
-      <img v-if="fotoOk(dublador.foto)" loading="lazy" class="voz-foto radius-full" :src="imagem(dublador.foto, 'p')" alt="" @error="marcarFotoQuebrada(dublador.foto)" />
+      <img referrerpolicy="no-referrer" v-if="fotoOk(dublador.foto)" loading="lazy" class="voz-foto radius-full" :src="imagem(dublador.foto, 'p')" alt="" @error="marcarFotoQuebrada(dublador.foto)" />
     </template>
     <template #acao>
       <button class="voz-todos" type="button" @click="verTodos">Ver os {{ dublador.total }}</button>

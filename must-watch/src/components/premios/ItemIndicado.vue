@@ -27,7 +27,7 @@ const rotulo = computed(() => [props.venceu ? 'Vencedor' : 'Indicado', props.pes
 <template>
   <component :is="destino ? RouterLink : 'div'" :to="destino || undefined" class="indicado d-flex d-flex-col gap-sx" :class="{ venceu }" :aria-label="rotulo">
     <div class="capa radius-default">
-      <img v-if="foto" :src="imagem(foto, 'c')" :alt="`Foto de ${pessoa}`" loading="lazy" decoding="async" />
+      <img referrerpolicy="no-referrer" v-if="foto" :src="imagem(foto, 'c')" :alt="`Foto de ${pessoa}`" loading="lazy" decoding="async" />
       <img v-else-if="obra.poster" :src="imagem(obra.poster, 'c')" :alt="`Pôster de ${obra.titulo}`" loading="lazy" decoding="async" />
       <div v-else class="sem-poster d-flex flex-center p-sx txt-align-center">{{ obra.titulo }}</div>
       <span v-if="venceu" class="selo vencedor d-flex align-center gap-sx"><IconeApp nome="trofeu" />Venceu</span>

@@ -25,7 +25,7 @@ export { analisarPersonagem, personagemDeDestaque, pesoDoPersonagem, ordenarPorD
 // SEO: os mesmos textos e dados estruturados no HTML do servidor (previaLink) e no app (utils/seo.js)
 export * from './textosSeo'
 export {
-  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, arquivosDoMapa, arquivoDoCaminho,
+  urlset, indiceDeMapas, caminhosDosTitulos, caminhosDasPessoas, caminhosDasColecoes, arquivosDoMapa, arquivoDoCaminho,
   parteDaLista, partesDe, PAGINAS_FIXAS, MAXIMO_POR_ARQUIVO,
 } from './mapaDoSite'
 // o conteúdo de cada página aberta já no HTML do servidor (previaLink)
