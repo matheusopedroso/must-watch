@@ -3,6 +3,8 @@
  * O topo do Perfil (PainelPerfil.vue), no banner padrão das telas (HeroPagina.vue): a foto, o
  * nome, o e-mail e a idade; à direita, "Banner", "Editar perfil" (com conta) ou "Entrar" (sem conta).
  * De quem assina, a borda da foto vem na cor do plano e o hexágono dele (HexagonoPlano.vue) no canto.
+ * Até a conta ser conferida, a foto, o nome e os botões ficam em esqueleto: antes, a borda abria
+ * dourada e virava a do plano, e "Entrar com Google" aparecia antes de "Editar perfil".
  *
  * A cena do fundo: a escolhida pela pessoa (plano pago, recurso 'bannerPerfil'; fica nas
  * preferências da conta, aparencia.bannerPerfil — o mesmo documento que já é gravado, nenhuma
@@ -74,6 +76,8 @@ const opcoesDoBanner = computed(() => {
 })
 const podeTrocar = computed(() => plano.pode('bannerPerfil'))
 // o plano pago de quem tem conta (o Grátis não ganha marca: é o de todo mundo)
+// a conta ainda não foi conferida: quem é, o plano e os botões ainda não são os de verdade
+const carregandoConta = computed(() => !conta.verificada)
 const meuPlano = computed(() => (conta.conectadoGoogle && plano.plano.value && plano.plano.value !== PLANO_PADRAO ? plano.plano.value : null))
 function abrirBanner() {
   if (!podeTrocar.value) {
@@ -92,7 +96,16 @@ function escolherBanner(nova) {
 
 <template>
   <HeroPagina :cena="cenaDoFundo">
-    <div class="quem d-flex align-center gap-default">
+    <!-- esqueleto enquanto a conta carrega (a cena do fundo já é a certa: vem do aparelho) -->
+    <div v-if="carregandoConta" class="quem d-flex align-center gap-default" aria-busy="true" aria-label="Carregando o perfil">
+      <span class="foto foto-esqueleto esqueleto radius-full" aria-hidden="true" />
+      <div class="textos d-grid gap-sx" aria-hidden="true">
+        <span class="rotulo">Perfil</span>
+        <span class="esqueleto esq-nome radius-sx" />
+        <span class="esqueleto esq-recado radius-sx" />
+      </div>
+    </div>
+    <div v-else class="quem quem-pronto d-flex align-center gap-default">
       <!-- a foto com a borda na cor do plano e, de quem assina, o hexágono do plano no canto dela -->
       <span class="moldura" :style="meuPlano ? { '--cor-borda': identidadeDoPlano(meuPlano).cor } : undefined">
         <span class="foto d-grid grid-center radius-full" :class="{ 'com-plano': meuPlano }">
@@ -108,7 +121,11 @@ function escolherBanner(nova) {
       </div>
     </div>
 
-    <template #acoes>
+    <template v-if="carregandoConta" #acoes>
+      <span class="esqueleto esq-botao radius-pilula" aria-hidden="true" />
+      <span class="esqueleto esq-botao radius-pilula" aria-hidden="true" />
+    </template>
+    <template v-else #acoes>
       <button v-if="opcoesDoBanner.length" type="button" class="btn contorno smaller banner" @click="abrirBanner">
         <IconeApp nome="imagem" />Banner
         <SeloPlano v-if="!podeTrocar" recurso="bannerPerfil" :link="false" />
@@ -154,6 +171,14 @@ function escolherBanner(nova) {
 /* celular: a foto é menor (80px), o hexágono acompanha */
 @media (max-width: 560px) { .hexagono-foto { transform: scale(0.8); transform-origin: right bottom; } }
 .textos { min-width: 0; }
+/* o esqueleto: os tamanhos de verdade, para nada pular quando a conta chega */
+.foto-esqueleto { box-shadow: 0 0 0 3px rgba(var(--cream-rgb), 0.08), 0 16px 40px rgba(0, 0, 0, 0.5); }
+.esq-nome { display: block; width: min(320px, 60vw); height: clamp(32px, 4.4vw, 56px); }
+.esq-recado { display: block; width: min(240px, 50vw); height: 16px; }
+.esq-botao { display: inline-block; width: 120px; height: 40px; }
+.quem-pronto { animation: surgir-perfil 0.25s ease both; }
+@keyframes surgir-perfil { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .quem-pronto { animation: none; } }
 .rotulo { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 .nome {
   font-family: var(--display);
