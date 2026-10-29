@@ -58,12 +58,16 @@
      tablet/celular dela. Pôster ~155–235px e cena ~260–360px em qualquer computador. */
   --faixa-posteres: 5;
   --faixa-cenas: 3;
-  /* o status de cada título (utils/statusTitulo.js): a bolinha do chip e a faixa embaixo do pôster */
-  --status-para-assistir: #4f8ff7;
-  --status-assistindo: #f2c84b;
-  --status-em-dia: #3fbf7f;
-  --status-assistidos: #a970ff;
-  --status-pausadas: #f08a3c;
+  /* o status de cada título (utils/statusTitulo.js): a bolinha do chip e a moldura do pôster.
+     A convenção de "andamento" (semáforo, apps de tarefa), em tons vivos: areia (na fila, ainda
+     não começou), laranja (em andamento), ciano (ativo, sem pendência), verde (concluído) e
+     cinza azulado (em espera). Vermelho fica de fora: lê-se como erro. Fixos: não mudam com a
+     cor de destaque. */
+  --status-para-assistir: #f2d98d;
+  --status-assistindo: #ff8a1f;
+  --status-em-dia: #22c7f0;
+  --status-assistidos: #36d97a;
+  --status-pausadas: #9fb3c8;
   /* de onde veio cada vínculo de dublagem (Admin → Base de dados → cobertura; utils/origemDublagem.js) */
   --origem-ficha: #e2a62a;
   --origem-wiki: #8a7aa8;

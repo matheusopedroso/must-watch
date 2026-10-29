@@ -44,8 +44,9 @@ const props = defineProps({
   // a posição na lista numerada (importada com "1.", "2."… ou a coluna Position do IMDb): "#1" antes do nome
   posicao: { type: Number, default: null },
   /*
-   * O status para quem olha (utils/statusTitulo.js → { id, fracao }): a faixa colorida embaixo do
-   * pôster — inteira, ou até onde a série foi (fracao). Só nas telas que mandam (GradeMidias statusDe).
+   * O status para quem olha (utils/statusTitulo.js → { id, fracao }): a moldura colorida em volta
+   * do pôster — inteira, ou preenchida no sentido do relógio até onde a série foi (fracao). Só nas
+   * telas que mandam (GradeMidias statusDe).
    */
   status: { type: Object, default: null },
   // a sua nota (1–5): no Perfil → Filmes / Séries, vai no selo no lugar da do IMDb
@@ -145,10 +146,10 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
       </div>
       <span
         v-if="status"
-        class="faixa-status"
+        class="moldura-status"
         :style="{ '--cor-status': `var(--status-${status.id})`, '--fracao': status.fracao ?? 1 }"
         aria-hidden="true"
-      ><i /></span>
+      />
       <div v-if="temSelo" class="selos">
         <span v-if="saida" class="selo saindo" :title="`Sai do catálogo: ${saida.info}`">{{ saida.texto }}</span>
         <span v-if="mostra('tipo') && midia.tipo === 'serie'" class="selo serie">Série</span>
@@ -189,21 +190,22 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
   .selo.saindo { background: rgba(var(--perigo-rgb), 0.92); color: var(--cream); }
 .selo.serie { display: none; }
 }
-/* a faixa do status, colada embaixo do pôster: o trilho apagado e a cor até onde chegou */
-.faixa-status {
+/*
+ * a moldura do status, em volta do pôster inteiro: a cor do status até onde chegou (a partir do
+ * meio de cima, no sentido do relógio) e o resto apagado. Inteira quando não há progresso.
+ * A máscara deixa só a borda: o gradiente cônico pinta o quadro todo e o miolo é recortado.
+ */
+.moldura-status {
   position: absolute;
-  inset: auto 0 0;
+  inset: 0;
   z-index: 1;
-  height: 4px;
-  background: rgba(var(--ink-rgb), 0.6);
+  padding: 3px;
+  border-radius: 8px;
+  background: conic-gradient(var(--cor-status) calc(var(--fracao) * 360deg), rgba(var(--ink-rgb), 0.55) 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
-}
-.faixa-status i {
-  display: block;
-  width: calc(var(--fracao) * 100%);
-  height: 100%;
-  background: var(--cor-status);
-  transition: width 0.4s ease;
 }
 .poster-wrap {
   position: relative;

@@ -1,6 +1,6 @@
 /*
  * O status de um título para quem olha (a lista aberta e Perfil → Filmes / Séries): a bolinha do
- * chip e a faixa colorida embaixo do pôster. Só regra; testes em tests/status-titulo.test.mjs.
+ * chip e a moldura colorida em volta do pôster. Só regra; testes em tests/status-titulo.test.mjs.
  *
  *   para-assistir  ainda não viu nada
  *   assistindo     série com episódio marcado e ainda faltando episódio que já foi ao ar
