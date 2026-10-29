@@ -28,6 +28,7 @@ import CartaoFicha from '@/components/banner/CartaoFicha.vue'
 import SinopseBanner from '@/components/banner/SinopseBanner.vue'
 import ProgressoBanner from '@/components/banner/ProgressoBanner.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
+import SeletorFormato from '@/components/SeletorFormato.vue'
 import NotaEstrela from '@/components/NotaEstrela.vue'
 import { imagemFundo, srcsetBanner } from '@/services/tmdb/imagens'
 import { useHistoricoStore } from '@/stores/historico'
@@ -37,6 +38,8 @@ import { useStatusDosTitulos } from '@/composables/useStatusDosTitulos'
 import { useObrasDubladas } from '@/composables/useObrasDubladas'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { useCartaoColecao } from '@/composables/useCartaoLista'
+import { useFormatoDaTela } from '@/composables/useFormatoDaTela'
+import { useCenasDaLista } from '@/composables/useCenasDaLista'
 import { resumoDaFranquia, textoDoPeriodo } from '@/utils/franquia'
 import { rotuloDoTipo, unidadeDosTitulos } from '@/utils/colecoes'
 import { plural } from '@/utils/midia'
@@ -109,6 +112,10 @@ const capa = computed(() => cenas.value[0] || null)
  * com você (visto, vendo, guardado): "para assistir" em todos os outros contornaria a página inteira.
  */
 const grade = computed(() => (props.numerada ? props.itens.map((f, i) => ({ ...f, posicao: i + 1 })) : props.itens))
+/* Pôster | Cena (o mesmo seletor das listas e da Biblioteca), um só para todas as franquias e
+   coleções; quem não veio com a cena guardada ganha a do TMDB (só no formato cena) */
+const formato = useFormatoDaTela('colecao')
+const gradeComCena = useCenasDaLista(() => grade.value, { formato: () => formato.value })
 const { statusDe } = useStatusDosTitulos(() => props.itens)
 function statusDoTitulo(f) {
   const s = statusDe(f)
@@ -255,13 +262,23 @@ function compartilhar() {
         <div class="conteudo">
           <!-- celular: a ficha vem aqui, antes dos títulos -->
           <CartaoFicha v-if="!telaLarga && linhas.length" class="m-b-md" :linhas="linhas" :rotulo="rotuloFicha" :com-mais="false" />
-          <div ref="cabecalhoTitulos" class="d-grid gap-sx m-b-default">
-            <h2 class="titulo-secao m-0">{{ unidade.cabecalho }}</h2>
-            <p v-if="subtitulo" class="sub m-0">{{ subtitulo }}</p>
+          <div ref="cabecalhoTitulos" class="d-flex flex-wrap align-end justify-between gap-default m-b-default">
+            <div class="d-grid gap-sx">
+              <h2 class="titulo-secao m-0">{{ unidade.cabecalho }}</h2>
+              <p v-if="subtitulo" class="sub m-0">{{ subtitulo }}</p>
+            </div>
+            <SeletorFormato v-model="formato" />
           </div>
         </div>
         <!-- a grade já tem a largura do conteúdo (a mesma do Perfil e das listas) -->
-        <GradeMidias :midias="grade" :status-de="statusDoTitulo" :mostrar-posicao="numerada" com-ocultos :min-colunas="4" />
+        <GradeMidias
+          :midias="gradeComCena"
+          :formato-escolhido="formato"
+          :status-de="statusDoTitulo"
+          :mostrar-posicao="numerada"
+          com-ocultos
+          :min-colunas="4"
+        />
       </main>
     </template>
 
