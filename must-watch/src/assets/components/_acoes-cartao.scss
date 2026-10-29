@@ -1,0 +1,38 @@
+/*
+ * O que vai em cima da capa dos títulos, igual nos dois cartões do app (CartaoMidia.vue, das grades,
+ * e FaixaTitulos.vue, das faixas da Início):
+ *
+ *   .tem-acoes      no cartão: o que esconde e mostra as ações
+ *   .acao-cartao    cada ação (Quero ver, visto, lista); `.extra` = as que somem no celular
+ *   .acoes-abertas  no cartão: o "segurar" do celular abriu as ações (composables/useSegurarParaAcoes.js)
+ *   .moldura-status a moldura do status em volta da capa (--cor-status e --fracao)
+ *
+ * No computador as ações aparecem ao passar o mouse (ou com o teclado); no celular, só as que não
+ * são `.extra` ficam à vista, e o resto aparece ao segurar o cartão.
+ */
+.acao-cartao { transition: opacity 0.15s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .tem-acoes:not(:hover):not(:focus-within):not(.acoes-abertas) .acao-cartao { opacity: 0; }
+}
+@media (hover: none), (pointer: coarse) {
+  .tem-acoes:not(.acoes-abertas) .acao-cartao.extra { opacity: 0; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) { .acao-cartao { transition: none; } }
+
+/*
+ * a moldura do status, em volta da capa inteira: a cor do status até onde chegou (a partir do
+ * meio de cima, no sentido do relógio) e o resto apagado. Inteira quando não há progresso.
+ * A máscara deixa só a borda: o gradiente cônico pinta o quadro todo e o miolo é recortado.
+ */
+.moldura-status {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 3px;
+  border-radius: 8px;
+  background: conic-gradient(var(--cor-status) calc(var(--fracao, 1) * 360deg), rgba(var(--ink-rgb), 0.55) 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}

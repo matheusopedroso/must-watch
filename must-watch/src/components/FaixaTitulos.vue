@@ -13,13 +13,30 @@
  * Some sozinha com menos de `minimo` itens (fora o carregando).
  * Carregando e sem título: o cabeçalho também vira esqueleto (o esqueleto da página da pessoa,
  * components/pessoa/EsqueletoPessoa.vue, ainda não sabe qual faixa vem primeiro).
+ *
+ * Item que é um título (chave, tipo e id): o mesmo tratamento do cartão das grades (CartaoMidia):
+ *   - a moldura do status, só no que tem a ver com você (visto, vendo, pausado, ou guardado no
+ *     Quero ver / numa lista) — nas sugestões, quase tudo é novo e ficaria tudo contornado;
+ *   - as ações: Quero ver, visto e lista, ao passar o mouse; no celular o Quero ver fica à vista e
+ *     o resto aparece ao segurar (assets/components/_acoes-cartao.scss, useSegurarParaAcoes).
+ *   `semAcoes` desliga as duas coisas (faixas que não são de títulos seus). Com `comMenu` o "⋮" já
+ *   faz esse papel, e as ações não aparecem.
  */
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { useTrilho } from '@/composables/useTrilho'
 import CabecalhoSecao from './CabecalhoSecao.vue'
 import MarcaDublagem from './MarcaDublagem.vue'
+import BotaoQueroVer from './BotaoQueroVer.vue'
+import BotaoLista from './BotaoLista.vue'
+import BotaoVisto from './BotaoVisto.vue'
 import { useDublagemParaAdmin } from '@/composables/useObrasDubladas'
+import { useStatusDosTitulos } from '@/composables/useStatusDosTitulos'
+import { useSegurarParaAcoes } from '@/composables/useSegurarParaAcoes'
+import { useConfigStore } from '@/stores/config'
+import { useHistoricoStore } from '@/stores/historico'
+import { useListasStore } from '@/stores/listas'
+import { mostraNoCartao } from '@/utils/aparencia'
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -32,6 +49,7 @@ const props = defineProps({
   rotulo: { type: String, default: '' },
   secaoInicio: { type: String, default: '' }, // id em utils/secoesInicio.js: mostra o "⋮" (ocultar/organizar)
   comMenu: { type: Boolean, default: false }, // "⋮" em cada card (ver o comentário no topo)
+  semAcoes: { type: Boolean, default: false }, // sem a moldura do status e as ações (ver o topo)
 })
 const emit = defineEmits(['abrir', 'menu'])
 
@@ -39,6 +57,34 @@ const trilhoRef = ref(null)
 const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com dublagem cadastrada
 const trilho = useTrilho(trilhoRef)
 watch(() => props.itens.length, () => nextTick(trilho.atualizar))
+
+/* os itens que são títulos: moldura do status e ações (ver o topo) */
+const config = useConfigStore()
+const historico = useHistoricoStore()
+const listas = useListasStore()
+const ehTitulo = (item) => Boolean(item?.chave && item.tipo && item.id)
+const comAcoes = computed(() => !props.semAcoes && !props.comMenu && mostraNoCartao(config.aparencia, 'acoes'))
+const titulos = computed(() => (props.semAcoes ? [] : props.itens.filter(ehTitulo)))
+const { statusDe } = useStatusDosTitulos(() => titulos.value)
+// "para assistir" só quando você guardou (Quero ver ou lista): sugestão nova não ganha moldura
+function statusDoItem(item) {
+  if (props.semAcoes || !ehTitulo(item)) return null
+  const s = statusDe(item)
+  if (!s || (s.id === 'para-assistir' && !listas.estaEmQueroVer(item.chave) && !listas.estaEmAlgumaLista(item.chave))) return null
+  return s
+}
+// o Quero ver não faz sentido no que você já viu (a não ser que ainda esteja nele, para dar para tirar)
+const mostraQueroVer = (item) => !historico.jaAssistiu(item.chave) || listas.estaEmQueroVer(item.chave)
+
+/* segurar o cartão no celular mostra as ações dele; o fim do "segurar" não abre o título */
+const { aberta, engolirClique } = useSegurarParaAcoes(trilhoRef, {
+  ativo: () => comAcoes.value,
+  qual: (evento) => evento?.target?.closest?.('[data-chave]')?.dataset?.chave ?? null,
+})
+function abrir(item) {
+  if (engolirClique()) return
+  emit('abrir', item)
+}
 </script>
 
 <template>
@@ -84,13 +130,34 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
           <div class="esqueleto faixa-linha" />
         </div>
       </template>
-      <article v-for="item in itens" :key="item.chave" class="faixa-item cartao-vivo d-grid gap-sx" role="listitem">
-        <button class="faixa-capa capa-viva radius-default overflow-hidden" :class="{ 'sem-cena': item.semCena }" type="button" :aria-label="`Abrir ${item.titulo}`" @click="emit('abrir', item)">
-          <img v-if="item.imagem" :src="imagem(item.imagem, formato === 'cena' ? 'g' : 'c')" :alt="`Imagem de ${item.titulo}`" loading="lazy" />
-          <span v-else class="faixa-sem-capa p-sx">{{ item.titulo }}</span>
-          <span v-if="item.selo" class="faixa-selo" :class="item.seloClasse">{{ item.selo }}</span>
-          <MarcaDublagem v-if="temDublagemAdmin(item)" class="faixa-marca" />
-        </button>
+      <article
+        v-for="item in itens"
+        :key="item.chave"
+        class="faixa-item cartao-vivo d-grid gap-sx"
+        :class="{ 'tem-acoes': comAcoes && ehTitulo(item), 'acoes-abertas': aberta === item.chave }"
+        :data-chave="item.chave"
+        role="listitem"
+      >
+        <div class="faixa-capa-caixa">
+          <button class="faixa-capa capa-viva radius-default overflow-hidden" :class="{ 'sem-cena': item.semCena }" type="button" :aria-label="`Abrir ${item.titulo}`" @click="abrir(item)">
+            <img v-if="item.imagem" :src="imagem(item.imagem, formato === 'cena' ? 'g' : 'c')" :alt="`Imagem de ${item.titulo}`" loading="lazy" />
+            <span v-else class="faixa-sem-capa p-sx">{{ item.titulo }}</span>
+            <span v-if="item.selo" class="faixa-selo" :class="item.seloClasse">{{ item.selo }}</span>
+            <MarcaDublagem v-if="temDublagemAdmin(item)" class="faixa-marca" />
+          </button>
+          <span
+            v-if="statusDoItem(item)"
+            class="moldura-status"
+            :style="{ '--cor-status': `var(--status-${statusDoItem(item).id})`, '--fracao': statusDoItem(item).fracao ?? 1 }"
+            aria-hidden="true"
+          />
+          <!-- as ações, fora do botão da capa (botão dentro de botão não vale) -->
+          <template v-if="comAcoes && ehTitulo(item)">
+            <BotaoQueroVer v-if="mostraQueroVer(item)" :midia="item" class="acao-cartao faixa-acao canto-sup-dir" />
+            <BotaoVisto :midia="item" class="acao-cartao extra faixa-acao canto-inf-esq" />
+            <BotaoLista :midia="item" class="acao-cartao extra faixa-acao canto-inf-dir" />
+          </template>
+        </div>
         <!-- fora do botão da capa, senão clicar no "⋮" abriria o título junto -->
         <button
           v-if="comMenu"
@@ -148,6 +215,21 @@ watch(() => props.itens.length, () => nextTick(trilho.atualizar))
   cursor: pointer;
 }
 .faixa-menu:hover { background: rgba(var(--ink-rgb), 0.45); }
+/* a capa com o que vai por cima dela (moldura do status e ações) */
+.faixa-capa-caixa { position: relative; }
+.faixa-acao { position: absolute; z-index: 2; }
+.canto-sup-dir { top: 8px; right: 8px; }
+.canto-inf-esq { bottom: 8px; left: 8px; }
+.canto-inf-dir { bottom: 8px; right: 8px; }
+/* com as ações à vista, o selo de baixo (cena) e o "D" saem da frente delas */
+.faixa-selo, .faixa-marca { transition: opacity 0.15s ease; }
+.acoes-abertas .faixa-marca, .faixa-cena .acoes-abertas .faixa-selo { opacity: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .tem-acoes:is(:hover, :focus-within) .faixa-marca,
+  .faixa-cena .tem-acoes:is(:hover, :focus-within) .faixa-selo { opacity: 0; }
+}
+/* segurar no celular: sem o menu de "salvar imagem" do sistema por cima */
+.faixa-capa img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .faixa-capa {
   position: relative; display: block; width: 100%; padding: 0; border: 1px solid rgba(var(--cream-rgb), 0.1);
   background: var(--ink-2); cursor: pointer;

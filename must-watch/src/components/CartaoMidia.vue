@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { onClickOutside, onLongPress, useIntersectionObserver } from '@vueuse/core'
-import { vibrar } from '@/composables/useFeedback'
+import { useIntersectionObserver } from '@vueuse/core'
+import { useSegurarParaAcoes } from '@/composables/useSegurarParaAcoes'
 import BotaoQueroVer from './BotaoQueroVer.vue'
 import IconeApp from './IconeApp.vue'
 import NotaEstrela from './NotaEstrela.vue'
@@ -90,20 +90,12 @@ useIntersectionObserver(
 /*
  * Cartão limpo: as ações (Quero ver, lista, visto e o "D") não ficam o tempo todo em cima do pôster.
  * No computador, aparecem ao passar o mouse (ou com o teclado). No celular, só o Quero ver fica à
- * vista; segurar o cartão mostra o resto, e tocar fora esconde. O toque que termina o "segurar"
- * não abre o título. A nota, o microfone de dublado, a moldura do status e o × das listas ficam.
+ * vista; segurar o cartão mostra o resto (composables/useSegurarParaAcoes.js). A nota, o microfone
+ * de dublado, a moldura do status e o × das listas ficam. Estilo: assets/components/_acoes-cartao.scss.
  */
-const acoesAbertas = ref(false)
-let segurou = false
-onLongPress(cartao, () => {
-  if (!mostra('acoes')) return
-  acoesAbertas.value = true
-  segurou = true
-  vibrar()
-}, { delay: 450 })
-onClickOutside(cartao, () => { acoesAbertas.value = false })
+const { aberta, engolirClique } = useSegurarParaAcoes(cartao, { ativo: () => mostra('acoes') })
 function abrir() {
-  if (segurou) { segurou = false; return }
+  if (engolirClique()) return
   ui.abrirDetalhes(props.midia)
 }
 
@@ -137,7 +129,7 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
 </script>
 
 <template>
-  <article ref="cartao" v-pre-carregar="midia" class="cartao cartao-vivo pressionavel" :class="{ 'acoes-abertas': acoesAbertas }" :aria-label="mostraNome ? undefined : midia.titulo" @click="abrir">
+  <article ref="cartao" v-pre-carregar="midia" class="cartao cartao-vivo pressionavel" :class="{ 'tem-acoes': mostra('acoes'), 'acoes-abertas': aberta }" :aria-label="mostraNome ? undefined : midia.titulo" @click="abrir">
     <div class="poster-wrap capa-viva">
       <img v-surgir
         v-if="arte"
@@ -211,23 +203,7 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
   .selo.saindo { background: rgba(var(--perigo-rgb), 0.92); color: var(--cream); }
 .selo.serie { display: none; }
 }
-/*
- * a moldura do status, em volta do pôster inteiro: a cor do status até onde chegou (a partir do
- * meio de cima, no sentido do relógio) e o resto apagado. Inteira quando não há progresso.
- * A máscara deixa só a borda: o gradiente cônico pinta o quadro todo e o miolo é recortado.
- */
-.moldura-status {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 3px;
-  border-radius: 8px;
-  background: conic-gradient(var(--cor-status) calc(var(--fracao) * 360deg), rgba(var(--ink-rgb), 0.55) 0);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
+/* a moldura do status (.moldura-status) e as ações que somem (.acao-cartao): assets/components/_acoes-cartao.scss */
 .poster-wrap {
   position: relative;
     overflow: hidden;
@@ -247,15 +223,6 @@ border-radius: 8px;
 /* segurar o cartão no celular mostra as ações: sem o menu de "salvar imagem" do sistema por cima */
 .poster { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
-/* as ações em cima do pôster: escondidas até pedir (ver o script) */
-.acao-cartao { transition: opacity 0.15s ease; }
-@media (hover: hover) and (pointer: fine) {
-  .cartao:not(:hover):not(:focus-within):not(.acoes-abertas) .acao-cartao { opacity: 0; }
-}
-@media (hover: none), (pointer: coarse) {
-  .cartao:not(.acoes-abertas) .acao-cartao.extra { opacity: 0; pointer-events: none; }
-}
-@media (prefers-reduced-motion: reduce) { .acao-cartao { transition: none; } }
 /* faixa de cena, título sem cena: o pôster inteiro dentro do quadro, sem cortar nem esticar */
 .poster.sem-cena { object-fit: contain; background: var(--ink-2); }
 .poster.vazio {
