@@ -188,8 +188,12 @@ export const useContaStore = defineStore('conta', () => {
     verificada,
     resgatarConvite,
     anonimo: computed(() => Boolean(usuario.value?.anonimo)),
-    // plano da assinatura (claim do token; admin vale como Cinéfilo) — ver utils/planos.js
-    plano: computed(() => planoDaConta(usuario.value)),
+    // plano da assinatura (claim do token; admin vale como Cinéfilo) — ver utils/planos.js.
+    // null enquanto a conta não foi conferida: "ainda não sei" não é "Grátis". As regras de
+    // aparência (cor, abas, abertura, agenda) mantêm a escolha guardada nesse meio-tempo, e o selo
+    // dos planos espera (usePlano → pronto): antes, quem assina via a cor padrão e os selos por um
+    // instante, e tudo trocava quando a conta chegava.
+    plano: computed(() => (verificada.value ? planoDaConta(usuario.value) : null)),
     conectadoGoogle,
     pareceGoogle,
     atualizar,

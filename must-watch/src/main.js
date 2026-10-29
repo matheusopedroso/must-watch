@@ -184,6 +184,7 @@ const carregarPlanos = async () => {
     definirMatrizDePlanos(await lerPlanosDoBanco())
   } catch (erro) {
     console.error('[Must Watch] Falha ao ler a matriz de planos (vale o padrão):', erro)
+    definirMatrizDePlanos(null) // fica o padrão, e os selos podem aparecer
   }
 }
 

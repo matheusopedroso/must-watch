@@ -88,7 +88,7 @@ function seloDe(id) {
   const novos = avisos.naoVistos.length
   if (id === 'configuracoes' && novos) return `${novos} ${novos === 1 ? 'aviso' : 'avisos'}`
   if (id === 'vozes' && vozes.value.length) return String(vozes.value.length)
-  if (id === 'plano') return (versaoDaMatriz.value, nomeDoPlano(meuPlano.value))
+  if (id === 'plano') return (versaoDaMatriz.value, meuPlano.value ? nomeDoPlano(meuPlano.value) : '') // vazio enquanto a conta carrega
   return ''
 }
 </script>

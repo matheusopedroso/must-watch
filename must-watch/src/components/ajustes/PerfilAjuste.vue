@@ -50,7 +50,7 @@ const paraTitulo = (item) => ({ name: 'detalhes', params: { tipo: item.tipo, id:
     <ul class="resumo d-flex flex-wrap gap-sx lista-limpa">
       <li v-if="idade !== null" class="marca radius-pilula p-bl-sx p-i-default">{{ idade }} anos</li>
       <li v-if="genero" class="marca radius-pilula p-bl-sx p-i-default">Curte {{ genero }}</li>
-      <li class="marca radius-pilula p-bl-sx p-i-default">Plano {{ nomeDoPlano(plano.plano.value) }}</li>
+      <li v-if="plano.plano.value" class="marca radius-pilula p-bl-sx p-i-default">Plano {{ nomeDoPlano(plano.plano.value) }}</li>
     </ul>
 
     <ul v-if="favoritos.length" class="favoritos d-grid gap-sx m-t-sx lista-limpa">

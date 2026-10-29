@@ -27,7 +27,7 @@ const props = defineProps({
   link: { type: Boolean, default: true }, // false dentro de <button>
 })
 
-const { exige } = usePlano()
+const { exige, pronto } = usePlano()
 const conta = useContaStore()
 const ui = useUiStore()
 const comLink = computed(() => props.link && Boolean(conta.usuario?.admin))
@@ -48,8 +48,10 @@ const explicacao = computed(() => {
 </script>
 
 <template>
+  <!-- só depois de saber o plano da pessoa: senão o selo aparece e some na abertura -->
   <component
     :is="tag"
+    v-if="pronto"
     class="selo-plano"
     :class="{ clicavel: comLink || comModal }"
     :style="{ '--cor-plano': plano.cor }"
@@ -65,7 +67,9 @@ const explicacao = computed(() => {
 </template>
 
 <style scoped>
-.selo-plano { display: inline-flex; flex: 0 0 auto; padding: 0; border: 0; background: none; text-decoration: none; vertical-align: middle; }
+.selo-plano { display: inline-flex; flex: 0 0 auto; padding: 0; border: 0; background: none; text-decoration: none; vertical-align: middle; animation: surgir-selo 0.2s ease both; }
+@keyframes surgir-selo { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .selo-plano { animation: none; } }
 .selo-plano.clicavel { cursor: pointer; }
 .selo-plano.clicavel:hover :deep(path) { fill: rgba(var(--cor-plano), 0.32); }
 .selo-plano.clicavel:focus-visible { outline: 2px solid rgb(var(--cor-plano)); outline-offset: 2px; border-radius: 4px; }

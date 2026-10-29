@@ -73,7 +73,7 @@ const opcoesDoBanner = computed(() => {
 })
 const podeTrocar = computed(() => plano.pode('bannerPerfil'))
 // o plano pago de quem tem conta (o Grátis não ganha marca: é o de todo mundo)
-const meuPlano = computed(() => (conta.conectadoGoogle && plano.plano.value !== PLANO_PADRAO ? plano.plano.value : null))
+const meuPlano = computed(() => (conta.conectadoGoogle && plano.plano.value && plano.plano.value !== PLANO_PADRAO ? plano.plano.value : null))
 function abrirBanner() {
   if (!podeTrocar.value) {
     ui.pedirPlano('bannerPerfil')

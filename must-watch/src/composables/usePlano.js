@@ -19,15 +19,21 @@ import { aplicarMatriz, atingiuLimite, limiteDe, planoQueLibera, pode as podeNoP
  * dependências de qualquer computed que pergunte `pode(...)`.
  */
 const versao = ref(0)
+// a matriz da abertura já chegou (ou falhou e ficou o padrão): só aí o selo sabe o que mostrar
+const matrizPronta = ref(false)
 
 export function definirMatrizDePlanos(bruta) {
   aplicarMatriz(bruta)
   versao.value += 1
+  matrizPronta.value = true
 }
 
 export function usePlano() {
   const conta = useContaStore()
-  const plano = computed(() => conta.plano)
+  const plano = computed(() => conta.plano) // null enquanto a conta carrega (stores/conta.js)
+  // já dá para dizer o que a pessoa pode: a conta conferida e a matriz lida. Antes disso, nada de
+  // selo nem de trava visível (senão pisca na abertura para quem assina)
+  const pronto = computed(() => conta.plano !== null && matrizPronta.value)
 
   // `versao.value` é lido de propósito antes de cada resposta: é a dependência reativa
   return {
@@ -37,5 +43,6 @@ export function usePlano() {
     atingiu: (chave, quantidade) => (versao.value, atingiuLimite(plano.value, chave, quantidade)),
     exige: (recurso) => (versao.value, planoQueLibera(recurso)),
     versao,
+    pronto,
   }
 }

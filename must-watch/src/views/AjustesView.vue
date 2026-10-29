@@ -77,7 +77,7 @@ const aba = computed({
   set: (id) => router.replace({ name: 'ajustes', query: { aba: id } }),
 })
 
-const nomeDoMeuPlano = computed(() => (plano.versao.value, nomeDoPlano(plano.plano.value)))
+const nomeDoMeuPlano = computed(() => (plano.versao.value, plano.plano.value ? nomeDoPlano(plano.plano.value) : '')) // vazio enquanto a conta carrega
 const totalVozes = computed(() => acompanhamento.listaDubladoresSeguidos().length)
 
 /* "Editar perfil" do menu da foto: ?aba=conta&editar=1 abre o modal (e o ?editar sai do endereço) */

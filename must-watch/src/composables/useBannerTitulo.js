@@ -22,8 +22,9 @@ export function useBannerTitulo(midia) {
   const plano = usePlano()
 
   const podeTrocar = computed(() => plano.pode('bannerTitulo'))
-  // a trava fica na leitura: sem o plano, vale a do TMDB (a escolha continua guardada)
-  const escolhido = computed(() => (podeTrocar.value ? bannerDoTitulo(config.aparencia, midia.value?.chave) : null))
+  // a trava fica na leitura: sem o plano, vale a do TMDB (a escolha continua guardada). Enquanto
+  // a conta carrega, vale a escolha guardada — senão a cena trocava sozinha na abertura
+  const escolhido = computed(() => ((podeTrocar.value || !plano.pronto.value) ? bannerDoTitulo(config.aparencia, midia.value?.chave) : null))
   const fundo = computed(() => escolhido.value || midia.value?.fundo || null)
   const cenas = computed(() => cenasComBanner(midia.value?.cenas || [], escolhido.value))
 
