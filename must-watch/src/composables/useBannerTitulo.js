@@ -60,8 +60,5 @@ export function useBannerTitulo(midia) {
     ui.avisar(cena ? 'Banner trocado ✓' : 'Banner do TMDB de volta ✓')
   }
 
-  // o selo do plano no botão (ele continua clicável e leva ao modal do plano)
-  const selo = computed(() => (podeTrocar.value ? null : 'bannerTitulo'))
-
-  return { fundo, cenas, escolhido, podeTrocar, selo, montado, aberto, opcoes, carregando, abrir, escolher }
+  return { fundo, cenas, escolhido, podeTrocar, montado, aberto, opcoes, carregando, abrir, escolher }
 }

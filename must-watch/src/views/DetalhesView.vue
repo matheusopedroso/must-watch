@@ -10,7 +10,6 @@ import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
-import SeloPlano from '@/components/SeloPlano.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import FichaHero from '@/components/titulo/FichaHero.vue'
 import SinopseBanner from '@/components/banner/SinopseBanner.vue'
@@ -280,7 +279,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
         <!-- celular: cenas deslizando para o lado (a primeira é o banner) -->
         <HeroGaleria :cenas="banner.cenas" :titulo="midia.titulo" />
         <div class="hero-overlay" aria-hidden="true"></div>
-        <!-- trocar o banner (só para quem escolhe; plano Cinéfilo): no canto de cima, à direita -->
+        <!-- trocar o banner: no canto de cima, à direita. Sem o plano, tocar abre o modal do plano -->
         <button
           v-if="midia.completo && conta.acesso"
           type="button"
@@ -290,7 +289,6 @@ const montarLegenda = useJaAbriu(editandoLegenda)
           @click="banner.abrir()"
         >
           <IconeApp nome="imagem" /><span class="rotulo-banner">Banner</span>
-          <SeloPlano v-if="banner.selo" class="selo-banner" recurso="bannerTitulo" :link="false" />
         </button>
 
         <div class="hero-inner">
@@ -600,8 +598,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 @media (max-width: 560px) {
   /* celular: só o ícone, redondo como o voltar e o compartilhar, embaixo do compartilhar */
   .trocar-banner { top: 72px; right: 16px; width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; }
-  .trocar-banner .rotulo-banner,
-  .trocar-banner .selo-banner { display: none; }
+  .trocar-banner .rotulo-banner { display: none; }
 }
 /* progresso, ações e sinopse: embaixo do título */
 .hero-extra { max-width: 640px; align-self: start; }

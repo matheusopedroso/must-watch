@@ -6,6 +6,7 @@ import {
   PLANO_PADRAO,
   RECURSOS,
   atingiuLimite,
+  identidadeDoPlano,
   limiteDe,
   nivelDe,
   nomeDoPlano,
@@ -253,4 +254,12 @@ test('dubladores seguidos: texto do limite e aviso de quem passou do teto', () =
   assert.equal(textoLimite('dubladores', 1), '1 dublador')
   assert.equal(textoLimite('dubladores', null), 'Sem limite')
   assert.match(avisoLimiteDubladores('gratis'), /^O plano Grátis segue até 5 dubladores\./)
+})
+
+test('selo: cada plano tem a sua letra e uma cor fixa; desligado em todos vira um traço', () => {
+  assert.deepEqual(identidadeDoPlano('pro'), { nome: 'Pro', letra: 'P', cor: '111, 168, 160' })
+  assert.deepEqual(identidadeDoPlano('cinefilo'), { nome: 'Cinéfilo', letra: 'C', cor: '233, 182, 73' })
+  assert.equal(identidadeDoPlano(null).letra, '–')
+  const letras = PLANOS.map((p) => p.letra)
+  assert.equal(new Set(letras).size, letras.length) // nenhuma letra repetida
 })

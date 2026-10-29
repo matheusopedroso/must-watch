@@ -34,10 +34,15 @@
  *
  * Testes em tests/planos.test.mjs.
  */
+/*
+ * `letra` e `cor` (rgb) são a identidade do plano no selo (components/SeloPlano.vue: o hexágono
+ * com a letra). Cores fixas de propósito: o dourado do app muda com a cor de destaque que a
+ * pessoa escolhe, e o selo de um plano tem que ser sempre o mesmo.
+ */
 export const PLANOS = [
-  { id: 'gratis', nome: 'Grátis', nivel: 0 },
-  { id: 'pro', nome: 'Pro', nivel: 1 },
-  { id: 'cinefilo', nome: 'Cinéfilo', nivel: 2 },
+  { id: 'gratis', nome: 'Grátis', nivel: 0, letra: 'G', cor: '160, 152, 140' },
+  { id: 'pro', nome: 'Pro', nivel: 1, letra: 'P', cor: '111, 168, 160' },
+  { id: 'cinefilo', nome: 'Cinéfilo', nivel: 2, letra: 'C', cor: '233, 182, 73' },
 ]
 
 export const PLANO_PADRAO = 'gratis'
@@ -87,6 +92,12 @@ const porId = (id) => PLANOS.find((p) => p.id === id) || PLANOS[0]
 export const nivelDe = (plano) => porId(plano).nivel
 export const nomeDoPlano = (plano) => porId(plano).nome
 export const planoValido = (plano) => IDS_DOS_PLANOS.includes(plano)
+/* o que o selo mostra: { nome, letra, cor }; `null` (recurso desligado em todos) → um traço cinza */
+export function identidadeDoPlano(plano) {
+  if (!plano) return { nome: 'Indisponível', letra: '–', cor: '120, 114, 106' }
+  const p = porId(plano)
+  return { nome: p.nome, letra: p.letra, cor: p.cor }
+}
 
 /* ─── a matriz ────────────────────────────────────────────────────────────── */
 
