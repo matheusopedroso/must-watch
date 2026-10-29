@@ -1,7 +1,7 @@
 <script setup>
 /*
  * O topo do Perfil (PainelPerfil.vue), no banner padrão das telas (HeroPagina.vue): a foto, o
- * nome, o e-mail e a idade; à direita, "Banner", "Editar perfil" (com conta) ou "Entrar" (sem conta).
+ * nome (com o hexágono do plano de quem assina, HexagonoPlano.vue), o e-mail e a idade; à direita, "Banner", "Editar perfil" (com conta) ou "Entrar" (sem conta).
  *
  * A cena do fundo: a escolhida pela pessoa (plano pago, recurso 'bannerPerfil'; fica nas
  * preferências da conta, aparencia.bannerPerfil — o mesmo documento que já é gravado, nenhuma
@@ -13,11 +13,13 @@ import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import HeroPagina from '@/components/HeroPagina.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import SeloPlano from '@/components/SeloPlano.vue'
+import HexagonoPlano from '@/components/HexagonoPlano.vue'
 import { cenaDoTitulo } from '@/services/tmdb/relacionados'
 import { useContaStore } from '@/stores/conta'
 import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import { usePlano } from '@/composables/usePlano'
+import { PLANO_PADRAO, nomeDoPlano } from '@/utils/planos'
 import { fotoDeExibicao, idadeEm, nomeDeExibicao } from '@/utils/perfil'
 import { tituloDoBanner } from '@/utils/numerosPerfil'
 
@@ -70,6 +72,8 @@ const opcoesDoBanner = computed(() => {
     .filter((t) => t?.chave && t.tipo && t.id && !vistas.has(t.chave) && vistas.add(t.chave))
 })
 const podeTrocar = computed(() => plano.pode('bannerPerfil'))
+// o plano pago de quem tem conta (o Grátis não ganha marca: é o de todo mundo)
+const meuPlano = computed(() => (conta.conectadoGoogle && plano.plano.value !== PLANO_PADRAO ? plano.plano.value : null))
 function abrirBanner() {
   if (!podeTrocar.value) {
     ui.pedirPlano('bannerPerfil')
@@ -94,7 +98,11 @@ function escolherBanner(nova) {
       </span>
       <div class="textos d-grid gap-sx">
         <span class="rotulo">Perfil</span>
-        <h1 class="nome m-0">{{ nome }}</h1>
+        <span class="d-inline-flex align-center gap-sx">
+          <h1 class="nome m-0">{{ nome }}</h1>
+          <!-- quem assina: o hexágono do plano ao lado do nome (o nome do plano na dica) -->
+          <HexagonoPlano v-if="meuPlano" :plano="meuPlano" :tamanho="32" :title="`Plano ${nomeDoPlano(meuPlano)}`" />
+        </span>
         <span v-if="recado" class="recado">{{ recado }}</span>
       </div>
     </div>

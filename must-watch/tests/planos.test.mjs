@@ -257,8 +257,8 @@ test('dubladores seguidos: texto do limite e aviso de quem passou do teto', () =
 })
 
 test('selo: cada plano tem a sua letra e uma cor fixa; desligado em todos vira um traço', () => {
-  assert.deepEqual(identidadeDoPlano('pro'), { nome: 'Pro', letra: 'P', cor: '111, 168, 160' })
-  assert.deepEqual(identidadeDoPlano('cinefilo'), { nome: 'Cinéfilo', letra: 'C', cor: '233, 182, 73' })
+  assert.deepEqual(identidadeDoPlano('pro'), { nome: 'Pro', letra: 'P', cor: '233, 182, 73' })
+  assert.deepEqual(identidadeDoPlano('cinefilo'), { nome: 'Cinéfilo', letra: 'C', cor: '170, 128, 232' })
   assert.equal(identidadeDoPlano(null).letra, '–')
   const letras = PLANOS.map((p) => p.letra)
   assert.equal(new Set(letras).size, letras.length) // nenhuma letra repetida

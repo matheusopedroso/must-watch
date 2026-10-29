@@ -12,8 +12,9 @@
  * outros, "Em breve".
  *
  * Visual: um topo com brilho e os três cartões lado a lado (um embaixo do outro no celular),
- * cada plano com a sua cor e o seu ícone (APARENCIA_PLANO). As cores são fixas — não seguem a
- * cor de destaque que a pessoa escolheu, porque são a identidade de cada plano. O Pro vem
+ * cada plano com a sua cor e o seu hexágono com a letra (HexagonoPlano.vue; letra e cor em
+ * utils/planos.js → PLANOS, as mesmas do selo dos recursos e do Perfil). As cores são fixas — não
+ * seguem a cor de destaque que a pessoa escolheu, porque são a identidade de cada plano. O Pro vem
  * erguido, com o selo "Recomendado". As linhas de recurso ficam alinhadas entre os cartões,
  * para comparar de olho; o que o plano acrescenta ao anterior vem na cor dele.
  *
@@ -24,7 +25,8 @@ import IconeApp from '@/components/IconeApp.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import BotaoVoltar from '@/components/BotaoVoltar.vue'
-import { RECURSOS, comparativoDePlanos, nomeDoPlano } from '@/utils/planos'
+import HexagonoPlano from '@/components/HexagonoPlano.vue'
+import { RECURSOS, comparativoDePlanos, identidadeDoPlano, nomeDoPlano } from '@/utils/planos'
 import { usePlano } from '@/composables/usePlano'
 
 const route = useRoute()
@@ -49,13 +51,13 @@ onMounted(() => {
 })
 const liberaODestacado = (p) => destacado.value && p.recursos.find((r) => r.id === destacado.value)?.novo
 
-/* a cara de cada plano: cor (rgb, para as transparências), ícone e uma frase */
+/* a frase de cada plano (a cor e a letra são a identidade dele: utils/planos.js) */
 const APARENCIA_PLANO = {
-  gratis: { cor: '244, 237, 224', icone: 'tela', frase: 'Para começar a acompanhar o que você vê.' },
-  pro: { cor: '233, 182, 73', icone: 'estrela', frase: 'Para deixar o app com a sua cara.', recomendado: true },
-  cinefilo: { cor: '170, 128, 232', icone: 'trofeu', frase: 'Para quem vive de filmes e séries.' },
+  gratis: { frase: 'Para começar a acompanhar o que você vê.' },
+  pro: { frase: 'Para deixar o app com a sua cara.', recomendado: true },
+  cinefilo: { frase: 'Para quem vive de filmes e séries.' },
 }
-const aparencia = (id) => APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis
+const aparencia = (id) => ({ ...(APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis), cor: identidadeDoPlano(id).cor })
 </script>
 
 <template>
@@ -72,7 +74,7 @@ const aparencia = (id) => APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis
         Os planos ainda não estão à venda: aqui você já vê o que cada um vai liberar.
       </p>
       <span class="atual-chip d-inline-flex align-center gap-sx radius-pilula m-auto">
-        <i class="bolinha radius-full" aria-hidden="true" /> Você está no {{ meuNome }}
+        <HexagonoPlano :plano="meu" :tamanho="24" decorativo /> Você está no {{ meuNome }}
       </span>
     </header>
 
@@ -93,7 +95,7 @@ const aparencia = (id) => APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis
         <span v-if="aparencia(p.id).recomendado" class="fita radius-pilula">Recomendado</span>
 
         <header class="cabeca d-grid gap-sx">
-          <span class="icone flex-center radius-default" aria-hidden="true"><IconeApp :nome="aparencia(p.id).icone" /></span>
+          <HexagonoPlano :plano="p.id" :tamanho="48" decorativo />
           <h2 class="nome m-0">{{ p.nome }}</h2>
           <p class="frase m-0">{{ aparencia(p.id).frase }}</p>
           <p class="preco m-0">{{ p.id === 'gratis' ? 'R$ 0' : 'Em breve' }}</p>
@@ -169,7 +171,6 @@ const aparencia = (id) => APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis
   padding: 8px 16px; border: 1px solid rgba(var(--cream-rgb), 0.14); background: rgba(var(--cream-rgb), 0.05);
   font-family: var(--ui); font-size: 12px; font-weight: 700;
 }
-.bolinha { display: block; width: 8px; height: 8px; background: var(--teal); box-shadow: 0 0 0 4px rgba(var(--teal-rgb), 0.2); }
 
 .veio-de {
   margin: 0 0 24px; border: 1px solid rgba(var(--gold-rgb), 0.35); background: rgba(var(--gold-rgb), 0.08);
@@ -201,8 +202,6 @@ const aparencia = (id) => APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis
 }
 
 .cabeca { justify-items: start; }
-.icone { width: 48px; height: 48px; background: rgba(var(--cor-plano), 0.16); color: rgb(var(--cor-plano)); }
-.icone svg { width: 24px; height: 24px; stroke-width: 1.8; }
 .nome { font-family: var(--display); font-size: 28px; color: rgb(var(--cor-plano)); }
 .frase { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .preco { margin-top: 8px; font-family: var(--display); font-size: 32px; line-height: 1.1; }

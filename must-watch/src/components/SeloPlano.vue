@@ -2,8 +2,8 @@
 /*
  * O selo que diz que algo é de um plano pago: <SeloPlano recurso="cores" />
  *
- * Um hexágono na cor do plano com a letra dentro (P de Pro, C de Cinéfilo; letra e cor em
- * utils/planos.js → PLANOS). O nome do plano vai na dica e no leitor de tela. Lê de utils/planos.js
+ * O hexágono do plano que libera o recurso (HexagonoPlano.vue: a cor dele com a letra dentro).
+ * O nome do plano vai na dica e no leitor de tela. Lê de utils/planos.js
  * qual plano libera o recurso — não recebe o texto pronto, para que mudar o que é pago não deixe
  * selo mentindo em canto nenhum da tela.
  *
@@ -15,6 +15,7 @@
  */
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import HexagonoPlano from '@/components/HexagonoPlano.vue'
 import { RECURSOS, identidadeDoPlano } from '@/utils/planos'
 import { usePlano } from '@/composables/usePlano'
 import { useContaStore } from '@/stores/conta'
@@ -59,44 +60,13 @@ const explicacao = computed(() => {
     :title="explicacao"
     @click="comModal && ui.pedirPlano(recurso)"
   >
-    <svg class="hexagono" viewBox="0 0 22 24" aria-hidden="true">
-      <path d="M11 1.5 20 6.75v10.5L11 22.5 2 17.25V6.75Z" />
-    </svg>
-    <span class="letra" aria-hidden="true">{{ plano.letra }}</span>
+    <HexagonoPlano :plano="liberadoPor" decorativo />
   </component>
 </template>
 
 <style scoped>
-/* o hexágono e a letra no mesmo lugar */
-.selo-plano {
-  display: inline-grid;
-  flex: 0 0 auto;
-  width: 22px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: rgb(var(--cor-plano));
-  text-decoration: none;
-  vertical-align: middle;
-}
-.selo-plano > * { grid-area: 1 / 1; }
-.hexagono { width: 100%; height: 100%; overflow: visible; }
-.hexagono path {
-  fill: rgba(var(--cor-plano), 0.16);
-  stroke: rgb(var(--cor-plano));
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-  transition: fill 0.15s;
-}
-.letra {
-  place-self: center;
-  font-family: var(--ui);
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1;
-}
+.selo-plano { display: inline-flex; flex: 0 0 auto; padding: 0; border: 0; background: none; text-decoration: none; vertical-align: middle; }
 .selo-plano.clicavel { cursor: pointer; }
-.selo-plano.clicavel:hover .hexagono path { fill: rgba(var(--cor-plano), 0.32); }
+.selo-plano.clicavel:hover :deep(path) { fill: rgba(var(--cor-plano), 0.32); }
 .selo-plano.clicavel:focus-visible { outline: 2px solid rgb(var(--cor-plano)); outline-offset: 2px; border-radius: 4px; }
 </style>
