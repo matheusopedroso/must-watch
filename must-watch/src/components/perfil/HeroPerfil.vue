@@ -1,7 +1,8 @@
 <script setup>
 /*
  * O topo do Perfil (PainelPerfil.vue), no banner padrão das telas (HeroPagina.vue): a foto, o
- * nome (com o hexágono do plano de quem assina, HexagonoPlano.vue), o e-mail e a idade; à direita, "Banner", "Editar perfil" (com conta) ou "Entrar" (sem conta).
+ * nome, o e-mail e a idade; à direita, "Banner", "Editar perfil" (com conta) ou "Entrar" (sem conta).
+ * De quem assina, a borda da foto vem na cor do plano e o hexágono dele (HexagonoPlano.vue) no canto.
  *
  * A cena do fundo: a escolhida pela pessoa (plano pago, recurso 'bannerPerfil'; fica nas
  * preferências da conta, aparencia.bannerPerfil — o mesmo documento que já é gravado, nenhuma
@@ -19,7 +20,7 @@ import { useContaStore } from '@/stores/conta'
 import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import { usePlano } from '@/composables/usePlano'
-import { PLANO_PADRAO, nomeDoPlano } from '@/utils/planos'
+import { PLANO_PADRAO, identidadeDoPlano, nomeDoPlano } from '@/utils/planos'
 import { fotoDeExibicao, idadeEm, nomeDeExibicao } from '@/utils/perfil'
 import { tituloDoBanner } from '@/utils/numerosPerfil'
 
@@ -92,17 +93,17 @@ function escolherBanner(nova) {
 <template>
   <HeroPagina :cena="cenaDoFundo">
     <div class="quem d-flex align-center gap-default">
-      <span class="foto d-grid grid-center radius-full">
-        <img class="img-cobrir" v-if="foto && !fotoFalhou" :src="foto" alt="" referrerpolicy="no-referrer" @error="fotoFalhou = true" />
-        <template v-else>{{ inicial }}</template>
+      <!-- a foto com a borda na cor do plano e, de quem assina, o hexágono do plano no canto dela -->
+      <span class="moldura" :style="meuPlano ? { '--cor-borda': identidadeDoPlano(meuPlano).cor } : undefined">
+        <span class="foto d-grid grid-center radius-full" :class="{ 'com-plano': meuPlano }">
+          <img class="img-cobrir" v-if="foto && !fotoFalhou" :src="foto" alt="" referrerpolicy="no-referrer" @error="fotoFalhou = true" />
+          <template v-else>{{ inicial }}</template>
+        </span>
+        <HexagonoPlano v-if="meuPlano" class="hexagono-foto" :plano="meuPlano" :tamanho="40" solido :title="`Plano ${nomeDoPlano(meuPlano)}`" />
       </span>
       <div class="textos d-grid gap-sx">
         <span class="rotulo">Perfil</span>
-        <span class="d-inline-flex align-center gap-sx">
-          <h1 class="nome m-0">{{ nome }}</h1>
-          <!-- quem assina: o hexágono do plano ao lado do nome (o nome do plano na dica) -->
-          <HexagonoPlano v-if="meuPlano" :plano="meuPlano" :tamanho="32" :title="`Plano ${nomeDoPlano(meuPlano)}`" />
-        </span>
+        <h1 class="nome m-0">{{ nome }}</h1>
         <span v-if="recado" class="recado">{{ recado }}</span>
       </div>
     </div>
@@ -146,6 +147,12 @@ function escolherBanner(nova) {
   font-size: clamp(32px, 4vw, 48px);
   font-weight: 800;
 }
+/* de quem assina: a borda na cor do plano, mais forte, e o hexágono no canto de baixo */
+.foto.com-plano { box-shadow: 0 0 0 3px rgb(var(--cor-borda)), 0 0 24px rgba(var(--cor-borda), 0.35), 0 16px 40px rgba(0, 0, 0, 0.5); }
+.moldura { position: relative; flex: 0 0 auto; display: inline-grid; }
+.hexagono-foto { position: absolute; right: -4px; bottom: -4px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)); }
+/* celular: a foto é menor (80px), o hexágono acompanha */
+@media (max-width: 560px) { .hexagono-foto { transform: scale(0.8); transform-origin: right bottom; } }
 .textos { min-width: 0; }
 .rotulo { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 .nome {

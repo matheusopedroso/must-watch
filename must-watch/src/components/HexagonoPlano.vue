@@ -4,12 +4,14 @@
  * Letra e cor vêm de utils/planos.js (PLANOS), a mesma identidade em todo o app:
  *   SeloPlano.vue   ao lado do recurso pago (qual plano libera)
  *   PlanosView.vue  no cartão de cada plano e no "Você está no…"
- *   HeroPerfil.vue  ao lado do nome de quem assina
+ *   HeroPerfil.vue  no canto da foto de quem assina (com a borda da foto na cor do plano)
  *
  *   <HexagonoPlano plano="pro" />                 24px de altura, com o nome para o leitor de tela
  *   <HexagonoPlano plano="cinefilo" :tamanho="48" />
  *   <HexagonoPlano :plano="null" decorativo />    null = desligado em todos (traço cinza);
  *                                                 decorativo = quem envolve já diz o nome
+ *   <HexagonoPlano plano="pro" solido />          com fundo escuro por baixo: para ir em cima de
+ *                                                 uma foto (o Perfil) e a letra continuar legível
  */
 import { computed } from 'vue'
 import { identidadeDoPlano } from '@/utils/planos'
@@ -18,8 +20,10 @@ const props = defineProps({
   plano: { type: String, default: null },
   tamanho: { type: Number, default: 24 }, // altura em px (a largura acompanha)
   decorativo: { type: Boolean, default: false },
+  solido: { type: Boolean, default: false }, // fundo escuro por baixo (em cima de foto)
 })
 
+const FORMA = 'M11 1.5 20 6.75v10.5L11 22.5 2 17.25V6.75Z'
 const id = computed(() => identidadeDoPlano(props.plano))
 const estilo = computed(() => ({
   '--cor-plano': id.value.cor,
@@ -38,7 +42,8 @@ const estilo = computed(() => ({
     :aria-hidden="decorativo ? 'true' : undefined"
   >
     <svg viewBox="0 0 22 24" aria-hidden="true">
-      <path d="M11 1.5 20 6.75v10.5L11 22.5 2 17.25V6.75Z" />
+      <path v-if="solido" class="fundo" :d="FORMA" />
+      <path :d="FORMA" />
     </svg>
     <span class="letra" aria-hidden="true">{{ id.letra }}</span>
   </span>
@@ -57,5 +62,6 @@ path {
   vector-effect: non-scaling-stroke;
   transition: fill 0.15s;
 }
+path.fundo { fill: rgb(var(--ink-rgb)); stroke: none; }
 .letra { place-self: center; font-family: var(--ui); font-weight: 800; line-height: 1; }
 </style>
