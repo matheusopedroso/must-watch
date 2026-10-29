@@ -138,6 +138,22 @@ export function cenaDoTitulo(tipo, id) {
   return cenaCache.get(chave)
 }
 
+/*
+ * Todas as cenas (backdrops) do título, sem texto e com texto em português e inglês: as opções
+ * do "Trocar banner" (composables/useBannerTitulo.js). 1 consulta, só quando o modal abre, em
+ * cache por título. Falhou → [] (o modal diz que não há cenas).
+ */
+const cenasTodasCache = new Map()
+export function todasAsCenas(tipo, id) {
+  const chave = `${tipo}:${id}`
+  if (!cenasTodasCache.has(chave)) {
+    cenasTodasCache.set(chave, tmdb(`${TIPOS[tipo]}/${id}/images`, { include_image_language: 'null,pt,en' })
+      .then((d) => d?.backdrops || [])
+      .catch(() => { cenasTodasCache.delete(chave); return [] }))
+  }
+  return cenasTodasCache.get(chave)
+}
+
 /* as cenas de uma lista de títulos ({ chave, tipo, id }) → { chave: caminho | null } */
 export async function cenasDosTitulos(itens = []) {
   const alvos = itens.filter((i) => i?.chave && i.tipo && i.id)

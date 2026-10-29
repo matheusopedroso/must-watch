@@ -3,7 +3,7 @@ import { voltarOu } from '@/utils/navegacao'
 import { seoMidia } from '@/utils/seo'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
-import { computed, defineAsyncComponent, ref, watch, watchEffect } from 'vue'
+import { computed, defineAsyncComponent, reactive, ref, watch, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BotaoLista from '@/components/BotaoLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
@@ -37,6 +37,7 @@ import { dadosDaSerie, dadosDoFilme, nomeDeArquivo, notasDosEpisodios } from '@/
 import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
 import { useTitulo } from '@/composables/useTitulo'
 import { useAcoesTitulo } from '@/composables/useAcoesTitulo'
+import { useBannerTitulo } from '@/composables/useBannerTitulo'
 import { useProgressoDaSerie } from '@/composables/useProgressoDaSerie'
 import { corMetacritic, metaDoTitulo } from '@/utils/titulo'
 import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
@@ -54,6 +55,7 @@ const ModalCanalPluto = defineAsyncComponent(() => import('@/components/titulo/M
 const ModalLegendaClassico = defineAsyncComponent(() => import('@/components/titulo/ModalLegendaClassico.vue'))
 const ModalEpisodiosPessoa = defineAsyncComponent(() => import('@/components/ModalEpisodiosPessoa.vue'))
 const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
+const ModalBannerLista = defineAsyncComponent(() => import('@/components/ModalBannerLista.vue'))
 
 const router = useRouter()
 const route = useRoute()
@@ -112,6 +114,10 @@ const abasTitulo = ref(null)
 
 /* o banner (computador e tablet): a cena nítida e a ficha à direita; no celular, a galeria */
 const telaLarga = useMediaQuery('(min-width: 561px)')
+// a cena do topo: a que a pessoa escolheu ("⋮ Mais → Trocar banner", plano Cinéfilo) ou a do TMDB
+// (no template, o reactive desembrulha os refs; as ações recebem os refs)
+const bannerTitulo = useBannerTitulo(midia)
+const banner = reactive(bannerTitulo)
 // "Mais detalhes" (ficha do banner): a aba Detalhes, rolando até ela
 function abrirDetalhes() {
   aba.value = 'detalhes'
@@ -217,7 +223,7 @@ const {
   pausada,
   vendoMaisAcoes, maisAcoes, maisAtivo, escolherMaisAcao, editandoPluto, versaoPluto, editandoLegenda,
   compartilhar,
-} = useAcoesTitulo(midia, { podeGerarImagem: podeCompartilharCartao, abrirImagem: () => { cartaoAberto.value = true } })
+} = useAcoesTitulo(midia, { podeGerarImagem: podeCompartilharCartao, abrirImagem: () => { cartaoAberto.value = true }, banner: bannerTitulo })
 // os modais preguiçosos (lá em cima) entram na página na primeira vez que abrem
 const montarEpisodios = useJaAbriu(pessoaEpisodios)
 const montarCartao = useJaAbriu(cartaoAberto)
@@ -257,22 +263,23 @@ const montarLegenda = useJaAbriu(editandoLegenda)
            as notas, as ações e a sinopse por cima; a ficha no canto direito (computador) -->
       <section
         class="hero hero-topo hero-pagina hero-celular hero-banner hero-titulo"
-        :style="midia.fundo && !telaLarga ? { '--backdrop': `url(${imagemFundo(midia.fundo)})` } : undefined"
+        :style="banner.fundo && !telaLarga ? { '--backdrop': `url(${imagemFundo(banner.fundo)})` } : undefined"
       >
-        <div class="hero-backdrop" :class="{ 'com-galeria': midia.cenas?.length > 1 }" aria-hidden="true"></div>
+        <div class="hero-backdrop" :class="{ 'com-galeria': banner.cenas.length > 1 }" aria-hidden="true"></div>
         <!-- computador e tablet: a cena nítida, na resolução da tela (o fundo desfocado ficou só no celular) -->
         <img
-          v-if="telaLarga && midia.fundo"
+          v-if="telaLarga && banner.fundo"
+          :key="banner.fundo"
           class="hero-cena"
-          :src="imagemFundo(midia.fundo)"
-          :srcset="srcsetBanner(midia.fundo)"
+          :src="imagemFundo(banner.fundo)"
+          :srcset="srcsetBanner(banner.fundo)"
           sizes="max(100vw, 107vh)"
           alt=""
           fetchpriority="high"
           aria-hidden="true"
         />
         <!-- celular: cenas deslizando para o lado (a primeira é o banner) -->
-        <HeroGaleria :cenas="midia.cenas || []" :titulo="midia.titulo" />
+        <HeroGaleria :cenas="banner.cenas" :titulo="midia.titulo" />
         <div class="hero-overlay" aria-hidden="true"></div>
 
         <div class="hero-inner">
@@ -502,7 +509,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
     v-if="montarCartao"
     :aberto="cartaoAberto"
     :dados="dadosDoCartao"
-    :cena-url="midia?.fundo ? imagemFundo(midia.fundo) : null"
+    :cena-url="banner.fundo ? imagemFundo(banner.fundo) : null"
     :poster-url="midia?.poster ? imagem(midia.poster, 'g') : null"
     :dublador-url="dublagemDoCartao?.foto ? imagem(dublagemDoCartao.foto, 'm') : null"
     :nome-do-arquivo="nomeDoArquivoDoCartao"
@@ -510,6 +517,19 @@ const montarLegenda = useJaAbriu(editandoLegenda)
     @fechar="cartaoAberto = false"
   />
   <ModalCanalPluto v-if="ehAdmin && montarPluto" :aberto="editandoPluto" :midia="midia" @salvo="versaoPluto++" @fechar="editandoPluto = false" />
+  <ModalBannerLista
+    v-if="banner.montado"
+    :aberto="banner.aberto"
+    :cenas="banner.opcoes"
+    :carregando="banner.carregando"
+    :escolhido="banner.escolhido"
+    titulo="Banner do título"
+    :descricao="`A cena que fica no topo de ${midia?.titulo || 'este título'}. Só você vê, em todos os seus aparelhos.`"
+    rotulo-auto="A cena do TMDB"
+    vazio="O TMDB ainda não tem outras cenas deste título."
+    @escolher="banner.escolher"
+    @fechar="banner.aberto = false"
+  />
   <ModalLegendaClassico v-if="ehAdmin && montarLegenda" :aberto="editandoLegenda" :midia="midia" @fechar="editandoLegenda = false" />
 </template>
 

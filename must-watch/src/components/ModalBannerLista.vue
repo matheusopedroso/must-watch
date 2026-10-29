@@ -1,8 +1,12 @@
 <script setup>
 /*
  * Escolher o banner de uma tela — do plano pago (utils/planos.js; quem abre isto já passou pela
- * trava). Usado na lista (Listas → abrir a lista → "⋮ → Banner", recurso 'bannerLista') e no
- * Perfil (HeroPerfil.vue, recurso 'bannerPerfil'); os textos vêm por props.
+ * trava). Usado na lista (Listas → abrir a lista → "⋮ → Banner", recurso 'bannerLista'), no
+ * Perfil (HeroPerfil.vue, recurso 'bannerPerfil') e no título (DetalhesView → "⋮ Mais → Trocar
+ * banner", recurso 'bannerTitulo', composables/useBannerTitulo.js); os textos vêm por props.
+ *
+ * Duas formas de dar as opções: `itens` (títulos — a cena de cada um, como abaixo) ou `cenas`
+ * (já prontas, [{ cena, rotulo }], com `carregando` enquanto chegam: as cenas de um título só).
  *
  * As opções são as cenas dos títulos recebidos (`itens`: os da lista; no Perfil, os da vida e os
  * últimos assistidos): a maioria já veio guardada com o
@@ -26,6 +30,8 @@ const props = defineProps({
   descricao: { type: String, default: 'A cena que fica no topo da lista, também na página pública. No automático, vale a cena da capa da lista (ou do primeiro título).' },
   rotuloAuto: { type: String, default: 'A cena da capa' }, // o que o "Automático" usa
   vazio: { type: String, default: 'Nenhum título da lista tem cena ainda.' },
+  cenas: { type: Array, default: null }, // opções prontas [{ cena, rotulo }] no lugar de `itens`
+  carregando: { type: Boolean, default: false }, // as `cenas` ainda vêm
 })
 const emit = defineEmits(['escolher', 'fechar'])
 
@@ -36,7 +42,7 @@ const candidatos = computed(() => props.itens.filter((i) => i.tipo && i.id).slic
 const buscadas = ref({}) // chave -> caminho | null
 const buscando = ref(false)
 watch(() => props.aberto, async (aberto) => {
-  if (!aberto) return
+  if (!aberto || props.cenas) return
   const faltam = candidatos.value.filter((i) => !i.fundo && !(i.chave in buscadas.value))
   if (!faltam.length) return
   buscando.value = true
@@ -47,6 +53,7 @@ watch(() => props.aberto, async (aberto) => {
 const cenaDe = (i) => i.fundo || buscadas.value[i.chave] || null
 /* uma opção por cena (dois títulos com a mesma cena não aparecem duas vezes) */
 const opcoes = computed(() => {
+  if (props.cenas) return props.cenas.map((c) => ({ chave: c.cena, titulo: c.rotulo, cena: c.cena, aria: c.rotulo ? `Usar esta cena (${c.rotulo})` : 'Usar esta cena' }))
   const vistas = new Set()
   return candidatos.value
     .map((i) => ({ chave: i.chave, titulo: i.titulo, cena: cenaDe(i) }))
@@ -86,16 +93,16 @@ function escolher(cena = null) {
         :class="{ ativa: escolhido === o.cena }"
         role="radio"
         :aria-checked="escolhido === o.cena"
-        :aria-label="`Usar a cena de ${o.titulo}`"
+        :aria-label="o.aria || `Usar a cena de ${o.titulo}`"
         :title="o.titulo"
         @click="escolher(o.cena)"
       >
         <img :src="imagem(o.cena, 'c')" alt="" loading="lazy" />
-        <span class="nome">{{ o.titulo }}</span>
+        <span v-if="o.titulo" class="nome">{{ o.titulo }}</span>
       </button>
-      <span v-for="n in (buscando ? 3 : 0)" :key="`e${n}`" class="esqueleto-cena radius-default" aria-hidden="true" />
+      <span v-for="n in (buscando || carregando ? 3 : 0)" :key="`e${n}`" class="esqueleto-cena radius-default" aria-hidden="true" />
     </div>
-    <p v-if="!buscando && !opcoes.length" class="vazio">{{ vazio }}</p>
+    <p v-if="!buscando && !carregando && !opcoes.length" class="vazio">{{ vazio }}</p>
 
     <div class="rodape d-flex justify-end">
       <button type="button" class="btn contorno smaller" @click="emit('fechar')">Fechar</button>

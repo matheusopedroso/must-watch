@@ -1,11 +1,12 @@
 /*
  * As ações da página do título (DetalhesView): Lista, Assistido (com a nota), Avaliar,
- * Compartilhar e o "⋮ Mais" (imagem, pausar, IMDb, Letterboxd, "Não me mostre", Pluto).
+ * Compartilhar e o "⋮ Mais" (imagem, banner, pausar, IMDb, Letterboxd, "Não me mostre", Pluto).
  * As opções do "Mais" e os links externos são regra pura: utils/titulo.js.
  *
  *   const acoes = useAcoesTitulo(midia, {
  *     podeGerarImagem: computed(...),   // o cartão de imagem existe para este título?
  *     abrirImagem: () => {...},          // abre o cartão (ModalCartaoCompartilhar)
+ *     banner: useBannerTitulo(midia),    // "Trocar banner" (plano Cinéfilo)
  *   })
  *
  * Nada aqui consulta: cada ação mexe numa store, e a store grava.
@@ -23,7 +24,7 @@ import { mostrarTitulo, ocultarTitulo } from '@/utils/naoMostrar'
 import { atingiuLimite, limiteDe, nomeDoPlano } from '@/utils/planos'
 import { linksExternos, opcoesMaisAcoes } from '@/utils/titulo'
 
-export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false), abrirImagem = () => {} } = {}) {
+export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false), abrirImagem = () => {}, banner = null } = {}) {
   const ui = useUiStore()
   const listas = useListasStore()
   const historico = useHistoricoStore()
@@ -112,12 +113,14 @@ export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false),
     pausada: pausada.value,
     escondido: escondido.value,
     ehAdmin: Boolean(conta.usuario?.admin),
+    banner: banner ? { selo: banner.selo.value, trocado: Boolean(banner.escolhido.value) } : null,
   }))
   // alguma opção ligada (ex.: série pausada): o botão "Mais" fica marcado, como as outras ações ligadas
   const maisAtivo = computed(() => maisAcoes.value.some((o) => o.ativa))
 
   const ACOES = {
     imagem: abrirImagem,
+    banner: () => banner?.abrir(),
     pluto: () => { editandoPluto.value = true },
     legenda: () => { editandoLegenda.value = true },
     pausar: alternarPausa,

@@ -60,6 +60,7 @@ export const RECURSOS = {
   notasImdbEpisodios: { nome: 'Notas do IMDb por episódio', minimo: 'pro', chamada: 'Veja a nota do IMDb de cada episódio da série.' },
   palavrasChave: { nome: 'Descobrir por palavra-chave', minimo: 'pro', chamada: 'Descubra títulos parecidos por palavra-chave.' },
   conectarApps: { nome: 'Catálogos no Stremio e no Nuvio', minimo: 'pro', chamada: 'Veja o seu Quero ver, o Continuar assistindo e as suas listas dentro do Stremio e do Nuvio.' },
+  bannerTitulo: { nome: 'Banner dos filmes e séries', minimo: 'cinefilo', chamada: 'Escolha a cena que aparece no topo de cada filme e série.' },
   ia: { nome: 'Indicação por IA', minimo: 'cinefilo', chamada: 'Receba indicações feitas sob medida para você.' },
 }
 
