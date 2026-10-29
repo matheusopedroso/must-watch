@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { carregarPessoa, carregarPessoasDesativadas, carregarPessoas, definirPessoaDesativada, salvarAmostrasVoz, salvarPessoa } from '@/repositorios/pessoas'
 import { cacheDiario } from '@/utils/cacheDiario'
 import { ehFotoDaWiki } from '@/utils/fotoDaWiki'
+import { tituloDaPaginaWiki } from '@/utils/fontes'
 import { MAX_GUARDADOS, ordemDaLista, paraLista, paraMapa, usar } from '@/utils/complementosPessoas'
 import { ORIGEM_DA_WIKIPEDIA, origensDepoisDaEdicao } from '@/utils/origemPessoa'
 import { juntarPerfilComWiki, mesmoPerfil, vincularFamilia } from '@/utils/perfilDublagem'
@@ -158,16 +159,32 @@ export const usePessoasStore = defineStore('pessoas', () => {
    * sem revisão: na wiki, só a página cujo título é o nome da pessoa; no Wikidata, só a pessoa com o
    * mesmo nome e marcada como dubladora. Só preenche campos VAZIOS (nada salvo antes é trocado) —
    * menos o perfil profissional (perfilDublagem), que acompanha a página da wiki (fora os campos editados).
-   * Devolve { status: 'completado' | 'nada-novo' | 'sem-pagina', campos?, url? }; lança erro se falhar.
+   * A página: a do link colado pelo admin (`pagina`, o título) ou a já ligada ao perfil profissional
+   * (a fonte salva); sem nenhuma, a procura pelo nome. Assim quem tem nome diferente na wiki é achado
+   * uma vez pelo link e daí em diante, também em lote.
+   * Devolve { status: 'completado' | 'nada-novo' | 'sem-pagina' | 'pagina-sem-perfil', campos?, url? };
+   * 'pagina-sem-perfil': o link colado não é de uma página de dublador. Lança erro se falhar.
    */
-  async function completarPelaWiki(id, nome) {
+  async function completarPelaWiki(id, nome, { pagina = '' } = {}) {
     const k = chave(id)
-    if (!k || !nome) return { status: 'sem-pagina' }
+    if (!k || (!nome && !pagina)) return { status: 'sem-pagina' }
+    const atual = (await carregarPessoa(k)) || {} // lê do banco: o cache pode estar velho
     // sob demanda: o leitor da wiki não entra nas páginas que só leem pessoas
     const { buscarPerfilDubladorWiki } = await import('@/services/dublagemWiki/perfis')
-    const perfil = await buscarPerfilDubladorWiki(nome, { exato: true })
+    let perfil = null
+    if (pagina) {
+      try {
+        perfil = await buscarPerfilDubladorWiki(nome, { pagina })
+      } catch (erro) {
+        if (!/doesn.t exist|missingtitle|n[aã]o existe/i.test(erro?.message || '')) throw erro
+      }
+      if (!perfil) return { status: 'pagina-sem-perfil' }
+    } else if (tituloDaPaginaWiki(atual.perfilDublagem?.fonte)) {
+      // a página pode ter saído da wiki: aí vale a procura pelo nome
+      perfil = await buscarPerfilDubladorWiki(nome, { pagina: tituloDaPaginaWiki(atual.perfilDublagem.fonte) }).catch(() => null)
+    }
+    if (!perfil && nome) perfil = await buscarPerfilDubladorWiki(nome, { exato: true })
 
-    const atual = (await carregarPessoa(k)) || {} // lê do banco: o cache pode estar velho
     const novo = { ...atual }
     // de onde veio cada campo (utils/origemPessoa.js): o que já estava mantém a origem
     const origens = { ...(atual.origens || {}) }

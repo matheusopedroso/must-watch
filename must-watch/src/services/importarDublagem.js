@@ -9,6 +9,7 @@ import { normalizarFicha } from '@/utils/fichaDublagem'
 import { listaFinal, mesmoDublador, unirTemporadas } from '@/utils/listaImportacao'
 import { corrigirNome } from '@/utils/corrigirNome'
 import { buscarPaginasWiki, fonteDaPagina, obterWikitexto, paginasQueExistem, urlDaPagina } from '@/services/dublagemWiki/api'
+import { tituloDaPaginaWiki } from '@/utils/fontes'
 import { interpretarTextoSimples, pareceWikitexto } from '@/services/dublagemWiki/textoSimples'
 import { interpretarWikitexto } from '@/services/dublagemWiki/interpretar'
 import { lerFichaDublagem, lerInfoboxObra } from '@/services/dublagemWiki/infobox'
@@ -244,8 +245,7 @@ export async function vozesDaPrevia(nomes = [], origem = 'ficha') {
 export async function buscarFichaNaWiki(midia, fonte, existentesDe) {
   let wikitexto = ''
   // título da página: o salvo na fonte ou o que está no link (".../wiki/Título")
-  const tituloDaFonte = fonte?.titulo
-    || (fonte?.url?.includes('/wiki/') ? decodeURIComponent(fonte.url.split('/wiki/')[1].split(/[?#]/)[0]).replace(/_/g, ' ') : '')
+  const tituloDaFonte = fonte?.titulo || tituloDaPaginaWiki(fonte?.url)
   let pagina = tituloDaFonte ? { titulo: tituloDaFonte, url: fonte.url } : null
   if (pagina) wikitexto = (await obterWikitexto(pagina.titulo)).wikitexto || ''
   if (!wikitexto) {

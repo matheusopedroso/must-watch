@@ -8,6 +8,8 @@
  * O admin atualiza pela wiki aqui mesmo (stores/pessoas.js → completarPelaWiki); em lote, Admin →
  * Completar dubladores. E edita à mão (FormPerfilDublagem.vue): o campo editado trava — a wiki
  * não troca mais. Regras em utils/perfilDublagem.js. O modal só é baixado ao abrir.
+ * Quem tem outro nome na wiki: o admin cola o link da página; ela fica salva como a fonte do perfil
+ * e as próximas atualizações (inclusive em lote) já vão direto nela.
  */
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
@@ -16,6 +18,7 @@ import TagPessoa from '@/components/TagPessoa.vue'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useUiStore } from '@/stores/ui'
 import { familiaPorGrupo, linhasDoPerfil, redesDoPerfil } from '@/utils/perfilDublagem'
+import { tituloDaPaginaWiki } from '@/utils/fontes'
 
 // o formulário só é baixado quando o admin toca em "Editar"
 const FormPerfilDublagem = defineAsyncComponent(() => import('@/components/pessoa/FormPerfilDublagem.vue'))
@@ -43,10 +46,20 @@ function abrirTitulo(midia) {
   ui.abrirDetalhes(midia)
 }
 
+/* admin: a página com outro nome na wiki — colar o link (abre sozinho quando o nome não acha) */
+const comLink = ref(false)
+const link = ref('')
+const tituloDoLink = computed(() => tituloDaPaginaWiki(link.value))
+
 /* admin: editar à mão (trava por campo) */
 const editando = ref(false)
 const salvando = ref(false)
-watch(() => props.aberto, (aberto) => { if (!aberto) editando.value = false })
+watch(() => props.aberto, (aberto) => {
+  if (aberto) return
+  editando.value = false
+  comLink.value = false
+  link.value = ''
+})
 async function salvarEdicao(perfil) {
   if (salvando.value) return
   salvando.value = true
@@ -61,15 +74,22 @@ async function salvarEdicao(perfil) {
   }
 }
 
-/* admin: lê a página da wiki de novo (e completa o que faltar na pessoa) */
+/* admin: lê a página da wiki de novo (e completa o que faltar na pessoa); pagina = a do link colado */
 const atualizando = ref(false)
-async function atualizar() {
+async function atualizar(pagina = '') {
   if (atualizando.value) return
   atualizando.value = true
   try {
-    const r = await pessoas.completarPelaWiki(props.pessoaId, props.nome)
-    if (r.status === 'sem-pagina') ui.avisar(`Não achei a página de ${props.nome} na Dublagem Wiki.`, { icone: 'aviso' })
-    else if (r.campos?.includes('perfilDublagem')) ui.avisar('Perfil profissional atualizado ✓')
+    const r = await pessoas.completarPelaWiki(props.pessoaId, props.nome, { pagina })
+    if (r.status === 'pagina-sem-perfil') {
+      ui.avisar('Esse link não é de uma página de dublador da Dublagem Wiki.', { icone: 'aviso' })
+      return
+    }
+    if (pagina) { comLink.value = false; link.value = '' }
+    if (r.status === 'sem-pagina') {
+      comLink.value = true
+      ui.avisar(`Não achei a página de ${props.nome} pelo nome. Cole o link dela.`, { icone: 'aviso' })
+    } else if (r.campos?.includes('perfilDublagem')) ui.avisar('Perfil profissional atualizado ✓')
     else if (r.status === 'completado') ui.avisar('Dados completados ✓ (o perfil profissional já estava em dia)')
     else ui.avisar('O perfil já está igual ao da wiki ✓')
   } catch (erro) {
@@ -135,10 +155,29 @@ async function atualizar() {
 
     <div v-if="podeAtualizar" class="d-flex gap-sx m-t-default">
       <button class="btn-secundario pequeno w-full" type="button" :disabled="atualizando" @click="editando = true">Editar</button>
-      <button class="btn-secundario pequeno w-full" type="button" :disabled="atualizando" @click="atualizar">
+      <button class="btn-secundario pequeno w-full" type="button" :disabled="atualizando" @click="atualizar()">
         {{ atualizando ? 'Lendo a Dublagem Wiki…' : vazio ? 'Buscar na Dublagem Wiki' : 'Atualizar pela Dublagem Wiki' }}
       </button>
     </div>
+    <!-- o nome na wiki é outro: o link da página resolve (e fica salvo como a fonte) -->
+    <p v-if="podeAtualizar && !comLink" class="credito-fonte m-t-sx">
+      <button class="ficha-acao" type="button" @click="comLink = true">{{ perfil?.fonte ? 'Página errada?' : 'Tem outro nome na wiki?' }} Colar o link da página</button>
+    </p>
+    <form v-if="podeAtualizar && comLink" class="d-grid gap-sx m-t-default" @submit.prevent="tituloDoLink && atualizar(tituloDoLink)">
+      <label class="rotulo-campo" for="perfil-link-wiki">Link da página na Dublagem Wiki</label>
+      <div class="d-flex gap-sx">
+        <input
+          id="perfil-link-wiki"
+          v-model.trim="link"
+          class="campo compacto"
+          type="url"
+          inputmode="url"
+          placeholder="https://dublagem.fandom.com/wiki/…"
+        />
+        <button class="btn-secundario pequeno" type="submit" :disabled="atualizando || !tituloDoLink">Ler</button>
+      </div>
+      <small v-if="link && !tituloDoLink" class="msg-erro m-0">Não reconheci uma página da Dublagem Wiki neste link.</small>
+    </form>
     <p v-if="podeAtualizar && perfil?.editados?.length" class="credito-fonte m-t-sx">Campos editados à mão (a Wiki não troca): {{ perfil.editados.length }}.</p>
     </template>
   </ModalBase>

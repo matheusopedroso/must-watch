@@ -13,6 +13,7 @@ import { computed, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { buscarPerfilDubladorWiki } from '@/services/dublagemWiki/perfis'
+import { pareceLink, tituloDaPaginaWiki } from '@/utils/fontes'
 import SeletorSituacao from '@/components/SeletorSituacao.vue'
 import {
   CAMPOS_DO_FORM as CAMPOS, SITUACOES, camposDaWiki, dadosParaSalvar, fonteDoCampo, formDoComplemento,
@@ -110,19 +111,30 @@ function gerarBiografia() {
   if (doTmdb('biografia')) escolherFonte('biografia', true) // passa a usar o texto próprio
 }
 
-/* Preencher pela Dublagem Wiki: só preenche o formulário; nada é salvo sem você confirmar */
+/*
+ * Preencher pela Dublagem Wiki: só preenche o formulário; nada é salvo sem você confirmar.
+ * O campo aceita o nome (procura) ou o link da página (lê direto: para quem tem outro nome na wiki).
+ */
 const nomeWiki = ref('')
 const buscandoWiki = ref(false)
 const avisoWiki = ref(null) // { tipo: 'ok' | 'erro', texto, url?, titulo? }
 async function preencherPelaWiki() {
   const nome = nomeWiki.value.trim()
   if (!nome || buscandoWiki.value) return
+  const pagina = tituloDaPaginaWiki(nome)
+  if (!pagina && pareceLink(nome)) {
+    avisoWiki.value = { tipo: 'erro', texto: 'Esse link não é de uma página da Dublagem Wiki (dublagem.fandom.com/wiki/…).' }
+    return
+  }
   buscandoWiki.value = true
   avisoWiki.value = null
   try {
-    const perfil = await buscarPerfilDubladorWiki(nome)
+    const perfil = await buscarPerfilDubladorWiki(nome, { pagina })
     if (!perfil) {
-      avisoWiki.value = { tipo: 'erro', texto: 'Não encontrei a página dessa pessoa na wiki. Tente outra grafia do nome.' }
+      avisoWiki.value = {
+        tipo: 'erro',
+        texto: pagina ? 'Essa página não é de dublador (ou não existe) na wiki.' : 'Não encontrei a página dessa pessoa na wiki. Tente outra grafia ou cole o link da página.',
+      }
       return
     }
     const { valores, preenchidos, situacao } = camposDaWiki(perfil, { semTmdb: props.semTmdb })
@@ -137,7 +149,8 @@ async function preencherPelaWiki() {
       titulo: perfil.pagina.titulo,
     }
   } catch (erro) {
-    avisoWiki.value = { tipo: 'erro', texto: `Não foi possível consultar a wiki agora (${erro?.message || erro}).` }
+    const naoExiste = pagina && /doesn.t exist|missingtitle/i.test(erro?.message || '')
+    avisoWiki.value = { tipo: 'erro', texto: naoExiste ? 'Essa página não existe na wiki. Confira o link.' : `Não foi possível consultar a wiki agora (${erro?.message || erro}).` }
   } finally {
     buscandoWiki.value = false
   }
@@ -209,8 +222,8 @@ function salvar() {
           v-model="nomeWiki"
           class="campo"
           type="text"
-          maxlength="120"
-          placeholder="Nome na Dublagem Wiki"
+          maxlength="300"
+          placeholder="Nome ou link da página na Dublagem Wiki"
           @keydown.enter.prevent="preencherPelaWiki"
         />
         <button class="wiki-botao" type="button" :disabled="buscandoWiki || !nomeWiki.trim()" @click="preencherPelaWiki">

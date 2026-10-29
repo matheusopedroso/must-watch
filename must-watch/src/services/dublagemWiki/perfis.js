@@ -8,6 +8,10 @@ import { limparPerfilDublagem } from '../../utils/perfilDublagem.js'
 /* ------------------------------------------------------------------
  * Perfil de dublador (página de pessoa na wiki, "Infobox de dublador")
  * ------------------------------------------------------------------ */
+// o quadro vem com espaço ou com sublinhado ("Infobox_de_dublador", ~15% das páginas)
+const QUADRO_DUBLADOR = /\{\{\s*Infobox[\s_]+de[\s_]+dublador/i
+// ator que também dubla (às vezes a si mesmo): só vale quando a página foi escolhida pelo link
+const QUADRO_ATOR = /\{\{\s*Infobox[\s_]+de[\s_]+ator/i
 const MESES = {
   janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6,
   julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12,
@@ -183,11 +187,18 @@ export function lerPerfilDublagemWiki(texto) {
 /*
  * Lê a página de um dublador. Devolve só o que encontrou:
  *   { nome, arquivoFoto, nascimento, localNascimento, falecimento, situacao, biografia, amostras, perfilDublagem }
+ * aceitarAtor: aceita também a página de ator ("Infobox de ator") — só com a página escolhida à mão.
  */
-export function lerPerfilDubladorWiki(texto) {
+export function lerPerfilDubladorWiki(texto, { aceitarAtor = false } = {}) {
   const wiki = String(texto || '')
-  if (!/\{\{\s*Infobox de dublador/i.test(wiki)) return null
-  const campo = (nome) => limparMarcacao(campoInfobox(wiki, nome)).split('\n')[0].trim()
+  if (!QUADRO_DUBLADOR.test(wiki) && !(aceitarAtor && QUADRO_ATOR.test(wiki))) return null
+  const campo = (...nomes) => {
+    for (const nome of nomes) {
+      const v = limparMarcacao(campoInfobox(wiki, nome)).split('\n')[0].trim()
+      if (v && !semValor(v)) return v
+    }
+    return ''
+  }
   const status = normalizarNome(campo('status'))
   const falecimento = lerDataOuAno(campoInfobox(wiki, 'morte')) // muitas vezes só o ano
   let situacao = null
@@ -195,10 +206,10 @@ export function lerPerfilDubladorWiki(texto) {
   else if (status.includes('aposentad') || status.includes('inativ')) situacao = 'aposentado'
   else if (status.includes('ativ')) situacao = 'ativo'
   return {
-    nome: campo('nome') || null,
+    nome: campo('nome', 'nome_art[ií]stico') || null, // "nome_artístico=Abner Debret<br><small>(Pronúncia…)"
     arquivoFoto: String(campoInfobox(wiki, 'imagem') || '').replace(/\|.*$/, '').trim() || null,
     nascimento: lerDataOuAno(campoInfobox(wiki, 'nascimento')) || null,
-    localNascimento: campo('lugar_nascimento') || null,
+    localNascimento: campo('lugar_nascimento', 'local_nascimento') || null,
     falecimento: falecimento || null,
     situacao,
     biografia: lerAbertura(wiki).slice(0, 5000) || null,
@@ -207,12 +218,26 @@ export function lerPerfilDubladorWiki(texto) {
   }
 }
 
+/* uma página de pessoa → o perfil completo (com o link direto da foto e a fonte); não é de dublador → null */
+async function lerPaginaDePessoa(tituloPedido, opcoes) {
+  const { titulo, url, wikitexto } = await obterWikitexto(tituloPedido)
+  const perfil = lerPerfilDubladorWiki(wikitexto, opcoes)
+  if (!perfil) return null
+  const foto = perfil.arquivoFoto ? await urlDaImagemWiki(perfil.arquivoFoto).catch(() => null) : null
+  // a fonte vai junto com o perfil profissional: a licença da wiki (CC BY-SA) pede o crédito
+  const perfilDublagem = perfil.perfilDublagem ? limparPerfilDublagem({ ...perfil.perfilDublagem, fonte: url }) : null
+  return { ...perfil, perfilDublagem, foto, pagina: { titulo, url } }
+}
+
 /*
  * Procura a página do dublador pelo nome e lê o perfil (com o link direto da foto).
- * Prefere a página cujo título bate com o nome; aceita só páginas com "Infobox de dublador".
+ * Prefere a página cujo título bate com o nome; aceita só páginas de dublador.
  * exato: só aceita página cujo título bate com o nome (uso em lote, sem revisão humana).
+ * pagina: o título da página já conhecida (o link colado pelo admin ou a fonte salva): lê só
+ *   ela, sem procurar pelo nome — e aceita também a página de ator.
  */
-export async function buscarPerfilDubladorWiki(nome, { exato = false } = {}) {
+export async function buscarPerfilDubladorWiki(nome, { exato = false, pagina = '' } = {}) {
+  if (pagina) return lerPaginaDePessoa(pagina, { aceitarAtor: true })
   const alvo = normalizarNome(nome)
   const paginas = await buscarPaginasWiki(nome)
   const bate = (p) => normalizarNome(p.titulo.replace(/\s*\([^)]*\)\s*$/, '')) === alvo
@@ -220,14 +245,9 @@ export async function buscarPerfilDubladorWiki(nome, { exato = false } = {}) {
     ? paginas.filter(bate)
     : [...paginas.filter(bate), ...paginas.filter((p) => !bate(p))]
   ).slice(0, 2)
-  for (const pagina of ordenadas) {
-    const { titulo, url, wikitexto } = await obterWikitexto(pagina.titulo)
-    const perfil = lerPerfilDubladorWiki(wikitexto)
-    if (!perfil) continue
-    const foto = perfil.arquivoFoto ? await urlDaImagemWiki(perfil.arquivoFoto).catch(() => null) : null
-    // a fonte vai junto com o perfil profissional: a licença da wiki (CC BY-SA) pede o crédito
-    const perfilDublagem = perfil.perfilDublagem ? limparPerfilDublagem({ ...perfil.perfilDublagem, fonte: url }) : null
-    return { ...perfil, perfilDublagem, foto, pagina: { titulo, url } }
+  for (const p of ordenadas) {
+    const perfil = await lerPaginaDePessoa(p.titulo)
+    if (perfil) return perfil
   }
   return null
 }
@@ -245,7 +265,7 @@ const ehPaginaDeEstudio = (wiki) =>
  */
 export function lerPerfilEstudioWiki(texto, { exigirInfobox = true } = {}) {
   const wiki = String(texto || '')
-  if (/\{\{\s*Infobox de dublador/i.test(wiki)) return null
+  if (QUADRO_DUBLADOR.test(wiki)) return null
   if (exigirInfobox && !ehPaginaDeEstudio(wiki)) return null
   const campo = (...nomes) => {
     for (const nome of nomes) {

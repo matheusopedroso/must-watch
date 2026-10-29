@@ -16,7 +16,7 @@ import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue
 import IconeApp from '@/components/IconeApp.vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { usePessoasStore } from '@/stores/pessoas'
-import { WIKI_BASE } from '@/utils/fontes'
+import { WIKI_BASE, tituloDaPaginaWiki } from '@/utils/fontes'
 import { useUiStore } from '@/stores/ui'
 import {
   MAX_AMOSTRAS, MAX_DURACAO_AUDIO, amostraDoFormulario, caminhoDeAudioNovo, capaDaAmostra, chaveDaAmostra, ehAudio,
@@ -204,7 +204,10 @@ async function puxarDaWiki() {
       import('@/services/dublagemWiki/perfis'), import('@/services/dublagemWiki/api'),
       import('@/services/audioAmostra'), import('@/repositorios/amostrasVoz'),
     ])
-    const perfil = await buscarPerfilDubladorWiki(props.nome, { exato: true })
+    // a página já ligada ao perfil profissional (achada pelo nome ou pelo link colado); sem ela, pelo nome
+    const pagina = tituloDaPaginaWiki(pessoas.complementoDe(props.pessoaId)?.perfilDublagem?.fonte)
+    const perfil = (pagina ? await buscarPerfilDubladorWiki(props.nome, { pagina }).catch(() => null) : null)
+      || await buscarPerfilDubladorWiki(props.nome, { exato: true })
     if (!perfil) { erro.value = `Não achei a página de ${props.nome} na Dublagem Wiki.`; return }
     const jaTem = new Set(props.amostras.map((a) => a.w).filter(Boolean))
     const faltam = (perfil.amostras || []).filter((x) => !jaTem.has(x.arquivo)).slice(0, MAX_AMOSTRAS - props.amostras.length)
