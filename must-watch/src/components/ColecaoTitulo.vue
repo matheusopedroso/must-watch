@@ -121,29 +121,29 @@ watch(() => props.midia?.colecao?.id, () => {
 .ver-franquia svg { width: 16px; height: 16px; }
 .parte { display: grid; gap: 8px; }
 /* os mesmos 4px de recuo do título dentro do cartão: as duas linhas começam juntas */
-.ordem { padding-inline: 4px; color: var(--muted); font-family: var(--ui); font-size: 11.5px; font-weight: 600; }
+.ordem { padding-inline: 4px; color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 600; }
 /* filme atual: véu sutil do dourado (embaixo) para o escuro (em cima) sobre o pôster */
 .parte.atual :deep(.poster-wrap) { position: relative; }
 /* ::before (e sem z-index): fica acima da imagem e abaixo dos botões e selos do cartão */
 .parte.atual :deep(.poster-wrap)::before {
-  content: ''; position: absolute; inset: 0; border-radius: 8px; pointer-events: none;
+  content: ''; position: absolute; inset: 0; border-radius: var(--raio-sx); pointer-events: none;
   /* dourado subindo de baixo (mais forte) e sumindo até um escuro leve no topo */
   z-index: 2;
   border:2px solid rgba(var(--gold-rgb), 0.5);
 }
 .parte.atual .ordem { color: var(--gold); }
-.esq-cartao { aspect-ratio: 2 / 3; border-radius: 12px; }
+.esq-cartao { aspect-ratio: 2 / 3; border-radius: var(--raio-sx); }
 .esq-cartao.cena { aspect-ratio: 16 / 9; }
 .cronologia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; }
 .passo {
-  display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 16px; border-radius: 14px; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 16px; border-radius: var(--raio); cursor: pointer;
   border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); color: inherit; font: inherit; text-align: left;
 }
 .passo:hover, .passo:focus-visible { border-color: rgba(var(--gold-rgb), 0.5); outline: none; }
 .passo.proximo { justify-content: flex-end; text-align: right; }
-.passo img { width: 30px; aspect-ratio: 2 / 3; flex: 0 0 auto; border-radius: 5px; object-fit: cover; }
+.passo img { width: 30px; aspect-ratio: 2 / 3; flex: 0 0 auto; border-radius: var(--raio-sx); object-fit: cover; }
 .passo span { display: grid; min-width: 0; }
-.passo small { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.passo small { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .passo strong { font-family: var(--ui); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .passo .seta { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--gold); }
 </style>

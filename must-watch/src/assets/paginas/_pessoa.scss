@@ -28,7 +28,7 @@
    só a cor muda */
 .tipo-label, .situacao-label, .star-label, .desativada-label {
   display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border: 1px solid; border-radius: 999px;
-  background: rgba(var(--ink-rgb), 0.34); font-family: var(--ui); font-size: 11px; font-weight: 800; line-height: 1;
+  background: rgba(var(--ink-rgb), 0.34); font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; line-height: 1;
   letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
 }
 .tipo-label { color: var(--teal); border-color: rgba(var(--teal-rgb), 0.36); }
@@ -170,16 +170,16 @@ border-radius: 8px;
   .item-filmografia { grid-template-columns: 44px minmax(0,1fr) auto; gap: 8px; padding: 8px 8px 8px 8px; }
   .item-poster-wrap { width: 44px; height: 66px; }
   .item-poster, .sem-poster { width: 44px; height: 66px; }
-  .sem-poster { font-size: 10.5px; }
+  .sem-poster { font-size: var(--texto-min); }
   .item-titulo-linha { gap: 8px; }
   .item-info h3 {
     margin: 0 0 4px; font-family: var(--ui); font-size: 13.5px; font-weight: 700;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .item-episodios { font-size: 11px; letter-spacing: 0.06em; }
-  .item-sub { gap: 4px 8px; font-size: 11px; letter-spacing: 0.06em; font-weight: 700; }
+  .item-episodios { font-size: var(--texto-min); letter-spacing: 0.06em; }
+  .item-sub { gap: 4px 8px; font-size: var(--texto-min); letter-spacing: 0.06em; font-weight: 700; }
   .item-genero {
-    margin: 4px 0 0; font-size: 11px; letter-spacing: 0.04em;
+    margin: 4px 0 0; font-size: var(--texto-min); letter-spacing: 0.04em;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .item-sinopse { display: none; }
@@ -231,11 +231,11 @@ padding: 4px 0;
 .dublagem-ator:hover { color: var(--gold); }
 .desativada-label { color: var(--erro); border-color: rgba(var(--erro-rgb), 0.5); }
 /* admin: o id e o "⋮" no fim da linha das etiquetas */
-.id-admin { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; }
+.id-admin { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 600; letter-spacing: 0.04em; }
 .transferir-dublagens {
   display: inline-flex; align-items: center; gap: 8px; align-self: end; padding: 8px 16px;
   border: 1px solid rgba(var(--cream-rgb), 0.14); border-radius: 999px; background: none;
-  color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; cursor: pointer;
+  color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 700; cursor: pointer;
 }
 .transferir-dublagens:hover { color: var(--gold); border-color: rgba(var(--gold-rgb), 0.5); }
 .transferir-dublagens svg {
@@ -261,7 +261,7 @@ padding: 4px 0;
   border: 1px solid rgba(var(--cream-rgb), 0.1);
   background: rgba(var(--ink-rgb), 0.55);
 }
-.dados-pessoa dt { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.dados-pessoa dt { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .dados-pessoa dd { color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 700; }
 @media (max-width: 560px) { .dados-pessoa { gap: 16px 24px; } }
 

@@ -580,7 +580,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 /* "Lista" no mesmo formato das AcaoIcone: círculo de 40px claro translúcido; ligado = verde-água */
 .acao-lista {
   display: grid; justify-items: center; gap: 8px; width: 76px;
-  color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 600; text-align: center;
+  color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 600; text-align: center;
 }
 .acao-lista :deep(.botao-redondo) {
   width: 40px; height: 40px; border: 0; box-shadow: none; backdrop-filter: none;
@@ -618,11 +618,11 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 .tipo-label {
   display: inline-flex;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   color: var(--teal);
   border: 1px solid rgba(var(--teal-rgb), 0.36);
   background: rgba(var(--ink-rgb), 0.34);
-  font-size: 11px;
+  font-size: var(--texto-min);
   font-weight: 800;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -657,21 +657,21 @@ h1.com-logo { line-height: 0; }
   align-items: center;
   gap: 8px 16px;
   color: rgba(var(--cream-rgb), 0.78);
-  font-size: 11px;
+  font-size: var(--texto-min);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 /* "Pós-créditos": o mesmo formato da classificação, em dourado (é um aviso para esperar) */
 .pos-creditos {
   color: var(--gold); font-weight: 800;
-  border: 1px solid rgba(var(--gold-rgb), 0.45); border-radius: 5px; padding: 4px 8px;
+  border: 1px solid rgba(var(--gold-rgb), 0.45); border-radius: var(--raio-sx); padding: 4px 8px;
 }
 .pos-creditos svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .classif {
   color: var(--cream);
   font-weight: 800;
   border: 1px solid rgba(var(--cream-rgb), 0.3);
-  border-radius: 5px;
+  border-radius: var(--raio-sx);
   padding: 4px 8px;
 }
 /* linha de notas abaixo do título (ícone + número, discreta) */
@@ -687,15 +687,15 @@ h1.com-logo { line-height: 0; }
 }
 .logo-nota { width: 30px; height: 15px; flex: 0 0 auto; }
 .logo-nota.redondo { width: 16px; height: 16px; }
-.nota-rotulo { color: var(--muted); font-size: 11px; font-weight: 600; }
+.nota-rotulo { color: var(--muted); font-size: var(--texto-min); font-weight: 600; }
 .nota-meta {
-  display: inline-grid; place-items: center; min-width: 22px; height: 18px; padding: 0 4px; border-radius: 4px;
-  color: #fff; font-size: 11px; font-weight: 800;
+  display: inline-grid; place-items: center; min-width: 22px; height: 18px; padding: 0 4px; border-radius: var(--raio-sx);
+  color: #fff; font-size: var(--texto-min); font-weight: 800;
 }
-.nota-meta.boa { background: #54a72a; }
-.nota-meta.media { background: #e2a62a; color: var(--sobre-destaque); }
-.nota-meta.ruim { background: #d43c34; }
-.nota-esq { display: inline-block; width: 52px; height: 16px; border-radius: 4px; }
+.nota-meta.boa { background: var(--metacritic-boa); }
+.nota-meta.media { background: var(--metacritic-media); color: var(--sobre-destaque); }
+.nota-meta.ruim { background: var(--metacritic-ruim); }
+.nota-esq { display: inline-block; width: 52px; height: 16px; border-radius: var(--raio-sx); }
 @keyframes nota-entra { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .nota-item { animation: none; }
 }
@@ -708,7 +708,7 @@ h1.com-logo { line-height: 0; }
   margin: -4px auto 0;
 }
 .carregando { padding: 32px 8px; }
-.carregando .linha { height: 15px; border-radius: 8px; margin: 0 auto 8px; }
+.carregando .linha { height: 15px; border-radius: var(--raio-sx); margin: 0 auto 8px; }
 .ancora-abas { scroll-margin-top: calc(var(--nav-stack-offset) + 72px); }
 .painel { animation: subir 0.25s ease both; }
 .episodios {

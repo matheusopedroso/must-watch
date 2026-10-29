@@ -72,5 +72,5 @@ const explicacao = computed(() => {
 @media (prefers-reduced-motion: reduce) { .selo-plano { animation: none; } }
 .selo-plano.clicavel { cursor: pointer; }
 .selo-plano.clicavel:hover :deep(path) { fill: rgba(var(--cor-plano), 0.32); }
-.selo-plano.clicavel:focus-visible { outline: 2px solid rgb(var(--cor-plano)); outline-offset: 2px; border-radius: 4px; }
+.selo-plano.clicavel:focus-visible { outline: 2px solid rgb(var(--cor-plano)); outline-offset: 2px; border-radius: var(--raio-sx); }
 </style>

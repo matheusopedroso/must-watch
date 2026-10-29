@@ -110,7 +110,7 @@ if (typeof document !== 'undefined') document.fonts?.ready.then(medir).catch(() 
 dt {
   flex: 0 0 auto;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--texto-min);
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;

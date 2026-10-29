@@ -74,10 +74,10 @@ function abrir(d) {
   display: grid; grid-template-columns: minmax(140px, 1.1fr) repeat(var(--colunas), minmax(0, 1fr)); gap: 16px;
   align-items: start; padding: 8px 0; border-bottom: 1px solid rgba(var(--cream-rgb), 0.07);
 }
-.cabeca { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.cabeca { color: var(--muted); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .linha.mudou .personagem strong { color: var(--gold); }
 .personagem { min-width: 0; gap: 2px; }
-.personagem small { font-size: 11px; }
+.personagem small { font-size: var(--texto-min); }
 .celula { display: grid; gap: 2px; min-width: 0; }
 .voz {
   justify-self: start; padding: 0; border: 0; background: none; color: var(--cream); font: inherit; text-align: left; cursor: pointer;
@@ -90,7 +90,7 @@ function abrir(d) {
   .cabeca { display: none; }
   .linha { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 8px 0; }
   .celula { grid-template-columns: minmax(96px, 40%) minmax(0, 1fr); gap: 8px; }
-  .celula::before { content: attr(data-versao); color: var(--muted); font-size: 11px; }
+  .celula::before { content: attr(data-versao); color: var(--muted); font-size: var(--texto-min); }
   .celula > * { grid-column: 2; }
 }
 </style>

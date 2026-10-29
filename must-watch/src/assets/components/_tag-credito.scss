@@ -22,7 +22,7 @@
   text-decoration: none;
   transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
-.tag-credito small { color: var(--muted); font-size: 11px; }
+.tag-credito small { color: var(--muted); font-size: var(--texto-min); }
 button.tag-credito { cursor: pointer; }
 .tag-credito.link:hover,
 .tag-credito.link:focus-visible,

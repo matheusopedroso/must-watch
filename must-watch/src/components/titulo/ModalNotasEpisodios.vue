@@ -148,7 +148,7 @@ function abrirEpisodio(temporada, episodio) {
 <style scoped>
 .topo { margin-bottom: 16px; padding-right: 48px; }
 .poster { width: 40px; aspect-ratio: 2 / 3; object-fit: cover; }
-.kicker { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.kicker { color: var(--muted); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 .nome { font-family: var(--display); font-size: 20px; line-height: 1.2; }
 .ano { color: var(--muted); font-weight: 600; }
 
@@ -163,7 +163,7 @@ function abrirEpisodio(temporada, episodio) {
 .bolinha { display: block; width: 8px; height: 8px; }
 .aviso { margin: 0; padding: 32px 0; color: var(--muted); font-size: 13px; text-align: center; }
 .esqueletos { padding: 8px 0 16px 40px; }
-.celula-esq { width: 56px; height: 40px; border-radius: 8px; }
+.celula-esq { width: 56px; height: 40px; border-radius: var(--raio-sx); }
 
 .grade-rolagem { overflow-x: auto; padding-bottom: 8px; }
 .grade { border-collapse: separate; border-spacing: 8px; margin: -8px; }
@@ -172,16 +172,16 @@ function abrirEpisodio(temporada, episodio) {
 }
 .grade th[scope='row'] { padding-right: 8px; text-align: right; }
 .celula {
-  display: block; width: 56px; height: 40px; padding: 0; border: 0; border-radius: 8px;
+  display: block; width: 56px; height: 40px; padding: 0; border: 0; border-radius: var(--raio-sx);
   color: #fff; font-family: var(--ui); font-size: 14px; font-weight: 800; cursor: pointer;
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 .celula:hover, .celula:focus-visible { transform: translateY(-2px); filter: brightness(1.12); outline: none; }
 .faixa-absoluto { background: var(--nota-absoluto); }
 .faixa-incrivel { background: var(--nota-incrivel); }
-.faixa-otimo { background: var(--nota-otimo); color: #0b2417; }
-.faixa-bom { background: var(--nota-bom); color: #2a2005; }
-.faixa-mediano { background: var(--nota-mediano); color: #2a1405; }
+.faixa-otimo { background: var(--nota-otimo); color: var(--sobre-nota-otimo); }
+.faixa-bom { background: var(--nota-bom); color: var(--sobre-nota-bom); }
+.faixa-mediano { background: var(--nota-mediano); color: var(--sobre-nota-mediano); }
 .faixa-ruim { background: var(--nota-ruim); }
 .sem-nota { background: rgba(var(--cream-rgb), 0.06); color: var(--muted); }
 /* a média: o número com um traço da cor da faixa embaixo */

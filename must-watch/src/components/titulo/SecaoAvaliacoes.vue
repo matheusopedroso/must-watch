@@ -108,15 +108,15 @@ const dataCurta = (valor) => {
 .icone-dublagem { width: 14px; height: 14px; flex: 0 0 auto; stroke: var(--gold); stroke-width: 1.8; }
 .nota-dub { color: var(--muted); font-size: 12px; font-weight: 700; }
 .cartao-avaliacao {
-  display: grid; gap: 8px; align-content: start; height: 100%; padding: 16px; border-radius: 16px; cursor: pointer;
+  display: grid; gap: 8px; align-content: start; height: 100%; padding: 16px; border-radius: var(--raio); cursor: pointer;
   border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); color: inherit; font: inherit; text-align: left;
 }
 .cartao-avaliacao:hover { border-color: rgba(var(--gold-rgb), 0.4); }
 .autor { display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--ui); }
 .autor img, .autor-vazio { width: 24px; height: 24px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; }
-.autor-vazio { display: grid; place-items: center; background: var(--ink-2); color: var(--muted); font-size: 11px; }
+.autor-vazio { display: grid; place-items: center; background: var(--ink-2); color: var(--muted); font-size: var(--texto-min); }
 .autor strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-.autor small { margin-left: auto; color: var(--muted); font-size: 11px; }
+.autor small { margin-left: auto; color: var(--muted); font-size: var(--texto-min); }
 .nota { color: var(--gold); font-family: var(--ui); font-size: 13px; font-weight: 800; }
 .texto {
   color: rgba(var(--cream-rgb), 0.86); font-size: 13px; line-height: 1.5;
@@ -124,7 +124,7 @@ const dataCurta = (valor) => {
 }
 .texto.spoiler { color: var(--muted); font-style: italic; }
 .convite {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border-radius: var(--raio);
   border: 1px dashed rgba(var(--cream-rgb), 0.14); color: var(--muted); font-size: 13px;
 }
 .convite p { margin: 0; }

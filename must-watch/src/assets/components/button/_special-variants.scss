@@ -288,7 +288,7 @@
         font-family: var(--ui);
         // depois dos tamanhos (small, smaller…), então valem estes: letra menor e
         // respiro lateral em múltiplo de 8
-        font-size: 11px;
+        font-size: var(--texto-min);
         padding-inline: 16px;
         border-radius: 999px; // pílula, como os de contorno do admin
         font-weight: 700;

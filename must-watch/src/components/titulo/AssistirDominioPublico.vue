@@ -33,11 +33,11 @@ const assistir = () => assistirClassico(props.midia)
 <style scoped>
 /* mesmo formato do selo do tipo (Filme/Série) e do da Pluto TV */
 .selo-classico {
-  padding: 4px 8px; border-radius: 999px; color: var(--teal); cursor: pointer;
+  padding: 4px 8px; border-radius: var(--raio-pilula); color: var(--teal); cursor: pointer;
   border: 1px solid rgba(var(--teal-rgb), 0.55); background: rgba(var(--ink-rgb), 0.34);
-  font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
+  font-family: inherit; font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
 }
 .selo-classico:hover, .selo-classico:focus-visible { border-color: var(--teal); color: #fff; }
 .selo-classico svg { width: 10px; height: 10px; fill: currentColor; }
-@media (max-width: 560px) { .selo-classico { font-size: 10.5px; } }
+@media (max-width: 560px) { .selo-classico { font-size: var(--texto-min); } }
 </style>

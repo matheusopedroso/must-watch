@@ -34,7 +34,7 @@
   background: none;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 11px;
+  font-size: var(--texto-min);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -43,5 +43,5 @@
 .abas-pagina > button.ativa { background: var(--gold); color: var(--sobre-destaque); }
 @media (max-width: 500px) {
   .abas-pagina { top: calc(var(--nav-stack-offset) + 64px); } /* barra do título mais baixa no celular */
-  .abas-pagina > button { padding: 8px 4px; font-size: 10px; letter-spacing: 0.04em; }
+  .abas-pagina > button { padding: 8px 4px; font-size: var(--texto-min); letter-spacing: 0.04em; }
 }

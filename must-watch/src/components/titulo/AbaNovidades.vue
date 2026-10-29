@@ -73,5 +73,5 @@ const futura = (n) => n.dias > 0
 .titulo { font-family: var(--ui); font-size: 14px; line-height: 1.3; }
 .detalhe { font-size: 12px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quando { flex: 0 0 auto; font-family: var(--ui); font-size: 12px; font-weight: 700; }
-.nota { margin: 8px 0 0; font-size: 11px; }
+.nota { margin: 8px 0 0; font-size: var(--texto-min); }
 </style>

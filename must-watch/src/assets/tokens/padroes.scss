@@ -17,7 +17,7 @@
   object-fit: cover;
 }
 .rotulo-caps {
-  font-size: 11px;
+  font-size: var(--texto-min);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;

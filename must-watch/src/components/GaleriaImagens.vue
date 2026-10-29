@@ -126,7 +126,7 @@ function soltar(e) {
   padding: 0;
   overflow: hidden;
   border: 1px solid rgba(var(--cream-rgb), 0.12);
-  border-radius: 8px;
+  border-radius: var(--raio-sx);
   background: var(--ink-2);
   cursor: pointer;
 }
@@ -149,7 +149,7 @@ function soltar(e) {
 .visor-barra { width: min(1200px, 100%); margin: 0 auto; }
 .visor-textos { display: grid; min-width: 0; }
 .visor-textos strong { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.visor-textos small { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.visor-textos small { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.08em; }
 .visor-palco {
   position: relative;
   display: grid;

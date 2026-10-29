@@ -63,7 +63,7 @@ function clicar(evento) {
   background: rgba(var(--cream-rgb), 0.1); color: var(--cream); transition: background 0.2s, color 0.2s;
 }
 .acao-icone :deep(svg) { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.acao-rotulo { font-size: 11px; font-weight: 600; line-height: 1.25; text-align: center; }
+.acao-rotulo { font-size: var(--texto-min); font-weight: 600; line-height: 1.25; text-align: center; }
 .acao:hover .acao-icone, .acao:focus-visible .acao-icone { background: rgba(var(--cream-rgb), 0.18); }
 .acao:focus-visible { outline: none; }
 .acao.ativa .acao-icone { background: var(--teal); color: var(--sobre-teal); }

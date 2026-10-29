@@ -195,7 +195,7 @@ const idRoteiro = (nome) => props.midia.idsRoteiro?.[nome] || null
   margin: 16px 0 0;
   min-height: 14px;
   color: var(--teal);
-  font-size: 11px;
+  font-size: var(--texto-min);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -207,20 +207,20 @@ const idRoteiro = (nome) => props.midia.idsRoteiro?.[nome] || null
 }
 .credito-linha {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: 96px minmax(0, 1fr);
   align-items: start;
   gap: 16px;
 }
 .credito-rotulo {
   padding-top: 8px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--texto-min);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 .sem-dublagem {
-  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 8px 16px; border-radius: var(--raio-pilula); cursor: pointer;
   border: 1px dashed rgba(var(--gold-rgb), 0.45); background: none; color: var(--muted); font-family: var(--ui); font-size: 12px;
 }
 .sem-dublagem b { color: var(--gold); }

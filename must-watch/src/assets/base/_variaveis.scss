@@ -58,6 +58,23 @@
      tablet/celular dela. Pôster ~155–235px e cena ~260–360px em qualquer computador. */
   --faixa-posteres: 5;
   --faixa-cenas: 3;
+  /* ─── padrões de texto e canto (a passada de padronização; testes em tests/padroes-visuais.test.mjs) ───
+     --texto-min   o menor texto do app: rótulos em maiúsculas, legendas, selos. Nada abaixo disto.
+     cantos: os três do app (as classes radius-sx, radius-default e radius-pilula são os mesmos)
+       --raio-sx      selos, miniaturas, pôsteres e cartões de título (o mesmo do CartaoMidia)
+       --raio         painéis, quadros e cartões grandes
+       --raio-pilula  botões, chips e abas */
+  --texto-min: 12px;
+  --raio-sx: 8px;
+  --raio: 16px;
+  --raio-pilula: 999px;
+  /* as cores das notas do Metacritic (as do próprio site) e o texto em cima das faixas de nota */
+  --metacritic-boa: #54a72a;
+  --metacritic-media: #e2a62a;
+  --metacritic-ruim: #d43c34;
+  --sobre-nota-otimo: #0b2417;
+  --sobre-nota-bom: #2a2005;
+  --sobre-nota-mediano: #2a1405;
   /* o status de cada título (utils/statusTitulo.js): a bolinha do chip e a moldura do pôster.
      A convenção de "andamento" (semáforo, apps de tarefa), em tons vivos: areia (na fila, ainda
      não começou), laranja (em andamento), ciano (ativo, sem pendência), verde (concluído) e

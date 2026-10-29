@@ -240,7 +240,7 @@ onMounted(() => trazerAtivaParaAVista(false))
   max-width: min(700px, 100%);
   margin-block: 32px;
   border: 1px solid rgba(var(--cream-rgb), 0.09);
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: rgba(var(--ink-rgb), 0.66);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -248,7 +248,7 @@ onMounted(() => trazerAtivaParaAVista(false))
 .v-capsula .abas-rolagem { border-radius: inherit; }
 .v-capsula .aba-item {
   padding-inline: 24px;
-  font-size: 11px;
+  font-size: var(--texto-min);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -261,7 +261,7 @@ onMounted(() => trazerAtivaParaAVista(false))
 @media (max-width: 500px) {
   .v-capsula .aba-item {
     padding-inline: 16px;
-    font-size: 11px;
+    font-size: var(--texto-min);
     letter-spacing: 0.04em;
   }
 }

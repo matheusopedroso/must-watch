@@ -148,22 +148,22 @@ async function alternarTemporada(t) {
 }
 .botao-notas:hover { border-color: rgba(var(--gold-rgb), 0.5); }
 /* o quadradinho 3×3 com as cores das notas */
-.amostra { display: grid; grid-template-columns: repeat(3, 6px); gap: 2px; padding: 4px; border-radius: 6px; background: rgba(var(--veu-rgb), 0.6); }
+.amostra { display: grid; grid-template-columns: repeat(3, 6px); gap: 2px; padding: 4px; border-radius: var(--raio-sx); background: rgba(var(--veu-rgb), 0.6); }
 .amostra i { display: block; width: 6px; height: 6px; border-radius: 2px; }
 .temporada-cartao { display: grid; gap: 4px; color: inherit; text-decoration: none; }
 .temporada-capa {
-  position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 10px;
+  position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--raio-sx);
   background: var(--ink-2); border: 1px solid rgba(var(--cream-rgb), 0.08); transition: border-color 0.2s, transform 0.2s;
 }
 .temporada-cartao:hover .temporada-capa, .temporada-cartao:focus-visible .temporada-capa { border-color: rgba(var(--gold-rgb), 0.6); transform: translateY(-2px); }
 .temporada-cartao:focus-visible { outline: none; }
 .temporada-progresso {
-  position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 999px;
-  background: rgba(var(--veu-rgb), 0.82); color: var(--cream); font-family: var(--ui); font-size: 11px; font-weight: 800;
+  position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: var(--raio-pilula);
+  background: rgba(var(--veu-rgb), 0.82); color: var(--cream); font-family: var(--ui); font-size: var(--texto-min); font-weight: 800;
 }
 .temporada-progresso.completa { background: var(--teal); color: var(--sobre-teal); }
 .temporada-nome { margin-top: 8px; font-family: var(--ui); font-size: 14px; font-weight: 600; }
-.temporada-sub { color: var(--muted); font-family: var(--ui); font-size: 11.5px; font-weight: 600; }
+.temporada-sub { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 600; }
 @media (max-width: 560px) { }
 .temporada-marcar {
   position: absolute; top: 8px; right: 8px; z-index: 1; width: 32px; height: 32px; display: grid; place-items: center;

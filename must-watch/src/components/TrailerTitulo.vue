@@ -131,7 +131,7 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
   color: inherit; text-align: left; display: grid; gap: 4px;
 }
 .capa {
-  position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px;
+  position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--raio-sx);
   border: 1px solid rgba(var(--cream-rgb), 0.12); background: #000;
 }
 .capa img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.9; transition: opacity 0.2s, transform 0.3s; }
@@ -146,7 +146,7 @@ watch(() => props.trailers, () => { indisponiveis.value = new Set() })
 .video:hover .play, .video:focus-visible .play { opacity: 1; }
 .play svg { width: 18px; height: 18px; margin-left: 4px; fill: #fff; }
 .nome { margin-top: 4px; font-family: var(--ui); font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rotulo { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 600; }
+.rotulo { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
   .capa img { transition: none; }

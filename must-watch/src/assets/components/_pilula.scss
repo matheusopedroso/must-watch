@@ -10,7 +10,7 @@
   background: none;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 11px;
+  font-size: var(--texto-min);
   font-weight: 700;
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s, background 0.15s;

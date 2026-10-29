@@ -81,7 +81,7 @@ const tituloVer = () => (props.dubladores.length === 1
 .pessoa {
   --foto-tamanho: 48px;
   display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px;
-  border-radius: 14px; background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.06);
+  border-radius: var(--raio); background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.06);
   font: inherit; color: inherit; text-align: left; cursor: pointer;
 }
 .pessoa:hover, .pessoa:focus-visible { border-color: rgba(var(--gold-rgb), 0.46); background: rgba(var(--gold-rgb), 0.07); outline: none; }
@@ -89,8 +89,8 @@ svg { stroke: var(--muted); stroke-width: 1.8; }
 .pessoa-info { min-width: 0; flex: 1; }
 .pessoa-titulo { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
 .nome { display: block; min-width: 0; font-family: var(--ui); font-size: 13px; line-height: 1.2; font-weight: 700; }
-.nome-original { margin-left: 8px; font-size: 11px; font-weight: 600; }
-.personagem { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: 11px; line-height: 1.3; }
+.nome-original { margin-left: 8px; font-size: var(--texto-min); font-weight: 600; }
+.personagem { display: block; margin-top: 4px; color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); line-height: 1.3; }
 .acao-dublagem {
   position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px;
   border-radius: 50%; border: 1px solid rgba(var(--cream-rgb), 0.12); cursor: pointer;
@@ -101,22 +101,22 @@ svg { stroke: var(--muted); stroke-width: 1.8; }
 /* Botão "DUBLADORES": pílula com texto, para ficar claro do que se trata */
 .acao-ver {
   flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px 0 8px;
-  border-radius: 999px; border: 1px solid rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.08);
-  color: var(--gold); font-family: var(--ui); font-size: 11px; font-weight: 800;
+  border-radius: var(--raio-pilula); border: 1px solid rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.08);
+  color: var(--gold); font-family: var(--ui); font-size: var(--texto-min); font-weight: 800;
   letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
 }
 .acao-ver:hover { background: rgba(var(--gold-rgb), 0.18); border-color: var(--gold); }
 .acao-ver svg { width: 14px; height: 14px; stroke: var(--gold); }
 .acao-qtd {
-  min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--gold); color: var(--sobre-destaque);
-  font-size: 9.5px; font-weight: 800; line-height: 17px; text-align: center; letter-spacing: 0;
+  min-width: 20px; height: 20px; padding: 0 4px; border-radius: var(--raio-pilula); background: var(--gold); color: var(--sobre-destaque);
+  font-size: var(--texto-min); font-weight: 800; line-height: 20px; text-align: center; letter-spacing: 0;
 }
 .pessoa-seta { width: 17px; height: 17px; flex: 0 0 auto; }
 
 /* Estilo do conteúdo do slot "extra" (ex.: botão de episódios) */
 .pessoa-titulo :slotted(.pessoa-extra) {
   flex: 0 0 auto; border: 0; background: transparent; padding: 0; cursor: pointer;
-  color: var(--muted); font-family: var(--ui); font-size: 11px; line-height: 1; font-weight: 700;
+  color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); line-height: 1; font-weight: 700;
   letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
 }
 .pessoa-titulo :slotted(.pessoa-extra:hover) { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
@@ -126,7 +126,7 @@ svg { stroke: var(--muted); stroke-width: 1.8; }
   .pessoa { --foto-tamanho: 44px; }
   .pessoa-titulo { flex-direction: column; align-items: flex-start; gap: 4px; }
   .nome { font-size: 13.5px; }
-  .pessoa-titulo :slotted(.pessoa-extra) { font-size: 11px; letter-spacing: 0.06em; }
+  .pessoa-titulo :slotted(.pessoa-extra) { font-size: var(--texto-min); letter-spacing: 0.06em; }
   .acao-dublagem { width: 28px; height: 28px; }
   /* celular: volta ao ícone redondo, quantidade em bolinha no canto */
   .acao-ver { position: relative; justify-content: center; width: 28px; height: 28px; padding: 0; gap: 0; }
@@ -134,7 +134,7 @@ svg { stroke: var(--muted); stroke-width: 1.8; }
   .rotulo { display: none; }
   .acao-qtd {
     position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 4px;
-    font-size: 9px; line-height: 15px;
+    font-size: var(--texto-min); line-height: 15px;
   }
   .acao-dublagem svg { width: 13px; height: 13px; }
   .pessoa-seta { width: 14px; height: 14px; }

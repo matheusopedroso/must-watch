@@ -59,10 +59,10 @@ const linkJustWatch = computed(() => `https://www.justwatch.com/br/busca?q=${enc
 
 <style scoped>
 .onde-assistir {
-  padding: 16px; border-radius: 18px;
+  padding: 16px; border-radius: var(--raio);
   background: rgba(var(--cream-rgb), 0.035); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
-.kicker { margin-bottom: 16px; color: var(--muted); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; }
+.kicker { margin-bottom: 16px; color: var(--muted); font-size: var(--texto-min); letter-spacing: 0.18em; text-transform: uppercase; }
 
 .nota-classico { color: var(--muted); font-size: 12px; text-align: center; }
 .largura-total { width: 100%; justify-content: center; margin-top: 4px; }

@@ -57,9 +57,9 @@
   section.hero-celular .linha-acoes::-webkit-scrollbar { display: none; }
   section.hero-celular .linha-acoes:has(> :nth-child(6)) { grid-auto-columns: calc((100% - 16px) / 5.5); }
   section.hero-celular .hero-extra { grid-column: 1 / -1; }
-  section.hero-celular .tipo-label { padding: 4px 8px; font-size: 10.5px; }
+  section.hero-celular .tipo-label { padding: 4px 8px; font-size: var(--texto-min); }
   section.hero-celular h1 { font-size: clamp(1.45rem, 7vw, 1.9rem); margin: 8px 0 4px; }
-  section.hero-celular .original { margin-bottom: 8px; font-size: 11px; }
-  section.hero-celular .hero-meta { gap: 4px 8px; font-size: 11px; }
+  section.hero-celular .original { margin-bottom: 8px; font-size: var(--texto-min); }
+  section.hero-celular .hero-meta { gap: 4px 8px; font-size: var(--texto-min); }
   section.hero-celular .notas-linha { gap: 4px 16px; margin-top: 8px; }
 }

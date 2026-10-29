@@ -70,6 +70,6 @@ watch(() => `${props.midia?.tipo}:${props.midia?.id}`, () => {
 
 <style scoped>
 .titulo-secao { margin-bottom: 16px; }
-.esq-cartao { aspect-ratio: 2 / 3; border-radius: 12px; }
+.esq-cartao { aspect-ratio: 2 / 3; border-radius: var(--raio-sx); }
 .esq-cartao.cena { aspect-ratio: 16 / 9; }
 </style>

@@ -109,7 +109,7 @@ watch(() => props.midia.chave, () => {
 
 <style scoped>
 .titulo-secao { margin-bottom: 0; }
-.esq-cartao { aspect-ratio: 2 / 3; border-radius: 12px; }
+.esq-cartao { aspect-ratio: 2 / 3; border-radius: var(--raio-sx); }
 .esq-cartao.cena { aspect-ratio: 16 / 9; }
 .vazio { margin: 0; font-size: 13px; }
 .cadeado { width: 12px; height: 12px; opacity: 0.7; }

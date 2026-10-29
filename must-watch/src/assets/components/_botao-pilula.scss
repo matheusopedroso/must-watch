@@ -41,4 +41,4 @@
 .btn-principal:focus-visible,
 .btn-secundario:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .btn-principal.pequeno,
-.btn-secundario.pequeno { min-height: 32px; padding: 0 16px; font-size: 11px; }
+.btn-secundario.pequeno { min-height: 32px; padding: 0 16px; font-size: var(--texto-min); }
