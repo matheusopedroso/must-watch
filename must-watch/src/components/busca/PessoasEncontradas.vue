@@ -8,6 +8,7 @@
  */
 import { RouterLink } from 'vue-router'
 import IconeApp from '@/components/IconeApp.vue'
+import AvatarVoz from '@/components/AvatarVoz.vue'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
@@ -30,7 +31,8 @@ defineProps({
       >
         <span class="retrato capa-viva radius-default">
           <img referrerpolicy="no-referrer" v-if="fotoOk(item.foto)" v-surgir :src="imagem(item.foto, 'm')" :alt="`Foto de ${item.nome}`" loading="lazy" @error="marcarFotoQuebrada(item.foto)" />
-          <span v-else class="sem-foto flex-center" aria-hidden="true"><IconeApp :nome="item.icone || 'pessoa'" /></span>
+          <span v-else-if="item.icone" class="sem-foto flex-center" aria-hidden="true"><IconeApp :nome="item.icone" /></span>
+          <AvatarVoz v-else :nome="item.nome" />
         </span>
         <span class="d-grid">
           <strong class="nome nome-vivo">{{ item.nome }}</strong>

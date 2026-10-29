@@ -10,6 +10,7 @@
  */
 import { computed } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
+import AvatarVoz from '@/components/AvatarVoz.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
 import { plural } from '@/utils/midia'
@@ -36,7 +37,9 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
   >
     <span class="foto radius-default" :class="[formato, { 'em-memoria': emMemoria }]">
       <img referrerpolicy="no-referrer" v-if="fotoOk(foto)" :class="{ borrado }" :src="imagem(foto, 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(foto)" />
-      <IconeApp v-else :nome="formato === 'poster' ? 'tela' : 'pessoa'" />
+      <IconeApp v-else-if="formato === 'poster'" nome="tela" />
+      <!-- sem foto: as iniciais e a onda da voz (AvatarVoz.vue), no lugar da silhueta -->
+      <AvatarVoz v-else :nome="nome" />
       <span v-if="textoSelo" class="vezes radius-pilula">{{ textoSelo }}</span>
       <!-- algo a mais por cima da imagem (ex.: o "D" do admin, o olho do conteúdo adulto) -->
       <slot name="sobre" />

@@ -1,10 +1,12 @@
 <script setup>
 import IconeApp from '@/components/IconeApp.vue'
+import AvatarVoz from '@/components/AvatarVoz.vue'
 import { computed } from 'vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
 
-// Foto redonda de pessoa; sem foto (ou com o link quebrado), mostra a silhueta.
+// Foto redonda de pessoa; sem foto (ou com o link quebrado), as iniciais na cor da pessoa
+// (AvatarVoz.vue, pelo `alt`, que é o nome) — sem nome, a silhueta.
 // Tamanho: prop `tamanho` (px) ou a variável --foto-tamanho num elemento acima
 // (útil para mudar no celular via @media). Padrão: 40px.
 const props = defineProps({
@@ -17,9 +19,11 @@ const estilo = computed(() => (props.tamanho ? { '--foto-tamanho': `${props.tama
 
 <template>
   <img referrerpolicy="no-referrer" v-surgir v-if="fotoOk(foto)" class="foto-pessoa radius-full" :style="estilo" :src="imagem(foto, 'm')" :alt="alt" loading="lazy" @error="marcarFotoQuebrada(foto)" />
-  <div v-else class="foto-pessoa vazia flex-center radius-full" :style="estilo" aria-hidden="true">
-    <IconeApp nome="pessoa" />
-  </div>
+  <!-- sem foto: as iniciais na cor da pessoa (AvatarVoz.vue); sem nome, a silhueta -->
+  <span v-else class="foto-pessoa vazia flex-center radius-full" :style="estilo" aria-hidden="true">
+    <AvatarVoz v-if="alt" :nome="alt" redondo />
+    <IconeApp v-else nome="pessoa" />
+  </span>
 </template>
 
 <style scoped>
@@ -30,7 +34,8 @@ const estilo = computed(() => (props.tamanho ? { '--foto-tamanho': `${props.tama
   object-fit: cover;
   background: var(--ink-2);
 }
-.vazia svg {
+.vazia { position: relative; display: inline-flex; }
+.vazia > svg {
   width: 42%;
   height: 42%;
   stroke: var(--muted);

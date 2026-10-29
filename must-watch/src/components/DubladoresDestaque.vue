@@ -4,7 +4,7 @@
  * (foto, nome, quem dubla e o estúdio). Cabeçalho com estúdio(s) e total de vozes,
  * e "Ver todos" leva à aba Elenco. Sem leitura extra: usa a dublagem já carregada.
  */
-import IconeApp from '@/components/IconeApp.vue'
+import AvatarVoz from '@/components/AvatarVoz.vue'
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import { useContaStore } from '@/stores/conta'
@@ -219,7 +219,7 @@ function abrir(d) {
         <button class="foto" type="button" :aria-label="`${c.dublador.nome}, ${vozDe(c.personagens)}`" @click="abrir(c.dublador)">
           <span class="recorte">
             <img referrerpolicy="no-referrer" v-if="fotoOk(fotoDe(c.dublador))" :src="imagem(fotoDe(c.dublador), 'c')" alt="" loading="lazy" @error="marcarFotoQuebrada(fotoDe(c.dublador))" />
-            <IconeApp nome="pessoa" v-else />
+            <AvatarVoz v-else :nome="c.dublador.nome" />
           </span>
         </button>
         <strong class="nome" :title="c.dublador.nome">{{ c.dublador.nome }}</strong>
@@ -336,13 +336,12 @@ function abrir(d) {
 .foto { width: 100%; aspect-ratio: 3 / 4; margin-bottom: 8px; padding: 0; border: 0; background: none; cursor: pointer; }
 /* o recorte arredondado fica num elemento interno, para a etiqueta do nome não ser cortada */
 .recorte {
-  display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 16px;
+  position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 16px;
   border: 1px solid rgba(var(--cream-rgb), 0.12); background: var(--ink-2);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
   transition: border-color 0.2s;
 }
 .recorte img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
-.recorte svg { width: 40%; height: 40%; stroke: var(--muted); stroke-width: 1.4; }
 .foto:hover .recorte, .foto:focus-visible .recorte { border-color: var(--gold); }
 .foto:focus-visible { outline: none; }
 
