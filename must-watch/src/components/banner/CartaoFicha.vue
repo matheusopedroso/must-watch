@@ -22,6 +22,8 @@ const props = defineProps({
   // ainda chegam linhas (a dublagem da pessoa): duas linhas de esqueleto no fim, sem o bloco crescer de repente
   carregando: { type: Boolean, default: false },
   esqueletos: { type: Number, default: 2 }, // quantas linhas de esqueleto (a página inteira carregando: 5)
+  rotuloMais: { type: String, default: 'Mais detalhes' }, // o botão do rodapé (a franquia: "Ver os filmes")
+  comMais: { type: Boolean, default: true }, // sem o botão do rodapé
 })
 defineEmits(['mais', 'acao'])
 
@@ -85,8 +87,8 @@ if (typeof document !== 'undefined') document.fonts?.ready.then(medir).catch(() 
         </div>
       </template>
     </dl>
-    <button type="button" class="mais d-flex align-center justify-between" :disabled="!linhas.length" @click="$emit('mais')">
-      Mais detalhes <IconeApp nome="seta-direita-curta" />
+    <button v-if="comMais" type="button" class="mais d-flex align-center justify-between" :disabled="!linhas.length" @click="$emit('mais')">
+      {{ rotuloMais }} <IconeApp nome="seta-direita-curta" />
     </button>
   </aside>
 </template>

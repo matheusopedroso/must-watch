@@ -170,3 +170,13 @@ export function seoEstudio({ id, nome, titulos = 0, dubladores = 0 }) {
     estruturado: esquemaEstudio({ id, nome }),
   })
 }
+
+/* a página da franquia (views/FranquiaView.vue): "Harry Potter — a franquia completa | Must Watch" */
+export function seoFranquia({ nome, filmes = 0, periodo = '', sinopse = '', imagem = '' }) {
+  if (!nome) return
+  definirSeo({
+    titulo: `${nome} — a franquia completa | ${NOME_SITE}`,
+    descricao: sinopse || `Os ${filmes} filmes de ${nome}${periodo ? ` (${periodo})` : ''} em ordem, com a média das notas e quem dubla.`,
+    imagem: imagemCompleta(imagem),
+  })
+}

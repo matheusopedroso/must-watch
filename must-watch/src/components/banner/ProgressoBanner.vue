@@ -16,6 +16,7 @@ const props = defineProps({
   dica: { type: String, default: '' },
   proximo: { type: Object, default: null }, // { temporada, episodio, data }
   rotulo: { type: String, default: 'Progresso na série' },
+  unidade: { type: String, default: 'episódios' }, // "29/218 episódios"; a franquia: "3/8 filmes"
 })
 const temVistos = computed(() => props.vistos > 0 || props.pct > 0)
 </script>
@@ -27,7 +28,7 @@ const temVistos = computed(() => props.vistos > 0 || props.pct > 0)
         <span :style="{ width: `${pct}%` }" />
       </div>
       <span class="banner-progresso-texto">
-        {{ vistos }}/{{ total }} episódios ·
+        {{ vistos }}/{{ total }} {{ unidade }} ·
         <strong>{{ pct === 100 ? 'Em dia ✓' : `${pctAnimado}%` }}</strong>
       </span>
     </div>

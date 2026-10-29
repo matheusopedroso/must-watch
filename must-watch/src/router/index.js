@@ -52,6 +52,13 @@ const router = createRouter({
     { path: '/premios/:premio?/:ano?', name: 'premios', meta: { publica: true, menuComConta: true, title: 'Indicados e vencedores: Oscar, Globo de Ouro, BAFTA, Emmy e festivais | Must Watch', description: 'Os indicados e vencedores do Oscar, Globo de Ouro, BAFTA, Emmy e dos festivais de Cannes, Veneza e Berlim, de 2000 até hoje, com onde assistir no Brasil.' }, component: () => import('@/views/PremiosView.vue') },
     { path: '/estudio/:id', name: 'estudio', meta: { publica: true, menuComConta: true, title: 'Estúdio de dublagem | Must Watch' }, component: () => import('@/views/EstudioView.vue') },
     {
+      // a franquia: a coleção do TMDB (views/FranquiaView.vue), pelo "Ver a franquia" da página do filme
+      path: '/franquia/:id(\\d+)',
+      name: 'franquia',
+      meta: { publica: true, menuComConta: true, title: 'Franquia | Must Watch' },
+      component: () => import('@/views/FranquiaView.vue'),
+    },
+    {
       path: '/serie/:serieId/temporada/:temporada',
       name: 'temporada',
       meta: { publica: true, menuComConta: true, title: 'Temporada | Must Watch' },

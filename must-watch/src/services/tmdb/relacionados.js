@@ -10,21 +10,34 @@ import { normalizar } from './formato.js'
 import { escolherLogos } from '@/utils/logoTitulo'
 
 /*
- * Coleção (franquia) de um filme: todos os filmes dela em ordem de lançamento.
- * { nome, itens: [midia] } — 1 consulta, em cache.
+ * A coleção do TMDB (a franquia: "Harry Potter: Coleção") com tudo o que a página da franquia usa
+ * (views/FranquiaView.vue): nome, sinopse, pôster, cena e os filmes em ordem de lançamento, cada um
+ * já no formato do app e com a data completa (para separar o que ainda não estreou). 1 consulta, em
+ * cache: a seção "Coleção" da página do filme (filmesDaColecao) usa a mesma.
  */
 const colecaoCache = new Map()
-export async function filmesDaColecao(colecaoId) {
-  if (!colecaoCache.has(colecaoId)) {
-    colecaoCache.set(colecaoId, tmdb(`collection/${colecaoId}`).then((d) => ({
+export function franquiaDoTmdb(colecaoId) {
+  const id = Number(colecaoId)
+  if (!colecaoCache.has(id)) {
+    colecaoCache.set(id, tmdb(`collection/${id}`).then((d) => ({
+      id,
       nome: d?.name || '',
-      itens: (d?.parts || [])
+      sinopse: d?.overview || '',
+      poster: d?.poster_path || null,
+      fundo: d?.backdrop_path || null,
+      filmes: (d?.parts || [])
         .filter((x) => x.poster_path)
         .sort((a, b) => String(a.release_date || '9999').localeCompare(String(b.release_date || '9999')))
-        .map((x) => normalizar(x, 'filme')),
-    })).catch((e) => { colecaoCache.delete(colecaoId); throw e }))
+        .map((x) => ({ ...normalizar(x, 'filme'), data: x.release_date || '' })),
+    })).catch((e) => { colecaoCache.delete(id); throw e }))
   }
-  return colecaoCache.get(colecaoId)
+  return colecaoCache.get(id)
+}
+
+/* os filmes da coleção, para a seção "Coleção" da página do filme: { nome, itens } */
+export async function filmesDaColecao(colecaoId) {
+  const f = await franquiaDoTmdb(colecaoId)
+  return { nome: f.nome, itens: f.filmes }
 }
 
 /*

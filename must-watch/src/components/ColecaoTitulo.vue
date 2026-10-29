@@ -2,8 +2,10 @@
 /*
  * Coleção do filme (franquia): todos os filmes dela em ordem de lançamento, com o
  * filme atual marcado. Só busca quando a seção chega perto da tela (1 consulta, em cache).
+ * "Ver a franquia" leva à página dela (views/FranquiaView.vue, a mesma consulta).
  */
 import IconeApp from '@/components/IconeApp.vue'
+import { RouterLink } from 'vue-router'
 import { computed, nextTick, ref, watch } from 'vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { useUiStore } from '@/stores/ui'
@@ -69,7 +71,12 @@ watch(() => props.midia?.colecao?.id, () => {
 
 <template>
   <section v-if="midia.colecao && (colecao === null || colecao.itens.length > 1)" ref="secao" class="colecao secao-separada">
-    <h2 class="titulo-secao">{{ colecao?.nome || midia.colecao.nome }}</h2>
+    <div class="d-flex align-center justify-between gap-default">
+      <h2 class="titulo-secao m-0">{{ colecao?.nome || midia.colecao.nome }}</h2>
+      <RouterLink class="ver-franquia d-inline-flex align-center gap-sx alvo-toque-texto" :to="{ name: 'franquia', params: { id: midia.colecao.id } }">
+        Ver a franquia <IconeApp nome="seta-direita-curta" />
+      </RouterLink>
+    </div>
     <p class="sub">
       {{ colecao ? `${colecao.itens.length} filmes da coleção, em ordem de lançamento` : 'Filmes da mesma coleção' }}
     </p>
@@ -109,6 +116,9 @@ watch(() => props.midia?.colecao?.id, () => {
 
 <style scoped>
 .sub { margin: 4px 0 16px; color: var(--muted); font-size: 12px; }
+.ver-franquia { flex: 0 0 auto; color: var(--teal); font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-decoration: none; text-transform: uppercase; }
+.ver-franquia:hover { color: var(--cream); }
+.ver-franquia svg { width: 16px; height: 16px; }
 .parte { display: grid; gap: 8px; }
 /* os mesmos 4px de recuo do título dentro do cartão: as duas linhas começam juntas */
 .ordem { padding-inline: 4px; color: var(--muted); font-family: var(--ui); font-size: 11.5px; font-weight: 600; }
