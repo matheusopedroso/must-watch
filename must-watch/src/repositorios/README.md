@@ -22,7 +22,7 @@ cada parte só quando precisa (os `import()` sob demanda não juntam tudo num ar
 | Conta da pessoa | `usuario.js` | migrada |
 | Social | `avaliacoes.js`, `listasPublicas.js` | migrada |
 | Admin | `convites`, `listaEspera`, `sugestoes`, `relatos`, `remocoes`, `registroAdmin`, `auditoria`, `editores`, `contatosDivulgacao`, `testadores`, `resumoAdmin`, `copiaSeguranca` | migrada |
-| O resto | `notificacoes`, `pluto`, `imagens`, `legendas`, `trailerDublado`, `desempenho`, `satisfacao`, `uso`, `previasLink`, `addon`, `streamingLinks` | migrada |
+| O resto | `notificacoes`, `pluto`, `imagens`, `legendas`, `trailerDublado`, `desempenho`, `satisfacao`, `uso`, `previasLink`, `addon`, `streamingLinks`, `colecoes` | migrada |
 
 **Todas as áreas passam por aqui (27/10).** A única exceção é `services/firebase/base.js`: o login
 (Firebase Auth, que fica em qualquer cenário) e a chamada das Cloud Functions (`chamarFuncaoFirebase`).

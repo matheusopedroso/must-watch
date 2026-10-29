@@ -171,12 +171,18 @@ export function seoEstudio({ id, nome, titulos = 0, dubladores = 0 }) {
   })
 }
 
-/* a página da franquia (views/FranquiaView.vue): "Harry Potter — a franquia completa | Must Watch" */
-export function seoFranquia({ nome, filmes = 0, periodo = '', sinopse = '', imagem = '' }) {
+/*
+ * A página da franquia ou da coleção (components/colecao/PaginaColecao.vue):
+ *   "Harry Potter — a franquia completa | Must Watch" / "Terror dos anos 80 — coleção | Must Watch"
+ */
+export function seoColecao({ franquia = true, nome, total = 0, unidade = 'filmes', periodo = '', sinopse = '', imagem = '' }) {
   if (!nome) return
+  const quando = periodo ? ` (${periodo})` : ''
   definirSeo({
-    titulo: `${nome} — a franquia completa | ${NOME_SITE}`,
-    descricao: sinopse || `Os ${filmes} filmes de ${nome}${periodo ? ` (${periodo})` : ''} em ordem, com a média das notas e quem dubla.`,
+    titulo: `${nome} — ${franquia ? 'a franquia completa' : 'coleção'} | ${NOME_SITE}`,
+    descricao: sinopse || (franquia
+      ? `Os ${total} ${unidade} de ${nome}${quando} em ordem, com a média das notas e quem dubla.`
+      : `${nome}: ${total} ${unidade}${quando} reunidos pelo Must Watch, com a média das notas e quem dubla.`),
     imagem: imagemCompleta(imagem),
   })
 }

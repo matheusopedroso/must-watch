@@ -34,6 +34,23 @@ export function franquiaDoTmdb(colecaoId) {
   return colecaoCache.get(id)
 }
 
+/*
+ * Um título com o que a coleção do Must Watch guarda (utils/colecoes.js → tituloDaColecao): nota,
+ * votos, gêneros e a data completa. Só o admin usa, ao publicar a coleção (1 consulta leve por
+ * título, em cache); quem abre a coleção depois não consulta nada.
+ */
+const dadosCache = new Map()
+export function dadosParaColecao(tipo, id) {
+  const chave = `${tipo}:${id}`
+  if (!dadosCache.has(chave)) {
+    dadosCache.set(chave, tmdb(`${TIPOS[tipo]}/${id}`).then((d) => ({
+      ...normalizar(d, tipo),
+      data: (tipo === 'serie' ? d?.first_air_date : d?.release_date) || '',
+    })).catch((e) => { dadosCache.delete(chave); throw e }))
+  }
+  return dadosCache.get(chave)
+}
+
 /* os filmes da coleção, para a seção "Coleção" da página do filme: { nome, itens } */
 export async function filmesDaColecao(colecaoId) {
   const f = await franquiaDoTmdb(colecaoId)

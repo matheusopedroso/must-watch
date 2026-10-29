@@ -81,3 +81,10 @@ export async function gerarIndiceBuscaDubladoresFirebase() { return null }
 export async function carregarIndiceBuscaDubladoresFirebase() { return null }
 export async function carregarApelidosDublagemFirebase() { return null }
 export async function salvarApelidoDublagemFirebase() { return null }
+
+/* Coleções do Must Watch (repositorios/colecoes.js): sem banco, catálogo vazio */
+export async function carregarCatalogoColecoesFirebase() { return {} }
+export async function carregarColecaoFirebase() { return null }
+export async function atualizarCatalogoColecoesFirebase() { return false }
+export async function salvarColecaoFirebase() { return false }
+export async function apagarColecaoFirebase() { return false }

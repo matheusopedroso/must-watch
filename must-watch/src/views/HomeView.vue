@@ -21,6 +21,7 @@ import FaixaEmAlta from '@/components/FaixaEmAlta.vue'
 import GratisNosStreamings from '@/components/GratisNosStreamings.vue'
 import ClassicosDominioPublico from '@/components/ClassicosDominioPublico.vue'
 import FaixaDeLista from '@/components/FaixaDeLista.vue'
+import FaixaColecoes from '@/components/FaixaColecoes.vue'
 import SecaoPreguicosa from '@/components/SecaoPreguicosa.vue'
 import { ehSecaoDeLista, idDaLista, secoesVisiveis } from '@/utils/secoesInicio'
 import { sugestoesAplicadas } from '@/utils/aparencia'
@@ -81,6 +82,8 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
       <!-- as faixas só se montam ao chegar perto da tela, porque cada uma consulta ao montar
            (SecaoPreguicosa.vue). O que já estiver visível monta na hora. -->
       <SecaoPreguicosa v-else-if="secao === 'porque'"><PorqueVoceViu /></SecaoPreguicosa>
+      <!-- franquias e coleções temáticas do Must Watch (1 leitura guardada no aparelho) -->
+      <SecaoPreguicosa v-else-if="secao === 'colecoes'"><FaixaColecoes /></SecaoPreguicosa>
       <SecaoPreguicosa v-else-if="secao === 'dublagem'"><FaixaDublagem /></SecaoPreguicosa>
       <SecaoPreguicosa v-else-if="secao === 'emAlta'"><FaixaEmAlta /></SecaoPreguicosa>
       <!-- filmes passando agora nos canais grátis da Pluto TV -->

@@ -73,6 +73,12 @@ export async function buscar(texto, pagina = 1) {
   }
 }
 
+/* franquias (as coleções do TMDB) pelo nome: o admin põe na faixa Coleções da Início */
+export async function buscarFranquias(texto) {
+  const d = await tmdb('search/collection', { query: texto, include_adult: false })
+  return (d.results || []).map((c) => ({ id: c.id, nome: c.name, poster: c.poster_path || null, fundo: c.backdrop_path || null }))
+}
+
 /* os títulos pelos quais a pessoa é conhecida (vêm na própria busca): "Matrix · John Wick" */
 const conhecidaPor = (p) => (p.known_for || []).map((t) => t.title || t.name).filter(Boolean).slice(0, 2)
 

@@ -45,8 +45,8 @@ export const focoPorId = (foco) => FOCOS.find((f) => f.id === focoValido(foco))
  * "ambos" é a ordem padrão do app (ordem vazia = padrão).
  */
 const ORDEM_DO_FOCO = {
-  organizar: ['continuar', 'estreias', 'saindo', 'hoje', 'sugestoes', 'porque', 'gratis', 'pluto', 'classicos', 'emAlta', 'dublagem'],
-  dublagem: ['dublagem', 'emAlta', 'continuar', 'sugestoes', 'estreias', 'saindo', 'hoje', 'porque', 'pluto', 'gratis', 'classicos'],
+  organizar: ['continuar', 'estreias', 'saindo', 'hoje', 'sugestoes', 'porque', 'colecoes', 'gratis', 'pluto', 'classicos', 'emAlta', 'dublagem'],
+  dublagem: ['dublagem', 'emAlta', 'continuar', 'sugestoes', 'estreias', 'saindo', 'hoje', 'porque', 'colecoes', 'pluto', 'gratis', 'classicos'],
   ambos: [],
 }
 

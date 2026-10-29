@@ -14,6 +14,7 @@ export const SECOES_INICIO = [
   { id: 'saindo', rotulo: 'Saindo do streaming', descricao: 'Do seu Quero ver e das suas listas, o que sai do catálogo nos próximos 30 dias.' },
   { id: 'sugestoes', rotulo: 'Sugestões para você', descricao: 'Os títulos sorteados do dia.', fixa: true },
   { id: 'porque', rotulo: 'Porque você viu…', descricao: 'Parecidos com algo que você assistiu.' },
+  { id: 'colecoes', rotulo: 'Coleções', descricao: 'Franquias e coleções temáticas escolhidas pelo Must Watch.' },
   { id: 'dublagem', rotulo: 'Com a voz de…', descricao: 'Títulos de um dublador em destaque na semana.' },
   { id: 'emAlta', rotulo: 'Em alta, com a voz de…', descricao: 'Os atores em alta na semana e quem dá voz a eles no Brasil.' },
   { id: 'pluto', rotulo: 'Agora na Pluto TV', descricao: 'Filmes passando agora, de graça.' },

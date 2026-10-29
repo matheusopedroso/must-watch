@@ -1,0 +1,12 @@
+/*
+ * Uma opção com o texto à esquerda e o controle à direita (um Interruptor, um botão):
+ *   <li class="linha-opcao d-flex align-center gap-default p-sx radius-sx">
+ *     <span class="linha-opcao-textos d-grid"><strong>Nome</strong><small>Explicação</small></span>
+ *     <Interruptor … />
+ *   </li>
+ * Usada em Ajustes → Aparência (o que mostrar no cartão) e na coleção do ⋮ da lista (admin).
+ */
+.linha-opcao { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.025); }
+.linha-opcao-textos { flex: 1; min-width: 0; gap: 4px; }
+.linha-opcao-textos strong { font-size: 14px; }
+.linha-opcao-textos small { color: var(--muted); font-size: 12px; }

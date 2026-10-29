@@ -162,8 +162,8 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
       <svg class="traco" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 17h8M8 14h5" /></svg>
     </template>
     <ul class="campos-cartao d-grid gap-sx lista-limpa">
-      <li v-for="c in CARTAO_CAMPOS" :key="c.id" class="campo-cartao d-flex align-center gap-default p-sx radius-sx">
-        <span class="campo-textos d-grid">
+      <li v-for="c in CARTAO_CAMPOS" :key="c.id" class="linha-opcao d-flex align-center gap-default p-sx radius-sx">
+        <span class="linha-opcao-textos d-grid">
           <strong>{{ c.nome }}</strong>
           <small>{{ c.descricao }}</small>
         </span>
@@ -405,10 +405,6 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
 .amostra.poster { width: 27px; }
 .amostra.cena { width: 71px; }
 
-.campo-cartao { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.025); }
-.campo-textos { min-width: 0; gap: 4px; }
-.campo-textos strong { font-size: 14px; }
-.campo-textos small { color: var(--muted); font-size: 12px; }
 
 /* miniatura da grade: tantas colunas quantas a opção tem */
 .amostra-grade {

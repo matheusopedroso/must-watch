@@ -59,6 +59,13 @@ const router = createRouter({
       component: () => import('@/views/FranquiaView.vue'),
     },
     {
+      // uma coleção montada pelo admin (views/ColecaoView.vue, utils/colecoes.js): aberta a todos
+      path: '/colecao/:slug',
+      name: 'colecao',
+      meta: { publica: true, menuComConta: true, title: 'Coleção | Must Watch' },
+      component: () => import('@/views/ColecaoView.vue'),
+    },
+    {
       path: '/serie/:serieId/temporada/:temporada',
       name: 'temporada',
       meta: { publica: true, menuComConta: true, title: 'Temporada | Must Watch' },
@@ -103,6 +110,7 @@ const router = createRouter({
         { path: 'dubladores', name: 'completar-dubladores', meta: { title: 'Completar dubladores — Must Watch', subtitulo: 'completar dados pela wiki' }, component: () => import('@/views/admin/CompletarDubladoresView.vue') },
         { path: 'auditoria', name: 'auditoria', meta: { title: 'Auditoria — Must Watch', subtitulo: 'o que a automação não importou' }, component: () => import('@/views/admin/AuditoriaView.vue') },
         { path: 'base-de-dados', name: 'base-dados', meta: { title: 'Base de dados — Must Watch', subtitulo: 'números da dublagem e espaço ocupado' }, component: () => import('@/views/admin/BaseDadosView.vue') },
+        { path: 'colecoes', name: 'admin-colecoes', meta: { title: 'Coleções — Must Watch', subtitulo: 'franquias e temáticas da faixa da Início' }, component: () => import('@/views/admin/ColecoesView.vue') },
         { path: 'fila-dublagem', name: 'fila-dublagem', meta: { title: 'Fila de dublagem — Must Watch', subtitulo: 'o que importar primeiro' }, component: () => import('@/views/admin/FilaDublagemView.vue') },
         { path: 'divulgacao', name: 'divulgacao', meta: { title: 'Divulgação — Must Watch', subtitulo: 'cartões, convites e lista de espera' }, component: () => import('@/views/admin/DivulgacaoView.vue') },
         { path: 'desempenho', name: 'desempenho', meta: { title: 'Desempenho — Must Watch', subtitulo: 'o que os testadores sentem no aparelho' }, component: () => import('@/views/admin/DesempenhoView.vue') },

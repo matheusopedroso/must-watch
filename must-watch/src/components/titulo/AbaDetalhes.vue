@@ -13,6 +13,7 @@ import TrailerTitulo from '@/components/TrailerTitulo.vue'
 import GaleriaImagens from '@/components/GaleriaImagens.vue'
 import SecaoTemporadas from '@/components/titulo/SecaoTemporadas.vue'
 import ColecaoTitulo from '@/components/ColecaoTitulo.vue'
+import ColecoesDoTitulo from '@/components/titulo/ColecoesDoTitulo.vue'
 import MaisDoElenco from '@/components/MaisDoElenco.vue'
 import TitulosRelacionados from '@/components/TitulosRelacionados.vue'
 import TemasTitulo from '@/components/titulo/TemasTitulo.vue'
@@ -156,6 +157,8 @@ const idRoteiro = (nome) => props.midia.idsRoteiro?.[nome] || null
   <!-- estas quatro já consultam o TMDB só ao chegar perto da tela, cada uma com o próprio
        observador (ver ColecaoTitulo.vue, MaisDoElenco.vue, TitulosRelacionados.vue e TemasTitulo.vue) -->
   <ColecaoTitulo v-if="midia.colecao" :midia="midia" />
+  <!-- as coleções do Must Watch com este título (o catálogo, só ao chegar perto da tela) -->
+  <ColecoesDoTitulo :key="midia.chave" :chave="midia.chave" />
   <MaisDoElenco :midia="midia" />
   <TitulosRelacionados :midia="midia" />
   <!-- temas (palavras-chave traduzidas) e os títulos do tema escolhido -->

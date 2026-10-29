@@ -25,6 +25,7 @@ import { useFiltroDublagem } from '@/composables/useFiltroDublagem'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
+import { useContaStore } from '@/stores/conta'
 import { usePlano } from '@/composables/usePlano'
 import { ORDENS_LISTA, comOrdemDaLista, infoDaOrdem, ordemAplicada, ordenarItens } from '@/utils/ordenarLista'
 import { plural, resumoTipos } from '@/utils/midia'
@@ -35,6 +36,11 @@ import { useCartaoLista } from '@/composables/useCartaoLista'
 
 // a imagem para postar (o mesmo modal dos outros cartões; só baixa ao abrir)
 const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
+
+// admin: a lista vira uma coleção do Must Watch (página aberta a todos); só baixa ao abrir
+const ModalColecaoDaLista = defineAsyncComponent(() => import('@/components/colecao/ModalColecaoDaLista.vue'))
+const colecaoAberta = ref(false)
+const colecaoMontada = ref(false)
 
 // a roleta (sortear um título para ver hoje): o código só baixa quando alguém gira
 const ModalRoleta = defineAsyncComponent(() => import('@/components/ModalRoleta.vue'))
@@ -66,6 +72,7 @@ const dublagem = reactive(useFiltroDublagem())
  * (config.aparencia.ordemListas). As ordens por nota são do plano pago: sem ele, vale a manual.
  */
 const config = useConfigStore()
+const conta = useContaStore()
 const plano = usePlano()
 const ordem = computed(() => ordemAplicada(config.aparencia?.ordemListas?.[props.id], plano.pode))
 const ordenados = computed(() => ordenarItens(itens.value, ordem.value))
@@ -239,6 +246,7 @@ const opcoesDaLista = computed(() => [
   { id: 'renomear', rotulo: 'Renomear', icone: 'editar' },
   temPoster.value && { id: 'capa', rotulo: 'Capa', descricao: 'Um pôster ou o mosaico', icone: 'imagem' },
 
+  conta.usuario?.admin && itens.value.length > 1 && { id: 'colecao', rotulo: 'Coleção do Must Watch', descricao: 'Admin: publicar como franquia ou temática', icone: 'carrossel' },
   { id: 'excluir', rotulo: 'Excluir lista', descricao: 'Os títulos continuam no app', icone: 'excluir', perigo: true },
   ]),
 ].filter(Boolean))
@@ -253,6 +261,7 @@ const ACOES = {
     if (plano.pode('bannerLista')) { bannerAberto.value = true; return }
     ui.pedirPlano('bannerLista')
   },
+  colecao: () => { colecaoMontada.value = true; colecaoAberta.value = true },
   excluir: () => excluir(),
 }
 const escolherAcao = (id) => ACOES[id]?.()
@@ -339,6 +348,13 @@ async function excluir() {
   <ModalBannerLista v-if="existe" :aberto="bannerAberto" :itens="itens" :escolhido="banner" @escolher="escolherBanner" @fechar="bannerAberto = false" />
   <ModalAcoes v-if="existe" :aberto="acoesAbertas" :titulo="nome" :subtitulo="subtitulo" :opcoes="opcoesDaLista" @escolher="escolherAcao" @fechar="acoesAbertas = false" />
   <ModalAcoes v-if="existe" :aberto="ordensAbertas" titulo="Ordenar" :subtitulo="nome" :opcoes="opcoesDeOrdem" @escolher="escolherOrdem" @fechar="ordensAbertas = false" />
+  <ModalColecaoDaLista
+    v-if="colecaoMontada && lista"
+    :aberto="colecaoAberta"
+    :lista="{ id: lista.id, nome, banner: lista.banner || null }"
+    :itens="ordenados"
+    @fechar="colecaoAberta = false"
+  />
   <ModalRoleta v-if="roletaMontada" :aberto="roletaAberta" :itens="visiveis" :nome="nome" @fechar="roletaAberta = false" />
   <ModalCartaoCompartilhar
     v-if="cartao.jaAbriu.value"
