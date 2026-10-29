@@ -1,10 +1,13 @@
 /*
- * O cartão de compartilhar de uma lista (components/ModalCartaoCompartilhar.vue com `gerador`),
- * do lado das telas da lista (ListaDetalheView, ListaPublicaView): os dados (utils/cartaoLista.js),
- * na cor de destaque e com o nome do perfil, como os outros cartões; e o desenho
- * (services/cartaoLista.js), que só é baixado no primeiro "Imagem para postar".
+ * O cartão de compartilhar com a cena e uma fileira de pôsteres (components/ModalCartaoCompartilhar.vue
+ * com `gerador`): os dados, na cor de destaque e com o nome do perfil, como os outros cartões; e o
+ * desenho (services/cartaoLista.js), que só é baixado no primeiro "Imagem para postar".
  *
- *   const cartao = useCartaoLista(() => ({ nome, itens, capaChave, banner, dono, ehDono }))
+ *   lista (ListaDetalheView, ListaPublicaView)   dados em utils/cartaoLista.js
+ *     const cartao = useCartaoLista(() => ({ nome, itens, capaChave, banner, dono, ehDono }))
+ *   franquia e coleção (colecao/PaginaColecao)    dados em utils/cartaoColecao.js
+ *     const cartao = useCartaoColecao(() => ({ tipo, nome, itens, fundo, numerada, resumo }))
+ *
  *   cartao.pode / cartao.abrir() / cartao.gerar({ aoAndar })   // o `gerador` do modal
  *
  * Nada aqui consulta: os itens já estão na tela e "já vi" é o histórico do aparelho.
@@ -16,19 +19,19 @@ import { usePlano } from '@/composables/usePlano'
 import { imagem, imagemFundo } from '@/services/tmdb/imagens'
 import { corDoDestaque, destaqueAplicado } from '@/utils/aparencia'
 import { dadosDaLista, temCartaoLista } from '@/utils/cartaoLista'
+import { dadosDaColecao } from '@/utils/cartaoColecao'
 
-export function useCartaoLista(entrada) {
+export const useCartaoLista = (entrada) => useCartaoComPosteres((extra) => dadosDaLista({ ...entrada(), ...extra }))
+export const useCartaoColecao = (entrada) => useCartaoComPosteres((extra) => dadosDaColecao({ ...entrada(), ...extra }))
+
+/* montar({ jaVi, perfil, cor }) → os dados do desenho (a forma de dadosDaLista) */
+function useCartaoComPosteres(montar) {
   const config = useConfigStore()
   const historico = useHistoricoStore()
   const plano = usePlano()
 
   const cor = computed(() => corDoDestaque(destaqueAplicado(config.aparencia, plano.plano.value)))
-  const dados = computed(() => dadosDaLista({
-    ...entrada(),
-    jaVi: historico.jaAssistiu,
-    perfil: config.perfil,
-    cor: cor.value,
-  }))
+  const dados = computed(() => montar({ jaVi: historico.jaAssistiu, perfil: config.perfil, cor: cor.value }))
   const pode = computed(() => temCartaoLista(dados.value))
 
   /* o modal só monta no primeiro clique, e não desmonta (senão a animação de fechar morreria) */

@@ -4,6 +4,8 @@
  * o nome, quantos títulos e quanto já vi por cima; embaixo, os 5 primeiros pôsteres (com o #1,
  * #2… na lista numerada) e o rodapé com a marca. O que entra vem de utils/cartaoLista.js (a
  * parte testável); as peças, de services/cartaoImagem.js.
+ * A franquia e a coleção usam o mesmo desenho, com "FRANQUIA" / "COLEÇÃO" no lugar de "MINHA LISTA"
+ * (utils/cartaoColecao.js).
  */
 import {
   CREME, FONTE_TITULO, FONTE_UI, LOGO_APP, ancorarEmbaixo, carregarImagem, corDoFundo, desenharEmPng, esperarFontes,

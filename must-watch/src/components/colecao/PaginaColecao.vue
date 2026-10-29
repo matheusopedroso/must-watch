@@ -13,9 +13,10 @@
  *     texto-ordem="Em ordem de lançamento" />
  *
  * O resto sai do aparelho: histórico, suas notas e o índice de títulos dublados. Os números:
- * utils/franquia.js.
+ * utils/franquia.js. "Imagem": o cartão para postar (utils/cartaoColecao.js, o mesmo desenho do
+ * cartão da lista), que só baixa no primeiro clique.
  */
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useMediaQuery } from '@vueuse/core'
 import IconeApp from '@/components/IconeApp.vue'
@@ -35,9 +36,11 @@ import { useUiStore } from '@/stores/ui'
 import { useStatusDosTitulos } from '@/composables/useStatusDosTitulos'
 import { useObrasDubladas } from '@/composables/useObrasDubladas'
 import { useCompartilhar } from '@/composables/useCompartilhar'
+import { useCartaoColecao } from '@/composables/useCartaoLista'
 import { resumoDaFranquia, textoDoPeriodo } from '@/utils/franquia'
 import { rotuloDoTipo, unidadeDosTitulos } from '@/utils/colecoes'
 import { plural } from '@/utils/midia'
+import { nomeDeArquivo } from '@/utils/cartaoCompartilhar'
 import { voltarOu } from '@/utils/navegacao'
 import { seoColecao } from '@/utils/seo'
 
@@ -125,6 +128,13 @@ watch([() => props.nome, resumo], () => {
     })
   }
 }, { immediate: true })
+
+/* a imagem para postar: a cena, o nome, os números, o seu progresso e os primeiros pôsteres */
+const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
+const cartao = useCartaoColecao(() => ({
+  tipo: props.tipo, nome: props.nome, itens: props.itens, fundo: capa.value, numerada: props.numerada, resumo: resumo.value,
+}))
+const descricaoCartao = computed(() => `A ${rotulo.value.toLowerCase()}, quanto você já viu e os primeiros pôsteres — numa imagem para postar.`)
 
 const voltar = () => voltarOu(router, '/')
 // "Ver os títulos" da ficha: desce até a lista
@@ -217,6 +227,9 @@ function compartilhar() {
                 :titulo="`${resumo.vistos ? 'Próximo a ver' : 'Comece por'}: ${proximoTexto}`"
                 @click="abrirProximo"
               ><IconeApp nome="assistir" /></AcaoIcone>
+              <AcaoIcone v-if="cartao.pode.value" rotulo="Imagem" titulo="Imagem para postar" @click="cartao.abrir()">
+                <IconeApp nome="imagem" />
+              </AcaoIcone>
               <AcaoIcone rotulo="Compartilhar" class="so-computador" @click="compartilhar">
                 <IconeApp nome="compartilhar" />
               </AcaoIcone>
@@ -251,6 +264,16 @@ function compartilhar() {
         <GradeMidias :midias="grade" :status-de="statusDoTitulo" :mostrar-posicao="numerada" com-ocultos :min-colunas="4" />
       </main>
     </template>
+
+    <ModalCartaoCompartilhar
+      v-if="cartao.jaAbriu.value"
+      :aberto="cartao.aberto.value"
+      :dados="cartao.dados.value"
+      :gerador="cartao.gerar"
+      :nome-do-arquivo="nomeDeArquivo(tipo === 'franquia' ? 'franquia' : 'colecao', nome)"
+      :descricao="descricaoCartao"
+      @fechar="cartao.aberto.value = false"
+    />
   </div>
 </template>
 
