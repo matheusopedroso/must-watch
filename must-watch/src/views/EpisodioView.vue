@@ -382,8 +382,6 @@ const montarCartao = useJaAbriu(cartaoAberto)
           ref="painelAvaliacoes"
           :chave="chaveEpisodio"
           :titulo="tituloAvaliacao"
-          rotulo="episódio"
-          :mostrar-lista="false"
         />
 
       </main>

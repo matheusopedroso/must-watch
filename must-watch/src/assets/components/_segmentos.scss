@@ -1,0 +1,40 @@
+/*
+ * Segmentos: duas ou três opções lado a lado numa pílula, a escolhida em creme.
+ *   <div class="segmentos" role="radiogroup">
+ *     <button class="segmento" :class="{ ativa }" role="radio" :aria-checked="ativa">Relevantes</button>
+ *   </div>
+ * Usado no Pôster | Cena (SeletorFormato.vue) e no Relevantes | Recentes das avaliações.
+ * A moldura é a mesma do "Ordenar" (BotaoOrdenar.vue).
+ */
+.segmentos {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(var(--cream-rgb), 0.14);
+  border-radius: var(--raio-pilula);
+  background: rgba(var(--cream-rgb), 0.04);
+}
+.segmento {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: none;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.segmento:hover { color: var(--cream); }
+/* a escolhida: creme com o texto escuro, como o chip ligado dos filtros (FiltroStatus) */
+.segmento.ativa { background: var(--cream); color: var(--ink); }
+.segmento:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.segmento svg { width: 16px; height: 16px; }

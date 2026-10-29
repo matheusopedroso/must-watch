@@ -482,7 +482,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 
 
           <!-- só o modal de avaliar (o "Avaliar" do topo); a lista fica na seção da aba Detalhes -->
-          <PainelAvaliacoes ref="painelAvaliacoes" :key="midia.chave" :chave="midia.chave" :titulo="midia.titulo" :mostrar-lista="false" />
+          <PainelAvaliacoes ref="painelAvaliacoes" :key="midia.chave" :chave="midia.chave" :titulo="midia.titulo" />
         </template>
       </main>
     </template>
