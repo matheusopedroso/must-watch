@@ -12,13 +12,13 @@ const HTML = `<!doctype html><html><head>
 <meta property="og:url" content="https://mustwatch.com.br/">
 <meta property="og:title" content="Must Watch — filmes e séries com a dublagem brasileira">
 <meta property="og:description" content="Descubra o que assistir.">
-<meta property="og:image" content="https://mustwatch.com.br/og-image.png">
+<meta property="og:image" content="https://mustwatch.com.br/og-image.jpg">
 <meta property="og:image:alt" content="Logo do Must Watch">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:title" content="Must Watch">
 <meta name="twitter:description" content="Descubra o que assistir.">
-<meta name="twitter:image" content="https://mustwatch.com.br/og-image.png">
+<meta name="twitter:image" content="https://mustwatch.com.br/og-image.jpg">
 <meta name="description" content="Descubra filmes e séries.">
 </head><body><div id="app"></div></body></html>`
 
@@ -46,7 +46,7 @@ test('rota: o que não é página de conteúdo devolve null (segue sem prévia)'
 test('tags: sem dados, cai no cartão padrão do app', () => {
   const t = montarTags({})
   assert.match(t.titulo, /^Must Watch/)
-  assert.match(t.imagem, /og-image\.png$/)
+  assert.match(t.imagem, /og-image\.jpg$/)
 })
 
 test('tags: com dados, o nome vem na frente e a imagem é o banner', () => {
@@ -102,7 +102,7 @@ test('injeção: as medidas acompanham a imagem que entrou', () => {
   assert.match(comBanner, /og:image:width" content="1280"/)
   assert.match(comBanner, /og:image:height" content="720"/)
 
-  // sem imagem própria, continua o og-image.png do app e as medidas dele
+  // sem imagem própria, continua o og-image.jpg do app e as medidas dele
   const padrao = injetarTags(HTML, montarTags({}))
   assert.match(padrao, /og:image:width" content="1200"/)
   assert.match(padrao, /og:image:height" content="630"/)

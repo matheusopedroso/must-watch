@@ -89,7 +89,7 @@ function rotaDoCaminho(caminho) {
 function montarTags({ titulo, descricao, imagem, url, tipo = 'website', largura = null, altura = null, tituloPagina = '', descricaoPagina = '', esquema = null, robots = '', conteudo = '', preload = '', dadosIniciais = '' }) {
   const t = titulo ? `${titulo} — Must Watch` : 'Must Watch — filmes e séries com a dublagem brasileira'
   const d = resumir(descricao) || 'Descubra o que assistir e quem dá voz aos personagens: dubladores, estúdios e a ficha da dublagem de cada título.'
-  const img = imagem || `${SITE}/og-image.png`
+  const img = imagem || `${SITE}/og-image.jpg`
   // as medidas saem do tamanho pedido ao TMDB (ver injetarTags)
   const banner = img.includes('/w1280')
   const poster = img.includes('/w780')
@@ -141,7 +141,7 @@ function injetarTags(html, tags) {
   if (tags.robots) saida = trocar(saida, 'name', 'robots', tags.robots)
   // o alt das tags fixas fala do logo; com o banner da obra ele passa a mentir
   saida = trocar(saida, 'property', 'og:image:alt', tags.titulo)
-  /* as medidas declaradas são as do og-image.png (1200x630). Trocando a imagem sem trocar
+  /* as medidas declaradas são as do og-image.jpg (1200x630). Trocando a imagem sem trocar
      as medidas, parte das redes recorta errado — então elas acompanham o tamanho pedido
      ao TMDB: w1280 é 1280 de largura e 720 de altura no banner, 1170 no pôster (2:3). */
   if (tags.largura) saida = trocar(saida, 'property', 'og:image:width', String(tags.largura))
