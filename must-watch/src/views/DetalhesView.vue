@@ -50,6 +50,7 @@ import { quantoFalta, textoQuantoFalta } from '@/utils/quantoFalta'
 import { usaLogoNoTitulo } from '@/utils/aparencia'
 import { rotuloCreditos } from '@/utils/cenasCreditos'
 import { comTransliteracao } from '@/utils/nomeLatino'
+import AmbienteCena from '@/components/AmbienteCena.vue'
 
 /* modais que a maioria nunca abre: baixam no primeiro uso (useJaAbriu), não com a página */
 const ModalCanalPluto = defineAsyncComponent(() => import('@/components/titulo/ModalCanalPluto.vue'))
@@ -234,6 +235,8 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 
 <template>
   <div class="detalhes-page">
+    <!-- o tom da obra na página inteira: a cena do topo, desfocada, atrás de tudo -->
+    <AmbienteCena :cena="banner.fundo" />
     <BarraFlutuante
       :titulo="midia?.titulo"
       titulo-fallback="Detalhes"

@@ -20,6 +20,7 @@ import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useMediaQuery } from '@vueuse/core'
 import IconeApp from '@/components/IconeApp.vue'
+import AmbienteCena from '@/components/AmbienteCena.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
@@ -156,6 +157,8 @@ function compartilhar() {
 
 <template>
   <div class="colecao-page">
+    <!-- o tom da franquia na página inteira (a cena da capa, desfocada) -->
+    <AmbienteCena :cena="capa" />
     <BarraFlutuante
       :titulo="nome"
       :titulo-fallback="rotulo"
