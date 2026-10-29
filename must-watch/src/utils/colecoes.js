@@ -17,6 +17,9 @@
  *   consulta o TMDB. O admin monta numa lista dele e publica pelo ⋮ da lista.
  */
 import { NOMES_DE_GENERO } from '@/utils/queroVerHoje'
+import { unidadeDosTitulos } from '@/utils/colecaoBase'
+
+export { unidadeDosTitulos } // a base fica em utils/colecaoBase.js (o servidor também usa)
 
 export const TIPOS_COLECAO = {
   franquia: { rotulo: 'Franquia', descricao: 'Uma história em sequência: a ordem importa' },
@@ -61,14 +64,6 @@ export function tituloDaColecao(m = {}) {
     votos: numero(m.votos),
     ...(generoIds.length ? { generoIds } : m.genero ? { genero: texto(m.genero, 40) } : {}),
   }
-}
-
-/* o tipo das chaves "filme:1" / "serie:2" → como chamar o conjunto */
-export function unidadeDosTitulos(chavesOuItens = []) {
-  const tipos = new Set(chavesOuItens.map((c) => (typeof c === 'string' ? c.split(':')[0] : c?.tipo)).filter(Boolean))
-  if (tipos.size === 1 && tipos.has('filme')) return { um: 'filme', varios: 'filmes', rotulo: 'Filmes', cabecalho: 'Os filmes' }
-  if (tipos.size === 1 && tipos.has('serie')) return { um: 'série', varios: 'séries', rotulo: 'Séries', cabecalho: 'As séries' }
-  return { um: 'título', varios: 'títulos', rotulo: 'Títulos', cabecalho: 'Os títulos' }
 }
 
 /*

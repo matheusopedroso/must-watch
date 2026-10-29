@@ -124,6 +124,20 @@ export const descricaoDoEstudio = ({ nome, titulos = 0, dubladores = 0 }) => {
   return resumir(`Os filmes e séries dublados pelo estúdio ${limpo(nome)}${numeros.length ? ` (${juntar(numeros)})` : ''} e as vozes de cada um, no Must Watch.`)
 }
 
+/*
+ * A franquia (a coleção do TMDB, /franquia/:id) e a coleção do Must Watch (/colecao/:slug).
+ * unidade: "filmes" / "séries" / "títulos"; periodo: "2001 – 2011" (utils/colecaoBase.js)
+ */
+export const tituloDaColecao = ({ nome, franquia = true }) =>
+  comMarca(`${limpo(nome)}: ${franquia ? 'a franquia completa, em ordem,' : 'a coleção completa'} e quem dubla`)
+export function descricaoDaColecao({ nome, franquia = true, total = 0, unidade = 'filmes', periodo = '', sinopse = '' }) {
+  if (limpo(sinopse)) return resumir(sinopse)
+  const quando = periodo ? ` (${periodo})` : ''
+  return resumir(franquia
+    ? `Os ${total} ${unidade} de ${limpo(nome)}${quando} em ordem, com a média das notas e quem dubla cada personagem, no Must Watch.`
+    : `${limpo(nome)}: ${total} ${unidade}${quando} reunidos pelo Must Watch, com a média das notas e quem dubla cada personagem.`)
+}
+
 /* ─────────────── dados estruturados (schema.org, JSON-LD) ─────────────── */
 
 const pessoaLd = (p, papel = 'ator') => sem({
@@ -234,5 +248,30 @@ export function esquemaEstudio({ id, nome }) {
   return grafo(
     sem({ '@type': 'Organization', '@id': `${canonicalDe(caminho)}#estudio`, name: limpo(nome), url: canonicalDe(caminho), description: `Estúdio de dublagem ${limpo(nome)}` }),
     migalhas([{ nome: 'Início', caminho: '/' }, { nome: 'Estúdios', caminho: '/estudios' }, { nome: limpo(nome), caminho }]),
+  )
+}
+
+/*
+ * A franquia ou a coleção: a lista dos títulos (o Google entende como lista, na ordem quando ela
+ * importa). titulos: [{ chave: "filme:671", titulo }]
+ */
+export function esquemaColecao({ caminho, nome, descricao = '', imagem = '', titulos = [], numerada = false }) {
+  const itens = titulos.filter((t) => /^(filme|serie):\d+$/.test(String(t?.chave || '')) && t.titulo).slice(0, 50)
+  return grafo(
+    sem({
+      '@type': 'ItemList',
+      '@id': `${canonicalDe(caminho)}#colecao`,
+      name: limpo(nome),
+      description: limpo(descricao),
+      url: canonicalDe(caminho),
+      image: imagemCompleta(imagem, 'w1280'),
+      numberOfItems: titulos.length,
+      itemListOrder: numerada ? 'https://schema.org/ItemListOrderAscending' : 'https://schema.org/ItemListUnordered',
+      itemListElement: itens.map((t, n) => {
+        const [tipo, id] = t.chave.split(':')
+        return { '@type': 'ListItem', position: n + 1, name: limpo(t.titulo), url: canonicalDe(`/titulo/${tipo}/${id}`) }
+      }),
+    }),
+    migalhas([{ nome: 'Início', caminho: '/' }, { nome: limpo(nome), caminho }]),
   )
 }

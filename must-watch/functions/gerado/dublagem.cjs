@@ -1086,6 +1086,12 @@ var descricaoDoEstudio = ({ nome, titulos = 0, dubladores = 0 }) => {
 	const numeros = [titulos ? `${titulos} ${titulos === 1 ? "título" : "títulos"}` : "", dubladores ? `${dubladores} ${dubladores === 1 ? "dublador" : "dubladores"}` : ""].filter(Boolean);
 	return resumir(`Os filmes e séries dublados pelo estúdio ${limpo$1(nome)}${numeros.length ? ` (${juntar(numeros)})` : ""} e as vozes de cada um, no Must Watch.`);
 };
+var tituloDaColecao = ({ nome, franquia = true }) => comMarca(`${limpo$1(nome)}: ${franquia ? "a franquia completa, em ordem," : "a coleção completa"} e quem dubla`);
+function descricaoDaColecao({ nome, franquia = true, total = 0, unidade = "filmes", periodo = "", sinopse = "" }) {
+	if (limpo$1(sinopse)) return resumir(sinopse);
+	const quando = periodo ? ` (${periodo})` : "";
+	return resumir(franquia ? `Os ${total} ${unidade} de ${limpo$1(nome)}${quando} em ordem, com a média das notas e quem dubla cada personagem, no Must Watch.` : `${limpo$1(nome)}: ${total} ${unidade}${quando} reunidos pelo Must Watch, com a média das notas e quem dubla cada personagem.`);
+}
 var pessoaLd = (p, papel = "ator") => sem({
 	"@type": "Person",
 	name: limpo$1(p?.nome),
@@ -1252,6 +1258,34 @@ function esquemaEstudio({ id, nome }) {
 			caminho
 		}
 	]));
+}
+function esquemaColecao({ caminho, nome, descricao = "", imagem = "", titulos = [], numerada = false }) {
+	const itens = titulos.filter((t) => /^(filme|serie):\d+$/.test(String(t?.chave || "")) && t.titulo).slice(0, 50);
+	return grafo(sem({
+		"@type": "ItemList",
+		"@id": `${canonicalDe(caminho)}#colecao`,
+		name: limpo$1(nome),
+		description: limpo$1(descricao),
+		url: canonicalDe(caminho),
+		image: imagemCompleta(imagem, "w1280"),
+		numberOfItems: titulos.length,
+		itemListOrder: numerada ? "https://schema.org/ItemListOrderAscending" : "https://schema.org/ItemListUnordered",
+		itemListElement: itens.map((t, n) => {
+			const [tipo, id] = t.chave.split(":");
+			return {
+				"@type": "ListItem",
+				position: n + 1,
+				name: limpo$1(t.titulo),
+				url: canonicalDe(`/titulo/${tipo}/${id}`)
+			};
+		})
+	}), migalhas([{
+		nome: "Início",
+		caminho: "/"
+	}, {
+		nome: limpo$1(nome),
+		caminho
+	}]));
 }
 //#endregion
 //#region src/utils/mapaDoSite.js
@@ -1430,6 +1464,16 @@ function htmlDoEstudio({ nome, descricao = "", partes = [] }) {
 		secao("Dubladores", lista(vozes))
 	].join(""), [["/estudios", "Estúdios de dublagem"]]);
 }
+function htmlDaColecao({ nome, rotulo = "Franquia", linha = "", descricao = "", cabecalho = "Os títulos", titulos = [], numerada = false }) {
+	const itens = titulos.slice(0, MAX_LISTA).map((t) => `${link(caminhoDaObra(t.chave), limpo(t.titulo))}${t.ano ? ` (${escaparHtml(String(t.ano).slice(0, 4))})` : ""}`);
+	const listaDosTitulos = itens.length ? numerada ? `<ol>${itens.map((i) => `<li>${i}</li>`).join("")}</ol>` : lista(itens) : "";
+	return moldura([
+		`<h1>${escaparHtml(limpo(nome))}</h1>`,
+		`<p class="ssr-meta">${escaparHtml([rotulo, linha].filter(Boolean).join(" · "))}</p>`,
+		paragrafo(descricao),
+		secao(cabecalho, listaDosTitulos)
+	].join(""));
+}
 function htmlDaTemporada({ serieId, serie, temporada, sinopse = "", episodios = [] }) {
 	const itens = episodios.slice(0, MAX_LISTA).map((e) => link(`/episodio/${serieId}/${temporada}/${e.numero}`, `${e.numero}. ${limpo(e.nome) || `Episódio ${e.numero}`}`));
 	return moldura([
@@ -1449,6 +1493,61 @@ function preloadDoTopo(fundo) {
 	if (!fundo || !/^\/[\w.-]+$/.test(fundo)) return "";
 	const base = "https://image.tmdb.org/t/p/";
 	return [`<link rel="preload" as="image" fetchpriority="high" media="(max-width: 760px)" imagesrcset="${base}w780${fundo} 780w, ${base}w1280${fundo} 1280w" imagesizes="100vw">`, `<link rel="preload" as="image" fetchpriority="high" media="(min-width: 761px)" href="${base}w1280${fundo}">`].join("\n");
+}
+function nomeDaFranquia(nome) {
+	return String(nome || "").replace(/\s*[:\-–—]\s*cole[cç][aã]o\s*$/i, "").replace(/^cole[cç][aã]o\s+(?:d[aeo]s?\s+)?/i, "").replace(/\s+collection$/i, "").trim();
+}
+function jaLancou(titulo, hoje = /* @__PURE__ */ new Date()) {
+	if (titulo?.data) return titulo.data <= hoje.toISOString().slice(0, 10);
+	if (titulo?.ano) return Number(titulo.ano) <= hoje.getUTCFullYear();
+	return false;
+}
+var anoDe = (t) => Number(String(t?.data || t?.ano || "").slice(0, 4)) || null;
+var comNotaValida = (titulos = []) => titulos.filter((f) => f?.nota && (f.votos === null || f.votos === void 0 || f.votos >= 20));
+var media = (numeros) => numeros.length ? numeros.reduce((s, n) => s + n, 0) / numeros.length : null;
+var umaCasa = (n) => n === null ? null : Math.round(n * 10) / 10;
+var mediaDasNotas = (titulos = []) => umaCasa(media(comNotaValida(titulos).map((f) => f.nota)));
+function periodoDe(titulos = []) {
+	const anos = titulos.map(anoDe).filter(Boolean);
+	return anos.length ? {
+		inicio: Math.min(...anos),
+		fim: Math.max(...anos)
+	} : null;
+}
+var textoDoPeriodo = (periodo) => !periodo ? "" : periodo.inicio === periodo.fim ? String(periodo.inicio) : `${periodo.inicio} – ${periodo.fim}`;
+function unidadeDosTitulos(chavesOuItens = []) {
+	const tipoDe = (c) => typeof c === "string" ? c.split(":")[0] : c?.tipo || String(c?.chave || "").split(":")[0];
+	const tipos = new Set(chavesOuItens.map(tipoDe).filter(Boolean));
+	if (tipos.size === 1 && tipos.has("filme")) return {
+		um: "filme",
+		varios: "filmes",
+		rotulo: "Filmes",
+		cabecalho: "Os filmes"
+	};
+	if (tipos.size === 1 && tipos.has("serie")) return {
+		um: "série",
+		varios: "séries",
+		rotulo: "Séries",
+		cabecalho: "As séries"
+	};
+	return {
+		um: "título",
+		varios: "títulos",
+		rotulo: "Títulos",
+		cabecalho: "Os títulos"
+	};
+}
+var notaDecimal = (n) => Number(n).toLocaleString("pt-BR", {
+	minimumFractionDigits: 1,
+	maximumFractionDigits: 1
+});
+function linhaDaColecao({ total = 0, unidade = null, periodo = null, media: nota = null } = {}) {
+	const u = unidade || unidadeDosTitulos([]);
+	return [
+		`${total} ${total === 1 ? u.um : u.varios}`,
+		textoDoPeriodo(periodo),
+		nota ? `nota média ${notaDecimal(nota)}` : ""
+	].filter(Boolean).join(" · ");
 }
 //#endregion
 //#region src/utils/indiceEstudios.js
@@ -2630,6 +2729,7 @@ exports.categoriaDe = categoriaDe;
 exports.chaveTmdb = chaveTmdb;
 exports.compactarIndiceDublador = compactarIndiceDublador;
 exports.creditosDaObra = creditosDaObra;
+exports.descricaoDaColecao = descricaoDaColecao;
 exports.descricaoDaObra = descricaoDaObra;
 exports.descricaoDaPessoa = descricaoDaPessoa;
 exports.descricaoDaTemporada = descricaoDaTemporada;
@@ -2641,6 +2741,7 @@ exports.dublagemParaHtml = dublagemParaHtml;
 exports.entradaParaGravar = entradaParaGravar;
 exports.enxugarDetalhes = enxugarDetalhes;
 exports.escaparHtml = escaparHtml;
+exports.esquemaColecao = esquemaColecao;
 exports.esquemaEpisodio = esquemaEpisodio;
 exports.esquemaEstudio = esquemaEstudio;
 exports.esquemaObra = esquemaObra;
@@ -2649,6 +2750,7 @@ exports.esquemaTemporada = esquemaTemporada;
 exports.fichaDoArquivoDublanet = fichaDoArquivoDublanet;
 exports.fotoDaPessoa = fotoDaPessoa;
 exports.grafo = grafo;
+exports.htmlDaColecao = htmlDaColecao;
 exports.htmlDaObra = htmlDaObra;
 exports.htmlDaPessoa = htmlDaPessoa;
 exports.htmlDaTemporada = htmlDaTemporada;
@@ -2661,16 +2763,20 @@ exports.idParteCreditos = idParteCreditos;
 exports.idValidoDublagem = idValidoDublagem;
 exports.imagemCompleta = imagemCompleta;
 exports.indiceDeMapas = indiceDeMapas;
+exports.jaLancou = jaLancou;
 exports.lerEdicao = lerEdicao;
 exports.limparAmostras = limparAmostras;
 exports.limparNomeEstudio = limparNomeEstudio;
+exports.linhaDaColecao = linhaDaColecao;
 exports.marcaDeFalecimento = marcaDeFalecimento;
+exports.mediaDasNotas = mediaDasNotas;
 exports.migalhas = migalhas;
 exports.montarEdicao = montarEdicao;
 exports.montarGravacoesDublagem = montarGravacoesDublagem;
 exports.montarIndiceBusca = montarIndiceBusca;
 exports.montarIndiceEstudios = montarIndiceEstudios;
 exports.nomeComAno = nomeComAno;
+exports.nomeDaFranquia = nomeDaFranquia;
 exports.normalizarFicha = normalizarFicha;
 exports.obraDoTmdb = obraDoTmdb;
 exports.obrasDaEdicao = obrasDaEdicao;
@@ -2679,6 +2785,7 @@ exports.ordenarPorDestaque = ordenarPorDestaque;
 exports.parteDaLista = parteDaLista;
 exports.partesDe = partesDe;
 exports.pedidoDetalhesTmdb = pedidoDetalhesTmdb;
+exports.periodoDe = periodoDe;
 exports.personagemDeDestaque = personagemDeDestaque;
 exports.pesoDoPersonagem = pesoDoPersonagem;
 exports.pessoasDaFicha = pessoasDaFicha;
@@ -2689,11 +2796,14 @@ exports.resumir = resumir;
 exports.scriptDadosIniciais = scriptDadosIniciais;
 exports.slugEstudio = slugEstudio;
 exports.soSomou = soSomou;
+exports.textoDoPeriodo = textoDoPeriodo;
+exports.tituloDaColecao = tituloDaColecao;
 exports.tituloDaObra = tituloDaObra;
 exports.tituloDaPessoa = tituloDaPessoa;
 exports.tituloDaTemporada = tituloDaTemporada;
 exports.tituloDoEpisodio = tituloDoEpisodio;
 exports.tituloDoEstudio = tituloDoEstudio;
+exports.unidadeDosTitulos = unidadeDosTitulos;
 exports.urlArquivoDublanet = urlArquivoDublanet;
 exports.urlDoTopicoDublanet = urlDoTopicoDublanet;
 exports.urlset = urlset;

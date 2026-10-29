@@ -221,3 +221,48 @@ test('SEO: página do estúdio', async () => {
   assert.equal(dados.tituloPagina, 'Delart: estúdio de dublagem, títulos e dubladores | Must Watch')
   assert.equal(dados.esquema['@graph'][0]['@type'], 'Organization')
 })
+
+test('prévia: franquia do TMDB com os números da página, em ordem, e o HTML do Google', async () => {
+  assert.deepEqual(rotaDoCaminho('/franquia/1241'), { tipo: 'franquia', id: 1241 })
+  assert.deepEqual(rotaDoCaminho('/colecao/terror-80'), { tipo: 'colecao', id: 'terror-80' })
+  assert.equal(rotaDoCaminho('/colecao/catalogo'), null) // o índice não é página
+  assert.equal(rotaDoCaminho('/colecao/../x'), null)
+  const fetchOriginal = globalThis.fetch
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({
+    name: 'Harry Potter: Coleção', overview: '', backdrop_path: '/hp.jpg',
+    parts: [
+      { id: 2, title: 'Câmara Secreta', release_date: '2002-11-03', poster_path: '/2.jpg', vote_average: 7.7, vote_count: 900 },
+      { id: 1, title: 'Pedra Filosofal', release_date: '2001-11-16', poster_path: '/1.jpg', vote_average: 7.9, vote_count: 900 },
+      { id: 9, title: 'Sem pôster', release_date: '2003-01-01', poster_path: null },
+    ],
+  }) })
+  try {
+    const dados = await dadosDaRota({ tipo: 'franquia', id: 1241 }, { chaveTmdb: 'x', db: null })
+    assert.equal(dados.titulo, 'Harry Potter')
+    assert.equal(dados.descricao, '2 filmes · 2001 – 2002 · nota média 7,8')
+    assert.equal(dados.imagem, 'https://image.tmdb.org/t/p/w1280/hp.jpg')
+    assert.equal(dados.tituloPagina, 'Harry Potter: a franquia completa, em ordem, e quem dubla | Must Watch')
+    assert.match(dados.conteudo, /<ol><li><a href="\/titulo\/filme\/1">Pedra Filosofal<\/a> \(2001\)/)
+    const lista = dados.esquema['@graph'][0]
+    assert.equal(lista['@type'], 'ItemList')
+    assert.equal(lista.itemListElement[0].url, 'https://mustwatch.com.br/titulo/filme/1')
+  } finally {
+    globalThis.fetch = fetchOriginal
+  }
+})
+
+test('prévia: coleção do Must Watch (1 leitura) e a que não existe vira 404', async () => {
+  const doc = {
+    nome: 'Terror dos anos 80', tipo: 'tema', descricao: 'Clássicos de VHS.', fundo: '/t.jpg', numerada: false,
+    titulos: [{ chave: 'filme:694', titulo: 'O Iluminado', ano: '1980', data: '1980-05-23', nota: 8.2, votos: 9000 }, { chave: 'serie:5', titulo: 'Série', ano: '1985', nota: 7 }],
+  }
+  const banco = (existe) => ({ collection: (c) => ({ doc: (id) => ({
+    get: async () => (existe && c === 'colecoes' && id === 'terror-80' ? { exists: true, data: () => doc } : { exists: false }),
+  }) }) })
+  const dados = await dadosDaRota({ tipo: 'colecao', id: 'terror-80' }, { chaveTmdb: 'x', db: banco(true) })
+  assert.equal(dados.descricao, '2 títulos · 1980 – 1985 · nota média 7,6 — Clássicos de VHS.')
+  assert.equal(dados.tituloPagina, 'Terror dos anos 80: a coleção completa e quem dubla | Must Watch')
+  assert.match(dados.conteudo, /Coleção · 2 títulos/)
+  assert.match(dados.conteudo, /<ul><li><a href="\/titulo\/filme\/694">/)
+  assert.deepEqual(await dadosDaRota({ tipo: 'colecao', id: 'terror-80' }, { chaveTmdb: 'x', db: banco(false) }), { naoExiste: true })
+})

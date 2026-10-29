@@ -30,8 +30,10 @@ export {
 } from './mapaDoSite'
 // o conteúdo de cada página aberta já no HTML do servidor (previaLink)
 export {
-  htmlDaObra, preloadDoTopo, htmlDaPessoa, htmlDoEstudio, htmlDaTemporada, htmlDoEpisodio, vozesDaDublagem, caminhoDaPessoa, caminhoDaObra, escaparHtml,
+  htmlDaObra, preloadDoTopo, htmlDaPessoa, htmlDoEstudio, htmlDaTemporada, htmlDoEpisodio, htmlDaColecao, vozesDaDublagem, caminhoDaPessoa, caminhoDaObra, escaparHtml,
 } from './paginaServidor'
+// a franquia e a coleção (a prévia do link conta os mesmos números da página)
+export { nomeDaFranquia, jaLancou, mediaDasNotas, periodoDe, textoDoPeriodo, linhaDaColecao, unidadeDosTitulos } from './colecaoBase'
 // a lista de estúdios num documento (indices/estudios): a rotina de domingo e o editor
 export { montarIndiceEstudios, aplicarNoIndiceEstudios, VERSAO_INDICE_ESTUDIOS } from './indiceEstudios'
 // os dados da página do título no HTML, para o app não pedir de novo (previaLink)

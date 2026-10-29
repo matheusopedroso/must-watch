@@ -170,6 +170,26 @@ export function htmlDoEstudio({ nome, descricao = '', partes = [] }) {
   return moldura(corpo, [['/estudios', 'Estúdios de dublagem']])
 }
 
+/*
+ * A franquia ou a coleção: o nome, a linha ("8 filmes · 2001 – 2011 · nota média 7,8"), a
+ * descrição e os títulos com link (numerados quando a ordem importa).
+ *   titulos: [{ chave, titulo, ano }]
+ */
+export function htmlDaColecao({ nome, rotulo = 'Franquia', linha = '', descricao = '', cabecalho = 'Os títulos', titulos = [], numerada = false }) {
+  const itens = titulos.slice(0, MAX_LISTA)
+    .map((t) => `${link(caminhoDaObra(t.chave), limpo(t.titulo))}${t.ano ? ` (${escaparHtml(String(t.ano).slice(0, 4))})` : ''}`)
+  const listaDosTitulos = itens.length
+    ? (numerada ? `<ol>${itens.map((i) => `<li>${i}</li>`).join('')}</ol>` : lista(itens))
+    : ''
+  const corpo = [
+    `<h1>${escaparHtml(limpo(nome))}</h1>`,
+    `<p class="ssr-meta">${escaparHtml([rotulo, linha].filter(Boolean).join(' · '))}</p>`,
+    paragrafo(descricao),
+    secao(cabecalho, listaDosTitulos),
+  ].join('')
+  return moldura(corpo)
+}
+
 export function htmlDaTemporada({ serieId, serie, temporada, sinopse = '', episodios = [] }) {
   const itens = episodios.slice(0, MAX_LISTA).map((e) =>
     link(`/episodio/${serieId}/${temporada}/${e.numero}`, `${e.numero}. ${limpo(e.nome) || `Episódio ${e.numero}`}`))

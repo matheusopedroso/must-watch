@@ -11,13 +11,10 @@
  * Nada aqui consulta: os títulos e os números (utils/franquia.js → resumoDaFranquia) já estão na
  * tela. Testes em tests/cartao-colecao.test.mjs.
  */
-import { plural } from '@/utils/midia'
 import { posteresDaLista } from '@/utils/cartaoLista'
-import { rotuloDoTipo, unidadeDosTitulos } from '@/utils/colecoes'
-import { textoDoPeriodo } from '@/utils/franquia'
-
-/* 7.4 → "7,4" (a fonte do cartão não tem o ★: a média vai por extenso) */
-const decimal = (n) => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+import { rotuloDoTipo } from '@/utils/colecoes'
+// a mesma linha da prévia do link (a fonte do cartão não tem o ★: a média vai por extenso)
+import { linhaDaColecao, unidadeDosTitulos } from '@/utils/colecaoBase'
 
 /*
  * { tipo, nome, itens, fundo, numerada, resumo, perfil, cor } → os dados do desenho, ou null
@@ -36,11 +33,7 @@ export function dadosDaColecao({ tipo = 'franquia', nome = '', itens = [], fundo
     sobre: rotuloDoTipo(tipo).toLocaleUpperCase('pt-BR'),
     nome: String(nome).trim(),
     titulo: String(nome).trim(), // o título do compartilhamento (navigator.share)
-    linha: [
-      plural(total, u.um, u.varios),
-      textoDoPeriodo(r.periodo),
-      r.mediaTmdb ? `nota média ${decimal(r.mediaTmdb)}` : '',
-    ].filter(Boolean).join(' · '),
+    linha: linhaDaColecao({ total, unidade: u, periodo: r.periodo, media: r.mediaTmdb }),
     progresso: vistos ? {
       vistos, total: base,
       pct: Math.round((vistos / base) * 100),

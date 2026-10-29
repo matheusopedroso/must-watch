@@ -131,6 +131,20 @@
         }
       },
       {
+        "source": "/franquia/**",
+        "function": {
+          "functionId": "previaLink",
+          "region": "southamerica-east1"
+        }
+      },
+      {
+        "source": "/colecao/**",
+        "function": {
+          "functionId": "previaLink",
+          "region": "southamerica-east1"
+        }
+      },
+      {
         "comment": "indicados e vencedores das premiações (tela /premios), da Wikipédia + TMDB, com cache no CDN. Ver functions/premios.js",
         "source": "/api/premios/**",
         "function": {

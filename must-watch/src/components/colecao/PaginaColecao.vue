@@ -17,7 +17,7 @@
  * cartão da lista), que só baixa no primeiro clique.
  */
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useMediaQuery } from '@vueuse/core'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
@@ -61,6 +61,7 @@ const props = defineProps({
 })
 
 const router = useRouter()
+const route = useRoute()
 const ui = useUiStore()
 const historico = useHistoricoStore()
 const listas = useListasStore()
@@ -130,8 +131,8 @@ const subtitulo = computed(() => [
 watch([() => props.nome, resumo], () => {
   if (props.nome) {
     seoColecao({
-      franquia: franquia.value, nome: props.nome, total: resumo.value.total, unidade: unidade.value.varios,
-      periodo: periodo.value, sinopse: props.sinopse, imagem: capa.value,
+      franquia: franquia.value, caminho: route.path, nome: props.nome, total: resumo.value.total, unidade: unidade.value.varios,
+      periodo: periodo.value, sinopse: props.sinopse, imagem: capa.value, titulos: props.itens, numerada: props.numerada,
     })
   }
 }, { immediate: true })

@@ -16,6 +16,7 @@ import {
   tituloDoEpisodio, descricaoDoEpisodio, esquemaEpisodio,
   tituloDaPessoa, descricaoDaPessoa, esquemaPessoa,
   tituloDoEstudio, descricaoDoEstudio, esquemaEstudio,
+  tituloDaColecao, descricaoDaColecao, esquemaColecao,
   NOME_SITE,
 } from '@/utils/textosSeo'
 
@@ -172,17 +173,16 @@ export function seoEstudio({ id, nome, titulos = 0, dubladores = 0 }) {
 }
 
 /*
- * A página da franquia ou da coleção (components/colecao/PaginaColecao.vue):
- *   "Harry Potter — a franquia completa | Must Watch" / "Terror dos anos 80 — coleção | Must Watch"
+ * A página da franquia ou da coleção (components/colecao/PaginaColecao.vue): os mesmos textos do
+ * HTML do servidor (functions/previaLink.js), de utils/textosSeo.js.
  */
-export function seoColecao({ franquia = true, nome, total = 0, unidade = 'filmes', periodo = '', sinopse = '', imagem = '' }) {
+export function seoColecao({ franquia = true, caminho = '', nome, total = 0, unidade = 'filmes', periodo = '', sinopse = '', imagem = '', titulos = [], numerada = false }) {
   if (!nome) return
-  const quando = periodo ? ` (${periodo})` : ''
+  const descricao = descricaoDaColecao({ nome, franquia, total, unidade, periodo, sinopse })
   definirSeo({
-    titulo: `${nome} — ${franquia ? 'a franquia completa' : 'coleção'} | ${NOME_SITE}`,
-    descricao: sinopse || (franquia
-      ? `Os ${total} ${unidade} de ${nome}${quando} em ordem, com a média das notas e quem dubla.`
-      : `${nome}: ${total} ${unidade}${quando} reunidos pelo Must Watch, com a média das notas e quem dubla.`),
-    imagem: imagemCompleta(imagem),
+    titulo: tituloDaColecao({ nome, franquia }),
+    descricao,
+    imagem: imagemCompleta(imagem, 'w1280'),
+    estruturado: caminho ? esquemaColecao({ caminho, nome, descricao, imagem, titulos, numerada }) : null,
   })
 }

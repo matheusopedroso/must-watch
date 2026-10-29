@@ -76,6 +76,9 @@ function rotaDoCaminho(caminho) {
   if ((m = /^\/ator\/(mw-[a-z0-9-]{1,80})$/.exec(limpo))) return { tipo: 'pessoa', papel: 'ator', id: m[1] }
   if ((m = /^\/lista\/([A-Za-z0-9_-]{1,120})$/.exec(limpo))) return { tipo: 'lista', id: m[1] }
   if ((m = /^\/estudio\/([a-z0-9-]{1,80})$/.exec(limpo))) return { tipo: 'estudio', id: m[1] }
+  // a franquia (coleção do TMDB) e a coleção montada pelo admin (src/utils/colecoes.js)
+  if ((m = /^\/franquia\/(\d+)$/.exec(limpo))) return { tipo: 'franquia', id: Number(m[1]) }
+  if ((m = /^\/colecao\/([a-z0-9-]{1,80})$/.exec(limpo)) && m[1] !== 'catalogo') return { tipo: 'colecao', id: m[1] }
   return null
 }
 
@@ -342,6 +345,8 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
     }
   }
 
+  if (rota.tipo === 'franquia' || rota.tipo === 'colecao') return dadosDaColecao(rota, { chaveTmdb, db })
+
   if (rota.tipo === 'lista') {
     const doc = await db.collection('listasPublicas').doc(rota.id).get()
     if (!doc.exists) return null
@@ -357,6 +362,65 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
   }
 
   return null
+}
+
+/*
+ * A franquia (a coleção do TMDB: 1 consulta) ou a coleção do Must Watch (colecoes/{slug}: 1 leitura),
+ * com os mesmos números da página (src/utils/colecaoBase.js): "8 filmes · 2001 – 2011 · nota média
+ * 7,8" na prévia, a cena de capa e a lista dos títulos no HTML do Google.
+ */
+async function dadosDaColecao(rota, { chaveTmdb, db }) {
+  const franquia = rota.tipo === 'franquia'
+  let ehFranquia = franquia // a coleção montada também pode ser do tipo franquia
+  let nome = ''
+  let sinopse = ''
+  let fundo = null
+  let numerada = true
+  let titulos = []
+  if (franquia) {
+    const d = await doTmdb(`/collection/${rota.id}`, chaveTmdb)
+    nome = seo.nomeDaFranquia(d.name)
+    sinopse = d.overview || ''
+    // os filmes como a página mostra (com pôster, em ordem de lançamento)
+    const partes = (d.parts || []).filter((x) => x.poster_path)
+      .sort((a, b) => String(a.release_date || '9999').localeCompare(String(b.release_date || '9999')))
+    titulos = partes.map((x) => ({
+      chave: `filme:${x.id}`, tipo: 'filme', titulo: x.title || '', data: x.release_date || '', ano: String(x.release_date || '').slice(0, 4),
+      nota: x.vote_average || null, votos: x.vote_count || 0, fundo: x.backdrop_path || null,
+    }))
+    fundo = d.backdrop_path || titulos.find((t) => t.fundo)?.fundo || null
+  } else {
+    const c = await lerDoc(db, 'colecoes', rota.id)
+    if (!c?.nome || !Array.isArray(c.titulos) || !c.titulos.length) return { naoExiste: true }
+    nome = c.nome
+    sinopse = c.descricao || ''
+    fundo = c.fundo || c.titulos.find((t) => t.fundo)?.fundo || null
+    numerada = Boolean(c.numerada)
+    titulos = c.titulos
+    ehFranquia = c.tipo === 'franquia'
+  }
+  if (!nome || !titulos.length) return franquia ? { naoExiste: true } : null
+
+  const lancados = titulos.filter((t) => seo.jaLancou(t))
+  const unidade = seo.unidadeDosTitulos(titulos)
+  const periodo = seo.periodoDe(lancados)
+  const linha = seo.linhaDaColecao({ total: titulos.length, unidade, periodo, media: seo.mediaDasNotas(lancados) })
+  const caminho = `/${rota.tipo}/${rota.id}`
+  const descricaoPagina = seo.descricaoDaColecao({ nome, franquia: ehFranquia, total: titulos.length, unidade: unidade.varios, periodo: seo.textoDoPeriodo(periodo), sinopse })
+  return {
+    titulo: nome,
+    // na prévia, primeiro os números (é o que faz clicar), depois a sinopse
+    descricao: [linha, sinopse].filter(Boolean).join(' — '),
+    imagem: bannerDe(fundo) || posterDe(titulos.find((t) => t.poster)?.poster),
+    tipo: 'website',
+    tituloPagina: seo.tituloDaColecao({ nome, franquia: ehFranquia }),
+    descricaoPagina,
+    esquema: seo.esquemaColecao({ caminho, nome, descricao: descricaoPagina, imagem: fundo, titulos, numerada }),
+    preload: seo.preloadDoTopo(fundo),
+    conteudo: seo.htmlDaColecao({
+      nome, rotulo: ehFranquia ? 'Franquia' : 'Coleção', linha, descricao: sinopse, cabecalho: unidade.cabecalho, titulos, numerada,
+    }),
+  }
 }
 
 /* ─────────────── a função HTTP ─────────────── */
