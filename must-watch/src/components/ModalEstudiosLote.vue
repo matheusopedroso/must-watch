@@ -13,6 +13,7 @@ import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { usePessoasStore } from '@/stores/pessoas'
 import { idDaPessoa } from '@/utils/pessoaLocal'
+import { nomeParaExibir } from '@/services/nomesLatinos'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -133,7 +134,7 @@ async function aplicar() {
           <FotoPessoa :foto="fotoDe(l.dublador)" :tamanho="40" />
           <div class="previa-info">
             <strong>{{ l.dublador.nome }}</strong>
-            <span>{{ [l.ator.personagem, l.ator.nome].filter(Boolean).join(' · ') }}</span>
+            <span>{{ [l.ator.personagem, nomeParaExibir(l.ator)].filter(Boolean).join(' · ') }}</span>
             <span class="previa-estudio" :class="{ vazio: !l.dublador.estudio }">
               {{ l.dublador.estudio || 'Sem estúdio' }}
               <template v-if="marcados.has(l.chave) && nomeEstudio && limparNomeEstudio(l.dublador.estudio) !== nomeEstudio">

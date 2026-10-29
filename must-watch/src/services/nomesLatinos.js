@@ -3,13 +3,19 @@
  * para os cartões do elenco, a comparação de dublagens e o índice de cada dublador.
  * 1 consulta por pessoa (person/{id}, a mesma que a importação já faz e o cliente do TMDB guarda),
  * só para quem tem nome fora do alfabeto latino; o resultado fica no aparelho
- * (mustwatch:nomes-latinos, id → nome, '' = o TMDB não tem), no máximo 1500 pessoas.
+ * (mustwatch:nomes-latinos-v2, id → nome, '' = o TMDB não tem), no máximo 1500 pessoas.
+ * Quando o TMDB não tem, o cirílico vira letras latinas (utils/nomeLatino.js → transliterarCirilico).
+ *
+ * v2: a v1 guardava '' também quando a consulta da importação FALHAVA, e aí o aparelho de quem
+ * importou nunca mais buscava — o elenco russo ficava em cirílico para sempre. Agora só a
+ * resposta do TMDB grava '', e a v1 é descartada (cada nome é buscado de novo, uma vez).
  */
 import { reactive } from 'vue'
 import { origemDaPessoa } from '@/services/tmdb/pessoas'
-import { nomeForaDoLatim, nomeLatino } from '@/utils/nomeLatino'
+import { nomeForaDoLatim, nomeLatino, transliterarCirilico } from '@/utils/nomeLatino'
 
-const CHAVE = 'mustwatch:nomes-latinos'
+const CHAVE = 'mustwatch:nomes-latinos-v2'
+try { localStorage.removeItem('mustwatch:nomes-latinos') } catch { /* sem localStorage */ }
 const MAX = 1500
 
 function lerGuardados() {
@@ -40,11 +46,25 @@ export function lembrarNomeLatino(id, nome) {
   guardarDepois()
 }
 
-/* reativo: o cartão se atualiza quando o nome chega */
-export const nomeLatinoDe = (p) => (p?.id && nomeForaDoLatim(p.nome) ? nomes[String(p.id)] || null : null)
+/*
+ * reativo: o cartão se atualiza quando o nome chega. O do TMDB vale; se o TMDB respondeu que não
+ * tem (''), o cirílico transliterado; ainda sem resposta, nada (o original fica até chegar)
+ */
+export function nomeLatinoDe(p) {
+  if (!p?.id || !nomeForaDoLatim(p.nome)) return null
+  const guardado = nomes[String(p.id)]
+  if (guardado) return guardado
+  return guardado === '' ? transliterarCirilico(p.nome) : null
+}
 
 /* o nome para mostrar e gravar nos índices: o latino quando há (inclusive o lido na importação) */
 export const nomeParaExibir = (p) => nomeLatinoDe(p) || nomeLatino(p?.nome, p?.outrosNomes) || p?.nome || ''
+
+/* a pessoa com `nomeLatino` (para os cartões e modais que mostram "Latino · original") */
+export const comNomeLatino = (p) => {
+  const nomeLatinoAgora = nomeLatinoDe(p)
+  return nomeLatinoAgora && p ? { ...p, nomeLatino: nomeLatinoAgora } : p
+}
 
 const pedidos = new Set()
 export async function buscarNomesLatinos(pessoas = []) {

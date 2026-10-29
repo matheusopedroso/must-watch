@@ -11,6 +11,7 @@ import { idDaPessoa } from '@/utils/pessoaLocal'
 import { limparVersoesDoDublador, versoesDoDublador } from '@/utils/versoesDublagem'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useUiStore } from '@/stores/ui'
+import { nomeParaExibir } from '@/services/nomesLatinos'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -159,7 +160,7 @@ function salvar() {
   <ModalBase :aberto="aberto" :camada="260" rotulo="Dubladores" @fechar="emit('fechar')">
     <h2 class="titulo-modal">Dubladores</h2>
     <p class="descricao-modal">
-      Vozes brasileiras de <b>{{ ator?.nome }}</b>
+      Vozes brasileiras de <b>{{ nomeParaExibir(ator) }}</b>
       <template v-if="ator?.personagem"> como {{ ator.personagem }}</template>
       <template v-if="titulo"> em <i>{{ titulo }}</i></template>
     </p>

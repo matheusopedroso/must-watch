@@ -24,6 +24,7 @@ import { MAX_VERSOES, estudiosFormatados, juntarFichas, nomeDoEstudio, pessoasFo
 import { elencoDaVersao } from '@/utils/versoesDublagem'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import { cartoesPorDublador, vozDe } from '@/utils/vozesDaObra'
+import { nomeParaExibir } from '@/services/nomesLatinos'
 
 // "Comparar dublagens": só baixa ao abrir (utils/compararDublagens.js)
 const ModalComparacaoDublagens = defineAsyncComponent(() => import('@/components/titulo/ModalComparacaoDublagens.vue'))
@@ -270,7 +271,7 @@ function abrir(d) {
       <h3 class="section-kicker">Elenco desta dublagem</h3>
       <ul class="d-grid gap-sx">
         <li v-for="g in elencoDaAba" :key="g.ator.id" class="d-flex justify-between gap-default">
-          <span class="txt-color-muted">{{ g.ator.personagem || g.ator.nome }}</span>
+          <span class="txt-color-muted">{{ g.ator.personagem || nomeParaExibir(g.ator) }}</span>
           <span class="d-flex flex-wrap justify-end gap-sx">
             <TagPessoa v-for="d in g.dubladores" :key="idDaPessoa(d) || d.nome" :id="idDaPessoa(d)" :nome="d.nome" />
           </span>

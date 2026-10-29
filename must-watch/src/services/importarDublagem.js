@@ -107,8 +107,12 @@ const elencoDe = (midia) => [...(midia?.elenco || []), ...(midia?.elencoSecundar
  */
 export const completarNomesDoElenco = (linhas, elenco) =>
   completarNomes(linhas, elenco, async (id) => (await origemDaPessoa(id))?.outrosNomes)
-    // os cartões do elenco passam a mostrar o nome latino sem consultar de novo
-    .finally(() => elenco.forEach((p) => { if (p.outrosNomes) lembrarNomeLatino(p.id, nomeLatino(p.nome, p.outrosNomes)) }))
+    // os cartões do elenco passam a mostrar o nome latino sem consultar de novo. Só o nome ACHADO:
+    // lista vazia aqui também é consulta que falhou, e gravar '' faria o aparelho nunca mais buscar
+    .finally(() => elenco.forEach((p) => {
+      const achado = p.outrosNomes ? nomeLatino(p.nome, p.outrosNomes) : null
+      if (achado) lembrarNomeLatino(p.id, achado)
+    }))
 
 /*
  * Prova barata de que a página é da obra: quantos atores da tabela estão no elenco dela, sem

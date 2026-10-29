@@ -11,6 +11,7 @@ import { useContaStore } from '@/stores/conta'
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { slugEstudio } from '@/utils/nomeEstudio'
+import { nomeParaExibir } from '@/services/nomesLatinos'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -85,7 +86,7 @@ async function puxarDaWiki(d) {
   <ModalBase :aberto="aberto" :camada="255" rotulo="Dubladores" @fechar="emit('fechar')">
     <h2 class="titulo-modal">Dubladores</h2>
     <p class="descricao-modal">
-      Vozes de <b>{{ ator?.nome }}</b>
+      Vozes de <b>{{ nomeParaExibir(ator) }}</b>
       <template v-if="ator?.personagem"> como {{ ator.personagem }}</template>
       <template v-if="titulo"> em <i>{{ titulo }}</i></template>
     </p>

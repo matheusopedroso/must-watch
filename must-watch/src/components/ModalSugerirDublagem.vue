@@ -11,6 +11,7 @@ import { useBuscaDePessoa } from '@/composables/useBuscaDePessoa'
 import { criarSugestao } from '@/repositorios/sugestoes'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { usePessoasStore } from '@/stores/pessoas'
+import { nomeParaExibir } from '@/services/nomesLatinos'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -95,7 +96,7 @@ async function enviar() {
   <ModalBase :aberto="aberto" :camada="300" rotulo="Sugerir dublagem" @fechar="emit('fechar')">
     <h2 class="titulo">Sugerir dublagem</h2>
     <p class="descricao-modal">
-      <b>{{ ator?.nome }}</b><template v-if="ator?.personagem"> como {{ ator.personagem }}</template>
+      <b>{{ nomeParaExibir(ator) }}</b><template v-if="ator?.personagem"> como {{ ator.personagem }}</template>
       em <i>{{ midia?.titulo }}</i>. A sugestão é revisada antes de aparecer.
     </p>
 

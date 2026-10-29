@@ -18,6 +18,7 @@ import { rotuloTemporadas } from '@/utils/temporadas'
 import { montarCasoImportacao } from '@/utils/casoImportacao'
 import { rotuloDoCasamento } from '@/utils/correspondenciaWiki'
 import { useUiStore } from '@/stores/ui'
+import { buscarNomesLatinos, nomeLatinoDe, nomeParaExibir } from '@/services/nomesLatinos'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -63,8 +64,16 @@ const elencoNoTmdb = computed(() => linkElencoNoTmdb(props.midia?.chave))
 const elencoEscolhivel = computed(() => elencoParaEscolher(props.midia))
 const escolhendo = ref(null)      // id da linha buscando os dubladores
 const existentesDe = (atorId) => dublagens.dubladoresDe(props.midia?.chave, atorId)
-const rotuloDoAtor = (p) => [p.nome, p.personagem].filter(Boolean).join(' — ')
+// "Vita Kornienko (Виталия Корниенко) — Buratino": o nome latino primeiro, que é o que a wiki escreve
+const rotuloDoAtor = (p) => {
+  const latino = nomeLatinoDe(p)
+  return [latino ? `${latino} (${p.nome})` : p.nome, p.personagem].filter(Boolean).join(' — ')
+}
 const podeEscolher = (l) => l.situacao === 'sem-ator' || l.como === 'escolha'
+// os nomes latinos do elenco em outro alfabeto, só quando a escolha aparece (1× por pessoa, em cache)
+watch(() => props.aberto && linhas.value.some(podeEscolher), (precisa) => {
+  if (precisa) buscarNomesLatinos(elencoEscolhivel.value)
+}, { immediate: true })
 // o bloco de escolha fica dentro do <label> da linha: tocar no texto não marca a caixa
 const naoMarcar = (e) => { if (!e.target.closest('a, select')) e.preventDefault() }
 
@@ -439,7 +448,7 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
           />
           <FotoPessoa :foto="l.ator?.foto" :tamanho="40" />
           <div class="previa-info">
-            <strong>{{ l.ator?.nome || l.linha.original }}</strong>
+            <strong>{{ l.ator ? nomeParaExibir(l.ator) : l.linha.original }}</strong>
             <span>{{ l.linha.personagem }}</span>
             <!-- como achou o ator: o "parecido" (uma letra de diferença) pede uma olhada antes de gravar -->
             <span

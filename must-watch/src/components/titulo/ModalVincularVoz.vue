@@ -15,6 +15,7 @@ import { normalizarBusca } from '@/composables/useListaPesquisavel'
 import { useDublagensStore } from '@/stores/dublagens'
 import { usePessoasStore } from '@/stores/pessoas'
 import { useUiStore } from '@/stores/ui'
+import { buscarNomesLatinos, nomeLatinoDe } from '@/services/nomesLatinos'
 
 const props = defineProps({
   voz: { type: Object, default: null }, // a voz adicional (com `cartao` para a foto)
@@ -29,16 +30,22 @@ const ui = useUiStore()
 const busca = ref('')
 const manter = ref(false)
 const salvando = ref(0)
-watch(() => props.voz, () => { busca.value = ''; manter.value = false })
 
 // principais e demais, sem repetir; quem já tem dublador mostra quem é (ajuda a achar o personagem certo)
 const elenco = computed(() => [...(props.midia.elenco || []), ...(props.midia.elencoSecundario || [])]
   .filter((p, i, todos) => p?.id && todos.findIndex((x) => x.id === p.id) === i))
 const termo = computed(() => normalizarBusca(busca.value))
 const atores = computed(() => elenco.value
-  .filter((p) => !termo.value || [p.nome, p.personagem].some((t) => normalizarBusca(t).includes(termo.value)))
+  .map((p) => ({ ...p, nomeLatino: nomeLatinoDe(p) }))
+  .filter((p) => !termo.value || [p.nome, p.nomeLatino, p.personagem].some((t) => normalizarBusca(t).includes(termo.value)))
   .slice(0, 80)
   .map((p) => ({ ...p, vozes: dublagens.dubladoresDe(props.midia.chave, p.id).map((d) => d.nome) })))
+
+watch(() => props.voz, (voz) => {
+  busca.value = ''
+  manter.value = false
+  if (voz) buscarNomesLatinos(elenco.value) // Фёдор Бондарчук → "Fedor Bondarchuk" (1×, em cache)
+})
 
 async function vincular(ator) {
   if (salvando.value) return
@@ -80,7 +87,7 @@ async function vincular(ator) {
         >
           <FotoPessoa :foto="pessoas.fotoFinal(a.id, a.foto)" :alt="a.nome" :tamanho="46" />
           <div class="voz-modal-info">
-            <strong>{{ a.nome }}</strong>
+            <strong>{{ a.nomeLatino || a.nome }}<small v-if="a.nomeLatino" class="nome-original txt-color-muted">{{ a.nome }}</small></strong>
             <span v-if="a.personagem">como {{ a.personagem }}</span>
             <span v-if="a.vozes.length" class="voz-modal-extra">voz: {{ a.vozes.join(', ') }}</span>
           </div>
