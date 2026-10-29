@@ -184,8 +184,8 @@ const instalacao = useInstalacaoStore()
 
 <template>
   <div class="app-shell" :class="{ 'nav-escondida': navegacaoOculta }">
-  <!-- a administração tem moldura própria (AdminLayout): sem o feixe de luz das telas do app -->
-  <div v-if="!route.meta.molduraAdmin" class="beam" aria-hidden="true"></div>
+  <!-- a luz de fundo das telas sem cena (a administração tem moldura própria: sem ela) -->
+  <div v-if="!route.meta.molduraAdmin" class="luz-fundo" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
   <AberturaApp />

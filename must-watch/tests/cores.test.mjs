@@ -25,9 +25,9 @@ function arquivos(dir, saida = []) {
 
 // os trios das cores da paleta (cream, ink, ink-2, teal, erro, vidro, véu, ao vivo, perigo, dourado,
 // sobre-destaque) e os hex que já têm variável
-const TRIOS = ['244,237,224', '246,239,221', '20,16,10', '111,168,160', '217,138,120', '25,19,12', '10,8,5', '31,24,16', '229,72,77', '200,90,70', '233,182,73', '35,24,3']
+const TRIOS = ['244,237,224', '246,239,221', '20,16,10', '111,168,160', '217,138,120', '25,19,12', '10,8,5', '31,24,16', '229,72,77', '200,90,70', '233,182,73', '35,24,3', '16,15,14', '26,24,22', '22,20,18', '8,8,7']
 const TRIO = new RegExp(`rgba?\\(\\s*(${TRIOS.map((t) => t.replaceAll(',', '\\s*,\\s*')).join('|')})\\s*[,)]`, 'i')
-const HEX = /#(d98a78|d9a63a|ff8a8d|e5484d|0e1a18|08201d|231803|f6efdd|14100a|1f1810|2a2013|a79a83|6fa8a0)\b/i
+const HEX = /#(d98a78|d9a63a|ff8a8d|e5484d|0e1a18|08201d|231803|f6efdd|14100a|1f1810|2a2013|a79a83|100f0e|1a1816|2a2723|a39b8e|6fa8a0)\b/i
 
 const soEstilo = (caminho, texto) => (caminho.endsWith('.vue')
   ? [...texto.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n')

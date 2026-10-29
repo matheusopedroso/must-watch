@@ -25,7 +25,7 @@
     <!-- o nome do site nos resultados do Google (WebSite) e quem publica (Organization). As
          páginas põem os dados delas num script à parte (utils/seo.js, functions/previaLink.js) -->
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://mustwatch.com.br/#site","name":"Must Watch","alternateName":"Must Watch — dublagem brasileira","url":"https://mustwatch.com.br/","inLanguage":"pt-BR"},{"@type":"Organization","@id":"https://mustwatch.com.br/#org","name":"Must Watch","url":"https://mustwatch.com.br/","logo":"https://mustwatch.com.br/must-watch-logo-600.png","email":"contato@mustwatch.com.br"}]}</script>
-    <meta name="theme-color" content="#14100A">
+    <meta name="theme-color" content="#100F0E">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -48,8 +48,8 @@
          o app subir; se ele demorar (rede lenta, robô que corta arquivos), ela some sozinha e
          o conteúdo fica legível (.ssr). O app, ao montar, troca tudo pela página normal. -->
     <style>
-      html, body { margin: 0; background: #14100a; }
-      .abertura-html { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #2a2014 0%, #14100a 65%); animation: abertura-sai 0.3s ease 4s forwards; }
+      html, body { margin: 0; background: #100f0e; }
+      .abertura-html { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #262320 0%, #100f0e 65%); animation: abertura-sai 0.3s ease 4s forwards; }
       .abertura-html img { width: min(48vw, 220px); opacity: 0.85; }
       @keyframes abertura-sai { to { opacity: 0; visibility: hidden; } }
       .ssr { box-sizing: border-box; max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; color: #f6efdd; font: 15px/1.6 system-ui, -apple-system, sans-serif; }
@@ -58,7 +58,7 @@
       .ssr h2 { margin: 24px 0 8px; font-size: 18px; }
       .ssr ul { margin: 0; padding-left: 24px; }
       .ssr p { margin: 0 0 16px; }
-      .ssr-meta, .ssr-trilha, .ssr-rodape { color: #a79a83; font-size: 13px; }
+      .ssr-meta, .ssr-trilha, .ssr-rodape { color: #a39b8e; font-size: 13px; }
       .ssr-rodape { margin-top: 32px; }
       /* a "/" do visitante (vite.config.js → vitrineNoHtml): a vitrine no lugar da cortina, com o
          desenho do topo da VitrineView; quem está no beta (html.com-acesso) vê a cortina */
@@ -75,7 +75,7 @@
       .ssr-vitrine { color: #f6efdd; font-family: var(--ui, system-ui, sans-serif); }
       .ssr-topo { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(1120px, 100%); margin: 0 auto; padding: 16px; box-sizing: border-box; }
       .ssr-topo img { display: block; height: 32px; width: auto; }
-      .ssr-hero { position: relative; display: grid; align-items: center; min-height: min(680px, 92vh); padding: 120px 0 64px; box-sizing: border-box; background: radial-gradient(ellipse at 50% 40%, #2a2014 0%, #14100a 70%); }
+      .ssr-hero { position: relative; display: grid; align-items: center; min-height: min(680px, 92vh); padding: 120px 0 64px; box-sizing: border-box; background: radial-gradient(ellipse at 50% 40%, #262320 0%, #100f0e 70%); }
       .ssr-conteudo { display: grid; gap: 16px; justify-items: center; align-content: center; max-width: 720px; margin: 0 auto; padding: 0 16px; text-align: center; }
       .ssr-selo { padding: 4px 16px; border: 1px solid rgba(233, 182, 73, 0.45); border-radius: 999px; color: rgb(233, 182, 73); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
       .ssr-vitrine h1 { margin: 0; font-family: var(--display, system-ui, sans-serif); font-size: clamp(32px, 6vw, 56px); line-height: 1.08; letter-spacing: -0.02em; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6); }
@@ -87,7 +87,7 @@
       .ssr-recursos ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; text-align: left; }
       .ssr-recursos li { padding: 24px; border-radius: 32px; background: rgba(244, 237, 224, 0.035); border: 1px solid rgba(244, 237, 224, 0.08); }
       .ssr-recursos h3 { margin: 0 0 8px; font-size: 17px; }
-      .ssr-recursos p { margin: 0; color: #a79a83; font-size: 14px; line-height: 1.55; }
+      .ssr-recursos p { margin: 0; color: #a39b8e; font-size: 14px; line-height: 1.55; }
     </style>
     <!--
       HTML guardado de antes de um deploy (no navegador ou no CDN) aponta para os scripts com o

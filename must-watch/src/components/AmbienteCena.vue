@@ -6,8 +6,10 @@
  *
  *   <AmbienteCena :cena="midia.fundo" />    o caminho do TMDB; sem cena, nada
  *
- * Usado em DetalhesView.vue e colecao/PaginaColecao.vue. Fica atrás do topo (z-index -3: as camadas
- * do banner usam -2) e some com "reduzir transparência".
+ * Usado em DetalhesView.vue, colecao/PaginaColecao.vue e no banner da Início (BannerEscolhas.vue,
+ * troca com o título da vez: um some enquanto o outro aparece). Fica atrás do topo (z-index -3: as
+ * camadas do banner usam -2) e some com "reduzir transparência". Com ela na tela, a luz de fundo do
+ * App.vue apaga (assets/base/_ambiente.scss).
  */
 import { computed } from 'vue'
 import { imagem } from '@/services/tmdb/imagens'
@@ -29,7 +31,7 @@ const fundo = computed(() => (props.cena ? `url(${imagem(props.cena, 'c')})` : n
   filter: blur(80px) saturate(1.5) brightness(0.6);
   opacity: 0.42;
 }
-.ambiente-enter-active, .ambiente-leave-active { transition: opacity 0.6s ease; }
+.ambiente-enter-active, .ambiente-leave-active { transition: opacity 0.8s ease; }
 .ambiente-enter-from, .ambiente-leave-to { opacity: 0; }
 @media (prefers-reduced-transparency: reduce) { .ambiente-cena { display: none; } }
 </style>

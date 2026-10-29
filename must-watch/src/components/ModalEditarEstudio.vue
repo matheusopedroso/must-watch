@@ -131,7 +131,7 @@ function salvar() {
       <div class="campo-bloco">
         <span class="rotulo">Logo (link da imagem)</span>
         <div class="logo-linha">
-          <img v-if="form.logo" class="logo-previa" :src="form.logo" alt="" />
+          <img v-if="form.logo" class="logo-previa" :src="form.logo" alt="" referrerpolicy="no-referrer" />
           <input v-model="form.logo" class="campo" type="url" maxlength="500" placeholder="https://…" />
         </div>
       </div>

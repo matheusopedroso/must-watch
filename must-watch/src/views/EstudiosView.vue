@@ -126,7 +126,7 @@ const COLUNAS_CENA = { '--colunas-xl': 4, '--colunas-largo': 4, '--colunas': 3, 
       <li v-for="e in listaEstudios.visiveis.value" :key="e.id" class="item">
         <button class="cartao d-grid gap-sx p-0" type="button" :title="`Ver ${e.nome}`" @click="abrir(e)">
           <span class="cena radius-default flex-center" :class="{ encerrado: e.situacao === 'encerrado' }" :style="e.logo ? { '--logo': `url(${e.logo})` } : undefined">
-            <img v-if="e.logo" :src="e.logo" alt="" class="logo" loading="lazy" />
+            <img v-if="e.logo" :src="e.logo" alt="" class="logo" loading="lazy" referrerpolicy="no-referrer" />
             <span v-else class="inicial" aria-hidden="true">{{ inicial(e.nome) }}</span>
             <!-- "N títulos" no canto, como nos retratos dos dubladores -->
             <span v-if="seloDe(e)" class="selo selo-total radius-pilula">{{ seloDe(e) }}</span>

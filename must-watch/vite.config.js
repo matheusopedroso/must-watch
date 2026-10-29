@@ -173,8 +173,8 @@ export default defineConfig(async ({ command }) => {
         description: 'Filmes e séries com a dublagem brasileira no centro: onde assistir, quem dubla quem e as suas listas.',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#14100A',
-        theme_color: '#14100A',
+        background_color: '#100F0E',
+        theme_color: '#100F0E',
         lang: 'pt-BR',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

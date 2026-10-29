@@ -16,9 +16,11 @@
  * pôster limpo do carrossel: nenhuma consulta a mais que o outro formato (extrasDoCarrossel,
  * em services/tmdb/relacionados.js). Sem cena sem texto, usa o backdrop padrão do título; sem
  * nenhum backdrop, o pôster aparece inteiro no meio, com uma cópia desfocada preenchendo os
- * lados — o banner nunca fica com buraco preto.
+ * lados — o banner nunca fica com buraco preto. Na tela cheia, a mesma cena (pequena) vira a cor
+ * ambiente da Início (AmbienteCena.vue).
  */
 import IconeApp from '@/components/IconeApp.vue'
+import AmbienteCena from '@/components/AmbienteCena.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { imagem, imagemFundo, srcsetBanner, srcsetFundo } from '@/services/tmdb/imagens'
 import { CATALOGO_GENEROS } from '@/stores/config'
@@ -221,6 +223,8 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
     @focusout="retomar('foco')"
     @touchstart.passive="aoTocar"
   >
+    <!-- tela cheia: a cena do título da vez tinge a Início inteira e troca junto com ele -->
+    <AmbienteCena v-if="telaCheia" :cena="carregando ? null : cenaDe(atual)" />
     <div v-if="carregando || !atual" class="banner esqueleto" aria-hidden="true" />
 
     <!-- um slide por título, empilhados: só o atual aparece (fade); gesto, setas e bolinhas trocam -->
@@ -501,7 +505,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .tela-cheia .banner.esqueleto { background: linear-gradient(to bottom, var(--ink-2) 40%, transparent); }
 /*
  * Passagem para o resto da Início: a cena (e o véu) somem aos poucos na parte de baixo, mostrando
- * o fundo de verdade da página (feixe de luz e grão do App.vue) — pintar até a cor --ink deixava
+ * o fundo de verdade da página (a cor da cena e o grão do App.vue) — pintar até a cor --ink deixava
  * uma linha, porque o fundo da página não é uma cor lisa. O texto e os botões não entram na máscara.
  */
 .tela-cheia .arte,

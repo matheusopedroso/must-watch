@@ -1,17 +1,20 @@
-/* feixe de luz de projetor + granulado de filme */
-.beam {
+/*
+ * O fundo do app: grafite liso + granulado de filme. A cor vem das obras: com cena na tela
+ * (AmbienteCena.vue — título, coleção, banner da Início), ela tinge a página inteira. Sem cena,
+ * a luz de fundo: duas luzes suaves nos cantos de cima (o destaque escolhido em Aparência e o
+ * verde). Só degradês, sem blur: não pesa na rolagem. Some quando há cena, para as cores não brigarem.
+ */
+.luz-fundo {
   position: fixed;
-  top: -8vh;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 140vw;
-  height: 80vh;
+  inset: 0;
   pointer-events: none;
   z-index: 0;
-  background: linear-gradient(180deg, rgba(var(--gold-rgb), 0.2), rgba(var(--gold-rgb), 0) 70%);
-  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
-  filter: blur(48px);
+  background:
+    radial-gradient(ellipse 60% 48% at 8% -8%, rgba(var(--gold-rgb), 0.14), transparent 70%),
+    radial-gradient(ellipse 48% 42% at 96% 4%, rgba(var(--teal-rgb), 0.1), transparent 70%);
+  transition: opacity 0.6s ease;
 }
+.app-shell:has(.ambiente-cena) .luz-fundo { opacity: 0; }
 .grain {
   position: fixed;
   inset: 0;

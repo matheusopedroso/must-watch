@@ -204,7 +204,7 @@ function compartilhar() {
         <div class="hero-inner">
           <div class="poster-wrap">
             <div class="poster poster-estudio" :class="{ 'is-encerrado': situacao === 'encerrado' }">
-              <img v-if="estudo.logo" :src="estudo.logo" :alt="`Logo de ${estudo.nome}`" />
+              <img v-if="estudo.logo" :src="estudo.logo" :alt="`Logo de ${estudo.nome}`" referrerpolicy="no-referrer" />
               <svg v-else viewBox="0 0 64 64" aria-hidden="true">
                 <path d="M10 58h44" />
                 <path d="M14 58V25l18-13 18 13v33" />

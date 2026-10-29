@@ -6,16 +6,16 @@
   color-scheme: light;
   /* TODA cor do app sai daqui. Transparência de uma cor: rgba(var(--cream-rgb), 0.08) — nunca o
      rgba(246, 239, 221, …) escrito à mão (tests/cores.test.mjs barra). Cor nova? Crie a variável. */
-  --ink-rgb: 20, 16, 10;
+  --ink-rgb: 16, 15, 14; /* grafite morno: a cor fica com as cenas e o destaque */
   --ink: rgb(var(--ink-rgb));
-  --ink-2-rgb: 31, 24, 16;
+  --ink-2-rgb: 26, 24, 22;
   --ink-2: rgb(var(--ink-2-rgb));
-  --ink-3: #2a2013;
+  --ink-3: #2a2723;
   --cream-rgb: 246, 239, 221;
   --cream: rgb(var(--cream-rgb));
   /* superfícies escuras por cima do conteúdo */
-  --vidro-rgb: 25, 19, 12; /* menu do topo, barra de abas, menus que abrem: rgba(var(--vidro-rgb), 0.72…0.96) */
-  --veu-rgb: 10, 8, 5;     /* escurecer foto e vídeo (legenda, botões sobre a imagem) */
+  --vidro-rgb: 22, 20, 18; /* menu do topo, barra de abas, menus que abrem: rgba(var(--vidro-rgb), 0.72…0.96) */
+  --veu-rgb: 8, 8, 7;       /* escurecer foto e vídeo (legenda, botões sobre a imagem) */
   /* A cor de destaque é escolhida em Perfil → Aparência: utils/aparencia.js reescreve
      --gold-h/s/l, --gold-rgb e --sobre-destaque no <html>, e tudo abaixo acompanha.
      Os valores aqui são o dourado padrão (vale para quem nunca mexeu e para o 1º quadro,
@@ -32,7 +32,7 @@
   --teal-rgb: 111, 168, 160;
   --teal: rgb(var(--teal-rgb));
   --sobre-teal: #0e1a18; /* texto/ícone em cima do verde (marcado, completo) */
-  --muted: #a79a83;
+  --muted: #a39b8e;
   --erro-rgb: 217, 138, 120;
   --erro: rgb(var(--erro-rgb));
   --erro-vivo: #ff8a8d; /* erro em texto pequeno dentro de modal (mais aceso que o --erro) */
