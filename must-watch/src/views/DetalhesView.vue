@@ -10,6 +10,7 @@ import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
+import SeloPlano from '@/components/SeloPlano.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import FichaHero from '@/components/titulo/FichaHero.vue'
 import SinopseBanner from '@/components/banner/SinopseBanner.vue'
@@ -114,10 +115,8 @@ const abasTitulo = ref(null)
 
 /* o banner (computador e tablet): a cena nítida e a ficha à direita; no celular, a galeria */
 const telaLarga = useMediaQuery('(min-width: 561px)')
-// a cena do topo: a que a pessoa escolheu ("⋮ Mais → Trocar banner", plano Cinéfilo) ou a do TMDB
-// (no template, o reactive desembrulha os refs; as ações recebem os refs)
-const bannerTitulo = useBannerTitulo(midia)
-const banner = reactive(bannerTitulo)
+// a cena do topo: a que a pessoa escolheu (botão "Banner" no canto do topo, plano Cinéfilo) ou a do TMDB
+const banner = reactive(useBannerTitulo(midia))
 // "Mais detalhes" (ficha do banner): a aba Detalhes, rolando até ela
 function abrirDetalhes() {
   aba.value = 'detalhes'
@@ -223,7 +222,7 @@ const {
   pausada,
   vendoMaisAcoes, maisAcoes, maisAtivo, escolherMaisAcao, editandoPluto, versaoPluto, editandoLegenda,
   compartilhar,
-} = useAcoesTitulo(midia, { podeGerarImagem: podeCompartilharCartao, abrirImagem: () => { cartaoAberto.value = true }, banner: bannerTitulo })
+} = useAcoesTitulo(midia, { podeGerarImagem: podeCompartilharCartao, abrirImagem: () => { cartaoAberto.value = true } })
 // os modais preguiçosos (lá em cima) entram na página na primeira vez que abrem
 const montarEpisodios = useJaAbriu(pessoaEpisodios)
 const montarCartao = useJaAbriu(cartaoAberto)
@@ -281,6 +280,18 @@ const montarLegenda = useJaAbriu(editandoLegenda)
         <!-- celular: cenas deslizando para o lado (a primeira é o banner) -->
         <HeroGaleria :cenas="banner.cenas" :titulo="midia.titulo" />
         <div class="hero-overlay" aria-hidden="true"></div>
+        <!-- trocar o banner (só para quem escolhe; plano Cinéfilo): no canto de cima, à direita -->
+        <button
+          v-if="midia.completo && conta.acesso"
+          type="button"
+          class="trocar-banner btn contorno smaller d-inline-flex align-center gap-sx"
+          :title="banner.escolhido ? 'Banner trocado — escolher outro' : 'Trocar o banner'"
+          aria-label="Trocar o banner"
+          @click="banner.abrir()"
+        >
+          <IconeApp nome="imagem" /><span class="rotulo-banner">Banner</span>
+          <SeloPlano v-if="banner.selo" class="selo-banner" recurso="bannerTitulo" :link="false" />
+        </button>
 
         <div class="hero-inner">
           <div class="hero-info">
@@ -577,6 +588,21 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 .acao-lista :deep(.botao-redondo.on) { background: var(--teal); color: var(--sobre-teal); }
 .acao-lista.ativa { color: var(--teal); } /* rótulo verde-água, como nas outras ações ligadas */
 .acao-lista :deep(.botao-redondo svg) { width: 20px; height: 20px; }
+/* "Banner": no canto de cima, à direita, logo abaixo do menu (computador) ou da barra (celular) */
+.trocar-banner {
+  position: absolute; z-index: 3;
+  top: calc(var(--topo-pagina) + 16px);
+  right: max(var(--margem-lateral), calc((100% - var(--largura-conteudo)) / 2));
+  background: rgba(var(--ink-rgb), 0.55);
+  backdrop-filter: blur(8px);
+}
+.trocar-banner svg { width: 16px; height: 16px; }
+@media (max-width: 560px) {
+  /* celular: só o ícone, redondo como o voltar e o compartilhar, embaixo do compartilhar */
+  .trocar-banner { top: 72px; right: 16px; width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; }
+  .trocar-banner .rotulo-banner,
+  .trocar-banner .selo-banner { display: none; }
+}
 /* progresso, ações e sinopse: embaixo do título */
 .hero-extra { max-width: 640px; align-self: start; }
 .hero-info { align-self: end; }

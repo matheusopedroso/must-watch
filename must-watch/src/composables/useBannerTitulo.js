@@ -1,5 +1,5 @@
 /*
- * "Trocar banner" da página do título (DetalhesView, no "⋮ Mais"): a pessoa escolhe a cena do
+ * "Banner" da página do título (DetalhesView, botão no canto do topo): a pessoa escolhe a cena do
  * topo do filme ou da série, só para ela — plano Cinéfilo (recurso 'bannerTitulo').
  *
  *   const banner = useBannerTitulo(midia)
@@ -60,7 +60,7 @@ export function useBannerTitulo(midia) {
     ui.avisar(cena ? 'Banner trocado ✓' : 'Banner do TMDB de volta ✓')
   }
 
-  // o selo do plano no "⋮ Mais" (a opção continua clicável e leva ao modal do plano)
+  // o selo do plano no botão (ele continua clicável e leva ao modal do plano)
   const selo = computed(() => (podeTrocar.value ? null : 'bannerTitulo'))
 
   return { fundo, cenas, escolhido, podeTrocar, selo, montado, aberto, opcoes, carregando, abrir, escolher }

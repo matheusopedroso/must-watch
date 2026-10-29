@@ -1,7 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { bannerDoTitulo, cenasComBanner, comBannerDoTitulo, opcoesDeBanner } from '@/utils/bannerTitulo'
-import { opcoesMaisAcoes } from '@/utils/titulo'
 import { planoQueLibera, pode, reporMatrizPadrao } from '@/utils/planos'
 
 test('banner do título: grava, troca, desfaz e não mexe no resto da aparência', () => {
@@ -52,17 +51,9 @@ test('galeria do celular: a escolhida na frente, sem repetir', () => {
   assert.deepEqual(cenasComBanner(undefined, '/x.jpg'), ['/x.jpg'])
 })
 
-test('plano: o banner do título é do Cinéfilo, e o "⋮ Mais" mostra o selo para quem não tem', () => {
+test('plano: o banner do título é do Cinéfilo', () => {
   reporMatrizPadrao()
   assert.equal(planoQueLibera('bannerTitulo'), 'cinefilo')
   assert.equal(pode('pro', 'bannerTitulo'), false)
   assert.equal(pode('cinefilo', 'bannerTitulo'), true)
-  const midia = { chave: 'filme:1', tipo: 'filme', id: 1 }
-  const sem = opcoesMaisAcoes({ midia, banner: { selo: 'bannerTitulo', trocado: false } }).find((o) => o.id === 'banner')
-  assert.equal(sem.selo, 'bannerTitulo')
-  assert.equal(sem.rotulo, 'Trocar banner')
-  const com = opcoesMaisAcoes({ midia, banner: { selo: null, trocado: true } }).find((o) => o.id === 'banner')
-  assert.equal(com.selo, null)
-  assert.equal(com.rotulo, 'Banner trocado')
-  assert.equal(opcoesMaisAcoes({ midia }).some((o) => o.id === 'banner'), false)
 })

@@ -46,8 +46,7 @@ export function linksExternos(m) {
  * acendem o próprio botão "Mais", como as outras ações ligadas.
  *   estado: { midia, podeGerarImagem, pausada, escondido, ehAdmin }
  */
-/* banner: { selo, trocado } quando a página deixa trocar o banner (composables/useBannerTitulo.js) */
-export function opcoesMaisAcoes({ midia: m, podeGerarImagem = false, pausada = false, escondido = false, ehAdmin = false, banner = null } = {}) {
+export function opcoesMaisAcoes({ midia: m, podeGerarImagem = false, pausada = false, escondido = false, ehAdmin = false } = {}) {
   if (!m) return []
   const serie = m.tipo === 'serie'
   return [
@@ -56,13 +55,6 @@ export function opcoesMaisAcoes({ midia: m, podeGerarImagem = false, pausada = f
       icone: 'imagem',
       rotulo: 'Gerar imagem',
       descricao: serie ? 'Uma imagem do seu progresso nesta série para postar' : 'Uma imagem deste filme para postar',
-    },
-    banner && {
-      id: 'banner',
-      icone: 'imagem',
-      rotulo: banner.trocado ? 'Banner trocado' : 'Trocar banner',
-      descricao: 'Escolha a cena do topo desta página. Só você vê',
-      selo: banner.selo || null,
     },
     serie && (pausada
       ? { id: 'retomar', icone: 'pausar', ativa: true, rotulo: 'Série pausada', descricao: 'Tocar retoma: volta para o Continuar Assistindo e "Suas estreias"' }
