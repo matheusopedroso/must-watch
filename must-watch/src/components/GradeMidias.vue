@@ -16,6 +16,11 @@ const props = defineProps({
    */
   formatoFixo: { type: String, default: null },
   /*
+   * O formato escolhido na própria tela (SeletorFormato.vue, utils/aparencia.js → formatoDaTela), no
+   * lugar do de Aparência. Diferente do fixo: com poucas cenas na lista, ainda cai no pôster.
+   */
+  formatoEscolhido: { type: String, default: null },
+  /*
    * Fixa quantos por linha (id em DENSIDADES: 'grande' | 'padrao' | 'compacto'), ignorando
    * Aparência. A Busca usa 'padrao': 4 no computador, 3 no tablet, 2 no celular.
    */
@@ -51,7 +56,8 @@ const config = useConfigStore()
  * do item mais alto, então um pôster 2:3 no meio de cenas 16:9 deixava a linha com buraco
  * embaixo dos deitados (utils/faixa.js).
  */
-const formato = computed(() => props.formatoFixo || formatoDosCartoes(visiveis.value, config.aparencia))
+const formato = computed(() => props.formatoFixo
+  || formatoDosCartoes(visiveis.value, props.formatoEscolhido ? { cartao: props.formatoEscolhido } : config.aparencia))
 /*
  * Quantos por linha (Aparência; no formato cena, o celular em pé mostra 1 por linha: dois cartões
  * deitados lado a lado ficavam espremidos) e o `sizes` das imagens: composables/useColunasGrade.js

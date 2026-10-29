@@ -14,13 +14,14 @@
  *
  *   const comCena = useCenasDaLista(() => lista.value?.itens)
  *   const { formato, itens } = useFaixaMidias(() => comCena.value, …)
+ *   useCenasDaLista(() => visiveis.value, { formato: () => formatoDaTela })  ← a tela escolheu o formato
  */
 import { computed, ref, watch } from 'vue'
 import { cenasDosTitulos } from '@/services/tmdb/relacionados'
 import { temChave } from '@/services/tmdb/cliente'
 import { useConfigStore } from '@/stores/config'
 
-export function useCenasDaLista(obterItens) {
+export function useCenasDaLista(obterItens, { formato = null } = {}) {
   const config = useConfigStore()
   const cenas = ref({})
 
@@ -29,7 +30,7 @@ export function useCenasDaLista(obterItens) {
   const semCena = computed(() => itens.value.filter((m) => m?.chave && m.tipo && m.id && !m.fundo && !(m.chave in cenas.value)))
 
   watch(
-    [() => config.aparencia?.cartao, () => semCena.value.map((m) => m.chave).join()],
+    [() => (formato ? formato() : config.aparencia?.cartao), () => semCena.value.map((m) => m.chave).join()],
     async ([cartao]) => {
       if (cartao !== 'cena' || !semCena.value.length || !temChave()) return
       const achadas = await cenasDosTitulos(semCena.value).catch(() => ({}))

@@ -62,7 +62,7 @@ export const CARTAO_CAMPOS = [
   { id: 'nota', nome: 'Nota do TMDB', descricao: 'A estrela com a média, quando há votos suficientes.' },
   { id: 'tipo', nome: 'Selo de série', descricao: 'A etiqueta que diferencia série de filme.' },
   { id: 'ano', nome: 'Ano', descricao: 'O ano embaixo do título, nas grades e nas faixas.' },
-  { id: 'acoes', nome: 'Ações no cartão', descricao: 'Quero ver, Já vi e Salvar em lista, nos cantos da capa.' },
+  { id: 'acoes', nome: 'Ações no cartão', descricao: 'Quero ver, Já vi e Salvar em lista. No computador, aparecem ao passar o mouse; no celular, o Quero ver fica à vista e o resto aparece ao segurar o cartão.' },
 ]
 
 export const CARTAO_MOSTRA_PADRAO = Object.fromEntries(CARTAO_CAMPOS.map((c) => [c.id, true]))
@@ -165,6 +165,22 @@ export const FORMATOS_CARTAO = [
   { id: 'poster', nome: 'Pôster', descricao: 'A arte vertical do título (2:3).' },
   { id: 'cena', nome: 'Cena', descricao: 'Um quadro do filme ou da série (16:9). Sem cena, mostra o pôster.' },
 ]
+
+/*
+ * O formato de uma tela com grade, escolhido nela mesma (o Pôster | Cena ao lado do Ordenar,
+ * components/SeletorFormato.vue): 'biblioteca' (Perfil → Filmes / Séries) e 'lista' (as listas e
+ * o Quero ver). Fica nas preferências da conta, aparencia.formatos; sem escolha, vale o de cima.
+ */
+const formatoValido = (f) => f === 'poster' || f === 'cena'
+export function formatoDaTela(aparencia, tela) {
+  const escolhido = aparencia?.formatos?.[tela]
+  if (formatoValido(escolhido)) return escolhido
+  return aparencia?.cartao === 'cena' ? 'cena' : 'poster'
+}
+export function comFormatoDaTela(aparencia, tela, formato) {
+  if (!formatoValido(formato)) return aparencia
+  return { ...(aparencia || {}), formatos: { ...(aparencia?.formatos || {}), [tela]: formato } }
+}
 
 /* As abas da barra. A do Perfil não entra: ela é a saída para os ajustes e fica sempre lá. */
 export const ABAS_BARRA = [

@@ -14,6 +14,9 @@ import ChipDublagem from '@/components/ChipDublagem.vue'
 import BarraFiltros from '@/components/BarraFiltros.vue'
 import FiltroStatus from '@/components/FiltroStatus.vue'
 import BotaoOrdenar from '@/components/BotaoOrdenar.vue'
+import SeletorFormato from '@/components/SeletorFormato.vue'
+import { useFormatoDaTela } from '@/composables/useFormatoDaTela'
+import { useCenasDaLista } from '@/composables/useCenasDaLista'
 import { useStatusDosTitulos } from '@/composables/useStatusDosTitulos'
 import { useSeloDeSaida } from '@/composables/useSaidasDoStreaming'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
@@ -76,6 +79,9 @@ const saidaDe = useSeloDeSaida()
 const status = useAbaNaUrl({ validas: ['todos', ...IDS_STATUS], padrao: 'todos', parametro: 'status' })
 const opcoesStatus = computed(() => opcoesDeStatus(contagem.value, itens.value.length, status.value))
 const visiveis = computed(() => dublagem.filtrar(filtrarPorStatus(ordenados.value, status.value, statusDe)))
+// Pôster | Cena das listas (fica na conta); em cena, entradas antigas sem cena guardada ganham a do TMDB
+const formato = useFormatoDaTela('lista')
+const visiveisComCena = useCenasDaLista(() => visiveis.value, { formato: () => formato.value })
 const ordensAbertas = ref(false)
 const opcoesDeOrdem = computed(() => ORDENS_LISTA.map((o, i) => ({
   id: o.id,
@@ -307,8 +313,9 @@ async function excluir() {
       <FiltroStatus v-model="status" :opcoes="opcoesStatus" />
       <span class="divisor" aria-hidden="true" />
       <ChipDublagem v-model="dublagem.ativo" />
-      <template v-if="itens.length > 1" #direita>
-        <BotaoOrdenar :atual="infoDaOrdem(ordem).rotulo" :ativo="ordem !== 'manual'" @click="ordensAbertas = true" />
+      <template #direita>
+        <SeletorFormato v-model="formato" />
+        <BotaoOrdenar v-if="itens.length > 1" :atual="infoDaOrdem(ordem).rotulo" :ativo="ordem !== 'manual'" @click="ordensAbertas = true" />
       </template>
     </BarraFiltros>
     <p v-if="itens.length && !visiveis.length && (status !== 'todos' || (dublagem.ativo && !dublagem.esperando))" class="sem-dublagem txt-color-muted txt-align-center">
@@ -317,7 +324,7 @@ async function excluir() {
     <!-- os mesmos cartões da Início (formato e tamanho de Perfil → Aparência). No Quero ver, o
          coração já tira da lista; nas suas listas, o × no canto (com "Desfazer") -->
     <!-- a posição (#1, #2…) só faz sentido na ordem da própria lista -->
-    <GradeMidias v-if="itens.length" :midias="visiveis" :removivel="!ehQueroVer" com-ocultos :min-colunas="4" :mostrar-posicao="numerada && ordem === 'manual'" :status-de="statusDe" :saida-de="saidaDe" @remover="remover" />
+    <GradeMidias v-if="itens.length" :midias="visiveisComCena" :formato-escolhido="formato" :removivel="!ehQueroVer" com-ocultos :min-colunas="4" :mostrar-posicao="numerada && ordem === 'manual'" :status-de="statusDe" :saida-de="saidaDe" @remover="remover" />
 
     <EstadoVazio
       v-else

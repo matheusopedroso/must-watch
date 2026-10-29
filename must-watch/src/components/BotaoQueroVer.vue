@@ -1,4 +1,9 @@
 <script setup>
+/*
+ * "Quero ver": o marcador (guardar para ver depois), o ícone que a maioria dos apps usa para isso.
+ * Antes era um coração, que quase todo mundo lê como "favorito/curti". As listas usam o ícone de
+ * lista com "+" (BotaoLista.vue).
+ */
 import { usePulo, vibrar } from '@/composables/useFeedback'
 import { computed } from 'vue'
 import { useListasStore } from '@/stores/listas'
@@ -28,12 +33,10 @@ async function clicar() {
     :title="ligado ? 'Tirar de Quero ver' : 'Quero ver'"
     @click.stop="clicar"
   >
-    <svg class="coracao traco" viewBox="0 0 24 24">
-      <path
-        d="M12 21s-7.5-4.9-10-9.4C.5 8.5 2 5 5.3 5c2 0 3.4 1.2 4.2 2.5C10.3 6.2 11.7 5 13.7 5 17 5 18.5 8.5 17 11.6 14.5 16.1 12 21 12 21z"
-      />
+    <svg class="marcador traco" viewBox="0 0 24 24">
+      <path d="M6 3.5h12v17l-6-4-6 4z" />
     </svg>
-    <!-- estouro ao marcar: 8 faíscas saindo do centro do coração (só ao ligar) -->
+    <!-- estouro ao marcar: 8 faíscas saindo do centro do marcador (só ao ligar) -->
     <span v-if="pulou" class="estouro" aria-hidden="true">
       <i v-for="n in 8" :key="n" :style="{ '--angulo': `${n * 45}deg` }" />
     </span>
@@ -45,8 +48,8 @@ async function clicar() {
   fill: var(--gold);
   stroke: var(--gold);
 }
-/* coração e estouro na mesma célula do botão (que é grid): o estouro nasce do centro */
-.coracao, .estouro { grid-area: 1 / 1; }
+/* marcador e estouro na mesma célula do botão (que é grid): o estouro nasce do centro */
+.marcador, .estouro { grid-area: 1 / 1; }
 .estouro { position: relative; width: 0; height: 0; pointer-events: none; }
 .estouro i {
   position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%;

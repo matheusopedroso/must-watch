@@ -42,6 +42,9 @@ export const ICONES = {
   estrela: '<path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9Z" />',
   imagem: '<rect x="3" y="4" width="18" height="16" rx="2" /><path d="m3 16 5-5 4 4 3-3 6 6" /><circle cx="8.5" cy="9" r="1.5" />',
   tela: '<rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M12 17v4" />',
+  /* o seletor Pôster | Cena das grades (SeletorFormato.vue) */
+  'formato-poster': '<rect x="7" y="3" width="10" height="18" rx="2" />',
+  'formato-cena': '<rect x="3" y="6.5" width="18" height="11" rx="2" />',
   microfone: '<rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" />',
   pessoa: '<circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" />',
   perfil: '<circle cx="12" cy="8" r="4" /><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" />',

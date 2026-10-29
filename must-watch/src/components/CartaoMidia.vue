@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { useIntersectionObserver } from '@vueuse/core'
+import { onClickOutside, onLongPress, useIntersectionObserver } from '@vueuse/core'
+import { vibrar } from '@/composables/useFeedback'
 import BotaoQueroVer from './BotaoQueroVer.vue'
 import IconeApp from './IconeApp.vue'
 import NotaEstrela from './NotaEstrela.vue'
@@ -86,6 +87,26 @@ useIntersectionObserver(
   { rootMargin: '0px' },
 )
 
+/*
+ * Cartão limpo: as ações (Quero ver, lista, visto e o "D") não ficam o tempo todo em cima do pôster.
+ * No computador, aparecem ao passar o mouse (ou com o teclado). No celular, só o Quero ver fica à
+ * vista; segurar o cartão mostra o resto, e tocar fora esconde. O toque que termina o "segurar"
+ * não abre o título. A nota, o microfone de dublado, a moldura do status e o × das listas ficam.
+ */
+const acoesAbertas = ref(false)
+let segurou = false
+onLongPress(cartao, () => {
+  if (!mostra('acoes')) return
+  acoesAbertas.value = true
+  segurou = true
+  vibrar()
+}, { delay: 450 })
+onClickOutside(cartao, () => { acoesAbertas.value = false })
+function abrir() {
+  if (segurou) { segurou = false; return }
+  ui.abrirDetalhes(props.midia)
+}
+
 /* o que aparece no cartão: Perfil → Aparência (utils/aparencia.js) */
 const mostra = (campo) => mostraNoCartao(config.aparencia, campo)
 
@@ -116,7 +137,7 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
 </script>
 
 <template>
-  <article ref="cartao" v-pre-carregar="midia" class="cartao cartao-vivo pressionavel" :aria-label="mostraNome ? undefined : midia.titulo" @click="ui.abrirDetalhes(midia)">
+  <article ref="cartao" v-pre-carregar="midia" class="cartao cartao-vivo pressionavel" :class="{ 'acoes-abertas': acoesAbertas }" :aria-label="mostraNome ? undefined : midia.titulo" @click="abrir">
     <div class="poster-wrap capa-viva">
       <img v-surgir
         v-if="arte"
@@ -131,8 +152,8 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
       <div v-else class="poster vazio">sem pôster</div>
 
       <template v-if="mostra('acoes')">
-        <BotaoQueroVer v-if="mostraQueroVer" :midia="midia" class="canto-sup" />
-        <BotaoLista v-if="!removivel" :midia="midia" class="canto-inf" />
+        <BotaoQueroVer v-if="mostraQueroVer" :midia="midia" class="canto-sup acao-cartao" />
+        <BotaoLista v-if="!removivel" :midia="midia" class="canto-inf acao-cartao extra" />
       </template>
       <button
         v-if="removivel" class="botao-redondo remover canto-inf" type="button"
@@ -140,7 +161,7 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
       >
         <IconeApp nome="fechar" />
       </button>
-      <div v-if="mostra('acoes') || marcaAdmin" class="canto-inf-esq d-flex gap-sx">
+      <div v-if="mostra('acoes') || marcaAdmin" class="canto-inf-esq acao-cartao extra d-flex gap-sx">
         <BotaoVisto v-if="mostra('acoes')" :midia="midia" />
         <MarcaDublagem v-if="marcaAdmin" />
       </div>
@@ -223,6 +244,18 @@ border-radius: 8px;
     0 0 0 1px rgba(var(--cream-rgb), 0.07);
 }
 .poster.cena { aspect-ratio: 16 / 9; }
+/* segurar o cartão no celular mostra as ações: sem o menu de "salvar imagem" do sistema por cima */
+.poster { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* as ações em cima do pôster: escondidas até pedir (ver o script) */
+.acao-cartao { transition: opacity 0.15s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .cartao:not(:hover):not(:focus-within):not(.acoes-abertas) .acao-cartao { opacity: 0; }
+}
+@media (hover: none), (pointer: coarse) {
+  .cartao:not(.acoes-abertas) .acao-cartao.extra { opacity: 0; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) { .acao-cartao { transition: none; } }
 /* faixa de cena, título sem cena: o pôster inteiro dentro do quadro, sem cortar nem esticar */
 .poster.sem-cena { object-fit: contain; background: var(--ink-2); }
 .poster.vazio {

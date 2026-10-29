@@ -207,3 +207,15 @@ test('nome do título: logo por padrão; "texto" desliga a logo', async () => {
   assert.equal(usaLogoNoTitulo(null), true)
   assert.equal(usaLogoNoTitulo({ nomeTitulo: 'texto' }), false)
 })
+
+test('formato da tela: o escolhido nela vence o de Aparência; sem escolha, vale o de Aparência', async () => {
+  const { comFormatoDaTela, formatoDaTela } = await import('../src/utils/aparencia.js')
+  assert.equal(formatoDaTela({ cartao: 'cena' }, 'biblioteca'), 'cena')
+  assert.equal(formatoDaTela({}, 'lista'), 'poster')
+  const a = comFormatoDaTela({ cartao: 'cena', destaque: 'coral' }, 'biblioteca', 'poster')
+  assert.equal(formatoDaTela(a, 'biblioteca'), 'poster')
+  assert.equal(formatoDaTela(a, 'lista'), 'cena') // a outra tela segue Aparência
+  assert.equal(a.destaque, 'coral')
+  assert.equal(comFormatoDaTela(a, 'lista', 'quadrado'), a) // formato que não existe: nada muda
+  assert.equal(formatoDaTela({ formatos: { lista: 'x' }, cartao: 'cena' }, 'lista'), 'cena')
+})

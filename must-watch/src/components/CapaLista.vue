@@ -32,7 +32,8 @@ const unica = computed(() => posters.value.length === 1)
   >
     <img v-for="p in posters" :key="p" :src="imagem(p, unica ? 'c' : 'm')" alt="" loading="lazy" />
     <template v-if="!posters.length">
-      <span v-if="queroVer" class="coracao">❤</span>
+      <!-- o Quero ver é o marcador (o mesmo do BotaoQueroVer) -->
+      <svg v-if="queroVer" class="marcador traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z" /></svg>
       <IconeApp nome="lista" v-else />
     </template>
   </div>
@@ -75,9 +76,11 @@ img {
 .vazia.quero-ver {
   background: linear-gradient(160deg, rgba(var(--gold-rgb), 0.14), var(--ink-2));
 }
-.coracao {
-  font-size: 32px;
-  color: var(--gold);
+.marcador {
+  width: 32px;
+  height: 32px;
+  fill: var(--gold);
+  stroke: var(--gold);
   opacity: 0.8;
 }
 </style>

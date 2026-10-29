@@ -1,4 +1,8 @@
 <script setup>
+/*
+ * Salvar em uma lista: o ícone de lista com "+" (vira ✓ quando o título já está em alguma). O
+ * marcador ficou para o "Quero ver" (BotaoQueroVer.vue), que é o "guardar para depois" de sempre.
+ */
 import { usePulo, vibrar } from '@/composables/useFeedback'
 import { computed } from 'vue'
 import { useListasStore } from '@/stores/listas'
@@ -30,19 +34,16 @@ function clicar() {
     @click.stop="clicar"
   >
     <svg class="traco" viewBox="0 0 24 24">
-      <path class="marcador" d="M6 3.5h12v17l-6-4-6 4z" />
-      <path class="sinal" :d="ligado ? 'm9 9.5 2 2 4-4' : 'M12 6.5v6M9 9.5h6'" />
+      <path class="linhas" d="M4 6.5h12M4 12h12M4 17.5h7" />
+      <path class="sinal" :d="ligado ? 'm14 17.5 2.2 2.2 4.3-4.4' : 'M17.5 14.5v6M14.5 17.5h6'" />
     </svg>
   </button>
 </template>
 
 <style scoped>
-.on .marcador {
-  fill: var(--gold);
+.on .linhas,
+.on .sinal {
   stroke: var(--gold);
 }
-.on .sinal {
-  stroke: var(--sobre-destaque);
-  stroke-width: 2.4;
-}
+.on .sinal { stroke-width: 2.4; }
 </style>

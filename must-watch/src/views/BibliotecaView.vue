@@ -3,7 +3,9 @@
  * Perfil → Filmes / Séries (/perfil/filmes, /perfil/series): tudo o que você tem de um tipo num
  * lugar só (utils/biblioteca.js) — o que viu ou está vendo, as séries pausadas e o Quero ver.
  *
- * No topo, "‹ Perfil", o título e as abas Filmes / Séries à direita. Embaixo, os chips de status
+ * No topo, "‹ Perfil", o título e, à direita, o formato dos cartões (Pôster | Cena, fica na conta:
+ * composables/useFormatoDaTela.js). Filmes e Séries são telas separadas, cada uma pelo seu atalho
+ * no Perfil (as abas para trocar de uma para a outra saíram). Embaixo, os chips de status
  * com bolinha (utils/statusTitulo.js; nas Séries, "Concluídas"), "Ordenar" à direita e a grade com
  * a faixa colorida do status e a SUA nota no selo. Os filtros ficam na URL (?status=em-dia); a
  * ordem vai com a conta (config.aparencia.ordemListas['perfil-series'], utils/ordenarLista.js).
@@ -13,9 +15,8 @@
  * marcado (composables/useStatusDosTitulos.js) e o pôster de quem veio sem (usePostersQueFaltam).
  */
 import { computed, ref, watch } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import BotaoVoltar from '@/components/BotaoVoltar.vue'
-import Abas from '@/components/Abas.vue'
 import TopoPagina from '@/components/TopoPagina.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
@@ -23,6 +24,9 @@ import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import BarraFiltros from '@/components/BarraFiltros.vue'
 import FiltroStatus from '@/components/FiltroStatus.vue'
 import BotaoOrdenar from '@/components/BotaoOrdenar.vue'
+import SeletorFormato from '@/components/SeletorFormato.vue'
+import { useFormatoDaTela } from '@/composables/useFormatoDaTela'
+import { useCenasDaLista } from '@/composables/useCenasDaLista'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import { useHistoricoStore } from '@/stores/historico'
 import { useListasStore } from '@/stores/listas'
@@ -37,7 +41,6 @@ import { ORDENS_BIBLIOTECA, comOrdemDaLista, infoDaOrdem, ordemAplicada, ordenar
 import { midiaDeEntrada, plural } from '@/utils/midia'
 
 const props = defineProps({ tipo: { type: String, required: true } }) // 'filmes' | 'series'
-const router = useRouter()
 const historico = useHistoricoStore()
 const listas = useListasStore()
 const acompanhamento = useAcompanhamentoStore()
@@ -47,13 +50,6 @@ const biblioteca = computed(() => BIBLIOTECAS[props.tipo] || BIBLIOTECAS.filmes)
 const fontes = computed(() => ({ historico: historico.itens, pausadas: acompanhamento.listaPausadas(), queroVer: listas.queroVer }))
 const doTipo = (tipo) => itensDaBiblioteca(fontes.value, tipo)
 const itens = computed(() => doTipo(biblioteca.value.tipo))
-
-/* as abas Filmes / Séries, com quantos tem em cada */
-const ABAS = computed(() => Object.entries(BIBLIOTECAS).map(([id, b]) => ({ id, rotulo: b.titulo, total: doTipo(b.tipo).length })))
-const aba = computed({
-  get: () => props.tipo,
-  set: (tipo) => { if (tipo !== props.tipo) router.replace({ name: 'biblioteca', params: { tipo } }) },
-})
 
 /* status */
 const { statusDe, contagem } = useStatusDosTitulos(() => itens.value)
@@ -76,6 +72,9 @@ watch([() => props.tipo, status, ordem], () => { quantidade.value = POR_PAGINA }
 const pagina = computed(() => filtrados.value.slice(0, quantidade.value))
 // o cartão quer a mídia "resumida" (com a nota do IMDb para o selo), mais a cena e a sua nota
 const midias = computed(() => pagina.value.map((i) => ({ ...midiaDeEntrada(i), fundo: i.fundo ?? null, notaUsuario: i.notaUsuario ?? null })))
+// Pôster | Cena desta tela (fica na conta); em cena, quem ficou sem cena guardada ganha a do TMDB
+const formato = useFormatoDaTela('biblioteca')
+const midiasComCena = useCenasDaLista(() => midias.value, { formato: () => formato.value })
 
 // importados sem pôster: busca os da página e guarda onde o título está
 usePostersQueFaltam(() => pagina.value, (chave, poster) => {
@@ -96,7 +95,8 @@ const resumo = computed(() => {
 <template>
   <TopoPagina :titulo="biblioteca.titulo" :resumo="resumo">
     <template #voltar><BotaoVoltar :para="{ name: 'ajustes' }" rotulo="Perfil" /></template>
-    <template #direita><Abas v-model="aba" :abas="ABAS" rotulo="Filmes e séries" direita /></template>
+    <!-- no lugar das abas: à direita, como elas (no celular, embaixo do título, à esquerda) -->
+    <template v-if="itens.length" #direita><div class="formato-topo d-flex"><SeletorFormato v-model="formato" /></div></template>
   </TopoPagina>
 
   <template v-if="itens.length">
@@ -107,7 +107,7 @@ const resumo = computed(() => {
       </template>
     </BarraFiltros>
 
-    <GradeMidias v-if="midias.length" :midias="midias" :status-de="statusDe" minha-nota com-ocultos :min-colunas="4" />
+    <GradeMidias v-if="midias.length" :midias="midiasComCena" :formato-escolhido="formato" :status-de="statusDe" minha-nota com-ocultos :min-colunas="4" />
     <div v-if="filtrados.length > quantidade" class="mais">
       <BotaoCarregarMais :restantes="Math.min(POR_PAGINA, filtrados.length - quantidade)" @carregar="quantidade += POR_PAGINA" />
     </div>
@@ -126,6 +126,8 @@ const resumo = computed(() => {
 </template>
 
 <style scoped>
+.formato-topo { justify-content: flex-end; }
+@media (max-width: 760px) { .formato-topo { justify-content: flex-start; } }
 .mais { margin-top: 24px; }
 .vazio-filtro { padding-top: 32px; }
 /* ação principal do estado vazio: dourada, centralizada (o .btn é bloco) */
