@@ -11,7 +11,6 @@
  * resposta do TMDB grava '', e a v1 é descartada (cada nome é buscado de novo, uma vez).
  */
 import { reactive } from 'vue'
-import { origemDaPessoa } from '@/services/tmdb/pessoas'
 import { nomeForaDoLatim, nomeLatino, transliterarCirilico } from '@/utils/nomeLatino'
 
 const CHAVE = 'mustwatch:nomes-latinos-v2'
@@ -60,6 +59,13 @@ export function nomeLatinoDe(p) {
 /* o nome para mostrar e gravar nos índices: o latino quando há (inclusive o lido na importação) */
 export const nomeParaExibir = (p) => nomeLatinoDe(p) || nomeLatino(p?.nome, p?.outrosNomes) || p?.nome || ''
 
+/*
+ * O nome para ler em qualquer lugar (TagPessoa, a ficha do topo): o latino do TMDB guardado no
+ * aparelho ou, sem ele, o cirílico transliterado na hora. Não consulta nada: quem quer o do TMDB
+ * chama buscarNomesLatinos (o elenco). Sem id, só a transliteração.
+ */
+export const nomeLegivel = (p) => nomeLatinoDe(p) || transliterarCirilico(p?.nome) || p?.nome || ''
+
 /* a pessoa com `nomeLatino` (para os cartões e modais que mostram "Latino · original") */
 export const comNomeLatino = (p) => {
   const nomeLatinoAgora = nomeLatinoDe(p)
@@ -69,6 +75,9 @@ export const comNomeLatino = (p) => {
 const pedidos = new Set()
 export async function buscarNomesLatinos(pessoas = []) {
   const faltam = (pessoas || []).filter((p) => p?.id && nomeForaDoLatim(p.nome) && !(String(p.id) in nomes) && !pedidos.has(p.id))
+  if (!faltam.length) return
+  // sob demanda: este arquivo é lido por componentes leves (TagPessoa), que não consultam o TMDB
+  const { origemDaPessoa } = await import('@/services/tmdb/pessoas')
   await Promise.all(faltam.map(async (p) => {
     pedidos.add(p.id)
     const origem = await origemDaPessoa(p.id)

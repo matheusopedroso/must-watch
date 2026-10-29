@@ -49,6 +49,7 @@ import { episodiosDaSerieEm } from '@/utils/historico'
 import { quantoFalta, textoQuantoFalta } from '@/utils/quantoFalta'
 import { usaLogoNoTitulo } from '@/utils/aparencia'
 import { rotuloCreditos } from '@/utils/cenasCreditos'
+import { comTransliteracao } from '@/utils/nomeLatino'
 
 /* modais que a maioria nunca abre: baixam no primeiro uso (useJaAbriu), não com a página */
 const ModalCanalPluto = defineAsyncComponent(() => import('@/components/titulo/ModalCanalPluto.vue'))
@@ -313,7 +314,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
               v-if="!telaLarga && midia.tituloOriginal && midia.tituloOriginal !== midia.titulo"
               class="original"
             >
-              {{ midia.tituloOriginal }}
+              {{ comTransliteracao(midia.tituloOriginal) }}
             </p>
             <p v-if="midia.generos?.length" class="generos">{{ midia.generos.slice(0, 4).join(', ') }}</p>
 

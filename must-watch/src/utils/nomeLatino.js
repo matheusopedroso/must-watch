@@ -41,3 +41,9 @@ export function transliterarCirilico(nome) {
   // o que sobrou fora do latim (um sinal raro) não vira nome pela metade
   return /^[\p{Script=Latin}\s.'’-]+$/u.test(saida) ? saida.replace(/\s+/g, ' ').trim() : null
 }
+
+/* "Буратино" → "Buratino (Буратино)": o original continua à vista, depois da leitura em letras latinas */
+export function comTransliteracao(texto) {
+  const latino = transliterarCirilico(texto)
+  return latino ? `${latino} (${String(texto).trim()})` : String(texto || '')
+}
