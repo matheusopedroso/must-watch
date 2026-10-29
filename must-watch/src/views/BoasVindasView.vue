@@ -128,7 +128,7 @@ function terminar(completo) {
   position: sticky; bottom: 0; z-index: 2;
   margin-top: 24px;
   padding: 24px 0 calc(16px + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgba(14, 11, 8, 0), var(--ink) 40%);
+  background: linear-gradient(180deg, rgba(var(--ink-rgb), 0), var(--ink) 40%);
 }
 .bv-passo-enter-active, .bv-passo-leave-active { transition: opacity 0.18s ease, transform 0.18s ease; }
 .bv-passo-enter-from { opacity: 0; transform: translateX(16px); }

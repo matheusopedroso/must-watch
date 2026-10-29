@@ -6,6 +6,11 @@
  *  2. Ao sair, o chip "Olá, Fulano" com a foto da conta, embaixo, por alguns segundos.
  * Navegar dentro do app não mostra nada disso de novo. Robô de busca (utils/robo.js) não vê a
  * cortina: a captura do Google mostrava só o logo cobrindo a página.
+ *
+ * O desenho é o mesmo da abertura que já vem no index.html (.abertura-html), que aparece enquanto
+ * o JavaScript baixa: o logo branco no grafite e uma barrinha correndo embaixo. Quando o app monta,
+ * esta assume no lugar sem a troca aparecer — a barrinha continua do ponto em que a do HTML estava
+ * (o atraso negativo conta desde a primeira pintura da página). Mexeu aqui, mexa lá também.
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -15,6 +20,7 @@ import AvatarConta from '@/components/AvatarConta.vue'
 import { ehRobo } from '@/utils/robo'
 
 const MAX_SPLASH = 1500
+const VOLTA_BARRA = 1200 // ms: a mesma duração da animação abertura-corre do index.html
 const TEMPO_SAUDACAO = 3200
 // o Firebase sobe depois da primeira tela (main.js): o "olá" espera a conta por até isto
 const MAX_ESPERA_SAUDACAO = 5000
@@ -31,6 +37,13 @@ const primeiraAbertura = (() => {
   try { return !sessionStorage.getItem(CHAVE) } catch { return true }
 })()
 const splash = ref(primeiraAbertura)
+// a barrinha do HTML começou a correr na primeira pintura: esta segue do mesmo ponto
+const atrasoDaBarra = (() => {
+  try {
+    const inicio = performance.getEntriesByName('first-paint')[0]?.startTime || 0
+    return `-${Math.round((performance.now() - inicio) % VOLTA_BARRA)}ms`
+  } catch { return '0ms' }
+})()
 const saudacao = ref(false)
 
 const primeiroNome = computed(() => String(conta.usuario?.nome || '').trim().split(/\s+/)[0] || '')
@@ -68,7 +81,8 @@ watch(() => ui.inicioPronto, (pronto) => { if (pronto) encerrar() })
 <template>
   <Transition name="splash">
     <div v-if="splash" class="splash" aria-hidden="true">
-      <img src="/must-watch-logo.svg" alt="" class="splash-logo" />
+      <img src="/must-watch-logo-branca.svg" alt="" class="splash-logo" />
+      <span class="splash-barra" :style="{ '--atraso': atrasoDaBarra }"></span>
     </div>
   </Transition>
 
@@ -81,12 +95,22 @@ watch(() => ui.inicioPronto, (pronto) => { if (pronto) encerrar() })
 </template>
 
 <style scoped>
+/* igual à .abertura-html do index.html (lá as cores vão escritas: o CSS do app ainda não chegou) */
 .splash {
-  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
-  background: radial-gradient(circle at 50% 40%, var(--ink-3) 0%, var(--ink) 65%);
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 32px;
+  background: radial-gradient(circle at 50% 46%, rgba(var(--cream-rgb), 0.05), transparent 40%) var(--ink);
 }
-.splash-logo { width: min(48vw, 220px); animation: pulsar 1.6s ease-in-out infinite; }
-@keyframes pulsar { 0%, 100% { opacity: 0.85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.03); } }
+.splash-logo { width: min(44vw, 200px); }
+.splash-barra {
+  position: relative; width: 128px; height: 2px; overflow: hidden; border-radius: var(--raio-pilula);
+  background: rgba(var(--cream-rgb), 0.1);
+}
+.splash-barra::before {
+  content: ''; position: absolute; inset: 0; width: 40%; border-radius: inherit;
+  background: linear-gradient(90deg, transparent, rgba(var(--cream-rgb), 0.75), transparent);
+  animation: correr 1.2s ease-in-out var(--atraso, 0ms) infinite;
+}
+@keyframes correr { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 .splash-leave-active { transition: opacity 0.35s ease; }
 .splash-leave-to { opacity: 0; }
 
@@ -103,7 +127,7 @@ watch(() => ui.inicioPronto, (pronto) => { if (pronto) encerrar() })
 .chip-enter-active, .chip-leave-active { transition: opacity 0.3s ease, transform 0.3s ease; }
 .chip-enter-from, .chip-leave-to { opacity: 0; transform: translate(-50%, 12px); }
 @media (prefers-reduced-motion: reduce) {
-  .splash-logo { animation: none; }
+  .splash-barra::before { animation: none; left: 30%; }
   .chip-enter-active, .chip-leave-active { transition: opacity 0.2s; }
 }
 </style>

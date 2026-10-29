@@ -156,7 +156,7 @@ useEventListener(document, 'keydown', (e) => {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(10, 7, 4, 0.7);
+  background: rgba(var(--veu-rgb), 0.7);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }

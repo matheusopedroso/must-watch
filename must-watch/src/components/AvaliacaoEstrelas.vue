@@ -76,7 +76,7 @@ watch(
   align-items: center;
   justify-content: center;
 padding: 16px;
-  background: rgba(10, 7, 4, 0.78);
+  background: rgba(var(--veu-rgb), 0.78);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }

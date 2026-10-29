@@ -195,7 +195,7 @@ function tocarAba(para) {
   font-size: 8px;
 }
 .mobile-tabbar a.active b {
-  background: rgba(26, 17, 8, 0.2);
+  background: rgba(var(--ink-2-rgb), 0.2);
   color: var(--ink);
 }
 

@@ -159,7 +159,7 @@ async function entrarComGoogle() {
 }
 .cartao {
   position: relative; z-index: 2; width: min(400px, 100%);
-  background: rgba(20, 16, 11, 0.72); border: 1px solid rgba(var(--gold-rgb), 0.22);
+  background: rgba(var(--ink-rgb), 0.72); border: 1px solid rgba(var(--gold-rgb), 0.22);
   backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5), 0 0 120px rgba(var(--gold-rgb), 0.14);
 }
