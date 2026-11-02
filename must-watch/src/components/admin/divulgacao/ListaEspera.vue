@@ -4,8 +4,9 @@
  * chegada, com a foto e o e-mail da conta Google.
  *   Aprovar    (pedido com a conta Google) libera o acesso direto na conta, sem código (função
  *              aprovarPedidoConvite, functions/listaEspera.js): a pessoa entra ao abrir o app e vê
- *              "Você foi aceito". O aviso por e-mail ainda é à mão: "Copiar aviso" / "Abrir e-mail" e,
- *              mandado, "Já avisei" — até lá o aprovado continua aqui (aviso 'pendente').
+ *              "Você foi aceito". Com o e-mail ligado (EMAIL_ATIVO), o aviso vai sozinho; desligado (ou
+ *              se falhar), é à mão: "Copiar aviso" / "Abrir e-mail" e, mandado, "Já avisei" — até lá o
+ *              aprovado continua aqui (aviso 'pendente').
  *   Convidar   (pedido antigo, sem conta) gera um código de 1 uso (30 dias) com o canal do pedido e
  *              deixa a mensagem pronta.
  * Mesmo e-mail em mais de um pedido aparece marcado. Regras: utils/listaEspera.js. 1 consulta.
@@ -67,9 +68,11 @@ async function aprovar(p) {
   if (ocupado.value) return
   ocupado.value = p.id
   try {
-    const { codigo } = await aprovarPedidoConvite(p.id)
-    trocar(p.id, { status: 'aprovado', codigo: codigo || null, aviso: 'pendente' })
-    ui.avisar(`${p.nome} aprovado ✓ Entra direto na próxima vez que abrir o app`)
+    const { codigo, aviso } = await aprovarPedidoConvite(p.id)
+    trocar(p.id, { status: 'aprovado', codigo: codigo || null, aviso: aviso || 'pendente' })
+    ui.avisar(aviso === 'enviado'
+      ? `${p.nome} aprovado ✓ O e-mail de aviso já foi`
+      : `${p.nome} aprovado ✓ Entra direto na próxima vez que abrir o app (avise à mão)`)
   } catch (e) {
     ui.avisar(`Não foi possível aprovar (${e?.message || e})`)
   } finally {
@@ -147,6 +150,8 @@ async function copiarMensagem(p) {
               <span v-if="p.repetido" class="selo repetido">e-mail repetido</span>
               <span v-if="p.status === 'convidado'" class="selo ok">convidado</span>
               <span v-if="p.status === 'aprovado'" class="selo ok">aprovado</span>
+              <span v-if="p.aviso === 'enviado'" class="selo ok">e-mail enviado</span>
+              <span v-if="p.aviso === 'falhou'" class="selo repetido">e-mail falhou</span>
             </div>
             <span class="detalhe">
               <a :href="`mailto:${p.email}`">{{ p.email }}</a> · {{ quando(p.criadoEm) }}
@@ -161,9 +166,12 @@ async function copiarMensagem(p) {
               <a class="btn-principal" :href="mailtoDoConvite(dadosDoConvite(p))">Abrir e-mail</a>
             </template>
             <template v-else-if="p.status === 'aprovado'">
-              <button class="btn-secundario" type="button" @click="copiarMensagem(p)">Copiar aviso</button>
-              <a class="btn-secundario" :href="mailtoDaAprovacao(dadosDaAprovacao(p))">Abrir e-mail</a>
-              <button class="btn-principal" type="button" :disabled="ocupado === p.id" @click="jaAvisei(p)">Já avisei</button>
+              <!-- o e-mail já foi: nada a fazer -->
+              <template v-if="p.aviso !== 'enviado'">
+                <button class="btn-secundario" type="button" @click="copiarMensagem(p)">Copiar aviso</button>
+                <a class="btn-secundario" :href="mailtoDaAprovacao(dadosDaAprovacao(p))">Abrir e-mail</a>
+                <button class="btn-principal" type="button" :disabled="ocupado === p.id" @click="jaAvisei(p)">Já avisei</button>
+              </template>
             </template>
             <template v-else>
               <button class="btn-secundario" type="button" :disabled="ocupado === p.id" @click="arquivar(p)">Arquivar</button>
