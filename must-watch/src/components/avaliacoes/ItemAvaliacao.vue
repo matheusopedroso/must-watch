@@ -1,9 +1,9 @@
 <script setup>
 /*
  * Uma avaliação na lista da página (titulo/SecaoAvaliacoes.vue): a foto, o nome e quando; as
- * estrelas com a nota e a da dublagem; o comentário (longo: cortado com "Ver mais"; com spoiler:
- * desfocado até a pessoa pedir) e as tags.
- *   a sua: "Editar" (abre o modal de avaliar)
+ * estrelas com a nota (meia a 5; no banco, 0 a 10) e a da dublagem; o comentário (longo: cortado
+ * com "Ver mais"; com spoiler: desfocado até a pessoa pedir) e as tags.
+ *   a sua: "Editar" (abre a caixa de avaliar, avaliacoes/CaixaAvaliacao.vue)
  *   admin: "Ocultar" / "Mostrar" (a oculta continua na lista dele, apagada)
  * As regras (estrelas, data, corte do texto) ficam em utils/listaAvaliacoes.js.
  */
@@ -11,7 +11,7 @@ import { computed, ref } from 'vue'
 import AvatarVoz from '@/components/AvatarVoz.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import EstrelasDaNota from '@/components/avaliacoes/EstrelasDaNota.vue'
-import { dataDaAvaliacao, textoLongo } from '@/utils/listaAvaliacoes'
+import { dataDaAvaliacao, estrelasComVirgula, notaEmEstrelas, textoLongo } from '@/utils/listaAvaliacoes'
 
 const props = defineProps({
   avaliacao: { type: Object, required: true },
@@ -52,10 +52,10 @@ const quando = computed(() => dataDaAvaliacao(a.value.atualizadoEm))
       </header>
 
       <div class="notas d-flex align-center flex-wrap gap-sx">
-        <EstrelasDaNota :nota="a.nota" class="estrelas" />
-        <span class="nota-numero">{{ a.nota }}/10</span>
-        <span v-if="a.notaDublagem" class="nota-dublagem d-inline-flex align-center gap-sx" title="Nota da dublagem, de 1 a 5">
-          <IconeApp nome="microfone" />Dublagem {{ a.notaDublagem }}/5
+        <EstrelasDaNota :valor="notaEmEstrelas(a.nota) || 0" class="estrelas-item" />
+        <span class="nota-numero">{{ estrelasComVirgula(notaEmEstrelas(a.nota)) }}</span>
+        <span v-if="a.notaDublagem" class="nota-dublagem d-inline-flex align-center gap-sx" title="Nota da dublagem, de 5 estrelas">
+          <IconeApp nome="microfone" />Dublagem <b class="nota-numero">{{ estrelasComVirgula(a.notaDublagem) }}</b>
         </span>
       </div>
 
@@ -95,7 +95,7 @@ const quando = computed(() => dataDaAvaliacao(a.value.atualizadoEm))
 .ver-mais { justify-self: start; color: var(--cream); }
 
 .notas { font-family: var(--ui); }
-.estrelas { font-size: 14px; }
+.estrelas-item { font-size: 14px; }
 .nota-numero { color: var(--gold); font-size: 12px; font-weight: 800; }
 .nota-dublagem { color: var(--muted); font-size: 12px; font-weight: 700; }
 .nota-dublagem svg { width: 14px; height: 14px; stroke: var(--gold); stroke-width: 1.8; }

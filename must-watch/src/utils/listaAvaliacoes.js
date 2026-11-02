@@ -29,11 +29,29 @@ export function ordenarAvaliacoes(lista = [], modo = 'relevantes') {
   return recentes.sort((a, b) => peso(b) - peso(a)) // o sort é estável: dentro do grupo, a data manda
 }
 
-/* a nota de 0 a 10 em 5 estrelas: 7 → cheia, cheia, cheia, meia, vazia */
-export function estrelasDaNota(nota) {
-  const n = Math.max(0, Math.min(10, Number(nota) || 0)) / 2
+/*
+ * Estrelas: a pessoa dá de meia a 5 estrelas (de meia em meia). No banco a nota continua um
+ * inteiro de 0 a 10 — cada meia estrela vale 1 —, então nada antigo muda e as contas que usam
+ * a nota (média dos episódios, "Quero ver hoje"…) seguem iguais. A da dublagem já é guardada
+ * em estrelas (utils/notaDublagem.js).
+ */
+export const notaEmEstrelas = (nota) => (nota === null || nota === undefined || nota === '' || !Number.isFinite(Number(nota)) ? null : Math.max(0, Math.min(10, Number(nota))) / 2)
+export const estrelasEmNota = (estrelas) => (Number(estrelas) > 0 ? Math.min(10, Math.round(Number(estrelas) * 2)) : null)
+
+/* 3,5 estrelas → cheia, cheia, cheia, meia, vazia */
+export function estrelasDe(valor) {
+  const n = Math.max(0, Math.min(5, Number(valor) || 0))
   return [0, 1, 2, 3, 4].map((i) => (n - i >= 1 ? 'cheia' : n - i >= 0.5 ? 'meia' : 'vazia'))
 }
+
+/* "4" / "4,5" */
+export const estrelasComVirgula = (valor) => (valor === null || valor === undefined ? '' : String(Math.round(Number(valor) * 2) / 2).replace('.', ','))
+
+/* o valor ao tocar na estrela "posicao" (1 a 5): na metade esquerda, meia; na direita, inteira */
+export const valorNaEstrela = (posicao, fracao) => (fracao < 0.5 ? posicao - 0.5 : posicao)
+
+/* setas do teclado: de meia em meia, entre meia e 5 */
+export const passoDeEstrela = (valor, direcao) => Math.max(0.5, Math.min(5, (Number(valor) || 0) + direcao * 0.5))
 
 /* "hoje", "ontem", "há 3 dias" na primeira semana; depois "12 de out." ("… de 2025" em outro ano) */
 export function dataDaAvaliacao(valor, agora = Date.now()) {

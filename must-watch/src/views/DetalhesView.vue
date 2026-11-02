@@ -24,7 +24,6 @@ import ModaisDublagem from '@/components/titulo/ModaisDublagem.vue'
 import AoVivoPluto from '@/components/titulo/AoVivoPluto.vue'
 import AssistirDominioPublico from '@/components/titulo/AssistirDominioPublico.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
-import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
 import { imagem, imagemFundo, srcsetBanner } from '@/services/tmdb/imagens'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
@@ -37,6 +36,8 @@ import { dadosDaSerie, dadosDoFilme, nomeDeArquivo, notasDosEpisodios } from '@/
 import { useImportacaoAutomatica } from '@/composables/useImportacaoAutomatica'
 import { useTitulo } from '@/composables/useTitulo'
 import { useAcoesTitulo } from '@/composables/useAcoesTitulo'
+import { pedirAvaliacao } from '@/composables/useMinhaAvaliacao'
+import { estrelasComVirgula, notaEmEstrelas } from '@/utils/listaAvaliacoes'
 import { useBannerTitulo } from '@/composables/useBannerTitulo'
 import { useProgressoDaSerie } from '@/composables/useProgressoDaSerie'
 import { corMetacritic, metaDoTitulo } from '@/utils/titulo'
@@ -122,6 +123,12 @@ const banner = reactive(useBannerTitulo(midia))
 function abrirDetalhes() {
   aba.value = 'detalhes'
   abasTitulo.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+// "Avaliar" do topo: a caixa de avaliar fica na seção de avaliações, no fim da aba Detalhes
+function abrirAvaliacao() {
+  aba.value = 'detalhes'
+  pedirAvaliacao()
 }
 
 // Faixa "Conheça os dubladores": vai para a aba Elenco e sobe até as abas
@@ -219,7 +226,6 @@ const temporadasAcompanhaveis = computed(() => temporadasParaAcompanhar(midia.va
 const {
   naLista,
   visto, notaPessoal, avaliacaoAtual, marcandoComo, clicarAssistido, confirmarNota,
-  painelAvaliacoes, abrirAvaliacao,
   pausada,
   vendoMaisAcoes, maisAcoes, maisAtivo, escolherMaisAcao, editandoPluto, versaoPluto, editandoLegenda,
   compartilhar,
@@ -391,7 +397,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
                 @click="clicarAssistido"
               ><IconeApp nome="visto-circulo" /></AcaoIcone>
               <AcaoIcone
-                :rotulo="avaliacaoAtual ? `Nota ${avaliacaoAtual.nota}` : 'Avaliar'"
+                :rotulo="avaliacaoAtual ? `Nota ${estrelasComVirgula(notaEmEstrelas(avaliacaoAtual.nota))}` : 'Avaliar'"
                 :ativa="Boolean(avaliacaoAtual)"
                 :titulo="avaliacaoAtual ? 'Editar sua avaliação' : 'Avaliar e escrever uma análise'"
                 @click="abrirAvaliacao()"
@@ -450,7 +456,6 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             :nota-pessoal="notaPessoal"
             @importar="modais?.abrir('importar')"
             @ver-dublados="abrirElencoDublado"
-            @avaliar="abrirAvaliacao"
           />
 
           <AbaNovidades
@@ -480,9 +485,6 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             @auto-importar="importarAutomaticamente(midia)"
           />
 
-
-          <!-- só o modal de avaliar (o "Avaliar" do topo); a lista fica na seção da aba Detalhes -->
-          <PainelAvaliacoes ref="painelAvaliacoes" :key="midia.chave" :chave="midia.chave" :titulo="midia.titulo" />
         </template>
       </main>
     </template>

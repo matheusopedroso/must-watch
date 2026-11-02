@@ -1,6 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dataDaAvaliacao, estrelasDaNota, ordenarAvaliacoes, perguntaDaAvaliacao, textoLongo } from '@/utils/listaAvaliacoes'
+import {
+  dataDaAvaliacao, estrelasComVirgula, estrelasDe, estrelasEmNota, notaEmEstrelas, ordenarAvaliacoes, passoDeEstrela,
+  perguntaDaAvaliacao, textoLongo, valorNaEstrela,
+} from '@/utils/listaAvaliacoes'
 
 const lista = [
   { id: 'a', atualizadoEm: 100, descricao: '' },
@@ -17,12 +20,30 @@ test('ordem: relevantes (a sua, com texto, com spoiler, só nota) e recentes', (
   assert.equal(lista[0].id, 'a') // não mexe na lista original
 })
 
-test('nota de 0 a 10 em 5 estrelas, com meia', () => {
-  assert.deepEqual(estrelasDaNota(7), ['cheia', 'cheia', 'cheia', 'meia', 'vazia'])
-  assert.deepEqual(estrelasDaNota(10), ['cheia', 'cheia', 'cheia', 'cheia', 'cheia'])
-  assert.deepEqual(estrelasDaNota(0), ['vazia', 'vazia', 'vazia', 'vazia', 'vazia'])
-  assert.deepEqual(estrelasDaNota(1), ['meia', 'vazia', 'vazia', 'vazia', 'vazia'])
-  assert.deepEqual(estrelasDaNota(null), estrelasDaNota(0))
+test('estrelas: de meia em meia, guardadas de 0 a 10', () => {
+  assert.deepEqual(estrelasDe(3.5), ['cheia', 'cheia', 'cheia', 'meia', 'vazia'])
+  assert.deepEqual(estrelasDe(5), ['cheia', 'cheia', 'cheia', 'cheia', 'cheia'])
+  assert.deepEqual(estrelasDe(0.5), ['meia', 'vazia', 'vazia', 'vazia', 'vazia'])
+  assert.deepEqual(estrelasDe(null), ['vazia', 'vazia', 'vazia', 'vazia', 'vazia'])
+  // a nota do banco (0 a 10) ↔ estrelas
+  assert.equal(notaEmEstrelas(7), 3.5)
+  assert.equal(notaEmEstrelas(0), 0)
+  assert.equal(notaEmEstrelas(null), null)
+  assert.equal(estrelasEmNota(3.5), 7)
+  assert.equal(estrelasEmNota(5), 10)
+  assert.equal(estrelasEmNota(0), null)
+  assert.equal(estrelasComVirgula(4.5), '4,5')
+  assert.equal(estrelasComVirgula(4), '4')
+})
+
+test('escolher estrelas: metade da estrela e setas', () => {
+  assert.equal(valorNaEstrela(4, 0.2), 3.5)
+  assert.equal(valorNaEstrela(4, 0.8), 4)
+  assert.equal(valorNaEstrela(1, 0.1), 0.5)
+  assert.equal(passoDeEstrela(3, 1), 3.5)
+  assert.equal(passoDeEstrela(5, 1), 5)
+  assert.equal(passoDeEstrela(0.5, -1), 0.5)
+  assert.equal(passoDeEstrela(null, 1), 0.5)
 })
 
 test('data: relativa na primeira semana, depois o dia', () => {

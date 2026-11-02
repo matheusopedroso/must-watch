@@ -1,0 +1,14 @@
+/*
+ * Estrelas com meia: a apagada embaixo e a dourada por cima, cortada em 0, 50% ou 100%.
+ * Acompanham o tamanho da letra (1em). Quem monta: avaliacoes/EstrelasDaNota.vue (mostrar) e
+ * avaliacoes/SeletorEstrelas.vue (escolher); o estado de cada uma vem de utils/listaAvaliacoes.js
+ * (estrelasDe).
+ *   <span class="estrelas"><span class="estrela meia"><svg class="estrela-fundo"/><span class="estrela-cheio"><svg/></span></span>…</span>
+ */
+.estrelas { display: inline-flex; align-items: center; gap: 2px; line-height: 1; }
+.estrela { position: relative; display: inline-block; width: 1em; height: 1em; flex: 0 0 auto; }
+.estrela svg { display: block; width: 1em; height: 1em; fill: currentColor; stroke: none; }
+.estrela-fundo { color: rgba(var(--cream-rgb), 0.18); }
+.estrela-cheio { position: absolute; inset: 0; width: 0; overflow: hidden; color: var(--gold); }
+.estrela.meia .estrela-cheio { width: 50%; }
+.estrela.cheia .estrela-cheio { width: 100%; }

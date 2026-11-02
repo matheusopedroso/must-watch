@@ -1,13 +1,16 @@
-/* Nota da dublagem (1 a 5, opcional) junto da avaliação */
+/* Nota da dublagem (meia a 5 estrelas, opcional) junto da avaliação */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mediaComVirgula, mediaDaDublagem, notaDublagemValida, rotuloNotaDublagem } from '@/utils/notaDublagem'
 
-test('só inteiros de 1 a 5; o resto é "não vi dublado"', () => {
+test('de meia a 5, de meia em meia; o resto é "não vi dublado"', () => {
   assert.equal(notaDublagemValida(4), 4)
   assert.equal(notaDublagemValida('5'), 5)
-  for (const v of [0, 6, 3.5, null, undefined, '', 'boa']) assert.equal(notaDublagemValida(v), null, String(v))
+  assert.equal(notaDublagemValida(3.5), 3.5)
+  assert.equal(notaDublagemValida(0.5), 0.5)
+  for (const v of [0, 6, 3.2, 5.5, null, undefined, '', 'boa']) assert.equal(notaDublagemValida(v), null, String(v))
   assert.equal(rotuloNotaDublagem(5), 'Excelente')
+  assert.equal(rotuloNotaDublagem(3.5), 'Boa')
   assert.equal(rotuloNotaDublagem(null), '')
 })
 

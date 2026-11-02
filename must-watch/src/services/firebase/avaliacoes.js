@@ -57,7 +57,7 @@ export async function salvarAvaliacaoPublicaFirebase(uid, chave, avaliacao, perf
       userId: uid,
       chave: String(chave),
       nota,
-      // a nota da dublagem (1 a 5) ou null: "não vi dublado" (utils/notaDublagem.js)
+      // a nota da dublagem (meia a 5 estrelas) ou null: "não vi dublado" (utils/notaDublagem.js)
       notaDublagem: notaDublagemValida(avaliacao.notaDublagem),
       tags,
       descricao,

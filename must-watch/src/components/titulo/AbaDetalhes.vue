@@ -34,7 +34,7 @@ const props = defineProps({
   visto: { type: String, default: null },           // 'hoje' | 'antes' | null
   notaPessoal: { type: Number, default: null },
 })
-const emit = defineEmits(['importar', 'ver-dublados', 'avaliar'])
+const emit = defineEmits(['importar', 'ver-dublados'])
 
 const dublagens = useDublagensStore()
 const vendoPremios = ref(false)
@@ -165,7 +165,7 @@ const idRoteiro = (nome) => props.midia.idsRoteiro?.[nome] || null
   <TemasTitulo :midia="midia" />
 
   <!-- avaliações da comunidade (antes eram uma aba) -->
-  <SecaoAvaliacoes :chave="midia.chave" :titulo="midia.titulo" :rotulo="midia.tipo === 'serie' ? 'série' : 'filme'" @avaliar="emit('avaliar')" />
+  <SecaoAvaliacoes :chave="midia.chave" :titulo="midia.titulo" :rotulo="midia.tipo === 'serie' ? 'série' : 'filme'" />
 
   <p class="situacao">
     <template v-if="visto">

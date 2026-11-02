@@ -20,6 +20,11 @@ service cloud.firestore {
         && (request.auth.token.get('testador', false) == true || request.auth.token.get('admin', false) == true);
     }
 
+    // estrelas de meia em meia, de 0,5 a 5 (a nota da dublagem nas avaliações; as antigas, inteiros de 1 a 5, continuam valendo)
+    function estrelasValidas(v) {
+      return v is number && v >= 0.5 && v <= 5 && math.floor(v * 2) == v * 2;
+    }
+
     // Conta de verdade (Google), não a anônima criada automaticamente para todo visitante
     function contaReal() {
       return request.auth != null
@@ -97,7 +102,7 @@ service cloud.firestore {
         && request.resource.data.nota >= 0
         && request.resource.data.nota <= 10
         && (!('notaDublagem' in request.resource.data) || request.resource.data.notaDublagem == null
-          || (request.resource.data.notaDublagem is int && request.resource.data.notaDublagem >= 1 && request.resource.data.notaDublagem <= 5))
+          || estrelasValidas(request.resource.data.notaDublagem))
         && request.resource.data.tags is list
         && request.resource.data.tags.size() <= 20
         && request.resource.data.descricao is string
@@ -117,7 +122,7 @@ service cloud.firestore {
         && request.resource.data.nota >= 0
         && request.resource.data.nota <= 10
         && (!('notaDublagem' in request.resource.data) || request.resource.data.notaDublagem == null
-          || (request.resource.data.notaDublagem is int && request.resource.data.notaDublagem >= 1 && request.resource.data.notaDublagem <= 5))
+          || estrelasValidas(request.resource.data.notaDublagem))
         && request.resource.data.tags is list
         && request.resource.data.tags.size() <= 20
         && request.resource.data.descricao is string

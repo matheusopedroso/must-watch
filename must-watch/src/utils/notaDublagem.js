@@ -1,6 +1,7 @@
 /*
- * Nota da dublagem: junto da avaliação do título, a pessoa pode dar de 1 a 5 só para a dublagem
- * (ou deixar em branco: "não vi dublado"). Fica no mesmo documento da avaliação
+ * Nota da dublagem: junto da avaliação do título, a pessoa pode dar de meia a 5 estrelas (de meia
+ * em meia) só para a dublagem (ou deixar em branco: "não vi dublado"). As antigas eram inteiros de
+ * 1 a 5 e continuam valendo. Fica no mesmo documento da avaliação
  * (avaliacoesPublicas/{obra}/itens/{uid}.notaDublagem) — nenhuma leitura a mais.
  * Testes em tests/nota-dublagem.test.mjs.
  */
@@ -12,13 +13,17 @@ export const NOTAS_DUBLAGEM = [
   { valor: 5, rotulo: 'Excelente' },
 ]
 
-/* 1 a 5 (inteiro) ou null */
+/* de 0,5 a 5, de meia em meia, ou null */
 export const notaDublagemValida = (valor) => {
   const n = Number(valor)
-  return valor !== null && valor !== '' && Number.isInteger(n) && n >= 1 && n <= 5 ? n : null
+  return valor !== null && valor !== '' && Number.isInteger(n * 2) && n >= 0.5 && n <= 5 ? n : null
 }
 
-export const rotuloNotaDublagem = (valor) => NOTAS_DUBLAGEM.find((n) => n.valor === notaDublagemValida(valor))?.rotulo || ''
+/* "Boa" (a meia estrela arredonda para cima: 3,5 → Boa) */
+export const rotuloNotaDublagem = (valor) => {
+  const n = notaDublagemValida(valor)
+  return n === null ? '' : NOTAS_DUBLAGEM.find((x) => x.valor === Math.ceil(n))?.rotulo || ''
+}
 
 /* das avaliações visíveis, as que deram nota à dublagem → { media (1 casa) | null, total } */
 export function mediaDaDublagem(avaliacoes = []) {

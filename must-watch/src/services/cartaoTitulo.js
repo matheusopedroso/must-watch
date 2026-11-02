@@ -8,7 +8,7 @@
  *   │ │pôster│  Título grande          │
  *   │ │      │  Gênero / série         │
  *   │ │      │  2019 · 2H 12MIN        │
- *   │ └──────┘  ★ 9/10 · tags/progresso│
+ *   │ └──────┘  ★ 4,5/5 · tags/progresso│
  *   │ [ com a voz de · dublador ]      │
  *   │ Compartilhado por      [logo]    │
  *   └────────────────────────────────┘
@@ -18,6 +18,7 @@
  * services/cartaoImagem.js. Nada aqui lê do banco.
  */
 import { TAMANHOS, textoDaMedia } from '@/utils/cartaoCompartilhar'
+import { estrelasComVirgula, notaEmEstrelas } from '@/utils/listaAvaliacoes'
 import {
   CREME, FONTE_TITULO, FONTE_UI, LOGO_APP, ancorarEmbaixo, blocoDaVoz, carregarImagem, corComAlfa, corDoFundo,
   desenharEmPng, esperarFontes, estrela, etiqueta, fundoComCena, imagemComMoldura, linhaEspacada, proximoQuadro,
@@ -51,21 +52,22 @@ function colunaDeTexto(ctx, d, x, y, largura, cor, desenhar) {
     escrever(() => linhaEspacada(ctx, d.linha, x, yy, cor))
   }
 
-  // a nota da pessoa (ou a média dos episódios): estrela, o número e o "/10"
+  // a nota da pessoa (ou a média dos episódios), em estrelas: estrela, o número e o "/5"
+  // (no banco a nota é de 0 a 10, cada meia estrela vale 1 — utils/listaAvaliacoes.js)
   if (d.nota !== null || d.media) {
     altura += 92
     const yy = y + altura
     escrever(() => {
       estrela(ctx, x + 26, yy - 22, 26, cor)
-      const numero = d.nota !== null ? String(d.nota) : textoDaMedia(d.media.media)
+      const numero = d.nota !== null ? estrelasComVirgula(notaEmEstrelas(d.nota)) : textoDaMedia(Math.round(d.media.media * 5) / 10)
       ctx.font = `800 64px ${FONTE_TITULO}`
       ctx.fillStyle = CREME
       ctx.fillText(numero, x + 68, yy)
       const ln = ctx.measureText(numero).width
       ctx.font = `700 30px ${FONTE_UI}`
       ctx.fillStyle = 'rgba(244, 237, 224, 0.55)'
-      ctx.fillText('/10', x + 68 + ln + 8, yy)
-      const l10 = ctx.measureText('/10').width
+      ctx.fillText('/5', x + 68 + ln + 8, yy)
+      const l10 = ctx.measureText('/5').width
       const legenda = d.nota !== null ? 'MINHA NOTA' : `MINHA MÉDIA · ${d.media.quantos} ${d.media.quantos === 1 ? 'EPISÓDIO' : 'EPISÓDIOS'}`
       rotulo(ctx, legenda, x + 68 + ln + 8 + l10 + 24, yy - 6, 22)
     })

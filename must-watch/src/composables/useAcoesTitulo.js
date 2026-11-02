@@ -65,10 +65,6 @@ export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false),
     ui.avisar('Salvo em Assistidos ✓')
   }
 
-  /* "Avaliar" do topo: abre o modal do painel (a lista de avaliações é uma seção da aba Detalhes) */
-  const painelAvaliacoes = ref(null)
-  const abrirAvaliacao = () => painelAvaliacoes.value?.abrirAvaliacao()
-
   /* ── pausar, esconder ─────────────────────────────────────────────────────── */
 
   /* pausar série: some do Continuar Assistindo e de "Suas estreias" até retomar */
@@ -143,7 +139,6 @@ export function useAcoesTitulo(midia, { podeGerarImagem = computed(() => false),
   return {
     naLista,
     visto, notaPessoal, avaliacaoAtual, marcandoComo, clicarAssistido, confirmarNota,
-    painelAvaliacoes, abrirAvaliacao,
     pausada,
     vendoMaisAcoes, maisAcoes, maisAtivo, escolherMaisAcao, editandoPluto, versaoPluto, editandoLegenda,
     compartilhar,

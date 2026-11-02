@@ -36,7 +36,6 @@ import OndeAssistir from '@/components/OndeAssistir.vue'
 import GaleriaImagens from '@/components/GaleriaImagens.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
-import PainelAvaliacoes from '@/components/PainelAvaliacoes.vue'
 import CartaoPessoa from '@/components/CartaoPessoa.vue'
 import TagPessoa from '@/components/TagPessoa.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
@@ -45,6 +44,8 @@ import SecaoAvaliacoes from '@/components/titulo/SecaoAvaliacoes.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import SinopseBanner from '@/components/banner/SinopseBanner.vue'
 import { useJaAbriu } from '@/composables/useJaAbriu'
+import { pedirAvaliacao } from '@/composables/useMinhaAvaliacao'
+import { estrelasComVirgula, notaEmEstrelas } from '@/utils/listaAvaliacoes'
 import ReacoesEpisodio from '@/components/ReacoesEpisodio.vue'
 
 /* modais que baixam no primeiro uso (useJaAbriu), não com a página */
@@ -120,11 +121,10 @@ function escolherMaisAcao(acao) {
 
 /* ── avaliações ─────────────────────────────────────────────────────────────── */
 
-const painelAvaliacoes = ref(null)
-// "Avaliar" do topo: o modal do painel (a lista fica na seção da aba Detalhes)
-async function abrirAvaliacao() {
-  if (!(await ui.exigirLogin('avaliar', () => painelAvaliacoes.value?.abrirAvaliacao()))) return
-  painelAvaliacoes.value?.abrirAvaliacao()
+// "Avaliar" do topo: a caixa de avaliar fica na seção de avaliações, no fim da aba Detalhes
+function abrirAvaliacao() {
+  aba.value = 'detalhes'
+  pedirAvaliacao()
 }
 const minhaAvaliacao = computed(() => (chaveEpisodio.value ? avaliacoes.obter(chaveEpisodio.value) : null))
 const tituloAvaliacao = computed(() => tituloDaAvaliacao({
@@ -289,7 +289,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
                 <IconeApp nome="visto-circulo" />
               </AcaoIcone>
               <AcaoIcone
-                :rotulo="minhaAvaliacao ? `Sua nota: ${minhaAvaliacao.nota}` : 'Avaliar'"
+                :rotulo="minhaAvaliacao ? `Sua nota: ${estrelasComVirgula(notaEmEstrelas(minhaAvaliacao.nota))}` : 'Avaliar'"
                 :ativa="Boolean(minhaAvaliacao)"
                 :titulo="minhaAvaliacao ? 'Editar sua avaliação' : 'Avaliar o episódio'"
                 @click="abrirAvaliacao()"
@@ -346,7 +346,6 @@ const montarCartao = useJaAbriu(cartaoAberto)
           :chave="chaveEpisodio"
           :titulo="tituloAvaliacao"
           rotulo="episódio"
-          @avaliar="abrirAvaliacao"
         />
 
         <section v-else-if="aba === 'elenco'" class="painel elenco-painel">
@@ -375,14 +374,6 @@ const montarCartao = useJaAbriu(cartaoAberto)
 
           <BotaoCarregarMais v-if="podeCarregarMais" :restantes="quantidadeRestante" @carregar="carregarMais" />
         </section>
-
-        <!-- só o modal de avaliar (o "Avaliar" do topo); a lista fica na seção da aba Detalhes -->
-        <PainelAvaliacoes
-          v-if="chaveEpisodio"
-          ref="painelAvaliacoes"
-          :chave="chaveEpisodio"
-          :titulo="tituloAvaliacao"
-        />
 
       </main>
     </template>

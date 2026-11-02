@@ -1,9 +1,9 @@
 <script setup>
 /*
  * Avaliações como seção (no fim da aba Detalhes do título e do episódio):
- *   cabeçalho   "Avaliações", quantas, a média (★ 8,4) e a da dublagem (1 a 5, de quem deu)
- *   caixa       a sua foto e "O que você achou do filme?": abre o modal de avaliar da página
- *               (@avaliar → PainelAvaliacoes). Já avaliou: a sua nota e "Editar"
+ *   cabeçalho   "Avaliações", quantas, a média em estrelas (★ 4,1 de 5) e a da dublagem
+ *   caixa       avaliar ali mesmo, sem modal: components/avaliacoes/CaixaAvaliacao.vue. O "Avaliar"
+ *               do topo da página pede a caixa (composables/useMinhaAvaliacao.js → pedirAvaliacao)
  *   lista       Relevantes (a sua, as com comentário, as só com nota) | Recentes; 5 de início e
  *               "Ver mais" de 10 em 10. Cada uma: components/avaliacoes/ItemAvaliacao.vue
  * Só busca quando a seção chega perto da tela (1 leitura, guardada 10 min pela store). Visitante
@@ -15,27 +15,25 @@ import { useIntersectionObserver } from '@vueuse/core'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
-import AvatarConta from '@/components/AvatarConta.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import NotaEstrela from '@/components/NotaEstrela.vue'
-import EstrelasDaNota from '@/components/avaliacoes/EstrelasDaNota.vue'
+import CaixaAvaliacao from '@/components/avaliacoes/CaixaAvaliacao.vue'
 import ItemAvaliacao from '@/components/avaliacoes/ItemAvaliacao.vue'
+import { aoPedirAvaliacao } from '@/composables/useMinhaAvaliacao'
 import { mediaComVirgula, mediaDaDublagem } from '@/utils/notaDublagem'
-import {
-  AVALIACOES_A_MAIS, AVALIACOES_POR_VEZ, MODOS_AVALIACOES, ordenarAvaliacoes, perguntaDaAvaliacao,
-} from '@/utils/listaAvaliacoes'
+import { AVALIACOES_A_MAIS, AVALIACOES_POR_VEZ, MODOS_AVALIACOES, ordenarAvaliacoes } from '@/utils/listaAvaliacoes'
 
 const props = defineProps({
   chave: { type: String, required: true },
   titulo: { type: String, default: '' },
   rotulo: { type: String, default: 'título' }, // "filme", "série", "episódio"
 })
-const emit = defineEmits(['avaliar'])
 
 const avaliacoes = useAvaliacoesStore()
 const conta = useContaStore()
 const ui = useUiStore()
 const secao = ref(null)
+const caixa = ref(null)
 const carregada = ref(false)
 const carregando = ref(false)
 const modo = ref('relevantes')
@@ -48,16 +46,13 @@ const todas = computed(() => avaliacoes.publicasPara(props.chave))
 const visiveis = computed(() => todas.value.filter((a) => !a.oculto))
 const media = computed(() => {
   const notas = visiveis.value.map((a) => Number(a.nota)).filter(Number.isFinite)
-  return notas.length ? notas.reduce((s, n) => s + n, 0) / notas.length : null
+  // a nota fica de 0 a 10 no banco: a média sai em estrelas (de 5)
+  return notas.length ? notas.reduce((s, n) => s + n, 0) / notas.length / 2 : null
 })
 const dublagem = computed(() => mediaDaDublagem(visiveis.value))
 const ordenadas = computed(() => ordenarAvaliacoes(todas.value, modo.value))
 const mostradas = computed(() => ordenadas.value.slice(0, limite.value))
 const restantes = computed(() => Math.max(0, ordenadas.value.length - limite.value))
-
-// a sua (a do aparelho vale antes de a lista chegar)
-const minha = computed(() => avaliacoes.obter(props.chave))
-const pergunta = computed(() => perguntaDaAvaliacao(props.rotulo))
 
 async function carregar() {
   if (carregada.value || !props.chave) return
@@ -68,6 +63,8 @@ async function carregar() {
 useIntersectionObserver(secao, ([e]) => { if (e?.isIntersecting) carregar() }, { rootMargin: '400px 0px' })
 watch(() => props.chave, () => { carregada.value = false; limite.value = AVALIACOES_POR_VEZ; modo.value = 'relevantes' })
 watch(modo, () => { limite.value = AVALIACOES_POR_VEZ })
+// o "Avaliar" do topo da página: abre a caixa e rola até ela
+aoPedirAvaliacao(() => caixa.value?.abrir())
 
 async function moderar(item) {
   if (!ehAdmin.value || moderando.value) return
@@ -89,25 +86,14 @@ async function moderar(item) {
         Avaliações<span v-if="visiveis.length" class="contagem">{{ visiveis.length }}</span>
       </h2>
       <p v-if="media !== null" class="resumo d-flex align-center flex-wrap gap-default">
-        <NotaEstrela class="media" title="Média das notas, de 0 a 10">{{ mediaComVirgula(media) }}</NotaEstrela>
-        <span v-if="dublagem.media !== null" class="d-inline-flex align-center gap-sx" :title="`${dublagem.total} ${dublagem.total === 1 ? 'nota' : 'notas'} da dublagem, de 1 a 5`">
+        <NotaEstrela class="media" title="Média das notas, de 5 estrelas">{{ mediaComVirgula(media) }}</NotaEstrela>
+        <span v-if="dublagem.media !== null" class="d-inline-flex align-center gap-sx" :title="`${dublagem.total} ${dublagem.total === 1 ? 'nota' : 'notas'} da dublagem, de 5 estrelas`">
           <IconeApp nome="microfone" class="icone-dublagem" />Dublagem <b class="media">{{ mediaComVirgula(dublagem.media) }}</b>
         </span>
       </p>
     </header>
 
-    <!-- a caixa de avaliar: parece um campo, abre o modal da página -->
-    <div class="caixa-avaliar d-flex align-center gap-default p-default radius-default">
-      <span class="foto-conta radius-full"><AvatarConta /></span>
-      <button class="campo-falso" type="button" @click="emit('avaliar')">
-        <template v-if="minha">
-          <span class="d-inline-flex align-center gap-sx">Sua nota <EstrelasDaNota :nota="minha.nota ?? 0" /> <b>{{ minha.nota }}/10</b></span>
-          <span v-if="!minha.descricao" class="dica-texto">· conte o que achou</span>
-        </template>
-        <template v-else>{{ pergunta }}</template>
-      </button>
-      <button class="btn primary radius-md small" type="button" @click="emit('avaliar')">{{ minha ? 'Editar' : 'Avaliar' }}</button>
-    </div>
+    <CaixaAvaliacao ref="caixa" :chave="chave" :rotulo="rotulo" />
 
     <template v-if="todas.length">
       <div v-if="todas.length > 1" class="d-flex m-t-sm">
@@ -132,7 +118,7 @@ async function moderar(item) {
           :avaliacao="a"
           :admin="ehAdmin"
           :moderando="moderando === a.id"
-          @editar="emit('avaliar')"
+          @editar="caixa?.abrir()"
           @moderar="moderar"
         />
       </div>
@@ -153,21 +139,5 @@ async function moderar(item) {
 .media { color: var(--gold); font-weight: 800; }
 .icone-dublagem { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--gold); stroke-width: 1.8; }
 
-/* a caixa: o mesmo vidro claro dos cartões, a foto da conta e o "campo" */
-.caixa-avaliar { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.03); }
-.foto-conta { display: grid; place-items: center; flex: 0 0 auto; width: 40px; height: 40px; overflow: hidden; background: rgba(var(--cream-rgb), 0.08); }
-.foto-conta :deep(svg) { width: 24px; height: 24px; }
-.campo-falso {
-  flex: 1 1 auto; min-width: 0; padding: 8px 0; border: 0; background: none; cursor: text; text-align: left;
-  color: var(--muted); font-family: var(--ui); font-size: 14px;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.campo-falso:hover { color: var(--cream); }
-.campo-falso b { color: var(--gold); }
-.dica-texto { margin-left: 8px; }
-
 .vazio { color: var(--muted); font-size: 13px; }
-@media (max-width: 560px) {
-  .dica-texto { display: none; }
-}
 </style>
