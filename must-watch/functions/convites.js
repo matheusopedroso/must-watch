@@ -65,4 +65,4 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   })
 }
 
-module.exports = { registrar, resgatesDosConvites, atividadePorCanal }
+module.exports = { registrar, resgatesDosConvites, atividadePorCanal, slugCanal }

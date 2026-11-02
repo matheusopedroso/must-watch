@@ -1,16 +1,25 @@
 <script setup>
 /*
  * Admin → Divulgação → Lista de espera: quem pediu convite (components/app/FormListaEspera.vue), por ordem de
- * chegada. "Convidar" gera um código de 1 uso (30 dias) com o canal do pedido, marca o pedido
- * como convidado e deixa a mensagem pronta (copiar, ou abrir o e-mail já escrito). Mesmo
- * e-mail em mais de um pedido aparece marcado. Regras: utils/listaEspera.js. 1 consulta.
+ * chegada, com a foto e o e-mail da conta Google.
+ *   Aprovar    (pedido com a conta Google) libera o acesso direto na conta, sem código (função
+ *              aprovarPedidoConvite, functions/listaEspera.js): a pessoa entra ao abrir o app e vê
+ *              "Você foi aceito". O aviso por e-mail ainda é à mão: "Copiar aviso" / "Abrir e-mail" e,
+ *              mandado, "Já avisei" — até lá o aprovado continua aqui (aviso 'pendente').
+ *   Convidar   (pedido antigo, sem conta) gera um código de 1 uso (30 dias) com o canal do pedido e
+ *              deixa a mensagem pronta.
+ * Mesmo e-mail em mais de um pedido aparece marcado. Regras: utils/listaEspera.js. 1 consulta.
  */
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
-import { listarPedidosConvite, marcarPedidoConvite } from '@/repositorios/listaEspera'
+import AvatarVoz from '@/components/AvatarVoz.vue'
+import { aprovarPedidoConvite, listarPedidosConvite, marcarAvisoPedido, marcarPedidoConvite } from '@/repositorios/listaEspera'
 import { criarConvite } from '@/repositorios/convites'
 import { useUiStore } from '@/stores/ui'
-import { canalDoPedido, linkDoConvite, mailtoDoConvite, marcarRepetidos, mensagemDoConvite, rotuloDoCanal } from '@/utils/listaEspera'
+import {
+  canalDoPedido, linkDeEntrar, linkDoConvite, mailtoDaAprovacao, mailtoDoConvite, marcarRepetidos, mensagemDeAprovacao,
+  mensagemDoConvite, pedidoComGoogle, rotuloDoCanal,
+} from '@/utils/listaEspera'
 
 const ui = useUiStore()
 const pedidos = ref([])
@@ -53,6 +62,34 @@ async function convidar(p) {
   }
 }
 
+/* conta Google: libera o acesso na conta (sem código); a pessoa entra na próxima vez que abrir */
+async function aprovar(p) {
+  if (ocupado.value) return
+  ocupado.value = p.id
+  try {
+    const { codigo } = await aprovarPedidoConvite(p.id)
+    trocar(p.id, { status: 'aprovado', codigo: codigo || null, aviso: 'pendente' })
+    ui.avisar(`${p.nome} aprovado ✓ Entra direto na próxima vez que abrir o app`)
+  } catch (e) {
+    ui.avisar(`Não foi possível aprovar (${e?.message || e})`)
+  } finally {
+    ocupado.value = null
+  }
+}
+
+/* aviso de aprovação mandado à mão: sai da lista */
+async function jaAvisei(p) {
+  if (ocupado.value) return
+  ocupado.value = p.id
+  try {
+    if (await marcarAvisoPedido(p.id, 'avisado')) pedidos.value = pedidos.value.filter((x) => x.id !== p.id)
+  } catch (e) {
+    ui.avisar(`Não foi possível marcar (${e?.message || e})`)
+  } finally {
+    ocupado.value = null
+  }
+}
+
 async function arquivar(p) {
   if (ocupado.value) return
   ocupado.value = p.id
@@ -67,9 +104,10 @@ async function arquivar(p) {
 }
 
 const dadosDoConvite = (p) => ({ nome: p.nome, email: p.email, codigo: p.codigo, link: linkDoConvite(p.codigo) })
+const dadosDaAprovacao = (p) => ({ nome: p.nome, email: p.email, link: linkDeEntrar() })
 async function copiarMensagem(p) {
   try {
-    await navigator.clipboard.writeText(mensagemDoConvite(dadosDoConvite(p)))
+    await navigator.clipboard.writeText(p.status === 'aprovado' ? mensagemDeAprovacao(dadosDaAprovacao(p)) : mensagemDoConvite(dadosDoConvite(p)))
     ui.avisar('Mensagem copiada ✓')
   } catch {
     ui.avisar('Não foi possível copiar. Use "Abrir e-mail".')
@@ -82,8 +120,9 @@ async function copiarMensagem(p) {
     <section class="cartao">
       <h2>Lista de espera</h2>
       <p class="texto">
-        Quem pediu convite em "Entre na lista de espera", por ordem de chegada. Convidar gera um código de 1 uso, válido por
-        30 dias, com o canal de onde a pessoa veio; depois é só mandar a mensagem pronta.
+        Quem pediu em "Entre na lista de espera", por ordem de chegada. Com a conta Google, Aprovar libera o acesso direto
+        nela: a pessoa entra na próxima vez que abrir o app e vê que foi aceita (o aviso por e-mail, por enquanto, é à mão).
+        Pedidos antigos, sem conta, recebem um código em Convidar.
       </p>
       <div class="d-flex flex-wrap align-center gap-sx">
         <span class="dica">{{ carregando ? 'Carregando…' : `${pendentes} esperando` }}</span>
@@ -94,19 +133,26 @@ async function copiarMensagem(p) {
     <section class="cartao">
       <p v-if="!carregando && !lista.length" class="texto">Ninguém na lista agora.</p>
       <ul v-else class="itens d-grid gap-sx lista-limpa">
-        <li v-for="p in lista" :key="p.id" class="item" :class="{ feito: p.status === 'convidado' }">
+        <li v-for="p in lista" :key="p.id" class="item" :class="{ feito: p.status === 'convidado' || p.status === 'aprovado' }">
+          <span class="foto radius-full">
+            <img v-if="p.foto" class="img-cobrir" :src="p.foto" alt="" loading="lazy" referrerpolicy="no-referrer" />
+            <AvatarVoz v-else :nome="p.nome" redondo />
+          </span>
           <div class="info d-grid">
             <div class="d-flex flex-wrap align-center gap-sx">
               <strong>{{ p.nome }}</strong>
               <span class="selo">{{ rotuloDoCanal(canalDoPedido(p)) }}</span>
+              <span v-if="pedidoComGoogle(p)" class="selo google">conta Google</span>
+              <span v-else class="selo">sem conta</span>
               <span v-if="p.repetido" class="selo repetido">e-mail repetido</span>
               <span v-if="p.status === 'convidado'" class="selo ok">convidado</span>
+              <span v-if="p.status === 'aprovado'" class="selo ok">aprovado</span>
             </div>
             <span class="detalhe">
               <a :href="`mailto:${p.email}`">{{ p.email }}</a> · {{ quando(p.criadoEm) }}
               <template v-if="p.origem && p.origem !== p.canal"> · marcou “{{ rotuloDoCanal(p.canal) }}”</template>
             </span>
-            <span v-if="p.codigo" class="detalhe">Código <strong class="codigo">{{ p.codigo }}</strong></span>
+            <span v-if="p.codigo && p.status === 'convidado'" class="detalhe">Código <strong class="codigo">{{ p.codigo }}</strong></span>
           </div>
           <div class="acoes-item d-flex gap-sx">
             <template v-if="p.status === 'convidado'">
@@ -114,9 +160,17 @@ async function copiarMensagem(p) {
               <button class="btn-secundario" type="button" @click="copiarMensagem(p)">Copiar mensagem</button>
               <a class="btn-principal" :href="mailtoDoConvite(dadosDoConvite(p))">Abrir e-mail</a>
             </template>
+            <template v-else-if="p.status === 'aprovado'">
+              <button class="btn-secundario" type="button" @click="copiarMensagem(p)">Copiar aviso</button>
+              <a class="btn-secundario" :href="mailtoDaAprovacao(dadosDaAprovacao(p))">Abrir e-mail</a>
+              <button class="btn-principal" type="button" :disabled="ocupado === p.id" @click="jaAvisei(p)">Já avisei</button>
+            </template>
             <template v-else>
               <button class="btn-secundario" type="button" :disabled="ocupado === p.id" @click="arquivar(p)">Arquivar</button>
-              <button class="btn-principal" type="button" :disabled="ocupado === p.id" @click="convidar(p)">Convidar</button>
+              <button v-if="pedidoComGoogle(p)" class="btn-principal" type="button" :disabled="ocupado === p.id" @click="aprovar(p)">
+                {{ ocupado === p.id ? 'Aprovando…' : 'Aprovar' }}
+              </button>
+              <button v-else class="btn-principal" type="button" :disabled="ocupado === p.id" @click="convidar(p)">Convidar</button>
             </template>
           </div>
         </li>
@@ -127,19 +181,21 @@ async function copiarMensagem(p) {
 
 <style scoped>
 .item {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px;
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 16px;
   padding: 16px; border-radius: 14px; background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.07);
 }
 .item.feito { border-color: rgba(var(--gold-rgb), 0.3); }
+.foto { position: relative; width: 40px; height: 40px; overflow: hidden; background: var(--ink-2); }
 .info { min-width: 0; gap: 8px; }
 .detalhe { color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
 .detalhe a { color: inherit; }
 .codigo { color: var(--gold); letter-spacing: 0.08em; }
 .selo.repetido { border-color: rgba(var(--erro-rgb), 0.5); color: var(--erro); }
 .selo.ok { border-color: rgba(var(--teal-rgb), 0.5); color: var(--teal); }
+.selo.google { border-color: rgba(var(--gold-rgb), 0.4); color: var(--gold); }
 .acoes-item a, .acoes-item .btn-secundario { display: inline-flex; align-items: center; text-decoration: none; }
 @media (max-width: 560px) {
-  .item { grid-template-columns: minmax(0, 1fr); }
-  .acoes-item { justify-content: flex-end; }
+  .item { grid-template-columns: 40px minmax(0, 1fr); }
+  .acoes-item { grid-column: 1 / -1; justify-content: flex-end; }
 }
 </style>

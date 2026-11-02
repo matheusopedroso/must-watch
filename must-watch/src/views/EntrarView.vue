@@ -6,7 +6,9 @@
  *   resgatarConvite, que libera a conta atual (anônima ou Google).
  * Link de convite: /entrar?convite=MW-XXXX-XXXX já preenche o código.
  * Sem código (quem chega pela bio ou por um link): a lista de espera é o botão principal
- * (components/app/FormListaEspera.vue); "Tenho um código" e o Google ficam embaixo.
+ * (components/app/FormListaEspera.vue), pedida com a conta Google; "Tenho um código" e o Google
+ * ficam embaixo. Quem volta logado sem acesso: o pedido dela é conferido
+ * (composables/useMeuPedidoConvite.js) — aprovado, ela entra sozinha; pendente, vê que está na lista.
  * /entrar?lista=1 e /convite/<canal> já abrem no formulário (o "Pedir convite" do /sobre, os posts).
  */
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
@@ -16,6 +18,7 @@ import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useContaStore } from '@/stores/conta'
 import { useUiStore } from '@/stores/ui'
 import { boasVindasPendentes, cancelarBoasVindas, iniciarBoasVindas } from '@/utils/boasVindas'
+import { useMeuPedidoConvite } from '@/composables/useMeuPedidoConvite'
 
 const conta = useContaStore()
 
@@ -73,12 +76,14 @@ async function usarCodigo() {
   if (ok) ui.avisar('Acesso liberado! ✓')
 }
 
-// Google sem acesso: explica em vez de só "não fazer nada"
-const semAcessoGoogle = computed(() => conta.verificada && conta.conectadoGoogle && !conta.acesso)
+// Google sem acesso: o pedido da lista de espera dela (aprovado → entra sozinha; pendente → "na lista")
+const { pedido, conferindo, entrando, semAcessoGoogle } = useMeuPedidoConvite(() => destino.value)
+watch(pedido, (p) => { if (p && !mostrarCodigo.value) mostrarLista.value = true })
 async function entrarComGoogle() {
   if (conta.carregando) return
   await conta.entrarGoogle()
-  if (semAcessoGoogle.value) mostrarCodigo.value = true
+  // sem acesso e sem código na mão: o caminho é pedir na lista, já com a conta
+  if (semAcessoGoogle.value && !mostrarCodigo.value) mostrarLista.value = true
 }
 </script>
 
@@ -91,7 +96,7 @@ async function entrarComGoogle() {
       <p class="selo">Beta fechado</p>
       <p class="texto">
         {{ mostrarLista
-          ? 'O app está em testes com um grupo pequeno. Deixe seu e-mail: os convites saem por ordem de chegada.'
+          ? 'O app está em testes com um grupo pequeno. Peça com a sua conta Google: os pedidos são aprovados por ordem de chegada.'
           : mostrarCodigo
             ? 'O app está em testes com um grupo pequeno. Digite o código que você recebeu.'
             : 'O app está em testes com um grupo pequeno. Entre na lista de espera: os convites saem por ordem de chegada.' }}
@@ -102,7 +107,14 @@ async function entrarComGoogle() {
         Verificando sua conta…
       </div>
 
-      <FormListaEspera v-else-if="mostrarLista" @fechar="mostrarLista = false" />
+      <FormListaEspera
+        v-else-if="mostrarLista"
+        :pedido="pedido"
+        :conferindo="conferindo"
+        :entrando="entrando"
+        @pedido="pedido = $event"
+        @fechar="mostrarLista = false"
+      />
 
       <template v-else>
         <form v-if="mostrarCodigo" class="codigo" @submit.prevent="usarCodigo">
@@ -140,7 +152,7 @@ async function entrarComGoogle() {
 
         <p v-if="semAcessoGoogle" class="aviso">
           Esta conta Google ainda não tem acesso ao beta. Se você recebeu um código, digite acima:
-          o acesso fica ligado a esta conta.
+          o acesso fica ligado a esta conta. Sem código, peça na lista de espera com ela.
         </p>
         <p v-if="conta.erro" class="msg-erro" role="alert">{{ conta.erro }}</p>
         <button v-if="mostrarCodigo" class="link-lista" type="button" @click="mostrarLista = true">Não tem convite? Entre na lista de espera</button>

@@ -4,12 +4,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import {
-  canalDaOrigem, canalDoPedido, destinoDoConvite, guardarOrigem, lerOrigem, linkDoConvite, mailtoDoConvite, marcarRepetidos, mensagemDoConvite,
-  origemDaVisita, resumoPorCanal, rotuloDoCanal, slugCanal, validarPedido,
+  canalDaOrigem, canalDoPedido, destinoDoConvite, guardarOrigem, lerOrigem, linkDeEntrar, linkDoConvite, mailtoDaAprovacao, mailtoDoConvite,
+  marcarRepetidos, mensagemDeAprovacao, mensagemDoConvite, origemDaVisita, pedidoComGoogle, resumoPorCanal, rotuloDoCanal, slugCanal, validarPedido,
 } from '@/utils/listaEspera'
 
 const require = createRequire(import.meta.url)
 const servidor = require('../functions/convites.js')
+const aprovacao = require('../functions/listaEspera.js')
 
 const memoria = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) } }
 
@@ -70,6 +71,7 @@ test('resumoPorCanal: pedidos, convidados, códigos, resgates e atividade', () =
       { origem: 'instagram', canal: 'amigo', status: 'convidado' },
       { origem: null, canal: 'instagram', status: 'pendente' },
       { origem: null, canal: 'amigo', status: 'pendente' },
+      { origem: null, canal: 'amigo', status: 'aprovado' }, // aprovado pela conta Google: também conta
     ],
     convites: [{ canal: 'instagram', usos: 1 }, { canal: 'instagram', usos: 0 }, { canal: '', usos: 5 }],
     atividade: { instagram: { ativos7: 1, voltaram: 1 } },
@@ -77,7 +79,7 @@ test('resumoPorCanal: pedidos, convidados, códigos, resgates e atividade', () =
   assert.deepEqual(linhas.map((l) => [l.canal, l.pedidos, l.convidados, l.codigos, l.resgates, l.ativos7]), [
     ['sem-canal', 0, 0, 1, 5, null],
     ['instagram', 2, 1, 2, 1, 1],
-    ['amigo', 1, 0, 0, 0, null],
+    ['amigo', 2, 1, 0, 0, null],
   ])
 })
 
@@ -119,4 +121,33 @@ test('situacaoDoConvite: ativo, esgotado, expirado, desativado e inexistente', a
   assert.equal(situacaoDoConvite({ ativo: false, usos: 0, limite: 1 }, 10), 'desativado')
   assert.equal(situacaoDoConvite(null), 'inexistente')
   assert.ok(AVISO_DO_CONVITE.esgotado.includes('já foi usado'))
+})
+
+test('aprovação pela conta Google: aviso pronto e o que o servidor grava', async () => {
+  assert.equal(pedidoComGoogle({ google: true }), true)
+  assert.equal(pedidoComGoogle({}), false)
+  assert.equal(linkDeEntrar({ origem: 'https://mustwatch.com.br' }), 'https://mustwatch.com.br/entrar')
+  const msg = mensagemDeAprovacao({ nome: 'Ana Lima', link: 'https://mustwatch.com.br/entrar' })
+  assert.match(msg, /^Oi, Ana! Seu acesso/)
+  assert.match(msg, /mesma conta Google/)
+  assert.doesNotMatch(msg, /MW-/) // sem código
+  assert.match(mailtoDaAprovacao({ email: 'ana@x.com', nome: 'Ana', link: 'L' }), /^mailto:ana%40x\.com\?subject=Voc%C3%AA%20entrou/)
+
+  assert.match(aprovacao.gerarCodigo(), /^MW-[A-Z0-9]{4}-[A-Z0-9]{4}$/)
+  const { convite, pedido } = aprovacao.dadosDaAprovacao({ nome: 'Ana', email: 'ana@x.com', origem: 'Instagram', canal: 'amigo' }, 'u1', 'MW-AAAA-BBBB', 50)
+  // um convite só de registro, já usado pela conta: conta em Testadores e no resumo por canal
+  assert.deepEqual(convite, { limite: 1, usos: 1, usadoPor: { u1: 50 }, expiraEm: null, ativo: false, nota: 'Lista: Ana <ana@x.com>', canal: 'instagram', origem: 'lista', criadoEm: 50 })
+  assert.deepEqual(servidor.resgatesDosConvites([{ data: () => convite }]).map((r) => [r.uid, r.canal]), [['u1', 'instagram']])
+  assert.deepEqual(pedido, { status: 'aprovado', codigo: 'MW-AAAA-BBBB', aprovadoEm: 50, atualizadoEm: 50 })
+  assert.equal(await aprovacao.avisarAprovacao({}), 'pendente') // sem e-mail ainda: fica para avisar
+  const index = readFileSync(new URL('../functions/index.js', import.meta.url), 'utf8')
+  assert.match(index, /require\('\.\/listaEspera'\)\.registrar\(exports/)
+})
+
+test('regras: pedido com a conta Google só com o e-mail da própria conta', () => {
+  const regras = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8')
+  const bloco = regras.slice(regras.indexOf('match /pedidosConvite/{uid}'), regras.indexOf('match /convitesTentativas'))
+  assert.match(bloco, /hasOnly\(\['nome', 'email', 'canal', 'origem', 'status', 'criadoEm', 'foto', 'google'\]\)/)
+  assert.match(bloco, /'google\.com' in request\.auth\.token\.firebase\.identities/)
+  assert.match(bloco, /request\.resource\.data\.email == request\.auth\.token\.email\.lower\(\)/)
 })

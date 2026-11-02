@@ -385,7 +385,7 @@ service cloud.firestore {
 
     match /pedidosConvite/{uid} {
       allow create: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nome', 'email', 'canal', 'origem', 'status', 'criadoEm'])
+        && request.resource.data.keys().hasOnly(['nome', 'email', 'canal', 'origem', 'status', 'criadoEm', 'foto', 'google'])
         && request.resource.data.status == 'pendente'
         && request.resource.data.nome is string
         && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 80
@@ -393,7 +393,13 @@ service cloud.firestore {
         && request.resource.data.email.size() <= 200 && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
         && request.resource.data.canal is string && request.resource.data.canal.size() <= 40
         && (request.resource.data.origem == null || (request.resource.data.origem is string && request.resource.data.origem.size() <= 40))
-        && request.resource.data.criadoEm is number;
+        && request.resource.data.criadoEm is number
+        && (!('foto' in request.resource.data) || (request.resource.data.foto is string && request.resource.data.foto.size() <= 500))
+        // pedido com a conta Google (o admin aprova direto nela, functions/listaEspera.js): o e-mail é o da conta
+        && (!('google' in request.resource.data) || (request.resource.data.google == true
+          && 'google.com' in request.auth.token.firebase.identities
+          && request.auth.token.email_verified == true
+          && request.resource.data.email == request.auth.token.email.lower()));
       allow get: if request.auth != null && request.auth.uid == uid;
       allow read, update, delete: if isAdmin();
     }

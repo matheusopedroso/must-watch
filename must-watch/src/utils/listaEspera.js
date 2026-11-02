@@ -1,12 +1,15 @@
 /*
  * Lista de espera e convites por canal — as regras puras.
  *
- * Quem vê um post e chega no app sem código entra na lista (pedidosConvite/{uid}): nome, e-mail
- * e de onde veio. O "de onde" tem duas fontes:
+ * Quem vê um post e chega no app sem código entra na lista (pedidosConvite/{uid}) com a conta
+ * Google: nome, e-mail e foto vêm dela (google: true), e a pessoa diz de onde veio. O "de onde"
+ * tem duas fontes:
  *   origem  o ?ref= (ou utm_source) do link do post, guardado na primeira visita;
  *   canal   o que a pessoa marcou no formulário ("Como conheceu?").
- * O admin convida com um toque (Admin → Lista de espera) e o convite nasce com o canal do
- * pedido; os convites criados à mão também levam canal. Assim o Admin → Convites mostra, por
+ * O admin aprova com um toque (Admin → Lista de espera → Aprovar, função aprovarPedidoConvite):
+ * o acesso é liberado direto na conta Google e a pessoa entra ao abrir o app, sem código. Os
+ * pedidos antigos (sem conta, só nome e e-mail digitados) ainda recebem um código ("Convidar").
+ * Os dois caminhos contam no canal do pedido; os convites criados à mão também levam canal. Assim o Admin → Convites mostra, por
  * canal, quantos pediram, quantos entraram e quantos continuam usando.
  * Testes em tests/lista-espera.test.mjs.
  */
@@ -148,6 +151,26 @@ export function mensagemDoConvite({ nome = '', codigo, link }) {
 export const mailtoDoConvite = ({ email, nome, codigo, link }) =>
   `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Seu convite para o Must Watch')}&body=${encodeURIComponent(mensagemDoConvite({ nome, codigo, link }))}`
 
+/* pedido feito com a conta Google: o admin aprova direto nela (sem código) */
+export const pedidoComGoogle = (p) => p?.google === true
+
+/* o endereço de entrar (a pessoa aprovada só precisa abrir e entrar com o Google) */
+export const linkDeEntrar = ({ origem = origemPublica() } = {}) => `${origem}/entrar`
+
+/* o aviso de aprovação, para mandar à mão enquanto não há e-mail automático */
+export function mensagemDeAprovacao({ nome = '', link }) {
+  const primeiro = String(nome || '').trim().split(' ')[0]
+  return [
+    `${primeiro ? `Oi, ${primeiro}! ` : ''}Seu acesso ao beta do Must Watch foi liberado 🎬`,
+    '',
+    `É só abrir ${link} e entrar com a mesma conta Google do pedido.`,
+    '',
+    'Qualquer coisa estranha, use "Reportar um problema" no menu do perfil. Bom filme!',
+  ].join('\n')
+}
+export const mailtoDaAprovacao = ({ email, nome, link }) =>
+  `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Você entrou no beta do Must Watch')}&body=${encodeURIComponent(mensagemDeAprovacao({ nome, link }))}`
+
 /*
  * O resumo por canal (Admin → Convites):
  *   pedidos:   [{ canal, origem, status }]       (pedidosConvite)
@@ -165,7 +188,7 @@ export function resumoPorCanal({ pedidos = [], convites = [], atividade = null }
   for (const p of pedidos) {
     const l = linha(canalDoPedido(p))
     l.pedidos++
-    if (p.status === 'convidado') l.convidados++
+    if (p.status === 'convidado' || p.status === 'aprovado') l.convidados++
   }
   for (const c of convites) {
     const l = linha(c.canal)

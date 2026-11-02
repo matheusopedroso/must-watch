@@ -9,4 +9,6 @@ export {
   listarPedidosConviteFirebase as listarPedidosConvite,
   contarPedidosConviteFirebase as contarPedidosConvite,
   marcarPedidoConviteFirebase as marcarPedidoConvite,
+  aprovarPedidoConviteFirebase as aprovarPedidoConvite,
+  marcarAvisoPedidoFirebase as marcarAvisoPedido,
 } from '@/services/firebase/listaEspera.js'
