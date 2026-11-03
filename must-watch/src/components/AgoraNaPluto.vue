@@ -154,7 +154,7 @@ async function abrir(p) {
 .agora-marca { position: absolute; right: 8px; bottom: 8px; z-index: 1; }
 .agora-sem-capa { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 12px; text-align: center; }
 .agora-titulo { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.agora-info { overflow: hidden; color: var(--muted); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
+.agora-info { overflow: hidden; color: var(--muted); font-size: var(--texto-min); text-overflow: ellipsis; white-space: nowrap; }
 /* botão "contorno" do design system (button/_special-variants.scss), largura do cartão;
    aqui só o ponto vermelho ao lado do texto (o .btn é grid e empilharia o ponto em cima) */
 .agora-assistir { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }

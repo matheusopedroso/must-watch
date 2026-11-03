@@ -31,7 +31,7 @@ defineEmits(['sortear'])
   min-height: 44px;
   padding: 0 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: var(--gold);
   color: var(--sobre-destaque);
   box-shadow: 0 10px 24px rgba(var(--gold-rgb), 0.2);
@@ -53,10 +53,10 @@ defineEmits(['sortear'])
   min-width: 24px;
   height: 24px;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: color-mix(in srgb, var(--sobre-destaque) 16%, transparent);
   color: var(--sobre-destaque);
-  font-size: 11px;
+  font-size: var(--texto-min);
   letter-spacing: 0;
 }
 </style>

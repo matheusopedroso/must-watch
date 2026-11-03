@@ -241,7 +241,7 @@ margin: 8px 0 16px;
 gap: 8px;
 }
 .fs-secao {
-border-radius: 16px;
+border-radius: var(--raio);
   border: 1px solid rgba(var(--cream-rgb), 0.08);
   background: rgba(var(--cream-rgb), 0.03);
   transition: border-color 0.15s;
@@ -310,7 +310,7 @@ gap: 8px;
 }
 .opcao {
 padding: 8px 16px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   border: 1px solid rgba(var(--cream-rgb), 0.16);
   background: none;
   color: var(--muted);
@@ -333,7 +333,7 @@ font-size: 12px;
 gap: 4px;
   min-width: 62px;
 padding: 8px 8px;
-border-radius: 8px;
+border-radius: var(--raio-sx);
 }
 .opcao.classificacao strong {
 font-size: 12px;
@@ -359,7 +359,7 @@ padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
 .limpar {
   flex: 1;
 padding: 16px 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   border: 1px solid rgba(var(--cream-rgb), 0.22);
   background: none;
   color: var(--cream);

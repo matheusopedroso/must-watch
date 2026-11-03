@@ -89,7 +89,7 @@ function escolher(opcao) {
   width: 100%;
   padding: 16px;
   border: 1px solid rgba(var(--cream-rgb), 0.08);
-  border-radius: 16px;
+  border-radius: var(--raio);
   background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
   font-family: var(--ui);

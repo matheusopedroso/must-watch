@@ -110,7 +110,7 @@ export function baseDoPorqueViu(itens = [], agora = Date.now(), entre = 3) {
 export const MOMENTOS = [
   { id: 'curtos', rotulo: 'Até 1h30', dica: 'Filmes de até 1h30 e séries com episódios de até 30 min' },
   { id: 'leves', rotulo: 'Leve', dica: 'Comédia, animação, família e romance' },
-  { id: 'familia', rotulo: 'Para a família', dica: 'Classificação livre ou 10 anos' },
+  { id: 'familia', rotulo: 'Para a família', dica: 'Livre ou até 10 anos' },
   { id: 'notas', rotulo: '★ Aclamados', dica: 'Nota alta e muitos votos' },
 ]
 const LEVES = { filme: '35|16|10751|10749', serie: '35|16|10751' }

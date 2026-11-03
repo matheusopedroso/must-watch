@@ -90,7 +90,7 @@ const rotulo = computed(() => {
   min-width: 32px;
   height: 32px;
 padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   border: 1px solid rgba(var(--cream-rgb), 0.12);
   background: rgba(var(--cream-rgb), 0.025);
   color: var(--muted);
@@ -143,7 +143,7 @@ right: -4px;
   min-width: 18px;
   height: 18px;
 padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   display: grid;
   place-items: center;
   background: var(--gold);

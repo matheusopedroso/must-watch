@@ -60,14 +60,14 @@ right: 8px;
 top: 50%;
   height: 4px;
   transform: translateY(-50%);
-border-radius: 4px;
+border-radius: var(--raio-pilula);
   background: rgba(var(--cream-rgb), 0.14);
 }
 .preenchido {
   position: absolute;
 top: 0;
 bottom: 0;
-border-radius: 4px;
+border-radius: var(--raio-pilula);
   background: var(--gold);
 }
 input {

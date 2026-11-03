@@ -118,7 +118,7 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
   margin: 0 0 16px;
   padding: 8px;
   border: 1px solid rgba(var(--cream-rgb), 0.1);
-  border-radius: 16px;
+  border-radius: var(--raio);
   background: rgba(var(--ink-2-rgb), 0.68);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -135,7 +135,7 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
 }
 .tipo {
   padding: 8px 16px;
-  border-radius: 8px;
+  border-radius: var(--raio-sx);
   background: transparent;
   color: var(--muted);
   font-size: 12px;
@@ -167,7 +167,7 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
   flex: 0 0 auto;
   padding: 8px 16px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--raio-sx);
   background: transparent;
   color: var(--muted);
   font: 700 12px/1 var(--ui);
@@ -193,7 +193,7 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
   min-height: 32px;
   padding: 0 16px;
   border: 1px solid rgba(var(--cream-rgb), 0.12);
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: rgba(var(--cream-rgb), 0.025);
   color: var(--muted);
   font-size: 12px;
@@ -215,7 +215,7 @@ const alternarMomento = (id) => { sessao.momento = momentoAlternado(sessao.momen
   min-width: 18px;
   height: 18px;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: var(--gold);
   color: var(--sobre-destaque);
   font-size: 12px;

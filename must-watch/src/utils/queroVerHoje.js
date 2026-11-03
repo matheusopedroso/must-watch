@@ -44,7 +44,7 @@ export const PERGUNTAS = [
     opcoes: [
       { id: 'sozinho', rotulo: 'Sozinho' },
       { id: 'dois', rotulo: 'A dois', dica: 'Mais romance e comédia' },
-      { id: 'familia', rotulo: 'Em família', dica: 'Classificação livre ou 10 anos' },
+      { id: 'familia', rotulo: 'Em família', dica: 'Livre ou até 10 anos' },
     ],
   },
   {

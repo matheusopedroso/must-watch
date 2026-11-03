@@ -191,7 +191,7 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
 padding: 0;
   overflow: hidden;
   border: 0;
-border-radius: 8px;
+border-radius: var(--raio-sx);
   background: var(--ink-2);
   cursor: pointer;
 }
@@ -228,13 +228,13 @@ font-size: 12px;
   bottom: 8px;
   z-index: 2;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: rgba(var(--veu-rgb), 0.82);
   color: var(--cream);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   font-family: var(--ui);
-  font-size: 10.5px;
+  font-size: var(--texto-min);
   font-weight: 800;
   letter-spacing: 0.08em;
   line-height: 1.2;
@@ -322,14 +322,14 @@ margin: 0 4px;
 .imagem-esqueleto {
   width: 100%;
   aspect-ratio: 16 / 9;
-border-radius: 8px;
+border-radius: var(--raio-sx);
 }
 
 .linha-titulo,
 .linha-meta {
 margin-top: 8px;
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
 }
 
 .linha-titulo { width: 82%; }

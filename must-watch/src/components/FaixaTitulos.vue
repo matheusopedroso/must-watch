@@ -243,9 +243,9 @@ function abrir(item) {
 .faixa-sem-capa { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 12px; text-align: center; }
 /* selo no padrão dos cards do app (CartaoNovidade / Continuar Assistindo) */
 .faixa-selo {
-  position: absolute; left: 8px; bottom: 8px; z-index: 1; padding: 4px 8px; border-radius: 999px;
+  position: absolute; left: 8px; bottom: 8px; z-index: 1; padding: 4px 8px; border-radius: var(--raio-pilula);
   background: rgba(var(--veu-rgb), 0.82); color: var(--cream); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  font-family: var(--ui); font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.2;
+  font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.08em; line-height: 1.2;
   text-transform: uppercase; white-space: nowrap;
 }
 /* no pôster, o selo fica em cima: embaixo ele tapava o nome que vem na arte (ex.: "SILO") */
@@ -257,6 +257,6 @@ function abrir(item) {
 .faixa-selo.alerta { background: rgba(var(--perigo-rgb), 0.92); color: var(--cream); }
 .faixa-titulo { overflow: hidden; color: var(--cream); font-family: var(--ui); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .faixa-info { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.faixa-linha { height: 10px; width: 70%; border-radius: 999px; }
+.faixa-linha { height: 10px; width: 70%; border-radius: var(--raio-pilula); }
 .faixa-capa.esqueleto { border: 0; }
 </style>

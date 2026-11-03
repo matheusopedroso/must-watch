@@ -140,14 +140,14 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
 .seta svg { width: 14px; height: 14px; stroke-width: 2.2; }
 .textos { flex: 1; min-width: 0; gap: 4px; }
 .textos strong { color: var(--cream); font-family: var(--ui); font-size: 13px; font-weight: 700; }
-.textos small { color: var(--muted); font-size: 11px; line-height: 1.4; }
+.textos small { color: var(--muted); font-size: var(--texto-min); line-height: 1.4; }
 .fixa {
   flex: 0 0 auto;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: rgba(var(--cream-rgb), 0.06);
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--texto-min);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;

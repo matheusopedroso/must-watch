@@ -345,7 +345,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 /* slides empilhados na mesma célula da grade: só o .ativo aparece, os outros somem (fade) */
 .slides {
   display: grid;
-  border-radius: 16px;
+  border-radius: var(--raio);
   touch-action: pan-y; /* dedo na vertical rola a página; na horizontal, passa o título */
 }
 .slides > .banner { grid-area: 1 / 1; transition: opacity 0.7s ease; }
@@ -365,7 +365,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   background: var(--ink-2);
   isolation: isolate;
 }
-.banner.esqueleto { border-radius: 16px; }
+.banner.esqueleto { border-radius: var(--raio); }
 .banner.trocando { opacity: 0.55; transition: opacity 0.2s; }
 .banner .arte-img { -webkit-user-drag: none; }
 
@@ -445,7 +445,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
 .info { color: var(--cream); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; }
 .dublagem {
   padding: 4px 8px; border: 1px solid rgba(var(--gold-rgb), 0.55); background: rgba(var(--ink-rgb), 0.55); color: var(--gold);
-  font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
 }
 .dublagem svg { width: 14px; height: 14px; }
 .classif {
@@ -454,7 +454,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   min-width: 24px;
   height: 24px;
   padding: 0 4px;
-  border-radius: 4px;
+  border-radius: var(--raio-sx);
   background: rgba(var(--cream-rgb), 0.16);
   font-size: 12px;
   font-weight: 800;

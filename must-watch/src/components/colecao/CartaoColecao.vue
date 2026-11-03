@@ -46,7 +46,7 @@ const pilha = computed(() => {
 /* cada pôster no centro do quadro (78% da altura); o leque é só o transform */
 .poster {
   position: absolute; top: 11%; left: 50%; height: 78%; aspect-ratio: 2 / 3; margin-left: calc(-78% * 9 / 16 * 2 / 3 / 2);
-  object-fit: cover; border-radius: 8px;
+  object-fit: cover; border-radius: var(--raio-sx);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(var(--cream-rgb), 0.12);
   transform: translateX(calc(var(--lado) * 42%)) rotate(calc(var(--lado) * 8deg)) scale(calc(1 - (var(--lado) * var(--lado)) * 0.1));
   transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.3s ease;

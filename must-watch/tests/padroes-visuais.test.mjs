@@ -3,7 +3,7 @@
  * cantos são os três do app (--raio-sx 8px, --raio 16px, --raio-pilula). A padronização vai tela a
  * tela: cada tela revisada entra em PADRONIZADOS, e daí em diante este teste não deixa voltar.
  *   texto: nenhum font-size abaixo de 12px (no CSS global, em todo lugar menos o admin)
- *   canto: só os tokens, 50% (redondo), inherit e os 2px das bolinhas — sem px soltos
+ *   canto: só os tokens, 50% (redondo), inherit e os 2px das bolinhas — sem px soltos (um por canto vale)
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -17,8 +17,25 @@ const PADRONIZADOS = [
   'src/components/Abas.vue', 'src/components/AcaoIcone.vue', 'src/components/CartaoPessoa.vue', 'src/components/ColecaoTitulo.vue',
   'src/components/DubladoresDestaque.vue', 'src/components/GaleriaImagens.vue', 'src/components/MaisDoElenco.vue', 'src/components/OndeAssistir.vue',
   'src/components/SeloPlano.vue', 'src/components/TitulosRelacionados.vue', 'src/components/TrailerTitulo.vue', 'src/components/banner/CartaoFicha.vue',
+  // a Início (nov/2026): a HomeView e tudo o que ela monta (faixas, banner, carrossel, modais)
+  'src/components/AgoraNaPluto.vue', 'src/components/AmbienteCena.vue', 'src/components/BannerEscolhas.vue',
+  'src/components/BotaoLista.vue', 'src/components/BotaoQueroVer.vue', 'src/components/BotaoStreamings.vue',
+  'src/components/BotaoVisto.vue', 'src/components/CabecalhoSecao.vue', 'src/components/CarrosselEscolhas.vue',
+  'src/components/ClassicosDominioPublico.vue', 'src/components/ContinuarAssistindo.vue', 'src/components/EstadoVazio.vue',
+  'src/components/FaixaColecoes.vue', 'src/components/FaixaDeLista.vue', 'src/components/FaixaDublagem.vue',
+  'src/components/FaixaDupla.vue', 'src/components/FaixaEmAlta.vue', 'src/components/FaixaTitulos.vue',
+  'src/components/GradeStreamings.vue', 'src/components/GratisNosStreamings.vue', 'src/components/HexagonoPlano.vue',
+  'src/components/IconeApp.vue', 'src/components/IndicadorPuxar.vue', 'src/components/Interruptor.vue',
+  'src/components/MarcaDublagem.vue', 'src/components/MenuSecaoInicio.vue', 'src/components/ModalAcoes.vue',
+  'src/components/ModalBase.vue', 'src/components/ModalFiltros.vue', 'src/components/ModalQueroVerHoje.vue',
+  'src/components/ModalSecoesInicio.vue', 'src/components/ModalStreamings.vue', 'src/components/PorqueVoceViu.vue',
+  'src/components/QueroVerHoje.vue', 'src/components/SaindoDoStreaming.vue', 'src/components/SecaoPreguicosa.vue',
+  'src/components/SuasEstreias.vue', 'src/components/TerminouFora.vue', 'src/components/colecao/CartaoColecao.vue',
+  'src/components/inicio/BotaoSortear.vue', 'src/components/inicio/FiltrosSugestoes.vue',
+  'src/components/inicio/SugestoesDaInicio.vue', 'src/views/HomeView.vue',
 ]
 
+const CANTO = /^(var\(--raio(-sx|-pilula)?\)|50%|inherit|0|2px)$/
 const TEXTO_PEQUENO = /font-size:\s*(?:[0-9]|1[01])(?:\.\d+)?px/
 const estilo = (texto) => (texto.includes('<style') ? texto.slice(texto.indexOf('<style')) : texto)
 
@@ -41,8 +58,9 @@ test('telas padronizadas: texto de 12px para cima e só os cantos do app', () =>
     const css = estilo(readFileSync(p, 'utf8'))
     for (const m of css.matchAll(new RegExp(TEXTO_PEQUENO, 'g'))) problemas.push(`${p}: ${m[0]}`)
     for (const m of css.matchAll(/border-radius:\s*([^;}]+)/g)) {
+      // um valor, ou um por canto ("var(--raio) var(--raio) 0 0": a folha que sobe do rodapé)
       const valor = m[1].trim()
-      if (!/^(var\(--raio(-sx|-pilula)?\)|50%|inherit|0|2px)$/.test(valor)) problemas.push(`${p}: border-radius ${valor}`)
+      if (!valor.split(/\s+/).every((v) => CANTO.test(v))) problemas.push(`${p}: border-radius ${valor}`)
     }
   }
   assert.deepEqual(problemas, [])

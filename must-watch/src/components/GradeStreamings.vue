@@ -45,7 +45,7 @@ const emit = defineEmits(['alternar'])
 <style scoped>
 .busca {
   padding: 8px 16px;
-  border-radius: 8px;
+  border-radius: var(--raio-sx);
   border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: rgba(var(--cream-rgb), 0.04);
   color: var(--cream);
@@ -69,7 +69,7 @@ const emit = defineEmits(['alternar'])
   gap: 8px;
   min-height: 98px;
   padding: 16px 8px 8px;
-  border-radius: 16px;
+  border-radius: var(--raio);
   border: 1.5px solid rgba(var(--cream-rgb), 0.08);
   background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream);
@@ -85,7 +85,7 @@ const emit = defineEmits(['alternar'])
 .item img {
   width: 44px;
   height: 44px;
-  border-radius: 8px;
+  border-radius: var(--raio-sx);
   object-fit: cover;
 }
 .item.esqueleto { border: 0; cursor: default; }

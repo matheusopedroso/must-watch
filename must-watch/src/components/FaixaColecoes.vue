@@ -99,5 +99,5 @@ watch(() => entradas.value.length, () => nextTick(trilho.atualizar))
 @media (hover: hover) and (pointer: fine) { .trilho { cursor: grab; } }
 .trilho.arrastando { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 .palco-esqueleto { aspect-ratio: 16 / 9; }
-.linha-esqueleto { height: 10px; width: 70%; border-radius: 999px; }
+.linha-esqueleto { height: 10px; width: 70%; border-radius: var(--raio-pilula); }
 </style>
