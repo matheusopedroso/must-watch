@@ -1,12 +1,16 @@
+/*
+ * Os utilitários do app (d-flex, gap-sx, m-t-default, radius-sx, txt-color-muted…). Só entram as
+ * famílias que o app usa: cada classe aqui vai para o CSS que todo visitante baixa na 1ª visita.
+ * Em nov/2026 saíram as que nenhum arquivo citava — cores de fundo, texto e borda em 9 tons
+ * (bg-*, text-*, border-<cor>-*), sombras, accent-color e as colunas do grid (d-grid-N, col-span-N):
+ * ~40 KB. Precisando de uma classe nova, prefira criar só ela em vez de um gerador inteiro.
+ */
 @forward "tokens/alignments";
 @forward "tokens/colors";
-@forward "tokens/shades";
-@forward "tokens/bg";
 @forward "tokens/borders";
 @forward "tokens/containers";
 @forward "tokens/cursor";
 @forward "tokens/displays";
-@forward "tokens/grid";
 @forward "tokens/font";
 @forward "tokens/icon";
 @forward "tokens/inset";
@@ -18,8 +22,6 @@
 @forward "tokens/spacing";
 @forward "tokens/text";
 @forward "tokens/zindex";
-@forward "tokens/accent";
-@forward "tokens/box-shadow";
 @forward "tokens/extra";
 @forward "tokens/padroes";
 @forward "tokens/export";

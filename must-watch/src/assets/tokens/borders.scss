@@ -66,5 +66,4 @@
 }
 
 @include generate-border-classes();
-@include generate-border-color("border-color");
-@include generate-border-hover-color("border-hover-color");
+// as cores de borda (border-color-*, border-hover-color-*) não são usadas: os mixins ficam para quando precisar
