@@ -18,11 +18,16 @@
  * nenhum backdrop, o pôster aparece inteiro no meio, com uma cópia desfocada preenchendo os
  * lados — o banner nunca fica com buraco preto. Na tela cheia, a mesma cena (pequena) vira a cor
  * ambiente da Início (AmbienteCena.vue).
+ *
+ * Celular (tela cheia, em pé): a cena larga, ampliada para cobrir a altura, mostrava só o meio
+ * dela (~30%). Lá entra o pôster SEM TEXTO, que já tem o formato da tela — o mesmo do carrossel e
+ * da mesma consulta, então não custa nada a mais. O <picture> deixa o navegador baixar só um dos
+ * dois (MEDIA_CELULAR). Título sem pôster sem texto: fica a cena.
  */
 import IconeApp from '@/components/IconeApp.vue'
 import AmbienteCena from '@/components/AmbienteCena.vue'
 import { computed, onMounted, ref, watch } from 'vue'
-import { imagem, imagemFundo, srcsetBanner, srcsetFundo } from '@/services/tmdb/imagens'
+import { imagem, imagemFundo, srcsetBanner, srcsetFundo, srcsetPosterBanner } from '@/services/tmdb/imagens'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useHistoricoStore } from '@/stores/historico'
 import { useConfigStore } from '@/stores/config'
@@ -91,6 +96,10 @@ const logoFalhou = (m) => { logos.value = { ...logos.value, [m.chave]: null } }
 const semCena = (m) => !cenaDe(m) && Boolean(m?.poster)
 const arteDe = (m) => cenaDe(m) || m?.poster || null
 const classificacaoDe = (m) => extras.value[m?.chave]?.classificacao?.codigo || null
+/* o pôster sem texto do celular (só na tela cheia: o banner de 4:3 é largo) */
+const MEDIA_CELULAR = '(max-width: 560px)'
+const posterCelularDe = (m) => (props.telaCheia ? extras.value[m?.chave]?.poster || null : null)
+const ehCelular = () => typeof window !== 'undefined' && window.matchMedia?.(MEDIA_CELULAR).matches
 
 /*
  * Onde assistir do título à vista e dos dois vizinhos (consulta em cache, uma por título):
@@ -190,6 +199,11 @@ async function prepararArte(m) {
   if (!m) return
   const [extra] = await Promise.all([garantirExtra(m), garantirOnde(m)])
   definirExtra(m.chave, extra)
+  // no celular a arte é o pôster sem texto (quando tem); senão, a cena
+  if (props.telaCheia && extra?.poster && ehCelular()) {
+    await baixarImagem(imagem(extra.poster, 'g'), ESPERA_MAX)
+    return
+  }
   const arte = extra?.fundo || m.fundo
   if (arte) await baixarImagem(imagemFundo(arte), ESPERA_MAX)
 }
@@ -250,19 +264,22 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
         :aria-busy="m.chave === trocando"
         :inert="i !== posicao"
       >
-        <div class="arte" :class="{ 'sem-cena': semCena(m) }" aria-hidden="true">
+        <div class="arte" :class="{ 'sem-cena': semCena(m), 'com-poster-celular': posterCelularDe(m) }" aria-hidden="true">
           <img v-if="semCena(m) && carregada(i)" class="arte-desfoque" :src="imagem(m.poster, 'c')" alt="" :loading="i === 0 ? 'eager' : 'lazy'" />
-          <img
-            v-if="arteDe(m) && carregada(i)"
-            class="arte-img"
-            :src="semCena(m) ? imagem(m.poster, 'g') : imagemFundo(arteDe(m))"
-            :srcset="semCena(m) ? undefined : telaCheia ? srcsetBanner(arteDe(m)) : srcsetFundo(arteDe(m))"
-            :sizes="telaCheia ? SIZES_TELA_CHEIA : '(max-width: 1680px) 100vw, 1552px'"
-            alt=""
-            :loading="i === 0 ? 'eager' : 'lazy'"
-            :fetchpriority="telaCheia && i === 0 ? 'high' : undefined"
-            @load="i === 0 && avisarPronto()"
-          />
+          <!-- celular: o pôster sem texto; o resto: a cena (o navegador baixa só um) -->
+          <picture v-if="arteDe(m) && carregada(i)">
+            <source v-if="posterCelularDe(m)" :media="MEDIA_CELULAR" :srcset="srcsetPosterBanner(posterCelularDe(m))" sizes="100vw" />
+            <img
+              class="arte-img"
+              :src="semCena(m) ? imagem(m.poster, 'g') : imagemFundo(arteDe(m))"
+              :srcset="semCena(m) ? undefined : telaCheia ? srcsetBanner(arteDe(m)) : srcsetFundo(arteDe(m))"
+              :sizes="telaCheia ? SIZES_TELA_CHEIA : '(max-width: 1680px) 100vw, 1552px'"
+              alt=""
+              :loading="i === 0 ? 'eager' : 'lazy'"
+              :fetchpriority="telaCheia && i === 0 ? 'high' : undefined"
+              @load="i === 0 && avisarPronto()"
+            />
+          </picture>
         </div>
         <div class="veu" aria-hidden="true" />
 
@@ -373,6 +390,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   position: absolute;
   inset: 0;
 }
+.arte picture { display: contents; }
 .arte-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.8s ease; }
 /* passar o mouse: a cena clareia e ganha um pouco de cor, devagar (sem zoom) */
 @media (hover: hover) and (pointer: fine) {
@@ -591,6 +609,9 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   .banner { aspect-ratio: 4 / 3; }
   /* celular: o dedo passa os títulos (sem setas) */
   .tela-cheia .banner { height: 76vh; height: 76svh; min-height: 440px; max-height: 680px; }
+  /* o pôster sem texto cobre a tela em pé (mesmo o título sem cena, que ficaria no meio, borrado dos lados) */
+  .tela-cheia .arte.com-poster-celular .arte-img { object-fit: cover; object-position: center top; }
+  .tela-cheia .arte.com-poster-celular .arte-desfoque { display: none; }
   .logo-banner { max-width: min(100%, 280px); max-height: 80px; }
   .acoes .botao-redondo { width: 36px; height: 36px; }
   .acoes .botao-redondo :deep(svg),

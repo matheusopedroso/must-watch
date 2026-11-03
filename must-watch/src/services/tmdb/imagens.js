@@ -42,6 +42,13 @@ export const srcsetFundo = (caminho) => montarSrcset(caminho, [780, 1280])
 export const srcsetBanner = (caminho) => (!caminho || /^https?:\/\//i.test(caminho)
   ? null
   : `${BASE_IMAGEM}w780${caminho} 780w, ${BASE_IMAGEM}w1280${caminho} 1280w, ${BASE_IMAGEM}original${caminho} 1920w`)
+/*
+ * O pôster sem texto que vira o banner da Início no celular (BannerEscolhas.vue): a tela inteira
+ * em pé. Celular comum (2×) fica no 780; o de 3× pega o original (os pôsteres do TMDB têm ~2000 px).
+ */
+export const srcsetPosterBanner = (caminho) => (!caminho || /^https?:\/\//i.test(caminho)
+  ? null
+  : `${BASE_IMAGEM}w500${caminho} 500w, ${BASE_IMAGEM}w780${caminho} 780w, ${BASE_IMAGEM}original${caminho} 2000w`)
 // imagens de episódio (stills): o TMDB só tem 185, 300 e o original (~1280–1920 px)
 export const srcsetCena = (caminho) => (!caminho || /^https?:\/\//i.test(caminho)
   ? null
