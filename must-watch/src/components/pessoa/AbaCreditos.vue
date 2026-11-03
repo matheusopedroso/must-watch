@@ -131,7 +131,7 @@ const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com d
   background: none;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 11px;
+  font-size: var(--texto-min);
   font-weight: 700;
   cursor: pointer;
 }

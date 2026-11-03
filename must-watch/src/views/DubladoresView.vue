@@ -257,7 +257,7 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
 .busca { width: min(400px, 100%); }
 .busca :deep(.busca-lista) { margin: 0; }
 .esq-foto { aspect-ratio: 3 / 4; }
-.esq-texto { height: 14px; width: 70%; border-radius: 8px; }
+.esq-texto { height: 14px; width: 70%; border-radius: var(--raio-sx); }
 .mais { margin-top: 24px; }
 .vazio { padding-top: 32px; color: var(--muted); text-align: center; }
 </style>

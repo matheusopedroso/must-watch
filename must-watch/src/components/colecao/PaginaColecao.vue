@@ -164,7 +164,6 @@ function compartilhar() {
       :titulo-fallback="rotulo"
       top="calc(var(--nav-stack-offset) + 14px)"
       margem-top="14px"
-      raio="18px"
       tamanho-titulo="13px"
       transicao-top
       so-celular

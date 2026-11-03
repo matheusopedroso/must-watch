@@ -84,7 +84,7 @@ const textoAno = (a) => `${a.ano}: ${a.total ? plural(a.total, 'título', 'títu
 
 <style scoped>
 .resumo { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0 0 24px; }
-.resumo dt { color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.resumo dt { color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .resumo dd { color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 700; }
 .leitura { min-height: 20px; margin: 0 0 8px; color: rgba(var(--cream-rgb), 0.72); font-family: var(--ui); font-size: 13px; font-weight: 600; }
 .leitura b { color: var(--gold); font-weight: 800; }
@@ -93,10 +93,10 @@ const textoAno = (a) => `${a.ano}: ${a.total ? plural(a.total, 'título', 'títu
 .barras { height: 200px; gap: 2px; border-bottom: 1px solid rgba(var(--cream-rgb), 0.16); }
 .coluna { flex: 1 1 0; min-width: 0; height: 100%; border: 0; background: none; cursor: pointer; }
 .coluna:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.barra { display: block; width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: rgba(var(--gold-rgb), 0.55); transition: background 0.15s; }
+.barra { display: block; width: 100%; min-height: 2px; border-radius: 2px 2px 0 0; background: rgba(var(--gold-rgb), 0.55); transition: background 0.15s; }
 .coluna.ativa .barra, .coluna:hover .barra { background: var(--gold); }
 .eixo { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; }
-.marca { position: absolute; transform: translateX(-50%); color: var(--muted); font-family: var(--ui); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.marca { position: absolute; transform: translateX(-50%); color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 600; white-space: nowrap; }
 .marca:first-child { transform: none; }
 .marca:last-child { transform: translateX(-100%); }
 </style>

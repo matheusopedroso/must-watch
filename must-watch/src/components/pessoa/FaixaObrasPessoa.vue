@@ -51,7 +51,7 @@ const { formato, itens } = useFaixaMidias(() => props.obras.slice(0, LIMITE), (o
 <style scoped>
 /* o mesmo "Ver tudo" das faixas do Perfil */
 .ver-tudo {
-  padding: 4px 8px; border: 0; border-radius: 999px; background: none; color: var(--gold); cursor: pointer;
+  padding: 4px 8px; border: 0; border-radius: var(--raio-pilula); background: none; color: var(--gold); cursor: pointer;
   font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
 }
 .ver-tudo:hover { color: var(--cream); }

@@ -210,17 +210,17 @@ function confirmar() {
 </template>
 
 <style scoped>
-small { color: var(--muted); font-weight: 400; font-size: 11px; }
-.rotulo { display: block; margin: 0 4px 8px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+small { color: var(--muted); font-weight: 400; font-size: var(--texto-min); }
+.rotulo { display: block; margin: 0 4px 8px; color: var(--muted); font-size: var(--texto-min); letter-spacing: 0.1em; text-transform: uppercase; }
 .aviso { font-size: 12px; color: var(--muted); margin: 8px 4px 0; }
 .lista-pessoas { display: grid; gap: 8px; margin-top: 8px; }
-.usar-local { display: block; width: 100%; margin: 8px 0 0; padding: 8px 4px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; text-align: center; }
+.usar-local { display: block; width: 100%; margin: 8px 0 0; padding: 8px 4px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: var(--texto-min); cursor: pointer; text-align: center; }
 .usar-local strong { color: var(--gold); font-weight: 600; }
 .usar-local:hover { color: var(--cream); }
 .pessoa-local { margin-top: 8px; text-align: left; }
 .voltar-tmdb { margin-top: 8px; }
 .pessoa {
-  display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px 8px; border-radius: 12px;
+  display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px 8px; border-radius: var(--raio-sx);
   font: inherit; color: inherit; text-align: left; cursor: pointer;
   background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
@@ -233,13 +233,13 @@ svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.8; }
 .obras { display: grid; gap: 8px; margin-top: 8px; max-height: min(38vh, 360px); overflow-y: auto; overscroll-behavior: contain; }
 .obra {
   display: grid; grid-template-columns: auto 34px minmax(0, 1fr); align-items: center; gap: 8px;
-  padding: 8px 8px; border-radius: 12px; cursor: pointer;
+  padding: 8px 8px; border-radius: var(--raio-sx); cursor: pointer;
   background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.08);
 }
 .obra.marcada { border-color: rgba(var(--gold-rgb), 0.4); background: rgba(var(--gold-rgb), 0.05); }
 .obra input { accent-color: var(--gold); width: 16px; height: 16px; }
-.obra img, .sem-poster { width: 34px; aspect-ratio: 2 / 3; border-radius: 5px; object-fit: cover; background: var(--ink-2); }
+.obra img, .sem-poster { width: 34px; aspect-ratio: 2 / 3; border-radius: var(--raio-sx); object-fit: cover; background: var(--ink-2); }
 .obra-info { min-width: 0; display: grid; gap: 4px; }
 .obra-info strong { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.obra-info span { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obra-info span { color: var(--muted); font-size: var(--texto-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

@@ -161,5 +161,5 @@ watchEffect(() => {
 .topo { padding: 24px 0; }
 .titulo { font-family: var(--display); font-size: clamp(32px, 5vw, 56px); font-weight: 600; line-height: 1.05; }
 .resumo { color: var(--muted); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
-.linha-esq { height: 72px; border-radius: 16px; }
+.linha-esq { height: 72px; border-radius: var(--raio); }
 </style>

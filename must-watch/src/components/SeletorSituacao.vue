@@ -37,13 +37,13 @@ const valorExibido = computed(() => props.modelValue || props.opcoes[0]?.valor |
 
 <style scoped>
 .campo-situacao { display: grid; gap: 8px; }
-.rotulo { color: var(--muted); font-size: 11px; font-weight: 700; }
+.rotulo { color: var(--muted); font-size: var(--texto-min); font-weight: 700; }
 .situacoes {
-  display: flex; gap: 4px; padding: 4px; border-radius: 999px;
+  display: flex; gap: 4px; padding: 4px; border-radius: var(--raio-pilula);
   border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.03);
 }
 .situacao {
-  flex: 1; min-height: 36px; padding: 0 8px; border: 0; border-radius: 999px; background: none;
+  flex: 1; min-height: 36px; padding: 0 8px; border: 0; border-radius: var(--raio-pilula); background: none;
   color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 700; cursor: pointer;
 }
 .situacao:hover { color: var(--cream); }

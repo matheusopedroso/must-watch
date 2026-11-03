@@ -9,7 +9,6 @@ const props = defineProps({
   compartilharVisivel: { type: Boolean, default: true },
   top: { type: String, default: '16px' },
   margemTop: { type: String, default: '16px' },
-  raio: { type: String, default: '16px' },
   tamanhoTitulo: { type: String, default: '12px' },
   transicaoTop: { type: Boolean, default: false },
   // só no celular (≤560px): no computador a página tem o próprio voltar e o compartilhar nas ações
@@ -53,7 +52,6 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
     :style="{
       '--barra-top': props.top,
       '--barra-margem-top': props.margemTop,
-      '--barra-raio': props.raio,
       '--barra-tamanho-titulo': props.tamanhoTitulo,
     }"
   >
@@ -120,7 +118,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
   grid-template-columns: 42px minmax(0, 1fr) auto;
   padding: 8px;
   border: 1px solid rgba(var(--cream-rgb), 0.14);
-  border-radius: var(--barra-raio);
+  border-radius: var(--raio);
   background: rgba(var(--ink-rgb), 0.62);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);

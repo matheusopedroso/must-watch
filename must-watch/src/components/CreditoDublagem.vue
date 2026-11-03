@@ -21,7 +21,7 @@ defineProps({
 
 <style scoped>
 .credito-dublagem {
-  margin: 16px 0 0; color: var(--muted); font-family: var(--ui); font-size: 11px; line-height: 1.5; text-align: center;
+  margin: 16px 0 0; color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); line-height: 1.5; text-align: center;
 }
 .credito-dublagem a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
 .credito-dublagem a:hover { color: var(--gold); }

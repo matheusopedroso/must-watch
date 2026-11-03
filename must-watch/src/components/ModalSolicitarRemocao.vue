@@ -105,7 +105,7 @@ async function enviar() {
 .descricao { margin: 0 0 16px; color: var(--muted); font-size: 12px; text-align: center; line-height: 1.55; }
 .descricao b { color: var(--cream); }
 .tipos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 8px; }
-.rotulo { display: block; margin: 16px 0 8px; color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.rotulo { display: block; margin: 16px 0 8px; color: var(--muted); font-size: var(--texto-min); letter-spacing: 0.1em; text-transform: uppercase; }
 .rotulo small { text-transform: none; letter-spacing: 0; }
 .campo.area { min-height: 96px; }
 .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }

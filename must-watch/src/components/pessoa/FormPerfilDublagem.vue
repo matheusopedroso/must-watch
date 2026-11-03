@@ -96,7 +96,7 @@ const salvar = () => emit('salvar', perfilDoFormulario(form, props.perfil, [...l
 .redes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .trava {
   padding: 0; border: 0; background: none; color: var(--gold); cursor: pointer;
-  font-family: var(--ui); font-size: 11px; font-weight: 700;
+  font-family: var(--ui); font-size: var(--texto-min); font-weight: 700;
 }
 .trava.solta { color: var(--teal); }
 .trava:hover { text-decoration: underline; text-underline-offset: 2px; }

@@ -48,7 +48,7 @@ const credito = computed(() => {
 .biografia-pessoa { margin-bottom: 16px; }
 /* quatro linhas (a sinopse dos banners tem três) e os parágrafos da biografia preservados */
 .biografia { max-width: 760px; -webkit-line-clamp: 4; white-space: pre-line; }
-.credito { color: var(--muted); font-size: 11px; }
+.credito { color: var(--muted); font-size: var(--texto-min); }
 /* o topo da pessoa é alinhado à esquerda também no celular (o dos banners de título é centralizado) */
 @media (max-width: 560px) {
   .biografia { margin-inline: 0; text-align: left; }

@@ -27,7 +27,7 @@ defineProps({
 <style scoped>
 .busca-lista {
   display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 0 16px; min-height: 42px;
-  border-radius: 999px; border: 1px solid rgba(var(--cream-rgb), 0.12); background: rgba(var(--cream-rgb), 0.03);
+  border-radius: var(--raio-pilula); border: 1px solid rgba(var(--cream-rgb), 0.12); background: rgba(var(--cream-rgb), 0.03);
 }
 .busca-lista:focus-within { border-color: rgba(var(--gold-rgb), 0.5); }
 svg { width: 16px; height: 16px; flex: 0 0 auto; stroke: var(--muted); stroke-width: 1.8; }

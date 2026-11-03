@@ -102,7 +102,7 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   color: var(--gold);
-  font-size: 11px;
+  font-size: var(--texto-min);
   font-weight: 800;
   white-space: nowrap;
 }

@@ -192,7 +192,7 @@ function abrirEpisodio(ep) {
   display: grid;
   place-items: center;
   border: 0;
-border-radius: 16px;
+border-radius: var(--raio);
   background: rgba(var(--cream-rgb), 0.05);
   color: var(--cream);
   cursor: pointer;
@@ -227,7 +227,7 @@ padding: 24px;
   flex-direction: column;
   overflow: hidden;
   border: 1px solid rgba(var(--cream-rgb), 0.12);
-border-radius: 16px;
+border-radius: var(--raio);
   background: var(--ink);
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
 }
@@ -259,7 +259,7 @@ margin-bottom: 8px;
   align-items: center;
 gap: 8px;
   border: 1px solid rgba(var(--cream-rgb), 0.1);
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
 padding: 8px 16px;
   background: rgba(var(--cream-rgb), 0.03);
   color: var(--muted);
@@ -273,7 +273,7 @@ font-size: 12px;
 .modal-temporada-btn span {
   min-width: 18px;
 padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: rgba(var(--cream-rgb), 0.07);
   color: var(--text);
 font-size: 12px;
@@ -293,7 +293,7 @@ font-size: 12px;
   color: var(--gold);
 }
 .modal-episodios-lista { display: grid; gap: 8px; }
-.modal-episodio-item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 16px; border: 1px solid rgba(var(--cream-rgb), 0.07); border-radius: 8px; background: rgba(var(--cream-rgb), 0.03); }
+.modal-episodio-item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 16px; border: 1px solid rgba(var(--cream-rgb), 0.07); border-radius: var(--raio-sx); background: rgba(var(--cream-rgb), 0.03); }
 .modal-episodio-numero { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
 .modal-episodio-info { min-width: 0; }
 .modal-episodio-info strong { display: block; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -315,7 +315,7 @@ button.modal-episodio-item:hover {
 }
 @media (max-width: 720px) {
   .modal-episodios-backdrop { padding: 16px; place-items: end center; }
-  .modal-episodios { max-height: 88vh; border-radius: 16px 16px 0 0; }
+  .modal-episodios { max-height: 88vh; border-radius: var(--raio) var(--raio) 0 0; }
   .modal-episodios-cabecalho { padding: 16px 16px 16px; }
   .modal-episodios-corpo { padding: 16px 16px 16px; }
   .modal-episodio-item { grid-template-columns: 62px minmax(0, 1fr); }

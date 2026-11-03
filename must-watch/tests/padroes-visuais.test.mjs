@@ -33,6 +33,25 @@ const PADRONIZADOS = [
   'src/components/SuasEstreias.vue', 'src/components/TerminouFora.vue', 'src/components/colecao/CartaoColecao.vue',
   'src/components/inicio/BotaoSortear.vue', 'src/components/inicio/FiltrosSugestoes.vue',
   'src/components/inicio/SugestoesDaInicio.vue', 'src/views/HomeView.vue',
+  // Pessoa e Dubladores (nov/2026): PessoaView, DubladoresView, TrabalhosPessoaView, VozesSeguidasView e o que montam
+  'src/components/ArteTopo.vue', 'src/components/AvatarVoz.vue', 'src/components/BarraFiltros.vue',
+  'src/components/BarraFlutuante.vue', 'src/components/BotaoAtualizar.vue', 'src/components/BotaoCarregarMais.vue',
+  'src/components/BotaoMaisAcoes.vue', 'src/components/BotaoOrdenar.vue', 'src/components/BotaoVoltar.vue',
+  'src/components/BuscaLista.vue', 'src/components/CabecalhoPainel.vue', 'src/components/CampoDataOuAno.vue',
+  'src/components/CreditoDublagem.vue', 'src/components/FiltroTipo.vue', 'src/components/FotoPessoa.vue',
+  'src/components/ListaEditavel.vue', 'src/components/ModalCartaoCompartilhar.vue', 'src/components/ModalComplementoPessoa.vue',
+  'src/components/ModalEpisodiosPessoa.vue', 'src/components/ModalSolicitarRemocao.vue',
+  'src/components/ModalTransferirDublagens.vue', 'src/components/SeletorSituacao.vue', 'src/components/TagPessoa.vue',
+  'src/components/TopoPagina.vue', 'src/components/TrilhoComSetas.vue', 'src/components/pessoa/AbaCreditos.vue',
+  'src/components/pessoa/AbaTitulosDublados.vue', 'src/components/pessoa/AbaVozes.vue',
+  'src/components/pessoa/BiografiaPessoa.vue', 'src/components/pessoa/BotaoSeguirDublador.vue',
+  'src/components/pessoa/ConteudoPessoa.vue', 'src/components/pessoa/EsqueletoPessoa.vue',
+  'src/components/pessoa/FaixaObrasPessoa.vue', 'src/components/pessoa/FormPerfilDublagem.vue',
+  'src/components/pessoa/ModaisTrabalhos.vue', 'src/components/pessoa/ModalAmostrasVoz.vue',
+  'src/components/pessoa/ModalLinhaDoTempo.vue', 'src/components/pessoa/ModalPerfilDublagem.vue',
+  'src/components/pessoa/ModalTituloDublado.vue', 'src/components/pessoa/ModalVozObras.vue',
+  'src/components/pessoa/RetratoVoz.vue', 'src/components/pessoa/VozPrincipal.vue', 'src/views/DubladoresView.vue',
+  'src/views/PessoaView.vue', 'src/views/TrabalhosPessoaView.vue', 'src/views/VozesSeguidasView.vue',
 ]
 
 const CANTO = /^(var\(--raio(-sx|-pilula)?\)|50%|inherit|0|2px)$/

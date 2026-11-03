@@ -438,7 +438,7 @@ function aoEnviarRemocao() {
   .rodape-foto { position: absolute; top: 100%; left: 0; right: 0; }
 }
 .credito-foto {
-  margin: 8px 0 0; color: var(--muted); font-family: var(--ui); font-size: 11px; text-align: center;
+  margin: 8px 0 0; color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); text-align: center;
 }
 .credito-foto a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .credito-foto a:hover { color: var(--gold); }
