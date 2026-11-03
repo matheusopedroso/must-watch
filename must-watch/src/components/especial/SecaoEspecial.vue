@@ -26,7 +26,7 @@ const props = defineProps({
   secao: { type: Object, required: true },
   formato: { type: String, default: 'poster' }, // Pôster | Cena da página (PaginaEspecial.vue)
   aplicar: { type: Function, default: null }, // os filtros e a ordem da página (useFiltrosDoEspecial)
-  filtrando: { type: Boolean, default: false }, // algum filtro ligado: a grade vazia diz por quê
+  filtrando: { type: Boolean, default: false }, // algum filtro ligado: a faixa aparece até com 1 título
 })
 const ui = useUiStore()
 const router = useRouter()
@@ -77,6 +77,7 @@ const vozes = computed(() => props.secao.vozes || [])
     :itens="itens"
     :formato="formatoDaFaixa"
     :carregando="esperando"
+    :minimo="filtrando ? 1 : 3"
     @abrir="ui.abrirDetalhes"
   />
 </template>

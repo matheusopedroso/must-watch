@@ -213,6 +213,12 @@ test('progresso: os títulos que a página mostra, sem repetir, e quantos você 
   const vistos = new Set(['filme:1', 'filme:5', 'filme:999'])
   assert.deepEqual(progressoDoEspecial(titulos, (c) => vistos.has(c)), { total: 21, vistos: 2, pct: 10 })
   assert.deepEqual(progressoDoEspecial([], () => true), { total: 0, vistos: 0, pct: 0 })
+
+  // "só dublados": conta só os dublados da automática (como a seção mostra); sem o índice, nenhum
+  const soDublados = [{ id: 's000009', tipo: 'titulos', titulo: 'X', titulos: [t(1)], regra: { soDublados: true } }]
+  const auto = { s000009: [t(2), t(3)] }
+  assert.deepEqual(titulosDoEspecial(soDublados, auto, (m) => m.chave === 'filme:3').map((x) => x.chave), ['filme:1', 'filme:3'])
+  assert.deepEqual(titulosDoEspecial(soDublados, auto, null).map((x) => x.chave), ['filme:1'])
 })
 
 test('filtros da página: estar nos streamings e a ordem do especial', async () => {
@@ -235,6 +241,8 @@ test('filtros da página: estar nos streamings e a ordem do especial', async () 
   const pagina = ler('src/components/especial/PaginaEspecial.vue')
   assert.match(pagina, /useFiltrosDoEspecial\(\(\) => titulosDaPagina\.value\)/)
   assert.match(pagina, /:aplicar="filtros\.aplicar"/)
+  // com um filtro ligado, a faixa aparece mesmo com 1 título (senão o filtro "some" com ela)
+  assert.match(ler('src/components/especial/SecaoEspecial.vue'), /:minimo="filtrando \? 1 : 3"/)
 })
 
 test('regra.excluir: só chaves de título, sem repetir', () => {

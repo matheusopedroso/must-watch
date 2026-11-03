@@ -238,11 +238,18 @@ export const maximoDaSecao = (s) => (secaoEmGrade(s) ? MAXIMO_DA_FAIXA * 2 : MAX
  * Os títulos que a página mostra, sem repetir (o progresso "você viu 4 de 12"): em cada seção de
  * títulos, os escolhidos à mão e a automática completando, até o máximo dela.
  *   automaticos: { idDaSecao: [mídias] } (composables/useAutomaticosDoEspecial.js → porSecao)
+ *   temDublagem: (mídia) → bool, o índice de obras dubladas (para as seções com "só dublados")
  */
-export function titulosDoEspecial(secoes = [], automaticos = {}) {
+export function titulosDoEspecial(secoes = [], automaticos = {}, temDublagem = null) {
+  // "só dublados": a automática da seção só com os dublados (sem o índice ainda, nenhum), como a seção mostra
+  const daRegra = (s) => {
+    const lista = automaticos[s.id] || []
+    if (!s.regra?.soDublados) return lista
+    return temDublagem ? lista.filter(temDublagem) : []
+  }
   const todos = secoes
     .filter((s) => s && s.tipo !== 'vozes')
-    .flatMap((s) => juntarDaSecao(s.titulos || [], automaticos[s.id] || [], maximoDaSecao(s), s.regra?.excluir || []))
+    .flatMap((s) => juntarDaSecao(s.titulos || [], daRegra(s), maximoDaSecao(s), s.regra?.excluir || []))
   return semRepetir(todos.filter((t) => t?.chave), (t) => t.chave)
 }
 

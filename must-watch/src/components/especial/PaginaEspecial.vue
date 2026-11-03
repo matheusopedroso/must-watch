@@ -29,6 +29,7 @@ import { useContaStore } from '@/stores/conta'
 import { useAutomaticosDoEspecial } from '@/composables/useAutomaticosDoEspecial'
 import ProgressoBanner from '@/components/banner/ProgressoBanner.vue'
 import { useHistoricoStore } from '@/stores/historico'
+import { useObrasDubladas } from '@/composables/useObrasDubladas'
 import { cenasDoEspecial, estiloDoTema, fundoDoEspecial, progressoDoEspecial, secaoTemConteudo, titulosDoEspecial } from '@/utils/especiais'
 import { plural } from '@/utils/numeros'
 import { situacaoDoBolao } from '@/utils/bolao'
@@ -56,7 +57,9 @@ const cenas = computed(() => (props.previa ? [] : [...new Set([
 ].filter(Boolean))].slice(0, MAX_CENAS)))
 // o seu progresso: quantos dos títulos da página você já viu (o histórico do aparelho, nada de rede)
 const historico = useHistoricoStore()
-const titulosDaPagina = computed(() => titulosDoEspecial(secoes.value, porSecao.value))
+// (as seções com "só dublados" contam só os dublados, como mostram: o índice é o mesmo que elas leem)
+const { dubladas, tem: temDublagem } = useObrasDubladas()
+const titulosDaPagina = computed(() => titulosDoEspecial(secoes.value, porSecao.value, dubladas.value ? temDublagem : null))
 const progresso = computed(() => progressoDoEspecial(titulosDaPagina.value, historico.jaAssistiu))
 
 // os filtros e a ordem (na URL): cada seção aplica nos seus títulos
