@@ -88,6 +88,18 @@ export function secoesOrdenadas(home = HOME_PADRAO, listas = []) {
   })
 }
 
+/*
+ * A faixa do tema do momento (components/tema/FaixaTema.vue) não é organizável: entra sozinha
+ * logo depois das Sugestões (ou no começo, com as Sugestões em banner fora da ordem) enquanto
+ * um tema vale, e sai quando ele acaba.
+ */
+export const SECAO_TEMA = 'tema'
+export function comFaixaDoTema(ids = [], comTema = false) {
+  if (!comTema) return ids
+  const depois = ids.indexOf('sugestoes') + 1
+  return [...ids.slice(0, depois), SECAO_TEMA, ...ids.slice(depois)]
+}
+
 /* ids que a Início mostra, em ordem */
 export const secoesVisiveis = (home, listas = []) => secoesOrdenadas(home, listas).filter((s) => s.ligada).map((s) => s.id)
 

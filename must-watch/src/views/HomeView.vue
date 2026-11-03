@@ -23,7 +23,7 @@ import ClassicosDominioPublico from '@/components/ClassicosDominioPublico.vue'
 import FaixaDeLista from '@/components/FaixaDeLista.vue'
 import FaixaColecoes from '@/components/FaixaColecoes.vue'
 import SecaoPreguicosa from '@/components/SecaoPreguicosa.vue'
-import { ehSecaoDeLista, idDaLista, secoesVisiveis } from '@/utils/secoesInicio'
+import { SECAO_TEMA, comFaixaDoTema, ehSecaoDeLista, idDaLista, secoesVisiveis } from '@/utils/secoesInicio'
 import { sugestoesAplicadas } from '@/utils/aparencia'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
@@ -39,7 +39,11 @@ const listas = useListasStore()
 const secoes = computed(() => secoesVisiveis(config.home, listas.listas))
 // banner: as Sugestões ficam no topo, fora da ordem; cartões: no lugar escolhido, como as outras
 const comBanner = computed(() => sugestoesAplicadas(config.aparencia) === 'banner')
-const secoesNaOrdem = computed(() => (comBanner.value ? secoes.value.filter((s) => s !== 'sugestoes') : secoes.value))
+// + a faixa do tema do momento (Halloween, Natal, Oscar), logo depois das Sugestões
+const secoesNaOrdem = computed(() => comFaixaDoTema(
+  comBanner.value ? secoes.value.filter((s) => s !== 'sugestoes') : secoes.value,
+  Boolean(config.temaAplicado),
+))
 
 /*
  * Atalho "/?abrir=hoje" com a seção escondida: a Início monta só o modal (QueroVerHoje.vue).
@@ -53,6 +57,7 @@ watch(() => route.query.abrir, (abrir) => {
 
 /* o modal só é baixado quando a pergunta aparece (não pesa para quem abre a Início) */
 const ModalStreamings = defineAsyncComponent(() => import('@/components/ModalStreamings.vue'))
+const FaixaTema = defineAsyncComponent(() => import('@/components/tema/FaixaTema.vue'))
 const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStreamings()
 </script>
 
@@ -81,6 +86,8 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
       <!-- do Quero ver e das listas, o que sai do catálogo (índice de segunda, 1 leitura por dia) -->
       <SecaoPreguicosa v-else-if="secao === 'saindo'"><SaindoDoStreaming /></SecaoPreguicosa>
       <SugestoesDaInicio v-else-if="secao === 'sugestoes'" />
+      <!-- o tema do momento (utils/temas.js): baixado só enquanto um tema vale -->
+      <SecaoPreguicosa v-else-if="secao === SECAO_TEMA"><FaixaTema /></SecaoPreguicosa>
       <!-- as faixas só se montam ao chegar perto da tela, porque cada uma consulta ao montar
            (SecaoPreguicosa.vue). O que já estiver visível monta na hora. -->
       <SecaoPreguicosa v-else-if="secao === 'porque'"><PorqueVoceViu /></SecaoPreguicosa>

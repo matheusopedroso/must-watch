@@ -34,7 +34,9 @@ const diaSeguinte = (dia) => {
  *             (as variáveis de assets/base/_variaveis.scss)
  *   luz       a segunda luz do fundo (a primeira é o próprio destaque)
  *   arte      o filtro da arte do topo das telas de conteúdo (components/ArteTopo.vue)
- *   enfeite   a figurinha ao lado da logo (components/tema/EnfeiteLogo.vue)
+ *   enfeite   a figurinha ao lado da logo (components/tema/EnfeiteLogo.vue) e no cabeçalho da faixa
+ *   faixa     o título e a descrição da faixa do tema na Início (components/tema/FaixaTema.vue;
+ *             o do Oscar muda com a edição: utils/faixaTema.js → tituloDoOscar)
  * A decoração que se mexe (abóboras, teias, neve, pisca-pisca, holofotes) é a de cada tema em
  * components/tema/DecoracaoTema.vue.
  * periodo(ano) → [primeiro dia, último dia], os dois inclusive, no dia local; null = não tem.
@@ -48,6 +50,7 @@ export const TEMAS = [
     tom: { ink: '19, 12, 24', ink2: '32, 21, 40', ink3: '#3d2a4a', vidro: '28, 17, 36', veu: '10, 5, 13', muted: '#b3a3c2' },
     luz: '150, 90, 220',
     enfeite: 'abobora',
+    faixa: { titulo: 'Terror para o Halloween', rotulo: 'Filmes de Halloween e de terror' },
     arte: 'hue-rotate(-12deg) saturate(1.15) brightness(0.6)',
     periodo: (ano) => [`${ano}-10-20`, `${ano}-11-02`],
   },
@@ -59,6 +62,7 @@ export const TEMAS = [
     tom: { ink: '9, 19, 15', ink2: '17, 32, 26', ink3: '#27402f', vidro: '13, 26, 21', veu: '4, 9, 7', muted: '#a3b8aa' },
     luz: '72, 170, 110',
     enfeite: 'gorro',
+    faixa: { titulo: 'Especiais de Natal', rotulo: 'Filmes e séries de Natal' },
     arte: 'hue-rotate(-32deg) saturate(1.05) brightness(0.58)',
     periodo: (ano) => [`${ano}-12-01`, `${ano}-12-25`],
   },
@@ -70,10 +74,22 @@ export const TEMAS = [
     tom: { ink: '10, 9, 7', ink2: '24, 20, 13', ink3: '#362d1b', vidro: '19, 16, 10', veu: '4, 3, 2', muted: '#b8ac8e' },
     luz: '255, 225, 160',
     enfeite: 'estrela',
+    faixa: { titulo: 'Oscar', rotulo: 'Os indicados ao Oscar' },
     arte: 'sepia(0.7) saturate(1.2) hue-rotate(-6deg) brightness(0.62)',
     periodo: (ano) => (OSCAR[ano] ? [OSCAR[ano].indicados, diaSeguinte(OSCAR[ano].cerimonia.slice(0, 10))] : null),
   },
 ]
+
+/*
+ * O ano da cerimônia que interessa em `agora`: a deste ano até o dia seguinte a ela; depois, a do
+ * ano que vem. Ano fora da tabela OSCAR: conta com o fim de março.
+ */
+export function anoDoOscar(agora = Date.now()) {
+  const dia = chaveDoDia(agora)
+  const ano = Number(dia.slice(0, 4))
+  const cerimonia = OSCAR[ano]?.cerimonia.slice(0, 10) || `${ano}-03-31`
+  return dia <= diaSeguinte(cerimonia) ? ano : ano + 1
+}
 
 export const temaPorId = (id) => TEMAS.find((t) => t.id === id) || null
 

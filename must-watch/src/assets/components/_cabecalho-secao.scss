@@ -41,6 +41,15 @@ font-size: 12px;
 .cabecalho-secao-icone svg {
   width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
+/* a figura do tema (components/tema/FiguraTema.vue) no lugar do símbolo: colorida, sem o traço dos ícones */
+.cabecalho-secao-icone.com-figura { padding: 4px; border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
+.cabecalho-secao-icone.com-figura svg { width: 100%; height: 100%; stroke: none; }
+/* o link do cabeçalho ("Ver categorias", "Ver os 40"), antes das setas */
+.cabecalho-secao-link {
+  margin-right: 8px; padding: 4px 8px; border: 0; border-radius: var(--raio-pilula); background: none; color: var(--gold);
+  font-family: var(--ui); font-size: var(--texto-min); font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.cabecalho-secao-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* ▶ fica visualmente centrado com um empurrão para a direita */
 .cabecalho-secao-icone.play { padding-left: 4px; }
 .cabecalho-secao-nav {

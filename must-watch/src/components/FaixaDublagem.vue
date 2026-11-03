@@ -49,16 +49,11 @@ const verTodos = () => irPara(router, rotaPessoa(dublador.value?.id))
       <img referrerpolicy="no-referrer" v-if="fotoOk(dublador.foto)" loading="lazy" class="voz-foto radius-full" :src="imagem(dublador.foto, 'p')" alt="" @error="marcarFotoQuebrada(dublador.foto)" />
     </template>
     <template #acao>
-      <button class="voz-todos" type="button" @click="verTodos">Ver os {{ dublador.total }}</button>
+      <button class="cabecalho-secao-link" type="button" @click="verTodos">Ver os {{ dublador.total }}</button>
     </template>
   </FaixaTitulos>
 </template>
 
 <style scoped>
 .voz-foto { width: 28px; height: 28px; flex: 0 0 28px; object-fit: cover; border: 1px solid rgba(var(--cream-rgb), 0.26); }
-.voz-todos {
-  margin-right: 8px; padding: 4px 8px; border: 0; border-radius: var(--raio-pilula); background: none; color: var(--gold);
-  font-family: var(--ui); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
-}
-.voz-todos:hover { text-decoration: underline; text-underline-offset: 3px; }
 </style>
