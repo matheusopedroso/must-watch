@@ -287,8 +287,8 @@ const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando
           <img v-else class="amostra-capa radius-sx" :src="capaDaAmostra(a)" alt="" loading="lazy" />
           <span class="amostra-textos d-grid gap-sx">
             <strong class="amostra-legenda">{{ a.t || `Amostra ${n + 1}` }}</strong>
-            <span v-if="ehAudio(a) && ouvindo === a.c" class="amostra-barra radius-full" aria-hidden="true">
-              <i :style="{ width: `${Math.round(andamento * 100)}%` }" />
+            <span v-if="ehAudio(a) && ouvindo === a.c" class="amostra-barra radius-pilula" aria-hidden="true">
+              <i class="radius-pilula" :style="{ width: `${Math.round(andamento * 100)}%` }" />
             </span>
             <small class="txt-color-muted">{{ ehAudio(a) ? trechoDaAmostra(a) : `Vídeo no YouTube · ${trechoDaAmostra(a)}` }}<template v-if="a.w"> · Dublagem Wiki</template></small>
           </span>

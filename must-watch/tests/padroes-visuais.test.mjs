@@ -155,3 +155,20 @@ test('o "Ver tudo" dos cabeçalhos usa a classe global, sem estilo próprio', ()
     assert.doesNotMatch(estilo(texto), /\.(ver-tudo|ver-todos|voz-todos|ver)\b\s*[{,:]/, p)
   }
 })
+
+/*
+ * radius-full é 50%: num quadrado vira círculo, mas numa barra comprida (4px de altura e a largura
+ * toda) os cantos viram meia elipse e a barra fica afinando nas pontas. Barra usa radius-pilula.
+ */
+test('barra de progresso com canto de pílula, não radius-full (50%)', () => {
+  const problemas = []
+  for (const p of [...arquivos('src/components', '.vue'), ...arquivos('src/views', '.vue')]) {
+    const texto = readFileSync(p, 'utf8')
+    for (const m of texto.matchAll(/class="([^"]*)"/g)) {
+      const classes = m[1].split(/\s+/)
+      const ehBarra = (c) => /^(barra|parte|progresso)$/.test(c) || (/-(barra|progresso)$/.test(c) && !c.startsWith('botao-'))
+      if (classes.includes('radius-full') && classes.some(ehBarra)) problemas.push(`${p}: ${m[1]}`)
+    }
+  }
+  assert.deepEqual(problemas, [])
+})

@@ -288,8 +288,8 @@ onBeforeUnmount(() => {
             {{ tempoDoVideo(duracaoGravada(desenhista.duracao)) }} · {{ TAMANHO_VIDEO.largura }}×{{ TAMANHO_VIDEO.altura }}<template v-if="forma"> · {{ extensao }}</template>
           </span>
         </div>
-        <div v-if="gravando" class="barra radius-full" role="progressbar" :aria-valuenow="Math.round(progresso * 100)" aria-valuemin="0" aria-valuemax="100">
-          <span class="radius-full" :style="{ width: `${progresso * 100}%` }"></span>
+        <div v-if="gravando" class="barra radius-pilula" role="progressbar" :aria-valuenow="Math.round(progresso * 100)" aria-valuemin="0" aria-valuemax="100">
+          <span class="radius-pilula" :style="{ width: `${progresso * 100}%` }"></span>
         </div>
         <p v-if="gravando && forma?.via === 'tempo-real'" class="dica">Grava em tempo real: deixe esta aba aberta e à vista até terminar.</p>
         <p v-if="formaVerificada && !forma" class="aviso-formato p-default radius-default">

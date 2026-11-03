@@ -146,8 +146,8 @@ watch(() => props.aberto, (a) => { if (a && etapa.value !== 'parado' && !ocupado
 
       <div v-if="ocupado" class="progresso m-t-default" aria-live="polite">
         <p class="dica">{{ etapa === 'gravando' ? 'Salvando a lista…' : `Procurando no TMDB: ${progresso.feitos} de ${progresso.total}` }}</p>
-        <div class="barra radius-full" role="progressbar" :aria-valuenow="pct" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da importação">
-          <span class="radius-full" :style="{ width: `${etapa === 'gravando' ? 100 : pct}%` }"></span>
+        <div class="barra radius-pilula" role="progressbar" :aria-valuenow="pct" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da importação">
+          <span class="radius-pilula" :style="{ width: `${etapa === 'gravando' ? 100 : pct}%` }"></span>
         </div>
       </div>
       <p v-if="etapa === 'erro'" class="msg-erro">{{ erro }}</p>

@@ -83,7 +83,7 @@ function terminar(completo) {
     </header>
 
     <div class="progresso d-flex gap-sx m-t-default" role="progressbar" :aria-valuenow="indice + 1" aria-valuemin="1" :aria-valuemax="passos.length" :aria-label="`Passo ${indice + 1} de ${passos.length}`">
-      <span v-for="(p, i) in passos" :key="p" class="parte radius-full" :class="{ feita: i <= indice }" />
+      <span v-for="(p, i) in passos" :key="p" class="parte radius-pilula" :class="{ feita: i <= indice }" />
     </div>
 
     <section class="passo m-t-md" :aria-labelledby="`bv-${atual}`">
