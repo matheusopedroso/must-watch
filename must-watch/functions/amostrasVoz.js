@@ -12,7 +12,7 @@
  * 1 leitura (o documento da pessoa) + 1 gravação por chamada (+ 1 e 1 do editor).
  */
 const { limparAmostras, soSomou, audiosQueSairam, MAX_AMOSTRAS } = require('./gerado/dublagem.cjs')
-const { podeTentar } = require('./editores')
+const { editorAtivoRequired } = require('./editores')
 
 const MAX_NOVAS_EDITOR = 3
 // id do TMDB ou o id da pessoa sem TMDB ("mw-nome", src/utils/pessoaLocal.js)
@@ -39,13 +39,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       throw new HttpsError('invalid-argument', 'Pedido inválido.')
     }
 
-    if (!admin) {
-      const refEditor = db.doc(`editores/${uid}`)
-      const editor = await refEditor.get()
-      if (!editor.exists || editor.data().ativo !== true) throw new HttpsError('permission-denied', 'Só o admin e os editores.')
-      if (!podeTentar(editor.data(), 'ultimaAmostra')) throw new HttpsError('resource-exhausted', 'Calma: espere uns segundos entre uma gravação e outra.')
-      await refEditor.set({ ultimaAmostra: Date.now() }, { merge: true })
-    }
+    if (!admin) await editorAtivoRequired(db, uid, { intervalo: 'ultimaAmostra', mensagem: 'Só o admin e os editores.' })
 
     const ref = db.doc(`pessoas/${pessoaId}`)
     const antes = limparAmostras((await ref.get()).data()?.amostras)

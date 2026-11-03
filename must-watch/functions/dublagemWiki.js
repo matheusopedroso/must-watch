@@ -7,6 +7,7 @@
  */
 const { onCall, HttpsError } = require('firebase-functions/v2/https')
 const { USER_AGENT, adminRequired, authRequired, ehAdmin } = require('./comum')
+const { editorAtivoRequired } = require('./editores')
 
 let db // o Firestore, que chega pelo registrar
 
@@ -47,12 +48,13 @@ function registrar(exports, { db: banco, REGION_OPTIONS }) {
   db = banco
 
   exports.dublagemWiki = onCall({ ...REGION_OPTIONS, timeoutSeconds: 30 }, async (request) => {
-    authRequired(request)
-    // o editor também lê a wiki (só leitura: gravar passa por salvarDublagemEditor, em editores.js)
+    const uid = authRequired(request)
+    // o editor também lê a wiki (só leitura: gravar passa por salvarDublagemEditor, em editores.js);
+    // sem a claim, nem lê o banco
     if (!ehAdmin(request)) {
-      // editor desligado perde na hora (a claim só sai do token na próxima renovação)
-      const ativo = request.auth.token?.editor === true && (await db.doc(`editores/${request.auth.uid}`).get()).data()?.ativo === true
-      if (!ativo) throw new HttpsError('permission-denied', 'Só administradores e editores podem importar dublagens.')
+      const mensagem = 'Só administradores e editores podem importar dublagens.'
+      if (request.auth.token?.editor !== true) throw new HttpsError('permission-denied', mensagem)
+      await editorAtivoRequired(db, uid, { mensagem })
     }
 
     const acao = String(request.data?.acao || '')

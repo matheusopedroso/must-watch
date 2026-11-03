@@ -54,3 +54,36 @@ test('ninguém confere o token do admin ou o acesso por conta própria', () => {
   }
   assert.deepEqual(fora, [])
 })
+
+/* um banco de mentira: editores/{uid} → dados, e o que foi gravado */
+function bancoFalso(editores = {}) {
+  const gravado = {}
+  return {
+    gravado,
+    doc: (caminho) => {
+      const uid = caminho.split('/')[1]
+      return {
+        get: async () => ({ exists: uid in editores, data: () => editores[uid] }),
+        set: async (dados) => { gravado[uid] = { ...(gravado[uid] || {}), ...dados } },
+      }
+    },
+  }
+}
+
+test('editorAtivoRequired: ativo no banco, sem pressa entre gravações, e a tentativa anotada', async () => {
+  const { editorAtivoRequired } = require('../functions/editores.js')
+  const db = bancoFalso({ ana: { ativo: true, nome: 'Ana' }, beto: { ativo: false }, caio: { ativo: true, ultimaTentativa: Date.now() } })
+  assert.equal((await editorAtivoRequired(db, 'ana')).nome, 'Ana')
+  assert.deepEqual(db.gravado, {}) // sem intervalo, só lê
+  await assert.rejects(editorAtivoRequired(db, 'beto'), /não é editor/)
+  await assert.rejects(editorAtivoRequired(db, 'ninguem', { mensagem: 'Só o admin e os editores.' }), /Só o admin e os editores\./)
+  await assert.rejects(editorAtivoRequired(db, 'caio', { intervalo: 'ultimaTentativa' }), /espere uns segundos/)
+  await editorAtivoRequired(db, 'ana', { intervalo: 'ultimaAmostra' })
+  assert.ok(db.gravado.ana.ultimaAmostra > 0)
+})
+
+test('a checagem de editor ativo fica só no editorAtivoRequired', () => {
+  // quem lê editores/{uid} para decidir se a pessoa pode (a lista do Admin, testadores.js, só mostra)
+  const fora = arquivos.filter((nome) => nome !== 'editores.js' && /doc\(`editores\/\$\{/.test(ler(nome)))
+  assert.deepEqual(fora, [])
+})

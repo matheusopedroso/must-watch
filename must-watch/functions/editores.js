@@ -23,6 +23,7 @@
  * definirEditor (admin) liga/desliga (claim `editor` para o app mostrar as ferramentas, e
  * editores/{uid}, que é o que vale aqui). Testes em tests/editores-servidor.test.mjs.
  */
+const { HttpsError } = require('firebase-functions/v2/https')
 const { montarGravacoesDublagem, normalizarFicha, idLocalDe, limparNomeEstudio, slugEstudio } = require('./gerado/dublagem.cjs')
 
 const LIMITE_PADRAO = 30
@@ -195,6 +196,25 @@ function podeTentar(dadosEditor, campo = 'ultimaTentativa', agora = Date.now()) 
 }
 
 /*
+ * A guarda do editor (vem depois do authRequired de comum.js): ativo no banco, em editores/{uid} —
+ * a claim `editor` só sai do token na próxima renovação, então quem foi desligado perde na hora.
+ *   intervalo  o campo do relógio (podeTentar): sem pressa entre gravações, e a tentativa fica anotada
+ *   mensagem   o que ouve quem não é editor
+ * Quem usa: salvarDublagemEditor e pedirExclusaoEditor (aqui), salvarAmostrasVoz (amostrasVoz.js) e
+ * dublagemWiki (dublagemWiki.js). → os dados do editor
+ */
+async function editorAtivoRequired(db, uid, { intervalo = null, mensagem = 'Você não é editor (ou foi desligado).' } = {}) {
+  const ref = db.doc(`editores/${uid}`)
+  const snap = await ref.get()
+  if (!snap.exists || snap.data()?.ativo !== true) throw new HttpsError('permission-denied', mensagem)
+  if (intervalo) {
+    if (!podeTentar(snap.data(), intervalo)) throw new HttpsError('resource-exhausted', 'Calma: espere uns segundos entre uma gravação e outra.')
+    await ref.set({ [intervalo]: Date.now() }, { merge: true })
+  }
+  return snap.data()
+}
+
+/*
  * As gravações finais, prontas para o Admin SDK: a regra do app (montarGravacoesDublagem), mais
  * as proteções dos documentos que não são da obra:
  *   - dublador/ator que já existe: o nome (e o id) não mudam; só as entradas desta obra
@@ -283,16 +303,6 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const TMDB_KEY = defineSecret('TMDB_KEY') // a mesma do app
 
   const { adminRequired, authRequired } = require('./comum')
-  /* editor ligado e sem pressa: o intervalo vale antes de qualquer consulta, e a tentativa fica anotada */
-  async function editorAtivo(uid, campo = 'ultimaTentativa') {
-    if (!uid) throw new HttpsError('unauthenticated', 'Entre com a sua conta.')
-    const ref = db.doc(`editores/${uid}`)
-    const snap = await ref.get()
-    if (!snap.exists || snap.data().ativo !== true) throw new HttpsError('permission-denied', 'Você não é editor (ou foi desligado).')
-    if (!podeTentar(snap.data(), campo)) throw new HttpsError('resource-exhausted', 'Calma: espere uns segundos entre uma gravação e outra.')
-    await ref.set({ [campo]: Date.now() }, { merge: true })
-    return snap.data()
-  }
   async function tmdbDaObra(chave) {
     try {
       return await obraNoTmdb(chave, TMDB_KEY.value())
@@ -329,7 +339,8 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     const d = request.data || {}
     const chave = String(d.chave || '')
     if (!ehChaveObra(chave)) throw new HttpsError('invalid-argument', 'Obra inválida.')
-    const editor = await editorAtivo(uid)
+    // editor ligado e sem pressa: o intervalo vale antes de qualquer consulta
+    const editor = await editorAtivoRequired(db, uid, { intervalo: 'ultimaTentativa' })
     const { obra, elenco } = await tmdbDaObra(chave)
 
     const resultado = await db.runTransaction(async (t) => {
@@ -414,7 +425,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     const tipo = ['atores', 'ficha', 'obra'].includes(d.tipo) ? d.tipo : null
     const chave = String(d.chave || '')
     if (!tipo || !ehChaveObra(chave)) throw new HttpsError('invalid-argument', 'Pedido inválido.')
-    const editor = await editorAtivo(uid, 'ultimoPedido')
+    const editor = await editorAtivoRequired(db, uid, { intervalo: 'ultimoPedido' })
     const erroDados = conferirValor({ itens: d.itens, depois: d.depois, motivo: d.motivo })
     if (erroDados) throw new HttpsError('invalid-argument', `Pedido recusado: ${erroDados}.`)
     const abertos = await db.collection('pedidosExclusao').where('uid', '==', uid).where('status', '==', 'pendente').count().get()
@@ -447,6 +458,6 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 }
 
 module.exports = {
-  registrar, conferirPedido, conferirValor, contarUso, podeTentar, gravacoesDoEditor, fotoDaEdicao, obraNoTmdb, buscarObraNoTmdb, diaLocal, pessoaDe, limparDublador,
+  registrar, conferirPedido, conferirValor, contarUso, podeTentar, editorAtivoRequired, gravacoesDoEditor, fotoDaEdicao, obraNoTmdb, buscarObraNoTmdb, diaLocal, pessoaDe, limparDublador,
   LIMITE_PADRAO,
 }
