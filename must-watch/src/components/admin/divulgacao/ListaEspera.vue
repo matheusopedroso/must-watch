@@ -4,9 +4,9 @@
  * chegada, com a foto e o e-mail da conta Google.
  *   Aprovar    (pedido com a conta Google) libera o acesso direto na conta, sem código (função
  *              aprovarPedidoConvite, functions/listaEspera.js): a pessoa entra ao abrir o app e vê
- *              "Você foi aceito". Com o e-mail ligado (EMAIL_ATIVO), o aviso vai sozinho; desligado (ou
- *              se falhar), é à mão: "Copiar aviso" / "Abrir e-mail" e, mandado, "Já avisei" — até lá o
- *              aprovado continua aqui (aviso 'pendente').
+ *              "Você foi aceito". Com o e-mail ligado (EMAIL_ATIVO, pelo Resend), o aviso vai
+ *              sozinho; desligado (ou se falhar), é à mão: "Copiar aviso" / "Abrir e-mail" e, mandado,
+ *              "Já avisei" — até lá o aprovado continua aqui (aviso 'pendente').
  *   Convidar   (pedido antigo, sem conta) gera um código de 1 uso (30 dias) com o canal do pedido e
  *              deixa a mensagem pronta.
  * Mesmo e-mail em mais de um pedido aparece marcado. Regras: utils/listaEspera.js. 1 consulta.

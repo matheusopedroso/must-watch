@@ -1,4 +1,4 @@
-/* Os modelos de e-mail (functions/emails/modelos.js) e a fila de envio (functions/listaEspera.js) */
+/* Os modelos de e-mail (functions/emails/modelos.js) e o envio pelo Resend (functions/listaEspera.js) */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -32,33 +32,53 @@ test('o que vem do pedido é escapado; sem nome, "Oi!"', () => {
   assert.match(modelos.pedidoRecebido({}).texto, /^Oi! /)
 })
 
-test('fila: o documento da extensão Trigger Email, com resposta para o contato', () => {
+test('envio pelo Resend: o corpo da API, com resposta para o contato', () => {
   const modelo = modelos.aprovado({ nome: 'Ana', email: 'ana@x.com' })
-  assert.deepEqual(lista.filaDeEmail({ para: 'ana@x.com', modelo, tipo: 'aprovado', uid: 'u1', agora: 5 }), {
-    to: 'ana@x.com',
-    replyTo: 'contato@mustwatch.com.br',
-    message: { subject: modelo.assunto, html: modelo.html, text: modelo.texto },
-    tipo: 'aprovado',
-    uid: 'u1',
-    criadoEm: 5,
+  assert.deepEqual(lista.corpoDoEmail({ para: 'ana@x.com', modelo, tipo: 'aprovado' }), {
+    from: 'Matheus do Must Watch <ola@mustwatch.com.br>',
+    to: ['ana@x.com'],
+    reply_to: 'contato@mustwatch.com.br',
+    subject: modelo.assunto,
+    html: modelo.html,
+    text: modelo.texto,
+    tags: [{ name: 'tipo', value: 'aprovado' }],
   })
 })
 
-test('avisarAprovacao: desligado fica pendente; ligado vai para a fila', async () => {
-  const gravados = []
-  const db = { collection: (nome) => ({ add: async (doc) => { gravados.push([nome, doc]) } }) }
+/* um fetch de mentira: guarda o pedido e responde como o Resend */
+const resend = (status = 200) => {
+  const chamadas = []
+  const buscar = async (url, opcoes) => {
+    chamadas.push({ url, opcoes, corpo: JSON.parse(opcoes.body) })
+    return { ok: status < 300, status, json: async () => ({ id: 'e1' }), text: async () => 'recusado' }
+  }
+  return { chamadas, buscar }
+}
+
+test('enviarEmail: chama a API com a chave; recusa vira erro com o motivo', async () => {
+  const ok = resend()
+  const modelo = modelos.pedidoRecebido({ nome: 'Ana', email: 'ana@x.com' })
+  assert.equal(await lista.enviarEmail({ para: 'ana@x.com', modelo, tipo: 'pedido-recebido', chave: 'k1', buscar: ok.buscar }), 'e1')
+  assert.equal(ok.chamadas[0].url, 'https://api.resend.com/emails')
+  assert.equal(ok.chamadas[0].opcoes.headers.Authorization, 'Bearer k1')
+  assert.deepEqual(ok.chamadas[0].corpo.to, ['ana@x.com'])
+  const ruim = resend(422)
+  await assert.rejects(lista.enviarEmail({ para: 'a@x.com', modelo, tipo: 't', chave: 'k', buscar: ruim.buscar }), /Resend 422: recusado/)
+})
+
+test('avisarAprovacao: desligado ou sem chave fica pendente; ligado envia; recusa vira falhou', async () => {
   const antes = process.env.EMAIL_ATIVO
   try {
+    const ok = resend()
     delete process.env.EMAIL_ATIVO
-    assert.equal(await lista.avisarAprovacao({ nome: 'Ana', email: 'ana@x.com' }, 'u1', { db }), 'pendente')
-    assert.equal(gravados.length, 0)
+    assert.equal(await lista.avisarAprovacao({ nome: 'Ana', email: 'ana@x.com' }, 'u1', { chave: 'k', buscar: ok.buscar }), 'pendente')
+    assert.equal(ok.chamadas.length, 0)
     process.env.EMAIL_ATIVO = 'true'
-    assert.equal(await lista.avisarAprovacao({ nome: 'Ana', email: 'ana@x.com' }, 'u1', { db }), 'enviado')
-    assert.equal(gravados[0][0], 'mail')
-    assert.equal(gravados[0][1].tipo, 'aprovado')
-    assert.equal(await lista.avisarAprovacao({ nome: 'Sem e-mail' }, 'u2', { db }), 'pendente')
-    const quebrado = { collection: () => ({ add: async () => { throw new Error('x') } }) }
-    assert.equal(await lista.avisarAprovacao({ email: 'a@x.com' }, 'u3', { db: quebrado }), 'falhou')
+    assert.equal(await lista.avisarAprovacao({ nome: 'Ana', email: 'ana@x.com' }, 'u1', { buscar: ok.buscar }), 'pendente') // sem chave
+    assert.equal(await lista.avisarAprovacao({ nome: 'Ana', email: 'ana@x.com' }, 'u1', { chave: 'k', buscar: ok.buscar }), 'enviado')
+    assert.equal(ok.chamadas[0].corpo.tags[0].value, 'aprovado')
+    assert.equal(await lista.avisarAprovacao({ nome: 'Sem e-mail' }, 'u2', { chave: 'k', buscar: ok.buscar }), 'pendente')
+    assert.equal(await lista.avisarAprovacao({ email: 'a@x.com' }, 'u3', { chave: 'k', buscar: resend(500).buscar }), 'falhou')
   } finally {
     if (antes === undefined) delete process.env.EMAIL_ATIVO
     else process.env.EMAIL_ATIVO = antes

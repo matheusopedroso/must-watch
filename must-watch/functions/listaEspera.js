@@ -10,33 +10,51 @@
  * A pessoa fica sabendo ao abrir o app logada (src/composables/useMeuPedidoConvite.js: o token é
  * renovado, ela entra e vê "Você foi aceito") e por e-mail (avisarAprovacao).
  *
- * E-mails (modelos em emails/modelos.js): vão para a fila `mail`, que a extensão Trigger Email do
- * Firebase envia — resposta para o contato@ (replyTo). Só saem com EMAIL_ATIVO=true em
- * functions/.env.filmtoday-1276 (sem a linha, desligado), depois de a extensão e o domínio estarem
- * configurados:
- *   aprovado         ao aprovar → aviso 'enviado' no pedido; desligado, fica 'pendente' e o admin
- *                    avisa à mão ("Copiar aviso" / "Já avisei")
+ * E-mails (modelos em emails/modelos.js): vão direto pela API do Resend (enviarEmail), com a chave
+ * no segredo RESEND_API_KEY (firebase functions:secrets:set RESEND_API_KEY) e a resposta indo para o
+ * contato@. Só saem com EMAIL_ATIVO=true em functions/.env.filmtoday-1276 (sem a linha, desligado),
+ * depois de o domínio estar verificado no Resend:
+ *   aprovado         ao aprovar → aviso 'enviado' no pedido ('falhou' se o Resend recusar); desligado,
+ *                    fica 'pendente' e o admin avisa à mão ("Copiar aviso" / "Já avisei")
  *   pedido recebido  quando chega um pedido com a conta Google (emailPedidoRecebido) — e-mail
  *                    verificado pelo Google, então não vai para endereço digitado errado
- * A coleção `mail` não tem regra no Firestore: só o servidor lê e grava.
  * Testes em tests/lista-espera.test.mjs.
  */
 const crypto = require('crypto')
 const { slugCanal } = require('./convites')
 const modelos = require('./emails/modelos')
 
-/* os e-mails só saem com a extensão e o domínio prontos (EMAIL_ATIVO=true no .env das functions) */
+/* os e-mails só saem com o domínio verificado no Resend (EMAIL_ATIVO=true no .env das functions) */
 const emailLigado = () => process.env.EMAIL_ATIVO === 'true'
 
-/* um modelo → o documento que a extensão Trigger Email envia (coleção `mail`) */
-const filaDeEmail = ({ para, modelo, tipo, uid = null, agora = Date.now() }) => ({
-  to: para,
-  replyTo: modelos.CONTATO,
-  message: { subject: modelo.assunto, html: modelo.html, text: modelo.texto },
-  tipo,
-  uid,
-  criadoEm: agora,
+// quem assina o envio: qualquer endereço do domínio verificado no Resend serve
+const REMETENTE = 'Matheus do Must Watch <ola@mustwatch.com.br>'
+const API_RESEND = 'https://api.resend.com/emails'
+
+/* um modelo → o corpo do envio na API do Resend (a tag `tipo` separa os e-mails no painel dele) */
+const corpoDoEmail = ({ para, modelo, tipo }) => ({
+  from: REMETENTE,
+  to: [para],
+  reply_to: modelos.CONTATO,
+  subject: modelo.assunto,
+  html: modelo.html,
+  text: modelo.texto,
+  tags: [{ name: 'tipo', value: tipo }],
 })
+
+/* manda um e-mail → o id do Resend; lança com o motivo se ele recusar (sem biblioteca: o fetch do Node) */
+async function enviarEmail({ para, modelo, tipo, chave, buscar = fetch }) {
+  const resposta = await buscar(API_RESEND, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpoDoEmail({ para, modelo, tipo })),
+  })
+  if (!resposta.ok) {
+    const motivo = await resposta.text().catch(() => '')
+    throw new Error(`Resend ${resposta.status}: ${motivo}`.slice(0, 300))
+  }
+  return (await resposta.json().catch(() => ({})))?.id || null
+}
 
 // o mesmo alfabeto dos códigos do app (src/services/firebase/convites.js): sem 0/O, 1/I/L
 const ALFABETO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
@@ -68,17 +86,18 @@ function dadosDaAprovacao(pedido = {}, uid, codigo, agora = Date.now()) {
 
 /*
  * O aviso de "você foi aceito" fora do app → 'pendente' | 'enviado' | 'falhou'.
- * E-mail desligado (ou sem e-mail no pedido): 'pendente', e o admin avisa à mão. Ligado: o e-mail
- * entra na fila (a extensão envia em segundos) e o pedido sai da lista de quem falta avisar.
+ * E-mail desligado (ou sem chave, ou sem e-mail no pedido): 'pendente', e o admin avisa à mão.
+ * Ligado: vai na hora e o pedido sai da lista de quem falta avisar; se o Resend recusar, 'falhou'
+ * (o admin vê o selo e avisa à mão).
  */
-async function avisarAprovacao(pedido = {}, uid = null, { db } = {}) {
-  if (!emailLigado() || !db || !pedido.email) return 'pendente'
+async function avisarAprovacao(pedido = {}, uid = null, { chave, buscar } = {}) {
+  if (!emailLigado() || !chave || !pedido.email) return 'pendente'
   try {
     const modelo = modelos.aprovado({ nome: pedido.nome, email: pedido.email })
-    await db.collection('mail').add(filaDeEmail({ para: pedido.email, modelo, tipo: 'aprovado', uid }))
+    await enviarEmail({ para: pedido.email, modelo, tipo: 'aprovado', chave, buscar })
     return 'enviado'
   } catch (erro) {
-    console.warn('[aprovarPedidoConvite] e-mail não entrou na fila:', erro?.message || erro)
+    console.warn('[aprovarPedidoConvite] e-mail não foi:', uid, erro?.message || erro)
     return 'falhou'
   }
 }
@@ -87,9 +106,13 @@ const temGoogle = (usuario) => (usuario?.providerData || []).some((p) => p.provi
 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { onDocumentCreated } = require('firebase-functions/v2/firestore')
+  const { defineSecret } = require('firebase-functions/params')
   const { getAuth } = require('firebase-admin/auth')
+  // a chave do Resend: só estas duas funções a recebem
+  const RESEND_API_KEY = defineSecret('RESEND_API_KEY')
 
-  exports.aprovarPedidoConvite = onCall(REGION_OPTIONS, async (request) => {
+  exports.aprovarPedidoConvite = onCall({ ...REGION_OPTIONS, secrets: [RESEND_API_KEY] }, async (request) => {
     if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin aprova pedidos.')
     const uid = String(request.data?.uid || '').trim()
     if (!uid || uid.length > 128) throw new HttpsError('invalid-argument', 'Pedido inválido.')
@@ -110,7 +133,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     const dados = dadosDaAprovacao(pedido, uid, codigo, agora)
     // o acesso primeiro: se o resto falhar, a pessoa já entra (e aprovar de novo completa o registro)
     await auth.setCustomUserClaims(uid, { ...(usuario.customClaims || {}), testador: true })
-    const aviso = await avisarAprovacao(pedido, uid, { db })
+    const aviso = await avisarAprovacao(pedido, uid, { chave: RESEND_API_KEY.value() })
     const lote = db.batch()
     lote.set(db.collection('convites').doc(codigo), dados.convite)
     lote.update(ref, { ...dados.pedido, aviso })
@@ -119,14 +142,21 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   })
 
   /* chegou um pedido com a conta Google: o "você está na lista" (só com o e-mail ligado) */
-  const { onDocumentCreated } = require('firebase-functions/v2/firestore')
-  exports.emailPedidoRecebido = onDocumentCreated({ document: 'pedidosConvite/{uid}', region: REGION_OPTIONS.region }, async (evento) => {
-    if (!emailLigado()) return
-    const pedido = evento.data?.data() || {}
-    if (pedido.google !== true || !pedido.email) return
-    const modelo = modelos.pedidoRecebido({ nome: pedido.nome, email: pedido.email })
-    await db.collection('mail').add(filaDeEmail({ para: pedido.email, modelo, tipo: 'pedido-recebido', uid: evento.params.uid }))
-  })
+  exports.emailPedidoRecebido = onDocumentCreated(
+    { document: 'pedidosConvite/{uid}', region: REGION_OPTIONS.region, secrets: [RESEND_API_KEY] },
+    async (evento) => {
+      if (!emailLigado()) return
+      const pedido = evento.data?.data() || {}
+      if (pedido.google !== true || !pedido.email) return
+      const modelo = modelos.pedidoRecebido({ nome: pedido.nome, email: pedido.email })
+      try {
+        await enviarEmail({ para: pedido.email, modelo, tipo: 'pedido-recebido', chave: RESEND_API_KEY.value() })
+      } catch (erro) {
+        // não repete: o pedido está gravado e o admin aprova do mesmo jeito
+        console.warn('[emailPedidoRecebido] e-mail não foi:', evento.params.uid, erro?.message || erro)
+      }
+    },
+  )
 }
 
-module.exports = { registrar, dadosDaAprovacao, avisarAprovacao, gerarCodigo, canalDoPedido, filaDeEmail }
+module.exports = { registrar, dadosDaAprovacao, avisarAprovacao, gerarCodigo, canalDoPedido, corpoDoEmail, enviarEmail, REMETENTE }

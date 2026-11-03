@@ -1,8 +1,8 @@
 /*
  * Os e-mails do Must Watch: cada modelo devolve { assunto, preheader, html, texto }. Quem manda é
- * functions/listaEspera.js (filaDeEmail → a coleção `mail`, que a extensão Trigger Email do Firebase
- * envia): o "aprovado" ao aprovar, o "pedido recebido" quando o pedido chega. O "convite" fica pronto
- * para quando o Convidar (pedidos antigos, sem conta) também for por e-mail.
+ * functions/listaEspera.js (enviarEmail → API do Resend): o "aprovado" ao aprovar, o "pedido
+ * recebido" quando o pedido chega. O "convite" fica pronto para quando o Convidar (pedidos
+ * antigos, sem conta) também for por e-mail.
  *
  *   pedidoRecebido({ nome, email })                 entrou na lista de espera
  *   aprovado({ nome, email })                       o admin aprovou: é só entrar com o Google
