@@ -131,7 +131,7 @@ const router = createRouter({
     { path: '/boas-vindas', name: 'boas-vindas', meta: { semNavegacao: true, title: 'Boas-vindas — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/BoasVindasView.vue') },
     // guia de instalar (rodapé, link mandado aos testadores): aberta mesmo sem convite, com o menu para quem tem
     { path: '/instalar', name: 'instalar', meta: { publica: true, menuComConta: true, title: 'Instalar o Must Watch', description: 'Como instalar o Must Watch no celular ou no computador.' }, component: () => import('@/views/InstalarView.vue') },
-    { path: '/sobre', name: 'sobre', meta: { publica: true, title: 'Sobre o Must Watch — beta', description: 'O Must Watch é um app de filmes e séries com a dublagem brasileira no centro. Saiba como ajudar no beta.' }, component: () => import('@/views/SobreView.vue') },
+    { path: '/sobre', name: 'sobre', meta: { publica: true, menuComConta: true, title: 'Sobre o Must Watch — beta', description: 'O Must Watch é um app de filmes e séries com a dublagem brasileira no centro. Saiba como ajudar no beta.' }, component: () => import('@/views/SobreView.vue') },
     { path: '/vozes', name: 'vozes', meta: { title: 'Vozes que você segue — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/VozesSeguidasView.vue') },
     { path: '/jogo-da-voz', name: 'jogo-voz', meta: { title: 'Jogo da voz — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/JogoVozView.vue') },
     { path: '/retrospectiva', name: 'retrospectiva', meta: { title: 'Retrospectiva — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/RetrospectivaView.vue') },

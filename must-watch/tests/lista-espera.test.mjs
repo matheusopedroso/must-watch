@@ -151,3 +151,11 @@ test('regras: pedido com a conta Google só com o e-mail da própria conta', () 
   assert.match(bloco, /'google\.com' in request\.auth\.token\.firebase\.identities/)
   assert.match(bloco, /request\.resource\.data\.email == request\.auth\.token\.email\.lower\(\)/)
 })
+
+test('páginas abertas: só o login e o convite ficam sem o menu do app para quem tem acesso', () => {
+  const router = readFileSync(new URL('../src/router/index.js', import.meta.url), 'utf8')
+  const semMenu = [...router.matchAll(/name: '([\w-]+)', meta: \{ ([^}]*)\}/g)]
+    .filter(([, , meta]) => /publica: true/.test(meta) && !/menuComConta: true/.test(meta))
+    .map(([, nome]) => nome)
+  assert.deepEqual(semMenu.sort(), ['convite', 'entrar'])
+})
