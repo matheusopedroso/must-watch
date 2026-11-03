@@ -4,7 +4,8 @@
  * trouxer. Um só desenho para os dois públicos — muda só o conteúdo:
  *   - quem tem conta (TabBar.vue): Início, Buscar, Descobrir, Listas… + avisos e perfil;
  *   - visitante (TopoVisitante.vue): as páginas abertas + Pedir convite e Entrar.
- * No celular (≤760px) vira a barra de vidro só com o logo (e o `lado`, se `ladoNoCelular`).
+ * No celular (≤760px) fica só o logo solto no canto, sem barra, como o da Início (HomeView.vue): rola
+ * junto com a página (e o `lado`, se `ladoNoCelular`: o "Entrar" do visitante, no vidro dele).
  *
  * Com a página rolada, a faixa desfocada entra atrás do topo (o logo branco e as abas não se
  * misturam com o conteúdo). A rolagem é lida no máximo a cada 100 ms.
@@ -163,30 +164,25 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 }
 
 @media (max-width: 760px) {
-  /* celular: só o logo no topo, então a barra de vidro continua atrás dele */
+  /* celular: o logo solto no canto, sem barra, no mesmo lugar e tamanho do da Início; rola com a
+     página (absolute: não fica boiando sobre o conteúdo nem some e volta com a rolagem) */
   .topo-app {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 16px);
     grid-template-columns: 1fr;
-    width: calc(100% - 16px);
-    min-height: 56px;
-    padding: 8px 8px 8px 16px;
+    width: calc(100% - 2 * var(--margem-lateral));
+    min-height: 40px;
     gap: 8px;
-    border: 1px solid rgba(var(--cream-rgb), 0.12);
-    background: rgba(var(--vidro-rgb), 0.72);
-    backdrop-filter: blur(22px) saturate(150%);
-    -webkit-backdrop-filter: blur(22px) saturate(150%);
-    box-shadow: 0 14px 42px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(var(--cream-rgb), 0.07);
   }
+  .topo-app.oculto { transform: translateX(-50%); opacity: 1; pointer-events: auto; }
   .topo-app.lado-no-celular { grid-template-columns: 1fr auto; }
   .links,
   .topo-app > span { display: none; }
-  .fundo-topo { display: none; } /* no celular o topo já tem a barra de vidro */
-  .marca { width: 96px; }
+  .fundo-topo { display: none; }
+  .marca { width: 88px; }
+  .marca img { filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.55)); }
   .lado { display: none; }
   .lado-no-celular .lado { display: flex; }
   .lado :deep(.btn) { min-height: 40px; padding-inline: 16px; }
-}
-
-@media (max-width: 430px) {
-  .topo-app { top: 8px; }
 }
 </style>
