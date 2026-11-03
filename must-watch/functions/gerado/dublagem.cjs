@@ -2883,6 +2883,22 @@ function limparPalpites(palpites) {
 	for (const [chave, id] of Object.entries(palpites && typeof palpites === "object" ? palpites : {})) if (categoriaDe(premio, chave) && typeof id === "string" && ID_VALIDO.test(id)) saida[chave] = id;
 	return saida;
 }
+function contarPalpites(palpites = {}) {
+	const premio = oscar();
+	let principais = 0;
+	let tecnicas = 0;
+	for (const [chave, id] of Object.entries(palpites || {})) {
+		const info = categoriaDe(premio, chave);
+		if (!info || !id) continue;
+		if (info.principal) principais += 1;
+		else tecnicas += 1;
+	}
+	return {
+		principais,
+		tecnicas,
+		total: principais + tecnicas
+	};
+}
 function vencedoresDaEdicao(edicao) {
 	const saida = {};
 	for (const c of edicao?.categorias || []) {
@@ -2916,6 +2932,23 @@ function montarRanking(participantes = [], vencedores = {}) {
 	});
 	return lista;
 }
+var LEMBRETE_ANTES_MS = 72e5;
+var precisaLembrete = (palpites = {}) => contarPalpites(palpites).principais < 10;
+function mensagemLembrete(palpites = {}) {
+	const feitas = contarPalpites(palpites).principais;
+	const faltam = 10 - feitas;
+	return {
+		titulo: "Bolão do Oscar: fecha em 2 horas",
+		corpo: feitas ? `Faltam ${faltam} ${faltam === 1 ? "categoria principal" : "categorias principais"}. Os palpites fecham quando a cerimônia começar.` : "Você ainda não fez seus palpites. Eles fecham quando a cerimônia começar."
+	};
+}
+function mensagemResultado(linha, participantes) {
+	const pontos = `${linha.pontos} ${linha.pontos === 1 ? "ponto" : "pontos"}`;
+	return {
+		titulo: "Saiu o resultado do bolão 🏆",
+		corpo: linha.posicao === 1 ? `Você ficou em 1º lugar, com ${pontos}!` : `Você ficou em ${linha.posicao}º de ${participantes}, com ${pontos}.`
+	};
+}
 var LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 var CODIGO_GRUPO = /^[A-HJ-NP-Z2-9]{6}$/;
 function gerarCodigoGrupo(sorteio = Math.random) {
@@ -2929,6 +2962,7 @@ function lerCodigoGrupo(texto) {
 }
 var limparNomeGrupo = (nome) => String(nome || "").replace(/\s+/g, " ").trim().slice(0, 40);
 //#endregion
+exports.LEMBRETE_ANTES_MS = LEMBRETE_ANTES_MS;
 exports.MAXIMO_PARTE_CREDITOS = MAXIMO_PARTE_CREDITOS;
 exports.MAXIMO_POR_ARQUIVO = MAXIMO_POR_ARQUIVO;
 exports.MAX_AMOSTRAS = MAX_AMOSTRAS;
@@ -3006,6 +3040,8 @@ exports.limparPalpites = limparPalpites;
 exports.linhaDaColecao = linhaDaColecao;
 exports.marcaDeFalecimento = marcaDeFalecimento;
 exports.mediaDasNotas = mediaDasNotas;
+exports.mensagemLembrete = mensagemLembrete;
+exports.mensagemResultado = mensagemResultado;
 exports.migalhas = migalhas;
 exports.montarEdicao = montarEdicao;
 exports.montarGravacoesDublagem = montarGravacoesDublagem;
@@ -3027,6 +3063,7 @@ exports.personagemDeDestaque = personagemDeDestaque;
 exports.pesoDoPersonagem = pesoDoPersonagem;
 exports.pessoasDaFicha = pessoasDaFicha;
 exports.planejarPendencias = planejarPendencias;
+exports.precisaLembrete = precisaLembrete;
 exports.preloadDoTopo = preloadDoTopo;
 exports.premioDe = premioDe;
 exports.resumir = resumir;

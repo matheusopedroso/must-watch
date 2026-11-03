@@ -22,8 +22,10 @@ export const TIPOS_AVISO = [
   { id: 'dublada', rotulo: 'Agora com dublagem', descricao: 'Título das suas listas que ganhou dublagem no app.' },
   { id: 'saindo', rotulo: 'Saindo do streaming', descricao: 'Título das suas listas nos últimos dias de um catálogo.' },
   { id: 'chegou', rotulo: 'Chegou no streaming', descricao: 'Título das suas listas que entrou num catálogo de assinatura ou grátis.' },
+  // só no celular (functions/bolao.js): quem está no bolão do ano
+  { id: 'bolao', rotulo: 'Bolão do Oscar', descricao: 'Perto de fechar, se faltar palpite, e o seu resultado.' },
 ]
-export const AVISOS_PADRAO = { episodio: true, estreia: true, dublagem: true, dublada: true, saindo: true, chegou: true }
+export const AVISOS_PADRAO = { episodio: true, estreia: true, dublagem: true, dublada: true, saindo: true, chegou: true, bolao: true }
 
 const DIA_MS = 86_400_000
 

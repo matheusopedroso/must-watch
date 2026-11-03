@@ -23,7 +23,8 @@ Date.now = () => (relogio ?? realNow())
 const quando = (iso) => { relogio = Date.parse(iso) }
 
 const fns = require('./index.js')
-const { apurar } = require('./bolao.js')
+const { apurar, avisar } = require('./bolao.js')
+const { precisaLembrete, mensagemLembrete, mensagemResultado } = require('./gerado/dublagem.cjs')
 const { getFirestore: adminDb } = require('firebase-admin/firestore')
 const db = adminDb()
 
@@ -86,15 +87,34 @@ assert.equal((await getDoc(doc(fa, `bolaoGrupos/${codigo}`))).data().nome, 'Fam�
 await assert.rejects(getDoc(doc(fx, `bolaoGrupos/${codigo}`))); ok('regras: quem não é do grupo não lê')
 await assert.rejects(setDoc(doc(fa, `bolaoGrupos/${codigo}`), { nome: 'hack' }, { merge: true })); ok('regras: membro não muda o grupo')
 
+// ── 2 h antes: o lembrete no celular (o envio de verdade, ao FCM, fica de fora: um carteiro falso) ──
+quando('2027-03-14T19:00:00-03:00')
+await db.doc('avisosPush/ana').set({ ativo: true, tipos: {} })
+await db.doc('avisosPush/bia').set({ ativo: true, tipos: { bolao: false } })
+await db.doc('usuarios/ana/aparelhos/tok-ana').set({ aparelho: 'teste' })
+await db.doc('usuarios/bia/aparelhos/tok-bia').set({ aparelho: 'teste' })
+const cartas = []
+const carteiro = { sendEachForMulticast: async (m) => { cartas.push(m); return { successCount: m.tokens.length, responses: m.tokens.map(() => ({ success: true })) } } }
+const todos = (await db.collection('bolao/2027/palpites').get()).docs.map((d) => ({ uid: d.id, ...d.data() }))
+const lembrete = (p) => (precisaLembrete(p.palpites) ? mensagemLembrete(p.palpites) : null)
+assert.equal((await avisar(db, carteiro, 2027, 'lembrete', todos, lembrete)).enviados, 1)
+assert.deepEqual(cartas.map((c) => c.tokens), [['tok-ana']]); assert.match(cartas[0].notification.body, /^Faltam 7 categorias principais/)
+ok('lembrete: só a Ana (a Bia desligou o aviso do bolão; a Duda não ligou os avisos)')
+assert.equal((await avisar(db, carteiro, 2027, 'lembrete', todos, lembrete)).jaFoi, true); assert.equal(cartas.length, 1); ok('lembrete: a rodada seguinte não repete')
+
 // ── fechou ──
 quando('2027-03-14T21:00:00-03:00')
 await falha(chamar('bolaoSalvar', A, { ano: 2027, palpites: {} }), 'failed-precondition', /fecharam/); ok('na hora da cerimônia: não salva mais')
 await falha(chamar('bolaoApurarAgora', A, { ano: 2027 }), 'permission-denied'); ok('apurar agora: só o admin')
 quando('2027-03-14T23:30:00-03:00')
-const res = await apurar(db, 2027, 'x', async () => EDICAO)
+const { participantes, apuradas, grupos } = await apurar(db, 2027, 'x', async () => EDICAO)
+const res = { participantes, apuradas, grupos }
 assert.deepEqual(res, { participantes: 3, apuradas: Object.keys(EDICAO.categorias.filter((c) => c.indicados.some((i) => i.v))).length, grupos: 1 }); ok(`apuração: ${res.participantes} participantes, ${res.apuradas} categorias`)
 const placar = (await db.doc('bolao/2027').get()).data()
 assert.deepEqual(placar.ranking.map((l) => [l.nome, l.pontos, l.acertos, l.posicao]), [['Ana', 12, 4, 1], ['Duda', 7, 2, 2], ['Bia', 6, 2, 3]]); ok('placar geral: Ana 12, Duda 7, Bia 6')
+const rank = (await db.doc('bolao/2027').get()).data().ranking
+await avisar(db, carteiro, 2027, 'resultado', rank, (l) => mensagemResultado(l, rank.length))
+assert.equal(cartas.at(-1).notification.body, 'Você ficou em 1º lugar, com 12 pontos!'); assert.equal(cartas.at(-1).data.link, '/bolao/2027'); ok('resultado: "Você ficou em 1º lugar, com 12 pontos!"')
 assert.equal((await getDoc(doc(fa, 'bolao/2027'))).data().participantes, 3); ok('regras: quem tem acesso lê o placar geral')
 await assert.rejects(getDoc(doc(fc, 'bolao/2027'))); ok('regras: sem acesso, não lê o placar')
 assert.deepEqual((({ pontos, posicao }) => ({ pontos, posicao }))((await db.doc('bolao/2027/palpites/bia').get()).data()), { pontos: 6, posicao: 3 }); ok('a posição de cada um no próprio palpite')

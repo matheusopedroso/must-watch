@@ -45,5 +45,5 @@ export { PREMIOS, PRIMEIRO_ANO, premioDe, categoriaDe, anosDoPremio, lerEdicao, 
 // o bolão do Oscar (functions/bolao.js): prazo, palpites, pontos, ranking e grupos
 export {
   fechamentoDoBolao, situacaoDoBolao, limparPalpites, vencedoresDaEdicao, montarRanking, gerarCodigoGrupo, lerCodigoGrupo,
-  limparNomeGrupo, MAX_MEMBROS, MAX_GRUPOS, RANKING_GERAL,
+  limparNomeGrupo, MAX_MEMBROS, MAX_GRUPOS, RANKING_GERAL, precisaLembrete, mensagemLembrete, mensagemResultado, LEMBRETE_ANTES_MS,
 } from './bolao'

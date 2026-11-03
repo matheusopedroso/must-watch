@@ -535,7 +535,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
 module.exports = {
   executarAvisos,
-  enviar, // também os avisos ao admin (avisosAdmin.js)
+  enviar, // também os avisos ao admin (avisosAdmin.js) e os do bolão (bolao.js)
   soOsTokens,
   juntarInteressados,
   juntarSeguidores,

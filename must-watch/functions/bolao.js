@@ -8,6 +8,9 @@
  *                       placar geral, o de cada grupo (já com os palpites de todo mundo) e a posição de
  *                       cada um. Fora dessa janela, não lê nada.
  *   bolaoApurarAgora    a mesma apuração, pelo admin (vencedor corrigido na Wikipédia depois da noite)
+ * Avisos no celular (só para quem ligou os avisos e não desligou o tipo "Bolão do Oscar"), um de cada
+ * por ano: 2 h antes de fechar, para quem não fez as principais; e o resultado, na primeira apuração
+ * que já tem o Melhor Filme. Rodam no mesmo bolaoApurar.
  * Leituras de quem joga: o próprio palpite (1), o placar geral (1) e os grupos dele (1 cada).
  */
 const crypto = require('crypto')
@@ -75,12 +78,39 @@ async function apurar(db, ano, chaveTmdb, montar) {
     lote.set(g.ref, { placar, apuradoEm: Date.now() }, { merge: true })
   }
   await lote.close()
-  return { participantes: ranking.length, apuradas: Object.keys(vencedores).length, grupos: grupos.size }
+  // o ranking e os vencedores vão junto para os avisos do resultado (o admin só recebe o resumo)
+  return { participantes: ranking.length, apuradas: Object.keys(vencedores).length, grupos: grupos.size, ranking, vencedores }
+}
+
+/*
+ * Um aviso no celular para quem está no bolão: cada um sai uma vez só por ano (a marca fica em
+ * bolao/{ano}/controle/avisos, gravada ANTES de enviar: uma rodada que cair no meio não repete).
+ *   pessoas     [{ uid, … }]
+ *   mensagemDe  (pessoa) → { titulo, corpo } | null (null: essa não recebe)
+ * Leituras: a marca (1), a inscrição de quem recebe (uma leva só) e os aparelhos dos inscritos.
+ */
+async function avisar(db, messaging, ano, qual, pessoas, mensagemDe, logger) {
+  const marca = db.doc(`bolao/${ano}/controle/avisos`)
+  if ((await marca.get()).data()?.[qual]) return { enviados: 0, jaFoi: true }
+  await marca.set({ [qual]: Date.now() }, { merge: true })
+  const alvos = pessoas.map((p) => ({ p, mensagem: mensagemDe(p) })).filter((a) => a.mensagem)
+  if (!alvos.length) return { enviados: 0 }
+  const { enviar, aparelhosDoUsuario, soOsTokens } = require('./notificacoes')
+  const inscricoes = await db.getAll(...alvos.map((a) => db.doc(`avisosPush/${a.p.uid}`)))
+  let enviados = 0
+  for (const [i, { p, mensagem }] of alvos.entries()) {
+    const inscricao = inscricoes[i].data()
+    if (!inscricao || inscricao.ativo === false || inscricao.tipos?.bolao === false) continue
+    const tokens = soOsTokens(await aparelhosDoUsuario(db, p.uid))
+    enviados += (await enviar(db, messaging, tokens, { ...mensagem, link: `/bolao/${ano}`, tag: `bolao-${ano}-${qual}` }, logger)).enviados
+  }
+  return { enviados }
 }
 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
   const { onSchedule } = require('firebase-functions/v2/scheduler')
+  const { getMessaging } = require('firebase-admin/messaging')
   const { defineSecret } = require('firebase-functions/params')
   const { FieldValue } = require('firebase-admin/firestore')
   const { logger } = require('firebase-functions')
@@ -170,12 +200,28 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   }, async () => {
     const agora = Date.now()
     const ano = anoEmJogo(agora)
-    const fecha = regras().fechamentoDoBolao(ano)
-    if (!fecha || agora < fecha || agora > fecha + JANELA_MS) return // fora da noite da cerimônia: nada
+    const { fechamentoDoBolao, LEMBRETE_ANTES_MS, precisaLembrete, mensagemLembrete, mensagemResultado } = regras()
+    const fecha = fechamentoDoBolao(ano)
+    if (!fecha) return
     try {
-      logger.info('[bolao] apurado', { ano, ...(await apurar(db, ano, TMDB_KEY.value(), montar)) })
+      // 2 h antes de fechar: o lembrete para quem não fez as principais
+      if (agora >= fecha - LEMBRETE_ANTES_MS && agora < fecha) {
+        const snap = await db.collection(`bolao/${ano}/palpites`).get()
+        const pessoas = snap.docs.map((d) => ({ uid: d.id, ...d.data() }))
+        const r = await avisar(db, getMessaging(), ano, 'lembrete', pessoas, (p) => (precisaLembrete(p.palpites) ? mensagemLembrete(p.palpites) : null), logger)
+        logger.info('[bolao] lembrete', { ano, ...r })
+        return
+      }
+      if (agora < fecha || agora > fecha + JANELA_MS) return // fora da noite da cerimônia: nada
+      const { ranking, vencedores, ...resumo } = await apurar(db, ano, TMDB_KEY.value(), montar)
+      logger.info('[bolao] apurado', { ano, ...resumo })
+      // o resultado, quando sai o último prêmio da noite (o Melhor Filme)
+      if (vencedores.filme) {
+        const r = await avisar(db, getMessaging(), ano, 'resultado', ranking, (l) => mensagemResultado(l, ranking.length), logger)
+        logger.info('[bolao] resultado avisado', { ano, ...r })
+      }
     } catch (erro) {
-      logger.error('[bolao] falha na apuração', { ano, erro: erro?.message })
+      logger.error('[bolao] falha na rodada', { ano, erro: erro?.message })
     }
   })
 
@@ -183,8 +229,9 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     adminRequired(request)
     const ano = anoDoPedido(request, HttpsError)
     if (regras().situacaoDoBolao(ano) !== 'fechado') throw new HttpsError('failed-precondition', 'O bolão ainda está aberto: os palpites são secretos até a cerimônia.')
-    return apurar(db, ano, TMDB_KEY.value(), montar)
+    const { ranking: _ranking, vencedores: _vencedores, ...resumo } = await apurar(db, ano, TMDB_KEY.value(), montar)
+    return resumo
   })
 }
 
-module.exports = { registrar, apurar, anoEmJogo }
+module.exports = { registrar, apurar, avisar, anoEmJogo }

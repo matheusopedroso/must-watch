@@ -8,6 +8,8 @@
  *               animação e internacional 2, as técnicas 1
  *   ranking     mais pontos; empate: mais acertos; empate de novo, a mesma posição
  *   grupos      de amigos, por código (6 letras/números sem os que confundem: 0/O, 1/I)
+ *   avisos      no celular (functions/bolao.js): 2 h antes de fechar, para quem não fez as principais;
+ *               e o resultado, quando sai o Melhor Filme
  *
  * No banco (só as funções gravam; firestore.rules):
  *   bolao/{ano}                    o placar geral { fechaEm, apuradoEm, participantes, apuradas, ranking[] }
@@ -107,9 +109,9 @@ export function contarPalpites(palpites = {}) {
   const premio = oscar()
   let principais = 0
   let tecnicas = 0
-  for (const chave of Object.keys(palpites)) {
+  for (const [chave, id] of Object.entries(palpites || {})) {
     const info = categoriaDe(premio, chave)
-    if (!info) continue
+    if (!info || !id) continue
     if (info.principal) principais += 1
     else tecnicas += 1
   }
@@ -154,6 +156,37 @@ export function montarRanking(participantes = [], vencedores = {}) {
     p.posicao = anterior && anterior.pontos === p.pontos && anterior.acertos === p.acertos ? anterior.posicao : i + 1
   })
   return lista
+}
+
+/* ─── os avisos no celular ─── */
+
+export const PRINCIPAIS = 10
+export const LEMBRETE_ANTES_MS = 2 * 3600 * 1000
+
+/* o lembrete vai para quem ainda não fez todas as principais (inclusive quem só entrou num grupo) */
+export const precisaLembrete = (palpites = {}) => contarPalpites(palpites).principais < PRINCIPAIS
+
+/* "faltam 2 horas" → { titulo, corpo } */
+export function mensagemLembrete(palpites = {}) {
+  const feitas = contarPalpites(palpites).principais
+  const faltam = PRINCIPAIS - feitas
+  return {
+    titulo: 'Bolão do Oscar: fecha em 2 horas',
+    corpo: feitas
+      ? `Faltam ${faltam} ${faltam === 1 ? 'categoria principal' : 'categorias principais'}. Os palpites fecham quando a cerimônia começar.`
+      : 'Você ainda não fez seus palpites. Eles fecham quando a cerimônia começar.',
+  }
+}
+
+/* o resultado de uma pessoa (a linha do ranking) → { titulo, corpo } */
+export function mensagemResultado(linha, participantes) {
+  const pontos = `${linha.pontos} ${linha.pontos === 1 ? 'ponto' : 'pontos'}`
+  return {
+    titulo: 'Saiu o resultado do bolão 🏆',
+    corpo: linha.posicao === 1
+      ? `Você ficou em 1º lugar, com ${pontos}!`
+      : `Você ficou em ${linha.posicao}º de ${participantes}, com ${pontos}.`,
+  }
 }
 
 /* ─── os grupos ─── */

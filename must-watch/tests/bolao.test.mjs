@@ -115,8 +115,10 @@ test('servidor: a apuração grava o placar geral, a posição de cada um e o pl
     }),
     bulkWriter: () => ({ set: (ref, dados) => { gravado[ref.caminho] = dados }, close: async () => {} }),
   }
-  const r = await apurar(db, 2027, 'chave', async () => EDICAO)
+  const { ranking, vencedores, ...r } = await apurar(db, 2027, 'chave', async () => EDICAO)
   assert.deepEqual(r, { participantes: 2, apuradas: 3, grupos: 1 })
+  assert.equal(ranking.length, 2)
+  assert.deepEqual(vencedores.filme, ['filme:2'])
   assert.deepEqual(gravado['bolao/2027'].ranking.map((l) => [l.nome, l.pontos, l.posicao]), [['Ana', 5, 1], ['Bia', 1, 2]])
   assert.equal(gravado['bolao/2027'].participantes, 2)
   assert.deepEqual(gravado['bolao/2027/palpites/a'], { pontos: 5, acertos: 1, posicao: 1 })
@@ -139,4 +141,45 @@ test('servidor: salvar troca o mapa de palpites inteiro (com merge, a categoria 
   const salvar = texto.slice(texto.indexOf('exports.bolaoSalvar'), texto.indexOf('exports.bolaoGrupo'))
   assert.match(salvar, /mergeFields: \['nome', 'foto', 'palpites', 'atualizadoEm'\]/)
   assert.doesNotMatch(salvar, /merge: true/)
+})
+
+test('avisos: o lembrete vai para quem não fez as 10 principais; as mensagens', async () => {
+  const { precisaLembrete, mensagemLembrete, mensagemResultado, LEMBRETE_ANTES_MS } = await import('@/utils/bolao')
+  const dez = Object.fromEntries(['filme', 'direcao', 'ator', 'atriz', 'ator-coadjuvante', 'atriz-coadjuvante', 'roteiro-original', 'roteiro-adaptado', 'animacao', 'internacional'].map((c) => [c, 'filme:1']))
+  assert.equal(precisaLembrete(dez), false)
+  assert.equal(precisaLembrete({ ...dez, filme: undefined, som: 'filme:1' }), true)
+  assert.equal(precisaLembrete({}), true)
+  assert.equal(LEMBRETE_ANTES_MS, 2 * 3600 * 1000)
+  assert.match(mensagemLembrete({}).corpo, /ainda não fez/)
+  assert.match(mensagemLembrete({ filme: 'x', ator: 'y', som: 'z' }).corpo, /^Faltam 8 categorias principais/)
+  assert.match(mensagemLembrete({ ...dez, filme: undefined }).corpo, /^Faltam 1 categoria principal/)
+  assert.equal(mensagemResultado({ posicao: 1, pontos: 20 }, 50).corpo, 'Você ficou em 1º lugar, com 20 pontos!')
+  assert.equal(mensagemResultado({ posicao: 12, pontos: 1 }, 340).corpo, 'Você ficou em 12º de 340, com 1 ponto.')
+})
+
+test('servidor: o aviso sai uma vez só, para quem ligou os avisos e não desligou o do bolão', async () => {
+  const { avisar } = require('../functions/bolao.js')
+  const banco = {
+    'bolao/2027/controle/avisos': {},
+    'avisosPush/ana': { ativo: true, tipos: {} },
+    'avisosPush/bia': { ativo: true, tipos: { bolao: false } },
+    'avisosPush/caio': { ativo: false },
+  }
+  const aparelhos = { ana: ['tok-ana'], bia: ['tok-bia'], caio: ['tok-caio'] }
+  const doc = (caminho) => ({ caminho, get: async () => ({ data: () => banco[caminho] }), set: async (d) => { banco[caminho] = { ...(banco[caminho] || {}), ...d } } })
+  const db = {
+    doc,
+    getAll: async (...refs) => refs.map((r) => ({ data: () => banco[r.caminho] })),
+    collection: () => ({ doc: (uid) => ({ collection: () => ({ get: async () => ({ docs: (aparelhos[uid] || []).map((t) => ({ id: t, data: () => ({}) })) }) }) }) }),
+  }
+  const enviados = []
+  const messaging = { sendEachForMulticast: async (m) => { enviados.push(m); return { successCount: m.tokens.length, responses: m.tokens.map(() => ({ success: true })) } } }
+  const pessoas = [{ uid: 'ana' }, { uid: 'bia' }, { uid: 'caio' }, { uid: 'duda' }]
+  const r = await avisar(db, messaging, 2027, 'lembrete', pessoas, () => ({ titulo: 'T', corpo: 'C' }))
+  assert.equal(r.enviados, 1)
+  assert.deepEqual(enviados.map((m) => m.tokens), [['tok-ana']])
+  assert.equal(enviados[0].data.link, '/bolao/2027')
+  assert.ok(banco['bolao/2027/controle/avisos'].lembrete > 0)
+  assert.deepEqual(await avisar(db, messaging, 2027, 'lembrete', pessoas, () => ({ titulo: 'T', corpo: 'C' })), { enviados: 0, jaFoi: true })
+  assert.equal(enviados.length, 1) // a segunda rodada não repete
 })
