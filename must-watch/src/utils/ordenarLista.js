@@ -13,8 +13,9 @@
  *
  * Cada ordem tem o `icone` (utils/icones.js) que aparece no modal "Ordenar".
  *
- * Dois catálogos: ORDENS_LISTA (as listas e o Quero ver) e ORDENS_BIBLIOTECA (Perfil → Filmes /
- * Séries, guardada como ordemListas['perfil-filmes'] / ['perfil-series']). As funções recebem o catálogo no fim; sem ele, o das listas.
+ * Três catálogos: ORDENS_LISTA (as listas e o Quero ver), ORDENS_BIBLIOTECA (Perfil → Filmes /
+ * Séries, guardada como ordemListas['perfil-filmes'] / ['perfil-series']) e ORDENS_ESPECIAL (as
+ * páginas especiais, na URL: ?ordem=ano-asc). As funções recebem o catálogo no fim; sem ele, o das listas.
  */
 export const ORDEM_PADRAO = 'manual'
 export const RECURSO_NOTAS = 'ordenarPorNota'
@@ -45,6 +46,12 @@ export const ORDENS_BIBLIOTECA = [
   { id: 'ano-asc', icone: 'calendario', rotulo: 'Ano: mais antigos primeiro', curto: 'Ano ↑', valor: (i) => numero(i.ano) },
   { id: 'titulo-asc', icone: 'az', rotulo: 'Título A → Z', curto: 'A → Z', valor: (i) => texto(i.titulo) || null },
   { id: 'titulo-desc', icone: 'az', rotulo: 'Título Z → A', curto: 'Z → A', valor: (i) => texto(i.titulo) || null, desc: true },
+]
+
+/* as páginas especiais (components/especial/FiltrosEspecial.vue): a ordem do admin, o ano e o nome */
+export const ORDENS_ESPECIAL = [
+  { id: 'manual', icone: 'lista', rotulo: 'Ordem do especial', curto: 'Do especial' },
+  ...ORDENS_LISTA.filter((o) => ['ano-asc', 'ano-desc', 'titulo-asc', 'titulo-desc'].includes(o.id)),
 ]
 
 const indices = new Map()

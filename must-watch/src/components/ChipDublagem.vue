@@ -11,6 +11,3 @@ const ativo = defineModel({ type: Boolean, default: false })
   </button>
 </template>
 
-<style scoped>
-.icone { width: 16px; height: 16px; stroke-width: 1.8; }
-</style>

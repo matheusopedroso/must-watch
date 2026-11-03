@@ -25,12 +25,16 @@ import { maximoDaSecao, secaoEmGrade, tituloDaSecao } from '@/utils/especiais'
 const props = defineProps({
   secao: { type: Object, required: true },
   formato: { type: String, default: 'poster' }, // Pôster | Cena da página (PaginaEspecial.vue)
+  aplicar: { type: Function, default: null }, // os filtros e a ordem da página (useFiltrosDoEspecial)
+  filtrando: { type: Boolean, default: false }, // algum filtro ligado: a grade vazia diz por quê
 })
 const ui = useUiStore()
 const router = useRouter()
 // a faixa mostra até 20; a grade (seção sem título, a página que é uma lista), até 40
 const emGrade = computed(() => secaoEmGrade(props.secao))
-const { midias, esperando } = useTitulosDaSecao(() => props.secao, { maximo: () => maximoDaSecao(props.secao) })
+const { midias: daSecao, esperando } = useTitulosDaSecao(() => props.secao, { maximo: () => maximoDaSecao(props.secao) })
+// os filtros e a ordem da página por cima dos títulos da seção
+const midias = computed(() => (props.aplicar ? props.aplicar(daSecao.value) : daSecao.value))
 // a moldura do status nos cartões da grade (a faixa já põe a dela): visto, vendo, guardado
 const statusDaGrade = useStatusComMoldura(() => (emGrade.value ? midias.value : []))
 // na grade em cena, quem foi guardado sem cena ganha a do TMDB (só nesse formato)
@@ -61,7 +65,8 @@ const vozes = computed(() => props.secao.vozes || [])
     </TrilhoComSetas>
   </section>
 
-  <section v-else-if="emGrade" class="m-b-xl" aria-label="Títulos">
+  <!-- com os filtros da página tirando todos, a grade some (a página avisa) -->
+  <section v-else-if="emGrade && (esperando || midias.length || !filtrando)" class="m-b-xl" aria-label="Títulos">
     <GradeMidias :midias="esperando ? [] : gradeComCena" :esqueletos="esperando ? 12 : 0" :formato-escolhido="formato" :status-de="statusDaGrade" :min-colunas="4" sem-margem />
   </section>
 

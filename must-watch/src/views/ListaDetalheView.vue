@@ -320,7 +320,7 @@ async function excluir() {
     <!-- status com bolinha e "Com dublagem" à esquerda, Ordenar à direita -->
     <BarraFiltros v-if="itens.length">
       <FiltroStatus v-model="status" :opcoes="opcoesStatus" />
-      <span class="divisor" aria-hidden="true" />
+      <span class="divisor-filtros" aria-hidden="true" />
       <ChipDublagem v-model="dublagem.ativo" />
       <template #direita>
         <SeletorFormato v-model="formato" />
@@ -369,7 +369,6 @@ async function excluir() {
 
 <style scoped>
 /* separa os chips de status do "Com dublagem" */
-.divisor { flex: 0 0 auto; width: 1px; height: 24px; background: rgba(var(--cream-rgb), 0.14); }
 /* lista que não existe: o "‹ Listas" e o aviso, sem banner */
 .sem-lista { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto; padding-top: 16px; }
 .roleta { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }

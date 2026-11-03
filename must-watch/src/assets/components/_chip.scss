@@ -51,3 +51,9 @@
   .chips-rolagem::-webkit-scrollbar { display: none; }
   .chips-rolagem > * { flex: 0 0 auto; }
 }
+
+/* o ícone de um chip (ChipDublagem, ChipStreaming) */
+.chip > .icone { width: 16px; height: 16px; stroke-width: 1.8; }
+
+/* a linha fina entre grupos de filtros na BarraFiltros (o status | os chips) */
+.divisor-filtros { flex: 0 0 auto; width: 1px; height: 24px; background: rgba(var(--cream-rgb), 0.14); }

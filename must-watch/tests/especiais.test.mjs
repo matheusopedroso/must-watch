@@ -215,6 +215,28 @@ test('progresso: os títulos que a página mostra, sem repetir, e quantos você 
   assert.deepEqual(progressoDoEspecial([], () => true), { total: 0, vistos: 0, pct: 0 })
 })
 
+test('filtros da página: estar nos streamings e a ordem do especial', async () => {
+  const { estaNosStreamings } = await import('../src/utils/provedores.js')
+  const { ORDENS_ESPECIAL, ordenarItens } = await import('../src/utils/ordenarLista.js')
+  const netflix = { id: 8 }
+  assert.equal(estaNosStreamings({ assinatura: [netflix] }), true)
+  assert.equal(estaNosStreamings({ aluguel: [netflix], compra: [netflix] }), false) // alugar não conta
+  assert.equal(estaNosStreamings({ gratis: [{ id: 300 }] }, new Set([8])), false) // tem os seus: só neles
+  assert.equal(estaNosStreamings({ anuncios: [netflix] }, new Set([8])), true)
+  assert.equal(estaNosStreamings(null), false)
+
+  assert.equal(ORDENS_ESPECIAL[0].id, 'manual')
+  assert.deepEqual(ORDENS_ESPECIAL.map((o) => o.id), ['manual', 'ano-desc', 'ano-asc', 'titulo-asc', 'titulo-desc'])
+  const itens = [{ titulo: 'B', ano: '1984' }, { titulo: 'A', ano: '1980' }, { titulo: 'C', ano: '' }]
+  assert.deepEqual(ordenarItens(itens, 'manual', ORDENS_ESPECIAL), itens)
+  assert.deepEqual(ordenarItens(itens, 'ano-asc', ORDENS_ESPECIAL).map((i) => i.titulo), ['A', 'B', 'C']) // sem ano, no fim
+  assert.deepEqual(ordenarItens(itens, 'titulo-asc', ORDENS_ESPECIAL).map((i) => i.titulo), ['A', 'B', 'C'])
+
+  const pagina = ler('src/components/especial/PaginaEspecial.vue')
+  assert.match(pagina, /useFiltrosDoEspecial\(\(\) => titulosDaPagina\.value\)/)
+  assert.match(pagina, /:aplicar="filtros\.aplicar"/)
+})
+
 test('regra.excluir: só chaves de título, sem repetir', () => {
   const s = limparSecao({ id: 's000001', tipo: 'titulos', regra: { generos: [27], excluir: ['filme:1', 'filme:1', 'serie:22', 'outra', 3] } })
   assert.deepEqual(s.regra.excluir, ['filme:1', 'serie:22'])
@@ -284,13 +306,15 @@ test('estiloDoTema: as cores do tema só na página', () => {
   // Pôster | Cena da página (o mesmo seletor das outras telas), passado a cada faixa de títulos
   const pagina = ler('src/components/especial/PaginaEspecial.vue')
   assert.match(pagina, /useFormatoDaTela\('especial'\)/)
-  assert.match(pagina, /<SeletorFormato v-model="formato" \/>/)
+  assert.match(pagina, /<FiltrosEspecial v-if="comTitulos" v-model:formato="formato"/)
+  assert.match(ler('src/components/especial/FiltrosEspecial.vue'), /<SeletorFormato v-model="formato" \/>/)
   // o banner alterna as cenas da página (fora da prévia), com o relógio do carrossel da Início
   assert.match(pagina, /<HeroPagina :cena="fundo" :cenas="cenas" @cena="cenaDaVez = \$event">/)
   // e a página leva o tom da cena da vez (a transição do banner para o resto, como no título)
   assert.match(pagina, /<AmbienteCena v-if="!previa" :cena="cenaDaVez" \/>/)
   // o progresso no banner e a moldura do status na grade (a mesma regra da faixa e da coleção)
-  assert.match(pagina, /progressoDoEspecial\(titulosDoEspecial\(/)
+  assert.match(pagina, /titulosDaPagina = computed\(\(\) => titulosDoEspecial\(/)
+  assert.match(pagina, /progressoDoEspecial\(titulosDaPagina\.value/)
   assert.match(ler('src/components/especial/SecaoEspecial.vue'), /:status-de="statusDaGrade"/)
   for (const arquivo of ['src/components/FaixaTitulos.vue', 'src/components/colecao/PaginaColecao.vue']) {
     assert.match(ler(arquivo), /useStatusComMoldura\(/, arquivo)

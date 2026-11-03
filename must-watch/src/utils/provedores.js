@@ -27,6 +27,16 @@ export function analisarProvedor(nomeOriginal) {
 }
 
 /*
+ * Está num streaming (assinatura, grátis ou com anúncios — aluguel e compra não contam)? Com
+ * "Meus streamings" escolhidos, só nos seus. Sem os provedores (não buscou, sem rede): não.
+ */
+export function estaNosStreamings(provedores, meus = new Set()) {
+  if (!provedores) return false
+  const streaming = [...(provedores.assinatura || []), ...(provedores.gratis || []), ...(provedores.anuncios || [])]
+  return meus.size ? streaming.some((p) => meus.has(p.id)) : streaming.length > 0
+}
+
+/*
  * Onde assistir, resumido para um cartão: streaming (assinatura, grátis, com anúncios) primeiro,
  * os de "Meus streamings" na frente; sem streaming, mostra que dá para alugar ou comprar.
  *   provedores: saída de provedoresDaRegiao (TMDB) ou null; meus: Set de ids dos streamings da pessoa
