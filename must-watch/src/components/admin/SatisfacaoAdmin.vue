@@ -66,7 +66,7 @@ async function ver() {
 
 <style scoped>
 .grande { font-family: var(--display); font-size: 32px; line-height: 1; }
-.rotulo { color: var(--muted); font-size: 11px; }
+.rotulo { color: var(--muted); font-size: var(--texto-min); }
 .barras { grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; align-items: end; }
 .coluna { gap: 4px; align-items: end; }
 .barra { display: block; min-height: 2px; }

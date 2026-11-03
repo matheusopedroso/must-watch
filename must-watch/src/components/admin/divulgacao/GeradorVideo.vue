@@ -356,7 +356,7 @@ onBeforeUnmount(() => {
 }
 /* no celular, a prévia vem antes dos textos (é o que se confere primeiro) */
 @media (max-width: 899px) { .palco { order: -1; } }
-textarea.campo { resize: vertical; min-height: 160px; border-radius: 16px; line-height: 1.5; }
+textarea.campo { resize: vertical; min-height: 160px; border-radius: var(--raio); line-height: 1.5; }
 .quadro { width: min(320px, 100%); margin-inline: auto; }
 /* o canvas tem 1080×1920: com altura automática ele mantém o 9:16 (o nome não é .previa: essa classe
    global, do modal, limita a altura e achatava a prévia) */

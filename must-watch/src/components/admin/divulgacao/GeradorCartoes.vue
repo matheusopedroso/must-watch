@@ -247,7 +247,7 @@ const proporcao = computed(() => `${FORMATOS[formato.value].largura} / ${FORMATO
 @media (min-width: 900px) {
   .trabalho { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 }
-textarea.campo { resize: vertical; min-height: 88px; border-radius: 16px; }
+textarea.campo { resize: vertical; min-height: 88px; border-radius: var(--raio); }
 .palco { min-height: 320px; }
 .quadro { width: min(360px, 100%); }
 .quadro.deitado { width: min(560px, 100%); }

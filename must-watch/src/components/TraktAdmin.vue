@@ -115,20 +115,20 @@ async function rodar() {
 .versao {
   margin: 16px 0 0;
   padding: 8px 16px;
-  border-radius: 8px;
+  border-radius: var(--raio-sx);
   font-size: 12px;
   line-height: 1.55;
 }
 .versao.ok { border: 1px solid rgba(var(--teal-rgb), 0.3); background: rgba(var(--teal-rgb), 0.08); color: var(--teal); }
 .versao.erro { border: 1px solid rgba(var(--perigo-rgb), 0.3); background: rgba(var(--perigo-rgb), 0.08); color: #eaa594; }
-.versao code { font-size: 11px; }
+.versao code { font-size: var(--texto-min); }
 .resumo { margin: 16px 0 8px; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.rotulo-lista { margin: 16px 0 8px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.rotulo-lista { margin: 16px 0 8px; color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .item { border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); }
 .item strong { font-family: var(--ui); font-size: 13px; }
-.item small { color: var(--muted); font-size: 11px; }
-.estado { flex: 0 0 auto; color: var(--muted); font-size: 11px; font-weight: 700; text-align: right; }
+.item small { color: var(--muted); font-size: var(--texto-min); }
+.estado { flex: 0 0 auto; color: var(--muted); font-size: var(--texto-min); font-weight: 700; text-align: right; }
 .estado.ok { color: var(--teal); }
 .estado.erro { color: var(--erro); }
 .estado.faltando { color: var(--gold); }

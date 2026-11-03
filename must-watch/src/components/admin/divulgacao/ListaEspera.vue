@@ -190,12 +190,12 @@ async function copiarMensagem(p) {
 <style scoped>
 .item {
   display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 16px;
-  padding: 16px; border-radius: 14px; background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.07);
+  padding: 16px; border-radius: var(--raio); background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.07);
 }
 .item.feito { border-color: rgba(var(--gold-rgb), 0.3); }
 .foto { position: relative; width: 40px; height: 40px; overflow: hidden; background: var(--ink-2); }
 .info { min-width: 0; gap: 8px; }
-.detalhe { color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
+.detalhe { color: var(--muted); font-size: var(--texto-min); overflow-wrap: anywhere; }
 .detalhe a { color: inherit; }
 .codigo { color: var(--gold); letter-spacing: 0.08em; }
 .selo.repetido { border-color: rgba(var(--erro-rgb), 0.5); color: var(--erro); }

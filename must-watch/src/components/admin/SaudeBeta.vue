@@ -113,14 +113,14 @@ const documentos = computed(() => (resumo.value?.documentos || []).map((d) => `$
 .rotulo { color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 700; }
 .numero { font-family: var(--display); font-size: 2rem; line-height: 1; }
 .numero small { margin-left: 4px; color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 400; }
-.tom { font-size: 11.5px; }
+.tom { font-size: var(--texto-min); }
 .tom.sobe { color: var(--teal); }
 .tom.desce { color: var(--erro); }
 .tom.igual { color: var(--muted); }
 .alerta-doc { border-color: rgba(var(--erro-rgb), 0.5); color: var(--cream); text-decoration: none; }
 .alerta-doc strong { color: var(--erro); font-family: var(--ui); font-size: 14px; }
 .alerta-doc:hover, .alerta-doc:focus-visible { background: rgba(var(--erro-rgb), 0.08); outline: none; }
-.atualizado { color: var(--muted); font-size: 11.5px; }
+.atualizado { color: var(--muted); font-size: var(--texto-min); }
 .link-atualizar { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 /* 14 dias: a semana passada apagada, esta em destaque. Um gráfico miúdo, daí o vão de 4px */
 .grafico { align-items: flex-end; gap: 4px; height: 48px; }

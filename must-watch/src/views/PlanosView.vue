@@ -158,7 +158,7 @@ const aparencia = (id) => ({ ...(APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis),
 .voltar { justify-self: start; }
 .chamada {
   padding: 8px 16px; border: 1px solid rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.1); color: var(--gold);
-  font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
 }
 .chamada svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
 .titulo { font-family: var(--display); font-size: clamp(36px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.02em; }
@@ -198,7 +198,7 @@ const aparencia = (id) => ({ ...(APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis),
 .fita {
   position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 4px 16px;
   background: rgb(var(--cor-plano)); color: var(--sobre-destaque);
-  font-family: var(--ui); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+  font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
 }
 
 .cabeca { justify-items: start; }
@@ -226,7 +226,7 @@ const aparencia = (id) => ({ ...(APARENCIA_PLANO[id] || APARENCIA_PLANO.gratis),
 .recurso.fora .marca { opacity: 0.5; }
 .sr-so { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.limites { padding: 16px; border-radius: 16px; background: rgba(var(--cream-rgb), 0.04); }
+.limites { padding: 16px; border-radius: var(--raio); background: rgba(var(--cream-rgb), 0.04); }
 .limite dt { color: var(--muted); font-size: 12px; min-width: 0; }
 .limite dd { font-size: 13px; font-weight: 700; white-space: nowrap; }
 .limite .valor.melhor { color: rgb(var(--cor-plano)); }

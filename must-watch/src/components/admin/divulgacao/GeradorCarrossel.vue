@@ -207,5 +207,5 @@ async function copiarLegenda() {
 .titulo-slides { margin: 0; }
 .slide { flex: 0 0 min(280px, 72%); margin: 0; scroll-snap-align: start; }
 .previa { display: block; width: 100%; height: 100%; object-fit: contain; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
-textarea.campo { resize: vertical; border-radius: 16px; font-size: 13px; line-height: 1.5; }
+textarea.campo { resize: vertical; border-radius: var(--raio); font-size: 13px; line-height: 1.5; }
 </style>

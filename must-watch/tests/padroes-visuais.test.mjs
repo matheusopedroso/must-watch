@@ -2,7 +2,7 @@
  * Os padrões visuais (src/assets/base/_variaveis.scss): o menor texto é --texto-min (12px) e os
  * cantos são os três do app (--raio-sx 8px, --raio 16px, --raio-pilula). A padronização vai tela a
  * tela: cada tela revisada entra em PADRONIZADOS, e daí em diante este teste não deixa voltar.
- *   texto: nenhum font-size abaixo de 12px (no CSS global, em todo lugar menos o admin)
+ *   texto: nenhum font-size abaixo de 12px (no CSS global e, desde nov/2026, também no admin)
  *   canto: só os tokens, 50% (redondo), inherit e os 2px das bolinhas — sem px soltos (um por canto vale)
  */
 import { test } from 'node:test'
@@ -72,6 +72,35 @@ const PADRONIZADOS = [
   'src/components/perfil/FaixaPerfil.vue', 'src/components/perfil/HeroPerfil.vue', 'src/components/perfil/IconeSecao.vue',
   'src/components/perfil/LinhaPerfil.vue', 'src/components/perfil/NumerosPerfil.vue', 'src/components/perfil/PainelPerfil.vue',
   'src/views/AjustesView.vue',
+  // Admin (nov/2026): o layout, as telas de /admin e o que elas montam
+  'src/components/AvisosAdmin.vue', 'src/components/CoberturaDublagem.vue', 'src/components/DescricoesEmLote.vue',
+  'src/components/IndiceBuscaDubladores.vue', 'src/components/ModoTesteAdmin.vue', 'src/components/PlutoAdmin.vue',
+  'src/components/SaudeDocumentos.vue', 'src/components/TraktAdmin.vue', 'src/components/admin/AtoresEmAltaAdmin.vue',
+  'src/components/admin/AvisosParaAdmin.vue', 'src/components/admin/BuscaAdmin.vue', 'src/components/admin/CabecalhoTriagem.vue',
+  'src/components/admin/CompletarVersoes.vue', 'src/components/admin/ConferirVinculosWiki.vue',
+  'src/components/admin/CopiaSegurancaAdmin.vue', 'src/components/admin/FalecimentosAdmin.vue',
+  'src/components/admin/FocoAdmin.vue', 'src/components/admin/FotosDaWikiAdmin.vue', 'src/components/admin/NumerosDoLote.vue',
+  'src/components/admin/PaginasAlteradasWiki.vue', 'src/components/admin/ParaConferir.vue',
+  'src/components/admin/PendenciasImportacao.vue', 'src/components/admin/RegistroDoLote.vue',
+  'src/components/admin/RestaurarFotosAtores.vue', 'src/components/admin/RestaurarIndiceDubladores.vue',
+  'src/components/admin/ResumoPorCanal.vue', 'src/components/admin/SaindoDoStreamingAdmin.vue',
+  'src/components/admin/SatisfacaoAdmin.vue', 'src/components/admin/SaudeBeta.vue', 'src/components/admin/TabelaDesempenho.vue',
+  'src/components/admin/VersoesTrocadas.vue', 'src/components/admin/divulgacao/ContatosDivulgacao.vue',
+  'src/components/admin/divulgacao/ConvitesAdmin.vue', 'src/components/admin/divulgacao/EscolhaConvite.vue',
+  'src/components/admin/divulgacao/EscolhaEstudio.vue', 'src/components/admin/divulgacao/EscolhaTitulo.vue',
+  'src/components/admin/divulgacao/EscolhaVoz.vue', 'src/components/admin/divulgacao/FormContato.vue',
+  'src/components/admin/divulgacao/GeradorCarrossel.vue', 'src/components/admin/divulgacao/GeradorCartoes.vue',
+  'src/components/admin/divulgacao/GeradorMensagem.vue', 'src/components/admin/divulgacao/GeradorVideo.vue',
+  'src/components/admin/divulgacao/HojeContatos.vue', 'src/components/admin/divulgacao/ListaEspera.vue',
+  'src/components/admin/divulgacao/ResumoPorCanal.vue', 'src/components/admin/divulgacao/SugestoesContatos.vue',
+  'src/components/admin/divulgacao/TrechosAudio.vue', 'src/components/admin/fila/FilaPopulares.vue',
+  'src/components/admin/fila/FilaTestadores.vue', 'src/components/admin/fila/ItemFila.vue', 'src/views/PlanosView.vue',
+  'src/views/admin/AdminLayout.vue', 'src/views/admin/AdminPainelView.vue', 'src/views/admin/AuditoriaView.vue',
+  'src/views/admin/BaseDadosView.vue', 'src/views/admin/ColecoesView.vue', 'src/views/admin/CompletarDubladoresView.vue',
+  'src/views/admin/DesempenhoView.vue', 'src/views/admin/DivulgacaoView.vue', 'src/views/admin/EditoresView.vue',
+  'src/views/admin/FilaDublagemView.vue', 'src/views/admin/ImportacaoLoteView.vue', 'src/views/admin/RegistroView.vue',
+  'src/views/admin/RelatosView.vue', 'src/views/admin/RemocoesView.vue', 'src/views/admin/SistemaView.vue',
+  'src/views/admin/SugestoesView.vue', 'src/views/admin/TestadoresView.vue',
 ]
 
 const CANTO = /^(var\(--raio(-sx|-pilula)?\)|50%|inherit|0|2px)$/

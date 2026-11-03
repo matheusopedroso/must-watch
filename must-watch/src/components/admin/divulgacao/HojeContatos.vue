@@ -46,12 +46,12 @@ const grupos = computed(() => GRUPOS.map((g) => ({ ...g, itens: agenda.value[g.i
 <style scoped>
 .hoje h2 { margin: 0; }
 .grupos { grid-template-columns: minmax(0, 1fr); }
-.rotulo { color: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.rotulo { color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .pessoa {
-  gap: 4px; padding: 8px 16px; border-radius: 14px; border: 1px solid rgba(var(--cream-rgb), 0.12); background: rgba(var(--cream-rgb), 0.03);
+  gap: 4px; padding: 8px 16px; border-radius: var(--raio); border: 1px solid rgba(var(--cream-rgb), 0.12); background: rgba(var(--cream-rgb), 0.03);
   color: var(--cream); font: inherit; text-align: left; cursor: pointer;
 }
 .pessoa:hover, .pessoa:focus-visible { border-color: var(--gold); outline: none; }
 .pessoa strong { font-size: 13px; }
-.pessoa small { color: var(--muted); font-size: 11px; }
+.pessoa small { color: var(--muted); font-size: var(--texto-min); }
 </style>

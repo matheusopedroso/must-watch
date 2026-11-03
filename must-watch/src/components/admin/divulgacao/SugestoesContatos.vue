@@ -54,9 +54,9 @@ summary { cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: '▾'; margin-left: auto; color: var(--muted); }
 details[open] summary::after { content: '▴'; }
-.sugestao { border-radius: 14px; border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); }
+.sugestao { border-radius: var(--raio); border: 1px solid rgba(var(--cream-rgb), 0.07); background: rgba(var(--cream-rgb), 0.03); }
 .info { min-width: 0; flex: 1 1 240px; gap: 4px; }
 .info strong { font-size: 14px; }
-.info small { color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
-.link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; }
+.info small { color: var(--muted); font-size: var(--texto-min); overflow-wrap: anywhere; }
+.link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: var(--texto-min); text-decoration: underline; cursor: pointer; }
 </style>

@@ -180,7 +180,7 @@ const ROTULOS = { ativo: 'ativo', esgotado: 'esgotado', expirado: 'expirado', de
 .campos .pagina { grid-column: 1 / -1; }
 .recem {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
-  margin-top: 16px; padding: 16px; border-radius: 14px; border: 1px dashed rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.06);
+  margin-top: 16px; padding: 16px; border-radius: var(--raio); border: 1px dashed rgba(var(--gold-rgb), 0.5); background: rgba(var(--gold-rgb), 0.06);
 }
 .recem strong { font-family: var(--ui); font-size: 20px; letter-spacing: 0.12em; color: var(--gold); }
 .recem-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -188,6 +188,6 @@ const ROTULOS = { ativo: 'ativo', esgotado: 'esgotado', expirado: 'expirado', de
 .desativado, .expirado, .esgotado { opacity: 0.7; }
 .pagina strong { font-family: var(--ui); letter-spacing: 0.08em; }
 .linha-acoes { display: flex; gap: 8px; }
-.link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; }
-.aviso-link { color: var(--erro); font-size: 11px; }
+.link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: var(--texto-min); text-decoration: underline; cursor: pointer; }
+.aviso-link { color: var(--erro); font-size: var(--texto-min); }
 </style>

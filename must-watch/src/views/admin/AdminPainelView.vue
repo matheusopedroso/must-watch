@@ -130,7 +130,7 @@ const ATALHOS = [
 .nome { color: var(--muted); font-family: var(--ui); font-size: 12px; font-weight: 700; }
 .numero { font-family: var(--display); font-size: 2rem; line-height: 1; color: var(--muted); }
 .fila.pendente .numero { color: var(--gold); }
-.legenda { color: var(--muted); font-size: 11.5px; }
+.legenda { color: var(--muted); font-size: var(--texto-min); }
 
 .icone { width: 18px; height: 18px; flex: 0 0 auto; stroke: var(--gold); stroke-width: 1.8; }
 .fila .icone { width: 16px; height: 16px; stroke: var(--muted); }

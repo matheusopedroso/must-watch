@@ -160,7 +160,7 @@ const abrirTela = (r) => { if (r.contexto?.rota) router.push(r.contexto.rota) }
 <style scoped>
 .info { min-width: 0; }
 .autor { font-size: 13px; }
-.detalhe { margin: 0; color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
+.detalhe { margin: 0; color: var(--muted); font-size: var(--texto-min); overflow-wrap: anywhere; }
 .detalhe a { color: inherit; }
 .relato { margin: 0; max-width: 80ch; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tela {

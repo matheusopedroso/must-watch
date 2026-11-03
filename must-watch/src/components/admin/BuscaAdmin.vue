@@ -138,10 +138,10 @@ const novoGrupo = (i) => i === 0 || resultados.value[i - 1].grupo !== resultados
   color: var(--cream); font-family: var(--ui); font-size: 16px;
 }
 .campo::-webkit-search-cancel-button { display: none; }
-.tecla { padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(var(--cream-rgb), 0.16); color: var(--muted); font-family: var(--ui); font-size: 11px; }
+.tecla { padding: 2px 8px; border-radius: var(--raio-sx); border: 1px solid rgba(var(--cream-rgb), 0.16); color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); }
 .icone { width: 18px; height: 18px; flex: 0 0 auto; stroke: var(--muted); stroke-width: 1.8; }
 .resultados { list-style: none; margin: 0; padding: 8px; overflow-y: auto; }
-.grupo { padding: 8px 8px 4px; color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.grupo { padding: 8px 8px 4px; color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .resultado { min-height: 48px; padding: 4px 8px; cursor: pointer; }
 .resultado[aria-selected="true"] { background: rgba(var(--gold-rgb), 0.14); }
 .resultado[aria-selected="true"] .icone { stroke: var(--gold); }
@@ -149,6 +149,6 @@ const novoGrupo = (i) => i === 0 || resultados.value[i - 1].grupo !== resultados
 .caixa { width: 32px; height: 32px; flex: 0 0 32px; background: rgba(var(--cream-rgb), 0.05); }
 .textos { min-width: 0; gap: 2px; }
 .textos strong { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.textos small { color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.textos small { color: var(--muted); font-size: var(--texto-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dica { margin: 0; padding: 24px 16px; color: var(--muted); font-size: 13px; text-align: center; }
 </style>

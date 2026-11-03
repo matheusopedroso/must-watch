@@ -118,7 +118,7 @@ const abrirPessoa = (p) => router.push({ name: 'ator', params: { id: p.pessoa.id
 
 <style scoped>
 .info { min-width: 0; }
-.data { color: var(--muted); font-size: 11.5px; }
+.data { color: var(--muted); font-size: var(--texto-min); }
 .pessoa {
   padding: 0; border: none; background: none; cursor: pointer;
   color: var(--cream); font: inherit; font-weight: 700; font-size: 14px; text-align: left;

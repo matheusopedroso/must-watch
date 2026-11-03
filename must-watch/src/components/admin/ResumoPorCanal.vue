@@ -84,7 +84,7 @@ const comAtividade = computed(() => Boolean(atividade.value))
 .rolagem { overflow-x: auto; }
 .tabela { border-collapse: collapse; font-size: 12.5px; }
 .tabela th, .tabela td { padding: 8px; border-bottom: 1px solid rgba(var(--cream-rgb), 0.07); white-space: nowrap; }
-.tabela thead th { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-align: left; }
+.tabela thead th { color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.06em; text-align: left; }
 .tabela thead th.txt-align-right { text-align: right; }
 .tabela tbody th { font-weight: 600; text-align: left; }
 .destaque { color: var(--gold); font-weight: 700; }

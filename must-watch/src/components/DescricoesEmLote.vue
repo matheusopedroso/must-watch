@@ -143,11 +143,11 @@ const rotuloAtual = (d) => (!d.biografia ? 'sem biografia' : d.origemBiografia =
 .topo { display: flex; justify-content: space-between; align-items: center; margin: 16px 4px 8px; color: var(--muted); font-size: 12px; }
 .atalhos { display: flex; gap: 8px; }
 .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 60vh; overflow-y: auto; }
-.item { padding: 8px 16px; border-radius: 12px; background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.07); }
+.item { padding: 8px 16px; border-radius: var(--raio-sx); background: rgba(var(--cream-rgb), 0.03); border: 1px solid rgba(var(--cream-rgb), 0.07); }
 .item.marcado { border-color: rgba(var(--gold-rgb), 0.4); }
 .linha { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .linha strong { font-size: 13px; }
-.selo-atual { margin-left: auto; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+.selo-atual { margin-left: auto; color: var(--muted); font-size: var(--texto-min); text-transform: uppercase; letter-spacing: 0.08em; }
 .previa { margin: 8px 0 0 24px; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .mais { margin-top: 8px; }
 </style>

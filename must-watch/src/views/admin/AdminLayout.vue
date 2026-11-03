@@ -148,10 +148,10 @@ useEventListener(document, 'keydown', (e) => {
 .marca { font-family: var(--display); font-size: 15px; white-space: nowrap; }
 .selo-admin {
   padding: 2px 8px; background: rgba(var(--gold-rgb), 0.16); color: var(--gold);
-  font-family: var(--ui); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  font-family: var(--ui); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
 }
 .grupo {
-  margin-top: 0; color: var(--muted); font-family: var(--ui); font-size: 10.5px; font-weight: 700;
+  margin-top: 0; color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 700;
   letter-spacing: 0.12em; text-transform: uppercase; padding-inline: 8px;
 }
 .item {
@@ -165,11 +165,11 @@ useEventListener(document, 'keydown', (e) => {
 .icone { width: 18px; height: 18px; flex: 0 0 auto; stroke-width: 1.8; }
 .contador {
   min-width: 24px; padding: 2px 8px; background: var(--gold); color: var(--sobre-destaque);
-  font-size: 11px; font-weight: 700; text-align: center;
+  font-size: var(--texto-min); font-weight: 700; text-align: center;
 }
 .voltar { margin-top: auto; color: var(--muted); }
 .buscar { width: 100%; border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.03); cursor: pointer; }
-.tecla { padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(var(--cream-rgb), 0.16); color: var(--muted); font-family: var(--ui); font-size: 10.5px; }
+.tecla { padding: 2px 8px; border-radius: var(--raio-sx); border: 1px solid rgba(var(--cream-rgb), 0.16); color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); }
 .botao-icone {
   display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 auto; padding: 0; cursor: pointer;
   border: 1px solid rgba(var(--cream-rgb), 0.12); background: none; color: var(--cream);

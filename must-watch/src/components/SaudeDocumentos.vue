@@ -98,9 +98,9 @@ const alerta = computed(() => linhas.value.some((l) => nivel(l.bytes) !== 'ok'))
 <style scoped>
 .saude-lista { list-style: none; padding: 0; }
 .saude-nome { font-size: 13px; overflow-wrap: anywhere; }
-.saude-nome small { margin-right: 8px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.saude-nome small { margin-right: 8px; color: var(--muted); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .saude-valor { flex: 0 0 auto; font-size: 12px; }
-.saude-extra { color: var(--muted); font-size: 11.5px; }
+.saude-extra { color: var(--muted); font-size: var(--texto-min); }
 .saude-barra { display: block; height: 8px; background: rgba(var(--cream-rgb), 0.08); }
 .saude-barra span { display: block; height: 100%; border-radius: inherit; }
 .saude-barra .ok { background: var(--gold); }
