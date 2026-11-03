@@ -15,6 +15,7 @@ import { EMAIL_CONTATO, origemPublica } from '@/utils/dominio'
 import { linkDoConvite } from '@/utils/listaEspera'
 import { linkDoContato } from '@/utils/contatosDivulgacao'
 import { ordenarPorDestaque, personagemDeDestaque } from '@/utils/personagem'
+import { numero } from '@/utils/numeros'
 
 export const MAX_DESTAQUES = 3
 
@@ -63,12 +64,12 @@ export const textoDosDestaques = (escolhidos = []) => juntar(escolhidos.map((o) 
 export function variaveisDoContato(c = {}, { carreira = [], destaques = [], convite = '', origem = origemPublica(), estudio = null } = {}) {
   const pagina = linkDoContato(c, origem)
   const volta = c.pessoaId ? `/ator/${encodeURIComponent(c.pessoaId)}` : c.estudioId ? `/estudio/${encodeURIComponent(c.estudioId)}` : ''
-  const numero = (n) => (Number(n) > 0 ? Number(n).toLocaleString('pt-BR') : '')
+  const contagem = (n) => (Number(n) > 0 ? numero(n) : '')
   return {
     // estúdio: o nome inteiro ("Delart"); gente: o primeiro nome
     nome: c.tipo === 'estudio' ? String(c.nome || '').trim() : primeiroNome(c.nome),
-    titulos: numero(estudio?.obras),
-    vozes: numero(estudio?.vozes),
+    titulos: contagem(estudio?.obras),
+    vozes: contagem(estudio?.vozes),
     total: carreira.length,
     destaques: textoDosDestaques(destaques),
     papeis: String(c.papeis || '').trim(),

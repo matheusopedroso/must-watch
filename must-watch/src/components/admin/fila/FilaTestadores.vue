@@ -10,6 +10,7 @@ import ItemFila from './ItemFila.vue'
 import { chamarFuncaoFirebase } from '@/services/firebase/base'
 import { useUiStore } from '@/stores/ui'
 import { lerDemanda, sinaisDaDemanda } from '@/utils/demandaDublagem'
+import { formatarData } from '@/utils/datas'
 
 const props = defineProps({ tipo: { type: String, default: 'filme' } })
 const ui = useUiStore()
@@ -39,7 +40,7 @@ async function contar() {
 }
 
 const itens = computed(() => lerDemanda(doc.value).filter((d) => d.tipo === props.tipo))
-const quando = computed(() => (doc.value?.atualizadoEm ? new Date(doc.value.atualizadoEm).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''))
+const quando = computed(() => (doc.value?.atualizadoEm ? formatarData(doc.value.atualizadoEm, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''))
 </script>
 
 <template>

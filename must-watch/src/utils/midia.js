@@ -1,5 +1,6 @@
 /* Utilidades compartilhadas por filmes e séries */
 import { dataDoDia, diaDaSemana, diaMesOuAno, formatarData, semPonto } from '@/utils/datas'
+import { plural } from './numeros.js'
 
 /* Cada tipo do app e o nome correspondente na API do TMDB */
 export const TIPOS = { filme: 'movie', serie: 'tv' }
@@ -32,7 +33,8 @@ export function entradaDe(midia) {
   }
 }
 
-export const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
+/* "1.234 títulos": a regra fica em utils/numeros.js (daqui para os muitos que já importavam) */
+export { plural }
 
 export function formatarDuracao(min) {
   if (!min) return null

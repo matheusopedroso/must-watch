@@ -19,6 +19,7 @@ import {
   linkDaMudanca, resultadoParaGuardar, vistosAtuais,
 } from '@/utils/paginasAlteradas'
 import { diaMesHora, formatarData } from '@/utils/datas'
+import { numero } from '@/utils/numeros'
 
 const POR_VEZ = 20
 
@@ -50,7 +51,7 @@ async function conferir() {
       const mapa = await ultimasEdicoes(bloco)
       for (const [titulo, info] of mapa) edicoes.set(titulo, info)
       for (const titulo of bloco) consultadas.add(titulo)
-    }, { aoAvancar: (feitos) => { andamento.value = `Lendo a wiki: ${Math.min(feitos * 50, total).toLocaleString('pt-BR')} de ${total.toLocaleString('pt-BR')} páginas…` } })
+    }, { aoAvancar: (feitos) => { andamento.value = `Lendo a wiki: ${numero(Math.min(feitos * 50, total))} de ${numero(total)} páginas…` } })
     const r = compararEdicoes(vinculos, edicoes, consultadas)
     resultado.value = resultadoParaGuardar(r, Date.now())
     vistos.value = vistosAtuais(vistos.value, vinculos)

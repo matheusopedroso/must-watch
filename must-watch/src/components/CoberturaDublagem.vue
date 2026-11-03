@@ -11,6 +11,7 @@ import { contarPaginasDasCategorias } from '@/services/dublagemWiki/api'
 import { ROTULO_ORIGEM } from '@/utils/origemDublagem'
 import { useUiStore } from '@/stores/ui'
 import { dataHora } from '@/utils/datas'
+import { numero } from '@/utils/numeros'
 
 const ui = useUiStore()
 const dados = ref(null)
@@ -44,7 +45,7 @@ async function compararComWiki() {
 }
 
 const atualizado = computed(() => dataHora(dados.value?.atualizadoEm))
-const n = (v) => Number(v || 0).toLocaleString('pt-BR')
+const n = (v) => numero(v)
 const pct = (parte, total) => (total ? Math.round((parte / total) * 100) : 0)
 // títulos com dublagem na wiki que ainda não estão no app (estimativa: as categorias
 // podem se sobrepor e nem toda página casa com um título do TMDB)

@@ -10,6 +10,7 @@ import { gerarIndicesDeLeitura } from '@/repositorios/indices'
 import { recarregarObrasDubladas } from '@/composables/useObrasDubladas'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { useUiStore } from '@/stores/ui'
+import { numero } from '@/utils/numeros'
 
 const ui = useUiStore()
 const dubladores = useDubladoresStore()
@@ -58,9 +59,9 @@ async function gerar() {
     </p>
     <p v-if="locais !== null" class="texto">{{ locais }} pessoas sem TMDB no índice da Busca.</p>
     <p v-if="vozes" class="texto">
-      Retrospectiva: {{ vozes.obras.toLocaleString('pt-BR') }} obras com quem as dublou ({{ Math.round(vozes.bytes / 1024) }} KB em {{ vozes.partes }} {{ vozes.partes === 1 ? 'documento' : 'documentos' }}).
+      Retrospectiva: {{ numero(vozes.obras) }} obras com quem as dublou ({{ Math.round(vozes.bytes / 1024) }} KB em {{ vozes.partes }} {{ vozes.partes === 1 ? 'documento' : 'documentos' }}).
     </p>
-    <p v-if="leituras !== null" class="texto">Esta atualização usou {{ leituras.toLocaleString('pt-BR') }} leituras (cota grátis: 50 mil/dia).</p>
+    <p v-if="leituras !== null" class="texto">Esta atualização usou {{ numero(leituras) }} leituras (cota grátis: 50 mil/dia).</p>
     <button class="btn-secundario" type="button" :aria-busy="gerando" :disabled="gerando" @click="gerar">
       {{ gerando ? 'Atualizando…' : 'Atualizar índices' }}
     </button>

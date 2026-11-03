@@ -6,6 +6,7 @@
  * Testes em tests/cartao-retrospectiva.test.mjs.
  */
 import { contar } from '@/utils/retrospectiva'
+import { numero } from '@/utils/numeros'
 
 export const MAX_POSTERES = 5
 
@@ -30,10 +31,10 @@ export function fraseDoPeriodo(resumo) {
 /* os três números do cartão: horas, sequência e a média (ou os episódios, sem nota) */
 export function numerosDoCartao(resumo) {
   return [
-    { valor: `≈ ${resumo.horas.toLocaleString('pt-BR')}h`, rotulo: 'DE TELA' },
+    { valor: `≈ ${numero(resumo.horas)}h`, rotulo: 'DE TELA' },
     { valor: String(resumo.sequencia), rotulo: resumo.sequencia === 1 ? 'DIA SEGUIDO' : 'DIAS SEGUIDOS' },
     resumo.notaMedia
-      ? { valor: `★ ${resumo.notaMedia.toLocaleString('pt-BR')}`, rotulo: 'MINHA MÉDIA' }
+      ? { valor: `★ ${numero(resumo.notaMedia)}`, rotulo: 'MINHA MÉDIA' }
       : { valor: String(resumo.episodios), rotulo: resumo.episodios === 1 ? 'EPISÓDIO' : 'EPISÓDIOS' },
   ]
 }

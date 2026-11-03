@@ -23,7 +23,7 @@ import ModalAcoes from '@/components/ModalAcoes.vue'
 import { useAdminEstudio } from '@/composables/useAdminEstudio'
 import { opcoesAdminEstudio } from '@/utils/estudio'
 import { ORDENS_POR_TITULOS, opcoesDeOrdemPorTitulos, ordenarPorTitulos } from '@/utils/ordemPorTitulos'
-import { plural } from '@/utils/midia'
+import { plural } from '@/utils/numeros'
 
 const router = useRouter()
 const estudios = useEstudiosStore()
@@ -88,7 +88,7 @@ const abasSituacao = computed(() => [
 ])
 const resumo = computed(() => {
   const n = listaEstudios.filtrados.value.length
-  return `${n.toLocaleString('pt-BR')} ${n === 1 ? 'estúdio' : 'estúdios'}`
+  return plural(n, 'estúdio', 'estúdios')
 })
 /*
  * Cartão em cena (16:9): o logo no meio, sobre ele mesmo desfocado (o mesmo fundo da página do

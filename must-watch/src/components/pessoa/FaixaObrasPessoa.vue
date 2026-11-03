@@ -11,6 +11,7 @@ import { useUiStore } from '@/stores/ui'
 import { useFaixaMidias } from '@/composables/useFaixaMidias'
 import FaixaTitulos from '@/components/FaixaTitulos.vue'
 import IconeApp from '@/components/IconeApp.vue'
+import { numero } from '@/utils/numeros'
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -43,7 +44,7 @@ const { formato, itens } = useFaixaMidias(() => props.obras.slice(0, LIMITE), (o
       <span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp :nome="icone" /></span>
     </template>
     <template v-if="total" #acao>
-      <button class="cabecalho-secao-link" type="button" @click="$emit('ver-tudo')">Ver tudo ({{ total.toLocaleString('pt-BR') }})</button>
+      <button class="cabecalho-secao-link" type="button" @click="$emit('ver-tudo')">Ver tudo ({{ numero(total) }})</button>
     </template>
   </FaixaTitulos>
 </template>

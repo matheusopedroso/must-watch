@@ -6,6 +6,7 @@
  */
 import { onMounted, ref } from 'vue'
 import { modoTesteAtivo, definirModoTeste, contarCopias, limparCopias, economia } from '@/services/modoTeste'
+import { numero } from '@/utils/numeros'
 
 const ativo = modoTesteAtivo()
 const copias = ref(null)
@@ -42,9 +43,9 @@ async function limpar() {
       Não use para conferir dublagens novas: elas só aparecem depois de limpar a cópia.
     </p>
     <p v-if="ativo" class="texto">
-      {{ copias === null ? '…' : copias.toLocaleString('pt-BR') }} itens guardados ·
-      nesta sessão: {{ economia.firestore.toLocaleString('pt-BR') }} leituras do Firebase e
-      {{ economia.tmdb.toLocaleString('pt-BR') }} chamadas ao TMDB evitadas.
+      {{ copias === null ? '…' : numero(copias) }} itens guardados ·
+      nesta sessão: {{ numero(economia.firestore) }} leituras do Firebase e
+      {{ numero(economia.tmdb) }} chamadas ao TMDB evitadas.
     </p>
     <div class="d-flex flex-wrap gap-sx">
       <button class="btn-principal" type="button" :disabled="ocupado" @click="alternar">

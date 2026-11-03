@@ -7,11 +7,11 @@
  * Testes em tests/cartao-dublador.test.mjs.
  */
 import { dublagensRecentes, resumoDaDublagem } from '@/utils/detalhesPessoa'
+import { numero, plural } from '@/utils/numeros'
 
 export const MAX_POSTERES = 6
 export const MAX_ATORES = 3
 
-const plural = (n, um, varios) => `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`
 
 /*
  * Os pôsteres do cartão: primeiro os títulos com essa voz que a pessoa JÁ VIU (é o cartão
@@ -30,9 +30,9 @@ export function posteresDoDublador(titulos = [], jaVi = () => false, max = MAX_P
 export function numerosDoDublador(dublagens = []) {
   const r = resumoDaDublagem(dublagens)
   return [
-    r.titulos && { valor: r.titulos.toLocaleString('pt-BR'), rotulo: r.titulos === 1 ? 'TÍTULO DUBLADO' : 'TÍTULOS DUBLADOS' },
-    r.atores && { valor: r.atores.toLocaleString('pt-BR'), rotulo: r.atores === 1 ? 'ATOR DUBLADO' : 'ATORES DUBLADOS' },
-    r.personagens && { valor: r.personagens.toLocaleString('pt-BR'), rotulo: r.personagens === 1 ? 'PERSONAGEM' : 'PERSONAGENS' },
+    r.titulos && { valor: numero(r.titulos), rotulo: r.titulos === 1 ? 'TÍTULO DUBLADO' : 'TÍTULOS DUBLADOS' },
+    r.atores && { valor: numero(r.atores), rotulo: r.atores === 1 ? 'ATOR DUBLADO' : 'ATORES DUBLADOS' },
+    r.personagens && { valor: numero(r.personagens), rotulo: r.personagens === 1 ? 'PERSONAGEM' : 'PERSONAGENS' },
   ].filter(Boolean)
 }
 

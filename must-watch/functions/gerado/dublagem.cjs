@@ -1356,6 +1356,20 @@ function arquivoDoCaminho(caminho) {
 		parte: Number(m[2])
 	} : null;
 }
+//#endregion
+//#region src/utils/numeros.js
+var LOCAL = "pt-BR";
+var formatadores = /* @__PURE__ */ new Map();
+function formatador(min, max) {
+	const chave = `${min}:${max}`;
+	if (!formatadores.has(chave)) formatadores.set(chave, new Intl.NumberFormat(LOCAL, {
+		minimumFractionDigits: min,
+		maximumFractionDigits: max
+	}));
+	return formatadores.get(chave);
+}
+var valor = (n) => Number.isFinite(Number(n)) ? Number(n) : 0;
+var decimal = (n, casas = 1) => formatador(casas, casas).format(valor(n));
 function nomeDaFranquia(nome) {
 	return String(nome || "").replace(/\s*[:\-–—]\s*cole[cç][aã]o\s*$/i, "").replace(/^cole[cç][aã]o\s+(?:d[aeo]s?\s+)?/i, "").replace(/\s+collection$/i, "").trim();
 }
@@ -1399,10 +1413,7 @@ function unidadeDosTitulos(chavesOuItens = []) {
 		cabecalho: "Os títulos"
 	};
 }
-var notaDecimal = (n) => Number(n).toLocaleString("pt-BR", {
-	minimumFractionDigits: 1,
-	maximumFractionDigits: 1
-});
+var notaDecimal = (n) => decimal(n, 1);
 function linhaDaColecao({ total = 0, unidade = null, periodo = null, media: nota = null } = {}) {
 	const u = unidade || unidadeDosTitulos([]);
 	return [

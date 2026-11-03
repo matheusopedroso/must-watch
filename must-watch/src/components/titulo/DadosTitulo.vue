@@ -9,6 +9,7 @@
 import { computed } from 'vue'
 import { corMetacritic, metaDoTitulo } from '@/utils/titulo'
 import { rotuloCreditos } from '@/utils/cenasCreditos'
+import { numero } from '@/utils/numeros'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -40,7 +41,7 @@ const creditos = computed(() => rotuloCreditos(props.midia?.cenasCreditos))
       <span
         v-if="midia.notaImdb"
         class="nota-item"
-        :title="midia.votosImdb ? `IMDb: ${midia.votosImdb.toLocaleString('pt-BR')} votos` : 'IMDb'"
+        :title="midia.votosImdb ? `IMDb: ${numero(midia.votosImdb)} votos` : 'IMDb'"
       >
         <svg class="logo-nota" viewBox="0 0 32 16" aria-label="IMDb"><rect width="32" height="16" rx="3" fill="#f5c518" /><text x="16" y="12" text-anchor="middle" font-size="10" font-weight="900" font-family="Arial, sans-serif" fill="#000">IMDb</text></svg>
         {{ midia.notaImdb }}

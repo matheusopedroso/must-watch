@@ -2,6 +2,7 @@
  * Cópia de segurança (services/firebase/copiaSeguranca.js): os arquivos do Storage agrupados por
  * data e os textos da tela. Só regra; testes em tests/copia-seguranca.test.mjs.
  */
+import { numero, tamanho } from '@/utils/numeros'
 const DATA = /(\d{4})-(\d{2})-(\d{2})\.(json|csv)$/
 
 /* [{ caminho, bytes, resumo }] → [{ data, rotulo, json?, csv? }], a mais nova primeiro */
@@ -21,7 +22,7 @@ export function copiasPorData(arquivos = []) {
 /* resumo gravado no arquivo ({ dublagens: "6012", … }) → "6.012 dublagens · 3.491 dubladores · …" */
 export function textoDoResumo(resumo) {
   if (!resumo) return ''
-  const n = (v) => Number(v || 0).toLocaleString('pt-BR')
+  const n = (v) => numero(v)
   return [
     `${n(resumo.dublagens)} dublagens`,
     `${n(resumo.dubladores)} dubladores`,
@@ -32,7 +33,4 @@ export function textoDoResumo(resumo) {
 }
 
 /* tamanho comprimido no Storage → "1,2 MB" / "640 KB" */
-export function tamanhoDoArquivo(bytes = 0) {
-  const kb = Number(bytes || 0) / 1024
-  return kb >= 1024 ? `${(kb / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(kb))} KB`
-}
+export const tamanhoDoArquivo = (bytes = 0) => tamanho(bytes)

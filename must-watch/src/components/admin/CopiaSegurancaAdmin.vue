@@ -10,6 +10,7 @@ import { gerarCopiaAgora, linkDaCopia, listarCopias, ultimaTentativaCopia } from
 import { tamanhoDoArquivo, textoDoResumo } from '@/utils/copiaSeguranca'
 import { useUiStore } from '@/stores/ui'
 import { dataHora as quando } from '@/utils/datas'
+import { numero } from '@/utils/numeros'
 
 const ui = useUiStore()
 const copias = ref(null)
@@ -44,7 +45,7 @@ async function gerar() {
   ocupado.value = 'gerar'
   try {
     const r = await gerarCopiaAgora()
-    ui.avisar(`Cópia gerada ✓ (${r.leituras.toLocaleString('pt-BR')} leituras)`)
+    ui.avisar(`Cópia gerada ✓ (${numero(r.leituras)} leituras)`)
     ocupado.value = ''
     await listar()
   } catch (erro) {
@@ -70,7 +71,7 @@ async function gerar() {
     </div>
     <p v-if="tentativa" class="dica m-0" :class="{ 'msg-erro': !tentativa.ok }">
       Última tentativa: {{ quando(tentativa.em) }} ({{ tentativa.origem === 'manual' ? 'Gerar agora' : 'domingo' }}) ·
-      <template v-if="tentativa.ok">gravada ✓<template v-if="tentativa.leituras"> · {{ tentativa.leituras.toLocaleString('pt-BR') }} leituras</template></template>
+      <template v-if="tentativa.ok">gravada ✓<template v-if="tentativa.leituras"> · {{ numero(tentativa.leituras) }} leituras</template></template>
       <template v-else>falhou: {{ tentativa.erro }}</template>
     </p>
     <p v-if="copias && !copias.length" class="vazio-lista">Nenhuma cópia ainda: a primeira sai no próximo domingo (ou em "Gerar agora").</p>

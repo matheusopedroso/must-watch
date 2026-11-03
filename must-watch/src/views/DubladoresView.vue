@@ -45,6 +45,7 @@ import BarraFiltros from '@/components/BarraFiltros.vue'
 import BotaoOrdenar from '@/components/BotaoOrdenar.vue'
 import RetratoVoz from '@/components/pessoa/RetratoVoz.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
+import { plural } from '@/utils/numeros'
 
 const router = useRouter()
 const conta = useContaStore()
@@ -156,7 +157,7 @@ const escolher = (acao) => agir(acao, dubladorMenu.value)
 </script>
 
 <template>
-  <TopoPagina titulo="Dubladores" :resumo="`${listaDubladores.filtrados.value.length.toLocaleString('pt-BR')} ${listaDubladores.filtrados.value.length === 1 ? 'voz' : 'vozes'}`" descricao="As vozes da dublagem brasileira: os personagens que fizeram e os filmes e séries de cada uma.">
+  <TopoPagina titulo="Dubladores" :resumo="plural(listaDubladores.filtrados.value.length, 'voz', 'vozes')" descricao="As vozes da dublagem brasileira: os personagens que fizeram e os filmes e séries de cada uma.">
     <template #direita>
       <!-- no celular, os filtros rolam de lado (assets/components/_chip.scss → .chips-rolagem) -->
       <div class="filtros-dubladores chips-rolagem">

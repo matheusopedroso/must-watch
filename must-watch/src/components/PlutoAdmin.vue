@@ -16,6 +16,7 @@ import { tmdb } from '@/services/tmdb/cliente'
 import { useUiStore } from '@/stores/ui'
 import { linkCanalPluto, listaCanaisFixos, noAr, normalizarTituloPluto } from '@/utils/pluto'
 import { dataHora as quando, hora } from '@/utils/datas'
+import { numero } from '@/utils/numeros'
 
 const ui = useUiStore()
 const grade = ref(null)
@@ -117,7 +118,7 @@ const comPar = computed(() => grade.value?.programas.filter((p) => p.chave).leng
     </p>
     <p class="texto">
       <template v-if="grade">
-        {{ grade.programas.length.toLocaleString('pt-BR') }} programas ({{ comPar.toLocaleString('pt-BR') }} ligados ao TMDB) ·
+        {{ numero(grade.programas.length) }} programas ({{ numero(comPar) }} ligados ao TMDB) ·
         atualizada em {{ quando(grade.atualizadoEm) }}.
       </template>
       <template v-else>Ainda sem grade.</template>

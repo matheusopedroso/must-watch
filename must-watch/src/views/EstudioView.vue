@@ -47,6 +47,7 @@ import ModalTransferirEstudio from '@/components/ModalTransferirEstudio.vue'
 import ModalEditarEstudio from '@/components/ModalEditarEstudio.vue'
 import ModalDubladoresEstudio from '@/components/ModalDubladoresEstudio.vue'
 import EsqueletoPessoa from '@/components/pessoa/EsqueletoPessoa.vue'
+import { numero } from '@/utils/numeros'
 
 const router = useRouter()
 const ui = useUiStore()
@@ -160,8 +161,8 @@ const dadosEstudio = computed(() => [
 ].filter(Boolean))
 const fichaEstudio = computed(() => [
   { rotulo: 'Situação', valor: ROTULO_SITUACAO[situacao.value] },
-  obras.value.length && { rotulo: 'Títulos', valor: obras.value.length.toLocaleString('pt-BR') },
-  dubladores.value.length && { rotulo: 'Dubladores', valor: dubladores.value.length.toLocaleString('pt-BR') },
+  obras.value.length && { rotulo: 'Títulos', valor: numero(obras.value.length) },
+  dubladores.value.length && { rotulo: 'Dubladores', valor: numero(dubladores.value.length) },
   estudo.value?.fundadores && { rotulo: 'Fundadores', valor: estudo.value.fundadores, longo: true },
 ].filter(Boolean))
 

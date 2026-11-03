@@ -249,7 +249,7 @@ const idioma = (iso) => {
   } catch { return iso }
 }
 const dataBr = (iso) => formatarData(dataDoDia(iso), 'dataExtenso') || null
-const dinheiro = (v) => (v > 0 ? `US$ ${v >= 1e6 ? `${(v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} milhões` : v.toLocaleString('pt-BR')}` : null)
+const dinheiro = (v) => (v > 0 ? `US$ ${v >= 1e6 ? milhoes(v) : numero(v)}` : null)
 const STATUS_SERIE = {
   'Returning Series': 'Renovada / em exibição', Ended: 'Encerrada', Canceled: 'Cancelada',
   'In Production': 'Em produção', Planned: 'Planejada', Pilot: 'Piloto',
@@ -348,6 +348,7 @@ export function titulosAlternativosBr(dados, jaMostrados = []) {
 export { trailersDe } from '@/utils/trailers'
 import { paraComparar } from '@/utils/texto'
 import { dataDoDia, formatarData } from '@/utils/datas'
+import { milhoes, numero } from '@/utils/numeros'
 
 /*
  * Notas externas pelo OMDb (IMDb, Rotten Tomatoes, Metacritic, prêmios), via a

@@ -17,13 +17,14 @@ import { useImportacaoLote } from '@/composables/useImportacaoLote'
 import { CATEGORIAS, LIMITE_VISTAS } from '@/utils/importacaoLote'
 import { proximaRenovacao } from '@/utils/franquiaDiaria'
 import { hora } from '@/utils/datas'
+import { numero } from '@/utils/numeros'
 
 const {
   estado, registro, rodando, esperando, gravacoes, limite, atual, retomadoDoBanco, buscandoErros, jaComecou, totalVistas,
   iniciar, pausar, trocarCategoria, recomecar, esquecerVistas, refazerErros, comecarAPartirDe,
 } = useImportacaoLote()
 
-const mil = (n) => `${(n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`
+const mil = (n) => `${numero(n / 1000, 1)} mil`
 // a hora em que a franquia renova, no relógio daqui (4h em Brasília; 5h fora do horário de verão dos EUA)
 const renova = computed(() => hora(proximaRenovacao()))
 

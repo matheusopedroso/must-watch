@@ -26,6 +26,7 @@ import { elencoDaVersao } from '@/utils/versoesDublagem'
 import { ordenarPorDestaque, personagemDeDestaque } from '@/utils/personagem'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { paraSlug, semAcentoMinusculo, soLetrasENumeros } from '@/utils/texto'
+import { numero } from '@/utils/numeros'
 
 export const FORMATOS = {
   feed: { rotulo: 'Feed (4:5)', largura: 1080, altura: 1350 },
@@ -129,9 +130,9 @@ export const VOZES_POR_VERSAO = 3
 export function numeroDeDivulgacao(n) {
   const v = Math.floor(Number(n) || 0)
   if (v <= 0) return null
-  if (v < 100) return v.toLocaleString('pt-BR')
+  if (v < 100) return numero(v)
   const passo = v < 1000 ? 10 : 100
-  return `${(Math.floor(v / passo) * passo).toLocaleString('pt-BR')}+`
+  return `${numero(Math.floor(v / passo) * passo)}+`
 }
 
 /* os números da base: { cobertura: { obras, dubladores }, dubladores, estudios } → [{ valor, rotulo }] */

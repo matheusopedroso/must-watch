@@ -4,8 +4,7 @@
  *   "Won 2 Oscars. 50 wins & 120 nominations total"
  *     -> "Ganhou 2 Oscars. 50 vitórias e 120 indicações no total"
  */
-const n = (v) => Number(v)
-const plural = (q, um, varios) => `${q} ${n(q) === 1 ? um : varios}`
+import { plural } from './numeros.js'
 
 const REGRAS = [
   [/Won (\d+) Oscars?\./i, (_, q) => `Ganhou ${plural(q, 'Oscar', 'Oscars')}.`],

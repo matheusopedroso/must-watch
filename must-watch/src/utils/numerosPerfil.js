@@ -9,6 +9,7 @@
  */
 import { MINUTOS_POR_EPISODIO, MINUTOS_POR_FILME, dataAssistido } from '@/utils/retrospectiva'
 import { chaveDoDia } from '@/utils/datas'
+import { numero } from '@/utils/numeros'
 
 const quandoEpisodio = (valor) => Number(valor?.quando || valor || 0) || null
 
@@ -27,7 +28,7 @@ export function sequenciaAtual(datas, agora = Date.now()) {
 }
 
 /* minutos → "0 h", "37 h", "1.204 h" (horas cheias: é estimativa, minuto não faz sentido) */
-export const formatarHoras = (minutos) => `${Math.round((Number(minutos) || 0) / 60).toLocaleString('pt-BR')} h`
+export const formatarHoras = (minutos) => `${numero(Math.round((Number(minutos) || 0) / 60))} h`
 
 /* { itens, episodios } → { filmes, series, episodios, minutos, sequencia } */
 export function numerosDoPerfil({ itens = [], episodios = {} } = {}, agora = Date.now()) {

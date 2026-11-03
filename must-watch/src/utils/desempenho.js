@@ -13,6 +13,7 @@
  * Limites do Google (bom ≤ a, ruim > b): https://web.dev/articles/vitals
  * Testes em tests/desempenho.test.mjs.
  */
+import { decimal } from '@/utils/numeros'
 
 export const METRICAS = {
   lcp: { rotulo: 'Maior conteúdo (LCP)', dica: 'quando o principal da tela aparece', unidade: 'ms', bom: 2500, ruim: 4000, de: 'carga' },
@@ -47,8 +48,8 @@ export function classificar(metrica, valor) {
 /* para mostrar: 1,8 s · 120 ms · 0,05 */
 export function formatarMetrica(metrica, valor) {
   if (!Number.isFinite(valor)) return '—'
-  if (metrica === 'cls') return valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-  if (valor >= 1000) return `${(valor / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`
+  if (metrica === 'cls') return decimal(valor, 2)
+  if (valor >= 1000) return `${decimal(valor / 1000, 1)} s`
   return `${Math.round(valor)} ms`
 }
 

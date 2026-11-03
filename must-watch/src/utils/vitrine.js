@@ -76,10 +76,5 @@ export function numerosDaVitrine({ dubladas = new Set(), dubladores = [] } = {})
   }
 }
 
-/* 6012 → "6 mil"; 3491 → "3,4 mil"; 812 → "812" (arredonda para baixo: "mais de") */
-export function numeroRedondo(n = 0) {
-  const v = Number(n) || 0
-  if (v < 1000) return String(v)
-  const mil = Math.floor(v / 100) / 10
-  return `${mil.toLocaleString('pt-BR', { maximumFractionDigits: mil >= 10 ? 0 : 1 })} mil`
-}
+/* 6012 → "6 mil" (a regra fica em utils/numeros.js; daqui para quem já importava) */
+export { numeroRedondo } from './numeros.js'

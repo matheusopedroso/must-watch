@@ -9,6 +9,7 @@
  *              quem tem mais indicações; antes dos indicados saírem, os vencedores do ano anterior
  * Testes em tests/faixa-tema.test.mjs.
  */
+import { plural } from './numeros.js'
 
 /* ids do TMDB (search/keyword e genre/movie/list) */
 export const PALAVRA_HALLOWEEN = 3335
@@ -40,7 +41,6 @@ export function dubladosPrimeiro(lista = [], dublado = null) {
   return [...lista.filter((m) => dublado(m)), ...lista.filter((m) => !dublado(m))]
 }
 
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 
 /*
  * As obras da edição para a faixa: { ...obra, indicacoes, vitorias, melhorFilme, venceuMelhorFilme }.

@@ -17,6 +17,7 @@ import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import { useListaPesquisavel } from '@/composables/useListaPesquisavel'
 import { carregarRedublagens } from '@/repositorios/indices'
 import { lerRedublagens, resumoDasVersoes } from '@/utils/redublagens'
+import { plural } from '@/utils/numeros'
 
 const itens = ref([])
 const carregando = ref(true)
@@ -37,7 +38,7 @@ const lista = useListaPesquisavel(itens, {
 watch(tipo, () => lista.voltarAoInicio())
 const resumo = computed(() => {
   const n = lista.filtrados.value.length
-  return itens.value.length ? `${n.toLocaleString('pt-BR')} ${n === 1 ? 'título' : 'títulos'}` : ''
+  return itens.value.length ? plural(n, 'título', 'títulos') : ''
 })
 
 onMounted(async () => {

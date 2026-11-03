@@ -1,4 +1,5 @@
 <script setup>
+import { numero } from '@/utils/numeros'
 /*
  * Os chips de status de uma tela (a lista aberta, Perfil → Filmes / Séries): "Todos" e um chip por
  * status, com a bolinha da cor dele e quantos são (utils/statusTitulo.js → opcoesDeStatus).
@@ -27,7 +28,7 @@ const status = defineModel({ type: String, default: 'todos' })
     >
       <i v-if="o.cor" class="bolinha radius-full" :style="{ background: `var(--status-${o.cor})` }" aria-hidden="true" />
       {{ o.rotulo }}
-      <span class="total">{{ o.total.toLocaleString('pt-BR') }}</span>
+      <span class="total">{{ numero(o.total) }}</span>
     </button>
   </div>
 </template>

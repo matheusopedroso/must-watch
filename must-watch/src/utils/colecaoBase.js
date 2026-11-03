@@ -1,11 +1,12 @@
 /*
- * A base dos números de uma franquia ou coleção, sem depender de nada: o app (utils/franquia.js →
+ * A base dos números de uma franquia ou coleção, sem depender de nada além de utils/numeros.js: o app (utils/franquia.js →
  * resumoDaFranquia, o cartão para postar) e o servidor (functions/previaLink.js, pelo
  * utils/paraServidor.js) contam do MESMO jeito — o link compartilhado diz o que a página mostra.
  * Só regra; testes em tests/franquia.test.mjs.
  *
  * Título: { data ('AAAA-MM-DD') ou ano, nota, votos } (votos ausente = a nota vale como veio)
  */
+import { decimal } from './numeros.js'
 
 // nota só conta com votos suficientes para significar alguma coisa (o mesmo corte do cartão)
 export const MIN_VOTOS = 20
@@ -55,7 +56,7 @@ export function unidadeDosTitulos(chavesOuItens = []) {
 }
 
 /* 7.4 → "7,4" */
-export const notaDecimal = (n) => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+export const notaDecimal = (n) => decimal(n, 1)
 
 /* "14 títulos · 1977 – 2023 · nota média 7,4" (o cartão para postar e a prévia do link) */
 export function linhaDaColecao({ total = 0, unidade = null, periodo = null, media: nota = null } = {}) {

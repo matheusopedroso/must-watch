@@ -25,6 +25,7 @@ import {
   marcadoresDoVideo, montarVideo, nomeDoVideo, roteiroPorId, tempoDoVideo, textoDosMarcadores,
 } from '@/utils/videoDivulgacao'
 import { useUiStore } from '@/stores/ui'
+import { tamanho } from '@/utils/numeros'
 
 const ui = useUiStore()
 const DICAS = {
@@ -196,7 +197,7 @@ async function gravar() {
 const arquivo = useArquivoImagem(resultado, () => nomeDoVideo(video.value))
 const tamanhoDoArquivo = computed(() => {
   const b = resultado.value?.blob?.size || 0
-  return b ? `${(b / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB` : ''
+  return b ? tamanho(b) : ''
 })
 const extensao = computed(() => (forma.value?.extensao || '').toUpperCase())
 

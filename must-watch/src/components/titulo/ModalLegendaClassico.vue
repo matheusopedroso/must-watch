@@ -13,6 +13,7 @@ import { useClassicos } from '@/composables/useClassicos'
 import { carregarLegenda, removerLegenda, salvarLegenda } from '@/repositorios/legendas'
 import { arquivoDoArchive, filmeDoAcervo } from '@/utils/dominioPublico'
 import { escreverVtt, lerLegenda } from '@/utils/legendas'
+import { decimal } from '@/utils/numeros'
 
 const props = defineProps({
   aberto: { type: Boolean, default: false },
@@ -83,7 +84,7 @@ function aoCarregarLegenda(evento) {
 }
 watch(atraso, aplicarAtraso)
 const mexer = (passo) => { atraso.value = Math.round((atraso.value + passo) * 10) / 10 }
-const atrasoTexto = computed(() => `${atraso.value > 0 ? '+' : ''}${atraso.value.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} s`)
+const atrasoTexto = computed(() => `${atraso.value > 0 ? '+' : ''}${decimal(atraso.value, 1)} s`)
 
 /* ─── salvar ─── */
 const mudou = computed(() => Boolean(nomeArquivo.value) || (existente.value && atraso.value !== (existente.value.atraso || 0)))

@@ -21,6 +21,7 @@ import {
   linksDasPaginas, paginasNoBanco, podePular, progressoParaSalvar, semAsVistas, somarResultado, vistasLimitadas,
 } from '@/utils/importacaoLote'
 import { hora } from '@/utils/datas'
+import { numero } from '@/utils/numeros'
 
 /*
  * deps: {
@@ -158,7 +159,7 @@ export function criarImportacaoLote(deps) {
         gravacoes.value = gravacoesHoje()
         if (gravacoes.value >= limite) {
           const ate = quandoRenova()
-          if (!(await esperarAte(ate, `Pausado até ${hora(ate)}: ${gravacoes.value.toLocaleString('pt-BR')} gravações hoje, perto do limite grátis. Continua sozinho com a aba aberta.`))) break
+          if (!(await esperarAte(ate, `Pausado até ${hora(ate)}: ${numero(gravacoes.value)} gravações hoje, perto do limite grátis. Continua sozinho com a aba aberta.`))) break
           continue
         }
         if (!estado.value.fila.length) {

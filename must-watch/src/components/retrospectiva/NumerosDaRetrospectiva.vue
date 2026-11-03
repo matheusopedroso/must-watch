@@ -3,18 +3,19 @@
    o histórico não guarda a duração de cada título (utils/retrospectiva.js MINUTOS_POR_*). */
 import { computed } from 'vue'
 import { contar } from '@/utils/retrospectiva'
+import { numero } from '@/utils/numeros'
 
 const props = defineProps({ resumo: { type: Object, required: true } })
 
 const numeros = computed(() => {
   const r = props.resumo
   return [
-    { valor: `≈ ${r.horas.toLocaleString('pt-BR')} h`, rotulo: 'de tela (estimativa)', destaque: true },
+    { valor: `≈ ${numero(r.horas)} h`, rotulo: 'de tela (estimativa)', destaque: true },
     { valor: r.filmes.length, rotulo: r.filmes.length === 1 ? 'filme' : 'filmes' },
     { valor: r.series.length, rotulo: r.series.length === 1 ? 'série' : 'séries' },
     { valor: r.episodios, rotulo: r.episodios === 1 ? 'episódio' : 'episódios' },
     { valor: r.sequencia, rotulo: r.sequencia === 1 ? 'dia seguido, no máximo' : 'dias seguidos, no máximo' },
-    { valor: r.notaMedia ? `★ ${r.notaMedia.toLocaleString('pt-BR')}` : '—', rotulo: r.notaMedia ? 'sua nota média' : 'sem notas suas' },
+    { valor: r.notaMedia ? `★ ${numero(r.notaMedia)}` : '—', rotulo: r.notaMedia ? 'sua nota média' : 'sem notas suas' },
   ]
 })
 const legenda = computed(() => contar(props.resumo.titulos, 'título assistido', 'títulos assistidos'))

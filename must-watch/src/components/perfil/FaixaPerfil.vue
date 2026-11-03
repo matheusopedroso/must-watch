@@ -5,6 +5,7 @@
  */
 import { RouterLink } from 'vue-router'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
+import { numero } from '@/utils/numeros'
 
 defineProps({
   id: { type: String, required: true },
@@ -20,7 +21,7 @@ defineProps({
   <section class="faixa d-grid gap-default" :aria-labelledby="`${id}-titulo`">
     <header class="d-flex align-center justify-between gap-default">
       <h2 :id="`${id}-titulo`" class="titulo-secao d-flex align-center gap-sx">
-        {{ titulo }}<span v-if="total" class="total">{{ total.toLocaleString('pt-BR') }}</span>
+        {{ titulo }}<span v-if="total" class="total">{{ numero(total) }}</span>
       </h2>
       <RouterLink v-if="para" :to="para" class="cabecalho-secao-link">Ver tudo</RouterLink>
     </header>

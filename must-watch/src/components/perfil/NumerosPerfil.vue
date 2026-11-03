@@ -7,6 +7,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { formatarHoras } from '@/utils/numerosPerfil'
+import { numero } from '@/utils/numeros'
 
 const props = defineProps({
   numeros: { type: Object, required: true }, // numerosDoPerfil()
@@ -18,9 +19,9 @@ const series = { name: 'biblioteca', params: { tipo: 'series' } }
 const cartoes = computed(() => {
   const n = props.numeros
   return [
-    { id: 'filmes', rotulo: 'Filmes', valor: n.filmes.toLocaleString('pt-BR'), para: filmes },
-    { id: 'series', rotulo: 'Séries', valor: n.series.toLocaleString('pt-BR'), para: series },
-    { id: 'episodios', rotulo: 'Episódios', valor: n.episodios.toLocaleString('pt-BR'), para: series },
+    { id: 'filmes', rotulo: 'Filmes', valor: numero(n.filmes), para: filmes },
+    { id: 'series', rotulo: 'Séries', valor: numero(n.series), para: series },
+    { id: 'episodios', rotulo: 'Episódios', valor: numero(n.episodios), para: series },
     { id: 'tempo', rotulo: 'Tempo assistido', valor: formatarHoras(n.minutos), nota: 'estimado', para: { name: 'retrospectiva' } },
     { id: 'sequencia', rotulo: 'Sequência', valor: `${n.sequencia} ${n.sequencia === 1 ? 'dia' : 'dias'}`, nota: 'seguidos', para: null },
   ]

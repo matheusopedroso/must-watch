@@ -10,6 +10,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { carregarSaude } from '@/repositorios/indices'
 import { dataHora } from '@/utils/datas'
+import { numero } from '@/utils/numeros'
 
 const saude = ref(null)
 const carregando = ref(true)
@@ -25,7 +26,7 @@ onMounted(async () => {
 })
 
 const limite = computed(() => Number(saude.value?.limite) || 1_048_576)
-const kb = (bytes) => `${Math.round(Number(bytes || 0) / 1024).toLocaleString('pt-BR')} KB`
+const kb = (bytes) => `${numero(Math.round(Number(bytes || 0) / 1024))} KB`
 const pct = (bytes) => Math.min(100, Math.round((Number(bytes || 0) / limite.value) * 100))
 const nivel = (bytes) => (pct(bytes) >= 85 ? 'perigo' : pct(bytes) >= 70 ? 'atencao' : 'ok')
 
@@ -70,7 +71,7 @@ const alerta = computed(() => linhas.value.some((l) => nivel(l.bytes) !== 'ok'))
         </li>
       </ul>
       <p class="texto">
-        {{ saude.totais?.vinculos?.toLocaleString('pt-BR') }} vínculos com estúdio · {{ saude.totais?.dubladores?.toLocaleString('pt-BR') }} dubladores ·
+        {{ numero(saude.totais?.vinculos) }} vínculos com estúdio · {{ numero(saude.totais?.dubladores) }} dubladores ·
         {{ saude.totais?.estudios }} estúdios. Atualizado em {{ atualizado }}.
         <strong v-if="alerta" class="atencao">Algum documento passou de 70%: vale planejar a divisão.</strong>
       </p>
