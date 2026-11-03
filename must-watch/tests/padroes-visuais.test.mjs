@@ -57,6 +57,21 @@ const PADRONIZADOS = [
   'src/components/NotaEstrela.vue', 'src/components/busca/PersonagensEncontrados.vue',
   'src/components/busca/PessoasEncontradas.vue', 'src/components/busca/RecentesBusca.vue',
   'src/components/busca/RespostaBusca.vue', 'src/views/BuscaView.vue',
+  // Ajustes (nov/2026): o perfil, as abas de configuração e o que elas montam
+  'src/components/AvisosAjuste.vue', 'src/components/AvisosNoCelular.vue', 'src/components/CapaLista.vue',
+  'src/components/CartaoAjuste.vue', 'src/components/ContaGoogle.vue', 'src/components/DubladoresSeguidos.vue',
+  'src/components/EscolhaFoco.vue', 'src/components/HeroPagina.vue', 'src/components/ItemAviso.vue',
+  'src/components/MeusStreamingsAjuste.vue', 'src/components/MinhasSugestoes.vue', 'src/components/ModalBannerLista.vue',
+  'src/components/SecoesInicioAjuste.vue', 'src/components/TraktIntegracao.vue', 'src/components/ajustes/AgendaAjuste.vue',
+  'src/components/ajustes/AparenciaAjuste.vue', 'src/components/ajustes/ConectarApps.vue',
+  'src/components/ajustes/EscolherTitulo.vue', 'src/components/ajustes/FocoAjuste.vue',
+  'src/components/ajustes/LetterboxdImportar.vue', 'src/components/ajustes/MatrizPlanos.vue',
+  'src/components/ajustes/ModalAgenda.vue', 'src/components/ajustes/ModalEditarPerfil.vue',
+  'src/components/ajustes/NaoMostrarAjuste.vue', 'src/components/ajustes/NetflixImportar.vue',
+  'src/components/ajustes/PerfilAjuste.vue', 'src/components/ajustes/PlanosAdmin.vue', 'src/components/ajustes/RegiaoAjuste.vue',
+  'src/components/perfil/FaixaPerfil.vue', 'src/components/perfil/HeroPerfil.vue', 'src/components/perfil/IconeSecao.vue',
+  'src/components/perfil/LinhaPerfil.vue', 'src/components/perfil/NumerosPerfil.vue', 'src/components/perfil/PainelPerfil.vue',
+  'src/views/AjustesView.vue',
 ]
 
 const CANTO = /^(var\(--raio(-sx|-pilula)?\)|50%|inherit|0|2px)$/

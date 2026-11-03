@@ -474,7 +474,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
   min-height: 32px;
   padding: 0 8px;
   border: 1px solid rgba(var(--cream-rgb), 0.14);
-  border-radius: 8px;
+  border-radius: var(--raio-sx);
   background: none;
   color: var(--muted);
   font-family: var(--ui);

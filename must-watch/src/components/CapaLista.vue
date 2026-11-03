@@ -44,7 +44,7 @@ const unica = computed(() => posters.value.length === 1)
   display: grid;
   gap: 4px;
   aspect-ratio: 2 / 3;
-  border-radius: 16px;
+  border-radius: var(--raio);
   overflow: hidden;
   background: var(--ink-2);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5),

@@ -131,7 +131,7 @@ function escolher(cena = null) {
 .auto strong { font-size: 14px; }
 .auto small { color: var(--muted); font-size: 12px; }
 .cena-opcao { display: grid; gap: 8px; padding: 8px; min-width: 0; }
-.cena-opcao img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--ink-2); }
+.cena-opcao img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--raio-sx); background: var(--ink-2); }
 .nome { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .esqueleto-cena { aspect-ratio: 16 / 9; background: rgba(var(--cream-rgb), 0.05); animation: piscar 1.2s ease-in-out infinite alternate; }
 @keyframes piscar { to { opacity: 0.5; } }

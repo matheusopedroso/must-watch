@@ -59,7 +59,7 @@ function temConteudo(nos) {
   flex-direction: column;
   padding: 16px;
   border: 1px solid rgba(var(--cream-rgb), 0.08);
-  border-radius: 16px;
+  border-radius: var(--raio);
   background: rgba(var(--cream-rgb), 0.035);
 }
 .topo {
@@ -73,7 +73,7 @@ function temConteudo(nos) {
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--raio-sx);
   background: rgba(var(--gold-rgb), 0.1);
   color: var(--gold);
 }
@@ -120,10 +120,10 @@ function temConteudo(nos) {
   align-items: center;
   gap: 4px;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: rgba(var(--cream-rgb), 0.06);
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--texto-min);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -178,7 +178,7 @@ function temConteudo(nos) {
   justify-content: space-between;
   gap: 16px;
   padding: 16px;
-  border-radius: 8px;
+  border-radius: var(--raio-sx);
   background: rgba(var(--cream-rgb), 0.04);
   font-size: 12px;
 }
@@ -205,7 +205,7 @@ function temConteudo(nos) {
   margin: 0;
   padding: 8px 16px;
   border: 1px solid rgba(var(--perigo-rgb), 0.3);
-  border-radius: 8px;
+  border-radius: var(--raio-sx);
   background: rgba(var(--perigo-rgb), 0.08);
   color: #eaa594;
   font-size: 12px;

@@ -266,7 +266,7 @@ watch(versao, () => { if (salva.value) rascunho.value = copiar(matrizAtual()) })
   margin: 0;
   padding: 8px;
   border: 1px solid rgba(var(--erro-rgb), 0.45);
-  border-radius: 8px;
+  border-radius: var(--raio-sx);
   background: rgba(var(--erro-rgb), 0.08);
   color: var(--erro);
   font-size: 12px;

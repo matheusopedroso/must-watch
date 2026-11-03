@@ -44,7 +44,7 @@ const resumo = computed(() => resumoDoTeto(seguidos.value.length, plano.limite('
   margin: 0;
   color: var(--muted);
   font-family: var(--ui);
-  font-size: 11px;
+  font-size: var(--texto-min);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;

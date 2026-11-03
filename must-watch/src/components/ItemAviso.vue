@@ -77,7 +77,7 @@ defineEmits(['dispensar'])
   text-align: inherit;
   cursor: pointer;
 }
-.av-principal:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 8px; }
+.av-principal:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: var(--raio-sx); }
 .av-dispensar { flex: 0 0 auto; width: 32px; height: 32px; background: rgba(var(--cream-rgb), 0.06); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .av-dispensar:hover { background: rgba(var(--gold-rgb), 0.18); }
 .av-dispensar:hover :deep(svg) { stroke: var(--gold); }
@@ -106,14 +106,14 @@ defineEmits(['dispensar'])
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.av-quando { color: var(--muted); font-size: 11px; }
+.av-quando { color: var(--muted); font-size: var(--texto-min); }
 .av-selo {
   flex: 0 0 auto;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: rgba(var(--teal-rgb), 0.12);
   color: var(--teal);
-  font-size: 11px;
+  font-size: var(--texto-min);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -123,7 +123,7 @@ defineEmits(['dispensar'])
   flex: 0 0 auto;
   margin-right: 8px;
   color: var(--gold);
-  font-size: 11px;
+  font-size: var(--texto-min);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;

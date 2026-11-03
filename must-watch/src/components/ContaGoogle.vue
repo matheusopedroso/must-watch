@@ -66,7 +66,7 @@ onMounted(() => {
   align-items: center;
 gap: 16px;
 padding: 16px;
-border-radius: 16px;
+border-radius: var(--raio);
   background: rgba(var(--cream-rgb), 0.04);
 }
 .aj-avatar {

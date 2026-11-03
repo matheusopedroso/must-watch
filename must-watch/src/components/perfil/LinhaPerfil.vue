@@ -92,10 +92,10 @@ defineEmits(['acionar'])
 }
 .selo {
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: rgba(var(--gold-rgb), 0.14);
   color: var(--gold);
-  font-size: 11px;
+  font-size: var(--texto-min);
   font-style: normal;
   font-weight: 800;
   letter-spacing: 0.06em;

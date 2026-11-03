@@ -51,7 +51,7 @@ const cartoes = computed(() => {
   transition: border-color 0.18s ease, background 0.18s ease;
 }
 a.numero:hover { border-color: rgba(var(--gold-rgb), 0.35); background: rgba(var(--cream-rgb), 0.06); }
-.rotulo { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.rotulo { color: var(--muted); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .valor { font-family: var(--display); font-size: clamp(24px, 2.4vw, 32px); line-height: 1.1; }
 .nota { color: var(--muted); font-size: 12px; }
 
