@@ -8,6 +8,7 @@
  *   passarSozinho  as Sugestões trocam de título sozinhas (ligado por padrão)
  *   nomeTitulo 'logo' (a logo oficial no topo da página do título, quando há uma legível) ou 'texto'
  *   destaque a cor do app (--gold e tudo que deriva dela)
+ *   temas    os temas do momento (Natal, Halloween, Oscar) trocam a cor e o clima (utils/temas.js)
  *   abertura a tela que o app abre
  *   abas     quais abas aparecem na barra, e em que ordem
  *
@@ -200,6 +201,7 @@ export const APARENCIA_PADRAO = {
   passarSozinho: true,
   nomeTitulo: 'logo',
   destaque: 'dourado',
+  temas: true, // os temas do momento (Natal, Halloween, Oscar: utils/temas.js)
   abertura: 'inicio',
   abas: ABAS_BARRA.map((a) => a.id),
 }
@@ -254,10 +256,10 @@ export function moverAbaBarra(aparencia, id, passo) {
   return { ...aparencia, abas }
 }
 
-/* escreve a cor escolhida nas variáveis do <html> */
+/* escreve a cor escolhida nas variáveis do <html> (o id de DESTAQUES, ou a cor pronta de um tema) */
 export function aplicarDestaque(id, raiz = typeof document !== 'undefined' ? document.documentElement : null) {
   if (!raiz) return
-  const cor = destaquePorId(id)
+  const cor = id && typeof id === 'object' ? id : destaquePorId(id)
   raiz.style.setProperty('--gold-h', `${cor.h}`)
   raiz.style.setProperty('--gold-s', `${cor.s}%`)
   raiz.style.setProperty('--gold-l', `${cor.l}%`)

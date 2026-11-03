@@ -15,6 +15,7 @@ import AvisosParaAdmin from '@/components/admin/AvisosParaAdmin.vue'
 import AtoresEmAltaAdmin from '@/components/admin/AtoresEmAltaAdmin.vue'
 import CopiaSegurancaAdmin from '@/components/admin/CopiaSegurancaAdmin.vue'
 import FalecimentosAdmin from '@/components/admin/FalecimentosAdmin.vue'
+import TemaAdmin from '@/components/admin/TemaAdmin.vue'
 import FotosDaWikiAdmin from '@/components/admin/FotosDaWikiAdmin.vue'
 import ModoTesteAdmin from '@/components/ModoTesteAdmin.vue'
 import PlutoAdmin from '@/components/PlutoAdmin.vue'
@@ -33,6 +34,10 @@ import TraktAdmin from '@/components/TraktAdmin.vue'
       <FalecimentosAdmin />
       <AvisosAdmin />
       <TraktAdmin />
+    </section>
+    <section class="d-grid gap-sx" aria-labelledby="sistema-aparencia">
+      <h2 id="sistema-aparencia" class="grupo-titulo">Aparência do app</h2>
+      <TemaAdmin />
     </section>
     <section class="d-grid gap-sx" aria-labelledby="sistema-dados">
       <h2 id="sistema-dados" class="grupo-titulo">Dados</h2>

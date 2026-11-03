@@ -19,6 +19,7 @@ import { useUiStore } from '@/stores/ui'
 import { useTraktStore } from '@/stores/trakt'
 import { useContaStore } from '@/stores/conta'
 import { useInstalacaoStore } from '@/stores/instalacao'
+import { useTemaStore } from '@/stores/tema'
 import { focarCampoBusca } from '@/utils/focarBusca'
 
 const route = useRoute()
@@ -98,6 +99,9 @@ watch(() => `${route.fullPath}|${String(route.name || '')}`, () => {
   barraBaixoOculta.value = false // tela nova: barra de baixo à vista
   navegacaoOculta.value = semMenuNoCelular()
 }, { immediate: true })
+
+// o tema do momento (Natal, Halloween, Oscar): o ajuste do admin chega depois da primeira tela
+onMounted(() => useTemaStore().iniciar())
 
 onMounted(() => {
   const iniciar = async () => {

@@ -38,6 +38,8 @@ import {
   usaLogoNoTitulo,
 } from '@/utils/aparencia'
 import { useMenosMovimento } from '@/composables/usePassarSozinho'
+import { useTemaStore } from '@/stores/tema'
+import { temasLigados } from '@/utils/temas'
 
 const config = useConfigStore()
 const ui = useUiStore()
@@ -90,6 +92,11 @@ const densidade = computed(() => densidadeAplicada(config.aparencia))
 const passar = computed(() => passaSozinho(config.aparencia))
 const menosMovimento = useMenosMovimento()
 const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] / 1000)
+
+/* temas do momento (utils/temas.js): ligados por padrão; o selo diz qual vale agora */
+const temaDoMomento = computed(() => useTemaStore().doMomento)
+const temas = computed(() => temasLigados(config.aparencia))
+const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.value ? `${temaDoMomento.value.nome} agora` : 'Ligado'))
 </script>
 
 <template>
@@ -121,6 +128,25 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
         @click="escolherCor(cor.id)"
       />
     </div>
+  </CartaoAjuste>
+
+  <CartaoAjuste
+    titulo="Temas do momento"
+    :selo="seloTemas"
+    :ligado="temas"
+    descricao="Em datas especiais, o app troca de cor e de clima: Halloween, Natal e a temporada do Oscar."
+  >
+    <template #icone>
+      <svg class="traco" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" /><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z" /></svg>
+    </template>
+    <template #acao>
+      <Interruptor :model-value="temas" rotulo="Temas do momento" @update:model-value="definir('temas', $event)" />
+    </template>
+    <p class="aj-nota">
+      Halloween: laranja e roxo, de 20/10 a 02/11.
+      Natal: vermelho e verde, de 01 a 25/12. Oscar: dourado de estatueta, dos indicados até a noite da cerimônia.
+      Enquanto um tema vale, ele usa a cor dele no lugar da sua; a sua volta quando o tema acaba.
+    </p>
   </CartaoAjuste>
 
   <CartaoAjuste

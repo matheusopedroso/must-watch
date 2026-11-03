@@ -322,9 +322,9 @@ service cloud.firestore {
     match /indices/{indiceId} {
       // as páginas abertas (pessoa, título, estúdio, Dubladores, Redublagens) leem só estes índices:
       // planos, obras com dublagem, redublagens, homônimos desativados, legendas, a lista de
-      // dubladores (e partes) e a direção/tradução das fichas (e partes)
+      // dubladores (e partes), a direção/tradução das fichas (e partes) e o tema do app (utils/temas.js)
       allow get: if temAcesso()
-        || indiceId in ['planos', 'obrasDubladas', 'redublagens', 'pessoasDesativadas', 'legendas']
+        || indiceId in ['planos', 'obrasDubladas', 'redublagens', 'pessoasDesativadas', 'legendas', 'tema']
         || indiceId.matches('(creditosFicha|dubladoresBusca)(-[0-9]+)?');
       allow list: if temAcesso();
       allow write: if isAdmin() && request.resource.data.get('pessoas', {}) is map;

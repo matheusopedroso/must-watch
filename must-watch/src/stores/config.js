@@ -1,12 +1,14 @@
 /* Configurações do app: agenda da semana e filtros da Sessão do dia */
 import { defineStore } from 'pinia'
-import { watch } from 'vue'
+import { computed, watch } from 'vue'
 import { AVISOS_PADRAO } from '@/utils/avisos'
 import { HOME_PADRAO } from '@/utils/secoesInicio'
 import { APARENCIA_PADRAO, aplicarDestaque, destaqueAplicado } from '@/utils/aparencia'
 import { NAO_MOSTRAR_PADRAO } from '@/utils/naoMostrar'
 import { AGENDA_PADRAO } from '@/utils/agenda'
 import { useContaStore } from './conta'
+import { useTemaStore } from './tema'
+import { aplicarTema, temasLigados } from '@/utils/temas'
 import { PERFIL_PADRAO, limparPerfil } from '@/utils/perfil'
 import { REGIAO_LOCAL_PADRAO, aplicarRegiao, normalizarRegiao } from '@/utils/regiao'
 import { focoEscolhido } from '@/utils/foco'
@@ -87,11 +89,18 @@ export const useConfigStore = defineStore('config', () => {
    * A cor vale no app inteiro: aplica agora e a cada troca (inclusive ao chegar de outro
    * aparelho). Passa pelo plano — quem não tem direito às cores vê o dourado, mas a escolha
    * continua guardada e volta sozinha ao assinar (utils/planos.js).
+   * Com um tema do momento valendo (e ligado em Aparência), a cor e a luz do fundo são as dele
+   * (utils/temas.js); a escolha da pessoa volta quando o tema acaba.
    */
   const planoAtual = () => useContaStore().plano
+  const tema = useTemaStore()
+  const temaAplicado = computed(() => (temasLigados(aparencia.value) ? tema.doMomento : null))
   watch(
-    [() => aparencia.value?.destaque, planoAtual],
-    () => aplicarDestaque(destaqueAplicado(aparencia.value, planoAtual())),
+    [() => aparencia.value?.destaque, planoAtual, temaAplicado],
+    () => {
+      aplicarDestaque(temaAplicado.value?.destaque || destaqueAplicado(aparencia.value, planoAtual()))
+      aplicarTema(temaAplicado.value)
+    },
     { immediate: true },
   )
 
@@ -270,6 +279,7 @@ export const useConfigStore = defineStore('config', () => {
     avisos,
     home,
     aparencia,
+    temaAplicado,
     naoMostrar,
     perfil,
     regiao,

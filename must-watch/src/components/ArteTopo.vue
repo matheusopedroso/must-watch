@@ -21,8 +21,9 @@
   position: absolute; z-index: -1; pointer-events: none;
   top: calc(-1 * var(--topo-pagina)); left: 50%; width: 100vw; height: calc(100% + var(--topo-pagina));
   transform: translateX(-50%); object-fit: cover;
-  /* o tom frio: a arte quente da pessoa puxada para o azul-petróleo, mais escura e menos saturada */
-  filter: hue-rotate(150deg) saturate(0.55) brightness(0.7);
+  /* o tom frio: a arte quente da pessoa puxada para o azul-petróleo, mais escura e menos saturada.
+     Num tema do momento, o tom do tema (utils/temas.js → arte, em --arte-filtro no <html>) */
+  filter: var(--arte-filtro, hue-rotate(150deg) saturate(0.55) brightness(0.7));
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
 }
