@@ -33,9 +33,8 @@ import SeletorFormato from '@/components/SeletorFormato.vue'
 import NotaEstrela from '@/components/NotaEstrela.vue'
 import { imagemFundo, srcsetBanner } from '@/services/tmdb/imagens'
 import { useHistoricoStore } from '@/stores/historico'
-import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
-import { useStatusDosTitulos } from '@/composables/useStatusDosTitulos'
+import { useStatusComMoldura } from '@/composables/useStatusComMoldura'
 import { useObrasDubladas } from '@/composables/useObrasDubladas'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { useCartaoColecao } from '@/composables/useCartaoLista'
@@ -65,7 +64,6 @@ const router = useRouter()
 const route = useRoute()
 const ui = useUiStore()
 const historico = useHistoricoStore()
-const listas = useListasStore()
 const telaLarga = useMediaQuery('(min-width: 561px)')
 const compartilharNativo = useCompartilhar()
 
@@ -118,12 +116,7 @@ const grade = computed(() => (props.numerada ? props.itens.map((f, i) => ({ ...f
    coleções; quem não veio com a cena guardada ganha a do TMDB (só no formato cena) */
 const formato = useFormatoDaTela('colecao')
 const gradeComCena = useCenasDaLista(() => grade.value, { formato: () => formato.value })
-const { statusDe } = useStatusDosTitulos(() => props.itens)
-function statusDoTitulo(f) {
-  const s = statusDe(f)
-  if (!s || (s.id === 'para-assistir' && !listas.estaEmQueroVer(f.chave) && !listas.estaEmAlgumaLista(f.chave))) return null
-  return s
-}
+const statusDoTitulo = useStatusComMoldura(() => props.itens)
 const subtitulo = computed(() => [
   props.textoOrdem,
   resumo.value.emBreve ? plural(resumo.value.emBreve, 'ainda não estreou', 'ainda não estrearam') : '',

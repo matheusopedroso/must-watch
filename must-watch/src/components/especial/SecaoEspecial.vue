@@ -19,8 +19,8 @@ import { useFaixaMidias } from '@/composables/useFaixaMidias'
 import { useTitulosDaSecao } from '@/composables/useTitulosDaSecao'
 import { useCenasDaLista } from '@/composables/useCenasDaLista'
 import { useUiStore } from '@/stores/ui'
-import { MAXIMO_DA_SECAO } from '@/services/especiais'
-import { secaoEmGrade, tituloDaSecao } from '@/utils/especiais'
+import { useStatusComMoldura } from '@/composables/useStatusComMoldura'
+import { maximoDaSecao, secaoEmGrade, tituloDaSecao } from '@/utils/especiais'
 
 const props = defineProps({
   secao: { type: Object, required: true },
@@ -30,7 +30,9 @@ const ui = useUiStore()
 const router = useRouter()
 // a faixa mostra até 20; a grade (seção sem título, a página que é uma lista), até 40
 const emGrade = computed(() => secaoEmGrade(props.secao))
-const { midias, esperando } = useTitulosDaSecao(() => props.secao, { maximo: () => (emGrade.value ? MAXIMO_DA_SECAO * 2 : MAXIMO_DA_SECAO) })
+const { midias, esperando } = useTitulosDaSecao(() => props.secao, { maximo: () => maximoDaSecao(props.secao) })
+// a moldura do status nos cartões da grade (a faixa já põe a dela): visto, vendo, guardado
+const statusDaGrade = useStatusComMoldura(() => (emGrade.value ? midias.value : []))
 // na grade em cena, quem foi guardado sem cena ganha a do TMDB (só nesse formato)
 const gradeComCena = useCenasDaLista(() => (emGrade.value ? midias.value : []), { formato: () => props.formato })
 const titulo = computed(() => tituloDaSecao(props.secao))
@@ -60,7 +62,7 @@ const vozes = computed(() => props.secao.vozes || [])
   </section>
 
   <section v-else-if="emGrade" class="m-b-xl" aria-label="Títulos">
-    <GradeMidias :midias="esperando ? [] : gradeComCena" :esqueletos="esperando ? 12 : 0" :formato-escolhido="formato" :min-colunas="4" sem-margem />
+    <GradeMidias :midias="esperando ? [] : gradeComCena" :esqueletos="esperando ? 12 : 0" :formato-escolhido="formato" :status-de="statusDaGrade" :min-colunas="4" sem-margem />
   </section>
 
   <FaixaTitulos

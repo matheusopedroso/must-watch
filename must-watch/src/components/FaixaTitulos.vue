@@ -31,7 +31,7 @@ import BotaoQueroVer from './BotaoQueroVer.vue'
 import BotaoLista from './BotaoLista.vue'
 import BotaoVisto from './BotaoVisto.vue'
 import { useDublagemParaAdmin } from '@/composables/useObrasDubladas'
-import { useStatusDosTitulos } from '@/composables/useStatusDosTitulos'
+import { useStatusComMoldura } from '@/composables/useStatusComMoldura'
 import { useSegurarParaAcoes } from '@/composables/useSegurarParaAcoes'
 import { useConfigStore } from '@/stores/config'
 import { useHistoricoStore } from '@/stores/historico'
@@ -65,14 +65,9 @@ const listas = useListasStore()
 const ehTitulo = (item) => Boolean(item?.chave && item.tipo && item.id)
 const comAcoes = computed(() => !props.semAcoes && !props.comMenu && mostraNoCartao(config.aparencia, 'acoes'))
 const titulos = computed(() => (props.semAcoes ? [] : props.itens.filter(ehTitulo)))
-const { statusDe } = useStatusDosTitulos(() => titulos.value)
-// "para assistir" só quando você guardou (Quero ver ou lista): sugestão nova não ganha moldura
-function statusDoItem(item) {
-  if (props.semAcoes || !ehTitulo(item)) return null
-  const s = statusDe(item)
-  if (!s || (s.id === 'para-assistir' && !listas.estaEmQueroVer(item.chave) && !listas.estaEmAlgumaLista(item.chave))) return null
-  return s
-}
+// "para assistir" só quando você guardou (Quero ver ou lista): composables/useStatusComMoldura.js
+const statusComMoldura = useStatusComMoldura(() => titulos.value)
+const statusDoItem = (item) => (props.semAcoes || !ehTitulo(item) ? null : statusComMoldura(item))
 // o Quero ver não faz sentido no que você já viu (a não ser que ainda esteja nele, para dar para tirar)
 const mostraQueroVer = (item) => !historico.jaAssistiu(item.chave) || listas.estaEmQueroVer(item.chave)
 

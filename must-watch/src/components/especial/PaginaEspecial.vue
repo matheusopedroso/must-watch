@@ -25,7 +25,10 @@ import SeletorFormato from '@/components/SeletorFormato.vue'
 import { useFormatoDaTela } from '@/composables/useFormatoDaTela'
 import { useContaStore } from '@/stores/conta'
 import { useAutomaticosDoEspecial } from '@/composables/useAutomaticosDoEspecial'
-import { cenasDoEspecial, estiloDoTema, fundoDoEspecial, secaoTemConteudo } from '@/utils/especiais'
+import ProgressoBanner from '@/components/banner/ProgressoBanner.vue'
+import { useHistoricoStore } from '@/stores/historico'
+import { cenasDoEspecial, estiloDoTema, fundoDoEspecial, progressoDoEspecial, secaoTemConteudo, titulosDoEspecial } from '@/utils/especiais'
+import { plural } from '@/utils/numeros'
 import { situacaoDoBolao } from '@/utils/bolao'
 import { anoDoOscar, temaPorId } from '@/utils/temas'
 
@@ -43,11 +46,19 @@ const estilo = computed(() => estiloDoTema(props.especial.tema))
 const fundo = computed(() => fundoDoEspecial(props.especial))
 // o banner alterna as cenas da página: a escolhida primeiro, depois as dos títulos (os à mão e os
 // da automática, que as seções já pediram ao TMDB). Na prévia do Admin, fica parado na escolhida
-const automaticos = useAutomaticosDoEspecial(() => (props.previa ? [] : props.especial.secoes))
+const { automaticos, porSecao } = useAutomaticosDoEspecial(() => (props.previa ? [] : props.especial.secoes))
 const cenas = computed(() => (props.previa ? [] : [...new Set([
   fundo.value,
   ...cenasDoEspecial(props.especial.secoes || [], automaticos.value).map((c) => c.fundo),
 ].filter(Boolean))].slice(0, MAX_CENAS)))
+// o seu progresso: quantos dos títulos da página você já viu (o histórico do aparelho, nada de rede)
+const historico = useHistoricoStore()
+const progresso = computed(() => progressoDoEspecial(titulosDoEspecial(secoes.value, porSecao.value), historico.jaAssistiu))
+const dicaProgresso = computed(() => {
+  const { total, vistos } = progresso.value
+  return vistos >= total ? 'Você viu todos os títulos do especial' : `Faltam ${plural(total - vistos, 'título', 'títulos')}`
+})
+
 // a página inteira leva o tom da cena da vez (como a do título e a da coleção)
 const cenaDaVez = ref(null)
 const paragrafos = computed(() => String(props.especial.texto || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean))
@@ -73,6 +84,19 @@ const rotulo = computed(() => (props.especial.publicada ? 'Especial Must Watch' 
       </span>
       <h1 class="banner-pagina-nome m-0">{{ especial.titulo || 'Sem título' }}</h1>
       <p v-if="especial.subtitulo" class="subtitulo m-0">{{ especial.subtitulo }}</p>
+      <!-- o seu progresso (a mesma barra da série e da coleção); some enquanto você não viu nenhum -->
+      <ProgressoBanner
+        v-if="!previa && progresso.vistos"
+        class="progresso-especial"
+        :vistos="progresso.vistos"
+        :total="progresso.total"
+        :pct="progresso.pct"
+        :pct-animado="progresso.pct"
+        :dica="dicaProgresso"
+        rotulo="Seu progresso no especial"
+        unidade="títulos"
+        completo="Viu todos ✓"
+      />
       <template #acoes>
         <button class="btn-principal" type="button" :disabled="previa" @click="emit('compartilhar')">
           <IconeApp nome="compartilhar" />Compartilhar
@@ -97,6 +121,7 @@ const rotulo = computed(() => (props.especial.publicada ? 'Especial Must Watch' 
 <style scoped>
 /* o voltar, o rótulo e o nome do banner: _banner-pagina.scss */
 .rotulo-figura { width: 24px; height: 24px; }
+.progresso-especial { max-width: 480px; }
 .subtitulo { max-width: 640px; color: var(--cream); font-size: 18px; line-height: 1.5; }
 .abertura { max-width: 760px; color: var(--cream); font-size: 16px; line-height: 1.7; }
 /* a prévia do Admin: o banner não sobe por baixo do menu (no admin não há menu flutuante) */

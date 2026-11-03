@@ -230,6 +230,28 @@ export function errosDoEspecial(e) {
  * o rótulo padrão.
  */
 export const secaoEmGrade = (s) => s?.tipo !== 'vozes' && !String(s?.titulo || '').trim()
+/* quantos títulos uma seção mostra: a faixa até 20; a grade (a página que é uma lista), até 40 */
+export const MAXIMO_DA_FAIXA = 20
+export const maximoDaSecao = (s) => (secaoEmGrade(s) ? MAXIMO_DA_FAIXA * 2 : MAXIMO_DA_FAIXA)
+
+/*
+ * Os títulos que a página mostra, sem repetir (o progresso "você viu 4 de 12"): em cada seção de
+ * títulos, os escolhidos à mão e a automática completando, até o máximo dela.
+ *   automaticos: { idDaSecao: [mídias] } (composables/useAutomaticosDoEspecial.js → porSecao)
+ */
+export function titulosDoEspecial(secoes = [], automaticos = {}) {
+  const todos = secoes
+    .filter((s) => s && s.tipo !== 'vozes')
+    .flatMap((s) => juntarDaSecao(s.titulos || [], automaticos[s.id] || [], maximoDaSecao(s), s.regra?.excluir || []))
+  return semRepetir(todos.filter((t) => t?.chave), (t) => t.chave)
+}
+
+/* { total, vistos, pct } — `jaViu(chave)` é o histórico da pessoa */
+export function progressoDoEspecial(titulos = [], jaViu = () => false) {
+  const total = titulos.length
+  const vistos = titulos.filter((t) => jaViu(t.chave)).length
+  return { total, vistos, pct: total ? Math.round((vistos / total) * 100) : 0 }
+}
 export const TITULO_VOZES = 'Vozes em destaque'
 export const tituloDaSecao = (s) => String(s?.titulo || '').trim() || (s?.tipo === 'vozes' ? TITULO_VOZES : '')
 

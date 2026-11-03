@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import {
   MAX_SECOES, MAX_TITULOS, campoDeBrasilia, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
   idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais, moverSecao,
-  adicionarTitulos, destaqueDosEspeciais, destaqueValendo, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
+  adicionarTitulos, maximoDaSecao, progressoDoEspecial, titulosDoEspecial, destaqueDosEspeciais, destaqueValendo, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
 
 const ler = (caminho) => readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8')
@@ -196,6 +196,25 @@ test('naInicio no banco: { ate } ou null', () => {
   assert.deepEqual(limparEspecial({ naInicio: true }).naInicio, null)
 })
 
+test('progresso: os títulos que a página mostra, sem repetir, e quantos você viu', () => {
+  const t = (n) => ({ chave: `filme:${n}` })
+  const secoes = [
+    { id: 's000001', tipo: 'titulos', titulo: 'Faixa', titulos: [t(1), t(2)], regra: { excluir: ['filme:4'] } },
+    { id: 's000002', tipo: 'titulos', titulo: '', titulos: [t(2)], regra: {} }, // em grade
+    { id: 's000003', tipo: 'vozes', vozes: [{ id: '9' }] },
+  ]
+  const automaticos = { s000001: [t(3), t(4), ...Array.from({ length: 30 }, (_, i) => t(100 + i))], s000002: [t(5)] }
+  const titulos = titulosDoEspecial(secoes, automaticos)
+  // a faixa mostra 20 (1, 2 + 18 da automática, sem o 4 que o admin tirou); a grade, o 2 (repetido) e o 5
+  assert.equal(titulos.length, 21)
+  assert.ok(!titulos.some((x) => x.chave === 'filme:4'))
+  assert.equal(maximoDaSecao(secoes[0]), 20)
+  assert.equal(maximoDaSecao(secoes[1]), 40)
+  const vistos = new Set(['filme:1', 'filme:5', 'filme:999'])
+  assert.deepEqual(progressoDoEspecial(titulos, (c) => vistos.has(c)), { total: 21, vistos: 2, pct: 10 })
+  assert.deepEqual(progressoDoEspecial([], () => true), { total: 0, vistos: 0, pct: 0 })
+})
+
 test('regra.excluir: só chaves de título, sem repetir', () => {
   const s = limparSecao({ id: 's000001', tipo: 'titulos', regra: { generos: [27], excluir: ['filme:1', 'filme:1', 'serie:22', 'outra', 3] } })
   assert.deepEqual(s.regra.excluir, ['filme:1', 'serie:22'])
@@ -270,6 +289,12 @@ test('estiloDoTema: as cores do tema só na página', () => {
   assert.match(pagina, /<HeroPagina :cena="fundo" :cenas="cenas" @cena="cenaDaVez = \$event">/)
   // e a página leva o tom da cena da vez (a transição do banner para o resto, como no título)
   assert.match(pagina, /<AmbienteCena v-if="!previa" :cena="cenaDaVez" \/>/)
+  // o progresso no banner e a moldura do status na grade (a mesma regra da faixa e da coleção)
+  assert.match(pagina, /progressoDoEspecial\(titulosDoEspecial\(/)
+  assert.match(ler('src/components/especial/SecaoEspecial.vue'), /:status-de="statusDaGrade"/)
+  for (const arquivo of ['src/components/FaixaTitulos.vue', 'src/components/colecao/PaginaColecao.vue']) {
+    assert.match(ler(arquivo), /useStatusComMoldura\(/, arquivo)
+  }
   const hero = ler('src/components/HeroPagina.vue')
   assert.match(hero, /usePassarSozinho\(proxima/)
   assert.match(hero, /prefers-reduced-motion/)

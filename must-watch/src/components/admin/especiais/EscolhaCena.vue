@@ -20,7 +20,7 @@ const fundo = defineModel('fundo', { type: String, default: null })
 const avulsos = ref([]) // títulos buscados aqui só pela cena
 
 /* o que as partes automáticas acham (o TMDB guarda em cache: as seções já pediram o mesmo) */
-const automaticos = useAutomaticosDoEspecial(() => props.especial.secoes, { espera: 800 })
+const { automaticos } = useAutomaticosDoEspecial(() => props.especial.secoes, { espera: 800 })
 
 const candidatos = computed(() => cenasDoEspecial([...(props.especial.secoes || []), { titulos: avulsos.value }], automaticos.value))
 const atual = computed(() => fundoDoEspecial(props.especial))
