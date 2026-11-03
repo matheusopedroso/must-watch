@@ -6,6 +6,8 @@
  *   components/admin/especiais/EditorEspecial.vue  a aba "Visualizar" do editor (`previa`: sem o
  *                                                  voltar e o compartilhar, e o banner sem subir
  *                                                  por baixo do menu)
+ * Pôster | Cena (SeletorFormato) vale para as faixas de títulos da página; a escolha fica na conta,
+ * como a das outras telas com o seletor (useFormatoDaTela('especial')).
  * As cores são as do tema escolhido, só aqui (as variáveis do destaque no próprio bloco e a
  * .destaque-local, que recalcula as que derivam delas).
  */
@@ -16,6 +18,8 @@ import FiguraTema from '@/components/tema/FiguraTema.vue'
 import ChamadaBolao from '@/components/bolao/ChamadaBolao.vue'
 import ContagemEspecial from './ContagemEspecial.vue'
 import SecaoEspecial from './SecaoEspecial.vue'
+import SeletorFormato from '@/components/SeletorFormato.vue'
+import { useFormatoDaTela } from '@/composables/useFormatoDaTela'
 import { useContaStore } from '@/stores/conta'
 import { estiloDoTema, fundoDoEspecial, secaoTemConteudo } from '@/utils/especiais'
 import { situacaoDoBolao } from '@/utils/bolao'
@@ -33,6 +37,8 @@ const estilo = computed(() => estiloDoTema(props.especial.tema))
 const fundo = computed(() => fundoDoEspecial(props.especial))
 const paragrafos = computed(() => String(props.especial.texto || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean))
 const secoes = computed(() => (props.especial.secoes || []).filter(secaoTemConteudo))
+const formato = useFormatoDaTela('especial')
+const comTitulos = computed(() => secoes.value.some((s) => s.tipo !== 'vozes'))
 const anoBolao = anoDoOscar()
 const bolao = computed(() => (props.especial.bolao ? situacaoDoBolao(anoBolao) : null))
 // o rascunho só o admin abre: o aviso para não divulgar antes da hora
@@ -64,7 +70,10 @@ const rotulo = computed(() => (props.especial.publicada ? 'Especial Must Watch' 
       </div>
       <ContagemEspecial v-if="especial.contagem?.ate" :rotulo="especial.contagem.rotulo" :ate="especial.contagem.ate" />
       <ChamadaBolao v-if="bolao && (previa || conta.acesso || bolao !== 'fechado')" :ano="anoBolao" :situacao="bolao" />
-      <SecaoEspecial v-for="s in secoes" :key="s.id" :secao="s" />
+      <div v-if="comTitulos" class="d-flex justify-end m-b-default">
+        <SeletorFormato v-model="formato" />
+      </div>
+      <SecaoEspecial v-for="s in secoes" :key="s.id" :secao="s" :formato="formato" />
     </div>
   </div>
 </template>

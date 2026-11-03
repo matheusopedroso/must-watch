@@ -212,6 +212,11 @@ test('estiloDoTema: as cores do tema só na página', () => {
   // o --gold e o degradê do :root são calculados lá: a .destaque-local os recalcula no bloco
   assert.match(ler('src/assets/base/_variaveis.scss'), /\.destaque-local \{[^}]*--gold: rgb\(var\(--gold-rgb\)\);[^}]*--degrade-destaque/)
   assert.match(ler('src/components/especial/PaginaEspecial.vue'), /class="pagina-especial" :class="\{ 'destaque-local': tema, 'em-previa': previa \}"/)
+  // Pôster | Cena da página (o mesmo seletor das outras telas), passado a cada faixa de títulos
+  const pagina = ler('src/components/especial/PaginaEspecial.vue')
+  assert.match(pagina, /useFormatoDaTela\('especial'\)/)
+  assert.match(pagina, /<SeletorFormato v-model="formato" \/>/)
+  assert.match(ler('src/components/especial/SecaoEspecial.vue'), /useFaixaMidias\([^)]*\)[^\n]*\{ formato: \(\) => props\.formato \}/)
   assert.ok(natal['--sobre-destaque'])
   assert.deepEqual(estiloDoTema(null), {})
 })

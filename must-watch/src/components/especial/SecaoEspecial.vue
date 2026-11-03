@@ -23,6 +23,7 @@ import { juntarDaSecao, regraTemFiltro } from '@/utils/especiais'
 
 const props = defineProps({
   secao: { type: Object, required: true },
+  formato: { type: String, default: 'poster' }, // Pôster | Cena da página (PaginaEspecial.vue)
 })
 const ui = useUiStore()
 const router = useRouter()
@@ -54,7 +55,7 @@ const automaticos = computed(() => {
 })
 const midias = computed(() => juntarDaSecao(props.secao.titulos || [], automaticos.value, MAXIMO_DA_SECAO, props.secao.regra?.excluir || []))
 const esperando = computed(() => carregando.value || (soDublados.value && !dubladas.value))
-const { formato, itens } = useFaixaMidias(() => midias.value, (m) => ({ info: m.ano || '' }))
+const { formato: formatoDaFaixa, itens } = useFaixaMidias(() => midias.value, (m) => ({ info: m.ano || '' }), { formato: () => props.formato })
 
 const idHtml = computed(() => `especial-${props.secao.id}`)
 const vozes = computed(() => props.secao.vozes || [])
@@ -84,7 +85,7 @@ const vozes = computed(() => props.secao.vozes || [])
     :id="idHtml"
     :titulo="secao.titulo"
     :itens="itens"
-    :formato="formato"
+    :formato="formatoDaFaixa"
     :carregando="esperando"
     @abrir="ui.abrirDetalhes"
   />
