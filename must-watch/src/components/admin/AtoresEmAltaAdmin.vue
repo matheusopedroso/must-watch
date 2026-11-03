@@ -1,6 +1,6 @@
 <script setup>
 /*
- * Admin → Integrações e testes → "Em alta, com a voz de…": a faixa da Início é montada todo dia
+ * Admin → Tema e integrações → "Em alta, com a voz de…": a faixa da Início é montada todo dia
  * às 5h30 (functions/atoresEmAlta.js). "Gerar agora" monta na hora (logo depois do deploy, ou
  * depois de cadastrar a dublagem de um ator em alta). Só chama o servidor ao tocar.
  */

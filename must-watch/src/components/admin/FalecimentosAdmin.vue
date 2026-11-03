@@ -1,6 +1,6 @@
 <script setup>
 /*
- * Admin → Integrações e testes → "Falecimentos (Wikidata)": a rotina de segunda às 8h
+ * Admin → Tema e integrações → "Falecimentos (Wikidata)": a rotina de segunda às 8h
  * (functions/falecimentos.js) confere quem tem o código do Wikidata guardado. "Conferir" mostra o
  * que ela faria agora, sem gravar; "Marcar agora" grava e manda o aviso. Só chama o servidor ao tocar.
  */

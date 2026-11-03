@@ -1,5 +1,5 @@
 /*
- * Admin → Integrações e testes → "Cópia de segurança": as cópias que a rotina de domingo grava
+ * Admin → Tema e integrações → "Cópia de segurança": as cópias que a rotina de domingo grava
  * no Storage (functions/copiaSeguranca.js → backups/dublagem/AAAA-MM-DD.json e .csv).
  * Listar e baixar usam o Storage (não o Firestore): nenhuma leitura do banco. "Gerar agora" chama
  * a função copiaSegurancaAgora, que lê as coleções inteiras.

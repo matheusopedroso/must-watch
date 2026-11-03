@@ -1,6 +1,6 @@
 <script setup>
 /*
- * Admin → Sistema → Integrações e testes: o que antes ocupava metade do Painel.
+ * Admin → Sistema → Tema e integrações: o tema do app (no topo) e o que antes ocupava metade do Painel.
  *   Avisos          o que chega no SEU celular (relatos, pedidos de editores, lista de espera)
  *   Integrações     a grade do Pluto TV, a faixa "Em alta, com a voz de…", o "Saindo do streaming", os falecimentos pelo
  *                   Wikidata, os avisos de episódio
@@ -25,6 +25,10 @@ import TraktAdmin from '@/components/TraktAdmin.vue'
 
 <template>
   <div class="lote">
+    <section class="d-grid gap-sx" aria-labelledby="sistema-aparencia">
+      <h2 id="sistema-aparencia" class="grupo-titulo">Aparência do app</h2>
+      <TemaAdmin />
+    </section>
     <AvisosParaAdmin />
     <section class="d-grid gap-sx" aria-labelledby="sistema-integracoes">
       <h2 id="sistema-integracoes" class="grupo-titulo">Integrações</h2>
@@ -34,10 +38,6 @@ import TraktAdmin from '@/components/TraktAdmin.vue'
       <FalecimentosAdmin />
       <AvisosAdmin />
       <TraktAdmin />
-    </section>
-    <section class="d-grid gap-sx" aria-labelledby="sistema-aparencia">
-      <h2 id="sistema-aparencia" class="grupo-titulo">Aparência do app</h2>
-      <TemaAdmin />
     </section>
     <section class="d-grid gap-sx" aria-labelledby="sistema-dados">
       <h2 id="sistema-dados" class="grupo-titulo">Dados</h2>

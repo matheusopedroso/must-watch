@@ -44,7 +44,7 @@ export const useTemaStore = defineStore('tema', () => {
     window.setTimeout(() => carregar(), ESPERA_PARA_LER_MS)
   }
 
-  /* admin (Admin → Sistema → Tema do app) */
+  /* admin (Admin → Tema e integrações → Tema do app) */
   async function salvar(novo) {
     const { salvarAjusteTema } = await import('@/repositorios/tema')
     ajuste.value = await salvarAjusteTema(novo)

@@ -1,6 +1,6 @@
 <script setup>
 /*
- * Admin → Sistema → "Tema do app": os temas do momento (Halloween, Natal, Oscar) ligam e desligam
+ * Admin → Sistema → Tema e integrações → "Tema do app" (no topo): os temas do momento (Halloween, Natal, Oscar) ligam e desligam
  * sozinhos pelo calendário (utils/temas.js). Aqui dá para adiantar, estender ou desligar:
  *   Automático   o calendário manda
  *   Ligar        um tema até o dia escolhido (depois, volta o calendário)

@@ -1,6 +1,6 @@
 <script setup>
 /*
- * Admin → Integrações e testes → "Avisos para você": notificação no celular quando chega um
+ * Admin → Tema e integrações → "Avisos para você": notificação no celular quando chega um
  * relato, um pedido de editor ou alguém entra na lista de espera (functions/avisosAdmin.js).
  * As preferências ficam no servidor (função avisosAdminPreferencias): 1 chamada ao abrir e 1 por
  * mudança. Os aparelhos são os de Ajustes → Avisos → "Avisos no celular".

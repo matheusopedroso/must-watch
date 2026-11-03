@@ -4,8 +4,8 @@
  *
  * Quando vale:
  *   calendário  as datas ficam aqui (zero leitura); as do Oscar mudam a cada ano, na tabela OSCAR
- *   ajuste      o admin pode forçar um tema ou desligar, até uma data (Admin → Sistema → Tema do
- *               app; fica em indices/tema, lido no máximo a cada 6 h — stores/tema.js)
+ *   ajuste      o admin pode forçar um tema ou desligar, até uma data (Admin → Tema e integrações;
+ *               fica em indices/tema, lido no máximo a cada 6 h — stores/tema.js)
  *   a pessoa    pode desligar em Perfil → Aparência → Temas do momento (config.aparencia.temas)
  *
  * Só regra, sem rede: quem lê o ajuste é stores/tema.js e quem aplica é stores/config.js.

@@ -1,6 +1,6 @@
 <script setup>
 /*
- * Admin → Integrações e testes → "Cópia de segurança": todo domingo às 3h30 (antes da rotina) o
+ * Admin → Tema e integrações → "Cópia de segurança": todo domingo às 3h30 (antes da rotina) o
  * servidor guarda o cadastro inteiro no Storage (functions/copiaSeguranca.js), as 8 últimas
  * semanas. Aqui lista e baixa (Storage) e mostra a última tentativa, com o erro se falhou
  * (indices/copiaSeguranca, 1 leitura); "Gerar agora" lê as coleções inteiras (~10 mil leituras).
