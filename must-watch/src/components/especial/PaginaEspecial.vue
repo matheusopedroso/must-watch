@@ -6,6 +6,7 @@
  *   components/admin/especiais/EditorEspecial.vue  a aba "Visualizar" do editor (`previa`: sem o
  *                                                  voltar e o compartilhar, e o banner sem subir
  *                                                  por baixo do menu)
+ * O banner alterna as cenas dos títulos da página (HeroPagina.vue → `cenas`).
  * Pôster | Cena (SeletorFormato) vale para as faixas de títulos da página; a escolha fica na conta,
  * como a das outras telas com o seletor (useFormatoDaTela('especial')).
  * As cores são as do tema escolhido, só aqui (as variáveis do destaque no próprio bloco e a
@@ -21,9 +22,12 @@ import SecaoEspecial from './SecaoEspecial.vue'
 import SeletorFormato from '@/components/SeletorFormato.vue'
 import { useFormatoDaTela } from '@/composables/useFormatoDaTela'
 import { useContaStore } from '@/stores/conta'
-import { estiloDoTema, fundoDoEspecial, secaoTemConteudo } from '@/utils/especiais'
+import { useAutomaticosDoEspecial } from '@/composables/useAutomaticosDoEspecial'
+import { cenasDoEspecial, estiloDoTema, fundoDoEspecial, secaoTemConteudo } from '@/utils/especiais'
 import { situacaoDoBolao } from '@/utils/bolao'
 import { anoDoOscar, temaPorId } from '@/utils/temas'
+
+const MAX_CENAS = 8
 
 const props = defineProps({
   especial: { type: Object, required: true },
@@ -35,6 +39,13 @@ const conta = useContaStore()
 const tema = computed(() => temaPorId(props.especial.tema))
 const estilo = computed(() => estiloDoTema(props.especial.tema))
 const fundo = computed(() => fundoDoEspecial(props.especial))
+// o banner alterna as cenas da página: a escolhida primeiro, depois as dos títulos (os à mão e os
+// da automática, que as seções já pediram ao TMDB). Na prévia do Admin, fica parado na escolhida
+const automaticos = useAutomaticosDoEspecial(() => (props.previa ? [] : props.especial.secoes))
+const cenas = computed(() => (props.previa ? [] : [...new Set([
+  fundo.value,
+  ...cenasDoEspecial(props.especial.secoes || [], automaticos.value).map((c) => c.fundo),
+].filter(Boolean))].slice(0, MAX_CENAS)))
 const paragrafos = computed(() => String(props.especial.texto || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean))
 const secoes = computed(() => (props.especial.secoes || []).filter(secaoTemConteudo))
 const formato = useFormatoDaTela('especial')
@@ -47,7 +58,7 @@ const rotulo = computed(() => (props.especial.publicada ? 'Especial Must Watch' 
 
 <template>
   <div class="pagina-especial" :class="{ 'destaque-local': tema, 'em-previa': previa }" :style="estilo">
-    <HeroPagina :cena="fundo">
+    <HeroPagina :cena="fundo" :cenas="cenas">
       <button v-if="!previa" class="banner-pagina-voltar d-inline-flex align-center gap-sx p-0" type="button" @click="emit('voltar')">
         <IconeApp nome="seta-esquerda" />Voltar
       </button>

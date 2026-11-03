@@ -266,6 +266,11 @@ test('estiloDoTema: as cores do tema só na página', () => {
   const pagina = ler('src/components/especial/PaginaEspecial.vue')
   assert.match(pagina, /useFormatoDaTela\('especial'\)/)
   assert.match(pagina, /<SeletorFormato v-model="formato" \/>/)
+  // o banner alterna as cenas da página (fora da prévia), com o relógio do carrossel da Início
+  assert.match(pagina, /<HeroPagina :cena="fundo" :cenas="cenas">/)
+  const hero = ler('src/components/HeroPagina.vue')
+  assert.match(hero, /usePassarSozinho\(proxima/)
+  assert.match(hero, /prefers-reduced-motion/)
   assert.match(ler('src/components/especial/SecaoEspecial.vue'), /useFaixaMidias\([^)]*\)[^\n]*\{ formato: \(\) => props\.formato \}/)
   assert.ok(natal['--sobre-destaque'])
   assert.deepEqual(estiloDoTema(null), {})

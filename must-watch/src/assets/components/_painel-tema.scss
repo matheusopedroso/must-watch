@@ -15,7 +15,8 @@
     radial-gradient(90% 120% at 100% 0%, rgba(var(--luz-2-rgb, var(--gold-rgb)), 0.18), transparent 64%),
     linear-gradient(140deg, rgba(var(--gold-rgb), 0.1), rgba(var(--ink-2-rgb), 0.6) 56%);
 
-  > .faixa { margin-bottom: 0; }
+  // a faixa de dentro (FaixaTitulos.vue) sem o espaço de baixo: o painel já tem o dele
+  --faixa-margem: 0;
 }
 
 /* a figura grande, apagada, no alto, antes das setas (no celular, sem setas, no canto) */

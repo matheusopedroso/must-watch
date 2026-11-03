@@ -174,7 +174,9 @@ function abrir(item) {
 </template>
 
 <style scoped>
-.faixa { margin-bottom: 32px; } /* largura do container da página (HomeView) */
+/* o espaço embaixo; quem põe a faixa dentro de um bloco próprio zera pela variável (ex.: o painel
+   do tema, _painel-tema.scss) — um seletor de fora não vence o scoped daqui */
+.faixa { margin-bottom: var(--faixa-margem, 32px); } /* largura do container da página (HomeView) */
 .faixa-trilho {
   grid-auto-flow: column;
   overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; padding-bottom: 8px;

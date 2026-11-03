@@ -7,10 +7,10 @@
  * (utils/especiais.js → fundoDoEspecial: a do primeiro título à mão).
  */
 import { computed, ref, watch } from 'vue'
-import { useDebounceFn } from '@vueuse/core'
+import { useAutomaticosDoEspecial } from '@/composables/useAutomaticosDoEspecial'
 import CampoBusca from './CampoBusca.vue'
 import { imagem } from '@/services/tmdb/imagens'
-import { cenasDoEspecial, fundoDoEspecial, regraTemFiltro } from '@/utils/especiais'
+import { cenasDoEspecial, fundoDoEspecial } from '@/utils/especiais'
 
 const props = defineProps({
   especial: { type: Object, required: true },
@@ -20,16 +20,7 @@ const fundo = defineModel('fundo', { type: String, default: null })
 const avulsos = ref([]) // títulos buscados aqui só pela cena
 
 /* o que as partes automáticas acham (o TMDB guarda em cache: as seções já pediram o mesmo) */
-const automaticos = ref([])
-const regras = computed(() => (props.especial.secoes || []).map((s) => s.regra).filter(regraTemFiltro))
-const carregarAutomaticos = useDebounceFn(async () => {
-  const { carregarSecaoDaRegra } = await import('@/services/especiais')
-  const listas = await Promise.all(regras.value.map((r) => carregarSecaoDaRegra(r)
-    .then((l) => l.filter((m) => !(r.excluir || []).includes(m.chave)))
-    .catch(() => [])))
-  automaticos.value = listas.flat()
-}, 800)
-watch(() => JSON.stringify(regras.value), carregarAutomaticos, { immediate: true })
+const automaticos = useAutomaticosDoEspecial(() => props.especial.secoes, { espera: 800 })
 
 const candidatos = computed(() => cenasDoEspecial([...(props.especial.secoes || []), { titulos: avulsos.value }], automaticos.value))
 const atual = computed(() => fundoDoEspecial(props.especial))

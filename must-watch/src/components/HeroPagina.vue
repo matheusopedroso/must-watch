@@ -7,20 +7,56 @@
  * embaixo, mostrando o fundo da página (como o banner da Início). Sem cena, um pôster desfocado
  * (`poster`); sem nenhum, só o fundo. O texto (slot padrão) fica à esquerda e as ações (slot
  * "acoes") à direita, encostados embaixo, na largura do conteúdo; no celular, uma coluna só.
+ *
+ * `cenas` (2 ou mais): as cenas se alternam sozinhas, uma dissolvendo na outra, com uma aproximação
+ * lenta na que está à vista (as páginas especiais). O relógio é o do carrossel da Início
+ * (composables/usePassarSozinho.js): respeita "Passar sozinho" em Aparência e o "reduzir movimento"
+ * do sistema, e para com a aba em segundo plano ou o banner fora da tela. Só a cena à vista e a
+ * próxima são baixadas; as outras, quando chega a vez.
  */
+import { computed, ref, watch } from 'vue'
 import { imagem, imagemFundo, srcsetBanner } from '@/services/tmdb/imagens'
+import { usePassarSozinho } from '@/composables/usePassarSozinho'
 
-defineProps({
+const props = defineProps({
   cena: { type: String, default: null },
+  cenas: { type: Array, default: () => [] }, // caminhos do TMDB: com 2 ou mais, alternam
   poster: { type: String, default: null },
 })
+
+const banner = ref(null)
+const alternando = computed(() => props.cenas.length > 1)
+const atual = ref(0)
+const baixadas = ref(new Set([0, 1])) // a primeira e a próxima
+function proxima() {
+  const n = props.cenas.length
+  if (n < 2) return
+  atual.value = (atual.value + 1) % n
+  baixadas.value = new Set([...baixadas.value, atual.value, (atual.value + 1) % n])
+}
+watch(() => props.cenas.join(), () => { atual.value = 0; baixadas.value = new Set([0, 1]) })
+usePassarSozinho(proxima, { intervalo: 7000, total: () => props.cenas.length, alvo: banner })
 </script>
 
 <template>
-  <section class="banner-pagina">
+  <section ref="banner" class="banner-pagina">
     <div class="fundo" aria-hidden="true">
+      <template v-if="alternando">
+        <img
+          v-for="(c, i) in cenas"
+          :key="c"
+          class="fundo-img alternada"
+          :class="{ ativa: i === atual }"
+          :src="baixadas.has(i) ? imagemFundo(c) : undefined"
+          :srcset="baixadas.has(i) ? srcsetBanner(c) : undefined"
+          sizes="max(100vw, 107vh)"
+          alt=""
+          :fetchpriority="i === 0 ? 'high' : 'auto'"
+          decoding="async"
+        />
+      </template>
       <img
-        v-if="cena"
+        v-else-if="cena"
         class="fundo-img"
         :src="imagemFundo(cena)"
         :srcset="srcsetBanner(cena)"
@@ -61,6 +97,12 @@ defineProps({
   mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
 }
 .fundo-img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+/* as cenas que se alternam: a da vez aparece por cima, dissolvendo, e se aproxima devagar */
+.fundo-img.alternada { opacity: 0; transform: scale(1.06); transition: opacity 1.2s ease, transform 8s linear; }
+.fundo-img.alternada.ativa { opacity: 1; transform: scale(1); }
+@media (prefers-reduced-motion: reduce) {
+  .fundo-img.alternada { transition: none; transform: none; }
+}
 .fundo-img.desfocado { filter: blur(32px) saturate(1.2); transform: scale(1.2); opacity: 0.6; }
 .veu {
   background:
