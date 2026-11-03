@@ -140,7 +140,7 @@ function abrir(item) {
       >
         <div class="faixa-capa-caixa">
           <button class="faixa-capa capa-viva radius-default overflow-hidden" :class="{ 'sem-cena': item.semCena }" type="button" :aria-label="`Abrir ${item.titulo}`" @click="abrir(item)">
-            <img v-if="item.imagem" :src="imagem(item.imagem, formato === 'cena' ? 'g' : 'c')" :alt="`Imagem de ${item.titulo}`" loading="lazy" />
+            <img v-if="item.imagem" draggable="false" :src="imagem(item.imagem, formato === 'cena' ? 'g' : 'c')" :alt="`Imagem de ${item.titulo}`" loading="lazy" />
             <span v-else class="faixa-sem-capa p-sx">{{ item.titulo }}</span>
             <span v-if="item.selo" class="faixa-selo" :class="item.seloClasse">{{ item.selo }}</span>
             <MarcaDublagem v-if="temDublagemAdmin(item)" class="faixa-marca" />
@@ -228,8 +228,6 @@ function abrir(item) {
   .tem-acoes:is(:hover, :focus-within) .faixa-marca,
   .faixa-cena .tem-acoes:is(:hover, :focus-within) .faixa-selo { opacity: 0; }
 }
-/* segurar no celular: sem o menu de "salvar imagem" do sistema por cima */
-.faixa-capa img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .faixa-capa {
   position: relative; display: block; width: 100%; padding: 0; border: 1px solid rgba(var(--cream-rgb), 0.1);
   background: var(--ink-2); cursor: pointer;

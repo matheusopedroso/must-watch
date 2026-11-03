@@ -1,6 +1,9 @@
 /*
  * Segurar o cartão no celular mostra as ações dele (Quero ver, visto, lista), e tocar fora esconde
  * (assets/components/_acoes-cartao.scss). O toque que termina o "segurar" não abre o título.
+ * O menu do sistema ao segurar ("Baixar imagem", "Abrir em nova aba") não abre por cima: o Android
+ * o chama pelo evento contextmenu, barrado aqui só no toque (o botão direito do mouse continua);
+ * o iPhone, pelo -webkit-touch-callout, desligado no CSS (.tem-acoes).
  *
  *   // um cartão só (CartaoMidia.vue)
  *   const { aberta, engolirClique } = useSegurarParaAcoes(cartao, { ativo: () => mostra('acoes') })
@@ -11,7 +14,7 @@
  *   engolirClique  chame no clique de abrir: true = era o fim do "segurar", não abra
  */
 import { ref } from 'vue'
-import { onClickOutside, onLongPress } from '@vueuse/core'
+import { onClickOutside, onLongPress, useEventListener } from '@vueuse/core'
 import { vibrar } from '@/composables/useFeedback'
 
 export function useSegurarParaAcoes(alvo, { qual = () => true, ativo = () => true } = {}) {
@@ -27,6 +30,14 @@ export function useSegurarParaAcoes(alvo, { qual = () => true, ativo = () => tru
     vibrar()
   }, { delay: 450 })
   onClickOutside(alvo, () => { aberta.value = null })
+  // o menu do sistema ao segurar: só no dedo (ou caneta), e só em cima de um cartão
+  let toque = false
+  useEventListener(alvo, 'pointerdown', (evento) => { toque = evento.pointerType !== 'mouse' }, { passive: true })
+  useEventListener(alvo, 'contextmenu', (evento) => {
+    if (!toque || !ativo()) return
+    const cartao = qual(evento)
+    if (cartao !== null && cartao !== undefined) evento.preventDefault()
+  })
   function engolirClique() {
     if (!segurou) return false
     segurou = false

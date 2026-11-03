@@ -133,6 +133,7 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
     <div class="poster-wrap capa-viva">
       <img v-surgir
         v-if="arte"
+        draggable="false"
         class="poster"
         :class="{ cena: emCena, 'sem-cena': semCena }"
         :src="imagemCarregada ? (emCena && !semCena ? imagemFundo(arte) : imagem(arte, 'c')) : undefined"
@@ -220,8 +221,6 @@ border-radius: var(--raio-sx);
     0 0 0 1px rgba(var(--cream-rgb), 0.07);
 }
 .poster.cena { aspect-ratio: 16 / 9; }
-/* segurar o cartão no celular mostra as ações: sem o menu de "salvar imagem" do sistema por cima */
-.poster { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
 /* faixa de cena, título sem cena: o pôster inteiro dentro do quadro, sem cortar nem esticar */
 .poster.sem-cena { object-fit: contain; background: var(--ink-2); }

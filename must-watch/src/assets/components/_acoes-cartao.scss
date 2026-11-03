@@ -19,6 +19,16 @@
 }
 @media (prefers-reduced-motion: reduce) { .acao-cartao { transition: none; } }
 
+/* segurar o cartão (celular): sem o menu do sistema por cima ("Salvar imagem" no iPhone), sem
+   selecionar o texto e sem arrastar a imagem. O menu do Android sai no useSegurarParaAcoes.js */
+.tem-acoes,
+.tem-acoes img {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 /*
  * a moldura do status, em volta da capa inteira: a cor do status até onde chegou (a partir do
  * meio de cima, no sentido do relógio) e o resto apagado. Inteira quando não há progresso.
