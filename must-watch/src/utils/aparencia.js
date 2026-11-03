@@ -202,6 +202,7 @@ export const APARENCIA_PADRAO = {
   nomeTitulo: 'logo',
   destaque: 'dourado',
   temas: true, // os temas do momento (Natal, Halloween, Oscar: utils/temas.js)
+  temasAnimados: true, // a decoração que se mexe nos temas (abóboras, neve, confete)
   abertura: 'inicio',
   abas: ABAS_BARRA.map((a) => a.id),
 }

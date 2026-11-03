@@ -14,6 +14,7 @@ import { computed } from 'vue'
 import { useWindowScroll } from '@vueuse/core'
 import { RouterLink, useRoute } from 'vue-router'
 import IconeApp from '@/components/IconeApp.vue'
+import EnfeiteLogo from '@/components/tema/EnfeiteLogo.vue'
 
 const props = defineProps({
   abas: { type: Array, default: () => [] }, // [{ id, para, rotulo, icone }]
@@ -39,6 +40,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
   >
     <RouterLink to="/" class="marca d-flex align-center" aria-label="Must Watch — início">
       <img src="/must-watch-logo-branca.svg" alt="Must Watch" width="112" height="48" />
+      <EnfeiteLogo />
     </RouterLink>
 
     <nav v-if="abas.length" class="links vidro d-flex align-center gap-sx p-sx radius-pilula" :aria-label="rotulo">
@@ -124,6 +126,7 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
 .lado :deep(.btn.vidro) { color: var(--cream); }
 .lado :deep(.btn.vidro:hover) { border-color: rgba(var(--gold-rgb), 0.5); }
 .marca {
+  position: relative; /* a figurinha do tema (EnfeiteLogo) */
   justify-self: start;
   width: 112px;
   line-height: 0;
@@ -174,7 +177,6 @@ const ativa = (para) => (para === '/' ? route.path === '/' : route.path.startsWi
     min-height: 40px;
     gap: 8px;
   }
-  .topo-app.oculto { transform: translateX(-50%); opacity: 1; pointer-events: auto; }
   .topo-app.lado-no-celular { grid-template-columns: 1fr auto; }
   .links,
   .topo-app > span { display: none; }

@@ -39,7 +39,7 @@ import {
 } from '@/utils/aparencia'
 import { useMenosMovimento } from '@/composables/usePassarSozinho'
 import { useTemaStore } from '@/stores/tema'
-import { temasLigados } from '@/utils/temas'
+import { temasAnimados, temasLigados } from '@/utils/temas'
 
 const config = useConfigStore()
 const ui = useUiStore()
@@ -96,6 +96,7 @@ const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] /
 /* temas do momento (utils/temas.js): ligados por padrão; o selo diz qual vale agora */
 const temaDoMomento = computed(() => useTemaStore().doMomento)
 const temas = computed(() => temasLigados(config.aparencia))
+const animacoesTema = computed(() => temasAnimados(config.aparencia))
 const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.value ? `${temaDoMomento.value.nome} agora` : 'Ligado'))
 </script>
 
@@ -134,7 +135,7 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
     titulo="Temas do momento"
     :selo="seloTemas"
     :ligado="temas"
-    descricao="Em datas especiais, o app troca de cor e de clima: Halloween, Natal e a temporada do Oscar."
+    descricao="Em datas especiais, o app se veste para a ocasião: Halloween, Natal e a temporada do Oscar."
   >
     <template #icone>
       <svg class="traco" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" /><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z" /></svg>
@@ -143,9 +144,16 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
       <Interruptor :model-value="temas" rotulo="Temas do momento" @update:model-value="definir('temas', $event)" />
     </template>
     <p class="aj-nota">
-      Halloween: laranja e roxo, de 20/10 a 02/11.
-      Natal: vermelho e verde, de 01 a 25/12. Oscar: dourado de estatueta, dos indicados até a noite da cerimônia.
-      Enquanto um tema vale, ele usa a cor dele no lugar da sua; a sua volta quando o tema acaba.
+      Halloween (20/10 a 02/11): fundo roxo, abóboras, teias e morcegos. Natal (01 a 25/12): fundo
+      verde-pinheiro, neve e pisca-pisca. Oscar (dos indicados à noite da cerimônia): preto e dourado,
+      holofotes e brilho. Enquanto um tema vale, a cor dele fica no lugar da sua; a sua volta quando ele acaba.
+    </p>
+    <div v-if="temas" class="d-flex align-center justify-between gap-default m-t-default">
+      <span class="aj-nota m-0">Animações do tema: o que cai, sobe e voa pela tela.</span>
+      <Interruptor :model-value="animacoesTema" rotulo="Animações do tema" @update:model-value="definir('temasAnimados', $event)" />
+    </div>
+    <p v-if="temas && menosMovimento" class="aj-nota">
+      Seu aparelho pede menos movimento: a decoração do tema fica parada, mesmo com as animações ligadas.
     </p>
   </CartaoAjuste>
 

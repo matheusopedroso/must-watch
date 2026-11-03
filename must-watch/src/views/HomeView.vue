@@ -29,6 +29,7 @@ import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
 import { useListasStore } from '@/stores/listas'
 import { usePerguntaStreamings } from '@/composables/usePerguntaStreamings'
+import EnfeiteLogo from '@/components/tema/EnfeiteLogo.vue'
 
 const config = useConfigStore()
 const conta = useContaStore()
@@ -61,6 +62,7 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
          banner (ou do começo da página, sem banner) — rola junto com a página -->
     <RouterLink to="/" class="logo-celular" aria-label="Must Watch, início">
       <img src="/must-watch-logo-branca.svg" alt="Must Watch" width="96" height="41" />
+      <EnfeiteLogo />
     </RouterLink>
     <!-- Seções na ordem da pessoa (padrão em utils/secoesInicio.js: primeiro o que é seu —
          continuar e as suas estreias —, depois as sugestões e o que puxa pelo gosto, a dublagem

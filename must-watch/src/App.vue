@@ -20,6 +20,9 @@ import { useTraktStore } from '@/stores/trakt'
 import { useContaStore } from '@/stores/conta'
 import { useInstalacaoStore } from '@/stores/instalacao'
 import { useTemaStore } from '@/stores/tema'
+import { useConfigStore } from '@/stores/config'
+import { temasAnimados } from '@/utils/temas'
+import { useMenosMovimento } from '@/composables/usePassarSozinho'
 import { focarCampoBusca } from '@/utils/focarBusca'
 
 const route = useRoute()
@@ -170,6 +173,12 @@ const AvisoNovoEndereco = defineAsyncComponent(() => import('@/components/app/Av
 // aparecer ficam em utils/satisfacao.js
 const PerguntaSatisfacao = defineAsyncComponent(() => import('@/components/app/PerguntaSatisfacao.vue'))
 const noEnderecoAntigo = ehDominioAntigo(window.location.hostname)
+// a decoração do tema do momento (abóboras, neve, holofotes…): só baixa com um tema valendo
+const DecoracaoTema = defineAsyncComponent(() => import('@/components/tema/DecoracaoTema.vue'))
+const configApp = useConfigStore()
+const menosMovimento = useMenosMovimento()
+const temaNaTela = computed(() => (route.meta.molduraAdmin ? null : configApp.temaAplicado))
+const temaAnimado = computed(() => temasAnimados(configApp.aparencia) && !menosMovimento.value)
 // "Reportar um problema": baixa no primeiro uso (ui.abrirRelato, no menu do perfil e no rodapé)
 const ModalRelato = defineAsyncComponent(() => import('@/components/app/ModalRelato.vue'))
 // "Plano pago — em breve": baixa na 1ª vez que alguém toca num recurso pago (ui.pedirPlano)
@@ -191,6 +200,7 @@ const instalacao = useInstalacaoStore()
   <!-- a luz de fundo das telas sem cena (a administração tem moldura própria: sem ela) -->
   <div v-if="!route.meta.molduraAdmin" class="luz-fundo" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
+  <DecoracaoTema v-if="temaNaTela" :tema="temaNaTela.id" :animado="temaAnimado" />
 
   <AberturaApp />
   <AvisoConexao />

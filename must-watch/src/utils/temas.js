@@ -27,36 +27,49 @@ const diaSeguinte = (dia) => {
 }
 
 /*
- * Cada tema: o destaque (o mesmo formato de utils/aparencia.js → DESTAQUES: texto escuro em cima
- * com contraste de 4.5:1 ou mais), a segunda luz do fundo (a primeira é o próprio destaque) e o
- * filtro da arte do topo das telas de conteúdo (components/ArteTopo.vue).
+ * Cada tema:
+ *   destaque  a cor dos botões e selos (o formato de utils/aparencia.js → DESTAQUES: texto escuro em
+ *             cima com contraste de 4.5:1 ou mais)
+ *   tom       o fundo do app inteiro: o grafite, os vidros (menus), o véu e o texto apagado
+ *             (as variáveis de assets/base/_variaveis.scss)
+ *   luz       a segunda luz do fundo (a primeira é o próprio destaque)
+ *   arte      o filtro da arte do topo das telas de conteúdo (components/ArteTopo.vue)
+ *   enfeite   a figurinha ao lado da logo (components/tema/EnfeiteLogo.vue)
+ * A decoração que se mexe (abóboras, teias, neve, pisca-pisca, holofotes) é a de cada tema em
+ * components/tema/DecoracaoTema.vue.
  * periodo(ano) → [primeiro dia, último dia], os dois inclusive, no dia local; null = não tem.
  */
 export const TEMAS = [
   {
     id: 'halloween',
     nome: 'Halloween',
-    descricao: 'Laranja e roxo, do fim de outubro ao Dia de Finados.',
+    descricao: 'Fundo roxo, abóboras flutuando, teias nos cantos e morcegos, do fim de outubro ao Dia de Finados.',
     destaque: { h: 28, s: 92, l: 59, rgb: '247, 145, 54', sobre: '#2a1402' },
+    tom: { ink: '19, 12, 24', ink2: '32, 21, 40', ink3: '#3d2a4a', vidro: '28, 17, 36', veu: '10, 5, 13', muted: '#b3a3c2' },
     luz: '150, 90, 220',
+    enfeite: 'abobora',
     arte: 'hue-rotate(-12deg) saturate(1.15) brightness(0.6)',
     periodo: (ano) => [`${ano}-10-20`, `${ano}-11-02`],
   },
   {
     id: 'natal',
     nome: 'Natal',
-    descricao: 'Vermelho e verde, do começo de dezembro ao Natal.',
+    descricao: 'Fundo verde-pinheiro, neve caindo e pisca-pisca no topo, do começo de dezembro ao Natal.',
     destaque: { h: 0, s: 78, l: 67, rgb: '236, 104, 104', sobre: '#2a0606' },
+    tom: { ink: '9, 19, 15', ink2: '17, 32, 26', ink3: '#27402f', vidro: '13, 26, 21', veu: '4, 9, 7', muted: '#a3b8aa' },
     luz: '72, 170, 110',
+    enfeite: 'gorro',
     arte: 'hue-rotate(-32deg) saturate(1.05) brightness(0.58)',
     periodo: (ano) => [`${ano}-12-01`, `${ano}-12-25`],
   },
   {
     id: 'oscar',
     nome: 'Oscar',
-    descricao: 'Dourado de estatueta, dos indicados até a noite da cerimônia.',
+    descricao: 'Preto e dourado, holofotes e brilho caindo, dos indicados até a noite da cerimônia.',
     destaque: { h: 42, s: 83, l: 65, rgb: '240, 196, 92', sobre: '#241900' },
+    tom: { ink: '10, 9, 7', ink2: '24, 20, 13', ink3: '#362d1b', vidro: '19, 16, 10', veu: '4, 3, 2', muted: '#b8ac8e' },
     luz: '255, 225, 160',
+    enfeite: 'estrela',
     arte: 'sepia(0.7) saturate(1.2) hue-rotate(-6deg) brightness(0.62)',
     periodo: (ano) => (OSCAR[ano] ? [OSCAR[ano].indicados, diaSeguinte(OSCAR[ano].cerimonia.slice(0, 10))] : null),
   },
@@ -95,6 +108,8 @@ export function temaDoMomento(agora = Date.now(), ajuste = null) {
 
 /* um tema só vale para quem não desligou em Aparência (sem escolha = ligado) */
 export const temasLigados = (aparencia) => aparencia?.temas !== false
+/* o que se mexe na decoração (abóboras, neve, confete): também ligado por padrão */
+export const temasAnimados = (aparencia) => aparencia?.temasAnimados !== false
 
 /* "Natal · até 25/12 (automático)" — o resumo do Admin */
 export function resumoDoTema(agora = Date.now(), ajuste = null) {
@@ -108,16 +123,37 @@ export function resumoDoTema(agora = Date.now(), ajuste = null) {
   return `${tema.nome} até ${dataCurta(fim)} (calendário)`
 }
 
-/* o tema no <html>: data-tema (para o CSS de cada tema), a segunda luz do fundo e o tom da arte */
+/* as variáveis que um tema escreve no <html> (sem tema, saem e voltam as de _variaveis.scss) */
+export function variaveisDoTema(tema) {
+  if (!tema) return {}
+  const { tom } = tema
+  return {
+    '--luz-2-rgb': tema.luz,
+    '--arte-filtro': tema.arte,
+    '--ink-rgb': tom.ink,
+    '--ink-2-rgb': tom.ink2,
+    '--ink-3': tom.ink3,
+    '--vidro-rgb': tom.vidro,
+    '--veu-rgb': tom.veu,
+    '--muted': tom.muted,
+  }
+}
+const VARIAVEIS = Object.keys(variaveisDoTema(TEMAS[0]))
+
+/* o tema no <html>: data-tema (para o CSS de cada tema) e as variáveis (tom, luzes, arte) */
 export function aplicarTema(tema, raiz = typeof document !== 'undefined' ? document.documentElement : null) {
   if (!raiz) return
-  if (tema) {
-    raiz.dataset.tema = tema.id
-    raiz.style.setProperty('--luz-2-rgb', tema.luz)
-    raiz.style.setProperty('--arte-filtro', tema.arte)
-  } else {
-    delete raiz.dataset.tema
-    raiz.style.removeProperty('--luz-2-rgb')
-    raiz.style.removeProperty('--arte-filtro')
+  if (tema) raiz.dataset.tema = tema.id
+  else delete raiz.dataset.tema
+  const valores = variaveisDoTema(tema)
+  for (const nome of VARIAVEIS) {
+    if (valores[nome]) raiz.style.setProperty(nome, valores[nome])
+    else raiz.style.removeProperty(nome)
+  }
+  // a cor da barra do navegador e do app instalado acompanha o fundo
+  const meta = typeof document !== 'undefined' ? document.querySelector('meta[name="theme-color"]') : null
+  if (meta) {
+    if (!meta.dataset.original) meta.dataset.original = meta.getAttribute('content') || ''
+    meta.setAttribute('content', tema ? `rgb(${tema.tom.ink})` : meta.dataset.original)
   }
 }

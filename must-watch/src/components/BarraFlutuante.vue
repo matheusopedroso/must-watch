@@ -1,5 +1,6 @@
 <script setup>
 import IconeApp from '@/components/IconeApp.vue'
+import EnfeiteLogo from '@/components/tema/EnfeiteLogo.vue'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 const props = defineProps({
@@ -74,6 +75,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', aoRolar))
       :tabindex="noTopo ? undefined : -1"
     >
       <img src="/must-watch-logo-branca.svg" alt="Must Watch" width="96" height="41" />
+      <EnfeiteLogo />
     </RouterLink>
 
     <div
