@@ -3,8 +3,10 @@
  * Admin → Especiais → uma seção da página (utils/especiais.js). O tipo é escolhido ao adicionar:
  *   Títulos     uma faixa com duas partes, nas abas (trocar de aba não perde nada: as duas ficam
  *               na seção e são salvas juntas):
- *                 À mão       títulos buscados no TMDB, na ordem daqui — vêm primeiro na faixa; a
- *                             cena de um deles pode ir para o topo da página
+ *                 À mão       títulos buscados no TMDB, um atrás do outro (a busca fica aberta),
+ *                             ou uma franquia inteira (a coleção do TMDB, em ordem de lançamento);
+ *                             adicionou um filme de franquia, sugere os outros. Na ordem daqui —
+ *                             vêm primeiro na faixa; a cena de um deles pode ir para o topo
  *                 Automática  palavras-chave do TMDB (qualquer uma), gêneros (todos), gêneros de
  *                             fora (nenhum), anos, ordem e "só dublados" — completa a faixa.
  *                             Embaixo, o que ela acha agora (ResultadosRegra.vue): fixar à mão,
@@ -21,9 +23,10 @@ import VozesDoTitulo from './VozesDoTitulo.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useDubladoresStore } from '@/stores/dubladores'
+import { useUiStore } from '@/stores/ui'
 import { buscarVozes } from '@/utils/cartaoDivulgacao'
 import {
-  MAX_PALAVRAS, MAX_TITULOS, MAX_VOZES, MIDIAS, ORDENS, itemManual, itemVoz, moverSecao, regraTemFiltro, regraVazia, tiposDaRegra,
+  MAX_PALAVRAS, MAX_TITULOS, MAX_VOZES, MIDIAS, ORDENS, adicionarTitulos, itemVoz, moverSecao, regraTemFiltro, regraVazia, tiposDaRegra,
 } from '@/utils/especiais'
 
 const secao = defineModel('secao', { type: Object, required: true })
@@ -35,6 +38,7 @@ defineProps({
 })
 const emit = defineEmits(['mover', 'remover', 'capa'])
 const dubladores = useDubladoresStore()
+const ui = useUiStore()
 
 const atualizar = (campos) => { secao.value = { ...secao.value, ...campos } }
 const regra = computed(() => secao.value.regra || {})
@@ -57,7 +61,8 @@ async function buscarPalavras(texto) {
 }
 const temPalavra = (p) => (regra.value.palavras || []).some((x) => x.id === p.id)
 function addPalavra(p) {
-  if (temPalavra(p) || (regra.value.palavras || []).length >= MAX_PALAVRAS) return
+  if (temPalavra(p)) return
+  if ((regra.value.palavras || []).length >= MAX_PALAVRAS) { ui.avisar(`Até ${MAX_PALAVRAS} palavras-chave por seção.`, { icone: 'aviso' }); return }
   mudarRegra({ palavras: [...(regra.value.palavras || []), { id: p.id, nome: p.nome }] })
 }
 const tirarPalavra = (id) => mudarRegra({ palavras: regra.value.palavras.filter((p) => p.id !== id) })
@@ -86,10 +91,62 @@ async function buscarTitulos(texto) {
 }
 const titulos = computed(() => secao.value.titulos || [])
 const temTitulo = (m) => titulos.value.some((t) => t.chave === m.chave)
+const modoTitulo = ref('titulo') // 'titulo' | 'franquia'
+
+/* um título (ou vários): no fim da lista. Um filme de franquia sugere os outros */
 function addTitulo(m) {
-  const item = itemManual(m)
-  if (!item || temTitulo(m) || titulos.value.length >= MAX_TITULOS) return
-  atualizar({ titulos: [...titulos.value, item] })
+  const antes = titulos.value.length
+  const nova = adicionarTitulos(titulos.value, m)
+  if (nova.length === antes) {
+    if (antes >= MAX_TITULOS) ui.avisar(`A seção já tem ${MAX_TITULOS} títulos.`, { icone: 'aviso' })
+    return
+  }
+  atualizar({ titulos: nova })
+  if (!Array.isArray(m) && m?.tipo === 'filme') sugerirFranquia(m)
+}
+
+/* ─── franquias (as coleções do TMDB) ─── */
+async function buscarFranquias(texto) {
+  const { buscarFranquias: doTmdb } = await import('@/services/tmdb/busca')
+  return (await doTmdb(texto)).map((f) => ({ id: `franquia-${f.id}`, nome: f.nome, sub: 'Franquia', imagem: f.poster, valor: f }))
+}
+const filmesDe = async (id) => (await (await import('@/services/tmdb/relacionados')).franquiaDoTmdb(id)).filmes
+const franquiasInteiras = ref(new Set()) // as que já entraram inteiras (o ✓ da busca)
+const temFranquia = (f) => franquiasInteiras.value.has(f.id)
+async function addFranquia(f) {
+  try {
+    const filmes = await filmesDe(f.id)
+    const antes = titulos.value.length
+    const nova = adicionarTitulos(titulos.value, filmes)
+    atualizar({ titulos: nova })
+    franquiasInteiras.value = new Set([...franquiasInteiras.value, f.id])
+    const entraram = nova.length - antes
+    const fora = filmes.filter((m) => !nova.some((t) => t.chave === m.chave)).length
+    ui.avisar(entraram
+      ? `${entraram} ${entraram === 1 ? 'filme' : 'filmes'} de ${f.nome}${fora ? ` (${fora} não couberam: o limite é ${MAX_TITULOS})` : ''}`
+      : `Os filmes de ${f.nome} já estão na seção.`)
+    if (sugestao.value?.id === f.id) sugestao.value = null
+  } catch {
+    ui.avisar('Não deu para buscar a franquia agora.', { icone: 'aviso' })
+  }
+}
+
+/* adicionou um filme de franquia: "faz parte de X — adicionar os outros N?" (1 consulta ao TMDB, em cache) */
+const sugestao = ref(null) // { id, nome, filmes }
+const recusadas = new Set()
+async function sugerirFranquia(m) {
+  try {
+    const { detalhes } = await import('@/services/tmdb/detalhes')
+    const colecao = (await detalhes('filme', m.id, { comNotas: false }))?.colecao
+    if (!colecao?.id || recusadas.has(colecao.id) || franquiasInteiras.value.has(colecao.id)) return
+    const filmes = await filmesDe(colecao.id)
+    if (filmes.length > 1) sugestao.value = { id: colecao.id, nome: colecao.nome, filmes }
+  } catch { /* sem sugestão */ }
+}
+const faltamDaSugestao = computed(() => (sugestao.value?.filmes || []).filter((m) => !temTitulo(m)))
+function recusarSugestao() {
+  if (sugestao.value) recusadas.add(sugestao.value.id)
+  sugestao.value = null
 }
 const moverTitulo = (i, passo) => atualizar({ titulos: moverSecao(titulos.value, i, passo) })
 const tirarTitulo = (chave) => atualizar({ titulos: titulos.value.filter((t) => t.chave !== chave) })
@@ -170,7 +227,7 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
         <div v-if="regra.palavras?.length" class="d-flex flex-wrap gap-sx">
           <button v-for="p in regra.palavras" :key="p.id" type="button" class="chip ativo" :aria-label="`Tirar ${p.nome}`" @click="tirarPalavra(p.id)">{{ p.nome }} ✕</button>
         </div>
-        <CampoBusca v-if="(regra.palavras?.length || 0) < MAX_PALAVRAS" :buscar="buscarPalavras" rotulo="Buscar palavra-chave" placeholder="christmas, halloween, zombie…" :ja-tem="temPalavra" @escolher="addPalavra" />
+        <CampoBusca :buscar="buscarPalavras" rotulo="Buscar palavra-chave" placeholder="christmas, halloween, zombie…" :ja-tem="temPalavra" alternar @escolher="addPalavra" @tirar="tirarPalavra($event.id)" />
       </div>
 
       <div class="d-grid gap-sx">
@@ -216,6 +273,49 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
 
     <!-- à mão -->
     <template v-else-if="!ehVozes">
+      <div v-if="sugestao && faltamDaSugestao.length" class="sugestao d-flex flex-wrap align-center gap-sx p-sx radius-sx" role="status">
+        <span class="d-grid">
+          <strong>Faz parte de {{ sugestao.nome }}</strong>
+          <small>{{ faltamDaSugestao.length === 1 ? 'Falta 1 filme' : `Faltam ${faltamDaSugestao.length} filmes` }} da franquia nesta seção.</small>
+        </span>
+        <span class="d-flex gap-sx m-l-auto">
+          <button class="btn-principal pequeno" type="button" @click="addFranquia({ id: sugestao.id, nome: sugestao.nome })">
+            Adicionar {{ faltamDaSugestao.length === 1 ? 'o outro' : `os ${faltamDaSugestao.length}` }}
+          </button>
+          <button class="btn-secundario pequeno" type="button" @click="recusarSugestao">Agora não</button>
+        </span>
+      </div>
+
+      <div class="d-flex flex-wrap align-center gap-sx">
+        <div class="segmentos" role="tablist" aria-label="O que buscar">
+          <button v-for="m in [{ id: 'titulo', rotulo: 'Filme ou série' }, { id: 'franquia', rotulo: 'Franquia inteira' }]" :key="m.id" type="button" class="segmento" :class="{ ativa: modoTitulo === m.id }" role="tab" :aria-selected="modoTitulo === m.id" @click="modoTitulo = m.id">
+            {{ m.rotulo }}
+          </button>
+        </div>
+        <small class="vazio m-l-auto">{{ titulos.length }} de {{ MAX_TITULOS }}</small>
+      </div>
+      <CampoBusca
+        v-if="modoTitulo === 'titulo'"
+        :buscar="buscarTitulos"
+        rotulo="Buscar título"
+        placeholder="Busque e vá adicionando: a busca fica aberta…"
+        imagens="poster"
+        :maximo="10"
+        :ja-tem="temTitulo"
+        alternar
+        @escolher="addTitulo"
+        @tirar="tirarTitulo($event.chave)"
+      />
+      <CampoBusca
+        v-else
+        :buscar="buscarFranquias"
+        rotulo="Buscar franquia"
+        placeholder="A Hora do Pesadelo, Harry Potter, Toy Story…"
+        imagens="poster"
+        :ja-tem="temFranquia"
+        texto-ja-tem="adicionada"
+        @escolher="addFranquia"
+      />
       <ol v-if="titulos.length" class="lista-limpa d-grid m-0">
         <li v-for="(t, i) in titulos" :key="t.chave" class="item d-flex align-center gap-sx p-bl-sx">
           <img v-if="t.poster" class="poster radius-sx" :src="imagem(t.poster, 'c')" alt="" loading="lazy" />
@@ -239,12 +339,18 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
           <button class="botao-icone perigo" type="button" :aria-label="`Tirar ${t.titulo}`" @click="tirarTitulo(t.chave)"><IconeApp nome="excluir" /></button>
         </li>
       </ol>
-      <CampoBusca v-if="titulos.length < MAX_TITULOS" :buscar="buscarTitulos" rotulo="Buscar título" placeholder="Buscar filme ou série…" imagens="poster" :ja-tem="temTitulo" @escolher="addTitulo" />
-      <small class="vazio">{{ titulos.length }} de {{ MAX_TITULOS }}</small>
     </template>
 
     <!-- dubladores -->
     <template v-else>
+      <div class="segmentos justify-self-start" role="tablist" aria-label="Como achar as vozes">
+        <button v-for="m in [{ id: 'nome', rotulo: 'Pelo nome' }, { id: 'titulo', rotulo: 'Pelo título' }]" :key="m.id" type="button" class="segmento" :class="{ ativa: modoVoz === m.id }" role="tab" :aria-selected="modoVoz === m.id" @click="modoVoz = m.id">
+          {{ m.rotulo }}
+        </button>
+      </div>
+      <CampoBusca v-if="modoVoz === 'nome'" :buscar="buscarDubladores" rotulo="Buscar dublador" placeholder="Busque e vá adicionando: Guilherme Briggs, Wendel Bezerra…" imagens="foto" :ja-tem="temVoz" alternar @escolher="addVoz" @tirar="tirarVoz(String($event.id))" />
+      <VozesDoTitulo v-else :titulos-da-pagina="titulosDaPagina" :ja-tem="temVoz" :cheio="vozes.length >= MAX_VOZES" @escolher="addVoz" />
+      <small class="vazio">{{ vozes.length }} de {{ MAX_VOZES }}</small>
       <ol v-if="vozes.length" class="lista-limpa d-grid m-0">
         <li v-for="(v, i) in vozes" :key="v.id" class="item d-flex align-center gap-sx p-bl-sx">
           <img v-if="v.foto" class="foto radius-full" :src="imagem(v.foto, 'c')" alt="" loading="lazy" referrerpolicy="no-referrer" />
@@ -258,14 +364,6 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
           <button class="botao-icone perigo" type="button" :aria-label="`Tirar ${v.nome}`" @click="tirarVoz(v.id)"><IconeApp nome="excluir" /></button>
         </li>
       </ol>
-      <div class="segmentos justify-self-start" role="tablist" aria-label="Como achar as vozes">
-        <button v-for="m in [{ id: 'nome', rotulo: 'Pelo nome' }, { id: 'titulo', rotulo: 'Pelo título' }]" :key="m.id" type="button" class="segmento" :class="{ ativa: modoVoz === m.id }" role="tab" :aria-selected="modoVoz === m.id" @click="modoVoz = m.id">
-          {{ m.rotulo }}
-        </button>
-      </div>
-      <CampoBusca v-if="modoVoz === 'nome'" :buscar="buscarDubladores" rotulo="Buscar dublador" placeholder="Guilherme Briggs, Wendel Bezerra…" imagens="foto" :ja-tem="temVoz" @escolher="addVoz" />
-      <VozesDoTitulo v-else :titulos-da-pagina="titulosDaPagina" :ja-tem="temVoz" :cheio="vozes.length >= MAX_VOZES" @escolher="addVoz" />
-      <small class="vazio">{{ vozes.length }} de {{ MAX_VOZES }}</small>
     </template>
   </section>
 </template>
@@ -282,4 +380,6 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
 .foto { width: 40px; height: 40px; flex: 0 0 auto; object-fit: cover; background: rgba(var(--cream-rgb), 0.06); }
 .dados { flex: 1; min-width: 0; font-size: 13px; }
 .dados small { color: var(--muted); font-size: 12px; }
+.sugestao { border: 1px solid rgba(var(--gold-rgb), 0.4); background: rgba(var(--gold-rgb), 0.08); font-size: 13px; }
+.sugestao small { color: var(--muted); font-size: 12px; }
 </style>

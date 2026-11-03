@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import {
   MAX_SECOES, MAX_TITULOS, campoDeBrasilia, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
   idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais, moverSecao,
-  cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
+  adicionarTitulos, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
 
 const ler = (caminho) => readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8')
@@ -144,6 +144,16 @@ test('juntarDaSecao: os escolhidos primeiro, a automática completa sem repetir'
   assert.deepEqual(juntarDaSecao([], [m(1)], 20), [m(1)])
   // os tirados da automática não entram
   assert.deepEqual(juntarDaSecao([m(1)], [m(2), m(3)], 20, ['filme-2']).map((x) => x.chave), ['filme-1', 'filme-3'])
+})
+
+test('adicionarTitulos: uma franquia inteira no fim, sem repetir e até o limite', () => {
+  const f = (n) => ({ chave: `filme:${n}`, tipo: 'filme', id: n, titulo: `F${n}`, poster: null, fundo: null, ano: '' })
+  const atuais = [itemManual(f(2))]
+  assert.deepEqual(adicionarTitulos(atuais, [f(1), f(2), f(3)]).map((t) => t.chave), ['filme:2', 'filme:1', 'filme:3'])
+  assert.deepEqual(adicionarTitulos(atuais, f(4)).map((t) => t.chave), ['filme:2', 'filme:4']) // um só também
+  assert.equal(adicionarTitulos(atuais, [f(1), f(3), f(4)], 2).length, 2) // o limite
+  assert.equal(adicionarTitulos(atuais, f(2)).length, 1) // repetido: nada muda
+  assert.notEqual(adicionarTitulos(atuais, []), atuais) // sempre uma lista nova (a seção é trocada inteira)
 })
 
 test('regra.excluir: só chaves de título, sem repetir', () => {

@@ -71,7 +71,7 @@ async function buscarTitulos(texto) {
         @click="abrir(t)"
       >{{ t.titulo }}</button>
     </div>
-    <CampoBusca :buscar="buscarTitulos" rotulo="Buscar título para ver as vozes" placeholder="Ou busque outro título…" imagens="poster" @escolher="abrir" />
+    <CampoBusca :buscar="buscarTitulos" rotulo="Buscar título para ver as vozes" placeholder="Ou busque outro título…" imagens="poster" fechar-ao-escolher @escolher="abrir" />
 
     <template v-if="titulo">
       <div class="d-flex flex-wrap align-center gap-sx">

@@ -96,7 +96,7 @@ function usarAvulso(m) {
     </div>
     <p v-else class="aviso m-0">Os títulos das seções aparecem aqui para escolher a cena.</p>
 
-    <CampoBusca :buscar="buscarTitulos" rotulo="Cena de outro título" placeholder="A cena de outro título…" imagens="poster" @escolher="usarAvulso" />
+    <CampoBusca :buscar="buscarTitulos" rotulo="Cena de outro título" placeholder="A cena de outro título…" imagens="poster" fechar-ao-escolher @escolher="usarAvulso" />
   </div>
 </template>
 

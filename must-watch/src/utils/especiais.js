@@ -83,6 +83,24 @@ export function itemManual(m) {
   if (!m?.chave || !m.tipo || !m.id) return null
   return { chave: String(m.chave), tipo: m.tipo === 'serie' ? 'serie' : 'filme', id: Number(m.id) || m.id, titulo: texto(m.titulo, 120), poster: m.poster || null, fundo: m.fundo || null, ano: m.ano ? String(m.ano).slice(0, 4) : '' }
 }
+/*
+ * Os títulos à mão com os novos no fim (uma franquia inteira, ou um só): sem repetir e até o
+ * limite. → a lista nova (a de antes, se nada entrou)
+ */
+export function adicionarTitulos(atuais = [], novos = [], maximo = MAX_TITULOS) {
+  const lista = [...atuais]
+  const chaves = new Set(lista.map((t) => t.chave))
+  for (const m of Array.isArray(novos) ? novos : [novos]) {
+    if (lista.length >= maximo) break
+    const item = itemManual(m)
+    if (item && !chaves.has(item.chave)) {
+      lista.push(item)
+      chaves.add(item.chave)
+    }
+  }
+  return lista
+}
+
 /* uma voz da seção de dubladores; `resumo` é a linha de baixo do retrato ("Woody em Toy Story") */
 export function itemVoz(v) {
   if (!v?.id || !v.nome) return null
