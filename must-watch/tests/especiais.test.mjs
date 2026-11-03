@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import {
   MAX_SECOES, MAX_TITULOS, campoDeBrasilia, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
   idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais, moverSecao,
-  adicionarTitulos, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
+  adicionarTitulos, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
 
 const ler = (caminho) => readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8')
@@ -85,7 +85,13 @@ test('errosDoEspecial: título, endereço, uma seção com conteúdo e com títu
   assert.equal(vazio.length, 3)
   const regra = { ...novaSecao('titulos', 's000001'), titulo: 'Terror', regra: { ...novaSecao('titulos').regra, generos: [27] } }
   assert.deepEqual(errosDoEspecial(limparEspecial({ titulo: 'Terror', secoes: [regra] })), [])
-  assert.deepEqual(errosDoEspecial(limparEspecial({ titulo: 'Terror', secoes: [{ ...regra, titulo: '' }] })), ['Uma seção está sem título.'])
+  // o título da seção é opcional: sem ele, a seção de títulos vira uma grade (a página que é uma lista)
+  assert.deepEqual(errosDoEspecial(limparEspecial({ titulo: 'Slashers dos anos 80', secoes: [{ ...regra, titulo: '' }] })), [])
+  assert.equal(secaoEmGrade({ tipo: 'titulos', titulo: '  ' }), true)
+  assert.equal(secaoEmGrade({ tipo: 'titulos', titulo: 'Os clássicos' }), false)
+  assert.equal(secaoEmGrade({ tipo: 'vozes', titulo: '' }), false)
+  assert.equal(tituloDaSecao({ tipo: 'vozes', titulo: '' }), 'Vozes em destaque')
+  assert.equal(tituloDaSecao({ tipo: 'titulos', titulo: '' }), '')
   assert.equal(secaoTemConteudo(novaSecao('titulos')), false) // automática sem filtro: traria o TMDB inteiro
   assert.equal(secaoTemConteudo({ tipo: 'titulos', titulos: [{ chave: 'filme-1' }], regra: {} }), true)
   assert.equal(secaoTemConteudo({ tipo: 'regra', regra: { generos: [27] } }), true) // a antiga, já gravada

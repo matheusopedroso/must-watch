@@ -59,7 +59,7 @@ const valendo = computed(() => resultados.value.filter((m) => !excluidos.value.h
     <p v-else-if="!resultados.length" class="vazio m-0">Nada com essa regra. Tente outra palavra ou menos gêneros.</p>
     <template v-else>
       <p class="vazio m-0">
-        {{ valendo }} {{ valendo === 1 ? 'título entra' : 'títulos entram' }} pela automática (a faixa mostra até 20, depois dos escolhidos à mão).
+        {{ valendo }} {{ valendo === 1 ? 'título entra' : 'títulos entram' }} pela automática, depois dos escolhidos à mão (numa faixa, até 20 no total; em grade, até 40).
         <span v-if="carregando"> Atualizando…</span>
       </p>
       <ul class="grade-resultados lista-limpa d-grid gap-sx m-0">

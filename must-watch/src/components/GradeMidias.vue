@@ -34,6 +34,8 @@ const props = defineProps({
    * com pôster do tamanho da tela. Abaixo do mínimo, vale o Padrão (4 · 3 no tablet · 2 no celular).
    */
   minColunas: { type: Number, default: 0 },
+  // dentro de um bloco que já tem a largura do conteúdo (ex.: a página especial): sem a própria
+  semMargem: { type: Boolean, default: false },
   // lista numerada: o "#1" antes do nome de cada cartão (a posição vem em cada item)
   mostrarPosicao: { type: Boolean, default: false },
   // o status de cada título (composables/useStatusDosTitulos.js): a faixa colorida embaixo do pôster
@@ -70,7 +72,7 @@ const { estilo: colunas, sizes } = useColunasGrade({
 </script>
 
 <template>
-  <div class="grade grade-colunas" :style="colunas">
+  <div class="grade grade-colunas" :class="{ 'sem-margem': semMargem }" :style="colunas">
     <template v-if="esqueletos">
       <div v-for="n in esqueletos" :key="n">
         <div class="esqueleto poster-esq"></div>
@@ -105,6 +107,7 @@ const { estilo: colunas, sizes } = useColunasGrade({
   max-width: calc(var(--largura-conteudo) + 2 * var(--margem-lateral));
   margin: 0 auto;
 }
+.grade.sem-margem { padding: 0; max-width: none; }
 .poster-esq {
   aspect-ratio: 2 / 3;
 border-radius: var(--raio-sx);

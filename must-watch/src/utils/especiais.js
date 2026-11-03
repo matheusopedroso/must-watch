@@ -15,7 +15,8 @@
  *                          (todos), os gêneros de fora (nenhum: o terror e o anime que a palavra
  *                          "christmas" traz), os anos e a ordem; "só dublados" filtra pelo índice
  *                          de obras com dublagem. Completa a faixa depois dos escolhidos
- *            dá para usar só uma das partes ou as duas
+ *            dá para usar só uma das partes ou as duas. Sem título, aparece em grade (a página
+ *            que é uma lista só); com título, numa faixa
  *   vozes    dubladores em destaque (o retrato leva à página da pessoa)
  * As seções gravadas antes, 'regra' e 'manual', são lidas como 'titulos'.
  */
@@ -209,10 +210,17 @@ export function errosDoEspecial(e) {
   if (!e?.titulo?.trim()) erros.push('Dê um título à página.')
   if (!slugValido(e?.slug)) erros.push('O endereço só pode ter letras minúsculas, números e hífen.')
   if (!(e?.secoes || []).some(secaoTemConteudo)) erros.push('Monte ao menos uma seção com títulos, vozes ou um filtro.')
-  const semNome = (e?.secoes || []).filter((s) => secaoTemConteudo(s) && !s.titulo?.trim()).length
-  if (semNome) erros.push(semNome === 1 ? 'Uma seção está sem título.' : `${semNome} seções estão sem título.`)
   return erros
 }
+
+/*
+ * O título da seção é opcional. Sem ele, uma seção de títulos vira uma GRADE com todos (a página
+ * que é uma lista só: "Slashers dos anos 80"); com ele, uma faixa. Dubladores sem título ganham
+ * o rótulo padrão.
+ */
+export const secaoEmGrade = (s) => s?.tipo !== 'vozes' && !String(s?.titulo || '').trim()
+export const TITULO_VOZES = 'Vozes em destaque'
+export const tituloDaSecao = (s) => String(s?.titulo || '').trim() || (s?.tipo === 'vozes' ? TITULO_VOZES : '')
 
 /* mover uma seção para cima (-1) ou para baixo (+1) */
 export function moverSecao(secoes, i, passo) {

@@ -26,7 +26,7 @@ import { useDubladoresStore } from '@/stores/dubladores'
 import { useUiStore } from '@/stores/ui'
 import { buscarVozes } from '@/utils/cartaoDivulgacao'
 import {
-  MAX_PALAVRAS, MAX_TITULOS, MAX_VOZES, MIDIAS, ORDENS, adicionarTitulos, itemVoz, moverSecao, regraTemFiltro, regraVazia, tiposDaRegra,
+  MAX_PALAVRAS, MAX_TITULOS, MAX_VOZES, MIDIAS, ORDENS, TITULO_VOZES, adicionarTitulos, itemVoz, moverSecao, regraTemFiltro, regraVazia, tiposDaRegra,
 } from '@/utils/especiais'
 
 const secao = defineModel('secao', { type: Object, required: true })
@@ -188,13 +188,17 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
     </header>
 
     <label class="d-grid gap-sx">
-      <span class="rotulo">Título da seção</span>
-      <input class="campo compacto" :value="secao.titulo" maxlength="80" placeholder="Ex.: Clássicos do terror dublados" @input="atualizar({ titulo: $event.target.value })" />
+      <span class="rotulo">Título da seção (opcional)</span>
+      <input class="campo compacto" :value="secao.titulo" maxlength="80" :placeholder="ehVozes ? `Sem título: “${TITULO_VOZES}”` : 'Sem título: os títulos em grade, como uma lista'" @input="atualizar({ titulo: $event.target.value })" />
+      <small v-if="!ehVozes" class="aviso">
+        {{ secao.titulo?.trim()
+          ? 'Com título, os títulos aparecem numa faixa (até 20, com setas).'
+          : 'Sem título, os títulos aparecem em grade, todos de uma vez — para a página que é uma lista só.' }}
+      </small>
     </label>
 
     <small v-if="!ehVozes" class="aviso">
-      As duas partes ficam juntas na faixa: os escolhidos à mão primeiro e a automática completando (até 20). Use uma
-      só ou as duas.
+      As duas partes ficam juntas: os escolhidos à mão primeiro e a automática completando. Use uma só ou as duas.
     </small>
 
     <!-- automática -->
