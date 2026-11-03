@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const { rotaDoCaminho, montarTags, injetarTags, resumir, bannerDe, dadosDaRota, descricaoDaVoz, urlDaPrevia } = require('../functions/previaLink.js')
+const { rotaDoCaminho, montarTags, injetarTags, resumir, bannerDe, dadosDaRota, descricaoDaVoz, urlDaPrevia, ROBOS_BARRADOS, roboBarrado } = require('../functions/previaLink.js')
 
 /* o mesmo bloco de tags do index.html publicado, encurtado */
 const HTML = `<!doctype html><html><head>
@@ -265,4 +265,24 @@ test('prévia: coleção do Must Watch (1 leitura) e a que não existe vira 404'
   assert.match(dados.conteudo, /Coleção · 2 títulos/)
   assert.match(dados.conteudo, /<ul><li><a href="\/titulo\/filme\/694">/)
   assert.deepEqual(await dadosDaRota({ tipo: 'colecao', id: 'terror-80' }, { chaveTmdb: 'x', db: banco(false) }), { naoExiste: true })
+})
+
+test('robôs barrados: os de coleta e SEO levam 403; Google, Bing e prévias de link passam', async () => {
+  const { readFileSync } = await import('node:fs')
+  // o Amazonbot como ele chega (com "Chrome/119" no meio)
+  assert.equal(roboBarrado('Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amazonbot/0.1; +https://developer.amazon.com/support/amazonbot) Chrome/119.0.6045.214 Safari/537.36'), true)
+  assert.equal(roboBarrado('Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)'), true)
+  for (const ua of [
+    'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)',
+    'WhatsApp/2.23.20.0', 'TelegramBot (like TwitterBot)', 'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36',
+    '', undefined,
+  ]) assert.equal(roboBarrado(ua), false, String(ua))
+  // a mesma lista no robots.txt, num grupo com Disallow: /
+  const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')
+  const grupo = robots.slice(0, robots.indexOf('User-agent: *'))
+  for (const nome of ROBOS_BARRADOS) assert.match(grupo, new RegExp(`^User-agent: ${nome}$`, 'm'), nome)
+  assert.match(grupo, /Disallow: \/\n/)
 })

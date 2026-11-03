@@ -1,6 +1,24 @@
 # Must Watch — robots.txt
 # As páginas abertas (títulos, dubladores, estúdios, temporadas, episódios) ficam liberadas;
 # o que é da conta de cada um e a administração ficam de fora.
+
+# Robôs que só gastam banda e não trazem visita: coleta para IA e ferramentas de SEO. Quem não
+# respeitar leva 403 da função das páginas (functions/previaLink.js, ROBOS_BARRADOS: a mesma lista).
+User-agent: Amazonbot
+User-agent: GPTBot
+User-agent: CCBot
+User-agent: ClaudeBot
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: PetalBot
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: MJ12bot
+User-agent: DotBot
+User-agent: DataForSeoBot
+User-agent: BLEXBot
+Disallow: /
+
 User-agent: *
 Allow: /
 Disallow: /admin

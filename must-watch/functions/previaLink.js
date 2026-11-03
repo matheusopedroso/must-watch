@@ -424,6 +424,23 @@ async function dadosDaColecao(rota, { chaveTmdb, db }) {
   }
 }
 
+/*
+ * Robôs barrados: os que só gastam banda do Hosting e não trazem visita — coleta para IA (Amazonbot,
+ * GPTBot, ClaudeBot, Bytespider…) e ferramentas de SEO (Ahrefs, Semrush…). O public/robots.txt pede
+ * que não entrem; aqui é a garantia para quem não respeita: 403 e nenhum byte de página (sem a
+ * página, o robô também não baixa os arquivos do app). Em nov/2026 o Amazonbot passava por todas as
+ * páginas de ator, uma a cada 4 s, dia e noite: ~1,2 GB por dia de Hosting.
+ * Ficam liberados o Google, o Bing, os de busca/resposta das IAs (ChatGPT-User, OAI-SearchBot,
+ * PerplexityBot: trazem visita) e os de prévia de link (WhatsApp, Telegram, X, Discord).
+ * A lista é a mesma do robots.txt (tests/previa-link.test.mjs confere).
+ */
+const ROBOS_BARRADOS = [
+  'Amazonbot', 'GPTBot', 'CCBot', 'ClaudeBot', 'Bytespider', 'meta-externalagent', 'PetalBot',
+  'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'DataForSeoBot', 'BLEXBot',
+]
+const PADRAO_BARRADOS = new RegExp(ROBOS_BARRADOS.join('|'), 'i')
+const roboBarrado = (userAgent) => PADRAO_BARRADOS.test(String(userAgent || ''))
+
 /* ─────────────── a função HTTP ─────────────── */
 
 function registrar(exports, { db, REGION_OPTIONS }) {
@@ -480,6 +497,11 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     timeoutSeconds: 20,
     maxInstances: 10,
   }, async (req, res) => {
+    // robô barrado: nada de página. no-store para o CDN não guardar o 403 e mostrá-lo a uma pessoa
+    if (roboBarrado(req.get('user-agent'))) {
+      res.set('Cache-Control', 'private, no-store')
+      return res.status(403).send('')
+    }
     comCompactacao(req, res)
     let html = ''
     try {
@@ -534,4 +556,6 @@ module.exports = {
   resumir,
   bannerDe,
   posterDe,
+  ROBOS_BARRADOS,
+  roboBarrado,
 }
