@@ -120,6 +120,8 @@ export default defineConfig(async ({ command }) => {
          * mais na instalação do service worker — quase tudo o codificador de áudio AAC (~1 MB,
          * WebAssembly) e o de vídeo (mediabunny) da Divulgação. Continuam funcionando: baixam da
          * rede quando o admin abre a tela, como qualquer import() sob demanda.
+         * Também fica fora o que só admin e editor usam fora do painel: as amostras de voz (o
+         * codificador de MP3 lamejs, ~160 KB), a importação de dublagem e a Base de dados.
          * (O cartão de divulgação fica: o Jogo da Voz, público, usa para compartilhar.)
          */
         globIgnores: [
@@ -128,7 +130,8 @@ export default defineConfig(async ({ command }) => {
             'ContatosDivulgacao', 'DivulgacaoView', 'contatosIniciais', 'AdminLayout', 'AdminPainelView', 'AuditoriaView',
             'CompletarDubladoresView', 'ConvitesAdmin', 'DesempenhoView', 'EditoresView', 'FilaDublagemView', 'FilaPopulares',
             'FilaTestadores', 'ImportacaoLoteView', 'ItemFila', 'RegistroView', 'RelatosView', 'RemocoesView', 'SistemaView',
-            'SugestoesView', 'TestadoresView'].map((nome) => `assets/${nome}-*`),
+            'SugestoesView', 'TestadoresView', 'BaseDadosView',
+            'lamejs', 'audioAmostra', 'ModalAmostrasVoz', 'ModalImportarDublagem', 'importarDublagem'].map((nome) => `assets/${nome}-*`),
         ],
         navigateFallbackDenylist: [/^\/__\//, /^\/sitemap[^/]*\.xml$/, /^\/robots\.txt$/, /^\/(img|erros)(\/|$)/],
         /*
