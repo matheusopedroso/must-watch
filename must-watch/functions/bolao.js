@@ -95,7 +95,12 @@ function registrar(exports, { db, REGION_OPTIONS }) {
     if (situacao === 'fechado') throw new HttpsError('failed-precondition', 'Os palpites fecharam: a cerimônia já começou.')
     if (situacao !== 'aberto') throw new HttpsError('failed-precondition', 'Os palpites abrem quando saírem os indicados.')
     const palpites = limparPalpites(request.data?.palpites)
-    await db.doc(`bolao/${ano}/palpites/${uid}`).set({ ...quem(request), palpites, atualizadoEm: Date.now() }, { merge: true })
+    // mergeFields, e não merge: o `palpites` vai inteiro (com merge, a categoria desmarcada ficava no
+    // banco, porque o Firestore junta os mapas); os grupos e os pontos do documento ficam como estão
+    await db.doc(`bolao/${ano}/palpites/${uid}`).set(
+      { ...quem(request), palpites, atualizadoEm: Date.now() },
+      { mergeFields: ['nome', 'foto', 'palpites', 'atualizadoEm'] },
+    )
     return { ok: true, palpites }
   })
 

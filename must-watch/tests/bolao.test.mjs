@@ -133,3 +133,10 @@ test('banco: só as funções gravam; palpite só do dono, grupo só dos membros
   assert.match(bloco, /match \/bolaoGrupos\/\{codigo\} \{\s*allow read: if request\.auth != null && request\.auth\.uid in resource\.data\.membrosIds;\s*allow write: if false;/)
   assert.equal((bloco.match(/allow write: if false;/g) || []).length, 3)
 })
+
+test('servidor: salvar troca o mapa de palpites inteiro (com merge, a categoria desmarcada ficava no banco)', () => {
+  const texto = readFileSync(new URL('../functions/bolao.js', import.meta.url), 'utf8')
+  const salvar = texto.slice(texto.indexOf('exports.bolaoSalvar'), texto.indexOf('exports.bolaoGrupo'))
+  assert.match(salvar, /mergeFields: \['nome', 'foto', 'palpites', 'atualizadoEm'\]/)
+  assert.doesNotMatch(salvar, /merge: true/)
+})

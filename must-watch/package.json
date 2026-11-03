@@ -16,7 +16,8 @@
     "build:funcoes": "vite build -c vite.funcoes.config.js",
     "deploy:functions": "npm run build:funcoes && firebase deploy --only functions",
     "emulador": "npm run build:funcoes && node scripts/emulador.mjs",
-    "dev:emulador": "vite --mode emulador"
+    "dev:emulador": "vite --mode emulador",
+    "teste:bolao": "npm run build:funcoes && firebase emulators:exec --only firestore --project demo-mw \"node --import ./tests/registrar.mjs scripts/testarBolao.mjs\""
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
