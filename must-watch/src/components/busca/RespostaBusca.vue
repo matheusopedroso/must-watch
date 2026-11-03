@@ -74,7 +74,7 @@ const resumo = computed(() => {
 .fotos > * + * { margin-left: -16px; } /* os dois rostos encostados (juntos) */
 .texto { flex: 1; min-width: 0; }
 .texto strong { font-family: var(--display); font-size: 18px; line-height: 1.2; }
-.rotulo { font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; }
+.rotulo { font-size: var(--texto-min); letter-spacing: 0.16em; text-transform: uppercase; }
 .ir { color: var(--gold); font-size: 12px; font-weight: 700; white-space: nowrap; text-decoration: none; }
 @media (max-width: 520px) {
   .cabeca { flex-wrap: wrap; }

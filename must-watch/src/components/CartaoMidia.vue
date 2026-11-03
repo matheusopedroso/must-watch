@@ -207,13 +207,13 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
 .poster-wrap {
   position: relative;
     overflow: hidden;
-    border-radius: 8px;
+    border-radius: var(--raio-sx);
 }
 .poster {
   display: block;
   width: 100%;
   aspect-ratio: 2 / 3;
-border-radius: 8px;
+border-radius: var(--raio-sx);
   object-fit: cover;
   background: var(--ink-2);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55),
@@ -273,7 +273,7 @@ gap: 8px;
 font-size: 12px;
   font-weight: 700;
 padding: 4px 8px;
-border-radius: 8px;
+border-radius: var(--raio-sx);
   line-height: 1.4;
 }
 .selo.nota {

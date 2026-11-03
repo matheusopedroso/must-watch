@@ -62,7 +62,7 @@ defineProps({
 }
 .detalhe {
   overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  margin-top: 4px; font-size: 11px; line-height: 1.35;
+  margin-top: 4px; font-size: var(--texto-min); line-height: 1.35;
 }
 @media (max-width: 560px) {
   .pessoas { padding: 0 8px; }

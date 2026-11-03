@@ -52,6 +52,11 @@ const PADRONIZADOS = [
   'src/components/pessoa/ModalTituloDublado.vue', 'src/components/pessoa/ModalVozObras.vue',
   'src/components/pessoa/RetratoVoz.vue', 'src/components/pessoa/VozPrincipal.vue', 'src/views/DubladoresView.vue',
   'src/views/PessoaView.vue', 'src/views/TrabalhosPessoaView.vue', 'src/views/VozesSeguidasView.vue',
+  // Busca (nov/2026): a BuscaView e o que ela monta (resultados, recentes, pessoas e personagens)
+  'src/components/CartaoMidia.vue', 'src/components/ChipDublagem.vue', 'src/components/GradeMidias.vue',
+  'src/components/NotaEstrela.vue', 'src/components/busca/PersonagensEncontrados.vue',
+  'src/components/busca/PessoasEncontradas.vue', 'src/components/busca/RecentesBusca.vue',
+  'src/components/busca/RespostaBusca.vue', 'src/views/BuscaView.vue',
 ]
 
 const CANTO = /^(var\(--raio(-sx|-pilula)?\)|50%|inherit|0|2px)$/

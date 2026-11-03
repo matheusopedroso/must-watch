@@ -314,7 +314,7 @@ onMounted(carregarEmAlta)
   width: 100%;
   background: rgba(var(--cream-rgb), 0.06);
   border: 1px solid rgba(var(--cream-rgb), 0.16);
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   padding: 16px 48px;
   color: var(--cream);
   font-family: var(--ui);
@@ -357,12 +357,12 @@ onMounted(carregarEmAlta)
 @media (max-width: 1100px) { .atalhos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .atalho {
   display: flex; align-items: center; gap: 16px; min-width: 0;
-  padding: 16px 16px; border-radius: 16px; text-decoration: none; color: var(--cream);
+  padding: 16px 16px; border-radius: var(--raio); text-decoration: none; color: var(--cream);
   background: linear-gradient(90deg, rgba(var(--gold-rgb), 0.1), rgba(var(--gold-rgb), 0.02));
   border: 1px solid rgba(var(--gold-rgb), 0.24);
 }
 .atalho:hover, .atalho:focus-visible { border-color: rgba(var(--gold-rgb), 0.6); outline: none; }
-.atalho-icone { width: 40px; height: 40px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: rgba(var(--gold-rgb), 0.14); }
+.atalho-icone { width: 40px; height: 40px; flex: 0 0 auto; display: grid; place-items: center; border-radius: var(--raio-sx); background: rgba(var(--gold-rgb), 0.14); }
 .atalho-icone svg, .atalho-seta { width: 18px; height: 18px; stroke: var(--gold); stroke-width: 1.8; }
 .atalho-texto { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .atalho-texto strong { font-family: var(--ui); font-size: 14px; }
@@ -372,11 +372,11 @@ onMounted(carregarEmAlta)
 @media (max-width: 599px) {
   .atalhos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
   .atalho { flex-direction: column; justify-content: flex-start; gap: 8px; padding: 8px 4px; text-align: center; background: none; border: 0; }
-  .atalho-icone { width: 56px; height: 56px; border-radius: 16px; border: 1px solid rgba(var(--gold-rgb), 0.24); background: rgba(var(--gold-rgb), 0.12); }
+  .atalho-icone { width: 56px; height: 56px; border-radius: var(--raio); border: 1px solid rgba(var(--gold-rgb), 0.24); background: rgba(var(--gold-rgb), 0.12); }
   .atalho:hover .atalho-icone, .atalho:focus-visible .atalho-icone { border-color: rgba(var(--gold-rgb), 0.6); }
   .atalho-icone svg { width: 24px; height: 24px; }
   .atalho-texto { flex: 0 0 auto; width: 100%; }
-  .atalho-texto strong { font-size: 11px; font-weight: 600; line-height: 1.2; color: rgba(var(--cream-rgb), 0.86); }
+  .atalho-texto strong { font-size: var(--texto-min); font-weight: 600; line-height: 1.2; color: rgba(var(--cream-rgb), 0.86); }
   .atalho-texto small, .atalho-seta, .nome-longo { display: none; }
   .nome-curto { display: inline; }
 }
@@ -407,7 +407,7 @@ onMounted(carregarEmAlta)
   background: rgba(var(--gold-rgb), 0.08);
 }
 .termo-chip small {
-  font-size: 10.5px;
+  font-size: var(--texto-min);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -420,7 +420,7 @@ onMounted(carregarEmAlta)
   width: 100%;
   padding: 8px 16px;
   border: 1px solid rgba(var(--cream-rgb), 0.1);
-  border-radius: 12px;
+  border-radius: var(--raio-sx);
   background: rgba(var(--cream-rgb), 0.035);
   color: var(--cream);
   cursor: pointer;

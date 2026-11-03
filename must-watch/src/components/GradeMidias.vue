@@ -107,12 +107,12 @@ const { estilo: colunas, sizes } = useColunasGrade({
 }
 .poster-esq {
   aspect-ratio: 2 / 3;
-border-radius: 8px;
+border-radius: var(--raio-sx);
 }
 .linha-esq {
   height: 14px;
   width: 80%;
-border-radius: 8px;
+border-radius: var(--raio-sx);
 margin-top: 8px;
 }
 </style>
