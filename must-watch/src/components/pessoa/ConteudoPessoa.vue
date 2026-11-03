@@ -159,7 +159,7 @@ const vazia = computed(() => !props.fichaCarregando && !props.carregandoDublagem
       <CabecalhoSecao :id="`pessoa-${bloco.id}`" :titulo="bloco.titulo" :setas="false">
         <template #icone><span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp :nome="bloco.icone" /></span></template>
         <template #acao>
-          <button class="ver-todos" type="button" @click="emit('ver-tudo', bloco.id)">Ver tudo ({{ bloco.grupos.length }})</button>
+          <button class="cabecalho-secao-link" type="button" @click="emit('ver-tudo', bloco.id)">Ver tudo ({{ bloco.grupos.length }})</button>
         </template>
       </CabecalhoSecao>
       <!-- retratos em pé, com quantas vezes no canto; tocar abre as obras (o modal da página) -->
@@ -210,7 +210,7 @@ const vazia = computed(() => !props.fichaCarregando && !props.carregandoDublagem
       <CabecalhoSecao :id="`pessoa-${bloco.id}`" :titulo="bloco.titulo" :setas="false">
         <template #icone><span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp :nome="bloco.icone" /></span></template>
         <template #acao>
-          <button class="ver-todos" type="button" @click="emit('ver-tudo', bloco.id)">Ver tudo ({{ bloco.grupos.length }})</button>
+          <button class="cabecalho-secao-link" type="button" @click="emit('ver-tudo', bloco.id)">Ver tudo ({{ bloco.grupos.length }})</button>
         </template>
       </CabecalhoSecao>
       <!-- retratos em pé, com quantas vezes no canto; tocar abre as obras (o modal da página) -->
@@ -273,11 +273,4 @@ const vazia = computed(() => !props.fichaCarregando && !props.carregandoDublagem
 .estudio-chip { color: var(--cream); text-decoration: none; }
 .estudio-chip:hover { color: var(--gold); border-color: rgba(var(--gold-rgb), 0.42); }
 .estudio-total { color: var(--muted); font-size: var(--texto-min); font-weight: 800; }
-
-/* o mesmo "Ver os N" da faixa "Com a voz de…" da Início */
-.ver-todos {
-  padding: 4px 8px; border: 0; border-radius: var(--raio-pilula); background: none; color: var(--gold); cursor: pointer;
-  font-family: var(--ui); font-size: 12px; font-weight: 700; white-space: nowrap;
-}
-.ver-todos:hover { text-decoration: underline; text-underline-offset: 3px; }
 </style>

@@ -43,16 +43,7 @@ const { formato, itens } = useFaixaMidias(() => props.obras.slice(0, LIMITE), (o
       <span class="cabecalho-secao-icone" aria-hidden="true"><IconeApp :nome="icone" /></span>
     </template>
     <template v-if="total" #acao>
-      <button class="ver-tudo" type="button" @click="$emit('ver-tudo')">Ver tudo ({{ total.toLocaleString('pt-BR') }})</button>
+      <button class="cabecalho-secao-link" type="button" @click="$emit('ver-tudo')">Ver tudo ({{ total.toLocaleString('pt-BR') }})</button>
     </template>
   </FaixaTitulos>
 </template>
-
-<style scoped>
-/* o mesmo "Ver tudo" das faixas do Perfil */
-.ver-tudo {
-  padding: 4px 8px; border: 0; border-radius: var(--raio-pilula); background: none; color: var(--gold); cursor: pointer;
-  font-family: var(--ui); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
-}
-.ver-tudo:hover { color: var(--cream); }
-</style>

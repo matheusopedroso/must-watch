@@ -133,3 +133,20 @@ test('telas padronizadas: texto de 12px para cima e só os cantos do app', () =>
   }
   assert.deepEqual(problemas, [])
 })
+
+/*
+ * O "Ver tudo" dos cabeçalhos de seção é um só: .cabecalho-secao-link (assets/components/_cabecalho-secao.scss).
+ * Cada faixa tinha o seu (.ver-tudo, .ver-todos, .voz-todos, .ver), e na mesma página da pessoa
+ * apareciam dois jeitos diferentes.
+ */
+test('o "Ver tudo" dos cabeçalhos usa a classe global, sem estilo próprio', () => {
+  const COM_VER_TUDO = [
+    'src/components/FaixaDublagem.vue', 'src/components/tema/FaixaTema.vue', 'src/components/pessoa/FaixaObrasPessoa.vue',
+    'src/components/pessoa/ConteudoPessoa.vue', 'src/components/perfil/FaixaPerfil.vue',
+  ]
+  for (const p of COM_VER_TUDO) {
+    const texto = readFileSync(p, 'utf8')
+    assert.match(texto, /class="cabecalho-secao-link"/, p)
+    assert.doesNotMatch(estilo(texto), /\.(ver-tudo|ver-todos|voz-todos|ver)\b\s*[{,:]/, p)
+  }
+})

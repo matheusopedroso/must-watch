@@ -44,12 +44,17 @@ font-size: 12px;
 /* a figura do tema (components/tema/FiguraTema.vue) no lugar do símbolo: colorida, sem o traço dos ícones */
 .cabecalho-secao-icone.com-figura { padding: 4px; border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
 .cabecalho-secao-icone.com-figura svg { width: 100%; height: 100%; stroke: none; }
-/* o link do cabeçalho ("Ver categorias", "Ver os 40"), antes das setas */
+/*
+ * O "Ver tudo" dos cabeçalhos de seção (Início, pessoa, Perfil): o mesmo texto pequeno, dourado e em
+ * caixa alta em todo lugar. Dentro do cabeçalho, um respiro antes das setas (sem setas, encosta no canto).
+ */
 .cabecalho-secao-link {
-  margin-right: 8px; padding: 4px 8px; border: 0; border-radius: var(--raio-pilula); background: none; color: var(--gold);
-  font-family: var(--ui); font-size: var(--texto-min); font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap;
+  flex: 0 0 auto; padding: 4px 8px; border: 0; border-radius: var(--raio-pilula); background: none; color: var(--gold);
+  font-family: var(--ui); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.08em; text-decoration: none;
+  text-transform: uppercase; white-space: nowrap; cursor: pointer;
 }
-.cabecalho-secao-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cabecalho-secao-link:hover { color: var(--cream); }
+.cabecalho-secao-nav > .cabecalho-secao-link:not(:last-child) { margin-right: 8px; }
 /* ▶ fica visualmente centrado com um empurrão para a direita */
 .cabecalho-secao-icone.play { padding-left: 4px; }
 .cabecalho-secao-nav {
