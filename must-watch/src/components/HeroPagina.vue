@@ -12,7 +12,8 @@
  * lenta na que está à vista (as páginas especiais). O relógio é o do carrossel da Início
  * (composables/usePassarSozinho.js): respeita "Passar sozinho" em Aparência e o "reduzir movimento"
  * do sistema, e para com a aba em segundo plano ou o banner fora da tela. Só a cena à vista e a
- * próxima são baixadas; as outras, quando chega a vez.
+ * próxima são baixadas; as outras, quando chega a vez. Avisa a cena da vez (`cena`), para a
+ * página levar o tom dela (AmbienteCena.vue), como o banner da Início.
  */
 import { computed, ref, watch } from 'vue'
 import { imagem, imagemFundo, srcsetBanner } from '@/services/tmdb/imagens'
@@ -36,6 +37,9 @@ function proxima() {
 }
 watch(() => props.cenas.join(), () => { atual.value = 0; baixadas.value = new Set([0, 1]) })
 usePassarSozinho(proxima, { intervalo: 7000, total: () => props.cenas.length, alvo: banner })
+
+const emit = defineEmits(['cena'])
+watch(() => (alternando.value ? props.cenas[atual.value] : props.cena) || null, (c) => emit('cena', c), { immediate: true })
 </script>
 
 <template>
@@ -87,15 +91,16 @@ usePassarSozinho(proxima, { intervalo: 7000, total: () => props.cenas.length, al
   margin-top: calc(-1 * var(--topo-pagina));
   margin-bottom: 24px;
 }
-.fundo { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
-.fundo-img,
-.veu {
-  position: absolute;
-  inset: 0;
-  /* some aos poucos embaixo, mostrando o fundo de verdade da página (como o banner da Início) */
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+/* some aos poucos embaixo, mostrando o fundo de verdade da página (como o banner da Início). A
+   máscara fica no bloco, não em cada imagem: a cena que se aproxima (maior que o bloco) não corta
+   o degradê, e a curva desce suave até sumir na borda (sem a linha onde o banner acaba) */
+.fundo {
+  position: absolute; inset: 0; z-index: -1; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, rgba(0, 0, 0, 0.75) 60%, rgba(0, 0, 0, 0.35) 80%, rgba(0, 0, 0, 0.1) 92%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 40%, rgba(0, 0, 0, 0.75) 60%, rgba(0, 0, 0, 0.35) 80%, rgba(0, 0, 0, 0.1) 92%, transparent 100%);
 }
+.fundo-img,
+.veu { position: absolute; inset: 0; }
 .fundo-img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 /* as cenas que se alternam: a da vez aparece por cima, dissolvendo, e se aproxima devagar */
 .fundo-img.alternada { opacity: 0; transform: scale(1.06); transition: opacity 1.2s ease, transform 8s linear; }

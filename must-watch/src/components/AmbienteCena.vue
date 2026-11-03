@@ -6,7 +6,7 @@
  *
  *   <AmbienteCena :cena="midia.fundo" />    o caminho do TMDB; sem cena, nada
  *
- * Usado em DetalhesView.vue, colecao/PaginaColecao.vue e no banner da Início (BannerEscolhas.vue,
+ * Usado em DetalhesView.vue, colecao/PaginaColecao.vue, especial/PaginaEspecial.vue e no banner da Início (BannerEscolhas.vue,
  * troca com o título da vez: um some enquanto o outro aparece). Fica atrás do topo (z-index -3: as
  * camadas do banner usam -2) e some com "reduzir transparência". Com ela na tela, a luz de fundo do
  * App.vue apaga (assets/base/_ambiente.scss).

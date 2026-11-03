@@ -6,14 +6,16 @@
  *   components/admin/especiais/EditorEspecial.vue  a aba "Visualizar" do editor (`previa`: sem o
  *                                                  voltar e o compartilhar, e o banner sem subir
  *                                                  por baixo do menu)
- * O banner alterna as cenas dos títulos da página (HeroPagina.vue → `cenas`).
+ * O banner alterna as cenas dos títulos da página (HeroPagina.vue → `cenas`), e a página inteira
+ * leva o tom da cena da vez (AmbienteCena.vue), a transição do banner para o resto.
  * Pôster | Cena (SeletorFormato) vale para as faixas de títulos da página; a escolha fica na conta,
  * como a das outras telas com o seletor (useFormatoDaTela('especial')).
  * As cores são as do tema escolhido, só aqui (as variáveis do destaque no próprio bloco e a
  * .destaque-local, que recalcula as que derivam delas).
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import HeroPagina from '@/components/HeroPagina.vue'
+import AmbienteCena from '@/components/AmbienteCena.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import FiguraTema from '@/components/tema/FiguraTema.vue'
 import ChamadaBolao from '@/components/bolao/ChamadaBolao.vue'
@@ -46,6 +48,8 @@ const cenas = computed(() => (props.previa ? [] : [...new Set([
   fundo.value,
   ...cenasDoEspecial(props.especial.secoes || [], automaticos.value).map((c) => c.fundo),
 ].filter(Boolean))].slice(0, MAX_CENAS)))
+// a página inteira leva o tom da cena da vez (como a do título e a da coleção)
+const cenaDaVez = ref(null)
 const paragrafos = computed(() => String(props.especial.texto || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean))
 const secoes = computed(() => (props.especial.secoes || []).filter(secaoTemConteudo))
 const formato = useFormatoDaTela('especial')
@@ -58,7 +62,8 @@ const rotulo = computed(() => (props.especial.publicada ? 'Especial Must Watch' 
 
 <template>
   <div class="pagina-especial" :class="{ 'destaque-local': tema, 'em-previa': previa }" :style="estilo">
-    <HeroPagina :cena="fundo" :cenas="cenas">
+    <AmbienteCena v-if="!previa" :cena="cenaDaVez" />
+    <HeroPagina :cena="fundo" :cenas="cenas" @cena="cenaDaVez = $event">
       <button v-if="!previa" class="banner-pagina-voltar d-inline-flex align-center gap-sx p-0" type="button" @click="emit('voltar')">
         <IconeApp nome="seta-esquerda" />Voltar
       </button>

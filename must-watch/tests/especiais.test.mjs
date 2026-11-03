@@ -267,7 +267,9 @@ test('estiloDoTema: as cores do tema só na página', () => {
   assert.match(pagina, /useFormatoDaTela\('especial'\)/)
   assert.match(pagina, /<SeletorFormato v-model="formato" \/>/)
   // o banner alterna as cenas da página (fora da prévia), com o relógio do carrossel da Início
-  assert.match(pagina, /<HeroPagina :cena="fundo" :cenas="cenas">/)
+  assert.match(pagina, /<HeroPagina :cena="fundo" :cenas="cenas" @cena="cenaDaVez = \$event">/)
+  // e a página leva o tom da cena da vez (a transição do banner para o resto, como no título)
+  assert.match(pagina, /<AmbienteCena v-if="!previa" :cena="cenaDaVez" \/>/)
   const hero = ler('src/components/HeroPagina.vue')
   assert.match(hero, /usePassarSozinho\(proxima/)
   assert.match(hero, /prefers-reduced-motion/)
