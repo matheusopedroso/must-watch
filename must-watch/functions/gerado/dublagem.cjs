@@ -143,7 +143,7 @@ function pessoasDaFicha(valor) {
 	const vistos = /* @__PURE__ */ new Set();
 	return pedacos(valor).map((p) => p.trim()).filter((p) => p && !/^\(.*\)$/.test(p)).map((p) => corrigirNome(p.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim())).filter((n) => n.length > 1 && !vistos.has(chave(n)) && vistos.add(chave(n)));
 }
-var ID_VALIDO = /^v\d{1,2}$/;
+var ID_VALIDO$1 = /^v\d{1,2}$/;
 var chaveEstudio = (nome) => paraComparar(String(nome || "").split(/\s+-\s+|\s*\(|\s*\//)[0]);
 function comIds(versoes = []) {
 	const usados = /* @__PURE__ */ new Set();
@@ -153,7 +153,7 @@ function comIds(versoes = []) {
 		return `v${n}`;
 	};
 	return versoes.map((v) => {
-		let id = ID_VALIDO.test(v?.id) && !usados.has(v.id) ? v.id : null;
+		let id = ID_VALIDO$1.test(v?.id) && !usados.has(v.id) ? v.id : null;
 		if (!id && Number(v?.numero) > 0 && !usados.has(`v${Number(v.numero)}`)) id = `v${Number(v.numero)}`;
 		id ||= livre();
 		usados.add(id);
@@ -163,7 +163,7 @@ function comIds(versoes = []) {
 		};
 	});
 }
-var limparVersoesDoDublador = (lista) => [...new Set((Array.isArray(lista) ? lista : []).filter((id) => ID_VALIDO.test(id)))].slice(0, 6);
+var limparVersoesDoDublador = (lista) => [...new Set((Array.isArray(lista) ? lista : []).filter((id) => ID_VALIDO$1.test(id)))].slice(0, 6);
 //#endregion
 //#region src/utils/fichaDublagem.js
 var CAMPOS = [
@@ -2727,13 +2727,218 @@ function fotoDaPessoa(d, pessoa) {
 	return null;
 }
 //#endregion
+//#region src/utils/datas.js
+function chaveDoDia(valor = Date.now()) {
+	const d = valor instanceof Date ? valor : new Date(valor);
+	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+//#endregion
+//#region src/utils/temas.js
+var OSCAR = { 2027: {
+	edicao: 99,
+	indicados: "2027-01-21",
+	cerimonia: "2027-03-14T21:00:00-03:00"
+} };
+var diaSeguinte = (dia) => {
+	const [a, m, d] = dia.split("-").map(Number);
+	return chaveDoDia(new Date(a, m - 1, d + 1));
+};
+var TEMAS = [
+	{
+		id: "halloween",
+		nome: "Halloween",
+		descricao: "Fundo roxo, abóboras flutuando, teias nos cantos e morcegos, do fim de outubro ao Dia de Finados.",
+		destaque: {
+			h: 28,
+			s: 92,
+			l: 59,
+			rgb: "247, 145, 54",
+			sobre: "#2a1402"
+		},
+		tom: {
+			ink: "19, 12, 24",
+			ink2: "32, 21, 40",
+			ink3: "#3d2a4a",
+			vidro: "28, 17, 36",
+			veu: "10, 5, 13",
+			muted: "#b3a3c2"
+		},
+		luz: "150, 90, 220",
+		enfeite: "abobora",
+		faixa: {
+			titulo: "Terror para o Halloween",
+			rotulo: "Filmes de Halloween e de terror"
+		},
+		arte: "hue-rotate(-12deg) saturate(1.15) brightness(0.6)",
+		periodo: (ano) => [`${ano}-10-20`, `${ano}-11-02`]
+	},
+	{
+		id: "natal",
+		nome: "Natal",
+		descricao: "Fundo verde-pinheiro, neve caindo e pisca-pisca no topo, do começo de dezembro ao Natal.",
+		destaque: {
+			h: 0,
+			s: 78,
+			l: 67,
+			rgb: "236, 104, 104",
+			sobre: "#2a0606"
+		},
+		tom: {
+			ink: "9, 19, 15",
+			ink2: "17, 32, 26",
+			ink3: "#27402f",
+			vidro: "13, 26, 21",
+			veu: "4, 9, 7",
+			muted: "#a3b8aa"
+		},
+		luz: "72, 170, 110",
+		enfeite: "gorro",
+		faixa: {
+			titulo: "Especiais de Natal",
+			rotulo: "Filmes e séries de Natal"
+		},
+		arte: "hue-rotate(-32deg) saturate(1.05) brightness(0.58)",
+		periodo: (ano) => [`${ano}-12-01`, `${ano}-12-25`]
+	},
+	{
+		id: "oscar",
+		nome: "Oscar",
+		descricao: "Preto e dourado, holofotes e brilho caindo, dos indicados até a noite da cerimônia.",
+		destaque: {
+			h: 42,
+			s: 83,
+			l: 65,
+			rgb: "240, 196, 92",
+			sobre: "#241900"
+		},
+		tom: {
+			ink: "10, 9, 7",
+			ink2: "24, 20, 13",
+			ink3: "#362d1b",
+			vidro: "19, 16, 10",
+			veu: "4, 3, 2",
+			muted: "#b8ac8e"
+		},
+		luz: "255, 225, 160",
+		enfeite: "estrela",
+		faixa: {
+			titulo: "Oscar",
+			rotulo: "Os indicados ao Oscar"
+		},
+		arte: "sepia(0.7) saturate(1.2) hue-rotate(-6deg) brightness(0.62)",
+		periodo: (ano) => OSCAR[ano] ? [OSCAR[ano].indicados, diaSeguinte(OSCAR[ano].cerimonia.slice(0, 10))] : null
+	}
+];
+function variaveisDoTema(tema) {
+	if (!tema) return {};
+	const { tom } = tema;
+	return {
+		"--luz-2-rgb": tema.luz,
+		"--arte-filtro": tema.arte,
+		"--ink-rgb": tom.ink,
+		"--ink-2-rgb": tom.ink2,
+		"--ink-3": tom.ink3,
+		"--vidro-rgb": tom.vidro,
+		"--veu-rgb": tom.veu,
+		"--muted": tom.muted
+	};
+}
+Object.keys(variaveisDoTema(TEMAS[0]));
+//#endregion
+//#region src/utils/bolao.js
+var PESOS = {
+	filme: 5,
+	direcao: 3,
+	ator: 3,
+	atriz: 3,
+	"ator-coadjuvante": 3,
+	"atriz-coadjuvante": 3,
+	"roteiro-original": 2,
+	"roteiro-adaptado": 2,
+	animacao: 2,
+	internacional: 2
+};
+var pesoDe = (chave) => PESOS[chave] || 1;
+var MAX_MEMBROS = 50;
+var MAX_GRUPOS = 10;
+var RANKING_GERAL = 100;
+var oscar = () => premioDe("oscar");
+var fechamentoDoBolao = (ano) => OSCAR[ano] ? Date.parse(OSCAR[ano].cerimonia) : null;
+function situacaoDoBolao(ano, agora = Date.now()) {
+	const fecha = fechamentoDoBolao(ano);
+	if (!fecha) return null;
+	if (agora >= fecha) return "fechado";
+	return agora >= Date.parse(`${OSCAR[ano].indicados}T00:00:00-03:00`) ? "aberto" : "antes";
+}
+function idDoIndicado(edicao, indicado) {
+	const obra = edicao?.obras?.[indicado?.o];
+	if (!obra) return null;
+	const base = obra.chave || `nome:${obra.titulo || ""}`;
+	return indicado.p ? `${base}|${indicado.p}` : base;
+}
+var ID_VALIDO = /^[^\s|][^|]{0,150}(\|[^|]{1,120})?$/;
+function limparPalpites(palpites) {
+	const premio = oscar();
+	const saida = {};
+	for (const [chave, id] of Object.entries(palpites && typeof palpites === "object" ? palpites : {})) if (categoriaDe(premio, chave) && typeof id === "string" && ID_VALIDO.test(id)) saida[chave] = id;
+	return saida;
+}
+function vencedoresDaEdicao(edicao) {
+	const saida = {};
+	for (const c of edicao?.categorias || []) {
+		const ids = (c.indicados || []).filter((i) => i.v).map((i) => idDoIndicado(edicao, i)).filter(Boolean);
+		if (ids.length) saida[c.chave] = ids;
+	}
+	return saida;
+}
+function pontuar(palpites = {}, vencedores = {}) {
+	let pontos = 0;
+	let acertos = 0;
+	for (const [chave, ids] of Object.entries(vencedores)) if (palpites[chave] && ids.includes(palpites[chave])) {
+		pontos += pesoDe(chave);
+		acertos += 1;
+	}
+	return {
+		pontos,
+		acertos
+	};
+}
+function montarRanking(participantes = [], vencedores = {}) {
+	const lista = participantes.map((p) => ({
+		uid: p.uid,
+		nome: p.nome || "Alguém",
+		foto: p.foto || null,
+		...pontuar(p.palpites, vencedores)
+	})).sort((a, b) => b.pontos - a.pontos || b.acertos - a.acertos || a.nome.localeCompare(b.nome, "pt-BR"));
+	lista.forEach((p, i) => {
+		const anterior = lista[i - 1];
+		p.posicao = anterior && anterior.pontos === p.pontos && anterior.acertos === p.acertos ? anterior.posicao : i + 1;
+	});
+	return lista;
+}
+var LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var CODIGO_GRUPO = /^[A-HJ-NP-Z2-9]{6}$/;
+function gerarCodigoGrupo(sorteio = Math.random) {
+	let codigo = "";
+	for (let i = 0; i < 6; i += 1) codigo += LETRAS[Math.floor(sorteio() * 32) % 32];
+	return codigo;
+}
+function lerCodigoGrupo(texto) {
+	const codigo = String(texto || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+	return CODIGO_GRUPO.test(codigo) ? codigo : null;
+}
+var limparNomeGrupo = (nome) => String(nome || "").replace(/\s+/g, " ").trim().slice(0, 40);
+//#endregion
 exports.MAXIMO_PARTE_CREDITOS = MAXIMO_PARTE_CREDITOS;
 exports.MAXIMO_POR_ARQUIVO = MAXIMO_POR_ARQUIVO;
 exports.MAX_AMOSTRAS = MAX_AMOSTRAS;
+exports.MAX_GRUPOS = MAX_GRUPOS;
+exports.MAX_MEMBROS = MAX_MEMBROS;
 exports.NOME_SITE = NOME_SITE;
 exports.PAGINAS_FIXAS = PAGINAS_FIXAS;
 exports.PREMIOS = PREMIOS;
 exports.PRIMEIRO_ANO = PRIMEIRO_ANO;
+exports.RANKING_GERAL = RANKING_GERAL;
 exports.SITE = SITE;
 exports.VERSAO_INDICE_ESTUDIOS = VERSAO_INDICE_ESTUDIOS;
 exports.analisarPersonagem = analisarPersonagem;
@@ -2773,8 +2978,10 @@ exports.esquemaEstudio = esquemaEstudio;
 exports.esquemaObra = esquemaObra;
 exports.esquemaPessoa = esquemaPessoa;
 exports.esquemaTemporada = esquemaTemporada;
+exports.fechamentoDoBolao = fechamentoDoBolao;
 exports.fichaDoArquivoDublanet = fichaDoArquivoDublanet;
 exports.fotoDaPessoa = fotoDaPessoa;
+exports.gerarCodigoGrupo = gerarCodigoGrupo;
 exports.grafo = grafo;
 exports.htmlDaColecao = htmlDaColecao;
 exports.htmlDaObra = htmlDaObra;
@@ -2790,9 +2997,12 @@ exports.idValidoDublagem = idValidoDublagem;
 exports.imagemCompleta = imagemCompleta;
 exports.indiceDeMapas = indiceDeMapas;
 exports.jaLancou = jaLancou;
+exports.lerCodigoGrupo = lerCodigoGrupo;
 exports.lerEdicao = lerEdicao;
 exports.limparAmostras = limparAmostras;
 exports.limparNomeEstudio = limparNomeEstudio;
+exports.limparNomeGrupo = limparNomeGrupo;
+exports.limparPalpites = limparPalpites;
 exports.linhaDaColecao = linhaDaColecao;
 exports.marcaDeFalecimento = marcaDeFalecimento;
 exports.mediaDasNotas = mediaDasNotas;
@@ -2801,6 +3011,7 @@ exports.montarEdicao = montarEdicao;
 exports.montarGravacoesDublagem = montarGravacoesDublagem;
 exports.montarIndiceBusca = montarIndiceBusca;
 exports.montarIndiceEstudios = montarIndiceEstudios;
+exports.montarRanking = montarRanking;
 exports.nomeComAno = nomeComAno;
 exports.nomeDaFranquia = nomeDaFranquia;
 exports.normalizarFicha = normalizarFicha;
@@ -2820,6 +3031,7 @@ exports.preloadDoTopo = preloadDoTopo;
 exports.premioDe = premioDe;
 exports.resumir = resumir;
 exports.scriptDadosIniciais = scriptDadosIniciais;
+exports.situacaoDoBolao = situacaoDoBolao;
 exports.slugEstudio = slugEstudio;
 exports.soSomou = soSomou;
 exports.textoDoPeriodo = textoDoPeriodo;
@@ -2833,6 +3045,7 @@ exports.unidadeDosTitulos = unidadeDosTitulos;
 exports.urlArquivoDublanet = urlArquivoDublanet;
 exports.urlDoTopicoDublanet = urlDoTopicoDublanet;
 exports.urlset = urlset;
+exports.vencedoresDaEdicao = vencedoresDaEdicao;
 exports.versoesTrocadas = versoesTrocadas;
 exports.vozesDaDublagem = vozesDaDublagem;
 exports.vozesOficiais = vozesOficiais;

@@ -4,11 +4,12 @@
  *   Halloween  2 consultas ao TMDB (discover)
  *   Natal      2 consultas ao TMDB (filmes e séries da palavra-chave)
  *   Oscar      o JSON da edição (CDN, o mesmo da tela Indicados); sem a edição deste ano, o do
- *              ano anterior
+ *              ano anterior. O link do cabeçalho leva ao bolão do ano, quando há um
  * Nenhuma leitura no Firestore.
  *   carregarFaixaDoTema(tema, agora) → { titulo, rotulo, midias, link? }
  */
 import { anoDoOscar } from '@/utils/temas'
+import { situacaoDoBolao } from '@/utils/bolao'
 import {
   FILMES_FORA_DO_NATAL, GENERO_TERROR, MAXIMO_DA_FAIXA, PALAVRA_HALLOWEEN, PALAVRA_NATAL, SERIES_DO_NATAL, SERIES_FORA_DO_NATAL,
   intercalar, obrasDoOscar, temVencedores, tituloDoOscar,
@@ -50,10 +51,15 @@ async function oscar(agora) {
     ano -= 1
     edicao = await edicaoDoOscar(ano)
   }
+  // com o bolão do ano valendo, o link do cabeçalho leva a ele (views/BolaoView.vue)
+  const anoBolao = anoDoOscar(agora)
+  const bolao = situacaoDoBolao(anoBolao, agora)
   return {
     titulo: tituloDoOscar(ano, temVencedores(edicao)),
     midias: obrasDoOscar(edicao),
-    link: { to: `/premios/oscar/${ano}`, texto: 'Ver tudo' },
+    link: bolao
+      ? { to: `/bolao/${anoBolao}`, texto: bolao === 'fechado' ? 'Placar do bolão' : 'Fazer o bolão' }
+      : { to: `/premios/oscar/${ano}`, texto: 'Ver tudo' },
   }
 }
 

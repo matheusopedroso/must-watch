@@ -106,6 +106,9 @@ const PADRONIZADOS = [
   'src/components/banner/SinopseBanner.vue', 'src/components/temporada/CartaoEpisodio.vue',
   'src/components/temporada/ElencoTemporada.vue', 'src/components/temporada/EpisodiosTemporada.vue',
   'src/views/EpisodioView.vue', 'src/views/TemporadaView.vue',
+  // Bolão do Oscar e a faixa do tema (nov/2026): nasceram no padrão
+  'src/components/bolao/CategoriaBolao.vue', 'src/components/bolao/GruposBolao.vue', 'src/components/bolao/OpcaoBolao.vue',
+  'src/components/bolao/PlacarBolao.vue', 'src/components/tema/FaixaTema.vue', 'src/views/BolaoView.vue',
 ]
 
 const CANTO = /^(var\(--raio(-sx|-pilula)?\)|50%|inherit|0|2px)$/

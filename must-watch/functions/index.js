@@ -39,6 +39,8 @@ require('./previaLink').registrar(exports, { db, REGION_OPTIONS })
 require('./mapaDoSite').registrar(exports, { db, REGION_OPTIONS })
 require('./imagemProxy').registrar(exports, { REGION_OPTIONS })
 require('./premios').registrar(exports, { REGION_OPTIONS })
+// o bolão do Oscar: palpites até a cerimônia, grupos de amigos e a apuração na noite do prêmio
+require('./bolao').registrar(exports, { db, REGION_OPTIONS })
 require('./convites').registrar(exports, { db, REGION_OPTIONS })
 require('./testadores').registrar(exports, { db, REGION_OPTIONS })
 require('./editores').registrar(exports, { db, REGION_OPTIONS })

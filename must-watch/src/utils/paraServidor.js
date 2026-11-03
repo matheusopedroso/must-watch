@@ -42,3 +42,8 @@ export { pedidoDetalhesTmdb, chaveTmdb, enxugarDetalhes, scriptDadosIniciais, du
 export { planejarPendencias, aplicarPlano, aplicarNoIndicePendencias, obrasParaConferir } from './pendenciasDublagem'
 // as premiações (tela Indicados): a leitura das páginas da Wikipédia e o JSON de cada edição (functions/premios.js)
 export { PREMIOS, PRIMEIRO_ANO, premioDe, categoriaDe, anosDoPremio, lerEdicao, obrasDaEdicao, montarEdicao, obraDoTmdb, fotoDaPessoa } from './premiacoes'
+// o bolão do Oscar (functions/bolao.js): prazo, palpites, pontos, ranking e grupos
+export {
+  fechamentoDoBolao, situacaoDoBolao, limparPalpites, vencedoresDaEdicao, montarRanking, gerarCodigoGrupo, lerCodigoGrupo,
+  limparNomeGrupo, MAX_MEMBROS, MAX_GRUPOS, RANKING_GERAL,
+} from './bolao'

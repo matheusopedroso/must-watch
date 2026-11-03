@@ -479,6 +479,24 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
     }
 
+    /*
+     * Bolão do Oscar (functions/bolao.js grava tudo: prazo, grupos e pontos ficam no servidor).
+     * O placar geral é de quem tem acesso; o palpite, só do dono (o dos outros aparece no placar do
+     * grupo depois da cerimônia, que a apuração grava); o grupo, só dos membros.
+     */
+    match /bolao/{ano} {
+      allow read: if temAcesso();
+      allow write: if false;
+      match /palpites/{uid} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+    }
+    match /bolaoGrupos/{codigo} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.membrosIds;
+      allow write: if false;
+    }
+
     // a lista /estudios e a página do estúdio são abertas (só o nome e os dados do cadastro)
     match /estudios/{estudioId} {
       allow read: if true;

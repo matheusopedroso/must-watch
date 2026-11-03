@@ -10,7 +10,7 @@
  * (categorias à esquerda, o ano à direita) e os indicados em grade de 6 por linha.
  */
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import TopoPagina from '@/components/TopoPagina.vue'
 import BarraFiltros from '@/components/BarraFiltros.vue'
 import Abas from '@/components/Abas.vue'
@@ -24,6 +24,8 @@ import {
   PREMIOS, anosDoPremio, categoriaDe, categoriasParaTela, descricaoDaEdicao, premioDe, progressoDosIndicados, tituloDaEdicao,
 } from '@/utils/premiacoes'
 import { definirSeo } from '@/utils/seo'
+import { situacaoDoBolao } from '@/utils/bolao'
+import { anoDoOscar } from '@/utils/temas'
 
 const route = useRoute()
 const router = useRouter()
@@ -82,6 +84,12 @@ const temOutras = computed(() => categoriasDaEdicao.value.some((c) => !c.princip
 const naTela = computed(() => categoriasParaTela(edicao.value, premio.value, filtro.value))
 
 const comConta = computed(() => Boolean(conta.usuario) && historico.itens.length > 0)
+// o bolão do Oscar do ano em jogo (views/BolaoView.vue): o chamado no topo, para quem tem acesso
+const bolao = computed(() => {
+  if (premio.value.id !== 'oscar' || ano.value !== anoDoOscar() || !conta.acesso) return null
+  const situacao = situacaoDoBolao(ano.value)
+  return situacao ? { para: `/bolao/${ano.value}`, texto: situacao === 'fechado' ? 'Ver o placar do bolão' : 'Fazer o bolão' } : null
+})
 const visto = (obra) => Boolean(obra?.chave) && historico.jaAssistiu(obra.chave)
 const dublado = (obra) => Boolean(obra?.chave) && obrasDubladas.tem(obra)
 const progresso = computed(() => progressoDosIndicados(categoriasParaTela(edicao.value, premio.value, 'todas'), (chave) => historico.jaAssistiu(chave)))
@@ -126,6 +134,15 @@ const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
   </BarraFiltros>
 
   <div class="premios m-b-default">
+    <RouterLink v-if="bolao" :to="bolao.para" class="chamada-bolao d-flex align-center gap-default p-default radius-default m-b-md">
+      <span class="emoji" aria-hidden="true">🏆</span>
+      <span class="d-grid">
+        <strong>Bolão do Oscar {{ ano }}</strong>
+        <small class="txt-color-muted">Palpite em cada categoria e jogue com os amigos.</small>
+      </span>
+      <span class="btn primary radius-md smaller m-l-auto">{{ bolao.texto }}</span>
+    </RouterLink>
+
     <section v-if="edicao && comConta && progresso.total" class="progresso radius-default p-default" aria-label="Seu progresso">
       <p class="m-0"><strong class="txt-color-primary">{{ progresso.vistos }}</strong> de {{ progresso.total }} indicados vistos</p>
       <div class="barra-progresso grossa indicados-barra m-t-sx" role="progressbar" :aria-valuenow="porcento" aria-valuemin="0" aria-valuemax="100">
@@ -171,6 +188,9 @@ const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
 }
 .escolha-ano select { border: 0; background: transparent; color: var(--cream); font: inherit; font-weight: 700; padding: 8px; cursor: pointer; }
 .escolha-ano select option { background: var(--ink-2); }
+.chamada-bolao { border: 1px solid rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.08); color: inherit; text-decoration: none; }
+.chamada-bolao .emoji { font-size: 24px; }
+.chamada-bolao small { font-size: 13px; }
 .progresso { margin-bottom: 24px; background: rgba(var(--cream-rgb), 0.04); border: 1px solid rgba(var(--cream-rgb), 0.1); font-size: 14px; }
 .indicados-barra { --barra-transicao: width 0.4s; }
 .categoria + .categoria { margin-top: 40px; }
