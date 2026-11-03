@@ -72,8 +72,8 @@ test('abasDaPessoa: sem Atuação, as de dublagem vão para o fim', () => {
 test('opcoesAdminPessoa: o que aparece em cada caso', () => {
   const ids = (o) => opcoesAdminPessoa(o).map((x) => x.id)
   assert.deepEqual(ids({}), ['editar', 'desativar', 'sincronizar'])
-  assert.deepEqual(ids({ dublagens: 2 }), ['editar', 'desativar', 'sincronizar', 'nao-dublador', 'transferir', 'excluir'])
-  assert.deepEqual(ids({ semTmdb: true, dublagens: 2 }), ['editar', 'desativar', 'transferir', 'excluir'])
+  assert.deepEqual(ids({ dublagens: 2 }), ['editar', 'abordar', 'desativar', 'sincronizar', 'nao-dublador', 'transferir', 'excluir'])
+  assert.deepEqual(ids({ semTmdb: true, dublagens: 2 }), ['editar', 'abordar', 'desativar', 'transferir', 'excluir'])
   assert.equal(opcoesAdminPessoa({ desativada: true })[1].rotulo, 'Reativar nas buscas')
   assert.equal(opcoesAdminPessoa({ dublagens: 1 }).at(-1).perigo, true)
 })

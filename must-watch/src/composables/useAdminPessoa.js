@@ -1,7 +1,7 @@
 /*
  * As ações de admin da PessoaView (o "⋮" ao lado do nome): editar (complemento + perfil de
- * dublador), desativar nas buscas, sincronizar com o TMDB, "não é dublador", excluir dublador
- * e transferir dublagens. As opções do menu são regra pura: utils/pessoa.js.
+ * dublador), abordar (Divulgação → Contatos com ele), desativar nas buscas, sincronizar com o
+ * TMDB, "não é dublador", excluir dublador e transferir dublagens. As opções do menu são regra pura: utils/pessoa.js.
  *
  *   const admin = useAdminPessoa(usePessoa(...))
  *
@@ -160,6 +160,8 @@ export function useAdminPessoa(
   }))
   const ACOES = {
     editar: () => { completando.value = true },
+    // Contatos abre com ele: o gerador de mensagem, se já é contato; senão, achado em "No app"
+    abordar: () => router.push({ name: 'divulgacao', query: { aba: 'contatos', voz: String(route.params.id) } }),
     desativar: alternarDesativada,
     sincronizar: sincronizarComTmdb,
     'nao-dublador': naoEDublador,

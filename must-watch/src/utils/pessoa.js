@@ -171,6 +171,10 @@ export function abasDaPessoa({ rotulos, creditos = {}, dublados = 0, titulos = 0
 export function opcoesAdminPessoa({ desativada = false, semTmdb = false, dublagens = 0 } = {}) {
   return [
     { id: 'editar', icone: 'editar', rotulo: 'Editar', descricao: 'Foto, biografia, datas e perfil de dublador' },
+    dublagens && {
+      id: 'abordar', icone: 'envelope', rotulo: 'Abordar',
+      descricao: 'Abre Divulgação → Contatos com este dublador, para escrever a mensagem',
+    },
     {
       id: 'desativar',
       icone: 'desativar',

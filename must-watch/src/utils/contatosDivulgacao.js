@@ -201,6 +201,22 @@ export function vozesDaBusca(contatos = [], dubladores = [], busca = '', max = 6
   return buscarVozes(dubladores.filter((d) => d?.id && d.nome && !ja(d)), busca, max)
 }
 
+/*
+ * O "Abordar" da página do dublador (Contatos?voz=<id>): o contato dele, se já está na lista (pela
+ * página ligada ou pelo nome) → { contato }; senão, o nome para a busca, que o acha em "No app"
+ * → { busca }; id que não é de um dublador da lista → null.
+ */
+export function alvoDaVoz(contatos = [], dubladores = [], voz = '') {
+  const id = String(voz || '')
+  if (!id) return null
+  const ligado = contatos.find((c) => String(c.pessoaId || '') === id)
+  if (ligado) return { contato: ligado }
+  const d = dubladores.find((x) => String(x?.id) === id)
+  if (!d?.nome) return null
+  const mesmoNome = contatos.find((c) => normal(c.nome).trim() === normal(d.nome).trim())
+  return mesmoNome ? { contato: mesmoNome } : { busca: d.nome }
+}
+
 /* o contato novo a partir de uma sugestão (o formulário valida como qualquer outro) */
 export const contatoDaSugestao = (d) => ({
   nome: d.nome,

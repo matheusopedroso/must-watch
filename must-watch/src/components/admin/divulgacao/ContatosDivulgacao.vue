@@ -12,11 +12,12 @@
  * ser ligados de uma vez (a lista de dubladores que o app já guarda por 1 dia).
  * A busca também procura no app: um dublador que ainda não é contato aparece em "No app", e
  * "Adicionar e escrever" cria o contato (com a página ligada) e já abre a mensagem dele.
+ * Vindo do "Abordar" da página do dublador (?voz=<id>): abre a mensagem dele, ou o acha em "No app".
  * Regras: utils/contatosDivulgacao.js. Gravação: services/firebase/contatosDivulgacao.js
  * (1 consulta ao abrir, 1 gravação por mudança). Lista vazia: "Importar sugestões" (src/dados/contatosIniciais.js).
  */
 import { computed, nextTick, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { useDubladoresStore } from '@/stores/dubladores'
 import FormContato from '@/components/admin/divulgacao/FormContato.vue'
@@ -26,7 +27,7 @@ import SugestoesContatos from '@/components/admin/divulgacao/SugestoesContatos.v
 import VozesDoApp from '@/components/admin/divulgacao/VozesDoApp.vue'
 import * as repoContatosDivulgacao from '@/repositorios/contatosDivulgacao'
 import {
-  ETAPAS, TIPOS, comEvento, contatoDaSugestao, contagemPorEtapa, contatosVisiveis, diasDesde, entraramPeloConvite, horaDoFollowup, linkDaPagina, linkDoEstudio,
+  ETAPAS, TIPOS, alvoDaVoz, comEvento, contatoDaSugestao, contagemPorEtapa, contatosVisiveis, diasDesde, entraramPeloConvite, horaDoFollowup, linkDaPagina, linkDoEstudio,
   mudancaDeEtapa, paginasParaLigar, porcentagem, respostasPorModelo, rotuloDaPrioridade, rotuloDoTipo, textoDoEvento, vozesDaBusca,
 } from '@/utils/contatosDivulgacao'
 import { modeloPorId } from '@/utils/mensagensDivulgacao'
@@ -54,10 +55,26 @@ async function carregar() {
   }
   verificarConvites()
 }
-onMounted(() => {
-  carregar()
-  dubladores.carregar() // para ligar as páginas pelo nome (cache de 1 dia)
+onMounted(async () => {
+  const lista = Promise.resolve(dubladores.carregar()).catch(() => {}) // para ligar as páginas pelo nome (cache de 1 dia)
+  await carregar()
+  await lista
+  abrirDaPagina()
 })
+
+/* o "Abordar" da página do dublador (?voz=<id>): a mensagem dele, ou ele em "No app" */
+const route = useRoute()
+const router = useRouter()
+function abrirDaPagina() {
+  const voz = route.query.voz
+  if (!voz) return
+  const { voz: _usado, ...resto } = route.query
+  router.replace({ query: resto }) // atualizar a página não repete
+  const alvo = alvoDaVoz(contatos.value, dubladores.itens, voz)
+  if (alvo?.contato) escreverPara(alvo.contato)
+  else if (alvo?.busca) busca.value = alvo.busca
+  else ui.avisar('Esse dublador não está na lista de dubladores do app.')
+}
 
 /* quem usou o convite que recebeu vai sozinho para "Entrou no app" */
 async function verificarConvites() {

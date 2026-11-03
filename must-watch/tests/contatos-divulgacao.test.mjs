@@ -261,3 +261,14 @@ test('a busca dos Contatos procura no app: só quem ainda não é contato, com o
   assert.deepEqual(vozesDaBusca(contatos, dubladores, 'guilherme', 1).map((d) => d.id), ['1'])
   assert.deepEqual(vozesDaBusca([], [], 'guilherme'), [])
 })
+
+test('o "Abordar" da página do dublador: o contato dele (página ou nome), senão o nome para a busca', async () => {
+  const { alvoDaVoz } = await import('@/utils/contatosDivulgacao')
+  const contatos = [{ id: 'a', nome: 'Flora Paulita', pessoaId: '1' }, { id: 'b', nome: 'Ítalo Luiz' }]
+  const dubladores = [{ id: '1', nome: 'Flora Paulita' }, { id: '2', nome: 'Italo Luiz' }, { id: '3', nome: 'Guilherme Briggs' }]
+  assert.equal(alvoDaVoz(contatos, dubladores, '1').contato.id, 'a')
+  assert.equal(alvoDaVoz(contatos, dubladores, 2).contato.id, 'b') // pelo nome, sem acento
+  assert.deepEqual(alvoDaVoz(contatos, dubladores, '3'), { busca: 'Guilherme Briggs' })
+  assert.equal(alvoDaVoz(contatos, dubladores, '99'), null)
+  assert.equal(alvoDaVoz(contatos, dubladores, ''), null)
+})
