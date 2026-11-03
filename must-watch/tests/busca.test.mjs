@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   FILTROS_BUSCA, cartaoAtor, cartaoDiretor, cartaoDublador, filtrarMidias, juntarPagina, mesmoTermo, mostraGrupo,
-  mostraMidias, nadaEncontrado, separarMidias, subtituloDaBusca, termosDaBusca,
+  mostraMidias, nadaEncontrado, pessoasPrimeiro, separarMidias, subtituloDaBusca, termosDaBusca,
 } from '@/utils/busca'
 
 const m = (chave, tipo) => ({ chave, tipo })
@@ -77,4 +77,20 @@ test('cartões de pessoa: destino e detalhe', () => {
   assert.equal(cartaoAtor({ nome: 'Sem id' }).destino, null)
   assert.equal(cartaoDiretor({ id: 9, nome: 'Ana' }).destino, '/diretor/9')
   assert.equal(cartaoDiretor({ nome: 'Sem id' }).destino, null)
+})
+
+test('ordem: filmes e séries no topo; as pessoas sobem só quando a busca é o nome de alguém e de nenhum título', () => {
+  // um título: os títulos ficam em cima
+  assert.equal(pessoasPrimeiro('matrix', { pessoas: [], titulos: ['Matrix', 'Matrix Reloaded'] }), false)
+  // o nome de um dublador: as pessoas sobem (com acento, caixa ou o sobrenome pela metade)
+  assert.equal(pessoasPrimeiro('Wendel Bezerra', { pessoas: ['Wendel Bezerra'], titulos: ['Wendell & Wild'] }), true)
+  assert.equal(pessoasPrimeiro('wendel bez', { pessoas: ['Wendel Bezerra'], titulos: [] }), true)
+  assert.equal(pessoasPrimeiro('marcio simoes', { pessoas: ['Márcio Simões'], titulos: [] }), true)
+  // o personagem que também é título ("Batman"): os títulos ganham
+  assert.equal(pessoasPrimeiro('batman', { pessoas: ['Batman'], titulos: ['Batman', 'Batman Begins'] }), false)
+  assert.equal(pessoasPrimeiro('goku', { pessoas: ['Goku'], titulos: ['Dragon Ball Z'] }), true)
+  // uma palavra só não vale pela metade ("wen" não sobe o Wendel); curto demais, nunca
+  assert.equal(pessoasPrimeiro('wendel', { pessoas: ['Wendel Bezerra'], titulos: [] }), false)
+  assert.equal(pessoasPrimeiro('ab', { pessoas: ['Ab'], titulos: [] }), false)
+  assert.equal(pessoasPrimeiro('', {}), false)
 })

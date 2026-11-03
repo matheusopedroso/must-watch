@@ -26,3 +26,16 @@
   font-size: 18px;
   font-weight: 700;
 }
+
+/* Busca: o título de cada grupo ("Filmes", "Dubladores"…), à esquerda na largura do conteúdo (como
+   as categorias das Premiações), e o espaço entre os grupos (views/BuscaView.vue e
+   components/busca/PessoasDaBusca.vue) */
+.busca-secao {
+  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
+  margin: 8px auto 16px;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--cream);
+}
+.busca-grupo { margin-bottom: 40px; }

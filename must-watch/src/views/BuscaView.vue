@@ -15,7 +15,7 @@ import { useFiltroDublagem } from '@/composables/useFiltroDublagem'
 import ChipDublagem from '@/components/ChipDublagem.vue'
 import {
   FILTROS_BUSCA as FILTROS, cartaoAtor, cartaoDiretor, cartaoDublador, filtrarMidias, mesmoTermo,
-  mostraGrupo, mostraMidias, nadaEncontrado as nadaNaBusca, subtituloDaBusca,
+  mostraGrupo, mostraMidias, nadaEncontrado as nadaNaBusca, pessoasPrimeiro, subtituloDaBusca,
 } from '@/utils/busca'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
@@ -23,8 +23,7 @@ import TopoPagina from '@/components/TopoPagina.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
 import BotaoCarregarMais from '@/components/BotaoCarregarMais.vue'
 import RecentesBusca from '@/components/busca/RecentesBusca.vue'
-import PessoasEncontradas from '@/components/busca/PessoasEncontradas.vue'
-import PersonagensEncontrados from '@/components/busca/PersonagensEncontrados.vue'
+import PessoasDaBusca from '@/components/busca/PessoasDaBusca.vue'
 import RespostaBusca from '@/components/busca/RespostaBusca.vue'
 
 /*
@@ -110,6 +109,14 @@ const nadaEncontrado = computed(() => !mostrarResposta.value && nadaNaBusca(esta
 const cartoesDubladores = computed(() => dubladores.value.map((d) => cartaoDublador(d, pessoasStore.fotoFinal(d.id, d.foto))))
 const cartoesAtores = computed(() => atores.value.map(cartaoAtor))
 const cartoesDiretores = computed(() => diretores.value.map(cartaoDiretor))
+// as pessoas da busca (components/busca/PessoasDaBusca.vue) e se elas sobem acima dos títulos
+const pessoasDaBusca = computed(() => ({
+  mostrar, personagens: personagens.value, dubladores: cartoesDubladores.value, atores: cartoesAtores.value, diretores: cartoesDiretores.value,
+}))
+const pessoasAntes = computed(() => pessoasPrimeiro(texto.value, {
+  pessoas: [...personagens.value.map((p) => p.personagem), ...dubladores.value, ...atores.value, ...diretores.value].map((p) => p?.nome ?? p),
+  titulos: [...filmesVisiveis.value, ...seriesVisiveis.value].map((m) => m.titulo),
+}))
 
 /* ── início: em alta esta semana ────────────────────────────────────────────── */
 
@@ -195,7 +202,7 @@ onMounted(carregarEmAlta)
         <IconeApp nome="seta-direita" class="atalho-seta" />
       </RouterLink>
     </nav>
-    <p class="secao">Em alta esta semana</p>
+    <p class="busca-secao">Em alta esta semana</p>
     <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="emAltaVisiveis" :esqueletos="carregandoEmAlta ? 6 : 0" />
   </template>
 
@@ -212,42 +219,24 @@ onMounted(carregarEmAlta)
     <!-- a pergunta entendida ("filmes com a voz do Briggs", "dublado pela Delart"): a resposta no topo -->
     <RespostaBusca v-if="mostrarResposta" :resposta="resposta" :midias="midiasDaResposta" />
 
-    <!-- pessoas primeiro: são faixas baixas (uma linha de cartões) e, buscando um nome, é o que se quer;
-         buscando um título, quase sempre vêm vazias e nem aparecem -->
-    <!-- "quem dubla o Goku?": o personagem, a obra e as vozes (abre o título no Elenco) -->
-    <section v-if="mostrar('personagem') && personagens.length" class="entidades">
-      <p class="secao">Personagens</p>
-      <PersonagensEncontrados :itens="personagens" />
-    </section>
+    <!-- filmes e séries no topo; as pessoas logo depois, ou antes quando a busca é o nome de alguém
+         e de nenhum título ("Wendel Bezerra", "Goku"): utils/busca.js → pessoasPrimeiro -->
+    <PessoasDaBusca v-if="pessoasAntes" v-bind="pessoasDaBusca" />
 
-    <!-- dubladores brasileiros: abre a página com todos os trabalhos de dublagem -->
-    <section v-if="mostrar('dublador') && dubladores.length" class="entidades">
-      <p class="secao">Dubladores</p>
-      <PessoasEncontradas :itens="cartoesDubladores" rotulo="Dubladores" />
-    </section>
-
-    <section v-if="mostrar('ator') && atores.length" class="entidades">
-      <p class="secao">Atores</p>
-      <PessoasEncontradas :itens="cartoesAtores" rotulo="Atores" />
-    </section>
-
-    <section v-if="mostrar('diretor') && diretores.length" class="entidades">
-      <p class="secao">Diretores</p>
-      <PessoasEncontradas :itens="cartoesDiretores" rotulo="Diretores" />
-    </section>
-
-    <section v-if="mostrar('filme') && filmesVisiveis.length" class="resultado-grupo">
-      <p class="secao">Filmes</p>
+    <section v-if="mostrar('filme') && filmesVisiveis.length" class="busca-grupo">
+      <p class="busca-secao">Filmes</p>
       <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="filmesVisiveis" />
     </section>
 
-    <section v-if="mostrar('serie') && seriesVisiveis.length" class="resultado-grupo">
-      <p class="secao">Séries</p>
+    <section v-if="mostrar('serie') && seriesVisiveis.length" class="busca-grupo">
+      <p class="busca-secao">Séries</p>
       <GradeMidias formato-fixo="poster" densidade-fixa="padrao" :midias="seriesVisiveis" />
     </section>
 
-    <section v-if="mostrar('termo') && termos.length" class="entidades">
-      <p class="secao">Termos</p>
+    <PessoasDaBusca v-if="!pessoasAntes" v-bind="pessoasDaBusca" />
+
+    <section v-if="mostrar('termo') && termos.length" class="busca-grupo">
+      <p class="busca-secao">Termos</p>
       <div class="termos-lista">
         <button
           v-for="termo in termos"
@@ -263,8 +252,8 @@ onMounted(carregarEmAlta)
       </div>
     </section>
 
-    <section v-if="mostrar('termo') && termoSelecionado" class="resultado-especial">
-      <p class="secao">Títulos de {{ termoSelecionado.nome }}</p>
+    <section v-if="mostrar('termo') && termoSelecionado" class="busca-grupo">
+      <p class="busca-secao">Títulos de {{ termoSelecionado.nome }}</p>
       <GradeMidias v-if="!carregandoTermo && obrasTermoVisiveis.length" formato-fixo="poster" densidade-fixa="padrao" :midias="obrasTermoVisiveis" />
       <GradeMidias v-else-if="carregandoTermo" densidade-fixa="padrao" :esqueletos="6" />
       <p v-else class="aviso-filtro">Nenhum título desse tipo para este termo.</p>
@@ -379,20 +368,6 @@ onMounted(carregarEmAlta)
   .atalho-texto strong { font-size: var(--texto-min); font-weight: 600; line-height: 1.2; color: rgba(var(--cream-rgb), 0.86); }
   .atalho-texto small, .atalho-seta, .nome-longo { display: none; }
   .nome-curto { display: inline; }
-}
-/* o título de cada grupo, à esquerda na largura do conteúdo (como as categorias das Premiações) */
-.secao {
-  width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
-  margin: 8px auto 16px;
-  font-family: var(--display);
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--cream);
-}
-.resultado-grupo,
-.entidades,
-.resultado-especial {
-  margin-bottom: 40px;
 }
 .termos-lista {
   width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));

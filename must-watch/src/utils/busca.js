@@ -1,13 +1,14 @@
 /*
  * A tela de Busca (BuscaView), na parte que é só REGRA: os filtros, o que cada filtro mostra,
- * o subtítulo, o "nada encontrado", juntar páginas e os cartões de pessoa. Quem consulta é
- * composables/useBusca.js. Testes em tests/busca.test.mjs.
+ * o subtítulo, o "nada encontrado", juntar páginas, a ordem das seções e os cartões de pessoa.
+ * Quem consulta é composables/useBusca.js. Testes em tests/busca.test.mjs.
  *
  * As contagens usadas aqui têm as mesmas chaves dos filtros:
  *   { filme, serie, dublador, ator, diretor, termo }   (filme e serie: já filtrados)
  */
 import { plural } from '@/utils/midia'
 import { rotaPessoa } from '@/utils/rotasPessoa'
+import { paraComparar } from '@/utils/texto'
 
 export const FILTROS_BUSCA = [
   { id: 'todos', rotulo: 'Tudo' },
@@ -81,6 +82,23 @@ export function juntarPagina({ filmes = [], series = [] }, midias = []) {
 }
 
 /* gêneros (lista fixa, sem consulta) primeiro; depois as palavras-chave do TMDB */
+/*
+ * A ordem das seções: filmes e séries no topo, as pessoas (personagens, dubladores, atores,
+ * diretores) logo depois. A exceção é quando a busca é o nome de alguém e de nenhum título
+ * ("Wendel Bezerra", "Goku"): aí as pessoas sobem. "Bate" = o nome igual ao digitado, ou começando
+ * por ele quando há mais de uma palavra ("wendel bez" → Wendel Bezerra); sem acento e sem caixa.
+ *   pessoasPrimeiro('wendel bezerra', { pessoas: ['Wendel Bezerra'], titulos: ['Wendel'] }) → true
+ */
+export function pessoasPrimeiro(texto, { pessoas = [], titulos = [] } = {}) {
+  const busca = paraComparar(texto)
+  if (busca.length < 3) return false
+  const bate = (nome) => {
+    const n = paraComparar(nome)
+    return n === busca || (busca.includes(' ') && n.startsWith(busca))
+  }
+  return pessoas.some(bate) && !titulos.some(bate)
+}
+
 export const termosDaBusca = (generos = [], palavras = []) => [...generos, ...palavras.map((k) => ({ ...k, tipo: 'keyword' }))]
 
 export const mesmoTermo = (a, b) => Boolean(a && b) && a.tipo === b.tipo && a.id === b.id
