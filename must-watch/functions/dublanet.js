@@ -12,9 +12,11 @@ const MAX_BYTES = 1_500_000
 
 function registrar(exports, { REGION_OPTIONS }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { authRequired } = require('./comum')
 
   exports.fichaDublanet = onCall({ ...REGION_OPTIONS, timeoutSeconds: 30, memory: '256MiB', maxInstances: 2 }, async (request) => {
-    const token = request.auth?.token || {}
+    authRequired(request)
+    const token = request.auth.token || {}
     if (token.admin !== true && token.editor !== true) throw new HttpsError('permission-denied', 'Só para quem edita a dublagem.')
     const tid = Number(request.data?.tid)
     if (!Number.isInteger(tid) || tid <= 0 || tid > 999_999_999) throw new HttpsError('invalid-argument', 'Link do DubLanet inválido.')

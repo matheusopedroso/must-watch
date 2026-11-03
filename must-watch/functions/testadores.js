@@ -80,11 +80,12 @@ function resumoDoEditor(dados, agora = Date.now()) {
 }
 
 function registrar(exports, { db, REGION_OPTIONS }) {
-  const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { onCall } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
   const { getAuth } = require('firebase-admin/auth')
 
   exports.testadores = onCall({ ...REGION_OPTIONS, timeoutSeconds: 120, memory: '512MiB' }, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin vê os testadores.')
+    adminRequired(request, 'Só o admin vê os testadores.')
     const agora = Date.now()
     const resgates = resgatesDosConvites((await db.collection('convites').get()).docs)
     const uids = resgates.map((r) => r.uid)

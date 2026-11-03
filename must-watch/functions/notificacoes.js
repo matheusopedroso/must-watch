@@ -469,6 +469,7 @@ async function executarAvisos(db, messaging, logger, {
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onSchedule } = require('firebase-functions/v2/scheduler')
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
   const { defineSecret } = require('firebase-functions/params')
   const { getMessaging } = require('firebase-admin/messaging')
   const { logger } = require('firebase-functions')
@@ -494,8 +495,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
    * novo em alguma série. Só atinge quem clicou.
    */
   exports.avisosTesteMeusAparelhos = onCall(REGION_OPTIONS, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin pode testar os avisos.')
-    const uid = request.auth.uid
+    const uid = adminRequired(request, 'Só o admin pode testar os avisos.')
     const aparelhos = await aparelhosDoUsuario(db, uid)
     if (!aparelhos.length) return { enviados: 0, removidos: 0, dispositivos: [], semAparelhos: true }
     const r = await enviar(db, getMessaging(), soOsTokens(aparelhos), {
@@ -518,7 +518,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
   // admin: mostra o que sairia agora (sem enviar), ou envia na hora com { enviar: true }
   exports.avisosTeste = onCall(opcoes, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin pode testar os avisos.')
+    adminRequired(request, 'Só o admin pode testar os avisos.')
     try {
       return await executarAvisos(db, getMessaging(), logger, {
         chaveTmdb: TMDB_KEY.value(),

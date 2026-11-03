@@ -282,9 +282,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const { FieldValue } = require('firebase-admin/firestore')
   const TMDB_KEY = defineSecret('TMDB_KEY') // a mesma do app
 
-  const exigirAdmin = (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin.')
-  }
+  const { adminRequired, authRequired } = require('./comum')
   /* editor ligado e sem pressa: o intervalo vale antes de qualquer consulta, e a tentativa fica anotada */
   async function editorAtivo(uid, campo = 'ultimaTentativa') {
     if (!uid) throw new HttpsError('unauthenticated', 'Entre com a sua conta.')
@@ -305,7 +303,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
   /* admin: liga/desliga o editor e o limite por dia (sem limite no pedido, mantém o que já tinha) */
   exports.definirEditor = onCall(REGION_OPTIONS, async (request) => {
-    exigirAdmin(request)
+    adminRequired(request)
     const uid = String(request.data?.uid || '')
     if (!uid || uid.includes('/')) throw new HttpsError('invalid-argument', 'Informe a pessoa.')
     const ativo = request.data?.ativo === true
@@ -327,7 +325,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const { logger } = require('firebase-functions')
 
   exports.salvarDublagemEditor = onCall({ ...REGION_OPTIONS, timeoutSeconds: 60, secrets: [TMDB_KEY] }, async (request) => {
-    const uid = request.auth?.uid
+    const uid = authRequired(request)
     const d = request.data || {}
     const chave = String(d.chave || '')
     if (!ehChaveObra(chave)) throw new HttpsError('invalid-argument', 'Obra inválida.')
@@ -411,7 +409,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
    * O "antes" é o do banco e os atores vêm do TMDB; do editor, só o que ele quer que fique.
    */
   exports.pedirExclusaoEditor = onCall({ ...REGION_OPTIONS, secrets: [TMDB_KEY] }, async (request) => {
-    const uid = request.auth?.uid
+    const uid = authRequired(request)
     const d = request.data || {}
     const tipo = ['atores', 'ficha', 'obra'].includes(d.tipo) ? d.tipo : null
     const chave = String(d.chave || '')

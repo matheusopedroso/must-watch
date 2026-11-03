@@ -9,7 +9,7 @@
 const { getAuth } = require('firebase-admin/auth')
 const { onCall, HttpsError } = require('firebase-functions/v2/https')
 const { PLANOS_VALIDOS, PLANO_PADRAO } = require('./planos')
-const { authRequired } = require('./comum')
+const { adminRequired, authRequired } = require('./comum')
 
 let db // o Firestore, que chega pelo registrar
 
@@ -84,10 +84,7 @@ function registrar(exports, { db: banco, REGION_OPTIONS }) {
    * pedir o token com força — por isso o app tem o "Atualizar conta".
    */
   exports.definirPlano = onCall(REGION_OPTIONS, async (request) => {
-    authRequired(request)
-    if (request.auth?.token?.admin !== true) {
-      throw new HttpsError('permission-denied', 'Só o admin define planos.')
-    }
+    adminRequired(request, 'Só o admin define planos.')
 
     const email = String(request.data?.email || '').trim().toLowerCase().slice(0, 200)
     const plano = String(request.data?.plano || '').trim()

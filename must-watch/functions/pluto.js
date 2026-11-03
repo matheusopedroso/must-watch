@@ -219,6 +219,7 @@ async function registrarFalha(db, erro) {
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onSchedule } = require('firebase-functions/v2/scheduler')
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
   const { defineSecret } = require('firebase-functions/params')
   const { logger } = require('firebase-functions')
   // mesma chave do app (VITE_TMDB_KEY): firebase functions:secrets:set TMDB_KEY
@@ -237,7 +238,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
   // admin: atualiza na hora (botão no painel)
   exports.plutoAtualizar = onCall(opcoes, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin pode atualizar a grade.')
+    adminRequired(request, 'Só o admin pode atualizar a grade.')
     try {
       return await atualizarGrade(db, logger, { chaveTmdb: TMDB_KEY.value() })
     } catch (erro) {

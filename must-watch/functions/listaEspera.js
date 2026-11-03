@@ -106,6 +106,7 @@ const temGoogle = (usuario) => (usuario?.providerData || []).some((p) => p.provi
 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
   const { onDocumentCreated } = require('firebase-functions/v2/firestore')
   const { defineSecret } = require('firebase-functions/params')
   const { getAuth } = require('firebase-admin/auth')
@@ -113,7 +114,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const RESEND_API_KEY = defineSecret('RESEND_API_KEY')
 
   exports.aprovarPedidoConvite = onCall({ ...REGION_OPTIONS, secrets: [RESEND_API_KEY] }, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin aprova pedidos.')
+    adminRequired(request, 'Só o admin aprova pedidos.')
     const uid = String(request.data?.uid || '').trim()
     if (!uid || uid.length > 128) throw new HttpsError('invalid-argument', 'Pedido inválido.')
 

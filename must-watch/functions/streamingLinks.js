@@ -63,8 +63,8 @@ function opcoesDoShow(show, pais = 'br') {
 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { acessoRequired } = require('./comum')
   const { defineSecret } = require('firebase-functions/params')
-  const { temAcesso } = require('./acesso')
   const SA_RAPIDAPI_KEY = defineSecret('SA_RAPIDAPI_KEY')
 
   // quantas consultas sobram no mês (o cabeçalho da última resposta), lido 1 vez por instância
@@ -75,7 +75,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   }
 
   exports.ondeAssistirLinks = onCall({ ...REGION_OPTIONS, secrets: [SA_RAPIDAPI_KEY], timeoutSeconds: 20 }, async (request) => {
-    if (!request.auth?.uid || !temAcesso(request.auth.token)) throw new HttpsError('permission-denied', 'Sem acesso ao Must Watch.')
+    acessoRequired(request, 'Sem acesso ao Must Watch.')
     const tipo = request.data?.tipo === 'serie' ? 'serie' : request.data?.tipo === 'filme' ? 'filme' : null
     const id = Number(request.data?.id)
     if (!tipo || !Number.isInteger(id) || id <= 0) throw new HttpsError('invalid-argument', 'Título inválido.')

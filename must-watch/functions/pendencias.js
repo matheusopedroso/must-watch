@@ -95,7 +95,8 @@ async function conferirPendencias(db, chaveTmdb, { FieldValue, logger = console,
 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onSchedule } = require('firebase-functions/v2/scheduler')
-  const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { onCall } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
   const { defineSecret } = require('firebase-functions/params')
   const { logger } = require('firebase-functions')
   const { FieldValue } = require('firebase-admin/firestore')
@@ -113,7 +114,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
   // admin: conferir agora (Admin → Auditoria → Pendências da importação)
   exports.pendenciasAgora = onCall(opcoes, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin.')
+    adminRequired(request)
     return conferirPendencias(db, TMDB_KEY.value(), { FieldValue, logger })
   })
 }

@@ -58,10 +58,11 @@ const lerObrasDubladas = (doc) => new Set(doc?.versao === 1 && typeof doc.obras 
 const uidDe = (snap) => snap.ref.parent.parent?.id || null
 
 function registrar(exports, { db, REGION_OPTIONS }) {
-  const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { onCall } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
 
   exports.demandaDeDublagem = onCall({ ...REGION_OPTIONS, timeoutSeconds: 120, memory: '512MiB' }, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin vê a demanda de dublagem.')
+    adminRequired(request, 'Só o admin vê a demanda de dublagem.')
     const [listasSnap, historicoSnap, configSnap, indice] = await Promise.all([
       db.collectionGroup('listas').get(),
       db.collectionGroup('historico').get(),

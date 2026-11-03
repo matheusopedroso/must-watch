@@ -76,14 +76,14 @@ async function dadosDoVideo(videoId) {
 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { acessoRequired, adminRequired } = require('./comum')
   const { defineSecret } = require('firebase-functions/params')
   const { logger } = require('firebase-functions')
-  const { temAcesso } = require('./acesso')
   const { idDoVideoYoutube } = require('./gerado/dublagem.cjs')
   const YOUTUBE_KEY = defineSecret('YOUTUBE_KEY')
 
   exports.trailerDublado = onCall({ ...REGION_OPTIONS, secrets: [YOUTUBE_KEY] }, async (request) => {
-    if (!request.auth?.uid || !temAcesso(request.auth.token)) throw new HttpsError('permission-denied', 'Sem acesso ao Must Watch.')
+    acessoRequired(request, 'Sem acesso ao Must Watch.')
     const d = request.data || {}
     if (!chaveValida(d.chave)) throw new HttpsError('invalid-argument', 'Título inválido.')
     const titulo = String(d.titulo || '').slice(0, 200)
@@ -115,7 +115,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
   /* admin: { chave, url } cola o trailer dublado; { chave, url: null } tira (e a busca automática não volta) */
   exports.definirTrailerDublado = onCall(REGION_OPTIONS, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin.')
+    adminRequired(request)
     const d = request.data || {}
     if (!chaveValida(d.chave)) throw new HttpsError('invalid-argument', 'Título inválido.')
     const ref = db.collection('trailersDublados').doc(d.chave)

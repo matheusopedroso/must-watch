@@ -27,12 +27,12 @@ function conferirEditor(antes, depois) {
 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { authRequired, ehAdmin } = require('./comum')
   const { FieldValue } = require('firebase-admin/firestore')
 
   exports.salvarAmostrasVoz = onCall({ ...REGION_OPTIONS, maxInstances: 5 }, async (request) => {
-    const uid = request.auth?.uid
-    if (!uid) throw new HttpsError('unauthenticated', 'Entre com a sua conta.')
-    const admin = request.auth.token?.admin === true
+    const uid = authRequired(request)
+    const admin = ehAdmin(request)
     const pessoaId = String(request.data?.pessoaId || '')
     const brutas = request.data?.amostras
     if (!ID_PESSOA.test(pessoaId) || !Array.isArray(brutas) || brutas.length > MAX_AMOSTRAS * 2) {

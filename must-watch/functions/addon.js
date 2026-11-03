@@ -174,6 +174,7 @@ function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
   const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https')
   const { getAuth } = require('firebase-admin/auth')
   const { temAcesso } = require('./acesso')
+  const { acessoRequired } = require('./comum')
   const { planoDoPedido } = require('./planos')
 
   /* ─── o plano libera? (a matriz do admin, com o padrão: só os planos pagos) ─── */
@@ -359,8 +360,7 @@ function registrar(exports, { db, REGION_OPTIONS, TMDB_KEY }) {
    * que o próprio app lê para mostrar.
    */
   exports.addonLink = onCall(REGION_OPTIONS, async (request) => {
-    const uid = request.auth?.uid
-    if (!uid || !temAcesso(request.auth.token)) throw new HttpsError('permission-denied', 'Sem acesso ao Must Watch.')
+    const uid = acessoRequired(request, 'Sem acesso ao Must Watch.')
     const acao = request.data?.acao
     if (acao !== 'gerar' && acao !== 'desligar') throw new HttpsError('invalid-argument', 'Ação desconhecida.')
     if (acao === 'gerar' && !(await planoLibera(planoDoPedido(request)))) {

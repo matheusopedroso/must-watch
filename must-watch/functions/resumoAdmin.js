@@ -90,7 +90,8 @@ async function calcularResumo(db, agora = Date.now()) {
 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onSchedule } = require('firebase-functions/v2/scheduler')
-  const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { onCall } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
   const { logger } = require('firebase-functions')
 
   // todo dia cedo: o painel já abre com o dia anterior fechado
@@ -105,7 +106,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
   // admin: "Atualizar agora" na Visão geral
   exports.resumoAdminAgora = onCall({ ...REGION_OPTIONS, timeoutSeconds: 60 }, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin.')
+    adminRequired(request)
     return calcularResumo(db)
   })
 }

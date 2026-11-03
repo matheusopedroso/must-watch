@@ -117,7 +117,8 @@ async function conferirFalecimentos(db, { gravar = true, agora = Date.now() } = 
 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onSchedule } = require('firebase-functions/v2/scheduler')
-  const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { onCall } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
   const { logger } = require('firebase-functions')
   const { avisarAdmins } = require('./avisosAdmin')
 
@@ -136,7 +137,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
   // admin: { gravar: false } só mostra o que faria; { gravar: true } marca na hora
   exports.falecimentosAgora = onCall({ ...REGION_OPTIONS, timeoutSeconds: 300 }, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin.')
+    adminRequired(request)
     const r = await conferirFalecimentos(db, { gravar: request.data?.gravar === true })
     if (request.data?.gravar === true) await avisarAdmin(r)
     return r

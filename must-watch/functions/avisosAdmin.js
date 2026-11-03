@@ -128,7 +128,8 @@ async function avisarAdmins(db, tipo, mensagem, autorUid = '') {
 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onDocumentCreated } = require('firebase-functions/v2/firestore')
-  const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { onCall } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
   const refPreferencias = () => db.collection(DOC_PREFERENCIAS[0]).doc(DOC_PREFERENCIAS[1])
 
   const avisar = (tipo, dados, autorUid) => avisarAdmins(db, tipo, mensagemAdmin(tipo, dados), autorUid)
@@ -143,8 +144,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
   /* admin: lê ({}) ou grava ({ preferencias }) as próprias preferências; devolve se há aparelho */
   exports.avisosAdminPreferencias = onCall(REGION_OPTIONS, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin.')
-    const uid = request.auth.uid
+    const uid = adminRequired(request)
     const ref = refPreferencias()
     if (request.data?.preferencias && typeof request.data.preferencias === 'object') {
       await ref.set({ uids: { [uid]: limparPreferencias(request.data.preferencias) } }, { merge: true })

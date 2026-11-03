@@ -6,7 +6,7 @@
  * Registrado pelo index.js (registrar), com o Firestore (para conferir se o editor está ativo).
  */
 const { onCall, HttpsError } = require('firebase-functions/v2/https')
-const { USER_AGENT, authRequired } = require('./comum')
+const { USER_AGENT, adminRequired, authRequired, ehAdmin } = require('./comum')
 
 let db // o Firestore, que chega pelo registrar
 
@@ -49,9 +49,9 @@ function registrar(exports, { db: banco, REGION_OPTIONS }) {
   exports.dublagemWiki = onCall({ ...REGION_OPTIONS, timeoutSeconds: 30 }, async (request) => {
     authRequired(request)
     // o editor também lê a wiki (só leitura: gravar passa por salvarDublagemEditor, em editores.js)
-    if (request.auth?.token?.admin !== true) {
+    if (!ehAdmin(request)) {
       // editor desligado perde na hora (a claim só sai do token na próxima renovação)
-      const ativo = request.auth?.token?.editor === true && (await db.doc(`editores/${request.auth.uid}`).get()).data()?.ativo === true
+      const ativo = request.auth.token?.editor === true && (await db.doc(`editores/${request.auth.uid}`).get()).data()?.ativo === true
       if (!ativo) throw new HttpsError('permission-denied', 'Só administradores e editores podem importar dublagens.')
     }
 
@@ -93,7 +93,7 @@ function registrar(exports, { db: banco, REGION_OPTIONS }) {
      * (components/pessoa/ModalAmostrasVoz.vue → "Puxar da Dublagem Wiki").
      */
     if (acao === 'audio') {
-      if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin.')
+      adminRequired(request)
       const arquivo = String(request.data?.arquivo || '').trim().replace(/^(Arquivo|File):/i, '').slice(0, 300)
       if (!/\.(ogg|oga|mp3|wav|m4a|flac|opus)$/i.test(arquivo)) throw new HttpsError('invalid-argument', 'Arquivo de áudio inválido.')
       const dados = await consultarDublagemWiki({ action: 'query', titles: `File:${arquivo}`, prop: 'imageinfo', iiprop: 'url|size' })

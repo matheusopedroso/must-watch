@@ -10,10 +10,11 @@
 const VALORES = { organizar: 'organizar', dublagem: 'dublagem', ambos: 'ambos', semEscolha: '' }
 
 function registrar(exports, { db, REGION_OPTIONS }) {
-  const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { onCall } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
 
   exports.resumoDoFoco = onCall(REGION_OPTIONS, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin vê o resumo do foco.')
+    adminRequired(request, 'Só o admin vê o resumo do foco.')
     const grupo = db.collectionGroup('configuracoes')
     const pares = await Promise.all(Object.entries(VALORES).map(async ([chave, valor]) => {
       const snap = await grupo.where('foco', '==', valor).count().get()

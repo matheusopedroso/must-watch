@@ -58,11 +58,11 @@ async function planoLibera(db, plano) {
 
 function registrar(exports, { db, REGION_OPTIONS, OMDB_KEY }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
-  const { temAcesso } = require('./acesso')
+  const { acessoRequired } = require('./comum')
   const { planoDoPedido } = require('./planos')
 
   exports.notasImdbEpisodios = onCall({ ...REGION_OPTIONS, secrets: [OMDB_KEY] }, async (request) => {
-    if (!request.auth?.uid || !temAcesso(request.auth.token)) throw new HttpsError('permission-denied', 'Sem acesso ao Must Watch.')
+    acessoRequired(request, 'Sem acesso ao Must Watch.')
     if (!(await planoLibera(db, planoDoPedido(request)))) {
       throw new HttpsError('permission-denied', 'As notas do IMDb por episódio são do plano pago.')
     }

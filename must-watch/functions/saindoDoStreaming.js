@@ -191,6 +191,7 @@ async function atualizarChegadas(db, chave, agora = Date.now()) {
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onSchedule } = require('firebase-functions/v2/scheduler')
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
   const { defineSecret } = require('firebase-functions/params')
   const { logger } = require('firebase-functions')
   const SA_RAPIDAPI_KEY = defineSecret('SA_RAPIDAPI_KEY')
@@ -218,7 +219,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
   // admin: gerar agora (logo depois do deploy, sem esperar a rotina) — saídas e chegadas
   exports.saindoDoStreamingAgora = onCall(opcoes, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin.')
+    adminRequired(request)
     try {
       const saidas = await atualizarSaindo(db, SA_RAPIDAPI_KEY.value())
       if (saidas.pulou) return saidas

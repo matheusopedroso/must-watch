@@ -53,11 +53,12 @@ async function ultimoUsoDasContas(auth, uids) {
 }
 
 function registrar(exports, { db, REGION_OPTIONS }) {
-  const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { onCall } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
   const { getAuth } = require('firebase-admin/auth')
 
   exports.resumoDosConvites = onCall(REGION_OPTIONS, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin vê o resumo dos convites.')
+    adminRequired(request, 'Só o admin vê o resumo dos convites.')
     const snap = await db.collection('convites').get()
     const resgates = resgatesDosConvites(snap.docs)
     const ultimoUso = await ultimoUsoDasContas(getAuth(), resgates.map((r) => r.uid))

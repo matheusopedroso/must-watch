@@ -9,7 +9,7 @@ const crypto = require('node:crypto')
 const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https')
 const { defineSecret, defineString } = require('firebase-functions/params')
 const { esperaRestanteComMatriz, planoDoPedido } = require('./planos')
-const { USER_AGENT, authRequired, acessoRequired } = require('./comum')
+const { USER_AGENT, adminRequired, authRequired, acessoRequired } = require('./comum')
 const {
   VERSAO: VERSAO_TRAKT,
   agruparHistorico,
@@ -749,8 +749,7 @@ function registrar(exports, { db: banco, REGION_OPTIONS, TMDB_KEY }) {
 
   // admin: a sonda acima, só para a conta de quem chama. Não escreve nada.
   exports.traktDiagnostico = onCall({ ...REGION_OPTIONS, secrets: TRAKT_SECRETS, timeoutSeconds: 120 }, async (request) => {
-    const uid = authRequired(request)
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin pode ver o diagnóstico.')
+    const uid = adminRequired(request, 'Só o admin pode ver o diagnóstico.')
     try {
       return await diagnosticoTrakt(uid)
     } catch (error) {

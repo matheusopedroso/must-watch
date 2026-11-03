@@ -168,6 +168,7 @@ const OPCOES = { timeoutSeconds: 540, memory: '2GiB' }
 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
   const { onSchedule } = require('firebase-functions/v2/scheduler')
   const { logger } = require('firebase-functions')
 
@@ -178,7 +179,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
   // admin: gerar agora (sem esperar o domingo); lê as quatro coleções inteiras
   exports.copiaSegurancaAgora = onCall({ ...REGION_OPTIONS, ...OPCOES }, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin.')
+    adminRequired(request)
     try {
       const r = await copiarEAnotar(db, 'manual', logger)
       return { arquivo: r.arquivo, resumo: r.resumo, bytes: r.bytes, leituras: r.leituras }

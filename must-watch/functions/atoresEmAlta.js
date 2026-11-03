@@ -71,7 +71,8 @@ async function atualizarAtoresEmAlta(db, chaveTmdb, agora = Date.now()) {
 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onSchedule } = require('firebase-functions/v2/scheduler')
-  const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { onCall } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
   const { defineSecret } = require('firebase-functions/params')
   const { logger } = require('firebase-functions')
   const TMDB_KEY = defineSecret('TMDB_KEY')
@@ -87,7 +88,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
 
   // admin: gerar agora (sem esperar o dia seguinte ao deploy)
   exports.atoresEmAltaAgora = onCall(opcoes, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin.')
+    adminRequired(request)
     return { atores: await atualizarAtoresEmAlta(db, TMDB_KEY.value()) }
   })
 }

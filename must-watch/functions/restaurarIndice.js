@@ -98,6 +98,7 @@ function agruparPorDublador(prontas = []) {
 
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onCall, HttpsError } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
   const { defineSecret } = require('firebase-functions/params')
   const TMDB_KEY = defineSecret('TMDB_KEY')
   const { FieldValue } = require('firebase-admin/firestore')
@@ -106,7 +107,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   const { entradaParaGravar } = require('./gerado/dublagem.cjs')
 
   exports.restaurarIndiceDubladores = onCall({ ...REGION_OPTIONS, timeoutSeconds: 540, memory: '2GiB' }, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin.')
+    adminRequired(request)
     const gravar = request.data?.gravar === true
     try {
       const [snapDubladores, snapObras] = await Promise.all([db.collection('dubladores').get(), db.collection('dublagens').get()])
@@ -142,7 +143,7 @@ function registrar(exports, { db, REGION_OPTIONS }) {
   })
 
   exports.restaurarFotosAtores = onCall({ ...REGION_OPTIONS, secrets: [TMDB_KEY], timeoutSeconds: 540, memory: '1GiB' }, async (request) => {
-    if (request.auth?.token?.admin !== true) throw new HttpsError('permission-denied', 'Só o admin.')
+    adminRequired(request)
     const gravar = request.data?.gravar === true
     try {
       const { fotosDosAtores } = require('./repararIndice')
