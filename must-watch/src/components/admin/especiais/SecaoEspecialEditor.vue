@@ -7,13 +7,17 @@
  *                             cena de um deles pode ir para o topo da página
  *                 Automática  palavras-chave do TMDB (qualquer uma), gêneros (todos), gêneros de
  *                             fora (nenhum), anos, ordem e "só dublados" — completa a faixa.
- *                             "Ver prévia" mostra o que ela acha agora (TMDB, em cache)
- *   Dubladores  vozes da lista de dubladores (a que o app guarda no aparelho)
+ *                             Embaixo, o que ela acha agora (ResultadosRegra.vue): fixar à mão,
+ *                             usar a cena no topo ou tirar um título
+ *   Dubladores  pelo nome (a lista de dubladores que o app guarda no aparelho) ou pelo título
+ *               (VozesDoTitulo.vue: quem dubla quem num filme ou série)
  */
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import CampoBusca from './CampoBusca.vue'
+import ResultadosRegra from './ResultadosRegra.vue'
+import VozesDoTitulo from './VozesDoTitulo.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useDubladoresStore } from '@/stores/dubladores'
@@ -27,6 +31,7 @@ defineProps({
   primeira: { type: Boolean, default: false },
   ultima: { type: Boolean, default: false },
   fundo: { type: String, default: null }, // a cena do topo da página (para marcar a escolhida)
+  titulosDaPagina: { type: Array, default: () => [] }, // os escolhidos à mão nas seções (vozes "pelo título")
 })
 const emit = defineEmits(['mover', 'remover', 'capa'])
 const dubladores = useDubladoresStore()
@@ -68,19 +73,9 @@ function alternarGenero(id, campo = 'generos') {
 const semSeries = computed(() => regra.value.midia !== 'filme' && !tiposDaRegra(regra.value).includes('serie'))
 const ano = (v) => (v === '' || v == null ? null : Number(v))
 
-const previa = ref(null) // null = não pedida; [] = nada
-const vendoPrevia = ref(false)
-async function verPrevia() {
-  vendoPrevia.value = true
-  try {
-    const { carregarSecaoDaRegra } = await import('@/services/especiais')
-    previa.value = await carregarSecaoDaRegra(regra.value)
-  } catch {
-    previa.value = []
-  }
-  vendoPrevia.value = false
-}
-watch(() => JSON.stringify(regra.value), () => { previa.value = null })
+/* os resultados da automática: tirar, devolver e fixar à mão */
+const excluir = (chave) => mudarRegra({ excluir: [...new Set([...(regra.value.excluir || []), chave])] })
+const devolver = (chave) => mudarRegra({ excluir: (regra.value.excluir || []).filter((c) => c !== chave) })
 
 /* ─── à mão ─── */
 async function buscarTitulos(texto) {
@@ -107,11 +102,13 @@ async function buscarDubladores(texto) {
   }))
 }
 const vozes = computed(() => secao.value.vozes || [])
+const modoVoz = ref('nome')
 const temVoz = (d) => vozes.value.some((v) => v.id === String(d.id))
+/* uma voz ou várias de uma vez ("Adicionar todas" do VozesDoTitulo), sem repetir e até o limite */
 function addVoz(d) {
-  const item = itemVoz(d)
-  if (!item || temVoz(d) || vozes.value.length >= MAX_VOZES) return
-  atualizar({ vozes: [...vozes.value, item] })
+  const novas = (Array.isArray(d) ? d : [d]).map(itemVoz).filter((v) => v && !temVoz(v))
+  if (!novas.length) return
+  atualizar({ vozes: [...vozes.value, ...novas].slice(0, MAX_VOZES) })
 }
 const moverVoz = (i, passo) => atualizar({ vozes: moverSecao(vozes.value, i, passo) })
 const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== id) })
@@ -201,16 +198,19 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
       </div>
 
       <div class="d-grid gap-sx">
-        <span class="d-flex flex-wrap gap-sx">
-          <button class="btn-secundario pequeno" type="button" :disabled="vendoPrevia || !regraLigada" @click="verPrevia">
-            {{ vendoPrevia ? 'Buscando…' : 'Ver prévia' }}
-          </button>
-          <button v-if="regraLigada" class="btn-secundario pequeno" type="button" @click="limparRegra">Desligar a automática</button>
+        <span class="d-flex flex-wrap align-center gap-sx">
+          <span class="rotulo">O que ela acha agora</span>
+          <button v-if="regraLigada" class="btn-secundario pequeno m-l-auto" type="button" @click="limparRegra">Desligar a automática</button>
         </span>
-        <p v-if="previa && !previa.length" class="vazio m-0">Nada com essa regra. Tente outra palavra ou menos gêneros.</p>
-        <div v-else-if="previa" class="previa-regra d-flex gap-sx">
-          <img v-for="m in previa.slice(0, 12)" :key="m.chave" class="radius-sx" :src="imagem(m.poster, 'c')" :alt="m.titulo" :title="`${m.titulo} (${m.ano})`" loading="lazy" />
-        </div>
+        <ResultadosRegra
+          :regra="regra"
+          :manuais="titulos.map((t) => t.chave)"
+          :fundo="fundo"
+          @fixar="addTitulo"
+          @excluir="excluir"
+          @devolver="devolver"
+          @capa="emit('capa', $event)"
+        />
       </div>
     </template>
 
@@ -249,13 +249,23 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
         <li v-for="(v, i) in vozes" :key="v.id" class="item d-flex align-center gap-sx p-bl-sx">
           <img v-if="v.foto" class="foto radius-full" :src="imagem(v.foto, 'c')" alt="" loading="lazy" referrerpolicy="no-referrer" />
           <span v-else class="foto radius-full" aria-hidden="true" />
-          <strong class="dados">{{ v.nome }}</strong>
+          <span class="dados d-grid">
+            <strong>{{ v.nome }}</strong>
+            <small v-if="v.resumo">{{ v.resumo }}</small>
+          </span>
           <button class="botao-icone" type="button" :disabled="i === 0" :aria-label="`Subir ${v.nome}`" @click="moverVoz(i, -1)">↑</button>
           <button class="botao-icone" type="button" :disabled="i === vozes.length - 1" :aria-label="`Descer ${v.nome}`" @click="moverVoz(i, 1)">↓</button>
           <button class="botao-icone perigo" type="button" :aria-label="`Tirar ${v.nome}`" @click="tirarVoz(v.id)"><IconeApp nome="excluir" /></button>
         </li>
       </ol>
-      <CampoBusca v-if="vozes.length < MAX_VOZES" :buscar="buscarDubladores" rotulo="Buscar dublador" placeholder="Guilherme Briggs, Wendel Bezerra…" imagens="foto" :ja-tem="temVoz" @escolher="addVoz" />
+      <div class="segmentos justify-self-start" role="tablist" aria-label="Como achar as vozes">
+        <button v-for="m in [{ id: 'nome', rotulo: 'Pelo nome' }, { id: 'titulo', rotulo: 'Pelo título' }]" :key="m.id" type="button" class="segmento" :class="{ ativa: modoVoz === m.id }" role="tab" :aria-selected="modoVoz === m.id" @click="modoVoz = m.id">
+          {{ m.rotulo }}
+        </button>
+      </div>
+      <CampoBusca v-if="modoVoz === 'nome'" :buscar="buscarDubladores" rotulo="Buscar dublador" placeholder="Guilherme Briggs, Wendel Bezerra…" imagens="foto" :ja-tem="temVoz" @escolher="addVoz" />
+      <VozesDoTitulo v-else :titulos-da-pagina="titulosDaPagina" :ja-tem="temVoz" :cheio="vozes.length >= MAX_VOZES" @escolher="addVoz" />
+      <small class="vazio">{{ vozes.length }} de {{ MAX_VOZES }}</small>
     </template>
   </section>
 </template>
@@ -267,12 +277,9 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
 .info-aba { margin-left: 8px; opacity: 0.7; font-size: 12px; }
 .ano { width: 112px; }
 .aviso, .vazio { color: var(--muted); font-size: 12px; }
-.previa-regra { overflow-x: auto; padding-bottom: 8px; }
-.previa-regra img { width: 64px; aspect-ratio: 2 / 3; flex: 0 0 auto; object-fit: cover; }
 .item + .item { border-top: 1px solid rgba(var(--cream-rgb), 0.06); }
 .poster { width: 40px; aspect-ratio: 2 / 3; flex: 0 0 auto; object-fit: cover; background: rgba(var(--cream-rgb), 0.06); }
 .foto { width: 40px; height: 40px; flex: 0 0 auto; object-fit: cover; background: rgba(var(--cream-rgb), 0.06); }
 .dados { flex: 1; min-width: 0; font-size: 13px; }
 .dados small { color: var(--muted); font-size: 12px; }
-.botao-icone.ativa { background: var(--gold); color: var(--sobre-destaque); }
 </style>

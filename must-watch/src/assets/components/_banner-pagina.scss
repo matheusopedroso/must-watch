@@ -30,6 +30,7 @@
 }
 
 .banner-pagina-nome {
+  color: var(--cream); // a cor do texto do app (na prévia do Admin, o h1 de lá não vale)
   font-family: var(--display);
   font-size: clamp(32px, 5vw, 64px);
   line-height: 1.05;

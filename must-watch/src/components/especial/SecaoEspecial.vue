@@ -3,7 +3,8 @@
  * Uma seção da página especial (utils/especiais.js):
  *   titulos  a faixa: os escolhidos no Admin primeiro (nada vai à rede) e, completando, os da parte
  *            automática (o discover do TMDB, services/especiais.js, em cache). "Só dublados" filtra
- *            a automática pelo índice de obras com dublagem (1 leitura por dia, a mesma do app)
+ *            a automática pelo índice de obras com dublagem (1 leitura por dia, a mesma do app);
+ *            os que o admin tirou da automática (regra.excluir) não entram
  *   vozes    os retratos dos dubladores; tocar abre a página da pessoa
  * Some sozinha quando não há títulos suficientes.
  */
@@ -51,7 +52,7 @@ const automaticos = computed(() => {
   if (!soDublados.value) return daRegra.value
   return dubladas.value ? daRegra.value.filter(temDublagem) : []
 })
-const midias = computed(() => juntarDaSecao(props.secao.titulos || [], automaticos.value, MAXIMO_DA_SECAO))
+const midias = computed(() => juntarDaSecao(props.secao.titulos || [], automaticos.value, MAXIMO_DA_SECAO, props.secao.regra?.excluir || []))
 const esperando = computed(() => carregando.value || (soDublados.value && !dubladas.value))
 const { formato, itens } = useFaixaMidias(() => midias.value, (m) => ({ info: m.ano || '' }))
 
@@ -71,6 +72,7 @@ const vozes = computed(() => props.secao.vozes || [])
         :title="`Abrir a página de ${v.nome}`"
         :nome="v.nome"
         :foto="v.foto || ''"
+        :resumo="v.resumo || ''"
         selo=""
         @click="router.push({ name: 'ator', params: { id: v.id } })"
       />

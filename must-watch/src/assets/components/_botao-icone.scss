@@ -2,6 +2,7 @@
  * O botão pequeno e redondo de uma ação só, ao lado de um item de lista (subir, descer, tirar):
  *   <button class="botao-icone" aria-label="Subir">↑</button>
  *   <button class="botao-icone perigo" aria-label="Tirar"><IconeApp nome="excluir" /></button>
+ *   <button class="botao-icone ativa" aria-pressed="true">…</button>   ligado
  * Quem usa: Admin → Coleções e Admin → Especiais.
  */
 .botao-icone {
@@ -22,5 +23,6 @@
   &:disabled { opacity: 0.4; cursor: default; }
   &:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   &.perigo { color: var(--erro-vivo); }
+  &.ativa { background: var(--gold); color: var(--sobre-destaque); } // ligado (ex.: a cena escolhida)
   svg { width: 16px; height: 16px; }
 }

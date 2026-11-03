@@ -1,0 +1,79 @@
+<script setup>
+/*
+ * O corpo de uma página especial (utils/especiais.js): o banner, o texto de abertura, a contagem
+ * regressiva, a chamada do bolão e as seções. Quem usa:
+ *   views/EspecialView.vue                       a página de verdade (/especial/:slug)
+ *   components/admin/especiais/EditorEspecial.vue  a aba "Visualizar" do editor (`previa`: sem o
+ *                                                  voltar e o compartilhar, e o banner sem subir
+ *                                                  por baixo do menu)
+ * As cores são as do tema escolhido, só aqui (as variáveis do destaque no próprio bloco e a
+ * .destaque-local, que recalcula as que derivam delas).
+ */
+import { computed } from 'vue'
+import HeroPagina from '@/components/HeroPagina.vue'
+import IconeApp from '@/components/IconeApp.vue'
+import FiguraTema from '@/components/tema/FiguraTema.vue'
+import ChamadaBolao from '@/components/bolao/ChamadaBolao.vue'
+import ContagemEspecial from './ContagemEspecial.vue'
+import SecaoEspecial from './SecaoEspecial.vue'
+import { useContaStore } from '@/stores/conta'
+import { estiloDoTema, fundoDoEspecial, secaoTemConteudo } from '@/utils/especiais'
+import { situacaoDoBolao } from '@/utils/bolao'
+import { anoDoOscar, temaPorId } from '@/utils/temas'
+
+const props = defineProps({
+  especial: { type: Object, required: true },
+  previa: { type: Boolean, default: false },
+})
+const emit = defineEmits(['voltar', 'compartilhar'])
+const conta = useContaStore()
+
+const tema = computed(() => temaPorId(props.especial.tema))
+const estilo = computed(() => estiloDoTema(props.especial.tema))
+const fundo = computed(() => fundoDoEspecial(props.especial))
+const paragrafos = computed(() => String(props.especial.texto || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean))
+const secoes = computed(() => (props.especial.secoes || []).filter(secaoTemConteudo))
+const anoBolao = anoDoOscar()
+const bolao = computed(() => (props.especial.bolao ? situacaoDoBolao(anoBolao) : null))
+// o rascunho só o admin abre: o aviso para não divulgar antes da hora
+const rotulo = computed(() => (props.especial.publicada ? 'Especial Must Watch' : 'Rascunho · só o admin vê'))
+</script>
+
+<template>
+  <div class="pagina-especial" :class="{ 'destaque-local': tema, 'em-previa': previa }" :style="estilo">
+    <HeroPagina :cena="fundo">
+      <button v-if="!previa" class="banner-pagina-voltar d-inline-flex align-center gap-sx p-0" type="button" @click="emit('voltar')">
+        <IconeApp nome="seta-esquerda" />Voltar
+      </button>
+      <span class="banner-pagina-rotulo d-inline-flex align-center gap-sx">
+        <span v-if="tema" class="rotulo-figura" aria-hidden="true"><FiguraTema :nome="tema.enfeite" /></span>
+        {{ rotulo }}
+      </span>
+      <h1 class="banner-pagina-nome m-0">{{ especial.titulo || 'Sem título' }}</h1>
+      <p v-if="especial.subtitulo" class="subtitulo m-0">{{ especial.subtitulo }}</p>
+      <template #acoes>
+        <button class="btn-principal" type="button" :disabled="previa" @click="emit('compartilhar')">
+          <IconeApp nome="compartilhar" />Compartilhar
+        </button>
+      </template>
+    </HeroPagina>
+
+    <div class="largura-conteudo">
+      <div v-if="paragrafos.length" class="abertura d-grid gap-default m-b-xl">
+        <p v-for="(p, i) in paragrafos" :key="i" class="m-0">{{ p }}</p>
+      </div>
+      <ContagemEspecial v-if="especial.contagem?.ate" :rotulo="especial.contagem.rotulo" :ate="especial.contagem.ate" />
+      <ChamadaBolao v-if="bolao && (previa || conta.acesso || bolao !== 'fechado')" :ano="anoBolao" :situacao="bolao" />
+      <SecaoEspecial v-for="s in secoes" :key="s.id" :secao="s" />
+    </div>
+  </div>
+</template>
+
+<style scoped>
+/* o voltar, o rótulo e o nome do banner: _banner-pagina.scss */
+.rotulo-figura { width: 24px; height: 24px; }
+.subtitulo { max-width: 640px; color: var(--cream); font-size: 18px; line-height: 1.5; }
+.abertura { max-width: 760px; color: var(--cream); font-size: 16px; line-height: 1.7; }
+/* a prévia do Admin: o banner não sobe por baixo do menu (no admin não há menu flutuante) */
+.pagina-especial.em-previa { --topo-pagina: 0px; overflow: hidden; padding-bottom: 8px; }
+</style>

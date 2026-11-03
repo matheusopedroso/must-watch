@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import {
   MAX_SECOES, MAX_TITULOS, campoDeBrasilia, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
   idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais, moverSecao,
-  juntarDaSecao, novaSecao, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
+  cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
 
 const ler = (caminho) => readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8')
@@ -58,7 +58,7 @@ test('limparSecao: as duas partes juntas, e as seções antigas (regra, manual) 
 test('limparSecao: a regra no formato certo (anos trocados se vierem ao contrário)', () => {
   const s = limparSecao({ id: 'x', tipo: 'regra', regra: { midia: 'outro', palavras: [{ id: 3335, nome: 'halloween' }, { id: 3335 }, { id: -1 }], generos: [27, '27', 'x'], foraGeneros: [27, 16, 16], anoDe: '2020', anoAte: 1990, ordem: '?', soDublados: 1 } })
   assert.match(s.id, /^s[a-z0-9]{6}$/) // id inválido vira um novo
-  assert.deepEqual(s.regra, { midia: 'ambos', palavras: [{ id: 3335, nome: 'halloween' }], generos: [27], foraGeneros: [16], anoDe: 1990, anoAte: 2020, ordem: 'popular', soDublados: true })
+  assert.deepEqual(s.regra, { midia: 'ambos', palavras: [{ id: 3335, nome: 'halloween' }], generos: [27], foraGeneros: [16], anoDe: 1990, anoAte: 2020, ordem: 'popular', soDublados: true, excluir: [] })
 })
 
 test('limparEspecial: campos no tamanho, tema e contagem válidos, no máximo 8 seções', () => {
@@ -142,6 +142,42 @@ test('juntarDaSecao: os escolhidos primeiro, a automática completa sem repetir'
   assert.deepEqual(juntarDaSecao([m(1), m(2)], [m(2), m(3), m(4)], 3).map((x) => x.chave), ['filme-1', 'filme-2', 'filme-3'])
   assert.equal(juntarDaSecao(Array.from({ length: 25 }, (_, i) => m(i)), [m(99)], 20).length, 25) // escolhidos nunca são cortados
   assert.deepEqual(juntarDaSecao([], [m(1)], 20), [m(1)])
+  // os tirados da automática não entram
+  assert.deepEqual(juntarDaSecao([m(1)], [m(2), m(3)], 20, ['filme-2']).map((x) => x.chave), ['filme-1', 'filme-3'])
+})
+
+test('regra.excluir: só chaves de título, sem repetir', () => {
+  const s = limparSecao({ id: 's000001', tipo: 'titulos', regra: { generos: [27], excluir: ['filme:1', 'filme:1', 'serie:22', 'outra', 3] } })
+  assert.deepEqual(s.regra.excluir, ['filme:1', 'serie:22'])
+})
+
+test('cenas do topo: a escolhida, senão a do primeiro à mão; as candidatas sem repetir', () => {
+  const secoes = [
+    { tipo: 'vozes', vozes: [] },
+    { tipo: 'titulos', titulos: [{ chave: 'filme:1', tipo: 'filme', id: 1, titulo: 'A', fundo: null }, { chave: 'filme:2', tipo: 'filme', id: 2, titulo: 'B', fundo: '/b.jpg' }] },
+  ]
+  assert.equal(fundoDoEspecial({ secoes }), '/b.jpg')
+  assert.equal(fundoDoEspecial({ fundo: '/x.jpg', secoes }), '/x.jpg')
+  assert.equal(fundoDoEspecial({}), null)
+  const cenas = cenasDoEspecial(secoes, [{ chave: 'filme:2', fundo: '/b.jpg' }, { chave: 'serie:3', tipo: 'serie', id: 3, titulo: 'C', fundo: '/c.jpg', sinopse: 'x' }])
+  assert.deepEqual(cenas, [
+    { chave: 'filme:2', tipo: 'filme', id: 2, titulo: 'B', fundo: '/b.jpg' },
+    { chave: 'serie:3', tipo: 'serie', id: 3, titulo: 'C', fundo: '/c.jpg' },
+  ])
+})
+
+test('vozes pelo título: o personagem no resumo, uma vez cada voz', () => {
+  const linhas = [
+    { personagem: 'Woody', dublador: 'Marco Ribeiro', foto: '/m.jpg', pessoaId: 10 },
+    { personagem: 'Buzz', dublador: 'Guilherme Briggs', foto: null, pessoaId: 11 },
+    { personagem: 'Outro', dublador: 'Marco Ribeiro', foto: '/m.jpg', pessoaId: 10 },
+    { personagem: 'Sem id', dublador: 'Alguém', pessoaId: null },
+  ]
+  assert.deepEqual(vozesDoElenco(linhas, 'Toy Story'), [
+    { id: '10', nome: 'Marco Ribeiro', foto: '/m.jpg', resumo: 'Woody em Toy Story' },
+    { id: '11', nome: 'Guilherme Briggs', foto: null, resumo: 'Buzz em Toy Story' },
+  ])
+  assert.deepEqual(itemVoz({ id: 1, nome: 'A' }), { id: '1', nome: 'A', foto: null }) // sem resumo, sem o campo
 })
 
 test('juntarTipos: um de cada, na ordem', () => {
@@ -175,7 +211,7 @@ test('estiloDoTema: as cores do tema só na página', () => {
   assert.equal(natal['--gold-h'], '0')
   // o --gold e o degradê do :root são calculados lá: a .destaque-local os recalcula no bloco
   assert.match(ler('src/assets/base/_variaveis.scss'), /\.destaque-local \{[^}]*--gold: rgb\(var\(--gold-rgb\)\);[^}]*--degrade-destaque/)
-  assert.match(ler('src/views/EspecialView.vue'), /class="especial-page" :class="\{ 'destaque-local': tema \}"/)
+  assert.match(ler('src/components/especial/PaginaEspecial.vue'), /class="pagina-especial" :class="\{ 'destaque-local': tema, 'em-previa': previa \}"/)
   assert.ok(natal['--sobre-destaque'])
   assert.deepEqual(estiloDoTema(null), {})
 })

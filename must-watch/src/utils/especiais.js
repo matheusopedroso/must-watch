@@ -27,6 +27,8 @@ export const MAX_TITULOS = 30
 export const MAX_VOZES = 20
 export const MAX_PALAVRAS = 5
 export const MAX_TEXTO = 600
+export const MAX_EXCLUIDOS = 50
+const CHAVE_TITULO = /^(filme|serie):\d+$/
 export const TIPOS_SECAO = [
   { id: 'titulos', rotulo: 'Títulos' },
   { id: 'vozes', rotulo: 'Dubladores' },
@@ -65,7 +67,7 @@ const semRepetir = (itens, chave) => itens.filter((x, i) => itens.findIndex((y) 
 /* um id para a seção nova (estável entre um salvar e outro: é a chave do v-for) */
 export const idDeSecao = (sorteio = Math.random) => `s${Math.floor(sorteio() * 36 ** 6).toString(36).padStart(6, '0')}`
 
-export const regraVazia = () => ({ midia: 'ambos', palavras: [], generos: [], foraGeneros: [], anoDe: null, anoAte: null, ordem: 'popular', soDublados: false })
+export const regraVazia = () => ({ midia: 'ambos', palavras: [], generos: [], foraGeneros: [], anoDe: null, anoAte: null, ordem: 'popular', soDublados: false, excluir: [] })
 
 export function novaSecao(tipo = 'titulos', id = idDeSecao()) {
   const base = { id, tipo: tipo === 'vozes' ? 'vozes' : 'titulos', titulo: '' }
@@ -81,9 +83,23 @@ export function itemManual(m) {
   if (!m?.chave || !m.tipo || !m.id) return null
   return { chave: String(m.chave), tipo: m.tipo === 'serie' ? 'serie' : 'filme', id: Number(m.id) || m.id, titulo: texto(m.titulo, 120), poster: m.poster || null, fundo: m.fundo || null, ano: m.ano ? String(m.ano).slice(0, 4) : '' }
 }
+/* uma voz da seção de dubladores; `resumo` é a linha de baixo do retrato ("Woody em Toy Story") */
 export function itemVoz(v) {
   if (!v?.id || !v.nome) return null
-  return { id: String(v.id), nome: texto(v.nome, 80), foto: v.foto || null }
+  const resumo = texto(v.resumo, 80)
+  return { id: String(v.id), nome: texto(v.nome, 80), foto: v.foto || null, ...(resumo ? { resumo } : {}) }
+}
+
+/*
+ * As vozes de um título, para escolher na seção de dubladores: as linhas de
+ * utils/cartaoDivulgacao.js → elencosDoTitulo (uma versão) viram vozes com o personagem no resumo.
+ * Uma voz que dubla dois personagens aparece uma vez (o primeiro).
+ */
+export function vozesDoElenco(linhas = [], titulo = '') {
+  const vozes = linhas
+    .filter((l) => l?.pessoaId && l.dublador)
+    .map((l) => itemVoz({ id: l.pessoaId, nome: l.dublador, foto: l.foto, resumo: [l.personagem, titulo].filter(Boolean).join(' em ') }))
+  return semRepetir(vozes.filter(Boolean), (v) => v.id)
 }
 const palavra = (p) => (p && Number(p.id) > 0 ? { id: Number(p.id), nome: texto(p.nome, 60) } : null)
 
@@ -102,6 +118,8 @@ function limparRegra(r = {}) {
     anoAte: anoDe && anoAte && anoDe > anoAte ? anoDe : anoAte,
     ordem: ORDENS.some((o) => o.id === r.ordem) ? r.ordem : 'popular',
     soDublados: Boolean(r.soDublados),
+    // os que o admin tirou da automática (a chave do título): não voltam mesmo que o TMDB traga
+    excluir: [...new Set(lista(r.excluir, MAX_EXCLUIDOS, (c) => (CHAVE_TITULO.test(String(c)) ? String(c) : null)))],
   }
 }
 
@@ -148,10 +166,23 @@ export function secaoTemConteudo(s) {
  * A faixa de uma seção de títulos: os escolhidos à mão primeiro e, depois, os da automática que
  * ainda não estão — até `maximo` (ou todos os escolhidos, se forem mais).
  */
-export function juntarDaSecao(manuais = [], automaticos = [], maximo = 20) {
-  const chaves = new Set(manuais.map((t) => t.chave))
-  const extras = automaticos.filter((m) => !chaves.has(m.chave))
+export function juntarDaSecao(manuais = [], automaticos = [], maximo = 20, excluir = []) {
+  const fora = new Set([...manuais.map((t) => t.chave), ...excluir])
+  const extras = automaticos.filter((m) => !fora.has(m.chave))
   return [...manuais, ...extras].slice(0, Math.max(maximo, manuais.length))
+}
+
+/* a cena do topo: a escolhida, ou a do primeiro título escolhido à mão que tiver uma */
+export const fundoDoEspecial = (e) => e?.fundo || (e?.secoes || []).flatMap((s) => s?.titulos || []).find((t) => t?.fundo)?.fundo || null
+
+/*
+ * As cenas para o topo da página: as dos títulos escolhidos à mão e as da automática que já
+ * vieram, sem repetir título. → [{ chave, tipo, id, titulo, fundo }]
+ */
+export function cenasDoEspecial(secoes = [], automaticos = []) {
+  const titulos = [...secoes.flatMap((s) => s?.titulos || []), ...automaticos]
+  return semRepetir(titulos.filter((t) => t?.chave && t.fundo), (t) => t.chave)
+    .map((t) => ({ chave: t.chave, tipo: t.tipo, id: t.id, titulo: t.titulo, fundo: t.fundo }))
 }
 
 /* o que impede salvar (vazio = pode) */

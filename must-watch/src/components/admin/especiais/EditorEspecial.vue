@@ -2,20 +2,23 @@
 /*
  * Admin → Especiais → o editor de uma página especial (utils/especiais.js): título e endereço,
  * subtítulo, texto de abertura, o tema (as cores da página e o link da faixa do tema na Início),
- * a contagem regressiva, a chamada do bolão, a cena do topo, se está no ar e as seções
- * (SecaoEspecialEditor.vue). Quem salva é o composable (useEspeciaisAdmin.js); aqui só o formulário.
+ * a contagem regressiva, a chamada do bolão, a cena do topo (EscolhaCena.vue), se está no ar e as
+ * seções (SecaoEspecialEditor.vue). "Visualizar" mostra a página como vai ficar
+ * (components/especial/PaginaEspecial.vue, a mesma da página de verdade), sem salvar.
+ * Quem salva é o composable (useEspeciaisAdmin.js); aqui só o formulário.
  */
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import IconeApp from '@/components/IconeApp.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import SecaoEspecialEditor from './SecaoEspecialEditor.vue'
-import { imagem } from '@/services/tmdb/imagens'
+import EscolhaCena from './EscolhaCena.vue'
+import PaginaEspecial from '@/components/especial/PaginaEspecial.vue'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { TEMAS } from '@/utils/temas'
 import { SITE } from '@/utils/dominio'
 import {
-  MAX_SECOES, MAX_TEXTO, campoDeBrasilia, contagemDoTema, isoDeBrasilia, linkDoEspecial, moverSecao, novaSecao, slugDoTitulo,
+  MAX_SECOES, MAX_TEXTO, campoDeBrasilia, contagemDoTema, isoDeBrasilia, limparEspecial, linkDoEspecial, moverSecao, novaSecao, slugDoTitulo,
 } from '@/utils/especiais'
 
 const especial = defineModel('especial', { type: Object, required: true })
@@ -55,6 +58,13 @@ const moverDe = (i, passo) => atualizar({ secoes: moverSecao(secoes.value, i, pa
 const removerSecao = (i) => atualizar({ secoes: secoes.value.filter((_, j) => j !== i) })
 const adicionarSecao = (tipo) => atualizar({ secoes: [...secoes.value, novaSecao(tipo)] })
 
+/* os títulos escolhidos à mão nas seções (as vozes "pelo título") */
+const titulosDaPagina = computed(() => secoes.value.flatMap((s) => s.titulos || []).filter((t, i, todos) => todos.findIndex((x) => x.chave === t.chave) === i))
+
+/* editar | visualizar (a prévia é a página de verdade, com o que está na tela, sem salvar) */
+const modo = ref('editar')
+const previa = computed(() => limparEspecial(especial.value))
+
 const link = computed(() => linkDoEspecial(SITE, especial.value.slug || '…'))
 const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEspecial(SITE, props.original) })
 </script>
@@ -64,8 +74,21 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
     <section class="cartao d-grid gap-default" aria-labelledby="especial-dados">
       <div class="d-flex flex-wrap align-center gap-sx">
         <h2 id="especial-dados" class="m-0">{{ original ? 'Editar especial' : 'Novo especial' }}</h2>
-        <button class="btn-secundario pequeno m-l-auto" type="button" @click="emit('fechar')">Voltar à lista</button>
+        <div class="segmentos m-l-auto" role="tablist" aria-label="Editar ou visualizar">
+          <button v-for="m in [{ id: 'editar', rotulo: 'Editar' }, { id: 'visualizar', rotulo: 'Visualizar' }]" :key="m.id" type="button" class="segmento" :class="{ ativa: modo === m.id }" role="tab" :aria-selected="modo === m.id" @click="modo = m.id">
+            {{ m.rotulo }}
+          </button>
+        </div>
+        <button class="btn-secundario pequeno" type="button" @click="emit('fechar')">Voltar à lista</button>
       </div>
+
+      <template v-if="modo === 'visualizar'">
+        <small class="aviso">Assim fica a página com o que está na tela agora (ainda sem salvar).</small>
+        <div class="moldura-previa radius-default">
+          <PaginaEspecial :especial="previa" previa />
+        </div>
+      </template>
+      <div v-show="modo === 'editar'" class="d-grid gap-default">
 
       <label class="d-grid gap-sx">
         <span class="rotulo">Título</span>
@@ -125,14 +148,7 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
         <span>Chamada para o Bolão do Oscar <small class="aviso">(aparece só com o bolão do ano valendo)</small></span>
       </span>
 
-      <div class="d-flex align-center gap-sx">
-        <img v-if="especial.fundo" class="cena radius-sx" :src="imagem(especial.fundo, 'c')" alt="" />
-        <span v-else class="cena radius-sx" aria-hidden="true" />
-        <span class="d-grid">
-          <strong>Cena do topo</strong>
-          <small class="aviso">{{ especial.fundo ? 'Escolhida na aba À mão de uma seção.' : 'Automática: a do primeiro título escolhido à mão. Para escolher, toque na imagem de um título na aba À mão.' }}</small>
-        </span>
-        <button v-if="especial.fundo" class="btn-secundario pequeno m-l-auto" type="button" @click="atualizar({ fundo: null })">Automática</button>
+      <EscolhaCena :especial="especial" :fundo="especial.fundo" @update:fundo="atualizar({ fundo: $event })" />
       </div>
     </section>
 
@@ -142,13 +158,15 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
       :secao="s"
       :primeira="i === 0"
       :ultima="i === secoes.length - 1"
+      v-show="modo === 'editar'"
       :fundo="especial.fundo"
+      :titulos-da-pagina="titulosDaPagina"
       @update:secao="trocarSecao(i, $event)"
       @mover="moverDe(i, $event)"
       @remover="removerSecao(i)"
       @capa="atualizar({ fundo: $event })"
     />
-    <div v-if="secoes.length < MAX_SECOES" class="d-flex flex-wrap align-center gap-sx">
+    <div v-if="secoes.length < MAX_SECOES" v-show="modo === 'editar'" class="d-flex flex-wrap align-center gap-sx">
       <span class="rotulo">Adicionar seção:</span>
       <button class="btn-secundario pequeno" type="button" @click="adicionarSecao('titulos')">Títulos</button>
       <button class="btn-secundario pequeno" type="button" @click="adicionarSecao('vozes')">Dubladores</button>
@@ -183,7 +201,7 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
 .endereco .campo { flex: 1; }
 .prefixo { color: var(--muted); font-size: 14px; }
 textarea.campo { resize: vertical; font: inherit; }
-.cena { width: 96px; aspect-ratio: 16 / 9; flex: 0 0 auto; object-fit: cover; background: rgba(var(--cream-rgb), 0.06); }
+.moldura-previa { overflow: hidden; border: 1px solid rgba(var(--cream-rgb), 0.1); background: var(--ink); }
 .link { overflow-wrap: anywhere; }
 .erros { padding-left: 16px; color: var(--erro-vivo); font-size: 13px; }
 .rodape { position: sticky; bottom: 0; z-index: 2; background: rgba(var(--ink-rgb), 0.94); backdrop-filter: blur(12px); }
