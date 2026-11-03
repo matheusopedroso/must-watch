@@ -29,3 +29,15 @@
 
 /* mensagem de lista vazia ("Nenhum título encontrado…"); margens ficam com cada tela */
 .vazio { color: var(--muted); font-size: 12px; }
+
+/* lista vazia dentro de um painel (abas da temporada: "Nenhum episódio…", "Ninguém encontrado…"):
+   o aviso numa caixa tracejada, alinhado à esquerda */
+.vazio-caixa {
+  margin: 16px 0 0;
+  padding: 16px;
+  border: 1px dashed rgba(var(--cream-rgb), 0.12);
+  border-radius: var(--raio);
+  color: var(--muted);
+  font-size: var(--texto-min);
+  text-align: left;
+}

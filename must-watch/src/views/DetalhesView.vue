@@ -1,17 +1,17 @@
 <script setup>
 import { voltarOu } from '@/utils/navegacao'
-import { seoMidia } from '@/utils/seo'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
-import { computed, defineAsyncComponent, reactive, ref, watch, watchEffect } from 'vue'
+import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import BotaoLista from '@/components/BotaoLista.vue'
 import BarraFlutuante from '@/components/BarraFlutuante.vue'
 import AcaoIcone from '@/components/AcaoIcone.vue'
 import BotaoAcompanhar from '@/components/BotaoAcompanhar.vue'
 import ModalAcoes from '@/components/ModalAcoes.vue'
 import HeroGaleria from '@/components/titulo/HeroGaleria.vue'
 import FichaHero from '@/components/titulo/FichaHero.vue'
+import DadosTitulo from '@/components/titulo/DadosTitulo.vue'
+import AcaoLista from '@/components/titulo/AcaoLista.vue'
 import SinopseBanner from '@/components/banner/SinopseBanner.vue'
 import ProgressoBanner from '@/components/banner/ProgressoBanner.vue'
 import { useMediaQuery } from '@vueuse/core'
@@ -40,16 +40,12 @@ import { pedirAvaliacao } from '@/composables/useMinhaAvaliacao'
 import { estrelasComVirgula, notaEmEstrelas } from '@/utils/listaAvaliacoes'
 import { useBannerTitulo } from '@/composables/useBannerTitulo'
 import { useProgressoDaSerie } from '@/composables/useProgressoDaSerie'
-import { corMetacritic, metaDoTitulo } from '@/utils/titulo'
+import { useSeoDoTitulo } from '@/composables/useSeoDoTitulo'
 import { useCartaoCompartilhar } from '@/composables/useCartaoCompartilhar'
 import { useApagarDublagem } from '@/composables/useApagarDublagem'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import { useLogoTitulo } from '@/composables/useLogoTitulo'
-import { useHistoricoStore } from '@/stores/historico'
-import { episodiosDaSerieEm } from '@/utils/historico'
-import { quantoFalta, textoQuantoFalta } from '@/utils/quantoFalta'
 import { usaLogoNoTitulo } from '@/utils/aparencia'
-import { rotuloCreditos } from '@/utils/cenasCreditos'
 import { comTransliteracao } from '@/utils/nomeLatino'
 import AmbienteCena from '@/components/AmbienteCena.vue'
 
@@ -68,34 +64,10 @@ const dublagens = useDublagensStore()
 
 // o título (rota, TMDB, notas que chegam depois) e o progresso na série: composables próprios
 const { chave, midia, erro, carregando, carregandoNotas } = useTitulo()
-const { temporadas, progressoPorTemporada, progressoSerie, vistosAnimado, pctAnimado } = useProgressoDaSerie(midia, chave)
-const meta = computed(() => metaDoTitulo(midia.value, { curto: true }))
-// "tem cena pós-créditos?" (palavras-chave do TMDB, utils/cenasCreditos.js)
-const creditos = computed(() => rotuloCreditos(midia.value?.cenasCreditos))
-/*
- * SEO (utils/seo.js): título de busca ("Duna (2021): dubladores, elenco e onde assistir"), a
- * description com as primeiras vozes do elenco quando a dublagem chega e os dados estruturados.
- * Falha ao carregar: nada muda (as tags do servidor valem).
- */
-const vozesSeo = computed(() => (midia.value?.elenco || []).slice(0, 8)
-  .map((a) => ({ dublador: dublagens.dubladoresDe(chave.value, a.id)[0]?.nome, personagem: a.personagem }))
-  .filter((v) => v.dublador))
-watchEffect(() => {
-  if (midia.value) seoMidia(midia.value, vozesSeo.value)
-  // falhou ao carregar: as tags do servidor ficam (functions/previaLink.js). Endereço que não existe
-  // já vem do servidor com 404 e noindex; um erro passageiro aqui (rede, o robô do Google) não tira a página da busca
-})
-/* série começada: "Faltam 14 episódios · ~10h" e, com ritmo, quando termina (utils/quantoFalta.js) */
-const historico = useHistoricoStore()
-const falta = computed(() => {
-  const p = progressoSerie.value
-  if (midia.value?.tipo !== 'serie' || !p?.vistos) return null
-  const mapa = historico.episodiosVistos || {}
-  const vistosEm = episodiosDaSerieEm(mapa, chave.value).map((k) => Number(typeof mapa[k] === 'number' ? mapa[k] : mapa[k]?.quando || 0))
-  return textoQuantoFalta(quantoFalta({ lancados: p.lancados, vistos: p.vistos, duracao: midia.value.duracao, vistosEm }))
-})
-// no banner, quanto falta e o ritmo viram a dica da linha de progresso (eram duas linhas de texto)
-const dicaProgresso = computed(() => [falta.value?.linha, falta.value?.ritmo].filter(Boolean).join(' · '))
+// o progresso na série e, começada, quanto falta (a dica da linha de progresso do banner)
+const { temporadas, progressoPorTemporada, progressoSerie, vistosAnimado, pctAnimado, dicaProgresso } = useProgressoDaSerie(midia, chave)
+// SEO: título de busca, description com as vozes e dados estruturados (composables/useSeoDoTitulo.js)
+useSeoDoTitulo(midia, chave)
 // a logo oficial no lugar do nome, quando há uma com o nome do Brasil que aparece no fundo escuro
 // (quem escolheu "Texto" em Perfil → Aparência fica sempre com o nome escrito)
 const config = useConfigStore() // foco (aba inicial) e aparência (nome do título)
@@ -138,8 +110,6 @@ function abrirElencoDublado() {
 }
 const pessoaEpisodios = ref(null)
 
-
-
 const ehAdmin = computed(() => Boolean(conta.usuario?.admin))
 // admin ou editor (functions/editores.js): editam a dublagem desta página
 const podeEditarDublagem = computed(() => ehAdmin.value || Boolean(conta.usuario?.editor))
@@ -178,7 +148,6 @@ function abrirAtor(pessoa) {
   if (!pessoa?.id) return
   router.push({ name: 'ator', params: { id: pessoa.id } })
 }
-
 
 // dublagem da obra + importação automática da wiki (admin): composables/useImportacaoAutomatica
 const { importandoAuto, situacaoAuto, importarAutomaticamente } = useImportacaoAutomatica(midia, ehAdmin)
@@ -235,8 +204,6 @@ const montarEpisodios = useJaAbriu(pessoaEpisodios)
 const montarCartao = useJaAbriu(cartaoAberto)
 const montarPluto = useJaAbriu(editandoPluto)
 const montarLegenda = useJaAbriu(editandoLegenda)
-
-// outro título: as listas de Direção/Roteiro voltam a mostrar só 5 nomes
 </script>
 
 <template>
@@ -327,45 +294,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             <p v-if="midia.generos?.length" class="generos">{{ midia.generos.slice(0, 4).join(', ') }}</p>
 
             <!-- uma linha só: classificação, ano, temporadas (ou duração) e as notas -->
-            <div class="dados d-flex flex-wrap align-center">
-            <div class="hero-meta">
-              <span v-if="midia.classificacao" class="classif">{{ midia.classificacao.codigo }}</span>
-              <span v-for="item in meta" :key="item">{{ item }}</span>
-              <span v-if="creditos" class="pos-creditos d-inline-flex align-center gap-sx" :title="creditos.longo" :aria-label="creditos.longo">
-                <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4z" /><path d="M8 7l2-3M14 7l2-3" /><path d="M10 10.5v3l2.6-1.5z" /></svg>
-                {{ creditos.curto }}
-              </span>
-            </div>
-
-            <!-- notas numa linha discreta abaixo do título: ícone da fonte + número.
-                 Enquanto os detalhes completos não chegam, uma linha fina de esqueleto (mesma altura). -->
-            <div v-if="carregandoNotas" class="notas-linha" aria-busy="true" aria-label="Carregando notas">
-              <span v-for="n in 3" :key="n" class="esqueleto nota-esq"></span>
-            </div>
-            <div v-else-if="midia.notaImdb || midia.nota || midia.rottenTomatoes != null || midia.metacritic != null" class="notas-linha">
-              <span
-                v-if="midia.notaImdb"
-                class="nota-item"
-                :title="midia.votosImdb ? `IMDb: ${midia.votosImdb.toLocaleString('pt-BR')} votos` : 'IMDb'"
-              >
-                <svg class="logo-nota" viewBox="0 0 32 16" aria-label="IMDb"><rect width="32" height="16" rx="3" fill="#f5c518" /><text x="16" y="12" text-anchor="middle" font-size="10" font-weight="900" font-family="Arial, sans-serif" fill="#000">IMDb</text></svg>
-                {{ midia.notaImdb }}
-              </span>
-              <span v-if="midia.rottenTomatoes != null" class="nota-item" title="Rotten Tomatoes: % de críticas positivas">
-                <svg v-if="midia.rottenTomatoes >= 60" class="logo-nota redondo" viewBox="0 0 16 16" aria-label="Rotten Tomatoes (fresco)"><circle cx="8" cy="9" r="6.5" fill="#fa320a" /><path d="M5 3.2c1.2.4 2 .2 3-.8.8 1 1.8 1.2 3 .8-.5 1-1.6 1.5-3 1.4-1.4.1-2.5-.4-3-1.4Z" fill="#00912d" /></svg>
-                <svg v-else class="logo-nota redondo" viewBox="0 0 16 16" aria-label="Rotten Tomatoes (podre)"><path d="M8 2.5l1.6 3 3.3-.6-1.4 3 2.5 2.3-3.3.4L9.8 14 8 11.3 6.2 14l-.9-3.4L2 10.2l2.5-2.3-1.4-3 3.3.6Z" fill="#0ac855" /></svg>
-                {{ midia.rottenTomatoes }}%
-              </span>
-              <span v-if="midia.metacritic != null" class="nota-item" title="Metacritic: média da crítica (0 a 100)">
-                <span class="nota-meta" :class="corMetacritic(midia.metacritic)">{{ midia.metacritic }}</span>
-                <span class="nota-rotulo">Metacritic</span>
-              </span>
-              <span v-if="midia.nota" class="nota-item" title="TMDB: média dos usuários">
-                <svg class="logo-nota" viewBox="0 0 32 16" aria-label="TMDB"><rect width="32" height="16" rx="3" fill="#0d253f" /><text x="16" y="12" text-anchor="middle" font-size="9" font-weight="900" font-family="Arial, sans-serif" fill="#01b4e4">TMDB</text></svg>
-                {{ Number(midia.nota).toFixed(1) }}
-              </span>
-            </div>
-            </div>
+            <DadosTitulo :midia="midia" :carregando="carregandoNotas" />
 
           </div>
 
@@ -385,10 +314,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
             <!-- ações discretas: ícone redondo + rótulo -->
             <!-- ações: Lista · Assistido · Avaliar · Acompanhar/Compartilhar · ⋮ (Imagem, IMDb, Letterboxd… no modal) -->
             <div class="hero-actions linha-acoes">
-              <div class="acao-lista" :class="{ ativa: naLista }">
-                <BotaoLista :midia="midia" grande incluir-quero-ver />
-                <span>Lista</span>
-              </div>
+              <AcaoLista :midia="midia" :ativa="naLista" />
               <AcaoIcone
                 rotulo="Assistido"
                 :ativa="Boolean(visto)"
@@ -578,19 +504,6 @@ const montarLegenda = useJaAbriu(editandoLegenda)
 .hero-titulo .hero-extra { grid-column: 1; }
 .hero-ficha { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
 .generos { margin: 0 0 8px; color: var(--cream); font-size: 13px; font-weight: 600; }
-/* "Lista" no mesmo formato das AcaoIcone: círculo de 40px claro translúcido; ligado = verde-água */
-.acao-lista {
-  display: grid; justify-items: center; gap: 8px; width: 76px;
-  color: var(--muted); font-family: var(--ui); font-size: var(--texto-min); font-weight: 600; text-align: center;
-}
-.acao-lista :deep(.botao-redondo) {
-  width: 40px; height: 40px; border: 0; box-shadow: none; backdrop-filter: none;
-  background: rgba(var(--cream-rgb), 0.1); color: var(--cream);
-}
-.acao-lista :deep(.botao-redondo:hover) { background: rgba(var(--cream-rgb), 0.18); }
-.acao-lista :deep(.botao-redondo.on) { background: var(--teal); color: var(--sobre-teal); }
-.acao-lista.ativa { color: var(--teal); } /* rótulo verde-água, como nas outras ações ligadas */
-.acao-lista :deep(.botao-redondo svg) { width: 20px; height: 20px; }
 /* "Banner": no canto de cima, à direita, logo abaixo do menu (computador) ou da barra (celular) */
 .trocar-banner {
   position: absolute; z-index: 3;
@@ -652,57 +565,6 @@ h1.com-logo { line-height: 0; }
   font-style: italic;
   margin: 0 0 16px;
 }
-.hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  color: rgba(var(--cream-rgb), 0.78);
-  font-size: var(--texto-min);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-/* "Pós-créditos": o mesmo formato da classificação, em dourado (é um aviso para esperar) */
-.pos-creditos {
-  color: var(--gold); font-weight: 800;
-  border: 1px solid rgba(var(--gold-rgb), 0.45); border-radius: var(--raio-sx); padding: 4px 8px;
-}
-.pos-creditos svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.classif {
-  color: var(--cream);
-  font-weight: 800;
-  border: 1px solid rgba(var(--cream-rgb), 0.3);
-  border-radius: var(--raio-sx);
-  padding: 4px 8px;
-}
-/* linha de notas abaixo do título (ícone + número, discreta) */
-.notas-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 22px; }
-/* dados e notas lado a lado, separados por um ponto */
-.dados { gap: 8px 16px; }
-.dados .notas-linha:not(:first-child)::before { content: '·'; color: var(--muted); }
-@media (max-width: 560px) { .dados { justify-content: center; } }
-.nota-item {
-  display: inline-flex; align-items: center; gap: 8px;
-  color: var(--cream); font-family: var(--ui); font-size: 14px; font-weight: 800;
-  animation: nota-entra 0.25s ease-out both;
-}
-.logo-nota { width: 30px; height: 15px; flex: 0 0 auto; }
-.logo-nota.redondo { width: 16px; height: 16px; }
-.nota-rotulo { color: var(--muted); font-size: var(--texto-min); font-weight: 600; }
-.nota-meta {
-  display: inline-grid; place-items: center; min-width: 22px; height: 18px; padding: 0 4px; border-radius: var(--raio-sx);
-  color: #fff; font-size: var(--texto-min); font-weight: 800;
-}
-.nota-meta.boa { background: var(--metacritic-boa); }
-.nota-meta.media { background: var(--metacritic-media); color: var(--sobre-destaque); }
-.nota-meta.ruim { background: var(--metacritic-ruim); }
-.nota-esq { display: inline-block; width: 52px; height: 16px; border-radius: var(--raio-sx); }
-@keyframes nota-entra { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .nota-item { animation: none; }
-}
-
-
-
 /* o conteúdo embaixo do banner, na mesma largura dele (a da Início) */
 .conteudo {
   width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
@@ -711,56 +573,17 @@ h1.com-logo { line-height: 0; }
 .carregando { padding: 32px 8px; }
 .carregando .linha { height: 15px; border-radius: var(--raio-sx); margin: 0 auto 8px; }
 .ancora-abas { scroll-margin-top: calc(var(--nav-stack-offset) + 72px); }
-.painel { animation: subir 0.25s ease both; }
-.episodios {
-  margin-top: 32px;
-  padding-top: 32px;
-  border-top: 1px solid rgba(var(--cream-rgb), 0.09);
-}
-/* mobile: ações do elenco só com ícone (o nome fica no title/aria-label) */
-@media (max-width: 560px) {
-  .importar-dublagem { width: 38px; height: 38px; padding: 0; justify-content: center; }
-  .importar-dublagem svg { width: 16px; height: 16px; }
-  .importar-dublagem .rotulo-acao { display: none; }
-  .elenco-cabecalho { flex-wrap: nowrap; align-items: center; }
-}
-.vazio { color: var(--muted); font-size: 12px; margin: 16px 0 0; }
 .detalhe-erro .btn { margin-top: 16px; }
 
-
-
-
-
-
-
-
-
-
-
-
-body.modal-aberto { overflow: hidden; }
 /* tablet: uma coluna, a ficha some (ela está na aba Detalhes) */
 @media (max-width: 760px) {
   section.hero.hero-banner.hero-titulo .hero-inner { grid-template-columns: minmax(0, 1fr); }
   .hero-ficha { display: none; }
-  .hero-meta, .hero-actions { justify-content: flex-start; }
+  .hero-actions { justify-content: flex-start; }
 }
 /* celular: o topo compartilhado (_hero-celular.scss) cuida do resto; aqui só a sinopse e o espaço */
 @media (max-width: 560px) {
   .hero.hero-titulo { min-height: 0; display: block; padding: max(96px, 34vw) 16px 8px; }
   .generos { font-size: 12px; }
-}
-
-/* celular: topo no estilo compartilhado (assets/components/_hero-celular.scss); aqui só o que é desta página */
-@media (max-width: 560px) {
-  .nota-item { font-size: 12.5px; }
-  .logo-nota { width: 26px; height: 13px; }
-}
-
-/* "Lista" no computador: só o ícone, como as outras ações (o resto vem do _hero-banner.scss) */
-@media (min-width: 561px) {
-  .acao-lista { width: auto; }
-  .acao-lista > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .acao-lista :deep(.botao-redondo) { width: 44px; height: 44px; }
 }
 </style>
