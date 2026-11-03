@@ -248,19 +248,15 @@ font-size: 12px;
 /* a porcentagem fica em dourado discreto: é informação, não chamada para ação */
 .capa-selo.progresso { color: var(--gold); }
 
+/* a barra global (_barra-progresso.scss), reta e colada no pé da capa */
 .barra-progresso {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
   z-index: 2;
-  height: 4px;
+  border-radius: 0;
   background: rgba(var(--veu-rgb), 0.62);
-}
-.barra-progresso i {
-  display: block;
-  height: 100%;
-  background: var(--gold);
 }
 
 .continuar-item {

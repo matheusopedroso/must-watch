@@ -66,7 +66,7 @@ const alerta = computed(() => linhas.value.some((l) => nivel(l.bytes) !== 'ok'))
             <span class="saude-nome"><small>{{ l.tipo }}</small> {{ l.nome }}</span>
             <strong class="saude-valor" :class="nivel(l.bytes)">{{ kb(l.bytes) }} · {{ pct(l.bytes) }}%</strong>
           </div>
-          <span class="saude-barra radius-sx overflow-hidden"><span :class="nivel(l.bytes)" :style="{ width: `${Math.max(pct(l.bytes), 2)}%` }" /></span>
+          <span class="barra-progresso grossa saude-barra"><span :class="nivel(l.bytes)" :style="{ width: `${Math.max(pct(l.bytes), 2)}%` }" /></span>
           <small class="saude-extra">{{ l.extra }}</small>
         </li>
       </ul>
@@ -102,10 +102,7 @@ const alerta = computed(() => linhas.value.some((l) => nivel(l.bytes) !== 'ok'))
 .saude-nome small { margin-right: 8px; color: var(--muted); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .saude-valor { flex: 0 0 auto; font-size: 12px; }
 .saude-extra { color: var(--muted); font-size: var(--texto-min); }
-.saude-barra { display: block; height: 8px; background: rgba(var(--cream-rgb), 0.08); }
-.saude-barra span { display: block; height: 100%; border-radius: inherit; }
-.saude-barra .ok { background: var(--gold); }
-.saude-barra .atencao, .saude-barra .perigo { background: var(--erro); }
+.saude-barra .atencao, .saude-barra .perigo { --barra-cor: var(--erro); }
 .saude-valor.ok { color: var(--cream); }
 .atencao, .perigo { color: var(--erro); }
 </style>

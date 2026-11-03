@@ -313,7 +313,7 @@ const ultimoContato = (c) => {
       <ul class="respostas d-grid gap-sx lista-limpa">
         <li v-for="r in respostas.porModelo" :key="r.modelo" class="d-flex flex-wrap align-center gap-sx">
           <span class="resposta-nome">{{ rotuloDoModelo(r.modelo) }}</span>
-          <span class="barra" aria-hidden="true"><span :style="{ width: porcentagem(r.responderam, r.enviados) }"></span></span>
+          <span class="barra-progresso grossa resposta-barra" aria-hidden="true"><span :style="{ width: porcentagem(r.responderam, r.enviados) }"></span></span>
           <span class="detalhe">{{ r.responderam }}/{{ r.enviados }} · {{ porcentagem(r.responderam, r.enviados) }}</span>
         </li>
       </ul>
@@ -459,8 +459,7 @@ const ultimoContato = (c) => {
 textarea.campo-lista { resize: vertical; line-height: 1.5; }
 .ligar { border-radius: var(--raio); border: 1px dashed rgba(var(--gold-rgb), 0.45); font-size: 12.5px; color: rgba(var(--cream-rgb), 0.86); }
 .resposta-nome { flex: 0 0 180px; font-size: 13px; font-weight: 700; }
-.barra { flex: 1 1 120px; height: 8px; border-radius: var(--raio-pilula); background: rgba(var(--cream-rgb), 0.08); overflow: hidden; }
-.barra span { display: block; height: 100%; border-radius: inherit; background: var(--gold); }
+.resposta-barra { flex: 1 1 120px; }
 .historico summary { cursor: pointer; color: var(--gold); width: fit-content; }
 .historico ol { margin: 0; padding-left: 16px; }
 .historico time { color: rgba(var(--cream-rgb), 0.86); font-variant-numeric: tabular-nums; }

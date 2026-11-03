@@ -128,17 +128,9 @@ $fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55
 .banner-progresso { margin: 16px 0 0; }
 .banner-barra {
   flex: 0 0 200px;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(var(--cream-rgb), 0.16);
-  overflow: hidden;
-}
-.banner-barra span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--teal);
-  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); /* mesmo ritmo do número animado */
+  --barra-fundo: 0.16;
+  --barra-cor: var(--teal);
+  --barra-transicao: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); /* mesmo ritmo do número animado */
 }
 .banner-progresso-texto { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .banner-progresso-texto strong { color: var(--teal); font-weight: 800; }

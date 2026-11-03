@@ -66,7 +66,7 @@ const resumo = computed(() => {
 
     <div v-if="ocupado" class="d-flex d-flex-col gap-sx">
       <p class="aj-nota" aria-live="polite">{{ textoEtapa }}</p>
-      <div class="barra-importacao radius-sx" role="progressbar" :aria-valuenow="pct" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da importação">
+      <div class="barra-progresso grossa" role="progressbar" :aria-valuenow="pct" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da importação">
         <span :style="{ width: `${etapa === 'procurando' ? pct : etapa === 'gravando' ? 100 : 0}%` }" />
       </div>
     </div>
@@ -92,7 +92,5 @@ const resumo = computed(() => {
 </template>
 
 <style scoped>
-.barra-importacao { height: 8px; overflow: hidden; background: rgba(var(--cream-rgb), 0.08); }
-.barra-importacao span { display: block; height: 100%; background: var(--gold); transition: width 0.3s ease; }
 .nao-achados { margin: 0; max-height: 200px; overflow-y: auto; }
 </style>

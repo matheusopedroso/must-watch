@@ -287,8 +287,8 @@ const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando
           <img v-else class="amostra-capa radius-sx" :src="capaDaAmostra(a)" alt="" loading="lazy" />
           <span class="amostra-textos d-grid gap-sx">
             <strong class="amostra-legenda">{{ a.t || `Amostra ${n + 1}` }}</strong>
-            <span v-if="ehAudio(a) && ouvindo === a.c" class="amostra-barra radius-pilula" aria-hidden="true">
-              <i class="radius-pilula" :style="{ width: `${Math.round(andamento * 100)}%` }" />
+            <span v-if="ehAudio(a) && ouvindo === a.c" class="barra-progresso amostra-barra" aria-hidden="true">
+              <i :style="{ width: `${Math.round(andamento * 100)}%` }" />
             </span>
             <small class="txt-color-muted">{{ ehAudio(a) ? trechoDaAmostra(a) : `Vídeo no YouTube · ${trechoDaAmostra(a)}` }}<template v-if="a.w"> · Dublagem Wiki</template></small>
           </span>
@@ -375,8 +375,8 @@ const ROTULO_BOTAO = { preparando: 'Preparando o áudio…', enviando: 'Enviando
 .amostra-capa { flex: 0 0 auto; width: 96px; aspect-ratio: 16 / 9; object-fit: cover; background: var(--ink-2); }
 .amostra-textos { flex: 1; min-width: 0; }
 .amostra-legenda { font-size: 13px; }
-.amostra-barra { display: block; height: 4px; background: rgba(var(--cream-rgb), 0.12); overflow: hidden; }
-.amostra-barra i { display: block; height: 100%; background: var(--gold); transition: width 0.25s linear; }
+/* o áudio avisa o tempo de tempos em tempos: o preenchimento anda reto até o próximo aviso */
+.amostra-barra { --barra-transicao: width 0.25s linear; }
 .btn-secundario.marcado { border-color: var(--gold); color: var(--gold); }
 label.btn-secundario { cursor: pointer; }
 summary { cursor: pointer; }

@@ -289,8 +289,8 @@ onBeforeUnmount(() => {
             {{ tempoDoVideo(duracaoGravada(desenhista.duracao)) }} · {{ TAMANHO_VIDEO.largura }}×{{ TAMANHO_VIDEO.altura }}<template v-if="forma"> · {{ extensao }}</template>
           </span>
         </div>
-        <div v-if="gravando" class="barra radius-pilula" role="progressbar" :aria-valuenow="Math.round(progresso * 100)" aria-valuemin="0" aria-valuemax="100">
-          <span class="radius-pilula" :style="{ width: `${progresso * 100}%` }"></span>
+        <div v-if="gravando" class="barra-progresso grossa video-barra" role="progressbar" :aria-valuenow="Math.round(progresso * 100)" aria-valuemin="0" aria-valuemax="100">
+          <span :style="{ width: `${progresso * 100}%` }"></span>
         </div>
         <p v-if="gravando && forma?.via === 'tempo-real'" class="dica">Grava em tempo real: deixe esta aba aberta e à vista até terminar.</p>
         <p v-if="formaVerificada && !forma" class="aviso-formato p-default radius-default">
@@ -368,8 +368,7 @@ textarea.campo { resize: vertical; min-height: 160px; border-radius: var(--raio)
 }
 .controles { width: min(320px, 100%); margin-inline: auto; }
 .linha-tempo { flex: 1; min-width: 0; accent-color: var(--gold); }
-.barra { height: 8px; background: rgba(var(--cream-rgb), 0.1); overflow: hidden; }
-.barra span { display: block; height: 100%; background: var(--gold); transition: width 0.2s linear; }
+.video-barra { --barra-fundo: 0.1; --barra-transicao: width 0.2s linear; }
 .pronto { border: 1px solid rgba(var(--teal-rgb), 0.5); background: rgba(var(--teal-rgb), 0.08); }
 .aviso-formato { margin: 0; border: 1px dashed rgba(var(--erro-rgb), 0.6); color: var(--erro); font-size: 12px; }
 .marcadores { border: 1px solid rgba(var(--cream-rgb), 0.08); background: rgba(var(--cream-rgb), 0.03); }

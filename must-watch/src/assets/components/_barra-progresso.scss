@@ -1,0 +1,26 @@
+/*
+ * A barra de progresso do app: um trilho fino, de ponta redonda, e o preenchimento dentro.
+ *   <div class="barra-progresso" role="progressbar" …><span :style="{ width: `${pct}%` }" /></div>
+ *   .grossa   8px (importações e Admin); sem ela, 4px (banner, lista, trecho de voz, continuar)
+ * O que muda de uma para outra vai em variáveis, na classe de quem usa:
+ *   --barra-cor        o preenchimento (o destaque; no banner da temporada, o teal)
+ *   --barra-fundo      a opacidade do trilho (0.12; 0.08 na grossa)
+ *   --barra-transicao  como o preenchimento anda (o áudio anda em linha reta, o banner acompanha o número)
+ * Canto: sempre a pílula. radius-full (50%) numa barra comprida vira meia elipse e afina nas pontas
+ * (tests/padroes-visuais.test.mjs confere).
+ */
+.barra-progresso {
+  display: block;
+  height: var(--barra-altura, 4px);
+  border-radius: var(--raio-pilula);
+  background: rgba(var(--cream-rgb), var(--barra-fundo, 0.12));
+  overflow: hidden;
+}
+.barra-progresso > * {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--barra-cor, var(--gold));
+  transition: var(--barra-transicao, width 0.3s ease);
+}
+.barra-progresso.grossa { --barra-altura: 8px; --barra-fundo: 0.08; }

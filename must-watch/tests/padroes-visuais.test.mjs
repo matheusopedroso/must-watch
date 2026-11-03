@@ -172,3 +172,15 @@ test('barra de progresso com canto de pílula, não radius-full (50%)', () => {
   }
   assert.deepEqual(problemas, [])
 })
+
+/* as barras de progresso são uma só (assets/components/_barra-progresso.scss): quem mostra progresso usa ela */
+test('toda barra de progresso usa a .barra-progresso global', () => {
+  const fora = []
+  for (const p of [...arquivos('src/components', '.vue'), ...arquivos('src/views', '.vue')]) {
+    for (const m of readFileSync(p, 'utf8').matchAll(/<[a-z]+ [^>]*role="progressbar"[^>]*>/g)) {
+      // as boas-vindas contam passos (um tracinho por passo), não uma porcentagem
+      if (!/class="[^"]*\bbarra-progresso\b/.test(m[0]) && !p.endsWith('BoasVindasView.vue')) fora.push(`${p}: ${m[0].slice(0, 80)}`)
+    }
+  }
+  assert.deepEqual(fora, [])
+})

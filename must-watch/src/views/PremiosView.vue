@@ -128,8 +128,8 @@ const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
   <div class="premios m-b-default">
     <section v-if="edicao && comConta && progresso.total" class="progresso radius-default p-default" aria-label="Seu progresso">
       <p class="m-0"><strong class="txt-color-primary">{{ progresso.vistos }}</strong> de {{ progresso.total }} indicados vistos</p>
-      <div class="barra radius-pilula m-t-sx" role="progressbar" :aria-valuenow="porcento" aria-valuemin="0" aria-valuemax="100">
-        <span class="radius-pilula" :style="{ width: `${porcento}%` }"></span>
+      <div class="barra-progresso grossa indicados-barra m-t-sx" role="progressbar" :aria-valuenow="porcento" aria-valuemin="0" aria-valuemax="100">
+        <span :style="{ width: `${porcento}%` }"></span>
       </div>
     </section>
 
@@ -172,8 +172,7 @@ const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
 .escolha-ano select { border: 0; background: transparent; color: var(--cream); font: inherit; font-weight: 700; padding: 8px; cursor: pointer; }
 .escolha-ano select option { background: var(--ink-2); }
 .progresso { margin-bottom: 24px; background: rgba(var(--cream-rgb), 0.04); border: 1px solid rgba(var(--cream-rgb), 0.1); font-size: 14px; }
-.barra { height: 8px; background: rgba(var(--cream-rgb), 0.08); overflow: hidden; }
-.barra span { display: block; height: 100%; background: var(--gold); transition: width 0.4s; }
+.indicados-barra { --barra-transicao: width 0.4s; }
 .categoria + .categoria { margin-top: 40px; }
 .categoria h3 { font-family: var(--display); font-size: 20px; font-weight: 600; }
 .contagem { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }

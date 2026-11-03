@@ -24,7 +24,7 @@ const temVistos = computed(() => props.vistos > 0 || props.pct > 0)
 <template>
   <div v-if="temVistos || proximo?.data || $slots.default" class="banner-progresso" :title="dica || undefined">
     <div v-if="temVistos" class="banner-progresso-linha d-flex align-center gap-default">
-      <div class="banner-barra" role="progressbar" :aria-valuenow="pct" aria-valuemin="0" aria-valuemax="100" :aria-label="rotulo">
+      <div class="barra-progresso banner-barra" role="progressbar" :aria-valuenow="pct" aria-valuemin="0" aria-valuemax="100" :aria-label="rotulo">
         <span :style="{ width: `${pct}%` }" />
       </div>
       <span class="banner-progresso-texto">

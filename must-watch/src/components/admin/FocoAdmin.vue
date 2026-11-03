@@ -36,7 +36,7 @@ async function contar() {
     <div v-if="resumo" class="d-grid gap-sx">
       <div v-for="l in resumo.linhas" :key="l.id" class="linha d-grid align-center gap-default">
         <span class="rotulo">{{ l.rotulo }}</span>
-        <span class="trilho radius-pilula" aria-hidden="true"><span class="barra radius-pilula" :style="{ width: `${l.pct}%` }" /></span>
+        <span class="barra-progresso grossa" aria-hidden="true"><span :style="{ width: `${l.pct}%` }" /></span>
         <span class="numero txt-align-right">{{ l.n }} · {{ l.pct }}%</span>
       </div>
       <p class="dica">
@@ -56,7 +56,5 @@ async function contar() {
 <style scoped>
 .linha { grid-template-columns: 88px minmax(0, 1fr) 88px; font-size: 12px; }
 .rotulo { font-weight: 700; }
-.trilho { display: block; height: 8px; overflow: hidden; background: rgba(var(--cream-rgb), 0.08); }
-.barra { display: block; height: 100%; background: var(--gold); transition: width 0.3s; }
 .numero { color: var(--muted); font-variant-numeric: tabular-nums; }
 </style>
