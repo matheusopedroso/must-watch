@@ -471,7 +471,8 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 .lista-pessoas { display: grid; gap: 8px; }
 .vazio { color: var(--muted); font-size: var(--texto-min); margin: 16px 0 0; }
 .carregando { width: min(1040px, calc(100% - 32px)); margin: 120px auto 0; }
-.esqueleto { background: rgba(var(--cream-rgb), 0.06); border-radius: var(--raio); }
+/* o brilho é o do .esqueleto global (_esqueleto.scss), o mesmo das outras telas; aqui só o formato */
+.esqueleto { border-radius: var(--raio); }
 .esqueleto.destaque { width: min(300px, 78vw); aspect-ratio: 16/9; margin: 0 auto 32px; }
 .esqueleto.linha { width: min(700px, 78vw); height: 16px; margin: 0 auto 8px; border-radius: var(--raio-sx); }
 .esqueleto.curta { width: min(420px, 55vw); }

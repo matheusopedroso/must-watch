@@ -154,7 +154,7 @@ function abrirEpisodio(ep) {
             </div>
 
             <div v-if="atual.estado === 'carregando'" class="modal-episodios-lista">
-              <div v-for="n in 3" :key="n" class="modal-episodio-item esqueleto" aria-hidden="true" />
+              <div v-for="n in 3" :key="n" class="esqueleto modal-episodio-esqueleto radius-sx" aria-hidden="true" />
             </div>
             <div v-else-if="atual.estado === 'erro'" class="modal-episodios-vazio">
               Não foi possível carregar esta temporada.
@@ -327,13 +327,8 @@ margin-top: 4px !important;
   font-size: 12px !important;
   font-weight: 700;
 }
-.modal-episodio-item.esqueleto {
-  height: 58px;
-  border: 0;
-  background: linear-gradient(100deg, var(--ink-2) 30%, var(--ink-3) 50%, var(--ink-2) 70%);
-  background-size: 240% 100%;
-  animation: brilho 1.3s linear infinite;
-}
+/* o brilho é o do .esqueleto global (_esqueleto.scss); aqui só a altura de um episódio */
+.modal-episodio-esqueleto { height: 58px; }
 .tentar {
 margin-left: 8px;
 padding: 0;

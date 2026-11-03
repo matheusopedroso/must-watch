@@ -184,3 +184,16 @@ test('toda barra de progresso usa a .barra-progresso global', () => {
   }
   assert.deepEqual(fora, [])
 })
+
+/* o esqueleto de carregamento brilha igual em todo o app: ninguém troca o fundo do .esqueleto global */
+test('nenhuma tela apaga o brilho do .esqueleto', () => {
+  const fora = []
+  for (const p of [...arquivos('src/components', '.vue'), ...arquivos('src/views', '.vue')]) {
+    const css = estilo(readFileSync(p, 'utf8'))
+    for (const m of css.matchAll(/(^|\n)([^{}\n]*\.esqueleto(?![\w-])[^{}\n]*)\{([^}]*)\}/g)) {
+      // o banner da Início em tela cheia some no fundo da página de propósito
+      if (/background\s*:/.test(m[3]) && !/\.tela-cheia/.test(m[2])) fora.push(`${p}: ${m[2].trim()}`)
+    }
+  }
+  assert.deepEqual(fora, [])
+})
