@@ -12,12 +12,13 @@
  *
  * Também lê os links (Instagram, X, IMDb, Wikipédia), que a página do dublador mostra.
  */
+import { paraComparar } from '@/utils/texto'
 const HUMANO = 'Q5'
 const DUBLADOR = 'Q2405480'
 const BRASIL = 'Q155'
 export const PROP_TMDB_PESSOA = 'P4985'
 
-const normal = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+const normal = paraComparar
 const valores = (ent, prop) => (ent?.claims?.[prop] || []).map((c) => c?.mainsnak?.datavalue?.value).filter((v) => v != null)
 const ids = (ent, prop) => valores(ent, prop).map((v) => v?.id).filter(Boolean)
 

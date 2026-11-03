@@ -2,6 +2,7 @@
  * Pluto TV: leitura da grade (pluto/grade, gravada pela função plutoGrade) e
  * o que está passando de um título. Sem Firebase aqui: funções puras, com testes.
  */
+import { semAcentoMinusculo } from '@/utils/texto'
 
 // documento → { atualizadoEm, ate, ultimaFalha, programas: [{ canal, inicio, fim, titulo, serie, filme, poster, chave, ano }] }
 // (versão 1 tinha mais campos por programa; o pôster muda de posição)
@@ -36,9 +37,7 @@ export function lerGradePluto(doc) {
 
 // "E Se... Você Tivesse Uma Segunda Chance? (2018)" → "e se voce tivesse uma segunda chance"
 export function normalizarTituloPluto(texto) {
-  return String(texto || '')
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
+  return semAcentoMinusculo(texto)
     .replace(/\(\s*\d{4}\s*\)\s*$/, '')       // ano no fim
     .replace(/&/g, ' e ')
     .replace(/[^a-z0-9]+/g, ' ')

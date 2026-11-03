@@ -3,11 +3,10 @@
  * do próprio app: "mw-" + nome normalizado. Mesmo nome = mesma pessoa, ignorando
  * acentos e maiúsculas ("Márcio Simões" e "Marcio Simoes" viram "mw-marcio-simoes").
  */
+import { paraSlug } from './texto.js' // relativo: o vite.config.js carrega esta cadeia sem o atalho @/
 export const PREFIXO_LOCAL = 'mw-'
 
-export const slugPessoa = (nome) => String(nome || '')
-  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+export const slugPessoa = (nome) => paraSlug(nome)
   .slice(0, 80)
 
 /* FNV-1a de 32 bits em base 36: curto, estável e igual no app e no servidor */

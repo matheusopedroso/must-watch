@@ -102,10 +102,11 @@ export const resumoDoParecido = (alvo) => (alvo ? `Parecido com ${alvo.nome} (${
 
 /* a ordem da tela de Dubladores: a mesma dos Estúdios (utils/ordemPorTitulos.js) */
 export { ORDENS_POR_TITULOS as ORDENS_DUBLADORES, ordenarPorTitulos as ordenarDubladores } from './ordemPorTitulos'
+import { semAcentoMinusculo } from '@/utils/texto'
 
 /* ─── busca por personagem na tela de Dubladores ("Goku" acha quem dubla o Goku) ─── */
 
-const semAcento = (v) => String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+const semAcento = (v) => semAcentoMinusculo(v).trim()
 
 /*
  * Os personagens achados (utils/personagens.js → personagensDaBusca: já vêm na ordem certa) →

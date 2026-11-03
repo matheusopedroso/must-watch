@@ -14,6 +14,7 @@
  * Testes em tests/lista-espera.test.mjs.
  */
 import { origemPublica } from '@/utils/dominio'
+import { paraSlug } from '@/utils/texto'
 
 export const CANAIS = [
   { id: 'instagram', rotulo: 'Instagram' },
@@ -33,9 +34,7 @@ export const MAX_CANAL = 40
 
 /* "Instagram Stories!" → "instagram-stories" (o que vai para o banco e para o resumo) */
 export function slugCanal(texto) {
-  return String(texto || '')
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  return paraSlug(texto)
     .slice(0, MAX_CANAL)
 }
 

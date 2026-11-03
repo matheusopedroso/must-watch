@@ -10,10 +10,9 @@
  * Duas partes: interpretarBusca (só o texto) e responderBusca (com as consultas injetadas).
  * Testes em tests/intencao-busca.test.mjs.
  */
+import { semAcentoMinusculo } from '@/utils/texto'
 
-const normal = (t) => String(t || '')
-  .normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .toLowerCase().replace(/[?!.,;:"“”'’]+/g, ' ').replace(/\s+/g, ' ').trim()
+const normal = (t) => semAcentoMinusculo(t).replace(/[?!.,;:"“”'’]+/g, ' ').replace(/\s+/g, ' ').trim()
 
 const PALAVRAS_MIDIA = /\b(filmes?|series?|novelas?|animes?|desenhos?|titulos?|trabalhos?|papeis|personagens?)\b/g
 // o que sobra em volta do nome e não é nome

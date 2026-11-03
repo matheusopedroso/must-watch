@@ -9,6 +9,7 @@
  * de verdade (reality, documentário, talk show), não personagem — "Self - Host" vira "Apresentador",
  * e só "Self" vira '' (quem mostra usa o nome da pessoa: "voz de Rick Harrison").
  */
+import { semAcentoMinusculo } from './texto.js' // relativo: o vite.config.js carrega esta cadeia sem o atalho @/
 
 // entre parênteses (sem diferenciar maiúsculas)
 const ANOTACOES = [
@@ -81,7 +82,7 @@ export function personagemPtBr(texto) {
  * Papel só de figuração → '' (fica de fora). O servidor (prévia do link) usa esta mesma regra,
  * empacotada por utils/paraServidor.js.
  */
-const semAcento = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+const semAcento = (t) => semAcentoMinusculo(t).trim()
 // figuração / crédito técnico: não identifica personagem
 const FIGURACAO = [
   /^(self|himself|herself|themselves|si mesmo|ele mesmo|ela mesma|eles mesmos|elas mesmas)$/,

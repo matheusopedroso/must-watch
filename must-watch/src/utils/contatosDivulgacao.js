@@ -9,6 +9,7 @@
  *   historico: [{ em, tipo: 'etapa' | 'convite', etapa?, modelo?, codigo?, automatico? }] (os 40 mais novos)
  */
 import { origemPublica } from '@/utils/dominio'
+import { semAcentoMinusculo } from '@/utils/texto'
 
 export const ETAPAS = [
   { id: 'abordar', rotulo: 'A abordar' },
@@ -77,7 +78,7 @@ export function contagemPorEtapa(lista = []) {
   return contagem
 }
 
-const normal = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+const normal = semAcentoMinusculo
 
 /* hora do follow-up primeiro, descartados por último; depois a prioridade e o nome */
 export function contatosVisiveis(lista = [], { etapa = '', tipo = '', busca = '', agora = Date.now() } = {}) {

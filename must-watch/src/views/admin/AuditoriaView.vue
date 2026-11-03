@@ -18,6 +18,7 @@ import ParaConferir from '@/components/admin/ParaConferir.vue'
 import PendenciasImportacao from '@/components/admin/PendenciasImportacao.vue'
 import VersoesTrocadas from '@/components/admin/VersoesTrocadas.vue'
 import { contarProblemasDublagem, listarProblemasDublagem, resolverProblemasDublagem } from '@/repositorios/auditoria'
+import { semAcentoMinusculo } from '@/utils/texto'
 
 const ui = useUiStore()
 
@@ -74,7 +75,7 @@ function trocarGrupo(id) {
   carregar()
 }
 
-const normalizar = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const normalizar = semAcentoMinusculo
 const motivosDoGrupo = computed(() => [...new Set(itens.value.map((i) => i.motivo))])
 const visiveis = computed(() => {
   const termo = normalizar(busca.value.trim())

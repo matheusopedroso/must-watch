@@ -331,7 +331,7 @@ export function provedoresDaRegiao(watchProviders) {
  * repetem o título atual ou o original (ignorando acentos e maiúsculas).
  */
 export function titulosAlternativosBr(dados, jaMostrados = []) {
-  const comparar = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  const comparar = paraComparar
   const vistos = new Set(jaMostrados.filter(Boolean).map(comparar))
   const lista = []
   for (const t of dados?.titles || dados?.results || []) {
@@ -346,6 +346,7 @@ export function titulosAlternativosBr(dados, jaMostrados = []) {
 
 // trailers por versão (dublado, legendado, português, original): regra pura em utils/trailers.js
 export { trailersDe } from '@/utils/trailers'
+import { paraComparar } from '@/utils/texto'
 
 /*
  * Notas externas pelo OMDb (IMDb, Rotten Tomatoes, Metacritic, prêmios), via a

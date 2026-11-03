@@ -1,5 +1,12 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-var slugPessoa = (nome) => String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+//#region src/utils/texto.js
+var DIACRITICOS = /[̀-ͯ]/g;
+var tirarAcentos = (texto) => String(texto || "").normalize("NFD").replace(DIACRITICOS, "");
+var semAcentoMinusculo = (texto) => tirarAcentos(texto).toLowerCase();
+var paraComparar = (texto) => semAcentoMinusculo(texto).replace(/[^a-z0-9]+/g, " ").trim();
+var paraSlug = (texto) => semAcentoMinusculo(texto).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+var soLetrasENumeros = (texto) => semAcentoMinusculo(texto).replace(/[^a-z0-9]/g, "");
+var slugPessoa = (nome) => paraSlug(nome).slice(0, 80);
 function resumoDoNome(texto) {
 	let h = 2166136261;
 	for (const c of texto) {
@@ -34,11 +41,11 @@ function limparTemporadas(valor) {
 //#region src/utils/nomeEstudio.js
 function limparNomeEstudio(nome) {
 	const limpo = String(nome || "").replace(/\[\[([^\]|]*)\|?[^\]]*\]\]/g, "$1").split("|")[0].replace(/[[\]{}]/g, "").replace(/\s*[-–—]\s*(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\s*$/, "").replace(/\s+/g, " ").trim().replace(/\s*\((?=[^)]*(?:\d+\s*[ªº°]|temporad|em diante))[^)]*\)\s*$/i, "").replace(/\s*\(\s*T?\d+(?:\s*(?:[-–]|a|e)\s*\d+)*\s*\)\s*$|\s+T?\d+\s*[-–]\s*\d+\s*$/i, "").replace(/\s+\d+\s*[ªº°](?:\s*[-–]\s*\d+\s*[ªº°]?)?(?:\s.*)?$|\s+temporadas?\b.*$|\s+em diante\b.*$/i, "").slice(0, 120);
-	if (!limpo || limpo.startsWith("?") || limpo.normalize("NFD").replace(/[^a-z0-9]/gi, "").length < 2) return null;
+	if (!limpo || limpo.startsWith("?") || soLetrasENumeros(limpo).length < 2) return null;
 	if (/^(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO|rio de janeiro|s[aã]o paulo|brasil|portugal|eua)$/i.test(limpo)) return null;
 	return limpo;
 }
-var slugDe = (texto) => String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+var slugDe = (texto) => paraSlug(texto).slice(0, 80);
 var slugEstudio = (nome) => slugDe(limparNomeEstudio(nome) || nome);
 //#endregion
 //#region src/utils/estudiosDublagem.js
@@ -96,7 +103,7 @@ var CORRECOES_DE_NOMES = {
 };
 //#endregion
 //#region src/utils/corrigirNome.js
-var chaveDoNome = (nome) => String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+var chaveDoNome = paraComparar;
 var MAPA = new Map(Object.entries(CORRECOES_DE_NOMES).map(([errado, certo]) => [chaveDoNome(errado), certo]));
 function corrigirNome(nome) {
 	const limpo = String(nome || "").trim();
@@ -104,7 +111,7 @@ function corrigirNome(nome) {
 }
 //#endregion
 //#region src/utils/pessoasDaFicha.js
-var chave = (nome) => String(nome || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+var chave = paraComparar;
 function pedacos(valor) {
 	const texto = String(valor || "");
 	const saida = [];
@@ -137,7 +144,7 @@ function pessoasDaFicha(valor) {
 	return pedacos(valor).map((p) => p.trim()).filter((p) => p && !/^\(.*\)$/.test(p)).map((p) => corrigirNome(p.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim())).filter((n) => n.length > 1 && !vistos.has(chave(n)) && vistos.add(chave(n)));
 }
 var ID_VALIDO = /^v\d{1,2}$/;
-var chaveEstudio = (nome) => String(nome || "").split(/\s+-\s+|\s*\(|\s*\//)[0].normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+var chaveEstudio = (nome) => paraComparar(String(nome || "").split(/\s+-\s+|\s*\(|\s*\//)[0]);
 function comIds(versoes = []) {
 	const usados = /* @__PURE__ */ new Set();
 	const livre = () => {
@@ -280,7 +287,7 @@ function compactarIndiceDublador(dados = {}) {
 }
 //#endregion
 //#region src/utils/nomeDePessoa.js
-var semAcento$2 = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+var semAcento$2 = semAcentoMinusculo;
 var MARCADORES = /* @__PURE__ */ new Set([
 	"a identificar",
 	"nao identificado",
@@ -832,7 +839,7 @@ function lerObrasDubladas(doc) {
 }
 //#endregion
 //#region src/utils/creditosFicha.js
-var chaveDeNome = (nome) => String(nome || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+var chaveDeNome = paraComparar;
 var parteDoNome = (chave, partes) => partes > 1 ? hashTexto(chave) % partes : 0;
 //#endregion
 //#region src/utils/creditosFichaIndice.js
@@ -973,7 +980,7 @@ function personagemPtBr(texto) {
 	for (const [padrao, troca] of ANOTACOES) s = s.replace(padrao, troca);
 	return s.split(" / ").map((parte) => parte.split(/\s+[-–—]\s+/).filter((t) => t.trim() && !ehSiMesmo(t)).map(traduzirTrecho).join(" - ")).filter(Boolean).join(" / ");
 }
-var semAcento$1 = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+var semAcento$1 = (t) => semAcentoMinusculo(t).trim();
 var FIGURACAO = [
 	/^(self|himself|herself|themselves|si mesmo|ele mesmo|ela mesma|eles mesmos|elas mesmas)$/,
 	/\b(voices?|vozes|voz)\b/,
@@ -1777,7 +1784,7 @@ var dublagemParaHtml = (doc) => doc ? so(doc, [
 ]) : null;
 //#endregion
 //#region src/utils/correspondenciaWiki.js
-var palavras = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+var palavras = (t) => paraComparar(t).split(" ").filter(Boolean);
 var normal = (t) => palavras(t).join(" ");
 var semVogalLonga = (p) => p.replace(/ou|oo|oh(?![aeiou])/g, "o").replace(/uu/g, "u").replace(/ii/g, "i").replace(/aa/g, "a").replace(/ee/g, "e");
 function mesmoNomeDeAtor(a, b) {
@@ -2697,7 +2704,7 @@ function obraDoTmdb(d, tipo) {
 		onde
 	};
 }
-var semAcento = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+var semAcento = paraComparar;
 function fotoDaPessoa(d, pessoa) {
 	if (!d || !pessoa) return null;
 	const nomes = [pessoa, ...String(pessoa).split(/,|\s+and\s+|\s+&\s+/)].map(semAcento).filter(Boolean);

@@ -4,9 +4,9 @@
  * setas. Testadores: leva à tela de Testadores já filtrada. Só regra; testes em tests/busca-admin.test.mjs.
  */
 import { MENU_ADMIN } from './adminMenu.js'
+import { semAcentoMinusculo } from '@/utils/texto'
 
-export const normalizar = (valor) => String(valor || '')
-  .normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+export const normalizar = (valor) => semAcentoMinusculo(valor).trim()
 
 const palavras = (texto) => normalizar(texto).split(/\s+/).filter(Boolean)
 

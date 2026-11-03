@@ -10,9 +10,8 @@
  *   - desativado (homônimo marcado por você) nunca é escolhido
  * Só regra; testes em tests/dublador-parecido.test.mjs.
  */
-export const normalizarParaComparar = (nome) => String(nome || '')
-  .normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+import { semAcentoMinusculo } from '@/utils/texto'
+export const normalizarParaComparar = (nome) => semAcentoMinusculo(nome).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
 const MINIMO_PARA_LETRA = 8
 

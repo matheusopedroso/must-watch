@@ -15,10 +15,9 @@
  *   prioridade(item, palavras) → número    menor vem antes; empate mantém a ordem da lista
  */
 import { computed, ref, shallowRef, watch } from 'vue'
+import { semAcentoMinusculo } from '@/utils/texto'
 
-export const normalizarBusca = (valor) => String(valor || '')
-  .normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .toLowerCase().trim()
+export const normalizarBusca = (valor) => semAcentoMinusculo(valor).trim()
 
 // palavras curtas demais não entram nos parecidos (uma letra errada em "ana" vira qualquer coisa)
 const MINIMO_PARECIDOS = 4

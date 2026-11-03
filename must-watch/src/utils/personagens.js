@@ -7,14 +7,13 @@
  * A normalização e a escolha da parte são as mesmas dos dois lados (tests/personagens.test.mjs confere).
  */
 import { chaveLonga, hashTexto } from '@/utils/vozes'
+import { semAcentoMinusculo } from '@/utils/texto'
 
 export const MAX_PERSONAGENS = 12
 const PARADAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'o', 'a', 'os', 'as', 'um', 'uma', 'the', 'of', 'el', 'la', 'le', 'mr', 'mrs', 'dr', 'sr', 'sra'])
 
 /* "Homer Simpson (voz)" / "HÓMER  SIMPSON" → "homer simpson" (o mesmo de functions/personagens.js) */
-export const normalizarNome = (nome) => String(nome || '')
-  .normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim()
+export const normalizarNome = (nome) => semAcentoMinusculo(nome).replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim()
 
 export const palavrasDoNome = (nome) => [...new Set(normalizarNome(nome).split(' ').filter((p) => p.length >= 2 && !PARADAS.has(p)))]
 export const parteDoPrefixo = (pre, partes) => (partes > 1 ? hashTexto(pre) % partes : 0)

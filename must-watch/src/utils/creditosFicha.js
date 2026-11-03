@@ -7,13 +7,12 @@
  *   índice: { partes, nomes: JSON { nome: [[curta, 'd'|'t', estudio, ano]] }, obras: JSON { curta: [titulo, poster, ano] } }
  */
 import { chaveLonga, hashTexto } from '@/utils/vozes'
+import { paraComparar } from '@/utils/texto'
 
 export const ROTULO_FUNCAO = { d: 'Direção de dublagem', t: 'Tradução' }
 
 /* "Orlando Viggiani" / "ORLANDO  VIGGIÁNI" → "orlando viggiani" (o mesmo de functions/creditosFicha.js) */
-export const chaveDeNome = (nome) => String(nome || '')
-  .normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+export const chaveDeNome = paraComparar
 
 export const parteDoNome = (chave, partes) => (partes > 1 ? hashTexto(chave) % partes : 0)
 

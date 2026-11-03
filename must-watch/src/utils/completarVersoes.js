@@ -8,10 +8,9 @@ import { atorDaLinha, mesmoNomeDeAtor } from '@/utils/correspondenciaWiki'
 import { corrigirNome } from '@/utils/corrigirNome'
 import { mapearVersoes } from '@/utils/versoesDublagem'
 import { estudiosDasVersoes } from '@/utils/estudiosDublagem'
+import { paraComparar } from '@/utils/texto'
 
-const chave = (nome) => String(corrigirNome(nome) || '')
-  .normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+const chave = (nome) => paraComparar(corrigirNome(nome))
 
 const mesmaPessoa = (a, b) => chave(a) === chave(b) || mesmoNomeDeAtor(corrigirNome(a), corrigirNome(b))
 

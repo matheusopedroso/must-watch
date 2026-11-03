@@ -4,9 +4,10 @@
  *   - logoClaro: a logo aparece no fundo escuro do topo? (pela luminância dos pixels)
  * Quem carrega e mede a imagem é services/logoTitulo.js. Testes em tests/temas-logo.test.mjs.
  */
+import { semAcentoMinusculo } from '@/utils/texto'
 
 /* "Divertida Mente" ≠ "Inside Out"; "The Boys" = "The Boys" (sem acento, caixa e pontuação) */
-const comparavel = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
+const comparavel = (t) => semAcentoMinusculo(t).replace(/[^a-z0-9]+/g, '')
 
 /*
  * logos: images.logos do TMDB. Em português primeiro (do Brasil antes; de Portugal nunca, porque o

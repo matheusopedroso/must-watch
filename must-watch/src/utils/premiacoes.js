@@ -12,6 +12,7 @@
  *   festivais   "Official Awards": * [[Palme d'Or]]: ''[[Filme]]'' by [[Diretor]]
  *               "Official Selection" → "In Competition": a tabela (ou lista) dos filmes da competição
  */
+import { paraComparar } from '@/utils/texto'
 
 const T = (chave, nome, regra, extra = {}) => ({ chave, nome, regra, tipo: 'obra', midia: 'filme', ...extra })
 const P = (chave, nome, regra, extra = {}) => T(chave, nome, regra, { tipo: 'pessoa', ...extra })
@@ -554,7 +555,7 @@ export function obraDoTmdb(d, tipo) {
  * nenhuma consulta a mais. Pelo nome, sem acento e pontuação; dupla ("Daniel Kwan, Daniel
  * Scheinert") vale a foto do primeiro. Sem achar → null (o cartão fica com o pôster).
  */
-const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+const semAcento = paraComparar
 export function fotoDaPessoa(d, pessoa) {
   if (!d || !pessoa) return null
   const nomes = [pessoa, ...String(pessoa).split(/,|\s+and\s+|\s+&\s+/)].map(semAcento).filter(Boolean)

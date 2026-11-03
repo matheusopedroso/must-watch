@@ -2,6 +2,7 @@
  * Nome e slug de estúdio de dublagem — só regra, sem banco (o app inteiro usa; o servidor tem a
  * mesma em functions/vinculos.js). Testes em tests/parser-wiki.test.mjs.
  */
+import { paraSlug, soLetrasENumeros } from './texto.js' // relativo: o vite.config.js carrega esta cadeia sem o atalho @/
 
 /*
  * Nome de estúdio limpo. Importações antigas gravaram o resto da linha do infobox junto
@@ -22,14 +23,12 @@ export function limparNomeEstudio(nome) {
     .slice(0, 120)
   // "?", "?-SP", "-": estúdio desconhecido; "RJ", "São Paulo": só o local
   // menos de 2 letras/números ("a", "-") não é nome
-  if (!limpo || limpo.startsWith('?') || limpo.normalize('NFD').replace(/[^a-z0-9]/gi, '').length < 2) return null
+  if (!limpo || limpo.startsWith('?') || soLetrasENumeros(limpo).length < 2) return null
   if (/^(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO|rio de janeiro|s[aã]o paulo|brasil|portugal|eua)$/i.test(limpo)) return null
   return limpo
 }
 
-const slugDe = (texto) => String(texto || '')
-  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+const slugDe = (texto) => paraSlug(texto)
   .slice(0, 80)
 
 /*

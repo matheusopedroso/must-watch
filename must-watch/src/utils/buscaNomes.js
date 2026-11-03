@@ -9,8 +9,9 @@
  * services/firebase/pessoas.js). Testes em tests/busca-nomes.test.mjs.
  */
 import MiniSearch from 'minisearch'
+import { semAcentoMinusculo } from '@/utils/texto'
 
-const semAcento = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+const semAcento = semAcentoMinusculo
 
 const OPCOES_BUSCA = {
   prefix: true,

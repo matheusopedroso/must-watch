@@ -11,6 +11,7 @@
  */
 import { entradaDe } from '@/utils/midia'
 import { lerCsv } from '@/utils/csv'
+import { semAcentoMinusculo } from '@/utils/texto'
 
 export const ORIGEM_LETTERBOXD = 'letterboxd'
 
@@ -54,9 +55,7 @@ export function notaParaEstrelas(rating) {
   return Math.min(5, Math.max(1, Math.round(n)))
 }
 
-export const normalizarTitulo = (t) => String(t || '')
-  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .toLowerCase()
+export const normalizarTitulo = (t) => semAcentoMinusculo(t)
   .replace(/&/g, ' and ')
   .replace(/[^a-z0-9]+/g, ' ')
   .trim()

@@ -5,7 +5,8 @@
  * ("one piece", "zoro"); sem busca, os primeiros da lista. Testes em tests/escolha-personagens.test.mjs.
  *   lista: [{ titulo, personagem, … }]   idDe(item) → o id usado em `escolhidos`
  */
-const normal = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+import { semAcentoMinusculo } from '@/utils/texto'
+const normal = semAcentoMinusculo
 
 export function personagensVisiveis(lista = [], { busca = '', escolhidos = [], idDe = (o) => o.chave, max = 12 } = {}) {
   const marcados = new Set(escolhidos)

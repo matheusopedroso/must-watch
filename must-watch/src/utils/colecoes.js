@@ -19,6 +19,7 @@
  */
 import { NOMES_DE_GENERO } from '@/utils/queroVerHoje'
 import { unidadeDosTitulos } from '@/utils/colecaoBase'
+import { paraSlug } from '@/utils/texto'
 
 export { unidadeDosTitulos } // a base fica em utils/colecaoBase.js (o servidor também usa)
 
@@ -40,9 +41,7 @@ export const ID_CATALOGO = 'catalogo'
 
 /* "Terror dos anos 80!" → "terror-dos-anos-80" ('' quando não sobra nada; nunca o do índice) */
 export function slugDaColecao(nome) {
-  const slug = String(nome || '')
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  const slug = paraSlug(nome)
     .slice(0, 60).replace(/-+$/, '')
   return slug === ID_CATALOGO ? `${slug}-1` : slug
 }

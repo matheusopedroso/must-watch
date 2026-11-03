@@ -26,6 +26,7 @@
  * Quem mostra: a ficha (utils/detalhesPessoa.js) e components/pessoa/ModalPerfilDublagem.vue.
  * Só regra; testes em tests/perfil-dublagem.test.mjs.
  */
+import { paraComparar } from '@/utils/texto'
 
 export const GRUPOS_FAMILIA = { familia: 'Família', conjuge: 'Cônjuge', filhos: 'Filhos' }
 
@@ -217,8 +218,7 @@ export function redesDoPerfil(perfil) {
 }
 
 /* nome para comparar: sem acento, minúsculo, só letras e números */
-export const normalizar = (v) => String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+export const normalizar = paraComparar
 
 /*
  * O título da wiki ("Liga da Justiça (2017)", "Hooperman (série)") entre os títulos dublados da

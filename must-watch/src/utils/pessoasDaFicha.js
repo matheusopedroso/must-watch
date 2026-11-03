@@ -11,8 +11,9 @@
  * Testes em tests/pessoas-da-ficha.test.mjs.
  */
 import { corrigirNome } from '@/utils/corrigirNome'
+import { paraComparar } from '@/utils/texto'
 
-const chave = (nome) => String(nome || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+const chave = paraComparar
 
 /* os pedaços do texto, cortados nos separadores que estão fora de parênteses */
 function pedacos(valor) {

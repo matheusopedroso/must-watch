@@ -7,15 +7,13 @@
  * Testes em tests/versoes-dublagem.test.mjs.
  */
 import { nomesDosEstudios } from '@/utils/estudiosDublagem'
+import { paraComparar, semAcentoMinusculo } from '@/utils/texto'
 
 export const MAX_VERSOES_DUBLAGEM = 6
 const ID_VALIDO = /^v\d{1,2}$/
 
 /* "Delart - 1ª" / "[[Delart]]" / "DELART" → "delart" (para comparar estúdios) */
-export const chaveEstudio = (nome) => String(nome || '')
-  .split(/\s+-\s+|\s*\(|\s*\//)[0]
-  .normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+export const chaveEstudio = (nome) => paraComparar(String(nome || '').split(/\s+-\s+|\s*\(|\s*\//)[0])
 
 /*
  * Ids das versões: mantém os que vieram; quem não tem ganha `v<numero>` (o sufixo do infobox
@@ -86,7 +84,7 @@ function versaoPelaOrdem(texto, versoes) {
   return null
 }
 
-const semAcento = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+const semAcento = semAcentoMinusculo
 const palavras = (t) => semAcento(t).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean)
 // o que não ajuda a distinguir uma versão da outra ("versão de cinema" x "versão estendida")
 const VAZIAS = new Set(['a', 'o', 'as', 'os', 'da', 'de', 'do', 'das', 'dos', 'e', 'em', 'na', 'no', 'versao', 'dublagem', 'cenas', 'so', 'apenas'])

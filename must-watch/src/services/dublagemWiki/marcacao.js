@@ -3,6 +3,7 @@
  células e tabelas, nomes e estúdios.
 */
 import { naoEhNomeDePessoa } from '../../utils/nomeDePessoa.js'
+import { paraComparar, soLetrasENumeros } from '@/utils/texto'
 
 /* ------------------------------------------------------------------
  * Leitura do wikitexto
@@ -28,9 +29,7 @@ export function limparMarcacao(valor) {
     .trim()
 }
 
-export const normalizarNome = (valor) => String(valor || '')
-  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+export const normalizarNome = paraComparar
 
 /*
  * Corta o valor de um campo onde começa o próximo campo na MESMA linha
@@ -263,7 +262,7 @@ export const separarNomes = (valor) => separarNomesComNota(valor).map((d) => d.n
 // Só a cidade/estado ("RJ", "SP", "Rio de Janeiro") não é estúdio
 const SO_LOCAL = /^(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO|rio de janeiro|s[aã]o paulo|brasil|portugal|eua)$/i
 // Menos de 2 letras/números ("a", "-") não é nome de estúdio
-const curtoDemais = (v) => String(v || '').normalize('NFD').replace(/[^a-z0-9]/gi, '').length < 2
+const curtoDemais = (v) => soLetrasENumeros(v).length < 2
 export const naoEhEstudio = (v) =>
   !v || semValor(v) || curtoDemais(v) || /^\?+$/.test(v) || SO_LOCAL.test(v.trim()) ||
   /dublagem|vers[aã]o|\bTV\b|cinema|dvd|vhs|streaming|original|^\d+$/i.test(v)

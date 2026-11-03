@@ -25,6 +25,7 @@ import { estudioUnicoDaVersao } from '@/utils/estudiosDublagem'
 import { elencoDaVersao } from '@/utils/versoesDublagem'
 import { ordenarPorDestaque, personagemDeDestaque } from '@/utils/personagem'
 import { idDaPessoa } from '@/utils/pessoaLocal'
+import { paraSlug, semAcentoMinusculo, soLetrasENumeros } from '@/utils/texto'
 
 export const FORMATOS = {
   feed: { rotulo: 'Feed (4:5)', largura: 1080, altura: 1350 },
@@ -236,7 +237,7 @@ export function dadosDaDivulgacao({
 
 /* o nome do arquivo baixado: must-watch-voz-guilherme-briggs-story.png */
 export function nomeDoArquivo(dados) {
-  const slug = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  const slug = paraSlug
   const pagina = dados?.pagina ? ['carrossel', `${dados.pagina.atual}-de-${dados.pagina.total}`] : []
   return ['must-watch', ...pagina, dados?.modelo, dados?.voz ? slug(dados.voz.nome) : '', dados?.estudio ? slug(dados.estudio.nome) : '', dados?.obra ? slug(dados.obra.titulo) : '', dados?.convite ? slug(dados.convite.codigo) : '', dados?.formato].filter(Boolean).join('-')
 }
@@ -295,7 +296,7 @@ export function titulosDoEstudio(obras = [], dubladores = []) {
 
 /* busca na lista de dubladores (nome sem acento, os que mais dublaram primeiro) */
 export function buscarVozes(lista = [], texto = '', max = 6) {
-  const normal = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const normal = semAcentoMinusculo
   const termo = normal(texto).trim()
   if (termo.length < 2) return []
   return lista
@@ -403,6 +404,6 @@ export function legendaDoCarrossel({ slides = [], numeros = [], voz = null, obra
   if (tem('versoes') && obra?.titulo) partes.push(`${obra.titulo} tem ${obra.versoes?.length || 'várias'} dublagens brasileiras: com qual você cresceu?`)
   partes.push(tem('lista') ? 'Estamos em beta fechado: peça seu convite pelo QR ou pelo link da bio.' : 'Estamos em beta fechado: peça seu convite pelo link da bio.')
   const tags = ['#dublagem', '#dublagembrasileira', '#dubladores', '#filmes', '#series', '#mustwatch']
-  if (voz?.nome) tags.splice(3, 0, `#${voz.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]/g, '').toLowerCase()}`)
+  if (voz?.nome) tags.splice(3, 0, `#${soLetrasENumeros(voz.nome)}`)
   return `${partes.join('\n\n')}\n\n${tags.join(' ')}`
 }

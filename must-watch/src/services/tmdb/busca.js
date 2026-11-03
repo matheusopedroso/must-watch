@@ -6,6 +6,7 @@ import { comPosterPrimeiro, normalizar } from './formato.js'
 import { escolherFilme } from '@/utils/letterboxd'
 import { alvoDoFind } from '@/utils/codigoExterno'
 import { TIPOS } from '@/utils/midia'
+import { semAcentoMinusculo } from '@/utils/texto'
 
 /*
  * Um filme pelo título e ano de outro site (importar do Letterboxd). Primeiro a busca com o
@@ -144,10 +145,7 @@ const GENEROS_BUSCA = [
 ]
 
 const semAcentos = (valor) =>
-  String(valor || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
+  semAcentoMinusculo(valor)
     .trim()
 
 export function buscarGeneros(texto) {

@@ -3,6 +3,7 @@
  temporadas e estúdios, contexto de cada tabela pelo título da seção.
 */
 import { campoInfobox, cortarProximoCampo, leitorDeCampos, limparMarcacao, naoEhEstudio, normalizarNome, semValor, separarNomes } from './marcacao.js'
+import { semAcentoMinusculo } from '@/utils/texto'
 
 /* Título original e ano do infobox — usados para conferir se a página é da obra certa */
 export function lerInfoboxObra(texto) {
@@ -60,7 +61,7 @@ function camposDoInfobox(wiki) {
  */
 export function lerFichaDublagem(texto) {
   const wiki = String(texto || '')
-  const sem = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[_\s]+/g, ' ').trim()
+  const sem = (t) => semAcentoMinusculo(t).replace(/[_\s]+/g, ' ').trim()
   const versoes = new Map()
   let midia = null
   let gravacao = ''
@@ -147,8 +148,7 @@ const ORDINAIS = {
 }
 
 export function lerTemporadas(texto, totalTemporadas = 0) {
-  let valor = limparMarcacao(texto || '')
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  let valor = semAcentoMinusculo(limparMarcacao(texto || ''))
     .replace(/[–—]/g, '-')
     .replace(/[ªº°]/g, '')
   for (const [palavra, n] of Object.entries(ORDINAIS)) valor = valor.replace(new RegExp(palavra, 'g'), String(n))

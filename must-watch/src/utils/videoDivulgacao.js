@@ -16,6 +16,7 @@
  */
 import { DOMINIO } from '@/utils/dominio'
 import { CORES, preencher } from '@/utils/cartaoDivulgacao'
+import { paraSlug, soLetrasENumeros } from '@/utils/texto'
 
 export const TAMANHO_VIDEO = { largura: 1080, altura: 1920 }
 export const QUADROS_POR_SEGUNDO = 30
@@ -332,7 +333,7 @@ export const cenasNoInstante = (video, t) => (video?.cenas || []).filter((c) => 
 
 /* "Glauco Marques" → "#glaucomarques"; nome curto ou comprido demais não vira hashtag */
 export function hashtag(texto) {
-  const limpo = String(texto || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')
+  const limpo = soLetrasENumeros(texto)
   return limpo.length >= 3 && limpo.length <= 30 ? `#${limpo}` : ''
 }
 
@@ -420,7 +421,7 @@ export const totalDeQuadros = (duracao, fps = QUADROS_POR_SEGUNDO) => Math.ceil(
 
 /* must-watch-video-voz-glauco-marques / must-watch-video-versoes-o-rei-leao */
 export function nomeDoVideo(video) {
-  const slug = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  const slug = paraSlug
   return ['must-watch-video', video?.roteiro, slug(video?.voz?.nome || video?.obra?.titulo)].filter(Boolean).join('-')
 }
 

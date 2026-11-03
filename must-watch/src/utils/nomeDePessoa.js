@@ -6,7 +6,8 @@
  * trava) e no filtro "Suspeitos" da tela de Dubladores (admin), para limpar os que já entraram.
  * Só regra; testes em tests/nome-de-pessoa.test.mjs.
  */
-const semAcento = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+import { semAcentoMinusculo } from '@/utils/texto'
+const semAcento = semAcentoMinusculo
 
 // marcadores de "não sabemos quem é" (comparados sem acento, sem pontuação nas pontas)
 const MARCADORES = new Set([

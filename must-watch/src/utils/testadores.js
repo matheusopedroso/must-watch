@@ -9,6 +9,7 @@
  *   ativo       usou nos últimos 7 dias
  *   sumiu       voltou algum dia, mas está há mais de 7 sem usar
  */
+import { semAcentoMinusculo } from '@/utils/texto'
 const DIA = 86_400_000
 
 export const SITUACOES = [
@@ -41,7 +42,7 @@ export function resumoDosTestadores(pessoas = [], agora = Date.now()) {
 /* quem usa mais primeiro: situação (na ordem de SITUACOES), dias de uso, última vez */
 export function ordenarTestadores(pessoas = [], { situacao = '', busca = '', agora = Date.now() } = {}) {
   const ordem = Object.fromEntries(SITUACOES.map((s, i) => [s.id, i]))
-  const normal = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  const normal = semAcentoMinusculo
   const termo = normal(busca).trim()
   return pessoas
     .map((p) => ({ ...p, situacao: situacaoDe(p, agora) }))

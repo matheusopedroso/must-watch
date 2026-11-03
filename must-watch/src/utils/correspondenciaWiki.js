@@ -4,9 +4,7 @@
  * Testes em tests/correspondencia-wiki.test.mjs.
  */
 
-const palavras = (t) => String(t || '')
-  .normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean)
+const palavras = (t) => paraComparar(t).split(' ').filter(Boolean)
 
 const normal = (t) => palavras(t).join(' ')
 
@@ -16,6 +14,7 @@ const normal = (t) => palavras(t).join(' ')
  * entram como p.outrosNomes (completarNomesDoElenco, abaixo). Regras em utils/nomeLatino.js.
  */
 import { nomeForaDoLatim, nomesLatinos } from '@/utils/nomeLatino'
+import { paraComparar } from '@/utils/texto'
 export { nomeForaDoLatim, nomesLatinos }
 
 /* romanização japonesa com e sem vogal longa: "Kôra" = "Koura" = "Kora", "Ohno" = "Ono" */
