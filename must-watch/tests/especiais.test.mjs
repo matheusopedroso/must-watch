@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import {
   MAX_SECOES, MAX_TITULOS, campoDeBrasilia, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
   idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais, moverSecao,
-  novaSecao, novoEspecial, paramsDaRegra, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
+  juntarDaSecao, novaSecao, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
 
 const ler = (caminho) => readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8')
@@ -21,21 +21,38 @@ test('endereço: slug do título e validação', () => {
 test('seções: a nova de cada tipo e o id', () => {
   assert.match(idDeSecao(() => 0), /^s[a-z0-9]{6}$/)
   assert.match(idDeSecao(() => 0.999999), /^s[a-z0-9]{6}$/)
-  assert.deepEqual(novaSecao('manual', 's000001').titulos, [])
+  // a de títulos tem as duas partes (à mão e automática) desde o começo: trocar de aba não perde nada
+  const titulos = novaSecao('titulos', 's000001')
+  assert.deepEqual(titulos.titulos, [])
+  assert.equal(titulos.regra.ordem, 'popular')
   assert.deepEqual(novaSecao('vozes', 's000001').vozes, [])
-  assert.equal(novaSecao('regra', 's000001').regra.ordem, 'popular')
+  assert.equal(novaSecao('vozes', 's000001').regra, undefined)
   assert.equal(novoEspecial().secoes.length, 1)
 })
 
 test('limparSecao: tipo desconhecido sai; listas sem repetidos e no tamanho', () => {
   assert.equal(limparSecao({ tipo: 'outro' }), null)
   const titulos = Array.from({ length: 40 }, (_, i) => ({ chave: `filme-${i % 35}`, tipo: 'filme', id: i % 35, titulo: `T${i}` }))
-  const s = limparSecao({ id: 's000001', tipo: 'manual', titulo: '  Meus   favoritos ', titulos })
+  const s = limparSecao({ id: 's000001', tipo: 'titulos', titulo: '  Meus   favoritos ', titulos })
   assert.equal(s.titulo, 'Meus favoritos')
   assert.equal(s.titulos.length, MAX_TITULOS)
   assert.equal(new Set(s.titulos.map((t) => t.chave)).size, MAX_TITULOS)
   const vozes = limparSecao({ id: 's000001', tipo: 'vozes', vozes: [{ id: 1, nome: 'A' }, { id: '1', nome: 'A' }, { nome: 'sem id' }] })
   assert.deepEqual(vozes.vozes, [{ id: '1', nome: 'A', foto: null }])
+})
+
+test('limparSecao: as duas partes juntas, e as seções antigas (regra, manual) viram títulos', () => {
+  const regra = { palavras: [{ id: 3335, nome: 'halloween' }] }
+  const junta = limparSecao({ id: 's000001', tipo: 'titulos', titulos: [{ chave: 'filme-1', tipo: 'filme', id: 1, titulo: 'A' }], regra })
+  assert.equal(junta.titulos.length, 1)
+  assert.deepEqual(junta.regra.palavras, [{ id: 3335, nome: 'halloween' }])
+  const antigaRegra = limparSecao({ id: 's000002', tipo: 'regra', regra })
+  assert.equal(antigaRegra.tipo, 'titulos')
+  assert.deepEqual(antigaRegra.titulos, [])
+  assert.equal(antigaRegra.regra.palavras.length, 1)
+  const antigaManual = limparSecao({ id: 's000003', tipo: 'manual', titulos: [{ chave: 'serie-2', tipo: 'serie', id: 2, titulo: 'B' }] })
+  assert.equal(antigaManual.tipo, 'titulos')
+  assert.equal(regraTemFiltro(antigaManual.regra), false)
 })
 
 test('limparSecao: a regra no formato certo (anos trocados se vierem ao contrário)', () => {
@@ -48,7 +65,7 @@ test('limparEspecial: campos no tamanho, tema e contagem válidos, no máximo 8 
   const e = limparEspecial({
     titulo: 'Natal na voz brasileira', slug: 'Natal!', subtitulo: 'x'.repeat(200), texto: 'Oi\r\n\n\n\nTchau', tema: 'pascoa',
     contagem: { rotulo: '', ate: '2026-12-24T20:00:00-03:00' }, bolao: 'sim', fundo: 'http://ruim', publicada: 1,
-    secoes: Array.from({ length: 12 }, (_, i) => novaSecao('manual', `s00000${i % 10}`)),
+    secoes: Array.from({ length: 12 }, (_, i) => novaSecao('titulos', `s00000${i % 10}`)),
   })
   assert.equal(e.slug, 'natal-na-voz-brasileira') // o endereço inválido segue o título
   assert.equal(e.subtitulo.length, 140)
@@ -66,10 +83,12 @@ test('limparEspecial: campos no tamanho, tema e contagem válidos, no máximo 8 
 test('errosDoEspecial: título, endereço, uma seção com conteúdo e com título', () => {
   const vazio = errosDoEspecial(limparEspecial({}))
   assert.equal(vazio.length, 3)
-  const regra = { ...novaSecao('regra', 's000001'), titulo: 'Terror', regra: { ...novaSecao('regra').regra, generos: [27] } }
+  const regra = { ...novaSecao('titulos', 's000001'), titulo: 'Terror', regra: { ...novaSecao('titulos').regra, generos: [27] } }
   assert.deepEqual(errosDoEspecial(limparEspecial({ titulo: 'Terror', secoes: [regra] })), [])
   assert.deepEqual(errosDoEspecial(limparEspecial({ titulo: 'Terror', secoes: [{ ...regra, titulo: '' }] })), ['Uma seção está sem título.'])
-  assert.equal(secaoTemConteudo(novaSecao('regra')), false) // automática sem filtro: traria o TMDB inteiro
+  assert.equal(secaoTemConteudo(novaSecao('titulos')), false) // automática sem filtro: traria o TMDB inteiro
+  assert.equal(secaoTemConteudo({ tipo: 'titulos', titulos: [{ chave: 'filme-1' }], regra: {} }), true)
+  assert.equal(secaoTemConteudo({ tipo: 'regra', regra: { generos: [27] } }), true) // a antiga, já gravada
   assert.equal(secaoTemConteudo({ tipo: 'vozes', vozes: [{ id: '1' }] }), true)
 })
 
@@ -116,6 +135,13 @@ test('regra no TMDB: tipos, gêneros da série e os parâmetros', () => {
   const recentes = paramsDaRegra({ generos: [27], ordem: 'recentes' }, 'filme', '2026-11-03')
   assert.equal(recentes.sort_by, 'primary_release_date.desc')
   assert.equal(recentes['primary_release_date.lte'], '2026-11-03') // nada que ainda não estreou
+})
+
+test('juntarDaSecao: os escolhidos primeiro, a automática completa sem repetir', () => {
+  const m = (n) => ({ chave: `filme-${n}` })
+  assert.deepEqual(juntarDaSecao([m(1), m(2)], [m(2), m(3), m(4)], 3).map((x) => x.chave), ['filme-1', 'filme-2', 'filme-3'])
+  assert.equal(juntarDaSecao(Array.from({ length: 25 }, (_, i) => m(i)), [m(99)], 20).length, 25) // escolhidos nunca são cortados
+  assert.deepEqual(juntarDaSecao([], [m(1)], 20), [m(1)])
 })
 
 test('juntarTipos: um de cada, na ordem', () => {

@@ -130,7 +130,7 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
         <span v-else class="cena radius-sx" aria-hidden="true" />
         <span class="d-grid">
           <strong>Cena do topo</strong>
-          <small class="aviso">{{ especial.fundo ? 'Escolhida numa seção à mão.' : 'Automática: a do primeiro título à mão. Para escolher, toque na imagem de um título numa seção à mão.' }}</small>
+          <small class="aviso">{{ especial.fundo ? 'Escolhida na aba À mão de uma seção.' : 'Automática: a do primeiro título escolhido à mão. Para escolher, toque na imagem de um título na aba À mão.' }}</small>
         </span>
         <button v-if="especial.fundo" class="btn-secundario pequeno m-l-auto" type="button" @click="atualizar({ fundo: null })">Automática</button>
       </div>
@@ -150,8 +150,7 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
     />
     <div v-if="secoes.length < MAX_SECOES" class="d-flex flex-wrap align-center gap-sx">
       <span class="rotulo">Adicionar seção:</span>
-      <button class="btn-secundario pequeno" type="button" @click="adicionarSecao('regra')">Automática</button>
-      <button class="btn-secundario pequeno" type="button" @click="adicionarSecao('manual')">À mão</button>
+      <button class="btn-secundario pequeno" type="button" @click="adicionarSecao('titulos')">Títulos</button>
       <button class="btn-secundario pequeno" type="button" @click="adicionarSecao('vozes')">Dubladores</button>
     </div>
 

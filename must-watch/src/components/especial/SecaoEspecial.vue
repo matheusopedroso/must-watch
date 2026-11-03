@@ -1,11 +1,11 @@
 <script setup>
 /*
  * Uma seção da página especial (utils/especiais.js):
- *   regra   a faixa de títulos do discover do TMDB (services/especiais.js, em cache); "só dublados"
- *           filtra pelo índice de obras com dublagem (1 leitura por dia, a mesma do resto do app)
- *   manual  a faixa com os títulos escolhidos no Admin, na ordem de lá (nada vai à rede)
- *   vozes   os retratos dos dubladores; tocar abre a página da pessoa
- * Some sozinha quando a regra não acha títulos suficientes.
+ *   titulos  a faixa: os escolhidos no Admin primeiro (nada vai à rede) e, completando, os da parte
+ *            automática (o discover do TMDB, services/especiais.js, em cache). "Só dublados" filtra
+ *            a automática pelo índice de obras com dublagem (1 leitura por dia, a mesma do app)
+ *   vozes    os retratos dos dubladores; tocar abre a página da pessoa
+ * Some sozinha quando não há títulos suficientes.
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -18,6 +18,7 @@ import { useFaixaMidias } from '@/composables/useFaixaMidias'
 import { useObrasDubladas } from '@/composables/useObrasDubladas'
 import { useUiStore } from '@/stores/ui'
 import { MAXIMO_DA_SECAO, carregarSecaoDaRegra } from '@/services/especiais'
+import { juntarDaSecao, regraTemFiltro } from '@/utils/especiais'
 
 const props = defineProps({
   secao: { type: Object, required: true },
@@ -26,10 +27,11 @@ const ui = useUiStore()
 const router = useRouter()
 const { dubladas, carregar: carregarDubladas, tem: temDublagem } = useObrasDubladas()
 
+const comRegra = computed(() => props.secao.tipo !== 'vozes' && regraTemFiltro(props.secao.regra))
 const daRegra = ref([])
-const carregando = ref(props.secao.tipo === 'regra')
+const carregando = ref(comRegra.value)
 async function carregar() {
-  if (props.secao.tipo !== 'regra') return
+  if (!comRegra.value) { daRegra.value = []; carregando.value = false; return }
   carregando.value = true
   try {
     daRegra.value = await carregarSecaoDaRegra(props.secao.regra)
@@ -41,15 +43,15 @@ async function carregar() {
 onMounted(carregar)
 watch(() => JSON.stringify(props.secao.regra || null), (agora, antes) => { if (agora !== antes) carregar() })
 
-const soDublados = computed(() => props.secao.tipo === 'regra' && Boolean(props.secao.regra?.soDublados))
+const soDublados = computed(() => comRegra.value && Boolean(props.secao.regra?.soDublados))
 watch(soDublados, (sim) => { if (sim) carregarDubladas() }, { immediate: true })
 
-const midias = computed(() => {
-  if (props.secao.tipo === 'manual') return props.secao.titulos || []
-  if (!soDublados.value) return daRegra.value.slice(0, MAXIMO_DA_SECAO)
-  if (!dubladas.value) return []
-  return daRegra.value.filter(temDublagem).slice(0, MAXIMO_DA_SECAO)
+// os escolhidos primeiro; a automática completa (com "só dublados", depois do índice chegar)
+const automaticos = computed(() => {
+  if (!soDublados.value) return daRegra.value
+  return dubladas.value ? daRegra.value.filter(temDublagem) : []
 })
+const midias = computed(() => juntarDaSecao(props.secao.titulos || [], automaticos.value, MAXIMO_DA_SECAO))
 const esperando = computed(() => carregando.value || (soDublados.value && !dubladas.value))
 const { formato, itens } = useFaixaMidias(() => midias.value, (m) => ({ info: m.ano || '' }))
 

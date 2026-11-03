@@ -1,12 +1,14 @@
 <script setup>
 /*
- * Admin → Especiais → uma seção da página (utils/especiais.js):
- *   Automática  palavras-chave do TMDB (qualquer uma), gêneros (todos), gêneros de fora (nenhum),
- *               anos, ordem e "só dublados";
- *               "Ver prévia" mostra o que a regra acha agora (TMDB, em cache)
- *   À mão       títulos buscados no TMDB, na ordem daqui; a cena de um deles pode ir para o topo
+ * Admin → Especiais → uma seção da página (utils/especiais.js). O tipo é escolhido ao adicionar:
+ *   Títulos     uma faixa com duas partes, nas abas (trocar de aba não perde nada: as duas ficam
+ *               na seção e são salvas juntas):
+ *                 À mão       títulos buscados no TMDB, na ordem daqui — vêm primeiro na faixa; a
+ *                             cena de um deles pode ir para o topo da página
+ *                 Automática  palavras-chave do TMDB (qualquer uma), gêneros (todos), gêneros de
+ *                             fora (nenhum), anos, ordem e "só dublados" — completa a faixa.
+ *                             "Ver prévia" mostra o que ela acha agora (TMDB, em cache)
  *   Dubladores  vozes da lista de dubladores (a que o app guarda no aparelho)
- * Trocar o tipo começa a seção de novo (mantém o título).
  */
 import { computed, ref, watch } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
@@ -17,7 +19,7 @@ import { CATALOGO_GENEROS } from '@/stores/config'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { buscarVozes } from '@/utils/cartaoDivulgacao'
 import {
-  MAX_PALAVRAS, MAX_TITULOS, MAX_VOZES, MIDIAS, ORDENS, TIPOS_SECAO, itemManual, itemVoz, moverSecao, novaSecao, tiposDaRegra,
+  MAX_PALAVRAS, MAX_TITULOS, MAX_VOZES, MIDIAS, ORDENS, itemManual, itemVoz, moverSecao, regraTemFiltro, regraVazia, tiposDaRegra,
 } from '@/utils/especiais'
 
 const secao = defineModel('secao', { type: Object, required: true })
@@ -32,10 +34,16 @@ const dubladores = useDubladoresStore()
 const atualizar = (campos) => { secao.value = { ...secao.value, ...campos } }
 const regra = computed(() => secao.value.regra || {})
 const mudarRegra = (campos) => atualizar({ regra: { ...regra.value, ...campos } })
-function trocarTipo(tipo) {
-  if (tipo === secao.value.tipo) return
-  secao.value = { ...novaSecao(tipo, secao.value.id), titulo: secao.value.titulo }
-}
+
+/* as abas da seção de títulos: só mudam o que aparece aqui (abre na parte que já tem algo) */
+const ehVozes = computed(() => secao.value.tipo === 'vozes')
+const aba = ref(!(secao.value.titulos || []).length && regraTemFiltro(secao.value.regra) ? 'regra' : 'manual')
+const regraLigada = computed(() => regraTemFiltro(regra.value))
+const abas = computed(() => [
+  { id: 'manual', rotulo: 'À mão', info: titulos.value.length ? String(titulos.value.length) : '' },
+  { id: 'regra', rotulo: 'Automática', info: regraLigada.value ? 'ligada' : '' },
+])
+const limparRegra = () => atualizar({ regra: regraVazia() })
 
 /* ─── automática ─── */
 async function buscarPalavras(texto) {
@@ -112,9 +120,10 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
 <template>
   <section class="secao-editor d-grid gap-default p-default radius-default">
     <header class="d-flex flex-wrap align-center gap-sx">
-      <div class="segmentos" role="radiogroup" aria-label="Tipo da seção">
-        <button v-for="t in TIPOS_SECAO" :key="t.id" type="button" class="segmento" :class="{ ativa: secao.tipo === t.id }" role="radio" :aria-checked="secao.tipo === t.id" @click="trocarTipo(t.id)">
-          {{ t.rotulo }}
+      <span class="tipo">{{ ehVozes ? 'Dubladores' : 'Títulos' }}</span>
+      <div v-if="!ehVozes" class="segmentos" role="tablist" aria-label="Partes da seção">
+        <button v-for="a in abas" :key="a.id" type="button" class="segmento" :class="{ ativa: aba === a.id }" role="tab" :aria-selected="aba === a.id" @click="aba = a.id">
+          {{ a.rotulo }}<small v-if="a.info" class="info-aba">{{ a.info }}</small>
         </button>
       </div>
       <span class="d-flex gap-sx m-l-auto">
@@ -129,8 +138,13 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
       <input class="campo compacto" :value="secao.titulo" maxlength="80" placeholder="Ex.: Clássicos do terror dublados" @input="atualizar({ titulo: $event.target.value })" />
     </label>
 
+    <small v-if="!ehVozes" class="aviso">
+      As duas partes ficam juntas na faixa: os escolhidos à mão primeiro e a automática completando (até 20). Use uma
+      só ou as duas.
+    </small>
+
     <!-- automática -->
-    <template v-if="secao.tipo === 'regra'">
+    <template v-if="!ehVozes && aba === 'regra'">
       <div class="d-flex flex-wrap gap-default">
         <label class="d-grid gap-sx">
           <span class="rotulo">O quê</span>
@@ -187,9 +201,12 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
       </div>
 
       <div class="d-grid gap-sx">
-        <button class="btn-secundario pequeno justify-self-start" type="button" :disabled="vendoPrevia || !(regra.palavras?.length || regra.generos?.length)" @click="verPrevia">
-          {{ vendoPrevia ? 'Buscando…' : 'Ver prévia' }}
-        </button>
+        <span class="d-flex flex-wrap gap-sx">
+          <button class="btn-secundario pequeno" type="button" :disabled="vendoPrevia || !regraLigada" @click="verPrevia">
+            {{ vendoPrevia ? 'Buscando…' : 'Ver prévia' }}
+          </button>
+          <button v-if="regraLigada" class="btn-secundario pequeno" type="button" @click="limparRegra">Desligar a automática</button>
+        </span>
         <p v-if="previa && !previa.length" class="vazio m-0">Nada com essa regra. Tente outra palavra ou menos gêneros.</p>
         <div v-else-if="previa" class="previa-regra d-flex gap-sx">
           <img v-for="m in previa.slice(0, 12)" :key="m.chave" class="radius-sx" :src="imagem(m.poster, 'c')" :alt="m.titulo" :title="`${m.titulo} (${m.ano})`" loading="lazy" />
@@ -198,7 +215,7 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
     </template>
 
     <!-- à mão -->
-    <template v-else-if="secao.tipo === 'manual'">
+    <template v-else-if="!ehVozes">
       <ol v-if="titulos.length" class="lista-limpa d-grid m-0">
         <li v-for="(t, i) in titulos" :key="t.chave" class="item d-flex align-center gap-sx p-bl-sx">
           <img v-if="t.poster" class="poster radius-sx" :src="imagem(t.poster, 'c')" alt="" loading="lazy" />
@@ -246,6 +263,8 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
 <style scoped>
 .secao-editor { border: 1px solid rgba(var(--cream-rgb), 0.1); background: rgba(var(--cream-rgb), 0.02); }
 .rotulo { color: var(--muted); font-size: 12px; font-weight: 700; }
+.tipo { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.info-aba { margin-left: 8px; opacity: 0.7; font-size: 12px; }
 .ano { width: 112px; }
 .aviso, .vazio { color: var(--muted); font-size: 12px; }
 .previa-regra { overflow-x: auto; padding-bottom: 8px; }

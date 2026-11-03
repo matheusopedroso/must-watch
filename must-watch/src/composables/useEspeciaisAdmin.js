@@ -9,7 +9,7 @@ import { computed, ref, shallowRef } from 'vue'
 import * as repo from '@/repositorios/especiais'
 import { useTemaStore } from '@/stores/tema'
 import { useUiStore } from '@/stores/ui'
-import { errosDoEspecial, limparEspecial, mapaDeEspeciais, novoEspecial } from '@/utils/especiais'
+import { errosDoEspecial, limparEspecial, limparSecao, mapaDeEspeciais, novoEspecial } from '@/utils/especiais'
 
 const mesmoMapa = (a = {}, b = {}) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort())
 
@@ -37,7 +37,9 @@ export function useEspeciaisAdmin() {
   }
 
   function abrir(especial = null) {
-    rascunho.value = structuredClone(especial ? { ...novoEspecial(), ...especial } : novoEspecial())
+    // as seções passam pela limpeza: as antigas ('regra', 'manual') abrem no formato de agora
+    const base = especial ? { ...novoEspecial(), ...especial, secoes: (especial.secoes || []).map(limparSecao).filter(Boolean) } : novoEspecial()
+    rascunho.value = structuredClone(base)
     original.value = especial?.slug || null
   }
   const fechar = () => { rascunho.value = null; original.value = null }

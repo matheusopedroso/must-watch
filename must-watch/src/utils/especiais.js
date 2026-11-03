@@ -8,12 +8,16 @@
  *   indices/tema      { …o ajuste do tema, especiais: { [temaId]: slug } } — a faixa do tema na Início
  *                     leva ao especial do tema sem nenhuma leitura a mais (stores/tema.js já lê esse índice)
  *
- * As seções:
- *   regra   automática: o discover do TMDB pelas palavras-chave (qualquer uma), os gêneros (todos),
- *           os gêneros de fora (nenhum deles: o terror e o anime que a palavra "christmas" traz),
- *           os anos e a ordem; "só dublados" filtra pelo índice de obras com dublagem
- *   manual  os títulos escolhidos à mão, na ordem do admin
- *   vozes   dubladores em destaque (o retrato leva à página da pessoa)
+ * As seções (dois tipos):
+ *   titulos  uma faixa de títulos com duas partes, que ficam juntas (as abas do editor):
+ *              à mão       os escolhidos pelo admin, na ordem dele — vêm primeiro
+ *              automática  o discover do TMDB pelas palavras-chave (qualquer uma), os gêneros
+ *                          (todos), os gêneros de fora (nenhum: o terror e o anime que a palavra
+ *                          "christmas" traz), os anos e a ordem; "só dublados" filtra pelo índice
+ *                          de obras com dublagem. Completa a faixa depois dos escolhidos
+ *            dá para usar só uma das partes ou as duas
+ *   vozes    dubladores em destaque (o retrato leva à página da pessoa)
+ * As seções gravadas antes, 'regra' e 'manual', são lidas como 'titulos'.
  */
 import { paraSlug } from './texto.js'
 import { OSCAR, anoDoOscar, temaPorId } from './temas.js'
@@ -24,10 +28,10 @@ export const MAX_VOZES = 20
 export const MAX_PALAVRAS = 5
 export const MAX_TEXTO = 600
 export const TIPOS_SECAO = [
-  { id: 'regra', rotulo: 'Automática' },
-  { id: 'manual', rotulo: 'À mão' },
+  { id: 'titulos', rotulo: 'Títulos' },
   { id: 'vozes', rotulo: 'Dubladores' },
 ]
+const TIPOS_ANTIGOS = { regra: 'titulos', manual: 'titulos' }
 export const ORDENS = [
   { id: 'popular', rotulo: 'Mais populares' },
   { id: 'nota', rotulo: 'Mais bem avaliados' },
@@ -61,15 +65,15 @@ const semRepetir = (itens, chave) => itens.filter((x, i) => itens.findIndex((y) 
 /* um id para a seção nova (estável entre um salvar e outro: é a chave do v-for) */
 export const idDeSecao = (sorteio = Math.random) => `s${Math.floor(sorteio() * 36 ** 6).toString(36).padStart(6, '0')}`
 
-export function novaSecao(tipo = 'regra', id = idDeSecao()) {
-  const base = { id, tipo, titulo: '' }
-  if (tipo === 'manual') return { ...base, titulos: [] }
-  if (tipo === 'vozes') return { ...base, vozes: [] }
-  return { ...base, regra: { midia: 'ambos', palavras: [], generos: [], foraGeneros: [], anoDe: null, anoAte: null, ordem: 'popular', soDublados: false } }
+export const regraVazia = () => ({ midia: 'ambos', palavras: [], generos: [], foraGeneros: [], anoDe: null, anoAte: null, ordem: 'popular', soDublados: false })
+
+export function novaSecao(tipo = 'titulos', id = idDeSecao()) {
+  const base = { id, tipo: tipo === 'vozes' ? 'vozes' : 'titulos', titulo: '' }
+  return base.tipo === 'vozes' ? { ...base, vozes: [] } : { ...base, titulos: [], regra: regraVazia() }
 }
 
 export function novoEspecial() {
-  return { slug: '', titulo: '', subtitulo: '', texto: '', tema: null, publicada: false, contagem: null, bolao: false, fundo: null, secoes: [novaSecao('regra')] }
+  return { slug: '', titulo: '', subtitulo: '', texto: '', tema: null, publicada: false, contagem: null, bolao: false, fundo: null, secoes: [novaSecao('titulos')] }
 }
 
 /* um título da seção à mão, só com o que o cartão precisa (a mídia normalizada do TMDB) */
@@ -102,11 +106,11 @@ function limparRegra(r = {}) {
 }
 
 export function limparSecao(s) {
-  if (!s || !TIPOS_SECAO.some((t) => t.id === s.tipo)) return null
-  const base = { id: /^s[a-z0-9]{6}$/.test(s.id) ? s.id : idDeSecao(), tipo: s.tipo, titulo: texto(s.titulo, 80) }
-  if (s.tipo === 'manual') return { ...base, titulos: semRepetir(lista(s.titulos, MAX_TITULOS, itemManual), (t) => t.chave) }
-  if (s.tipo === 'vozes') return { ...base, vozes: semRepetir(lista(s.vozes, MAX_VOZES, itemVoz), (v) => v.id) }
-  return { ...base, regra: limparRegra(s.regra) }
+  const tipo = TIPOS_ANTIGOS[s?.tipo] || s?.tipo
+  if (!TIPOS_SECAO.some((t) => t.id === tipo)) return null
+  const base = { id: /^s[a-z0-9]{6}$/.test(s.id) ? s.id : idDeSecao(), tipo, titulo: texto(s.titulo, 80) }
+  if (tipo === 'vozes') return { ...base, vozes: semRepetir(lista(s.vozes, MAX_VOZES, itemVoz), (v) => v.id) }
+  return { ...base, titulos: semRepetir(lista(s.titulos, MAX_TITULOS, itemManual), (t) => t.chave), regra: limparRegra(s.regra) }
 }
 
 /* a contagem: { rotulo, ate } com a data e a hora (ISO) — sem data válida, sem contagem */
@@ -131,12 +135,23 @@ export function limparEspecial(e = {}) {
   }
 }
 
-/* uma seção com algo para mostrar (a automática precisa de ao menos um filtro) */
+/* a parte automática tem filtro? (sem nenhum, traria o TMDB inteiro: fica desligada) */
+export const regraTemFiltro = (r) => Boolean(r && (r.palavras?.length || r.generos?.length))
+
+/* uma seção com algo para mostrar */
 export function secaoTemConteudo(s) {
-  if (s?.tipo === 'manual') return s.titulos?.length > 0
   if (s?.tipo === 'vozes') return s.vozes?.length > 0
-  const r = s?.regra
-  return Boolean(r && (r.palavras?.length || r.generos?.length))
+  return s?.titulos?.length > 0 || regraTemFiltro(s?.regra)
+}
+
+/*
+ * A faixa de uma seção de títulos: os escolhidos à mão primeiro e, depois, os da automática que
+ * ainda não estão — até `maximo` (ou todos os escolhidos, se forem mais).
+ */
+export function juntarDaSecao(manuais = [], automaticos = [], maximo = 20) {
+  const chaves = new Set(manuais.map((t) => t.chave))
+  const extras = automaticos.filter((m) => !chaves.has(m.chave))
+  return [...manuais, ...extras].slice(0, Math.max(maximo, manuais.length))
 }
 
 /* o que impede salvar (vazio = pode) */
