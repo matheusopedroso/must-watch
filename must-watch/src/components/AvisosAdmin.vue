@@ -8,6 +8,7 @@
 import { ref } from 'vue'
 import { chamarFuncaoFirebase } from '@/services/firebase/base'
 import { useUiStore } from '@/stores/ui'
+import { dataHora } from '@/utils/datas'
 
 const ui = useUiStore()
 const ocupado = ref('')
@@ -135,7 +136,7 @@ async function testarMeusAparelhos() {
           <li v-for="(d, i) in relatorio.dispositivos" :key="d.token + i" class="item d-flex align-center justify-between gap-default p-sx radius-sx">
             <span class="d-grid">
               <strong>{{ d.aparelho }}</strong>
-              <small>{{ d.token }}<template v-if="d.criadoEm"> · ligado {{ new Date(d.criadoEm).toLocaleString('pt-BR') }}</template></small>
+              <small>{{ d.token }}<template v-if="d.criadoEm"> · ligado {{ dataHora(d.criadoEm) }}</template></small>
             </span>
             <span class="estado" :class="{ falhou: d.ok === false, recebeu: d.ok === true }">
               {{ d.ok === null ? 'registrado' : d.ok ? 'recebeu' : (d.erro || 'falhou') }}

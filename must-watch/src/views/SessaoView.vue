@@ -14,8 +14,8 @@ import { useConfigStore } from '@/stores/config'
 import { useSessaoStore, FILTROS_CONTEUDO, FILTROS_RAPIDOS } from '@/stores/sessao'
 import { useUiStore } from '@/stores/ui'
 import { temChave } from '@/services/tmdb/cliente'
-import { chaveData } from '@/utils/midia'
 import ArteTopo from '@/components/ArteTopo.vue'
+import { chaveDoDia, formatarData } from '@/utils/datas'
 
 const config = useConfigStore()
 const sessao = useSessaoStore()
@@ -33,17 +33,11 @@ const dataSelecionada = computed(() => {
   d.setDate(hoje.getDate() - indiceHoje + sessao.diaSelecionado)
   return d
 })
-const ehHoje = computed(() => chaveData(dataSelecionada.value) === chaveData(hoje))
+const ehHoje = computed(() => chaveDoDia(dataSelecionada.value) === chaveDoDia(hoje))
 // a agenda que vale: sem plano para mexer, é a padrão (utils/planos.js)
 const agenda = computed(() => agendaAplicada(config.agenda, conta.plano))
 const dia = computed(() => agenda.value[sessao.diaSelecionado])
-const dataExtenso = computed(() =>
-  dataSelecionada.value.toLocaleDateString('pt-BR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  }),
-)
+const dataExtenso = computed(() => formatarData(dataSelecionada.value, { weekday: 'long', day: 'numeric', month: 'long' }))
 
 /* mudou dia, tipo, gênero, chip ou filtro dos Ajustes: sorteia de novo */
 watch(

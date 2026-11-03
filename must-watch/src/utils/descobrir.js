@@ -8,14 +8,12 @@
  * Dia:   { chave, rotulo, estado, linhas }
  */
 import { analisarProvedor } from '@/utils/provedores'
+import { formatarData, semPonto } from '@/utils/datas'
 
 export const NOME_LOJA = 'VOD · alugar ou comprar'
 
 /* "Netflix Standard with Ads" e "Netflix" são o mesmo serviço; "Max Amazon Channel" é o Max */
 export const nomeBase = (nome) => analisarProvedor(nome).nome.replace(/\s+(standard|basic)?\s*with ads$/i, '').trim()
-
-/* data local (não UTC), para "hoje" ser o hoje de quem está usando */
-export const dataLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 /* n dias antes de `hoje`, ao meio-dia (longe da troca de dia em qualquer fuso) */
 export function diaAnterior(n, hoje = new Date()) {
@@ -30,7 +28,7 @@ export function rotuloDia(d, hoje = new Date()) {
   const diferenca = Math.round((diaAnterior(0, hoje) - d) / 86400000)
   if (diferenca === 0) return 'Hoje'
   if (diferenca === 1) return 'Ontem'
-  const texto = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' }).replace('.', '')
+  const texto = semPonto(formatarData(d, { weekday: 'long', day: 'numeric', month: 'short' }))
   return texto.charAt(0).toUpperCase() + texto.slice(1)
 }
 

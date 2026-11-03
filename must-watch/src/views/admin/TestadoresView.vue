@@ -12,6 +12,7 @@ import Interruptor from '@/components/Interruptor.vue'
 import { useUiStore } from '@/stores/ui'
 import { rotuloDoCanal } from '@/utils/listaEspera'
 import { SITUACOES, haQuanto, ordenarTestadores, resumoDosTestadores, rotuloDaSituacao } from '@/utils/testadores'
+import { formatarData, hora } from '@/utils/datas'
 
 const ui = useUiStore()
 const pessoas = ref([])
@@ -42,7 +43,7 @@ const contagem = computed(() => resumoDosTestadores(pessoas.value))
 const lista = computed(() => ordenarTestadores(pessoas.value, { situacao: situacao.value, busca: busca.value }))
 // quantos usaram nos últimos 7 dias, do total (o número que diz se o beta está vivo)
 const ativos = computed(() => (contagem.value.fiel || 0) + (contagem.value.ativo || 0))
-const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: '2-digit' }) : '—')
+const data = (ms) => formatarData(ms, { day: '2-digit', month: 'short', year: '2-digit' }) || '—'
 const inicial = (p) => String(p.nome || p.email || '?').trim().charAt(0).toUpperCase()
 
 /*
@@ -98,7 +99,7 @@ async function definirEditor(p, mudanca) {
       </div>
       <div class="barra-filtros">
         <input v-model="busca" class="busca" type="search" placeholder="Buscar nome, e-mail, canal ou convite" aria-label="Buscar testadores" />
-        <span v-if="atualizadoEm" class="dica m-0">atualizado {{ new Date(atualizadoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) }}</span>
+        <span v-if="atualizadoEm" class="dica m-0">atualizado {{ hora(atualizadoEm) }}</span>
         <button class="btn-secundario pequeno m-l-auto" type="button" :disabled="carregando" @click="carregar">{{ carregando ? 'Carregando…' : 'Atualizar' }}</button>
       </div>
     </div>

@@ -10,6 +10,7 @@
  * Testes em tests/novidades-titulo.test.mjs.
  */
 import { diasDesde } from '@/utils/inicio'
+import { chaveDoDia, dataDoDia, formatarData } from '@/utils/datas'
 
 /* ── o que sai do TMDB (services/tmdb/detalhes.js chama na mesma resposta da ficha) ── */
 
@@ -49,11 +50,6 @@ export const JANELA_PASSADO = 120
 export const JANELA_FUTURO = 365
 const DIA_MS = 86_400_000
 
-const isoLocal = (ms) => {
-  const d = new Date(ms)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
 const ROTULO_VIDEO = { trailer: 'Trailer', teaser: 'Teaser', clipe: 'Clipe' }
 function versaoDoVideo(v) {
   if (v.idioma === 'pt') return /dublad/i.test(v.nome) ? 'dublado' : /legendad/i.test(v.nome) ? 'legendado' : 'em português'
@@ -61,7 +57,7 @@ function versaoDoVideo(v) {
 }
 
 /* "18 de nov." */
-export const dataCurta = (iso) => new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })
+export const dataCurta = (iso) => formatarData(dataDoDia(iso), 'diaMesAbrev')
 
 /* "há 3 dias", "hoje", "amanhã", "em 12 dias", "em 2 meses" */
 export function quandoFoi(dias) {
@@ -85,7 +81,7 @@ export function datasDaDublagem(atores = {}) {
 export function novidadesDoTitulo({ midia = null, atores = {}, agora = Date.now() } = {}) {
   if (!midia) return []
   const itens = []
-  const hoje = isoLocal(agora)
+  const hoje = chaveDoDia(agora)
   const add = (item) => {
     const dias = diasDesde(item.data, agora)
     if (dias === null || dias < -JANELA_PASSADO || dias > JANELA_FUTURO) return
@@ -150,7 +146,7 @@ export function novidadesDoTitulo({ midia = null, atores = {}, agora = Date.now(
   if (dub) {
     const chegou = agora - dub.primeira <= JANELA_PASSADO * DIA_MS
     add({
-      id: 'dublagem', tipo: 'dublagem', data: isoLocal(chegou ? dub.primeira : dub.ultima),
+      id: 'dublagem', tipo: 'dublagem', data: chaveDoDia(chegou ? dub.primeira : dub.ultima),
       titulo: chegou ? 'A dublagem chegou ao Must Watch' : 'A ficha de dublagem foi atualizada',
       detalhe: `${dub.vozes} ${dub.vozes === 1 ? 'personagem com voz' : 'personagens com voz'}`,
     })

@@ -16,6 +16,7 @@ import CompletarVersoes from '@/components/admin/CompletarVersoes.vue'
 import { useImportacaoLote } from '@/composables/useImportacaoLote'
 import { CATEGORIAS, LIMITE_VISTAS } from '@/utils/importacaoLote'
 import { proximaRenovacao } from '@/utils/franquiaDiaria'
+import { hora } from '@/utils/datas'
 
 const {
   estado, registro, rodando, esperando, gravacoes, limite, atual, retomadoDoBanco, buscandoErros, jaComecou, totalVistas,
@@ -24,7 +25,7 @@ const {
 
 const mil = (n) => `${(n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`
 // a hora em que a franquia renova, no relógio daqui (4h em Brasília; 5h fora do horário de verão dos EUA)
-const renova = computed(() => new Date(proximaRenovacao()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }))
+const renova = computed(() => hora(proximaRenovacao()))
 
 /* começar a partir de um título (ex.: depois de limpar tudo, retomar de onde parou) */
 const tituloInicio = ref('')

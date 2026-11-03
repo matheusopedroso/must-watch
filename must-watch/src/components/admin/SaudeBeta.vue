@@ -10,6 +10,7 @@ import { RouterLink } from 'vue-router'
 import { lerResumoAdmin, recalcularResumoAdmin } from '@/repositorios/resumoAdmin'
 import { useUiStore } from '@/stores/ui'
 import { barrasDoGrafico, diaCurto, textoNps, variacao } from '@/utils/saudeBeta'
+import { diaMesHora } from '@/utils/datas'
 
 const ui = useUiStore()
 const resumo = ref(null)
@@ -38,9 +39,7 @@ async function recalcular() {
   }
 }
 
-const quando = computed(() => (resumo.value?.atualizadoEm
-  ? new Date(resumo.value.atualizadoEm).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-  : ''))
+const quando = computed(() => diaMesHora(resumo.value?.atualizadoEm))
 const ativos = computed(() => variacao(resumo.value?.ativos?.semana, resumo.value?.ativos?.anterior))
 const novos = computed(() => variacao(resumo.value?.novos?.semana, resumo.value?.novos?.anterior))
 const barras = computed(() => barrasDoGrafico(resumo.value?.porDia || []))

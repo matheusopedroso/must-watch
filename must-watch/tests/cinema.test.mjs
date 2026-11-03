@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { blocosDoCinema, inicioDaSemana } from '@/utils/cinema'
-import { dataLocal } from '@/utils/descobrir'
+import { chaveDoDia as dataLocal } from '@/utils/datas'
 
 const dia = (texto) => new Date(`${texto}T15:00:00`)
 

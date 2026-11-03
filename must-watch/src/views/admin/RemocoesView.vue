@@ -12,6 +12,7 @@ import { useTriagem } from '@/composables/useTriagem'
 import { registrarAcaoAdmin } from '@/repositorios/registroAdmin'
 import { listarPedidosRemocao, resolverPedidoRemocao } from '@/repositorios/remocoes'
 import { useUiStore } from '@/stores/ui'
+import { dataHora as quando } from '@/utils/datas'
 
 const router = useRouter()
 const ui = useUiStore()
@@ -23,7 +24,6 @@ const definirPendentes = inject('definirRemocoesPendentes', () => {})
 watch(() => itens.value.length, (n) => { if (!carregando.value) definirPendentes(n) })
 
 const ROTULO_TIPO = { foto: 'Foto', dados: 'Dados', outro: 'Outro' }
-const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')
 
 async function carregar() {
   carregando.value = true

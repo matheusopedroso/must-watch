@@ -21,6 +21,7 @@ import {
   canalDoPedido, linkDeEntrar, linkDoConvite, mailtoDaAprovacao, mailtoDoConvite, marcarRepetidos, mensagemDeAprovacao,
   mensagemDoConvite, pedidoComGoogle, rotuloDoCanal,
 } from '@/utils/listaEspera'
+import { dataHora as quando } from '@/utils/datas'
 
 const ui = useUiStore()
 const pedidos = ref([])
@@ -45,7 +46,6 @@ async function carregar() {
 onMounted(carregar)
 
 const lista = computed(() => marcarRepetidos(pedidos.value))
-const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')
 const trocar = (id, mudanca) => { pedidos.value = pedidos.value.map((p) => (p.id === id ? { ...p, ...mudanca } : p)) }
 
 async function convidar(p) {

@@ -2,6 +2,7 @@
  * "Marcar anteriores": ao marcar um episódio, o que vem antes e ainda não foi marcado.
  * Funções puras (o composable useMarcarAnteriores pergunta e grava).
  */
+import { chaveDoDia } from '@/utils/datas'
 
 // temporadas da série como { numero, episodios }, sem os especiais (temporada 0).
 // Aceita os detalhes normalizados (temporadasDetalhes) ou a resposta crua do TMDB (seasons).
@@ -49,9 +50,7 @@ export function textosAnteriores({ numero, episodios = [], temporadas = [] }) {
 }
 
 // data de hoje no formato do TMDB (AAAA-MM-DD), pelo dia LOCAL
-export const hojeIso = (data = new Date()) => [
-  data.getFullYear(), String(data.getMonth() + 1).padStart(2, '0'), String(data.getDate()).padStart(2, '0'),
-].join('-')
+export const hojeIso = (data = new Date()) => chaveDoDia(data)
 
 // episódios de uma temporada anterior a marcar: já lançados e ainda não vistos
 export const lancadosNaoVistos = (episodios = [], visto, hoje = hojeIso()) => episodios

@@ -4,6 +4,7 @@
  * stores/acompanhamento.js ({ id, nome, foto, em }). Testes em tests/vozes-seguidas.test.mjs.
  */
 import { nomeDoPlano, textoDoLimite } from '@/utils/planos'
+import { formatarData } from '@/utils/datas'
 
 export const ORDENS_VOZES = [
   { id: 'nome', rotulo: 'Nome A → Z', icone: 'az' },
@@ -25,10 +26,8 @@ export function resumoDoTeto(total, teto, plano) {
 
 /* "Desde 12 de out. de 2026" (sem data, nada) — curto, para caber embaixo do nome no celular */
 export function desdeQuando(em) {
-  if (!em) return ''
-  const data = new Date(em)
-  if (Number.isNaN(data.getTime())) return ''
-  return `Desde ${data.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })}`
+  const data = formatarData(em, 'diaMesAnoAbrev')
+  return data ? `Desde ${data}` : ''
 }
 
 /* os rostos do atalho: as seguidas por último primeiro, até `max` */

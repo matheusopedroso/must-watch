@@ -2,8 +2,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  NOME_LOJA, dataLocal, diaAnterior, itensDasLinhas, linhasDeLojas, linhasDoDia, nomeBase, rotuloDia, servicosDosDias, soDoServico, soEmLoja,
+  NOME_LOJA, diaAnterior, itensDasLinhas, linhasDeLojas, linhasDoDia, nomeBase, rotuloDia, servicosDosDias, soDoServico, soEmLoja,
 } from '@/utils/descobrir'
+import { chaveDoDia as dataLocal } from '@/utils/datas'
 
 const prov = ({ assinatura = [], gratis = [], anuncios = [], aluguel = [], compra = [] } = {}) => ({ assinatura, gratis, anuncios, aluguel, compra })
 const s = (id, nome, logo = `/${id}.png`) => ({ id, nome, logo })

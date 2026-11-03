@@ -11,6 +11,7 @@
  * Testes em tests/cartao-continuar.test.mjs.
  */
 import { carimboDeItem } from '@/utils/filaContinuar'
+import { dataDoDia, formatarData } from '@/utils/datas'
 
 export const MAX_ITENS = 30
 
@@ -26,13 +27,12 @@ export function formatarDuracao(minutos) {
 
 /* "03/10" se a data ainda não chegou (o próximo episódio não saiu); senão, nada */
 export function dataFutura(iso, hoje = new Date()) {
-  if (!iso) return null
-  const [a, m, d] = String(iso).split('-').map(Number)
-  const data = new Date(a, m - 1, d)
+  const data = dataDoDia(iso)
+  if (!data) return null
   const dia = new Date(hoje)
   dia.setHours(0, 0, 0, 0)
   if (data <= dia) return null
-  return data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
+  return formatarData(data, 'diaMes')
 }
 
 /*

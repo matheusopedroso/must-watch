@@ -12,6 +12,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { carregarCanaisFixosPluto, carregarGradePluto } from '@/repositorios/pluto'
 import { useContaStore } from '@/stores/conta'
 import { exibicaoDoTitulo, linkCanalPluto, noAr, quandoPassaPluto } from '@/utils/pluto'
+import { hora } from '@/utils/datas'
 
 const props = defineProps({
   midia: { type: Object, required: true },
@@ -44,7 +45,6 @@ const atual = computed(() => (fixo.value
 // ainda não começou: mostra quando passa
 const emBreve = computed(() => Boolean(atual.value && !atual.value.fixo && !noAr(atual.value, agora.value)))
 const quando = computed(() => (emBreve.value ? quandoPassaPluto(atual.value.inicio, agora.value) : ''))
-const hora = (ms) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 const dica = computed(() => {
   if (!atual.value) return ''
   const canal = `no canal ${atual.value.canal.nome} da Pluto TV`

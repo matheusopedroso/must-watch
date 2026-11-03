@@ -18,6 +18,7 @@ import {
   CHAVE_EDICOES_VISTAS, CHAVE_PAGINAS_ALTERADAS, alteradasPendentes, blocosDePaginas, compararEdicoes, edicaoDeRobo,
   linkDaMudanca, resultadoParaGuardar, vistosAtuais,
 } from '@/utils/paginasAlteradas'
+import { diaMesHora, formatarData } from '@/utils/datas'
 
 const POR_VEZ = 20
 
@@ -67,8 +68,8 @@ function dispensar(v) {
   vistos.value = { ...vistos.value, [v.chave]: v.edicao.revid }
 }
 
-const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }) : '')
-const quando = computed(() => (resultado.value?.em ? new Date(resultado.value.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''))
+const data = (ms) => formatarData(ms, 'dataCurta')
+const quando = computed(() => diaMesHora(resultado.value?.em))
 const resumo = computed(() => {
   const r = resultado.value
   if (!r) return ''

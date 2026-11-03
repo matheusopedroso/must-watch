@@ -2,6 +2,7 @@ import { computed, ref, watch } from 'vue'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { useUiStore } from '@/stores/ui'
+import { dataNumerica } from '@/utils/datas'
 
 // obras já tentadas nesta aba do navegador (evita repetir ao voltar para o mesmo título)
 const tentadosNaSessao = new Set()
@@ -29,7 +30,7 @@ export function useImportacaoAutomatica(midia, ehAdmin) {
     if (importandoAuto.value === c) return { tipo: 'buscando', texto: 'Procurando a dublagem na Dublagem Wiki…' }
     const t = dublagens.tentativaDe(c)
     if (!t?.status) return dublagens.temDublagem(c) ? null : { tipo: 'pendente', texto: 'Importação automática ainda não rodou para este título.' }
-    const data = t.em ? new Date(t.em).toLocaleDateString('pt-BR') : ''
+    const data = dataNumerica(t.em)
     if (t.status === 'importado') return { tipo: 'ok', texto: `Importado automaticamente da Dublagem Wiki em ${data}.` }
     if (t.status === 'sem-pagina') return { tipo: 'aviso', texto: `Nenhuma página confiável na wiki (${data}). Nova tentativa em 30 dias — ou use Importar dublagem.` }
     if (t.status === 'erro') return { tipo: 'erro', texto: `A última tentativa falhou (${data}). Tenta de novo amanhã — ou use Importar dublagem.` }

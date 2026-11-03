@@ -22,7 +22,6 @@ import { idDaPessoa } from '@/utils/pessoaLocal'
 import { dataEnxuta, plural, rotuloEstreia } from '@/utils/midia'
 import { dadosDaTemporada, nomeDeArquivo, notasDosEpisodios } from '@/utils/cartaoCompartilhar'
 import { proximoNaoVisto } from '@/utils/temporadas'
-import { dataLocal } from '@/utils/descobrir'
 import IconeApp from '@/components/IconeApp.vue'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import Abas from '@/components/Abas.vue'
@@ -36,6 +35,7 @@ import SinopseBanner from '@/components/banner/SinopseBanner.vue'
 import ProgressoBanner from '@/components/banner/ProgressoBanner.vue'
 import { useJaAbriu } from '@/composables/useJaAbriu'
 import ReacoesEpisodio from '@/components/ReacoesEpisodio.vue'
+import { chaveDoDia } from '@/utils/datas'
 
 /* modais que baixam no primeiro uso (useJaAbriu), não com a página */
 const ModalDubladores = defineAsyncComponent(() => import('@/components/ModalDubladores.vue'))
@@ -82,7 +82,7 @@ const { elenco, carregandoElenco, listaElenco, comFotoLocal, dubladoresNaTempora
 // ?episodio=N (vindo do "Continuar assistindo" ou das novidades): rola até ele e destaca
 const focarEpisodio = () => irParaEpisodio(Number(route.query.episodio))
 // "Ir para o próximo": o primeiro já exibido que a pessoa não marcou (utils/temporadas.js)
-const proximo = computed(() => proximoNaoVisto(episodios.value || [], vistoEp, dataLocal(new Date())))
+const proximo = computed(() => proximoNaoVisto(episodios.value || [], vistoEp, chaveDoDia()))
 async function irParaEpisodio(alvo) {
   if (!alvo) return
   await nextTick()

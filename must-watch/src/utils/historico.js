@@ -7,8 +7,9 @@
  *              visto: 'hoje' (assistiu pelo app) | 'antes' (já tinha visto)
  * Episódios: { 'serie:1399:s1e3': quando }
  */
-import { chaveData, entradaDe } from '@/utils/midia'
+import { entradaDe } from '@/utils/midia'
 import { carimboDeItem } from '@/utils/filaContinuar'
+import { chaveDoDia } from '@/utils/datas'
 
 /* a data que ordena o histórico: a maior entre o Trakt e o app (a mesma do Continuar assistindo) */
 export const carimboHistorico = carimboDeItem
@@ -127,15 +128,15 @@ export function notaMediaDe(itens) {
 
 /* dias seguidos assistindo algo pelo app (vale se assistiu hoje ou ontem) */
 export function sequenciaDeDias(itens, hoje = new Date()) {
-  const dias = new Set((itens || []).filter((i) => i.visto === 'hoje' && i.quando).map((i) => chaveData(new Date(i.quando))))
+  const dias = new Set((itens || []).filter((i) => i.visto === 'hoje' && i.quando).map((i) => chaveDoDia(new Date(i.quando))))
   if (!dias.size) return 0
   const cursor = new Date(hoje)
-  if (!dias.has(chaveData(cursor))) {
+  if (!dias.has(chaveDoDia(cursor))) {
     cursor.setDate(cursor.getDate() - 1)
-    if (!dias.has(chaveData(cursor))) return 0
+    if (!dias.has(chaveDoDia(cursor))) return 0
   }
   let seq = 0
-  while (dias.has(chaveData(cursor))) {
+  while (dias.has(chaveDoDia(cursor))) {
     seq++
     cursor.setDate(cursor.getDate() - 1)
   }

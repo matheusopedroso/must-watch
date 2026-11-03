@@ -20,6 +20,7 @@ import {
   avisoErrosNaFila, categoriaPorNome, entradaDoRegistro, estadoInicial, estadoRetomado, jaComecou as comecou,
   linksDasPaginas, paginasNoBanco, podePular, progressoParaSalvar, semAsVistas, somarResultado, vistasLimitadas,
 } from '@/utils/importacaoLote'
+import { hora } from '@/utils/datas'
 
 /*
  * deps: {
@@ -36,7 +37,6 @@ import {
  * }
  */
 const PASSO_DA_ESPERA = 30_000
-const hora = (ms) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 export function criarImportacaoLote(deps) {
   const estado = useLocalStorage('mustwatch:importacao-lote', estadoInicial(), { mergeDefaults: true })
   // páginas já vistas neste navegador (as mais recentes): título -> { status, em }

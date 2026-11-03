@@ -13,6 +13,7 @@
  */
 import { diasDesde } from '@/utils/inicio'
 import { chaveDaMidia } from '@/utils/vozes'
+import { dataDoDia, diaDaSemana } from '@/utils/datas'
 
 export const MAX_SAINDO = 20
 
@@ -85,7 +86,7 @@ export function seloDaSaida(dias, ultimoDia) {
   if (dias === 0) return 'Último dia'
   if (dias === 1) return 'Até amanhã'
   if (dias > 1 && dias < 7 && ultimoDia) {
-    const semana = new Date(`${ultimoDia}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'long' }).split('-')[0]
+    const semana = diaDaSemana(dataDoDia(ultimoDia))
     return `Até ${semana}`
   }
   return ultimoDia ? `Até ${diaMes(ultimoDia)}` : ''

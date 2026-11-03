@@ -13,6 +13,7 @@ import { registrarAcaoAdmin } from '@/repositorios/registroAdmin'
 import { listarRelatos, resolverRelato } from '@/repositorios/relatos'
 import { TIPOS_RELATO } from '@/utils/relatos'
 import { useUiStore } from '@/stores/ui'
+import { dataHora as quando } from '@/utils/datas'
 
 const router = useRouter()
 const ui = useUiStore()
@@ -36,7 +37,6 @@ async function copiarCaso(r) {
     ui.avisar('Não deu para copiar')
   }
 }
-const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')
 const visiveis = computed(() => (filtro.value ? itens.value.filter((r) => r.tipo === filtro.value) : itens.value))
 const totalDe = (tipo) => itens.value.filter((r) => r.tipo === tipo).length
 

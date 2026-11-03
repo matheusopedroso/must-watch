@@ -7,19 +7,19 @@
  * Retrospectiva — 110 min por filme, 42 min por episódio. Série sem episódio marcado (ex.: veio
  * do Trakt só como "vista") não soma tempo.
  */
-import { chaveData } from '@/utils/midia'
 import { MINUTOS_POR_EPISODIO, MINUTOS_POR_FILME, dataAssistido } from '@/utils/retrospectiva'
+import { chaveDoDia } from '@/utils/datas'
 
 const quandoEpisodio = (valor) => Number(valor?.quando || valor || 0) || null
 
 /* dias seguidos até hoje (ou até ontem, para a sequência não zerar antes de assistir hoje) */
 export function sequenciaAtual(datas, agora = Date.now()) {
-  const dias = new Set((datas || []).filter(Boolean).map((d) => chaveData(new Date(d))))
+  const dias = new Set((datas || []).filter(Boolean).map((d) => chaveDoDia(new Date(d))))
   if (!dias.size) return 0
   const cursor = new Date(agora)
-  if (!dias.has(chaveData(cursor))) cursor.setDate(cursor.getDate() - 1)
+  if (!dias.has(chaveDoDia(cursor))) cursor.setDate(cursor.getDate() - 1)
   let seq = 0
-  while (dias.has(chaveData(cursor))) {
+  while (dias.has(chaveDoDia(cursor))) {
     seq++
     cursor.setDate(cursor.getDate() - 1)
   }

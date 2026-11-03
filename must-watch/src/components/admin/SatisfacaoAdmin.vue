@@ -7,13 +7,13 @@ import { computed, ref } from 'vue'
 import { useUiStore } from '@/stores/ui'
 import { NOTAS, categoria, resumoSatisfacao } from '@/utils/satisfacao'
 import { focoPorId } from '@/utils/foco'
+import { diaMesCurto as data } from '@/utils/datas'
 
 const ui = useUiStore()
 const respostas = ref(null)
 const carregando = ref(false)
 const resumo = computed(() => (respostas.value ? resumoSatisfacao(respostas.value) : null))
 const maior = computed(() => Math.max(1, ...(resumo.value?.porNota || [0])))
-const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) : '')
 
 async function ver() {
   if (carregando.value) return

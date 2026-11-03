@@ -12,15 +12,13 @@
 import { SITE } from '@/utils/dominio'
 import { hashTexto } from '@/utils/vozes'
 import { montarRodada, vozesDoJogo } from '@/utils/jogoVoz'
+import { chaveDoDia } from '@/utils/datas'
 
 export const PERGUNTAS_DO_DESAFIO = 5
 export const CHAVE_DESAFIO = 'mustwatch:desafio-voz'
 
 /* "2026-10-18" (dia local) */
-export function diaDoDesafio(agora = Date.now()) {
-  const d = new Date(agora)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
+export const diaDoDesafio = (agora = Date.now()) => chaveDoDia(agora)
 const diaAnterior = (dia) => {
   const [a, m, d] = dia.split('-').map(Number)
   return diaDoDesafio(new Date(a, m - 1, d - 1, 12).getTime())

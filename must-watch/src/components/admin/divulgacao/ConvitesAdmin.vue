@@ -11,6 +11,7 @@ import { useUiStore } from '@/stores/ui'
 import { alterarAtivoConvite, criarConvite, listarConvites } from '@/repositorios/convites'
 import { ehProducao } from '@/utils/dominio'
 import { CANAIS, linkDoConvite, situacaoDoConvite } from '@/utils/listaEspera'
+import { dataNumerica as data } from '@/utils/datas'
 
 const ui = useUiStore()
 
@@ -94,7 +95,6 @@ async function copiar(texto, rotulo) {
 
 const situacao = (c) => situacaoDoConvite(c)
 const ROTULOS = { ativo: 'ativo', esgotado: 'esgotado', expirado: 'expirado', desativado: 'desativado' }
-const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
 </script>
 
 <template>

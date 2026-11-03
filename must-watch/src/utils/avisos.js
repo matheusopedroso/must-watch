@@ -13,6 +13,7 @@
  * Testes em tests/avisos.test.mjs.
  */
 import { diasDesde } from '@/utils/inicio'
+import { chaveDoDia } from '@/utils/datas'
 
 export const TIPOS_AVISO = [
   { id: 'episodio', rotulo: 'Episódios novos', descricao: 'Das séries que você vê ou acompanha.' },
@@ -174,12 +175,6 @@ export function novasDublagens(obras, dublador, agora = Date.now(), janela = 7) 
   return [...porChave.values()].sort((a, b) => b.adicionadoEm - a.adicionadoEm)
 }
 
-/* data local "AAAA-MM-DD" de um instante (para diasDesde) */
-const isoLocal = (ms) => {
-  const d = new Date(ms)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
 /* novas dublagens → avisos da lista ("Com a voz de Wendel Bezerra · Goku"); abre o título */
 export const avisosDeDublagens = (novas, agora = Date.now()) => (novas || []).map((n) => ({
   chave: `dublagem:${n.dubladorId}:${n.chave}`,
@@ -189,8 +184,8 @@ export const avisosDeDublagens = (novas, agora = Date.now()) => (novas || []).ma
   midiaTipo: n.tipo,
   titulo: n.titulo,
   rotulo: `Com a voz de ${n.dublador}${n.personagem ? ` · ${n.personagem}` : ''}`,
-  data: isoLocal(n.adicionadoEm),
-  dias: diasDesde(isoLocal(n.adicionadoEm), agora),
+  data: chaveDoDia(n.adicionadoEm),
+  dias: diasDesde(chaveDoDia(n.adicionadoEm), agora),
   imagem: n.poster,
 }))
 

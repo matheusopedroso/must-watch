@@ -9,6 +9,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import { carregarSaude } from '@/repositorios/indices'
+import { dataHora } from '@/utils/datas'
 
 const saude = ref(null)
 const carregando = ref(true)
@@ -42,9 +43,7 @@ const linhas = computed(() => {
     { id: 'busca', tipo: 'Índice', nome: 'Busca de dubladores', bytes: s.busca?.bytes || 0, extra: '1 documento' },
   ]
 })
-const atualizado = computed(() => (saude.value?.atualizadoEm
-  ? new Date(saude.value.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
-  : ''))
+const atualizado = computed(() => dataHora(saude.value?.atualizadoEm))
 const alerta = computed(() => linhas.value.some((l) => nivel(l.bytes) !== 'ok'))
 </script>
 

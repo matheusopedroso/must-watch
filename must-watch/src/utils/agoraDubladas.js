@@ -12,6 +12,7 @@
  */
 import { diasDesde } from '@/utils/inicio'
 import { chaveDaMidia, temDublagem } from '@/utils/vozes'
+import { chaveDoDia } from '@/utils/datas'
 
 const DIA_MS = 86_400_000
 
@@ -45,11 +46,6 @@ export function atualizarAgoraDubladas(estado, { titulos = [], dubladas = null, 
   }
 }
 
-const isoLocal = (ms) => {
-  const d = new Date(ms)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
 /* as novas → avisos da lista (abrem o título) */
 export const avisosDeAgoraDubladas = (novas, agora = Date.now()) => (novas || []).map((n) => ({
   chave: `dublada:${n.chave}`,
@@ -59,7 +55,7 @@ export const avisosDeAgoraDubladas = (novas, agora = Date.now()) => (novas || []
   midiaTipo: n.tipo,
   titulo: n.titulo,
   rotulo: 'Agora com dublagem no app',
-  data: isoLocal(n.desde),
-  dias: diasDesde(isoLocal(n.desde), agora),
+  data: chaveDoDia(n.desde),
+  dias: diasDesde(chaveDoDia(n.desde), agora),
   imagem: n.poster,
 }))

@@ -19,6 +19,7 @@ import PendenciasImportacao from '@/components/admin/PendenciasImportacao.vue'
 import VersoesTrocadas from '@/components/admin/VersoesTrocadas.vue'
 import { contarProblemasDublagem, listarProblemasDublagem, resolverProblemasDublagem } from '@/repositorios/auditoria'
 import { semAcentoMinusculo } from '@/utils/texto'
+import { dataHora as quando } from '@/utils/datas'
 
 const ui = useUiStore()
 
@@ -117,7 +118,6 @@ const rotaDoTitulo = (chave) => {
   const [tipo, id] = String(chave || '').split(':')
   return tipo && id ? { name: 'detalhes', params: { tipo, id } } : null
 }
-const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')
 </script>
 
 <template>

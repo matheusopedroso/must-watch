@@ -14,6 +14,7 @@ import { useDublagensStore } from '@/stores/dublagens'
 import { useUiStore } from '@/stores/ui'
 import { carregarVersoesPendentes } from '@/repositorios/indices'
 import { urlDaPagina } from '@/services/dublagemWiki/api'
+import { dataHora, dataNumerica } from '@/utils/datas'
 
 const dublagens = useDublagensStore()
 const ui = useUiStore()
@@ -32,9 +33,7 @@ const atual = ref('')
 let parar = false
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
 
-const listadoEm = computed(() => (estado.value.listadoEm
-  ? new Date(estado.value.listadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
-  : ''))
+const listadoEm = computed(() => dataHora(estado.value.listadoEm))
 
 async function listar() {
   if (rodando.value || listando.value) return
@@ -47,7 +46,7 @@ async function listar() {
     }
     const fila = (doc.obras || []).filter((o) => !vistos.value[o.c])
     estado.value = { ...estado.value, fila, listadoEm: Date.now(), totalNaFila: doc.obras?.length || 0 }
-    const geradaEm = doc.atualizadoEm ? new Date(doc.atualizadoEm).toLocaleDateString('pt-BR') : '?'
+    const geradaEm = dataNumerica(doc.atualizadoEm) || '?'
     atual.value = `${fila.length} obras na fila (${(doc.obras?.length || 0) - fila.length} já vistas; lista de ${geradaEm})`
   } catch (erro) {
     atual.value = `Não foi possível ler a fila (${erro?.message || erro}).`

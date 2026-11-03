@@ -16,6 +16,7 @@ import { useDublagensStore } from '@/stores/dublagens'
 import { useEstudiosStore } from '@/stores/estudios'
 import { useUiStore } from '@/stores/ui'
 import { idDaPessoa } from '@/utils/pessoaLocal'
+import { dataHora as quando } from '@/utils/datas'
 
 const dublagens = useDublagensStore()
 const estudios = useEstudiosStore()
@@ -55,7 +56,6 @@ async function carregar() {
 onMounted(carregar)
 watch(() => itens.value.length, (n) => { if (!carregando.value) definirPendentes(n) })
 
-const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')
 const mesmaPessoa = (a, b) => (idDaPessoa(a) && idDaPessoa(a) === idDaPessoa(b))
   || (!idDaPessoa(a) && !idDaPessoa(b) && String(a?.nome || '').toLowerCase() === String(b?.nome || '').toLowerCase())
 

@@ -16,6 +16,7 @@ import { registrarAcaoAdmin } from '@/repositorios/registroAdmin'
 import { useUiStore } from '@/stores/ui'
 import { useDublagensStore } from '@/stores/dublagens'
 import { descricaoDoPedido, entradasDoPedido, entradasParaDesfazer, mudancasDaEdicao, pedidoDesatualizado, resumoDaEdicao } from '@/utils/editores'
+import { dataHora as quando } from '@/utils/datas'
 
 const router = useRouter()
 const ui = useUiStore()
@@ -54,7 +55,6 @@ const editores = computed(() => {
 })
 const edicoesVisiveis = computed(() => edicoes.value.filter((e) => !filtro.value || e.uid === filtro.value))
 
-const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')
 const ROTULO = { atores: 'Dubladores', ficha: 'Ficha', obra: 'Obra inteira' }
 const abrirObra = (chave) => {
   const [tipo, id] = String(chave).split(':')

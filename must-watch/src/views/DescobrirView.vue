@@ -40,7 +40,8 @@ import { useConfigStore } from '@/stores/config'
 import { imagem } from '@/services/tmdb/imagens'
 import { lojasDoFilme, novidadeDaSerie, novidadesDoDia, ondeAssistir } from '@/services/tmdb/descoberta'
 import { emParalelo } from '@/utils/paralelo'
-import { dataLocal, diaAnterior, linhasDoDia, rotuloDia, servicosDosDias, soDoServico, soEmLoja } from '@/utils/descobrir'
+import { diaAnterior, linhasDoDia, rotuloDia, servicosDosDias, soDoServico, soEmLoja } from '@/utils/descobrir'
+import { chaveDoDia } from '@/utils/datas'
 
 const DIAS_POR_VEZ = 7
 const CONSULTAS_SIMULTANEAS = 6
@@ -79,7 +80,7 @@ async function carregarDia(dia) {
   const minha = geracao
   dia.estado = 'carregando'
   try {
-    const data = dataLocal(dia.data)
+    const data = chaveDoDia(dia.data)
     const modo = ehVod.value ? 'vod' : 'tudo'
     const { filmes, series } = await novidadesDoDia(data, provedores.value, modo)
     const itens = [...filmes, ...series]
@@ -107,7 +108,7 @@ function carregarMais() {
   const inicio = dias.value.length
   const novos = Array.from({ length: DIAS_POR_VEZ }, (_, i) => {
     const data = diaAnterior(inicio + i)
-    return { data, chave: dataLocal(data), estado: 'pendente', itens: [] }
+    return { data, chave: chaveDoDia(data), estado: 'pendente', itens: [] }
   })
   dias.value = [...dias.value, ...novos]
   // reativos: carregar pelo item do array (não pelo objeto cru)

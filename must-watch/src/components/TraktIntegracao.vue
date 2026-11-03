@@ -4,21 +4,14 @@ import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTraktStore } from '@/stores/trakt'
 import { useUiStore } from '@/stores/ui'
+import { diaMesHora } from '@/utils/datas'
 
 const route = useRoute()
 const router = useRouter()
 const trakt = useTraktStore()
 const ui = useUiStore()
 
-function formatarData(valor) {
-  if (!valor) return 'nunca'
-  return new Date(valor).toLocaleString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-}
+const formatarData = (valor) => diaMesHora(valor) || 'nunca'
 
 /*
  * O que entrou nesta sincronização, em uma linha. Sem isso o aviso é sempre o mesmo e não

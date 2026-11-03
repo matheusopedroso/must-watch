@@ -12,6 +12,7 @@
 import { computed, ref } from 'vue'
 import { chamarFuncaoFirebase } from '@/services/firebase/base'
 import { useUiStore } from '@/stores/ui'
+import { dataHora } from '@/utils/datas'
 
 const VERSAO_ESPERADA = 'historico-2026-10-10b'
 
@@ -21,8 +22,7 @@ const dados = ref(null)
 
 const versaoOk = computed(() => dados.value?.versao === VERSAO_ESPERADA)
 
-const quando = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR') : '—')
-const quandoMs = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR') : '—')
+const quando = (valor) => dataHora(valor) || '—'
 
 /* as datas batem? é a comparação que diz se a gravação seguiu o Trakt */
 function conferir(linha) {
@@ -75,8 +75,8 @@ async function rodar() {
 
       <template v-if="dados.conectado">
         <p class="resumo">
-          Última sincronização: {{ quandoMs(dados.integracao?.ultimaSincronizacao) }} ·
-          reprodução mais recente conhecida: {{ quandoMs(dados.integracao?.ultimaReproducao) }}
+          Última sincronização: {{ quando(dados.integracao?.ultimaSincronizacao) }} ·
+          reprodução mais recente conhecida: {{ quando(dados.integracao?.ultimaReproducao) }}
         </p>
 
         <p class="rotulo-lista">Histórico do Trakt (na ordem que ele mandou)</p>

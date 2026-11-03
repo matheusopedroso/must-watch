@@ -8,8 +8,8 @@
  *     data não entra: não dá para saber quando foi;
  *   - episódio marcado no período (a série entra pelos episódios, mesmo sem data própria).
  */
-import { chaveData } from '@/utils/midia'
 import { generoFavoritoDe } from '@/utils/historico'
+import { chaveDoDia, formatarData, semPonto } from '@/utils/datas'
 
 export const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 export const DIAS_DA_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
@@ -54,14 +54,14 @@ export function periodosDisponiveis(itens, episodios, agora = Date.now()) {
 
 /* maior sequência de dias seguidos com alguma coisa assistida */
 export function maiorSequencia(datas) {
-  const dias = [...new Set((datas || []).map((d) => chaveData(new Date(d))))].sort()
+  const dias = [...new Set((datas || []).map((d) => chaveDoDia(new Date(d))))].sort()
   let maior = 0
   let atual = 0
   let anterior = null
   for (const dia of dias) {
     const ontem = anterior && new Date(`${anterior}T12:00:00`)
     if (ontem) ontem.setDate(ontem.getDate() + 1)
-    atual = ontem && chaveData(ontem) === dia ? atual + 1 : 1
+    atual = ontem && chaveDoDia(ontem) === dia ? atual + 1 : 1
     maior = Math.max(maior, atual)
     anterior = dia
   }
@@ -141,7 +141,7 @@ export const contar = (n, singular, plural) => `${n} ${n === 1 ? singular : plur
 
 /* ─── faixas da tela ───────────────────────────────────────────────────────── */
 
-const diaEMes = (d) => new Date(d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')
+const diaEMes = (d) => semPonto(formatarData(d, 'diaMesAbrev'))
 
 /* os itens das faixas (FaixaTitulos): o item do histórico inteiro, para abrir o título */
 export const faixaDeSeries = (series) => (series || [])

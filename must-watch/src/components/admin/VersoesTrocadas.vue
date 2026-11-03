@@ -14,6 +14,7 @@ import { carregarVersoesPendentes } from '@/repositorios/indices'
 import { useDublagensStore } from '@/stores/dublagens'
 import { useUiStore } from '@/stores/ui'
 import { plural } from '@/utils/midia'
+import { dataNumerica } from '@/utils/datas'
 
 const dublagens = useDublagensStore()
 const ui = useUiStore()
@@ -25,7 +26,7 @@ const carregando = ref(false)
 const consertando = ref('')
 
 const pendentes = computed(() => (lista.value || []).filter((o) => feitas.value[o.c] !== geradaEm.value))
-const quando = computed(() => (geradaEm.value ? new Date(geradaEm.value).toLocaleDateString('pt-BR') : ''))
+const quando = computed(() => dataNumerica(geradaEm.value))
 const rotaDe = (chave) => {
   const [tipo, id] = String(chave).split(':')
   return { name: 'detalhes', params: { tipo, id }, query: { aba: 'elenco' } }

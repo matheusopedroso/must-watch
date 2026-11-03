@@ -7,7 +7,7 @@
  *   Em cartaz           as SEMANAS_EM_CARTAZ anteriores (estrearam há pouco: quase sempre em cartaz)
  *   Em breve            uma faixa por quinta das próximas SEMANAS_EM_BREVE semanas
  */
-import { dataLocal } from '@/utils/descobrir'
+import { chaveDoDia, formatarData, semPonto } from '@/utils/datas'
 
 export const SEMANAS_EM_CARTAZ = 4
 export const SEMANAS_EM_BREVE = 4
@@ -25,12 +25,12 @@ function somarDias(d, n) {
 export const inicioDaSemana = (hoje = new Date()) => somarDias(hoje, -((hoje.getDay() - QUINTA + 7) % 7))
 
 /* "29 de out" */
-export const diaCurto = (d) => d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')
+export const diaCurto = (d) => semPonto(formatarData(d, 'diaMesAbrev'))
 
 /* → [{ id, rotulo, periodos: [{ chave, nome, inicio, fim, selo }] }]  (datas AAAA-MM-DD) */
 export function blocosDoCinema(hoje = new Date(), { emCartaz = SEMANAS_EM_CARTAZ, emBreve = SEMANAS_EM_BREVE } = {}) {
   const quinta = inicioDaSemana(hoje)
-  const periodo = (inicio, fim, nome, selo) => ({ chave: `${dataLocal(inicio)}_${dataLocal(fim)}`, nome, inicio: dataLocal(inicio), fim: dataLocal(fim), selo })
+  const periodo = (inicio, fim, nome, selo) => ({ chave: `${chaveDoDia(inicio)}_${chaveDoDia(fim)}`, nome, inicio: chaveDoDia(inicio), fim: chaveDoDia(fim), selo })
   return [
     { id: 'semana', rotulo: 'Estreias da semana', periodos: [periodo(quinta, somarDias(quinta, 6), `Desde quinta, ${diaCurto(quinta)}`, 'Estreia')] },
     { id: 'cartaz', rotulo: 'Em cartaz', periodos: [periodo(somarDias(quinta, -7 * emCartaz), somarDias(quinta, -1), `Estrearam nas últimas ${emCartaz} semanas`, 'Em cartaz')] },

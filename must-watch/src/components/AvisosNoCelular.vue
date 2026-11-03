@@ -12,6 +12,7 @@ import { desligarAvisosPush, finalDoToken, ligarAvisosPush, motivoIndisponivel, 
 import { useAvisosPush } from '@/composables/useAvisosPush'
 import { useInstalacaoStore } from '@/stores/instalacao'
 import { useUiStore } from '@/stores/ui'
+import { diaMesHora } from '@/utils/datas'
 
 const ui = useUiStore()
 const instalacao = useInstalacaoStore()
@@ -34,10 +35,9 @@ const permissao = ref(permissaoAvisos())
 const recebido = ref(null)
 const registro = ref(finalDoToken())
 
-const QUANDO = { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }
 const entrega = computed(() => {
   if (!recebido.value) return 'Nenhum aviso do servidor chegou neste aparelho ainda.'
-  const quando = new Date(recebido.value.quando).toLocaleString('pt-BR', QUANDO)
+  const quando = diaMesHora(recebido.value.quando)
   const total = recebido.value.total > 1 ? ` · ${recebido.value.total} no total` : ''
   if (recebido.value.situacao === 'erro-ao-mostrar') {
     return `O último aviso chegou aqui em ${quando}, mas o sistema recusou mostrar${total}.`

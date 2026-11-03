@@ -248,7 +248,7 @@ const idioma = (iso) => {
     return nome.charAt(0).toUpperCase() + nome.slice(1)
   } catch { return iso }
 }
-const dataBr = (iso) => (iso ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }) : null)
+const dataBr = (iso) => formatarData(dataDoDia(iso), 'dataExtenso') || null
 const dinheiro = (v) => (v > 0 ? `US$ ${v >= 1e6 ? `${(v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} milhões` : v.toLocaleString('pt-BR')}` : null)
 const STATUS_SERIE = {
   'Returning Series': 'Renovada / em exibição', Ended: 'Encerrada', Canceled: 'Cancelada',
@@ -347,6 +347,7 @@ export function titulosAlternativosBr(dados, jaMostrados = []) {
 // trailers por versão (dublado, legendado, português, original): regra pura em utils/trailers.js
 export { trailersDe } from '@/utils/trailers'
 import { paraComparar } from '@/utils/texto'
+import { dataDoDia, formatarData } from '@/utils/datas'
 
 /*
  * Notas externas pelo OMDb (IMDb, Rotten Tomatoes, Metacritic, prêmios), via a

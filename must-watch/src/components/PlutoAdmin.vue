@@ -15,6 +15,7 @@ import { normalizar } from '@/services/tmdb/formato'
 import { tmdb } from '@/services/tmdb/cliente'
 import { useUiStore } from '@/stores/ui'
 import { linkCanalPluto, listaCanaisFixos, noAr, normalizarTituloPluto } from '@/utils/pluto'
+import { dataHora as quando, hora } from '@/utils/datas'
 
 const ui = useUiStore()
 const grade = ref(null)
@@ -96,7 +97,6 @@ const noArAgora = computed(() => {
     .filter((p) => !termo || normalizarTituloPluto(`${p.titulo} ${p.serie || ''} ${p.canal.nome}`).includes(termo))
     .sort((a, b) => (a.canal.numero || 99999) - (b.canal.numero || 99999))
 })
-const hora = (ms) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 // alerta: sem atualizar há mais de 4 h (roda a cada 3 h) ou a última tentativa falhou
 const LIMITE_ATRASO_MS = 4 * 60 * 60 * 1000
 const atrasada = computed(() => Boolean(grade.value?.atualizadoEm) && Date.now() - grade.value.atualizadoEm > LIMITE_ATRASO_MS)
@@ -106,7 +106,6 @@ const falha = computed(() => {
 })
 const horasAtraso = computed(() => Math.floor((Date.now() - (grade.value?.atualizadoEm || 0)) / 3_600_000))
 const comPar = computed(() => grade.value?.programas.filter((p) => p.chave).length || 0)
-const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')
 </script>
 
 <template>

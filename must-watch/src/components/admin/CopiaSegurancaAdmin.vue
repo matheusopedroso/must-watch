@@ -9,11 +9,11 @@ import { ref } from 'vue'
 import { gerarCopiaAgora, linkDaCopia, listarCopias, ultimaTentativaCopia } from '@/repositorios/copiaSeguranca'
 import { tamanhoDoArquivo, textoDoResumo } from '@/utils/copiaSeguranca'
 import { useUiStore } from '@/stores/ui'
+import { dataHora as quando } from '@/utils/datas'
 
 const ui = useUiStore()
 const copias = ref(null)
 const tentativa = ref(null) // a última (domingo ou manual): ok, ou o erro
-const quando = (ms) => new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 const ocupado = ref('')
 
 async function listar() {

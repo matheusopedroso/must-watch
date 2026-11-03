@@ -13,6 +13,7 @@ import { useDublagensStore } from '@/stores/dublagens'
 import { useUiStore } from '@/stores/ui'
 import { plural } from '@/utils/midia'
 import { linkElencoNoTmdb, rotuloDaSugestao } from '@/utils/pendenciasDublagem'
+import { diaMesCurto as data } from '@/utils/datas'
 
 const ui = useUiStore()
 const dublagens = useDublagensStore()
@@ -101,7 +102,6 @@ async function confirmar(obra, item) {
   }
 }
 
-const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) : '')
 const nomeDoItem = (i) => [i.original, i.personagem && i.personagem !== i.original ? `(${i.personagem})` : ''].filter(Boolean).join(' ')
 </script>
 

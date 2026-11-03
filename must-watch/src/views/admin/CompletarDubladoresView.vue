@@ -15,6 +15,7 @@ import { usePessoasStore } from '@/stores/pessoas'
 import { listarDubladoresIncompletos } from '@/repositorios/pessoas'
 import { useUiStore } from '@/stores/ui'
 import DescricoesEmLote from '@/components/DescricoesEmLote.vue'
+import { dataHora } from '@/utils/datas'
 
 const ui = useUiStore()
 
@@ -140,10 +141,7 @@ async function esquecerVistos() {
   vistos.value = {}
 }
 
-const listadoHa = computed(() => {
-  if (!estado.value.listadoEm) return ''
-  return new Date(estado.value.listadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
-})
+const listadoHa = computed(() => dataHora(estado.value.listadoEm))
 
 onBeforeUnmount(() => { parar = true })
 </script>

@@ -9,6 +9,7 @@ import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { plural } from '@/utils/midia'
+import { diaMesCurto as data } from '@/utils/datas'
 
 const ui = useUiStore()
 const resultado = ref(null)
@@ -26,7 +27,6 @@ async function ver() {
     carregando.value = false
   }
 }
-const data = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) : '')
 </script>
 
 <template>

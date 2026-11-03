@@ -27,6 +27,7 @@ import {
   mudancaDeEtapa, paginasParaLigar, porcentagem, respostasPorModelo, rotuloDaPrioridade, rotuloDoTipo, textoDoEvento,
 } from '@/utils/contatosDivulgacao'
 import { modeloPorId } from '@/utils/mensagensDivulgacao'
+import { diaMesCurto as dataCurta } from '@/utils/datas'
 
 const ui = useUiStore()
 const dubladores = useDubladoresStore()
@@ -79,7 +80,6 @@ const tiposPresentes = computed(() => TIPOS.filter((t) => contatos.value.some((c
 const respostas = computed(() => respostasPorModelo(contatos.value))
 const rotuloDoModelo = (id) => (id === 'outra' ? 'Outra / sem o gerador' : modeloPorId(id)?.rotulo || id)
 const historicoDe = (c) => [...c.historico].reverse().map((e) => ({ ...e, texto: textoDoEvento(e, rotuloDoModelo) })).filter((e) => e.texto)
-const dataCurta = (ms) => new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
 
 /* sugestão do app → contato novo, já com a página ligada */
 async function adicionarSugestao(d) {
@@ -215,7 +215,7 @@ async function guardarConvite(c, codigo) {
 const ultimoContato = (c) => {
   if (!c.contatoEm) return ''
   const dias = diasDesde(c.contatoEm)
-  const data = new Date(c.contatoEm).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
+  const data = dataCurta(c.contatoEm)
   return `Último contato ${data} (${dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : `há ${dias} dias`})`
 }
 </script>

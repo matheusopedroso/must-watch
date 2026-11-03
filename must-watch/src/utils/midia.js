@@ -1,4 +1,5 @@
 /* Utilidades compartilhadas por filmes e séries */
+import { dataDoDia, diaDaSemana, diaMesOuAno, formatarData, semPonto } from '@/utils/datas'
 
 /* Cada tipo do app e o nome correspondente na API do TMDB */
 export const TIPOS = { filme: 'movie', serie: 'tv' }
@@ -43,9 +44,8 @@ export function formatarDuracao(min) {
 /* "12 de mar. de 1965" a partir de "1965-03-12"; data incompleta ("1965") volta como veio */
 export function dataCurta(data) {
   if (!data) return ''
-  const [ano, mes, dia] = String(data).split('-').map(Number)
-  if (!ano || !mes || !dia) return String(data)
-  return new Date(ano, mes - 1, dia).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+  const dia = dataDoDia(data)
+  return dia ? formatarData(dia, 'dataCurta') : String(data)
 }
 
 /* "12 mar. 1965": a curta sem os "de", para linhas apertadas (episódios: topo e cartões) */
@@ -58,15 +58,8 @@ export function tempoRelativo(ts) {
   if (dias === 1) return 'ontem'
   if (dias < 7) return `há ${dias} dias`
   if (dias < 30) return `há ${Math.floor(dias / 7)} sem`
-  return new Date(ts).toLocaleDateString('pt-BR', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
+  return formatarData(ts, 'diaMesAnoAbrev')
 }
-
-export const chaveData = (d) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 /*
   Converte uma entrada salva (lista, histórico) de volta numa mídia "resumida",
@@ -97,17 +90,13 @@ export function resumoTipos(itens) {
 }
 
 /* ── datas de estreia (formato do TMDB: "AAAA-MM-DD") ── */
-function dataLocal(iso) {
-  const [a, m, d] = String(iso).split('-').map(Number)
-  return new Date(a, m - 1, d)
-}
-
 /* dias até a data (0 = hoje, negativo = já passou) */
 export function diasAte(iso) {
-  if (!iso) return null
+  const data = dataDoDia(iso)
+  if (!data) return null
   const hoje = new Date()
   hoje.setHours(0, 0, 0, 0)
-  return Math.round((dataLocal(iso) - hoje) / 86400000)
+  return Math.round((data - hoje) / 86400000)
 }
 
 /* "Hoje", "Amanhã", "Sexta", "3 de out" */
@@ -116,15 +105,12 @@ export function rotuloEstreia(iso) {
   if (dias === null) return ''
   if (dias === 0) return 'Hoje'
   if (dias === 1) return 'Amanhã'
-  const data = dataLocal(iso)
+  const data = dataDoDia(iso)
   if (dias > 1 && dias < 7) {
-    const semana = data.toLocaleDateString('pt-BR', { weekday: 'long' }).replace('-feira', '')
+    const semana = diaDaSemana(data)
     return semana.charAt(0).toUpperCase() + semana.slice(1)
   }
-  const mesmoAno = data.getFullYear() === new Date().getFullYear()
-  return data
-    .toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', ...(mesmoAno ? {} : { year: 'numeric' }) })
-    .replace('.', '')
+  return semPonto(diaMesOuAno(data))
 }
 
 /* "T3 · E5" */

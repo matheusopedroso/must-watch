@@ -13,6 +13,7 @@ import { useLocalStorage } from '@vueuse/core'
 import { useUiStore } from '@/stores/ui'
 import { CHAVE_ANOS_PAGINAS, comAnos, lerVinculos, paginasSemAno, resumoDosVinculos } from '@/utils/vinculosWiki'
 import { plural } from '@/utils/midia'
+import { dataNumerica } from '@/utils/datas'
 
 const ui = useUiStore()
 const anosGuardados = useLocalStorage(CHAVE_ANOS_PAGINAS, {})
@@ -54,7 +55,7 @@ async function conferir() {
     andamento.value = ''
   }
 }
-const quando = computed(() => (atualizadoEm ? new Date(atualizadoEm).toLocaleDateString('pt-BR') : ''))
+const quando = computed(() => dataNumerica(atualizadoEm))
 </script>
 
 <template>

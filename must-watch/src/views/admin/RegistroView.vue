@@ -9,6 +9,7 @@ import { computed, onMounted, ref } from 'vue'
 import { desfazerAcaoAdmin, listarRegistroAdmin } from '@/repositorios/registroAdmin'
 import { useUiStore } from '@/stores/ui'
 import { podeDesfazer, textoDaAcao } from '@/utils/registroAdmin'
+import { dataHora as quando } from '@/utils/datas'
 
 const ui = useUiStore()
 const registros = ref([])
@@ -26,7 +27,6 @@ const FILTROS = [
 ]
 const daColecao = { relatos: 'relatos', sugestoes: 'sugestoes', remocoes: 'remocoes', pedidosExclusao: 'editores', edicoes: 'editores', pessoas: 'pessoas' }
 const visiveis = computed(() => registros.value.filter((r) => !filtro.value || daColecao[r.colecao] === filtro.value))
-const quando = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')
 
 async function carregar() {
   carregando.value = true

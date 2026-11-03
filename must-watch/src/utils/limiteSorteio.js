@@ -4,12 +4,11 @@
  * Trocar filtros ou o tipo (Todos/Filmes/TV) não conta: é outra lista, não um "de novo".
  * Estado guardado: { dia: '2026-10-08', usados: 3 }
  */
+import { chaveDoDia } from '@/utils/datas'
+
 export const LIMITE_SORTEIOS = 5
 
-export function diaLocal(agora = Date.now()) {
-  const d = new Date(agora)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
+export const diaLocal = (agora = Date.now()) => chaveDoDia(agora)
 
 // quantos já usou hoje (outro dia ou estado quebrado = 0)
 export function usadosHoje(estado, agora = Date.now()) {

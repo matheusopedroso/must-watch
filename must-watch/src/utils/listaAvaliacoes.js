@@ -3,6 +3,7 @@
  * e components/avaliacoes/ItemAvaliacao.vue). Só regra, sem rede. Testes em
  * tests/lista-avaliacoes.test.mjs.
  */
+import { diaMesOuAno } from '@/utils/datas'
 
 export const MODOS_AVALIACOES = [
   { id: 'relevantes', rotulo: 'Relevantes' },
@@ -62,9 +63,7 @@ export function dataDaAvaliacao(valor, agora = Date.now()) {
   if (dias <= 0) return 'hoje'
   if (dias === 1) return 'ontem'
   if (dias < 7) return `há ${dias} dias`
-  const data = new Date(n)
-  const mesmoAno = data.getFullYear() === new Date(agora).getFullYear()
-  return data.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', ...(mesmoAno ? {} : { year: 'numeric' }) })
+  return diaMesOuAno(n, agora)
 }
 
 export const textoLongo = (texto) => String(texto || '').length > LIMITE_TEXTO_AVALIACAO

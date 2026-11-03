@@ -13,6 +13,7 @@ import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useContaStore } from '@/stores/conta'
 import { CANAIS, canalDaOrigem, lerOrigem, validarPedido } from '@/utils/listaEspera'
+import { dataNumerica as quando } from '@/utils/datas'
 
 const props = defineProps({
   pedido: { type: Object, default: null },
@@ -56,7 +57,6 @@ async function enviar() {
     enviando.value = false
   }
 }
-const quando = (ms) => (ms ? new Date(ms).toLocaleDateString('pt-BR') : '')
 </script>
 
 <template>

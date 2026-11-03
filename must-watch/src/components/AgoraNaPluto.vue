@@ -19,6 +19,7 @@ import { useTrilho } from '@/composables/useTrilho'
 import CabecalhoSecao from './CabecalhoSecao.vue'
 import MarcaDublagem from '@/components/MarcaDublagem.vue'
 import { useDublagemParaAdmin } from '@/composables/useObrasDubladas'
+import { hora } from '@/utils/datas'
 
 const MINIMO = 3
 const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com dublagem cadastrada
@@ -56,7 +57,6 @@ const filmes = computed(() => filmesNoAr(grade.value, agora.value, 40)
 const trilhoRef = ref(null)
 const trilho = useTrilho(trilhoRef)
 watch(() => filmes.value.length, () => nextTick(trilho.atualizar))
-const hora = (ms) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
 // sem código (grade antiga ou título não achado): procura pelo nome; sem par, abre a Pluto
 async function abrir(p) {
