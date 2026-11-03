@@ -46,3 +46,10 @@
 }
 
 @include generate-container-classes("container");
+
+/* a largura do conteúdo do app (Início, grades, listas, páginas especiais), a mesma do banner das
+   páginas (HeroPagina.vue): --largura-conteudo e --margem-lateral em base/_variaveis.scss */
+.largura-conteudo {
+    width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral)));
+    margin-inline: auto;
+}

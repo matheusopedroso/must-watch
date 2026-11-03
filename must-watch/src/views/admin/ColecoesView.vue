@@ -65,9 +65,9 @@ const jaTem = (r) => Boolean(col.catalogo.value[`tmdb-${r.id}`])
               :disabled="col.ocupado.value === e.slug"
               @update:model-value="col.alternarInicio(e)"
             />
-            <button class="mover" type="button" :disabled="i === 0 || Boolean(col.ocupado.value)" :aria-label="`Subir ${e.nome}`" @click="col.mover(e.slug, -1)">↑</button>
-            <button class="mover" type="button" :disabled="i === col.emOrdem.value.length - 1 || Boolean(col.ocupado.value)" :aria-label="`Descer ${e.nome}`" @click="col.mover(e.slug, 1)">↓</button>
-            <button class="tirar" type="button" :disabled="col.ocupado.value === e.slug" :aria-label="`Tirar ${e.nome} do ar`" @click="col.tirar(e)">
+            <button class="botao-icone" type="button" :disabled="i === 0 || Boolean(col.ocupado.value)" :aria-label="`Subir ${e.nome}`" @click="col.mover(e.slug, -1)">↑</button>
+            <button class="botao-icone" type="button" :disabled="i === col.emOrdem.value.length - 1 || Boolean(col.ocupado.value)" :aria-label="`Descer ${e.nome}`" @click="col.mover(e.slug, 1)">↓</button>
+            <button class="botao-icone perigo" type="button" :disabled="col.ocupado.value === e.slug" :aria-label="`Tirar ${e.nome} do ar`" @click="col.tirar(e)">
               <IconeApp nome="excluir" />
             </button>
           </span>
@@ -108,13 +108,6 @@ const jaTem = (r) => Boolean(col.catalogo.value[`tmdb-${r.id}`])
 .dados small { color: var(--muted); font-size: 12px; }
 .nome { overflow: hidden; color: var(--cream); font-weight: 700; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
 .nome:hover, .nome:focus-visible { color: var(--gold); }
-.mover, .tirar {
-  display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
-  background: rgba(var(--cream-rgb), 0.06); color: var(--cream); font: inherit; cursor: pointer;
-}
-.mover:disabled, .tirar:disabled { opacity: 0.4; cursor: default; }
-.tirar { color: var(--erro-vivo); }
-.tirar svg { width: 16px; height: 16px; }
 form .campo { flex: 1; }
 @media (max-width: 560px) {
   .item { flex-wrap: wrap; }

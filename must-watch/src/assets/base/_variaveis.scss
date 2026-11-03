@@ -97,6 +97,14 @@
   --nota-mediano: #e8893a;
   --nota-ruim: #d9534f;
 }
+/* Um bloco com o destaque próprio (o tema de uma página especial, utils/especiais.js → estiloDoTema):
+   quem usa põe --gold-h/s/l, --gold-rgb e --sobre-destaque no elemento; as que derivam delas são
+   calculadas no :root e não acompanham sozinhas, então são declaradas de novo aqui. */
+.destaque-local {
+  --gold: rgb(var(--gold-rgb));
+  --gold-escuro: hsl(var(--gold-h) calc(var(--gold-s) - 10%) calc(var(--gold-l) - 6%));
+  --degrade-destaque: linear-gradient(180deg, var(--gold), var(--gold-escuro));
+}
 @media (min-width: 1200px) {
   :root { --faixa-posteres: 6; --faixa-cenas: 4; }
 }

@@ -40,7 +40,10 @@ export const MENU_ADMIN = [
   },
   {
     titulo: 'Divulgação',
-    itens: [{ id: 'divulgacao', rotulo: 'Cartões e convites', icone: 'compartilhar', para: { name: 'divulgacao' } }],
+    itens: [
+      { id: 'divulgacao', rotulo: 'Cartões e convites', icone: 'compartilhar', para: { name: 'divulgacao' } },
+      { id: 'admin-especiais', rotulo: 'Especiais', icone: 'estrela', para: { name: 'admin-especiais' } },
+    ],
   },
   {
     titulo: 'Sistema',

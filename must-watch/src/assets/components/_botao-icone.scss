@@ -1,0 +1,26 @@
+/*
+ * O botão pequeno e redondo de uma ação só, ao lado de um item de lista (subir, descer, tirar):
+ *   <button class="botao-icone" aria-label="Subir">↑</button>
+ *   <button class="botao-icone perigo" aria-label="Tirar"><IconeApp nome="excluir" /></button>
+ * Quem usa: Admin → Coleções e Admin → Especiais.
+ */
+.botao-icone {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(var(--cream-rgb), 0.06);
+  color: var(--cream);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover:not(:disabled) { background: rgba(var(--cream-rgb), 0.12); }
+  &:disabled { opacity: 0.4; cursor: default; }
+  &:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  &.perigo { color: var(--erro-vivo); }
+  svg { width: 16px; height: 16px; }
+}

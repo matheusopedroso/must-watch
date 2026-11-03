@@ -8,6 +8,8 @@
  * Só aparece com um tema valendo (config.temaAplicado) e não entra em Ajustes → Seções da Início:
  * some sozinha quando o tema acaba. A HomeView a põe logo depois das Sugestões
  * (utils/secoesInicio.js → comFaixaDoTema), dentro de um SecaoPreguicosa.
+ * O link do cabeçalho: o especial do tema (Admin → Especiais; o mapa vem no indices/tema que o app
+ * já lê), senão o do services/faixaTema.js (o bolão no Oscar, "Ver tudo").
  * Custo: o de services/faixaTema.js (TMDB ou o JSON da edição, em cache). Nenhuma leitura no Firestore.
  */
 import { computed, onMounted, ref, watch } from 'vue'
@@ -16,13 +18,16 @@ import FaixaTitulos from '@/components/FaixaTitulos.vue'
 import FiguraTema from './FiguraTema.vue'
 import { carregarFaixaDoTema } from '@/services/faixaTema'
 import { useConfigStore } from '@/stores/config'
+import { useTemaStore } from '@/stores/tema'
 import { useUiStore } from '@/stores/ui'
 import { useFaixaMidias } from '@/composables/useFaixaMidias'
 import { useObrasDubladas } from '@/composables/useObrasDubladas'
 import { focoValido } from '@/utils/foco'
 import { dubladosPrimeiro, infoDoOscar, seloDoOscar } from '@/utils/faixaTema'
+import { especialDoTema } from '@/utils/especiais'
 
 const config = useConfigStore()
+const temaStore = useTemaStore()
 const ui = useUiStore()
 const { dubladas, carregar: carregarDubladas, tem: temDublagem } = useObrasDubladas()
 
@@ -54,6 +59,11 @@ const { formato, itens } = useFaixaMidias(
     ? { ...seloDoOscar(m), info: infoDoOscar(m) }
     : { info: [m.ano, dublado.value?.(m) ? 'dublado' : ''].filter(Boolean).join(' · ') }),
 )
+// o especial do tema vence o link da faixa (o bolão continua na página do especial, se o admin pôs)
+const link = computed(() => {
+  const slug = especialDoTema(temaStore.ajuste, tema.value?.id)
+  return slug ? { to: `/especial/${slug}`, texto: 'Ver o especial' } : dados.value?.link || null
+})
 const aparece = computed(() => tema.value && (carregando.value || itens.value.length >= 3))
 </script>
 
@@ -72,8 +82,8 @@ const aparece = computed(() => tema.value && (carregando.value || itens.value.le
       <template #icone>
         <span class="cabecalho-secao-icone com-figura" aria-hidden="true"><FiguraTema :nome="tema.enfeite" /></span>
       </template>
-      <template v-if="dados?.link" #acao>
-        <RouterLink class="cabecalho-secao-link" :to="dados.link.to">{{ dados.link.texto }}</RouterLink>
+      <template v-if="link && !carregando" #acao>
+        <RouterLink class="cabecalho-secao-link" :to="link.to">{{ link.texto }}</RouterLink>
       </template>
     </FaixaTitulos>
   </div>

@@ -21,6 +21,7 @@
 @use './components/botao-pilula';
 @use './tokens.scss';
 @use './components/botao-redondo';
+@use './components/botao-icone';
 @use './components/chip';
 @use './components/pilula';
 @use './components/barra-progresso';
@@ -48,6 +49,7 @@
 @use './components/linha-acoes';
 @use './components/hero-celular';
 @use './components/hero-pagina';
+@use './components/banner-pagina';
 @use './components/hero-banner';
 @use './components/titulo-pagina';
 @use './components/grade-colunas';

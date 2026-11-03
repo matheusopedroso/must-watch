@@ -1,0 +1,192 @@
+<script setup>
+/*
+ * Admin → Especiais → o editor de uma página especial (utils/especiais.js): título e endereço,
+ * subtítulo, texto de abertura, o tema (as cores da página e o link da faixa do tema na Início),
+ * a contagem regressiva, a chamada do bolão, a cena do topo, se está no ar e as seções
+ * (SecaoEspecialEditor.vue). Quem salva é o composable (useEspeciaisAdmin.js); aqui só o formulário.
+ */
+import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import IconeApp from '@/components/IconeApp.vue'
+import Interruptor from '@/components/Interruptor.vue'
+import SecaoEspecialEditor from './SecaoEspecialEditor.vue'
+import { imagem } from '@/services/tmdb/imagens'
+import { useCompartilhar } from '@/composables/useCompartilhar'
+import { TEMAS } from '@/utils/temas'
+import { SITE } from '@/utils/dominio'
+import {
+  MAX_SECOES, MAX_TEXTO, campoDeBrasilia, contagemDoTema, isoDeBrasilia, linkDoEspecial, moverSecao, novaSecao, slugDoTitulo,
+} from '@/utils/especiais'
+
+const especial = defineModel('especial', { type: Object, required: true })
+const props = defineProps({
+  original: { type: String, default: null }, // o endereço salvo (null = ainda não salvo)
+  salvando: { type: Boolean, default: false },
+  erros: { type: Array, default: () => [] },
+})
+const emit = defineEmits(['salvar', 'fechar', 'apagar'])
+const compartilhar = useCompartilhar()
+
+const atualizar = (campos) => { especial.value = { ...especial.value, ...campos } }
+
+/* o endereço segue o título até o admin mexer nele (o de uma página já salva não muda sozinho) */
+const enderecoTocado = ref(Boolean(props.original))
+function mudarTitulo(titulo) {
+  atualizar(enderecoTocado.value ? { titulo } : { titulo, slug: slugDoTitulo(titulo) })
+}
+function mudarSlug(texto) {
+  enderecoTocado.value = true
+  atualizar({ slug: String(texto).toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-{2,}/g, '-').slice(0, 60) })
+}
+const trocaEndereco = computed(() => props.original && especial.value.slug !== props.original)
+
+/* a contagem */
+const comContagem = computed(() => Boolean(especial.value.contagem))
+function alternarContagem(ligar) {
+  atualizar({ contagem: ligar ? (contagemDoTema(especial.value.tema) || { rotulo: 'Faltam', ate: '' }) : null })
+}
+const contagem = (campos) => atualizar({ contagem: { ...(especial.value.contagem || {}), ...campos } })
+const dataDoTema = computed(() => contagemDoTema(especial.value.tema))
+
+/* as seções */
+const secoes = computed(() => especial.value.secoes || [])
+const trocarSecao = (i, nova) => atualizar({ secoes: secoes.value.map((s, j) => (j === i ? nova : s)) })
+const moverDe = (i, passo) => atualizar({ secoes: moverSecao(secoes.value, i, passo) })
+const removerSecao = (i) => atualizar({ secoes: secoes.value.filter((_, j) => j !== i) })
+const adicionarSecao = (tipo) => atualizar({ secoes: [...secoes.value, novaSecao(tipo)] })
+
+const link = computed(() => linkDoEspecial(SITE, especial.value.slug || '…'))
+const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEspecial(SITE, props.original) })
+</script>
+
+<template>
+  <div class="d-grid gap-default">
+    <section class="cartao d-grid gap-default" aria-labelledby="especial-dados">
+      <div class="d-flex flex-wrap align-center gap-sx">
+        <h2 id="especial-dados" class="m-0">{{ original ? 'Editar especial' : 'Novo especial' }}</h2>
+        <button class="btn-secundario pequeno m-l-auto" type="button" @click="emit('fechar')">Voltar à lista</button>
+      </div>
+
+      <label class="d-grid gap-sx">
+        <span class="rotulo">Título</span>
+        <input class="campo compacto" :value="especial.titulo" maxlength="80" placeholder="Ex.: Noite de terror dublado" @input="mudarTitulo($event.target.value)" />
+      </label>
+      <label class="d-grid gap-sx">
+        <span class="rotulo">Endereço</span>
+        <span class="endereco d-flex align-center gap-sx">
+          <span class="prefixo">/especial/</span>
+          <input class="campo compacto" :value="especial.slug" maxlength="60" @input="mudarSlug($event.target.value)" />
+        </span>
+        <small v-if="trocaEndereco" class="aviso">Trocar o endereço tira o antigo do ar: quem tiver o link antigo não abre mais.</small>
+      </label>
+      <label class="d-grid gap-sx">
+        <span class="rotulo">Subtítulo</span>
+        <input class="campo compacto" :value="especial.subtitulo" maxlength="140" placeholder="Uma frase sobre a página" @input="atualizar({ subtitulo: $event.target.value })" />
+      </label>
+      <label class="d-grid gap-sx">
+        <span class="rotulo">Texto de abertura ({{ (especial.texto || '').length }}/{{ MAX_TEXTO }})</span>
+        <textarea class="campo" rows="4" :value="especial.texto" :maxlength="MAX_TEXTO" placeholder="Um parágrafo de boas-vindas. Linha em branco separa os parágrafos." @input="atualizar({ texto: $event.target.value })" />
+      </label>
+
+      <div class="d-flex flex-wrap gap-default">
+        <label class="d-grid gap-sx">
+          <span class="rotulo">Tema</span>
+          <select class="campo compacto" :value="especial.tema || ''" @change="atualizar({ tema: $event.target.value || null })">
+            <option value="">Nenhum (as cores do app)</option>
+            <option v-for="t in TEMAS" :key="t.id" :value="t.id">{{ t.nome }}</option>
+          </select>
+        </label>
+      </div>
+      <small class="aviso">
+        O tema dá as cores da página. Com ele valendo, a faixa do tema na Início leva a este especial (o publicado mais
+        recente de cada tema).
+      </small>
+
+      <div class="d-grid gap-sx">
+        <span class="d-flex align-center gap-sx">
+          <Interruptor :model-value="comContagem" rotulo="Contagem regressiva" @update:model-value="alternarContagem" />
+          <span>Contagem regressiva</span>
+        </span>
+        <div v-if="comContagem" class="d-flex flex-wrap align-end gap-default">
+          <label class="d-grid gap-sx">
+            <span class="rotulo">Texto</span>
+            <input class="campo compacto" :value="especial.contagem.rotulo" maxlength="60" @input="contagem({ rotulo: $event.target.value })" />
+          </label>
+          <label class="d-grid gap-sx">
+            <span class="rotulo">Até (horário de Brasília)</span>
+            <input class="campo compacto" type="datetime-local" :value="campoDeBrasilia(especial.contagem.ate)" @change="contagem({ ate: isoDeBrasilia($event.target.value) })" />
+          </label>
+          <button v-if="dataDoTema" class="btn-secundario pequeno" type="button" @click="contagem(dataDoTema)">Usar a data do tema</button>
+        </div>
+      </div>
+
+      <span class="d-flex align-center gap-sx">
+        <Interruptor :model-value="Boolean(especial.bolao)" rotulo="Chamada para o Bolão do Oscar" @update:model-value="atualizar({ bolao: $event })" />
+        <span>Chamada para o Bolão do Oscar <small class="aviso">(aparece só com o bolão do ano valendo)</small></span>
+      </span>
+
+      <div class="d-flex align-center gap-sx">
+        <img v-if="especial.fundo" class="cena radius-sx" :src="imagem(especial.fundo, 'c')" alt="" />
+        <span v-else class="cena radius-sx" aria-hidden="true" />
+        <span class="d-grid">
+          <strong>Cena do topo</strong>
+          <small class="aviso">{{ especial.fundo ? 'Escolhida numa seção à mão.' : 'Automática: a do primeiro título à mão. Para escolher, toque na imagem de um título numa seção à mão.' }}</small>
+        </span>
+        <button v-if="especial.fundo" class="btn-secundario pequeno m-l-auto" type="button" @click="atualizar({ fundo: null })">Automática</button>
+      </div>
+    </section>
+
+    <SecaoEspecialEditor
+      v-for="(s, i) in secoes"
+      :key="s.id"
+      :secao="s"
+      :primeira="i === 0"
+      :ultima="i === secoes.length - 1"
+      :fundo="especial.fundo"
+      @update:secao="trocarSecao(i, $event)"
+      @mover="moverDe(i, $event)"
+      @remover="removerSecao(i)"
+      @capa="atualizar({ fundo: $event })"
+    />
+    <div v-if="secoes.length < MAX_SECOES" class="d-flex flex-wrap align-center gap-sx">
+      <span class="rotulo">Adicionar seção:</span>
+      <button class="btn-secundario pequeno" type="button" @click="adicionarSecao('regra')">Automática</button>
+      <button class="btn-secundario pequeno" type="button" @click="adicionarSecao('manual')">À mão</button>
+      <button class="btn-secundario pequeno" type="button" @click="adicionarSecao('vozes')">Dubladores</button>
+    </div>
+
+    <section class="cartao rodape d-grid gap-default">
+      <span class="d-flex align-center gap-sx">
+        <Interruptor :model-value="Boolean(especial.publicada)" rotulo="No ar" @update:model-value="atualizar({ publicada: $event })" />
+        <span><strong>No ar</strong> <small class="aviso">— desligado, só o admin abre (rascunho)</small></span>
+      </span>
+      <small class="aviso link">{{ link }}</small>
+      <ul v-if="erros.length" class="erros m-0">
+        <li v-for="e in erros" :key="e">{{ e }}</li>
+      </ul>
+      <div class="d-flex flex-wrap align-center gap-sx">
+        <button class="btn-principal" type="button" :disabled="salvando || erros.length > 0" @click="emit('salvar')">
+          {{ salvando ? 'Salvando…' : 'Salvar' }}
+        </button>
+        <RouterLink v-if="original" class="btn-secundario" :to="{ name: 'especial', params: { slug: original } }" target="_blank">
+          Abrir a página
+        </RouterLink>
+        <button v-if="original" class="btn-secundario" type="button" @click="copiar"><IconeApp nome="compartilhar" />Copiar link</button>
+        <button v-if="original" class="btn-secundario perigo m-l-auto" type="button" :disabled="salvando" @click="emit('apagar')">Apagar</button>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.rotulo { color: var(--muted); font-size: 12px; font-weight: 700; }
+.aviso { color: var(--muted); font-size: 12px; }
+.endereco .campo { flex: 1; }
+.prefixo { color: var(--muted); font-size: 14px; }
+textarea.campo { resize: vertical; font: inherit; }
+.cena { width: 96px; aspect-ratio: 16 / 9; flex: 0 0 auto; object-fit: cover; background: rgba(var(--cream-rgb), 0.06); }
+.link { overflow-wrap: anywhere; }
+.erros { padding-left: 16px; color: var(--erro-vivo); font-size: 13px; }
+.rodape { position: sticky; bottom: 0; z-index: 2; background: rgba(var(--ink-rgb), 0.94); backdrop-filter: blur(12px); }
+.perigo { color: var(--erro-vivo); }
+</style>

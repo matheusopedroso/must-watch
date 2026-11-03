@@ -61,6 +61,13 @@ const router = createRouter({
       component: () => import('@/views/FranquiaView.vue'),
     },
     {
+      // uma página especial montada pelo admin (views/EspecialView.vue, utils/especiais.js): aberta a todos
+      path: '/especial/:slug',
+      name: 'especial',
+      meta: { publica: true, menuComConta: true, title: 'Especial | Must Watch' },
+      component: () => import('@/views/EspecialView.vue'),
+    },
+    {
       // uma coleção montada pelo admin (views/ColecaoView.vue, utils/colecoes.js): aberta a todos
       path: '/colecao/:slug',
       name: 'colecao',
@@ -114,6 +121,7 @@ const router = createRouter({
         { path: 'base-de-dados', name: 'base-dados', meta: { title: 'Base de dados — Must Watch', subtitulo: 'números da dublagem e espaço ocupado' }, component: () => import('@/views/admin/BaseDadosView.vue') },
         { path: 'colecoes', name: 'admin-colecoes', meta: { title: 'Coleções — Must Watch', subtitulo: 'franquias e temáticas da faixa da Início' }, component: () => import('@/views/admin/ColecoesView.vue') },
         { path: 'fila-dublagem', name: 'fila-dublagem', meta: { title: 'Fila de dublagem — Must Watch', subtitulo: 'o que importar primeiro' }, component: () => import('@/views/admin/FilaDublagemView.vue') },
+        { path: 'especiais', name: 'admin-especiais', meta: { title: 'Especiais — Must Watch', subtitulo: 'páginas temáticas para divulgar' }, component: () => import('@/views/admin/EspeciaisView.vue') },
         { path: 'divulgacao', name: 'divulgacao', meta: { title: 'Divulgação — Must Watch', subtitulo: 'cartões, convites e lista de espera' }, component: () => import('@/views/admin/DivulgacaoView.vue') },
         { path: 'desempenho', name: 'desempenho', meta: { title: 'Desempenho — Must Watch', subtitulo: 'o que os testadores sentem no aparelho' }, component: () => import('@/views/admin/DesempenhoView.vue') },
         // os endereços antigos de Convites e Lista de espera abrem as abas da Divulgação

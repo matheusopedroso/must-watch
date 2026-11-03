@@ -1,0 +1,279 @@
+/*
+ * As páginas especiais (/especial/:slug): uma página temática montada no Admin → Especiais, com
+ * texto de abertura, contagem regressiva, a chamada do bolão e seções de títulos e de vozes.
+ * Só regra, sem rede. Testes em tests/especiais.test.mjs.
+ *
+ * No banco (só o admin grava; firestore.rules):
+ *   especiais/{slug}  { slug, titulo, subtitulo, texto, tema, publicada, contagem, bolao, fundo, secoes[] }
+ *   indices/tema      { …o ajuste do tema, especiais: { [temaId]: slug } } — a faixa do tema na Início
+ *                     leva ao especial do tema sem nenhuma leitura a mais (stores/tema.js já lê esse índice)
+ *
+ * As seções:
+ *   regra   automática: o discover do TMDB pelas palavras-chave (qualquer uma), os gêneros (todos),
+ *           os gêneros de fora (nenhum deles: o terror e o anime que a palavra "christmas" traz),
+ *           os anos e a ordem; "só dublados" filtra pelo índice de obras com dublagem
+ *   manual  os títulos escolhidos à mão, na ordem do admin
+ *   vozes   dubladores em destaque (o retrato leva à página da pessoa)
+ */
+import { paraSlug } from './texto.js'
+import { OSCAR, anoDoOscar, temaPorId } from './temas.js'
+
+export const MAX_SECOES = 8
+export const MAX_TITULOS = 30
+export const MAX_VOZES = 20
+export const MAX_PALAVRAS = 5
+export const MAX_TEXTO = 600
+export const TIPOS_SECAO = [
+  { id: 'regra', rotulo: 'Automática' },
+  { id: 'manual', rotulo: 'À mão' },
+  { id: 'vozes', rotulo: 'Dubladores' },
+]
+export const ORDENS = [
+  { id: 'popular', rotulo: 'Mais populares' },
+  { id: 'nota', rotulo: 'Mais bem avaliados' },
+  { id: 'recentes', rotulo: 'Mais recentes' },
+]
+export const MIDIAS = [
+  { id: 'ambos', rotulo: 'Filmes e séries' },
+  { id: 'filme', rotulo: 'Só filmes' },
+  { id: 'serie', rotulo: 'Só séries' },
+]
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const ANO_MIN = 1900
+
+/* ─── o endereço ─── */
+
+export const slugValido = (slug) => typeof slug === 'string' && slug.length <= 60 && SLUG.test(slug)
+export const slugDoTitulo = (titulo) => paraSlug(titulo).slice(0, 60).replace(/-+$/, '')
+export const linkDoEspecial = (origem, slug) => `${origem}/especial/${slug}`
+
+/* ─── o documento ─── */
+
+const texto = (v, max) => String(v ?? '').replace(/[ \t]+/g, ' ').trim().slice(0, max)
+const inteiro = (v) => (Number.isInteger(Number(v)) && v !== '' && v != null ? Number(v) : null)
+const ano = (v) => {
+  const n = inteiro(v)
+  return n && n >= ANO_MIN && n <= 2100 ? n : null
+}
+const lista = (v, max, limpar) => (Array.isArray(v) ? v : []).map(limpar).filter(Boolean).slice(0, max)
+const semRepetir = (itens, chave) => itens.filter((x, i) => itens.findIndex((y) => chave(y) === chave(x)) === i)
+
+/* um id para a seção nova (estável entre um salvar e outro: é a chave do v-for) */
+export const idDeSecao = (sorteio = Math.random) => `s${Math.floor(sorteio() * 36 ** 6).toString(36).padStart(6, '0')}`
+
+export function novaSecao(tipo = 'regra', id = idDeSecao()) {
+  const base = { id, tipo, titulo: '' }
+  if (tipo === 'manual') return { ...base, titulos: [] }
+  if (tipo === 'vozes') return { ...base, vozes: [] }
+  return { ...base, regra: { midia: 'ambos', palavras: [], generos: [], foraGeneros: [], anoDe: null, anoAte: null, ordem: 'popular', soDublados: false } }
+}
+
+export function novoEspecial() {
+  return { slug: '', titulo: '', subtitulo: '', texto: '', tema: null, publicada: false, contagem: null, bolao: false, fundo: null, secoes: [novaSecao('regra')] }
+}
+
+/* um título da seção à mão, só com o que o cartão precisa (a mídia normalizada do TMDB) */
+export function itemManual(m) {
+  if (!m?.chave || !m.tipo || !m.id) return null
+  return { chave: String(m.chave), tipo: m.tipo === 'serie' ? 'serie' : 'filme', id: Number(m.id) || m.id, titulo: texto(m.titulo, 120), poster: m.poster || null, fundo: m.fundo || null, ano: m.ano ? String(m.ano).slice(0, 4) : '' }
+}
+export function itemVoz(v) {
+  if (!v?.id || !v.nome) return null
+  return { id: String(v.id), nome: texto(v.nome, 80), foto: v.foto || null }
+}
+const palavra = (p) => (p && Number(p.id) > 0 ? { id: Number(p.id), nome: texto(p.nome, 60) } : null)
+
+const generosDe = (v) => [...new Set(lista(v, 4, (g) => (Number(g) > 0 ? Number(g) : null)))]
+
+function limparRegra(r = {}) {
+  const anoDe = ano(r.anoDe)
+  const anoAte = ano(r.anoAte)
+  const generos = generosDe(r.generos)
+  return {
+    midia: MIDIAS.some((m) => m.id === r.midia) ? r.midia : 'ambos',
+    palavras: semRepetir(lista(r.palavras, MAX_PALAVRAS, palavra), (p) => p.id),
+    generos,
+    foraGeneros: generosDe(r.foraGeneros).filter((g) => !generos.includes(g)),
+    anoDe: anoDe && anoAte && anoDe > anoAte ? anoAte : anoDe,
+    anoAte: anoDe && anoAte && anoDe > anoAte ? anoDe : anoAte,
+    ordem: ORDENS.some((o) => o.id === r.ordem) ? r.ordem : 'popular',
+    soDublados: Boolean(r.soDublados),
+  }
+}
+
+export function limparSecao(s) {
+  if (!s || !TIPOS_SECAO.some((t) => t.id === s.tipo)) return null
+  const base = { id: /^s[a-z0-9]{6}$/.test(s.id) ? s.id : idDeSecao(), tipo: s.tipo, titulo: texto(s.titulo, 80) }
+  if (s.tipo === 'manual') return { ...base, titulos: semRepetir(lista(s.titulos, MAX_TITULOS, itemManual), (t) => t.chave) }
+  if (s.tipo === 'vozes') return { ...base, vozes: semRepetir(lista(s.vozes, MAX_VOZES, itemVoz), (v) => v.id) }
+  return { ...base, regra: limparRegra(s.regra) }
+}
+
+/* a contagem: { rotulo, ate } com a data e a hora (ISO) — sem data válida, sem contagem */
+function limparContagem(c) {
+  if (!c?.ate || Number.isNaN(Date.parse(c.ate))) return null
+  return { rotulo: texto(c.rotulo, 60) || 'Faltam', ate: String(c.ate) }
+}
+
+/* o que vai para o banco: cada campo no formato e no tamanho certos */
+export function limparEspecial(e = {}) {
+  return {
+    slug: slugValido(e.slug) ? e.slug : slugDoTitulo(e.titulo || ''),
+    titulo: texto(e.titulo, 80),
+    subtitulo: texto(e.subtitulo, 140),
+    texto: String(e.texto ?? '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, MAX_TEXTO),
+    tema: temaPorId(e.tema) ? e.tema : null,
+    publicada: Boolean(e.publicada),
+    contagem: limparContagem(e.contagem),
+    bolao: Boolean(e.bolao),
+    fundo: typeof e.fundo === 'string' && e.fundo.startsWith('/') ? e.fundo : null,
+    secoes: lista(e.secoes, MAX_SECOES, limparSecao),
+  }
+}
+
+/* uma seção com algo para mostrar (a automática precisa de ao menos um filtro) */
+export function secaoTemConteudo(s) {
+  if (s?.tipo === 'manual') return s.titulos?.length > 0
+  if (s?.tipo === 'vozes') return s.vozes?.length > 0
+  const r = s?.regra
+  return Boolean(r && (r.palavras?.length || r.generos?.length))
+}
+
+/* o que impede salvar (vazio = pode) */
+export function errosDoEspecial(e) {
+  const erros = []
+  if (!e?.titulo?.trim()) erros.push('Dê um título à página.')
+  if (!slugValido(e?.slug)) erros.push('O endereço só pode ter letras minúsculas, números e hífen.')
+  if (!(e?.secoes || []).some(secaoTemConteudo)) erros.push('Monte ao menos uma seção com títulos, vozes ou um filtro.')
+  const semNome = (e?.secoes || []).filter((s) => secaoTemConteudo(s) && !s.titulo?.trim()).length
+  if (semNome) erros.push(semNome === 1 ? 'Uma seção está sem título.' : `${semNome} seções estão sem título.`)
+  return erros
+}
+
+/* mover uma seção para cima (-1) ou para baixo (+1) */
+export function moverSecao(secoes, i, passo) {
+  const j = i + passo
+  if (i < 0 || j < 0 || j >= secoes.length) return secoes
+  const nova = [...secoes]
+  ;[nova[i], nova[j]] = [nova[j], nova[i]]
+  return nova
+}
+
+/* ─── a seção automática no TMDB ─── */
+
+/* os gêneros de filme que têm par nas séries (o TMDB usa outros ids lá); os sem par saem */
+const GENERO_DA_SERIE = { 28: 10759, 12: 10759, 878: 10765, 14: 10765, 10752: 10768, 16: 16, 35: 35, 80: 80, 99: 99, 18: 18, 10751: 10751, 9648: 9648, 37: 37 }
+
+/* em que tipos a regra procura: série só quando os gêneros escolhidos existem lá */
+export function tiposDaRegra(regra = {}) {
+  const tipos = regra.midia === 'filme' ? ['filme'] : regra.midia === 'serie' ? ['serie'] : ['filme', 'serie']
+  const generos = regra.generos || []
+  return tipos.filter((t) => t === 'filme' || !generos.length || generos.every((g) => GENERO_DA_SERIE[g]))
+}
+
+/* os parâmetros do discover para um tipo */
+export function paramsDaRegra(regra = {}, tipo = 'filme', hoje = new Date().toISOString().slice(0, 10)) {
+  const serie = tipo === 'serie'
+  const data = serie ? 'first_air_date' : 'primary_release_date'
+  const params = { sort_by: 'popularity.desc', 'vote_count.gte': serie ? 20 : 100 }
+  if (regra.palavras?.length) params.with_keywords = regra.palavras.map((p) => p.id).join('|')
+  const doTipo = (ids = []) => [...new Set(ids.map((g) => (serie ? GENERO_DA_SERIE[g] : g)).filter(Boolean))]
+  const generos = doTipo(regra.generos)
+  if (generos.length) params.with_genres = generos.join(',')
+  // de fora: nas séries, o par de cada um (ação e aventura das séries sai com "ação" ou "aventura")
+  const fora = doTipo(regra.foraGeneros)
+  if (fora.length) params.without_genres = fora.join(',')
+  if (regra.anoDe) params[`${data}.gte`] = `${regra.anoDe}-01-01`
+  if (regra.anoAte) params[`${data}.lte`] = `${regra.anoAte}-12-31`
+  if (regra.ordem === 'nota') {
+    params.sort_by = 'vote_average.desc'
+    params['vote_count.gte'] = serie ? 100 : 300
+  }
+  if (regra.ordem === 'recentes') {
+    params.sort_by = `${data}.desc`
+    if (!regra.anoAte || `${regra.anoAte}-12-31` > hoje) params[`${data}.lte`] = hoje
+  }
+  return params
+}
+
+/* os dois tipos juntos: um de cada, na ordem de cada um */
+export function juntarTipos(...listas) {
+  const saida = []
+  const maior = Math.max(0, ...listas.map((l) => l.length))
+  for (let i = 0; i < maior; i += 1) for (const l of listas) if (l[i]) saida.push(l[i])
+  return saida
+}
+
+/* ─── a contagem regressiva ─── */
+
+/* → { dias, horas, minutos, acabou } */
+export function contagemRegressiva(ate, agora = Date.now()) {
+  const fim = Date.parse(ate)
+  if (Number.isNaN(fim) || agora >= fim) return { dias: 0, horas: 0, minutos: 0, acabou: true }
+  const min = Math.ceil((fim - agora) / 60000)
+  return { dias: Math.floor(min / 1440), horas: Math.floor((min % 1440) / 60), minutos: min % 60, acabou: false }
+}
+
+/* o campo datetime-local ("2026-12-24T20:00") ↔ o ISO no horário de Brasília, que vale em qualquer fuso */
+export const isoDeBrasilia = (local) => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local || '') ? `${local}:00-03:00` : null)
+export function campoDeBrasilia(iso) {
+  const ms = Date.parse(iso || '')
+  if (Number.isNaN(ms)) return ''
+  return new Date(ms - 3 * 3600 * 1000).toISOString().slice(0, 16)
+}
+
+/*
+ * A data que a contagem de cada tema costuma usar (o botão "Usar a data do tema"), a próxima que
+ * ainda não passou: Halloween 31/10 0h, Natal 24/12 20h (a ceia), Oscar a hora da cerimônia.
+ * → { rotulo, ate } | null
+ */
+export function contagemDoTema(temaId, agora = Date.now()) {
+  const ano = Number(new Date(agora - 3 * 3600 * 1000).toISOString().slice(0, 4))
+  const proxima = (dia, rotulo) => {
+    const desteAno = `${ano}-${dia}-03:00`
+    return { rotulo, ate: Date.parse(desteAno) > agora ? desteAno : `${ano + 1}-${dia}-03:00` }
+  }
+  if (temaId === 'halloween') return proxima('10-31T00:00:00', 'Faltam para o Halloween')
+  if (temaId === 'natal') return proxima('12-24T20:00:00', 'Faltam para o Natal')
+  if (temaId === 'oscar') {
+    const edicao = OSCAR[anoDoOscar(agora)]
+    return edicao && Date.parse(edicao.cerimonia) > agora ? { rotulo: 'Faltam para o Oscar', ate: edicao.cerimonia } : null
+  }
+  return null
+}
+
+/* ─── o tema ─── */
+
+/*
+ * As cores do tema só nesta página (sem mexer no resto do app): as variáveis do destaque e da luz.
+ * O elemento leva também a classe .destaque-local (base/_variaveis.scss), que recalcula ali as que
+ * derivam delas (--gold, o degradê dos botões).
+ */
+export function estiloDoTema(temaId) {
+  const tema = temaPorId(temaId)
+  if (!tema) return {}
+  const { destaque } = tema
+  return {
+    '--gold-h': `${destaque.h}`,
+    '--gold-s': `${destaque.s}%`,
+    '--gold-l': `${destaque.l}%`,
+    '--gold-rgb': destaque.rgb,
+    '--sobre-destaque': destaque.sobre,
+    '--luz-2-rgb': tema.luz,
+  }
+}
+
+/*
+ * O mapa tema → especial que vai em indices/tema: para cada tema, o especial publicado mais
+ * recente com ele. → { halloween: 'noite-de-terror', … }
+ */
+export function mapaDeEspeciais(especiais = []) {
+  const mapa = {}
+  const recentes = [...especiais].sort((a, b) => Number(b.atualizadoEm || 0) - Number(a.atualizadoEm || 0))
+  for (const e of recentes) if (e.publicada && e.tema && slugValido(e.slug) && !mapa[e.tema]) mapa[e.tema] = e.slug
+  return mapa
+}
+export const especialDoTema = (ajuste, temaId) => {
+  const slug = temaId ? ajuste?.especiais?.[temaId] : null
+  return slugValido(slug) ? slug : null
+}

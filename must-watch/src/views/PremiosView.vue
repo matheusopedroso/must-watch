@@ -10,12 +10,13 @@
  * (categorias à esquerda, o ano à direita) e os indicados em grade de 6 por linha.
  */
 import { computed, onMounted, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import TopoPagina from '@/components/TopoPagina.vue'
 import BarraFiltros from '@/components/BarraFiltros.vue'
 import Abas from '@/components/Abas.vue'
 import { useColunasGrade } from '@/composables/useColunasGrade'
 import ItemIndicado from '@/components/premios/ItemIndicado.vue'
+import ChamadaBolao from '@/components/bolao/ChamadaBolao.vue'
 import { carregarEdicao } from '@/services/premios'
 import { useHistoricoStore } from '@/stores/historico'
 import { useContaStore } from '@/stores/conta'
@@ -87,8 +88,7 @@ const comConta = computed(() => Boolean(conta.usuario) && historico.itens.length
 // o bolão do Oscar do ano em jogo (views/BolaoView.vue): o chamado no topo, para quem tem acesso
 const bolao = computed(() => {
   if (premio.value.id !== 'oscar' || ano.value !== anoDoOscar() || !conta.acesso) return null
-  const situacao = situacaoDoBolao(ano.value)
-  return situacao ? { para: `/bolao/${ano.value}`, texto: situacao === 'fechado' ? 'Ver o placar do bolão' : 'Fazer o bolão' } : null
+  return situacaoDoBolao(ano.value)
 })
 const visto = (obra) => Boolean(obra?.chave) && historico.jaAssistiu(obra.chave)
 const dublado = (obra) => Boolean(obra?.chave) && obrasDubladas.tem(obra)
@@ -134,14 +134,7 @@ const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
   </BarraFiltros>
 
   <div class="premios m-b-default">
-    <RouterLink v-if="bolao" :to="bolao.para" class="chamada-bolao d-flex align-center gap-default p-default radius-default m-b-md">
-      <span class="emoji" aria-hidden="true">🏆</span>
-      <span class="d-grid">
-        <strong>Bolão do Oscar {{ ano }}</strong>
-        <small class="txt-color-muted">Palpite em cada categoria e jogue com os amigos.</small>
-      </span>
-      <span class="btn primary radius-md smaller m-l-auto">{{ bolao.texto }}</span>
-    </RouterLink>
+    <ChamadaBolao v-if="bolao" :ano="ano" :situacao="bolao" />
 
     <section v-if="edicao && comConta && progresso.total" class="progresso radius-default p-default" aria-label="Seu progresso">
       <p class="m-0"><strong class="txt-color-primary">{{ progresso.vistos }}</strong> de {{ progresso.total }} indicados vistos</p>
@@ -188,9 +181,6 @@ const { estilo: colunas } = useColunasGrade({ densidadeFixa: () => 'padrao' })
 }
 .escolha-ano select { border: 0; background: transparent; color: var(--cream); font: inherit; font-weight: 700; padding: 8px; cursor: pointer; }
 .escolha-ano select option { background: var(--ink-2); }
-.chamada-bolao { border: 1px solid rgba(var(--gold-rgb), 0.45); background: rgba(var(--gold-rgb), 0.08); color: inherit; text-decoration: none; }
-.chamada-bolao .emoji { font-size: 24px; }
-.chamada-bolao small { font-size: 13px; }
 .progresso { margin-bottom: 24px; background: rgba(var(--cream-rgb), 0.04); border: 1px solid rgba(var(--cream-rgb), 0.1); font-size: 14px; }
 .indicados-barra { --barra-transicao: width 0.4s; }
 .categoria + .categoria { margin-top: 40px; }

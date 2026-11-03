@@ -100,7 +100,7 @@ function escolherBanner(nova) {
     <div v-if="carregandoConta" class="quem d-flex align-center gap-default" aria-busy="true" aria-label="Carregando o perfil">
       <span class="foto foto-esqueleto esqueleto radius-full" aria-hidden="true" />
       <div class="textos d-grid gap-sx" aria-hidden="true">
-        <span class="rotulo">Perfil</span>
+        <span class="banner-pagina-rotulo">Perfil</span>
         <span class="esqueleto esq-nome radius-sx" />
         <span class="esqueleto esq-recado radius-sx" />
       </div>
@@ -115,8 +115,8 @@ function escolherBanner(nova) {
         <HexagonoPlano v-if="meuPlano" class="hexagono-foto" :plano="meuPlano" :tamanho="40" solido :title="`Plano ${nomeDoPlano(meuPlano)}`" />
       </span>
       <div class="textos d-grid gap-sx">
-        <span class="rotulo">Perfil</span>
-        <h1 class="nome m-0">{{ nome }}</h1>
+        <span class="banner-pagina-rotulo">Perfil</span>
+        <h1 class="banner-pagina-nome nome m-0">{{ nome }}</h1>
         <span v-if="recado" class="recado">{{ recado }}</span>
       </div>
     </div>
@@ -179,14 +179,8 @@ function escolherBanner(nova) {
 .quem-pronto { animation: surgir-perfil 0.25s ease both; }
 @keyframes surgir-perfil { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .quem-pronto { animation: none; } }
-.rotulo { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
-.nome {
-  font-family: var(--display);
-  font-size: clamp(32px, 4.4vw, 56px);
-  line-height: 1.05;
-  overflow-wrap: anywhere;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
-}
+/* o rótulo e o nome são de _banner-pagina.scss; o nome do Perfil, um pouco menor */
+.nome { font-size: clamp(32px, 4.4vw, 56px); }
 .banner { display: inline-flex; align-items: center; gap: 8px; }
 .banner svg { width: 16px; height: 16px; }
 .recado { color: var(--cream); font-size: 14px; opacity: 0.8; overflow-wrap: anywhere; }

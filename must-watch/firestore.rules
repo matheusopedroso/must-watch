@@ -233,6 +233,21 @@ service cloud.firestore {
       allow delete: if isAdmin() && colecaoId != 'catalogo';
     }
 
+    // As páginas especiais (utils/especiais.js, /especial/:slug): abertas a todos quando no ar;
+    // o rascunho, só o admin. Só o admin grava, com os tamanhos de lá (8 seções, 600 letras de texto).
+    match /especiais/{slug} {
+      allow get: if isAdmin() || (resource != null && resource.data.get('publicada', false) == true);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && slug.matches('[a-z0-9]+(-[a-z0-9]+)*') && slug.size() <= 60
+        && request.resource.data.slug == slug
+        && request.resource.data.titulo is string && request.resource.data.titulo.size() > 0 && request.resource.data.titulo.size() <= 80
+        && request.resource.data.texto is string && request.resource.data.texto.size() <= 600
+        && request.resource.data.publicada is bool
+        && request.resource.data.secoes is list && request.resource.data.secoes.size() <= 8;
+      allow delete: if isAdmin();
+    }
+
     match /pluto/{docId} {
       allow read: if temAcesso();
       allow write: if docId == 'canais' && isAdmin();

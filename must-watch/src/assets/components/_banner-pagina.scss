@@ -1,0 +1,38 @@
+/*
+ * O texto do banner das páginas (components/HeroPagina.vue): o "Voltar", o rótulo dourado em cima
+ * e o nome grande. Quem usa: HeroLista (listas), HeroPerfil (Perfil) e EspecialView (especiais).
+ *   <button class="banner-pagina-voltar d-inline-flex align-center gap-sx p-0">…</button>
+ *   <span class="banner-pagina-rotulo">Especial</span>
+ *   <h1 class="banner-pagina-nome m-0">…</h1>
+ */
+.banner-pagina-voltar {
+  justify-self: start;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:hover { color: var(--cream); }
+  svg { width: 16px; height: 16px; }
+}
+
+.banner-pagina-rotulo {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.banner-pagina-nome {
+  font-family: var(--display);
+  font-size: clamp(32px, 5vw, 64px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+}

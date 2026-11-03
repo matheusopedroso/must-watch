@@ -47,9 +47,15 @@ export const useTemaStore = defineStore('tema', () => {
   /* admin (Admin → Tema e integrações → Tema do app) */
   async function salvar(novo) {
     const { salvarAjusteTema } = await import('@/repositorios/tema')
-    ajuste.value = await salvarAjusteTema(novo)
+    ajuste.value = { ...(ajuste.value || {}), ...(await salvarAjusteTema(novo)) }
     guardarCache(ajuste.value)
   }
 
-  return { ajuste, doMomento, carregar, iniciar, salvar }
+  /* admin (Admin → Especiais): o mapa tema → especial já gravado, também neste aparelho */
+  function definirEspeciais(especiais) {
+    ajuste.value = { ...(ajuste.value || {}), especiais }
+    guardarCache(ajuste.value)
+  }
+
+  return { ajuste, doMomento, carregar, iniciar, salvar, definirEspeciais }
 })

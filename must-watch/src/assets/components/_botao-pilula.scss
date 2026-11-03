@@ -42,3 +42,6 @@
 .btn-secundario:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .btn-principal.pequeno,
 .btn-secundario.pequeno { min-height: 32px; padding: 0 16px; font-size: var(--texto-min); }
+/* o ícone dentro do botão (ex.: <IconeApp nome="compartilhar" />Compartilhar) */
+.btn-principal svg,
+.btn-secundario svg { width: 16px; height: 16px; flex: 0 0 auto; }

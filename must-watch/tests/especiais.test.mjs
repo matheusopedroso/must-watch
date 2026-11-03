@@ -1,0 +1,182 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import {
+  MAX_SECOES, MAX_TITULOS, campoDeBrasilia, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
+  idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais, moverSecao,
+  novaSecao, novoEspecial, paramsDaRegra, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
+} from '../src/utils/especiais.js'
+
+const ler = (caminho) => readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8')
+
+test('endereço: slug do título e validação', () => {
+  assert.equal(slugDoTitulo('Noite de Terror Dublado!'), 'noite-de-terror-dublado')
+  assert.equal(slugDoTitulo('Ação & Cia.'), 'acao-cia')
+  assert.ok(slugDoTitulo('a'.repeat(100)).length <= 60)
+  assert.ok(slugValido('natal-2026'))
+  for (const ruim of ['', 'Natal', 'natal--2026', '-natal', 'natal-', 'na tal', 'a'.repeat(61), null]) assert.equal(slugValido(ruim), false, String(ruim))
+  assert.equal(linkDoEspecial('https://mustwatch.com.br', 'natal'), 'https://mustwatch.com.br/especial/natal')
+})
+
+test('seções: a nova de cada tipo e o id', () => {
+  assert.match(idDeSecao(() => 0), /^s[a-z0-9]{6}$/)
+  assert.match(idDeSecao(() => 0.999999), /^s[a-z0-9]{6}$/)
+  assert.deepEqual(novaSecao('manual', 's000001').titulos, [])
+  assert.deepEqual(novaSecao('vozes', 's000001').vozes, [])
+  assert.equal(novaSecao('regra', 's000001').regra.ordem, 'popular')
+  assert.equal(novoEspecial().secoes.length, 1)
+})
+
+test('limparSecao: tipo desconhecido sai; listas sem repetidos e no tamanho', () => {
+  assert.equal(limparSecao({ tipo: 'outro' }), null)
+  const titulos = Array.from({ length: 40 }, (_, i) => ({ chave: `filme-${i % 35}`, tipo: 'filme', id: i % 35, titulo: `T${i}` }))
+  const s = limparSecao({ id: 's000001', tipo: 'manual', titulo: '  Meus   favoritos ', titulos })
+  assert.equal(s.titulo, 'Meus favoritos')
+  assert.equal(s.titulos.length, MAX_TITULOS)
+  assert.equal(new Set(s.titulos.map((t) => t.chave)).size, MAX_TITULOS)
+  const vozes = limparSecao({ id: 's000001', tipo: 'vozes', vozes: [{ id: 1, nome: 'A' }, { id: '1', nome: 'A' }, { nome: 'sem id' }] })
+  assert.deepEqual(vozes.vozes, [{ id: '1', nome: 'A', foto: null }])
+})
+
+test('limparSecao: a regra no formato certo (anos trocados se vierem ao contrário)', () => {
+  const s = limparSecao({ id: 'x', tipo: 'regra', regra: { midia: 'outro', palavras: [{ id: 3335, nome: 'halloween' }, { id: 3335 }, { id: -1 }], generos: [27, '27', 'x'], foraGeneros: [27, 16, 16], anoDe: '2020', anoAte: 1990, ordem: '?', soDublados: 1 } })
+  assert.match(s.id, /^s[a-z0-9]{6}$/) // id inválido vira um novo
+  assert.deepEqual(s.regra, { midia: 'ambos', palavras: [{ id: 3335, nome: 'halloween' }], generos: [27], foraGeneros: [16], anoDe: 1990, anoAte: 2020, ordem: 'popular', soDublados: true })
+})
+
+test('limparEspecial: campos no tamanho, tema e contagem válidos, no máximo 8 seções', () => {
+  const e = limparEspecial({
+    titulo: 'Natal na voz brasileira', slug: 'Natal!', subtitulo: 'x'.repeat(200), texto: 'Oi\r\n\n\n\nTchau', tema: 'pascoa',
+    contagem: { rotulo: '', ate: '2026-12-24T20:00:00-03:00' }, bolao: 'sim', fundo: 'http://ruim', publicada: 1,
+    secoes: Array.from({ length: 12 }, (_, i) => novaSecao('manual', `s00000${i % 10}`)),
+  })
+  assert.equal(e.slug, 'natal-na-voz-brasileira') // o endereço inválido segue o título
+  assert.equal(e.subtitulo.length, 140)
+  assert.equal(e.texto, 'Oi\n\nTchau')
+  assert.equal(e.tema, null)
+  assert.deepEqual(e.contagem, { rotulo: 'Faltam', ate: '2026-12-24T20:00:00-03:00' })
+  assert.equal(e.bolao, true)
+  assert.equal(e.publicada, true)
+  assert.equal(e.fundo, null)
+  assert.equal(e.secoes.length, MAX_SECOES)
+  assert.equal(limparEspecial({ contagem: { ate: 'amanhã' } }).contagem, null)
+  assert.equal(limparEspecial({ tema: 'natal', fundo: '/abc.jpg' }).fundo, '/abc.jpg')
+})
+
+test('errosDoEspecial: título, endereço, uma seção com conteúdo e com título', () => {
+  const vazio = errosDoEspecial(limparEspecial({}))
+  assert.equal(vazio.length, 3)
+  const regra = { ...novaSecao('regra', 's000001'), titulo: 'Terror', regra: { ...novaSecao('regra').regra, generos: [27] } }
+  assert.deepEqual(errosDoEspecial(limparEspecial({ titulo: 'Terror', secoes: [regra] })), [])
+  assert.deepEqual(errosDoEspecial(limparEspecial({ titulo: 'Terror', secoes: [{ ...regra, titulo: '' }] })), ['Uma seção está sem título.'])
+  assert.equal(secaoTemConteudo(novaSecao('regra')), false) // automática sem filtro: traria o TMDB inteiro
+  assert.equal(secaoTemConteudo({ tipo: 'vozes', vozes: [{ id: '1' }] }), true)
+})
+
+test('moverSecao: troca com a vizinha; nas pontas, igual', () => {
+  assert.deepEqual(moverSecao(['a', 'b', 'c'], 0, 1), ['b', 'a', 'c'])
+  assert.deepEqual(moverSecao(['a', 'b', 'c'], 2, -1), ['a', 'c', 'b'])
+  const lista = ['a', 'b']
+  assert.equal(moverSecao(lista, 0, -1), lista)
+  assert.equal(moverSecao(lista, 1, 1), lista)
+})
+
+test('itemManual: só o que o cartão precisa', () => {
+  assert.deepEqual(
+    itemManual({ chave: 'serie-1', tipo: 'serie', id: 1, titulo: 'Dark', poster: '/p.jpg', fundo: '/f.jpg', ano: '2017', sinopse: 'longa' }),
+    { chave: 'serie-1', tipo: 'serie', id: 1, titulo: 'Dark', poster: '/p.jpg', fundo: '/f.jpg', ano: '2017' },
+  )
+  assert.equal(itemManual({ titulo: 'sem chave' }), null)
+})
+
+test('regra no TMDB: tipos, gêneros da série e os parâmetros', () => {
+  assert.deepEqual(tiposDaRegra({ midia: 'ambos', generos: [27] }), ['filme']) // terror não existe nas séries
+  assert.deepEqual(tiposDaRegra({ midia: 'ambos', generos: [28, 16] }), ['filme', 'serie'])
+  assert.deepEqual(tiposDaRegra({ midia: 'serie', generos: [10749] }), [])
+  assert.deepEqual(tiposDaRegra({ midia: 'serie' }), ['serie'])
+
+  const regra = { palavras: [{ id: 207317 }, { id: 3335 }], generos: [28, 12], anoDe: 1980, anoAte: 1989, ordem: 'popular' }
+  assert.deepEqual(paramsDaRegra(regra, 'filme'), {
+    sort_by: 'popularity.desc', 'vote_count.gte': 100, with_keywords: '207317|3335', with_genres: '28,12',
+    'primary_release_date.gte': '1980-01-01', 'primary_release_date.lte': '1989-12-31',
+  })
+  const serie = paramsDaRegra(regra, 'serie')
+  assert.equal(serie.with_genres, '10759') // ação e aventura viram um só nas séries
+  assert.equal(serie['first_air_date.gte'], '1980-01-01')
+
+  // os de fora: o Natal sem terror nem animação; nas séries, o terror (sem par) some e a animação fica
+  const natal = { palavras: [{ id: 207317 }], foraGeneros: [27, 16] }
+  assert.equal(paramsDaRegra(natal, 'filme').without_genres, '27,16')
+  assert.equal(paramsDaRegra(natal, 'serie').without_genres, '16')
+  assert.equal(paramsDaRegra({ palavras: [{ id: 1 }] }, 'filme').without_genres, undefined)
+
+  const nota = paramsDaRegra({ generos: [27], ordem: 'nota' }, 'filme')
+  assert.equal(nota.sort_by, 'vote_average.desc')
+  assert.equal(nota['vote_count.gte'], 300)
+  const recentes = paramsDaRegra({ generos: [27], ordem: 'recentes' }, 'filme', '2026-11-03')
+  assert.equal(recentes.sort_by, 'primary_release_date.desc')
+  assert.equal(recentes['primary_release_date.lte'], '2026-11-03') // nada que ainda não estreou
+})
+
+test('juntarTipos: um de cada, na ordem', () => {
+  assert.deepEqual(juntarTipos(['f1', 'f2', 'f3'], ['s1']), ['f1', 's1', 'f2', 'f3'])
+  assert.deepEqual(juntarTipos([], []), [])
+})
+
+test('contagem regressiva e o campo de data em Brasília', () => {
+  const agora = Date.parse('2026-12-23T18:30:00-03:00')
+  assert.deepEqual(contagemRegressiva('2026-12-24T20:00:00-03:00', agora), { dias: 1, horas: 1, minutos: 30, acabou: false })
+  assert.equal(contagemRegressiva('2026-12-24T20:00:00-03:00', Date.parse('2026-12-24T20:00:00-03:00')).acabou, true)
+  assert.equal(contagemRegressiva('ruim', agora).acabou, true)
+  assert.equal(isoDeBrasilia('2026-12-24T20:00'), '2026-12-24T20:00:00-03:00')
+  assert.equal(isoDeBrasilia(''), null)
+  assert.equal(campoDeBrasilia('2026-12-24T20:00:00-03:00'), '2026-12-24T20:00')
+  assert.equal(campoDeBrasilia('2026-12-24T23:00:00Z'), '2026-12-24T20:00')
+  assert.equal(campoDeBrasilia(null), '')
+})
+
+test('contagemDoTema: a próxima data de cada tema', () => {
+  const nov = Date.parse('2026-11-03T12:00:00-03:00')
+  assert.deepEqual(contagemDoTema('natal', nov), { rotulo: 'Faltam para o Natal', ate: '2026-12-24T20:00:00-03:00' })
+  assert.equal(contagemDoTema('halloween', nov).ate, '2027-10-31T00:00:00-03:00') // este ano já passou
+  assert.equal(contagemDoTema('oscar', nov).ate, '2027-03-14T21:00:00-03:00')
+  assert.equal(contagemDoTema(null, nov), null)
+})
+
+test('estiloDoTema: as cores do tema só na página', () => {
+  const natal = estiloDoTema('natal')
+  assert.equal(natal['--gold-rgb'], '236, 104, 104')
+  assert.equal(natal['--gold-h'], '0')
+  // o --gold e o degradê do :root são calculados lá: a .destaque-local os recalcula no bloco
+  assert.match(ler('src/assets/base/_variaveis.scss'), /\.destaque-local \{[^}]*--gold: rgb\(var\(--gold-rgb\)\);[^}]*--degrade-destaque/)
+  assert.match(ler('src/views/EspecialView.vue'), /class="especial-page" :class="\{ 'destaque-local': tema \}"/)
+  assert.ok(natal['--sobre-destaque'])
+  assert.deepEqual(estiloDoTema(null), {})
+})
+
+test('mapaDeEspeciais: o publicado mais recente de cada tema', () => {
+  const mapa = mapaDeEspeciais([
+    { slug: 'natal-velho', tema: 'natal', publicada: true, atualizadoEm: 1 },
+    { slug: 'natal-novo', tema: 'natal', publicada: true, atualizadoEm: 3 },
+    { slug: 'natal-rascunho', tema: 'natal', publicada: false, atualizadoEm: 9 },
+    { slug: 'terror', tema: 'halloween', publicada: true, atualizadoEm: 2 },
+    { slug: 'sem-tema', tema: null, publicada: true, atualizadoEm: 5 },
+  ])
+  assert.deepEqual(mapa, { natal: 'natal-novo', halloween: 'terror' })
+  assert.equal(especialDoTema({ especiais: mapa }, 'natal'), 'natal-novo')
+  assert.equal(especialDoTema({ especiais: mapa }, 'oscar'), null)
+  assert.equal(especialDoTema({ especiais: { natal: '../x' } }, 'natal'), null)
+  assert.equal(especialDoTema(null, 'natal'), null)
+})
+
+test('a página e o admin: rota aberta, menu, regras e o tema que não apaga o mapa', () => {
+  const rotas = ler('src/router/index.js')
+  assert.match(rotas, /path: '\/especial\/:slug',\s+name: 'especial',\s+meta: \{ publica: true, menuComConta: true/)
+  assert.match(ler('src/utils/adminMenu.js'), /id: 'admin-especiais'/)
+  const regras = ler('firestore.rules')
+  assert.match(regras, /match \/especiais\/\{slug\}/)
+  assert.match(regras, /resource\.data\.get\('publicada', false\) == true/)
+  // salvar o ajuste do tema (TemaAdmin) grava só os campos dele: o mapa dos especiais fica
+  assert.match(ler('src/services/firebase/tema.js'), /mergeFields: Object\.keys\(ajuste\)/)
+  assert.match(ler('src/services/firebase/especiais.js'), /mergeFields: \['especiais'\]/)
+})

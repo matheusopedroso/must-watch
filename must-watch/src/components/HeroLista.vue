@@ -56,12 +56,12 @@ const porcento = computed(() => (total.value ? Math.round((vistos.value / total.
 
 <template>
   <HeroPagina :cena="cena" :poster="posterDoFundo">
-    <button class="voltar d-inline-flex align-center gap-sx p-0" type="button" @click="emit('voltar')">
+    <button class="banner-pagina-voltar d-inline-flex align-center gap-sx p-0" type="button" @click="emit('voltar')">
       <IconeApp nome="seta-esquerda" />{{ rotuloVoltar }}
     </button>
-    <span v-if="rotulo" class="rotulo">{{ rotulo }}</span>
+    <span v-if="rotulo" class="banner-pagina-rotulo">{{ rotulo }}</span>
     <slot name="titulo">
-      <h1 class="nome m-0">{{ nome }}</h1>
+      <h1 class="banner-pagina-nome m-0">{{ nome }}</h1>
     </slot>
     <span v-if="dono" class="dono d-flex align-center gap-sx">
       <img v-if="dono.foto" class="dono-foto radius-full" :src="dono.foto" alt="" referrerpolicy="no-referrer" />
@@ -79,29 +79,8 @@ const porcento = computed(() => (total.value ? Math.round((vistos.value / total.
 </template>
 
 <style scoped>
-/* o banner em si (cena, véu, largura, colunas) é do HeroPagina.vue; aqui só o texto da lista */
-.voltar {
-  justify-self: start;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-family: var(--ui);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.voltar:hover { color: var(--cream); }
-.voltar svg { width: 16px; height: 16px; }
-.rotulo { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
-.nome {
-  font-family: var(--display);
-  font-size: clamp(32px, 5vw, 64px);
-  line-height: 1.05;
-  overflow-wrap: anywhere;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
-}
+/* o banner em si (cena, véu, largura, colunas) é do HeroPagina.vue e o voltar, o rótulo e o nome,
+   de _banner-pagina.scss; aqui só o resto do texto da lista */
 .dono { color: var(--cream); font-size: 14px; }
 .dono strong { font-weight: 700; }
 .dono-foto { width: 32px; height: 32px; object-fit: cover; background: var(--ink-2); font-size: 14px; font-weight: 800; }
