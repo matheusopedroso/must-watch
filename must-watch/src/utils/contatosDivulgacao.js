@@ -10,6 +10,7 @@
  */
 import { origemPublica } from '@/utils/dominio'
 import { semAcentoMinusculo } from '@/utils/texto'
+import { buscarVozes } from '@/utils/cartaoDivulgacao'
 
 export const ETAPAS = [
   { id: 'abordar', rotulo: 'A abordar' },
@@ -168,19 +169,36 @@ export function paginasParaLigar(contatos = [], dubladores = []) {
     .filter((p) => p.dublador)
 }
 
+/* quem do app já está na lista: pela página ligada ou pelo mesmo nome */
+function jaNaLista(contatos = []) {
+  const ligados = new Set(contatos.map((c) => c.pessoaId).filter(Boolean).map(String))
+  const nomes = new Set(contatos.map((c) => normal(c.nome).trim()))
+  return (d) => ligados.has(String(d.id)) || nomes.has(normal(d.nome).trim())
+}
+
 /*
  * Sugestões do app: dubladores com mais títulos no Must Watch (indices/dubladoresBusca, que o app
  * já guarda) que ainda não estão na lista — nem pela página ligada, nem pelo nome — e que você não
  * dispensou. Já vêm com a página ligada.
  */
 export function vozesSugeridas(contatos = [], dubladores = [], { dispensados = [], max = 8 } = {}) {
-  const ligados = new Set(contatos.map((c) => c.pessoaId).filter(Boolean).map(String))
-  const nomes = new Set(contatos.map((c) => normal(c.nome).trim()))
+  const ja = jaNaLista(contatos)
   const fora = new Set(dispensados.map(String))
   return dubladores
-    .filter((d) => d?.id && d.nome && !ligados.has(String(d.id)) && !fora.has(String(d.id)) && !nomes.has(normal(d.nome).trim()))
+    .filter((d) => d?.id && d.nome && !ja(d) && !fora.has(String(d.id)))
     .sort((a, b) => (Number(b.obras) || 0) - (Number(a.obras) || 0) || String(a.nome).localeCompare(String(b.nome), 'pt-BR'))
     .slice(0, max)
+}
+
+/*
+ * A busca dos Contatos também procura no app: os dubladores com esse nome que ainda não estão na
+ * lista (quem começa com o termo primeiro, depois quem tem mais títulos). Os dispensados aparecem:
+ * buscar pelo nome é escolher.
+ */
+export function vozesDaBusca(contatos = [], dubladores = [], busca = '', max = 6) {
+  if (normal(busca).trim().length < 2) return []
+  const ja = jaNaLista(contatos)
+  return buscarVozes(dubladores.filter((d) => d?.id && d.nome && !ja(d)), busca, max)
 }
 
 /* o contato novo a partir de uma sugestão (o formulário valida como qualquer outro) */

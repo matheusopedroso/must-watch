@@ -10,6 +10,8 @@
  * mostra qual primeira mensagem responde mais. Ao abrir: quem usou o convite que recebeu vai sozinho
  * para "Entrou no app" (1 consulta aos convites), e dubladores com o mesmo nome de um do app podem
  * ser ligados de uma vez (a lista de dubladores que o app já guarda por 1 dia).
+ * A busca também procura no app: um dublador que ainda não é contato aparece em "No app", e
+ * "Adicionar e escrever" cria o contato (com a página ligada) e já abre a mensagem dele.
  * Regras: utils/contatosDivulgacao.js. Gravação: services/firebase/contatosDivulgacao.js
  * (1 consulta ao abrir, 1 gravação por mudança). Lista vazia: "Importar sugestões" (src/dados/contatosIniciais.js).
  */
@@ -21,10 +23,11 @@ import FormContato from '@/components/admin/divulgacao/FormContato.vue'
 import GeradorMensagem from '@/components/admin/divulgacao/GeradorMensagem.vue'
 import HojeContatos from '@/components/admin/divulgacao/HojeContatos.vue'
 import SugestoesContatos from '@/components/admin/divulgacao/SugestoesContatos.vue'
+import VozesDoApp from '@/components/admin/divulgacao/VozesDoApp.vue'
 import * as repoContatosDivulgacao from '@/repositorios/contatosDivulgacao'
 import {
   ETAPAS, TIPOS, comEvento, contatoDaSugestao, contagemPorEtapa, contatosVisiveis, diasDesde, entraramPeloConvite, horaDoFollowup, linkDaPagina, linkDoEstudio,
-  mudancaDeEtapa, paginasParaLigar, porcentagem, respostasPorModelo, rotuloDaPrioridade, rotuloDoTipo, textoDoEvento,
+  mudancaDeEtapa, paginasParaLigar, porcentagem, respostasPorModelo, rotuloDaPrioridade, rotuloDoTipo, textoDoEvento, vozesDaBusca,
 } from '@/utils/contatosDivulgacao'
 import { modeloPorId } from '@/utils/mensagensDivulgacao'
 import { diaMesCurto as dataCurta } from '@/utils/datas'
@@ -81,19 +84,28 @@ const respostas = computed(() => respostasPorModelo(contatos.value))
 const rotuloDoModelo = (id) => (id === 'outra' ? 'Outra / sem o gerador' : modeloPorId(id)?.rotulo || id)
 const historicoDe = (c) => [...c.historico].reverse().map((e) => ({ ...e, texto: textoDoEvento(e, rotuloDoModelo) })).filter((e) => e.texto)
 
-/* sugestão do app → contato novo, já com a página ligada */
+/* sugestão do app → contato novo, já com a página ligada (devolve o contato, ou null) */
 async function adicionarSugestao(d) {
-  if (ocupado.value) return
+  if (ocupado.value) return null
   ocupado.value = `sugestao-${d.id}`
   try {
     const salvo = await repoContatosDivulgacao.salvarContato(contatoDaSugestao(d))
     if (!contatos.value.some((c) => c.id === salvo.id)) contatos.value = [...contatos.value, salvo]
     ui.avisar(`${salvo.nome} entrou na lista ✓`)
+    return salvo
   } catch (e) {
     ui.avisar(e?.message || 'Não deu para adicionar agora.')
+    return null
   } finally {
     ocupado.value = null
   }
+}
+
+/* a busca no app: o dublador que ainda não é contato vira contato e a mensagem dele já abre */
+const vozesNoApp = computed(() => vozesDaBusca(contatos.value, dubladores.itens, busca.value))
+async function adicionarEEscrever(d) {
+  const salvo = await adicionarSugestao(d)
+  if (salvo) escreverPara(salvo)
 }
 
 /* "Hoje": tocar num nome limpa os filtros, abre o gerador dele e rola até o cartão */
@@ -238,7 +250,7 @@ const ultimoContato = (c) => {
         </button>
       </div>
       <div class="d-flex flex-wrap align-center gap-sx m-t-default">
-        <input v-model="busca" class="busca" type="search" placeholder="Buscar nome, personagem ou @" aria-label="Buscar contatos" />
+        <input v-model="busca" class="busca" type="search" placeholder="Buscar contato ou dublador do app" aria-label="Buscar contatos e dubladores do app" />
         <span v-if="atrasados" class="selo hora">{{ atrasados }} na hora do follow-up</span>
         <button class="btn-secundario m-l-auto" type="button" :disabled="carregando" @click="carregar">Atualizar</button>
         <button class="btn-principal" type="button" :disabled="editando === 'novo'" @click="editando = 'novo'">Novo contato</button>
@@ -259,6 +271,16 @@ const ultimoContato = (c) => {
           {{ ocupado === 'ligar' ? 'Ligando…' : 'Ligar as páginas' }}
         </button>
       </div>
+    </section>
+
+    <!-- a busca também acha quem ainda não é contato: os dubladores do app com esse nome -->
+    <section v-if="vozesNoApp.length" class="cartao">
+      <h2>No app</h2>
+      <p class="texto">
+        {{ vozesNoApp.length === 1 ? 'Um dublador do Must Watch ainda não está' : 'Dubladores do Must Watch que ainda não estão' }}
+        nos contatos. "Adicionar e escrever" cria o contato com a página ligada e abre a mensagem.
+      </p>
+      <VozesDoApp :vozes="vozesNoApp" :ocupado="ocupado" acao="Adicionar e escrever" @adicionar="adicionarEEscrever" />
     </section>
 
     <HojeContatos v-if="contatos.length" :contatos="contatos" @escrever="escreverPara" />
@@ -292,7 +314,9 @@ const ultimoContato = (c) => {
         {{ ocupado === 'importar' ? 'Importando…' : 'Importar sugestões' }}
       </button>
     </section>
-    <section v-else-if="!lista.length" class="cartao"><p class="texto">Ninguém nesta etapa ou com essa busca.</p></section>
+    <section v-else-if="!lista.length" class="cartao">
+      <p class="texto">{{ vozesNoApp.length ? 'Nenhum contato com essa busca: quem bateu no app está em "No app", acima.' : 'Ninguém nesta etapa ou com essa busca.' }}</p>
+    </section>
 
     <ul v-else class="itens d-grid gap-sx lista-limpa">
       <li v-for="c in lista" :id="`contato-${c.id}`" :key="c.id" class="item p-default" :class="{ atrasado: horaDoFollowup(c), descartado: c.status === 'descartado' }">

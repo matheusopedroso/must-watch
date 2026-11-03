@@ -244,3 +244,20 @@ test('link à parte: o texto avisa que o link vem embaixo, e os links saem sozin
   assert.equal(separarLinksPorPadrao({ redes: [{ rede: 'Instagram', url: 'https://instagram.com/x' }] }), true)
   assert.equal(separarLinksPorPadrao({ redes: [{ rede: 'YouTube' }] }), false)
 })
+
+test('a busca dos Contatos procura no app: só quem ainda não é contato, com os dispensados e o começo do nome primeiro', async () => {
+  const { vozesDaBusca } = await import('@/utils/contatosDivulgacao')
+  const contatos = [{ nome: 'Guilherme Marques', pessoaId: '7' }, { nome: 'Guilherme Lopes' }]
+  const dubladores = [
+    { id: '7', nome: 'Guilherme Marques', obras: 40 },
+    { id: '8', nome: 'Guilherme Lopes', obras: 30 },
+    { id: '1', nome: 'Guilherme Briggs', obras: 900 },
+    { id: '2', nome: 'Ana Guilherme', obras: 950 },
+    { id: '3', nome: 'Guilherme Conradi', obras: 120 },
+  ]
+  assert.deepEqual(vozesDaBusca(contatos, dubladores, 'guilherme').map((d) => d.id), ['1', '3', '2'])
+  assert.deepEqual(vozesDaBusca(contatos, dubladores, 'Briggs').map((d) => d.id), ['1'])
+  assert.deepEqual(vozesDaBusca(contatos, dubladores, 'g'), []) // 2 letras ou mais
+  assert.deepEqual(vozesDaBusca(contatos, dubladores, 'guilherme', 1).map((d) => d.id), ['1'])
+  assert.deepEqual(vozesDaBusca([], [], 'guilherme'), [])
+})
