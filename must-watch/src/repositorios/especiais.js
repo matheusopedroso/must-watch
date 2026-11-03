@@ -8,5 +8,5 @@ export {
   listarEspeciaisFirebase as listarEspeciais,
   salvarEspecialFirebase as salvarEspecial,
   apagarEspecialFirebase as apagarEspecial,
-  salvarEspeciaisDoTemaFirebase as salvarEspeciaisDoTema,
+  salvarIndiceDosEspeciaisFirebase as salvarIndiceDosEspeciais,
 } from '@/services/firebase/especiais.js'

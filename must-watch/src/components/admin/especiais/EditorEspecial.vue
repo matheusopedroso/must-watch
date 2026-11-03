@@ -2,7 +2,7 @@
 /*
  * Admin → Especiais → o editor de uma página especial (utils/especiais.js): título e endereço,
  * subtítulo, texto de abertura, o tema (as cores da página e o link da faixa do tema na Início),
- * a contagem regressiva, a chamada do bolão, a cena do topo (EscolhaCena.vue), se está no ar e as
+ * a contagem regressiva, a chamada do bolão, o destaque na Início, a cena do topo (EscolhaCena.vue), se está no ar e as
  * seções (SecaoEspecialEditor.vue). "Visualizar" mostra a página como vai ficar
  * (components/especial/PaginaEspecial.vue, a mesma da página de verdade), sem salvar.
  * Quem salva é o composable (useEspeciaisAdmin.js); aqui só o formulário.
@@ -18,8 +18,9 @@ import { useCompartilhar } from '@/composables/useCompartilhar'
 import { TEMAS } from '@/utils/temas'
 import { SITE } from '@/utils/dominio'
 import {
-  MAX_SECOES, MAX_TEXTO, campoDeBrasilia, contagemDoTema, isoDeBrasilia, limparEspecial, linkDoEspecial, moverSecao, novaSecao, slugDoTitulo,
+  MAX_SECOES, MAX_TEXTO, campoDeBrasilia, contagemDoTema, isoDeBrasilia, limparEspecial, linkDoEspecial, moverSecao, novaSecao, secaoTemConteudo, slugDoTitulo,
 } from '@/utils/especiais'
+import { chaveDoDia } from '@/utils/datas'
 
 const especial = defineModel('especial', { type: Object, required: true })
 const props = defineProps({
@@ -57,6 +58,10 @@ const trocarSecao = (i, nova) => atualizar({ secoes: secoes.value.map((s, j) => 
 const moverDe = (i, passo) => atualizar({ secoes: moverSecao(secoes.value, i, passo) })
 const removerSecao = (i) => atualizar({ secoes: secoes.value.filter((_, j) => j !== i) })
 const adicionarSecao = (tipo) => atualizar({ secoes: [...secoes.value, novaSecao(tipo)] })
+
+/* o destaque na Início usa a primeira seção de títulos com algo */
+const temSecaoDeTitulos = computed(() => secoes.value.some((s) => s.tipo !== 'vozes' && secaoTemConteudo(s)))
+const hoje = chaveDoDia()
 
 /* os títulos escolhidos à mão nas seções (as vozes "pelo título") */
 const titulosDaPagina = computed(() => secoes.value.flatMap((s) => s.titulos || []).filter((t, i, todos) => todos.findIndex((x) => x.chave === t.chave) === i))
@@ -148,6 +153,24 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
         <span>Chamada para o Bolão do Oscar <small class="aviso">(aparece só com o bolão do ano valendo)</small></span>
       </span>
 
+      <div class="d-grid gap-sx">
+        <span class="d-flex align-center gap-sx">
+          <Interruptor :model-value="Boolean(especial.naInicio)" rotulo="Destacar na Início" @update:model-value="atualizar({ naInicio: $event ? { ate: null } : null })" />
+          <span>Destacar na Início</span>
+        </span>
+        <template v-if="especial.naInicio">
+          <small class="aviso">
+            Um painel com os títulos da primeira seção de títulos, logo depois das Sugestões, para todo mundo (com as cores
+            do tema do especial). Só um especial por vez: o mais recente salvo com o destaque ligado. Precisa estar no ar.
+          </small>
+          <small v-if="!temSecaoDeTitulos" class="aviso alerta">Monte uma seção de títulos: é ela que aparece na Início.</small>
+          <label class="d-flex flex-wrap align-center gap-sx">
+            <span class="rotulo">Até (inclusive, opcional)</span>
+            <input class="campo compacto" type="date" :min="hoje" :value="especial.naInicio.ate || ''" @change="atualizar({ naInicio: { ate: $event.target.value || null } })" />
+          </label>
+        </template>
+      </div>
+
       <EscolhaCena :especial="especial" :fundo="especial.fundo" @update:fundo="atualizar({ fundo: $event })" />
       </div>
     </section>
@@ -203,6 +226,7 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
 textarea.campo { resize: vertical; font: inherit; }
 .moldura-previa { overflow: hidden; border: 1px solid rgba(var(--cream-rgb), 0.1); background: var(--ink); }
 .link { overflow-wrap: anywhere; }
+.alerta { color: var(--erro-vivo); }
 .erros { padding-left: 16px; color: var(--erro-vivo); font-size: 13px; }
 .rodape { position: sticky; bottom: 0; z-index: 2; background: rgba(var(--ink-rgb), 0.94); backdrop-filter: blur(12px); }
 .perigo { color: var(--erro-vivo); }

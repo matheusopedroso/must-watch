@@ -1,0 +1,38 @@
+/*
+ * O painel colorido de uma faixa na Início: a borda e o brilho na cor do destaque (o --gold do tema
+ * e a segunda luz do fundo) e, apagada no alto, a figura grande do tema.
+ * Quem usa: components/tema/FaixaTema.vue (o tema do momento) e
+ * components/especial/FaixaEspecialInicio.vue (o especial em destaque).
+ *   <div class="painel-tema position-relative overflow-hidden radius-default p-default m-b-md">
+ *     <span class="painel-tema-figura" aria-hidden="true"><FiguraTema … /></span>
+ *     <FaixaTitulos … />
+ *   </div>
+ */
+.painel-tema {
+  isolation: isolate;
+  border: 1px solid rgba(var(--gold-rgb), 0.3);
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(var(--luz-2-rgb, var(--gold-rgb)), 0.18), transparent 64%),
+    linear-gradient(140deg, rgba(var(--gold-rgb), 0.1), rgba(var(--ink-2-rgb), 0.6) 56%);
+
+  > .faixa { margin-bottom: 0; }
+}
+
+/* a figura grande, apagada, no alto, antes das setas (no celular, sem setas, no canto) */
+.painel-tema-figura {
+  position: absolute;
+  top: -32px;
+  right: 104px;
+  z-index: -1;
+  width: 136px;
+  height: 136px;
+  color: var(--gold);
+  opacity: 0.14;
+  transform: rotate(12deg);
+  pointer-events: none;
+}
+
+@media (max-width: 560px) {
+  .painel-tema { padding-inline: 8px; }
+  .painel-tema-figura { right: -16px; width: 96px; height: 96px; }
+}

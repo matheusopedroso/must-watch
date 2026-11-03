@@ -51,9 +51,9 @@ export const useTemaStore = defineStore('tema', () => {
     guardarCache(ajuste.value)
   }
 
-  /* admin (Admin → Especiais): o mapa tema → especial já gravado, também neste aparelho */
-  function definirEspeciais(especiais) {
-    ajuste.value = { ...(ajuste.value || {}), especiais }
+  /* admin (Admin → Especiais): o mapa tema → especial e o destaque da Início já gravados, também neste aparelho */
+  function definirEspeciais({ especiais = {}, destaque = null } = {}) {
+    ajuste.value = { ...(ajuste.value || {}), especiais, destaque }
     guardarCache(ajuste.value)
   }
 

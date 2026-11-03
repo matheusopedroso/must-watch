@@ -23,7 +23,9 @@ import ClassicosDominioPublico from '@/components/ClassicosDominioPublico.vue'
 import FaixaDeLista from '@/components/FaixaDeLista.vue'
 import FaixaColecoes from '@/components/FaixaColecoes.vue'
 import SecaoPreguicosa from '@/components/SecaoPreguicosa.vue'
-import { SECAO_TEMA, comFaixaDoTema, ehSecaoDeLista, idDaLista, secoesVisiveis } from '@/utils/secoesInicio'
+import { SECAO_ESPECIAL, SECAO_TEMA, comFaixaDoTema, ehSecaoDeLista, idDaLista, secoesVisiveis } from '@/utils/secoesInicio'
+import { destaqueValendo } from '@/utils/especiais'
+import { useTemaStore } from '@/stores/tema'
 import { sugestoesAplicadas } from '@/utils/aparencia'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
@@ -39,10 +41,15 @@ const listas = useListasStore()
 const secoes = computed(() => secoesVisiveis(config.home, listas.listas))
 // banner: as Sugestões ficam no topo, fora da ordem; cartões: no lugar escolhido, como as outras
 const comBanner = computed(() => sugestoesAplicadas(config.aparencia) === 'banner')
-// + a faixa do tema do momento (Halloween, Natal, Oscar), logo depois das Sugestões
+// + o especial em destaque (Admin → Especiais, em indices/tema: sem leitura a mais) e a faixa do
+// tema do momento (Halloween, Natal, Oscar), logo depois das Sugestões. O especial do próprio tema
+// do momento toma o lugar da faixa do tema (as duas seriam do mesmo assunto)
+const temaStore = useTemaStore()
+const destaque = computed(() => destaqueValendo(temaStore.ajuste))
 const secoesNaOrdem = computed(() => comFaixaDoTema(
   comBanner.value ? secoes.value.filter((s) => s !== 'sugestoes') : secoes.value,
-  Boolean(config.temaAplicado),
+  Boolean(config.temaAplicado) && !(destaque.value?.tema && destaque.value.tema === config.temaAplicado?.id),
+  Boolean(destaque.value),
 ))
 
 /*
@@ -58,6 +65,7 @@ watch(() => route.query.abrir, (abrir) => {
 /* o modal só é baixado quando a pergunta aparece (não pesa para quem abre a Início) */
 const ModalStreamings = defineAsyncComponent(() => import('@/components/ModalStreamings.vue'))
 const FaixaTema = defineAsyncComponent(() => import('@/components/tema/FaixaTema.vue'))
+const FaixaEspecialInicio = defineAsyncComponent(() => import('@/components/especial/FaixaEspecialInicio.vue'))
 const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStreamings()
 </script>
 
@@ -88,6 +96,7 @@ const { jaAbriu: jaAbriuStreamings, aberto: streamingsAberto } = usePerguntaStre
       <SugestoesDaInicio v-else-if="secao === 'sugestoes'" />
       <!-- o tema do momento (utils/temas.js): baixado só enquanto um tema vale -->
       <SecaoPreguicosa v-else-if="secao === SECAO_TEMA"><FaixaTema /></SecaoPreguicosa>
+      <SecaoPreguicosa v-else-if="secao === SECAO_ESPECIAL && destaque"><FaixaEspecialInicio :key="destaque.slug" :destaque="destaque" /></SecaoPreguicosa>
       <!-- as faixas só se montam ao chegar perto da tela, porque cada uma consulta ao montar
            (SecaoPreguicosa.vue). O que já estiver visível monta na hora. -->
       <SecaoPreguicosa v-else-if="secao === 'porque'"><PorqueVoceViu /></SecaoPreguicosa>

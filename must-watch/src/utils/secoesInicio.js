@@ -94,10 +94,13 @@ export function secoesOrdenadas(home = HOME_PADRAO, listas = []) {
  * um tema vale, e sai quando ele acaba.
  */
 export const SECAO_TEMA = 'tema'
-export function comFaixaDoTema(ids = [], comTema = false) {
-  if (!comTema) return ids
+// o especial em destaque (Admin → Especiais → "Destacar na Início"): antes da faixa do tema
+export const SECAO_ESPECIAL = 'especial'
+export function comFaixaDoTema(ids = [], comTema = false, comEspecial = false) {
+  const extras = [comEspecial && SECAO_ESPECIAL, comTema && SECAO_TEMA].filter(Boolean)
+  if (!extras.length) return ids
   const depois = ids.indexOf('sugestoes') + 1
-  return [...ids.slice(0, depois), SECAO_TEMA, ...ids.slice(depois)]
+  return [...ids.slice(0, depois), ...extras, ...ids.slice(depois)]
 }
 
 /* ids que a Início mostra, em ordem */

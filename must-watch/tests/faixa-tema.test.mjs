@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import {
   dubladosPrimeiro, infoDoOscar, intercalar, obrasDoOscar, seloDoOscar, temVencedores, tituloDoOscar,
 } from '@/utils/faixaTema'
-import { comFaixaDoTema, SECAO_TEMA } from '@/utils/secoesInicio'
+import { comFaixaDoTema, SECAO_ESPECIAL, SECAO_TEMA } from '@/utils/secoesInicio'
 import { TEMAS, anoDoOscar } from '@/utils/temas'
 
 const dia = (texto, hora = 12) => { const [a, m, d] = texto.split('-').map(Number); return new Date(a, m - 1, d, hora).getTime() }
@@ -86,6 +86,9 @@ test('a faixa entra logo depois das Sugestões (ou no começo, com as Sugestões
   assert.deepEqual(comFaixaDoTema(ids, true), ['hoje', 'continuar', 'sugestoes', SECAO_TEMA, 'porque'])
   assert.deepEqual(comFaixaDoTema(['hoje', 'porque'], true), [SECAO_TEMA, 'hoje', 'porque'])
   assert.equal(comFaixaDoTema(ids, false), ids)
+  // o especial em destaque (Admin → Especiais) vem antes da faixa do tema
+  assert.deepEqual(comFaixaDoTema(ids, true, true), ['hoje', 'continuar', 'sugestoes', SECAO_ESPECIAL, SECAO_TEMA, 'porque'])
+  assert.deepEqual(comFaixaDoTema(ids, false, true), ['hoje', 'continuar', 'sugestoes', SECAO_ESPECIAL, 'porque'])
 })
 
 test('todo tema tem título e descrição da faixa e uma figura que existe', () => {

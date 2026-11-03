@@ -10,6 +10,7 @@
  * (utils/secoesInicio.js → comFaixaDoTema), dentro de um SecaoPreguicosa.
  * O link do cabeçalho: o especial do tema (Admin → Especiais; o mapa vem no indices/tema que o app
  * já lê), senão o do services/faixaTema.js (o bolão no Oscar, "Ver tudo").
+ * O painel (a borda, o brilho e a figura): assets/components/_painel-tema.scss.
  * Custo: o de services/faixaTema.js (TMDB ou o JSON da edição, em cache). Nenhuma leitura no Firestore.
  */
 import { computed, onMounted, ref, watch } from 'vue'
@@ -68,8 +69,8 @@ const aparece = computed(() => tema.value && (carregando.value || itens.value.le
 </script>
 
 <template>
-  <div v-if="aparece" class="faixa-tema position-relative overflow-hidden radius-default p-default m-b-md">
-    <span class="faixa-tema-figura" aria-hidden="true"><FiguraTema :nome="tema.enfeite" /></span>
+  <div v-if="aparece" class="painel-tema position-relative overflow-hidden radius-default p-default m-b-md">
+    <span class="painel-tema-figura" aria-hidden="true"><FiguraTema :nome="tema.enfeite" /></span>
     <FaixaTitulos
       id="faixa-tema"
       :titulo="carregando ? '' : dados?.titulo"
@@ -88,24 +89,3 @@ const aparece = computed(() => tema.value && (carregando.value || itens.value.le
     </FaixaTitulos>
   </div>
 </template>
-
-<style scoped>
-/* o painel: a borda e o brilho na cor do tema (o --gold do tema e a segunda luz do fundo) */
-.faixa-tema {
-  isolation: isolate;
-  border: 1px solid rgba(var(--gold-rgb), 0.3);
-  background:
-    radial-gradient(90% 120% at 100% 0%, rgba(var(--luz-2-rgb, var(--gold-rgb)), 0.18), transparent 64%),
-    linear-gradient(140deg, rgba(var(--gold-rgb), 0.1), rgba(var(--ink-2-rgb), 0.6) 56%);
-}
-.faixa-tema > .faixa { margin-bottom: 0; }
-/* a figura grande, apagada, no alto, antes das setas (no celular, sem setas, no canto) */
-.faixa-tema-figura {
-  position: absolute; top: -32px; right: 104px; z-index: -1;
-  width: 136px; height: 136px; color: var(--gold); opacity: 0.14; transform: rotate(12deg); pointer-events: none;
-}
-@media (max-width: 560px) {
-  .faixa-tema { padding-inline: 8px; }
-  .faixa-tema-figura { right: -16px; width: 96px; height: 96px; }
-}
-</style>

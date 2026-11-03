@@ -13,6 +13,7 @@ import { useTemaStore } from '@/stores/tema'
 import { useUiStore } from '@/stores/ui'
 import { imagem } from '@/services/tmdb/imagens'
 import { temaPorId } from '@/utils/temas'
+import { destaqueValendo } from '@/utils/especiais'
 import { dataNumerica } from '@/utils/datas'
 import { plural } from '@/utils/numeros'
 
@@ -22,6 +23,7 @@ const ui = useUiStore()
 onMounted(() => Promise.all([esp.carregar(), tema.carregar({ forcar: true })]))
 
 const ligadoNaFaixa = (e) => tema.ajuste?.especiais?.[e.tema] === e.slug
+const naInicio = (e) => destaqueValendo(tema.ajuste)?.slug === e.slug
 const capaDe = (e) => e.fundo || (e.secoes || []).flatMap((s) => s.titulos || []).find((t) => t.fundo)?.fundo || null
 
 async function apagar() {
@@ -67,6 +69,7 @@ async function apagar() {
               {{ e.publicada ? 'No ar' : 'Rascunho' }}
               · {{ plural((e.secoes || []).length, 'seção', 'seções') }}
               <template v-if="temaPorId(e.tema)"> · {{ temaPorId(e.tema).nome }}{{ ligadoNaFaixa(e) ? ' (na faixa da Início)' : '' }}</template>
+              <template v-if="naInicio(e)"> · em destaque na Início</template>
               <template v-if="e.atualizadoEm"> · {{ dataNumerica(e.atualizadoEm) }}</template>
             </small>
           </span>

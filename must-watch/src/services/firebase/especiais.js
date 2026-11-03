@@ -2,7 +2,8 @@
  * As páginas especiais (utils/especiais.js) no Firestore:
  *   especiais/{slug}  a página. Aberta a todos quando publicada; só o admin grava (firestore.rules).
  *                     Ao abrir: 1 leitura, guardada no aparelho por 30 min (voltar à página não relê).
- *   indices/tema      o campo `especiais` ({ temaId: slug }), trocado inteiro a cada mudança do admin.
+ *   indices/tema      os campos `especiais` ({ temaId: slug }) e `destaque` (o da Início, com a seção),
+ *                     trocados inteiros a cada mudança do admin.
  */
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
 
@@ -65,11 +66,14 @@ export async function apagarEspecialFirebase(slug) {
   guardar(slug, null)
 }
 
-/* admin: o mapa tema → especial em indices/tema (só esse campo; o ajuste do tema fica como está) */
-export async function salvarEspeciaisDoTemaFirebase(especiais) {
+/*
+ * admin: o que os especiais põem em indices/tema — o mapa tema → especial e o especial em destaque
+ * na Início (com a seção dele) — só esses dois campos; o ajuste do tema fica como está
+ */
+export async function salvarIndiceDosEspeciaisFirebase({ especiais = {}, destaque = null } = {}) {
   const contexto = await obterContextoFirestore()
   if (!contexto) throw new Error('Sem conexão com o banco.')
   const { doc, setDoc } = contexto.firestore
-  await setDoc(doc(contexto.db, 'indices', 'tema'), { especiais }, { mergeFields: ['especiais'] })
-  return especiais
+  await setDoc(doc(contexto.db, 'indices', 'tema'), { especiais, destaque }, { mergeFields: ['especiais', 'destaque'] })
+  return { especiais, destaque }
 }

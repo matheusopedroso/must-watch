@@ -4,9 +4,11 @@
  * Só regra, sem rede. Testes em tests/especiais.test.mjs.
  *
  * No banco (só o admin grava; firestore.rules):
- *   especiais/{slug}  { slug, titulo, subtitulo, texto, tema, publicada, contagem, bolao, fundo, secoes[] }
- *   indices/tema      { …o ajuste do tema, especiais: { [temaId]: slug } } — a faixa do tema na Início
- *                     leva ao especial do tema sem nenhuma leitura a mais (stores/tema.js já lê esse índice)
+ *   especiais/{slug}  { slug, titulo, subtitulo, texto, tema, publicada, contagem, bolao, fundo, naInicio, secoes[] }
+ *   indices/tema      { …o ajuste do tema, especiais: { [temaId]: slug }, destaque } — a faixa do tema
+ *                     na Início leva ao especial do tema, e o especial em destaque ganha o painel dele
+ *                     na Início (FaixaEspecialInicio.vue), sem nenhuma leitura a mais: stores/tema.js
+ *                     já lê esse índice
  *
  * As seções (dois tipos):
  *   titulos  uma faixa de títulos com duas partes, que ficam juntas (as abas do editor):
@@ -22,6 +24,7 @@
  */
 import { paraSlug } from './texto.js'
 import { OSCAR, anoDoOscar, temaPorId } from './temas.js'
+import { chaveDoDia } from './datas.js'
 
 export const MAX_SECOES = 8
 export const MAX_TITULOS = 30
@@ -156,6 +159,13 @@ function limparContagem(c) {
   return { rotulo: texto(c.rotulo, 60) || 'Faltam', ate: String(c.ate) }
 }
 
+/* em destaque na Início: { ate } (o último dia, inclusive; null = até desligar) | null (não) */
+const DIA = /^\d{4}-\d{2}-\d{2}$/
+function limparNaInicio(n) {
+  if (!n || typeof n !== 'object') return null
+  return { ate: DIA.test(n.ate || '') ? n.ate : null }
+}
+
 /* o que vai para o banco: cada campo no formato e no tamanho certos */
 export function limparEspecial(e = {}) {
   return {
@@ -168,6 +178,7 @@ export function limparEspecial(e = {}) {
     contagem: limparContagem(e.contagem),
     bolao: Boolean(e.bolao),
     fundo: typeof e.fundo === 'string' && e.fundo.startsWith('/') ? e.fundo : null,
+    naInicio: limparNaInicio(e.naInicio),
     secoes: lista(e.secoes, MAX_SECOES, limparSecao),
   }
 }
@@ -345,6 +356,31 @@ export function mapaDeEspeciais(especiais = []) {
   for (const e of recentes) if (e.publicada && e.tema && slugValido(e.slug) && !mapa[e.tema]) mapa[e.tema] = e.slug
   return mapa
 }
+/*
+ * O especial em destaque na Início (o que vai em indices/tema → destaque): o publicado mais recente
+ * com "Destacar na Início" valendo hoje e uma seção de títulos com algo — leva o título, o tema e
+ * essa seção (a primeira de títulos), para o painel montar a faixa sem ler a página. → objeto | null
+ */
+export function destaqueDosEspeciais(especiais = [], agora = Date.now()) {
+  const hoje = chaveDoDia(agora)
+  const recentes = [...especiais].sort((a, b) => Number(b.atualizadoEm || 0) - Number(a.atualizadoEm || 0))
+  for (const e of recentes) {
+    if (!e.publicada || !e.naInicio || !slugValido(e.slug)) continue
+    if (e.naInicio.ate && e.naInicio.ate < hoje) continue
+    const secao = (e.secoes || []).map(limparSecao).find((s) => s && s.tipo !== 'vozes' && secaoTemConteudo(s))
+    if (!secao) continue
+    return { slug: e.slug, titulo: e.titulo, subtitulo: e.subtitulo || '', tema: temaPorId(e.tema) ? e.tema : null, ate: e.naInicio.ate || null, secao }
+  }
+  return null
+}
+
+/* o destaque do índice, se ainda vale hoje (o "até" passa sem o admin mexer) */
+export function destaqueValendo(ajuste, agora = Date.now()) {
+  const d = ajuste?.destaque
+  if (!d?.slug || !slugValido(d.slug) || !d.secao) return null
+  return d.ate && d.ate < chaveDoDia(agora) ? null : d
+}
+
 export const especialDoTema = (ajuste, temaId) => {
   const slug = temaId ? ajuste?.especiais?.[temaId] : null
   return slugValido(slug) ? slug : null

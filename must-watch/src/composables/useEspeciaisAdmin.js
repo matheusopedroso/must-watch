@@ -1,15 +1,16 @@
 /*
  * Admin → Especiais (views/admin/EspeciaisView.vue): a lista das páginas especiais, a que está
- * aberta no editor e o salvar/apagar. A cada mudança, o mapa tema → especial de indices/tema é
- * refeito com a lista inteira (utils/especiais.js → mapaDeEspeciais) e só gravado quando muda:
- * é ele que faz a faixa do tema na Início levar ao especial, sem leitura a mais para ninguém.
+ * aberta no editor e o salvar/apagar. A cada mudança, o que vai em indices/tema é refeito com a
+ * lista inteira (utils/especiais.js → mapaDeEspeciais e destaqueDosEspeciais) e só gravado quando
+ * muda: o mapa faz a faixa do tema na Início levar ao especial, e o destaque monta o painel do
+ * especial na Início — sem leitura a mais para ninguém.
  * Custo: 1 leitura por página ao abrir; salvar, 1 gravação (2 quando o mapa muda; 3 trocando o endereço).
  */
 import { computed, ref, shallowRef } from 'vue'
 import * as repo from '@/repositorios/especiais'
 import { useTemaStore } from '@/stores/tema'
 import { useUiStore } from '@/stores/ui'
-import { errosDoEspecial, limparEspecial, limparSecao, mapaDeEspeciais, novoEspecial } from '@/utils/especiais'
+import { destaqueDosEspeciais, errosDoEspecial, limparEspecial, limparSecao, mapaDeEspeciais, novoEspecial } from '@/utils/especiais'
 
 const mesmoMapa = (a = {}, b = {}) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort())
 
@@ -44,12 +45,13 @@ export function useEspeciaisAdmin() {
   }
   const fechar = () => { rascunho.value = null; original.value = null }
 
-  /* o mapa tema → especial, gravado só quando muda (e no aparelho do admin na hora) */
+  /* o mapa tema → especial e o destaque da Início, gravados só quando mudam (e no aparelho do admin na hora) */
   async function atualizarMapa() {
-    const mapa = mapaDeEspeciais(lista.value)
-    if (mesmoMapa(mapa, tema.ajuste?.especiais || {})) return
-    await repo.salvarEspeciaisDoTema(mapa)
-    tema.definirEspeciais(mapa)
+    const indice = { especiais: mapaDeEspeciais(lista.value), destaque: destaqueDosEspeciais(lista.value) }
+    const atual = { especiais: tema.ajuste?.especiais || {}, destaque: tema.ajuste?.destaque || null }
+    if (mesmoMapa(indice.especiais, atual.especiais) && JSON.stringify(indice.destaque) === JSON.stringify(atual.destaque)) return
+    await repo.salvarIndiceDosEspeciais(indice)
+    tema.definirEspeciais(indice)
   }
 
   async function salvar() {

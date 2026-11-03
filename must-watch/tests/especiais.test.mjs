@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import {
   MAX_SECOES, MAX_TITULOS, campoDeBrasilia, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
   idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais, moverSecao,
-  adicionarTitulos, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
+  adicionarTitulos, destaqueDosEspeciais, destaqueValendo, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
 
 const ler = (caminho) => readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8')
@@ -162,6 +162,40 @@ test('adicionarTitulos: uma franquia inteira no fim, sem repetir e até o limite
   assert.notEqual(adicionarTitulos(atuais, []), atuais) // sempre uma lista nova (a seção é trocada inteira)
 })
 
+test('destaque na Início: o publicado mais recente, valendo hoje, com uma seção de títulos', () => {
+  const agora = Date.parse('2026-11-03T12:00:00-03:00')
+  const titulos = { id: 's000001', tipo: 'titulos', titulo: '', titulos: [{ chave: 'filme:1', tipo: 'filme', id: 1, titulo: 'A' }], regra: {} }
+  const vozes = { id: 's000002', tipo: 'vozes', titulo: '', vozes: [{ id: '1', nome: 'V' }] }
+  const base = { publicada: true, naInicio: { ate: null }, titulo: 'Slashers', tema: 'halloween', secoes: [vozes, titulos] }
+  const d = destaqueDosEspeciais([
+    { ...base, slug: 'velho', atualizadoEm: 1 },
+    { ...base, slug: 'rascunho', publicada: false, atualizadoEm: 9 },
+    { ...base, slug: 'vencido', naInicio: { ate: '2026-11-02' }, atualizadoEm: 8 },
+    { ...base, slug: 'so-vozes', secoes: [vozes], atualizadoEm: 7 },
+    { ...base, slug: 'sem-destaque', naInicio: null, atualizadoEm: 6 },
+    { ...base, slug: 'slashers', naInicio: { ate: '2026-11-03' }, atualizadoEm: 5 },
+  ], agora)
+  assert.equal(d.slug, 'slashers') // o "até" vale o dia inteiro
+  assert.equal(d.secao.id, 's000001') // a primeira seção de TÍTULOS (pula a de vozes)
+  assert.equal(d.tema, 'halloween')
+  assert.equal(d.ate, '2026-11-03')
+  assert.equal(destaqueDosEspeciais([{ ...base, slug: 'x', publicada: false }], agora), null)
+
+  // no aparelho: o "até" passa sozinho, sem o admin salvar de novo
+  assert.equal(destaqueValendo({ destaque: d }, agora)?.slug, 'slashers')
+  assert.equal(destaqueValendo({ destaque: d }, Date.parse('2026-11-04T08:00:00-03:00')), null)
+  assert.equal(destaqueValendo({ destaque: { ...d, ate: null } }, Date.parse('2027-01-01T08:00:00-03:00'))?.slug, 'slashers')
+  assert.equal(destaqueValendo({ destaque: { slug: '../x', secao: {} } }, agora), null)
+  assert.equal(destaqueValendo(null, agora), null)
+})
+
+test('naInicio no banco: { ate } ou null', () => {
+  assert.equal(limparEspecial({}).naInicio, null)
+  assert.deepEqual(limparEspecial({ naInicio: { ate: '2026-12-25' } }).naInicio, { ate: '2026-12-25' })
+  assert.deepEqual(limparEspecial({ naInicio: { ate: 'amanhã' } }).naInicio, { ate: null })
+  assert.deepEqual(limparEspecial({ naInicio: true }).naInicio, null)
+})
+
 test('regra.excluir: só chaves de título, sem repetir', () => {
   const s = limparSecao({ id: 's000001', tipo: 'titulos', regra: { generos: [27], excluir: ['filme:1', 'filme:1', 'serie:22', 'outra', 3] } })
   assert.deepEqual(s.regra.excluir, ['filme:1', 'serie:22'])
@@ -261,5 +295,5 @@ test('a página e o admin: rota aberta, menu, regras e o tema que não apaga o m
   assert.match(regras, /resource\.data\.get\('publicada', false\) == true/)
   // salvar o ajuste do tema (TemaAdmin) grava só os campos dele: o mapa dos especiais fica
   assert.match(ler('src/services/firebase/tema.js'), /mergeFields: Object\.keys\(ajuste\)/)
-  assert.match(ler('src/services/firebase/especiais.js'), /mergeFields: \['especiais'\]/)
+  assert.match(ler('src/services/firebase/especiais.js'), /mergeFields: \['especiais', 'destaque'\]/)
 })
