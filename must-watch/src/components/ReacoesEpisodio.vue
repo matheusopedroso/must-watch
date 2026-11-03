@@ -33,7 +33,7 @@ const emit = defineEmits(['escolher'])
 </template>
 
 <style scoped>
-.pergunta { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.pergunta { font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 .reacao {
   min-height: 40px; padding: 0 16px; border: 1px solid rgba(var(--cream-rgb), 0.14);
   background: rgba(var(--cream-rgb), 0.04); color: var(--cream); font: inherit; font-size: 13px; cursor: pointer;

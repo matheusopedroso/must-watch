@@ -330,15 +330,14 @@ function compartilhar() {
 </template>
 
 <style scoped lang="scss">
-.original { color: var(--muted); font-size: 12px; font-style: italic; margin: 0 0 16px; }
+.original { color: var(--muted); font-size: var(--texto-min); font-style: italic; margin: 0 0 16px; }
 .serie-link { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--ui); text-align: inherit; }
 .serie-link:hover { color: var(--gold); text-decoration: underline; }
-.classif { color: var(--cream); font-weight: 800; border: 1px solid rgba(var(--cream-rgb), 0.3); border-radius: 5px; padding: 4px 8px; }
 /* o banner é o da página do título (_hero-banner.scss); o conteúdo embaixo, na mesma largura dele */
 .temporada-page .conteudo { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); }
 /* as abas (temporada/EpisodiosTemporada.vue e ElencoTemporada.vue) sobem ao trocar */
 .painel { animation: subir 0.25s ease both; }
 .carregando { width: min(1040px, calc(100% - 32px)); margin: 120px auto; display: grid; gap: 16px; }
-.carregando .linha { height: 18px; border-radius: 8px; }
-.carregando .destaque { height: 42px; width: 60%; }
+.carregando .linha { height: 16px; border-radius: var(--raio-sx); }
+.carregando .destaque { height: 40px; width: 60%; }
 </style>

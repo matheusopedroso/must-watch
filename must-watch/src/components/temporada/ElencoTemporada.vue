@@ -53,6 +53,6 @@ const emit = defineEmits(['abrir', 'ver-dubladores', 'mais'])
 <style scoped>
 /* 2 por linha, como na página do título (1 no celular) */
 .grade-elenco { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.elenco-esqueleto { height: 70px; border-radius: 14px; }
+.elenco-esqueleto { height: 72px; border-radius: var(--raio); }
 @media (max-width: 760px) { .grade-elenco { grid-template-columns: minmax(0, 1fr); } }
 </style>

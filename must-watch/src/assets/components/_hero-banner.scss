@@ -145,6 +145,11 @@ $fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55
 .banner-agenda { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 .banner-agenda b { color: var(--cream); font-weight: 700; }
 .banner-agenda .banner-data { color: var(--gold); }
+/* a classificação indicativa na linha de dados (título: titulo/DadosTitulo.vue; temporada) */
+.hero-banner .classif {
+  padding: 4px 8px; border: 1px solid rgba(var(--cream-rgb), 0.3); border-radius: var(--raio-sx);
+  color: var(--cream); font-weight: 800;
+}
 
 /* celular: tudo centralizado, como o resto do topo */
 @media (max-width: 560px) {

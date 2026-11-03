@@ -91,7 +91,7 @@ const emit = defineEmits(['abrir', 'alternar', 'reagir'])
   gap: 0 16px;
   overflow: hidden;
   border: 1px solid rgba(var(--cream-rgb), 0.08);
-  border-radius: 16px;
+  border-radius: var(--raio);
   background: rgba(var(--cream-rgb), 0.025);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
@@ -101,10 +101,6 @@ const emit = defineEmits(['abrir', 'alternar', 'reagir'])
   border-color: rgba(var(--cream-rgb), 0.16);
   transform: translateY(-1px);
   outline: none;
-}
-.episodio-item.destacado {
-  border-color: rgba(var(--gold-rgb), 0.72);
-  box-shadow: 0 0 0 2px rgba(var(--gold-rgb), 0.14), 0 14px 36px rgba(0, 0, 0, 0.24);
 }
 .episodio-capa {
   position: relative;
@@ -133,12 +129,13 @@ const emit = defineEmits(['abrir', 'alternar', 'reagir'])
   left: 8px;
   bottom: 8px;
   padding: 4px 8px;
-  border-radius: 7px;
+  border-radius: var(--raio-sx);
   background: var(--teal);
   color: var(--sobre-teal);
-  font-size: 8px;
+  font-size: var(--texto-min);
   font-weight: 900;
-  letter-spacing: 0.1em;
+  line-height: 1;
+  letter-spacing: 0.08em;
 }
 .episodio-capa { grid-area: capa; }
 .episodio-corpo {
@@ -149,13 +146,12 @@ const emit = defineEmits(['abrir', 'alternar', 'reagir'])
 .episodio-meta {
   display: block;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--texto-min);
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .episodio-corpo h3 {
-  margin: 8px 0 4px;
   color: var(--cream);
   font-family: var(--display);
   font-size: 1.15rem;
@@ -214,18 +210,16 @@ const emit = defineEmits(['abrir', 'alternar', 'reagir'])
     grid-template-areas: 'capa corpo' 'sinopse sinopse';
     gap: 8px 16px;
     padding: 8px 8px 16px;
-    border-radius: 16px;
   }
-  .episodio-capa { aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; }
+  .episodio-capa { aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--raio-sx); }
   .episodio-capa, .episodio-capa img, .episodio-capa-vazia { min-height: 0; }
   .episodio-capa-vazia { font-size: 1rem; }
-  .episodio-selo { left: 4px; bottom: 4px; padding: 2px 4px; }
+  .episodio-selo { left: 4px; bottom: 4px; padding: 4px; }
   /* número, nome e a linha de data/duração/nota juntos, no meio da altura da miniatura */
   .episodio-corpo { align-self: center; padding: 0; }
   /* o visto fica no canto: só o número e o nome (na altura dele) abrem espaço */
   .episodio-meta, .episodio-titulo { padding-right: 32px; }
   .episodio-olho { top: 8px; right: 8px; }
-  .episodio-meta { font-size: 10.5px; }
   .episodio-corpo h3 {
     font-size: 0.95rem; line-height: 1.25;
     overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;

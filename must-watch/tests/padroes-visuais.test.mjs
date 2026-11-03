@@ -101,6 +101,11 @@ const PADRONIZADOS = [
   'src/views/admin/FilaDublagemView.vue', 'src/views/admin/ImportacaoLoteView.vue', 'src/views/admin/RegistroView.vue',
   'src/views/admin/RelatosView.vue', 'src/views/admin/RemocoesView.vue', 'src/views/admin/SistemaView.vue',
   'src/views/admin/SugestoesView.vue', 'src/views/admin/TestadoresView.vue',
+  // Temporada e episódio (nov/2026): as duas telas e o que elas montam
+  'src/components/BotaoAcompanhar.vue', 'src/components/ReacoesEpisodio.vue', 'src/components/banner/ProgressoBanner.vue',
+  'src/components/banner/SinopseBanner.vue', 'src/components/temporada/CartaoEpisodio.vue',
+  'src/components/temporada/ElencoTemporada.vue', 'src/components/temporada/EpisodiosTemporada.vue',
+  'src/views/EpisodioView.vue', 'src/views/TemporadaView.vue',
 ]
 
 const CANTO = /^(var\(--raio(-sx|-pilula)?\)|50%|inherit|0|2px)$/

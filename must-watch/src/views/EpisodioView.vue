@@ -438,16 +438,17 @@ const montarCartao = useJaAbriu(cartaoAberto)
 .foto-wrap { position: relative; }
 /* topo no padrão das 3 telas (_hero-pagina): aqui a imagem é a cena 16:9, mais larga */
 .hero-pagina { --midia-largura: 320px; }
-.foto-episodio { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; background: var(--ink-2); box-shadow: 0 28px 70px rgba(0,0,0,0.58), 0 0 0 1px rgba(var(--cream-rgb), 0.09); }
+.foto-episodio { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--raio); background: var(--ink-2); box-shadow: 0 28px 70px rgba(0,0,0,0.58), 0 0 0 1px rgba(var(--cream-rgb), 0.09); }
 .foto-episodio.vazio { display: grid; place-items: center; color: var(--muted); }
+/* (o episódio não é .ator-page: as etiquetas do topo de paginas/_pessoa.scss não valem aqui) */
 .hero-info { max-width: 720px; padding-bottom: 4px; }
-.tipo-label { display: inline-flex; padding: 8px 8px; border-radius: 999px; color: var(--teal); border: 1px solid rgba(var(--teal-rgb), 0.36); background: rgba(var(--ink-rgb), 0.34); font-size: 12px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
+.tipo-label { display: inline-flex; padding: 8px; border-radius: var(--raio-pilula); color: var(--teal); border: 1px solid rgba(var(--teal-rgb), 0.36); background: rgba(var(--ink-rgb), 0.34); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
 h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height: 0.98; margin: 16px 0 8px; }
-.serie-link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.serie-link { padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: var(--texto-min); font-weight: 700; cursor: pointer; }
 .serie-link:hover { text-decoration: underline; }
 .nota-episodio { color: var(--gold); font-weight: 700; }
 .nota-episodio svg { width: 12px; height: 12px; margin-right: 4px; fill: currentColor; stroke: none; }
-.hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; color: rgba(var(--cream-rgb), 0.78); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; color: rgba(var(--cream-rgb), 0.78); font-size: var(--texto-min); letter-spacing: 0.08em; text-transform: uppercase; }
 /* o banner é o do título (_hero-banner.scss); o conteúdo embaixo, na mesma largura dele (a da Início) */
 .conteudo { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: -4px auto 0; }
 .painel + .painel, .topo-episodio + .painel { margin-top: 16px; }
@@ -462,18 +463,17 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
   .topo-episodio > .onde-assistir { margin-top: 0; margin-bottom: 16px; }
 }
 .credito-linha { display: grid; grid-template-columns: 94px minmax(0,1fr); gap: 16px; align-items: start; }
-.credito-label { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; padding-top: 8px; }
+.credito-label { color: var(--muted); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; padding-top: 8px; }
 .credito-pessoas { padding: 4px 4px; }
 .elenco-cabecalho { margin-bottom: 16px; }
 .elenco-cabecalho h2 { margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.05; }
-.section-kicker { margin-bottom: 16px; font-size: 12px; } /* base global em _secao-titulo.scss */
+.section-kicker { margin-bottom: 16px; font-size: var(--texto-min); } /* base global em _secao-titulo.scss */
 .lista-pessoas { display: grid; gap: 8px; }
-.vazio { color: var(--muted); font-size: 12px; margin: 16px 0 0; }
-.estado { width: min(600px, calc(100% - 32px)); margin: 144px auto 0; text-align: center; }
+.vazio { color: var(--muted); font-size: var(--texto-min); margin: 16px 0 0; }
 .carregando { width: min(1040px, calc(100% - 32px)); margin: 120px auto 0; }
-.esqueleto { background: rgba(var(--cream-rgb), 0.06); border-radius: 16px; }
+.esqueleto { background: rgba(var(--cream-rgb), 0.06); border-radius: var(--raio); }
 .esqueleto.destaque { width: min(300px, 78vw); aspect-ratio: 16/9; margin: 0 auto 32px; }
-.esqueleto.linha { width: min(700px, 78vw); height: 15px; margin: 0 auto 8px; border-radius: 8px; }
+.esqueleto.linha { width: min(700px, 78vw); height: 16px; margin: 0 auto 8px; border-radius: var(--raio-sx); }
 .esqueleto.curta { width: min(420px, 55vw); }
 @media (max-width: 760px) {
   .hero { min-height: auto; padding: 96px 16px 32px; }

@@ -79,13 +79,6 @@ const creditos = computed(() => rotuloCreditos(props.midia?.cenasCreditos))
   border: 1px solid rgba(var(--gold-rgb), 0.45); border-radius: var(--raio-sx); padding: 4px 8px;
 }
 .pos-creditos svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.classif {
-  color: var(--cream);
-  font-weight: 800;
-  border: 1px solid rgba(var(--cream-rgb), 0.3);
-  border-radius: var(--raio-sx);
-  padding: 4px 8px;
-}
 /* linha de notas (ícone + número, discreta) */
 .notas-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 22px; }
 /* dados e notas lado a lado, separados por um ponto */

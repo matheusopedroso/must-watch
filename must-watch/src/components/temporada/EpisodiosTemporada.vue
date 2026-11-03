@@ -57,7 +57,7 @@ const emit = defineEmits(['ir-para', 'abrir', 'alternar', 'reagir'])
 }
 .episodio-esqueleto {
   min-height: 132px;
-  border-radius: 16px;
+  border-radius: var(--raio);
 }
 @media (max-width: 560px) {
   .episodios-lista { gap: 8px; }
