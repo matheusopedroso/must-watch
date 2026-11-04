@@ -14,7 +14,7 @@ import { computed, defineAsyncComponent, ref, watch, watchEffect } from 'vue'
 import { seoPessoa } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
-import { imagem } from '@/services/tmdb/imagens'
+import { imagem, srcsetFoto } from '@/services/tmdb/imagens'
 import { fotoOk, marcarFotoQuebrada } from '@/utils/fotosQuebradas'
 import { usePessoa } from '@/composables/usePessoa'
 import { useContaStore } from '@/stores/conta'
@@ -244,7 +244,21 @@ function aoEnviarRemocao() {
 
         <div class="hero-inner">
           <div class="poster-wrap">
-            <img referrerpolicy="no-referrer" v-if="fotoOk(pessoa.foto)" class="poster" :class="{ 'is-falecido': situacao === 'falecido' }" :src="imagem(pessoa.foto, 'g')" :alt="`Foto de ${pessoa.nome}`" @error="marcarFotoQuebrada(pessoa.foto)" />
+            <!-- a foto é a maior imagem da página (o LCP): baixa primeiro (fetchpriority) e no tamanho da
+                 tela — no computador, 260 px: a w342 basta numa tela comum (antes ia sempre a w500); no
+                 celular, a largura inteira (.foto-cheia), até a w500 (services/tmdb/imagens.js → srcsetFoto) -->
+            <img
+              v-if="fotoOk(pessoa.foto)"
+              referrerpolicy="no-referrer"
+              class="poster"
+              :class="{ 'is-falecido': situacao === 'falecido' }"
+              :src="imagem(pessoa.foto, 'g')"
+              :srcset="srcsetFoto(pessoa.foto)"
+              sizes="(max-width: 560px) 100vw, 260px"
+              fetchpriority="high"
+              :alt="`Foto de ${pessoa.nome}`"
+              @error="marcarFotoQuebrada(pessoa.foto)"
+            />
             <div v-else class="poster vazio">sem foto</div>
             <!-- no computador fica embaixo da foto sem contar na altura: as informações ao lado
                  alinham com o pé da FOTO, não com o pé desta legenda -->
