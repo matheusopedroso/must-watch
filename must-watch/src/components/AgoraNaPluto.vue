@@ -108,9 +108,9 @@ async function abrir(p) {
       aria-label="Filmes passando agora na Pluto TV, de graça"
       v-on="trilho.eventos"
     >
-      <article v-for="p in filmes" :key="`${p.canal.id}-${p.inicio}`" class="agora-item cartao-vivo d-grid gap-sx" role="listitem">
+      <article v-for="(p, i) in filmes" :key="`${p.canal.id}-${p.inicio}`" class="agora-item cartao-vivo d-grid gap-sx" role="listitem">
         <button class="agora-capa capa-viva radius-default overflow-hidden" type="button" :aria-label="`Abrir ${p.titulo}`" :aria-busy="abrindo === p.titulo" @click="abrir(p)">
-          <img class="img-cobrir" v-if="p.poster" :src="posterPluto(p.poster, imagem)" :alt="`Pôster de ${p.titulo}`" loading="lazy" />
+          <img class="img-cobrir" v-if="p.poster" :src="trilho.pedeImagem(i) ? posterPluto(p.poster, imagem) : undefined" :alt="`Pôster de ${p.titulo}`" loading="lazy" />
           <span v-else class="agora-sem-capa p-sx">{{ p.titulo }}</span>
           <!-- só dá para saber com o título ligado ao TMDB pelo servidor (p.chave) -->
           <MarcaDublagem v-if="p.chave && temDublagemAdmin({ chave: p.chave })" class="agora-marca" />

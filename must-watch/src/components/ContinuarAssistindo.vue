@@ -63,7 +63,7 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
       </template>
 
       <article
-        v-for="item in itens"
+        v-for="(item, i) in itens"
         v-else
         :key="`${item.chave}-${item.temporada || 0}-${item.episodio || 0}`"
         class="continuar-item cartao-vivo"
@@ -79,7 +79,7 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
           >
             <img
               v-if="item.imagem"
-              :src="imagem(item.imagem, 'g')"
+              :src="trilho.pedeImagem(i) ? imagem(item.imagem, 'g') : undefined"
               :alt="`Imagem de ${item.titulo}`"
               loading="lazy"
             />

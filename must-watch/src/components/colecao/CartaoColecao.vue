@@ -15,6 +15,7 @@ const props = defineProps({
   entrada: { type: Object, required: true }, // a linha do catálogo (utils/colecoes.js)
   posteres: { type: Array, default: () => [] },
   info: { type: String, default: '' },
+  comImagem: { type: Boolean, default: true }, // false: ainda sem pedir as imagens (o trilho decide: useTrilho → pedeImagem)
 })
 // o do meio é o 1º (fica por cima); os outros dois abrem para os lados
 const pilha = computed(() => {
@@ -30,9 +31,9 @@ const tamanhoDaCena = computed(() => (pilha.value.length || props.entrada.tmdb ?
 <template>
   <RouterLink v-aquecer-topo="entrada.fundo" :to="rotaDaColecao(entrada)" class="cartao-colecao cartao-vivo d-grid gap-sx" role="listitem">
     <span class="palco capa-viva radius-default overflow-hidden" :class="{ 'com-pilha': pilha.length }">
-      <img v-if="entrada.fundo" class="cena" :src="imagem(entrada.fundo, tamanhoDaCena)" alt="" loading="lazy" />
+      <img v-if="entrada.fundo" class="cena" :src="comImagem ? imagem(entrada.fundo, tamanhoDaCena) : undefined" alt="" loading="lazy" />
       <span v-if="pilha.length" class="pilha" aria-hidden="true">
-        <img v-for="item in pilha" :key="item.p" class="poster" :style="{ '--lado': item.lado }" :src="imagem(item.p, 'm')" alt="" loading="lazy" />
+        <img v-for="item in pilha" :key="item.p" class="poster" :style="{ '--lado': item.lado }" :src="comImagem ? imagem(item.p, 'm') : undefined" alt="" loading="lazy" />
       </span>
     </span>
     <strong class="nome nome-vivo" :title="entrada.nome">{{ entrada.nome }}</strong>

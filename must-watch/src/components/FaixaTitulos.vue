@@ -59,24 +59,10 @@ const emit = defineEmits(['abrir', 'menu'])
 const trilhoRef = ref(null)
 const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com dublagem cadastrada
 const trilho = useTrilho(trilhoRef)
-/*
- * As capas: só com a faixa a até uma tela de distância (composables/usePerto.js) e, de lado, só as
- * que cabem em duas telas da faixa até a pessoa mexer nela. O loading="lazy" sozinho baixava umas
- * 13 por faixa no celular, onde aparecem 2 e meia. Mexeu (rolou, tocou, foco), libera todas: o lazy
- * do navegador segue pedindo as que chegam perto.
- */
+/* as capas: só com a faixa a até uma tela de distância (composables/usePerto.js) e, de lado, as
+   que cabem em duas telas dela até a pessoa mexer (useTrilho → pedeImagem) */
 const perto = usePerto(trilhoRef)
-const porTela = ref(0) // quantas cabem de uma vez (medido); 0 = ainda não mediu: nenhum limite
-const mexeu = ref(false)
-function medir() {
-  const el = trilhoRef.value
-  const item = el?.querySelector('.faixa-item')
-  if (el && item?.offsetWidth) porTela.value = Math.ceil(el.clientWidth / item.offsetWidth)
-}
-watch(trilhoRef, () => nextTick(medir), { flush: 'post' })
-watch(() => props.itens.length, () => nextTick(medir))
-const pedeCapa = (i) => perto.value && (mexeu.value || !porTela.value || i < porTela.value * 2)
-const liberar = () => { mexeu.value = true }
+const pedeCapa = (i) => perto.value && trilho.pedeImagem(i)
 watch(() => props.itens.length, () => nextTick(trilho.atualizar))
 
 /* os itens que são títulos: moldura do status e ações (ver o topo) */
@@ -139,9 +125,6 @@ function abrir(item) {
       role="list"
       :aria-label="rotulo || titulo"
       v-on="trilho.eventos"
-      @scroll.passive.once="liberar"
-      @pointerdown.once="liberar"
-      @focusin.once="liberar"
     >
       <template v-if="carregando && !itens.length">
         <div v-for="n in 8" :key="n" class="faixa-item d-grid gap-sx" aria-hidden="true">

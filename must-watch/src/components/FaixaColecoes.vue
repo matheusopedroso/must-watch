@@ -75,10 +75,11 @@ watch(() => entradas.value.length, () => nextTick(trilho.atualizar))
         </div>
       </template>
       <CartaoColecao
-        v-for="e in entradas"
+        v-for="(e, i) in entradas"
         v-else
         :key="e.slug"
         :entrada="e"
+        :com-imagem="trilho.pedeImagem(i)"
         :posteres="posteresDe(e)"
         :info="infoDaColecao(e, historico.jaAssistiu)"
       />
