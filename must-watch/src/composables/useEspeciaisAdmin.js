@@ -11,6 +11,7 @@ import { computed, ref, shallowRef } from 'vue'
 import * as repo from '@/repositorios/especiais'
 import { useTemaStore } from '@/stores/tema'
 import { useUiStore } from '@/stores/ui'
+import { dataNumerica } from '@/utils/datas'
 import { agendaDosEspeciais, copiaDoEspecial, destaqueDosEspeciais, errosDoEspecial, situacaoDoEspecial, limparEspecial, limparSecao, mapaDeEspeciais, novoEspecial } from '@/utils/especiais'
 
 const mesmoMapa = (a = {}, b = {}) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort())
@@ -57,7 +58,8 @@ export function useEspeciaisAdmin() {
     rascunho.value = copiaDoEspecial(paraEditar(plano), lista.value.map((e) => e.slug))
     original.value = null
     vez.value++
-    ui.avisar(`Cópia de "${especial.titulo}" aberta: ainda não está salva.`)
+    const contagem = rascunho.value.contagem?.ate !== plano.contagem?.ate ? `, com a contagem em ${dataNumerica(rascunho.value.contagem.ate)}` : ''
+    ui.avisar(`Cópia de "${especial.titulo}" aberta${contagem}: ainda não está salva.`)
   }
   const fechar = () => { rascunho.value = null; original.value = null }
 

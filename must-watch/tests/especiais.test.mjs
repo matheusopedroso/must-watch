@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  MAX_SECOES, MAX_TITULOS, agendaDosEspeciais, campoDeBrasilia, copiaDoEspecial, estaNoAr, situacaoDoEspecial, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
+  MAX_SECOES, MAX_TITULOS, agendaDosEspeciais, campoDeBrasilia, copiaDoEspecial, contagemAdiante, estaNoAr, situacaoDoEspecial, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
   idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais,
   adicionarTitulos, momentoDaContagem, obrasNaPagina, maximoDaSecao, progressoDoEspecial, titulosDoEspecial, destaqueDosEspeciais, destaqueValendo, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
@@ -422,7 +422,7 @@ test('copiaDoEspecial: um rascunho novo, com endereço livre e seções de id no
     secoes: [{ id: 's1', tipo: 'titulos', titulo: 'Clássicos', titulos: [{ chave: 'filme:1' }], regra: {} }],
   }
   let n = 0
-  const copia = copiaDoEspecial(original, ['halloween', 'halloween-copia'], () => (++n) / 10)
+  const copia = copiaDoEspecial(original, ['halloween', 'halloween-copia'], () => (++n) / 10, Date.parse('2026-10-01T12:00:00-03:00'))
   assert.equal(copia.slug, 'halloween-copia-2')
   assert.equal(copia.titulo, 'Halloween (cópia)')
   assert.equal(copia.publicada, false)
@@ -485,4 +485,29 @@ test('agendar: o índice — o agendado fica na agenda e passa na frente sozinho
   // índice antigo, sem agenda: igual a antes
   assert.equal(especialDoTema({ especiais: { natal: 'natal-2025' } }, 'natal', natal), 'natal-2025')
   assert.deepEqual(agendaDosEspeciais([], agora), { especiais: {}, destaque: null })
+})
+
+test('copiaDoEspecial: a contagem que passou vai para o ano seguinte, e o ano do nome acompanha', () => {
+  const agora = Date.parse('2026-11-04T10:00:00-03:00')
+  const original = { slug: 'halloween-2026', titulo: 'Halloween 2026', contagem: { rotulo: 'Faltam', ate: '2026-10-31T00:00:00-03:00' }, secoes: [] }
+  const copia = copiaDoEspecial(original, ['halloween-2026'], Math.random, agora)
+  assert.equal(copia.contagem.ate, '2027-10-31T00:00:00-03:00')
+  assert.equal(copia.contagem.rotulo, 'Faltam')
+  assert.equal(copia.titulo, 'Halloween 2027') // sem "(cópia)": é o do ano que vem
+  assert.equal(copia.slug, 'halloween-2027')
+  // o endereço do ano novo já existe: volta ao -copia
+  assert.equal(copiaDoEspecial(original, ['halloween-2026', 'halloween-2027'], Math.random, agora).slug, 'halloween-2027-copia')
+  // sem ano no nome: "(cópia)", mas a data vai para frente do mesmo jeito
+  const semAno = copiaDoEspecial({ ...original, slug: 'natal', titulo: 'Natal dublado' }, [], Math.random, agora)
+  assert.equal(semAno.titulo, 'Natal dublado (cópia)')
+  assert.equal(semAno.slug, 'natal-copia')
+  assert.equal(semAno.contagem.ate, '2027-10-31T00:00:00-03:00')
+})
+
+test('contagemAdiante: só a data que passou; 29/02 vira 28/02 no ano que não é bissexto', () => {
+  const agora = Date.parse('2026-11-04T10:00:00-03:00')
+  assert.equal(contagemAdiante('2026-12-24T20:00:00-03:00', agora), null) // ainda vai chegar
+  assert.equal(contagemAdiante(null, agora), null)
+  assert.deepEqual(contagemAdiante('2024-02-29T21:00:00-03:00', agora), { ate: '2027-02-28T21:00:00-03:00', de: 2024, para: 2027 })
+  assert.equal(contagemAdiante('2026-11-04T09:00:00-03:00', agora).ate, '2027-11-04T09:00:00-03:00') // hoje mais cedo
 })
