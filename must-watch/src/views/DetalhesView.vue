@@ -91,6 +91,9 @@ const abasTitulo = ref(null)
 const telaLarga = useMediaQuery('(min-width: 561px)')
 // a cena do topo: a que a pessoa escolheu (botão "Banner" no canto do topo, plano Cinéfilo) ou a do TMDB
 const banner = reactive(useBannerTitulo(midia))
+/* a galeria do celular: as cenas do título; enquanto os detalhes não chegam, só o banner (a
+   primeira delas: a mesma imagem continua quando as outras chegam) */
+const cenasDoTopo = computed(() => (banner.cenas.length ? banner.cenas : [banner.fundo].filter(Boolean)))
 // "Mais detalhes" (ficha do banner): a aba Detalhes, rolando até ela
 function abrirDetalhes() {
   aba.value = 'detalhes'
@@ -235,13 +238,9 @@ const montarLegenda = useJaAbriu(editandoLegenda)
     <template v-else-if="midia">
       <!-- o banner: a cena de ponta a ponta (computador) ou a galeria (celular), com o título,
            as notas, as ações e a sinopse por cima; a ficha no canto direito (computador) -->
-      <section
-        class="hero hero-topo hero-pagina hero-celular hero-banner hero-titulo"
-        :style="banner.fundo && !telaLarga ? { '--backdrop': `url(${imagemFundo(banner.fundo)})` } : undefined"
-      >
+      <section class="hero hero-topo hero-pagina hero-celular hero-banner hero-titulo">
         <!-- o borrão da cena, na hora; a nítida surge por cima quando chega (assets/components/_surgir.scss) -->
         <img v-if="banner.fundo" :key="`borrao${banner.fundo}`" class="hero-borrao borrao" :src="imagem(banner.fundo, 'c')" alt="" aria-hidden="true" />
-        <div class="hero-backdrop" :class="{ 'com-galeria': banner.cenas.length > 1 }" aria-hidden="true"></div>
         <!-- computador e tablet: a cena nítida, na resolução da tela (o fundo desfocado ficou só no celular) -->
         <img
           v-if="telaLarga && banner.fundo"
@@ -256,7 +255,7 @@ const montarLegenda = useJaAbriu(editandoLegenda)
           aria-hidden="true"
         />
         <!-- celular: cenas deslizando para o lado (a primeira é o banner) -->
-        <HeroGaleria :cenas="banner.cenas" :titulo="midia.titulo" />
+        <HeroGaleria :cenas="cenasDoTopo" :titulo="midia.titulo" :minimo="1" />
         <div class="hero-overlay" aria-hidden="true"></div>
         <!-- trocar o banner: no canto de cima, à direita. Sem o plano, tocar abre o modal do plano -->
         <button
@@ -486,19 +485,10 @@ const montarLegenda = useJaAbriu(editandoLegenda)
  * progresso) é global, igual ao da temporada (assets/components/_hero-banner.scss). Aqui, só o
  * que é desta página: a ficha à direita, os gêneros, os dados com as notas e o celular.
  */
-.hero-backdrop,
 .hero-overlay {
   position: absolute;
   inset: 0;
   z-index: -2;
-}
-.hero-backdrop {
-  background-image: var(--backdrop);
-  background-size: cover;
-  background-position: center 26%;
-  filter: blur(1px) saturate(0.86);
-  transform: scale(1.035);
-  opacity: 0.48;
 }
 @media (min-width: 561px) {
   section.hero.hero-banner.hero-titulo .hero-inner { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 48px; }

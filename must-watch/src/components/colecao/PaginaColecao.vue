@@ -179,13 +179,9 @@ function compartilhar() {
     <template v-else>
       <!-- o banner, igual ao da página do título (_hero-banner.scss): a cena de ponta a ponta no
            computador; no celular, as cenas dos títulos deslizando -->
-      <section
-        class="hero hero-topo hero-pagina hero-celular hero-banner hero-colecao"
-        :style="capa && !telaLarga ? { '--backdrop': `url(${imagemFundo(capa)})` } : undefined"
-      >
+      <section class="hero hero-topo hero-pagina hero-celular hero-banner hero-colecao">
         <!-- o borrão da capa, na hora; a nítida surge por cima quando chega (assets/components/_surgir.scss) -->
         <img v-if="capa" :key="`borrao${capa}`" class="hero-borrao borrao" :src="imagem(capa, 'c')" alt="" aria-hidden="true" />
-        <div class="hero-backdrop" :class="{ 'com-galeria': cenas.length > 1 }" aria-hidden="true"></div>
         <img
           v-if="telaLarga && capa"
           :key="capa"
@@ -198,7 +194,7 @@ function compartilhar() {
           fetchpriority="high"
           aria-hidden="true"
         />
-        <HeroGaleria :cenas="cenas" :titulo="nome" />
+        <HeroGaleria :cenas="cenas" :titulo="nome" :minimo="1" />
         <div class="hero-overlay" aria-hidden="true"></div>
 
         <div class="hero-inner">
@@ -301,17 +297,8 @@ function compartilhar() {
 .carregando .linha { height: 18px; }
 .carregando .destaque { height: 42px; width: 60%; }
 
-/* o fundo desfocado (só celular, atrás da galeria) e o véu: os mesmos da página do título */
-.hero-backdrop,
+/* o véu: o mesmo da página do título */
 .hero-overlay { position: absolute; inset: 0; z-index: -2; }
-.hero-backdrop {
-  background-image: var(--backdrop);
-  background-size: cover;
-  background-position: center 26%;
-  filter: blur(1px) saturate(0.86);
-  transform: scale(1.035);
-  opacity: 0.48;
-}
 /* computador: a ficha à direita, como na página do título */
 @media (min-width: 561px) {
   section.hero.hero-banner.hero-colecao .hero-inner { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 48px; }

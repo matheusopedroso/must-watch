@@ -6,6 +6,10 @@
  * loading="lazy" não bastava: numa faixa que rola de lado o navegador baixava as vizinhas junto
  * (~70 KB cada), disputando a rede com a primeira tela.
  * Cada cena surge quando chega (v-surgir), por cima do borrão da primeira (a página põe).
+ * Aparece a partir de `minimo` cenas (2: com uma só, a página usa o fundo dela). O título e a
+ * franquia usam 1: a cena sozinha também vem daqui, no mesmo tamanho (srcset) que a galeria
+ * pede — antes, o fundo era sempre a w1280 e, quando as outras cenas chegavam, o celular 2× ainda
+ * baixava a w780 da galeria: a mesma cena duas vezes.
  * Só existe no celular (≤560 px): no computador o topo usa a cena nítida (.hero-cena). Antes ficava
  * só escondida no CSS, e a primeira cena baixava do mesmo jeito (uma w1280 a mais numa tela larga).
  */
@@ -18,6 +22,7 @@ defineProps({
   titulo: { type: String, default: '' },
   // imagens de episódio (stills): o TMDB só tem 300 px e a original (não tem 780/1280)
   episodio: { type: Boolean, default: false },
+  minimo: { type: Number, default: 2 },
 })
 
 const celular = useMediaQuery('(max-width: 560px)')
@@ -27,7 +32,7 @@ const liberar = () => { liberadas.value = true }
 
 <template>
   <div
-    v-if="celular && cenas.length > 1"
+    v-if="celular && cenas.length >= minimo"
     class="galeria"
     :aria-label="`Cenas de ${titulo}`"
     @touchstart.passive.once="liberar"

@@ -9,7 +9,7 @@ import './utils/voltarDoNavegador'
 import { createApp } from 'vue'
 import indicador from './diretivas/indicador'
 import surgir from './diretivas/surgir'
-import preCarregar from './diretivas/preCarregar'
+import preCarregar, { aquecerTopoDiretiva } from './diretivas/preCarregar'
 import { instalarDicas } from './diretivas/dicas'
 import { createPinia } from 'pinia'
 import { registerSW } from 'virtual:pwa-register'
@@ -130,6 +130,7 @@ router.onError((erro, para) => { if (ehArquivoDeDeployAntigo(erro)) recarregarUm
 app.directive('indicador', indicador) // fundo deslizante da aba ativa (v-indicador)
 app.directive('surgir', surgir) // imagem aparece com fade ao carregar (v-surgir)
 app.directive('pre-carregar', preCarregar) // detalhes do título buscados no toque/hover (v-pre-carregar)
+app.directive('aquecer-topo', aquecerTopoDiretiva) // a cena do topo baixada com o mouse em cima (v-aquecer-topo)
 // as dicas do app no lugar do title nativo do navegador (todo elemento com title, sem mexer em nada)
 instalarDicas()
 

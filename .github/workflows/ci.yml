@@ -18,6 +18,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+  actions: read # ver a última publicação que deu certo (Mudou algo nas functions?)
+
 concurrency:
   group: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'deploy-producao' || github.ref }}
   cancel-in-progress: false
@@ -92,10 +96,14 @@ jobs:
         if: steps.publicar.outputs.sim == 'true'
         id: functions
         env:
-          ANTES: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
           EVENTO: ${{ github.event_name }}
         run: |
           npm run build:funcoes
+          # compara com a última publicação que deu certo (não com o push anterior: se aquele falhou,
+          # as functions dele nunca subiram e ficariam de fora)
+          ANTES=$(gh run list -R "$GITHUB_REPOSITORY" -w ci.yml -b main -s success -L 1 --json headSha -q '.[0].headSha' 2>/dev/null || true)
+          echo "Última publicação que deu certo: ${ANTES:-nenhuma}"
           mudou=false
           if [ "$EVENTO" = "workflow_dispatch" ] || [ -z "$ANTES" ] || [ "$ANTES" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
             mudou=true

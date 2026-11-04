@@ -24,7 +24,7 @@ const pilha = computed(() => {
 </script>
 
 <template>
-  <RouterLink :to="rotaDaColecao(entrada)" class="cartao-colecao cartao-vivo d-grid gap-sx" role="listitem">
+  <RouterLink v-aquecer-topo="entrada.fundo" :to="rotaDaColecao(entrada)" class="cartao-colecao cartao-vivo d-grid gap-sx" role="listitem">
     <span class="palco capa-viva radius-default overflow-hidden" :class="{ 'com-pilha': pilha.length }">
       <img v-if="entrada.fundo" class="cena" :src="imagem(entrada.fundo, pilha.length ? 'c' : 'g')" alt="" loading="lazy" />
       <span v-if="pilha.length" class="pilha" aria-hidden="true">
