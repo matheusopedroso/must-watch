@@ -7,6 +7,9 @@
  * Também serve para um TÍTULO dublado (formato "poster", 2:3): o pôster, o nome do título e "Voz de
  * <personagem>" embaixo, e no canto o que vier em `selo` (ex.: "2 personagens").
  * `emMemoria`: quem faleceu — a foto em preto e branco (a cor volta de leve ao passar o mouse).
+ * `carregando`: buscando o que abrir — um véu com o giro por cima da foto, sem mexer no tamanho
+ * do cartão (o giro de sempre dos botões ocupados, de _carregando.scss, entrava como mais uma
+ * linha da grade e empurrava a foto para baixo).
  */
 import { computed } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
@@ -25,6 +28,7 @@ const props = defineProps({
   soImagem: { type: Boolean, default: false }, // só a imagem (o pôster já diz o nome; vai na dica)
   borrado: { type: Boolean, default: false }, // conteúdo adulto: a imagem borrada (quem usa decide revelar)
   emMemoria: { type: Boolean, default: false }, // faleceu: a foto em preto e branco
+  carregando: { type: Boolean, default: false }, // buscando o que abrir: o giro por cima da foto
 })
 const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total, 'título', 'títulos') : ''))
 </script>
@@ -33,6 +37,7 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
   <button
     class="retrato-voz d-grid gap-sx p-0"
     type="button"
+    :aria-busy="carregando || undefined"
     :aria-label="[emMemoria ? `${nome} (em memória)` : nome, resumo, textoSelo].filter(Boolean).join(': ')"
   >
     <span class="foto radius-default" :class="[formato, { 'em-memoria': emMemoria }]">
@@ -43,6 +48,7 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
       <span v-if="textoSelo" class="vezes radius-pilula">{{ textoSelo }}</span>
       <!-- algo a mais por cima da imagem (ex.: o "D" do admin, o olho do conteúdo adulto) -->
       <slot name="sobre" />
+      <span v-if="carregando" class="carregando-foto position-absolute d-grid" aria-hidden="true"><span class="giro radius-full" /></span>
     </span>
     <template v-if="!soImagem">
       <strong class="nome">{{ nome }}</strong>
@@ -106,6 +112,11 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
   font-weight: 800;
   white-space: nowrap;
 }
+/* buscando: o véu com o giro fica por cima da foto (o giro global dos botões ocupados sai daqui) */
+.retrato-voz[aria-busy='true']::before { content: none; }
+.carregando-foto { inset: 0; place-items: center; background: rgba(var(--veu-rgb), 0.6); }
+.giro { width: 32px; height: 32px; border: 3px solid var(--cream); border-top-color: transparent; animation: girar 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .giro { animation-duration: 2s; } }
 .nome, .resumo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nome { font-size: 13px; line-height: 1.3; }
 .resumo { margin-top: -4px; color: var(--muted); font-size: 12px; }

@@ -95,7 +95,7 @@ function abrirPessoa(id) {
         :foto="fotoDaVoz(v) || ''"
         :resumo="v.resumo || ''"
         selo=""
-        :aria-busy="abrindo === v.id"
+        :carregando="abrindo === v.id"
         @click="abrirVoz(v)"
       />
     </TrilhoComSetas>
