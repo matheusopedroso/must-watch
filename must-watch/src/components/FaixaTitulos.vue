@@ -11,6 +11,8 @@
  *            de ações com o ModalAcoes, como o Continuar assistindo). É opcional de
  *            propósito: quatro faixas usam este componente, e só uma precisa disso.
  * Some sozinha com menos de `minimo` itens (fora o carregando).
+ * As capas só são pedidas com a faixa perto da tela e, de lado, as de duas telas da faixa até a
+ * pessoa mexer nela (ver "As capas" abaixo).
  * Carregando e sem título: o cabeçalho também vira esqueleto (o esqueleto da página da pessoa,
  * components/pessoa/EsqueletoPessoa.vue, ainda não sabe qual faixa vem primeiro).
  *
@@ -25,6 +27,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { useTrilho } from '@/composables/useTrilho'
+import { usePerto } from '@/composables/usePerto'
 import CabecalhoSecao from './CabecalhoSecao.vue'
 import MarcaDublagem from './MarcaDublagem.vue'
 import BotaoQueroVer from './BotaoQueroVer.vue'
@@ -56,6 +59,24 @@ const emit = defineEmits(['abrir', 'menu'])
 const trilhoRef = ref(null)
 const temDublagemAdmin = useDublagemParaAdmin() // admin: "D" nos títulos com dublagem cadastrada
 const trilho = useTrilho(trilhoRef)
+/*
+ * As capas: só com a faixa a até uma tela de distância (composables/usePerto.js) e, de lado, só as
+ * que cabem em duas telas da faixa até a pessoa mexer nela. O loading="lazy" sozinho baixava umas
+ * 13 por faixa no celular, onde aparecem 2 e meia. Mexeu (rolou, tocou, foco), libera todas: o lazy
+ * do navegador segue pedindo as que chegam perto.
+ */
+const perto = usePerto(trilhoRef)
+const porTela = ref(0) // quantas cabem de uma vez (medido); 0 = ainda não mediu: nenhum limite
+const mexeu = ref(false)
+function medir() {
+  const el = trilhoRef.value
+  const item = el?.querySelector('.faixa-item')
+  if (el && item?.offsetWidth) porTela.value = Math.ceil(el.clientWidth / item.offsetWidth)
+}
+watch(trilhoRef, () => nextTick(medir), { flush: 'post' })
+watch(() => props.itens.length, () => nextTick(medir))
+const pedeCapa = (i) => perto.value && (mexeu.value || !porTela.value || i < porTela.value * 2)
+const liberar = () => { mexeu.value = true }
 watch(() => props.itens.length, () => nextTick(trilho.atualizar))
 
 /* os itens que são títulos: moldura do status e ações (ver o topo) */
@@ -118,6 +139,9 @@ function abrir(item) {
       role="list"
       :aria-label="rotulo || titulo"
       v-on="trilho.eventos"
+      @scroll.passive.once="liberar"
+      @pointerdown.once="liberar"
+      @focusin.once="liberar"
     >
       <template v-if="carregando && !itens.length">
         <div v-for="n in 8" :key="n" class="faixa-item d-grid gap-sx" aria-hidden="true">
@@ -126,7 +150,7 @@ function abrir(item) {
         </div>
       </template>
       <article
-        v-for="item in itens"
+        v-for="(item, i) in itens"
         :key="item.chave"
         class="faixa-item cartao-vivo d-grid gap-sx"
         :class="{ 'tem-acoes': comAcoes && ehTitulo(item), 'acoes-abertas': aberta === item.chave }"
@@ -135,7 +159,7 @@ function abrir(item) {
       >
         <div class="faixa-capa-caixa">
           <button class="faixa-capa capa-viva radius-default overflow-hidden" :class="{ 'sem-cena': item.semCena }" type="button" :aria-label="`Abrir ${item.titulo}`" @click="abrir(item)">
-            <img v-if="item.imagem" draggable="false" :src="imagem(item.imagem, formato === 'cena' ? 'g' : 'c')" :alt="`Imagem de ${item.titulo}`" loading="lazy" />
+            <img v-if="item.imagem" draggable="false" :src="pedeCapa(i) ? imagem(item.imagem, formato === 'cena' ? 'g' : 'c') : undefined" :alt="`Imagem de ${item.titulo}`" loading="lazy" />
             <span v-else class="faixa-sem-capa p-sx">{{ item.titulo }}</span>
             <span v-if="item.selo" class="faixa-selo" :class="item.seloClasse">{{ item.selo }}</span>
             <MarcaDublagem v-if="temDublagemAdmin(item)" class="faixa-marca" />
