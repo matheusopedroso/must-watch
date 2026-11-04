@@ -17,6 +17,7 @@ import SecaoEspecialEditor from './SecaoEspecialEditor.vue'
 import EscolhaCena from './EscolhaCena.vue'
 import EscolhaDestaque from './EscolhaDestaque.vue'
 import PaginaEspecial from '@/components/especial/PaginaEspecial.vue'
+import EmBreveEspecial from '@/components/especial/EmBreveEspecial.vue'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { useReordenar } from '@/composables/useReordenar'
 import { useEnviarPrevia } from '@/composables/usePreviaEmQuadro'
@@ -25,7 +26,7 @@ import { TEMAS } from '@/utils/temas'
 import { SITE } from '@/utils/dominio'
 import { moverPara } from '@/utils/reordenar'
 import {
-  MAX_SECOES, MAX_TEXTO, campoDeBrasilia, contagemDoTema, isoDeBrasilia, limparEspecial, linkDoEspecial, novaSecao, secaoTemConteudo, situacaoDoEspecial, slugDoTitulo,
+  MAX_SECOES, MAX_TEXTO, campoDeBrasilia, contagemDoTema, isoDeBrasilia, limparEspecial, linkDoEspecial, novaSecao, paginaEmBreve, secaoTemConteudo, situacaoDoEspecial, slugDoTitulo,
 } from '@/utils/especiais'
 import { chaveDoDia, diaMesHora } from '@/utils/datas'
 
@@ -103,8 +104,12 @@ const modo = ref('editar')
 const previa = computed(() => limparEspecial(especial.value))
 const telaPrevia = ref('computador') // 'computador' | 'celular'
 const quadro = ref(null)
-useEnviarPrevia('especial', quadro, () => previa.value)
 const TELAS = [{ id: 'computador', rotulo: 'Computador' }, { id: 'celular', rotulo: 'Celular' }]
+/* agendado: dá para ver também o "Em breve" — o que as pessoas veem antes da hora */
+const agendado = computed(() => situacaoDoEspecial(previa.value) === 'agendado')
+const verEmBreve = ref(false)
+const emBreve = computed(() => (agendado.value && verEmBreve.value ? { slug: previa.value.slug, ...paginaEmBreve(previa.value) } : null))
+useEnviarPrevia('especial', quadro, () => (emBreve.value ? { emBreve: emBreve.value } : previa.value))
 
 const link = computed(() => linkDoEspecial(SITE, especial.value.slug || '…'))
 const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEspecial(SITE, props.original) })
@@ -126,14 +131,20 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
       <template v-if="modo === 'visualizar'">
         <div class="d-flex flex-wrap align-center gap-sx">
           <small class="aviso">Assim fica a página com o que está na tela agora (ainda sem salvar).</small>
-          <div class="segmentos m-l-auto" role="tablist" aria-label="Ver no computador ou no celular">
+          <div v-if="agendado" class="segmentos m-l-auto" role="tablist" aria-label="A página ou o Em breve">
+            <button v-for="v in [{ id: false, rotulo: 'A página' }, { id: true, rotulo: 'Em breve' }]" :key="v.rotulo" type="button" class="segmento" :class="{ ativa: verEmBreve === v.id }" role="tab" :aria-selected="verEmBreve === v.id" @click="verEmBreve = v.id">
+              {{ v.rotulo }}
+            </button>
+          </div>
+          <div class="segmentos" :class="{ 'm-l-auto': !agendado }" role="tablist" aria-label="Ver no computador ou no celular">
             <button v-for="t in TELAS" :key="t.id" type="button" class="segmento" :class="{ ativa: telaPrevia === t.id }" role="tab" :aria-selected="telaPrevia === t.id" @click="telaPrevia = t.id">
               {{ t.rotulo }}
             </button>
           </div>
         </div>
         <div v-if="telaPrevia === 'computador'" class="moldura-previa radius-default">
-          <PaginaEspecial :especial="previa" previa />
+          <EmBreveEspecial v-if="emBreve" :pagina="emBreve" previa />
+          <PaginaEspecial v-else :especial="previa" previa />
         </div>
         <div v-else class="d-flex justify-center">
           <iframe ref="quadro" class="previa-celular" src="/previa/especial" title="A página no celular (prévia)" />

@@ -7,6 +7,7 @@
  * até a hora (firestore.rules). Chegada a hora, avisa (`chegou`) para a página carregar.
  * "Me avise quando abrir": o aviso no celular na hora (useAvisarEspecial.js); só aparece onde o
  * navegador envia avisos.
+ * `previa` (o editor do Admin): sem o voltar, o botão do aviso só de enfeite e sem abrir na hora.
  */
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import HeroPagina from '@/components/HeroPagina.vue'
@@ -19,6 +20,7 @@ import { temaPorId } from '@/utils/temas'
 
 const props = defineProps({
   pagina: { type: Object, required: true }, // { slug, titulo, subtitulo, desde, tema, fundo }
+  previa: { type: Boolean, default: false },
 })
 const emit = defineEmits(['voltar', 'chegou'])
 
@@ -31,6 +33,7 @@ const aviso = useAvisarEspecial(() => props.pagina.slug)
 const MAX_ESPERA = 2 ** 31 - 1
 let espera = 0
 onMounted(() => {
+  if (props.previa) return
   const falta = props.pagina.desde - Date.now() + 2000 // 2 s de folga: o relógio do aparelho e o do banco
   if (falta < MAX_ESPERA) espera = window.setTimeout(() => emit('chegou'), Math.max(falta, 0))
 })
@@ -40,7 +43,7 @@ onBeforeUnmount(() => window.clearTimeout(espera))
 <template>
   <div class="pagina-especial" :class="{ 'destaque-local': tema }" :style="estilo">
     <HeroPagina :cena="pagina.fundo">
-      <button class="banner-pagina-voltar d-inline-flex align-center gap-sx p-0" type="button" @click="emit('voltar')">
+      <button v-if="!previa" class="banner-pagina-voltar d-inline-flex align-center gap-sx p-0" type="button" @click="emit('voltar')">
         <IconeApp nome="seta-esquerda" />Voltar
       </button>
       <span class="banner-pagina-rotulo d-inline-flex align-center gap-sx">
@@ -58,7 +61,7 @@ onBeforeUnmount(() => window.clearTimeout(espera))
           v-if="aviso.pode"
           class="btn-principal"
           type="button"
-          :disabled="aviso.pedido.value || aviso.enviando.value"
+          :disabled="previa || aviso.pedido.value || aviso.enviando.value"
           :aria-busy="aviso.enviando.value || undefined"
           @click="aviso.pedir()"
         >

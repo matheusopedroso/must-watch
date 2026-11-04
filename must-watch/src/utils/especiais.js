@@ -543,7 +543,7 @@ export function agendaDosEspeciais(especiais = [], agora = Date.now()) {
   const agenda = { especiais: {}, destaque: null, paginas: {} }
   for (const e of agendadosEmOrdem(especiais, agora)) {
     if (slugValido(e.slug) && e.titulo) {
-      agenda.paginas[e.slug] = { titulo: e.titulo, subtitulo: e.subtitulo || '', desde: e.publicarEm, tema: temaPorId(e.tema) ? e.tema : null, fundo: fundoDoEspecial(e) }
+      agenda.paginas[e.slug] = paginaEmBreve(e)
     }
     if (e.tema && slugValido(e.slug) && !agenda.especiais[e.tema]) agenda.especiais[e.tema] = { slug: e.slug, desde: e.publicarEm }
     const painel = agenda.destaque ? null : painelDaInicio(e, chaveDoDia(e.publicarEm))
@@ -551,6 +551,9 @@ export function agendaDosEspeciais(especiais = [], agora = Date.now()) {
   }
   return agenda
 }
+
+/* o que o "Em breve" mostra de um especial agendado (vai no índice; o editor usa na prévia) */
+export const paginaEmBreve = (e) => ({ titulo: e.titulo, subtitulo: e.subtitulo || '', desde: e.publicarEm, tema: temaPorId(e.tema) ? e.tema : null, fundo: fundoDoEspecial(e) })
 
 /* o "Em breve" de um especial agendado (do índice), enquanto a hora não chega → { slug, titulo, … } | null */
 export function emBreveDoEspecial(ajuste, slug, agora = Date.now()) {
