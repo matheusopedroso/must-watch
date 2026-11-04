@@ -7,6 +7,8 @@
  *     const cartao = useCartaoLista(() => ({ nome, itens, capaChave, banner, dono, ehDono }))
  *   franquia e coleção (colecao/PaginaColecao)    dados em utils/cartaoColecao.js
  *     const cartao = useCartaoColecao(() => ({ tipo, nome, itens, fundo, numerada, resumo }))
+ *   página especial (especial/PaginaEspecial)      dados em utils/cartaoEspecial.js
+ *     const cartao = useCartaoEspecial(() => ({ especial, titulos, progresso }))
  *
  *   cartao.pode / cartao.abrir() / cartao.gerar({ aoAndar })   // o `gerador` do modal
  *
@@ -20,9 +22,11 @@ import { imagem, imagemFundo } from '@/services/tmdb/imagens'
 import { corDoDestaque, destaqueAplicado } from '@/utils/aparencia'
 import { dadosDaLista, temCartaoLista } from '@/utils/cartaoLista'
 import { dadosDaColecao } from '@/utils/cartaoColecao'
+import { dadosDoEspecial } from '@/utils/cartaoEspecial'
 
 export const useCartaoLista = (entrada) => useCartaoComPosteres((extra) => dadosDaLista({ ...entrada(), ...extra }))
 export const useCartaoColecao = (entrada) => useCartaoComPosteres((extra) => dadosDaColecao({ ...entrada(), ...extra }))
+export const useCartaoEspecial = (entrada) => useCartaoComPosteres((extra) => dadosDoEspecial({ ...entrada(), ...extra }))
 
 /* montar({ jaVi, perfil, cor }) → os dados do desenho (a forma de dadosDaLista) */
 function useCartaoComPosteres(montar) {

@@ -333,6 +333,27 @@ test('a contagem chega: "É hoje!" por 24 h, depois some', () => {
   assert.equal('hoje' in limparEspecial({ contagem: { ate, hoje: '' } }).contagem, false)
 })
 
+test('imagem para postar: os dados do desenho (a forma do cartão da lista)', async () => {
+  const { dadosDoEspecial, linhaDaContagem } = await import('../src/utils/cartaoEspecial.js')
+  const agora = Date.parse('2026-11-03T12:00:00-03:00')
+  const titulos = Array.from({ length: 8 }, (_, i) => ({ chave: `filme:${i}`, tipo: 'filme', id: i, titulo: `T${i}`, poster: `/p${i}.jpg`, fundo: i === 2 ? '/f2.jpg' : null }))
+  const especial = { titulo: 'Natal na voz', tema: 'natal', contagem: { ate: '2026-12-24T20:00:00-03:00' }, secoes: [] }
+  const d = dadosDoEspecial({ especial, titulos, progresso: { vistos: 3, total: 8 }, perfil: { nome: 'Ana' }, cor: 'rgb(1, 2, 3)', agora })
+  assert.equal(d.sobre, 'ESPECIAL MUST WATCH')
+  assert.equal(d.linha, '8 filmes · faltam 51 dias')
+  assert.deepEqual(d.progresso, { vistos: 3, total: 8, pct: 38, texto: 'Já vi 3 de 8' })
+  assert.equal(d.cena, '/f2.jpg') // sem a escolhida: a do 1º título com uma
+  assert.equal(d.cor, 'rgb(236, 104, 104)') // a do tema, não a de quem posta
+  assert.equal(d.pessoa, 'Ana')
+  assert.ok(d.posteres.length > 0)
+  assert.equal(dadosDoEspecial({ especial: { ...especial, tema: null }, titulos, agora }).cor, null)
+  assert.equal(dadosDoEspecial({ especial, titulos: [], agora }), null)
+  assert.equal(linhaDaContagem({ ate: '2026-12-24T20:00:00-03:00' }, Date.parse('2026-12-24T21:00:00-03:00')), 'é hoje!')
+  assert.equal(linhaDaContagem({ ate: '2026-12-24T20:00:00-03:00' }, Date.parse('2026-12-24T15:30:00-03:00')), 'faltam 4 h')
+  assert.equal(linhaDaContagem({ ate: '2026-12-24T20:00:00-03:00' }, Date.parse('2026-12-30T00:00:00-03:00')), '')
+  assert.equal(linhaDaContagem(null), '')
+})
+
 test('contagemDoTema: a próxima data de cada tema', () => {
   const nov = Date.parse('2026-11-03T12:00:00-03:00')
   assert.deepEqual(contagemDoTema('natal', nov), { rotulo: 'Faltam para o Natal', ate: '2026-12-24T20:00:00-03:00' })

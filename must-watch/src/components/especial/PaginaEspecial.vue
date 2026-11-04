@@ -6,7 +6,7 @@
  *   components/admin/especiais/EditorEspecial.vue  a aba "Visualizar" do editor (`previa`: sem o
  *                                                  voltar e o compartilhar, e o banner sem subir
  *                                                  por baixo do menu)
- * No banner, a Roleta sorteia um dos títulos à vista (com os filtros), como nas listas.
+ * No banner, a imagem para postar (utils/cartaoEspecial.js, o desenho do cartão da lista) e a Roleta, que sorteia um dos títulos à vista (com os filtros), como nas listas.
  * O banner alterna as cenas dos títulos da página (HeroPagina.vue → `cenas`), e a página inteira
  * leva o tom da cena da vez (AmbienteCena.vue), a transição do banner para o resto.
  * A barra de filtros (FiltrosEspecial.vue: status, dublagem, streaming e a ordem, na URL) e o
@@ -32,6 +32,8 @@ import { useAutomaticosDoEspecial } from '@/composables/useAutomaticosDoEspecial
 import ProgressoBanner from '@/components/banner/ProgressoBanner.vue'
 import { useHistoricoStore } from '@/stores/historico'
 import { useObrasDubladas } from '@/composables/useObrasDubladas'
+import { useCartaoEspecial } from '@/composables/useCartaoLista'
+import { nomeDeArquivo } from '@/utils/cartaoCompartilhar'
 import { cenasDoEspecial, estiloDoTema, fundoDoEspecial, progressoDoEspecial, secaoTemConteudo, titulosDoEspecial } from '@/utils/especiais'
 import { plural } from '@/utils/numeros'
 import { situacaoDoBolao } from '@/utils/bolao'
@@ -70,6 +72,10 @@ provide(CHAVE_FILTROS, filtros)
 const visiveisNaPagina = computed(() => filtros.aplicar(titulosDaPagina.value))
 const semNadaFiltrado = computed(() => filtros.algumFiltro.value && !filtros.esperando.value
   && titulosDaPagina.value.length > 0 && !visiveisNaPagina.value.length)
+
+// a imagem para postar (o desenho do cartão da lista e da coleção): só baixa no primeiro clique
+const ModalCartaoCompartilhar = defineAsyncComponent(() => import('@/components/ModalCartaoCompartilhar.vue'))
+const cartao = useCartaoEspecial(() => ({ especial: props.especial, titulos: titulosDaPagina.value, progresso: progresso.value }))
 
 // a Roleta (components/ModalRoleta.vue): o código só baixa quando alguém gira
 const ModalRoleta = defineAsyncComponent(() => import('@/components/ModalRoleta.vue'))
@@ -126,6 +132,9 @@ const rotulo = computed(() => (props.especial.publicada ? 'Especial Must Watch' 
         <button v-if="!previa && visiveisNaPagina.length > 1" class="chip roleta d-flex align-center gap-sx" type="button" @click="abrirRoleta">
           <IconeApp nome="roleta" /> Roleta
         </button>
+        <button v-if="!previa && cartao.pode.value" class="btn-secundario" type="button" title="Imagem para postar" @click="cartao.abrir()">
+          <IconeApp nome="imagem" />Imagem
+        </button>
         <button class="btn-principal" type="button" :disabled="previa" @click="emit('compartilhar')">
           <IconeApp nome="compartilhar" />Compartilhar
         </button>
@@ -143,6 +152,15 @@ const rotulo = computed(() => (props.especial.publicada ? 'Especial Must Watch' 
 
     <!-- os filtros (status, dublagem, streaming), o Pôster | Cena e a ordem: valem para todas as
          seções de títulos. A barra já tem a largura do conteúdo, por isso fica fora do bloco -->
+    <ModalCartaoCompartilhar
+      v-if="cartao.jaAbriu.value"
+      :aberto="cartao.aberto.value"
+      :dados="cartao.dados.value"
+      :gerador="cartao.gerar"
+      :nome-do-arquivo="nomeDeArquivo('especial', especial.titulo)"
+      descricao="O especial, quanto você já viu e os primeiros pôsteres — numa imagem para postar."
+      @fechar="cartao.aberto.value = false"
+    />
     <ModalRoleta v-if="roletaMontada" :aberto="roletaAberta" :itens="visiveisNaPagina" :nome="especial.titulo" @fechar="roletaAberta = false" />
     <FiltrosEspecial v-if="comTitulos" v-model:formato="formato" :titulo="especial.titulo" />
     <div class="largura-conteudo">
