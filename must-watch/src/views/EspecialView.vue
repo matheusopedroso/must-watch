@@ -7,18 +7,19 @@
  * a leitura, o SEO, o voltar e o compartilhar.
  * Agendada e antes da hora, a página não abre (firestore.rules): no lugar do "não encontrado", o
  * "Em breve" com a contagem (EmBreveEspecial.vue), pelo índice do tema que o app já lê. Na hora,
- * carrega a página.
+ * carrega a página; se ela ainda não abrir (o relógio do aparelho adiantado), tenta de novo, até 3
+ * vezes a cada 5 s, mostrando o carregando — sem cair no "não encontrada".
  * Custo: 1 leitura (especiais/{slug}, guardada 30 min no aparelho) + o TMDB das seções automáticas.
  * Sem a página, o índice do tema (o do aparelho; se nele não houver o "Em breve", 1 leitura nova).
  */
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import PaginaEspecial from '@/components/especial/PaginaEspecial.vue'
 import EmBreveEspecial from '@/components/especial/EmBreveEspecial.vue'
 import { carregarEspecial } from '@/repositorios/especiais'
 import { useCompartilhar } from '@/composables/useCompartilhar'
-import { emBreveDoEspecial, estaNoAr, fundoDoEspecial } from '@/utils/especiais'
+import { acabouDeAbrir, emBreveDoEspecial, estaNoAr, fundoDoEspecial } from '@/utils/especiais'
 import { useTemaStore } from '@/stores/tema'
 import { definirSeo, seoNaoEncontrado } from '@/utils/seo'
 import { imagemCompleta } from '@/utils/textosSeo'
@@ -32,13 +33,12 @@ const especial = ref(null)
 const emBreve = ref(null)
 const erro = ref(null)
 
-/* agendada? o "Em breve" do índice do aparelho; sem ele lá, o índice novo (o admin pode ter agendado agora) */
-async function procurarEmBreve(slug) {
-  await tema.carregar()
-  return emBreveDoEspecial(tema.ajuste, slug) || (await tema.carregar({ forcar: true }), emBreveDoEspecial(tema.ajuste, slug))
-}
+const MAX_TENTATIVAS = 3
+let novaTentativa = 0
+onBeforeUnmount(() => window.clearTimeout(novaTentativa))
 
-async function abrir(slug, { forcar = false } = {}) {
+async function abrir(slug, { forcar = false, tentativa = 0 } = {}) {
+  window.clearTimeout(novaTentativa)
   especial.value = null
   emBreve.value = null
   erro.value = null
@@ -50,8 +50,20 @@ async function abrir(slug, { forcar = false } = {}) {
       seo(dados)
       return
     }
-    const breve = await procurarEmBreve(String(slug || ''))
+    // agendada? o "Em breve" do índice do aparelho
+    await tema.carregar()
     if (route.params.slug !== slug) return
+    let breve = emBreveDoEspecial(tema.ajuste, slug)
+    if (!breve && acabouDeAbrir(tema.ajuste, slug) && tentativa < MAX_TENTATIVAS) {
+      novaTentativa = window.setTimeout(() => abrir(slug, { forcar: true, tentativa: tentativa + 1 }), 5000)
+      return // fica no carregando
+    }
+    // sem ele no índice do aparelho: o índice novo (o admin pode ter agendado agora)
+    if (!breve) {
+      await tema.carregar({ forcar: true })
+      if (route.params.slug !== slug) return
+      breve = emBreveDoEspecial(tema.ajuste, slug)
+    }
     if (breve) {
       emBreve.value = breve
       definirSeo({ titulo: `${breve.titulo} (em breve) | Must Watch`, descricao: breve.subtitulo || `${breve.titulo}: em breve no Must Watch.`, imagem: imagemCompleta(breve.fundo, 'w1280'), robots: 'noindex,follow' })

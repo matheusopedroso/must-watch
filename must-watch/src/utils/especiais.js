@@ -558,6 +558,16 @@ export function emBreveDoEspecial(ajuste, slug, agora = Date.now()) {
   return p?.titulo && Number.isInteger(p.desde) && p.desde > agora ? { slug, ...p } : null
 }
 
+/*
+ * Acabou de abrir (o "Em breve" do índice passou da hora há menos de `margem`): se a página ainda não
+ * abriu, é o relógio do aparelho adiantado em relação ao do banco — vale tentar de novo, e não
+ * dizer "não encontrada".
+ */
+export function acabouDeAbrir(ajuste, slug, agora = Date.now(), margem = 2 * 60_000) {
+  const p = slugValido(slug) ? ajuste?.agenda?.paginas?.[slug] : null
+  return Boolean(p && Number.isInteger(p.desde) && p.desde <= agora && p.desde > agora - margem)
+}
+
 /* um agendado do índice que já chegou na hora */
 const chegou = (item, agora) => Boolean(item && Number.isInteger(item.desde) && item.desde <= agora)
 

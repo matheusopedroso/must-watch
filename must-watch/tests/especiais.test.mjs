@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  MAX_SECOES, MAX_TITULOS, agendaDosEspeciais, campoDeBrasilia, copiaDoEspecial, contarSituacoes, contagemAdiante, emBreveDoEspecial, estaNoAr, lembrarRecolhidas, situacaoDoEspecial, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
+  MAX_SECOES, MAX_TITULOS, agendaDosEspeciais, campoDeBrasilia, copiaDoEspecial, acabouDeAbrir, contarSituacoes, contagemAdiante, emBreveDoEspecial, estaNoAr, lembrarRecolhidas, situacaoDoEspecial, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
   idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais,
   adicionarTitulos, momentoDaContagem, obrasNaPagina, maximoDaSecao, progressoDoEspecial, titulosDoEspecial, destaqueDosEspeciais, destaqueValendo, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
@@ -542,4 +542,14 @@ test('contarSituacoes: só as que existem, com quantos, na ordem No ar, Agendado
   ]
   assert.deepEqual(contarSituacoes(lista, agora).map((s) => [s.id, s.total]), [['agendado', 1], ['rascunho', 2]])
   assert.deepEqual(contarSituacoes([], agora), [])
+})
+
+test('acabouDeAbrir: o Em breve que passou da hora há pouco (vale tentar de novo)', () => {
+  const desde = Date.parse('2026-12-01T00:00:00-03:00')
+  const ajuste = { agenda: { paginas: { natal: { titulo: 'Natal', desde } } } }
+  assert.equal(acabouDeAbrir(ajuste, 'natal', desde - 1000), false) // ainda não chegou: é o Em breve
+  assert.equal(acabouDeAbrir(ajuste, 'natal', desde + 30_000), true)
+  assert.equal(acabouDeAbrir(ajuste, 'natal', desde + 3 * 60_000), false) // faz tempo: não é o relógio
+  assert.equal(acabouDeAbrir(ajuste, 'outro', desde + 30_000), false)
+  assert.equal(acabouDeAbrir(null, 'natal', desde), false)
 })
