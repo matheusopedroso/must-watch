@@ -1,0 +1,119 @@
+# Verifica e publica o Must Watch (o app fica na pasta must-watch/ deste repositório).
+#
+# A cada push e pull request: lint, testes e build — o mesmo que o "npm run deploy" roda antes de
+# subir, para pegar código quebrado que passou na máquina de quem escreveu.
+# Na main, se passar: publica no Firebase o site, as regras e os índices do Firestore — e as
+# Cloud Functions só quando algo delas mudou (a pasta functions/ ou o functions/gerado/, que o
+# build:funcoes refaz a partir de src/utils/paraServidor.js). Um deploy por vez, sem cancelar o
+# que já começou. "Run workflow" (na aba Actions) publica tudo, functions inclusive.
+#
+# Segredos (GitHub → Settings → Secrets and variables → Actions):
+#   FIREBASE_SERVICE_ACCOUNT  a chave JSON da conta de serviço de deploy (Google Cloud)
+#   ENV_PRODUCAO              as linhas VITE_… do .env.local, sem o VITE_APPCHECK_DEBUG_TOKEN
+# Sem a chave, só verifica (avisa que não publicou).
+name: CI e deploy
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'deploy-producao' || github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: must-watch
+
+jobs:
+  verificar-e-publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NA_MAIN: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+      TEM_CHAVE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # para comparar com o push anterior (mudou algo nas functions?)
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            must-watch/package-lock.json
+            must-watch/functions/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Instalar dependências das functions
+        # os testes do servidor (bolão, guardas, editores…) carregam o código das functions
+        working-directory: must-watch/functions
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Testes
+        run: npm test
+        env:
+          TZ: America/Sao_Paulo
+
+      - name: Publicar?
+        id: publicar
+        run: |
+          if [ "$NA_MAIN" != "true" ]; then echo "sim=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$TEM_CHAVE" != "true" ]; then
+            echo "::warning::Sem o segredo FIREBASE_SERVICE_ACCOUNT: só verifiquei, não publiquei."
+            echo "sim=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "sim=true" >> "$GITHUB_OUTPUT"
+
+      - name: Variáveis do site (.env.production.local)
+        if: steps.publicar.outputs.sim == 'true'
+        env:
+          ENV_PRODUCAO: ${{ secrets.ENV_PRODUCAO }}
+        run: |
+          if [ -z "$ENV_PRODUCAO" ]; then echo "::error::Falta o segredo ENV_PRODUCAO (as linhas VITE_ do .env.local)."; exit 1; fi
+          printf '%s\n' "$ENV_PRODUCAO" > .env.production.local
+
+      - name: Build
+        # nos pull requests, sem as variáveis: só confere que compila
+        run: npm run build
+
+      - name: Mudou algo nas functions?
+        if: steps.publicar.outputs.sim == 'true'
+        id: functions
+        env:
+          ANTES: ${{ github.event.before }}
+          EVENTO: ${{ github.event_name }}
+        run: |
+          npm run build:funcoes
+          mudou=false
+          if [ "$EVENTO" = "workflow_dispatch" ] || [ -z "$ANTES" ] || [ "$ANTES" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
+            mudou=true
+          elif ! git diff --quiet "$ANTES" "$GITHUB_SHA" -- functions; then
+            mudou=true
+          elif [ -n "$(git status --porcelain -- functions/gerado)" ]; then
+            mudou=true # o paraServidor.js mudou e o gerado não foi junto
+          fi
+          echo "mudou=$mudou" >> "$GITHUB_OUTPUT"
+          echo "Functions: $([ "$mudou" = true ] && echo 'vão subir' || echo 'sem mudança, ficam como estão')"
+
+      - uses: google-github-actions/auth@v2
+        if: steps.publicar.outputs.sim == 'true'
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Publicar no Firebase
+        if: steps.publicar.outputs.sim == 'true'
+        env:
+          FUNCTIONS: ${{ steps.functions.outputs.mudou }}
+        run: |
+          alvos="hosting:mustwatch,firestore:rules,firestore:indexes"
+          if [ "$FUNCTIONS" = "true" ]; then alvos="$alvos,functions"; fi
+          echo "Publicando: $alvos"
+          npx --yes firebase-tools@15 deploy --only "$alvos" --non-interactive
