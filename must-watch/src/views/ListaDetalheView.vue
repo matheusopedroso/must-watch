@@ -321,7 +321,7 @@ async function excluir() {
     <BarraFiltros v-if="itens.length">
       <FiltroStatus v-model="status" :opcoes="opcoesStatus" />
       <span class="divisor-filtros" aria-hidden="true" />
-      <ChipDublagem v-model="dublagem.ativo" />
+      <ChipDublagem v-model="dublagem.ativo" :carregando="dublagem.esperando" />
       <template #direita>
         <SeletorFormato v-model="formato" />
         <BotaoOrdenar v-if="itens.length > 1" :atual="infoDaOrdem(ordem).rotulo" :ativo="ordem !== 'manual'" @click="ordensAbertas = true" />
@@ -333,7 +333,9 @@ async function excluir() {
     <!-- os mesmos cartões da Início (formato e tamanho de Perfil → Aparência). No Quero ver, o
          coração já tira da lista; nas suas listas, o × no canto (com "Desfazer") -->
     <!-- a posição (#1, #2…) só faz sentido na ordem da própria lista -->
-    <GradeMidias v-if="itens.length" :midias="visiveisComCena" :formato-escolhido="formato" :removivel="!ehQueroVer" com-ocultos :min-colunas="4" :mostrar-posicao="numerada && ordem === 'manual'" :status-de="statusDe" :saida-de="saidaDe" @remover="remover" />
+    <!-- o "Com dublagem" esperando o índice: os cartões em branco, em vez da grade sumir -->
+    <GradeMidias v-if="itens.length && dublagem.esperando" :esqueletos="Math.min(itens.length, 12)" :formato-escolhido="formato" :min-colunas="4" />
+    <GradeMidias v-else-if="itens.length" :midias="visiveisComCena" :formato-escolhido="formato" :removivel="!ehQueroVer" com-ocultos :min-colunas="4" :mostrar-posicao="numerada && ordem === 'manual'" :status-de="statusDe" :saida-de="saidaDe" @remover="remover" />
 
     <EstadoVazio
       v-else

@@ -184,7 +184,7 @@ onMounted(carregarEmAlta)
         {{ f.rotulo }}
       </button>
       <!-- só faz sentido onde há títulos (Tudo, Filmes, Séries e Termos) -->
-      <ChipDublagem v-if="mostraMidias(filtro) || filtro === 'termo'" v-model="dublagem.ativo" />
+      <ChipDublagem v-if="mostraMidias(filtro) || filtro === 'termo'" v-model="dublagem.ativo" :carregando="dublagem.esperando" />
     </div>
   </div>
 
@@ -222,6 +222,9 @@ onMounted(carregarEmAlta)
     <!-- filmes e séries no topo; as pessoas logo depois, ou antes quando a busca é o nome de alguém
          e de nenhum título ("Wendel Bezerra", "Goku"): utils/busca.js → pessoasPrimeiro -->
     <PessoasDaBusca v-if="pessoasAntes" v-bind="pessoasDaBusca" />
+
+    <!-- o "Com dublagem" esperando o índice: os cartões em branco, em vez dos títulos sumirem -->
+    <GradeMidias v-if="mostraMidias(filtro) && dublagem.esperando" densidade-fixa="padrao" :esqueletos="6" />
 
     <section v-if="mostrar('filme') && filmesVisiveis.length" class="busca-grupo">
       <p class="busca-secao">Filmes</p>

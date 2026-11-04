@@ -210,7 +210,7 @@ function tentarDeNovo(chave) {
     </template>
     <template #direita>
       <BotaoStreamings v-if="!ehVod && !ehCinema" />
-      <ChipDublagem v-model="dublagem.ativo" />
+      <ChipDublagem v-model="dublagem.ativo" :carregando="dublagem.esperando" />
       <RouterLink :to="{ name: 'premios' }" class="chip link-premios d-inline-flex align-center gap-sx" title="Indicados e vencedores das premiações">
         <IconeApp nome="trofeu" />Premiações
       </RouterLink>
