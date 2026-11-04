@@ -2,7 +2,7 @@
 /*
  * Admin → Especiais → o editor de uma página especial (utils/especiais.js): título e endereço,
  * subtítulo, texto de abertura, o tema (as cores da página e o link da faixa do tema na Início),
- * a contagem regressiva, a chamada do bolão, o destaque na Início, a cena do topo (EscolhaCena.vue), se está no ar e as
+ * a contagem regressiva, a chamada do bolão, o título em destaque, o destaque na Início, a cena do topo (EscolhaCena.vue), se está no ar e as
  * seções (SecaoEspecialEditor.vue). "Visualizar" mostra a página como vai ficar
  * (components/especial/PaginaEspecial.vue, a mesma da página de verdade), sem salvar.
  * Quem salva é o composable (useEspeciaisAdmin.js); aqui só o formulário.
@@ -13,12 +13,14 @@ import IconeApp from '@/components/IconeApp.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import SecaoEspecialEditor from './SecaoEspecialEditor.vue'
 import EscolhaCena from './EscolhaCena.vue'
+import CampoBusca from './CampoBusca.vue'
+import { imagem } from '@/services/tmdb/imagens'
 import PaginaEspecial from '@/components/especial/PaginaEspecial.vue'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { TEMAS } from '@/utils/temas'
 import { SITE } from '@/utils/dominio'
 import {
-  MAX_SECOES, MAX_TEXTO, campoDeBrasilia, contagemDoTema, isoDeBrasilia, limparEspecial, linkDoEspecial, moverSecao, novaSecao, secaoTemConteudo, slugDoTitulo,
+  MAX_SECOES, MAX_TEXTO, campoDeBrasilia, contagemDoTema, isoDeBrasilia, MAX_TEXTO_DESTAQUE, itemManual, limparEspecial, linkDoEspecial, moverSecao, novaSecao, secaoTemConteudo, slugDoTitulo,
 } from '@/utils/especiais'
 import { chaveDoDia } from '@/utils/datas'
 
@@ -58,6 +60,18 @@ const trocarSecao = (i, nova) => atualizar({ secoes: secoes.value.map((s, j) => 
 const moverDe = (i, passo) => atualizar({ secoes: moverSecao(secoes.value, i, passo) })
 const removerSecao = (i) => atualizar({ secoes: secoes.value.filter((_, j) => j !== i) })
 const adicionarSecao = (tipo) => atualizar({ secoes: [...secoes.value, novaSecao(tipo)] })
+
+/* o título em destaque: um dos da página ou qualquer outro (busca no TMDB) */
+function escolherDestaque(m) {
+  const item = itemManual(m)
+  if (item) atualizar({ emDestaque: item })
+}
+async function buscarTitulos(texto) {
+  const { buscar } = await import('@/services/tmdb/busca')
+  return (await buscar(texto)).midias.map((m) => ({
+    id: m.chave, nome: m.titulo, sub: [m.tipo === 'serie' ? 'Série' : 'Filme', m.ano].filter(Boolean).join(' · '), imagem: m.poster, valor: m,
+  }))
+}
 
 /* o destaque na Início usa a primeira seção de títulos com algo */
 const temSecaoDeTitulos = computed(() => secoes.value.some((s) => s.tipo !== 'vozes' && secaoTemConteudo(s)))
@@ -154,6 +168,26 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
       </span>
 
       <div class="d-grid gap-sx">
+        <span class="rotulo">Título em destaque (opcional)</span>
+        <small class="aviso">Um bloco grande antes das seções: a cena, o "por que ver", onde assistir e o Quero ver.</small>
+        <div v-if="especial.emDestaque" class="d-flex align-center gap-sx">
+          <img v-if="especial.emDestaque.poster" class="poster-destaque radius-sx" :src="imagem(especial.emDestaque.poster, 'c')" alt="" />
+          <strong class="m-r-auto">{{ especial.emDestaque.titulo }}<small class="aviso"> · {{ especial.emDestaque.ano }}</small></strong>
+          <button class="btn-secundario pequeno" type="button" @click="atualizar({ emDestaque: null })">Tirar</button>
+        </div>
+        <template v-else>
+          <div v-if="titulosDaPagina.length" class="d-flex flex-wrap gap-sx" role="list" aria-label="Títulos da página">
+            <button v-for="t in titulosDaPagina.slice(0, 12)" :key="t.chave" type="button" class="chip" role="listitem" @click="escolherDestaque(t)">{{ t.titulo }}</button>
+          </div>
+          <CampoBusca :buscar="buscarTitulos" rotulo="Buscar o título em destaque" placeholder="Ou busque outro título…" imagens="poster" fechar-ao-escolher @escolher="escolherDestaque" />
+        </template>
+        <label v-if="especial.emDestaque" class="d-grid gap-sx">
+          <span class="rotulo">Por que ver ({{ (especial.emDestaque.texto || '').length }}/{{ MAX_TEXTO_DESTAQUE }}; sem ele, vale a sinopse)</span>
+          <textarea class="campo" rows="2" :maxlength="MAX_TEXTO_DESTAQUE" :value="especial.emDestaque.texto || ''" placeholder="O slasher que criou as regras do gênero — e a trilha que ninguém esquece." @input="atualizar({ emDestaque: { ...especial.emDestaque, texto: $event.target.value } })" />
+        </label>
+      </div>
+
+      <div class="d-grid gap-sx">
         <span class="d-flex align-center gap-sx">
           <Interruptor :model-value="Boolean(especial.naInicio)" rotulo="Destacar na Início" @update:model-value="atualizar({ naInicio: $event ? { ate: null } : null })" />
           <span>Destacar na Início</span>
@@ -227,6 +261,7 @@ textarea.campo { resize: vertical; font: inherit; }
 .moldura-previa { overflow: hidden; border: 1px solid rgba(var(--cream-rgb), 0.1); background: var(--ink); }
 .link { overflow-wrap: anywhere; }
 .alerta { color: var(--erro-vivo); }
+.poster-destaque { width: 40px; aspect-ratio: 2 / 3; object-fit: cover; }
 .erros { padding-left: 16px; color: var(--erro-vivo); font-size: 13px; }
 .rodape { position: sticky; bottom: 0; z-index: 2; background: rgba(var(--ink-rgb), 0.94); backdrop-filter: blur(12px); }
 .perigo { color: var(--erro-vivo); }

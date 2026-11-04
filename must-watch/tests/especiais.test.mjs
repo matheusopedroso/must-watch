@@ -189,6 +189,16 @@ test('destaque na Início: o publicado mais recente, valendo hoje, com uma seç�
   assert.equal(destaqueValendo(null, agora), null)
 })
 
+test('o título em destaque: o título, com o "por que ver" opcional', () => {
+  const m = { chave: 'filme:948', tipo: 'filme', id: 948, titulo: 'Halloween', poster: '/p.jpg', fundo: '/f.jpg', ano: '1978', sinopse: 'longa' }
+  assert.deepEqual(limparEspecial({ emDestaque: m }).emDestaque, { chave: 'filme:948', tipo: 'filme', id: 948, titulo: 'Halloween', poster: '/p.jpg', fundo: '/f.jpg', ano: '1978' })
+  assert.equal(limparEspecial({ emDestaque: { ...m, texto: '  O slasher   que criou as regras ' } }).emDestaque.texto, 'O slasher que criou as regras')
+  assert.equal(limparEspecial({ emDestaque: { ...m, texto: 'x'.repeat(400) } }).emDestaque.texto.length, 240)
+  assert.equal(limparEspecial({ emDestaque: { titulo: 'sem chave' } }).emDestaque, null)
+  assert.equal(limparEspecial({}).emDestaque, null)
+  assert.match(ler('src/components/especial/PaginaEspecial.vue'), /<DestaqueEspecial v-if="especial\.emDestaque" :item="especial\.emDestaque" \/>/)
+})
+
 test('naInicio no banco: { ate } ou null', () => {
   assert.equal(limparEspecial({}).naInicio, null)
   assert.deepEqual(limparEspecial({ naInicio: { ate: '2026-12-25' } }).naInicio, { ate: '2026-12-25' })

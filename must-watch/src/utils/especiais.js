@@ -4,7 +4,8 @@
  * Só regra, sem rede. Testes em tests/especiais.test.mjs.
  *
  * No banco (só o admin grava; firestore.rules):
- *   especiais/{slug}  { slug, titulo, subtitulo, texto, tema, publicada, contagem, bolao, fundo, naInicio, secoes[] }
+ *   especiais/{slug}  { slug, titulo, subtitulo, texto, tema, publicada, contagem, bolao, fundo, naInicio,
+ *                       emDestaque (o título em destaque, com o "por que ver"), secoes[] }
  *   indices/tema      { …o ajuste do tema, especiais: { [temaId]: slug }, destaque } — a faixa do tema
  *                     na Início leva ao especial do tema, e o especial em destaque ganha o painel dele
  *                     na Início (FaixaEspecialInicio.vue), sem nenhuma leitura a mais: stores/tema.js
@@ -161,6 +162,15 @@ function limparContagem(c) {
 
 /* em destaque na Início: { ate } (o último dia, inclusive; null = até desligar) | null (não) */
 const DIA = /^\d{4}-\d{2}-\d{2}$/
+/* o título em destaque na página: o título (como os à mão) e o "por que ver" do admin (opcional) */
+export const MAX_TEXTO_DESTAQUE = 240
+function limparEmDestaque(d) {
+  const item = itemManual(d)
+  if (!item) return null
+  const porQue = texto(d.texto, MAX_TEXTO_DESTAQUE)
+  return porQue ? { ...item, texto: porQue } : item
+}
+
 function limparNaInicio(n) {
   if (!n || typeof n !== 'object') return null
   return { ate: DIA.test(n.ate || '') ? n.ate : null }
@@ -179,6 +189,7 @@ export function limparEspecial(e = {}) {
     bolao: Boolean(e.bolao),
     fundo: typeof e.fundo === 'string' && e.fundo.startsWith('/') ? e.fundo : null,
     naInicio: limparNaInicio(e.naInicio),
+    emDestaque: limparEmDestaque(e.emDestaque),
     secoes: lista(e.secoes, MAX_SECOES, limparSecao),
   }
 }

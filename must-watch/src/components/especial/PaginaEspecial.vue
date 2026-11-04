@@ -1,7 +1,7 @@
 <script setup>
 /*
  * O corpo de uma página especial (utils/especiais.js): o banner, o texto de abertura, a contagem
- * regressiva, a chamada do bolão e as seções. Quem usa:
+ * regressiva, a chamada do bolão, o título em destaque (DestaqueEspecial.vue) e as seções. Quem usa:
  *   views/EspecialView.vue                       a página de verdade (/especial/:slug)
  *   components/admin/especiais/EditorEspecial.vue  a aba "Visualizar" do editor (`previa`: sem o
  *                                                  voltar e o compartilhar, e o banner sem subir
@@ -21,6 +21,7 @@ import IconeApp from '@/components/IconeApp.vue'
 import FiguraTema from '@/components/tema/FiguraTema.vue'
 import ChamadaBolao from '@/components/bolao/ChamadaBolao.vue'
 import ContagemEspecial from './ContagemEspecial.vue'
+import DestaqueEspecial from './DestaqueEspecial.vue'
 import SecaoEspecial from './SecaoEspecial.vue'
 import FiltrosEspecial from './FiltrosEspecial.vue'
 import { CHAVE_FILTROS, useFiltrosDoEspecial } from '@/composables/useFiltrosDoEspecial'
@@ -122,6 +123,7 @@ const rotulo = computed(() => (props.especial.publicada ? 'Especial Must Watch' 
       </div>
       <ContagemEspecial v-if="especial.contagem?.ate" :rotulo="especial.contagem.rotulo" :ate="especial.contagem.ate" />
       <ChamadaBolao v-if="bolao && (previa || conta.acesso || bolao !== 'fechado')" :ano="anoBolao" :situacao="bolao" />
+      <DestaqueEspecial v-if="especial.emDestaque" :item="especial.emDestaque" />
     </div>
 
     <!-- os filtros (status, dublagem, streaming), o Pôster | Cena e a ordem: valem para todas as
