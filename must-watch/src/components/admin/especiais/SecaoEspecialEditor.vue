@@ -15,6 +15,9 @@
  *               (VozesDoTitulo.vue: quem dubla quem num filme ou série)
  * Os títulos e as vozes mudam de ordem arrastando pela alça (ou com as setas ↑ ↓ nela:
  * useReordenar.js). A alça do cabeçalho é a da seção: quem arrasta é o EditorEspecial.
+ * Recolhida (`recolhida`, quem guarda é o EditorEspecial), fica só o cabeçalho com o título e o
+ * resumo ("4 à mão · automática ligada"): a página com muitas seções cabe na tela e é mais fácil
+ * de reordenar. O que estava aberto (aba, busca) continua lá ao abrir de novo.
  */
 import { computed, ref } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
@@ -29,6 +32,7 @@ import { useFotosDasVozes } from '@/composables/useFotosDasVozes'
 import { useReordenar } from '@/composables/useReordenar'
 import { useUiStore } from '@/stores/ui'
 import { buscarVozes } from '@/utils/cartaoDivulgacao'
+import { plural } from '@/utils/numeros'
 import { moverPara } from '@/utils/reordenar'
 import {
   MAX_PALAVRAS, MAX_TITULOS, MAX_VOZES, MIDIAS, ORDENS, TITULO_VOZES, adicionarTitulos, itemVoz, regraTemFiltro, regraVazia, tiposDaRegra,
@@ -36,10 +40,11 @@ import {
 
 const secao = defineModel('secao', { type: Object, required: true })
 defineProps({
+  recolhida: { type: Boolean, default: false }, // só o cabeçalho, com o resumo
   fundo: { type: String, default: null }, // a cena do topo da página (para marcar a escolhida)
   titulosDaPagina: { type: Array, default: () => [] }, // os escolhidos à mão nas seções (vozes "pelo título")
 })
-const emit = defineEmits(['arrastar', 'teclado', 'remover', 'capa'])
+const emit = defineEmits(['arrastar', 'teclado', 'recolher', 'remover', 'capa'])
 const dubladores = useDubladoresStore()
 const ui = useUiStore()
 
@@ -56,6 +61,14 @@ const abas = computed(() => [
   { id: 'regra', rotulo: 'Automática', info: regraLigada.value ? 'ligada' : '' },
 ])
 const limparRegra = () => atualizar({ regra: regraVazia() })
+
+/* recolhida: o título e o que ela tem, numa linha */
+const nomeRecolhida = computed(() => secao.value.titulo?.trim() || (ehVozes.value ? `Sem título: “${TITULO_VOZES}”` : 'Sem título (em grade)'))
+const resumo = computed(() => {
+  if (ehVozes.value) return vozes.value.length ? plural(vozes.value.length, 'voz', 'vozes') : 'nenhuma voz ainda'
+  const partes = [titulos.value.length ? `${titulos.value.length} à mão` : '', regraLigada.value ? 'automática ligada' : ''].filter(Boolean)
+  return partes.join(' · ') || 'vazia'
+})
 
 /* ─── automática ─── */
 async function buscarPalavras(texto) {
@@ -188,14 +201,29 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
         @pointerdown="emit('arrastar', $event)"
         @keydown="emit('teclado', $event)"
       ><IconeApp nome="arrastar" /></button>
+      <button
+        class="botao-icone recolher"
+        :class="{ fechada: recolhida }"
+        type="button"
+        :aria-expanded="!recolhida"
+        :aria-label="recolhida ? 'Abrir a seção' : 'Recolher a seção'"
+        :title="recolhida ? 'Abrir' : 'Recolher'"
+        @click="emit('recolher')"
+      ><IconeApp nome="seta-baixo" /></button>
       <span class="tipo">{{ ehVozes ? 'Dubladores' : 'Títulos' }}</span>
-      <div v-if="!ehVozes" class="segmentos" role="tablist" aria-label="Partes da seção">
+      <button v-if="recolhida" class="resumo d-flex flex-wrap align-center gap-sx p-0" type="button" @click="emit('recolher')">
+        <strong>{{ nomeRecolhida }}</strong>
+        <small>{{ resumo }}</small>
+      </button>
+      <div v-else-if="!ehVozes" class="segmentos" role="tablist" aria-label="Partes da seção">
         <button v-for="a in abas" :key="a.id" type="button" class="segmento" :class="{ ativa: aba === a.id }" role="tab" :aria-selected="aba === a.id" @click="aba = a.id">
           {{ a.rotulo }}<small v-if="a.info" class="info-aba">{{ a.info }}</small>
         </button>
       </div>
       <button class="botao-icone perigo m-l-auto" type="button" aria-label="Tirar a seção" @click="emit('remover')"><IconeApp nome="excluir" /></button>
     </header>
+
+    <div v-show="!recolhida" class="d-grid gap-default">
 
     <label class="d-grid gap-sx">
       <span class="rotulo">Título da seção (opcional)</span>
@@ -391,6 +419,7 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
         </li>
       </ol>
     </template>
+    </div>
   </section>
 </template>
 
@@ -399,6 +428,11 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
 .rotulo { color: var(--muted); font-size: 12px; font-weight: 700; }
 .tipo { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .info-aba { margin-left: 8px; opacity: 0.7; font-size: 12px; }
+.recolher svg { transition: transform 0.2s ease; }
+.recolher.fechada svg { transform: rotate(-90deg); }
+.resumo { flex: 1; min-width: 0; border: 0; background: none; color: var(--cream); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.resumo small { color: var(--muted); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .recolher svg { transition: none; } }
 .ano { width: 112px; }
 .aviso, .vazio { color: var(--muted); font-size: 12px; }
 .item + .item { border-top: 1px solid rgba(var(--cream-rgb), 0.06); }

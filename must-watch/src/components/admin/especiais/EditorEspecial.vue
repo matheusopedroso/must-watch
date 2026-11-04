@@ -66,6 +66,17 @@ const ordemSecoes = useReordenar(listaSecoes, (de, para) => atualizar({ secoes: 
 const removerSecao = (i) => atualizar({ secoes: secoes.value.filter((_, j) => j !== i) })
 const adicionarSecao = (tipo) => atualizar({ secoes: [...secoes.value, novaSecao(tipo)] })
 
+/* recolher as seções (só o cabeçalho): uma a uma ou todas de uma vez; a nova chega aberta */
+const recolhidas = ref(new Set())
+function recolher(id) {
+  const novas = new Set(recolhidas.value)
+  if (novas.has(id)) novas.delete(id)
+  else novas.add(id)
+  recolhidas.value = novas
+}
+const todasRecolhidas = computed(() => secoes.value.length > 0 && secoes.value.every((s) => recolhidas.value.has(s.id)))
+const recolherTodas = () => { recolhidas.value = todasRecolhidas.value ? new Set() : new Set(secoes.value.map((s) => s.id)) }
+
 /* no ar: agora ou a partir de uma hora (até lá, só o admin abre; depois entra sozinha) */
 const campoPublicar = computed(() => (especial.value.publicarEm ? campoDeBrasilia(new Date(especial.value.publicarEm).toISOString()) : ''))
 function mudarPublicar(local) {
@@ -219,16 +230,22 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
       </div>
     </section>
 
+    <div v-if="secoes.length > 1" v-show="modo === 'editar'" class="d-flex flex-wrap align-center gap-sx">
+      <span class="rotulo">{{ secoes.length }} seções</span>
+      <button class="btn-secundario pequeno m-l-auto" type="button" @click="recolherTodas">{{ todasRecolhidas ? 'Abrir todas' : 'Recolher todas' }}</button>
+    </div>
     <div v-if="secoes.length" v-show="modo === 'editar'" ref="listaSecoes" class="d-grid gap-default">
       <SecaoEspecialEditor
         v-for="(s, i) in secoes"
         :key="s.id"
         :secao="s"
+        :recolhida="recolhidas.has(s.id)"
         :fundo="especial.fundo"
         :titulos-da-pagina="titulosDaPagina"
         @update:secao="trocarSecao(i, $event)"
         @arrastar="ordemSecoes.arrastar($event, i)"
         @teclado="ordemSecoes.teclado($event, i)"
+        @recolher="recolher(s.id)"
         @remover="removerSecao(i)"
         @capa="atualizar({ fundo: $event })"
       />
