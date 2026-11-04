@@ -1,3 +1,4 @@
+import { fotoExibidaDaPessoa } from '@/utils/fotoPessoa'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { carregarPessoa, carregarPessoasDesativadas, carregarPessoas, definirPessoaDesativada, salvarAmostrasVoz, salvarPessoa } from '@/repositorios/pessoas'
@@ -40,12 +41,8 @@ export const usePessoasStore = defineStore('pessoas', () => {
   const fotoDe = (id) => complementoDe(id)?.foto || null
   // prevalece? o dado local ganha do TMDB quando o campo está em "sobrepor"
   const prevalece = (id, campo) => Boolean(complementoDe(id)?.sobrepor?.includes(campo))
-  // foto a exibir: a local se estiver marcada como "Meu", senão a do TMDB, senão a local
-  const fotoFinal = (id, fotoTmdb) => {
-    const local = fotoDe(id)
-    if (local && prevalece(id, 'foto')) return local
-    return fotoTmdb || local || null
-  }
+  // foto a exibir: a local se estiver marcada como "Meu", senão a do TMDB, senão a local (utils/fotoPessoa.js)
+  const fotoFinal = (id, fotoTmdb) => fotoExibidaDaPessoa(complementoDe(id), fotoTmdb)
 
   async function carregar(id) {
     const k = chave(id)

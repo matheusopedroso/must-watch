@@ -115,3 +115,27 @@ test('título de uma franquia: o link para a página dela (o caminho do Google a
   assert.match(html, /Faz parte da franquia <a href="\/franquia\/1241">Harry Potter<\/a>/)
   assert.doesNotMatch(htmlDaObra({ tipo: 'filme', nome: 'Matrix' }), /franquia/)
 })
+
+test('preloadDaFoto: a foto do topo da pessoa, nos tamanhos da página (srcset e sizes de PessoaView)', async () => {
+  const { preloadDaFoto } = await import('@/utils/paginaServidor')
+  const { srcsetFoto } = await import('@/services/tmdb/imagens')
+  const tmdb = preloadDaFoto('/abc.jpg')
+  assert.match(tmdb, /rel="preload" as="image" fetchpriority="high" referrerpolicy="no-referrer"/)
+  assert.ok(tmdb.includes(`imagesrcset="${srcsetFoto('/abc.jpg')}"`), 'o mesmo srcset da página (senão baixa duas)')
+  assert.match(tmdb, /imagesizes="\(max-width: 560px\) 100vw, 260px"/)
+  // e a página pede igual: mudou o sizes de um lado, mude do outro
+  const { readFileSync } = await import('node:fs')
+  assert.match(readFileSync(new URL('../src/views/PessoaView.vue', import.meta.url), 'utf8'), /sizes="\(max-width: 560px\) 100vw, 260px"/)
+  assert.match(preloadDaFoto('https://firebasestorage.googleapis.com/v0/b/x/o/foto.jpg?alt=media'), /href="https:\/\/firebasestorage/)
+  assert.equal(preloadDaFoto(null), '')
+  assert.equal(preloadDaFoto('/a"><script>.jpg'), '')
+  assert.equal(preloadDaFoto('javascript:alert(1)'), '')
+})
+
+test('fotoExibidaDaPessoa: a própria marcada como "Meu", senão a do TMDB, senão a própria', async () => {
+  const { fotoExibidaDaPessoa } = await import('@/utils/fotoPessoa')
+  assert.equal(fotoExibidaDaPessoa({ foto: 'https://x/f.jpg', sobrepor: ['foto'] }, '/tmdb.jpg'), 'https://x/f.jpg')
+  assert.equal(fotoExibidaDaPessoa({ foto: 'https://x/f.jpg' }, '/tmdb.jpg'), '/tmdb.jpg')
+  assert.equal(fotoExibidaDaPessoa({ foto: 'https://x/f.jpg' }, null), 'https://x/f.jpg')
+  assert.equal(fotoExibidaDaPessoa(null, null), null)
+})

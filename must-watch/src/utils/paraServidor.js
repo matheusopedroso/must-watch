@@ -11,6 +11,7 @@ export { fichaDoArquivoDublanet, urlArquivoDublanet, urlDoTopicoDublanet } from 
 // obras com a versão trocada pela importação antiga (lista da Auditoria, rotina de domingo)
 export { versoesTrocadas } from './versoesTrocadas'
 export { idLocalDe } from './pessoaLocal'
+export { fotoExibidaDaPessoa } from './fotoPessoa'
 export { limparNomeEstudio, slugEstudio } from './nomeEstudio'
 export { idDoVideoYoutube } from './youtube'
 // amostras de voz do dublador (functions/amostrasVoz.js): a lista gravada e o "editor só soma"
@@ -30,7 +31,7 @@ export {
 } from './mapaDoSite'
 // o conteúdo de cada página aberta já no HTML do servidor (previaLink)
 export {
-  htmlDaObra, preloadDoTopo, htmlDaPessoa, htmlDoEstudio, htmlDaTemporada, htmlDoEpisodio, htmlDaColecao, vozesDaDublagem, caminhoDaPessoa, caminhoDaObra, escaparHtml,
+  htmlDaObra, preloadDoTopo, preloadDaFoto, htmlDaPessoa, htmlDoEstudio, htmlDaTemporada, htmlDoEpisodio, htmlDaColecao, vozesDaDublagem, caminhoDaPessoa, caminhoDaObra, escaparHtml,
 } from './paginaServidor'
 // a franquia e a coleção (a prévia do link conta os mesmos números da página)
 export { nomeDaFranquia, jaLancou, mediaDasNotas, periodoDe, textoDoPeriodo, linhaDaColecao, unidadeDosTitulos } from './colecaoBase'

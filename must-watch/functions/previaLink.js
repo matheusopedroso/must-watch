@@ -282,11 +282,13 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
   }
 
   if (rota.tipo === 'pessoa' && rota.papel === 'ator') {
-    // TMDB (quem tem), o índice da voz no app e a imagem própria, ao mesmo tempo; o que falhar fica de fora
-    const [d, voz, previa] = await Promise.all([
+    // TMDB (quem tem), o índice da voz no app, a imagem própria e o complemento (a foto própria),
+    // ao mesmo tempo; o que falhar fica de fora. A página fica 1 dia no CDN: a leitura é rara
+    const [d, voz, previa, complemento] = await Promise.all([
       typeof rota.id === 'number' ? doTmdb(`/person/${rota.id}`, chaveTmdb).catch((erro) => (erro.status === 404 ? { naoExiste: true } : null)) : null,
       db.collection('dubladores').doc(String(rota.id)).get().then((s) => (s.exists ? s.data() : null)).catch(() => null),
       previaPropria(rota.id).catch(() => null),
+      db.collection('pessoas').doc(String(rota.id)).get().then((s) => (s.exists ? s.data() : null)).catch(() => null),
     ])
     const nome = (!d?.naoExiste && d?.name) || voz?.nome || ''
     // não existe no TMDB e não é voz do app: 404 de verdade
@@ -304,6 +306,8 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       descricaoPagina: descricao,
       esquema: seo.esquemaPessoa({ id: rota.id, nome, dublador, imagem: d?.profile_path, descricao, nascimento: d?.birthday }),
       conteudo: seo.htmlDaPessoa({ nome, descricao, biografia: d?.biography, obras: voz?.obras }),
+      // a foto do topo (o LCP): a mesma que o app vai mostrar, já baixando enquanto ele sobe
+      preload: seo.preloadDaFoto(seo.fotoExibidaDaPessoa(complemento, d?.profile_path)),
     }
   }
 
@@ -320,6 +324,7 @@ async function dadosDaRota(rota, { chaveTmdb, db, previaPropria = async () => nu
       descricaoPagina: descricao,
       esquema: seo.esquemaPessoa({ id: rota.id, nome: d.name, papel: rota.papel, imagem: d.profile_path, descricao, nascimento: d.birthday }),
       conteudo: seo.htmlDaPessoa({ nome: d.name, descricao }),
+      preload: seo.preloadDaFoto(d.profile_path),
     }
   }
 

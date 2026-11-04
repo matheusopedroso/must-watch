@@ -258,6 +258,23 @@ export function htmlDaVitrine() {
  *   celular  → a 1ª cena da galeria (components/titulo/HeroGaleria.vue: srcset 780/1280, sizes 100vw)
  *   computador → o fundo do topo (DetalhesView: --backdrop em w1280)
  */
+/*
+ * O preload da foto do topo da página da pessoa (o LCP dela): a mesma que a página mostra
+ * (utils/fotoPessoa.js), nos mesmos tamanhos que PessoaView pede (srcsetFoto e o sizes de lá) —
+ * senão o navegador baixaria duas. A foto própria (um link completo) vai inteira.
+ */
+export function preloadDaFoto(foto) {
+  const atributos = 'rel="preload" as="image" fetchpriority="high" referrerpolicy="no-referrer"'
+  if (typeof foto !== 'string') return ''
+  if (/^\/[\w.-]+$/.test(foto)) {
+    const base = 'https://image.tmdb.org/t/p/'
+    const srcset = [185, 342, 500, 780].map((w) => `${base}w${w}${foto} ${w}w`).join(', ')
+    return `<link ${atributos} imagesrcset="${srcset}" imagesizes="(max-width: 560px) 100vw, 260px">`
+  }
+  if (/^https:\/\/[^\s"'<>]+$/.test(foto)) return `<link ${atributos} href="${foto}">`
+  return ''
+}
+
 export function preloadDoTopo(fundo) {
   if (!fundo || !/^\/[\w.-]+$/.test(fundo)) return ''
   const base = 'https://image.tmdb.org/t/p/'

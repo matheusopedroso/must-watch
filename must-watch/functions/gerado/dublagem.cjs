@@ -587,6 +587,13 @@ function versoesTrocadas(atores = {}, ficha = null) {
 	return [...faltando.values()];
 }
 //#endregion
+//#region src/utils/fotoPessoa.js
+function fotoExibidaDaPessoa(complemento, fotoTmdb) {
+	const propria = complemento?.foto || null;
+	if (propria && complemento?.sobrepor?.includes("foto")) return propria;
+	return fotoTmdb || propria || null;
+}
+//#endregion
 //#region src/utils/youtube.js
 var CODIGO = /^[A-Za-z0-9_-]{11}$/;
 function idDoVideoYoutube(texto) {
@@ -1569,6 +1576,21 @@ var vozesDaDublagem = (elenco = [], atores = {}) => elenco.map((a) => ({
 	dublador: dubladoresDe(atores?.[String(a.id)])[0]?.nome,
 	personagem: a.personagem
 })).filter((v) => v.dublador).slice(0, 8);
+function preloadDaFoto(foto) {
+	const atributos = "rel=\"preload\" as=\"image\" fetchpriority=\"high\" referrerpolicy=\"no-referrer\"";
+	if (typeof foto !== "string") return "";
+	if (/^\/[\w.-]+$/.test(foto)) {
+		const base = "https://image.tmdb.org/t/p/";
+		return `<link ${atributos} imagesrcset="${[
+			185,
+			342,
+			500,
+			780
+		].map((w) => `${base}w${w}${foto} ${w}w`).join(", ")}" imagesizes="(max-width: 560px) 100vw, 260px">`;
+	}
+	if (/^https:\/\/[^\s"'<>]+$/.test(foto)) return `<link ${atributos} href="${foto}">`;
+	return "";
+}
 function preloadDoTopo(fundo) {
 	if (!fundo || !/^\/[\w.-]+$/.test(fundo)) return "";
 	const base = "https://image.tmdb.org/t/p/";
@@ -3015,6 +3037,7 @@ exports.esquemaTemporada = esquemaTemporada;
 exports.fechamentoDoBolao = fechamentoDoBolao;
 exports.fichaDoArquivoDublanet = fichaDoArquivoDublanet;
 exports.fotoDaPessoa = fotoDaPessoa;
+exports.fotoExibidaDaPessoa = fotoExibidaDaPessoa;
 exports.gerarCodigoGrupo = gerarCodigoGrupo;
 exports.grafo = grafo;
 exports.htmlDaColecao = htmlDaColecao;
@@ -3064,6 +3087,7 @@ exports.pesoDoPersonagem = pesoDoPersonagem;
 exports.pessoasDaFicha = pessoasDaFicha;
 exports.planejarPendencias = planejarPendencias;
 exports.precisaLembrete = precisaLembrete;
+exports.preloadDaFoto = preloadDaFoto;
 exports.preloadDoTopo = preloadDoTopo;
 exports.premioDe = premioDe;
 exports.resumir = resumir;
