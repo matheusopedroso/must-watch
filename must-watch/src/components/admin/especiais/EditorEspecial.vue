@@ -274,7 +274,7 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
 .aviso { color: var(--muted); font-size: 12px; }
 .endereco .campo { flex: 1; }
 .prefixo { color: var(--muted); font-size: 14px; }
-textarea.campo { resize: vertical; font: inherit; }
+textarea.campo { font: inherit; }
 .moldura-previa { overflow: hidden; border: 1px solid rgba(var(--cream-rgb), 0.1); background: var(--ink); }
 /* a moldura de um celular de 390 px por dentro (a largura mais comum); a página rola dentro dela */
 .previa-celular {

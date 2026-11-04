@@ -81,7 +81,7 @@ async function buscarTitulos(texto) {
 .rotulo { color: var(--muted); font-size: 12px; font-weight: 700; }
 .escolhido { border: 1px solid rgba(var(--gold-rgb), 0.4); background: rgba(var(--gold-rgb), 0.06); }
 .poster { width: 40px; aspect-ratio: 2 / 3; object-fit: cover; }
-textarea.campo { resize: vertical; font: inherit; }
+textarea.campo { font: inherit; }
 .trilho { overflow-x: auto; padding-bottom: 8px; }
 .candidato { flex: 0 0 auto; width: 72px; aspect-ratio: 2 / 3; overflow: hidden; border: 2px solid transparent; background: rgba(var(--cream-rgb), 0.06); cursor: pointer; }
 .candidato img { width: 100%; height: 100%; object-fit: cover; }

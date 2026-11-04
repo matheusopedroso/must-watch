@@ -107,5 +107,5 @@ async function enviar() {
 .nota.ativa { border-color: var(--gold); background: var(--gold); color: var(--sobre-destaque); }
 .extremos { font-size: 11px; }
 .porque { font-size: 12px; }
-textarea.campo { resize: none; border-radius: 16px; font-size: 13px; }
+textarea.campo { resize: none; font-size: 13px; }
 </style>

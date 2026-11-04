@@ -24,13 +24,15 @@ select.campo option {
   background: var(--ink-2);
   color: var(--cream);
 }
-/* texto longo: cantos menos arredondados e altura ajustável */
+/* texto longo (todo textarea com .campo): cantos de no máximo 16px — o 999px da pílula, numa caixa
+   alta, virava uma cápsula — e altura ajustável. Quem precisa trava a altura na tela (resize: none) */
+textarea.campo,
 .campo.area {
-  min-height: 64px;
-  border-radius: 14px;
+  border-radius: var(--raio);
   line-height: 1.5;
   resize: vertical;
 }
+.campo.area { min-height: 64px; }
 
 /* mensagem de erro abaixo de um formulário */
 .msg-erro {

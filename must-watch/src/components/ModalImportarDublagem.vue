@@ -540,7 +540,7 @@ const avisoPendentes = (n) => `${n} ${n === 1 ? 'fica pendente' : 'ficam pendent
 .linha-busca .btn-principal { flex: 0 0 auto; }
 button:disabled { opacity: 0.55; cursor: default; }
 .link-caso { padding: 0; border: 0; background: none; color: var(--gold); font-family: var(--ui); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.nota-caso { border-radius: 14px; resize: vertical; font-family: var(--ui); font-size: 13px; padding: 8px 16px; }
+.nota-caso { font-size: 13px; padding: 8px 16px; }
 .paginas { display: grid; gap: 8px; margin-top: 16px; max-height: 280px; overflow-y: auto; }
 .pagina {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
