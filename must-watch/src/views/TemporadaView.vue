@@ -175,13 +175,14 @@ function compartilhar() {
     <template v-else-if="serie">
       <!-- o banner, igual ao da página do título (assets/components/_hero-banner.scss): a cena da
            série de ponta a ponta no computador; no celular, a galeria -->
-      <section
-        class="hero hero-topo hero-pagina hero-celular hero-banner"
-        :style="serie.fundo && !telaLarga ? { '--backdrop': `url(${imagemFundo(serie.fundo)})` } : undefined"
-      >
-        <div class="hero-backdrop" :class="{ 'com-galeria': serie.cenas?.length > 1 }" aria-hidden="true"></div>
+      <section class="hero hero-topo hero-pagina hero-celular hero-banner">
+        <!-- o borrão da cena, na hora (o mesmo da página da série: já em cache); a nítida surge por
+             cima quando chega (assets/components/_surgir.scss) -->
+        <img v-if="serie.fundo" :key="`borrao${serie.fundo}`" class="hero-borrao borrao" :src="imagem(serie.fundo, 'c')" alt="" aria-hidden="true" />
         <img
           v-if="telaLarga && serie.fundo"
+          :key="serie.fundo"
+          v-surgir
           class="hero-cena"
           :src="imagemFundo(serie.fundo)"
           :srcset="srcsetBanner(serie.fundo)"
@@ -191,14 +192,9 @@ function compartilhar() {
           aria-hidden="true"
         />
         <!-- celular: cenas da série deslizando (a primeira é o fundo) -->
-        <HeroGaleria :cenas="serie.cenas || []" :titulo="serie.titulo" />
+        <HeroGaleria :cenas="serie.cenas?.length ? serie.cenas : [serie.fundo].filter(Boolean)" :titulo="serie.titulo" :minimo="1" />
         <div class="hero-overlay" aria-hidden="true"></div>
         <div class="hero-inner">
-          <!-- o pôster só no tablet em pé e no celular sai pelo _hero-celular.scss; no computador, a cena basta -->
-          <div v-if="!telaLarga" class="poster-wrap">
-            <img v-if="temporada?.poster || serie.poster" class="poster" :src="imagem(temporada?.poster || serie.poster)" :alt="`Pôster de ${tituloTemporada}`" />
-            <div v-else class="poster vazio">sem pôster</div>
-          </div>
           <div class="hero-info">
             <button v-if="telaLarga" class="banner-voltar" type="button" @click="voltar">
               <IconeApp nome="seta-esquerda" />Voltar

@@ -79,9 +79,9 @@ const {
 const telaLarga = useMediaQuery('(min-width: 561px)')
 const cenaDoBanner = computed(() => {
   const still = episodio.value?.imagem
-  if (still) return { src: imagem(still, 'g'), srcset: srcsetCena(still) }
+  if (still) return { cena: still, src: imagem(still, 'g'), srcset: srcsetCena(still) }
   const fundo = serie.value?.backdrop_path
-  return fundo ? { src: imagemFundo(fundo), srcset: srcsetBanner(fundo) } : null
+  return fundo ? { cena: fundo, src: imagemFundo(fundo), srcset: srcsetBanner(fundo) } : null
 })
 
 const {
@@ -230,13 +230,15 @@ const montarCartao = useJaAbriu(cartaoAberto)
     <template v-else-if="episodio">
       <!-- o banner, igual ao do título e da temporada (assets/components/_hero-banner.scss): a imagem
            do episódio de ponta a ponta no computador (sem ela, a cena da série); no celular, a galeria -->
-      <section
-        class="hero hero-topo hero-pagina hero-celular hero-banner"
-        :style="episodio.imagem && !telaLarga ? { '--backdrop': `url(${imagemFundo(episodio.imagem)})` } : undefined"
-      >
-        <div class="hero-backdrop" :class="{ 'com-galeria': episodio.cenas?.length > 1 }" aria-hidden="true"></div>
+      <section class="hero hero-topo hero-pagina hero-celular hero-banner">
+        <!-- o borrão da imagem do topo (a de 92 px: ~2 KB), na hora; a nítida surge por cima quando
+             chega (assets/components/_surgir.scss). No celular, só com a galeria (sem imagem do
+             episódio, o topo do celular fica sem cena: o borrão ficaria sozinho) -->
+        <img v-if="cenaDoBanner && (telaLarga || episodio.cenas?.length)" :key="`borrao${cenaDoBanner.cena}`" class="hero-borrao borrao" :src="imagem(cenaDoBanner.cena, 'p')" alt="" aria-hidden="true" />
         <img
           v-if="telaLarga && cenaDoBanner"
+          :key="cenaDoBanner.cena"
+          v-surgir
           class="hero-cena"
           :src="cenaDoBanner.src"
           :srcset="cenaDoBanner.srcset"
@@ -246,25 +248,10 @@ const montarCartao = useJaAbriu(cartaoAberto)
           aria-hidden="true"
         />
         <!-- celular: imagens do episódio deslizando (a primeira é a principal) -->
-        <HeroGaleria :cenas="episodio.cenas || []" :titulo="episodio.nome" episodio />
+        <HeroGaleria :cenas="episodio.cenas || []" :titulo="episodio.nome" episodio :minimo="1" />
         <div class="hero-overlay" aria-hidden="true"></div>
 
         <div class="hero-inner">
-          <!-- a imagem do episódio em quadro só no tablet em pé (o celular a esconde, _hero-celular.scss);
-               no computador ela já é o banner -->
-          <div v-if="!telaLarga" class="foto-wrap">
-            <img
-              v-if="episodio.imagem"
-              class="foto-episodio"
-              :src="imagem(episodio.imagem, 'g')"
-              :srcset="srcsetCena(episodio.imagem)"
-              sizes="(max-width: 760px) 100vw, 520px"
-              fetchpriority="high"
-              :alt="episodio.nome"
-            />
-            <div v-else class="foto-episodio vazio">sem imagem</div>
-          </div>
-
           <div class="hero-info">
             <button v-if="telaLarga" class="banner-voltar" type="button" @click="voltar">
               <IconeApp nome="seta-esquerda" />Voltar
@@ -432,15 +419,10 @@ const montarCartao = useJaAbriu(cartaoAberto)
 <style scoped>
 .episodio-page { min-height: 100vh; padding-bottom: 32px; }
 .hero { position: relative; min-height: 430px; padding: 104px 16px 48px; overflow: hidden; isolation: isolate; }
-.hero-backdrop, .hero-overlay { position: absolute; inset: 0; z-index: -2; }
-.hero-backdrop { background-image: var(--backdrop); background-size: cover; background-position: center; filter: blur(2px) saturate(0.86); transform: scale(1.035); opacity: 0.42; }
-.hero-overlay { z-index: -1; background: linear-gradient(180deg, rgba(var(--ink-rgb), 0.64) 0%, rgba(var(--ink-rgb), 0.57) 34%, var(--ink) 100%), radial-gradient(circle at 50% 15%, rgba(var(--gold-rgb),0.14), transparent 42%); }
+.hero-overlay { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(var(--ink-rgb), 0.64) 0%, rgba(var(--ink-rgb), 0.57) 34%, var(--ink) 100%), radial-gradient(circle at 50% 15%, rgba(var(--gold-rgb),0.14), transparent 42%); }
 .hero-inner { width: min(1040px, 100%); margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: center; gap: 32px; }
-.foto-wrap { position: relative; }
 /* topo no padrão das 3 telas (_hero-pagina): aqui a imagem é a cena 16:9, mais larga */
 .hero-pagina { --midia-largura: 320px; }
-.foto-episodio { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--raio); background: var(--ink-2); box-shadow: 0 28px 70px rgba(0,0,0,0.58), 0 0 0 1px rgba(var(--cream-rgb), 0.09); }
-.foto-episodio.vazio { display: grid; place-items: center; color: var(--muted); }
 /* (o episódio não é .ator-page: as etiquetas do topo de paginas/_pessoa.scss não valem aqui) */
 .hero-info { max-width: 720px; padding-bottom: 4px; }
 .tipo-label { display: inline-flex; padding: 8px; border-radius: var(--raio-pilula); color: var(--teal); border: 1px solid rgba(var(--teal-rgb), 0.36); background: rgba(var(--ink-rgb), 0.34); font-size: var(--texto-min); font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
@@ -480,8 +462,6 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 64px); line-height
 @media (max-width: 760px) {
   .hero { min-height: auto; padding: 96px 16px 32px; }
   .hero-inner { grid-template-columns: 1fr; gap: 16px; align-items: center; }
-  .foto-wrap { width: min(560px, 100%); margin: 0 auto; }
-  .foto-episodio { width: 100%; }
   .hero-info { text-align: left; }
   .credito-linha { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .credito-pessoas { padding: 0 4px; }
