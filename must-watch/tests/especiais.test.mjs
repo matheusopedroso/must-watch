@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  MAX_SECOES, MAX_TITULOS, agendaDosEspeciais, campoDeBrasilia, copiaDoEspecial, contagemAdiante, emBreveDoEspecial, estaNoAr, lembrarRecolhidas, situacaoDoEspecial, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
+  MAX_SECOES, MAX_TITULOS, agendaDosEspeciais, campoDeBrasilia, copiaDoEspecial, contarSituacoes, contagemAdiante, emBreveDoEspecial, estaNoAr, lembrarRecolhidas, situacaoDoEspecial, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
   idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais,
   adicionarTitulos, momentoDaContagem, obrasNaPagina, maximoDaSecao, progressoDoEspecial, titulosDoEspecial, destaqueDosEspeciais, destaqueValendo, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
@@ -531,4 +531,15 @@ test('lembrarRecolhidas: por especial, o último mexido no fim, sem os vazios, a
   assert.deepEqual(lembrarRecolhidas(tudo, 'natal', []), { halloween: ['s2'] }) // abriu todas: sai
   assert.deepEqual(Object.keys(lembrarRecolhidas({ a: ['1'], b: ['1'], c: ['1'] }, 'd', ['1'], 3)), ['b', 'c', 'd'])
   assert.deepEqual(lembrarRecolhidas(null, 'x', ['1']), { x: ['1'] })
+})
+
+test('contarSituacoes: só as que existem, com quantos, na ordem No ar, Agendados, Rascunhos', () => {
+  const agora = Date.parse('2026-11-04T10:00:00-03:00')
+  const lista = [
+    { publicada: false },
+    { publicada: true, publicarEm: agora + 1000 },
+    { publicada: false },
+  ]
+  assert.deepEqual(contarSituacoes(lista, agora).map((s) => [s.id, s.total]), [['agendado', 1], ['rascunho', 2]])
+  assert.deepEqual(contarSituacoes([], agora), [])
 })

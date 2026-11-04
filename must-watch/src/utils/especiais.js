@@ -256,6 +256,21 @@ export function situacaoDoEspecial(e, agora = Date.now()) {
 }
 export const estaNoAr = (e, agora = Date.now()) => situacaoDoEspecial(e, agora) === 'no-ar'
 
+/* o filtro da lista do Admin: as situações que existem nela, com quantos de cada (na ordem fixa) */
+export const SITUACOES = [
+  { id: 'no-ar', rotulo: 'No ar' },
+  { id: 'agendado', rotulo: 'Agendados' },
+  { id: 'rascunho', rotulo: 'Rascunhos' },
+]
+export function contarSituacoes(especiais = [], agora = Date.now()) {
+  const contagem = {}
+  for (const e of especiais) {
+    const s = situacaoDoEspecial(e, agora)
+    contagem[s] = (contagem[s] || 0) + 1
+  }
+  return SITUACOES.filter((s) => contagem[s.id]).map((s) => ({ ...s, total: contagem[s.id] }))
+}
+
 /* o que vai para o banco: cada campo no formato e no tamanho certos */
 export function limparEspecial(e = {}) {
   return {

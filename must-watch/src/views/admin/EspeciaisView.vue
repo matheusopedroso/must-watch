@@ -3,19 +3,22 @@
  * Admin → Divulgação → Especiais: as páginas temáticas abertas (/especial/:slug, utils/especiais.js)
  * para divulgar — "Noite de terror dublado", "Natal na voz brasileira", "Rumo ao Oscar".
  * A lista (com o que está no ar e o tema de cada uma) e o editor (EditorEspecial.vue). Duplicar abre
- * uma cópia como especial novo, para montar um parecido (o Halloween do ano que vem).
+ * uma cópia como especial novo, para montar um parecido (o Halloween do ano que vem). Com especiais
+ * em mais de uma situação, os chips No ar | Agendados | Rascunhos filtram a lista (na URL: ?situacao=).
  * Custo ao abrir: 1 leitura por página especial + o índice do tema (para saber o mapa atual).
  */
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import EditorEspecial from '@/components/admin/especiais/EditorEspecial.vue'
 import IconeApp from '@/components/IconeApp.vue'
+import FiltroStatus from '@/components/FiltroStatus.vue'
 import { useEspeciaisAdmin } from '@/composables/useEspeciaisAdmin'
+import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { useTemaStore } from '@/stores/tema'
 import { useUiStore } from '@/stores/ui'
 import { imagem } from '@/services/tmdb/imagens'
 import { temaPorId } from '@/utils/temas'
-import { destaqueValendo, situacaoDoEspecial } from '@/utils/especiais'
+import { SITUACOES, contarSituacoes, destaqueValendo, situacaoDoEspecial } from '@/utils/especiais'
 import { dataNumerica, diaMesHora } from '@/utils/datas'
 import { plural } from '@/utils/numeros'
 
@@ -23,6 +26,13 @@ const esp = useEspeciaisAdmin()
 const tema = useTemaStore()
 const ui = useUiStore()
 onMounted(() => Promise.all([esp.carregar(), tema.carregar({ forcar: true })]))
+
+/* o filtro por situação: só aparece com especiais em mais de uma */
+const filtro = useAbaNaUrl({ validas: ['todos', ...SITUACOES.map((s) => s.id)], padrao: 'todos', parametro: 'situacao' })
+const situacoes = computed(() => contarSituacoes(esp.lista.value))
+const comFiltro = computed(() => situacoes.value.length > 1)
+const opcoesFiltro = computed(() => [{ id: 'todos', rotulo: 'Todos', total: esp.lista.value.length }, ...situacoes.value])
+const visiveis = computed(() => (comFiltro.value && filtro.value !== 'todos' ? esp.lista.value.filter((e) => situacaoDoEspecial(e) === filtro.value) : esp.lista.value))
 
 const ligadoNaFaixa = (e) => tema.ajuste?.especiais?.[e.tema] === e.slug
 const naInicio = (e) => destaqueValendo(tema.ajuste)?.slug === e.slug
@@ -82,8 +92,11 @@ function duplicar(especial) {
 
       <p v-if="esp.carregando.value" class="texto" aria-busy="true">Carregando…</p>
       <p v-else-if="!esp.lista.value.length" class="texto">Nenhum especial ainda.</p>
+      <template v-else>
+      <FiltroStatus v-if="comFiltro" v-model="filtro" class="flex-wrap" :opcoes="opcoesFiltro" rotulo="Filtrar por situação" />
+      <p v-if="!visiveis.length" class="texto">Nenhum especial nessa situação agora.</p>
       <ul v-else class="lista-limpa d-grid m-0">
-        <li v-for="e in esp.lista.value" :key="e.slug" class="item d-flex align-center gap-sx p-bl-sx">
+        <li v-for="e in visiveis" :key="e.slug" class="item d-flex align-center gap-sx p-bl-sx">
           <img v-if="capaDe(e)" class="cena radius-sx" :src="imagem(capaDe(e), 'c')" alt="" loading="lazy" />
           <span v-else class="cena radius-sx" aria-hidden="true" />
           <span class="dados d-grid">
@@ -95,6 +108,7 @@ function duplicar(especial) {
           <button class="botao-icone" type="button" :aria-label="`Duplicar ${e.titulo}`" title="Duplicar" @click="duplicar(e)"><IconeApp nome="copiar" /></button>
         </li>
       </ul>
+      </template>
     </section>
   </div>
 </template>
