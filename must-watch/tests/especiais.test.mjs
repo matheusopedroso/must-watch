@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  MAX_SECOES, MAX_TITULOS, campoDeBrasilia, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
+  MAX_SECOES, MAX_TITULOS, campoDeBrasilia, copiaDoEspecial, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
   idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais,
   adicionarTitulos, momentoDaContagem, obrasNaPagina, maximoDaSecao, progressoDoEspecial, titulosDoEspecial, destaqueDosEspeciais, destaqueValendo, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
@@ -410,4 +410,32 @@ test('a página e o admin: rota aberta, menu, regras e o tema que não apaga o m
   // salvar o ajuste do tema (TemaAdmin) grava só os campos dele: o mapa dos especiais fica
   assert.match(ler('src/services/firebase/tema.js'), /mergeFields: Object\.keys\(ajuste\)/)
   assert.match(ler('src/services/firebase/especiais.js'), /mergeFields: \['especiais', 'destaque'\]/)
+})
+
+test('copiaDoEspecial: um rascunho novo, com endereço livre e seções de id novo', () => {
+  const original = {
+    slug: 'halloween', titulo: 'Halloween', tema: 'halloween', publicada: true, naInicio: { ate: null }, fundo: '/cena.jpg',
+    contagem: { rotulo: 'Faltam', ate: '2026-10-31T03:00:00.000Z' }, criadoEm: 1, atualizadoEm: 2,
+    secoes: [{ id: 's1', tipo: 'titulos', titulo: 'Clássicos', titulos: [{ chave: 'filme:1' }], regra: {} }],
+  }
+  let n = 0
+  const copia = copiaDoEspecial(original, ['halloween', 'halloween-copia'], () => (++n) / 10)
+  assert.equal(copia.slug, 'halloween-copia-2')
+  assert.equal(copia.titulo, 'Halloween (cópia)')
+  assert.equal(copia.publicada, false)
+  assert.equal(copia.naInicio, null)
+  assert.equal(copia.tema, 'halloween')
+  assert.equal(copia.fundo, '/cena.jpg')
+  assert.deepEqual(copia.contagem, original.contagem)
+  assert.ok(!('criadoEm' in copia) && !('atualizadoEm' in copia))
+  assert.notEqual(copia.secoes[0].id, 's1')
+  assert.deepEqual(copia.secoes[0].titulos, [{ chave: 'filme:1' }])
+  copia.secoes[0].titulos.push({ chave: 'filme:2' })
+  assert.equal(original.secoes[0].titulos.length, 1, 'mexer na cópia não muda o original')
+})
+
+test('copiaDoEspecial: o endereço continua no limite de 60', () => {
+  const copia = copiaDoEspecial({ slug: 'a'.repeat(60), titulo: 'x', secoes: [] })
+  assert.equal(copia.slug.length, 60)
+  assert.ok(copia.slug.endsWith('-copia'))
 })

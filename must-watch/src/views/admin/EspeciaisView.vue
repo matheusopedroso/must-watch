@@ -2,12 +2,14 @@
 /*
  * Admin → Divulgação → Especiais: as páginas temáticas abertas (/especial/:slug, utils/especiais.js)
  * para divulgar — "Noite de terror dublado", "Natal na voz brasileira", "Rumo ao Oscar".
- * A lista (com o que está no ar e o tema de cada uma) e o editor (EditorEspecial.vue).
+ * A lista (com o que está no ar e o tema de cada uma) e o editor (EditorEspecial.vue). Duplicar abre
+ * uma cópia como especial novo, para montar um parecido (o Halloween do ano que vem).
  * Custo ao abrir: 1 leitura por página especial + o índice do tema (para saber o mapa atual).
  */
 import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import EditorEspecial from '@/components/admin/especiais/EditorEspecial.vue'
+import IconeApp from '@/components/IconeApp.vue'
 import { useEspeciaisAdmin } from '@/composables/useEspeciaisAdmin'
 import { useTemaStore } from '@/stores/tema'
 import { useUiStore } from '@/stores/ui'
@@ -31,12 +33,18 @@ async function apagar() {
   const ok = await ui.confirmar({ grupo: 'Especiais', titulo: 'Apagar este especial?', mensagem: 'A página sai do ar e o link deixa de abrir.', confirmar: 'Apagar', perigo: true })
   if (ok) await esp.apagar(slug)
 }
+
+function duplicar(especial) {
+  esp.duplicar(especial)
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
 </script>
 
 <template>
   <div class="lote">
     <EditorEspecial
       v-if="esp.rascunho.value"
+      :key="esp.vez.value"
       v-model:especial="esp.rascunho.value"
       :original="esp.original.value"
       :salvando="esp.salvando.value"
@@ -44,6 +52,7 @@ async function apagar() {
       @salvar="esp.salvar()"
       @fechar="esp.fechar()"
       @apagar="apagar"
+      @duplicar="duplicar(esp.rascunho.value)"
     />
 
     <section v-else class="cartao d-grid gap-sx" aria-labelledby="especiais-titulo">
@@ -75,6 +84,7 @@ async function apagar() {
           </span>
           <RouterLink class="btn-secundario pequeno" :to="{ name: 'especial', params: { slug: e.slug } }" target="_blank">Abrir</RouterLink>
           <button class="btn-secundario pequeno" type="button" @click="esp.abrir(e)">Editar</button>
+          <button class="botao-icone" type="button" :aria-label="`Duplicar ${e.titulo}`" title="Duplicar" @click="duplicar(e)"><IconeApp nome="copiar" /></button>
         </li>
       </ul>
     </section>

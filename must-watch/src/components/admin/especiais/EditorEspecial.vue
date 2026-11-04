@@ -32,7 +32,7 @@ const props = defineProps({
   salvando: { type: Boolean, default: false },
   erros: { type: Array, default: () => [] },
 })
-const emit = defineEmits(['salvar', 'fechar', 'apagar'])
+const emit = defineEmits(['salvar', 'fechar', 'apagar', 'duplicar'])
 const compartilhar = useCompartilhar()
 
 const atualizar = (campos) => { especial.value = { ...especial.value, ...campos } }
@@ -228,6 +228,7 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
           Abrir a página
         </RouterLink>
         <button v-if="original" class="btn-secundario" type="button" @click="copiar"><IconeApp nome="compartilhar" />Copiar link</button>
+        <button v-if="original" class="btn-secundario" type="button" :disabled="salvando" title="Abre uma cópia do que está na tela, como especial novo" @click="emit('duplicar')"><IconeApp nome="copiar" />Duplicar</button>
         <button v-if="original" class="btn-secundario perigo m-l-auto" type="button" :disabled="salvando" @click="emit('apagar')">Apagar</button>
       </div>
     </section>

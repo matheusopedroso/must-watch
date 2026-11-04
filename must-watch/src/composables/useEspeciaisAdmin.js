@@ -4,13 +4,14 @@
  * lista inteira (utils/especiais.js → mapaDeEspeciais e destaqueDosEspeciais) e só gravado quando
  * muda: o mapa faz a faixa do tema na Início levar ao especial, e o destaque monta o painel do
  * especial na Início — sem leitura a mais para ninguém.
+ * Duplicar abre uma cópia como especial novo (utils/especiais.js → copiaDoEspecial), sem gravar nada.
  * Custo: 1 leitura por página ao abrir; salvar, 1 gravação (2 quando o mapa muda; 3 trocando o endereço).
  */
 import { computed, ref, shallowRef } from 'vue'
 import * as repo from '@/repositorios/especiais'
 import { useTemaStore } from '@/stores/tema'
 import { useUiStore } from '@/stores/ui'
-import { destaqueDosEspeciais, errosDoEspecial, limparEspecial, limparSecao, mapaDeEspeciais, novoEspecial } from '@/utils/especiais'
+import { copiaDoEspecial, destaqueDosEspeciais, errosDoEspecial, limparEspecial, limparSecao, mapaDeEspeciais, novoEspecial } from '@/utils/especiais'
 
 const mesmoMapa = (a = {}, b = {}) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort())
 
@@ -23,6 +24,7 @@ export function useEspeciaisAdmin() {
   const salvando = ref(false)
   const rascunho = ref(null) // o que está no editor
   const original = ref(null) // o slug que ele tinha ao abrir (null = novo)
+  const vez = ref(0) // muda a cada página aberta no editor (o editor começa do zero)
 
   const erros = computed(() => (rascunho.value ? errosDoEspecial(limparEspecial(rascunho.value)) : []))
 
@@ -37,11 +39,23 @@ export function useEspeciaisAdmin() {
     carregando.value = false
   }
 
+  // as seções passam pela limpeza: as antigas ('regra', 'manual') abrem no formato de agora
+  const paraEditar = (especial) => ({ ...novoEspecial(), ...especial, secoes: (especial.secoes || []).map(limparSecao).filter(Boolean) })
+
   function abrir(especial = null) {
-    // as seções passam pela limpeza: as antigas ('regra', 'manual') abrem no formato de agora
-    const base = especial ? { ...novoEspecial(), ...especial, secoes: (especial.secoes || []).map(limparSecao).filter(Boolean) } : novoEspecial()
-    rascunho.value = structuredClone(base)
+    rascunho.value = structuredClone(especial ? paraEditar(especial) : novoEspecial())
     original.value = especial?.slug || null
+    vez.value++
+  }
+
+  /* a cópia abre como especial novo (o que estiver na tela, se vier do editor): só grava ao salvar */
+  function duplicar(especial) {
+    if (!especial) return
+    const plano = JSON.parse(JSON.stringify(especial)) // o rascunho do editor é reativo (structuredClone não copia)
+    rascunho.value = copiaDoEspecial(paraEditar(plano), lista.value.map((e) => e.slug))
+    original.value = null
+    vez.value++
+    ui.avisar(`Cópia de "${especial.titulo}" aberta: ainda não está salva.`)
   }
   const fechar = () => { rascunho.value = null; original.value = null }
 
@@ -97,5 +111,5 @@ export function useEspeciaisAdmin() {
     }
   }
 
-  return { lista, carregando, salvando, rascunho, original, erros, carregar, abrir, fechar, salvar, apagar }
+  return { lista, carregando, salvando, rascunho, original, vez, erros, carregar, abrir, duplicar, fechar, salvar, apagar }
 }

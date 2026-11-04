@@ -83,6 +83,33 @@ export function novoEspecial() {
   return { slug: '', titulo: '', subtitulo: '', texto: '', tema: null, publicada: false, contagem: null, bolao: false, fundo: null, secoes: [novaSecao('titulos')] }
 }
 
+/*
+ * A cópia de um especial para montar outro parecido (o Halloween do ano que vem): tudo igual, mas
+ * como rascunho novo — "(cópia)" no nome, um endereço livre (…-copia, …-copia-2), fora do ar, sem
+ * o destaque na Início (não tira o lugar do original) e com seções de id novo.
+ */
+export function copiaDoEspecial(e = {}, ocupados = [], sorteio = Math.random) {
+  const usados = new Set(ocupados)
+  const base = e.slug || slugDoTitulo(e.titulo || '') || 'especial'
+  let slug = ''
+  for (let n = 1; !slug || usados.has(slug); n++) {
+    const fim = n === 1 ? '-copia' : `-copia-${n}`
+    slug = `${base.slice(0, 60 - fim.length).replace(/-+$/, '')}${fim}`
+  }
+  const nome = String(e.titulo || '').trim()
+  const copia = {
+    ...structuredClone({ ...e, criadoEm: null, atualizadoEm: null }),
+    slug,
+    titulo: nome ? `${nome.slice(0, 72)} (cópia)` : '',
+    publicada: false,
+    naInicio: null,
+    secoes: (e.secoes || []).map((s) => ({ ...structuredClone(s), id: idDeSecao(sorteio) })),
+  }
+  delete copia.criadoEm
+  delete copia.atualizadoEm
+  return copia
+}
+
 /* um título da seção à mão, só com o que o cartão precisa (a mídia normalizada do TMDB) */
 export function itemManual(m) {
   if (!m?.chave || !m.tipo || !m.id) return null
