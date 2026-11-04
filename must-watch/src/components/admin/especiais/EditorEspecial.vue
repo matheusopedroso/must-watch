@@ -2,8 +2,9 @@
 /*
  * Admin → Especiais → o editor de uma página especial (utils/especiais.js): título e endereço,
  * subtítulo, texto de abertura, o tema (as cores da página e o link da faixa do tema na Início),
- * a contagem regressiva, a chamada do bolão, o título em destaque, o destaque na Início, a cena do topo (EscolhaCena.vue), se está no ar e as
- * seções (SecaoEspecialEditor.vue). "Visualizar" mostra a página como vai ficar
+ * a contagem regressiva, a chamada do bolão, o título em destaque, o destaque na Início, a cena do
+ * topo (EscolhaCena.vue), se está no ar e as seções (SecaoEspecialEditor.vue, que mudam de ordem
+ * arrastando pela alça: useReordenar.js). "Visualizar" mostra a página como vai ficar
  * (components/especial/PaginaEspecial.vue, a mesma da página de verdade), sem salvar.
  * Quem salva é o composable (useEspeciaisAdmin.js); aqui só o formulário.
  */
@@ -16,10 +17,12 @@ import EscolhaCena from './EscolhaCena.vue'
 import EscolhaDestaque from './EscolhaDestaque.vue'
 import PaginaEspecial from '@/components/especial/PaginaEspecial.vue'
 import { useCompartilhar } from '@/composables/useCompartilhar'
+import { useReordenar } from '@/composables/useReordenar'
 import { TEMAS } from '@/utils/temas'
 import { SITE } from '@/utils/dominio'
+import { moverPara } from '@/utils/reordenar'
 import {
-  MAX_SECOES, MAX_TEXTO, campoDeBrasilia, contagemDoTema, isoDeBrasilia, limparEspecial, linkDoEspecial, moverSecao, novaSecao, secaoTemConteudo, slugDoTitulo,
+  MAX_SECOES, MAX_TEXTO, campoDeBrasilia, contagemDoTema, isoDeBrasilia, limparEspecial, linkDoEspecial, novaSecao, secaoTemConteudo, slugDoTitulo,
 } from '@/utils/especiais'
 import { chaveDoDia } from '@/utils/datas'
 
@@ -56,7 +59,8 @@ const dataDoTema = computed(() => contagemDoTema(especial.value.tema))
 /* as seções */
 const secoes = computed(() => especial.value.secoes || [])
 const trocarSecao = (i, nova) => atualizar({ secoes: secoes.value.map((s, j) => (j === i ? nova : s)) })
-const moverDe = (i, passo) => atualizar({ secoes: moverSecao(secoes.value, i, passo) })
+const listaSecoes = ref(null)
+const ordemSecoes = useReordenar(listaSecoes, (de, para) => atualizar({ secoes: moverPara(secoes.value, de, para) }))
 const removerSecao = (i) => atualizar({ secoes: secoes.value.filter((_, j) => j !== i) })
 const adicionarSecao = (tipo) => atualizar({ secoes: [...secoes.value, novaSecao(tipo)] })
 
@@ -187,20 +191,20 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
       </div>
     </section>
 
-    <SecaoEspecialEditor
-      v-for="(s, i) in secoes"
-      :key="s.id"
-      :secao="s"
-      :primeira="i === 0"
-      :ultima="i === secoes.length - 1"
-      v-show="modo === 'editar'"
-      :fundo="especial.fundo"
-      :titulos-da-pagina="titulosDaPagina"
-      @update:secao="trocarSecao(i, $event)"
-      @mover="moverDe(i, $event)"
-      @remover="removerSecao(i)"
-      @capa="atualizar({ fundo: $event })"
-    />
+    <div v-if="secoes.length" v-show="modo === 'editar'" ref="listaSecoes" class="d-grid gap-default">
+      <SecaoEspecialEditor
+        v-for="(s, i) in secoes"
+        :key="s.id"
+        :secao="s"
+        :fundo="especial.fundo"
+        :titulos-da-pagina="titulosDaPagina"
+        @update:secao="trocarSecao(i, $event)"
+        @arrastar="ordemSecoes.arrastar($event, i)"
+        @teclado="ordemSecoes.teclado($event, i)"
+        @remover="removerSecao(i)"
+        @capa="atualizar({ fundo: $event })"
+      />
+    </div>
     <div v-if="secoes.length < MAX_SECOES" v-show="modo === 'editar'" class="d-flex flex-wrap align-center gap-sx">
       <span class="rotulo">Adicionar seção:</span>
       <button class="btn-secundario pequeno" type="button" @click="adicionarSecao('titulos')">Títulos</button>

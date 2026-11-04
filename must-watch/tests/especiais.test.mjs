@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
   MAX_SECOES, MAX_TITULOS, campoDeBrasilia, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
-  idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais, moverSecao,
+  idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais,
   adicionarTitulos, momentoDaContagem, obrasNaPagina, maximoDaSecao, progressoDoEspecial, titulosDoEspecial, destaqueDosEspeciais, destaqueValendo, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
 
@@ -96,14 +96,6 @@ test('errosDoEspecial: título, endereço, uma seção com conteúdo e com títu
   assert.equal(secaoTemConteudo({ tipo: 'titulos', titulos: [{ chave: 'filme-1' }], regra: {} }), true)
   assert.equal(secaoTemConteudo({ tipo: 'regra', regra: { generos: [27] } }), true) // a antiga, já gravada
   assert.equal(secaoTemConteudo({ tipo: 'vozes', vozes: [{ id: '1' }] }), true)
-})
-
-test('moverSecao: troca com a vizinha; nas pontas, igual', () => {
-  assert.deepEqual(moverSecao(['a', 'b', 'c'], 0, 1), ['b', 'a', 'c'])
-  assert.deepEqual(moverSecao(['a', 'b', 'c'], 2, -1), ['a', 'c', 'b'])
-  const lista = ['a', 'b']
-  assert.equal(moverSecao(lista, 0, -1), lista)
-  assert.equal(moverSecao(lista, 1, 1), lista)
 })
 
 test('itemManual: só o que o cartão precisa', () => {

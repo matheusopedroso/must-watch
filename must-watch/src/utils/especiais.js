@@ -283,15 +283,6 @@ export function progressoDoEspecial(titulos = [], jaViu = () => false) {
 export const TITULO_VOZES = 'Vozes em destaque'
 export const tituloDaSecao = (s) => String(s?.titulo || '').trim() || (s?.tipo === 'vozes' ? TITULO_VOZES : '')
 
-/* mover uma seção para cima (-1) ou para baixo (+1) */
-export function moverSecao(secoes, i, passo) {
-  const j = i + passo
-  if (i < 0 || j < 0 || j >= secoes.length) return secoes
-  const nova = [...secoes]
-  ;[nova[i], nova[j]] = [nova[j], nova[i]]
-  return nova
-}
-
 /* ─── a seção automática no TMDB ─── */
 
 /* os gêneros de filme que têm par nas séries (o TMDB usa outros ids lá); os sem par saem */

@@ -13,6 +13,8 @@
  *                             usar a cena no topo ou tirar um título
  *   Dubladores  pelo nome (a lista de dubladores que o app guarda no aparelho) ou pelo título
  *               (VozesDoTitulo.vue: quem dubla quem num filme ou série)
+ * Os títulos e as vozes mudam de ordem arrastando pela alça (ou com as setas ↑ ↓ nela:
+ * useReordenar.js). A alça do cabeçalho é a da seção: quem arrasta é o EditorEspecial.
  */
 import { computed, ref } from 'vue'
 import IconeApp from '@/components/IconeApp.vue'
@@ -24,20 +26,20 @@ import { imagem } from '@/services/tmdb/imagens'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useDubladoresStore } from '@/stores/dubladores'
 import { useFotosDasVozes } from '@/composables/useFotosDasVozes'
+import { useReordenar } from '@/composables/useReordenar'
 import { useUiStore } from '@/stores/ui'
 import { buscarVozes } from '@/utils/cartaoDivulgacao'
+import { moverPara } from '@/utils/reordenar'
 import {
-  MAX_PALAVRAS, MAX_TITULOS, MAX_VOZES, MIDIAS, ORDENS, TITULO_VOZES, adicionarTitulos, itemVoz, moverSecao, regraTemFiltro, regraVazia, tiposDaRegra,
+  MAX_PALAVRAS, MAX_TITULOS, MAX_VOZES, MIDIAS, ORDENS, TITULO_VOZES, adicionarTitulos, itemVoz, regraTemFiltro, regraVazia, tiposDaRegra,
 } from '@/utils/especiais'
 
 const secao = defineModel('secao', { type: Object, required: true })
 defineProps({
-  primeira: { type: Boolean, default: false },
-  ultima: { type: Boolean, default: false },
   fundo: { type: String, default: null }, // a cena do topo da página (para marcar a escolhida)
   titulosDaPagina: { type: Array, default: () => [] }, // os escolhidos à mão nas seções (vozes "pelo título")
 })
-const emit = defineEmits(['mover', 'remover', 'capa'])
+const emit = defineEmits(['arrastar', 'teclado', 'remover', 'capa'])
 const dubladores = useDubladoresStore()
 const ui = useUiStore()
 
@@ -149,7 +151,8 @@ function recusarSugestao() {
   if (sugestao.value) recusadas.add(sugestao.value.id)
   sugestao.value = null
 }
-const moverTitulo = (i, passo) => atualizar({ titulos: moverSecao(titulos.value, i, passo) })
+const listaTitulos = ref(null)
+const ordemTitulos = useReordenar(listaTitulos, (de, para) => atualizar({ titulos: moverPara(titulos.value, de, para) }))
 const tirarTitulo = (chave) => atualizar({ titulos: titulos.value.filter((t) => t.chave !== chave) })
 
 /* ─── dubladores ─── */
@@ -169,24 +172,29 @@ function addVoz(d) {
   if (!novas.length) return
   atualizar({ vozes: [...vozes.value, ...novas].slice(0, MAX_VOZES) })
 }
-const moverVoz = (i, passo) => atualizar({ vozes: moverSecao(vozes.value, i, passo) })
+const listaVozes = ref(null)
+const ordemVozes = useReordenar(listaVozes, (de, para) => atualizar({ vozes: moverPara(vozes.value, de, para) }))
 const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== id) })
 </script>
 
 <template>
   <section class="secao-editor d-grid gap-default p-default radius-default">
     <header class="d-flex flex-wrap align-center gap-sx">
+      <button
+        class="botao-icone alca-arrastar"
+        type="button"
+        aria-label="Mudar a ordem da seção: arraste, ou use as setas para cima e para baixo"
+        title="Arraste para mudar a ordem"
+        @pointerdown="emit('arrastar', $event)"
+        @keydown="emit('teclado', $event)"
+      ><IconeApp nome="arrastar" /></button>
       <span class="tipo">{{ ehVozes ? 'Dubladores' : 'Títulos' }}</span>
       <div v-if="!ehVozes" class="segmentos" role="tablist" aria-label="Partes da seção">
         <button v-for="a in abas" :key="a.id" type="button" class="segmento" :class="{ ativa: aba === a.id }" role="tab" :aria-selected="aba === a.id" @click="aba = a.id">
           {{ a.rotulo }}<small v-if="a.info" class="info-aba">{{ a.info }}</small>
         </button>
       </div>
-      <span class="d-flex gap-sx m-l-auto">
-        <button class="botao-icone" type="button" :disabled="primeira" aria-label="Subir a seção" @click="emit('mover', -1)">↑</button>
-        <button class="botao-icone" type="button" :disabled="ultima" aria-label="Descer a seção" @click="emit('mover', 1)">↓</button>
-        <button class="botao-icone perigo" type="button" aria-label="Tirar a seção" @click="emit('remover')"><IconeApp nome="excluir" /></button>
-      </span>
+      <button class="botao-icone perigo m-l-auto" type="button" aria-label="Tirar a seção" @click="emit('remover')"><IconeApp nome="excluir" /></button>
     </header>
 
     <label class="d-grid gap-sx">
@@ -322,8 +330,16 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
         texto-ja-tem="adicionada"
         @escolher="addFranquia"
       />
-      <ol v-if="titulos.length" class="lista-limpa d-grid m-0">
+      <ol v-if="titulos.length" ref="listaTitulos" class="lista-limpa d-grid m-0">
         <li v-for="(t, i) in titulos" :key="t.chave" class="item d-flex align-center gap-sx p-bl-sx">
+          <button
+            class="botao-icone alca-arrastar"
+            type="button"
+            :aria-label="`Mudar a ordem de ${t.titulo}: arraste, ou use as setas para cima e para baixo`"
+            title="Arraste para mudar a ordem"
+            @pointerdown="ordemTitulos.arrastar($event, i)"
+            @keydown="ordemTitulos.teclado($event, i)"
+          ><IconeApp nome="arrastar" /></button>
           <img v-if="t.poster" class="poster radius-sx" :src="imagem(t.poster, 'c')" alt="" loading="lazy" />
           <span v-else class="poster radius-sx" aria-hidden="true" />
           <span class="dados d-grid">
@@ -340,8 +356,6 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
             :title="fundo === t.fundo ? 'É a cena do topo' : 'Usar a cena no topo'"
             @click="emit('capa', fundo === t.fundo ? null : t.fundo)"
           ><IconeApp nome="imagem" /></button>
-          <button class="botao-icone" type="button" :disabled="i === 0" :aria-label="`Subir ${t.titulo}`" @click="moverTitulo(i, -1)">↑</button>
-          <button class="botao-icone" type="button" :disabled="i === titulos.length - 1" :aria-label="`Descer ${t.titulo}`" @click="moverTitulo(i, 1)">↓</button>
           <button class="botao-icone perigo" type="button" :aria-label="`Tirar ${t.titulo}`" @click="tirarTitulo(t.chave)"><IconeApp nome="excluir" /></button>
         </li>
       </ol>
@@ -357,16 +371,22 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
       <CampoBusca v-if="modoVoz === 'nome'" :buscar="buscarDubladores" rotulo="Buscar dublador" placeholder="Busque e vá adicionando: Guilherme Briggs, Wendel Bezerra…" imagens="foto" :ja-tem="temVoz" alternar @escolher="addVoz" @tirar="tirarVoz(String($event.id))" />
       <VozesDoTitulo v-else :titulos-da-pagina="titulosDaPagina" :ja-tem="temVoz" :cheio="vozes.length >= MAX_VOZES" @escolher="addVoz" />
       <small class="vazio">{{ vozes.length }} de {{ MAX_VOZES }}</small>
-      <ol v-if="vozes.length" class="lista-limpa d-grid m-0">
+      <ol v-if="vozes.length" ref="listaVozes" class="lista-limpa d-grid m-0">
         <li v-for="(v, i) in vozes" :key="v.id" class="item d-flex align-center gap-sx p-bl-sx">
+          <button
+            class="botao-icone alca-arrastar"
+            type="button"
+            :aria-label="`Mudar a ordem de ${v.nome}: arraste, ou use as setas para cima e para baixo`"
+            title="Arraste para mudar a ordem"
+            @pointerdown="ordemVozes.arrastar($event, i)"
+            @keydown="ordemVozes.teclado($event, i)"
+          ><IconeApp nome="arrastar" /></button>
           <img v-if="fotoDaVoz(v)" class="foto radius-full" :src="imagem(fotoDaVoz(v), 'c')" alt="" loading="lazy" referrerpolicy="no-referrer" />
           <span v-else class="foto radius-full" aria-hidden="true" />
           <span class="dados d-grid">
             <strong>{{ v.nome }}</strong>
             <small v-if="v.resumo">{{ v.resumo }}</small>
           </span>
-          <button class="botao-icone" type="button" :disabled="i === 0" :aria-label="`Subir ${v.nome}`" @click="moverVoz(i, -1)">↑</button>
-          <button class="botao-icone" type="button" :disabled="i === vozes.length - 1" :aria-label="`Descer ${v.nome}`" @click="moverVoz(i, 1)">↓</button>
           <button class="botao-icone perigo" type="button" :aria-label="`Tirar ${v.nome}`" @click="tirarVoz(v.id)"><IconeApp nome="excluir" /></button>
         </li>
       </ol>

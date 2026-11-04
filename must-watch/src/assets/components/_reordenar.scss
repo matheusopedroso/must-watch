@@ -1,0 +1,31 @@
+/*
+ * Mudar a ordem arrastando (composables/useReordenar.js):
+ *   <button class="botao-icone alca-arrastar" aria-label="Mudar a ordem…"><IconeApp nome="arrastar" /></button>
+ * A lista ganha "reordenando" enquanto arrasta: os outros itens abrem o lugar animando e o
+ * arrastado ("arrastado") flutua por cima, com sombra.
+ * Quem usa: Admin → Especiais (seções, títulos e vozes).
+ */
+.alca-arrastar {
+  cursor: grab;
+  touch-action: none; // no toque, arrastar a alça não rola a página
+
+  .reordenando & { cursor: grabbing; }
+}
+
+.reordenando {
+  user-select: none;
+
+  > * { transition: transform 0.2s ease; }
+
+  > .arrastado {
+    position: relative;
+    z-index: 3;
+    background: rgb(var(--ink-2-rgb));
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(var(--gold-rgb), 0.5);
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reordenando > * { transition: none; }
+}
