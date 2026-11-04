@@ -84,6 +84,10 @@ jobs:
         # nos pull requests, sem as variáveis: só confere que compila
         run: npm run build
 
+      - name: Peso da primeira abertura
+        # passou do orçamento (scripts/orcamentoInicial.mjs), não publica
+        run: npm run orcamento
+
       - name: Mudou algo nas functions?
         if: steps.publicar.outputs.sim == 'true'
         id: functions

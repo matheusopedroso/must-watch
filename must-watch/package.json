@@ -10,6 +10,7 @@
     "test": "node --import ./tests/registrar.mjs --test \"tests/**/*.test.mjs\"",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "orcamento": "node scripts/orcamentoInicial.mjs",
     "deploy:teste": "npm run lint && npm test && npm run build && firebase hosting:channel:deploy teste --only mustwatch",
     "deploy": "npm run lint && npm test && npm run build && firebase deploy --only hosting:mustwatch,firestore:rules,firestore:indexes",
     "deploy:regras": "firebase deploy --only firestore:rules,firestore:indexes",

@@ -17,8 +17,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { StorageSerializers, useLocalStorage } from '@vueuse/core'
-import { estreiaDoFilme } from '@/services/tmdb/detalhes'
-import { resumoSerie } from '@/services/tmdb/series'
 import { temChave } from '@/services/tmdb/cliente'
 import { cacheDiario } from '@/utils/cacheDiario'
 import { useHistoricoStore } from '@/stores/historico'
@@ -105,6 +103,9 @@ export const useAvisosStore = defineStore('avisos', () => {
   async function carregar() {
     const meu = ++token
     if (!temChave()) return
+    // os serviços do TMDB baixam aqui, não na primeira abertura do app (a loja é montada logo no começo)
+    const [{ estreiaDoFilme }, { resumoSerie }] = await Promise.all([import('@/services/tmdb/detalhes'), import('@/services/tmdb/series')])
+    if (meu !== token) return
     const [lista, dados, dublagens] = await Promise.all([
       Promise.all(series.value.map((id) => resumoSerie(id).catch(() => null))),
       Promise.all(seguidos.value.map((a) => (a.tipo === 'filme' ? estreiaDoFilme(a.id) : resumoSerie(a.id)).catch(() => null))),

@@ -1,11 +1,10 @@
-import { detalhes } from '@/services/tmdb/detalhes'
-
 /*
  * v-pre-carregar="midia": começa a buscar os detalhes do título antes da página abrir —
  * no toque (celular) ou depois de ~120 ms com o mouse em cima (desktop). Quando a
  * página abre, a consulta ao TMDB já está no cache e o conteúdo aparece na hora.
  * Busca sem as notas externas (OMDb), que a página pede ao abrir; cada título é
- * pré-carregado no máximo uma vez por sessão.
+ * pré-carregado no máximo uma vez por sessão. O serviço dos detalhes só baixa no primeiro
+ * pré-carregamento (fora da primeira abertura do app: ele é só de quem toca num título).
  */
 const jaPedidos = new Set()
 
@@ -14,7 +13,9 @@ export function preCarregar(midia) {
   const chave = `${midia.tipo}:${midia.id}`
   if (jaPedidos.has(chave)) return
   jaPedidos.add(chave)
-  detalhes(midia.tipo, midia.id, { comNotas: false }).catch(() => jaPedidos.delete(chave))
+  import('@/services/tmdb/detalhes')
+    .then(({ detalhes }) => detalhes(midia.tipo, midia.id, { comNotas: false }))
+    .catch(() => jaPedidos.delete(chave))
 }
 
 export default {
