@@ -15,28 +15,7 @@ import { useConfigStore } from '@/stores/config'
 import { useUiStore } from '@/stores/ui'
 import { usePlano } from '@/composables/usePlano'
 import SeloPlano from '@/components/SeloPlano.vue'
-import {
-  ABAS_BARRA,
-  DESTAQUES,
-  CARTAO_CAMPOS,
-  DENSIDADES,
-  FORMATOS_CARTAO,
-  FORMATOS_SUGESTOES,
-  INTERVALO_SUGESTOES,
-  MINIMO_DE_ABAS,
-  NOMES_DO_TITULO,
-  abasEscolhidas,
-  aberturaAplicada,
-  alternarAbaBarra,
-  corDoDestaque,
-  densidadeAplicada,
-  destaqueAplicado,
-  mostraNoCartao,
-  moverAbaBarra,
-  passaSozinho,
-  sugestoesAplicadas,
-  usaLogoNoTitulo,
-} from '@/utils/aparencia'
+import { ABAS_BARRA, abasEscolhidas, aberturaAplicada, alternarAbaBarra, CARTAO_CAMPOS, corDoDestaque, densidadeAplicada, DENSIDADES, destaqueAplicado, DESTAQUES, escondeSpoilers, FORMATOS_CARTAO, FORMATOS_SUGESTOES, INTERVALO_SUGESTOES, MINIMO_DE_ABAS, mostraNoCartao, moverAbaBarra, NOMES_DO_TITULO, passaSozinho, sugestoesAplicadas, usaLogoNoTitulo } from '@/utils/aparencia'
 import { useMenosMovimento } from '@/composables/usePassarSozinho'
 import { useTemaStore } from '@/stores/tema'
 import { temasAnimados, temasLigados } from '@/utils/temas'
@@ -90,6 +69,7 @@ const densidade = computed(() => densidadeAplicada(config.aparencia))
 /* passar sozinho: o interruptor continua valendo mesmo com o sistema pedindo menos movimento,
    que é quem manda na hora de passar — a nota do cartão explica isso */
 const passar = computed(() => passaSozinho(config.aparencia))
+const semSpoiler = computed(() => escondeSpoilers(config.aparencia))
 const menosMovimento = useMenosMovimento()
 const segundosParaPassar = computed(() => INTERVALO_SUGESTOES[sugestoes.value] / 1000)
 
@@ -303,6 +283,28 @@ const seloTemas = computed(() => (!temas.value ? 'Desligado' : temaDoMomento.val
     <p v-else class="aj-nota">
       Mesmo ligado, a troca para enquanto o mouse está em cima, enquanto você mexe com o dedo,
       com a aba em segundo plano e quando a seção não está na tela.
+    </p>
+  </CartaoAjuste>
+
+  <CartaoAjuste
+    titulo="Esconder spoilers"
+    :selo="semSpoiler ? 'Ligado' : 'Desligado'"
+    :ligado="semSpoiler"
+    descricao="Nos episódios que você ainda não viu das séries que está vendo, a imagem fica borrada e a sinopse escondida até você tocar em Mostrar."
+  >
+    <template #icone>
+      <IconeApp nome="ocultar" />
+    </template>
+    <template #acao>
+      <Interruptor
+        :model-value="semSpoiler"
+        rotulo="Esconder spoilers dos episódios"
+        @update:model-value="definir('semSpoiler', $event)"
+      />
+    </template>
+    <p class="aj-nota">
+      Vale na lista da temporada, na página do episódio e no Continuar assistindo. Marcar o
+      episódio como visto tira o escudo dele; série que você ainda não começou fica como sempre.
     </p>
   </CartaoAjuste>
 

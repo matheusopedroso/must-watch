@@ -15,8 +15,9 @@ defineProps({
   vistoEp: { type: Function, required: true },
   reacaoEp: { type: Function, required: true },
   reagindo: { type: Number, default: null }, // o episódio que acabou de ser marcado
+  protegidoEp: { type: Function, default: () => false }, // escudo de spoiler (composables/useSpoiler.js)
 })
-const emit = defineEmits(['ir-para', 'abrir', 'alternar', 'reagir'])
+const emit = defineEmits(['ir-para', 'abrir', 'alternar', 'reagir', 'revelar'])
 </script>
 
 <template>
@@ -37,9 +38,11 @@ const emit = defineEmits(['ir-para', 'abrir', 'alternar', 'reagir'])
         :visto="Boolean(vistoEp(episodio.numero))"
         :reacao="reacaoEp(episodio.numero) || null"
         :reagindo="reagindo === episodio.numero"
+        :protegido="protegidoEp(episodio.numero)"
         @abrir="emit('abrir', episodio)"
         @alternar="emit('alternar', episodio)"
         @reagir="emit('reagir', episodio, $event)"
+        @revelar="emit('revelar', episodio)"
       />
     </div>
     <p v-else class="vazio-caixa">Nenhum episódio disponível para esta temporada.</p>

@@ -146,6 +146,10 @@ export const densidadeAplicada = (aparencia) =>
 export const passaSozinho = (aparencia) =>
   (typeof aparencia?.passarSozinho === 'boolean' ? aparencia.passarSozinho : true)
 
+/* "Esconder spoilers" (utils/spoiler.js): ligado por padrão; valor estranho ou ausente = ligado */
+export const escondeSpoilers = (aparencia) =>
+  (typeof aparencia?.semSpoiler === 'boolean' ? aparencia.semSpoiler : true)
+
 /* de quanto em quanto tempo cada formato troca de título (o banner é mais lento: tem mais
    para ler em cada troca). Um só lugar: os dois componentes e a nota do ajuste leem daqui. */
 export const INTERVALO_SUGESTOES = { cartoes: 6000, banner: 7000 }
@@ -205,6 +209,7 @@ export const APARENCIA_PADRAO = {
   temasAnimados: true, // a decoração que se mexe nos temas (abóboras, neve, confete)
   abertura: 'inicio',
   abas: ABAS_BARRA.map((a) => a.id),
+  semSpoiler: true, // o escudo de spoiler nos episódios que você não viu (utils/spoiler.js)
 }
 
 const destaquePorId = (id) => DESTAQUES.find((d) => d.id === id) || DESTAQUES[0]

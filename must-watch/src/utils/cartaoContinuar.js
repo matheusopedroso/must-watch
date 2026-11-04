@@ -48,6 +48,8 @@ export function cartaoDaSerie(grupo, { serie, temporada, episodio }, registroHis
     tipo: 'serie',
     titulo: serie.name,
     imagem: episodio.imagem || serie.backdrop_path || serie.poster_path || null,
+    // a cena da série: com o escudo de spoiler, no lugar da imagem do episódio (que você não viu)
+    cenaSerie: serie.backdrop_path || null,
     etiqueta: `T${temporada} · E${episodio.numero}`,
     detalhe: episodio.nome || 'Próximo episódio',
     duracao: formatarDuracao(episodio.duracao),

@@ -14,8 +14,15 @@ import { imagem } from '@/services/tmdb/imagens'
 import { useTrilho } from '@/composables/useTrilho'
 import { useFilaContinuar } from '@/composables/useFilaContinuar'
 import { useAcoesContinuar } from '@/composables/useAcoesContinuar'
+import { useSpoiler } from '@/composables/useSpoiler'
 
 const { itens, carregando, temHistorico } = useFilaContinuar()
+/* o próximo episódio é um que você não viu: com o escudo de spoiler (composables/useSpoiler.js),
+   a cena da série no lugar da imagem dele */
+const spoiler = useSpoiler()
+const imagemDe = (item) => (item.tipo === 'serie' && item.cenaSerie && item.episodio && spoiler.protegido(item.chave, item.temporada, item.episodio)
+  ? item.cenaSerie
+  : item.imagem)
 const { continuar, itemMenu, opcoesMenu, escolherMenu, marcarVisto } = useAcoesContinuar()
 
 // setas do cabeçalho + arrastar com o mouse (o clique depois de arrastar não abre o cartão)
@@ -79,7 +86,7 @@ watch(() => itens.value.length, () => nextTick(trilho.atualizar))
           >
             <img
               v-if="item.imagem"
-              :src="trilho.pedeImagem(i) ? imagem(item.imagem, 'g') : undefined"
+              :src="trilho.pedeImagem(i) ? imagem(imagemDe(item), 'g') : undefined"
               :alt="`Imagem de ${item.titulo}`"
               loading="lazy"
             />

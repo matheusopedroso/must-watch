@@ -4,9 +4,12 @@
  * VISTO e a reação), o número, o nome, data · duração · nota, a sinopse em três linhas e o visto
  * no canto. Logo depois de marcar, o "Como foi?" aparece por alguns segundos (utils/reacoes.js).
  * O cartão inteiro abre o episódio; o visto não (fica com o @alternar).
+ * `protegido` (escudo de spoiler, composables/useSpoiler.js): episódio que você não viu de uma série
+ * que está vendo — a imagem pequena borrada e, no lugar da sinopse, "Mostrar" (@revelar).
  *   <CartaoEpisodio :episodio="ep" :visto="vistoEp(ep.numero)" :reacao="reacaoEp(ep.numero)"
  *     :reagindo="reagindo === ep.numero" @abrir="…" @alternar="…" @reagir="(id) => …" />
  */
+import '@/assets/components/_spoiler.scss' // o visual do escudo de spoiler
 import IconeApp from '@/components/IconeApp.vue'
 import ReacoesEpisodio from '@/components/ReacoesEpisodio.vue'
 import { imagem, srcsetCena } from '@/services/tmdb/imagens'
@@ -17,8 +20,9 @@ defineProps({
   visto: { type: Boolean, default: false },
   reacao: { type: Object, default: null }, // { id, emoji, rotulo } da reação escolhida
   reagindo: { type: Boolean, default: false }, // acabou de marcar: mostra o "Como foi?"
+  protegido: { type: Boolean, default: false }, // escudo de spoiler (ver o topo)
 })
-const emit = defineEmits(['abrir', 'alternar', 'reagir'])
+const emit = defineEmits(['abrir', 'alternar', 'reagir', 'revelar'])
 </script>
 
 <template>
@@ -30,11 +34,16 @@ const emit = defineEmits(['abrir', 'alternar', 'reagir'])
     @keydown.enter.prevent="emit('abrir')"
     @keydown.space.prevent="emit('abrir')"
   >
-    <div class="episodio-capa">
+    <div class="episodio-capa" :class="{ 'spoiler-capa': protegido && episodio.imagem }">
+      <!-- escondida: a de 92 px (~2 KB), borrada; a nítida só baixa se revelar -->
+      <template v-if="protegido && episodio.imagem">
+        <img :src="imagem(episodio.imagem, 'p')" alt="" loading="lazy" decoding="async" />
+        <span class="spoiler-selo" aria-hidden="true"><IconeApp nome="ocultar" /></span>
+      </template>
       <!-- nítida no tamanho do cartão (srcset) e só baixada quando chega perto da tela (lazy) -->
       <img
         v-surgir
-        v-if="episodio.imagem"
+        v-else-if="episodio.imagem"
         :src="imagem(episodio.imagem, 'm')"
         :srcset="srcsetCena(episodio.imagem)"
         sizes="(max-width: 560px) 128px, (max-width: 760px) 100vw, 320px"
@@ -66,7 +75,12 @@ const emit = defineEmits(['abrir', 'alternar', 'reagir'])
       />
     </div>
     <!-- fora do corpo: no celular ocupa a largura toda do cartão, embaixo da miniatura -->
-    <p class="episodio-sinopse">{{ episodio.sinopse || 'Sinopse ainda não disponível.' }}</p>
+    <div v-if="protegido" class="episodio-sinopse">
+      <button class="spoiler-revelar pilula" type="button" @click.stop="emit('revelar')" @keydown.enter.stop @keydown.space.stop>
+        <IconeApp nome="olho" />Mostrar sinopse e imagem
+      </button>
+    </div>
+    <p v-else class="episodio-sinopse">{{ episodio.sinopse || 'Sinopse ainda não disponível.' }}</p>
     <!-- visto: no canto de cima à direita do cartão -->
     <button
       class="botao-redondo episodio-olho"

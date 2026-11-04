@@ -1,0 +1,36 @@
+/*
+ * O escudo de spoiler (composables/useSpoiler.js, regra em utils/spoiler.js): a imagem de um
+ * episódio que você não viu, borrada, com o ícone por cima; o lugar da sinopse vira o "Mostrar".
+ *   <div class="spoiler-capa"> <img …> <span class="spoiler-selo"><IconeApp nome="ocultar" /></span> </div>
+ *   <button class="spoiler-revelar pilula" @click.stop="revelar">Mostrar sinopse e imagem</button>
+ * Importado por CartaoEpisodio.vue e EpisodioView.vue (fica fora do CSS da primeira abertura).
+ */
+.spoiler-capa {
+  position: relative;
+  overflow: hidden;
+
+  img {
+    filter: blur(12px) brightness(0.7) saturate(1.15);
+    transform: scale(1.15); // o desfoque não clareia a borda
+  }
+}
+
+.spoiler-selo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--cream);
+  pointer-events: none;
+
+  svg { width: 24px; height: 24px; opacity: 0.85; }
+}
+
+.spoiler-revelar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+
+  svg { width: 16px; height: 16px; }
+}

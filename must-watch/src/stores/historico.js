@@ -36,6 +36,9 @@ export const useHistoricoStore = defineStore('historico', () => {
   const total = computed(() => itens.value.length)
   const comoAssistiu = (chave) => porChave.value.get(chave)?.visto ?? null
   const jaAssistiu = (chave) => porChave.value.has(chave)
+  // a série foi marcada como vista à mão ou importada (não só por ter visto episódios): já viu tudo.
+  // Registro antigo, sem a origem: não dá para saber — conta como não (o escudo de spoiler fica)
+  const serieMarcadaAMao = (chave) => { const origem = porChave.value.get(chave)?.origem; return Boolean(origem) && origem !== 'episodio' }
 
   const episodioVisto = (serieChave, temporada, episodio) =>
     Boolean(episodiosVistos.value[chaveEpisodio(serieChave, temporada, episodio)])
@@ -226,6 +229,7 @@ export const useHistoricoStore = defineStore('historico', () => {
     total,
     comoAssistiu,
     jaAssistiu,
+    serieMarcadaAMao,
     marcar,
     importarItens,
     importarEpisodios,
@@ -237,6 +241,7 @@ export const useHistoricoStore = defineStore('historico', () => {
     episodiosVistos,
     episodioVisto,
     episodiosDaSerie,
+    temEpisodiosDaSerie,
     reacoes,
     reacaoDoEpisodio,
     reagirEpisodio,

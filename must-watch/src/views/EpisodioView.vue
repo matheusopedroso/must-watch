@@ -5,11 +5,13 @@
  * as regras, utils/episodio.js. Aqui ficam as ações da tela: visto, avaliar, compartilhar.
  */
 import '@/assets/paginas/pessoaPagina.scss' // o CSS das páginas de pessoa (fora do CSS da primeira abertura)
+import '@/assets/components/_spoiler.scss' // o visual do escudo de spoiler
 import { computed, defineAsyncComponent, ref, watchEffect } from 'vue'
 import { seoEpisodio } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
 import { imagem, imagemFundo, SIZES_CENA, srcsetBanner, srcsetCena } from '@/services/tmdb/imagens'
 import { useMediaQuery } from '@vueuse/core'
+import { useSpoiler } from '@/composables/useSpoiler'
 import { useHistoricoStore } from '@/stores/historico'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useUiStore } from '@/stores/ui'
@@ -77,8 +79,21 @@ const {
  * episódio só existe em 300 px e na original); sem ela, a cena da série
  */
 const telaLarga = useMediaQuery('(min-width: 561px)')
+
+/*
+ * Escudo de spoiler (composables/useSpoiler.js): episódio que você não viu de uma série que está
+ * vendo. O topo fica com a cena da série (não entrega nada), a sinopse e as imagens do episódio
+ * esperam o "Mostrar". Marcar como visto tira o escudo.
+ */
+const spoiler = useSpoiler()
+const protegido = computed(() => Boolean(episodio.value) && spoiler.protegido(serieChave.value, temporada.value, numero.value))
+const revelar = () => spoiler.revelar(serieChave.value, temporada.value, numero.value)
+const cenasDoTopo = computed(() => (protegido.value
+  ? [serie.value?.backdrop_path].filter(Boolean)
+  : episodio.value?.cenas || []))
+
 const cenaDoBanner = computed(() => {
-  const still = episodio.value?.imagem
+  const still = protegido.value ? null : episodio.value?.imagem
   if (still) return { cena: still, src: imagem(still, 'g'), srcset: srcsetCena(still) }
   const fundo = serie.value?.backdrop_path
   return fundo ? { cena: fundo, src: imagemFundo(fundo), srcset: srcsetBanner(fundo) } : null
@@ -234,7 +249,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
         <!-- o borrão da imagem do topo (a de 92 px: ~2 KB), na hora; a nítida surge por cima quando
              chega (assets/components/_surgir.scss). No celular, só com a galeria (sem imagem do
              episódio, o topo do celular fica sem cena: o borrão ficaria sozinho) -->
-        <img v-if="cenaDoBanner && (telaLarga || episodio.cenas?.length)" :key="`borrao${cenaDoBanner.cena}`" class="hero-borrao borrao" :src="imagem(cenaDoBanner.cena, 'p')" alt="" aria-hidden="true" />
+        <img v-if="cenaDoBanner && (telaLarga || cenasDoTopo.length)" :key="`borrao${cenaDoBanner.cena}`" class="hero-borrao borrao" :src="imagem(cenaDoBanner.cena, 'p')" alt="" aria-hidden="true" />
         <img
           v-if="telaLarga && cenaDoBanner"
           :key="cenaDoBanner.cena"
@@ -248,7 +263,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
           aria-hidden="true"
         />
         <!-- celular: imagens do episódio deslizando (a primeira é a principal) -->
-        <HeroGaleria :cenas="episodio.cenas || []" :titulo="episodio.nome" episodio :minimo="1" />
+        <HeroGaleria :cenas="cenasDoTopo" :titulo="episodio.nome" :episodio="!protegido" :minimo="1" />
         <div class="hero-overlay" aria-hidden="true"></div>
 
         <div class="hero-inner">
@@ -299,8 +314,13 @@ const montarCartao = useJaAbriu(cartaoAberto)
             </div>
             <ReacoesEpisodio v-if="visto" class="m-t-default" :valor="reacao" @escolher="reagir" />
             <!-- a sinopse: três linhas e "Mostrar mais" (a mesma do título e da temporada) -->
-            <SinopseBanner :texto="episodio.sinopse || ''" />
-            <p v-if="!episodio.sinopse" class="banner-sinopse m-0">Descrição do episódio ainda não disponível.</p>
+            <button v-if="protegido" class="spoiler-revelar pilula m-t-default" type="button" @click="revelar">
+              <IconeApp nome="olho" />Você ainda não viu: mostrar sinopse e imagens
+            </button>
+            <template v-else>
+              <SinopseBanner :texto="episodio.sinopse || ''" />
+              <p v-if="!episodio.sinopse" class="banner-sinopse m-0">Descrição do episódio ainda não disponível.</p>
+            </template>
           </div>
         </div>
       </section>
@@ -327,7 +347,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
             </div>
           </section>
           <OndeAssistir :provedores="provedoresSerie" :titulo="serie?.name || ''" tipo="serie" :id="serieId" />
-          <GaleriaImagens class="galeria-episodio" :imagens="episodio.galeria || []" :titulo="episodio.nome" episodio />
+          <GaleriaImagens v-if="!protegido" class="galeria-episodio" :imagens="episodio.galeria || []" :titulo="episodio.nome" episodio />
         </div>
         <SecaoAvaliacoes
           v-if="aba === 'detalhes' && chaveEpisodio"

@@ -12,6 +12,7 @@ import { seoTemporada } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
 import { imagem, imagemFundo, SIZES_CENA, srcsetBanner } from '@/services/tmdb/imagens'
 import { useMediaQuery } from '@vueuse/core'
+import { useSpoiler } from '@/composables/useSpoiler'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useTemporada } from '@/composables/useTemporada'
 import { useVistosDaTemporada } from '@/composables/useVistosDaTemporada'
@@ -84,6 +85,11 @@ const { elenco, carregandoElenco, listaElenco, comFotoLocal, dubladoresNaTempora
 const focarEpisodio = () => irParaEpisodio(Number(route.query.episodio))
 // "Ir para o próximo": o primeiro já exibido que a pessoa não marcou (utils/temporadas.js)
 const proximo = computed(() => proximoNaoVisto(episodios.value || [], vistoEp, chaveDoDia()))
+
+/* escudo de spoiler nos episódios que você não viu (composables/useSpoiler.js) */
+const spoiler = useSpoiler()
+const protegidoEp = (n) => spoiler.protegido(chave.value, numero.value, n)
+const revelarEp = (ep) => spoiler.revelar(chave.value, numero.value, ep.numero)
 async function irParaEpisodio(alvo) {
   if (!alvo) return
   await nextTick()
@@ -271,6 +277,8 @@ function compartilhar() {
           :visto-ep="vistoEp"
           :reacao-ep="reacaoEp"
           :reagindo="reagindo"
+          :protegido-ep="protegidoEp"
+          @revelar="revelarEp"
           @ir-para="irParaEpisodio"
           @abrir="abrirEpisodio"
           @alternar="alternarEpisodio"
