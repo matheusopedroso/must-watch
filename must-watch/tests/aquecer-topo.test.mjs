@@ -34,3 +34,10 @@ test('aquecerTopo: nada no celular (o topo é a galeria) nem com economia de dad
   aquecerTopo('/cena-c.jpg')
   assert.equal(criadas.length, 0)
 })
+
+test('srcsetCena: as cenas de episódio têm 500 e 780 (o cartão de 320 px não baixa a original)', async () => {
+  const { srcsetCena } = await import('@/services/tmdb/imagens')
+  const larguras = srcsetCena('/s.jpg').split(', ').map((v) => v.split('/t/p/')[1].split('/')[0])
+  assert.deepEqual(larguras, ['w300', 'w500', 'w780', 'original'])
+  assert.equal(srcsetCena('https://exemplo.com/a.jpg'), null)
+})

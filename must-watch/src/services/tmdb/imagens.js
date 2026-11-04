@@ -60,7 +60,12 @@ export const SIZES_CENA = 'max(100vw, 107vh)'
 export const srcsetPosterBanner = (caminho) => (!caminho || /^https?:\/\//i.test(caminho)
   ? null
   : `${BASE_IMAGEM}w500${caminho} 500w, ${BASE_IMAGEM}w780${caminho} 780w, ${BASE_IMAGEM}original${caminho} 2000w`)
-// imagens de episódio (stills): o TMDB só tem 185, 300 e o original (~1280–1920 px)
+/*
+ * Imagens de episódio (stills) e cenas em cartões: 300, 500, 780 e a original (~1280–1920 px). O
+ * TMDB também serve 500 e 780 para elas (antes só tinha 300 e a original aqui: o cartão de 320 px do
+ * computador baixava a original, de 135 a 300 KB, onde a de 500 — ~24 KB — já fica nítida; a tela
+ * retina, a de 780). O topo do episódio no computador continua chegando na original.
+ */
 export const srcsetCena = (caminho) => (!caminho || /^https?:\/\//i.test(caminho)
   ? null
-  : `${BASE_IMAGEM}w300${caminho} 300w, ${BASE_IMAGEM}original${caminho} 1280w`)
+  : `${BASE_IMAGEM}w300${caminho} 300w, ${BASE_IMAGEM}w500${caminho} 500w, ${BASE_IMAGEM}w780${caminho} 780w, ${BASE_IMAGEM}original${caminho} 1280w`)

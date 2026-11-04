@@ -20,7 +20,7 @@ import { imagem, imagemFundo, srcsetCena, srcsetFundo } from '@/services/tmdb/im
 defineProps({
   cenas: { type: Array, default: () => [] }, // caminhos do TMDB
   titulo: { type: String, default: '' },
-  // imagens de episódio (stills): o TMDB só tem 300 px e a original (não tem 780/1280)
+  // imagens de episódio (stills): o srcset delas (srcsetCena: 300, 500, 780 e a original)
   episodio: { type: Boolean, default: false },
   minimo: { type: Number, default: 2 },
 })
