@@ -4,10 +4,12 @@
  *   titulos  os escolhidos no Admin primeiro e a automática completando (composables/useTitulosDaSecao.js).
  *            Sem título, a seção é uma grade com todos (GradeMidias, como a página da coleção); com
  *            título, uma faixa. As duas no Pôster | Cena da página
- *   vozes    os retratos dos dubladores; tocar abre a página da pessoa
+ *   vozes    os retratos dos dubladores; tocar abre os personagens dele que estão na página
+ *            (ModalVozObras, 1 leitura: dubladores/{id}, guardada na sessão); sem nenhum, a
+ *            página da pessoa
  * Some sozinha quando não há títulos suficientes.
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import FaixaTitulos from '@/components/FaixaTitulos.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
@@ -15,17 +17,21 @@ import CabecalhoSecao from '@/components/CabecalhoSecao.vue'
 import TrilhoComSetas from '@/components/TrilhoComSetas.vue'
 import RetratoVoz from '@/components/pessoa/RetratoVoz.vue'
 import IconeApp from '@/components/IconeApp.vue'
+import ModalVozObras from '@/components/pessoa/ModalVozObras.vue'
 import { useFaixaMidias } from '@/composables/useFaixaMidias'
 import { useTitulosDaSecao } from '@/composables/useTitulosDaSecao'
 import { useCenasDaLista } from '@/composables/useCenasDaLista'
 import { useUiStore } from '@/stores/ui'
 import { useStatusComMoldura } from '@/composables/useStatusComMoldura'
-import { maximoDaSecao, secaoEmGrade, tituloDaSecao } from '@/utils/especiais'
+import { obrasDoDublador } from '@/services/especiais'
+import { plural } from '@/utils/numeros'
+import { maximoDaSecao, obrasNaPagina, secaoEmGrade, tituloDaSecao } from '@/utils/especiais'
 
 const props = defineProps({
   secao: { type: Object, required: true },
   formato: { type: String, default: 'poster' }, // Pôster | Cena da página (PaginaEspecial.vue)
   aplicar: { type: Function, default: null }, // os filtros e a ordem da página (useFiltrosDoEspecial)
+  titulosDaPagina: { type: Array, default: () => [] }, // as vozes: os personagens dele que estão aqui
   filtrando: { type: Boolean, default: false }, // algum filtro ligado: a faixa aparece até com 1 título
 })
 const ui = useUiStore()
@@ -44,6 +50,32 @@ const { formato: formatoDaFaixa, itens } = useFaixaMidias(() => midias.value, (m
 
 const idHtml = computed(() => `especial-${props.secao.id}`)
 const vozes = computed(() => props.secao.vozes || [])
+
+/* tocar num dublador: os personagens dele nesta página (sem nenhum, a página dele) */
+const vozAberta = ref(null)
+const abrindo = ref('')
+async function abrirVoz(v) {
+  if (abrindo.value) return
+  abrindo.value = v.id
+  try {
+    const obras = obrasNaPagina(await obrasDoDublador(v.id), props.titulosDaPagina)
+    if (obras.length) vozAberta.value = { id: v.id, nome: v.nome, foto: v.foto || null, obras }
+    else router.push({ name: 'ator', params: { id: v.id } })
+  } catch {
+    router.push({ name: 'ator', params: { id: v.id } })
+  } finally {
+    abrindo.value = ''
+  }
+}
+const subtituloDaVoz = computed(() => (vozAberta.value ? `Em ${plural(vozAberta.value.obras.length, 'título', 'títulos')} desta página` : ''))
+function abrirObra(obra) {
+  vozAberta.value = null
+  ui.abrirDetalhes(obra)
+}
+function abrirPessoa(id) {
+  vozAberta.value = null
+  router.push({ name: 'ator', params: { id } })
+}
 </script>
 
 <template>
@@ -55,14 +87,16 @@ const vozes = computed(() => props.secao.vozes || [])
       <RetratoVoz
         v-for="v in vozes"
         :key="v.id"
-        :title="`Abrir a página de ${v.nome}`"
+        :title="`Os personagens de ${v.nome} nesta página`"
         :nome="v.nome"
         :foto="v.foto || ''"
         :resumo="v.resumo || ''"
         selo=""
-        @click="router.push({ name: 'ator', params: { id: v.id } })"
+        :aria-busy="abrindo === v.id"
+        @click="abrirVoz(v)"
       />
     </TrilhoComSetas>
+    <ModalVozObras :voz="vozAberta" :subtitulo="subtituloDaVoz" @abrir-obra="abrirObra" @abrir-pessoa="abrirPessoa" @fechar="vozAberta = null" />
   </section>
 
   <!-- com os filtros da página tirando todos, a grade some (a página avisa) -->

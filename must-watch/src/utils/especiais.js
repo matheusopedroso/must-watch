@@ -264,6 +264,15 @@ export function titulosDoEspecial(secoes = [], automaticos = {}, temDublagem = n
   return semRepetir(todos.filter((t) => t?.chave), (t) => t.chave)
 }
 
+/*
+ * Os títulos da página que um dublador dublou (o retrato da seção de vozes): as obras dele
+ * (dubladores/{id}) que estão entre os títulos da página, na ordem da página.
+ */
+export function obrasNaPagina(obras = [], titulosDaPagina = []) {
+  const dele = new Map((obras || []).filter((o) => o?.chave).map((o) => [o.chave, o]))
+  return titulosDaPagina.filter((t) => dele.has(t.chave)).map((t) => ({ ...t, ...dele.get(t.chave) }))
+}
+
 /* { total, vistos, pct } — `jaViu(chave)` é o histórico da pessoa */
 export function progressoDoEspecial(titulos = [], jaViu = () => false) {
   const total = titulos.length

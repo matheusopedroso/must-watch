@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import {
   MAX_SECOES, MAX_TITULOS, campoDeBrasilia, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
   idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais, moverSecao,
-  adicionarTitulos, maximoDaSecao, progressoDoEspecial, titulosDoEspecial, destaqueDosEspeciais, destaqueValendo, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
+  adicionarTitulos, obrasNaPagina, maximoDaSecao, progressoDoEspecial, titulosDoEspecial, destaqueDosEspeciais, destaqueValendo, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
 
 const ler = (caminho) => readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8')
@@ -255,6 +255,15 @@ test('filtros da página: estar nos streamings e a ordem do especial', async () 
   assert.match(pagina, /<ModalRoleta v-if="roletaMontada" :aberto="roletaAberta" :itens="visiveisNaPagina"/)
   // com um filtro ligado, a faixa aparece mesmo com 1 título (senão o filtro "some" com ela)
   assert.match(ler('src/components/especial/SecaoEspecial.vue'), /:minimo="filtrando \? 1 : 3"/)
+})
+
+test('vozes: os títulos da página que o dublador dublou, na ordem da página', () => {
+  const pagina = [{ chave: 'filme:1', titulo: 'A' }, { chave: 'filme:2', titulo: 'B' }, { chave: 'filme:3', titulo: 'C' }]
+  const obras = [{ chave: 'filme:3', personagem: 'Freddy' }, { chave: 'filme:9', personagem: 'Outro' }, { chave: 'filme:1', personagem: 'Jason' }]
+  assert.deepEqual(obrasNaPagina(obras, pagina).map((o) => [o.chave, o.personagem]), [['filme:1', 'Jason'], ['filme:3', 'Freddy']])
+  assert.deepEqual(obrasNaPagina([], pagina), [])
+  assert.deepEqual(obrasNaPagina(null, pagina), [])
+  assert.match(ler('src/components/especial/SecaoEspecial.vue'), /@click="abrirVoz\(v\)"/)
 })
 
 test('regra.excluir: só chaves de título, sem repetir', () => {

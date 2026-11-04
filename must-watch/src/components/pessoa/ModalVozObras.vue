@@ -1,5 +1,9 @@
 <script setup>
-/* Modal com as obras de um grupo de voz (dublador desta pessoa, ou ator que ela dublou). */
+/*
+ * Modal com as obras de um grupo de voz (dublador desta pessoa, ou ator que ela dublou). Também
+ * nas páginas especiais (especial/SecaoEspecial.vue): os personagens de um dublador naquela página,
+ * com `subtitulo` no lugar do "Voz de…".
+ */
 import IconeApp from '@/components/IconeApp.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { rotuloTemporadas } from '@/utils/temporadas'
@@ -10,6 +14,7 @@ import FotoPessoa from '@/components/FotoPessoa.vue'
 defineProps({
   voz: { type: Object, default: null },      // { id, nome, foto, legenda, obras }
   nomePessoa: { type: String, default: '' },
+  subtitulo: { type: String, default: '' }, // no lugar do "Voz de <pessoa> em N títulos"
 })
 const emit = defineEmits(['fechar', 'abrir-obra', 'abrir-pessoa'])
 </script>
@@ -21,7 +26,8 @@ const emit = defineEmits(['fechar', 'abrir-obra', 'abrir-pessoa'])
         <FotoPessoa :foto="voz.foto" :alt="voz.nome" :tamanho="64" />
         <div>
           <h2 class="voz-modal-nome">{{ voz.nome }}</h2>
-          <p class="voz-modal-sub">
+          <p v-if="subtitulo" class="voz-modal-sub">{{ subtitulo }}</p>
+          <p v-else class="voz-modal-sub">
             {{ voz.legenda === 'Voz de' ? `Voz de ${nomePessoa}` : `Dublado por ${nomePessoa}` }} em
             {{ voz.obras.length }} {{ voz.obras.length === 1 ? 'título' : 'títulos' }}
           </p>

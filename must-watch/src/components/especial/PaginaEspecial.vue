@@ -150,7 +150,7 @@ const rotulo = computed(() => (props.especial.publicada ? 'Especial Must Watch' 
         Nenhum título da página com esses filtros.
         <button class="btn-secundario pequeno" type="button" @click="filtros.limpar()">Limpar filtros</button>
       </p>
-      <SecaoEspecial v-for="s in secoes" :key="s.id" :secao="s" :formato="formato" :aplicar="filtros.aplicar" :filtrando="filtros.algumFiltro.value" />
+      <SecaoEspecial v-for="s in secoes" :key="s.id" :secao="s" :formato="formato" :aplicar="filtros.aplicar" :titulos-da-pagina="titulosDaPagina" :filtrando="filtros.algumFiltro.value" />
     </div>
   </div>
 </template>
