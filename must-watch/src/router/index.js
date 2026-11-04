@@ -138,9 +138,9 @@ const router = createRouter({
       ],
     },
     // primeiro acesso, depois do código de convite (EntrarView); sem o menu do app
-    // a prévia de um especial na moldura de celular do editor (Admin → Especiais): só admin, com o
-    // menu do app em volta (como a página fica para quem tem conta)
-    { path: '/previa/especial', name: 'previa-especial', meta: { admin: true, previa: true, title: 'Prévia — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/PreviaEspecialView.vue') },
+    // a prévia na moldura de celular do Admin (o editor de especiais, o "Publicar como coleção"): só
+    // admin, com o menu do app em volta (como a página fica para quem tem conta)
+    { path: '/previa/:tipo(especial|colecao)', name: 'previa', meta: { admin: true, previa: true, title: 'Prévia — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/PreviaView.vue') },
     { path: '/boas-vindas', name: 'boas-vindas', meta: { semNavegacao: true, title: 'Boas-vindas — Must Watch', robots: 'noindex,nofollow' }, component: () => import('@/views/BoasVindasView.vue') },
     // guia de instalar (rodapé, link mandado aos testadores): aberta mesmo sem convite, com o menu para quem tem
     { path: '/instalar', name: 'instalar', meta: { publica: true, menuComConta: true, title: 'Instalar o Must Watch', description: 'Como instalar o Must Watch no celular ou no computador.' }, component: () => import('@/views/InstalarView.vue') },

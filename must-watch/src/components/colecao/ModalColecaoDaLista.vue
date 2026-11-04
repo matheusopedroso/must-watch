@@ -4,14 +4,18 @@
  * aberta a todos em /colecao/:slug, com os títulos na ordem em que estão na tela. Mudou a lista?
  * Publica de novo (o mesmo endereço). O banner da lista vira a cena da coleção.
  * A regra fica em utils/colecoes.js; quem grava é composables/useColecoesAdmin.js.
+ * "Ver no celular": a página como vai ficar, numa moldura de celular (usePreviaEmQuadro.js), com o
+ * que está no formulário — sem gravar e sem consultar nada (as notas e os gêneros que a publicação
+ * busca no TMDB ainda não aparecem).
  */
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import ModalBase from '@/components/ModalBase.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import { useColecoesAdmin } from '@/composables/useColecoesAdmin'
+import { useEnviarPrevia } from '@/composables/usePreviaEmQuadro'
 import { carregarColecao } from '@/repositorios/colecoes'
-import { MAX_DESCRICAO_COLECAO, MAX_NOME_COLECAO, TIPOS_COLECAO, colecaoDaLista } from '@/utils/colecoes'
+import { MAX_DESCRICAO_COLECAO, MAX_NOME_COLECAO, TIPOS_COLECAO, colecaoDaLista, montarColecao } from '@/utils/colecoes'
 import { plural } from '@/utils/midia'
 
 const props = defineProps({
@@ -62,6 +66,13 @@ const textoProgresso = computed(() => {
   const p = col.progresso.value
   return p ? `Buscando os dados dos títulos… ${p.feitos} de ${p.total}` : ''
 })
+
+/* a prévia no celular: a coleção montada com o que está na tela (a mesma regra de publicar) */
+const verCelular = ref(false)
+const quadro = ref(null)
+const previa = computed(() => montarColecao({ ...form, slug: existente.value?.slug, fundo: props.lista?.banner || null, titulos: props.itens }).colecao || null)
+useEnviarPrevia('colecao', quadro, () => (verCelular.value ? previa.value : null))
+watch(() => props.aberto, (aberto) => { if (!aberto) verCelular.value = false })
 
 async function publicar() {
   const slug = await col.publicar({ lista: props.lista, itens: props.itens, form: { ...form }, existente: existente.value })
@@ -126,6 +137,15 @@ async function tirar() {
           <Interruptor v-model="form.inicio" rotulo="Mostrar na faixa Coleções da Início" />
         </li>
       </ul>
+
+      <div v-if="previa" class="d-grid gap-sx">
+        <button type="button" class="btn contorno smaller justify-self-start" :aria-expanded="verCelular" @click="verCelular = !verCelular">
+          {{ verCelular ? 'Fechar a prévia' : 'Ver no celular' }}
+        </button>
+        <div v-if="verCelular" class="d-flex justify-center">
+          <iframe ref="quadro" class="previa-celular" src="/previa/colecao" title="A coleção no celular (prévia)" />
+        </div>
+      </div>
 
       <p v-if="textoProgresso" class="txt-color-muted txt-align-center m-0" aria-live="polite">{{ textoProgresso }}</p>
 

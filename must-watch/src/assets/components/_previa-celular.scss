@@ -1,0 +1,16 @@
+/*
+ * A moldura de um celular de 390 px por dentro (a largura mais comum), com um <iframe> da prévia
+ * (composables/usePreviaEmQuadro.js): a página rola dentro dela e valem as regras de celular.
+ *   <iframe class="previa-celular" src="/previa/especial" title="…" />
+ * A altura acompanha a tela; quem precisa de outra põe --altura-previa.
+ * Quem usa: o editor de especiais e o "Publicar como coleção" da lista (Admin).
+ */
+.previa-celular {
+  width: calc(390px + 16px);
+  max-width: 100%;
+  height: var(--altura-previa, clamp(480px, calc(100vh - 280px), 800px));
+  border: 8px solid rgb(var(--ink-2-rgb));
+  border-radius: 40px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px rgba(var(--cream-rgb), 0.16), 0 24px 48px rgba(0, 0, 0, 0.4);
+}

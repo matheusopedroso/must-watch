@@ -293,16 +293,6 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
 .prefixo { color: var(--muted); font-size: 14px; }
 textarea.campo { font: inherit; }
 .moldura-previa { overflow: hidden; border: 1px solid rgba(var(--cream-rgb), 0.1); background: var(--ink); }
-/* a moldura de um celular de 390 px por dentro (a largura mais comum); a página rola dentro dela */
-.previa-celular {
-  width: calc(390px + 16px);
-  max-width: 100%;
-  height: clamp(480px, calc(100vh - 280px), 800px);
-  border: 8px solid rgb(var(--ink-2-rgb));
-  border-radius: 40px;
-  background: var(--ink);
-  box-shadow: 0 0 0 1px rgba(var(--cream-rgb), 0.16), 0 24px 48px rgba(0, 0, 0, 0.4);
-}
 .link { overflow-wrap: anywhere; }
 .alerta { color: var(--erro-vivo); }
 .erros { padding-left: 16px; color: var(--erro-vivo); font-size: 13px; }

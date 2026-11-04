@@ -1,6 +1,6 @@
 /*
  * A prévia numa moldura de celular: o editor (Admin) mostra a página num <iframe> estreito, que
- * carrega uma rota só de prévia (views/PreviaEspecialView.vue). Dentro do iframe, a tela tem a
+ * carrega uma rota só de prévia (views/PreviaView.vue: /previa/especial e /previa/colecao). Dentro do iframe, a tela tem a
  * largura de um celular de verdade, então valem as regras de celular do CSS (@media) e de
  * useFormatoDaTela — o que não dá para ver só encolhendo uma caixa na tela do computador.
  *
