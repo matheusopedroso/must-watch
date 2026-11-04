@@ -32,6 +32,21 @@ $fim-do-banner: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55
     object-position: center 25%;
     -webkit-mask-image: $fim-do-banner;
     mask-image: $fim-do-banner;
+  }
+  /* a nítida surge por cima do borrão quando chega (v-surgir), um pouco mais devagar que o comum */
+  section.hero.hero-banner .hero-cena.surge { transition-duration: 0.5s; }
+  /* o borrão (assets/components/_surgir.scss): no mesmo lugar da cena nítida, por baixo dela */
+  section.hero.hero-banner .hero-borrao {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+    transform: scale(1.08);
+    -webkit-mask-image: $fim-do-banner;
+    mask-image: $fim-do-banner;
     animation: surgir-cena 0.5s ease both;
   }
   /* o véu: escuro em cima (o menu) e à esquerda (o texto); também some embaixo, junto com a cena */

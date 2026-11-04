@@ -92,18 +92,24 @@ test('caminhos e vozes para a description', () => {
   ])
 })
 
-test('preload do topo: celular com srcset da galeria, computador com o fundo w1280; caminho estranho não entra', async () => {
+test('preload do topo: os mesmos tamanhos que a página pede (celular a galeria, telas largas a cena); caminho estranho não entra', async () => {
   const { preloadDoTopo } = await import('@/utils/paginaServidor')
+  const { SIZES_CENA, srcsetBanner, srcsetFundo } = await import('@/services/tmdb/imagens')
   const html = preloadDoTopo('/abc.jpg')
-  assert.match(html, /media="\(max-width: 760px\)" imagesrcset="https:\/\/image\.tmdb\.org\/t\/p\/w780\/abc\.jpg 780w, https:\/\/image\.tmdb\.org\/t\/p\/w1280\/abc\.jpg 1280w" imagesizes="100vw"/)
-  assert.match(html, /media="\(min-width: 761px\)" href="https:\/\/image\.tmdb\.org\/t\/p\/w1280\/abc\.jpg"/)
+  assert.ok(html.includes(`media="(max-width: 560px)" imagesrcset="${srcsetFundo('/abc.jpg')}" imagesizes="100vw"`), 'celular: a galeria')
+  assert.ok(html.includes(`media="(min-width: 561px)" imagesrcset="${srcsetBanner('/abc.jpg')}" imagesizes="${SIZES_CENA}"`), 'telas largas: a cena do topo')
+  // e as páginas pedem igual (senão o navegador baixa duas)
+  const { readFileSync } = await import('node:fs')
+  const ler = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
+  for (const f of ['views/DetalhesView.vue', 'components/colecao/PaginaColecao.vue']) assert.match(ler(f), /:srcset="srcsetBanner\([^)]+\)"\s+:sizes="SIZES_CENA"/, f)
+  assert.match(ler('components/titulo/HeroGaleria.vue'), /srcsetFundo\(c\)\)[^\n]*\n\s+sizes="100vw"/)
   assert.equal(preloadDoTopo(null), '')
   assert.equal(preloadDoTopo('/a"><script>.jpg'), '')
 })
 
 test('obra com imagem: o topo igual ao do app (cena 16:9, srcset 780/1280) com o título; sem h1 repetido', () => {
   const html = htmlDaObra({ tipo: 'serie', nome: 'Lupin', ano: '2021', generos: ['Crime'], fundo: '/cena.jpg' })
-  assert.match(html, /^<header class="ssr-topo-titulo"><img class="ssr-cena" src="https:\/\/image\.tmdb\.org\/t\/p\/w780\/cena\.jpg" srcset="[^"]+w780\/cena\.jpg 780w, [^"]+w1280\/cena\.jpg 1280w" sizes="100vw"/)
+  assert.match(html, /^<header class="ssr-topo-titulo"><picture><source media="\(min-width: 561px\)" srcset="[^"]+original\/cena\.jpg 1920w" sizes="max\(100vw, 107vh\)"><img class="ssr-cena" src="https:\/\/image\.tmdb\.org\/t\/p\/w780\/cena\.jpg" srcset="[^"]+w780\/cena\.jpg 780w, [^"]+w1280\/cena\.jpg 1280w" sizes="100vw"/)
   assert.match(html, /<span class="ssr-chip">Série<\/span><h1>Lupin<\/h1><p class="ssr-meta">2021 · Crime<\/p>/)
   assert.equal(html.match(/<h1>/g).length, 1)
   // caminho estranho: sem topo, com o h1 de sempre

@@ -47,6 +47,13 @@ export const srcsetBanner = (caminho) => (!caminho || /^https?:\/\//i.test(camin
   ? null
   : `${BASE_IMAGEM}w780${caminho} 780w, ${BASE_IMAGEM}w1280${caminho} 1280w, ${BASE_IMAGEM}original${caminho} 1920w`)
 /*
+ * O `sizes` da cena do topo que preenche o banner das páginas (título, franquia, especial, listas):
+ * a cena cobre o banner em altura, então numa tela estreita ela fica mais larga que a tela (o
+ * banner tem até ~107vh de largura de cena). Usar junto com srcsetBanner; o preload do servidor
+ * (utils/paginaServidor.js) usa o mesmo, para não baixar duas.
+ */
+export const SIZES_CENA = 'max(100vw, 107vh)'
+/*
  * O pôster sem texto que vira o banner da Início no celular (BannerEscolhas.vue): a tela inteira
  * em pé. Celular comum (2×) fica no 780; o de 3× pega o original (os pôsteres do TMDB têm ~2000 px).
  */

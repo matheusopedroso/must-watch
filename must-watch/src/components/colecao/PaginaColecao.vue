@@ -31,7 +31,7 @@ import ProgressoBanner from '@/components/banner/ProgressoBanner.vue'
 import GradeMidias from '@/components/GradeMidias.vue'
 import SeletorFormato from '@/components/SeletorFormato.vue'
 import NotaEstrela from '@/components/NotaEstrela.vue'
-import { imagemFundo, srcsetBanner } from '@/services/tmdb/imagens'
+import { imagem, imagemFundo, SIZES_CENA, srcsetBanner } from '@/services/tmdb/imagens'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
 import { useStatusComMoldura } from '@/composables/useStatusComMoldura'
@@ -183,13 +183,17 @@ function compartilhar() {
         class="hero hero-topo hero-pagina hero-celular hero-banner hero-colecao"
         :style="capa && !telaLarga ? { '--backdrop': `url(${imagemFundo(capa)})` } : undefined"
       >
+        <!-- o borrão da capa, na hora; a nítida surge por cima quando chega (assets/components/_surgir.scss) -->
+        <img v-if="capa" :key="`borrao${capa}`" class="hero-borrao borrao" :src="imagem(capa, 'c')" alt="" aria-hidden="true" />
         <div class="hero-backdrop" :class="{ 'com-galeria': cenas.length > 1 }" aria-hidden="true"></div>
         <img
           v-if="telaLarga && capa"
+          :key="capa"
+          v-surgir
           class="hero-cena"
           :src="imagemFundo(capa)"
           :srcset="srcsetBanner(capa)"
-          sizes="max(100vw, 107vh)"
+          :sizes="SIZES_CENA"
           alt=""
           fetchpriority="high"
           aria-hidden="true"

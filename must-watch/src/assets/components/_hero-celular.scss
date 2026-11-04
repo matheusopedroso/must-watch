@@ -19,6 +19,12 @@
     background-size: 100% auto; background-position: center top; background-repeat: no-repeat;
   }
   section.hero-celular .hero-backdrop.com-galeria { display: none; } /* as cenas da galeria substituem */
+  /* o borrão da primeira cena (assets/components/_surgir.scss), na faixa dela, por baixo da nítida
+     (a galeria ou o fundo). Sem ampliar: o topo não corta o que passa da borda */
+  section.hero-celular .hero-borrao {
+    position: absolute; top: 0; left: 0; z-index: -2;
+    width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+  }
   section.hero-celular .hero-overlay {
     z-index: 1; pointer-events: none; /* deixa os toques passarem para a galeria */
     background: linear-gradient(180deg, rgba(var(--ink-rgb), 0.15) 0%, rgba(var(--ink-rgb), 0.35) 30vw, var(--ink) 56vw);

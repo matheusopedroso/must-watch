@@ -1364,6 +1364,13 @@ function arquivoDoCaminho(caminho) {
 	} : null;
 }
 //#endregion
+//#region src/services/tmdb/imagens.js
+var BASE_IMAGEM$1 = "https://image.tmdb.org/t/p/";
+var montarSrcset = (caminho, larguras) => !caminho || /^https?:\/\//i.test(caminho) ? null : larguras.map((w) => `${BASE_IMAGEM$1}w${w}${caminho} ${w}w`).join(", ");
+var srcsetFundo = (caminho) => montarSrcset(caminho, [780, 1280]);
+var srcsetBanner = (caminho) => !caminho || /^https?:\/\//i.test(caminho) ? null : `${BASE_IMAGEM$1}w780${caminho} 780w, ${BASE_IMAGEM$1}w1280${caminho} 1280w, ${BASE_IMAGEM$1}original${caminho} 1920w`;
+var SIZES_CENA = "max(100vw, 107vh)";
+//#endregion
 //#region src/utils/numeros.js
 var LOCAL = "pt-BR";
 var formatadores = /* @__PURE__ */ new Map();
@@ -1504,7 +1511,8 @@ function topoDaObra({ serie, nome, ano, generos = [], fundo }) {
 	const resumo = [ano, generos.filter(Boolean).slice(0, 3).join(", ")].filter(Boolean).join(" · ");
 	return [
 		"<header class=\"ssr-topo-titulo\">",
-		`<img class="ssr-cena" src="${BASE_IMAGEM}w780${fundo}" srcset="${BASE_IMAGEM}w780${fundo} 780w, ${BASE_IMAGEM}w1280${fundo} 1280w" sizes="100vw" width="1280" height="720" fetchpriority="high" alt="">`,
+		`<picture><source media="(min-width: 561px)" srcset="${srcsetBanner(fundo)}" sizes="${SIZES_CENA}">`,
+		`<img class="ssr-cena" src="${BASE_IMAGEM}w780${fundo}" srcset="${srcsetFundo(fundo)}" sizes="100vw" width="1280" height="720" fetchpriority="high" alt=""></picture>`,
 		"<div class=\"ssr-topo-info\">",
 		`<span class="ssr-chip">${serie ? "Série" : "Filme"}</span>`,
 		`<h1>${escaparHtml(limpo(nome))}</h1>`,
@@ -1593,8 +1601,8 @@ function preloadDaFoto(foto) {
 }
 function preloadDoTopo(fundo) {
 	if (!fundo || !/^\/[\w.-]+$/.test(fundo)) return "";
-	const base = "https://image.tmdb.org/t/p/";
-	return [`<link rel="preload" as="image" fetchpriority="high" media="(max-width: 760px)" imagesrcset="${base}w780${fundo} 780w, ${base}w1280${fundo} 1280w" imagesizes="100vw">`, `<link rel="preload" as="image" fetchpriority="high" media="(min-width: 761px)" href="${base}w1280${fundo}">`].join("\n");
+	const atributos = "rel=\"preload\" as=\"image\" fetchpriority=\"high\"";
+	return [`<link ${atributos} media="(max-width: 560px)" imagesrcset="${srcsetFundo(fundo)}" imagesizes="100vw">`, `<link ${atributos} media="(min-width: 561px)" imagesrcset="${srcsetBanner(fundo)}" imagesizes="${SIZES_CENA}">`].join("\n");
 }
 //#endregion
 //#region src/utils/indiceEstudios.js

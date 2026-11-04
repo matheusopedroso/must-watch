@@ -5,9 +5,12 @@
  * Só a primeira carrega na hora; as outras quando a pessoa toca ou desliza a galeria. O
  * loading="lazy" não bastava: numa faixa que rola de lado o navegador baixava as vizinhas junto
  * (~70 KB cada), disputando a rede com a primeira tela.
- * No desktop não aparece (o topo usa o fundo desfocado de sempre).
+ * Cada cena surge quando chega (v-surgir), por cima do borrão da primeira (a página põe).
+ * Só existe no celular (≤560 px): no computador o topo usa a cena nítida (.hero-cena). Antes ficava
+ * só escondida no CSS, e a primeira cena baixava do mesmo jeito (uma w1280 a mais numa tela larga).
  */
 import { ref } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
 import { imagem, imagemFundo, srcsetCena, srcsetFundo } from '@/services/tmdb/imagens'
 
 defineProps({
@@ -17,13 +20,14 @@ defineProps({
   episodio: { type: Boolean, default: false },
 })
 
+const celular = useMediaQuery('(max-width: 560px)')
 const liberadas = ref(false)
 const liberar = () => { liberadas.value = true }
 </script>
 
 <template>
   <div
-    v-if="cenas.length > 1"
+    v-if="celular && cenas.length > 1"
     class="galeria"
     :aria-label="`Cenas de ${titulo}`"
     @touchstart.passive.once="liberar"
@@ -34,6 +38,7 @@ const liberar = () => { liberadas.value = true }
     <img
       v-for="(c, i) in cenas"
       :key="c"
+      v-surgir
       class="cena"
       :src="i === 0 || liberadas ? (episodio ? imagem(c, 'g') : imagemFundo(c)) : undefined"
       :srcset="i === 0 || liberadas ? (episodio ? srcsetCena(c) : srcsetFundo(c)) : undefined"

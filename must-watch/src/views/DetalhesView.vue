@@ -24,7 +24,7 @@ import ModaisDublagem from '@/components/titulo/ModaisDublagem.vue'
 import AoVivoPluto from '@/components/titulo/AoVivoPluto.vue'
 import AssistirDominioPublico from '@/components/titulo/AssistirDominioPublico.vue'
 import AvaliacaoEstrelas from '@/components/AvaliacaoEstrelas.vue'
-import { imagem, imagemFundo, srcsetBanner } from '@/services/tmdb/imagens'
+import { imagem, imagemFundo, SIZES_CENA, srcsetBanner } from '@/services/tmdb/imagens'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
 import { useContaStore } from '@/stores/conta'
 import { useDublagensStore } from '@/stores/dublagens'
@@ -239,15 +239,18 @@ const montarLegenda = useJaAbriu(editandoLegenda)
         class="hero hero-topo hero-pagina hero-celular hero-banner hero-titulo"
         :style="banner.fundo && !telaLarga ? { '--backdrop': `url(${imagemFundo(banner.fundo)})` } : undefined"
       >
+        <!-- o borrão da cena, na hora; a nítida surge por cima quando chega (assets/components/_surgir.scss) -->
+        <img v-if="banner.fundo" :key="`borrao${banner.fundo}`" class="hero-borrao borrao" :src="imagem(banner.fundo, 'c')" alt="" aria-hidden="true" />
         <div class="hero-backdrop" :class="{ 'com-galeria': banner.cenas.length > 1 }" aria-hidden="true"></div>
         <!-- computador e tablet: a cena nítida, na resolução da tela (o fundo desfocado ficou só no celular) -->
         <img
           v-if="telaLarga && banner.fundo"
           :key="banner.fundo"
+          v-surgir
           class="hero-cena"
           :src="imagemFundo(banner.fundo)"
           :srcset="srcsetBanner(banner.fundo)"
-          sizes="max(100vw, 107vh)"
+          :sizes="SIZES_CENA"
           alt=""
           fetchpriority="high"
           aria-hidden="true"

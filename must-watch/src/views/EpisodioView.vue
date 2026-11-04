@@ -8,7 +8,7 @@ import '@/assets/paginas/pessoaPagina.scss' // o CSS das páginas de pessoa (for
 import { computed, defineAsyncComponent, ref, watchEffect } from 'vue'
 import { seoEpisodio } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
-import { imagem, imagemFundo, srcsetBanner, srcsetCena } from '@/services/tmdb/imagens'
+import { imagem, imagemFundo, SIZES_CENA, srcsetBanner, srcsetCena } from '@/services/tmdb/imagens'
 import { useMediaQuery } from '@vueuse/core'
 import { useHistoricoStore } from '@/stores/historico'
 import { useAvaliacoesStore } from '@/stores/avaliacoes'
@@ -240,7 +240,7 @@ const montarCartao = useJaAbriu(cartaoAberto)
           class="hero-cena"
           :src="cenaDoBanner.src"
           :srcset="cenaDoBanner.srcset"
-          sizes="max(100vw, 107vh)"
+          :sizes="SIZES_CENA"
           alt=""
           fetchpriority="high"
           aria-hidden="true"

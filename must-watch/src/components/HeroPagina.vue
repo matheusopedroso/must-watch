@@ -14,9 +14,13 @@
  * do sistema, e para com a aba em segundo plano ou o banner fora da tela. Só a cena à vista e a
  * próxima são baixadas; as outras, quando chega a vez. Avisa a cena da vez (`cena`), para a
  * página levar o tom dela (AmbienteCena.vue), como o banner da Início.
+ *
+ * Enquanto a cena nítida baixa, aparece o borrão dela (a mesma em tamanho pequeno, que a cor
+ * ambiente já baixou: assets/components/_surgir.scss); a nítida surge por cima quando chega. Nas que
+ * se alternam, a da vez só entra quando já chegou (senão a anterior fica).
  */
 import { computed, ref, watch } from 'vue'
-import { imagem, imagemFundo, srcsetBanner } from '@/services/tmdb/imagens'
+import { imagem, imagemFundo, SIZES_CENA, srcsetBanner } from '@/services/tmdb/imagens'
 import { usePassarSozinho } from '@/composables/usePassarSozinho'
 
 const props = defineProps({
@@ -27,15 +31,27 @@ const props = defineProps({
 
 const banner = ref(null)
 const alternando = computed(() => props.cenas.length > 1)
+const primeira = computed(() => (alternando.value ? props.cenas[0] : props.cena) || null)
 const atual = ref(0)
 const baixadas = ref(new Set([0, 1])) // a primeira e a próxima
+const prontas = ref(new Set()) // as que já chegaram
+const visivel = ref(-1) // a que está à vista: a da vez, assim que chega (até lá, a anterior ou o borrão)
 function proxima() {
   const n = props.cenas.length
   if (n < 2) return
   atual.value = (atual.value + 1) % n
   baixadas.value = new Set([...baixadas.value, atual.value, (atual.value + 1) % n])
 }
-watch(() => props.cenas.join(), () => { atual.value = 0; baixadas.value = new Set([0, 1]) })
+function chegou(i) {
+  prontas.value = new Set([...prontas.value, i])
+}
+watch([atual, prontas], () => { if (prontas.value.has(atual.value)) visivel.value = atual.value }, { immediate: true })
+watch(() => props.cenas.join(), () => {
+  atual.value = 0
+  baixadas.value = new Set([0, 1])
+  prontas.value = new Set()
+  visivel.value = -1
+})
 usePassarSozinho(proxima, { intervalo: 7000, total: () => props.cenas.length, alvo: banner })
 
 const emit = defineEmits(['cena'])
@@ -45,26 +61,31 @@ watch(() => (alternando.value ? props.cenas[atual.value] : props.cena) || null, 
 <template>
   <section ref="banner" class="banner-pagina">
     <div class="fundo" aria-hidden="true">
+      <img v-if="primeira" :key="`borrao${primeira}`" class="fundo-img borrao" :src="imagem(primeira, 'c')" alt="" />
       <template v-if="alternando">
         <img
           v-for="(c, i) in cenas"
           :key="c"
           class="fundo-img alternada"
-          :class="{ ativa: i === atual }"
+          :class="{ ativa: i === visivel }"
           :src="baixadas.has(i) ? imagemFundo(c) : undefined"
           :srcset="baixadas.has(i) ? srcsetBanner(c) : undefined"
-          sizes="max(100vw, 107vh)"
+          :sizes="SIZES_CENA"
           alt=""
           :fetchpriority="i === 0 ? 'high' : 'auto'"
           decoding="async"
+          @load="chegou(i)"
+          @error="chegou(i)"
         />
       </template>
       <img
         v-else-if="cena"
+        :key="cena"
+        v-surgir
         class="fundo-img"
         :src="imagemFundo(cena)"
         :srcset="srcsetBanner(cena)"
-        sizes="max(100vw, 107vh)"
+        :sizes="SIZES_CENA"
         alt=""
         fetchpriority="high"
       />
@@ -108,6 +129,8 @@ watch(() => (alternando.value ? props.cenas[atual.value] : props.cena) || null, 
 @media (prefers-reduced-motion: reduce) {
   .fundo-img.alternada { transition: none; transform: none; }
 }
+.fundo-img.borrao { transform: scale(1.08); }
+.fundo-img.surge { transition-duration: 0.5s; }
 .fundo-img.desfocado { filter: blur(32px) saturate(1.2); transform: scale(1.2); opacity: 0.6; }
 .veu {
   background:

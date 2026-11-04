@@ -11,6 +11,7 @@
  * este conteúdo fica legível. O visual mínimo (.ssr) está no <style> do index.html.
  * Só regra; testes em tests/pagina-servidor.test.mjs.
  */
+import { SIZES_CENA, srcsetBanner, srcsetFundo } from '../services/tmdb/imagens.js'
 import { idLocalDe } from './pessoaLocal.js'
 import { slugEstudio } from './nomeEstudio.js'
 import { personagemDeDestaque } from './personagem.js'
@@ -105,13 +106,16 @@ const BASE_IMAGEM = 'https://image.tmdb.org/t/p/'
  * (components/titulo/HeroGaleria.vue: a 1ª cena, 16:9 na largura toda, srcset 780/1280): é a
  * primeira pintura de quem visita, e a imagem já é o "maior conteúdo" (LCP) — quando o app monta,
  * a dele vem do cache e tem o mesmo tamanho. Antes a tela ficava vazia até o app buscar o TMDB.
+ * Em tela larga (<source>), a versão que a cena do topo da página pede (srcsetBanner): a mesma do
+ * preload, para o computador não baixar duas.
  */
 function topoDaObra({ serie, nome, ano, generos = [], fundo }) {
   if (!fundo || !/^\/[\w.-]+$/.test(fundo)) return ''
   const resumo = [ano, generos.filter(Boolean).slice(0, 3).join(', ')].filter(Boolean).join(' · ')
   return [
     '<header class="ssr-topo-titulo">',
-    `<img class="ssr-cena" src="${BASE_IMAGEM}w780${fundo}" srcset="${BASE_IMAGEM}w780${fundo} 780w, ${BASE_IMAGEM}w1280${fundo} 1280w" sizes="100vw" width="1280" height="720" fetchpriority="high" alt="">`,
+    `<picture><source media="(min-width: 561px)" srcset="${srcsetBanner(fundo)}" sizes="${SIZES_CENA}">`,
+    `<img class="ssr-cena" src="${BASE_IMAGEM}w780${fundo}" srcset="${srcsetFundo(fundo)}" sizes="100vw" width="1280" height="720" fetchpriority="high" alt=""></picture>`,
     '<div class="ssr-topo-info">',
     `<span class="ssr-chip">${serie ? 'Série' : 'Filme'}</span>`,
     `<h1>${escaparHtml(limpo(nome))}</h1>`,
@@ -254,9 +258,10 @@ export function htmlDaVitrine() {
 /*
  * O preload da imagem grande do topo do título (a que costuma ser o LCP do Core Web Vitals): ela
  * vem de um CSS/JS que só roda depois do app subir, então o navegador a descobre tarde. Com o
- * preload no HTML ela começa a baixar junto com o resto. Os mesmos tamanhos que a página pede:
- *   celular  → a 1ª cena da galeria (components/titulo/HeroGaleria.vue: srcset 780/1280, sizes 100vw)
- *   computador → o fundo do topo (DetalhesView: --backdrop em w1280)
+ * preload no HTML ela começa a baixar junto com o resto. Os mesmos tamanhos que a página pede
+ * (senão o navegador baixa duas — antes, o computador largo baixava a w1280 do preload e o original):
+ *   celular (≤560) → a 1ª cena da galeria (components/titulo/HeroGaleria.vue: srcsetFundo, sizes 100vw)
+ *   tablet e computador → a cena nítida (.hero-cena de DetalhesView e PaginaColecao: srcsetBanner, SIZES_CENA)
  */
 /*
  * O preload da foto do topo da página da pessoa (o LCP dela): a mesma que a página mostra
@@ -277,9 +282,9 @@ export function preloadDaFoto(foto) {
 
 export function preloadDoTopo(fundo) {
   if (!fundo || !/^\/[\w.-]+$/.test(fundo)) return ''
-  const base = 'https://image.tmdb.org/t/p/'
+  const atributos = 'rel="preload" as="image" fetchpriority="high"'
   return [
-    `<link rel="preload" as="image" fetchpriority="high" media="(max-width: 760px)" imagesrcset="${base}w780${fundo} 780w, ${base}w1280${fundo} 1280w" imagesizes="100vw">`,
-    `<link rel="preload" as="image" fetchpriority="high" media="(min-width: 761px)" href="${base}w1280${fundo}">`,
+    `<link ${atributos} media="(max-width: 560px)" imagesrcset="${srcsetFundo(fundo)}" imagesizes="100vw">`,
+    `<link ${atributos} media="(min-width: 561px)" imagesrcset="${srcsetBanner(fundo)}" imagesizes="${SIZES_CENA}">`,
   ].join('\n')
 }

@@ -4,3 +4,14 @@ img.surge:not(.surgiu) { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   img.surge { transition: none; }
 }
+
+/*
+ * O borrão de uma imagem grande (o topo das páginas): a mesma cena em tamanho pequeno, desfocada,
+ * por baixo da nítida. Aparece na hora e a nítida surge por cima quando chega (v-surgir), em vez de
+ * um buraco escuro. Usar a imagem 'c' (w342): é a que a cor ambiente da página já baixa
+ * (AmbienteCena.vue), então o borrão sai do cache, sem nenhum download a mais.
+ *   <img class="borrao" :src="imagem(cena, 'c')" alt="" aria-hidden="true" />
+ * A posição é de quem usa. O desfoque espalha a borda: onde o pai corta (overflow), vale ampliar
+ * um pouco (transform: scale(1.08)) para a borda não clarear.
+ */
+img.borrao { filter: blur(16px) saturate(1.15); pointer-events: none; user-select: none; }
