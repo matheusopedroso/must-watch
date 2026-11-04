@@ -48,7 +48,7 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
       <span v-if="textoSelo" class="vezes radius-pilula">{{ textoSelo }}</span>
       <!-- algo a mais por cima da imagem (ex.: o "D" do admin, o olho do conteúdo adulto) -->
       <slot name="sobre" />
-      <span v-if="carregando" class="carregando-foto position-absolute d-grid" aria-hidden="true"><span class="giro radius-full" /></span>
+      <span v-if="carregando" class="carregando-foto position-absolute d-grid" aria-hidden="true"><span class="giro" /></span>
     </span>
     <template v-if="!soImagem">
       <strong class="nome">{{ nome }}</strong>
@@ -115,8 +115,7 @@ const textoSelo = computed(() => props.selo ?? (props.total ? plural(props.total
 /* buscando: o véu com o giro fica por cima da foto (o giro global dos botões ocupados sai daqui) */
 .retrato-voz[aria-busy='true']::before { content: none; }
 .carregando-foto { inset: 0; place-items: center; background: rgba(var(--veu-rgb), 0.6); }
-.giro { width: 32px; height: 32px; border: 3px solid var(--cream); border-top-color: transparent; animation: girar 0.8s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .giro { animation-duration: 2s; } }
+.carregando-foto .giro { width: 32px; height: 32px; border-width: 3px; color: var(--cream); } /* o giro global (_carregando.scss), maior */
 .nome, .resumo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nome { font-size: 13px; line-height: 1.3; }
 .resumo { margin-top: -4px; color: var(--muted); font-size: 12px; }

@@ -36,8 +36,8 @@ function escolherOrdem(id) {
   <BarraFiltros class="filtros-especial">
     <FiltroStatus v-if="filtros.opcoesStatus.value.length > 1" v-model="filtros.status.value" :opcoes="filtros.opcoesStatus.value" />
     <span v-if="filtros.opcoesStatus.value.length > 1" class="divisor-filtros" aria-hidden="true" />
-    <ChipDublagem v-model="filtros.dublagem.ativo" />
-    <ChipStreaming v-model="filtros.streaming.ativo" :rotulo="filtros.streaming.rotulo" />
+    <ChipDublagem v-model="filtros.dublagem.ativo" :carregando="filtros.dublagem.esperando" />
+    <ChipStreaming v-model="filtros.streaming.ativo" :rotulo="filtros.streaming.rotulo" :carregando="filtros.streaming.esperando" />
     <template #direita>
       <SeletorFormato v-model="formato" />
       <BotaoOrdenar v-if="comOrdem" :atual="filtros.infoOrdem.value.rotulo" :ativo="filtros.ordem.value !== 'manual'" @click="ordensAbertas = true" />

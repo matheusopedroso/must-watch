@@ -7,7 +7,9 @@
  *   vozes    os retratos dos dubladores; tocar abre os personagens dele que estão na página
  *            (ModalVozObras, 1 leitura: dubladores/{id}, guardada na sessão); sem nenhum, a
  *            página da pessoa
- * Some sozinha quando não há títulos suficientes.
+ * Some sozinha quando não há títulos suficientes. Enquanto um filtro da página busca o que precisa
+ * (o onde assistir do "Nos meus streamings", o índice do "Com dublagem"), mostra o esqueleto no
+ * lugar dos títulos — sem isso a seção sumia e os títulos voltavam de repente.
  */
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -34,12 +36,14 @@ const props = defineProps({
   aplicar: { type: Function, default: null }, // os filtros e a ordem da página (useFiltrosDoEspecial)
   titulosDaPagina: { type: Array, default: () => [] }, // as vozes: os personagens dele que estão aqui
   filtrando: { type: Boolean, default: false }, // algum filtro ligado: a faixa aparece até com 1 título
+  esperandoFiltro: { type: Boolean, default: false }, // um filtro ainda buscando: o esqueleto no lugar dos títulos
 })
 const ui = useUiStore()
 const router = useRouter()
 // a faixa mostra até 20; a grade (seção sem título, a página que é uma lista), até 40
 const emGrade = computed(() => secaoEmGrade(props.secao))
-const { midias: daSecao, esperando } = useTitulosDaSecao(() => props.secao, { maximo: () => maximoDaSecao(props.secao) })
+const { midias: daSecao, esperando: esperandoTitulos } = useTitulosDaSecao(() => props.secao, { maximo: () => maximoDaSecao(props.secao) })
+const esperando = computed(() => esperandoTitulos.value || props.esperandoFiltro)
 // os filtros e a ordem da página por cima dos títulos da seção
 const midias = computed(() => (props.aplicar ? props.aplicar(daSecao.value) : daSecao.value))
 // a moldura do status nos cartões da grade (a faixa já põe a dela): visto, vendo, guardado
@@ -111,7 +115,7 @@ function abrirPessoa(id) {
     v-else
     :id="idHtml"
     :titulo="titulo"
-    :itens="itens"
+    :itens="esperando ? [] : itens"
     :formato="formatoDaFaixa"
     :carregando="esperando"
     :minimo="filtrando ? 1 : 3"

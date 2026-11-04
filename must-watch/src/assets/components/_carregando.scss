@@ -19,6 +19,24 @@ button[aria-busy='true']::before {
   border-top-color: transparent;
   animation: girar 0.8s linear infinite;
 }
+/* o botão que já traz o próprio giro (no lugar de um ícone, por cima da foto): sem o de antes do texto */
+button[aria-busy='true']:has(.giro)::before { content: none; }
+
+/*
+ * O giro solto, do tamanho da letra (ou do que quem usa disser), na cor do texto:
+ *   <span class="giro" aria-hidden="true" />
+ * Quem usa: os chips de filtro enquanto buscam (no lugar do ícone) e o retrato do dublador.
+ */
+.giro {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: girar 0.8s linear infinite;
+}
 @media (prefers-reduced-motion: reduce) {
-  button[aria-busy='true']::before { animation-duration: 2s; }
+  button[aria-busy='true']::before, .giro { animation-duration: 2s; }
 }
