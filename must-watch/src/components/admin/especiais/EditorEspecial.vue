@@ -5,7 +5,8 @@
  * a contagem regressiva, a chamada do bolão, o título em destaque, o destaque na Início, a cena do
  * topo (EscolhaCena.vue), se está no ar (agora ou a partir de uma hora) e as seções (SecaoEspecialEditor.vue, que mudam de ordem
  * arrastando pela alça: useReordenar.js). "Visualizar" mostra a página como vai ficar
- * (components/especial/PaginaEspecial.vue, a mesma da página de verdade), sem salvar.
+ * (components/especial/PaginaEspecial.vue, a mesma da página de verdade), sem salvar — no
+ * computador, aqui mesmo; no celular, numa moldura com a largura de um (usePreviaEmQuadro.js).
  * Quem salva é o composable (useEspeciaisAdmin.js); aqui só o formulário.
  */
 import { computed, ref } from 'vue'
@@ -18,6 +19,7 @@ import EscolhaDestaque from './EscolhaDestaque.vue'
 import PaginaEspecial from '@/components/especial/PaginaEspecial.vue'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { useReordenar } from '@/composables/useReordenar'
+import { useEnviarPrevia } from '@/composables/usePreviaEmQuadro'
 import { TEMAS } from '@/utils/temas'
 import { SITE } from '@/utils/dominio'
 import { moverPara } from '@/utils/reordenar'
@@ -86,6 +88,10 @@ const titulosDaPagina = computed(() => secoes.value.flatMap((s) => s.titulos || 
 /* editar | visualizar (a prévia é a página de verdade, com o que está na tela, sem salvar) */
 const modo = ref('editar')
 const previa = computed(() => limparEspecial(especial.value))
+const telaPrevia = ref('computador') // 'computador' | 'celular'
+const quadro = ref(null)
+useEnviarPrevia('especial', quadro, () => previa.value)
+const TELAS = [{ id: 'computador', rotulo: 'Computador' }, { id: 'celular', rotulo: 'Celular' }]
 
 const link = computed(() => linkDoEspecial(SITE, especial.value.slug || '…'))
 const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEspecial(SITE, props.original) })
@@ -105,9 +111,19 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
       </div>
 
       <template v-if="modo === 'visualizar'">
-        <small class="aviso">Assim fica a página com o que está na tela agora (ainda sem salvar).</small>
-        <div class="moldura-previa radius-default">
+        <div class="d-flex flex-wrap align-center gap-sx">
+          <small class="aviso">Assim fica a página com o que está na tela agora (ainda sem salvar).</small>
+          <div class="segmentos m-l-auto" role="tablist" aria-label="Ver no computador ou no celular">
+            <button v-for="t in TELAS" :key="t.id" type="button" class="segmento" :class="{ ativa: telaPrevia === t.id }" role="tab" :aria-selected="telaPrevia === t.id" @click="telaPrevia = t.id">
+              {{ t.rotulo }}
+            </button>
+          </div>
+        </div>
+        <div v-if="telaPrevia === 'computador'" class="moldura-previa radius-default">
           <PaginaEspecial :especial="previa" previa />
+        </div>
+        <div v-else class="d-flex justify-center">
+          <iframe ref="quadro" class="previa-celular" src="/previa/especial" title="A página no celular (prévia)" />
         </div>
       </template>
       <div v-show="modo === 'editar'" class="d-grid gap-default">
@@ -260,6 +276,16 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
 .prefixo { color: var(--muted); font-size: 14px; }
 textarea.campo { resize: vertical; font: inherit; }
 .moldura-previa { overflow: hidden; border: 1px solid rgba(var(--cream-rgb), 0.1); background: var(--ink); }
+/* a moldura de um celular de 390 px por dentro (a largura mais comum); a página rola dentro dela */
+.previa-celular {
+  width: calc(390px + 16px);
+  max-width: 100%;
+  height: clamp(480px, calc(100vh - 280px), 800px);
+  border: 8px solid rgb(var(--ink-2-rgb));
+  border-radius: 40px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px rgba(var(--cream-rgb), 0.16), 0 24px 48px rgba(0, 0, 0, 0.4);
+}
 .link { overflow-wrap: anywhere; }
 .alerta { color: var(--erro-vivo); }
 .erros { padding-left: 16px; color: var(--erro-vivo); font-size: 13px; }

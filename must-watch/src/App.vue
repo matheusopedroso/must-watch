@@ -220,7 +220,8 @@ const instalacao = useInstalacaoStore()
 
   <template v-if="mostrarNavegacao">
     <TabBar :navegacao-oculta="navegacaoOculta" :barra-baixo-oculta="barraBaixoOculta" />
-    <BannerInstalar v-if="instalacao.modo && !noEnderecoAntigo && route.name !== 'instalar'" />
+    <!-- na prévia do admin (meta.previa: a moldura de celular do editor), sem o convite de instalar -->
+    <BannerInstalar v-if="instalacao.modo && !noEnderecoAntigo && route.name !== 'instalar' && !route.meta.previa" />
     <PerguntaSatisfacao v-if="conta.acesso && conta.verificada && !conta.usuario?.admin && !noEnderecoAntigo" />
   </template>
   <!-- em toda tela: nas abertas, o visitante vê o convite no lugar do login (ui.exigirLogin) -->
