@@ -4,12 +4,16 @@
  * Só regra, sem rede. Testes em tests/especiais.test.mjs.
  *
  * No banco (só o admin grava; firestore.rules):
- *   especiais/{slug}  { slug, titulo, subtitulo, texto, tema, publicada, contagem, bolao, fundo, naInicio,
- *                       emDestaque (o título em destaque, com o "por que ver"), secoes[] }
- *   indices/tema      { …o ajuste do tema, especiais: { [temaId]: slug }, destaque } — a faixa do tema
- *                     na Início leva ao especial do tema, e o especial em destaque ganha o painel dele
- *                     na Início (FaixaEspecialInicio.vue), sem nenhuma leitura a mais: stores/tema.js
- *                     já lê esse índice
+ *   especiais/{slug}  { slug, titulo, subtitulo, texto, tema, publicada, publicarEm, contagem, bolao, fundo,
+ *                       naInicio, emDestaque (o título em destaque, com o "por que ver"), secoes[] }
+ *                     publicarEm (ms | null): "No ar a partir de" — antes disso, a página continua
+ *                     só do admin (as regras do Firestore conferem a hora)
+ *   indices/tema      { …o ajuste do tema, especiais: { [temaId]: slug }, destaque, agenda } — a faixa
+ *                     do tema na Início leva ao especial do tema, e o especial em destaque ganha o
+ *                     painel dele na Início (FaixaEspecialInicio.vue), sem nenhuma leitura a mais:
+ *                     stores/tema.js já lê esse índice. `agenda` guarda os agendados ({ especiais:
+ *                     { [temaId]: { slug, desde } }, destaque: { …, desde } }): na hora, valem sozinhos,
+ *                     sem o admin precisar salvar de novo
  *
  * As seções (dois tipos):
  *   titulos  uma faixa de títulos com duas partes, que ficam juntas (as abas do editor):
@@ -102,6 +106,7 @@ export function copiaDoEspecial(e = {}, ocupados = [], sorteio = Math.random) {
     slug,
     titulo: nome ? `${nome.slice(0, 72)} (cópia)` : '',
     publicada: false,
+    publicarEm: null,
     naInicio: null,
     secoes: (e.secoes || []).map((s) => ({ ...structuredClone(s), id: idDeSecao(sorteio) })),
   }
@@ -204,6 +209,16 @@ function limparNaInicio(n) {
   return { ate: DIA.test(n.ate || '') ? n.ate : null }
 }
 
+/* "No ar a partir de": um instante em ms (ou null) */
+const limparMomento = (v) => (Number.isInteger(v) && v > 0 ? v : null)
+
+/* rascunho | agendado (no ar, mas a hora ainda não chegou) | no-ar */
+export function situacaoDoEspecial(e, agora = Date.now()) {
+  if (!e?.publicada) return 'rascunho'
+  return limparMomento(e.publicarEm) > agora ? 'agendado' : 'no-ar'
+}
+export const estaNoAr = (e, agora = Date.now()) => situacaoDoEspecial(e, agora) === 'no-ar'
+
 /* o que vai para o banco: cada campo no formato e no tamanho certos */
 export function limparEspecial(e = {}) {
   return {
@@ -213,6 +228,7 @@ export function limparEspecial(e = {}) {
     texto: String(e.texto ?? '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, MAX_TEXTO),
     tema: temaPorId(e.tema) ? e.tema : null,
     publicada: Boolean(e.publicada),
+    publicarEm: limparMomento(e.publicarEm),
     contagem: limparContagem(e.contagem),
     bolao: Boolean(e.bolao),
     fundo: typeof e.fundo === 'string' && e.fundo.startsWith('/') ? e.fundo : null,
@@ -426,42 +442,75 @@ export function estiloDoTema(temaId) {
   }
 }
 
+const maisRecentes = (especiais) => [...especiais].sort((a, b) => Number(b.atualizadoEm || 0) - Number(a.atualizadoEm || 0))
+/* os agendados, o que entra no ar primeiro na frente */
+const agendadosEmOrdem = (especiais, agora) => especiais
+  .filter((e) => situacaoDoEspecial(e, agora) === 'agendado')
+  .sort((a, b) => a.publicarEm - b.publicarEm)
+
 /*
- * O mapa tema → especial que vai em indices/tema: para cada tema, o especial publicado mais
- * recente com ele. → { halloween: 'noite-de-terror', … }
+ * O mapa tema → especial que vai em indices/tema: para cada tema, o especial no ar mais recente
+ * com ele. → { halloween: 'noite-de-terror', … }
  */
-export function mapaDeEspeciais(especiais = []) {
+export function mapaDeEspeciais(especiais = [], agora = Date.now()) {
   const mapa = {}
-  const recentes = [...especiais].sort((a, b) => Number(b.atualizadoEm || 0) - Number(a.atualizadoEm || 0))
-  for (const e of recentes) if (e.publicada && e.tema && slugValido(e.slug) && !mapa[e.tema]) mapa[e.tema] = e.slug
+  for (const e of maisRecentes(especiais)) if (estaNoAr(e, agora) && e.tema && slugValido(e.slug) && !mapa[e.tema]) mapa[e.tema] = e.slug
   return mapa
 }
+
+/* o painel da Início de um especial (o título, o tema e a primeira seção de títulos com algo), se ele tiver */
+function painelDaInicio(e, dia) {
+  if (!e.naInicio || !slugValido(e.slug)) return null
+  if (e.naInicio.ate && e.naInicio.ate < dia) return null
+  const secao = (e.secoes || []).map(limparSecao).find((s) => s && s.tipo !== 'vozes' && secaoTemConteudo(s))
+  if (!secao) return null
+  return { slug: e.slug, titulo: e.titulo, subtitulo: e.subtitulo || '', tema: temaPorId(e.tema) ? e.tema : null, ate: e.naInicio.ate || null, secao }
+}
+
 /*
- * O especial em destaque na Início (o que vai em indices/tema → destaque): o publicado mais recente
+ * O especial em destaque na Início (o que vai em indices/tema → destaque): o no ar mais recente
  * com "Destacar na Início" valendo hoje e uma seção de títulos com algo — leva o título, o tema e
  * essa seção (a primeira de títulos), para o painel montar a faixa sem ler a página. → objeto | null
  */
 export function destaqueDosEspeciais(especiais = [], agora = Date.now()) {
   const hoje = chaveDoDia(agora)
-  const recentes = [...especiais].sort((a, b) => Number(b.atualizadoEm || 0) - Number(a.atualizadoEm || 0))
-  for (const e of recentes) {
-    if (!e.publicada || !e.naInicio || !slugValido(e.slug)) continue
-    if (e.naInicio.ate && e.naInicio.ate < hoje) continue
-    const secao = (e.secoes || []).map(limparSecao).find((s) => s && s.tipo !== 'vozes' && secaoTemConteudo(s))
-    if (!secao) continue
-    return { slug: e.slug, titulo: e.titulo, subtitulo: e.subtitulo || '', tema: temaPorId(e.tema) ? e.tema : null, ate: e.naInicio.ate || null, secao }
+  for (const e of maisRecentes(especiais)) {
+    const painel = estaNoAr(e, agora) ? painelDaInicio(e, hoje) : null
+    if (painel) return painel
   }
   return null
 }
 
-/* o destaque do índice, se ainda vale hoje (o "até" passa sem o admin mexer) */
+/*
+ * Os agendados, para indices/tema → agenda: por tema, o que entra no ar primeiro; e o primeiro
+ * agendado com "Destacar na Início". Cada um com `desde` (a hora em que entra no ar).
+ * → { especiais: { [temaId]: { slug, desde } }, destaque: { …painel, desde } | null }
+ */
+export function agendaDosEspeciais(especiais = [], agora = Date.now()) {
+  const agenda = { especiais: {}, destaque: null }
+  for (const e of agendadosEmOrdem(especiais, agora)) {
+    if (e.tema && slugValido(e.slug) && !agenda.especiais[e.tema]) agenda.especiais[e.tema] = { slug: e.slug, desde: e.publicarEm }
+    const painel = agenda.destaque ? null : painelDaInicio(e, chaveDoDia(e.publicarEm))
+    if (painel) agenda.destaque = { ...painel, desde: e.publicarEm }
+  }
+  return agenda
+}
+
+/* um agendado do índice que já chegou na hora */
+const chegou = (item, agora) => Boolean(item && Number.isInteger(item.desde) && item.desde <= agora)
+
+/* o destaque do índice, se ainda vale hoje (o "até" passa sem o admin mexer); o agendado, chegada a hora, passa na frente */
 export function destaqueValendo(ajuste, agora = Date.now()) {
-  const d = ajuste?.destaque
+  const agendado = ajuste?.agenda?.destaque
+  const d = chegou(agendado, agora) ? agendado : ajuste?.destaque
   if (!d?.slug || !slugValido(d.slug) || !d.secao) return null
   return d.ate && d.ate < chaveDoDia(agora) ? null : d
 }
 
-export const especialDoTema = (ajuste, temaId) => {
-  const slug = temaId ? ajuste?.especiais?.[temaId] : null
+/* o especial do tema (o link da faixa do tema na Início); o agendado do tema, chegada a hora, passa na frente */
+export const especialDoTema = (ajuste, temaId, agora = Date.now()) => {
+  if (!temaId) return null
+  const agendado = ajuste?.agenda?.especiais?.[temaId]
+  const slug = chegou(agendado, agora) ? agendado.slug : ajuste?.especiais?.[temaId]
   return slugValido(slug) ? slug : null
 }

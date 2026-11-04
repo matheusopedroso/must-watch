@@ -1,8 +1,8 @@
 /*
  * Admin → Especiais (views/admin/EspeciaisView.vue): a lista das páginas especiais, a que está
  * aberta no editor e o salvar/apagar. A cada mudança, o que vai em indices/tema é refeito com a
- * lista inteira (utils/especiais.js → mapaDeEspeciais e destaqueDosEspeciais) e só gravado quando
- * muda: o mapa faz a faixa do tema na Início levar ao especial, e o destaque monta o painel do
+ * lista inteira (utils/especiais.js → mapaDeEspeciais, destaqueDosEspeciais e agendaDosEspeciais)
+ * e só gravado quando muda: o mapa faz a faixa do tema na Início levar ao especial, e o destaque monta o painel do
  * especial na Início — sem leitura a mais para ninguém.
  * Duplicar abre uma cópia como especial novo (utils/especiais.js → copiaDoEspecial), sem gravar nada.
  * Custo: 1 leitura por página ao abrir; salvar, 1 gravação (2 quando o mapa muda; 3 trocando o endereço).
@@ -11,9 +11,11 @@ import { computed, ref, shallowRef } from 'vue'
 import * as repo from '@/repositorios/especiais'
 import { useTemaStore } from '@/stores/tema'
 import { useUiStore } from '@/stores/ui'
-import { copiaDoEspecial, destaqueDosEspeciais, errosDoEspecial, limparEspecial, limparSecao, mapaDeEspeciais, novoEspecial } from '@/utils/especiais'
+import { agendaDosEspeciais, copiaDoEspecial, destaqueDosEspeciais, errosDoEspecial, situacaoDoEspecial, limparEspecial, limparSecao, mapaDeEspeciais, novoEspecial } from '@/utils/especiais'
 
 const mesmoMapa = (a = {}, b = {}) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort())
+const mesmaAgenda = (a, b) => mesmoMapa(a?.especiais, b?.especiais) && JSON.stringify(a?.destaque || null) === JSON.stringify(b?.destaque || null)
+const AVISO_AO_SALVAR = { rascunho: 'Rascunho salvo ✓', agendado: 'Especial salvo e agendado ✓', 'no-ar': 'Especial salvo e no ar ✓' }
 
 export function useEspeciaisAdmin() {
   const tema = useTemaStore()
@@ -59,11 +61,11 @@ export function useEspeciaisAdmin() {
   }
   const fechar = () => { rascunho.value = null; original.value = null }
 
-  /* o mapa tema → especial e o destaque da Início, gravados só quando mudam (e no aparelho do admin na hora) */
+  /* o mapa tema → especial, o destaque da Início e os agendados, gravados só quando mudam (e no aparelho do admin na hora) */
   async function atualizarMapa() {
-    const indice = { especiais: mapaDeEspeciais(lista.value), destaque: destaqueDosEspeciais(lista.value) }
-    const atual = { especiais: tema.ajuste?.especiais || {}, destaque: tema.ajuste?.destaque || null }
-    if (mesmoMapa(indice.especiais, atual.especiais) && JSON.stringify(indice.destaque) === JSON.stringify(atual.destaque)) return
+    const indice = { especiais: mapaDeEspeciais(lista.value), destaque: destaqueDosEspeciais(lista.value), agenda: agendaDosEspeciais(lista.value) }
+    const atual = { especiais: tema.ajuste?.especiais || {}, destaque: tema.ajuste?.destaque || null, agenda: tema.ajuste?.agenda || null }
+    if (mesmoMapa(indice.especiais, atual.especiais) && JSON.stringify(indice.destaque) === JSON.stringify(atual.destaque) && mesmaAgenda(indice.agenda, atual.agenda)) return
     await repo.salvarIndiceDosEspeciais(indice)
     tema.definirEspeciais(indice)
   }
@@ -85,7 +87,7 @@ export function useEspeciaisAdmin() {
       await atualizarMapa()
       rascunho.value = structuredClone(salvo)
       original.value = salvo.slug
-      ui.avisar(salvo.publicada ? 'Especial salvo e no ar ✓' : 'Rascunho salvo ✓')
+      ui.avisar(AVISO_AO_SALVAR[situacaoDoEspecial(salvo)])
       return salvo
     } catch (e) {
       ui.avisar(e?.message || 'Não deu para salvar o especial.', { icone: 'aviso' })

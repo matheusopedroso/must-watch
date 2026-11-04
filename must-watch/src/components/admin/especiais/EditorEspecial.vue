@@ -3,7 +3,7 @@
  * Admin → Especiais → o editor de uma página especial (utils/especiais.js): título e endereço,
  * subtítulo, texto de abertura, o tema (as cores da página e o link da faixa do tema na Início),
  * a contagem regressiva, a chamada do bolão, o título em destaque, o destaque na Início, a cena do
- * topo (EscolhaCena.vue), se está no ar e as seções (SecaoEspecialEditor.vue, que mudam de ordem
+ * topo (EscolhaCena.vue), se está no ar (agora ou a partir de uma hora) e as seções (SecaoEspecialEditor.vue, que mudam de ordem
  * arrastando pela alça: useReordenar.js). "Visualizar" mostra a página como vai ficar
  * (components/especial/PaginaEspecial.vue, a mesma da página de verdade), sem salvar.
  * Quem salva é o composable (useEspeciaisAdmin.js); aqui só o formulário.
@@ -22,9 +22,9 @@ import { TEMAS } from '@/utils/temas'
 import { SITE } from '@/utils/dominio'
 import { moverPara } from '@/utils/reordenar'
 import {
-  MAX_SECOES, MAX_TEXTO, campoDeBrasilia, contagemDoTema, isoDeBrasilia, limparEspecial, linkDoEspecial, novaSecao, secaoTemConteudo, slugDoTitulo,
+  MAX_SECOES, MAX_TEXTO, campoDeBrasilia, contagemDoTema, isoDeBrasilia, limparEspecial, linkDoEspecial, novaSecao, secaoTemConteudo, situacaoDoEspecial, slugDoTitulo,
 } from '@/utils/especiais'
-import { chaveDoDia } from '@/utils/datas'
+import { chaveDoDia, diaMesHora } from '@/utils/datas'
 
 const especial = defineModel('especial', { type: Object, required: true })
 const props = defineProps({
@@ -63,6 +63,18 @@ const listaSecoes = ref(null)
 const ordemSecoes = useReordenar(listaSecoes, (de, para) => atualizar({ secoes: moverPara(secoes.value, de, para) }))
 const removerSecao = (i) => atualizar({ secoes: secoes.value.filter((_, j) => j !== i) })
 const adicionarSecao = (tipo) => atualizar({ secoes: [...secoes.value, novaSecao(tipo)] })
+
+/* no ar: agora ou a partir de uma hora (até lá, só o admin abre; depois entra sozinha) */
+const campoPublicar = computed(() => (especial.value.publicarEm ? campoDeBrasilia(new Date(especial.value.publicarEm).toISOString()) : ''))
+function mudarPublicar(local) {
+  const iso = isoDeBrasilia(local)
+  atualizar({ publicarEm: iso ? Date.parse(iso) : null })
+}
+const avisoNoAr = computed(() => ({
+  rascunho: '— desligado, só o admin abre (rascunho)',
+  agendado: `— entra no ar sozinho em ${diaMesHora(especial.value.publicarEm)}; até lá, só o admin abre`,
+  'no-ar': '— aberto a todos',
+})[situacaoDoEspecial(especial.value)])
 
 /* o destaque na Início usa a primeira seção de títulos com algo */
 const temSecaoDeTitulos = computed(() => secoes.value.some((s) => s.tipo !== 'vozes' && secaoTemConteudo(s)))
@@ -212,10 +224,16 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
     </div>
 
     <section class="cartao rodape d-grid gap-default">
-      <span class="d-flex align-center gap-sx">
-        <Interruptor :model-value="Boolean(especial.publicada)" rotulo="No ar" @update:model-value="atualizar({ publicada: $event })" />
-        <span><strong>No ar</strong> <small class="aviso">— desligado, só o admin abre (rascunho)</small></span>
-      </span>
+      <div class="d-flex flex-wrap align-center gap-default">
+        <span class="d-flex align-center gap-sx">
+          <Interruptor :model-value="Boolean(especial.publicada)" rotulo="No ar" @update:model-value="atualizar({ publicada: $event })" />
+          <span><strong>No ar</strong> <small class="aviso">{{ avisoNoAr }}</small></span>
+        </span>
+        <label v-if="especial.publicada" class="d-flex flex-wrap align-center gap-sx m-l-auto">
+          <span class="rotulo">A partir de (horário de Brasília, opcional)</span>
+          <input class="campo compacto" type="datetime-local" :value="campoPublicar" @change="mudarPublicar($event.target.value)" />
+        </label>
+      </div>
       <small class="aviso link">{{ link }}</small>
       <ul v-if="erros.length" class="erros m-0">
         <li v-for="e in erros" :key="e">{{ e }}</li>

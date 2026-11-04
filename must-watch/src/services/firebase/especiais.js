@@ -1,11 +1,13 @@
 /*
  * As páginas especiais (utils/especiais.js) no Firestore:
- *   especiais/{slug}  a página. Aberta a todos quando publicada; só o admin grava (firestore.rules).
+ *   especiais/{slug}  a página. Aberta a todos quando no ar (e, se agendada, chegada a hora); só o
+ *                     admin grava (firestore.rules).
  *                     Ao abrir: 1 leitura, guardada no aparelho por 30 min (voltar à página não relê).
- *   indices/tema      os campos `especiais` ({ temaId: slug }) e `destaque` (o da Início, com a seção),
- *                     trocados inteiros a cada mudança do admin.
+ *   indices/tema      os campos `especiais` ({ temaId: slug }), `destaque` (o da Início, com a seção) e
+ *                     `agenda` (os agendados), trocados inteiros a cada mudança do admin.
  */
 import { firebaseConfigurado, obterContextoFirestore } from './base.js'
+import { estaNoAr } from '@/utils/especiais'
 
 const VALIDADE_MS = 30 * 60 * 1000
 const chaveLocal = (slug) => `mustwatch:especial-${slug}`
@@ -19,7 +21,7 @@ function guardar(slug, doc) {
   } catch { /* sem armazenamento */ }
 }
 
-/* a página (null = não existe ou não está publicada; o admin vê o rascunho) */
+/* a página (null = não existe ou não está no ar; o admin vê o rascunho e o agendado) */
 export async function carregarEspecialFirebase(slug, { forcar = false } = {}) {
   if (!firebaseConfigurado || !slug) return null
   const local = forcar ? null : lerLocal(slug)
@@ -30,10 +32,10 @@ export async function carregarEspecialFirebase(slug, { forcar = false } = {}) {
   try {
     const snap = await getDoc(doc(contexto.db, 'especiais', String(slug)))
     const dados = snap.exists() ? snap.data() : null
-    guardar(slug, dados?.publicada ? dados : null) // o rascunho (só o admin lê) não fica no aparelho
+    guardar(slug, estaNoAr(dados) ? dados : null) // o rascunho e o agendado (só o admin lê) não ficam no aparelho
     return dados
   } catch (e) {
-    if (e?.code === 'permission-denied') return null // não publicada (ou não existe): para quem não é admin, igual
+    if (e?.code === 'permission-denied') return null // fora do ar, agendada (ou não existe): para quem não é admin, igual
     throw e
   }
 }
@@ -67,13 +69,13 @@ export async function apagarEspecialFirebase(slug) {
 }
 
 /*
- * admin: o que os especiais põem em indices/tema — o mapa tema → especial e o especial em destaque
- * na Início (com a seção dele) — só esses dois campos; o ajuste do tema fica como está
+ * admin: o que os especiais põem em indices/tema — o mapa tema → especial, o especial em destaque
+ * na Início (com a seção dele) e os agendados — só esses três campos; o ajuste do tema fica como está
  */
-export async function salvarIndiceDosEspeciaisFirebase({ especiais = {}, destaque = null } = {}) {
+export async function salvarIndiceDosEspeciaisFirebase({ especiais = {}, destaque = null, agenda = null } = {}) {
   const contexto = await obterContextoFirestore()
   if (!contexto) throw new Error('Sem conexão com o banco.')
   const { doc, setDoc } = contexto.firestore
-  await setDoc(doc(contexto.db, 'indices', 'tema'), { especiais, destaque }, { mergeFields: ['especiais', 'destaque'] })
-  return { especiais, destaque }
+  await setDoc(doc(contexto.db, 'indices', 'tema'), { especiais, destaque, agenda }, { mergeFields: ['especiais', 'destaque', 'agenda'] })
+  return { especiais, destaque, agenda }
 }

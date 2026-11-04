@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  MAX_SECOES, MAX_TITULOS, campoDeBrasilia, copiaDoEspecial, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
+  MAX_SECOES, MAX_TITULOS, agendaDosEspeciais, campoDeBrasilia, copiaDoEspecial, estaNoAr, situacaoDoEspecial, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
   idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais,
   adicionarTitulos, momentoDaContagem, obrasNaPagina, maximoDaSecao, progressoDoEspecial, titulosDoEspecial, destaqueDosEspeciais, destaqueValendo, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
@@ -409,7 +409,10 @@ test('a página e o admin: rota aberta, menu, regras e o tema que não apaga o m
   assert.match(regras, /resource\.data\.get\('publicada', false\) == true/)
   // salvar o ajuste do tema (TemaAdmin) grava só os campos dele: o mapa dos especiais fica
   assert.match(ler('src/services/firebase/tema.js'), /mergeFields: Object\.keys\(ajuste\)/)
-  assert.match(ler('src/services/firebase/especiais.js'), /mergeFields: \['especiais', 'destaque'\]/)
+  assert.match(ler('src/services/firebase/especiais.js'), /mergeFields: \['especiais', 'destaque', 'agenda'\]/)
+  // agendada: só abre para todos chegada a hora; e o campo tem que ser número inteiro (ms)
+  assert.match(regras, /request\.time\.toMillis\(\) >= resource\.data\.publicarEm/)
+  assert.match(regras, /request\.resource\.data\.publicarEm is int/)
 })
 
 test('copiaDoEspecial: um rascunho novo, com endereço livre e seções de id novo', () => {
@@ -423,6 +426,7 @@ test('copiaDoEspecial: um rascunho novo, com endereço livre e seções de id no
   assert.equal(copia.slug, 'halloween-copia-2')
   assert.equal(copia.titulo, 'Halloween (cópia)')
   assert.equal(copia.publicada, false)
+  assert.equal(copia.publicarEm, null)
   assert.equal(copia.naInicio, null)
   assert.equal(copia.tema, 'halloween')
   assert.equal(copia.fundo, '/cena.jpg')
@@ -438,4 +442,47 @@ test('copiaDoEspecial: o endereço continua no limite de 60', () => {
   const copia = copiaDoEspecial({ slug: 'a'.repeat(60), titulo: 'x', secoes: [] })
   assert.equal(copia.slug.length, 60)
   assert.ok(copia.slug.endsWith('-copia'))
+})
+
+test('agendar: rascunho, agendado e no ar; o limpar guarda só um instante válido', () => {
+  const agora = Date.parse('2026-11-04T10:00:00-03:00')
+  const depois = Date.parse('2026-11-12T18:00:00-03:00')
+  assert.equal(situacaoDoEspecial({ publicada: false, publicarEm: depois }, agora), 'rascunho')
+  assert.equal(situacaoDoEspecial({ publicada: true, publicarEm: depois }, agora), 'agendado')
+  assert.equal(situacaoDoEspecial({ publicada: true, publicarEm: depois }, depois), 'no-ar') // na hora, entra
+  assert.equal(situacaoDoEspecial({ publicada: true, publicarEm: null }, agora), 'no-ar')
+  assert.equal(estaNoAr(null, agora), false)
+  assert.equal(limparEspecial({ titulo: 'x', publicada: true, publicarEm: depois }).publicarEm, depois)
+  assert.equal(limparEspecial({ titulo: 'x', publicarEm: '2026-11-12' }).publicarEm, null)
+  assert.equal(limparEspecial({ titulo: 'x', publicarEm: 1.5 }).publicarEm, null)
+})
+
+test('agendar: o índice — o agendado fica na agenda e passa na frente sozinho, na hora', () => {
+  const agora = Date.parse('2026-11-04T10:00:00-03:00')
+  const natal = Date.parse('2026-12-01T00:00:00-03:00')
+  const titulos = { id: 's000001', tipo: 'titulos', titulo: '', titulos: [{ chave: 'filme:1', tipo: 'filme', id: 1, titulo: 'A' }], regra: {} }
+  const base = { publicada: true, naInicio: { ate: null }, tema: 'natal', secoes: [titulos] }
+  const lista = [
+    { ...base, slug: 'natal-2025', titulo: 'Natal 2025', atualizadoEm: 1 },
+    { ...base, slug: 'natal-2026', titulo: 'Natal 2026', publicarEm: natal, atualizadoEm: 9 },
+    { ...base, slug: 'natal-depois', titulo: 'Depois', publicarEm: natal + 1000, atualizadoEm: 8 },
+  ]
+  // agora: no mapa e no destaque, só o que já está no ar
+  assert.deepEqual(mapaDeEspeciais(lista, agora), { natal: 'natal-2025' })
+  assert.equal(destaqueDosEspeciais(lista, agora).slug, 'natal-2025')
+  // na agenda: o que entra primeiro, com a hora
+  const agenda = agendaDosEspeciais(lista, agora)
+  assert.deepEqual(agenda.especiais, { natal: { slug: 'natal-2026', desde: natal } })
+  assert.equal(agenda.destaque.slug, 'natal-2026')
+  assert.equal(agenda.destaque.desde, natal)
+
+  // no aparelho: antes da hora, o de antes; chegada a hora, o agendado — sem o admin salvar de novo
+  const ajuste = { especiais: mapaDeEspeciais(lista, agora), destaque: destaqueDosEspeciais(lista, agora), agenda }
+  assert.equal(especialDoTema(ajuste, 'natal', agora), 'natal-2025')
+  assert.equal(especialDoTema(ajuste, 'natal', natal), 'natal-2026')
+  assert.equal(destaqueValendo(ajuste, agora).slug, 'natal-2025')
+  assert.equal(destaqueValendo(ajuste, natal).slug, 'natal-2026')
+  // índice antigo, sem agenda: igual a antes
+  assert.equal(especialDoTema({ especiais: { natal: 'natal-2025' } }, 'natal', natal), 'natal-2025')
+  assert.deepEqual(agendaDosEspeciais([], agora), { especiais: {}, destaque: null })
 })

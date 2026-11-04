@@ -234,9 +234,11 @@ service cloud.firestore {
     }
 
     // As páginas especiais (utils/especiais.js, /especial/:slug): abertas a todos quando no ar;
-    // o rascunho, só o admin. Só o admin grava, com os tamanhos de lá (8 seções, 600 letras de texto).
+    // o rascunho, só o admin. Agendada (publicarEm, em ms), só abre para todos chegada a hora.
+    // Só o admin grava, com os tamanhos de lá (8 seções, 600 letras de texto).
     match /especiais/{slug} {
-      allow get: if isAdmin() || (resource != null && resource.data.get('publicada', false) == true);
+      allow get: if isAdmin() || (resource != null && resource.data.get('publicada', false) == true
+        && (resource.data.get('publicarEm', null) == null || request.time.toMillis() >= resource.data.publicarEm));
       allow list: if isAdmin();
       allow create, update: if isAdmin()
         && slug.matches('[a-z0-9]+(-[a-z0-9]+)*') && slug.size() <= 60
@@ -244,6 +246,7 @@ service cloud.firestore {
         && request.resource.data.titulo is string && request.resource.data.titulo.size() > 0 && request.resource.data.titulo.size() <= 80
         && request.resource.data.texto is string && request.resource.data.texto.size() <= 600
         && request.resource.data.publicada is bool
+        && (request.resource.data.get('publicarEm', null) == null || request.resource.data.publicarEm is int)
         && request.resource.data.secoes is list && request.resource.data.secoes.size() <= 8;
       allow delete: if isAdmin();
     }

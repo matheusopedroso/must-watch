@@ -34,7 +34,8 @@ import { useHistoricoStore } from '@/stores/historico'
 import { useObrasDubladas } from '@/composables/useObrasDubladas'
 import { useCartaoEspecial } from '@/composables/useCartaoLista'
 import { nomeDeArquivo } from '@/utils/cartaoCompartilhar'
-import { cenasDoEspecial, estiloDoTema, fundoDoEspecial, progressoDoEspecial, secaoTemConteudo, titulosDoEspecial } from '@/utils/especiais'
+import { cenasDoEspecial, estiloDoTema, fundoDoEspecial, progressoDoEspecial, secaoTemConteudo, situacaoDoEspecial, titulosDoEspecial } from '@/utils/especiais'
+import { diaMesHora } from '@/utils/datas'
 import { plural } from '@/utils/numeros'
 import { situacaoDoBolao } from '@/utils/bolao'
 import { anoDoOscar, temaPorId } from '@/utils/temas'
@@ -97,8 +98,12 @@ const formato = useFormatoDaTela('especial')
 const comTitulos = computed(() => secoes.value.some((s) => s.tipo !== 'vozes'))
 const anoBolao = anoDoOscar()
 const bolao = computed(() => (props.especial.bolao ? situacaoDoBolao(anoBolao) : null))
-// o rascunho só o admin abre: o aviso para não divulgar antes da hora
-const rotulo = computed(() => (props.especial.publicada ? 'Especial Must Watch' : 'Rascunho · só o admin vê'))
+// o rascunho e o agendado (antes da hora) só o admin abre: o aviso para não divulgar antes da hora
+const rotulo = computed(() => ({
+  rascunho: 'Rascunho · só o admin vê',
+  agendado: `Agendado para ${diaMesHora(props.especial.publicarEm)} · até lá, só o admin vê`,
+  'no-ar': 'Especial Must Watch',
+})[situacaoDoEspecial(props.especial)])
 </script>
 
 <template>

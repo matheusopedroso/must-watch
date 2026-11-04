@@ -13,7 +13,7 @@ import EstadoVazio from '@/components/EstadoVazio.vue'
 import PaginaEspecial from '@/components/especial/PaginaEspecial.vue'
 import { carregarEspecial } from '@/repositorios/especiais'
 import { useCompartilhar } from '@/composables/useCompartilhar'
-import { fundoDoEspecial } from '@/utils/especiais'
+import { estaNoAr, fundoDoEspecial } from '@/utils/especiais'
 import { definirSeo, seoNaoEncontrado } from '@/utils/seo'
 import { imagemCompleta } from '@/utils/textosSeo'
 
@@ -47,7 +47,7 @@ function seo(e) {
     titulo: `${e.titulo} | Must Watch`,
     descricao: e.subtitulo || e.texto || `${e.titulo}: a seleção especial do Must Watch, com a dublagem brasileira no centro.`,
     imagem: imagemCompleta(fundoDoEspecial(e), 'w1280'),
-    robots: e.publicada ? 'index,follow' : 'noindex,nofollow',
+    robots: estaNoAr(e) ? 'index,follow' : 'noindex,nofollow',
   })
 }
 

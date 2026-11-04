@@ -15,8 +15,8 @@ import { useTemaStore } from '@/stores/tema'
 import { useUiStore } from '@/stores/ui'
 import { imagem } from '@/services/tmdb/imagens'
 import { temaPorId } from '@/utils/temas'
-import { destaqueValendo } from '@/utils/especiais'
-import { dataNumerica } from '@/utils/datas'
+import { destaqueValendo, situacaoDoEspecial } from '@/utils/especiais'
+import { dataNumerica, diaMesHora } from '@/utils/datas'
 import { plural } from '@/utils/numeros'
 
 const esp = useEspeciaisAdmin()
@@ -26,6 +26,7 @@ onMounted(() => Promise.all([esp.carregar(), tema.carregar({ forcar: true })]))
 
 const ligadoNaFaixa = (e) => tema.ajuste?.especiais?.[e.tema] === e.slug
 const naInicio = (e) => destaqueValendo(tema.ajuste)?.slug === e.slug
+const situacao = (e) => ({ rascunho: 'Rascunho', agendado: `Agendado: ${diaMesHora(e.publicarEm)}`, 'no-ar': 'No ar' })[situacaoDoEspecial(e)]
 const capaDe = (e) => e.fundo || (e.secoes || []).flatMap((s) => s.titulos || []).find((t) => t.fundo)?.fundo || null
 
 async function apagar() {
@@ -75,7 +76,7 @@ function duplicar(especial) {
           <span class="dados d-grid">
             <button class="nome p-0" type="button" @click="esp.abrir(e)">{{ e.titulo }}</button>
             <small>
-              {{ e.publicada ? 'No ar' : 'Rascunho' }}
+              {{ situacao(e) }}
               · {{ plural((e.secoes || []).length, 'seção', 'seções') }}
               <template v-if="temaPorId(e.tema)"> · {{ temaPorId(e.tema).nome }}{{ ligadoNaFaixa(e) ? ' (na faixa da Início)' : '' }}</template>
               <template v-if="naInicio(e)"> · em destaque na Início</template>
