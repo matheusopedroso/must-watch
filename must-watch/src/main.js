@@ -36,6 +36,7 @@ import { identificarUsuario, iniciarSentry, rastrearErro } from './services/sent
 import { limparCachesGrandes } from './utils/armazenamento'
 import { guardarOrigem } from './utils/listaEspera'
 import { depoisDaAbertura } from './utils/quandoParado'
+import { carregarMenu } from './utils/carregarMenu'
 import { enviarDesempenho, iniciarDesempenho } from './services/desempenho'
 
 // antes de tudo: sem espaço no localStorage, até o login do Firebase deixa de ser salvo
@@ -151,6 +152,8 @@ iniciarDesempenho(router)
 const raiz = document.getElementById('app')?.classList
 const vitrineNoHtml = (raiz?.contains('na-vitrine') || raiz?.contains('com-ssr'))
   && !document.documentElement.classList.contains('com-acesso')
+// quem está no beta vê o menu: o código dele (App.vue → TabBar, à parte) começa a baixar já
+if (document.documentElement.classList.contains('com-acesso')) carregarMenu()
 // o CSS do app não trava mais a pintura (vite.config.js → estiloSemBloquear): monta depois dele
 estilosDoApp().then(() => {
   if (vitrineNoHtml) requestAnimationFrame(() => requestAnimationFrame(() => app.mount('#app')))

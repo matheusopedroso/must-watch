@@ -2,7 +2,6 @@
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useEventListener, useMediaQuery } from '@vueuse/core'
 import { RouterView, useRoute, useRouter } from 'vue-router'
-import TabBar from '@/components/TabBar.vue'
 import AberturaApp from '@/components/AberturaApp.vue'
 import AvisoConexao from '@/components/AvisoConexao.vue'
 import AvisoAppCheck from '@/components/app/AvisoAppCheck.vue'
@@ -24,6 +23,7 @@ import { useConfigStore } from '@/stores/config'
 import { temasAnimados } from '@/utils/temas'
 import { useMenosMovimento } from '@/composables/usePassarSozinho'
 import { focarCampoBusca } from '@/utils/focarBusca'
+import { carregarMenu } from '@/utils/carregarMenu'
 
 const route = useRoute()
 const router = useRouter()
@@ -160,6 +160,10 @@ watch(() => [conta.verificada, conta.acesso], ([verificada, acesso]) => {
   }
 })
 
+// O menu (topo e barra de baixo) é só de quem tem conta: baixa à parte, com os avisos e o que eles
+// leem (stores/avisos.js). Quem chega por um link aberto (o dublador, a lista pública) não baixa nada
+// disso; quem está no beta já começa a baixar no main.js, junto com a montagem.
+const TabBar = defineAsyncComponent(carregarMenu)
 // Modais pesados só entram no bundle quando o usuário realmente os abre.
 const ModalLoginObrigatorio = defineAsyncComponent(() => import('@/components/ModalLoginObrigatorio.vue'))
 const ModalListas = defineAsyncComponent(() => import('@/components/ModalListas.vue'))
