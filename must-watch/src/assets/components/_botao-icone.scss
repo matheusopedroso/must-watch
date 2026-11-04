@@ -3,7 +3,10 @@
  *   <button class="botao-icone" aria-label="Subir">↑</button>
  *   <button class="botao-icone perigo" aria-label="Tirar"><IconeApp nome="excluir" /></button>
  *   <button class="botao-icone ativa" aria-pressed="true">…</button>   ligado
- * Quem usa: Admin → Coleções e Admin → Especiais.
+ * Maior, por cima de uma imagem (as ações do banner da página especial):
+ *   <button class="botao-icone grande vidro" aria-label="Roleta" title="Roleta">…</button>
+ *   <button class="botao-icone grande principal" aria-label="Compartilhar">…</button>   a ação principal
+ * Quem usa: Admin → Coleções, Admin → Especiais e o banner da página especial.
  */
 .botao-icone {
   display: inline-grid;
@@ -25,4 +28,25 @@
   &.perigo { color: var(--erro-vivo); }
   &.ativa { background: var(--gold); color: var(--sobre-destaque); } // ligado (ex.: a cena escolhida)
   svg { width: 16px; height: 16px; }
+
+  &.grande {
+    width: 48px;
+    height: 48px;
+    svg { width: 20px; height: 20px; }
+  }
+  // por cima de uma cena: o fundo escurecido e desfocado, para o ícone aparecer em qualquer imagem
+  &.vidro {
+    border: 1px solid rgba(var(--cream-rgb), 0.18);
+    background: rgba(var(--ink-rgb), 0.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    &:hover:not(:disabled) { border-color: rgba(var(--cream-rgb), 0.4); background: rgba(var(--ink-rgb), 0.65); }
+  }
+  // a ação principal, na cor de destaque (a do tema, na página com tema)
+  &.principal {
+    background: var(--gold);
+    color: var(--sobre-destaque);
+    box-shadow: 0 8px 24px rgba(var(--gold-rgb), 0.3);
+    &:hover:not(:disabled) { background: var(--gold); filter: brightness(1.08); }
+  }
 }

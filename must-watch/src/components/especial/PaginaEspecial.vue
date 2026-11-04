@@ -6,7 +6,9 @@
  *   components/admin/especiais/EditorEspecial.vue  a aba "Visualizar" do editor (`previa`: sem o
  *                                                  voltar e o compartilhar, e o banner sem subir
  *                                                  por baixo do menu)
- * No banner, a imagem para postar (utils/cartaoEspecial.js, o desenho do cartão da lista) e a Roleta, que sorteia um dos títulos à vista (com os filtros), como nas listas.
+ * No banner, três ícones redondos do mesmo tamanho (.botao-icone grande): a Roleta, que sorteia um
+ * dos títulos à vista (com os filtros), como nas listas; a imagem para postar (utils/cartaoEspecial.js,
+ * o desenho do cartão da lista) e o compartilhar, na cor de destaque.
  * O banner alterna as cenas dos títulos da página (HeroPagina.vue → `cenas`), e a página inteira
  * leva o tom da cena da vez (AmbienteCena.vue), a transição do banner para o resto.
  * A barra de filtros (FiltrosEspecial.vue: status, dublagem, streaming e a ordem, na URL) e o
@@ -133,15 +135,16 @@ const rotulo = computed(() => ({
         completo="Viu todos ✓"
       />
       <template #acoes>
+        <!-- só ícones, do mesmo tamanho (o nome no aria-label e na dica do mouse) -->
         <!-- sorteia entre os títulos à vista (com os filtros da página): a Roleta das listas -->
-        <button v-if="!previa && visiveisNaPagina.length > 1" class="chip roleta d-flex align-center gap-sx" type="button" @click="abrirRoleta">
-          <IconeApp nome="roleta" /> Roleta
+        <button v-if="!previa && visiveisNaPagina.length > 1" class="botao-icone grande vidro" type="button" aria-label="Roleta: sortear um título" title="Roleta: sortear um título" @click="abrirRoleta">
+          <IconeApp nome="roleta" />
         </button>
-        <button v-if="!previa && cartao.pode.value" class="btn-secundario" type="button" title="Imagem para postar" @click="cartao.abrir()">
-          <IconeApp nome="imagem" />Imagem
+        <button v-if="!previa && cartao.pode.value" class="botao-icone grande vidro" type="button" aria-label="Imagem para postar" title="Imagem para postar" @click="cartao.abrir()">
+          <IconeApp nome="imagem" />
         </button>
-        <button class="btn-principal" type="button" :disabled="previa" @click="emit('compartilhar')">
-          <IconeApp nome="compartilhar" />Compartilhar
+        <button class="botao-icone grande principal" type="button" :disabled="previa" aria-label="Compartilhar" title="Compartilhar" @click="emit('compartilhar')">
+          <IconeApp nome="compartilhar" />
         </button>
       </template>
     </HeroPagina>
