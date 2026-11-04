@@ -218,7 +218,8 @@ export default defineConfig(async ({ command }) => {
   ]
 
   // DevTools é útil no desenvolvimento, mas não precisa participar do build de produção.
-  if (command === 'serve') plugins.push(vueDevTools())
+  // o botão do Vue DevTools fica fora do teste visual (scripts/telas.mjs liga MW_TELAS)
+  if (command === 'serve' && !process.env.MW_TELAS) plugins.push(vueDevTools())
 
   if (enviarMapas) {
     const { sentryVitePlugin } = await import('@sentry/vite-plugin')

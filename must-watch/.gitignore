@@ -49,3 +49,6 @@ functions/scripts/*.csv
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+
+# capturas do teste visual (scripts/telas.mjs)
+.telas
