@@ -27,6 +27,19 @@ onMounted(() => Promise.all([esp.carregar(), tema.carregar({ forcar: true })]))
 const ligadoNaFaixa = (e) => tema.ajuste?.especiais?.[e.tema] === e.slug
 const naInicio = (e) => destaqueValendo(tema.ajuste)?.slug === e.slug
 const situacao = (e) => ({ rascunho: 'Rascunho', agendado: `Agendado: ${diaMesHora(e.publicarEm)}`, 'no-ar': 'No ar' })[situacaoDoEspecial(e)]
+/* a linha de baixo de cada especial: as partes que ele tem, separadas por " · " (montada aqui, sem sobrar espaço) */
+function infoDe(e) {
+  const tema = temaPorId(e.tema)
+  const pedidos = esp.pedidosDeAviso.value[e.slug]
+  return [
+    situacao(e),
+    plural((e.secoes || []).length, 'seção', 'seções'),
+    tema && `${tema.nome}${ligadoNaFaixa(e) ? ' (na faixa da Início)' : ''}`,
+    naInicio(e) && 'em destaque na Início',
+    pedidos && `${plural(pedidos, 'pediu', 'pediram')} o aviso`,
+    e.atualizadoEm && dataNumerica(e.atualizadoEm),
+  ].filter(Boolean).join(' · ')
+}
 const capaDe = (e) => e.fundo || (e.secoes || []).flatMap((s) => s.titulos || []).find((t) => t.fundo)?.fundo || null
 
 async function apagar() {
@@ -75,14 +88,7 @@ function duplicar(especial) {
           <span v-else class="cena radius-sx" aria-hidden="true" />
           <span class="dados d-grid">
             <button class="nome p-0" type="button" @click="esp.abrir(e)">{{ e.titulo }}</button>
-            <small>
-              {{ situacao(e) }}
-              · {{ plural((e.secoes || []).length, 'seção', 'seções') }}
-              <template v-if="temaPorId(e.tema)"> · {{ temaPorId(e.tema).nome }}{{ ligadoNaFaixa(e) ? ' (na faixa da Início)' : '' }}</template>
-              <template v-if="naInicio(e)"> · em destaque na Início</template>
-              <template v-if="esp.pedidosDeAviso.value[e.slug]"> · {{ plural(esp.pedidosDeAviso.value[e.slug], 'pediu', 'pediram') }} o aviso</template>
-              <template v-if="e.atualizadoEm"> · {{ dataNumerica(e.atualizadoEm) }}</template>
-            </small>
+            <small>{{ infoDe(e) }}</small>
           </span>
           <RouterLink class="btn-secundario pequeno" :to="{ name: 'especial', params: { slug: e.slug } }" target="_blank">Abrir</RouterLink>
           <button class="btn-secundario pequeno" type="button" @click="esp.abrir(e)">Editar</button>
