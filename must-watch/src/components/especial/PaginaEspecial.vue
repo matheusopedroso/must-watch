@@ -6,6 +6,7 @@
  *   components/admin/especiais/EditorEspecial.vue  a aba "Visualizar" do editor (`previa`: sem o
  *                                                  voltar e o compartilhar, e o banner sem subir
  *                                                  por baixo do menu)
+ * No banner, a Roleta sorteia um dos títulos à vista (com os filtros), como nas listas.
  * O banner alterna as cenas dos títulos da página (HeroPagina.vue → `cenas`), e a página inteira
  * leva o tom da cena da vez (AmbienteCena.vue), a transição do banner para o resto.
  * A barra de filtros (FiltrosEspecial.vue: status, dublagem, streaming e a ordem, na URL) e o
@@ -14,7 +15,7 @@
  * As cores são as do tema escolhido, só aqui (as variáveis do destaque no próprio bloco e a
  * .destaque-local, que recalcula as que derivam delas).
  */
-import { computed, provide, ref } from 'vue'
+import { computed, defineAsyncComponent, provide, ref } from 'vue'
 import HeroPagina from '@/components/HeroPagina.vue'
 import AmbienteCena from '@/components/AmbienteCena.vue'
 import IconeApp from '@/components/IconeApp.vue'
@@ -66,8 +67,18 @@ const progresso = computed(() => progressoDoEspecial(titulosDaPagina.value, hist
 // os filtros e a ordem (na URL): cada seção aplica nos seus títulos
 const filtros = useFiltrosDoEspecial(() => titulosDaPagina.value)
 provide(CHAVE_FILTROS, filtros)
+const visiveisNaPagina = computed(() => filtros.aplicar(titulosDaPagina.value))
 const semNadaFiltrado = computed(() => filtros.algumFiltro.value && !filtros.esperando.value
-  && titulosDaPagina.value.length > 0 && !filtros.aplicar(titulosDaPagina.value).length)
+  && titulosDaPagina.value.length > 0 && !visiveisNaPagina.value.length)
+
+// a Roleta (components/ModalRoleta.vue): o código só baixa quando alguém gira
+const ModalRoleta = defineAsyncComponent(() => import('@/components/ModalRoleta.vue'))
+const roletaAberta = ref(false)
+const roletaMontada = ref(false)
+function abrirRoleta() {
+  roletaMontada.value = true
+  roletaAberta.value = true
+}
 const dicaProgresso = computed(() => {
   const { total, vistos } = progresso.value
   return vistos >= total ? 'Você viu todos os títulos do especial' : `Faltam ${plural(total - vistos, 'título', 'títulos')}`
@@ -111,6 +122,10 @@ const rotulo = computed(() => (props.especial.publicada ? 'Especial Must Watch' 
         completo="Viu todos ✓"
       />
       <template #acoes>
+        <!-- sorteia entre os títulos à vista (com os filtros da página): a Roleta das listas -->
+        <button v-if="!previa && visiveisNaPagina.length > 1" class="chip roleta d-flex align-center gap-sx" type="button" @click="abrirRoleta">
+          <IconeApp nome="roleta" /> Roleta
+        </button>
         <button class="btn-principal" type="button" :disabled="previa" @click="emit('compartilhar')">
           <IconeApp nome="compartilhar" />Compartilhar
         </button>
@@ -128,6 +143,7 @@ const rotulo = computed(() => (props.especial.publicada ? 'Especial Must Watch' 
 
     <!-- os filtros (status, dublagem, streaming), o Pôster | Cena e a ordem: valem para todas as
          seções de títulos. A barra já tem a largura do conteúdo, por isso fica fora do bloco -->
+    <ModalRoleta v-if="roletaMontada" :aberto="roletaAberta" :itens="visiveisNaPagina" :nome="especial.titulo" @fechar="roletaAberta = false" />
     <FiltrosEspecial v-if="comTitulos" v-model:formato="formato" :titulo="especial.titulo" />
     <div class="largura-conteudo">
       <p v-if="semNadaFiltrado" class="sem-resultado txt-color-muted txt-align-center m-b-xl">

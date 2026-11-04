@@ -371,8 +371,6 @@ async function excluir() {
 /* separa os chips de status do "Com dublagem" */
 /* lista que não existe: o "‹ Listas" e o aviso, sem banner */
 .sem-lista { width: min(var(--largura-conteudo), calc(100% - 2 * var(--margem-lateral))); margin: 0 auto; padding-top: 16px; }
-.roleta { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
-.roleta svg { width: 16px; height: 16px; stroke-width: 1.8; }
 .sem-dublagem { margin: 0 auto; padding: 16px; max-width: 620px; font-size: 13px; }
 .voltar {
   justify-self: start;

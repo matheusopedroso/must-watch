@@ -57,3 +57,7 @@
 
 /* a linha fina entre grupos de filtros na BarraFiltros (o status | os chips) */
 .divisor-filtros { flex: 0 0 auto; width: 1px; height: 24px; background: rgba(var(--cream-rgb), 0.14); }
+
+/* o chip da Roleta (sortear um título para ver): na cor do destaque — as listas e as páginas especiais */
+.chip.roleta { border-color: rgba(var(--gold-rgb), 0.5); color: var(--gold); }
+.chip.roleta svg { width: 16px; height: 16px; stroke-width: 1.8; }
