@@ -20,6 +20,7 @@ import PaginaEspecial from '@/components/especial/PaginaEspecial.vue'
 import { useCompartilhar } from '@/composables/useCompartilhar'
 import { useReordenar } from '@/composables/useReordenar'
 import { useEnviarPrevia } from '@/composables/usePreviaEmQuadro'
+import { useSecoesRecolhidas } from '@/composables/useSecoesRecolhidas'
 import { TEMAS } from '@/utils/temas'
 import { SITE } from '@/utils/dominio'
 import { moverPara } from '@/utils/reordenar'
@@ -66,8 +67,9 @@ const ordemSecoes = useReordenar(listaSecoes, (de, para) => atualizar({ secoes: 
 const removerSecao = (i) => atualizar({ secoes: secoes.value.filter((_, j) => j !== i) })
 const adicionarSecao = (tipo) => atualizar({ secoes: [...secoes.value, novaSecao(tipo)] })
 
-/* recolher as seções (só o cabeçalho): uma a uma ou todas de uma vez; a nova chega aberta */
-const recolhidas = ref(new Set())
+/* recolher as seções (só o cabeçalho): uma a uma ou todas de uma vez; a nova chega aberta.
+   Lembradas neste aparelho, por especial (useSecoesRecolhidas.js) */
+const recolhidas = useSecoesRecolhidas(() => props.original, () => secoes.value.map((s) => s.id))
 function recolher(id) {
   const novas = new Set(recolhidas.value)
   if (novas.has(id)) novas.delete(id)

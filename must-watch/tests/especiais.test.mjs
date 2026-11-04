@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  MAX_SECOES, MAX_TITULOS, agendaDosEspeciais, campoDeBrasilia, copiaDoEspecial, contagemAdiante, emBreveDoEspecial, estaNoAr, situacaoDoEspecial, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
+  MAX_SECOES, MAX_TITULOS, agendaDosEspeciais, campoDeBrasilia, copiaDoEspecial, contagemAdiante, emBreveDoEspecial, estaNoAr, lembrarRecolhidas, situacaoDoEspecial, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
   idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais,
   adicionarTitulos, momentoDaContagem, obrasNaPagina, maximoDaSecao, progressoDoEspecial, titulosDoEspecial, destaqueDosEspeciais, destaqueValendo, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
@@ -519,4 +519,16 @@ test('contagemAdiante: só a data que passou; 29/02 vira 28/02 no ano que não �
   assert.equal(contagemAdiante(null, agora), null)
   assert.deepEqual(contagemAdiante('2024-02-29T21:00:00-03:00', agora), { ate: '2027-02-28T21:00:00-03:00', de: 2024, para: 2027 })
   assert.equal(contagemAdiante('2026-11-04T09:00:00-03:00', agora).ate, '2027-11-04T09:00:00-03:00') // hoje mais cedo
+})
+
+test('lembrarRecolhidas: por especial, o último mexido no fim, sem os vazios, até o máximo', () => {
+  let tudo = lembrarRecolhidas({}, 'halloween', ['s1', 's2', 's1'])
+  assert.deepEqual(tudo, { halloween: ['s1', 's2'] })
+  tudo = lembrarRecolhidas(tudo, 'natal', ['s9'])
+  assert.deepEqual(Object.keys(tudo), ['halloween', 'natal'])
+  tudo = lembrarRecolhidas(tudo, 'halloween', ['s2']) // mexeu de novo: vai para o fim
+  assert.deepEqual(Object.keys(tudo), ['natal', 'halloween'])
+  assert.deepEqual(lembrarRecolhidas(tudo, 'natal', []), { halloween: ['s2'] }) // abriu todas: sai
+  assert.deepEqual(Object.keys(lembrarRecolhidas({ a: ['1'], b: ['1'], c: ['1'] }, 'd', ['1'], 3)), ['b', 'c', 'd'])
+  assert.deepEqual(lembrarRecolhidas(null, 'x', ['1']), { x: ['1'] })
 })

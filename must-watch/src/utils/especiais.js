@@ -141,6 +141,17 @@ export function copiaDoEspecial(e = {}, ocupados = [], sorteio = Math.random, ag
   return copia
 }
 
+/*
+ * As seções recolhidas no editor, lembradas no aparelho (composables/useSecoesRecolhidas.js):
+ * { [slug]: [ids] }, o especial mexido por último no fim; sem nenhuma recolhida, ele sai; só os
+ * `max` mais recentes ficam. → o objeto novo
+ */
+export function lembrarRecolhidas(tudo = {}, slug, ids = [], max = 20) {
+  const resto = Object.entries(tudo || {}).filter(([s, v]) => s !== slug && Array.isArray(v) && v.length)
+  const novas = ids.length ? [...resto, [slug, [...new Set(ids)]]] : resto
+  return Object.fromEntries(novas.slice(-max))
+}
+
 /* um título da seção à mão, só com o que o cartão precisa (a mídia normalizada do TMDB) */
 export function itemManual(m) {
   if (!m?.chave || !m.tipo || !m.id) return null
