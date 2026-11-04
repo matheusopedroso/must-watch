@@ -34,11 +34,11 @@ jobs:
       NA_MAIN: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
       TEM_CHAVE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # para comparar com o push anterior (mudou algo nas functions?)
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -103,7 +103,7 @@ jobs:
           echo "mudou=$mudou" >> "$GITHUB_OUTPUT"
           echo "Functions: $([ "$mudou" = true ] && echo 'vão subir' || echo 'sem mudança, ficam como estão')"
 
-      - uses: google-github-actions/auth@v2
+      - uses: google-github-actions/auth@v3
         if: steps.publicar.outputs.sim == 'true'
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
