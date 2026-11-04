@@ -11,6 +11,7 @@ import CampoBusca from './CampoBusca.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { elencosDoTitulo } from '@/utils/cartaoDivulgacao'
 import { vozesDoElenco } from '@/utils/especiais'
+import { useFotosDasVozes } from '@/composables/useFotosDasVozes'
 
 const props = defineProps({
   titulosDaPagina: { type: Array, default: () => [] }, // [{ chave, tipo, id, titulo, poster }]
@@ -49,6 +50,7 @@ async function abrir(m) {
 
 const vozes = computed(() => vozesDoElenco(elencos.value.find((e) => e.id === versao.value)?.linhas || [], titulo.value?.titulo || ''))
 const faltam = computed(() => vozes.value.filter((v) => !props.jaTem(v)))
+const fotoDaVoz = useFotosDasVozes(() => vozes.value)
 
 async function buscarTitulos(texto) {
   const { buscar } = await import('@/services/tmdb/busca')
@@ -89,7 +91,7 @@ async function buscarTitulos(texto) {
       <ul v-else class="grade-vozes lista-limpa d-grid gap-sx m-0">
         <li v-for="v in vozes" :key="v.id">
           <button class="voz d-flex align-center gap-sx p-sx radius-sx" type="button" :disabled="jaTem(v) || cheio" @click="emit('escolher', v)">
-            <img v-if="v.foto" class="foto radius-full" :src="imagem(v.foto, 'c')" alt="" loading="lazy" referrerpolicy="no-referrer" />
+            <img v-if="fotoDaVoz(v)" class="foto radius-full" :src="imagem(fotoDaVoz(v), 'c')" alt="" loading="lazy" referrerpolicy="no-referrer" />
             <span v-else class="foto radius-full" aria-hidden="true" />
             <span class="d-grid">
               <strong>{{ v.nome }}</strong>

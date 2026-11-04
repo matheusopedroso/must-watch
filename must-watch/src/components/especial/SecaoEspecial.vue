@@ -23,6 +23,7 @@ import { useTitulosDaSecao } from '@/composables/useTitulosDaSecao'
 import { useCenasDaLista } from '@/composables/useCenasDaLista'
 import { useUiStore } from '@/stores/ui'
 import { useStatusComMoldura } from '@/composables/useStatusComMoldura'
+import { useFotosDasVozes } from '@/composables/useFotosDasVozes'
 import { obrasDoDublador } from '@/services/especiais'
 import { plural } from '@/utils/numeros'
 import { maximoDaSecao, obrasNaPagina, secaoEmGrade, tituloDaSecao } from '@/utils/especiais'
@@ -50,6 +51,8 @@ const { formato: formatoDaFaixa, itens } = useFaixaMidias(() => midias.value, (m
 
 const idHtml = computed(() => `especial-${props.secao.id}`)
 const vozes = computed(() => props.secao.vozes || [])
+// a foto que o app mostra (a enviada ou a da wiki contam): os dubladores locais não têm a do TMDB
+const fotoDaVoz = useFotosDasVozes(() => vozes.value)
 
 /* tocar num dublador: os personagens dele nesta página (sem nenhum, a página dele) */
 const vozAberta = ref(null)
@@ -59,7 +62,7 @@ async function abrirVoz(v) {
   abrindo.value = v.id
   try {
     const obras = obrasNaPagina(await obrasDoDublador(v.id), props.titulosDaPagina)
-    if (obras.length) vozAberta.value = { id: v.id, nome: v.nome, foto: v.foto || null, obras }
+    if (obras.length) vozAberta.value = { id: v.id, nome: v.nome, foto: fotoDaVoz(v), obras }
     else router.push({ name: 'ator', params: { id: v.id } })
   } catch {
     router.push({ name: 'ator', params: { id: v.id } })
@@ -89,7 +92,7 @@ function abrirPessoa(id) {
         :key="v.id"
         :title="`Os personagens de ${v.nome} nesta página`"
         :nome="v.nome"
-        :foto="v.foto || ''"
+        :foto="fotoDaVoz(v) || ''"
         :resumo="v.resumo || ''"
         selo=""
         :aria-busy="abrindo === v.id"

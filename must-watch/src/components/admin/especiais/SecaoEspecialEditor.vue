@@ -23,6 +23,7 @@ import VozesDoTitulo from './VozesDoTitulo.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useDubladoresStore } from '@/stores/dubladores'
+import { useFotosDasVozes } from '@/composables/useFotosDasVozes'
 import { useUiStore } from '@/stores/ui'
 import { buscarVozes } from '@/utils/cartaoDivulgacao'
 import {
@@ -159,6 +160,7 @@ async function buscarDubladores(texto) {
   }))
 }
 const vozes = computed(() => secao.value.vozes || [])
+const fotoDaVoz = useFotosDasVozes(() => vozes.value)
 const modoVoz = ref('nome')
 const temVoz = (d) => vozes.value.some((v) => v.id === String(d.id))
 /* uma voz ou várias de uma vez ("Adicionar todas" do VozesDoTitulo), sem repetir e até o limite */
@@ -357,7 +359,7 @@ const tirarVoz = (id) => atualizar({ vozes: vozes.value.filter((v) => v.id !== i
       <small class="vazio">{{ vozes.length }} de {{ MAX_VOZES }}</small>
       <ol v-if="vozes.length" class="lista-limpa d-grid m-0">
         <li v-for="(v, i) in vozes" :key="v.id" class="item d-flex align-center gap-sx p-bl-sx">
-          <img v-if="v.foto" class="foto radius-full" :src="imagem(v.foto, 'c')" alt="" loading="lazy" referrerpolicy="no-referrer" />
+          <img v-if="fotoDaVoz(v)" class="foto radius-full" :src="imagem(fotoDaVoz(v), 'c')" alt="" loading="lazy" referrerpolicy="no-referrer" />
           <span v-else class="foto radius-full" aria-hidden="true" />
           <span class="dados d-grid">
             <strong>{{ v.nome }}</strong>

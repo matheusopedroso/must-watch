@@ -264,6 +264,11 @@ test('vozes: os títulos da página que o dublador dublou, na ordem da página',
   assert.deepEqual(obrasNaPagina([], pagina), [])
   assert.deepEqual(obrasNaPagina(null, pagina), [])
   assert.match(ler('src/components/especial/SecaoEspecial.vue'), /@click="abrirVoz\(v\)"/)
+  // a foto que o app mostra (a enviada ou a da wiki): os dubladores locais não têm a do TMDB
+  assert.match(ler('src/components/especial/SecaoEspecial.vue'), /:foto="fotoDaVoz\(v\) \|\| ''"/)
+  for (const arquivo of ['src/components/admin/especiais/SecaoEspecialEditor.vue', 'src/components/admin/especiais/VozesDoTitulo.vue']) {
+    assert.match(ler(arquivo), /useFotosDasVozes\(/, arquivo)
+  }
 })
 
 test('regra.excluir: só chaves de título, sem repetir', () => {
