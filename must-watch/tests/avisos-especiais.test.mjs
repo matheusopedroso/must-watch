@@ -35,12 +35,20 @@ test('executarAvisosEspeciais: avisa os aparelhos de quem pediu, uma vez', async
   const pedidos = { ana: { especiais: ['natal'] }, bia: { especiais: ['natal'], ativo: false } }
   const aparelhos = { ana: ['tok-1', 'tok-2'], bia: ['tok-3'] }
   const db = {
+    batch: () => {
+      const mudancas = []
+      return { update: (ref, campos) => mudancas.push([ref, campos]), commit: async () => mudancas.forEach(([ref, campos]) => ref.aplicar(campos)) }
+    },
     collection(nome) {
       return {
         where: (campo, op, valor) => ({
           get: async () => {
             if (nome === 'especiais') return { empty: false, docs: docsEspeciais.filter((e) => e.publicarEm > valor).map((e) => ({ data: () => e })) }
-            const docs = Object.entries(pedidos).filter(([, d]) => d.especiais.includes(valor)).map(([id, d]) => ({ id, data: () => d }))
+            const docs = Object.entries(pedidos).filter(([, d]) => d.especiais.includes(valor)).map(([id, d]) => ({
+              id,
+              data: () => d,
+              ref: { aplicar: ({ especiais }) => { d.especiais = d.especiais.filter((s) => s !== especiais.tirar) } },
+            }))
             return { size: docs.length, docs }
           },
         }),
@@ -53,12 +61,16 @@ test('executarAvisosEspeciais: avisa os aparelhos de quem pediu, uma vez', async
     },
   }
   const messaging = { sendEachForMulticast: async ({ tokens }) => { enviadosPara.push(...tokens); return { successCount: tokens.length, responses: tokens.map(() => ({ success: true })) } } }
-  const r = await executarAvisosEspeciais(db, messaging, null, AGORA)
+  const remover = (slug) => ({ tirar: slug })
+  const r = await executarAvisosEspeciais(db, messaging, null, AGORA, remover)
   assert.deepEqual(r, { especiais: 1, enviados: 2 })
   assert.deepEqual(enviadosPara, ['tok-1', 'tok-2']) // a Bia desligou os avisos
   assert.deepEqual(gravados['indices/avisosEspeciais'], { natal: ABRIU })
+  // avisados: o endereço saiu do pedido de cada um (até de quem desligou os avisos)
+  assert.deepEqual(pedidos.ana.especiais, [])
+  assert.deepEqual(pedidos.bia.especiais, [])
   // a rodada seguinte não repete
-  assert.deepEqual(await executarAvisosEspeciais(db, messaging, null, AGORA + 900_000), { especiais: 0, enviados: 0 })
+  assert.deepEqual(await executarAvisosEspeciais(db, messaging, null, AGORA + 900_000, remover), { especiais: 0, enviados: 0 })
   assert.equal(enviadosPara.length, 2)
 })
 
