@@ -232,6 +232,19 @@ export async function salvarInscricaoPush(uid, { series = [], pausadas = [], dub
 }
 
 /*
+ * "Me avise quando abrir" (o Em breve de um especial agendado, components/especial/EmBreveEspecial.vue):
+ * o endereço entra em avisosPush/{uid}.especiais e a rotina functions/avisosEspeciais.js avisa na
+ * hora. Só esse campo muda (o resto da inscrição fica).
+ */
+export async function avisarQuandoAbrirEspecial(uid, slug) {
+  if (!firebaseConfigurado || !uid || !slug) return
+  const contexto = await obterContextoFirestore()
+  if (!contexto) return
+  const { doc, setDoc, arrayUnion } = contexto.firestore
+  await setDoc(doc(contexto.db, 'avisosPush', uid), { especiais: arrayUnion(String(slug)) }, { merge: true })
+}
+
+/*
  * Os títulos das listas que saem do streaming nos próximos 30 dias (src/services/saindoPush.js):
  * a rotina diária avisa no último dia de cada um. Só o campo `saindo` muda.
  */

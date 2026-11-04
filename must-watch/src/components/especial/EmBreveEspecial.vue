@@ -5,12 +5,15 @@
  * no ar. Os dados vêm do índice do tema que o app já lê (indices/tema → agenda.paginas:
  * utils/especiais.js → emBreveDoEspecial), sem leitura a mais — a página em si continua fechada
  * até a hora (firestore.rules). Chegada a hora, avisa (`chegou`) para a página carregar.
+ * "Me avise quando abrir": o aviso no celular na hora (useAvisarEspecial.js); só aparece onde o
+ * navegador envia avisos.
  */
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import HeroPagina from '@/components/HeroPagina.vue'
 import IconeApp from '@/components/IconeApp.vue'
 import FiguraTema from '@/components/tema/FiguraTema.vue'
 import ContagemEspecial from './ContagemEspecial.vue'
+import { useAvisarEspecial } from '@/composables/useAvisarEspecial'
 import { estiloDoTema } from '@/utils/especiais'
 import { temaPorId } from '@/utils/temas'
 
@@ -22,6 +25,7 @@ const emit = defineEmits(['voltar', 'chegou'])
 const tema = computed(() => temaPorId(props.pagina.tema))
 const estilo = computed(() => estiloDoTema(props.pagina.tema))
 const ate = computed(() => new Date(props.pagina.desde).toISOString())
+const aviso = useAvisarEspecial(() => props.pagina.slug)
 
 /* na hora, a página abre sozinha (o setTimeout só vai até ~24 dias: além disso, quem espera recarrega) */
 const MAX_ESPERA = 2 ** 31 - 1
@@ -49,7 +53,21 @@ onBeforeUnmount(() => window.clearTimeout(espera))
 
     <div class="largura-conteudo">
       <ContagemEspecial rotulo="Entra no ar em" :ate="ate" />
-      <p class="txt-color-muted m-0">Deixe esta página aberta: na hora, ela abre sozinha.</p>
+      <div class="d-flex flex-wrap align-center gap-default">
+        <button
+          v-if="aviso.pode"
+          class="btn-principal"
+          type="button"
+          :disabled="aviso.pedido.value || aviso.enviando.value"
+          :aria-busy="aviso.enviando.value || undefined"
+          @click="aviso.pedir()"
+        >
+          <IconeApp nome="sino" />{{ aviso.pedido.value ? 'Vamos te avisar ✓' : 'Me avise quando abrir' }}
+        </button>
+        <p class="txt-color-muted m-0">
+          {{ aviso.pode ? 'Ou deixe esta página aberta: na hora, ela abre sozinha.' : 'Deixe esta página aberta: na hora, ela abre sozinha.' }}
+        </p>
+      </div>
     </div>
   </div>
 </template>

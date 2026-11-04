@@ -16,4 +16,5 @@ export {
   desligarAvisosPush,
   salvarInscricaoPush,
   salvarSaindoPush,
+  avisarQuandoAbrirEspecial,
 } from '@/services/firebase/notificacoes.js'
