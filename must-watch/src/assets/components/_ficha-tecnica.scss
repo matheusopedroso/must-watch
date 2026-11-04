@@ -1,5 +1,7 @@
 /* ficha técnica: pares rótulo/valor em duas colunas (uma no celular).
-   Aba Detalhes do título (components/titulo/AbaDetalhes.vue) e da pessoa (components/pessoa/ConteudoPessoa.vue) */
+   Aba Detalhes do título (components/titulo/AbaDetalhes.vue) e da pessoa (components/pessoa/ConteudoPessoa.vue).
+   Não entra no main.scss: esses dois e o ModalPerfilDublagem importam (o estilo vai junto com a tela
+   que precisa — fora do CSS da primeira abertura). */
 .ficha-tecnica {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 24px 0 0;
   padding-top: 16px; border-top: 1px solid rgba(var(--cream-rgb), 0.08);

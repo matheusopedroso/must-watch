@@ -4,6 +4,7 @@
  * useElencoDoEpisodio; a dublagem (da série, filtrada pela temporada), useDublagemDoEpisodio;
  * as regras, utils/episodio.js. Aqui ficam as ações da tela: visto, avaliar, compartilhar.
  */
+import '@/assets/paginas/pessoaPagina.scss' // o CSS das páginas de pessoa (fora do CSS da primeira abertura)
 import { computed, defineAsyncComponent, ref, watchEffect } from 'vue'
 import { seoEpisodio } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'

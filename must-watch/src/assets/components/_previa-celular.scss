@@ -3,7 +3,10 @@
  * (composables/usePreviaEmQuadro.js): a página rola dentro dela e valem as regras de celular.
  *   <iframe class="previa-celular" src="/previa/especial" title="…" />
  * A altura acompanha a tela; quem precisa de outra põe --altura-previa.
- * Quem usa: o editor de especiais e o "Publicar como coleção" da lista (Admin).
+ * Quem usa: o editor de especiais e o "Publicar como coleção" da lista (Admin), por
+ * composables/usePreviaEmQuadro.js.
+ * Não entra no main.scss: quem usa importa (import '@/assets/components/_previa-celular.scss'), e o estilo
+ * vai junto com a tela que precisa — fora do CSS da primeira abertura (scripts/orcamentoInicial.mjs).
  */
 .previa-celular {
   width: calc(390px + 16px);

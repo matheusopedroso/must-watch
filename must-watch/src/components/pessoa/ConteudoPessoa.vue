@@ -10,6 +10,7 @@
  * utils/detalhesPessoa.js; os modais são da página, aqui só se avisa o que abrir.
  * A biografia fica no topo (components/pessoa/BiografiaPessoa.vue).
  */
+import '@/assets/components/_ficha-tecnica.scss' // só nas telas que usam (fora do CSS da primeira abertura)
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { rotaEstudio } from '@/utils/rotasPessoa'

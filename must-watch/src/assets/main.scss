@@ -3,12 +3,13 @@
    - base/        variáveis, reset, rolagem, animações e o fundo do app
    - tokens/      utilitários (d-flex, gap-sx, radius-default...)
    - components/  peças reaproveitadas em várias telas (botão, chip, campo, modal...)
-   - paginas/     CSS de famílias de telas parecidas, carregado aqui com o prefixo da
-                  família (ex.: .ator-page) — assim vale também nos componentes filhos
+   - paginas/     CSS de famílias de telas parecidas, com o prefixo da raiz (ex.: .ator-page, que
+                  vale também nos componentes filhos), importado pelas próprias telas
+   - components/ que só uma ou duas telas usam (voz-modal, ficha-tecnica, reordenar,
+                  previa-celular) também não entram aqui: quem usa importa
    - <style scoped> de cada .vue: só o que é daquela tela/componente (layout, posição).
    Regra copiada em 2 ou 3 arquivos é sinal de que ela deve vir para cá. */
 
-@use 'sass:meta';
 @use './base/variaveis';
 @use './base/reset';
 @use './base/scrollbar';
@@ -22,7 +23,6 @@
 @use './tokens.scss';
 @use './components/botao-redondo';
 @use './components/botao-icone';
-@use './components/reordenar';
 @use './components/chip';
 @use './components/pilula';
 @use './components/barra-progresso';
@@ -30,10 +30,8 @@
 @use './components/esqueleto';
 @use './components/estado';
 @use './components/secao-titulo';
-@use './components/ficha-tecnica';
 @use './components/campo';
 @use './components/modal';
-@use './components/voz-modal';
 @use './components/alvo-toque';
 @use './components/cabecalho-secao';
 @use './components/pressionar';
@@ -51,7 +49,6 @@
 @use './components/hero-celular';
 @use './components/hero-pagina';
 @use './components/painel-tema';
-@use './components/previa-celular';
 @use './components/banner-pagina';
 @use './components/hero-banner';
 @use './components/titulo-pagina';
@@ -59,7 +56,4 @@
 @use './components/foco';
 @use './components/dica';
 
-/* páginas de pessoa, estúdio e temporada (.ator-page): vale também nos componentes das abas */
-.ator-page {
-  @include meta.load-css('./paginas/pessoa');
-}
+/* as páginas de pessoa, estúdio e temporada (.ator-page) importam o delas: paginas/pessoaPagina.scss */

@@ -9,6 +9,7 @@
  * Os dados são os mesmos da página da pessoa (usePessoa, já em cache se você veio de lá); as
  * listas são os componentes das antigas abas (components/pessoa/Aba*.vue).
  */
+import '@/assets/paginas/pessoaPagina.scss' // o CSS das páginas de pessoa (fora do CSS da primeira abertura)
 import { computed, ref, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePessoa } from '@/composables/usePessoa'

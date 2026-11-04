@@ -1,5 +1,7 @@
 /* Modais de vozes/obras (páginas de pessoa, estúdio e temporada).
-   Global e sem prefixo: o ModalBase é teleportado para o <body>, fora da página. */
+   Global e sem prefixo: o ModalBase é teleportado para o <body>, fora da página.
+   Não entra no main.scss: ModalVozObras, ModalTituloDublado, ModalVincularVoz e EstudioView importam
+   (o estilo vai junto com a tela que precisa — fora do CSS da primeira abertura). */
 .voz-modal-topo { display: flex; align-items: center; gap: 16px; margin: 4px 40px 16px 0; }
 .voz-modal-nome { margin: 0; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; }
 .voz-modal-sub { margin: 4px 0 0; color: var(--muted); font-size: 12px; }

@@ -17,6 +17,7 @@
  */
 import { nextTick, onBeforeUnmount, ref } from 'vue'
 import { deslocamentos, destinoDoArrasto, rolagemNaBorda } from '@/utils/reordenar'
+import '@/assets/components/_reordenar.scss' // só nas telas que usam (fora do CSS da primeira abertura)
 
 /* quem rola a lista: o primeiro de fora que rola por dentro (um modal), senão a página */
 function roladorDe(el) {

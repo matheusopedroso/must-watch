@@ -4,6 +4,7 @@
  * e roteiro, ficha técnica, onde assistir, trailers, temporadas, coleção, mais deste
  * elenco e recomendações. Os modais ficam na página; aqui só se avisa o que abrir.
  */
+import '@/assets/components/_ficha-tecnica.scss' // só nas telas que usam (fora do CSS da primeira abertura)
 import { defineAsyncComponent, ref, watch } from 'vue'
 import { useDublagensStore } from '@/stores/dublagens'
 import DubladoresDestaque from '@/components/DubladoresDestaque.vue'

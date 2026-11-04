@@ -1,5 +1,6 @@
 <script setup>
 /* Modal com os atores que esta pessoa dublou numa obra (e se fez "outras vozes" nela: titulo.vozesAdicionais). */
+import '@/assets/components/_voz-modal.scss' // só nas telas que usam (fora do CSS da primeira abertura)
 import IconeApp from '@/components/IconeApp.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { rotuloTemporadas } from '@/utils/temporadas'

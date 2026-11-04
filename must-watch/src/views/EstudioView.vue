@@ -4,6 +4,8 @@
  * carrega é useEstudio; admin, useAdminEstudio; o modal de dubladores de um título,
  * useDubladoresDaObra; as fotos, useFotosDubladores; as regras, utils/estudio.js.
  */
+import '@/assets/paginas/pessoaPagina.scss' // o CSS das páginas de pessoa (fora do CSS da primeira abertura)
+import '@/assets/components/_voz-modal.scss' // só nas telas que usam (fora do CSS da primeira abertura)
 import { computed, ref, watch, watchEffect } from 'vue'
 import { seoEstudio } from '@/utils/seo'
 import { RouterLink, useRoute, useRouter } from 'vue-router'

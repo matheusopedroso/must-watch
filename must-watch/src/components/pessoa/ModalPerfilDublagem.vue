@@ -11,6 +11,7 @@
  * Quem tem outro nome na wiki: o admin cola o link da página; ela fica salva como a fonte do perfil
  * e as próximas atualizações (inclusive em lote) já vão direto nela.
  */
+import '@/assets/components/_ficha-tecnica.scss' // só nas telas que usam (fora do CSS da primeira abertura)
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import ModalBase from '@/components/ModalBase.vue'
 import IconeApp from '@/components/IconeApp.vue'

@@ -6,6 +6,7 @@
  * marcar "também fez outras vozes"). Uso raro: o modal só é baixado quando abre.
  * Regra da lista em utils/vozesAdicionais.js → listaComAVoz.
  */
+import '@/assets/components/_voz-modal.scss' // só nas telas que usam (fora do CSS da primeira abertura)
 import { computed, ref, watch } from 'vue'
 import BuscaLista from '@/components/BuscaLista.vue'
 import FotoPessoa from '@/components/FotoPessoa.vue'

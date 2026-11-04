@@ -12,6 +12,7 @@
  *   prévia:  const especial = useReceberPrevia('especial')
  */
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import '@/assets/components/_previa-celular.scss' // só nas telas que usam (fora do CSS da primeira abertura)
 
 const canalDe = (nome) => `mustwatch:previa-${nome}`
 const daqui = (e) => e.origin === window.location.origin

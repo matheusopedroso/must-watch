@@ -9,6 +9,7 @@
  * à lista completa de cada categoria, com rolagem infinita (views/TrabalhosPessoaView.vue). Os
  * endereços antigos das abas (?secao=trabalhos&aba=…) abrem essa lista.
  */
+import '@/assets/paginas/pessoaPagina.scss' // o CSS das páginas de pessoa (fora do CSS da primeira abertura)
 import { computed, defineAsyncComponent, ref, watch, watchEffect } from 'vue'
 import { seoPessoa } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'

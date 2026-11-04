@@ -1,0 +1,11 @@
+/*
+ * O CSS das páginas de pessoa, estúdio, temporada e episódio (.ator-page, paginas/_pessoa.scss),
+ * com o prefixo da raiz: vale também nos componentes das abas, sem vazar para as outras telas.
+ * Não entra no main.scss: cada uma dessas views importa este arquivo, e o estilo vai junto com
+ * ela — fora do CSS da primeira abertura (scripts/orcamentoInicial.mjs).
+ */
+@use 'sass:meta';
+
+.ator-page {
+  @include meta.load-css('pessoa');
+}

@@ -3,7 +3,9 @@
  *   <button class="botao-icone alca-arrastar" aria-label="Mudar a ordem…"><IconeApp nome="arrastar" /></button>
  * A lista ganha "reordenando" enquanto arrasta: os outros itens abrem o lugar animando e o
  * arrastado ("arrastado") flutua por cima, com sombra.
- * Quem usa: Admin → Especiais (seções, títulos e vozes).
+ * Quem usa: composables/useReordenar.js (Admin → Especiais e Coleções, Ajustes → Seções da Início).
+ * Não entra no main.scss: quem usa importa (import '@/assets/components/_reordenar.scss'), e o estilo
+ * vai junto com a tela que precisa — fora do CSS da primeira abertura (scripts/orcamentoInicial.mjs).
  */
 .alca-arrastar {
   cursor: grab;

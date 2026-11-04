@@ -4,6 +4,7 @@
  * nas páginas especiais (especial/SecaoEspecial.vue): os personagens de um dublador naquela página,
  * com `subtitulo` no lugar do "Voz de…".
  */
+import '@/assets/components/_voz-modal.scss' // só nas telas que usam (fora do CSS da primeira abertura)
 import IconeApp from '@/components/IconeApp.vue'
 import { imagem } from '@/services/tmdb/imagens'
 import { rotuloTemporadas } from '@/utils/temporadas'

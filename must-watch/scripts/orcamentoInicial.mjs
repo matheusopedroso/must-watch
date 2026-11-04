@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 
 const ORCAMENTO_JS_KB = 160 // nov/2026: 133 KB (148 antes do menu à parte)
-const ORCAMENTO_CSS_KB = 28 // nov/2026: 19 KB
+const ORCAMENTO_CSS_KB = 24 // nov/2026: 16 KB
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
 const html = readFileSync(join(dist, 'index.html'), 'utf8')

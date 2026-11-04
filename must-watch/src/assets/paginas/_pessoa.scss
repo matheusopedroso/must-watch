@@ -1,6 +1,6 @@
-/* Páginas de pessoa: Ator, Diretor e Estúdio (raiz com .ator-page).
-   Importado com @use dentro do <style scoped> de cada view, então continua
-   scoped: não vaza para outras telas. Ajustes de uma tela só ficam na própria view. */
+/* Páginas de pessoa: Ator, Diretor e Estúdio (raiz com .ator-page), e também temporada e episódio.
+   Entra pelo paginas/pessoaPagina.scss, que põe tudo debaixo de .ator-page (não vaza para outras
+   telas) e que cada uma dessas views importa. Ajustes de uma tela só ficam na própria view. */
 
 .ator-page { min-height: 100vh; padding-bottom: 32px; }
 .hero {

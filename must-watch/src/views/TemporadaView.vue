@@ -6,6 +6,7 @@
  * useVistosDaTemporada; o elenco (só ao abrir a aba), useElencoDaTemporada. As abas são
  * components/temporada/EpisodiosTemporada.vue (com o CartaoEpisodio) e ElencoTemporada.vue.
  */
+import '@/assets/paginas/pessoaPagina.scss' // o CSS das páginas de pessoa (fora do CSS da primeira abertura)
 import { computed, defineAsyncComponent, nextTick, ref, watchEffect } from 'vue'
 import { seoTemporada } from '@/utils/seo'
 import { useRoute, useRouter } from 'vue-router'
