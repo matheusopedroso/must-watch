@@ -80,6 +80,7 @@ function duplicar(especial) {
               · {{ plural((e.secoes || []).length, 'seção', 'seções') }}
               <template v-if="temaPorId(e.tema)"> · {{ temaPorId(e.tema).nome }}{{ ligadoNaFaixa(e) ? ' (na faixa da Início)' : '' }}</template>
               <template v-if="naInicio(e)"> · em destaque na Início</template>
+              <template v-if="esp.pedidosDeAviso.value[e.slug]"> · {{ plural(esp.pedidosDeAviso.value[e.slug], 'pediu', 'pediram') }} o aviso</template>
               <template v-if="e.atualizadoEm"> · {{ dataNumerica(e.atualizadoEm) }}</template>
             </small>
           </span>

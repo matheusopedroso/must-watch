@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const { abertosParaAvisar, mensagemDoEspecial, limparEnviados, executarAvisosEspeciais } = require('../functions/avisosEspeciais.js')
+const { abertosParaAvisar, mensagemDoEspecial, limparEnviados, executarAvisosEspeciais, contarPedidos } = require('../functions/avisosEspeciais.js')
 
 const AGORA = Date.parse('2026-12-01T00:10:00-03:00')
 const ABRIU = Date.parse('2026-12-01T00:00:00-03:00')
@@ -60,4 +60,19 @@ test('executarAvisosEspeciais: avisa os aparelhos de quem pediu, uma vez', async
   // a rodada seguinte não repete
   assert.deepEqual(await executarAvisosEspeciais(db, messaging, null, AGORA + 900_000), { especiais: 0, enviados: 0 })
   assert.equal(enviadosPara.length, 2)
+})
+
+test('contarPedidos: uma contagem por endereço válido, sem repetir, até 20', async () => {
+  const consultas = []
+  const db = {
+    collection: () => ({
+      where: (campo, op, slug) => ({ count: () => ({ get: async () => { consultas.push(slug); return { data: () => ({ count: slug === 'natal' ? 3 : 0 }) } } }) }),
+    }),
+  }
+  assert.deepEqual(await contarPedidos(db, ['natal', 'natal', 'halloween', '../x', '']), { natal: 3, halloween: 0 })
+  assert.deepEqual(consultas, ['natal', 'halloween'])
+  assert.deepEqual(await contarPedidos(db, null), {})
+  consultas.length = 0
+  await contarPedidos(db, Array.from({ length: 30 }, (_, i) => `e${i}`))
+  assert.equal(consultas.length, 20)
 })

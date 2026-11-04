@@ -5,7 +5,8 @@
  * e só gravado quando muda: o mapa faz a faixa do tema na Início levar ao especial, e o destaque monta o painel do
  * especial na Início — sem leitura a mais para ninguém.
  * Duplicar abre uma cópia como especial novo (utils/especiais.js → copiaDoEspecial), sem gravar nada.
- * Custo: 1 leitura por página ao abrir; salvar, 1 gravação (2 quando o mapa muda; 3 trocando o endereço).
+ * Custo: 1 leitura por página ao abrir (+ 1 chamada com a contagem dos pedidos de aviso, se houver
+ * agendado); salvar, 1 gravação (2 quando o mapa muda; 3 trocando o endereço).
  */
 import { computed, ref, shallowRef } from 'vue'
 import * as repo from '@/repositorios/especiais'
@@ -23,6 +24,7 @@ export function useEspeciaisAdmin() {
   const ui = useUiStore()
 
   const lista = shallowRef([])
+  const pedidosDeAviso = ref({}) // { [slug]: quantos pediram o "Me avise quando abrir" } (só dos agendados)
   const carregando = ref(true)
   const salvando = ref(false)
   const rascunho = ref(null) // o que está no editor
@@ -35,6 +37,7 @@ export function useEspeciaisAdmin() {
     carregando.value = true
     try {
       lista.value = await repo.listarEspeciais()
+      contarPedidos()
     } catch {
       lista.value = []
       ui.avisar('Não deu para carregar os especiais.', { icone: 'aviso' })
@@ -44,6 +47,13 @@ export function useEspeciaisAdmin() {
 
   // as seções passam pela limpeza: as antigas ('regra', 'manual') abrem no formato de agora
   const paraEditar = (especial) => ({ ...novoEspecial(), ...especial, secoes: (especial.secoes || []).map(limparSecao).filter(Boolean) })
+
+  /* quantos pediram o aviso dos agendados: 1 chamada, só se houver algum (não trava a lista) */
+  async function contarPedidos() {
+    const agendados = lista.value.filter((e) => situacaoDoEspecial(e) === 'agendado').map((e) => e.slug)
+    if (!agendados.length) return
+    try { pedidosDeAviso.value = await repo.contarPedidosDeAviso(agendados) } catch { /* fica sem o número */ }
+  }
 
   function abrir(especial = null) {
     rascunho.value = structuredClone(especial ? paraEditar(especial) : novoEspecial())
@@ -115,5 +125,5 @@ export function useEspeciaisAdmin() {
     }
   }
 
-  return { lista, carregando, salvando, rascunho, original, vez, erros, carregar, abrir, duplicar, fechar, salvar, apagar }
+  return { lista, carregando, salvando, rascunho, original, vez, erros, pedidosDeAviso, carregar, abrir, duplicar, fechar, salvar, apagar }
 }

@@ -7,6 +7,9 @@
  * Custo por rodada: 1 consulta (os especiais com publicarEm nas últimas 6 h; quase sempre não vem
  * nenhum: 1 leitura). Com um que abriu: + o registro do que já foi avisado, a consulta de quem
  * pediu e os aparelhos de cada um. Os aparelhos e o envio são os dos outros avisos (notificacoes.js).
+ *
+ * Para o admin (Admin → Especiais): quantos pediram o aviso de cada especial agendado — uma
+ * contagem por endereço (count(), 1 leitura a cada 1000 pedidos), sem ler os pedidos em si.
  */
 const { aparelhosDoUsuario, enviar, soOsTokens } = require('./notificacoes')
 
@@ -63,8 +66,20 @@ async function executarAvisosEspeciais(db, messaging, logger, agora = Date.now()
   return { especiais: abertos.length, enviados: total }
 }
 
+/* quantos pediram o aviso de cada especial → { [slug]: número } (até 20 endereços por vez) */
+async function contarPedidos(db, slugs = []) {
+  const lista = [...new Set((Array.isArray(slugs) ? slugs : []).map(String).filter((s) => s.length <= 60 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)))].slice(0, 20)
+  const contagens = await Promise.all(lista.map(async (slug) => {
+    const snap = await db.collection('avisosPush').where('especiais', 'array-contains', slug).count().get()
+    return [slug, Number(snap.data().count) || 0]
+  }))
+  return Object.fromEntries(contagens)
+}
+
 function registrar(exports, { db, REGION_OPTIONS }) {
   const { onSchedule } = require('firebase-functions/v2/scheduler')
+  const { onCall } = require('firebase-functions/v2/https')
+  const { adminRequired } = require('./comum')
   const { getMessaging } = require('firebase-admin/messaging')
   const { logger } = require('firebase-functions')
 
@@ -79,6 +94,12 @@ function registrar(exports, { db, REGION_OPTIONS }) {
       }
     },
   )
+
+  // admin: a lista dos especiais mostra quantos pediram o aviso dos agendados
+  exports.avisosEspeciaisPedidos = onCall(REGION_OPTIONS, async (request) => {
+    adminRequired(request, 'Só o admin vê os pedidos de aviso.')
+    return { pedidos: await contarPedidos(db, request.data?.slugs) }
+  })
 }
 
-module.exports = { abertosParaAvisar, mensagemDoEspecial, limparEnviados, executarAvisosEspeciais, registrar }
+module.exports = { abertosParaAvisar, mensagemDoEspecial, limparEnviados, executarAvisosEspeciais, contarPedidos, registrar }

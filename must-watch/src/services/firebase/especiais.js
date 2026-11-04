@@ -6,7 +6,7 @@
  *   indices/tema      os campos `especiais` ({ temaId: slug }), `destaque` (o da Início, com a seção) e
  *                     `agenda` (os agendados), trocados inteiros a cada mudança do admin.
  */
-import { firebaseConfigurado, obterContextoFirestore } from './base.js'
+import { chamarFuncaoFirebase, firebaseConfigurado, obterContextoFirestore } from './base.js'
 import { estaNoAr } from '@/utils/especiais'
 
 const VALIDADE_MS = 30 * 60 * 1000
@@ -78,4 +78,10 @@ export async function salvarIndiceDosEspeciaisFirebase({ especiais = {}, destaqu
   const { doc, setDoc } = contexto.firestore
   await setDoc(doc(contexto.db, 'indices', 'tema'), { especiais, destaque, agenda }, { mergeFields: ['especiais', 'destaque', 'agenda'] })
   return { especiais, destaque, agenda }
+}
+
+/* admin: quantos pediram o "Me avise quando abrir" de cada especial (functions/avisosEspeciais.js) → { [slug]: número } */
+export async function contarPedidosDeAvisoFirebase(slugs = []) {
+  if (!firebaseConfigurado || !slugs.length) return {}
+  return (await chamarFuncaoFirebase('avisosEspeciaisPedidos', { slugs }))?.pedidos || {}
 }
