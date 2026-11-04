@@ -245,8 +245,8 @@ function aoEnviarRemocao() {
         <div class="hero-inner">
           <div class="poster-wrap">
             <!-- a foto é a maior imagem da página (o LCP): baixa primeiro (fetchpriority) e no tamanho da
-                 tela — no computador, 260 px: a w342 basta numa tela comum (antes ia sempre a w500); no
-                 celular, a largura inteira (.foto-cheia), até a w500 (services/tmdb/imagens.js → srcsetFoto) -->
+                 tela — no computador, 260 px: a w342 basta numa tela comum; no celular, a largura inteira
+                 (.foto-cheia) numa tela de alta densidade: a w780, nítida (services/tmdb/imagens.js → srcsetFoto) -->
             <img
               v-if="fotoOk(pessoa.foto)"
               referrerpolicy="no-referrer"

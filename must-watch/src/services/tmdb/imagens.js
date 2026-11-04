@@ -33,9 +33,10 @@ const montarSrcset = (caminho, larguras) => (!caminho || /^https?:\/\//i.test(ca
   ? null
   : larguras.map((w) => `${BASE_IMAGEM}w${w}${caminho} ${w}w`).join(', '))
 export const srcsetPoster = (caminho) => montarSrcset(caminho, [185, 342, 500, 780])
-/* a foto grande de uma pessoa (o topo da página dela): até a w500 — a w780 tem o dobro do peso
-   (≈ 85 → 185 KB) e, no celular, é a maior imagem da página, a que decide quando ela aparece */
-export const srcsetFoto = (caminho) => montarSrcset(caminho, [185, 342, 500])
+/* a foto grande de uma pessoa (o topo da página dela, o primeiro impacto): até a w780, para ficar
+   nítida no celular, onde ocupa a largura inteira numa tela de alta densidade; o computador comum
+   (260 px) fica na w342. Baixa primeiro (fetchpriority), para o peso maior não atrasar a página */
+export const srcsetFoto = (caminho) => montarSrcset(caminho, [185, 342, 500, 780])
 export const srcsetFundo = (caminho) => montarSrcset(caminho, [780, 1280])
 /*
  * O banner do topo da Início, na largura da tela: vai até o original (as cenas do TMDB têm de
