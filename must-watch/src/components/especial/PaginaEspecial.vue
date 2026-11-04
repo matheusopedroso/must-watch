@@ -136,7 +136,7 @@ const rotulo = computed(() => (props.especial.publicada ? 'Especial Must Watch' 
       <div v-if="paragrafos.length" class="abertura d-grid gap-default m-b-xl">
         <p v-for="(p, i) in paragrafos" :key="i" class="m-0">{{ p }}</p>
       </div>
-      <ContagemEspecial v-if="especial.contagem?.ate" :rotulo="especial.contagem.rotulo" :ate="especial.contagem.ate" />
+      <ContagemEspecial v-if="especial.contagem?.ate" :rotulo="especial.contagem.rotulo" :ate="especial.contagem.ate" :hoje="especial.contagem.hoje || ''" :titulo="especial.emDestaque" />
       <ChamadaBolao v-if="bolao && (previa || conta.acesso || bolao !== 'fechado')" :ano="anoBolao" :situacao="bolao" />
       <DestaqueEspecial v-if="especial.emDestaque" :item="especial.emDestaque" />
     </div>

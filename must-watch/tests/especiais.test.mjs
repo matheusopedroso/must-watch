@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import {
   MAX_SECOES, MAX_TITULOS, campoDeBrasilia, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
   idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais, moverSecao,
-  adicionarTitulos, obrasNaPagina, maximoDaSecao, progressoDoEspecial, titulosDoEspecial, destaqueDosEspeciais, destaqueValendo, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
+  adicionarTitulos, momentoDaContagem, obrasNaPagina, maximoDaSecao, progressoDoEspecial, titulosDoEspecial, destaqueDosEspeciais, destaqueValendo, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
 
 const ler = (caminho) => readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8')
@@ -320,6 +320,17 @@ test('contagem regressiva e o campo de data em Brasília', () => {
   assert.equal(campoDeBrasilia('2026-12-24T20:00:00-03:00'), '2026-12-24T20:00')
   assert.equal(campoDeBrasilia('2026-12-24T23:00:00Z'), '2026-12-24T20:00')
   assert.equal(campoDeBrasilia(null), '')
+})
+
+test('a contagem chega: "É hoje!" por 24 h, depois some', () => {
+  const ate = '2026-12-24T20:00:00-03:00'
+  assert.equal(momentoDaContagem(ate, Date.parse('2026-12-24T19:59:00-03:00')), 'antes')
+  assert.equal(momentoDaContagem(ate, Date.parse('2026-12-24T20:00:00-03:00')), 'agora')
+  assert.equal(momentoDaContagem(ate, Date.parse('2026-12-25T19:59:00-03:00')), 'agora')
+  assert.equal(momentoDaContagem(ate, Date.parse('2026-12-25T20:00:00-03:00')), 'depois')
+  assert.equal(momentoDaContagem('ruim'), 'depois')
+  assert.deepEqual(limparEspecial({ contagem: { ate, hoje: '  Feliz   Natal! ' } }).contagem, { rotulo: 'Faltam', ate, hoje: 'Feliz Natal!' })
+  assert.equal('hoje' in limparEspecial({ contagem: { ate, hoje: '' } }).contagem, false)
 })
 
 test('contagemDoTema: a próxima data de cada tema', () => {

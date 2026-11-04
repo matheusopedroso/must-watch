@@ -147,6 +147,16 @@ const copiar = () => compartilhar({ titulo: especial.value.titulo, url: linkDoEs
           </label>
           <button v-if="dataDoTema" class="btn-secundario pequeno" type="button" @click="contagem(dataDoTema)">Usar a data do tema</button>
         </div>
+        <template v-if="comContagem">
+          <label class="d-grid gap-sx">
+            <span class="rotulo">Quando chegar a hora (opcional)</span>
+            <input class="campo compacto" :value="especial.contagem.hoje || ''" maxlength="80" placeholder="É hoje!" @input="contagem({ hoje: $event.target.value })" />
+          </label>
+          <small class="aviso">
+            Por 24 horas depois da data, a contagem vira esse aviso — com o "Comece por" o título em destaque, se a página
+            tiver um. Depois, some.
+          </small>
+        </template>
       </div>
 
       <span class="d-flex align-center gap-sx">

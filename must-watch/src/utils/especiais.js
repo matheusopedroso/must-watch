@@ -157,7 +157,8 @@ export function limparSecao(s) {
 /* a contagem: { rotulo, ate } com a data e a hora (ISO) — sem data válida, sem contagem */
 function limparContagem(c) {
   if (!c?.ate || Number.isNaN(Date.parse(c.ate))) return null
-  return { rotulo: texto(c.rotulo, 60) || 'Faltam', ate: String(c.ate) }
+  const hoje = texto(c.hoje, 80)
+  return { rotulo: texto(c.rotulo, 60) || 'Faltam', ate: String(c.ate), ...(hoje ? { hoje } : {}) }
 }
 
 /* em destaque na Início: { ate } (o último dia, inclusive; null = até desligar) | null (não) */
@@ -344,6 +345,18 @@ export function contagemRegressiva(ate, agora = Date.now()) {
   if (Number.isNaN(fim) || agora >= fim) return { dias: 0, horas: 0, minutos: 0, acabou: true }
   const min = Math.ceil((fim - agora) / 60000)
   return { dias: Math.floor(min / 1440), horas: Math.floor((min % 1440) / 60), minutos: min % 60, acabou: false }
+}
+
+/*
+ * Em que ponto a contagem está: 'antes' (contando), 'agora' (chegou: nas 24 h seguintes a contagem
+ * vira o aviso "É hoje!") ou 'depois' (passou: some). Data inválida: 'depois'.
+ */
+export const DURACAO_DO_EVENTO_MS = 24 * 3600 * 1000
+export function momentoDaContagem(ate, agora = Date.now()) {
+  const fim = Date.parse(ate)
+  if (Number.isNaN(fim)) return 'depois'
+  if (agora < fim) return 'antes'
+  return agora < fim + DURACAO_DO_EVENTO_MS ? 'agora' : 'depois'
 }
 
 /* o campo datetime-local ("2026-12-24T20:00") ↔ o ISO no horário de Brasília, que vale em qualquer fuso */
