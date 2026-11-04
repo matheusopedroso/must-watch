@@ -5,15 +5,21 @@
  * ou escolhidos à mão, e dubladores em destaque). Aberta a todos, com link para divulgar.
  * O corpo da página é components/especial/PaginaEspecial.vue (o mesmo da prévia do Admin); aqui,
  * a leitura, o SEO, o voltar e o compartilhar.
+ * Agendada e antes da hora, a página não abre (firestore.rules): no lugar do "não encontrado", o
+ * "Em breve" com a contagem (EmBreveEspecial.vue), pelo índice do tema que o app já lê. Na hora,
+ * carrega a página.
  * Custo: 1 leitura (especiais/{slug}, guardada 30 min no aparelho) + o TMDB das seções automáticas.
+ * Sem a página, o índice do tema (o do aparelho; se nele não houver o "Em breve", 1 leitura nova).
  */
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import EstadoVazio from '@/components/EstadoVazio.vue'
 import PaginaEspecial from '@/components/especial/PaginaEspecial.vue'
+import EmBreveEspecial from '@/components/especial/EmBreveEspecial.vue'
 import { carregarEspecial } from '@/repositorios/especiais'
 import { useCompartilhar } from '@/composables/useCompartilhar'
-import { estaNoAr, fundoDoEspecial } from '@/utils/especiais'
+import { emBreveDoEspecial, estaNoAr, fundoDoEspecial } from '@/utils/especiais'
+import { useTemaStore } from '@/stores/tema'
 import { definirSeo, seoNaoEncontrado } from '@/utils/seo'
 import { imagemCompleta } from '@/utils/textosSeo'
 
@@ -21,18 +27,34 @@ const route = useRoute()
 const router = useRouter()
 const compartilhar = useCompartilhar()
 
+const tema = useTemaStore()
 const especial = ref(null)
+const emBreve = ref(null)
 const erro = ref(null)
 
-watch(() => route.params.slug, async (slug) => {
+/* agendada? o "Em breve" do índice do aparelho; sem ele lá, o índice novo (o admin pode ter agendado agora) */
+async function procurarEmBreve(slug) {
+  await tema.carregar()
+  return emBreveDoEspecial(tema.ajuste, slug) || (await tema.carregar({ forcar: true }), emBreveDoEspecial(tema.ajuste, slug))
+}
+
+async function abrir(slug, { forcar = false } = {}) {
   especial.value = null
+  emBreve.value = null
   erro.value = null
   try {
-    const dados = await carregarEspecial(String(slug || ''))
+    const dados = await carregarEspecial(String(slug || ''), { forcar })
     if (route.params.slug !== slug) return
     if (dados?.titulo) {
       especial.value = dados
       seo(dados)
+      return
+    }
+    const breve = await procurarEmBreve(String(slug || ''))
+    if (route.params.slug !== slug) return
+    if (breve) {
+      emBreve.value = breve
+      definirSeo({ titulo: `${breve.titulo} (em breve) | Must Watch`, descricao: breve.subtitulo || `${breve.titulo}: em breve no Must Watch.`, imagem: imagemCompleta(breve.fundo, 'w1280'), robots: 'noindex,follow' })
     } else {
       erro.value = { titulo: 'Página não encontrada', texto: 'Ela pode ter saído do ar.' }
       seoNaoEncontrado('Página especial não encontrada')
@@ -40,7 +62,8 @@ watch(() => route.params.slug, async (slug) => {
   } catch {
     erro.value = { titulo: 'Não deu para carregar a página', texto: 'Confira a internet e tente de novo.' }
   }
-}, { immediate: true })
+}
+watch(() => route.params.slug, (slug) => abrir(slug), { immediate: true })
 
 function seo(e) {
   definirSeo({
@@ -63,11 +86,13 @@ const partilhar = () => compartilhar({ titulo: especial.value?.titulo, texto: es
     <button class="btn contorno radius-md smaller" type="button" @click="voltar">Voltar</button>
   </EstadoVazio>
 
-  <div v-else-if="!especial" class="largura-conteudo d-grid gap-default m-t-md" aria-busy="true" aria-label="Carregando a página">
+  <div v-else-if="!especial && !emBreve" class="largura-conteudo d-grid gap-default m-t-md" aria-busy="true" aria-label="Carregando a página">
     <div class="esqueleto linha destaque radius-sx" />
     <div class="esqueleto linha radius-sx" />
     <div class="esqueleto linha radius-sx" />
   </div>
 
-  <PaginaEspecial v-else :especial="especial" @voltar="voltar" @compartilhar="partilhar" />
+  <EmBreveEspecial v-else-if="emBreve" :pagina="emBreve" @voltar="voltar" @chegou="abrir(emBreve.slug, { forcar: true })" />
+
+  <PaginaEspecial v-else-if="especial" :especial="especial" @voltar="voltar" @compartilhar="partilhar" />
 </template>

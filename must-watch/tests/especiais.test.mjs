@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  MAX_SECOES, MAX_TITULOS, agendaDosEspeciais, campoDeBrasilia, copiaDoEspecial, contagemAdiante, estaNoAr, situacaoDoEspecial, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
+  MAX_SECOES, MAX_TITULOS, agendaDosEspeciais, campoDeBrasilia, copiaDoEspecial, contagemAdiante, emBreveDoEspecial, estaNoAr, situacaoDoEspecial, contagemDoTema, contagemRegressiva, errosDoEspecial, especialDoTema, estiloDoTema,
   idDeSecao, isoDeBrasilia, itemManual, juntarTipos, limparEspecial, limparSecao, linkDoEspecial, mapaDeEspeciais,
   adicionarTitulos, momentoDaContagem, obrasNaPagina, maximoDaSecao, progressoDoEspecial, titulosDoEspecial, destaqueDosEspeciais, destaqueValendo, secaoEmGrade, tituloDaSecao, cenasDoEspecial, fundoDoEspecial, itemVoz, juntarDaSecao, novaSecao, vozesDoElenco, novoEspecial, paramsDaRegra, regraTemFiltro, secaoTemConteudo, slugDoTitulo, slugValido, tiposDaRegra,
 } from '../src/utils/especiais.js'
@@ -484,7 +484,16 @@ test('agendar: o índice — o agendado fica na agenda e passa na frente sozinho
   assert.equal(destaqueValendo(ajuste, natal).slug, 'natal-2026')
   // índice antigo, sem agenda: igual a antes
   assert.equal(especialDoTema({ especiais: { natal: 'natal-2025' } }, 'natal', natal), 'natal-2025')
-  assert.deepEqual(agendaDosEspeciais([], agora), { especiais: {}, destaque: null })
+  assert.deepEqual(agendaDosEspeciais([], agora), { especiais: {}, destaque: null, paginas: {} })
+
+  // o "Em breve" de quem abre o link antes da hora: o nome, a hora, o tema e a cena
+  assert.deepEqual(agenda.paginas['natal-2026'], { titulo: 'Natal 2026', subtitulo: '', desde: natal, tema: 'natal', fundo: null })
+  assert.deepEqual(Object.keys(agenda.paginas).sort(), ['natal-2026', 'natal-depois']) // o que já está no ar não entra
+  assert.equal(emBreveDoEspecial(ajuste, 'natal-2026', agora).titulo, 'Natal 2026')
+  assert.equal(emBreveDoEspecial(ajuste, 'natal-2026', natal), null) // chegou a hora: a página abre
+  assert.equal(emBreveDoEspecial(ajuste, 'natal-2025', agora), null)
+  assert.equal(emBreveDoEspecial(ajuste, '../x', agora), null)
+  assert.equal(emBreveDoEspecial(null, 'natal-2026', agora), null)
 })
 
 test('copiaDoEspecial: a contagem que passou vai para o ano seguinte, e o ano do nome acompanha', () => {

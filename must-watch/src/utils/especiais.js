@@ -12,8 +12,10 @@
  *                     do tema na Início leva ao especial do tema, e o especial em destaque ganha o
  *                     painel dele na Início (FaixaEspecialInicio.vue), sem nenhuma leitura a mais:
  *                     stores/tema.js já lê esse índice. `agenda` guarda os agendados ({ especiais:
- *                     { [temaId]: { slug, desde } }, destaque: { …, desde } }): na hora, valem sozinhos,
- *                     sem o admin precisar salvar de novo
+ *                     { [temaId]: { slug, desde } }, destaque: { …, desde }, paginas: { [slug]:
+ *                     { titulo, subtitulo, desde, tema, fundo } } }): na hora, valem sozinhos, sem o
+ *                     admin precisar salvar de novo; antes dela, quem abre o link vê o "Em breve"
+ *                     (paginas) no lugar do "não encontrado"
  *
  * As seções (dois tipos):
  *   titulos  uma faixa de títulos com duas partes, que ficam juntas (as abas do editor):
@@ -506,18 +508,28 @@ export function destaqueDosEspeciais(especiais = [], agora = Date.now()) {
 }
 
 /*
- * Os agendados, para indices/tema → agenda: por tema, o que entra no ar primeiro; e o primeiro
- * agendado com "Destacar na Início". Cada um com `desde` (a hora em que entra no ar).
- * → { especiais: { [temaId]: { slug, desde } }, destaque: { …painel, desde } | null }
+ * Os agendados, para indices/tema → agenda: por tema, o que entra no ar primeiro; o primeiro
+ * agendado com "Destacar na Início"; e o "Em breve" de cada um (o nome, a hora, o tema e a cena,
+ * para quem abre o link antes da hora). Cada um com `desde` (a hora em que entra no ar).
+ * → { especiais: { [temaId]: { slug, desde } }, destaque: { …painel, desde } | null, paginas: { [slug]: { … } } }
  */
 export function agendaDosEspeciais(especiais = [], agora = Date.now()) {
-  const agenda = { especiais: {}, destaque: null }
+  const agenda = { especiais: {}, destaque: null, paginas: {} }
   for (const e of agendadosEmOrdem(especiais, agora)) {
+    if (slugValido(e.slug) && e.titulo) {
+      agenda.paginas[e.slug] = { titulo: e.titulo, subtitulo: e.subtitulo || '', desde: e.publicarEm, tema: temaPorId(e.tema) ? e.tema : null, fundo: fundoDoEspecial(e) }
+    }
     if (e.tema && slugValido(e.slug) && !agenda.especiais[e.tema]) agenda.especiais[e.tema] = { slug: e.slug, desde: e.publicarEm }
     const painel = agenda.destaque ? null : painelDaInicio(e, chaveDoDia(e.publicarEm))
     if (painel) agenda.destaque = { ...painel, desde: e.publicarEm }
   }
   return agenda
+}
+
+/* o "Em breve" de um especial agendado (do índice), enquanto a hora não chega → { slug, titulo, … } | null */
+export function emBreveDoEspecial(ajuste, slug, agora = Date.now()) {
+  const p = slugValido(slug) ? ajuste?.agenda?.paginas?.[slug] : null
+  return p?.titulo && Number.isInteger(p.desde) && p.desde > agora ? { slug, ...p } : null
 }
 
 /* um agendado do índice que já chegou na hora */

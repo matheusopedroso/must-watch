@@ -1,0 +1,60 @@
+<script setup>
+/*
+ * O "Em breve" de uma página especial agendada (Admin → Especiais → "A partir de"), para quem abre
+ * o link antes da hora: o banner com a cena, o nome e as cores do tema, e a contagem até entrar
+ * no ar. Os dados vêm do índice do tema que o app já lê (indices/tema → agenda.paginas:
+ * utils/especiais.js → emBreveDoEspecial), sem leitura a mais — a página em si continua fechada
+ * até a hora (firestore.rules). Chegada a hora, avisa (`chegou`) para a página carregar.
+ */
+import { computed, onBeforeUnmount, onMounted } from 'vue'
+import HeroPagina from '@/components/HeroPagina.vue'
+import IconeApp from '@/components/IconeApp.vue'
+import FiguraTema from '@/components/tema/FiguraTema.vue'
+import ContagemEspecial from './ContagemEspecial.vue'
+import { estiloDoTema } from '@/utils/especiais'
+import { temaPorId } from '@/utils/temas'
+
+const props = defineProps({
+  pagina: { type: Object, required: true }, // { slug, titulo, subtitulo, desde, tema, fundo }
+})
+const emit = defineEmits(['voltar', 'chegou'])
+
+const tema = computed(() => temaPorId(props.pagina.tema))
+const estilo = computed(() => estiloDoTema(props.pagina.tema))
+const ate = computed(() => new Date(props.pagina.desde).toISOString())
+
+/* na hora, a página abre sozinha (o setTimeout só vai até ~24 dias: além disso, quem espera recarrega) */
+const MAX_ESPERA = 2 ** 31 - 1
+let espera = 0
+onMounted(() => {
+  const falta = props.pagina.desde - Date.now() + 2000 // 2 s de folga: o relógio do aparelho e o do banco
+  if (falta < MAX_ESPERA) espera = window.setTimeout(() => emit('chegou'), Math.max(falta, 0))
+})
+onBeforeUnmount(() => window.clearTimeout(espera))
+</script>
+
+<template>
+  <div class="pagina-especial" :class="{ 'destaque-local': tema }" :style="estilo">
+    <HeroPagina :cena="pagina.fundo">
+      <button class="banner-pagina-voltar d-inline-flex align-center gap-sx p-0" type="button" @click="emit('voltar')">
+        <IconeApp nome="seta-esquerda" />Voltar
+      </button>
+      <span class="banner-pagina-rotulo d-inline-flex align-center gap-sx">
+        <span v-if="tema" class="rotulo-figura" aria-hidden="true"><FiguraTema :nome="tema.enfeite" /></span>
+        Em breve · Especial Must Watch
+      </span>
+      <h1 class="banner-pagina-nome m-0">{{ pagina.titulo }}</h1>
+      <p v-if="pagina.subtitulo" class="subtitulo m-0">{{ pagina.subtitulo }}</p>
+    </HeroPagina>
+
+    <div class="largura-conteudo">
+      <ContagemEspecial rotulo="Entra no ar em" :ate="ate" />
+      <p class="txt-color-muted m-0">Deixe esta página aberta: na hora, ela abre sozinha.</p>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.rotulo-figura { width: 24px; height: 24px; }
+.subtitulo { max-width: 640px; color: var(--cream); font-size: 18px; line-height: 1.5; }
+</style>

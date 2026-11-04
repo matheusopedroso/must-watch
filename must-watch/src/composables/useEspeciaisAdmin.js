@@ -14,8 +14,8 @@ import { useUiStore } from '@/stores/ui'
 import { dataNumerica } from '@/utils/datas'
 import { agendaDosEspeciais, copiaDoEspecial, destaqueDosEspeciais, errosDoEspecial, situacaoDoEspecial, limparEspecial, limparSecao, mapaDeEspeciais, novoEspecial } from '@/utils/especiais'
 
-const mesmoMapa = (a = {}, b = {}) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort())
-const mesmaAgenda = (a, b) => mesmoMapa(a?.especiais, b?.especiais) && JSON.stringify(a?.destaque || null) === JSON.stringify(b?.destaque || null)
+// o mesmo índice, com as chaves em qualquer ordem (o Firestore devolve os mapas na ordem dele)
+const estavel = (v) => JSON.stringify(v ?? null, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x))
 const AVISO_AO_SALVAR = { rascunho: 'Rascunho salvo ✓', agendado: 'Especial salvo e agendado ✓', 'no-ar': 'Especial salvo e no ar ✓' }
 
 export function useEspeciaisAdmin() {
@@ -67,7 +67,7 @@ export function useEspeciaisAdmin() {
   async function atualizarMapa() {
     const indice = { especiais: mapaDeEspeciais(lista.value), destaque: destaqueDosEspeciais(lista.value), agenda: agendaDosEspeciais(lista.value) }
     const atual = { especiais: tema.ajuste?.especiais || {}, destaque: tema.ajuste?.destaque || null, agenda: tema.ajuste?.agenda || null }
-    if (mesmoMapa(indice.especiais, atual.especiais) && JSON.stringify(indice.destaque) === JSON.stringify(atual.destaque) && mesmaAgenda(indice.agenda, atual.agenda)) return
+    if (estavel(indice) === estavel(atual)) return
     await repo.salvarIndiceDosEspeciais(indice)
     tema.definirEspeciais(indice)
   }
