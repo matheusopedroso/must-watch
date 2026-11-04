@@ -20,6 +20,7 @@
 import { NOMES_DE_GENERO } from '@/utils/queroVerHoje'
 import { unidadeDosTitulos } from '@/utils/colecaoBase'
 import { paraSlug } from '@/utils/texto'
+import { moverPara } from '@/utils/reordenar'
 
 export { unidadeDosTitulos } // a base fica em utils/colecaoBase.js (o servidor também usa)
 
@@ -164,14 +165,12 @@ export function infoDaColecao(e, jaViu = () => false) {
   return `${rotuloDoTipo(e?.tipo)} · ${quanto}`
 }
 
-/* sobe (-1) ou desce (+1) uma coleção → { slug: ordem } de todas (a ordem passa a ser explícita) */
-export function moverColecao(catalogo, slug, passo) {
+/* leva a coleção do lugar `de` para `para` (arrastando, ou as setas na alça) → { slug: ordem } de
+   todas (a ordem passa a ser explícita); null se não mudou */
+export function moverColecao(catalogo, de, para) {
   const ordem = colecoesEmOrdem(catalogo).map((e) => e.slug)
-  const i = ordem.indexOf(slug)
-  const j = i + passo
-  if (i < 0 || j < 0 || j >= ordem.length) return null
-  ;[ordem[i], ordem[j]] = [ordem[j], ordem[i]]
-  return Object.fromEntries(ordem.map((s, k) => [s, k]))
+  const nova = moverPara(ordem, de, para)
+  return nova === ordem ? null : Object.fromEntries(nova.map((s, k) => [s, k]))
 }
 
 /* o próximo número de ordem (a nova entra no fim) */

@@ -7,6 +7,8 @@
  * "sugestoes" (o carrossel) é fixa: muda de lugar, mas não desliga.
  * Testes em tests/secoes-inicio.test.mjs.
  */
+import { moverPara } from './reordenar.js'
+
 export const SECOES_INICIO = [
   { id: 'hoje', rotulo: 'O que eu quero ver hoje?', descricao: 'Três perguntas e o app escolhe por você.' },
   { id: 'continuar', rotulo: 'Continuar assistindo', descricao: 'O que você começou a ver (com conta).' },
@@ -106,17 +108,17 @@ export function comFaixaDoTema(ids = [], comTema = false, comEspecial = false) {
 /* ids que a Início mostra, em ordem */
 export const secoesVisiveis = (home, listas = []) => secoesOrdenadas(home, listas).filter((s) => s.ligada).map((s) => s.id)
 
-/* sobe (-1) ou desce (+1) uma seção → novo config.home */
-/* `pular`: a seção que não está na lista à vista (as Sugestões em banner, fixas no topo) —
-   passa por cima dela, senão um clique não mudaria nada na tela */
-export function moverSecao(home, id, passo, listas = [], { pular = null } = {}) {
+/* leva a seção do lugar `de` para `para` (arrastando, ou as setas na alça) → novo config.home.
+   Os lugares são os da lista à vista: `pular` é a seção que não está nela (as Sugestões em banner,
+   fixas no topo), que fica onde estava */
+export function moverSecao(home, de, para, listas = [], { pular = null } = {}) {
   const ordem = secoesOrdenadas(home, listas).map((s) => s.id)
-  const i = ordem.indexOf(id)
-  let j = i + passo
-  if (pular && ordem[j] === pular) j += passo
-  if (i < 0 || j < 0 || j >= ordem.length) return home
-  ;[ordem[i], ordem[j]] = [ordem[j], ordem[i]]
-  return { ...home, ordem: igualAoPadrao(ordem) && !(home?.listas || []).length ? [] : ordem }
+  const fixa = pular ? ordem.indexOf(pular) : -1
+  const visiveis = fixa >= 0 ? ordem.filter((id) => id !== pular) : ordem
+  const nova = moverPara(visiveis, de, para)
+  if (nova === visiveis) return home
+  if (fixa >= 0) nova.splice(fixa, 0, pular)
+  return { ...home, ordem: igualAoPadrao(nova) && !(home?.listas || []).length ? [] : nova }
 }
 
 /* promove uma lista a seção da Início (ou tira) → novo config.home */

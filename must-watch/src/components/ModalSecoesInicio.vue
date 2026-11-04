@@ -1,16 +1,19 @@
 <script setup>
 /*
- * Organizar a Início (Ajustes → Conteúdo → Seções da Início): subir/descer cada seção e
- * ligar/desligar. Vale na hora (config.home, vai com a conta). "Sugestões" é fixa: só muda de lugar.
- * Setas em vez de arrastar: no celular, arrastar dentro de uma lista que rola é fácil de errar.
+ * Organizar a Início (Ajustes → Conteúdo → Seções da Início): mudar a ordem e ligar/desligar cada
+ * seção. Vale na hora (config.home, vai com a conta). "Sugestões" é fixa: só muda de lugar.
+ * A ordem muda arrastando pela alça (composables/useReordenar.js): só a alça arrasta, então
+ * rolar a lista no celular continua igual; perto da borda, o modal rola sozinho. Pelo teclado,
+ * as setas ↑ ↓ na alça.
  */
 import IconeApp from '@/components/IconeApp.vue'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import ModalBase from './ModalBase.vue'
 import Interruptor from './Interruptor.vue'
 import { useConfigStore } from '@/stores/config'
 import { useListasStore } from '@/stores/listas'
 import { sugestoesAplicadas } from '@/utils/aparencia'
+import { useReordenar } from '@/composables/useReordenar'
 import {
   HOME_PADRAO,
   MAX_LISTAS_NA_INICIO,
@@ -26,7 +29,7 @@ const emit = defineEmits(['fechar'])
 const config = useConfigStore()
 const listas = useListasStore()
 
-// banner (o padrão): as Sugestões ficam no topo, fora da ordem — somem da lista e as setas passam por cima
+// banner (o padrão): as Sugestões ficam no topo, fora da ordem — somem da lista e ficam no lugar
 const comBanner = computed(() => sugestoesAplicadas(config.aparencia) === 'banner')
 const secoes = computed(() => secoesOrdenadas(config.home, listas.listas).filter((s) => !(comBanner.value && s.id === 'sugestoes')))
 const padrao = computed(() => ehPadrao(config.home))
@@ -39,7 +42,10 @@ const cheio = computed(() => naInicio.value >= MAX_LISTAS_NA_INICIO)
 
 const trazer = (listaId) => { config.home = promoverLista(config.home, listaId, true) }
 
-const mover = (id, passo) => { config.home = moverSecao(config.home, id, passo, listas.listas, { pular: comBanner.value ? 'sugestoes' : null }) }
+const listaSecoes = ref(null)
+const ordem = useReordenar(listaSecoes, (de, para) => {
+  config.home = moverSecao(config.home, de, para, listas.listas, { pular: comBanner.value ? 'sugestoes' : null })
+})
 const alternar = (id, ligada) => { config.home = alternarSecao(config.home, id, ligada) }
 const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) }
 </script>
@@ -52,33 +58,21 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
       <template v-if="comBanner"><br />As Sugestões ficam no topo, em banner. Para mudar o lugar delas, escolha "Cartões" em Configurações → Aparência.</template>
     </p>
 
-    <ol class="lista d-grid gap-sx lista-limpa">
+    <ol ref="listaSecoes" class="lista d-grid gap-sx lista-limpa">
       <li
         v-for="(s, i) in secoes"
         :key="s.id"
         class="secao d-flex align-center gap-default p-default radius-default"
         :class="{ desligada: !s.ligada }"
       >
-        <span class="setas d-grid gap-sx">
-          <button
-            type="button"
-            class="seta d-grid grid-center radius-full"
-            :aria-label="`Subir ${s.rotulo}`"
-            :disabled="i === 0"
-            @click="mover(s.id, -1)"
-          >
-            <svg class="traco" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
-          </button>
-          <button
-            type="button"
-            class="seta d-grid grid-center radius-full"
-            :aria-label="`Descer ${s.rotulo}`"
-            :disabled="i === secoes.length - 1"
-            @click="mover(s.id, 1)"
-          >
-            <IconeApp nome="seta-baixo" />
-          </button>
-        </span>
+        <button
+          class="botao-icone alca-arrastar"
+          type="button"
+          :aria-label="`Mudar a ordem de ${s.rotulo}: arraste, ou use as setas para cima e para baixo`"
+          title="Arraste para mudar a ordem"
+          @pointerdown="ordem.arrastar($event, i)"
+          @keydown="ordem.teclado($event, i)"
+        ><IconeApp nome="arrastar" /></button>
         <span class="textos d-grid">
           <strong>{{ s.rotulo }}</strong>
           <small>{{ s.descricao }}</small>
@@ -125,19 +119,6 @@ const restaurar = () => { config.home = JSON.parse(JSON.stringify(HOME_PADRAO)) 
   transition: opacity 0.15s;
 }
 .secao.desligada .textos { opacity: 0.5; }
-.setas { flex: 0 0 auto; }
-.seta {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid rgba(var(--cream-rgb), 0.14);
-  background: none;
-  color: var(--cream);
-  cursor: pointer;
-}
-.seta:hover:not(:disabled) { border-color: rgba(var(--gold-rgb), 0.6); color: var(--gold); }
-.seta:disabled { opacity: 0.25; cursor: default; }
-.seta svg { width: 14px; height: 14px; stroke-width: 2.2; }
 .textos { flex: 1; min-width: 0; gap: 4px; }
 .textos strong { color: var(--cream); font-family: var(--ui); font-size: 13px; font-weight: 700; }
 .textos small { color: var(--muted); font-size: var(--texto-min); line-height: 1.4; }

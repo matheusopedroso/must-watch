@@ -24,12 +24,14 @@ test('desligar esconde; a fixa (sugestões) não desliga', () => {
   assert.deepEqual(secoesVisiveis(alternarSecao(home, 'pluto', true)), PADRAO)
 })
 
-test('mover sobe/desce, não passa das pontas e volta ao padrão sem guardar ordem', () => {
-  const desceu = moverSecao({ ordem: [], ocultas: [] }, 'continuar', 1)
+test('mover de um lugar para outro, não passa das pontas e volta ao padrão sem guardar ordem', () => {
+  const desceu = moverSecao({ ordem: [], ocultas: [] }, 1, 2)
   assert.deepEqual(desceu.ordem.slice(0, 3), ['hoje', 'estreias', 'continuar'])
-  assert.deepEqual(moverSecao(desceu, 'continuar', -1).ordem, [])
+  assert.deepEqual(moverSecao(desceu, 2, 1).ordem, [])
+  const arrastada = moverSecao({ ordem: [], ocultas: [] }, 0, 3) // a primeira, arrastada 3 lugares
+  assert.deepEqual(arrastada.ordem.slice(0, 4), ['continuar', 'estreias', 'saindo', 'hoje'])
   const topo = { ordem: [], ocultas: [] }
-  assert.equal(moverSecao(topo, 'hoje', -1), topo, 'a primeira não sobe mais')
+  assert.equal(moverSecao(topo, 0, -1), topo, 'a primeira não sobe mais')
 })
 
 /* ── listas como seção da Início ──────────────────────────────────────── */
@@ -66,7 +68,8 @@ test('lista apagada some da Início sozinha', () => {
 
 test('tirar a lista a remove da ordem também', () => {
   let home = promoverLista(HOME_PADRAO, 'l1', true)
-  home = moverSecao(home, 'lista:l1', -1, LISTAS)
+  const fim = secoesOrdenadas(home, LISTAS).length - 1
+  home = moverSecao(home, fim, fim - 1, LISTAS)
   assert.ok(home.ordem.includes('lista:l1'))
   home = promoverLista(home, 'l1', false)
   assert.deepEqual(home.listas, [])
@@ -92,7 +95,8 @@ test('tem teto de listas na Início', () => {
 
 test('a seção de lista pode ser movida junto das outras', () => {
   let home = promoverLista(HOME_PADRAO, 'l1', true)
-  home = moverSecao(home, 'lista:l1', -1, LISTAS)
+  const fim = secoesOrdenadas(home, LISTAS).length - 1
+  home = moverSecao(home, fim, fim - 1, LISTAS)
   const ordem = secoesOrdenadas(home, LISTAS).map((s) => s.id)
   assert.equal(ordem.at(-2), 'lista:l1', 'subiu uma posição')
 })
@@ -121,7 +125,9 @@ test('moverSecao: com as Sugestões fixas no topo (banner), passa por cima delas
   const ordem = secoesOrdenadas({ ordem: [], ocultas: [] }).map((s) => s.id)
   const antes = ordem[ordem.indexOf('sugestoes') - 1]
   const depois = ordem[ordem.indexOf('sugestoes') + 1]
-  const nova = secoesOrdenadas(moverSecao({ ordem: [], ocultas: [] }, antes, 1, [], { pular: 'sugestoes' })).map((s) => s.id)
+  // na lista à vista (sem as Sugestões), "antes" está no lugar delas - 1 e desce um
+  const i = ordem.indexOf('sugestoes') - 1
+  const nova = secoesOrdenadas(moverSecao({ ordem: [], ocultas: [] }, i, i + 1, [], { pular: 'sugestoes' })).map((s) => s.id)
   // quem estava antes das Sugestões troca com quem estava depois delas; elas ficam no lugar
   assert.equal(nova.indexOf(antes), ordem.indexOf(depois))
   assert.equal(nova.indexOf(depois), ordem.indexOf(antes))

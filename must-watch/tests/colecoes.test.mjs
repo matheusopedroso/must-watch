@@ -58,8 +58,10 @@ test('catálogo: ordem, Início, coleções do título e da lista', () => {
   assert.equal(colecaoDaLista(catalogo, 'l9').slug, 'b')
   assert.equal(colecaoDaLista(catalogo, 'zz'), null)
   assert.equal(proximaOrdem(catalogo), 2)
-  assert.deepEqual(moverColecao(catalogo, 'b', -1), { b: 0, a: 1, d: 2, c: 3 })
-  assert.equal(moverColecao(catalogo, 'a', -1), null)
+  assert.deepEqual(moverColecao(catalogo, 1, 0), { b: 0, a: 1, d: 2, c: 3 }) // a 2ª para o topo
+  assert.deepEqual(moverColecao(catalogo, 0, 3), { b: 0, d: 1, c: 2, a: 3 }) // arrastada até o fim
+  assert.equal(moverColecao(catalogo, 0, 0), null)
+  assert.equal(moverColecao(catalogo, 0, -1), null)
   assert.deepEqual(rotaDaColecao(catalogo.a), { name: 'franquia', params: { id: 10 } })
   assert.deepEqual(rotaDaColecao(catalogo.b), { name: 'colecao', params: { slug: 'b' } })
 })

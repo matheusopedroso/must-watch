@@ -60,11 +60,16 @@ export function useColecoesAdmin() {
 
   const alternarInicio = (e) => fazer(e.slug, () => atualizarCatalogoColecoes({ [e.slug]: { inicio: !e.inicio } }), 'Não deu para mudar a faixa da Início')
 
-  function mover(slug, passo) {
-    const ordem = moverColecao(catalogo.value, slug, passo)
-    if (!ordem) return Promise.resolve(false)
+  /* a ordem muda na tela na hora (o arrasto solta no lugar novo); dando erro ao gravar, volta */
+  async function mover(de, para) {
+    const ordem = moverColecao(catalogo.value, de, para)
+    if (!ordem || ocupado.value) return false
+    const antes = catalogo.value
+    catalogo.value = Object.fromEntries(Object.entries(antes).map(([s, e]) => [s, s in ordem ? { ...e, ordem: ordem[s] } : e]))
     const mudancas = Object.fromEntries(Object.entries(ordem).map(([s, o]) => [s, { ordem: o }]))
-    return fazer(slug, () => atualizarCatalogoColecoes(mudancas), 'Não deu para mudar a ordem')
+    const ok = await fazer(emOrdem.value[para]?.slug || '', () => atualizarCatalogoColecoes(mudancas), 'Não deu para mudar a ordem')
+    if (!ok) catalogo.value = antes
+    return ok
   }
 
   async function tirar(e) {

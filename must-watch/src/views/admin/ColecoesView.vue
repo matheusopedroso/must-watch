@@ -4,6 +4,7 @@
  * da faixa "Coleções" da Início. Aqui: a ordem, quem vai na faixa, tirar do ar e pôr uma franquia
  * do TMDB (a página automática, /franquia/:id) sem montar nada.
  * A coleção montada nasce numa lista sua: ⋮ da lista → "Coleção do Must Watch".
+ * A ordem muda arrastando pela alça (ou com as setas ↑ ↓ nela: composables/useReordenar.js).
  * 1 leitura ao abrir (o catálogo); cada mudança, 1 gravação.
  */
 import { onMounted, ref } from 'vue'
@@ -11,11 +12,14 @@ import { RouterLink } from 'vue-router'
 import IconeApp from '@/components/IconeApp.vue'
 import Interruptor from '@/components/Interruptor.vue'
 import { useColecoesAdmin } from '@/composables/useColecoesAdmin'
+import { useReordenar } from '@/composables/useReordenar'
 import { imagem } from '@/services/tmdb/imagens'
 import { infoDaColecao, rotaDaColecao } from '@/utils/colecoes'
 
 const col = useColecoesAdmin()
 onMounted(() => col.carregar())
+const listaColecoes = ref(null)
+const ordem = useReordenar(listaColecoes, (de, para) => col.mover(de, para))
 
 /* franquias do TMDB pelo nome */
 const busca = ref('')
@@ -50,8 +54,17 @@ const jaTem = (r) => Boolean(col.catalogo.value[`tmdb-${r.id}`])
 
       <p v-if="col.carregando.value" class="texto" aria-busy="true">Carregando…</p>
       <p v-else-if="!col.emOrdem.value.length" class="texto">Nenhuma coleção ainda.</p>
-      <ul v-else class="lista-limpa d-grid m-0">
+      <ul v-else ref="listaColecoes" class="lista-limpa d-grid m-0">
         <li v-for="(e, i) in col.emOrdem.value" :key="e.slug" class="item d-flex align-center gap-sx p-bl-sx">
+          <button
+            class="botao-icone alca-arrastar"
+            type="button"
+            :disabled="Boolean(col.ocupado.value)"
+            :aria-label="`Mudar a ordem de ${e.nome}: arraste, ou use as setas para cima e para baixo`"
+            title="Arraste para mudar a ordem"
+            @pointerdown="ordem.arrastar($event, i)"
+            @keydown="ordem.teclado($event, i)"
+          ><IconeApp nome="arrastar" /></button>
           <img v-if="e.fundo" class="cena radius-sx" :src="imagem(e.fundo, 'c')" alt="" loading="lazy" />
           <span v-else class="cena radius-sx" aria-hidden="true" />
           <span class="dados d-grid">
@@ -65,8 +78,6 @@ const jaTem = (r) => Boolean(col.catalogo.value[`tmdb-${r.id}`])
               :disabled="col.ocupado.value === e.slug"
               @update:model-value="col.alternarInicio(e)"
             />
-            <button class="botao-icone" type="button" :disabled="i === 0 || Boolean(col.ocupado.value)" :aria-label="`Subir ${e.nome}`" @click="col.mover(e.slug, -1)">↑</button>
-            <button class="botao-icone" type="button" :disabled="i === col.emOrdem.value.length - 1 || Boolean(col.ocupado.value)" :aria-label="`Descer ${e.nome}`" @click="col.mover(e.slug, 1)">↓</button>
             <button class="botao-icone perigo" type="button" :disabled="col.ocupado.value === e.slug" :aria-label="`Tirar ${e.nome} do ar`" @click="col.tirar(e)">
               <IconeApp nome="excluir" />
             </button>
