@@ -11,12 +11,11 @@ import { useRotuloDublagem } from '@/composables/useRedublagens'
 import IconeApp from '@/components/IconeApp.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { imagem, srcsetPoster } from '@/services/tmdb/imagens'
-import { semanaAtual } from '@/services/tmdb/relacionados'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useHistoricoStore } from '@/stores/historico'
 import { useUiStore } from '@/stores/ui'
 import { useOndeDasEscolhas } from '@/composables/useOndeDasEscolhas'
-import { useArtesDasEscolhas } from '@/composables/useArtesDasEscolhas'
+import { guardarArtesDaSemana, useArtesDasEscolhas } from '@/composables/useArtesDasEscolhas'
 import { ESPERA_MAX, criarTextos, umaTroca } from '@/utils/escolhas'
 import { baixarImagem } from '@/utils/baixarImagem'
 import BotaoLista from '@/components/BotaoLista.vue'
@@ -28,21 +27,6 @@ import { useArrastarSlides } from '@/composables/useArrastarSlides'
 import { alvoDoArrasto } from '@/utils/arrasto'
 import { INTERVALO_SUGESTOES } from '@/utils/aparencia'
 
-/* artes da semana no aparelho: { semana, itens: { chave: { poster, classificacao, exibido } } } (até 60)
-   exibido = a imagem que o cartão mostrou: depois de aparecer, ela não troca mais na semana */
-const CHAVE_ARTES = 'mustwatch:carrossel-artes'
-function lerArtesDaSemana() {
-  try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE_ARTES) || 'null')
-    return salvo?.semana === semanaAtual() ? salvo.itens || {} : {}
-  } catch { return {} }
-}
-function guardarArtesDaSemana(itens) {
-  try {
-    const recentes = Object.fromEntries(Object.entries(itens).slice(-60))
-    localStorage.setItem(CHAVE_ARTES, JSON.stringify({ semana: semanaAtual(), itens: recentes }))
-  } catch { /* sem espaço: só não guarda */ }
-}
 
 const props = defineProps({
   midias: { type: Array, default: () => [] },
@@ -147,10 +131,7 @@ watch(chavesDe, async (atual, anterior) => {
  */
 // guardado no aparelho por dia: ao voltar à Início (ou recarregar), a arte do dia aparece
 // direto, sem passar pelo pôster normal antes (o que parecia uma "troca" a cada visita)
-const { extras, carregarExtras, garantirExtra, definirExtra } = useArtesDasEscolhas({
-  inicial: lerArtesDaSemana(), // chave -> { poster, fundo, classificacao, exibido }
-  aoGuardar: guardarArtesDaSemana,
-})
+const { extras, carregarExtras, garantirExtra, definirExtra } = useArtesDasEscolhas({ noAparelho: true })
 watch(chavesDe, () => carregarExtras(props.midias), { immediate: true })
 const posterLimpo = (m) => extras.value[m.chave]?.poster || null
 const posterDe = (m) => extras.value[m.chave]?.exibido || posterLimpo(m) || m.poster

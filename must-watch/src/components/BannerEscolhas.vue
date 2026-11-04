@@ -26,7 +26,7 @@
  */
 import IconeApp from '@/components/IconeApp.vue'
 import AmbienteCena from '@/components/AmbienteCena.vue'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { imagem, imagemFundo, srcsetBanner, srcsetFundo, srcsetPosterBanner } from '@/services/tmdb/imagens'
 import { CATALOGO_GENEROS } from '@/stores/config'
 import { useHistoricoStore } from '@/stores/historico'
@@ -67,8 +67,24 @@ const chavesDe = () => props.midias.map((m) => m.chave).join()
 const { infoDe, ehNovidade: novidade } = criarTextos(CATALOGO_GENEROS)
 
 /* cena sem texto + classificação: a mesma consulta (em cache) que o carrossel já usa */
-const { extras, carregarExtras, garantirExtra, definirExtra } = useArtesDasEscolhas()
-watch(chavesDe, () => carregarExtras(props.midias), { immediate: true })
+/*
+ * A arte de cada título só entra quando a consulta dele volta (tentou): antes, entrava a provisória
+ * (a cena da lista; no celular, a cena no lugar do pôster) e, quando a consulta voltava, a certa —
+ * as duas baixadas, a provisória à toa (a original, de centenas de KB, por título). Guardadas no
+ * aparelho na semana (as mesmas do carrossel): voltando à Início, já estão aqui. Rede lenta: depois
+ * de ESPERA_MAX, entra a que tiver.
+ */
+const { extras, tentou, carregarExtras, garantirExtra, definirExtra } = useArtesDasEscolhas({ noAparelho: true })
+const esperouDemais = ref(false)
+let relogioArte = 0
+watch(chavesDe, () => {
+  carregarExtras(props.midias)
+  clearTimeout(relogioArte)
+  esperouDemais.value = false
+  relogioArte = setTimeout(() => { esperouDemais.value = true }, ESPERA_MAX)
+}, { immediate: true })
+onBeforeUnmount(() => clearTimeout(relogioArte))
+const artePronta = (m) => tentou(m) || esperouDemais.value
 
 const cenaDe = (m) => extras.value[m?.chave]?.fundo || m?.fundo || null
 
@@ -151,16 +167,20 @@ function abrir(m) {
 /*
  * Empilhadas, todas as cenas estão "na tela": sem isto o navegador baixaria as 8 de uma vez.
  * Só a atual e as vizinhas ganham a imagem; as outras entram conforme a pessoa passa (e ficam).
+ * As vizinhas só depois que a primeira chegou (pronta): na abertura, a imagem à vista não divide
+ * a rede com as duas do lado (cada uma, a original da cena).
  */
+const pronta = ref(false)
 const carregadas = ref(new Set())
 function marcarCarregadas() {
   if (!n.value) return
   const novas = new Set(carregadas.value)
-  for (const i of [posicao.value - 1, posicao.value, posicao.value + 1]) novas.add(((i % n.value) + n.value) % n.value)
+  const lugares = pronta.value ? [posicao.value - 1, posicao.value, posicao.value + 1] : [posicao.value]
+  for (const i of lugares) novas.add(((i % n.value) + n.value) % n.value)
   if (novas.size !== carregadas.value.size) carregadas.value = novas
 }
-watch([posicao, n], marcarCarregadas, { immediate: true })
-const carregada = (i) => carregadas.value.has(i)
+watch([posicao, n, pronta], marcarCarregadas, { immediate: true })
+const carregada = (i) => carregadas.value.has(i) && artePronta(props.midias[i])
 
 /*
  * Passa sozinho, com o interruptor e as pausas do carrossel — a regra inteira está em
@@ -180,13 +200,12 @@ const { pausar, retomar, aoTocar } = usePassarSozinho(proximo, {
  * O carrossel faz isso quando as artes dele carregam; aqui é quando a primeira cena carrega,
  * com teto de tempo para rede ruim não segurar a splash.
  */
-let avisou = false
-const avisarPronto = () => { if (!avisou) { avisou = true; ui.inicioPronto = true } }
-watch([atual, extras], async () => {
+const avisarPronto = () => { if (!pronta.value) { pronta.value = true; ui.inicioPronto = true } }
+watch([atual, extras, esperouDemais], async () => {
   const m = atual.value
   // tela cheia: o navegador escolhe o tamanho pelo srcset; quem avisa é o load da 1ª cena (@load),
   // senão a mesma cena seria baixada duas vezes (a de 1280 aqui e a do srcset lá)
-  if (avisou || !m || (props.telaCheia && cenaDe(m))) return
+  if (pronta.value || !m || !artePronta(m) || (props.telaCheia && cenaDe(m))) return
   const arte = arteDe(m)
   if (!arte) { avisarPronto(); return }
   await baixarImagem(semCena(m) ? imagem(m.poster, 'g') : imagemFundo(arte), ESPERA_MAX)

@@ -21,12 +21,16 @@ const pilha = computed(() => {
   const [primeiro, segundo, terceiro] = props.posteres
   return [segundo && { p: segundo, lado: -1 }, terceiro && { p: terceiro, lado: 1 }, primeiro && { p: primeiro, lado: 0 }].filter(Boolean)
 })
+/* o tamanho da cena: atrás do leque, a pequena basta; sozinha, a maior. Franquia do TMDB sem pôster
+   no catálogo ganha o leque logo depois (FaixaColecoes busca): já começa na pequena — senão baixava
+   as duas, uma ao abrir e outra quando os pôsteres chegavam */
+const tamanhoDaCena = computed(() => (pilha.value.length || props.entrada.tmdb ? 'c' : 'g'))
 </script>
 
 <template>
   <RouterLink v-aquecer-topo="entrada.fundo" :to="rotaDaColecao(entrada)" class="cartao-colecao cartao-vivo d-grid gap-sx" role="listitem">
     <span class="palco capa-viva radius-default overflow-hidden" :class="{ 'com-pilha': pilha.length }">
-      <img v-if="entrada.fundo" class="cena" :src="imagem(entrada.fundo, pilha.length ? 'c' : 'g')" alt="" loading="lazy" />
+      <img v-if="entrada.fundo" class="cena" :src="imagem(entrada.fundo, tamanhoDaCena)" alt="" loading="lazy" />
       <span v-if="pilha.length" class="pilha" aria-hidden="true">
         <img v-for="item in pilha" :key="item.p" class="poster" :style="{ '--lado': item.lado }" :src="imagem(item.p, 'm')" alt="" loading="lazy" />
       </span>
