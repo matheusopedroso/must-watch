@@ -271,13 +271,16 @@ margin: 0 0 8px;
 }
 .criar-linha {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
 }
-/* divide a linha com o campo; com o texto maior (ou tela estreita), desce e ocupa a linha toda */
-.criar-btn { flex: 1 0 auto; white-space: nowrap; }
+/* no computador, o botão divide a linha com o campo */
+.criar-btn { flex: 0 0 auto; white-space: nowrap; }
 
 .descricao-modal { margin: 0; }
 /* o campo divide a linha com o botão de criar */
-.campo { flex: 999 1 11rem; min-width: 0; }
+.campo { flex: 1; min-width: 0; }
+/* no celular, um embaixo do outro: o campo com a largura toda (lado a lado ele ficava espremido) */
+@media (max-width: 560px) {
+  .criar-linha { flex-direction: column; }
+}
 </style>
