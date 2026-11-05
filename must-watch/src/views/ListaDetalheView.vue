@@ -11,6 +11,7 @@ import ModalAcoes from '@/components/ModalAcoes.vue'
 import ModalCapaLista from '@/components/ModalCapaLista.vue'
 import ModalBannerLista from '@/components/ModalBannerLista.vue'
 import ChipDublagem from '@/components/ChipDublagem.vue'
+import ChipStreaming from '@/components/ChipStreaming.vue'
 import BarraFiltros from '@/components/BarraFiltros.vue'
 import FiltroStatus from '@/components/FiltroStatus.vue'
 import BotaoOrdenar from '@/components/BotaoOrdenar.vue'
@@ -22,13 +23,15 @@ import { useSeloDeSaida } from '@/composables/useSaidasDoStreaming'
 import { useAbaNaUrl } from '@/composables/useAbaNaUrl'
 import { IDS_STATUS, filtrarPorStatus, opcoesDeStatus } from '@/utils/statusTitulo'
 import { useFiltroDublagem } from '@/composables/useFiltroDublagem'
+import { useFiltroStreaming } from '@/composables/useFiltroStreaming'
+import { useDuracoesDaLista } from '@/composables/useDuracoesDaLista'
 import { useListasStore } from '@/stores/listas'
 import { useUiStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/config'
 import { useContaStore } from '@/stores/conta'
 import { usePlano } from '@/composables/usePlano'
 import { ORDENS_LISTA, comOrdemDaLista, infoDaOrdem, ordemAplicada, ordenarItens } from '@/utils/ordenarLista'
-import { plural, resumoTipos } from '@/utils/midia'
+import { formatarDuracao, plural, resumoTipos } from '@/utils/midia'
 import { MAX_NOME_LISTA, naOrdemDaLista, temPosicoes } from '@/utils/listas'
 import { idPublico, linkListaPublica } from '@/utils/listasPublicas'
 import { nomeDeArquivo } from '@/utils/cartaoCompartilhar'
@@ -76,6 +79,8 @@ const conta = useContaStore()
 const plano = usePlano()
 const ordem = computed(() => ordemAplicada(config.aparencia?.ordemListas?.[props.id], plano.pode))
 const ordenados = computed(() => ordenarItens(itens.value, ordem.value))
+// "Mais curtos primeiro": quem não tem a duração guardada pergunta ao TMDB (e ela fica na lista)
+const duracoes = useDuracoesDaLista(() => itens.value, () => ordem.value === 'duracao-asc')
 /*
  * Status (utils/statusTitulo.js): os chips com bolinha (?status=assistindo) e a faixa colorida
  * embaixo de cada pôster.
@@ -85,10 +90,19 @@ const { statusDe, contagem } = useStatusDosTitulos(() => itens.value)
 const saidaDe = useSeloDeSaida()
 const status = useAbaNaUrl({ validas: ['todos', ...IDS_STATUS], padrao: 'todos', parametro: 'status' })
 const opcoesStatus = computed(() => opcoesDeStatus(contagem.value, itens.value.length, status.value))
-const visiveis = computed(() => dublagem.filtrar(filtrarPorStatus(ordenados.value, status.value, statusDe)))
+// "Nos meus streamings" (?streaming=1): o onde assistir de cada título só é consultado com o filtro ligado
+const streaming = reactive(useFiltroStreaming(() => itens.value))
+const visiveis = computed(() => streaming.filtrar(dublagem.filtrar(filtrarPorStatus(ordenados.value, status.value, statusDe))))
+// a grade espera o que muda a ordem ou o que aparece (senão os cartões pulariam enquanto chega)
+const esperando = computed(() => dublagem.esperando || streaming.esperando || duracoes.carregando.value)
 // Pôster | Cena das listas (fica na conta); em cena, entradas antigas sem cena guardada ganham a do TMDB
 const formato = useFormatoDaTela('lista')
-const visiveisComCena = useCenasDaLista(() => visiveis.value, { formato: () => formato.value })
+// na ordem "Mais curtos primeiro", a duração aparece ao lado do ano no cartão ("2014 · 2h 49min",
+// "45min por ep."): vai em `legenda`, que não entra no que se guarda da mídia (utils/midia.js → entradaDe)
+const naGrade = computed(() => (ordem.value !== 'duracao-asc' ? visiveis.value : visiveis.value.map((m) => (m.duracao
+  ? { ...m, legenda: `${formatarDuracao(m.duracao)}${m.tipo === 'serie' ? ' por ep.' : ''}` }
+  : m))))
+const visiveisComCena = useCenasDaLista(() => naGrade.value, { formato: () => formato.value })
 const ordensAbertas = ref(false)
 const opcoesDeOrdem = computed(() => ORDENS_LISTA.map((o, i) => ({
   id: o.id,
@@ -106,6 +120,13 @@ function escolherOrdem(id) {
   }
   config.aparencia = comOrdemDaLista(config.aparencia, props.id, id)
 }
+
+/* os filtros esconderam tudo: o porquê (o mais específico primeiro) */
+const semResultado = computed(() => {
+  if (streaming.ativo) return `Nenhum título desta lista está ${streaming.rotulo === 'Nos meus streamings' ? 'nos seus streamings' : 'em streaming'}${dublagem.ativo ? ' com dublagem' : ''} agora.`
+  if (dublagem.ativo) return 'Nenhum título desta lista tem dublagem cadastrada no app ainda.'
+  return 'Nenhum título da lista neste status.'
+})
 
 /* a linha de cima do banner: "Lista numerada · Pública · 20 títulos" */
 const rotulo = computed(() => [
@@ -350,19 +371,20 @@ async function excluir() {
       <FiltroStatus v-model="status" :opcoes="opcoesStatus" />
       <span class="divisor-filtros" aria-hidden="true" />
       <ChipDublagem v-model="dublagem.ativo" :carregando="dublagem.esperando" />
+      <ChipStreaming v-model="streaming.ativo" :rotulo="streaming.rotulo" :carregando="streaming.esperando" />
       <template #direita>
         <SeletorFormato v-model="formato" />
         <BotaoOrdenar v-if="itens.length > 1" :atual="infoDaOrdem(ordem).rotulo" :ativo="ordem !== 'manual'" @click="ordensAbertas = true" />
       </template>
     </BarraFiltros>
-    <p v-if="itens.length && !visiveis.length && (status !== 'todos' || (dublagem.ativo && !dublagem.esperando))" class="sem-dublagem txt-color-muted txt-align-center">
-      {{ dublagem.ativo ? 'Nenhum título desta lista tem dublagem cadastrada no app ainda.' : 'Nenhum título da lista neste status.' }}
+    <p v-if="itens.length && !visiveis.length && !esperando" class="sem-dublagem txt-color-muted txt-align-center">
+      {{ semResultado }}
     </p>
     <!-- os mesmos cartões da Início (formato e tamanho de Perfil → Aparência). No Quero ver, o
          coração já tira da lista; nas suas listas, o × no canto (com "Desfazer") -->
     <!-- a posição (#1, #2…) só faz sentido na ordem da própria lista -->
     <!-- o "Com dublagem" esperando o índice: os cartões em branco, em vez da grade sumir -->
-    <GradeMidias v-if="itens.length && dublagem.esperando" :esqueletos="Math.min(itens.length, 12)" :formato-escolhido="formato" :min-colunas="4" />
+    <GradeMidias v-if="itens.length && esperando" :esqueletos="Math.min(itens.length, 12)" :formato-escolhido="formato" :min-colunas="4" />
     <GradeMidias v-else-if="itens.length" :midias="visiveisComCena" :formato-escolhido="formato" :removivel="!ehQueroVer" com-ocultos :min-colunas="4" :mostrar-posicao="numerada && ordem === 'manual'" :status-de="statusDe" :saida-de="saidaDe" @remover="remover" />
 
     <EstadoVazio

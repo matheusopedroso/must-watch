@@ -98,7 +98,7 @@ export async function detalhes(tipo, id, { comNotas = true } = {}) {
     }
   }
 
-  m.duracao = ehSerie ? (d.episode_run_time?.[0] ?? null) : (d.runtime ?? null)
+  m.duracao = ehSerie ? (d.episode_run_time?.[0] ?? d.last_episode_to_air?.runtime ?? d.next_episode_to_air?.runtime ?? null) : (d.runtime ?? null)
   // estreia (no Brasil, para filmes, quando houver): decide se o botão "Acompanhar" aparece em destaque
   m.dataLancamento = (ehSerie ? d.first_air_date : (estreiaNoBrasil(d.release_dates)?.slice(0, 10) || d.release_date)) || null
   // aba Novidades: a estreia nos cinemas e a chegada ao digital no Brasil, cada uma com a sua data

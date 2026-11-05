@@ -29,6 +29,8 @@ export function entradaDe(midia) {
     // as notas que ordenam a lista no plano pago (utils/ordenarLista.js), quando já vieram
     ...(midia.rottenTomatoes !== null && midia.rottenTomatoes !== undefined ? { rt: midia.rottenTomatoes } : {}),
     ...(midia.metacritic !== null && midia.metacritic !== undefined ? { metacritic: midia.metacritic } : {}),
+    // a duração (minutos; da série, um episódio), para a ordem "Mais curtos primeiro"
+    ...(Number(midia.duracao) ? { duracao: Number(midia.duracao) } : {}),
     adicionado: Date.now(),
   }
 }

@@ -193,6 +193,20 @@ export const useListasStore = defineStore('listas', () => {
     if (mudou) gravar()
   }
 
+  /* o mesmo para vários títulos de uma vez (ex.: as durações da lista): UMA gravação no fim */
+  function atualizarVariosComDetalhes(midias = []) {
+    const qv = midias.reduce((itens, m) => completarEntradas(itens, m), queroVer.value)
+    const novas = listas.value.map((l) => {
+      const itens = midias.reduce((acc, m) => completarEntradas(acc, m), l.itens)
+      return itens === l.itens ? l : { ...l, itens }
+    })
+    const mudouQv = qv !== queroVer.value
+    const mudouListas = novas.some((l, i) => l !== listas.value[i])
+    if (mudouQv) queroVer.value = qv
+    if (mudouListas) listas.value = novas
+    if (mudouQv || mudouListas) gravar()
+  }
+
   return {
     queroVer,
     listas,
@@ -217,6 +231,7 @@ export const useListasStore = defineStore('listas', () => {
     adicionarVariosALista,
     removerDaLista,
     estaEmAlgumaLista,
+    atualizarVariosComDetalhes,
     atualizarComDetalhes,
     inicializarFirebase: sinc.inicializar,
     resetarSessaoFirebase: sinc.resetarSessao,

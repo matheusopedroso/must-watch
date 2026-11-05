@@ -75,3 +75,22 @@ test('biblioteca: catálogo próprio, padrão "mais recentes" pela última ativi
   assert.deepEqual(comOrdemDaLista({}, 'perfil-series', 'sua-nota', ORDENS_BIBLIOTECA), { ordemListas: { 'perfil-series': 'sua-nota' } })
   assert.equal(ordemAplicada('nota-imdb', () => true, ORDENS_BIBLIOTECA), 'recentes', 'ordem de outro catálogo cai na padrão')
 })
+
+test('duração: mais curtos primeiro (da série, um episódio); sem a duração vai pro fim', () => {
+  const itens = [
+    { chave: 'filme:1', titulo: 'Longo', duracao: 175 },
+    { chave: 'serie:2', titulo: 'Sitcom', duracao: 22 },
+    { chave: 'filme:3', titulo: 'Sem duração' },
+    { chave: 'filme:4', titulo: 'Curto', duracao: 81 },
+  ]
+  assert.deepEqual(ordenarItens(itens, 'duracao-asc').map((i) => i.titulo), ['Sitcom', 'Curto', 'Longo', 'Sem duração'])
+  assert.ok(ORDENS_LISTA.some((o) => o.id === 'duracao-asc' && !o.recurso)) // de todos os planos
+})
+
+test('a entrada guarda a duração quando ela vem (e não muda quando não vem)', () => {
+  const item = { chave: 'filme:1', titulo: 'A', poster: '/a.jpg', nota: 7, imdb: 'tt1', genero: 'Drama' }
+  const com = completarEntrada(item, { chave: 'filme:1', duracao: 169 })
+  assert.equal(com.duracao, 169)
+  assert.equal(completarEntrada(com, { chave: 'filme:1', duracao: null }), com) // a mesma: nada a gravar
+  assert.equal('duracao' in completarEntrada(item, { chave: 'filme:1' }), false) // sem campo vazio no banco
+})

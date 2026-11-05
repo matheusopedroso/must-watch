@@ -4,6 +4,8 @@
  *   manual      a ordem da própria lista (a numeração dela, ou a ordem em que os títulos entraram)
  *   adicionado  pela data em que o título entrou na lista (entrada.adicionado)
  *   ano/título  pelo ano e pelo nome
+ *   duração     mais curtos primeiro (entrada.duracao; quem não tem é completado ao escolher:
+ *               composables/useDuracoesDaLista.js)
  *   notas       IMDb, Rotten Tomatoes e Metacritic — do plano pago (recurso 'ordenarPorNota',
  *               utils/planos.js). As do Rotten e do Metacritic entram no título quando a página
  *               dele é aberta (completarEntrada, utils/listas.js); quem não tem a nota vai pro fim.
@@ -31,6 +33,8 @@ export const ORDENS_LISTA = [
   { id: 'ano-asc', icone: 'calendario', rotulo: 'Ano: mais antigos primeiro', curto: 'Ano ↑', valor: (i) => numero(i.ano) },
   { id: 'titulo-asc', icone: 'az', rotulo: 'Título A → Z', curto: 'A → Z', valor: (i) => texto(i.titulo) || null },
   { id: 'titulo-desc', icone: 'az', rotulo: 'Título Z → A', curto: 'Z → A', valor: (i) => texto(i.titulo) || null, desc: true },
+  // "tenho uma hora e meia": o filme inteiro, ou um episódio da série (a duração vem do TMDB ao escolher)
+  { id: 'duracao-asc', icone: 'relogio', rotulo: 'Duração: mais curtos primeiro', curto: 'Mais curtos', valor: (i) => numero(i.duracao) || null },
   { id: 'nota-imdb', icone: 'estrela', rotulo: 'Nota do IMDb', curto: 'IMDb', valor: (i) => numero(i.nota), desc: true, recurso: RECURSO_NOTAS },
   { id: 'nota-rt', icone: 'estrela', rotulo: 'Rotten Tomatoes', curto: 'Rotten Tomatoes', valor: (i) => numero(i.rt), desc: true, recurso: RECURSO_NOTAS },
   { id: 'nota-metacritic', icone: 'estrela', rotulo: 'Metacritic', curto: 'Metacritic', valor: (i) => numero(i.metacritic), desc: true, recurso: RECURSO_NOTAS },

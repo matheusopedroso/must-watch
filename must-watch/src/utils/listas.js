@@ -86,7 +86,10 @@ export function completarEntrada(item, midia) {
   const metacritic = midia.metacritic ?? item.metacritic
   if (rt !== null && rt !== undefined) novo.rt = rt
   if (metacritic !== null && metacritic !== undefined) novo.metacritic = metacritic
-  const mudou = ['poster', 'nota', 'imdb', 'genero', 'rt', 'metacritic'].some((c) => novo[c] !== item[c])
+  // a duração (minutos; da série, um episódio): a ordem "Mais curtos primeiro" (utils/ordenarLista.js)
+  const duracao = Number(midia.duracao) || null
+  if (duracao) novo.duracao = duracao
+  const mudou = ['poster', 'nota', 'imdb', 'genero', 'rt', 'metacritic', 'duracao'].some((c) => novo[c] !== item[c])
   return mudou ? novo : item
 }
 

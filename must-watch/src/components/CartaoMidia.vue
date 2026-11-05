@@ -180,7 +180,8 @@ const mostraNome = computed(() => !props.soPoster || emCena.value)
     </div>
     <template v-if="mostraNome">
       <h3 class="titulo nome-vivo" :class="{ 'titulo-faixa': soPoster }"><span v-if="posicao" class="posicao">#{{ posicao }}</span>{{ midia.titulo }}</h3>
-      <p v-if="midia.ano && mostra('ano') && !soPoster" class="ano">{{ midia.ano }}</p>
+      <!-- legenda: um dado da tela junto do ano (ex.: a duração na ordem "Mais curtos" das listas) -->
+      <p v-if="(midia.ano || midia.legenda) && mostra('ano') && !soPoster" class="ano">{{ [midia.ano, midia.legenda].filter(Boolean).join(' · ') }}</p>
     </template>
     <slot name="extra" />
   </article>

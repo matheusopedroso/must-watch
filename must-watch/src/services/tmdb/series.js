@@ -41,7 +41,9 @@ export async function resumoSerie(id) {
     status: d.status || null,
     proximoEpisodio: episodioResumo(d.next_episode_to_air),
     ultimoEpisodio: episodioResumo(d.last_episode_to_air), // faixa "Suas estreias"
-    duracao: Number(d.episode_run_time?.[0]) || null, // "quanto falta" no Continuar assistindo (mesma resposta)
+    // "quanto falta" no Continuar assistindo (mesma resposta); o episode_run_time está vazio em
+    // muitas séries novas no TMDB: aí vale a do último (ou do próximo) episódio
+    duracao: Number(d.episode_run_time?.[0]) || Number(d.last_episode_to_air?.runtime) || Number(d.next_episode_to_air?.runtime) || null,
     estreia: d.first_air_date || null, // série ainda não lançada (acompanhada)
     generoIds: (d.genres || []).map((g) => g.id), // mesma resposta: "O que eu quero ver hoje?" filtra pela pegada
     seasons: (d.seasons || []).map((s) => ({
@@ -52,6 +54,16 @@ export async function resumoSerie(id) {
   }
   seriesResumoCache.set(chave, resumo)
   return resumo
+}
+
+/*
+ * Só a duração, em minutos (a ordem "Mais curtos primeiro" das listas): filme = o filme inteiro;
+ * série = um episódio. 1 consulta leve ao TMDB, em cache (a da série é a mesma do resumo).
+ */
+export async function duracaoDoTitulo(tipo, id) {
+  if (tipo === 'serie') return (await resumoSerie(id)).duracao
+  const d = await tmdb(`movie/${Number(id)}`)
+  return Number(d.runtime) || null
 }
 
 /* Episódios de uma temporada de série — carregados sob demanda para não pesar a página. */
