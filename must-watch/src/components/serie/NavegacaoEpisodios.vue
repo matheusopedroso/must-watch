@@ -3,6 +3,9 @@
  * O fim da página do episódio: o anterior e o próximo, atravessando a temporada
  * (utils/vizinhosEpisodio.js). O nome de cada um vem da lista da temporada (em cache: a mesma
  * da página da temporada); sem ela, só "T1 · E4". Um toque abre o episódio.
+ *
+ * Maratonando: "Vi este · ir para o próximo" (quando `podeMarcar`: já saiu e não está marcado)
+ * avisa a página, que marca este como visto e abre o próximo (EpisodioView, viESeguir).
  */
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -14,7 +17,9 @@ const props = defineProps({
   temporada: { type: Number, required: true },
   episodio: { type: Number, required: true },
   temporadas: { type: Array, default: () => [] }, // [{ season_number, episode_count }]
+  podeMarcar: { type: Boolean, default: false },
 })
+defineEmits(['vi-e-proximo'])
 
 const vizinhos = computed(() => vizinhosDoEpisodio(props))
 const nomes = ref({}) // "1:4" → nome
@@ -49,6 +54,9 @@ const itens = computed(() => [
         <strong v-if="v.nome">{{ v.nome }}</strong>
       </span>
     </RouterLink>
+    <button v-if="podeMarcar && vizinhos.proximo" type="button" class="btn-secundario medio vi-e-proximo" @click="$emit('vi-e-proximo', vizinhos.proximo)">
+      <IconeApp nome="visto-circulo" />Vi este · ir para o próximo
+    </button>
   </nav>
 </template>
 
@@ -65,8 +73,11 @@ const itens = computed(() => [
 .vizinho-textos { gap: 4px; min-width: 0; }
 .vizinho-textos small { color: var(--muted); font-size: var(--texto-min); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .vizinho-textos strong { overflow: hidden; font-family: var(--ui); font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
+/* embaixo do próximo; no celular, a largura toda */
+.vi-e-proximo { grid-column: 2; justify-self: end; }
 @media (max-width: 560px) {
   .navegacao-episodios { gap: 8px; }
+  .vi-e-proximo { grid-column: 1 / -1; justify-self: stretch; justify-content: center; }
   .vizinho { padding: 16px 8px; gap: 8px; }
   .vizinho-textos strong { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 }

@@ -29,6 +29,7 @@ import {
   tituloDaAvaliacao,
 } from '@/utils/episodio'
 import { dataEnxuta } from '@/utils/midia'
+import { hojeIso } from '@/utils/anteriores'
 import { idDaPessoa } from '@/utils/pessoaLocal'
 import { voltarPara } from '@/utils/navegacao'
 import { dadosDoEpisodio, nomeDeArquivo } from '@/utils/cartaoCompartilhar'
@@ -165,6 +166,26 @@ async function alternarVisto() {
   const marcado = historico.alternarEpisodio(serieChave.value, temporada.value, numero.value, midiaSerie.value)
   // marcou o 5 com o 1 ao 4 em aberto: pergunta se marca os anteriores também
   if (marcado) await oferecerAnteriores({ serieChave: serieChave.value, serieId: serieId.value, temporada: temporada.value, numero: numero.value, serie: midiaSerie.value, dadosSerie: serie.value })
+}
+
+/*
+ * Maratonando: "Vi este · ir para o próximo" (NavegacaoEpisodios) marca este e já abre o próximo.
+ * Só para episódio que já saiu e ainda não está marcado. Oferece os anteriores em aberto, como o
+ * botão Visto; se não marcou os anteriores, o aviso traz "Desfazer" (desmarca só este).
+ */
+const podeMarcarESeguir = computed(() => Boolean(episodio.value) && !visto.value && (!episodio.value.data || episodio.value.data <= hojeIso()))
+async function viESeguir(proximo) {
+  if (!(await ui.exigirLogin('visto', () => viESeguir(proximo)))) return
+  if (!chaveEpisodio.value || !episodio.value || visto.value) return
+  const este = { serieChave: serieChave.value, temporada: temporada.value, numero: numero.value }
+  historico.marcarEpisodio(este.serieChave, este.temporada, este.numero, midiaSerie.value)
+  const anteriores = await oferecerAnteriores({ ...este, serieId: serieId.value, serie: midiaSerie.value, dadosSerie: serie.value })
+  router.push({ name: 'episodio', params: { serieId: serieId.value, temporada: proximo.temporada, episodio: proximo.episodio } })
+  if (!anteriores) {
+    ui.avisar(`T${este.temporada} · E${este.numero} marcado como visto ✓`, {
+      desfazer: () => historico.desmarcarEpisodio(este.serieChave, este.temporada, este.numero),
+    })
+  }
 }
 
 /*
@@ -382,7 +403,10 @@ const montarCartao = useJaAbriu(cartaoAberto)
         </section>
 
         <!-- o anterior e o próximo, atravessando a temporada (o último da 1 leva ao primeiro da 2) -->
-        <NavegacaoEpisodios :serie-id="serieId" :temporada="temporada" :episodio="numero" :temporadas="serie?.seasons || []" />
+        <NavegacaoEpisodios
+          :serie-id="serieId" :temporada="temporada" :episodio="numero" :temporadas="serie?.seasons || []"
+          :pode-marcar="podeMarcarESeguir" @vi-e-proximo="viESeguir"
+        />
       </div>
     </template>
 
